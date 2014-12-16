@@ -9,7 +9,7 @@ set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 # C++11 for unix
 if(NOT MSVC)
-    set(CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS} "-std=gnu++11")
+    add_definitions(-std=gnu++11)
 endif()
 
 
