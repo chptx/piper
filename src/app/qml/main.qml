@@ -48,6 +48,17 @@ ApplicationWindow {
 
     }
 
+    statusBar: StatusBar {
+        RowLayout {
+//            anchors.fill: parent
+            Label { text: "Model:" }
+            Label {
+                id: statusModel
+                text: "None"
+            }
+        }
+    }
+
     MessageDialog {
         id: dialogAbout
         title: "About"
