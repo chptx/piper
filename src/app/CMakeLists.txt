@@ -2,7 +2,9 @@ set(SOURCE_FILES main.cpp)
 
 # set(HEADER_FILES )
 
-set(QML_FILES qml/main.qml)
+set(QML_FILES
+    qml/main.qml
+)
 
 set(QRC_FILES
     resource.qrc

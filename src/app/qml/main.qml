@@ -1,29 +1,59 @@
 import QtQuick 2.3
 import QtQuick.Controls 1.2
+import QtQuick.Layouts 1.1
+import QtQuick.Dialogs 1.1
 
 ApplicationWindow {
+    id: applicationWindow
     visible: true
-    width: 640
-    height: 480
-    title: qsTr("Hello World")
+    width: 800
+    height: 600
+    title: qsTr("Piper")
 
-    menuBar: MenuBar {
-        Menu {
-            title: qsTr("File")
-            MenuItem {
-                text: qsTr("&Open")
-                onTriggered: console.log("Open action triggered");
-            }
-            MenuItem {
-                text: qsTr("Exit")
-                onTriggered: Qt.quit();
+    RowLayout {
+        anchors.fill: parent
+        ToolBar {
+            anchors.fill: parent
+            GridLayout {
+                columns: 2
+                ToolButton {
+                    text: qsTr("Open")
+                    tooltip: qsTr("Open model")
+                }
+                ToolButton {
+                    text: qsTr("Save")
+                }
+                ToolButton {
+                    text: qsTr("Hello World")
+                }
+                ToolButton {
+                    text: qsTr("Export")
+                }
+                ToolButton {
+                    text: qsTr("About")
+                    onClicked: dialogAbout.open()
+                }
+                ToolButton {
+                    text: qsTr("Exit")
+                    onClicked: Qt.quit();
+                }
             }
         }
+
+
+        Label {
+            text: qsTr("Hello World")
+            anchors.centerIn: parent
+        }
+
     }
 
-    Label {
-        text: qsTr("Hello World")
-        anchors.centerIn: parent
+    MessageDialog {
+        id: dialogAbout
+        title: "About"
+        text: "About piper application, licence, version"
+        standardButtons: StandardButton.Close
     }
 }
- 
+
+
