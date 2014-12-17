@@ -8,7 +8,7 @@ ApplicationWindow {
     visible: true
     width: 800
     height: 600
-    title: qsTr("Piper")
+    title: "Piper"
 
     Action {
         id: openAction
@@ -17,38 +17,67 @@ ApplicationWindow {
         onTriggered: openDialog.open()
     }
 
+    Action {
+        id: saveAction
+        text: qsTr("Save")
+    }
+
+    Action {
+        id: quitAction
+        text: qsTr("Quit")
+        onTriggered: Qt.quit();
+    }
+
+    Action {
+        id: aboutAction
+        text: qsTr("About")
+        onTriggered: aboutDialog.open()
+    }
+
+    Action {
+        id: infoAction
+        text: qsTr("Info")
+        tooltip: qsTr("Display information on the current model")
+    }
+
+    menuBar: MenuBar {
+        Menu {
+            title: qsTr("&Model")
+            MenuItem { action: openAction }
+            MenuItem { action: saveAction }
+            MenuItem { action: quitAction }
+        }
+        Menu {
+            title: qsTr("&Help")
+            MenuItem { action: aboutAction }
+        }
+    }
+
+    toolBar: ToolBar {
+        RowLayout {
+            ToolButton { action: openAction }
+            ToolButton { action: saveAction }
+        }
+    }
+
     RowLayout {
         anchors.fill: parent
-        ToolBar {
+        ColumnLayout {
             anchors.fill: parent
-            GridLayout {
-                columns: 2
-                ToolButton { action: openAction }
-                ToolButton {
-                    text: qsTr("Save")
-                }
-                ToolButton {
-                    text: qsTr("Info")
-                }
-                ToolButton {
-                    text: qsTr("Export")
-                }
-                ToolButton {
-                    text: qsTr("About")
-                    onClicked: aboutDialog.open()
-                }
-                ToolButton {
-                    text: qsTr("Exit")
-                    onClicked: Qt.quit();
+            GroupBox {
+                title:qsTr("Module")
+                ExclusiveGroup { id: moduleGroup }
+                Button {
+                    action: infoAction
+                    exclusiveGroup: moduleGroup
                 }
             }
+            Loader {
+                anchors.fill: parent
+                id: moduleLoader
+                active: false
+            }
         }
-
-        Label {
-            text: qsTr("Hello World")
-            anchors.centerIn: parent
-        }
-
     }
 
     statusBar: StatusBar {
@@ -75,6 +104,7 @@ ApplicationWindow {
 
     MessageDialog {
         id: aboutDialog
+        icon: StandardIcon.Information
         title: "About"
         text: "About piper application, licence, version"
         standardButtons: StandardButton.Close
