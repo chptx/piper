@@ -10,22 +10,25 @@ ApplicationWindow {
     height: 600
     title: qsTr("Piper")
 
+    Action {
+        id: openAction
+        text: qsTr("Open")
+        tooltip: qsTr("Open model")
+        onTriggered: openDialog.open()
+    }
+
     RowLayout {
         anchors.fill: parent
         ToolBar {
             anchors.fill: parent
             GridLayout {
                 columns: 2
-                ToolButton {
-                    text: qsTr("Open")
-                    tooltip: qsTr("Open model")
-                    onClicked: dialogOpen.open()
-                }
+                ToolButton { action: openAction }
                 ToolButton {
                     text: qsTr("Save")
                 }
                 ToolButton {
-                    text: qsTr("Hello World")
+                    text: qsTr("Info")
                 }
                 ToolButton {
                     text: qsTr("Export")
@@ -60,13 +63,13 @@ ApplicationWindow {
     }
 
     FileDialog {
-        id: dialogOpen
+        id: openDialog
         title: qsTr("Open Model...")
         selectFolder: true
         selectExisting: true
         onAccepted: {
-            statusModel.text = dialogOpen.folder
-            context.modelDir = dialogOpen.folder.toString()
+            statusModel.text = openDialog.folder
+            context.modelDir = openDialog.folder.toString()
         }
     }
 
