@@ -8,16 +8,11 @@ project("piper")
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
-include_directories ("${PROJECT_SOURCE_DIR}")
 
 # C++11 for unix
 if(NOT MSVC)
     add_definitions(-std=gnu++11)
 endif()
 
-find_package(Qt5 COMPONENTS Core Qml Quick Widgets REQUIRED)
-set(CMAKE_AUTOMOC ON)
-
-add_subdirectory(common)
-add_subdirectory(app)
+add_subdirectory(application)
 
