@@ -10,6 +10,10 @@ ApplicationWindow {
     height: 600
     title: "Piper"
 
+    Component.onCompleted: {
+        infoAction.trigger()
+    }
+
     Action {
         id: openAction
         text: qsTr("Open")
@@ -34,10 +38,27 @@ ApplicationWindow {
         onTriggered: aboutDialog.open()
     }
 
-    Action {
-        id: infoAction
-        text: qsTr("Info")
-        tooltip: qsTr("Display information on the current model")
+    ExclusiveGroup {
+        id: moduleGroup
+        Action {
+            id: infoAction
+            checkable: true
+            text: qsTr("Info")
+            tooltip: qsTr("Display information on the current model")
+            onTriggered: {
+                console.log("module info")
+                moduleLoader.setSource("qrc:///module/info/Info.qml")
+            }
+        }
+        Action {
+            id: dummyAction
+            checkable: true
+            text: "dummy"
+            onTriggered: {
+                console.log("module dummy")
+                moduleLoader.setSource("")
+            }
+        }
     }
 
     menuBar: MenuBar {
@@ -66,17 +87,21 @@ ApplicationWindow {
             anchors.fill: parent
             GroupBox {
                 title:qsTr("Module")
-                ExclusiveGroup { id: moduleGroup }
-                Button {
-                    action: infoAction
-                    exclusiveGroup: moduleGroup
+                ColumnLayout {
+                    Button {
+                        id: infoButton
+                        action: infoAction
+                    }
+                    Button {
+                        action: dummyAction
+                    }
                 }
             }
-            Loader {
-                anchors.fill: parent
-                id: moduleLoader
-                active: false
-            }
+        }
+        Loader {
+            id: moduleLoader
+            Layout.fillHeight: true
+            Layout.fillWidth: true
         }
     }
 

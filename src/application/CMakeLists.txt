@@ -14,6 +14,7 @@ set(SOURCE_FILES
 
 set(QML_FILES
     qml/main.qml
+    module/info/Info.qml
 )
 
 set(QRC_FILES
