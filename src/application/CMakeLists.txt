@@ -5,11 +5,13 @@ set(CMAKE_AUTOMOC ON)
 
 set(HEADER_FILES
     common/Context.h
+    module/info/Info.h
 )
 
 set(SOURCE_FILES
     main.cpp
     common/Context.cpp
+    module/info/Info.cpp
 )
 
 set(QML_FILES
