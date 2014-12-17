@@ -35,7 +35,7 @@ ApplicationWindow {
                 }
                 ToolButton {
                     text: qsTr("About")
-                    onClicked: dialogAbout.open()
+                    onClicked: aboutDialog.open()
                 }
                 ToolButton {
                     text: qsTr("Exit")
@@ -56,7 +56,7 @@ ApplicationWindow {
 //            anchors.fill: parent
             Label { text: "Model:" }
             Label {
-                id: statusModel
+                id: modelStatus
                 text: "None"
             }
         }
@@ -68,13 +68,13 @@ ApplicationWindow {
         selectFolder: true
         selectExisting: true
         onAccepted: {
-            statusModel.text = openDialog.folder
+            modelStatus.text = openDialog.folder
             context.modelDir = openDialog.folder.toString()
         }
     }
 
     MessageDialog {
-        id: dialogAbout
+        id: aboutDialog
         title: "About"
         text: "About piper application, licence, version"
         standardButtons: StandardButton.Close
