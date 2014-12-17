@@ -19,6 +19,7 @@ ApplicationWindow {
                 ToolButton {
                     text: qsTr("Open")
                     tooltip: qsTr("Open model")
+                    onClicked: dialogOpen.open()
                 }
                 ToolButton {
                     text: qsTr("Save")
@@ -40,7 +41,6 @@ ApplicationWindow {
             }
         }
 
-
         Label {
             text: qsTr("Hello World")
             anchors.centerIn: parent
@@ -56,6 +56,17 @@ ApplicationWindow {
                 id: statusModel
                 text: "None"
             }
+        }
+    }
+
+    FileDialog {
+        id: dialogOpen
+        title: qsTr("Open Model...")
+        selectFolder: true
+        selectExisting: true
+        onAccepted: {
+            statusModel.text = dialogOpen.folder
+            context.modelDir = dialogOpen.folder.toString()
         }
     }
 
