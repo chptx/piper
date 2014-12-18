@@ -2,6 +2,7 @@
 
 #include <QDebug>
 #include <QTextStream>
+#include <QDir>
 
 #include <common/Context.h>
 
@@ -26,7 +27,13 @@ void Info::updateInfo()
         out << "No Model";
     }
     else {
-        out << "Model: " << Context::instance().modelDir().toString() << endl;
+        QDir modelDir(Context::instance().modelDir().toLocalFile());
+        out << "Model: " << modelDir.canonicalPath() << endl;
+        modelDir.cd("metadata");
+        out << "Metadata: ";
+        for(QString item : modelDir.entryList(QStringList("*.xml")))
+            out << item << " ";
+        out << endl;
     }
     emit infoChanged();
 }
