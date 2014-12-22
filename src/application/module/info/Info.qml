@@ -1,3 +1,4 @@
+import QtQuick 2.3
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
 import piper.Info 1.0
@@ -8,6 +9,8 @@ RowLayout {
     }
     TextArea {
         anchors.fill: parent
+        textFormat: TextEdit.RichText
+        readOnly: true
         text:myInfo.info
     }
     Button {
