@@ -56,6 +56,15 @@ ApplicationWindow {
             }
         }
         Action {
+            id: testSofaAction
+            checkable: true
+            text: qsTr("test Sofa")
+            tooltip: qsTr("Test Sofa")
+            onTriggered: {
+                moduleLoader.setSource("qrc:///module/testSofa/testSofa.qml")
+            }
+        }
+        Action {
             id: dummyAction
             checkable: true
             text: "dummy"
@@ -96,6 +105,10 @@ ApplicationWindow {
                     Button {
                         id: infoButton
                         action: infoAction
+                    }
+                    Button {
+                        id: testSofaButton
+                        action: testSofaAction
                     }
                     Button {
                         action: dummyAction

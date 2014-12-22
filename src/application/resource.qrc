@@ -4,5 +4,6 @@
         <file>module/info/Info.qml</file>
         <file>icon/document-open.png</file>
         <file>icon/document-save.png</file>
+        <file>module/testSofa/testSofa.qml</file>
     </qresource>
 </RCC>
