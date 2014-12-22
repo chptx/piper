@@ -3,7 +3,7 @@
 
 namespace piper {
 
-/** Context of the application
+/** @brief Info module.
  *
  * @author Thomas Lemaire @date 2014
  */

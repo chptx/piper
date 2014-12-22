@@ -3,7 +3,7 @@
 
 namespace piper {
 
-/** Context of the application
+/** @brief Context of the application
  *
  * @author Thomas Lemaire @date 2014
  */
