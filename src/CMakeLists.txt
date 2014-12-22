@@ -14,5 +14,8 @@ if(NOT MSVC)
     add_definitions(-std=gnu++11)
 endif()
 
+add_subdirectory(extlibs/sofa)
+include_directories(extlibs/sofa/applications/plugins)
+
 add_subdirectory(application)
 

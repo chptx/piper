@@ -1,5 +1,3 @@
-# set(HEADER_FILES )
-
 find_package(Qt5 COMPONENTS Core Qml Quick Widgets REQUIRED)
 set(CMAKE_AUTOMOC ON)
 
@@ -17,6 +15,7 @@ set(SOURCE_FILES
 set(QML_FILES
     qml/main.qml
     module/info/Info.qml
+    module/testSofa/testSofa.qml
 )
 
 set(QRC_FILES
@@ -40,7 +39,7 @@ qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 # add_executable(piper ${HEADER_FILES} ${MOC_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
 
-target_link_libraries(piper Qt5::Core Qt5::Qml Qt5::Quick Qt5::Widgets)
+target_link_libraries(piper SofaQtQuickGUI  Qt5::Core Qt5::Qml Qt5::Quick Qt5::Widgets)
 
 
 
