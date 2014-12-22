@@ -32,14 +32,14 @@ void Info::updateInfo()
         QFileInfo modelFileInfo(Context::instance().modelFile().toLocalFile());
         out << "Model: " << modelFileInfo.absoluteFilePath() << "<br/>" << endl;
 
+        // DTD validation
         QStringList args;
         args << "--noout";
-        args << "--dtdvalid" << "model.dtd";
         args << modelFileInfo.fileName();
         QProcess xmllint;
         xmllint.setWorkingDirectory(modelFileInfo.absolutePath());
         xmllint.setProcessChannelMode(QProcess::MergedChannels);
-        // xmllint --noout --dtdvalid model.dtd example_model.xml
+        // xmllint --noout example_model.xml
         xmllint.start("xmllint", args);
         xmllint.waitForFinished();
         if (xmllint.exitStatus()==QProcess::NormalExit && xmllint.exitCode()==0) {
@@ -50,6 +50,9 @@ void Info::updateInfo()
             out << "<font color=\"red\">[FAILED]</font> Check model file validity" << "<br/>" << endl;
             out << xmllint.readAllStandardOutput() << "<br/>" << endl;
         }
+
+        // landmarks
+
     }
     emit infoChanged();
 }

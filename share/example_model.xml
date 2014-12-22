@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
+<!DOCTYPE piper SYSTEM "piper.dtd">
 
-<model>
+<piper>
     <source type="lsdyna">lsdyna/child.dyn</source>
     
     <entity type="bone">
@@ -33,4 +34,4 @@
     
     <contact />
     
-</model>
+</piper>

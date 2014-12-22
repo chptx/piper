@@ -1,4 +1,4 @@
-<!ELEMENT model (source,entity*,nodes,landmark*,joint,contact)>
+<!ELEMENT piper (source,entity*,nodes,landmark*,joint,contact)>
 
 <!ELEMENT source (#PCDATA)>
 <!ATTLIST source type (lsdyna|pamcrash) #IMPLIED>
