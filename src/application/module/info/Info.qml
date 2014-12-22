@@ -2,10 +2,19 @@ import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
 import piper.Info 1.0
 
-TextArea {
+RowLayout {
     Info {
         id: myInfo
     }
+    TextArea {
+        anchors.fill: parent
+        text:myInfo.info
+    }
+    Button {
+        Layout.alignment: Qt.AlignRight | Qt.AlignTop
+        text: "Refresh"
+        onClicked: myInfo.updateInfo()
 
-    text:myInfo.info
+    }
 }
+
