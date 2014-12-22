@@ -2,5 +2,7 @@
     <qresource prefix="/">
         <file>qml/main.qml</file>
         <file>module/info/Info.qml</file>
+        <file>icon/document-open.png</file>
+        <file>icon/document-save.png</file>
     </qresource>
 </RCC>

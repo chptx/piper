@@ -18,12 +18,14 @@ ApplicationWindow {
         id: openAction
         text: qsTr("Open")
         tooltip: qsTr("Open model")
+        iconSource: "qrc:///icon/document-open.png"
         onTriggered: openDialog.open()
     }
 
     Action {
         id: saveAction
         text: qsTr("Save")
+        iconSource: "qrc:///icon/document-save.png"
     }
 
     Action {
