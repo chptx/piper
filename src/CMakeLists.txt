@@ -1,5 +1,5 @@
 cmake_minimum_required (VERSION 2.8)
-project("piper")
+project(Piper)
 
 # common cmake options
 
