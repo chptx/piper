@@ -1,0 +1,21 @@
+<!ELEMENT model (source,entity*,nodes,landmark*,joint,contact)>
+
+<!ELEMENT source (#PCDATA)>
+<!ATTLIST source type (lsdyna|pamcrash) #IMPLIED>
+
+<!ELEMENT entity (name,partId*)>
+<!ATTLIST entity type (bone|skin) #IMPLIED>
+
+<!ELEMENT nodes EMPTY>
+<!ATTLIST nodes file CDATA #REQUIRED> 
+
+<!ELEMENT landmark (name,nodeId)>
+<!ATTLIST landmark type (point|sphereCenter|barycenter) #IMPLIED>
+
+
+<!ELEMENT joint EMPTY> <!-- TODO ! -->
+<!ELEMENT contact EMPTY> <!-- TODO ! -->
+
+<!ELEMENT name (#PCDATA)>
+<!ELEMENT partId (#PCDATA)>
+<!ELEMENT nodeId (#PCDATA)>

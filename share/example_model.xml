@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+
+<model>
+    <source type="lsdyna">lsdyna/child.dyn</source>
+    
+    <entity type="bone">
+        <name>Left_femur</name>
+        <partId>beam_kj_pelvis_femur_right</partId>
+        <partId>lower_limb_femur_2D_R</partId>
+        <partId>lower_limb_femur_3D_R</partId>
+    </entity>
+    <entity type="skin">
+        <name>Skin</name>
+        <partId>body_skin</partId>
+    </entity>
+    
+    <nodes file="vtk/all_nodes.vtu"/>
+    
+    <landmark type="point">
+       <name>lateral femoral epicondyles R</name>
+       <nodeId>37000201</nodeId>
+    </landmark>
+    <landmark type="sphereCenter">
+        <name>eye R</name>
+        <nodeId>33005654 33005217 33005268 33005330 33005301 33005372 33005546 33005723 33005848 33005923 33005904 33005811</nodeId>
+    </landmark>
+    <landmark type="barycenter">
+        <name>knee</name>
+        <nodeId>123 456 789</nodeId>
+    </landmark>
+    
+    <joint />
+    
+    <contact />
+    
+</model>
