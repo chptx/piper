@@ -42,5 +42,12 @@ add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FIL
 
 target_link_libraries(piper Qt5::Core Qt5::Qml Qt5::Quick Qt5::Widgets)
 
-
-
+find_package(SWIG)
+if(SWIG_FOUND)
+    find_package(PythonLibs)
+    include_directories(${PYTHON_INCLUDE_PATH})
+    include(${SWIG_USE_FILE})
+    set_source_files_properties(piper.i PROPERTIES CPLUSPLUS ON)
+    swig_add_module(piper python piper.i)
+    swig_link_libraries(piper ${PYTHON_LIBRARIES})
+endif(SWIG_FOUND)
