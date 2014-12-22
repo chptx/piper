@@ -14,6 +14,10 @@ if(NOT MSVC)
     add_definitions(-std=gnu++11)
 endif()
 
+# redistributed external libs
+include_directories(extlibs)
+add_subdirectory(extlibs/tinyxml)
+
 add_subdirectory(application)
 
 find_package(Doxygen)
