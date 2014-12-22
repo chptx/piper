@@ -10,17 +10,17 @@ namespace piper {
 class Context : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(QUrl modelDir READ modelDir WRITE setModelDir NOTIFY modelDirChanged)
+    Q_PROPERTY(QUrl modelFile READ modelFile WRITE setModelFile NOTIFY modelFileChanged)
 
 public:
     /// @return the unique context
     static Context& instance();
 
-    void setModelDir(const QUrl& m);
-    QUrl modelDir() const;
+    void setModelFile(const QUrl& m);
+    QUrl modelFile() const;
 
 signals:
-    void modelDirChanged();
+    void modelFileChanged();
 
 private:
     // singleton design pattern
@@ -28,7 +28,7 @@ private:
     Context(Context const&) { }
     Context& operator=(Context const&) { }
 
-    QUrl m_modelDir; ///< current model directory
+    QUrl m_modelFile; ///< current model directory
 
 };
 

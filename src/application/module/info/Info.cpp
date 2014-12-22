@@ -2,7 +2,9 @@
 
 #include <QDebug>
 #include <QTextStream>
-#include <QDir>
+#include <QFileInfo>
+
+#include <QProcess>
 
 #include <common/Context.h>
 
@@ -10,7 +12,7 @@ namespace piper {
 
 Info::Info()
 {
-    connect(&Context::instance(), &Context::modelDirChanged, this, &Info::updateInfo);
+    connect(&Context::instance(), &Context::modelFileChanged, this, &Info::updateInfo);
     updateInfo();
 }
 
@@ -23,17 +25,31 @@ void Info::updateInfo()
 {
     m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
-    if (Context::instance().modelDir().isEmpty()) {
+    if (Context::instance().modelFile().isEmpty()) {
         out << "No Model";
     }
     else {
-        QDir modelDir(Context::instance().modelDir().toLocalFile());
-        out << "Model: " << modelDir.canonicalPath() << endl;
-        modelDir.cd("metadata");
-        out << "Metadata: ";
-        for(QString item : modelDir.entryList(QStringList("*.xml")))
-            out << item << " ";
-        out << endl;
+        QFileInfo modelFileInfo(Context::instance().modelFile().toLocalFile());
+        out << "Model: " << modelFileInfo.absoluteFilePath() << endl;
+
+        QStringList args;
+        args << "--noout";
+        args << "--dtdvalid" << "model.dtd";
+        args << modelFileInfo.fileName();
+        QProcess xmllint;
+        xmllint.setWorkingDirectory(modelFileInfo.absolutePath());
+        xmllint.setProcessChannelMode(QProcess::MergedChannels);
+        xmllint.start("xmllint", args);
+        // xmllint --noout --dtdvalid model.dtd example_model.xml
+        xmllint.waitForFinished();
+        if (xmllint.exitStatus()==QProcess::NormalExit && xmllint.exitCode()==0) {
+            out << "[SUCCESS] Check model file validity" << endl;
+            out << xmllint.readAllStandardOutput() << endl;
+        }
+        else {
+            out << "[FAILED] Check model file validity" << endl;
+            out << xmllint.readAllStandardOutput() << endl;
+        }
     }
     emit infoChanged();
 }

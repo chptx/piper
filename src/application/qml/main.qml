@@ -121,11 +121,10 @@ ApplicationWindow {
     FileDialog {
         id: openDialog
         title: qsTr("Open Model...")
-        selectFolder: true
-        selectExisting: true
+        nameFilters: ["Model files (*.xml)"]
         onAccepted: {
-            modelStatus.text = openDialog.folder
-            context.modelDir = openDialog.folder.toString()
+            modelStatus.text = openDialog.fileUrl
+            context.modelFile = openDialog.fileUrl.toString()
         }
     }
 

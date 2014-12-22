@@ -10,22 +10,22 @@ Context& Context::instance() {
 }
 
 Context::Context()
-    : m_modelDir()
+    : m_modelFile()
 {
 }
 
-void Context::setModelDir(const QUrl& m)
+void Context::setModelFile(const QUrl& m)
 {
-    qDebug() << "Context::setModelDir: " << m;
-    if (m!=m_modelDir) {
-        m_modelDir=m;
-        emit modelDirChanged();
+    qDebug() << "Context::setModelFile: " << m;
+    if (m!=m_modelFile) {
+        m_modelFile=m;
+        emit modelFileChanged();
     }
 }
 
-QUrl Context::modelDir() const
+QUrl Context::modelFile() const
 {
-    return m_modelDir;
+    return m_modelFile;
 }
 
 }
