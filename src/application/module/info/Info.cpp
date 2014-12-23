@@ -61,6 +61,7 @@ void Info::updateInfo()
         // DTD validation
         QStringList args;
         args << "--noout";
+        args << "--valid";
         args << modelFileInfo.fileName();
         QProcess xmllint;
         xmllint.setWorkingDirectory(modelFileInfo.absolutePath());
