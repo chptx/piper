@@ -34,8 +34,4 @@
         <nodeId>123 456 789</nodeId>
     </landmark>
     
-    <joint />
-    
-    <contact />
-    
 </piper>
