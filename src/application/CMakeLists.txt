@@ -39,7 +39,7 @@ qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 # add_executable(piper ${HEADER_FILES} ${MOC_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
 
-target_link_libraries(piper SofaQtQuickGUI  Qt5::Core Qt5::Qml Qt5::Quick Qt5::Widgets)
+target_link_libraries(piper SofaQtQuickGUI tinyxml2 Qt5::Core Qt5::Qml Qt5::Quick Qt5::Widgets)
 
 find_package(SWIG)
 if(SWIG_FOUND)
