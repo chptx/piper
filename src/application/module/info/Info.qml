@@ -13,11 +13,15 @@ RowLayout {
         readOnly: true
         text:myInfo.info
     }
+    Action {
+        id: refreshAction
+        text: qsTr("Refresh")
+        shortcut: StandardKey.Refresh
+        onTriggered: myInfo.updateInfo()
+    }
     Button {
         Layout.alignment: Qt.AlignRight | Qt.AlignTop
-        text: "Refresh"
-        onClicked: myInfo.updateInfo()
-
+        action: refreshAction
     }
 }
 

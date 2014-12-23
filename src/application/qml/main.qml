@@ -19,18 +19,21 @@ ApplicationWindow {
         text: qsTr("Open")
         tooltip: qsTr("Open model")
         iconSource: "qrc:///icon/document-open.png"
+        shortcut: StandardKey.Open
         onTriggered: openDialog.open()
     }
 
     Action {
         id: saveAction
         text: qsTr("Save")
+        shortcut: StandardKey.Save
         iconSource: "qrc:///icon/document-save.png"
     }
 
     Action {
         id: quitAction
         text: qsTr("Quit")
+        shortcut: StandardKey.Quit
         onTriggered: Qt.quit();
     }
 
