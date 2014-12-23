@@ -11,8 +11,8 @@ using namespace piper;
 
 int main(int argc, char *argv[])
 {
-    QCoreApplication::setOrganizationName(QStringLiteral("Piper");
-    QCoreApplication::setOrganizationDomain(QStringLiteral("www.piper-project.eu/");
+    QCoreApplication::setOrganizationName(QStringLiteral("Piper"));
+    QCoreApplication::setOrganizationDomain(QStringLiteral("www.piper-project.eu/"));
     QCoreApplication::setApplicationName(QStringLiteral("Piper"));
 
     QApplication app(argc, argv);
