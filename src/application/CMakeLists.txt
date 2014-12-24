@@ -43,7 +43,6 @@ add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FIL
 target_link_libraries(piper Qt5::Core Qt5::Qml Qt5::Quick Qt5::Widgets tinyxml2)
 
 
-find_package(SWIG)
 if(SWIG_FOUND)
     find_package(PythonLibs)
     include_directories(${PYTHON_INCLUDE_PATH})
