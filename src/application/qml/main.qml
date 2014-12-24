@@ -2,16 +2,35 @@ import QtQuick 2.3
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.1
+import Qt.labs.settings 1.0
 
 ApplicationWindow {
     id: applicationWindow
-    visible: true
-    width: 800
-    height: 600
     title: "Piper"
+    visible: true
+    x:settings.x
+    y:settings.y
+    width: settings.width
+    height: settings.height
 
     Component.onCompleted: {
         infoAction.trigger()
+    }
+
+    Component.onDestruction: {
+        settings.x = applicationWindow.x
+        settings.y = applicationWindow.y
+        settings.width = applicationWindow.width
+        settings.height = applicationWindow.height
+    }
+
+    Settings {
+        id: settings
+        category: "applicationWindow"
+        property int x
+        property int y
+        property int width: 800
+        property int height: 600
     }
 
     Action {
