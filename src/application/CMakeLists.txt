@@ -30,6 +30,12 @@ add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FIL
 target_link_libraries(piper tinyxml2)
 qt5_use_modules(piper Widgets Quick)
 
+IF(UNIX)
+    set_target_properties(piper PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../lib")
+    set_target_properties(piper PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
+ENDIF(UNIX)
+
+install(TARGETS piper RUNTIME DESTINATION bin)
 
 if(SWIG_FOUND)
     find_package(PythonLibs)
