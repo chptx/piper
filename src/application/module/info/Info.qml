@@ -3,25 +3,39 @@ import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
 import piper.Info 1.0
 
-RowLayout {
+Item {
+
     Info {
         id: myInfo
     }
+
+    Component.onCompleted: {
+        visible = true;
+    }
+
+    property int margin: 10
+
+    anchors.fill: parent
     TextArea {
+        id: display
         anchors.fill: parent
         textFormat: TextEdit.RichText
         readOnly: true
         text:myInfo.info
+        Button {
+            anchors.top: parent.top
+            anchors.topMargin: margin
+            anchors.right: parent.right
+            anchors.rightMargin: margin
+            action: refreshAction
+        }
     }
+
     Action {
         id: refreshAction
         text: qsTr("Refresh")
         shortcut: StandardKey.Refresh
         onTriggered: myInfo.updateInfo()
     }
-    Button {
-        Layout.alignment: Qt.AlignRight | Qt.AlignTop
-        action: refreshAction
-    }
-}
 
+}
