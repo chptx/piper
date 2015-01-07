@@ -3,6 +3,7 @@
 #include <QDebug>
 #include <QTextStream>
 #include <QFileInfo>
+#include <QDir>
 #include <QProcess>
 
 #include "tinyxml/tinyxml2.h"
@@ -86,6 +87,12 @@ void Check::check()
         else {
             out << SUCCESS << "Load model file" << endl;
         }
+
+        QFileInfo source(QDir(modelFileInfo.absolutePath()).filePath(model.FirstChildElement("piper")->FirstChildElement("source")->GetText()));
+        if (source.exists())
+            out << SUCCESS << "Source model: " << source.filePath() << endl;
+        else
+            out << FAILED <<  "Source model: " << source.filePath() << " does not exist" << endl;
 
         // entities
         out << INFO << "Entities: ";
