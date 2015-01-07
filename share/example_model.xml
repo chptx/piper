@@ -25,7 +25,7 @@
        <name>lateral femoral epicondyles R</name>
        <nodeId>37000201</nodeId>
     </landmark>
-    <landmark type="sphereCenter">
+    <landmark type="sphere">
         <name>eye R</name>
         <nodeId>33005654 33005217 33005268 33005330 33005301 33005372 33005546 33005723 33005848 33005923 33005904 33005811</nodeId>
     </landmark>

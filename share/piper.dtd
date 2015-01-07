@@ -9,7 +9,7 @@
 <!ELEMENT nodes (mesh)>
 
 <!ELEMENT landmark (name,nodeId*)>
-<!ATTLIST landmark type (point|sphereCenter|barycenter) #IMPLIED>
+<!ATTLIST landmark type (point|sphere|barycenter) #IMPLIED>
 
 <!ELEMENT joint EMPTY> <!-- TODO ! -->
 <!ELEMENT contact EMPTY> <!-- TODO ! -->
