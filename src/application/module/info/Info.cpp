@@ -31,11 +31,6 @@ QTextStream& endl(QTextStream& out)
     return out << "<br/>";
 }
 
-//QString endl()
-//{
-//    return "<br/>";
-//}
-
 Info::Info()
 {
     connect(&Context::instance(), &Context::modelFileChanged, this, &Info::updateInfo);
@@ -70,39 +65,39 @@ void Info::updateInfo()
         xmllint.start("xmllint", args);
         xmllint.waitForFinished();
         if (xmllint.exitStatus()==QProcess::NormalExit && xmllint.exitCode()==0) {
-            out << SUCCESS << "Check model file validity" << "<br/>";
-//            out << xmllint.readAllStandardOutput() << "<br/>";
+            out << SUCCESS << "Check model file validity" << endl;
+//            out << xmllint.readAllStandardOutput() << endl;
         }
         else {
-            out << FAILED << "Check model file validity" << "<br/>";
-            out << xmllint.readAllStandardOutput() << "<br/>";
+            out << FAILED << "Check model file validity" << endl;
+            out << xmllint.readAllStandardOutput() << endl;
         }
 
         tinyxml2::XMLDocument model;
         model.LoadFile(modelFileInfo.absoluteFilePath().toStdString().c_str());
         if (model.Error()) {
-            out << FAILED << "Load model file" << "<br/>";
-            out << model.ErrorName() << "<br/>";
-            out << model.GetErrorStr1() << "<br/>";
-            out << model.GetErrorStr2() << "<br/>";
+            out << FAILED << "Load model file" << endl;
+            out << model.ErrorName() << endl;
+            out << model.GetErrorStr1() << endl;
+            out << model.GetErrorStr2() << endl;
             emit infoChanged();
             return;
         }
         else {
-            out << SUCCESS << "Load model file" << "<br/>";
+            out << SUCCESS << "Load model file" << endl;
         }
 
         // entities
-        out << INFO << "Entities: " << "<br/>";
+        out << INFO << "Entities: ";
         tinyxml2::XMLElement* entity = model.FirstChildElement("piper")->FirstChildElement("entity");
         while(entity!=NULL) {
             out << entity->FirstChildElement("name")->GetText() << ", ";
             entity = entity->NextSiblingElement("entity");
         }
-        out << "<br/>";
+        out << endl;
 
         // landmarks
-        out << INFO << "Landmarks: " << "<br/>";
+        out << INFO << "Landmarks: ";
         tinyxml2::XMLElement* landmark = model.FirstChildElement("piper")->FirstChildElement("landmark");
         while(landmark!=NULL) {
             out << landmark->FirstChildElement("name")->GetText() << ", ";
