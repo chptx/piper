@@ -103,6 +103,7 @@ void Check::check()
             out << landmark->FirstChildElement("name")->GetText() << ", ";
             landmark = landmark->NextSiblingElement("landmark");
         }
+        // TODO: check landmarks: sphere 3+nodeId / nodeId exists
 
     }
     emit infoChanged();
