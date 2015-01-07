@@ -7,18 +7,18 @@ namespace piper {
  *
  * @author Thomas Lemaire @date 2014
  */
-class Info : public QObject
+class Check : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QString info READ info NOTIFY infoChanged)
 
 public:
-    Info();
+    Check();
 
     QString info() const;
 
 public slots:
-    void updateInfo();
+    void check();
 
 signals:
     void infoChanged();

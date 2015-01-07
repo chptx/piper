@@ -1,12 +1,12 @@
 import QtQuick 2.3
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
-import piper.Info 1.0
+import piper.Check 1.0
 
 Item {
 
-    Info {
-        id: myInfo
+    Check {
+        id: myCheck
     }
 
     Component.onCompleted: {
@@ -21,7 +21,7 @@ Item {
         anchors.fill: parent
         textFormat: TextEdit.RichText
         readOnly: true
-        text:myInfo.info
+        text:myCheck.info
         Button {
             anchors.top: parent.top
             anchors.topMargin: margin
@@ -35,7 +35,7 @@ Item {
         id: refreshAction
         text: qsTr("Refresh")
         shortcut: StandardKey.Refresh
-        onTriggered: myInfo.updateInfo()
+        onTriggered: myCheck.check()
     }
 
 }

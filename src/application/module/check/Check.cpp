@@ -1,4 +1,4 @@
-#include "Info.h"
+#include "Check.h"
 
 #include <QDebug>
 #include <QTextStream>
@@ -31,18 +31,18 @@ QTextStream& endl(QTextStream& out)
     return out << "<br/>";
 }
 
-Info::Info()
+Check::Check()
 {
-    connect(&Context::instance(), &Context::modelFileChanged, this, &Info::updateInfo);
-    updateInfo();
+    connect(&Context::instance(), &Context::modelFileChanged, this, &Check::check);
+    check();
 }
 
-QString Info::info() const
+QString Check::info() const
 {
     return m_info;
 }
 
-void Info::updateInfo()
+void Check::check()
 {
     m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);

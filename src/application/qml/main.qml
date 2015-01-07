@@ -14,7 +14,7 @@ ApplicationWindow {
     height: settings.height
 
     Component.onCompleted: {
-        infoAction.trigger()
+        checkAction.trigger()
     }
 
     Component.onDestruction: {
@@ -65,13 +65,13 @@ ApplicationWindow {
     ExclusiveGroup {
         id: moduleGroup
         Action {
-            id: infoAction
+            id: checkAction
             checkable: true
-            text: qsTr("Info")
-            tooltip: qsTr("Display information on the current model")
+            text: qsTr("Check")
+            tooltip: qsTr("Check the current model")
             onTriggered: {
-                console.log("module info")
-                moduleLoader.setSource("qrc:///module/info/Info.qml")
+                console.log("module check")
+                moduleLoader.setSource("qrc:///module/check/Check.qml")
             }
         }
         Action {
@@ -114,7 +114,7 @@ ApplicationWindow {
                 ColumnLayout {
                     Button {
                         id: infoButton
-                        action: infoAction
+                        action: checkAction
                     }
                     Button {
                         action: dummyAction
