@@ -1,5 +1,3 @@
-# set(HEADER_FILES )
-
 find_package(Qt5 COMPONENTS Quick Widgets REQUIRED)
 set(CMAKE_AUTOMOC ON)
 
