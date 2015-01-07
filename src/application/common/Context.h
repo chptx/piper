@@ -1,3 +1,6 @@
+#ifndef PIPER_CONTEXT_H
+#define PIPER_CONTEXT_H
+
 #include <QObject>
 #include <QUrl>
 
@@ -33,3 +36,5 @@ private:
 };
 
 } // namespace piper
+
+#endif
