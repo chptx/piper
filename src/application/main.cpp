@@ -16,9 +16,11 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationName(QStringLiteral("Piper"));
 
     QApplication app(argc, argv);
-
     QQmlApplicationEngine engine;
+
+    // register modules
     qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
+
     engine.rootContext()->setContextProperty("context", &Context::instance());
     engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 
