@@ -8,24 +8,32 @@ ApplicationWindow {
     id: applicationWindow
     title: "Piper"
     visible: true
-    x:settings.x
-    y:settings.y
-    width: settings.width
-    height: settings.height
+    x:settingsWindow.x
+    y:settingsWindow.y
+    width: settingsWindow.width
+    height: settingsWindow.height
 
     Component.onCompleted: {
+        context.modelFileChanged.connect(recentModels.onModelOpened)
         checkAction.trigger()
     }
 
     Component.onDestruction: {
-        settings.x = applicationWindow.x
-        settings.y = applicationWindow.y
-        settings.width = applicationWindow.width
-        settings.height = applicationWindow.height
+        settingsWindow.x = applicationWindow.x
+        settingsWindow.y = applicationWindow.y
+        settingsWindow.width = applicationWindow.width
+        settingsWindow.height = applicationWindow.height
+        settings.recentModels = recentModels.models
     }
 
     Settings {
         id: settings
+        category: "application"
+        property var recentModels: []
+    }
+
+    Settings {
+        id: settingsWindow
         category: "applicationWindow"
         property int x
         property int y
@@ -40,6 +48,53 @@ ApplicationWindow {
         iconSource: "qrc:///icon/document-open.png"
         shortcut: StandardKey.Open
         onTriggered: openDialog.open()
+    }
+
+    Action {
+        id: openRecentAction
+        onTriggered: {
+            context.modelFile = source.text.toString()
+        }
+    }
+
+    Action {
+        id: clearRecentModelsAction
+        text: qsTr("Clear recent")
+        tooltip: qsTr("Clear recent models")
+        onTriggered: recentModels.clear()
+    }
+
+    QtObject {
+        id: recentModels
+        property int maxRecentModels: 5
+        property var models: settings.recentModels
+
+        function onModelOpened() {
+            var i=models.indexOf(context.modelFile)
+            if (i!=-1) {
+                models.splice(i,1)
+            }
+            models.unshift(context.modelFile)
+            models=models.slice(0,maxRecentModels)
+        }
+
+        function clear() {
+            models = []
+        }
+
+        onModelsChanged: {
+            updateRecentModelsMenu()
+        }
+
+        function updateRecentModelsMenu() {
+            menuRecentModels.clear()
+            for (var i=0; i<recentModels.models.length; i++) {
+                var item = menuRecentModels.addItem(recentModels.models[i])
+                item.action=openRecentAction
+            }
+            menuRecentModels.addSeparator()
+            menuRecentModels.addItem( "clear" ).action=clearRecentModelsAction
+        }
     }
 
     Action {
@@ -89,6 +144,11 @@ ApplicationWindow {
         Menu {
             title: qsTr("&Model")
             MenuItem { action: openAction }
+            Menu {
+                id: menuRecentModels
+                title: qsTr("Recent models...")
+            }
+
             MenuItem { action: saveAction }
             MenuItem { action: quitAction }
         }
@@ -131,11 +191,10 @@ ApplicationWindow {
 
     statusBar: StatusBar {
         RowLayout {
-//            anchors.fill: parent
             Label { text: "Model:" }
             Label {
                 id: modelStatus
-                text: "None"
+                text: context.modelFile
             }
         }
     }
@@ -145,8 +204,7 @@ ApplicationWindow {
         title: qsTr("Open Model...")
         nameFilters: ["Model files (*.xml)"]
         onAccepted: {
-            modelStatus.text = openDialog.fileUrl
-            context.modelFile = openDialog.fileUrl.toString()
+            context.modelFile = openDialog.fileUrl
         }
     }
 
