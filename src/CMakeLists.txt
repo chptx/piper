@@ -18,6 +18,10 @@ endif()
 include_directories(extlibs)
 add_subdirectory(extlibs/tinyxml)
 
+# piper libraries
+include_directories(lib)
+add_subdirectory(lib/hbm)
+
 add_subdirectory(application)
 
 find_package(Doxygen)
