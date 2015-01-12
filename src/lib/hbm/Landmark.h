@@ -18,7 +18,7 @@ public:
 
     Landmark();
 
-    void parseXml(tinyxml2::XMLElement* landmark);
+    void parseXml(tinyxml2::XMLElement* element);
 
     std::string const& name() const;
 

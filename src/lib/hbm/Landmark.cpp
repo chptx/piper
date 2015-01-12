@@ -10,9 +10,9 @@ std::string const& Landmark::name() const
     return m_name;
 }
 
-void Landmark::parseXml(tinyxml2::XMLElement* landmark)
+void Landmark::parseXml(tinyxml2::XMLElement* element)
 {
-    m_name = landmark->FirstChildElement("name")->GetText();
+    m_name = element->FirstChildElement("name")->GetText();
 }
 
 }
