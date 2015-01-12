@@ -20,6 +20,8 @@ public:
 
     void read(std::string file);
 
+    std::string const& source() const;
+
     LandmarkCont const& landmarks() const;
     Landmark& getLandmark(std::string const& name);
 
@@ -29,6 +31,7 @@ public:
 private:
      LandmarkCont m_landmarks;
      EntityCont m_entities;
+     std::string m_source;
 
 };
 
