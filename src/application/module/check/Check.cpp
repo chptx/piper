@@ -97,10 +97,9 @@ void Check::check()
 
         // entities
         out << INFO << "Entities: ";
-        tinyxml2::XMLElement* entity = model.FirstChildElement("piper")->FirstChildElement("entity");
-        while(entity!=NULL) {
-            out << entity->FirstChildElement("name")->GetText() << ", ";
-            entity = entity->NextSiblingElement("entity");
+        Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+        for(Metadata::EntityCont::const_iterator it = entities.begin() ; it != entities.end() ; ++it) {
+            out << QString::fromStdString(it->second.name()) << ", ";
         }
         out << endl;
 
