@@ -5,6 +5,7 @@
 #include <map>
 
 #include "Landmark.h"
+#include "Entity.h"
 
 namespace piper {
 namespace hbm {
@@ -13,6 +14,7 @@ class Metadata {
 public:
 
     typedef std::map<std::string, Landmark> LandmarkCont; ///< Container type for landmarks
+    typedef std::map<std::string, Entity> EntityCont; ///< Container type for entities
 
     Metadata();
 
@@ -21,8 +23,12 @@ public:
     LandmarkCont const& landmarks() const;
     Landmark& getLandmark(std::string const& name);
 
+    EntityCont const& entities() const;
+    Entity& getEntity(std::string const& name);
+
 private:
      LandmarkCont m_landmarks;
+     EntityCont m_entities;
 
 };
 
