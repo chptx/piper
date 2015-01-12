@@ -89,7 +89,7 @@ void Check::check()
             out << SUCCESS << "Load model file" << endl;
         }
 
-        QFileInfo source(modelFileInfo.absolutePath() + "/" + model.FirstChildElement("piper")->FirstChildElement("source")->GetText());
+        QFileInfo source(QString::fromStdString(Context::instance().model().metadata().source()));
         if (source.exists())
             out << SUCCESS << "Source model: " << source.filePath() << endl;
         else
