@@ -4,6 +4,8 @@
 #include <QObject>
 #include <QUrl>
 
+#include <hbm/HumanBodyModel.h>
+
 namespace piper {
 
 /** @brief Context of the application
@@ -22,6 +24,8 @@ public:
     void setModelFile(const QUrl& m);
     QUrl modelFile() const;
 
+    hbm::HumanBodyModel& model();
+
 signals:
     void modelFileChanged();
 
@@ -31,7 +35,8 @@ private:
     Context(Context const&) { }
     Context& operator=(Context const&) { }
 
-    QUrl m_modelFile; ///< current model directory
+    QUrl m_modelFile; ///< current model
+    hbm::HumanBodyModel* m_model;
 
 };
 

@@ -5,11 +5,13 @@
 #include <QFileInfo>
 #include <QProcess>
 
-#include "tinyxml/tinyxml2.h"
+#include <tinyxml/tinyxml2.h>
 
-#include <common/Context.h>
+#include "common/Context.h"
 
 namespace piper {
+
+using namespace hbm;
 
 QTextStream& SUCCESS(QTextStream& out)
 {
@@ -104,10 +106,10 @@ void Check::check()
 
         // landmarks
         out << INFO << "Landmarks: ";
-        tinyxml2::XMLElement* landmark = model.FirstChildElement("piper")->FirstChildElement("landmark");
-        while(landmark!=NULL) {
-            out << landmark->FirstChildElement("name")->GetText() << ", ";
-            landmark = landmark->NextSiblingElement("landmark");
+
+        Metadata::LandmarkCont const& landmarks = Context::instance().model().metadata().landmarks();
+        for(Metadata::LandmarkCont::const_iterator it = landmarks.begin() ; it != landmarks.end() ; ++it) {
+            out << QString::fromStdString(it->second.name()) << ", ";
         }
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists
 

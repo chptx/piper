@@ -11,21 +11,31 @@ Context& Context::instance() {
 
 Context::Context()
     : m_modelFile()
+    , m_model(NULL)
 {
 }
 
 void Context::setModelFile(const QUrl& m)
 {
     qDebug() << "Context::setModelFile: " << m;
-    if (m!=m_modelFile) {
-        m_modelFile=m;
-        emit modelFileChanged();
-    }
+
+    m_modelFile=m;
+
+    if (m_model!=NULL)
+        delete m_model;
+    m_model = new hbm::HumanBodyModel(m_modelFile.path().toStdString());
+
+    emit modelFileChanged();
 }
 
 QUrl Context::modelFile() const
 {
     return m_modelFile;
+}
+
+hbm::HumanBodyModel& Context::model()
+{
+    return *m_model;
 }
 
 }
