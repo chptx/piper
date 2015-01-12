@@ -8,6 +8,9 @@
 namespace piper {
 namespace hbm {
 
+/**
+ * Anatomical entity.
+ */
 class Entity {
 public:
 
