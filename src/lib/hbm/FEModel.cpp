@@ -161,7 +161,10 @@ namespace piper {
 		}
 
 		void FEmodel::readMesh(FE_FORMAT format, const string filename, bool whole) {
-			IReader* reader = FactoryReader::CreateInstance(FE_FORMAT::LS_DYNA);
+			// read a FE model file, only LSDyna for  now
+			// whole == true: read all card related to piper process
+			// whole == false: read only node, element and part card for an evnirronement model
+			IReader* reader = FactoryReader::CreateInstance(format);
 			FileParts filenameparts=fileparts(filename);
 			reader->readMesh(this, filenameparts, whole);
 			delete reader;
