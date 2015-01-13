@@ -19,4 +19,4 @@ add_library(hbm ${HEADER_FILES} ${SOURCE_FILES})
 target_link_libraries(hbm tinyxml2)
 qt5_use_modules(hbm Core)
 
-install(TARGETS hbm LIBRARY DESTINATION lib)
+install(TARGETS hbm LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
