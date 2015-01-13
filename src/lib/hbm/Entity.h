@@ -9,7 +9,9 @@ namespace piper {
 namespace hbm {
 
 /**
- * Anatomical entity.
+ * @brief Anatomical entity.
+ *
+ * @author Thomas Lemaire @date 2015
  */
 class Entity {
 public:
