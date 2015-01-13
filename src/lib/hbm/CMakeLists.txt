@@ -35,7 +35,7 @@ set(SOURCE_FILES
     HumanBodyModel.cpp
 	CardLSDyna.cpp
 	Element.cpp
-	FEmodel.cpp
+    FEModel.cpp
 	Group.cpp
 	Helper.cpp
 	IMeshComponent.h
