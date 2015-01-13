@@ -71,7 +71,8 @@ namespace piper {
 			this->set( mesh);
 		}
 
-		Tmpl_Enum<ElementTypeDef, ElementType>::instances_list
+        template<>
+        Tmpl_Enum<ElementTypeDef, ElementType>::instances_list
 			Tmpl_Enum<ElementTypeDef, ElementType>::s_instances;
 
 		const ElementType ElementType::ELT_HEXA(ElementTypeDef("HEXA", ElementDim::SOLID, false, 8, 1));

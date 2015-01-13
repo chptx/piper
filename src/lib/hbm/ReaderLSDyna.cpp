@@ -13,6 +13,7 @@ namespace piper {
 
 
 		// ReaderLSDyna::CardEnum name
+    template<>
 		Tmpl_Enum<string, ReaderLSDyna::CardEnum>::instances_list 
 			Tmpl_Enum<string, ReaderLSDyna::CardEnum>::s_instances;
 
