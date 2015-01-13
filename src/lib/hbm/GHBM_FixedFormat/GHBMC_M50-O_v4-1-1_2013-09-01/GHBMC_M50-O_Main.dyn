@@ -1,0 +1,11 @@
+$# LS-DYNA Keyword file created by LS-PrePost 4.1 (Beta) - 01Dec2013(10:00)
+$# Created on Jan-12-2015 (09:46:38)
+*KEYWORD
+*TITLE
+$# title
+GHBMC M50 Full Body Model: Occupant
+*INCLUDE
+GHBMC_M50-O_v4-1-1_20130901.k
+*INCLUDE
+GHBMC_M50_v4-1-1_Control.k
+*END

@@ -165,49 +165,49 @@ namespace piper {
 					}
 					mesh->readMesh( FE_FORMAT::LS_DYNA, includefilepart.fullname(), m_whole);
 				}
-				////// ----- NODES ------
-				////else if (m_cardoption->getCard()==ReaderLSDyna::CardEnum::card_node.Get_Value()) {
-				////	nextlineSkip();
-				////	while (!isCardLine()) {
-				////		n.read( this, mesh);
-				////		nextlineSkip();
-				////	}
-				////}
-				////// ----- ELEMENT SOLID ------
-				////else if (m_cardoption->getCard()==ReaderLSDyna::CardEnum::card_elem_solid.Get_Value()) {
-				////	nextlineSkip();
-				////	while (!isCardLine()) {
-				////		esolid.read(this, mesh);
-				////		nextlineSkip();
-				////	}
-				////}
-				////// ----- ELEMENT SHELL ------
-				////else if (m_cardoption->getCard()==ReaderLSDyna::CardEnum::card_elem_shell.Get_Value()) {
-				////	if (m_cardoption->nopt()==0) {
-				////		nextlineSkip();
-				////		while (!isCardLine()) {
-				////			eshell.read(this, mesh);
-				////			nextlineSkip();
-				////		}
-				////	}
-				////	else {
-				////		if (m_cardoption->getOption(1)=="THICKNESS") {
-				////			nextlineSkip();
-				////			while (!isCardLine()) {
-				////				eshellt.read(this, mesh);
-				////				nextlineSkip();
-				////				t.setId( eshellt.getId());
-				////				t.read(this, mesh);
-				////				nextlineSkip();
-				////			}
-				////		}
-				////	}
-				////}
-				////// ----- PART ------
-				////else if (m_cardoption->getCard()==ReaderLSDyna::CardEnum::card_part.Get_Value()) {
-				////	nextlineSkip();
-				////	p.read(this, mesh);
-				////}
+				// ----- NODES ------
+				else if (m_cardoption->getCard()==ReaderLSDyna::CardEnum::card_node.Get_Value()) {
+					nextlineSkip();
+					while (!isCardLine()) {
+						n.read( this, mesh);
+						nextlineSkip();
+					}
+				}
+				// ----- ELEMENT SOLID ------
+				else if (m_cardoption->getCard()==ReaderLSDyna::CardEnum::card_elem_solid.Get_Value()) {
+					nextlineSkip();
+					while (!isCardLine()) {
+						esolid.read(this, mesh);
+						nextlineSkip();
+					}
+				}
+				// ----- ELEMENT SHELL ------
+				else if (m_cardoption->getCard()==ReaderLSDyna::CardEnum::card_elem_shell.Get_Value()) {
+					if (m_cardoption->nopt()==0) {
+						nextlineSkip();
+						while (!isCardLine()) {
+							eshell.read(this, mesh);
+							nextlineSkip();
+						}
+					}
+					else {
+						if (m_cardoption->getOption(1)=="THICKNESS") {
+							nextlineSkip();
+							while (!isCardLine()) {
+								eshellt.read(this, mesh);
+								nextlineSkip();
+								t.setId( eshellt.getId());
+								t.read(this, mesh);
+								nextlineSkip();
+							}
+						}
+					}
+				}
+				// ----- PART ------
+				else if (m_cardoption->getCard()==ReaderLSDyna::CardEnum::card_part.Get_Value()) {
+					nextlineSkip();
+					p.read(this, mesh);
+				}
 				// ----- GROUP NODES------
 				else if (m_whole && m_cardoption->getCard()==ReaderLSDyna::CardEnum::card_groupnodes.Get_Value()) {
 					gn.read( this, mesh);

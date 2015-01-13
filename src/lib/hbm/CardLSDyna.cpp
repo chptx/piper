@@ -79,7 +79,6 @@ namespace piper {
 			if (pos = line.find(Card::delim) == 1)
 				line.erase(1,1);
 			if (line.length()>1) {// we have option
-				pos = line.find(Card::delim);
 				m_option.push_back( line.substr(1, string::npos));
 			}
 			return true;
@@ -89,57 +88,76 @@ namespace piper {
 		bool CardGroupNode::analyzeOption(std::string& line) {
 			size_t pos;
 			string token;
+			bool spy=false;
 			if (pos = line.find(Card::delim) == 1)
 				line.erase(1,1);
-			if ((pos = line.find(Card::delim)) == string::npos && line.length()>1)
-				m_option.push_back( line.substr(1, string::npos));
-			else {
-				while ((pos = line.find(Card::delim)) != string::npos) {
-					m_option.push_back( line.substr(1, pos-1));
-					line.erase(1, pos + Card::delim.length()-1);
-				}
-				if (line.length()>1) 
-					m_option.push_back( line.substr(1, string::npos));
+			// option TITLE
+			pos=line.find("_TITLE");
+			if (pos != string::npos) {//TODO should have this static definition of option when we declare card name
+				spy=true;
+				line.erase(pos, string::npos);
 			}
-			return true;
+			if (line.length() > 1) {//we have an option 
+				m_option.push_back( line.substr(1, string::npos));
+				line.erase(1, string::npos);
+			}
+			if (spy)
+				m_option.push_back("TITLE");
+			if (m_option.size() > 0 && (m_option[0] == "LIST_GENERATE" || m_option[0] == "COLUMN"  || m_option[0] == "GENERAL" )) {
+				return false; //TODO modify reader for these option
+			}
+			else
+				return true;
 		}
 
 		bool CardGroupPart::analyzeOption(std::string& line) {
 			size_t pos;
 			string token;
+			bool spy=false;
 			if (pos = line.find(Card::delim) == 1)
 				line.erase(1,1);
-			if ((pos = line.find(Card::delim)) == string::npos && line.length()>1)
-				m_option.push_back( line.substr(1, string::npos));
-			else {
-				while ((pos = line.find(Card::delim)) != string::npos) {
-					m_option.push_back( line.substr(1, pos-1));
-					line.erase(1, pos + Card::delim.length()-1);
-				}
-				if (line.length()>1) 
-					m_option.push_back( line.substr(1, string::npos));
+			// option TITLE
+			pos=line.find("_TITLE");
+			if (pos != string::npos) {//TODO should have this static definition of option when we declare card name
+				spy=true;
+				line.erase(pos, string::npos);
 			}
-			return true;
-			//return CardGroupNode::analyzeOption( line);
+			if (line.length() > 1) {//we have an option 
+				m_option.push_back( line.substr(1, string::npos));
+				line.erase(1, string::npos);
+			}
+			if (spy)
+				m_option.push_back("TITLE");
+			if (m_option.size() > 0 && (m_option[0] == "LIST_GENERATE" || m_option[0] == "COLUMN")) {
+				return false; //TODO modify reader for these option
+			}
+			else
+				return true;
 		}
 
 		bool CardGroupSegment::analyzeOption(std::string& line) {
 			size_t pos;
 			string token;
+			bool spy=false;
 			if (pos = line.find(Card::delim) == 1)
 				line.erase(1,1);
-			if ((pos = line.find(Card::delim)) == string::npos && line.length()>1)
-				m_option.push_back( line.substr(1, string::npos));
-			else {
-				while ((pos = line.find(Card::delim)) != string::npos) {
-					m_option.push_back( line.substr(1, pos-1));
-					line.erase(1, pos + Card::delim.length()-1);
-				}
-				if (line.length()>1) 
-					m_option.push_back( line.substr(1, string::npos));
+			// option TITLE
+			pos=line.find("_TITLE");
+			if (pos != string::npos) {//TODO should have this static definition of option when we declare card name
+				spy=true;
+				line.erase(pos, string::npos);
 			}
-			return true;
-			//return CardGroupNode::analyzeOption( line);
+			if (line.length() > 1) {//we have an option 
+				m_option.push_back( line.substr(1, string::npos));
+				line.erase(1, string::npos);
+			}
+			if (spy)
+				m_option.push_back("TITLE");
+			if (m_option.size() > 0 && m_option[0] == "GENERAL" ) {
+				return false; //TODO modify reader for these option
+			}
+			else
+				return true;
 		}
 
 		bool CardContact::analyzeOption(string& line) {
