@@ -143,7 +143,7 @@ namespace piper {
 }
 
 
-#include "FEmodel.inl"
+#include "FEModel.inl"
 
 
 //extern "C"  EXPORT_LIB HBM_MODEL::IMesh* createFEmodel();

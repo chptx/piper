@@ -1,4 +1,4 @@
-#include "FEmodel.h"
+#include "FEModel.h"
 
 #include "IReader.h"
 #include "ReaderLSDyna.h"

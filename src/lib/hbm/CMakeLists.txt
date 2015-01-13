@@ -9,8 +9,8 @@ set(HEADER_FILES
 	Contact.h
 	Element.h
 	Factory.h
-	FEmodel.h
-	FEmodel.inl
+    FEModel.h
+    FEModel.inl
 	Group.h
 	Helper.h
 	IMeshComponent.h

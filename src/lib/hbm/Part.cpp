@@ -1,7 +1,7 @@
 #include "Part.h"
 
 #include "IReader.h"
-#include "FEmodel.h"
+#include "FEModel.h"
 
 using namespace std;
 namespace piper { 

@@ -4,7 +4,7 @@
 #include "IReader.h"
 #include "Tmpl_Enum.h"
 #include "Helper.h"
-#include "FEmodel.h"
+#include "FEModel.h"
 #include "CardLSDyna.h"
 
 #include <vector>

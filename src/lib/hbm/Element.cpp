@@ -1,7 +1,7 @@
 #include "Element.h"
 
 #include "IReader.h"
-#include "FEmodel.h"
+#include "FEModel.h"
 
 #include <iostream>
 #include <iomanip>

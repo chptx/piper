@@ -1,7 +1,7 @@
 #include "Group.h"
 
 #include "IReader.h"
-#include "FEmodel.h"
+#include "FEModel.h"
 
 #include <iostream>
 
