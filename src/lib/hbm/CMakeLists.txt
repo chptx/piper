@@ -5,6 +5,27 @@ set(HEADER_FILES
     Entity.h
     Metadata.h
     HumanBodyModel.h
+	CardLSDyna.h
+	Contact.h
+	Element.h
+	Factory.h
+	FEmodel.h
+	FEmodel.inl
+	Group.h
+	Helper.h
+	IMeshComponent.h
+	InitRegistration.h
+	IReader.h
+	MeshComponent.h
+	MeshComponent.inl
+	MeshComponentContainer.h
+	MeshComponentContainer.inl
+	MeshComponentIdName.h
+	MeshDefState.h
+	Node.h
+	Part.h
+	ReaderLSDyna.h
+	Tmpl_Enum.h
 )
 
 set(SOURCE_FILES
@@ -12,6 +33,17 @@ set(SOURCE_FILES
     Entity.cpp
     Metadata.cpp
     HumanBodyModel.cpp
+	CardLSDyna.cpp
+	Element.cpp
+	FEmodel.cpp
+	Group.cpp
+	Helper.cpp
+	IMeshComponent.h
+	InitRegistration.cpp
+	MeshDefState.cpp
+	Node.cpp
+	Part.cpp
+	ReaderLSDyna.cpp
 )
 
 add_library(hbm ${HEADER_FILES} ${SOURCE_FILES})

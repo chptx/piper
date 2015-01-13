@@ -1,0 +1,146 @@
+
+namespace piper { 
+	namespace hbm {
+
+
+		template< typename Tcomponent>
+		std::vector<Id> MeshComponentContainer< Tcomponent>::getListId() const {
+			std::vector<Id> vid;
+			for(const_iterator it=begin(); it!=end(); ++it) {
+				vid.push_back( it->first);
+			}
+			return vid;
+		}
+
+
+		template< typename Tcomponent>
+		void MeshComponentContainer< Tcomponent>::clear() {
+			for(iterator it=begin(); it!=end(); ++it) {
+				delete it->second;
+			}
+			container.clear();
+		}
+
+		template< typename Tcomponent>
+		MeshComponentContainer< Tcomponent>::MeshComponentContainer( const MeshComponentContainer< Tcomponent>& other ) {
+			for(MeshComponentContainer< Tcomponent>::const_iterator it=other.begin(); it!=other.end(); ++it) {
+				setEntity( it->second);
+			}
+		}
+
+		template< typename Tcomponent>
+		MeshComponentContainer< Tcomponent>& MeshComponentContainer< Tcomponent>::operator=(const MeshComponentContainer< Tcomponent>& other) {
+			if (this != &other) {
+				clear();
+				for(MeshComponentContainer< Tcomponent>::const_iterator it=other.begin(); it!=other.end(); ++it) {
+					setEntity( it->second);
+				}
+			}
+			return *this;
+		}
+
+
+		template< typename Tcomponent>
+		MeshComponentContainer< Tcomponent>::~MeshComponentContainer() {
+			clear();
+		}
+
+		template< typename Tcomponent>
+		void MeshComponentContainer< Tcomponent>::print() const {
+			for(const_iterator it=container.begin(); it!=container.end(); ++it) {
+				it->second->print();
+			}
+		}
+
+		template< typename Tcomponent>
+		void MeshComponentContainer< Tcomponent>::setEntity(Tcomponent_ptr_const entity) {
+			Tcomponent_ptr p = new Tcomponent(*entity);
+			MeshComponentContainer< Tcomponent>::const_iterator it = container.find(entity->getId()) ;
+			if (it == container.end() ) 
+				container.insert( std::make_pair(entity->getId(), p) );
+			else {
+				container[entity->getId()] = p;
+			}
+		}
+
+		template< typename Tcomponent>
+		void MeshComponentContainer< Tcomponent>::delEntity( const Id id) {
+			MeshComponentContainer< Tcomponent>::iterator it = container.find(id) ;
+			if (it != container.end()) {
+				delete container[it->first];
+				container.erase( it);
+			}
+		}
+
+		template< typename Tcomponent>
+		typename MeshComponentContainer< Tcomponent>::Tcomponent_ptr MeshComponentContainer< Tcomponent>::getEntity( const Id id) const {
+			MeshComponentContainer< Tcomponent>::const_iterator it = container.find(id) ;
+			if (it != container.end()) 
+				return it->second;
+			else
+				return NULL;
+		}
+
+		template< typename Tcomponent>
+		void MeshComponentContainer< Tcomponent>::printInfo() const {
+			std::cout << m_type << " -  " << getSize() << std::endl;
+			if (!container.empty()) {
+				std::cout << "min id             : " << getMinId() << std::endl;
+				std::cout << "max id             : " << getMaxId() << std::endl;
+			}
+		}
+
+		template< typename Tcomponent>
+		size_t MeshComponentContainer< Tcomponent>::getSize() const {
+			return container.size();
+		}
+
+
+
+		template< typename Tcomponent>
+		Id MeshComponentContainer< Tcomponent>::getMinId() const {
+			return container.cbegin()->first;
+		}
+
+		template< typename Tcomponent>
+		Id MeshComponentContainer< Tcomponent>::getMaxId() const {
+			return container.crbegin()->first;
+		}
+
+		template< typename Tcomponent>
+		void MeshComponentContainer< Tcomponent>::convId( std::map<Id,Id>& map_id) {
+			for (iterator it=begin(); it!=end(); ++it) {
+				it->second->convId( map_id);
+				//Id newid=map_id[it->second->getId()];
+				//new_container[newid] = it->second;
+				//new_container[newid]->convId( map_id);
+				//new_container[map_id[it->second->g
+				//it->second->convId( map_id);
+			}	
+			update();
+		}
+
+
+		template< typename Tcomponent>
+		bool MeshComponentContainer< Tcomponent>::isValidId( const Id id) const {
+			const_iterator it;
+			it=container.find( id);
+			if (it==container.end())
+				return true;
+			else 
+				return false;	
+		}
+
+		template< typename Tcomponent>
+		void MeshComponentContainer< Tcomponent>::update() {
+			Map_container new_container;
+			for(iterator it=begin(); it!=end(); ++it)  {
+				Id newid=it->second->getId();
+				new_container[newid] = it->second;
+			}
+			container=new_container;
+		}
+
+	}
+
+}

@@ -1,0 +1,71 @@
+#ifndef NODE__H
+#define NODE__H
+
+
+
+#include "MeshComponent.h"
+#include "MeshComponentContainer.h"
+
+namespace piper {
+	namespace hbm {
+		class IReader;
+		class FEmodel;
+
+		typedef double coord;
+
+
+		// **********************************************************
+		// Nodes
+		// **********************************************************
+
+		class Nodecoord {
+		public:
+			Nodecoord() {};
+			Nodecoord(double x, double y, double z): m_x(x), m_y(y), m_z(z) {}; 
+			double getX() const {return m_x;};
+			double getY() const {return m_y;};
+			double getZ() const {return m_z;};
+		private:
+			double m_x;
+			double m_y;
+			double m_z;
+		};
+
+		//typedef std::vector< double > Nodecoord;
+
+
+		class Node : public MeshComponent< Nodecoord>  {
+		public:
+			Node(): MeshComponent< Nodecoord>() {};
+			Node( const Id nid): MeshComponent< Nodecoord>( nid) {};
+			Node(const Id nid, double x, double y, double z) {
+				Nodecoord nc(x,y,z);
+				setDef( nc);
+				setId( nid);
+			};
+			// ------------- interface --------------
+			virtual void print() const;
+			virtual void convId( std::map<Id,Id>& map_id);
+			void read(IReader* reader, FEmodel* mesh);
+			virtual void set(FEmodel* mesh);
+			// ------------- utlities --------------
+			double getCoordX() const;
+			double getCoordY() const;
+			double getCoordZ() const;
+			void setCoord(double x, double y, double z);
+			Nodecoord* getCoord() {return MeshComponent<Nodecoord>::getDef();};
+			const Nodecoord* getCoord() const {return MeshComponent<Nodecoord>::getDef();};
+			void setCoord( const Nodecoord def) {MeshComponent<Nodecoord>::setDef( def);};
+		};
+
+		class Nodes : public MeshComponentContainer< Node> {
+
+		public:
+			Nodes(): MeshComponentContainer< Node>( "NODES")  {};
+		};
+
+	}
+}
+
+
+#endif // NODES__H

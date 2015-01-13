@@ -1,0 +1,36 @@
+#include "Part.h"
+
+#include "IReader.h"
+#include "FEmodel.h"
+
+using namespace std;
+namespace piper { 
+	namespace hbm {
+
+
+		void Part::print() const {
+			cout << "Part ";
+			MeshComponentIdName< Elements>::print( );
+			cout << "(" << m_name << ")" << " composed of :" <<endl;
+			m_def.print();
+		}
+
+		void Part::convId( std::map<Id,Id>& map_id) {
+			m_def.convId( map_id);
+		}
+
+
+		void Part::read(IReader * reader, FEmodel* mesh) {
+			reader->read(this);
+			if (mesh->isValidPartId( m_id))
+				mesh->set( *this);
+			else
+				mesh->setPartName( m_id, m_name);
+		}
+
+		void Part::set(FEmodel* mesh) {
+			mesh->set( *this);
+		}
+
+	}
+}
