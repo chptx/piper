@@ -1,3 +1,4 @@
+#include <iterator>
 
 namespace piper {
 	namespace hbm {
