@@ -9,9 +9,10 @@ namespace piper {
 namespace hbm {
 
 /**
- * A Landmark.
+ * @brief A Landmark.
  *
  * \todo do we need an Id ?
+ * @author Thomas Lemaire @date 2015
  */
 class Landmark {
 public:

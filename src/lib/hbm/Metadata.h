@@ -10,6 +10,13 @@
 namespace piper {
 namespace hbm {
 
+/**
+ * @brief The Metadata class encapsulates reading/writting of the metadata model file.
+ *
+ * metadata are stored in xml format, tinyxml2 is used for parsing.
+ *
+ * @author Thomas Lemaire @date 2015
+ */
 class Metadata {
 public:
 

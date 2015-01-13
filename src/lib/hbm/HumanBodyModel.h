@@ -8,6 +8,11 @@
 namespace piper {
 namespace hbm {
 
+/**
+ * @brief The HumanBodyModel class is composed of Metadata and FEmodel.
+ *
+ * @author Thomas Lemaire @date 2015
+ */
 class HumanBodyModel {
 public:
     /**

@@ -42,6 +42,12 @@ namespace piper {
 			virtual void release()=0;
 		};
 
+        /**
+         * @brief The FEmodel class stores a Finite Element
+         * It is composed of nodes, elements and parts.
+         *
+         * @author Erwan Jolivet @date 2015
+         */
 		class FEmodel: public IMesh {
 
 			friend class MeshDefNID;
