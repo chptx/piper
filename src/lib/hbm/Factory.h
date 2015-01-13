@@ -11,7 +11,7 @@
 namespace piper { 
 	namespace hbm {
 
-		template <class Object,class Key=string> class Factory
+        template <class Object,class Key=std::string> class Factory
 		{
 			typedef Object* ObjectPtr;
 		public:
@@ -26,7 +26,7 @@ namespace piper {
 
 
 
-		template<class BaseObject, class Object, class Key=string>
+        template<class BaseObject, class Object, class Key=std::string>
 		class Registrar {
 		public:
 			Registrar(Key key)
