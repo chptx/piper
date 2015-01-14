@@ -11,6 +11,10 @@ int main() {
 	piper::hbm::FEmodel m;
 	m.readMesh( piper::hbm::FE_FORMAT::LS_DYNA, modelfile, true);
 	m.printSummary();
+	piper::hbm::Id id=4000008;
+	piper::hbm::Part* testgetpart= m.get<piper::hbm::Part>( id);
+	testgetpart->print();
+
 
 	#ifdef _WIN32
     system("PAUSE");

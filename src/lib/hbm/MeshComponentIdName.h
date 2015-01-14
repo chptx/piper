@@ -21,7 +21,7 @@ namespace piper {
 			virtual void print() const {
 				MeshComponent< Tdef>::print() ; 
 				std::cout << "( " << m_name << " )" << std::endl;
-			};
+			}
 			// ------------- uitilities  --------------
 			void setName( const std::string name) {m_name=name;};
 			std::string getName() const {return m_name;};
@@ -32,5 +32,5 @@ namespace piper {
 
 	}
 }
-//#include "MeshComponentIdName.h"
+
 #endif

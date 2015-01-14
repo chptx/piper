@@ -219,5 +219,37 @@ namespace piper {
 		void FEmodel::set<GroupSegment>( const GroupSegment& gsegment) {
 			setComponent( &m_gsegment, &gsegment);
 		}
+
+
+		template<>
+		Node* FEmodel::get<Node>( const Id& id) {
+			return m_nodes.getEntity( id);
+		};
+
+		template< >
+		Part* FEmodel::get<Part>( const Id& id) {
+			return m_part.getEntity( id);
+		};
+
+		template< >
+		Element* FEmodel::get<Element>( const Id& id) {
+			// find element in the part container
+			Parts::const_iterator itp;
+			Element* returnel=NULL;
+			for (itp=m_part.begin(); itp!=m_part.end(); ++itp) {
+				Elements* curel=m_part.getEntity( itp->first)->getElements();
+				if (curel->isValidId( id)) {
+					returnel =  curel->getEntity( id);
+				}
+			}
+			return returnel;
+		}
+
+		// Thick Prop
+		template< >
+		ThickPropertie* FEmodel::get<ThickPropertie>( const Id& id) {
+			return m_prop_thick.getEntity( id);
+		}
+
 	}
 }

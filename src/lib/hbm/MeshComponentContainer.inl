@@ -73,6 +73,15 @@ namespace piper {
 		}
 
 		template< typename Tcomponent>
+		typename MeshComponentContainer< Tcomponent>::Tcomponent_ptr MeshComponentContainer< Tcomponent>::getEntity( const Id& id) {
+			MeshComponentContainer< Tcomponent>::iterator it = container.find(id) ;
+			if (it != container.end()) {
+				return container[it->first];
+			}
+			else return NULL;
+		}
+
+		template< typename Tcomponent>
 		typename MeshComponentContainer< Tcomponent>::Tcomponent_ptr MeshComponentContainer< Tcomponent>::getEntity( const Id id) const {
 			MeshComponentContainer< Tcomponent>::const_iterator it = container.find(id) ;
 			if (it != container.end()) 

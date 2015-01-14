@@ -37,6 +37,7 @@ namespace piper {
 			virtual void clear();
 			// ------------- utilities --------------
 			void setEntity(Tcomponent_ptr_const entity);
+			Tcomponent_ptr getEntity(const Id& id);
 			void delEntity(const Id id);
 			Tcomponent_ptr getEntity( const Id id) const;
 			size_t getSize() const;

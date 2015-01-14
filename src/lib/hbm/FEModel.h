@@ -100,10 +100,10 @@ namespace piper {
 
 			// ------------- Get -------------
 			//TODO
+			template< typename T>
+			T* get(const Id& id) {assert(sizeof(T) == 0);};
 			//template< typename T>
-			//T* get() {};
-			//template< typename T>
-			//T* get() const {};
+			//T* get() const {assert(sizeof(T) == 0);};
 			// ------------- Set -------------
 			template< typename T>
 			void set(const T& component) {assert(sizeof(T) == 0);};
@@ -143,6 +143,12 @@ namespace piper {
 		template< >	void FEmodel::set<GroupNode>( const GroupNode& gnode);
 		template< > void FEmodel::set<GroupPart>( const GroupPart& gpart);
 		template< > void FEmodel::set<GroupSegment>( const GroupSegment& gsegment);
+
+		template< >	Node* FEmodel::get<Node>( const Id& id);
+		template< >	Part* FEmodel::get<Part>( const Id& id);
+		template< >	Element* FEmodel::get<Element>( const Id& id);
+		template< >	ThickPropertie* FEmodel::get<ThickPropertie>( const Id& id);
+
 
 
 	}

@@ -4,15 +4,17 @@
 #include "FEModel.h"
 
 using namespace std;
+
+
 namespace piper { 
 	namespace hbm {
 
 
 		void Part::print() const {
 			cout << "Part ";
-			MeshComponentIdName< Elements>::print( );
+			MeshComponentIdName< Elements>::print();
 			cout << "(" << m_name << ")" << " composed of :" <<endl;
-			m_def.print();
+			m_def.printInfo();
 		}
 
 		void Part::convId( std::map<Id,Id>& map_id) {
