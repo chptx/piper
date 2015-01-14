@@ -25,8 +25,10 @@ namespace piper {
 		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_elem_shell("ELEMENT_SHELL");
 		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_elem_solid("ELEMENT_SOLID");
 		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_end("END");
+		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_groupnodes_add("SET_NODE_ADD");
 		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_groupnodes("SET_NODE");
 		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_groupparts("SET_PART");
+		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_groupparts_add("SET_PART_ADD");
 		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_contact("CONTACT");
 		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_groupsegments("SET_SEGMENT");
 
@@ -88,20 +90,25 @@ namespace piper {
 		bool ReaderLSDyna::isValidCard() {
 			bool spy=false;
 			if (isCardLine()) {
+				map<size_t, string> score;
 				for ( ReaderLSDyna::CardEnum::const_iterator i = ReaderLSDyna::CardEnum::begin(); i != ReaderLSDyna::CardEnum::end(); ++i ) {
-					if (m_line.substr(1,(*i)->Get_Value().length())==(*i)->Get_Value()) {
-						//            if (m_line.find( (*i)->Get_Value())==1) {
-						if (m_cardoption!=NULL)
-							delete m_cardoption;
-						m_cardoption = m_fac.Create( (*i)->Get_Value());
-						m_cardoption->setCard( m_line.substr(1, (*i)->Get_Value().length()));
-						m_line.erase(1, (*i)->Get_Value().length());
-						spy=m_cardoption->analyzeOption( m_line);
-						break;
+					//if (m_line.substr(1,(*i)->Get_Value().length())==(*i)->Get_Value()) {
+					if ( m_line.find( (*i)->Get_Value()) == 1 ) {
+						score[(*i)->Get_Value().length()]=(*i)->Get_Value();
 					}
+				}
+				if (score.size()>0) {
+					if (m_cardoption!=NULL)
+						delete m_cardoption;
+					m_cardoption = m_fac.Create( score.rbegin()->second);
+					m_cardoption->setCard( m_line.substr(1, score.rbegin()->second.length()));
+					m_line.erase(1, score.rbegin()->second.length());
+					spy=m_cardoption->analyzeOption( m_line);
+					score.clear();
 				}
 			}
 			return spy;
+
 		}
 
 		void ReaderLSDyna::findNextCardEnum( ) {
@@ -139,7 +146,9 @@ namespace piper {
 			FactoryCard::Register(ReaderLSDyna::CardEnum::card_elem_solid.Get_Value(), new CardNoOpt) ;
 			FactoryCard::Register(ReaderLSDyna::CardEnum::card_elem_shell.Get_Value(), new CardSingleOpt) ;
 			FactoryCard::Register(ReaderLSDyna::CardEnum::card_groupnodes.Get_Value(), new CardGroupNode) ;
+			FactoryCard::Register(ReaderLSDyna::CardEnum::card_groupnodes_add.Get_Value(), new CardNoImpl) ;
 			FactoryCard::Register(ReaderLSDyna::CardEnum::card_groupparts.Get_Value(), new CardGroupPart) ;
+			FactoryCard::Register(ReaderLSDyna::CardEnum::card_groupparts_add.Get_Value(), new CardNoImpl) ;
 			FactoryCard::Register(ReaderLSDyna::CardEnum::card_groupsegments.Get_Value(), new CardGroupSegment) ;
 			FactoryCard::Register(ReaderLSDyna::CardEnum::card_contact.Get_Value(), new CardContact) ;
 
@@ -249,7 +258,7 @@ namespace piper {
 				group->setName( title);
 			}	
 			nextlineSkip();
-			Id sid, cid;
+			Id sid;
 			stringstream  ssline( m_line );
 			ssline >> setw(10) >> sid;
 			vector< Id> vid;
@@ -258,6 +267,7 @@ namespace piper {
 				while (!isCardLine()) {
 					stringstream  ssline( m_line );
 					vector<Id> cur;
+					Id cid;
 					int nb_id = m_line.length()/10;
 					for (int n=0; n<nb_id; ++n) {
 						ssline >> setw(10) >> cid;
@@ -265,9 +275,31 @@ namespace piper {
 					}
 					nextlineSkip();
 				}
-				group->setId( sid);
-				group->setSet( vid);
 			}
+			else if (m_cardoption->nopt()==0 || m_cardoption->getOption(1) == "LIST_GENERATE") {
+				// need to update after all file was read to check Id validity
+				while (!isCardLine()) {
+					stringstream  ssline( m_line );
+					vector<Id> cur, curblock;
+					Id start, end;
+					int nb_id = m_line.length()/10;
+					for (int n=0; n<nb_id/2; ++n) {
+						curblock.clear();
+						ssline >> setw(10) >> start >> setw(10) >> end;
+						n++;
+						if (start>0 && end >0) {
+							for (unsigned int nn=start; nn<=end; nn++) { //TODO: check if lambda funxtion can be fatser(for_each)
+								curblock.push_back( nn);
+							}
+						}
+						cur.insert(cur.end(), curblock.begin(), curblock.end());
+						curblock.clear();
+					}
+					nextlineSkip();
+				}
+			}
+			group->setId( sid);
+			group->setSet( vid);
 		}
 
 

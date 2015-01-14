@@ -32,9 +32,11 @@ namespace piper {
 				static const CardEnum card_elem_solid;
 				static const CardEnum card_end;
 				static const CardEnum card_groupnodes;
+				static const CardEnum card_groupnodes_add; //declared but not implemented
 				static const CardEnum card_groupparts;
+				static const CardEnum card_groupparts_add; //declared but not implemented
 				static const CardEnum card_groupsegments;
-				static const CardEnum card_contact;
+				static const CardEnum card_contact; //declared but not implemented
 			};
 
 

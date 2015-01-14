@@ -73,6 +73,11 @@ namespace piper {
 			return new CardContact(*this);
 		}
 
+		bool CardNoImpl::analyzeOption(std::string& line) {
+			clear();
+			return false;
+		}
+
 		bool CardSingleOpt::analyzeOption(std::string& line) {
 			size_t pos;
 			string token;
@@ -86,6 +91,7 @@ namespace piper {
 
 
 		bool CardGroupNode::analyzeOption(std::string& line) {
+			// one option not mandatory + decorator for title
 			size_t pos;
 			string token;
 			bool spy=false;
@@ -103,7 +109,8 @@ namespace piper {
 			}
 			if (spy)
 				m_option.push_back("TITLE");
-			if (m_option.size() > 0 && (m_option[0] == "LIST_GENERATE" || m_option[0] == "COLUMN"  || m_option[0] == "GENERAL" )) {
+			if (m_option.size() > 0 && (m_option[0] == "COLUMN"  || m_option[0] == "GENERAL" )) {
+				clear();
 				return false; //TODO modify reader for these option
 			}
 			else
@@ -111,6 +118,7 @@ namespace piper {
 		}
 
 		bool CardGroupPart::analyzeOption(std::string& line) {
+			// one option not mandatory + decorator for title
 			size_t pos;
 			string token;
 			bool spy=false;
@@ -128,7 +136,8 @@ namespace piper {
 			}
 			if (spy)
 				m_option.push_back("TITLE");
-			if (m_option.size() > 0 && (m_option[0] == "LIST_GENERATE" || m_option[0] == "COLUMN")) {
+			if (m_option.size() > 0  && (m_option[0] == "COLUMN")) {
+				clear();
 				return false; //TODO modify reader for these option
 			}
 			else
@@ -136,6 +145,7 @@ namespace piper {
 		}
 
 		bool CardGroupSegment::analyzeOption(std::string& line) {
+			// one option not mandatory + decorator for title
 			size_t pos;
 			string token;
 			bool spy=false;
@@ -154,6 +164,7 @@ namespace piper {
 			if (spy)
 				m_option.push_back("TITLE");
 			if (m_option.size() > 0 && m_option[0] == "GENERAL" ) {
+				clear();
 				return false; //TODO modify reader for these option
 			}
 			else
@@ -161,6 +172,7 @@ namespace piper {
 		}
 
 		bool CardContact::analyzeOption(string& line) {
+			clear();
 			return false;
 		}
 

@@ -21,7 +21,7 @@ namespace piper {
 		class Card: public Prototype<Card> {
 		public:
 			Card() {}
-			void clear();
+			
 			int nopt() const {return m_option.size();}
 			void setCard( const std::string name) {m_name=name;}
 			const std::string& getCard() const {return m_name;}
@@ -34,6 +34,7 @@ namespace piper {
 			std::vector<std::string> m_option;
 
 			static const std::string delim;
+			void clear();
 
 		};
 
@@ -44,6 +45,14 @@ namespace piper {
 		//class CardElement: public Card{};
 		//class CardElementShell: public Card{};
 
+
+
+		class CardNoImpl: public Card{ //used for card declared but not implemented
+		public:
+			Card* Clone() const {return new CardNoImpl(*this);};
+			virtual bool analyzeOption(std::string& line);
+			
+		};
 
 		class CardNoOpt: public Card{
 		public:
