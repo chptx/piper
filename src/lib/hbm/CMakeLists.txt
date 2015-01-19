@@ -53,5 +53,5 @@ qt5_use_modules(hbm Core)
 install(TARGETS hbm LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
 
 #application
-add_executable(test_hbm ${CMAKE_CURRENT_SOURCE_DIR}/test_hbm/main.cpp)
+add_executable(test_hbm ${CMAKE_CURRENT_SOURCE_DIR}/test/main.cpp)
 target_link_libraries(test_hbm hbm tinyxml2)
