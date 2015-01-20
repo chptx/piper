@@ -15,8 +15,14 @@ if(NOT MSVC)
 endif()
 
 # redistributed external libs
-include_directories(extlibs)
+
 add_subdirectory(extlibs/tinyxml)
+
+add_subdirectory(extlibs/gtest)
+include_directories(extlibs/gtest/include)
+enable_testing()
+
+include_directories(extlibs)
 
 # piper libraries
 include_directories(lib)
