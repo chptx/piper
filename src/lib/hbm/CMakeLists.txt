@@ -25,7 +25,6 @@ set(HEADER_FILES
 	Node.h
 	Part.h
 	ReaderLSDyna.h
-	Tmpl_Enum.h
 )
 
 set(SOURCE_FILES

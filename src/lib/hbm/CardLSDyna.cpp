@@ -7,17 +7,25 @@ using namespace std;
 namespace piper { 
 	namespace hbm {
 
+		Card::Map_Card_String Card::createMap_Card_String() {
+			Card::Map_Card_String m;
+			m[CARD_ENUM::CARD_INC] = "INCLUDE";
+			m[CARD_ENUM::CARD_PART] = "PART";
+			m[CARD_ENUM::CARD_NODE] = "NODE";
+			m[CARD_ENUM::CARD_ELEM_SHELL] = "ELEMENT_SHELL";
+			m[CARD_ENUM::CARD_ELEM_SOLID] = "ELEMENT_SOLID";
+			m[CARD_ENUM::CARD_END] = "END";
+			m[CARD_ENUM::CARD_GROUPNODES] = "SET_NODE";
+			m[CARD_ENUM::CARD_GROUPNODES_ADD] = "SET_NODE_ADD";
+			m[CARD_ENUM::CARD_GROUPPARTS] = "SET_PART";
+			m[CARD_ENUM::CARD_GROUPPARTS_ADD] = "SET_PART_ADD";
+			m[CARD_ENUM::CARD_GROUPSEGMENTS] = "SET_SEGMENT";
+			m[CARD_ENUM::CARD_CONTACT] = "CONTACT";
+			return m;
+		}
 
+		Card::Map_Card_String Card::m_mapcardstring=Card::createMap_Card_String();
 		const string Card::delim="_";
-		//static Registrar<Card, CardNoOpt, string> registrarCardInclude(ReaderLSDyna::CardEnum::card_inc.Get_Value());
-		//static Registrar<Card, CardNoOpt, string> registrarCardNode(ReaderLSDyna::CardEnum::card_node.Get_Value());
-		//static Registrar<Card, CardNoOpt, string> registrarCardPart(ReaderLSDyna::CardEnum::card_part.Get_Value());
-		//static Registrar<Card, CardNoOpt, string> registrarCardElemSolid(ReaderLSDyna::CardEnum::card_elem_solid.Get_Value());
-		//static Registrar<Card, CardSingleOpt, string> registrarCardElemShell(ReaderLSDyna::CardEnum::card_elem_shell.Get_Value());
-		//static Registrar<Card, CardNoOpt, string> registrarCardEnd(ReaderLSDyna::CardEnum::card_end.Get_Value());
-		//static Registrar<Card, CardGroupNode, string> registrarCardGroupNode(ReaderLSDyna::CardEnum::card_groupnodes.Get_Value());
-		//static Registrar<Card, CardGroupPart, string> registrarCardGroupPart(ReaderLSDyna::CardEnum::card_contact.Get_Value());
-		//static Registrar<Card, CardContact, string> registrarCardContact(ReaderLSDyna::CardEnum::card_contact.Get_Value());
 
 
 		void Card::clear() {
@@ -177,19 +185,19 @@ namespace piper {
 		}
 
 
-		std::map<string,Card*> FactoryCard::m_map= map<string,Card*>();
+		std::map<CARD_ENUM,Card*> FactoryCard::m_map= map<CARD_ENUM,Card*>();
 
-		void FactoryCard::Register(const string& key,Card* obj)
+		void FactoryCard::Register(const CARD_ENUM key,Card* obj)
 		{
 			if(m_map.find(key)==m_map.end()) {
 				m_map[key]=obj;
 			}
 		}
 
-		Card* FactoryCard::Create(const std::string& key) const
+		Card* FactoryCard::Create(const CARD_ENUM key) const
 		{
 			Card* tmp=0;
-			std::map<string, Card*>::const_iterator it=m_map.find(key);
+			std::map<CARD_ENUM, Card*>::const_iterator it=m_map.find(key);
 			if(it!=m_map.end())  {
 				tmp=((*it).second)->Clone();
 			}

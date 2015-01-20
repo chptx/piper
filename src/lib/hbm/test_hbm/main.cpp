@@ -7,7 +7,7 @@
 
 
 int main() {
-	std::string modelfile="C:\\LAB\\DATA\\user\\j001149\\CppProject\\PIPER\\GIT_PIPER_PROJECT\\piper\\src\\lib\\hbm\\GHBM_FixedFormat\\GHBMC_M50-O_v4-1-1_2013-09-01\\GHBMC_M50-O_Main.dyn";
+	std::string modelfile="C:\\LAB\\DATA\\user\\j001149\\CppProject\\PIPER\\GIT_PIPER_PROJECT\\model\\GHBM\\lsdyna\\GHBM_FixedFormat\\GHBMC_M50-O_v4-1-1_2013-09-01\\GHBMC_M50-O_Main.dyn";
 	piper::hbm::FEmodel m;
 	m.readMesh( piper::hbm::FE_FORMAT::LS_DYNA, modelfile, true);
 	m.printSummary();

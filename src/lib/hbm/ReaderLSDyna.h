@@ -2,7 +2,6 @@
 #define READERLSDYNA_H
 
 #include "IReader.h"
-#include "Tmpl_Enum.h"
 #include "Helper.h"
 #include "FEModel.h"
 #include "CardLSDyna.h"
@@ -19,35 +18,16 @@ namespace piper {
 
 		class ReaderLSDyna: public IReader {
 
+
 		public:
-			// Enum of card name to read in lsdyna file
-			class CardEnum:	public Tmpl_Enum<std::string, CardEnum> {
-			private:
-				explicit CardEnum(const std::string& Value): Tmpl_Enum<std::string, CardEnum>(Value) { }
-			public:
-				static const CardEnum card_inc;
-				static const CardEnum card_part;
-				static const CardEnum card_node;
-				static const CardEnum card_elem_shell;
-				static const CardEnum card_elem_solid;
-				static const CardEnum card_end;
-				static const CardEnum card_groupnodes;
-				static const CardEnum card_groupnodes_add; //declared but not implemented
-				static const CardEnum card_groupparts;
-				static const CardEnum card_groupparts_add; //declared but not implemented
-				static const CardEnum card_groupsegments;
-				static const CardEnum card_contact; //declared but not implemented
+			ReaderLSDyna(): m_stream(NULL), m_cardoption(NULL), IReader() {
 			};
-
-
-
-
-		public:
-			ReaderLSDyna(): m_stream(NULL), m_cardoption(NULL), IReader() {};
 			~ReaderLSDyna();
 			ReaderLSDyna(const ReaderLSDyna& other);
 			ReaderLSDyna & operator=(const ReaderLSDyna& other);
 
+
+	
 
 			virtual void readMesh(FEmodel* mesh, FileParts file, bool whole=true);
 

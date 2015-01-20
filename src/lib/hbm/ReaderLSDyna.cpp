@@ -11,27 +11,6 @@ namespace piper {
 
 		/*static Registrar<IReader, ReaderLSDyna, FE_FORMAT> registrarReaderLSDyna(FE_FORMAT::LS_DYNA);*/
 
-
-		// ReaderLSDyna::CardEnum name
-    template<>
-		Tmpl_Enum<string, ReaderLSDyna::CardEnum>::instances_list 
-			Tmpl_Enum<string, ReaderLSDyna::CardEnum>::s_instances;
-
-
-		//const ReaderLSDyna::ReaderLSDyna::CardEnum ReaderLSDyna::ReaderLSDyna::CardEnum::card_title("TITLE");
-		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_inc("INCLUDE");
-		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_part("PART");
-		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_node("NODE");
-		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_elem_shell("ELEMENT_SHELL");
-		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_elem_solid("ELEMENT_SOLID");
-		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_end("END");
-		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_groupnodes_add("SET_NODE_ADD");
-		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_groupnodes("SET_NODE");
-		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_groupparts("SET_PART");
-		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_groupparts_add("SET_PART_ADD");
-		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_contact("CONTACT");
-		const ReaderLSDyna::CardEnum ReaderLSDyna::CardEnum::card_groupsegments("SET_SEGMENT");
-
 		const string ReaderLSDyna::card="*";
 		const string ReaderLSDyna::comment="$";
 
@@ -90,19 +69,19 @@ namespace piper {
 		bool ReaderLSDyna::isValidCard() {
 			bool spy=false;
 			if (isCardLine()) {
-				map<size_t, string> score;
-				for ( ReaderLSDyna::CardEnum::const_iterator i = ReaderLSDyna::CardEnum::begin(); i != ReaderLSDyna::CardEnum::end(); ++i ) {
-					//if (m_line.substr(1,(*i)->Get_Value().length())==(*i)->Get_Value()) {
-					if ( m_line.find( (*i)->Get_Value()) == 1 ) {
-						score[(*i)->Get_Value().length()]=(*i)->Get_Value();
+				map<size_t, CARD_ENUM> score;
+				for(Card::Map_Card_String::const_iterator i = Card::m_mapcardstring.begin(); i != Card::m_mapcardstring.end(); ++i ) {
+					if ( m_line.find( i->second) == 1 ) {
+						score[i->second.length()]=i->first;
 					}
 				}
+
 				if (score.size()>0) {
 					if (m_cardoption!=NULL)
 						delete m_cardoption;
 					m_cardoption = m_fac.Create( score.rbegin()->second);
-					m_cardoption->setCard( m_line.substr(1, score.rbegin()->second.length()));
-					m_line.erase(1, score.rbegin()->second.length());
+					m_cardoption->setCard( m_line.substr(1, Card::m_mapcardstring[score.rbegin()->second].length()));
+					m_line.erase(1, Card::m_mapcardstring[score.rbegin()->second].length());
 					spy=m_cardoption->analyzeOption( m_line);
 					score.clear();
 				}
@@ -139,18 +118,18 @@ namespace piper {
 			GroupSegment gs;
 
 			// register factorycard
-			FactoryCard::Register(ReaderLSDyna::CardEnum::card_inc.Get_Value(), new CardNoOpt) ;
-			FactoryCard::Register(ReaderLSDyna::CardEnum::card_node.Get_Value(), new CardNoOpt) ;
-			FactoryCard::Register(ReaderLSDyna::CardEnum::card_end.Get_Value(), new CardNoOpt) ;
-			FactoryCard::Register(ReaderLSDyna::CardEnum::card_part.Get_Value(), new CardNoOpt) ;
-			FactoryCard::Register(ReaderLSDyna::CardEnum::card_elem_solid.Get_Value(), new CardNoOpt) ;
-			FactoryCard::Register(ReaderLSDyna::CardEnum::card_elem_shell.Get_Value(), new CardSingleOpt) ;
-			FactoryCard::Register(ReaderLSDyna::CardEnum::card_groupnodes.Get_Value(), new CardGroupNode) ;
-			FactoryCard::Register(ReaderLSDyna::CardEnum::card_groupnodes_add.Get_Value(), new CardNoImpl) ;
-			FactoryCard::Register(ReaderLSDyna::CardEnum::card_groupparts.Get_Value(), new CardGroupPart) ;
-			FactoryCard::Register(ReaderLSDyna::CardEnum::card_groupparts_add.Get_Value(), new CardNoImpl) ;
-			FactoryCard::Register(ReaderLSDyna::CardEnum::card_groupsegments.Get_Value(), new CardGroupSegment) ;
-			FactoryCard::Register(ReaderLSDyna::CardEnum::card_contact.Get_Value(), new CardContact) ;
+			FactoryCard::Register(CARD_ENUM::CARD_INC, new CardNoOpt) ;
+			FactoryCard::Register(CARD_ENUM::CARD_NODE, new CardNoOpt) ;
+			FactoryCard::Register(CARD_ENUM::CARD_END, new CardNoOpt) ;
+			FactoryCard::Register(CARD_ENUM::CARD_PART, new CardNoOpt) ;
+			FactoryCard::Register(CARD_ENUM::CARD_ELEM_SOLID, new CardNoOpt) ;
+			FactoryCard::Register(CARD_ENUM::CARD_ELEM_SHELL, new CardSingleOpt) ;
+			FactoryCard::Register(CARD_ENUM::CARD_GROUPNODES, new CardGroupNode) ;
+			FactoryCard::Register(CARD_ENUM::CARD_GROUPNODES_ADD, new CardNoImpl) ;
+			FactoryCard::Register(CARD_ENUM::CARD_GROUPPARTS, new CardGroupPart) ;
+			FactoryCard::Register(CARD_ENUM::CARD_GROUPPARTS_ADD, new CardNoImpl) ;
+			FactoryCard::Register(CARD_ENUM::CARD_GROUPSEGMENTS, new CardGroupSegment) ;
+			FactoryCard::Register(CARD_ENUM::CARD_CONTACT, new CardContact) ;
 
 
 			ifstream file(m_file.fullname(), ios::in);
@@ -161,12 +140,12 @@ namespace piper {
 			}
 			findNextCardEnum();
 			while (!m_stream->eof()) {
-				if (m_cardoption->getCard()==ReaderLSDyna::CardEnum::card_end.Get_Value()) {
+				if (m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_END]) {
 					m_stream->close();
 					break;
 				}
 				// ----- INCLUDE ------
-				else if (m_cardoption->getCard()==ReaderLSDyna::CardEnum::card_inc.Get_Value()) {
+				else if (m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_INC]) {
 					nextlineSkip();
 					FileParts includefilepart=fileparts(m_line) ;
 					if (includefilepart.path.empty()) {
@@ -175,7 +154,7 @@ namespace piper {
 					mesh->readMesh( FE_FORMAT::LS_DYNA, includefilepart.fullname(), m_whole);
 				}
 				// ----- NODES ------
-				else if (m_cardoption->getCard()==ReaderLSDyna::CardEnum::card_node.Get_Value()) {
+				else if (m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_NODE]) {
 					nextlineSkip();
 					while (!isCardLine()) {
 						n.read( this, mesh);
@@ -183,7 +162,7 @@ namespace piper {
 					}
 				}
 				// ----- ELEMENT SOLID ------
-				else if (m_cardoption->getCard()==ReaderLSDyna::CardEnum::card_elem_solid.Get_Value()) {
+				else if (m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_ELEM_SOLID]) {
 					nextlineSkip();
 					while (!isCardLine()) {
 						esolid.read(this, mesh);
@@ -191,7 +170,7 @@ namespace piper {
 					}
 				}
 				// ----- ELEMENT SHELL ------
-				else if (m_cardoption->getCard()==ReaderLSDyna::CardEnum::card_elem_shell.Get_Value()) {
+				else if (m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_ELEM_SHELL]) {
 					if (m_cardoption->nopt()==0) {
 						nextlineSkip();
 						while (!isCardLine()) {
@@ -213,24 +192,24 @@ namespace piper {
 					}
 				}
 				// ----- PART ------
-				else if (m_cardoption->getCard()==ReaderLSDyna::CardEnum::card_part.Get_Value()) {
+				else if (m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_PART]) {
 					nextlineSkip();
 					p.read(this, mesh);
 				}
 				// ----- GROUP NODES------
-				else if (m_whole && m_cardoption->getCard()==ReaderLSDyna::CardEnum::card_groupnodes.Get_Value()) {
+				else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPNODES]) {
 					gn.read( this, mesh);
 				}
 				// ----- GROUP PARTS------
-				else if (m_whole && m_cardoption->getCard()==ReaderLSDyna::CardEnum::card_groupparts.Get_Value()) {
+				else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPPARTS]) {
 					gp.read( this, mesh); 
 				}
 				// ----- GROUP SEGMENTS------
-				else if (m_whole && m_cardoption->getCard()==ReaderLSDyna::CardEnum::card_groupsegments.Get_Value()) {
+				else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPSEGMENTS]) {
 					gs.read( this, mesh); 
 				}
 				// ----- CONTACT------
-				else if (m_whole && m_cardoption->getCard()==ReaderLSDyna::CardEnum::card_contact.Get_Value()) {
+				else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_CONTACT]) {
 					m_cardoption->print();
 				}
 				if (!isValidCard()) 
