@@ -52,7 +52,5 @@ qt5_use_modules(hbm Core)
 
 install(TARGETS hbm LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
 
-# test
-add_executable(test_hbm test/FEModel_test.cpp)
-target_link_libraries(test_hbm hbm tinyxml2 gtest_main)
-add_test(NAME test_hbm WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/test COMMAND test_hbm )
+add_subdirectory(test)
+
