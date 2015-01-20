@@ -1,5 +1,6 @@
 set(SOURCE_FILES
     FEModel_test.cpp
+    Metadata_test.cpp
 )
 
 add_executable(test_hbm ${SOURCE_FILES})
