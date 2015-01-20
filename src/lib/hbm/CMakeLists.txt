@@ -1,4 +1,5 @@
-find_package(Qt5 COMPONENTS Core REQUIRED)
+find_package(Boost COMPONENTS filesystem REQUIRED)
+include_directories(${Boost_INCLUDE_DIR})
 
 set(HEADER_FILES
     Landmark.h
@@ -47,8 +48,7 @@ set(SOURCE_FILES
 
 add_library(hbm ${HEADER_FILES} ${SOURCE_FILES})
 
-target_link_libraries(hbm tinyxml2)
-qt5_use_modules(hbm Core)
+target_link_libraries(hbm tinyxml2 ${Boost_LIBRARIES})
 
 install(TARGETS hbm LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
 

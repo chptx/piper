@@ -3,10 +3,8 @@
 #include <iostream>
 #include <utility>
 
-#include <QFileInfo>
-#include <QString>
-
 #include <tinyxml/tinyxml2.h>
+#include <boost/filesystem.hpp>
 
 namespace piper {
 namespace hbm {
@@ -54,8 +52,9 @@ void Metadata::read(std::string file)
     tinyxml2::XMLElement* element;
 
     // source
-    QFileInfo modelFileInfo(QString::fromStdString(file));
-    m_source = modelFileInfo.absolutePath().toStdString() + "/" + model.FirstChildElement("piper")->FirstChildElement("source")->GetText();
+    boost::filesystem::path modelFilePath(file);
+
+    m_source = modelFilePath.parent_path().string() + "/" + model.FirstChildElement("piper")->FirstChildElement("source")->GetText();
 
     // Landmarks
     m_landmarks.clear();
