@@ -41,7 +41,6 @@ namespace piper {
 		}
 
 		void Element::setElement( const ElemDef def) {
-			assert(def.size() == m_type.Get_Value().getNb() && "number of nid in element def not corresponded to element type");
 			MeshComponent<ElemDef>::setDef( def);
 		}
 
