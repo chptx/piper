@@ -29,7 +29,7 @@ namespace piper {
 
 	
 
-			virtual void readMesh(FEmodel* mesh, FileParts file, bool whole=true);
+			virtual void readMesh(FEModel* mesh, FileParts file, bool whole=true);
 
 
 			// --------------------- utilities ------------------
@@ -40,7 +40,7 @@ namespace piper {
 			bool isValidCard();
 
 			// --------------------- interface ------------------
-			virtual void read( FEmodel* mesh);
+			virtual void read( FEModel* mesh);
 			virtual void read( Group* group);
 			virtual void read( Node* node);
 			virtual void read( ElementSolid* element);

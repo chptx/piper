@@ -10,7 +10,7 @@
 namespace piper {
 	namespace hbm {
 
-		class FEmodel;
+        class FEModel;
 		class PartNameType : public stringTypeDef {
 		public:
 			PartNameType() {};
@@ -25,8 +25,8 @@ namespace piper {
 			// ------------- interface --------------
 			virtual void print() const;
 			virtual void convId( std::map<Id,Id>& map_id);
-			virtual void read(IReader * reader, FEmodel* mesh); 
-			virtual void set(FEmodel* mesh);
+            virtual void read(IReader * reader, FEModel* mesh);
+            virtual void set(FEModel* mesh);
 			// ------------- utilities --------------
 			//PartNameType getPartType() const {return m_type;};
 			//void setPartType( const PartNameType& name) {m_type=name;};

@@ -10,7 +10,7 @@
 namespace piper { 
 	namespace hbm {
 
-		class FEmodel;
+		class FEModel;
 
 
 		template< typename Tdef>

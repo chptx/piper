@@ -14,7 +14,7 @@ namespace piper {
 	typedef unsigned int Id;
 	enum MeshDefType {INDEX, NID};
 
-	class FEmodel;
+	class FEModel;
 
 	class MeshDefState {
 	public:
@@ -22,11 +22,11 @@ namespace piper {
 		MeshDefType getMeshDefState() {return m_meshdeftype;};
 		virtual ~MeshDefState() {};
 		// ------------- Utilities: Nodes -------------
-		virtual void printNodes(const FEmodel* mesh) const =0;
-		virtual std::vector<Id> getListNid(const FEmodel* mesh)=0;
-		virtual void setNode(FEmodel* mesh, const std::vector<Node>& vnode)=0;
-		virtual void delNode(FEmodel* mesh, const std::vector<Id>& vnid)=0;
-		virtual void updateMeshDef(FEmodel* mesh)=0;
+		virtual void printNodes(const FEModel* mesh) const =0;
+		virtual std::vector<Id> getListNid(const FEModel* mesh)=0;
+		virtual void setNode(FEModel* mesh, const std::vector<Node>& vnode)=0;
+		virtual void delNode(FEModel* mesh, const std::vector<Id>& vnid)=0;
+		virtual void updateMeshDef(FEModel* mesh)=0;
 
 
 
@@ -38,22 +38,22 @@ namespace piper {
 	public:
 		MeshDefNID(): MeshDefState(MeshDefType::NID) {};
 
-		void printNodes(const FEmodel* mesh) const;
-		std::vector<Id> getListNid(const FEmodel* mesh);
-		void setNode(FEmodel* mesh, const std::vector<Node>& vnode);
-		void delNode(FEmodel* mesh, const std::vector<Id>& vnid);
-		void updateMeshDef(FEmodel* mesh);
+		void printNodes(const FEModel* mesh) const;
+		std::vector<Id> getListNid(const FEModel* mesh);
+		void setNode(FEModel* mesh, const std::vector<Node>& vnode);
+		void delNode(FEModel* mesh, const std::vector<Id>& vnid);
+		void updateMeshDef(FEModel* mesh);
 	};
 
 	class MeshDefINDEX : public MeshDefState {
 	public:
 		MeshDefINDEX(): MeshDefState(MeshDefType::INDEX) {};
 
-		void printNodes(const FEmodel* mesh) const;
-		std::vector<Id> getListNid(const FEmodel* mesh);
-		void setNode(FEmodel* mesh, const std::vector<Node>& vnode);
-		void delNode(FEmodel* mesh, const std::vector<Id>& vnid);
-		void updateMeshDef(FEmodel* mesh);
+		void printNodes(const FEModel* mesh) const;
+		std::vector<Id> getListNid(const FEModel* mesh);
+		void setNode(FEModel* mesh, const std::vector<Node>& vnode);
+		void delNode(FEModel* mesh, const std::vector<Id>& vnid);
+		void updateMeshDef(FEModel* mesh);
 
 	};
 

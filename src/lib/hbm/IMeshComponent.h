@@ -10,13 +10,13 @@
 namespace piper {
 	namespace hbm {
 		class IReader;
-		class FEmodel;
+		class FEModel;
 		typedef unsigned int Id;
 
 		class IMeshComponentIO {
 		public:		
 			template< class Reader, class component>
-			void read(IReader* reader, FEmodel* mesh); // for mesh reader
+			void read(IReader* reader, FEModel* mesh); // for mesh reader
 			// for mesh writer
 			// for mesh updater		
 			virtual ~IMeshComponentIO() {}
@@ -30,7 +30,7 @@ namespace piper {
 
 		class IMeshComponent {
 		public:
-			virtual void set(FEmodel* mesh)=0;
+			virtual void set(FEModel* mesh)=0;
 			//virtual void del(Mesh* mesh, const Id id)=0; //TODO
 			virtual ~IMeshComponent() {}
 		};

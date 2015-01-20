@@ -22,7 +22,7 @@ namespace piper {
 		}
 
 
-		void Part::read(IReader * reader, FEmodel* mesh) {
+		void Part::read(IReader * reader, FEModel* mesh) {
 			reader->read(this);
 			if (mesh->isValidPartId( m_id))
 				mesh->set( *this);
@@ -30,7 +30,7 @@ namespace piper {
 				mesh->setPartName( m_id, m_name);
 		}
 
-		void Part::set(FEmodel* mesh) {
+		void Part::set(FEModel* mesh) {
 			mesh->set( *this);
 		}
 

@@ -27,38 +27,38 @@ namespace piper {
 			MeshComponent< vector<Id>>::print( );
 		}
 
-		void Group::read(IReader* reader, FEmodel* mesh) {
+		void Group::read(IReader* reader, FEModel* mesh) {
 			reader->read(this);
 		}
 
-		void Group::set(FEmodel* mesh) {
+		void Group::set(FEModel* mesh) {
 			mesh->set( *this);
 		}
 
 
-		void GroupNode::set(FEmodel* mesh) {
+		void GroupNode::set(FEModel* mesh) {
 			mesh->set( *this);
 		}
 
-		void GroupNode::read(IReader* reader, FEmodel* mesh) {
+		void GroupNode::read(IReader* reader, FEModel* mesh) {
 			Group::read( reader, mesh);
 			this->set( mesh);
 		}
 
-		void GroupPart::set(FEmodel* mesh) {
+		void GroupPart::set(FEModel* mesh) {
 			mesh->set( *this);
 		}
 
-		void GroupPart::read(IReader* reader, FEmodel* mesh) {
+		void GroupPart::read(IReader* reader, FEModel* mesh) {
 			Group::read( reader, mesh);
 			this->set( mesh);
 		}
 
-		void GroupSegment::set(FEmodel* mesh) {
+		void GroupSegment::set(FEModel* mesh) {
 			mesh->set( *this);
 		}
 
-		void GroupSegment::read(IReader* reader, FEmodel* mesh) {
+		void GroupSegment::read(IReader* reader, FEModel* mesh) {
 			Group::read( reader, mesh);
 			this->set( mesh);
 		}

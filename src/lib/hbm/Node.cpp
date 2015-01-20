@@ -48,12 +48,12 @@ namespace piper {
 		}
 
 
-		void Node::read(IReader* reader, FEmodel* mesh) {
+		void Node::read(IReader* reader, FEModel* mesh) {
 			reader->read(this);
 			this->set( mesh);
 		}
 
-		void Node::set(FEmodel* mesh) {
+		void Node::set(FEModel* mesh) {
 			mesh->set( *this);
 		}
 

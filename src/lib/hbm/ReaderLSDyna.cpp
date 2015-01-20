@@ -39,7 +39,7 @@ namespace piper {
 			return *this;
 		}
 
-		void ReaderLSDyna::readMesh(FEmodel* mesh, FileParts file, bool whole) {
+        void ReaderLSDyna::readMesh(FEModel* mesh, FileParts file, bool whole) {
 			m_whole=whole;
 			m_file=file;
 			this->read( mesh);
@@ -105,7 +105,7 @@ namespace piper {
 		}
 
 
-		void ReaderLSDyna::read(FEmodel* mesh) {
+        void ReaderLSDyna::read(FEModel* mesh) {
 
 			Node n;
 			ElementSolid esolid;

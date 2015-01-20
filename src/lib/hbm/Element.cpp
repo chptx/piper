@@ -28,7 +28,7 @@ namespace piper {
 		//}
 
 
-		void Element::set(FEmodel* mesh) {
+        void Element::set(FEModel* mesh) {
 			mesh->set( *this);
 		}
 
@@ -46,17 +46,17 @@ namespace piper {
 
 
 
-		void ElementSolid::read(IReader * reader, FEmodel* mesh) {
+        void ElementSolid::read(IReader * reader, FEModel* mesh) {
 			reader->read(this);
 			this->set( mesh);
 		}
 
-		void ElementShell::read(IReader * reader, FEmodel* mesh) {
+        void ElementShell::read(IReader * reader, FEModel* mesh) {
 			reader->read(this);
 			this->set( mesh);
 		}
 
-		void ElementShellThick::read(IReader * reader, FEmodel* mesh) {
+        void ElementShellThick::read(IReader * reader, FEModel* mesh) {
 			reader->read(this);
 			this->set( mesh);
 		}
@@ -113,11 +113,11 @@ namespace piper {
 		}
 
 
-		void ThickPropertie::set(FEmodel* mesh) {
+        void ThickPropertie::set(FEModel* mesh) {
 			mesh->set( *this);
 		}
 
-		void ThickPropertie::read(IReader * reader, FEmodel* mesh) {
+        void ThickPropertie::read(IReader * reader, FEModel* mesh) {
 			reader->read(this);
 			this->set( mesh);
 		}

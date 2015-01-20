@@ -10,7 +10,7 @@
 
 namespace piper {
 	namespace hbm {
-		class FEmodel;
+		class FEModel;
 		class Node;
 		class Part;
 		class ElementSolid;
@@ -26,7 +26,7 @@ namespace piper {
 
 			IReader( ) {};
 			virtual ~IReader() {};
-			virtual void readMesh(FEmodel* mesh, FileParts file, bool whole)=0;
+			virtual void readMesh(FEModel* mesh, FileParts file, bool whole)=0;
 
 
 			//TODO: how doing such thing..interface with template methode that can not be virtual!!!
@@ -36,7 +36,7 @@ namespace piper {
 
 
 
-			virtual void read( FEmodel* mesh)=0;
+			virtual void read( FEModel* mesh)=0;
 			virtual void read( Group* group)=0;
 			virtual void read( Node* node)=0;
 			virtual void read( ElementSolid* element)=0;

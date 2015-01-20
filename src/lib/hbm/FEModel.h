@@ -48,7 +48,7 @@ namespace piper {
          *
          * @author Erwan Jolivet @date 2015
          */
-		class FEmodel: public IMesh {
+        class FEModel: public IMesh {
 
 			friend class MeshDefNID;
 			friend class MeshDefINDEX;
@@ -89,7 +89,7 @@ namespace piper {
 			// ------------- Typedef --------------
 
 			// ------------- Constructor --------------
-			FEmodel(): m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid) {
+            FEModel(): m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid) {
 				Register();
 			}
 			// ------------- Copy-constructor --------------
@@ -136,18 +136,18 @@ namespace piper {
 
 		};
 
-		template< >	void FEmodel::set<Node>(const Node& node);
-		template< >	void FEmodel::set<Part>(const Part& part);
-		template< >	void FEmodel::set<Element>( const Element& element);
-		template< >	void FEmodel::set<ThickPropertie>( const ThickPropertie& thick);
-		template< >	void FEmodel::set<GroupNode>( const GroupNode& gnode);
-		template< > void FEmodel::set<GroupPart>( const GroupPart& gpart);
-		template< > void FEmodel::set<GroupSegment>( const GroupSegment& gsegment);
+        template< >	void FEModel::set<Node>(const Node& node);
+        template< >	void FEModel::set<Part>(const Part& part);
+        template< >	void FEModel::set<Element>( const Element& element);
+        template< >	void FEModel::set<ThickPropertie>( const ThickPropertie& thick);
+        template< >	void FEModel::set<GroupNode>( const GroupNode& gnode);
+        template< > void FEModel::set<GroupPart>( const GroupPart& gpart);
+        template< > void FEModel::set<GroupSegment>( const GroupSegment& gsegment);
 
-		template< >	Node* FEmodel::get<Node>( const Id& id);
-		template< >	Part* FEmodel::get<Part>( const Id& id);
-		template< >	Element* FEmodel::get<Element>( const Id& id);
-		template< >	ThickPropertie* FEmodel::get<ThickPropertie>( const Id& id);
+        template< >	Node* FEModel::get<Node>( const Id& id);
+        template< >	Part* FEModel::get<Part>( const Id& id);
+        template< >	Element* FEModel::get<Element>( const Id& id);
+        template< >	ThickPropertie* FEModel::get<ThickPropertie>( const Id& id);
 
 
 

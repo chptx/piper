@@ -11,7 +11,7 @@
 
 namespace piper {
 	namespace hbm {
-		class FEmodel;
+        class FEModel;
 		class Reader;
 
 		// **********************************************************
@@ -76,7 +76,7 @@ namespace piper {
 			virtual void print() const;
 			virtual void convId( std::map<Id,Id>& map_id);
 			//virtual void read(IReader * reader, Mesh* mesh); 
-			virtual void set(FEmodel* mesh);
+            virtual void set(FEModel* mesh);
 			// ------------- utilities --------------
 			ElemDef* getElement();
 			const ElemDef* getElement() const;
@@ -100,7 +100,7 @@ namespace piper {
 		public:
 			ElementSolid(): Element() {};
 			ElementSolid(const Id eid, const ElemDef elemdef): Element(getSolidTypeFromN( elemdef.size()), eid, elemdef) {};
-			virtual void read(IReader * reader, FEmodel* mesh);
+            virtual void read(IReader * reader, FEModel* mesh);
 			//virtual void set(Mesh* mesh);
 			virtual void setType(const ElementType type) {m_type=type;};
 		};
@@ -109,7 +109,7 @@ namespace piper {
 		public:
 			ElementShell(): Element() {};
 			ElementShell(const Id eid, const ElemDef elemdef): Element(getShellTypeFromN( elemdef.size()), eid, elemdef) {};
-			virtual void read(IReader * reader, FEmodel* mesh);
+            virtual void read(IReader * reader, FEModel* mesh);
 			//virtual void set(Mesh* mesh);
 		};
 
@@ -117,7 +117,7 @@ namespace piper {
 		public:
 			ElementShellThick(): ElementShell() {};
 			ElementShellThick(const Id eid, const ElemDef elemdef): ElementShell( eid, elemdef) {};
-			virtual void read(IReader * reader, FEmodel* mesh);
+            virtual void read(IReader * reader, FEModel* mesh);
 			//virtual void set(Mesh* mesh);
 		};
 
@@ -132,8 +132,8 @@ namespace piper {
 			// ------------- interface --------------
 			virtual void print() const;
 			virtual void convId( std::map<Id,Id>& map_id) {};
-			virtual void read(IReader * reader, FEmodel* mesh);
-			virtual void set(FEmodel* mesh);
+            virtual void read(IReader * reader, FEModel* mesh);
+            virtual void set(FEModel* mesh);
 			// ------------- utilities --------------
 			Thick* getThick();
 			const Thick* getThick() const;

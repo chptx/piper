@@ -11,15 +11,15 @@
 namespace piper {
 	namespace hbm {
 		typedef std::vector<Id> VId;
-		class FEmodel;
+		class FEModel;
 		class IReader;
 
 		class Group: public MeshComponentIdName<VId> {
 		public:
 			// ------------- interface --------------
 			virtual void print() const;
-			virtual void read(IReader * reader, FEmodel* mesh);
-			virtual void set(FEmodel* mesh);
+			virtual void read(IReader * reader, FEModel* mesh);
+			virtual void set(FEModel* mesh);
 			// ------------- Utilities -------------
 			std::vector<Id>* getSet();
 			const std::vector<Id>* getSet() const;
@@ -30,24 +30,24 @@ namespace piper {
 		public:
 			GroupNode() {}
 			// ------------- interface --------------
-			virtual void set(FEmodel* mesh);
-			virtual void read(IReader * reader, FEmodel* mesh);
+			virtual void set(FEModel* mesh);
+			virtual void read(IReader * reader, FEModel* mesh);
 		};
 
 		class GroupPart: public Group {
 		public:
 			GroupPart() {}
 			// ------------- interface --------------
-			virtual void set(FEmodel* mesh);
-			virtual void read(IReader * reader, FEmodel* mesh);
+			virtual void set(FEModel* mesh);
+			virtual void read(IReader * reader, FEModel* mesh);
 		};
 
 		class GroupSegment: public Group {
 		public:
 			GroupSegment() {}
 			// ------------- interface --------------
-			virtual void set(FEmodel* mesh);
-			virtual void read(IReader * reader, FEmodel* mesh);
+			virtual void set(FEModel* mesh);
+			virtual void read(IReader * reader, FEModel* mesh);
 		};
 
 

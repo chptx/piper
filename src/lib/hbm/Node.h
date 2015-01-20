@@ -9,7 +9,7 @@
 namespace piper {
 	namespace hbm {
 		class IReader;
-		class FEmodel;
+		class FEModel;
 
 		typedef double coord;
 
@@ -46,8 +46,8 @@ namespace piper {
 			// ------------- interface --------------
 			virtual void print() const;
 			virtual void convId( std::map<Id,Id>& map_id);
-			void read(IReader* reader, FEmodel* mesh);
-			virtual void set(FEmodel* mesh);
+			void read(IReader* reader, FEModel* mesh);
+			virtual void set(FEModel* mesh);
 			// ------------- utlities --------------
 			double getCoordX() const;
 			double getCoordY() const;

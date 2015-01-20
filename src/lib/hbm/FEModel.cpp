@@ -11,34 +11,34 @@ namespace piper {
 		//    return new FEmodel();
 		//}
 
-		vector< Id> FEmodel::getListNid() const {
+		vector< Id> FEModel::getListNid() const {
 			return m_meshdefstate->getListNid(this);
 		}
 
-		void FEmodel::delNode(Id nid) {
+		void FEModel::delNode(Id nid) {
 			vector<Id> vnid;
 			vnid.push_back( nid);
 			delNode( vnid);
 		}
 
-		void FEmodel::delNode(const vector<Id>& vnid) {
+		void FEModel::delNode(const vector<Id>& vnid) {
 			m_meshdefstate->delNode(this, vnid);
 		}
 
-		void FEmodel::setPartName(const Id pid, const string name) {
+		void FEModel::setPartName(const Id pid, const string name) {
 			if (isValidId( m_part, pid)) {
 				m_part.getEntity( pid)->setName( name);
 			}
 		}
 
-		bool FEmodel::isValidPartId(const Id id) const {
+		bool FEModel::isValidPartId(const Id id) const {
 			return isValidId( m_part, id);
 		}
 
 
 
 
-		void FEmodel::setMeshDef_NID() {
+		void FEModel::setMeshDef_NID() {
 			if (!m_meshdefstate->getMeshDefState()==MeshDefType::NID) {
 				convMeshDef( m_map_restorenid);
 				m_meshdefstate=&m_meshdefnid;
@@ -46,7 +46,7 @@ namespace piper {
 
 			}
 		}
-		void FEmodel::setMeshDef_INDEX() {
+		void FEModel::setMeshDef_INDEX() {
 			if (!m_meshdefstate->getMeshDefState()==MeshDefType::INDEX) {
 				vector< Id> vnid=getListNid();
 				// define map old value->new value
@@ -66,7 +66,7 @@ namespace piper {
 			}
 		}
 
-		void FEmodel::setMeshDef_type(const MeshDefType meshdeftype) {
+		void FEModel::setMeshDef_type(const MeshDefType meshdeftype) {
 			if (!m_meshdefstate->getMeshDefState()==meshdeftype) {
 				if (m_meshdefindex.getMeshDefState()==meshdeftype)
 					setMeshDef_INDEX();
@@ -77,7 +77,7 @@ namespace piper {
 
 
 
-		void FEmodel::printSummary() const {
+		void FEModel::printSummary() const {
 			int total=0, total_solid=0, total_shell=0, total_shell_thick=0;
 			int total_hexa=0, total_penta=0, total_tetra=0, total_pyra=0, total_quad=0, total_quad_thick=0, total_tri=0, total_tri_thick=0;
 			vector<double> totaltype;
@@ -155,12 +155,12 @@ namespace piper {
 			m_gsegment.printInfo();	
 		}
 
-		void FEmodel::convMeshDef( std::map<Id,Id>& map_id) {
+		void FEModel::convMeshDef( std::map<Id,Id>& map_id) {
 			m_nodes.convId( map_id);
 			m_part.convId( map_id);
 		}
 
-		void FEmodel::readMesh(FE_FORMAT format, const string filename, bool whole) {
+		void FEModel::readMesh(FE_FORMAT format, const string filename, bool whole) {
 			// read a FE model file, only LSDyna for  now
 			// whole == true: read all card related to piper process
 			// whole == false: read only node, element and part card for an evnirronement model
@@ -174,19 +174,19 @@ namespace piper {
 
 
 		template<>
-		void FEmodel::set<Node>(const Node& node) {
+		void FEModel::set<Node>(const Node& node) {
 			std::vector<Node> vnode;
 			vnode.push_back( node);
 			m_meshdefstate->setNode(this, vnode);
 		};
 
 		template< >
-		void FEmodel::set<Part>(const Part& part) {
+		void FEModel::set<Part>(const Part& part) {
 			setComponent( &m_part, &part);
 		};
 
 		template< >
-		void FEmodel::set<Element>( const Element& element) {
+		void FEModel::set<Element>( const Element& element) {
 			if (m_part.isValidId( element.getPid())) { // part not exist in mesh
 				Part newpart( element.getPid());
 				setComponent( &m_part, &newpart);
@@ -198,41 +198,41 @@ namespace piper {
 
 		// Thick Prop
 		template< >
-		void FEmodel::set<ThickPropertie>( const ThickPropertie& thick) {
+		void FEModel::set<ThickPropertie>( const ThickPropertie& thick) {
 			setComponent( &m_prop_thick, &thick);
 		}
 
 		// group nodes
 		template< >
-		void FEmodel::set<GroupNode>( const GroupNode& gnode) {
+		void FEModel::set<GroupNode>( const GroupNode& gnode) {
 			setComponent( &m_gnodes, &gnode);
 		}
 
 		// group parts
 		template< >
-		void FEmodel::set<GroupPart>( const GroupPart& gpart) {
+		void FEModel::set<GroupPart>( const GroupPart& gpart) {
 			setComponent( &m_gparts, &gpart);
 		}
 
 		// group segments
 		template< >
-		void FEmodel::set<GroupSegment>( const GroupSegment& gsegment) {
+		void FEModel::set<GroupSegment>( const GroupSegment& gsegment) {
 			setComponent( &m_gsegment, &gsegment);
 		}
 
 
 		template<>
-		Node* FEmodel::get<Node>( const Id& id) {
+		Node* FEModel::get<Node>( const Id& id) {
 			return m_nodes.getEntity( id);
 		};
 
 		template< >
-		Part* FEmodel::get<Part>( const Id& id) {
+		Part* FEModel::get<Part>( const Id& id) {
 			return m_part.getEntity( id);
 		};
 
 		template< >
-		Element* FEmodel::get<Element>( const Id& id) {
+		Element* FEModel::get<Element>( const Id& id) {
 			// find element in the part container
 			Parts::const_iterator itp;
 			Element* returnel=NULL;
@@ -247,7 +247,7 @@ namespace piper {
 
 		// Thick Prop
 		template< >
-		ThickPropertie* FEmodel::get<ThickPropertie>( const Id& id) {
+		ThickPropertie* FEModel::get<ThickPropertie>( const Id& id) {
 			return m_prop_thick.getEntity( id);
 		}
 
