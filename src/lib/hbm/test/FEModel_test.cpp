@@ -6,7 +6,7 @@
 
 
 TEST(hbm_test,hbm) {
-    std::string modelfile="data/test_model.dyn";
+    std::string modelfile="data/model_01.dyn";
 
     piper::hbm::FEModel m;
     m.readMesh( piper::hbm::FE_FORMAT::LS_DYNA, modelfile, true);

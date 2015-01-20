@@ -3,5 +3,5 @@
 $# title
 Piper/libhbm test model
 *INCLUDE
-test_model_01.k
+model_01_file_01.k
 *END
