@@ -87,28 +87,28 @@ namespace piper {
 					total+=curpart->getElements()->getSize();
 					for (Elements::const_iterator ite=curpart->getElements()->begin(); ite!=curpart->getElements()->end(); ++ite) {
 						ElementType curtype = ite->second->getType();
-						if (curtype.Get_Value() == ElementType::ELT_HEXA.Get_Value()) {
+						if (curtype == ElementType::ELT_HEXA) {
 							total_solid++;total_hexa++;
 						}
-						else if (curtype.Get_Value() == ElementType::ELT_PENTA.Get_Value()) {
+						else if (curtype == ElementType::ELT_PENTA) {
 							total_solid++;total_penta++;
 						}
-						else if (curtype.Get_Value() == ElementType::ELT_TETRA.Get_Value()) {
+						else if (curtype == ElementType::ELT_TETRA) {
 							total_solid++;total_tetra++;
 						}
-						else if (curtype.Get_Value() == ElementType::ELT_PYRA.Get_Value()) {
+						else if (curtype == ElementType::ELT_PYRA) {
 							total_solid++;total_pyra++;
 						}
-						else if (curtype.Get_Value() == ElementType::ELT_QUAD.Get_Value()) {
+						else if (curtype == ElementType::ELT_QUAD) {
 							total_shell++;total_quad++;
 						}
-						else if (curtype.Get_Value() == ElementType::ELT_QUAD_THICK.Get_Value()) {
+						else if (curtype == ElementType::ELT_QUAD_THICK) {
 							total_shell_thick++;total_quad_thick++;
 						}
-						else if (curtype.Get_Value() == ElementType::ELT_TRI.Get_Value()) {
+						else if (curtype == ElementType::ELT_TRI) {
 							total_shell++;total_tri++;
 						}
-						else if (curtype.Get_Value() == ElementType::ELT_TRI_THICK.Get_Value()) {
+						else if (curtype == ElementType::ELT_TRI_THICK) {
 							total_shell_thick++;total_tri_thick++;
 						}
 					}

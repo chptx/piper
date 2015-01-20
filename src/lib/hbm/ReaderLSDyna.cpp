@@ -321,7 +321,7 @@ namespace piper {
 			int n=uniqueValue<Id>(vid);
 			// determine solid element type
 			ElementType curtype=getSolidTypeFromN( n);
-			if (curtype.Get_Value()==ElementType::ELT_UNDEFINED.Get_Value())
+			if (curtype==ElementType::ELT_UNDEFINED)
 				cout << "ELT_UNDEFINED" << endl;
 			element->setType(curtype);
 			element->setId( eid);

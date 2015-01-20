@@ -11,22 +11,13 @@ using namespace std;
 namespace piper { 
 	namespace hbm {
 
-		bool ElementTypeDef::isSolid() const {
-			if (m_dim==ElementDim::SOLID) return true;
-			else return false;
-		}
-		bool ElementTypeDef::isShell() const {
-			if (m_dim==ElementDim::SHELL) return true;
-			else return false;
-		}
-
 
 		bool ElementTypeDef::isShellThick() const {
 			return m_hasthickness;
 		}
 
 		void Element::convId( std::map<Id,Id>& map_id) {
-			for (int n=0; n<m_type.Get_Value().getNb(); n++) {
+			for (size_t n=0; n<getElement()->size(); n++) {
 				m_def[n] = map_id[m_def[n]];
 			}
 		}
@@ -71,19 +62,19 @@ namespace piper {
 			this->set( mesh);
 		}
 
-        template<>
-        Tmpl_Enum<ElementTypeDef, ElementType>::instances_list
-			Tmpl_Enum<ElementTypeDef, ElementType>::s_instances;
+  //      template<>
+  //      Tmpl_Enum<ElementTypeDef, ElementType>::instances_list
+		//	Tmpl_Enum<ElementTypeDef, ElementType>::s_instances;
 
-		const ElementType ElementType::ELT_HEXA(ElementTypeDef("HEXA", ElementDim::SOLID, false, 8, 1));
-		const ElementType ElementType::ELT_TETRA(ElementTypeDef("TETRA", ElementDim::SOLID, false, 4, 2));
-		const ElementType ElementType::ELT_PENTA(ElementTypeDef("PENTA", ElementDim::SOLID, false, 6, 3));
-		const ElementType ElementType::ELT_PYRA(ElementTypeDef("PYRA", ElementDim::SOLID, false, 5, 4));
-		const ElementType ElementType::ELT_QUAD(ElementTypeDef("QUAD", ElementDim::SHELL, false, 4, 5));
-		const ElementType ElementType::ELT_QUAD_THICK(ElementTypeDef("QUAD_THICK", ElementDim::SHELL, true, 4, 6));
-		const ElementType ElementType::ELT_TRI(ElementTypeDef("TRI", ElementDim::SHELL, false, 3, 7));
-		const ElementType ElementType::ELT_TRI_THICK(ElementTypeDef("TRI_THICK", ElementDim::SHELL, true, 3, 8));
-		const ElementType ElementType::ELT_UNDEFINED(ElementTypeDef("UNDEFINED", ElementDim::UNDEFINED, false, 0, 0));
+		//const ElementType ElementType::ELT_HEXA(ElementTypeDef("HEXA", ElementDim::SOLID, false, 8, 1));
+		//const ElementType ElementType::ELT_TETRA(ElementTypeDef("TETRA", ElementDim::SOLID, false, 4, 2));
+		//const ElementType ElementType::ELT_PENTA(ElementTypeDef("PENTA", ElementDim::SOLID, false, 6, 3));
+		//const ElementType ElementType::ELT_PYRA(ElementTypeDef("PYRA", ElementDim::SOLID, false, 5, 4));
+		//const ElementType ElementType::ELT_QUAD(ElementTypeDef("QUAD", ElementDim::SHELL, false, 4, 5));
+		//const ElementType ElementType::ELT_QUAD_THICK(ElementTypeDef("QUAD_THICK", ElementDim::SHELL, true, 4, 6));
+		//const ElementType ElementType::ELT_TRI(ElementTypeDef("TRI", ElementDim::SHELL, false, 3, 7));
+		//const ElementType ElementType::ELT_TRI_THICK(ElementTypeDef("TRI_THICK", ElementDim::SHELL, true, 3, 8));
+		//const ElementType ElementType::ELT_UNDEFINED(ElementTypeDef("UNDEFINED", ElementDim::UNDEFINED, false, 0, 0));
 		//const ElementType ElementType::ELT_BAR(ElementTypeDef("BAR", ElementDim::BAR, false, 2, 8));
 
 
