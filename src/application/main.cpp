@@ -7,19 +7,29 @@
 
 #include <module/info/Info.h>
 
-#include <SofaQtQuickGUI/Application.h>
-
 using namespace piper;
 
 int main(int argc, char *argv[])
 {
-    QCoreApplication::setOrganizationName(QStringLiteral("Piper"));
-    QCoreApplication::setOrganizationDomain(QStringLiteral("www.piper-project.eu/"));
-    QCoreApplication::setApplicationName(QStringLiteral("Piper"));
+    // TODO: this command disable the multithreaded render loop, currently we need this on Linux/OSX because our implementation of the sofa interface is not thread-safe
+    qputenv("QML_BAD_GUI_RENDER_LOOP", "1");
 
     QApplication app(argc, argv);
+    app.addLibraryPath("../extlibs/sofa/lib");
 
-    Application engine;
+    app.setOrganizationName(QStringLiteral("Piper"));
+    app.setOrganizationDomain(QStringLiteral("www.piper-project.eu/"));
+    app.setApplicationName(QStringLiteral("Piper"));
+
+    // plugin initialization
+    QPluginLoader pluginLoader("SofaQtQuickGUI");
+
+    // first call to instance() initialize the plugin
+    if(0 == pluginLoader.instance())
+        qCritical() << "SofaQtQuickGUI plugin has not been found!";
+
+    QQmlApplicationEngine engine;
+    engine.addImportPath("qrc:/");
     qmlRegisterType<piper::Info>("piper.Info",1,0,"Info");
     engine.rootContext()->setContextProperty("context", &Context::instance());
     engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
