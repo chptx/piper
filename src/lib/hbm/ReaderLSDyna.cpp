@@ -136,8 +136,11 @@ namespace piper {
 			if(file.is_open())
 			{
 				m_stream=&file;
-
 			}
+            else {
+                std::cerr << "ReaderLSDyna: cannot open file: " << m_file.fullname() << std::endl;
+                exit(EXIT_FAILURE);
+            }
 			findNextCardEnum();
 			while (!m_stream->eof()) {
 				if (m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_END]) {
