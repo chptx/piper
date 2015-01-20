@@ -60,22 +60,6 @@ namespace piper {
 		enum ElementType{ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_QUAD_THICK, ELT_TRI, ELT_TRI_THICK, ELT_UNDEFINED};
 
 
-		//class ElementType: public Tmpl_Enum<ElementTypeDef, ElementType>  {
-		//private:
-		//	explicit ElementType(const ElementTypeDef& elementtypedef): Tmpl_Enum<ElementTypeDef, ElementType> (elementtypedef) { }
-		//public:
-		//	static const ElementType ELT_HEXA;
-		//	static const ElementType ELT_TETRA;
-		//	static const ElementType ELT_PENTA;
-		//	static const ElementType ELT_PYRA;
-		//	static const ElementType ELT_QUAD;
-		//	static const ElementType ELT_QUAD_THICK;
-		//	static const ElementType ELT_TRI;
-		//	static const ElementType ELT_TRI_THICK;
-		//	static const ElementType ELT_UNDEFINED;
-		//	//static const ElementType ELT_BAR;
-		//};
-
 		ElementType getSolidTypeFromN( int n);
 		ElementType getShellTypeFromN( int n);
 		ElementType getShellThickTypeFromN( int n);
