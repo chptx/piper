@@ -9,7 +9,8 @@
 namespace piper {
 namespace hbm {
 
-Metadata::Metadata() {}
+Metadata::Metadata() : m_sourceFormat(FE_FORMAT::UNDEFINED)
+{}
 
 std::string const& Metadata::source() const
 {
@@ -60,9 +61,15 @@ void Metadata::read(std::string file)
     boost::filesystem::path modelFilePath(file);
 
     m_source = modelFilePath.parent_path().string() + "/" + model.FirstChildElement("piper")->FirstChildElement("source")->GetText();
-    if (std::string("lsdyna").compare(model.FirstChildElement("piper")->FirstChildElement("source")->Attribute("format")) == 0)
-        m_sourceFormat == FE_FORMAT::LS_DYNA;
-    else {
+    m_sourceFormat = FE_FORMAT::UNDEFINED;
+
+    for (size_t i = 0 ; i < size_t(FE_FORMAT::SIZE) ; ++i) {
+        if (0 == FE_FORMAT_str[i].compare(model.FirstChildElement("piper")->FirstChildElement("source")->Attribute("format"))) {
+            m_sourceFormat = (FE_FORMAT)i;
+            break;
+        }
+    }
+    if (m_sourceFormat==FE_FORMAT::UNDEFINED) {
         std::cerr << "hbm::Metadata: unknown source format: " << model.FirstChildElement("piper")->FirstChildElement("source")->Attribute("format") << std::endl;
         exit(EXIT_FAILURE);
     }

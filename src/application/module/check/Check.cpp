@@ -90,8 +90,10 @@ void Check::check()
         }
 
         QFileInfo source(QString::fromStdString(Context::instance().model().metadata().source()));
-        if (source.exists())
-            out << SUCCESS << "Source model: " << source.filePath() << endl;
+        if (source.exists()) {
+            std::string format = hbm::FE_FORMAT_str[size_t(Context::instance().model().metadata().sourceFormat())];
+            out << SUCCESS << "Source model [" << QString::fromStdString(format) << "]: " << source.filePath() << endl;
+        }
         else
             out << FAILED <<  "Source model: " << source.filePath() << " does not exist" << endl;
 
