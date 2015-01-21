@@ -129,6 +129,8 @@ namespace piper {
 			// ------------- Utilities: Elements -------------
 
 			// ------------- Interface -------------
+            /// clear the model: nodes, parts, elements,...
+            void clear();
 			void readMesh(FE_FORMAT format, const std::string filename, bool whole=true);
 			virtual void printSummary() const;
 			virtual void convMeshDef( std::map<Id,Id>& map_id);

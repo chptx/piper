@@ -160,6 +160,17 @@ namespace piper {
 			m_part.convId( map_id);
 		}
 
+        void FEModel::clear() {
+            m_meshdefstate = &m_meshdefnid;
+            m_map_restorenid.clear();
+            m_gsegment.clear();
+            m_gnodes.clear();
+            m_gparts.clear();
+            m_nodes.clear();
+            m_part.clear();
+            m_prop_thick.clear();
+        }
+
 		void FEModel::readMesh(FE_FORMAT format, const string filename, bool whole) {
 			// read a FE model file, only LSDyna for  now
 			// whole == true: read all card related to piper process
