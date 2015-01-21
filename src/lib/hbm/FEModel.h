@@ -28,7 +28,8 @@
 namespace piper {
 	namespace hbm {
 
-		enum FE_FORMAT{LS_DYNA};
+        enum class FE_FORMAT{UNDEFINED=0,LS_DYNA,SIZE}; // SIZE must be the last element
+
 		//// **********************************************************
 		//// MESH CLASS
 		//// **********************************************************

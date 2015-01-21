@@ -18,5 +18,5 @@ protected:
 
 TEST_F(MetadataTest, source) {
     EXPECT_EQ("data/model_01.dyn", metadata.source());
-    EXPECT_EQ(piper::hbm::LS_DYNA, metadata.sourceFormat());
+    EXPECT_EQ(piper::hbm::FE_FORMAT::LS_DYNA, metadata.sourceFormat());
 }
