@@ -1,7 +1,7 @@
 <!ELEMENT piper (source,entity*,nodes?,landmark*,joint*,contact*)>
 
 <!ELEMENT source (#PCDATA)>
-<!ATTLIST source type (lsdyna|pamcrash) #IMPLIED>
+<!ATTLIST source format (lsdyna) #IMPLIED>
 
 <!ELEMENT entity (name,partId+,mesh?)>
 <!ATTLIST entity type (bone|skin) #IMPLIED>

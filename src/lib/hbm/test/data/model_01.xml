@@ -2,5 +2,5 @@
 <!DOCTYPE piper SYSTEM "piper.dtd">
 
 <piper>
-    <source type="lsdyna">model_01.dyn</source>
+    <source format="lsdyna" >model_01.dyn</source>
 </piper>

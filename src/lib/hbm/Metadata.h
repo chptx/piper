@@ -6,6 +6,7 @@
 
 #include "Landmark.h"
 #include "Entity.h"
+#include "FEModel.h"
 
 namespace piper {
 namespace hbm {
@@ -28,6 +29,7 @@ public:
     void read(std::string file);
 
     std::string const& source() const;
+    FE_FORMAT sourceFormat() const;
 
     LandmarkCont const& landmarks() const;
     Landmark& getLandmark(std::string const& name);
@@ -39,6 +41,7 @@ private:
      LandmarkCont m_landmarks;
      EntityCont m_entities;
      std::string m_source;
+     FE_FORMAT m_sourceFormat;
 
 };
 

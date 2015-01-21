@@ -16,6 +16,11 @@ std::string const& Metadata::source() const
     return m_source;
 }
 
+FE_FORMAT Metadata::sourceFormat() const
+{
+    return m_sourceFormat;
+}
+
 Metadata::LandmarkCont const& Metadata::landmarks() const
 {
     return m_landmarks;
@@ -55,6 +60,12 @@ void Metadata::read(std::string file)
     boost::filesystem::path modelFilePath(file);
 
     m_source = modelFilePath.parent_path().string() + "/" + model.FirstChildElement("piper")->FirstChildElement("source")->GetText();
+    if (std::string("lsdyna").compare(model.FirstChildElement("piper")->FirstChildElement("source")->Attribute("format")) == 0)
+        m_sourceFormat == FE_FORMAT::LS_DYNA;
+    else {
+        std::cerr << "hbm::Metadata: unknown source format: " << model.FirstChildElement("piper")->FirstChildElement("source")->Attribute("format") << std::endl;
+        exit(EXIT_FAILURE);
+    }
 
     // Landmarks
     m_landmarks.clear();
