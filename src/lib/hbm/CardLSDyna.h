@@ -112,7 +112,7 @@ namespace piper {
 			static std::map<CARD_ENUM,Card*> m_map;
 
 		public:
-			//Fonction qui associe clé <=> prototype
+			//Fonction qui associe cl?<=> prototype
 			static void Register(const CARD_ENUM key,Card* obj);
 
 			//Celle qui va créer les objets
