@@ -11,8 +11,8 @@ TEST(hbm_test,hbm) {
     piper::hbm::FEModel m;
     m.readMesh( piper::hbm::FE_FORMAT::LS_DYNA, modelfile, true);
 
-    piper::hbm::Id id=4000008;
-    piper::hbm::Part* part= m.get<piper::hbm::Part>( id);
-    ASSERT_TRUE(part != NULL);
-    EXPECT_EQ("TX_BC_R_Rib01_2D", part->getName());
+    //piper::hbm::Id id=4000008;
+    //piper::hbm::Part* part= m.get<piper::hbm::Part>( id);
+    //ASSERT_TRUE(part != NULL);
+    //EXPECT_EQ("TX_BC_R_Rib01_2D", part->getName());
 }

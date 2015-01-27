@@ -43,10 +43,13 @@ namespace piper {
 			virtual void read( FEModel* mesh);
 			virtual void read( Group* group);
 			virtual void read( Node* node);
-			virtual void read( ElementSolid* element);
-			virtual void read( ElementShell* element);
-			virtual void read( ElementShellThick* element);
-			virtual void read( Part* part);
+			virtual void read( Element3D* element);
+			virtual void read( Element2D* element);
+			virtual void read( pGroup* pgelem);
+			virtual void read( GroupElements3D* gelem3D);
+			virtual void read( GroupElements2D* gelem2D);
+			virtual void read( Element2DThick* element);
+			//virtual void read( Part* part);
 			virtual void read(ThickPropertie* propthick);
 
 			static const std::string card;

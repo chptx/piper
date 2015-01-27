@@ -10,9 +10,33 @@
 
 namespace piper {
 	namespace hbm {
+		
 		typedef std::vector<Id> VId;
 		class FEModel;
 		class IReader;
+		class Element;
+		typedef std::vector<Element*> vpElem;
+
+
+
+		class pGroup: public MeshComponentIdName<vpElem> {
+		public:
+			// ------------- interface --------------
+			virtual void print() const;
+			virtual void read(IReader * reader, FEModel* mesh);
+			virtual void set(FEModel* mesh);
+			// ------------- Utilities -------------
+			void addInGroup( Element* pelem);
+		};
+
+		class ContpGroup : public MeshComponentContainer< pGroup> {
+
+		public:
+			ContpGroup(): MeshComponentContainer< pGroup>( "pGroup")  {};
+		};
+
+
+
 
 		class Group: public MeshComponentIdName<VId> {
 		public:
@@ -24,7 +48,38 @@ namespace piper {
 			std::vector<Id>* getSet();
 			const std::vector<Id>* getSet() const;
 			void setSet( const std::vector<Id> def);
+			void addInGroup( const Id& id);
 		};
+
+
+		class GroupElements2D: public Group {
+		public:
+			GroupElements2D() {}
+			// ------------- interface --------------
+			virtual void set(FEModel* mesh);
+			virtual void read(IReader * reader, FEModel* mesh);
+		};
+
+		class GroupElements3D: public Group {
+		public:
+			GroupElements3D() {}
+			// ------------- interface --------------
+			virtual void set(FEModel* mesh);
+			virtual void read(IReader * reader, FEModel* mesh);
+		};
+
+		class ContGroupElements3D : public MeshComponentContainer< GroupElements3D> {
+
+		public:
+			ContGroupElements3D(): MeshComponentContainer< GroupElements3D>( "GroupElements3D")  {};
+		};
+
+		class ContGroupElements2D : public MeshComponentContainer< GroupElements2D> {
+
+		public:
+			ContGroupElements2D(): MeshComponentContainer< GroupElements2D>( "GroupElements3D")  {};
+		};
+
 
 		class GroupNode: public Group {
 		public:

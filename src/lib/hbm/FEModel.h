@@ -19,7 +19,7 @@
 
 #include "MeshDefState.h"
 #include "Node.h"
-#include "Part.h"
+//#include "Part.h"
 #include "Element.h"
 #include "Group.h"
 #include "IReader.h"
@@ -57,7 +57,7 @@ namespace piper {
 			friend class MeshDefNID;
 			friend class MeshDefINDEX;
 
-			typedef std::map< PartNameType, Id> Map_PartName_Pid;
+			//typedef std::map< PartNameType, Id> Map_PartName_Pid;
 
 		private:
 			// ------------- private member --------------
@@ -72,11 +72,15 @@ namespace piper {
 			// READ ONLY DATA
 			GroupSegments m_gsegment;
 			GroupNodes m_gnodes;
-			GroupParts m_gparts;
+			ContpGroup m_pgroup;
+			ContGroupElements3D m_gelem3d;
+			ContGroupElements2D m_gelem2d;
 
 			// FE model that can be affected by piper process
 			Nodes m_nodes;
-			Parts m_part; 
+			Elements3D m_elem3D;
+			Elements2D m_elem2D;
+			//Parts m_part; 
 			ThickProperties m_prop_thick;
 
 
@@ -128,8 +132,8 @@ namespace piper {
 			// ------------- Utilities: Gparts -------------
 
 			// ------------- Utilities: Parts -------------
-			bool isValidPartId(const Id id) const;
-			void setPartName(const Id pid, const std::string name);
+			//bool isValidPartId(const Id id) const;
+			//void setPartName(const Id pid, const std::string name);
 			// ------------- Utilities: Elements -------------
 
 			// ------------- Interface -------------
@@ -143,18 +147,31 @@ namespace piper {
 		};
 
         template< >	void FEModel::set<Node>(const Node& node);
-        template< >	void FEModel::set<Part>(const Part& part);
-        template< >	void FEModel::set<Element>( const Element& element);
+        //template< >	void FEModel::set<Part>(const Part& part);
+		template< >	void FEModel::set<Element3D>( const Element3D& element);
+		template< >	void FEModel::set<Element2D>( const Element2D& element);
+		template< >	void FEModel::set<GroupElements3D>( const GroupElements3D& gelem);
+		template< >	void FEModel::set<GroupElements2D>( const GroupElements2D& gelem);
+		template< >	void FEModel::set<pGroup>( const pGroup& pgroup);
+
+
+        //template< >	void FEModel::set<Element>( const Element& element);
         template< >	void FEModel::set<ThickPropertie>( const ThickPropertie& thick);
         template< >	void FEModel::set<GroupNode>( const GroupNode& gnode);
-        template< > void FEModel::set<GroupPart>( const GroupPart& gpart);
-        template< > void FEModel::set<GroupSegment>( const GroupSegment& gsegment);
+        //template< > void FEModel::set<GroupPart>( const GroupPart& gpart);
+        //template< > void FEModel::set<GroupSegment>( const GroupSegment& gsegment);
+
+
 
         template< >	Node* FEModel::get<Node>( const Id& id);
-        template< >	Part* FEModel::get<Part>( const Id& id);
-        template< >	Element* FEModel::get<Element>( const Id& id);
+        //template< >	Part* FEModel::get<Part>( const Id& id);
+        template< >	Element3D* FEModel::get<Element3D>( const Id& id);
+		template< >	Element2D* FEModel::get<Element2D>( const Id& id);
         template< >	ThickPropertie* FEModel::get<ThickPropertie>( const Id& id);
 
+		template< >	GroupElements3D* FEModel::get<GroupElements3D>( const Id& id);
+		template< >	GroupElements2D* FEModel::get<GroupElements2D>( const Id& id);
+		template< >	pGroup* FEModel::get<pGroup>( const Id& id);
 
 
 	}

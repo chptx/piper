@@ -46,17 +46,17 @@ namespace piper {
 
 
 
-        void ElementSolid::read(IReader * reader, FEModel* mesh) {
+        void Element3D::read(IReader * reader, FEModel* mesh) {
 			reader->read(this);
 			this->set( mesh);
 		}
 
-        void ElementShell::read(IReader * reader, FEModel* mesh) {
+        void Element2D::read(IReader * reader, FEModel* mesh) {
 			reader->read(this);
 			this->set( mesh);
 		}
 
-        void ElementShellThick::read(IReader * reader, FEModel* mesh) {
+        void Element2DThick::read(IReader * reader, FEModel* mesh) {
 			reader->read(this);
 			this->set( mesh);
 		}

@@ -23,11 +23,11 @@ namespace piper {
 
 
 		void Part::read(IReader * reader, FEModel* mesh) {
-			reader->read(this);
-			if (mesh->isValidPartId( m_id))
-				mesh->set( *this);
-			else
-				mesh->setPartName( m_id, m_name);
+			//reader->read(this);
+			//if (mesh->isValidPartId( m_id))
+			//	mesh->set( *this);
+			//else
+			//	mesh->setPartName( m_id, m_name);
 		}
 
 		void Part::set(FEModel* mesh) {
