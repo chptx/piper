@@ -1,4 +1,11 @@
 find_package(Qt5 COMPONENTS Quick Widgets REQUIRED)
+find_package(Boost COMPONENTS filesystem REQUIRED)
+if(Boost_FOUND)
+    if(MSVC)
+        link_directories(${Boost_LIBRARY_DIRS})
+    endif()
+endif()
+
 set(CMAKE_AUTOMOC ON)
 
 set(HEADER_FILES
