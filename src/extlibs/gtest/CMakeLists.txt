@@ -29,6 +29,9 @@ if (COMMAND pre_project_set_up_hermetic_build)
   pre_project_set_up_hermetic_build()
 endif()
 
+if (MSVC AND MSVC_VERSION EQUAL 1700)
+	add_definitions(/D _VARIADIC_MAX=10)
+endif()
 ########################################################################
 #
 # Project-wide settings
