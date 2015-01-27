@@ -14,6 +14,10 @@ if(NOT MSVC)
     add_definitions(-std=gnu++11)
 endif()
 
+if (MSVC AND MSVC_VERSION EQUAL 1700)
+	add_definitions(/D _VARIADIC_MAX=10)
+endif()
+
 # redistributed external libs
 
 add_subdirectory(extlibs/tinyxml)
