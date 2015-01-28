@@ -23,13 +23,6 @@ ApplicationWindow {
         settingsWindow.y = applicationWindow.y
         settingsWindow.width = applicationWindow.width
         settingsWindow.height = applicationWindow.height
-        settings.recentModels = recentModels.models
-    }
-
-    Settings {
-        id: settings
-        category: "application"
-        property var recentModels: []
     }
 
     Settings {
@@ -39,6 +32,12 @@ ApplicationWindow {
         property int y
         property int width: 800
         property int height: 600
+    }
+
+    Settings {
+        id: settings
+        category: "application"
+        property alias recentModels: recentModels.models
     }
 
     Action {
@@ -67,7 +66,7 @@ ApplicationWindow {
     QtObject {
         id: recentModels
         property int maxRecentModels: 5
-        property var models: settings.recentModels
+        property var models
 
         function onModelOpened() {
             var i=models.indexOf(context.modelFile)
@@ -88,8 +87,8 @@ ApplicationWindow {
 
         function updateRecentModelsMenu() {
             menuRecentModels.clear()
-            for (var i=0; i<recentModels.models.length; i++) {
-                var item = menuRecentModels.addItem(recentModels.models[i])
+            for (var i=0; i<models.length; i++) {
+                var item = menuRecentModels.addItem(models[i])
                 item.action=openRecentAction
             }
             menuRecentModels.addSeparator()
