@@ -1,7 +1,18 @@
+find_package(Boost COMPONENTS filesystem REQUIRED)
+if(Boost_FOUND)
+    if(MSVC)
+        link_directories(${Boost_LIBRARY_DIRS})
+    endif()
+endif()
+
 set(SOURCE_FILES
     FEModel_test.cpp
     Metadata_test.cpp
 )
+
+if (MSVC AND MSVC_VERSION EQUAL 1700)
+	add_definitions(/D _VARIADIC_MAX=10)
+endif()
 
 add_executable(test_hbm ${SOURCE_FILES})
 target_link_libraries(test_hbm hbm gtest_main)

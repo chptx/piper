@@ -1,5 +1,8 @@
 find_package(Boost COMPONENTS filesystem REQUIRED)
+if(Boost_FOUND)
 include_directories(${Boost_INCLUDE_DIR})
+endif()
+
 
 set(HEADER_FILES
     Landmark.h
