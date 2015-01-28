@@ -176,7 +176,8 @@ namespace piper {
 						ge3D.read(this, mesh);
 						pgelem.read(this, mesh);
 						mesh->get<GroupElements3D>(ge3D.getId())->addInGroup( esolid.getId());
-						mesh->get<pGroup>(pgelem.getId())->addInGroup( mesh->get<Element3D>( e2d.getId()) );
+						Element3D* pp=mesh->get<Element3D>( esolid.getId());
+						mesh->get<pGroup>(pgelem.getId())->addInGroup( mesh->get<Element3D>( esolid.getId()) );
 						nextlineSkip();
 					}
 				}

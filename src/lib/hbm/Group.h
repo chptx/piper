@@ -22,7 +22,7 @@ namespace piper {
 		class pGroup: public MeshComponentIdName<vpElem> {
 		public:
 			// ------------- interface --------------
-			virtual void print() const;
+			virtual void print() const {};
 			virtual void read(IReader * reader, FEModel* mesh);
 			virtual void set(FEModel* mesh);
 			// ------------- Utilities -------------

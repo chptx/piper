@@ -45,8 +45,8 @@ namespace piper {
 			virtual void read( Element3D* element)=0;
 			virtual void read( Element2D* element)=0;
 			virtual void read( pGroup* pgelem)=0;
-			virtual void read( GroupElements3D* gelem3D);
-			virtual void read( GroupElements2D* gelem2D);
+			virtual void read( GroupElements3D* gelem3D)=0;
+			virtual void read( GroupElements2D* gelem2D)=0;
 			virtual void read( Element2DThick* element)=0;
 			//virtual void read( Part* part)=0;
 			virtual void read( ThickPropertie* propthick)=0;

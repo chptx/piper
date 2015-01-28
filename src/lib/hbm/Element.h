@@ -76,7 +76,7 @@ namespace piper {
 			virtual void print() const;
 			virtual void convId( std::map<Id,Id>& map_id);
 			//virtual void read(IReader * reader, Mesh* mesh); 
-            virtual void set(FEModel* mesh);
+            //virtual void set(FEModel* mesh);
 			// ------------- utilities --------------
 			ElemDef* getElement();
 			const ElemDef* getElement() const;
@@ -101,7 +101,7 @@ namespace piper {
 			Element3D(): Element() {};
 			Element3D(const Id eid, const ElemDef elemdef): Element(getSolidTypeFromN( elemdef.size()), eid, elemdef) {};
             virtual void read(IReader * reader, FEModel* mesh);
-			//virtual void set(Mesh* mesh);
+			virtual void set(FEModel* mesh);
 			virtual void setType(const ElementType type) {m_type=type;};
 		};
 
@@ -110,7 +110,7 @@ namespace piper {
 			Element2D(): Element() {};
 			Element2D(const Id eid, const ElemDef elemdef): Element(getShellTypeFromN( elemdef.size()), eid, elemdef) {};
             virtual void read(IReader * reader, FEModel* mesh);
-			//virtual void set(Mesh* mesh);
+			virtual void set(FEModel* mesh);
 		};
 
 		class Element2DThick: public Element2D {
@@ -143,11 +143,11 @@ namespace piper {
 
 
 
-		class Elements : public MeshComponentContainer< Element> {
+		//class Elements : public MeshComponentContainer< Element> {
 
-		public:
-			Elements(): MeshComponentContainer< Element>( "ELEMENTS")  {};
-		};
+		//public:
+		//	Elements(): MeshComponentContainer< Element>( "ELEMENTS")  {};
+		//};
 
 		class Elements3D : public MeshComponentContainer< Element3D> {
 

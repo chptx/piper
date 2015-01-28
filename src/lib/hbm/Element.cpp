@@ -28,9 +28,9 @@ namespace piper {
 		//}
 
 
-        void Element::set(FEModel* mesh) {
-			mesh->set( *this);
-		}
+		//void Element::set(FEModel* mesh) {
+		//	mesh->set( *this);
+		//}
 
 		ElemDef* Element::getElement() {
 			return MeshComponent<ElemDef>::getDef();
@@ -51,12 +51,21 @@ namespace piper {
 			this->set( mesh);
 		}
 
+		void Element3D::set(FEModel* mesh) {
+			mesh->set( *this);
+		}
+
+
         void Element2D::read(IReader * reader, FEModel* mesh) {
 			reader->read(this);
 			this->set( mesh);
 		}
 
-        void Element2DThick::read(IReader * reader, FEModel* mesh) {
+		void Element2D::set(FEModel* mesh) {
+			mesh->set( *this);
+		}
+
+		void Element2DThick::read(IReader * reader, FEModel* mesh) {
 			reader->read(this);
 			this->set( mesh);
 		}

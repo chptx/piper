@@ -127,10 +127,16 @@ namespace piper {
 			std::vector< Id> getListNid() const;
 			void delNode(const std::vector<Id>& vnid);
 			void delNode(const Id nid);
-			// ------------- Utilities: GNodes -------------
-
-			// ------------- Utilities: Gparts -------------
-
+			// ------------- Utilities: Elements3D -------------
+			int getNbNode() const {return m_nodes.getSize();}
+			// ------------- Utilities: Elements3D -------------
+			int getNbElement3D() const {return m_elem3D.getSize();}
+			// ------------- Utilities: Elements2D -------------
+			int getNbElement2D() const {return m_elem2D.getSize();}
+			// ------------- Utilities: GroupElements3D -------------
+			int getNbGroupElements3D() const {return m_gelem3d.getSize();}
+			// ------------- Utilities: GroupElements2D -------------
+			int getNbGroupElements2D() const {return m_gelem2d.getSize();}
 			// ------------- Utilities: Parts -------------
 			//bool isValidPartId(const Id id) const;
 			//void setPartName(const Id pid, const std::string name);

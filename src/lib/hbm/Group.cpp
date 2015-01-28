@@ -15,6 +15,7 @@ namespace piper {
 		}
 		void pGroup::read(IReader* reader, FEModel* mesh) {
 			reader->read(this);
+			this->set( mesh);
 		}
 
 		void pGroup::set(FEModel* mesh) {

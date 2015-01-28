@@ -24,7 +24,6 @@ set(HEADER_FILES
 	MeshComponentIdName.h
 	MeshDefState.h
 	Node.h
-	Part.h
 	ReaderLSDyna.h
 )
 
@@ -42,7 +41,6 @@ set(SOURCE_FILES
 	InitRegistration.cpp
 	MeshDefState.cpp
 	Node.cpp
-	Part.cpp
 	ReaderLSDyna.cpp
 )
 
