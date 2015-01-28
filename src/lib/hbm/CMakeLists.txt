@@ -25,6 +25,7 @@ set(HEADER_FILES
 	MeshDefState.h
 	Node.h
 	ReaderLSDyna.h
+	ModelWriter.h
 )
 
 set(SOURCE_FILES
@@ -42,6 +43,7 @@ set(SOURCE_FILES
 	MeshDefState.cpp
 	Node.cpp
 	ReaderLSDyna.cpp
+	ModelWriter.cpp
 )
 
 add_library(hbm ${HEADER_FILES} ${SOURCE_FILES})

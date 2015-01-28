@@ -2,6 +2,8 @@
 
 #include "IReader.h"
 #include "ReaderLSDyna.h"
+#include "ModelWriter.h"
+
 
 using namespace std;
 namespace piper { 
@@ -156,21 +158,21 @@ namespace piper {
 		}
 
 		void FEModel::convMeshDef( std::map<Id,Id>& map_id) {
+			m_gnodes.convId( map_id);
 			m_nodes.convId( map_id);
 			m_elem2D.convId( map_id);
 			m_elem3D.convId( map_id);
-			//m_part.convId( map_id);
 		}
 
-        void FEModel::clear() {
-            m_meshdefstate = &m_meshdefnid;
-            m_map_restorenid.clear();
-            m_gsegment.clear();
-            m_gnodes.clear();
-            //m_gparts.clear();
-            m_nodes.clear();
-            //m_part.clear();
-            m_prop_thick.clear();
+		void FEModel::clear() {
+			m_meshdefstate = &m_meshdefnid;
+			m_map_restorenid.clear();
+			m_gnodes.clear();
+			m_pgroup.clear();
+			m_gelem3d.clear();
+			m_gelem2d.clear();
+			m_nodes.clear();
+			m_prop_thick.clear();
         }
 
 		void FEModel::readMesh(FE_FORMAT format, const string filename, bool whole) {
@@ -267,6 +269,11 @@ namespace piper {
 			return m_nodes.getEntity( id);
 		};
 
+		template<>
+		Node* FEModel::get<Node>( const Id& id) const{
+			return m_nodes.getEntity( id);
+		};
+
 		//template< >
 		//Part* FEModel::get<Part>( const Id& id) {
 		//	return m_part.getEntity( id);
@@ -301,6 +308,14 @@ namespace piper {
 
 		template< >	pGroup* FEModel::get<pGroup>( const Id& id) {
 			return m_pgroup.getEntity( id);
+		}
+
+
+
+		void FEModel::writeModel(const std::string file) {
+			setMeshDef_INDEX();
+			modelwriter->write( file, this);
+			setMeshDef_NID();
 		}
 	}
 }

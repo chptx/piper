@@ -19,16 +19,16 @@
 
 #include "MeshDefState.h"
 #include "Node.h"
-//#include "Part.h"
 #include "Element.h"
 #include "Group.h"
 #include "IReader.h"
+//#include "ModelWriter.h"
 
 #include "InitRegistration.h"
 
 namespace piper {
 	namespace hbm {
-
+		class ModelWriter;
         enum class FE_FORMAT{UNDEFINED=0,LS_DYNA,SIZE}; // SIZE must be the last element
 
         const std::array<std::string,2> FE_FORMAT_str={"undefined", "lsdyna"};
@@ -70,7 +70,6 @@ namespace piper {
 			std::map< Id, Id> m_map_restorenid;
 
 			// READ ONLY DATA
-			GroupSegments m_gsegment;
 			GroupNodes m_gnodes;
 			ContpGroup m_pgroup;
 			ContGroupElements3D m_gelem3d;
@@ -80,9 +79,10 @@ namespace piper {
 			Nodes m_nodes;
 			Elements3D m_elem3D;
 			Elements2D m_elem2D;
-			//Parts m_part; 
 			ThickProperties m_prop_thick;
 
+			// writer, reader
+			ModelWriter* modelwriter;
 
 
 
@@ -110,6 +110,8 @@ namespace piper {
 			//TODO
 			template< typename T>
 			T* get(const Id& id) {assert(sizeof(T) == 0);};
+			template< typename T>
+			T* get(const Id& id) const {assert(sizeof(T) == 0);};
 			//template< typename T>
 			//T* get() const {assert(sizeof(T) == 0);};
 			// ------------- Set -------------
@@ -137,11 +139,8 @@ namespace piper {
 			int getNbGroupElements3D() const {return m_gelem3d.getSize();}
 			// ------------- Utilities: GroupElements2D -------------
 			int getNbGroupElements2D() const {return m_gelem2d.getSize();}
-			// ------------- Utilities: Parts -------------
-			//bool isValidPartId(const Id id) const;
-			//void setPartName(const Id pid, const std::string name);
-			// ------------- Utilities: Elements -------------
-
+			// ------------- Utilities: Writer/Reader -------------
+			void writeModel(const std::string file);
 			// ------------- Interface -------------
             /// clear the model: nodes, parts, elements,...
             void clear();
@@ -170,6 +169,7 @@ namespace piper {
 
 
         template< >	Node* FEModel::get<Node>( const Id& id);
+		template< >	Node* FEModel::get<Node>( const Id& id) const;
         //template< >	Part* FEModel::get<Part>( const Id& id);
         template< >	Element3D* FEModel::get<Element3D>( const Id& id);
 		template< >	Element2D* FEModel::get<Element2D>( const Id& id);
