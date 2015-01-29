@@ -1,7 +1,7 @@
-find_package(Boost COMPONENTS filesystem REQUIRED)
-if(Boost_FOUND)
+project(hbm)
+
+find_package(Boost COMPONENTS system filesystem REQUIRED)
 include_directories(${Boost_INCLUDE_DIR})
-endif()
 
 set(HEADER_FILES
     Landmark.h
