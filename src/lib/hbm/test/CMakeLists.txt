@@ -12,6 +12,7 @@ set(SOURCE_FILES
 
 if (MSVC AND MSVC_VERSION EQUAL 1700)
 	add_definitions(/D _VARIADIC_MAX=10)
+	option(gtest_force_shared_crt "Use shared (DLL) run-time lib even when Google Test is built as static lib." ON)
 endif()
 
 add_executable(test_hbm ${SOURCE_FILES})
