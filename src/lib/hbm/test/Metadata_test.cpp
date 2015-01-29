@@ -4,7 +4,7 @@
 
 using namespace piper;
 
-class MetadataTest : public ::testing::Test {
+class Metadata_test : public ::testing::Test {
 
 protected:
 
@@ -16,7 +16,7 @@ protected:
 
 };
 
-TEST_F(MetadataTest, source) {
+TEST_F(Metadata_test, source) {
     EXPECT_EQ("data/model_01.dyn", metadata.source());
     EXPECT_EQ(piper::hbm::FE_FORMAT::LS_DYNA, metadata.sourceFormat());
 }

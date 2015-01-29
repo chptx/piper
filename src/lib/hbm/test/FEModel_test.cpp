@@ -5,7 +5,7 @@
 #include "gtest/gtest.h"
 
 
-TEST(hbm_test,hbm) {
+TEST(FEModel_test,hbm) {
     std::string modelfile="data/model_01.dyn";
 
     piper::hbm::FEModel m;
