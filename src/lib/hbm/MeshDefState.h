@@ -1,0 +1,62 @@
+#ifndef MESHDEFSTATE__H
+#define MESHDEFSTATE__H
+
+#include "Node.h"
+
+#include <vector>
+
+namespace piper {
+	namespace hbm {
+
+	// **********************************************************
+	// MESHDEF STATE
+	// **********************************************************
+	typedef unsigned int Id;
+	enum MeshDefType {INDEX, NID};
+
+	class FEModel;
+
+	class MeshDefState {
+	public:
+		MeshDefState(const MeshDefType meshdfetype): m_meshdeftype(meshdfetype) {};
+		MeshDefType getMeshDefState() {return m_meshdeftype;};
+		virtual ~MeshDefState() {};
+		// ------------- Utilities: Nodes -------------
+		virtual void printNodes(const FEModel* mesh) const =0;
+		virtual std::vector<Id> getListNid(const FEModel* mesh)=0;
+		virtual void setNode(FEModel* mesh, const std::vector<Node>& vnode)=0;
+		virtual void delNode(FEModel* mesh, const std::vector<Id>& vnid)=0;
+		virtual void updateMeshDef(FEModel* mesh)=0;
+
+
+
+	protected:
+		MeshDefType m_meshdeftype;
+	};
+
+	class MeshDefNID : public MeshDefState {
+	public:
+		MeshDefNID(): MeshDefState(MeshDefType::NID) {};
+
+		void printNodes(const FEModel* mesh) const;
+		std::vector<Id> getListNid(const FEModel* mesh);
+		void setNode(FEModel* mesh, const std::vector<Node>& vnode);
+		void delNode(FEModel* mesh, const std::vector<Id>& vnid);
+		void updateMeshDef(FEModel* mesh);
+	};
+
+	class MeshDefINDEX : public MeshDefState {
+	public:
+		MeshDefINDEX(): MeshDefState(MeshDefType::INDEX) {};
+
+		void printNodes(const FEModel* mesh) const;
+		std::vector<Id> getListNid(const FEModel* mesh);
+		void setNode(FEModel* mesh, const std::vector<Node>& vnode);
+		void delNode(FEModel* mesh, const std::vector<Id>& vnid);
+		void updateMeshDef(FEModel* mesh);
+
+	};
+
+	}
+}
+#endif

@@ -15,16 +15,26 @@ if(NOT MSVC)
 endif()
 
 # redistributed external libs
-include_directories(extlibs)
+
 add_subdirectory(extlibs/tinyxml)
 
 include_directories(extlibs/sofa/applications/plugins)
 add_subdirectory(extlibs/sofa)
 
+add_subdirectory(extlibs/gtest)
+include_directories(extlibs/gtest/include)
+enable_testing()
+
+include_directories(extlibs)
+
+# piper libraries
+include_directories(lib)
+add_subdirectory(lib/hbm)
+
 add_subdirectory(application)
 
 find_package(Doxygen)
-    if(DOXYGEN_FOUND)
+if(DOXYGEN_FOUND)
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile @ONLY)
     add_custom_target(doc
     ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile
@@ -32,3 +42,7 @@ find_package(Doxygen)
     COMMENT "Generating API documentation with Doxygen"
     VERBATIM)
 endif(DOXYGEN_FOUND)
+find_package(SWIG)
+if(SWIG_FOUND)
+    find_package(PythonLibs)
+endif(SWIG_FOUND)

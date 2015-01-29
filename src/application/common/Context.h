@@ -1,5 +1,10 @@
+#ifndef PIPER_CONTEXT_H
+#define PIPER_CONTEXT_H
+
 #include <QObject>
 #include <QUrl>
+
+#include <hbm/HumanBodyModel.h>
 
 namespace piper {
 
@@ -19,6 +24,8 @@ public:
     void setModelFile(const QUrl& m);
     QUrl modelFile() const;
 
+    hbm::HumanBodyModel& model();
+
 signals:
     void modelFileChanged();
 
@@ -28,8 +35,11 @@ private:
     Context(Context const&) { }
     Context& operator=(Context const&) { }
 
-    QUrl m_modelFile; ///< current model directory
+    QUrl m_modelFile; ///< current model
+    hbm::HumanBodyModel* m_model;
 
 };
 
 } // namespace piper
+
+#endif

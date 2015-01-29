@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<!DOCTYPE piper SYSTEM "piper.dtd">
+
+<piper>
+    <source format="lsdyna" >model_01.dyn</source>
+</piper>
