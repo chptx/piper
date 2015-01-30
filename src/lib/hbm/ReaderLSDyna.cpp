@@ -108,14 +108,18 @@ namespace piper {
         void ReaderLSDyna::read(FEModel* mesh) {
 
 			Node n;
-			ElementSolid esolid;
-			ElementShell eshell;
-			ElementShellThick eshellt;
-			Part p;
+			Element3D esolid;
+			Element2D e2d;
+			Element2DThick eshellt;
+			//Part p;
 			ThickPropertie t;
 			GroupNode gn;
-			GroupPart gp;
-			GroupSegment gs;
+			//GroupPart gp;
+			//GroupSegment gs;
+			pGroup pgelem;
+			GroupElements3D ge3D;
+			GroupElements2D ge2D;
+
 
 			// register factorycard
 			FactoryCard::Register(CARD_ENUM::CARD_INC, new CardNoOpt) ;
@@ -169,6 +173,11 @@ namespace piper {
 					nextlineSkip();
 					while (!isCardLine()) {
 						esolid.read(this, mesh);
+						ge3D.read(this, mesh);
+						pgelem.read(this, mesh);
+						mesh->get<GroupElements3D>(ge3D.getId())->addInGroup( esolid.getId());
+						Element3D* pp=mesh->get<Element3D>( esolid.getId());
+						mesh->get<pGroup>(pgelem.getId())->addInGroup( mesh->get<Element3D>( esolid.getId()) );
 						nextlineSkip();
 					}
 				}
@@ -177,7 +186,11 @@ namespace piper {
 					if (m_cardoption->nopt()==0) {
 						nextlineSkip();
 						while (!isCardLine()) {
-							eshell.read(this, mesh);
+							e2d.read(this, mesh);
+							ge2D.read(this, mesh);
+							pgelem.read(this, mesh);
+							mesh->get<GroupElements2D>(ge2D.getId())->addInGroup( e2d.getId());
+							mesh->get<pGroup>(pgelem.getId())->addInGroup( mesh->get<Element2D>( e2d.getId()) );
 							nextlineSkip();
 						}
 					}
@@ -185,36 +198,40 @@ namespace piper {
 						if (m_cardoption->getOption(1)=="THICKNESS") {
 							nextlineSkip();
 							while (!isCardLine()) {
-								eshellt.read(this, mesh);
+								e2d.read(this, mesh);
+								ge2D.read(this, mesh);
+								pgelem.read(this, mesh);
+								mesh->get<GroupElements2D>(ge2D.getId())->addInGroup( e2d.getId());
+								mesh->get<pGroup>(pgelem.getId())->addInGroup( mesh->get<Element2D>( e2d.getId()) );
 								nextlineSkip();
-								t.setId( eshellt.getId());
-								t.read(this, mesh);
+								//t.setId( eshellt.getId());
+								//t.read(this, mesh);
 								nextlineSkip();
 							}
 						}
 					}
 				}
 				// ----- PART ------
-				else if (m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_PART]) {
-					nextlineSkip();
-					p.read(this, mesh);
-				}
+				//else if (m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_PART]) {
+				//	nextlineSkip();
+				//	p.read(this, mesh);
+				//}
 				// ----- GROUP NODES------
-				else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPNODES]) {
-					gn.read( this, mesh);
-				}
-				// ----- GROUP PARTS------
-				else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPPARTS]) {
-					gp.read( this, mesh); 
-				}
-				// ----- GROUP SEGMENTS------
-				else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPSEGMENTS]) {
-					gs.read( this, mesh); 
-				}
+				//else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPNODES]) {
+				//	gn.read( this, mesh);
+				//}
+				//// ----- GROUP PARTS------
+				//else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPPARTS]) {
+				//	gp.read( this, mesh); 
+				//}
+				//// ----- GROUP SEGMENTS------
+				//else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPSEGMENTS]) {
+				//	gs.read( this, mesh); 
+				//}
 				// ----- CONTACT------
-				else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_CONTACT]) {
-					m_cardoption->print();
-				}
+				//else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_CONTACT]) {
+				//	m_cardoption->print();
+				//}
 				if (!isValidCard()) 
 					findNextCardEnum();
 			} // end eof
@@ -289,7 +306,7 @@ namespace piper {
 
 
 
-		void ReaderLSDyna::read( ElementSolid* element) {
+		void ReaderLSDyna::read( Element3D* element) {
 			Id pid, eid, nid;
 			vector< Id> vid;
 			stringstream  ssline( m_line );
@@ -308,10 +325,39 @@ namespace piper {
 			element->setType(curtype);
 			element->setId( eid);
 			element->setElement( vid);
-			element->setPid( pid);
+			//element->setPid( pid);
 		}
 
-		void ReaderLSDyna::read( ElementShell* element) {
+
+		void ReaderLSDyna::read( pGroup* pgelem) {
+			Id pid, eid;
+			vector< Id> vid;
+			stringstream  ssline( m_line );
+			int nb_node_def = m_line.length()/8-2;
+			ssline >> setw(8) >> eid >> setw(8) >> pid;
+			pgelem->setId( pid);
+		}
+
+
+		void ReaderLSDyna::read( GroupElements3D* gelem3D) {
+			Id pid, eid;
+			vector< Id> vid;
+			stringstream  ssline( m_line );
+			int nb_node_def = m_line.length()/8-2;
+			ssline >> setw(8) >> eid >> setw(8) >> pid;
+			gelem3D->setId( pid);
+		}
+
+		void ReaderLSDyna::read( GroupElements2D* gelem2D) {
+			Id pid, eid;
+			vector< Id> vid;
+			stringstream  ssline( m_line );
+			int nb_node_def = m_line.length()/8-2;
+			ssline >> setw(8) >> eid >> setw(8) >> pid;
+			gelem2D->setId( pid);
+		}
+
+		void ReaderLSDyna::read( Element2D* element) {
 			Id pid, eid, nid;
 			vector< Id> vid;
 			stringstream  ssline( m_line );
@@ -328,10 +374,10 @@ namespace piper {
 			element->setType(curtype);
 			element->setId( eid);
 			element->setElement( vid);
-			element->setPid( pid);
+			//element->setPid( pid);
 		}
 
-		void ReaderLSDyna::read( ElementShellThick* element) {
+		void ReaderLSDyna::read( Element2DThick* element) {
 			Id pid, eid, nid;
 			vector< Id> vid;
 			stringstream  ssline( m_line );
@@ -348,23 +394,23 @@ namespace piper {
 			element->setType(curtype);
 			element->setId( eid);
 			element->setElement( vid);
-			element->setPid( pid);
+			//element->setPid( pid);
 		}
 
-		void ReaderLSDyna::read( Part* part) {	
-			if (m_line.length() <80) {// supppose it is the title
-				part->setName( m_line.c_str());
-				nextlineSkip();
-			}
-			else
-				part->setName( "Undefined");
-			// next line: $      PID     SECID       MID     EOSID      HGID      GRAV    ADPOPT      TMID
-			Id pid;
-			stringstream  ssline( m_line );
-			ssline >> setw(10) >> pid;
-			// add part info
-			part->setId( pid);
-		}
+		//void ReaderLSDyna::read( Part* part) {	
+		//	if (m_line.length() <80) {// supppose it is the title
+		//		part->setName( m_line.c_str());
+		//		nextlineSkip();
+		//	}
+		//	else
+		//		part->setName( "Undefined");
+		//	// next line: $      PID     SECID       MID     EOSID      HGID      GRAV    ADPOPT      TMID
+		//	Id pid;
+		//	stringstream  ssline( m_line );
+		//	ssline >> setw(10) >> pid;
+		//	// add part info
+		//	part->setId( pid);
+		//}
 
 		void ReaderLSDyna::read(ThickPropertie* propthick) {
 			// get thickness value

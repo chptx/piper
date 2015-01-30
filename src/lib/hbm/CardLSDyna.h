@@ -61,7 +61,7 @@ namespace piper {
 		//class CardNodes: public Card{};
 		//class CardParts: public Card{};
 		//class CardElement: public Card{};
-		//class CardElementShell: public Card{};
+		//class CardElement2D: public Card{};
 
 
 

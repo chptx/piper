@@ -1,7 +1,9 @@
+find_package(Boost COMPONENTS filesystem REQUIRED)
 project(hbm)
-
-find_package(Boost COMPONENTS system filesystem REQUIRED)
+if(Boost_FOUND)
 include_directories(${Boost_INCLUDE_DIR})
+endif()
+
 
 set(HEADER_FILES
     Landmark.h
@@ -26,8 +28,8 @@ set(HEADER_FILES
 	MeshComponentIdName.h
 	MeshDefState.h
 	Node.h
-	Part.h
 	ReaderLSDyna.h
+	ModelWriter.h
 )
 
 set(SOURCE_FILES
@@ -44,8 +46,8 @@ set(SOURCE_FILES
 	InitRegistration.cpp
 	MeshDefState.cpp
 	Node.cpp
-	Part.cpp
 	ReaderLSDyna.cpp
+	ModelWriter.cpp
 )
 
 add_library(hbm ${HEADER_FILES} ${SOURCE_FILES})

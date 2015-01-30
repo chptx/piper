@@ -76,47 +76,47 @@ namespace piper {
 			virtual void print() const;
 			virtual void convId( std::map<Id,Id>& map_id);
 			//virtual void read(IReader * reader, Mesh* mesh); 
-            virtual void set(FEModel* mesh);
+            //virtual void set(FEModel* mesh);
 			// ------------- utilities --------------
 			ElemDef* getElement();
 			const ElemDef* getElement() const;
 			void setElement( const ElemDef def);
 
 
-			Id getPid() const {return m_pid;};
-			void setPid(const Id pid) {m_pid=pid;};
+			//Id getPid() const {return m_pid;};
+			//void setPid(const Id pid) {m_pid=pid;};
 			ElementType getType() const {return m_type;};
 			virtual void setType(const ElementType type) {m_type=type;};
 		protected:
 			ElementType m_type;
-			Id m_pid;
+			//Id m_pid;
 
 
 
 		};
 
 
-		class ElementSolid: public Element {
+		class Element3D: public Element {
 		public:
-			ElementSolid(): Element() {};
-			ElementSolid(const Id eid, const ElemDef elemdef): Element(getSolidTypeFromN( elemdef.size()), eid, elemdef) {};
+			Element3D(): Element() {};
+			Element3D(const Id eid, const ElemDef elemdef): Element(getSolidTypeFromN( elemdef.size()), eid, elemdef) {};
             virtual void read(IReader * reader, FEModel* mesh);
-			//virtual void set(Mesh* mesh);
+			virtual void set(FEModel* mesh);
 			virtual void setType(const ElementType type) {m_type=type;};
 		};
 
-		class ElementShell: public Element {
+		class Element2D: public Element {
 		public:
-			ElementShell(): Element() {};
-			ElementShell(const Id eid, const ElemDef elemdef): Element(getShellTypeFromN( elemdef.size()), eid, elemdef) {};
+			Element2D(): Element() {};
+			Element2D(const Id eid, const ElemDef elemdef): Element(getShellTypeFromN( elemdef.size()), eid, elemdef) {};
             virtual void read(IReader * reader, FEModel* mesh);
-			//virtual void set(Mesh* mesh);
+			virtual void set(FEModel* mesh);
 		};
 
-		class ElementShellThick: public ElementShell {
+		class Element2DThick: public Element2D {
 		public:
-			ElementShellThick(): ElementShell() {};
-			ElementShellThick(const Id eid, const ElemDef elemdef): ElementShell( eid, elemdef) {};
+			Element2DThick(): Element2D() {};
+			Element2DThick(const Id eid, const ElemDef elemdef): Element2D( eid, elemdef) {};
             virtual void read(IReader * reader, FEModel* mesh);
 			//virtual void set(Mesh* mesh);
 		};
@@ -143,12 +143,23 @@ namespace piper {
 
 
 
-		class Elements : public MeshComponentContainer< Element> {
+		//class Elements : public MeshComponentContainer< Element> {
+
+		//public:
+		//	Elements(): MeshComponentContainer< Element>( "ELEMENTS")  {};
+		//};
+
+		class Elements3D : public MeshComponentContainer< Element3D> {
 
 		public:
-			Elements(): MeshComponentContainer< Element>( "ELEMENTS")  {};
+			Elements3D(): MeshComponentContainer< Element3D>( "ELEMENTS3D")  {};
 		};
 
+		class Elements2D : public MeshComponentContainer< Element2D> {
+
+		public:
+			Elements2D(): MeshComponentContainer< Element2D>( "ELEMENTS2D")  {};
+		};
 
 		class ThickProperties : public MeshComponentContainer< ThickPropertie> {
 
