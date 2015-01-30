@@ -10,11 +10,9 @@ namespace piper {
 
 		FileParts fileparts(const string directory, const string filename)
 		{
-#ifdef _WIN32
-			const string os_pathsep("\\");
-#else
+
 			const string os_pathsep("/");
-#endif
+
 			int idx0 = directory.rfind(os_pathsep);
 			int idx1 = filename.rfind(".");
 
@@ -38,11 +36,9 @@ namespace piper {
 
 		FileParts fileparts(const string filename)
 		{
-#ifdef _WIN32
-			const string os_pathsep("\\");
-#else
+
 			const string os_pathsep("/");
-#endif
+
 			int idx0 = filename.rfind(os_pathsep);
 			int idx1 = filename.rfind(".");
 

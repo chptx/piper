@@ -134,9 +134,11 @@ namespace piper {
 			// ------------- Utilities: Elements3D -------------
 			int getNbElement3D() const {return m_elem3D.getSize();}
 			// ------------- Utilities: Elements2D -------------
+			const Elements2D* FEModel::getElements2D() const {return &m_elem2D;};
 			int getNbElement2D() const {return m_elem2D.getSize();}
 			// ------------- Utilities: GroupElements3D -------------
 			int getNbGroupElements3D() const {return m_gelem3d.getSize();}
+			const Elements3D* FEModel::getElements3D() const {return &m_elem3D;};
 			// ------------- Utilities: GroupElements2D -------------
 			int getNbGroupElements2D() const {return m_gelem2d.getSize();}
 			// ------------- Utilities: Writer/Reader -------------
@@ -173,6 +175,7 @@ namespace piper {
         //template< >	Part* FEModel::get<Part>( const Id& id);
         template< >	Element3D* FEModel::get<Element3D>( const Id& id);
 		template< >	Element2D* FEModel::get<Element2D>( const Id& id);
+
         template< >	ThickPropertie* FEModel::get<ThickPropertie>( const Id& id);
 
 		template< >	GroupElements3D* FEModel::get<GroupElements3D>( const Id& id);

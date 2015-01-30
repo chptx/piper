@@ -289,6 +289,8 @@ namespace piper {
 			return m_elem2D.getEntity( id);
 		}
 
+
+
 		// Thick Prop
 		template< >
 		ThickPropertie* FEModel::get<ThickPropertie>( const Id& id) {
