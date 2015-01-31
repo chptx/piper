@@ -10,7 +10,7 @@ namespace piper {
 	namespace hbm {
 		void ModelWriter::write(const string& filename, const FEModel *femodel, bool verbose) {
 			if (verbose) {
-				cout << "Export VTM file : " << endl;
+				cout << "Export VTK file : " << endl;
 				cout << "----------------- " << endl;
 				cout << filename << endl;
 			}
