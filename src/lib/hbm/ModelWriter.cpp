@@ -270,28 +270,7 @@ namespace piper {
 				return true;
 			else
 				return false;
-			}
-
-
-			template<typename T>
-			void ModelWriter::writeDataArray(tinyxml2::XMLElement * elt, const string name, const string type, int nbcomponent, const vector<T> & data) {
-				stringstream s;
-				// DataArray 
-
-				dataArrayElt->SetAttribute("Name",name.c_str());
-				dataArrayElt->SetAttribute("type",type.c_str());
-				dataArrayElt->SetAttribute("NumberOfComponents",nbcomponent);
-				dataArrayElt->SetAttribute("format","ascii");
-				elt->LinkEndChild( dataArrayElt );
-				s.str( string() );
-				s.clear();
-				if (type.compare("Float32")==0)
-					s.setf(ios_base::scientific, ios_base::floatfield);
-				for(typename vector<T>::const_iterator itt=data.begin(); itt<data.end(); ++itt) s << *itt<< " ";
-				tinyxml2::XMLText datatext(s.str().c_str());
-				dataArrayElt->InsertEndChild(datatext );
-			}
-
+		}
 
 	}
 }

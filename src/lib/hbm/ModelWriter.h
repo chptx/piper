@@ -18,10 +18,6 @@ namespace piper {
 		private:
 			bool writeVTK(const FileParts filename, const FEModel *femodel);
 
-			template<typename T>
-			void writeDataArray(tinyxml2::XMLElement * elt, const std::string name, const std::string type, int nbcomponent, const std::vector<T> & data);
-
-
 		};
 	}
 }
