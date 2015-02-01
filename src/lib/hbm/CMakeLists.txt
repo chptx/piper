@@ -30,6 +30,7 @@ set(HEADER_FILES
 	Node.h
 	ReaderLSDyna.h
 	ModelWriter.h
+	ModelReader.h
 )
 
 set(SOURCE_FILES
@@ -48,6 +49,7 @@ set(SOURCE_FILES
 	Node.cpp
 	ReaderLSDyna.cpp
 	ModelWriter.cpp
+	ModelReader.cpp
 )
 
 add_library(hbm ${HEADER_FILES} ${SOURCE_FILES})

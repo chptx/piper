@@ -29,6 +29,7 @@
 namespace piper {
 	namespace hbm {
 		class ModelWriter;
+		class ModelReader;
         enum class FE_FORMAT{UNDEFINED=0,LS_DYNA,SIZE}; // SIZE must be the last element
 
         const std::array<std::string,2> FE_FORMAT_str={"undefined", "lsdyna"};
@@ -83,7 +84,7 @@ namespace piper {
 
 			// writer, reader
 			ModelWriter* modelwriter;
-
+			ModelReader* modelreader;
 
 
 		protected:
@@ -143,6 +144,7 @@ namespace piper {
 			int getNbGroupElements2D() const {return m_gelem2d.getSize();}
 			// ------------- Utilities: Writer/Reader -------------
 			void writeModel(const std::string file);
+			void readModel(const std::string file);
 			// ------------- Interface -------------
             /// clear the model: nodes, parts, elements,...
             void clear();

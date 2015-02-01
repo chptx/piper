@@ -30,7 +30,7 @@ namespace piper {
 			// number of points
 			int nbnodes=femodel->getNbNode();
 			bool spycell=true;
-			if (nbnodes==0) {// no cell to export, use VTK type 1 for vertex cell type
+			if (nbcell==0) {// no cell to export, use VTK type 1 for vertex cell type
 				nbcell = nbnodes;
 				spycell=false;
 			}
@@ -234,6 +234,8 @@ namespace piper {
 				dataarraycellElt->SetAttribute("RangeMin",0);
 				dataarraycellElt->SetAttribute("RangeMax",nbnodes-1);
 				cellElt->LinkEndChild( dataarraycellElt );
+				s.str( string() );
+				s.clear();
 				for (int n=0; n<nbcell; ++n) s << n << " ";
 				tinyxml2::XMLText* niddata = vtudoc.NewText(  s.str().c_str());
 				dataarraycellElt->InsertEndChild(niddata);
@@ -265,6 +267,23 @@ namespace piper {
 				for (int n=0; n<nbcell; ++n) s << VTK_Cell_Type::VTK_VERTEX<< " ";
 				tinyxml2::XMLText* typedata = vtudoc.NewText(s.str().c_str());
 				DataArrayType->InsertEndChild(typedata  );
+
+				//
+				// CellData ElementData
+				tinyxml2::XMLElement* CellDataElt = vtudoc.NewElement( "CellData" );
+				CellDataElt->SetAttribute("Scalars","eid");
+				pieceElt->LinkEndChild( CellDataElt );
+				tinyxml2::XMLElement* dataArrayEltNid = vtudoc.NewElement( "DataArray" );
+				dataArrayEltNid->SetAttribute("Name","eid");
+				dataArrayEltNid->SetAttribute("type","UInt32");
+				dataArrayEltNid->SetAttribute("NumberOfComponents",1);
+				dataArrayEltNid->SetAttribute("format","ascii");
+				CellDataElt->LinkEndChild( dataArrayEltNid );
+				s.str( string() );
+				s.clear();
+				for(vector<Id>::const_iterator itt=vid.begin(); itt<vid.end(); ++itt) s << *itt<< " ";
+				tinyxml2::XMLText* eidtext = vtudoc.NewText(  s.str().c_str());
+				dataArrayEltNid->InsertEndChild(eidtext);
 			}
 			if (tinyxml2::XML_NO_ERROR  == vtudoc.SaveFile( filename.fullname().c_str() ))
 				return true;

@@ -3,6 +3,7 @@
 #include "IReader.h"
 #include "ReaderLSDyna.h"
 #include "ModelWriter.h"
+#include "ModelReader.h"
 
 
 using namespace std;
@@ -318,6 +319,10 @@ namespace piper {
 			setMeshDef_INDEX();
 			modelwriter->write( file, this);
 			setMeshDef_NID();
+		}
+
+		void FEModel::readModel(const std::string file) {
+			modelreader->read( file, this);
 		}
 	}
 }
