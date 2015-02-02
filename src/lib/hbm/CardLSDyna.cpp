@@ -89,7 +89,7 @@ namespace piper {
 		bool CardSingleOpt::analyzeOption(std::string& line) {
 			size_t pos;
 			string token;
-			if (pos = line.find(Card::delim) == 1)
+            if ((pos = line.find(Card::delim)) == 1)
 				line.erase(1,1);
 			if (line.length()>1) {// we have option
 				m_option.push_back( line.substr(1, string::npos));
@@ -103,7 +103,7 @@ namespace piper {
 			size_t pos;
 			string token;
 			bool spy=false;
-			if (pos = line.find(Card::delim) == 1)
+            if ((pos = line.find(Card::delim)) == 1)
 				line.erase(1,1);
 			// option TITLE
 			pos=line.find("_TITLE");
@@ -130,7 +130,7 @@ namespace piper {
 			size_t pos;
 			string token;
 			bool spy=false;
-			if (pos = line.find(Card::delim) == 1)
+            if ((pos = line.find(Card::delim)) == 1)
 				line.erase(1,1);
 			// option TITLE
 			pos=line.find("_TITLE");
@@ -157,7 +157,7 @@ namespace piper {
 			size_t pos;
 			string token;
 			bool spy=false;
-			if (pos = line.find(Card::delim) == 1)
+            if ((pos = line.find(Card::delim)) == 1)
 				line.erase(1,1);
 			// option TITLE
 			pos=line.find("_TITLE");
