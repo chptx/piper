@@ -1,5 +1,6 @@
-find_package(Boost COMPONENTS filesystem REQUIRED)
 project(hbm)
+
+find_package(Boost COMPONENTS system filesystem REQUIRED)
 if(Boost_FOUND)
 include_directories(${Boost_INCLUDE_DIR})
 endif()

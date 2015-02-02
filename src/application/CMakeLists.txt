@@ -1,5 +1,5 @@
 find_package(Qt5 COMPONENTS Quick Widgets REQUIRED)
-find_package(Boost COMPONENTS filesystem REQUIRED)
+find_package(Boost COMPONENTS system filesystem REQUIRED)
 if(Boost_FOUND)
     if(MSVC)
         link_directories(${Boost_LIBRARY_DIRS})
