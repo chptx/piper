@@ -135,11 +135,11 @@ namespace piper {
 			// ------------- Utilities: Elements3D -------------
 			int getNbElement3D() const {return m_elem3D.getSize();}
 			// ------------- Utilities: Elements2D -------------
-			const Elements2D* FEModel::getElements2D() const {return &m_elem2D;};
+            const Elements2D* getElements2D() const {return &m_elem2D;};
 			int getNbElement2D() const {return m_elem2D.getSize();}
 			// ------------- Utilities: GroupElements3D -------------
 			int getNbGroupElements3D() const {return m_gelem3d.getSize();}
-			const Elements3D* FEModel::getElements3D() const {return &m_elem3D;};
+            const Elements3D* getElements3D() const {return &m_elem3D;};
 			// ------------- Utilities: GroupElements2D -------------
 			int getNbGroupElements2D() const {return m_gelem2d.getSize();}
 			// ------------- Utilities: Writer/Reader -------------
