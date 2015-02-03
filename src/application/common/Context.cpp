@@ -21,9 +21,10 @@ void Context::setModelFile(const QUrl& m)
 
     m_modelFile=m;
 
+
     if (m_model!=NULL)
         delete m_model;
-    m_model = new hbm::HumanBodyModel(m_modelFile.path().toStdString());
+    m_model = new hbm::HumanBodyModel(m_modelFile.toLocalFile().toStdString()); 
 
     emit modelFileChanged();
 }
