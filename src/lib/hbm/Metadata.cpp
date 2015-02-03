@@ -48,10 +48,10 @@ void Metadata::read(std::string file)
     tinyxml2::XMLDocument model;
     model.LoadFile(file.c_str());
     if (model.Error()) {
-        std::cerr << "[FAILED] Load model file" << std::endl
-                  << model.ErrorName() << std::endl
-                  << model.GetErrorStr1() << std::endl
-                  << model.GetErrorStr2() << std::endl;
+        std::cerr << "[FAILED] Load model file" << std::endl;
+        if(model.ErrorName())    std::cerr<< model.ErrorName() << std::endl;
+        if(model.GetErrorStr1()) std::cerr << model.GetErrorStr1() << std::endl;
+        if(model.GetErrorStr2()) std::cerr << model.GetErrorStr2() << std::endl;
         return;
     }
 
