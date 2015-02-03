@@ -1,4 +1,10 @@
 find_package(Qt5 COMPONENTS Quick Widgets REQUIRED)
+find_package(Boost COMPONENTS system filesystem REQUIRED)
+if(MSVC)
+if(Boost_FOUND)
+        link_directories(${Boost_LIBRARY_DIRS}) #somehow compulsory on windows VS to link with hbm
+    endif()
+endif()
 
 set(CMAKE_AUTOMOC ON)
 
