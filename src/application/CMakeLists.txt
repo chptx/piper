@@ -8,7 +8,14 @@ if(Boost_FOUND)
     endif()
 endif()
 
+# sofa
+set(SOFA_BUILD /local/usr/build/sofa-qt5-release)
+link_directories(${SOFA_BUILD}/lib ${SOFA_BUILD}/extlibs/newmat ${SOFA_BUILD}/extlibs/miniFlowVR)
 
+# C++11 for unix
+if(NOT MSVC)
+    add_definitions(-std=gnu++11)
+endif()
 
 
 set(CMAKE_AUTOMOC ON)
@@ -28,6 +35,7 @@ set(QML_FILES
     qml/main.qml
     module/check/Check.qml
     module/testSofa/testSofa.qml
+    module/sofaPositioning/sofaPositioning.qml
 )
 
 set(QRC_FILES
@@ -39,8 +47,8 @@ qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
 
 
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} SofaQtQuickGUI hbm)
-qt5_use_modules(piper Widgets Quick)
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} hbm)
+qt5_use_modules(piper Widgets Qml Quick)
 
 IF(UNIX)
     set_target_properties(piper PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../lib")

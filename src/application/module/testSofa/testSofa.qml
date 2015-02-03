@@ -18,6 +18,7 @@ Item {
     }
 
     Component.onCompleted: {
+        sofaScene.source = "file:Demos/caduceus.scn";
         visible = true;
     }
 

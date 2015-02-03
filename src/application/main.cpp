@@ -15,7 +15,7 @@ int main(int argc, char *argv[])
     qputenv("QML_BAD_GUI_RENDER_LOOP", "1");
 
     QApplication app(argc, argv);
-    app.addLibraryPath("../extlibs/sofa/lib");
+    app.addLibraryPath(QCoreApplication::applicationDirPath() + "/../extsofa/lib");
 
     app.setOrganizationName(QStringLiteral("Piper"));
     app.setOrganizationDomain(QStringLiteral("www.piper-project.eu/"));
@@ -30,6 +30,7 @@ int main(int argc, char *argv[])
 
     QQmlApplicationEngine engine;
     engine.addImportPath("qrc:/");
+    engine.addImportPath(QCoreApplication::applicationDirPath() + "/../extsofa/lib/qml");
     
     // register modules
     qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");

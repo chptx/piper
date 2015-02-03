@@ -143,6 +143,15 @@ ApplicationWindow {
             }
         }
         Action {
+            id: sofaPositioningAction
+            checkable: true
+            text: qsTr("Sofa Positioning")
+            tooltip: qsTr("Sofa Positioning")
+            onTriggered: {
+                moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
+            }
+        }
+        Action {
             id: dummyAction
             checkable: true
             text: "dummy"
@@ -178,35 +187,42 @@ ApplicationWindow {
         }
     }
 
+//    Rectangle {
+//        clip: true
+//        color: "lightgrey"
+//        anchors.fill: parent
     RowLayout {
         anchors.fill: parent
-
-        ColumnLayout {
-            anchors.fill: parent
-            GroupBox {
-                title:qsTr("Module")
-                ColumnLayout {
-                    Button {
-                        id: infoButton
-                        action: checkAction
-                    }
-                    Button {
-                        id: testSofaButton
-                        action: testSofaAction
-                    }
-                    Button {
-                        action: dummyAction
+            ColumnLayout {
+                anchors.fill: parent
+                GroupBox {
+                    title:qsTr("Module")
+                    ColumnLayout {
+                        Button {
+                            id: infoButton
+                            action: checkAction
+                        }
+                        Button {
+                            id: testSofaButton
+                            action: testSofaAction
+                        }
+//                        Button {
+//                            id: sofaPositioningButton
+//                            action: sofaPositioningAction
+//                        }
+                        Button {
+                            action: dummyAction
+                        }
                     }
                 }
             }
-        }
         Loader {
             id: moduleLoader
             Layout.fillHeight: true
             Layout.fillWidth: true
         }
     }
-
+// }
     statusBar: StatusBar {
         RowLayout {
             Label { text: "Model:" }

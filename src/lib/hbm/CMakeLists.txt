@@ -1,6 +1,11 @@
 find_package(Boost COMPONENTS system filesystem REQUIRED)
 include_directories(${Boost_INCLUDE_DIR})
 
+# C++11 for unix
+if(NOT MSVC)
+    add_definitions(-std=gnu++11)
+endif()
+
 set(HEADER_FILES
     Landmark.h
     Entity.h
