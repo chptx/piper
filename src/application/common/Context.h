@@ -1,6 +1,8 @@
 #ifndef PIPER_CONTEXT_H
 #define PIPER_CONTEXT_H
 
+#include <memory>
+
 #include <QObject>
 #include <QUrl>
 
@@ -36,7 +38,7 @@ private:
     Context& operator=(Context const&) { }
 
     QUrl m_modelFile; ///< current model
-    hbm::HumanBodyModel* m_model;
+    std::unique_ptr<hbm::HumanBodyModel> m_model;
 
 };
 

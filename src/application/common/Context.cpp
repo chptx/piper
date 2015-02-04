@@ -11,7 +11,7 @@ Context& Context::instance() {
 
 Context::Context()
     : m_modelFile()
-    , m_model(NULL)
+    , m_model()
 {
 }
 
@@ -19,12 +19,12 @@ void Context::setModelFile(const QUrl& m)
 {
     qDebug() << "Context::setModelFile: " << m;
 
+    m_modelFile="";
+    m_model.reset();
+
+    // TODO add validity check here
     m_modelFile=m;
-
-
-    if (m_model!=NULL)
-        delete m_model;
-    m_model = new hbm::HumanBodyModel(m_modelFile.toLocalFile().toStdString()); 
+    m_model.reset(new hbm::HumanBodyModel(m_modelFile.toLocalFile().toStdString()));
 
     emit modelFileChanged();
 }
