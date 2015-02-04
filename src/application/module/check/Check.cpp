@@ -56,6 +56,7 @@ void Check::check()
         out << INFO << "Model: " << modelFileInfo.absoluteFilePath() << endl;
 
         // DTD validation
+        QString xmlCheck="xmllint";
         QStringList args;
         args << "--noout";
         args << "--valid";
@@ -64,15 +65,20 @@ void Check::check()
         xmllint.setWorkingDirectory(modelFileInfo.absolutePath());
         xmllint.setProcessChannelMode(QProcess::MergedChannels);
         // xmllint --noout example_model.xml
-        xmllint.start("xmllint", args);
+        int returncode = xmllint.execute(xmlCheck, args);
         xmllint.waitForFinished();
-        if (xmllint.exitStatus()==QProcess::NormalExit && xmllint.exitCode()==0) {
+        if (xmllint.exitStatus()==QProcess::NormalExit && xmllint.exitCode()==0 && returncode==0) {
             out << SUCCESS << "Check model file validity" << endl;
 //            out << xmllint.readAllStandardOutput() << endl;
         }
         else {
-            out << FAILED << "Check model file validity" << endl;
-            out << xmllint.readAllStandardOutput() << endl;
+            if(returncode==-2){
+                out << FAILED << "Unable to run model file checker : "<<xmlCheck << endl;
+            }
+            else{
+                out << FAILED << "Check model file validity" << endl;
+                out << xmllint.readAllStandardOutput() << endl;
+            }
         }
 
         tinyxml2::XMLDocument model;
