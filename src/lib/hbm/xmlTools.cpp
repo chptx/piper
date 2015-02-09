@@ -7,12 +7,20 @@ namespace hbm {
 
 void parseIds(std::set<Id>& idCont, tinyxml2::XMLElement* element)
 {
-    if (element != nullptr) {
+    if (element != nullptr && element->GetText() != nullptr) {
         Id id;
         std::stringstream ids(element->GetText());
         while(ids >> id)
             idCont.insert(id);
     }
+}
+
+void serializeIds(tinyxml2::XMLElement* element, std::set<Id> const& idCont)
+{
+    std::stringstream ids;
+    for (std::set<Id>::const_iterator it=idCont.begin(); it!=idCont.end(); ++it)
+        ids << *it << " ";
+    element->SetText(ids.str().c_str());
 }
 
 }

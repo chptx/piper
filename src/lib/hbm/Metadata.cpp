@@ -99,5 +99,38 @@ void Metadata::read(std::string file)
     }
 
 }
+
+void Metadata::write(std::string file)
+{
+    tinyxml2::XMLDocument model;
+    tinyxml2::XMLElement* element;
+
+    model.InsertEndChild(model.NewDeclaration());
+
+    tinyxml2::XMLElement* xmlPiper = model.NewElement("piper");
+    model.InsertEndChild(xmlPiper);
+
+    // source
+    element = model.NewElement("source");
+    element->SetAttribute("format", FE_FORMAT_str[(size_t)sourceFormat()].c_str());
+    element->SetText(m_source.c_str());
+    xmlPiper->InsertEndChild(element);
+
+    // entities
+    for (EntityCont::const_iterator it = m_entities.begin(); it!=m_entities.end(); ++it) {
+        element = model.NewElement("entity");
+        it->second.serializeXml(element);
+        xmlPiper->InsertEndChild(element);
+    }
+
+    model.SaveFile(file.c_str());
+    if (model.Error()) {
+        std::cerr << "[FAILED] Save model file: " << file << std::endl;
+        if(model.ErrorName())    std::cerr << model.ErrorName() << std::endl;
+        if(model.GetErrorStr1()) std::cerr << model.GetErrorStr1() << std::endl;
+        if(model.GetErrorStr2()) std::cerr << model.GetErrorStr2() << std::endl;
+    }
+}
+
 }
 }

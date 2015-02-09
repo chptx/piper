@@ -27,6 +27,7 @@ public:
     Metadata();
 
     void read(std::string file);
+    void write(std::string file);
 
     std::string const& modelPath() const;
     std::string sourcePath() const;

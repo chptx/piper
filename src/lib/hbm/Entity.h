@@ -24,6 +24,7 @@ public:
     Entity(std::string const& name);
     Entity(tinyxml2::XMLElement* element);
 
+    void serializeXml(tinyxml2::XMLElement* element) const;
 
 
     std::string const& name() const;

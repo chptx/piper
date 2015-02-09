@@ -29,6 +29,23 @@ void Entity::parseXml(tinyxml2::XMLElement* element)
 
 }
 
+void Entity::serializeXml(tinyxml2::XMLElement* element) const
+{
+    tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
+    xmlName->SetText(name().c_str());
+    element->InsertEndChild(xmlName);
+    tinyxml2::XMLElement* xmlIds;
+    xmlIds = element->GetDocument()->NewElement("groupElement1D");
+    serializeIds(xmlIds, this->groupElement1D);
+    element->InsertEndChild(xmlIds);
+    xmlIds = element->GetDocument()->NewElement("groupElement2D");
+    serializeIds(xmlIds, this->groupElement2D);
+    element->InsertEndChild(xmlIds);
+    xmlIds = element->GetDocument()->NewElement("groupElement3D");
+    serializeIds(xmlIds, this->groupElement3D);
+    element->InsertEndChild(xmlIds);
+}
+
 }
 }
 
