@@ -23,10 +23,7 @@ namespace piper {
 		template<typename T>
 		class Group: public MeshComponentIdName<VId> {
 		public:
-			// ------------- interface --------------
-			//virtual void print() const;
-			//virtual void read(IReader * reader, FEModel* mesh);
-			//virtual void set(FEModel* mesh);
+
 			// ------------- Utilities -------------
 			std::vector<Id>* getContent() {
 				return MeshComponent<VId>::getDef();

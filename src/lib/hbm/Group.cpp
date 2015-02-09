@@ -10,33 +10,6 @@ namespace piper {
 	namespace hbm {
 
 
-
-
-
-		//void Group::addInGroup( const Id& id) {
-		//	m_def.push_back( id);
-		//}
-
-
-		//std::vector<Id>* Group::getSet() {
-		//	return MeshComponent<VId>::getDef();
-		//};
-
-		//const VId* Group::getSet() const {
-		//	return MeshComponent<VId>::getDef();
-		//};
-
-		//void Group::setSet( const std::vector<Id> def) {
-		//	MeshComponent<VId>::setDef( def);
-		//};
-
-
-		//void Group::print() const {
-		//	cout << "GroupNode ";
-		//	MeshComponent< vector<Id>>::print( );
-		//}
-
-
 		void GroupElements3D::read(IReader* reader, FEModel* mesh) {
 			reader->read(this);
 			this->set( mesh);

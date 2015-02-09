@@ -22,15 +22,6 @@ namespace piper {
 			}
 		}
 
-		//void Element::read(IReader * reader, Mesh* mesh) {
-		//	reader->read(this);
-		//	this->set( mesh);
-		//}
-
-
-		//void Element::set(FEModel* mesh) {
-		//	mesh->set( *this);
-		//}
 
 		ElemDef* Element::getElement() {
 			return MeshComponent<ElemDef>::getDef();

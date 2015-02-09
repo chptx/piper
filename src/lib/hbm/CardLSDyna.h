@@ -56,15 +56,6 @@ namespace piper {
 
 		};
 
-		//class CardInclude: public Card{};
-		//class CardEnd: public Card{};
-		//class CardNodes: public Card{};
-		//class CardParts: public Card{};
-		//class CardElement: public Card{};
-		//class CardElement2D: public Card{};
-
-
-
 		class CardNoImpl: public Card{ //used for card declared but not implemented
 		public:
 			Card* Clone() const {return new CardNoImpl(*this);};
@@ -87,23 +78,6 @@ namespace piper {
 			Card* Clone() const;
 			virtual bool analyzeOption(std::string& line);
 		};
-		//class CardGroupPart: public CardGroupNode{
-		//public:
-		//	Card* Clone() const;
-		//	virtual bool analyzeOption(std::string& line);
-
-		//};
-		//class CardGroupSegment: public CardGroupNode{
-		//public:
-		//	Card* Clone() const;
-		//	virtual bool analyzeOption(std::string& line);
-
-		//};
-		//class CardContact: public Card{
-		//public:
-		//	Card* Clone() const;
-		//	virtual bool analyzeOption(std::string& line);
-		//};
 
 		//small factory card
 		class FactoryCard 
@@ -119,8 +93,6 @@ namespace piper {
 			//create instance
 			Card* Create(const CARD_ENUM key) const;
 		};
-
-
 
 
 	}

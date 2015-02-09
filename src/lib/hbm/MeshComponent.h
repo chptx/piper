@@ -122,14 +122,6 @@ namespace piper {
 		template <typename T>
 		std::map<unsigned int, IdFormat> IdGenerator<T>::m_map_id_idf;
 
-		//template<typename T, typename IdType>
-		//T* GenerateComponent( const IdType& id, const std::string& key) {
-		//	IdFormat<IdType> newid( key, id);
-		//	T* newcont = new T ( newid );
-		//	return newcont;
-		//}
-
-
 
 
 		template< typename Tdef>

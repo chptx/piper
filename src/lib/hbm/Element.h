@@ -75,16 +75,11 @@ namespace piper {
 			// ------------- interface --------------
 			virtual void print() const;
 			virtual void convId( std::map<Id,Id>& map_id);
-			//virtual void read(IReader * reader, Mesh* mesh); 
-            //virtual void set(FEModel* mesh);
+
 			// ------------- utilities --------------
 			ElemDef* getElement();
 			const ElemDef* getElement() const;
 			void setElement( const ElemDef def);
-
-
-			//Id getPid() const {return m_pid;};
-			//void setPid(const Id pid) {m_pid=pid;};
 			ElementType getType() const {return m_type;};
 			virtual void setType(const ElementType type) {m_type=type;};
 		protected:

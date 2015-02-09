@@ -47,17 +47,6 @@ namespace piper {
 			m_meshdefstate->delNode(this, vnid);
 		}
 
-		//void FEModel::setPartName(const Id pid, const string name) {
-		//	if (isValidId( m_part, pid)) {
-		//		m_part.getEntity( pid)->setName( name);
-		//	}
-		//}
-
-		//bool FEModel::isValidPartId(const Id id) const {
-		//	return isValidId( m_part, id);
-		//}
-
-
 
 
 		void FEModel::setMeshDef_NID() {

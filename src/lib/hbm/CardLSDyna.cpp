@@ -39,16 +39,6 @@ namespace piper {
 			cout << endl;
 		}
 
-		//static Registrar<Card, CardNoOpt, string> registrarCardInclude("INCLUDE");
-		//static Registrar<Card, CardNoOpt, string> registrarCardNode("NODE");
-		//static Registrar<Card, CardNoOpt, string> registrarCardPart("PART");
-		//static Registrar<Card, CardNoOpt, string> registrarCardElemSolid("ELEMENT");
-		//static Registrar<Card, CardSingleOpt, string> registrarCardElemShell("ELEMENT_SHELL");
-		//static Registrar<Card, CardNoOpt, string> registrarCardEnd("ELEMENT_SHELL");
-		//static Registrar<Card, CardGroupNode, string> registrarCardGroupNode("SET_NODE");
-		//static Registrar<Card, CardGroupPart, string> registrarCardGroupPart("SET_PART");
-		//static Registrar<Card, CardContact, string> registrarCardContact("CONTACT");
-
 		Card* CardNoOpt::Clone() const 
 		{
 			return new CardNoOpt(*this);
@@ -64,20 +54,6 @@ namespace piper {
 			return new CardGroupNode(*this);
 		}
 
-		//Card* CardGroupPart::Clone() const 
-		//{
-		//	return new CardGroupPart(*this);
-		//}
-
-		//Card* CardGroupSegment::Clone() const 
-		//{
-		//	return new CardGroupSegment(*this);
-		//}
-
-		//Card* CardContact::Clone() const 
-		//{
-		//	return new CardContact(*this);
-		//}
 
 		bool CardNoImpl::analyzeOption(std::string& line) {
 			clear();
@@ -122,66 +98,6 @@ namespace piper {
 			else
 				return true;
 		}
-
-		//bool CardGroupPart::analyzeOption(std::string& line) {
-		//	// one option not mandatory + decorator for title
-		//	size_t pos;
-		//	string token;
-		//	bool spy=false;
-  //          if ((pos = line.find(Card::delim)) == 1)
-		//		line.erase(1,1);
-		//	// option TITLE
-		//	pos=line.find("_TITLE");
-		//	if (pos != string::npos) {//TODO should have this static definition of option when we declare card name
-		//		spy=true;
-		//		line.erase(pos, string::npos);
-		//	}
-		//	if (line.length() > 1) {//we have an option 
-		//		m_option.push_back( line.substr(1, string::npos));
-		//		line.erase(1, string::npos);
-		//	}
-		//	if (spy)
-		//		m_option.push_back("TITLE");
-		//	if (m_option.size() > 0  && (m_option[0] == "COLUMN")) {
-		//		clear();
-		//		return false; //TODO modify reader for these option
-		//	}
-		//	else
-		//		return true;
-		//}
-
-		//bool CardGroupSegment::analyzeOption(std::string& line) {
-		//	// one option not mandatory + decorator for title
-		//	size_t pos;
-		//	string token;
-		//	bool spy=false;
-  //          if ((pos = line.find(Card::delim)) == 1)
-		//		line.erase(1,1);
-		//	// option TITLE
-		//	pos=line.find("_TITLE");
-		//	if (pos != string::npos) {//TODO should have this static definition of option when we declare card name
-		//		spy=true;
-		//		line.erase(pos, string::npos);
-		//	}
-		//	if (line.length() > 1) {//we have an option 
-		//		m_option.push_back( line.substr(1, string::npos));
-		//		line.erase(1, string::npos);
-		//	}
-		//	if (spy)
-		//		m_option.push_back("TITLE");
-		//	if (m_option.size() > 0 && m_option[0] == "GENERAL" ) {
-		//		clear();
-		//		return false; //TODO modify reader for these option
-		//	}
-		//	else
-		//		return true;
-		//}
-
-		//bool CardContact::analyzeOption(string& line) {
-		//	clear();
-		//	return false;
-		//}
-
 
 		map<CARD_ENUM,Card*> FactoryCard::m_map= map<CARD_ENUM,Card*>();
 
