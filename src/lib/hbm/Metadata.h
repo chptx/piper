@@ -28,17 +28,18 @@ public:
 
     void read(std::string file);
 
-    std::string const& source() const;
+    std::string const& modelPath() const;
+    std::string sourcePath() const;
     FE_FORMAT sourceFormat() const;
 
     LandmarkCont const& landmarks() const;
     Landmark& getLandmark(std::string const& name);
 
-
     EntityCont entities;
 
 private:
      LandmarkCont m_landmarks;
+     std::string m_modelPath;
      std::string m_source;
      FE_FORMAT m_sourceFormat;
 

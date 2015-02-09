@@ -27,7 +27,7 @@ void HumanBodyModel::readFEM()
 void HumanBodyModel::readSourceFEM()
 {
     m_fem.clear();
-    m_fem.readMesh( m_metadata.sourceFormat(), m_metadata.source(), true);
+    m_fem.readMesh( m_metadata.sourceFormat(), m_metadata.sourcePath(), true);
 }
 
 }

@@ -12,9 +12,14 @@ namespace hbm {
 Metadata::Metadata() : m_sourceFormat(FE_FORMAT::UNDEFINED)
 {}
 
-std::string const& Metadata::source() const
+std::string const& Metadata::modelPath() const
 {
-    return m_source;
+    return m_modelPath;
+}
+
+std::string Metadata::sourcePath() const
+{
+    return m_modelPath + "/" + m_source;
 }
 
 FE_FORMAT Metadata::sourceFormat() const
@@ -49,8 +54,9 @@ void Metadata::read(std::string file)
 
     // source
     boost::filesystem::path modelFilePath(file);
+    m_modelPath = modelFilePath.parent_path().string();
 
-    m_source = modelFilePath.parent_path().string() + "/" + model.FirstChildElement("piper")->FirstChildElement("source")->GetText();
+    m_source = model.FirstChildElement("piper")->FirstChildElement("source")->GetText();
     m_sourceFormat = FE_FORMAT::UNDEFINED;
 
     for (size_t i = 0 ; i < size_t(FE_FORMAT::SIZE) ; ++i) {

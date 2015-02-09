@@ -95,7 +95,7 @@ void Check::check()
             out << SUCCESS << "Load model file" << endl;
         }
 
-        QFileInfo source(QString::fromStdString(Context::instance().model().metadata().source()));
+        QFileInfo source(QString::fromStdString(Context::instance().model().metadata().sourcePath()));
         if (source.exists()) {
             std::string format = hbm::FE_FORMAT_str[size_t(Context::instance().model().metadata().sourceFormat())];
             out << SUCCESS << "Source model [" << QString::fromStdString(format) << "]: " << source.filePath() << endl;
