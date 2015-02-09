@@ -59,7 +59,8 @@ namespace piper {
 			if (it == container.end() ) 
 				container.insert( std::make_pair(entity->getId(), p) );
 			else {
-				container[entity->getId()] = p;
+				delete container[p->getId()];
+				container[p->getId()] = p;
 			}
 		}
 
@@ -120,11 +121,6 @@ namespace piper {
 		void MeshComponentContainer< Tcomponent>::convId( std::map<Id,Id>& map_id) {
 			for (iterator it=begin(); it!=end(); ++it) {
 				it->second->convId( map_id);
-				//Id newid=map_id[it->second->getId()];
-				//new_container[newid] = it->second;
-				//new_container[newid]->convId( map_id);
-				//new_container[map_id[it->second->g
-				//it->second->convId( map_id);
 			}	
 			update();
 		}

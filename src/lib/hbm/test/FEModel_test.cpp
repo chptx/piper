@@ -6,6 +6,8 @@
 
 
 TEST(FEModel_test,hbm) {
+
+
     std::string modelfile="data/model_01.dyn";
     piper::hbm::FEModel m;
     m.readMesh( piper::hbm::FE_FORMAT::LS_DYNA, modelfile, true);
@@ -13,20 +15,46 @@ TEST(FEModel_test,hbm) {
 	ASSERT_TRUE(m.getNbNode() == 32149);
 	ASSERT_TRUE(m.getNbElement3D() == 27486);
 	ASSERT_TRUE(m.getNbElement2D() == 5931);
-	ASSERT_TRUE(m.getNbGroupElements3D() == 5);
-	ASSERT_TRUE(m.getNbGroupElements2D() == 5);
+	ASSERT_TRUE(m.getNbGroupElements3D() == 2);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( 1)->getSize() == 1430);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( 2)->getSize() == 722);
+	ASSERT_TRUE(m.getNbGroupElements2D() == 1);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements2D>( 1)->getSize() == 3341);
+	ASSERT_TRUE(m.getNbGroupElements1D() == 0);
+	ASSERT_TRUE(m.getNbGroupNode() == 1);
+	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( 1)->getSize() == 1172);
 
-    m.writeModel("data/model_01.vtu");
+	// 1 way to get nodes in a group
+	piper::hbm::Nodes nodes = m.getNodes( m.get<piper::hbm::GroupNode>( 1)) ;
+	std::vector<unsigned int> vnid = nodes.getListId();
+	std::vector<std::vector<double>> vnode;
+	for(piper::hbm::Nodes::const_iterator ite=nodes.begin(); ite!=nodes.end(); ++ite) {
+		std::vector<double> curcoord;
+		curcoord.push_back(  ite->second->getCoordX());
+		curcoord.push_back(  ite->second->getCoordY());
+		curcoord.push_back(  ite->second->getCoordY());
+		vnode.push_back( curcoord);
+	}
+
+	// way to get elements in a group
+	piper::hbm::Elements3D elem3D = m.getElements3D( m.get<piper::hbm::GroupElements3D>( 1)) ;
+	std::vector<unsigned int> vid = elem3D.getListId();
+	std::vector<std::vector<unsigned int>> velem;
+	for(piper::hbm::Elements3D::const_iterator ite=elem3D.begin(); ite!=elem3D.end(); ++ite) {
+		velem.push_back( *(ite->second->getElement()));
+	}
+
+	m.writeModel("data/model_01.vtu");
     m.readModel("data/model_01.vtu");
 
 	ASSERT_TRUE(m.getNbNode() == 32149);
 	ASSERT_TRUE(m.getNbElement3D() == 27486);
 	ASSERT_TRUE(m.getNbElement2D() == 5931);
-	ASSERT_TRUE(m.getNbGroupElements3D() == 5);
-	ASSERT_TRUE(m.getNbGroupElements2D() == 5);
+
 
 	piper::hbm::FEModel mm;
     mm.readModel("data/model_01.vtu");
+	mm.writeModel("data/model_01_check2.vtu");
 
 	ASSERT_TRUE(mm.getNbNode() == 32149);
 	ASSERT_TRUE(mm.getNbElement3D() == 27486);

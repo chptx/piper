@@ -46,28 +46,32 @@ namespace piper {
 
 
 
-        void Element3D::read(IReader * reader, FEModel* mesh) {
+		void Element3D::read(IReader * reader, FEModel* mesh) {
 			reader->read(this);
 			this->set( mesh);
 		}
 
 		void Element3D::set(FEModel* mesh) {
-			mesh->set( *this);
+			mesh->set( this);
 		}
 
 
-        void Element2D::read(IReader * reader, FEModel* mesh) {
+		void Element2D::read(IReader * reader, FEModel* mesh) {
 			reader->read(this);
 			this->set( mesh);
 		}
 
 		void Element2D::set(FEModel* mesh) {
-			mesh->set( *this);
+			mesh->set( this);
 		}
 
-		void Element2DThick::read(IReader * reader, FEModel* mesh) {
+		void Element1D::read(IReader * reader, FEModel* mesh) {
 			reader->read(this);
 			this->set( mesh);
+		}
+
+		void Element1D::set(FEModel* mesh) {
+			mesh->set( this);
 		}
 
 		ElementType getSolidTypeFromN( int n) {
@@ -102,40 +106,6 @@ namespace piper {
 			MeshComponent< ElemDef>::print( );
 			std::ostream_iterator<FixedWidthVal<Id , 8> > osi_def(std::cout, " ");
 			for (ElemDef::const_iterator it=m_def.begin(); it!=m_def.end(); ++it) {
-				osi_def = *it;
-			}
-			cout<<endl;
-		}
-
-
-
-		Thick* ThickPropertie::getThick() {
-			return MeshComponent<Thick>::getDef();
-		}
-
-		const Thick* ThickPropertie::getThick() const {
-			return MeshComponent<Thick>::getDef();
-		}
-
-		void ThickPropertie::setThick( const Thick def) {
-			MeshComponent<Thick>::setDef( def);
-		}
-
-
-        void ThickPropertie::set(FEModel* mesh) {
-			mesh->set( *this);
-		}
-
-        void ThickPropertie::read(IReader * reader, FEModel* mesh) {
-			reader->read(this);
-			this->set( mesh);
-		}
-
-		void ThickPropertie::print() const {
-			cout << "Elt Thickness ";
-			MeshComponent< Thick>::print( );
-			std::ostream_iterator<FixedWidthVal<double , 8> > osi_def(std::cout, " ");
-			for (Thick::const_iterator it=m_def.begin(); it!=m_def.end(); ++it) {
 				osi_def = *it;
 			}
 			cout<<endl;

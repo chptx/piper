@@ -54,7 +54,7 @@ namespace piper {
 		}
 
 		void Node::set(FEModel* mesh) {
-			mesh->set( *this);
+			mesh->set( this);
 		}
 
 	}

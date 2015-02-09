@@ -107,34 +107,20 @@ namespace piper {
 
         void ReaderLSDyna::read(FEModel* mesh) {
 
-			Node n;
-			Element3D esolid;
-			Element2D e2d;
-			Element2DThick eshellt;
-			//Part p;
-			ThickPropertie t;
-			GroupNode gn;
-			//GroupPart gp;
-			//GroupSegment gs;
-			pGroup pgelem;
-			GroupElements3D ge3D;
-			GroupElements2D ge2D;
 
 
-			// register factorycard
-			FactoryCard::Register(CARD_ENUM::CARD_INC, new CardNoOpt) ;
-			FactoryCard::Register(CARD_ENUM::CARD_NODE, new CardNoOpt) ;
-			FactoryCard::Register(CARD_ENUM::CARD_END, new CardNoOpt) ;
-			FactoryCard::Register(CARD_ENUM::CARD_PART, new CardNoOpt) ;
-			FactoryCard::Register(CARD_ENUM::CARD_ELEM_SOLID, new CardNoOpt) ;
-			FactoryCard::Register(CARD_ENUM::CARD_ELEM_SHELL, new CardSingleOpt) ;
-			FactoryCard::Register(CARD_ENUM::CARD_GROUPNODES, new CardGroupNode) ;
-			FactoryCard::Register(CARD_ENUM::CARD_GROUPNODES_ADD, new CardNoImpl) ;
-			FactoryCard::Register(CARD_ENUM::CARD_GROUPPARTS, new CardGroupPart) ;
-			FactoryCard::Register(CARD_ENUM::CARD_GROUPPARTS_ADD, new CardNoImpl) ;
-			FactoryCard::Register(CARD_ENUM::CARD_GROUPSEGMENTS, new CardGroupSegment) ;
-			FactoryCard::Register(CARD_ENUM::CARD_CONTACT, new CardContact) ;
 
+			//// register factorycard
+			//FactoryCard::Register(CARD_ENUM::CARD_INC, new CardNoOpt) ;
+			//FactoryCard::Register(CARD_ENUM::CARD_NODE, new CardNoOpt) ;
+			//FactoryCard::Register(CARD_ENUM::CARD_END, new CardNoOpt) ;
+			//FactoryCard::Register(CARD_ENUM::CARD_ELEM3D, new CardNoOpt) ;
+			//FactoryCard::Register(CARD_ENUM::CARD_ELEM2D, new CardSingleOpt) ;
+			//FactoryCard::Register(CARD_ENUM::CARD_ELEM1D, new CardNoOpt) ;
+			//FactoryCard::Register(CARD_ENUM::CARD_GROUPNODES, new CardGroupNode) ;
+			//FactoryCard::Register(CARD_ENUM::CARD_GROUPEL3D, new CardNoOpt) ;
+			//FactoryCard::Register(CARD_ENUM::CARD_GROUPEL2D, new CardNoOpt) ;
+			//FactoryCard::Register(CARD_ENUM::CARD_GROUPEL1D, new CardNoOpt) ;
 
 			ifstream file(m_file.fullname(), ios::in);
 			if(file.is_open())
@@ -164,33 +150,27 @@ namespace piper {
 				else if (m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_NODE]) {
 					nextlineSkip();
 					while (!isCardLine()) {
+						Node n;
 						n.read( this, mesh);
 						nextlineSkip();
 					}
 				}
-				// ----- ELEMENT SOLID ------
-				else if (m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_ELEM_SOLID]) {
+				// ----- ELEMENT 3D ------
+				else if (m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_ELEM3D]) {
 					nextlineSkip();
 					while (!isCardLine()) {
+						Element3D esolid;
 						esolid.read(this, mesh);
-						ge3D.read(this, mesh);
-						pgelem.read(this, mesh);
-						mesh->get<GroupElements3D>(ge3D.getId())->addInGroup( esolid.getId());
-						Element3D* pp=mesh->get<Element3D>( esolid.getId());
-						mesh->get<pGroup>(pgelem.getId())->addInGroup( mesh->get<Element3D>( esolid.getId()) );
 						nextlineSkip();
 					}
 				}
-				// ----- ELEMENT SHELL ------
-				else if (m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_ELEM_SHELL]) {
+				// ----- ELEMENT 2D ------
+				else if (m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_ELEM2D]) {
 					if (m_cardoption->nopt()==0) {
 						nextlineSkip();
 						while (!isCardLine()) {
+							Element2D e2d;
 							e2d.read(this, mesh);
-							ge2D.read(this, mesh);
-							pgelem.read(this, mesh);
-							mesh->get<GroupElements2D>(ge2D.getId())->addInGroup( e2d.getId());
-							mesh->get<pGroup>(pgelem.getId())->addInGroup( mesh->get<Element2D>( e2d.getId()) );
 							nextlineSkip();
 						}
 					}
@@ -198,40 +178,45 @@ namespace piper {
 						if (m_cardoption->getOption(1)=="THICKNESS") {
 							nextlineSkip();
 							while (!isCardLine()) {
+								Element2D e2d;
 								e2d.read(this, mesh);
-								ge2D.read(this, mesh);
-								pgelem.read(this, mesh);
-								mesh->get<GroupElements2D>(ge2D.getId())->addInGroup( e2d.getId());
-								mesh->get<pGroup>(pgelem.getId())->addInGroup( mesh->get<Element2D>( e2d.getId()) );
 								nextlineSkip();
-								//t.setId( eshellt.getId());
-								//t.read(this, mesh);
 								nextlineSkip();
 							}
 						}
 					}
 				}
-				// ----- PART ------
-				//else if (m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_PART]) {
-				//	nextlineSkip();
-				//	p.read(this, mesh);
-				//}
+				// ----- ELEMENT 1D ------
+				else if (m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_ELEM1D]) {
+					nextlineSkip();
+					while (!isCardLine()) {
+						Element1D e;
+						e.read(this, mesh);
+						nextlineSkip();
+					}
+				}
 				// ----- GROUP NODES------
-				//else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPNODES]) {
-				//	gn.read( this, mesh);
-				//}
-				//// ----- GROUP PARTS------
-				//else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPPARTS]) {
-				//	gp.read( this, mesh); 
-				//}
-				//// ----- GROUP SEGMENTS------
-				//else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPSEGMENTS]) {
-				//	gs.read( this, mesh); 
-				//}
-				// ----- CONTACT------
-				//else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_CONTACT]) {
-				//	m_cardoption->print();
-				//}
+				else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPNODES]) {
+					GroupNode gn;
+					gn.read( this, mesh);
+				}
+				// ----- GROUP EL3D------
+				else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPEL3D]) {
+					GroupElements3D g3d;
+					g3d.read( this, mesh); 
+				}
+				// ----- GROUP EL2D------
+				else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPEL2D]) {
+					GroupElements2D g2d;
+					g2d.read( this, mesh); 
+				}
+				// ----- GROUP EL1D------
+				else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPEL1D]) {
+					GroupElements1D g1d;
+					g1d.read( this, mesh); 
+				}
+
+
 				if (!isValidCard()) 
 					findNextCardEnum();
 			} // end eof
@@ -242,13 +227,14 @@ namespace piper {
 			double x, y, z;
 			stringstream  ssline( m_line );
 			ssline >> setw(8) >> nid >> setw(16) >> x >> setw(16) >> y >> setw(16) >> z;
-			node->setId( nid);
+			//node->setId( nid);
+			node->setId( Node::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_NODE], nid)));
 			node->setCoord(x, y, z);
 		}
 
 
 
-		void ReaderLSDyna::read( Group* group) {
+		void ReaderLSDyna::read( GroupNode* group) {
 			// title?
 			if (m_cardoption->nopt()> 0 && m_cardoption->getOption(m_cardoption->nopt()) == "TITLE") {//TOFIX see CardGroupNode::analyzeOption
 				nextlineSkip();
@@ -265,12 +251,14 @@ namespace piper {
 			if (m_cardoption->nopt()==0 || m_cardoption->getOption(1) == "LIST") {
 				while (!isCardLine()) {
 					stringstream  ssline( m_line );
-					vector<Id> cur;
-					Id cid;
+					Id cidf, cid;
 					int nb_id = m_line.length()/10;
 					for (int n=0; n<nb_id; ++n) {
-						ssline >> setw(10) >> cid;
-						if (cid>0) vid.push_back( cid);
+						ssline >> setw(10) >> cidf;
+						if (cidf>0) {
+							cid=IdGenerator<Node>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_NODE], cidf);
+							vid.push_back( cid);
+						}
 					}
 					nextlineSkip();
 				}
@@ -297,8 +285,8 @@ namespace piper {
 					nextlineSkip();
 				}
 			}
-			group->setId( sid);
-			group->setSet( vid);
+			group->setId( GroupNode::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_GROUPNODES], sid)));
+			group->setContent( vid);
 		}
 
 
@@ -307,14 +295,17 @@ namespace piper {
 
 
 		void ReaderLSDyna::read( Element3D* element) {
-			Id pid, eid, nid;
+			Id pid, eid, nid, nidf;
 			vector< Id> vid;
 			stringstream  ssline( m_line );
 			int nb_node_def = m_line.length()/8-2;
 			ssline >> setw(8) >> eid >> setw(8) >> pid;
 			for (int n=0; n<nb_node_def; ++n) {
-				ssline >> setw(8) >> nid;
-				if (nid>0) vid.push_back( nid);
+				ssline >> setw(8) >> nidf;
+				if (nidf>0) {
+					nid=IdGenerator<Node>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_NODE], nidf);
+					vid.push_back( nid);
+				}
 			}
 			// number of unique value
 			int n=uniqueValue<Id>(vid);
@@ -323,106 +314,125 @@ namespace piper {
 			if (curtype==ElementType::ELT_UNDEFINED)
 				cout << "ELT_UNDEFINED" << endl;
 			element->setType(curtype);
-			element->setId( eid);
+			element->setId( Element3D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_ELEM3D], eid)));
 			element->setElement( vid);
 			//element->setPid( pid);
 		}
 
 
-		void ReaderLSDyna::read( pGroup* pgelem) {
-			Id pid, eid;
-			vector< Id> vid;
-			stringstream  ssline( m_line );
-			int nb_node_def = m_line.length()/8-2;
-			ssline >> setw(8) >> eid >> setw(8) >> pid;
-			pgelem->setId( pid);
-		}
+
 
 
 		void ReaderLSDyna::read( GroupElements3D* gelem3D) {
-			Id pid, eid;
+			nextlineSkip();
+			string title = m_line.c_str();
+			gelem3D->setName( title);
+			nextlineSkip();
+			Id sid;
 			vector< Id> vid;
 			stringstream  ssline( m_line );
-			int nb_node_def = m_line.length()/8-2;
-			ssline >> setw(8) >> eid >> setw(8) >> pid;
-			gelem3D->setId( pid);
+			ssline >> setw(10) >> sid;
+			nextlineSkip();
+			while (!isCardLine()) {
+				stringstream  ssline( m_line );
+				Id cidf, cid;
+				int nb_id = m_line.length()/10;
+				for (int n=0; n<nb_id; ++n) {
+					ssline >> setw(10) >> cidf;
+					if (cidf>0) {
+						cid=IdGenerator<Element3D>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_ELEM3D], cidf);
+						vid.push_back( cid);
+					}
+				}
+				nextlineSkip();
+			}
+			gelem3D->setId( GroupElements3D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_GROUPEL3D], sid)));
+			gelem3D->setContent( vid);
 		}
 
 		void ReaderLSDyna::read( GroupElements2D* gelem2D) {
-			Id pid, eid;
+			nextlineSkip();
+			string title = m_line.c_str();
+			gelem2D->setName( title);
+			nextlineSkip();
+			Id sid;
 			vector< Id> vid;
 			stringstream  ssline( m_line );
-			int nb_node_def = m_line.length()/8-2;
-			ssline >> setw(8) >> eid >> setw(8) >> pid;
-			gelem2D->setId( pid);
+			ssline >> setw(10) >> sid;
+			nextlineSkip();
+			while (!isCardLine()) {
+				stringstream  ssline( m_line );
+				Id cidf, cid;
+				int nb_id = m_line.length()/10;
+				for (int n=0; n<nb_id; ++n) {
+					ssline >> setw(10) >> cidf;
+					if (cidf>0) {
+						cid=IdGenerator<Element2D>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_ELEM2D], cidf);
+						vid.push_back( cid);
+					}
+				}
+				nextlineSkip();
+			}
+			gelem2D->setId( GroupElements2D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_GROUPEL2D], sid)));
+			gelem2D->setContent( vid);
 		}
 
 		void ReaderLSDyna::read( Element2D* element) {
-			Id pid, eid, nid;
+			Id pid, eid, nidf, nid;
 			vector< Id> vid;
 			stringstream  ssline( m_line );
 			int nb_node_def = m_line.length()/8-2;
 			ssline >> setw(8) >> eid >> setw(8) >> pid;
 			for (int n=0; n<nb_node_def; ++n) {
-				ssline >> setw(8) >> nid;
-				if (nid>0) vid.push_back( nid);
+				ssline >> setw(8) >> nidf;
+				if (nidf>0) {
+					nid=IdGenerator<Node>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_NODE], nidf);
+					vid.push_back( nid);
+				}
 			}
 			// number of unique value
 			int n=uniqueValue<Id>(vid);
 			// determine solid element type
 			ElementType curtype=getShellTypeFromN( n);
 			element->setType(curtype);
-			element->setId( eid);
+			element->setId( Element2D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_ELEM2D], eid)));
 			element->setElement( vid);
 			//element->setPid( pid);
 		}
 
-		void ReaderLSDyna::read( Element2DThick* element) {
-			Id pid, eid, nid;
+		void ReaderLSDyna::read( Element1D* element) {
+
+		}
+
+
+		void ReaderLSDyna::read( GroupElements1D* gelem1D) {
+			nextlineSkip();
+			string title = m_line.c_str();
+			gelem1D->setName( title);
+			nextlineSkip();
+			Id sid;
 			vector< Id> vid;
 			stringstream  ssline( m_line );
-			int nb_node_def = m_line.length()/8-2;
-			ssline >> setw(8) >> eid >> setw(8) >> pid;
-			for (int n=0; n<nb_node_def; ++n) {
-				ssline >> setw(8) >> nid;
-				if (nid>0) vid.push_back( nid); 
+			ssline >> setw(10) >> sid;
+			nextlineSkip();
+			while (!isCardLine()) {
+				stringstream  ssline( m_line );
+				Id cidf, cid;
+				int nb_id = m_line.length()/10;
+				for (int n=0; n<nb_id; ++n) {
+					ssline >> setw(10) >> cidf;
+					if (cidf>0) {
+						cid=IdGenerator<Element2D>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_ELEM2D], cidf);
+						vid.push_back( cid);
+					}
+				}
+				nextlineSkip();
 			}
-			// number of unique value
-			int n=uniqueValue<Id>(vid);
-			// determine solid element type
-			ElementType curtype=getShellThickTypeFromN( n);
-			element->setType(curtype);
-			element->setId( eid);
-			element->setElement( vid);
-			//element->setPid( pid);
+			gelem1D->setId( GroupElements1D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_GROUPEL1D], sid)));
+			gelem1D->setContent( vid);
 		}
 
-		//void ReaderLSDyna::read( Part* part) {	
-		//	if (m_line.length() <80) {// supppose it is the title
-		//		part->setName( m_line.c_str());
-		//		nextlineSkip();
-		//	}
-		//	else
-		//		part->setName( "Undefined");
-		//	// next line: $      PID     SECID       MID     EOSID      HGID      GRAV    ADPOPT      TMID
-		//	Id pid;
-		//	stringstream  ssline( m_line );
-		//	ssline >> setw(10) >> pid;
-		//	// add part info
-		//	part->setId( pid);
-		//}
 
-		void ReaderLSDyna::read(ThickPropertie* propthick) {
-			// get thickness value
-			stringstream sslinethick(m_line);
-			double t;
-			vector< double> vthick;
-			for (int n=0; n<4; ++n) {
-				sslinethick >> setw(16) >> t;
-				if (t>0) vthick.push_back( t);
-			}
-			propthick->setThick( vthick);
-		}
 
 	}
 }

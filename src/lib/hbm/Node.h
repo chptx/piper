@@ -20,7 +20,7 @@ namespace piper {
 
 		class Nodecoord {
 		public:
-			Nodecoord() {};
+			Nodecoord(): m_x(0), m_y(0), m_z(0) {};
 			Nodecoord(double x, double y, double z): m_x(x), m_y(y), m_z(z) {}; 
 			double getX() const {return m_x;};
 			double getY() const {return m_y;};
@@ -34,15 +34,17 @@ namespace piper {
 		//typedef std::vector< double > Nodecoord;
 
 
-		class Node : public MeshComponent< Nodecoord>  {
+		class Node : public MeshComponent< Nodecoord>, public IdGenerator<Node> {
 		public:
-			Node(): MeshComponent< Nodecoord>() {};
+			Node(): MeshComponent< Nodecoord>() {m_id=count();};
 			Node( const Id nid): MeshComponent< Nodecoord>( nid) {};
 			Node(const Id nid, double x, double y, double z) {
 				Nodecoord nc(x,y,z);
 				setDef( nc);
-				setId( nid);
+				m_id = nid;
 			};
+			//template<typename T>
+			//Node( const std::string key, const T id): IdGenerator< Node>( key, id) {m_id=count();};
 			// ------------- interface --------------
 			virtual void print() const;
 			virtual void convId( std::map<Id,Id>& map_id);

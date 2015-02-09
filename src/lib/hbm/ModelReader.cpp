@@ -82,7 +82,7 @@ namespace piper {
 			for (int n=0; n<nbpoints; ++n) {
 				nc=3*n;
 				Node curnode(vnid[n], vcoord[nc],vcoord[nc+1],vcoord[nc+2]);
-				femodel->set( curnode);
+				femodel->set( &curnode);
 			}
 
 
@@ -192,11 +192,11 @@ namespace piper {
 				}
 				if (dim==2) {
 					Element2D elem(veid.at(n), elemcur) ;
-					femodel->set( elem);
+					femodel->set( &elem);
 				}
 				else if (dim==3) {
 					Element3D elem(veid.at(n), elemcur) ;
-					femodel->set( elem);
+					femodel->set( &elem);
 				}
 				pos=curoff;
 			}

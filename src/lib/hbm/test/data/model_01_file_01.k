@@ -1,5 +1,5 @@
 $# LS-DYNA Keyword file created by LS-PrePost 4.2 (Beta) - 31Dec2014(09:00)
-$# Created on Jan-27-2015 (22:06:15)
+$# Created on Feb-08-2015 (07:59:02)
 *KEYWORD
 *CONTROL_ACCURACY
 $#     osu       inn    pidosu      
@@ -119,6 +119,158 @@ $#      fs        fd        dc        vc       vdc    penchk        bt        dt
   0.100000  0.100000     0.000     0.000 40.000000         0     0.0001.0000E+20
 $#     sfs       sfm       sst       mst      sfst      sfmt       fsf       vsf
   1.000000  1.000000     0.000     0.000  1.000000  1.000000  1.000000  1.000000
+*PART
+$HMNAME COMPS 7000001LX_BC_L_femur_3D
+$HWCOLOR COMPS 7000001       4
+$#                                                                         title
+LX_BC_L_femur_3D
+$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
+   7000001   7000004   7000004         0   7000000         0         0         0
+*SECTION_SOLID_TITLE
+Trabecular-section
+$#   secid    elform       aet   
+   7000004         1         1
+*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE
+Cortical-material
+$#     mid        ro         e        pr        vp  
+   7000004 2.0000E-6 13.500000  0.300000  1.000000
+$#     lc1      etan       lc2       lc3       lc4      tdel      rdef    
+   7000001  1.000000   7000000   7100004   7100001     0.000  1.000000
+*HOURGLASS_TITLE
+Plex_default
+$#    hgid       ihq        qm       ibq        q1        q2    qb/vdc        qw
+   7000000         1  0.100000         0     0.000     0.000     0.000     0.000
+*PART
+$HMNAME COMPS 7000017LX_BC_L_femur_2D
+$HWCOLOR COMPS 7000017      35
+$#                                                                         title
+LX_BC_L_femur_2D
+$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
+   7000017   7000002   7000017         0   7000000         0         0         0
+*SECTION_SHELL
+$HMNAME PROPS 7000002SectShll_7000002
+$#   secid    elform      shrf       nip     propt   qr/irid     icomp     setyp
+   7000002        16  1.000000         2  1.000000         0         0         1
+$#      t1        t2        t3        t4      nloc     marea      idof    edgset
+     0.000     0.000     0.000     0.000 -1.000000     0.000     0.000         0
+*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY
+$HMNAME MATS 7000017MATL19_7000017
+$#     mid        ro         e        pr        vp  
+   7000017 2.0000E-6 10.000000  0.300000  1.000000
+$#     lc1      etan       lc2       lc3       lc4      tdel      rdef    
+   9000007  1.000000   7000000   7100004   7100001     0.000  1.000000
+*PART
+$HMNAME COMPS 7000022LX_BT_L_femur_3D
+$HWCOLOR COMPS 7000022      48
+$#                                                                         title
+LX_BT_L_femur_3D
+$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
+   7000022   7000004   7000002         0   7000000         0         0         0
+*MAT_PLASTIC_KINEMATIC_TITLE
+Trabecular-material
+$#     mid        ro         e        pr      sigy      etan      beta    
+   7000002 1.1000E-6  0.445000  0.300000 5.3000E-3     0.000     0.000
+$#     src       srp        fs        vp  
+     0.000     0.000     0.000     0.000
+*PART
+$FIXME
+$#                                                                         title
+LX_SK_L_Lower-Leg_2D
+$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
+   7000024   1990001   1990001         0   1990001         0         0         0
+*SECTION_SHELL
+$modified nloc=1
+$#   secid    elform      shrf       nip     propt   qr/irid     icomp     setyp
+   1990001        16  0.833000         0  1.000000         0         0         1
+$#      t1        t2        t3        t4      nloc     marea      idof    edgset
+  1.000000  1.000000  1.000000  1.000000  1.000000     0.000     0.000         0
+*MAT_VISCOELASTIC_TITLE
+Flesh_NTAP_Skin_Shell (ViscoElastic Model)
+$#     mid        ro      bulk        g0        gi      beta    
+   1990001 1.0000E-6  2.000000 5.4310E-3 1.0860E-3  0.250000
+*HOURGLASS_TITLE
+FBM_Skin_2D
+$#    hgid       ihq        qm       ibq        q1        q2    qb/vdc        qw
+   1990001         4 5.0000E-3         0     0.000     0.000     0.000     0.000
+*PART
+$HMNAME COMPS 7000031LX_BC_L_femur-head_2D
+$HWCOLOR COMPS 7000031      53
+$#                                                                         title
+LX_BC_L_femur-head_2D
+$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
+   7000031   7000002   7000010         0   7000000         0         0         0
+*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY
+$HMNAME MATS 7000010MATL19_7000010
+$#     mid        ro         e        pr        vp  
+   7000010 2.0000E-6  2.000000  0.300000  1.000000
+$#     lc1      etan       lc2       lc3       lc4      tdel      rdef    
+   7000003  1.000000   7000000   7100004   7100001     0.000  1.000000
+*PART
+$HMNAME COMPS 7000032LX_BC_L_femur-neck_2D
+$HWCOLOR COMPS 7000032      56
+$#                                                                         title
+LX_BC_L_femur-neck_2D
+$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
+   7000032   7000002   7000009         0   7000000         0         0         0
+*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY
+$HMNAME MATS 7000009MATL19_7000009
+$#     mid        ro         e        pr        vp  
+   7000009 2.0000E-6  6.000000  0.300000  1.000000
+$#     lc1      etan       lc2       lc3       lc4      tdel      rdef    
+   7000002  1.000000   7000000   7100004   7100001     0.000  1.000000
+*PART
+$HMNAME COMPS 7000033LX_BT_L_femur_head_3D
+$HWCOLOR COMPS 7000033      57
+$#                                                                         title
+LX_BT_L_femur_head_3D
+$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
+   7000033   7000004   7000011         0   7000000         0         0         0
+*MAT_PLASTIC_KINEMATIC
+$HMNAME MATS 7000011MATL3_7000011
+$#     mid        ro         e        pr      sigy      etan      beta    
+   7000011 1.1000E-6  0.700000  0.300000 8.0000E-3     0.000     0.000
+$#     src       srp        fs        vp  
+     0.000     0.000     0.000     0.000
+*PART
+$HMNAME COMPS 7000034LX_BT_L_femur2_3D
+$HWCOLOR COMPS 7000034      60
+$#                                                                         title
+LX_BT_L_femur2_3D
+$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
+   7000034   7000004   7000012         0   7000000         0         0         0
+*MAT_PLASTIC_KINEMATIC
+$HMNAME MATS 7000012MATL3_7000012
+$#     mid        ro         e        pr      sigy      etan      beta    
+   7000012 1.1000E-6  0.400000  0.300000 4.5000E-3     0.000     0.000
+$#     src       srp        fs        vp  
+     0.000     0.000     0.000     0.000
+*PART
+$HMNAME COMPS 7000035LX_BT_L_femur3_3D
+$HWCOLOR COMPS 7000035      61
+$#                                                                         title
+LX_BT_L_femur3_3D
+$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
+   7000035   7000004   7000013         0   7000000         0         0         0
+*MAT_PLASTIC_KINEMATIC
+$HMNAME MATS 7000013MATL3_7000013
+$#     mid        ro         e        pr      sigy      etan      beta    
+   7000013 1.1000E-6  0.200000  0.300000 2.5000E-3     0.000     0.000
+$#     src       srp        fs        vp  
+     0.000     0.000     0.000     0.000
+*PART
+$HMNAME COMPS 7000036LX_BC_L_femur-distal-condyle_2D
+$HWCOLOR COMPS 7000036      64
+$#                                                                         title
+LX_BC_L_femur-distal-condyle_2D
+$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
+   7000036   7000002   7000009         0   7000000         0         0         0
+*PART
+$#                                                                         title
+LX_BC_L_Shaft_2D
+$HMNAME COMPS 7000043cortical_shell_shaft
+$HWCOLOR COMPS 7000043      26
+$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
+   7000043   7000002   7000004         0   7000000         0         0         0
 *DEFINE_CURVE_TITLE
 YOUNG'S_TIBIA
 $#    lcid      sidr       sfa       sfo      offa      offo    dattyp      
@@ -206,6 +358,14 @@ $#                a1                  o1
        1.000000e-004            0.126540
        1.000000e-003            0.146520
             1.000000            0.146520
+$
+*SET_PART_LIST_TITLE
+FEMUR_L
+$#     sid       da1       da2       da3       da4    solver      
+   9901113     0.000     0.000     0.000     0.000MECH
+$#    pid1      pid2      pid3      pid4      pid5      pid6      pid7      pid8
+   7000001   7000017   7000022   7000031   7000032   7000033   7000034   7000035
+   7000036   7000043         0         0         0         0         0         0
 *ELEMENT_SOLID
 $#   eid     pid      n1      n2      n3      n4      n5      n6      n7      n8
  7000654 7000001 7047651 7047692 7047645 7047573 7042291 7042317 7042085 7042087
@@ -71710,164 +71870,4 @@ $#   nid               x               y               z      tc      rc
  8127919       -6.511900      -71.274101       -0.288954       0       0
  8127920       -3.648750      -70.093498       -4.122770       0       0
  8127921       -3.185680      -70.405403       -0.526932       0       0
-*PART
-$HMNAME COMPS 7000001LX_BC_L_femur_3D
-$HWCOLOR COMPS 7000001       4
-$#                                                                         title
-LX_BC_L_femur_3D
-$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
-   7000001   7000004   7000004         0   7000000         0         0         0
-*SECTION_SOLID_TITLE
-Trabecular-section
-$#   secid    elform       aet   
-   7000004         1         1
-*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE
-Cortical-material
-$#     mid        ro         e        pr        vp  
-   7000004 2.0000E-6 13.500000  0.300000  1.000000
-$#     lc1      etan       lc2       lc3       lc4      tdel      rdef    
-   7000001  1.000000   7000000   7100004   7100001     0.000  1.000000
-*HOURGLASS_TITLE
-Plex_default
-$#    hgid       ihq        qm       ibq        q1        q2    qb/vdc        qw
-   7000000         1  0.100000         0     0.000     0.000     0.000     0.000
-*PART
-$HMNAME COMPS 7000017LX_BC_L_femur_2D
-$HWCOLOR COMPS 7000017      35
-$#                                                                         title
-LX_BC_L_femur_2D
-$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
-   7000017   7000002   7000017         0   7000000         0         0         0
-*SECTION_SHELL
-$HMNAME PROPS 7000002SectShll_7000002
-$#   secid    elform      shrf       nip     propt   qr/irid     icomp     setyp
-   7000002        16  1.000000         2  1.000000         0         0         1
-$#      t1        t2        t3        t4      nloc     marea      idof    edgset
-     0.000     0.000     0.000     0.000 -1.000000     0.000     0.000         0
-*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY
-$HMNAME MATS 7000017MATL19_7000017
-$#     mid        ro         e        pr        vp  
-   7000017 2.0000E-6 10.000000  0.300000  1.000000
-$#     lc1      etan       lc2       lc3       lc4      tdel      rdef    
-   9000007  1.000000   7000000   7100004   7100001     0.000  1.000000
-*PART
-$HMNAME COMPS 7000022LX_BT_L_femur_3D
-$HWCOLOR COMPS 7000022      48
-$#                                                                         title
-LX_BT_L_femur_3D
-$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
-   7000022   7000004   7000002         0   7000000         0         0         0
-*MAT_PLASTIC_KINEMATIC_TITLE
-Trabecular-material
-$#     mid        ro         e        pr      sigy      etan      beta    
-   7000002 1.1000E-6  0.445000  0.300000 5.3000E-3     0.000     0.000
-$#     src       srp        fs        vp  
-     0.000     0.000     0.000     0.000
-*PART
-$FIXME
-$#                                                                         title
-LX_SK_L_Lower-Leg_2D
-$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
-   7000024   1990001   1990001         0   1990001         0         0         0
-*SECTION_SHELL
-$modified nloc=1
-$#   secid    elform      shrf       nip     propt   qr/irid     icomp     setyp
-   1990001        16  0.833000         0  1.000000         0         0         1
-$#      t1        t2        t3        t4      nloc     marea      idof    edgset
-  1.000000  1.000000  1.000000  1.000000  1.000000     0.000     0.000         0
-*MAT_VISCOELASTIC_TITLE
-Flesh_NTAP_Skin_Shell (ViscoElastic Model)
-$#     mid        ro      bulk        g0        gi      beta    
-   1990001 1.0000E-6  2.000000 5.4310E-3 1.0860E-3  0.250000
-*HOURGLASS_TITLE
-FBM_Skin_2D
-$#    hgid       ihq        qm       ibq        q1        q2    qb/vdc        qw
-   1990001         4 5.0000E-3         0     0.000     0.000     0.000     0.000
-*PART
-$HMNAME COMPS 7000031LX_BC_L_femur-head_2D
-$HWCOLOR COMPS 7000031      53
-$#                                                                         title
-LX_BC_L_femur-head_2D
-$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
-   7000031   7000002   7000010         0   7000000         0         0         0
-*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY
-$HMNAME MATS 7000010MATL19_7000010
-$#     mid        ro         e        pr        vp  
-   7000010 2.0000E-6  2.000000  0.300000  1.000000
-$#     lc1      etan       lc2       lc3       lc4      tdel      rdef    
-   7000003  1.000000   7000000   7100004   7100001     0.000  1.000000
-*PART
-$HMNAME COMPS 7000032LX_BC_L_femur-neck_2D
-$HWCOLOR COMPS 7000032      56
-$#                                                                         title
-LX_BC_L_femur-neck_2D
-$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
-   7000032   7000002   7000009         0   7000000         0         0         0
-*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY
-$HMNAME MATS 7000009MATL19_7000009
-$#     mid        ro         e        pr        vp  
-   7000009 2.0000E-6  6.000000  0.300000  1.000000
-$#     lc1      etan       lc2       lc3       lc4      tdel      rdef    
-   7000002  1.000000   7000000   7100004   7100001     0.000  1.000000
-*PART
-$HMNAME COMPS 7000033LX_BT_L_femur_head_3D
-$HWCOLOR COMPS 7000033      57
-$#                                                                         title
-LX_BT_L_femur_head_3D
-$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
-   7000033   7000004   7000011         0   7000000         0         0         0
-*MAT_PLASTIC_KINEMATIC
-$HMNAME MATS 7000011MATL3_7000011
-$#     mid        ro         e        pr      sigy      etan      beta    
-   7000011 1.1000E-6  0.700000  0.300000 8.0000E-3     0.000     0.000
-$#     src       srp        fs        vp  
-     0.000     0.000     0.000     0.000
-*PART
-$HMNAME COMPS 7000034LX_BT_L_femur2_3D
-$HWCOLOR COMPS 7000034      60
-$#                                                                         title
-LX_BT_L_femur2_3D
-$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
-   7000034   7000004   7000012         0   7000000         0         0         0
-*MAT_PLASTIC_KINEMATIC
-$HMNAME MATS 7000012MATL3_7000012
-$#     mid        ro         e        pr      sigy      etan      beta    
-   7000012 1.1000E-6  0.400000  0.300000 4.5000E-3     0.000     0.000
-$#     src       srp        fs        vp  
-     0.000     0.000     0.000     0.000
-*PART
-$HMNAME COMPS 7000035LX_BT_L_femur3_3D
-$HWCOLOR COMPS 7000035      61
-$#                                                                         title
-LX_BT_L_femur3_3D
-$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
-   7000035   7000004   7000013         0   7000000         0         0         0
-*MAT_PLASTIC_KINEMATIC
-$HMNAME MATS 7000013MATL3_7000013
-$#     mid        ro         e        pr      sigy      etan      beta    
-   7000013 1.1000E-6  0.200000  0.300000 2.5000E-3     0.000     0.000
-$#     src       srp        fs        vp  
-     0.000     0.000     0.000     0.000
-*PART
-$HMNAME COMPS 7000036LX_BC_L_femur-distal-condyle_2D
-$HWCOLOR COMPS 7000036      64
-$#                                                                         title
-LX_BC_L_femur-distal-condyle_2D
-$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
-   7000036   7000002   7000009         0   7000000         0         0         0
-*PART
-$#                                                                         title
-LX_BC_L_Shaft_2D
-$HMNAME COMPS 7000043cortical_shell_shaft
-$HWCOLOR COMPS 7000043      26
-$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
-   7000043   7000002   7000004         0   7000000         0         0         0
-$
-*SET_PART_LIST_TITLE
-FEMUR_L
-$#     sid       da1       da2       da3       da4    solver      
-   9901113     0.000     0.000     0.000     0.000MECH
-$#    pid1      pid2      pid3      pid4      pid5      pid6      pid7      pid8
-   7000001   7000017   7000022   7000031   7000032   7000033   7000034   7000035
-   7000036   7000043         0         0         0         0         0         0
 *END

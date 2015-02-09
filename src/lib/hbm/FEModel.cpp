@@ -14,6 +14,25 @@ namespace piper {
 		//    return new FEmodel();
 		//}
 
+		void FEModel::init() {
+			Register();	
+			// register factorycard
+			FactoryCard::Register(CARD_ENUM::CARD_INC, new CardNoOpt) ;
+			FactoryCard::Register(CARD_ENUM::CARD_NODE, new CardNoOpt) ;
+			FactoryCard::Register(CARD_ENUM::CARD_END, new CardNoOpt) ;
+			FactoryCard::Register(CARD_ENUM::CARD_ELEM3D, new CardNoOpt) ;
+			FactoryCard::Register(CARD_ENUM::CARD_ELEM2D, new CardSingleOpt) ;
+			FactoryCard::Register(CARD_ENUM::CARD_ELEM1D, new CardNoOpt) ;
+			FactoryCard::Register(CARD_ENUM::CARD_GROUPNODES, new CardGroupNode) ;
+			FactoryCard::Register(CARD_ENUM::CARD_GROUPEL3D, new CardNoOpt) ;
+			FactoryCard::Register(CARD_ENUM::CARD_GROUPEL2D, new CardNoOpt) ;
+			FactoryCard::Register(CARD_ENUM::CARD_GROUPEL1D, new CardNoOpt) ;
+		}
+
+		FEModel::~FEModel() {
+			FactoryCard::clear( );
+		}
+
 		vector< Id> FEModel::getListNid() const {
 			return m_meshdefstate->getListNid(this);
 		}
@@ -161,6 +180,7 @@ namespace piper {
 		void FEModel::convMeshDef( std::map<Id,Id>& map_id) {
 			m_gnodes.convId( map_id);
 			m_nodes.convId( map_id);
+			m_elem1D.convId( map_id);
 			m_elem2D.convId( map_id);
 			m_elem3D.convId( map_id);
 		}
@@ -169,12 +189,11 @@ namespace piper {
 			m_meshdefstate = &m_meshdefnid;
 			m_map_restorenid.clear();
 			m_gnodes.clear();
-			m_pgroup.clear();
 			m_gelem3d.clear();
 			m_gelem2d.clear();
+			m_gelem1d.clear();
 			m_nodes.clear();
-			m_prop_thick.clear();
-        }
+		}
 
 		void FEModel::readMesh(FE_FORMAT format, const string filename, bool whole) {
 			// read a FE model file, only LSDyna for  now
@@ -190,79 +209,54 @@ namespace piper {
 
 
 		template<>
-		void FEModel::set<Node>(const Node& node) {
+		void FEModel::set<Node>(const Node* node) {
 			std::vector<Node> vnode;
-			vnode.push_back( node);
+			vnode.push_back( *node);
 			m_meshdefstate->setNode(this, vnode);
 		};
 
-		//template< >
-		//void FEModel::set<Part>(const Part& part) {
-		//	setComponent( &m_part, &part);
-		//};
 
 		template< >
-		void FEModel::set<Element3D>( const Element3D& element) {
-			setComponent( &m_elem3D, &element);
+		void FEModel::set<Element1D>( const Element1D* element) {
+			setComponent( &m_elem1D, element);
 		}
 
 		template< >
-		void FEModel::set<Element2D>( const Element2D& element) {
-			setComponent( &m_elem2D, &element);
+		void FEModel::set<Element2D>( const Element2D* element) {
+			setComponent( &m_elem2D, element);
 		}
 
 		template< >
-		void FEModel::set<GroupElements3D>( const GroupElements3D& gelem) {
-			if (m_gelem3d.isValidId( gelem.getId())) //if this not already declared
-				setComponent( &m_gelem3d, &gelem);
+		void FEModel::set<Element3D>( const Element3D* element) {
+			setComponent( &m_elem3D, element);
+		}
+
+
+		template< >
+		void FEModel::set<GroupNode>( const GroupNode* gnode) {
+			if (m_gnodes.isValidId( gnode->getId())) //if this not already declared
+				setComponent( &m_gnodes, gnode);
 		}
 
 		template< >
-		void FEModel::set<GroupElements2D>( const GroupElements2D& gelem) {
-			if (m_gelem2d.isValidId( gelem.getId())) //if this not already declared
-				setComponent( &m_gelem2d, &gelem);
+		void FEModel::set<GroupElements1D>( const GroupElements1D* gelem) {
+			if (m_gelem1d.isValidId( gelem->getId())) //if this not already declared
+				setComponent( &m_gelem1d, gelem);
 		}
 
 		template< >
-		void FEModel::set<pGroup>( const pGroup& pgroup) {
-			if (m_pgroup.isValidId( pgroup.getId())) //if this not already declared
-				setComponent( &m_pgroup, &pgroup);
+		void FEModel::set<GroupElements2D>( const GroupElements2D* gelem) {
+			if (m_gelem2d.isValidId( gelem->getId())) //if this not already declared
+				setComponent( &m_gelem2d, gelem);
 		}
 
-		//template< >
-		//void FEModel::set<Element>( const Element& element) {
-			//if (m_part.isValidId( element.getPid())) { // part not exist in mesh
-			//	Part newpart( element.getPid());
-			//	setComponent( &m_part, &newpart);
-			//	//setPart( Part( element.getPid()));
-			//}
-			//// add element in the part pid
-			//m_part.getEntity( element.getPid())->getElements()->setEntity( &element);
-		//}
-
-		// Thick Prop
 		template< >
-		void FEModel::set<ThickPropertie>( const ThickPropertie& thick) {
-			setComponent( &m_prop_thick, &thick);
+		void FEModel::set<GroupElements3D>( const GroupElements3D* gelem) {
+			if (m_gelem3d.isValidId( gelem->getId())) //if this not already declared
+				setComponent( &m_gelem3d, gelem);
 		}
 
-		// group nodes
-		template< >
-		void FEModel::set<GroupNode>( const GroupNode& gnode) {
-			setComponent( &m_gnodes, &gnode);
-		}
 
-		//// group parts
-		//template< >
-		//void FEModel::set<GroupPart>( const GroupPart& gpart) {
-		//	setComponent( &m_gparts, &gpart);
-		//}
-
-		//// group segments
-		//template< >
-		//void FEModel::set<GroupSegment>( const GroupSegment& gsegment) {
-		//	setComponent( &m_gsegment, &gsegment);
-		//}
 
 
 		template<>
@@ -275,15 +269,11 @@ namespace piper {
 			return m_nodes.getEntity( id);
 		};
 
-		//template< >
-		//Part* FEModel::get<Part>( const Id& id) {
-		//	return m_part.getEntity( id);
-		//};
-
 		template< >
-		Element3D* FEModel::get<Element3D>( const Id& id) {
-			return m_elem3D.getEntity( id);
+		Element1D* FEModel::get<Element1D>( const Id& id) {
+			return m_elem1D.getEntity( id);
 		}
+
 
 		template< >
 		Element2D* FEModel::get<Element2D>( const Id& id) {
@@ -291,17 +281,24 @@ namespace piper {
 		}
 
 
-
-		// Thick Prop
 		template< >
-		ThickPropertie* FEModel::get<ThickPropertie>( const Id& id) {
-			return m_prop_thick.getEntity( id);
+		Element3D* FEModel::get<Element3D>( const Id& id) {
+			return m_elem3D.getEntity( id);
+		}
+
+
+
+
+
+		template< >
+		GroupNode* FEModel::get<GroupNode>( const Id& id) {
+			return m_gnodes.getEntity( id);
 		}
 
 
 		template< >
-		GroupElements3D* FEModel::get<GroupElements3D>( const Id& id) {
-			return m_gelem3d.getEntity( id);
+		GroupElements1D* FEModel::get<GroupElements1D>( const Id& id) {
+			return m_gelem1d.getEntity( id);
 		}
 
 		template< >
@@ -309,9 +306,11 @@ namespace piper {
 			return m_gelem2d.getEntity( id);
 		}
 
-		template< >	pGroup* FEModel::get<pGroup>( const Id& id) {
-			return m_pgroup.getEntity( id);
+		template< >
+		GroupElements3D* FEModel::get<GroupElements3D>( const Id& id) {
+			return m_gelem3d.getEntity( id);
 		}
+
 
 
 
@@ -324,5 +323,54 @@ namespace piper {
 		void FEModel::readModel(const std::string file) {
 			modelreader->read( file, this);
 		}
+
+		Nodes FEModel::getNodes( GroupNode* gn) const {
+			Nodes nodes;
+			if (gn!=NULL) {	
+				vector<Id>* vid=gn->getContent();
+				for (vector<Id>::const_iterator ite=vid->begin(); ite!=vid->end(); ++ite) {
+					nodes.setEntity( m_nodes.getEntity( *ite));
+				}
+			}
+			return nodes;
+		}
+
+
+		Elements3D FEModel::getElements3D( GroupElements3D* ge) const {
+			Elements3D elem3D;
+			if (ge!=NULL) {			
+				vector<Id>* vid=ge->getContent();
+				for (vector<Id>::const_iterator ite=vid->begin(); ite!=vid->end(); ++ite) {
+					elem3D.setEntity( m_elem3D.getEntity( *ite));
+				}
+			}
+			return elem3D;
+		}
+
+
+
+		Elements2D FEModel::getElements2D( GroupElements2D* ge) const {
+			Elements2D elem2D;
+			if (ge!=NULL) {	
+				vector<Id>* vid=ge->getContent();
+				for (vector<Id>::const_iterator ite=vid->begin(); ite!=vid->end(); ++ite) {
+					elem2D.setEntity( m_elem2D.getEntity( *ite));
+				}
+			}
+			return elem2D;
+		}
+
+
+		Elements1D FEModel::getElements1D( GroupElements1D* ge) const {
+			Elements1D elem1D;
+			if (ge!=NULL) {	
+				vector<Id>* vid=ge->getContent();
+				for (vector<Id>::const_iterator ite=vid->begin(); ite!=vid->end(); ++ite) {
+					elem1D.setEntity( m_elem1D.getEntity( *ite));
+				}
+			}
+			return elem1D;
+		}
+
 	}
 }

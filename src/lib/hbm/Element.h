@@ -57,7 +57,7 @@ namespace piper {
 		};
 
 
-		enum ElementType{ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_QUAD_THICK, ELT_TRI, ELT_TRI_THICK, ELT_UNDEFINED};
+		enum ElementType{ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_QUAD_THICK, ELT_TRI, ELT_TRI_THICK, ELT_BAR, ELT_UNDEFINED};
 
 
 		ElementType getSolidTypeFromN( int n);
@@ -96,7 +96,7 @@ namespace piper {
 		};
 
 
-		class Element3D: public Element {
+		class Element3D: public Element, public IdGenerator<Element3D> {
 		public:
 			Element3D(): Element() {};
 			Element3D(const Id eid, const ElemDef elemdef): Element(getSolidTypeFromN( elemdef.size()), eid, elemdef) {};
@@ -105,7 +105,7 @@ namespace piper {
 			virtual void setType(const ElementType type) {m_type=type;};
 		};
 
-		class Element2D: public Element {
+		class Element2D: public Element, public IdGenerator<Element2D> {
 		public:
 			Element2D(): Element() {};
 			Element2D(const Id eid, const ElemDef elemdef): Element(getShellTypeFromN( elemdef.size()), eid, elemdef) {};
@@ -113,41 +113,18 @@ namespace piper {
 			virtual void set(FEModel* mesh);
 		};
 
-		class Element2DThick: public Element2D {
+		class Element1D: public Element, public IdGenerator<Element1D> {
 		public:
-			Element2DThick(): Element2D() {};
-			Element2DThick(const Id eid, const ElemDef elemdef): Element2D( eid, elemdef) {};
-            virtual void read(IReader * reader, FEModel* mesh);
-			//virtual void set(Mesh* mesh);
+			Element1D(): Element() {};
+			Element1D(const Id eid, const ElemDef elemdef): Element(ELT_BAR, eid, elemdef) {};
+			virtual void read(IReader * reader, FEModel* mesh);
+			virtual void set(FEModel* mesh);
 		};
 
 
 
 
-		typedef std::vector< double > Thick;
-		class ThickPropertie : public MeshComponent< Thick>  {
-		public:
-			ThickPropertie(): MeshComponent< Thick>() {};
-			ThickPropertie( const Id eid): MeshComponent< Thick>( eid)  {};
-			// ------------- interface --------------
-			virtual void print() const;
-			virtual void convId( std::map<Id,Id>& map_id) {};
-            virtual void read(IReader * reader, FEModel* mesh);
-            virtual void set(FEModel* mesh);
-			// ------------- utilities --------------
-			Thick* getThick();
-			const Thick* getThick() const;
-			void setThick( const Thick thick);
-		};
 
-
-
-
-		//class Elements : public MeshComponentContainer< Element> {
-
-		//public:
-		//	Elements(): MeshComponentContainer< Element>( "ELEMENTS")  {};
-		//};
 
 		class Elements3D : public MeshComponentContainer< Element3D> {
 
@@ -161,10 +138,10 @@ namespace piper {
 			Elements2D(): MeshComponentContainer< Element2D>( "ELEMENTS2D")  {};
 		};
 
-		class ThickProperties : public MeshComponentContainer< ThickPropertie> {
+		class Elements1D : public MeshComponentContainer< Element1D> {
 
 		public:
-			ThickProperties(): MeshComponentContainer< ThickPropertie>( "THICK_ELTS")  {};
+			Elements1D(): MeshComponentContainer< Element1D>( "ELEMENTS1D")  {};
 		};
 
 
