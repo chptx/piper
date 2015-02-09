@@ -34,12 +34,11 @@ public:
     LandmarkCont const& landmarks() const;
     Landmark& getLandmark(std::string const& name);
 
-    EntityCont const& entities() const;
-    Entity& getEntity(std::string const& name);
+
+    EntityCont entities;
 
 private:
      LandmarkCont m_landmarks;
-     EntityCont m_entities;
      std::string m_source;
      FE_FORMAT m_sourceFormat;
 

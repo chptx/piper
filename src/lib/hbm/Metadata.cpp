@@ -33,16 +33,6 @@ Landmark& Metadata::getLandmark(std::string const& name)
     return m_landmarks[name];
 }
 
-Metadata::EntityCont const& Metadata::entities() const
-{
-    return m_entities;
-}
-
-Entity& Metadata::getEntity(std::string const& name)
-{
-    return m_entities[name];
-}
-
 void Metadata::read(std::string file)
 {
     tinyxml2::XMLDocument model;
@@ -87,12 +77,12 @@ void Metadata::read(std::string file)
     }
 
     // Entities
-    m_entities.clear();
+    entities.clear();
     element = model.FirstChildElement("piper")->FirstChildElement("entity");
     while(element!=NULL) {
         Entity e;
         e.parseXml(element);
-        std::pair<EntityCont::iterator,bool> ret = m_entities.insert(std::make_pair(e.name(),e));
+        std::pair<EntityCont::iterator,bool> ret = entities.insert(std::make_pair(e.name(),e));
         if (!ret.second)
             std::cerr << "[WARNING] Duplicated entity ignored: " << e.name() << std::endl;
         element = element->NextSiblingElement("entity");
