@@ -144,6 +144,11 @@ namespace piper {
 					typ=ElementType::ELT_UNDEFINED;
 					break;
 						}
+				case 3:	{
+					dim=1;
+					typ=ElementType::ELT_BAR;
+					break;
+						}
 				case 5:	{
 					dim=2;
 					typ=ElementType::ELT_TRI;
@@ -189,6 +194,10 @@ namespace piper {
 					typ=ElementType::ELT_UNDEFINED;
 					break;
 						}
+				}
+				if (dim==1) {
+					Element1D elem(veid.at(n), elemcur) ;
+					femodel->set( &elem);
 				}
 				if (dim==2) {
 					Element2D elem(veid.at(n), elemcur) ;

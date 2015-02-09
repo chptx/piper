@@ -107,21 +107,6 @@ namespace piper {
 
         void ReaderLSDyna::read(FEModel* mesh) {
 
-
-
-
-			//// register factorycard
-			//FactoryCard::Register(CARD_ENUM::CARD_INC, new CardNoOpt) ;
-			//FactoryCard::Register(CARD_ENUM::CARD_NODE, new CardNoOpt) ;
-			//FactoryCard::Register(CARD_ENUM::CARD_END, new CardNoOpt) ;
-			//FactoryCard::Register(CARD_ENUM::CARD_ELEM3D, new CardNoOpt) ;
-			//FactoryCard::Register(CARD_ENUM::CARD_ELEM2D, new CardSingleOpt) ;
-			//FactoryCard::Register(CARD_ENUM::CARD_ELEM1D, new CardNoOpt) ;
-			//FactoryCard::Register(CARD_ENUM::CARD_GROUPNODES, new CardGroupNode) ;
-			//FactoryCard::Register(CARD_ENUM::CARD_GROUPEL3D, new CardNoOpt) ;
-			//FactoryCard::Register(CARD_ENUM::CARD_GROUPEL2D, new CardNoOpt) ;
-			//FactoryCard::Register(CARD_ENUM::CARD_GROUPEL1D, new CardNoOpt) ;
-
 			ifstream file(m_file.fullname(), ios::in);
 			if(file.is_open())
 			{
@@ -401,7 +386,21 @@ namespace piper {
 		}
 
 		void ReaderLSDyna::read( Element1D* element) {
-
+			Id pid, eid, nidf, nid;
+			vector< Id> vid;
+			stringstream  ssline( m_line );
+			int nb_node_def = m_line.length()/8-2;
+			ssline >> setw(8) >> eid >> setw(8) >> pid;
+			for (int n=0; n<2; ++n) {
+				ssline >> setw(8) >> nidf;
+				if (nidf>0) {
+					nid=IdGenerator<Node>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_NODE], nidf);
+					vid.push_back( nid);
+				}
+			}
+			element->setType(ElementType::ELT_BAR);
+			element->setId( Element2D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_ELEM1D], eid)));
+			element->setElement( vid);
 		}
 
 

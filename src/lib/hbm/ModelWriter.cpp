@@ -124,6 +124,19 @@ namespace piper {
 				s.str( string() );
 				s.clear();
 				// Element2D
+				const Elements1D* elem1D=femodel->getElements1D();
+				for (Elements1D::const_iterator ite=elem1D->begin(); ite!=elem1D->end(); ++ite) {
+					celleid.push_back( ite->first);
+					const Element1D* curelem= ite->second;
+					int nbnid=curelem->getSize();
+					celloffset.push_back(nbnid);
+					vector<int> order=linspace<int>(0, nbnid-1, nbnid);
+					celltypes.push_back(VTK_Cell_Type::VTK_LINE);
+					order.clear();
+					for (int n=0; n<nbnid; ++n) order.push_back(n);
+				}
+
+				// Element2D
 				const Elements2D* elem2D=femodel->getElements2D();
 				for (Elements2D::const_iterator ite=elem2D->begin(); ite!=elem2D->end(); ++ite) {
 					celleid.push_back( ite->first);
