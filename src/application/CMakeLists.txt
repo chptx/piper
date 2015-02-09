@@ -41,8 +41,27 @@ IF(UNIX)
     set_target_properties(piper PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
 ENDIF(UNIX)
 
+#setting MSVC project properties for Environment variable (to ease setting project debugging environment)
+IF(MSVC)
+    SET(SYSTEM_NAME $ENV{USERDOMAIN} CACHE STRING SystemName)
+    SET(USER_NAME $ENV{USERNAME} CACHE STRING UserName)
+    if(CMAKE_CL_64) #TODOThomasD : make sure CMAKE_CL_64 is unset when compiling 32 bit target otherwise check sthg like  if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+        SET(USERFILE_PLATFORM x64)
+    else()
+        SET(USERFILE_PLATFORM Win32)
+    endif()
+    SET(USERFILE_ENVIRONMENT "${QT_LIBRARY_DIRS};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${_qt5Core_install_prefix}/qml/QtQuick.2;${_qt5Core_install_prefix}/plugins/platforms;${_qt5Core_install_prefix}/qml/QtQuick;${_qt5Core_install_prefix}/qml/Qt;")
+    # Configure the template file
+    SET(USER_FILE piper.vcxproj.user)
+    SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
+    CONFIGURE_FILE(piper.vcxproj.user.in ${USER_FILE} @ONLY)
+ENDIF(MSVC)
+
+
+
 install(TARGETS piper RUNTIME DESTINATION bin) #BUNDLE DESTINATION . COMPONENT Runtime
 
+#copying required dlls as side-by-side for the application in the install package
 IF(WIN32)
     FILE(TO_CMAKE_PATH $ENV{SYSTEMROOT} systemRoot)
     IF(MSVC)
@@ -50,7 +69,7 @@ IF(WIN32)
         include(InstallRequiredSystemLibraries)
         #install MSVC12 runtime libraries when not compiling with MSVC12 in case specific lib are linked against these (for instance qt 5.4.0 x64 not compiled from source) 
         IF(NOT MSVC12 AND EXISTS "$ENV{SYSTEMROOT}/system32/msvcp120.dll")
-            IF(CMAKE_CL_64 AND EXISTS ${systemRoot}/Sysnative/msvcp120.dll) #TODOThomasD : make sure CMAKE_CL_64 is unset when compiling 32 bit target
+            IF(CMAKE_CL_64 AND EXISTS ${systemRoot}/Sysnative/msvcp120.dll) #TODOThomasD : make sure CMAKE_CL_64 is unset when compiling 32 bit target otherwise check sthg like  if(CMAKE_SIZEOF_VOID_P EQUAL 8)
                 INSTALL(PROGRAMS ${systemRoot}/Sysnative/msvcp120.dll ${systemRoot}/Sysnative/msvcr120.dll DESTINATION bin COMPONENT Runtime) #needed to avoid File System Redirector WOW64 to redirect to 32bit version of the dlls when run from 32bit cmake app
             ELSE()
                 INSTALL(PROGRAMS ${systemRoot}/System32/msvcp120.dll ${systemRoot}/System32/msvcr120.dll DESTINATION bin COMPONENT Runtime)
@@ -74,7 +93,6 @@ IF(WIN32)
         include(BundleUtilities)
         fixup_bundle(\"${APPS}\" \"\${QTPLUGINS}\" \"${DIRS}\")
         " COMPONENT Runtime)
-
 ENDIF(WIN32)
 
     
