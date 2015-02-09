@@ -105,7 +105,7 @@ void Check::check()
 
         // entities
         out << INFO << "Entities: ";
-        Metadata::EntityCont const& entities = Context::instance().model().metadata().entities;
+        Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
         for(Metadata::EntityCont::const_iterator it = entities.begin() ; it != entities.end() ; ++it) {
             out << QString::fromStdString(it->second.name()) << ", ";
         }

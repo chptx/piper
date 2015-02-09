@@ -35,13 +35,16 @@ public:
     LandmarkCont const& landmarks() const;
     Landmark& getLandmark(std::string const& name);
 
-    EntityCont entities;
+    EntityCont const& entities() {return m_entities;}
+    EntityCont::iterator findEntity(std::string const& name) {return m_entities.find(name);}
+    bool addEntity(Entity const& entity);
 
 private:
      LandmarkCont m_landmarks;
      std::string m_modelPath;
      std::string m_source;
      FE_FORMAT m_sourceFormat;
+     EntityCont m_entities;
 
 };
 

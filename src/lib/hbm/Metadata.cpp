@@ -27,6 +27,12 @@ FE_FORMAT Metadata::sourceFormat() const
     return m_sourceFormat;
 }
 
+bool Metadata::addEntity(Entity const& entity)
+{
+    std::pair<EntityCont::iterator,bool> ret = m_entities.insert(std::make_pair(entity.name(), entity));
+    return ret.second;
+}
+
 Metadata::LandmarkCont const& Metadata::landmarks() const
 {
     return m_landmarks;
@@ -83,13 +89,11 @@ void Metadata::read(std::string file)
     }
 
     // Entities
-    entities.clear();
+    m_entities.clear();
     element = model.FirstChildElement("piper")->FirstChildElement("entity");
     while(element!=nullptr) {
-        Entity e;
-        e.parseXml(element);
-        std::pair<EntityCont::iterator,bool> ret = entities.insert(std::make_pair(e.name(),e));
-        if (!ret.second)
+        Entity e(element);
+        if (!addEntity(e))
             std::cerr << "[WARNING] Duplicated entity ignored: " << e.name() << std::endl;
         element = element->NextSiblingElement("entity");
     }

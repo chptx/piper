@@ -5,7 +5,14 @@
 namespace piper {
 namespace hbm {
 
-Entity::Entity() {}
+Entity::Entity(std::string const& name)
+    : m_name(name)
+{}
+
+Entity::Entity(tinyxml2::XMLElement* element)
+{
+    parseXml(element);
+}
 
 std::string const& Entity::name() const
 {

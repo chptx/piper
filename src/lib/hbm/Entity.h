@@ -21,9 +21,10 @@ public:
 
     typedef std::set<Id> IdCont;
 
-    Entity();
+    Entity(std::string const& name);
+    Entity(tinyxml2::XMLElement* element);
 
-    void parseXml(tinyxml2::XMLElement* element);
+
 
     std::string const& name() const;
 
@@ -32,6 +33,8 @@ public:
     IdCont groupElement3D;
 
 private:
+
+    void parseXml(tinyxml2::XMLElement* element);
 
     std::string m_name;
 
