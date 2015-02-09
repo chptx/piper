@@ -1,6 +1,6 @@
 #include "Entity.h"
 
-#include "parseTools.h"
+#include "xmlTools.h"
 
 namespace piper {
 namespace hbm {

@@ -32,7 +32,7 @@ set(HEADER_FILES
 	ReaderLSDyna.h
 	ModelWriter.h
 	ModelReader.h
-    parseTools.h
+    xmlTools.h
 )
 
 set(SOURCE_FILES
@@ -52,7 +52,7 @@ set(SOURCE_FILES
 	ReaderLSDyna.cpp
 	ModelWriter.cpp
 	ModelReader.cpp
-    parseTools.cpp
+    xmlTools.cpp
 )
 
 add_library(hbm ${HEADER_FILES} ${SOURCE_FILES})
