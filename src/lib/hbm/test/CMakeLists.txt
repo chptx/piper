@@ -19,3 +19,6 @@ add_executable(test_hbm ${SOURCE_FILES})
 target_link_libraries(test_hbm hbm gtest_main)
 
 add_test(NAME test_hbm WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_hbm)
+IF(MSVC)
+    set_tests_properties(test_hbm PROPERTIES ENVIRONMENT  "PATH=$ENV{PATH};${Boost_LIBRARY_DIRS}")
+ENDIF(MSVC)
