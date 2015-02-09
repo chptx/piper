@@ -39,7 +39,7 @@ void Metadata::read(std::string file)
     model.LoadFile(file.c_str());
     if (model.Error()) {
         std::cerr << "[FAILED] Load model file" << std::endl;
-        if(model.ErrorName())    std::cerr<< model.ErrorName() << std::endl;
+        if(model.ErrorName())    std::cerr << model.ErrorName() << std::endl;
         if(model.GetErrorStr1()) std::cerr << model.GetErrorStr1() << std::endl;
         if(model.GetErrorStr2()) std::cerr << model.GetErrorStr2() << std::endl;
         return;
@@ -67,7 +67,7 @@ void Metadata::read(std::string file)
     // Landmarks
     m_landmarks.clear();
     element = model.FirstChildElement("piper")->FirstChildElement("landmark");
-    while(element!=NULL) {
+    while(element!=nullptr) {
         Landmark l;
         l.parseXml(element);
         std::pair<LandmarkCont::iterator,bool> ret = m_landmarks.insert(std::make_pair(l.name(),l));
@@ -79,7 +79,7 @@ void Metadata::read(std::string file)
     // Entities
     entities.clear();
     element = model.FirstChildElement("piper")->FirstChildElement("entity");
-    while(element!=NULL) {
+    while(element!=nullptr) {
         Entity e;
         e.parseXml(element);
         std::pair<EntityCont::iterator,bool> ret = entities.insert(std::make_pair(e.name(),e));
