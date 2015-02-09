@@ -26,7 +26,7 @@ namespace piper {
 			//
 			stringstream s;
 			// number of cells
-			int nbcell=femodel->getNbElement3D()+femodel->getNbElement2D();
+			int nbcell=femodel->getNbElement3D()+femodel->getNbElement2D()+femodel->getNbElement1D();
 			// number of points
 			int nbnodes=femodel->getNbNode();
 			bool spycell=true;
@@ -134,6 +134,7 @@ namespace piper {
 					celltypes.push_back(VTK_Cell_Type::VTK_LINE);
 					order.clear();
 					for (int n=0; n<nbnid; ++n) order.push_back(n);
+					for (int n=0; n<nbnid; ++n) s << curelem->getElement()->at(order.at(n))-1 << " ";
 				}
 
 				// Element2D

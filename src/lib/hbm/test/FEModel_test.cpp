@@ -7,22 +7,22 @@
 
 TEST(FEModel_test,hbm) {
 
-
     std::string modelfile="data/model_01.dyn";
     piper::hbm::FEModel m;
     m.readMesh( piper::hbm::FE_FORMAT::LS_DYNA, modelfile, true);
 
-	ASSERT_TRUE(m.getNbNode() == 32149);
-	ASSERT_TRUE(m.getNbElement3D() == 27486);
-	ASSERT_TRUE(m.getNbElement2D() == 5931);
-	ASSERT_TRUE(m.getNbGroupElements3D() == 2);
-	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( 1)->getSize() == 1430);
-	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( 2)->getSize() == 722);
+	ASSERT_TRUE(m.getNbNode() == 21);
+	ASSERT_TRUE(m.getNbElement3D() == 2);
+	ASSERT_TRUE(m.getNbElement2D() == 4);
+	ASSERT_TRUE(m.getNbElement1D() == 1);
+	ASSERT_TRUE(m.getNbGroupElements3D() == 1);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( 1)->getSize() == 2);
 	ASSERT_TRUE(m.getNbGroupElements2D() == 1);
-	ASSERT_TRUE(m.get<piper::hbm::GroupElements2D>( 1)->getSize() == 3341);
-	ASSERT_TRUE(m.getNbGroupElements1D() == 0);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements2D>( 1)->getSize() == 4);
+	ASSERT_TRUE(m.getNbGroupElements1D() == 1);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements1D>( 1)->getSize() == 1);
 	ASSERT_TRUE(m.getNbGroupNode() == 1);
-	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( 1)->getSize() == 1172);
+	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( 1)->getSize() == 10);
 
 	// 1 way to get nodes in a group
 	piper::hbm::Nodes nodes = m.getNodes( m.get<piper::hbm::GroupNode>( 1)) ;
@@ -47,16 +47,18 @@ TEST(FEModel_test,hbm) {
 	m.writeModel("data/model_01.vtu");
     m.readModel("data/model_01.vtu");
 
-	ASSERT_TRUE(m.getNbNode() == 32149);
-	ASSERT_TRUE(m.getNbElement3D() == 27486);
-	ASSERT_TRUE(m.getNbElement2D() == 5931);
+	ASSERT_TRUE(m.getNbNode() == 21);
+	ASSERT_TRUE(m.getNbElement3D() == 2);
+	ASSERT_TRUE(m.getNbElement2D() == 4);
+	ASSERT_TRUE(m.getNbElement1D() == 1);
 
 
 	piper::hbm::FEModel mm;
     mm.readModel("data/model_01.vtu");
-	mm.writeModel("data/model_01_check2.vtu");
+	mm.writeModel("data/model_01_check.vtu");
 
-	ASSERT_TRUE(mm.getNbNode() == 32149);
-	ASSERT_TRUE(mm.getNbElement3D() == 27486);
-	ASSERT_TRUE(mm.getNbElement2D() == 5931);
+	ASSERT_TRUE(m.getNbNode() == 21);
+	ASSERT_TRUE(m.getNbElement3D() == 2);
+	ASSERT_TRUE(m.getNbElement2D() == 4);
+	ASSERT_TRUE(m.getNbElement1D() == 1);
 }
