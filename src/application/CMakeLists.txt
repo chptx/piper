@@ -1,5 +1,6 @@
 find_package(Qt5 COMPONENTS Quick Widgets REQUIRED)
 find_package(Boost COMPONENTS system filesystem REQUIRED)
+
 if(MSVC)
 if(Boost_FOUND)
         link_directories(${Boost_LIBRARY_DIRS}) #somehow compulsory on windows VS to link with hbm
@@ -40,8 +41,43 @@ IF(UNIX)
     set_target_properties(piper PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
 ENDIF(UNIX)
 
-install(TARGETS piper RUNTIME DESTINATION bin)
+install(TARGETS piper RUNTIME DESTINATION bin) #BUNDLE DESTINATION . COMPONENT Runtime
 
+IF(WIN32)
+    FILE(TO_CMAKE_PATH $ENV{SYSTEMROOT} systemRoot)
+    IF(MSVC)
+        #install msvc runtime libraries
+        include(InstallRequiredSystemLibraries)
+        #install MSVC12 runtime libraries when not compiling with MSVC12 in case specific lib are linked against these (for instance qt 5.4.0 x64 not compiled from source) 
+        IF(NOT MSVC12 AND EXISTS "$ENV{SYSTEMROOT}/system32/msvcp120.dll")
+            IF(CMAKE_CL_64 AND EXISTS ${systemRoot}/Sysnative/msvcp120.dll) #TODOThomasD : make sure CMAKE_CL_64 is unset when compiling 32 bit target
+                INSTALL(PROGRAMS ${systemRoot}/Sysnative/msvcp120.dll ${systemRoot}/Sysnative/msvcr120.dll DESTINATION bin COMPONENT Runtime) #needed to avoid File System Redirector WOW64 to redirect to 32bit version of the dlls when run from 32bit cmake app
+            ELSE()
+                INSTALL(PROGRAMS ${systemRoot}/System32/msvcp120.dll ${systemRoot}/System32/msvcr120.dll DESTINATION bin COMPONENT Runtime)
+            ENDIF()
+        endif()
+    ENDIF(MSVC)
+    
+    SET(APPS "\${CMAKE_INSTALL_PREFIX}/bin/piper.exe")
+    INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/QtQuick.2" DESTINATION bin COMPONENT Runtime)
+    INSTALL(DIRECTORY "${_qt5Core_install_prefix}/plugins/platforms" DESTINATION bin COMPONENT Runtime)
+    INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/QtQuick" DESTINATION bin COMPONENT Runtime)
+    INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/Qt" DESTINATION bin COMPONENT Runtime)
+
+    # directories to look for dependencies
+    SET(DIRS ${QT_LIBRARY_DIRS}  ${QT_BINARY_DIR} ${_qt5Core_install_prefix}/bin ${Boost_LIBRARY_DIRS}) # $ENV{PATH})
+
+    # looking for dependencies and installing files
+    INSTALL(CODE "
+        file(GLOB_RECURSE QTPLUGINS
+        \"\${CMAKE_INSTALL_PREFIX}/bin/*${CMAKE_SHARED_LIBRARY_SUFFIX}\")
+        include(BundleUtilities)
+        fixup_bundle(\"${APPS}\" \"\${QTPLUGINS}\" \"${DIRS}\")
+        " COMPONENT Runtime)
+
+ENDIF(WIN32)
+
+    
 if(SWIG_FOUND)
     find_package(PythonLibs)
     include_directories(${PYTHON_INCLUDE_PATH})
