@@ -14,8 +14,12 @@ if(NOT MSVC)
     add_definitions(-std=gnu++11)
 endif()
 
-# redistributed external libs
+#activate parallel build by default for all projects for MSVC
+IF(MSVC)
+   SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP") 
+ENDIF(MSVC)
 
+# redistributed external libs
 add_subdirectory(extlibs/tinyxml)
 
 add_subdirectory(extlibs/gtest)
