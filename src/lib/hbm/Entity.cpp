@@ -1,5 +1,7 @@
 #include "Entity.h"
 
+#include "parseTools.h"
+
 namespace piper {
 namespace hbm {
 
@@ -13,6 +15,11 @@ std::string const& Entity::name() const
 void Entity::parseXml(tinyxml2::XMLElement* element)
 {
     m_name = element->FirstChildElement("name")->GetText();
+
+    parseIds(this->groupElement1D, element->FirstChildElement("groupElement1D"));
+    parseIds(this->groupElement2D, element->FirstChildElement("groupElement2D"));
+    parseIds(this->groupElement3D, element->FirstChildElement("groupElement3D"));
+
 }
 
 }
