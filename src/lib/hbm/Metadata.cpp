@@ -56,25 +56,30 @@ void Metadata::read(std::string file)
         return;
     }
 
+
     tinyxml2::XMLElement* element;
 
-    // source
     boost::filesystem::path modelFilePath(file);
     m_modelPath = modelFilePath.parent_path().string();
 
-    m_source = model.FirstChildElement("piper")->FirstChildElement("source")->GetText();
+    // source
+    element = model.FirstChildElement("piper")->FirstChildElement("source");
+    m_source = element->GetText();
     m_sourceFormat = FE_FORMAT::UNDEFINED;
-
     for (size_t i = 0 ; i < size_t(FE_FORMAT::SIZE) ; ++i) {
-        if (0 == FE_FORMAT_str[i].compare(model.FirstChildElement("piper")->FirstChildElement("source")->Attribute("format"))) {
+        if (0 == FE_FORMAT_str[i].compare(element->Attribute("format"))) {
             m_sourceFormat = (FE_FORMAT)i;
             break;
         }
     }
     if (m_sourceFormat==FE_FORMAT::UNDEFINED) {
-        std::cerr << "hbm::Metadata: unknown source format: " << model.FirstChildElement("piper")->FirstChildElement("source")->Attribute("format") << std::endl;
+        std::cerr << "hbm::Metadata: unknown source format: " << element->Attribute("format") << std::endl;
         exit(EXIT_FAILURE);
     }
+
+    // mesh
+    element = model.FirstChildElement("piper")->FirstChildElement("mesh");
+    m_mesh = element->GetText();
 
     // Landmarks
     m_landmarks.clear();
