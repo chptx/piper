@@ -33,6 +33,10 @@ qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
 
+# redistributed dtd
+file(COPY ../../share/piper.dtd DESTINATION .)
+file(INSTALL ../../share/piper.dtd DESTINATION .)
+
 target_link_libraries(piper tinyxml2 hbm)
 qt5_use_modules(piper Widgets Quick)
 

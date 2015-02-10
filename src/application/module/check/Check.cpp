@@ -4,6 +4,7 @@
 #include <QTextStream>
 #include <QFileInfo>
 #include <QProcess>
+#include <QCoreApplication>
 
 #include <tinyxml/tinyxml2.h>
 
@@ -60,6 +61,7 @@ void Check::check()
         QStringList args;
         args << "--noout";
         args << "--valid";
+        args << "--dtdvalid" << QCoreApplication::applicationDirPath() + "/piper.dtd";
         args << modelFileInfo.fileName();
         QProcess xmllint;
         xmllint.setWorkingDirectory(modelFileInfo.absolutePath());
