@@ -66,16 +66,16 @@ void Check::check()
         xmllint.setProcessChannelMode(QProcess::MergedChannels);
         // xmllint --noout example_model.xml
         xmllint.start(xmlCheck, args);
-        xmllint.waitForFinished();
-        if (xmllint.exitStatus()==QProcess::NormalExit && xmllint.exitCode()==0) {
-            out << SUCCESS << "Check model file validity" << endl;
-//            out << xmllint.readAllStandardOutput() << endl;
+        if (!xmllint.waitForStarted()) {
+            out << FAILED << "Unable to run model file checker : " << xmlCheck << endl;
         }
         else {
-            if(xmllint.exitCode()==-2){
-                out << FAILED << "Unable to run model file checker : " << xmlCheck << endl;
+            xmllint.waitForFinished();
+            if (xmllint.exitStatus()==QProcess::NormalExit && xmllint.exitCode()==0) {
+                out << SUCCESS << "Check model file validity" << endl;
+    //            out << xmllint.readAllStandardOutput() << endl;
             }
-            else{
+            else {
                 out << FAILED << "Check model file validity" << endl;
                 out << xmllint.readAllStandardOutput() << endl;
             }
