@@ -1,15 +1,16 @@
-<!ELEMENT piper (source,entity*,nodes?,landmark*,joint*,contact*)>
+<!ELEMENT piper (source,mesh,entity*,nodes?,landmark*,joint*,contact*)>
 
 <!ELEMENT source (#PCDATA)>
 <!ATTLIST source format (lsdyna) #IMPLIED>
+
+<!ELEMENT mesh (#PCDATA)>
+<!ATTLIST mesh format (vtk) #IMPLIED>
 
 <!ELEMENT entity (name,groupElement1D?,groupElement2D?,groupElement3D?)>
 <!--<!ATTLIST entity type (bone|skin) #IMPLIED>-->
 <!ELEMENT groupElement1D (#PCDATA)>
 <!ELEMENT groupElement2D (#PCDATA)>
 <!ELEMENT groupElement3D (#PCDATA)>
-
-<!ELEMENT nodes (mesh)>
 
 <!ELEMENT landmark (name,nodeId+,point3d*)>
 <!ATTLIST landmark type (point|sphere|barycenter) #IMPLIED>
@@ -21,6 +22,4 @@
 <!ELEMENT partId (#PCDATA)> <!-- list ? -->
 <!ELEMENT nodeId (#PCDATA)> <!-- list of nodeId, separated by space -->
 <!ELEMENT point3d (#PCDATA)>
-
-<!ELEMENT mesh (#PCDATA)>
-<!ATTLIST mesh format (vtk) #IMPLIED> 
+ 

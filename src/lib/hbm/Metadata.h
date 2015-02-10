@@ -33,6 +33,8 @@ public:
     std::string sourcePath() const;
     FE_FORMAT sourceFormat() const;
 
+    std::string meshPath() const;
+
     LandmarkCont const& landmarks() const;
     Landmark& getLandmark(std::string const& name);
 
@@ -44,6 +46,7 @@ private:
      LandmarkCont m_landmarks;
      std::string m_modelPath;
      std::string m_source;
+     std::string m_mesh;
      FE_FORMAT m_sourceFormat;
      EntityCont m_entities;
 

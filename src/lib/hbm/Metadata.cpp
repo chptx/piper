@@ -27,6 +27,11 @@ FE_FORMAT Metadata::sourceFormat() const
     return m_sourceFormat;
 }
 
+std::string Metadata::meshPath() const
+{
+    return m_modelPath + "/" + m_mesh;
+}
+
 bool Metadata::addEntity(Entity const& entity)
 {
     std::pair<EntityCont::iterator,bool> ret = m_entities.insert(std::make_pair(entity.name(), entity));
@@ -120,6 +125,11 @@ void Metadata::write(std::string file)
     element = model.NewElement("source");
     element->SetAttribute("format", FE_FORMAT_str[(size_t)sourceFormat()].c_str());
     element->SetText(m_source.c_str());
+    xmlPiper->InsertEndChild(element);
+
+    //mesh
+    element = model.NewElement("mesh");
+    element->SetText(m_mesh.c_str());
     xmlPiper->InsertEndChild(element);
 
     // entities
