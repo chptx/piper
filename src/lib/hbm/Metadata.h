@@ -14,7 +14,7 @@ namespace hbm {
 /**
  * @brief The Metadata class encapsulates reading/writting of the metadata model file.
  *
- * metadata are stored in xml format, tinyxml2 is used for parsing.
+ * metadata are stored in xml format, tinyxml2 is used for reading and writting.
  *
  * @author Thomas Lemaire @date 2015
  */
