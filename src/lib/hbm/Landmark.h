@@ -2,8 +2,10 @@
 #define PIPER_HBM_LANDMARK_H
 
 #include <string>
+#include <set>
 
 #include <tinyxml/tinyxml2.h>
+#include "IMeshComponent.h"
 
 namespace piper {
 namespace hbm {
@@ -16,15 +18,21 @@ namespace hbm {
  */
 class Landmark {
 public:
+    typedef std::set<Id> IdCont;
 
     Landmark();
-
+    
     void parseXml(tinyxml2::XMLElement* element);
 
     std::string const& name() const;
 
 private:
+    
+
+
     std::string m_name;
+    
+    IdCont nodeIdCont;
 
 };
 
