@@ -7,9 +7,15 @@
 using namespace std;
 namespace piper {
 	namespace hbm {
-		bool Parser::addKeywordParser( const KeywordParser& kp) {
-			std::pair<KeywordParserCont::iterator,bool> ret = m_keywordrules.insert(std::make_pair(kp.getKeyword(), kp));
-			return ret.second;
+
+
+		bool Parser::addKeywordParser( const KeywordParser kp) {
+			if ( m_keywordrules.find(kp.getKeyword()) == m_keywordrules.end() ) {
+				m_keywordrules[kp.getKeyword()] = kp;
+				return true;
+			}
+			else
+				return false;
 		}
 
 
@@ -36,7 +42,7 @@ namespace piper {
 
 				KeywordParser kp;
 				kp.parseXml( element);
-				
+
 				if (!addKeywordParser( kp))
 					std::cerr << "[WARNING] Rules already defined for the Keyword: " << kp.getKeyword() << std::endl;
 				element = element->NextSiblingElement("parse");
@@ -45,8 +51,9 @@ namespace piper {
 
 		}
 
+
 		void KeywordParser::parseXml(tinyxml2::XMLElement* element) {
-			
+
 			if (element->FirstChildElement("keyword")) {
 				m_keyword = element->FirstChildElement("keyword")->GetText();
 			}
@@ -62,10 +69,46 @@ namespace piper {
 			while(element!=nullptr) {
 				ParseAction pa;
 				pa.parseXml( element->FirstChildElement());
-				m_action.push_back(pa);
+				m_action.push_back( pa);
 				element = element->NextSiblingElement("rule");	
 			}
 
+		}
+
+		ParseAction::~ParseAction() {
+			for(vector<ParsingRule*>::iterator it=m_rule.begin(); it!=m_rule.end(); ++it) {
+				delete *it;
+			}
+			m_rule.clear();
+		}
+
+		ParseAction::ParseAction(const ParseAction &other) {
+			this->m_block = other.m_block;
+			this->m_repeat = other.m_repeat;
+			this->m_idblock = other.m_idblock;
+			this->m_endblock = other.m_endblock;
+			//
+			for (vector<ParsingRule*>::const_iterator it=other.m_rule.begin(); it!=other.m_rule.end(); ++it) {
+				this->m_rule.push_back( new ParsingRule( *(*it)));
+				//this->m_rule.push_back( *it);
+			}
+			this->m_object = other.m_object;
+		}
+
+		ParseAction& ParseAction::operator=(const ParseAction& other) {
+			if (this != &other)	{
+				this->m_block = other.m_block;
+				this->m_repeat = other.m_repeat;
+				this->m_idblock = other.m_idblock;
+				this->m_endblock = other.m_endblock;
+				//
+				for (vector<ParsingRule*>::const_iterator it=other.m_rule.begin(); it!=other.m_rule.end(); ++it) {
+					this->m_rule.push_back( new ParsingRule( *(*it)));
+					//this->m_rule.push_back( *it);
+				}
+				this->m_object = other.m_object;
+			}
+			return *this;
 		}
 
 		void ParseAction::parseXml(tinyxml2::XMLElement* element) {
@@ -75,30 +118,24 @@ namespace piper {
 					this->m_block = BLOCK_TYPE::REPETITION;
 					this->m_repeat = 1;
 					this->m_endblock = "";
-					ParsingRuleLine pr;
-					pr.parseXml( element);
-					m_rule.push_back( &pr);
+					ParsingRuleLine* pr=new ParsingRuleLine();
+					pr->parseXml( element);
+					this->m_rule.push_back( pr);
 				}
 				else if (cur== "SkipLine") {
-					ParsingRuleSKip pr;
-					m_rule.push_back( &pr);
+					ParsingRuleSKip* pr=new ParsingRuleSKip();
+					this->m_rule.push_back( pr);
 				}
 				else if (cur== "ParsingBlockEndBlock") {
 					if (element->Attribute("endblock")) {
 						this->m_block = BLOCK_TYPE::END_BLOCK;
 						this->m_repeat = 1;
 						this->m_endblock = element->Attribute("endblock");
-						ParsingRuleLine pr;
-						pr.parseXml( element->FirstChildElement());
-						m_rule.push_back( &pr);
 					}
 					else if (element->Attribute("repeat")) {
 						this->m_block = BLOCK_TYPE::REPETITION;
 						this->m_repeat = element->IntAttribute("repeat") ;
 						this->m_endblock = "";
-						ParsingRuleLine pr;
-						pr.parseXml( element->FirstChildElement());
-						m_rule.push_back( &pr);
 					}
 				}
 				else {
@@ -112,10 +149,13 @@ namespace piper {
 
 
 		bool ParsingRuleLine::addParseLine(const ParseLine& pl) {
-			std::pair<ParseLineCont::iterator,bool> ret = m_var.insert(std::make_pair(pl.var(), pl));
-			if (ret.second)
+			if ( m_var.find(pl.var()) == m_var.end() ) {
+				m_var.insert(std::make_pair(pl.var(), pl));
 				m_order.push_back( pl.var());
-			return ret.second;
+				return true;
+			}
+			else
+				return false;
 		}
 
 

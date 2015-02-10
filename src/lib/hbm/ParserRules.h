@@ -85,12 +85,16 @@ namespace piper {
 		};
 
 		class ParsingRule {
+			typedef std::map<std::string, ParseLine> ParseLineCont;
 		public:
 			ParsingRule() {}
 			explicit ParsingRule( const int off): m_offsetline(off) {}
-			virtual void applyRule() const=0;
+			virtual void applyRule() const{};
 		protected:
 			int m_offsetline;
+			int m_number;
+			ParseLineCont m_var;
+			std::vector<std::string> m_order;
 		};
 
 		class ParsingRuleSKip: public ParsingRule {
@@ -100,17 +104,15 @@ namespace piper {
 		} ;
 
 		class ParsingRuleLine: public ParsingRule  {
-			typedef std::map<std::string, ParseLine> ParseLineCont;
+			
 		public:
 			ParsingRuleLine() {}
 
 			void parseXml(tinyxml2::XMLElement* element);
 			bool addParseLine( const ParseLine& pl); 
 			virtual void applyRule() const {};
-		private:
-			int m_number;
-			ParseLineCont m_var;
-			std::vector<std::string> m_order;
+
+
 
 		};
 
@@ -120,6 +122,11 @@ namespace piper {
 			// block management
 			enum BLOCK_TYPE{END_BLOCK, REPETITION, NONE};
 			ParseAction(): m_block(BLOCK_TYPE::REPETITION), m_repeat(1), m_endblock("") {}
+			~ParseAction();
+
+			ParseAction(const ParseAction &other);
+			ParseAction& operator= (const ParseAction &other);
+
 			ParseAction( const int& repeat): m_block(BLOCK_TYPE::REPETITION), m_repeat(repeat) {}
 			ParseAction( const std::string& end): m_block(BLOCK_TYPE::END_BLOCK), m_repeat(0), m_endblock(end) {}
 
@@ -145,6 +152,7 @@ namespace piper {
 
 			std::string getKeyword() const {return m_keyword;}
 
+
 		private:
 			//		
 			bool m_haslnk;
@@ -166,7 +174,7 @@ namespace piper {
 			Parser() {}
 
 			void read(std::string file);
-			bool addKeywordParser( const KeywordParser& kp);
+			bool addKeywordParser( const KeywordParser kp);
 		private:
 			std::string m_parserPath;
 			//map to store rules for each keyword
