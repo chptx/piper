@@ -106,6 +106,7 @@ void Metadata::write(std::string file)
     tinyxml2::XMLElement* element;
 
     model.InsertEndChild(model.NewDeclaration());
+    model.InsertEndChild(model.NewUnknown("DOCTYPE piper SYSTEM \"piper.dtd\""));
 
     tinyxml2::XMLElement* xmlPiper = model.NewElement("piper");
     model.InsertEndChild(xmlPiper);
