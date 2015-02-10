@@ -71,31 +71,34 @@ namespace piper {
 		void ParseAction::parseXml(tinyxml2::XMLElement* element) {
 			while (element!=nullptr) {
 				std::string cur=element->Value();
-				ParsingRule pr;
 				if (cur== "ParsingRule") {
 					this->m_block = BLOCK_TYPE::REPETITION;
 					this->m_repeat = 1;
 					this->m_endblock = "";
-					
+					ParsingRuleLine pr;
 					pr.parseXml( element);
-					m_rule.push_back( pr);
+					m_rule.push_back( &pr);
+				}
+				else if (cur== "SkipLine") {
+					ParsingRuleSKip pr;
+					m_rule.push_back( &pr);
 				}
 				else if (cur== "ParsingBlockEndBlock") {
 					if (element->Attribute("endblock")) {
 						this->m_block = BLOCK_TYPE::END_BLOCK;
 						this->m_repeat = 1;
 						this->m_endblock = element->Attribute("endblock");
-	 
+						ParsingRuleLine pr;
 						pr.parseXml( element->FirstChildElement());
-						m_rule.push_back( pr);
+						m_rule.push_back( &pr);
 					}
 					else if (element->Attribute("repeat")) {
 						this->m_block = BLOCK_TYPE::REPETITION;
 						this->m_repeat = element->IntAttribute("repeat") ;
 						this->m_endblock = "";
-	 
+						ParsingRuleLine pr;
 						pr.parseXml( element->FirstChildElement());
-						m_rule.push_back( pr);
+						m_rule.push_back( &pr);
 					}
 				}
 				else {
@@ -108,7 +111,7 @@ namespace piper {
 
 
 
-		bool ParsingRule::addParseLine(const ParseLine& pl) {
+		bool ParsingRuleLine::addParseLine(const ParseLine& pl) {
 			std::pair<ParseLineCont::iterator,bool> ret = m_var.insert(std::make_pair(pl.var(), pl));
 			if (ret.second)
 				m_order.push_back( pl.var());
@@ -116,7 +119,7 @@ namespace piper {
 		}
 
 
-		void ParsingRule::parseXml(tinyxml2::XMLElement* element) {
+		void ParsingRuleLine::parseXml(tinyxml2::XMLElement* element) {
 			m_offsetline = element->IntAttribute("offsetline");
 			m_number = element->IntAttribute("number");
 			element= element->FirstChildElement("ParseLine");

@@ -85,15 +85,29 @@ namespace piper {
 		};
 
 		class ParsingRule {
-			typedef std::map<std::string, ParseLine> ParseLineCont;
 		public:
 			ParsingRule() {}
+			explicit ParsingRule( const int off): m_offsetline(off) {}
+			virtual void applyRule() const=0;
+		protected:
+			int m_offsetline;
+		};
+
+		class ParsingRuleSKip: public ParsingRule {
+		public:
+			ParsingRuleSKip(): ParsingRule( 1) {}
+			virtual void applyRule() const {};
+		} ;
+
+		class ParsingRuleLine: public ParsingRule  {
+			typedef std::map<std::string, ParseLine> ParseLineCont;
+		public:
+			ParsingRuleLine() {}
 
 			void parseXml(tinyxml2::XMLElement* element);
 			bool addParseLine( const ParseLine& pl); 
+			virtual void applyRule() const {};
 		private:
-			
-			int m_offsetline;
 			int m_number;
 			ParseLineCont m_var;
 			std::vector<std::string> m_order;
@@ -117,7 +131,7 @@ namespace piper {
 			int m_idblock;
 			std::string m_endblock;
 			//
-			std::vector<ParsingRule> m_rule;
+			std::vector<ParsingRule*> m_rule;
 			std::vector<Object> m_object;
 
 		};
