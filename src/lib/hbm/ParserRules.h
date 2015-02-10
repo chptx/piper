@@ -1,0 +1,167 @@
+#ifndef PARSERRULES__H
+#define PARSERRULES__H
+
+#include <map>
+#include <vector>
+#include <string>
+
+#include <tinyxml/tinyxml2.h>
+
+namespace piper {
+	namespace hbm {
+		class Object {
+		public:
+			Object(): m_storage("global"), m_type("NONE") {}
+			std::string m_storage;
+			std::string m_type;
+			std::string m_object;
+			std::map<std::string,std::string> m_method_input;
+			std::vector<std::string> m_method_order;		
+			std::map<std::string,std::string> m_method_input_storage;
+			std::map<std::string,std::string> m_method_input_type;
+
+		};
+
+		template <typename T>
+		class Var;
+
+		template<typename T>
+		std::istream& operator>> (std::istream& is, Var<T>& obj);
+
+		template<typename T>
+		std::ostream& operator<< (std::ostream& is, const Var<T>& obj);
+
+
+		class VarBase
+		{
+		public:
+			virtual ~VarBase() {}
+			template<class T> const T& get(const int& n) const;
+			template<class T> const std::vector<T>& get( ) const;
+			template<class T, class U> void setValue(const int& n, const U& rhs); 
+		};
+
+
+
+		template<typename T>
+		class Var: public VarBase {
+		public:
+			Var() {};
+
+
+			const T& get( const int& n) const {return m_var[n];}
+			const std::vector<T>& get() const {return m_var;}
+			void setValue(const int& n, const T& var) {m_var=var.m_var;} 
+			size_t getSize() const {return m_var.size();}
+
+
+			friend std::istream& operator>> <>(std::istream& is, Var<T>& obj);
+			friend std::ostream& operator<< <>(std::ostream& is, const Var<T>& obj);
+
+		private:
+			std::vector<T> m_var;
+		};
+
+		template<class T> const T& VarBase::get( const int& n) const
+		{ return dynamic_cast<const Var<T>&>(*this).get(n); }
+		template<class T> const std::vector<T>& VarBase::get( ) const
+		{ return dynamic_cast<const Var<T>&>(*this).get( ); }
+		template<class T, class U> void VarBase::setValue(const int& n, const U& rhs)
+		{ return dynamic_cast<Var<T>&>(*this).setValue(n, rhs); }
+
+
+
+		class ParseLine {
+		public:
+			ParseLine() {}
+			void parseXml(tinyxml2::XMLElement* element);
+			std::string var() const {return m_var;}
+		private:
+			std::string m_type;
+			int m_length;
+			int m_offset;
+			int m_repeat;
+			std::string m_var;
+		};
+
+		class ParsingRule {
+			typedef std::map<std::string, ParseLine> ParseLineCont;
+		public:
+			ParsingRule() {}
+
+			void parseXml(tinyxml2::XMLElement* element);
+			bool addParseLine( const ParseLine& pl); 
+		private:
+			
+			int m_offsetline;
+			int m_number;
+			ParseLineCont m_var;
+			std::vector<std::string> m_order;
+
+		};
+
+
+		class ParseAction {
+		public:
+			// block management
+			enum BLOCK_TYPE{END_BLOCK, REPETITION, NONE};
+			ParseAction(): m_block(BLOCK_TYPE::REPETITION), m_repeat(1), m_endblock("") {}
+			ParseAction( const int& repeat): m_block(BLOCK_TYPE::REPETITION), m_repeat(repeat) {}
+			ParseAction( const std::string& end): m_block(BLOCK_TYPE::END_BLOCK), m_repeat(0), m_endblock(end) {}
+
+			void parseXml(tinyxml2::XMLElement* element);
+
+		private:
+			BLOCK_TYPE m_block;
+			int m_repeat;
+			int m_idblock;
+			std::string m_endblock;
+			//
+			std::vector<ParsingRule> m_rule;
+			std::vector<Object> m_object;
+
+		};
+
+		class KeywordParser {
+			
+		public:
+			KeywordParser(): m_haslnk(false), m_haslnkauto(false)   {}
+
+			void parseXml(tinyxml2::XMLElement* element);
+
+			std::string getKeyword() const {return m_keyword;}
+
+		private:
+			//		
+			bool m_haslnk;
+			bool m_haslnkauto;
+			std::string m_linkvar;
+			std::string m_linkvarauto;
+			//
+			std::string m_keyword;
+			std::vector<ParseAction> m_action;
+			std::vector<Object> m_object;
+		};
+
+
+
+
+		class Parser {
+			typedef std::map<std::string, KeywordParser> KeywordParserCont;
+		public:
+			Parser() {}
+
+			void read(std::string file);
+			bool addKeywordParser( const KeywordParser& kp);
+		private:
+			std::string m_parserPath;
+			//map to store rules for each keyword
+			KeywordParserCont m_keywordrules;
+
+		};
+
+
+	}//hbm
+}//piper
+#include "ParserRules.inl"
+#endif
