@@ -2,6 +2,8 @@
 
 #include <QDebug>
 
+#include "common/XMLValidationProcess.h"
+
 namespace piper {
 
 Context& Context::instance() {
@@ -22,10 +24,23 @@ void Context::setModelFile(const QUrl& m)
     m_modelFile="";
     m_model.reset();
 
-    // TODO add validity check here
     m_modelFile=m;
-    m_model.reset(new hbm::HumanBodyModel(m_modelFile.toLocalFile().toStdString()));
+    // validity check
+    XMLValidationProcess xmllint(m_modelFile.toLocalFile());
 
+    if (!xmllint.canBeStarted()) {
+        qDebug() << "[WARNING] model file validity cannot be started";
+        emit modelFileChanged();
+        return;
+    }
+
+    if (!xmllint.isValid()) {
+        qDebug() << "[ERROR] model file is not valid";
+        emit modelFileChanged();
+        return;
+    }
+
+    m_model.reset(new hbm::HumanBodyModel(m_modelFile.toLocalFile().toStdString()));
     emit modelFileChanged();
 }
 
