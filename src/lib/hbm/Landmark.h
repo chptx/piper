@@ -31,7 +31,12 @@ public:
 private:
     virtual void doParseXml(tinyxml2::XMLElement* element)=0;
     virtual void doSerializeXml(tinyxml2::XMLElement* element) const =0;
+
+public:
+
+protected:
     NodeIdCont nodeIdCont;
+    std::vector<Nodecoord> point3dCont;
 };
 
 

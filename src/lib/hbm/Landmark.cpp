@@ -1,4 +1,5 @@
 #include "Landmark.h"
+#include "xmlTools.h"
 
 namespace piper {
 namespace hbm {
@@ -7,6 +8,7 @@ GenericControlPoint::GenericControlPoint() {}
 
 void GenericControlPoint::parseXml(tinyxml2::XMLElement* element)
 {
+    parsePoint3d(this->point3dCont, element->FirstChildElement("point3d"));
     doParseXml(element);
 }
 
@@ -27,6 +29,11 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
     serializeIds(xmlIds, this->groupElement3D);
     element->InsertEndChild(xmlIds);
     */
+    tinyxml2::XMLElement* xmlPoint3d;
+    xmlPoint3d = element->GetDocument()->NewElement("point3d");
+    serializePoint3d(xmlPoint3d, this->point3dCont);
+    element->InsertEndChild(xmlPoint3d);
+
     doSerializeXml(element);
 }
 
