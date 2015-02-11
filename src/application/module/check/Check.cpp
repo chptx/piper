@@ -60,7 +60,6 @@ void Check::check()
         QString xmlCheck="xmllint";
         QStringList args;
         args << "--noout";
-        args << "--valid";
         args << "--dtdvalid" << QCoreApplication::applicationDirPath() + "/piper.dtd";
         args << modelFileInfo.fileName();
         QProcess xmllint;
