@@ -12,8 +12,10 @@
 <!ELEMENT groupElement2D (#PCDATA)>
 <!ELEMENT groupElement3D (#PCDATA)>
 
-<!ELEMENT landmark (name,nodeId+,point3d*)>
+<!ELEMENT landmark (name,((nodeId+)|(point3d+)))>
 <!ATTLIST landmark type (point|sphere|barycenter) #IMPLIED>
+<!ATTLIST landmark id CDATA #IMPLIED>
+
 
 <!ELEMENT joint EMPTY> <!-- TODO ! -->
 <!ELEMENT contact EMPTY> <!-- TODO ! -->

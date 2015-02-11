@@ -1,5 +1,6 @@
 #include "Landmark.h"
 #include "xmlTools.h"
+#include <sstream>
 
 namespace piper {
 namespace hbm {
@@ -8,8 +9,17 @@ GenericControlPoint::GenericControlPoint() {}
 
 void GenericControlPoint::parseXml(tinyxml2::XMLElement* element)
 {
-    parsePoint3d(this->point3dCont, element->FirstChildElement("point3d"));
     doParseXml(element);
+
+    if(element && element->Attribute("id")){
+        controlPointId.clear();
+        controlPointId.insert(atoi(element->Attribute("id")));
+    }
+
+    parsePoint3d(this->point3dCont, element->FirstChildElement("point3d"));
+    parseIds(this->nodeIdCont, element->FirstChildElement("nodeId"));
+
+    
 }
 
 void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
@@ -24,17 +34,29 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
     element->InsertEndChild(xmlIds);
     xmlIds = element->GetDocument()->NewElement("groupElement2D");
     serializeIds(xmlIds, this->groupElement2D);
-    element->InsertEndChild(xmlIds);
-    xmlIds = element->GetDocument()->NewElement("groupElement3D");
-    serializeIds(xmlIds, this->groupElement3D);
-    element->InsertEndChild(xmlIds);
-    */
-    tinyxml2::XMLElement* xmlPoint3d;
-    xmlPoint3d = element->GetDocument()->NewElement("point3d");
-    serializePoint3d(xmlPoint3d, this->point3dCont);
-    element->InsertEndChild(xmlPoint3d);
-
+    element->InsertEndChild(xmlIds);*/
+    
     doSerializeXml(element);
+
+    if(controlPointId.size()){
+        std::stringstream stringStream;
+        stringStream << *(controlPointId.begin()); 
+        element->SetAttribute("id",stringStream.str().c_str());
+    }
+
+    if(this->point3dCont.size()){
+        tinyxml2::XMLElement* xmlPoint3d;
+        xmlPoint3d = element->GetDocument()->NewElement("point3d");
+        serializePoint3d(xmlPoint3d, this->point3dCont);
+        element->InsertEndChild(xmlPoint3d);
+    }
+
+    if(this->nodeIdCont.size()){
+        tinyxml2::XMLElement* xmlNodeIds;
+        xmlNodeIds = element->GetDocument()->NewElement("nodeId");
+        serializeIds(xmlNodeIds, this->nodeIdCont);
+        element->InsertEndChild(xmlNodeIds);
+    }
 }
 
 

@@ -8,8 +8,21 @@
         <name>Test_entity_01</name>
         <groupElement3D>7000000</groupElement3D>
     </entity>
+  <!--  <landmark>
+        <name>noneWorking</name>
+        <point3d>0.0 0.1 0.2 1.0 1.1 1.2 2.0 2.1 2.2 3.0 3.1 3.2 4.0 4.1 4.2 5.0 5.1 5.2 6.0 6.1 6.2 7.0 7.1 7.2 8.0 8.1 8.2 9.0 9.1 9.2 9.3</point3d> 
+        <nodeId>7048792 7048793 7513573</nodeId> 
+    </landmark> -->
     <landmark>
-        <name>toot</name>
-        <point3d>0.0 0.1 0.2 1.0 1.1 1.2 2.0 2.1 2.2 3.0 3.1 3.2 4.0 4.1 4.2 5.0 5.1 5.2 6.0 6.1 6.2 7.0 7.1 7.2 8.0 8.1 8.2 9.0 9.1 9.2 9.3</point3d>
+        <name>points</name>
+        <point3d>0.0 0.1 0.2 1.0 1.1 1.2 2.0 2.1 2.2 3.0 3.1 3.2 4.0 4.1 4.2 5.0 5.1 5.2 6.0 6.1 6.2 7.0 7.1 7.2 8.0 8.1 8.2 9.0 9.1 9.2 9.3</point3d> 
+    </landmark>
+    <landmark>
+        <name>nodeId</name>
+        <nodeId>7048792 7048793 7513573</nodeId> 
+    </landmark>
+    <landmark id="12">
+        <name>ctrlPtId</name>
+        <nodeId>7048792 7048793 7513573</nodeId> 
     </landmark>
 </piper>

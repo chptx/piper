@@ -52,5 +52,6 @@ void serializePoint3d(tinyxml2::XMLElement* element, std::vector<Nodecoord> cons
         ids << *it << " ";
     element->SetText(ids.str().c_str());
 }
-}
 
+}
+}

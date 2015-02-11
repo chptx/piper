@@ -19,7 +19,7 @@ namespace hbm {
  */
 class GenericControlPoint {
 public:
-    typedef std::set<Id> NodeIdCont;
+    typedef std::set<Id> IdCont;
     typedef std::set<Nodecoord> Point3DCont;
 
     GenericControlPoint();
@@ -35,13 +35,15 @@ private:
 public:
 
 protected:
-    NodeIdCont nodeIdCont;
+    IdCont controlPointId;
+    IdCont nodeIdCont;
     std::vector<Nodecoord> point3dCont;
 };
 
 
 class Landmark : public GenericControlPoint {
 public :
+    enum LandMarkType { LANDMARK_POINT, LANDMARK_SPHERE, LANDMARK_BARYCENTER };
     Landmark();
     std::string const& name() const;
 
