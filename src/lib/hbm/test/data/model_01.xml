@@ -3,8 +3,12 @@
 
 <piper>
     <source format="lsdyna" >model_01.dyn</source>
+        <mesh>toto</mesh>
     <entity>
         <name>Test_entity_01</name>
         <groupElement3D>7000000</groupElement3D>
     </entity>
+    <landmark>
+        <name>toot</name>
+    </landmark>
 </piper>

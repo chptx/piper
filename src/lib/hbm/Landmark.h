@@ -24,9 +24,13 @@ public:
 
     GenericControlPoint();
     
-    virtual void parseXml(tinyxml2::XMLElement* element);
+    void parseXml(tinyxml2::XMLElement* element);
+    void serializeXml(tinyxml2::XMLElement* element) const;
+
 
 private:
+    virtual void doParseXml(tinyxml2::XMLElement* element)=0;
+    virtual void doSerializeXml(tinyxml2::XMLElement* element) const =0;
     NodeIdCont nodeIdCont;
 };
 
@@ -35,14 +39,16 @@ class Landmark : public GenericControlPoint {
 public :
     Landmark();
     std::string const& name() const;
-    virtual void parseXml(tinyxml2::XMLElement* element);
 
 private :
+    virtual void doParseXml(tinyxml2::XMLElement* element);
+    virtual void doSerializeXml(tinyxml2::XMLElement* element) const;
+
 
 public : 
-
+    
 private :
-  std::string m_name;
+    std::string m_name;
 };
 
 
@@ -51,6 +57,8 @@ public :
     InteractionControlPoint();
 
 private :
+    virtual void doParseXml(tinyxml2::XMLElement* element);
+    virtual void doSerializeXml(tinyxml2::XMLElement* element) const;
 
 public :
 

@@ -139,6 +139,14 @@ void Metadata::write(std::string file)
         xmlPiper->InsertEndChild(element);
     }
 
+     // landmarks
+    for (LandmarkCont::const_iterator it = m_landmarks.begin(); it!=m_landmarks.end(); ++it) {
+        element = model.NewElement("landmark");
+        it->second.serializeXml(element);
+        xmlPiper->InsertEndChild(element);
+    }
+
+
     model.SaveFile(file.c_str());
     if (model.Error()) {
         std::cerr << "[FAILED] Save model file: " << file << std::endl;
