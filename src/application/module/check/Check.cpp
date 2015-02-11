@@ -72,6 +72,8 @@ void Check::check()
             else {
                 out << FAILED << "Check model file validity" << endl;
                 out << xmllint.readAllStandardOutput() << endl;
+                emit infoChanged();
+                return;
             }
         }
 
