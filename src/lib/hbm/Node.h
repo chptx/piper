@@ -1,6 +1,6 @@
 #ifndef NODE__H
 #define NODE__H
-
+#include <iostream>
 
 
 #include "MeshComponent.h"
@@ -30,6 +30,7 @@ namespace piper {
 			double m_y;
 			double m_z;
 		};
+        inline std::ostream& operator << (std::ostream& ostr, Nodecoord const& node) {return ostr<<node.getX()<<" "<<node.getY()<<" "<<node.getZ();}
 
 		//typedef std::vector< double > Nodecoord;
 
