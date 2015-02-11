@@ -162,7 +162,7 @@ namespace piper {
 			//
 			std::string m_keyword;
 			std::vector<ParseAction> m_action;
-			std::vector<Object> m_object;
+			//std::vector<Object> m_object;
 		};
 
 

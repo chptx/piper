@@ -139,7 +139,20 @@ namespace piper {
 					}
 				}
 				else {
-					int a= 1; //TOTDO: object manipulation
+					string object;
+					if (cur == "Group") {//need to get group type
+						if (element->Attribute("type","Element1D"))
+							object =  "GroupElements1D";
+						else if (element->Attribute("type","Element22D"))
+							object =  "GroupElements2D";
+						else if (element->Attribute("type","Element3D"))
+							object =  "GroupElements3D";
+						else if (element->Attribute("type","Group"))
+							object =  "GroupGroup";
+					}
+					else
+						object = cur;
+
 				}
 				element = element->NextSiblingElement();
 			}
