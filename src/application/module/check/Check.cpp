@@ -61,9 +61,9 @@ void Check::check()
         QStringList args;
         args << "--noout";
         args << "--dtdvalid" << QCoreApplication::applicationDirPath() + "/piper.dtd";
-        args << modelFileInfo.fileName();
+        args << modelFileInfo.absoluteFilePath();
         QProcess xmllint;
-        xmllint.setWorkingDirectory(modelFileInfo.absolutePath());
+
         xmllint.setProcessChannelMode(QProcess::MergedChannels);
         // xmllint --noout example_model.xml
         xmllint.start(xmlCheck, args);
