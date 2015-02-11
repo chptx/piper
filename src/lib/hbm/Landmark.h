@@ -6,6 +6,7 @@
 
 #include <tinyxml/tinyxml2.h>
 #include "IMeshComponent.h"
+#include "Node.h"
 
 namespace piper {
 namespace hbm {
@@ -14,25 +15,46 @@ namespace hbm {
  * @brief A Landmark.
  *
  * \todo do we need an Id ?
- * @author Thomas Lemaire @date 2015
+ * @author Thomas Lemaire Thomas Dupeux @date 2015
  */
-class Landmark {
+class GenericControlPoint {
 public:
-    typedef std::set<Id> IdCont;
+    typedef std::set<Id> NodeIdCont;
+    typedef std::set<Nodecoord> Point3DCont;
 
-    Landmark();
+    GenericControlPoint();
     
-    void parseXml(tinyxml2::XMLElement* element);
-
-    std::string const& name() const;
+    virtual void parseXml(tinyxml2::XMLElement* element);
 
 private:
-    
+    NodeIdCont nodeIdCont;
+};
 
 
-    std::string m_name;
-    
-    IdCont nodeIdCont;
+class Landmark : public GenericControlPoint {
+public :
+    Landmark();
+    std::string const& name() const;
+    virtual void parseXml(tinyxml2::XMLElement* element);
+
+private :
+
+public : 
+
+private :
+  std::string m_name;
+};
+
+
+class InteractionControlPoint : public GenericControlPoint{
+public :
+    InteractionControlPoint();
+
+private :
+
+public :
+
+private :
 
 };
 
