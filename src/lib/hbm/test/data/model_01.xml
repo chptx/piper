@@ -25,4 +25,24 @@
         <name>ctrlPtId</name>
         <nodeId>7048792 7048793 7513573</nodeId> 
     </landmark>
+<!--    <landmark id="158" type="wrongtype">
+        <name>wrongtype</name>
+        <nodeId>7048792 7048793 7513573 </nodeId>
+    </landmark> -->
+    <landmark id="227" type="point">
+        <name>ctrlPtIdWithTypePoint</name>
+        <nodeId>7048792 7048793 7513573 </nodeId>
+    </landmark>
+    <landmark type="point">
+        <name>typePoint</name>
+        <nodeId>7048792 7048793 7513573 </nodeId>
+    </landmark>
+    <landmark type="sphere">
+        <name>typeSphere</name>
+        <nodeId>7048792 7048793 7513573 </nodeId>
+    </landmark>
+    <landmark type="barycenter">
+        <name>typeBarycenter</name>
+        <nodeId>7048792 7048793 7513573 </nodeId>
+    </landmark>
 </piper>

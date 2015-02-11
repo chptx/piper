@@ -1,6 +1,8 @@
 #include "Landmark.h"
 #include "xmlTools.h"
 #include <sstream>
+#include <string>
+#include <algorithm>
 
 namespace piper {
 namespace hbm {
@@ -70,11 +72,20 @@ std::string const& Landmark::name() const
 
 void Landmark::doParseXml(tinyxml2::XMLElement* element)
 {
+    if(element && element->Attribute("type")){
+        setLandmarkType(element->Attribute("type"));
+    }
+    
     m_name = element->FirstChildElement("name")->GetText();
+
 }
 
 void Landmark::doSerializeXml(tinyxml2::XMLElement* element) const
 {
+    std::string type;
+    if(getLandmarkTypeString(type)){
+        element->SetAttribute("type",type.c_str());
+    }
     tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
     xmlName->SetText(name().c_str());
     element->InsertEndChild(xmlName);/*
@@ -89,6 +100,47 @@ void Landmark::doSerializeXml(tinyxml2::XMLElement* element) const
     serializeIds(xmlIds, this->groupElement3D);
     element->InsertEndChild(xmlIds);
     */
+}
+
+Landmark::LandmarkType Landmark::getLandmarkType(){
+    return _landmarkType;
+}
+
+bool Landmark::getLandmarkTypeString(std::string& iLandmarkType) const{
+    switch(_landmarkType){
+        case LANDMARK_POINT : {
+            iLandmarkType = "point";
+            return true;}
+        case LANDMARK_SPHERE : {
+            iLandmarkType = "sphere";
+            return true;}
+        case LANDMARK_BARYCENTER : {
+            iLandmarkType = "barycenter";
+            return true;}
+        case LANDMARK_NOTYPE:
+        default :
+            iLandmarkType="";
+            return false;
+    }
+}
+
+void Landmark::setLandmarkType(const char* type){
+    if(!type){
+        _landmarkType=LANDMARK_NOTYPE;
+        return;
+    }
+    std::string typeStr(type);
+    std::transform(typeStr.begin(), typeStr.end(), typeStr.begin(), ::tolower);
+    if(!typeStr.compare("point")){
+        _landmarkType=LANDMARK_POINT;
+        return;}
+    if(!typeStr.compare("sphere")){
+        _landmarkType=LANDMARK_SPHERE;
+        return;}
+    if(!typeStr.compare("barycenter")){
+        _landmarkType=LANDMARK_BARYCENTER;
+        return;}
+    _landmarkType=LANDMARK_NOTYPE;
 }
 
 

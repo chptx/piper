@@ -43,19 +43,23 @@ protected:
 
 class Landmark : public GenericControlPoint {
 public :
-    enum LandMarkType { LANDMARK_POINT, LANDMARK_SPHERE, LANDMARK_BARYCENTER };
+    enum LandmarkType { LANDMARK_NOTYPE=-1, LANDMARK_POINT, LANDMARK_SPHERE, LANDMARK_BARYCENTER };
     Landmark();
     std::string const& name() const;
+
+    LandmarkType getLandmarkType();
 
 private :
     virtual void doParseXml(tinyxml2::XMLElement* element);
     virtual void doSerializeXml(tinyxml2::XMLElement* element) const;
-
+    void setLandmarkType(const char* type);
+    bool getLandmarkTypeString(std::string& iLandmarkType) const;
 
 public : 
     
 private :
     std::string m_name;
+    LandmarkType _landmarkType;
 };
 
 
