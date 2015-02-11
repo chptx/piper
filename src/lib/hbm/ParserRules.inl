@@ -14,7 +14,7 @@ namespace piper {
 		}
 
 		template<class T>
-		std::ostream& operator<< <>(std::ostream& is, const Var<T>& obj)
+        std::ostream& operator<<(std::ostream& is, const Var<T>& obj)
 		{
 			// read obj from stream
 			for (size_t s=0; s< obj.getSize(); s++) {
