@@ -9,6 +9,7 @@
 #include <tinyxml/tinyxml2.h>
 
 #include "common/Context.h"
+#include "common/XMLValidationProcess.h"
 
 namespace piper {
 
@@ -57,22 +58,14 @@ void Check::check()
         out << INFO << "Model: " << modelFileInfo.absoluteFilePath() << endl;
 
         // DTD validation
-        QString xmlCheck="xmllint";
-        QStringList args;
-        args << "--noout";
-        args << "--dtdvalid" << QCoreApplication::applicationDirPath() + "/piper.dtd";
-        args << modelFileInfo.absoluteFilePath();
-        QProcess xmllint;
-
+        XMLValidationProcess xmllint(modelFileInfo.absoluteFilePath());
         xmllint.setProcessChannelMode(QProcess::MergedChannels);
-        // xmllint --noout example_model.xml
-        xmllint.start(xmlCheck, args);
-        if (!xmllint.waitForStarted()) {
-            out << FAILED << "Unable to run model file checker : " << xmlCheck << endl;
+
+        if (!xmllint.canBeStarted()) {
+            out << FAILED << "Unable to run model file checker : " << xmllint.validationProgram() << endl;
         }
         else {
-            xmllint.waitForFinished();
-            if (xmllint.exitStatus()==QProcess::NormalExit && xmllint.exitCode()==0) {
+            if (xmllint.isValid()) {
                 out << SUCCESS << "Check model file validity" << endl;
     //            out << xmllint.readAllStandardOutput() << endl;
             }
