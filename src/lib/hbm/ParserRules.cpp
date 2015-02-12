@@ -97,8 +97,12 @@ namespace piper {
 				// 
 				if (spykw) { // apply the rule for this keyword
 					string curincfile = m_keywordrules[m_curkw].applyRules( this, femodel);
-					if (curincfile.length()>0)
+					if (curincfile.length()>0) {
+						boost::filesystem::path modelIncPath(curincfile);
+						if (!modelIncPath.has_parent_path())
+							curincfile = modelFilePath.parent_path().string() + "/" + curincfile;
 						incfiles.push_back( curincfile);
+					}
 				}
 			}
 
