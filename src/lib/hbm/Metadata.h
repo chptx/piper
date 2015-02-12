@@ -54,7 +54,6 @@ public:
     //getControlPoint  //TODO
 
     EntityCont const& entities() {return m_entities;}
-    EntityCont::iterator findEntity(std::string const& name) {return m_entities.find(name);}
     bool addEntity(Entity const& entity);
 
 private:
