@@ -5,6 +5,7 @@
 #include <vector>
 #include <string>
 #include <set>
+#include <fstream>
 
 #include <tinyxml/tinyxml2.h>
 
