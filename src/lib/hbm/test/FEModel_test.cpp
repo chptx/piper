@@ -58,7 +58,7 @@ TEST(read,FEModel_test) {
 
 
     boost::filesystem::path tmp02 = boost::filesystem::temp_directory_path();
-    tmp02 /= "model_01.vtu";
+    tmp02 /= "model_01_check.vtu";
 	piper::hbm::FEModel mm;
     mm.readModel(tmp01.string());
     mm.writeModel(tmp02.string()); //thomasL: not sure about what is tested here
