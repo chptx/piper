@@ -6,7 +6,7 @@ if(MSVC)
 endif()
 
 set(SOURCE_FILES
-    FEModel_test.cpp
+	FEModel_test.cpp
     Metadata_test.cpp
 )
 
@@ -19,6 +19,10 @@ add_executable(test_hbm ${SOURCE_FILES})
 target_link_libraries(test_hbm hbm gtest_main)
 
 add_test(NAME test_hbm WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_hbm)
+
 IF(MSVC)
-    set_tests_properties(test_hbm PROPERTIES ENVIRONMENT  "PATH=$ENV{PATH};${Boost_LIBRARY_DIRS}")
+	  set (NEWPATH $ENV{PATH})
+	  STRING(REPLACE ";" "\\;" NEWPATH "${NEWPATH}")
+	  set (NEWPATH "${Boost_LIBRARY_DIRS}\;${NEWPATH}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
+	  set_tests_properties(test_hbm PROPERTIES ENVIRONMENT  "PATH=${NEWPATH}")
 ENDIF(MSVC)

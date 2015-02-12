@@ -1,4 +1,4 @@
-<!ELEMENT piper (source,mesh,entity*,nodes?,landmark*,joint*,contact*)>
+<!ELEMENT piper (source,mesh,entity*,nodes?,landmark*,controlPoint*,joint*,contact*)>
 
 <!ELEMENT source (#PCDATA)>
 <!ATTLIST source format (lsdyna) #IMPLIED>
@@ -12,8 +12,16 @@
 <!ELEMENT groupElement2D (#PCDATA)>
 <!ELEMENT groupElement3D (#PCDATA)>
 
-<!ELEMENT landmark (name,nodeId+,point3d*)>
+<!ELEMENT landmark (name,((nodeId+)|(point3d+)))>
 <!ATTLIST landmark type (point|sphere|barycenter) #IMPLIED>
+<!ATTLIST landmark id CDATA #IMPLIED>
+
+<!ELEMENT controlPoint (((nodeId+)|(point3d+)),weight*)>
+<!ATTLIST controlPoint role (source|target) #IMPLIED>
+<!ATTLIST controlPoint id CDATA #REQUIRED>
+<!ELEMENT weight (#PCDATA)>
+
+
 
 <!ELEMENT joint EMPTY> <!-- TODO ! -->
 <!ELEMENT contact EMPTY> <!-- TODO ! -->

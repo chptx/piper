@@ -45,6 +45,6 @@ TEST_F(Metadata_test, write) {
     checkSource();
     checkEntity();
     piper::hbm::Entity newEntity("New_entity");
-
+    
 
 }
