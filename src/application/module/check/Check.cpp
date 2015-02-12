@@ -63,6 +63,8 @@ void Check::check()
 
         if (!xmllint.canBeStarted()) {
             out << FAILED << "Unable to run model file checker : " << xmllint.validationProgram() << endl;
+            emit infoChanged();
+            return;
         }
         else {
             if (xmllint.isValid()) {
