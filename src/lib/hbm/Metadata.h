@@ -22,6 +22,7 @@ class Metadata {
 public:
 
     typedef std::map<std::string, Landmark> LandmarkCont; ///< Container type for landmarks
+    typedef std::map<Id, InteractionControlPoint> InteractionControlPointCont; ///< Container type for landmarks
     typedef std::map<std::string, Entity> EntityCont; ///< Container type for entities
 
     Metadata();
@@ -38,12 +39,15 @@ public:
     LandmarkCont const& landmarks() const;
     Landmark& getLandmark(std::string const& name);
 
+    //getControlPoint  //TODO
+
     EntityCont const& entities() {return m_entities;}
     EntityCont::iterator findEntity(std::string const& name) {return m_entities.find(name);}
     bool addEntity(Entity const& entity);
 
 private:
      LandmarkCont m_landmarks;
+     InteractionControlPointCont m_controlPoints;
      std::string m_modelPath;
      std::string m_source;
      std::string m_mesh;

@@ -27,6 +27,10 @@ public:
     void parseXml(tinyxml2::XMLElement* element);
     void serializeXml(tinyxml2::XMLElement* element) const;
 
+    bool id(Id& i_id);
+    //getPoint3d //TODO
+    //getNodeId 
+    //getContrPtId
 
 private:
     virtual void doParseXml(tinyxml2::XMLElement* element)=0;
@@ -46,7 +50,6 @@ public :
     enum LandmarkType { LANDMARK_NOTYPE=-1, LANDMARK_POINT, LANDMARK_SPHERE, LANDMARK_BARYCENTER };
     Landmark();
     std::string const& name() const;
-
     LandmarkType getLandmarkType();
 
 private :
@@ -65,16 +68,23 @@ private :
 
 class InteractionControlPoint : public GenericControlPoint{
 public :
+    enum ControlPointRole { CONTROLPOINT_ROLENOTSET=-1, CONTROLPOINT_SOURCE, CONTROLPOINT_TARGET };
     InteractionControlPoint();
+    ControlPointRole getControlPointRole();
+
+    //getWeight //TODO
 
 private :
     virtual void doParseXml(tinyxml2::XMLElement* element);
     virtual void doSerializeXml(tinyxml2::XMLElement* element) const;
+    void setControlPointRole(const char* role);
+    bool getControlPointRoleString(std::string& iControlPointRole) const;
 
 public :
 
 private :
-
+    ControlPointRole ctrlPtRole;
+    std::vector<double> weightCont;
 };
 
 }

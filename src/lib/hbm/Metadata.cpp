@@ -98,6 +98,24 @@ void Metadata::read(std::string file)
         element = element->NextSiblingElement("landmark");
     }
 
+    // ControlPoints
+    m_controlPoints.clear();
+    element = model.FirstChildElement("piper")->FirstChildElement("controlPoint");
+    while(element!=nullptr) {
+        InteractionControlPoint c;
+        c.parseXml(element);
+        Id id;
+        if(!c.id(id))
+            std::cerr << "[ERROR] ControlPoint without id: " << std::endl; //TODO : generate ids for controlpoint with no ids
+        else{
+            std::pair<InteractionControlPointCont::iterator,bool> ret = m_controlPoints.insert(std::make_pair(id,c));
+            if (!ret.second)
+                std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
+        }
+        element = element->NextSiblingElement("controlPoint");
+
+    }
+
     // Entities
     m_entities.clear();
     element = model.FirstChildElement("piper")->FirstChildElement("entity");
@@ -142,6 +160,13 @@ void Metadata::write(std::string file)
      // landmarks
     for (LandmarkCont::const_iterator it = m_landmarks.begin(); it!=m_landmarks.end(); ++it) {
         element = model.NewElement("landmark");
+        it->second.serializeXml(element);
+        xmlPiper->InsertEndChild(element);
+    }
+
+    // controlpoints
+    for (InteractionControlPointCont::const_iterator it = m_controlPoints.begin(); it!=m_controlPoints.end(); ++it) {
+        element = model.NewElement("controlPoint");
         it->second.serializeXml(element);
         xmlPiper->InsertEndChild(element);
     }

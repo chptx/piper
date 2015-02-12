@@ -20,24 +20,10 @@ void GenericControlPoint::parseXml(tinyxml2::XMLElement* element)
 
     parsePoint3d(this->point3dCont, element->FirstChildElement("point3d"));
     parseIds(this->nodeIdCont, element->FirstChildElement("nodeId"));
-
-    
 }
 
 void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
 {
-    /*
-    tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
-    xmlName->SetText(name().c_str());
-    element->InsertEndChild(xmlName);
-    tinyxml2::XMLElement* xmlIds;
-    xmlIds = element->GetDocument()->NewElement("groupElement1D");
-    serializeIds(xmlIds, this->groupElement1D);
-    element->InsertEndChild(xmlIds);
-    xmlIds = element->GetDocument()->NewElement("groupElement2D");
-    serializeIds(xmlIds, this->groupElement2D);
-    element->InsertEndChild(xmlIds);*/
-    
     doSerializeXml(element);
 
     if(controlPointId.size()){
@@ -61,7 +47,14 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
     }
 }
 
-
+bool GenericControlPoint::id(Id& i_id){
+    if(controlPointId.empty()){
+        i_id=0;
+        return false;
+    }
+    i_id=*controlPointId.begin();
+    return true;
+}
 
 Landmark::Landmark() {}
 
@@ -77,7 +70,6 @@ void Landmark::doParseXml(tinyxml2::XMLElement* element)
     }
     
     m_name = element->FirstChildElement("name")->GetText();
-
 }
 
 void Landmark::doSerializeXml(tinyxml2::XMLElement* element) const
@@ -88,18 +80,7 @@ void Landmark::doSerializeXml(tinyxml2::XMLElement* element) const
     }
     tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
     xmlName->SetText(name().c_str());
-    element->InsertEndChild(xmlName);/*
-    tinyxml2::XMLElement* xmlIds;
-    xmlIds = element->GetDocument()->NewElement("groupElement1D");
-    serializeIds(xmlIds, this->groupElement1D);
-    element->InsertEndChild(xmlIds);
-    xmlIds = element->GetDocument()->NewElement("groupElement2D");
-    serializeIds(xmlIds, this->groupElement2D);
-    element->InsertEndChild(xmlIds);
-    xmlIds = element->GetDocument()->NewElement("groupElement3D");
-    serializeIds(xmlIds, this->groupElement3D);
-    element->InsertEndChild(xmlIds);
-    */
+    element->InsertEndChild(xmlName);
 }
 
 Landmark::LandmarkType Landmark::getLandmarkType(){
@@ -148,25 +129,62 @@ InteractionControlPoint::InteractionControlPoint() {}
 
 void InteractionControlPoint::doParseXml(tinyxml2::XMLElement* element)
 {
-  //  m_name = element->FirstChildElement("name")->GetText();
+    if(element && element->Attribute("role")){
+        setControlPointRole(element->Attribute("role"));
+    }
+    parseValue(this->weightCont, element->FirstChildElement("weight"));
 }
 
 void InteractionControlPoint::doSerializeXml(tinyxml2::XMLElement* element) const
-{/*
-    tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
-    xmlName->SetText(name().c_str());
-    element->InsertEndChild(xmlName);
-    tinyxml2::XMLElement* xmlIds;
-    xmlIds = element->GetDocument()->NewElement("groupElement1D");
-    serializeIds(xmlIds, this->groupElement1D);
-    element->InsertEndChild(xmlIds);
-    xmlIds = element->GetDocument()->NewElement("groupElement2D");
-    serializeIds(xmlIds, this->groupElement2D);
-    element->InsertEndChild(xmlIds);
-    xmlIds = element->GetDocument()->NewElement("groupElement3D");
-    serializeIds(xmlIds, this->groupElement3D);
-    element->InsertEndChild(xmlIds);
-    */
+{
+    std::string role;
+    if(getControlPointRoleString(role)){
+        element->SetAttribute("role",role.c_str());
+    }
+
+    if(weightCont.size()){
+        tinyxml2::XMLElement* xmlWeight;
+        xmlWeight = element->GetDocument()->NewElement("weight");
+        serializeValue(xmlWeight, this->weightCont);
+        element->InsertEndChild(xmlWeight);
+    }
+
+}
+
+
+InteractionControlPoint::ControlPointRole InteractionControlPoint::getControlPointRole(){
+    return ctrlPtRole;
+}
+
+bool InteractionControlPoint::getControlPointRoleString(std::string& iControlPointRole) const{
+    switch(ctrlPtRole){
+        case CONTROLPOINT_SOURCE : {
+            iControlPointRole = "source";
+            return true;}
+        case CONTROLPOINT_TARGET : {
+            iControlPointRole = "target";
+            return true;}
+        case CONTROLPOINT_ROLENOTSET:
+        default :
+            iControlPointRole="";
+            return false;
+    }
+}
+
+void InteractionControlPoint::setControlPointRole(const char* role){
+    if(!role){
+        ctrlPtRole=CONTROLPOINT_ROLENOTSET;
+        return;
+    }
+    std::string roleString(role);
+    std::transform(roleString.begin(), roleString.end(), roleString.begin(), ::tolower);
+    if(!roleString.compare("source")){
+        ctrlPtRole=CONTROLPOINT_SOURCE;
+        return;}
+    if(!roleString.compare("target")){
+        ctrlPtRole=CONTROLPOINT_TARGET;
+        return;}
+    ctrlPtRole=CONTROLPOINT_ROLENOTSET;
 }
 
 }
