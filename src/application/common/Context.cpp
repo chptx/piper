@@ -14,10 +14,14 @@ Context& Context::instance() {
 Context::Context()
     : m_modelFile()
     , m_model()
+{}
+
+void Context::newModel(hbm::FE_FORMAT sourceFormat, const QUrl& sourceModelFile)
 {
+
 }
 
-void Context::setModelFile(const QUrl& m)
+void Context::openModel(const QUrl& m)
 {
     qDebug() << "Context::setModelFile: " << m;
 

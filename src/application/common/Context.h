@@ -17,16 +17,19 @@ namespace piper {
 class Context : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(QUrl modelFile READ modelFile WRITE setModelFile NOTIFY modelFileChanged)
+    Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
 
 public:
     /// @return the unique context
     static Context& instance();
 
-    void setModelFile(const QUrl& m);
     QUrl modelFile() const;
 
     hbm::HumanBodyModel& model();
+
+public slots:
+    void newModel(hbm::FE_FORMAT sourceFormat, const QUrl& sourceModelFile);
+    void openModel(const QUrl& modelFile);
 
 signals:
     void modelFileChanged();

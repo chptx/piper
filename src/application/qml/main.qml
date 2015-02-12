@@ -52,7 +52,7 @@ ApplicationWindow {
     Action {
         id: openRecentAction
         onTriggered: {
-            context.modelFile = source.text.toString()
+            context.openModel(source.text.toString())
         }
     }
 
@@ -203,7 +203,7 @@ ApplicationWindow {
         title: qsTr("Open Model...")
         nameFilters: ["Model files (*.xml)"]
         onAccepted: {
-            context.modelFile = openDialog.fileUrl
+            context.openModel(openDialog.fileUrl)
         }
     }
 
