@@ -4,7 +4,7 @@
 #include "ReaderLSDyna.h"
 #include "ModelWriter.h"
 #include "ModelReader.h"
-
+#include "ParserRules.h"
 
 using namespace std;
 namespace piper { 
@@ -194,7 +194,14 @@ namespace piper {
 			delete reader;
 		}
 
+		void FEModel::parseMesh(const string& filerules, const std::string filename, bool whole) {
+			//TODO: validity agains DTd of fileruls s done in the context
+			//TODO: verify if filename if exist is done in context
+			Parser p(filerules);
 
+			
+
+		}
 
 
 		template<>

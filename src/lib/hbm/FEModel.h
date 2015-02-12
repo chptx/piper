@@ -22,7 +22,7 @@
 #include "Element.h"
 #include "Group.h"
 #include "IReader.h"
-//#include "ModelWriter.h"
+
 
 #include "InitRegistration.h"
 
@@ -167,6 +167,7 @@ namespace piper {
             /// clear the model: nodes, elements,...
             void clear();
 			void readMesh(FE_FORMAT format, const std::string filename, bool whole=true);
+			void parseMesh(const std::string& filerules, const std::string filename, bool whole=true);
 			virtual void printSummary() const;
 			virtual void convMeshDef( std::map<Id,Id>& map_id);
 		};
