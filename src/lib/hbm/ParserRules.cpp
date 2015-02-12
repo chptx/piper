@@ -1,5 +1,7 @@
 #include "ParserRules.h"
 
+#include "xmlTools.h"
+
 #include <iostream>
 
 #include <boost/filesystem.hpp>
@@ -115,9 +117,6 @@ namespace piper {
 			while (element!=nullptr) {
 				std::string cur=element->Value();
 				if (cur== "ParsingRule") {
-					this->m_block = BLOCK_TYPE::REPETITION;
-					this->m_repeat = 1;
-					this->m_endblock = "";
 					ParsingRuleLine* pr=new ParsingRuleLine();
 					pr->parseXml( element);
 					this->m_rule.push_back( pr);
@@ -143,7 +142,7 @@ namespace piper {
 					if (cur == "Group") {//need to get group type
 						if (element->Attribute("type","Element1D"))
 							object =  "GroupElements1D";
-						else if (element->Attribute("type","Element22D"))
+						else if (element->Attribute("type","Element2D"))
 							object =  "GroupElements2D";
 						else if (element->Attribute("type","Element3D"))
 							object =  "GroupElements3D";
@@ -152,7 +151,19 @@ namespace piper {
 					}
 					else
 						object = cur;
-
+					//
+					Object curobj;
+					curobj.m_object=cur;
+					tinyxml2::XMLElement* method = element->FirstChildElement();
+					while (method!=nullptr) {
+						set<string> inputs;
+						parseNames(inputs, method);
+						curobj.m_method_input[ method->Value()]=inputs;
+						curobj.m_method_order.push_back( method->Value());
+						method = method->NextSiblingElement();
+					}
+					//
+					this->m_object.push_back( curobj);
 				}
 				element = element->NextSiblingElement();
 			}

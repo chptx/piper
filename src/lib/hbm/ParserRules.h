@@ -4,6 +4,7 @@
 #include <map>
 #include <vector>
 #include <string>
+#include <set>
 
 #include <tinyxml/tinyxml2.h>
 
@@ -11,13 +12,10 @@ namespace piper {
 	namespace hbm {
 		class Object {
 		public:
-			Object(): m_storage("global"), m_type("NONE") {}
-			std::string m_storage;
-			std::string m_type;
+			Object() {}
 			std::string m_object;
-			std::map<std::string,std::string> m_method_input;
+			std::map<std::string,std::set<std::string>> m_method_input;
 			std::vector<std::string> m_method_order;		
-			std::map<std::string,std::string> m_method_input_storage;
 			std::map<std::string,std::string> m_method_input_type;
 
 		};
