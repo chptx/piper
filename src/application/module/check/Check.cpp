@@ -37,6 +37,7 @@ QTextStream& endl(QTextStream& out)
 
 Check::Check()
 {
+    connect(&Context::instance(), &Context::modelFileChanged, this, &Check::check);
     connect(&Context::instance(), &Context::modelChanged, this, &Check::check);
     check();
 }
