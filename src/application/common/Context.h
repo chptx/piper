@@ -34,6 +34,7 @@ public:
 public slots:
     void newModel(const QUrl& sourceModelFile);
     void openModel(const QUrl& modelFile);
+    void saveModel(const QUrl& modelFile);
 
 signals:
     void modelFileChanged();

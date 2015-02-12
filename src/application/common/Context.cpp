@@ -73,6 +73,15 @@ void Context::openModel(const QUrl& m)
     emit modelFileChanged();
 }
 
+void Context::saveModel(const QUrl& modelFile)
+{
+    model().write(modelFile.toLocalFile().toStdString());
+    if (modelFile!=m_modelFile) {
+        m_modelFile=modelFile;
+        emit modelFileChanged();
+    }
+}
+
 QUrl Context::modelFile() const
 {
     return m_modelFile;

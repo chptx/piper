@@ -77,6 +77,8 @@ ApplicationWindow {
         property var models
 
         function onModelOpened() {
+            if (context.modelFile.toString()==="")
+                return
             var i=models.indexOf(context.modelFile)
             if (i!=-1) {
                 models.splice(i,1)
@@ -109,6 +111,19 @@ ApplicationWindow {
         text: qsTr("Save")
         shortcut: StandardKey.Save
         iconSource: "qrc:///icon/document-save.png"
+        onTriggered: {
+            if (context.modelFile.toString()==="")
+                saveAsAction.trigger()
+            else
+                context.saveModel(context.modelFile)
+        }
+    }
+
+    Action {
+        id: saveAsAction
+        text: qsTr("Save as")
+        iconSource: "qrc:///icon/document-save.png"
+        onTriggered: saveAsDialog.open()
     }
 
     Action {
@@ -156,8 +171,10 @@ ApplicationWindow {
                 id: menuRecentModels
                 title: qsTr("Recent models...")
             }
-
+            MenuSeparator { }
             MenuItem { action: saveAction }
+            MenuItem { action: saveAsAction }
+            MenuSeparator { }
             MenuItem { action: quitAction }
         }
         Menu {
@@ -222,6 +239,16 @@ ApplicationWindow {
         nameFilters: ["Model files (*.xml)"]
         onAccepted: {
             context.openModel(openDialog.fileUrl)
+        }
+    }
+
+    FileDialog {
+        id: saveAsDialog
+        title: qsTr("Save model as...")
+        selectExisting: false
+        nameFilters: ["Model files (*.xml)"]
+        onAccepted: {
+            context.saveModel(saveAsDialog.fileUrl)
         }
     }
 
