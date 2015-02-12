@@ -2,6 +2,8 @@
 
 #include <vector>
 
+#include <boost/filesystem.hpp>
+
 #include "gtest/gtest.h"
 
 
@@ -44,8 +46,10 @@ TEST(read,FEModel_test) {
 		velem.push_back( *(ite->second->getElement()));
 	}
 
-	m.writeModel("data/model_01.vtu");
-    m.readModel("data/model_01.vtu");
+    boost::filesystem::path tmp01 = boost::filesystem::temp_directory_path();
+    tmp01 /= "model_01.vtu";
+    m.writeModel(tmp01.string());
+    m.readModel(tmp01.string());
 
 	ASSERT_TRUE(m.getNbNode() == 21);
 	ASSERT_TRUE(m.getNbElement3D() == 2);
@@ -53,9 +57,11 @@ TEST(read,FEModel_test) {
 	ASSERT_TRUE(m.getNbElement1D() == 1);
 
 
+    boost::filesystem::path tmp02 = boost::filesystem::temp_directory_path();
+    tmp02 /= "model_01.vtu";
 	piper::hbm::FEModel mm;
-    mm.readModel("data/model_01.vtu");
-	mm.writeModel("data/model_01_check.vtu");
+    mm.readModel(tmp01.string());
+    mm.writeModel(tmp02.string()); //thomasL: not sure about what is tested here
 
 	ASSERT_TRUE(m.getNbNode() == 21);
 	ASSERT_TRUE(m.getNbElement3D() == 2);
