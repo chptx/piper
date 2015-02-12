@@ -41,6 +41,14 @@ ApplicationWindow {
     }
 
     Action {
+        id: newAction
+        text: qsTr("New")
+        tooltip: qsTr("New model")
+        shortcut: StandardKey.New
+        onTriggered: newModelDialog.open()
+    }
+
+    Action {
         id: openAction
         text: qsTr("Open")
         tooltip: qsTr("Open model")
@@ -142,6 +150,7 @@ ApplicationWindow {
     menuBar: MenuBar {
         Menu {
             title: qsTr("&Model")
+            MenuItem { action: newAction }
             MenuItem { action: openAction }
             Menu {
                 id: menuRecentModels
@@ -195,6 +204,15 @@ ApplicationWindow {
                 id: modelStatus
                 text: context.modelFile
             }
+        }
+    }
+
+    FileDialog {
+        id: newModelDialog
+        title: qsTr("Select source model...")
+        nameFilters: ["LS-Dyna (*.dyn *.k)"]
+        onAccepted: {
+            context.newModel(newModelDialog.fileUrl)
         }
     }
 

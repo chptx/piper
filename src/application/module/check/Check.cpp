@@ -37,7 +37,7 @@ QTextStream& endl(QTextStream& out)
 
 Check::Check()
 {
-    connect(&Context::instance(), &Context::modelFileChanged, this, &Check::check);
+    connect(&Context::instance(), &Context::modelChanged, this, &Check::check);
     check();
 }
 
@@ -51,7 +51,7 @@ void Check::check()
     m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
     if (Context::instance().modelFile().isEmpty()) {
-        out << INFO << "No Model";
+        out << INFO << "No model file" << endl;
     }
     else {
         QFileInfo modelFileInfo(Context::instance().modelFile().toLocalFile());
@@ -92,7 +92,8 @@ void Check::check()
         else {
             out << SUCCESS << "Load model file" << endl;
         }
-
+    }
+    if (Context::instance().hasModel()) {
         QFileInfo source(QString::fromStdString(Context::instance().model().metadata().sourcePath()));
         if (source.exists()) {
             std::string format = hbm::FE_FORMAT_str[size_t(Context::instance().model().metadata().sourceFormat())];
@@ -117,8 +118,10 @@ void Check::check()
             out << QString::fromStdString(it->second.name()) << ", ";
         }
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists
-
     }
+    else
+        out << INFO << "No model" << endl;
+
     emit infoChanged();
 }
 

@@ -5,6 +5,7 @@
 
 #include <QObject>
 #include <QUrl>
+#include <QStringList>
 
 #include <hbm/HumanBodyModel.h>
 
@@ -17,22 +18,26 @@ namespace piper {
 class Context : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(QStringList availableSourceFormat READ availableSourceFormat)
     Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
 
 public:
     /// @return the unique context
     static Context& instance();
 
+    QStringList availableSourceFormat() const;
     QUrl modelFile() const;
 
+    bool hasModel();
     hbm::HumanBodyModel& model();
 
 public slots:
-    void newModel(hbm::FE_FORMAT sourceFormat, const QUrl& sourceModelFile);
+    void newModel(const QUrl& sourceModelFile);
     void openModel(const QUrl& modelFile);
 
 signals:
     void modelFileChanged();
+    void modelChanged();
 
 private:
     // singleton design pattern
