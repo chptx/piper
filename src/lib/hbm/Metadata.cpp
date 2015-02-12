@@ -68,7 +68,9 @@ std::string const& Metadata::modelPath() const
 
 std::string Metadata::sourcePath() const
 {
-    return m_modelPath + "/" + m_source;
+    boost::filesystem::path path(m_modelPath);
+    path /= m_source;
+    return  path.string();
 }
 
 FE_FORMAT Metadata::sourceFormat() const
