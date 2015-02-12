@@ -8,6 +8,7 @@ endif()
 set(SOURCE_FILES
 	FEModel_test.cpp
     Metadata_test.cpp
+    HumanBodyModel_test.cpp
 )
 
 if (MSVC AND MSVC_VERSION EQUAL 1700)

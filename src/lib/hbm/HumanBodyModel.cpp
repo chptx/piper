@@ -3,9 +3,15 @@
 namespace piper {
 namespace hbm {
 
-HumanBodyModel::HumanBodyModel(std::string const& file)
+HumanBodyModel::HumanBodyModel(FE_FORMAT sourceFormat, std::string const& sourceModelFile)
+    : m_metadata(sourceFormat, sourceModelFile)
 {
-    m_metadata.read(file);
+    readSourceFEM();
+}
+
+HumanBodyModel::HumanBodyModel(std::string const& file)
+    : m_metadata(file)
+{
     readFEM();
 }
 
@@ -14,14 +20,15 @@ Metadata& HumanBodyModel::metadata()
     return m_metadata;
 }
 
-FEModel HumanBodyModel::fem()
+FEModel& HumanBodyModel::fem()
 {
     return m_fem;
 }
 
 void HumanBodyModel::readFEM()
 {
-    // TODO
+    m_fem.clear();
+    m_fem.readModel(m_metadata.meshPath());
 }
 
 void HumanBodyModel::readSourceFEM()

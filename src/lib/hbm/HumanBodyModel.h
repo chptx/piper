@@ -17,11 +17,14 @@ namespace hbm {
 class HumanBodyModel {
 public:
 
-     /// Open an existing model
+    /// Create a new model from the given source model
+    HumanBodyModel(FE_FORMAT sourceFormat, std::string const& sourceModelFile);
+
+    /// Open an existing model
     HumanBodyModel(std::string const& file);
 
     Metadata& metadata();
-    FEModel fem();
+    FEModel& fem();
 
     /// read the model stored in the vtk file
     void readFEM();
