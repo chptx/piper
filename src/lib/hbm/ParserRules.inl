@@ -1,12 +1,13 @@
 #include <iomanip>
 
+
 namespace piper {
 	namespace hbm {
 
 		template<class T>
 		void catchParameterValueinLineFixeFormat(std::stringstream& ss, Var<T>* var, int offset, int length, int repeat) {
 			if (offset>0)
-				ss.seekg(offset, ios_base::cur);
+                ss.seekg(offset, std::ios_base::cur);
 			int n=0;
 			while ((!ss.eof()) & (n<repeat)) {
 				//for (int r=0; r<catchrule.m_repeat; r++) {

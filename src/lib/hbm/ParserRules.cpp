@@ -4,6 +4,7 @@
 #include "FEModel.h"
 
 #include <iostream>
+#include <fstream>
 
 
 #include <boost/filesystem.hpp>
