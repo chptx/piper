@@ -98,6 +98,8 @@ namespace piper {
 		template< typename T>
 		std::vector<T> linspace(T min, T max, int n) {
 			std::vector<T> result;
+            if (n<=1)
+                return result;
 			// vector iterator
 			int iterator = 0;
 			for (int i = 0; i <= n; i++) {
