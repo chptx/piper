@@ -25,10 +25,22 @@ public:
     typedef std::map<Id, InteractionControlPoint> InteractionControlPointCont; ///< Container type for landmarks
     typedef std::map<std::string, Entity> EntityCont; ///< Container type for entities
 
-    Metadata();
+    /**
+     * Construct an empty Metadata object which references to sourceModel
+     */
+    Metadata(FE_FORMAT sourceFormat, std::string const& sourceModelFile);
 
-    void read(std::string file);
-    void write(std::string file);
+    /**
+     * Construct a Metadata object from the modelFile
+     */
+    Metadata(std::string const& modelFile);
+
+    /**
+     * Write the Metadata to @param file, take care of sourceModel and mesh path, they are relative to @param file
+     * mesh has the same name as @param file with ".vtu" extension.
+     * \todo check if the file can be written beforehand
+     */
+    void write(std::string const& file);
 
     std::string const& modelPath() const;
     std::string sourcePath() const;
@@ -46,13 +58,17 @@ public:
     bool addEntity(Entity const& entity);
 
 private:
-     LandmarkCont m_landmarks;
-     InteractionControlPointCont m_controlPoints;
-     std::string m_modelPath;
-     std::string m_source;
-     std::string m_mesh;
-     FE_FORMAT m_sourceFormat;
-     EntityCont m_entities;
+
+    void read(std::string file);
+    void updateModelPath(std::string const& file);
+
+    std::string m_modelPath;
+    std::string m_source;
+    std::string m_mesh;
+    FE_FORMAT m_sourceFormat;
+    LandmarkCont m_landmarks;
+    InteractionControlPointCont m_controlPoints;
+    EntityCont m_entities;
 
 };
 

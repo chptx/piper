@@ -6,11 +6,60 @@
 #include <tinyxml/tinyxml2.h>
 #include <boost/filesystem.hpp>
 
+namespace {
+
+// boost::filesystem doesn't have this functionnality !
+boost::filesystem::path relativePath( const boost::filesystem::path &path, const boost::filesystem::path &relative_to )
+{
+    namespace fs=boost::filesystem;
+    // create absolute paths
+    fs::path p = fs::absolute(path);
+    fs::path r = fs::absolute(relative_to);
+
+    // if root paths are different, return absolute path
+    if( p.root_path() != r.root_path() )
+        return p;
+
+    // initialize relative path
+    fs::path result;
+
+    // find out where the two paths diverge
+    fs::path::const_iterator it_path = p.begin();
+    fs::path::const_iterator it_relative_to = r.begin();
+    while( *it_path == *it_relative_to && it_path != p.end() && it_relative_to != r.end() ) {
+        ++it_path;
+        ++it_relative_to;
+    }
+
+    // add "../" for each remaining token in relative_to
+    while( it_relative_to != r.end() ) {
+        result /= "..";
+        ++it_relative_to;
+    }
+
+    // add remaining path
+    while( it_path != p.end() ) {
+        result /= *it_path;
+        ++it_path;
+    }
+
+    return result;
+}
+}
+
 namespace piper {
 namespace hbm {
 
-Metadata::Metadata() : m_sourceFormat(FE_FORMAT::UNDEFINED)
+
+Metadata::Metadata(FE_FORMAT sourceFormat, std::string const& sourceModelFile)
+    : m_sourceFormat(sourceFormat)
+    , m_source(sourceModelFile)
 {}
+
+Metadata::Metadata(std::string const& modelFile)
+{
+    read(modelFile);
+}
 
 std::string const& Metadata::modelPath() const
 {
@@ -49,6 +98,12 @@ Landmark& Metadata::getLandmark(std::string const& name)
     return m_landmarks[name];
 }
 
+void Metadata::updateModelPath(std::string const& file)
+{
+    boost::filesystem::path filePath(file);
+    m_modelPath = boost::filesystem::absolute(filePath.parent_path()).string();
+}
+
 void Metadata::read(std::string file)
 {
     tinyxml2::XMLDocument model;
@@ -64,8 +119,7 @@ void Metadata::read(std::string file)
 
     tinyxml2::XMLElement* element;
 
-    boost::filesystem::path modelFilePath(file);
-    m_modelPath = modelFilePath.parent_path().string();
+    updateModelPath(file);
 
     // source
     element = model.FirstChildElement("piper")->FirstChildElement("source");
@@ -128,8 +182,16 @@ void Metadata::read(std::string file)
 
 }
 
-void Metadata::write(std::string file)
+void Metadata::write(const std::string &file)
 {
+    // compute new source and mesh, update modelPath
+    boost::filesystem::path filePath(file);
+    boost::filesystem::path sourcePath(this->sourcePath());
+    updateModelPath(file);
+    m_mesh = filePath.stem().string()+".vtu";
+    m_source = relativePath(sourcePath, modelPath()).string();
+
+    // build tinyxml document
     tinyxml2::XMLDocument model;
     tinyxml2::XMLElement* element;
 
@@ -171,7 +233,7 @@ void Metadata::write(std::string file)
         xmlPiper->InsertEndChild(element);
     }
 
-
+    // write tinyxml document
     model.SaveFile(file.c_str());
     if (model.Error()) {
         std::cerr << "[FAILED] Save model file: " << file << std::endl;
