@@ -6,8 +6,9 @@
 <!ELEMENT mesh (#PCDATA)>
 <!ATTLIST mesh format (vtk) #IMPLIED>
 
-<!ELEMENT entity (name,groupElement1D?,groupElement2D?,groupElement3D?)>
+<!ELEMENT entity (name,groupNode?,groupElement1D?,groupElement2D?,groupElement3D?)>
 <!--<!ATTLIST entity type (bone|skin) #IMPLIED>-->
+<!ELEMENT groupNode (#PCDATA)>
 <!ELEMENT groupElement1D (#PCDATA)>
 <!ELEMENT groupElement2D (#PCDATA)>
 <!ELEMENT groupElement3D (#PCDATA)>

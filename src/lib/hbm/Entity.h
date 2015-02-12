@@ -30,6 +30,7 @@ public:
 
     std::string const& name() const;
 
+    IdCont groupNode;
     IdCont groupElement1D;
     IdCont groupElement2D;
     IdCont groupElement3D;

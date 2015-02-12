@@ -27,6 +27,7 @@ protected:
         EXPECT_EQ(metadata->entities().end(), metadata->entities().find("Test_entity_does_not_exist"));
         EXPECT_NE(metadata->entities().end(), metadata->entities().find("Test_entity_01"));
         Entity const& test_entity_01 = metadata->entities().find("Test_entity_01")->second;
+        EXPECT_EQ(2, test_entity_01.groupNode.size());
         EXPECT_TRUE(test_entity_01.groupElement1D.empty());
         EXPECT_EQ(1, test_entity_01.groupElement3D.size());
         EXPECT_NE(test_entity_01.groupElement3D.end(), test_entity_01.groupElement3D.find(7000000));

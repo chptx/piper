@@ -6,6 +6,7 @@
     <mesh format="vtk" >model_01.vtu</mesh>
     <entity>
         <name>Test_entity_01</name>
+        <groupNode>236 987</groupNode>
         <groupElement3D>7000000</groupElement3D>
     </entity>
     <landmark>
