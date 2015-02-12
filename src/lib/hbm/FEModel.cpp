@@ -6,6 +6,8 @@
 #include "ModelReader.h"
 #include "ParserRules.h"
 
+#include <stack>
+
 using namespace std;
 namespace piper { 
 	namespace hbm {
@@ -194,12 +196,26 @@ namespace piper {
 			delete reader;
 		}
 
-		void FEModel::parseMesh(const string& filerules, const std::string filename, bool whole) {
-			//TODO: validity agains DTd of fileruls s done in the context
-			//TODO: verify if filename if exist is done in context
-			Parser p(filerules);
 
-			
+		void FEModel::parseMesh(const string& filerules, const std::string filename, bool whole) {
+			//TODO: validity agains DTd of filerules s done in the context
+			//TODO: verify if filename if exist is done in context
+			Parser* p = new Parser(filerules);
+
+			stack<string> incfile;
+			vector<string> incfilecur;
+			//this->parse( filename);
+			incfilecur = p->parsefile(this, filename);
+			for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
+				incfile.push( *itv);
+			while (incfile.size() > 0) {
+				std::string curfile=incfile.top();
+				incfile.pop();
+				incfilecur = p->parsefile(this, curfile);
+				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
+					incfile.push( *itv);
+			}
+			delete p;
 
 		}
 

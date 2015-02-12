@@ -1,8 +1,10 @@
 #include "ParserRules.h"
 
 #include "xmlTools.h"
+#include "FEModel.h"
 
 #include <iostream>
+
 
 #include <boost/filesystem.hpp>
 
@@ -21,7 +23,7 @@ namespace piper {
 		}
 
 
-		Parser::Parser(std::string file) {
+		Parser::Parser(const std::string file) {
 			tinyxml2::XMLDocument model;
 			model.LoadFile(file.c_str());
 			if (model.Error()) {
@@ -57,7 +59,7 @@ namespace piper {
 			}
 
 
-				
+
 
 			// get rules for each keyword
 			element = model.FirstChildElement("parsing")->FirstChildElement("parse");
@@ -74,15 +76,31 @@ namespace piper {
 
 		}
 
-
-		vector<string> Parser::parse( const string& file) {
+		vector<string> Parser::parsefile(  FEModel* femodel, const std::string filename) {
 			vector<string> incfiles;
 			//
-			boost::filesystem::path modelFilePath(file);
+			boost::filesystem::path modelFilePath(filename);
 			m_parserPath = modelFilePath.parent_path().string();
 			m_parserfile= modelFilePath.filename().string();
 			//
-			
+
+			ifstream file(modelFilePath.string(), ios::in);
+			if(!file.is_open())
+			{
+				//TODO: normally can not append as existence is checked in context...but may be required for system problem...ask!!
+				return incfiles;
+			}
+			m_stream=&file;
+			bool spykw;
+			while (!m_stream->eof()) {
+				spykw = getnextkeyword(); //ok, we are at keyword with rule parsing and a request
+				// 
+				if (spykw) { // apply the rule for this keyword
+					string curincfile = m_keywordrules[m_curkw].applyRules( this, femodel);
+					if (curincfile.length()>0)
+						incfiles.push_back( curincfile);
+				}
+			}
 
 			return incfiles;
 
@@ -116,6 +134,42 @@ namespace piper {
 				return false;
 		}
 
+		bool Parser::findInCurrentLine(std::string& str) const {
+			std::size_t found = m_line.find(str); 
+			if (found!=std::string::npos)
+				return true;
+			else
+				return false;
+		}
+
+
+		string KeywordParser::applyRules(Parser* p, FEModel* femodel) {
+			// map local variables
+			map<string, VarBase*> map_localvar;
+			string incfile="";
+			// apply sequatially actions
+			for (vector<ParseAction>::const_iterator ita=m_action.begin(); ita!=m_action.end(); ++ita) {
+				ParseAction::BLOCK_TYPE type = ita->getBlockType();
+				if (type == ParseAction::BLOCK_TYPE::REPETITION) {
+					int repeat = ita->getRepeat();
+					for(int r=0; r<repeat; r++)
+						ita->applyAction( p, map_localvar);
+				}
+				else if (type == ParseAction::BLOCK_TYPE::END_BLOCK) {
+					string end = ita->getEndBlock();
+					bool spy=true;
+					while(spy) {
+						ita->applyAction( p, map_localvar);
+						if (p->findInCurrentLine( end))
+							spy=false;
+					}
+				}
+				// object manipulation
+				incfile = ita->manipulateObject( femodel, map_localvar);
+			}
+			return incfile;
+		}
+
 		void KeywordParser::parseXml(tinyxml2::XMLElement* element) {
 
 			if (element->FirstChildElement("keyword")) {
@@ -139,10 +193,32 @@ namespace piper {
 
 		}
 
-		ParseAction::~ParseAction() {
-			for(vector<ParsingRule*>::iterator it=m_rule.begin(); it!=m_rule.end(); ++it) {
-				delete *it;
+		void ParseAction::applyAction(Parser* p,  map<string, VarBase*>& localvar) const {
+			//apply rules
+			for (vector<ParsingRule*>::const_iterator itr=m_rule.begin(); itr!=m_rule.end(); ++itr) {
+				(*itr)->applyRule(  p,  localvar);
 			}
+		}
+
+		string ParseAction::manipulateObject(FEModel* femodel,  map<string, VarBase*>& localvar) const {
+			string incfile="";
+			for (vector<Object>::const_iterator ito=m_object.begin(); ito!=m_object.end(); ++ito) {
+				if(ito->m_object == "ObjectModelFile") {
+					for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
+						if (*itm =="setFile") {
+							set<string> curinput = ito->m_method_input.at(*itm) ;
+							incfile = localvar[*curinput.begin()]->get<string>(0);
+						}
+					}
+				}
+			}
+			return incfile;
+		}
+
+		ParseAction::~ParseAction() {
+			//for(vector<ParsingRule*>::iterator it=m_rule.begin(); it!=m_rule.end(); ++it) {
+			//	delete *it;
+			//}
 			m_rule.clear();
 		}
 
@@ -153,8 +229,8 @@ namespace piper {
 			this->m_endblock = other.m_endblock;
 			//
 			for (vector<ParsingRule*>::const_iterator it=other.m_rule.begin(); it!=other.m_rule.end(); ++it) {
-				this->m_rule.push_back( new ParsingRule( *(*it)));
-				//this->m_rule.push_back( *it);
+				//this->m_rule.push_back( new ParsingRule( *(*it)));
+				this->m_rule.push_back( *it);
 			}
 			this->m_object = other.m_object;
 		}
@@ -167,8 +243,8 @@ namespace piper {
 				this->m_endblock = other.m_endblock;
 				//
 				for (vector<ParsingRule*>::const_iterator it=other.m_rule.begin(); it!=other.m_rule.end(); ++it) {
-					this->m_rule.push_back( new ParsingRule( *(*it)));
-					//this->m_rule.push_back( *it);
+					//this->m_rule.push_back( new ParsingRule( *(*it)));
+					this->m_rule.push_back( *it);
 				}
 				this->m_object = other.m_object;
 			}
@@ -244,6 +320,21 @@ namespace piper {
 				return false;
 		}
 
+		void ParsingRuleLine::applyRule( Parser* p,  map<string, VarBase*>& localvar) const {
+			// apply the offsetline
+			for (int n=0; n<m_offsetline; n++) 
+				p->nextlineSkip();
+			// apply catching rule
+			stringstream ss(p->getCurLine());
+			for (vector<string>::const_iterator itv=m_order.begin(); itv!=m_order.end(); ++itv)  {
+				catchParameterValue( m_var.at(*itv), ss, localvar);
+			}
+
+		}
+
+		void ParsingRuleSKip::applyRule(  Parser* p,  std::map<std::string, VarBase*>& localvar) const {
+			p->nextlineSkip();
+		}
 
 		void ParsingRuleLine::parseXml(tinyxml2::XMLElement* element) {
 			m_offsetline = element->IntAttribute("offsetline");
@@ -270,6 +361,34 @@ namespace piper {
 			m_var = element->GetText();
 		}
 
-		
+
+		void catchParameterValue( const ParseLine& pl, std::stringstream& ss, std::map<std::string, VarBase*>& local) {
+
+			if (pl.length()>0) // fiexed format
+				if (pl.type()=="UIpos") {
+					Var<unsigned int>* curvar = new Var<unsigned int>();
+					catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
+					local[pl.var()] = curvar;
+				}
+				else if (pl.type()=="UI") {
+					Var<unsigned int>* curvar = new Var<unsigned int>();
+					catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
+					local[pl.var()] = curvar;
+				}
+				else if (pl.type()=="F") {
+					Var<double>* curvar = new Var<double>();
+					catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
+					local[pl.var()] = curvar;
+				}
+				else if (pl.type()=="C") {
+					Var<string>* curvar = new Var<string>();
+					catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
+					local[pl.var()] = curvar;
+				}
+				else {
+					//TODO: separator format
+				}
+		}
+
 	}
 }

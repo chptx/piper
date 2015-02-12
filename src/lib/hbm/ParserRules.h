@@ -5,7 +5,7 @@
 #include <vector>
 #include <string>
 #include <set>
-#include <fstream>
+#include <sstream>
 
 #include <tinyxml/tinyxml2.h>
 
@@ -17,7 +17,6 @@ namespace piper {
 			std::string m_object;
 			std::map<std::string,std::set<std::string>> m_method_input;
 			std::vector<std::string> m_method_order;		
-			std::map<std::string,std::string> m_method_input_type;
 
 		};
 
@@ -69,12 +68,17 @@ namespace piper {
 		{ return dynamic_cast<Var<T>&>(*this).setValue(n, rhs); }
 
 
-
+		class Parser;
 		class ParseLine {
 		public:
 			ParseLine() {}
 			void parseXml(tinyxml2::XMLElement* element);
 			std::string var() const {return m_var;}
+			std::string type() const {return m_type;}
+			int length() const {return m_length;}
+			int offset() const {return m_offset;}
+			int repeat() const {return m_repeat;}
+
 		private:
 			std::string m_type;
 			int m_length;
@@ -88,7 +92,7 @@ namespace piper {
 		public:
 			ParsingRule() {}
 			explicit ParsingRule( const int off): m_offsetline(off) {}
-			virtual void applyRule() const{};
+			virtual void applyRule( Parser* p,  std::map<std::string, VarBase*>& localvar) const {}
 		protected:
 			int m_offsetline;
 			int m_number;
@@ -99,23 +103,20 @@ namespace piper {
 		class ParsingRuleSKip: public ParsingRule {
 		public:
 			ParsingRuleSKip(): ParsingRule( 1) {}
-			virtual void applyRule() const {};
-		} ;
+			virtual void applyRule(  Parser* p,  std::map<std::string, VarBase*>& localvar) const;
+		};
 
 		class ParsingRuleLine: public ParsingRule  {
-			
+
 		public:
 			ParsingRuleLine() {}
 
 			void parseXml(tinyxml2::XMLElement* element);
 			bool addParseLine( const ParseLine& pl); 
-			virtual void applyRule() const {};
-
-
-
+			virtual void applyRule( Parser* p,  std::map<std::string, VarBase*>& localvar) const;
 		};
 
-
+		class FEModel;		
 		class ParseAction {
 		public:
 			// block management
@@ -131,16 +132,23 @@ namespace piper {
 
 			void parseXml(tinyxml2::XMLElement* element);
 
+			void applyAction(Parser* p,  std::map<std::string, VarBase*>& localvar) const;
+			std::string manipulateObject(FEModel* femodel,  std::map<std::string, VarBase*>& localvar) const;
+
+			BLOCK_TYPE getBlockType() const {return m_block;}
+			int getRepeat() const  {return m_repeat;}
+			std::string getEndBlock() const  {return m_endblock;}
 		private:
 			BLOCK_TYPE m_block;
 			int m_repeat;
-			int m_idblock;
+			int m_idblock; //TODO: remove this unsed member
 			std::string m_endblock;
 			//
 			std::vector<ParsingRule*> m_rule;
 			std::vector<Object> m_object;
 
 		};
+
 
 		class KeywordParser {
 			
@@ -151,7 +159,7 @@ namespace piper {
 
 			std::string getKeyword() const {return m_keyword;}
 
-
+			std::string applyRules(Parser* p, FEModel* femodel);
 		private:
 			//		
 			bool m_haslnk;
@@ -170,12 +178,19 @@ namespace piper {
 		class Parser {
 			typedef std::map<std::string, KeywordParser> KeywordParserCont;
 		public:
-			explicit Parser(std::string file);
+			explicit Parser(const std::string filename);
 
 
 			bool addKeywordParser( const KeywordParser kp);
 
-			std::vector<std::string> parse( const std::string& file);
+			std::vector<std::string> parsefile(  FEModel* femodel, const std::string filename);
+
+			bool getnextkeyword();
+			void nextlineSkip();
+			bool isRequestedkeyword();
+			bool findInCurrentLine(std::string& str) const;
+			std::string getCurLine() const {return m_line;};
+
 		private:
 			std::string m_parserPath;
 			std::string m_parserfile;
@@ -188,12 +203,16 @@ namespace piper {
 			std::ifstream* m_stream;
 			std::string m_line;
 			std::string m_curkw;
-			bool getnextkeyword();
-			void nextlineSkip();
-			bool isRequestedkeyword();
+
+			
 
 		};
 
+
+		void catchParameterValue( const ParseLine& pl, std::stringstream& ss, std::map<std::string, VarBase*>& local);
+
+		template<class T>
+		void catchParameterValueinLineFixeFormat( std::stringstream& ss, Var<T>* var, int offset, int length, int repeat);
 
 	}//hbm
 }//piper

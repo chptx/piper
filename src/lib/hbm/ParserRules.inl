@@ -4,6 +4,20 @@ namespace piper {
 	namespace hbm {
 
 		template<class T>
+		void catchParameterValueinLineFixeFormat(std::stringstream& ss, Var<T>* var, int offset, int length, int repeat) {
+			if (offset>0)
+				ss.seekg(offset, ios_base::cur);
+			int n=0;
+			while ((!ss.eof()) & (n<repeat)) {
+				//for (int r=0; r<catchrule.m_repeat; r++) {
+				ss >> std::setw(length) >> *var;
+				n++;
+			}
+
+		}
+
+
+		template<class T>
 		std::istream& operator>>(std::istream& is, Var<T>& obj)
 		{
 			// read obj from stream
@@ -14,7 +28,7 @@ namespace piper {
 		}
 
 		template<class T>
-        std::ostream& operator<<(std::ostream& is, const Var<T>& obj)
+		std::ostream& operator<<(std::ostream& is, const Var<T>& obj)
 		{
 			// read obj from stream
 			for (size_t s=0; s< obj.getSize(); s++) {
@@ -22,6 +36,9 @@ namespace piper {
 			}
 			return is;
 		}
+
+
+
 
 	}
 }
