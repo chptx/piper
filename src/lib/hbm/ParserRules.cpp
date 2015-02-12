@@ -21,7 +21,7 @@ namespace piper {
 		}
 
 
-		void Parser::read(std::string file) {
+		Parser::Parser(std::string file) {
 			tinyxml2::XMLDocument model;
 			model.LoadFile(file.c_str());
 			if (model.Error()) {
@@ -37,6 +37,27 @@ namespace piper {
 			// source
 			boost::filesystem::path modelFilePath(file);
 			m_parserPath = modelFilePath.parent_path().string();
+			m_parserfile= modelFilePath.filename().string();
+
+			//get formatinformation
+			m_commcar = model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("comment")->GetText();
+			if (model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("include")!=nullptr)
+				keywordlist.insert( model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("include")->GetText());
+
+			//Get Mesh
+			if (model.FirstChildElement("parsing")->FirstChildElement("mesh")!=nullptr) {
+				element = model.FirstChildElement("parsing")->FirstChildElement("mesh")->FirstChildElement("component")->FirstChildElement();
+				while(element!=nullptr) {
+					keywordlist.insert( element->GetText());
+					element = element->NextSiblingElement();
+				}
+				if ( model.FirstChildElement("parsing")->FirstChildElement("mesh")->FirstChildElement( "elementOrdering") != nullptr) {
+					//TODO:
+				}
+			}
+
+
+				
 
 			// get rules for each keyword
 			element = model.FirstChildElement("parsing")->FirstChildElement("parse");
@@ -53,6 +74,47 @@ namespace piper {
 
 		}
 
+
+		vector<string> Parser::parse( const string& file) {
+			vector<string> incfiles;
+			//
+			boost::filesystem::path modelFilePath(file);
+			m_parserPath = modelFilePath.parent_path().string();
+			m_parserfile= modelFilePath.filename().string();
+			//
+			
+
+			return incfiles;
+
+		}
+
+		bool Parser::getnextkeyword() {
+			bool spy=false;
+			while (!m_stream->eof() && !spy) {
+				if (!isRequestedkeyword())
+					nextlineSkip();
+				else {
+					//cout << m_line << endl;
+					spy=true;//here a card to read
+					break;
+				}
+			}
+			return spy;
+		}
+
+
+		void Parser::nextlineSkip() {
+			getline_skipcomments(*m_stream, m_line, m_commcar);
+		}
+
+		bool Parser::isRequestedkeyword() {
+			if ( keywordlist.find( m_line) != keywordlist.end()) { //TODO: to improve for pamcrash
+				m_curkw=m_line;
+				return true;
+			}
+			else
+				return false;
+		}
 
 		void KeywordParser::parseXml(tinyxml2::XMLElement* element) {
 
@@ -208,6 +270,6 @@ namespace piper {
 			m_var = element->GetText();
 		}
 
-
+		
 	}
 }

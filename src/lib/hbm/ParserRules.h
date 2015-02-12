@@ -169,14 +169,27 @@ namespace piper {
 		class Parser {
 			typedef std::map<std::string, KeywordParser> KeywordParserCont;
 		public:
-			Parser() {}
+			explicit Parser(std::string file);
 
-			void read(std::string file);
+
 			bool addKeywordParser( const KeywordParser kp);
+
+			std::vector<std::string> parse( const std::string& file);
 		private:
 			std::string m_parserPath;
+			std::string m_parserfile;
 			//map to store rules for each keyword
 			KeywordParserCont m_keywordrules;
+			std::set<std::string> keywordlist;
+
+			//parser utilities
+			std::string m_commcar;
+			std::ifstream* m_stream;
+			std::string m_line;
+			std::string m_curkw;
+			bool getnextkeyword();
+			void nextlineSkip();
+			bool isRequestedkeyword();
 
 		};
 
