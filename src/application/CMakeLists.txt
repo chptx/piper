@@ -39,6 +39,20 @@ add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FIL
 file(COPY ../../share/piper.dtd DESTINATION .)
 file(INSTALL ../../share/piper.dtd DESTINATION .)
 
+#copying DTD to VS directory to ease debugging
+if(MSVC)
+get_filename_component(PIPER_DTD_PATH "${CMAKE_SOURCE_DIR}/../share/piper.dtd" ABSOLUTE)
+ADD_CUSTOM_COMMAND(
+    TARGET piper
+    POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    ${PIPER_DTD_PATH}
+    "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIGURATION>/piper.dtd"
+    )
+endif(MSVC)
+
+
+
 target_link_libraries(piper tinyxml2 hbm)
 qt5_use_modules(piper Widgets Quick)
 
@@ -56,7 +70,8 @@ IF(MSVC)
     else()
         SET(USERFILE_PLATFORM Win32)
     endif()
-    SET(USERFILE_ENVIRONMENT "${QT_LIBRARY_DIRS};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${_qt5Core_install_prefix}/qml/QtQuick.2;${_qt5Core_install_prefix}/plugins/platforms;${_qt5Core_install_prefix}/qml/QtQuick;${_qt5Core_install_prefix}/qml/Qt;")
+    get_filename_component(XMLLINT_DIR "${CMAKE_SOURCE_DIR}/../extsoft/xmllint-windows/${USERFILE_PLATFORM}/bin" ABSOLUTE)
+    SET(USERFILE_ENVIRONMENT "${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${_qt5Core_install_prefix}/qml/QtQuick.2;${_qt5Core_install_prefix}/plugins/platforms;${_qt5Core_install_prefix}/qml/QtQuick;${_qt5Core_install_prefix}/qml/Qt;")
     # Configure the template file
     SET(USER_FILE piper.vcxproj.user)
     SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
@@ -99,6 +114,12 @@ IF(WIN32)
         include(BundleUtilities)
         fixup_bundle(\"${APPS}\" \"\${QTPLUGINS}\" \"${DIRS}\")
         " COMPONENT Runtime)
+        
+    #installing DTD
+    INSTALL(FILES "${PIPER_DTD_PATH}" DESTINATION bin COMPONENT Runtime)
+    #installing xml
+    INSTALL(DIRECTORY "${XMLLINT_DIR}/" DESTINATION bin COMPONENT Runtime)
+    
 ENDIF(WIN32)
 
     
