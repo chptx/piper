@@ -32,6 +32,9 @@ public:
     /// read the source model stored in the vendor file
     void readSourceFEM();
 
+    /// write the current model to @param file
+    void write(std::string const& file);
+
 private:
     Metadata m_metadata;
     FEModel m_fem;

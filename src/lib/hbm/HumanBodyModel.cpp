@@ -37,5 +37,11 @@ void HumanBodyModel::readSourceFEM()
     m_fem.readMesh( m_metadata.sourceFormat(), m_metadata.sourcePath(), true);
 }
 
+void HumanBodyModel::write(std::string const& file)
+{
+    m_metadata.write(file);
+    m_fem.writeModel(m_metadata.meshPath());
+}
+
 }
 }
