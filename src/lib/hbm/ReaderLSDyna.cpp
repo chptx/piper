@@ -503,7 +503,7 @@ namespace piper {
 					cidf=atoi(ceid);
 					//ssline >> setw(10) >> cidf;
 					if (cidf>0) {
-						cid=IdGenerator<Element2D>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_ELEM2D], cidf);
+						cid=IdGenerator<Element1D>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_ELEM1D], cidf);
 						vid.push_back( cid);
 					}
 				}
