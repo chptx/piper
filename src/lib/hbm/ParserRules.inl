@@ -10,11 +10,7 @@ namespace piper {
 				ss.seekg(offset, std::ios_base::cur);
 			int n=0;
 			while ((!ss.eof()) & (n<repeat)) {
-				//for (int r=0; r<catchrule.m_repeat; r++) {
-				//ss >> std::setw(length) >> *var;
-				T tmp;
-				ss >> fixedwidth_read( tmp, length);
-				var->setValue( n, tmp);
+				ss >> fixedwidth_read( *var, length);
 				n++;
 			}
 
