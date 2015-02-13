@@ -49,7 +49,7 @@ namespace piper {
 
 			const T& get( const int& n) const {return m_var[n];}
 			const std::vector<T>& get() const {return m_var;}
-			void setValue(const int& n, const T& var) {m_var=var.m_var;} 
+			void setValue(const int& n, const T& var) {m_var[n]=var;} 
 			size_t getSize() const {return m_var.size();}
 
 
@@ -151,7 +151,7 @@ namespace piper {
 
 
 		class KeywordParser {
-			
+
 		public:
 			KeywordParser(): m_haslnk(false), m_haslnkauto(false)   {}
 
@@ -204,7 +204,7 @@ namespace piper {
 			std::string m_line;
 			std::string m_curkw;
 
-			
+
 
 		};
 
@@ -213,6 +213,31 @@ namespace piper {
 
 		template<class T>
 		void catchParameterValueinLineFixeFormat( std::stringstream& ss, Var<T>* var, int offset, int length, int repeat);
+
+
+
+
+		template<typename T>
+		struct FixedWidth {
+			T& content;
+			int size;
+			FixedWidth(T& content, int size) : content(content), size(size) {}
+			template<typename charT, typename traits>
+			friend std::basic_istream<charT, traits>& operator >>(std::basic_istream<charT, traits>& in, FixedWidth<T> x) {
+				std::streamsize orig_w = in.width();
+				std::basic_string<charT, traits> o;
+				in >> setw(x.size) >> o;
+				std::basic_stringstream<charT, traits> os(o);
+				if (!(os >> x.content))
+					in.setstate(std::ios_base::failbit);
+				in.width(orig_w);
+				return in;
+			}
+		};
+
+		template<typename T>
+		FixedWidth<T> fixedwidth_read(T& content, int size) {return FixedWidth<T>(content, size);}
+
 
 	}//hbm
 }//piper
