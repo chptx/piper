@@ -474,7 +474,7 @@ namespace piper {
 				}
 			}
 			element->setType(ElementType::ELT_BAR);
-			element->setId( Element2D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_ELEM1D], eid)));
+			element->setId( Element1D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_ELEM1D], eid)));
 			element->setElement( vid);
 		}
 
