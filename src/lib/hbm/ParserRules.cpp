@@ -239,20 +239,20 @@ namespace piper {
 							Id nid = localvar[*curinput.begin()]->get<Id>(0);
 							Id id = Node::getIdfromIdFormat( IdFormat(kw, nid)) ;
 							curnode=femodel->get<Node>( id);
-							if (curnode==nullptr) {
+							if (curnode==nullptr) {								
 								curnode=new Node();
 								curnode->setId( id);
 								femodel->set( curnode);
+								delete curnode;
+								curnode=femodel->get<Node>( id);
 							}
 						}
 						else if (*itm =="setCoord") {
 							set<string> curinput = ito->m_method_input.at(*itm) ;
 							vector<double> coord = localvar[*curinput.begin()]->get<double>();
 							curnode->setCoord( coord[0], coord[1], coord[2]);
-							femodel->set( curnode);
 						}
 					}
-					delete curnode;
 				}
 
 				else if (ito->m_object == "Element3D") {
@@ -263,12 +263,13 @@ namespace piper {
 							Id eid = localvar[*curinput.begin()]->get<Id>(0);
 							Id id = Element3D::getIdfromIdFormat( IdFormat(kw, eid)) ;
 							curelem=femodel->get<Element3D>( id);
-							if (curelem==nullptr) {
+							if (curelem==nullptr) {								
 								curelem=new Element3D();
 								curelem->setId( id);
 								femodel->set( curelem);
-							}
-						}
+								delete curelem;
+								curelem=femodel->get<Element3D>( id);
+							}						}
 						else if (*itm =="setElemDef") {
 							set<string> curinput = ito->m_method_input.at(*itm) ;
 							vector<Id> elem = localvar[*curinput.begin()]->get<Id>();
@@ -282,7 +283,6 @@ namespace piper {
 							femodel->set( curelem);
 						}
 					}
-					delete curelem;
 				}
 
 				else if (ito->m_object == "Element2D") {
@@ -293,11 +293,13 @@ namespace piper {
 							Id eid = localvar[*curinput.begin()]->get<Id>(0);
 							Id id = Element2D::getIdfromIdFormat( IdFormat(kw, eid)) ;
 							curelem=femodel->get<Element2D>( id);
-							if (curelem==nullptr) {
+							if (curelem==nullptr) {								
 								curelem=new Element2D();
 								curelem->setId( id);
 								femodel->set( curelem);
-							}
+								delete curelem;
+								curelem=femodel->get<Element2D>( id);
+							}					
 						}
 						else if (*itm =="setElemDef") {
 							set<string> curinput = ito->m_method_input.at(*itm) ;
@@ -312,7 +314,6 @@ namespace piper {
 							femodel->set( curelem);
 						}
 					}
-					delete curelem;
 				}
 
 				else if (ito->m_object == "Element1D") {
@@ -323,11 +324,13 @@ namespace piper {
 							Id eid = localvar[*curinput.begin()]->get<Id>(0);
 							Id id = Element1D::getIdfromIdFormat( IdFormat(kw, eid)) ;
 							curelem=femodel->get<Element1D>( id);
-							if (curelem==nullptr) {
+							if (curelem==nullptr) {								
 								curelem=new Element1D();
 								curelem->setId( id);
 								femodel->set( curelem);
-							}
+								delete curelem;
+								curelem=femodel->get<Element1D>( id);
+							}			
 						}
 						else if (*itm =="setElemDef") {
 							set<string> curinput = ito->m_method_input.at(*itm) ;
@@ -341,7 +344,6 @@ namespace piper {
 							femodel->set( curelem);
 						}
 					}
-					delete curelem;
 				}
 
 				else if (ito->m_object == "GroupElements1D") {
@@ -352,10 +354,12 @@ namespace piper {
 							Id gid = localvar[*curinput.begin()]->get<Id>(0);
 							Id id = GroupElements1D::getIdfromIdFormat( IdFormat(kw, gid)) ;
 							curgroup=femodel->get<GroupElements1D>( id);
-							if (curgroup==nullptr) {
+							if (curgroup==nullptr) {								
 								curgroup=new GroupElements1D();
 								curgroup->setId( id);
 								femodel->set( curgroup);
+								delete curgroup;
+								curgroup=femodel->get<GroupElements1D>( id);
 							}
 						}
 						else if (*itm =="AddInGroup") {
@@ -374,7 +378,6 @@ namespace piper {
 							femodel->set( curgroup);
 						}
 					}
-					delete curgroup;
 				}
 
 				else if (ito->m_object == "GroupElements2D") {
@@ -385,20 +388,27 @@ namespace piper {
 							Id gid = localvar[*curinput.begin()]->get<Id>(0);
 							Id id = GroupElements2D::getIdfromIdFormat( IdFormat(kw, gid)) ;
 							curgroup=femodel->get<GroupElements2D>( id);
-							if (curgroup==nullptr) {
+							if (curgroup==nullptr) {								
 								curgroup=new GroupElements2D();
 								curgroup->setId( id);
 								femodel->set( curgroup);
+								delete curgroup;
+								curgroup=femodel->get<GroupElements2D>( id);
 							}
 						}
 						else if (*itm =="AddInGroup") {
 							set<string> curinput = ito->m_method_input.at(*itm) ;
 							Id eid = localvar[*curinput.begin()]->get<Id>(0);
 							// get corresponding piper Id
-							//if source source, we have to earch with current kw
+							//if source source, we have to earch with curre kw associate with element type
 							Id id;
 							if (find(ito->m_method_order.begin(), ito->m_method_order.end(), "source")==ito->m_method_order.end()) {
-								id=Element3D::getIdfromIdFormat( IdFormat(kw, eid));
+								for(vector<string>::const_iterator it=p->m_kw_elem2d.begin(); it!=p->m_kw_elem2d.end(); ++it) {
+									if (Element2D::isRegisteredIdFormat(IdFormat(*it, eid))) {
+										id=Element2D::getIdfromIdFormat( IdFormat(*it, eid));
+										break;
+									}
+								}
 							}
 							else {
 
@@ -407,7 +417,6 @@ namespace piper {
 							femodel->set( curgroup);
 						}
 					}
-					delete curgroup;
 				}
 
 				else if (ito->m_object == "GroupElements3D") {
@@ -418,10 +427,12 @@ namespace piper {
 							Id gid = localvar[*curinput.begin()]->get<Id>(0);
 							Id id = GroupElements3D::getIdfromIdFormat( IdFormat(kw, gid)) ;
 							curgroup=femodel->get<GroupElements3D>( id);
-							if (curgroup==nullptr) {
+							if (curgroup==nullptr) {								
 								curgroup=new GroupElements3D();
 								curgroup->setId( id);
 								femodel->set( curgroup);
+								delete curgroup;
+								curgroup=femodel->get<GroupElements3D>( id);
 							}
 						}
 						else if (*itm =="AddInGroup") {
@@ -440,7 +451,6 @@ namespace piper {
 							femodel->set( curgroup);
 						}
 					}
-					delete curgroup;
 				}
 
 

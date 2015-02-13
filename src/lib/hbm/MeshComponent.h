@@ -82,7 +82,7 @@ namespace piper {
 			static unsigned int count() { return cs_count_; }
 			static IdFormat getIdFormat(const unsigned int& id) {return m_map_id_idf[id];}
 			static unsigned int getIdfromIdFormat( const IdFormat& idf) {
-				if ( !isValidIdformat( idf)) {
+				if ( !isRegisteredIdFormat( idf)) {
 					++cs_count_;
 					registerIdf( idf, count());
 				}
@@ -101,14 +101,14 @@ namespace piper {
 				std::cout << std::endl;					
 			}
 
-			bool static isValidIdformat( const IdFormat& idf) {
+			bool static isRegisteredIdFormat( const IdFormat& idf) {
 				return m_map_idf_id.find(idf)!=m_map_idf_id.end();
 			}
-			bool static isValidIdFormat( const std::string& key, const unsigned int& id) {
-				return IdGenerator<T>::isValidIdformat( IdFormat( key, id));
+			bool static isRegisteredIdFormat( const std::string& key, const unsigned int& id) {
+				return IdGenerator<T>::isRegisteredIdFormat( IdFormat( key, id));
 			}
-			bool static isValidIdFormat( const std::string& key, const std::string& name) {
-				return IdGenerator<T>::isValidIdformat( IdFormat( key, name));
+			bool static isRegisteredIdFormat( const std::string& key, const std::string& name) {
+				return IdGenerator<T>::isRegisteredIdFormat( IdFormat( key, name));
 			}
 			static bool isValidId(const unsigned int& id) {
 				return m_map_id_idf.find(id)!=m_map_id_idf.end();
