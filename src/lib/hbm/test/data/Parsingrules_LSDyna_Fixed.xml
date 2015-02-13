@@ -1,0 +1,269 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE parsing SYSTEM "ParsingRules.dtd">
+
+
+<parsing>
+
+
+	<formatInformation>
+		<comment>$</comment>
+		<include>*INCLUDE</include>
+	</formatInformation>
+
+
+	<mesh>
+		<component>
+			<componentNode>*NODE</componentNode>
+			<componentElement1D>*ELEMENT_BEAM</componentElement1D>
+			<componentElement2D>*ELEMENT_SHELL</componentElement2D>
+			<componentElement2D>*ELEMENT_SHELL_THICKNESS</componentElement2D>
+			<componentElement3D>*ELEMENT_SOLID</componentElement3D>
+		</component>
+		<elementOrdering>
+			<penta>1 2 5 3 4 6</penta>
+		</elementOrdering>		
+	</mesh>
+
+
+	<!-- ***************************************************************************************************** -->
+	<!-- Rule to parse card -->
+	<!-- ***************************************************************************************************** -->
+	<parse> <!-- create an object -->
+		<keyword>*INCLUDE</keyword>
+		<rule>
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="C" length="80" offset="0">HBMfile</ParseLine>
+			</ParsingRule>
+			<ObjectModelFile>
+				<setFile>HBMfile</setFile>
+			</ObjectModelFile>
+		</rule>
+	</parse>
+
+
+
+	<!-- ***************************************************************************************************** -->
+	<parse> 
+		<keyword>*NODE</keyword>
+		<rule>
+			<ParsingBlockEndBlock endblock="*"/> 
+			<ParsingRule offsetline="1" number="2">
+				<ParseLine format="UIpos" length="8" offset="0">NodeID</ParseLine> 
+				<ParseLine format="F" length="16" repeat="3" offset="0">Coord</ParseLine>
+			</ParsingRule>
+			<Node>
+				<setNodeId>NodeID</setNodeId>
+				<setCoord>Coord</setCoord>
+			</Node>
+		</rule>
+	</parse>
+
+
+
+	<!-- ***************************************************************************************************** -->
+	<parse> 
+		<keyword>*ELEMENT_SOLID</keyword>
+		<rule>
+			<ParsingBlockEndBlock endblock="*"/> 
+			<ParsingRule offsetline="1" number="3">
+				<ParseLine format="UIpos" length="8" offset="0">ElemId</ParseLine> 
+				<ParseLine format="UIpos" length="8" offset="0">GroupId</ParseLine>
+				<ParseLine format="UIpos" length="8" offset="0" repeat="8">ElemDef</ParseLine>
+			</ParsingRule>
+			<Element3D> 
+				<setElemId>ElemId</setElemId>
+				<setElemDef>ElemDef</setElemDef>
+			</Element3D> 
+			<Group type="Element3D"> 
+				<setGroupId>GroupId</setGroupId>
+				<AddInGroup>ElemId</AddInGroup>		
+			</Group> 
+		</rule>
+	</parse>
+
+
+
+
+	<!-- ***************************************************************************************************** -->	
+	<parse> 
+		<keyword>*ELEMENT_SHELL</keyword>
+		<rule>
+			<ParsingBlockEndBlock endblock="*"/> 
+			<ParsingRule offsetline="1" number="3">
+				<ParseLine format="UIpos" length="8" offset="0">ElemId</ParseLine> 
+				<ParseLine format="UIpos" length="8" offset="0">GroupId</ParseLine>
+				<ParseLine format="UIpos" length="8" offset="0" repeat="4">ElemDef</ParseLine>
+			</ParsingRule>
+			<Element2D>
+				<setElemId>ElemId</setElemId>
+				<setElemDef>ElemDef</setElemDef>
+			</Element2D>
+			<Group type="Element2D"> 
+				<setGroupId>GroupId</setGroupId>
+				<AddInGroup>ElemId</AddInGroup>		
+			</Group>
+		</rule>
+	</parse>
+	<parse> 
+		<keyword>*ELEMENT_SHELL_THICKNESS</keyword>
+		<rule>
+			<ParsingBlockEndBlock endblock="*"/> 
+			<ParsingRule offsetline="1" number="3">
+				<ParseLine format="UIpos" length="8" offset="0">ElemId</ParseLine> 
+				<ParseLine format="UIpos" length="8" offset="0">GroupId</ParseLine>
+				<ParseLine format="UIpos" length="8" offset="0" repeat="4">ElemDef</ParseLine>
+			</ParsingRule>
+			<Element2D>
+				<setElemId>ElemId</setElemId>
+				<setElemDef>ElemDef</setElemDef>
+			</Element2D>
+			<Group type="Element2D"> 
+				<setGroupId>GroupId</setGroupId>
+				<AddInGroup>ElemId</AddInGroup>		
+			</Group> 
+			<SkipLine/>
+		</rule>
+	</parse>
+
+
+	<parse>
+		<keyword>*ELEMENT_BEAM</keyword>
+		<rule>
+			<ParsingBlockEndBlock endblock="*"/> 
+			<ParsingRule offsetline="1" number="3">
+				<ParseLine format="UIpos" length="8" offset="0">ElemId</ParseLine> 
+				<ParseLine format="UIpos" length="8" offset="0">GroupId</ParseLine>
+				<ParseLine format="UIpos" length="8" offset="0" repeat="2">ElemDef</ParseLine>
+			</ParsingRule>
+			<Element1D>
+				<setElemId>ElemId</setElemId>
+				<setElemDef>ElemDef</setElemDef>
+			</Element1D>
+			<Group type="Element1D"> 
+				<setGroupId>GroupId</setGroupId>
+				<AddInGroup>ElemId</AddInGroup>		
+			</Group>
+		</rule>
+	</parse>
+
+	<!-- ***************************************************************************************************** -->
+	<parse>
+		<keyword>*SET_PART_LIST_TITLE</keyword>
+		<LinkId>GroupCompId</LinkId>
+		<AutoLink>GroupName</AutoLink>
+		<rule>
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="C" length="80" offset="0">GroupName</ParseLine>
+			</ParsingRule>
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="UIpos" length="10" offset="0">GroupCompId</ParseLine>
+			</ParsingRule>
+			<Group type="Group">
+				<setGroupId>GroupCompId</setGroupId>			
+			</Group>	
+		</rule>
+		<rule>
+			<ParsingBlockEndBlock endblock="*"/> 
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="UIpos" length="10" offset="0" repeat="8">GroupId</ParseLine>
+			</ParsingRule>
+			<Group type="Group">
+				<source>*ELEMENT_SOLID *ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS *ELEMENT_BEAM</source>
+				<setGroupId>GroupCompId</setGroupId>
+				<AddInGroup>GroupId</AddInGroup>	
+			</Group>
+		</rule>
+	</parse>
+
+
+	<!-- ***************************************************************************************************** -->
+	<parse>
+		<keyword>*SET_SOLID_TITLE</keyword>
+		<LinkId>GroupId</LinkId>
+		<AutoLink>GroupName</AutoLink>
+		<rule>
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="C" length="80" offset="0">GroupName</ParseLine>
+			</ParsingRule>
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="UIpos" length="10" offset="0">GroupId</ParseLine>
+			</ParsingRule>
+			<Group type="Element3D">
+				<setGroupId>GroupId</setGroupId>			
+			</Group>	
+		</rule>
+		<rule>
+			<ParsingBlockEndBlock endblock="*"/> 
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="UIpos" length="10" offset="0" repeat="8">EId</ParseLine> 
+			</ParsingRule>
+			<Group type="Element3D">
+				<source>*ELEMENT_SOLID</source>
+				<setGroupId>GroupId</setGroupId>
+				<AddInGroup>EId</AddInGroup>	
+			</Group>
+		</rule>
+	</parse>
+
+
+	<!-- ***************************************************************************************************** -->
+	<parse>
+		<keyword>*SET_NODE_LIST_TITLE</keyword>
+		<LinkId>GroupId</LinkId>
+		<AutoLink>GroupName</AutoLink>
+		<rule>
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="C" length="80" offset="0">GroupName</ParseLine>
+			</ParsingRule>
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="UIpos" length="10" offset="0">GroupId</ParseLine>
+			</ParsingRule>
+			<Group type="Node">
+				<setGroupId>GroupId</setGroupId>			
+			</Group>	
+		</rule>
+		<rule>
+			<ParsingBlockEndBlock endblock="*"/> 
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="UIpos" length="10" offset="0" repeat="8">NId</ParseLine> 
+			</ParsingRule>
+			<Group type="Node">
+				<source>*NODE</source>
+				<setGroupId>GroupId</setGroupId>
+				<AddInGroup>NId</AddInGroup>	
+			</Group>
+		</rule>
+	</parse>
+
+
+	<!-- ***************************************************************************************************** -->
+	<parse>
+		<keyword>*SET_BEAM_TITLE</keyword>
+		<LinkId>GroupId</LinkId>
+		<AutoLink>GroupName</AutoLink>
+		<rule>
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="C" length="80" offset="0">GroupName</ParseLine>
+			</ParsingRule>
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="UIpos" length="10" offset="0">GroupId</ParseLine>
+			</ParsingRule>
+			<Group type="Element1D">
+				<setGroupId>GroupId</setGroupId>			
+			</Group>	
+		</rule>
+		<rule>
+			<ParsingBlockEndBlock endblock="*"/> 
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="UIpos" length="10" offset="0" repeat="8">EId</ParseLine> 
+			</ParsingRule>
+			<Group type="Element1D">
+				<source>*ELEMENT_BEAM</source>
+				<setGroupId>GroupId</setGroupId>
+				<AddInGroup>EId</AddInGroup>	
+			</Group>
+		</rule>
+	</parse>
+
+
+</parsing>
