@@ -1,15 +1,15 @@
-$# LS-DYNA Keyword file created by LS-PrePost 4.2 (Beta) - 31Dec2014(09:00)
-$# Created on Feb-11-2015 (20:25:59)
+$# LS-DYNA Keyword file created by LS-PrePost 4.1 (Beta) - 01Dec2013(10:00)
+$# Created on Feb-13-2015 (12:01:12)
 *KEYWORD
 *TITLE
-$#                                                                         title
+$# title
 LS-DYNA keyword deck by LS-PrePost
 *SET_PART_LIST_TITLE
 groupPart
-$#     sid       da1       da2       da3       da4    solver      
+$#     sid       da1       da2       da3       da4    solver
          1     0.000     0.000     0.000     0.000MECH
 $#    pid1      pid2      pid3      pid4      pid5      pid6      pid7      pid8
-   7000005   7000000   7000027         0         0         0         0         0
+   7000000   7000005   7000027         0         0         0         0         0
 *INCLUDE
 model_01_file_01.k
 *END

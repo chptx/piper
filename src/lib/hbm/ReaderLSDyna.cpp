@@ -211,7 +211,20 @@ namespace piper {
 			Id nid;
 			double x, y, z;
 			stringstream  ssline( m_line );
-			ssline >> setw(8) >> nid >> setw(16) >> x >> setw(16) >> y >> setw(16) >> z;
+			streamsize dig=9;
+			char cnid[9];
+			ssline.get( cnid, dig);
+			nid=atoi(cnid);
+			//
+			streamsize digcoord=17;
+			char coord[17];
+			ssline.get( coord, digcoord);
+			x=atof(coord);
+			ssline.get( coord, digcoord);
+			y=atof(coord);
+			ssline.get( coord, digcoord);
+			z=atof(coord);
+			//ssline >> setw(8) >> nid >> setw(16) >> x >> setw(16) >> y >> setw(16) >> z;
 			//node->setId( nid);
 			node->setId( Node::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_NODE], nid)));
 			node->setCoord(x, y, z);
@@ -230,16 +243,24 @@ namespace piper {
 			nextlineSkip();
 			Id sid;
 			stringstream  ssline( m_line );
-			ssline >> setw(10) >> sid;
+			streamsize dig=11;
+			char csid[11];
+			ssline.get( csid, dig);
+			sid=atoi(csid);
+			//ssline >> setw(10) >> sid;
 			vector< Id> vid;
 			nextlineSkip();
+			
 			if (m_cardoption->nopt()==0 || m_cardoption->getOption(1) == "LIST") {
+				char cnid[11];
 				while (!isCardLine()) {
 					stringstream  ssline( m_line );
 					Id cidf, cid;
 					int nb_id = m_line.length()/10;
 					for (int n=0; n<nb_id; ++n) {
-						ssline >> setw(10) >> cidf;
+						ssline.get( cnid, dig);
+						cidf=atoi(cnid);
+						//ssline >> setw(10) >> cidf;
 						if (cidf>0) {
 							cid=IdGenerator<Node>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_NODE], cidf);
 							vid.push_back( cid);
@@ -251,12 +272,18 @@ namespace piper {
 			else if (m_cardoption->nopt()==0 || m_cardoption->getOption(1) == "LIST_GENERATE") {
 				// need to update after all file was read to check Id validity
 				while (!isCardLine()) {
+					char cstart[11];
+					char cend[11];
 					stringstream  ssline( m_line );
 					vector<Id> cur, curblock;
 					Id start, end;
 					int nb_id = m_line.length()/10;
 					for (int n=0; n<nb_id/2; ++n) {
 						curblock.clear();
+						ssline.get( cstart, dig);
+						start=atoi(cstart);
+						ssline.get( cend, dig);
+						end=atoi(cend);
 						ssline >> setw(10) >> start >> setw(10) >> end;
 						n++;
 						if (start>0 && end >0) {
@@ -283,10 +310,24 @@ namespace piper {
 			Id pid, eid, nid, nidf;
 			vector< Id> vid;
 			stringstream  ssline( m_line );
+
+			streamsize dig=9;
+			char ceid[9];
+			ssline.get( ceid, dig);
+			eid=atoi(ceid);
+			//ssline.get();
+			char cpid[9];
+			ssline.get( cpid, dig);
+			pid=atoi(cpid);
+			//ssline.get();
 			int nb_node_def = m_line.length()/8-2;
-			ssline >> setw(8) >> eid >> setw(8) >> pid;
+			if (eid==11554884)
+				int a = 1;
+			streamsize dign=9;
+			char cnidf[9];
 			for (int n=0; n<nb_node_def; ++n) {
-				ssline >> setw(8) >> nidf;
+				ssline.get( cnidf, dign);
+				nidf=atoi(cnidf);
 				if (nidf>0) {
 					nid=IdGenerator<Node>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_NODE], nidf);
 					vid.push_back( nid);
@@ -316,14 +357,21 @@ namespace piper {
 			Id sid;
 			vector< Id> vid;
 			stringstream  ssline( m_line );
-			ssline >> setw(10) >> sid;
+			streamsize dig=11;
+			char csid[11];
+			ssline.get( csid, dig);
+			sid=atoi(csid);
+			//ssline >> setw(10) >> sid;
 			nextlineSkip();
+			char ceid[11];
 			while (!isCardLine()) {
 				stringstream  ssline( m_line );
 				Id cidf, cid;
 				int nb_id = m_line.length()/10;
 				for (int n=0; n<nb_id; ++n) {
-					ssline >> setw(10) >> cidf;
+					ssline.get( ceid, dig);
+					cidf=atoi(ceid);
+					//ssline >> setw(10) >> cidf;
 					if (cidf>0) {
 						cid=IdGenerator<Element3D>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_ELEM3D], cidf);
 						vid.push_back( cid);
@@ -343,14 +391,21 @@ namespace piper {
 			Id sid;
 			vector< Id> vid;
 			stringstream  ssline( m_line );
-			ssline >> setw(10) >> sid;
+			streamsize dig=11;
+			char csid[11];
+			ssline.get( csid, dig);
+			sid=atoi(csid);
+			//ssline >> setw(10) >> sid;
 			nextlineSkip();
+			char ceid[11];
 			while (!isCardLine()) {
 				stringstream  ssline( m_line );
 				Id cidf, cid;
 				int nb_id = m_line.length()/10;
 				for (int n=0; n<nb_id; ++n) {
-					ssline >> setw(10) >> cidf;
+					ssline.get( ceid, dig);
+					cidf=atoi(ceid);
+					//ssline >> setw(10) >> cidf;
 					if (cidf>0) {
 						cid=IdGenerator<Element2D>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_ELEM2D], cidf);
 						vid.push_back( cid);
@@ -366,10 +421,21 @@ namespace piper {
 			Id pid, eid, nidf, nid;
 			vector< Id> vid;
 			stringstream  ssline( m_line );
+			streamsize dig=9;
+			char ceid[9];
+			ssline.get( ceid, dig);
+			eid=atoi(ceid);
+			//ssline.get();
+			char cpid[9];
+			ssline.get( cpid, dig);
+			pid=atoi(cpid);
+			//ssline.get();
 			int nb_node_def = m_line.length()/8-2;
-			ssline >> setw(8) >> eid >> setw(8) >> pid;
+			streamsize dign=9;
+			char cnidf[9];
 			for (int n=0; n<nb_node_def; ++n) {
-				ssline >> setw(8) >> nidf;
+				ssline.get( cnidf, dign);
+				nidf=atoi(cnidf);
 				if (nidf>0) {
 					nid=IdGenerator<Node>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_NODE], nidf);
 					vid.push_back( nid);
@@ -389,10 +455,19 @@ namespace piper {
 			Id pid, eid, nidf, nid;
 			vector< Id> vid;
 			stringstream  ssline( m_line );
-			int nb_node_def = m_line.length()/8-2;
-			ssline >> setw(8) >> eid >> setw(8) >> pid;
+			streamsize dig=9;
+			char ceid[9];
+			ssline.get( ceid, dig);
+			eid=atoi(ceid);
+			// 
+			char cpid[9];
+			ssline.get( cpid, dig);
+			pid=atoi(cpid);
+			streamsize dign=9;
+			char cnidf[9];
 			for (int n=0; n<2; ++n) {
-				ssline >> setw(8) >> nidf;
+				ssline.get( cnidf, dign);
+				nidf=atoi(cnidf);
 				if (nidf>0) {
 					nid=IdGenerator<Node>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_NODE], nidf);
 					vid.push_back( nid);
@@ -412,14 +487,21 @@ namespace piper {
 			Id sid;
 			vector< Id> vid;
 			stringstream  ssline( m_line );
-			ssline >> setw(10) >> sid;
+			streamsize dig=11;
+			char csid[11];
+			ssline.get( csid, dig);
+			sid=atoi(csid);
+			//ssline >> setw(10) >> sid;
 			nextlineSkip();
+			char ceid[11];
 			while (!isCardLine()) {
 				stringstream  ssline( m_line );
 				Id cidf, cid;
 				int nb_id = m_line.length()/10;
 				for (int n=0; n<nb_id; ++n) {
-					ssline >> setw(10) >> cidf;
+					ssline.get( ceid, dig);
+					cidf=atoi(ceid);
+					//ssline >> setw(10) >> cidf;
 					if (cidf>0) {
 						cid=IdGenerator<Element2D>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_ELEM2D], cidf);
 						vid.push_back( cid);
