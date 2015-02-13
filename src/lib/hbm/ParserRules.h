@@ -133,7 +133,7 @@ namespace piper {
 			void parseXml(tinyxml2::XMLElement* element);
 
 			bool applyAction(Parser* p,  std::map<std::string, VarBase*>& localvar, std::string end="") const;
-			std::string manipulateObject(FEModel* femodel,  std::map<std::string, VarBase*>& localvar, std::string& kw) const;
+			std::string manipulateObject(Parser* p, FEModel* femodel,  std::map<std::string, VarBase*>& localvar, std::string& kw) const;
 
 			BLOCK_TYPE getBlockType() const {return m_block;}
 			int getRepeat() const  {return m_repeat;}
@@ -191,12 +191,18 @@ namespace piper {
 			bool findInCurrentLine(std::string& str) const;
 			std::string getCurLine() const {return m_line;};
 
+			// to move in a dedicated structure
+			std::vector<std::string> m_kw_node;
+			std::vector<std::string> m_kw_elem1d;
+			std::vector<std::string> m_kw_elem2d;
+			std::vector<std::string> m_kw_elem3d;
 		private:
 			std::string m_parserPath;
 			std::string m_parserfile;
 			//map to store rules for each keyword
 			KeywordParserCont m_keywordrules;
 			std::set<std::string> keywordlist;
+
 
 			//parser utilities
 			std::string m_commcar;
@@ -226,7 +232,7 @@ namespace piper {
 			friend std::basic_istream<charT, traits>& operator >>(std::basic_istream<charT, traits>& in, FixedWidth<T> x) {
 				std::streamsize orig_w = in.width();
 				std::basic_string<charT, traits> o;
-				in >> setw(x.size) >> o;
+				in >> std::noskipws >> std::setw(x.size)  >> o;
 				std::basic_stringstream<charT, traits> os(o);
 				if (!(os >> x.content))
 					in.setstate(std::ios_base::failbit);
