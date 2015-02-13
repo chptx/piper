@@ -31,7 +31,8 @@ void Context::newModel(const QUrl& sourceModelFile)
     m_model.reset();
     // guess from extension in which format the sourceModel is
     QFileInfo sourceModelInfo(sourceModelFile.toString());
-    QStringList LSDyna({"dyn", "k"});
+    QStringList LSDyna;
+    LSDyna<<"dyn"<<"k";
     hbm::FE_FORMAT format=hbm::FE_FORMAT::UNDEFINED;
     if (LSDyna.contains(sourceModelInfo.suffix()))
         format=hbm::FE_FORMAT::LS_DYNA;
