@@ -157,20 +157,21 @@ namespace piper {
 				ParseAction::BLOCK_TYPE type = ita->getBlockType();
 				if (type == ParseAction::BLOCK_TYPE::REPETITION) {
 					int repeat = ita->getRepeat();
-					for(int r=0; r<repeat; r++)
+					for(int r=0; r<repeat; r++) {
 						ita->applyAction( p, map_localvar);
+						incfile = ita->manipulateObject( femodel, map_localvar, m_keyword);
+					}
 				}
 				else if (type == ParseAction::BLOCK_TYPE::END_BLOCK) {
 					string end = ita->getEndBlock();
 					bool spy=true;
 					while(spy) {
-						ita->applyAction( p, map_localvar);
-						if (p->findInCurrentLine( end))
-							spy=false;
+						spy = ita->applyAction( p, map_localvar, end);
+						if (spy)
+							incfile = ita->manipulateObject( femodel, map_localvar, m_keyword);
 					}
 				}
-				// object manipulation
-				incfile = ita->manipulateObject( femodel, map_localvar);
+
 			}
 			return incfile;
 		}
@@ -198,14 +199,18 @@ namespace piper {
 
 		}
 
-		void ParseAction::applyAction(Parser* p,  map<string, VarBase*>& localvar) const {
+		bool ParseAction::applyAction(Parser* p,  map<string, VarBase*>& localvar, string end) const {
 			//apply rules
+			bool spy=true;
 			for (vector<ParsingRule*>::const_iterator itr=m_rule.begin(); itr!=m_rule.end(); ++itr) {
-				(*itr)->applyRule(  p,  localvar);
+				spy = (*itr)->applyRule(  p,  localvar, end);
+				if (!spy)
+					break;
 			}
+			return spy;
 		}
 
-		string ParseAction::manipulateObject(FEModel* femodel,  map<string, VarBase*>& localvar) const {
+		string ParseAction::manipulateObject(FEModel* femodel,  map<string, VarBase*>& localvar, string& kw) const {
 			string incfile="";
 			for (vector<Object>::const_iterator ito=m_object.begin(); ito!=m_object.end(); ++ito) {
 				if(ito->m_object == "ObjectModelFile") {
@@ -216,6 +221,104 @@ namespace piper {
 						}
 					}
 				}
+
+				else if (ito->m_object == "Node") {
+					Node* curnode;
+					for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
+						if (*itm =="setNodeId") {
+							set<string> curinput = ito->m_method_input.at(*itm) ;
+							Id nid = localvar[*curinput.begin()]->get<Id>(0);
+							curnode=femodel->get<Node>( nid);
+							if (curnode==nullptr) {
+								curnode=new Node();
+								curnode->setId( Node::getIdfromIdFormat( IdFormat(kw, nid)));
+								femodel->set( curnode);
+							}
+						}
+						else if (*itm =="setCoord") {
+							set<string> curinput = ito->m_method_input.at(*itm) ;
+							vector<double> coord = localvar[*curinput.begin()]->get<double>();
+							curnode->setCoord( coord[0], coord[1], coord[2]);
+							femodel->set( curnode);
+						}
+					}
+					delete curnode;
+				}
+
+				else if (ito->m_object == "Element3D") {
+					Element3D* curelem;
+					for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
+						if (*itm =="setElemId") {							
+							set<string> curinput = ito->m_method_input.at(*itm) ;
+							Id eid = localvar[*curinput.begin()]->get<Id>(0);
+							curelem=femodel->get<Element3D>( eid);
+							if (curelem==nullptr) {
+								curelem=new Element3D();
+								curelem->setId( Element3D::getIdfromIdFormat( IdFormat(kw, eid)));
+								femodel->set( curelem);
+							}
+						}
+						else if (*itm =="setElemDef") {
+							set<string> curinput = ito->m_method_input.at(*itm) ;
+							vector<Id> elem = localvar[*curinput.begin()]->get<Id>();
+							int n=uniqueValue<Id>(elem);
+							curelem->setType( getSolidTypeFromN( n));
+							curelem->setElement( elem);
+							femodel->set( curelem);
+						}
+					}
+					delete curelem;
+				}
+
+				else if (ito->m_object == "Element2D") {
+					Element2D* curelem;
+					for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
+						if (*itm =="setElemId") {
+							set<string> curinput = ito->m_method_input.at(*itm) ;
+							Id eid = localvar[*curinput.begin()]->get<Id>(0);
+							curelem=femodel->get<Element2D>( eid);
+							if (curelem==nullptr) {
+								curelem=new Element2D();
+								curelem->setId( Element2D::getIdfromIdFormat( IdFormat(kw, eid)));
+								femodel->set( curelem);
+							}
+						}
+						else if (*itm =="setElemDef") {
+							set<string> curinput = ito->m_method_input.at(*itm) ;
+							vector<Id> elem = localvar[*curinput.begin()]->get<Id>();
+							int n=uniqueValue<Id>(elem);
+							curelem->setType( getShellTypeFromN( n));
+							curelem->setElement( elem);
+							femodel->set( curelem);
+						}
+					}
+					delete curelem;
+				}
+
+				else if (ito->m_object == "Element1D") {
+					Element1D* curelem;
+					for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
+						if (*itm =="setElemId") {
+							set<string> curinput = ito->m_method_input.at(*itm) ;
+							Id eid = localvar[*curinput.begin()]->get<Id>(0);
+							curelem=femodel->get<Element1D>( eid);
+							if (curelem==nullptr) {
+								curelem=new Element1D();
+								curelem->setId( Element1D::getIdfromIdFormat( IdFormat(kw, eid)));
+								femodel->set( curelem);
+							}
+						}
+						else if (*itm =="setElemDef") {
+							set<string> curinput = ito->m_method_input.at(*itm) ;
+							vector<Id> elem = localvar[*curinput.begin()]->get<Id>();
+							curelem->setType( ElementType::ELT_BAR);
+							curelem->setElement( elem);
+							femodel->set( curelem);
+						}
+					}
+					delete curelem;
+				}
+
 			}
 			return incfile;
 		}
@@ -325,20 +428,25 @@ namespace piper {
 				return false;
 		}
 
-		void ParsingRuleLine::applyRule( Parser* p,  map<string, VarBase*>& localvar) const {
+		bool ParsingRuleLine::applyRule( Parser* p,  map<string, VarBase*>& localvar, string end) const {
 			// apply the offsetline
 			for (int n=0; n<m_offsetline; n++) 
 				p->nextlineSkip();
-			// apply catching rule
-			stringstream ss(p->getCurLine());
-			for (vector<string>::const_iterator itv=m_order.begin(); itv!=m_order.end(); ++itv)  {
-				catchParameterValue( m_var.at(*itv), ss, localvar);
+			if (end.length()>0 && p->findInCurrentLine( end)) 
+				return false;
+			else {
+				// apply catching rule
+				stringstream ss(p->getCurLine());
+				for (vector<string>::const_iterator itv=m_order.begin(); itv!=m_order.end(); ++itv)  {
+					catchParameterValue( m_var.at(*itv), ss, localvar);
+				}
+				return true;
 			}
-
 		}
 
-		void ParsingRuleSKip::applyRule(  Parser* p,  std::map<std::string, VarBase*>& localvar) const {
+		bool ParsingRuleSKip::applyRule(  Parser* p,  std::map<std::string, VarBase*>& localvar, string end) const {
 			p->nextlineSkip();
+			return true;
 		}
 
 		void ParsingRuleLine::parseXml(tinyxml2::XMLElement* element) {

@@ -92,7 +92,7 @@ namespace piper {
 		public:
 			ParsingRule() {}
 			explicit ParsingRule( const int off): m_offsetline(off) {}
-			virtual void applyRule( Parser* p,  std::map<std::string, VarBase*>& localvar) const {}
+			virtual bool applyRule( Parser* p,  std::map<std::string, VarBase*>& localvar, std::string end) const {return true;}
 		protected:
 			int m_offsetline;
 			int m_number;
@@ -103,7 +103,7 @@ namespace piper {
 		class ParsingRuleSKip: public ParsingRule {
 		public:
 			ParsingRuleSKip(): ParsingRule( 1) {}
-			virtual void applyRule(  Parser* p,  std::map<std::string, VarBase*>& localvar) const;
+			virtual bool applyRule(  Parser* p,  std::map<std::string, VarBase*>& localvar, std::string end) const;
 		};
 
 		class ParsingRuleLine: public ParsingRule  {
@@ -113,7 +113,7 @@ namespace piper {
 
 			void parseXml(tinyxml2::XMLElement* element);
 			bool addParseLine( const ParseLine& pl); 
-			virtual void applyRule( Parser* p,  std::map<std::string, VarBase*>& localvar) const;
+			virtual bool applyRule( Parser* p,  std::map<std::string, VarBase*>& localvar, std::string end) const;
 		};
 
 		class FEModel;		
@@ -132,8 +132,8 @@ namespace piper {
 
 			void parseXml(tinyxml2::XMLElement* element);
 
-			void applyAction(Parser* p,  std::map<std::string, VarBase*>& localvar) const;
-			std::string manipulateObject(FEModel* femodel,  std::map<std::string, VarBase*>& localvar) const;
+			bool applyAction(Parser* p,  std::map<std::string, VarBase*>& localvar, std::string end="") const;
+			std::string manipulateObject(FEModel* femodel,  std::map<std::string, VarBase*>& localvar, std::string& kw) const;
 
 			BLOCK_TYPE getBlockType() const {return m_block;}
 			int getRepeat() const  {return m_repeat;}
