@@ -246,25 +246,25 @@ namespace piper {
 
 		template< >
 		void FEModel::set<GroupNode>( const GroupNode* gnode) {
-			if (m_gnodes.isValidId( gnode->getId())) //if this not already declared
+			//if (m_gnodes.isValidId( gnode->getId())) //if this not already declared
 				setComponent( &m_gnodes, gnode);
 		}
 
 		template< >
 		void FEModel::set<GroupElements1D>( const GroupElements1D* gelem) {
-			if (m_gelem1d.isValidId( gelem->getId())) //if this not already declared
+			//if (m_gelem1d.isValidId( gelem->getId())) //if this not already declared
 				setComponent( &m_gelem1d, gelem);
 		}
 
 		template< >
 		void FEModel::set<GroupElements2D>( const GroupElements2D* gelem) {
-			if (m_gelem2d.isValidId( gelem->getId())) //if this not already declared
+			//if (m_gelem2d.isValidId( gelem->getId())) //if this not already declared
 				setComponent( &m_gelem2d, gelem);
 		}
 
 		template< >
 		void FEModel::set<GroupElements3D>( const GroupElements3D* gelem) {
-			if (m_gelem3d.isValidId( gelem->getId())) //if this not already declared
+			//if (m_gelem3d.isValidId( gelem->getId())) //if this not already declared
 				setComponent( &m_gelem3d, gelem);
 		}
 
