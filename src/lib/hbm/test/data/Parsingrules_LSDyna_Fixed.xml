@@ -265,5 +265,34 @@
 		</rule>
 	</parse>
 
-
+	<!-- ***************************************************************************************************** -->
+	<parse>
+		<keyword>*SET_SHELL_LIST_TITLE</keyword>
+		<LinkId>GroupId</LinkId>
+		<AutoLink>GroupName</AutoLink>
+		<rule>
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="C" length="80" offset="0">GroupName</ParseLine>
+			</ParsingRule>
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="UIpos" length="10" offset="0">GroupId</ParseLine>
+			</ParsingRule>
+			<Group type="Element2D">
+				<setGroupId>GroupId</setGroupId>			
+			</Group>	
+		</rule>
+		<rule>
+			<ParsingBlockEndBlock endblock="*"/> 
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="UIpos" length="10" offset="0" repeat="8">EId</ParseLine> 
+			</ParsingRule>
+			<Group type="Element2D">
+				<source>*ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS</source>
+				<setGroupId>GroupId</setGroupId>
+				<AddInGroup>EId</AddInGroup>	
+			</Group>
+		</rule>
+	</parse>
+	
+	
 </parsing>
