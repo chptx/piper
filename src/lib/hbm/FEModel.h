@@ -154,12 +154,16 @@ namespace piper {
 			Elements1D getElements1D( GroupElements1D* ge) const ;
 			// ------------- Utilities: GroupElements3D -------------
 			int getNbGroupElements3D() const {return m_gelem3d.getSize();}
+			const ContGroupElements3D* getGroupElements3D() const {return &m_gelem3d;}
 			// ------------- Utilities: GroupElements2D -------------
 			int getNbGroupElements2D() const {return m_gelem2d.getSize();}
+			const ContGroupElements2D* getGroupElements2D() const {return &m_gelem2d;}
 			// ------------- Utilities: GroupElements1D -------------
 			int getNbGroupElements1D() const {return m_gelem1d.getSize();}
+			const ContGroupElements1D* getGroupElements1D() const {return &m_gelem1d;}
 			// ------------- Utilities: GroupNode -------------
 			int getNbGroupNode() const {return m_gnodes.getSize();}
+			const ContGroupNodes* getGroupNodes() const {return &m_gnodes;}
 			// ------------- Utilities: Writer/Reader -------------
 			void writeModel(const std::string file);
 			void readModel(const std::string file);
@@ -193,7 +197,6 @@ namespace piper {
 		template< >	GroupElements1D* FEModel::get<GroupElements1D>( const Id& id);
 		template< >	GroupElements2D* FEModel::get<GroupElements2D>( const Id& id);
 		template< >	GroupElements3D* FEModel::get<GroupElements3D>( const Id& id);
-
 
 	}
 }

@@ -10,6 +10,7 @@
 TEST(read,FEModel_test) {
 	// TEST with dedicated LSDyna Parser
 	std::string modelfile="data/model_01.dyn";
+	//std::string modelfile="F:/Users/Wan/DevCpp/01-PIPER/piper/piper/src/lib/hbm/test/data/model_01.dyn";
 	piper::hbm::FEModel m;
 	m.readMesh( piper::hbm::FE_FORMAT::LS_DYNA, modelfile, true);
 
@@ -75,9 +76,12 @@ TEST(read,FEModel_test) {
 
 
 TEST(parse,FEModel_test) {
+//void main() {
 	// TEST with "universal parser"
-	std::string modelfile="data/model_01.dyn";
-	std::string  rulefile = "data/Parsingrules_LSDyna_Fixed.xml";
+	//std::string modelfile="data/model_01.dyn";
+	//std::string  rulefile = "data/Parsingrules_LSDyna_Fixed.xml";
+	std::string rulefile="F:/Users/Wan/DevCpp/01-PIPER/piper/piper/src/lib/hbm/test/data/Parsingrules_LSDyna_Fixed.xml";
+	std::string modelfile="F:/Users/Wan/DevCpp/01-PIPER/piper/piper/src/lib/hbm/test/data/model_01.dyn";
 	piper::hbm::FEModel m;
 	m.parseMesh( rulefile, modelfile, true);
 
@@ -85,12 +89,17 @@ TEST(parse,FEModel_test) {
 	ASSERT_TRUE(m.getNbElement3D() == 2);
 	ASSERT_TRUE(m.getNbElement2D() == 4);
 	ASSERT_TRUE(m.getNbElement1D() == 1);
-	ASSERT_TRUE(m.getNbGroupElements3D() == 1);
-	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( 1)->getSize() == 2);
-	ASSERT_TRUE(m.getNbGroupElements2D() == 1);
-	ASSERT_TRUE(m.get<piper::hbm::GroupElements2D>( 1)->getSize() == 4);
-	ASSERT_TRUE(m.getNbGroupElements1D() == 1);
-	ASSERT_TRUE(m.get<piper::hbm::GroupElements1D>( 1)->getSize() == 1);
+	ASSERT_TRUE(m.getNbGroupElements3D() == 2);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->getListId()[0])->getSize() == 2);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->getListId()[1])->getSize() == 1);
+	ASSERT_TRUE(m.getNbGroupElements2D() == 2);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D()->getListId()[0])->getSize() == 4);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D()->getListId()[1])->getSize() == 3);
+	ASSERT_TRUE(m.getNbGroupElements1D() == 2);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D()->getListId()[0])->getSize() == 1);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D()->getListId()[1])->getSize() == 1);
 	ASSERT_TRUE(m.getNbGroupNode() == 1);
-	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( 1)->getSize() == 10);
+	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[0])->getSize() == 10);
+
+	system("PAUSE");
 }

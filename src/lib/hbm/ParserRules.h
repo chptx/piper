@@ -36,7 +36,7 @@ namespace piper {
 			virtual ~VarBase() {}
 			template<class T> const T& get(const int& n) const;
 			template<class T> const std::vector<T>& get( ) const;
-			template<class T, class U> void setValue(const int& n, const U& rhs); 
+			template<class T, class U> void setValue( const U& rhs); 
 		};
 
 
@@ -49,12 +49,12 @@ namespace piper {
 
 			const T& get( const int& n) const {return m_var[n];}
 			const std::vector<T>& get() const {return m_var;}
-			void setValue(const int& n, const T& var) {m_var.push_back(var);} 
+			void setValue(const T& var) {m_var.push_back(var);} 
 			size_t getSize() const {return m_var.size();}
 
 
-			friend std::istream& operator>> <>(std::istream& is, Var<T>& obj);
-			friend std::ostream& operator<< <>(std::ostream& is, const Var<T>& obj);
+			friend std::istream& operator>> <>(std::istream& is, Var<T>* obj);
+			friend std::ostream& operator<< <>(std::ostream& is, const Var<T>* obj);
 
 		private:
 			std::vector<T> m_var;
@@ -64,8 +64,24 @@ namespace piper {
 		{ return dynamic_cast<const Var<T>&>(*this).get(n); }
 		template<class T> const std::vector<T>& VarBase::get( ) const
 		{ return dynamic_cast<const Var<T>&>(*this).get( ); }
-		template<class T, class U> void VarBase::setValue(const int& n, const U& rhs)
-		{ return dynamic_cast<Var<T>&>(*this).setValue(n, rhs); }
+		template<class T, class U> void VarBase::setValue( const U& rhs)
+		{ return dynamic_cast<Var<T>&>(*this).setValue( rhs); }
+
+		class localVar {
+
+		public:
+			localVar() {}
+			~localVar();
+			//localVar(const localVar &other);
+			//localVar& operator= (const localVar &other);
+
+			
+			VarBase* getVar( const std::string varname);
+			void setVar( const std::string varname, VarBase* value);
+			void clear();
+		private:
+			std::map<std::string, VarBase*> map_localvar;
+		};
 
 
 		class Parser;
@@ -92,7 +108,8 @@ namespace piper {
 		public:
 			ParsingRule() {}
 			explicit ParsingRule( const int off): m_offsetline(off) {}
-			virtual bool applyRule( Parser* p,  std::map<std::string, VarBase*>& localvar, std::string end) const {return true;}
+			virtual bool applyRule( Parser* p,  localVar& localvar, std::string end) const {return true;}
+			virtual ParsingRule* Clone() const  = 0;
 		protected:
 			int m_offsetline;
 			int m_number;
@@ -103,7 +120,8 @@ namespace piper {
 		class ParsingRuleSKip: public ParsingRule {
 		public:
 			ParsingRuleSKip(): ParsingRule( 1) {}
-			virtual bool applyRule(  Parser* p,  std::map<std::string, VarBase*>& localvar, std::string end) const;
+			virtual bool applyRule(  Parser* p,  localVar& localvar, std::string end) const;
+			virtual ParsingRule* Clone() const {return (new ParsingRuleSKip(*this));}
 		};
 
 		class ParsingRuleLine: public ParsingRule  {
@@ -113,7 +131,8 @@ namespace piper {
 
 			void parseXml(tinyxml2::XMLElement* element);
 			bool addParseLine( const ParseLine& pl); 
-			virtual bool applyRule( Parser* p,  std::map<std::string, VarBase*>& localvar, std::string end) const;
+			virtual bool applyRule( Parser* p,  localVar& localvar, std::string end) const;
+			virtual ParsingRule* Clone() const {return (new ParsingRuleLine(*this));}
 		};
 
 		class FEModel;		
@@ -131,9 +150,10 @@ namespace piper {
 			ParseAction( const std::string& end): m_block(BLOCK_TYPE::END_BLOCK), m_repeat(0), m_endblock(end) {}
 
 			void parseXml(tinyxml2::XMLElement* element);
-
-			bool applyAction(Parser* p,  std::map<std::string, VarBase*>& localvar, std::string end="") const;
-			std::string manipulateObject(Parser* p, FEModel* femodel,  std::map<std::string, VarBase*>& localvar, std::string& kw) const;
+			
+			void addParsingRule( ParsingRule* pr);
+			bool applyAction(Parser* p,  localVar& localvar, std::string end="") const;
+			std::string manipulateObject(Parser* p, FEModel* femodel,  localVar& localvar, std::string& kw) const;
 
 			BLOCK_TYPE getBlockType() const {return m_block;}
 			int getRepeat() const  {return m_repeat;}
@@ -170,20 +190,25 @@ namespace piper {
 			std::string m_keyword;
 			std::vector<ParseAction> m_action;
 			//std::vector<Object> m_object;
+
+			
 		};
 
 
-
+		void clearLocalVar( std::map<std::string, VarBase*>& localvar);
 
 		class Parser {
 			typedef std::map<std::string, KeywordParser> KeywordParserCont;
+			
 		public:
+			enum OPTION{MESH_ONLY, DECLA_ONLY};
+
 			explicit Parser(const std::string filename);
 
 
 			bool addKeywordParser( const KeywordParser kp);
 
-			std::vector<std::string> parsefile(  FEModel* femodel, const std::string filename);
+			std::vector<std::string> parsefile(  FEModel* femodel, const std::string filename, OPTION option);
 
 			bool getnextkeyword();
 			void nextlineSkip();
@@ -192,10 +217,20 @@ namespace piper {
 			std::string getCurLine() const {return m_line;};
 
 			// to move in a dedicated structure
-			std::vector<std::string> m_kw_node;
-			std::vector<std::string> m_kw_elem1d;
-			std::vector<std::string> m_kw_elem2d;
-			std::vector<std::string> m_kw_elem3d;
+			struct mesh {
+				bool hasmesh;
+				std::set<std::string> m_kw_node;
+				std::set<std::string> m_kw_elem1d;
+				std::set<std::string> m_kw_elem2d;
+				std::set<std::string> m_kw_elem3d;
+			};
+			mesh m_mesh;
+
+			struct formatInfo {
+				std::string m_commcar;
+				std::string m_inckw;
+			};
+			formatInfo m_formatinfo;
 		private:
 			std::string m_parserPath;
 			std::string m_parserfile;
@@ -205,7 +240,6 @@ namespace piper {
 
 
 			//parser utilities
-			std::string m_commcar;
 			std::ifstream* m_stream;
 			std::string m_line;
 			std::string m_curkw;
@@ -215,7 +249,9 @@ namespace piper {
 		};
 
 
-		void catchParameterValue( const ParseLine& pl, std::stringstream& ss, std::map<std::string, VarBase*>& local);
+
+
+		void catchParameterValue( const ParseLine& pl, std::stringstream& ss, localVar& local);
 
 		template<class T>
 		void catchParameterValueinLineFixeFormat( std::stringstream& ss, Var<T>* var, int offset, int length, int repeat);
@@ -225,9 +261,9 @@ namespace piper {
 
 		template<typename T>
 		struct FixedWidth {
-			T& content;
+			T content;
 			int size;
-			FixedWidth(T& content, int size) : content(content), size(size) {}
+			FixedWidth(T content, int size) : content(content), size(size) {}
 			template<typename charT, typename traits>
 			friend std::basic_istream<charT, traits>& operator >>(std::basic_istream<charT, traits>& in, FixedWidth<T> x) {
 				streamsize dig=x.size+1;
@@ -247,7 +283,7 @@ namespace piper {
 		};
 
 		template<typename T>
-		FixedWidth<T> fixedwidth_read(T& content, int size) {return FixedWidth<T>(content, size);}
+		FixedWidth<T> fixedwidth_read(T content, int size) {return FixedWidth<T>(content, size);}
 
 
 	}//hbm

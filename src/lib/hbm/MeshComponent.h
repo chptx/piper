@@ -77,7 +77,10 @@ namespace piper {
 				m_map_idf_id[idf] = id;
 				m_map_id_idf[m_map_idf_id[idf]] = idf;
 			}
-			virtual ~IdGenerator() {}
+			virtual ~IdGenerator() {
+				int t = 1 ;
+			
+			}
 
 			static unsigned int count() { return cs_count_; }
 			static IdFormat getIdFormat(const unsigned int& id) {return m_map_id_idf[id];}

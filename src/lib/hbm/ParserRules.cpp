@@ -43,32 +43,32 @@ namespace piper {
 			m_parserfile= modelFilePath.filename().string();
 
 			//get formatinformation
-			m_commcar = model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("comment")->GetText();
+			m_formatinfo.m_commcar = model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("comment")->GetText();
 			if (model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("include")!=nullptr)
-				keywordlist.insert( model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("include")->GetText());
+				m_formatinfo.m_inckw = model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("include")->GetText();
 
-			//Get Mesh
+			//Get Mesh Association
+			m_mesh.hasmesh=false;
 			if (model.FirstChildElement("parsing")->FirstChildElement("mesh")!=nullptr) {
+				m_mesh.hasmesh=true;
 				element = model.FirstChildElement("parsing")->FirstChildElement("mesh")->FirstChildElement("component")->FirstChildElement();
 				while(element!=nullptr) {
-					keywordlist.insert( element->GetText());
+					//keywordlist.insert( element->GetText());
 					string cur=element->Value();
 					if (cur == "componentNode")
-						m_kw_node.push_back( element->GetText());
+						m_mesh.m_kw_node.insert( element->GetText());
 					else if (cur == "componentElement1D")
-						m_kw_elem1d.push_back( element->GetText());
+						m_mesh.m_kw_elem1d.insert( element->GetText());
 					else if (cur == "componentElement2D")
-						m_kw_elem2d.push_back( element->GetText());
+						m_mesh.m_kw_elem2d.insert( element->GetText());
 					else if (cur == "componentElement3D")
-						m_kw_elem3d.push_back( element->GetText());
+						m_mesh.m_kw_elem3d.insert( element->GetText());
 					element = element->NextSiblingElement();
 				}
 				if ( model.FirstChildElement("parsing")->FirstChildElement("mesh")->FirstChildElement( "elementOrdering") != nullptr) {
 					//TODO:
 				}
 			}
-
-
 
 
 			// get rules for each keyword
@@ -86,7 +86,23 @@ namespace piper {
 
 		}
 
-		vector<string> Parser::parsefile(  FEModel* femodel, const std::string filename) {
+		vector<string> Parser::parsefile(  FEModel* femodel, const std::string filename, OPTION option) {
+			// get keyword to parser regarding option
+			keywordlist.clear();
+			keywordlist.insert( m_formatinfo.m_inckw);
+			if (option==OPTION::MESH_ONLY) {
+				keywordlist.insert(m_mesh.m_kw_node.begin(), m_mesh.m_kw_node.end()); 
+				keywordlist.insert(m_mesh.m_kw_elem1d.begin(), m_mesh.m_kw_elem1d.end()); 
+				keywordlist.insert(m_mesh.m_kw_elem2d.begin(), m_mesh.m_kw_elem2d.end()); 
+				keywordlist.insert(m_mesh.m_kw_elem3d.begin(), m_mesh.m_kw_elem3d.end()); 
+			}
+			else if (option==OPTION::DECLA_ONLY) {
+				keywordlist.insert("*SET_SOLID_TITLE");
+				keywordlist.insert("*SET_NODE_LIST_TITLE");
+				keywordlist.insert("*SET_BEAM_TITLE");
+				keywordlist.insert("*SET_SHELL_LIST_TITLE");
+			}
+
 			vector<string> incfiles;
 			//
 			boost::filesystem::path modelFilePath(filename);
@@ -136,7 +152,7 @@ namespace piper {
 
 
 		void Parser::nextlineSkip() {
-			getline_skipcomments(*m_stream, m_line, m_commcar);
+			getline_skipcomments(*m_stream, m_line, m_formatinfo.m_commcar);
 		}
 
 		bool Parser::isRequestedkeyword() {
@@ -159,7 +175,7 @@ namespace piper {
 
 		string KeywordParser::applyRules(Parser* p, FEModel* femodel) {
 			// map local variables
-			map<string, VarBase*> map_localvar;
+			localVar localvar;
 			string incfile="";
 			// apply sequatially actions
 			for (vector<ParseAction>::const_iterator ita=m_action.begin(); ita!=m_action.end(); ++ita) {
@@ -167,22 +183,30 @@ namespace piper {
 				if (type == ParseAction::BLOCK_TYPE::REPETITION) {
 					int repeat = ita->getRepeat();
 					for(int r=0; r<repeat; r++) {
-						ita->applyAction( p, map_localvar);
-						incfile = ita->manipulateObject(p, femodel, map_localvar, m_keyword);
+						ita->applyAction( p, localvar);
+						incfile = ita->manipulateObject(p, femodel, localvar, m_keyword);
 					}
 				}
 				else if (type == ParseAction::BLOCK_TYPE::END_BLOCK) {
 					string end = ita->getEndBlock();
 					bool spy=true;
 					while(spy) {
-						spy = ita->applyAction( p, map_localvar, end);
+						spy = ita->applyAction( p, localvar, end);
 						if (spy)
-							incfile = ita->manipulateObject(p, femodel, map_localvar, m_keyword);
+							incfile = ita->manipulateObject(p, femodel, localvar, m_keyword);
 					}
 				}
 
 			}
+			localvar.clear();
 			return incfile;
+		}
+
+		void clearLocalVar(map<string, VarBase*>& localvar) {
+			//free memory
+			for (map<string, VarBase*>::const_iterator itm=localvar.begin(); itm!=localvar.end(); ++itm) 
+				delete itm->second;
+			localvar.clear();
 		}
 
 		void KeywordParser::parseXml(tinyxml2::XMLElement* element) {
@@ -208,7 +232,7 @@ namespace piper {
 
 		}
 
-		bool ParseAction::applyAction(Parser* p,  map<string, VarBase*>& localvar, string end) const {
+		bool ParseAction::applyAction(Parser* p,  localVar& localvar, string end) const {
 			//apply rules
 			bool spy=true;
 			for (vector<ParsingRule*>::const_iterator itr=m_rule.begin(); itr!=m_rule.end(); ++itr) {
@@ -219,14 +243,14 @@ namespace piper {
 			return spy;
 		}
 
-		string ParseAction::manipulateObject(Parser* p, FEModel* femodel,  map<string, VarBase*>& localvar, string& kw) const {
+		string ParseAction::manipulateObject(Parser* p, FEModel* femodel, localVar& localvar, string& kw) const {
 			string incfile="";
 			for (vector<Object>::const_iterator ito=m_object.begin(); ito!=m_object.end(); ++ito) {
 				if(ito->m_object == "ObjectModelFile") {
 					for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
 						if (*itm =="setFile") {
 							set<string> curinput = ito->m_method_input.at(*itm) ;
-							incfile = localvar[*curinput.begin()]->get<string>(0);
+							incfile = localvar.getVar( *curinput.begin())->get<string>(0);
 						}
 					}
 				}
@@ -236,7 +260,7 @@ namespace piper {
 					for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
 						if (*itm =="setNodeId") {
 							set<string> curinput = ito->m_method_input.at(*itm) ;
-							Id nid = localvar[*curinput.begin()]->get<Id>(0);
+							Id nid = localvar.getVar( *curinput.begin())->get<Id>(0);
 							Id id = Node::getIdfromIdFormat( IdFormat(kw, nid)) ;
 							curnode=femodel->get<Node>( id);
 							if (curnode==nullptr) {								
@@ -249,18 +273,58 @@ namespace piper {
 						}
 						else if (*itm =="setCoord") {
 							set<string> curinput = ito->m_method_input.at(*itm) ;
-							vector<double> coord = localvar[*curinput.begin()]->get<double>();
+							vector<double> coord = localvar.getVar( *curinput.begin())->get<double>();
 							curnode->setCoord( coord[0], coord[1], coord[2]);
 						}
 					}
 				}
 
+				else if (ito->m_object == "GroupNode") {
+					GroupNode* curgroup;
+					for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
+						if (*itm =="setGroupId") {
+							set<string> curinput = ito->m_method_input.at(*itm) ;
+							Id gid = localvar.getVar( *curinput.begin())->get<Id>(0);
+							Id id = GroupNode::getIdfromIdFormat( IdFormat(kw, gid)) ;
+							curgroup=femodel->get<GroupNode>( id);
+							if (curgroup==nullptr) {								
+								curgroup=new GroupNode();
+								curgroup->setId( id);
+								femodel->set( curgroup);
+								delete curgroup;
+								curgroup=femodel->get<GroupNode>( id);
+							}
+						}
+						else if (*itm =="AddInGroup") {
+							set<string> curinput = ito->m_method_input.at(*itm) ;
+							vector<Id> eid = localvar.getVar( *curinput.begin())->get<Id>();
+							// get corresponding piper Id
+							//if source source, we have to earch with current kw
+							Id id;
+							set<string> kwsource;
+							if (find(ito->m_method_order.begin(), ito->m_method_order.end(), "source")==ito->m_method_order.end())
+								kwsource = p->m_mesh.m_kw_node;
+							else
+								kwsource = ito->m_method_input.at( "source");
+							for (vector<Id>::const_iterator iti=eid.begin(); iti!=eid.end(); ++iti) {
+								for(set<string>::const_iterator it=kwsource.begin(); it!=kwsource.end(); ++it) {
+									if (GroupNode::isRegisteredIdFormat(IdFormat(*it, *iti))) {
+										id=GroupNode::getIdfromIdFormat( IdFormat(*it, *iti));
+										break;
+									}
+								}
+								curgroup->addInGroup( id);
+							}
+							femodel->set( curgroup);
+						}
+					}
+				}
 				else if (ito->m_object == "Element3D") {
 					Element3D* curelem;
 					for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
 						if (*itm =="setElemId") {							
 							set<string> curinput = ito->m_method_input.at(*itm) ;
-							Id eid = localvar[*curinput.begin()]->get<Id>(0);
+							Id eid = localvar.getVar( *curinput.begin())->get<Id>(0);
 							Id id = Element3D::getIdfromIdFormat( IdFormat(kw, eid)) ;
 							curelem=femodel->get<Element3D>( id);
 							if (curelem==nullptr) {								
@@ -272,13 +336,13 @@ namespace piper {
 							}						}
 						else if (*itm =="setElemDef") {
 							set<string> curinput = ito->m_method_input.at(*itm) ;
-							vector<Id> elem = localvar[*curinput.begin()]->get<Id>();
+							vector<Id> elem = localvar.getVar( *curinput.begin())->get<Id>();
 							int n=uniqueValue<Id>(elem);
 							curelem->setType( getSolidTypeFromN( n));
 							// get piper for nid
 							vector<Id> elemid;
 							for(vector<Id>::const_iterator it=elem.begin(); it!=elem.end(); ++it) 
-								elemid.push_back( Node::getIdfromIdFormat( p->m_kw_node[0], *it));
+								elemid.push_back( Node::getIdfromIdFormat( *(p->m_mesh.m_kw_node.begin()), *it));
 							curelem->setElement( elemid);
 							femodel->set( curelem);
 						}
@@ -290,7 +354,7 @@ namespace piper {
 					for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
 						if (*itm =="setElemId") {
 							set<string> curinput = ito->m_method_input.at(*itm) ;
-							Id eid = localvar[*curinput.begin()]->get<Id>(0);
+							Id eid = localvar.getVar( *curinput.begin())->get<Id>(0);
 							Id id = Element2D::getIdfromIdFormat( IdFormat(kw, eid)) ;
 							curelem=femodel->get<Element2D>( id);
 							if (curelem==nullptr) {								
@@ -303,13 +367,13 @@ namespace piper {
 						}
 						else if (*itm =="setElemDef") {
 							set<string> curinput = ito->m_method_input.at(*itm) ;
-							vector<Id> elem = localvar[*curinput.begin()]->get<Id>();
+							vector<Id> elem = localvar.getVar( *curinput.begin())->get<Id>();
 							int n=uniqueValue<Id>(elem);
 							curelem->setType( getShellTypeFromN( n));
 							// get piper for nid
 							vector<Id> elemid;
 							for(vector<Id>::const_iterator it=elem.begin(); it!=elem.end(); ++it) 
-								elemid.push_back( Node::getIdfromIdFormat( p->m_kw_node[0], *it));
+								elemid.push_back( Node::getIdfromIdFormat( *(p->m_mesh.m_kw_node.begin()), *it));
 							curelem->setElement( elemid);
 							femodel->set( curelem);
 						}
@@ -321,7 +385,7 @@ namespace piper {
 					for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
 						if (*itm =="setElemId") {
 							set<string> curinput = ito->m_method_input.at(*itm) ;
-							Id eid = localvar[*curinput.begin()]->get<Id>(0);
+							Id eid = localvar.getVar( *curinput.begin())->get<Id>(0);
 							Id id = Element1D::getIdfromIdFormat( IdFormat(kw, eid)) ;
 							curelem=femodel->get<Element1D>( id);
 							if (curelem==nullptr) {								
@@ -334,12 +398,12 @@ namespace piper {
 						}
 						else if (*itm =="setElemDef") {
 							set<string> curinput = ito->m_method_input.at(*itm) ;
-							vector<Id> elem = localvar[*curinput.begin()]->get<Id>();
+							vector<Id> elem = localvar.getVar( *curinput.begin())->get<Id>();
 							curelem->setType( ElementType::ELT_BAR);
 							// get piper for nid
 							vector<Id> elemid;
 							for(vector<Id>::const_iterator it=elem.begin(); it!=elem.end(); ++it) 
-								elemid.push_back( Node::getIdfromIdFormat( p->m_kw_node[0], *it));
+								elemid.push_back( Node::getIdfromIdFormat( *(p->m_mesh.m_kw_node.begin()), *it));
 							curelem->setElement( elemid);
 							femodel->set( curelem);
 						}
@@ -351,7 +415,7 @@ namespace piper {
 					for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
 						if (*itm =="setGroupId") {
 							set<string> curinput = ito->m_method_input.at(*itm) ;
-							Id gid = localvar[*curinput.begin()]->get<Id>(0);
+							Id gid = localvar.getVar( *curinput.begin())->get<Id>(0);
 							Id id = GroupElements1D::getIdfromIdFormat( IdFormat(kw, gid)) ;
 							curgroup=femodel->get<GroupElements1D>( id);
 							if (curgroup==nullptr) {								
@@ -364,17 +428,24 @@ namespace piper {
 						}
 						else if (*itm =="AddInGroup") {
 							set<string> curinput = ito->m_method_input.at(*itm) ;
-							Id eid = localvar[*curinput.begin()]->get<Id>(0);
+							vector<Id> eid = localvar.getVar( *curinput.begin())->get<Id>();
 							// get corresponding piper Id
 							//if source source, we have to earch with current kw
 							Id id;
-							if (find(ito->m_method_order.begin(), ito->m_method_order.end(), "source")==ito->m_method_order.end()) {
-								id=Element3D::getIdfromIdFormat( IdFormat(kw, eid));
+							set<string> kwsource;
+							if (find(ito->m_method_order.begin(), ito->m_method_order.end(), "source")==ito->m_method_order.end())
+								kwsource = p->m_mesh.m_kw_elem1d;
+							else
+								kwsource = ito->m_method_input.at( "source");
+							for (vector<Id>::const_iterator iti=eid.begin(); iti!=eid.end(); ++iti) {
+								for(set<string>::const_iterator it=kwsource.begin(); it!=kwsource.end(); ++it) {
+									if (Element1D::isRegisteredIdFormat(IdFormat(*it, *iti))) {
+										id=Element1D::getIdfromIdFormat( IdFormat(*it, *iti));
+										break;
+									}
+								}
+								curgroup->addInGroup( id);
 							}
-							else {
-
-							}
-							curgroup->addInGroup( id);
 							femodel->set( curgroup);
 						}
 					}
@@ -385,7 +456,7 @@ namespace piper {
 					for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
 						if (*itm =="setGroupId") {
 							set<string> curinput = ito->m_method_input.at(*itm) ;
-							Id gid = localvar[*curinput.begin()]->get<Id>(0);
+							Id gid = localvar.getVar( *curinput.begin())->get<Id>(0);
 							Id id = GroupElements2D::getIdfromIdFormat( IdFormat(kw, gid)) ;
 							curgroup=femodel->get<GroupElements2D>( id);
 							if (curgroup==nullptr) {								
@@ -398,22 +469,24 @@ namespace piper {
 						}
 						else if (*itm =="AddInGroup") {
 							set<string> curinput = ito->m_method_input.at(*itm) ;
-							Id eid = localvar[*curinput.begin()]->get<Id>(0);
+							vector<Id> eid = localvar.getVar( *curinput.begin())->get<Id>();
 							// get corresponding piper Id
 							//if source source, we have to earch with curre kw associate with element type
 							Id id;
-							if (find(ito->m_method_order.begin(), ito->m_method_order.end(), "source")==ito->m_method_order.end()) {
-								for(vector<string>::const_iterator it=p->m_kw_elem2d.begin(); it!=p->m_kw_elem2d.end(); ++it) {
-									if (Element2D::isRegisteredIdFormat(IdFormat(*it, eid))) {
-										id=Element2D::getIdfromIdFormat( IdFormat(*it, eid));
+							set<string> kwsource;
+							if (find(ito->m_method_order.begin(), ito->m_method_order.end(), "source")==ito->m_method_order.end())
+								kwsource = p->m_mesh.m_kw_elem2d;
+							else
+								kwsource = ito->m_method_input.at( "source");
+							for (vector<Id>::const_iterator iti=eid.begin(); iti!=eid.end(); ++iti) {
+								for(set<string>::const_iterator it=kwsource.begin(); it!=kwsource.end(); ++it) {
+									if (Element2D::isRegisteredIdFormat(IdFormat(*it, *iti))) {
+										id=Element2D::getIdfromIdFormat( IdFormat(*it, *iti));
 										break;
 									}
 								}
+								curgroup->addInGroup( id);
 							}
-							else {
-
-							}
-							curgroup->addInGroup( id);
 							femodel->set( curgroup);
 						}
 					}
@@ -424,7 +497,7 @@ namespace piper {
 					for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
 						if (*itm =="setGroupId") {
 							set<string> curinput = ito->m_method_input.at(*itm) ;
-							Id gid = localvar[*curinput.begin()]->get<Id>(0);
+							Id gid = localvar.getVar( *curinput.begin())->get<Id>(0);
 							Id id = GroupElements3D::getIdfromIdFormat( IdFormat(kw, gid)) ;
 							curgroup=femodel->get<GroupElements3D>( id);
 							if (curgroup==nullptr) {								
@@ -437,17 +510,24 @@ namespace piper {
 						}
 						else if (*itm =="AddInGroup") {
 							set<string> curinput = ito->m_method_input.at(*itm) ;
-							Id eid = localvar[*curinput.begin()]->get<Id>(0);
+							vector<Id> eid = localvar.getVar( *curinput.begin())->get<Id>();
 							// get corresponding piper Id
 							//if source source, we have to earch with current kw
 							Id id;
-							if (find(ito->m_method_order.begin(), ito->m_method_order.end(), "source")==ito->m_method_order.end()) {
-								id=Element3D::getIdfromIdFormat( IdFormat(kw, eid));
+							set<string> kwsource;
+							if (find(ito->m_method_order.begin(), ito->m_method_order.end(), "source")==ito->m_method_order.end())
+								kwsource = p->m_mesh.m_kw_elem3d;
+							else
+								kwsource = ito->m_method_input.at( "source");
+							for (vector<Id>::const_iterator iti=eid.begin(); iti!=eid.end(); ++iti) {
+								for(set<string>::const_iterator it=kwsource.begin(); it!=kwsource.end(); ++it) {
+									if (Element3D::isRegisteredIdFormat(IdFormat(*it, *iti))) {
+										id=Element3D::getIdfromIdFormat( IdFormat(*it, *iti));
+										break;
+									}
+								}
+								curgroup->addInGroup( id);
 							}
-							else {
-
-							}
-							curgroup->addInGroup( id);
 							femodel->set( curgroup);
 						}
 					}
@@ -459,9 +539,9 @@ namespace piper {
 		}
 
 		ParseAction::~ParseAction() {
-			//for(vector<ParsingRule*>::iterator it=m_rule.begin(); it!=m_rule.end(); ++it) {
-			//	delete *it;
-			//}
+			for(vector<ParsingRule*>::iterator it=m_rule.begin(); it!=m_rule.end(); ++it) {
+				delete *it;
+			}
 			m_rule.clear();
 		}
 
@@ -472,8 +552,7 @@ namespace piper {
 			this->m_endblock = other.m_endblock;
 			//
 			for (vector<ParsingRule*>::const_iterator it=other.m_rule.begin(); it!=other.m_rule.end(); ++it) {
-				//this->m_rule.push_back( new ParsingRule( *(*it)));
-				this->m_rule.push_back( *it);
+				addParsingRule( (*it)->Clone());
 			}
 			this->m_object = other.m_object;
 		}
@@ -486,13 +565,17 @@ namespace piper {
 				this->m_endblock = other.m_endblock;
 				//
 				for (vector<ParsingRule*>::const_iterator it=other.m_rule.begin(); it!=other.m_rule.end(); ++it) {
-					//this->m_rule.push_back( new ParsingRule( *(*it)));
-					this->m_rule.push_back( *it);
+					addParsingRule( (*it)->Clone());
 				}
 				this->m_object = other.m_object;
 			}
 			return *this;
 		}
+
+		void ParseAction::addParsingRule( ParsingRule* pr) {
+			m_rule.push_back( pr);
+		}
+
 
 		void ParseAction::parseXml(tinyxml2::XMLElement* element) {
 			while (element!=nullptr) {
@@ -500,11 +583,13 @@ namespace piper {
 				if (cur== "ParsingRule") {
 					ParsingRuleLine* pr=new ParsingRuleLine();
 					pr->parseXml( element);
-					this->m_rule.push_back( pr);
+					addParsingRule( pr);
+					//this->m_rule.push_back( pr);
 				}
 				else if (cur== "SkipLine") {
 					ParsingRuleSKip* pr=new ParsingRuleSKip();
-					this->m_rule.push_back( pr);
+					addParsingRule( pr);
+					//this->m_rule.push_back( pr);
 				}
 				else if (cur== "ParsingBlockEndBlock") {
 					if (element->Attribute("endblock")) {
@@ -521,7 +606,9 @@ namespace piper {
 				else {
 					string object;
 					if (cur == "Group") {//need to get group type
-						if (element->Attribute("type","Element1D"))
+						if (element->Attribute("type","Node"))
+							object =  "GroupNode";
+						else if (element->Attribute("type","Element1D"))
 							object =  "GroupElements1D";
 						else if (element->Attribute("type","Element2D"))
 							object =  "GroupElements2D";
@@ -563,7 +650,7 @@ namespace piper {
 				return false;
 		}
 
-		bool ParsingRuleLine::applyRule( Parser* p,  map<string, VarBase*>& localvar, string end) const {
+		bool ParsingRuleLine::applyRule( Parser* p,  localVar& localvar, string end) const {
 			// apply the offsetline
 			for (int n=0; n<m_offsetline; n++) 
 				p->nextlineSkip();
@@ -579,7 +666,7 @@ namespace piper {
 			}
 		}
 
-		bool ParsingRuleSKip::applyRule(  Parser* p,  std::map<std::string, VarBase*>& localvar, string end) const {
+		bool ParsingRuleSKip::applyRule(  Parser* p,  localVar& localvar, string end) const {
 			p->nextlineSkip();
 			return true;
 		}
@@ -610,33 +697,62 @@ namespace piper {
 		}
 
 
-		void catchParameterValue( const ParseLine& pl, std::stringstream& ss, std::map<std::string, VarBase*>& local) {
+		void catchParameterValue( const ParseLine& pl, std::stringstream& ss, localVar& local) {
 
 			if (pl.length()>0) // fiexed format
 				if (pl.type()=="UIpos") {
 					Var<unsigned int>* curvar = new Var<unsigned int>();
 					catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
-					local[pl.var()] = curvar;
+					// keep only vaue > 0
+					Var<unsigned int>* curvarok = new Var<unsigned int>();
+					for(size_t n=0; n<curvar->getSize(); n++) {
+						if (curvar->get(n)>0)
+							curvarok->setValue( curvar->get(n));
+					}
+					delete curvar;
+					local.setVar( pl.var(), curvarok);
 				}
 				else if (pl.type()=="UI") {
 					Var<unsigned int>* curvar = new Var<unsigned int>();
 					catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
-					local[pl.var()] = curvar;
+					local.setVar( pl.var(), curvar);
 				}
 				else if (pl.type()=="F") {
 					Var<double>* curvar = new Var<double>();
 					catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
-					local[pl.var()] = curvar;
+					local.setVar( pl.var(), curvar);
 				}
 				else if (pl.type()=="C") {
 					Var<string>* curvar = new Var<string>();
 					catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
-					local[pl.var()] = curvar;
+					local.setVar( pl.var(), curvar);
 				}
 				else {
 					//TODO: separator format
 				}
 		}
 
+		localVar::~localVar() {
+			clear();
+		}
+		VarBase* localVar::getVar( const std::string varname) {
+			if (map_localvar.find( varname) != map_localvar.end())
+				return map_localvar[varname];
+			else
+				return nullptr;
+		}
+
+		void localVar::setVar( const std::string varname, VarBase* value) {
+			if (map_localvar.find( varname) == map_localvar.end()) {
+				delete map_localvar[varname];
+			}
+			map_localvar[varname] = value;
+		}
+
+		void localVar::clear() {
+			for (map<string, VarBase*>::iterator it=map_localvar.begin(); it!=map_localvar.end(); ++it) 
+				delete it->second;
+			map_localvar.clear();
+		}
 	}
 }

@@ -202,18 +202,39 @@ namespace piper {
 			//TODO: verify if filename if exist is done in context
 			Parser* p = new Parser(filerules);
 
+
+			// first: try to parse only mesh
+			Parser::OPTION option=Parser::OPTION::MESH_ONLY;
 			stack<string> incfile;
 			vector<string> incfilecur;
 			//this->parse( filename);
-			incfilecur = p->parsefile(this, filename);
+			incfilecur = p->parsefile(this, filename, option);
 			for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 				incfile.push( *itv);
 			while (incfile.size() > 0) {
 				std::string curfile=incfile.top();
 				incfile.pop();
-				incfilecur = p->parsefile(this, curfile);
+				incfilecur = p->parsefile(this, curfile, option);
 				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 					incfile.push( *itv);
+			}
+
+			if (whole) {
+				// first: try to parse only mesh
+				option=Parser::OPTION::DECLA_ONLY;
+				stack<string> incfile;
+				vector<string> incfilecur;
+				//this->parse( filename);
+				incfilecur = p->parsefile(this, filename, option);
+				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
+					incfile.push( *itv);
+				while (incfile.size() > 0) {
+					std::string curfile=incfile.top();
+					incfile.pop();
+					incfilecur = p->parsefile(this, curfile, option);
+					for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
+						incfile.push( *itv);
+				}
 			}
 			delete p;
 
