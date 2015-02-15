@@ -10,7 +10,6 @@
 TEST(read,FEModel_test) {
 	// TEST with dedicated LSDyna Parser
 	std::string modelfile="data/model_01.dyn";
-	//std::string modelfile="F:/Users/Wan/DevCpp/01-PIPER/piper/piper/src/lib/hbm/test/data/model_01.dyn";
 	piper::hbm::FEModel m;
 	m.readMesh( piper::hbm::FE_FORMAT::LS_DYNA, modelfile, true);
 
@@ -76,12 +75,9 @@ TEST(read,FEModel_test) {
 
 
 TEST(parse,FEModel_test) {
-//void main() {
 	// TEST with "universal parser"
-	//std::string modelfile="data/model_01.dyn";
-	//std::string  rulefile = "data/Parsingrules_LSDyna_Fixed.xml";
-	std::string rulefile="F:/Users/Wan/DevCpp/01-PIPER/piper/piper/src/lib/hbm/test/data/Parsingrules_LSDyna_Fixed.xml";
-	std::string modelfile="F:/Users/Wan/DevCpp/01-PIPER/piper/piper/src/lib/hbm/test/data/model_01.dyn";
+	std::string modelfile="data/model_01.dyn";
+	std::string  rulefile = "data/Parsingrules_LSDyna_Fixed.xml";
 	piper::hbm::FEModel m;
 	m.parseMesh( rulefile, modelfile, true);
 
