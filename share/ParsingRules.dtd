@@ -1,0 +1,164 @@
+<!-- ************************************* -->
+<!-- formatinformation -->
+<!-- ************************************* -->
+<!ELEMENT formatInformation (comment,include?)>
+<!ELEMENT comment (#PCDATA)>
+<!ELEMENT include (#PCDATA)>
+
+
+<!-- ************************************* -->
+<!-- mesh -->
+<!-- ************************************* -->
+<!ELEMENT mesh (component,elementOrdering?)>
+<!ELEMENT component (componentNode,componentElement1D*,componentElement2D*,componentElement3D*)>
+<!ELEMENT componentNode (#PCDATA)>
+<!ELEMENT componentElement1D (#PCDATA)>
+<!ELEMENT componentElement2D (#PCDATA)>
+<!ELEMENT componentElement3D (#PCDATA)>
+<!ELEMENT elementOrdering (hexa?,penta?,pyra?,tetra?,quad?,tri?)>
+<!ELEMENT hexa (#PCDATA)>
+<!ELEMENT penta (#PCDATA)>
+<!ELEMENT pyra (#PCDATA)>
+<!ELEMENT tetra (#PCDATA)>
+<!ELEMENT quad (#PCDATA)>
+<!ELEMENT tri (#PCDATA)>
+
+<!-- ************************************* -->
+<!-- OBJECT -->
+<!-- ************************************* -->
+<!-- OBJECT ModelFile -->
+<!ELEMENT ObjectModelFile (setFile)>
+<!ELEMENT setFile (#PCDATA)>
+
+
+
+<!-- OBJECT Node -->
+<!ENTITY % MethodeNode '(setNodeId,setCoord)'>
+<!ELEMENT Node (%MethodeNode;)>
+<!ELEMENT setNodeId (#PCDATA)> <!-- create and make current if not exist of only make current -->
+<!ELEMENT setCoord (#PCDATA)>
+
+
+<!-- OBJECT Element_1D -->
+<!ENTITY % MethodeElement1D '(setElemId,setElemDef?)'>
+<!ELEMENT Element1D (%MethodeElement1D;)>
+<!ELEMENT setElemId (#PCDATA)> <!-- create and make current if not exist of only make current -->
+<!ELEMENT setElemDef (#PCDATA)>
+
+<!-- OBJECT Element_2D -->
+<!ENTITY % MethodeElement2D '(setElemId,setElemDef?)'>
+<!ELEMENT Element2D (%MethodeElement2D;)>
+
+
+
+
+<!-- OBJECT Element_3D -->
+<!ENTITY % MethodeElement3D '(setElemId,setElemDef?)'>
+<!ELEMENT Element3D (%MethodeElement3D;)> <!-- create and make current if not exist of only make current -->
+
+
+<!-- OBJECT Group -->
+<!ENTITY % typeGroup 'type (Node|Element1D|Element2D|Element3D|Group) #REQUIRED'>
+<!ENTITY % MethodeGroup '(source*,setGroupId,AddInGroup?)'>
+<!ELEMENT Group (%MethodeGroup;)>
+<!ATTLIST Group %typeGroup;>
+<!ELEMENT setGroupId (#PCDATA)> <!-- create and make current if not exist of only make current -->
+<!ELEMENT AddInGroup (#PCDATA)>
+<!ELEMENT source (#PCDATA)>
+
+
+<!-- ObjectCreator -->
+<!ENTITY % ObjectCreator '(ObjectModelFile*|Node*|Element3D*|Element2D*|Element1D*|Group*)*'>
+
+
+
+<!-- ************************************* -->
+<!-- PARSING -->
+<!-- ************************************* -->
+<!-- Parameter for function to catch a parameter in a line -->
+<!-- format:  Parameter type -->
+<!-- repeat:  the catching populate a vector if >1 -->
+<!-- length:  number of digit to catch or if = 0 the line have separator character, the one define in modelinformation -->
+<!-- offset:  offset to apply (digit or separator) from current position in the line before catching -->
+<!ENTITY % ParseLine.Parameter
+'format (UI | UIpos | F | C) #REQUIRED 
+repeat CDATA "1" 
+length CDATA "0" 
+offset CDATA "0"'> 
+<!-- function to catch 1 or N parameter in  a line -->
+<!ELEMENT ParseLine (#PCDATA)>
+<!ATTLIST ParseLine %ParseLine.Parameter;>
+
+<!-- Parameter for line positioning -->
+<!-- offsetline: number to line to skip before parsing the line -->
+<!-- number:     number of parameter to catch in line (can be deduced from call to ParseLine so can be delete surely) -->
+<!ENTITY % ParsingRule.Parameter
+'offsetline CDATA "1" 
+number CDATA "1"'>  
+<!-- function to parse a line -->
+<!ELEMENT ParsingRule (ParseLine+)> <!-- call 1 or more to function ParseLine -->
+<!ATTLIST ParsingRule %ParsingRule.Parameter;> 
+
+<!-- Utilities parsing -->
+<!ELEMENT SkipLine EMPTY> <!-- skip a line -->
+
+
+
+<!-- ************************************* -->
+<!-- REPEAT A SEQUENCE OF PARSING -->
+<!-- ************************************* -->
+<!-- ParsingBlock.parameter -->
+<!ENTITY % ParsingBlock.parameter ' '>
+<!-- ParsingBlockRepetition -->
+<!-- ParsingBlockRepetition.attribute -->
+<!ENTITY % ParsingBlockRepetition.attribute
+'repeat CDATA "1"'> 
+<!-- ParsingBlockRepetition -->
+<!ELEMENT ParsingBlockRepetition EMPTY>
+<!ATTLIST ParsingBlockRepetition %ParsingBlockRepetition.attribute;>
+
+<!-- ParsingBlockEndBlock -->
+<!-- ParsingBlockEndBlock.attribute -->
+<!ENTITY % ParsingBlockEndBlock.attribute
+'endblock CDATA "ANYC"'> <!-- default value, found any character in le line -->
+<!-- ParsingBlockEndBlock -->
+<!ELEMENT ParsingBlockEndBlock EMPTY>
+<!ATTLIST ParsingBlockEndBlock %ParsingBlockEndBlock.attribute;>
+
+<!-- ************************************* -->
+<!-- <rule> -->
+<!-- ************************************* -->
+
+<!ELEMENT rule ((ParsingBlockEndBlock|ParsingBlockRepetition)?, ((ParsingRule+,(%ObjectCreator;))+)?, SkipLine*) >
+
+
+<!-- ************************************* -->
+<!-- <parse> -->
+<!-- ************************************* -->
+<!-- autolink between a Group and declared Entity -->
+<!ELEMENT AutoLink (#PCDATA)>
+<!-- variable to link declared Entity and a Group -->
+<!ELEMENT LinkId (#PCDATA)>
+<!ENTITY % ParseCard
+'(keyword, LinkId?, AutoLink?, rule*)'>
+<!ELEMENT keyword (#PCDATA)>
+<!ELEMENT parse (%ParseCard;)*>
+
+
+
+
+<!-- ************************************* -->
+<!-- ROOT XML FILE -->
+<!-- ************************************* -->
+<!ELEMENT parsing (formatInformation,mesh?,parse*)>
+
+
+
+
+
+
+
+
+
+
+
