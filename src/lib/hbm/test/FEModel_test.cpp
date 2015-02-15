@@ -18,9 +18,9 @@ TEST(read,FEModel_test) {
 	ASSERT_TRUE(m.getNbElement2D() == 4);
 	ASSERT_TRUE(m.getNbElement1D() == 1);
 	ASSERT_TRUE(m.getNbGroupElements3D() == 1);
-	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( 1)->getSize() == 2);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( 1)->getSize() == 1);
 	ASSERT_TRUE(m.getNbGroupElements2D() == 1);
-	ASSERT_TRUE(m.get<piper::hbm::GroupElements2D>( 1)->getSize() == 4);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements2D>( 1)->getSize() == 3);
 	ASSERT_TRUE(m.getNbGroupElements1D() == 1);
 	ASSERT_TRUE(m.get<piper::hbm::GroupElements1D>( 1)->getSize() == 1);
 	ASSERT_TRUE(m.getNbGroupNode() == 1);
@@ -78,11 +78,19 @@ TEST(parse,FEModel_test) {
 	// TEST with "universal parser"
 	std::string modelfile="data/model_01.dyn";
 	std::string  rulefile = "data/Parsingrules_LSDyna_Fixed.xml";
-	piper::hbm::FEModel model;
-	model.parseMesh( rulefile, modelfile, true);
+	piper::hbm::FEModel m;
+	m.parseMesh( rulefile, modelfile, true);
 
-	ASSERT_TRUE(model.getNbNode() == 21);
-	ASSERT_TRUE(model.getNbElement3D() == 2);
-	ASSERT_TRUE(model.getNbElement2D() == 4);
-	ASSERT_TRUE(model.getNbElement1D() == 1);
+	ASSERT_TRUE(m.getNbNode() == 21);
+	ASSERT_TRUE(m.getNbElement3D() == 2);
+	ASSERT_TRUE(m.getNbElement2D() == 4);
+	ASSERT_TRUE(m.getNbElement1D() == 1);
+	ASSERT_TRUE(m.getNbGroupElements3D() == 1);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( 1)->getSize() == 2);
+	ASSERT_TRUE(m.getNbGroupElements2D() == 1);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements2D>( 1)->getSize() == 4);
+	ASSERT_TRUE(m.getNbGroupElements1D() == 1);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements1D>( 1)->getSize() == 1);
+	ASSERT_TRUE(m.getNbGroupNode() == 1);
+	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( 1)->getSize() == 10);
 }
