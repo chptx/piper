@@ -191,13 +191,33 @@ namespace piper {
 			//
 			std::string m_keyword;
 			std::vector<ParseAction> m_action;
-			//std::vector<Object> m_object;
-
-			
+			//std::vector<Object> m_object;			
 		};
 
 
 		void clearLocalVar( std::map<std::string, VarBase*>& localvar);
+
+
+
+		class Association {
+			
+		public:
+			enum TYPE {ENTITY, FRAME, JOINT, CONTACT};
+
+			Association(TYPE vtype, const std::string& vkw): type(vtype), kw(vkw), m_auto(false) {}
+
+			void setAuto() {m_auto=true;}
+			void setId(const std::set<Id>& id);
+
+			TYPE type;
+			std::string kw;
+
+		private:
+			bool m_auto; //for auto association with a dictionnaire
+			std::set<Id> m_id;
+		};
+
+
 
 		class Parser {
 			typedef std::map<std::string, KeywordParser> KeywordParserCont;
@@ -234,13 +254,16 @@ namespace piper {
 				std::string inckw;
 			};
 			formatInfo formatinfo;
+
+			bool hasAssociation(const std::string& kw) const;
+
 		private:
 			std::string m_parserPath;
 			std::string m_parserfile;
 			//map to store rules for each keyword
 			KeywordParserCont m_keywordrules;
 			std::set<std::string> keywordlist;
-
+			std::map<std::string, std::vector<Association>> m_ass;
 
 			//parser utilities
 			std::ifstream* m_stream;
@@ -250,9 +273,6 @@ namespace piper {
 
 
 		};
-
-
-
 
 		void catchParameterValue( const ParseLine& pl, std::stringstream& ss, localVar& local);
 

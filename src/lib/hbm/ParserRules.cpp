@@ -13,7 +13,15 @@ using namespace std;
 namespace piper {
 	namespace hbm {
 
+		void Association::setId(const std::set<Id>& id) {
+			m_id=id;
+		}
 
+
+		bool Parser::hasAssociation(const std::string& kw) const {
+			return !(m_ass.find( kw) == m_ass.end());
+
+		}
 		bool Parser::addKeywordParser( const KeywordParser kp) {
 			if ( m_keywordrules.find(kp.getKeyword()) == m_keywordrules.end() ) {
 				m_keywordrules[kp.getKeyword()] = kp;
