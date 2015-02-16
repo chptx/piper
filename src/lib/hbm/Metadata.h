@@ -67,6 +67,10 @@ private:
 
     void read(std::string file);
     void updateModelPath(std::string const& file);
+    /**
+     * @return @param path if @param path is absolute, or compose modelPath() with @param path if it is relative
+     */
+    std::string absolutePath(std::string const& path) const;
 
     std::string m_modelPath;
     std::string m_source;

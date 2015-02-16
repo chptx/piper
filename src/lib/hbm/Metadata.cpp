@@ -68,9 +68,7 @@ std::string const& Metadata::modelPath() const
 
 std::string Metadata::sourcePath() const
 {
-    boost::filesystem::path path(m_modelPath);
-    path /= m_source;
-    return  path.string();
+    return absolutePath(m_source);
 }
 
 FE_FORMAT Metadata::sourceFormat() const
@@ -80,7 +78,7 @@ FE_FORMAT Metadata::sourceFormat() const
 
 std::string Metadata::meshPath() const
 {
-    return m_modelPath + "/" + m_mesh;
+    return absolutePath(m_mesh);
 }
 
 bool Metadata::addEntity(Entity const& entity)
@@ -104,6 +102,18 @@ void Metadata::updateModelPath(std::string const& file)
 {
     boost::filesystem::path filePath(file);
     m_modelPath = boost::filesystem::absolute(filePath.parent_path()).string();
+}
+
+std::string Metadata::absolutePath(std::string const& p) const
+{
+    boost::filesystem::path path(p);
+    if (path.is_absolute())
+        return p;
+    else {
+        boost::filesystem::path absolutePath(m_modelPath);
+        absolutePath /= path;
+        return  absolutePath.string();
+    }
 }
 
 void Metadata::read(std::string file)
