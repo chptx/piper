@@ -39,8 +39,9 @@ namespace piper {
 			}
 		};
 
+		class GroupId {};
 
-		class GroupNode: public Group<Node>, public IdGenerator<GroupNode> {
+		class GroupNode: public Group<Node>, public IdGenerator<GroupId> {
 		public:
 			GroupNode() {}
 			// ------------- interface --------------
@@ -49,7 +50,7 @@ namespace piper {
 			virtual void read(IReader * reader, FEModel* mesh);
 		};
 
-		class GroupElements1D: public Group<Element1D>, public IdGenerator<GroupElements1D> {
+		class GroupElements1D: public Group<Element1D>, public IdGenerator<GroupId> {
 		public:
 			GroupElements1D() {}
 			// ------------- interface --------------
@@ -59,7 +60,7 @@ namespace piper {
 		};
 
 
-		class GroupElements2D: public Group<Element2D>, public IdGenerator<GroupElements2D> {
+		class GroupElements2D: public Group<Element2D>, public IdGenerator<GroupId> {
 		public:
 			GroupElements2D() {}
 			// ------------- interface --------------
@@ -70,7 +71,7 @@ namespace piper {
 
 
 		
-		class GroupElements3D: public Group<Element3D>, public IdGenerator<GroupElements3D> {
+		class GroupElements3D: public Group<Element3D>, public IdGenerator<GroupId> {
 		public:
 			GroupElements3D() {}
 			// ------------- interface --------------
