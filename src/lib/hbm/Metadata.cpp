@@ -78,8 +78,8 @@ std::string Metadata::sourcePath() const
 
 std::string Metadata::rulePath() const
 {
-    boost::filesystem::path path(m_rules);
-    path /= m_source;
+    boost::filesystem::path path(m_modelPath);
+    path /= m_rules;
     return  path.string();
 }
 
