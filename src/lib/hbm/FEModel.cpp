@@ -183,6 +183,7 @@ namespace piper {
 			m_gelem3d.clear();
 			m_gelem2d.clear();
 			m_gelem1d.clear();
+			m_ggroup.clear();
 			m_nodes.clear();
 		}
 
