@@ -2,6 +2,7 @@
 <!-- formatinformation -->
 <!-- ************************************* -->
 <!ELEMENT formatInformation (comment,include?)>
+<!ATTLIST formatInformation format CDATA #REQUIRED>
 <!ELEMENT comment (#PCDATA)>
 <!ELEMENT include (#PCDATA)>
 

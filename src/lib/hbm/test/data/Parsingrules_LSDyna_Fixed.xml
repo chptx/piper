@@ -3,7 +3,7 @@
 <parsing>
 
 
-	<formatInformation>
+	<formatInformation format="LSDyna">
 		<comment>$</comment>
 		<include>*INCLUDE</include>
 	</formatInformation>
