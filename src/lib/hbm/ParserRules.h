@@ -53,8 +53,10 @@ namespace piper {
 			size_t getSize() const {return m_var.size();}
 
 
-			friend std::istream& operator>> <>(std::istream& is, Var<T>* obj);
-			friend std::ostream& operator<< <>(std::ostream& is, const Var<T>* obj);
+            template <typename TT>
+            friend std::istream& operator>> (std::istream& is, Var<TT>* obj);
+            template <typename TT>
+            friend std::ostream& operator<< (std::ostream& is, const Var<TT>* obj);
 
 		private:
 			std::vector<T> m_var;
