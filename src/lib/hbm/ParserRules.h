@@ -268,7 +268,7 @@ namespace piper {
 			FixedWidth(T content, int size) : content(content), size(size) {}
 			template<typename charT, typename traits>
 			friend std::basic_istream<charT, traits>& operator >>(std::basic_istream<charT, traits>& in, FixedWidth<T> x) {
-				streamsize dig=x.size+1;
+                std::streamsize dig=x.size+1;
 				char c[250];
 				in.get( c, dig);
 				std::basic_stringstream<charT, traits> os(c);
