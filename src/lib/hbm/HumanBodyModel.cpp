@@ -46,7 +46,7 @@ void HumanBodyModel::readSourceFEM()
 void HumanBodyModel::parseSourceFEM()
 {
     m_fem.clear();
-	m_fem.parseMesh( m_metadata.rulePath(), m_metadata.sourcePath(), true);
+	m_fem.parseMesh( m_metadata);
 }
 
 void HumanBodyModel::write(std::string const& file)

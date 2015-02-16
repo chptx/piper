@@ -31,7 +31,7 @@ public:
     Metadata(FE_FORMAT sourceFormat, std::string const& sourceModelFile);
 
     /**
-     * Construct an empty Metadata object which references to sourceModel
+     * Construct an empty Metadata object which references to sourceModel and rule file
      */
     Metadata(std::string const& rulesFile, std::string const& sourceModelFile);
 

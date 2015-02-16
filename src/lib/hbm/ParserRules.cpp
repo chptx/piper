@@ -43,9 +43,10 @@ namespace piper {
 			m_parserfile= modelFilePath.filename().string();
 
 			//get formatinformation
-			m_formatinfo.m_commcar = model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("comment")->GetText();
+			formatinfo.format= model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->Attribute("format");
+			formatinfo.commcar = model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("comment")->GetText();
 			if (model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("include")!=nullptr)
-				m_formatinfo.m_inckw = model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("include")->GetText();
+				formatinfo.inckw = model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("include")->GetText();
 
 			//Get Mesh Association
 			m_mesh.hasmesh=false;
@@ -89,7 +90,7 @@ namespace piper {
 		vector<string> Parser::parsefile(  FEModel* femodel, const std::string filename, OPTION option) {
 			// get keyword to parser regarding option
 			keywordlist.clear();
-			keywordlist.insert( m_formatinfo.m_inckw);
+			keywordlist.insert( formatinfo.inckw);
 			if (option==OPTION::MESH_ONLY) {
 				keywordlist.insert(m_mesh.m_kw_node.begin(), m_mesh.m_kw_node.end()); 
 				keywordlist.insert(m_mesh.m_kw_elem1d.begin(), m_mesh.m_kw_elem1d.end()); 
@@ -153,7 +154,7 @@ namespace piper {
 
 
 		void Parser::nextlineSkip() {
-			getline_skipcomments(*m_stream, m_line, m_formatinfo.m_commcar);
+			getline_skipcomments(*m_stream, m_line, formatinfo.commcar);
 		}
 
 		bool Parser::isRequestedkeyword() {

@@ -22,7 +22,7 @@
 #include "Element.h"
 #include "Group.h"
 #include "IReader.h"
-
+#include "ParserRules.h"
 
 #include "InitRegistration.h"
 
@@ -30,6 +30,7 @@ namespace piper {
 	namespace hbm {
 		class ModelWriter;
 		class ModelReader;
+		class Metadata;
         enum class FE_FORMAT{UNDEFINED=0,LS_DYNA,SIZE}; // SIZE must be the last element
 
         const std::array<std::string,2> FE_FORMAT_str={"undefined", "lsdyna"};
@@ -175,7 +176,8 @@ namespace piper {
             /// clear the model: nodes, elements,...
             void clear();
 			void readMesh(FE_FORMAT format, const std::string filename, bool whole=true);
-			void parseMesh(const std::string& filerules, const std::string filename, bool whole=true);
+			void parseMesh( Metadata& metadata);
+			void parse( Parser& p, const std::string filename, bool whole=true);
 			virtual void printSummary() const;
 			virtual void convMeshDef( std::map<Id,Id>& map_id);
 		};

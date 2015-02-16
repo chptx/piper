@@ -229,10 +229,11 @@ namespace piper {
 			mesh m_mesh;
 
 			struct formatInfo {
-				std::string m_commcar;
-				std::string m_inckw;
+				std::string format;
+				std::string commcar;
+				std::string inckw;
 			};
-			formatInfo m_formatinfo;
+			formatInfo formatinfo;
 		private:
 			std::string m_parserPath;
 			std::string m_parserfile;

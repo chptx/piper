@@ -79,7 +79,9 @@ TEST(parse,FEModel_test) {
 	std::string modelfile="data/model_01.dyn";
 	std::string  rulefile = "data/Parsingrules_LSDyna_Fixed.xml";
 	piper::hbm::FEModel m;
-	m.parseMesh( rulefile, modelfile, true);
+	piper::hbm::Parser p( rulefile);
+
+	m.parse( p, modelfile, true);
 
 	ASSERT_TRUE(m.getNbNode() == 21);
 	ASSERT_TRUE(m.getNbElement3D() == 2);
