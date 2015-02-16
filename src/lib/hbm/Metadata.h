@@ -31,6 +31,11 @@ public:
     Metadata(FE_FORMAT sourceFormat, std::string const& sourceModelFile);
 
     /**
+     * Construct an empty Metadata object which references to sourceModel
+     */
+    Metadata(std::string const& rulesFile, std::string const& sourceModelFile);
+
+    /**
      * Construct a Metadata object from the modelFile
      */
     Metadata(std::string const& modelFile);
@@ -48,6 +53,7 @@ public:
      * @return absolute path to the source model
      */
     std::string sourcePath() const;
+	std::string rulePath() const;
     FE_FORMAT sourceFormat() const;
 
     /**
@@ -75,6 +81,7 @@ private:
     std::string m_modelPath;
     std::string m_source;
     std::string m_mesh;
+	std::string m_rules;
     FE_FORMAT m_sourceFormat;
     LandmarkCont m_landmarks;
     InteractionControlPointCont m_controlPoints;

@@ -9,6 +9,12 @@ HumanBodyModel::HumanBodyModel(FE_FORMAT sourceFormat, std::string const& source
     readSourceFEM();
 }
 
+HumanBodyModel::HumanBodyModel(std::string const& rulesFile, std::string const& sourceModelFile)
+    : m_metadata(rulesFile, sourceModelFile)
+{
+    parseSourceFEM();
+}
+
 HumanBodyModel::HumanBodyModel(std::string const& file)
     : m_metadata(file)
 {
@@ -35,6 +41,12 @@ void HumanBodyModel::readSourceFEM()
 {
     m_fem.clear();
     m_fem.readMesh( m_metadata.sourceFormat(), m_metadata.sourcePath(), true);
+}
+
+void HumanBodyModel::parseSourceFEM()
+{
+    m_fem.clear();
+	m_fem.parseMesh( m_metadata.rulePath(), m_metadata.sourcePath(), true);
 }
 
 void HumanBodyModel::write(std::string const& file)

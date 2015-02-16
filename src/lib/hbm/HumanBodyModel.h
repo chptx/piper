@@ -20,7 +20,11 @@ public:
     /// Create a new model from the given source model
     HumanBodyModel(FE_FORMAT sourceFormat, std::string const& sourceModelFile);
 
-    /// Open an existing model
+    /// Create a new model from the given source model and file with rules for parsing
+    HumanBodyModel(std::string const& rulesFile, std::string const& sourceModelFile);
+	
+	
+	/// Open an existing model
     HumanBodyModel(std::string const& file);
 
     Metadata& metadata();
@@ -31,6 +35,9 @@ public:
 
     /// read the source model stored in the vendor file
     void readSourceFEM();
+
+	/// read the source model stored in the vendor file with rules described by user
+    void parseSourceFEM();
 
     /// write the current model to @param file
     void write(std::string const& file);

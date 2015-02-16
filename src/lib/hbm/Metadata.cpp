@@ -56,6 +56,11 @@ Metadata::Metadata(FE_FORMAT sourceFormat, std::string const& sourceModelFile)
     , m_source(sourceModelFile)
 {}
 
+Metadata::Metadata(std::string const& rulesFile, std::string const& sourceModelFile)
+    : m_rules(rulesFile)
+    , m_source(sourceModelFile)
+{}
+
 Metadata::Metadata(std::string const& modelFile)
 {
     read(modelFile);
@@ -69,6 +74,13 @@ std::string const& Metadata::modelPath() const
 std::string Metadata::sourcePath() const
 {
     return absolutePath(m_source);
+}
+
+std::string Metadata::rulePath() const
+{
+    boost::filesystem::path path(m_rules);
+    path /= m_source;
+    return  path.string();
 }
 
 FE_FORMAT Metadata::sourceFormat() const
