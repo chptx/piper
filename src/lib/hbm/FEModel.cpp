@@ -205,6 +205,7 @@ namespace piper {
 			std::string format=p.formatinfo.format; //TODO set in metadata but it is no longer a FE_FORMAT do it when switch to universal parser!!!
 
 
+
 		}
 
 		void FEModel::parse(Parser& p, const std::string filename, bool whole) {
