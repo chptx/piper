@@ -96,11 +96,12 @@ namespace piper {
 				keywordlist.insert(m_mesh.m_kw_elem2d.begin(), m_mesh.m_kw_elem2d.end()); 
 				keywordlist.insert(m_mesh.m_kw_elem3d.begin(), m_mesh.m_kw_elem3d.end()); 
 			}
-			else if (option==OPTION::DECLA_ONLY) {
+			else if (option==OPTION::DECLA_ONLY) { // TODO: here emulate file with metadata in Vendorformat
 				keywordlist.insert("*SET_SOLID_TITLE");
 				keywordlist.insert("*SET_NODE_LIST_TITLE");
 				keywordlist.insert("*SET_BEAM_TITLE");
 				keywordlist.insert("*SET_SHELL_LIST_TITLE");
+				keywordlist.insert("*SET_PART_LIST_TITLE");
 			}
 
 			vector<string> incfiles;
@@ -533,6 +534,46 @@ namespace piper {
 					}
 				}
 
+				else if (ito->m_object == "GroupGroups") {
+					GroupGroups* curgroup;
+					for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
+						if (*itm =="setGroupId") {
+							set<string> curinput = ito->m_method_input.at(*itm) ;
+							Id gid = localvar.getVar( *curinput.begin())->get<Id>(0);
+							Id id = GroupGroups::getIdfromIdFormat( IdFormat(kw, gid)) ;
+							curgroup=femodel->get<GroupGroups>( id);
+							if (curgroup==nullptr) {								
+								curgroup=new GroupGroups();
+								curgroup->setId( id);
+								femodel->set( curgroup);
+								delete curgroup;
+								curgroup=femodel->get<GroupGroups>( id);
+							}
+						}
+						else if (*itm =="AddInGroup") {
+							set<string> curinput = ito->m_method_input.at(*itm) ;
+							vector<Id> eid = localvar.getVar( *curinput.begin())->get<Id>();
+							// get corresponding piper Id
+							//if source source, we have to earch with current kw
+							Id id;
+							set<string> kwsource;
+							if (find(ito->m_method_order.begin(), ito->m_method_order.end(), "source")==ito->m_method_order.end())
+								kwsource = p->m_mesh.m_kw_elem3d;
+							else
+								kwsource = ito->m_method_input.at( "source");
+							for (vector<Id>::const_iterator iti=eid.begin(); iti!=eid.end(); ++iti) {
+								for(set<string>::const_iterator it=kwsource.begin(); it!=kwsource.end(); ++it) {
+									if (GroupGroups::isRegisteredIdFormat(IdFormat(*it, *iti))) {
+										id=GroupGroups::getIdfromIdFormat( IdFormat(*it, *iti));
+										break;
+									}
+								}
+								curgroup->addInGroup( id);
+							}
+							femodel->set( curgroup);
+						}
+					}
+				}
 
 			}
 			return incfile;
@@ -615,7 +656,7 @@ namespace piper {
 						else if (element->Attribute("type","Element3D"))
 							object =  "GroupElements3D";
 						else if (element->Attribute("type","Group"))
-							object =  "GroupGroup";
+							object =  "GroupGroups";
 					}
 					else
 						object = cur;

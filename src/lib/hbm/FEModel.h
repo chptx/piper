@@ -74,6 +74,7 @@ namespace piper {
 			ContGroupElements3D m_gelem3d;
 			ContGroupElements2D m_gelem2d;
 			ContGroupElements1D m_gelem1d;
+			ContGroupGroups		m_ggroup;
 
 			// FE model that can be affected by piper process
 			Nodes m_nodes;
@@ -161,6 +162,9 @@ namespace piper {
 			// ------------- Utilities: GroupElements1D -------------
 			int getNbGroupElements1D() const {return m_gelem1d.getSize();}
 			const ContGroupElements1D* getGroupElements1D() const {return &m_gelem1d;}
+			// ------------- Utilities: GroupGroups -------------
+			int getNbGroupGroups() const {return m_ggroup.getSize();}
+			const ContGroupGroups* getGroupGroups() const {return &m_ggroup;}
 			// ------------- Utilities: GroupNode -------------
 			int getNbGroupNode() const {return m_gnodes.getSize();}
 			const ContGroupNodes* getGroupNodes() const {return &m_gnodes;}
@@ -185,7 +189,7 @@ namespace piper {
 		template< >	void FEModel::set<GroupElements1D>( const GroupElements1D* gelem);
 		template< >	void FEModel::set<GroupElements2D>( const GroupElements2D* gelem);
 		template< >	void FEModel::set<GroupElements3D>( const GroupElements3D* gelem);
-		
+		template< >	void FEModel::set<GroupGroups>( const GroupGroups* gelem);
 
 
         template< >	Node* FEModel::get<Node>( const Id& id);
@@ -197,6 +201,7 @@ namespace piper {
 		template< >	GroupElements1D* FEModel::get<GroupElements1D>( const Id& id);
 		template< >	GroupElements2D* FEModel::get<GroupElements2D>( const Id& id);
 		template< >	GroupElements3D* FEModel::get<GroupElements3D>( const Id& id);
+		template< >	GroupGroups* FEModel::get<GroupGroups>( const Id& id);
 
 	}
 }

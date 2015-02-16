@@ -289,7 +289,11 @@ namespace piper {
 				setComponent( &m_gelem3d, gelem);
 		}
 
-
+		template< >
+		void FEModel::set<GroupGroups>( const GroupGroups* ggroup) {
+			//if (m_gelem3d.isValidId( gelem->getId())) //if this not already declared
+				setComponent( &m_ggroup, ggroup);
+		}
 
 
 		template<>
@@ -344,7 +348,10 @@ namespace piper {
 			return m_gelem3d.getEntity( id);
 		}
 
-
+		template< >
+		GroupGroups* FEModel::get<GroupGroups>( const Id& id) {
+			return m_ggroup.getEntity( id);
+		}
 
 
 		void FEModel::writeModel(const std::string file) {

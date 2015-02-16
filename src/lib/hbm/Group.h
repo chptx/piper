@@ -80,6 +80,31 @@ namespace piper {
 			virtual void read(IReader * reader, FEModel* mesh);
 		};
 
+
+		class GroupGroups: public MeshComponentIdName<VId> , public IdGenerator<GroupId> {
+		public:
+			GroupGroups() {}
+			// ------------- Utilities -------------
+			std::vector<Id>* getContent() {
+				return MeshComponent<VId>::getDef();
+			}
+			const std::vector<Id>* getContent() const {
+				return MeshComponent<VId>::getDef();
+			}
+			void setContent( const std::vector<Id> def) {
+				MeshComponent<VId>::setDef( def);
+			}
+			void addInGroup( const Id& id) {
+				m_def.push_back( id);
+			}
+			// ------------- interface --------------
+			virtual void print() const;
+			virtual void set(FEModel* mesh);
+			virtual void read(IReader * reader, FEModel* mesh); //TO REMOVE when universal parser is available
+		};
+
+
+
 		class ContGroupNodes: public MeshComponentContainer<GroupNode> {
 		public:
 			ContGroupNodes(): MeshComponentContainer< GroupNode>( "GroupesNodes")  {}
@@ -105,7 +130,11 @@ namespace piper {
 		};
 
 
+		class ContGroupGroups : public MeshComponentContainer< GroupGroups> {
 
+		public:
+			ContGroupGroups(): MeshComponentContainer< GroupGroups>( "GroupGroups")  {};
+		};
 	}
 }
 #endif //GROUP_H

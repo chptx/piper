@@ -55,6 +55,20 @@ namespace piper {
 			MeshComponent< vector<Id>>::print( );
 		}
 
+		void GroupGroups::read(IReader* reader, FEModel* mesh) {
+
+		}
+
+
+		void GroupGroups::set(FEModel* mesh) {
+			mesh->set( this);
+		}
+
+		void GroupGroups::print() const {
+			cout << "GroupGroups ";
+			MeshComponent< vector<Id>>::print( );
+		}
+
 
 		void GroupNode::set(FEModel* mesh) {
 			mesh->set( this);
