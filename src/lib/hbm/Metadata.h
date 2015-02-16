@@ -43,9 +43,16 @@ public:
     void write(std::string const& file);
 
     std::string const& modelPath() const;
+
+    /**
+     * @return absolute path to the source model
+     */
     std::string sourcePath() const;
     FE_FORMAT sourceFormat() const;
 
+    /**
+     * @return absolute path to the mesh
+     */
     std::string meshPath() const;
 
     LandmarkCont const& landmarks() const;
