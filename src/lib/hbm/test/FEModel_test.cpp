@@ -75,28 +75,11 @@ TEST(read,FEModel_test) {
 
 
 TEST(parse,FEModel_test) {
-//void main() {
-	//std::string modelfile="C:/LAB/DATA/user/j001149/CppProject/PIPER/GIT_PIPER_PROJECT/piper3/piper/src/lib/hbm/test/data/model_01.dyn";
-	//std::string rulefile="C:/LAB/DATA/user/j001149/CppProject/PIPER/GIT_PIPER_PROJECT/piper3/piper/src/lib/hbm/test/data/Parsingrules_LSDyna_Fixed.xml";
-
 	// TEST with "universal parser"
 	std::string modelfile="data/model_01.dyn";
 	std::string  rulefile = "data/Parsingrules_LSDyna_Fixed.xml";
 	piper::hbm::FEModel m;
 	m.parseMesh( rulefile, modelfile, true);
-
-	//std::cout << m.getNbNode() << std::endl;
-	//std::cout << m.getNbElement3D() << std::endl;
-	//std::cout << m.getNbElement2D() << std::endl;
-	//std::cout << m.getNbElement1D() << std::endl;
-	//std::cout << m.getNbGroupElements3D() << std::endl;
-	//std::cout << m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->getListId()[0])->getSize() << std::endl;
-	//std::cout << m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->getListId()[1])->getSize() << std::endl;
-	//std::cout << m.getNbGroupElements2D() << std::endl;
-	//std::cout << m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D()->getListId()[0])->getSize() << std::endl;
-	//std::cout << m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D()->getListId()[1])->getSize() << std::endl;
-
-
 
 	ASSERT_TRUE(m.getNbNode() == 21);
 	ASSERT_TRUE(m.getNbElement3D() == 2);
