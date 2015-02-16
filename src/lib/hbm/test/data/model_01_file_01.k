@@ -232,7 +232,7 @@ $#                a1                  o1
 *SET_BEAM_TITLE
 group1D
 $#     sid
-         1
+        10
 $#      k1        k2        k3        k4        k5        k6        k7        k8
    7043463         0         0         0         0         0         0         0
 *SET_NODE_LIST_TITLE
@@ -245,7 +245,7 @@ $#    nid1      nid2      nid3      nid4      nid5      nid6      nid7      nid8
 *SET_SHELL_LIST_TITLE
 group2D
 $#     sid       da1       da2       da3       da4
-         1     0.000     0.000     0.000     0.000
+        11     0.000     0.000     0.000     0.000
 $#    eid1      eid2      eid3      eid4      eid5      eid6      eid7      eid8
    7000408   7000409   7000410         0         0         0         0         0
 *SET_SOLID_TITLE

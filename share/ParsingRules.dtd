@@ -24,6 +24,17 @@
 <!ELEMENT quad (#PCDATA)>
 <!ELEMENT tri (#PCDATA)>
 
+
+<!-- ************************************* -->
+<!-- association -->
+<!-- ************************************* -->
+<!ELEMENT association (entity*)>
+<!ELEMENT entity (keyword,id)>
+<!ATTLIST entity name CDATA #REQUIRED>
+<!ELEMENT keyword (#PCDATA)>
+<!ELEMENT id (#PCDATA)>
+
+
 <!-- ************************************* -->
 <!-- OBJECT -->
 <!-- ************************************* -->
@@ -142,7 +153,6 @@ number CDATA "1"'>
 <!ELEMENT LinkId (#PCDATA)>
 <!ENTITY % ParseCard
 '(keyword, LinkId?, AutoLink?, rule*)'>
-<!ELEMENT keyword (#PCDATA)>
 <!ELEMENT parse (%ParseCard;)*>
 
 
@@ -151,7 +161,7 @@ number CDATA "1"'>
 <!-- ************************************* -->
 <!-- ROOT XML FILE -->
 <!-- ************************************* -->
-<!ELEMENT parsing (formatInformation,mesh?,parse*)>
+<!ELEMENT parsing (formatInformation,mesh?,association,parse*)>
 
 
 

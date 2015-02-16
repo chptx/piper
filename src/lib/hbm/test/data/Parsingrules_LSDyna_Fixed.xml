@@ -22,6 +22,17 @@
 		</elementOrdering>		
 	</mesh>
 
+	<association>
+		<entity name="Entity_1">
+			<keyword>*SET_BEAM_TITLE</keyword>
+			<id>10</id>
+		</entity>	
+		<entity name="Entity_2">
+			<keyword>*SET_SHELL_LIST_TITLE</keyword>
+			<id>11</id>
+		</entity>
+	</association>
+
 
 	<!-- ***************************************************************************************************** -->
 	<!-- Rule to parse card -->
@@ -291,6 +302,6 @@
 			</Group>
 		</rule>
 	</parse>
-	
-	
+
+
 </parsing>
