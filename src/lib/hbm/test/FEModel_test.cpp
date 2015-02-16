@@ -27,7 +27,7 @@ TEST(read,FEModel_test) {
 	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[0])->getSize() == 10);
 
 	// 1 way to get nodes in a group
-	piper::hbm::Nodes nodes = m.getNodes( m.get<piper::hbm::GroupNode>( 1)) ;
+	piper::hbm::Nodes nodes = m.getNodes( m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[0])) ;
 	std::vector<unsigned int> vnid = nodes.getListId();
 	std::vector<std::vector<double>> vnode;
 	for(piper::hbm::Nodes::const_iterator ite=nodes.begin(); ite!=nodes.end(); ++ite) {
@@ -39,7 +39,7 @@ TEST(read,FEModel_test) {
 	}
 
 	// way to get elements in a group
-	piper::hbm::Elements3D elem3D = m.getElements3D( m.get<piper::hbm::GroupElements3D>( 1)) ;
+	piper::hbm::Elements3D elem3D = m.getElements3D( m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->getListId()[0])) ;
 	std::vector<unsigned int> vid = elem3D.getListId();
 	std::vector<std::vector<unsigned int>> velem;
 	for(piper::hbm::Elements3D::const_iterator ite=elem3D.begin(); ite!=elem3D.end(); ++ite) {
