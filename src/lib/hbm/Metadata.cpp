@@ -78,9 +78,7 @@ std::string Metadata::sourcePath() const
 
 std::string Metadata::rulePath() const
 {
-    boost::filesystem::path path(m_modelPath);
-    path /= m_rules;
-    return  path.string();
+    return absolutePath(m_rules);
 }
 
 FE_FORMAT Metadata::sourceFormat() const
