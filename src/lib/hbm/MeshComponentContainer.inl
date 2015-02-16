@@ -77,7 +77,7 @@ namespace piper {
 		typename MeshComponentContainer< Tcomponent>::Tcomponent_ptr MeshComponentContainer< Tcomponent>::getEntity( const Id& id) {
 			MeshComponentContainer< Tcomponent>::iterator it = container.find(id) ;
 			if (it != container.end()) {
-				return container[it->first];
+                return it->second;
 			}
 			else return NULL;
 		}
