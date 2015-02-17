@@ -16,6 +16,7 @@
 #include <map>
 #include <array>
 #include <string>
+#include <set>
 
 #include "MeshDefState.h"
 #include "Node.h"
@@ -99,6 +100,7 @@ namespace piper {
 
 		public:
 			// ------------- Typedef --------------
+			 typedef std::set<Id> IdCont;
 
 			// ------------- Constructor --------------
             FEModel(): m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid) {
@@ -116,6 +118,8 @@ namespace piper {
 			T* get(const Id& id) {assert(sizeof(T) == 0);};
 			template< typename T>
 			T* get(const Id& id) const {assert(sizeof(T) == 0);};
+			template< typename T>
+			GroupGroups getGroups(const IdCont& id) const {assert(sizeof(T) == 0);};
 			template< typename T>
 			bool idExist(const Id& id) const {assert(sizeof(T) == 0);};
 
@@ -230,6 +234,11 @@ namespace piper {
 		template< >	bool FEModel::idExist<GroupElements2D>( const Id& id) const;
 		template< >	bool FEModel::idExist<GroupElements3D>( const Id& id) const;
 		template< >	bool FEModel::idExist<GroupGroups>( const Id& id) const;
+
+		template< >	GroupGroups FEModel::getGroups<GroupNode>( const FEModel::IdCont& id) const;
+		template< >	GroupGroups FEModel::getGroups<GroupElements1D>( const FEModel::IdCont& id) const;
+		template< >	GroupGroups FEModel::getGroups<GroupElements2D>( const FEModel::IdCont& id) const;
+		template< >	GroupGroups FEModel::getGroups<GroupElements3D>( const FEModel::IdCont& id) const;
 	}
 }
 

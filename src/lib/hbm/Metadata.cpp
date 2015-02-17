@@ -97,6 +97,14 @@ bool Metadata::addEntity(Entity const& entity)
     return ret.second;
 }
 
+bool Metadata::hasEntity( const std::string& entityname) const {
+	return (m_entities.find( entityname) != m_entities.end());
+}
+
+Entity const& Metadata::entity( const std::string& entityname) {
+		return m_entities.at(entityname);
+}
+
 Metadata::LandmarkCont const& Metadata::landmarks() const
 {
     return m_landmarks;

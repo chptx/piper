@@ -67,6 +67,8 @@ public:
     //getControlPoint  //TODO
 
     EntityCont const& entities() {return m_entities;}
+	Entity const& entity( const std::string& entityname);
+	bool hasEntity( const std::string& entityname) const;
     bool addEntity(Entity const& entity);
 
 private:

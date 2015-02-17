@@ -28,6 +28,20 @@ TEST(new_model, HumanBodyModel_test) {
     EXPECT_EQ(0, hbm.metadata().entities().size());
 }
 
+TEST(new_model_parse, HumanBodyModel_test) {
+    std::string sourceModelFile="data/model_01.dyn";
+	std::string ruleFile="data/Parsingrules_LSDyna_Fixed.xml";
+    HumanBodyModel hbm(ruleFile, sourceModelFile);
+    EXPECT_EQ(21, hbm.fem().getNbNode());
+    EXPECT_EQ(3, hbm.metadata().entities().size());
+	Elements1D elem1d = hbm.fem().getElements1D( &(hbm.fem().getGroups<GroupElements1D>(hbm.metadata().entity("Entity_3").groupElement1D)));
+	Elements2D elem2d = hbm.fem().getElements2D( &(hbm.fem().getGroups<GroupElements2D>(hbm.metadata().entity("Entity_3").groupElement2D)));
+	Elements3D elem3d = hbm.fem().getElements3D( &(hbm.fem().getGroups<GroupElements3D>(hbm.metadata().entity("Entity_3").groupElement3D)));
+	EXPECT_EQ(1, elem1d.getSize());
+	EXPECT_EQ(4, elem2d.getSize());
+	EXPECT_EQ(2, elem3d.getSize());
+}
+
 TEST(write_model, HumanBodyModel_test) {
     std::string modelFile="data/model_01.xml";
     HumanBodyModel hbm01(modelFile);

@@ -248,7 +248,7 @@ namespace piper {
 			ssline.get( csid, dig);
 			sid=atoi(csid);
 			//ssline >> setw(10) >> sid;
-			vector< Id> vid;
+			set< Id> vid;
 			nextlineSkip();
 			
 			if (m_cardoption->nopt()==0 || m_cardoption->getOption(1) == "LIST") {
@@ -263,7 +263,7 @@ namespace piper {
 						//ssline >> setw(10) >> cidf;
 						if (cidf>0) {
 							cid=IdGenerator<Node>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_NODE], cidf);
-							vid.push_back( cid);
+							vid.insert( cid);
 						}
 					}
 					nextlineSkip();
@@ -275,7 +275,7 @@ namespace piper {
 					char cstart[11];
 					char cend[11];
 					stringstream  ssline( m_line );
-					vector<Id> cur, curblock;
+					set<Id> cur, curblock;
 					Id start, end;
 					int nb_id = m_line.length()/10;
 					for (int n=0; n<nb_id/2; ++n) {
@@ -288,10 +288,10 @@ namespace piper {
 						n++;
 						if (start>0 && end >0) {
 							for (unsigned int nn=start; nn<=end; nn++) { //TODO: check if lambda funxtion can be fatser(for_each)
-								curblock.push_back( nn);
+								curblock.insert( nn);
 							}
 						}
-						cur.insert(cur.end(), curblock.begin(), curblock.end());
+						cur.insert( curblock.begin(), curblock.end());
 						curblock.clear();
 					}
 					nextlineSkip();
@@ -355,7 +355,7 @@ namespace piper {
 			gelem3D->setName( title);
 			nextlineSkip();
 			Id sid;
-			vector< Id> vid;
+			set< Id> vid;
 			stringstream  ssline( m_line );
 			streamsize dig=11;
 			char csid[11];
@@ -374,7 +374,7 @@ namespace piper {
 					//ssline >> setw(10) >> cidf;
 					if (cidf>0) {
 						cid=IdGenerator<Element3D>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_ELEM3D], cidf);
-						vid.push_back( cid);
+						vid.insert( cid);
 					}
 				}
 				nextlineSkip();
@@ -389,7 +389,7 @@ namespace piper {
 			gelem2D->setName( title);
 			nextlineSkip();
 			Id sid;
-			vector< Id> vid;
+			set< Id> vid;
 			stringstream  ssline( m_line );
 			streamsize dig=11;
 			char csid[11];
@@ -408,7 +408,7 @@ namespace piper {
 					//ssline >> setw(10) >> cidf;
 					if (cidf>0) {
 						cid=IdGenerator<Element2D>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_ELEM2D], cidf);
-						vid.push_back( cid);
+						vid.insert( cid);
 					}
 				}
 				nextlineSkip();
@@ -485,7 +485,7 @@ namespace piper {
 			gelem1D->setName( title);
 			nextlineSkip();
 			Id sid;
-			vector< Id> vid;
+			set< Id> vid;
 			stringstream  ssline( m_line );
 			streamsize dig=11;
 			char csid[11];
@@ -504,7 +504,7 @@ namespace piper {
 					//ssline >> setw(10) >> cidf;
 					if (cidf>0) {
 						cid=IdGenerator<Element1D>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_ELEM1D], cidf);
-						vid.push_back( cid);
+						vid.insert( cid);
 					}
 				}
 				nextlineSkip();

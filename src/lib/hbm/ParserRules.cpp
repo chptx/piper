@@ -58,16 +58,16 @@ namespace piper {
 				for (set<Id>::const_iterator it=m_id.begin(); it!=m_id.end(); ++it) {
 					if (GroupGroups::isRegisteredIdFormat( IdFormat(kw, *it))) {
 						Id curid = GroupGroups::getIdfromIdFormat( IdFormat(kw, *it));
-						vector<Id>* vgid=femodel->get<GroupGroups>( curid)->getContent();
-						for(vector<Id>::const_iterator itg=vgid->begin(); itg!=vgid->end(); ++itg) {
+						set<Id>* vgid=femodel->get<GroupGroups>( curid)->getContent();
+						for(set<Id>::const_iterator itg=vgid->begin(); itg!=vgid->end(); ++itg) {
 							if (femodel->idExist<GroupNode>( *itg))
-								newentity.groupNode.insert( GroupNode::getIdfromIdFormat( IdFormat(kw, *it)));
-							else if (femodel->idExist<GroupElements1D>( *itg))
-								newentity.groupElement1D.insert( GroupElements1D::getIdfromIdFormat( IdFormat(kw, *it)));
+								newentity.groupNode.insert( *itg);
+							else if (femodel->idExist<GroupElements1D>(*itg))
+								newentity.groupElement1D.insert( *itg);
 							else if (femodel->idExist<GroupElements2D>( *itg))
-								newentity.groupElement2D.insert( GroupElements2D::getIdfromIdFormat( IdFormat(kw, *it)));
+								newentity.groupElement2D.insert( *itg);
 							else if (femodel->idExist<GroupElements3D>( *itg))
-								newentity.groupElement3D.insert( GroupElements3D::getIdfromIdFormat( IdFormat(kw, *it)));
+								newentity.groupElement3D.insert( *itg);
 						}
 					}
 				}

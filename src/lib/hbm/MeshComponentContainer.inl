@@ -146,6 +146,12 @@ namespace piper {
 			container=new_container;
 		}
 
+		template< typename Tcomponent>
+		void MeshComponentContainer< Tcomponent>::concatenate(MeshComponentContainer<Tcomponent>& other) {
+			for(MeshComponentContainer<Tcomponent>::const_iterator it=other.begin(); it!=other.end(); ++it) {
+				this->setEntity( it->second);
+			}
+		}
 	}
 
 }

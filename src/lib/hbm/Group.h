@@ -5,13 +5,13 @@
 #include "MeshComponentIdName.h"
 #include "MeshComponentContainer.h"
 
-#include <vector>
+#include <set>
 #include <string>
 
 namespace piper {
 	namespace hbm {
 
-		typedef std::vector<Id> VId;
+		typedef std::set<Id> VId;
 		class FEModel;
 		class IReader;
 		class Node;
@@ -25,17 +25,17 @@ namespace piper {
 		public:
 
 			// ------------- Utilities -------------
-			std::vector<Id>* getContent() {
+			VId* getContent() {
 				return MeshComponent<VId>::getDef();
 			}
-			const std::vector<Id>* getContent() const {
+			const VId* getContent() const {
 				return MeshComponent<VId>::getDef();
 			}
-			void setContent( const std::vector<Id> def) {
+			void setContent( const VId def) {
 				MeshComponent<VId>::setDef( def);
 			}
 			void addInGroup( const Id& id) {
-				m_def.push_back( id);
+				m_def.insert( id);
 			}
 		};
 
@@ -85,17 +85,17 @@ namespace piper {
 		public:
 			GroupGroups() {}
 			// ------------- Utilities -------------
-			std::vector<Id>* getContent() {
+			VId* getContent() {
 				return MeshComponent<VId>::getDef();
 			}
-			const std::vector<Id>* getContent() const {
+			const VId* getContent() const {
 				return MeshComponent<VId>::getDef();
 			}
-			void setContent( const std::vector<Id> def) {
+			void setContent( const VId def) {
 				MeshComponent<VId>::setDef( def);
 			}
 			void addInGroup( const Id& id) {
-				m_def.push_back( id);
+				m_def.insert( id);
 			}
 			// ------------- interface --------------
 			virtual void print() const;

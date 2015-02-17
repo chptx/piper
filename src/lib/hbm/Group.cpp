@@ -22,7 +22,7 @@ namespace piper {
 
 		void GroupElements3D::print() const {
 			cout << "GroupElements2D ";
-			MeshComponent< vector<Id>>::print( );
+			MeshComponent< VId>::print( );
 		}
 
 		void GroupElements2D::read(IReader* reader, FEModel* mesh) {
@@ -37,7 +37,7 @@ namespace piper {
 
 		void GroupElements2D::print() const {
 			cout << "GroupElements2D ";
-			MeshComponent< vector<Id>>::print( );
+			MeshComponent< VId>::print( );
 		}
 
 		void GroupElements1D::read(IReader* reader, FEModel* mesh) {
@@ -52,7 +52,7 @@ namespace piper {
 
 		void GroupElements1D::print() const {
 			cout << "GroupElements2D ";
-			MeshComponent< vector<Id>>::print( );
+			MeshComponent<VId>::print( );
 		}
 
 		void GroupGroups::read(IReader* reader, FEModel* mesh) {
@@ -66,7 +66,7 @@ namespace piper {
 
 		void GroupGroups::print() const {
 			cout << "GroupGroups ";
-			MeshComponent< vector<Id>>::print( );
+			MeshComponent< VId>::print( );
 		}
 
 
@@ -81,7 +81,7 @@ namespace piper {
 
 		void GroupNode::print() const {
 			cout << "GroupNode ";
-			MeshComponent< vector<Id>>::print( );
+			MeshComponent<VId>::print( );
 		}
 
 	}
