@@ -325,6 +325,10 @@ namespace piper {
 			return m_elem1D.getEntity( id);
 		}
 
+		template< >
+		Element1D* FEModel::get<Element1D>( const Id& id) const {
+			return m_elem1D.getEntity( id);
+		} 
 
 		template< >
 		Element2D* FEModel::get<Element2D>( const Id& id) {
@@ -333,11 +337,19 @@ namespace piper {
 
 
 		template< >
+		Element2D* FEModel::get<Element2D>( const Id& id) const {
+			return m_elem2D.getEntity( id);
+		}
+
+		template< >
 		Element3D* FEModel::get<Element3D>( const Id& id) {
 			return m_elem3D.getEntity( id);
 		}
 
-
+		template< >
+		Element3D* FEModel::get<Element3D>( const Id& id) const {
+			return m_elem3D.getEntity( id);
+		}
 
 
 
@@ -346,9 +358,18 @@ namespace piper {
 			return m_gnodes.getEntity( id);
 		}
 
+		template< >
+		GroupNode* FEModel::get<GroupNode>( const Id& id) const {
+			return m_gnodes.getEntity( id);
+		}
 
 		template< >
 		GroupElements1D* FEModel::get<GroupElements1D>( const Id& id) {
+			return m_gelem1d.getEntity( id);
+		}
+
+		template< >
+		GroupElements1D* FEModel::get<GroupElements1D>( const Id& id) const {
 			return m_gelem1d.getEntity( id);
 		}
 
@@ -358,7 +379,17 @@ namespace piper {
 		}
 
 		template< >
+		GroupElements2D* FEModel::get<GroupElements2D>( const Id& id) const {
+			return m_gelem2d.getEntity( id);
+		}
+
+		template< >
 		GroupElements3D* FEModel::get<GroupElements3D>( const Id& id) {
+			return m_gelem3d.getEntity( id);
+		}
+
+		template< >
+		GroupElements3D* FEModel::get<GroupElements3D>( const Id& id) const {
 			return m_gelem3d.getEntity( id);
 		}
 
@@ -367,6 +398,10 @@ namespace piper {
 			return m_ggroup.getEntity( id);
 		}
 
+		template< >
+		GroupGroups* FEModel::get<GroupGroups>( const Id& id) const {
+			return m_ggroup.getEntity( id);
+		}
 
 		template< >
 		bool FEModel::idExist<Node>( const Id& id) const {
@@ -515,7 +550,8 @@ namespace piper {
 			Elements1D elem;
 			for(vector<Id>::const_iterator itg=vgid->begin(); itg!=vgid->end(); ++itg) {
 				if (idExist<GroupElements1D>( *itg)) {
-					Elements1D curelem = getElements1D( get<GroupElements1D>( *itg));
+					GroupElements1D* g=get<GroupElements1D>( *itg);
+					Elements1D curelem = getElements1D( g);
 					for (Elements1D::const_iterator it=curelem.begin(); it!=curelem.end(); ++it) 
 						elem.setEntity( it->second);
 				}

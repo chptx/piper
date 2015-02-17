@@ -201,8 +201,7 @@ namespace piper {
 		template< >	void FEModel::set<GroupGroups>( const GroupGroups* gelem);
 
 
-        template< >	Node* FEModel::get<Node>( const Id& id);
-		template< >	Node* FEModel::get<Node>( const Id& id) const;
+        template< >	Node* FEModel::get<Node>( const Id& id);		
 		template< >	Element1D* FEModel::get<Element1D>( const Id& id);
 		template< >	Element2D* FEModel::get<Element2D>( const Id& id);
 		template< >	Element3D* FEModel::get<Element3D>( const Id& id);
@@ -211,6 +210,16 @@ namespace piper {
 		template< >	GroupElements2D* FEModel::get<GroupElements2D>( const Id& id);
 		template< >	GroupElements3D* FEModel::get<GroupElements3D>( const Id& id);
 		template< >	GroupGroups* FEModel::get<GroupGroups>( const Id& id);
+
+		template< >	Node* FEModel::get<Node>( const Id& id) const;
+		template< >	Element1D* FEModel::get<Element1D>( const Id& id) const;;
+		template< >	Element2D* FEModel::get<Element2D>( const Id& id) const;
+		template< >	Element3D* FEModel::get<Element3D>( const Id& id) const;
+		template< >	GroupNode* FEModel::get<GroupNode>( const Id& id) const;
+		template< >	GroupElements1D* FEModel::get<GroupElements1D>( const Id& id) const;
+		template< >	GroupElements2D* FEModel::get<GroupElements2D>( const Id& id) const;
+		template< >	GroupElements3D* FEModel::get<GroupElements3D>( const Id& id) const;
+		template< >	GroupGroups* FEModel::get<GroupGroups>( const Id& id) const;
 
 		template< >	bool FEModel::idExist<Node>( const Id& id) const;
 		template< >	bool FEModel::idExist<Element1D>( const Id& id) const;
