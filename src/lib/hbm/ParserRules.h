@@ -1,6 +1,8 @@
 #ifndef PARSERRULES__H
 #define PARSERRULES__H
 
+#include "IMeshComponent.h"
+
 #include <map>
 #include <vector>
 #include <string>
@@ -203,20 +205,28 @@ namespace piper {
 			
 		public:
 			enum TYPE {ENTITY, FRAME, JOINT, CONTACT};
-
-			Association(TYPE vtype, const std::string& vkw): type(vtype), kw(vkw), m_auto(false) {}
+			Association() {}
+			//Association(TYPE vtype, const std::string& vkw): type(vtype), kw(vkw), m_auto(false) {}
 
 			void setAuto() {m_auto=true;}
 			void setId(const std::set<Id>& id);
 
 			TYPE type;
 			std::string kw;
+			std::string name;
 
-		private:
+		protected:
 			bool m_auto; //for auto association with a dictionnaire
 			std::set<Id> m_id;
 		};
 
+		class AssociationEntity: public Association {
+		public:
+			AssociationEntity() {}
+			//AssociationEntity(TYPE vtype, const std::string& vkw): Association(vtype, vkw) {}
+			void parseXml( tinyxml2::XMLElement* element);
+
+		};
 
 
 		class Parser {
@@ -224,6 +234,12 @@ namespace piper {
 			
 		public:
 			enum OPTION{MESH_ONLY, DECLA_ONLY};
+			enum MESHCOMP{NODE, ELEMENT1D, ELEMENT2D, ELEMENT3D, GNODE, GELEMENT1D, GELEMENT2D, GELEMENT3D, GGROUP};
+
+			//enum of mesh component
+			//typedef std::map<MESHCOMP, std::string> Map_MeshComp_String;
+			//static Map_MeshComp_String m_meshcompstr;
+			//static Map_MeshComp_String createMap_MeshComp_String(); 
 
 			explicit Parser(const std::string filename);
 
@@ -238,15 +254,10 @@ namespace piper {
 			bool findInCurrentLine(std::string& str) const;
 			std::string getCurLine() const {return m_line;};
 
-			// to move in a dedicated structure
-			struct mesh {
-				bool hasmesh;
-				std::set<std::string> m_kw_node;
-				std::set<std::string> m_kw_elem1d;
-				std::set<std::string> m_kw_elem2d;
-				std::set<std::string> m_kw_elem3d;
-			};
-			mesh m_mesh;
+			//
+			std::map<MESHCOMP, std::set< std::string>> meshcomp;
+			bool hasmesh;
+	
 
 			struct formatInfo {
 				std::string format;
@@ -256,6 +267,7 @@ namespace piper {
 			formatInfo formatinfo;
 
 			bool hasAssociation(const std::string& kw) const;
+			void addAssociation( Association* ass);
 
 		private:
 			std::string m_parserPath;
@@ -263,7 +275,7 @@ namespace piper {
 			//map to store rules for each keyword
 			KeywordParserCont m_keywordrules;
 			std::set<std::string> keywordlist;
-			std::map<std::string, std::vector<Association>> m_ass;
+			std::map<std::string, std::vector< Association*>> m_ass;
 
 			//parser utilities
 			std::ifstream* m_stream;

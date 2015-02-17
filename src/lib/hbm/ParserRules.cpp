@@ -18,10 +18,30 @@ namespace piper {
 		}
 
 
+
+		void AssociationEntity::parseXml( tinyxml2::XMLElement* element) {
+			type = TYPE::ENTITY;
+			name = element->Attribute("name");
+			kw=element->FirstChildElement("keyword")->GetText();
+			parseIds( m_id, element->FirstChildElement("id"));
+			}
+
+
 		bool Parser::hasAssociation(const std::string& kw) const {
 			return !(m_ass.find( kw) == m_ass.end());
 
 		}
+
+		void Parser::addAssociation( Association* ass) {
+			vector<Association*> vass;
+			if (hasAssociation(ass->kw))
+				vector<Association*> vass=m_ass.at(ass->kw);
+			vass.push_back( ass);
+			m_ass[ass->kw] = vass;
+		}
+
+
+
 		bool Parser::addKeywordParser( const KeywordParser kp) {
 			if ( m_keywordrules.find(kp.getKeyword()) == m_keywordrules.end() ) {
 				m_keywordrules[kp.getKeyword()] = kp;
@@ -57,27 +77,69 @@ namespace piper {
 				formatinfo.inckw = model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("include")->GetText();
 
 			//Get Mesh Association
-			m_mesh.hasmesh=false;
+			hasmesh=false;
 			if (model.FirstChildElement("parsing")->FirstChildElement("mesh")!=nullptr) {
-				m_mesh.hasmesh=true;
+				hasmesh=true;
 				element = model.FirstChildElement("parsing")->FirstChildElement("mesh")->FirstChildElement("component")->FirstChildElement();
 				while(element!=nullptr) {
 					//keywordlist.insert( element->GetText());
 					string cur=element->Value();
-					if (cur == "componentNode")
-						m_mesh.m_kw_node.insert( element->GetText());
-					else if (cur == "componentElement1D")
-						m_mesh.m_kw_elem1d.insert( element->GetText());
-					else if (cur == "componentElement2D")
-						m_mesh.m_kw_elem2d.insert( element->GetText());
-					else if (cur == "componentElement3D")
-						m_mesh.m_kw_elem3d.insert( element->GetText());
+					set<string>  setkw;
+					if (cur == "componentNode") {
+						parseNames(setkw, element);
+						meshcomp[MESHCOMP::NODE] = setkw;
+					}
+					else if (cur == "componentElement1D") {
+						parseNames(setkw, element);
+						meshcomp[MESHCOMP::ELEMENT1D] = setkw;
+					}
+					else if (cur == "componentElement2D") {
+						parseNames(setkw, element);
+						meshcomp[MESHCOMP::ELEMENT2D] = setkw;
+					}
+					else if (cur == "componentElement3D") {
+						parseNames(setkw, element);
+						meshcomp[MESHCOMP::ELEMENT3D] = setkw;
+					}
+					if (cur == "componentGNode") {
+						parseNames(setkw, element);
+						meshcomp[MESHCOMP::GNODE] = setkw;
+					}
+					else if (cur == "componentGElement1D") {
+						parseNames(setkw, element);
+						meshcomp[MESHCOMP::GELEMENT1D] = setkw;
+					}
+					else if (cur == "componentGElement2D") {
+						parseNames(setkw, element);
+						meshcomp[MESHCOMP::GELEMENT2D] = setkw;
+					}
+					else if (cur == "componentGElement3D") {
+						parseNames(setkw, element);
+						meshcomp[MESHCOMP::GELEMENT3D] = setkw;
+					}
+					else if (cur == "componentGGroup") {
+						parseNames(setkw, element);
+						meshcomp[MESHCOMP::GGROUP] = setkw;
+					}
 					element = element->NextSiblingElement();
 				}
 				if ( model.FirstChildElement("parsing")->FirstChildElement("mesh")->FirstChildElement( "elementOrdering") != nullptr) {
 					//TODO:
 				}
 			}
+
+			// get association
+			element = model.FirstChildElement("parsing")->FirstChildElement("association")->FirstChildElement(); //association is mandatory
+			while (element!=nullptr) {// asso for piper entity
+				if (element->Value() == "Entity") {// asso for piper entity
+					AssociationEntity newass;
+					newass.parseXml( element);
+				}
+				element = element->NextSiblingElement();
+			}
+
+
+
 
 
 			// get rules for each keyword
@@ -100,17 +162,17 @@ namespace piper {
 			keywordlist.clear();
 			keywordlist.insert( formatinfo.inckw);
 			if (option==OPTION::MESH_ONLY) {
-				keywordlist.insert(m_mesh.m_kw_node.begin(), m_mesh.m_kw_node.end()); 
-				keywordlist.insert(m_mesh.m_kw_elem1d.begin(), m_mesh.m_kw_elem1d.end()); 
-				keywordlist.insert(m_mesh.m_kw_elem2d.begin(), m_mesh.m_kw_elem2d.end()); 
-				keywordlist.insert(m_mesh.m_kw_elem3d.begin(), m_mesh.m_kw_elem3d.end()); 
+				keywordlist.insert(meshcomp[MESHCOMP::NODE].begin(), meshcomp[MESHCOMP::NODE].end()); 
+				keywordlist.insert(meshcomp[MESHCOMP::ELEMENT1D].begin(), meshcomp[MESHCOMP::ELEMENT1D].end()); 
+				keywordlist.insert(meshcomp[MESHCOMP::ELEMENT2D].begin(), meshcomp[MESHCOMP::ELEMENT2D].end()); 
+				keywordlist.insert(meshcomp[MESHCOMP::ELEMENT3D].begin(), meshcomp[MESHCOMP::ELEMENT3D].end()); 
 			}
 			else if (option==OPTION::DECLA_ONLY) { // TODO: here emulate file with metadata in Vendorformat
-				keywordlist.insert("*SET_SOLID_TITLE");
-				keywordlist.insert("*SET_NODE_LIST_TITLE");
-				keywordlist.insert("*SET_BEAM_TITLE");
-				keywordlist.insert("*SET_SHELL_LIST_TITLE");
-				keywordlist.insert("*SET_PART_LIST_TITLE");
+				keywordlist.insert(meshcomp[MESHCOMP::GNODE].begin(), meshcomp[MESHCOMP::GNODE].end()); 
+				keywordlist.insert(meshcomp[MESHCOMP::GELEMENT1D].begin(), meshcomp[MESHCOMP::GELEMENT1D].end()); 
+				keywordlist.insert(meshcomp[MESHCOMP::GELEMENT2D].begin(), meshcomp[MESHCOMP::GELEMENT2D].end()); 
+				keywordlist.insert(meshcomp[MESHCOMP::GELEMENT3D].begin(), meshcomp[MESHCOMP::GELEMENT3D].end()); 
+				keywordlist.insert(meshcomp[MESHCOMP::GGROUP].begin(), meshcomp[MESHCOMP::GGROUP].end()); 
 			}
 
 			vector<string> incfiles;
@@ -313,13 +375,13 @@ namespace piper {
 							Id id;
 							set<string> kwsource;
 							if (find(ito->m_method_order.begin(), ito->m_method_order.end(), "source")==ito->m_method_order.end())
-								kwsource = p->m_mesh.m_kw_node;
+								kwsource = p->meshcomp[Parser::MESHCOMP::NODE];
 							else
 								kwsource = ito->m_method_input.at( "source");
 							for (vector<Id>::const_iterator iti=eid.begin(); iti!=eid.end(); ++iti) {
 								for(set<string>::const_iterator it=kwsource.begin(); it!=kwsource.end(); ++it) {
-									if (GroupNode::isRegisteredIdFormat(IdFormat(*it, *iti))) {
-										id=GroupNode::getIdfromIdFormat( IdFormat(*it, *iti));
+									if (Node::isRegisteredIdFormat(IdFormat(*it, *iti))) {
+										id=Node::getIdfromIdFormat( IdFormat(*it, *iti));
 										break;
 									}
 								}
@@ -352,7 +414,7 @@ namespace piper {
 							// get piper for nid
 							vector<Id> elemid;
 							for(vector<Id>::const_iterator it=elem.begin(); it!=elem.end(); ++it) 
-								elemid.push_back( Node::getIdfromIdFormat( *(p->m_mesh.m_kw_node.begin()), *it));
+								elemid.push_back( Node::getIdfromIdFormat( *(p->meshcomp[Parser::MESHCOMP::NODE].begin()), *it)); //TODO: generalize search for id with kw
 							curelem->setElement( elemid);
 							femodel->set( curelem);
 						}
@@ -383,7 +445,7 @@ namespace piper {
 							// get piper for nid
 							vector<Id> elemid;
 							for(vector<Id>::const_iterator it=elem.begin(); it!=elem.end(); ++it) 
-								elemid.push_back( Node::getIdfromIdFormat( *(p->m_mesh.m_kw_node.begin()), *it));
+								elemid.push_back( Node::getIdfromIdFormat( *(p->meshcomp[Parser::MESHCOMP::NODE].begin()), *it));
 							curelem->setElement( elemid);
 							femodel->set( curelem);
 						}
@@ -413,7 +475,7 @@ namespace piper {
 							// get piper for nid
 							vector<Id> elemid;
 							for(vector<Id>::const_iterator it=elem.begin(); it!=elem.end(); ++it) 
-								elemid.push_back( Node::getIdfromIdFormat( *(p->m_mesh.m_kw_node.begin()), *it));
+								elemid.push_back( Node::getIdfromIdFormat( *(p->meshcomp[Parser::MESHCOMP::NODE].begin()), *it));
 							curelem->setElement( elemid);
 							femodel->set( curelem);
 						}
@@ -444,7 +506,7 @@ namespace piper {
 							Id id;
 							set<string> kwsource;
 							if (find(ito->m_method_order.begin(), ito->m_method_order.end(), "source")==ito->m_method_order.end())
-								kwsource = p->m_mesh.m_kw_elem1d;
+								kwsource = p->meshcomp[Parser::MESHCOMP::ELEMENT1D];
 							else
 								kwsource = ito->m_method_input.at( "source");
 							for (vector<Id>::const_iterator iti=eid.begin(); iti!=eid.end(); ++iti) {
@@ -485,7 +547,7 @@ namespace piper {
 							Id id;
 							set<string> kwsource;
 							if (find(ito->m_method_order.begin(), ito->m_method_order.end(), "source")==ito->m_method_order.end())
-								kwsource = p->m_mesh.m_kw_elem2d;
+								kwsource = p->meshcomp[Parser::MESHCOMP::ELEMENT2D];
 							else
 								kwsource = ito->m_method_input.at( "source");
 							for (vector<Id>::const_iterator iti=eid.begin(); iti!=eid.end(); ++iti) {
@@ -526,7 +588,7 @@ namespace piper {
 							Id id;
 							set<string> kwsource;
 							if (find(ito->m_method_order.begin(), ito->m_method_order.end(), "source")==ito->m_method_order.end())
-								kwsource = p->m_mesh.m_kw_elem3d;
+								kwsource = p->meshcomp[Parser::MESHCOMP::ELEMENT3D];
 							else
 								kwsource = ito->m_method_input.at( "source");
 							for (vector<Id>::const_iterator iti=eid.begin(); iti!=eid.end(); ++iti) {
@@ -567,7 +629,7 @@ namespace piper {
 							Id id;
 							set<string> kwsource;
 							if (find(ito->m_method_order.begin(), ito->m_method_order.end(), "source")==ito->m_method_order.end())
-								kwsource = p->m_mesh.m_kw_elem3d;
+								kwsource = p->meshcomp[Parser::MESHCOMP::ELEMENT2D]; //TODO for group of group source in mandatory=> change DTD
 							else
 								kwsource = ito->m_method_input.at( "source");
 							for (vector<Id>::const_iterator iti=eid.begin(); iti!=eid.end(); ++iti) {

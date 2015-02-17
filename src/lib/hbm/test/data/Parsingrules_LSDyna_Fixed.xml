@@ -13,9 +13,13 @@
 		<component>
 			<componentNode>*NODE</componentNode>
 			<componentElement1D>*ELEMENT_BEAM</componentElement1D>
-			<componentElement2D>*ELEMENT_SHELL</componentElement2D>
-			<componentElement2D>*ELEMENT_SHELL_THICKNESS</componentElement2D>
+			<componentElement2D>*ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS</componentElement2D>
 			<componentElement3D>*ELEMENT_SOLID</componentElement3D>
+			<componentGNode>*SET_NODE_LIST_TITLE</componentGNode>
+			<componentGElement1D>*SET_BEAM_TITLE</componentGElement1D>
+			<componentGElement2D>*SET_SHELL_LIST_TITLE</componentGElement2D>
+			<componentGElement3D>*SET_SOLID_TITLE</componentGElement3D>
+			<componentGGroup>*SET_PART_LIST_TITLE</componentGGroup>
 		</component>
 		<elementOrdering>
 			<penta>1 2 5 3 4 6</penta>

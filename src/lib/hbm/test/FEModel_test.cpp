@@ -13,6 +13,7 @@ TEST(read,FEModel_test) {
 	piper::hbm::FEModel m;
 	m.readMesh( piper::hbm::FE_FORMAT::LS_DYNA, modelfile, true);
 
+
 	ASSERT_TRUE(m.getNbNode() == 21);
 	ASSERT_TRUE(m.getNbElement3D() == 2);
 	ASSERT_TRUE(m.getNbElement2D() == 4);
@@ -25,6 +26,7 @@ TEST(read,FEModel_test) {
 	ASSERT_TRUE(m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D()->getListId()[0])->getSize() == 1);
 	ASSERT_TRUE(m.getNbGroupNode() == 1);
 	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[0])->getSize() == 10);
+
 
 	// 1 way to get nodes in a group
 	piper::hbm::Nodes nodes = m.getNodes( m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[0])) ;

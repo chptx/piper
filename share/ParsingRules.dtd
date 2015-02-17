@@ -11,11 +11,17 @@
 <!-- mesh -->
 <!-- ************************************* -->
 <!ELEMENT mesh (component,elementOrdering?)>
-<!ELEMENT component (componentNode,componentElement1D*,componentElement2D*,componentElement3D*)>
+<!ELEMENT component (componentNode?,componentElement1D?,componentElement2D?,componentElement3D?,
+componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,componentGGroup?)>
 <!ELEMENT componentNode (#PCDATA)>
 <!ELEMENT componentElement1D (#PCDATA)>
 <!ELEMENT componentElement2D (#PCDATA)>
 <!ELEMENT componentElement3D (#PCDATA)>
+<!ELEMENT componentGNode (#PCDATA)>
+<!ELEMENT componentGElement1D (#PCDATA)>
+<!ELEMENT componentGElement2D (#PCDATA)>
+<!ELEMENT componentGElement3D (#PCDATA)>
+<!ELEMENT componentGGroup (#PCDATA)>
 <!ELEMENT elementOrdering (hexa?,penta?,pyra?,tetra?,quad?,tri?)>
 <!ELEMENT hexa (#PCDATA)>
 <!ELEMENT penta (#PCDATA)>
