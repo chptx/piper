@@ -147,19 +147,19 @@ namespace piper {
 			const Elements3D* getElements3D() const {return &m_elem3D;}
 			Elements3D* getElements3D() {return &m_elem3D;}
 			Elements3D getElements3D( GroupElements3D* ge) const;
-			//Elements3D getElements3D( GroupGroups* ge) const;
+			Elements3D getElements3D( GroupGroups* ge) const;
 			// ------------- Utilities: Elements2D -------------
 			int getNbElement2D() const {return m_elem2D.getSize();}
 			const Elements2D* getElements2D() const {return &m_elem2D;}
 			Elements2D* getElements2D() {return &m_elem2D;}
 			Elements2D getElements2D( GroupElements2D* ge) const;
-			//Elements2D getElements2D( GroupGroups* ge) const;
+			Elements2D getElements2D( GroupGroups* ge) const;
 			// ------------- Utilities: Elements1D -------------
 			int getNbElement1D() const {return m_elem1D.getSize();}
 			const Elements1D* getElements1D() const {return &m_elem1D;}
 			Elements1D* getElements1D() {return &m_elem1D;}
 			Elements1D getElements1D( GroupElements1D* ge) const ;
-			//Elements1D getElements1D( GroupGroups* ge) const;
+			Elements1D getElements1D( GroupGroups* ge) const;
 			// ------------- Utilities: GroupElements3D -------------
 			int getNbGroupElements3D() const {return m_gelem3d.getSize();}
 			const ContGroupElements3D* getGroupElements3D() const {return &m_gelem3d;}

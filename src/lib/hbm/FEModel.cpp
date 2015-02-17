@@ -436,13 +436,13 @@ namespace piper {
 		}
 
 		Nodes FEModel::getNodes( GroupGroups* gn) const {
-
-
+			vector<Id>* vgid=gn->getContent();
 			Nodes nodes;
-			if (gn!=NULL) {	
-				vector<Id>* vid=gn->getContent();
-				for (vector<Id>::const_iterator ite=vid->begin(); ite!=vid->end(); ++ite) {
-					nodes.setEntity( m_nodes.getEntity( *ite));
+			for(vector<Id>::const_iterator itg=vgid->begin(); itg!=vgid->end(); ++itg) {
+				if (idExist<GroupNode>( *itg)) {
+					Nodes curnodes = getNodes( get<GroupNode>( *itg));
+					for (Nodes::const_iterator it=curnodes.begin(); it!=curnodes.end(); ++it) 
+						nodes.setEntity( it->second);
 				}
 			}
 			return nodes;
@@ -461,6 +461,18 @@ namespace piper {
 		}
 
 
+		Elements3D FEModel::getElements3D( GroupGroups* gn) const {
+			vector<Id>* vgid=gn->getContent();
+			Elements3D elem;
+			for(vector<Id>::const_iterator itg=vgid->begin(); itg!=vgid->end(); ++itg) {
+				if (idExist<GroupElements3D>( *itg)) {
+					Elements3D curelem = getElements3D( get<GroupElements3D>( *itg));
+					for (Elements3D::const_iterator it=curelem.begin(); it!=curelem.end(); ++it) 
+						elem.setEntity( it->second);
+				}
+			}
+			return elem;
+		}
 
 		Elements2D FEModel::getElements2D( GroupElements2D* ge) const {
 			Elements2D elem2D;
@@ -471,6 +483,19 @@ namespace piper {
 				}
 			}
 			return elem2D;
+		}
+
+		Elements2D FEModel::getElements2D( GroupGroups* gn) const {
+			vector<Id>* vgid=gn->getContent();
+			Elements2D elem;
+			for(vector<Id>::const_iterator itg=vgid->begin(); itg!=vgid->end(); ++itg) {
+				if (idExist<GroupElements2D>( *itg)) {
+					Elements2D curelem = getElements2D( get<GroupElements2D>( *itg));
+					for (Elements2D::const_iterator it=curelem.begin(); it!=curelem.end(); ++it) 
+						elem.setEntity( it->second);
+				}
+			}
+			return elem;
 		}
 
 
@@ -485,7 +510,19 @@ namespace piper {
 			return elem1D;
 		}
 
-		
+		Elements1D FEModel::getElements1D( GroupGroups* gn) const {
+			vector<Id>* vgid=gn->getContent();
+			Elements1D elem;
+			for(vector<Id>::const_iterator itg=vgid->begin(); itg!=vgid->end(); ++itg) {
+				if (idExist<GroupElements1D>( *itg)) {
+					Elements1D curelem = getElements1D( get<GroupElements1D>( *itg));
+					for (Elements1D::const_iterator it=curelem.begin(); it!=curelem.end(); ++it) 
+						elem.setEntity( it->second);
+				}
+			}
+			return elem;
+		}
+
 
 	}
 }
