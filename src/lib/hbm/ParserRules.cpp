@@ -230,6 +230,7 @@ namespace piper {
 
 
 		vector<string> Parser::parsefile(  FEModel* femodel, const string filename, OPTION option) {
+			vector<string> incfiles;
 			// get keyword to parser regarding option
 			keywordlist.clear();
 			keywordlist.insert( formatinfo.inckw);
@@ -247,7 +248,16 @@ namespace piper {
 				keywordlist.insert(meshcomp[MESHCOMP::GGROUP].begin(), meshcomp[MESHCOMP::GGROUP].end()); 
 			}
 
-			vector<string> incfiles;
+			//check if rules exist for all keywords to parse
+			for (set<string>::const_iterator it=keywordlist.begin(); it!=keywordlist.end(); ++it) {
+				if (m_keywordrules.find(*it) == m_keywordrules.end()) {
+					cerr << "[FAILED] Parse model file: " << endl;
+					cerr << "Missing rules for Keyword: " << *it << endl;
+					return incfiles;
+				}
+			}
+
+			
 			//
 			boost::filesystem::path modelFilePath(filename);
 			m_parserPath = modelFilePath.parent_path().string();
