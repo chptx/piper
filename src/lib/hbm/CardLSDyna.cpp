@@ -119,9 +119,12 @@ namespace piper {
 		}
 
 		void FactoryCard::clear( ) {
-			for(map<CARD_ENUM,Card*>::iterator itc=m_map.begin(); itc!=m_map.end(); ++itc) 
-				delete itc->second;
-			m_map.clear();
+            if(m_map.size()>0){
+			    for(map<CARD_ENUM,Card*>::iterator itc=m_map.begin(); itc!=m_map.end(); ++itc) 
+                    if(itc->second != nullptr)
+				        delete itc->second;
+			    m_map.clear();
+            }
 		}
 	}
 }
