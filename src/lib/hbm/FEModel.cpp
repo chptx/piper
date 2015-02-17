@@ -203,8 +203,8 @@ namespace piper {
 			parse( p, metadata.sourcePath(), true);
 			// fill metadata
 			std::string format=p.formatinfo.format; //TODO set in metadata but it is no longer a FE_FORMAT do it when switch to universal parser!!!
-
-
+			fillMetadata( p, metadata);
+			p.fillMetadata(this, metadata);
 
 		}
 
@@ -248,6 +248,10 @@ namespace piper {
 				}
 			}
 
+		}
+
+		void FEModel::fillMetadata( Parser& p, Metadata& metadata) {
+			p.fillMetadata( this, metadata);
 		}
 
 
@@ -364,6 +368,52 @@ namespace piper {
 		}
 
 
+		template< >
+		bool FEModel::idExist<Node>( const Id& id) const {
+			return !m_nodes.isValidId( id);
+		}
+
+		template< >
+		bool FEModel::idExist<Element1D>( const Id& id) const {
+			return !m_elem1D.isValidId( id);
+		}
+
+		template< >
+		bool FEModel::idExist<Element2D>( const Id& id) const {
+			return !m_elem2D.isValidId( id);
+		}
+
+		template< >
+		bool FEModel::idExist<Element3D>( const Id& id) const {
+			return !m_elem3D.isValidId( id);
+		}
+
+
+		template< >
+		bool FEModel::idExist<GroupNode>( const Id& id) const {
+			return !m_gnodes.isValidId( id);
+		}
+
+		template< >
+		bool FEModel::idExist<GroupElements1D>( const Id& id) const {
+			return !m_gelem1d.isValidId( id);
+		}
+
+		template< >
+		bool FEModel::idExist<GroupElements2D>( const Id& id) const {
+			return !m_gelem2d.isValidId( id);
+		}
+
+		template< >
+		bool FEModel::idExist<GroupElements3D>( const Id& id) const {
+			return !m_gelem3d.isValidId( id);
+		}
+
+		template< >
+		bool FEModel::idExist<GroupGroups>( const Id& id) const {
+			return !m_ggroup.isValidId( id);
+		}
+
 		void FEModel::writeModel(const std::string file) {
 			setMeshDef_INDEX();
 			modelwriter->write( file, this);
@@ -375,6 +425,19 @@ namespace piper {
 		}
 
 		Nodes FEModel::getNodes( GroupNode* gn) const {
+			Nodes nodes;
+			if (gn!=NULL) {	
+				vector<Id>* vid=gn->getContent();
+				for (vector<Id>::const_iterator ite=vid->begin(); ite!=vid->end(); ++ite) {
+					nodes.setEntity( m_nodes.getEntity( *ite));
+				}
+			}
+			return nodes;
+		}
+
+		Nodes FEModel::getNodes( GroupGroups* gn) const {
+
+
 			Nodes nodes;
 			if (gn!=NULL) {	
 				vector<Id>* vid=gn->getContent();
@@ -421,6 +484,8 @@ namespace piper {
 			}
 			return elem1D;
 		}
+
+		
 
 	}
 }

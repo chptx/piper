@@ -13,6 +13,7 @@
 
 namespace piper {
 	namespace hbm {
+		
 		class Object {
 		public:
 			Object() {}
@@ -197,56 +198,30 @@ namespace piper {
 		};
 
 
-		void clearLocalVar( std::map<std::string, VarBase*>& localvar);
 
-
-
-		class Association {
-			
-		public:
-			enum TYPE {ENTITY, FRAME, JOINT, CONTACT};
-			Association() {}
-			//Association(TYPE vtype, const std::string& vkw): type(vtype), kw(vkw), m_auto(false) {}
-
-			void setAuto() {m_auto=true;}
-			void setId(const std::set<Id>& id);
-
-			TYPE type;
-			std::string kw;
-			std::string name;
-
-		protected:
-			bool m_auto; //for auto association with a dictionnaire
-			std::set<Id> m_id;
-		};
-
-		class AssociationEntity: public Association {
-		public:
-			AssociationEntity() {}
-			//AssociationEntity(TYPE vtype, const std::string& vkw): Association(vtype, vkw) {}
-			void parseXml( tinyxml2::XMLElement* element);
-
-		};
-
-
+		class Metadata;
+		class Association;
 		class Parser {
-			typedef std::map<std::string, KeywordParser> KeywordParserCont;
-			
 		public:
 			enum OPTION{MESH_ONLY, DECLA_ONLY};
 			enum MESHCOMP{NODE, ELEMENT1D, ELEMENT2D, ELEMENT3D, GNODE, GELEMENT1D, GELEMENT2D, GELEMENT3D, GGROUP};
+ 
+			typedef std::map<std::string, KeywordParser> KeywordParserCont;
+			typedef std::vector< Association*> AssociationCont;
+			typedef std::map<MESHCOMP, std::set< std::string>> MeshCompCont;
 
-			//enum of mesh component
-			//typedef std::map<MESHCOMP, std::string> Map_MeshComp_String;
-			//static Map_MeshComp_String m_meshcompstr;
-			//static Map_MeshComp_String createMap_MeshComp_String(); 
 
 			explicit Parser(const std::string filename);
-
+			~Parser();
+			// TODO to be really
+			//Parser(const Parser &other);
+			//Parser& operator= (const Parser &other);
 
 			bool addKeywordParser( const KeywordParser kp);
 
+
 			std::vector<std::string> parsefile(  FEModel* femodel, const std::string filename, OPTION option);
+			void fillMetadata( FEModel* femodel, Metadata& metadata) const;
 
 			bool getnextkeyword();
 			void nextlineSkip();
@@ -255,9 +230,9 @@ namespace piper {
 			std::string getCurLine() const {return m_line;};
 
 			//
-			std::map<MESHCOMP, std::set< std::string>> meshcomp;
+			MeshCompCont meshcomp;
 			bool hasmesh;
-	
+
 
 			struct formatInfo {
 				std::string format;
@@ -266,8 +241,9 @@ namespace piper {
 			};
 			formatInfo formatinfo;
 
-			bool hasAssociation(const std::string& kw) const;
+			//bool hasAssociation(const std::string& kw) const;
 			void addAssociation( Association* ass);
+			MESHCOMP getMeshComp(const std::string& kw) const;
 
 		private:
 			std::string m_parserPath;
@@ -275,7 +251,7 @@ namespace piper {
 			//map to store rules for each keyword
 			KeywordParserCont m_keywordrules;
 			std::set<std::string> keywordlist;
-			std::map<std::string, std::vector< Association*>> m_ass;
+			AssociationCont m_ass;
 
 			//parser utilities
 			std::ifstream* m_stream;
@@ -285,6 +261,41 @@ namespace piper {
 
 
 		};
+
+		//Parser::MESHCOMP getMeshComp( const Parser& p,const std::string& kw);
+
+		class Association {
+			
+		public:
+			enum TYPE {ENTITY, FRAME, JOINT, CONTACT};
+			Association(): m_auto(false) {}
+			//Association(TYPE vtype, const std::string& vkw): type(vtype), kw(vkw), m_auto(false) {}
+
+			void setAuto() {m_auto=true;}
+			void setId(const std::set<Id>& id);
+			std::set<Id> getId() const {return m_id;};
+			void setMeshComp( Parser::MESHCOMP comp) {meshcomp=comp;}
+			virtual void parseXml( tinyxml2::XMLElement* element)=0;
+			virtual void fillMetadata( Metadata& metadata, FEModel* femodel)=0;
+
+			TYPE type;
+			std::string kw;
+			std::string name;
+			Parser::MESHCOMP meshcomp;
+		protected:
+			bool m_auto; //for auto association with a dictionnaire
+			std::set<Id> m_id;
+		};
+
+		class AssociationEntity: public Association {
+		public:
+			AssociationEntity(){}
+			//AssociationEntity(TYPE vtype, const std::string& vkw): Association(vtype, vkw) {}
+			virtual void parseXml( tinyxml2::XMLElement* element);
+			virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
+
+		};
+
 
 		void catchParameterValue( const ParseLine& pl, std::stringstream& ss, localVar& local);
 

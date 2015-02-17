@@ -116,6 +116,8 @@ namespace piper {
 			T* get(const Id& id) {assert(sizeof(T) == 0);};
 			template< typename T>
 			T* get(const Id& id) const {assert(sizeof(T) == 0);};
+			template< typename T>
+			bool idExist(const Id& id) const {assert(sizeof(T) == 0);};
 
 			//template< typename T>
 			//T* get() const {assert(sizeof(T) == 0);};
@@ -139,21 +141,25 @@ namespace piper {
 			const Nodes* getNodes() const {return &m_nodes;}
 			Nodes* getNodes() {return &m_nodes;}
 			Nodes getNodes( GroupNode* ge) const;
+			Nodes getNodes( GroupGroups* ge) const;
 			// ------------- Utilities: Elements3D -------------
 			int getNbElement3D() const {return m_elem3D.getSize();}
 			const Elements3D* getElements3D() const {return &m_elem3D;}
 			Elements3D* getElements3D() {return &m_elem3D;}
 			Elements3D getElements3D( GroupElements3D* ge) const;
+			//Elements3D getElements3D( GroupGroups* ge) const;
 			// ------------- Utilities: Elements2D -------------
 			int getNbElement2D() const {return m_elem2D.getSize();}
 			const Elements2D* getElements2D() const {return &m_elem2D;}
 			Elements2D* getElements2D() {return &m_elem2D;}
 			Elements2D getElements2D( GroupElements2D* ge) const;
+			//Elements2D getElements2D( GroupGroups* ge) const;
 			// ------------- Utilities: Elements1D -------------
 			int getNbElement1D() const {return m_elem1D.getSize();}
 			const Elements1D* getElements1D() const {return &m_elem1D;}
 			Elements1D* getElements1D() {return &m_elem1D;}
 			Elements1D getElements1D( GroupElements1D* ge) const ;
+			//Elements1D getElements1D( GroupGroups* ge) const;
 			// ------------- Utilities: GroupElements3D -------------
 			int getNbGroupElements3D() const {return m_gelem3d.getSize();}
 			const ContGroupElements3D* getGroupElements3D() const {return &m_gelem3d;}
@@ -178,6 +184,7 @@ namespace piper {
 			void readMesh(FE_FORMAT format, const std::string filename, bool whole=true);
 			void parseMesh( Metadata& metadata);
 			void parse( Parser& p, const std::string filename, bool whole=true);
+			void fillMetadata( Parser& p, Metadata& metadata);
 			virtual void printSummary() const;
 			virtual void convMeshDef( std::map<Id,Id>& map_id);
 		};
@@ -205,6 +212,15 @@ namespace piper {
 		template< >	GroupElements3D* FEModel::get<GroupElements3D>( const Id& id);
 		template< >	GroupGroups* FEModel::get<GroupGroups>( const Id& id);
 
+		template< >	bool FEModel::idExist<Node>( const Id& id) const;
+		template< >	bool FEModel::idExist<Element1D>( const Id& id) const;
+		template< >	bool FEModel::idExist<Element2D>( const Id& id) const;
+		template< >	bool FEModel::idExist<Element3D>( const Id& id) const;
+		template< >	bool FEModel::idExist<GroupNode>( const Id& id) const;
+		template< >	bool FEModel::idExist<GroupElements1D>( const Id& id) const;
+		template< >	bool FEModel::idExist<GroupElements2D>( const Id& id) const;
+		template< >	bool FEModel::idExist<GroupElements3D>( const Id& id) const;
+		template< >	bool FEModel::idExist<GroupGroups>( const Id& id) const;
 	}
 }
 

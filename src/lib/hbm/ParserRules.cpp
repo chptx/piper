@@ -2,6 +2,7 @@
 
 #include "xmlTools.h"
 #include "FEModel.h"
+#include "Metadata.h"
 
 #include <iostream>
 #include <fstream>
@@ -13,7 +14,7 @@ using namespace std;
 namespace piper {
 	namespace hbm {
 
-		void Association::setId(const std::set<Id>& id) {
+		void Association::setId(const set<Id>& id) {
 			m_id=id;
 		}
 
@@ -24,20 +25,65 @@ namespace piper {
 			name = element->Attribute("name");
 			kw=element->FirstChildElement("keyword")->GetText();
 			parseIds( m_id, element->FirstChildElement("id"));
-			}
-
-
-		bool Parser::hasAssociation(const std::string& kw) const {
-			return !(m_ass.find( kw) == m_ass.end());
-
 		}
 
+		void AssociationEntity::fillMetadata( Metadata& metadata, FEModel* femodel) {
+			Entity newentity( name);
+			// based on keyword, get type of mesh component
+			if (meshcomp==Parser::MESHCOMP::GELEMENT1D) {
+				for (set<Id>::const_iterator it=m_id.begin(); it!=m_id.end(); ++it) {
+					if (GroupElements1D::isRegisteredIdFormat( IdFormat(kw, *it)))
+						newentity.groupElement1D.insert( GroupElements1D::getIdfromIdFormat( IdFormat(kw, *it)));
+				}
+			}
+			else if (meshcomp==Parser::MESHCOMP::GELEMENT2D) {
+				for (set<Id>::const_iterator it=m_id.begin(); it!=m_id.end(); ++it) {
+					if (GroupElements2D::isRegisteredIdFormat( IdFormat(kw, *it)))
+						newentity.groupElement2D.insert( GroupElements2D::getIdfromIdFormat( IdFormat(kw, *it)));
+				}
+			}
+			else if (meshcomp==Parser::MESHCOMP::GELEMENT3D) {
+				for (set<Id>::const_iterator it=m_id.begin(); it!=m_id.end(); ++it) {
+					if (GroupElements3D::isRegisteredIdFormat( IdFormat(kw, *it)))
+						newentity.groupElement3D.insert( GroupElements3D::getIdfromIdFormat( IdFormat(kw, *it)));
+				}
+			}
+			else if (meshcomp==Parser::MESHCOMP::GNODE) {
+				for (set<Id>::const_iterator it=m_id.begin(); it!=m_id.end(); ++it) {
+					if (GroupNode::isRegisteredIdFormat( IdFormat(kw, *it)))
+						newentity.groupNode.insert( GroupNode::getIdfromIdFormat( IdFormat(kw, *it)));
+				}
+			}
+			else if (meshcomp==Parser::MESHCOMP::GGROUP) {
+				for (set<Id>::const_iterator it=m_id.begin(); it!=m_id.end(); ++it) {
+					if (GroupGroups::isRegisteredIdFormat( IdFormat(kw, *it))) {
+						Id curid = GroupGroups::getIdfromIdFormat( IdFormat(kw, *it));
+						vector<Id>* vgid=femodel->get<GroupGroups>( curid)->getContent();
+						for(vector<Id>::const_iterator itg=vgid->begin(); itg!=vgid->end(); ++itg) {
+							if (femodel->idExist<GroupNode>( *itg))
+								newentity.groupNode.insert( GroupNode::getIdfromIdFormat( IdFormat(kw, *it)));
+							else if (femodel->idExist<GroupElements1D>( *itg))
+								newentity.groupElement1D.insert( GroupElements1D::getIdfromIdFormat( IdFormat(kw, *it)));
+							else if (femodel->idExist<GroupElements2D>( *itg))
+								newentity.groupElement2D.insert( GroupElements2D::getIdfromIdFormat( IdFormat(kw, *it)));
+							else if (femodel->idExist<GroupElements3D>( *itg))
+								newentity.groupElement3D.insert( GroupElements3D::getIdfromIdFormat( IdFormat(kw, *it)));
+						}
+					}
+				}
+			}
+			metadata.addEntity( newentity);
+		}
+
+		//bool Parser::hasAssociation(const string& kw) const {
+		//	for (AssociationCont::const_iterator it=m_ass.begin(); it!=m_ass.end(); ++it) {
+		//		if (*it->
+		//	}
+		//	return !(m_ass.find( kw) == m_ass.end());
+		//}
+
 		void Parser::addAssociation( Association* ass) {
-			vector<Association*> vass;
-			if (hasAssociation(ass->kw))
-				vector<Association*> vass=m_ass.at(ass->kw);
-			vass.push_back( ass);
-			m_ass[ass->kw] = vass;
+			m_ass.push_back( ass);
 		}
 
 
@@ -52,14 +98,14 @@ namespace piper {
 		}
 
 
-		Parser::Parser(const std::string file) {
+		Parser::Parser(const string file) {
 			tinyxml2::XMLDocument model;
 			model.LoadFile(file.c_str());
 			if (model.Error()) {
-				std::cerr << "[FAILED] Load model file: " << file << std::endl;
-				if(model.ErrorName())    std::cerr << model.ErrorName() << std::endl;
-				if(model.GetErrorStr1()) std::cerr << model.GetErrorStr1() << std::endl;
-				if(model.GetErrorStr2()) std::cerr << model.GetErrorStr2() << std::endl;
+				cerr << "[FAILED] Load model file: " << file << endl;
+				if(model.ErrorName())    cerr << model.ErrorName() << endl;
+				if(model.GetErrorStr1()) cerr << model.GetErrorStr1() << endl;
+				if(model.GetErrorStr2()) cerr << model.GetErrorStr2() << endl;
 				return;
 			}
 
@@ -131,9 +177,12 @@ namespace piper {
 			// get association
 			element = model.FirstChildElement("parsing")->FirstChildElement("association")->FirstChildElement(); //association is mandatory
 			while (element!=nullptr) {// asso for piper entity
-				if (element->Value() == "Entity") {// asso for piper entity
-					AssociationEntity newass;
-					newass.parseXml( element);
+				string cur=element->Value();
+				if (cur == "entity") {// asso for piper entity
+					AssociationEntity* newass=new AssociationEntity();
+					newass->parseXml( element);
+					newass->setMeshComp( getMeshComp( newass->kw));
+					addAssociation( newass);
 				}
 				element = element->NextSiblingElement();
 			}
@@ -150,14 +199,37 @@ namespace piper {
 				kp.parseXml( element);
 
 				if (!addKeywordParser( kp))
-					std::cerr << "[WARNING] Rules already defined for the Keyword: " << kp.getKeyword() << std::endl;
+					cerr << "[WARNING] Rules already defined for the Keyword: " << kp.getKeyword() << endl;
 				element = element->NextSiblingElement("parse");
 
 			}
 
 		}
 
-		vector<string> Parser::parsefile(  FEModel* femodel, const std::string filename, OPTION option) {
+		Parser::MESHCOMP Parser::getMeshComp(const string& kw) const {
+			for(MeshCompCont::const_iterator it=meshcomp.begin(); it!=meshcomp.end(); ++it) {
+				if (it->second.find( kw) != it->second.end())
+					return it->first;
+			}
+		}
+
+
+		Parser::~Parser() {
+			for (AssociationCont::iterator it=m_ass.begin(); it!=m_ass.end(); ++it) {
+					delete *it;
+			}
+			m_ass.clear();
+		}
+
+		//Parser::Parser(const Parser &other) {
+
+		//}
+		//Parser& Parser::operator= (const Parser &other) {
+
+		//}
+
+
+		vector<string> Parser::parsefile(  FEModel* femodel, const string filename, OPTION option) {
 			// get keyword to parser regarding option
 			keywordlist.clear();
 			keywordlist.insert( formatinfo.inckw);
@@ -205,7 +277,13 @@ namespace piper {
 			}
 
 			return incfiles;
+		}
 
+		void Parser::fillMetadata( FEModel* femodel, Metadata& metadata) const {
+			//
+			for (AssociationCont::const_iterator it=m_ass.begin(); it!=m_ass.end(); ++it) {
+				(*it)->fillMetadata( metadata, femodel);
+			}
 		}
 
 		bool Parser::getnextkeyword() {
@@ -236,13 +314,19 @@ namespace piper {
 				return false;
 		}
 
-		bool Parser::findInCurrentLine(std::string& str) const {
-			std::size_t found = m_line.find(str); 
-			if (found!=std::string::npos)
+		bool Parser::findInCurrentLine(string& str) const {
+			size_t found = m_line.find(str); 
+			if (found!=string::npos)
 				return true;
 			else
 				return false;
 		}
+
+		//Parser::MESHCOMP getMeshComp( const Parser& p,const std::string& kw) {
+		//	for(Parser::MeshCompCont::const_iterator it=p.meshcomp.begin(); it!=p.meshcomp.end(); ++it) {
+		//		if 
+		//	}
+		//}
 
 
 		string KeywordParser::applyRules(Parser* p, FEModel* femodel) {
@@ -274,12 +358,6 @@ namespace piper {
 			return incfile;
 		}
 
-		void clearLocalVar(map<string, VarBase*>& localvar) {
-			//free memory
-			for (map<string, VarBase*>::const_iterator itm=localvar.begin(); itm!=localvar.end(); ++itm) 
-				delete itm->second;
-			localvar.clear();
-		}
 
 		void KeywordParser::parseXml(tinyxml2::XMLElement* element) {
 
@@ -691,7 +769,7 @@ namespace piper {
 
 		void ParseAction::parseXml(tinyxml2::XMLElement* element) {
 			while (element!=nullptr) {
-				std::string cur=element->Value();
+				string cur=element->Value();
 				if (cur== "ParsingRule") {
 					ParsingRuleLine* pr=new ParsingRuleLine();
 					pr->parseXml( element);
@@ -754,7 +832,7 @@ namespace piper {
 
 		bool ParsingRuleLine::addParseLine(const ParseLine& pl) {
 			if ( m_var.find(pl.var()) == m_var.end() ) {
-				m_var.insert(std::make_pair(pl.var(), pl));
+				m_var.insert(make_pair(pl.var(), pl));
 				m_order.push_back( pl.var());
 				return true;
 			}
@@ -796,7 +874,7 @@ namespace piper {
 				element = element->NextSiblingElement("ParseLine");	
 			}
 			if (m_number!=count)
-				std::cerr << "[WARNING] Number of ParsingLine not coherent for "<< std::endl;
+				cerr << "[WARNING] Number of ParsingLine not coherent for "<< endl;
 
 		}
 
@@ -809,7 +887,7 @@ namespace piper {
 		}
 
 
-		void catchParameterValue( const ParseLine& pl, std::stringstream& ss, localVar& local) {
+		void catchParameterValue( const ParseLine& pl, stringstream& ss, localVar& local) {
 
 			if (pl.length()>0) // fiexed format
 				if (pl.type()=="UIpos") {
@@ -847,15 +925,15 @@ namespace piper {
 		localVar::~localVar() {
 			clear();
 		}
-		VarBase* localVar::getVar( const std::string varname) {
+		VarBase* localVar::getVar( const string varname) {
 			if (map_localvar.find( varname) != map_localvar.end())
 				return map_localvar[varname];
 			else
 				return nullptr;
 		}
 
-		void localVar::setVar( const std::string varname, VarBase* value) {
-			if (map_localvar.find( varname) == map_localvar.end()) {
+		void localVar::setVar( const string varname, VarBase* value) {
+			if (map_localvar.find( varname) != map_localvar.end()) {
 				delete map_localvar[varname];
 			}
 			map_localvar[varname] = value;
