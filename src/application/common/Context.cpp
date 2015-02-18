@@ -2,10 +2,14 @@
 
 #include <QDebug>
 #include <QFileInfo>
+#include <QFuture>
+#include <QtConcurrent/QtConcurrent>
 
 #include "common/XMLValidationProcess.h"
 
 namespace piper {
+
+using namespace hbm;
 
 Context& Context::instance() {
     static Context context;
@@ -13,9 +17,23 @@ Context& Context::instance() {
 }
 
 Context::Context()
-    : m_modelFile()
+    : m_isBusy(false)
+    , m_modelFile()
     , m_model()
-{}
+{
+    connect(&m_modelOperationWatcher, SIGNAL(started()),
+            SLOT(onModelOperationStarted()));
+    connect(&m_modelOperationWatcher, SIGNAL(finished()),
+            SLOT(onModelOperationFinished()));
+}
+
+void Context::setBusy(bool busy)
+{
+    if (m_isBusy!=busy) {
+        m_isBusy=busy;
+        emit isBusyChanged();
+    }
+}
 
 QStringList Context::availableSourceFormat() const
 {
@@ -28,7 +46,6 @@ QStringList Context::availableSourceFormat() const
 void Context::newModel(const QUrl& sourceModelFile)
 {
     m_modelFile="";
-    m_model.reset();
     // guess from extension in which format the sourceModel is
     QFileInfo sourceModelInfo(sourceModelFile.toString());
     QStringList LSDyna;
@@ -39,17 +56,12 @@ void Context::newModel(const QUrl& sourceModelFile)
     else
         qDebug() << "Context::newModel: unknown extension: " << sourceModelInfo.suffix();
 
-    m_model.reset(new hbm::HumanBodyModel(format, sourceModelFile.toLocalFile().toStdString()));
-    emit modelChanged();
-    emit modelFileChanged();
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(FE_FORMAT, std::string const&)) &HumanBodyModel::setSource, format, sourceModelFile.toLocalFile().toStdString() ) );
 }
 
 void Context::openModel(const QUrl& m)
 {
     qDebug() << "Context::setModelFile: " << m;
-
-    m_modelFile="";
-    m_model.reset();
 
     m_modelFile=m;
     // validity check
@@ -69,18 +81,14 @@ void Context::openModel(const QUrl& m)
         return;
     }
 
-    m_model.reset(new hbm::HumanBodyModel(m_modelFile.toLocalFile().toStdString()));
-    emit modelChanged();
-    emit modelFileChanged();
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::read, m_modelFile.toLocalFile().toStdString() ) );
 }
 
 void Context::saveModel(const QUrl& modelFile)
 {
-    model().write(modelFile.toLocalFile().toStdString());
-    if (modelFile!=m_modelFile) {
-        m_modelFile=modelFile;
-        emit modelFileChanged();
-    }
+    m_modelFile=modelFile;
+    // TODO: save the model does not change the model, this we do emit modelChanged
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::write, m_modelFile.toLocalFile().toStdString() ) );
 }
 
 QUrl Context::modelFile() const
@@ -88,14 +96,21 @@ QUrl Context::modelFile() const
     return m_modelFile;
 }
 
-bool Context::hasModel()
-{
-    return (bool)m_model;
-}
-
 hbm::HumanBodyModel& Context::model()
 {
-    return *m_model;
+    return m_model;
+}
+
+void Context::onModelOperationStarted()
+{
+    setBusy(true);
+}
+
+void Context::onModelOperationFinished()
+{
+    setBusy(false);
+    emit modelChanged();
+    emit modelFileChanged();
 }
 
 }

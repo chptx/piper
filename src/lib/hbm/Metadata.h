@@ -25,20 +25,20 @@ public:
     typedef std::map<Id, InteractionControlPoint> InteractionControlPointCont; ///< Container type for landmarks
     typedef std::map<std::string, Entity> EntityCont; ///< Container type for entities
 
-    /**
-     * Construct an empty Metadata object which references to sourceModel
-     */
-    Metadata(FE_FORMAT sourceFormat, std::string const& sourceModelFile);
+    /// Construct empty metadata
+    Metadata();
 
-    /**
-     * Construct an empty Metadata object which references to sourceModel and rule file
-     */
-    Metadata(std::string const& rulesFile, std::string const& sourceModelFile);
+    /// Clear all metadata
+    void clear();
 
-    /**
-     * Construct a Metadata object from the modelFile
-     */
-    Metadata(std::string const& modelFile);
+    /// clear the metadata and set the new source
+    void setSource(FE_FORMAT sourceFormat, std::string const& sourceModelFile);
+
+    /// clear the metadata and set the new source
+    void setSource(std::string const& rulesFile, std::string const& sourceModelFile);
+
+    /// clear the metadata and read the @param file
+    void read(std::string file);
 
     /**
      * Write the Metadata to @param file, take care of sourceModel and mesh path, they are relative to @param file
@@ -73,7 +73,6 @@ public:
 
 private:
 
-    void read(std::string file);
     void updateModelPath(std::string const& file);
     /**
      * @return @param path if @param path is absolute, or compose modelPath() with @param path if it is relative

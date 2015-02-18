@@ -1,4 +1,4 @@
-find_package(Qt5 COMPONENTS Quick Widgets REQUIRED)
+find_package(Qt5 COMPONENTS Quick Widgets Concurrent REQUIRED)
 find_package(Boost COMPONENTS system filesystem REQUIRED)
 
 if(MSVC)

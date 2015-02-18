@@ -50,20 +50,32 @@ boost::filesystem::path relativePath( const boost::filesystem::path &path, const
 namespace piper {
 namespace hbm {
 
+Metadata::Metadata() {}
 
-Metadata::Metadata(FE_FORMAT sourceFormat, std::string const& sourceModelFile)
-    : m_sourceFormat(sourceFormat)
-    , m_source(sourceModelFile)
-{}
-
-Metadata::Metadata(std::string const& rulesFile, std::string const& sourceModelFile)
-    : m_rules(rulesFile)
-    , m_source(sourceModelFile)
-{}
-
-Metadata::Metadata(std::string const& modelFile)
+void Metadata::clear()
 {
-    read(modelFile);
+    m_modelPath.clear();
+    m_source.clear();
+    m_mesh.clear();
+    m_rules.clear();
+    m_sourceFormat=FE_FORMAT::UNDEFINED;
+    m_landmarks.clear();
+    m_controlPoints.clear();
+    m_entities.clear();
+}
+
+void Metadata::setSource(FE_FORMAT sourceFormat, std::string const& sourceModelFile)
+{
+    clear();
+    m_sourceFormat = sourceFormat;
+    m_source = sourceModelFile;
+}
+
+void Metadata::setSource(std::string const& rulesFile, std::string const& sourceModelFile)
+{
+    clear();
+    m_rules = rulesFile;
+    m_source = sourceModelFile;
 }
 
 std::string const& Metadata::modelPath() const
@@ -124,6 +136,8 @@ void Metadata::updateModelPath(std::string const& file)
 
 std::string Metadata::absolutePath(std::string const& p) const
 {
+    if (p.empty())
+        return p;
     boost::filesystem::path path(p);
     if (path.is_absolute())
         return p;
@@ -136,6 +150,7 @@ std::string Metadata::absolutePath(std::string const& p) const
 
 void Metadata::read(std::string file)
 {
+    clear();
     tinyxml2::XMLDocument model;
     model.LoadFile(file.c_str());
     if (model.Error()) {

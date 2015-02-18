@@ -3,22 +3,21 @@
 namespace piper {
 namespace hbm {
 
+HumanBodyModel::HumanBodyModel() {}
+
 HumanBodyModel::HumanBodyModel(FE_FORMAT sourceFormat, std::string const& sourceModelFile)
-    : m_metadata(sourceFormat, sourceModelFile)
 {
-    readSourceFEM();
+    setSource(sourceFormat, sourceModelFile);
 }
 
 HumanBodyModel::HumanBodyModel(std::string const& rulesFile, std::string const& sourceModelFile)
-    : m_metadata(rulesFile, sourceModelFile)
 {
-    parseSourceFEM();
+    setSource(rulesFile, sourceModelFile);
 }
 
 HumanBodyModel::HumanBodyModel(std::string const& file)
-    : m_metadata(file)
 {
-    readFEM();
+    read(file);
 }
 
 Metadata& HumanBodyModel::metadata()
@@ -31,22 +30,36 @@ FEModel& HumanBodyModel::fem()
     return m_fem;
 }
 
-void HumanBodyModel::readFEM()
+void HumanBodyModel::clear()
 {
+    m_metadata.clear();
     m_fem.clear();
-    m_fem.readModel(m_metadata.meshPath());
 }
 
-void HumanBodyModel::readSourceFEM()
+bool HumanBodyModel::empty()
 {
-    m_fem.clear();
+    return m_metadata.sourceFormat() == FE_FORMAT::UNDEFINED;
+}
+
+void HumanBodyModel::setSource(FE_FORMAT sourceFormat, std::string const& sourceModelFile)
+{
+    clear();
+    m_metadata.setSource(sourceFormat, sourceModelFile);
     m_fem.readMesh( m_metadata.sourceFormat(), m_metadata.sourcePath(), true);
 }
 
-void HumanBodyModel::parseSourceFEM()
+void HumanBodyModel::setSource(std::string const& rulesFile, std::string const& sourceModelFile)
 {
-    m_fem.clear();
-	m_fem.parseMesh( m_metadata);
+    clear();
+    m_metadata.setSource(rulesFile, sourceModelFile);
+    m_fem.parseMesh( m_metadata);
+}
+
+void HumanBodyModel::read(std::string const& file)
+{
+    clear();
+    m_metadata.read(file);
+    m_fem.readModel(m_metadata.meshPath());
 }
 
 void HumanBodyModel::write(std::string const& file)

@@ -164,6 +164,7 @@ ApplicationWindow {
 
     menuBar: MenuBar {
         Menu {
+            enabled: !context.isBusy
             title: qsTr("&Model")
             MenuItem { action: newAction }
             MenuItem { action: openAction }
@@ -178,12 +179,14 @@ ApplicationWindow {
             MenuItem { action: quitAction }
         }
         Menu {
+            enabled: !context.isBusy
             title: qsTr("&Help")
             MenuItem { action: aboutAction }
         }
     }
 
     toolBar: ToolBar {
+        enabled: !context.isBusy
         RowLayout {
             ToolButton { action: openAction }
             ToolButton { action: saveAction }
@@ -191,6 +194,7 @@ ApplicationWindow {
     }
 
     RowLayout {
+        enabled: !context.isBusy
         anchors.fill: parent
         ColumnLayout {
             anchors.fill: parent
@@ -212,6 +216,14 @@ ApplicationWindow {
             Layout.fillHeight: true
             Layout.fillWidth: true
         }
+    }
+
+    BusyIndicator {
+        id: busyIndicator
+        anchors.centerIn: parent
+        width: 100
+        height: width
+        running: context.isBusy
     }
 
     statusBar: StatusBar {
