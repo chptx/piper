@@ -35,9 +35,12 @@ qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
 
-# redistributed dtd
+# redistributed dtd for piper model
 file(COPY ../../share/piper.dtd DESTINATION .)
 file(INSTALL ../../share/piper.dtd DESTINATION .)
+# redistributed dtd for parsing rule
+file(COPY ../../share/ParsingRules.dtd DESTINATION .)
+file(INSTALL ../../share/ParsingRules.dtd DESTINATION .)
 
 #copying DTD to VS directory to ease debugging
 if(MSVC)
@@ -48,6 +51,14 @@ ADD_CUSTOM_COMMAND(
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
     ${PIPER_DTD_PATH}
     "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIGURATION>/piper.dtd"
+    )
+get_filename_component(PIPER_DTD_PARSING_PATH "${CMAKE_SOURCE_DIR}/../share/ParsingRules.dtd" ABSOLUTE)
+ADD_CUSTOM_COMMAND(
+    TARGET piper
+    POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    ${PIPER_DTD_PARSING_PATH}
+    "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIGURATION>/ParsingRules.dtd"
     )
 endif(MSVC)
 
