@@ -82,7 +82,7 @@ IF(MSVC)
         SET(USERFILE_PLATFORM Win32)
     endif()
     get_filename_component(XMLLINT_DIR "${CMAKE_SOURCE_DIR}/../extsoft/xmllint-windows/${USERFILE_PLATFORM}/bin" ABSOLUTE)
-    SET(USERFILE_ENVIRONMENT "${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${_qt5Core_install_prefix}/qml/QtQuick.2;${_qt5Core_install_prefix}/plugins/platforms;${_qt5Core_install_prefix}/qml/QtQuick;${_qt5Core_install_prefix}/qml/Qt;")
+    SET(USERFILE_ENVIRONMENT "${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${_qt5Core_install_prefix}/qml/QtQuick.2;${_qt5Core_install_prefix}/plugins/platforms;${_qt5Core_install_prefix}/qml/QtQuick;${_qt5Core_install_prefix}/qml/Qt;")
     # Configure the template file
     SET(USER_FILE piper.vcxproj.user)
     SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
