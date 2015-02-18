@@ -226,8 +226,8 @@ namespace piper {
 			else
 				// empty data, this is fine
 				return true;
-			//
-			if (size==0) {
+			/*
+			if (size==0) { //ThomasD: is this size computing really needed ? and this size counting do not match the way the string is parsed further (repeated spaces are not taken into account when parsing with "ln >> value"  but are counted several times here, and final spaces as well)
 				// compute number of value from the string length
 				string::size_type begin = 0;
 				string::size_type end = listValuesStr.find(' ', begin);
@@ -237,7 +237,8 @@ namespace piper {
 					begin = end + 1;
 					end = listValuesStr.find(' ', begin);
 				}
-			}
+                size/=numberOfComponents; //ThomasD : size needs to be devided here as it is further multiplied when comparing with "(data.size() < (size_t) numberOfComponents*size)"
+                }*/
 			//
 			istringstream listValuesis(listValuesStr); 
 			int i = 0;
@@ -245,18 +246,19 @@ namespace piper {
 			while(!listValuesis.eof() && !listValuesis.bad()) {
 				std::getline(listValuesis, line);                        
 				std::istringstream ln(line);
-				while (i < numberOfComponents*size) {
                 T value;
-					ln >> value;
+				while ( ln >> value) { //i < numberOfComponents*size &&
 					data.push_back(value);
 					++i;
 				}
 			}
+
 			// check size of data with expected size
-			if (data.size() < (size_t) numberOfComponents*size) {
+			if (size>0 && data.size() != (size_t) numberOfComponents*size) { //ThomasD : is this really needed ?
 				data.clear();
 				return false;
 			}
+            
 			return true;
 
 		}
