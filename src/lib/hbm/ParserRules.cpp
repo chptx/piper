@@ -277,7 +277,6 @@ namespace piper {
 				spykw = getnextkeyword(); //ok, we are at keyword with rule parsing and a request
 				// 
 				if (spykw) { // apply the rule for this keyword
-					cout << "KEYWORD : " << m_curkw << endl;
 					vector<string> curincfile = m_keywordrules[m_curkw].applyRules( this, femodel);
 					if (curincfile.size()>0) {
 						for(vector<string>::const_iterator it=curincfile.begin(); it!=curincfile.end(); ++it) {

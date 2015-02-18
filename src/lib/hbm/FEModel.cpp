@@ -219,14 +219,12 @@ namespace piper {
 			stack<string> incfile;
 			vector<string> incfilecur;
 			//this->parse( filename);
-			cout << " FIRST:  " << filename << endl;
 			incfilecur = p.parsefile(this, filename, option);
 			for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 				incfile.push( *itv);
 			while (incfile.size() > 0) {
 				std::string curfile=incfile.top();
 				incfile.pop();
-				cout << " FIRST:  " << filename << endl;
 				incfilecur = p.parsefile(this, curfile, option);
 				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 					incfile.push( *itv);
