@@ -65,10 +65,10 @@ TEST(read,FEModel_test) {
 	mm.readModel(tmp01.string());
 	mm.writeModel(tmp02.string()); //thomasL: not sure about what is tested here
 
-	ASSERT_TRUE(m.getNbNode() == 21);
-	ASSERT_TRUE(m.getNbElement3D() == 2);
-	ASSERT_TRUE(m.getNbElement2D() == 4);
-	ASSERT_TRUE(m.getNbElement1D() == 1);
+	ASSERT_TRUE(mm.getNbNode() == 21);
+	ASSERT_TRUE(mm.getNbElement3D() == 2);
+	ASSERT_TRUE(mm.getNbElement2D() == 4);
+	ASSERT_TRUE(mm.getNbElement1D() == 1);
 
 
 
@@ -196,9 +196,9 @@ TEST(parse,FEModel_test) {
 	mm.readModel(tmp01.string());
 	mm.writeModel(tmp02.string()); //thomasL: not sure about what is tested here
 
-	ASSERT_TRUE(m.getNbNode() == 21);
-	ASSERT_TRUE(m.getNbElement3D() == 2);
-	ASSERT_TRUE(m.getNbElement2D() == 4);
-	ASSERT_TRUE(m.getNbElement1D() == 1);
+	ASSERT_TRUE(mm.getNbNode() == 21);
+	ASSERT_TRUE(mm.getNbElement3D() == 2);
+	ASSERT_TRUE(mm.getNbElement2D() == 4);
+	ASSERT_TRUE(mm.getNbElement1D() == 1);
 
 }
