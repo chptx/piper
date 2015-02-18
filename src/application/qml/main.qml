@@ -164,6 +164,7 @@ ApplicationWindow {
 
     menuBar: MenuBar {
         Menu {
+            enabled: !context.isBusy
             title: qsTr("&Model")
             MenuItem { action: newAction }
             MenuItem { action: openAction }
@@ -178,12 +179,14 @@ ApplicationWindow {
             MenuItem { action: quitAction }
         }
         Menu {
+            enabled: !context.isBusy
             title: qsTr("&Help")
             MenuItem { action: aboutAction }
         }
     }
 
     toolBar: ToolBar {
+        enabled: !context.isBusy
         RowLayout {
             ToolButton { action: openAction }
             ToolButton { action: saveAction }
@@ -191,6 +194,7 @@ ApplicationWindow {
     }
 
     RowLayout {
+        enabled: !context.isBusy
         anchors.fill: parent
         ColumnLayout {
             anchors.fill: parent
@@ -214,6 +218,14 @@ ApplicationWindow {
         }
     }
 
+    BusyIndicator {
+        id: busyIndicator
+        anchors.centerIn: parent
+        width: 100
+        height: width
+        running: context.isBusy
+    }
+
     statusBar: StatusBar {
         RowLayout {
             Label { text: "Model:" }
@@ -229,7 +241,11 @@ ApplicationWindow {
         title: qsTr("Select source model...")
         nameFilters: ["LS-Dyna (*.dyn *.k)"]
         onAccepted: {
+            busyIndicator.running = true
+            console.log("I am here")
             context.newModel(newModelDialog.fileUrl)
+            console.log("and there")
+            busyIndicator.running = false
         }
     }
 
@@ -238,7 +254,9 @@ ApplicationWindow {
         title: qsTr("Open Model...")
         nameFilters: ["Model files (*.xml)"]
         onAccepted: {
+            busyIndicator.running = true
             context.openModel(openDialog.fileUrl)
+            busyIndicator.running = false
         }
     }
 
@@ -248,7 +266,9 @@ ApplicationWindow {
         selectExisting: false
         nameFilters: ["Model files (*.xml)"]
         onAccepted: {
+            busyIndicator.running = true
             context.saveModel(saveAsDialog.fileUrl)
+            busyIndicator.running = false
         }
     }
 

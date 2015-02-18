@@ -13,9 +13,18 @@ Context& Context::instance() {
 }
 
 Context::Context()
-    : m_modelFile()
+    : m_isBusy(false)
+    , m_modelFile()
     , m_model()
 {}
+
+void Context::setBusy(bool busy)
+{
+    if (m_isBusy!=busy) {
+        m_isBusy=busy;
+        emit isBusyChanged();
+    }
+}
 
 QStringList Context::availableSourceFormat() const
 {
