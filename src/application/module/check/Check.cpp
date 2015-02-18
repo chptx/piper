@@ -84,9 +84,9 @@ void Check::check()
         model.LoadFile(modelFileInfo.absoluteFilePath().toStdString().c_str());
         if (model.Error()) {
             out << FAILED << "Load model file" << endl;
-            out << model.ErrorName() << endl;
-            out << model.GetErrorStr1() << endl;
-            out << model.GetErrorStr2() << endl;
+           if(model.ErrorName()) out << model.ErrorName() << endl;
+            if(model.GetErrorStr1()) out << model.GetErrorStr1() << endl;
+            if(model.GetErrorStr2()) out << model.GetErrorStr2() << endl;
             emit infoChanged();
             return;
         }

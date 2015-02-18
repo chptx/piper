@@ -24,10 +24,10 @@ namespace piper {
 			tinyxml2::XMLDocument model;
 			model.LoadFile(filename.fullname().c_str());
 			if (model.Error()) {
-				ss << "[FAILED] Load model file" << std::endl
-					<< model.ErrorName() << std::endl
-					<< model.GetErrorStr1() << std::endl
-					<< model.GetErrorStr2() << std::endl;
+				ss << "[FAILED] Load model file" << std::endl;
+				if(model.ErrorName())	    ss << model.ErrorName() << std::endl;
+				if(model.GetErrorStr1())	ss << model.GetErrorStr1() << std::endl;
+				if(model.GetErrorStr2())	ss << model.GetErrorStr2() << std::endl;
 				return false;
 			}
 
@@ -246,7 +246,7 @@ namespace piper {
 				std::getline(listValuesis, line);                        
 				std::istringstream ln(line);
 				while (i < numberOfComponents*size) {
-					T value;
+                T value;
 					ln >> value;
 					data.push_back(value);
 					++i;
