@@ -68,6 +68,7 @@ namespace piper {
 		class Element : public MeshComponent< ElemDef>  {
 		public:
 			Element(): m_type(ElementType::ELT_UNDEFINED), MeshComponent< ElemDef>() {};
+			Element(const Id eid): m_type(ElementType::ELT_UNDEFINED), MeshComponent< ElemDef>( eid) {};
 			Element(const ElementType type, const Id eid): m_type(type), MeshComponent< ElemDef>( eid)  {};
 			Element(const ElementType type, const Id eid, const ElemDef elemdef): m_type(type), MeshComponent< ElemDef>( eid)  {
 				setElement( elemdef);
@@ -94,6 +95,7 @@ namespace piper {
 		class Element3D: public Element, public IdGenerator<Element3D> {
 		public:
 			Element3D(): Element() {};
+			Element3D(const Id eid): Element( eid) {};
 			Element3D(const Id eid, const ElemDef elemdef): Element(getSolidTypeFromN( elemdef.size()), eid, elemdef) {};
             virtual void read(IReader * reader, FEModel* mesh);
 			virtual void set(FEModel* mesh);
@@ -103,6 +105,7 @@ namespace piper {
 		class Element2D: public Element, public IdGenerator<Element2D> {
 		public:
 			Element2D(): Element() {};
+			Element2D(const Id eid): Element( eid) {};
 			Element2D(const Id eid, const ElemDef elemdef): Element(getShellTypeFromN( elemdef.size()), eid, elemdef) {};
             virtual void read(IReader * reader, FEModel* mesh);
 			virtual void set(FEModel* mesh);
@@ -111,6 +114,7 @@ namespace piper {
 		class Element1D: public Element, public IdGenerator<Element1D> {
 		public:
 			Element1D(): Element() {};
+			Element1D(const Id eid): Element( eid) {};
 			Element1D(const Id eid, const ElemDef elemdef): Element(ELT_BAR, eid, elemdef) {};
 			virtual void read(IReader * reader, FEModel* mesh);
 			virtual void set(FEModel* mesh);

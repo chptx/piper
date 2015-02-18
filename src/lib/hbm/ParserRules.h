@@ -81,11 +81,12 @@ namespace piper {
 			//localVar& operator= (const localVar &other);
 
 			
-			VarBase* getVar( const std::string varname);
+			std::vector<VarBase*> getVar( const std::string varname);
 			void setVar( const std::string varname, VarBase* value);
 			void clear();
+			void clear( std::vector<VarBase*> vbase);
 		private:
-			std::map<std::string, VarBase*> map_localvar;
+			std::map<std::string, std::vector<VarBase*>> map_localvar;
 		};
 
 
@@ -158,7 +159,7 @@ namespace piper {
 			
 			void addParsingRule( ParsingRule* pr);
 			bool applyAction(Parser* p,  localVar& localvar, std::string end="") const;
-			std::string manipulateObject(Parser* p, FEModel* femodel,  localVar& localvar, std::string& kw) const;
+			std::vector<std::string> manipulateObject(Parser* p, FEModel* femodel,  localVar& localvar, std::string& kw) const;
 
 			BLOCK_TYPE getBlockType() const {return m_block;}
 			int getRepeat() const  {return m_repeat;}
@@ -184,7 +185,7 @@ namespace piper {
 
 			std::string getKeyword() const {return m_keyword;}
 
-			std::string applyRules(Parser* p, FEModel* femodel);
+			std::vector<std::string> applyRules(Parser* p, FEModel* femodel);
 		private:
 			//		
 			bool m_haslnk;
@@ -300,7 +301,7 @@ namespace piper {
 		void catchParameterValue( const ParseLine& pl, std::stringstream& ss, localVar& local);
 
 		template<class T>
-		void catchParameterValueinLineFixeFormat( std::stringstream& ss, Var<T>* var, int offset, int length, int repeat);
+		void catchParameterValueinLineFixeFormat( std::stringstream& ss, Var<T>* var, const int& offset, const int& length, const int& repeat);
 
 
 

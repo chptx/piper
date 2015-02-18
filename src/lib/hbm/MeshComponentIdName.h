@@ -16,6 +16,7 @@ namespace piper {
 		public:
 			// ------------- constructor --------------
 			MeshComponentIdName(): m_name("Undefined"), MeshComponent<Tdef>() {};
+			MeshComponentIdName( const Id id): m_name("Undefined"), MeshComponent<Tdef>( id) {};
 			MeshComponentIdName( const Id id, const std::string name): MeshComponent<Tdef>( id), m_name(name) {};
 			// ------------- interface --------------
 			virtual void print() const {

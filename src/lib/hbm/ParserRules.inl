@@ -5,7 +5,7 @@ namespace piper {
 	namespace hbm {
 
 		template<class T>
-		void catchParameterValueinLineFixeFormat(std::stringstream& ss, Var<T>* var, int offset, int length, int repeat) {
+		void catchParameterValueinLineFixeFormat(std::stringstream& ss, Var<T>* var, const int& offset, const int& length, const int& repeat) {
 			if (offset>0)
 				ss.seekg(offset, std::ios_base::cur);
 			int n=0;

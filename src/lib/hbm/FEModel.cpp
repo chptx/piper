@@ -219,29 +219,33 @@ namespace piper {
 			stack<string> incfile;
 			vector<string> incfilecur;
 			//this->parse( filename);
+			cout << " FIRST:  " << filename << endl;
 			incfilecur = p.parsefile(this, filename, option);
 			for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 				incfile.push( *itv);
 			while (incfile.size() > 0) {
 				std::string curfile=incfile.top();
 				incfile.pop();
+				cout << " FIRST:  " << filename << endl;
 				incfilecur = p.parsefile(this, curfile, option);
 				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 					incfile.push( *itv);
 			}
-
+			
 			if (whole) {
 				// first: try to parse only mesh
 				option=Parser::OPTION::DECLA_ONLY;
 				stack<string> incfile;
 				vector<string> incfilecur;
 				//this->parse( filename);
+				cout << " WHOLE:  " << filename << endl;
 				incfilecur = p.parsefile(this, filename, option);
 				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 					incfile.push( *itv);
 				while (incfile.size() > 0) {
 					std::string curfile=incfile.top();
 					incfile.pop();
+					cout << " WHOLE:  " << filename << endl;
 					incfilecur = p.parsefile(this, curfile, option);
 					for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 						incfile.push( *itv);
