@@ -37,7 +37,6 @@ QStringList Context::availableSourceFormat() const
 void Context::newModel(const QUrl& sourceModelFile)
 {
     m_modelFile="";
-    m_model.reset();
     // guess from extension in which format the sourceModel is
     QFileInfo sourceModelInfo(sourceModelFile.toString());
     QStringList LSDyna;
@@ -48,7 +47,7 @@ void Context::newModel(const QUrl& sourceModelFile)
     else
         qDebug() << "Context::newModel: unknown extension: " << sourceModelInfo.suffix();
 
-    m_model.reset(new hbm::HumanBodyModel(format, sourceModelFile.toLocalFile().toStdString()));
+    m_model.setSource(format, sourceModelFile.toLocalFile().toStdString());
     emit modelChanged();
     emit modelFileChanged();
 }
@@ -56,9 +55,6 @@ void Context::newModel(const QUrl& sourceModelFile)
 void Context::openModel(const QUrl& m)
 {
     qDebug() << "Context::setModelFile: " << m;
-
-    m_modelFile="";
-    m_model.reset();
 
     m_modelFile=m;
     // validity check
@@ -78,14 +74,14 @@ void Context::openModel(const QUrl& m)
         return;
     }
 
-    m_model.reset(new hbm::HumanBodyModel(m_modelFile.toLocalFile().toStdString()));
+    m_model.read(m_modelFile.toLocalFile().toStdString());
     emit modelChanged();
     emit modelFileChanged();
 }
 
 void Context::saveModel(const QUrl& modelFile)
 {
-    model().write(modelFile.toLocalFile().toStdString());
+    m_model.write(modelFile.toLocalFile().toStdString());
     if (modelFile!=m_modelFile) {
         m_modelFile=modelFile;
         emit modelFileChanged();
@@ -97,14 +93,9 @@ QUrl Context::modelFile() const
     return m_modelFile;
 }
 
-bool Context::hasModel()
-{
-    return (bool)m_model;
-}
-
 hbm::HumanBodyModel& Context::model()
 {
-    return *m_model;
+    return m_model;
 }
 
 }

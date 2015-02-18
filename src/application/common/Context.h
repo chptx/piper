@@ -1,8 +1,6 @@
 #ifndef PIPER_CONTEXT_H
 #define PIPER_CONTEXT_H
 
-#include <memory>
-
 #include <QObject>
 #include <QUrl>
 #include <QStringList>
@@ -32,7 +30,6 @@ public:
     QStringList availableSourceFormat() const;
     QUrl modelFile() const;
 
-    bool hasModel();
     hbm::HumanBodyModel& model();
 
 public slots:
@@ -53,7 +50,7 @@ private:
 
     bool m_isBusy; ///< Is the application busy ? to notify the GUI
     QUrl m_modelFile; ///< current model
-    std::unique_ptr<hbm::HumanBodyModel> m_model;
+    hbm::HumanBodyModel m_model;
 
 };
 
