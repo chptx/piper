@@ -5,6 +5,8 @@
 #include <QUrl>
 #include <QStringList>
 
+#include <QFutureWatcher>
+
 #include <hbm/HumanBodyModel.h>
 
 namespace piper {
@@ -48,9 +50,16 @@ private:
     Context(Context const&) { }
     Context& operator=(Context const&) { }
 
+    QFutureWatcher<void> m_modelOperationWatcher;
+
     bool m_isBusy; ///< Is the application busy ? to notify the GUI
     QUrl m_modelFile; ///< current model
     hbm::HumanBodyModel m_model;
+
+private slots:
+
+    void onModelOperationStarted();
+    void onModelOperationFinished();
 
 };
 

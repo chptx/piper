@@ -2,10 +2,14 @@
 
 #include <QDebug>
 #include <QFileInfo>
+#include <QFuture>
+#include <QtConcurrent/QtConcurrent>
 
 #include "common/XMLValidationProcess.h"
 
 namespace piper {
+
+using namespace hbm;
 
 Context& Context::instance() {
     static Context context;
@@ -16,7 +20,12 @@ Context::Context()
     : m_isBusy(false)
     , m_modelFile()
     , m_model()
-{}
+{
+    connect(&m_modelOperationWatcher, SIGNAL(started()),
+            SLOT(onModelOperationStarted()));
+    connect(&m_modelOperationWatcher, SIGNAL(finished()),
+            SLOT(onModelOperationFinished()));
+}
 
 void Context::setBusy(bool busy)
 {
@@ -47,9 +56,7 @@ void Context::newModel(const QUrl& sourceModelFile)
     else
         qDebug() << "Context::newModel: unknown extension: " << sourceModelInfo.suffix();
 
-    m_model.setSource(format, sourceModelFile.toLocalFile().toStdString());
-    emit modelChanged();
-    emit modelFileChanged();
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(FE_FORMAT, std::string const&)) &HumanBodyModel::setSource, format, sourceModelFile.toLocalFile().toStdString() ) );
 }
 
 void Context::openModel(const QUrl& m)
@@ -74,18 +81,14 @@ void Context::openModel(const QUrl& m)
         return;
     }
 
-    m_model.read(m_modelFile.toLocalFile().toStdString());
-    emit modelChanged();
-    emit modelFileChanged();
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::read, m_modelFile.toLocalFile().toStdString() ) );
 }
 
 void Context::saveModel(const QUrl& modelFile)
 {
-    m_model.write(modelFile.toLocalFile().toStdString());
-    if (modelFile!=m_modelFile) {
-        m_modelFile=modelFile;
-        emit modelFileChanged();
-    }
+    m_modelFile=modelFile;
+    // TODO: save the model does not change the model, this we do emit modelChanged
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::write, m_modelFile.toLocalFile().toStdString() ) );
 }
 
 QUrl Context::modelFile() const
@@ -96,6 +99,18 @@ QUrl Context::modelFile() const
 hbm::HumanBodyModel& Context::model()
 {
     return m_model;
+}
+
+void Context::onModelOperationStarted()
+{
+    setBusy(true);
+}
+
+void Context::onModelOperationFinished()
+{
+    setBusy(false);
+    emit modelChanged();
+    emit modelFileChanged();
 }
 
 }
