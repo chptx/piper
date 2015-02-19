@@ -204,7 +204,6 @@ namespace piper {
 			// fill metadata
 			std::string format=p.formatinfo.format; //TODO set in metadata but it is no longer a FE_FORMAT do it when switch to universal parser!!!
 			fillMetadata( p, metadata);
-			p.fillMetadata(this, metadata);
 
 		}
 
@@ -236,14 +235,12 @@ namespace piper {
 				stack<string> incfile;
 				vector<string> incfilecur;
 				//this->parse( filename);
-				cout << " WHOLE:  " << filename << endl;
 				incfilecur = p.parsefile(this, filename, option);
 				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 					incfile.push( *itv);
 				while (incfile.size() > 0) {
 					std::string curfile=incfile.top();
 					incfile.pop();
-					cout << " WHOLE:  " << filename << endl;
 					incfilecur = p.parsefile(this, curfile, option);
 					for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 						incfile.push( *itv);
