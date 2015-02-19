@@ -354,21 +354,16 @@ namespace piper {
 				ParseAction::BLOCK_TYPE type = ita->getBlockType();
 				if (type == ParseAction::BLOCK_TYPE::REPETITION) {
 					int repeat = ita->getRepeat();
-					for(int r=0; r<repeat; r++) {
+					for(int r=0; r<repeat; r++)
 						ita->applyAction( p, localvar);
-					}
-					incfile = ita->manipulateObject(p, femodel, localvar, m_keyword);
 				}
 				else if (type == ParseAction::BLOCK_TYPE::END_BLOCK) {
 					string end = ita->getEndBlock();
 					bool spy=true;
-					while(spy) {
+					while(spy)
 						spy = ita->applyAction( p, localvar, end);
-					}
-
-					incfile = ita->manipulateObject(p, femodel, localvar, m_keyword);
 				}
-
+				incfile = ita->manipulateObject(p, femodel, localvar, m_keyword);
 			}
 			localvar.clear();
 			return incfile;
