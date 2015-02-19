@@ -14,8 +14,8 @@ TEST(read,FEModel_test) {
 	m.readMesh( piper::hbm::FE_FORMAT::LS_DYNA, modelfile, true);
 
 
-	ASSERT_TRUE(m.getNbNode() == 21);
-	ASSERT_TRUE(m.getNbElement3D() == 2);
+	ASSERT_TRUE(m.getNbNode() == 29);
+	ASSERT_TRUE(m.getNbElement3D() == 3);
 	ASSERT_TRUE(m.getNbElement2D() == 4);
 	ASSERT_TRUE(m.getNbElement1D() == 1);
 	ASSERT_TRUE(m.getNbGroupElements3D() == 1);
@@ -24,8 +24,9 @@ TEST(read,FEModel_test) {
 	ASSERT_TRUE(m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D()->getListId()[0])->getSize() == 3);
 	ASSERT_TRUE(m.getNbGroupElements1D() == 1);
 	ASSERT_TRUE(m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D()->getListId()[0])->getSize() == 1);
-	ASSERT_TRUE(m.getNbGroupNode() == 1);
+	ASSERT_TRUE(m.getNbGroupNode() == 2);
 	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[0])->getSize() == 10);
+	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[1])->getSize() == 8);
 
 
 	// 1 way to get nodes in a group
@@ -53,8 +54,8 @@ TEST(read,FEModel_test) {
 	m.writeModel(tmp01.string());
 	m.readModel(tmp01.string());
 
-	ASSERT_TRUE(m.getNbNode() == 21);
-	ASSERT_TRUE(m.getNbElement3D() == 2);
+	ASSERT_TRUE(m.getNbNode() == 29);
+	ASSERT_TRUE(m.getNbElement3D() == 3);
 	ASSERT_TRUE(m.getNbElement2D() == 4);
 	ASSERT_TRUE(m.getNbElement1D() == 1);
 
@@ -65,8 +66,8 @@ TEST(read,FEModel_test) {
 	mm.readModel(tmp01.string());
 	mm.writeModel(tmp02.string()); //thomasL: not sure about what is tested here
 
-	ASSERT_TRUE(mm.getNbNode() == 21);
-	ASSERT_TRUE(mm.getNbElement3D() == 2);
+	ASSERT_TRUE(mm.getNbNode() == 29);
+	ASSERT_TRUE(mm.getNbElement3D() == 3);
 	ASSERT_TRUE(mm.getNbElement2D() == 4);
 	ASSERT_TRUE(mm.getNbElement1D() == 1);
 
@@ -143,21 +144,25 @@ TEST(parse,FEModel_test) {
 
 	m.parse( p, modelfile, true);
 
-	ASSERT_TRUE(m.getNbNode() == 21);
-	ASSERT_TRUE(m.getNbElement3D() == 2);
+	ASSERT_TRUE(m.getNbNode() == 29);
+	ASSERT_TRUE(m.getNbElement3D() == 3);
 	ASSERT_TRUE(m.getNbElement2D() == 4);
 	ASSERT_TRUE(m.getNbElement1D() == 1);
-	ASSERT_TRUE(m.getNbGroupElements3D() == 2);
-	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->getListId()[0])->getSize() == 2);
-	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->getListId()[1])->getSize() == 1);
+	ASSERT_TRUE(m.getNbGroupElements3D() == 3);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->getListId()[0])->getSize() == 1);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->getListId()[1])->getSize() == 2);
 	ASSERT_TRUE(m.getNbGroupElements2D() == 2);
 	ASSERT_TRUE(m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D()->getListId()[0])->getSize() == 4);
 	ASSERT_TRUE(m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D()->getListId()[1])->getSize() == 3);
 	ASSERT_TRUE(m.getNbGroupElements1D() == 2);
 	ASSERT_TRUE(m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D()->getListId()[0])->getSize() == 1);
 	ASSERT_TRUE(m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D()->getListId()[1])->getSize() == 1);
-	ASSERT_TRUE(m.getNbGroupNode() == 1);
-	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[0])->getSize() == 10);
+	ASSERT_TRUE(m.getNbGroupGroups() == 3);
+	ASSERT_TRUE(m.get<piper::hbm::GroupGroups>( m.getGroupGroups()->getListId()[0])->getSize() == 3);
+	ASSERT_TRUE(m.get<piper::hbm::GroupGroups>( m.getGroupGroups()->getListId()[1])->getSize() == 1);
+	ASSERT_TRUE(m.getNbGroupNode() == 2);
+	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[0])->getSize() == 8);
+	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[1])->getSize() == 10);
 
 	// 1 way to get nodes in a group
 	piper::hbm::Nodes nodes = m.getNodes( m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[0])) ;
@@ -184,8 +189,8 @@ TEST(parse,FEModel_test) {
 	m.writeModel(tmp01.string());
 	m.readModel(tmp01.string());
 
-	ASSERT_TRUE(m.getNbNode() == 21);
-	ASSERT_TRUE(m.getNbElement3D() == 2);
+	ASSERT_TRUE(m.getNbNode() == 29);
+	ASSERT_TRUE(m.getNbElement3D() == 3);
 	ASSERT_TRUE(m.getNbElement2D() == 4);
 	ASSERT_TRUE(m.getNbElement1D() == 1);
 
@@ -196,8 +201,8 @@ TEST(parse,FEModel_test) {
 	mm.readModel(tmp01.string());
 	mm.writeModel(tmp02.string()); //thomasL: not sure about what is tested here
 
-	ASSERT_TRUE(mm.getNbNode() == 21);
-	ASSERT_TRUE(mm.getNbElement3D() == 2);
+	ASSERT_TRUE(mm.getNbNode() == 29);
+	ASSERT_TRUE(mm.getNbElement3D() == 3);
 	ASSERT_TRUE(mm.getNbElement2D() == 4);
 	ASSERT_TRUE(mm.getNbElement1D() == 1);
 

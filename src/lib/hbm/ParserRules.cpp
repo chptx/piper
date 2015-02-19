@@ -499,6 +499,8 @@ namespace piper {
 									IdFormat idf( kw, id);
 									femodel->get<GroupNode>( GroupNode::getIdfromIdFormat( idf))->addInGroup( idfe);
 								}
+								if (locid.size() == loc.size())
+									++itid;
 							}
 						}
 					}
@@ -669,6 +671,8 @@ namespace piper {
 									IdFormat idf( kw, id);
 									femodel->get<GroupElements1D>( GroupElements1D::getIdfromIdFormat( idf))->addInGroup( idfe);
 								}
+								if (locid.size() == loc.size())
+									++itid;
 							}
 						}
 					}
@@ -715,6 +719,8 @@ namespace piper {
 									IdFormat idf( kw, id);
 									femodel->get<GroupElements2D>( GroupElements2D::getIdfromIdFormat( idf))->addInGroup( idfe);
 								}
+								if (locid.size() == loc.size())
+									++itid;
 							}
 						}
 					}
@@ -762,6 +768,8 @@ namespace piper {
 									IdFormat idf( kw, id);
 									femodel->get<GroupElements3D>( GroupElements3D::getIdfromIdFormat( idf))->addInGroup( idfe);
 								}
+								if (locid.size() == loc.size())
+									++itid;
 							}
 						}
 					}
@@ -810,6 +818,8 @@ namespace piper {
 									IdFormat idf( kw, id);
 									femodel->get<GroupGroups>( GroupGroups::getIdfromIdFormat( idf))->addInGroup( idfe);
 								}
+								if (locid.size() == loc.size())
+									++itid;
 							}
 						}
 					}

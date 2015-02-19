@@ -24,7 +24,7 @@ TEST(read, HumanBodyModel_test) {
 TEST(setSource, HumanBodyModel_test) {
     HumanBodyModel hbm;
     hbm.setSource(FE_FORMAT::LS_DYNA, "data/model_01.dyn");
-    EXPECT_EQ(21, hbm.fem().getNbNode());
+    EXPECT_EQ(29, hbm.fem().getNbNode());
     EXPECT_EQ(0, hbm.metadata().entities().size());
 }
 
@@ -32,7 +32,7 @@ TEST(new_model_parse, HumanBodyModel_test) {
     std::string sourceModelFile="data/model_01.dyn";
 	std::string ruleFile="data/Parsingrules_LSDyna_Fixed.xml";
     HumanBodyModel hbm(ruleFile, sourceModelFile);
-    EXPECT_EQ(21, hbm.fem().getNbNode());
+    EXPECT_EQ(29, hbm.fem().getNbNode());
     EXPECT_EQ(3, hbm.metadata().entities().size());
     GroupGroups gElem1D = hbm.fem().getGroups<GroupElements1D>(hbm.metadata().entity("Entity_3").groupElement1D);
     Elements1D elem1d = hbm.fem().getElements1D( &gElem1D);
