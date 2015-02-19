@@ -25,7 +25,10 @@ namespace piper {
 			type = TYPE::ENTITY;
 			name = element->Attribute("name");
 			kw=element->FirstChildElement("keyword")->GetText();
-			parseIds( m_id, element->FirstChildElement("id"));
+			if (element->FirstChildElement("id"))
+				parseIds( m_id, element->FirstChildElement("id"));
+			if (name=="Auto")
+				setAuto();
 		}
 
 		void AssociationEntity::fillMetadata( Metadata& metadata, FEModel* femodel) {
@@ -98,6 +101,13 @@ namespace piper {
 				return false;
 		}
 
+		const KeywordParser* Parser::getKeywordParser( const string& str) const {
+			const KeywordParser* kp=nullptr;
+			if ( m_keywordrules.find( str) == m_keywordrules.end() ) 
+				kp=&(m_keywordrules.find( str)->second);
+			return kp;
+
+		}
 
 		Parser::Parser(const string file) {
 			tinyxml2::XMLDocument model;
@@ -220,7 +230,31 @@ namespace piper {
 				delete *it;
 			}
 			m_ass.clear();
+			m_autoass.clear();
 		}
+
+		void Parser::autoAss::clear() {
+			for(map<string, vector<VarBase*>>::iterator it=m_linkvar.begin(); it!=m_linkvar.end(); ++it)
+				piper::hbm::clear( it->second); //\TO_EJ ugly, do better, need a parser namespace or class for vector<VarBase*>
+			m_linkvar.clear();
+			for(map<string, vector<VarBase*>>::iterator it=m_linkvarauto.begin(); it!=m_linkvarauto.end(); ++it)
+				piper::hbm::clear( it->second); //\TO_EJ ugly, do better, need a parser namespace or class for vector<VarBase*>
+			m_linkvarauto.clear();
+		}
+
+		void Parser::addAutoAss( const string& kw, const vector<VarBase*>& var, const vector<VarBase*>& varauto) {
+			if (m_autoass.m_linkvar.find(kw) == m_autoass.m_linkvar.end()) {
+				vector<VarBase*> v;
+				m_autoass.m_linkvar[kw]=v;
+				m_autoass.m_linkvarauto[kw]=v;
+			}
+			vector<VarBase*> tmp = deepCopyVptr( var);
+			m_autoass.m_linkvar[kw].insert( m_autoass.m_linkvar[kw].end(), tmp.begin(), tmp.end()) ;
+			vector<VarBase*> tmp2 = deepCopyVptr( var);
+			tmp2 = deepCopyVptr( varauto);
+			m_autoass.m_linkvarauto[kw].insert( m_autoass.m_linkvarauto[kw].end(), tmp2.begin(), tmp2.end()) ;
+		}
+
 
 		//Parser::Parser(const Parser &other) {
 
@@ -294,10 +328,37 @@ namespace piper {
 			return incfiles;
 		}
 
-		void Parser::fillMetadata( FEModel* femodel, Metadata& metadata) const {
+		void Parser::fillMetadata( FEModel* femodel, Metadata& metadata) {
+			//Distributed association in auto mode
+			vector< AssociationEntity*> vass;
+			for (AssociationCont::const_iterator it=m_ass.begin(); it!=m_ass.end(); ++it) {
+				if((*it)->isAuto()) {
+					string asskw=(*it)->kw;
+					vector<VarBase*> vid=m_autoass.m_linkvar[asskw];
+					vector<VarBase*> vname=m_autoass.m_linkvarauto[asskw];
+					vector<VarBase*>::const_iterator itid=vid.begin();
+					for (vector<VarBase*>::const_iterator itname=vname.begin(); itname!=vname.end(); ++itname) {
+						AssociationEntity* newass=new AssociationEntity();
+						newass->setMeshComp( getMeshComp( asskw));
+						newass->name=(*itname)->get<string>(0);
+						newass->kw=asskw;
+						set<Id> tmpid( (*itid)->get<Id>().begin(), (*itid)->get<Id>().end());
+						newass->setId( tmpid);
+						vass.push_back( newass);
+						++itid;
+					}
+				}
+			}
+			//
+			if(vass.size()>1) {
+				for (vector< AssociationEntity*>::const_iterator it=vass.begin(); it!=vass.end(); ++it)
+					addAssociation( *it);
+			}
+
 			//
 			for (AssociationCont::const_iterator it=m_ass.begin(); it!=m_ass.end(); ++it) {
-				(*it)->fillMetadata( metadata, femodel);
+				if(!(*it)->isAuto())
+					(*it)->fillMetadata( metadata, femodel);
 			}
 		}
 
@@ -346,8 +407,8 @@ namespace piper {
 
 		vector<string> KeywordParser::applyRules(Parser* p, FEModel* femodel) {
 			// map local variables
-			localVar localvar;
-			vector<localVar> vlocalvar;
+			vectorVar localvar;
+			vector<vectorVar> vlocalvar;
 			vector<string> incfile;
 			// apply sequatially actions
 			for (vector<ParseAction>::const_iterator ita=m_action.begin(); ita!=m_action.end(); ++ita) {
@@ -364,6 +425,11 @@ namespace piper {
 						spy = ita->applyAction( p, localvar, end);
 				}
 				incfile = ita->manipulateObject(p, femodel, localvar, m_keyword);
+
+			}
+			// get information for association
+			if (this->m_haslnk) {
+				p->addAutoAss( m_keyword, localvar.getVar( this->m_linkvarname), localvar.getVar( this->m_linkvarautoname));
 			}
 			localvar.clear();
 			return incfile;
@@ -377,11 +443,11 @@ namespace piper {
 			}
 			if (element->FirstChildElement("LinkId")) {
 				this->m_haslnk = true;
-				this->m_linkvar = element->FirstChildElement("LinkId")->GetText();
+				this->m_linkvarname = element->FirstChildElement("LinkId")->GetText();
 			}
 			if (element->FirstChildElement("AutoLink")) {
 				this->m_haslnkauto = true;
-				this->m_linkvarauto = element->FirstChildElement("AutoLink")->GetText();
+				this->m_linkvarautoname = element->FirstChildElement("AutoLink")->GetText();
 			}
 			element = element->FirstChildElement("rule");
 			while(element!=nullptr) {
@@ -393,7 +459,7 @@ namespace piper {
 
 		}
 
-		bool ParseAction::applyAction(Parser* p,  localVar& localvar, string end) const {
+		bool ParseAction::applyAction(Parser* p,  vectorVar& localvar, string end) const {
 			//apply rules
 			bool spy=true;
 			for (vector<ParsingRule*>::const_iterator itr=m_rule.begin(); itr!=m_rule.end(); ++itr) {
@@ -404,7 +470,7 @@ namespace piper {
 			return spy;
 		}
 
-		vector<string> ParseAction::manipulateObject(Parser* p, FEModel* femodel, localVar& localvar, string& kw) const {
+		vector<string> ParseAction::manipulateObject(Parser* p, FEModel* femodel, vectorVar& localvar, string& kw) const {
 			vector<string> incfile;
 			for (vector<Object>::const_iterator ito=m_object.begin(); ito!=m_object.end(); ++ito) {
 				if(ito->m_object == "ObjectModelFile") {
@@ -936,7 +1002,7 @@ namespace piper {
 				return false;
 		}
 
-		bool ParsingRuleLine::applyRule( Parser* p,  localVar& localvar, string end) const {
+		bool ParsingRuleLine::applyRule( Parser* p,  vectorVar& localvar, string end) const {
 			// apply the offsetline
 			for (int n=0; n<m_offsetline; n++) 
 				p->nextlineSkip();
@@ -984,7 +1050,7 @@ namespace piper {
 			}
 		}
 
-		bool ParsingRuleSKip::applyRule(  Parser* p,  localVar& localvar, string end) const {
+		bool ParsingRuleSKip::applyRule(  Parser* p,  vectorVar& localvar, string end) const {
 			p->nextlineSkip();
 			return true;
 		}
@@ -1015,7 +1081,7 @@ namespace piper {
 		}
 
 
-		void catchParameterValue( const ParseLine& pl, stringstream& ss, localVar& local) {
+		void catchParameterValue( const ParseLine& pl, stringstream& ss, vectorVar& local) {
 
 			if (pl.length()>0) // fiexed format
 				if (pl.type()=="UIpos") {
@@ -1046,42 +1112,65 @@ namespace piper {
 					local.setVar( pl.var(), curvar);
 				}
 				else {
-					//TODO: separator format
+					//\TODO_EJ: separator format
 				}
 		}
 
-		localVar::~localVar() {
+		vectorVar::~vectorVar() {
 			clear();
 		}
 
-		vector<VarBase*> localVar::getVar( const string varname) {
-			if (map_localvar.find( varname) != map_localvar.end())
-				return map_localvar[varname];
-			else {
-				vector<VarBase*> v;
-				return v;
+		vectorVar::vectorVar(const vectorVar &other) {
+			map_var=other.map_var;
+			for(map<string, vector<VarBase*>>::const_iterator it=other.map_var.begin(); it!=other.map_var.end(); ++it) {
+				map_var[it->first] = deepCopyVptr(it->second);
 			}
 		}
 
-		void localVar::clear( vector<VarBase*> vbase) {
+		vectorVar& vectorVar::operator= (const vectorVar &other) {
+			if (this != &other) {
+				map_var=other.map_var;
+				for(map<string, vector<VarBase*>>::const_iterator it=other.map_var.begin(); it!=other.map_var.end(); ++it) {
+					map_var[it->first] = deepCopyVptr(it->second);
+				}
+			}
+			return *this;
+		}
+
+
+		vector<VarBase*> vectorVar::getVar( const string varname) {
+			vector<VarBase*> v;
+			if (map_var.find( varname) != map_var.end()) 
+				v= map_var[varname];
+			return v;
+		}
+
+		void clear( vector<VarBase*> vbase) {
 			for (vector<VarBase*>::iterator it=vbase.begin(); it!=vbase.end(); ++it)
 				delete *it;
 			vbase.clear();
 		}
 
-		void localVar::setVar( const string varname, VarBase* value) {
-			if (map_localvar.find( varname) == map_localvar.end()) {
-				//clear( map_localvar[varname]);
+		void vectorVar::setVar( const string varname, VarBase* value) {
+			if (map_var.find( varname) == map_var.end()) {
+				//clear( map_var[varname]);
 				vector<VarBase*> v;
-				map_localvar[varname]=v;
+				map_var[varname]=v;
 			}
-			map_localvar[varname].push_back( value);
+			map_var[varname].push_back( value);
 		}
 
-		void localVar::clear() {
-			for (map<string, vector<VarBase*>>::iterator it=map_localvar.begin(); it!=map_localvar.end(); ++it) 
-				clear(it->second);
-			map_localvar.clear();
+		void vectorVar::clear() {
+			for (map<string, vector<VarBase*>>::iterator it=map_var.begin(); it!=map_var.end(); ++it) 
+				piper::hbm::clear(it->second); //\TODO_EJ improve it
+			map_var.clear();
+		}
+
+		std::vector<VarBase*> deepCopyVptr( const std::vector<VarBase*>& v) {
+			std::vector<VarBase*> copy;
+			for(std::vector<VarBase*>::const_iterator it=v.begin(); it!=v.end(); ++it)
+				copy.push_back( (*it)->clone() );
+			return copy;
 		}
 	}
 }

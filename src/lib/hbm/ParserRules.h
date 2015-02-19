@@ -40,6 +40,7 @@ namespace piper {
 			template<class T> const T& get(const int& n) const;
 			template<class T> const std::vector<T>& get( ) const;
 			template<class T, class U> void setValue( const U& rhs); 
+			virtual VarBase* clone() const=0;
 		};
 
 
@@ -49,6 +50,7 @@ namespace piper {
 		public:
 			Var() {};
 
+			virtual VarBase* clone() const {return(new Var<T>(*this));};
 
 			const T& get( const int& n) const {return m_var[n];}
 			const std::vector<T>& get() const {return m_var;}
@@ -72,23 +74,26 @@ namespace piper {
 		template<class T, class U> void VarBase::setValue( const U& rhs)
 		{ return dynamic_cast<Var<T>&>(*this).setValue( rhs); }
 
-		class localVar {
+		class vectorVar {
 
 		public:
-			localVar() {}
-			~localVar();
-			//localVar(const localVar &other);
-			//localVar& operator= (const localVar &other);
+			vectorVar() {}
+			~vectorVar();
+			vectorVar(const vectorVar &other);
+			vectorVar& operator= (const vectorVar &other);
 
 			
 			std::vector<VarBase*> getVar( const std::string varname);
 			void setVar( const std::string varname, VarBase* value);
 			void clear();
-			void clear( std::vector<VarBase*> vbase);
 		private:
-			std::map<std::string, std::vector<VarBase*>> map_localvar;
+			std::map<std::string, std::vector<VarBase*>> map_var;
 		};
 
+		void clear( std::vector<VarBase*> vbase);
+		std::vector<VarBase*> deepCopyVptr( const std::vector<VarBase*>& v);
+
+	
 
 		class Parser;
 		class ParseLine {
@@ -114,7 +119,7 @@ namespace piper {
 		public:
 			ParsingRule() {}
 			explicit ParsingRule( const int off): m_offsetline(off) {}
-			virtual bool applyRule( Parser* p,  localVar& localvar, std::string end) const {return true;}
+			virtual bool applyRule( Parser* p,  vectorVar& localvar, std::string end) const {return true;}
 			virtual ParsingRule* Clone() const  = 0;
 		protected:
 			int m_offsetline;
@@ -126,7 +131,7 @@ namespace piper {
 		class ParsingRuleSKip: public ParsingRule {
 		public:
 			ParsingRuleSKip(): ParsingRule( 1) {}
-			virtual bool applyRule(  Parser* p,  localVar& localvar, std::string end) const;
+			virtual bool applyRule(  Parser* p,  vectorVar& localvar, std::string end) const;
 			virtual ParsingRule* Clone() const {return (new ParsingRuleSKip(*this));}
 		};
 
@@ -137,7 +142,7 @@ namespace piper {
 
 			void parseXml(tinyxml2::XMLElement* element);
 			bool addParseLine( const ParseLine& pl); 
-			virtual bool applyRule( Parser* p,  localVar& localvar, std::string end) const;
+			virtual bool applyRule( Parser* p,  vectorVar& localvar, std::string end) const;
 			virtual ParsingRule* Clone() const {return (new ParsingRuleLine(*this));}
 		};
 
@@ -158,8 +163,8 @@ namespace piper {
 			void parseXml(tinyxml2::XMLElement* element);
 			
 			void addParsingRule( ParsingRule* pr);
-			bool applyAction(Parser* p,  localVar& localvar, std::string end="") const;
-			std::vector<std::string> manipulateObject(Parser* p, FEModel* femodel,  localVar& localvar, std::string& kw) const;
+			bool applyAction(Parser* p,  vectorVar& localvar, std::string end="") const;
+			std::vector<std::string> manipulateObject(Parser* p, FEModel* femodel,  vectorVar& localvar, std::string& kw) const;
 
 			BLOCK_TYPE getBlockType() const {return m_block;}
 			int getRepeat() const  {return m_repeat;}
@@ -186,12 +191,15 @@ namespace piper {
 			std::string getKeyword() const {return m_keyword;}
 
 			std::vector<std::string> applyRules(Parser* p, FEModel* femodel);
+
+
 		private:
 			//		
 			bool m_haslnk;
 			bool m_haslnkauto;
-			std::string m_linkvar;
-			std::string m_linkvarauto;
+			std::string m_linkvarname;
+			std::string m_linkvarautoname;
+
 			//
 			std::string m_keyword;
 			std::vector<ParseAction> m_action;
@@ -214,15 +222,15 @@ namespace piper {
 
 			explicit Parser(const std::string filename);
 			~Parser();
-			// TODO to be really
+			//\TODO_EJ to be really clear
 			//Parser(const Parser &other);
 			//Parser& operator= (const Parser &other);
 
 			bool addKeywordParser( const KeywordParser kp);
-
+			const KeywordParser* getKeywordParser( const std::string& str) const;
 
 			std::vector<std::string> parsefile(  FEModel* femodel, const std::string filename, OPTION option);
-			void fillMetadata( FEModel* femodel, Metadata& metadata) const;
+			void fillMetadata( FEModel* femodel, Metadata& metadata) ;
 
 			bool getnextkeyword();
 			void nextlineSkip();
@@ -246,6 +254,12 @@ namespace piper {
 			void addAssociation( Association* ass);
 			MESHCOMP getMeshComp(const std::string& kw) const;
 
+			struct autoAss {
+				std::map<std::string, std::vector<VarBase*>> m_linkvar;
+				std::map<std::string, std::vector<VarBase*>> m_linkvarauto;
+				void clear();
+			};
+			void addAutoAss( const std::string& kw, const std::vector<VarBase*>& var, const std::vector<VarBase*>& varauto);
 		private:
 			std::string m_parserPath;
 			std::string m_parserfile;
@@ -253,7 +267,7 @@ namespace piper {
 			KeywordParserCont m_keywordrules;
 			std::set<std::string> keywordlist;
 			AssociationCont m_ass;
-
+			autoAss m_autoass;
 			//parser utilities
 			std::ifstream* m_stream;
 			std::string m_line;
@@ -273,6 +287,7 @@ namespace piper {
 			//Association(TYPE vtype, const std::string& vkw): type(vtype), kw(vkw), m_auto(false) {}
 
 			void setAuto() {m_auto=true;}
+			bool isAuto() {return m_auto;}
 			void setId(const std::set<Id>& id);
 			std::set<Id> getId() const {return m_id;};
 			void setMeshComp( Parser::MESHCOMP comp) {meshcomp=comp;}
@@ -298,7 +313,7 @@ namespace piper {
 		};
 
 
-		void catchParameterValue( const ParseLine& pl, std::stringstream& ss, localVar& local);
+		void catchParameterValue( const ParseLine& pl, std::stringstream& ss, vectorVar& local);
 
 		template<class T>
 		void catchParameterValueinLineFixeFormat( std::stringstream& ss, Var<T>* var, const int& offset, const int& length, const int& repeat);

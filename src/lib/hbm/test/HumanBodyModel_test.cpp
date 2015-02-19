@@ -33,16 +33,25 @@ TEST(new_model_parse, HumanBodyModel_test) {
 	std::string ruleFile="data/Parsingrules_LSDyna_Fixed.xml";
     HumanBodyModel hbm(ruleFile, sourceModelFile);
     EXPECT_EQ(29, hbm.fem().getNbNode());
-    EXPECT_EQ(3, hbm.metadata().entities().size());
-    GroupGroups gElem1D = hbm.fem().getGroups<GroupElements1D>(hbm.metadata().entity("Entity_3").groupElement1D);
+    EXPECT_EQ(5, hbm.metadata().entities().size());
+    GroupGroups gElem1D = hbm.fem().getGroups<GroupElements1D>(hbm.metadata().entity("Entity_4_Auto").groupElement1D);
     Elements1D elem1d = hbm.fem().getElements1D( &gElem1D);
-    GroupGroups gElem2D = hbm.fem().getGroups<GroupElements2D>(hbm.metadata().entity("Entity_3").groupElement2D);
+    GroupGroups gElem2D = hbm.fem().getGroups<GroupElements2D>(hbm.metadata().entity("Entity_4_Auto").groupElement2D);
     Elements2D elem2d = hbm.fem().getElements2D( &gElem2D);
-    GroupGroups gElem3D = hbm.fem().getGroups<GroupElements3D>(hbm.metadata().entity("Entity_3").groupElement3D);
+    GroupGroups gElem3D = hbm.fem().getGroups<GroupElements3D>(hbm.metadata().entity("Entity_4_Auto").groupElement3D);
     Elements3D elem3d = hbm.fem().getElements3D( &gElem3D);
 	EXPECT_EQ(1, elem1d.getSize());
 	EXPECT_EQ(4, elem2d.getSize());
 	EXPECT_EQ(2, elem3d.getSize());
+	gElem1D = hbm.fem().getGroups<GroupElements1D>(hbm.metadata().entity("Entity_2").groupElement1D);
+    elem1d = hbm.fem().getElements1D( &gElem1D);
+    gElem2D = hbm.fem().getGroups<GroupElements2D>(hbm.metadata().entity("Entity_2").groupElement2D);
+    elem2d = hbm.fem().getElements2D( &gElem2D);
+    gElem3D = hbm.fem().getGroups<GroupElements3D>(hbm.metadata().entity("Entity_2").groupElement3D);
+    elem3d = hbm.fem().getElements3D( &gElem3D);
+	EXPECT_EQ(0, elem1d.getSize());
+	EXPECT_EQ(3, elem2d.getSize());
+	EXPECT_EQ(0, elem3d.getSize());
 }
 
 

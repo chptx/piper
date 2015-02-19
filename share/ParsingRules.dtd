@@ -35,7 +35,7 @@ componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,c
 <!-- association -->
 <!-- ************************************* -->
 <!ELEMENT association (entity*)>
-<!ELEMENT entity (keyword,id)>
+<!ELEMENT entity (keyword,id?)>
 <!ATTLIST entity name CDATA #REQUIRED>
 <!ELEMENT keyword (#PCDATA)>
 <!ELEMENT id (#PCDATA)>
