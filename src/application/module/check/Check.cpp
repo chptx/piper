@@ -119,6 +119,23 @@ void Check::check()
             out << QString::fromStdString(it->second.name()) << ", ";
         }
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists
+        out << endl;
+
+        // FE model
+        out << INFO << "FE model: " << endl;
+        FEModel const& fem = Context::instance().model().fem(); //shortcut
+        out << "Nb nodes: " << fem.getNbNode()
+            << " | elements1D: " << fem.getNbElement1D()
+            << " | elements2D: " << fem.getNbElement2D()
+            << " | elements3D: " << fem.getNbElement3D()
+            << " |" << endl;
+        out << "Nb groups of  nodes: " << fem.getNbGroupNode()
+            << " | elements1D: " << fem.getNbGroupElements1D()
+            << " | elements2D: " << fem.getNbGroupElements2D()
+            << " | elements3D: " << fem.getNbGroupElements3D()
+            << " | groups: " << fem.getNbGroupGroups()
+            << " |" << endl;
+
     }
     else
         out << INFO << "No model" << endl;
