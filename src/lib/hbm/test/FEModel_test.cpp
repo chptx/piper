@@ -7,6 +7,7 @@
 #include "gtest/gtest.h"
 
 
+// TODO: split this test, not only reading is tested
 TEST(read,FEModel_test) {
 	// TEST with dedicated LSDyna Parser
 	std::string modelfile="data/model_01.dyn";
