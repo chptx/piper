@@ -82,6 +82,7 @@ TEST(doubleRead, FEModel_test)
     model.clear();
     model.readModel("data/model_01.vtu");
     EXPECT_EQ(21, model.getNbNode());
+}
 
 TEST(readWritePreserveModelIntegrity,FEModel_test)
 {
