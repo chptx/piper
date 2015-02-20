@@ -6,6 +6,7 @@
 
 #include "gtest/gtest.h"
 
+using namespace piper::hbm;
 
 // TODO: split this test, not only reading is tested
 TEST(read,FEModel_test) {
@@ -71,10 +72,15 @@ TEST(read,FEModel_test) {
 	ASSERT_TRUE(mm.getNbElement3D() == 3);
 	ASSERT_TRUE(mm.getNbElement2D() == 4);
 	ASSERT_TRUE(mm.getNbElement1D() == 1);
+}
 
-
-
-
+TEST(doubleRead, FEModel_test)
+{
+    FEModel model;
+    model.readModel("data/model_01.vtu");
+    EXPECT_EQ(21, model.getNbNode());
+    model.readModel("data/model_01.vtu");
+    EXPECT_EQ(21, model.getNbNode());
 }
 
 TEST(readWritePreserveModelIntegrity,FEModel_test)
