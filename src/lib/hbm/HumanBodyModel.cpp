@@ -1,5 +1,4 @@
 #include "HumanBodyModel.h"
-
 namespace piper {
 namespace hbm {
 

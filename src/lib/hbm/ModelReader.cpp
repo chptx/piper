@@ -1,5 +1,7 @@
 #include "ModelReader.h"
-
+#ifdef USE_OPENMP
+#include "omp.h"
+#endif
 #include <iostream>
 
 
@@ -195,17 +197,22 @@ namespace piper {
 					break;
 						}
 				}
-				if (dim==1) {
-					Element1D elem(veid.at(n), elemcur) ;
-					femodel->set( &elem);
+				switch(dim){
+                    case 1 : {
+					    Element1D* elem=new Element1D(veid.at(n), elemcur) ;
+					    femodel->set( elem);
+                        break;
+				    }
+                    case 2 : {
+					    Element2D* elem=new Element2D(veid.at(n), elemcur) ;
+					    femodel->set( elem);
+                        break;
+				    }
+                    case 3: {
+					    Element3D* elem=new Element3D(veid.at(n), elemcur) ;
+					    femodel->set( elem);
+                        break;
 				}
-				if (dim==2) {
-					Element2D elem(veid.at(n), elemcur) ;
-					femodel->set( &elem);
-				}
-				else if (dim==3) {
-					Element3D elem(veid.at(n), elemcur) ;
-					femodel->set( &elem);
 				}
 				pos=curoff;
 			}
@@ -240,18 +247,106 @@ namespace piper {
                 size/=numberOfComponents; //ThomasD : size needs to be devided here as it is further multiplied when comparing with "(data.size() < (size_t) numberOfComponents*size)"
                 }*/
 			//
-			istringstream listValuesis(listValuesStr); 
-			int i = 0;
-			std::string line;
-			while(!listValuesis.eof() && !listValuesis.bad()) {
-				std::getline(listValuesis, line);                        
-				std::istringstream ln(line);
+		
+            //istringstream listValuesis(listValuesStr); 
+			//int i = 0;
+			//std::string line;
+            //std::string linesConcat;
+			//while(!listValuesis.eof() && !listValuesis.bad()) {
+			//	std::getline(listValuesis, line);
+            //   linesConcat.append(line).append(" ");
+            // }
+
+#ifdef USE_OPENMP 
+            int max_threads = omp_get_max_threads();
+
+            std::vector<std::pair<std::string, vector<T> > > chunks;
+            chunks.reserve(max_threads); 
+            size_t chunk_size = listValuesStr.size() / max_threads;
+
+            string::size_type cur_iter = 0;
+			string::size_type last_iter = 0; 
+            for(int i = 0; i < max_threads - 1; ++i)
+            {
+                if(cur_iter==string::npos){
+                    chunks.push_back(std::make_pair(std::string(),vector<T>()));
+                }
+                else{
+                    last_iter=listValuesStr.find(' ',cur_iter+chunk_size);
+                    chunks.push_back(std::make_pair(listValuesStr.substr(cur_iter,last_iter-cur_iter),vector<T>()));
+                    cur_iter=last_iter;
+                }
+            }
+             if(cur_iter==string::npos)
+                    chunks.push_back(std::make_pair(std::string(),vector<T>()));
+             else
+                chunks.push_back(std::make_pair(listValuesStr.substr(cur_iter,string::npos),vector<T>()));
+
+            int dataInitialSize=data.size();
+
+            #pragma omp parallel shared(chunks) 
+            {
+                #pragma omp for
+
+                for(int i = 0; i < max_threads; ++i){
+
+                    istringstream listValuesis(chunks[i].first); 
+			        std::string line;
+                    std::string linesConcat;
+			        while(!listValuesis.eof() && !listValuesis.bad()) {
+			    	    std::getline(listValuesis, line);
+                       linesConcat.append(line).append(" ");
+                     }
+
+                    std::istringstream ln(linesConcat);
+
+
+                    T value;
+				    while ( ln >> value) { 
+					    chunks[i].second.push_back(value);
+				    }
+                }
+
+                #pragma omp barrier
+                #pragma omp single
+                {
+                    std::vector<T>::size_type nbElements=0;
+                    for(auto it=chunks.begin();it!=chunks.end();it++) {nbElements+=(*it).second.size();}
+                    data.resize(data.size()+nbElements);
+                }
+
+                #pragma omp barrier
+                #pragma omp for
+                for(int i=0;i<chunks.size();++i){//auto it=chunks.begin();it!=chunks.end();it++) {
+                    int startingIt = dataInitialSize;
+                    for(int k=0; k< i;++k){startingIt+=chunks[k].second.size();}
+                    for(int j=0;j<chunks[i].second.size();++j){
+                        data[startingIt+j] = chunks[i].second[j];
+                    }
+                }
+            }
+
+           
+
+#else
+                istringstream listValuesis(listValuesStr); 
+			    int i = 0;
+			    std::string line;
+                std::string linesConcat;
+			    while(!listValuesis.eof() && !listValuesis.bad()) {
+			    	std::getline(listValuesis, line);
+                   linesConcat.append(line).append(" ");
+                 }
+                std::istringstream ln(linesConcat);
                 T value;
 				while ( ln >> value) { //i < numberOfComponents*size &&
 					data.push_back(value);
 					++i;
 				}
-			}
+#endif
+
+				
+			//}
 
 			// check size of data with expected size
 			if (size>0 && data.size() != (size_t) numberOfComponents*size) { //ThomasD : is this really needed ?

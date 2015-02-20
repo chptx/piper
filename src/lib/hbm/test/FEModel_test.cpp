@@ -82,7 +82,6 @@ TEST(doubleRead, FEModel_test)
     model.clear();
     model.readModel("data/model_01.vtu");
     EXPECT_EQ(21, model.getNbNode());
-}
 
 TEST(readWritePreserveModelIntegrity,FEModel_test)
 {
@@ -142,7 +141,6 @@ TEST(readWritePreserveModelIntegrity,FEModel_test)
         EXPECT_GE(1e-6,indexProofMaxError);
     }
 }
-
 TEST(parse,FEModel_test) {
 	// TEST with "universal parser"
 	std::string modelfile="data/model_01.dyn";
