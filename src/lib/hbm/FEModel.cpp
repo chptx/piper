@@ -185,6 +185,9 @@ namespace piper {
 			m_gelem1d.clear();
 			m_ggroup.clear();
 			m_nodes.clear();
+			m_elem1D.clear();
+			m_elem2D.clear();
+			m_elem3D.clear();
 		}
 
 		void FEModel::readMesh(FE_FORMAT format, const string filename, bool whole) {
@@ -455,6 +458,8 @@ namespace piper {
 		}
 
 		void FEModel::readModel(const std::string file) {
+			// clear data structure before reading
+			clear();
 			modelreader->read( file, this);
 		}
 

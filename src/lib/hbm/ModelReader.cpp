@@ -41,7 +41,7 @@ namespace piper {
 				ss << "[FAILED] Inconsistent number of points in VTK file" << endl;
 				return false;
 			}
-			int checlNbEl=femodel->getNbElement2D()+femodel->getNbElement3D();
+			int checlNbEl=femodel->getNbElement1D()+femodel->getNbElement2D()+femodel->getNbElement3D();
 			if ((checlNbEl != 0) && ( checlNbEl != nbcells)) {
 				ss << "[FAILED] Inconsistent number of cells in VTK file" << endl;
 				return false;
