@@ -140,7 +140,7 @@ TEST(parse,FEModel_test) {
 	std::string modelfile="data/model_01.dyn";
 	std::string  rulefile = "data/Parsingrules_LSDyna_Fixed.xml";
 	piper::hbm::FEModel m;
-	piper::hbm::Parser p( rulefile);
+	piper::hbm::parser::Parser p( rulefile);
 
 	m.parse( p, modelfile, true);
 

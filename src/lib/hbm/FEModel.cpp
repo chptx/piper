@@ -199,7 +199,7 @@ namespace piper {
 
 		void FEModel::parseMesh( Metadata& metadata) {
 			// parse the mesh with rules
-			Parser p( metadata.rulePath());
+			parser::Parser p( metadata.rulePath());
 			parse( p, metadata.sourcePath(), true);
 			// fill metadata
 			std::string format=p.formatinfo.format; //TODO set in metadata but it is no longer a FE_FORMAT do it when switch to universal parser!!!
@@ -207,14 +207,14 @@ namespace piper {
 
 		}
 
-		void FEModel::parse(Parser& p, const std::string filename, bool whole) {
+		void FEModel::parse(parser::Parser& p, const std::string filename, bool whole) {
 			//TODO: validity agains DTd of filerules s done in the context
 			//TODO: verify if filename if exist is done in context
 					
 
 
 			// first: try to parse only mesh
-			Parser::OPTION option=Parser::OPTION::MESH_ONLY;
+			parser::Parser::OPTION option=parser::Parser::OPTION::MESH_ONLY;
 			stack<string> incfile;
 			vector<string> incfilecur;
 			//this->parse( filename);
@@ -231,7 +231,7 @@ namespace piper {
 			
 			if (whole) {
 				// first: try to parse only mesh
-				option=Parser::OPTION::DECLA_ONLY;
+				option=parser::Parser::OPTION::DECLA_ONLY;
 				stack<string> incfile;
 				vector<string> incfilecur;
 				//this->parse( filename);
@@ -249,7 +249,7 @@ namespace piper {
 
 		}
 
-		void FEModel::fillMetadata( Parser& p, Metadata& metadata) {
+		void FEModel::fillMetadata( parser::Parser& p, Metadata& metadata) {
 			p.fillMetadata( this, metadata);
 		}
 

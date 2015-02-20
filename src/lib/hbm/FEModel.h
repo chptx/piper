@@ -187,8 +187,8 @@ namespace piper {
             void clear();
 			void readMesh(FE_FORMAT format, const std::string filename, bool whole=true);
 			void parseMesh( Metadata& metadata);
-			void parse( Parser& p, const std::string filename, bool whole=true);
-			void fillMetadata( Parser& p, Metadata& metadata);
+			void parse( parser::Parser& p, const std::string filename, bool whole=true);
+			void fillMetadata( parser::Parser& p, Metadata& metadata);
 			virtual void printSummary() const;
 			virtual void convMeshDef( std::map<Id,Id>& map_id);
 		};
