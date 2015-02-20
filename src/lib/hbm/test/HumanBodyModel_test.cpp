@@ -20,6 +20,15 @@ TEST(read, HumanBodyModel_test) {
     EXPECT_EQ(21, hbm.fem().getNbNode());
     EXPECT_EQ(1, hbm.metadata().entities().size());
 }
+TEST(doubleread, HumanBodyModel_test) {
+    HumanBodyModel hbm;
+    hbm.read("data/model_01.xml");
+    EXPECT_EQ(21, hbm.fem().getNbNode());
+    EXPECT_EQ(1, hbm.metadata().entities().size());
+    hbm.read("data/model_01.xml");
+    EXPECT_EQ(21, hbm.fem().getNbNode());
+    EXPECT_EQ(1, hbm.metadata().entities().size());
+}
 
 TEST(setSource, HumanBodyModel_test) {
     HumanBodyModel hbm;
