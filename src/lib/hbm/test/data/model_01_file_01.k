@@ -226,7 +226,7 @@ group3D
 *SET_NODE_LIST_TITLE
 Landmark_1
       1000        0.        0.        0.        0.          
-   7048431   7048790
+   7048431
 *SET_NODE_LIST_TITLE
 Landmark_2
       1001        0.        0.        0.        0.          
