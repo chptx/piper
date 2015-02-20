@@ -98,6 +98,7 @@ IF(WIN32)
     FILE(TO_CMAKE_PATH $ENV{SYSTEMROOT} systemRoot)
     IF(MSVC)
         #install msvc runtime libraries
+		set(CMAKE_INSTALL_OPENMP_LIBRARIES ON)
         include(InstallRequiredSystemLibraries)
         #install MSVC12 runtime libraries when not compiling with MSVC12 in case specific lib are linked against these (for instance qt 5.4.0 x64 not compiled from source) 
         IF(NOT MSVC12 AND EXISTS "$ENV{SYSTEMROOT}/system32/msvcp120.dll")
