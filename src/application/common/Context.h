@@ -32,7 +32,7 @@ public:
     QStringList availableSourceFormat() const;
     QUrl modelFile() const;
 
-    std::shared_ptr<hbm::HumanBodyModel> model();
+    hbm::HumanBodyModel& model();
 
 public slots:
     void newModel(const QUrl& sourceModelFile);

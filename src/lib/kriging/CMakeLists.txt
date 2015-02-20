@@ -18,3 +18,6 @@ add_library(KrigingDeformation ${HEADER_FILES} ${SOURCE_FILES})
 
 INSTALL (TARGETS KrigingDeformation DESTINATION lib)
 INSTALL (FILES krigingdeformation.h DESTINATION include)
+
+
+add_subdirectory(test)

@@ -26,4 +26,3 @@ void serializeValue(tinyxml2::XMLElement* element, std::vector<double> const& va
 }
 }
 
-/** @} */

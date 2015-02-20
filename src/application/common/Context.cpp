@@ -96,6 +96,7 @@ QUrl Context::modelFile() const
     return m_modelFile;
 }
 
+hbm::HumanBodyModel& Context::model()
 {
     return m_model;
 }

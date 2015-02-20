@@ -19,12 +19,12 @@ namespace hbm {
  */
 class GenericControlPoint {
 public:
-    typedef std::set<Id> NodeIdCont;
-    typedef std::set<Nodecoord> Point3DCont;
+    typedef std::set<Id> IdCont;
     typedef std::set<Nodecoord> Point3DCont;
 
     GenericControlPoint();
     
+    void parseXml(tinyxml2::XMLElement* element);
     void serializeXml(tinyxml2::XMLElement* element) const;
 
     bool id(Id& i_id);
@@ -50,10 +50,6 @@ public :
     enum LandmarkType { LANDMARK_NOTYPE=-1, LANDMARK_POINT, LANDMARK_SPHERE, LANDMARK_BARYCENTER };
     Landmark();
     std::string const& name() const;
-    LandmarkType getLandmarkType();
-
-    LandmarkType getLandmarkType();
-
     LandmarkType getLandmarkType();
 
 private :

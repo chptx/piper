@@ -95,7 +95,9 @@ void Check::check()
         }
     }
     if (!Context::instance().model().empty()) {
+        QFileInfo source(QString::fromStdString(Context::instance().model().metadata().sourcePath()));
         if (source.exists()) {
+            std::string format = hbm::FE_FORMAT_str[size_t(Context::instance().model().metadata().sourceFormat())];
             out << SUCCESS << "Source model [" << QString::fromStdString(format) << "]: " << source.filePath() << endl;
         }
         else
@@ -103,6 +105,7 @@ void Check::check()
 
         // entities
         out << INFO << "Entities: ";
+        Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
         for(Metadata::EntityCont::const_iterator it = entities.begin() ; it != entities.end() ; ++it) {
             out << QString::fromStdString(it->second.name()) << ", ";
         }
@@ -111,6 +114,7 @@ void Check::check()
         // landmarks
         out << INFO << "Landmarks: ";
 
+        Metadata::LandmarkCont const& landmarks = Context::instance().model().metadata().landmarks();
         for(Metadata::LandmarkCont::const_iterator it = landmarks.begin() ; it != landmarks.end() ; ++it) {
             out << QString::fromStdString(it->second.name()) << ", ";
         }
