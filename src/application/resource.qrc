@@ -2,6 +2,7 @@
     <qresource prefix="/">
         <file>qml/main.qml</file>
         <file>module/check/Check.qml</file>
+        <file>module/Kriging/Kriging.qml</file>
         <file>icon/document-open.png</file>
         <file>icon/document-save.png</file>
     </qresource>

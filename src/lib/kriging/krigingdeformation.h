@@ -1,0 +1,90 @@
+#ifndef KRIGING_DEFORMATION
+#define KRIGING_DEFORMATION
+
+#include <Eigen/Dense>
+#include <Eigen/Sparse>
+#include <memory>
+
+#ifdef USE_OPENMP
+#include "omp.h"
+#endif
+
+using namespace Eigen;
+
+
+
+class KrigingDeformation {
+public :
+    enum KernelType { euclidian } ;
+    enum SolverType { partialPivLU , fullPivLU, sparseLU } ;
+  //  enum MatrixType { dense, sparse } ;
+
+private:
+    //TODOThomasD : selon la methode de mise a jour des noeuds, le mesh est ou pas un matrixXd ou un node de hbm
+    //TODOThomasD : reflechir egalement si les ctrlpt sont des matrixXd ou des node hbm (copie memoire ou pas vs question d'alignement)
+    std::shared_ptr<MatrixXd>  _destCtrlPt, _srcCtrlPt, _srcMesh, _destMesh;
+    std::shared_ptr<MatrixXd>  _systemMat, _solutionMat; //TODOThomasD : voir comment eviter d'avoir plusieurs copie memoire du meme jeu de points (eigen mat * 2 pour ctrlPt, hbm..)
+    MatrixXd _systDestCtrlPt;
+    // SparseMatrix<double> systemMatSparse;
+    // SparseLU<SparseMatrix<double> > solverSparseLU;
+    
+    //nugget
+    //enum kernel
+    int _nbCtrlPt, _nbDim, _nbHomogeneousDim;
+    enum InitState{ notInit,
+                    ctrlPtInit,
+                    systemInit,
+                    correlationInit,
+                    fillSystemInit,
+                  } _initState;
+
+    enum SolverSystemState { notSolved,
+                             systemSolved,
+                             systemCleared
+    } _solverState;
+
+    KernelType _kernelType;
+    SolverType _solverType;
+    //MatrixType _matrixType;
+
+public:
+    KrigingDeformation (std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt);
+    //~KrigingDeformation()
+
+    bool FillSystemMatrixDense();
+    bool FillSystemMatrixDense(std::shared_ptr<MatrixXd > srcCtrlPt,  std::shared_ptr<MatrixXd > destCtrlPt);
+    bool SolveSystemMatrixDense();
+    void ClearSystemMatrix();
+    //FillSystemMatrixSparse()
+    //FillSystemMatrixSparse(const Ref<const MatrixXd>& srcCtrlPt, const Ref<const MatrixXd>& destCtrlPt)
+
+    bool ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMesh, std::shared_ptr< MatrixXd > destMesh, int srcOffset, int destOffset, int subsetSize);
+    bool ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMesh, std::shared_ptr< MatrixXd > destMesh);
+    bool ApplyDeformationDense(std::shared_ptr<MatrixXd > meshIO);
+    //ApplyDeformationSparse()
+
+    //SetNugget()
+    void SetKernelType(KernelType kernelType);
+    KernelType GetKernelType();
+
+    void SetSolverType(SolverType solverType);
+    SolverType GetSolverType();
+
+//    void SetMatrixType(MatrixType matrixType);
+ //   MatrixType GetMatrixType();
+
+    std::shared_ptr<const MatrixXd> GetSystemMatrix();
+    std::shared_ptr<const MatrixXd> GetSolutionMatrix();
+
+protected:
+    bool InitCtrlPt();
+    bool InitSystem();
+    bool ComputeCorrelationMatrix();
+    bool FillSystemWithCtrlPt();
+
+    //ApplyNugget()
+    bool ComputeEuclidianDistCorrelationMatrix();
+
+};
+
+#endif

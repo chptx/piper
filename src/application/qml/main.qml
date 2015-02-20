@@ -151,6 +151,16 @@ ApplicationWindow {
                 moduleLoader.setSource("qrc:///module/check/Check.qml")
             }
         }
+		 Action {
+            id: krigingAction
+            checkable: true
+            text: qsTr("kriging")
+			tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
+            onTriggered: {
+                console.log("module kriging")
+                moduleLoader.setSource("qrc:///module/Kriging/Kriging.qml")
+            }
+		}
         Action {
             id: dummyAction
             checkable: true
@@ -204,6 +214,10 @@ ApplicationWindow {
                     Button {
                         id: infoButton
                         action: checkAction
+                    }
+					Button {
+						id: krigingButton
+                        action: krigingAction
                     }
                     Button {
                         action: dummyAction

@@ -13,6 +13,7 @@ set(HEADER_FILES
     common/Context.h
     common/XMLValidationProcess.h
     module/check/Check.h
+	module/kriging/Kriging.h
 )
 
 set(SOURCE_FILES
@@ -20,11 +21,13 @@ set(SOURCE_FILES
     common/Context.cpp
     common/XMLValidationProcess.cpp
     module/check/Check.cpp
+	module/Kriging/Kriging.cpp
 )
 
 set(QML_FILES
     qml/main.qml
     module/check/Check.qml
+	module/Kriging/Kriging.qml
 )
 
 set(QRC_FILES
@@ -64,7 +67,7 @@ endif(MSVC)
 
 
 
-target_link_libraries(piper tinyxml2 hbm)
+target_link_libraries(piper tinyxml2 hbm KrigingDeformation)
 qt5_use_modules(piper Widgets Quick)
 
 IF(UNIX)

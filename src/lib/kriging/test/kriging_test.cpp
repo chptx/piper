@@ -1,0 +1,73 @@
+#include "hbm/HumanBodyModel.h"
+#include "kriging\KrigingPiperInterface.h"
+#include <memory>
+
+#include "gtest/gtest.h"
+
+using namespace piper::hbm;
+
+std::unique_ptr<HumanBodyModel> hbm_ptr;
+
+TEST(testModelDataForKriging,Kriging_test){
+    EXPECT_EQ(10160,hbm_ptr->fem().getNbNode());
+    EXPECT_EQ(2,hbm_ptr->metadata().interactionControlPoints().size());
+    Metadata::InteractionControlPointCont ctrlPtCont = hbm_ptr->metadata().interactionControlPoints();
+    int nbTarget=0, nbSrc=0;
+    for (auto i = begin(ctrlPtCont); i != end(ctrlPtCont); ++i) { 
+        EXPECT_EQ(202,(*i).second.getPoint3dCont().size());
+        nbSrc+=(*i).second.getControlPointRole()==InteractionControlPoint::CONTROLPOINT_SOURCE?1:0;
+        nbTarget+=(*i).second.getControlPointRole()==InteractionControlPoint::CONTROLPOINT_TARGET?1:0;
+    }
+    EXPECT_EQ(1,nbSrc); 
+    EXPECT_EQ(1,nbTarget);
+    EXPECT_EQ(InteractionControlPoint::CONTROLPOINT_SOURCE,hbm_ptr->metadata().interactionControlPoints().at(0).getControlPointRole());
+    EXPECT_EQ(InteractionControlPoint::CONTROLPOINT_TARGET,hbm_ptr->metadata().interactionControlPoints().at(1).getControlPointRole());
+}
+
+TEST(testKrigingRandomData,Kriging_test) {
+    KrigingPiperInterface kriging;
+    kriging.testWithRandomValues(10,3);
+    EXPECT_GE(4e-14,kriging.getReprojectionRelativeError());
+ }
+
+TEST(solveKrigingSystem,Kriging_test){
+    KrigingPiperInterface kriging;
+    kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoints().at(0).getPoint3dCont(),hbm_ptr->metadata().interactionControlPoints().at(1).getPoint3dCont());
+    kriging.compute();
+    EXPECT_GE(4e-14,kriging.getReprojectionRelativeError());
+}
+
+TEST(applyDeformationKrigingSystem,Kriging_test){
+    KrigingPiperInterface kriging;
+    kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoints().at(0).getPoint3dCont(),hbm_ptr->metadata().interactionControlPoints().at(1).getPoint3dCont());
+    kriging.compute();
+    kriging.applyDeformation(*hbm_ptr->fem().getNodes(),hbm_ptr->fem().getNodes());
+
+    std::string tmp02 = "data/model_02.vtu";
+    piper::hbm::FEModel m;
+	hbm_ptr->fem().writeModel(tmp02);
+    m.readModel(tmp02);
+    EXPECT_GE(1e-6,kriging.getRelativeError(*m.getNodes()));
+    piper::hbm::FEModel m2;
+    std::string cmprModel = "data/model_01_transformed_linear_DK.vtu";
+    m2.readModel(cmprModel);
+    EXPECT_GE(3e-3,kriging.getRelativeError(*m2.getNodes()));
+    m.clear();
+    m2.clear();
+}
+
+int main(int argc, char **argv) {
+  std::string modelFile="data/model_01.xml";
+  hbm_ptr = std::unique_ptr<HumanBodyModel>(new HumanBodyModel(modelFile));
+  
+  ::testing::InitGoogleTest(&argc, argv);
+  return RUN_ALL_TESTS();
+  hbm_ptr.release();
+}
+
+
+//test 
+// test random matrices supp a taille memoire et exception correctement catchees ?
+
+//test matrice mal conditionnee avec ctrl point identiques 
+

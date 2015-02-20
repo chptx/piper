@@ -65,6 +65,8 @@ public:
     Landmark& getLandmark(std::string const& name);
 
     //getControlPoint  //TODO
+    InteractionControlPointCont const& interactionControlPoints() const;
+    InteractionControlPoint& getInteractionControlPoint(const Id id);
 
     EntityCont const& entities() {return m_entities;}
 	Entity const& entity( const std::string& entityname);

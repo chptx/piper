@@ -128,6 +128,16 @@ Landmark& Metadata::getLandmark(std::string const& name)
     return m_landmarks[name];
 }
 
+Metadata::InteractionControlPointCont const& Metadata::interactionControlPoints() const
+{
+    return m_controlPoints;
+}
+
+InteractionControlPoint& Metadata::getInteractionControlPoint(const Id id)
+{
+    return m_controlPoints[id];
+}
+
 void Metadata::updateModelPath(std::string const& file)
 {
     boost::filesystem::path filePath(file);

@@ -19,17 +19,17 @@ namespace hbm {
  */
 class GenericControlPoint {
 public:
-    typedef std::set<Id> IdCont;
+    typedef std::set<Id> NodeIdCont;
+    typedef std::set<Nodecoord> Point3DCont;
     typedef std::set<Nodecoord> Point3DCont;
 
     GenericControlPoint();
     
-    void parseXml(tinyxml2::XMLElement* element);
     void serializeXml(tinyxml2::XMLElement* element) const;
 
     bool id(Id& i_id);
-    //getPoint3d //TODO
-    //getNodeId 
+    std::vector<Nodecoord> const& getPoint3dCont() const; 
+    //getNodeId //TODO
     //getContrPtId
 
 private:
@@ -52,6 +52,10 @@ public :
     std::string const& name() const;
     LandmarkType getLandmarkType();
 
+    LandmarkType getLandmarkType();
+
+    LandmarkType getLandmarkType();
+
 private :
     virtual void doParseXml(tinyxml2::XMLElement* element);
     virtual void doSerializeXml(tinyxml2::XMLElement* element) const;
@@ -70,7 +74,7 @@ class InteractionControlPoint : public GenericControlPoint{
 public :
     enum ControlPointRole { CONTROLPOINT_ROLENOTSET=-1, CONTROLPOINT_SOURCE, CONTROLPOINT_TARGET };
     InteractionControlPoint();
-    ControlPointRole getControlPointRole();
+    ControlPointRole getControlPointRole() const;
 
     //getWeight //TODO
 

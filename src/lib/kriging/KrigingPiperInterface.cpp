@@ -1,0 +1,263 @@
+#include "KrigingPiperInterface.h"
+#include <ctime>
+#include <cstdlib>
+#include <sstream>
+#include <memory>
+
+#ifdef USE_OPENMP
+#include "omp.h"
+#endif
+
+#ifdef WIN32
+#ifndef __func__
+#define __func__ __FUNCTION__
+#endif
+#endif
+
+KrigingPiperInterface::KrigingPiperInterface():krigingDeformer(nullptr)
+{
+    srcCtrlPt = std::make_shared<Matrix<double,Dynamic,Dynamic,ColMajor> >();
+    destCtrlPt = std::make_shared<MatrixXd>();
+    srcMesh = std::make_shared<MatrixXd>();
+    destMesh = std::make_shared<MatrixXd>();
+}
+
+KrigingPiperInterface::~KrigingPiperInterface()
+{
+    srcCtrlPt->resize(0,0); 
+    destCtrlPt->resize(0,0);
+    srcMesh->resize(0,0);
+    destMesh->resize(0,0); 
+}
+
+void KrigingPiperInterface::testWithRandomValues(int nbCtrlPt, int nbDim)
+{
+    srand((unsigned int) time(0));    
+    try{
+       // std::cout <<std::endl<<"Random generation selected : " << nbCtrlPt << " ctrlPt, "<< nbNodes <<" node" <<std::endl; 
+        srcCtrlPt->resize(nbCtrlPt,nbDim);
+        destCtrlPt->resize(nbCtrlPt,nbDim);
+        srcCtrlPt->noalias() = MatrixXd::Random(nbCtrlPt,nbDim);
+        destCtrlPt->noalias() = MatrixXd::Random(nbCtrlPt,nbDim) * 10;
+    }
+    catch(std::bad_alloc e)
+    {
+        std::string msg("Bad Alloc creating srcCtrlPt / destCtrlPt / srcMesh in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
+        throw std::exception(msg.c_str());
+    }
+    compute();
+}
+
+void KrigingPiperInterface::setControlPoints(std::vector<Nodecoord> const& piperSrcCtrlPt, std::vector<Nodecoord> const& piperTargetCtrlPt)
+{
+    try{
+        if(piperSrcCtrlPt.size()!=0 && piperTargetCtrlPt.size()!=0 ){
+            srcCtrlPt->resize(piperSrcCtrlPt.size(),3);
+            destCtrlPt->resize(piperTargetCtrlPt.size(),3);
+
+            #pragma omp parallel
+            #pragma omp for schedule(dynamic)
+            for(int i = 0 ; i < piperSrcCtrlPt.size() ; ++i){
+                (*srcCtrlPt)(i,0) = piperSrcCtrlPt[i].getX();
+                (*srcCtrlPt)(i,1) = piperSrcCtrlPt[i].getY();
+                (*srcCtrlPt)(i,2) = piperSrcCtrlPt[i].getZ();
+            }
+            #pragma omp for schedule(dynamic)
+            for(int i = 0; i < piperTargetCtrlPt.size() ; ++i){
+                (*destCtrlPt)(i,0) = piperTargetCtrlPt[i].getX();
+                (*destCtrlPt)(i,1) = piperTargetCtrlPt[i].getY();
+                (*destCtrlPt)(i,2) = piperTargetCtrlPt[i].getZ();
+            }
+        }
+
+    }
+    catch(std::bad_alloc e)
+    {
+            std::string msg("Bad Alloc creating srcCtrlPt / destCtrlPt in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
+            throw std::exception(msg.c_str());
+    }
+    
+}
+
+
+void KrigingPiperInterface::compute()
+{
+    if(srcCtrlPt->size() != destCtrlPt->size() || srcCtrlPt->size()==0){
+        std::string msg("Error, Source and Target ControlPoints number do not match or are empty, in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
+        throw std::exception(msg.c_str());
+    }
+    try
+    {
+        krigingDeformer.reset(new KrigingDeformation(srcCtrlPt,destCtrlPt));
+        //krigingDeformer->SetSolverType(KrigingDeformation::partialPivLU);
+        krigingDeformer->FillSystemMatrixDense();
+        krigingDeformer->SolveSystemMatrixDense();
+    }
+    catch(std::exception &e){
+        throw ;
+    }
+}
+
+void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes)
+{
+    if(srcNodes.getSize()==0 || krigingDeformer==nullptr)
+        throw std::exception("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt, srcMesh) or compute was not performed");
+
+    krigingDeformer->ClearSystemMatrix();
+
+    try{
+        srcMesh->resize(srcNodes.getSize(),3);
+        destMesh->resize(srcNodes.getSize(),3);
+    }
+    catch(std::bad_alloc e)
+    {
+        std::string msg("Bad Alloc creating srcMesh destMesh in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
+        throw std::exception(msg.c_str());
+    }
+
+#ifdef USE_OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
+    int max_threads = omp_get_max_threads();
+    std::vector<std::tuple<Nodes::const_iterator,Nodes::const_iterator,int> > chunks;
+    chunks.reserve(max_threads); 
+    size_t chunk_size= srcNodes.getSize() / max_threads;
+    auto cur_iter = srcNodes.begin();
+    for(int i = 0; i < max_threads - 1; ++i)
+    {
+        auto last_iter = cur_iter;
+        std::advance(cur_iter, chunk_size);
+        chunks.push_back(std::make_tuple(last_iter, cur_iter,i*chunk_size));
+    }
+    chunks.push_back(std::make_tuple(cur_iter, srcNodes.end(),(max_threads - 1)*chunk_size));
+
+    #pragma omp parallel shared(chunks)
+    {
+        #pragma omp for
+        for(int i = 0; i < max_threads; ++i){
+            int j = std::get<2>(chunks[i]);
+            for(auto it = std::get<0>(chunks[i]); it != std::get<1>(chunks[i]); ++it,++j){
+                (*srcMesh)(j,0) = (*it).second->getCoordX();
+                (*srcMesh)(j,1) = (*it).second->getCoordY();
+                (*srcMesh)(j,2) = (*it).second->getCoordZ();
+            }
+        }
+    }
+#else
+    int i=0;
+    for(Nodes::const_iterator it = srcNodes.begin() ; it!= srcNodes.end() ; ++it,++i){
+        (*srcMesh)(i,0) = (*it).second->getCoordX();
+        (*srcMesh)(i,1) = (*it).second->getCoordY();
+        (*srcMesh)(i,2) = (*it).second->getCoordZ();
+    }
+#endif
+
+    if(krigingDeformer==nullptr)
+        throw std::exception("Kriging system not solved");
+
+    krigingDeformer->ApplyDeformationDense(srcMesh,destMesh);
+
+
+#ifdef USE_OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
+    chunks.clear();
+    chunks.reserve(max_threads); 
+    chunk_size= outputNodes->getSize() / max_threads;
+    cur_iter = outputNodes->begin();
+    for(int i = 0; i < max_threads - 1; ++i)
+    {
+        auto last_iter = cur_iter;
+        std::advance(cur_iter, chunk_size);
+        chunks.push_back(std::make_tuple(last_iter, cur_iter,i*chunk_size));
+    }
+    chunks.push_back(std::make_tuple(cur_iter, outputNodes->end(),(max_threads - 1)*chunk_size));
+
+    #pragma omp parallel shared(chunks)
+    {
+        #pragma omp for
+        for(int i = 0; i < max_threads; ++i){
+            int j = std::get<2>(chunks[i]);
+            for(auto it = std::get<0>(chunks[i]); it != std::get<1>(chunks[i]); ++it,++j)
+                (*it).second->setCoord((*destMesh)(j,0),(*destMesh)(j,1),(*destMesh)(j,2)) ;
+        }
+    }
+#else
+    i=0;
+    for(Nodes::const_iterator it = outputNodes->begin() ; it!= outputNodes->end() ; ++it,++i){
+        (*it).second->setCoord((*destMesh)(i,0),(*destMesh)(i,1),(*destMesh)(i,2)) ;
+    }
+#endif
+
+}
+
+double KrigingPiperInterface::getReprojectionRelativeError(){
+    if(srcCtrlPt->size() != destCtrlPt->size() || srcCtrlPt->size()==0 || krigingDeformer==nullptr)
+        throw std::exception("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt) or compute was not performed");
+
+    std::shared_ptr<Eigen::MatrixXd> transformedSrcCtrlPt(std::make_shared<Eigen::MatrixXd>());
+    try{
+            transformedSrcCtrlPt->resize(srcCtrlPt->size()/3,3);
+    }
+    catch(std::bad_alloc e)
+    {
+            std::string msg("Bad Alloc creating tmp transformedSrcCtrlPt in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
+            throw std::exception(msg.c_str());
+    }
+
+    krigingDeformer->ApplyDeformationDense(srcCtrlPt,transformedSrcCtrlPt);
+    double relativeError = (*transformedSrcCtrlPt - *destCtrlPt).norm() / destCtrlPt->norm();
+    double maxRelativeError = ((*transformedSrcCtrlPt - *destCtrlPt).rowwise().norm()).cwiseQuotient(destCtrlPt->rowwise().norm()).maxCoeff();
+    return std::max(relativeError,maxRelativeError);
+ }
+
+
+double KrigingPiperInterface::getRelativeError(Nodes& nodesToCompareWith){
+    if(destMesh->size() ==0 || nodesToCompareWith.getSize() != destMesh->size()/3)
+        throw std::exception("Error, applyDeformation was not performed or meshes size do not match");
+    Eigen::MatrixXd tmpMeshToCompareWith; 
+    try{
+        tmpMeshToCompareWith.resize(destMesh->size()/3,3);
+    }
+    catch(std::bad_alloc e)
+    {
+        std::string msg("Bad Alloc creating srcMesh tmpMeshToCompareWith in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
+        throw std::exception(msg.c_str());
+    }
+
+#ifdef USE_OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
+    int max_threads = omp_get_max_threads();
+    std::vector<std::tuple<Nodes::const_iterator,Nodes::const_iterator,int> > chunks;
+    chunks.reserve(max_threads); 
+    size_t chunk_size= nodesToCompareWith.getSize() / max_threads;
+    auto cur_iter = nodesToCompareWith.begin();
+    for(int i = 0; i < max_threads - 1; ++i)
+    {
+        auto last_iter = cur_iter;
+        std::advance(cur_iter, chunk_size);
+        chunks.push_back(std::make_tuple(last_iter, cur_iter,i*chunk_size));
+    }
+    chunks.push_back(std::make_tuple(cur_iter, nodesToCompareWith.end(),(max_threads - 1)*chunk_size));
+
+    #pragma omp parallel shared(chunks)
+    {
+        #pragma omp for
+        for(int i = 0; i < max_threads; ++i){
+            int j = std::get<2>(chunks[i]);
+            for(auto it = std::get<0>(chunks[i]); it != std::get<1>(chunks[i]); ++it,++j){
+                (tmpMeshToCompareWith)(j,0) = (*it).second->getCoordX();
+                (tmpMeshToCompareWith)(j,1) = (*it).second->getCoordY();
+                (tmpMeshToCompareWith)(j,2) = (*it).second->getCoordZ();
+            }
+        }
+    }
+#else
+    int i=0;
+    for(Nodes::const_iterator it = nodesToCompareWith.begin() ; it!= nodesToCompareWith.end() ; ++it,++i){
+        (tmpMeshToCompareWith)(i,0) = (*it).second->getCoordX();
+        (tmpMeshToCompareWith)(i,1) = (*it).second->getCoordY();
+        (tmpMeshToCompareWith)(i,2) = (*it).second->getCoordZ();
+    }
+#endif
+
+   double relativeError = (*destMesh - tmpMeshToCompareWith).norm() / tmpMeshToCompareWith.norm();
+   MatrixXf::Index maxRow, maxCol;
+   double maxRelativeError = ((*destMesh - tmpMeshToCompareWith).rowwise().norm()).cwiseQuotient(tmpMeshToCompareWith.rowwise().norm()).maxCoeff(&maxRow, &maxCol);
+   return std::max(relativeError,maxRelativeError);
+}
