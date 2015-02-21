@@ -134,7 +134,7 @@ namespace piper {
 					celltypes.push_back(VTK_Cell_Type::VTK_LINE);
 					order.clear();
 					for (int n=0; n<nbnid; ++n) order.push_back(n);
-					for (int n=0; n<nbnid; ++n) s << curelem->getElement()->at(order.at(n))-1 << " ";
+					for (int n=0; n<nbnid; ++n) s << curelem->getElement().at(order.at(n))-1 << " ";
 				}
 
 				// Element2D
@@ -155,7 +155,7 @@ namespace piper {
 						order.clear();
 						for (int n=0; n<nbnid; ++n) order.push_back(n);
 					}
-					for (int n=0; n<nbnid; ++n) s << curelem->getElement()->at(order.at(n))-1 << " ";
+					for (int n=0; n<nbnid; ++n) s << curelem->getElement().at(order.at(n))-1 << " ";
 				}
 				// Element3D
 				const Elements3D* elem3D=femodel->getElements3D();
@@ -185,7 +185,7 @@ namespace piper {
 						order.clear();
 						for (int n=0; n<nbnid; ++n) order.push_back(n);
 					}
-					for (int n=0; n<nbnid; ++n) s << curelem->getElement()->at(order.at(n))-1 << " ";
+					for (int n=0; n<nbnid; ++n) s << curelem->getElement().at(order.at(n))-1 << " ";
 				}
 				tinyxml2::XMLText* niddata = vtudoc.NewText(  s.str().c_str());
 				dataarraycellElt->InsertEndChild(niddata);

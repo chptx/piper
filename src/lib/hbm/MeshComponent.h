@@ -153,8 +153,8 @@ namespace piper {
 			Id m_id;
 			Tdef m_def;
 			// ------------- uitilities Def --------------
-			Tdef* getDef() {return &m_def;};
-			const Tdef* getDef() const {return &m_def;};
+			Tdef& getDef() {return m_def;};
+			const Tdef& getDef() const {return m_def;};
 			void setDef( const Tdef& def) {m_def=def;};
 		};
 

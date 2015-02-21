@@ -48,7 +48,7 @@ TEST(read,FEModel_test) {
 	std::vector<unsigned int> vid = elem3D.getListId();
 	std::vector<std::vector<unsigned int>> velem;
 	for(piper::hbm::Elements3D::const_iterator ite=elem3D.begin(); ite!=elem3D.end(); ++ite) {
-		velem.push_back( *(ite->second->getElement()));
+		velem.push_back( ite->second->getElement());
 	}
 
 	boost::filesystem::path tmp01 = boost::filesystem::temp_directory_path();
@@ -189,7 +189,7 @@ TEST(parse,FEModel_test) {
 	std::vector<unsigned int> vid = elem3D.getListId();
 	std::vector<std::vector<unsigned int>> velem;
 	for(piper::hbm::Elements3D::const_iterator ite=elem3D.begin(); ite!=elem3D.end(); ++ite) {
-		velem.push_back( *(ite->second->getElement()));
+		velem.push_back( ite->second->getElement());
 	}
 
 	boost::filesystem::path tmp01 = boost::filesystem::temp_directory_path();

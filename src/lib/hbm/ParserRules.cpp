@@ -62,8 +62,8 @@ namespace piper {
 					for (set<Id>::const_iterator it=m_id.begin(); it!=m_id.end(); ++it) {
 						if (GroupGroups::isRegisteredIdFormat( IdFormat(kw, *it))) {
 							Id curid = GroupGroups::getIdfromIdFormat( IdFormat(kw, *it));
-							set<Id>* vgid=femodel->get<GroupGroups>( curid)->getContent();
-							for(set<Id>::const_iterator itg=vgid->begin(); itg!=vgid->end(); ++itg) {
+							set<Id> vgid=femodel->get<GroupGroups>( curid)->getContent();
+							for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
 								if (femodel->idExist<GroupNode>( *itg))
 									newentity.groupNode.insert( *itg);
 								else if (femodel->idExist<GroupElements1D>(*itg))
