@@ -62,7 +62,7 @@ namespace piper {
 					for (set<Id>::const_iterator it=m_id.begin(); it!=m_id.end(); ++it) {
 						if (GroupGroups::isRegisteredIdFormat( IdFormat(kw, *it))) {
 							Id curid = GroupGroups::getIdfromIdFormat( IdFormat(kw, *it));
-							set<Id> vgid=femodel->get<GroupGroups>( curid)->getContent();
+							set<Id> vgid=femodel->get<GroupGroups>( curid)->get();
 							for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
 								if (femodel->idExist<GroupNode>( *itg))
 									newentity.groupNode.insert( *itg);
@@ -1020,7 +1020,7 @@ namespace piper {
 								catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
 								// keep only vaue > 0
 								//Var<unsigned int>* curvarok = new Var<unsigned int>();
-								//for(size_t n=0; n<curvar->getSize(); n++) {
+								//for(size_t n=0; n<curvar->size(); n++) {
 								//	if (curvar->get(n)>0)
 								//		curvarok->setValue( curvar->get(n));
 								//}
@@ -1089,7 +1089,7 @@ namespace piper {
 						catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
 						// keep only vaue > 0
 						//Var<unsigned int>* curvarok = new Var<unsigned int>();
-						//for(size_t n=0; n<curvar->getSize(); n++) {
+						//for(size_t n=0; n<curvar->size(); n++) {
 						//	if (curvar->get(n)>0)
 						//		curvarok->setValue( curvar->get(n));
 						//}

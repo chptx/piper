@@ -141,43 +141,43 @@ namespace piper {
 			void delNode(const std::vector<Id>& vnid);
 			void delNode(const Id nid);
 			// ------------- Utilities: Node -------------
-			int getNbNode() const {return m_nodes.getSize();}
+			int getNbNode() const {return m_nodes.size();}
 			const Nodes* getNodes() const {return &m_nodes;}
 			Nodes* getNodes() {return &m_nodes;}
 			Nodes getNodes( GroupNode* ge) const;
 			Nodes getNodes( GroupGroups* ge) const;
 			// ------------- Utilities: Elements3D -------------
-			int getNbElement3D() const {return m_elem3D.getSize();}
+			int getNbElement3D() const {return m_elem3D.size();}
 			const Elements3D* getElements3D() const {return &m_elem3D;}
 			Elements3D* getElements3D() {return &m_elem3D;}
 			Elements3D getElements3D( GroupElements3D* ge) const;
 			Elements3D getElements3D( GroupGroups* ge) const;
 			// ------------- Utilities: Elements2D -------------
-			int getNbElement2D() const {return m_elem2D.getSize();}
+			int getNbElement2D() const {return m_elem2D.size();}
 			const Elements2D* getElements2D() const {return &m_elem2D;}
 			Elements2D* getElements2D() {return &m_elem2D;}
 			Elements2D getElements2D( GroupElements2D* ge) const;
 			Elements2D getElements2D( GroupGroups* ge) const;
 			// ------------- Utilities: Elements1D -------------
-			int getNbElement1D() const {return m_elem1D.getSize();}
+			int getNbElement1D() const {return m_elem1D.size();}
 			const Elements1D* getElements1D() const {return &m_elem1D;}
 			Elements1D* getElements1D() {return &m_elem1D;}
 			Elements1D getElements1D( GroupElements1D* ge) const ;
 			Elements1D getElements1D( GroupGroups* ge) const;
 			// ------------- Utilities: GroupElements3D -------------
-			int getNbGroupElements3D() const {return m_gelem3d.getSize();}
+			int getNbGroupElements3D() const {return m_gelem3d.size();}
 			const ContGroupElements3D* getGroupElements3D() const {return &m_gelem3d;}
 			// ------------- Utilities: GroupElements2D -------------
-			int getNbGroupElements2D() const {return m_gelem2d.getSize();}
+			int getNbGroupElements2D() const {return m_gelem2d.size();}
 			const ContGroupElements2D* getGroupElements2D() const {return &m_gelem2d;}
 			// ------------- Utilities: GroupElements1D -------------
-			int getNbGroupElements1D() const {return m_gelem1d.getSize();}
+			int getNbGroupElements1D() const {return m_gelem1d.size();}
 			const ContGroupElements1D* getGroupElements1D() const {return &m_gelem1d;}
 			// ------------- Utilities: GroupGroups -------------
-			int getNbGroupGroups() const {return m_ggroup.getSize();}
+			int getNbGroupGroups() const {return m_ggroup.size();}
 			const ContGroupGroups* getGroupGroups() const {return &m_ggroup;}
 			// ------------- Utilities: GroupNode -------------
-			int getNbGroupNode() const {return m_gnodes.getSize();}
+			int getNbGroupNode() const {return m_gnodes.size();}
 			const ContGroupNodes* getGroupNodes() const {return &m_gnodes;}
 			// ------------- Utilities: Writer/Reader -------------
 			void writeModel(const std::string file);

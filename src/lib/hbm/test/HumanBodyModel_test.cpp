@@ -49,18 +49,18 @@ TEST(new_model_parse, HumanBodyModel_test) {
     Elements2D elem2d = hbm.fem().getElements2D( &gElem2D);
     GroupGroups gElem3D = hbm.fem().getGroups<GroupElements3D>(hbm.metadata().entity("Entity_4_Auto").groupElement3D);
     Elements3D elem3d = hbm.fem().getElements3D( &gElem3D);
-	EXPECT_EQ(1, elem1d.getSize());
-	EXPECT_EQ(4, elem2d.getSize());
-	EXPECT_EQ(2, elem3d.getSize());
+	EXPECT_EQ(1, elem1d.size());
+	EXPECT_EQ(4, elem2d.size());
+	EXPECT_EQ(2, elem3d.size());
 	gElem1D = hbm.fem().getGroups<GroupElements1D>(hbm.metadata().entity("Entity_2").groupElement1D);
     elem1d = hbm.fem().getElements1D( &gElem1D);
     gElem2D = hbm.fem().getGroups<GroupElements2D>(hbm.metadata().entity("Entity_2").groupElement2D);
     elem2d = hbm.fem().getElements2D( &gElem2D);
     gElem3D = hbm.fem().getGroups<GroupElements3D>(hbm.metadata().entity("Entity_2").groupElement3D);
     elem3d = hbm.fem().getElements3D( &gElem3D);
-	EXPECT_EQ(0, elem1d.getSize());
-	EXPECT_EQ(3, elem2d.getSize());
-	EXPECT_EQ(0, elem3d.getSize());
+	EXPECT_EQ(0, elem1d.size());
+	EXPECT_EQ(3, elem2d.size());
+	EXPECT_EQ(0, elem3d.size());
 }
 
 

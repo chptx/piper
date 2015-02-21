@@ -33,7 +33,7 @@ namespace piper {
 			std::ostream& operator<<(std::ostream& is, const Var<T>* obj)
 			{
 				// read obj from stream
-				for (size_t s=0; s< obj.getSize(); s++) {
+				for (size_t s=0; s< obj.size(); s++) {
 					is << obj->m_var[s];
 				}
 				return is;

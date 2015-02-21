@@ -93,7 +93,7 @@ namespace piper {
 
 		//template< typename Tcomponent>
 		//void MeshComponentContainer< Tcomponent>::printInfo() const {
-		//	std::cout << m_type << " -  " << getSize() << std::endl;
+		//	std::cout << m_type << " -  " << size() << std::endl;
 		//	if (!container.empty()) {
 		//		std::cout << "min id             : " << getMinId() << std::endl;
 		//		std::cout << "max id             : " << getMaxId() << std::endl;
@@ -101,7 +101,7 @@ namespace piper {
 		//}
 
 		template< typename Tcomponent>
-		size_t MeshComponentContainer< Tcomponent>::getSize() const {
+		size_t MeshComponentContainer< Tcomponent>::size() const {
 			return container.size();
 		}
 

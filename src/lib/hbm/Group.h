@@ -26,12 +26,6 @@ namespace piper {
 			Group() {}
 			Group( const Id id): MeshComponentIdName< VId>( id) {};
 			// ------------- Utilities -------------
-			VId getContent() {
-				return MeshComponent<VId>::getDef();
-			}
-			const VId getContent() const {
-				return MeshComponent<VId>::getDef();
-			}
 			void setContent( const VId def) {
 				MeshComponent<VId>::setDef( def);
 			}
@@ -91,11 +85,11 @@ namespace piper {
 			GroupGroups() {}
 			GroupGroups( const Id id): MeshComponentIdName<VId>( id) {}
 			// ------------- Utilities -------------
-			VId& getContent() {
-				return MeshComponent<VId>::getDef();
+			VId& get() {
+				return MeshComponent<VId>::get();
 			}
-			const VId& getContent() const {
-				return MeshComponent<VId>::getDef();
+			const VId& get() const {
+				return MeshComponent<VId>::get();
 			}
 			void setContent( const VId def) {
 				MeshComponent<VId>::setDef( def);

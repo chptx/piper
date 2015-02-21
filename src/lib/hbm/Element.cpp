@@ -17,19 +17,19 @@ namespace piper {
 		}
 
 		void Element::convId( std::map<Id,Id>& map_id) {
-			for (size_t n=0; n<getElement().size(); n++) {
+			for (size_t n=0; n<size(); n++) {
 				m_def[n] = map_id[m_def[n]];
 			}
 		}
 
 
-		ElemDef& Element::getElement() {
-			return MeshComponent<ElemDef>::getDef();
-		}
+		//ElemDef& Element::getElement() {
+		//	return MeshComponent<ElemDef>::get();
+		//}
 
-		const ElemDef& Element::getElement() const {
-			return MeshComponent<ElemDef>::getDef();
-		}
+		//const ElemDef& Element::getElement() const {
+		//	return MeshComponent<ElemDef>::get();
+		//}
 
 		void Element::setElement( const ElemDef def) {
 			MeshComponent<ElemDef>::setDef( def);

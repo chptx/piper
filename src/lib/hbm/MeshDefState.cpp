@@ -64,7 +64,7 @@ namespace piper {
 			Id maxnid=mesh->m_nodes.getMaxId();
 			for (vector<Node>::const_iterator it=vnode.begin(); it!=vnode.end(); ++it) {
 				Node n( maxnid+count);
-				n.setCoord( it->getCoord());
+				n.setCoord( it->get());
 				mesh->m_nodes.setEntity( &n);
 				mesh->m_map_restorenid.insert( pair< Id, Id>( maxnid+count, it->getId() ));
 				count++;

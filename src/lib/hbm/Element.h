@@ -78,8 +78,8 @@ namespace piper {
 			virtual void convId( std::map<Id,Id>& map_id);
 
 			// ------------- utilities --------------
-			ElemDef& getElement();
-			const ElemDef& getElement() const;
+			//ElemDef& getElement();
+			//const ElemDef& getElement() const;
 			void setElement( const ElemDef def);
 			ElementType getType() const {return m_type;};
 			virtual void setType(const ElementType type) {m_type=type;};

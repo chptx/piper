@@ -58,7 +58,7 @@ namespace piper {
 				const T& get( const int& n) const {return m_var[n];}
 				const std::vector<T>& get() const {return m_var;}
 				void setValue(const T& var) {m_var.push_back(var);} 
-				size_t getSize() const {return m_var.size();}
+				size_t size() const {return m_var.size();}
 
 
 				template <typename TT>

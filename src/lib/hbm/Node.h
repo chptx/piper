@@ -56,8 +56,8 @@ namespace piper {
 			double getCoordY() const;
 			double getCoordZ() const;
 			void setCoord(double x, double y, double z);
-			Nodecoord& getCoord() {return MeshComponent<Nodecoord>::getDef();};
-			const Nodecoord& getCoord() const {return MeshComponent<Nodecoord>::getDef();};
+			Nodecoord& getCoord() {return MeshComponent<Nodecoord>::get();};
+			const Nodecoord& getCoord() const {return MeshComponent<Nodecoord>::get();};
 			void setCoord( const Nodecoord def) {MeshComponent<Nodecoord>::setDef( def);};
 		};
 

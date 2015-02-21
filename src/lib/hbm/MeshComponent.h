@@ -148,14 +148,15 @@ namespace piper {
 			Id getId() const {return m_id;};
 			void setId( const Id id) {m_id=id;};
 			// ------------- utilities --------------
-			size_t getSize() const {return m_def.size();}
+			// ------------- uitilities Def --------------
+			Tdef& get() {return m_def;};
+			const Tdef& get() const {return m_def;};
+			void setDef( const Tdef& def) {m_def=def;};
+			size_t size() const {return m_def.size();}
 		protected:
 			Id m_id;
 			Tdef m_def;
-			// ------------- uitilities Def --------------
-			Tdef& getDef() {return m_def;};
-			const Tdef& getDef() const {return m_def;};
-			void setDef( const Tdef& def) {m_def=def;};
+
 		};
 
 

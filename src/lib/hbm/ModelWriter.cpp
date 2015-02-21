@@ -128,13 +128,13 @@ namespace piper {
 				for (Elements1D::const_iterator ite=elem1D->begin(); ite!=elem1D->end(); ++ite) {
 					celleid.push_back( ite->first);
 					const Element1D* curelem= ite->second;
-					int nbnid=curelem->getSize();
+					int nbnid=curelem->size();
 					celloffset.push_back(nbnid);
 					vector<int> order=linspace<int>(0, nbnid-1, nbnid);
 					celltypes.push_back(VTK_Cell_Type::VTK_LINE);
 					order.clear();
 					for (int n=0; n<nbnid; ++n) order.push_back(n);
-					for (int n=0; n<nbnid; ++n) s << curelem->getElement().at(order.at(n))-1 << " ";
+					for (int n=0; n<nbnid; ++n) s << curelem->get().at(order.at(n))-1 << " ";
 				}
 
 				// Element2D
@@ -142,7 +142,7 @@ namespace piper {
 				for (Elements2D::const_iterator ite=elem2D->begin(); ite!=elem2D->end(); ++ite) {
 					celleid.push_back( ite->first);
 					const Element2D* curelem= ite->second;
-					int nbnid=curelem->getSize();
+					int nbnid=curelem->size();
 					celloffset.push_back(nbnid);
 					vector<int> order=linspace<int>(0, nbnid-1, nbnid);
 					if (curelem->getType()==ElementType::ELT_QUAD || ElementType::ELT_QUAD_THICK) {
@@ -155,14 +155,14 @@ namespace piper {
 						order.clear();
 						for (int n=0; n<nbnid; ++n) order.push_back(n);
 					}
-					for (int n=0; n<nbnid; ++n) s << curelem->getElement().at(order.at(n))-1 << " ";
+					for (int n=0; n<nbnid; ++n) s << curelem->get().at(order.at(n))-1 << " ";
 				}
 				// Element3D
 				const Elements3D* elem3D=femodel->getElements3D();
 				for (Elements3D::const_iterator ite=elem3D->begin(); ite!=elem3D->end(); ++ite) {
 					celleid.push_back( ite->first);
 					const Element3D* curelem= ite->second;
-					int nbnid=curelem->getSize();
+					int nbnid=curelem->size();
 					celloffset.push_back(nbnid);
 					vector<int> order=linspace<int>(0, nbnid-1, nbnid);
 					if (curelem->getType()==ElementType::ELT_HEXA) {
@@ -185,7 +185,7 @@ namespace piper {
 						order.clear();
 						for (int n=0; n<nbnid; ++n) order.push_back(n);
 					}
-					for (int n=0; n<nbnid; ++n) s << curelem->getElement().at(order.at(n))-1 << " ";
+					for (int n=0; n<nbnid; ++n) s << curelem->get().at(order.at(n))-1 << " ";
 				}
 				tinyxml2::XMLText* niddata = vtudoc.NewText(  s.str().c_str());
 				dataarraycellElt->InsertEndChild(niddata);

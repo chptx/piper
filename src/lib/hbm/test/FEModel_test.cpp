@@ -21,14 +21,14 @@ TEST(read,FEModel_test) {
 	ASSERT_TRUE(m.getNbElement2D() == 4);
 	ASSERT_TRUE(m.getNbElement1D() == 1);
 	ASSERT_TRUE(m.getNbGroupElements3D() == 1);
-	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->getListId()[0])->getSize() == 1);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->getListId()[0])->size() == 1);
 	ASSERT_TRUE(m.getNbGroupElements2D() == 1);
-	ASSERT_TRUE(m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D()->getListId()[0])->getSize() == 3);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D()->getListId()[0])->size() == 3);
 	ASSERT_TRUE(m.getNbGroupElements1D() == 1);
-	ASSERT_TRUE(m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D()->getListId()[0])->getSize() == 1);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D()->getListId()[0])->size() == 1);
 	ASSERT_TRUE(m.getNbGroupNode() == 2);
-	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[0])->getSize() == 10);
-	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[1])->getSize() == 8);
+	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[0])->size() == 10);
+	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[1])->size() == 8);
 
 
 	// 1 way to get nodes in a group
@@ -48,7 +48,7 @@ TEST(read,FEModel_test) {
 	std::vector<unsigned int> vid = elem3D.getListId();
 	std::vector<std::vector<unsigned int>> velem;
 	for(piper::hbm::Elements3D::const_iterator ite=elem3D.begin(); ite!=elem3D.end(); ++ite) {
-		velem.push_back( ite->second->getElement());
+		velem.push_back( ite->second->get());
 	}
 
 	boost::filesystem::path tmp01 = boost::filesystem::temp_directory_path();
@@ -157,20 +157,20 @@ TEST(parse,FEModel_test) {
 	ASSERT_TRUE(m.getNbElement2D() == 4);
 	ASSERT_TRUE(m.getNbElement1D() == 1);
 	ASSERT_TRUE(m.getNbGroupElements3D() == 3);
-	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->getListId()[0])->getSize() == 1);
-	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->getListId()[1])->getSize() == 2);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->getListId()[0])->size() == 1);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->getListId()[1])->size() == 2);
 	ASSERT_TRUE(m.getNbGroupElements2D() == 2);
-	ASSERT_TRUE(m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D()->getListId()[0])->getSize() == 4);
-	ASSERT_TRUE(m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D()->getListId()[1])->getSize() == 3);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D()->getListId()[0])->size() == 4);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D()->getListId()[1])->size() == 3);
 	ASSERT_TRUE(m.getNbGroupElements1D() == 2);
-	ASSERT_TRUE(m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D()->getListId()[0])->getSize() == 1);
-	ASSERT_TRUE(m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D()->getListId()[1])->getSize() == 1);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D()->getListId()[0])->size() == 1);
+	ASSERT_TRUE(m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D()->getListId()[1])->size() == 1);
 	ASSERT_TRUE(m.getNbGroupGroups() == 3);
-	ASSERT_TRUE(m.get<piper::hbm::GroupGroups>( m.getGroupGroups()->getListId()[0])->getSize() == 3);
-	ASSERT_TRUE(m.get<piper::hbm::GroupGroups>( m.getGroupGroups()->getListId()[1])->getSize() == 1);
+	ASSERT_TRUE(m.get<piper::hbm::GroupGroups>( m.getGroupGroups()->getListId()[0])->size() == 3);
+	ASSERT_TRUE(m.get<piper::hbm::GroupGroups>( m.getGroupGroups()->getListId()[1])->size() == 1);
 	ASSERT_TRUE(m.getNbGroupNode() == 2);
-	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[0])->getSize() == 8);
-	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[1])->getSize() == 10);
+	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[0])->size() == 8);
+	ASSERT_TRUE(m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[1])->size() == 10);
 
 	// 1 way to get nodes in a group
 	piper::hbm::Nodes nodes = m.getNodes( m.get<piper::hbm::GroupNode>( m.getGroupNodes()->getListId()[0])) ;
@@ -189,7 +189,7 @@ TEST(parse,FEModel_test) {
 	std::vector<unsigned int> vid = elem3D.getListId();
 	std::vector<std::vector<unsigned int>> velem;
 	for(piper::hbm::Elements3D::const_iterator ite=elem3D.begin(); ite!=elem3D.end(); ++ite) {
-		velem.push_back( ite->second->getElement());
+		velem.push_back( ite->second->get());
 	}
 
 	boost::filesystem::path tmp01 = boost::filesystem::temp_directory_path();
