@@ -47,7 +47,7 @@ namespace piper {
 			//template<typename T>
 			//Node( const std::string key, const T id): IdGenerator< Node>( key, id) {m_id=count();};
 			// ------------- interface --------------
-			virtual void print() const;
+			//virtual void print() const;
 			virtual void convId( std::map<Id,Id>& map_id);
 			void read(IReader* reader, FEModel* mesh);
 			virtual void set(FEModel* mesh);

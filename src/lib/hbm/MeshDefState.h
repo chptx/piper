@@ -22,7 +22,7 @@ namespace piper {
 		MeshDefType getMeshDefState() {return m_meshdeftype;};
 		virtual ~MeshDefState() {};
 		// ------------- Utilities: Nodes -------------
-		virtual void printNodes(const FEModel* mesh) const =0;
+		//virtual void printNodes(const FEModel* mesh) const =0;
 		virtual std::vector<Id> getListNid(const FEModel* mesh)=0;
 		virtual void setNode(FEModel* mesh, const std::vector<Node>& vnode)=0;
 		virtual void delNode(FEModel* mesh, const std::vector<Id>& vnid)=0;
@@ -38,7 +38,7 @@ namespace piper {
 	public:
 		MeshDefNID(): MeshDefState(MeshDefType::NID) {};
 
-		void printNodes(const FEModel* mesh) const;
+		//void printNodes(const FEModel* mesh) const;
 		std::vector<Id> getListNid(const FEModel* mesh);
 		void setNode(FEModel* mesh, const std::vector<Node>& vnode);
 		void delNode(FEModel* mesh, const std::vector<Id>& vnid);
@@ -49,7 +49,7 @@ namespace piper {
 	public:
 		MeshDefINDEX(): MeshDefState(MeshDefType::INDEX) {};
 
-		void printNodes(const FEModel* mesh) const;
+		//void printNodes(const FEModel* mesh) const;
 		std::vector<Id> getListNid(const FEModel* mesh);
 		void setNode(FEModel* mesh, const std::vector<Node>& vnode);
 		void delNode(FEModel* mesh, const std::vector<Id>& vnid);

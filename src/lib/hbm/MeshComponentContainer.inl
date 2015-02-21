@@ -45,12 +45,12 @@ namespace piper {
 			clear();
 		}
 
-		template< typename Tcomponent>
-		void MeshComponentContainer< Tcomponent>::print() const {
-			for(const_iterator it=container.begin(); it!=container.end(); ++it) {
-				it->second->print();
-			}
-		}
+		//template< typename Tcomponent>
+		//void MeshComponentContainer< Tcomponent>::print() const {
+		//	for(const_iterator it=container.begin(); it!=container.end(); ++it) {
+		//		it->second->print();
+		//	}
+		//}
 
 		template< typename Tcomponent>
 		void MeshComponentContainer< Tcomponent>::setEntity(Tcomponent_ptr_const entity) {
@@ -91,14 +91,14 @@ namespace piper {
 				return NULL;
 		}
 
-		template< typename Tcomponent>
-		void MeshComponentContainer< Tcomponent>::printInfo() const {
-			std::cout << m_type << " -  " << getSize() << std::endl;
-			if (!container.empty()) {
-				std::cout << "min id             : " << getMinId() << std::endl;
-				std::cout << "max id             : " << getMaxId() << std::endl;
-			}
-		}
+		//template< typename Tcomponent>
+		//void MeshComponentContainer< Tcomponent>::printInfo() const {
+		//	std::cout << m_type << " -  " << getSize() << std::endl;
+		//	if (!container.empty()) {
+		//		std::cout << "min id             : " << getMinId() << std::endl;
+		//		std::cout << "max id             : " << getMaxId() << std::endl;
+		//	}
+		//}
 
 		template< typename Tcomponent>
 		size_t MeshComponentContainer< Tcomponent>::getSize() const {

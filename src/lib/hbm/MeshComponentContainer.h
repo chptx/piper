@@ -30,8 +30,8 @@ namespace piper {
 			// ------------- destructor --------------
 			virtual ~MeshComponentContainer() ;
 			// ------------- interface --------------
-			virtual void print() const;
-			virtual void printInfo() const;
+			//virtual void print() const;
+			//virtual void printInfo() const;
 			virtual void convId( std::map<Id,Id>& map_id);
 			//virtual void set(Mesh* mesh) {}; 		
 			virtual void clear();

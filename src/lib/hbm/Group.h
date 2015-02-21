@@ -47,7 +47,7 @@ namespace piper {
 			GroupNode() {}
 			GroupNode( const Id id): Group<Node>( id) {}
 			// ------------- interface --------------
-			virtual void print() const;
+			//virtual void print() const;
 			virtual void set(FEModel* mesh);
 			virtual void read(IReader * reader, FEModel* mesh);
 		};
@@ -57,7 +57,7 @@ namespace piper {
 			GroupElements1D() {}
 			GroupElements1D( const Id id): Group<Element1D>( id) {}
 			// ------------- interface --------------
-			virtual void print() const;
+			//virtual void print() const;
 			virtual void set(FEModel* mesh);
 			virtual void read(IReader * reader, FEModel* mesh);
 		};
@@ -68,7 +68,7 @@ namespace piper {
 			GroupElements2D() {}
 			GroupElements2D( const Id id): Group<Element2D>( id) {}
 			// ------------- interface --------------
-			virtual void print() const;
+			//virtual void print() const;
 			virtual void set(FEModel* mesh);
 			virtual void read(IReader * reader, FEModel* mesh);
 		};
@@ -80,7 +80,7 @@ namespace piper {
 			GroupElements3D() {}
 			GroupElements3D( const Id id): Group<Element3D>( id) {}
 			// ------------- interface --------------
-			virtual void print() const;
+			//virtual void print() const;
 			virtual void set(FEModel* mesh);
 			virtual void read(IReader * reader, FEModel* mesh);
 		};
@@ -104,7 +104,7 @@ namespace piper {
 				m_def.insert( id);
 			}
 			// ------------- interface --------------
-			virtual void print() const;
+			//virtual void print() const;
 			virtual void set(FEModel* mesh);
 			virtual void read(IReader * reader, FEModel* mesh); //TO REMOVE when universal parser is available
 		};

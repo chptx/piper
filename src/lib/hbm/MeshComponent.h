@@ -32,12 +32,12 @@ namespace piper {
 				return m_k.compare(other.m_k)<0;
 			}
 
-			void print() const {
-				if (m_id>0)
-					std::cout << m_k << " - " << m_id ;
-				else
-					std::cout << m_k << " - " << m_name ;
-			}
+			//void print() const {
+			//	if (m_id>0)
+			//		std::cout << m_k << " - " << m_id ;
+			//	else
+			//		std::cout << m_k << " - " << m_name ;
+			//}
 		};
 
 
@@ -98,11 +98,11 @@ namespace piper {
 				return getIdfromIdFormat( IdFormat( key, name)); 
 			}
 
-			void printIdf( const unsigned int& id) const {
-				std::cout << " IdFormat= ";
-				m_map_id_idf[id].print();
-				std::cout << std::endl;					
-			}
+			//void printIdf( const unsigned int& id) const {
+			//	std::cout << " IdFormat= ";
+			//	m_map_id_idf[id].print();
+			//	std::cout << std::endl;					
+			//}
 
 			bool static isRegisteredIdFormat( const IdFormat& idf) {
 				return m_map_idf_id.find(idf)!=m_map_idf_id.end();
@@ -134,7 +134,7 @@ namespace piper {
 			MeshComponent(): m_id(0) {};
 			explicit MeshComponent(const Id id): m_id(id) {};
 			// ------------- interface --------------
-			virtual void print() const;
+			//virtual void print() const;
 			virtual void convId( std::map<Id,Id>& map_id) {};
 			//TOFIX: determine defaut behavior here but problem on cyclic inclusion with template implementation in inl file of h
 			//virtual void set(Mesh* mesh) {

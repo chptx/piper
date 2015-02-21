@@ -45,7 +45,7 @@ namespace piper {
 		class IMesh {
 		public:
 			virtual void readMesh(FE_FORMAT format, const std::string filename, bool whole)=0;
-			virtual void printSummary() const=0;
+			//virtual void printSummary() const=0;
 		};
 
         /**
@@ -189,7 +189,7 @@ namespace piper {
 			void parseMesh( Metadata& metadata);
 			void parse( parser::Parser& p, const std::string filename, bool whole=true);
 			void fillMetadata( parser::Parser& p, Metadata& metadata);
-			virtual void printSummary() const;
+			//virtual void printSummary() const;
 			virtual void convMeshDef( std::map<Id,Id>& map_id);
 		};
 

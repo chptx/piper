@@ -18,11 +18,11 @@ namespace piper {
 			return mesh->m_nodes.getListId();
 		}
 
-		void MeshDefNID::printNodes(const FEModel* mesh) const {
-			cout << "Nodes Defined by NID" << endl;
-			mesh->m_nodes.print();
+		//void MeshDefNID::printNodes(const FEModel* mesh) const {
+		//	cout << "Nodes Defined by NID" << endl;
+		//	mesh->m_nodes.print();
 
-		}
+		//}
 
 		void MeshDefNID::setNode(FEModel* mesh, const vector<Node>& vnode) {
 			for (vector<Node>::const_iterator it=vnode.begin(); it!=vnode.end(); ++it) {
@@ -49,14 +49,14 @@ namespace piper {
 			return vnid;
 		}
 
-		void MeshDefINDEX::printNodes(const FEModel* mesh) const {
-			cout << "Nodes Defined by INDEX" << endl;
-			std::ostream_iterator<FixedWidthVal<coord , 8> > osi_nid(std::cout, " ");
-			for (Nodes::const_iterator it = mesh->m_nodes.begin(); it != mesh->m_nodes.end(); ++it) {
-				osi_nid =  mesh->m_map_restorenid.at( mesh->m_nodes.curId( it));
-				mesh->m_nodes.curDef( it)->print();
-			}
-		}
+		//void MeshDefINDEX::printNodes(const FEModel* mesh) const {
+		//	cout << "Nodes Defined by INDEX" << endl;
+		//	std::ostream_iterator<FixedWidthVal<coord , 8> > osi_nid(std::cout, " ");
+		//	for (Nodes::const_iterator it = mesh->m_nodes.begin(); it != mesh->m_nodes.end(); ++it) {
+		//		osi_nid =  mesh->m_map_restorenid.at( mesh->m_nodes.curId( it));
+		//		mesh->m_nodes.curDef( it)->print();
+		//	}
+		//}
 
 		void MeshDefINDEX::setNode(FEModel* mesh, const vector<Node>& vnode) {
 			vector< Id> vnid;

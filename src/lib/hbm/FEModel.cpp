@@ -90,83 +90,83 @@ namespace piper {
 
 
 
-		void FEModel::printSummary() const {
-			//int total=0, total_solid=0, total_shell=0, total_shell_thick=0;
-			//int total_hexa=0, total_penta=0, total_tetra=0, total_pyra=0, total_quad=0, total_quad_thick=0, total_tri=0, total_tri_thick=0;
-			//vector<double> totaltype;
-			//for (Parts::const_iterator it=m_part.begin(); it!=m_part.end(); ++it) {
-			//	Part* curpart = it->second;
-			//	if (curpart->getElements()->getSize()>0) {
-			//		total+=curpart->getElements()->getSize();
-			//		for (Elements::const_iterator ite=curpart->getElements()->begin(); ite!=curpart->getElements()->end(); ++ite) {
-			//			ElementType curtype = ite->second->getType();
-			//			if (curtype == ElementType::ELT_HEXA) {
-			//				total_solid++;total_hexa++;
-			//			}
-			//			else if (curtype == ElementType::ELT_PENTA) {
-			//				total_solid++;total_penta++;
-			//			}
-			//			else if (curtype == ElementType::ELT_TETRA) {
-			//				total_solid++;total_tetra++;
-			//			}
-			//			else if (curtype == ElementType::ELT_PYRA) {
-			//				total_solid++;total_pyra++;
-			//			}
-			//			else if (curtype == ElementType::ELT_QUAD) {
-			//				total_shell++;total_quad++;
-			//			}
-			//			else if (curtype == ElementType::ELT_QUAD_THICK) {
-			//				total_shell_thick++;total_quad_thick++;
-			//			}
-			//			else if (curtype == ElementType::ELT_TRI) {
-			//				total_shell++;total_tri++;
-			//			}
-			//			else if (curtype == ElementType::ELT_TRI_THICK) {
-			//				total_shell_thick++;total_tri_thick++;
-			//			}
-			//		}
-			//	}
-			//}
+		//void FEModel::printSummary() const {
+		//	//int total=0, total_solid=0, total_shell=0, total_shell_thick=0;
+		//	//int total_hexa=0, total_penta=0, total_tetra=0, total_pyra=0, total_quad=0, total_quad_thick=0, total_tri=0, total_tri_thick=0;
+		//	//vector<double> totaltype;
+		//	//for (Parts::const_iterator it=m_part.begin(); it!=m_part.end(); ++it) {
+		//	//	Part* curpart = it->second;
+		//	//	if (curpart->getElements()->getSize()>0) {
+		//	//		total+=curpart->getElements()->getSize();
+		//	//		for (Elements::const_iterator ite=curpart->getElements()->begin(); ite!=curpart->getElements()->end(); ++ite) {
+		//	//			ElementType curtype = ite->second->getType();
+		//	//			if (curtype == ElementType::ELT_HEXA) {
+		//	//				total_solid++;total_hexa++;
+		//	//			}
+		//	//			else if (curtype == ElementType::ELT_PENTA) {
+		//	//				total_solid++;total_penta++;
+		//	//			}
+		//	//			else if (curtype == ElementType::ELT_TETRA) {
+		//	//				total_solid++;total_tetra++;
+		//	//			}
+		//	//			else if (curtype == ElementType::ELT_PYRA) {
+		//	//				total_solid++;total_pyra++;
+		//	//			}
+		//	//			else if (curtype == ElementType::ELT_QUAD) {
+		//	//				total_shell++;total_quad++;
+		//	//			}
+		//	//			else if (curtype == ElementType::ELT_QUAD_THICK) {
+		//	//				total_shell_thick++;total_quad_thick++;
+		//	//			}
+		//	//			else if (curtype == ElementType::ELT_TRI) {
+		//	//				total_shell++;total_tri++;
+		//	//			}
+		//	//			else if (curtype == ElementType::ELT_TRI_THICK) {
+		//	//				total_shell_thick++;total_tri_thick++;
+		//	//			}
+		//	//		}
+		//	//	}
+		//	//}
 
-			//cout << "---------------------------" << endl;
-			//cout << "| NODES                    |" << endl;
-			//cout << "---------------------------" << endl;
-			//m_nodes.printInfo();
-			//cout << "---------------------------" << endl;
-			//cout << "| ELEMENT                 |" << endl;
-			//cout << "---------------------------" << endl;
-			//cout << "            Total Number of Elements : " << total << endl;
-			//cout << "      Total Number of Solid Elements : " << total_solid << endl;
-			//cout << "          SOLID_HEXA      : " << total_hexa << endl;
-			//cout << "          SOLID_TETRA     : " << total_tetra << endl;
-			//cout << "          SOLID_PENTA     : " << total_penta << endl;
-			//cout << "      Total Number of Shell Elements : " << total_shell << endl;
-			//cout << "          SHELL_QUAD      : " << total_quad << endl;
-			//cout << "          SHELL_TRI       : " << total_tri << endl;
-			//cout << " Total Number of ShellThick Elements : " << total_shell_thick << endl;
-			//cout << "          SHELL_QUAD      : " << total_quad_thick << endl;
-			//cout << "          SHELL_TRI       : " << total_tri_thick << endl;
-			//cout << "---------------------------" << endl;
-			//cout << "| ELT THICKNESS           |" << endl;
-			//cout << "---------------------------" << endl;
-			//m_prop_thick.printInfo();
-			////cout << "---------------------------" << endl;
-			////cout << "| PART                    |" << endl;
-			////cout << "---------------------------" << endl;
-			////m_part.printInfo();
-			//cout << "---------------------------" << endl;
-			//cout << "| GROUP NODES             |" << endl;
-			//cout << "---------------------------" << endl;
-			//m_gnodes.printInfo();
-			////cout << "---------------------------" << endl;
-			////cout << "| GROUP PARTS             |" << endl;
-			////cout << "---------------------------" << endl;
-			////m_gparts.printInfo();
-			//cout << "---------------------------" << endl;
-			//cout << "| GROUP SEGMENTS          |" << endl;
-			//cout << "---------------------------" << endl;
-			//m_gsegment.printInfo();	
-		}
+		//	//cout << "---------------------------" << endl;
+		//	//cout << "| NODES                    |" << endl;
+		//	//cout << "---------------------------" << endl;
+		//	//m_nodes.printInfo();
+		//	//cout << "---------------------------" << endl;
+		//	//cout << "| ELEMENT                 |" << endl;
+		//	//cout << "---------------------------" << endl;
+		//	//cout << "            Total Number of Elements : " << total << endl;
+		//	//cout << "      Total Number of Solid Elements : " << total_solid << endl;
+		//	//cout << "          SOLID_HEXA      : " << total_hexa << endl;
+		//	//cout << "          SOLID_TETRA     : " << total_tetra << endl;
+		//	//cout << "          SOLID_PENTA     : " << total_penta << endl;
+		//	//cout << "      Total Number of Shell Elements : " << total_shell << endl;
+		//	//cout << "          SHELL_QUAD      : " << total_quad << endl;
+		//	//cout << "          SHELL_TRI       : " << total_tri << endl;
+		//	//cout << " Total Number of ShellThick Elements : " << total_shell_thick << endl;
+		//	//cout << "          SHELL_QUAD      : " << total_quad_thick << endl;
+		//	//cout << "          SHELL_TRI       : " << total_tri_thick << endl;
+		//	//cout << "---------------------------" << endl;
+		//	//cout << "| ELT THICKNESS           |" << endl;
+		//	//cout << "---------------------------" << endl;
+		//	//m_prop_thick.printInfo();
+		//	////cout << "---------------------------" << endl;
+		//	////cout << "| PART                    |" << endl;
+		//	////cout << "---------------------------" << endl;
+		//	////m_part.printInfo();
+		//	//cout << "---------------------------" << endl;
+		//	//cout << "| GROUP NODES             |" << endl;
+		//	//cout << "---------------------------" << endl;
+		//	//m_gnodes.printInfo();
+		//	////cout << "---------------------------" << endl;
+		//	////cout << "| GROUP PARTS             |" << endl;
+		//	////cout << "---------------------------" << endl;
+		//	////m_gparts.printInfo();
+		//	//cout << "---------------------------" << endl;
+		//	//cout << "| GROUP SEGMENTS          |" << endl;
+		//	//cout << "---------------------------" << endl;
+		//	//m_gsegment.printInfo();	
+		//}
 
 		void FEModel::convMeshDef( std::map<Id,Id>& map_id) {
 			m_gnodes.convId( map_id);

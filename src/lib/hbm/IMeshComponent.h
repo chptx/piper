@@ -24,7 +24,7 @@ namespace piper {
 
 		class IBase {
 		public:
-			virtual void print() const=0;
+			//virtual void print() const=0;
 			virtual void convId( std::map<Id,Id>& map_id)=0;
 		};
 
@@ -39,7 +39,7 @@ namespace piper {
 
 		class IMeshComponentContainer {
 		public:				
-			virtual void printInfo() const=0;
+			//virtual void printInfo() const=0;
 			virtual ~IMeshComponentContainer() {};
 		};
 	}

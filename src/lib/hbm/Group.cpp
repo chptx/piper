@@ -20,10 +20,10 @@ namespace piper {
 			mesh->set( this);
 		}
 
-		void GroupElements3D::print() const {
-			cout << "GroupElements2D ";
-			MeshComponent< VId>::print( );
-		}
+		//void GroupElements3D::print() const {
+		//	cout << "GroupElements2D ";
+		//	MeshComponent< VId>::print( );
+		//}
 
 		void GroupElements2D::read(IReader* reader, FEModel* mesh) {
 			reader->read(this);
@@ -35,10 +35,10 @@ namespace piper {
 			mesh->set( this);
 		}
 
-		void GroupElements2D::print() const {
-			cout << "GroupElements2D ";
-			MeshComponent< VId>::print( );
-		}
+		//void GroupElements2D::print() const {
+		//	cout << "GroupElements2D ";
+		//	MeshComponent< VId>::print( );
+		//}
 
 		void GroupElements1D::read(IReader* reader, FEModel* mesh) {
 			reader->read(this);
@@ -50,10 +50,10 @@ namespace piper {
 			mesh->set( this);
 		}
 
-		void GroupElements1D::print() const {
-			cout << "GroupElements2D ";
-			MeshComponent<VId>::print( );
-		}
+		//void GroupElements1D::print() const {
+		//	cout << "GroupElements2D ";
+		//	MeshComponent<VId>::print( );
+		//}
 
 		void GroupGroups::read(IReader* reader, FEModel* mesh) {
 
@@ -64,10 +64,10 @@ namespace piper {
 			mesh->set( this);
 		}
 
-		void GroupGroups::print() const {
-			cout << "GroupGroups ";
-			MeshComponent< VId>::print( );
-		}
+		//void GroupGroups::print() const {
+		//	cout << "GroupGroups ";
+		//	MeshComponent< VId>::print( );
+		//}
 
 
 		void GroupNode::set(FEModel* mesh) {
@@ -79,10 +79,10 @@ namespace piper {
 			this->set( mesh);
 		}
 
-		void GroupNode::print() const {
-			cout << "GroupNode ";
-			MeshComponent<VId>::print( );
-		}
+		//void GroupNode::print() const {
+		//	cout << "GroupNode ";
+		//	MeshComponent<VId>::print( );
+		//}
 
 	}
 }

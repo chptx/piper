@@ -92,14 +92,14 @@ namespace piper {
 		}
 
 
-		void Element::print() const {
-			cout << "Element ";
-			MeshComponent< ElemDef>::print( );
-			std::ostream_iterator<FixedWidthVal<Id , 8> > osi_def(std::cout, " ");
-			for (ElemDef::const_iterator it=m_def.begin(); it!=m_def.end(); ++it) {
-				osi_def = *it;
-			}
-			cout<<endl;
-		}
+		//void Element::print() const {
+		//	cout << "Element ";
+		//	MeshComponent< ElemDef>::print( );
+		//	std::ostream_iterator<FixedWidthVal<Id , 8> > osi_def(std::cout, " ");
+		//	for (ElemDef::const_iterator it=m_def.begin(); it!=m_def.end(); ++it) {
+		//		osi_def = *it;
+		//	}
+		//	cout<<endl;
+		//}
 	}
 }

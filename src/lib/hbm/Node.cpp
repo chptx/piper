@@ -17,15 +17,15 @@ namespace piper {
 		// **********************************************************
 
 
-		void Node::print() const {
-			cout << "Node ";
-			MeshComponent< Nodecoord>::print( );
-			std::ostream_iterator<FixedWidthVal<coord , 8> > osi_coord(std::cout, " ");
-			osi_coord = m_def.getX();
-			osi_coord = m_def.getY();
-			osi_coord = m_def.getZ();
-			cout<<endl;
-		}
+		//void Node::print() const {
+		//	cout << "Node ";
+		//	MeshComponent< Nodecoord>::print( );
+		//	std::ostream_iterator<FixedWidthVal<coord , 8> > osi_coord(std::cout, " ");
+		//	osi_coord = m_def.getX();
+		//	osi_coord = m_def.getY();
+		//	osi_coord = m_def.getZ();
+		//	cout<<endl;
+		//}
 
 		void Node::convId( std::map<Id,Id>& map_id) {
 			m_id = map_id[m_id];

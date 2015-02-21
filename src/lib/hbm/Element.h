@@ -74,7 +74,7 @@ namespace piper {
 				setElement( elemdef);
 			}
 			// ------------- interface --------------
-			virtual void print() const;
+			//virtual void print() const;
 			virtual void convId( std::map<Id,Id>& map_id);
 
 			// ------------- utilities --------------
