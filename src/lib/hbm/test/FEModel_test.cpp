@@ -181,8 +181,9 @@ TEST(parse,FEModel_test) {
 	EXPECT_EQ(2, m.getNbGroupNode());
 	EXPECT_EQ(8, m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[0])->size());
 	EXPECT_EQ(10, m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[1])->size());
-	EXPECT_TRUE(piper::hbm::Node::isRegisteredIdFormat( piper::hbm::IdFormat("NODE",7020563)));
-
+	EXPECT_TRUE(piper::hbm::Node::isRegisteredIdFormat( piper::hbm::IdFormat("*NODE",7020563)));
+	Id id= piper::hbm::Node::getIdfromIdFormat( piper::hbm::IdFormat("*NODE",7020563)) ;
+	EXPECT_GE(1e-6,m.get<Node>( id)->getCoordX() - 3.84251);
 
 	// 1 way to get nodes in a group
 	piper::hbm::SId sid;
