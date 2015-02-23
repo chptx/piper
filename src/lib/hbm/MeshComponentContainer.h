@@ -24,7 +24,7 @@ namespace piper {
 		public:
 			// ------------- constructor --------------
 			MeshComponentContainer() {};
-			MeshComponentContainer( const std::string type): m_type(type) {};
+			MeshComponentContainer( const std::string& type): m_type(type) {};
 			// ------------- copy-constructor --------------
 			MeshComponentContainer( const MeshComponentContainer& other );
 			// ------------- Assignment operator --------------

@@ -22,9 +22,12 @@ namespace piper {
 		public:
 			Nodecoord(): m_x(0), m_y(0), m_z(0) {};
 			Nodecoord(double x, double y, double z): m_x(x), m_y(y), m_z(z) {}; 
-			double getX() const {return m_x;};
-			double getY() const {return m_y;};
-			double getZ() const {return m_z;};
+			double& getX() {return m_x;};
+			double& getY() {return m_y;};
+			double& getZ() {return m_z;};
+			const double& getX() const {return m_x;};
+			const double& getY() const {return m_y;};
+			const double& getZ() const {return m_z;};
 		private:
 			double m_x;
 			double m_y;
@@ -37,9 +40,9 @@ namespace piper {
 
 		class Node : public MeshComponent< Nodecoord>, public IdGenerator<Node> {
 		public:
-			Node(): MeshComponent< Nodecoord>() {m_id=count();};
-			Node( const Id nid): MeshComponent< Nodecoord>( nid) {};
-			Node(const Id nid, double x, double y, double z) {
+			Node(): MeshComponent< Nodecoord>() {};
+			Node( const Id& nid): MeshComponent< Nodecoord>( nid) {};
+			Node(const Id& nid, double& x, double& y, double& z) {
 				Nodecoord nc(x,y,z);
 				set( nc);
 				m_id = nid;
@@ -52,13 +55,16 @@ namespace piper {
 			void read(IReader* reader, FEModel* mesh);
 			virtual void add(FEModel* mesh);
 			// ------------- utlities --------------
-			double getCoordX() const;
-			double getCoordY() const;
-			double getCoordZ() const;
-			void setCoord(double x, double y, double z);
+			double& getCoordX();
+			double& getCoordY();
+			double& getCoordZ();
+			const double& getCoordX() const;
+			const double& getCoordY() const;
+			const double& getCoordZ() const;
+			void setCoord(double& x, double& y, double& z);
 			//Nodecoord& getCoord() {return MeshComponent<Nodecoord>::get();};
 			//const Nodecoord& getCoord() const {return MeshComponent<Nodecoord>::get();};
-			void setCoord( const Nodecoord def) {MeshComponent<Nodecoord>::set( def);};
+			void setCoord( const Nodecoord& def) {MeshComponent<Nodecoord>::set( def);};
 		};
 
 		class Nodes : public MeshComponentContainer< Node> {

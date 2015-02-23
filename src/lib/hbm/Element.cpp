@@ -65,7 +65,7 @@ namespace piper {
 			mesh->set( this);
 		}
 
-		ElementType getSolidTypeFromN( int n) {
+		ElementType getSolidTypeFromN( const int& n) {
 			switch(n) {
 			case 8: return ElementType::ELT_HEXA;
 			case 4: return ElementType::ELT_TETRA;
@@ -75,7 +75,7 @@ namespace piper {
 			}
 		}
 
-		ElementType getShellTypeFromN( int n){
+		ElementType getShellTypeFromN( const int& n){
 			switch(n) {
 			case 4: return ElementType::ELT_QUAD;
 			case 3: return ElementType::ELT_TRI;
@@ -83,7 +83,7 @@ namespace piper {
 			}
 		}
 
-		ElementType getShellThickTypeFromN( int n){
+		ElementType getShellThickTypeFromN( const int& n){
 			switch(n) {
 			case 4: return ElementType::ELT_QUAD_THICK;
 			case 3: return ElementType::ELT_TRI_THICK;

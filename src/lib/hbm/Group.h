@@ -49,7 +49,7 @@ namespace piper {
 		class GroupElements1D: public Group<Element1D>, public IdGenerator<GroupId> {
 		public:
 			GroupElements1D() {}
-			GroupElements1D( const Id id): Group<Element1D>( id) {}
+			GroupElements1D( const Id& id): Group<Element1D>( id) {}
 			// ------------- interface --------------
 			//virtual void print() const;
 			virtual void add(FEModel* mesh);
@@ -60,7 +60,7 @@ namespace piper {
 		class GroupElements2D: public Group<Element2D>, public IdGenerator<GroupId> {
 		public:
 			GroupElements2D() {}
-			GroupElements2D( const Id id): Group<Element2D>( id) {}
+			GroupElements2D( const Id& id): Group<Element2D>( id) {}
 			// ------------- interface --------------
 			//virtual void print() const;
 			virtual void add(FEModel* mesh);
@@ -72,7 +72,7 @@ namespace piper {
 		class GroupElements3D: public Group<Element3D>, public IdGenerator<GroupId> {
 		public:
 			GroupElements3D() {}
-			GroupElements3D( const Id id): Group<Element3D>( id) {}
+			GroupElements3D( const Id& id): Group<Element3D>( id) {}
 			// ------------- interface --------------
 			//virtual void print() const;
 			virtual void add(FEModel* mesh);
@@ -83,7 +83,7 @@ namespace piper {
 		class GroupGroups: public MeshComponentIdName<SId> , public IdGenerator<GroupId> {
 		public:
 			GroupGroups() {}
-			GroupGroups( const Id id): MeshComponentIdName<SId>( id) {}
+			GroupGroups( const Id& id): MeshComponentIdName<SId>( id) {}
 			// ------------- Utilities -------------
 			//VId& get() {
 			//	return MeshComponent<VId>::get();

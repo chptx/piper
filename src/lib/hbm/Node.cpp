@@ -31,18 +31,29 @@ namespace piper {
 			m_id = map_id[m_id];
 		}
 
-		double Node::getCoordX() const {
+		double& Node::getCoordX() {
 			return m_def.getX();
 		}
 
-		double Node::getCoordY() const {
+		double& Node::getCoordY() {
 			return m_def.getY();
 		}
-		double Node::getCoordZ() const {
+		double& Node::getCoordZ() {
 			return m_def.getZ();
 		}
 
-		void Node::setCoord(double x, double y, double z) {
+		const double& Node::getCoordX() const{
+			return m_def.getX();
+		}
+
+		const double& Node::getCoordY() const{
+			return m_def.getY();
+		}
+		const double& Node::getCoordZ() const{
+			return m_def.getZ();
+		}
+
+		void Node::setCoord(double& x, double& y, double& z) {
 			Nodecoord nc(x,y,z);
 			set( nc);
 		}
