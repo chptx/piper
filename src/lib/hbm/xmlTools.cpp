@@ -15,6 +15,15 @@ void parseIds(std::set<Id>& idCont, tinyxml2::XMLElement* element)
     }
 }
 
+void parseIds(std::vector<Id>& idCont, tinyxml2::XMLElement* element)
+{
+    if (element != nullptr && element->GetText() != nullptr) {
+        Id id;
+        std::stringstream ids(element->GetText());
+        while(ids >> id)
+            idCont.push_back(id);
+    }
+}
 
 void parsePoint3d(std::vector<Nodecoord>& point3dCont, tinyxml2::XMLElement* element)
 {

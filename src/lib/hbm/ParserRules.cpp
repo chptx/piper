@@ -181,7 +181,23 @@ namespace piper {
 						element = element->NextSiblingElement();
 					}
 					if ( model.FirstChildElement("parsing")->FirstChildElement("mesh")->FirstChildElement( "elementOrdering") != nullptr) {
-						//TODO:
+						element = model.FirstChildElement("parsing")->FirstChildElement("mesh")->FirstChildElement( "elementOrdering")->FirstChildElement();
+						while(element!=nullptr) {
+							string curtype=element->Value();
+							if (curtype == "hexa")
+								parseIds(elementordering[ELT_TYPE::ELT_HEXA], element);
+							else if (curtype == "penta")
+								parseIds(elementordering[ELT_TYPE::ELT_PENTA], element);
+							else if (curtype == "pyra")
+								parseIds(elementordering[ELT_TYPE::ELT_PYRA], element);
+							else if (curtype == "tetra")
+								parseIds(elementordering[ELT_TYPE::ELT_TETRA], element);
+							else if (curtype == "quad")
+								parseIds(elementordering[ELT_TYPE::ELT_QUAD], element);
+							else if (curtype == "tri")
+								parseIds(elementordering[ELT_TYPE::ELT_TRI], element);
+							element = element->NextSiblingElement();
+						}
 					}
 				}
 
