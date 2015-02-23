@@ -21,35 +21,46 @@ TEST(read,FEModel_test) {
 	EXPECT_EQ(4, m.getNbElement2D());
 	EXPECT_EQ(1, m.getNbElement1D());
 	EXPECT_EQ(1, m.getNbGroupElements3D());
-	EXPECT_EQ(1, m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->listId()[0])->size());
+	EXPECT_EQ(1, m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[0])->size());
 	EXPECT_EQ(1, m.getNbGroupElements2D());
-	EXPECT_EQ(3, m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D()->listId()[0])->size());
+	EXPECT_EQ(3, m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D().listId()[0])->size());
 	EXPECT_EQ(1, m.getNbGroupElements1D());
-	EXPECT_EQ(1, m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D()->listId()[0])->size());
+	EXPECT_EQ(1, m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D().listId()[0])->size());
 	EXPECT_EQ(2, m.getNbGroupNode());
-	EXPECT_EQ(10, m.get<piper::hbm::GroupNode>( m.getGroupNodes()->listId()[0])->size());
-	EXPECT_EQ(8, m.get<piper::hbm::GroupNode>( m.getGroupNodes()->listId()[1])->size());
+	EXPECT_EQ(10, m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[0])->size());
+	EXPECT_EQ(8, m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[1])->size());
+	EXPECT_TRUE(piper::hbm::Node::isRegisteredIdFormat( piper::hbm::IdFormat("NODE",7020563)));
+	Id id= piper::hbm::Node::getIdfromIdFormat( piper::hbm::IdFormat("NODE",7020563)) ;
+	EXPECT_GE(1e-6,m.get<Node>( id)->getCoordX() - 3.84251);
 
 
 	// 1 way to get nodes in a group
-	piper::hbm::Nodes nodes = m.getNodes( m.get<piper::hbm::GroupNode>( m.getGroupNodes()->listId()[0])) ;
-	std::vector<unsigned int> vnid = nodes.listId();
+	piper::hbm::SId sid;
 	std::vector<std::vector<double>> vnode;
-	for(piper::hbm::Nodes::const_iterator ite=nodes.begin(); ite!=nodes.end(); ++ite) {
-		std::vector<double> curcoord;
-		curcoord.push_back(  ite->second->getCoordX());
-		curcoord.push_back(  ite->second->getCoordY());
-		curcoord.push_back(  ite->second->getCoordY());
-		vnode.push_back( curcoord);
+	piper::hbm::GroupNode* gnodes = m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[0]) ;
+	if (gnodes!= NULL) {// = NULL is return for an non valid Id group of node
+		sid=gnodes->get();
+		for(piper::hbm::SId::const_iterator ite=sid.begin(); ite!=sid.end(); ++ite) {
+			std::vector<double> curcoord;
+			curcoord.push_back(  m.get<Node>( *ite)->getCoordX());
+			curcoord.push_back(  m.get<Node>( *ite)->getCoordY());
+			curcoord.push_back(  m.get<Node>( *ite)->getCoordZ());
+			vnode.push_back( curcoord);
+		}
 	}
 
-	// way to get elements in a group
-	piper::hbm::Elements3D elem3D = m.getElements3D( m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->listId()[0])) ;
-	std::vector<unsigned int> vid = elem3D.listId();
-	std::vector<std::vector<unsigned int>> velem;
-	for(piper::hbm::Elements3D::const_iterator ite=elem3D.begin(); ite!=elem3D.end(); ++ite) {
-		velem.push_back( ite->second->get());
+
+	// 1 way to get elements in a group
+	piper::hbm::GroupElements3D* gelem3D = m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[0]) ;
+	piper::hbm::SId;
+	std::vector<VId> velem;
+	if (gelem3D!= NULL) {// = NULL is return for an non valid Id group of Elements3D
+		sid=gelem3D->get();
+		for(piper::hbm::SId::const_iterator ite=sid.begin(); ite!=sid.end(); ++ite) {
+			velem.push_back( m.get<Element3D>( *ite)->get());
+		}
 	}
+	
 
 	boost::filesystem::path tmp01 = boost::filesystem::temp_directory_path();
 	tmp01 /= "model_01.vtu";
@@ -115,10 +126,10 @@ TEST(readWritePreserveModelIntegrity,FEModel_test)
     double rwModelCoordMaxRelError=0;
     int indexMaxError=0;
     int indexProofMaxError=0;
-    auto itWrote = modelWrote.getNodes()->begin();
+    auto itWrote = modelWrote.getNodes().begin();
     int itProof = 0;
     if(modelRead.getNbNode()==21){
-        for(auto itRead =  modelRead.getNodes()->begin(); itRead!=modelRead.getNodes()->end(); ++itRead, ++itWrote,++itProof){
+        for(auto itRead =  modelRead.getNodes().begin(); itRead!=modelRead.getNodes().end(); ++itRead, ++itWrote,++itProof){
             rwModelCoordMaxRelError = std::max(rwModelCoordMaxRelError, sqrt(pow((*itRead).second->getCoordX() - (*itWrote).second->getCoordX(),2)
                                                                + pow((*itRead).second->getCoordY() - (*itWrote).second->getCoordY(),2)
                                                                + pow((*itRead).second->getCoordZ() - (*itWrote).second->getCoordZ(),2))
@@ -157,39 +168,48 @@ TEST(parse,FEModel_test) {
 	EXPECT_EQ(4, m.getNbElement2D());
 	EXPECT_EQ(1, m.getNbElement1D());
 	EXPECT_EQ(3, m.getNbGroupElements3D());
-	EXPECT_EQ(1, m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->listId()[0])->size());
-	EXPECT_EQ(2, m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->listId()[1])->size());
+	EXPECT_EQ(1, m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[0])->size());
+	EXPECT_EQ(2, m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[1])->size());
 	EXPECT_EQ(2, m.getNbGroupElements2D());
-	EXPECT_EQ(4, m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D()->listId()[0])->size());
-	EXPECT_EQ(3, m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D()->listId()[1])->size());
+	EXPECT_EQ(4, m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D().listId()[0])->size());
+	EXPECT_EQ(3, m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D().listId()[1])->size());
 	EXPECT_EQ(2, m.getNbGroupElements1D());
-	EXPECT_EQ(1, m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D()->listId()[0])->size());
-	EXPECT_EQ(1, m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D()->listId()[1])->size());
+	EXPECT_EQ(1, m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D().listId()[0])->size());
+	EXPECT_EQ(1, m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D().listId()[1])->size());
 	EXPECT_EQ(3, m.getNbGroupGroups());
-	EXPECT_EQ(3, m.get<piper::hbm::GroupGroups>( m.getGroupGroups()->listId()[0])->size());
-	EXPECT_EQ(1, m.get<piper::hbm::GroupGroups>( m.getGroupGroups()->listId()[1])->size());
+	EXPECT_EQ(3, m.get<piper::hbm::GroupGroups>( m.getGroupGroups().listId()[0])->size());
+	EXPECT_EQ(1, m.get<piper::hbm::GroupGroups>( m.getGroupGroups().listId()[1])->size());
 	EXPECT_EQ(2, m.getNbGroupNode());
-	EXPECT_EQ(8, m.get<piper::hbm::GroupNode>( m.getGroupNodes()->listId()[0])->size());
-	EXPECT_EQ(10, m.get<piper::hbm::GroupNode>( m.getGroupNodes()->listId()[1])->size());
+	EXPECT_EQ(8, m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[0])->size());
+	EXPECT_EQ(10, m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[1])->size());
+	EXPECT_TRUE(piper::hbm::Node::isRegisteredIdFormat( piper::hbm::IdFormat("NODE",7020563)));
+
 
 	// 1 way to get nodes in a group
-	piper::hbm::Nodes nodes = m.getNodes( m.get<piper::hbm::GroupNode>( m.getGroupNodes()->listId()[0])) ;
-	std::vector<unsigned int> vnid = nodes.listId();
+	piper::hbm::SId sid;
 	std::vector<std::vector<double>> vnode;
-	for(piper::hbm::Nodes::const_iterator ite=nodes.begin(); ite!=nodes.end(); ++ite) {
-		std::vector<double> curcoord;
-		curcoord.push_back(  ite->second->getCoordX());
-		curcoord.push_back(  ite->second->getCoordY());
-		curcoord.push_back(  ite->second->getCoordY());
-		vnode.push_back( curcoord);
+	piper::hbm::GroupNode* gnodes = m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[0]) ;
+	if (gnodes!= NULL) {// = NULL is return for an non valid Id group of node
+		sid=gnodes->get();
+		for(piper::hbm::SId::const_iterator ite=sid.begin(); ite!=sid.end(); ++ite) {
+			std::vector<double> curcoord;
+			curcoord.push_back(  m.get<Node>( *ite)->getCoordX());
+			curcoord.push_back(  m.get<Node>( *ite)->getCoordY());
+			curcoord.push_back(  m.get<Node>( *ite)->getCoordZ());
+			vnode.push_back( curcoord);
+		}
 	}
 
-	// way to get elements in a group
-	piper::hbm::Elements3D elem3D = m.getElements3D( m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D()->listId()[0])) ;
-	VId vid = elem3D.listId();
+
+	// 1 way to get elements in a group
+	piper::hbm::GroupElements3D* gelem3D = m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[0]) ;
+	piper::hbm::SId;
 	std::vector<VId> velem;
-	for(piper::hbm::Elements3D::const_iterator ite=elem3D.begin(); ite!=elem3D.end(); ++ite) {
-		velem.push_back( ite->second->get());
+	if (gelem3D!= NULL) {// = NULL is return for an non valid Id group of Elements3D
+		sid=gelem3D->get();
+		for(piper::hbm::SId::const_iterator ite=sid.begin(); ite!=sid.end(); ++ite) {
+			velem.push_back( m.get<Element3D>( *ite)->get());
+		}
 	}
 
 	boost::filesystem::path tmp01 = boost::filesystem::temp_directory_path();

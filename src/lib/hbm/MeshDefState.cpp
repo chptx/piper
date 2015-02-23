@@ -24,9 +24,9 @@ namespace piper {
 
 		//}
 
-		void MeshDefNID::setNode(FEModel* mesh, const vector<Node>& vnode) {
-			for (vector<Node>::const_iterator it=vnode.begin(); it!=vnode.end(); ++it) {
-				mesh->m_nodes.setEntity( &(*it));
+		void MeshDefNID::setNode(FEModel* mesh, vector<Node*>& vnode) {
+			for (vector<Node*>::iterator it=vnode.begin(); it!=vnode.end(); ++it) {
+				mesh->m_nodes.setEntity( (*it));
 			}
 		}
 
@@ -58,15 +58,16 @@ namespace piper {
 		//	}
 		//}
 
-		void MeshDefINDEX::setNode(FEModel* mesh, const vector<Node>& vnode) {
+		void MeshDefINDEX::setNode(FEModel* mesh, vector<Node*>& vnode) {
 			vector< Id> vnid;
 			int count=1;
 			Id maxnid=mesh->m_nodes.getMaxId();
-			for (vector<Node>::const_iterator it=vnode.begin(); it!=vnode.end(); ++it) {
-				Node n( maxnid+count);
-				n.setCoord( it->get());
-				mesh->m_nodes.setEntity( &n);
-				mesh->m_map_restorenid.insert( pair< Id, Id>( maxnid+count, it->getId() ));
+			for (vector<Node*>::iterator it=vnode.begin(); it!=vnode.end(); ++it) {
+				(*it)->setId( maxnid+count);
+				//Node n( maxnid+count);
+				//n.setCoord( it->get());
+				mesh->m_nodes.setEntity( (*it));
+				mesh->m_map_restorenid.insert( pair< Id, Id>( maxnid+count, (*it)->getId() ));
 				count++;
 			}
 		}

@@ -145,8 +145,9 @@ namespace piper {
 			//	this->set( mesh);
 			//}; //TOFIX: determine defaut behavior here
 			// ------------- uitilities Id --------------
-			Id getId() const {return m_id;};
-			void setId( const Id id) {m_id=id;};
+			const Id& getId() const {return m_id;};
+			Id& getId() {return m_id;};
+			void setId( const Id& id) {m_id=id;};
 			// ------------- utilities --------------
 			// ------------- uitilities Def --------------
 			Tdef& get() {return m_def;};

@@ -81,8 +81,8 @@ namespace piper {
 			int nc=0;
 			for (int n=0; n<nbpoints; ++n) {
 				nc=3*n;
-				Node curnode(vnid[n], vcoord[nc],vcoord[nc+1],vcoord[nc+2]);
-				femodel->set( &curnode);
+				Node* curnode=new Node(vnid[n], vcoord[nc],vcoord[nc+1],vcoord[nc+2]);
+				femodel->set( curnode);
 			}
 
 
@@ -196,16 +196,16 @@ namespace piper {
 						}
 				}
 				if (dim==1) {
-					Element1D elem(veid.at(n), elemcur) ;
-					femodel->set( &elem);
+					Element1D* elem=new Element1D(veid.at(n), elemcur) ;
+					femodel->set( elem);
 				}
 				if (dim==2) {
-					Element2D elem(veid.at(n), elemcur) ;
-					femodel->set( &elem);
+					Element2D* elem=new Element2D(veid.at(n), elemcur) ;
+					femodel->set( elem);
 				}
 				else if (dim==3) {
-					Element3D elem(veid.at(n), elemcur) ;
-					femodel->set( &elem);
+					Element3D* elem=new Element3D(veid.at(n), elemcur) ;
+					femodel->set( elem);
 				}
 				pos=curoff;
 			}

@@ -124,8 +124,8 @@ namespace piper {
 				s.str( string() );
 				s.clear();
 				// Element2D
-				const Elements1D* elem1D=femodel->getElements1D();
-				for (Elements1D::const_iterator ite=elem1D->begin(); ite!=elem1D->end(); ++ite) {
+				const Elements1D elem1D=femodel->getElements1D();
+				for (Elements1D::const_iterator ite=elem1D.begin(); ite!=elem1D.end(); ++ite) {
 					celleid.push_back( ite->first);
 					const Element1D* curelem= ite->second;
 					int nbnid=curelem->size();
@@ -138,8 +138,8 @@ namespace piper {
 				}
 
 				// Element2D
-				const Elements2D* elem2D=femodel->getElements2D();
-				for (Elements2D::const_iterator ite=elem2D->begin(); ite!=elem2D->end(); ++ite) {
+				const Elements2D elem2D=femodel->getElements2D();
+				for (Elements2D::const_iterator ite=elem2D.begin(); ite!=elem2D.end(); ++ite) {
 					celleid.push_back( ite->first);
 					const Element2D* curelem= ite->second;
 					int nbnid=curelem->size();
@@ -158,8 +158,8 @@ namespace piper {
 					for (int n=0; n<nbnid; ++n) s << curelem->get().at(order.at(n))-1 << " ";
 				}
 				// Element3D
-				const Elements3D* elem3D=femodel->getElements3D();
-				for (Elements3D::const_iterator ite=elem3D->begin(); ite!=elem3D->end(); ++ite) {
+				const Elements3D elem3D=femodel->getElements3D();
+				for (Elements3D::const_iterator ite=elem3D.begin(); ite!=elem3D.end(); ++ite) {
 					celleid.push_back( ite->first);
 					const Element3D* curelem= ite->second;
 					int nbnid=curelem->size();

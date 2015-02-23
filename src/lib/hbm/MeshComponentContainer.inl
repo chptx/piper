@@ -42,7 +42,7 @@ namespace piper {
 
 		template< typename Tcomponent>
 		MeshComponentContainer< Tcomponent>::~MeshComponentContainer() {
-			clear();
+			//clear();
 		}
 
 		//template< typename Tcomponent>
@@ -53,16 +53,22 @@ namespace piper {
 		//}
 
 		template< typename Tcomponent>
-		void MeshComponentContainer< Tcomponent>::setEntity(Tcomponent_ptr_const entity) {
-			Tcomponent_ptr p = new Tcomponent(*entity);
+		void MeshComponentContainer< Tcomponent>::setEntity( Tcomponent* entity) {
 			MeshComponentContainer< Tcomponent>::const_iterator it = container.find(entity->getId()) ;
-			if (it == container.end() ) 
-				container.insert( std::make_pair(entity->getId(), p) );
-			else {
-				delete container[p->getId()];
-				container[p->getId()] = p;
-			}
+			if (it != container.end() ) 
+				delete container[entity->getId()];
+			container[entity->getId()] = entity;
 		}
+
+		//template< typename Tcomponent>
+		//void MeshComponentContainer< Tcomponent>::setEntity( const Tcomponent* entity) {
+		//	MeshComponentContainer< Tcomponent>::const_iterator it = container.find(entity->getId()) ;
+		//	if (it != container.end() ) 
+		//		delete container[entity->getId()];
+		//	std::pair<Id        , const Tcomponent*> pp(entity->getId(), entity);
+		//	container.insert( pp );
+		//	//container[entity->getId()] = entity;
+		//}
 
 		template< typename Tcomponent>
 		void MeshComponentContainer< Tcomponent>::delEntity( const Id id) {
@@ -74,7 +80,7 @@ namespace piper {
 		}
 
 		template< typename Tcomponent>
-		typename MeshComponentContainer< Tcomponent>::Tcomponent_ptr MeshComponentContainer< Tcomponent>::getEntity( const Id& id) {
+		typename Tcomponent* MeshComponentContainer< Tcomponent>::getEntity( const Id& id) {
 			MeshComponentContainer< Tcomponent>::iterator it = container.find(id) ;
 			if (it != container.end()) {
                 return it->second;
@@ -83,7 +89,7 @@ namespace piper {
 		}
 
 		template< typename Tcomponent>
-		typename MeshComponentContainer< Tcomponent>::Tcomponent_ptr MeshComponentContainer< Tcomponent>::getEntity( const Id& id) const {
+		const Tcomponent* MeshComponentContainer< Tcomponent>::getEntity( const Id& id) const {
 			MeshComponentContainer< Tcomponent>::const_iterator it = container.find(id) ;
 			if (it != container.end()) 
 				return it->second;

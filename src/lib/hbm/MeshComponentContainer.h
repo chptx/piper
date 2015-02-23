@@ -16,9 +16,9 @@ namespace piper {
 		template< typename Tcomponent>
 		class MeshComponentContainer: public IMeshComponentContainer, public IBase  {
 
-			typedef Tcomponent* Tcomponent_ptr;
-			typedef const Tcomponent* Tcomponent_ptr_const;
-			typedef typename std::map   < Id        , Tcomponent_ptr > Map_container;
+			//typedef Tcomponent* Tcomponent_ptr;
+			//typedef const Tcomponent* Tcomponent_ptr_const;
+			typedef typename std::map   < Id        , Tcomponent*> Map_container;
 
 
 		public:
@@ -41,11 +41,13 @@ namespace piper {
 
 
 
-			void setEntity(Tcomponent_ptr_const entity);
+			//void setEntity( const Tcomponent* entity);
+			void setEntity( Tcomponent* entity);
 			void concatenate(MeshComponentContainer<Tcomponent>& other);
-			Tcomponent_ptr getEntity(const Id& id);
+			typename Tcomponent* getEntity(const Id& id);
+			const typename Tcomponent* getEntity(const Id& id) const;
 			void delEntity(const Id id);
-			Tcomponent_ptr getEntity( const Id& id) const;
+			//Tcomponent_ptr getEntity( const Id& id) const;
 			size_t size() const;
 			Id getMinId() const;
 			Id getMaxId() const;
@@ -61,9 +63,9 @@ namespace piper {
 			iterator end() { return container.end(); }
 			const_iterator end() const { return container.end(); }
 			Id curId(const_iterator it) const {return it->first;};
-			Tcomponent_ptr curDef(const_iterator it) const {return it->second;};
+			Tcomponent* curDef(const_iterator it) const {return it->second;};
 			Id curId(iterator it) {return it->first;};
-			Tcomponent_ptr curDef(iterator it) {return it->second;};
+			Tcomponent* curDef(iterator it) {return it->second;};
 
 
 

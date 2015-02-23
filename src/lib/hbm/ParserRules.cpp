@@ -513,7 +513,7 @@ namespace piper {
 										curnode=new Node( );
 										curnode->setId( id);
 										femodel->set( curnode);
-										delete curnode;
+										//delete curnode;
 									}
 								}
 
@@ -547,7 +547,7 @@ namespace piper {
 										curgroup=new GroupNode( );
 										curgroup->setId( id);
 										femodel->set( curgroup);
-										delete curgroup;
+										//delete curgroup;
 									}
 								}
 
@@ -597,7 +597,7 @@ namespace piper {
 										curelem=new Element3D( );
 										curelem->setId( id);
 										femodel->set( curelem);
-										delete curelem;
+										//delete curelem;
 									}
 								}
 
@@ -638,7 +638,7 @@ namespace piper {
 										curelem=new Element2D( );
 										curelem->setId( id);
 										femodel->set( curelem);
-										delete curelem;
+										//delete curelem;
 									}
 								}
 
@@ -679,7 +679,7 @@ namespace piper {
 										curelem=new Element1D( );
 										curelem->setId( id);
 										femodel->set( curelem);
-										delete curelem;
+										//delete curelem;
 									}
 								}
 
@@ -719,7 +719,7 @@ namespace piper {
 										curgroup=new GroupElements1D( );
 										curgroup->setId( id);
 										femodel->set( curgroup);
-										delete curgroup;
+										//delete curgroup;
 									}
 								}
 
@@ -768,7 +768,7 @@ namespace piper {
 										curgroup=new GroupElements2D( );
 										curgroup->setId( id);
 										femodel->set( curgroup);
-										delete curgroup;
+										//delete curgroup;
 									}
 								}
 							}
@@ -816,7 +816,7 @@ namespace piper {
 										curgroup=new GroupElements3D( );
 										curgroup->setId( id);
 										femodel->set( curgroup);
-										delete curgroup;
+										//delete curgroup;
 									}
 								}
 
@@ -865,7 +865,7 @@ namespace piper {
 										curgroup=new GroupGroups( );
 										curgroup->setId( id);
 										femodel->set( curgroup);
-										delete curgroup;
+										//delete curgroup;
 									}
 								}
 
