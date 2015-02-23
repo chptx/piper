@@ -198,23 +198,23 @@ namespace piper {
 						}
 				}
 				switch(dim){
-					Element1D* elemElement1D(veid.at(n), elemcur) ;
-					femodel->set( elem);
+                    case 1 : {
+					    Element1D* elem=new Element1D(veid.at(n), elemcur) ;
+					    femodel->set( elem);
                         break;
 				    }
                     case 2 : {
-					Element2D* elem=new Element2D(veid.at(n), elemcur) ;
-					femodel->set( elem);
+					    Element2D* elem=new Element2D(veid.at(n), elemcur) ;
+					    femodel->set( elem);
                         break;
 				    }
                     case 3: {
 					    Element3D* elem=new Element3D(veid.at(n), elemcur) ;
 					    femodel->set( elem);
                         break;
+							}
 				}
-				
 
-				}
 				pos=curoff;
 			}
 			femodel->setMeshDef_NID();
