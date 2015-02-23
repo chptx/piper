@@ -151,7 +151,7 @@ namespace piper {
 			// ------------- uitilities Def --------------
 			Tdef& get() {return m_def;};
 			const Tdef& get() const {return m_def;};
-			void setDef( const Tdef& def) {m_def=def;};
+			void set( const Tdef& def) {m_def=def;};
 			size_t size() const {return m_def.size();}
 		protected:
 			Id m_id;

@@ -71,7 +71,7 @@ namespace piper {
 			Element(const Id eid): m_type(ElementType::ELT_UNDEFINED), MeshComponent< ElemDef>( eid) {};
 			Element(const ElementType type, const Id eid): m_type(type), MeshComponent< ElemDef>( eid)  {};
 			Element(const ElementType type, const Id eid, const ElemDef elemdef): m_type(type), MeshComponent< ElemDef>( eid)  {
-				setElement( elemdef);
+				set( elemdef);
 			}
 			// ------------- interface --------------
 			//virtual void print() const;
@@ -80,7 +80,7 @@ namespace piper {
 			// ------------- utilities --------------
 			//ElemDef& getElement();
 			//const ElemDef& getElement() const;
-			void setElement( const ElemDef def);
+			//void set( const ElemDef def);
 			ElementType getType() const {return m_type;};
 			virtual void setType(const ElementType type) {m_type=type;};
 		protected:
@@ -98,7 +98,7 @@ namespace piper {
 			Element3D(const Id eid): Element( eid) {};
 			Element3D(const Id eid, const ElemDef elemdef): Element(getSolidTypeFromN( elemdef.size()), eid, elemdef) {};
             virtual void read(IReader * reader, FEModel* mesh);
-			virtual void set(FEModel* mesh);
+			virtual void add(FEModel* mesh);
 			virtual void setType(const ElementType type) {m_type=type;};
 		};
 
@@ -108,7 +108,7 @@ namespace piper {
 			Element2D(const Id eid): Element( eid) {};
 			Element2D(const Id eid, const ElemDef elemdef): Element(getShellTypeFromN( elemdef.size()), eid, elemdef) {};
             virtual void read(IReader * reader, FEModel* mesh);
-			virtual void set(FEModel* mesh);
+			virtual void add(FEModel* mesh);
 		};
 
 		class Element1D: public Element, public IdGenerator<Element1D> {
@@ -117,7 +117,7 @@ namespace piper {
 			Element1D(const Id eid): Element( eid) {};
 			Element1D(const Id eid, const ElemDef elemdef): Element(ELT_BAR, eid, elemdef) {};
 			virtual void read(IReader * reader, FEModel* mesh);
-			virtual void set(FEModel* mesh);
+			virtual void add(FEModel* mesh);
 		};
 
 

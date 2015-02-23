@@ -1,7 +1,9 @@
 #ifndef MESHDEFSTATE__H
 #define MESHDEFSTATE__H
 
+
 #include "Node.h"
+#include "IMeshComponent.h"
 
 #include <vector>
 
@@ -11,7 +13,8 @@ namespace piper {
 	// **********************************************************
 	// MESHDEF STATE
 	// **********************************************************
-	typedef unsigned int Id;
+	/*typedef unsigned int Id;*/
+	//typedef std::set<Id> SId;
 	enum MeshDefType {INDEX, NID};
 
 	class FEModel;
@@ -23,7 +26,7 @@ namespace piper {
 		virtual ~MeshDefState() {};
 		// ------------- Utilities: Nodes -------------
 		//virtual void printNodes(const FEModel* mesh) const =0;
-		virtual std::vector<Id> getListNid(const FEModel* mesh)=0;
+		virtual VId getListNid(const FEModel* mesh)=0;
 		virtual void setNode(FEModel* mesh, const std::vector<Node>& vnode)=0;
 		virtual void delNode(FEModel* mesh, const std::vector<Id>& vnid)=0;
 		virtual void updateMeshDef(FEModel* mesh)=0;
@@ -39,7 +42,7 @@ namespace piper {
 		MeshDefNID(): MeshDefState(MeshDefType::NID) {};
 
 		//void printNodes(const FEModel* mesh) const;
-		std::vector<Id> getListNid(const FEModel* mesh);
+		VId getListNid(const FEModel* mesh);
 		void setNode(FEModel* mesh, const std::vector<Node>& vnode);
 		void delNode(FEModel* mesh, const std::vector<Id>& vnid);
 		void updateMeshDef(FEModel* mesh);
@@ -50,7 +53,7 @@ namespace piper {
 		MeshDefINDEX(): MeshDefState(MeshDefType::INDEX) {};
 
 		//void printNodes(const FEModel* mesh) const;
-		std::vector<Id> getListNid(const FEModel* mesh);
+		VId getListNid(const FEModel* mesh);
 		void setNode(FEModel* mesh, const std::vector<Node>& vnode);
 		void delNode(FEModel* mesh, const std::vector<Id>& vnid);
 		void updateMeshDef(FEModel* mesh);

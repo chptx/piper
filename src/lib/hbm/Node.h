@@ -41,7 +41,7 @@ namespace piper {
 			Node( const Id nid): MeshComponent< Nodecoord>( nid) {};
 			Node(const Id nid, double x, double y, double z) {
 				Nodecoord nc(x,y,z);
-				setDef( nc);
+				set( nc);
 				m_id = nid;
 			};
 			//template<typename T>
@@ -50,15 +50,15 @@ namespace piper {
 			//virtual void print() const;
 			virtual void convId( std::map<Id,Id>& map_id);
 			void read(IReader* reader, FEModel* mesh);
-			virtual void set(FEModel* mesh);
+			virtual void add(FEModel* mesh);
 			// ------------- utlities --------------
 			double getCoordX() const;
 			double getCoordY() const;
 			double getCoordZ() const;
 			void setCoord(double x, double y, double z);
-			Nodecoord& getCoord() {return MeshComponent<Nodecoord>::get();};
-			const Nodecoord& getCoord() const {return MeshComponent<Nodecoord>::get();};
-			void setCoord( const Nodecoord def) {MeshComponent<Nodecoord>::setDef( def);};
+			//Nodecoord& getCoord() {return MeshComponent<Nodecoord>::get();};
+			//const Nodecoord& getCoord() const {return MeshComponent<Nodecoord>::get();};
+			void setCoord( const Nodecoord def) {MeshComponent<Nodecoord>::set( def);};
 		};
 
 		class Nodes : public MeshComponentContainer< Node> {

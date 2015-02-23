@@ -4,7 +4,7 @@ namespace piper {
 
 
 		template< typename Tcomponent>
-		std::vector<Id> MeshComponentContainer< Tcomponent>::getListId() const {
+		VId MeshComponentContainer< Tcomponent>::listId() const {
 			std::vector<Id> vid;
 			for(const_iterator it=begin(); it!=end(); ++it) {
 				vid.push_back( it->first);
@@ -83,7 +83,7 @@ namespace piper {
 		}
 
 		template< typename Tcomponent>
-		typename MeshComponentContainer< Tcomponent>::Tcomponent_ptr MeshComponentContainer< Tcomponent>::getEntity( const Id id) const {
+		typename MeshComponentContainer< Tcomponent>::Tcomponent_ptr MeshComponentContainer< Tcomponent>::getEntity( const Id& id) const {
 			MeshComponentContainer< Tcomponent>::const_iterator it = container.find(id) ;
 			if (it != container.end()) 
 				return it->second;

@@ -14,8 +14,8 @@ namespace piper {
 	namespace hbm {
 
 
-		vector<Id> MeshDefNID::getListNid(const FEModel* mesh) {
-			return mesh->m_nodes.getListId();
+		VId MeshDefNID::getListNid(const FEModel* mesh) {
+			return mesh->m_nodes.listId();
 		}
 
 		//void MeshDefNID::printNodes(const FEModel* mesh) const {
@@ -40,8 +40,8 @@ namespace piper {
 
 		}
 
-		vector<Id> MeshDefINDEX::getListNid(const FEModel* mesh) {
-			vector<Id> vnid;
+		VId MeshDefINDEX::getListNid(const FEModel* mesh) {
+			VId vnid;
 			std::map< Id, Id>::const_iterator it;
 			for(it = mesh->m_map_restorenid.begin(); it != mesh->m_map_restorenid.end(); ++it) {
 				vnid.push_back(it->second);

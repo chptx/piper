@@ -298,7 +298,7 @@ namespace piper {
 				}
 			}
 			group->setId( GroupNode::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_GROUPNODES], sid)));
-			group->setContent( vid);
+			group->set( vid);
 		}
 
 
@@ -341,7 +341,7 @@ namespace piper {
 				cout << "ELT_UNDEFINED" << endl;
 			element->setType(curtype);
 			element->setId( Element3D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_ELEM3D], eid)));
-			element->setElement( vid);
+			element->set( vid);
 			//element->setPid( pid);
 		}
 
@@ -380,7 +380,7 @@ namespace piper {
 				nextlineSkip();
 			}
 			gelem3D->setId( GroupElements3D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_GROUPEL3D], sid)));
-			gelem3D->setContent( vid);
+			gelem3D->set( vid);
 		}
 
 		void ReaderLSDyna::read( GroupElements2D* gelem2D) {
@@ -414,7 +414,7 @@ namespace piper {
 				nextlineSkip();
 			}
 			gelem2D->setId( GroupElements2D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_GROUPEL2D], sid)));
-			gelem2D->setContent( vid);
+			gelem2D->set( vid);
 		}
 
 		void ReaderLSDyna::read( Element2D* element) {
@@ -447,7 +447,7 @@ namespace piper {
 			ElementType curtype=getShellTypeFromN( n);
 			element->setType(curtype);
 			element->setId( Element2D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_ELEM2D], eid)));
-			element->setElement( vid);
+			element->set( vid);
 			//element->setPid( pid);
 		}
 
@@ -475,7 +475,7 @@ namespace piper {
 			}
 			element->setType(ElementType::ELT_BAR);
 			element->setId( Element1D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_ELEM1D], eid)));
-			element->setElement( vid);
+			element->set( vid);
 		}
 
 
@@ -510,7 +510,7 @@ namespace piper {
 				nextlineSkip();
 			}
 			gelem1D->setId( GroupElements1D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_GROUPEL1D], sid)));
-			gelem1D->setContent( vid);
+			gelem1D->set( vid);
 		}
 
 

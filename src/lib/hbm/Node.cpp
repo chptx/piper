@@ -44,16 +44,16 @@ namespace piper {
 
 		void Node::setCoord(double x, double y, double z) {
 			Nodecoord nc(x,y,z);
-			setDef( nc);
+			set( nc);
 		}
 
 
 		void Node::read(IReader* reader, FEModel* mesh) {
 			reader->read(this);
-			this->set( mesh);
+			mesh->set( this);
 		}
 
-		void Node::set(FEModel* mesh) {
+		void Node::add(FEModel* mesh) {
 			mesh->set( this);
 		}
 

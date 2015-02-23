@@ -12,11 +12,11 @@ namespace piper {
 
 		void GroupElements3D::read(IReader* reader, FEModel* mesh) {
 			reader->read(this);
-			this->set( mesh);
+			mesh->set( this);
 		}
 
 
-		void GroupElements3D::set(FEModel* mesh) {
+		void GroupElements3D::add(FEModel* mesh) {
 			mesh->set( this);
 		}
 
@@ -27,11 +27,11 @@ namespace piper {
 
 		void GroupElements2D::read(IReader* reader, FEModel* mesh) {
 			reader->read(this);
-			this->set( mesh);
+			mesh->set( this);
 		}
 
 
-		void GroupElements2D::set(FEModel* mesh) {
+		void GroupElements2D::add(FEModel* mesh) {
 			mesh->set( this);
 		}
 
@@ -42,11 +42,11 @@ namespace piper {
 
 		void GroupElements1D::read(IReader* reader, FEModel* mesh) {
 			reader->read(this);
-			this->set( mesh);
+			mesh->set( this);
 		}
 
 
-		void GroupElements1D::set(FEModel* mesh) {
+		void GroupElements1D::add(FEModel* mesh) {
 			mesh->set( this);
 		}
 
@@ -60,7 +60,7 @@ namespace piper {
 		}
 
 
-		void GroupGroups::set(FEModel* mesh) {
+		void GroupGroups::add(FEModel* mesh) {
 			mesh->set( this);
 		}
 
@@ -70,13 +70,13 @@ namespace piper {
 		//}
 
 
-		void GroupNode::set(FEModel* mesh) {
+		void GroupNode::add(FEModel* mesh) {
 			mesh->set( this);
 		}
 
 		void GroupNode::read(IReader* reader, FEModel* mesh) {
 			reader->read(this);
-			this->set( mesh);
+			mesh->set( this);
 		}
 
 		//void GroupNode::print() const {

@@ -11,6 +11,8 @@
 namespace piper { 
 	namespace hbm {
 
+		//typedef std::set<Id> SId;
+
 		template< typename Tcomponent>
 		class MeshComponentContainer: public IMeshComponentContainer, public IBase  {
 
@@ -36,15 +38,18 @@ namespace piper {
 			//virtual void set(Mesh* mesh) {}; 		
 			virtual void clear();
 			// ------------- utilities --------------
+
+
+
 			void setEntity(Tcomponent_ptr_const entity);
 			void concatenate(MeshComponentContainer<Tcomponent>& other);
 			Tcomponent_ptr getEntity(const Id& id);
 			void delEntity(const Id id);
-			Tcomponent_ptr getEntity( const Id id) const;
+			Tcomponent_ptr getEntity( const Id& id) const;
 			size_t size() const;
 			Id getMinId() const;
 			Id getMaxId() const;
-			std::vector<Id> getListId() const;
+			VId listId() const;
 
 			bool isValidId( const Id id) const;
 

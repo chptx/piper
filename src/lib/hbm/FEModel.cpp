@@ -466,8 +466,8 @@ namespace piper {
 		Nodes FEModel::getNodes( GroupNode* gn) const {
 			Nodes nodes;
 			if (gn!=NULL) {	
-				VId vid=gn->get();
-				for (VId::const_iterator ite=vid.begin(); ite!=vid.end(); ++ite) {
+				SId vid=gn->get();
+				for (SId::const_iterator ite=vid.begin(); ite!=vid.end(); ++ite) {
 					nodes.setEntity( m_nodes.getEntity( *ite));
 				}
 			}
@@ -475,9 +475,9 @@ namespace piper {
 		}
 
 		Nodes FEModel::getNodes( GroupGroups* gn) const {
-			VId vgid=gn->get();
+			SId vgid=gn->get();
 			Nodes nodes;
-			for(VId::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
+			for(SId::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
 				if (idExist<GroupNode>( *itg)) {
 					Nodes curnodes = getNodes( get<GroupNode>( *itg));
 					nodes.concatenate( curnodes);
@@ -490,8 +490,8 @@ namespace piper {
 		Elements3D FEModel::getElements3D( GroupElements3D* ge) const {
 			Elements3D elem3D;
 			if (ge!=NULL) {			
-				VId vid=ge->get();
-				for (VId::const_iterator ite=vid.begin(); ite!=vid.end(); ++ite) {
+				SId vid=ge->get();
+				for (SId::const_iterator ite=vid.begin(); ite!=vid.end(); ++ite) {
 					elem3D.setEntity( m_elem3D.getEntity( *ite));
 				}
 			}
@@ -500,9 +500,9 @@ namespace piper {
 
 
 		Elements3D FEModel::getElements3D( GroupGroups* gn) const {
-			VId vgid=gn->get();
+			SId vgid=gn->get();
 			Elements3D elem;
-			for(VId::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
+			for(SId::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
 				if (idExist<GroupElements3D>( *itg)) {
 					Elements3D curelem = getElements3D( get<GroupElements3D>( *itg));
 					elem.concatenate( curelem);
@@ -514,8 +514,8 @@ namespace piper {
 		Elements2D FEModel::getElements2D( GroupElements2D* ge) const {
 			Elements2D elem2D;
 			if (ge!=NULL) {	
-				VId vid=ge->get();
-				for (VId::const_iterator ite=vid.begin(); ite!=vid.end(); ++ite) {
+				SId vid=ge->get();
+				for (SId::const_iterator ite=vid.begin(); ite!=vid.end(); ++ite) {
 					elem2D.setEntity( m_elem2D.getEntity( *ite));
 				}
 			}
@@ -523,9 +523,9 @@ namespace piper {
 		}
 
 		Elements2D FEModel::getElements2D( GroupGroups* gn) const {
-			VId vgid=gn->get();
+			SId vgid=gn->get();
 			Elements2D elem;
-			for(VId::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
+			for(SId::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
 				if (idExist<GroupElements2D>( *itg)) {
 					Elements2D curelem = getElements2D( get<GroupElements2D>( *itg));
 					elem.concatenate( curelem);
@@ -538,8 +538,8 @@ namespace piper {
 		Elements1D FEModel::getElements1D( GroupElements1D* ge) const {
 			Elements1D elem1D;
 			if (ge!=NULL) {	
-				VId vid=ge->get();
-				for (VId::const_iterator ite=vid.begin(); ite!=vid.end(); ++ite) {
+				SId vid=ge->get();
+				for (SId::const_iterator ite=vid.begin(); ite!=vid.end(); ++ite) {
 					elem1D.setEntity( m_elem1D.getEntity( *ite));
 				}
 			}
@@ -547,9 +547,9 @@ namespace piper {
 		}
 
 		Elements1D FEModel::getElements1D( GroupGroups* gn) const {
-			VId vgid=gn->get();
+			SId vgid=gn->get();
 			Elements1D elem;
-			for(VId::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
+			for(SId::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
 				if (idExist<GroupElements1D>( *itg)) {
 					GroupElements1D* g=get<GroupElements1D>( *itg);
 					Elements1D curelem = getElements1D( g);

@@ -31,37 +31,37 @@ namespace piper {
 		//	return MeshComponent<ElemDef>::get();
 		//}
 
-		void Element::setElement( const ElemDef def) {
-			MeshComponent<ElemDef>::setDef( def);
-		}
+		//void Element::set( const ElemDef def) {
+		//	MeshComponent<ElemDef>::set( def);
+		//}
 
 
 
 		void Element3D::read(IReader * reader, FEModel* mesh) {
 			reader->read(this);
-			this->set( mesh);
+			mesh->set( this);
 		}
 
-		void Element3D::set(FEModel* mesh) {
+		void Element3D::add(FEModel* mesh) {
 			mesh->set( this);
 		}
 
 
 		void Element2D::read(IReader * reader, FEModel* mesh) {
 			reader->read(this);
-			this->set( mesh);
+			mesh->set( this);
 		}
 
-		void Element2D::set(FEModel* mesh) {
+		void Element2D::add(FEModel* mesh) {
 			mesh->set( this);
 		}
 
 		void Element1D::read(IReader * reader, FEModel* mesh) {
 			reader->read(this);
-			this->set( mesh);
+			mesh->set( this);
 		}
 
-		void Element1D::set(FEModel* mesh) {
+		void Element1D::add(FEModel* mesh) {
 			mesh->set( this);
 		}
 

@@ -602,7 +602,7 @@ namespace piper {
 									string kwnode=*(p->meshcomp[Parser::MESHCOMP::NODE].begin());
 									for(vector<Id>::const_iterator it=elem.begin(); it!=elem.end(); ++it) 
 										elemid.push_back( Node::getIdfromIdFormat( kwnode, *it)); //TODO: generalize search for id with kw
-									femodel->get<Element3D>( Element3D::getIdfromIdFormat( idf))->setElement( elemid);
+									femodel->get<Element3D>( Element3D::getIdfromIdFormat( idf))->set( elemid);
 									++itid;
 								}
 							}
@@ -643,7 +643,7 @@ namespace piper {
 									string kwnode=*(p->meshcomp[Parser::MESHCOMP::NODE].begin());
 									for(vector<Id>::const_iterator it=elem.begin(); it!=elem.end(); ++it) 
 										elemid.push_back( Node::getIdfromIdFormat( kwnode, *it)); //TODO: generalize search for id with kw
-									femodel->get<Element2D>( Element2D::getIdfromIdFormat( idf))->setElement( elemid);
+									femodel->get<Element2D>( Element2D::getIdfromIdFormat( idf))->set( elemid);
 									++itid;
 								}
 							}
@@ -683,7 +683,7 @@ namespace piper {
 									string kwnode=*(p->meshcomp[Parser::MESHCOMP::NODE].begin());
 									for(vector<Id>::const_iterator it=elem.begin(); it!=elem.end(); ++it) 
 										elemid.push_back( Node::getIdfromIdFormat( kwnode, *it)); //TODO: generalize search for id with kw
-									femodel->get<Element1D>( Element1D::getIdfromIdFormat( idf))->setElement( elemid);
+									femodel->get<Element1D>( Element1D::getIdfromIdFormat( idf))->set( elemid);
 									++itid;
 								}
 							}
