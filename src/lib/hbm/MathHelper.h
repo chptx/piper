@@ -1,0 +1,53 @@
+#ifndef MATHHELPER__H
+#define MATHHELPER__H
+
+namespace piper {
+	namespace hbm {
+
+
+		class Quaternion {
+		public:
+			Quaternion(): w(0.0), x(0.0), y(0.0), z(0.0) {}
+			Quaternion( double w, double x, double y, double z): w(w), x(x), y(y), z(z) {}
+			Quaternion( const Quaternion& other);
+			~Quaternion() {};
+			// compute quaternion from matrice 3*3 that represent a rotation
+			
+			// compute matrice 3*3 from quaternion that represent a rotation
+
+			// operator
+			Quaternion& operator= (const Quaternion& other);
+			Quaternion operator+ (const Quaternion& other);
+			Quaternion operator- (const Quaternion& other);
+			Quaternion operator* (const Quaternion& other);
+			Quaternion operator/ (const Quaternion& other);
+			Quaternion& operator+= (const Quaternion& other);
+			Quaternion& operator-= (const Quaternion& other);
+			Quaternion& operator*= (const Quaternion& other);
+			Quaternion& operator/= (const Quaternion& other);
+			bool operator== (const Quaternion& other) const;
+			bool operator!= (const Quaternion& other) const;
+
+			double norm() const;
+			double magnitude() const;
+			Quaternion scale( double s) const;
+			Quaternion inverse( ) const;
+			Quaternion conjugate( ) const;
+			Quaternion unitQuaternion() const;
+
+
+
+			double w;
+			double x;
+			double y;
+			double z;
+
+		};
+
+		void Quaternion_from_matrotation( Quaternion& q, const double* rot);
+		void Quaternion_to_matrotation( const Quaternion& q, double* rot);
+	}
+}
+
+
+#endif

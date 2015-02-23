@@ -35,6 +35,7 @@ set(HEADER_FILES
     xmlTools.h
 	ParserRules.h
 	ParserRules.inl
+	MathHelper.h
 )
 
 set(SOURCE_FILES
@@ -56,6 +57,7 @@ set(SOURCE_FILES
 	ModelReader.cpp
     xmlTools.cpp
 	ParserRules.cpp
+	MathHelper.cpp
 )
 
 add_library(hbm ${HEADER_FILES} ${SOURCE_FILES})
