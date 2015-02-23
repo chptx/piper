@@ -3,6 +3,8 @@
 
 #include "IMeshComponent.h"
 
+
+
 #include <map>
 #include <vector>
 #include <string>
@@ -58,7 +60,7 @@ namespace piper {
 				const T& get( const int& n) const {return m_var[n];}
 				const std::vector<T>& get() const {return m_var;}
 				void setValue(const T& var) {m_var.push_back(var);} 
-				size_t getSize() const {return m_var.size();}
+				size_t size() const {return m_var.size();}
 
 
 				template <typename TT>
@@ -217,11 +219,12 @@ namespace piper {
 			public:
 				enum OPTION{MESH_ONLY, DECLA_ONLY};
 				enum MESHCOMP{NODE, ELEMENT1D, ELEMENT2D, ELEMENT3D, GNODE, GELEMENT1D, GELEMENT2D, GELEMENT3D, GGROUP};
+				enum ELT_TYPE{ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_TRI, ELT_BAR};
 
 				typedef std::map<std::string, KeywordParser> KeywordParserCont;
 				typedef std::vector< Association*> AssociationCont;
 				typedef std::map<MESHCOMP, std::set< std::string>> MeshCompCont;
-
+				typedef std::map<ELT_TYPE, std::vector< Id>> ElementOrdering;
 
 				explicit Parser(const std::string filename);
 				~Parser();
@@ -244,7 +247,7 @@ namespace piper {
 				//
 				MeshCompCont meshcomp;
 				bool hasmesh;
-
+				ElementOrdering elementordering;
 
 				struct formatInfo {
 					std::string format;

@@ -135,8 +135,8 @@ namespace piper {
 				else if (m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_NODE]) {
 					nextlineSkip();
 					while (!isCardLine()) {
-						Node n;
-						n.read( this, mesh);
+						Node* n=new Node();
+						n->read( this, mesh);
 						nextlineSkip();
 					}
 				}
@@ -144,8 +144,8 @@ namespace piper {
 				else if (m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_ELEM3D]) {
 					nextlineSkip();
 					while (!isCardLine()) {
-						Element3D esolid;
-						esolid.read(this, mesh);
+						Element3D* esolid=new Element3D() ;
+						esolid->read(this, mesh);
 						nextlineSkip();
 					}
 				}
@@ -154,8 +154,8 @@ namespace piper {
 					if (m_cardoption->nopt()==0) {
 						nextlineSkip();
 						while (!isCardLine()) {
-							Element2D e2d;
-							e2d.read(this, mesh);
+							Element2D* e2d=new Element2D() ;
+							e2d->read(this, mesh);
 							nextlineSkip();
 						}
 					}
@@ -163,8 +163,8 @@ namespace piper {
 						if (m_cardoption->getOption(1)=="THICKNESS") {
 							nextlineSkip();
 							while (!isCardLine()) {
-								Element2D e2d;
-								e2d.read(this, mesh);
+								Element2D* e2d=new Element2D() ;
+								e2d->read(this, mesh);
 								nextlineSkip();
 								nextlineSkip();
 							}
@@ -175,30 +175,30 @@ namespace piper {
 				else if (m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_ELEM1D]) {
 					nextlineSkip();
 					while (!isCardLine()) {
-						Element1D e;
-						e.read(this, mesh);
+						Element1D* e=new Element1D() ;
+						e->read(this, mesh);
 						nextlineSkip();
 					}
 				}
 				// ----- GROUP NODES------
 				else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPNODES]) {
-					GroupNode gn;
-					gn.read( this, mesh);
+					GroupNode* gn=new GroupNode();
+					gn->read( this, mesh);
 				}
 				// ----- GROUP EL3D------
 				else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPEL3D]) {
-					GroupElements3D g3d;
-					g3d.read( this, mesh); 
+					GroupElements3D* g3d=new GroupElements3D();
+					g3d->read( this, mesh); 
 				}
 				// ----- GROUP EL2D------
 				else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPEL2D]) {
-					GroupElements2D g2d;
-					g2d.read( this, mesh); 
+					GroupElements2D* g2d=new GroupElements2D();
+					g2d->read( this, mesh); 
 				}
 				// ----- GROUP EL1D------
 				else if (m_whole && m_cardoption->getCard()==Card::m_mapcardstring[CARD_ENUM::CARD_GROUPEL1D]) {
-					GroupElements1D g1d;
-					g1d.read( this, mesh); 
+					GroupElements1D* g1d=new GroupElements1D();
+					g1d->read( this, mesh); 
 				}
 
 
@@ -298,7 +298,7 @@ namespace piper {
 				}
 			}
 			group->setId( GroupNode::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_GROUPNODES], sid)));
-			group->setContent( vid);
+			group->set( vid);
 		}
 
 
@@ -341,7 +341,7 @@ namespace piper {
 				cout << "ELT_UNDEFINED" << endl;
 			element->setType(curtype);
 			element->setId( Element3D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_ELEM3D], eid)));
-			element->setElement( vid);
+			element->set( vid);
 			//element->setPid( pid);
 		}
 
@@ -380,7 +380,7 @@ namespace piper {
 				nextlineSkip();
 			}
 			gelem3D->setId( GroupElements3D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_GROUPEL3D], sid)));
-			gelem3D->setContent( vid);
+			gelem3D->set( vid);
 		}
 
 		void ReaderLSDyna::read( GroupElements2D* gelem2D) {
@@ -414,7 +414,7 @@ namespace piper {
 				nextlineSkip();
 			}
 			gelem2D->setId( GroupElements2D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_GROUPEL2D], sid)));
-			gelem2D->setContent( vid);
+			gelem2D->set( vid);
 		}
 
 		void ReaderLSDyna::read( Element2D* element) {
@@ -447,7 +447,7 @@ namespace piper {
 			ElementType curtype=getShellTypeFromN( n);
 			element->setType(curtype);
 			element->setId( Element2D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_ELEM2D], eid)));
-			element->setElement( vid);
+			element->set( vid);
 			//element->setPid( pid);
 		}
 
@@ -475,7 +475,7 @@ namespace piper {
 			}
 			element->setType(ElementType::ELT_BAR);
 			element->setId( Element1D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_ELEM1D], eid)));
-			element->setElement( vid);
+			element->set( vid);
 		}
 
 
@@ -510,7 +510,7 @@ namespace piper {
 				nextlineSkip();
 			}
 			gelem1D->setId( GroupElements1D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_GROUPEL1D], sid)));
-			gelem1D->setContent( vid);
+			gelem1D->set( vid);
 		}
 
 

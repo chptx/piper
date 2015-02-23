@@ -62,8 +62,8 @@ namespace piper {
 					for (set<Id>::const_iterator it=m_id.begin(); it!=m_id.end(); ++it) {
 						if (GroupGroups::isRegisteredIdFormat( IdFormat(kw, *it))) {
 							Id curid = GroupGroups::getIdfromIdFormat( IdFormat(kw, *it));
-							set<Id>* vgid=femodel->get<GroupGroups>( curid)->getContent();
-							for(set<Id>::const_iterator itg=vgid->begin(); itg!=vgid->end(); ++itg) {
+							set<Id> vgid=femodel->get<GroupGroups>( curid)->get();
+							for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
 								if (femodel->idExist<GroupNode>( *itg))
 									newentity.groupNode.insert( *itg);
 								else if (femodel->idExist<GroupElements1D>(*itg))
@@ -181,7 +181,23 @@ namespace piper {
 						element = element->NextSiblingElement();
 					}
 					if ( model.FirstChildElement("parsing")->FirstChildElement("mesh")->FirstChildElement( "elementOrdering") != nullptr) {
-						//TODO:
+						element = model.FirstChildElement("parsing")->FirstChildElement("mesh")->FirstChildElement( "elementOrdering")->FirstChildElement();
+						while(element!=nullptr) {
+							string curtype=element->Value();
+							if (curtype == "hexa")
+								parseIds(elementordering[ELT_TYPE::ELT_HEXA], element);
+							else if (curtype == "penta")
+								parseIds(elementordering[ELT_TYPE::ELT_PENTA], element);
+							else if (curtype == "pyra")
+								parseIds(elementordering[ELT_TYPE::ELT_PYRA], element);
+							else if (curtype == "tetra")
+								parseIds(elementordering[ELT_TYPE::ELT_TETRA], element);
+							else if (curtype == "quad")
+								parseIds(elementordering[ELT_TYPE::ELT_QUAD], element);
+							else if (curtype == "tri")
+								parseIds(elementordering[ELT_TYPE::ELT_TRI], element);
+							element = element->NextSiblingElement();
+						}
 					}
 				}
 
@@ -497,7 +513,7 @@ namespace piper {
 										curnode=new Node( );
 										curnode->setId( id);
 										femodel->set( curnode);
-										delete curnode;
+										//delete curnode;
 									}
 								}
 
@@ -531,7 +547,7 @@ namespace piper {
 										curgroup=new GroupNode( );
 										curgroup->setId( id);
 										femodel->set( curgroup);
-										delete curgroup;
+										//delete curgroup;
 									}
 								}
 
@@ -581,7 +597,7 @@ namespace piper {
 										curelem=new Element3D( );
 										curelem->setId( id);
 										femodel->set( curelem);
-										delete curelem;
+										//delete curelem;
 									}
 								}
 
@@ -602,7 +618,7 @@ namespace piper {
 									string kwnode=*(p->meshcomp[Parser::MESHCOMP::NODE].begin());
 									for(vector<Id>::const_iterator it=elem.begin(); it!=elem.end(); ++it) 
 										elemid.push_back( Node::getIdfromIdFormat( kwnode, *it)); //TODO: generalize search for id with kw
-									femodel->get<Element3D>( Element3D::getIdfromIdFormat( idf))->setElement( elemid);
+									femodel->get<Element3D>( Element3D::getIdfromIdFormat( idf))->set( elemid);
 									++itid;
 								}
 							}
@@ -622,7 +638,7 @@ namespace piper {
 										curelem=new Element2D( );
 										curelem->setId( id);
 										femodel->set( curelem);
-										delete curelem;
+										//delete curelem;
 									}
 								}
 
@@ -643,7 +659,7 @@ namespace piper {
 									string kwnode=*(p->meshcomp[Parser::MESHCOMP::NODE].begin());
 									for(vector<Id>::const_iterator it=elem.begin(); it!=elem.end(); ++it) 
 										elemid.push_back( Node::getIdfromIdFormat( kwnode, *it)); //TODO: generalize search for id with kw
-									femodel->get<Element2D>( Element2D::getIdfromIdFormat( idf))->setElement( elemid);
+									femodel->get<Element2D>( Element2D::getIdfromIdFormat( idf))->set( elemid);
 									++itid;
 								}
 							}
@@ -663,7 +679,7 @@ namespace piper {
 										curelem=new Element1D( );
 										curelem->setId( id);
 										femodel->set( curelem);
-										delete curelem;
+										//delete curelem;
 									}
 								}
 
@@ -683,7 +699,7 @@ namespace piper {
 									string kwnode=*(p->meshcomp[Parser::MESHCOMP::NODE].begin());
 									for(vector<Id>::const_iterator it=elem.begin(); it!=elem.end(); ++it) 
 										elemid.push_back( Node::getIdfromIdFormat( kwnode, *it)); //TODO: generalize search for id with kw
-									femodel->get<Element1D>( Element1D::getIdfromIdFormat( idf))->setElement( elemid);
+									femodel->get<Element1D>( Element1D::getIdfromIdFormat( idf))->set( elemid);
 									++itid;
 								}
 							}
@@ -703,7 +719,7 @@ namespace piper {
 										curgroup=new GroupElements1D( );
 										curgroup->setId( id);
 										femodel->set( curgroup);
-										delete curgroup;
+										//delete curgroup;
 									}
 								}
 
@@ -752,7 +768,7 @@ namespace piper {
 										curgroup=new GroupElements2D( );
 										curgroup->setId( id);
 										femodel->set( curgroup);
-										delete curgroup;
+										//delete curgroup;
 									}
 								}
 							}
@@ -800,7 +816,7 @@ namespace piper {
 										curgroup=new GroupElements3D( );
 										curgroup->setId( id);
 										femodel->set( curgroup);
-										delete curgroup;
+										//delete curgroup;
 									}
 								}
 
@@ -849,7 +865,7 @@ namespace piper {
 										curgroup=new GroupGroups( );
 										curgroup->setId( id);
 										femodel->set( curgroup);
-										delete curgroup;
+										//delete curgroup;
 									}
 								}
 
@@ -1020,7 +1036,7 @@ namespace piper {
 								catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
 								// keep only vaue > 0
 								//Var<unsigned int>* curvarok = new Var<unsigned int>();
-								//for(size_t n=0; n<curvar->getSize(); n++) {
+								//for(size_t n=0; n<curvar->size(); n++) {
 								//	if (curvar->get(n)>0)
 								//		curvarok->setValue( curvar->get(n));
 								//}
@@ -1089,7 +1105,7 @@ namespace piper {
 						catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
 						// keep only vaue > 0
 						//Var<unsigned int>* curvarok = new Var<unsigned int>();
-						//for(size_t n=0; n<curvar->getSize(); n++) {
+						//for(size_t n=0; n<curvar->size(); n++) {
 						//	if (curvar->get(n)>0)
 						//		curvarok->setValue( curvar->get(n));
 						//}
