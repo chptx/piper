@@ -83,8 +83,8 @@ namespace piper {
 			int nc=0;
 			for (int n=0; n<nbpoints; ++n) {
 				nc=3*n;
-				Node curnode(vnid[n], vcoord[nc],vcoord[nc+1],vcoord[nc+2]);
-				femodel->set( &curnode);
+				Node* curnode=new Node(vnid[n], vcoord[nc],vcoord[nc+1],vcoord[nc+2]);
+				femodel->set( curnode);
 			}
 
 
@@ -212,8 +212,9 @@ namespace piper {
 					    Element3D* elem=new Element3D(veid.at(n), elemcur) ;
 					    femodel->set( elem);
                         break;
+							}
 				}
-				}
+
 				pos=curoff;
 			}
 			femodel->setMeshDef_NID();

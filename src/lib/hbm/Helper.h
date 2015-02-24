@@ -54,10 +54,10 @@ namespace piper {
 			std::string name;
 			std::string ext;
 			std::string fullname() const {	return path+name+ext;}
-			void print() const {
-				std::cout << "file directory : " << path << std::endl;
-				std::cout << "file           : " <<  name << ext << std::endl<<std::endl;
-			}
+			//void print() const {
+			//	std::cout << "file directory : " << path << std::endl;
+			//	std::cout << "file           : " <<  name << ext << std::endl<<std::endl;
+			//}
 		};
 		// utility
 		FileParts fileparts(const std::string filename);

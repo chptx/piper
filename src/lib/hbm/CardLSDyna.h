@@ -42,7 +42,7 @@ namespace piper {
 			const std::string& getCard() const {return m_name;}
 			const std::string& getOption( const int& n) {return m_option[n-1];}
 			void delOption( const int& n) {m_option.erase(m_option.begin()+n-1);}
-			void print() const;
+			//void print() const;
 			virtual bool analyzeOption(std::string& line)=0;
 		protected:
 			std::string m_name;
