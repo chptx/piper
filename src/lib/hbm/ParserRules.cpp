@@ -158,9 +158,13 @@ namespace piper {
 							parseNames(setkw, element);
 							meshcomp[MESHCOMP::ELEMENT3D] = setkw;
 						}
-						if (cur == "componentGNode") {
+						else if (cur == "componentGNode") {
 							parseNames(setkw, element);
 							meshcomp[MESHCOMP::GNODE] = setkw;
+						}
+						else if (cur == "componentFrame") {
+							parseNames(setkw, element);
+							meshcomp[MESHCOMP::FRAME] = setkw;
 						}
 						else if (cur == "componentGElement1D") {
 							parseNames(setkw, element);
@@ -251,10 +255,10 @@ namespace piper {
 
 			void Parser::autoAss::clear() {
 				for(map<string, vector<VarBase*>>::iterator it=m_linkvar.begin(); it!=m_linkvar.end(); ++it)
-					parser::clear( it->second); //\TODO_EJ ugly, do better, need a parser namespace or class for vector<VarBase*>
+					parser::clear( it->second); 
 				m_linkvar.clear();
 				for(map<string, vector<VarBase*>>::iterator it=m_linkvarauto.begin(); it!=m_linkvarauto.end(); ++it)
-					parser::clear( it->second); //\TODO_EJ ugly, do better, need a parser namespace or class for vector<VarBase*>
+					parser::clear( it->second); 
 				m_linkvarauto.clear();
 			}
 
@@ -266,8 +270,8 @@ namespace piper {
 				}
 				vector<VarBase*> tmp = deepCopyVptr( var);
 				m_autoass.m_linkvar[kw].insert( m_autoass.m_linkvar[kw].end(), tmp.begin(), tmp.end()) ;
-				vector<VarBase*> tmp2 = deepCopyVptr( var);
-				tmp2 = deepCopyVptr( varauto);
+				vector<VarBase*> tmp2 = deepCopyVptr( varauto);
+				//tmp2 = deepCopyVptr( varauto);
 				m_autoass.m_linkvarauto[kw].insert( m_autoass.m_linkvarauto[kw].end(), tmp2.begin(), tmp2.end()) ;
 			}
 
@@ -290,6 +294,7 @@ namespace piper {
 					keywordlist.insert(meshcomp[MESHCOMP::ELEMENT1D].begin(), meshcomp[MESHCOMP::ELEMENT1D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::ELEMENT2D].begin(), meshcomp[MESHCOMP::ELEMENT2D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::ELEMENT3D].begin(), meshcomp[MESHCOMP::ELEMENT3D].end()); 
+					keywordlist.insert(meshcomp[MESHCOMP::FRAME].begin(), meshcomp[MESHCOMP::FRAME].end()); 
 				}
 				else if (option==OPTION::DECLA_ONLY) { // TODO: here emulate file with metadata in Vendorformat
 					keywordlist.insert(meshcomp[MESHCOMP::GNODE].begin(), meshcomp[MESHCOMP::GNODE].end()); 
@@ -327,6 +332,8 @@ namespace piper {
 					spykw = getnextkeyword(); //ok, we are at keyword with rule parsing and a request
 					// 
 					if (spykw) { // apply the rule for this keyword
+						if (m_curkw=="*DEFINE_COORDINATE_NODES")
+							int a = 1;
 						vector<string> curincfile = m_keywordrules[m_curkw].applyRules( this, femodel);
 						if (curincfile.size()>0) {
 							for(vector<string>::const_iterator it=curincfile.begin(); it!=curincfile.end(); ++it) {
