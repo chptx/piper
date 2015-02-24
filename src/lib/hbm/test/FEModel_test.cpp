@@ -186,9 +186,16 @@ TEST(parse,FEModel_test) {
 	EXPECT_TRUE(piper::hbm::Node::isRegisteredIdFormat( piper::hbm::IdFormat("*NODE",7020563)));
 	Id id= piper::hbm::Node::getIdfromIdFormat( piper::hbm::IdFormat("*NODE",7020563)) ;
 	EXPECT_GE(1e-6,m.get<Node>( id)->getCoordX() - 3.84251);
-	EXPECT_GE(1e-6,m.get<Node>( id)->getCoordX() - 3.84251);
 	EXPECT_GE(1e-6,m.get<Node>( id)->getCoordY() + 94.412003);
 	EXPECT_GE(1e-6,m.get<Node>( id)->getCoordZ() - 13.2169);
+	// check frame
+	EXPECT_EQ(1, m.getNbFrames());
+	Nodecoord org = m.getFrameOrigin( m.getFrames().listId()[0]);
+	EXPECT_GE(1e-6,org.getX() - 410.59601);
+	EXPECT_GE(1e-6,org.getY() + 153.33501);
+	EXPECT_GE(1e-6,org.getZ() + 115.828);
+	// TODO_EJ test for orientation defined by quaternion
+
 
 	// 1 way to get nodes in a group
 	piper::hbm::SId sid;

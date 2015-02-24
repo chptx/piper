@@ -6,10 +6,13 @@
 
 #include <iostream>
 #include <fstream>
-
+#include <algorithm>
 
 #include <boost/filesystem.hpp>
 
+//#ifdef __linux__  
+//#define _stricmp strcasecmp
+//#endif
 
 using namespace std;
 namespace piper {
@@ -203,6 +206,14 @@ namespace piper {
 							element = element->NextSiblingElement();
 						}
 					}
+					if ( model.FirstChildElement("parsing")->FirstChildElement("mesh")->FirstChildElement( "frameDirection") != nullptr) {
+						element = model.FirstChildElement("parsing")->FirstChildElement("mesh")->FirstChildElement( "frameDirection")->FirstChildElement("directionX");
+						framedirection["x"] = element->Attribute("plane");
+						element = model.FirstChildElement("parsing")->FirstChildElement("mesh")->FirstChildElement( "frameDirection")->FirstChildElement("directionY");
+						framedirection["y"] = element->Attribute("plane");
+						element = model.FirstChildElement("parsing")->FirstChildElement("mesh")->FirstChildElement( "frameDirection")->FirstChildElement("directionZ");
+						framedirection["z"] = element->Attribute("plane");
+					}
 				}
 
 				// get association
@@ -294,7 +305,6 @@ namespace piper {
 					keywordlist.insert(meshcomp[MESHCOMP::ELEMENT1D].begin(), meshcomp[MESHCOMP::ELEMENT1D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::ELEMENT2D].begin(), meshcomp[MESHCOMP::ELEMENT2D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::ELEMENT3D].begin(), meshcomp[MESHCOMP::ELEMENT3D].end()); 
-					keywordlist.insert(meshcomp[MESHCOMP::FRAME].begin(), meshcomp[MESHCOMP::FRAME].end()); 
 				}
 				else if (option==OPTION::DECLA_ONLY) { // TODO: here emulate file with metadata in Vendorformat
 					keywordlist.insert(meshcomp[MESHCOMP::GNODE].begin(), meshcomp[MESHCOMP::GNODE].end()); 
@@ -302,6 +312,7 @@ namespace piper {
 					keywordlist.insert(meshcomp[MESHCOMP::GELEMENT2D].begin(), meshcomp[MESHCOMP::GELEMENT2D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::GELEMENT3D].begin(), meshcomp[MESHCOMP::GELEMENT3D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::GGROUP].begin(), meshcomp[MESHCOMP::GGROUP].end()); 
+					keywordlist.insert(meshcomp[MESHCOMP::FRAME].begin(), meshcomp[MESHCOMP::FRAME].end()); 
 				}
 
 				//check if rules exist for all keywords to parse
@@ -332,8 +343,8 @@ namespace piper {
 					spykw = getnextkeyword(); //ok, we are at keyword with rule parsing and a request
 					// 
 					if (spykw) { // apply the rule for this keyword
-						if (m_curkw=="*DEFINE_COORDINATE_NODES")
-							int a = 1;
+						//if (m_curkw=="*SET_SOLID_TITLE")
+						//	int a = 1;
 						vector<string> curincfile = m_keywordrules[m_curkw].applyRules( this, femodel);
 						if (curincfile.size()>0) {
 							for(vector<string>::const_iterator it=curincfile.begin(); it!=curincfile.end(); ++it) {
@@ -909,6 +920,127 @@ namespace piper {
 						}
 					}
 
+					else if (ito->m_object == "Frame3nodes") {
+						for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
+							if (*itm =="setFrameId") {
+								Frame* curframe;
+								set<string> curinput = ito->m_method_input.at(*itm) ;
+								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
+								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+									Id gid = (*itv)->get<Id>(0);
+									Id id = Frame::getIdfromIdFormat( IdFormat(kw, gid)) ;
+									if (!femodel->idExist<Frame>( id)) {								
+										curframe=new Frame( );
+										curframe->setId( id);
+										femodel->set( curframe);
+									}
+								}
+							}
+							else if (*itm =="setOrigin") {
+								set<string> curinput = ito->m_method_input.at(*itm) ;
+								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
+								vector<VarBase*> locid = localvar.getVar( *ito->m_method_input.at("setFrameId").begin());
+								vector<VarBase*>::const_iterator itid=locid.begin();
+								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+									// get idvendor of current frame
+									Id idcurframe = (*itid)->get<Id>(0);
+									// get of node that is defined a sorigin
+									Id idorgvendor = (*itv)->get<Id>(0);
+									Id idforg;
+									// get idf for origin
+									set<string> kwsource=p->meshcomp[Parser::MESHCOMP::NODE];
+									for(set<string>::const_iterator it=kwsource.begin(); it!=kwsource.end(); ++it) {
+										if (Node::isRegisteredIdFormat(IdFormat(*it, idorgvendor))) {
+											idforg=Node::getIdfromIdFormat( IdFormat(*it,idorgvendor));
+											break;
+										}
+									}
+									IdFormat idf( kw, idcurframe);
+									femodel->get<Frame>( Frame::getIdfromIdFormat( idf))->setOrigin( idforg);
+									if (locid.size() == loc.size())
+										++itid;
+								}
+							}
+							else if (*itm =="setFirstAxis") {
+								set<string> curinput = ito->m_method_input.at(*itm) ;
+								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
+								vector<VarBase*> locid = localvar.getVar( *ito->m_method_input.at("setFrameId").begin());
+								vector<VarBase*>::const_iterator itid=locid.begin();
+								// get direction
+								vector<VarBase*> locdirection = localvar.getVar( *ito->m_method_input.at("setFirstDirection").begin());
+								vector<VarBase*>::const_iterator itidirection=locdirection.begin();
+								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+									// get idvendor of current frame
+									Id idcurframe = (*itid)->get<Id>(0);
+									// get of node that is defined a sorigin
+									Id idorgvendor = (*itv)->get<Id>(0);
+									Id idforg;
+									// get idf for origin
+									set<string> kwsource=p->meshcomp[Parser::MESHCOMP::NODE];
+									for(set<string>::const_iterator it=kwsource.begin(); it!=kwsource.end(); ++it) {
+										if (Node::isRegisteredIdFormat(IdFormat(*it, idorgvendor))) {
+											idforg=Node::getIdfromIdFormat( IdFormat(*it,idorgvendor));
+											break;
+										}
+									}
+									string strdirection = (*itidirection)->get<string>(0);
+									std::transform(strdirection.begin(), strdirection.end(), strdirection.begin(), ::tolower);
+									Frame::AxisName direction;
+									if (strdirection=="x")
+										direction=Frame::AxisName::X;
+									else if (strdirection=="y")
+										direction=Frame::AxisName::Y;
+									else if (strdirection=="z")
+										direction=Frame::AxisName::Z;
+									IdFormat idf( kw, idcurframe);
+									femodel->get<Frame>( Frame::getIdfromIdFormat( idf))->setFirstDirection( idforg, direction);
+									if (locid.size() == loc.size()) {
+										++itid;
+										++itidirection;
+									}
+								}
+							}
+							else if (*itm =="setPlane") {
+								set<string> curinput = ito->m_method_input.at(*itm) ;
+								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
+								vector<VarBase*> locid = localvar.getVar( *ito->m_method_input.at("setFrameId").begin());
+								vector<VarBase*>::const_iterator itid=locid.begin();
+								// get direction
+								vector<VarBase*> locdirection = localvar.getVar( *ito->m_method_input.at("setFirstDirection").begin());
+								vector<VarBase*>::const_iterator itidirection=locdirection.begin();
+								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+									// get idvendor of current frame
+									Id idcurframe = (*itid)->get<Id>(0);
+									// get of node that is defined a sorigin
+									Id idorgvendor = (*itv)->get<Id>(0);
+									Id idforg;
+									// get idf for origin
+									set<string> kwsource=p->meshcomp[Parser::MESHCOMP::NODE];
+									for(set<string>::const_iterator it=kwsource.begin(); it!=kwsource.end(); ++it) {
+										if (Node::isRegisteredIdFormat(IdFormat(*it, idorgvendor))) {
+											idforg=Node::getIdfromIdFormat( IdFormat(*it,idorgvendor));
+											break;
+										}
+									}
+
+									//get plane definition 
+									string strdirection = (*itidirection)->get<string>(0);
+									std::transform(strdirection.begin(), strdirection.end(), strdirection.begin(), ::tolower);
+									Frame::Plane plane=Frame::setPlaneTypefromStr( p->framedirection[strdirection]);
+									//
+									IdFormat idf( kw, idcurframe);
+									femodel->get<Frame>( Frame::getIdfromIdFormat( idf))->setPlane( idforg, plane);
+									if (locid.size() == loc.size()) {
+										++itid;
+										++itidirection;
+									}
+								}
+							}
+						}
+					}
+
+
+
 				}
 				return incfile;
 			}
@@ -991,6 +1123,12 @@ namespace piper {
 								object =  "GroupElements3D";
 							else if (element->Attribute("type","Group"))
 								object =  "GroupGroups";
+						}
+						else if (cur == "Frame") {
+							if (element->Attribute("type","3nodes"))
+								object =  "Frame3nodes";
+							else if (element->Attribute("type","3points"))
+								object =  "Frame3points";
 						}
 						else
 							object = cur;

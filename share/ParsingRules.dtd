@@ -10,18 +10,20 @@
 <!-- ************************************* -->
 <!-- mesh -->
 <!-- ************************************* -->
-<!ELEMENT mesh (component,elementOrdering?)>
-<!ELEMENT component (componentNode?,componentElement1D?,componentElement2D?,componentElement3D?,
+<!ELEMENT mesh (component,elementOrdering?,frameDirection)>
+<!ELEMENT component (componentNode,componentElement1D?,componentElement2D?,componentElement3D?,componentFrame?,
 componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,componentGGroup?)>
 <!ELEMENT componentNode (#PCDATA)>
 <!ELEMENT componentElement1D (#PCDATA)>
 <!ELEMENT componentElement2D (#PCDATA)>
 <!ELEMENT componentElement3D (#PCDATA)>
+<!ELEMENT componentFrame (#PCDATA)>
 <!ELEMENT componentGNode (#PCDATA)>
 <!ELEMENT componentGElement1D (#PCDATA)>
 <!ELEMENT componentGElement2D (#PCDATA)>
 <!ELEMENT componentGElement3D (#PCDATA)>
 <!ELEMENT componentGGroup (#PCDATA)>
+
 <!ELEMENT elementOrdering (hexa?,penta?,pyra?,tetra?,quad?,tri?)>
 <!ELEMENT hexa (#PCDATA)>
 <!ELEMENT penta (#PCDATA)>
@@ -29,6 +31,14 @@ componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,c
 <!ELEMENT tetra (#PCDATA)>
 <!ELEMENT quad (#PCDATA)>
 <!ELEMENT tri (#PCDATA)>
+
+<!ELEMENT frameDirection (directionX,directionY,directionZ)>
+<!ELEMENT directionX EMPTY>
+<!ATTLIST directionX plane (xy|xz) #REQUIRED>
+<!ELEMENT directionY EMPTY>
+<!ATTLIST directionY plane (yx|yz) #REQUIRED>
+<!ELEMENT directionZ EMPTY>
+<!ATTLIST directionZ plane (zx|zy) #REQUIRED>
 
 
 <!-- ************************************* -->
@@ -84,9 +94,19 @@ componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,c
 <!ELEMENT AddInGroup (#PCDATA)>
 <!ELEMENT source (#PCDATA)>
 
+<!-- OBJECT Frame -->
+<!ENTITY % typeFrame 'type (3nodes|3points) #REQUIRED'>
+<!ENTITY % MethodeFrame '(setFrameId,setOrigin,setFirstDirection,setFirstAxis,setPlane)'>
+<!ELEMENT Frame (%MethodeFrame;)>
+<!ATTLIST Frame %typeFrame;>
+<!ELEMENT setFrameId (#PCDATA)> <!-- create and make current if not exist of only make current -->
+<!ELEMENT setOrigin (#PCDATA)>
+<!ELEMENT setFirstDirection (#PCDATA)>
+<!ELEMENT setFirstAxis (#PCDATA)>
+<!ELEMENT setPlane (#PCDATA)>
 
 <!-- ObjectCreator -->
-<!ENTITY % ObjectCreator '(ObjectModelFile*|Node*|Element3D*|Element2D*|Element1D*|Group*)*'>
+<!ENTITY % ObjectCreator '(ObjectModelFile*|Node*|Element3D*|Element2D*|Element1D*|Group*|Frame*)*'>
 
 
 

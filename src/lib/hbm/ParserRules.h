@@ -225,6 +225,7 @@ namespace piper {
 				typedef std::vector< Association*> AssociationCont;
 				typedef std::map<MESHCOMP, std::set< std::string>> MeshCompCont;
 				typedef std::map<ELT_TYPE, std::vector< Id>> ElementOrdering;
+				typedef std::map<std::string, std::string> FrameDirection;
 
 				explicit Parser(const std::string filename);
 				~Parser();
@@ -248,6 +249,8 @@ namespace piper {
 				MeshCompCont meshcomp;
 				bool hasmesh;
 				ElementOrdering elementordering;
+
+				FrameDirection framedirection;
 
 				struct formatInfo {
 					std::string format;

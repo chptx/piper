@@ -280,6 +280,11 @@ namespace piper {
 		}
 
 		template< >
+		void FEModel::set<Frame>( Frame* element) {
+			setComponent( &m_frames, element);
+		}
+
+		template< >
 		void FEModel::set<Element2D>( Element2D* element) {
 			setComponent( &m_elem2D, element);
 		}
@@ -358,11 +363,19 @@ namespace piper {
 		}
 
 		template< >
+		Frame* FEModel::get<Frame>( const Id& id) {
+			return m_frames.getEntity( id);
+		}
+
+		template< >
 		const Element3D* FEModel::get<Element3D>( const Id& id) const {
 			return m_elem3D.getEntity( id);
 		}
 
-
+		template< >
+		const Frame* FEModel::get<Frame>( const Id& id) const {
+			return m_frames.getEntity( id);
+		}
 
 		template< >
 		GroupNode* FEModel::get<GroupNode>( const Id& id) {
@@ -434,6 +447,10 @@ namespace piper {
 			return !m_elem3D.isValidId( id);
 		}
 
+		template< >
+		bool FEModel::idExist<Frame>( const Id& id) const {
+			return !m_frames.isValidId( id);
+		}
 
 		template< >
 		bool FEModel::idExist<GroupNode>( const Id& id) const {
@@ -601,6 +618,15 @@ namespace piper {
 				gg.addInGroup( *it);
 			}
 			return gg;
+		}
+
+
+		Quaternion FEModel::getFrameOrientation( const Id& id) const {
+			return Quaternion();
+		}
+
+		Nodecoord FEModel::getFrameOrigin( const Id& id) const {
+			return get<Node>( get<Frame>( id)->getOriginId())->get();
 		}
 	}
 }
