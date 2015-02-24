@@ -32,6 +32,8 @@ TEST(read,FEModel_test) {
 	EXPECT_TRUE(piper::hbm::Node::isRegisteredIdFormat( piper::hbm::IdFormat("NODE",7020563)));
 	Id id= piper::hbm::Node::getIdfromIdFormat( piper::hbm::IdFormat("NODE",7020563)) ;
 	EXPECT_GE(1e-6,m.get<Node>( id)->getCoordX() - 3.84251);
+	EXPECT_GE(1e-6,m.get<Node>( id)->getCoordY() + 94.412003);
+	EXPECT_GE(1e-6,m.get<Node>( id)->getCoordZ() - 13.2169);
 
 
 	// 1 way to get nodes in a group
@@ -184,6 +186,9 @@ TEST(parse,FEModel_test) {
 	EXPECT_TRUE(piper::hbm::Node::isRegisteredIdFormat( piper::hbm::IdFormat("*NODE",7020563)));
 	Id id= piper::hbm::Node::getIdfromIdFormat( piper::hbm::IdFormat("*NODE",7020563)) ;
 	EXPECT_GE(1e-6,m.get<Node>( id)->getCoordX() - 3.84251);
+	EXPECT_GE(1e-6,m.get<Node>( id)->getCoordX() - 3.84251);
+	EXPECT_GE(1e-6,m.get<Node>( id)->getCoordY() + 94.412003);
+	EXPECT_GE(1e-6,m.get<Node>( id)->getCoordZ() - 13.2169);
 
 	// 1 way to get nodes in a group
 	piper::hbm::SId sid;
