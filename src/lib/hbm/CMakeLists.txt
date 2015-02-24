@@ -36,6 +36,7 @@ set(HEADER_FILES
 	ParserRules.h
 	ParserRules.inl
 	MathHelper.h
+	Frame.h
 )
 
 set(SOURCE_FILES
@@ -58,6 +59,7 @@ set(SOURCE_FILES
     xmlTools.cpp
 	ParserRules.cpp
 	MathHelper.cpp
+	Frame.cpp
 )
 
 find_package(OpenMP)

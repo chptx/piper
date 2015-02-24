@@ -218,13 +218,14 @@ namespace piper {
 			class Parser {
 			public:
 				enum OPTION{MESH_ONLY, DECLA_ONLY};
-				enum MESHCOMP{NODE, ELEMENT1D, ELEMENT2D, ELEMENT3D, GNODE, GELEMENT1D, GELEMENT2D, GELEMENT3D, GGROUP};
+				enum MESHCOMP{NODE, ELEMENT1D, ELEMENT2D, ELEMENT3D, GNODE, GELEMENT1D, GELEMENT2D, GELEMENT3D, GGROUP, FRAME};
 				enum ELT_TYPE{ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_TRI, ELT_BAR};
 
 				typedef std::map<std::string, KeywordParser> KeywordParserCont;
 				typedef std::vector< Association*> AssociationCont;
 				typedef std::map<MESHCOMP, std::set< std::string>> MeshCompCont;
 				typedef std::map<ELT_TYPE, std::vector< Id>> ElementOrdering;
+				typedef std::map<std::string, std::string> FrameDirection;
 
 				explicit Parser(const std::string filename);
 				~Parser();
@@ -248,6 +249,8 @@ namespace piper {
 				MeshCompCont meshcomp;
 				bool hasmesh;
 				ElementOrdering elementordering;
+
+				FrameDirection framedirection;
 
 				struct formatInfo {
 					std::string format;
