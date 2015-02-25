@@ -47,7 +47,7 @@
         <nodeId>7048792 7048793 7513573 </nodeId>
     </controlPoint>
     <controlPoint id="2">
-        <nodeId>7048792 7048793 7513573 </nodeId>
         <weight>2 54</weight>
+        <nodeId>7048792 7048793 7513573 </nodeId>
     </controlPoint>
 </piper>

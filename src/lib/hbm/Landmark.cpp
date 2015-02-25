@@ -31,6 +31,13 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
         element->SetAttribute("id",stringStream.str().c_str());
     }
 
+    if(this->nodeIdCont.size()){
+        tinyxml2::XMLElement* xmlNodeIds;
+        xmlNodeIds = element->GetDocument()->NewElement("nodeId");
+        serializeIds(xmlNodeIds, this->nodeIdCont);
+        element->InsertEndChild(xmlNodeIds);
+    }
+
     if(this->point3dCont.size()){
         tinyxml2::XMLElement* xmlPoint3d;
         xmlPoint3d = element->GetDocument()->NewElement("point3d");
@@ -38,12 +45,7 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
         element->InsertEndChild(xmlPoint3d);
     }
 
-    if(this->nodeIdCont.size()){
-        tinyxml2::XMLElement* xmlNodeIds;
-        xmlNodeIds = element->GetDocument()->NewElement("nodeId");
-        serializeIds(xmlNodeIds, this->nodeIdCont);
-        element->InsertEndChild(xmlNodeIds);
-    }
+
 }
 
 void GenericControlPoint::reSetControlPtId(Id id){
