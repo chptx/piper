@@ -183,9 +183,65 @@ namespace piper {
 				rot[0*3+2] = xz2 - wy2;
 				rot[2*3+0] = xz2 + wy2;
 			}
-
 		}
 
+
+		Vector::Vector( const Nodecoord& a, const Nodecoord& b) {
+			m_vx = b.getX() - a.getX();
+			m_vy = b.getY() - a.getY();
+			m_vz = b.getZ() - a.getZ();
+		}
+
+		bool Vector::operator==(const Vector& other) const {
+			return(m_vx == other.m_vx && m_vy == other.m_vy && m_vy == other.m_vy) ? true : false;
+		}
+
+		bool Vector::operator!=(const Vector& other) const {
+			return (!((*this)==other));
+		}
+
+		Vector Vector::operator+( const Vector& other) {
+			    return Vector( m_vx + other.m_vx, m_vy + other.m_vy, m_vz + other.m_vz);
+		}
+
+		Vector Vector::operator-( const Vector& other) {
+			return Vector( m_vx - other.m_vx, m_vy - other.m_vy, m_vz - other.m_vz);
+		}
+
+		Vector Vector::operator+(double scalar) {
+			return Vector( m_vx + scalar, m_vy + scalar, m_vz + scalar);
+		}
+
+		Vector Vector::operator-(double scalar) {
+			return Vector( m_vx - scalar, m_vy - scalar, m_vz - scalar);
+		}
+
+		Vector Vector::operator*(double scalar) {
+			return Vector( m_vx * scalar, m_vy * scalar, m_vz * scalar);
+		}
+
+		Vector Vector::operator/(double scalar) {
+			return Vector( m_vx / scalar, m_vy / scalar, m_vz / scalar);
+		}
+
+		Vector Vector::cross(Vector other) {
+			    return Vector( m_vy * other.m_vz - m_vz * other.m_vy,
+							   m_vz * other.m_vx - m_vx * other.m_vz,
+                               m_vx * other.m_vy - m_vy * other.m_vx);
+		}
+
+		double Vector::dot(Vector other) {
+			    return (m_vx * other.m_vx + m_vy * other.m_vy + m_vz * other.m_vz);
+		}
+
+		double Vector::norm() const{
+			return sqrt( m_vx*m_vx + m_vy*m_vy + m_vz*m_vz );
+		}
+
+		Vector Vector::normalize() {
+			double n = norm();
+			return Vector( m_vx/n,  m_vy/n, m_vz/n); 
+		}
 
 	}
 }

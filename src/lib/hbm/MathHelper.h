@@ -1,6 +1,11 @@
 #ifndef MATHHELPER__H
 #define MATHHELPER__H
 
+#include "Node.h"
+
+
+#include <math.h>
+
 namespace piper {
 	namespace hbm {
 
@@ -12,7 +17,7 @@ namespace piper {
 			Quaternion( const Quaternion& other);
 			~Quaternion() {};
 			// compute quaternion from matrice 3*3 that represent a rotation
-			
+
 			// compute matrice 3*3 from quaternion that represent a rotation
 
 			// operator
@@ -46,7 +51,35 @@ namespace piper {
 
 		void Quaternion_from_matrotation( Quaternion& q, const double* rot);
 		void Quaternion_to_matrotation( const Quaternion& q, double* rot);
+
+
+		class Vector {
+		public:
+			Vector() {}
+			Vector(double vx, double vy, double vz): m_vx(vx),  m_vy(vy),  m_vz(vz) {} 
+			Vector( const Nodecoord& a, const Nodecoord& b);
+			bool operator==(const Vector& other) const;
+			bool operator!= (const Vector& other) const;
+			Vector operator+( const Vector& other);
+			Vector operator-( const Vector& other);
+			Vector operator+(double scalar);
+			Vector operator-(double scalar);
+			Vector operator*(double scalar);
+			Vector operator/(double scalar);
+			Vector cross(Vector other);
+			double dot(Vector other);
+			double norm() const;
+			Vector normalize();
+
+		private:
+			double m_vx;
+			double m_vy;
+			double m_vz;
+
+		};
+
 	}
+
 }
 
 
