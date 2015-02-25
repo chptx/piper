@@ -19,6 +19,13 @@ if(NOT MSVC)
     add_definitions(-std=gnu++11)
 endif()
 
+find_package(OpenMP)
+if (OPENMP_FOUND)
+    add_definitions( -DUSE_OPENMP )
+    set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
+    set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
+endif()
+
 #activate parallel build by default for all projects for MSVC
 IF(MSVC)
    SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP") 
