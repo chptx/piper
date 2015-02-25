@@ -1,7 +1,8 @@
+project(piper-app)
+
 find_package(Qt5 COMPONENTS Quick Widgets Concurrent REQUIRED)
 find_package(Boost COMPONENTS system filesystem REQUIRED)
 include_directories(${Boost_INCLUDE_DIRS})
-
 
 if(MSVC)
     if(Boost_FOUND)
