@@ -206,14 +206,6 @@ namespace piper {
 							element = element->NextSiblingElement();
 						}
 					}
-					if ( model.FirstChildElement("parsing")->FirstChildElement("mesh")->FirstChildElement( "frameDirection") != nullptr) {
-						element = model.FirstChildElement("parsing")->FirstChildElement("mesh")->FirstChildElement( "frameDirection")->FirstChildElement("directionX");
-						framedirection["x"] = element->Attribute("plane");
-						element = model.FirstChildElement("parsing")->FirstChildElement("mesh")->FirstChildElement( "frameDirection")->FirstChildElement("directionY");
-						framedirection["y"] = element->Attribute("plane");
-						element = model.FirstChildElement("parsing")->FirstChildElement("mesh")->FirstChildElement( "frameDirection")->FirstChildElement("directionZ");
-						framedirection["z"] = element->Attribute("plane");
-					}
 				}
 
 				// get association
@@ -343,8 +335,8 @@ namespace piper {
 					spykw = getnextkeyword(); //ok, we are at keyword with rule parsing and a request
 					// 
 					if (spykw) { // apply the rule for this keyword
-						//if (m_curkw=="*SET_SOLID_TITLE")
-						//	int a = 1;
+						if (m_curkw=="*DEFINE_COORDINATE_NODES")
+							int a = 1;
 						vector<string> curincfile = m_keywordrules[m_curkw].applyRules( this, femodel);
 						if (curincfile.size()>0) {
 							for(vector<string>::const_iterator it=curincfile.begin(); it!=curincfile.end(); ++it) {
@@ -1006,8 +998,8 @@ namespace piper {
 								vector<VarBase*> locid = localvar.getVar( *ito->m_method_input.at("setFrameId").begin());
 								vector<VarBase*>::const_iterator itid=locid.begin();
 								// get direction
-								vector<VarBase*> locdirection = localvar.getVar( *ito->m_method_input.at("setFirstDirection").begin());
-								vector<VarBase*>::const_iterator itidirection=locdirection.begin();
+								//vector<VarBase*> locdirection = localvar.getVar( *ito->m_method_input.at("setSecondDirection").begin());
+								//vector<VarBase*>::const_iterator itidirection=locdirection.begin();
 								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
 									// get idvendor of current frame
 									Id idcurframe = (*itid)->get<Id>(0);
@@ -1022,17 +1014,22 @@ namespace piper {
 											break;
 										}
 									}
-
 									//get plane definition 
-									string strdirection = (*itidirection)->get<string>(0);
+									string strdirection = *ito->m_method_input.at("setSecondDirection").begin();
 									std::transform(strdirection.begin(), strdirection.end(), strdirection.begin(), ::tolower);
-									Frame::Plane plane=Frame::setPlaneTypefromStr( p->framedirection[strdirection]);
+									Frame::AxisName seconddirection;
+									if (strdirection=="x")
+										seconddirection=Frame::AxisName::X;
+									else if (strdirection=="y")
+										seconddirection=Frame::AxisName::Y;
+									else if (strdirection=="z")
+										seconddirection=Frame::AxisName::Z;
 									//
 									IdFormat idf( kw, idcurframe);
-									femodel->get<Frame>( Frame::getIdfromIdFormat( idf))->setPlane( idforg, plane);
+									femodel->get<Frame>( Frame::getIdfromIdFormat( idf))->setSecondDirection( idforg, seconddirection);
 									if (locid.size() == loc.size()) {
 										++itid;
-										++itidirection;
+										//++itidirection;
 									}
 								}
 							}

@@ -10,7 +10,7 @@
 <!-- ************************************* -->
 <!-- mesh -->
 <!-- ************************************* -->
-<!ELEMENT mesh (component,elementOrdering?,frameDirection)>
+<!ELEMENT mesh (component,elementOrdering?)>
 <!ELEMENT component (componentNode,componentElement1D?,componentElement2D?,componentElement3D?,componentFrame?,
 componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,componentGGroup?)>
 <!ELEMENT componentNode (#PCDATA)>
@@ -32,6 +32,7 @@ componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,c
 <!ELEMENT quad (#PCDATA)>
 <!ELEMENT tri (#PCDATA)>
 
+<!--
 <!ELEMENT frameDirection (directionX,directionY,directionZ)>
 <!ELEMENT directionX EMPTY>
 <!ATTLIST directionX plane (xy|xz) #REQUIRED>
@@ -39,7 +40,7 @@ componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,c
 <!ATTLIST directionY plane (yx|yz) #REQUIRED>
 <!ELEMENT directionZ EMPTY>
 <!ATTLIST directionZ plane (zx|zy) #REQUIRED>
-
+-->
 
 <!-- ************************************* -->
 <!-- association -->
@@ -96,13 +97,14 @@ componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,c
 
 <!-- OBJECT Frame -->
 <!ENTITY % typeFrame 'type (3nodes|3points) #REQUIRED'>
-<!ENTITY % MethodeFrame '(setFrameId,setOrigin,setFirstDirection,setFirstAxis,setPlane)'>
+<!ENTITY % MethodeFrame '(setFrameId,setOrigin,setFirstDirection,setFirstAxis,setSecondDirection,setPlane)'>
 <!ELEMENT Frame (%MethodeFrame;)>
 <!ATTLIST Frame %typeFrame;>
 <!ELEMENT setFrameId (#PCDATA)> <!-- create and make current if not exist of only make current -->
 <!ELEMENT setOrigin (#PCDATA)>
 <!ELEMENT setFirstDirection (#PCDATA)>
 <!ELEMENT setFirstAxis (#PCDATA)>
+<!ELEMENT setSecondDirection (#PCDATA)>
 <!ELEMENT setPlane (#PCDATA)>
 
 <!-- ObjectCreator -->

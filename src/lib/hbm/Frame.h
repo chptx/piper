@@ -24,12 +24,9 @@ namespace piper {
 		public :
 
 			enum AxisName {
-				X, /*!< First direction defines local x axis */
-				Y, /*!< First direction defines local y axis */
-				Z  /*!< First direction defines local z axis */
-			};
-			enum Plane {/*!< plane possibilities when first direction is defined along local x axis */
-				XY, XZ, YZ 
+				X, /*!<  defines local x axis */
+				Y, /*!<  defines local y axis */
+				Z  /*!<  defines local z axis */
 			};
 			/*!
 			*  \brief Constructor
@@ -59,16 +56,65 @@ namespace piper {
 			*  \param id: node id to defined plane with origin and first direction node
 			*  \param plane: definition of local plan
 			*/
-			void setPlane( const Id& id, Plane plane);
+			void setSecondDirection( const Id& id, AxisName dir);
 			/*!
 			*  \brief get node id of origin
 			*
 			*  \return id: node id for origin
 			*/
 			const Id& getOriginId() const {return m_origin;}
-
-
-			static Plane setPlaneTypefromStr(const std::string& planestr);
+			/*!
+			*  \brief get node id of first direction
+			*
+			*  \return id: node id of first direction
+			*/
+			const Id& getFirstDirectionId() const {return m_firstd;}
+			/*!
+			*  \brief get axis of the first direction
+			*
+			*  \return id: axis of the first direction
+			*/
+			AxisName getFirstDirection() const {return m_firstdirection;}
+			/*!
+			*  \brief get node id for plane definition
+			*
+			*  \return id: node id for plane definition
+			*/
+			const Id& getPlaneId() const {return m_planedef;}
+			/*!
+			*  \brief get plane description
+			*
+			*  \return id: plane description
+			*/
+			AxisName getSecondDirection() const {return m_plane;}
+			/*!
+			*  \brief get matrix of orientation of the frame
+			*
+			*  \param org: coord of origin
+			*  \param cfirst: coord of point along first direction
+			*  \param cplane: coord of point on plane
+			*  \param firstdirection: description of the first direction
+			*  \param SecondDirection: description of the plane
+			*  \param orient: array of 9 double, define vectors of orientation in row-major format
+			*/
+			static void getMatOrientation( const Nodecoord& org, const Nodecoord& cfirst, const Nodecoord& cplane,
+				AxisName firstdirection,
+				AxisName SecondDirection,
+				Orient& orient);
+			/*!
+			*  \brief get quaternion of orientation of the frame
+			*
+			*  \param org: coord of origin
+			*  \param first: coord of point along first direction
+			*  \param plane: coord of point on plane
+			*  \param firstdirection: description of the first direction
+			*  \param SecondDirection: description of the plane
+			*  \param quat: quaternion to represent frame orientation
+			*/
+			static void getQuatOrientation( const Nodecoord& org, const Nodecoord& cfirst, const Nodecoord& cplane,
+				AxisName firstdirection,
+				AxisName SecondDirection,
+				Quaternion& quat);
 
 
 			// ------------- interface --------------
@@ -84,9 +130,7 @@ namespace piper {
 			Id m_firstd; /*!< node Id for first axis*/
 			Id m_planedef;  /*!< node Id for plane*/
 			AxisName m_firstdirection; /*!< first axis description*/
-			Plane m_plane;  /*!< plane description*/
-
-
+			AxisName m_plane;  /*!< second axis to constitue plane*/
 		};
 
 

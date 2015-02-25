@@ -25,11 +25,6 @@
 		<elementOrdering>
 			<penta>1 2 5 3 4 6</penta>
 		</elementOrdering>	
-		<frameDirection>
-			<directionX plane="xy"/>
-			<directionY plane="yz"/>
-			<directionZ plane="zx"/>
-		</frameDirection>
 	</mesh>
 
 	<association>
@@ -336,6 +331,7 @@
 				<setOrigin>N1</setOrigin>
 				<setFirstDirection>Dir</setFirstDirection>
 				<setFirstAxis>N2</setFirstAxis>
+				<setSecondDirection>Y</setSecondDirection>
 				<setPlane>N3</setPlane>
 			</Frame> 
 		</rule>
