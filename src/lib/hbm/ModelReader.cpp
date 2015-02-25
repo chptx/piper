@@ -311,7 +311,7 @@ namespace piper {
                 #pragma omp barrier
                 #pragma omp single
                 {
-                    std::vector<T>::size_type nbElements=0;
+                    std::size_t nbElements=0;
                     for(auto it=chunks.begin();it!=chunks.end();it++) {nbElements+=(*it).second.size();}
                     data.resize(data.size()+nbElements);
                 }

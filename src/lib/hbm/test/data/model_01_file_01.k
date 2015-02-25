@@ -225,4 +225,12 @@ group3D
 17048430       410.14099        -155.623         -115.12
 *DEFINE_COORDINATE_NODES
    1992101   7048467   7048788   7048466         0         X
+*DEFINE_COORDINATE_SYSTEM_TITLE
+coordinate_system
+$#     cid        xo        yo        zo        xl        yl        zl
+   1992102  1.000000  2.000000  3.000000     0.000 10.000000     0.000
+$#      xp        yp        zp
+ 20.000000     0.000     0.000
+*ELEMENT_DISCRETE
+     123      45 704846917019074       0       0       0       0       0       2
 *END

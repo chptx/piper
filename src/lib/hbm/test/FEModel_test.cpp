@@ -54,7 +54,6 @@ TEST(read,FEModel_test) {
 
 	// 1 way to get elements in a group
 	piper::hbm::GroupElements3D* gelem3D = m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[0]) ;
-	piper::hbm::SId;
 	std::vector<VId> velem;
 	if (gelem3D!= NULL) {// = NULL is return for an non valid Id group of Elements3D
 		sid=gelem3D->get();
@@ -164,17 +163,17 @@ TEST(parse,FEModel_test) {
 
 	m.parse( p, modelfile, true);
 
-	EXPECT_EQ(29, m.getNbNode());
+	EXPECT_EQ(32, m.getNbNode()); //get all model nodes + nodes created for special uses 
 	EXPECT_EQ(3, m.getNbElement3D());
 	EXPECT_EQ(4, m.getNbElement2D());
-	EXPECT_EQ(1, m.getNbElement1D());
+	EXPECT_EQ(2, m.getNbElement1D());
 	EXPECT_EQ(3, m.getNbGroupElements3D());
 	EXPECT_EQ(1, m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[0])->size());
 	EXPECT_EQ(2, m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[1])->size());
 	EXPECT_EQ(2, m.getNbGroupElements2D());
 	EXPECT_EQ(4, m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D().listId()[0])->size());
 	EXPECT_EQ(3, m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D().listId()[1])->size());
-	EXPECT_EQ(2, m.getNbGroupElements1D());
+	EXPECT_EQ(3, m.getNbGroupElements1D());
 	EXPECT_EQ(1, m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D().listId()[0])->size());
 	EXPECT_EQ(1, m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D().listId()[1])->size());
 	EXPECT_EQ(3, m.getNbGroupGroups());
@@ -189,7 +188,7 @@ TEST(parse,FEModel_test) {
 	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordY() + 94.412003));
 	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordZ() - 13.2169));
 	// check frame
-	EXPECT_EQ(1, m.getNbFrames());
+	EXPECT_EQ(2, m.getNbFrames());
 	Nodecoord org = m.getFrameOrigin( m.getFrames().listId()[0]);
 	EXPECT_GE(1e-6,std::abs(org.getX() - 410.59601));
 	EXPECT_GE(1e-6,std::abs(org.getY() + 153.33501));
@@ -215,7 +214,6 @@ TEST(parse,FEModel_test) {
 
 	// 1 way to get elements in a group
 	piper::hbm::GroupElements3D* gelem3D = m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[0]) ;
-	piper::hbm::SId;
 	std::vector<VId> velem;
 	if (gelem3D!= NULL) {// = NULL is return for an non valid Id group of Elements3D
 		sid=gelem3D->get();
@@ -229,10 +227,10 @@ TEST(parse,FEModel_test) {
 	m.writeModel(tmp01.string());
 	m.readModel(tmp01.string());
 
-	EXPECT_EQ(29, m.getNbNode());
+	EXPECT_EQ(32, m.getNbNode());
 	EXPECT_EQ(3, m.getNbElement3D());
 	EXPECT_EQ(4, m.getNbElement2D());
-	EXPECT_EQ(1, m.getNbElement1D());
+	EXPECT_EQ(2, m.getNbElement1D());
 
 
 	boost::filesystem::path tmp02 = boost::filesystem::temp_directory_path();
@@ -241,9 +239,9 @@ TEST(parse,FEModel_test) {
 	mm.readModel(tmp01.string());
 	mm.writeModel(tmp02.string()); //thomasL: not sure about what is tested here
 
-	EXPECT_EQ(29, mm.getNbNode());
+	EXPECT_EQ(32, mm.getNbNode());
 	EXPECT_EQ(3, mm.getNbElement3D());
 	EXPECT_EQ(4, mm.getNbElement2D());
-	EXPECT_EQ(1, mm.getNbElement1D());
+	EXPECT_EQ(2, mm.getNbElement1D());
 
 }

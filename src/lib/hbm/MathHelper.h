@@ -1,9 +1,16 @@
 #ifndef MATHHELPER__H
 #define MATHHELPER__H
 
+#include "Node.h"
+
+
+#include <math.h>
+#include <array>
+
 namespace piper {
 	namespace hbm {
-
+		/*!< array of 9 double for orientation in row-major format*/
+		typedef std::array < double     , 9         > Orient;
 
 		class Quaternion {
 		public:
@@ -12,7 +19,7 @@ namespace piper {
 			Quaternion( const Quaternion& other);
 			~Quaternion() {};
 			// compute quaternion from matrice 3*3 that represent a rotation
-			
+
 			// compute matrice 3*3 from quaternion that represent a rotation
 
 			// operator
@@ -44,9 +51,38 @@ namespace piper {
 
 		};
 
-		void Quaternion_from_matrotation( Quaternion& q, const double* rot);
-		void Quaternion_to_matrotation( const Quaternion& q, double* rot);
+		void Quaternion_from_matrotation( Quaternion& q, Orient& rot);
+		void Quaternion_to_matrotation( const Quaternion& q, Orient& rot);
+
+
+		class Vector {
+		public:
+			Vector() {}
+			Vector(double vx, double vy, double vz): vx(vx), vy(vy), vz(vz) {} 
+			Vector( const Nodecoord& a, const Nodecoord& b);
+			bool operator==(const Vector& other) const;
+			bool operator!= (const Vector& other) const;
+			Vector operator+( const Vector& other);
+			Vector operator-( const Vector& other);
+			Vector operator-( );
+			Vector operator+(double scalar);
+			Vector operator-(double scalar);
+			Vector operator*(double scalar);
+			Vector operator/(double scalar);
+			Vector cross(Vector other);
+			double dot(Vector other);
+			double norm() const;
+			Vector normalize();
+
+
+			double vx;
+			double vy;
+			double vz;
+
+		};
+
 	}
+
 }
 
 

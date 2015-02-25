@@ -112,7 +112,7 @@ namespace piper {
 			return (*this).scale( 1 / this->magnitude());
 		}
 
-		void Quaternion_from_matrotation( Quaternion& q, const double* rot) {
+		void Quaternion_from_matrotation( Quaternion& q, Orient& rot) {
 			//https://software.intel.com/sites/default/files/m/d/4/1/d/8/293748.pdf
 			double scale, trace;
 			//
@@ -153,7 +153,7 @@ namespace piper {
 		}
 
 
-		void Quaternion_to_matrotation( const Quaternion& q, double* rot) {
+		void Quaternion_to_matrotation( const Quaternion& q, Orient& rot) {
 			double x2 = q.x + q.x;
 			double y2 = q.y + q.y;
 			double z2 = q.z + q.z;
@@ -183,9 +183,68 @@ namespace piper {
 				rot[0*3+2] = xz2 - wy2;
 				rot[2*3+0] = xz2 + wy2;
 			}
-
 		}
 
+
+		Vector::Vector( const Nodecoord& a, const Nodecoord& b) {
+			vx = b.getX() - a.getX();
+			vy = b.getY() - a.getY();
+			vz = b.getZ() - a.getZ();
+		}
+
+		bool Vector::operator==(const Vector& other) const {
+			return(vx == other.vx && vy == other.vy && vy == other.vy) ? true : false;
+		}
+
+		bool Vector::operator!=(const Vector& other) const {
+			return (!((*this)==other));
+		}
+
+		Vector Vector::operator+( const Vector& other) {
+			    return Vector( vx + other.vx, vy + other.vy, vz + other.vz);
+		}
+
+		Vector Vector::operator-( const Vector& other) {
+			return Vector( vx - other.vx, vy - other.vy, vz - other.vz);
+		}
+
+		Vector Vector::operator-( ) {
+			return Vector( -vx, -vy, -vz);
+		}
+		Vector Vector::operator+(double scalar) {
+			return Vector( vx + scalar, vy + scalar, vz + scalar);
+		}
+
+		Vector Vector::operator-(double scalar) {
+			return Vector( vx - scalar, vy - scalar, vz - scalar);
+		}
+
+		Vector Vector::operator*(double scalar) {
+			return Vector( vx * scalar, vy * scalar, vz * scalar);
+		}
+
+		Vector Vector::operator/(double scalar) {
+			return Vector( vx / scalar, vy / scalar, vz / scalar);
+		}
+
+		Vector Vector::cross(Vector other) {
+			    return Vector( vy * other.vz - vz * other.vy,
+							   vz * other.vx - vx * other.vz,
+                               vx * other.vy - vy * other.vx);
+		}
+
+		double Vector::dot(Vector other) {
+			    return (vx * other.vx + vy * other.vy + vz * other.vz);
+		}
+
+		double Vector::norm() const{
+			return sqrt( vx*vx + vy*vy + vz*vz );
+		}
+
+		Vector Vector::normalize() {
+			double n = norm();
+			return Vector( vx/n,  vy/n, vz/n); 
+		}
 
 	}
 }
