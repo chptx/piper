@@ -47,6 +47,8 @@ namespace piper {
 				}
 				else if (SecondDirection==Frame::AxisName::Z) {
 					v3=-v3;
+					//orient[1*3+0]=v2.vx; orient[1*3+1]=v2.vy; orient[1*3+2]=v2.vz;
+					//orient[2*3+0]=v3.vx; orient[2*3+1]=v3.vy; orient[2*3+2]=v3.vz;
 					orient[1*3+0]=v3.vx; orient[1*3+1]=v3.vy; orient[1*3+2]=v3.vz;
 					orient[2*3+0]=v2.vx; orient[2*3+1]=v2.vy; orient[2*3+2]=v2.vz;
 				}
@@ -70,7 +72,7 @@ namespace piper {
 					orient[1*3+0]=v3.vx; orient[1*3+1]=v3.vy; orient[1*3+2]=v3.vz;
 				}
 				else if (SecondDirection==Frame::AxisName::Y) {
-					v2=-v2;
+					v3=-v3;
 					orient[0*3+0]=v3.vx; orient[0*3+1]=v3.vy; orient[0*3+2]=v3.vz;
 					orient[1*3+0]=v2.vx; orient[1*3+1]=v2.vy; orient[1*3+2]=v2.vz;
 				}
