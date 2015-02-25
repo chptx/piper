@@ -59,7 +59,7 @@ set(SOURCE_FILES
 	Frame.cpp
 )
 
-add_library(hbm ${HEADER_FILES} ${SOURCE_FILES})
+add_library(hbm SHARED ${HEADER_FILES} ${SOURCE_FILES})
 
 target_link_libraries(hbm tinyxml2 ${Boost_LIBRARIES})
 
