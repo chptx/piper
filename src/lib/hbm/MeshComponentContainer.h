@@ -44,8 +44,8 @@ namespace piper {
 			//void setEntity( const Tcomponent* entity);
 			void setEntity( Tcomponent* entity);
 			void concatenate(MeshComponentContainer<Tcomponent>& other);
-			typename Tcomponent* getEntity(const Id& id);
-			const typename Tcomponent* getEntity(const Id& id) const;
+            Tcomponent* getEntity(const Id& id);
+            const Tcomponent* getEntity(const Id& id) const;
 			void delEntity(const Id id);
 			//Tcomponent_ptr getEntity( const Id& id) const;
 			size_t size() const;

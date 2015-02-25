@@ -54,7 +54,6 @@ TEST(read,FEModel_test) {
 
 	// 1 way to get elements in a group
 	piper::hbm::GroupElements3D* gelem3D = m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[0]) ;
-	piper::hbm::SId;
 	std::vector<VId> velem;
 	if (gelem3D!= NULL) {// = NULL is return for an non valid Id group of Elements3D
 		sid=gelem3D->get();
@@ -215,7 +214,6 @@ TEST(parse,FEModel_test) {
 
 	// 1 way to get elements in a group
 	piper::hbm::GroupElements3D* gelem3D = m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[0]) ;
-	piper::hbm::SId;
 	std::vector<VId> velem;
 	if (gelem3D!= NULL) {// = NULL is return for an non valid Id group of Elements3D
 		sid=gelem3D->get();
