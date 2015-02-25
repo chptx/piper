@@ -9,7 +9,7 @@ namespace piper {
 		}
 
 		template<class contT, class T>
-        void FEModel::setComponent( contT* container, const T* component) {
+        void FEModel::setComponent( contT* container, T* component) {
 			container->setEntity( component);
 		}
 

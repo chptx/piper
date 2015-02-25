@@ -3,6 +3,9 @@
 
 #include <QObject>
 #include <QUrl>
+#include <QStringList>
+
+#include <QFutureWatcher>
 
 #include <hbm/HumanBodyModel.h>
 
@@ -15,19 +18,31 @@ namespace piper {
 class Context : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(QUrl modelFile READ modelFile WRITE setModelFile NOTIFY modelFileChanged)
+    Q_PROPERTY(bool isBusy READ isBusy NOTIFY isBusyChanged)
+    Q_PROPERTY(QStringList availableSourceFormat READ availableSourceFormat)
+    Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
 
 public:
     /// @return the unique context
     static Context& instance();
 
-    void setModelFile(const QUrl& m);
+    void setBusy(bool busy);
+    bool isBusy() const {return m_isBusy;}
+
+    QStringList availableSourceFormat() const;
     QUrl modelFile() const;
 
     hbm::HumanBodyModel& model();
 
+public slots:
+    void newModel(const QUrl& sourceModelFile);
+    void openModel(const QUrl& modelFile);
+    void saveModel(const QUrl& modelFile);
+
 signals:
+    void isBusyChanged();
     void modelFileChanged();
+    void modelChanged();
 
 private:
     // singleton design pattern
@@ -35,8 +50,16 @@ private:
     Context(Context const&) { }
     Context& operator=(Context const&) { }
 
+    QFutureWatcher<void> m_modelOperationWatcher;
+
+    bool m_isBusy; ///< Is the application busy ? to notify the GUI
     QUrl m_modelFile; ///< current model
-    hbm::HumanBodyModel* m_model;
+    hbm::HumanBodyModel m_model;
+
+private slots:
+
+    void onModelOperationStarted();
+    void onModelOperationFinished();
 
 };
 

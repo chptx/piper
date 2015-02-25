@@ -4,10 +4,12 @@
 #include <QTextStream>
 #include <QFileInfo>
 #include <QProcess>
+#include <QCoreApplication>
 
 #include <tinyxml/tinyxml2.h>
 
 #include "common/Context.h"
+#include "common/XMLValidationProcess.h"
 
 namespace piper {
 
@@ -36,6 +38,7 @@ QTextStream& endl(QTextStream& out)
 Check::Check()
 {
     connect(&Context::instance(), &Context::modelFileChanged, this, &Check::check);
+    connect(&Context::instance(), &Context::modelChanged, this, &Check::check);
     check();
 }
 
@@ -49,47 +52,50 @@ void Check::check()
     m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
     if (Context::instance().modelFile().isEmpty()) {
-        out << INFO << "No Model";
+        out << INFO << "No model file" << endl;
     }
     else {
         QFileInfo modelFileInfo(Context::instance().modelFile().toLocalFile());
         out << INFO << "Model: " << modelFileInfo.absoluteFilePath() << endl;
 
         // DTD validation
-        QStringList args;
-        args << "--noout";
-        args << "--valid";
-        args << modelFileInfo.fileName();
-        QProcess xmllint;
-        xmllint.setWorkingDirectory(modelFileInfo.absolutePath());
+        XMLValidationProcess xmllint(modelFileInfo.absoluteFilePath());
         xmllint.setProcessChannelMode(QProcess::MergedChannels);
-        // xmllint --noout example_model.xml
-        xmllint.start("xmllint", args);
-        xmllint.waitForFinished();
-        if (xmllint.exitStatus()==QProcess::NormalExit && xmllint.exitCode()==0) {
-            out << SUCCESS << "Check model file validity" << endl;
-//            out << xmllint.readAllStandardOutput() << endl;
+
+        if (!xmllint.canBeStarted()) {
+            out << FAILED << "Unable to run model file checker : " << xmllint.validationProgram() << endl;
+            emit infoChanged();
+            return;
         }
         else {
-            out << FAILED << "Check model file validity" << endl;
-            out << xmllint.readAllStandardOutput() << endl;
+            if (xmllint.isValid()) {
+                out << SUCCESS << "Check model file validity" << endl;
+    //            out << xmllint.readAllStandardOutput() << endl;
+            }
+            else {
+                out << FAILED << "Check model file validity" << endl;
+                out << xmllint.readAllStandardOutput() << endl;
+                emit infoChanged();
+                return;
+            }
         }
 
         tinyxml2::XMLDocument model;
         model.LoadFile(modelFileInfo.absoluteFilePath().toStdString().c_str());
         if (model.Error()) {
             out << FAILED << "Load model file" << endl;
-            out << model.ErrorName() << endl;
-            out << model.GetErrorStr1() << endl;
-            out << model.GetErrorStr2() << endl;
+           if(model.ErrorName()) out << model.ErrorName() << endl;
+            if(model.GetErrorStr1()) out << model.GetErrorStr1() << endl;
+            if(model.GetErrorStr2()) out << model.GetErrorStr2() << endl;
             emit infoChanged();
             return;
         }
         else {
             out << SUCCESS << "Load model file" << endl;
         }
-
-        QFileInfo source(QString::fromStdString(Context::instance().model().metadata().source()));
+    }
+    if (!Context::instance().model().empty()) {
+        QFileInfo source(QString::fromStdString(Context::instance().model().metadata().sourcePath()));
         if (source.exists()) {
             std::string format = hbm::FE_FORMAT_str[size_t(Context::instance().model().metadata().sourceFormat())];
             out << SUCCESS << "Source model [" << QString::fromStdString(format) << "]: " << source.filePath() << endl;
@@ -113,8 +119,27 @@ void Check::check()
             out << QString::fromStdString(it->second.name()) << ", ";
         }
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists
+        out << endl;
+
+        // FE model
+        out << INFO << "FE model: " << endl;
+        FEModel const& fem = Context::instance().model().fem(); //shortcut
+        out << "Nb nodes: " << fem.getNbNode()
+            << " | elements1D: " << fem.getNbElement1D()
+            << " | elements2D: " << fem.getNbElement2D()
+            << " | elements3D: " << fem.getNbElement3D()
+            << " |" << endl;
+        out << "Nb groups of  nodes: " << fem.getNbGroupNode()
+            << " | elements1D: " << fem.getNbGroupElements1D()
+            << " | elements2D: " << fem.getNbGroupElements2D()
+            << " | elements3D: " << fem.getNbGroupElements3D()
+            << " | groups: " << fem.getNbGroupGroups()
+            << " |" << endl;
 
     }
+    else
+        out << INFO << "No model" << endl;
+
     emit infoChanged();
 }
 

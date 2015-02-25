@@ -14,7 +14,7 @@ namespace hbm {
 /**
  * @brief The Metadata class encapsulates reading/writting of the metadata model file.
  *
- * metadata are stored in xml format, tinyxml2 is used for parsing.
+ * metadata are stored in xml format, tinyxml2 is used for reading and writting.
  *
  * @author Thomas Lemaire @date 2015
  */
@@ -22,26 +22,71 @@ class Metadata {
 public:
 
     typedef std::map<std::string, Landmark> LandmarkCont; ///< Container type for landmarks
+    typedef std::map<Id, InteractionControlPoint> InteractionControlPointCont; ///< Container type for landmarks
     typedef std::map<std::string, Entity> EntityCont; ///< Container type for entities
 
+    /// Construct empty metadata
     Metadata();
 
+    /// Clear all metadata
+    void clear();
+
+    /// clear the metadata and set the new source
+    void setSource(FE_FORMAT sourceFormat, std::string const& sourceModelFile);
+
+    /// clear the metadata and set the new source
+    void setSource(std::string const& rulesFile, std::string const& sourceModelFile);
+
+    /// clear the metadata and read the @param file
     void read(std::string file);
 
-    std::string const& source() const;
+    /**
+     * Write the Metadata to @param file, take care of sourceModel and mesh path, they are relative to @param file
+     * mesh has the same name as @param file with ".vtu" extension.
+     * \todo check if the file can be written beforehand
+     */
+    void write(std::string const& file);
+
+    std::string const& modelPath() const;
+
+    /**
+     * @return absolute path to the source model
+     */
+    std::string sourcePath() const;
+	std::string rulePath() const;
     FE_FORMAT sourceFormat() const;
+
+    /**
+     * @return absolute path to the mesh
+     */
+    std::string meshPath() const;
 
     LandmarkCont const& landmarks() const;
     Landmark& getLandmark(std::string const& name);
 
-    EntityCont const& entities() const;
-    Entity& getEntity(std::string const& name);
+    //getControlPoint  //TODO
+
+    EntityCont const& entities() {return m_entities;}
+	Entity const& entity( const std::string& entityname);
+	bool hasEntity( const std::string& entityname) const;
+    bool addEntity(Entity const& entity);
 
 private:
-     LandmarkCont m_landmarks;
-     EntityCont m_entities;
-     std::string m_source;
-     FE_FORMAT m_sourceFormat;
+
+    void updateModelPath(std::string const& file);
+    /**
+     * @return @param path if @param path is absolute, or compose modelPath() with @param path if it is relative
+     */
+    std::string absolutePath(std::string const& path) const;
+
+    std::string m_modelPath;
+    std::string m_source;
+    std::string m_mesh;
+	std::string m_rules;
+    FE_FORMAT m_sourceFormat;
+    LandmarkCont m_landmarks;
+    InteractionControlPointCont m_controlPoints;
+    EntityCont m_entities;
 
 };
 

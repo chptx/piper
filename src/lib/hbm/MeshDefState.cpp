@@ -14,19 +14,19 @@ namespace piper {
 	namespace hbm {
 
 
-		vector<Id> MeshDefNID::getListNid(const FEModel* mesh) {
-			return mesh->m_nodes.getListId();
+		VId MeshDefNID::getListNid(const FEModel* mesh) {
+			return mesh->m_nodes.listId();
 		}
 
-		void MeshDefNID::printNodes(const FEModel* mesh) const {
-			cout << "Nodes Defined by NID" << endl;
-			mesh->m_nodes.print();
+		//void MeshDefNID::printNodes(const FEModel* mesh) const {
+		//	cout << "Nodes Defined by NID" << endl;
+		//	mesh->m_nodes.print();
 
-		}
+		//}
 
-		void MeshDefNID::setNode(FEModel* mesh, const vector<Node>& vnode) {
-			for (vector<Node>::const_iterator it=vnode.begin(); it!=vnode.end(); ++it) {
-				mesh->m_nodes.setEntity( &(*it));
+		void MeshDefNID::setNode(FEModel* mesh, vector<Node*>& vnode) {
+			for (vector<Node*>::iterator it=vnode.begin(); it!=vnode.end(); ++it) {
+				mesh->m_nodes.setEntity( (*it));
 			}
 		}
 
@@ -40,8 +40,8 @@ namespace piper {
 
 		}
 
-		vector<Id> MeshDefINDEX::getListNid(const FEModel* mesh) {
-			vector<Id> vnid;
+		VId MeshDefINDEX::getListNid(const FEModel* mesh) {
+			VId vnid;
 			std::map< Id, Id>::const_iterator it;
 			for(it = mesh->m_map_restorenid.begin(); it != mesh->m_map_restorenid.end(); ++it) {
 				vnid.push_back(it->second);
@@ -49,24 +49,25 @@ namespace piper {
 			return vnid;
 		}
 
-		void MeshDefINDEX::printNodes(const FEModel* mesh) const {
-			cout << "Nodes Defined by INDEX" << endl;
-			std::ostream_iterator<FixedWidthVal<coord , 8> > osi_nid(std::cout, " ");
-			for (Nodes::const_iterator it = mesh->m_nodes.begin(); it != mesh->m_nodes.end(); ++it) {
-				osi_nid =  mesh->m_map_restorenid.at( mesh->m_nodes.curId( it));
-				mesh->m_nodes.curDef( it)->print();
-			}
-		}
+		//void MeshDefINDEX::printNodes(const FEModel* mesh) const {
+		//	cout << "Nodes Defined by INDEX" << endl;
+		//	std::ostream_iterator<FixedWidthVal<coord , 8> > osi_nid(std::cout, " ");
+		//	for (Nodes::const_iterator it = mesh->m_nodes.begin(); it != mesh->m_nodes.end(); ++it) {
+		//		osi_nid =  mesh->m_map_restorenid.at( mesh->m_nodes.curId( it));
+		//		mesh->m_nodes.curDef( it)->print();
+		//	}
+		//}
 
-		void MeshDefINDEX::setNode(FEModel* mesh, const vector<Node>& vnode) {
+		void MeshDefINDEX::setNode(FEModel* mesh, vector<Node*>& vnode) {
 			vector< Id> vnid;
 			int count=1;
 			Id maxnid=mesh->m_nodes.getMaxId();
-			for (vector<Node>::const_iterator it=vnode.begin(); it!=vnode.end(); ++it) {
-				Node n( maxnid+count);
-				n.setCoord( *(it->getCoord()));
-				mesh->m_nodes.setEntity( &n);
-				mesh->m_map_restorenid.insert( pair< Id, Id>( maxnid+count, it->getId() ));
+			for (vector<Node*>::iterator it=vnode.begin(); it!=vnode.end(); ++it) {
+				(*it)->setId( maxnid+count);
+				//Node n( maxnid+count);
+				//n.setCoord( it->get());
+				mesh->m_nodes.setEntity( (*it));
+				mesh->m_map_restorenid.insert( pair< Id, Id>( maxnid+count, (*it)->getId() ));
 				count++;
 			}
 		}

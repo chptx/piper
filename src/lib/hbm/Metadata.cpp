@@ -8,20 +8,115 @@
 #define BOOST_FILESYSTEM_NO_DEPRECATED
 #include <boost/filesystem.hpp>
 
+namespace {
+
+// boost::filesystem doesn't have this functionnality !
+boost::filesystem::path relativePath( const boost::filesystem::path &path, const boost::filesystem::path &relative_to )
+{
+    namespace fs=boost::filesystem;
+    // create absolute paths
+    fs::path p = fs::absolute(path);
+    fs::path r = fs::absolute(relative_to);
+
+    // if root paths are different, return absolute path
+    if( p.root_path() != r.root_path() )
+        return p;
+
+    // initialize relative path
+    fs::path result;
+
+    // find out where the two paths diverge
+    fs::path::const_iterator it_path = p.begin();
+    fs::path::const_iterator it_relative_to = r.begin();
+    while( *it_path == *it_relative_to && it_path != p.end() && it_relative_to != r.end() ) {
+        ++it_path;
+        ++it_relative_to;
+    }
+
+    // add "../" for each remaining token in relative_to
+    while( it_relative_to != r.end() ) {
+        result /= "..";
+        ++it_relative_to;
+    }
+
+    // add remaining path
+    while( it_path != p.end() ) {
+        result /= *it_path;
+        ++it_path;
+    }
+
+    return result;
+}
+}
+
 namespace piper {
 namespace hbm {
 
-Metadata::Metadata() : m_sourceFormat(FE_FORMAT::UNDEFINED)
-{}
+Metadata::Metadata() {}
 
-std::string const& Metadata::source() const
+void Metadata::clear()
 {
-    return m_source;
+    m_modelPath.clear();
+    m_source.clear();
+    m_mesh.clear();
+    m_rules.clear();
+    m_sourceFormat=FE_FORMAT::UNDEFINED;
+    m_landmarks.clear();
+    m_controlPoints.clear();
+    m_entities.clear();
+}
+
+void Metadata::setSource(FE_FORMAT sourceFormat, std::string const& sourceModelFile)
+{
+    clear();
+    m_sourceFormat = sourceFormat;
+    m_source = sourceModelFile;
+}
+
+void Metadata::setSource(std::string const& rulesFile, std::string const& sourceModelFile)
+{
+    clear();
+    m_rules = rulesFile;
+    m_source = sourceModelFile;
+}
+
+std::string const& Metadata::modelPath() const
+{
+    return m_modelPath;
+}
+
+std::string Metadata::sourcePath() const
+{
+    return absolutePath(m_source);
+}
+
+std::string Metadata::rulePath() const
+{
+    return absolutePath(m_rules);
 }
 
 FE_FORMAT Metadata::sourceFormat() const
 {
     return m_sourceFormat;
+}
+
+std::string Metadata::meshPath() const
+{
+    return absolutePath(m_mesh);
+}
+
+bool Metadata::addEntity(Entity const& entity)
+{
+    std::pair<EntityCont::iterator,bool> ret = m_entities.insert(std::make_pair(entity.name(), entity));
+    return ret.second;
+}
+
+bool Metadata::hasEntity( const std::string& entityname) const {
+	return (m_entities.find( entityname) != m_entities.end());
+}
+
+Entity const& Metadata::entity( const std::string& entityname) {
+		return m_entities.at(entityname);
 }
 
 Metadata::LandmarkCont const& Metadata::landmarks() const
@@ -35,51 +130,67 @@ Landmark& Metadata::getLandmark(std::string const& name)
     return m_landmarks[name];
 }
 
-Metadata::EntityCont const& Metadata::entities() const
+void Metadata::updateModelPath(std::string const& file)
 {
-    return m_entities;
+    boost::filesystem::path filePath(file);
+    m_modelPath = boost::filesystem::absolute(filePath.parent_path()).string();
 }
 
-Entity& Metadata::getEntity(std::string const& name)
+std::string Metadata::absolutePath(std::string const& p) const
 {
-    return m_entities[name];
+    if (p.empty())
+        return p;
+    boost::filesystem::path path(p);
+    if (path.is_absolute())
+        return p;
+    else {
+        boost::filesystem::path absolutePath(m_modelPath);
+        absolutePath /= path;
+        return  absolutePath.string();
+    }
 }
 
 void Metadata::read(std::string file)
 {
+    clear();
     tinyxml2::XMLDocument model;
     model.LoadFile(file.c_str());
     if (model.Error()) {
-        std::cerr << "[FAILED] Load model file" << std::endl
-                  << model.ErrorName() << std::endl
-                  << model.GetErrorStr1() << std::endl
-                  << model.GetErrorStr2() << std::endl;
+        std::cerr << "[FAILED] Load model file: " << file << std::endl;
+        if(model.ErrorName())    std::cerr << model.ErrorName() << std::endl;
+        if(model.GetErrorStr1()) std::cerr << model.GetErrorStr1() << std::endl;
+        if(model.GetErrorStr2()) std::cerr << model.GetErrorStr2() << std::endl;
         return;
     }
 
+
     tinyxml2::XMLElement* element;
 
+    updateModelPath(file);
+
     // source
-    boost::filesystem::path modelFilePath(file);
-
-    m_source = modelFilePath.parent_path().string() + "/" + model.FirstChildElement("piper")->FirstChildElement("source")->GetText();
+    element = model.FirstChildElement("piper")->FirstChildElement("source");
+    m_source = element->GetText();
     m_sourceFormat = FE_FORMAT::UNDEFINED;
-
     for (size_t i = 0 ; i < size_t(FE_FORMAT::SIZE) ; ++i) {
-        if (0 == FE_FORMAT_str[i].compare(model.FirstChildElement("piper")->FirstChildElement("source")->Attribute("format"))) {
+        if (0 == FE_FORMAT_str[i].compare(element->Attribute("format"))) {
             m_sourceFormat = (FE_FORMAT)i;
             break;
         }
     }
     if (m_sourceFormat==FE_FORMAT::UNDEFINED) {
-        std::cerr << "hbm::Metadata: unknown source format: " << model.FirstChildElement("piper")->FirstChildElement("source")->Attribute("format") << std::endl;
+        std::cerr << "hbm::Metadata: unknown source format: " << element->Attribute("format") << std::endl;
         exit(EXIT_FAILURE);
     }
+
+    // mesh
+    element = model.FirstChildElement("piper")->FirstChildElement("mesh");
+    m_mesh = element->GetText();
 
     // Landmarks
     m_landmarks.clear();
     element = model.FirstChildElement("piper")->FirstChildElement("landmark");
-    while(element!=NULL) {
+    while(element!=nullptr) {
         Landmark l;
         l.parseXml(element);
         std::pair<LandmarkCont::iterator,bool> ret = m_landmarks.insert(std::make_pair(l.name(),l));
@@ -88,18 +199,96 @@ void Metadata::read(std::string file)
         element = element->NextSiblingElement("landmark");
     }
 
+    // ControlPoints
+    m_controlPoints.clear();
+    element = model.FirstChildElement("piper")->FirstChildElement("controlPoint");
+    while(element!=nullptr) {
+        InteractionControlPoint c;
+        c.parseXml(element);
+        Id id;
+        if(!c.id(id))
+            std::cerr << "[ERROR] ControlPoint without id: " << std::endl; //TODO : generate ids for controlpoint with no ids
+        else{
+            std::pair<InteractionControlPointCont::iterator,bool> ret = m_controlPoints.insert(std::make_pair(id,c));
+            if (!ret.second)
+                std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
+        }
+        element = element->NextSiblingElement("controlPoint");
+
+    }
+
     // Entities
     m_entities.clear();
     element = model.FirstChildElement("piper")->FirstChildElement("entity");
-    while(element!=NULL) {
-        Entity e;
-        e.parseXml(element);
-        std::pair<EntityCont::iterator,bool> ret = m_entities.insert(std::make_pair(e.name(),e));
-        if (!ret.second)
+    while(element!=nullptr) {
+        Entity e(element);
+        if (!addEntity(e))
             std::cerr << "[WARNING] Duplicated entity ignored: " << e.name() << std::endl;
         element = element->NextSiblingElement("entity");
     }
 
 }
+
+void Metadata::write(const std::string &file)
+{
+    // compute new source and mesh, update modelPath
+    boost::filesystem::path filePath(file);
+    boost::filesystem::path sourcePath(this->sourcePath());
+    updateModelPath(file);
+    m_mesh = filePath.stem().string()+".vtu";
+    m_source = relativePath(sourcePath, modelPath()).string();
+
+    // build tinyxml document
+    tinyxml2::XMLDocument model;
+    tinyxml2::XMLElement* element;
+
+    model.InsertEndChild(model.NewDeclaration());
+    model.InsertEndChild(model.NewUnknown("DOCTYPE piper SYSTEM \"piper.dtd\""));
+
+    tinyxml2::XMLElement* xmlPiper = model.NewElement("piper");
+    model.InsertEndChild(xmlPiper);
+
+    // source
+    element = model.NewElement("source");
+    element->SetAttribute("format", FE_FORMAT_str[(size_t)sourceFormat()].c_str());
+    element->SetText(m_source.c_str());
+    xmlPiper->InsertEndChild(element);
+
+    //mesh
+    element = model.NewElement("mesh");
+    element->SetText(m_mesh.c_str());
+    xmlPiper->InsertEndChild(element);
+
+    // entities
+    for (EntityCont::const_iterator it = m_entities.begin(); it!=m_entities.end(); ++it) {
+        element = model.NewElement("entity");
+        it->second.serializeXml(element);
+        xmlPiper->InsertEndChild(element);
+    }
+
+     // landmarks
+    for (LandmarkCont::const_iterator it = m_landmarks.begin(); it!=m_landmarks.end(); ++it) {
+        element = model.NewElement("landmark");
+        it->second.serializeXml(element);
+        xmlPiper->InsertEndChild(element);
+    }
+
+    // controlpoints
+    for (InteractionControlPointCont::const_iterator it = m_controlPoints.begin(); it!=m_controlPoints.end(); ++it) {
+        element = model.NewElement("controlPoint");
+        it->second.serializeXml(element);
+        xmlPiper->InsertEndChild(element);
+    }
+
+    // write tinyxml document
+    model.SaveFile(file.c_str());
+    if (model.Error()) {
+        std::cerr << "[FAILED] Save model file: " << file << std::endl;
+        if(model.ErrorName())    std::cerr << model.ErrorName() << std::endl;
+        if(model.GetErrorStr1()) std::cerr << model.GetErrorStr1() << std::endl;
+        if(model.GetErrorStr2()) std::cerr << model.GetErrorStr2() << std::endl;
+    }
+}
+
 }
 }

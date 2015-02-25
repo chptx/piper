@@ -2,17 +2,246 @@
 
 #include <vector>
 
+#include <boost/filesystem.hpp>
+
 #include "gtest/gtest.h"
 
+using namespace piper::hbm;
 
-TEST(hbm_test,hbm) {
-    std::string modelfile="data/model_01.dyn";
+// TODO: split this test, not only reading is tested
+TEST(read,FEModel_test) {
+	// TEST with dedicated LSDyna Parser
+	std::string modelfile="data/model_01.dyn";
+	piper::hbm::FEModel m;
+	m.readMesh( piper::hbm::FE_FORMAT::LS_DYNA, modelfile, true);
 
-    piper::hbm::FEModel m;
-    m.readMesh( piper::hbm::FE_FORMAT::LS_DYNA, modelfile, true);
 
-    piper::hbm::Id id=4000008;
-    piper::hbm::Part* part= m.get<piper::hbm::Part>( id);
-    ASSERT_TRUE(part != NULL);
-    EXPECT_EQ("TX_BC_R_Rib01_2D", part->getName());
+	EXPECT_EQ(29, m.getNbNode());
+	EXPECT_EQ(3, m.getNbElement3D());
+	EXPECT_EQ(4, m.getNbElement2D());
+	EXPECT_EQ(1, m.getNbElement1D());
+	EXPECT_EQ(1, m.getNbGroupElements3D());
+	EXPECT_EQ(1, m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[0])->size());
+	EXPECT_EQ(1, m.getNbGroupElements2D());
+	EXPECT_EQ(3, m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D().listId()[0])->size());
+	EXPECT_EQ(1, m.getNbGroupElements1D());
+	EXPECT_EQ(1, m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D().listId()[0])->size());
+	EXPECT_EQ(2, m.getNbGroupNode());
+	EXPECT_EQ(10, m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[0])->size());
+	EXPECT_EQ(8, m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[1])->size());
+	EXPECT_TRUE(piper::hbm::Node::isRegisteredIdFormat( piper::hbm::IdFormat("NODE",7020563)));
+	Id id= piper::hbm::Node::getIdfromIdFormat( piper::hbm::IdFormat("NODE",7020563)) ;
+	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordX() - 3.84251));
+	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordY() + 94.412003));
+	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordZ() - 13.2169));
+
+
+	// 1 way to get nodes in a group
+	piper::hbm::SId sid;
+	std::vector<std::vector<double>> vnode;
+	piper::hbm::GroupNode* gnodes = m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[0]) ;
+	if (gnodes!= NULL) {// = NULL is return for an non valid Id group of node
+		sid=gnodes->get();
+		for(piper::hbm::SId::const_iterator ite=sid.begin(); ite!=sid.end(); ++ite) {
+			std::vector<double> curcoord;
+			curcoord.push_back(  m.get<Node>( *ite)->getCoordX());
+			curcoord.push_back(  m.get<Node>( *ite)->getCoordY());
+			curcoord.push_back(  m.get<Node>( *ite)->getCoordZ());
+			vnode.push_back( curcoord);
+		}
+	}
+
+
+	// 1 way to get elements in a group
+	piper::hbm::GroupElements3D* gelem3D = m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[0]) ;
+	std::vector<VId> velem;
+	if (gelem3D!= NULL) {// = NULL is return for an non valid Id group of Elements3D
+		sid=gelem3D->get();
+		for(piper::hbm::SId::const_iterator ite=sid.begin(); ite!=sid.end(); ++ite) {
+			velem.push_back( m.get<Element3D>( *ite)->get());
+		}
+	}
+	
+
+	boost::filesystem::path tmp01 = boost::filesystem::temp_directory_path();
+	tmp01 /= "model_01.vtu";
+	m.writeModel(tmp01.string());
+	m.readModel(tmp01.string());
+
+	EXPECT_EQ(29, m.getNbNode());
+	EXPECT_EQ(3, m.getNbElement3D());
+	EXPECT_EQ(4, m.getNbElement2D());
+	EXPECT_EQ(1, m.getNbElement1D());
+
+
+	boost::filesystem::path tmp02 = boost::filesystem::temp_directory_path();
+	tmp02 /= "model_01_check.vtu";
+	piper::hbm::FEModel mm;
+	mm.readModel(tmp01.string());
+	mm.writeModel(tmp02.string()); //thomasL: not sure about what is tested here
+
+	EXPECT_EQ(29, mm.getNbNode());
+	EXPECT_EQ(3, mm.getNbElement3D());
+	EXPECT_EQ(4, mm.getNbElement2D());
+	EXPECT_EQ(1, mm.getNbElement1D());
+}
+
+TEST(doubleRead, FEModel_test)
+{
+    FEModel model;
+    model.readModel("data/model_01.vtu");
+    EXPECT_EQ(21, model.getNbNode());
+    model.clear();
+    model.readModel("data/model_01.vtu");
+    EXPECT_EQ(21, model.getNbNode());
+}
+
+TEST(readWritePreserveModelIntegrity,FEModel_test)
+{
+	piper::hbm::FEModel modelRead;
+	std::string modelReadPath = "data/model_01b.vtu";
+
+	modelRead.readModel(modelReadPath);
+	EXPECT_EQ(21,modelRead.getNbNode());
+	EXPECT_EQ(2,modelRead.getNbElement3D());
+	EXPECT_EQ(4,modelRead.getNbElement2D());
+	EXPECT_EQ(1,modelRead.getNbElement1D());
+
+    piper::hbm::FEModel modelWrote;
+	boost::filesystem::path modelWrotePath = boost::filesystem::temp_directory_path();
+	modelWrotePath /= "model_01b_check.vtu";
+
+	modelRead.writeModel(modelWrotePath.string()); 
+    	
+	modelWrote.readModel(modelWrotePath.string());
+
+	EXPECT_EQ(21,modelWrote.getNbNode());
+	EXPECT_EQ(2,modelWrote.getNbElement3D());
+	EXPECT_EQ(4,modelWrote.getNbElement2D());
+	EXPECT_EQ(1,modelWrote.getNbElement1D());
+
+    double referenceNodeCoord[] = {4.101410e+02, -1.556230e+02, -1.151200e+02, 4.134390e+02, -1.552800e+02, -1.152620e+02, 4.108330e+02, -1.550700e+02, -1.136720e+02, 4.137080e+02, -1.547510e+02, -1.138630e+02, 4.123230e+02, -1.544230e+02, -1.130940e+02, 4.079580e+02, -1.536110e+02, -1.156160e+02, 4.105960e+02, -1.533350e+02, -1.158280e+02, 4.094850e+02, -1.527440e+02, -1.141590e+02, 4.118570e+02, -1.524400e+02, -1.140220e+02, 4.113460e+02, -1.521330e+02, -1.135080e+02, 4.101190e+02, -1.291080e+02, -1.184450e+02, 4.109890e+02, -1.284570e+02, -1.163530e+02, 4.120520e+02, -1.273770e+02, -1.191910e+02, 4.104800e+02, -1.300260e+02, -1.202670e+02, 4.122360e+02, -1.281130e+02, -1.207960e+02, 4.113390e+02, -1.307490e+02, -1.217670e+02, 4.128320e+02, -1.287370e+02, -1.221690e+02, 4.128050e+02, -1.269710e+02, -1.176660e+02, 3.698415e+02, -1.509127e+02, -1.143146e+02, 2.427890e+01, -1.320570e+02, -2.412040e+01, 3.759534e+02, -1.503724e+02, -1.196512e+02};
+    int referenceNodeId[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21};
+
+    double referenceCoordMaxRelError=0;
+    double rwModelCoordMaxRelError=0;
+    int indexMaxError=0;
+    int indexProofMaxError=0;
+    auto itWrote = modelWrote.getNodes().begin();
+    int itProof = 0;
+    if(modelRead.getNbNode()==21){
+        for(auto itRead =  modelRead.getNodes().begin(); itRead!=modelRead.getNodes().end(); ++itRead, ++itWrote,++itProof){
+            rwModelCoordMaxRelError = std::max(rwModelCoordMaxRelError, sqrt(pow((*itRead).second->getCoordX() - (*itWrote).second->getCoordX(),2)
+                                                               + pow((*itRead).second->getCoordY() - (*itWrote).second->getCoordY(),2)
+                                                               + pow((*itRead).second->getCoordZ() - (*itWrote).second->getCoordZ(),2))
+                                                           /sqrt(pow((*itRead).second->getCoordX() ,2)
+                                                               + pow((*itRead).second->getCoordY() ,2)
+                                                               + pow((*itRead).second->getCoordZ() ,2))
+                                                               );
+            referenceCoordMaxRelError = std::max(referenceCoordMaxRelError,sqrt(pow(referenceNodeCoord[itProof*3+0] - (*itWrote).second->getCoordX(),2)
+                                                                        + pow(referenceNodeCoord[itProof*3+1] - (*itWrote).second->getCoordY(),2)
+                                                                        + pow(referenceNodeCoord[itProof*3+2] - (*itWrote).second->getCoordZ(),2))
+                                                                    /sqrt(pow(referenceNodeCoord[itProof*3+0] ,2)
+                                                                        + pow(referenceNodeCoord[itProof*3+1] ,2)
+                                                                        + pow(referenceNodeCoord[itProof*3+2] ,2))
+                                            );
+            indexMaxError = std::max(indexMaxError, std::abs((int)((*itRead).first - (*itWrote).first)));
+            indexProofMaxError = std::max(indexMaxError, std::abs((int)(referenceNodeId[itProof] - (*itWrote).first)));
+        }
+        EXPECT_GE(1e-6,rwModelCoordMaxRelError);
+        EXPECT_GE(1e-6,indexMaxError);
+        EXPECT_GE(1e-6,referenceCoordMaxRelError);
+        EXPECT_GE(1e-6,indexProofMaxError);
+    }
+}
+TEST(parse,FEModel_test) {
+	// TEST with "universal parser"
+	std::string modelfile="data/model_01.dyn";
+	std::string  rulefile = "data/Parsingrules_LSDyna_Fixed.xml";
+	piper::hbm::FEModel m;
+	piper::hbm::parser::Parser p( rulefile);
+
+	m.parse( p, modelfile, true);
+
+	EXPECT_EQ(29, m.getNbNode());
+	EXPECT_EQ(3, m.getNbElement3D());
+	EXPECT_EQ(4, m.getNbElement2D());
+	EXPECT_EQ(1, m.getNbElement1D());
+	EXPECT_EQ(3, m.getNbGroupElements3D());
+	EXPECT_EQ(1, m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[0])->size());
+	EXPECT_EQ(2, m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[1])->size());
+	EXPECT_EQ(2, m.getNbGroupElements2D());
+	EXPECT_EQ(4, m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D().listId()[0])->size());
+	EXPECT_EQ(3, m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D().listId()[1])->size());
+	EXPECT_EQ(2, m.getNbGroupElements1D());
+	EXPECT_EQ(1, m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D().listId()[0])->size());
+	EXPECT_EQ(1, m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D().listId()[1])->size());
+	EXPECT_EQ(3, m.getNbGroupGroups());
+	EXPECT_EQ(3, m.get<piper::hbm::GroupGroups>( m.getGroupGroups().listId()[0])->size());
+	EXPECT_EQ(1, m.get<piper::hbm::GroupGroups>( m.getGroupGroups().listId()[1])->size());
+	EXPECT_EQ(2, m.getNbGroupNode());
+	EXPECT_EQ(8, m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[0])->size());
+	EXPECT_EQ(10, m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[1])->size());
+	EXPECT_TRUE(piper::hbm::Node::isRegisteredIdFormat( piper::hbm::IdFormat("*NODE",7020563)));
+	Id id= piper::hbm::Node::getIdfromIdFormat( piper::hbm::IdFormat("*NODE",7020563)) ;
+	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordX() - 3.84251));
+	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordY() + 94.412003));
+	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordZ() - 13.2169));
+	// check frame
+	EXPECT_EQ(1, m.getNbFrames());
+	Nodecoord org = m.getFrameOrigin( m.getFrames().listId()[0]);
+	EXPECT_GE(1e-6,std::abs(org.getX() - 410.59601));
+	EXPECT_GE(1e-6,std::abs(org.getY() + 153.33501));
+	EXPECT_GE(1e-6,std::abs(org.getZ() + 115.828));
+	// TODO_EJ test for orientation defined by quaternion
+
+
+	// 1 way to get nodes in a group
+	piper::hbm::SId sid;
+	std::vector<std::vector<double>> vnode;
+	piper::hbm::GroupNode* gnodes = m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[0]) ;
+	if (gnodes!= NULL) {// = NULL is return for an non valid Id group of node
+		sid=gnodes->get();
+		for(piper::hbm::SId::const_iterator ite=sid.begin(); ite!=sid.end(); ++ite) {
+			std::vector<double> curcoord;
+			curcoord.push_back(  m.get<Node>( *ite)->getCoordX());
+			curcoord.push_back(  m.get<Node>( *ite)->getCoordY());
+			curcoord.push_back(  m.get<Node>( *ite)->getCoordZ());
+			vnode.push_back( curcoord);
+		}
+	}
+
+
+	// 1 way to get elements in a group
+	piper::hbm::GroupElements3D* gelem3D = m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[0]) ;
+	std::vector<VId> velem;
+	if (gelem3D!= NULL) {// = NULL is return for an non valid Id group of Elements3D
+		sid=gelem3D->get();
+		for(piper::hbm::SId::const_iterator ite=sid.begin(); ite!=sid.end(); ++ite) {
+			velem.push_back( m.get<Element3D>( *ite)->get());
+		}
+	}
+
+	boost::filesystem::path tmp01 = boost::filesystem::temp_directory_path();
+	tmp01 /= "model_01.vtu";
+	m.writeModel(tmp01.string());
+	m.readModel(tmp01.string());
+
+	EXPECT_EQ(29, m.getNbNode());
+	EXPECT_EQ(3, m.getNbElement3D());
+	EXPECT_EQ(4, m.getNbElement2D());
+	EXPECT_EQ(1, m.getNbElement1D());
+
+
+	boost::filesystem::path tmp02 = boost::filesystem::temp_directory_path();
+	tmp02 /= "model_01_check.vtu";
+	piper::hbm::FEModel mm;
+	mm.readModel(tmp01.string());
+	mm.writeModel(tmp02.string()); //thomasL: not sure about what is tested here
+
+	EXPECT_EQ(29, mm.getNbNode());
+	EXPECT_EQ(3, mm.getNbElement3D());
+	EXPECT_EQ(4, mm.getNbElement2D());
+	EXPECT_EQ(1, mm.getNbElement1D());
+
 }

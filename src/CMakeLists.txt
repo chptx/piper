@@ -1,4 +1,9 @@
-cmake_minimum_required (VERSION 2.8)
+IF(MSVC)
+cmake_minimum_required (VERSION 3.1.2)
+ELSE(MSVC)
+cmake_minimum_required (VERSION 2.8.12)
+ENDIF(MSVC)
+
 project(Piper)
 
 # common cmake options
@@ -9,8 +14,17 @@ set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
-# redistributed external libs
+# C++11 for unix
+if(NOT MSVC)
+    add_definitions(-std=gnu++11)
+endif()
 
+#activate parallel build by default for all projects for MSVC
+IF(MSVC)
+   SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP") 
+ENDIF(MSVC)
+
+# redistributed external libs
 add_subdirectory(extlibs/tinyxml)
 
 add_subdirectory(extlibs/gtest)

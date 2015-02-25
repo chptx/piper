@@ -16,19 +16,23 @@
 #include <map>
 #include <array>
 #include <string>
+#include <set>
 
 #include "MeshDefState.h"
 #include "Node.h"
-#include "Part.h"
 #include "Element.h"
 #include "Group.h"
 #include "IReader.h"
+#include "ParserRules.h"
+#include "Frame.h"
 
 #include "InitRegistration.h"
 
 namespace piper {
 	namespace hbm {
-
+		class ModelWriter;
+		class ModelReader;
+		class Metadata;
         enum class FE_FORMAT{UNDEFINED=0,LS_DYNA,SIZE}; // SIZE must be the last element
 
         const std::array<std::string,2> FE_FORMAT_str={"undefined", "lsdyna"};
@@ -42,13 +46,12 @@ namespace piper {
 		class IMesh {
 		public:
 			virtual void readMesh(FE_FORMAT format, const std::string filename, bool whole)=0;
-			virtual void printSummary() const=0;
-			virtual void release()=0;
+			//virtual void printSummary() const=0;
 		};
 
         /**
          * @brief The FEmodel class stores a Finite Element
-         * It is composed of nodes, elements and parts.
+         * It is composed of nodes, elements and groups.
          *
          * @author Erwan Jolivet @date 2015
          */
@@ -57,7 +60,7 @@ namespace piper {
 			friend class MeshDefNID;
 			friend class MeshDefINDEX;
 
-			typedef std::map< PartNameType, Id> Map_PartName_Pid;
+			//typedef std::map< PartNameType, Id> Map_PartName_Pid;
 
 		private:
 			// ------------- private member --------------
@@ -70,16 +73,22 @@ namespace piper {
 			std::map< Id, Id> m_map_restorenid;
 
 			// READ ONLY DATA
-			GroupSegments m_gsegment;
-			GroupNodes m_gnodes;
-			GroupParts m_gparts;
+			ContGroupNodes m_gnodes;
+			ContGroupElements3D m_gelem3d;
+			ContGroupElements2D m_gelem2d;
+			ContGroupElements1D m_gelem1d;
+			ContGroupGroups		m_ggroup;
 
 			// FE model that can be affected by piper process
 			Nodes m_nodes;
-			Parts m_part; 
-			ThickProperties m_prop_thick;
+			Elements3D m_elem3D;
+			Elements2D m_elem2D;
+			Elements1D m_elem1D;
+			Frames m_frames;
 
-
+			// writer, reader
+			ModelWriter* modelwriter;
+			ModelReader* modelreader;
 
 
 		protected:
@@ -87,30 +96,40 @@ namespace piper {
 			template<class T>
 			static bool isValidId( const MeshComponentContainer<T>& container, const Id& id);
 			template<class contT, class T>
-			static void setComponent( contT* container, const T* component);
+			static void setComponent( contT* container, T* component);
+
+			void init();
 
 		public:
 			// ------------- Typedef --------------
+			 typedef std::set<Id> IdCont;
 
 			// ------------- Constructor --------------
             FEModel(): m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid) {
-				Register();
-			}
+				init();
+			};
 			// ------------- Copy-constructor --------------
 
 			// ------------- Assignment operator --------------
 
 			// ------------- Destructor --------------
-
+			~FEModel();
 			// ------------- Get -------------
 			//TODO
 			template< typename T>
 			T* get(const Id& id) {assert(sizeof(T) == 0);};
+			template< typename T>
+			const T* get(const Id& id) const {assert(sizeof(T) == 0);};
+			template< typename T>
+			GroupGroups getGroups(const IdCont& id) const {assert(sizeof(T) == 0);};
+			template< typename T>
+			bool idExist(const Id& id) const {assert(sizeof(T) == 0);};
+
 			//template< typename T>
 			//T* get() const {assert(sizeof(T) == 0);};
 			// ------------- Set -------------
 			template< typename T>
-			void set(const T& component) {assert(sizeof(T) == 0);};
+			void set(T* component) {assert(sizeof(T) == 0);};
 			// ------------- Set -------------
 			//TODO
 			//template< typename T>
@@ -123,40 +142,124 @@ namespace piper {
 			std::vector< Id> getListNid() const;
 			void delNode(const std::vector<Id>& vnid);
 			void delNode(const Id nid);
-			// ------------- Utilities: GNodes -------------
-
-			// ------------- Utilities: Gparts -------------
-
-			// ------------- Utilities: Parts -------------
-			bool isValidPartId(const Id id) const;
-			void setPartName(const Id pid, const std::string name);
-			// ------------- Utilities: Elements -------------
-
+			// ------------- Utilities: Node -------------
+			int getNbNode() const {return m_nodes.size();}
+			const Nodes& getNodes() const {return m_nodes;}
+			Nodes& getNodes() {return m_nodes;}
+			//const Nodes getNodes( const GroupNode* gn) const;
+			//const Nodes getNodes( const GroupGroups* gg) const;
+			// ------------- Utilities: Elements3D -------------
+			int getNbElement3D() const {return m_elem3D.size();}
+			const Elements3D& getElements3D() const {return m_elem3D;}
+			Elements3D& getElements3D() {return m_elem3D;}
+			//const Elements3D getElements3D( const GroupElements3D* ge) const;
+			//const Elements3D getElements3D( const GroupGroups* ge) const;
+			// ------------- Utilities: Elements2D -------------
+			int getNbElement2D() const {return m_elem2D.size();}
+			const Elements2D& getElements2D() const {return m_elem2D;}
+			Elements2D& getElements2D() {return m_elem2D;}
+			//const Elements2D getElements2D( const GroupElements2D* ge) const;
+			//const Elements2D getElements2D( const GroupGroups* ge) const;
+			// ------------- Utilities: Elements1D -------------
+			int getNbElement1D() const {return m_elem1D.size();}
+			const Elements1D& getElements1D() const {return m_elem1D;}
+			Elements1D& getElements1D() {return m_elem1D;}
+			//const Elements1D getElements1D( const GroupElements1D* ge) const ;
+			//const Elements1D getElements1D( const GroupGroups* ge) const;
+			// ------------- Utilities: GroupElements3D -------------
+			int getNbGroupElements3D() const {return m_gelem3d.size();}
+			const ContGroupElements3D& getGroupElements3D() const {return m_gelem3d;}
+			// ------------- Utilities: GroupElements2D -------------
+			int getNbGroupElements2D() const {return m_gelem2d.size();}
+			const ContGroupElements2D& getGroupElements2D() const {return m_gelem2d;}
+			// ------------- Utilities: GroupElements1D -------------
+			int getNbGroupElements1D() const {return m_gelem1d.size();}
+			const ContGroupElements1D& getGroupElements1D() const {return m_gelem1d;}
+			// ------------- Utilities: GroupGroups -------------
+			int getNbGroupGroups() const {return m_ggroup.size();}
+			const ContGroupGroups& getGroupGroups() const {return m_ggroup;}
+			// ------------- Utilities: GroupNode -------------
+			int getNbGroupNode() const {return m_gnodes.size();}
+			const ContGroupNodes& getGroupNodes() const {return m_gnodes;}
+			// ------------- Utilities: Frames -------------
+			int getNbFrames() const {return m_frames.size();}
+			const Frames& getFrames() const {return m_frames;}
+			/*!
+			* \brief Get orientation of the frame identified by its id
+			* \param id, id of the frame
+			* \return a quaternion
+			*/
+			Quaternion getFrameOrientation( const Id& id) const; 
+			/*!
+			*  \brief Get origin of the frame
+			* \param id, id of the frame
+			* \return coordinates of the origin of the frame identified by its id
+			*/
+			Nodecoord getFrameOrigin( const Id& id) const; 
+			// ------------- Utilities: Writer/Reader -------------
+			void writeModel(const std::string file);
+			void readModel(const std::string file);
 			// ------------- Interface -------------
-            /// clear the model: nodes, parts, elements,...
+            /// clear the model: nodes, elements,...
             void clear();
 			void readMesh(FE_FORMAT format, const std::string filename, bool whole=true);
-			virtual void printSummary() const;
+			void parseMesh( Metadata& metadata);
+			void parse( parser::Parser& p, const std::string filename, bool whole=true);
+			void fillMetadata( parser::Parser& p, Metadata& metadata);
+			//virtual void printSummary() const;
 			virtual void convMeshDef( std::map<Id,Id>& map_id);
-			virtual void release() {delete this;}
-
 		};
 
-        template< >	void FEModel::set<Node>(const Node& node);
-        template< >	void FEModel::set<Part>(const Part& part);
-        template< >	void FEModel::set<Element>( const Element& element);
-        template< >	void FEModel::set<ThickPropertie>( const ThickPropertie& thick);
-        template< >	void FEModel::set<GroupNode>( const GroupNode& gnode);
-        template< > void FEModel::set<GroupPart>( const GroupPart& gpart);
-        template< > void FEModel::set<GroupSegment>( const GroupSegment& gsegment);
-
-        template< >	Node* FEModel::get<Node>( const Id& id);
-        template< >	Part* FEModel::get<Part>( const Id& id);
-        template< >	Element* FEModel::get<Element>( const Id& id);
-        template< >	ThickPropertie* FEModel::get<ThickPropertie>( const Id& id);
-
+        template< >	void FEModel::set<Node>( Node* node);
+		template< >	void FEModel::set<GroupNode>( GroupNode* gnode);
+		template< >	void FEModel::set<Element3D>( Element3D* element);
+		template< >	void FEModel::set<Element2D>( Element2D* element);
+		template< >	void FEModel::set<Element1D>( Element1D* element);
+		template< >	void FEModel::set<Frame>( Frame* element);
+		template< >	void FEModel::set<GroupNode>( GroupNode* gelem);
+		template< >	void FEModel::set<GroupElements1D>( GroupElements1D* gelem);
+		template< >	void FEModel::set<GroupElements2D>( GroupElements2D* gelem);
+		template< >	void FEModel::set<GroupElements3D>( GroupElements3D* gelem);
+		template< >	void FEModel::set<GroupGroups>( GroupGroups* gelem);
 
 
+        template< >	Node* FEModel::get<Node>( const Id& id);		
+		template< >	Element1D* FEModel::get<Element1D>( const Id& id);
+		template< >	Element2D* FEModel::get<Element2D>( const Id& id);
+		template< >	Element3D* FEModel::get<Element3D>( const Id& id);
+		template< >	Frame* FEModel::get<Frame>( const Id& id);
+		template< >	GroupNode* FEModel::get<GroupNode>( const Id& id);
+		template< >	GroupElements1D* FEModel::get<GroupElements1D>( const Id& id);
+		template< >	GroupElements2D* FEModel::get<GroupElements2D>( const Id& id);
+		template< >	GroupElements3D* FEModel::get<GroupElements3D>( const Id& id);
+		template< >	GroupGroups* FEModel::get<GroupGroups>( const Id& id);
+
+		template< >	const Node* FEModel::get<Node>( const Id& id) const;
+		template< >	const Element1D* FEModel::get<Element1D>( const Id& id) const;;
+		template< >	const Element2D* FEModel::get<Element2D>( const Id& id) const;
+		template< >	const Element3D* FEModel::get<Element3D>( const Id& id) const;
+		template< >	const Frame* FEModel::get<Frame>( const Id& id) const;
+		template< >	const GroupNode* FEModel::get<GroupNode>( const Id& id) const;
+		template< >	const GroupElements1D* FEModel::get<GroupElements1D>( const Id& id) const;
+		template< >	const GroupElements2D* FEModel::get<GroupElements2D>( const Id& id) const;
+		template< >	const GroupElements3D* FEModel::get<GroupElements3D>( const Id& id) const;
+		template< >	const GroupGroups* FEModel::get<GroupGroups>( const Id& id) const;
+
+		template< >	bool FEModel::idExist<Node>( const Id& id) const;
+		template< >	bool FEModel::idExist<Element1D>( const Id& id) const;
+		template< >	bool FEModel::idExist<Element2D>( const Id& id) const;
+		template< >	bool FEModel::idExist<Element3D>( const Id& id) const;
+		template< >	bool FEModel::idExist<Frame>( const Id& id) const;
+		template< >	bool FEModel::idExist<GroupNode>( const Id& id) const;
+		template< >	bool FEModel::idExist<GroupElements1D>( const Id& id) const;
+		template< >	bool FEModel::idExist<GroupElements2D>( const Id& id) const;
+		template< >	bool FEModel::idExist<GroupElements3D>( const Id& id) const;
+		template< >	bool FEModel::idExist<GroupGroups>( const Id& id) const;
+
+		template< >	GroupGroups FEModel::getGroups<GroupNode>( const FEModel::IdCont& id) const;
+		template< >	GroupGroups FEModel::getGroups<GroupElements1D>( const FEModel::IdCont& id) const;
+		template< >	GroupGroups FEModel::getGroups<GroupElements2D>( const FEModel::IdCont& id) const;
+		template< >	GroupGroups FEModel::getGroups<GroupElements3D>( const FEModel::IdCont& id) const;
 	}
 }
 

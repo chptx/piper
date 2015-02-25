@@ -11,18 +11,20 @@
 namespace piper { 
 	namespace hbm {
 
+		//typedef std::set<Id> SId;
+
 		template< typename Tcomponent>
 		class MeshComponentContainer: public IMeshComponentContainer, public IBase  {
 
-			typedef Tcomponent* Tcomponent_ptr;
-			typedef const Tcomponent* Tcomponent_ptr_const;
-			typedef typename std::map   < Id        , Tcomponent_ptr > Map_container;
+			//typedef Tcomponent* Tcomponent_ptr;
+			//typedef const Tcomponent* Tcomponent_ptr_const;
+			typedef typename std::map   < Id        , Tcomponent*> Map_container;
 
 
 		public:
 			// ------------- constructor --------------
 			MeshComponentContainer() {};
-			MeshComponentContainer( const std::string type): m_type(type) {};
+			MeshComponentContainer( const std::string& type): m_type(type) {};
 			// ------------- copy-constructor --------------
 			MeshComponentContainer( const MeshComponentContainer& other );
 			// ------------- Assignment operator --------------
@@ -30,20 +32,26 @@ namespace piper {
 			// ------------- destructor --------------
 			virtual ~MeshComponentContainer() ;
 			// ------------- interface --------------
-			virtual void print() const;
-			virtual void printInfo() const;
+			//virtual void print() const;
+			//virtual void printInfo() const;
 			virtual void convId( std::map<Id,Id>& map_id);
 			//virtual void set(Mesh* mesh) {}; 		
 			virtual void clear();
 			// ------------- utilities --------------
-			void setEntity(Tcomponent_ptr_const entity);
-			Tcomponent_ptr getEntity(const Id& id);
+
+
+
+			//void setEntity( const Tcomponent* entity);
+			void setEntity( Tcomponent* entity);
+			void concatenate(MeshComponentContainer<Tcomponent>& other);
+            Tcomponent* getEntity(const Id& id);
+            const Tcomponent* getEntity(const Id& id) const;
 			void delEntity(const Id id);
-			Tcomponent_ptr getEntity( const Id id) const;
-			size_t getSize() const;
+			//Tcomponent_ptr getEntity( const Id& id) const;
+			size_t size() const;
 			Id getMinId() const;
 			Id getMaxId() const;
-			std::vector<Id> getListId() const;
+			VId listId() const;
 
 			bool isValidId( const Id id) const;
 
@@ -55,9 +63,9 @@ namespace piper {
 			iterator end() { return container.end(); }
 			const_iterator end() const { return container.end(); }
 			Id curId(const_iterator it) const {return it->first;};
-			Tcomponent_ptr curDef(const_iterator it) const {return it->second;};
+			Tcomponent* curDef(const_iterator it) const {return it->second;};
 			Id curId(iterator it) {return it->first;};
-			Tcomponent_ptr curDef(iterator it) {return it->second;};
+			Tcomponent* curDef(iterator it) {return it->second;};
 
 
 

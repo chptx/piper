@@ -1,0 +1,146 @@
+#ifndef PIPER_HBM_FRAME_H
+#define PIPER_HBM_FRAME_H
+
+#include <string>
+#include <set>
+
+
+#include "MeshComponent.h"
+#include "MeshComponentContainer.h"
+#include "MathHelper.h"
+#include "Node.h"
+
+namespace piper {
+	namespace hbm {
+
+		/**
+		* @brief A Frame.
+		*
+		* Container for a frame defined by three nodes and store information to be able to generate orientation quaternion 
+		*
+		* @author Erwan Jolivet @date 2015
+		*/
+		class Frame : public MeshComponent< VId>, public IdGenerator<Frame> {
+		public :
+
+			enum AxisName {
+				X, /*!<  defines local x axis */
+				Y, /*!<  defines local y axis */
+				Z  /*!<  defines local z axis */
+			};
+			/*!
+			*  \brief Constructor
+			*
+			*  Constructor of Frame
+			*
+			*/
+			Frame( ) {};
+
+			/*!
+			*  \brief set origin of the frame
+			*
+			*  \param id:  node id for origin
+			*
+			*/
+			void setOrigin( const Id& id);
+			/*!
+			*  \brief set first direction of the frame
+			*
+			*  \param id: node id along the first direction
+			*  \param dir: axis name of the first direction
+			*/
+			void setFirstDirection( const Id& id, AxisName dir);
+			/*!
+			*  \brief set node id to defined plane
+			*
+			*  \param id: node id to defined plane with origin and first direction node
+			*  \param plane: definition of local plan
+			*/
+			void setSecondDirection( const Id& id, AxisName dir);
+			/*!
+			*  \brief get node id of origin
+			*
+			*  \return id: node id for origin
+			*/
+			const Id& getOriginId() const {return m_origin;}
+			/*!
+			*  \brief get node id of first direction
+			*
+			*  \return id: node id of first direction
+			*/
+			const Id& getFirstDirectionId() const {return m_firstd;}
+			/*!
+			*  \brief get axis of the first direction
+			*
+			*  \return id: axis of the first direction
+			*/
+			AxisName getFirstDirection() const {return m_firstdirection;}
+			/*!
+			*  \brief get node id for plane definition
+			*
+			*  \return id: node id for plane definition
+			*/
+			const Id& getPlaneId() const {return m_planedef;}
+			/*!
+			*  \brief get plane description
+			*
+			*  \return id: plane description
+			*/
+			AxisName getSecondDirection() const {return m_plane;}
+			/*!
+			*  \brief get matrix of orientation of the frame
+			*
+			*  \param org: coord of origin
+			*  \param cfirst: coord of point along first direction
+			*  \param cplane: coord of point on plane
+			*  \param firstdirection: description of the first direction
+			*  \param SecondDirection: description of the plane
+			*  \param orient: array of 9 double, define vectors of orientation in row-major format
+			*/
+			static void getMatOrientation( const Nodecoord& org, const Nodecoord& cfirst, const Nodecoord& cplane,
+				AxisName firstdirection,
+				AxisName SecondDirection,
+				Orient& orient);
+			/*!
+			*  \brief get quaternion of orientation of the frame
+			*
+			*  \param org: coord of origin
+			*  \param first: coord of point along first direction
+			*  \param plane: coord of point on plane
+			*  \param firstdirection: description of the first direction
+			*  \param SecondDirection: description of the plane
+			*  \param quat: quaternion to represent frame orientation
+			*/
+			static void getQuatOrientation( const Nodecoord& org, const Nodecoord& cfirst, const Nodecoord& cplane,
+				AxisName firstdirection,
+				AxisName SecondDirection,
+				Quaternion& quat);
+
+
+			// ------------- interface --------------
+			void convId( std::map<Id,Id>& map_id);
+			/*!< \todo: remove when dedicated reader will be removed*/
+			void read(IReader* reader, FEModel* mesh) {};
+			virtual void add(FEModel* mesh) {};
+
+
+
+		private :
+			Id m_origin; /*!< node Id for origin*/
+			Id m_firstd; /*!< node Id for first axis*/
+			Id m_planedef;  /*!< node Id for plane*/
+			AxisName m_firstdirection; /*!< first axis description*/
+			AxisName m_plane;  /*!< second axis to constitue plane*/
+		};
+
+
+		class Frames : public MeshComponentContainer< Frame> {
+
+		public:
+			Frames(): MeshComponentContainer< Frame>( "FRAMES")  {};
+		};
+
+	}
+}
+
+#endif

@@ -2,11 +2,15 @@
 #define PIPER_HBM_ENTITY_H
 
 #include <string>
+#include <set>
 
 #include <tinyxml/tinyxml2.h>
 
+#include "IMeshComponent.h"
+
 namespace piper {
 namespace hbm {
+    
 
 /**
  * @brief Anatomical entity.
@@ -16,13 +20,24 @@ namespace hbm {
 class Entity {
 public:
 
-    Entity();
+    typedef std::set<Id> IdCont;
 
-    void parseXml(tinyxml2::XMLElement* element);
+    Entity(std::string const& name);
+    Entity(tinyxml2::XMLElement* element);
+
+    void serializeXml(tinyxml2::XMLElement* element) const;
+
 
     std::string const& name() const;
 
+    IdCont groupNode;
+    IdCont groupElement1D;
+    IdCont groupElement2D;
+    IdCont groupElement3D;
+
 private:
+
+    void parseXml(tinyxml2::XMLElement* element);
 
     std::string m_name;
 

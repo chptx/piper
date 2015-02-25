@@ -54,10 +54,10 @@ namespace piper {
 			std::string name;
 			std::string ext;
 			std::string fullname() const {	return path+name+ext;}
-			void print() const {
-				std::cout << "file directory : " << path << std::endl;
-				std::cout << "file           : " <<  name << ext << std::endl<<std::endl;
-			}
+			//void print() const {
+			//	std::cout << "file directory : " << path << std::endl;
+			//	std::cout << "file           : " <<  name << ext << std::endl<<std::endl;
+			//}
 		};
 		// utility
 		FileParts fileparts(const std::string filename);
@@ -91,6 +91,25 @@ namespace piper {
 			v.resize( std::distance(v.begin(),it) );
 			return v.size();
 		}
+
+		// **********************************************************
+		// linspace
+		// **********************************************************
+		template< typename T>
+		std::vector<T> linspace(T min, T max, int n) {
+			std::vector<T> result;
+            if (n<=1)
+                return result;
+			// vector iterator
+			int iterator = 0;
+			for (int i = 0; i <= n; i++) {
+				double temp = min + i*(max-min)/(n - 1);
+				result.insert(result.begin() + iterator, (T)temp);
+				iterator++;
+			}
+			result.insert(result.begin() + iterator, max);
+			return result;
+		};
 
 	}
 }

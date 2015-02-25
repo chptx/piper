@@ -13,8 +13,8 @@
 namespace piper { 
 	namespace hbm {
 
-		enum CARD_ENUM{CARD_INC, CARD_PART, CARD_NODE, CARD_ELEM_SHELL, CARD_ELEM_SOLID, CARD_END, CARD_GROUPNODES,
-			CARD_GROUPNODES_ADD, CARD_GROUPPARTS, CARD_GROUPPARTS_ADD, CARD_GROUPSEGMENTS, CARD_CONTACT};
+		enum CARD_ENUM{CARD_INC, CARD_NODE, CARD_ELEM1D, CARD_ELEM2D, CARD_ELEM3D, CARD_END, CARD_GROUPNODES,
+			CARD_GROUPEL3D, CARD_GROUPEL2D, CARD_GROUPEL1D};
 
 
 		template <class T> class Prototype
@@ -42,7 +42,7 @@ namespace piper {
 			const std::string& getCard() const {return m_name;}
 			const std::string& getOption( const int& n) {return m_option[n-1];}
 			void delOption( const int& n) {m_option.erase(m_option.begin()+n-1);}
-			void print() const;
+			//void print() const;
 			virtual bool analyzeOption(std::string& line)=0;
 		protected:
 			std::string m_name;
@@ -55,15 +55,6 @@ namespace piper {
 
 
 		};
-
-		//class CardInclude: public Card{};
-		//class CardEnd: public Card{};
-		//class CardNodes: public Card{};
-		//class CardParts: public Card{};
-		//class CardElement: public Card{};
-		//class CardElementShell: public Card{};
-
-
 
 		class CardNoImpl: public Card{ //used for card declared but not implemented
 		public:
@@ -87,41 +78,21 @@ namespace piper {
 			Card* Clone() const;
 			virtual bool analyzeOption(std::string& line);
 		};
-		class CardGroupPart: public CardGroupNode{
-		public:
-			Card* Clone() const;
-			virtual bool analyzeOption(std::string& line);
-
-		};
-		class CardGroupSegment: public CardGroupNode{
-		public:
-			Card* Clone() const;
-			virtual bool analyzeOption(std::string& line);
-
-		};
-		class CardContact: public Card{
-		public:
-			Card* Clone() const;
-			virtual bool analyzeOption(std::string& line);
-		};
 
 		//small factory card
 		class FactoryCard 
 		{
 		public:
 			static std::map<CARD_ENUM,Card*> m_map;
+			static void clear();
 
 		public:
-			//Fonction qui associe cl?<=> prototype
+			//associate key<=> prototype
 			static void Register(const CARD_ENUM key,Card* obj);
 
-			//Celle qui va créer les objets
+			//create instance
 			Card* Create(const CARD_ENUM key) const;
 		};
-
-
-		//typedef Factory<Card, std::string> FactoryCard;
-
 
 
 	}

@@ -17,21 +17,36 @@ namespace hbm {
 class HumanBodyModel {
 public:
 
-     /// Open an existing model
+    HumanBodyModel();
+    HumanBodyModel(FE_FORMAT sourceFormat, std::string const& sourceModelFile);
+    HumanBodyModel(std::string const& rulesFile, std::string const& sourceModelFile);
     HumanBodyModel(std::string const& file);
 
+    /// clear the model, metadata and fem
+    void clear();
+
+    bool empty();
+
+    /// clear the model and set it from the new source
+    void setSource(FE_FORMAT sourceFormat, std::string const& sourceModelFile);
+
+    /// clear the model and set it from the new source
+    void setSource(std::string const& rulesFile, std::string const& sourceModelFile);
+
+    /// read model from @param file
+    void read(std::string const& file);
+
     Metadata& metadata();
-    FEModel fem();
+    FEModel& fem();
 
-    /// read the model stored in the vtk file
-    void readFEM();
-
-    /// read the source model stored in the vendor file
-    void readSourceFEM();
+    /// write the current model to @param file
+    void write(std::string const& file);
 
 private:
+
     Metadata m_metadata;
     FEModel m_fem;
+
 };
 
 }

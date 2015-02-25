@@ -1,9 +1,18 @@
 #include "Entity.h"
 
+#include "xmlTools.h"
+
 namespace piper {
 namespace hbm {
 
-Entity::Entity() {}
+Entity::Entity(std::string const& name)
+    : m_name(name)
+{}
+
+Entity::Entity(tinyxml2::XMLElement* element)
+{
+    parseXml(element);
+}
 
 std::string const& Entity::name() const
 {
@@ -13,6 +22,32 @@ std::string const& Entity::name() const
 void Entity::parseXml(tinyxml2::XMLElement* element)
 {
     m_name = element->FirstChildElement("name")->GetText();
+
+    parseIds(this->groupNode, element->FirstChildElement("groupNode"));
+    parseIds(this->groupElement1D, element->FirstChildElement("groupElement1D"));
+    parseIds(this->groupElement2D, element->FirstChildElement("groupElement2D"));
+    parseIds(this->groupElement3D, element->FirstChildElement("groupElement3D"));
+
+}
+
+void Entity::serializeXml(tinyxml2::XMLElement* element) const
+{
+    tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
+    xmlName->SetText(name().c_str());
+    element->InsertEndChild(xmlName);
+    tinyxml2::XMLElement* xmlIds;
+    xmlIds = element->GetDocument()->NewElement("groupNode");
+    serializeIds(xmlIds, this->groupNode);
+    element->InsertEndChild(xmlIds);
+    xmlIds = element->GetDocument()->NewElement("groupElement1D");
+    serializeIds(xmlIds, this->groupElement1D);
+    element->InsertEndChild(xmlIds);
+    xmlIds = element->GetDocument()->NewElement("groupElement2D");
+    serializeIds(xmlIds, this->groupElement2D);
+    element->InsertEndChild(xmlIds);
+    xmlIds = element->GetDocument()->NewElement("groupElement3D");
+    serializeIds(xmlIds, this->groupElement3D);
+    element->InsertEndChild(xmlIds);
 }
 
 }

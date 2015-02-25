@@ -1,0 +1,88 @@
+#include "xmlTools.h"
+
+#include <sstream>
+
+namespace piper {
+namespace hbm {
+
+void parseIds(std::set<Id>& idCont, tinyxml2::XMLElement* element)
+{
+    if (element != nullptr && element->GetText() != nullptr) {
+        Id id;
+        std::stringstream ids(element->GetText());
+        while(ids >> id)
+            idCont.insert(id);
+    }
+}
+
+void parseIds(std::vector<Id>& idCont, tinyxml2::XMLElement* element)
+{
+    if (element != nullptr && element->GetText() != nullptr) {
+        Id id;
+        std::stringstream ids(element->GetText());
+        while(ids >> id)
+            idCont.push_back(id);
+    }
+}
+
+void parsePoint3d(std::vector<Nodecoord>& point3dCont, tinyxml2::XMLElement* element)
+{
+    if (element != nullptr && element->GetText() != nullptr) {
+        double coords[3];
+        std::stringstream elemCoords(element->GetText());
+        while(elemCoords >> coords[0] && elemCoords >> coords[1] && elemCoords >> coords[2]){
+            point3dCont.push_back(Nodecoord(coords[0],coords[1],coords[2]));
+        }
+    }
+}
+
+ void parseValue(std::vector<double>& valueCont, tinyxml2::XMLElement* element)
+{
+    if (element != nullptr && element->GetText() != nullptr) {
+        double value;
+        std::stringstream elemValue(element->GetText());
+        while(elemValue >> value){
+            valueCont.push_back(value);
+        }
+    }
+}
+
+void parseNames(std::set<std::string>& nameCont, tinyxml2::XMLElement* element)
+{
+    if (element != nullptr && element->GetText() != nullptr) {
+        std::string name;
+        std::stringstream names(element->GetText());
+        while(names >> name)
+            nameCont.insert(name);
+    }
+}
+
+void serializeIds(tinyxml2::XMLElement* element, std::set<Id> const& idCont)
+{
+    std::stringstream ids;
+    for (std::set<Id>::const_iterator it=idCont.begin(); it!=idCont.end(); ++it)
+        ids << *it << " ";
+    element->SetText(ids.str().c_str());
+}
+
+void serializePoint3d(tinyxml2::XMLElement* element, std::vector<Nodecoord> const& point3dCont)
+{
+    std::stringstream ids;
+    for (std::vector<Nodecoord>::const_iterator it=point3dCont.begin(); it!=point3dCont.end(); ++it)
+        ids << *it << " ";
+    element->SetText(ids.str().c_str());
+}
+
+
+void serializeValue(tinyxml2::XMLElement* element, std::vector<double> const& valueCont)
+{
+    std::stringstream values;
+    for (std::vector<double>::const_iterator it=valueCont.begin(); it!=valueCont.end(); ++it)
+        values << *it << " ";
+    element->SetText(values.str().c_str());
+}
+
+
+
+}
+}

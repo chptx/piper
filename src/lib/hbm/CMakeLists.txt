@@ -1,10 +1,14 @@
+project(hbm)
+
 find_package(Boost COMPONENTS system filesystem REQUIRED)
+
 include_directories(${Boost_INCLUDE_DIR})
 
 # C++11 for unix
 if(NOT MSVC)
     add_definitions(-std=gnu++11)
 endif()
+
 
 set(HEADER_FILES
     Landmark.h
@@ -29,8 +33,14 @@ set(HEADER_FILES
 	MeshComponentIdName.h
 	MeshDefState.h
 	Node.h
-	Part.h
 	ReaderLSDyna.h
+	ModelWriter.h
+	ModelReader.h
+    xmlTools.h
+	ParserRules.h
+	ParserRules.inl
+	MathHelper.h
+	Frame.h
 )
 
 set(SOURCE_FILES
@@ -47,9 +57,21 @@ set(SOURCE_FILES
 	InitRegistration.cpp
 	MeshDefState.cpp
 	Node.cpp
-	Part.cpp
 	ReaderLSDyna.cpp
+	ModelWriter.cpp
+	ModelReader.cpp
+    xmlTools.cpp
+	ParserRules.cpp
+	MathHelper.cpp
+	Frame.cpp
 )
+
+find_package(OpenMP)
+if (OPENMP_FOUND)
+	add_definitions( -DUSE_OPENMP )
+    set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
+    set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
+endif()
 
 add_library(hbm ${HEADER_FILES} ${SOURCE_FILES})
 
