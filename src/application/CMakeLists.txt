@@ -14,19 +14,16 @@ endif()
 set(SOFA_BUILD /local/usr/build/sofa-qt5-release)
 link_directories(${SOFA_BUILD}/lib ${SOFA_BUILD}/extlibs/newmat ${SOFA_BUILD}/extlibs/miniFlowVR)
 
-
 set(CMAKE_AUTOMOC ON)
 
+add_subdirectory(common)
+
 set(HEADER_FILES
-    common/Context.h
-    common/XMLValidationProcess.h
     module/check/Check.h
 )
 
 set(SOURCE_FILES
     main.cpp
-    common/Context.cpp
-    common/XMLValidationProcess.cpp
     module/check/Check.cpp
 )
 
@@ -42,8 +39,9 @@ set(QRC_FILES
 )
 
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
-
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} hbm pipercommon)
+qt5_use_modules(piper Widgets Qml Quick)
 
 # redistributed dtd for piper model
 file(COPY ../../share/piper.dtd DESTINATION .)
@@ -71,11 +69,6 @@ ADD_CUSTOM_COMMAND(
     "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIGURATION>/ParsingRules.dtd"
     )
 endif(MSVC)
-
-
-
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} hbm)
-qt5_use_modules(piper Widgets Qml Quick)
 
 IF(UNIX)
     set_target_properties(piper PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../lib")

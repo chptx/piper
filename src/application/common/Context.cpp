@@ -5,7 +5,7 @@
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
 
-#include "common/XMLValidationProcess.h"
+#include "XMLValidationProcess.h"
 
 namespace piper {
 
