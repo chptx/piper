@@ -60,11 +60,10 @@ set(SOURCE_FILES
 )
 
 add_library(hbm SHARED ${HEADER_FILES} ${SOURCE_FILES})
-
 target_link_libraries(hbm tinyxml2 ${Boost_LIBRARIES})
 
 install(TARGETS hbm LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
-install(FILES ${HEADER_FILES} DESTINATION include/hbm)
+install(FILES ${HEADER_FILES} DESTINATION include/piper/hbm)
 
 add_subdirectory(test)
 
