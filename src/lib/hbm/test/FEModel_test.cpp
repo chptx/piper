@@ -163,7 +163,7 @@ TEST(parse,FEModel_test) {
 
 	m.parse( p, modelfile, true);
 
-	EXPECT_EQ(29, m.getNbNode());
+	EXPECT_EQ(32, m.getNbNode()); //get all model nodes + nodes created for special uses 
 	EXPECT_EQ(3, m.getNbElement3D());
 	EXPECT_EQ(4, m.getNbElement2D());
 	EXPECT_EQ(1, m.getNbElement1D());
@@ -188,7 +188,7 @@ TEST(parse,FEModel_test) {
 	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordY() + 94.412003));
 	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordZ() - 13.2169));
 	// check frame
-	EXPECT_EQ(1, m.getNbFrames());
+	EXPECT_EQ(2, m.getNbFrames());
 	Nodecoord org = m.getFrameOrigin( m.getFrames().listId()[0]);
 	EXPECT_GE(1e-6,std::abs(org.getX() - 410.59601));
 	EXPECT_GE(1e-6,std::abs(org.getY() + 153.33501));
@@ -227,7 +227,7 @@ TEST(parse,FEModel_test) {
 	m.writeModel(tmp01.string());
 	m.readModel(tmp01.string());
 
-	EXPECT_EQ(29, m.getNbNode());
+	EXPECT_EQ(32, m.getNbNode());
 	EXPECT_EQ(3, m.getNbElement3D());
 	EXPECT_EQ(4, m.getNbElement2D());
 	EXPECT_EQ(1, m.getNbElement1D());
@@ -239,7 +239,7 @@ TEST(parse,FEModel_test) {
 	mm.readModel(tmp01.string());
 	mm.writeModel(tmp02.string()); //thomasL: not sure about what is tested here
 
-	EXPECT_EQ(29, mm.getNbNode());
+	EXPECT_EQ(32, mm.getNbNode());
 	EXPECT_EQ(3, mm.getNbElement3D());
 	EXPECT_EQ(4, mm.getNbElement2D());
 	EXPECT_EQ(1, mm.getNbElement1D());

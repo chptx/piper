@@ -41,7 +41,7 @@ TEST(new_model_parse, HumanBodyModel_test) {
     std::string sourceModelFile="data/model_01.dyn";
 	std::string ruleFile="data/Parsingrules_LSDyna_Fixed.xml";
     HumanBodyModel hbm(ruleFile, sourceModelFile);
-	EXPECT_EQ(29, hbm.fem().getNbNode());
+	EXPECT_EQ(32, hbm.fem().getNbNode());
 	EXPECT_EQ(5, hbm.metadata().entities().size());
 	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").groupElement1D.size());
 	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").groupElement2D.size());

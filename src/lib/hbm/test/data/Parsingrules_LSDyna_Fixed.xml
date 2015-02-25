@@ -15,7 +15,7 @@
 			<componentElement1D>*ELEMENT_BEAM</componentElement1D>
 			<componentElement2D>*ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS</componentElement2D>
 			<componentElement3D>*ELEMENT_SOLID</componentElement3D>
-			<componentFrame>*DEFINE_COORDINATE_NODES</componentFrame>
+			<componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE</componentFrame>
 			<componentGNode>*SET_NODE_LIST_TITLE</componentGNode>
 			<componentGElement1D>*SET_BEAM_TITLE</componentGElement1D>
 			<componentGElement2D>*SET_SHELL_LIST_TITLE</componentGElement2D>
@@ -318,6 +318,7 @@
 	<!-- ***************************************************************************************************** -->
 	<parse> 
 		<keyword>*DEFINE_COORDINATE_NODES</keyword>
+		<LinkId>GroupId</LinkId>
 		<rule>
 			<ParsingRule offsetline="1" number="5">
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">FrameId</ParseLine> 
@@ -337,5 +338,32 @@
 		</rule>
 	</parse>
 
-
+	<!-- ***************************************************************************************************** -->
+	<parse> 
+		<keyword>*DEFINE_COORDINATE_SYSTEM_TITLE</keyword>
+		<LinkId>GroupId</LinkId>
+		<AutoLink>FrameName</AutoLink>
+		<rule>
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="C" length="80" offset="0" repeat="1">FrameName</ParseLine>
+			</ParsingRule>
+			<ParsingRule offsetline="1" number="3">
+				<ParseLine format="UIpos" length="10" offset="0" repeat="1">FrameId</ParseLine> 
+				<ParseLine format="F" length="10" offset="0" repeat="3">Org</ParseLine>
+				<ParseLine format="F" length="10" offset="0" repeat="3">First</ParseLine>
+			</ParsingRule>	
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="F" length="10" offset="0" repeat="3">Second</ParseLine>
+			</ParsingRule>
+			<Frame type="3points"> 
+				<setFrameId>FrameId</setFrameId>
+				<setFrameName>FrameName</setFrameName>
+				<setOrigin>Org</setOrigin>
+				<setFirstDirection>X</setFirstDirection>
+				<setFirstAxis>First</setFirstAxis>
+				<setSecondDirection>Y</setSecondDirection>
+				<setPlane>Second</setPlane>
+			</Frame> 
+		</rule>
+	</parse>
 </parsing>

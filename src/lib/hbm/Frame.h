@@ -5,7 +5,7 @@
 #include <set>
 
 
-#include "MeshComponent.h"
+#include "MeshComponentIdName.h"
 #include "MeshComponentContainer.h"
 #include "MathHelper.h"
 #include "Node.h"

@@ -335,7 +335,7 @@ namespace piper {
 					spykw = getnextkeyword(); //ok, we are at keyword with rule parsing and a request
 					// 
 					if (spykw) { // apply the rule for this keyword
-						if (m_curkw=="*DEFINE_COORDINATE_NODES")
+						if (m_curkw=="*DEFINE_COORDINATE_SYSTEM_TITLE")
 							int a = 1;
 						vector<string> curincfile = m_keywordrules[m_curkw].applyRules( this, femodel);
 						if (curincfile.size()>0) {
@@ -1033,8 +1033,160 @@ namespace piper {
 									}
 								}
 							}
+							else if (*itm =="setFrameName") {
+								set<string> curinput = ito->m_method_input.at(*itm) ;
+								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
+								vector<VarBase*> locid = localvar.getVar( *ito->m_method_input.at("setFrameId").begin());
+								vector<VarBase*>::const_iterator itid=locid.begin();
+								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+									string curname=(*itv)->get<string>(0);
+									// get idvendor of current frame
+									Id idcurframe = (*itid)->get<Id>(0);
+									IdFormat idf( kw, idcurframe);
+									femodel->get<Frame>( Frame::getIdfromIdFormat( idf))->setName( curname);
+									if (locid.size() == loc.size()) {
+										++itid;
+									}
+								}
+							}
 						}
 					}
+
+
+					else if (ito->m_object == "Frame3points") {
+						for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
+							if (*itm =="setFrameId") {
+								Frame* curframe;
+								set<string> curinput = ito->m_method_input.at(*itm) ;
+								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
+								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+									Id gid = (*itv)->get<Id>(0);
+									Id id = Frame::getIdfromIdFormat( IdFormat(kw, gid)) ;
+									if (!femodel->idExist<Frame>( id)) {								
+										curframe=new Frame( );
+										curframe->setId( id);
+										femodel->set( curframe);
+									}
+								}
+							}
+							else if (*itm =="setOrigin") {
+								set<string> curinput = ito->m_method_input.at(*itm) ;
+								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
+								vector<VarBase*> locid = localvar.getVar( *ito->m_method_input.at("setFrameId").begin());
+								vector<VarBase*>::const_iterator itid=locid.begin();
+								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+									// get idvendor of current frame
+									Id idcurframe = (*itid)->get<Id>(0);
+									// get of coord that is defined a sorigin
+									vector<double> coord = (*itv)->get<double>();
+									// create id for origin node to be created
+									Id idorg=Node::getIdfromIdFormat( IdFormat("NotModelNode",femodel->getNodes().getMaxId()+1));
+									//add node for origin
+									Node* ndorg=new Node(idorg,coord[0],coord[1],coord[2]);
+									femodel->set( ndorg);
+									// set  frame origin
+									IdFormat idf( kw, idcurframe);
+									femodel->get<Frame>( Frame::getIdfromIdFormat( idf))->setOrigin( idorg);
+									if (locid.size() == loc.size())
+										++itid;
+								}
+							}
+							else if (*itm =="setFirstAxis") {
+								set<string> curinput = ito->m_method_input.at(*itm) ;
+								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
+								vector<VarBase*> locid = localvar.getVar( *ito->m_method_input.at("setFrameId").begin());
+								vector<VarBase*>::const_iterator itid=locid.begin();
+								// get direction
+								//vector<VarBase*> locdirection = localvar.getVar( *ito->m_method_input.at("setFirstDirection").begin());
+								//vector<VarBase*>::const_iterator itidirection=locdirection.begin();
+								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+									// get idvendor of current frame
+									Id idcurframe = (*itid)->get<Id>(0);
+									// get of coord that is defined a first 
+									vector<double> coord = (*itv)->get<double>();
+									// create id for first node to be created
+									Id idfirst=Node::getIdfromIdFormat( IdFormat("NotModelNode",femodel->getNodes().getMaxId()+1));
+									//add node for first
+									Node* ndfirst=new Node(idfirst,coord[0],coord[1],coord[2]);
+									femodel->set( ndfirst);
+									// direction
+									string strdirection = *ito->m_method_input.at("setFirstDirection").begin();
+									std::transform(strdirection.begin(), strdirection.end(), strdirection.begin(), ::tolower);
+									Frame::AxisName direction;
+									if (strdirection=="x")
+										direction=Frame::AxisName::X;
+									else if (strdirection=="y")
+										direction=Frame::AxisName::Y;
+									else if (strdirection=="z")
+										direction=Frame::AxisName::Z;
+									// set  frame origin
+									IdFormat idf( kw, idcurframe);
+									femodel->get<Frame>( Frame::getIdfromIdFormat( idf))->setFirstDirection( idfirst, direction);
+									if (locid.size() == loc.size()) {
+										++itid;
+										//++itidirection;
+									}
+								}
+							}
+
+
+
+
+							else if (*itm =="setPlane") {
+								set<string> curinput = ito->m_method_input.at(*itm) ;
+								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
+								vector<VarBase*> locid = localvar.getVar( *ito->m_method_input.at("setFrameId").begin());
+								vector<VarBase*>::const_iterator itid=locid.begin();
+								// get direction
+								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+									// get idvendor of current frame
+									Id idcurframe = (*itid)->get<Id>(0);
+									// get of coord that is defined a first 
+									vector<double> coord = (*itv)->get<double>();
+									// create id for first node to be created
+									Id idfirst=Node::getIdfromIdFormat( IdFormat("NotModelNode",femodel->getNodes().getMaxId()+1));
+									//add node for first
+									Node* ndfirst=new Node(idfirst,coord[0],coord[1],coord[2]);
+									femodel->set( ndfirst);
+									// direction
+									string strdirection = *ito->m_method_input.at("setSecondDirection").begin();
+									std::transform(strdirection.begin(), strdirection.end(), strdirection.begin(), ::tolower);
+									Frame::AxisName direction;
+									if (strdirection=="x")
+										direction=Frame::AxisName::X;
+									else if (strdirection=="y")
+										direction=Frame::AxisName::Y;
+									else if (strdirection=="z")
+										direction=Frame::AxisName::Z;
+									// set  frame origin
+									IdFormat idf( kw, idcurframe);
+									femodel->get<Frame>( Frame::getIdfromIdFormat( idf))->setSecondDirection( idfirst, direction);
+									if (locid.size() == loc.size()) {
+										++itid;
+										//++itidirection;
+									}
+								}
+							}
+							else if (*itm =="setFrameName") {
+								set<string> curinput = ito->m_method_input.at(*itm) ;
+								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
+								vector<VarBase*> locid = localvar.getVar( *ito->m_method_input.at("setFrameId").begin());
+								vector<VarBase*>::const_iterator itid=locid.begin();
+								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+									string curname=(*itv)->get<string>(0);
+									// get idvendor of current frame
+									Id idcurframe = (*itid)->get<Id>(0);
+									IdFormat idf( kw, idcurframe);
+									femodel->get<Frame>( Frame::getIdfromIdFormat( idf))->setName( curname);
+									if (locid.size() == loc.size()) {
+										++itid;
+									}
+								}
+							}
+						}
+					}
+
+
 
 
 
