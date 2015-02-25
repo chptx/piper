@@ -5,7 +5,7 @@
 #include <set>
 
 
-#include "MeshComponent.h"
+#include "MeshComponentIdName.h"
 #include "MeshComponentContainer.h"
 #include "MathHelper.h"
 #include "Node.h"
@@ -20,7 +20,7 @@ namespace piper {
 		*
 		* @author Erwan Jolivet @date 2015
 		*/
-		class Frame : public MeshComponent< VId>, public IdGenerator<Frame> {
+		class Frame : public MeshComponentIdName< VId>, public IdGenerator<Frame> {
 		public :
 
 			enum AxisName {
