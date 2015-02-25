@@ -13,11 +13,6 @@ endif()
 set(SOFA_BUILD /local/usr/build/sofa-qt5-release)
 link_directories(${SOFA_BUILD}/lib ${SOFA_BUILD}/extlibs/newmat ${SOFA_BUILD}/extlibs/miniFlowVR)
 
-# C++11 for unix
-if(NOT MSVC)
-    add_definitions(-std=gnu++11)
-endif()
-
 
 set(CMAKE_AUTOMOC ON)
 
