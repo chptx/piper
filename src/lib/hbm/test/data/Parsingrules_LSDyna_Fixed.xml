@@ -21,6 +21,7 @@
 			<componentGElement2D>*SET_SHELL_LIST_TITLE</componentGElement2D>
 			<componentGElement3D>*SET_SOLID_TITLE</componentGElement3D>
 			<componentGGroup>*SET_PART_LIST_TITLE</componentGGroup>
+			<componentJoint>*CONSTRAINED_JOINT_SPHERICAL_ID *CONSTRAINED_JOINT_REVOLUTE_ID</componentJoint>
 		</component>
 		<elementOrdering>
 			<penta>1 2 5 3 4 6</penta>
@@ -49,11 +50,22 @@
 			<keyword>*SET_NODE_LIST_TITLE</keyword>
 			<id>10002</id>
 		</landmarks>
+		<!-- JOINT -->
+		<joint name="Joint_1">
+			<keyword>*CONSTRAINED_JOINT_SPHERICAL_ID</keyword>
+			<entity_1>Entity_1</entity_1>
+			<entity_2>Entity_2</entity_2>		
+		</joint>
+		<joint name="Joint_2">
+			<keyword>*CONSTRAINED_JOINT_REVOLUTE_ID</keyword>
+			<entity_1>Entity_1</entity_1>
+			<entity_2>Entity_5_Auto</entity_2>		
+		</joint>
 	</association>
 
 
 	<!-- ***************************************************************************************************** -->
-	<!-- Rule to parse card -->
+	<!-- Rule to parse card INCLUDE -->
 	<!-- ***************************************************************************************************** -->
 	<parse> <!-- create an object -->
 		<keyword>*INCLUDE</keyword>
@@ -69,6 +81,8 @@
 
 
 
+	<!-- ***************************************************************************************************** -->
+	<!-- Rule to parse card for MESH -->
 	<!-- ***************************************************************************************************** -->
 	<parse> 
 		<keyword>*NODE</keyword>
@@ -193,8 +207,12 @@
 			</Group>
 		</rule>
 	</parse>
+	
+	
+	
 	<!-- ***************************************************************************************************** -->
-	<parse>
+	<!-- Rule to parse card for Groups -->
+	<!-- ***************************************************************************************************** -->	<parse>
 		<keyword>*SET_PART_LIST_TITLE</keyword>
 		<LinkId>GroupCompId</LinkId>
 		<AutoLink>GroupName</AutoLink>
@@ -342,6 +360,8 @@
 	</parse>
 
 	<!-- ***************************************************************************************************** -->
+	<!-- Rule to parse card for Frames -->
+	<!-- ***************************************************************************************************** -->
 	<parse> 
 		<keyword>*DEFINE_COORDINATE_NODES</keyword>
 		<LinkId>GroupId</LinkId>
@@ -392,4 +412,44 @@
 			</Frame> 
 		</rule>
 	</parse>
+	
+	
+	<!-- ***************************************************************************************************** -->
+	<!-- Rule to parse card for Joint -->
+	<!-- ***************************************************************************************************** -->
+	<parse> 
+		<keyword>*CONSTRAINED_JOINT_SPHERICAL_ID</keyword>
+		<LinkId>JointId</LinkId>
+		<rule>
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="UIpos" length="10" offset="0" repeat="1">JointId</ParseLine>
+			</ParsingRule>
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="UIpos" length="10" offset="0" repeat="1">JointCenter</ParseLine>
+			</ParsingRule>	
+ 			<Joint type="spherical"> 
+				<setJointId>JointId</setJointId>
+				<addNode>JointCenter</addNode>
+			</Joint>
+		</rule>
+	</parse>
+	
+	<parse> 
+		<keyword>*CONSTRAINED_JOINT_REVOLUTE_ID</keyword>
+		<LinkId>JointId</LinkId>
+		<rule>
+			<ParsingRule offsetline="1" number="1">
+				<ParseLine format="UIpos" length="10" offset="0" repeat="1">JointId</ParseLine>
+			</ParsingRule>
+			<ParsingRule offsetline="1" number="2">
+				<ParseLine format="UIpos" length="10" offset="0" repeat="1">JointAxis1</ParseLine>
+				<ParseLine format="UIpos" length="10" offset="10" repeat="1">JointAxis2</ParseLine>
+			</ParsingRule>	
+ 			<Joint type="revolute"> 
+				<setJointId>JointId</setJointId>
+				<addNode>JointAxis1 JointAxis2</addNode>
+			</Joint> 
+		</rule>
+	</parse>	
+	
 </parsing>

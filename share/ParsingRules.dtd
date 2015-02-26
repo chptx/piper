@@ -12,7 +12,7 @@
 <!-- ************************************* -->
 <!ELEMENT mesh (component,elementOrdering?)>
 <!ELEMENT component (componentNode,componentElement1D?,componentElement2D?,componentElement3D?,componentFrame?,
-componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,componentGGroup?)>
+componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,componentGGroup?,componentJoint?)>
 <!ELEMENT componentNode (#PCDATA)>
 <!ELEMENT componentElement1D (#PCDATA)>
 <!ELEMENT componentElement2D (#PCDATA)>
@@ -23,6 +23,7 @@ componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,c
 <!ELEMENT componentGElement2D (#PCDATA)>
 <!ELEMENT componentGElement3D (#PCDATA)>
 <!ELEMENT componentGGroup (#PCDATA)>
+<!ELEMENT componentJoint (#PCDATA)>
 
 <!ELEMENT elementOrdering (hexa?,penta?,pyra?,tetra?,quad?,tri?)>
 <!ELEMENT hexa (#PCDATA)>
@@ -45,15 +46,18 @@ componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,c
 <!-- ************************************* -->
 <!-- association -->
 <!-- ************************************* -->
-<!ELEMENT association (entity*,landmarks*)>
+<!ELEMENT association (entity*,landmarks*,joint*)>
 <!ELEMENT entity (keyword,id?)>
 <!ATTLIST entity name CDATA #REQUIRED>
 <!ELEMENT landmarks (keyword,id?)>
 <!ATTLIST landmarks name CDATA #REQUIRED>
 <!ATTLIST landmarks type (point|sphere|barycenter) #REQUIRED>
+<!ELEMENT joint (keyword,entity_1,entity_2)>
+<!ATTLIST joint name CDATA #REQUIRED>
 <!ELEMENT keyword (#PCDATA)>
 <!ELEMENT id (#PCDATA)>
-
+<!ELEMENT entity_1 (#PCDATA)>
+<!ELEMENT entity_2 (#PCDATA)>
 
 <!-- ************************************* -->
 <!-- OBJECT -->
@@ -111,8 +115,16 @@ componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,c
 <!ELEMENT setSecondDirection (#PCDATA)>
 <!ELEMENT setPlane (#PCDATA)>
 
+<!-- OBJECT Joint -->
+<!ENTITY % typeJoint 'type (spherical|revolute) #REQUIRED'>
+<!ENTITY % MethodeJoint '(setJointId,addNode+)'>
+<!ELEMENT Joint (%MethodeJoint;)>
+<!ATTLIST Joint %typeJoint;>
+<!ELEMENT setJointId (#PCDATA)>
+<!ELEMENT addNode (#PCDATA)>
+
 <!-- ObjectCreator -->
-<!ENTITY % ObjectCreator '(ObjectModelFile*|Node*|Element3D*|Element2D*|Element1D*|Group*|Frame*)*'>
+<!ENTITY % ObjectCreator '(ObjectModelFile*|Node*|Element3D*|Element2D*|Element1D*|Group*|Frame*|Joint*)*'>
 
 
 

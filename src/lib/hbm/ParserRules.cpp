@@ -113,7 +113,7 @@ namespace piper {
 			}
 
 			void AssociationLandmarks::fillMetadata( Metadata& metadata, FEModel* femodel) {
-				
+
 				// landmarks are group of nodes
 				if (meshcomp!=Parser::MESHCOMP::GNODE) {
 					cerr<< "Invalid mesh componenent for lanfmark :" << name << ". Landmark is a group of node" << endl;
@@ -223,6 +223,10 @@ namespace piper {
 						else if (cur == "componentGGroup") {
 							parseNames(setkw, element);
 							meshcomp[MESHCOMP::GGROUP] = setkw;
+						}
+						else if (cur == "componentJoint") {
+							parseNames(setkw, element);
+							meshcomp[MESHCOMP::JOINT] = setkw;
 						}
 						element = element->NextSiblingElement();
 					}
@@ -350,6 +354,7 @@ namespace piper {
 					keywordlist.insert(meshcomp[MESHCOMP::GELEMENT3D].begin(), meshcomp[MESHCOMP::GELEMENT3D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::GGROUP].begin(), meshcomp[MESHCOMP::GGROUP].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::FRAME].begin(), meshcomp[MESHCOMP::FRAME].end()); 
+					keywordlist.insert(meshcomp[MESHCOMP::JOINT].begin(), meshcomp[MESHCOMP::JOINT].end()); 
 				}
 
 				//check if rules exist for all keywords to parse
@@ -380,7 +385,7 @@ namespace piper {
 					spykw = getnextkeyword(); //ok, we are at keyword with rule parsing and a request
 					// 
 					if (spykw) { // apply the rule for this keyword
-						if (m_curkw=="*DEFINE_COORDINATE_SYSTEM_TITLE")
+						if (m_curkw=="*CONSTRAINED_JOINT_SPHERICAL_ID")
 							int a = 1;
 						vector<string> curincfile = m_keywordrules[m_curkw].applyRules( this, femodel);
 						if (curincfile.size()>0) {
@@ -567,11 +572,61 @@ namespace piper {
 							}
 						}
 					}
+					else if ((ito->m_object == "Joint_spherical") || (ito->m_object == "Joint_revolute")) {					
+						for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
+							if (*itm =="setJointId") {
+								Joint* curjoint=nullptr;
+								set<string> curinput = ito->m_method_input.at(*itm) ;
+								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
+								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+									Id nid = (*itv)->get<Id>(0);
+									Id id = Joint::getIdfromIdFormat( IdFormat(kw, nid)) ;
+									if (!femodel->idExist<Joint>( id)) {								
+										curjoint=new Joint( );
+										curjoint->setId( id);
+										if (ito->m_object == "Joint_spherical")
+											curjoint->setJointType( "spherical");
+										else if (ito->m_object == "Joint_revolute")
+											curjoint->setJointType( "revolute");
+										femodel->set( curjoint);
+									}
+								}
 
+							}
+							else if (*itm =="addNode") {
+								set<string> curinput = ito->m_method_input.at(*itm) ;
+								vector<VarBase*> loc;
+								for (set<string>::const_iterator itloc=curinput.begin(); itloc!=curinput.end(); ++itloc) {
+									vector<VarBase*> curloc=localvar.getVar( *itloc);	
+									loc.insert( loc.end(), curloc.begin(), curloc.end() );
+								}
+								vector<VarBase*> locid = localvar.getVar( *ito->m_method_input.at("setJointId").begin());
+								vector<VarBase*>::const_iterator itid=locid.begin();
+								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+									vector<Id> addid = (*itv)->get<Id>();
+									Id id = (*itid)->get<Id>(0);
+									Id idfe;
+									set<string> kwsource=p->meshcomp[Parser::MESHCOMP::NODE];
+									for (vector<Id>::const_iterator iti=addid.begin(); iti!=addid.end(); ++iti) {
+										for(set<string>::const_iterator it=kwsource.begin(); it!=kwsource.end(); ++it) {
+											if (Node::isRegisteredIdFormat(IdFormat(*it, *iti))) {
+												idfe=Node::getIdfromIdFormat( IdFormat(*it, *iti));
+												break;
+											}
+										}
+										IdFormat idf( kw, id);
+										femodel->get<Joint>( Joint::getIdfromIdFormat( idf))->addNodeDef( idfe);
+									}
+									if (locid.size() == loc.size())
+										++itid;
+								}
+							}
+						}
+					}
 					else if (ito->m_object == "Node") {					
 						for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
 							if (*itm =="setNodeId") {
-								Node* curnode;
+								Node* curnode=nullptr;
 								set<string> curinput = ito->m_method_input.at(*itm) ;
 								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
 								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
@@ -605,7 +660,7 @@ namespace piper {
 					else if (ito->m_object == "GroupNode") {					
 						for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {						
 							if (*itm =="setGroupId") {
-								GroupNode* curgroup;
+								GroupNode* curgroup=nullptr;
 								set<string> curinput = ito->m_method_input.at(*itm) ;
 								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
 								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
@@ -655,7 +710,7 @@ namespace piper {
 					else if (ito->m_object == "Element3D") {
 						for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
 							if (*itm =="setElemId") {							
-								Element3D* curelem;
+								Element3D* curelem=nullptr;
 								set<string> curinput = ito->m_method_input.at(*itm) ;
 								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
 								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
@@ -696,7 +751,7 @@ namespace piper {
 					else if (ito->m_object == "Element2D") {
 						for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
 							if (*itm =="setElemId") {
-								Element2D* curelem;
+								Element2D* curelem=nullptr;
 								set<string> curinput = ito->m_method_input.at(*itm) ;
 								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
 								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
@@ -737,7 +792,7 @@ namespace piper {
 					else if (ito->m_object == "Element1D") {
 						for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
 							if (*itm =="setElemId") {
-								Element1D* curelem;
+								Element1D* curelem=nullptr;
 								set<string> curinput = ito->m_method_input.at(*itm) ;
 								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
 								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
@@ -777,7 +832,7 @@ namespace piper {
 					else if (ito->m_object == "GroupElements1D") {					
 						for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
 							if (*itm =="setGroupId") {
-								GroupElements1D* curgroup;
+								GroupElements1D* curgroup=nullptr;
 								set<string> curinput = ito->m_method_input.at(*itm) ;
 								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
 								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
@@ -826,7 +881,7 @@ namespace piper {
 					else if (ito->m_object == "GroupElements2D") {
 						for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
 							if (*itm =="setGroupId") {
-								GroupElements2D* curgroup;
+								GroupElements2D* curgroup=nullptr;
 								set<string> curinput = ito->m_method_input.at(*itm) ;
 								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
 								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
@@ -874,7 +929,7 @@ namespace piper {
 					else if (ito->m_object == "GroupElements3D") {
 						for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
 							if (*itm =="setGroupId") {
-								GroupElements3D* curgroup;
+								GroupElements3D* curgroup=nullptr;
 								set<string> curinput = ito->m_method_input.at(*itm) ;
 								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
 								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
@@ -923,7 +978,7 @@ namespace piper {
 					else if (ito->m_object == "GroupGroups") {
 						for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
 							if (*itm =="setGroupId") {
-								GroupGroups* curgroup;
+								GroupGroups* curgroup=nullptr;
 								set<string> curinput = ito->m_method_input.at(*itm) ;
 								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
 								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
@@ -973,7 +1028,7 @@ namespace piper {
 					else if (ito->m_object == "Frame3nodes") {
 						for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
 							if (*itm =="setFrameId") {
-								Frame* curframe;
+								Frame* curframe=nullptr;
 								set<string> curinput = ito->m_method_input.at(*itm) ;
 								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
 								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
@@ -1136,7 +1191,7 @@ namespace piper {
 					else if (ito->m_object == "Frame3points") {
 						for (vector<string>::const_iterator itm=ito->m_method_order.begin(); itm!=ito->m_method_order.end(); ++itm) {
 							if (*itm =="setFrameId") {
-								Frame* curframe;
+								Frame* curframe=nullptr;
 								set<string> curinput = ito->m_method_input.at(*itm) ;
 								vector<VarBase*> loc = localvar.getVar( *curinput.begin());
 								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
@@ -1295,6 +1350,7 @@ namespace piper {
 
 
 
+
 				}
 				return incfile;
 			}
@@ -1383,6 +1439,12 @@ namespace piper {
 								object =  "Frame3nodes";
 							else if (element->Attribute("type","3points"))
 								object =  "Frame3points";
+						}
+						else if (cur == "Joint") {
+							if (element->Attribute("type","spherical"))
+								object =  "Joint_spherical";
+							else if (element->Attribute("type","revolute"))
+								object =  "Joint_revolute";
 						}
 						else
 							object = cur;

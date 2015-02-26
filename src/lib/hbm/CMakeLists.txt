@@ -37,6 +37,7 @@ set(HEADER_FILES
 	ParserRules.inl
 	MathHelper.h
 	Frame.h
+	Joint.h
 )
 
 set(SOURCE_FILES
@@ -60,6 +61,7 @@ set(SOURCE_FILES
 	ParserRules.cpp
 	MathHelper.cpp
 	Frame.cpp
+	Joint.cpp
 )
 
 add_library(hbm ${HEADER_FILES} ${SOURCE_FILES})
