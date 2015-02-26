@@ -90,6 +90,7 @@ namespace piper {
 
 				std::vector<VarBase*> getVar( const std::string varname);
 				void setVar( const std::string varname, VarBase* value);
+				bool varExist( const std::string& key) const;
 				void clear();
 			private:
 				std::map<std::string, std::vector<VarBase*>> map_var;

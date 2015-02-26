@@ -959,8 +959,14 @@ namespace piper {
 								vector<VarBase*> locid = localvar.getVar( *ito->m_method_input.at("setFrameId").begin());
 								vector<VarBase*>::const_iterator itid=locid.begin();
 								// get direction
-								vector<VarBase*> locdirection = localvar.getVar( *ito->m_method_input.at("setFirstDirection").begin());
-								vector<VarBase*>::const_iterator itidirection=locdirection.begin();
+								bool spylocal=false;
+								vector<VarBase*> locdirection;
+								vector<VarBase*>::const_iterator itidirection;
+								if (  localvar.varExist( *ito->m_method_input.at("setFirstDirection").begin())) {
+									spylocal=true;
+									locdirection = localvar.getVar( *ito->m_method_input.at("setFirstDirection").begin());
+									itidirection=locdirection.begin();
+								}
 								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
 									// get idvendor of current frame
 									Id idcurframe = (*itid)->get<Id>(0);
@@ -975,7 +981,11 @@ namespace piper {
 											break;
 										}
 									}
-									string strdirection = (*itidirection)->get<string>(0);
+									string strdirection;
+									if (spylocal)
+										strdirection = (*itidirection)->get<string>(0);
+									else
+										strdirection = *ito->m_method_input.at("setFirstDirection").begin();
 									std::transform(strdirection.begin(), strdirection.end(), strdirection.begin(), ::tolower);
 									Frame::AxisName direction;
 									if (strdirection=="x")
@@ -988,7 +998,8 @@ namespace piper {
 									femodel->get<Frame>( Frame::getIdfromIdFormat( idf))->setFirstDirection( idforg, direction);
 									if (locid.size() == loc.size()) {
 										++itid;
-										++itidirection;
+										if (spylocal)
+											++itidirection;
 									}
 								}
 							}
@@ -998,8 +1009,14 @@ namespace piper {
 								vector<VarBase*> locid = localvar.getVar( *ito->m_method_input.at("setFrameId").begin());
 								vector<VarBase*>::const_iterator itid=locid.begin();
 								// get direction
-								//vector<VarBase*> locdirection = localvar.getVar( *ito->m_method_input.at("setSecondDirection").begin());
-								//vector<VarBase*>::const_iterator itidirection=locdirection.begin();
+								bool spylocal=false;
+								vector<VarBase*> locdirection;
+								vector<VarBase*>::const_iterator itidirection;
+								if (  localvar.varExist( *ito->m_method_input.at("setSecondDirection").begin())) {
+									spylocal=true;
+									locdirection = localvar.getVar( *ito->m_method_input.at("setSecondDirection").begin());
+									itidirection=locdirection.begin();
+								}
 								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
 									// get idvendor of current frame
 									Id idcurframe = (*itid)->get<Id>(0);
@@ -1015,7 +1032,11 @@ namespace piper {
 										}
 									}
 									//get plane definition 
-									string strdirection = *ito->m_method_input.at("setSecondDirection").begin();
+									string strdirection;
+									if (spylocal)
+										strdirection = (*itidirection)->get<string>(0);
+									else
+										strdirection = *ito->m_method_input.at("setSecondDirection").begin();
 									std::transform(strdirection.begin(), strdirection.end(), strdirection.begin(), ::tolower);
 									Frame::AxisName seconddirection;
 									if (strdirection=="x")
@@ -1029,7 +1050,8 @@ namespace piper {
 									femodel->get<Frame>( Frame::getIdfromIdFormat( idf))->setSecondDirection( idforg, seconddirection);
 									if (locid.size() == loc.size()) {
 										++itid;
-										//++itidirection;
+										if (spylocal)
+											++itidirection;
 									}
 								}
 							}
@@ -1097,8 +1119,14 @@ namespace piper {
 								vector<VarBase*> locid = localvar.getVar( *ito->m_method_input.at("setFrameId").begin());
 								vector<VarBase*>::const_iterator itid=locid.begin();
 								// get direction
-								//vector<VarBase*> locdirection = localvar.getVar( *ito->m_method_input.at("setFirstDirection").begin());
-								//vector<VarBase*>::const_iterator itidirection=locdirection.begin();
+								bool spylocal=false;
+								vector<VarBase*> locdirection;
+								vector<VarBase*>::const_iterator itidirection;
+								if (  localvar.varExist( *ito->m_method_input.at("setFirstDirection").begin())) {
+									spylocal=true;
+									locdirection = localvar.getVar( *ito->m_method_input.at("setFirstDirection").begin());
+									itidirection=locdirection.begin();
+								}
 								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
 									// get idvendor of current frame
 									Id idcurframe = (*itid)->get<Id>(0);
@@ -1110,7 +1138,11 @@ namespace piper {
 									Node* ndfirst=new Node(idfirst,coord[0],coord[1],coord[2]);
 									femodel->set( ndfirst);
 									// direction
-									string strdirection = *ito->m_method_input.at("setFirstDirection").begin();
+									string strdirection;
+									if (spylocal)
+										strdirection = (*itidirection)->get<string>(0);
+									else
+										strdirection = *ito->m_method_input.at("setFirstDirection").begin();
 									std::transform(strdirection.begin(), strdirection.end(), strdirection.begin(), ::tolower);
 									Frame::AxisName direction;
 									if (strdirection=="x")
@@ -1124,7 +1156,8 @@ namespace piper {
 									femodel->get<Frame>( Frame::getIdfromIdFormat( idf))->setFirstDirection( idfirst, direction);
 									if (locid.size() == loc.size()) {
 										++itid;
-										//++itidirection;
+										if (spylocal)
+											++itidirection;
 									}
 								}
 							}
@@ -1138,6 +1171,14 @@ namespace piper {
 								vector<VarBase*> locid = localvar.getVar( *ito->m_method_input.at("setFrameId").begin());
 								vector<VarBase*>::const_iterator itid=locid.begin();
 								// get direction
+								bool spylocal=false;
+								vector<VarBase*> locdirection;
+								vector<VarBase*>::const_iterator itidirection;
+								if (  localvar.varExist( *ito->m_method_input.at("setSecondDirection").begin())) {
+									spylocal=true;
+									locdirection = localvar.getVar( *ito->m_method_input.at("setSecondDirection").begin());
+									itidirection=locdirection.begin();
+								}
 								for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
 									// get idvendor of current frame
 									Id idcurframe = (*itid)->get<Id>(0);
@@ -1149,7 +1190,12 @@ namespace piper {
 									Node* ndfirst=new Node(idfirst,coord[0],coord[1],coord[2]);
 									femodel->set( ndfirst);
 									// direction
-									string strdirection = *ito->m_method_input.at("setSecondDirection").begin();
+									//get plane definition 
+									string strdirection;
+									if (spylocal)
+										strdirection = (*itidirection)->get<string>(0);
+									else
+										strdirection = *ito->m_method_input.at("setSecondDirection").begin();
 									std::transform(strdirection.begin(), strdirection.end(), strdirection.begin(), ::tolower);
 									Frame::AxisName direction;
 									if (strdirection=="x")
@@ -1163,7 +1209,8 @@ namespace piper {
 									femodel->get<Frame>( Frame::getIdfromIdFormat( idf))->setSecondDirection( idfirst, direction);
 									if (locid.size() == loc.size()) {
 										++itid;
-										//++itidirection;
+										if (spylocal)
+											++itidirection;
 									}
 								}
 							}
@@ -1468,6 +1515,13 @@ namespace piper {
 					map_var[varname]=v;
 				}
 				map_var[varname].push_back( value);
+			}
+
+			bool vectorVar::varExist( const std::string& key) const {
+				if (map_var.find( key) == map_var.end()) 
+					return false;
+				else
+					return true;
 			}
 
 			void vectorVar::clear() {

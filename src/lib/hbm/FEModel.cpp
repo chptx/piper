@@ -34,15 +34,7 @@ namespace piper {
 
 		FEModel::~FEModel() {
 			FactoryCard::clear( );
-			m_gnodes.clear();
-			m_gelem3d.clear();
-			m_gelem2d.clear();
-			m_gelem1d.clear();
-			m_ggroup.clear();
-			m_nodes.clear();
-			m_elem3D.clear();
-			m_elem2D.clear();
-			m_elem1D.clear();
+			clear();
 		}
 
 		vector< Id> FEModel::getListNid() const {
@@ -198,6 +190,7 @@ namespace piper {
 			m_elem1D.clear();
 			m_elem2D.clear();
 			m_elem3D.clear();
+			m_frames.clear();
 		}
 
 		void FEModel::readMesh(FE_FORMAT format, const string filename, bool whole) {
