@@ -233,4 +233,10 @@ $#      xp        yp        zp
  20.000000     0.000     0.000
 *ELEMENT_DISCRETE
      123      45 704846917019074       0       0       0       0       0       2
+*CONSTRAINED_JOINT_SPHERICAL_ID
+   5200001                                                                      
+   7020603   7048794         0         0         0         0        0.        0.
+*CONSTRAINED_JOINT_REVOLUTE_ID
+   1512030                                                                      
+   7048792   7048468   7048758   7048433         0         0        0.        0.   
 *END
