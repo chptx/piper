@@ -24,6 +24,7 @@ private:
     //TODOThomasD : reflechir egalement si les ctrlpt sont des matrixXd ou des node hbm (copie memoire ou pas vs question d'alignement)
     std::shared_ptr<MatrixXd>  _destCtrlPt, _srcCtrlPt, _srcMesh, _destMesh;
     std::shared_ptr<MatrixXd>  _systemMat, _solutionMat; //TODOThomasD : voir comment eviter d'avoir plusieurs copie memoire du meme jeu de points (eigen mat * 2 pour ctrlPt, hbm..)
+    std::shared_ptr<ArrayXd> _ctrlPtWeightArray;
     MatrixXd _systDestCtrlPt;
     // SparseMatrix<double> systemMatSparse;
     // SparseLU<SparseMatrix<double> > solverSparseLU;
@@ -49,6 +50,7 @@ private:
 
 public:
     KrigingDeformation (std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt);
+    KrigingDeformation (std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, std::shared_ptr< ArrayXd > ctrlPtWeight);
     //~KrigingDeformation()
 
     bool FillSystemMatrixDense();
@@ -69,6 +71,9 @@ public:
 
     void SetSolverType(SolverType solverType);
     SolverType GetSolverType();
+
+    void setCtrlPtWeight(std::shared_ptr<ArrayXd> ctrlPtWeight);
+    std::shared_ptr<const ArrayXd> getCtrlPtWeight();
 
 //    void SetMatrixType(MatrixType matrixType);
  //   MatrixType GetMatrixType();

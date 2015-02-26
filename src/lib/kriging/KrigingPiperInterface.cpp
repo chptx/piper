@@ -20,6 +20,7 @@ KrigingPiperInterface::KrigingPiperInterface():krigingDeformer(nullptr)
     destCtrlPt = std::make_shared<MatrixXd>();
     srcMesh = std::make_shared<MatrixXd>();
     destMesh = std::make_shared<MatrixXd>();
+    ctrlPtWeight = std::make_shared<ArrayXd>();
 }
 
 KrigingPiperInterface::~KrigingPiperInterface()
@@ -28,6 +29,7 @@ KrigingPiperInterface::~KrigingPiperInterface()
     destCtrlPt->resize(0,0);
     srcMesh->resize(0,0);
     destMesh->resize(0,0); 
+    ctrlPtWeight->resize(0);
 }
 
 void KrigingPiperInterface::testWithRandomValues(int nbCtrlPt, int nbDim)
@@ -48,26 +50,35 @@ void KrigingPiperInterface::testWithRandomValues(int nbCtrlPt, int nbDim)
     compute();
 }
 
-void KrigingPiperInterface::setControlPoints(std::vector<Nodecoord> const& piperSrcCtrlPt, std::vector<Nodecoord> const& piperTargetCtrlPt)
+void KrigingPiperInterface::setControlPoints(std::vector<Nodecoord> const& piperSrcCtrlPt, std::vector<Nodecoord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight)
 {
     try{
         if(piperSrcCtrlPt.size()!=0 && piperTargetCtrlPt.size()!=0 ){
             srcCtrlPt->resize(piperSrcCtrlPt.size(),3);
             destCtrlPt->resize(piperTargetCtrlPt.size(),3);
+            if(piperCtrlPtWeight.size()!=0)
+                ctrlPtWeight->resize(piperCtrlPtWeight.size());
 
             #pragma omp parallel
-            #pragma omp for schedule(dynamic)
-            for(int i = 0 ; i < piperSrcCtrlPt.size() ; ++i){
-                (*srcCtrlPt)(i,0) = piperSrcCtrlPt[i].getX();
-                (*srcCtrlPt)(i,1) = piperSrcCtrlPt[i].getY();
-                (*srcCtrlPt)(i,2) = piperSrcCtrlPt[i].getZ();
+            {
+                #pragma omp for schedule(dynamic)
+                for(int i = 0 ; i < piperSrcCtrlPt.size() ; ++i){
+                    (*srcCtrlPt)(i,0) = piperSrcCtrlPt[i].getX();
+                    (*srcCtrlPt)(i,1) = piperSrcCtrlPt[i].getY();
+                    (*srcCtrlPt)(i,2) = piperSrcCtrlPt[i].getZ();
+                }
+                #pragma omp for schedule(dynamic)
+                for(int i = 0; i < piperTargetCtrlPt.size() ; ++i){
+                    (*destCtrlPt)(i,0) = piperTargetCtrlPt[i].getX();
+                    (*destCtrlPt)(i,1) = piperTargetCtrlPt[i].getY();
+                    (*destCtrlPt)(i,2) = piperTargetCtrlPt[i].getZ();
+                }
+                #pragma omp for schedule(dynamic)
+                for(int i = 0; i < piperCtrlPtWeight.size() ; ++i){
+                    (*ctrlPtWeight)(i) = piperCtrlPtWeight[i];
+                }                
             }
-            #pragma omp for schedule(dynamic)
-            for(int i = 0; i < piperTargetCtrlPt.size() ; ++i){
-                (*destCtrlPt)(i,0) = piperTargetCtrlPt[i].getX();
-                (*destCtrlPt)(i,1) = piperTargetCtrlPt[i].getY();
-                (*destCtrlPt)(i,2) = piperTargetCtrlPt[i].getZ();
-            }
+
         }
 
     }
@@ -79,6 +90,35 @@ void KrigingPiperInterface::setControlPoints(std::vector<Nodecoord> const& piper
     
 }
 
+void KrigingPiperInterface::setControlPointsWeight(std::vector<double> const& piperCtrlPtWeight)
+{
+    try{
+        if(piperCtrlPtWeight.size()!=0){
+            ctrlPtWeight->resize(piperCtrlPtWeight.size());
+
+            #pragma omp parallel
+            {
+                #pragma omp for schedule(dynamic)
+                for(int i = 0; i < piperCtrlPtWeight.size() ; ++i){
+                    (*ctrlPtWeight)(i) = piperCtrlPtWeight[i];
+                }                
+            }
+
+        }
+
+    }
+    catch(std::bad_alloc e)
+    {
+            std::string msg("Bad Alloc creating ctrlPtWeights in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
+            throw std::exception(msg.c_str());
+    }
+
+    if(krigingDeformer != nullptr)
+    {
+        krigingDeformer->setCtrlPtWeight(ctrlPtWeight);
+    }
+
+}
 
 void KrigingPiperInterface::compute()
 {
@@ -88,7 +128,10 @@ void KrigingPiperInterface::compute()
     }
     try
     {
-        krigingDeformer.reset(new KrigingDeformation(srcCtrlPt,destCtrlPt));
+        if(ctrlPtWeight->size()==0)
+            krigingDeformer.reset(new KrigingDeformation(srcCtrlPt,destCtrlPt));
+        else
+            krigingDeformer.reset(new KrigingDeformation(srcCtrlPt,destCtrlPt,ctrlPtWeight));
         //krigingDeformer->SetSolverType(KrigingDeformation::partialPivLU);
         krigingDeformer->FillSystemMatrixDense();
         krigingDeformer->SolveSystemMatrixDense();
@@ -98,12 +141,31 @@ void KrigingPiperInterface::compute()
     }
 }
 
+void KrigingPiperInterface::reCompute()
+{
+    try
+    {
+        if(!krigingDeformer->SolveSystemMatrixDense())
+        {        
+            std::string msg("Error, run compute first - system not initialised."+std::string(__func__)+" in "+std::string(__FILE__)); 
+            throw std::exception(msg.c_str());
+        }
+    }
+    catch(std::exception &e){
+        throw ;
+    }
+}
+
+void KrigingPiperInterface::clearSystemMatrix()
+{
+    if(krigingDeformer!=nullptr)
+         krigingDeformer->ClearSystemMatrix();
+}
+
 void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes)
 {
     if(srcNodes.getSize()==0 || krigingDeformer==nullptr)
-        throw std::exception("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt, srcMesh) or compute was not performed");
-
-    krigingDeformer->ClearSystemMatrix();
+        throw std::exception("Error, srcNodes matrix is empty or compute was not performed");
 
     try{
         srcMesh->resize(srcNodes.getSize(),3);
@@ -150,10 +212,8 @@ void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes
     }
 #endif
 
-    if(krigingDeformer==nullptr)
-        throw std::exception("Kriging system not solved");
-
-    krigingDeformer->ApplyDeformationDense(srcMesh,destMesh);
+    if(!krigingDeformer->ApplyDeformationDense(srcMesh,destMesh))
+           throw std::exception("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt, srcMesh) or compute was not performed");
 
 
 #ifdef USE_OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 

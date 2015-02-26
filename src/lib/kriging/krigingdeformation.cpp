@@ -7,7 +7,15 @@ KrigingDeformation::KrigingDeformation(std::shared_ptr< MatrixXd > srcCtrlPt, st
     :_srcCtrlPt(srcCtrlPt),_destCtrlPt(destCtrlPt),_initState(notInit),_solverState(notSolved),_kernelType(euclidian), _solverType(partialPivLU),
     _systemMat(NULL),_solutionMat(NULL)
 {
+    _ctrlPtWeightArray=std::make_shared<ArrayXd>(ArrayXd::Zero(_srcCtrlPt->rows()));
     InitCtrlPt();
+}
+
+KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, std::shared_ptr< ArrayXd > ctrlPtWeight)
+    :_srcCtrlPt(srcCtrlPt),_destCtrlPt(destCtrlPt),_ctrlPtWeightArray(ctrlPtWeight),_initState(notInit),_solverState(notSolved),_kernelType(euclidian), _solverType(partialPivLU),
+    _systemMat(NULL),_solutionMat(NULL)
+{
+        InitCtrlPt();
 }
 
 bool KrigingDeformation::FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt)
@@ -81,17 +89,19 @@ bool KrigingDeformation::InitSystem()
 bool KrigingDeformation::InitCtrlPt()
 {
     if(_srcCtrlPt->rows() == _destCtrlPt->rows() && _srcCtrlPt->cols() == _destCtrlPt->cols() ){
-    _nbCtrlPt = _srcCtrlPt->rows();
-    _nbDim = _srcCtrlPt->cols();
-    _nbHomogeneousDim = _nbDim + 1;
-    _initState = ctrlPtInit;
-    _solverState = notSolved;
-    return true;
-    }
-    else {
-        _initState = notInit;
-        return false;
-    }
+        _nbCtrlPt = _srcCtrlPt->rows();
+        _nbDim = _srcCtrlPt->cols();
+        _nbHomogeneousDim = _nbDim + 1;
+        _initState = ctrlPtInit;
+        _solverState = notSolved;
+        if(_ctrlPtWeightArray->size() != _nbCtrlPt)
+            *_ctrlPtWeightArray = ArrayXd::Zero(_nbCtrlPt);
+        return true;
+        }
+        else {
+            _initState = notInit;
+            return false;
+        }
 }
 
 
@@ -150,7 +160,7 @@ bool KrigingDeformation::ComputeEuclidianDistCorrelationMatrix(){ //TODOThomas :
             }
 	    }
         
-	   _systemMat->topLeftCorner(_nbCtrlPt,_nbCtrlPt).diagonal()=ArrayXd::Zero(_nbCtrlPt); //TODOThomasD : verifier si besoin si c'est sur que matrice non initialisee par le resize ou autre => potentiellement c'est le nugget qui vient s'y loger
+        _systemMat->topLeftCorner(_nbCtrlPt,_nbCtrlPt).diagonal()=*_ctrlPtWeightArray; 
        _initState=correlationInit;
     }
     return true;
@@ -246,7 +256,8 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > meshIO
 
 void KrigingDeformation::ClearSystemMatrix(){
     _systemMat->resize(0,0);
-    _initState=InitState::ctrlPtInit;
+    if(_initState>=InitState::ctrlPtInit)
+        _initState=InitState::ctrlPtInit;
     if(_solverState == systemSolved)
         _solverState=systemCleared;
 }
@@ -276,4 +287,20 @@ return  _systemMat;
 
 std::shared_ptr<const MatrixXd> KrigingDeformation::GetSolutionMatrix(){
     return _solutionMat;
+}
+
+void KrigingDeformation::setCtrlPtWeight(std::shared_ptr<ArrayXd> ctrlPtWeight){
+    _ctrlPtWeightArray=ctrlPtWeight;
+
+    if(_initState>=ctrlPtInit && _ctrlPtWeightArray->size()!=_nbCtrlPt)
+        *_ctrlPtWeightArray = ArrayXd::Zero(_nbCtrlPt);
+
+    if(_initState>=correlationInit){
+        _systemMat->topLeftCorner(_nbCtrlPt,_nbCtrlPt).diagonal()=*_ctrlPtWeightArray; 
+        _solverState=notSolved;
+    }
+}
+
+std::shared_ptr<const ArrayXd> KrigingDeformation::getCtrlPtWeight(){
+    return _ctrlPtWeightArray;
 }

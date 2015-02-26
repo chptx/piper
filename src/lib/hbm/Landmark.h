@@ -72,7 +72,7 @@ public :
     InteractionControlPoint();
     ControlPointRole getControlPointRole() const;
 
-    //getWeight //TODO
+    std::vector<double> const& getWeight() const;
 
 private :
     virtual void doParseXml(tinyxml2::XMLElement* element);

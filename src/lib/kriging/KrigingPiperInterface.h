@@ -36,9 +36,15 @@ public :
 
     void testWithRandomValues(int nbCtrlPt, int nbDim);
 
-    void setControlPoints(std::vector<Nodecoord> const& piperSrcCtrlPt, std::vector<Nodecoord> const& piperTargetCtrlPt);
+    void setControlPoints(std::vector<Nodecoord> const& piperSrcCtrlPt, std::vector<Nodecoord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight=std::vector<double>());
+
+    void setControlPointsWeight(std::vector<double> const& piperCtrlPtWeight);
 
     void compute();
+    
+    void reCompute();
+
+    void clearSystemMatrix();
 
     void applyDeformation(Nodes& srcNodes, Nodes* outputNodes);
 
@@ -51,6 +57,7 @@ private:
 
 std::shared_ptr<MatrixXd> srcCtrlPt ; 
 std::shared_ptr<MatrixXd> destCtrlPt ; 
+std::shared_ptr<ArrayXd> ctrlPtWeight;
 std::shared_ptr<MatrixXd> srcMesh ; 
 std::shared_ptr<MatrixXd> destMesh ;
 std::unique_ptr<KrigingDeformation> krigingDeformer;

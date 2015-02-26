@@ -41,6 +41,7 @@ TEST(applyDeformationKrigingSystem,Kriging_test){
     KrigingPiperInterface kriging;
     kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoints().at(0).getPoint3dCont(),hbm_ptr->metadata().interactionControlPoints().at(1).getPoint3dCont());
     kriging.compute();
+    kriging.clearSystemMatrix();
     kriging.applyDeformation(*hbm_ptr->fem().getNodes(),hbm_ptr->fem().getNodes());
 
     std::string tmp02 = "data/model_02.vtu";

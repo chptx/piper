@@ -193,6 +193,10 @@ void InteractionControlPoint::setControlPointRole(const char* role){
     ctrlPtRole=CONTROLPOINT_ROLENOTSET;
 }
 
+std::vector<double> const& InteractionControlPoint::getWeight() const{
+    return weightCont;
+}
+
 }
 }
 
