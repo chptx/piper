@@ -2,7 +2,7 @@
 #define PARSERRULES__H
 
 #include "IMeshComponent.h"
-
+#include "Landmark.h"
 
 
 #include <map>
@@ -289,7 +289,7 @@ namespace piper {
 			class Association {
 
 			public:
-				enum TYPE {ENTITY, FRAME, JOINT, CONTACT};
+				enum TYPE {ENTITY, FRAME, JOINT, CONTACT, LANDMARK};
 				Association(): m_auto(false) {}
 				//Association(TYPE vtype, const std::string& vkw): type(vtype), kw(vkw), m_auto(false) {}
 
@@ -316,6 +316,17 @@ namespace piper {
 				//AssociationEntity(TYPE vtype, const std::string& vkw): Association(vtype, vkw) {}
 				virtual void parseXml( tinyxml2::XMLElement* element);
 				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
+
+			};
+
+			class AssociationLandmarks: public Association {
+			public:
+
+				AssociationLandmarks(){}
+				virtual void parseXml( tinyxml2::XMLElement* element);
+				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
+			protected:
+				Landmark::LandmarkType m_typelandmark;
 
 			};
 

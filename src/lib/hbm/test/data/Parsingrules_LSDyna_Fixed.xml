@@ -28,6 +28,7 @@
 	</mesh>
 
 	<association>
+		<!-- ENTITY -->
 		<entity name="Entity_1">
 			<keyword>*SET_BEAM_TITLE</keyword>
 			<id>10</id>
@@ -36,13 +37,18 @@
 			<keyword>*SET_SHELL_LIST_TITLE</keyword>
 			<id>11</id>
 		</entity>
-		<!-- 		<entity name="Entity_3">
-			<keyword>*SET_PART_LIST_TITLE</keyword>
-			<id>1</id>
-		</entity> -->
 		<entity name="Auto">
 			<keyword>*SET_PART_LIST_TITLE</keyword>
 		</entity>
+		<!-- LANDMARK -->
+		<landmarks name="Landmark_1" type="point">
+			<keyword>*SET_NODE_LIST_TITLE</keyword>
+			<id>10001</id>
+		</landmarks>
+		<landmarks name="Landmark_2" type="sphere">
+			<keyword>*SET_NODE_LIST_TITLE</keyword>
+			<id>10002</id>
+		</landmarks>
 	</association>
 
 

@@ -45,9 +45,12 @@ componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,c
 <!-- ************************************* -->
 <!-- association -->
 <!-- ************************************* -->
-<!ELEMENT association (entity*)>
+<!ELEMENT association (entity*,landmarks*)>
 <!ELEMENT entity (keyword,id?)>
 <!ATTLIST entity name CDATA #REQUIRED>
+<!ELEMENT landmarks (keyword,id?)>
+<!ATTLIST landmarks name CDATA #REQUIRED>
+<!ATTLIST landmarks type (point|sphere|barycenter) #REQUIRED>
 <!ELEMENT keyword (#PCDATA)>
 <!ELEMENT id (#PCDATA)>
 

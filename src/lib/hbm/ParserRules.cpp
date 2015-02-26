@@ -89,6 +89,45 @@ namespace piper {
 			//	return !(m_ass.find( kw) == m_ass.end());
 			//}
 
+
+
+			void AssociationLandmarks::parseXml( tinyxml2::XMLElement* element) {
+				type = TYPE::LANDMARK;
+				name = element->Attribute("name");
+				string typelandmark =element->Attribute("type");
+				if (typelandmark=="point") 
+					m_typelandmark = Landmark::LandmarkType::LANDMARK_POINT;
+				else if (typelandmark=="barycenter") 
+					m_typelandmark = Landmark::LandmarkType::LANDMARK_BARYCENTER;
+				else if (typelandmark=="sphere") 
+					m_typelandmark = Landmark::LandmarkType::LANDMARK_SPHERE;
+				else {
+					cerr<< "Invalid type for lanfmark :" << name << "." << endl;
+					return;
+				}
+				kw=element->FirstChildElement("keyword")->GetText();
+				if (element->FirstChildElement("id"))
+					parseIds( m_id, element->FirstChildElement("id"));
+				if (name=="Auto")
+					setAuto();
+			}
+
+			void AssociationLandmarks::fillMetadata( Metadata& metadata, FEModel* femodel) {
+				
+				// landmarks are group of nodes
+				if (meshcomp!=Parser::MESHCOMP::GNODE) {
+					cerr<< "Invalid mesh componenent for lanfmark :" << name << ". Landmark is a group of node" << endl;
+					return;
+				}
+				SId idgn;
+				for (set<Id>::const_iterator it=m_id.begin(); it!=m_id.end(); ++it) {
+					if (GroupNode::isRegisteredIdFormat( IdFormat(kw, *it)))
+						idgn.insert( GroupNode::getIdfromIdFormat( IdFormat(kw, *it)));
+				}
+				Landmark newlandmark( name, m_typelandmark, idgn);
+				metadata.addLandmark( newlandmark);
+			}
+
 			void Parser::addAssociation( Association* ass) {
 				m_ass.push_back( ass);
 			}
@@ -214,6 +253,12 @@ namespace piper {
 					string cur=element->Value();
 					if (cur == "entity") {// asso for piper entity
 						AssociationEntity* newass=new AssociationEntity();
+						newass->parseXml( element);
+						newass->setMeshComp( getMeshComp( newass->kw));
+						addAssociation( newass);
+					}
+					if (cur == "landmarks" ){ //asso for landmark entity
+						AssociationLandmarks* newass=new AssociationLandmarks();
 						newass->parseXml( element);
 						newass->setMeshComp( getMeshComp( newass->kw));
 						addAssociation( newass);
@@ -356,7 +401,7 @@ namespace piper {
 
 			void Parser::fillMetadata( FEModel* femodel, Metadata& metadata) {
 				//Distributed association in auto mode
-				vector< AssociationEntity*> vass;
+				vector< Association*> vass;
 				for (AssociationCont::const_iterator it=m_ass.begin(); it!=m_ass.end(); ++it) {
 					if((*it)->isAuto()) {
 						string asskw=(*it)->kw;
@@ -364,20 +409,32 @@ namespace piper {
 						vector<VarBase*> vname=m_autoass.m_linkvarauto[asskw];
 						vector<VarBase*>::const_iterator itid=vid.begin();
 						for (vector<VarBase*>::const_iterator itname=vname.begin(); itname!=vname.end(); ++itname) {
-							AssociationEntity* newass=new AssociationEntity();
-							newass->setMeshComp( getMeshComp( asskw));
-							newass->name=(*itname)->get<string>(0);
-							newass->kw=asskw;
-							set<Id> tmpid( (*itid)->get<Id>().begin(), (*itid)->get<Id>().end());
-							newass->setId( tmpid);
-							vass.push_back( newass);
-							++itid;
+							if ((*it)->type==Association::TYPE::ENTITY) {
+								AssociationEntity* newass=new AssociationEntity();
+								newass->setMeshComp( getMeshComp( asskw));
+								newass->name=(*itname)->get<string>(0);
+								newass->kw=asskw;
+								set<Id> tmpid( (*itid)->get<Id>().begin(), (*itid)->get<Id>().end());
+								newass->setId( tmpid);
+								vass.push_back( newass);
+								++itid;
+							}
+							else if ((*it)->type==Association::TYPE::LANDMARK) {
+								AssociationLandmarks* newass=new AssociationLandmarks();
+								newass->setMeshComp( getMeshComp( asskw));
+								newass->name=(*itname)->get<string>(0);
+								newass->kw=asskw;
+								set<Id> tmpid( (*itid)->get<Id>().begin(), (*itid)->get<Id>().end());
+								newass->setId( tmpid);
+								vass.push_back( newass);
+								++itid;
+							}
 						}
 					}
 				}
 				//
 				if(vass.size()>1) {
-					for (vector< AssociationEntity*>::const_iterator it=vass.begin(); it!=vass.end(); ++it)
+					for (vector< Association*>::const_iterator it=vass.begin(); it!=vass.end(); ++it)
 						addAssociation( *it);
 				}
 
@@ -387,6 +444,7 @@ namespace piper {
 						(*it)->fillMetadata( metadata, femodel);
 				}
 			}
+
 
 			bool Parser::getnextkeyword() {
 				bool spy=false;
