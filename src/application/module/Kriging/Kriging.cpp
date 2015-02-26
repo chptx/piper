@@ -68,20 +68,22 @@ void Kriging::kriging()
     InteractionControlPoint const * ctrlPtSrc;
     InteractionControlPoint const * ctrlPtTarget;
     std::vector<double> const* ctrlPtWeight=nullptr;
-
-    if(hbmref.fem().getNbNode()==0 || ctrlPtCont.size()<2 || ctrlPtCont.at(0).getPoint3dCont().size()==0 || ctrlPtCont.at(0).getPoint3dCont().size() != ctrlPtCont.at(1).getPoint3dCont().size()){
+    auto itFirstCtrlPt = ctrlPtCont.begin();
+    auto itSecondCtrlPt = ctrlPtCont.begin();
+    itSecondCtrlPt++;
+    if(hbmref.fem().getNbNode()==0 ||  itFirstCtrlPt==ctrlPtCont.end() || itSecondCtrlPt==ctrlPtCont.end() || (*itFirstCtrlPt).second.getPoint3dCont().size()==0 || (*itFirstCtrlPt).second.getPoint3dCont().size() != (*itSecondCtrlPt).second.getPoint3dCont().size()){
         out << FAILED << "The model provided does not contain either nodes or ControlPoints, or the number of source and target controlpoints do not match."<<endl;
         emit infoChanged();
         return;
     }
     
-    if(ctrlPtCont.at(0).getControlPointRole()==InteractionControlPoint::CONTROLPOINT_SOURCE && ctrlPtCont.at(1).getControlPointRole()==InteractionControlPoint::CONTROLPOINT_TARGET){
-        ctrlPtSrc=&ctrlPtCont.at(0);
-        ctrlPtTarget=&ctrlPtCont.at(1);
+    if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::CONTROLPOINT_SOURCE && (*itSecondCtrlPt).second.getControlPointRole()==InteractionControlPoint::CONTROLPOINT_TARGET){
+        ctrlPtSrc=&(*itFirstCtrlPt).second;
+        ctrlPtTarget=&(*itSecondCtrlPt).second;
     }
-    else if(ctrlPtCont.at(0).getControlPointRole()==InteractionControlPoint::CONTROLPOINT_TARGET && ctrlPtCont.at(1).getControlPointRole()==InteractionControlPoint::CONTROLPOINT_SOURCE){
-        ctrlPtSrc=&ctrlPtCont.at(1);
-        ctrlPtTarget=&ctrlPtCont.at(0);
+    else if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::CONTROLPOINT_TARGET && (*itSecondCtrlPt).second.getControlPointRole()==InteractionControlPoint::CONTROLPOINT_SOURCE){
+        ctrlPtSrc=&(*itSecondCtrlPt).second;
+        ctrlPtTarget=&(*itFirstCtrlPt).second;
     }
     else{
         out << FAILED << "The model provided does not properly specify source and target controlpoints sets."<<endl;

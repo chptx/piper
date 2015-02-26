@@ -61,6 +61,10 @@ std::vector<Nodecoord> const& GenericControlPoint::getPoint3dCont() const
     return point3dCont;
 }
 
+GenericControlPoint::IdCont const& GenericControlPoint::getContrPtId() const{
+    return controlPointId;
+}
+
 Landmark::Landmark() {}
 
 std::string const& Landmark::name() const
@@ -160,6 +164,12 @@ void InteractionControlPoint::doSerializeXml(tinyxml2::XMLElement* element) cons
 
 InteractionControlPoint::ControlPointRole InteractionControlPoint::getControlPointRole() const{
     return ctrlPtRole;
+}
+
+std::string InteractionControlPoint::getControlPointRoleStr() const{
+    std::string role;
+    getControlPointRoleString(role);
+    return role;
 }
 
 bool InteractionControlPoint::getControlPointRoleString(std::string& iControlPointRole) const{
