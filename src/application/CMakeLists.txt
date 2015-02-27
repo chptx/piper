@@ -11,7 +11,7 @@ if(MSVC)
 endif()
 
 # sofa
-set(SOFA_BUILD /local/usr/build/sofa-qt5-release)
+set(SOFA_BUILD "" CACHE PATH "path to sofa build")
 link_directories(${SOFA_BUILD}/lib ${SOFA_BUILD}/extlibs/newmat ${SOFA_BUILD}/extlibs/miniFlowVR)
 
 set(CMAKE_AUTOMOC ON)
