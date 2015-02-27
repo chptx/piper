@@ -39,9 +39,195 @@ namespace piper {
 				return is;
 			}
 
+
+
+			template<typename T>
+			void ParseAction::setId( std::set<std::string>& method_input, vectorVar& localvar, FEModel* femodel, std::string& kw) { 
+				T* curobj=nullptr;
+				std::vector<VarBase*> loc = localvar.getVar( *method_input.begin());
+				for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+					Id nid = (*itv)->get<Id>(0);
+					Id id = T::getIdfromIdFormat( IdFormat(kw, nid)) ;
+					if (!femodel->idExist<T>( id)) {								
+						curobj=new T( );
+						curobj->setId( id);
+						femodel->set( curobj);
+					}
+				}
+			}
+
+			template<typename PoliticMethod>
+			void ParseAction::applyMethod( const std::string methodname, const Object::MethodInputCont& method_input, vectorVar& localvar, FEModel* femodel, const std::string& kw, const std::string& extvar) {
+				// name of local varialb associate with method to apply
+				std::set<std::string> curinput = method_input.at( methodname) ;
+				// local variable for method input
+				std::vector<std::string> loc;
+				loc.push_back( extvar);
+				// local variable to identify obect to manipulate
+				std::string setid="setId";
+				std::vector<VarBase*> locidobj = localvar.getVar( *method_input.at(setid).begin());
+				// iterator on object to manipualte
+				std::vector<VarBase*>::const_iterator it_locidobj=locidobj.begin();
+				for (std::vector<std::string>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+					PoliticMethod::Apply( *it_locidobj, *itv, femodel, kw);
+					if (locidobj.size() == loc.size()) // if one object for each variable
+						++it_locidobj;
+				}
+			}
+
+
+			template< typename PoliticMethod>
+			void ParseAction::applyMethod( const std::string methodname, const Object::MethodInputCont& method_input, vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
+				// name of local varialb associate with method to apply
+				std::set<std::string> curinput = method_input.at( methodname) ;
+				// local variable for method input
+				std::vector<VarBase*> loc = localvar.getVar( *curinput.begin());
+				// local variable to identify obect to manipulate
+				std::string setid="setId";
+				std::vector<VarBase*> locidobj = localvar.getVar( *method_input.at(setid).begin());
+				// iterator on object to manipualte
+				std::vector<VarBase*>::const_iterator it_locidobj=locidobj.begin();
+				for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+					PoliticMethod::Apply( *it_locidobj, *itv, femodel, kw);
+					if (locidobj.size() == loc.size()) // if one object for each variable
+						++it_locidobj;
+				}
+			}
+
+			template< typename PoliticMethod>
+			void ParseAction::applyMethod( const std::string methodname, const Object::MethodInputCont& method_input, vectorVar& localvar, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw) { 
+				// name of local varialb associate with method to apply
+				std::set<std::string> curinput = method_input.at( methodname) ;
+				// local variable for method input
+				std::vector<VarBase*> loc = localvar.getVar( *curinput.begin());
+				// local variable to identify obect to manipualte
+				std::string setid="setId";
+				std::vector<VarBase*> locidobj = localvar.getVar( *method_input.at(setid).begin());
+				// iterator on object to manipualte
+				std::vector<VarBase*>::const_iterator it_locidobj=locidobj.begin();
+				for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+					PoliticMethod::Apply( *it_locidobj, *itv, kwsource, femodel, kw);
+					if (locidobj.size() == loc.size()) // if one object for each variable
+						++it_locidobj;
+				}
+			}
+
+
+
+
+			template< typename T>
+			bool ParseAction::searchId(Id& idpiper, const Id& idvendor, const std::set<std::string>& kwsource) {
+				for(std::set<string>::const_iterator it=kwsource.begin(); it!=kwsource.end(); ++it) {
+					if (T::isRegisteredIdFormat(IdFormat(*it, idvendor))) {
+						idpiper =  T::getIdfromIdFormat( IdFormat(*it, idvendor));
+						return true;
+					}
+				}
+				return false;
+			}
+
+
+			template<typename T>
+			void ParseAction::setName<T>::Apply( VarBase* curobj, VarBase* vb, FEModel* femodel, const std::string& kw) {
+				std::string curname=vb->get<std::string>(0); //get current name to set
+				Id id = curobj->get<Id>(0); // get id of current object to manipulate
+				IdFormat idf( kw, id);
+				femodel->get<T>( T::getIdfromIdFormat( idf))->setName( curname);
+			}
+
+			template<typename T>
+			void ParseAction::setType<T>::Apply( VarBase* curobj, const std::string&  vb, FEModel* femodel, const std::string& kw) {
+				Id id = curobj->get<Id>(0); // get id of current object to manipulate
+				IdFormat idf( kw, id);
+				femodel->get<T>( T::getIdfromIdFormat( idf))->setType( vb);
+			}
+
+
+			template<typename T>
+			void ParseAction::setCoord<T>::Apply( VarBase* curobj, VarBase* vb, FEModel* femodel, const std::string& kw) {
+				Id idobjvendor = curobj->get<Id>(0); // get idvendor of current object to manipulate
+				IdFormat idobj( kw, idobjvendor);
+				vector<double> coord =vb->get<double>(); //get coord
+				femodel->get<T>( T::getIdfromIdFormat( idobj))->setCoord( coord[0], coord[1], coord[2]);
+			}
+
+
+
+
+			template<typename T, typename Tadd>
+			void ParseAction::addInGroup<T, Tadd>::Apply( VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw) {
+				std::vector<Id> addvendorid = vb->get<Id>();  //get current Idvendor to apply
+				Id idobjvendor = curobj->get<Id>(0); // get idvendor of current object to manipulate
+				IdFormat idobj( kw, idobjvendor);
+				for (std::vector<Id>::const_iterator iti=addvendorid.begin(); iti!=addvendorid.end(); ++iti) {
+					Id idpiper;
+					if(searchId<Tadd>(idpiper, *iti, kwsource))
+						femodel->get<T>( T::getIdfromIdFormat( idobj))->addInGroup( idpiper);
+				}
+			}
+
+			template<typename T, typename Tadd>
+			void ParseAction::setElemDef<T, Tadd>::Apply( VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw) {
+				std::vector<Id> elemVendor = vb->get<Id>();  //get elem def (vector of nid)
+				Id idobjvendor = curobj->get<Id>(0); // get idvendor of current object to manipulate
+				IdFormat idobj( kw, idobjvendor);
+				//determine type of element for number of unique nid
+				int n=uniqueValue<Id>(elemVendor);
+				femodel->get<T>( T::getIdfromIdFormat( idobj))->setType( T::getTypeFromN( n));
+				std::vector<Id> elemdef; //nid piper for eleme def
+				for (std::vector<Id>::const_iterator iti=elemVendor.begin(); iti!=elemVendor.end(); ++iti) {
+					Id idpiper;
+					if(searchId<Tadd>(idpiper, *iti, kwsource))
+						elemdef.push_back( idpiper);
+					else {
+						// register new node id
+						Id curid= *iti;
+						elemdef.push_back( Tadd::getIdfromIdFormat( *kwsource.begin(), *iti));
+					}
+				}
+				if (elemdef.size() == elemVendor.size())
+					femodel->get<T>( T::getIdfromIdFormat( idobj))->set( elemdef);
+			}
+
+			template<typename T, typename Tadd>
+			void ParseAction::addNode<T, Tadd>::Apply( VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw) {
+				std::vector<Id> addvendorid = vb->get<Id>();  //get current Idvendor to apply
+				Id idobjvendor = curobj->get<Id>(0); // get idvendor of current object to manipulate
+				IdFormat idobj( kw, idobjvendor);
+				for (std::vector<Id>::const_iterator iti=addvendorid.begin(); iti!=addvendorid.end(); ++iti) {
+					Id idpiper;
+					if(searchId<Tadd>(idpiper, *iti, kwsource))
+						femodel->get<T>( T::getIdfromIdFormat( idobj))->addNodeDef( idpiper);
+				}
+			}
+
+			template<typename T, typename Tadd>
+			void ParseAction::setOriginNode<T, Tadd>::Apply( VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw) {
+				Id idobjvendor = curobj->get<Id>(0); // get idvendor of current object to manipulate
+				IdFormat idobj( kw, idobjvendor);
+				Id idVendor = vb->get<Id>( 0);  //get id  that  defines origin
+				// get idf for origin
+				Id idpiper;
+				if(searchId<Tadd>(idpiper, idVendor, kwsource))
+					femodel->get<T>( T::getIdfromIdFormat( idobj))->setOrigin( idpiper);
+			}
+
+			template<typename T, typename Tadd>
+			void ParseAction::setOriginCoord<T, Tadd>::Apply( VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw) {
+				Id idobjvendor = curobj->get<Id>(0); // get idvendor of current object to manipulate
+				IdFormat idobj( kw, idobjvendor);
+				std::vector<double> coord = vb->get<double>( );  //get coord  that  defines origin
+				// create id for origin node to be created
+				Id idorg=Tadd::getIdfromIdFormat( IdFormat("NotModelNode",femodel->getNodes().getMaxId()+1));
+				//add node for origin
+				Tadd* ndorg=new Tadd(idorg,coord[0],coord[1],coord[2]);
+				femodel->set( ndorg);
+				femodel->get<T>( T::getIdfromIdFormat( idobj))->setOrigin( idorg);
+			}
+
+
+
 		}
-
-
-
 	}
+
 }

@@ -20,10 +20,14 @@ namespace piper {
 		class Metadata;
 		namespace parser {
 			class Object {
+				
 			public:
+				typedef std::map<std::string,std::set<std::string>> MethodInputCont;
+
+
 				Object() {}
 				std::string m_object;
-				std::map<std::string,std::set<std::string>> m_method_input;
+				MethodInputCont m_method_input;
 				std::vector<std::string> m_method_order;		
 
 			};
@@ -183,6 +187,68 @@ namespace piper {
 				//
 				std::vector<ParsingRule*> m_rule;
 				std::vector<Object> m_object;
+
+				template<typename T>
+				static void setId( std::set<std::string>& method_input, vectorVar& localvar, FEModel* femodel, std::string& kw);
+
+				template<typename PoliticMethod>
+				static void applyMethod( const std::string methodname, const Object::MethodInputCont& method_input, vectorVar& localvar, FEModel* femodel, const std::string& kw, const  std::string& extvar);
+
+				template<typename PoliticMethod>
+				static void applyMethod( const std::string methodname, const Object::MethodInputCont& method_input, vectorVar& localvar, FEModel* femodel, const std::string& kw);
+
+				template<typename PoliticMethod>
+				static void applyMethod( const std::string methodname, const Object::MethodInputCont& method_input, 
+					vectorVar& localvar, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
+
+				template< typename T>
+				static bool searchId(Id& idpiper, const Id& idvendor, const std::set<std::string>& kwsource);
+
+
+
+
+
+				template<typename T>
+				struct setName {
+					static void Apply( VarBase* curobj, VarBase* vb, FEModel* femodel, const std::string& kw);
+				};
+
+				template<typename T>
+				struct setType {
+					static void Apply( VarBase* curobj, const std::string&  vb, FEModel* femodel, const std::string& kw);
+				};
+
+				template<typename T>
+				struct setCoord {
+					static void  Apply( VarBase* curobj, VarBase* vb, FEModel* femodel, const std::string& kw);
+				};
+
+				template<typename T, typename Tadd>
+				struct addInGroup {
+					static void Apply( VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
+				};
+
+				template<typename T, typename Tadd>
+				struct setElemDef {
+					static void Apply( VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
+				};
+
+
+				template<typename T, typename Tadd>
+				struct addNode {
+					static void Apply( VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
+				};
+
+				template<typename T, typename Tadd>
+				struct setOriginNode {
+					static void Apply( VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
+				};
+
+
+				template<typename T, typename Tadd>
+				struct setOriginCoord {
+					static void Apply( VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
+				};
 
 			};
 
@@ -350,11 +416,6 @@ namespace piper {
 					char c[250];
 					in.get( c, dig);
 					std::basic_stringstream<charT, traits> os(c);
-
-					//std::streamsize orig_w = in.width();
-					//std::basic_string<charT, traits> o;
-					//in >> std::setw(x.size)  >> o;
-					//std::basic_stringstream<charT, traits> os(o);
 					if (!(os >> x.content))
 						in.setstate(std::ios_base::failbit);
 					//in.width(orig_w);

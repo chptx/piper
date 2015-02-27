@@ -66,49 +66,44 @@ componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,c
 <!ELEMENT ObjectModelFile (setFile)>
 <!ELEMENT setFile (#PCDATA)>
 
-
+<!-- OBJECT Common method -->
+<!ENTITY % MethodeSetId '(setId)'>
+<!ELEMENT setId (#PCDATA)> <!-- create and make current if not exist of only make current -->
+<!ENTITY % MethodeSetName '(setName?)'>
+<!ELEMENT setName (#PCDATA)>
 
 <!-- OBJECT Node -->
-<!ENTITY % MethodeNode '(setNodeId,setCoord)'>
-<!ELEMENT Node (%MethodeNode;)>
-<!ELEMENT setNodeId (#PCDATA)> <!-- create and make current if not exist of only make current -->
+<!ENTITY % MethodeNode '(setCoord)'>
+<!ELEMENT Node (%MethodeSetId;,%MethodeNode;)>
 <!ELEMENT setCoord (#PCDATA)>
 
 
 <!-- OBJECT Element_1D -->
-<!ENTITY % MethodeElement1D '(setElemId,setElemDef?)'>
-<!ELEMENT Element1D (%MethodeElement1D;)>
-<!ELEMENT setElemId (#PCDATA)> <!-- create and make current if not exist of only make current -->
+<!ENTITY % MethodeElement1D '(setElemDef)'>
+<!ELEMENT Element1D (%MethodeSetId;,%MethodeElement1D;)>
 <!ELEMENT setElemDef (#PCDATA)>
 
 <!-- OBJECT Element_2D -->
-<!ENTITY % MethodeElement2D '(setElemId,setElemDef?)'>
-<!ELEMENT Element2D (%MethodeElement2D;)>
-
-
-
+<!ENTITY % MethodeElement2D '(setElemDef)'>
+<!ELEMENT Element2D (%MethodeSetId;,%MethodeElement2D;)>
 
 <!-- OBJECT Element_3D -->
-<!ENTITY % MethodeElement3D '(setElemId,setElemDef?)'>
-<!ELEMENT Element3D (%MethodeElement3D;)> <!-- create and make current if not exist of only make current -->
-
+<!ENTITY % MethodeElement3D '(setElemDef)'>
+<!ELEMENT Element3D (%MethodeSetId;,%MethodeElement3D;)>
 
 <!-- OBJECT Group -->
 <!ENTITY % typeGroup 'type (Node|Element1D|Element2D|Element3D|Group) #REQUIRED'>
-<!ENTITY % MethodeGroup '(source*,setGroupId,AddInGroup?)'>
-<!ELEMENT Group (%MethodeGroup;)>
+<!ENTITY % MethodeGroup '(source*,addInGroup?)'>
+<!ELEMENT Group (%MethodeSetId;,%MethodeSetName;,%MethodeGroup;)>
 <!ATTLIST Group %typeGroup;>
-<!ELEMENT setGroupId (#PCDATA)> <!-- create and make current if not exist of only make current -->
-<!ELEMENT AddInGroup (#PCDATA)>
+<!ELEMENT addInGroup (#PCDATA)>
 <!ELEMENT source (#PCDATA)>
 
 <!-- OBJECT Frame -->
 <!ENTITY % typeFrame 'type (3nodes|3points) #REQUIRED'>
-<!ENTITY % MethodeFrame '(setFrameId,setFrameName?,setOrigin,setFirstDirection,setFirstAxis,setSecondDirection,setPlane)'>
-<!ELEMENT Frame (%MethodeFrame;)>
+<!ENTITY % MethodeFrame '(setOrigin,setFirstDirection,setFirstAxis,setSecondDirection,setPlane)'>
+<!ELEMENT Frame (%MethodeSetId;,%MethodeSetName;,%MethodeFrame;)>
 <!ATTLIST Frame %typeFrame;>
-<!ELEMENT setFrameId (#PCDATA)> <!-- create and make current if not exist of only make current -->
-<!ELEMENT setFrameName (#PCDATA)>
 <!ELEMENT setOrigin (#PCDATA)>
 <!ELEMENT setFirstDirection (#PCDATA)>
 <!ELEMENT setFirstAxis (#PCDATA)>
@@ -117,8 +112,8 @@ componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,c
 
 <!-- OBJECT Joint -->
 <!ENTITY % typeJoint 'type (spherical|revolute) #REQUIRED'>
-<!ENTITY % MethodeJoint '(setJointId,addNode+)'>
-<!ELEMENT Joint (%MethodeJoint;)>
+<!ENTITY % MethodeJoint '(addNode+)'>
+<!ELEMENT Joint (%MethodeSetId;,%MethodeSetName;,%MethodeJoint;)>
 <!ATTLIST Joint %typeJoint;>
 <!ELEMENT setJointId (#PCDATA)>
 <!ELEMENT addNode (#PCDATA)>

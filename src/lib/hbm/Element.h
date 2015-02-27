@@ -60,9 +60,7 @@ namespace piper {
 		enum ElementType{ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_QUAD_THICK, ELT_TRI, ELT_TRI_THICK, ELT_BAR, ELT_UNDEFINED};
 
 
-		ElementType getSolidTypeFromN( const int& n);
-		ElementType getShellTypeFromN( const int& n);
-		ElementType getShellThickTypeFromN( const int& n);
+		//ElementType getShellThickTypeFromN( const int& n);
 
 		typedef std::vector< Id > ElemDef;
 		class Element : public MeshComponent< ElemDef>  {
@@ -83,6 +81,8 @@ namespace piper {
 			//void set( const ElemDef def);
 			const ElementType& getType() const {return m_type;};
 			virtual void setType(const ElementType& type) {m_type=type;};
+			 
+			
 		protected:
 			ElementType m_type;
 			//Id m_pid;
@@ -96,28 +96,36 @@ namespace piper {
 		public:
 			Element3D(): Element() {};
 			Element3D(const Id& eid): Element( eid) {};
-			Element3D(const Id& eid, const ElemDef& elemdef): Element(getSolidTypeFromN( elemdef.size()), eid, elemdef) {};
+			Element3D(const Id& eid, const ElemDef& elemdef): Element(Element3D::getTypeFromN( elemdef.size()), eid, elemdef) {};
             virtual void read(IReader * reader, FEModel* mesh);
 			virtual void add(FEModel* mesh);
 			virtual void setType(const ElementType& type) {m_type=type;};
+
+			static ElementType getTypeFromN( const int& n);
+
 		};
 
 		class Element2D: public Element, public IdGenerator<Element2D> {
 		public:
 			Element2D(): Element() {};
 			Element2D(const Id& eid): Element( eid) {};
-			Element2D(const Id& eid, const ElemDef& elemdef): Element(getShellTypeFromN( elemdef.size()), eid, elemdef) {};
+			Element2D(const Id& eid, const ElemDef& elemdef): Element(Element2D::getTypeFromN( elemdef.size()), eid, elemdef) {};
             virtual void read(IReader * reader, FEModel* mesh);
 			virtual void add(FEModel* mesh);
+
+			static ElementType getTypeFromN( const int& n);
 		};
 
 		class Element1D: public Element, public IdGenerator<Element1D> {
 		public:
 			Element1D(): Element() {};
 			Element1D(const Id& eid): Element( eid) {};
-			Element1D(const Id& eid, const ElemDef& elemdef): Element(ELT_BAR, eid, elemdef) {};
+			Element1D(const Id& eid, const ElemDef& elemdef): Element(Element1D::getTypeFromN( elemdef.size()), eid, elemdef) {};
 			virtual void read(IReader * reader, FEModel* mesh);
 			virtual void add(FEModel* mesh);
+
+			static ElementType getTypeFromN( const int& n);
+
 		};
 
 

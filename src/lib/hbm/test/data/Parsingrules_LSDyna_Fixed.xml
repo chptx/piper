@@ -93,7 +93,7 @@
 				<ParseLine format="F" length="16" repeat="3" offset="0">Coord</ParseLine>
 			</ParsingRule>
 			<Node>
-				<setNodeId>NodeID</setNodeId>
+				<setId>NodeID</setId>
 				<setCoord>Coord</setCoord>
 			</Node>
 		</rule>
@@ -112,12 +112,12 @@
 				<ParseLine format="UIpos" length="8" offset="0" repeat="8">ElemDef</ParseLine>
 			</ParsingRule>
 			<Element3D> 
-				<setElemId>ElemId</setElemId>
+				<setId>ElemId</setId>
 				<setElemDef>ElemDef</setElemDef>
 			</Element3D> 
 			<Group type="Element3D"> 
-				<setGroupId>GroupId</setGroupId>
-				<AddInGroup>ElemId</AddInGroup>		
+				<setId>GroupId</setId>
+				<addInGroup>ElemId</addInGroup>		
 			</Group> 
 		</rule>
 	</parse>
@@ -136,12 +136,12 @@
 				<ParseLine format="UIpos" length="8" offset="0" repeat="4">ElemDef</ParseLine>
 			</ParsingRule>
 			<Element2D>
-				<setElemId>ElemId</setElemId>
+				<setId>ElemId</setId>
 				<setElemDef>ElemDef</setElemDef>
 			</Element2D>
 			<Group type="Element2D"> 
-				<setGroupId>GroupId</setGroupId>
-				<AddInGroup>ElemId</AddInGroup>		
+				<setId>GroupId</setId>
+				<addInGroup>ElemId</addInGroup>		
 			</Group>
 		</rule>
 	</parse>
@@ -155,12 +155,12 @@
 				<ParseLine format="UIpos" length="8" offset="0" repeat="4">ElemDef</ParseLine>
 			</ParsingRule>
 			<Element2D>
-				<setElemId>ElemId</setElemId>
+				<setId>ElemId</setId>
 				<setElemDef>ElemDef</setElemDef>
 			</Element2D>
 			<Group type="Element2D"> 
-				<setGroupId>GroupId</setGroupId>
-				<AddInGroup>ElemId</AddInGroup>		
+				<setId>GroupId</setId>
+				<addInGroup>ElemId</addInGroup>		
 			</Group> 
 			<SkipLine/>
 		</rule>
@@ -178,12 +178,12 @@
 				<ParseLine format="UIpos" length="8" offset="0" repeat="2">ElemDef</ParseLine>
 			</ParsingRule>
 			<Element1D>
-				<setElemId>ElemId</setElemId>
+				<setId>ElemId</setId>
 				<setElemDef>ElemDef</setElemDef>
 			</Element1D>
 			<Group type="Element1D"> 
-				<setGroupId>GroupId</setGroupId>
-				<AddInGroup>ElemId</AddInGroup>		
+				<setId>GroupId</setId>
+				<addInGroup>ElemId</addInGroup>		
 			</Group>
 		</rule>
 	</parse>
@@ -198,12 +198,12 @@
 				<ParseLine format="UIpos" length="8" offset="0" repeat="2">ElemDef</ParseLine>
 			</ParsingRule>
 			<Element1D>
-				<setElemId>ElemId</setElemId>
+				<setId>ElemId</setId>
 				<setElemDef>ElemDef</setElemDef>
 			</Element1D>
 			<Group type="Element1D"> 
-				<setGroupId>GroupId</setGroupId>
-				<AddInGroup>ElemId</AddInGroup>		
+				<setId>GroupId</setId>
+				<addInGroup>ElemId</addInGroup>		
 			</Group>
 		</rule>
 	</parse>
@@ -224,7 +224,8 @@
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">GroupCompId</ParseLine>
 			</ParsingRule>
 			<Group type="Group">
-				<setGroupId>GroupCompId</setGroupId>			
+				<setId>GroupCompId</setId>		
+				<setName>GroupName</setName>		
 			</Group>	
 		</rule>
 		<rule>
@@ -233,9 +234,9 @@
 				<ParseLine format="UIpos" length="10" offset="0" repeat="8">GroupId</ParseLine>
 			</ParsingRule>
 			<Group type="Group">
+				<setId>GroupCompId</setId>				
 				<source>*ELEMENT_SOLID *ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS *ELEMENT_BEAM</source>
-				<setGroupId>GroupCompId</setGroupId>
-				<AddInGroup>GroupId</AddInGroup>	
+				<addInGroup>GroupId</addInGroup>	
 			</Group>
 		</rule>
 	</parse>
@@ -254,7 +255,8 @@
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">GroupId</ParseLine>
 			</ParsingRule>
 			<Group type="Element3D">
-				<setGroupId>GroupId</setGroupId>			
+				<setId>GroupId</setId>			
+				<setName>GroupName</setName>		
 			</Group>	
 		</rule>
 		<rule>
@@ -263,9 +265,9 @@
 				<ParseLine format="UIpos" length="10" offset="0" repeat="8">EId</ParseLine> 
 			</ParsingRule>
 			<Group type="Element3D">
+				<setId>GroupId</setId>
 				<source>*ELEMENT_SOLID</source>
-				<setGroupId>GroupId</setGroupId>
-				<AddInGroup>EId</AddInGroup>	
+				<addInGroup>EId</addInGroup>	
 			</Group>
 		</rule>
 	</parse>
@@ -284,7 +286,8 @@
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">GroupId</ParseLine>
 			</ParsingRule>
 			<Group type="Node">
-				<setGroupId>GroupId</setGroupId>			
+				<setId>GroupId</setId>			
+				<setName>GroupName</setName>		
 			</Group>	
 		</rule>
 		<rule>
@@ -293,9 +296,9 @@
 				<ParseLine format="UIpos" length="10" offset="0" repeat="8">NId</ParseLine> 
 			</ParsingRule>
 			<Group type="Node">
+				<setId>GroupId</setId>
 				<source>*NODE</source>
-				<setGroupId>GroupId</setGroupId>
-				<AddInGroup>NId</AddInGroup>	
+				<addInGroup>NId</addInGroup>	
 			</Group>
 		</rule>
 	</parse>
@@ -314,7 +317,8 @@
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">GroupId</ParseLine>
 			</ParsingRule>
 			<Group type="Element1D">
-				<setGroupId>GroupId</setGroupId>			
+				<setId>GroupId</setId>			
+				<setName>GroupName</setName>		
 			</Group>	
 		</rule>
 		<rule>
@@ -323,9 +327,9 @@
 				<ParseLine format="UIpos" length="10" offset="0" repeat="8">EId</ParseLine> 
 			</ParsingRule>
 			<Group type="Element1D">
+				<setId>GroupId</setId>
 				<source>*ELEMENT_BEAM</source>
-				<setGroupId>GroupId</setGroupId>
-				<AddInGroup>EId</AddInGroup>	
+				<addInGroup>EId</addInGroup>	
 			</Group>
 		</rule>
 	</parse>
@@ -343,7 +347,8 @@
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">GroupId</ParseLine>
 			</ParsingRule>
 			<Group type="Element2D">
-				<setGroupId>GroupId</setGroupId>			
+				<setId>GroupId</setId>			
+				<setName>GroupName</setName>		
 			</Group>	
 		</rule>
 		<rule>
@@ -352,9 +357,9 @@
 				<ParseLine format="UIpos" length="10" offset="0" repeat="8">EId</ParseLine> 
 			</ParsingRule>
 			<Group type="Element2D">
+				<setId>GroupId</setId>
 				<source>*ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS</source>
-				<setGroupId>GroupId</setGroupId>
-				<AddInGroup>EId</AddInGroup>	
+				<addInGroup>EId</addInGroup>	
 			</Group>
 		</rule>
 	</parse>
@@ -374,7 +379,7 @@
 				<ParseLine format="C" length="10" offset="10" repeat="1">Dir</ParseLine>
 			</ParsingRule>
 			<Frame type="3nodes"> 
-				<setFrameId>FrameId</setFrameId>
+				<setId>FrameId</setId>
 				<setOrigin>N1</setOrigin>
 				<setFirstDirection>Dir</setFirstDirection>
 				<setFirstAxis>N2</setFirstAxis>
@@ -402,8 +407,8 @@
 				<ParseLine format="F" length="10" offset="0" repeat="3">Second</ParseLine>
 			</ParsingRule>
 			<Frame type="3points"> 
-				<setFrameId>FrameId</setFrameId>
-				<setFrameName>FrameName</setFrameName>
+				<setId>FrameId</setId>
+				<setName>FrameName</setName>		
 				<setOrigin>Org</setOrigin>
 				<setFirstDirection>X</setFirstDirection>
 				<setFirstAxis>First</setFirstAxis>
@@ -428,7 +433,7 @@
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">JointCenter</ParseLine>
 			</ParsingRule>	
  			<Joint type="spherical"> 
-				<setJointId>JointId</setJointId>
+				<setId>JointId</setId>
 				<addNode>JointCenter</addNode>
 			</Joint>
 		</rule>
@@ -446,7 +451,7 @@
 				<ParseLine format="UIpos" length="10" offset="10" repeat="1">JointAxis2</ParseLine>
 			</ParsingRule>	
  			<Joint type="revolute"> 
-				<setJointId>JointId</setJointId>
+				<setId>JointId</setId>
 				<addNode>JointAxis1 JointAxis2</addNode>
 			</Joint> 
 		</rule>

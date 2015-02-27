@@ -36,7 +36,7 @@ namespace piper {
 			*  \param id:  node id for origin
 			*
 			*/
-			void setJointType( const char* type);
+			void setType( const std::string& type);
 			/*!
 			*  \brief set joint type
 			*

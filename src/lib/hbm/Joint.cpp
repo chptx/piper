@@ -3,20 +3,17 @@
 
 namespace piper {
 	namespace hbm {
-		void Joint::setJointType(const char* type){
-			if(!type){
-				m_type=JOINT_NOTYPE;
-				return;
-			}
-			std::string typeStr(type);
-			std::transform(typeStr.begin(), typeStr.end(), typeStr.begin(), ::tolower);
-			if(!typeStr.compare("spherical")){
+		void Joint::setType(const std::string& type){
+			std::string typelower;
+			std::transform(typelower.begin(), typelower.end(), typelower.begin(), ::tolower);
+			if(!typelower.compare("spherical")){
 				m_type=JOINT_SPHERICAL;
-				return;}
-			if(!typeStr.compare("revolute")){
+			}
+			else if(!typelower.compare("revolute")){
 				m_type=JOINT_REVOLUTE;
-				return;}
-			m_type=JOINT_NOTYPE;
+			}
+			else 
+				m_type=JOINT_NOTYPE;
 		}
 
 		Joint::JointType Joint::getJointType( ) const {

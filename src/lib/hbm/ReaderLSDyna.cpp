@@ -336,7 +336,7 @@ namespace piper {
 			// number of unique value
 			int n=uniqueValue<Id>(vid);
 			// determine solid element type
-			ElementType curtype=getSolidTypeFromN( n);
+			ElementType curtype=Element3D::getTypeFromN( n);
 			if (curtype==ElementType::ELT_UNDEFINED)
 				cout << "ELT_UNDEFINED" << endl;
 			element->setType(curtype);
@@ -444,7 +444,7 @@ namespace piper {
 			// number of unique value
 			int n=uniqueValue<Id>(vid);
 			// determine solid element type
-			ElementType curtype=getShellTypeFromN( n);
+			ElementType curtype=Element2D::getTypeFromN( n);
 			element->setType(curtype);
 			element->setId( Element2D::getIdfromIdFormat( IdFormat(Card::m_mapcardstring[CARD_ENUM::CARD_ELEM2D], eid)));
 			element->set( vid);
