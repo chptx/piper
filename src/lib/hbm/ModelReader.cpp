@@ -1,5 +1,5 @@
 #include "ModelReader.h"
-#ifdef USE_OPENMP
+#ifdef _OPENMP
 #include "omp.h"
 #endif
 #include <iostream>
@@ -258,7 +258,7 @@ namespace piper {
             //   linesConcat.append(line).append(" ");
             // }
 
-#ifdef USE_OPENMP 
+#ifdef _OPENMP
             int max_threads = omp_get_max_threads();
 
             std::vector<std::pair<std::string, vector<T> > > chunks;
