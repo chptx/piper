@@ -12,6 +12,7 @@ set(HEADER_FILES
 	Contact.h
 	Element.h
 	Factory.h
+    Factory.inl
     FEModel.h
     FEModel.inl
 	Group.h
