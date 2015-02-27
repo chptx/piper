@@ -30,5 +30,6 @@ set_target_properties(tinyxml2 PROPERTIES
 	SOVERSION "${GENERIC_LIB_SOVERSION}")
 
 install(TARGETS tinyxml2 LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
+install(FILES tinyxml2.h DESTINATION include/piper/tinyxml)
 
 
