@@ -137,8 +137,9 @@ IF(WIN32)
     
 ENDIF(WIN32)
 
-    
+find_package(SWIG)
 if(SWIG_FOUND)
+    message(STATUS "Add Piper python package generation using SWIG")
     find_package(PythonLibs)
     include_directories(${PYTHON_INCLUDE_PATH})
     include_directories(${Qt5Core_INCLUDE_DIRS})

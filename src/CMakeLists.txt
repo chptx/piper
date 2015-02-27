@@ -55,7 +55,3 @@ if(DOXYGEN_FOUND)
     COMMENT "Generating API documentation with Doxygen"
     VERBATIM)
 endif(DOXYGEN_FOUND)
-find_package(SWIG)
-if(SWIG_FOUND)
-    find_package(PythonLibs)
-endif(SWIG_FOUND)
