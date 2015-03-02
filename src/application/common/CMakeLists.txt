@@ -1,12 +1,17 @@
 project(piper-common)
 
+find_package(PythonLibs REQUIRED)
+include_directories(${PYTHON_INCLUDE_PATH})
+
 set(HEADER_FILES
     Context.h
+    BatchEngine.h
     XMLValidationProcess.h
 )
 
 set(SOURCE_FILES
     Context.cpp
+    BatchEngine.cpp
     XMLValidationProcess.cpp
 )
 
@@ -15,14 +20,13 @@ set(SWIG_FILES
 )
 
 add_library(pipercommon SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
-target_link_libraries(pipercommon ${Boost_LIBRARIES} hbm)
+target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} hbm)
 qt5_use_modules(pipercommon Core Concurrent)
 
 install(TARGETS pipercommon LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
 install(FILES ${HEADER_FILES} DESTINATION include/piper/common)
 
 find_package(SWIG)
-find_package(PythonLibs)
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper.common python package generation using SWIG")
     include_directories(${PYTHON_INCLUDE_PATH})

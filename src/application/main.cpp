@@ -1,5 +1,3 @@
-#include <cstdio>
-
 #include <Python.h>
 
 #include <QApplication>
@@ -9,6 +7,7 @@
 #include <QQmlContext>
 
 #include <common/Context.h>
+#include <common/BatchEngine.h>
 
 #include <module/check/Check.h>
 
@@ -41,21 +40,9 @@ int main(int argc, char *argv[])
     if (argumentParser.isSet(batchOption)) {
         // batch mode
 
-        QString script = argumentParser.value(batchOption);
         Py_SetProgramName(argv[0]);
-        Py_Initialize();
-
-        // add piper package path
-        QString pythonInit = "import sys\n"
-                "sys.path.append('" + QCoreApplication::applicationDirPath() + "../lib/python/dist-packages')\n";
-        PyRun_SimpleString(pythonInit.toUtf8());
-
         // execute the script
-        FILE *fp = fopen(script.toUtf8(), "r");
-        PyRun_SimpleFile(fp, script.toUtf8());
-
-        Py_Finalize();
-        return EXIT_SUCCESS;
+        BatchEngine::instance().run(argumentParser.value(batchOption));
     }
     else {
         // interactive mode
@@ -74,10 +61,10 @@ int main(int argc, char *argv[])
         // register modules
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
 
-
         engine.rootContext()->setContextProperty("context", &Context::instance());
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 
-        return app.exec();
     }
+
+    return app.exec();
 }
