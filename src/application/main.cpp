@@ -1,4 +1,9 @@
+#include <cstdio>
+
+#include <Python.h>
+
 #include <QApplication>
+#include <QCommandLineParser>
 #include <QtQml>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -20,24 +25,59 @@ int main(int argc, char *argv[])
     app.setOrganizationName(QStringLiteral("Piper"));
     app.setOrganizationDomain(QStringLiteral("www.piper-project.eu/"));
     app.setApplicationName(QStringLiteral("Piper"));
+    app.setApplicationVersion(QStringLiteral("1.0"));
 
-    // plugin initialization
-    QPluginLoader pluginLoader("SofaQtQuickGUI");
+    QCommandLineParser argumentParser;
+    argumentParser.setApplicationDescription("Piper application");
+    argumentParser.addHelpOption();
+    argumentParser.addVersionOption();
+    QCommandLineOption batchOption(QStringList() << "batch",
+                                   QCoreApplication::translate("main", "Start in batch mode"),
+                                   QCoreApplication::translate("main", "script"));
+    argumentParser.addOption(batchOption);
 
-    // first call to instance() initialize the plugin
-    if(0 == pluginLoader.instance())
-        qCritical() << "SofaQtQuickGUI plugin has not been found!";
+    argumentParser.process(app);
 
-    QQmlApplicationEngine engine;
-    engine.addImportPath("qrc:/");
-    engine.addImportPath(QCoreApplication::applicationDirPath() + "/../extsofa/lib/qml");
-    
-    // register modules
-    qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
+    if (argumentParser.isSet(batchOption)) {
+        // batch mode
+
+        QString script = argumentParser.value(batchOption);
+        Py_SetProgramName(argv[0]);
+        Py_Initialize();
+
+        // add piper package path
+        QString pythonInit = "import sys\n"
+                "sys.path.append('" + QCoreApplication::applicationDirPath() + "../lib/python/dist-packages')\n";
+        PyRun_SimpleString(pythonInit.toUtf8());
+
+        // execute the script
+        FILE *fp = fopen(script.toUtf8(), "r");
+        PyRun_SimpleFile(fp, script.toUtf8());
+
+        Py_Finalize();
+        return EXIT_SUCCESS;
+    }
+    else {
+        // interactive mode
+
+        // plugin initialization
+        QPluginLoader pluginLoader("SofaQtQuickGUI");
+
+        // first call to instance() initialize the plugin
+        if(0 == pluginLoader.instance())
+            qCritical() << "SofaQtQuickGUI plugin has not been found!";
+
+        QQmlApplicationEngine engine;
+        engine.addImportPath("qrc:/");
+        engine.addImportPath(QCoreApplication::applicationDirPath() + "/../extsofa/lib/qml");
+
+        // register modules
+        qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
 
 
-    engine.rootContext()->setContextProperty("context", &Context::instance());
-    engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
+        engine.rootContext()->setContextProperty("context", &Context::instance());
+        engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 
-    return app.exec();
+        return app.exec();
+    }
 }
