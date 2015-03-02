@@ -292,6 +292,7 @@ namespace piper {
 				typedef std::vector< Association*> AssociationCont;
 				typedef std::map<MESHCOMP, std::set< std::string>> MeshCompCont;
 				typedef std::map<ELT_TYPE, std::vector< Id>> ElementOrdering;
+				typedef std::set<std::string> keywordcont;
 
 				explicit Parser(const std::string filename);
 				~Parser();
@@ -310,6 +311,8 @@ namespace piper {
 				bool isRequestedkeyword();
 				bool findInCurrentLine(std::string& str) const;
 				std::string getCurLine() const {return m_line;};
+				void clearCurLine() {m_line.clear();}
+
 
 				//
 				MeshCompCont meshcomp;
@@ -338,7 +341,7 @@ namespace piper {
 				std::string m_parserfile;
 				//map to store rules for each keyword
 				KeywordParserCont m_keywordrules;
-				std::set<std::string> keywordlist;
+				keywordcont keywordlist;
 				AssociationCont m_ass;
 				autoAss m_autoass;
 				//parser utilities

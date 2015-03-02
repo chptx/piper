@@ -380,25 +380,24 @@ namespace piper {
 					return incfiles;
 				}
 				m_stream=&file;
-				bool spykw;
-				while (!m_stream->eof()) {
-					spykw = getnextkeyword(); //ok, we are at keyword with rule parsing and a request
+				while  (getnextkeyword()) {
+					//spykw = getnextkeyword(); //ok, we are at keyword with rule parsing and a request
 					// 
-					if (spykw) { // apply the rule for this keyword
-						if (m_curkw=="*CONSTRAINED_JOINT_SPHERICAL_ID")
-							int a = 1;
-						vector<string> curincfile = m_keywordrules[m_curkw].applyRules( this, femodel);
-						if (curincfile.size()>0) {
-							for(vector<string>::const_iterator it=curincfile.begin(); it!=curincfile.end(); ++it) {
-								boost::filesystem::path modelIncPath(*it);
-								string tmp;
-								if (!modelIncPath.has_parent_path())
-									tmp = modelFilePath.parent_path().string() + "/" + *it;
-								else tmp=*it;
-								incfiles.push_back( tmp);
-							}						
-						}
+					//if (spykw) { // apply the rule for this keyword
+					if (m_curkw=="INCLU")
+						int a = 1;
+					vector<string> curincfile = m_keywordrules[m_curkw].applyRules( this, femodel);
+					if (curincfile.size()>0) {
+						for(vector<string>::const_iterator it=curincfile.begin(); it!=curincfile.end(); ++it) {
+							boost::filesystem::path modelIncPath(*it);
+							string tmp;
+							if (!modelIncPath.has_parent_path())
+								tmp = modelFilePath.parent_path().string() + "/" + *it;
+							else tmp=*it;
+							incfiles.push_back( tmp);
+						}						
 					}
+					//}
 				}
 
 				return incfiles;
@@ -452,17 +451,20 @@ namespace piper {
 
 
 			bool Parser::getnextkeyword() {
-				bool spy=false;
-				while (!m_stream->eof() && !spy) {
-					if (!isRequestedkeyword())
+				while (!m_stream->eof()) {
+					//while ( !spy) {
+					if (!isRequestedkeyword()) {
 						nextlineSkip();
+						if (m_stream->eof() && isRequestedkeyword()) {
+							return true;
+						}
+					}
 					else {
 						//cout << m_line << endl;
-						spy=true;//here a card to read
-						break;
+						return true;//here a card to read
 					}
 				}
-				return spy;
+				return false;
 			}
 
 
@@ -471,12 +473,32 @@ namespace piper {
 			}
 
 			bool Parser::isRequestedkeyword() {
-				if ( keywordlist.find( m_line) != keywordlist.end()) { //TODO: to improve for pamcrash
-					m_curkw=m_line;
-					return true;
+				m_curkw.clear();
+				bool spy=false;
+				keywordcont::const_iterator itk;
+				map<size_t, string> score;
+				for (itk=keywordlist.begin(); itk!=keywordlist.end(); ++itk) {
+					string curkw = *itk;
+					if ( m_line.find( curkw) == 0 ) {
+						score[curkw.length()]=*itk;
+					}
 				}
-				else
-					return false;
+				if (score.size()>0) {
+					m_curkw = score.rbegin()->second;
+					spy=true;
+				}
+
+				
+
+				//if ( keywordlist.find( m_line) != keywordlist.end()) { //TODO: to improve for pamcrash
+				//	m_curkw=m_line;
+				//	return true;
+				//}
+				//else
+				//	return false;
+
+
+				return spy;
 			}
 
 			bool Parser::findInCurrentLine(string& str) const {
@@ -506,6 +528,7 @@ namespace piper {
 						int repeat = ita->getRepeat();
 						for(int r=0; r<repeat; r++)
 							ita->applyAction( p, localvar);
+						p->clearCurLine();
 					}
 					else if (type == ParseAction::BLOCK_TYPE::END_BLOCK) {
 						string end = ita->getEndBlock();
@@ -1046,14 +1069,14 @@ namespace piper {
 							if (pl.type()=="UIpos") {
 								Var<unsigned int>* curvar = new Var<unsigned int>();
 								catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
-								// keep only vaue > 0
-								//Var<unsigned int>* curvarok = new Var<unsigned int>();
-								//for(size_t n=0; n<curvar->size(); n++) {
-								//	if (curvar->get(n)>0)
-								//		curvarok->setValue( curvar->get(n));
-								//}
-								//delete curvar;
-								localvar.setVar( pl.var(), curvar);
+								 //keep only value > 0
+								Var<unsigned int>* curvarok = new Var<unsigned int>();
+								for(size_t n=0; n<curvar->size(); n++) {
+									if (curvar->get(n)>0)
+										curvarok->setValue( curvar->get(n));
+								}
+								delete curvar;
+								localvar.setVar( pl.var(), curvarok);
 							}
 							else if (pl.type()=="UI") {
 								Var<unsigned int>* curvar = new Var<unsigned int>();

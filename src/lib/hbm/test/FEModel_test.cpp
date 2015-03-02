@@ -245,3 +245,21 @@ TEST(parse,FEModel_test) {
 	EXPECT_EQ(2, mm.getNbElement1D());
 
 }
+
+
+TEST(parsePamCrash,FEModel_test) {
+	// TEST with "universal parser"
+	std::string modelfile="data/model_01.pc";
+	std::string  rulefile = "data/Parsingrules_PamCrash.xml";
+	piper::hbm::FEModel m;
+	piper::hbm::parser::Parser p( rulefile);
+
+	m.parse( p, modelfile, true);
+
+	EXPECT_EQ(29, m.getNbNode()); //get all model nodes + nodes created for special uses 
+	EXPECT_EQ(3, m.getNbElement3D());
+	EXPECT_EQ(4, m.getNbElement2D());
+	EXPECT_EQ(2, m.getNbElement1D());
+
+
+}
