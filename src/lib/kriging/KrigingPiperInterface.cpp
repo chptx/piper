@@ -16,7 +16,7 @@
 
 KrigingPiperInterface::KrigingPiperInterface():krigingDeformer(nullptr)
 {
-    srcCtrlPt = std::make_shared<Matrix<double,Dynamic,Dynamic,ColMajor> >();
+    srcCtrlPt = std::make_shared<MatrixXd>();//<double,Dynamic,Dynamic,ColMajor> >();
     destCtrlPt = std::make_shared<MatrixXd>();
     srcMesh = std::make_shared<MatrixXd>();
     destMesh = std::make_shared<MatrixXd>();
@@ -120,7 +120,7 @@ void KrigingPiperInterface::setControlPointsWeight(std::vector<double> const& pi
 
 }
 
-void KrigingPiperInterface::compute()
+void KrigingPiperInterface::compute(bool autoRemoveCtrlPtDuplication, double minDuplicationDist)
 {
     if(srcCtrlPt->size() != destCtrlPt->size() || srcCtrlPt->size()==0){
         std::string msg("Error, Source and Target ControlPoints number do not match or are empty, in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
@@ -133,7 +133,7 @@ void KrigingPiperInterface::compute()
         else
             krigingDeformer.reset(new KrigingDeformation(srcCtrlPt,destCtrlPt,ctrlPtWeight));
         //krigingDeformer->SetSolverType(KrigingDeformation::partialPivLU);
-        krigingDeformer->FillSystemMatrixDense();
+        krigingDeformer->FillSystemMatrixDense(autoRemoveCtrlPtDuplication,minDuplicationDist);
         krigingDeformer->SolveSystemMatrixDense();
     }
     catch(std::exception &e){

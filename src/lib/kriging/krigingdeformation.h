@@ -4,6 +4,7 @@
 #include <Eigen/Dense>
 #include <Eigen/Sparse>
 #include <memory>
+#include <set>
 
 #ifdef USE_OPENMP
 #include "omp.h"
@@ -29,12 +30,14 @@ private:
     // SparseMatrix<double> systemMatSparse;
     // SparseLU<SparseMatrix<double> > solverSparseLU;
     
-    //nugget
+    std::set<unsigned int> _identicalCtrlPtId;
     //enum kernel
     int _nbCtrlPt, _nbDim, _nbHomogeneousDim;
     enum InitState{ notInit,
                     ctrlPtInit,
                     systemInit,
+                    ctrlPtVerifInit,
+                    ctrlPtCleanedInit,
                     correlationInit,
                     fillSystemInit,
                   } _initState;
@@ -53,7 +56,7 @@ public:
     KrigingDeformation (std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, std::shared_ptr< ArrayXd > ctrlPtWeight);
     //~KrigingDeformation()
 
-    bool FillSystemMatrixDense();
+    bool FillSystemMatrixDense(bool autoRemoveCtrlPtDuplicates=0, double minDuplicationDist=0.0 );
     bool FillSystemMatrixDense(std::shared_ptr<MatrixXd > srcCtrlPt,  std::shared_ptr<MatrixXd > destCtrlPt);
     bool SolveSystemMatrixDense();
     void ClearSystemMatrix();
@@ -83,6 +86,8 @@ public:
 
 protected:
     bool InitCtrlPt();
+    bool verifyCtrlPtAreDistinct(double minDist=0.0);
+    bool autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplication);
     bool InitSystem();
     bool ComputeCorrelationMatrix();
     bool FillSystemWithCtrlPt();

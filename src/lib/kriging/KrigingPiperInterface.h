@@ -40,7 +40,7 @@ public :
 
     void setControlPointsWeight(std::vector<double> const& piperCtrlPtWeight);
 
-    void compute();
+    void compute(bool autoRemoveCtrlPtDuplication=false, double minDuplicationDist=0.0);
     
     void reCompute();
 
