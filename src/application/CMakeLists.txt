@@ -15,7 +15,10 @@ include_directories(${PYTHON_INCLUDE_PATH})
 
 # sofa
 set(SOFA_BUILD "" CACHE PATH "path to sofa build")
+set(SOFA_SRC "" CACHE PATH "path to sofa source")
+
 link_directories(${SOFA_BUILD}/lib ${SOFA_BUILD}/extlibs/newmat ${SOFA_BUILD}/extlibs/miniFlowVR)
+include_directories(${SOFA_SRC}/framework ${SOFA_SRC}/modules ${SOFA_SRC}/applications)
 
 set(CMAKE_AUTOMOC ON)
 
@@ -33,8 +36,14 @@ set(SOURCE_FILES
 set(QML_FILES
     qml/main.qml
     module/check/Check.qml
-    module/testSofa/testSofa.qml
-    module/sofaPositioning/sofaPositioning.qml
+#    module/testSofa/testSofa.qml
+    module/sofaDisplay/sofaDisplay.qml
+#    module/sofaPositioning/sofaPositioning.qml
+
+)
+
+set(SOFA_SCENES
+    module/sofaDisplay/sceneDisplay.py
 )
 
 set(QRC_FILES
@@ -42,8 +51,9 @@ set(QRC_FILES
 )
 
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
-add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
+add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES} ${SOFA_SCENES})
 target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} hbm pipercommon)
+target_link_libraries(piper libSofaGuiCommon.so libSofaHelper.so)
 qt5_use_modules(piper Core Widgets Qml Quick)
 
 install(TARGETS piper RUNTIME DESTINATION bin) #BUNDLE DESTINATION . COMPONENT Runtime
@@ -51,6 +61,9 @@ IF(UNIX)
     set_target_properties(piper PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../lib")
     set_target_properties(piper PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
 ENDIF(UNIX)
+
+file(COPY  ${SOFA_SCENES} DESTINATION .)
+install(FILES ${SOFA_SCENES} DESTINATION bin)
 
 # redistributed dtd for piper model
 file(COPY ../../share/piper.dtd DESTINATION .)

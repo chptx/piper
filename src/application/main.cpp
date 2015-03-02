@@ -6,6 +6,9 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 
+#include <sofa/helper/system/FileRepository.h>
+#include <sofa/gui/BaseGUI.h>
+
 #include <common/Context.h>
 #include <common/BatchEngine.h>
 
@@ -19,7 +22,17 @@ int main(int argc, char *argv[])
     qputenv("QML_BAD_GUI_RENDER_LOOP", "1");
 
     QApplication app(argc, argv);
-    app.addLibraryPath(QCoreApplication::applicationDirPath() + "/../extsofa/lib");
+    app.addLibraryPath(QCoreApplication::applicationDirPath() + "/../lib/sofa");
+
+#ifdef WIN32
+    const std::string pluginDir = "bin";
+#else
+    const std::string pluginDir = "lib/sofa";
+#endif
+    std::cout << "PluginRepository: " << sofa::gui::BaseGUI::getPathPrefix() + "/" + pluginDir << std::endl;
+    sofa::helper::system::PluginRepository.addFirstPath(sofa::gui::BaseGUI::getPathPrefix() + "/" + pluginDir);
+    // Initialise paths
+//    sofa::gui::BaseGUI::setConfigDirectoryPath(sofa::gui::BaseGUI::getPathPrefix() + "/config");
 
     app.setOrganizationName(QStringLiteral("Piper"));
     app.setOrganizationDomain(QStringLiteral("www.piper-project.eu/"));
@@ -56,7 +69,7 @@ int main(int argc, char *argv[])
 
         QQmlApplicationEngine engine;
         engine.addImportPath("qrc:/");
-        engine.addImportPath(QCoreApplication::applicationDirPath() + "/../extsofa/lib/qml");
+        engine.addImportPath(QCoreApplication::applicationDirPath() + "/../lib/sofa/qml");
 
         // register modules
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");

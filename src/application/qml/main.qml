@@ -157,12 +157,12 @@ ApplicationWindow {
             }
         }
         Action {
-            id: testSofaAction
+            id: sofaDisplayAction
             checkable: true
-            text: qsTr("test Sofa")
-            tooltip: qsTr("Test Sofa")
+            text: qsTr("Sofa Display")
+            tooltip: qsTr("Sofa Display")
             onTriggered: {
-                moduleLoader.setSource("qrc:///module/testSofa/testSofa.qml")
+                moduleLoader.setSource("qrc:///module/sofaDisplay/sofaDisplay.qml")
             }
         }
         Action {
@@ -233,8 +233,8 @@ ApplicationWindow {
                             action: checkAction
                         }
                         Button {
-                            id: testSofaButton
-                            action: testSofaAction
+                            id: sofaDisplayButton
+                            action: sofaDisplayAction
                         }
 //                        Button {
 //                            id: sofaPositioningButton
