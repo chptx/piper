@@ -1,9 +1,13 @@
+#include <Python.h>
+
 #include <QApplication>
+#include <QCommandLineParser>
 #include <QtQml>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 
 #include <common/Context.h>
+#include <common/BatchEngine.h>
 
 #include <module/check/Check.h>
 
@@ -20,24 +24,45 @@ int main(int argc, char *argv[])
     app.setOrganizationName(QStringLiteral("Piper"));
     app.setOrganizationDomain(QStringLiteral("www.piper-project.eu/"));
     app.setApplicationName(QStringLiteral("Piper"));
+    app.setApplicationVersion(QStringLiteral("1.0"));
 
-    // plugin initialization
-    QPluginLoader pluginLoader("SofaQtQuickGUI");
+    QCommandLineParser argumentParser;
+    argumentParser.setApplicationDescription("Piper application");
+    argumentParser.addHelpOption();
+    argumentParser.addVersionOption();
+    QCommandLineOption batchOption(QStringList() << "batch",
+                                   QCoreApplication::translate("main", "Start in batch mode"),
+                                   QCoreApplication::translate("main", "script"));
+    argumentParser.addOption(batchOption);
 
-    // first call to instance() initialize the plugin
-    if(0 == pluginLoader.instance())
-        qCritical() << "SofaQtQuickGUI plugin has not been found!";
+    argumentParser.process(app);
 
-    QQmlApplicationEngine engine;
-    engine.addImportPath("qrc:/");
-    engine.addImportPath(QCoreApplication::applicationDirPath() + "/../extsofa/lib/qml");
-    
-    // register modules
-    qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
+    if (argumentParser.isSet(batchOption)) {
+        // batch mode
 
+        Py_SetProgramName(argv[0]);
+        // execute the script
+        BatchEngine::instance().run(argumentParser.value(batchOption));
+    }
+    else {
+        // interactive mode
 
-    engine.rootContext()->setContextProperty("context", &Context::instance());
-    engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
+        // plugin initialization
+        QPluginLoader pluginLoader("SofaQtQuickGUI");
 
+        // first call to instance() initialize the plugin
+        if(0 == pluginLoader.instance())
+            qCritical() << "SofaQtQuickGUI plugin has not been found!";
+
+        QQmlApplicationEngine engine;
+        engine.addImportPath("qrc:/");
+        engine.addImportPath(QCoreApplication::applicationDirPath() + "/../extsofa/lib/qml");
+
+        // register modules
+        qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
+
+        engine.rootContext()->setContextProperty("context", &Context::instance());
+        engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
+    }
     return app.exec();
 }

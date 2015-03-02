@@ -1,14 +1,17 @@
 project(piper-app)
 
 find_package(Qt5 COMPONENTS Quick Widgets Concurrent REQUIRED)
+
 find_package(Boost COMPONENTS system filesystem REQUIRED)
 include_directories(${Boost_INCLUDE_DIRS})
-
 if(MSVC)
     if(Boost_FOUND)
         link_directories(${Boost_LIBRARY_DIRS}) #somehow compulsory on windows VS to link with hbm
     endif()
 endif()
+
+find_package(PythonLibs REQUIRED)
+include_directories(${PYTHON_INCLUDE_PATH})
 
 # sofa
 set(SOFA_BUILD "" CACHE PATH "path to sofa build")
@@ -40,8 +43,8 @@ set(QRC_FILES
 
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} hbm pipercommon)
-qt5_use_modules(piper Widgets Qml Quick)
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} hbm pipercommon)
+qt5_use_modules(piper Core Widgets Qml Quick)
 
 install(TARGETS piper RUNTIME DESTINATION bin) #BUNDLE DESTINATION . COMPONENT Runtime
 IF(UNIX)
