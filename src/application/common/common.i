@@ -1,13 +1,14 @@
-%module piper
+%module common
 
 %{
-#include "common/Context.h"
+#include "Context.h"
 %}
 
 namespace piper {
 
 %nodefaultctor Context;
 %nodefaultdtor Context;
+
 class Context
 {
 
