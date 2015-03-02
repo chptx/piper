@@ -63,7 +63,7 @@ int main(int argc, char *argv[])
 
         engine.rootContext()->setContextProperty("context", &Context::instance());
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
-
+        return app.exec(); // FIX strange bug: main window does not show up
     }
 
     return app.exec();
