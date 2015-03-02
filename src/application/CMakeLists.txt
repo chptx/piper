@@ -43,6 +43,12 @@ add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FIL
 target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} hbm pipercommon)
 qt5_use_modules(piper Widgets Qml Quick)
 
+install(TARGETS piper RUNTIME DESTINATION bin) #BUNDLE DESTINATION . COMPONENT Runtime
+IF(UNIX)
+    set_target_properties(piper PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../lib")
+    set_target_properties(piper PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
+ENDIF(UNIX)
+
 # redistributed dtd for piper model
 file(COPY ../../share/piper.dtd DESTINATION .)
 file(INSTALL ../../share/piper.dtd DESTINATION .)
@@ -70,11 +76,6 @@ ADD_CUSTOM_COMMAND(
     )
 endif(MSVC)
 
-IF(UNIX)
-    set_target_properties(piper PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../lib")
-    set_target_properties(piper PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
-ENDIF(UNIX)
-
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
 IF(MSVC)
     SET(SYSTEM_NAME $ENV{USERDOMAIN} CACHE STRING SystemName)
@@ -91,10 +92,6 @@ IF(MSVC)
     SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
     CONFIGURE_FILE(piper.vcxproj.user.in ${USER_FILE} @ONLY)
 ENDIF(MSVC)
-
-
-
-install(TARGETS piper RUNTIME DESTINATION bin) #BUNDLE DESTINATION . COMPONENT Runtime
 
 #copying required dlls as side-by-side for the application in the install package
 IF(WIN32)
@@ -136,8 +133,4 @@ IF(WIN32)
     INSTALL(DIRECTORY "${XMLLINT_DIR}/" DESTINATION bin COMPONENT Runtime)
     
 ENDIF(WIN32)
-
-
-
-
 
