@@ -28,7 +28,6 @@ BatchEngine::BatchEngine()
 
 void BatchEngine::run(QString script)
 {
-    qDebug() << "BatchEngine::run: " << script;
     m_batchFutureWatcher.setFuture( QtConcurrent::run(this, &BatchEngine::pyRun, script) );
 }
 
@@ -40,7 +39,6 @@ void BatchEngine::pyRun(QString script)
 
 void BatchEngine::end()
 {
-    qDebug() << "BatchEngine::end()";
     Py_Finalize();
     QCoreApplication::exit();
 }

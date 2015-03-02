@@ -24,7 +24,6 @@ bool XMLValidationProcess::canBeStarted()
 
 bool XMLValidationProcess::isValid()
 {
-    qDebug() << "isValid: " << workingDirectory();
     if (QProcess::Running != state())
         start();
     if (waitForStarted()) {
