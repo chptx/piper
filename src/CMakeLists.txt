@@ -31,6 +31,14 @@ IF(MSVC)
    SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP") 
 ENDIF(MSVC)
 
+# python piper package
+find_package(SWIG)
+find_package(PythonLibs)
+if(SWIG_FOUND AND PYTHONLIBS_FOUND)
+    message(STATUS "Add piper python package")
+    install(FILES __init__.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
+endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
+
 # redistributed external libs
 add_subdirectory(extlibs/tinyxml)
 
