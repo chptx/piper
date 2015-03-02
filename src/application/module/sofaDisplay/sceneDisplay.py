@@ -7,6 +7,6 @@ import piper.common
 
 def createScene(rootNode):
     print "sofaDisplay: create scene"
-    test = rootNode.createChild("test")
-    test.createObject('MechanicalObject')
+    model = piper.common.Context.instance().model()
+    print model
     return rootNode
