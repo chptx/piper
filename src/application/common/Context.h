@@ -34,10 +34,14 @@ public:
 
     hbm::HumanBodyModel& model();
 
+    void newModel(std::string const& sourceModelFile);
+    void openModel(std::string const& modelFile);
+    void saveModel(std::string const& modelFile);
+
 public slots:
-    void newModel(const QUrl& sourceModelFile);
-    void openModel(const QUrl& modelFile);
-    void saveModel(const QUrl& modelFile);
+    void newModel(const QUrl& sourceModelFile) {newModel(sourceModelFile.toLocalFile().toStdString());}
+    void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
+    void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
 
 signals:
     void isBusyChanged();

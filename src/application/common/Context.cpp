@@ -43,11 +43,11 @@ QStringList Context::availableSourceFormat() const
     return formats;
 }
 
-void Context::newModel(const QUrl& sourceModelFile)
+void Context::newModel(std::string const& sourceModelFile)
 {
     m_modelFile="";
     // guess from extension in which format the sourceModel is
-    QFileInfo sourceModelInfo(sourceModelFile.toString());
+    QFileInfo sourceModelInfo(QString::fromStdString(sourceModelFile));
     QStringList LSDyna;
     LSDyna<<"dyn"<<"k";
     hbm::FE_FORMAT format=hbm::FE_FORMAT::UNDEFINED;
@@ -56,14 +56,13 @@ void Context::newModel(const QUrl& sourceModelFile)
     else
         qDebug() << "Context::newModel: unknown extension: " << sourceModelInfo.suffix();
 
-    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(FE_FORMAT, std::string const&)) &HumanBodyModel::setSource, format, sourceModelFile.toLocalFile().toStdString() ) );
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(FE_FORMAT, std::string const&)) &HumanBodyModel::setSource, format, sourceModelFile ) );
 }
 
-void Context::openModel(const QUrl& m)
+void Context::openModel(std::string const& m)
 {
-    qDebug() << "Context::setModelFile: " << m;
-
-    m_modelFile=m;
+    std::cout << "Context::openModel: " << m << std::endl;
+    m_modelFile=QUrl::fromLocalFile(QString::fromStdString(m));
     // validity check
     XMLValidationProcess xmllint(m_modelFile.toLocalFile());
 
@@ -81,14 +80,14 @@ void Context::openModel(const QUrl& m)
         return;
     }
 
-    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::read, m_modelFile.toLocalFile().toStdString() ) );
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::read, m ) );
 }
 
-void Context::saveModel(const QUrl& modelFile)
+void Context::saveModel(std::string const& modelFile)
 {
-    m_modelFile=modelFile;
+    m_modelFile=QString::fromStdString(modelFile);
     // TODO: save the model does not change the model, this we do emit modelChanged
-    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::write, m_modelFile.toLocalFile().toStdString() ) );
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::write, modelFile ) );
 }
 
 QUrl Context::modelFile() const
