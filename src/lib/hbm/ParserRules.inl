@@ -46,8 +46,15 @@ namespace piper {
 				T* curobj=nullptr;
 				std::vector<VarBase*> loc = localvar.getVar( *method_input.begin());
 				for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
-					Id nid = (*itv)->get<Id>(0);
-					Id id = T::getIdfromIdFormat( IdFormat(kw, nid)) ;
+					Id id;
+					if (localvar.getVarType( *method_input.begin())==vectorVar::VarType::UIpos) {
+						Id nid = (*itv)->get<Id>(0);
+						id = T::getIdfromIdFormat( IdFormat(kw, nid)) ;
+					}
+					else if (localvar.getVarType( *method_input.begin())==vectorVar::VarType::C) {
+						string nid = (*itv)->get<string>(0);
+						id = T::getIdfromIdFormat( IdFormat(kw, nid)) ;
+					}
 					if (!femodel->idExist<T>( id)) {								
 						curobj=new T( );
 						curobj->setId( id);
@@ -55,6 +62,8 @@ namespace piper {
 					}
 				}
 			}
+
+
 
 			template<typename PoliticMethod>
 			void ParseAction::applyMethod( const std::string methodname, const Object::MethodInputCont& method_input, vectorVar& localvar, FEModel* femodel, const std::string& kw, const std::string& extvar) {

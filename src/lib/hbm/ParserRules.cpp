@@ -384,7 +384,7 @@ namespace piper {
 					//spykw = getnextkeyword(); //ok, we are at keyword with rule parsing and a request
 					// 
 					//if (spykw) { // apply the rule for this keyword
-					if (m_curkw=="INCLU")
+					if (m_curkw=="GROUP")
 						int a = 1;
 					vector<string> curincfile = m_keywordrules[m_curkw].applyRules( this, femodel);
 					if (curincfile.size()>0) {
@@ -607,6 +607,7 @@ namespace piper {
 									type = "revolute";
 								applyMethod< setType<Joint>>(*itm,ito->m_method_input, localvar, femodel, kw, type);
 							}
+
 							else if (*itm =="addNode") {
 								set<string> kwsource;
 								if (find(ito->m_method_order.begin(), ito->m_method_order.end(), "source")==ito->m_method_order.end())
@@ -633,6 +634,7 @@ namespace piper {
 							if (*itm =="setId") {
 								set<string> curinput = ito->m_method_input.at(*itm) ;
 								setId<GroupNode>( curinput, localvar, femodel, kw);
+
 							}
 							else if (*itm == "setName") {
 								applyMethod< setName< GroupNode>>(*itm,ito->m_method_input, localvar, femodel, kw);
@@ -766,6 +768,8 @@ namespace piper {
 								set<string> curinput = ito->m_method_input.at(*itm) ;
 								setId<GroupGroups>( curinput, localvar, femodel, kw);
 							}
+
+
 							else if (*itm == "setName") {
 								applyMethod< setName< GroupGroups>>( *itm, ito->m_method_input, localvar, femodel, kw);
 							}
@@ -1076,22 +1080,22 @@ namespace piper {
 										curvarok->setValue( curvar->get(n));
 								}
 								delete curvar;
-								localvar.setVar( pl.var(), curvarok);
+								localvar.setVar( pl.var(), curvarok, vectorVar::VarType::UIpos);
 							}
 							else if (pl.type()=="UI") {
 								Var<unsigned int>* curvar = new Var<unsigned int>();
 								catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
-								localvar.setVar( pl.var(), curvar);
+								localvar.setVar( pl.var(), curvar, vectorVar::VarType::UI);
 							}
 							else if (pl.type()=="F") {
 								Var<double>* curvar = new Var<double>();
 								catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
-								localvar.setVar( pl.var(), curvar);
+								localvar.setVar( pl.var(), curvar, vectorVar::VarType::F);
 							}
 							else if (pl.type()=="C") {
 								Var<string>* curvar = new Var<string>();
 								catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
-								localvar.setVar( pl.var(), curvar);
+								localvar.setVar( pl.var(), curvar, vectorVar::VarType::C);
 							}
 							else {
 								//TODO: separator format
@@ -1145,22 +1149,22 @@ namespace piper {
 						//		curvarok->setValue( curvar->get(n));
 						//}
 						//delete curvar;
-						local.setVar( pl.var(), curvar);
+						local.setVar( pl.var(), curvar, vectorVar::VarType::UIpos);
 					}
 					else if (pl.type()=="UI") {
 						Var<unsigned int>* curvar = new Var<unsigned int>();
 						catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
-						local.setVar( pl.var(), curvar);
+						local.setVar( pl.var(), curvar, vectorVar::VarType::UI);
 					}
 					else if (pl.type()=="F") {
 						Var<double>* curvar = new Var<double>();
 						catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
-						local.setVar( pl.var(), curvar);
+						local.setVar( pl.var(), curvar, vectorVar::VarType::F);
 					}
 					else if (pl.type()=="C") {
 						Var<string>* curvar = new Var<string>();
 						catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
-						local.setVar( pl.var(), curvar);
+						local.setVar( pl.var(), curvar, vectorVar::VarType::C);
 					}
 					else {
 						//\TODO_EJ: separator format
@@ -1189,12 +1193,19 @@ namespace piper {
 			}
 
 
-			vector<VarBase*> vectorVar::getVar( const string varname) {
+			vector<VarBase*> vectorVar::getVar( const string varname) const {
 				vector<VarBase*> v;
 				if (map_var.find( varname) != map_var.end()) 
-					v= map_var[varname];
+					v= map_var.at(varname);
 				return v;
 			}
+
+			vectorVar::VarType vectorVar::getVarType( const std::string varname) const {
+				if (map_vartype.find( varname) != map_vartype.end()) 
+					return map_vartype.at(varname);
+				return vectorVar::VarType::UNDEFINED;
+			}
+
 
 			void clear( vector<VarBase*> vbase) {
 				for (vector<VarBase*>::iterator it=vbase.begin(); it!=vbase.end(); ++it)
@@ -1202,13 +1213,15 @@ namespace piper {
 				vbase.clear();
 			}
 
-			void vectorVar::setVar( const string varname, VarBase* value) {
+			void vectorVar::setVar( const string varname, VarBase* value, VarType type) {
 				if (map_var.find( varname) == map_var.end()) {
 					//clear( map_var[varname]);
 					vector<VarBase*> v;
 					map_var[varname]=v;
+					map_vartype[varname] =  type;
 				}
-				map_var[varname].push_back( value);
+				if (map_vartype[varname] == type)
+					map_var[varname].push_back( value);				
 			}
 
 			bool vectorVar::varExist( const std::string& key) const {

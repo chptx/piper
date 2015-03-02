@@ -86,18 +86,24 @@ namespace piper {
 			class vectorVar {
 
 			public:
+				enum VarType {UNDEFINED, UIpos, UI, F, C};
+				typedef std::map<std::string, std::vector<VarBase*>> varCont;
+				typedef std::map<std::string, VarType> varTypeCont;
+
 				vectorVar() {}
 				~vectorVar();
 				vectorVar(const vectorVar &other);
 				vectorVar& operator= (const vectorVar &other);
 
 
-				std::vector<VarBase*> getVar( const std::string varname);
-				void setVar( const std::string varname, VarBase* value);
+				std::vector<VarBase*> getVar( const std::string varname) const;
+				VarType getVarType( const std::string varname) const;
+				void setVar( const std::string varname, VarBase* value, VarType type);
 				bool varExist( const std::string& key) const;
 				void clear();
 			private:
-				std::map<std::string, std::vector<VarBase*>> map_var;
+				varCont map_var;
+				varTypeCont map_vartype;
 			};
 
 			void clear( std::vector<VarBase*> vbase);
@@ -190,6 +196,7 @@ namespace piper {
 
 				template<typename T>
 				static void setId( std::set<std::string>& method_input, vectorVar& localvar, FEModel* femodel, std::string& kw);
+
 
 				template<typename PoliticMethod>
 				static void applyMethod( const std::string methodname, const Object::MethodInputCont& method_input, vectorVar& localvar, FEModel* femodel, const std::string& kw, const  std::string& extvar);
