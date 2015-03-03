@@ -1,5 +1,6 @@
 #include <iomanip>
 
+#include "FEModel.h"
 
 namespace piper {
 	namespace hbm {
