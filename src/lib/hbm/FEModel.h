@@ -23,14 +23,17 @@
 #include "Element.h"
 #include "Group.h"
 #include "IReader.h"
-#include "ParserRules.h"
 #include "Frame.h"
 #include "Joint.h"
+//#include "ParserRules.h"
 
 #include "InitRegistration.h"
 
 namespace piper {
 	namespace hbm {
+		namespace parser {
+			class Parser;
+		}
 		class ModelWriter;
 		class ModelReader;
 		class Metadata;
@@ -209,8 +212,8 @@ namespace piper {
             void clear();
 			void readMesh(FE_FORMAT format, const std::string filename, bool whole=true);
 			void parseMesh( Metadata& metadata);
-			void parse( parser::Parser& p, const std::string filename, bool whole=true);
-			void fillMetadata( parser::Parser& p, Metadata& metadata);
+			void parse( parser::Parser* p, const std::string filename, bool whole=true);
+			void fillMetadata( parser::Parser* p, Metadata& metadata);
 			virtual void convMeshDef( std::map<Id,Id>& map_id);
 		};
 

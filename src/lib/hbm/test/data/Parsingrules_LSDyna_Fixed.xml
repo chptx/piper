@@ -70,7 +70,10 @@
 	<parse> <!-- create an object -->
 		<keyword>*INCLUDE</keyword>
 		<rule>
-			<ParsingRule offsetline="1" number="1">
+			<SkipLine/>
+		</rule>
+		<rule>
+			<ParsingRule number="1">
 				<ParseLine format="C" length="80" offset="0" repeat="1">HBMfile</ParseLine>
 			</ParsingRule>
 			<ObjectModelFile>
@@ -87,8 +90,11 @@
 	<parse> 
 		<keyword>*NODE</keyword>
 		<rule>
+			<SkipLine/>
+		</rule>
+		<rule>
 			<ParsingBlockEndBlock endblock="*"/> 
-			<ParsingRule offsetline="1" number="2">
+			<ParsingRule number="2">
 				<ParseLine format="UIpos" length="8" offset="0" repeat="1">NodeID</ParseLine> 
 				<ParseLine format="F" length="16" repeat="3" offset="0">Coord</ParseLine>
 			</ParsingRule>
@@ -105,8 +111,11 @@
 	<parse> 
 		<keyword>*ELEMENT_SOLID</keyword>
 		<rule>
+			<SkipLine/>
+		</rule>
+		<rule>
 			<ParsingBlockEndBlock endblock="*"/> 
-			<ParsingRule offsetline="1" number="3">
+			<ParsingRule number="3">
 				<ParseLine format="UIpos" length="8" offset="0" repeat="1">ElemId</ParseLine> 
 				<ParseLine format="UIpos" length="8" offset="0" repeat="1">GroupId</ParseLine>
 				<ParseLine format="UIpos" length="8" offset="0" repeat="8">ElemDef</ParseLine>
@@ -129,8 +138,11 @@
 	<parse> 
 		<keyword>*ELEMENT_SHELL</keyword>
 		<rule>
+			<SkipLine/>
+		</rule>
+		<rule>
 			<ParsingBlockEndBlock endblock="*"/> 
-			<ParsingRule offsetline="1" number="3">
+			<ParsingRule number="3">
 				<ParseLine format="UIpos" length="8" offset="0" repeat="1">ElemId</ParseLine> 
 				<ParseLine format="UIpos" length="8" offset="0" repeat="1">GroupId</ParseLine>
 				<ParseLine format="UIpos" length="8" offset="0" repeat="4">ElemDef</ParseLine>
@@ -148,8 +160,11 @@
 	<parse> 
 		<keyword>*ELEMENT_SHELL_THICKNESS</keyword>
 		<rule>
+			<SkipLine/>
+		</rule>
+		<rule>
 			<ParsingBlockEndBlock endblock="*"/> 
-			<ParsingRule offsetline="1" number="3">
+			<ParsingRule number="3">
 				<ParseLine format="UIpos" length="8" offset="0" repeat="1">ElemId</ParseLine> 
 				<ParseLine format="UIpos" length="8" offset="0" repeat="1">GroupId</ParseLine>
 				<ParseLine format="UIpos" length="8" offset="0" repeat="4">ElemDef</ParseLine>
@@ -171,8 +186,11 @@
 	<parse>
 		<keyword>*ELEMENT_BEAM</keyword>
 		<rule>
+			<SkipLine/>
+		</rule>
+		<rule>
 			<ParsingBlockEndBlock endblock="*"/> 
-			<ParsingRule offsetline="1" number="3">
+			<ParsingRule number="3">
 				<ParseLine format="UIpos" length="8" offset="0" repeat="1">ElemId</ParseLine> 
 				<ParseLine format="UIpos" length="8" offset="0" repeat="1">GroupId</ParseLine>
 				<ParseLine format="UIpos" length="8" offset="0" repeat="2">ElemDef</ParseLine>
@@ -191,8 +209,11 @@
 	<parse>
 		<keyword>*ELEMENT_DISCRETE</keyword>
 		<rule>
+			<SkipLine/>
+		</rule>
+		<rule>
 			<ParsingBlockEndBlock endblock="*"/> 
-			<ParsingRule offsetline="1" number="3">
+			<ParsingRule number="3">
 				<ParseLine format="UIpos" length="8" offset="0" repeat="1">ElemId</ParseLine> 
 				<ParseLine format="UIpos" length="8" offset="0" repeat="1">GroupId</ParseLine>
 				<ParseLine format="UIpos" length="8" offset="0" repeat="2">ElemDef</ParseLine>
@@ -212,15 +233,19 @@
 	
 	<!-- ***************************************************************************************************** -->
 	<!-- Rule to parse card for Groups -->
-	<!-- ***************************************************************************************************** -->	<parse>
+	<!-- ***************************************************************************************************** -->
+	<parse>
 		<keyword>*SET_PART_LIST_TITLE</keyword>
 		<LinkId>GroupCompId</LinkId>
 		<AutoLink>GroupName</AutoLink>
 		<rule>
-			<ParsingRule offsetline="1" number="1">
+			<SkipLine/>
+		</rule>
+		<rule>
+			<ParsingRule number="1">
 				<ParseLine format="C" length="80" offset="0" repeat="1">GroupName</ParseLine>
 			</ParsingRule>
-			<ParsingRule offsetline="1" number="1">
+			<ParsingRule number="1">
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">GroupCompId</ParseLine>
 			</ParsingRule>
 			<Group type="Group">
@@ -230,7 +255,7 @@
 		</rule>
 		<rule>
 			<ParsingBlockEndBlock endblock="*"/> 
-			<ParsingRule offsetline="1" number="1">
+			<ParsingRule number="1">
 				<ParseLine format="UIpos" length="10" offset="0" repeat="8">GroupId</ParseLine>
 			</ParsingRule>
 			<Group type="Group">
@@ -248,10 +273,13 @@
 		<LinkId>GroupId</LinkId>
 		<AutoLink>GroupName</AutoLink>
 		<rule>
-			<ParsingRule offsetline="1" number="1">
+			<SkipLine/>
+		</rule>
+		<rule>
+			<ParsingRule number="1">
 				<ParseLine format="C" length="80" offset="0" repeat="1">GroupName</ParseLine>
 			</ParsingRule>
-			<ParsingRule offsetline="1" number="1">
+			<ParsingRule number="1">
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">GroupId</ParseLine>
 			</ParsingRule>
 			<Group type="Element3D">
@@ -261,7 +289,7 @@
 		</rule>
 		<rule>
 			<ParsingBlockEndBlock endblock="*"/> 
-			<ParsingRule offsetline="1" number="1">
+			<ParsingRule number="1">
 				<ParseLine format="UIpos" length="10" offset="0" repeat="8">EId</ParseLine> 
 			</ParsingRule>
 			<Group type="Element3D">
@@ -279,10 +307,13 @@
 		<LinkId>GroupId</LinkId>
 		<AutoLink>GroupName</AutoLink>
 		<rule>
-			<ParsingRule offsetline="1" number="1">
+			<SkipLine/>
+		</rule>
+		<rule>
+			<ParsingRule number="1">
 				<ParseLine format="C" length="80" offset="0" repeat="1">GroupName</ParseLine>
 			</ParsingRule>
-			<ParsingRule offsetline="1" number="1">
+			<ParsingRule number="1">
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">GroupId</ParseLine>
 			</ParsingRule>
 			<Group type="Node">
@@ -292,7 +323,7 @@
 		</rule>
 		<rule>
 			<ParsingBlockEndBlock endblock="*"/> 
-			<ParsingRule offsetline="1" number="1">
+			<ParsingRule number="1">
 				<ParseLine format="UIpos" length="10" offset="0" repeat="8">NId</ParseLine> 
 			</ParsingRule>
 			<Group type="Node">
@@ -310,10 +341,13 @@
 		<LinkId>GroupId</LinkId>
 		<AutoLink>GroupName</AutoLink>
 		<rule>
-			<ParsingRule offsetline="1" number="1">
+			<SkipLine/>
+		</rule>
+		<rule>
+			<ParsingRule number="1">
 				<ParseLine format="C" length="80" offset="0" repeat="1">GroupName</ParseLine>
 			</ParsingRule>
-			<ParsingRule offsetline="1" number="1">
+			<ParsingRule number="1">
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">GroupId</ParseLine>
 			</ParsingRule>
 			<Group type="Element1D">
@@ -323,7 +357,7 @@
 		</rule>
 		<rule>
 			<ParsingBlockEndBlock endblock="*"/> 
-			<ParsingRule offsetline="1" number="1">
+			<ParsingRule number="1">
 				<ParseLine format="UIpos" length="10" offset="0" repeat="8">EId</ParseLine> 
 			</ParsingRule>
 			<Group type="Element1D">
@@ -340,10 +374,13 @@
 		<LinkId>GroupId</LinkId>
 		<AutoLink>GroupName</AutoLink>
 		<rule>
-			<ParsingRule offsetline="1" number="1">
+			<SkipLine/>
+		</rule>
+		<rule>
+			<ParsingRule number="1">
 				<ParseLine format="C" length="80" offset="0" repeat="1">GroupName</ParseLine>
 			</ParsingRule>
-			<ParsingRule offsetline="1" number="1">
+			<ParsingRule number="1">
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">GroupId</ParseLine>
 			</ParsingRule>
 			<Group type="Element2D">
@@ -353,7 +390,7 @@
 		</rule>
 		<rule>
 			<ParsingBlockEndBlock endblock="*"/> 
-			<ParsingRule offsetline="1" number="1">
+			<ParsingRule number="1">
 				<ParseLine format="UIpos" length="10" offset="0" repeat="8">EId</ParseLine> 
 			</ParsingRule>
 			<Group type="Element2D">
@@ -371,7 +408,10 @@
 		<keyword>*DEFINE_COORDINATE_NODES</keyword>
 		<LinkId>GroupId</LinkId>
 		<rule>
-			<ParsingRule offsetline="1" number="5">
+			<SkipLine/>
+		</rule>
+		<rule>
+			<ParsingRule number="5">
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">FrameId</ParseLine> 
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">N1</ParseLine>
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">N2</ParseLine>
@@ -395,15 +435,18 @@
 		<LinkId>GroupId</LinkId>
 		<AutoLink>FrameName</AutoLink>
 		<rule>
-			<ParsingRule offsetline="1" number="1">
+			<SkipLine/>
+		</rule>
+		<rule>
+			<ParsingRule number="1">
 				<ParseLine format="C" length="80" offset="0" repeat="1">FrameName</ParseLine>
 			</ParsingRule>
-			<ParsingRule offsetline="1" number="3">
+			<ParsingRule number="3">
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">FrameId</ParseLine> 
 				<ParseLine format="F" length="10" offset="0" repeat="3">Org</ParseLine>
 				<ParseLine format="F" length="10" offset="0" repeat="3">First</ParseLine>
 			</ParsingRule>	
-			<ParsingRule offsetline="1" number="1">
+			<ParsingRule number="1">
 				<ParseLine format="F" length="10" offset="0" repeat="3">Second</ParseLine>
 			</ParsingRule>
 			<Frame type="3points"> 
@@ -426,10 +469,13 @@
 		<keyword>*CONSTRAINED_JOINT_SPHERICAL_ID</keyword>
 		<LinkId>JointId</LinkId>
 		<rule>
-			<ParsingRule offsetline="1" number="1">
+			<SkipLine/>
+		</rule>
+		<rule>
+			<ParsingRule number="1">
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">JointId</ParseLine>
 			</ParsingRule>
-			<ParsingRule offsetline="1" number="1">
+			<ParsingRule number="1">
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">JointCenter</ParseLine>
 			</ParsingRule>	
  			<Joint type="spherical"> 
@@ -443,10 +489,13 @@
 		<keyword>*CONSTRAINED_JOINT_REVOLUTE_ID</keyword>
 		<LinkId>JointId</LinkId>
 		<rule>
-			<ParsingRule offsetline="1" number="1">
+			<SkipLine/>
+		</rule>
+		<rule>
+			<ParsingRule number="1">
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">JointId</ParseLine>
 			</ParsingRule>
-			<ParsingRule offsetline="1" number="2">
+			<ParsingRule number="2">
 				<ParseLine format="UIpos" length="10" offset="0" repeat="1">JointAxis1</ParseLine>
 				<ParseLine format="UIpos" length="10" offset="10" repeat="1">JointAxis2</ParseLine>
 			</ParsingRule>	

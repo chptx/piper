@@ -6,6 +6,8 @@
 	<formatInformation format="PamCrash">
 		<comment>#</comment>
 		<include>INCLU</include>
+		<separator>:</separator>
+		<separator>" "</separator>
 	</formatInformation>
 
 
@@ -15,7 +17,7 @@
  			<componentElement1D>BEAM SPRING</componentElement1D>
 			<componentElement2D>SHELL</componentElement2D> 
 			<componentElement3D>SOLID</componentElement3D>
-			<!-- <componentGGroup>GROUP</componentGGroup> -->
+			<componentGGroup>GROUP</componentGGroup>
 		</component>
 		<elementOrdering>
 			<penta>1 2 5 3 4 6</penta>
@@ -29,7 +31,7 @@
 	<parse> <!-- create an object -->
 		<keyword>INCLU</keyword>
 		<rule>
-			<ParsingRule offsetline="0" number="1">
+			<ParsingRule number="1">
 				<ParseLine format="C" length="80" offset="8" repeat="1">HBMfile</ParseLine>
 			</ParsingRule>
 			<ObjectModelFile>
@@ -46,7 +48,7 @@
 	<parse> 
 		<keyword>NODE</keyword>
 		<rule>
-			<ParsingRule offsetline="0" number="2">
+			<ParsingRule number="2">
 				<ParseLine format="UIpos" length="8" offset="8" repeat="1">NodeID</ParseLine> 
 				<ParseLine format="F" length="16" repeat="3" offset="0">Coord</ParseLine>
 			</ParsingRule>
@@ -62,11 +64,11 @@
 	<parse> 
 		<keyword>SOLID</keyword>
 		<rule>
-			<ParsingRule offsetline="0" number="2">
+			<ParsingRule number="2">
 				<ParseLine format="UIpos" length="8" offset="8" repeat="1">ElemId</ParseLine> 
 				<ParseLine format="UIpos" length="8" offset="0" repeat="1">GroupId</ParseLine>
 			</ParsingRule>
-			<ParsingRule offsetline="1" number="1">
+			<ParsingRule number="1">
 				<ParseLine format="UIpos" length="8" offset="16" repeat="8">ElemDef</ParseLine>
 			</ParsingRule>
 			<Element3D> 
@@ -85,7 +87,7 @@
 	<parse> 
 		<keyword>SHELL</keyword>
 		<rule>
-			<ParsingRule offsetline="0" number="3">
+			<ParsingRule number="3">
 				<ParseLine format="UIpos" length="8" offset="8" repeat="1">ElemId</ParseLine> 
 				<ParseLine format="UIpos" length="8" offset="0" repeat="1">GroupId</ParseLine>
 				<ParseLine format="UIpos" length="8" offset="0" repeat="4">ElemDef</ParseLine>
@@ -106,7 +108,7 @@
 	<parse>
 		<keyword>BEAM</keyword>
 		<rule>
-			<ParsingRule offsetline="0" number="3">
+			<ParsingRule number="3">
 				<ParseLine format="UIpos" length="8" offset="8" repeat="1">ElemId</ParseLine> 
 				<ParseLine format="UIpos" length="8" offset="0" repeat="1">GroupId</ParseLine>
 				<ParseLine format="UIpos" length="8" offset="0" repeat="2">ElemDef</ParseLine>
@@ -125,7 +127,7 @@
 	<parse>
 		<keyword>SPRING</keyword>
 		<rule>
-			<ParsingRule offsetline="0" number="3">
+			<ParsingRule number="3">
 				<ParseLine format="UIpos" length="8" offset="8" repeat="1">ElemId</ParseLine> 
 				<ParseLine format="UIpos" length="8" offset="0" repeat="1">GroupId</ParseLine>
 				<ParseLine format="UIpos" length="8" offset="0" repeat="2">ElemDef</ParseLine>
@@ -146,13 +148,19 @@
 		<keyword>GROUP</keyword>
 		<AutoLink>GroupName</AutoLink>
 		<rule>
-			<ParsingRule offsetline="0" number="1">
+			<ParsingRule number="1">
 				<ParseLine format="C" length="256" offset="8" repeat="1">GroupName</ParseLine>
 			</ParsingRule>
 			<Group type="Group">
 				<setId>GroupName</setId>			
 				<setName>GroupName</setName>		
 			</Group>	
+		</rule>
+		<rule>
+			<ParsingBlockEndBlock endblock="END"/> 
+			<ParsingRule number="1">
+				<ParseLine format="C" length="256" offset="8" repeat="1">GroupType</ParseLine>
+			</ParsingRule>		
 		</rule>
 	</parse>
 

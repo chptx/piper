@@ -6,6 +6,7 @@
 #include "ModelReader.h"
 #include "Metadata.h"
 #include "MathHelper.h"
+#include "ParserRules.h"
 
 #include <stack>
 
@@ -128,15 +129,16 @@ namespace piper {
 
 		void FEModel::parseMesh( Metadata& metadata) {
 			// parse the mesh with rules
-			parser::Parser p( metadata.rulePath());
+			parser::Parser* p = new parser::Parser( metadata.rulePath());
 			parse( p, metadata.sourcePath(), true);
 			// fill metadata
-			std::string format=p.formatinfo.format; //TODO set in metadata but it is no longer a FE_FORMAT do it when switch to universal parser!!!
+			std::string format=p->formatinfo.format; //TODO set in metadata but it is no longer a FE_FORMAT do it when switch to universal parser!!!
 			fillMetadata( p, metadata);
+			delete p;
 
 		}
 
-		void FEModel::parse(parser::Parser& p, const std::string filename, bool whole) {
+		void FEModel::parse(parser::Parser* p, const std::string filename, bool whole) {
 			//TODO: validity agains DTd of filerules s done in the context
 			//TODO: verify if filename if exist is done in context
 					
@@ -147,13 +149,13 @@ namespace piper {
 			stack<string> incfile;
 			vector<string> incfilecur;
 			//this->parse( filename);
-			incfilecur = p.parsefile(this, filename, option);
+			incfilecur = p->parsefile(this, filename, option);
 			for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 				incfile.push( *itv);
 			while (incfile.size() > 0) {
 				std::string curfile=incfile.top();
 				incfile.pop();
-				incfilecur = p.parsefile(this, curfile, option);
+				incfilecur = p->parsefile(this, curfile, option);
 				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 					incfile.push( *itv);
 			}
@@ -164,13 +166,13 @@ namespace piper {
 				stack<string> incfile;
 				vector<string> incfilecur;
 				//this->parse( filename);
-				incfilecur = p.parsefile(this, filename, option);
+				incfilecur = p->parsefile(this, filename, option);
 				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 					incfile.push( *itv);
 				while (incfile.size() > 0) {
 					std::string curfile=incfile.top();
 					incfile.pop();
-					incfilecur = p.parsefile(this, curfile, option);
+					incfilecur = p->parsefile(this, curfile, option);
 					for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 						incfile.push( *itv);
 				}
@@ -178,8 +180,8 @@ namespace piper {
 
 		}
 
-		void FEModel::fillMetadata( parser::Parser& p, Metadata& metadata) {
-			p.fillMetadata( this, metadata);
+		void FEModel::fillMetadata( parser::Parser* p, Metadata& metadata) {
+			p->fillMetadata( this, metadata);
 		}
 
 

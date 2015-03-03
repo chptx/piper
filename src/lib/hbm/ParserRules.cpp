@@ -384,7 +384,7 @@ namespace piper {
 					//spykw = getnextkeyword(); //ok, we are at keyword with rule parsing and a request
 					// 
 					//if (spykw) { // apply the rule for this keyword
-					if (m_curkw=="GROUP")
+					if (m_curkw=="*SET_PART_LIST_TITLE")
 						int a = 1;
 					vector<string> curincfile = m_keywordrules[m_curkw].applyRules( this, femodel);
 					if (curincfile.size()>0) {
@@ -528,7 +528,7 @@ namespace piper {
 						int repeat = ita->getRepeat();
 						for(int r=0; r<repeat; r++)
 							ita->applyAction( p, localvar);
-						p->clearCurLine();
+						//p->clearCurLine();
 					}
 					else if (type == ParseAction::BLOCK_TYPE::END_BLOCK) {
 						string end = ita->getEndBlock();
@@ -552,6 +552,8 @@ namespace piper {
 
 				if (element->FirstChildElement("keyword")) {
 					m_keyword = element->FirstChildElement("keyword")->GetText();
+					if (m_keyword=="*SET_PART_LIST_TITLE")
+						int aa=1;
 				}
 				if (element->FirstChildElement("LinkId")) {
 					this->m_haslnk = true;
@@ -576,8 +578,12 @@ namespace piper {
 				bool spy=true;
 				for (vector<ParsingRule*>::const_iterator itr=m_rule.begin(); itr!=m_rule.end(); ++itr) {
 					spy = (*itr)->applyRule(  p,  localvar, end);
+					// all parse action have made for currzent line, go to the next line
+					
 					if (!spy)
 						break;
+					else
+						p->nextlineSkip();
 				}
 				return spy;
 			}
@@ -943,7 +949,6 @@ namespace piper {
 			ParseAction::ParseAction(const ParseAction &other) {
 				this->m_block = other.m_block;
 				this->m_repeat = other.m_repeat;
-				this->m_idblock = other.m_idblock;
 				this->m_endblock = other.m_endblock;
 				//
 				for (vector<ParsingRule*>::const_iterator it=other.m_rule.begin(); it!=other.m_rule.end(); ++it) {
@@ -956,7 +961,6 @@ namespace piper {
 				if (this != &other)	{
 					this->m_block = other.m_block;
 					this->m_repeat = other.m_repeat;
-					this->m_idblock = other.m_idblock;
 					this->m_endblock = other.m_endblock;
 					//
 					for (vector<ParsingRule*>::const_iterator it=other.m_rule.begin(); it!=other.m_rule.end(); ++it) {
@@ -1058,7 +1062,7 @@ namespace piper {
 			}
 
 			bool ParsingRuleLine::applyRule( Parser* p,  vectorVar& localvar, string end) const {
-				// apply the offsetline
+				//// apply the offsetline
 				for (int n=0; n<m_offsetline; n++) 
 					p->nextlineSkip();
 				if (end.length()>0 && p->findInCurrentLine( end)) 
@@ -1106,12 +1110,12 @@ namespace piper {
 			}
 
 			bool ParsingRuleSKip::applyRule(  Parser* p,  vectorVar& localvar, string end) const {
-				p->nextlineSkip();
+				//p->nextlineSkip();
 				return true;
 			}
 
 			void ParsingRuleLine::parseXml(tinyxml2::XMLElement* element) {
-				m_offsetline = element->IntAttribute("offsetline");
+				//m_offsetline = element->IntAttribute("offsetline");
 				m_number = element->IntAttribute("number");
 				element= element->FirstChildElement("ParseLine");
 				int count=0;

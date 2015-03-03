@@ -1,4 +1,5 @@
 #include "hbm/FEModel.h"
+#include "hbm/ParserRules.h"
 
 #include <vector>
 
@@ -159,9 +160,9 @@ TEST(parse,FEModel_test) {
 	std::string modelfile="data/model_01.dyn";
 	std::string  rulefile = "data/Parsingrules_LSDyna_Fixed.xml";
 	piper::hbm::FEModel m;
-	piper::hbm::parser::Parser p( rulefile);
-
+	piper::hbm::parser::Parser* p = new piper::hbm::parser::Parser( rulefile);
 	m.parse( p, modelfile, true);
+	delete p;
 
 	EXPECT_EQ(32, m.getNbNode()); //get all model nodes + nodes created for special uses 
 	EXPECT_EQ(3, m.getNbElement3D());
@@ -252,9 +253,9 @@ TEST(parsePamCrash,FEModel_test) {
 	std::string modelfile="data/model_01.pc";
 	std::string  rulefile = "data/Parsingrules_PamCrash.xml";
 	piper::hbm::FEModel m;
-	piper::hbm::parser::Parser p( rulefile);
-
+	piper::hbm::parser::Parser* p = new piper::hbm::parser::Parser( rulefile);
 	m.parse( p, modelfile, true);
+	delete p;
 
 	EXPECT_EQ(29, m.getNbNode()); //get all model nodes + nodes created for special uses 
 	EXPECT_EQ(3, m.getNbElement3D());
@@ -267,6 +268,6 @@ TEST(parsePamCrash,FEModel_test) {
 	EXPECT_EQ(1, m.getNbGroupElements2D());
 	EXPECT_EQ(2, m.getNbGroupElements1D());
 
-	EXPECT_EQ(0, m.getNbGroupGroups());
+	EXPECT_EQ(12, m.getNbGroupGroups());
 
 }

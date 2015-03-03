@@ -133,8 +133,8 @@ namespace piper {
 			class ParsingRule {
 				typedef std::map<std::string, ParseLine> ParseLineCont;
 			public:
-				ParsingRule() {}
-				explicit ParsingRule( const int off): m_offsetline(off) {}
+				ParsingRule():m_offsetline(0), m_number(0) {}
+				ParsingRule( const int off, const int number): m_offsetline(off), m_number(number) {}
 				virtual bool applyRule( Parser* p,  vectorVar& localvar, std::string end) const {return true;}
 				virtual ParsingRule* Clone() const  = 0;
 			protected:
@@ -146,7 +146,7 @@ namespace piper {
 
 			class ParsingRuleSKip: public ParsingRule {
 			public:
-				ParsingRuleSKip(): ParsingRule( 1) {}
+				ParsingRuleSKip(): ParsingRule( 0,0) {}
 				virtual bool applyRule(  Parser* p,  vectorVar& localvar, std::string end) const;
 				virtual ParsingRule* Clone() const {return (new ParsingRuleSKip(*this));}
 			};
@@ -188,7 +188,6 @@ namespace piper {
 			private:
 				BLOCK_TYPE m_block;
 				int m_repeat;
-				int m_idblock; //TODO: remove this unsed member
 				std::string m_endblock;
 				//
 				std::vector<ParsingRule*> m_rule;
@@ -208,53 +207,54 @@ namespace piper {
 				static void applyMethod( const std::string methodname, const Object::MethodInputCont& method_input, 
 					vectorVar& localvar, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
 
-				template< typename T>
-				static bool searchId(Id& idpiper, const Id& idvendor, const std::set<std::string>& kwsource);
+				template< typename T, typename typeId>
+				static bool searchId(Id& idpiper, const typeId& idvendor, const std::set<std::string>& kwsource);
 
-
+				template< typename T, typename typeId>
+				static bool searchId(Id& idpiper, const typeId& idvendor, const std::string& kwsource);
 
 
 
 				template<typename T>
 				struct setName {
-					static void Apply( VarBase* curobj, VarBase* vb, FEModel* femodel, const std::string& kw);
+					static void Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, FEModel* femodel, const std::string& kw);
 				};
 
 				template<typename T>
 				struct setType {
-					static void Apply( VarBase* curobj, const std::string&  vb, FEModel* femodel, const std::string& kw);
+					static void Apply(vectorVar::VarType type, VarBase* curobj, const std::string&  vb, FEModel* femodel, const std::string& kw);
 				};
 
 				template<typename T>
 				struct setCoord {
-					static void  Apply( VarBase* curobj, VarBase* vb, FEModel* femodel, const std::string& kw);
+					static void  Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, FEModel* femodel, const std::string& kw);
 				};
 
 				template<typename T, typename Tadd>
 				struct addInGroup {
-					static void Apply( VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
+					static void Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
 				};
 
 				template<typename T, typename Tadd>
 				struct setElemDef {
-					static void Apply( VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
+					static void Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
 				};
 
 
 				template<typename T, typename Tadd>
 				struct addNode {
-					static void Apply( VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
+					static void Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
 				};
 
 				template<typename T, typename Tadd>
 				struct setOriginNode {
-					static void Apply( VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
+					static void Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
 				};
 
 
 				template<typename T, typename Tadd>
 				struct setOriginCoord {
-					static void Apply( VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
+					static void Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
 				};
 
 			};
