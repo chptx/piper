@@ -27,6 +27,8 @@ public:
 
 private:
     BatchEngine();
+    BatchEngine(BatchEngine const&) : QObject() { }
+    BatchEngine& operator=(BatchEngine const&) { }
 
     void pyRun(QString script);
 
