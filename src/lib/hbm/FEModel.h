@@ -23,13 +23,17 @@
 #include "Element.h"
 #include "Group.h"
 #include "IReader.h"
-#include "ParserRules.h"
 #include "Frame.h"
+#include "Joint.h"
+//#include "ParserRules.h"
 
 #include "InitRegistration.h"
 
 namespace piper {
 	namespace hbm {
+		namespace parser {
+			class Parser;
+		}
 		class ModelWriter;
 		class ModelReader;
 		class Metadata;
@@ -85,6 +89,7 @@ namespace piper {
 			Elements2D m_elem2D;
 			Elements1D m_elem1D;
 			Frames m_frames;
+			Joints m_joints;
 
 			// writer, reader
 			ModelWriter* modelwriter;
@@ -196,6 +201,9 @@ namespace piper {
 			* \return coordinates of the origin of the frame identified by its id
 			*/
 			Nodecoord getFrameOrigin( const Id& id) const; 
+			// ------------- Utilities: Joints -------------
+			int getNbJoints() const {return m_joints.size();}
+			const Joints& getJoints() const {return m_joints;}
 			// ------------- Utilities: Writer/Reader -------------
 			void writeModel(const std::string file);
 			void readModel(const std::string file);
@@ -204,9 +212,8 @@ namespace piper {
             void clear();
 			void readMesh(FE_FORMAT format, const std::string filename, bool whole=true);
 			void parseMesh( Metadata& metadata);
-			void parse( parser::Parser& p, const std::string filename, bool whole=true);
-			void fillMetadata( parser::Parser& p, Metadata& metadata);
-			//virtual void printSummary() const;
+			void parse( parser::Parser* p, const std::string filename, bool whole=true);
+			void fillMetadata( parser::Parser* p, Metadata& metadata);
 			virtual void convMeshDef( std::map<Id,Id>& map_id);
 		};
 
@@ -216,6 +223,7 @@ namespace piper {
 		template< >	void FEModel::set<Element2D>( Element2D* element);
 		template< >	void FEModel::set<Element1D>( Element1D* element);
 		template< >	void FEModel::set<Frame>( Frame* element);
+		template< >	void FEModel::set<Joint>( Joint* element);
 		template< >	void FEModel::set<GroupNode>( GroupNode* gelem);
 		template< >	void FEModel::set<GroupElements1D>( GroupElements1D* gelem);
 		template< >	void FEModel::set<GroupElements2D>( GroupElements2D* gelem);
@@ -228,6 +236,7 @@ namespace piper {
 		template< >	Element2D* FEModel::get<Element2D>( const Id& id);
 		template< >	Element3D* FEModel::get<Element3D>( const Id& id);
 		template< >	Frame* FEModel::get<Frame>( const Id& id);
+		template< >	Joint* FEModel::get<Joint>( const Id& id);
 		template< >	GroupNode* FEModel::get<GroupNode>( const Id& id);
 		template< >	GroupElements1D* FEModel::get<GroupElements1D>( const Id& id);
 		template< >	GroupElements2D* FEModel::get<GroupElements2D>( const Id& id);
@@ -239,6 +248,7 @@ namespace piper {
 		template< >	const Element2D* FEModel::get<Element2D>( const Id& id) const;
 		template< >	const Element3D* FEModel::get<Element3D>( const Id& id) const;
 		template< >	const Frame* FEModel::get<Frame>( const Id& id) const;
+		template< >	const Joint* FEModel::get<Joint>( const Id& id) const;
 		template< >	const GroupNode* FEModel::get<GroupNode>( const Id& id) const;
 		template< >	const GroupElements1D* FEModel::get<GroupElements1D>( const Id& id) const;
 		template< >	const GroupElements2D* FEModel::get<GroupElements2D>( const Id& id) const;
@@ -250,6 +260,7 @@ namespace piper {
 		template< >	bool FEModel::idExist<Element2D>( const Id& id) const;
 		template< >	bool FEModel::idExist<Element3D>( const Id& id) const;
 		template< >	bool FEModel::idExist<Frame>( const Id& id) const;
+		template< >	bool FEModel::idExist<Joint>( const Id& id) const;
 		template< >	bool FEModel::idExist<GroupNode>( const Id& id) const;
 		template< >	bool FEModel::idExist<GroupElements1D>( const Id& id) const;
 		template< >	bool FEModel::idExist<GroupElements2D>( const Id& id) const;

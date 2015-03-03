@@ -58,6 +58,17 @@ bool GenericControlPoint::id(Id& i_id){
 
 Landmark::Landmark() {}
 
+Landmark::Landmark(std::string const& name)
+    : m_name(name)
+{}
+
+
+Landmark::Landmark(std::string const& name, LandmarkType type, const IdCont& gnid)
+	: m_name(name), _landmarkType(type)
+{
+nodeIdCont=gnid;
+}
+
 std::string const& Landmark::name() const
 {
     return m_name;

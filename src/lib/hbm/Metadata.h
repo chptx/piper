@@ -62,7 +62,9 @@ public:
     std::string meshPath() const;
 
     LandmarkCont const& landmarks() const;
-    Landmark& getLandmark(std::string const& name);
+    Landmark& landmark(std::string const& name);
+	bool hasLandmark( const std::string& landmarkname) const;
+    bool addLandmark(Landmark const& landmark);
 
     //getControlPoint  //TODO
 
@@ -70,6 +72,7 @@ public:
 	Entity const& entity( const std::string& entityname);
 	bool hasEntity( const std::string& entityname) const;
     bool addEntity(Entity const& entity);
+
 
 private:
 

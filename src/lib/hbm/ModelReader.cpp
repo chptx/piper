@@ -1,5 +1,5 @@
 #include "ModelReader.h"
-#ifdef USE_OPENMP
+#ifdef _OPENMP
 #include "omp.h"
 #endif
 #include <iostream>
@@ -54,7 +54,7 @@ namespace piper {
 			element = model.FirstChildElement("VTKFile")->FirstChildElement("UnstructuredGrid")->FirstChildElement("Piece")
 				->FirstChildElement("Points")->FirstChildElement("DataArray");
 			if (element->Attribute("Name","Points")) {
-				if (!loadVTKDataArray(element, vcoord)) {
+				if (!loadVTKDataArray(element, vcoord,nbpoints)) {
 					ss << "[FAILED] Failed to read Points DataArray Points" << endl;
 					return false;
 				}
@@ -69,8 +69,8 @@ namespace piper {
 			element = model.FirstChildElement("VTKFile")->FirstChildElement("UnstructuredGrid")->FirstChildElement("Piece")
 				->FirstChildElement("PointData")->FirstChildElement("DataArray");
 			if (element->Attribute("Name","nid")) {
-				if (!loadVTKDataArray(element, vnid, nbpoints)) {
-					ss << "[FAILED] Failed to read PointData DataArray nid" << endl;
+                if (!loadVTKDataArray(element, vnid, nbpoints)) {
+                    ss << "[FAILED] Failed to read PointData DataArray nid "<< endl;
 					return false;
 				}
 			}
@@ -258,7 +258,7 @@ namespace piper {
             //   linesConcat.append(line).append(" ");
             // }
 
-#ifdef USE_OPENMP 
+#ifdef _OPENMP
             int max_threads = omp_get_max_threads();
 
             std::vector<std::pair<std::string, vector<T> > > chunks;

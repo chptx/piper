@@ -1,18 +1,18 @@
 <!-- ************************************* -->
 <!-- formatinformation -->
 <!-- ************************************* -->
-<!ELEMENT formatInformation (comment,include?)>
+<!ELEMENT formatInformation (comment,include?,separator*)>
 <!ATTLIST formatInformation format CDATA #REQUIRED>
 <!ELEMENT comment (#PCDATA)>
 <!ELEMENT include (#PCDATA)>
-
+<!ELEMENT separator (#PCDATA)>
 
 <!-- ************************************* -->
 <!-- mesh -->
 <!-- ************************************* -->
 <!ELEMENT mesh (component,elementOrdering?)>
 <!ELEMENT component (componentNode,componentElement1D?,componentElement2D?,componentElement3D?,componentFrame?,
-componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,componentGGroup?)>
+componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,componentGGroup?,componentJoint?)>
 <!ELEMENT componentNode (#PCDATA)>
 <!ELEMENT componentElement1D (#PCDATA)>
 <!ELEMENT componentElement2D (#PCDATA)>
@@ -23,6 +23,7 @@ componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,c
 <!ELEMENT componentGElement2D (#PCDATA)>
 <!ELEMENT componentGElement3D (#PCDATA)>
 <!ELEMENT componentGGroup (#PCDATA)>
+<!ELEMENT componentJoint (#PCDATA)>
 
 <!ELEMENT elementOrdering (hexa?,penta?,pyra?,tetra?,quad?,tri?)>
 <!ELEMENT hexa (#PCDATA)>
@@ -45,12 +46,18 @@ componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,c
 <!-- ************************************* -->
 <!-- association -->
 <!-- ************************************* -->
-<!ELEMENT association (entity*)>
+<!ELEMENT association (entity*,landmarks*,joint*)>
 <!ELEMENT entity (keyword,id?)>
 <!ATTLIST entity name CDATA #REQUIRED>
+<!ELEMENT landmarks (keyword,id?)>
+<!ATTLIST landmarks name CDATA #REQUIRED>
+<!ATTLIST landmarks type (point|sphere|barycenter) #REQUIRED>
+<!ELEMENT joint (keyword,entity_1,entity_2)>
+<!ATTLIST joint name CDATA #REQUIRED>
 <!ELEMENT keyword (#PCDATA)>
 <!ELEMENT id (#PCDATA)>
-
+<!ELEMENT entity_1 (#PCDATA)>
+<!ELEMENT entity_2 (#PCDATA)>
 
 <!-- ************************************* -->
 <!-- OBJECT -->
@@ -59,57 +66,60 @@ componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,c
 <!ELEMENT ObjectModelFile (setFile)>
 <!ELEMENT setFile (#PCDATA)>
 
-
+<!-- OBJECT Common method -->
+<!ENTITY % MethodeSetId '(setId)'>
+<!ELEMENT setId (#PCDATA)> 
+<!ENTITY % MethodeSetName '(setName?)'>
+<!ELEMENT setName (#PCDATA)>
 
 <!-- OBJECT Node -->
-<!ENTITY % MethodeNode '(setNodeId,setCoord)'>
-<!ELEMENT Node (%MethodeNode;)>
-<!ELEMENT setNodeId (#PCDATA)> <!-- create and make current if not exist of only make current -->
+<!ENTITY % MethodeNode '(setCoord)'>
+<!ELEMENT Node (%MethodeSetId;,%MethodeNode;)>
 <!ELEMENT setCoord (#PCDATA)>
 
 
 <!-- OBJECT Element_1D -->
-<!ENTITY % MethodeElement1D '(setElemId,setElemDef?)'>
-<!ELEMENT Element1D (%MethodeElement1D;)>
-<!ELEMENT setElemId (#PCDATA)> <!-- create and make current if not exist of only make current -->
+<!ENTITY % MethodeElement1D '(setElemDef)'>
+<!ELEMENT Element1D (%MethodeSetId;,%MethodeElement1D;)>
 <!ELEMENT setElemDef (#PCDATA)>
 
 <!-- OBJECT Element_2D -->
-<!ENTITY % MethodeElement2D '(setElemId,setElemDef?)'>
-<!ELEMENT Element2D (%MethodeElement2D;)>
-
-
-
+<!ENTITY % MethodeElement2D '(setElemDef)'>
+<!ELEMENT Element2D (%MethodeSetId;,%MethodeElement2D;)>
 
 <!-- OBJECT Element_3D -->
-<!ENTITY % MethodeElement3D '(setElemId,setElemDef?)'>
-<!ELEMENT Element3D (%MethodeElement3D;)> <!-- create and make current if not exist of only make current -->
-
+<!ENTITY % MethodeElement3D '(setElemDef)'>
+<!ELEMENT Element3D (%MethodeSetId;,%MethodeElement3D;)>
 
 <!-- OBJECT Group -->
 <!ENTITY % typeGroup 'type (Node|Element1D|Element2D|Element3D|Group) #REQUIRED'>
-<!ENTITY % MethodeGroup '(source*,setGroupId,AddInGroup?)'>
-<!ELEMENT Group (%MethodeGroup;)>
+<!ENTITY % MethodeGroup '(source*,addInGroup?)'>
+<!ELEMENT Group (%MethodeSetId;,%MethodeSetName;,%MethodeGroup;)>
 <!ATTLIST Group %typeGroup;>
-<!ELEMENT setGroupId (#PCDATA)> <!-- create and make current if not exist of only make current -->
-<!ELEMENT AddInGroup (#PCDATA)>
+<!ELEMENT addInGroup (#PCDATA)>
 <!ELEMENT source (#PCDATA)>
 
 <!-- OBJECT Frame -->
 <!ENTITY % typeFrame 'type (3nodes|3points) #REQUIRED'>
-<!ENTITY % MethodeFrame '(setFrameId,setFrameName?,setOrigin,setFirstDirection,setFirstAxis,setSecondDirection,setPlane)'>
-<!ELEMENT Frame (%MethodeFrame;)>
+<!ENTITY % MethodeFrame '(setOrigin,setFirstDirection,setFirstAxis,setSecondDirection,setPlane)'>
+<!ELEMENT Frame (%MethodeSetId;,%MethodeSetName;,%MethodeFrame;)>
 <!ATTLIST Frame %typeFrame;>
-<!ELEMENT setFrameId (#PCDATA)> <!-- create and make current if not exist of only make current -->
-<!ELEMENT setFrameName (#PCDATA)>
 <!ELEMENT setOrigin (#PCDATA)>
 <!ELEMENT setFirstDirection (#PCDATA)>
 <!ELEMENT setFirstAxis (#PCDATA)>
 <!ELEMENT setSecondDirection (#PCDATA)>
 <!ELEMENT setPlane (#PCDATA)>
 
+<!-- OBJECT Joint -->
+<!ENTITY % typeJoint 'type (spherical|revolute) #REQUIRED'>
+<!ENTITY % MethodeJoint '(addNode+)'>
+<!ELEMENT Joint (%MethodeSetId;,%MethodeSetName;,%MethodeJoint;)>
+<!ATTLIST Joint %typeJoint;>
+<!ELEMENT setJointId (#PCDATA)>
+<!ELEMENT addNode (#PCDATA)>
+
 <!-- ObjectCreator -->
-<!ENTITY % ObjectCreator '(ObjectModelFile*|Node*|Element3D*|Element2D*|Element1D*|Group*|Frame*)*'>
+<!ENTITY % ObjectCreator '(ObjectModelFile*|Node*|Element3D*|Element2D*|Element1D*|Group*|Frame*|Joint*)*'>
 
 
 
@@ -134,8 +144,7 @@ offset CDATA "0"'>
 <!-- offsetline: number to line to skip before parsing the line -->
 <!-- number:     number of parameter to catch in line (can be deduced from call to ParseLine so can be delete surely) -->
 <!ENTITY % ParsingRule.Parameter
-'offsetline CDATA "1" 
-number CDATA "1"'>  
+'number CDATA "1"'>  
 <!-- function to parse a line -->
 <!ELEMENT ParsingRule (ParseLine+)> <!-- call 1 or more to function ParseLine -->
 <!ATTLIST ParsingRule %ParsingRule.Parameter;> 

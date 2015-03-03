@@ -35,7 +35,7 @@ namespace piper {
 			*
 			*/
 			Frame( ) {};
-
+			Frame( const Id id): MeshComponentIdName< VId>( id) {};
 			/*!
 			*  \brief set origin of the frame
 			*

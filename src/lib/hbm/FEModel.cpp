@@ -6,6 +6,7 @@
 #include "ModelReader.h"
 #include "Metadata.h"
 #include "MathHelper.h"
+#include "ParserRules.h"
 
 #include <stack>
 
@@ -34,15 +35,7 @@ namespace piper {
 
 		FEModel::~FEModel() {
 			FactoryCard::clear( );
-			m_gnodes.clear();
-			m_gelem3d.clear();
-			m_gelem2d.clear();
-			m_gelem1d.clear();
-			m_ggroup.clear();
-			m_nodes.clear();
-			m_elem3D.clear();
-			m_elem2D.clear();
-			m_elem1D.clear();
+			clear();
 		}
 
 		vector< Id> FEModel::getListNid() const {
@@ -100,84 +93,6 @@ namespace piper {
 
 
 
-		//void FEModel::printSummary() const {
-		//	//int total=0, total_solid=0, total_shell=0, total_shell_thick=0;
-		//	//int total_hexa=0, total_penta=0, total_tetra=0, total_pyra=0, total_quad=0, total_quad_thick=0, total_tri=0, total_tri_thick=0;
-		//	//vector<double> totaltype;
-		//	//for (Parts::const_iterator it=m_part.begin(); it!=m_part.end(); ++it) {
-		//	//	Part* curpart = it->second;
-		//	//	if (curpart->getElements()->size()>0) {
-		//	//		total+=curpart->getElements()->size();
-		//	//		for (Elements::const_iterator ite=curpart->getElements()->begin(); ite!=curpart->getElements()->end(); ++ite) {
-		//	//			ElementType curtype = ite->second->getType();
-		//	//			if (curtype == ElementType::ELT_HEXA) {
-		//	//				total_solid++;total_hexa++;
-		//	//			}
-		//	//			else if (curtype == ElementType::ELT_PENTA) {
-		//	//				total_solid++;total_penta++;
-		//	//			}
-		//	//			else if (curtype == ElementType::ELT_TETRA) {
-		//	//				total_solid++;total_tetra++;
-		//	//			}
-		//	//			else if (curtype == ElementType::ELT_PYRA) {
-		//	//				total_solid++;total_pyra++;
-		//	//			}
-		//	//			else if (curtype == ElementType::ELT_QUAD) {
-		//	//				total_shell++;total_quad++;
-		//	//			}
-		//	//			else if (curtype == ElementType::ELT_QUAD_THICK) {
-		//	//				total_shell_thick++;total_quad_thick++;
-		//	//			}
-		//	//			else if (curtype == ElementType::ELT_TRI) {
-		//	//				total_shell++;total_tri++;
-		//	//			}
-		//	//			else if (curtype == ElementType::ELT_TRI_THICK) {
-		//	//				total_shell_thick++;total_tri_thick++;
-		//	//			}
-		//	//		}
-		//	//	}
-		//	//}
-
-		//	//cout << "---------------------------" << endl;
-		//	//cout << "| NODES                    |" << endl;
-		//	//cout << "---------------------------" << endl;
-		//	//m_nodes.printInfo();
-		//	//cout << "---------------------------" << endl;
-		//	//cout << "| ELEMENT                 |" << endl;
-		//	//cout << "---------------------------" << endl;
-		//	//cout << "            Total Number of Elements : " << total << endl;
-		//	//cout << "      Total Number of Solid Elements : " << total_solid << endl;
-		//	//cout << "          SOLID_HEXA      : " << total_hexa << endl;
-		//	//cout << "          SOLID_TETRA     : " << total_tetra << endl;
-		//	//cout << "          SOLID_PENTA     : " << total_penta << endl;
-		//	//cout << "      Total Number of Shell Elements : " << total_shell << endl;
-		//	//cout << "          SHELL_QUAD      : " << total_quad << endl;
-		//	//cout << "          SHELL_TRI       : " << total_tri << endl;
-		//	//cout << " Total Number of ShellThick Elements : " << total_shell_thick << endl;
-		//	//cout << "          SHELL_QUAD      : " << total_quad_thick << endl;
-		//	//cout << "          SHELL_TRI       : " << total_tri_thick << endl;
-		//	//cout << "---------------------------" << endl;
-		//	//cout << "| ELT THICKNESS           |" << endl;
-		//	//cout << "---------------------------" << endl;
-		//	//m_prop_thick.printInfo();
-		//	////cout << "---------------------------" << endl;
-		//	////cout << "| PART                    |" << endl;
-		//	////cout << "---------------------------" << endl;
-		//	////m_part.printInfo();
-		//	//cout << "---------------------------" << endl;
-		//	//cout << "| GROUP NODES             |" << endl;
-		//	//cout << "---------------------------" << endl;
-		//	//m_gnodes.printInfo();
-		//	////cout << "---------------------------" << endl;
-		//	////cout << "| GROUP PARTS             |" << endl;
-		//	////cout << "---------------------------" << endl;
-		//	////m_gparts.printInfo();
-		//	//cout << "---------------------------" << endl;
-		//	//cout << "| GROUP SEGMENTS          |" << endl;
-		//	//cout << "---------------------------" << endl;
-		//	//m_gsegment.printInfo();	
-		//}
-
 		void FEModel::convMeshDef( std::map<Id,Id>& map_id) {
 			m_gnodes.convId( map_id);
 			m_nodes.convId( map_id);
@@ -198,6 +113,8 @@ namespace piper {
 			m_elem1D.clear();
 			m_elem2D.clear();
 			m_elem3D.clear();
+			m_frames.clear();
+			m_joints.clear();
 		}
 
 		void FEModel::readMesh(FE_FORMAT format, const string filename, bool whole) {
@@ -212,15 +129,16 @@ namespace piper {
 
 		void FEModel::parseMesh( Metadata& metadata) {
 			// parse the mesh with rules
-			parser::Parser p( metadata.rulePath());
+			parser::Parser* p = new parser::Parser( metadata.rulePath());
 			parse( p, metadata.sourcePath(), true);
 			// fill metadata
-			std::string format=p.formatinfo.format; //TODO set in metadata but it is no longer a FE_FORMAT do it when switch to universal parser!!!
+			std::string format=p->formatinfo.format; //TODO set in metadata but it is no longer a FE_FORMAT do it when switch to universal parser!!!
 			fillMetadata( p, metadata);
+			delete p;
 
 		}
 
-		void FEModel::parse(parser::Parser& p, const std::string filename, bool whole) {
+		void FEModel::parse(parser::Parser* p, const std::string filename, bool whole) {
 			//TODO: validity agains DTd of filerules s done in the context
 			//TODO: verify if filename if exist is done in context
 					
@@ -231,13 +149,13 @@ namespace piper {
 			stack<string> incfile;
 			vector<string> incfilecur;
 			//this->parse( filename);
-			incfilecur = p.parsefile(this, filename, option);
+			incfilecur = p->parsefile(this, filename, option);
 			for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 				incfile.push( *itv);
 			while (incfile.size() > 0) {
 				std::string curfile=incfile.top();
 				incfile.pop();
-				incfilecur = p.parsefile(this, curfile, option);
+				incfilecur = p->parsefile(this, curfile, option);
 				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 					incfile.push( *itv);
 			}
@@ -248,13 +166,13 @@ namespace piper {
 				stack<string> incfile;
 				vector<string> incfilecur;
 				//this->parse( filename);
-				incfilecur = p.parsefile(this, filename, option);
+				incfilecur = p->parsefile(this, filename, option);
 				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 					incfile.push( *itv);
 				while (incfile.size() > 0) {
 					std::string curfile=incfile.top();
 					incfile.pop();
-					incfilecur = p.parsefile(this, curfile, option);
+					incfilecur = p->parsefile(this, curfile, option);
 					for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 						incfile.push( *itv);
 				}
@@ -262,8 +180,8 @@ namespace piper {
 
 		}
 
-		void FEModel::fillMetadata( parser::Parser& p, Metadata& metadata) {
-			p.fillMetadata( this, metadata);
+		void FEModel::fillMetadata( parser::Parser* p, Metadata& metadata) {
+			p->fillMetadata( this, metadata);
 		}
 
 
@@ -283,6 +201,11 @@ namespace piper {
 		template< >
 		void FEModel::set<Frame>( Frame* element) {
 			setComponent( &m_frames, element);
+		}
+
+		template< >
+		void FEModel::set<Joint>( Joint* element) {
+			setComponent( &m_joints, element);
 		}
 
 		template< >
@@ -369,6 +292,11 @@ namespace piper {
 		}
 
 		template< >
+		Joint* FEModel::get<Joint>( const Id& id) {
+			return m_joints.getEntity( id);
+		}
+
+		template< >
 		const Element3D* FEModel::get<Element3D>( const Id& id) const {
 			return m_elem3D.getEntity( id);
 		}
@@ -376,6 +304,11 @@ namespace piper {
 		template< >
 		const Frame* FEModel::get<Frame>( const Id& id) const {
 			return m_frames.getEntity( id);
+		}
+
+		template< >
+		const Joint* FEModel::get<Joint>( const Id& id) const {
+			return m_joints.getEntity( id);
 		}
 
 		template< >
@@ -451,6 +384,11 @@ namespace piper {
 		template< >
 		bool FEModel::idExist<Frame>( const Id& id) const {
 			return !m_frames.isValidId( id);
+		}
+
+		template< >
+		bool FEModel::idExist<Joint>( const Id& id) const {
+			return !m_joints.isValidId( id);
 		}
 
 		template< >

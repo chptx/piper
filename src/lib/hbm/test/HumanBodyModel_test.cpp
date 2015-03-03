@@ -42,6 +42,7 @@ TEST(new_model_parse, HumanBodyModel_test) {
 	std::string ruleFile="data/Parsingrules_LSDyna_Fixed.xml";
     HumanBodyModel hbm(ruleFile, sourceModelFile);
 	EXPECT_EQ(32, hbm.fem().getNbNode());
+	// entities
 	EXPECT_EQ(5, hbm.metadata().entities().size());
 	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").groupElement1D.size());
 	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").groupElement2D.size());
@@ -51,6 +52,12 @@ TEST(new_model_parse, HumanBodyModel_test) {
 	EXPECT_EQ(1, hbm.metadata().entity("Entity_2").groupElement2D.size());
 	EXPECT_EQ(0, hbm.metadata().entity("Entity_2").groupElement3D.size());
 	EXPECT_EQ(0, hbm.metadata().entity("Entity_2").groupNode.size());
+	//landmarks
+	EXPECT_EQ(2, hbm.metadata().landmarks().size());
+	EXPECT_TRUE( hbm.metadata().hasLandmark("Landmark_1"));
+	EXPECT_TRUE( hbm.metadata().landmark("Landmark_1").getLandmarkType()==Landmark::LandmarkType::LANDMARK_POINT);
+	EXPECT_TRUE( hbm.metadata().hasLandmark("Landmark_2"));
+	EXPECT_TRUE( hbm.metadata().landmark("Landmark_2").getLandmarkType()==Landmark::LandmarkType::LANDMARK_SPHERE);
 }
 
 

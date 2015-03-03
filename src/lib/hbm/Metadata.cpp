@@ -124,11 +124,22 @@ Metadata::LandmarkCont const& Metadata::landmarks() const
     return m_landmarks;
 }
 
-Landmark& Metadata::getLandmark(std::string const& name)
+Landmark& Metadata::landmark(std::string const& name)
 {
     // TODO check existence
-    return m_landmarks[name];
+    return m_landmarks.at(name);
 }
+
+bool Metadata::hasLandmark( const std::string& landmarkname) const {
+	return (m_landmarks.find( landmarkname) != m_landmarks.end());
+}
+
+bool Metadata::addLandmark(Landmark const& landmark)
+{
+    std::pair<LandmarkCont::iterator,bool> ret = m_landmarks.insert(std::make_pair(landmark.name(), landmark));
+    return ret.second;
+}
+
 
 void Metadata::updateModelPath(std::string const& file)
 {
