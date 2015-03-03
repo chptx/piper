@@ -35,10 +35,7 @@ set(SOURCE_FILES
 set(QML_FILES
     qml/main.qml
     module/check/Check.qml
-#    module/testSofa/testSofa.qml
     module/sofaDisplay/sofaDisplay.qml
-#    module/sofaPositioning/sofaPositioning.qml
-
 )
 
 set(SOFA_SCENES
