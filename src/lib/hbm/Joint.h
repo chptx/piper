@@ -22,34 +22,16 @@ namespace piper {
 		public :
 			enum JointType {JOINT_NOTYPE=-1, JOINT_SPHERICAL, JOINT_REVOLUTE };
 
-			/*!
-			*  \brief Constructor
-			*
-			*  Constructor of Joint
-			*
-			*/
+
 			Joint( ) {};
 			Joint( const Id id): MeshComponentIdName< VId>( id) {};
-			/*!
-			*  \brief set joint type
-			*
-			*  \param id:  node id for origin
-			*
-			*/
+
+            /// set joint type
 			void setType( const std::string& type);
-			/*!
-			*  \brief set joint type
-			*
-			*  \param id:  node id for origin
-			*
-			*/
+
 			JointType getJointType( ) const;
-			/*!
-			*  \brief set a new node id for joint definition
-			*
-			*  \param nid:  node id 
-			*
-			*/
+
+            /// add a new node id for joint definition
 			void addNodeDef( const Id nid );
 
 			void add(FEModel* mesh);
