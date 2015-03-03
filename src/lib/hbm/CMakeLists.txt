@@ -60,11 +60,36 @@ set(SOURCE_FILES
 	Frame.cpp
 )
 
-add_library(hbm SHARED ${HEADER_FILES} ${SOURCE_FILES})
+set(SWIG_FILES
+    hbm.i
+)
+
+add_library(hbm SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
 target_link_libraries(hbm tinyxml2 ${Boost_LIBRARIES})
 
 install(TARGETS hbm LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
 install(FILES ${HEADER_FILES} DESTINATION include/piper/hbm)
+
+find_package(SWIG)
+find_package(PythonLibs)
+if(SWIG_FOUND AND PYTHONLIBS_FOUND)
+    message(STATUS "Add piper.hbm python package generation using SWIG")
+    include_directories(${PYTHON_INCLUDE_PATH})
+    include(${SWIG_USE_FILE})
+
+    set_source_files_properties(hbm.i PROPERTIES CPLUSPLUS ON)
+    set_source_files_properties(hbm.i PROPERTIES SWIG_FLAGS "-includeall")
+    swig_add_module(hbm python hbm.i)
+    swig_link_libraries(hbm ${PYTHON_LIBRARIES} hbm)
+    install(TARGETS ${SWIG_MODULE_hbm_REAL_NAME} DESTINATION lib/python/dist-packages/piper)
+    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/hbm.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
+
+    IF(UNIX)
+        set_target_properties(${SWIG_MODULE_hbm_REAL_NAME} PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")
+        set_target_properties(${SWIG_MODULE_hbm_REAL_NAME} PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
+    ENDIF(UNIX)
+
+endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
 
 add_subdirectory(test)
 
