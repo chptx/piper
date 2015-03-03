@@ -55,7 +55,7 @@ namespace piper {
 						id = T::getIdfromIdFormat( IdFormat(kw, nid)) ;
 					}
 					else if (localvar.getVarType( *method_input.begin())==vectorVar::VarType::C) {
-						string nid = (*itv)->get<string>(0);
+                        std::string nid = (*itv)->get<std::string>(0);
 						id = T::getIdfromIdFormat( IdFormat(kw, nid)) ;
 					}
 					if (!femodel->idExist<T>( id)) {								
@@ -132,7 +132,7 @@ namespace piper {
 
 			template< typename T, typename typeId>
 			bool ParseAction::searchId(Id& idpiper, const typeId& idvendor, const std::set<std::string>& kwsource) {
-				for(std::set<string>::const_iterator it=kwsource.begin(); it!=kwsource.end(); ++it) {
+                for(std::set<std::string>::const_iterator it=kwsource.begin(); it!=kwsource.end(); ++it) {
 					if (T::isRegisteredIdFormat(IdFormat(*it, idvendor))) {
 						idpiper =  T::getIdfromIdFormat( IdFormat(*it, idvendor));
 						return true;
@@ -156,7 +156,7 @@ namespace piper {
 				// get id of current object to manipulate
 				Id idpiper;
 				if (type==vectorVar::VarType::C)
-					searchId<T, string>( idpiper, curobj->get<string>(0), kw);
+                    searchId<T, std::string>( idpiper, curobj->get<std::string>(0), kw);
 				else
 					searchId<T, Id>( idpiper,curobj->get<Id>(0), kw);
 				femodel->get<T>( idpiper)->setName( curname);
@@ -167,7 +167,7 @@ namespace piper {
 				// get id of current object to manipulate
 				Id idpiper;
 				if (type==vectorVar::VarType::C)
-					searchId<T, string>( idpiper, curobj->get<string>(0), kw);
+                    searchId<T, std::string>( idpiper, curobj->get<std::string>(0), kw);
 				else
 					searchId<T, Id>( idpiper,curobj->get<Id>(0), kw);
 				femodel->get<T>( idpiper)->setType( vb);
@@ -179,10 +179,10 @@ namespace piper {
 				// get id of current object to manipulate
 				Id idpiper;
 				if (type==vectorVar::VarType::C)
-					searchId<T, string>( idpiper, curobj->get<string>(0), kw);
+                    searchId<T, std::string>( idpiper, curobj->get<std::string>(0), kw);
 				else
 					searchId<T, Id>( idpiper,curobj->get<Id>(0), kw);
-				vector<double> coord =vb->get<double>(); //get coord
+                std::vector<double> coord =vb->get<double>(); //get coord
 				femodel->get<T>( idpiper)->setCoord( coord[0], coord[1], coord[2]);
 			}
 
@@ -195,7 +195,7 @@ namespace piper {
 				// get id of current object to manipulate
 				Id idpiper;
 				if (type==vectorVar::VarType::C)
-					searchId<T, string>( idpiper, curobj->get<string>(0), kw);
+                    searchId<T, std::string>( idpiper, curobj->get<std::string>(0), kw);
 				else
 					searchId<T, Id>( idpiper,curobj->get<Id>(0), kw);
 				for (std::vector<Id>::const_iterator iti=addvendorid.begin(); iti!=addvendorid.end(); ++iti) {
@@ -211,7 +211,7 @@ namespace piper {
 				// get id of current object to manipulate
 				Id idpiper;
 				if (type==vectorVar::VarType::C)
-					searchId<T, string>( idpiper, curobj->get<string>(0), kw);
+                    searchId<T, std::string>( idpiper, curobj->get<std::string>(0), kw);
 				else
 					searchId<T, Id>( idpiper,curobj->get<Id>(0), kw);
 				//determine type of element for number of unique nid
@@ -238,7 +238,7 @@ namespace piper {
 				// get id of current object to manipulate
 				Id idpiper;
 				if (type==vectorVar::VarType::C)
-					searchId<T, string>( idpiper, curobj->get<string>(0), kw);
+                    searchId<T, std::string>( idpiper, curobj->get<std::string>(0), kw);
 				else
 					searchId<T, Id>( idpiper,curobj->get<Id>(0), kw);
 				for (std::vector<Id>::const_iterator iti=addvendorid.begin(); iti!=addvendorid.end(); ++iti) {
@@ -253,7 +253,7 @@ namespace piper {
 				// get id of current object to manipulate
 				Id idpiper;
 				if (type==vectorVar::VarType::C)
-					searchId<T, string>( idpiper, curobj->get<string>(0), kw);
+                    searchId<T, std::string>( idpiper, curobj->get<std::string>(0), kw);
 				else
 					searchId<T, Id>( idpiper,curobj->get<Id>(0), kw);
 				Id idVendor = vb->get<Id>( 0);  //get id  that  defines origin
@@ -268,7 +268,7 @@ namespace piper {
 				// get id of current object to manipulate
 				Id idpiper;
 				if (type==vectorVar::VarType::C)
-					searchId<T, string>( idpiper, curobj->get<string>(0), kw);
+                    searchId<T, std::string>( idpiper, curobj->get<std::string>(0), kw);
 				else
 					searchId<T, Id>( idpiper,curobj->get<Id>(0), kw);
 				std::vector<double> coord = vb->get<double>( );  //get coord  that  defines origin
