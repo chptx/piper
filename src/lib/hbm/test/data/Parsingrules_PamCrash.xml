@@ -7,7 +7,7 @@
 		<comment>#</comment>
 		<include>INCLU</include>
 		<separator>:</separator>
-		<separator>" "</separator>
+		<separator>ws</separator>
 	</formatInformation>
 
 

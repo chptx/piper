@@ -178,7 +178,11 @@ namespace piper {
 				if (model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("separator")!=nullptr) {
 					element = model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("separator");
 					while(element!=nullptr) {
-						formatinfo.separator.push_back( element->GetText());
+						string cursep =element->GetText();
+						if ( cursep=="ws")
+							formatinfo.separator.push_back( " ");
+						else
+							formatinfo.separator.push_back( cursep);
 						element = element->NextSiblingElement("separator");
 					}
 				}
