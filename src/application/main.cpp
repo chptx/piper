@@ -29,7 +29,6 @@ int main(int argc, char *argv[])
 #else
     const std::string pluginDir = "lib/sofa";
 #endif
-    std::cout << "PluginRepository: " << sofa::gui::BaseGUI::getPathPrefix() + "/" + pluginDir << std::endl;
     sofa::helper::system::PluginRepository.addFirstPath(sofa::gui::BaseGUI::getPathPrefix() + "/" + pluginDir);
     // Initialise paths
 //    sofa::gui::BaseGUI::setConfigDirectoryPath(sofa::gui::BaseGUI::getPathPrefix() + "/config");
