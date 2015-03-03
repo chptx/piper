@@ -19,6 +19,9 @@ public:
     /// @return the unique batch engine
     static BatchEngine& instance();
 
+    /// Is the application in batch mode ?
+    bool isBatchMode() const {return m_isBatchMode;}
+
     /// run the script given in input
     void run(QString script);
 
@@ -28,6 +31,7 @@ private:
     void pyRun(QString script);
 
     QFutureWatcher<void> m_batchFutureWatcher;
+    bool m_isBatchMode;
 
 private slots:
     void end();

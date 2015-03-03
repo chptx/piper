@@ -12,6 +12,7 @@ BatchEngine& BatchEngine::instance() {
 }
 
 BatchEngine::BatchEngine()
+    : m_isBatchMode(false)
 {
     connect(&m_batchFutureWatcher, SIGNAL(finished()), SLOT(end()));
     // python initialization
@@ -28,6 +29,7 @@ BatchEngine::BatchEngine()
 
 void BatchEngine::run(QString script)
 {
+    m_isBatchMode=true;
     m_batchFutureWatcher.setFuture( QtConcurrent::run(this, &BatchEngine::pyRun, script) );
 }
 

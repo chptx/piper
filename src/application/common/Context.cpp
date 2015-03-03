@@ -5,6 +5,7 @@
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
 
+#include "BatchEngine.h"
 #include "XMLValidationProcess.h"
 
 namespace piper {
@@ -56,7 +57,10 @@ void Context::newModel(std::string const& sourceModelFile)
     else
         qDebug() << "Context::newModel: unknown extension: " << sourceModelInfo.suffix();
 
-    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(FE_FORMAT, std::string const&)) &HumanBodyModel::setSource, format, sourceModelFile ) );
+    if (BatchEngine::instance().isBatchMode())
+        model().setSource(format, sourceModelFile);
+    else
+        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(FE_FORMAT, std::string const&)) &HumanBodyModel::setSource, format, sourceModelFile ) );
 }
 
 void Context::openModel(std::string const& m)
@@ -81,14 +85,20 @@ void Context::openModel(std::string const& m)
         return;
     }
 
-    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::read, m ) );
+    if (BatchEngine::instance().isBatchMode())
+        model().read(m);
+    else
+        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::read, m ) );
 }
 
 void Context::saveModel(std::string const& modelFile)
 {
     m_modelFile=QString::fromStdString(modelFile);
     // TODO: save the model does not change the model, this we do emit modelChanged
-    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::write, modelFile ) );
+    if (BatchEngine::instance().isBatchMode())
+        model().write(modelFile);
+    else
+        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::write, modelFile ) );
 }
 
 QUrl Context::modelFile() const
