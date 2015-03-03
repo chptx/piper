@@ -10,13 +10,12 @@ if(MSVC)
     endif()
 endif()
 
-find_package(PythonLibs REQUIRED)
-include_directories(${PYTHON_INCLUDE_PATH})
+#find_package(PythonLibs REQUIRED)
+#include_directories(${PYTHON_INCLUDE_PATH})
 
 # sofa
 set(SOFA_BUILD "" CACHE PATH "path to sofa build")
 set(SOFA_SRC "" CACHE PATH "path to sofa source")
-
 link_directories(${SOFA_BUILD}/lib ${SOFA_BUILD}/extlibs/newmat ${SOFA_BUILD}/extlibs/miniFlowVR)
 include_directories(${SOFA_SRC}/framework ${SOFA_SRC}/modules ${SOFA_SRC}/applications)
 
@@ -52,7 +51,7 @@ set(QRC_FILES
 
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES} ${SOFA_SCENES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} hbm pipercommon)
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} hbm pipercommon)
 target_link_libraries(piper libSofaGuiCommon.so libSofaHelper.so)
 qt5_use_modules(piper Core Widgets Qml Quick)
 

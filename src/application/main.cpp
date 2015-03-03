@@ -1,5 +1,3 @@
-#include <Python.h>
-
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QtQml>
@@ -52,7 +50,6 @@ int main(int argc, char *argv[])
     if (argumentParser.isSet(batchOption)) {
         // batch mode
 
-        Py_SetProgramName(argv[0]);
         // execute the script
         BatchEngine::instance().run(argumentParser.value(batchOption));
     }
