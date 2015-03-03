@@ -4,6 +4,12 @@
 
 namespace piper {
 
+/** Utility class to run the piper application in batch mode.
+ * This class follows the singleton design pattern
+ *
+ * @todo check script existance
+ * @author Thomas Lemaire @date 2015
+ */
 class BatchEngine : public QObject
 {
     Q_OBJECT
@@ -13,6 +19,7 @@ public:
     /// @return the unique batch engine
     static BatchEngine& instance();
 
+    /// run the script given in input
     void run(QString script);
 
 private:

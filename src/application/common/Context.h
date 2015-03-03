@@ -11,7 +11,7 @@
 
 namespace piper {
 
-/** @brief Context of the application
+/** Context of the application
  *
  * @author Thomas Lemaire @date 2014
  */
