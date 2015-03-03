@@ -22,6 +22,7 @@ public:
 
     typedef std::set<Id> IdCont;
 
+    Entity();
     Entity(std::string const& name);
     Entity(tinyxml2::XMLElement* element);
 

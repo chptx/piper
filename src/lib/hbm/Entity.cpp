@@ -5,6 +5,9 @@
 namespace piper {
 namespace hbm {
 
+Entity::Entity()
+{}
+
 Entity::Entity(std::string const& name)
     : m_name(name)
 {}
