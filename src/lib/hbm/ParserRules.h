@@ -330,6 +330,7 @@ namespace piper {
 					std::string format;
 					std::string commcar;
 					std::string inckw;
+					std::vector<std::string> separator;
 				};
 				formatInfo formatinfo;
 

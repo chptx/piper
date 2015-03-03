@@ -175,6 +175,13 @@ namespace piper {
 				if (model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("include")!=nullptr)
 					formatinfo.inckw = model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("include")->GetText();
 
+				if (model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("separator")!=nullptr) {
+					element = model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("separator");
+					while(element!=nullptr) {
+						formatinfo.separator.push_back( element->GetText());
+						element = element->NextSiblingElement("separator");
+					}
+				}
 				//Get Mesh Association
 				hasmesh=false;
 				if (model.FirstChildElement("parsing")->FirstChildElement("mesh")!=nullptr) {
