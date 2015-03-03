@@ -1,11 +1,11 @@
 <!-- ************************************* -->
 <!-- formatinformation -->
 <!-- ************************************* -->
-<!ELEMENT formatInformation (comment,include?)>
+<!ELEMENT formatInformation (comment,include?,separator*)>
 <!ATTLIST formatInformation format CDATA #REQUIRED>
 <!ELEMENT comment (#PCDATA)>
 <!ELEMENT include (#PCDATA)>
-
+<!ELEMENT separator (#PCDATA)>
 
 <!-- ************************************* -->
 <!-- mesh -->
@@ -68,7 +68,7 @@ componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,c
 
 <!-- OBJECT Common method -->
 <!ENTITY % MethodeSetId '(setId)'>
-<!ELEMENT setId (#PCDATA)> <!-- create and make current if not exist of only make current -->
+<!ELEMENT setId (#PCDATA)> 
 <!ENTITY % MethodeSetName '(setName?)'>
 <!ELEMENT setName (#PCDATA)>
 
@@ -144,8 +144,7 @@ offset CDATA "0"'>
 <!-- offsetline: number to line to skip before parsing the line -->
 <!-- number:     number of parameter to catch in line (can be deduced from call to ParseLine so can be delete surely) -->
 <!ENTITY % ParsingRule.Parameter
-'offsetline CDATA "1" 
-number CDATA "1"'>  
+'number CDATA "1"'>  
 <!-- function to parse a line -->
 <!ELEMENT ParsingRule (ParseLine+)> <!-- call 1 or more to function ParseLine -->
 <!ATTLIST ParsingRule %ParsingRule.Parameter;> 
