@@ -55,6 +55,9 @@ namespace piper {
 
 			bool isValidId( const Id id) const;
 
+            Map_container const& getContainer() const {return container;}
+            Map_container& getContainer() {return container;}
+
 			typedef typename Map_container::iterator iterator;
 			typedef typename Map_container::const_iterator const_iterator;
 
