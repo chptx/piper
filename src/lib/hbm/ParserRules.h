@@ -427,7 +427,7 @@ namespace piper {
 			void catchParameterValueinLineFixeFormat( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const unsigned int& repeat);
 
 			template<class T>
-			void catchParameterValueinLineSeparatorFormat(std::string& ss, Var<T>* var, const unsigned  int& offset, std::string& sep, const unsigned int& repeat);
+			void catchParameterValueinLineSeparatorFormat(std::stringstream& ss, Var<T>* var, const unsigned  int& offset, std::string& sep, const unsigned int& repeat);
 
 
 

@@ -395,7 +395,7 @@ namespace piper {
 					//spykw = getnextkeyword(); //ok, we are at keyword with rule parsing and a request
 					// 
 					//if (spykw) { // apply the rule for this keyword
-					if (m_curkw=="*DEFINE_COORDINATE_NODES")
+					if (m_curkw=="GROUP")
 						int a = 1;
 					vector<string> curincfile = m_keywordrules[m_curkw].applyRules( this, femodel);
 					if (curincfile.size()>0) {
@@ -1135,9 +1135,11 @@ namespace piper {
 								else
 									cerr << " Definition of separator is required to parse keyword :" << p->getCurKeyword() << "  !" << endl;
 							}
+							if (sep=="ws")
+								sep =' ';
 							if (pl.type()=="UIpos") {
 								Var<unsigned int>* curvar = new Var<unsigned int>();
-								catchParameterValueinLineSeparatorFormat(p->getCurLine(), curvar, pl.offset(),p->formatinfo.separator, pl.repeat());
+								catchParameterValueinLineSeparatorFormat(ss, curvar, pl.offset(), sep, pl.repeat());
 								//keep only value > 0
 								Var<unsigned int>* curvarok = new Var<unsigned int>();
 								for(size_t n=0; n<curvar->size(); n++) {
@@ -1149,17 +1151,17 @@ namespace piper {
 							}
 							else if (pl.type()=="UI") {
 								Var<unsigned int>* curvar = new Var<unsigned int>();
-								catchParameterValueinLineSeparatorFormat(p->getCurLine(), curvar, pl.offset(),p->formatinfo.separator, pl.repeat());
+								catchParameterValueinLineSeparatorFormat(ss, curvar, pl.offset(), sep, pl.repeat());
 								localvar.setVar( pl.var(), curvar, vectorVar::VarType::UI);
 							}
 							else if (pl.type()=="F") {
 								Var<double>* curvar = new Var<double>();
-								catchParameterValueinLineSeparatorFormat(p->getCurLine(), curvar, pl.offset(),p->formatinfo.separator, pl.repeat());
+								catchParameterValueinLineSeparatorFormat(ss, curvar, pl.offset(), sep, pl.repeat());
 								localvar.setVar( pl.var(), curvar, vectorVar::VarType::F);
 							}
 							else if (pl.type()=="C") {
 								Var<string>* curvar = new Var<string>();
-								catchParameterValueinLineSeparatorFormat(p->getCurLine(), curvar, pl.offset(),p->formatinfo.separator, pl.repeat());
+								catchParameterValueinLineSeparatorFormat(ss, curvar, pl.offset(), sep, pl.repeat());
 								localvar.setVar( pl.var(), curvar, vectorVar::VarType::C);
 							}					
 						}
@@ -1192,7 +1194,7 @@ namespace piper {
 				m_length = element->IntAttribute("length");
 				m_offset = element->IntAttribute("offset");
 				m_repeat = element->IntAttribute("repeat");
-				m_sep = element->IntAttribute("separator");
+				m_sep = element->Attribute("separator");
 				if (element->FirstChildElement("strVar")) {
 					m_parseline=false;
 					m_parsestr=element->FirstChildElement("strVar")->GetText();
