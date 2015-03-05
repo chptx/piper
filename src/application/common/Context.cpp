@@ -67,21 +67,18 @@ void Context::openModel(std::string const& m)
 {
     std::cout << "Context::openModel: " << m << std::endl;
     m_modelFile=QUrl::fromLocalFile(QString::fromStdString(m));
+    emit modelFileChanged();
     // validity check
     XMLValidationProcess xmllint(m_modelFile.toLocalFile());
 
     if (!xmllint.canBeStarted()) {
         qDebug() << "[WARNING] model file validity cannot be started";
-        emit modelChanged();
-        emit modelFileChanged();
         return;
     }
 
     if (!xmllint.isValid()) {
         qDebug() << "[ERROR] model file is not valid";
         qDebug() << xmllint.readAllStandardOutput();
-        emit modelChanged();
-        emit modelFileChanged();
         return;
     }
 
