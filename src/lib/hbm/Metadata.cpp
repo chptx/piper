@@ -115,7 +115,7 @@ bool Metadata::hasEntity( const std::string& entityname) const {
 	return (m_entities.find( entityname) != m_entities.end());
 }
 
-Entity const& Metadata::entity( const std::string& entityname) {
+Entity const& Metadata::entity( const std::string& entityname) const {
 		return m_entities.at(entityname);
 }
 
