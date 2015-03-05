@@ -99,7 +99,6 @@ namespace piper {
 			Element3D(const Id& eid, const ElemDef& elemdef): Element(Element3D::getTypeFromN( elemdef.size()), eid, elemdef) {};
             virtual void read(IReader * reader, FEModel* mesh);
 			virtual void add(FEModel* mesh);
-			virtual void setType(const ElementType& type) {m_type=type;};
 
 			static ElementType getTypeFromN( const int& n);
 
