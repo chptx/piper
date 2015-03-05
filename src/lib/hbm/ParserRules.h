@@ -116,37 +116,49 @@ namespace piper {
 			public:
 				ParseLine() {}
 				void parseXml(tinyxml2::XMLElement* element);
-				std::string var() const {return m_var;}
-				std::string type() const {return m_type;}
+				const std::string& var() const {return m_var;}
+				const std::string& type() const {return m_type;}
 				int length() const {return m_length;}
 				int offset() const {return m_offset;}
 				int repeat() const {return m_repeat;}
+				const std::string& separator() const {return m_sep;}
 
 			private:
+				bool m_parseline; //true parse current line, else parse local string variable
 				std::string m_type;
 				int m_length;
 				int m_offset;
 				int m_repeat;
+				std::string m_sep;
 				std::string m_var;
+				std::string m_parsestr;
 			};
 
 			class ParsingRule {
 				typedef std::map<std::string, ParseLine> ParseLineCont;
 			public:
-				ParsingRule():m_offsetline(0), m_number(0) {}
-				ParsingRule( const int off, const int number): m_offsetline(off), m_number(number) {}
+				enum CondRule {NOT, FIND, NOTFIND};
+
+				ParsingRule(): m_cond(NOT) {}
+				explicit ParsingRule( CondRule cond): m_cond(cond) {}
 				virtual bool applyRule( Parser* p,  vectorVar& localvar, std::string end) const {return true;}
 				virtual ParsingRule* Clone() const  = 0;
 			protected:
-				int m_offsetline;
-				int m_number;
+				struct CondFind {
+					CondFind(): strvar(""), strcond("") {}
+					std::string strvar;
+					std::string strcond;
+				};
+
+				CondFind m_condvar;
+				CondRule m_cond;
 				ParseLineCont m_var;
 				std::vector<std::string> m_order;
 			};
 
 			class ParsingRuleSKip: public ParsingRule {
 			public:
-				ParsingRuleSKip(): ParsingRule( 0,0) {}
+				ParsingRuleSKip(): ParsingRule( NOT) {}
 				virtual bool applyRule(  Parser* p,  vectorVar& localvar, std::string end) const;
 				virtual ParsingRule* Clone() const {return (new ParsingRuleSKip(*this));}
 			};
@@ -155,7 +167,7 @@ namespace piper {
 
 			public:
 				ParsingRuleLine() {}
-
+				explicit ParsingRuleLine(CondRule cond): ParsingRule(cond) {}
 				void parseXml(tinyxml2::XMLElement* element);
 				bool addParseLine( const ParseLine& pl); 
 				virtual bool applyRule( Parser* p,  vectorVar& localvar, std::string end) const;
@@ -319,7 +331,7 @@ namespace piper {
 				bool findInCurrentLine(std::string& str) const;
 				std::string getCurLine() const {return m_line;};
 				void clearCurLine() {m_line.clear();}
-
+				const std::string& getCurKeyword() const {return m_curkw;};
 
 				//
 				MeshCompCont meshcomp;
@@ -327,10 +339,11 @@ namespace piper {
 				ElementOrdering elementordering;
 
 				struct formatInfo {
+					formatInfo() : format("undefined"), commcar("none"), inckw("none"), separator("none") {}
 					std::string format;
 					std::string commcar;
 					std::string inckw;
-					std::vector<std::string> separator;
+					std::string separator;
 				};
 				formatInfo formatinfo;
 
@@ -411,8 +424,10 @@ namespace piper {
 			void catchParameterValue( const ParseLine& pl, std::stringstream& ss, vectorVar& local);
 
 			template<class T>
-			void catchParameterValueinLineFixeFormat( std::stringstream& ss, Var<T>* var, const int& offset, const int& length, const int& repeat);
+			void catchParameterValueinLineFixeFormat( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const unsigned int& repeat);
 
+			template<class T>
+			void catchParameterValueinLineSeparatorFormat(std::string& ss, Var<T>* var, const unsigned  int& offset, std::string& sep, const unsigned int& repeat);
 
 
 

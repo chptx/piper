@@ -1,5 +1,7 @@
 #include <iomanip>
 
+#include <boost/algorithm/string.hpp>
+
 #include "FEModel.h"
 
 namespace piper {
@@ -9,7 +11,7 @@ namespace piper {
 			
 
 			template<class T>
-			void catchParameterValueinLineFixeFormat(std::stringstream& ss, Var<T>* var, const int& offset, const int& length, const int& repeat) {
+			void catchParameterValueinLineFixeFormat(std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const unsigned int& repeat) {
 				if (offset>0)
 					ss.seekg(offset, std::ios_base::cur);
 				int n=0;
@@ -17,7 +19,22 @@ namespace piper {
 					ss >> fixedwidth_read( var, length);
 					n++;
 				}
+			}
 
+			template<class T>
+			void catchParameterValueinLineSeparatorFormat( std::string& ss, Var<T>* var, const unsigned int& offset, std::string& sep, const unsigned int& repeat) {
+				//find separator in line
+				std::vector<std::string> tokens;
+				boost::split(tokens, ss, boost::is_any_of(sep), boost::token_compress_on);
+				//catch  just after the offset sperator
+				unsigned int n=0;
+				unsigned int offcur=offset;
+				while((offcur<tokens.size()) && (n<repeat)) {
+					stringstream os( tokens[offcur]);
+					os >> var;
+					offcur+=offset;
+					n++;
+				}
 			}
 
 

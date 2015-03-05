@@ -268,6 +268,6 @@ TEST(parsePamCrash,FEModel_test) {
 	EXPECT_EQ(1, m.getNbGroupElements2D());
 	EXPECT_EQ(2, m.getNbGroupElements1D());
 
-	EXPECT_EQ(12, m.getNbGroupGroups());
+	EXPECT_EQ(13, m.getNbGroupGroups());
 
 }
