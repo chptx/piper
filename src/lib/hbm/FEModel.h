@@ -151,6 +151,8 @@ namespace piper {
 			int getNbNode() const {return m_nodes.size();}
 			const Nodes& getNodes() const {return m_nodes;}
 			Nodes& getNodes() {return m_nodes;}
+            Node const& getNode(const Id& id) const;
+            GroupNode const& getGroupNode(const Id& id) const;
 			//const Nodes getNodes( const GroupNode* gn) const;
 			//const Nodes getNodes( const GroupGroups* gg) const;
 			// ------------- Utilities: Elements3D -------------
@@ -163,6 +165,8 @@ namespace piper {
 			int getNbElement2D() const {return m_elem2D.size();}
 			const Elements2D& getElements2D() const {return m_elem2D;}
 			Elements2D& getElements2D() {return m_elem2D;}
+            Element2D const& getElement2D(const Id& id) const;
+            GroupElements2D const& getGroupElement2D(const Id& id) const;
 			//const Elements2D getElements2D( const GroupElements2D* ge) const;
 			//const Elements2D getElements2D( const GroupGroups* ge) const;
 			// ------------- Utilities: Elements1D -------------
