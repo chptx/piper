@@ -41,11 +41,10 @@ bool KrigingDeformation::FillSystemMatrixDense(bool autoRemoveCtrlPtDuplicates, 
         return false;
     if(!InitSystem())
         return false;
-    if(!verifyCtrlPtAreDistinct(minDuplicationDist) && !autoRemoveIdenticalCtrlPt(autoRemoveCtrlPtDuplicates)){
-        std::string msg("Error, the Source Control-Point set provided contains one or more duplication. Remove duplication or use autoRemoveCtrlPtDuplication option. "+std::string(__func__)+" in "+std::string(__FILE__)); 
-        throw std::exception(msg.c_str());
+    if(!verifyCtrlPtAreDistinct(minDuplicationDist))
         return false;
-    }
+    if(!autoRemoveIdenticalCtrlPt(autoRemoveCtrlPtDuplicates))
+        return false;
     if(!ComputeCorrelationMatrix())
         return false;
     if(!FillSystemWithCtrlPt())
@@ -155,7 +154,7 @@ bool KrigingDeformation::verifyCtrlPtAreDistinct(double minDist){
       if(_kernelType!=euclidian)
         _initState=ctrlPtVerifInit;
 
-     return _identicalCtrlPtId.empty();
+     return true;//_identicalCtrlPtId.empty();
 }
 
 bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplication){
@@ -164,12 +163,14 @@ bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplicat
     if(_identicalCtrlPtId.empty()){
          if(_kernelType!=euclidian)
             _initState=ctrlPtCleanedInit;
-       
         return true;
     }
 
-    if(!autoRemoveCtrlPtDuplication)
+    if(!autoRemoveCtrlPtDuplication){
+        std::string msg("Error, the Source Control-Point set provided contains one or more duplication. Remove duplication or use autoRemoveCtrlPtDuplication option. "+std::string(__func__)+" in "+std::string(__FILE__)); 
+        throw std::exception(msg.c_str());
         return false;
+    }
 
 
     std::shared_ptr<MatrixXd> newCtrlPtSrc=std::make_shared<MatrixXd>();
@@ -244,15 +245,10 @@ bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplicat
          _systemMat->resize(_nbCtrlPt+_nbHomogeneousDim,_nbCtrlPt+_nbHomogeneousDim);
          _systemMat=newSystemMat;
     }  
-    if(_nbCtrlPt>0){
-        if(_kernelType!=euclidian)
-            _initState=InitState::ctrlPtCleanedInit;
-        return true;
-    }
-    else{
-        _initState=notInit;
-        return false;
-    }
+ 
+    if(_kernelType!=euclidian)
+        _initState=InitState::ctrlPtCleanedInit;
+    return true;
 }
 
 
