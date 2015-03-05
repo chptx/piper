@@ -145,12 +145,12 @@ namespace piper {
 					int nbnid=curelem->size();
 					celloffset.push_back(nbnid);
 					vector<int> order=linspace<int>(0, nbnid-1, nbnid);
-					if (curelem->getType()==ElementType::ELT_QUAD || ElementType::ELT_QUAD_THICK) {
+                    if (curelem->getType()==ElementType::ELT_QUAD || curelem->getType()==ElementType::ELT_QUAD_THICK) {
 						celltypes.push_back(VTK_Cell_Type::VTK_QUAD);
 						order.clear();
 						for (int n=0; n<nbnid; ++n) order.push_back(n);
 					}
-					else if (curelem->getType()==ElementType::ELT_TRI || ElementType::ELT_TRI_THICK) {
+                    else if (curelem->getType()==ElementType::ELT_TRI || curelem->getType()==ElementType::ELT_TRI_THICK) {
 						celltypes.push_back(VTK_Cell_Type::VTK_TRIANGLE);
 						order.clear();
 						for (int n=0; n<nbnid; ++n) order.push_back(n);
