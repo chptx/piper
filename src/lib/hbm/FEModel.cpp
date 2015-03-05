@@ -258,7 +258,11 @@ namespace piper {
 		template<>
 		const Node* FEModel::get<Node>( const Id& id) const{
 			return m_nodes.getEntity( id);
-		};
+        }
+        Node const& FEModel::getNode(const Id& id) const {
+            return *m_nodes.getEntity(id);
+        }
+
 
 		template< >
 		Element1D* FEModel::get<Element1D>( const Id& id) {
@@ -280,6 +284,10 @@ namespace piper {
 		const Element2D* FEModel::get<Element2D>( const Id& id) const {
 			return m_elem2D.getEntity( id);
 		}
+
+        Element2D const& FEModel::getElement2D(const Id& id) const {
+            return *m_elem2D.getEntity(id);
+        }
 
 		template< >
 		Element3D* FEModel::get<Element3D>( const Id& id) {
@@ -315,6 +323,9 @@ namespace piper {
 		GroupNode* FEModel::get<GroupNode>( const Id& id) {
 			return m_gnodes.getEntity( id);
 		}
+        GroupNode const& FEModel::getGroupNode(const Id& id) const {
+            return *m_gnodes.getEntity( id);
+        }
 
 		template< >
 		const GroupNode* FEModel::get<GroupNode>( const Id& id) const {
@@ -340,6 +351,9 @@ namespace piper {
 		const GroupElements2D* FEModel::get<GroupElements2D>( const Id& id) const {
 			return m_gelem2d.getEntity( id);
 		}
+        GroupElements2D const& FEModel::getGroupElement2D(const Id& id) const {
+            return *m_gelem2d.getEntity(id);
+        }
 
 		template< >
 		GroupElements3D* FEModel::get<GroupElements3D>( const Id& id) {
