@@ -19,16 +19,6 @@ HumanBodyModel::HumanBodyModel(std::string const& file)
     read(file);
 }
 
-Metadata& HumanBodyModel::metadata()
-{
-    return m_metadata;
-}
-
-FEModel& HumanBodyModel::fem()
-{
-    return m_fem;
-}
-
 void HumanBodyModel::clear()
 {
     m_metadata.clear();

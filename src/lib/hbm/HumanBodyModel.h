@@ -36,8 +36,11 @@ public:
     /// read model from @param file
     void read(std::string const& file);
 
-    Metadata& metadata();
-    FEModel& fem();
+    Metadata& metadata() {return m_metadata;}
+    Metadata const& metadata() const {return m_metadata;}
+    FEModel& fem() {return m_fem;}
+    FEModel const& fem() const {return m_fem;}
+
 
     /// write the current model to @param file
     void write(std::string const& file);
