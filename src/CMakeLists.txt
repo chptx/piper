@@ -41,9 +41,9 @@ endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
 # redistributed external libs
 add_subdirectory(extlibs/tinyxml)
 
-add_subdirectory(extlibs/gtest)
-include_directories(extlibs/gtest/include)
-enable_testing()
+#add_subdirectory(extlibs/gtest)
+#include_directories(extlibs/gtest/include)
+#enable_testing()
 
 include_directories(extlibs)
 
