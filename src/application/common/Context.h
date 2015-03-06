@@ -63,7 +63,7 @@ private:
     // singleton design pattern
     Context();
     Context(Context const&) { }
-    Context& operator=(Context const&) { }
+//    Context& operator=(Context const&) { } //must return a value
 
     QFutureWatcher<void> m_modelOperationWatcher;
 
