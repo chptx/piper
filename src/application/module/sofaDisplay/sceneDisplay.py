@@ -17,7 +17,7 @@ def createScene(rootNode):
     for entity in model.metadata().entities().values():
         print "Entity:", entity.name()
         entityNode = rootNode.createChild(entity.name())
-        entityNode.createObject("PiperEntityLoader", name="loader")
-        entityNode.createObject("VisualModel", name="visual", src="@loader")
+        entityNode.createObject("PiperEntityLoader", name="loader", entityName=entity.name())
+        entityNode.createObject("VisualModel", name="visual", position="@loader.position", triangles="@loader.triangles")
 
     return rootNode
