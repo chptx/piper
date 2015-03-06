@@ -4,6 +4,7 @@ sys.path.append(os.path.dirname( os.path.abspath( __file__ ) )+"/../lib/python/d
 
 import Sofa
 import piper.common
+import piper.hbm
 
 def createScene(rootNode):
     print "sofaDisplay: create scene"
@@ -12,7 +13,11 @@ def createScene(rootNode):
     print model
 
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
-    entity01 = rootNode.createChild("Entity01")
-    entity01.createObject("PiperEntityLoader", name="loader_entity01")
+
+    for entity in model.metadata().entities().values():
+        print "Entity:", entity.name()
+        entityNode = rootNode.createChild(entity.name())
+        entityNode.createObject("PiperEntityLoader", name="loader")
+        entityNode.createObject("VisualModel", name="visual", src="@loader")
 
     return rootNode
