@@ -2,6 +2,15 @@
 #define NODE__H
 #include <iostream>
 
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
 
 #include "MeshComponent.h"
 #include "MeshComponentContainer.h"
