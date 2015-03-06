@@ -74,6 +74,7 @@ void Metadata::setSource(FE_FORMAT sourceFormat, std::string const& sourceModelF
 void Metadata::setSource(std::string const& rulesFile, std::string const& sourceModelFile)
 {
     clear();
+    m_sourceFormat = FE_FORMAT::LS_DYNA; // 06/03/2015 tle - it's a hack
     m_rules = rulesFile;
     m_source = sourceModelFile;
 }

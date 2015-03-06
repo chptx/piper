@@ -43,25 +43,42 @@ QStringList Context::availableSourceFormat() const
     return formats;
 }
 
-void Context::newModel(const QUrl& sourceModelFile)
+void Context::newModel(const QList<QUrl>& rulesAndModelFile)
 {
     m_modelFile="";
-    // guess from extension in which format the sourceModel is
-    QFileInfo sourceModelInfo(sourceModelFile.toString());
-    QStringList LSDyna;
-    LSDyna<<"dyn"<<"k";
-    hbm::FE_FORMAT format=hbm::FE_FORMAT::UNDEFINED;
-    if (LSDyna.contains(sourceModelInfo.suffix()))
-        format=hbm::FE_FORMAT::LS_DYNA;
-    else
-        qDebug() << "Context::newModel: unknown extension: " << sourceModelInfo.suffix();
+    if (rulesAndModelFile.size()!=2) {
+        qDebug() << "Context::newModel: need rules and model file, given: " << rulesAndModelFile;
+    }
+    std::string rulesFile, modelFile;
+    if (QFileInfo(rulesAndModelFile[0].toString()).suffix() == "xml") {
+        rulesFile = rulesAndModelFile[0].toLocalFile().toStdString();
+        modelFile = rulesAndModelFile[1].toLocalFile().toStdString();
+    }
+    else {
+        rulesFile = rulesAndModelFile[1].toLocalFile().toStdString();
+        modelFile = rulesAndModelFile[0].toLocalFile().toStdString();
+    }
 
-    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(FE_FORMAT, std::string const&)) &HumanBodyModel::setSource, format, sourceModelFile.toLocalFile().toStdString() ) );
+    std::cout << "Context::newModel: " << rulesFile << " " << modelFile << std::endl;
+
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&)) &HumanBodyModel::setSource, rulesFile , modelFile ) );
+
+//    // guess from extension in which format the sourceModel is
+//    QFileInfo sourceModelInfo(rulesAndModelFile.toString());
+//    QStringList LSDyna;
+//    LSDyna<<"dyn"<<"k";
+//    hbm::FE_FORMAT format=hbm::FE_FORMAT::UNDEFINED;
+//    if (LSDyna.contains(sourceModelInfo.suffix()))
+//        format=hbm::FE_FORMAT::LS_DYNA;
+//    else
+//        qDebug() << "Context::newModel: unknown extension: " << sourceModelInfo.suffix();
+
+//    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(FE_FORMAT, std::string const&)) &HumanBodyModel::setSource, format, rulesAndModelFile.toLocalFile().toStdString() ) );
 }
 
 void Context::openModel(const QUrl& m)
 {
-    qDebug() << "Context::setModelFile: " << m;
+    qDebug() << "Context::openModel: " << m;
 
     m_modelFile=m;
     // validity check
