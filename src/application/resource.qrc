@@ -5,7 +5,6 @@
         <file>icon/document-open.png</file>
         <file>icon/document-save.png</file>
         <file>module/testSofa/testSofa.qml</file>
-        <file>module/sofaPositioning/sofaPositioning.qml</file>
         <file>module/sofaDisplay/sofaDisplay.qml</file>
     </qresource>
 </RCC>
