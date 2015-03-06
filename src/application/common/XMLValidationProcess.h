@@ -1,6 +1,16 @@
 #include <QString>
 #include <QProcess>
 
+#ifdef WIN32
+#	ifdef pipercommon_EXPORTS
+#		define PIPERCOMMON_EXPORT __declspec( dllexport )
+#	else
+#		define PIPERCOMMON_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
+
 namespace piper {
 
 /**
@@ -8,7 +18,7 @@ namespace piper {
  *
  * @author Thomas Lemaire @date 2015
  */
-class XMLValidationProcess : public QProcess
+class PIPERCOMMON_EXPORT XMLValidationProcess : public QProcess
 {
 public:
     XMLValidationProcess(QString const& file);

@@ -1,6 +1,16 @@
 #ifndef PIPER_CONTEXT_H
 #define PIPER_CONTEXT_H
 
+#ifdef WIN32
+#	ifdef pipercommon_EXPORTS
+#		define PIPERCOMMON_EXPORT __declspec( dllexport )
+#	else
+#		define PIPERCOMMON_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
+
 #include <QObject>
 #include <QList>
 #include <QUrl>
@@ -16,7 +26,7 @@ namespace piper {
  *
  * @author Thomas Lemaire @date 2014
  */
-class Context : public QObject
+class PIPERCOMMON_EXPORT Context : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(bool isBusy READ isBusy NOTIFY isBusyChanged)

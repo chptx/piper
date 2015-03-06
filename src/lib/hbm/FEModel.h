@@ -2,15 +2,15 @@
 #define MESH__H
 
 
-//#if defined(_WIN32) || defined(__WIN32__)
-//#if defined hbm_EXPORTS
-//#define  EXPORT_LIB __declspec(dllexport)
-//#else
-//#define  EXPORT_LIB __declspec(dllimport)
-//#endif
-//#elif defined(linux) || defined(__linux)
-//#define EXPORT_LIB
-//#endif
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
 
 #include <iostream>
 #include <map>
@@ -59,7 +59,7 @@ namespace piper {
          *
          * @author Erwan Jolivet @date 2015
          */
-        class FEModel: public IMesh {
+        class HBM_EXPORT FEModel: public IMesh {
 
 			friend class MeshDefNID;
 			friend class MeshDefINDEX;

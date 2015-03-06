@@ -1,6 +1,16 @@
 #ifndef PIPER_HBM_HUMANBODYMODEL_H
 #define PIPER_HBM_HUMANBODYMODEL_H
 
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
+
 #include <string>
 
 #include "Metadata.h"
@@ -14,7 +24,7 @@ namespace hbm {
  *
  * @author Thomas Lemaire @date 2015
  */
-class HumanBodyModel {
+class HBM_EXPORT HumanBodyModel {
 public:
 
     HumanBodyModel();

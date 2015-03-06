@@ -2,6 +2,16 @@
 #include <QtConcurrent/QtConcurrent>
 #include <QFutureWatcher>
 
+#ifdef WIN32
+#	ifdef pipercommon_EXPORTS
+#		define PIPERCOMMON_EXPORT __declspec( dllexport )
+#	else
+#		define PIPERCOMMON_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
+
 namespace piper {
 
 /** Utility class to run the piper application in batch mode.
@@ -10,7 +20,7 @@ namespace piper {
  * @todo check script existance
  * @author Thomas Lemaire @date 2015
  */
-class BatchEngine : public QObject
+class PIPERCOMMON_EXPORT BatchEngine : public QObject
 {
     Q_OBJECT
 
