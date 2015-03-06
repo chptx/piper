@@ -6,15 +6,13 @@
 	<formatInformation format="PamCrash">
 		<comment>#</comment>
 		<include>INCLU</include>
-		<separator>:</separator>
-		<separator>" "</separator>
 	</formatInformation>
 
 
 	<mesh>
 		<component>
 			<componentNode>NODE</componentNode>
- 			<componentElement1D>BEAM SPRING</componentElement1D>
+			<componentElement1D>BEAM SPRING</componentElement1D>
 			<componentElement2D>SHELL</componentElement2D> 
 			<componentElement3D>SOLID</componentElement3D>
 			<componentGGroup>GROUP</componentGGroup>
@@ -31,9 +29,9 @@
 	<parse> <!-- create an object -->
 		<keyword>INCLU</keyword>
 		<rule>
-			<ParsingRule number="1">
-				<ParseLine format="C" length="80" offset="8" repeat="1">HBMfile</ParseLine>
-			</ParsingRule>
+			<ParseLine>
+				<ParseRule format="C" length="80" offset="8" repeat="1" separator="none">HBMfile</ParseRule>
+			</ParseLine>
 			<ObjectModelFile>
 				<setFile>HBMfile</setFile>
 			</ObjectModelFile>
@@ -48,29 +46,29 @@
 	<parse> 
 		<keyword>NODE</keyword>
 		<rule>
-			<ParsingRule number="2">
-				<ParseLine format="UIpos" length="8" offset="8" repeat="1">NodeID</ParseLine> 
-				<ParseLine format="F" length="16" repeat="3" offset="0">Coord</ParseLine>
-			</ParsingRule>
+			<ParseLine>
+				<ParseRule format="UIpos" length="8" offset="8" repeat="1" separator="none">NodeID</ParseRule> 
+				<ParseRule format="F" length="16" repeat="3" offset="0" separator="none">Coord</ParseRule>
+			</ParseLine>
 			<Node>
 				<setId>NodeID</setId>
 				<setCoord>Coord</setCoord>
 			</Node>
 		</rule>
 	</parse>
-	
-	
+
+
 	<!-- ***************************************************************************************************** -->
 	<parse> 
 		<keyword>SOLID</keyword>
 		<rule>
-			<ParsingRule number="2">
-				<ParseLine format="UIpos" length="8" offset="8" repeat="1">ElemId</ParseLine> 
-				<ParseLine format="UIpos" length="8" offset="0" repeat="1">GroupId</ParseLine>
-			</ParsingRule>
-			<ParsingRule number="1">
-				<ParseLine format="UIpos" length="8" offset="16" repeat="8">ElemDef</ParseLine>
-			</ParsingRule>
+			<ParseLine>
+				<ParseRule format="UIpos" length="8" offset="8" repeat="1" separator="none">ElemId</ParseRule> 
+				<ParseRule format="UIpos" length="8" offset="0" repeat="1" separator="none">GroupId</ParseRule>
+			</ParseLine>
+			<ParseLine>
+				<ParseRule format="UIpos" length="8" offset="16" repeat="8" separator="none">ElemDef</ParseRule>
+			</ParseLine>
 			<Element3D> 
 				<setId>ElemId</setId>
 				<setElemDef>ElemDef</setElemDef>
@@ -87,11 +85,11 @@
 	<parse> 
 		<keyword>SHELL</keyword>
 		<rule>
-			<ParsingRule number="3">
-				<ParseLine format="UIpos" length="8" offset="8" repeat="1">ElemId</ParseLine> 
-				<ParseLine format="UIpos" length="8" offset="0" repeat="1">GroupId</ParseLine>
-				<ParseLine format="UIpos" length="8" offset="0" repeat="4">ElemDef</ParseLine>
-			</ParsingRule>
+			<ParseLine>
+				<ParseRule format="UIpos" length="8" offset="8" repeat="1" separator="none">ElemId</ParseRule> 
+				<ParseRule format="UIpos" length="8" offset="0" repeat="1" separator="none">GroupId</ParseRule>
+				<ParseRule format="UIpos" length="8" offset="0" repeat="4" separator="none">ElemDef</ParseRule>
+			</ParseLine>
 			<Element2D>
 				<setId>ElemId</setId>
 				<setElemDef>ElemDef</setElemDef>
@@ -108,11 +106,11 @@
 	<parse>
 		<keyword>BEAM</keyword>
 		<rule>
-			<ParsingRule number="3">
-				<ParseLine format="UIpos" length="8" offset="8" repeat="1">ElemId</ParseLine> 
-				<ParseLine format="UIpos" length="8" offset="0" repeat="1">GroupId</ParseLine>
-				<ParseLine format="UIpos" length="8" offset="0" repeat="2">ElemDef</ParseLine>
-			</ParsingRule>
+			<ParseLine>
+				<ParseRule format="UIpos" length="8" offset="8" repeat="1" separator="none">ElemId</ParseRule> 
+				<ParseRule format="UIpos" length="8" offset="0" repeat="1" separator="none">GroupId</ParseRule>
+				<ParseRule format="UIpos" length="8" offset="0" repeat="2" separator="none">ElemDef</ParseRule>
+			</ParseLine>
 			<Element1D>
 				<setId>ElemId</setId>
 				<setElemDef>ElemDef</setElemDef>
@@ -127,11 +125,11 @@
 	<parse>
 		<keyword>SPRING</keyword>
 		<rule>
-			<ParsingRule number="3">
-				<ParseLine format="UIpos" length="8" offset="8" repeat="1">ElemId</ParseLine> 
-				<ParseLine format="UIpos" length="8" offset="0" repeat="1">GroupId</ParseLine>
-				<ParseLine format="UIpos" length="8" offset="0" repeat="2">ElemDef</ParseLine>
-			</ParsingRule>
+			<ParseLine>
+				<ParseRule format="UIpos" length="8" offset="8" repeat="1" separator="none">ElemId</ParseRule> 
+				<ParseRule format="UIpos" length="8" offset="0" repeat="1" separator="none">GroupId</ParseRule>
+				<ParseRule format="UIpos" length="8" offset="0" repeat="2" separator="none">ElemDef</ParseRule>
+			</ParseLine>
 			<Element1D>
 				<setId>ElemId</setId>
 				<setElemDef>ElemDef</setElemDef>
@@ -148,9 +146,9 @@
 		<keyword>GROUP</keyword>
 		<AutoLink>GroupName</AutoLink>
 		<rule>
-			<ParsingRule number="1">
-				<ParseLine format="C" length="256" offset="8" repeat="1">GroupName</ParseLine>
-			</ParsingRule>
+			<ParseLine>
+				<ParseRule format="C" length="256" offset="8" repeat="1" separator="none">GroupName</ParseRule>
+			</ParseLine>
 			<Group type="Group">
 				<setId>GroupName</setId>			
 				<setName>GroupName</setName>		
@@ -158,10 +156,33 @@
 		</rule>
 		<rule>
 			<ParsingBlockEndBlock endblock="END"/> 
-			<ParsingRule number="1">
-				<ParseLine format="C" length="256" offset="8" repeat="1">GroupType</ParseLine>
-			</ParsingRule>		
+			<ParseLine>
+				<ParseRule format="C" length="0" offset="1" repeat="1" separator="ws">GroupTypecontent</ParseRule>
+				<ParseRule format="C" length="0" offset="1" repeat="1" separator="ws">content_ParseLine</ParseRule>
+			</ParseLine>
+			<if_find>
+				<strVar>content_ParseLine</strVar>
+				<equal>:</equal>
+				<ParseRule format="UIpos" length="0" offset="0" repeat="1" separator=":">
+					<strVar>content_ParseLine</strVar>
+					<assignVar>GroupContentStart</assignVar>
+				</ParseRule>
+				<ParseRule format="UIpos" length="0" offset="1" repeat="1" separator=":">
+					<strVar>content_ParseLine</strVar>
+					<assignVar>GroupContentend</assignVar>
+				</ParseRule>
+			</if_find>					
+			<if_notfind>
+				<strVar>content_ParseLine</strVar>
+				<equal>:</equal>				
+				<ParseRule format="UIpos" length="0" offset="0" repeat="1" separator="none">
+					<strVar>content_ParseLine</strVar>
+					<assignVar>GroupContentStart</assignVar>
+				</ParseRule>
+			</if_notfind>
+
 		</rule>
+
 	</parse>
 
 </parsing>

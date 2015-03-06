@@ -119,7 +119,7 @@ namespace piper {
 		};
 
 		template <typename T>
-		unsigned int IdGenerator<T>::cs_count_ =0;
+		unsigned int IdGenerator<T>::cs_count_ =-1;
 		template <typename T>
 		std::map<IdFormat, unsigned int, IdFormatCompare > IdGenerator<T>::m_map_idf_id;
 		template <typename T>

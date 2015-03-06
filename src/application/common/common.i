@@ -20,7 +20,7 @@ public:
 
     piper::hbm::HumanBodyModel& model();
 
-    void newModel(std::string const& sourceModelFile);
+    void newModel(std::string const& rulesFile, std::string const& sourceModelFile);
     void openModel(std::string const& modelFile);
     void saveModel(std::string const& modelFile);
 

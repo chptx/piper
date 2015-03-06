@@ -126,28 +126,37 @@ componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,c
 <!-- ************************************* -->
 <!-- PARSING -->
 <!-- ************************************* -->
+
+
+
+
 <!-- Parameter for function to catch a parameter in a line -->
 <!-- format:  Parameter type -->
 <!-- repeat:  the catching populate a vector if >1 -->
 <!-- length:  number of digit to catch or if = 0 the line have separator character, the one define in modelinformation -->
 <!-- offset:  offset to apply (digit or separator) from current position in the line before catching -->
-<!ENTITY % ParseLine.Parameter
+<!ENTITY % Parse_Parameter
 'format (UI | UIpos | F | C) #REQUIRED 
 repeat CDATA "1" 
 length CDATA "0" 
-offset CDATA "0"'> 
+offset CDATA "0"
+separator CDATA "none"'> 
 <!-- function to catch 1 or N parameter in  a line -->
-<!ELEMENT ParseLine (#PCDATA)>
-<!ATTLIST ParseLine %ParseLine.Parameter;>
+<!ENTITY % assignvar '(strVar|assignVar)'>
+<!ELEMENT ParseRule (#PCDATA | strVar | assignVar)*>
+<!ATTLIST ParseRule %Parse_Parameter;>
+<!ELEMENT strVar (#PCDATA)>
+<!ELEMENT assignVar (#PCDATA)>
 
-<!-- Parameter for line positioning -->
-<!-- offsetline: number to line to skip before parsing the line -->
-<!-- number:     number of parameter to catch in line (can be deduced from call to ParseLine so can be delete surely) -->
-<!ENTITY % ParsingRule.Parameter
-'number CDATA "1"'>  
+
+
+<!-- conditional parsing -->
+<!ELEMENT if_find (strVar,equal,ParseRule+)> 
+<!ELEMENT if_notfind (strVar,equal,ParseRule+)> 
+<!ELEMENT equal (#PCDATA)>
+<!ENTITY % cond_parsing '(if_find*|if_notfind*)*'>
 <!-- function to parse a line -->
-<!ELEMENT ParsingRule (ParseLine+)> <!-- call 1 or more to function ParseLine -->
-<!ATTLIST ParsingRule %ParsingRule.Parameter;> 
+<!ELEMENT ParseLine (ParseRule*|%cond_parsing;)+> <!-- call 1 or more to function ParseRule -->
 
 <!-- Utilities parsing -->
 <!ELEMENT SkipLine EMPTY> <!-- skip a line -->
@@ -179,7 +188,7 @@ offset CDATA "0"'>
 <!-- <rule> -->
 <!-- ************************************* -->
 
-<!ELEMENT rule ((ParsingBlockEndBlock|ParsingBlockRepetition)?, ((ParsingRule+,(%ObjectCreator;))+)?, SkipLine*) >
+<!ELEMENT rule ((ParsingBlockEndBlock|ParsingBlockRepetition)?,  ((ParseLine+, (if_find|if_notfind)*,(%ObjectCreator;))+)?, SkipLine*) >
 
 
 <!-- ************************************* -->

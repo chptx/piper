@@ -1,5 +1,7 @@
 #include <iomanip>
 
+#include <boost/algorithm/string.hpp>
+
 #include "FEModel.h"
 
 namespace piper {
@@ -9,15 +11,35 @@ namespace piper {
 			
 
 			template<class T>
-			void catchParameterValueinLineFixeFormat(std::stringstream& ss, Var<T>* var, const int& offset, const int& length, const int& repeat) {
+			void catchParameterValueinLineFixeFormat(std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const unsigned int& repeat) {
 				if (offset>0)
 					ss.seekg(offset, std::ios_base::cur);
-				int n=0;
+				unsigned int n=0;
 				while ((!ss.eof()) & (n<repeat)) {
 					ss >> fixedwidth_read( var, length);
 					n++;
 				}
+			}
 
+			template<class T>
+			void catchParameterValueinLineSeparatorFormat( std::stringstream& ss, Var<T>* var, const unsigned int& offset, std::string& sep, const unsigned int& repeat) {
+				//find separator in line
+                std::string ss_str = ss.str();
+				std::vector<std::string> tokens;
+                boost::split(tokens, ss_str, boost::is_any_of(sep), boost::token_compress_on);
+				//catch  just after the offset sperator
+				unsigned int n=0;
+				while((offset<tokens.size()) && (n<repeat)) {
+					std::stringstream os( tokens[offset]);
+					os >> var;
+					//
+					//size_t pos= ss.str().find_last_of(tokens[offset]);
+					//string tmp=ss.str();
+					std::stringstream sss(ss.str().substr( ss.str().find_last_of(tokens[offset])+1, std::string::npos));
+                    ss.clear();
+					ss<<sss.rdbuf();;
+					n++;
+				}
 			}
 
 

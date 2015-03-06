@@ -2,6 +2,7 @@
 #define PIPER_CONTEXT_H
 
 #include <QObject>
+#include <QList>
 #include <QUrl>
 #include <QStringList>
 
@@ -34,12 +35,12 @@ public:
 
     hbm::HumanBodyModel& model();
 
-    void newModel(std::string const& sourceModelFile);
+    void newModel(std::string const& rulesFile, std::string const& sourceModelFile);
     void openModel(std::string const& modelFile);
     void saveModel(std::string const& modelFile);
 
 public slots:
-    void newModel(const QUrl& sourceModelFile) {newModel(sourceModelFile.toLocalFile().toStdString());}
+    void newModel(const QList<QUrl>& rulesAndSourceModelFile);
     void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
     void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
 

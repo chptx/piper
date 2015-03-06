@@ -175,6 +175,17 @@ namespace piper {
 				if (model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("include")!=nullptr)
 					formatinfo.inckw = model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("include")->GetText();
 
+				if (model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("separator")!=nullptr) {
+					element = model.FirstChildElement("parsing")->FirstChildElement("formatInformation")->FirstChildElement("separator");
+					while(element!=nullptr) {
+						string cursep =element->GetText();
+						if ( cursep=="ws")
+							formatinfo.separator+= ' ';
+						else
+							formatinfo.separator+= cursep;
+						element = element->NextSiblingElement("separator");
+					}
+				}
 				//Get Mesh Association
 				hasmesh=false;
 				if (model.FirstChildElement("parsing")->FirstChildElement("mesh")!=nullptr) {
@@ -384,7 +395,7 @@ namespace piper {
 					//spykw = getnextkeyword(); //ok, we are at keyword with rule parsing and a request
 					// 
 					//if (spykw) { // apply the rule for this keyword
-					if (m_curkw=="*SET_PART_LIST_TITLE")
+					if (m_curkw=="GROUP")
 						int a = 1;
 					vector<string> curincfile = m_keywordrules[m_curkw].applyRules( this, femodel);
 					if (curincfile.size()>0) {
@@ -979,7 +990,7 @@ namespace piper {
 			void ParseAction::parseXml(tinyxml2::XMLElement* element) {
 				while (element!=nullptr) {
 					string cur=element->Value();
-					if (cur== "ParsingRule") {
+					if (cur== "ParseLine") {
 						ParsingRuleLine* pr=new ParsingRuleLine();
 						pr->parseXml( element);
 						addParsingRule( pr);
@@ -1001,6 +1012,16 @@ namespace piper {
 							this->m_repeat = element->IntAttribute("repeat") ;
 							this->m_endblock = "";
 						}
+					}
+					else if (cur== "if_find") {
+						ParsingRuleLine* pr=new ParsingRuleLine( ParsingRuleLine::CondRule::FIND);
+						pr->parseXml( element);
+						addParsingRule( pr);
+					}
+					else if (cur== "if_notfind") {
+						ParsingRuleLine* pr=new ParsingRuleLine( ParsingRuleLine::CondRule::NOTFIND);
+						pr->parseXml( element);
+						addParsingRule( pr);
 					}
 					else {
 						string object;
@@ -1063,21 +1084,22 @@ namespace piper {
 
 			bool ParsingRuleLine::applyRule( Parser* p,  vectorVar& localvar, string end) const {
 				//// apply the offsetline
-				for (int n=0; n<m_offsetline; n++) 
-					p->nextlineSkip();
+				//for (int n=0; n<m_offsetline; n++) 
+				//	p->nextlineSkip();
 				if (end.length()>0 && p->findInCurrentLine( end)) 
 					return false;
 				else {
-					// apply catching rule
 					stringstream ss(p->getCurLine());
+					// apply catching rule		
 					for (vector<string>::const_iterator itv=m_order.begin(); itv!=m_order.end(); ++itv)  {
 						//catchParameterValue( m_var.at(*itv), ss, localvar);
 						ParseLine pl=m_var.at(*itv);
-						if (pl.length()>0) // fiexed format
+						if (pl.length()>0) {// fiexed format
+							
 							if (pl.type()=="UIpos") {
 								Var<unsigned int>* curvar = new Var<unsigned int>();
 								catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
-								 //keep only value > 0
+								//keep only value > 0
 								Var<unsigned int>* curvarok = new Var<unsigned int>();
 								for(size_t n=0; n<curvar->size(); n++) {
 									if (curvar->get(n)>0)
@@ -1101,9 +1123,48 @@ namespace piper {
 								catchParameterValueinLineFixeFormat(ss, curvar, pl.offset(), pl.length(), pl.repeat());
 								localvar.setVar( pl.var(), curvar, vectorVar::VarType::C);
 							}
+						}
+						else {
+							// in priotiry, take separator of rule, if not defined take format separator
+							string sep;
+							if (pl.separator() !="none")
+								sep = pl.separator();
 							else {
-								//TODO: separator format
+								if (p->formatinfo.separator != "none")
+									sep = p->formatinfo.separator;
+								else
+									cerr << " Definition of separator is required to parse keyword :" << p->getCurKeyword() << "  !" << endl;
 							}
+							if (sep=="ws")
+								sep =' ';
+							if (pl.type()=="UIpos") {
+								Var<unsigned int>* curvar = new Var<unsigned int>();
+								catchParameterValueinLineSeparatorFormat(ss, curvar, pl.offset(), sep, pl.repeat());
+								//keep only value > 0
+								Var<unsigned int>* curvarok = new Var<unsigned int>();
+								for(size_t n=0; n<curvar->size(); n++) {
+									if (curvar->get(n)>0)
+										curvarok->setValue( curvar->get(n));
+								}
+								delete curvar;
+								localvar.setVar( pl.var(), curvarok, vectorVar::VarType::UIpos);
+							}
+							else if (pl.type()=="UI") {
+								Var<unsigned int>* curvar = new Var<unsigned int>();
+								catchParameterValueinLineSeparatorFormat(ss, curvar, pl.offset(), sep, pl.repeat());
+								localvar.setVar( pl.var(), curvar, vectorVar::VarType::UI);
+							}
+							else if (pl.type()=="F") {
+								Var<double>* curvar = new Var<double>();
+								catchParameterValueinLineSeparatorFormat(ss, curvar, pl.offset(), sep, pl.repeat());
+								localvar.setVar( pl.var(), curvar, vectorVar::VarType::F);
+							}
+							else if (pl.type()=="C") {
+								Var<string>* curvar = new Var<string>();
+								catchParameterValueinLineSeparatorFormat(ss, curvar, pl.offset(), sep, pl.repeat());
+								localvar.setVar( pl.var(), curvar, vectorVar::VarType::C);
+							}					
+						}
 					}
 					return true;
 				}
@@ -1115,20 +1176,17 @@ namespace piper {
 			}
 
 			void ParsingRuleLine::parseXml(tinyxml2::XMLElement* element) {
-				//m_offsetline = element->IntAttribute("offsetline");
-				m_number = element->IntAttribute("number");
-				element= element->FirstChildElement("ParseLine");
-				int count=0;
+				if ((m_cond==FIND) || (m_cond==NOTFIND)) {
+					m_condvar.strvar = element->FirstChildElement("strVar")->GetText();
+					m_condvar.strcond = element->FirstChildElement("equal")->GetText();
+				}
+				element= element->FirstChildElement("ParseRule");
 				while(element!=nullptr) {
-					count++;
 					ParseLine pl;
 					pl.parseXml( element);
 					this->addParseLine( pl);
-					element = element->NextSiblingElement("ParseLine");	
+					element = element->NextSiblingElement("ParseRule");	
 				}
-				if (m_number!=count)
-					cerr << "[WARNING] Number of ParsingLine not coherent for "<< endl;
-
 			}
 
 			void ParseLine::parseXml(tinyxml2::XMLElement* element) {
@@ -1136,7 +1194,17 @@ namespace piper {
 				m_length = element->IntAttribute("length");
 				m_offset = element->IntAttribute("offset");
 				m_repeat = element->IntAttribute("repeat");
-				m_var = element->GetText();
+				m_sep = element->Attribute("separator");
+				if (element->FirstChildElement("strVar")) {
+					m_parseline=false;
+					m_parsestr=element->FirstChildElement("strVar")->GetText();
+					m_var=element->FirstChildElement("assignVar")->GetText();
+				}
+				else {
+					m_parseline=true;
+					m_var = element->GetText();
+					m_parsestr="";
+				}
 			}
 
 
