@@ -76,24 +76,37 @@ ApplicationWindow {
         onTriggered: recentModels.clear()
     }
 
+//    Action {
+//        id: debugAction
+//        text: qsTr("Debug")
+//        onTriggered: {
+//            console.log("settings: "+settings.recentModels+settings.recentModels.length)
+//            console.log("recentModels: "+recentModels.models+recentModels.models.length)
+//        }
+//    }
+
+
     QtObject {
         id: recentModels
         property int maxRecentModels: 5
-        property var models
+//        property string models: []
+        property string models: ""
 
         function onModelOpened() {
-            if (context.modelFile.toString()==="")
-                return
-            var i=models.indexOf(context.modelFile)
-            if (i!=-1) {
-                models.splice(i,1)
-            }
-            models.unshift(context.modelFile)
-            models=models.slice(0,maxRecentModels)
+//            if (context.modelFile.toString()==="")
+//                return
+//            var i=models.indexOf(context.modelFile)
+//            if (i!==-1) {
+//                models.splice(i,1)
+//            }
+//            models.unshift(context.modelFile)
+//            models=models.slice(0,maxRecentModels)
+            models=context.modelFile
         }
 
         function clear() {
-            models = []
+//            models = []
+            models = ""
         }
 
         onModelsChanged: {
@@ -101,11 +114,15 @@ ApplicationWindow {
         }
 
         function updateRecentModelsMenu() {
+            console.log("recentModels.updateRecentModelsMenu: " + models.length)
             menuRecentModels.clear()
-            for (var i=0; i<models.length; i++) {
-                var item = menuRecentModels.addItem(models[i])
-                item.action=openRecentAction
-            }
+
+//            for (var i=0; i<models.length; i++) {
+//                var item = menuRecentModels.addItem(models[i])
+//                item.action=openRecentAction
+//            }
+            var item = menuRecentModels.addItem(models)
+            item.action=openRecentAction
             menuRecentModels.addSeparator()
             menuRecentModels.addItem( "clear" ).action=clearRecentModelsAction
         }
@@ -213,6 +230,7 @@ ApplicationWindow {
         RowLayout {
             ToolButton { action: openAction }
             ToolButton { action: saveAction }
+//            ToolButton { action: debugAction }
         }
     }
 
