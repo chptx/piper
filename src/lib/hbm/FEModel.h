@@ -152,6 +152,7 @@ namespace piper {
 			const Nodes& getNodes() const {return m_nodes;}
 			Nodes& getNodes() {return m_nodes;}
             Node const& getNode(const Id& id) const;
+            Node& getNode(const Id& id);
             GroupNode const& getGroupNode(const Id& id) const;
 			//const Nodes getNodes( const GroupNode* gn) const;
 			//const Nodes getNodes( const GroupGroups* gg) const;
