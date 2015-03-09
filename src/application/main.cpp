@@ -23,11 +23,11 @@ int main(int argc, char *argv[])
     app.addLibraryPath(QCoreApplication::applicationDirPath() + "/../lib/sofa");
 
 #ifdef WIN32
-    const std::string pluginDir = "bin";
+    const std::string pluginDir = "bin"; // TODO: fix this for windows
 #else
     const std::string pluginDir = "lib/sofa";
 #endif
-    sofa::helper::system::PluginRepository.addFirstPath("/" + pluginDir);//sofa::gui::BaseGUI::getPathPrefix() + "/" + pluginDir);
+    sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString() + "/" + pluginDir);
     // Initialise paths
 //    sofa::gui::BaseGUI::setConfigDirectoryPath(sofa::gui::BaseGUI::getPathPrefix() + "/config");
 
