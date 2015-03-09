@@ -1,6 +1,16 @@
 #ifndef PIPER_HBM_FRAME_H
 #define PIPER_HBM_FRAME_H
 
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
+
 #include <string>
 #include <set>
 
@@ -97,7 +107,7 @@ namespace piper {
 			*  \param SecondDirection: description of the plane
 			*  \param orient: array of 9 double, define vectors of orientation in row-major format
 			*/
-			static void getMatOrientation( const Nodecoord& org, const Nodecoord& cfirst, const Nodecoord& cplane,
+		HBM_EXPORT	static void getMatOrientation( const Nodecoord& org, const Nodecoord& cfirst, const Nodecoord& cplane,
 				AxisName firstdirection,
 				AxisName SecondDirection,
 				Orient& orient);

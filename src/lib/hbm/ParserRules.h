@@ -1,6 +1,16 @@
 #ifndef PARSERRULES__H
 #define PARSERRULES__H
 
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
+
 #include "IMeshComponent.h"
 #include "Landmark.h"
 
@@ -301,7 +311,7 @@ namespace piper {
 
 
 			class Association;
-			class Parser {
+			class HBM_EXPORT Parser {
 			public:
 				enum OPTION{MESH_ONLY, DECLA_ONLY};
 				enum MESHCOMP{NODE, ELEMENT1D, ELEMENT2D, ELEMENT3D, GNODE, GELEMENT1D, GELEMENT2D, GELEMENT3D, GGROUP, FRAME, JOINT};
