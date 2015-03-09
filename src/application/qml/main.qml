@@ -234,10 +234,11 @@ ApplicationWindow {
         }
     }
 
-//    Rectangle {
-//        clip: true
-//        color: "lightgrey"
-//        anchors.fill: parent
+    Rectangle {
+        clip: true
+        color: "lightgrey"
+        anchors.fill: parent
+    }
     RowLayout {
         enabled: !context.isBusy
         anchors.fill: parent
