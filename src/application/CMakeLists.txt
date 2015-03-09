@@ -95,7 +95,10 @@ IF(MSVC)
         SET(USERFILE_PLATFORM Win32)
     endif()
     get_filename_component(XMLLINT_DIR "${CMAKE_SOURCE_DIR}/../extsoft/xmllint-windows/${USERFILE_PLATFORM}/bin" ABSOLUTE)
-    SET(USERFILE_ENVIRONMENT "${SOFA_BUILD}/bin/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${_qt5Core_install_prefix}/qml/QtQuick.2;${_qt5Core_install_prefix}/plugins/platforms;${_qt5Core_install_prefix}/qml/QtQuick;${_qt5Core_install_prefix}/qml/Qt;")
+	get_filename_component(PYTHONLIB_DIR ${PYTHON_LIBRARY} PATH)
+	get_filename_component(PYTHON_DIR ${PYTHON_EXECUTABLE} PATH)
+
+    SET(USERFILE_ENVIRONMENT "${PYTHONLIB_DIR};${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_BUILD}/bin/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${_qt5Core_install_prefix}/qml/QtQuick.2;${_qt5Core_install_prefix}/plugins/platforms;${_qt5Core_install_prefix}/qml/QtQuick;${_qt5Core_install_prefix}/qml/Qt;")
     # Configure the template file
     SET(USER_FILE piper.vcxproj.user)
     SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
@@ -124,9 +127,15 @@ IF(WIN32)
     INSTALL(DIRECTORY "${_qt5Core_install_prefix}/plugins/platforms" DESTINATION bin COMPONENT Runtime)
     INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/QtQuick" DESTINATION bin COMPONENT Runtime)
     INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/Qt" DESTINATION bin COMPONENT Runtime)
-
+	
+	IF(EXISTS ${systemRoot}/System32/python27.dll)
+		INSTALL(PROGRAMS ${systemRoot}/System32/python27.dll DESTINATION bin COMPONENT Runtime)
+	elseif(EXISTS ${systemRoot}/Sysnative/python27.dll)
+		INSTALL(PROGRAMS ${systemRoot}/Sysnative/python27.dll DESTINATION bin COMPONENT Runtime) #needed if python64bit is installed for all users AND to avoid File System Redirector WOW64 to redirect to 32bit path windows/SysWOW64 version of the dlls when run from 32bit cmake app
+	ENDIF()
+	
     # directories to look for dependencies
-    SET(DIRS ${QT_LIBRARY_DIRS}  ${QT_BINARY_DIR} ${_qt5Core_install_prefix}/bin ${Boost_LIBRARY_DIRS}) # $ENV{PATH})
+    SET(DIRS  ${PYTHONLIB_DIR} ${PYTHON_DIR} ${PYTHON_DIR}/DLLs ${SOFA_BUILD}/bin/ ${tinyxml2_BINARY_DIR}/\${BUILD_TYPE} ${hbm_BINARY_DIR}/\${BUILD_TYPE} ${piper-common_BINARY_DIR}/\${BUILD_TYPE} ${QT_LIBRARY_DIRS}  ${QT_BINARY_DIR} ${_qt5Core_install_prefix}/bin ${Boost_LIBRARY_DIRS})
 
     # looking for dependencies and installing files
     INSTALL(CODE "
