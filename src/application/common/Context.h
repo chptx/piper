@@ -8,7 +8,7 @@
 #		define PIPERCOMMON_EXPORT __declspec( dllimport )
 #	endif
 #else
-#	define HBM_EXPORT
+#	define PIPERCOMMON_EXPORT
 #endif
 
 #include <QObject>
