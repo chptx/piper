@@ -1,15 +1,13 @@
 #ifndef PARSERRULES__H
 #define PARSERRULES__H
 
-#include "IMeshComponent.h"
-#include "Landmark.h"
+#include "hbm/IMeshComponent.h"
 
 
-#include <map>
-#include <vector>
 #include <string>
-#include <set>
 #include <sstream>
+#include <set>
+
 
 #include <tinyxml/tinyxml2.h>
 
@@ -17,31 +15,12 @@ namespace piper {
 	namespace hbm {
 		//forward declaration
 		class FEModel;
-		class Metadata;
 		namespace parser {
-			class Object {
-				
-			public:
-				typedef std::map<std::string,std::set<std::string>> MethodInputCont;
+			enum OPTION{MESH_ONLY, DECLA_ONLY};
 
-
-				Object() {}
-				std::string m_object;
-				MethodInputCont m_method_input;
-				std::vector<std::string> m_method_order;		
-
-			};
-
-			template <typename T>
-			class Var;
-
-			template<typename T>
-			std::istream& operator>> (std::istream& is, Var<T>& obj);
-
-			template<typename T>
-			std::ostream& operator<< (std::ostream& is, const Var<T>& obj);
-
-
+			//-------------------------------------------------------------------------------------------//
+			//------------------ LOCAL VAR---------------------------------------------------------------//
+			//-------------------------------------------------------------------------------------------//
 			class VarBase
 			{
 			public:
@@ -51,8 +30,6 @@ namespace piper {
 				template<class T, class U> void setValue( const U& rhs); 
 				virtual VarBase* clone() const=0;
 			};
-
-
 
 			template<typename T>
 			class Var: public VarBase {
@@ -76,12 +53,7 @@ namespace piper {
 				std::vector<T> m_var;
 			};
 
-			template<class T> const T& VarBase::get( const int& n) const
-			{ return dynamic_cast<const Var<T>&>(*this).get(n); }
-			template<class T> const std::vector<T>& VarBase::get( ) const
-			{ return dynamic_cast<const Var<T>&>(*this).get( ); }
-			template<class T, class U> void VarBase::setValue( const U& rhs)
-			{ return dynamic_cast<Var<T>&>(*this).setValue( rhs); }
+
 
 			class vectorVar {
 
@@ -106,328 +78,377 @@ namespace piper {
 				varTypeCont map_vartype;
 			};
 
+
+			template <class T> class Prototype
+			{
+			public:
+				virtual ~Prototype(){}        
+				virtual T* Clone() const =0 ;
+			};
+
 			void clear( std::vector<VarBase*> vbase);
 			std::vector<VarBase*> deepCopyVptr( const std::vector<VarBase*>& v);
 
 
 
-			class Parser;
-			class ParseLine {
+
+			//small factory for Term
+			template<typename T>
+			class Factory 
+			{
 			public:
-				ParseLine() {}
-				void parseXml(tinyxml2::XMLElement* element);
-				const std::string& var() const {return m_var;}
-				const std::string& type() const {return m_type;}
-				int length() const {return m_length;}
-				int offset() const {return m_offset;}
-				int repeat() const {return m_repeat;}
-				const std::string& separator() const {return m_sep;}
+				static std::map<std::string,T*> m_map;
+				static void clear();
+			public:
+				//associate key<=> prototype
+				static void Register(const std::string& key,T* obj);
+				//create instance
+				T* Create(const std::string& key) const;
+			};
+
+
+			struct formatinfo {
+				formatinfo() : format("undefined"), commcar("none"), inckw("none"), separator("none") {}
+				std::string format;
+				std::string commcar;
+				std::string inckw;
+				std::string separator;
+			};
+
+
+			class ParserInfo;
+			class Term: public Prototype<Term> {
+			public:
+				Term() {}
+				virtual void eval( ParserInfo* p);
+				void addTerm( Term* t);
+				void clear();
+				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				virtual Term* Clone() const {return new Term(*this);};
+			protected:
+				std::vector<Term*> children;
+			};
+
+
+			class Condition: public Term {
+			public:
+				Term* Clone() const {return new Condition(*this);};
+				bool getConditionValue(  ParserInfo* p);
+			};
+
+
+			class TermWithCondition: public Term {
+			public:
+				TermWithCondition(): condition(nullptr), block(nullptr)  {}
+				~TermWithCondition();
+				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+			protected:
+				Condition* condition;
+				Term* block;
+			};
+
+
+
+			class notfind: public Condition {
+			public:
+				void eval( ParserInfo* p);
+				Term* Clone() const {return new notfind(*this);};
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+			private:
+				std::string m_val;
+			};
+
+
+			class block: public Term {
+			public:
+				Term* Clone() const {return new block(*this);};
+			};
+
+
+			class doWhile: public TermWithCondition {
+			public:
+				Term* Clone() const {return new doWhile(*this);};
+				void eval( ParserInfo* p);
+			};
+
+
+
+
+			//class TermRule;
+			class ParserInfo {
+			public:
+
+				ParserInfo(): stream(nullptr), femodel(nullptr) {}
+				~ParserInfo();
+				//factory term
+				Factory<Term> facTerm;
+
+				// Mesh componenent
+				typedef std::string Kw;
+				enum MESHCOMP{componentNode, componentElement1D, componentElement2D, componentElement3D, 
+					componentGNode, componentGElement1D, componentGElement2D, componentGElement3D, componentGGroup,
+					componentFrame, componentJoint};
+				typedef std::map<std::string, MESHCOMP> Map_Comp_String;
+				static Map_Comp_String m_mapCompstr;
+				static Map_Comp_String create_mapCompstr(); 
+				typedef std::map<MESHCOMP, std::set< std::string>> MeshCompCont;
+
+				//rules
+				typedef std::map<std::string, Term*> KeywordParserCont;
+				typedef std::set<std::string> keywordcont;
+
+				//inc files
+				std::vector<std::string> incfiles;
+				// format info
+				formatinfo formatinfo;
+				// container de component Kw
+				MeshCompCont meshcomp;
+				//container for rule keyword and list of keyword to parse
+				KeywordParserCont keywordrules;
+				keywordcont keywordlist;
+				bool defineKwList( OPTION opt);
+				//
+				std::ifstream* stream;
+				std::string strtoparse;
+				bool getnextkeyword();
+				void nextlineSkip();
+				std::string curline;
+				Kw curkw;
+				//
+				vectorVar localvar;
+				bool condstatus;
+				std::string curobjtype;
+				Id curobjidpiper;
+				std::string curobjmethod;
+				std::string curobjmethod_input;
+				FEModel* femodel;
+				std::set<std::string> sourceId;
+
+			private:				
+				bool isRequestedkeyword();
+			};
+
+
+			class Parser: public Term {
+			public:
+
+				Parser() {};
+				Parser(const std::string file);
+				~Parser();
+				std::vector<std::string> parsefile(  FEModel* femodel, const std::string filename, OPTION option);
+				Term* Clone() const {return new Parser(*this);};
+				void init();
+				std::string getFormat() const {return p.formatinfo.format;};
 
 			private:
-				bool m_parseline; //true parse current line, else parse local string variable
-				std::string m_type;
+				std::string m_filename;
+				OPTION m_option;
+				ParserInfo p;
+			};
+
+
+
+
+			//class TermRule: public Prototype<TermRule> {
+			//public:
+			//	TermRule(): m_femodel(nullptr) {}
+			//	virtual void eval( ParserInfo* p);
+			//	void clear( );
+			//	void addTerm( TermRule* t);
+			//	virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+			//protected:
+			//	Factory<TermRule> m_facRule;
+			//	std::vector<TermRule*> children;
+			//	FEModel* m_femodel;
+			//};
+
+
+			class formatInformation: public Term {
+			public:
+
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				void eval( ParserInfo* p){};
+				Term* Clone() const {return new formatInformation(*this);};
+			};
+
+
+			class comment: public Term {
+			public:
+
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				void eval( ParserInfo* p){};
+				Term* Clone() const {return new comment(*this);};
+			};
+
+			class include: public Term {
+			public:
+
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				void eval( ParserInfo* p){};
+				Term* Clone() const {return new include(*this);};
+			};
+
+			class separator: public Term {
+			public:
+
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				void eval( ParserInfo* p){};
+				Term* Clone() const {return new separator(*this);};
+			};
+
+			class meshComponent: public Term {
+			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				void eval( ParserInfo* p){};
+				Term* Clone() const {return new meshComponent(*this);};
+			};
+
+			class rule: public Term {
+			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new rule(*this);};
+				void eval( ParserInfo* p);
+			};
+
+			class parseRule: public Term {
+			public:
+				enum Type{UNDEF, UIpos, UI, F, C};
+
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new parseRule(*this);};
+				void eval( ParserInfo* p);
+
+			private:
+			};
+
+			class nextLine: public Term {
+			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new nextLine(*this);};
+				void eval( ParserInfo* p);
+			};
+
+
+			class curLine: public Term {
+			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new curLine(*this);};
+				void eval( ParserInfo* p);
+			};
+
+			class parse: public Term {
+			public:
+				enum Type{UNDEF, UIpos, UI, F, C};
+
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new parse(*this);};
+				void eval( ParserInfo* p);
+
+
+			private:
+				Type m_type;
 				int m_length;
 				int m_offset;
 				int m_repeat;
 				std::string m_sep;
 				std::string m_var;
-				std::string m_parsestr;
+				Type getTypefromStr( const std::string& typestr);
 			};
 
-			class ParsingRule {
-				typedef std::map<std::string, ParseLine> ParseLineCont;
+			class variableAssign: public Term {
 			public:
-				enum CondRule {NOT, FIND, NOTFIND};
-
-				ParsingRule(): m_cond(NOT) {}
-				explicit ParsingRule( CondRule cond): m_cond(cond) {}
-				virtual bool applyRule( Parser* p,  vectorVar& localvar, std::string end) const {return true;}
-				virtual ParsingRule* Clone() const  = 0;
-			protected:
-				struct CondFind {
-					CondFind(): strvar(""), strcond("") {}
-					std::string strvar;
-					std::string strcond;
-				};
-
-				CondFind m_condvar;
-				CondRule m_cond;
-				ParseLineCont m_var;
-				std::vector<std::string> m_order;
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {};
+				Term* Clone() const {return new variableAssign(*this);};
+				void eval( ParserInfo* p){};
 			};
 
-			class ParsingRuleSKip: public ParsingRule {
+			class variable: public Term {
 			public:
-				ParsingRuleSKip(): ParsingRule( NOT) {}
-				virtual bool applyRule(  Parser* p,  vectorVar& localvar, std::string end) const;
-				virtual ParsingRule* Clone() const {return (new ParsingRuleSKip(*this));}
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {};
+				Term* Clone() const {return new variable(*this);};
+				void eval( ParserInfo* p){};
 			};
 
-			class ParsingRuleLine: public ParsingRule  {
 
+
+			class object: public Term {
 			public:
-				ParsingRuleLine() {}
-				explicit ParsingRuleLine(CondRule cond): ParsingRule(cond) {}
-				void parseXml(tinyxml2::XMLElement* element);
-				bool addParseLine( const ParseLine& pl); 
-				virtual bool applyRule( Parser* p,  vectorVar& localvar, std::string end) const;
-				virtual ParsingRule* Clone() const {return (new ParsingRuleLine(*this));}
-			};
-
-					
-			class ParseAction {
-			public:
-				// block management
-				enum BLOCK_TYPE{END_BLOCK, REPETITION, NONE};
-				ParseAction(): m_block(BLOCK_TYPE::REPETITION), m_repeat(1), m_endblock("") {}
-				~ParseAction();
-
-				ParseAction(const ParseAction &other);
-				ParseAction& operator= (const ParseAction &other);
-
-				ParseAction( const int& repeat): m_block(BLOCK_TYPE::REPETITION), m_repeat(repeat) {}
-				ParseAction( const std::string& end): m_block(BLOCK_TYPE::END_BLOCK), m_repeat(0), m_endblock(end) {}
-
-				void parseXml(tinyxml2::XMLElement* element);
-
-				void addParsingRule( ParsingRule* pr);
-				bool applyAction(Parser* p,  vectorVar& localvar, std::string end="") const;
-				std::vector<std::string> manipulateObject(Parser* p, FEModel* femodel,  vectorVar& localvar, std::string& kw) const;
-
-				BLOCK_TYPE getBlockType() const {return m_block;}
-				int getRepeat() const  {return m_repeat;}
-				std::string getEndBlock() const  {return m_endblock;}
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new object(*this);};
+				void eval( ParserInfo* p);
 			private:
-				BLOCK_TYPE m_block;
-				int m_repeat;
-				std::string m_endblock;
-				//
-				std::vector<ParsingRule*> m_rule;
-				std::vector<Object> m_object;
-
-				template<typename T>
-				static void setId( std::set<std::string>& method_input, vectorVar& localvar, FEModel* femodel, std::string& kw);
-
-
-				template<typename PoliticMethod>
-				static void applyMethod( const std::string methodname, const Object::MethodInputCont& method_input, vectorVar& localvar, FEModel* femodel, const std::string& kw, const  std::string& extvar);
-
-				template<typename PoliticMethod>
-				static void applyMethod( const std::string methodname, const Object::MethodInputCont& method_input, vectorVar& localvar, FEModel* femodel, const std::string& kw);
-
-				template<typename PoliticMethod>
-				static void applyMethod( const std::string methodname, const Object::MethodInputCont& method_input, 
-					vectorVar& localvar, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
-
-				template< typename T, typename typeId>
-				static bool searchId(Id& idpiper, const typeId& idvendor, const std::set<std::string>& kwsource);
-
-				template< typename T, typename typeId>
-				static bool searchId(Id& idpiper, const typeId& idvendor, const std::string& kwsource);
-
-
-
-				template<typename T>
-				struct setName {
-					static void Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, FEModel* femodel, const std::string& kw);
-				};
-
-				template<typename T>
-				struct setType {
-					static void Apply(vectorVar::VarType type, VarBase* curobj, const std::string&  vb, FEModel* femodel, const std::string& kw);
-				};
-
-				template<typename T>
-				struct setCoord {
-					static void  Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, FEModel* femodel, const std::string& kw);
-				};
-
-				template<typename T, typename Tadd>
-				struct addInGroup {
-					static void Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
-				};
-
-				template<typename T, typename Tadd>
-				struct setElemDef {
-					static void Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
-				};
-
-
-				template<typename T, typename Tadd>
-				struct addNode {
-					static void Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
-				};
-
-				template<typename T, typename Tadd>
-				struct setOriginNode {
-					static void Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
-				};
-
-
-				template<typename T, typename Tadd>
-				struct setOriginCoord {
-					static void Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
-				};
-
+				std::string m_type;
 			};
 
 
-			class KeywordParser {
-
+			class setFile: public Term {
 			public:
-				KeywordParser(): m_haslnk(false), m_haslnkauto(false)   {}
-
-				void parseXml(tinyxml2::XMLElement* element);
-
-				std::string getKeyword() const {return m_keyword;}
-
-				std::vector<std::string> applyRules(Parser* p, FEModel* femodel);
-
-
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new setFile(*this);};
+				void eval( ParserInfo* p);
 			private:
-				//		
-				bool m_haslnk;
-				bool m_haslnkauto;
-				std::string m_linkvarname;
-				std::string m_linkvarautoname;
-
-				//
-				std::string m_keyword;
-				std::vector<ParseAction> m_action;
-				//std::vector<Object> m_object;			
+				std::string m_var;
 			};
 
 
-
-
-			class Association;
-			class Parser {
+			class setId: public Term {
 			public:
-				enum OPTION{MESH_ONLY, DECLA_ONLY};
-				enum MESHCOMP{NODE, ELEMENT1D, ELEMENT2D, ELEMENT3D, GNODE, GELEMENT1D, GELEMENT2D, GELEMENT3D, GGROUP, FRAME, JOINT};
-				enum ELT_TYPE{ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_TRI, ELT_BAR};
-
-				typedef std::map<std::string, KeywordParser> KeywordParserCont;
-				typedef std::vector< Association*> AssociationCont;
-				typedef std::map<MESHCOMP, std::set< std::string>> MeshCompCont;
-				typedef std::map<ELT_TYPE, std::vector< Id>> ElementOrdering;
-				typedef std::set<std::string> keywordcont;
-
-				explicit Parser(const std::string filename);
-				~Parser();
-				//\TODO_EJ to be really clear
-				//Parser(const Parser &other);
-				//Parser& operator= (const Parser &other);
-
-				bool addKeywordParser( const KeywordParser kp);
-				const KeywordParser* getKeywordParser( const std::string& str) const;
-
-				std::vector<std::string> parsefile(  FEModel* femodel, const std::string filename, OPTION option);
-				void fillMetadata( FEModel* femodel, Metadata& metadata) ;
-
-				bool getnextkeyword();
-				void nextlineSkip();
-				bool isRequestedkeyword();
-				bool findInCurrentLine(std::string& str) const;
-				std::string getCurLine() const {return m_line;};
-				void clearCurLine() {m_line.clear();}
-				const std::string& getCurKeyword() const {return m_curkw;};
-
-				//
-				MeshCompCont meshcomp;
-				bool hasmesh;
-				ElementOrdering elementordering;
-
-				struct formatInfo {
-					formatInfo() : format("undefined"), commcar("none"), inckw("none"), separator("none") {}
-					std::string format;
-					std::string commcar;
-					std::string inckw;
-					std::string separator;
-				};
-				formatInfo formatinfo;
-
-				//bool hasAssociation(const std::string& kw) const;
-				void addAssociation( Association* ass);
-				MESHCOMP getMeshComp(const std::string& kw) const;
-
-				struct autoAss {
-					std::map<std::string, std::vector<VarBase*>> m_linkvar;
-					std::map<std::string, std::vector<VarBase*>> m_linkvarauto;
-					void clear();
-				};
-				void addAutoAss( const std::string& kw, const std::vector<VarBase*>& var, const std::vector<VarBase*>& varauto);
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new setId(*this);};
+				void eval( ParserInfo* p);
 			private:
-				std::string m_parserPath;
-				std::string m_parserfile;
-				//map to store rules for each keyword
-				KeywordParserCont m_keywordrules;
-				keywordcont keywordlist;
-				AssociationCont m_ass;
-				autoAss m_autoass;
-				//parser utilities
-				std::ifstream* m_stream;
-				std::string m_line;
-				std::string m_curkw;
-
-
-
+				std::string m_input;
 			};
 
-			//Parser::MESHCOMP getMeshComp( const Parser& p,const std::string& kw);
 
-			class Association {
-
+			class setCoord: public Term {
 			public:
-				enum TYPE {ENTITY, FRAME, JOINT, CONTACT, LANDMARK};
-				Association(): m_auto(false) {}
-				//Association(TYPE vtype, const std::string& vkw): type(vtype), kw(vkw), m_auto(false) {}
-
-				void setAuto() {m_auto=true;}
-				bool isAuto() {return m_auto;}
-				void setId(const std::set<Id>& id);
-				std::set<Id> getId() const {return m_id;};
-				void setMeshComp( Parser::MESHCOMP comp) {meshcomp=comp;}
-				virtual void parseXml( tinyxml2::XMLElement* element)=0;
-				virtual void fillMetadata( Metadata& metadata, FEModel* femodel)=0;
-
-				TYPE type;
-				std::string kw;
-				std::string name;
-				Parser::MESHCOMP meshcomp;
-			protected:
-				bool m_auto; //for auto association with a dictionnaire
-				std::set<Id> m_id;
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new setCoord(*this);};
+				void eval( ParserInfo* p);
+			private:
+				std::string m_input;
 			};
 
-			class AssociationEntity: public Association {
+
+			class setElemDef: public Term {
 			public:
-				AssociationEntity(){}
-				//AssociationEntity(TYPE vtype, const std::string& vkw): Association(vtype, vkw) {}
-				virtual void parseXml( tinyxml2::XMLElement* element);
-				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
-
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new setElemDef(*this);};
+				void eval( ParserInfo* p);
+			private:
+				std::string m_input;
 			};
 
-			class AssociationLandmarks: public Association {
+			class addInGroup: public Term {
 			public:
-
-				AssociationLandmarks(){}
-				virtual void parseXml( tinyxml2::XMLElement* element);
-				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
-			protected:
-				Landmark::LandmarkType m_typelandmark;
-
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new addInGroup(*this);};
+				void eval( ParserInfo* p);
+			private:
+				std::string m_input;
 			};
 
 
-			void catchParameterValue( const ParseLine& pl, std::stringstream& ss, vectorVar& local);
+			class SourceId: public Term {
+			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new SourceId(*this);};
+				void eval( ParserInfo* p);
+			private:
+				std::set<std::string> m_source;
+			};
+
+
+			template<class T>
+			void catchValue( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const std::string& sep, const unsigned int& repeat);
+
 
 			template<class T>
 			void catchParameterValueinLineFixeFormat( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const unsigned int& repeat);
 
 			template<class T>
-			void catchParameterValueinLineSeparatorFormat(std::stringstream& ss, Var<T>* var, const unsigned  int& offset, std::string& sep, const unsigned int& repeat);
+			void catchParameterValueinLineSeparatorFormat(std::stringstream& ss, Var<T>* var, const unsigned  int& offset,const std::string& sep, const unsigned int& repeat);
 
 
 
@@ -452,7 +473,46 @@ namespace piper {
 			template<typename T>
 			FixedWidth<T> fixedwidth_read(T content, int size) {return FixedWidth<T>(content, size);}
 
-		}//parser
+
+
+
+
+			void applyObjectMethod(  ParserInfo* p);
+
+			template< typename T, typename typeId>
+			static bool searchId(Id& idpiper, const typeId& idvendor, const std::set<std::string>& kwsource);
+
+			template< typename T, typename typeId>
+			static bool searchId(Id& idpiper, const typeId& idvendor, const std::string& kwsource);
+
+			template<typename T>
+			static Id apply_setId( const std::string& method_input, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
+
+			template<typename PoliticMethod>
+			static void applyMethod( const Id id, const std::string& methodname, const std::string& method_input, const vectorVar& localvar, FEModel* femodel);
+
+			template<typename PoliticMethod>
+			static void applyMethod( const Id id, const std::string& methodname, const std::string& method_input, const vectorVar& localvar, const std::set<std::string>& kwsource, FEModel* femodel);
+
+
+
+			template<typename T>
+			struct apply_setCoord {
+				static void  Apply( const Id id, const VarBase* vb, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct apply_setElemDef {
+				static void Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
+			template<typename T, typename Tadd>
+			struct  apply_addInGroup {
+				static void Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
+
+		}//Parser
 	}//hbm
 }//piper
 #include "ParserRules.inl"

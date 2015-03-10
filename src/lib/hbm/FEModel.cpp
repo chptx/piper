@@ -132,7 +132,7 @@ namespace piper {
 			parser::Parser* p = new parser::Parser( metadata.rulePath());
 			parse( p, metadata.sourcePath(), true);
 			// fill metadata
-			std::string format=p->formatinfo.format; //TODO set in metadata but it is no longer a FE_FORMAT do it when switch to universal parser!!!
+			std::string format=p->getFormat(); //TODO set in metadata but it is no longer a FE_FORMAT do it when switch to universal parser!!!
 			fillMetadata( p, metadata);
 			delete p;
 
@@ -145,7 +145,7 @@ namespace piper {
 
 
 			// first: try to parse only mesh
-			parser::Parser::OPTION option=parser::Parser::OPTION::MESH_ONLY;
+			parser::OPTION option=parser::OPTION::MESH_ONLY;
 			stack<string> incfile;
 			vector<string> incfilecur;
 			//this->parse( filename);
