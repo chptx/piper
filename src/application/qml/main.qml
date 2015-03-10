@@ -233,37 +233,43 @@ ApplicationWindow {
 //            ToolButton { action: debugAction }
         }
     }
-
-//    Rectangle {
-//        clip: true
-//        color: "lightgrey"
-//        anchors.fill: parent
+    Rectangle {
+        clip: true
+        color: "lightgrey"
+        x: moduleButtons.x
+        y: moduleButtons.y
+        z: moduleButtons.z
+        width: moduleButtons.width
+        height: moduleButtons.height
+    }
     RowLayout {
         enabled: !context.isBusy
         anchors.fill: parent
-            ColumnLayout {
-                anchors.fill: parent
-                GroupBox {
-                    title:qsTr("Module")
-                    ColumnLayout {
-                        Button {
-                            id: infoButton
-                            action: checkAction
-                        }
-                        Button {
-                            id: sofaDisplayButton
-                            action: sofaDisplayAction
-                        }
+        ColumnLayout {
+            anchors.fill: parent
+            GroupBox {
+                id:moduleButtons
+                title:qsTr("Module")
+                Layout.fillHeight: true
+                ColumnLayout {
+                    Button {
+                        id: infoButton
+                        action: checkAction
+                    }
+                    Button {
+                        id: sofaDisplayButton
+                        action: sofaDisplayAction
+                    }
 //                        Button {
 //                            id: sofaPositioningButton
 //                            action: sofaPositioningAction
 //                        }
-                        Button {
-                            action: dummyAction
-                        }
+                    Button {
+                        action: dummyAction
                     }
                 }
             }
+        }
         Loader {
             id: moduleLoader
             Layout.fillHeight: true

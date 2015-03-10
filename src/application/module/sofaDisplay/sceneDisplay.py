@@ -6,6 +6,8 @@ import Sofa
 import piper.common
 import piper.hbm
 
+
+
 def createScene(rootNode):
     print "sofaDisplay: create scene"
 
@@ -17,7 +19,7 @@ def createScene(rootNode):
     for entity in model.metadata().entities().values():
         print "Entity:", entity.name()
         entityNode = rootNode.createChild(entity.name())
-        entityNode.createObject("PiperEntityLoader", name="loader", entityName=entity.name())
+        entityNode.createObject("PiperEntityLoader", name="loader", entityName=entity.name(), triangulate=True)
         entityNode.createObject("VisualModel", name="visual", position="@loader.position", triangles="@loader.triangles")
 
     return rootNode
