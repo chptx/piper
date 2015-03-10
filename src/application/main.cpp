@@ -11,6 +11,7 @@
 #include <common/BatchEngine.h>
 
 #include <module/check/Check.h>
+#include "pathHelper.h"
 
 using namespace piper;
 
@@ -23,7 +24,7 @@ int main(int argc, char *argv[])
     app.addLibraryPath(QCoreApplication::applicationDirPath() + "/../lib/sofa");
 
 #ifdef WIN32
-    const std::string pluginDir = "bin"; // TODO: fix this for windows
+    const std::string pluginDir = "../lib/sofa"; // TODO: fix this for windows
 #else
     const std::string pluginDir = "../lib/sofa";
 #endif
@@ -57,7 +58,15 @@ int main(int argc, char *argv[])
         // interactive mode
 
         // plugin initialization
+#ifdef WIN32
+        QString pluginPath("SofaQtQuickGUI_");
+        pluginPath.append(SOFA_VERSION_NUM);
+        pluginPath.append(SOFA_BUILD_SUFFIX);
+        QPluginLoader pluginLoader(pluginPath);
+#else
         QPluginLoader pluginLoader("SofaQtQuickGUI");
+#endif
+      
 
         // first call to instance() initialize the plugin
         if(0 == pluginLoader.instance())

@@ -1,0 +1,7 @@
+#ifndef PATH_HELPER
+#define PATH_HELPER
+
+#define SOFA_VERSION_NUM "@SOFA_VERSION_NUM@"
+#define SOFA_BUILD_SUFFIX "@SOFA_BUILD_SUFFIX@"
+
+#endif
