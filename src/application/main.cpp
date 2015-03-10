@@ -24,7 +24,7 @@ int main(int argc, char *argv[])
     app.addLibraryPath(QCoreApplication::applicationDirPath() + "/../lib/sofa");
 
 #ifdef WIN32
-    const std::string pluginDir = "../lib/sofa"; // TODO: fix this for windows
+    const std::string pluginDir = ""; // TODO: fix this for windows
 #else
     const std::string pluginDir = "../lib/sofa";
 #endif
