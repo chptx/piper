@@ -35,7 +35,13 @@ find_package(SWIG)
 find_package(PythonLibs)
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper python package")
+    file(COPY __init__.py DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages/piper)
     install(FILES __init__.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
+    if(MSVC)
+        set(CMAKE_SWIG_OUTDIR ${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages/piper) # @thomasD: you may have to tune this
+    else(MSVC)
+        set(CMAKE_SWIG_OUTDIR ${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages/piper)
+    endif(MSVC)
 endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
 
 # redistributed external libs
