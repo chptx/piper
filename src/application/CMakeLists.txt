@@ -16,7 +16,7 @@ endif()
 # sofa
 set(SOFA_BUILD "" CACHE PATH "path to sofa build")
 set(SOFA_SRC "" CACHE PATH "path to sofa source")
-link_directories(${SOFA_BUILD}/lib ${SOFA_BUILD}/extlibs/newmat ) #${SOFA_BUILD}/extlibs/miniFlowVR) ???
+link_directories(${SOFA_BUILD}/lib ${SOFA_BUILD}/extlibs/newmat )
 include_directories(${SOFA_SRC}/framework ${SOFA_SRC}/modules ${SOFA_SRC}/applications)
 if(MSVC)
     set(SOFA_LIBRARIES SofaGuiCommon_1_0rd SofaHelper_1_0rd)
