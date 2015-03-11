@@ -51,10 +51,12 @@ set(QML_FILES
     qml/main.qml
     module/check/Check.qml
     module/sofaDisplay/sofaDisplay.qml
+    module/sofaSmoothing/sofaSmoothing.qml
 )
 
 set(SOFA_SCENES
     module/sofaDisplay/sceneDisplay.py
+    module/sofaSmoothing/sceneSmoothing.py
 )
 
 set(QRC_FILES

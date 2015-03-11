@@ -183,6 +183,15 @@ ApplicationWindow {
             }
         }
         Action {
+            id: sofaSmoothingAction
+            checkable: true
+            text: qsTr("Sofa Smoothing")
+            tooltip: qsTr("Sofa Smoothing")
+            onTriggered: {
+                moduleLoader.setSource("qrc:///module/sofaSmoothing/sofaSmoothing.qml")
+            }
+        }
+        Action {
             id: sofaPositioningAction
             checkable: true
             text: qsTr("Sofa Positioning")
@@ -238,7 +247,6 @@ ApplicationWindow {
         color: "lightgrey"
         x: moduleButtons.x
         y: moduleButtons.y
-        z: moduleButtons.z
         width: moduleButtons.width
         height: moduleButtons.height
     }
@@ -250,7 +258,6 @@ ApplicationWindow {
             GroupBox {
                 id:moduleButtons
                 title:qsTr("Module")
-                Layout.fillHeight: true
                 ColumnLayout {
                     Button {
                         id: infoButton
@@ -259,6 +266,10 @@ ApplicationWindow {
                     Button {
                         id: sofaDisplayButton
                         action: sofaDisplayAction
+                    }
+                    Button {
+                        id: sofaSmoothingButton
+                        action: sofaSmoothingAction
                     }
 //                        Button {
 //                            id: sofaPositioningButton
@@ -274,6 +285,12 @@ ApplicationWindow {
             id: moduleLoader
             Layout.fillHeight: true
             Layout.fillWidth: true
+            onStatusChanged: {
+                if (status === Loader.Null) console.log('moduleLoader: Null')
+                if (status === Loader.Loading) console.log('moduleLoader: Loading')
+                if (status === Loader.Ready) console.log('moduleLoader: Ready')
+                if (status === Loader.Error) console.log('moduleLoader: Error')
+            }
         }
     }
 
