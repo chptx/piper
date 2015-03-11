@@ -25,10 +25,13 @@ int main(int argc, char *argv[])
 
 #ifdef WIN32
     const std::string pluginDir = ""; // TODO: fix this for windows
+    const std::string shareDir = "../share/sofa";
 #else
     const std::string pluginDir = "../lib/sofa";
+    const std::string shareDir = "../share/sofa";
 #endif
     sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString() + "/" + pluginDir);
+    sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString() + "/" + shareDir);
     // Initialise paths
 //    sofa::gui::BaseGUI::setConfigDirectoryPath(sofa::gui::BaseGUI::getPathPrefix() + "/config");
 
