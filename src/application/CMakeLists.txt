@@ -143,7 +143,8 @@ LIST(APPEND HEADER_FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h DESTINATION include)
 
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
-add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES} ${SOFA_SCENES}) 
+
+add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
 target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${SOFA_LIBRARIES} hbm pipercommon)
 qt5_use_modules(piper Core Widgets Qml Quick)
 
@@ -153,7 +154,18 @@ IF(UNIX)
     set_target_properties(piper PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
 ENDIF(UNIX)
 
-file(COPY  ${SOFA_SCENES} DESTINATION .)
+# sofa scene: copy to build tree
+foreach(SCENE ${SOFA_SCENES})
+    get_filename_component(TARGET_NAME ${SCENE} NAME)
+    add_custom_target(copy_${TARGET_NAME}
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} ${CMAKE_CURRENT_BINARY_DIR}
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+        SOURCES ${SCENE}
+        COMMENT "Copy sofa scene: ${SCENE}"
+    )
+    add_dependencies(piper copy_${TARGET_NAME})
+endforeach(SCENE ${SOFA_SCENES})
+# sofa scene: install
 install(FILES ${SOFA_SCENES} DESTINATION bin)
 
 # redistributed dtd for piper model
