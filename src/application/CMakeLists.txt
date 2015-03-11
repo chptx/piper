@@ -16,6 +16,7 @@ endif()
 # sofa
 set(SOFA_BUILD "" CACHE PATH "path to sofa build")
 set(SOFA_SRC "" CACHE PATH "path to sofa source")
+link_directories(${SOFA_BUILD}/lib ${SOFA_BUILD}/extlibs/newmat )
 IF(NOT EXISTS ${SOFA_BUILD} OR NOT EXISTS ${SOFA_SRC} OR NOT IS_DIRECTORY ${SOFA_BUILD} OR NOT IS_DIRECTORY ${SOFA_SRC})
 MESSAGE(SEND_ERROR "Error, provided sofa_source dir / sofa_build dir does not exist")
 endif()

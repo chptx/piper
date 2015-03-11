@@ -21,7 +21,7 @@ int main(int argc, char *argv[])
     qputenv("QML_BAD_GUI_RENDER_LOOP", "1");
 
     QApplication app(argc, argv);
-    app.addLibraryPath(QCoreApplication::applicationDirPath() + "/../lib/sofa");
+    app.addLibraryPath(QCoreApplication::applicationDirPath() + "/../lib/sofa/");
 
 #ifdef WIN32
     const std::string pluginDir = ""; // TODO: fix this for windows
@@ -67,7 +67,9 @@ int main(int argc, char *argv[])
         pluginPath.append(SOFA_BUILD_SUFFIX);
         QPluginLoader pluginLoader(pluginPath);
 #else
-        QPluginLoader pluginLoader("SofaQtQuickGUI");
+       	QString pluginPath("SofaQtQuickGUI");
+        pluginPath.append(SOFA_BUILD_SUFFIX);
+        QPluginLoader pluginLoader(pluginPath);
 #endif
       
 

@@ -38,6 +38,7 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     set_source_files_properties(common.i PROPERTIES SWIG_FLAGS "-includeall")
     swig_add_module(common python common.i)
     swig_link_libraries(common ${PYTHON_LIBRARIES} pipercommon)
+    set_target_properties(${SWIG_MODULE_common_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
     install(TARGETS ${SWIG_MODULE_common_REAL_NAME} DESTINATION lib/python/dist-packages/piper)
     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/common.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
 
