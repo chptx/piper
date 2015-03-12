@@ -40,14 +40,28 @@ find_package(SWIG)
 find_package(PythonLibs)
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper python package")
-    file(COPY __init__.py DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages/piper)
-    install(FILES __init__.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
     if(MSVC)
-        set(CMAKE_SWIG_OUTDIR ${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages/piper) # @thomasD: you may have to tune this
+        set(CMAKE_SWIG_OUTDIR ${CMAKE_CURRENT_BINARY_DIR}/application/lib/python/dist-packages/piper)
     else(MSVC)
         set(CMAKE_SWIG_OUTDIR ${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages/piper)
     endif(MSVC)
+    file(COPY __init__.py DESTINATION ${CMAKE_SWIG_OUTDIR})
+    install(FILES __init__.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
 endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
+
+#defining some our macro  (win)
+if(MSVC)
+	if(CMAKE_CL_64) #TODOThomasD : make sure CMAKE_CL_64 is unset when compiling 32 bit target otherwise check sthg like  if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+		SET(USERFILE_PLATFORM x64)
+	else()
+		SET(USERFILE_PLATFORM Win32)
+	endif()
+    SET(SYSTEM_NAME $ENV{USERDOMAIN} CACHE STRING SystemName)
+    SET(USER_NAME $ENV{USERNAME} CACHE STRING UserName)
+    get_filename_component(PYTHONLIB_DIR ${PYTHON_LIBRARY} PATH)
+	get_filename_component(PYTHON_DIR ${PYTHON_EXECUTABLE} PATH)
+    get_filename_component(XMLLINT_DIR "${CMAKE_SOURCE_DIR}/../extsoft/xmllint-windows/${USERFILE_PLATFORM}/bin" ABSOLUTE)
+endif(MSVC)
 
 # redistributed external libs
 add_subdirectory(extlibs/tinyxml)

@@ -82,17 +82,6 @@ set(SOFA_REQ_COMPONENT_DIR
 	shaders
 	)
 	
-if(MSVC)
-	if(CMAKE_CL_64) #TODOThomasD : make sure CMAKE_CL_64 is unset when compiling 32 bit target otherwise check sthg like  if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-		SET(USERFILE_PLATFORM x64)
-	else()
-		SET(USERFILE_PLATFORM Win32)
-	endif()
-	get_filename_component(XMLLINT_DIR "${CMAKE_SOURCE_DIR}/../extsoft/xmllint-windows/${USERFILE_PLATFORM}/bin" ABSOLUTE)
-
-	get_filename_component(PYTHONLIB_DIR ${PYTHON_LIBRARY} PATH)
-	get_filename_component(PYTHON_DIR ${PYTHON_EXECUTABLE} PATH)
-endif(MSVC)
 
 file(GLOB PIPER_DTD_PATH
         "${CMAKE_SOURCE_DIR}/../share/*.dtd")
@@ -206,9 +195,6 @@ endif(MSVC)
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
 IF(MSVC)
-    SET(SYSTEM_NAME $ENV{USERDOMAIN} CACHE STRING SystemName)
-    SET(USER_NAME $ENV{USERNAME} CACHE STRING UserName)
-		
     SET(USERFILE_ENVIRONMENT "${PYTHONLIB_DIR};${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_BUILD}/bin/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${_qt5Core_install_prefix}/qml/QtQuick.2;${_qt5Core_install_prefix}/plugins/platforms;${_qt5Core_install_prefix}/qml/QtQuick;${_qt5Core_install_prefix}/qml/Qt;")
     # Configure the template file
     SET(USER_FILE piper.vcxproj.user)
