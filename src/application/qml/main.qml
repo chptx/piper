@@ -244,41 +244,48 @@ ApplicationWindow {
 //            ToolButton { action: debugAction }
         }
     }
-    Rectangle {
-        clip: true
-        color: "lightgrey"
-        x: moduleButtons.x
-        y: moduleButtons.y
-        width: moduleButtons.width
-        height: moduleButtons.height
-    }
     RowLayout {
-        enabled: !context.isBusy
         anchors.fill: parent
-        ColumnLayout {
-            anchors.fill: parent
-            GroupBox {
-                id:moduleButtons
-                title:qsTr("Module")
-                ColumnLayout {
-                    Button {
-                        id: infoButton
-                        action: checkAction
-                    }
-                    Button {
-                        id: sofaDisplayButton
-                        action: sofaDisplayAction
-                    }
-                    Button {
-                        id: sofaSmoothingButton
-                        action: sofaSmoothingAction
-                    }
-//                        Button {
-//                            id: sofaPositioningButton
-//                            action: sofaPositioningAction
-//                        }
-                    Button {
-                        action: dummyAction
+        spacing: 0
+        enabled: !context.isBusy
+        Rectangle {
+            clip: true
+            color: "lightgrey"
+            Layout.preferredWidth: 150
+            Layout.fillHeight: true
+            Column {
+                id: moduleButtons
+                anchors.left: parent.left
+                anchors.right: parent.right
+                GroupBox {
+                    width: parent.width
+                    title:qsTr("Module")
+//                    Layout.alignment: Qt.AlignTop
+                    ColumnLayout {
+                        anchors.fill: parent
+                        Button {
+                            id: infoButton
+                            Layout.fillWidth: true
+                            action: checkAction
+                        }
+                        Button {
+                            id: sofaDisplayButton
+                            Layout.fillWidth: true
+                            action: sofaDisplayAction
+                        }
+                        Button {
+                            id: sofaSmoothingButton
+                            Layout.fillWidth: true
+                            action: sofaSmoothingAction
+                        }
+    //                        Button {
+    //                            id: sofaPositioningButton
+    //                            action: sofaPositioningAction
+    //                        }
+                        Button {
+                            action: dummyAction
+                            Layout.fillWidth: true
+                        }
                     }
                 }
             }
@@ -290,6 +297,7 @@ ApplicationWindow {
         }
         Loader {
             id: moduleLoader
+            asynchronous: false
             Layout.fillHeight: true
             Layout.fillWidth: true
             onStatusChanged: {
