@@ -90,8 +90,11 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     swig_link_libraries(hbm ${PYTHON_LIBRARIES} hbm)
     set_target_properties(${SWIG_MODULE_hbm_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
     install(TARGETS ${SWIG_MODULE_hbm_REAL_NAME} DESTINATION lib/python/dist-packages/piper)
-    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/hbm.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
-
+    if(MSVC)
+        install(FILES ${CMAKE_SWIG_OUTDIR}/hbm.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
+    else(MSVC)
+        install(FILES ${CMAKE_CURRENT_BINARY_DIR}/hbm.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
+    endif(MSVC)
     IF(UNIX)
         set_target_properties(${SWIG_MODULE_hbm_REAL_NAME} PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")
         set_target_properties(${SWIG_MODULE_hbm_REAL_NAME} PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
