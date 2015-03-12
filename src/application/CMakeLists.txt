@@ -199,7 +199,7 @@ endif(MSVC)
 
 #copying DTD and SOFA DLLS to VS directory to ease debugging
 if(MSVC)
-    SET(FILES_TOCOPY ${PIPER_DTD_PATH} ${SOFA_PLUGINS_FULLPATH} ${SOFA_SCENES_FULLPATH})
+    SET(FILES_TOCOPY ${PIPER_DTD_PATH} ${SOFA_PLUGINS_FULLPATH})
     foreach( FILES_TOCOPY_i ${FILES_TOCOPY})
         ADD_CUSTOM_COMMAND(
             TARGET piper
@@ -216,6 +216,16 @@ if(MSVC)
         ${CMAKE_SWIG_OUTDIR}/$<CONFIGURATION>/
         "${CMAKE_SWIG_OUTDIR}/"
         )
+    foreach(SCENE ${SOFA_SCENES_FULLPATH})
+    get_filename_component(TARGET_NAME ${SCENE} NAME)
+    add_custom_target(copy_${TARGET_NAME}
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIGURATION>/"
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+        SOURCES ${SCENE}
+        COMMENT "Copy sofa scene: ${SCENE}"
+    )
+    add_dependencies(piper copy_${TARGET_NAME})
+endforeach(SCENE ${SOFA_SCENES})
 endif(MSVC)
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
