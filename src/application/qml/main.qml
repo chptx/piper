@@ -5,6 +5,8 @@ import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 
+import SofaBasics 1.0
+
 ApplicationWindow {
     id: applicationWindow
     title: "Piper"
@@ -183,6 +185,15 @@ ApplicationWindow {
             }
         }
         Action {
+            id: sofaSmoothingAction
+            checkable: true
+            text: qsTr("Sofa Smoothing")
+            tooltip: qsTr("Sofa Smoothing")
+            onTriggered: {
+                moduleLoader.setSource("qrc:///module/sofaSmoothing/sofaSmoothing.qml")
+            }
+        }
+        Action {
             id: sofaPositioningAction
             checkable: true
             text: qsTr("Sofa Positioning")
@@ -233,47 +244,68 @@ ApplicationWindow {
 //            ToolButton { action: debugAction }
         }
     }
-    Rectangle {
-        clip: true
-        color: "lightgrey"
-        x: moduleButtons.x
-        y: moduleButtons.y
-        z: moduleButtons.z
-        width: moduleButtons.width
-        height: moduleButtons.height
-    }
     RowLayout {
-        enabled: !context.isBusy
         anchors.fill: parent
-        ColumnLayout {
-            anchors.fill: parent
-            GroupBox {
-                id:moduleButtons
-                title:qsTr("Module")
-                Layout.fillHeight: true
-                ColumnLayout {
-                    Button {
-                        id: infoButton
-                        action: checkAction
-                    }
-                    Button {
-                        id: sofaDisplayButton
-                        action: sofaDisplayAction
-                    }
-//                        Button {
-//                            id: sofaPositioningButton
-//                            action: sofaPositioningAction
-//                        }
-                    Button {
-                        action: dummyAction
+        spacing: 0
+        enabled: !context.isBusy
+        Rectangle {
+            clip: true
+            color: "lightgrey"
+            Layout.preferredWidth: 150
+            Layout.fillHeight: true
+            Column {
+                id: moduleButtons
+                anchors.left: parent.left
+                anchors.right: parent.right
+                GroupBox {
+                    width: parent.width
+                    title:qsTr("Module")
+//                    Layout.alignment: Qt.AlignTop
+                    ColumnLayout {
+                        anchors.fill: parent
+                        Button {
+                            id: infoButton
+                            Layout.fillWidth: true
+                            action: checkAction
+                        }
+                        Button {
+                            id: sofaDisplayButton
+                            Layout.fillWidth: true
+                            action: sofaDisplayAction
+                        }
+                        Button {
+                            id: sofaSmoothingButton
+                            Layout.fillWidth: true
+                            action: sofaSmoothingAction
+                        }
+    //                        Button {
+    //                            id: sofaPositioningButton
+    //                            action: sofaPositioningAction
+    //                        }
+                        Button {
+                            action: dummyAction
+                            Layout.fillWidth: true
+                        }
                     }
                 }
             }
         }
+        // sofa scene
+        Scene {
+            id: sofaScene
+            asynchronous: true
+        }
         Loader {
             id: moduleLoader
+            asynchronous: false
             Layout.fillHeight: true
             Layout.fillWidth: true
+            onStatusChanged: {
+                if (status === Loader.Null) console.log('moduleLoader: Null')
+                if (status === Loader.Loading) console.log('moduleLoader: Loading')
+                if (status === Loader.Ready) console.log('moduleLoader: Ready')
+                if (status === Loader.Error) console.log('moduleLoader: Error')
+            }
         }
     }
 
@@ -302,6 +334,7 @@ ApplicationWindow {
         selectMultiple: true
         onAccepted: {
             context.newModel(newModelDialog.fileUrls)
+            checkAction.trigger()
         }
     }
 
@@ -311,6 +344,7 @@ ApplicationWindow {
         nameFilters: ["Model files (*.xml)"]
         onAccepted: {
             context.openModel(openDialog.fileUrl)
+            checkAction.trigger()
         }
     }
 

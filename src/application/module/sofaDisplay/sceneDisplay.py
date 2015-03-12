@@ -4,6 +4,7 @@ sys.path.append(os.path.dirname( os.path.abspath( __file__ ) )+"/../lib/python/d
 
 import colorsys
 
+
 import Sofa
 import SofaPython.Tools
 import piper.common
@@ -21,7 +22,7 @@ class ColorFactory:
         return self.palette[i%len(self.palette)]
 
 def createScene(rootNode):
-    print "sofaDisplay: create scene"
+    print "[SOFA] create scene sofaDisplay"
 
     model = piper.common.Context.instance().model()
     colors = ColorFactory()
@@ -32,7 +33,7 @@ def createScene(rootNode):
     for entity in model.metadata().entities().values():
         print "Entity:", entity.name()
         entityNode = rootNode.createChild(entity.name())
-        entityNode.createObject("PiperEntityLoader", name="loader", entityName=entity.name(), triangulate=True)
+        entityNode.createObject("PiperMeshLoader", name="loader", entityName=entity.name(), triangulate=True)
         entityNode.createObject(
         "VisualModel", name="visual",
         position="@loader.position", triangles="@loader.triangles",

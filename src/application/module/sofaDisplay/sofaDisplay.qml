@@ -8,14 +8,7 @@ import SofaWidgets 1.0
 
 Item {
 
-    id:sofaDisplay
-
     layer.enabled: true
-
-    // sofa scene
-    Scene {
-        id: sofaScene
-    }
 
     Component.onCompleted: {
         sofaScene.source = "file:sceneDisplay.py";
