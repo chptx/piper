@@ -70,7 +70,8 @@ set(SOFA_REQ_PLUGINS
 	Compliant 
 	Flexible 
 	Image
-	SofaQtQuickGUI)
+	SofaQtQuickGUI
+    SofaPiper)
 
 set(SOFA_REQ_BIN 
 	GenerateRigid)
