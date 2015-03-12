@@ -202,7 +202,7 @@ IF(MSVC)
     # Configure the template file
     SET(USER_FILE piper.vcxproj.user)
     SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
-    CONFIGURE_FILE(piper.vcxproj.user.in ${USER_FILE} @ONLY)
+    CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
 ENDIF(MSVC)
 
 #copying required external dlls as side-by-side for the application in the install package
