@@ -27,6 +27,8 @@ if(NOT SOFA_BUILD_SUFFIX STREQUAL "d" AND NOT SOFA_BUILD_SUFFIX STREQUAL "rd"  A
 	set(SOFA_BUILD_SUFFIX "")
 endif()
 
+OPTION(PIPER_BUNDLEINSTALL "Use bundle install to resolve dll dependencies when installing PiperAPP" ON)
+
 link_directories(${SOFA_BUILD}/lib ${SOFA_BUILD}/extlibs/newmat ) #${SOFA_BUILD}/extlibs/miniFlowVR) ???
 include_directories(${SOFA_SRC}/framework ${SOFA_SRC}/modules ${SOFA_SRC}/applications)
 
@@ -203,7 +205,7 @@ IF(MSVC)
 ENDIF(MSVC)
 
 #copying required external dlls as side-by-side for the application in the install package
-IF(WIN32)
+IF(WIN32 AND PIPER_BUNDLEINSTALL)
     FILE(TO_CMAKE_PATH $ENV{SYSTEMROOT} systemRoot)
     IF(MSVC)
         #install msvc runtime libraries
@@ -241,4 +243,4 @@ IF(WIN32)
         include(BundleUtilities)
         fixup_bundle(\"${APPS}\" \"\${INSTALLED_PLUGINGS}\" \"${DIRS}\")
         " COMPONENT Runtime)
-ENDIF(WIN32)
+ENDIF(WIN32 AND PIPER_BUNDLEINSTALL)
