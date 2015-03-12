@@ -5,6 +5,8 @@ import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 
+import SofaBasics 1.0
+
 ApplicationWindow {
     id: applicationWindow
     title: "Piper"
@@ -280,6 +282,11 @@ ApplicationWindow {
                     }
                 }
             }
+        }
+        // sofa scene
+        Scene {
+            id: sofaScene
+            asynchronous: true
         }
         Loader {
             id: moduleLoader

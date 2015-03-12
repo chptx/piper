@@ -11,11 +11,6 @@ Item {
 
     layer.enabled: true
 
-    // sofa scene
-    Scene {
-        id: sofaScene
-    }
-
     Component.onCompleted: {
         sofaScene.source = "file:sceneSmoothing.py";
         visible = true;
@@ -59,7 +54,7 @@ Item {
                     stepSize: 1
                     value: 1
                     onEditingFinished: {
-                        sofaScene.setDataValue("@/smoother/smoother.nb_iterations", value)
+                        sofaScene.setDataValue("@/smoother/smoother.nb_iterations", value);
                     }
                 }
             }

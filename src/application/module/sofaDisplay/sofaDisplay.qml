@@ -10,11 +10,6 @@ Item {
 
     layer.enabled: true
 
-    // sofa scene
-    Scene {
-        id: sofaScene
-    }
-
     Component.onCompleted: {
         sofaScene.source = "file:sceneDisplay.py";
         visible = true;
