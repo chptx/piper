@@ -55,6 +55,7 @@ Item {
                     value: 1
                     onEditingFinished: {
                         sofaScene.setDataValue("@/smoother/smoother.nb_iterations", value);
+                        sofaScene.reinitComponent("@/smoother/smoother")
                     }
                 }
             }
