@@ -112,6 +112,23 @@ namespace piper {
 
 			ParserInfo::Map_Comp_String ParserInfo::m_mapCompstr=ParserInfo::create_mapCompstr();
 
+			void ParserInfo::methodInfo::clear() {
+				method_name.clear();
+				method_input.clear();
+			}
+
+			std::vector<VarBase*> ParserInfo::methodInfo::getInput( const vectorVar& var) const{
+				std::vector<VarBase*> loc;
+				if (input_type==Method::MethodInputType::Parsed)
+					// local variable for method input
+						loc = var.getVar( method_input);
+				else {
+					Var<string>* curvar = new Var<string>( );
+					curvar->setValue( method_input);
+					loc.push_back( curvar);
+				}
+				return loc;
+			}
 
 			void Term::clear() {
 				vector<Term*>::iterator it;
@@ -126,7 +143,10 @@ namespace piper {
 				if (element!=nullptr) {
 					element=element->FirstChildElement();
 					while(element!=nullptr) {
-						cout << element->Name() << endl;
+						cout << element->Name() << "!" << endl;
+						string toto = element->Name();
+						if (toto.compare("objectGroup")==0)
+							int toto=1;
 						Term* newterm = p->facTerm.Create( element->Name());
 						if (newterm==nullptr) {
 							cerr << "[FAILED] Definition of parsing rules: " << endl;
@@ -156,9 +176,9 @@ namespace piper {
 					condition->clear();
 					delete condition;
 				}
-				if (block!=nullptr) {
-					block->clear();
-					delete block;
+				if (body!=nullptr) {
+					body->clear();
+					delete body;
 				}
 			}
 
@@ -172,14 +192,14 @@ namespace piper {
 					}
 					condition = new Condition();
 					condition->parseXml( element, p);
-					element=element->NextSiblingElement("block");
+					element=element->NextSiblingElement("body");
 					if(element==nullptr) {
 						cerr << "[FAILED] Definition of parsing rules: " << endl;
-						cerr<< "missing block in a conditional action" << endl;
+						cerr<< "missing body in a conditional action" << endl;
 						return;
 					}
-					block = p->facTerm.Create( element->Name());
-					block->parseXml( element, p);
+					body = p->facTerm.Create( element->Name());
+					body->parseXml( element, p);
 				}
 			}
 
@@ -188,7 +208,6 @@ namespace piper {
 				eval( p);
 				return p->condstatus;
 			}
-
 
 			void notfind::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 				m_val = element->Attribute("value");
@@ -203,11 +222,43 @@ namespace piper {
 					p->condstatus = false;
 			}
 
-			void doWhile::eval( ParserInfo* p) {
-				while(condition->getConditionValue( p)) 
-					block->eval( p);
+			void find::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				m_val = element->Attribute("value");
+				Term::parseXml( element, p);
 			}
 
+			void find::eval( ParserInfo* p) {
+				Term::eval( p);
+				if (p->strtoparse.find(m_val) != string::npos)
+					p->condstatus = true;
+				else
+					p->condstatus = false;
+			}
+
+
+			void equal::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				m_val = element->Attribute("value");
+				Term::parseXml( element, p);
+			}
+
+			void equal::eval( ParserInfo* p) {
+				Term::eval( p);
+				if (p->strtoparse == m_val)
+					p->condstatus = true;
+				else
+					p->condstatus = false;
+			}
+
+
+			void doWhile::eval( ParserInfo* p) {
+				while(condition->getConditionValue( p)) 
+					body->eval( p);
+			}
+
+			void doIf::eval( ParserInfo* p) {
+				if(condition->getConditionValue( p)) 
+					body->eval( p);
+			}
 
 			template< typename T>
 			map<string,T*> Factory<T>::m_map= map<string,T*>();
@@ -275,10 +326,13 @@ namespace piper {
 				Factory<Term>::Register("meshComponent", new meshComponent) ;
 				Factory<Term>::Register("rule", new rule) ;
 				// cond
+				Factory<Term>::Register("doIf", new doIf) ;
 				Factory<Term>::Register("doWhile", new doWhile) ;
 				Factory<Term>::Register("condition", new Condition) ;
 				Factory<Term>::Register("notfind", new notfind) ;
-				Factory<Term>::Register("block", new block) ;
+				Factory<Term>::Register("find", new find) ;
+				Factory<Term>::Register("equal", new equal) ;
+				Factory<Term>::Register("body", new body) ;
 
 				//parse action
 				Factory<Term>::Register("nextLine", new nextLine) ;
@@ -287,18 +341,35 @@ namespace piper {
 				Factory<Term>::Register("parse", new parse) ;
 				Factory<Term>::Register("variableAssign", new variableAssign) ;
 				Factory<Term>::Register("variable", new variable) ;
-				//object manpulation
-				Factory<Term>::Register("object", new object) ;
+				//object 
+				Factory<Term>::Register("objectModelFile", new objectModelFile) ;
+				Factory<Term>::Register("objectNode", new objectNode) ;
+				Factory<Term>::Register("objectElement3D", new objectElement3D) ;
+				Factory<Term>::Register("objectElement2D", new objectElement2D) ;
+				Factory<Term>::Register("objectElement1D", new objectElement1D) ;
+				Factory<Term>::Register("objectGroup", new objectGroup) ;
+				Factory<Term>::Register("objectFrame", new objectFrame) ;
+
+
+				// object method
 				Factory<Term>::Register("setFile", new setFile) ;
-				Factory<Term>::Register("setId", new setId) ;
+				Factory<Term>::Register("setId", new setId) ;				
+				Factory<Term>::Register("setType", new setType) ;
+				Factory<Term>::Register("setName", new setName) ;
 				Factory<Term>::Register("setCoord", new setCoord) ;
 				Factory<Term>::Register("setElemDef", new setElemDef) ;
 				Factory<Term>::Register("addInGroup", new addInGroup) ;
-				Factory<Term>::Register("SourceId", new SourceId) ;
+				Factory<Term>::Register("sourceId", new sourceId) ;
+				Factory<Term>::Register("setOrigin", new setOrigin) ;
+				Factory<Term>::Register("setFirstAxis", new setFirstAxis) ;
+				Factory<Term>::Register("setPlane", new setPlane) ;
+				Factory<Term>::Register("setFirstDirection", new setFirstDirection) ;
+				Factory<Term>::Register("setSecondDirection", new setSecondDirection) ;
 
 			}
 
 			vector<string> Parser::parsefile(  FEModel* femodel, const string filename, OPTION option) {
+				cout << filename << endl;
 				vector<string> incfiles;
 				p.incfiles.clear();
 
@@ -318,6 +389,9 @@ namespace piper {
 
 
 				while (p.getnextkeyword()) {
+					//cout << p.curkw << endl;
+					//if (p.curkw=="*DEFINE_COORDINATE_SYSTEM_TITLE")
+					//	int toto=1;
 					p.keywordrules[p.curkw]->eval( &p);
 				}
 
@@ -395,7 +469,7 @@ namespace piper {
 					keywordlist.insert(meshcomp[MESHCOMP::componentGElement2D].begin(), meshcomp[MESHCOMP::componentGElement2D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentGElement3D].begin(), meshcomp[MESHCOMP::componentGElement3D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentGGroup].begin(), meshcomp[MESHCOMP::componentGGroup].end()); 
-					//keywordlist.insert(meshcomp[MESHCOMP::componentFrame].begin(), meshcomp[MESHCOMP::componentFrame].end()); 
+					keywordlist.insert(meshcomp[MESHCOMP::componentFrame].begin(), meshcomp[MESHCOMP::componentFrame].end()); 
 					//keywordlist.insert(meshcomp[MESHCOMP::componentJoint].begin(), meshcomp[MESHCOMP::componentJoint].end()); 
 				}
 
@@ -452,10 +526,11 @@ namespace piper {
 			}
 
 			void rule::eval( ParserInfo* p) {
-				p->sourceId.insert( p->curkw);
-				Term::eval( p);
 				p->localvar.clear();
 				p->sourceId.clear();
+				p->sourceId.insert( p->curkw);
+				Term::eval( p);
+
 			}
 
 			void nextLine::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
@@ -471,7 +546,6 @@ namespace piper {
 			}
 
 			void parseRule::eval( ParserInfo* p) {
-				p->localvar.clear();
 				Term::eval( p);
 			}
 
@@ -556,95 +630,276 @@ namespace piper {
 			}
 
 
-			void object::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-				m_type = element->Attribute("type");
-				Term::parseXml( element, p); 
-			}
 			void object::eval( ParserInfo* p) {
 				p->curobjtype = m_type;
+				if (m_type=="GroupGroups")
+					int tutu=1;
 				Term::eval( p);
 				p->curobjtype.clear();
 			}
 
-			void setFile::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-				m_var = element->FirstChildElement("variable")->Attribute("name");
+
+
+			//void object::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	m_type = element->Attribute("type");
+			//	Term::parseXml( element, p); 
+			//}
+
+			void variable::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				m_var = element->Attribute("name");
 			}
+
+			void variable::eval( ParserInfo* p) {
+				std::vector<VarBase*> loc=p->localvar.getVar( m_var);
+				p->strtoparse = loc[0]->get<string>(0); ;
+			}
+
+			void objectModelFile::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				Term::parseXml( element, p); 
+			}
+
+			void objectNode::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				Term::parseXml( element, p); 
+			}
+
+			void objectElement3D::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				Term::parseXml( element, p); 
+			}
+
+			void objectElement2D::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				Term::parseXml( element, p); 
+			}
+
+			void objectElement1D::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				Term::parseXml( element, p); 
+			}
+
+			void objectGroup::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				string contentype = element->Attribute("type");
+				if (contentype=="Node")
+					m_type = "GroupNode";
+				else if (contentype=="Element3D")
+					m_type = "GroupElements3D";
+				else if (contentype=="Element2D")
+					m_type = "GroupElements2D";
+				else if (contentype=="Element1D")
+					m_type = "GroupElements1D";
+				else if (contentype=="Group")
+					m_type = "GroupGroups";
+				Term::parseXml( element, p); 
+			}
+
+			void objectFrame::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				Term::parseXml( element, p); 
+			}
+
+			void Method::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				m_methodname = element->Name();
+				if (element->FirstChildElement("variable")) {
+					m_input = element->FirstChildElement("variable")->Attribute("name");
+					m_inputType = Parsed;
+				}
+				else {
+					m_input = element->GetText();
+					m_inputType = User;
+				}
+			}
+
+			void Method::eval( ParserInfo* p) {
+				p->curobjmethod.method_name = m_methodname;
+				p->curobjmethod.method_input = m_input;
+				p->curobjmethod.input_type = m_inputType;
+				applyObjectMethod( p);
+				p->curobjmethod.clear();
+				p->sourceId.clear();
+			}
+
+
+
+			//void setFile::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	m_var = element->FirstChildElement("variable")->Attribute("name");
+			//}
+
 			void setFile::eval( ParserInfo* p) {
-				vector<VarBase*> loc = p->localvar.getVar( m_var);
+				vector<VarBase*> loc = p->localvar.getVar( m_input);
 				for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv)
 					p-> incfiles.push_back( (*itv)->get<string>(0));
 			}
 
-			void setId::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-				m_input = element->FirstChildElement("variable")->Attribute("name");
-			}
+			//void setId::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	m_input = element->FirstChildElement("variable")->Attribute("name");
+			//}
 
-			void setId::eval( ParserInfo* p) {
-				p->curobjmethod = "setId";
-				p->curobjmethod_input = m_input;
-				applyObjectMethod( p);
-				p->curobjmethod.clear();
-				p->curobjmethod_input.clear();
-			}
+			//void setId::eval( ParserInfo* p) {
+			//	p->curobjmethod = "setId";
+			//	p->curobjmethod_input = m_input;
+			//	applyObjectMethod( p);
+			//	p->curobjmethod.clear();
+			//	p->curobjmethod_input.clear();
+			//}
 
+			//void setName::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	m_input = element->FirstChildElement("variable")->Attribute("name");
+			//}
 
-			void setCoord::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-				m_input = element->FirstChildElement("variable")->Attribute("name");
-			}
+			//void setName::eval( ParserInfo* p) {
+			//	p->curobjmethod = "setName";
+			//	p->curobjmethod_input = m_input;
+			//	applyObjectMethod( p);
+			//	p->curobjmethod.clear();
+			//	p->curobjmethod_input.clear();
+			//}
 
-			void setCoord::eval( ParserInfo* p) {
-				p->curobjmethod = "setCoord";
-				p->curobjmethod_input = m_input;
-				applyObjectMethod( p);
-				p->curobjmethod.clear();
-				p->curobjmethod_input.clear();
-			}
+			//void setType::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	if (element->FirstChildElement("variable"))
+			//		m_input = element->FirstChildElement("variable")->Attribute("name");
+			//	else
+			//		m_input = element->GetText();
+			//}
 
-			void setElemDef::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-				m_input = element->FirstChildElement("variable")->Attribute("name");
-			}
-			void setElemDef::eval( ParserInfo* p) {
-				p->curobjmethod = "setElemDef";
-				p->curobjmethod_input = m_input;
-				applyObjectMethod( p);
-				p->curobjmethod.clear();
-				p->curobjmethod_input.clear();
-				p->sourceId.clear();
-			}
+			//void setType::eval( ParserInfo* p) {
+			//	p->curobjmethod = "setType";
+			//	p->curobjmethod_input = m_input;
+			//	applyObjectMethod( p);
+			//	p->curobjmethod.clear();
+			//	p->curobjmethod_input.clear();
+			//}
+
+			//void setCoord::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	m_input = element->FirstChildElement("variable")->Attribute("name");
+			//}
+
+			//void setCoord::eval( ParserInfo* p) {
+			//	p->curobjmethod = "setCoord";
+			//	p->curobjmethod_input = m_input;
+			//	applyObjectMethod( p);
+			//	p->curobjmethod.clear();
+			//	p->curobjmethod_input.clear();
+			//}
+
+			//void setElemDef::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	m_input = element->FirstChildElement("variable")->Attribute("name");
+			//}
+
+			//void setElemDef::eval( ParserInfo* p) {
+			//	p->curobjmethod = "setElemDef";
+			//	p->curobjmethod_input = m_input;
+			//	applyObjectMethod( p);
+			//	p->curobjmethod.clear();
+			//	p->curobjmethod_input.clear();
+			//	p->sourceId.clear();
+			//}
 
 			void addInGroup::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				m_methodname = element->Name();
 				m_input = element->FirstChildElement("variable")->Attribute("name");
+				m_inputType = Parsed;
+				if (element->FirstChildElement("sourceId")) {
+					Term* newterm = p->facTerm.Create("sourceId");
+					newterm->parseXml( element->FirstChildElement("sourceId"), p);
+					addTerm( newterm);
+				}
 			}
 
 			void addInGroup::eval( ParserInfo* p) {
-				p->curobjmethod = "addInGroup";
-				p->curobjmethod_input = m_input;
-				applyObjectMethod( p);
-				p->curobjmethod.clear();
-				p->curobjmethod_input.clear();
+				Term::eval( p);
+				Method::eval(p);
 			}
 
-			void SourceId::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			void sourceId::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 				parseNames( m_source, element);
 			}
 
-			void SourceId::eval( ParserInfo* p) {
+			void sourceId::eval( ParserInfo* p) {
 				p->sourceId = m_source;
 			}
 
 
+			//void setOrigin::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	m_input = element->FirstChildElement("variable")->Attribute("name");
+			//}
+
+			//void setOrigin::eval( ParserInfo* p) {
+			//	Term::eval( p);
+			//	p->curobjmethod = "setOrigin";
+			//	p->curobjmethod_input = m_input;
+			//	applyObjectMethod( p);
+			//	p->curobjmethod.clear();
+			//	p->curobjmethod_input.clear();
+			//}
+				
+			//void setFirstAxis::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	m_input = element->FirstChildElement("variable")->Attribute("name");
+			//}
+
+			//void setFirstAxis::eval( ParserInfo* p) {
+			//	Term::eval( p);
+			//	p->curobjmethod = "setFirstAxis";
+			//	p->curobjmethod_input = m_input;
+			//	applyObjectMethod( p);
+			//	p->curobjmethod.clear();
+			//	p->curobjmethod_input.clear();
+			//}		
+
+
+			//void setPlane::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	m_input = element->FirstChildElement("variable")->Attribute("name");
+			//}
+
+			//void setPlane::eval( ParserInfo* p) {
+			//	Term::eval( p);
+			//	p->curobjmethod = "setPlane";
+			//	p->curobjmethod_input = m_input;
+			//	applyObjectMethod( p);
+			//	p->curobjmethod.clear();
+			//	p->curobjmethod_input.clear();
+			//}		
+				
+			//void setFirstDirection::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	if (element->FirstChildElement("variable"))
+			//		m_input = element->FirstChildElement("variable")->Attribute("name");
+			//	else
+			//		m_input = element->GetText();
+			//}
+
+			//void setFirstDirection::eval( ParserInfo* p) {
+			//	Term::eval( p);
+			//	p->curobjmethod = "setFirstDirection";
+			//	p->curobjmethod_input = m_input;
+			//	applyObjectMethod( p);
+			//	p->curobjmethod.clear();
+			//	p->curobjmethod_input.clear();
+			//}	
+
+			//void setSecondDirection::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	if (element->FirstChildElement("variable"))
+			//		m_input = element->FirstChildElement("variable")->Attribute("name");
+			//	else
+			//		m_input = element->GetText();
+			//}
+
+			//void setSecondDirection::eval( ParserInfo* p) {
+			//	Term::eval( p);
+			//	p->curobjmethod = "setSecondDirection";
+			//	p->curobjmethod_input = m_input;
+			//	applyObjectMethod( p);
+			//	p->curobjmethod.clear();
+			//	p->curobjmethod_input.clear();
+			//}
+
+
 			void applyObjectMethod(  ParserInfo* p) {
 				if (p->curobjtype == "Node") {					
-					if (p->curobjmethod == "setId") {
-						p->curobjidpiper = apply_setId<Node>(p->curobjmethod_input, p->localvar, p->femodel, p->curkw);
+					if (p->curobjmethod.method_name == "setId") {
+						p->curobjidpiper = apply_setId<Node>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
 					}
-					else if (p->curobjmethod == "setCoord") {
-						applyMethod< apply_setCoord< Node>>(p->curobjidpiper, p->curobjmethod, p->curobjmethod_input, p->localvar, p->femodel);
+					else if (p->curobjmethod.method_name == "setCoord") {
+						applyMethod< apply_setCoord< Node>>(p->curobjidpiper, p->curobjmethod, p->localvar, p->femodel);
 					}
 				}
 				else if ((p->curobjtype == "Joint_spherical") || (p->curobjtype == "Joint_revolute")) {					
-					if (p->curobjmethod == "setId") {
-						p->curobjidpiper = apply_setId<Joint>(p->curobjmethod_input, p->localvar, p->femodel, p->curkw);
+					if (p->curobjmethod.method_name == "setId") {
+						p->curobjidpiper = apply_setId<Joint>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
 						//string type;
 						//if (p->curobjmethod == "Joint_spherical")
 						//	type = "spherical";
@@ -656,94 +911,109 @@ namespace piper {
 
 
 				else if (p->curobjtype == "GroupNode") {					
-					if (p->curobjmethod == "setId") {
-						p->curobjidpiper = apply_setId<GroupNode>(p->curobjmethod_input, p->localvar, p->femodel, p->curkw);
+					if (p->curobjmethod.method_name == "setId") {
+						p->curobjidpiper = apply_setId<GroupNode>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
 					}
-					else if (p->curobjmethod == "addInGroup") {
+					if (p->curobjmethod.method_name == "setName") {
+						applyMethod< apply_setName<GroupNode>>(p->curobjidpiper, p->curobjmethod, p->localvar,  p->femodel);
+					}
+					else if (p->curobjmethod.method_name == "addInGroup") {
 						set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentNode];
-						applyMethod< apply_addInGroup<GroupNode, Node>>(p->curobjidpiper, p->curobjmethod, p->curobjmethod_input, p->localvar, kwsource, p->femodel);
+						applyMethod< apply_addInGroup<GroupNode, Node>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
 					}
 				}
 
 
 				else if (p->curobjtype == "Element3D") {
-					if (p->curobjmethod == "setId") {
-						p->curobjidpiper = apply_setId<Element3D>(p->curobjmethod_input, p->localvar, p->femodel, p->curkw);
+					if (p->curobjmethod.method_name == "setId") {
+						p->curobjidpiper = apply_setId<Element3D>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
 					}
-					else if (p->curobjmethod == "setElemDef") {
+					else if (p->curobjmethod.method_name == "setElemDef") {
 						set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentNode];
-						applyMethod< apply_setElemDef<Element3D>>(p->curobjidpiper, p->curobjmethod, p->curobjmethod_input, p->localvar, kwsource, p->femodel);
+						applyMethod< apply_setElemDef<Element3D>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
 					}
 
 				}
 
 				else if (p->curobjtype == "Element2D") {
-					if (p->curobjmethod == "setId") {
-						p->curobjidpiper = apply_setId<Element2D>(p->curobjmethod_input, p->localvar, p->femodel, p->curkw);
+					if (p->curobjmethod.method_name == "setId") {
+						p->curobjidpiper = apply_setId<Element2D>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
 					}
-					else if (p->curobjmethod == "setElemDef") {
+					else if (p->curobjmethod.method_name == "setElemDef") {
 						set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentNode];
-						applyMethod< apply_setElemDef<Element2D>>(p->curobjidpiper, p->curobjmethod, p->curobjmethod_input, p->localvar, kwsource, p->femodel);
+						applyMethod< apply_setElemDef<Element2D>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
 					}
 				}
 
 				else if (p->curobjtype == "Element1D") {
-					if (p->curobjmethod == "setId") {
-						p->curobjidpiper = apply_setId<Element1D>(p->curobjmethod_input, p->localvar, p->femodel, p->curkw);
+					if (p->curobjmethod.method_name == "setId") {
+						p->curobjidpiper = apply_setId<Element1D>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
 					}
-					else if (p->curobjmethod == "setElemDef") {
+					else if (p->curobjmethod.method_name == "setElemDef") {
 						set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentNode];
-						applyMethod< apply_setElemDef<Element1D>>(p->curobjidpiper, p->curobjmethod, p->curobjmethod_input, p->localvar, kwsource, p->femodel);
+						applyMethod< apply_setElemDef<Element1D>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
 					}
 				}
 
 				else if (p->curobjtype == "GroupElements1D") {					
-					if (p->curobjmethod == "setId") {
-						p->curobjidpiper = apply_setId<GroupElements1D>(p->curobjmethod_input, p->localvar, p->femodel, p->curkw);
+					if (p->curobjmethod.method_name == "setId") {
+						p->curobjidpiper = apply_setId<GroupElements1D>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
 					}
-					else if (p->curobjmethod == "addInGroup") {
+					if (p->curobjmethod.method_name == "setName") {
+						applyMethod< apply_setName<GroupElements1D>>(p->curobjidpiper, p->curobjmethod, p->localvar,  p->femodel);
+					}
+					else if (p->curobjmethod.method_name == "addInGroup") {
 						set<string> kwsource;
 						if (p->sourceId.size()==0)
 							kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentElement1D];
 						else
 							kwsource = p->sourceId;
-						applyMethod< apply_addInGroup<GroupElements1D, Element1D>>(p->curobjidpiper, p->curobjmethod, p->curobjmethod_input, p->localvar, kwsource, p->femodel);
+						applyMethod< apply_addInGroup<GroupElements1D, Element1D>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
 					}
 				}
 
 				else if (p->curobjtype == "GroupElements2D") {
-					if (p->curobjmethod == "setId") {
-						p->curobjidpiper = apply_setId<GroupElements2D>(p->curobjmethod_input, p->localvar, p->femodel, p->curkw);
+					if (p->curobjmethod.method_name == "setId") {
+						p->curobjidpiper = apply_setId<GroupElements2D>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
 					}
-					else if (p->curobjmethod == "addInGroup") {
+					if (p->curobjmethod.method_name == "setName") {
+						applyMethod< apply_setName<GroupElements2D>>(p->curobjidpiper, p->curobjmethod, p->localvar,  p->femodel);
+					}
+					else if (p->curobjmethod.method_name == "addInGroup") {
 						set<string> kwsource;
 						if (p->sourceId.size()==0)
 							kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentElement2D];
 						else
 							kwsource = p->sourceId;
-						applyMethod< apply_addInGroup<GroupElements2D, Element2D>>(p->curobjidpiper, p->curobjmethod, p->curobjmethod_input, p->localvar, kwsource, p->femodel);
+						applyMethod< apply_addInGroup<GroupElements2D, Element2D>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
 					}
 				}
 
 				else if (p->curobjtype == "GroupElements3D") {
-					if (p->curobjmethod == "setId") {
-						p->curobjidpiper = apply_setId<GroupElements3D>(p->curobjmethod_input, p->localvar, p->femodel, p->curkw);
+					if (p->curobjmethod.method_name == "setId") {
+						p->curobjidpiper = apply_setId<GroupElements3D>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
 					}
-					else if (p->curobjmethod == "addInGroup") {
+					if (p->curobjmethod.method_name == "setName") {
+						applyMethod< apply_setName<GroupElements3D>>(p->curobjidpiper, p->curobjmethod, p->localvar,  p->femodel);
+					}
+					else if (p->curobjmethod.method_name == "addInGroup") {
 						set<string> kwsource;
 						if (p->sourceId.size()==0)
 							kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentElement3D];
 						else
 							kwsource = p->sourceId;
-						applyMethod< apply_addInGroup<GroupElements3D, Element3D>>(p->curobjidpiper, p->curobjmethod, p->curobjmethod_input, p->localvar, kwsource, p->femodel);
+						applyMethod< apply_addInGroup<GroupElements3D, Element3D>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
 					}
 				}
 
 				else if (p->curobjtype == "GroupGroups") {
-					if (p->curobjmethod == "setId") {
-						p->curobjidpiper = apply_setId<GroupGroups>(p->curobjmethod_input, p->localvar, p->femodel, p->curkw);
+					if (p->curobjmethod.method_name == "setId") {
+						p->curobjidpiper = apply_setId<GroupGroups>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
 					}
-					else if (p->curobjmethod == "addInGroup") {
+					if (p->curobjmethod.method_name == "setName") {
+						applyMethod< apply_setName<GroupGroups>>(p->curobjidpiper, p->curobjmethod, p->localvar,  p->femodel);
+					}
+					else if (p->curobjmethod.method_name == "addInGroup") {
 						set<string> kwsource;
 						if (p->sourceId.size()==0) {
 							kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentGElement1D];
@@ -753,15 +1023,43 @@ namespace piper {
 						}
 						else
 							kwsource = p->sourceId;
-						applyMethod< apply_addInGroup<GroupGroups, GroupGroups>>(p->curobjidpiper, p->curobjmethod, p->curobjmethod_input, p->localvar, kwsource, p->femodel);
+						applyMethod< apply_addInGroup<GroupGroups, GroupGroups>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
 					}
 				}
 
-				else if ((p->curobjtype == "Frame3nodes") ||(p->curobjtype == "Frame3points")) {
-					if (p->curobjmethod == "setId") {
-						p->curobjidpiper = apply_setId<Frame>(p->curobjmethod_input, p->localvar, p->femodel, p->curkw);
+				else if (p->curobjtype == "Frame") {
+					if (p->curobjmethod.method_name == "setId") {
+						p->curobjidpiper = apply_setId<Frame>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
+					}
+					else if (p->curobjmethod.method_name == "setType") {
+						applyMethod< apply_setType<Frame>>(p->curobjidpiper, p->curobjmethod, p->localvar, p->femodel);
+					}
+					else if (p->curobjmethod.method_name == "setName") {
+						applyMethod< apply_setName<Frame>>(p->curobjidpiper, p->curobjmethod, p->localvar, p->femodel);
+					}
+					else if (p->curobjmethod.method_name == "setOrigin") {
+						set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentNode];
+						applyMethod< apply_setOrigin<Frame>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
+					}
+					else if (p->curobjmethod.method_name == "setFirstAxis") {
+						set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentNode];
+						applyMethod< apply_setFirstAxis<Frame>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
+					}
+					else if (p->curobjmethod.method_name == "setPlane") {
+						set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentNode];
+						applyMethod< apply_setPlane<Frame>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
+					}
+					else if (p->curobjmethod.method_name == "setFirstDirection") {
+						applyMethod< apply_setFirstDirection<Frame>>(p->curobjidpiper, p->curobjmethod, p->localvar, p->femodel);
+					}
+					else if (p->curobjmethod.method_name == "setSecondDirection") {
+						applyMethod< apply_setSecondDirection<Frame>>(p->curobjidpiper, p->curobjmethod, p->localvar, p->femodel);
 					}
 				}
+
+
+
+
 
 
 			}

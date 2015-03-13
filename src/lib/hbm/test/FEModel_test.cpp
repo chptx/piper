@@ -248,26 +248,26 @@ TEST(parse,FEModel_test) {
 }
 
 
-TEST(parsePamCrash,FEModel_test) {
-	// TEST with "universal parser"
-	std::string modelfile="data/model_01.pc";
-	std::string  rulefile = "data/Parsingrules_PamCrash.xml";
-	piper::hbm::FEModel m;
-	piper::hbm::parser::Parser* p = new piper::hbm::parser::Parser( rulefile);
-	m.parse( p, modelfile, true);
-	delete p;
-
-	EXPECT_EQ(29, m.getNbNode()); //get all model nodes + nodes created for special uses 
-	EXPECT_EQ(3, m.getNbElement3D());
-	EXPECT_EQ(4, m.getNbElement2D());
-	EXPECT_EQ(2, m.getNbElement1D());
-
-	EXPECT_EQ(0, m.getNbGroupNode());
-
-	EXPECT_EQ(2, m.getNbGroupElements3D());
-	EXPECT_EQ(1, m.getNbGroupElements2D());
-	EXPECT_EQ(2, m.getNbGroupElements1D());
-
-	EXPECT_EQ(13, m.getNbGroupGroups());
-
-}
+//TEST(parsePamCrash,FEModel_test) {
+//	// TEST with "universal parser"
+//	std::string modelfile="data/model_01.pc";
+//	std::string  rulefile = "data/Parsingrules_PamCrash.xml";
+//	piper::hbm::FEModel m;
+//	piper::hbm::parser::Parser* p = new piper::hbm::parser::Parser( rulefile);
+//	m.parse( p, modelfile, true);
+//	delete p;
+//
+//	EXPECT_EQ(29, m.getNbNode()); //get all model nodes + nodes created for special uses 
+//	EXPECT_EQ(3, m.getNbElement3D());
+//	EXPECT_EQ(4, m.getNbElement2D());
+//	EXPECT_EQ(2, m.getNbElement1D());
+//
+//	EXPECT_EQ(0, m.getNbGroupNode());
+//
+//	EXPECT_EQ(2, m.getNbGroupElements3D());
+//	EXPECT_EQ(1, m.getNbGroupElements2D());
+//	EXPECT_EQ(2, m.getNbGroupElements1D());
+//
+//	EXPECT_EQ(13, m.getNbGroupGroups());
+//
+//}

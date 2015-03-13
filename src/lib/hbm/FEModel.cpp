@@ -162,7 +162,7 @@ namespace piper {
 			
 			if (whole) {
 				// first: try to parse only mesh
-				option=parser::Parser::OPTION::DECLA_ONLY;
+				option=parser::DECLA_ONLY;
 				stack<string> incfile;
 				vector<string> incfilecur;
 				//this->parse( filename);

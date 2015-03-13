@@ -1,538 +1,489 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!DOCTYPE parsing SYSTEM "ParsingRules.dtd">
-<parsing>
-
-
+<!DOCTYPE format_description SYSTEM "ParsingRules.dtd">
+<format_description>
 	<formatInformation format="LSDyna">
 		<comment>$</comment>
 		<include>*INCLUDE</include>
 	</formatInformation>
 
 
-	<mesh>
-		<component>
-			<componentNode>*NODE</componentNode>
-			<componentElement1D>*ELEMENT_BEAM *ELEMENT_DISCRETE</componentElement1D>
-			<componentElement2D>*ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS</componentElement2D>
-			<componentElement3D>*ELEMENT_SOLID</componentElement3D>
-			<componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
-			<componentGNode>*SET_NODE_LIST_TITLE</componentGNode>
-			<componentGElement1D>*SET_BEAM_TITLE</componentGElement1D>
-			<componentGElement2D>*SET_SHELL_LIST_TITLE</componentGElement2D>
-			<componentGElement3D>*SET_SOLID_TITLE</componentGElement3D>
-			<componentGGroup>*SET_PART_LIST_TITLE</componentGGroup>
-			<componentJoint>*CONSTRAINED_JOINT_SPHERICAL_ID *CONSTRAINED_JOINT_REVOLUTE_ID</componentJoint>
-		</component>
-		<elementOrdering>
-			<penta>1 2 5 3 4 6</penta>
-		</elementOrdering>	
-	</mesh>
+	<meshComponent>
+		<componentNode>*NODE</componentNode>
+		<componentElement1D>*ELEMENT_BEAM *ELEMENT_DISCRETE</componentElement1D>
+		<componentElement2D>*ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS</componentElement2D>
+		<componentElement3D>*ELEMENT_SOLID</componentElement3D>
+		<componentGNode>*SET_NODE_LIST_TITLE</componentGNode>
+		<componentGElement1D>*SET_BEAM_TITLE</componentGElement1D>
+		<componentGElement2D>*SET_SHELL_LIST_TITLE</componentGElement2D>
+		<componentGElement3D>*SET_SOLID_TITLE</componentGElement3D>
+		<componentGGroup>*SET_PART_LIST_TITLE</componentGGroup>
+		<componentJoint>*CONSTRAINED_JOINT_SPHERICAL_ID *CONSTRAINED_JOINT_REVOLUTE_ID</componentJoint>
+		<componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
+	</meshComponent>
 
-	<association>
-		<!-- ENTITY -->
-		<entity name="Entity_1">
-			<keyword>*SET_BEAM_TITLE</keyword>
-			<id>10</id>
-		</entity>	
-		<entity name="Entity_2">
-			<keyword>*SET_SHELL_LIST_TITLE</keyword>
-			<id>11</id>
-		</entity>
-		<entity name="Auto">
-			<keyword>*SET_PART_LIST_TITLE</keyword>
-		</entity>
-		<!-- LANDMARK -->
-		<landmarks name="Landmark_1" type="point">
-			<keyword>*SET_NODE_LIST_TITLE</keyword>
-			<id>10001</id>
-		</landmarks>
-		<landmarks name="Landmark_2" type="sphere">
-			<keyword>*SET_NODE_LIST_TITLE</keyword>
-			<id>10002</id>
-		</landmarks>
-		<!-- JOINT -->
-		<joint name="Joint_1">
-			<keyword>*CONSTRAINED_JOINT_SPHERICAL_ID</keyword>
-			<entity_1>Entity_1</entity_1>
-			<entity_2>Entity_2</entity_2>		
-		</joint>
-		<joint name="Joint_2">
-			<keyword>*CONSTRAINED_JOINT_REVOLUTE_ID</keyword>
-			<entity_1>Entity_1</entity_1>
-			<entity_2>Entity_5_Auto</entity_2>		
-		</joint>
-	</association>
+	<rule keyword="*INCLUDE"> 
+		<nextLine/>
+		<parseRule>	
+			<curLine/>		
+			<parse format="C" length="80" offset="0" repeat="1" separator="none"><variableAssign name="HBMfile"/></parse>
+		</parseRule>
+		<nextLine/>
+		<objectModelFile>
+			<setFile><variable name="HBMfile"/></setFile>
+		</objectModelFile>
+	</rule>
+
+	<rule keyword="*NODE"> 
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*"><curLine/></notfind>
+			</condition>
+			<body>
+				<parseRule>	
+					<curLine/>		
+					<parse format="UIpos" length="8" offset="0" repeat="1" separator="none"><variableAssign name="NodeId"/></parse> 
+					<parse format="F" length="16" repeat="3" offset="8" separator="none"><variableAssign name="coord"/></parse>
+				</parseRule>
+				<nextLine/>
+			</body>
+		</doWhile>
+		<objectNode>
+			<setId><variable name="NodeId"/></setId>
+			<setCoord><variable name="coord"/></setCoord>
+		</objectNode>
+	</rule>
+	
+	<rule keyword="*ELEMENT_SOLID"> 
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*">
+					<curLine/>
+				</notfind>
+			</condition>
+			<body>
+				<parseRule>	
+					<curLine/>		
+					<parse format="UIpos" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
+					<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+					<parse format="UIpos" length="8" offset="16" repeat="8" separator="none"><variableAssign name="ElemDef"/></parse>
+				</parseRule>
+				<nextLine/>
+			</body>
+		</doWhile>
+		<objectElement3D>
+			<setId><variable name="ElemId"/></setId>
+			<setElemDef><variable name="ElemDef"/></setElemDef>
+		</objectElement3D>
+		<objectGroup type="Element3D"> 
+			<setId><variable name="GroupId"/></setId>
+			<addInGroup><variable name="ElemId"/></addInGroup>		
+		</objectGroup> 		
+	</rule>
+	
+	<rule keyword="*ELEMENT_SHELL"> 
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*">
+					<curLine/>
+				</notfind>
+			</condition>
+			<body>
+				<parseRule>	
+					<curLine/>		
+					<parse format="UIpos" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
+					<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+					<parse format="UIpos" length="8" offset="16" repeat="4" separator="none"><variableAssign name="ElemDef"/></parse>
+				</parseRule>
+				<nextLine/>
+			</body>
+		</doWhile>		
+		<objectElement2D>
+			<setId><variable name="ElemId"/></setId>
+			<setElemDef><variable name="ElemDef"/></setElemDef>
+		</objectElement2D>
+		<objectGroup type="Element2D"> 
+			<setId><variable name="GroupId"/></setId>
+			<addInGroup><variable name="ElemId"/></addInGroup>		
+		</objectGroup> 
+	</rule>
+
+	<rule keyword="*ELEMENT_SHELL_THICKNESS"> 
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*">
+					<curLine/>
+				</notfind>
+			</condition>
+			<body>
+				<parseRule>	
+					<curLine/>		
+					<parse format="UIpos" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
+					<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+					<parse format="UIpos" length="8" offset="16" repeat="4" separator="none"><variableAssign name="ElemDef"/></parse>
+				</parseRule>
+				<nextLine/>
+				<nextLine/>
+			</body>
+		</doWhile>		
+		<objectElement2D>
+			<setId><variable name="ElemId"/></setId>
+			<setElemDef><variable name="ElemDef"/></setElemDef>
+		</objectElement2D>
+		<objectGroup type="Element2D"> 
+			<setId><variable name="GroupId"/></setId>
+			<addInGroup><variable name="ElemId"/></addInGroup>		
+		</objectGroup> 
+	</rule>
 
 
-	<!-- ***************************************************************************************************** -->
-	<!-- Rule to parse card INCLUDE -->
-	<!-- ***************************************************************************************************** -->
-	<parse> <!-- create an object -->
-		<keyword>*INCLUDE</keyword>
-		<rule>
-			<SkipLine/>
-		</rule>
-		<rule>
-			<ParseLine>
-				<ParseRule format="C" length="80" offset="0" repeat="1" separator="none">HBMfile</ParseRule>
-			</ParseLine>
-			<ObjectModelFile>
-				<setFile>HBMfile</setFile>
-			</ObjectModelFile>
-		</rule>
-	</parse>
+	<rule keyword="*ELEMENT_BEAM"> 
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*">
+					<curLine/>
+				</notfind>
+			</condition>
+			<body>
+				<parseRule>	
+					<curLine/>		
+					<parse format="UIpos" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
+					<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+					<parse format="UIpos" length="8" offset="16" repeat="2" separator="none"><variableAssign name="ElemDef"/></parse>
+				</parseRule>
+				<nextLine/>
+
+			</body>
+		</doWhile>		
+		<objectElement1D>
+			<setId><variable name="ElemId"/></setId>
+			<setElemDef><variable name="ElemDef"/></setElemDef>
+		</objectElement1D>
+		<objectGroup type="Element1D"> 
+			<setId><variable name="GroupId"/></setId>
+			<addInGroup><variable name="ElemId"/></addInGroup>		
+		</objectGroup> 
+	</rule>
+
+	<rule keyword="*ELEMENT_DISCRETE"> 
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*">
+					<curLine/>
+				</notfind>
+			</condition>
+			<body>
+				<parseRule>	
+					<curLine/>		
+					<parse format="UIpos" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
+					<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+					<parse format="UIpos" length="8" offset="16" repeat="2" separator="none"><variableAssign name="ElemDef"/></parse>
+				</parseRule>
+				<nextLine/>
+			</body>
+		</doWhile>		
+		<objectElement1D>
+			<setId><variable name="ElemId"/></setId>
+			<setElemDef><variable name="ElemDef"/></setElemDef>
+		</objectElement1D>
+		<objectGroup type="Element1D"> 
+			<setId><variable name="GroupId"/></setId>
+			<addInGroup><variable name="ElemId"/></addInGroup>		
+		</objectGroup> 
+	</rule>	
+
+	<rule keyword="*SET_PART_LIST_TITLE"> 
+		<nextLine/>
+		<parseRule>
+			<curLine/>		
+			<parse format="C" length="80" offset="0" repeat="1" separator="none"><variableAssign name="GroupName"/></parse>
+		</parseRule>
+		<nextLine/>	
+		<parseRule>
+			<curLine/>	
+			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+		</parseRule>
+		<objectGroup type="Group">
+			<setId><variable name="GroupId"/></setId>		
+			<setName><variable name="GroupName"/></setName>		
+		</objectGroup>	
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*"><curLine/></notfind>
+			</condition>
+			<body>
+				<parseRule>
+					<curLine/>
+					<parse format="UIpos" length="10" offset="0" repeat="8" separator="none"><variableAssign name="GGroupId"/></parse>
+				</parseRule>
+				<nextLine/>
+			</body>
+		</doWhile>
+		<objectGroup type="Group">
+			<setId><variable name="GroupId"/></setId>		
+			<addInGroup>
+				<sourceId>*ELEMENT_BEAM *ELEMENT_DISCRETE *ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS *ELEMENT_SOLID</sourceId>
+				<variable name="GGroupId"/>
+			</addInGroup>	
+		</objectGroup>
+	</rule>
+
+	<rule keyword="*SET_SOLID_TITLE"> 
+		<nextLine/>
+		<parseRule>
+			<curLine/>		
+			<parse format="C" length="80" offset="0" repeat="1" separator="none"><variableAssign name="GroupName"/></parse>
+		</parseRule>
+		<nextLine/>	
+		<parseRule>
+			<curLine/>	
+			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+		</parseRule>
+		<objectGroup type="Element3D">
+			<setId><variable name="GroupId"/></setId>		
+			<setName><variable name="GroupName"/></setName>		
+		</objectGroup>	
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*"><curLine/></notfind>
+			</condition>
+			<body>
+				<parseRule>
+					<curLine/>	
+					<parse format="UIpos" length="10" offset="0" repeat="8" separator="none"><variableAssign name="Eid"/></parse>
+				</parseRule>
+				<nextLine/>	
+			</body>
+		</doWhile>
+		<objectGroup type="Element3D">
+			<setId><variable name="GroupId"/></setId>		
+			<addInGroup><variable name="Eid"/></addInGroup>	
+		</objectGroup>
+	</rule>
+
+	<rule keyword="*SET_NODE_LIST_TITLE"> 
+		<nextLine/>
+		<parseRule>
+			<curLine/>		
+			<parse format="C" length="80" offset="0" repeat="1" separator="none"><variableAssign name="GroupName"/></parse>
+		</parseRule>
+		<nextLine/>	
+		<parseRule>
+			<curLine/>	
+			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+		</parseRule>
+		<objectGroup type="Node">
+			<setId><variable name="GroupId"/></setId>		
+			<setName><variable name="GroupName"/></setName>		
+		</objectGroup>	
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*"><curLine/></notfind>
+			</condition>
+			<body>
+				<parseRule>
+					<curLine/>	
+					<parse format="UIpos" length="10" offset="0" repeat="8" separator="none"><variableAssign name="Nid"/></parse>
+				</parseRule>
+				<nextLine/>	
+			</body>
+		</doWhile>
+		<objectGroup type="Node">
+			<setId><variable name="GroupId"/></setId>		
+			<addInGroup><variable name="Nid"/></addInGroup>	
+		</objectGroup>
+	</rule>
+
+	<rule keyword="*SET_BEAM_TITLE"> 
+		<nextLine/>
+		<parseRule>
+			<curLine/>		
+			<parse format="C" length="80" offset="0" repeat="1" separator="none"><variableAssign name="GroupName"/></parse>
+		</parseRule>
+		<nextLine/>	
+		<parseRule>
+			<curLine/>	
+			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+		</parseRule>
+		<objectGroup type="Element1D">
+			<setId><variable name="GroupId"/></setId>		
+			<setName><variable name="GroupName"/></setName>		
+		</objectGroup>	
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*"><curLine/></notfind>
+			</condition>
+			<body>
+				<parseRule>
+					<curLine/>	
+					<parse format="UIpos" length="10" offset="0" repeat="8" separator="none"><variableAssign name="Eid"/></parse>
+				</parseRule>
+				<nextLine/>	
+			</body>
+		</doWhile>
+		<objectGroup type="Element1D">
+			<setId><variable name="GroupId"/></setId>		
+			<addInGroup><variable name="EId"/></addInGroup>	
+		</objectGroup>
+	</rule>
+
+	<rule keyword="*SET_SHELL_LIST_TITLE"> 
+		<nextLine/>
+		<parseRule>
+			<curLine/>		
+			<parse format="C" length="80" offset="0" repeat="1" separator="none"><variableAssign name="GroupName"/></parse>
+		</parseRule>
+		<nextLine/>	
+		<parseRule>
+			<curLine/>	
+			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+		</parseRule>
+		<objectGroup type="Element2D">
+			<setId><variable name="GroupId"/></setId>		
+			<setName><variable name="GroupName"/></setName>		
+		</objectGroup>	
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*"><curLine/></notfind>
+			</condition>
+			<body>
+				<parseRule>
+					<curLine/>	
+					<parse format="UIpos" length="10" offset="0" repeat="8" separator="none"><variableAssign name="Eid"/></parse>
+				</parseRule>
+				<nextLine/>	
+			</body>
+		</doWhile>
+		<objectGroup type="Element2D">
+			<setId><variable name="GroupId"/></setId>		
+			<addInGroup><variable name="Eid"/></addInGroup>	
+		</objectGroup>
+	</rule>
+
+	<rule keyword="*DEFINE_COORDINATE_NODES">  
+		<nextLine/>
+		<parseRule>
+			<curLine/>
+			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="FrameId"/></parse> 
+			<parse format="UIpos" length="10" offset="10" repeat="1" separator="none"><variableAssign name="N1"/></parse>
+			<parse format="UIpos" length="10" offset="20" repeat="1" separator="none"><variableAssign name="N2"/></parse>
+			<parse format="UIpos" length="10" offset="30" repeat="1" separator="none"><variableAssign name="N3"/></parse>
+			<parse format="C" length="10" offset="50" repeat="1" separator="none"><variableAssign name="Dir"/></parse>		
+		</parseRule>
+		<nextLine/>
+		<objectFrame> 
+			<setId><variable name="FrameId"/></setId>
+			<setType>node</setType>
+			<setOrigin><variable name="N1"/></setOrigin>
+			<setFirstDirection><variable name="Dir"/></setFirstDirection>
+			<setFirstAxis><variable name="N2"/></setFirstAxis>
+			<doIf>
+				<condition>
+					<equal value="X"><variable name="Dir"/></equal>
+				</condition>
+				<body>
+					<setSecondDirection>Y</setSecondDirection>
+				</body>
+			</doIf>
+			<doIf>
+				<condition>
+					<equal value="Y"><variable name="Dir"/></equal>
+				</condition>
+				<body>
+					<setSecondDirection>Z</setSecondDirection>
+				</body>
+			</doIf>
+			<setSecondDirection>Y</setSecondDirection>
+			<setPlane><variable name="N3"/></setPlane>
+		</objectFrame> 
+	</rule>
 
 
-
-	<!-- ***************************************************************************************************** -->
-	<!-- Rule to parse card for MESH -->
-	<!-- ***************************************************************************************************** -->
-	<parse> 
-		<keyword>*NODE</keyword>
-		<rule>
-			<SkipLine/>
-		</rule>
-		<rule>
-			<ParsingBlockEndBlock endblock="*"/> 
-			<ParseLine>
-				<ParseRule format="UIpos" length="8" offset="0" repeat="1" separator="none">NodeID</ParseRule> 
-				<ParseRule format="F" length="16" repeat="3" offset="0" separator="none">Coord</ParseRule>
-			</ParseLine>
-			<Node>
-				<setId>NodeID</setId>
-				<setCoord>Coord</setCoord>
-			</Node>
-		</rule>
-	</parse>
-
-
-
-	<!-- ***************************************************************************************************** -->
-	<parse> 
-		<keyword>*ELEMENT_SOLID</keyword>
-		<rule>
-			<SkipLine/>
-		</rule>
-		<rule>
-			<ParsingBlockEndBlock endblock="*"/> 
-			<ParseLine>
-				<ParseRule format="UIpos" length="8" offset="0" repeat="1" separator="none">ElemId</ParseRule> 
-				<ParseRule format="UIpos" length="8" offset="0" repeat="1" separator="none">GroupId</ParseRule>
-				<ParseRule format="UIpos" length="8" offset="0" repeat="8" separator="none">ElemDef</ParseRule>
-			</ParseLine>
-			<Element3D> 
-				<setId>ElemId</setId>
-				<setElemDef>ElemDef</setElemDef>
-			</Element3D> 
-			<Group type="Element3D"> 
-				<setId>GroupId</setId>
-				<addInGroup>ElemId</addInGroup>		
-			</Group> 
-		</rule>
-	</parse>
-
-
-
-
-	<!-- ***************************************************************************************************** -->	
-	<parse> 
-		<keyword>*ELEMENT_SHELL</keyword>
-		<rule>
-			<SkipLine/>
-		</rule>
-		<rule>
-			<ParsingBlockEndBlock endblock="*"/> 
-			<ParseLine>
-				<ParseRule format="UIpos" length="8" offset="0" repeat="1" separator="none">ElemId</ParseRule> 
-				<ParseRule format="UIpos" length="8" offset="0" repeat="1" separator="none">GroupId</ParseRule>
-				<ParseRule format="UIpos" length="8" offset="0" repeat="4" separator="none">ElemDef</ParseRule>
-			</ParseLine>
-			<Element2D>
-				<setId>ElemId</setId>
-				<setElemDef>ElemDef</setElemDef>
-			</Element2D>
-			<Group type="Element2D"> 
-				<setId>GroupId</setId>
-				<addInGroup>ElemId</addInGroup>		
-			</Group>
-		</rule>
-	</parse>
-	<parse> 
-		<keyword>*ELEMENT_SHELL_THICKNESS</keyword>
-		<rule>
-			<SkipLine/>
-		</rule>
-		<rule>
-			<ParsingBlockEndBlock endblock="*"/> 
-			<ParseLine>
-				<ParseRule format="UIpos" length="8" offset="0" repeat="1" separator="none">ElemId</ParseRule> 
-				<ParseRule format="UIpos" length="8" offset="0" repeat="1" separator="none">GroupId</ParseRule>
-				<ParseRule format="UIpos" length="8" offset="0" repeat="4" separator="none">ElemDef</ParseRule>
-			</ParseLine>
-			<Element2D>
-				<setId>ElemId</setId>
-				<setElemDef>ElemDef</setElemDef>
-			</Element2D>
-			<Group type="Element2D"> 
-				<setId>GroupId</setId>
-				<addInGroup>ElemId</addInGroup>		
-			</Group> 
-			<SkipLine/>
-		</rule>
-	</parse>
-
-	<!-- ***************************************************************************************************** -->	
-
-	<parse>
-		<keyword>*ELEMENT_BEAM</keyword>
-		<rule>
-			<SkipLine/>
-		</rule>
-		<rule>
-			<ParsingBlockEndBlock endblock="*"/> 
-			<ParseLine>
-				<ParseRule format="UIpos" length="8" offset="0" repeat="1" separator="none">ElemId</ParseRule> 
-				<ParseRule format="UIpos" length="8" offset="0" repeat="1" separator="none">GroupId</ParseRule>
-				<ParseRule format="UIpos" length="8" offset="0" repeat="2" separator="none">ElemDef</ParseRule>
-			</ParseLine>
-			<Element1D>
-				<setId>ElemId</setId>
-				<setElemDef>ElemDef</setElemDef>
-			</Element1D>
-			<Group type="Element1D"> 
-				<setId>GroupId</setId>
-				<addInGroup>ElemId</addInGroup>		
-			</Group>
-		</rule>
-	</parse>
-
-	<parse>
-		<keyword>*ELEMENT_DISCRETE</keyword>
-		<rule>
-			<SkipLine/>
-		</rule>
-		<rule>
-			<ParsingBlockEndBlock endblock="*"/> 
-			<ParseLine>
-				<ParseRule format="UIpos" length="8" offset="0" repeat="1" separator="none">ElemId</ParseRule> 
-				<ParseRule format="UIpos" length="8" offset="0" repeat="1" separator="none">GroupId</ParseRule>
-				<ParseRule format="UIpos" length="8" offset="0" repeat="2" separator="none">ElemDef</ParseRule>
-			</ParseLine>
-			<Element1D>
-				<setId>ElemId</setId>
-				<setElemDef>ElemDef</setElemDef>
-			</Element1D>
-			<Group type="Element1D"> 
-				<setId>GroupId</setId>
-				<addInGroup>ElemId</addInGroup>		
-			</Group>
-		</rule>
-	</parse>
+	<rule keyword="*DEFINE_COORDINATE_NODES_TITLE">  
+		<nextLine/>
+		<parseRule>
+			<curLine/>
+			<parse format="C" length="80" offset="0" repeat="1" separator="none"><variableAssign name="FrameName"/></parse>
+		</parseRule>
+		<nextLine/>		
+		<parseRule>
+			<curLine/>
+			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="FrameId"/></parse> 
+			<parse format="UIpos" length="10" offset="10" repeat="1" separator="none"><variableAssign name="N1"/></parse>
+			<parse format="UIpos" length="10" offset="20" repeat="1" separator="none"><variableAssign name="N2"/></parse>
+			<parse format="UIpos" length="10" offset="30" repeat="1" separator="none"><variableAssign name="N3"/></parse>
+			<parse format="C" length="10" offset="50" repeat="1" separator="none"><variableAssign name="Dir"/></parse>		
+		</parseRule>
+		<nextLine/>
+		<objectFrame> 
+			<setId><variable name="FrameId"/></setId>
+			<setType>node</setType>
+			<setName><variable name="FrameName"/></setName>
+			<setOrigin><variable name="N1"/></setOrigin>
+			<setFirstDirection><variable name="Dir"/></setFirstDirection>
+			<setFirstAxis><variable name="N2"/></setFirstAxis>
+			<doIf>
+				<condition>
+					<equal value="X"><variable name="Dir"/></equal>
+				</condition>
+				<body>
+					<setSecondDirection>Y</setSecondDirection>
+				</body>
+			</doIf>
+			<doIf>
+				<condition>
+					<equal value="Y"><variable name="Dir"/></equal>
+				</condition>
+				<body>
+					<setSecondDirection>Z</setSecondDirection>
+				</body>
+			</doIf>
+			<setSecondDirection>Y</setSecondDirection>
+			<setPlane><variable name="N3"/></setPlane>
+		</objectFrame> 
+	</rule>
 	
 	
 	
-	<!-- ***************************************************************************************************** -->
-	<!-- Rule to parse card for Groups -->
-	<!-- ***************************************************************************************************** -->
-	<parse>
-		<keyword>*SET_PART_LIST_TITLE</keyword>
-		<LinkId>GroupCompId</LinkId>
-		<AutoLink>GroupName</AutoLink>
-		<rule>
-			<SkipLine/>
-		</rule>
-		<rule>
-			<ParseLine>
-				<ParseRule format="C" length="80" offset="0" repeat="1" separator="none">GroupName</ParseRule>
-			</ParseLine>
-			<ParseLine>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="1" separator="none">GroupCompId</ParseRule>
-			</ParseLine>
-			<Group type="Group">
-				<setId>GroupCompId</setId>		
-				<setName>GroupName</setName>		
-			</Group>	
-		</rule>
-		<rule>
-			<ParsingBlockEndBlock endblock="*"/> 
-			<ParseLine>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="8" separator="none">GroupId</ParseRule>
-			</ParseLine>
-			<Group type="Group">
-				<setId>GroupCompId</setId>				
-				<source>*ELEMENT_SOLID *ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS *ELEMENT_BEAM</source>
-				<addInGroup>GroupId</addInGroup>	
-			</Group>
-		</rule>
-	</parse>
-
-
-	<!-- ***************************************************************************************************** -->
-	<parse>
-		<keyword>*SET_SOLID_TITLE</keyword>
-		<LinkId>GroupId</LinkId>
-		<AutoLink>GroupName</AutoLink>
-		<rule>
-			<SkipLine/>
-		</rule>
-		<rule>
-			<ParseLine>
-				<ParseRule format="C" length="80" offset="0" repeat="1" separator="none">GroupName</ParseRule>
-			</ParseLine>
-			<ParseLine>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="1" separator="none">GroupId</ParseRule>
-			</ParseLine>
-			<Group type="Element3D">
-				<setId>GroupId</setId>			
-				<setName>GroupName</setName>		
-			</Group>	
-		</rule>
-		<rule>
-			<ParsingBlockEndBlock endblock="*"/> 
-			<ParseLine>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="8" separator="none">EId</ParseRule> 
-			</ParseLine>
-			<Group type="Element3D">
-				<setId>GroupId</setId>
-				<source>*ELEMENT_SOLID</source>
-				<addInGroup>EId</addInGroup>	
-			</Group>
-		</rule>
-	</parse>
-
-
-	<!-- ***************************************************************************************************** -->
-	<parse>
-		<keyword>*SET_NODE_LIST_TITLE</keyword>
-		<LinkId>GroupId</LinkId>
-		<AutoLink>GroupName</AutoLink>
-		<rule>
-			<SkipLine/>
-		</rule>
-		<rule>
-			<ParseLine>
-				<ParseRule format="C" length="80" offset="0" repeat="1" separator="none">GroupName</ParseRule>
-			</ParseLine>
-			<ParseLine>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="1" separator="none">GroupId</ParseRule>
-			</ParseLine>
-			<Group type="Node">
-				<setId>GroupId</setId>			
-				<setName>GroupName</setName>		
-			</Group>	
-		</rule>
-		<rule>
-			<ParsingBlockEndBlock endblock="*"/> 
-			<ParseLine>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="8" separator="none">NId</ParseRule> 
-			</ParseLine>
-			<Group type="Node">
-				<setId>GroupId</setId>
-				<source>*NODE</source>
-				<addInGroup>NId</addInGroup>	
-			</Group>
-		</rule>
-	</parse>
-
-
-	<!-- ***************************************************************************************************** -->
-	<parse>
-		<keyword>*SET_BEAM_TITLE</keyword>
-		<LinkId>GroupId</LinkId>
-		<AutoLink>GroupName</AutoLink>
-		<rule>
-			<SkipLine/>
-		</rule>
-		<rule>
-			<ParseLine>
-				<ParseRule format="C" length="80" offset="0" repeat="1" separator="none">GroupName</ParseRule>
-			</ParseLine>
-			<ParseLine>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="1" separator="none">GroupId</ParseRule>
-			</ParseLine>
-			<Group type="Element1D">
-				<setId>GroupId</setId>			
-				<setName>GroupName</setName>		
-			</Group>	
-		</rule>
-		<rule>
-			<ParsingBlockEndBlock endblock="*"/> 
-			<ParseLine>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="8" separator="none">EId</ParseRule> 
-			</ParseLine>
-			<Group type="Element1D">
-				<setId>GroupId</setId>
-				<source>*ELEMENT_BEAM</source>
-				<addInGroup>EId</addInGroup>	
-			</Group>
-		</rule>
-	</parse>
-
-	<!-- ***************************************************************************************************** -->
-	<parse>
-		<keyword>*SET_SHELL_LIST_TITLE</keyword>
-		<LinkId>GroupId</LinkId>
-		<AutoLink>GroupName</AutoLink>
-		<rule>
-			<SkipLine/>
-		</rule>
-		<rule>
-			<ParseLine>
-				<ParseRule format="C" length="80" offset="0" repeat="1" separator="none">GroupName</ParseRule>
-			</ParseLine>
-			<ParseLine>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="1" separator="none">GroupId</ParseRule>
-			</ParseLine>
-			<Group type="Element2D">
-				<setId>GroupId</setId>			
-				<setName>GroupName</setName>		
-			</Group>	
-		</rule>
-		<rule>
-			<ParsingBlockEndBlock endblock="*"/> 
-			<ParseLine>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="8" separator="none">EId</ParseRule> 
-			</ParseLine>
-			<Group type="Element2D">
-				<setId>GroupId</setId>
-				<source>*ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS</source>
-				<addInGroup>EId</addInGroup>	
-			</Group>
-		</rule>
-	</parse>
-
-	<!-- ***************************************************************************************************** -->
-	<!-- Rule to parse card for Frames -->
-	<!-- ***************************************************************************************************** -->
-	<parse> 
-		<keyword>*DEFINE_COORDINATE_NODES</keyword>
-		<LinkId>GroupId</LinkId>
-		<rule>
-			<SkipLine/>
-		</rule>
-		<rule>
-			<ParseLine>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="1" separator="none">FrameId</ParseRule> 
-				<ParseRule format="UIpos" length="10" offset="0" repeat="1" separator="none">N1</ParseRule>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="1" separator="none">N2</ParseRule>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="1" separator="none">N3</ParseRule>
-				<ParseRule format="C" length="10" offset="10" repeat="1" separator="none">Dir</ParseRule>
-			</ParseLine>
-			<Frame type="3nodes"> 
-				<setId>FrameId</setId>
-				<setOrigin>N1</setOrigin>
-				<setFirstDirection>Dir</setFirstDirection>
-				<setFirstAxis>N2</setFirstAxis>
-				<setSecondDirection>Y</setSecondDirection>
-				<setPlane>N3</setPlane>
-			</Frame> 
-		</rule>
-	</parse>
-
-		<parse> 
-		<keyword>*DEFINE_COORDINATE_NODES_TITLE</keyword>
-		<LinkId>GroupId</LinkId>
-		<AutoLink>FrameName</AutoLink>
-		<rule>
-			<SkipLine/>
-		</rule>
-		<rule>
-			<ParseLine>
-				<ParseRule format="C" length="80" offset="0" repeat="1" separator="none">FrameName</ParseRule>
-			</ParseLine>
-			<ParseLine>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="1" separator="none">FrameId</ParseRule> 
-				<ParseRule format="UIpos" length="10" offset="0" repeat="1" separator="none">N1</ParseRule>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="1" separator="none">N2</ParseRule>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="1" separator="none">N3</ParseRule>
-				<ParseRule format="C" length="10" offset="10" repeat="1" separator="none">Dir</ParseRule>
-			</ParseLine>
-			<Frame type="3nodes"> 
-				<setId>FrameId</setId>
-				<setName>FrameName</setName>	
-				<setOrigin>N1</setOrigin>
-				<setFirstDirection>Dir</setFirstDirection>
-				<setFirstAxis>N2</setFirstAxis>
-				<setSecondDirection>Y</setSecondDirection>
-				<setPlane>N3</setPlane>
-			</Frame> 
-		</rule>
-	</parse>
-	<!-- ***************************************************************************************************** -->
-	<parse> 
-		<keyword>*DEFINE_COORDINATE_SYSTEM_TITLE</keyword>
-		<LinkId>GroupId</LinkId>
-		<AutoLink>FrameName</AutoLink>
-		<rule>
-			<SkipLine/>
-		</rule>
-		<rule>
-			<ParseLine>
-				<ParseRule format="C" length="80" offset="0" repeat="1" separator="none">FrameName</ParseRule>
-			</ParseLine>
-			<ParseLine>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="1" separator="none">FrameId</ParseRule> 
-				<ParseRule format="F" length="10" offset="0" repeat="3" separator="none">Org</ParseRule>
-				<ParseRule format="F" length="10" offset="0" repeat="3" separator="none">First</ParseRule>
-			</ParseLine>	
-			<ParseLine>
-				<ParseRule format="F" length="10" offset="0" repeat="3" separator="none">Second</ParseRule>
-			</ParseLine>
-			<Frame type="3points"> 
-				<setId>FrameId</setId>
-				<setName>FrameName</setName>		
-				<setOrigin>Org</setOrigin>
-				<setFirstDirection>X</setFirstDirection>
-				<setFirstAxis>First</setFirstAxis>
-				<setSecondDirection>Y</setSecondDirection>
-				<setPlane>Second</setPlane>
-			</Frame> 
-		</rule>
-	</parse>
+	<rule keyword="*DEFINE_COORDINATE_SYSTEM_TITLE">  
+		<nextLine/>
+		<parseRule>
+			<curLine/>
+			<parse format="C" length="80" offset="0" repeat="1" separator="none"><variableAssign name="FrameName"/></parse>
+		</parseRule>
+		<nextLine/>		
+		<parseRule>
+			<curLine/>
+			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="FrameId"/></parse> 
+			<parse format="F" length="10" offset="10" repeat="3" separator="none"><variableAssign name="Org"/></parse>
+			<parse format="F" length="10" offset="40" repeat="3" separator="none"><variableAssign name="First"/></parse>
+		</parseRule>		
+		<nextLine/>
+		<parseRule>
+			<curLine/>		
+			<parse format="F" length="10" offset="0" repeat="3" separator="none"><variableAssign name="Second"/></parse>
+		</parseRule>
+		<objectFrame> 
+			<setId><variable name="FrameId"/></setId>
+			<setType>coord</setType>
+			<setName><variable name="FrameName"/></setName>
+			<setOrigin><variable name="Org"/></setOrigin>
+			<setFirstDirection>X</setFirstDirection>
+			<setFirstAxis><variable name="First"/></setFirstAxis>
+			<setSecondDirection>Y</setSecondDirection>
+			<setPlane><variable name="Second"/></setPlane>
+		</objectFrame> 
+	</rule>
 	
 	
-	<!-- ***************************************************************************************************** -->
-	<!-- Rule to parse card for Joint -->
-	<!-- ***************************************************************************************************** -->
-	<parse> 
-		<keyword>*CONSTRAINED_JOINT_SPHERICAL_ID</keyword>
-		<LinkId>JointId</LinkId>
-		<rule>
-			<SkipLine/>
-		</rule>
-		<rule>
-			<ParseLine>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="1" separator="none">JointId</ParseRule>
-			</ParseLine>
-			<ParseLine>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="1" separator="none">JointCenter</ParseRule>
-			</ParseLine>	
- 			<Joint type="spherical"> 
-				<setId>JointId</setId>
-				<addNode>JointCenter</addNode>
-			</Joint>
-		</rule>
-	</parse>
-	
-	<parse> 
-		<keyword>*CONSTRAINED_JOINT_REVOLUTE_ID</keyword>
-		<LinkId>JointId</LinkId>
-		<rule>
-			<SkipLine/>
-		</rule>
-		<rule>
-			<ParseLine>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="1" separator="none">JointId</ParseRule>
-			</ParseLine>
-			<ParseLine>
-				<ParseRule format="UIpos" length="10" offset="0" repeat="1" separator="none">JointAxis1</ParseRule>
-				<ParseRule format="UIpos" length="10" offset="10" repeat="1" separator="none">JointAxis2</ParseRule>
-			</ParseLine>	
- 			<Joint type="revolute"> 
-				<setId>JointId</setId>
-				<addNode>JointAxis1 JointAxis2</addNode>
-			</Joint> 
-		</rule>
-	</parse>	
-	
-</parsing>
+</format_description>

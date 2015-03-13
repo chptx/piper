@@ -2,7 +2,7 @@
 #define PARSERRULES__H
 
 #include "hbm/IMeshComponent.h"
-
+#include "Metadata.h"
 
 #include <string>
 #include <sstream>
@@ -134,17 +134,18 @@ namespace piper {
 			public:
 				Term* Clone() const {return new Condition(*this);};
 				bool getConditionValue(  ParserInfo* p);
+			private:
 			};
 
 
 			class TermWithCondition: public Term {
 			public:
-				TermWithCondition(): condition(nullptr), block(nullptr)  {}
+				TermWithCondition(): condition(nullptr), body(nullptr)  {}
 				~TermWithCondition();
 				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 			protected:
 				Condition* condition;
-				Term* block;
+				Term* body;
 			};
 
 
@@ -153,15 +154,33 @@ namespace piper {
 			public:
 				void eval( ParserInfo* p);
 				Term* Clone() const {return new notfind(*this);};
-				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+			private:
+				std::string m_val;
+			};
+
+			class find: public Condition {
+			public:
+				void eval( ParserInfo* p);
+				Term* Clone() const {return new find(*this);};
+				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+			private:
+				std::string m_val;
+			};
+
+			class equal: public Condition {
+			public:
+				void eval( ParserInfo* p);
+				Term* Clone() const {return new equal(*this);};
+				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 			private:
 				std::string m_val;
 			};
 
 
-			class block: public Term {
+			class body: public Term {
 			public:
-				Term* Clone() const {return new block(*this);};
+				Term* Clone() const {return new body(*this);};
 			};
 
 
@@ -172,79 +191,15 @@ namespace piper {
 			};
 
 
-
-
-			//class TermRule;
-			class ParserInfo {
+			class doIf: public TermWithCondition {
 			public:
-
-				ParserInfo(): stream(nullptr), femodel(nullptr) {}
-				~ParserInfo();
-				//factory term
-				Factory<Term> facTerm;
-
-				// Mesh componenent
-				typedef std::string Kw;
-				enum MESHCOMP{componentNode, componentElement1D, componentElement2D, componentElement3D, 
-					componentGNode, componentGElement1D, componentGElement2D, componentGElement3D, componentGGroup,
-					componentFrame, componentJoint};
-				typedef std::map<std::string, MESHCOMP> Map_Comp_String;
-				static Map_Comp_String m_mapCompstr;
-				static Map_Comp_String create_mapCompstr(); 
-				typedef std::map<MESHCOMP, std::set< std::string>> MeshCompCont;
-
-				//rules
-				typedef std::map<std::string, Term*> KeywordParserCont;
-				typedef std::set<std::string> keywordcont;
-
-				//inc files
-				std::vector<std::string> incfiles;
-				// format info
-				formatinfo formatinfo;
-				// container de component Kw
-				MeshCompCont meshcomp;
-				//container for rule keyword and list of keyword to parse
-				KeywordParserCont keywordrules;
-				keywordcont keywordlist;
-				bool defineKwList( OPTION opt);
-				//
-				std::ifstream* stream;
-				std::string strtoparse;
-				bool getnextkeyword();
-				void nextlineSkip();
-				std::string curline;
-				Kw curkw;
-				//
-				vectorVar localvar;
-				bool condstatus;
-				std::string curobjtype;
-				Id curobjidpiper;
-				std::string curobjmethod;
-				std::string curobjmethod_input;
-				FEModel* femodel;
-				std::set<std::string> sourceId;
-
-			private:				
-				bool isRequestedkeyword();
+				Term* Clone() const {return new doIf(*this);};
+				void eval( ParserInfo* p);
 			};
 
 
-			class Parser: public Term {
-			public:
 
-				Parser() {};
-				Parser(const std::string file);
-				~Parser();
-				std::vector<std::string> parsefile(  FEModel* femodel, const std::string filename, OPTION option);
-				Term* Clone() const {return new Parser(*this);};
-				void init();
-				std::string getFormat() const {return p.formatinfo.format;};
 
-			private:
-				std::string m_filename;
-				OPTION m_option;
-				ParserInfo p;
-			};
 
 
 
@@ -364,81 +319,289 @@ namespace piper {
 
 			class variable: public Term {
 			public:
-				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {};
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new variable(*this);};
-				void eval( ParserInfo* p){};
-			};
-
-
-
-			class object: public Term {
-			public:
-				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
-				Term* Clone() const {return new object(*this);};
-				void eval( ParserInfo* p);
-			private:
-				std::string m_type;
-			};
-
-
-			class setFile: public Term {
-			public:
-				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
-				Term* Clone() const {return new setFile(*this);};
 				void eval( ParserInfo* p);
 			private:
 				std::string m_var;
 			};
 
 
-			class setId: public Term {
+
+			class object: public Term {
 			public:
+				object() {}
+				object( const std::string type):m_type(type) {}
+				Term* Clone() const {return new object(*this);};
+				void eval( ParserInfo* p);
+			protected:
+				std::string m_type;
+			};
+
+			class objectModelFile: public object {
+			public:
+				objectModelFile(): object("Model") {}
+				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new objectModelFile(*this);};
+			};
+
+			class objectNode: public object {
+			public:
+				objectNode(): object("Node") {}
+				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new objectNode(*this);};
+			};
+
+
+			class objectElement3D: public object {
+			public:
+				objectElement3D(): object("Element3D") {}
+				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new objectElement3D(*this);};
+			};
+
+
+			class objectElement2D: public object {
+			public:
+				objectElement2D(): object("Element2D") {}
+				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new objectElement2D(*this);};
+			};
+
+			class objectElement1D: public object {
+			public:
+				objectElement1D(): object("Element1D") {}
+				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new objectElement1D(*this);};
+			};
+
+			class objectGroup: public object {
+			public:
+				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new objectGroup(*this);};
+			};
+
+			class objectFrame: public object {
+			public:
+				objectFrame(): object("Frame") {}
+				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new objectFrame(*this);};
+			};
+
+
+			class Method: public Term {
+			public:
+				enum MethodInputType {Parsed, User};
 				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				virtual void eval( ParserInfo* p);
+			protected:
+				std::string m_input;
+				MethodInputType m_inputType;
+				std::string m_methodname;
+			};
+
+
+			class setFile: public Method {
+			public:
+				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new setFile(*this);};
+				void eval( ParserInfo* p);
+			//private:
+			//	std::string m_var;
+			};
+
+
+			class setId: public Method {
+			public:
+				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setId(*this);};
-				void eval( ParserInfo* p);
-			private:
-				std::string m_input;
+				//void eval( ParserInfo* p);
+			//private:
+			//	std::string m_input;
 			};
 
 
-			class setCoord: public Term {
+			class setName: public Method {
 			public:
-				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new setName(*this);};
+				//void eval( ParserInfo* p);
+			//private:
+			//	std::string m_input;
+			};
+
+			class setType: public Method {
+			public:
+				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new setType(*this);};
+				//void eval( ParserInfo* p);
+			//private:
+			//	std::string m_input;
+			};
+
+			class setCoord: public Method {
+			public:
+				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setCoord(*this);};
-				void eval( ParserInfo* p);
-			private:
-				std::string m_input;
+				//void eval( ParserInfo* p);
+			//private:
+			//	std::string m_input;
 			};
 
 
-			class setElemDef: public Term {
+			class setElemDef: public Method {
 			public:
-				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setElemDef(*this);};
-				void eval( ParserInfo* p);
-			private:
-				std::string m_input;
+				//void eval( ParserInfo* p);
+			//private:
+			//	std::string m_input;
 			};
 
-			class addInGroup: public Term {
+			class addInGroup: public Method {
 			public:
 				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new addInGroup(*this);};
 				void eval( ParserInfo* p);
-			private:
-				std::string m_input;
+			//private:
+			//	std::string m_input;
 			};
 
 
-			class SourceId: public Term {
+			class sourceId: public Term {
 			public:
 				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
-				Term* Clone() const {return new SourceId(*this);};
+				Term* Clone() const {return new sourceId(*this);};
 				void eval( ParserInfo* p);
 			private:
 				std::set<std::string> m_source;
 			};
 
+			class setOrigin: public Method {
+			public:
+				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new setOrigin(*this);};
+				//void eval( ParserInfo* p);
+			//private:
+			//	std::string m_input;
+			};
+
+			class setFirstAxis: public Method {
+			public:
+				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new setFirstAxis(*this);};
+				//void eval( ParserInfo* p);
+			//private:
+			//	std::string m_input;
+			};
+
+			class setPlane: public Method {
+			public:
+				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new setPlane(*this);};
+				//void eval( ParserInfo* p);
+			//private:
+			//	std::string m_input;
+			};
+
+			class setFirstDirection: public Method {
+			public:
+				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new setFirstDirection(*this);};
+				//void eval( ParserInfo* p);
+			//private:
+			//	std::string m_input;
+			};
+
+
+			class setSecondDirection: public Method {
+			public:
+				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new setSecondDirection(*this);};
+				//void eval( ParserInfo* p);
+			//private:
+			//	std::string m_input;
+			};
+
+
+			class ParserInfo {
+			public:
+
+				ParserInfo(): stream(nullptr), femodel(nullptr) {}
+				~ParserInfo();
+				//factory term
+				Factory<Term> facTerm;
+
+				// Mesh componenent
+				typedef std::string Kw;
+				enum MESHCOMP{componentNode, componentElement1D, componentElement2D, componentElement3D, 
+					componentGNode, componentGElement1D, componentGElement2D, componentGElement3D, componentGGroup,
+					componentFrame, componentJoint};
+				typedef std::map<std::string, MESHCOMP> Map_Comp_String;
+				static Map_Comp_String m_mapCompstr;
+				static Map_Comp_String create_mapCompstr(); 
+				typedef std::map<MESHCOMP, std::set< std::string>> MeshCompCont;
+
+				//rules
+				typedef std::map<std::string, Term*> KeywordParserCont;
+				typedef std::set<std::string> keywordcont;
+
+				//inc files
+				std::vector<std::string> incfiles;
+				// format info
+				formatinfo formatinfo;
+				// container de component Kw
+				MeshCompCont meshcomp;
+				//container for rule keyword and list of keyword to parse
+				KeywordParserCont keywordrules;
+				keywordcont keywordlist;
+				bool defineKwList( OPTION opt);
+				//
+				std::ifstream* stream;
+				std::string strtoparse;
+				bool getnextkeyword();
+				void nextlineSkip();
+				std::string curline;
+				Kw curkw;
+				//
+				vectorVar localvar;
+				bool condstatus;
+				std::string curobjtype;
+				std::vector<Id> curobjidpiper;
+				struct methodInfo {
+					std::string method_name;
+					std::string  method_input;
+					Method::MethodInputType input_type;
+					void clear();
+					std::vector<VarBase*> getInput( const vectorVar& var) const;
+				};
+				methodInfo curobjmethod;
+				//std::string curobjmethod_input;
+				//Method::MethodInputType curobjmethod_inputType;
+				FEModel* femodel;
+				std::set<std::string> sourceId;
+
+			private:				
+				bool isRequestedkeyword();
+			};
+
+			class Parser: public Term {
+			public:
+
+				Parser() {};
+				Parser(const std::string file);
+				~Parser();
+				std::vector<std::string> parsefile(  FEModel* femodel, const std::string filename, OPTION option);
+				Term* Clone() const {return new Parser(*this);};
+				void init();
+				std::string getFormat() const {return p.formatinfo.format;};
+				void Parser::fillMetadata( FEModel* femodel, Metadata& metadata) {};
+
+			private:
+				std::string m_filename;
+				OPTION m_option;
+				ParserInfo p;
+			};
 
 			template<class T>
 			void catchValue( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const std::string& sep, const unsigned int& repeat);
@@ -463,8 +626,9 @@ namespace piper {
 					char c[250];
 					in.get( c, dig);
 					std::basic_stringstream<charT, traits> os(c);
-					if (!(os >> x.content))
+					if (!(os >> x.content)) {
 						in.setstate(std::ios_base::failbit);
+					}
 					//in.width(orig_w);
 					return in;
 				}
@@ -486,15 +650,25 @@ namespace piper {
 			static bool searchId(Id& idpiper, const typeId& idvendor, const std::string& kwsource);
 
 			template<typename T>
-			static Id apply_setId( const std::string& method_input, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
+			static std::vector<Id> apply_setId( const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
 
 			template<typename PoliticMethod>
-			static void applyMethod( const Id id, const std::string& methodname, const std::string& method_input, const vectorVar& localvar, FEModel* femodel);
+			static void applyMethod( const std::vector<Id>& id, const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel);
 
 			template<typename PoliticMethod>
-			static void applyMethod( const Id id, const std::string& methodname, const std::string& method_input, const vectorVar& localvar, const std::set<std::string>& kwsource, FEModel* femodel);
+			static void applyMethod( const  std::vector<Id>& id, const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, const std::set<std::string>& kwsource, FEModel* femodel);
 
 
+
+			template<typename T>
+			struct apply_setName {
+				static void  Apply( const Id id, const VarBase* vb, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct apply_setType {
+				static void  Apply( const Id id, const VarBase* vb, FEModel* femodel);
+			};
 
 			template<typename T>
 			struct apply_setCoord {
@@ -510,6 +684,35 @@ namespace piper {
 			struct  apply_addInGroup {
 				static void Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
+
+
+			template<typename T>
+			struct  apply_setOrigin {
+				static void Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
+
+			template<typename T>
+			struct  apply_setFirstAxis {
+				static void Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct  apply_setPlane {
+				static void Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct  apply_setFirstDirection {
+				static void Apply( const Id id, const VarBase* vb, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct  apply_setSecondDirection {
+				static void Apply( const Id id, const VarBase* vb, FEModel* femodel);
+			};
+
+
 
 
 		}//Parser
