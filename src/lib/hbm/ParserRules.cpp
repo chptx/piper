@@ -638,13 +638,6 @@ namespace piper {
 				p->curobjtype.clear();
 			}
 
-
-
-			//void object::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-			//	m_type = element->Attribute("type");
-			//	Term::parseXml( element, p); 
-			//}
-
 			void variable::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 				m_var = element->Attribute("name");
 			}
@@ -714,81 +707,11 @@ namespace piper {
 				p->sourceId.clear();
 			}
 
-
-
-			//void setFile::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-			//	m_var = element->FirstChildElement("variable")->Attribute("name");
-			//}
-
 			void setFile::eval( ParserInfo* p) {
 				vector<VarBase*> loc = p->localvar.getVar( m_input);
 				for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv)
 					p-> incfiles.push_back( (*itv)->get<string>(0));
 			}
-
-			//void setId::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-			//	m_input = element->FirstChildElement("variable")->Attribute("name");
-			//}
-
-			//void setId::eval( ParserInfo* p) {
-			//	p->curobjmethod = "setId";
-			//	p->curobjmethod_input = m_input;
-			//	applyObjectMethod( p);
-			//	p->curobjmethod.clear();
-			//	p->curobjmethod_input.clear();
-			//}
-
-			//void setName::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-			//	m_input = element->FirstChildElement("variable")->Attribute("name");
-			//}
-
-			//void setName::eval( ParserInfo* p) {
-			//	p->curobjmethod = "setName";
-			//	p->curobjmethod_input = m_input;
-			//	applyObjectMethod( p);
-			//	p->curobjmethod.clear();
-			//	p->curobjmethod_input.clear();
-			//}
-
-			//void setType::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-			//	if (element->FirstChildElement("variable"))
-			//		m_input = element->FirstChildElement("variable")->Attribute("name");
-			//	else
-			//		m_input = element->GetText();
-			//}
-
-			//void setType::eval( ParserInfo* p) {
-			//	p->curobjmethod = "setType";
-			//	p->curobjmethod_input = m_input;
-			//	applyObjectMethod( p);
-			//	p->curobjmethod.clear();
-			//	p->curobjmethod_input.clear();
-			//}
-
-			//void setCoord::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-			//	m_input = element->FirstChildElement("variable")->Attribute("name");
-			//}
-
-			//void setCoord::eval( ParserInfo* p) {
-			//	p->curobjmethod = "setCoord";
-			//	p->curobjmethod_input = m_input;
-			//	applyObjectMethod( p);
-			//	p->curobjmethod.clear();
-			//	p->curobjmethod_input.clear();
-			//}
-
-			//void setElemDef::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-			//	m_input = element->FirstChildElement("variable")->Attribute("name");
-			//}
-
-			//void setElemDef::eval( ParserInfo* p) {
-			//	p->curobjmethod = "setElemDef";
-			//	p->curobjmethod_input = m_input;
-			//	applyObjectMethod( p);
-			//	p->curobjmethod.clear();
-			//	p->curobjmethod_input.clear();
-			//	p->sourceId.clear();
-			//}
 
 			void addInGroup::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 				m_methodname = element->Name();
@@ -813,80 +736,6 @@ namespace piper {
 			void sourceId::eval( ParserInfo* p) {
 				p->sourceId = m_source;
 			}
-
-
-			//void setOrigin::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-			//	m_input = element->FirstChildElement("variable")->Attribute("name");
-			//}
-
-			//void setOrigin::eval( ParserInfo* p) {
-			//	Term::eval( p);
-			//	p->curobjmethod = "setOrigin";
-			//	p->curobjmethod_input = m_input;
-			//	applyObjectMethod( p);
-			//	p->curobjmethod.clear();
-			//	p->curobjmethod_input.clear();
-			//}
-				
-			//void setFirstAxis::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-			//	m_input = element->FirstChildElement("variable")->Attribute("name");
-			//}
-
-			//void setFirstAxis::eval( ParserInfo* p) {
-			//	Term::eval( p);
-			//	p->curobjmethod = "setFirstAxis";
-			//	p->curobjmethod_input = m_input;
-			//	applyObjectMethod( p);
-			//	p->curobjmethod.clear();
-			//	p->curobjmethod_input.clear();
-			//}		
-
-
-			//void setPlane::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-			//	m_input = element->FirstChildElement("variable")->Attribute("name");
-			//}
-
-			//void setPlane::eval( ParserInfo* p) {
-			//	Term::eval( p);
-			//	p->curobjmethod = "setPlane";
-			//	p->curobjmethod_input = m_input;
-			//	applyObjectMethod( p);
-			//	p->curobjmethod.clear();
-			//	p->curobjmethod_input.clear();
-			//}		
-				
-			//void setFirstDirection::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-			//	if (element->FirstChildElement("variable"))
-			//		m_input = element->FirstChildElement("variable")->Attribute("name");
-			//	else
-			//		m_input = element->GetText();
-			//}
-
-			//void setFirstDirection::eval( ParserInfo* p) {
-			//	Term::eval( p);
-			//	p->curobjmethod = "setFirstDirection";
-			//	p->curobjmethod_input = m_input;
-			//	applyObjectMethod( p);
-			//	p->curobjmethod.clear();
-			//	p->curobjmethod_input.clear();
-			//}	
-
-			//void setSecondDirection::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-			//	if (element->FirstChildElement("variable"))
-			//		m_input = element->FirstChildElement("variable")->Attribute("name");
-			//	else
-			//		m_input = element->GetText();
-			//}
-
-			//void setSecondDirection::eval( ParserInfo* p) {
-			//	Term::eval( p);
-			//	p->curobjmethod = "setSecondDirection";
-			//	p->curobjmethod_input = m_input;
-			//	applyObjectMethod( p);
-			//	p->curobjmethod.clear();
-			//	p->curobjmethod_input.clear();
-			//}
-
 
 			void applyObjectMethod(  ParserInfo* p) {
 				if (p->curobjtype == "Node") {					

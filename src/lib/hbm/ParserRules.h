@@ -199,25 +199,6 @@ namespace piper {
 
 
 
-
-
-
-
-
-			//class TermRule: public Prototype<TermRule> {
-			//public:
-			//	TermRule(): m_femodel(nullptr) {}
-			//	virtual void eval( ParserInfo* p);
-			//	void clear( );
-			//	void addTerm( TermRule* t);
-			//	virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
-			//protected:
-			//	Factory<TermRule> m_facRule;
-			//	std::vector<TermRule*> children;
-			//	FEModel* m_femodel;
-			//};
-
-
 			class formatInformation: public Term {
 			public:
 
@@ -403,59 +384,36 @@ namespace piper {
 
 			class setFile: public Method {
 			public:
-				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setFile(*this);};
 				void eval( ParserInfo* p);
-			//private:
-			//	std::string m_var;
 			};
 
 
 			class setId: public Method {
 			public:
-				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setId(*this);};
-				//void eval( ParserInfo* p);
-			//private:
-			//	std::string m_input;
 			};
 
 
 			class setName: public Method {
 			public:
-				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setName(*this);};
-				//void eval( ParserInfo* p);
-			//private:
-			//	std::string m_input;
 			};
 
 			class setType: public Method {
 			public:
-				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setType(*this);};
-				//void eval( ParserInfo* p);
-			//private:
-			//	std::string m_input;
 			};
 
 			class setCoord: public Method {
 			public:
-				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setCoord(*this);};
-				//void eval( ParserInfo* p);
-			//private:
-			//	std::string m_input;
 			};
 
 
 			class setElemDef: public Method {
 			public:
-				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setElemDef(*this);};
-				//void eval( ParserInfo* p);
-			//private:
-			//	std::string m_input;
 			};
 
 			class addInGroup: public Method {
@@ -463,8 +421,6 @@ namespace piper {
 				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new addInGroup(*this);};
 				void eval( ParserInfo* p);
-			//private:
-			//	std::string m_input;
 			};
 
 
@@ -479,48 +435,28 @@ namespace piper {
 
 			class setOrigin: public Method {
 			public:
-				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setOrigin(*this);};
-				//void eval( ParserInfo* p);
-			//private:
-			//	std::string m_input;
 			};
 
 			class setFirstAxis: public Method {
 			public:
-				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setFirstAxis(*this);};
-				//void eval( ParserInfo* p);
-			//private:
-			//	std::string m_input;
 			};
 
 			class setPlane: public Method {
 			public:
-				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setPlane(*this);};
-				//void eval( ParserInfo* p);
-			//private:
-			//	std::string m_input;
 			};
 
 			class setFirstDirection: public Method {
 			public:
-				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setFirstDirection(*this);};
-				//void eval( ParserInfo* p);
-			//private:
-			//	std::string m_input;
 			};
 
 
 			class setSecondDirection: public Method {
 			public:
-				//void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setSecondDirection(*this);};
-				//void eval( ParserInfo* p);
-			//private:
-			//	std::string m_input;
 			};
 
 
@@ -711,6 +647,9 @@ namespace piper {
 			struct  apply_setSecondDirection {
 				static void Apply( const Id id, const VarBase* vb, FEModel* femodel);
 			};
+
+			//-------------- ASSOCIATION: waiting for metadata module
+
 
 
 
