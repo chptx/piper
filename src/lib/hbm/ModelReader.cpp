@@ -64,21 +64,54 @@ namespace piper {
 				return false;
 			}
 
-			// get node id
-			vector<Id> vnid;
+			// get node id, get group nodes and get group of group
 			element = model.FirstChildElement("VTKFile")->FirstChildElement("UnstructuredGrid")->FirstChildElement("Piece")
-				->FirstChildElement("PointData")->FirstChildElement("DataArray");
-			if (element->Attribute("Name","nid")) {
-                if (!loadVTKDataArray(element, vnid, nbpoints)) {
-                    ss << "[FAILED] Failed to read PointData DataArray nid "<< endl;
-					return false;
+				->FirstChildElement("PointData");
+			vector<Id> vnid;
+			vector<Id> sidgn, sidgg;
+			while (element != NULL) {
+				string curdata=element->Attribute("Scalars");
+				if (curdata=="nid") {
+					if (element->FirstChildElement("DataArray")->Attribute("Name","nid")) {
+						if (!loadVTKDataArray(element->FirstChildElement("DataArray"), vnid, nbpoints)) {
+							ss << "[FAILED] Failed to read PointData DataArray nid "<< endl;
+							return false;
+						}
+					}
 				}
-			}
-			else {
-				ss << "[FAILED] No DataArray nid" << endl;
-				return false;
-			}
+				else if (curdata=="GroupNode") {
+					tinyxml2::XMLElement* elementG = element->FirstChildElement("DataArray");
+					while(elementG != NULL) {
+						string curname=elementG->Attribute("Name");
+						Id curid=atoi(curname.substr(curname.find_last_of("_")+1, string::npos).c_str());
+						curname = curname.substr(0,curname.find_last_of("_"));
+						sidgn.clear();
+						loadVTKDataArray(elementG, sidgn);
+						GroupNode* gn=new GroupNode( curid);
+						set<Id> sid(sidgn.begin(), sidgn.end());
+						gn->set( sid);
+						femodel->set( gn);
+						elementG = elementG->NextSiblingElement("DataArray");
+					}
+				}
+				else if (curdata=="GroupGroup") {
+					tinyxml2::XMLElement* elementG = element->FirstChildElement("DataArray");
+					while(elementG != NULL) {
+						string curname=elementG->Attribute("Name");
+						Id curid=atoi(curname.substr(curname.find_last_of("_")+1, string::npos).c_str());
+						curname = curname.substr(0,curname.find_last_of("_"));
+						sidgg.clear();
+						loadVTKDataArray(elementG, sidgg);
+						GroupGroups* gn=new GroupGroups( curid);
+						set<Id> sid(sidgg.begin(), sidgg.end());
+						gn->set( sid);
+						femodel->set( gn);
+						elementG = elementG->NextSiblingElement("DataArray");
+					}
+				}
 
+				element = element->NextSiblingElement("PointData");
+			}
 			//set nodes
 			int nc=0;
 			for (int n=0; n<nbpoints; ++n) {
@@ -114,20 +147,76 @@ namespace piper {
 				element = element->NextSiblingElement("DataArray");
 			}
 
-			// get element id
+
+
+
+
+			// get element eid, ge1D, ge2D,ge3D
+			element =  model.FirstChildElement("VTKFile")->FirstChildElement("UnstructuredGrid")->FirstChildElement("Piece")
+				->FirstChildElement("CellData");
 			vector<Id> veid;
-			element = model.FirstChildElement("VTKFile")->FirstChildElement("UnstructuredGrid")->FirstChildElement("Piece")
-				->FirstChildElement("CellData")->FirstChildElement("DataArray");
-			if (element->Attribute("Name","eid")) {
-				if (!loadVTKDataArray(element, veid, nbcells)) {
-					ss << "[FAILED] Failed to read CellData DataArray eid" << endl;
-					return false;
+			vector<Id> sidg;
+			while (element != NULL) {
+				string curdata=element->Attribute("Scalars");
+				if (curdata=="eid") {
+					if (element->FirstChildElement("DataArray")->Attribute("Name","eid")) {
+						if (!loadVTKDataArray(element->FirstChildElement("DataArray"), veid, nbcells)) {
+							ss << "[FAILED] Failed to read CellData DataArray eid "<< endl;
+							return false;
+						}
+					}
 				}
+				else if (curdata=="GroupElement1D") {
+					tinyxml2::XMLElement* elementG = element->FirstChildElement("DataArray");
+					while(elementG != NULL) {
+						string curname=elementG->Attribute("Name");
+						Id curid=atoi(curname.substr(curname.find_last_of("_")+1, string::npos).c_str());
+						curname = curname.substr(0,curname.find_last_of("_"));
+						sidg.clear();
+						loadVTKDataArray(elementG, sidg);
+						GroupElements1D* gn=new GroupElements1D( curid);
+						set<Id> sid(sidg.begin(), sidg.end());
+						gn->set( sid);
+						femodel->set( gn);
+						elementG = elementG->NextSiblingElement("DataArray");
+					}
+				}
+				else if (curdata=="GroupElement2D") {
+					tinyxml2::XMLElement* elementG = element->FirstChildElement("DataArray");
+					while(elementG != NULL) {
+						string curname=elementG->Attribute("Name");
+						Id curid=atoi(curname.substr(curname.find_last_of("_")+1, string::npos).c_str());
+						curname = curname.substr(0,curname.find_last_of("_"));
+						sidg.clear();
+						loadVTKDataArray(elementG, sidg);
+						GroupElements2D* gn=new GroupElements2D( curid);
+						set<Id> sid(sidg.begin(), sidg.end());
+						gn->set( sid);
+						femodel->set( gn);
+						elementG = elementG->NextSiblingElement("DataArray");
+
+					}
+				}
+				else if (curdata=="GroupElement3D") {
+					tinyxml2::XMLElement* elementG = element->FirstChildElement("DataArray");
+					while(elementG != NULL) {
+						string curname=elementG->Attribute("Name");
+						Id curid=atoi(curname.substr(curname.find_last_of("_")+1, string::npos).c_str());
+						curname = curname.substr(0,curname.find_last_of("_"));
+						sidg.clear();
+						loadVTKDataArray(elementG, sidg);
+						GroupElements3D* gn=new GroupElements3D( curid);
+						set<Id> sid(sidg.begin(), sidg.end());
+						gn->set( sid);
+						femodel->set( gn);
+						elementG = elementG->NextSiblingElement("DataArray");
+
+					}
+				}
+				element = element->NextSiblingElement("CellData");
 			}
-			else {
-				ss << "[FAILED] No DataArray eid" << endl;
-				return false;
-			}
+
+
 
 			//set element
 			femodel->setMeshDef_INDEX();
@@ -217,6 +306,18 @@ namespace piper {
 
 				pos=curoff;
 			}
+
+			// get group nodes
+
+
+			// get group E1D
+
+			// get group E2D
+
+			// get group E3D
+
+			// get group of group
+
 			femodel->setMeshDef_NID();
 		}
 
