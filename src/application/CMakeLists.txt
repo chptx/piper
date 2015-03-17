@@ -42,11 +42,13 @@ add_subdirectory(common)
 
 set(HEADER_FILES
     module/check/Check.h
+    module/sofaDisplay/sofaDisplay.h
 )
 
 set(SOURCE_FILES
     main.cpp
     module/check/Check.cpp
+    module/sofaDisplay/sofaDisplay.cpp
 )
 
 set(QML_FILES
