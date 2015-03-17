@@ -10,38 +10,42 @@ namespace piper {
 
 		namespace parser {
 			template<class T>
-			void catchValue( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const std::string& sep, const unsigned int& repeat) {
+			void catchValue( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const std::string& sep, const unsigned int& repeat, const unsigned int& offrepeat) {
 				if (length>0) // fiexed format
-					catchParameterValueinLineFixeFormat( ss, var, offset, length, repeat);
+					catchParameterValueinLineFixeFormat( ss, var, offset, length, repeat, offrepeat);
 				else
-					catchParameterValueinLineSeparatorFormat( ss, var, offset, sep, repeat);
+					catchParameterValueinLineSeparatorFormat( ss, var, offset, sep, repeat, offrepeat);
 			}
 
 			template<class T>
-			void catchParameterValueinLineFixeFormat(std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const unsigned int& repeat) {
+			void catchParameterValueinLineFixeFormat(std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const unsigned int& repeat, const unsigned int& offrepeat) {
 				if (offset>0)
 					ss.seekg(offset, std::ios_base::cur);
 				unsigned int n=0;
 				while ((!ss.eof()) & (n<repeat)) {
 					ss >> fixedwidth_read( var, length);
+					ss.seekg( offrepeat, std::ios_base::cur);
 					n++;
 				}
 			}
 
 			template<class T>
-			void catchParameterValueinLineSeparatorFormat( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const std::string& sep, const unsigned int& repeat) {
+			void catchParameterValueinLineSeparatorFormat( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const std::string& sep, const unsigned int& repeat, const unsigned int& offrepeat) {
 				//find separator in line
 				std::vector<std::string> tokens;
 				boost::split(tokens, ss.str(), boost::is_any_of(sep), boost::token_compress_on);
 				//catch  just after the offset sperator
 				unsigned int n=0;
-				while((offset<tokens.size()) && (n<repeat)) {
-					std::stringstream os( tokens[offset]);
+				unsigned int curoff=offset;
+				while((curoff<tokens.size()) && (n<repeat)) {
+					
+					std::stringstream os( tokens[curoff]);
 					os >> var;
-					std::stringstream sss(ss.str().substr( ss.str().find_last_of(tokens[offset])+1, std::string::npos));
-					ss=std::stringstream();
-					ss<<sss.rdbuf();;
+					//std::stringstream sss(ss.str().substr( ss.str().find_last_of(tokens[offset+n*offrepeat])+1, std::string::npos));
+					//ss=std::stringstream();
+					//ss<<sss.rdbuf();;
 					n++;
+					curoff = offset+n*offrepeat;
 				}
 			}
 

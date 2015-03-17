@@ -19,6 +19,9 @@
 		<componentGGroup>*SET_PART_LIST_TITLE</componentGGroup>
 		<componentJoint>*CONSTRAINED_JOINT_SPHERICAL_ID *CONSTRAINED_JOINT_REVOLUTE_ID</componentJoint>
 		<componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
+		<elementOrdering>
+			<penta>1 2 5 3 4 6</penta>
+		</elementOrdering>	
 	</meshComponent>
 
 	<rule keyword="*INCLUDE"> 
@@ -53,7 +56,7 @@
 			<setCoord><variable name="coord"/></setCoord>
 		</objectNode>
 	</rule>
-	
+
 	<rule keyword="*ELEMENT_SOLID"> 
 		<nextLine/>
 		<doWhile>
@@ -81,7 +84,7 @@
 			<addInGroup><variable name="ElemId"/></addInGroup>		
 		</objectGroup> 		
 	</rule>
-	
+
 	<rule keyword="*ELEMENT_SHELL"> 
 		<nextLine/>
 		<doWhile>
@@ -452,9 +455,9 @@
 			<setPlane><variable name="N3"/></setPlane>
 		</objectFrame> 
 	</rule>
-	
-	
-	
+
+
+
 	<rule keyword="*DEFINE_COORDINATE_SYSTEM_TITLE">  
 		<nextLine/>
 		<parseRule>
@@ -484,6 +487,6 @@
 			<setPlane><variable name="Second"/></setPlane>
 		</objectFrame> 
 	</rule>
-	
-	
+
+
 </format_description>

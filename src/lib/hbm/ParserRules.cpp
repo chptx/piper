@@ -72,6 +72,16 @@ namespace piper {
 					map_var[varname].push_back( value);				
 			}
 
+			void vectorVar::delVar( const std::string varname) {
+				map<string, vector<VarBase*>>::iterator it=map_var.find( varname);
+				if (it != map_var.end()) {
+					parser::clear(it->second);
+					map_var.erase( it);
+					map_vartype.erase( varname);
+				}				
+			}
+
+
 			bool vectorVar::varExist( const std::string& key) const {
 				if (map_var.find( key) == map_var.end()) 
 					return false;
@@ -117,8 +127,8 @@ namespace piper {
 				method_input.clear();
 			}
 
-			std::vector<VarBase*> ParserInfo::methodInfo::getInput( const vectorVar& var) const{
-				std::vector<VarBase*> loc;
+			vector<VarBase*> ParserInfo::methodInfo::getInput( const vectorVar& var) const{
+				vector<VarBase*> loc;
 				if (input_type==Method::MethodInputType::Parsed)
 					// local variable for method input
 						loc = var.getVar( method_input);
@@ -260,6 +270,40 @@ namespace piper {
 					body->eval( p);
 			}
 
+			void forEach::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				if (element!=nullptr) {
+					m_varfor = element->FirstChildElement("variable")->Attribute("name");
+					m_variter = element->FirstChildElement("variableAssign")->Attribute("name");
+					element=element->FirstChildElement("body");
+					if(element==nullptr) {
+						cerr << "[FAILED] Definition of parsing rules: " << endl;
+						cerr<< "missing body in a conditional action" << endl;
+						return;
+					}
+					body = p->facTerm.Create( element->Name());
+					body->parseXml( element, p);
+				}
+			}
+
+			forEach::~forEach() {
+				if (body!=nullptr) {
+					body->clear();
+					delete body;
+				}
+			}
+
+
+			void forEach::eval( ParserInfo* p) {
+				vector<string> loc=p->localvar.getVar(m_varfor).back()->get<string>();
+				for (int n=0; n<loc.size(); n++) {
+					Var<string>* curvar = new Var<string>();
+					curvar->setValue( loc[n]);
+					p->localvar.setVar( m_variter, curvar, p->localvar.getVarType(m_varfor));
+					body->eval( p);
+					p->localvar.delVar( m_variter);
+				}
+			}				
+				
 			template< typename T>
 			map<string,T*> Factory<T>::m_map= map<string,T*>();
 
@@ -333,6 +377,7 @@ namespace piper {
 				Factory<Term>::Register("find", new find) ;
 				Factory<Term>::Register("equal", new equal) ;
 				Factory<Term>::Register("body", new body) ;
+				Factory<Term>::Register("forEach", new forEach) ;
 
 				//parse action
 				Factory<Term>::Register("nextLine", new nextLine) ;
@@ -341,6 +386,13 @@ namespace piper {
 				Factory<Term>::Register("parse", new parse) ;
 				Factory<Term>::Register("variableAssign", new variableAssign) ;
 				Factory<Term>::Register("variable", new variable) ;
+
+				//utility
+				Factory<Term>::Register("generateId", new generateId) ;
+				Factory<Term>::Register("append", new append) ;
+				Factory<Term>::Register("assign", new assign) ;
+
+
 				//object 
 				Factory<Term>::Register("objectModelFile", new objectModelFile) ;
 				Factory<Term>::Register("objectNode", new objectNode) ;
@@ -469,7 +521,7 @@ namespace piper {
 					keywordlist.insert(meshcomp[MESHCOMP::componentGElement2D].begin(), meshcomp[MESHCOMP::componentGElement2D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentGElement3D].begin(), meshcomp[MESHCOMP::componentGElement3D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentGGroup].begin(), meshcomp[MESHCOMP::componentGGroup].end()); 
-					keywordlist.insert(meshcomp[MESHCOMP::componentFrame].begin(), meshcomp[MESHCOMP::componentFrame].end()); 
+					//keywordlist.insert(meshcomp[MESHCOMP::componentFrame].begin(), meshcomp[MESHCOMP::componentFrame].end()); 
 					//keywordlist.insert(meshcomp[MESHCOMP::componentJoint].begin(), meshcomp[MESHCOMP::componentJoint].end()); 
 				}
 
@@ -564,6 +616,50 @@ namespace piper {
 			}
 
 
+			void generateId::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				m_start=element->FirstChildElement("start")->FirstChildElement("variable")->Attribute("name");
+				m_end=element->FirstChildElement("end")->FirstChildElement("variable")->Attribute("name");
+				m_var=element->FirstChildElement("variableAssign")->Attribute("name");
+			}
+
+				
+			void generateId::eval( ParserInfo* p) {
+				vector<VarBase*> start = p->localvar.getVar(m_start);
+				vector<VarBase*> end = p->localvar.getVar(m_end);
+				Id idstart= start[start.size()-1]->get<Id>(0);
+				Id idend= end[end.size()-1]->get<Id>(0);
+				Var<Id>* curvar = new Var<Id>();
+				for(size_t n=idstart; n<=idend; n++) {
+					curvar->setValue( n);
+				}
+				p->localvar.setVar( m_var, curvar, vectorVar::VarType::UIpos);
+			}
+
+			void append::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				m_value=element->Attribute("value");
+				m_var=element->FirstChildElement("variable")->Attribute("name");
+				if (element->FirstChildElement("variableAssign"))
+					m_varassign=element->FirstChildElement("variableAssign")->Attribute("name");
+				else
+					m_varassign=m_var;
+			}
+
+			void append::eval( ParserInfo* p) {
+				string tmp=p->localvar.getVar(m_var).back()->get<string>(0) + m_value;
+				Var<string>* curvar = new Var<string>();
+				curvar->setValue( tmp);
+				p->localvar.setVar( m_varassign, curvar, vectorVar::VarType::C);
+			}
+
+			void assign::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				m_var=element->FirstChildElement("variable")->Attribute("name");
+				m_varassign=element->FirstChildElement("variableAssign")->Attribute("name");
+			}
+
+			void assign::eval( ParserInfo* p) {
+				p->localvar.setVar( m_varassign, p->localvar.getVar(m_var).back()->clone(), p->localvar.getVarType(m_var));
+			}
+
 			parse::Type parse::getTypefromStr( const string& typestr) {
 				if (typestr=="UIpos")
 					return Type::UIpos;
@@ -572,8 +668,8 @@ namespace piper {
 				if (typestr=="F")
 					return Type::F;
 				if (typestr=="C")
-					return Type::C;
-				return Type::UNDEF;
+						return Type::C;
+					return Type::UNDEF;
 			}
 
 			void parse::parseXml(  tinyxml2::XMLElement* element, ParserInfo* p) {
@@ -582,13 +678,20 @@ namespace piper {
 				m_offset = element->IntAttribute("offset");
 				m_repeat = element->IntAttribute("repeat");
 				m_sep = element->Attribute("separator");
+				if (element->Attribute("offsetrepeat"))
+					m_offrepeat = element->IntAttribute("offsetrepeat");
+				else {
+					if (m_length!=0)
+						m_offrepeat = 0;
+					else
+						m_offrepeat=1;
+				}
 				m_var = element->FirstChildElement("variableAssign")-> Attribute("name");
 			}
 
 
 			void parse::eval(  ParserInfo* p) {
 				// parse action
-				stringstream ss(p->strtoparse);
 				string sep="none";
 				if (m_sep !="none")
 					sep = m_sep;
@@ -598,11 +701,17 @@ namespace piper {
 					else if (m_length==0)
 						cerr << " Definition of separator is required to parse keyword :" << p->curkw << "  !" << endl;
 				}
-				if (sep=="ws")
+				if (sep=="ws") {
+					// replace tabulation by white space in cur string to parse
+					std::replace( p->strtoparse.begin(), p->strtoparse.end(), '\t', ' ');
 					sep =' ';
+				}
+				stringstream ss(p->strtoparse);
+				if (m_var=="GroupTypeContent")
+					int stop=1;
 				if (m_type==Type::UIpos) {
 					Var<unsigned int>* curvar = new Var<unsigned int>();
-					catchValue(ss, curvar, m_offset, m_length, sep, m_repeat);
+					catchValue(ss, curvar, m_offset, m_length, sep, m_repeat, m_offrepeat);
 					//keep only value > 0
 					Var<unsigned int>* curvarok = new Var<unsigned int>();
 					for(size_t n=0; n<curvar->size(); n++) {
@@ -614,17 +723,17 @@ namespace piper {
 				}
 				else if (m_type==Type::UI) {
 					Var<unsigned int>* curvar = new Var<unsigned int>();
-					catchValue(ss, curvar, m_offset, m_length, sep, m_repeat);
+					catchValue(ss, curvar, m_offset, m_length, sep, m_repeat, m_offrepeat);
 					p->localvar.setVar( m_var, curvar, vectorVar::VarType::UI);
 				}
 				else if (m_type==Type::F) {
 					Var<double>* curvar = new Var<double>();
-					catchValue(ss, curvar, m_offset, m_length, sep, m_repeat);
+					catchValue(ss, curvar, m_offset, m_length, sep, m_repeat, m_offrepeat);
 					p->localvar.setVar( m_var, curvar, vectorVar::VarType::F);
 				}
 				else if (m_type==Type::C) {
 					Var<string>* curvar = new Var<string>();
-					catchValue(ss, curvar, m_offset, m_length, sep, m_repeat);
+					catchValue(ss, curvar, m_offset, m_length, sep, m_repeat, m_offrepeat);
 					p->localvar.setVar( m_var, curvar, vectorVar::VarType::C);
 				}					
 			}
@@ -644,7 +753,7 @@ namespace piper {
 
 			void variable::eval( ParserInfo* p) {
 				std::vector<VarBase*> loc=p->localvar.getVar( m_var);
-				p->strtoparse = loc[0]->get<string>(0); ;
+				p->strtoparse = loc[loc.size()-1]->get<string>(0); ;
 			}
 
 			void objectModelFile::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {

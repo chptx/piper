@@ -71,6 +71,7 @@ namespace piper {
 				std::vector<VarBase*> getVar( const std::string varname) const;
 				VarType getVarType( const std::string varname) const;
 				void setVar( const std::string varname, VarBase* value, VarType type);
+				void delVar( const std::string varname);
 				bool varExist( const std::string& key) const;
 				void clear();
 			private:
@@ -198,6 +199,19 @@ namespace piper {
 			};
 
 
+			class forEach: public Term {
+			public:
+				forEach(): body(nullptr)  {}
+				~forEach();
+				Term* Clone() const {return new forEach(*this);};
+				void eval( ParserInfo* p);
+				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+			protected:
+				Term* body;
+				std::string m_varfor;
+				std::string m_variter;
+			};
+
 
 			class formatInformation: public Term {
 			public:
@@ -272,6 +286,39 @@ namespace piper {
 				void eval( ParserInfo* p);
 			};
 
+
+			class generateId: public Term {
+			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new generateId(*this);};
+				void eval( ParserInfo* p);
+			protected:
+				std::string m_start;
+				std::string m_end;
+				std::string m_var;
+			};
+			
+			class append: public Term {
+			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new append(*this);};
+				void eval( ParserInfo* p);
+			protected:
+				std::string m_value;
+				std::string m_varassign;
+				std::string m_var;
+			};
+
+			class assign: public Term {
+			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new assign(*this);};
+				void eval( ParserInfo* p);
+			protected:
+				std::string m_varassign;
+				std::string m_var;
+			};
+
 			class parse: public Term {
 			public:
 				enum Type{UNDEF, UIpos, UI, F, C};
@@ -286,6 +333,7 @@ namespace piper {
 				int m_length;
 				int m_offset;
 				int m_repeat;
+				int m_offrepeat;
 				std::string m_sep;
 				std::string m_var;
 				Type getTypefromStr( const std::string& typestr);
@@ -540,14 +588,14 @@ namespace piper {
 			};
 
 			template<class T>
-			void catchValue( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const std::string& sep, const unsigned int& repeat);
+			void catchValue( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const std::string& sep, const unsigned int& repeat, const unsigned int& offrepeat);
 
 
 			template<class T>
-			void catchParameterValueinLineFixeFormat( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const unsigned int& repeat);
+			void catchParameterValueinLineFixeFormat( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const unsigned int& repeat, const unsigned int& offrepeat);
 
 			template<class T>
-			void catchParameterValueinLineSeparatorFormat(std::stringstream& ss, Var<T>* var, const unsigned  int& offset,const std::string& sep, const unsigned int& repeat);
+			void catchParameterValueinLineSeparatorFormat(std::stringstream& ss, Var<T>* var, const unsigned  int& offset,const std::string& sep, const unsigned int& repeat, const unsigned int& offrepeat);
 
 
 
