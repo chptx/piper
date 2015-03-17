@@ -19,13 +19,13 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     QQmlApplicationEngine engine;
 
+    Context::instance().logStream() << INFO << QStringLiteral("Piper application started") << lendl;
+
     // register modules
     qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
 
     engine.rootContext()->setContextProperty("context", &Context::instance());
     engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
-
-    Context::instance().logStream() << INFO << QStringLiteral("Piper application started") << lendl;
 
     return app.exec();
 }
