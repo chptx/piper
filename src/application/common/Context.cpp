@@ -21,6 +21,7 @@ Context::Context()
     , m_modelFile()
     , m_model()
     , m_logMessage()
+    , m_logStream(&m_logMessage, QIODevice::Append)
 {
     connect(&m_modelOperationWatcher, SIGNAL(started()),
             SLOT(onModelOperationStarted()));
@@ -42,17 +43,6 @@ QStringList Context::availableSourceFormat() const
     for (size_t i=1; i<(size_t)hbm::FE_FORMAT::SIZE; ++i) // remove UNDEFINED
         formats << QString::fromStdString(hbm::FE_FORMAT_str[i]);
     return formats;
-}
-
-void Context::sendMessageToLog(QString const& message)
-{
-    m_logMessage.append(message);
-    emit logMessageChanged();
-}
-
-void Context::sendMessageToLog(std::string const& message)
-{
-    sendMessageToLog(QString::fromStdString(message));
 }
 
 void Context::clearLog()

@@ -3,6 +3,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 
+#include <common/message.h>
 #include <common/Context.h>
 
 #include <module/check/Check.h>
@@ -24,7 +25,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("context", &Context::instance());
     engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 
-    Context::instance().sendMessageToLog(QStringLiteral("Piper application started"));
+    Context::instance().logStream() << INFO << QStringLiteral("Piper application started") << lendl;
 
     return app.exec();
 }

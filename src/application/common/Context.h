@@ -5,6 +5,7 @@
 #include <QList>
 #include <QUrl>
 #include <QStringList>
+#include <QTextStream>
 
 #include <QFutureWatcher>
 
@@ -37,14 +38,13 @@ public:
     hbm::HumanBodyModel& model();
 
     QString const& logMessage() const {return m_logMessage;}
+    QTextStream& logStream() {return m_logStream;}
 
 public slots:
     void newModel(const QList<QUrl>& rulesAndModelFile);
     void openModel(const QUrl& modelFile);
     void saveModel(const QUrl& modelFile);
 
-    void sendMessageToLog(QString const& message);
-    void sendMessageToLog(std::string const& message);
     void clearLog();
 
 signals:
@@ -66,6 +66,7 @@ private:
     hbm::HumanBodyModel m_model;
 
     QString m_logMessage;
+    QTextStream m_logStream;
 
 private slots:
 
