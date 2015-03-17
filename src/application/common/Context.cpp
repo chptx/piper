@@ -21,6 +21,8 @@ Context::Context()
     : m_isBusy(false)
     , m_modelFile()
     , m_model()
+    , m_logMessage()
+    , m_logStream(&m_logMessage, QIODevice::Append)
 {
     connect(&m_modelOperationWatcher, SIGNAL(started()),
             SLOT(onModelOperationStarted()));
@@ -42,6 +44,13 @@ QStringList Context::availableSourceFormat() const
     for (size_t i=1; i<(size_t)hbm::FE_FORMAT::SIZE; ++i) // remove UNDEFINED
         formats << QString::fromStdString(hbm::FE_FORMAT_str[i]);
     return formats;
+}
+
+
+void Context::clearLog()
+{
+    m_logMessage.clear();
+    emit logMessageChanged();
 }
 
 void Context::newModel(const QList<QUrl>& rulesAndSourceModelFile)

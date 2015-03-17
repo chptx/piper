@@ -20,6 +20,12 @@ ApplicationWindow {
             background: null
         }
 
+    // sofa scene
+    Scene {
+        id: sofaScene
+        asynchronous: true
+    }
+
     Component.onCompleted: {
         context.modelFileChanged.connect(recentModels.onModelOpened)
         checkAction.trigger()
@@ -251,16 +257,21 @@ ApplicationWindow {
         Rectangle {
             clip: true
             color: "lightgrey"
-            Layout.preferredWidth: 150
+            Layout.minimumWidth: 130
             Layout.fillHeight: true
-            Column {
-                id: moduleButtons
+            ColumnLayout {
+                id: leftPanel
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
                 GroupBox {
                     width: parent.width
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
                     title:qsTr("Module")
-//                    Layout.alignment: Qt.AlignTop
+
                     ColumnLayout {
                         anchors.fill: parent
                         Button {
@@ -288,23 +299,50 @@ ApplicationWindow {
                         }
                     }
                 }
+                Button {
+                    anchors.bottom: leftPanel.bottom
+                    anchors.right: leftPanel.right
+                    text: "Log Panel"
+                    tooltip: "show/hide log panel"
+                    checkable: true
+                    checked: logMessage.visible
+                    onClicked: {
+                        logMessage.visible = !logMessage.visible;
+                    }
+                }
             }
         }
-        // sofa scene
-        Scene {
-            id: sofaScene
-            asynchronous: true
-        }
-        Loader {
-            id: moduleLoader
-            asynchronous: false
+        SplitView {
             Layout.fillHeight: true
             Layout.fillWidth: true
-            onStatusChanged: {
-                if (status === Loader.Null) console.log('moduleLoader: Null')
-                if (status === Loader.Loading) console.log('moduleLoader: Loading')
-                if (status === Loader.Ready) console.log('moduleLoader: Ready')
-                if (status === Loader.Error) console.log('moduleLoader: Error')
+            orientation: Qt.Vertical
+            Loader {
+                id: moduleLoader
+                asynchronous: false
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+                onStatusChanged: {
+                    if (status === Loader.Null) console.log('moduleLoader: Null')
+                    if (status === Loader.Loading) console.log('moduleLoader: Loading')
+                    if (status === Loader.Ready) console.log('moduleLoader: Ready')
+                    if (status === Loader.Error) console.log('moduleLoader: Error')
+                }
+            }
+            TextArea {
+                id: logMessage
+                Layout.fillWidth: true
+                Layout.minimumHeight: 100
+                textFormat: TextEdit.RichText
+                readOnly: true
+                text: context.logMessage
+                Button {
+                    text: "clear"
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    onClicked: {
+                        context.clearLog();
+                    }
+                }
             }
         }
     }
