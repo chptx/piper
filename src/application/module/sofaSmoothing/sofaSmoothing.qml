@@ -55,7 +55,7 @@ Item {
                     value: 1
                     onEditingFinished: {
                         sofaScene.setDataValue("@/smoother/smoother.nb_iterations", value);
-                        sofaScene.reinitComponent("@/smoother/smoother")
+                        sofaScene.reinitComponent("@/smoother/smoother");
                     }
                 }
             }
@@ -64,7 +64,7 @@ Item {
                 Layout.alignment: Qt.AlignRight
                 text: "Apply"
                 onClicked: {
-                    // sofaScene
+                    sofaScene.sendGUIEvent("","PiperExport","");
                 }
             }
         }
