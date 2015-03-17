@@ -441,9 +441,9 @@ namespace piper {
 
 
 				while (p.getnextkeyword()) {
-					//cout << p.curkw << endl;
-					//if (p.curkw=="*DEFINE_COORDINATE_SYSTEM_TITLE")
-					//	int toto=1;
+					cout << p.curkw << endl;
+					if (p.curkw=="*DEFINE_COORDINATE_SYSTEM_TITLE")
+						int toto=1;
 					p.keywordrules[p.curkw]->eval( &p);
 				}
 
@@ -521,7 +521,7 @@ namespace piper {
 					keywordlist.insert(meshcomp[MESHCOMP::componentGElement2D].begin(), meshcomp[MESHCOMP::componentGElement2D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentGElement3D].begin(), meshcomp[MESHCOMP::componentGElement3D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentGGroup].begin(), meshcomp[MESHCOMP::componentGGroup].end()); 
-					//keywordlist.insert(meshcomp[MESHCOMP::componentFrame].begin(), meshcomp[MESHCOMP::componentFrame].end()); 
+					keywordlist.insert(meshcomp[MESHCOMP::componentFrame].begin(), meshcomp[MESHCOMP::componentFrame].end()); 
 					//keywordlist.insert(meshcomp[MESHCOMP::componentJoint].begin(), meshcomp[MESHCOMP::componentJoint].end()); 
 				}
 
@@ -562,9 +562,12 @@ namespace piper {
 				element=element->FirstChildElement();
 				set<string>  setkw;
 				while(element!=nullptr) {
-					parseNames(setkw, element);
-					p->meshcomp[p->m_mapCompstr[element->Name()]] = setkw;
-					setkw.clear();
+					string cur=element->Name();
+					if (cur!="elementOrdering") {
+						parseNames(setkw, element);
+						p->meshcomp[p->m_mapCompstr[element->Name()]] = setkw;
+						setkw.clear();
+					}
 					element = element->NextSiblingElement();
 				}
 			}

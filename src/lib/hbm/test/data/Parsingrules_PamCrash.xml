@@ -201,7 +201,7 @@
 		</doIf>
 		<doIf>
 			<condition>
-				<equal value="ELE"><variable name="GroupTypeContent"/></equal>
+				<equal value="ELE"><variable name="GroupTypeContenttoAdd"/></equal>
 			</condition>
 			<body>
 				<append value="_Element1D">
@@ -211,6 +211,41 @@
 				<objectGroup type="Element1D"> 
 					<setId><variable name="GroupName_tmp"/></setId>
 					<setName><variable name="GroupName_tmp"/></setName>		
+					<addInGroup><variable name="ContentToAdd"/></addInGroup>	
+				</objectGroup> 
+				<append value="_Element2D">
+					<variable name="GroupName"/>	
+					<variableAssign name="GroupName_tmp"/>							
+				</append>						
+				<objectGroup type="Element2D"> 
+					<setId><variable name="GroupName_tmp"/></setId>
+					<setName><variable name="GroupName_tmp"/></setName>		
+					<addInGroup><variable name="ContentToAdd"/></addInGroup>	
+				</objectGroup>
+				<append value="_Element3D">
+					<variable name="GroupName"/>	
+					<variableAssign name="GroupName_tmp"/>							
+				</append>						
+				<objectGroup type="Element3D"> 
+					<setId><variable name="GroupName_tmp"/></setId>
+					<setName><variable name="GroupName_tmp"/></setName>		
+					<addInGroup><variable name="ContentToAdd"/></addInGroup>	
+				</objectGroup>
+			</body>
+		</doIf>
+		<doIf>
+			<condition>
+				<equal value="PART"><variable name="GroupTypeContenttoAdd"/></equal>
+			</condition>
+			<body>
+				<append value="_Group">
+					<variable name="GroupName"/>	
+					<variableAssign name="GroupName_tmp"/>							
+				</append>						
+				<objectGroup type="Group"> 
+					<setId><variable name="GroupName_tmp"/></setId>
+					<setName><variable name="GroupName_tmp"/></setName>	
+					<sourceId>BEAM SPRING SHELL SOLID</sourceId>
 					<addInGroup><variable name="ContentToAdd"/></addInGroup>	
 				</objectGroup> 
 			</body>
