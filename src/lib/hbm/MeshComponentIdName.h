@@ -25,7 +25,7 @@ namespace piper {
 			//}
 			// ------------- uitilities  --------------
 			void setName( const std::string& name) {m_name=name;};
-			std::string& getName() const {return m_name;};
+			const std::string& getName() const {return m_name;};
 		protected:
 			std::string m_name;
 

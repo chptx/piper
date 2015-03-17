@@ -33,19 +33,25 @@ link_directories(${SOFA_BUILD}/lib ${SOFA_BUILD}/extlibs/newmat ) #${SOFA_BUILD}
 include_directories(${SOFA_SRC}/framework ${SOFA_SRC}/modules ${SOFA_SRC}/applications)
 
 set(SOFA_LIBRARIES 
-	SofaGuiCommon 
-	SofaHelper)
+    SofaGuiCommon
+    SofaHelper)
 
 set(CMAKE_AUTOMOC ON)
 
 add_subdirectory(common)
 
 set(HEADER_FILES
+    common/message.h
+    common/Context.h
+    common/XMLValidationProcess.h
     module/check/Check.h
 )
 
 set(SOURCE_FILES
     main.cpp
+    common/message.cpp
+    common/Context.cpp
+    common/XMLValidationProcess.cpp
     module/check/Check.cpp
 )
 
@@ -110,8 +116,8 @@ if(MSVC)
     set(SOFA_LIBRARIES ${temp_SOFA_LIBRARIES})
 else(MSVC)
 	foreach( sofa_lib_i ${SOFA_LIBRARIES})
-		if( EXISTS ${SOFA_BUILD}/bin/${sofa_lib_i}${CMAKE_SHARED_LIBRARY_SUFFIX})
-			LIST(APPEND SOFA_DYNAMIC_LIBRARIES_FULLPATH ${SOFA_BUILD}/bin/${sofa_lib_i}${CMAKE_SHARED_LIBRARY_SUFFIX})
+        if( EXISTS ${SOFA_BUILD}/lib/${sofa_lib_i}${CMAKE_SHARED_LIBRARY_SUFFIX})
+            LIST(APPEND SOFA_DYNAMIC_LIBRARIES_FULLPATH ${SOFA_BUILD}/lib/${sofa_lib_i}${CMAKE_SHARED_LIBRARY_SUFFIX})
 		endif()
 	endforeach()
 endif(MSVC)
@@ -126,8 +132,8 @@ if(MSVC)
 	endforeach()
 else(MSVC)
 	foreach( sofa_plugin_i ${SOFA_REQ_PLUGINS})
-		if( EXISTS ${SOFA_BUILD}/bin/${sofa_plugin_i}${CMAKE_SHARED_LIBRARY_SUFFIX})
-			LIST(APPEND SOFA_PLUGINS_FULLPATH ${SOFA_BUILD}/bin/${sofa_plugin_i}${CMAKE_SHARED_LIBRARY_SUFFIX})
+        if( EXISTS ${SOFA_BUILD}/lib/${sofa_plugin_i}${CMAKE_SHARED_LIBRARY_SUFFIX})
+            LIST(APPEND SOFA_PLUGINS_FULLPATH ${SOFA_BUILD}/lib/${sofa_plugin_i}${CMAKE_SHARED_LIBRARY_SUFFIX})
 		endif()
 	endforeach()
 endif(MSVC)

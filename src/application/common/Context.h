@@ -15,6 +15,7 @@
 #include <QList>
 #include <QUrl>
 #include <QStringList>
+#include <QTextStream>
 
 #include <QFutureWatcher>
 
@@ -32,6 +33,7 @@ class PIPERCOMMON_EXPORT Context : public QObject
     Q_PROPERTY(bool isBusy READ isBusy NOTIFY isBusyChanged)
     Q_PROPERTY(QStringList availableSourceFormat READ availableSourceFormat)
     Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
+    Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
 
 public:
     /// @return the unique context
@@ -49,15 +51,21 @@ public:
     void openModel(std::string const& modelFile);
     void saveModel(std::string const& modelFile);
 
+    QString const& logMessage() const {return m_logMessage;}
+    QTextStream& logStream() {return m_logStream;}
+
 public slots:
     void newModel(const QList<QUrl>& rulesAndSourceModelFile);
     void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
     void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
 
+    void clearLog();
+
 signals:
     void isBusyChanged();
     void modelFileChanged();
     void modelChanged();
+    void logMessageChanged();
 
 private:
     // singleton design pattern
@@ -70,6 +78,9 @@ private:
     bool m_isBusy; ///< Is the application busy ? to notify the GUI
     QUrl m_modelFile; ///< current model
     hbm::HumanBodyModel m_model;
+
+    QString m_logMessage;
+    QTextStream m_logStream;
 
 private slots:
 
