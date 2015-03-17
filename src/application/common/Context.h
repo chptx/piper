@@ -22,6 +22,7 @@ class Context : public QObject
     Q_PROPERTY(bool isBusy READ isBusy NOTIFY isBusyChanged)
     Q_PROPERTY(QStringList availableSourceFormat READ availableSourceFormat)
     Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
+    Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
 
 public:
     /// @return the unique context
@@ -35,15 +36,22 @@ public:
 
     hbm::HumanBodyModel& model();
 
+    QString const& logMessage() const {return m_logMessage;}
+
 public slots:
     void newModel(const QList<QUrl>& rulesAndModelFile);
     void openModel(const QUrl& modelFile);
     void saveModel(const QUrl& modelFile);
 
+    void sendMessageToLog(QString const& message);
+    void sendMessageToLog(std::string const& message);
+    void clearLog();
+
 signals:
     void isBusyChanged();
     void modelFileChanged();
     void modelChanged();
+    void logMessageChanged();
 
 private:
     // singleton design pattern
@@ -56,6 +64,8 @@ private:
     bool m_isBusy; ///< Is the application busy ? to notify the GUI
     QUrl m_modelFile; ///< current model
     hbm::HumanBodyModel m_model;
+
+    QString m_logMessage;
 
 private slots:
 

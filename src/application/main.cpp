@@ -24,5 +24,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("context", &Context::instance());
     engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 
+    Context::instance().sendMessageToLog(QStringLiteral("Piper application started"));
+
     return app.exec();
 }

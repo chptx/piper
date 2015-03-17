@@ -194,11 +194,15 @@ ApplicationWindow {
     }
 
     RowLayout {
-        enabled: !context.isBusy
         anchors.fill: parent
+        enabled: !context.isBusy
         ColumnLayout {
-            anchors.fill: parent
+            id: leftPanel
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            Layout.minimumWidth: 100
             GroupBox {
+                anchors.top: parent.top
                 title:qsTr("Module")
                 ColumnLayout {
                     Button {
@@ -210,11 +214,43 @@ ApplicationWindow {
                     }
                 }
             }
+            Button {
+                anchors.bottom: leftPanel.bottom
+                anchors.right: leftPanel.right
+                text: "Log Panel"
+                tooltip: "show/hide log panel"
+                checkable: true
+                checked: logMessage.visible
+                onClicked: {
+                    logMessage.visible = !logMessage.visible;
+                }
+            }
         }
-        Loader {
-            id: moduleLoader
+        SplitView {
             Layout.fillHeight: true
             Layout.fillWidth: true
+            orientation: Qt.Vertical
+            Loader {
+                id: moduleLoader
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+            }
+            TextArea {
+                id: logMessage
+                Layout.fillWidth: true
+                Layout.minimumHeight: 100
+                textFormat: TextEdit.RichText
+                readOnly: true
+                text: context.logMessage
+                Button {
+                    text: "clear"
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    onClicked: {
+                        context.clearLog();
+                    }
+                }
+            }
         }
     }
 
