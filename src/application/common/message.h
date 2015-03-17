@@ -10,6 +10,8 @@ QTextStream& SUCCESS(QTextStream& out);
 
 QTextStream& INFO(QTextStream& out);
 
+QTextStream& DONE(QTextStream& out);
+
 QTextStream& FAILED(QTextStream& out);
 
 QTextStream& endl(QTextStream& out);
