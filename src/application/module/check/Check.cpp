@@ -8,32 +8,13 @@
 
 #include <tinyxml/tinyxml2.h>
 
+#include "common/message.h"
 #include "common/Context.h"
 #include "common/XMLValidationProcess.h"
 
 namespace piper {
 
 using namespace hbm;
-
-QTextStream& SUCCESS(QTextStream& out)
-{
-    return out << "<font color=\"green\">[SUCCESS]</font> ";
-}
-
-QTextStream& INFO(QTextStream& out)
-{
-    return out << "<font color=\"blue\">[INFO]</font> ";
-}
-
-QTextStream& FAILED(QTextStream& out)
-{
-    return out << "<font color=\"red\">[FAILED]</font> ";
-}
-
-QTextStream& endl(QTextStream& out)
-{
-    return out << "<br/>";
-}
 
 Check::Check()
 {
