@@ -11,6 +11,7 @@
 #include <common/BatchEngine.h>
 
 #include <module/check/Check.h>
+#include <module/sofaDisplay/SofaDisplay.h>
 #include "pathHelper.h"
 
 using namespace piper;
@@ -85,8 +86,12 @@ int main(int argc, char *argv[])
 
         // register modules
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
+        qmlRegisterType<piper::SofaDisplay>("piper.SofaDisplay",1,0,"SofaDisplay");
+
 
         engine.rootContext()->setContextProperty("context", &Context::instance());
+         
+
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
         return app.exec(); // FIX strange bug: main window does not show up
     }

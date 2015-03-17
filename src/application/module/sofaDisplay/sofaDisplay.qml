@@ -7,7 +7,13 @@ import SofaBasics 1.0
 import SofaTools 1.0
 import SofaWidgets 1.0
 
+import piper.SofaDisplay 1.0
+
 Item {
+
+ SofaDisplay {
+        id: mySofaDisplay
+    }
 
     layer.enabled: true
 
@@ -37,8 +43,13 @@ Item {
                 Layout.alignment: Qt.AlignRight
                 text: "Apply"
                 onClicked: {
-                    sofaScene.viewAll()
-					root.viewAll()
+					console.log(mySofaDisplay.test(sofaScene))
+                    //console.log(sofaScene.dumpGraph())
+					//console.log(sofaScene.onDataValue("@/smoother/smoother.activated"))
+					//console.log(sofaScene.onDataValue("@/smoother.activated"))
+					//sofaScene.setDataValue("@/smoother.activated", false);
+					//console.log(sofaScene.onDataValue("@/smoother/smoother.nb_iterations"))
+					
                 }
             }
         

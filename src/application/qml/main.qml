@@ -181,7 +181,7 @@ ApplicationWindow {
             text: qsTr("Sofa Display")
             tooltip: qsTr("Sofa Display")
             onTriggered: {
-                moduleLoader.setSource("qrc:///module/sofaDisplay/sofaDisplay.qml")
+                moduleLoader.setSource("qrc:///module/sofaDisplay/SofaDisplay.qml")
             }
         }
         Action {

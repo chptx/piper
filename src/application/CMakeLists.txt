@@ -42,19 +42,19 @@ add_subdirectory(common)
 
 set(HEADER_FILES
     module/check/Check.h
-    module/sofaDisplay/sofaDisplay.h
+    module/sofaDisplay/SofaDisplay.h
 )
 
 set(SOURCE_FILES
     main.cpp
     module/check/Check.cpp
-    module/sofaDisplay/sofaDisplay.cpp
+    module/sofaDisplay/SofaDisplay.cpp
 )
 
 set(QML_FILES
     qml/main.qml
     module/check/Check.qml
-    module/sofaDisplay/sofaDisplay.qml
+    module/sofaDisplay/SofaDisplay.qml
     module/sofaSmoothing/sofaSmoothing.qml
 )
 
