@@ -242,14 +242,6 @@ ApplicationWindow {
         }
     }
 
-    toolBar: ToolBar {
-        enabled: !context.isBusy
-        RowLayout {
-            ToolButton { action: openAction }
-            ToolButton { action: saveAction }
-//            ToolButton { action: debugAction }
-        }
-    }
     RowLayout {
         anchors.fill: parent
         spacing: 0
@@ -259,6 +251,11 @@ ApplicationWindow {
             color: "lightgrey"
             Layout.minimumWidth: 130
             Layout.fillHeight: true
+            GridLayout {
+                columns: 3
+                ToolButton { action: openAction }
+                ToolButton { action: saveAction }
+            }
             ColumnLayout {
                 id: leftPanel
                 anchors.top: parent.top
@@ -329,10 +326,12 @@ ApplicationWindow {
                 }
             }
             TextArea {
+                // TODO: scrollview should scroll to follow the content
                 id: logMessage
                 Layout.fillWidth: true
                 Layout.minimumHeight: 100
                 textFormat: TextEdit.RichText
+                frameVisible: true
                 readOnly: true
                 text: context.logMessage
                 Button {

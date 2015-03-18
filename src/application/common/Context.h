@@ -52,7 +52,19 @@ public:
     void saveModel(std::string const& modelFile);
 
     QString const& logMessage() const {return m_logMessage;}
+
+    /** Return the logging stream of the application.
+     * The log messages are sent to a dedicated log panel in the GUI.
+     * Rich text is supported.
+     * After you sent your messages to the stream, you must call Context::logMessageChanged(), or use piper::lendl line termination
+     * @see piper::lendl
+     */
     QTextStream& logStream() {return m_logStream;}
+
+    /** shortcut to get the log stream
+     * @see Context::logStream()
+     */
+    static QTextStream& log() {return instance().logStream();}
 
 public slots:
     void newModel(const QList<QUrl>& rulesAndSourceModelFile);

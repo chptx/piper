@@ -31,7 +31,7 @@ QString Check::info() const
 
 void Check::check()
 {
-    Context::instance().logStream() << INFO << QStringLiteral("Checking model...") << lendl;
+    Context::log() << START << QStringLiteral("Checking model...") << lendl;
     m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
     if (Context::instance().modelFile().isEmpty()) {
@@ -48,7 +48,7 @@ void Check::check()
         if (!xmllint.canBeStarted()) {
             out << FAILEDMSG << "Unable to run model file checker : " << xmllint.validationProgram() << endl;
             emit infoChanged();
-            Context::instance().logStream() << "DONE" << QStringLiteral("Model checked") << lendl;
+            Context::log() << FAILEDMSG << QStringLiteral("Model not checked") << lendl;
             return;
         }
         else {
@@ -60,7 +60,7 @@ void Check::check()
                 out << FAILEDMSG << "Check model file validity" << endl;
                 out << xmllint.readAllStandardOutput() << endl;
                 emit infoChanged();
-                Context::instance().logStream() << "DONE" << QStringLiteral("Model checked") << lendl;
+                Context::log() << DONE << QStringLiteral("Model checked") << lendl;
                 return;
             }
         }
@@ -73,7 +73,7 @@ void Check::check()
             if(model.GetErrorStr1()) out << model.GetErrorStr1() << endl;
             if(model.GetErrorStr2()) out << model.GetErrorStr2() << endl;
             emit infoChanged();
-            Context::instance().logStream() << "DONE" << QStringLiteral("Model checked") << lendl;
+            Context::log() << DONE << QStringLiteral("Model checked") << lendl;
             return;
         }
         else {
@@ -127,7 +127,7 @@ void Check::check()
         out << INFO << "No model" << endl;
 
     emit infoChanged();
-    Context::instance().logStream() << DONE << QStringLiteral("Model checked") << lendl;
+    Context::log() << DONE << QStringLiteral("Model checked") << lendl;
 }
 
 }
