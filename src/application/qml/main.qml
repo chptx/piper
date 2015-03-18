@@ -185,14 +185,6 @@ ApplicationWindow {
         }
     }
 
-    toolBar: ToolBar {
-        enabled: !context.isBusy
-        RowLayout {
-            ToolButton { action: openAction }
-            ToolButton { action: saveAction }
-        }
-    }
-
     RowLayout {
         anchors.fill: parent
         enabled: !context.isBusy
@@ -201,8 +193,12 @@ ApplicationWindow {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             Layout.minimumWidth: 100
+            GridLayout {
+                columns: 3
+                ToolButton { action: openAction }
+                ToolButton { action: saveAction }
+            }
             GroupBox {
-                anchors.top: parent.top
                 title:qsTr("Module")
                 ColumnLayout {
                     Button {
