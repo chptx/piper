@@ -153,7 +153,6 @@ namespace piper {
 				if (element!=nullptr) {
 					element=element->FirstChildElement();
 					while(element!=nullptr) {
-						cout << element->Name() << "!" << endl;
 						string toto = element->Name();
 						if (toto.compare("objectGroup")==0)
 							int toto=1;
@@ -430,7 +429,6 @@ namespace piper {
 
 
 			vector<string> Parser::parsefile(  FEModel* femodel, const string filename, OPTION option) {
-				cout << filename << endl;
 				vector<string> incfiles;
 				p.incfiles.clear();
 
@@ -450,9 +448,6 @@ namespace piper {
 
 
 				while (p.getnextkeyword()) {
-					cout << p.curkw << endl;
-					if (p.curkw=="*DEFINE_COORDINATE_SYSTEM_TITLE")
-						int toto=1;
 					p.keywordrules[p.curkw]->eval( &p);
 				}
 
@@ -1173,7 +1168,7 @@ namespace piper {
 					SId idgn;
 					for (set<Id>::const_iterator it=m_id.begin(); it!=m_id.end(); ++it)
 							idgn.insert( *it);
-					if (name=="Auto") {
+					if (name!="Auto") {
 						Landmark newlandmark( name, m_typelandmark, idgn);
 						metadata.addLandmark( newlandmark);
 					}
