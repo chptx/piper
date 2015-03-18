@@ -46,7 +46,7 @@ void Check::check()
         xmllint.setProcessChannelMode(QProcess::MergedChannels);
 
         if (!xmllint.canBeStarted()) {
-            out << FAILED << "Unable to run model file checker : " << xmllint.validationProgram() << endl;
+            out << FAILEDMSG << "Unable to run model file checker : " << xmllint.validationProgram() << endl;
             emit infoChanged();
             Context::instance().logStream() << "DONE" << QStringLiteral("Model checked") << lendl;
             return;
@@ -57,7 +57,7 @@ void Check::check()
     //            out << xmllint.readAllStandardOutput() << endl;
             }
             else {
-                out << FAILED << "Check model file validity" << endl;
+                out << FAILEDMSG << "Check model file validity" << endl;
                 out << xmllint.readAllStandardOutput() << endl;
                 emit infoChanged();
                 Context::instance().logStream() << "DONE" << QStringLiteral("Model checked") << lendl;
@@ -68,7 +68,7 @@ void Check::check()
         tinyxml2::XMLDocument model;
         model.LoadFile(modelFileInfo.absoluteFilePath().toStdString().c_str());
         if (model.Error()) {
-            out << FAILED << "Load model file" << endl;
+            out << FAILEDMSG << "Load model file" << endl;
            if(model.ErrorName()) out << model.ErrorName() << endl;
             if(model.GetErrorStr1()) out << model.GetErrorStr1() << endl;
             if(model.GetErrorStr2()) out << model.GetErrorStr2() << endl;
@@ -87,7 +87,7 @@ void Check::check()
             out << SUCCESS << "Source model [" << QString::fromStdString(format) << "]: " << source.filePath() << endl;
         }
         else
-            out << FAILED <<  "Source model: " << source.filePath() << " does not exist" << endl;
+            out << FAILEDMSG <<  "Source model: " << source.filePath() << " does not exist" << endl;
 
         // entities
         out << INFO << "Entities: ";
