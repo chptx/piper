@@ -96,9 +96,9 @@ void Context::newModel(std::string const& rulesFile, std::string const& sourceMo
     }
 }
 
-void Context::openModel(std::string const& m)
+void Context::openModel(std::string const& modelFile)
 {
-    m_modelFile=QUrl::fromLocalFile(QString::fromStdString(m));
+    m_modelFile=QUrl::fromLocalFile(QString::fromStdString(modelFile));
     Context::log() << START << "Open model: " << m_modelFile.path() << lendl;
     // validity check
     XMLValidationProcess xmllint(m_modelFile.toLocalFile());
@@ -114,9 +114,9 @@ void Context::openModel(std::string const& m)
     }
 
     if (BatchEngine::instance().isBatchMode())
-        model().read(m);
+        model().read(modelFile);
     else
-        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::read, m ) );
+        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::read, modelFile ) );
 }
 
 void Context::saveModel(std::string const& modelFile)
