@@ -573,7 +573,7 @@ namespace piper {
 					std::string  method_input;
 					Method::MethodInputType input_type;
 					void clear();
-					std::vector<VarBase*> getInput( const vectorVar& var) const;
+					std::vector<VarBase*> getInput( vectorVar& var) const;
 				};
 				methodInfo curobjmethod;
 				//std::string curobjmethod_input;
@@ -657,10 +657,10 @@ namespace piper {
 			static std::vector<Id> apply_setId( const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
 
 			template<typename PoliticMethod>
-			static void applyMethod( const std::vector<Id>& id, const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel);
+			static void applyMethod( const std::vector<Id>& id, const ParserInfo::methodInfo& methodinfo, vectorVar& localvar, FEModel* femodel);
 
 			template<typename PoliticMethod>
-			static void applyMethod( const  std::vector<Id>& id, const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, const std::set<std::string>& kwsource, FEModel* femodel);
+			static void applyMethod( const  std::vector<Id>& id, const ParserInfo::methodInfo& methodinfo, vectorVar& localvar, const std::set<std::string>& kwsource, FEModel* femodel);
 
 
 

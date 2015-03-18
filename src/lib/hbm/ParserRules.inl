@@ -133,7 +133,7 @@ namespace piper {
 
 
 			template< typename PoliticMethod>
-			void applyMethod( const  std::vector<Id>& id, const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel) { 
+			void applyMethod( const  std::vector<Id>& id, const ParserInfo::methodInfo& methodinfo, vectorVar& localvar, FEModel* femodel) { 
 				// local variable for method input
 				std::vector<VarBase*> loc = methodinfo.getInput( localvar);
 				// iterator on id
@@ -149,7 +149,7 @@ namespace piper {
 				
 			}
 			template< typename PoliticMethod>
-			void applyMethod( const  std::vector<Id>& id, const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, const std::set<std::string>& kwsource, FEModel* femodel) { 
+			void applyMethod( const  std::vector<Id>& id, const ParserInfo::methodInfo& methodinfo, vectorVar& localvar, const std::set<std::string>& kwsource, FEModel* femodel) { 
 				std::vector<VarBase*> loc = methodinfo.getInput( localvar);
 				// iterator on id
 				std::vector<Id>::const_iterator itid=id.begin();

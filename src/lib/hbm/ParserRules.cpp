@@ -127,16 +127,14 @@ namespace piper {
 				method_input.clear();
 			}
 
-			vector<VarBase*> ParserInfo::methodInfo::getInput( const vectorVar& var) const{
+			vector<VarBase*> ParserInfo::methodInfo::getInput( vectorVar& var) const{
 				vector<VarBase*> loc;
-				if (input_type==Method::MethodInputType::Parsed)
-					// local variable for method input
-						loc = var.getVar( method_input);
-				else {
+				if (input_type!=Method::MethodInputType::Parsed) {
 					Var<string>* curvar = new Var<string>( );
 					curvar->setValue( method_input);
-					loc.push_back( curvar);
+					var.setVar( method_input, curvar, vectorVar::VarType::C);
 				}
+				loc = var.getVar( method_input);
 				return loc;
 			}
 
