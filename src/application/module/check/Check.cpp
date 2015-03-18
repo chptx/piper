@@ -1,6 +1,7 @@
 #include "Check.h"
 
 #include <QDebug>
+#include <QString>
 #include <QTextStream>
 #include <QFileInfo>
 #include <QProcess>
@@ -8,32 +9,13 @@
 
 #include <tinyxml/tinyxml2.h>
 
+#include "common/message.h"
 #include "common/Context.h"
 #include "common/XMLValidationProcess.h"
 
 namespace piper {
 
 using namespace hbm;
-
-QTextStream& SUCCESS(QTextStream& out)
-{
-    return out << "<font color=\"green\">[SUCCESS]</font> ";
-}
-
-QTextStream& INFO(QTextStream& out)
-{
-    return out << "<font color=\"blue\">[INFO]</font> ";
-}
-
-QTextStream& FAILED(QTextStream& out)
-{
-    return out << "<font color=\"red\">[FAILED]</font> ";
-}
-
-QTextStream& endl(QTextStream& out)
-{
-    return out << "<br/>";
-}
 
 Check::Check()
 {
@@ -49,6 +31,7 @@ QString Check::info() const
 
 void Check::check()
 {
+    Context::instance().logStream() << INFO << QStringLiteral("Checking model...") << lendl;
     m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
     if (Context::instance().modelFile().isEmpty()) {
@@ -63,8 +46,9 @@ void Check::check()
         xmllint.setProcessChannelMode(QProcess::MergedChannels);
 
         if (!xmllint.canBeStarted()) {
-            out << FAILED << "Unable to run model file checker : " << xmllint.validationProgram() << endl;
+            out << FAILEDMSG << "Unable to run model file checker : " << xmllint.validationProgram() << endl;
             emit infoChanged();
+            Context::instance().logStream() << "DONE" << QStringLiteral("Model checked") << lendl;
             return;
         }
         else {
@@ -73,9 +57,10 @@ void Check::check()
     //            out << xmllint.readAllStandardOutput() << endl;
             }
             else {
-                out << FAILED << "Check model file validity" << endl;
+                out << FAILEDMSG << "Check model file validity" << endl;
                 out << xmllint.readAllStandardOutput() << endl;
                 emit infoChanged();
+                Context::instance().logStream() << "DONE" << QStringLiteral("Model checked") << lendl;
                 return;
             }
         }
@@ -83,11 +68,12 @@ void Check::check()
         tinyxml2::XMLDocument model;
         model.LoadFile(modelFileInfo.absoluteFilePath().toStdString().c_str());
         if (model.Error()) {
-            out << FAILED << "Load model file" << endl;
+            out << FAILEDMSG << "Load model file" << endl;
            if(model.ErrorName()) out << model.ErrorName() << endl;
             if(model.GetErrorStr1()) out << model.GetErrorStr1() << endl;
             if(model.GetErrorStr2()) out << model.GetErrorStr2() << endl;
             emit infoChanged();
+            Context::instance().logStream() << "DONE" << QStringLiteral("Model checked") << lendl;
             return;
         }
         else {
@@ -101,7 +87,7 @@ void Check::check()
             out << SUCCESS << "Source model [" << QString::fromStdString(format) << "]: " << source.filePath() << endl;
         }
         else
-            out << FAILED <<  "Source model: " << source.filePath() << " does not exist" << endl;
+            out << FAILEDMSG <<  "Source model: " << source.filePath() << " does not exist" << endl;
 
         // entities
         out << INFO << "Entities: ";
@@ -141,6 +127,7 @@ void Check::check()
         out << INFO << "No model" << endl;
 
     emit infoChanged();
+    Context::instance().logStream() << DONE << QStringLiteral("Model checked") << lendl;
 }
 
 }

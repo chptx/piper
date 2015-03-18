@@ -232,18 +232,21 @@ TEST(parse,FEModel_test) {
 	EXPECT_EQ(3, m.getNbElement3D());
 	EXPECT_EQ(4, m.getNbElement2D());
 	EXPECT_EQ(2, m.getNbElement1D());
-
-
-	boost::filesystem::path tmp02 = boost::filesystem::temp_directory_path();
-	tmp02 /= "model_01_check.vtu";
-	piper::hbm::FEModel mm;
-	mm.readModel(tmp01.string());
-	mm.writeModel(tmp02.string()); //thomasL: not sure about what is tested here
-
-	EXPECT_EQ(32, mm.getNbNode());
-	EXPECT_EQ(3, mm.getNbElement3D());
-	EXPECT_EQ(4, mm.getNbElement2D());
-	EXPECT_EQ(2, mm.getNbElement1D());
+	EXPECT_EQ(3, m.getNbGroupElements3D());
+	EXPECT_EQ(1, m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[0])->size());
+	EXPECT_EQ(2, m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[1])->size());
+	EXPECT_EQ(2, m.getNbGroupElements2D());
+	EXPECT_EQ(4, m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D().listId()[0])->size());
+	EXPECT_EQ(3, m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D().listId()[1])->size());
+	EXPECT_EQ(3, m.getNbGroupElements1D());
+	EXPECT_EQ(1, m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D().listId()[0])->size());
+	EXPECT_EQ(1, m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D().listId()[1])->size());
+	EXPECT_EQ(3, m.getNbGroupGroups());
+	EXPECT_EQ(3, m.get<piper::hbm::GroupGroups>( m.getGroupGroups().listId()[0])->size());
+	EXPECT_EQ(1, m.get<piper::hbm::GroupGroups>( m.getGroupGroups().listId()[1])->size());
+	EXPECT_EQ(4, m.getNbGroupNode());
+	EXPECT_EQ(8, m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[0])->size());
+	EXPECT_EQ(10, m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[3])->size());
 
 }
 

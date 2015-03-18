@@ -7,6 +7,7 @@
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/gui/BaseGUI.h>
 
+#include <common/message.h>
 #include <common/Context.h>
 #include <common/BatchEngine.h>
 
@@ -84,13 +85,13 @@ int main(int argc, char *argv[])
         engine.addImportPath("qrc:/");
         engine.addImportPath(QCoreApplication::applicationDirPath() + "/../lib/sofa/qml");
 
+
         // register modules
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
         qmlRegisterType<piper::SofaDisplay>("piper.SofaDisplay",1,0,"SofaDisplay");
 
-
-        engine.rootContext()->setContextProperty("context", &Context::instance());
-         
+        Context::instance().logStream() << INFO << QStringLiteral("Piper application started") << lendl;
+         engine.rootContext()->setContextProperty("context", &Context::instance());
 
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
         return app.exec(); // FIX strange bug: main window does not show up

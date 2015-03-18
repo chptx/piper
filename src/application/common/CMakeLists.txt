@@ -23,7 +23,11 @@ add_library(pipercommon SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
 target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} hbm)
 qt5_use_modules(pipercommon Core Concurrent)
 
-install(TARGETS pipercommon LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
+if(WIN32)
+	install(TARGETS pipercommon LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
+else()
+	install(TARGETS pipercommon LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib)
+endif()
 install(FILES ${HEADER_FILES} DESTINATION include/piper/common)
 
 find_package(SWIG)
