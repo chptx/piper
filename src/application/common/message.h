@@ -14,11 +14,16 @@ QTextStream& START(QTextStream& out);
 
 QTextStream& DONE(QTextStream& out);
 
+QTextStream& WARNING(QTextStream& out);
+
+QTextStream& ERROR(QTextStream& out);
+
+QTextStream& FAILED(QTextStream& out);
 QTextStream& FAILEDMSG(QTextStream& out);
 
 QTextStream& endl(QTextStream& out);
 
-/// special endl for log, it triggers the logMessageChanged() of the piper::Context
+/// special endl for log, it triggers the Context::logMessageChanged()
 QTextStream& lendl(QTextStream& out);
 
 ///@}

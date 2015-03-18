@@ -20,7 +20,7 @@ QTextStream& INFO(QTextStream& out)
 
 QTextStream& START(QTextStream& out)
 {
-    return out << "<font color=\"blue\">[START]</font> ";
+    return out << "<font color=\"green\">[START]</font> ";
 }
 
 QTextStream& DONE(QTextStream& out)
@@ -28,6 +28,20 @@ QTextStream& DONE(QTextStream& out)
     return out << "<font color=\"blue\">[DONE]</font> ";
 }
 
+QTextStream& WARNING(QTextStream& out)
+{
+    return out << "<font color=\"orange\">[WARNING]</font> ";
+}
+
+QTextStream& ERROR(QTextStream& out)
+{
+    return out << "<font color=\"red\">[ERROR]</font> ";
+}
+
+QTextStream& FAILED(QTextStream& out)
+{
+    return out << "<font color=\"red\">[FAILED]</font> ";
+}
 QTextStream& FAILEDMSG(QTextStream& out)
 {
     return out << "<font color=\"red\">[FAILED]</font> ";
