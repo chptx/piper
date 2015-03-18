@@ -18,6 +18,11 @@ QTextStream& INFO(QTextStream& out)
     return out << "<font color=\"blue\">[INFO]</font> ";
 }
 
+QTextStream& START(QTextStream& out)
+{
+    return out << "<font color=\"blue\">[START]</font> ";
+}
+
 QTextStream& DONE(QTextStream& out)
 {
     return out << "<font color=\"blue\">[DONE]</font> ";
