@@ -236,10 +236,12 @@ ApplicationWindow {
                 Layout.fillWidth: true
             }
             TextArea {
+                // TODO: scrollview should scroll to follow the content
                 id: logMessage
                 Layout.fillWidth: true
                 Layout.minimumHeight: 100
                 textFormat: TextEdit.RichText
+                frameVisible: true
                 readOnly: true
                 text: context.logMessage
                 Button {
