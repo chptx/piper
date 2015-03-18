@@ -31,7 +31,7 @@ QString Check::info() const
 
 void Check::check()
 {
-    Context::instance().logStream() << INFO << QStringLiteral("Checking model...") << lendl;
+    Context::instance().logStream() << START << QStringLiteral("Checking model...") << lendl;
     m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
     if (Context::instance().modelFile().isEmpty()) {
@@ -48,7 +48,7 @@ void Check::check()
         if (!xmllint.canBeStarted()) {
             out << FAILEDMSG << "Unable to run model file checker : " << xmllint.validationProgram() << endl;
             emit infoChanged();
-            Context::instance().logStream() << "DONE" << QStringLiteral("Model checked") << lendl;
+            Context::instance().logStream() << FAILED << QStringLiteral("Model not checked") << lendl;
             return;
         }
         else {
