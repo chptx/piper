@@ -488,5 +488,77 @@
 		</objectFrame> 
 	</rule>
 
+	<rule keyword="*CONSTRAINED_JOINT_SPHERICAL_ID">
+		<nextLine/>
+		<parseRule>
+			<curLine/>
+			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="JointId"/></parse>
+		</parseRule>
+		<nextLine/>
+		<parseRule>
+			<curLine/>
+			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="JointCenter"/></parse>
+		</parseRule>
+		<objectJoint> 
+			<setId><variable name="JointId"/></setId>
+			<setType>spherical</setType>
+			<addNode><variable name="JointCenter"/></addNode>
+		</objectJoint>
+	</rule>
 
+	<rule keyword="*CONSTRAINED_JOINT_REVOLUTE_ID">
+		<nextLine/>
+		<parseRule>
+			<curLine/>
+			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="JointId"/></parse>
+		</parseRule>
+		<nextLine/>
+		<parseRule>
+			<curLine/>
+			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="JointAxis1"/></parse>
+			<parse format="UIpos" length="10" offset="10" repeat="1" separator="none"><variableAssign name="JointAxis2"/></parse>
+		</parseRule>
+		<objectJoint> 
+			<setId><variable name="JointId"/></setId>
+			<setType>revolute</setType>
+			<addNode><variable name="JointAxis1"/></addNode>
+			<addNode><variable name="JointAxis2"/></addNode>
+		</objectJoint>
+	</rule>
+
+	<association>
+		<!-- ENTITY -->
+		<entity name="Entity_1">
+			<keyword>*SET_BEAM_TITLE</keyword>
+			<id>10</id>
+		</entity>	
+		<entity name="Entity_2">
+			<keyword>*SET_SHELL_LIST_TITLE</keyword>
+			<id>11</id>
+		</entity>
+		<entity name="Auto">
+			<keyword>*SET_PART_LIST_TITLE</keyword>
+		</entity>
+		<!-- LANDMARK -->
+		<landmarks name="Landmark_1" type="point">
+			<keyword>*SET_NODE_LIST_TITLE</keyword>
+			<id>10001</id>
+		</landmarks>
+		<landmarks name="Landmark_2" type="sphere">
+			<keyword>*SET_NODE_LIST_TITLE</keyword>
+			<id>10002</id>
+		</landmarks>
+		<!-- JOINT -->
+		<joint name="Joint_1">
+			<keyword>*CONSTRAINED_JOINT_SPHERICAL_ID</keyword>
+			<entity_1>Entity_1</entity_1>
+			<entity_2>Entity_2</entity_2>		
+		</joint>
+		<joint name="Joint_2">
+			<keyword>*CONSTRAINED_JOINT_REVOLUTE_ID</keyword>
+			<entity_1>Entity_1</entity_1>
+			<entity_2>Entity_5_Auto</entity_2>		
+		</joint>
+	</association>
+	
 </format_description>

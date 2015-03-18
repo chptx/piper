@@ -417,6 +417,14 @@ namespace piper {
 				Term* Clone() const {return new objectFrame(*this);};
 			};
 
+			class objectJoint: public object {
+			public:
+				objectJoint(): object("Joint") {}
+				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new objectJoint(*this);};
+			};
+
+
 
 			class Method: public Term {
 			public:
@@ -507,6 +515,10 @@ namespace piper {
 				Term* Clone() const {return new setSecondDirection(*this);};
 			};
 
+			class addNode: public Method {
+			public:
+				Term* Clone() const {return new addNode(*this);};
+			};
 
 			class ParserInfo {
 			public:
@@ -694,6 +706,11 @@ namespace piper {
 			template<typename T>
 			struct  apply_setSecondDirection {
 				static void Apply( const Id id, const VarBase* vb, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct  apply_addNodeDef {
+				static void Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 			//-------------- ASSOCIATION: waiting for metadata module

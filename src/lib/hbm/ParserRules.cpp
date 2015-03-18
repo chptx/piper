@@ -401,6 +401,7 @@ namespace piper {
 				Factory<Term>::Register("objectElement1D", new objectElement1D) ;
 				Factory<Term>::Register("objectGroup", new objectGroup) ;
 				Factory<Term>::Register("objectFrame", new objectFrame) ;
+				Factory<Term>::Register("objectJoint", new objectJoint) ;
 
 
 				// object method
@@ -417,6 +418,7 @@ namespace piper {
 				Factory<Term>::Register("setPlane", new setPlane) ;
 				Factory<Term>::Register("setFirstDirection", new setFirstDirection) ;
 				Factory<Term>::Register("setSecondDirection", new setSecondDirection) ;
+				Factory<Term>::Register("addNode", new addNode) ;
 
 			}
 
@@ -522,7 +524,7 @@ namespace piper {
 					keywordlist.insert(meshcomp[MESHCOMP::componentGElement3D].begin(), meshcomp[MESHCOMP::componentGElement3D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentGGroup].begin(), meshcomp[MESHCOMP::componentGGroup].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentFrame].begin(), meshcomp[MESHCOMP::componentFrame].end()); 
-					//keywordlist.insert(meshcomp[MESHCOMP::componentJoint].begin(), meshcomp[MESHCOMP::componentJoint].end()); 
+					keywordlist.insert(meshcomp[MESHCOMP::componentJoint].begin(), meshcomp[MESHCOMP::componentJoint].end()); 
 				}
 
 				//check if rules exist for all keywords to parse
@@ -603,12 +605,7 @@ namespace piper {
 			void parseRule::eval( ParserInfo* p) {
 				Term::eval( p);
 			}
-
-
-
-
-
-
+			
 
 			void curLine::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 			}
@@ -798,6 +795,12 @@ namespace piper {
 				Term::parseXml( element, p); 
 			}
 
+			void objectJoint::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				Term::parseXml( element, p); 
+			}
+
+
+
 			void Method::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 				m_methodname = element->Name();
 				if (element->FirstChildElement("variable")) {
@@ -858,15 +861,16 @@ namespace piper {
 						applyMethod< apply_setCoord< Node>>(p->curobjidpiper, p->curobjmethod, p->localvar, p->femodel);
 					}
 				}
-				else if ((p->curobjtype == "Joint_spherical") || (p->curobjtype == "Joint_revolute")) {					
+				else if (p->curobjtype == "Joint") {					
 					if (p->curobjmethod.method_name == "setId") {
 						p->curobjidpiper = apply_setId<Joint>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
-						//string type;
-						//if (p->curobjmethod == "Joint_spherical")
-						//	type = "spherical";
-						//else
-						//	type = "revolute";
-						//applyMethod< setType<Joint>>(*itm,ito->m_method_input, localvar, femodel, kw, type);
+					}
+					else if (p->curobjmethod.method_name == "setType") {
+						applyMethod< apply_setType<Joint>>(p->curobjidpiper, p->curobjmethod, p->localvar, p->femodel);
+					}
+					else if (p->curobjmethod.method_name == "addNode") {
+						set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentNode];
+						applyMethod< apply_addNodeDef<Joint>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
 					}
 				}
 
@@ -1018,14 +1022,7 @@ namespace piper {
 					}
 				}
 
-
-
-
-
-
 			}
-
-
 		}
 	}
 }

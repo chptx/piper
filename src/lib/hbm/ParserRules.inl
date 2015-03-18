@@ -306,7 +306,15 @@ namespace piper {
 				}
 			}
 
-
+			template<typename T>
+			void apply_addNodeDef<T>::Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel) {
+				std::vector<Id> addvendorid = vb->get<Id>();  //get current Idvendor to add in group
+				for (std::vector<Id>::const_iterator iti=addvendorid.begin(); iti!=addvendorid.end(); ++iti) {
+					Id idpiperadd;
+					if(searchId<Node>(idpiperadd, *iti, kwsource))
+						femodel->get<T>( id)->addNodeDef( idpiperadd);
+				}
+			}
 
 		}
 	}
