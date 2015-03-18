@@ -38,10 +38,7 @@ QTextStream& ERROR(QTextStream& out)
     return out << "<font color=\"red\">[ERROR]</font> ";
 }
 
-QTextStream& FAILED(QTextStream& out)
-{
-    return out << "<font color=\"red\">[FAILED]</font> ";
-}
+// QTextStream& FAILED(QTextStream& out)
 QTextStream& FAILEDMSG(QTextStream& out)
 {
     return out << "<font color=\"red\">[FAILED]</font> ";

@@ -18,7 +18,7 @@ QTextStream& WARNING(QTextStream& out);
 
 QTextStream& ERROR(QTextStream& out);
 
-QTextStream& FAILED(QTextStream& out);
+// QTextStream& FAILED(QTextStream& out); // TODO: msvc does not compile this, try to find a workaround
 QTextStream& FAILEDMSG(QTextStream& out);
 
 QTextStream& endl(QTextStream& out);

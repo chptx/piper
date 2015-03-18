@@ -48,7 +48,7 @@ void Check::check()
         if (!xmllint.canBeStarted()) {
             out << FAILEDMSG << "Unable to run model file checker : " << xmllint.validationProgram() << endl;
             emit infoChanged();
-            Context::log() << piper::FAILED << QStringLiteral("Model not checked") << lendl;
+            Context::log() << FAILEDMSG << QStringLiteral("Model not checked") << lendl;
             return;
         }
         else {
