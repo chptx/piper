@@ -23,7 +23,7 @@ QTextStream& DONE(QTextStream& out)
     return out << "<font color=\"blue\">[DONE]</font> ";
 }
 
-QTextStream& FAILED(QTextStream& out)
+QTextStream& FAILEDMSG(QTextStream& out)
 {
     return out << "<font color=\"red\">[FAILED]</font> ";
 }

@@ -12,7 +12,7 @@ QTextStream& INFO(QTextStream& out);
 
 QTextStream& DONE(QTextStream& out);
 
-QTextStream& FAILED(QTextStream& out);
+QTextStream& FAILEDMSG(QTextStream& out);
 
 QTextStream& endl(QTextStream& out);
 
