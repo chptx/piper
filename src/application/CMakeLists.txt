@@ -42,7 +42,7 @@ add_subdirectory(common)
 
 set(HEADER_FILES
     common/message.h
-    common/Context.h
+ #   common/Context.h
     common/XMLValidationProcess.h
     module/check/Check.h
 )
@@ -50,7 +50,7 @@ set(HEADER_FILES
 set(SOURCE_FILES
     main.cpp
     common/message.cpp
-    common/Context.cpp
+  #  common/Context.cpp
     common/XMLValidationProcess.cpp
     module/check/Check.cpp
 )
