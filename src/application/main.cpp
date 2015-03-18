@@ -57,6 +57,7 @@ int main(int argc, char *argv[])
     if (argumentParser.isSet(batchOption)) {
         // batch mode
 
+        // TODO: take care of log in batch mode
         // execute the script
         BatchEngine::instance().run(argumentParser.value(batchOption));
     }
