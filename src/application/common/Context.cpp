@@ -99,6 +99,7 @@ void Context::newModel(std::string const& rulesFile, std::string const& sourceMo
 void Context::openModel(std::string const& modelFile)
 {
     m_modelFile=QUrl::fromLocalFile(QString::fromStdString(modelFile));
+    modelFileChanged();
     Context::log() << START << "Open model: " << m_modelFile.path() << lendl;
     // validity check
     XMLValidationProcess xmllint(m_modelFile.toLocalFile());
@@ -122,6 +123,7 @@ void Context::openModel(std::string const& modelFile)
 void Context::saveModel(std::string const& modelFile)
 {
     m_modelFile=QString::fromStdString(modelFile);
+    modelFileChanged();
     Context::log() << START << "Save model: " << m_modelFile.path() << lendl;
     // TODO: save the model does not change the model, this we do emit modelChanged
     if (BatchEngine::instance().isBatchMode())
@@ -149,7 +151,7 @@ void Context::onModelOperationFinished()
 {
     setBusy(false);
     Context::log() << DONE << lendl;
-    emit modelChanged();
+    modelChanged();
 }
 
 }

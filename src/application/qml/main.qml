@@ -371,7 +371,6 @@ ApplicationWindow {
         selectMultiple: true
         onAccepted: {
             context.newModel(newModelDialog.fileUrls)
-            checkAction.trigger()
         }
     }
 
@@ -381,7 +380,6 @@ ApplicationWindow {
         nameFilters: ["Model files (*.xml)"]
         onAccepted: {
             context.openModel(openDialog.fileUrl)
-            checkAction.trigger()
         }
     }
 
