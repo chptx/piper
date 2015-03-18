@@ -60,7 +60,7 @@ void Check::check()
                 out << FAILEDMSG << "Check model file validity" << endl;
                 out << xmllint.readAllStandardOutput() << endl;
                 emit infoChanged();
-                Context::instance().logStream() << "DONE" << QStringLiteral("Model checked") << lendl;
+                Context::instance().logStream() << DONE << QStringLiteral("Model checked") << lendl;
                 return;
             }
         }
@@ -73,7 +73,7 @@ void Check::check()
             if(model.GetErrorStr1()) out << model.GetErrorStr1() << endl;
             if(model.GetErrorStr2()) out << model.GetErrorStr2() << endl;
             emit infoChanged();
-            Context::instance().logStream() << "DONE" << QStringLiteral("Model checked") << lendl;
+            Context::instance().logStream() << DONE << QStringLiteral("Model checked") << lendl;
             return;
         }
         else {
