@@ -5,6 +5,7 @@
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
 
+#include "common/message.h"
 #include "common/XMLValidationProcess.h"
 
 namespace piper {
@@ -67,7 +68,7 @@ void Context::newModel(const QList<QUrl>& rulesAndModelFile)
         modelFile = rulesAndModelFile[0].toLocalFile().toStdString();
     }
 
-    std::cout << "Context::newModel: " << rulesFile << " " << modelFile << std::endl;
+    Context::log() << START << "New model | rules: " << QString::fromStdString(rulesFile) << " | source: " << QString::fromStdString(modelFile) << lendl;
 
     m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&)) &HumanBodyModel::setSource, rulesFile , modelFile ) );
 
@@ -86,21 +87,17 @@ void Context::newModel(const QList<QUrl>& rulesAndModelFile)
 
 void Context::openModel(const QUrl& m)
 {
-    qDebug() << "Context::openModel: " << m;
+    Context::log() << START << "Open model: " << m.path() << lendl;
 
     m_modelFile=m;
     // validity check
     XMLValidationProcess xmllint(m_modelFile.toLocalFile());
 
     if (!xmllint.canBeStarted()) {
-        qDebug() << "[WARNING] model file validity cannot be started";
-        emit modelChanged();
-        emit modelFileChanged();
-        return;
+        Context::log() << WARNING << "model file validity cannot be started" << lendl;
     }
-
-    if (!xmllint.isValid()) {
-        qDebug() << "[ERROR] model file is not valid";
+    else if (!xmllint.isValid()) {
+        Context::log() << ERROR << "model file is not valid";
         emit modelChanged();
         emit modelFileChanged();
         return;
@@ -111,6 +108,7 @@ void Context::openModel(const QUrl& m)
 
 void Context::saveModel(const QUrl& modelFile)
 {
+    Context::log() << START << "Save model: " << modelFile.path() << lendl;
     m_modelFile=modelFile;
     // TODO: save the model does not change the model, this we do emit modelChanged
     m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::write, m_modelFile.toLocalFile().toStdString() ) );
@@ -134,8 +132,8 @@ void Context::onModelOperationStarted()
 void Context::onModelOperationFinished()
 {
     setBusy(false);
+    Context::log() << DONE << lendl;
     emit modelChanged();
-    emit modelFileChanged();
 }
 
 }
