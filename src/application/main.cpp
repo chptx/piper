@@ -19,7 +19,7 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     QQmlApplicationEngine engine;
 
-    Context::instance().logStream() << INFO << QStringLiteral("Piper application started") << lendl;
+    Context::log() << INFO << QStringLiteral("Piper application started") << lendl;
 
     // register modules
     qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
