@@ -5,10 +5,9 @@
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
 
-#include "common/message.h"
-#include "common/BatchEngine.h"
-#include "common/XMLValidationProcess.h"
-
+#include "message.h"
+#include "BatchEngine.h"
+#include "XMLValidationProcess.h"
 
 namespace piper {
 
@@ -99,9 +98,8 @@ void Context::newModel(std::string const& rulesFile, std::string const& sourceMo
 
 void Context::openModel(std::string const& m)
 {
-    Context::log() << START << "Open model: " << m.path() << lendl;
     m_modelFile=QUrl::fromLocalFile(QString::fromStdString(m));
-    emit modelFileChanged();
+    Context::log() << START << "Open model: " << m_modelFile.path() << lendl;
     // validity check
     XMLValidationProcess xmllint(m_modelFile.toLocalFile());
 
@@ -124,7 +122,7 @@ void Context::openModel(std::string const& m)
 void Context::saveModel(std::string const& modelFile)
 {
     m_modelFile=QString::fromStdString(modelFile);
-    Context::log() << START << "Save model: " << m_modelFile << lendl;
+    Context::log() << START << "Save model: " << m_modelFile.path() << lendl;
     // TODO: save the model does not change the model, this we do emit modelChanged
     if (BatchEngine::instance().isBatchMode())
         model().write(modelFile);
