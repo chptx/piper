@@ -47,12 +47,6 @@ ApplicationWindow {
         property int height: 600
     }
 
-    Settings {
-        id: settings
-        category: "application"
-        property alias recentModels: recentModels.models
-    }
-
     Action {
         id: newAction
         text: qsTr("New")
@@ -93,27 +87,34 @@ ApplicationWindow {
 //        }
 //    }
 
+    Settings {
+        id: settings
+        category: "application"
+        property alias recentFiles: recentModels.models
+    }
 
     QtObject {
         id: recentModels
         property int maxRecentModels: 5
-//        property string models: []
         property string models: ""
 
         function onModelOpened() {
-//            if (context.modelFile.toString()==="")
-//                return
-//            var i=models.indexOf(context.modelFile)
-//            if (i!==-1) {
-//                models.splice(i,1)
-//            }
-//            models.unshift(context.modelFile)
-//            models=models.slice(0,maxRecentModels)
-            models=context.modelFile
+            if (context.modelFile.toString()==="")
+                return
+            var modelsList = models.split(";")
+            if (modelsList.length===1 && modelsList[0].length===0)
+                modelsList=[]
+            var modelString = Qt.resolvedUrl(context.modelFile)
+            var i=modelsList.indexOf(modelString)
+            if (i!==-1) {
+                modelsList.splice(i,1)
+            }
+            modelsList.unshift(modelString)
+            modelsList=modelsList.slice(0,maxRecentModels)
+            models=modelsList.join(";")
         }
 
         function clear() {
-//            models = []
             models = ""
         }
 
@@ -122,18 +123,27 @@ ApplicationWindow {
         }
 
         function updateRecentModelsMenu() {
-            console.log("recentModels.updateRecentModelsMenu: " + models.length)
+            var modelsList = models.split(";")
             menuRecentModels.clear()
 
-//            for (var i=0; i<models.length; i++) {
-//                var item = menuRecentModels.addItem(models[i])
-//                item.action=openRecentAction
-//            }
-            var item = menuRecentModels.addItem(models)
-            item.action=openRecentAction
+            for (var i=0; i<modelsList.length; i++) {
+                if (modelsList[i].length === 0)
+                    continue;
+                var item = menuRecentModels.addItem(modelsList[i])
+                item.action=openRecentAction
+            }
             menuRecentModels.addSeparator()
             menuRecentModels.addItem( "clear" ).action=clearRecentModelsAction
         }
+
+        Component.onCompleted:  {
+            updateRecentModelsMenu();
+        }
+
+        Component.onDestruction: {
+            settings.recentFiles=models
+        }
+
     }
 
     Action {
