@@ -73,8 +73,11 @@ set(SWIG_FILES
 
 add_library(hbm SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
 target_link_libraries(hbm tinyxml2 ${Boost_LIBRARIES})
-
-install(TARGETS hbm LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
+if(WIN32)
+	install(TARGETS hbm LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
+else()
+	install(TARGETS hbm LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib)
+endif()
 install(FILES ${HEADER_FILES} DESTINATION include/piper/hbm)
 
 find_package(SWIG)
