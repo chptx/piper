@@ -4,12 +4,14 @@ find_package(PythonLibs REQUIRED)
 include_directories(${PYTHON_INCLUDE_PATH})
 
 set(HEADER_FILES
+    message.h
     Context.h
     BatchEngine.h
     XMLValidationProcess.h
 )
 
 set(SOURCE_FILES
+    message.cpp
     Context.cpp
     BatchEngine.cpp
     XMLValidationProcess.cpp
