@@ -520,6 +520,9 @@ namespace piper {
 				Term* Clone() const {return new addNode(*this);};
 			};
 
+
+
+			class Association;
 			class ParserInfo {
 			public:
 
@@ -551,7 +554,8 @@ namespace piper {
 				//container for rule keyword and list of keyword to parse
 				KeywordParserCont keywordrules;
 				keywordcont keywordlist;
-				bool defineKwList( OPTION opt);
+				bool defineKwList( );
+				OPTION option;
 				//
 				std::ifstream* stream;
 				std::string strtoparse;
@@ -577,6 +581,11 @@ namespace piper {
 				FEModel* femodel;
 				std::set<std::string> sourceId;
 
+				//association
+				void addAssociation( Association* ass);
+				std::vector< Association*> m_ass;
+				MESHCOMP getMeshComp(const std::string& kw) const;
+
 			private:				
 				bool isRequestedkeyword();
 			};
@@ -591,11 +600,10 @@ namespace piper {
 				Term* Clone() const {return new Parser(*this);};
 				void init();
 				std::string getFormat() const {return p.formatinfo.format;};
-				void Parser::fillMetadata( FEModel* femodel, Metadata& metadata) {};
+				void Parser::fillMetadata( FEModel* femodel, Metadata& metadata);
 
 			private:
 				std::string m_filename;
-				OPTION m_option;
 				ParserInfo p;
 			};
 
@@ -716,8 +724,59 @@ namespace piper {
 			//-------------- ASSOCIATION: waiting for metadata module
 
 
+			class association: public Term {
+			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new association(*this);};
+				void eval( ParserInfo* p) {};
+			private:
+			};
 
 
+
+			class Association {
+
+			public:
+				enum TYPE {ENTITY, FRAME, JOINT, CONTACT, LANDMARK};
+				Association(): m_auto(false) {}
+
+				void setAuto() {m_auto=true;}
+				bool isAuto() {return m_auto;}
+				void setId(const std::set<Id>& idf);
+				std::set<Id> getId() const {return m_id;};
+				void setMeshComp( parser::ParserInfo::MESHCOMP comp) {meshcomp=comp;}
+				virtual void parseXml( tinyxml2::XMLElement* element)=0;
+				virtual void fillMetadata( Metadata& metadata, FEModel* femodel)=0;
+				std::map<IdFormat, Id> m_map_id;//map id vendor and id piper of declared association
+
+				TYPE type;
+				std::string kw;
+				std::string name;
+				parser::ParserInfo::MESHCOMP meshcomp;
+			protected:
+				bool m_auto; //for auto association with a dictionnaire
+				std::set<Id> m_id; //declared id (id vendor)
+			};
+
+			class AssociationEntity: public Association {
+			public:
+				AssociationEntity(){}
+				virtual void parseXml( tinyxml2::XMLElement* element);
+				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
+
+			};
+
+
+			class AssociationLandmarks: public Association {
+			public:
+
+				AssociationLandmarks(){}
+				virtual void parseXml( tinyxml2::XMLElement* element);
+				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
+			protected:
+				Landmark::LandmarkType m_typelandmark;
+
+			};
 
 		}//Parser
 	}//hbm

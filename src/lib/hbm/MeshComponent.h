@@ -17,15 +17,15 @@ namespace piper {
 		public:
 			IdFormat() {};
 			IdFormat (const std::string& k, const unsigned int& id): m_k(k), m_id(id) {}
-			IdFormat (const std::string& k, const std::string& name): m_k(k), m_id(0), m_name(name) {}
+			IdFormat (const std::string& k, const std::string& name): m_k(k), m_id(-1), m_name(name) {}
 			std::string m_k;
-			unsigned int m_id;
+			int m_id;
 			std::string m_name;
 
 			const bool operator <(const IdFormat& other) const {
 				//int k_comp=m_k.compare(other.m_k);
 				if (m_k.compare(other.m_k)==0)
-					if (m_id>0)
+					if (m_id>-1)
 						return m_id<other.m_id;
 					else
 						return m_name.compare(other.m_name)<0;
@@ -97,6 +97,7 @@ namespace piper {
 			static unsigned int getIdfromIdFormat( const std::string& key, const std::string& name) {
 				return getIdfromIdFormat( IdFormat( key, name)); 
 			}
+			static std::vector<unsigned int> getIdfromIdFormat( const std::string& key);
 
 			//void printIdf( const unsigned int& id) const {
 			//	std::cout << " IdFormat= ";

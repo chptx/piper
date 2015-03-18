@@ -303,7 +303,7 @@ namespace piper {
 					p->localvar.delVar( m_variter);
 				}
 			}				
-				
+
 			template< typename T>
 			map<string,T*> Factory<T>::m_map= map<string,T*>();
 
@@ -420,7 +420,14 @@ namespace piper {
 				Factory<Term>::Register("setSecondDirection", new setSecondDirection) ;
 				Factory<Term>::Register("addNode", new addNode) ;
 
+				//				
+				Factory<Term>::Register("association", new association) ;
+
+
 			}
+
+
+
 
 			vector<string> Parser::parsefile(  FEModel* femodel, const string filename, OPTION option) {
 				cout << filename << endl;
@@ -428,7 +435,7 @@ namespace piper {
 				p.incfiles.clear();
 
 				m_filename = filename;
-				m_option = option;
+				p.option = option;
 				p.femodel=femodel;
 				boost::filesystem::path modelFilePath(m_filename);
 				ifstream file(modelFilePath.string(), ios::in);
@@ -438,7 +445,7 @@ namespace piper {
 					cerr << "Can not open model file: " << modelFilePath.string() << endl;
 				}
 				p.stream=&file;
-				if (!p.defineKwList( option))
+				if (!p.defineKwList( ))
 					return p.incfiles;
 
 
@@ -505,9 +512,13 @@ namespace piper {
 
 			ParserInfo::~ParserInfo() {
 				facTerm.clear();
+				for (vector< Association*>::iterator it=m_ass.begin(); it!=m_ass.end(); ++it) {
+					delete *it;
+				}
+				m_ass.clear();
 			}
 
-			bool ParserInfo::defineKwList( OPTION option) {
+			bool ParserInfo::defineKwList() {
 				// get keyword to parser regarding option
 				keywordlist.clear();
 				keywordlist.insert( formatinfo.inckw);
@@ -605,7 +616,7 @@ namespace piper {
 			void parseRule::eval( ParserInfo* p) {
 				Term::eval( p);
 			}
-			
+
 
 			void curLine::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 			}
@@ -622,7 +633,7 @@ namespace piper {
 				m_var=element->FirstChildElement("variableAssign")->Attribute("name");
 			}
 
-				
+
 			void generateId::eval( ParserInfo* p) {
 				vector<VarBase*> start = p->localvar.getVar(m_start);
 				vector<VarBase*> end = p->localvar.getVar(m_end);
@@ -668,8 +679,8 @@ namespace piper {
 				if (typestr=="F")
 					return Type::F;
 				if (typestr=="C")
-						return Type::C;
-					return Type::UNDEF;
+					return Type::C;
+				return Type::UNDEF;
 			}
 
 			void parse::parseXml(  tinyxml2::XMLElement* element, ParserInfo* p) {
@@ -1023,6 +1034,247 @@ namespace piper {
 				}
 
 			}
+
+
+
+
+
+
+
+
+
+
+
+
+
+			void Association::setId(const set<Id>& id) {
+				m_id=id;
+			}
+
+
+
+			void AssociationEntity::parseXml( tinyxml2::XMLElement* element) {
+				type = TYPE::ENTITY;
+				name = element->Attribute("name");
+				kw=element->FirstChildElement("keyword")->GetText();
+				if (element->FirstChildElement("id"))
+					parseIds( m_id, element->FirstChildElement("id"));
+				if (name=="Auto")
+					setAuto();
+			}
+
+			void AssociationEntity::fillMetadata( Metadata& metadata, FEModel* femodel) {
+				if ((name!="Auto") || (name=="Auto"  && m_id.size()==1)) {
+					Entity newentity;
+					// based on keyword, get type of mesh component
+					for (set<Id>::const_iterator it=m_id.begin(); it!=m_id.end(); ++it) {
+							Id id = *it ;
+							if (femodel->idExist<GroupElements1D>( id)) {
+								if (name!="Auto") {
+									newentity.setName( name);
+									newentity.groupElement1D.insert(id);
+									metadata.addEntity( newentity);
+								}
+								else {
+									newentity.setName( femodel->get<GroupElements1D>( id)->getName());
+									newentity.groupElement1D.insert( id);
+									metadata.addEntity( newentity);
+								}
+							}
+							else if (femodel->idExist<GroupElements2D>( id)) {
+								if (name!="Auto") {
+									newentity.setName( name);
+									newentity.groupElement2D.insert(id);
+									metadata.addEntity( newentity);
+								}
+								else {
+									newentity.setName( femodel->get<GroupElements2D>( id)->getName());
+									newentity.groupElement2D.insert( id);
+									metadata.addEntity( newentity);
+								}
+							}
+							else if (femodel->idExist<GroupElements3D>( id)) {
+								if (name!="Auto") {
+									newentity.setName( name);
+									newentity.groupElement3D.insert(id);
+									metadata.addEntity( newentity);
+								}
+								else {
+									newentity.setName( femodel->get<GroupElements3D>( id)->getName());
+									newentity.groupElement3D.insert( id);
+									metadata.addEntity( newentity);
+								}
+							}
+							else if (femodel->idExist<GroupGroups>( id)) {
+								if (name!="Auto") {
+									newentity.setName( name);
+									set<Id> vgid=femodel->get<GroupGroups>( id)->get();
+									for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
+										if (femodel->idExist<GroupNode>( *itg))
+											newentity.groupNode.insert( *itg);
+										else if (femodel->idExist<GroupElements1D>(*itg))
+											newentity.groupElement1D.insert( *itg);
+										else if (femodel->idExist<GroupElements2D>( *itg))
+											newentity.groupElement2D.insert( *itg);
+										else if (femodel->idExist<GroupElements3D>( *itg))
+											newentity.groupElement3D.insert( *itg);
+									}
+									metadata.addEntity( newentity);
+								}
+								else {
+									newentity.setName( femodel->get<GroupGroups>( id)->getName());
+									set<Id> vgid=femodel->get<GroupGroups>( id)->get();
+									for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
+										if (femodel->idExist<GroupNode>( *itg))
+											newentity.groupNode.insert( *itg);
+										else if (femodel->idExist<GroupElements1D>(*itg))
+											newentity.groupElement1D.insert( *itg);
+										else if (femodel->idExist<GroupElements2D>( *itg))
+											newentity.groupElement2D.insert( *itg);
+										else if (femodel->idExist<GroupElements3D>( *itg))
+											newentity.groupElement3D.insert( *itg);
+									}
+									metadata.addEntity( newentity);
+							}
+						}
+					}
+				}
+			}
+
+
+			void AssociationLandmarks::parseXml( tinyxml2::XMLElement* element) {
+				type = TYPE::LANDMARK;
+				name = element->Attribute("name");
+				string typelandmark =element->Attribute("type");
+				if (typelandmark=="point") 
+					m_typelandmark = Landmark::LandmarkType::LANDMARK_POINT;
+				else if (typelandmark=="barycenter") 
+					m_typelandmark = Landmark::LandmarkType::LANDMARK_BARYCENTER;
+				else if (typelandmark=="sphere") 
+					m_typelandmark = Landmark::LandmarkType::LANDMARK_SPHERE;
+				else {
+					cerr<< "Invalid type for lanfmark :" << name << "." << endl;
+					return;
+				}
+				kw=element->FirstChildElement("keyword")->GetText();
+				if (element->FirstChildElement("id"))
+					parseIds( m_id, element->FirstChildElement("id"));
+				if (name=="Auto")
+					setAuto();
+			}
+
+			void AssociationLandmarks::fillMetadata( Metadata& metadata, FEModel* femodel) {
+				if ((name!="Auto") || (name=="Auto"  && m_id.size()==1)) {
+					// landmarks are group of nodes
+					if (meshcomp!=ParserInfo::MESHCOMP::componentGNode) {
+						cerr<< "Invalid mesh componenent for lanfmark :" << name << ". Landmark is a group of node" << endl;
+						return;
+					}
+					SId idgn;
+					for (set<Id>::const_iterator it=m_id.begin(); it!=m_id.end(); ++it)
+							idgn.insert( *it);
+					if (name=="Auto") {
+						Landmark newlandmark( name, m_typelandmark, idgn);
+						metadata.addLandmark( newlandmark);
+					}
+					else {
+						Landmark newlandmark(femodel->get<GroupNode>( *(m_id.begin()))->getName(),m_typelandmark, idgn);
+						metadata.addLandmark( newlandmark);
+					}
+				}
+			}
+
+			void ParserInfo::addAssociation( Association* ass) {
+				m_ass.push_back( ass);
+			}
+
+			ParserInfo::MESHCOMP ParserInfo::getMeshComp(const string& kw) const {
+				for(MeshCompCont::const_iterator it=meshcomp.begin(); it!=meshcomp.end(); ++it) {
+					if (it->second.find( kw) != it->second.end())
+						return it->first;
+				}
+			}
+
+			void association::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				element = element->FirstChildElement();
+				while (element!=nullptr) {// asso for piper entity
+					string cur=element->Value();
+					if (cur == "entity") {// asso for piper entity
+						AssociationEntity* newass=new AssociationEntity();
+						newass->parseXml( element);
+						newass->setMeshComp( p->getMeshComp( newass->kw));
+						p->addAssociation( newass);
+					}
+					if (cur == "landmarks" ){ //asso for landmark entity
+						AssociationLandmarks* newass=new AssociationLandmarks();
+						newass->parseXml( element);
+						newass->setMeshComp(  p->getMeshComp( newass->kw));
+						p->addAssociation( newass);
+					}
+					element = element->NextSiblingElement();
+				}
+			}
+
+
+
+
+
+			
+
+			void Parser::fillMetadata( FEModel* femodel, Metadata& metadata) {
+				//Distributed association in auto mode
+				vector< Association*> vass;
+				for (vector< Association*>::const_iterator it=p.m_ass.begin(); it!=p.m_ass.end(); ++it) {
+					if((*it)->isAuto()) {
+						if ((*it)->type==Association::TYPE::ENTITY) {
+							VId vid = GroupGroups::getIdfromIdFormat( (*it)->kw);
+							for (vector<Id>::const_iterator itv=vid.begin(); itv!=vid.end(); ++itv) {
+								AssociationEntity* newass=new AssociationEntity();
+								newass->setMeshComp( p.getMeshComp( (*it)->kw));
+								newass->kw=(*it)->kw;
+								SId tmpid;
+								tmpid.insert( *itv);
+								newass->setId( tmpid);
+								newass->name="Auto";
+								vass.push_back( newass);
+							}
+						}
+							else if ((*it)->type==Association::TYPE::LANDMARK) {
+							VId vid = GroupGroups::getIdfromIdFormat( (*it)->kw);
+							for (VId::const_iterator itv=vid.begin(); itv!=vid.end(); ++itv) {
+								AssociationLandmarks* newass=new AssociationLandmarks();
+								newass->setMeshComp( p.getMeshComp( (*it)->kw));
+								newass->kw=(*it)->kw;
+								SId tmpid;
+								tmpid.insert( *itv);
+								newass->setId( tmpid);
+								newass->name="Auto";
+								vass.push_back( newass);
+							}
+						}
+					}
+					else {
+						SId sid = (*it)->getId();
+						SId sid_piper;
+						for (SId::iterator its=sid.begin(); its!=sid.end(); ++its) {
+							sid_piper.insert( GroupGroups::getIdfromIdFormat( (*it)->kw, *its));
+						}
+						(*it)->setId( sid_piper);
+					}
+				}
+				//
+				if(vass.size()>1) {
+					for (vector< Association*>::const_iterator it=vass.begin(); it!=vass.end(); ++it)
+						p.addAssociation( *it);
+				}
+
+				//
+				for (vector< Association*>::const_iterator it=p.m_ass.begin(); it!=p.m_ass.end(); ++it) {
+					if(!(*it)->isAuto())
+						(*it)->fillMetadata( metadata, femodel);
+				}
+			}
+
 		}
 	}
 }
