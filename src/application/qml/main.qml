@@ -251,22 +251,22 @@ ApplicationWindow {
             color: "lightgrey"
             Layout.minimumWidth: 130
             Layout.fillHeight: true
-            GridLayout {
-                columns: 3
-                ToolButton { action: openAction }
-                ToolButton { action: saveAction }
-            }
             ColumnLayout {
                 id: leftPanel
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                anchors.left: parent.left
-                anchors.right: parent.right
+                anchors.fill: parent
+                anchors.margins: 5
+                GridLayout {
+                    id: iconGrid
+                    Layout.alignment: Qt.AlignTop
+                    columns: 4
+                    ToolButton { action: openAction }
+                    ToolButton { action: saveAction }
+                }
                 GroupBox {
                     width: parent.width
-                    anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
+                    anchors.top: iconGrid.bottom
                     title:qsTr("Module")
 
                     ColumnLayout {
