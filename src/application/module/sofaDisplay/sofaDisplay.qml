@@ -11,9 +11,6 @@ import piper.SofaDisplay 1.0
 
 Item {
 
- SofaDisplay {
-        id: mySofaDisplay
-    }
 
     layer.enabled: true
 
@@ -22,36 +19,58 @@ Item {
         visible = true;
     }
 
+	SplitView {
+		anchors.fill: parent
+        orientation: Qt.Vertical
 
+		TextArea {
+			Layout.fillWidth: true
+			Layout.minimumHeight: 100
+			Layout.alignment: Qt.AlignTop
+			id: displayTools
+			textFormat: TextEdit.RichText
+			readOnly: true
+			text: "test displayTools"         
+		}
+		RowLayout {
+			DynamicSplitView {
+				id: dynamicSplitView
+				anchors.fill: parent
+				uiId: 1
+				sourceComponent: Component {
+					DynamicContent {
+						defaultContentName: "Viewer"
+						sourceDir: "qrc:/SofaWidgets"
+						properties: {"scene": sofaScene}
+					}
+				}
+			}
+		}
+	}
+   
 
-    DynamicSplitView {
-        id: dynamicSplitView
-        anchors.fill: parent
-        uiId: 1
-        sourceComponent: Component {
-            DynamicContent {
-                defaultContentName: "Viewer"
-                sourceDir: "qrc:/SofaWidgets"
-                properties: {"scene": sofaScene}
-            }
+	Button {
+		id: displayToolsBtn
+		anchors.top: top
+        anchors.left: left
+        text: "Display tools"
+        tooltip: "show/hide Display tools"
+        checkable: true
+        checked: displayTools.visible
+        onClicked: {
+            displayTools.visible = !displayTools.visible;
         }
-    }
 
-
-	 Button {
-                id: applyButton
-                Layout.alignment: Qt.AlignRight
-                text: "Apply"
-                onClicked: {
-					console.log(mySofaDisplay.test(sofaScene))
+              //  onClicked: {
+			//		console.log(mySofaDisplay.test(sofaScene))
                     //console.log(sofaScene.dumpGraph())
 					//console.log(sofaScene.onDataValue("@/smoother/smoother.activated"))
 					//console.log(sofaScene.onDataValue("@/smoother.activated"))
 					//sofaScene.setDataValue("@/smoother.activated", false);
 					//console.log(sofaScene.onDataValue("@/smoother/smoother.nb_iterations"))
 					
-                }
-            }
+             //   }
+    }
         
 
 
