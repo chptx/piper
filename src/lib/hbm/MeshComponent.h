@@ -12,32 +12,51 @@ namespace piper {
 
 		class FEModel;
 
+		class IdVendor {
+		public:
+			IdVendor(): idstr("none"), id(-1) {};
+			IdVendor ( const unsigned int& id): idstr("none"), id(id) {}
+			IdVendor ( const std::string& idstr): idstr(idstr), id(-1) {}
+
+
+			const bool operator <(const IdVendor& other) const {
+				if (idstr.compare(other.idstr)==0)
+					return id<other.id;
+				return idstr.compare(other.idstr)<0;
+			}
+			int m_id() const {return id;};
+			std::string m_idstr() const {return idstr;};
+		protected:
+			std::string idstr;
+			int id;
+
+		};
+
+		struct IdVendorCompare {
+			bool operator() (const IdVendor& first, const IdVendor& second){
+				if(first < second) return true;
+				else return false;
+			}
+		};
+
 
 		class IdFormat {
 		public:
 			IdFormat() {};
-			IdFormat (const std::string& k, const unsigned int& id): m_k(k), m_id(id) {}
-			IdFormat (const std::string& k, const std::string& name): m_k(k), m_id(0), m_name(name) {}
-			std::string m_k;
-			unsigned int m_id;
-			std::string m_name;
+			IdFormat (const std::string& k, const unsigned int& idv): k(k), id(IdVendor(idv))  {}
+			IdFormat (const std::string& k, const std::string& idstr): k(k), id(IdVendor(idstr))  {}
+			IdFormat (const std::string& k, const IdVendor& idv):k(k), id(idv) {}
 
 			const bool operator <(const IdFormat& other) const {
-				//int k_comp=m_k.compare(other.m_k);
-				if (m_k.compare(other.m_k)==0)
-					if (m_id>0)
-						return m_id<other.m_id;
-					else
-						return m_name.compare(other.m_name)<0;
-				return m_k.compare(other.m_k)<0;
+				if (k.compare(other.k)==0)
+					return id < other.id;
+				return k.compare(other.k)<0;
 			}
-
-			//void print() const {
-			//	if (m_id>0)
-			//		std::cout << m_k << " - " << m_id ;
-			//	else
-			//		std::cout << m_k << " - " << m_name ;
-			//}
+			std::string m_k() const {return k;};
+			const IdVendor& m_id() const {return id;};
+		protected:
+			std::string k;
+			IdVendor id;
 		};
 
 
@@ -78,31 +97,27 @@ namespace piper {
 				m_map_id_idf[m_map_idf_id[idf]] = idf;
 			}
 			virtual ~IdGenerator() {
-				int t = 1 ;
-			
 			}
 
 			static unsigned int count() { return cs_count_; }
 			static IdFormat getIdFormat(const unsigned int& id) {return m_map_id_idf[id];}
-			static unsigned int getIdfromIdFormat( const IdFormat& idf) {
+			static Id getIdfromIdFormat( const IdFormat& idf) {
 				if ( !isRegisteredIdFormat( idf)) {
 					++cs_count_;
 					registerIdf( idf, count());
 				}
 				return m_map_idf_id[idf];
 			}
-			static unsigned int getIdfromIdFormat( const std::string& key, const unsigned int& id) {
+			static Id getIdfromIdFormat( const std::string& key, const unsigned int& id) {
 				return getIdfromIdFormat( IdFormat( key, id)); 
 			}
-			static unsigned int getIdfromIdFormat( const std::string& key, const std::string& name) {
+			static Id getIdfromIdFormat( const std::string& key, const std::string& name) {
 				return getIdfromIdFormat( IdFormat( key, name)); 
 			}
-
-			//void printIdf( const unsigned int& id) const {
-			//	std::cout << " IdFormat= ";
-			//	m_map_id_idf[id].print();
-			//	std::cout << std::endl;					
-			//}
+			static Id getIdfromIdFormat( const std::string& key, const IdVendor& idv) {
+				return getIdfromIdFormat( IdFormat( key, idv)); 
+			}
+			static VId getIdfromIdFormat( const std::string& key);
 
 			bool static isRegisteredIdFormat( const IdFormat& idf) {
 				return m_map_idf_id.find(idf)!=m_map_idf_id.end();
@@ -113,9 +128,14 @@ namespace piper {
 			bool static isRegisteredIdFormat( const std::string& key, const std::string& name) {
 				return IdGenerator<T>::isRegisteredIdFormat( IdFormat( key, name));
 			}
+			bool static isRegisteredIdFormat( const std::string& key, const IdVendor& idv) {
+				return IdGenerator<T>::isRegisteredIdFormat( IdFormat( key, idv));
+			}
 			static bool isValidId(const unsigned int& id) {
 				return m_map_id_idf.find(id)!=m_map_id_idf.end();
 			}
+
+			static void unregisteredId( const std::vector<Id>& vid);
 		};
 
 		template <typename T>

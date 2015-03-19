@@ -47,6 +47,8 @@ namespace piper {
             Tcomponent* getEntity(const Id& id);
             const Tcomponent* getEntity(const Id& id) const;
 			void delEntity(const Id id);
+			void delEmpty();
+			void delEmpty( std::vector<Id>& vid);
 			//Tcomponent_ptr getEntity( const Id& id) const;
 			size_t size() const;
 			Id getMinId() const;
