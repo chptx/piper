@@ -445,7 +445,6 @@
 					<setSecondDirection>Z</setSecondDirection>
 				</body>
 			</doIf>
-			<setSecondDirection>Y</setSecondDirection>
 			<setPlane><variable name="N3"/></setPlane>
 		</objectFrame> 
 	</rule>
@@ -490,7 +489,6 @@
 					<setSecondDirection>Z</setSecondDirection>
 				</body>
 			</doIf>
-			<setSecondDirection>Y</setSecondDirection>
 			<setPlane><variable name="N3"/></setPlane>
 		</objectFrame> 
 	</rule>
