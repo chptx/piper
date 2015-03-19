@@ -151,9 +151,6 @@ namespace piper {
 				if (element!=nullptr) {
 					element=element->FirstChildElement();
 					while(element!=nullptr) {
-						string toto = element->Name();
-						if (toto.compare("objectGroup")==0)
-							int toto=1;
 						Term* newterm = p->facTerm.Create( element->Name());
 						if (newterm==nullptr) {
 							cerr << "[FAILED] Definition of parsing rules: " << endl;
@@ -446,6 +443,8 @@ namespace piper {
 
 
 				while (p.getnextkeyword()) {
+					if (p.curkw=="FRAME")
+						int toto = 1;
 					p.keywordrules[p.curkw]->eval( &p);
 				}
 
@@ -681,7 +680,10 @@ namespace piper {
 				m_length = element->IntAttribute("length");
 				m_offset = element->IntAttribute("offset");
 				m_repeat = element->IntAttribute("repeat");
-				m_sep = element->Attribute("separator");
+				if (element->Attribute("separator"))
+					m_sep = element->Attribute("separator");
+				else
+					m_sep="none";				
 				if (element->Attribute("offsetrepeat"))
 					m_offrepeat = element->IntAttribute("offsetrepeat");
 				else {
@@ -1027,6 +1029,20 @@ namespace piper {
 				}
 
 			}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
