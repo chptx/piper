@@ -23,13 +23,13 @@ set(SOURCE_FILES
     common/Context.cpp
     common/XMLValidationProcess.cpp
     module/check/Check.cpp
-	module/Kriging/Kriging.cpp
+    module/kriging/Kriging.cpp
 )
 
 set(QML_FILES
     qml/main.qml
     module/check/Check.qml
-	module/Kriging/Kriging.qml
+    module/kriging/Kriging.qml
 )
 
 set(QRC_FILES
