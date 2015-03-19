@@ -1,11 +1,15 @@
+#include <QString>
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QtQml>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 
+
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/gui/BaseGUI.h>
+
+#include "version.h"
 
 #include <common/message.h>
 #include <common/Context.h>
@@ -20,6 +24,12 @@ int main(int argc, char *argv[])
 {
     // TODO: this command disable the multithreaded render loop, currently we need this on Linux/OSX because our implementation of the sofa interface is not thread-safe
     qputenv("QML_BAD_GUI_RENDER_LOOP", "1");
+
+    QCoreApplication::setOrganizationName(QStringLiteral("Piper"));
+    QCoreApplication::setOrganizationDomain(QStringLiteral("www.piper-project.eu/"));
+    QCoreApplication::setApplicationName(QStringLiteral("Piper"));
+    QCoreApplication::setApplicationVersion(QString("%1.%2").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR));
+
 
     QApplication app(argc, argv);
     app.addLibraryPath(QCoreApplication::applicationDirPath() + "/../lib/sofa/");
@@ -37,11 +47,6 @@ int main(int argc, char *argv[])
     sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
     // Initialise paths
 //    sofa::gui::BaseGUI::setConfigDirectoryPath(sofa::gui::BaseGUI::getPathPrefix() + "/config");
-
-    app.setOrganizationName(QStringLiteral("Piper"));
-    app.setOrganizationDomain(QStringLiteral("www.piper-project.eu/"));
-    app.setApplicationName(QStringLiteral("Piper"));
-    app.setApplicationVersion(QStringLiteral("1.0"));
 
     QCommandLineParser argumentParser;
     argumentParser.setApplicationDescription("Piper application");

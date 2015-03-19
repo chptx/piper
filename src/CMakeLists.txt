@@ -6,6 +6,15 @@ ENDIF(MSVC)
 
 project(Piper)
 
+# versioning
+set(Piper_VERSION_MAJOR 0)
+set(Piper_VERSION_MINOR 1)
+configure_file (
+    ${PROJECT_SOURCE_DIR}/version.h.in
+    ${PROJECT_BINARY_DIR}/version.h
+)
+include_directories(${PROJECT_BINARY_DIR})
+
 # common cmake options
 
 # Enable the organisation in folders for generators that support

@@ -407,7 +407,9 @@ ApplicationWindow {
         id: aboutDialog
         icon: StandardIcon.Information
         title: "About"
-        text: "About piper application, licence, version"
+        text: "Piper application\n"
+              +"version "+Qt.application.version+"\n"
+              +"licence LGPL v3"
         standardButtons: StandardButton.Close
     }
 }
