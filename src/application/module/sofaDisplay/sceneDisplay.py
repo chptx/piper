@@ -28,7 +28,7 @@ def createScene(rootNode):
     colors = ColorFactory()
 
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
-
+        origin = rootNode.createChild("origin")
     i=0
     for entity in model.metadata().entities().values():
         print "Entity:", entity.name()

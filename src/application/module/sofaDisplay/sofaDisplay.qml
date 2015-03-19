@@ -96,20 +96,20 @@ Item {
 				}
 			}
 		}
-//		RowLayout {
-//			DynamicSplitView {
-//				id: dynamicSplitView
-//				anchors.fill: parent
-//				uiId: 1
-//				sourceComponent: Component {
-//					DynamicContent {
-//						defaultContentName: "Viewer"
-//						sourceDir: "qrc:/SofaWidgets"
-//						properties: {"scene": sofaScene}
-//					}
-//				}
-//			}
-//		}
+		RowLayout {
+			DynamicSplitView {
+				id: dynamicSplitView
+				anchors.fill: parent
+				uiId: 1
+				sourceComponent: Component {
+					DynamicContent {
+						defaultContentName: "Viewer"
+						sourceDir: "qrc:/SofaWidgets"
+						properties: {"scene": sofaScene}
+					}
+				}
+			}
+		}
 	}
    
 
@@ -122,7 +122,11 @@ Item {
         checkable: true
         checked: displayTools.visible
         onClicked: {
-            displayTools.visible = !displayTools.visible;
+            //displayTools.visible = !displayTools.visible;
+			console.log("toto")
+			console.log(sofaScene.onDataValue("@/origin.name"))
+			console.log(sofaScene.onDataValue("@/origin.id"))
+		//	console.log(sofaScene.onDataValue("@/saloute.id"))
         }
 
               //  onClicked: {
