@@ -9,6 +9,7 @@
 #include "ParserRules.h"
 
 #include <stack>
+#include <algorithm>
 
 using namespace std;
 namespace piper { 
@@ -603,10 +604,17 @@ namespace piper {
 			m_gelem3d.delEmpty( idgrouptoerase);
 			//group of group
 			m_ggroup.delEmpty( idgrouptoerase);
-
 			// unregistered id of these group
-
+			GroupGroups::unregisteredId( idgrouptoerase);
 			// upadate group of groups
+			std::sort (idgrouptoerase.begin(), idgrouptoerase.end());
+			ContGroupGroups::iterator itg;
+			for(itg=m_ggroup.begin(); itg!=m_ggroup.end(); ++itg) {
+				SId sid = m_ggroup.curDef( itg)->get();
+				SId newsid;
+				set_difference (sid.begin(), sid.end(), idgrouptoerase.begin(), idgrouptoerase.end(), inserter(newsid, newsid.end()));
+				m_ggroup.curDef( itg)->set( newsid);
+			}
 		}
 	}
 }

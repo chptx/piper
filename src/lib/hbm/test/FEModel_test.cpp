@@ -169,22 +169,22 @@ TEST(parse,FEModel_test) {
 	EXPECT_EQ(4, m.getNbElement2D());
 	EXPECT_EQ(2, m.getNbElement1D());
 	EXPECT_EQ(3, m.getNbGroupElements3D());
-	EXPECT_EQ(1, m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[0])->size());
-	EXPECT_EQ(2, m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[1])->size());
+	EXPECT_EQ(1, m.get<GroupElements3D>( m.getGroupElements3D().listId()[0])->size());
+	EXPECT_EQ(2, m.get<GroupElements3D>( m.getGroupElements3D().listId()[1])->size());
 	EXPECT_EQ(2, m.getNbGroupElements2D());
-	EXPECT_EQ(4, m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D().listId()[0])->size());
-	EXPECT_EQ(3, m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D().listId()[1])->size());
+	EXPECT_EQ(4, m.get<GroupElements2D>( m.getGroupElements2D().listId()[0])->size());
+	EXPECT_EQ(3, m.get<GroupElements2D>( m.getGroupElements2D().listId()[1])->size());
 	EXPECT_EQ(3, m.getNbGroupElements1D());
-	EXPECT_EQ(1, m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D().listId()[0])->size());
-	EXPECT_EQ(1, m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D().listId()[1])->size());
+	EXPECT_EQ(1, m.get<GroupElements1D>( m.getGroupElements1D().listId()[0])->size());
+	EXPECT_EQ(1, m.get<GroupElements1D>( m.getGroupElements1D().listId()[1])->size());
 	EXPECT_EQ(3, m.getNbGroupGroups());
-	EXPECT_EQ(3, m.get<piper::hbm::GroupGroups>( m.getGroupGroups().listId()[0])->size());
-	EXPECT_EQ(1, m.get<piper::hbm::GroupGroups>( m.getGroupGroups().listId()[1])->size());
+	EXPECT_EQ(3, m.get<GroupGroups>( m.getGroupGroups().listId()[0])->size());
+	EXPECT_EQ(1, m.get<GroupGroups>( m.getGroupGroups().listId()[1])->size());
 	EXPECT_EQ(4, m.getNbGroupNode());
-	EXPECT_EQ(8, m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[0])->size());
-	EXPECT_EQ(10, m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[3])->size());
-	EXPECT_TRUE(piper::hbm::Node::isRegisteredIdFormat( piper::hbm::IdFormat("*NODE",7020563)));
-	Id id= piper::hbm::Node::getIdfromIdFormat( piper::hbm::IdFormat("*NODE",7020563)) ;
+	EXPECT_EQ(8, m.get<GroupNode>( m.getGroupNodes().listId()[0])->size());
+	EXPECT_EQ(10, m.get<GroupNode>( m.getGroupNodes().listId()[3])->size());
+	EXPECT_TRUE(Node::isRegisteredIdFormat( IdFormat("*NODE",7020563)));
+	Id id= Node::getIdfromIdFormat( IdFormat("*NODE",7020563)) ;
 	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordX() - 3.84251));
 	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordY() + 94.412003));
 	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordZ() - 13.2169));
@@ -194,7 +194,9 @@ TEST(parse,FEModel_test) {
 	EXPECT_GE(1e-6,std::abs(org.getX() - 410.59601));
 	EXPECT_GE(1e-6,std::abs(org.getY() + 153.33501));
 	EXPECT_GE(1e-6,std::abs(org.getZ() + 115.828));
-	// TODO_EJ test for orientation defined by quaternion
+	// check joint
+	EXPECT_EQ(Joint::JointType::JOINT_SPHERICAL, m.get<Joint>( m.getJoints().listId()[0])->getJointType());
+	EXPECT_EQ(Joint::JointType::JOINT_REVOLUTE, m.get<Joint>( m.getJoints().listId()[1])->getJointType());
 
 
 	// 1 way to get nodes in a group
@@ -261,17 +263,25 @@ TEST(parsePamCrash,FEModel_test) {
 	EXPECT_EQ(3, m.getNbElement3D());
 	EXPECT_EQ(4, m.getNbElement2D());
 	EXPECT_EQ(2, m.getNbElement1D());
-
+	//
+	EXPECT_EQ(3, m.getNbGroupElements3D());
+	EXPECT_EQ(1, m.get<GroupElements3D>( m.getGroupElements3D().listId()[0])->size());
+	EXPECT_EQ(2, m.get<GroupElements3D>( m.getGroupElements3D().listId()[1])->size());
+	EXPECT_EQ(3, m.getNbGroupElements2D());
+	EXPECT_EQ(4, m.get<GroupElements2D>( m.getGroupElements2D().listId()[0])->size());
+	EXPECT_EQ(3, m.get<GroupElements2D>( m.getGroupElements2D().listId()[1])->size());
+	EXPECT_EQ(3, m.getNbGroupElements1D());
+	EXPECT_EQ(1, m.get<GroupElements1D>( m.getGroupElements1D().listId()[0])->size());
+	EXPECT_EQ(1, m.get<GroupElements1D>( m.getGroupElements1D().listId()[1])->size());
+	EXPECT_EQ(11, m.getNbGroupGroups());
+	EXPECT_EQ(2, m.get<GroupGroups>( m.getGroupGroups().listId()[0])->size());
+	EXPECT_EQ(3, m.get<GroupGroups>( m.getGroupGroups().listId()[1])->size());
 	EXPECT_EQ(5, m.getNbGroupNode());
-
-	EXPECT_EQ(11, m.getNbGroupElements3D());
-	EXPECT_EQ(7, m.getNbGroupElements2D());
-	EXPECT_EQ(5, m.getNbGroupElements1D());
-
-	EXPECT_EQ(16, m.getNbGroupGroups());
-
-	EXPECT_TRUE(piper::hbm::Node::isRegisteredIdFormat( piper::hbm::IdFormat("NODE",7020563)));
-	Id id= piper::hbm::Node::getIdfromIdFormat( piper::hbm::IdFormat("NODE",7020563)) ;
+	EXPECT_EQ(9, m.get<GroupNode>( m.getGroupNodes().listId()[0])->size());
+	EXPECT_EQ(8, m.get<GroupNode>( m.getGroupNodes().listId()[3])->size());
+	//
+	EXPECT_TRUE(Node::isRegisteredIdFormat( IdFormat("NODE",7020563)));
+	Id id= Node::getIdfromIdFormat( IdFormat("NODE",7020563)) ;
 	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordX() - 3.84251));
 	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordY() + 94.412003));
 	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordZ() - 13.2169));
@@ -281,5 +291,8 @@ TEST(parsePamCrash,FEModel_test) {
 	EXPECT_GE(1e-6,std::abs(org.getX() - 410.59601));
 	EXPECT_GE(1e-6,std::abs(org.getY() + 153.33501));
 	EXPECT_GE(1e-6,std::abs(org.getZ() + 115.828));
+	// check joint
+	EXPECT_EQ(Joint::JointType::JOINT_SPHERICAL, m.get<Joint>( m.getJoints().listId()[0])->getJointType());
+	EXPECT_EQ(Joint::JointType::JOINT_REVOLUTE, m.get<Joint>( m.getJoints().listId()[1])->getJointType());
 
 }

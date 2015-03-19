@@ -4,22 +4,26 @@ namespace piper {
 	namespace hbm {
 
 		template <typename T>
-		std::vector<unsigned int> IdGenerator<T>::getIdfromIdFormat( const std::string& key) {
+		VId IdGenerator<T>::getIdfromIdFormat( const std::string& key) {
 			std::vector<Id> vid;
 			//std::vector<string> vidstr;
 			std::map<IdFormat, unsigned int, IdFormatCompare>::const_iterator it;
 			for (it=m_map_idf_id.begin(); it!=m_map_idf_id.end(); ++it) {
-				if ((it->first).m_k() == key) {
-					if ((it->first).m_id()>-1)
-						vid.push_back( IdGenerator<T>::getIdfromIdFormat( key, (it->first).m_id()));
-					else
-						vid.push_back( IdGenerator<T>::getIdfromIdFormat( key, (it->first).m_idstr()));
-				}
+				if ((it->first).m_k() == key)
+					vid.push_back( it->second);
 			}
 			return vid;
 		}
 
-
+		template <typename T>
+		void IdGenerator<T>::unregisteredId( const std::vector<Id>& vid) {			
+			for (std::vector<Id>::const_iterator it=vid.begin(); it!=vid.end(); ++it) {
+				IdFormat idf;
+				idf =  m_map_id_idf[ *it];
+				m_map_id_idf.erase( *it);
+				m_map_idf_id.erase ( idf);
+			}
+		}
 
 		//template< typename Tdef>
 		//void MeshComponent< Tdef>::print( ) const {

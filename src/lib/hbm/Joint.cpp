@@ -4,7 +4,7 @@
 namespace piper {
 	namespace hbm {
 		void Joint::setType(const std::string& type){
-			std::string typelower;
+			std::string typelower( type);
 			std::transform(typelower.begin(), typelower.end(), typelower.begin(), ::tolower);
 			if(!typelower.compare("spherical")){
 				m_type=JOINT_SPHERICAL;

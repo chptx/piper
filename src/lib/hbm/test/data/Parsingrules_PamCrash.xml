@@ -13,6 +13,7 @@
 		<componentElement2D>SHELL</componentElement2D>
 		<componentElement3D>SOLID</componentElement3D>
 		<componentGNode>GROUP</componentGNode>
+		<componentJoint>KJOIN</componentJoint>
 		<componentFrame>FRAME</componentFrame>
 	</meshComponent>
 
@@ -141,7 +142,7 @@
 				<parseRule>
 					<curLine/>		
 					<parse format="C" length="0" offset="1" repeat="1" separator="ws"><variableAssign name="GroupTypeContent"/></parse>
-					<parse format="C" length="0" offset="2" repeat="4" separator="ws" offsetrepeat="1"><variableAssign name="Content"/></parse>
+					<parse format="C" length="0" offset="2" repeat="8" separator="ws" offsetrepeat="1"><variableAssign name="Content"/></parse>
 				</parseRule>
 				<nextLine/>		
 				<forEach>
@@ -176,101 +177,99 @@
 								</parseRule>
 							</body>
 						</doIf>	
-						<assign>
-							<variable name="GroupTypeContent"/>
-							<variableAssign name="GroupTypeContenttoAdd"/>
-						</assign>
 					</body>
 				</forEach>
+				<doIf>
+					<condition>
+						<equal value="NOD"><variable name="GroupTypeContent"/></equal>
+					</condition>
+					<body>
+						<append value="_Node">
+							<variable name="GroupName"/>	
+							<variableAssign name="GroupName_Node"/>							
+						</append>						
+						<objectGroup type="Node"> 
+							<setId><variable name="GroupName_Node"/></setId>
+							<setName><variable name="GroupName_Node"/></setName>		
+							<addInGroup><variable name="ContentToAdd"/></addInGroup>	
+						</objectGroup> 
+						<objectGroup type="Group">
+							<setId><variable name="GroupName"/></setId>
+							<addInGroup><variable name="GroupName_Node"/></addInGroup>
+						</objectGroup>
+					</body>
+				</doIf>
+				<doIf>
+					<condition>
+						<equal value="ELE"><variable name="GroupTypeContent"/></equal>
+					</condition>
+					<body>
+						<append value="_Element1D">
+							<variable name="GroupName"/>	
+							<variableAssign name="GroupName_E1D"/>							
+						</append>			
+						<objectGroup type="Element1D"> 
+							<setId><variable name="GroupName_E1D"/></setId>
+							<setName><variable name="GroupName_E1D"/></setName>		
+							<addInGroup><variable name="ContentToAdd"/></addInGroup>	
+						</objectGroup> 
+						<objectGroup type="Group">
+							<setId><variable name="GroupName"/></setId>
+							<addInGroup><variable name="GroupName_E1D"/></addInGroup>
+						</objectGroup>
+						<append value="_Element2D">
+							<variable name="GroupName"/>	
+							<variableAssign name="GroupName_E2D"/>							
+						</append>						
+						<objectGroup type="Element2D"> 
+							<setId><variable name="GroupName_E2D"/></setId>
+							<setName><variable name="GroupName_E2D"/></setName>		
+							<addInGroup><variable name="ContentToAdd"/></addInGroup>	
+						</objectGroup>
+						<objectGroup type="Group">
+							<setId><variable name="GroupName"/></setId>
+							<addInGroup><variable name="GroupName_E2D"/></addInGroup>
+						</objectGroup>
+						<append value="_Element3D">
+							<variable name="GroupName"/>	
+							<variableAssign name="GroupName_E3D"/>							
+						</append>						
+						<objectGroup type="Element3D"> 
+							<setId><variable name="GroupName_E3D"/></setId>
+							<setName><variable name="GroupName_E3D"/></setName>		
+							<addInGroup><variable name="ContentToAdd"/></addInGroup>	
+						</objectGroup>
+						<objectGroup type="Group">
+							<setId><variable name="GroupName"/></setId>
+							<addInGroup><variable name="GroupName_E3D"/></addInGroup>
+						</objectGroup>
+					</body>
+				</doIf>
+				<doIf>
+					<condition>
+						<equal value="PART"><variable name="GroupTypeContent"/></equal>
+					</condition>
+					<body>
+						<objectGroup type="Group">
+							<setId><variable name="GroupName"/></setId>
+							<sourceId>BEAM SPRING SHELL SOLID</sourceId>
+							<addInGroup><variable name="ContentToAdd"/></addInGroup>
+						</objectGroup>
+					</body>
+				</doIf>
+				<clearVar>
+					<variable name="GroupName_Node"/>
+					<variable name="GroupName_E1D"/>
+					<variable name="GroupName_E2D"/>
+					<variable name="GroupName_E3D"/>
+					<variable name="GroupTypeContent"/>
+					<variable name="ContentToAdd"/>
+					<variable name="Content"/>
+					<variable name="ContentToAddStart"/>
+					<variable name="ContentToAddEnd"/>
+				</clearVar>
 			</body>	
 		</doWhile>
-		<doIf>
-			<condition>
-				<equal value="NOD"><variable name="GroupTypeContenttoAdd"/></equal>
-			</condition>
-			<body>
-				<append value="_Node">
-					<variable name="GroupName"/>	
-					<variableAssign name="GroupName_tmp"/>							
-				</append>						
-				<objectGroup type="Node"> 
-					<setId><variable name="GroupName_tmp"/></setId>
-					<setName><variable name="GroupName_tmp"/></setName>		
-					<addInGroup><variable name="ContentToAdd"/></addInGroup>	
-				</objectGroup> 
-				<objectGroup type="Group">
-					<setId><variable name="GroupName"/></setId>
-					<addInGroup><variable name="GroupName_tmp"/></addInGroup>
-				</objectGroup>
-			</body>
-		</doIf>
-		<doIf>
-			<condition>
-				<equal value="ELE"><variable name="GroupTypeContenttoAdd"/></equal>
-			</condition>
-			<body>
-				<append value="_Element1D">
-					<variable name="GroupName"/>	
-					<variableAssign name="GroupName_tmp"/>							
-				</append>			
-				<objectGroup type="Element1D"> 
-					<setId><variable name="GroupName_tmp"/></setId>
-					<setName><variable name="GroupName_tmp"/></setName>		
-					<addInGroup><variable name="ContentToAdd"/></addInGroup>	
-				</objectGroup> 
-				<objectGroup type="Group">
-					<setId><variable name="GroupName"/></setId>
-					<addInGroup><variable name="GroupName_tmp"/></addInGroup>
-				</objectGroup>
-				<append value="_Element2D">
-					<variable name="GroupName"/>	
-					<variableAssign name="GroupName_tmp"/>							
-				</append>						
-				<objectGroup type="Element2D"> 
-					<setId><variable name="GroupName_tmp"/></setId>
-					<setName><variable name="GroupName_tmp"/></setName>		
-					<addInGroup><variable name="ContentToAdd"/></addInGroup>	
-				</objectGroup>
-				<objectGroup type="Group">
-					<setId><variable name="GroupName"/></setId>
-					<addInGroup><variable name="GroupName_tmp"/></addInGroup>
-				</objectGroup>
-				<append value="_Element3D">
-					<variable name="GroupName"/>	
-					<variableAssign name="GroupName_tmp"/>							
-				</append>						
-				<objectGroup type="Element3D"> 
-					<setId><variable name="GroupName_tmp"/></setId>
-					<setName><variable name="GroupName_tmp"/></setName>		
-					<addInGroup><variable name="ContentToAdd"/></addInGroup>	
-				</objectGroup>
-				<objectGroup type="Group">
-					<setId><variable name="GroupName"/></setId>
-					<addInGroup><variable name="GroupName_tmp"/></addInGroup>
-				</objectGroup>
-			</body>
-		</doIf>
-		<doIf>
-			<condition>
-				<equal value="PART"><variable name="GroupTypeContenttoAdd"/></equal>
-			</condition>
-			<body>
-				<append value="_Group">
-					<variable name="GroupName"/>	
-					<variableAssign name="GroupName_tmp"/>							
-				</append>						
-				<objectGroup type="Group"> 
-					<setId><variable name="GroupName_tmp"/></setId>
-					<setName><variable name="GroupName_tmp"/></setName>	
-					<sourceId>BEAM SPRING SHELL SOLID</sourceId>
-					<addInGroup><variable name="ContentToAdd"/></addInGroup>	
-				</objectGroup> 
-				<objectGroup type="Group">
-					<setId><variable name="GroupName"/></setId>
-					<addInGroup><variable name="GroupName_tmp"/></addInGroup>
-				</objectGroup>
-			</body>
-		</doIf>
 	</rule>
 
 	<rule keyword="FRAME">
@@ -337,5 +336,46 @@
 				</objectFrame>
 			</body>
 		</doIf>
+	</rule>
+
+
+
+	<rule keyword="KJOIN">
+		<parseRule>
+			<curLine/>
+			<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="JointId"/></parse>
+			<parse format="C" length="8" offset="24" repeat="1" separator="none"><variableAssign name="JointType"/></parse>
+			<parse format="UIpos" length="8" offset="32" repeat="1" separator="none"><variableAssign name="JointN1"/></parse>
+			<parse format="UIpos" length="8" offset="40" repeat="1" separator="none"><variableAssign name="JointN2"/></parse>
+			<parse format="UIpos" length="8" offset="48" repeat="1" separator="none"><variableAssign name="Frame1"/></parse>
+			<parse format="UIpos" length="8" offset="46" repeat="1" separator="none"><variableAssign name="Frame2"/></parse>
+		</parseRule>
+		<nextLine/>
+		<doIf>
+			<condition>
+				<equal value="SHPERICA"><variable name="JointType"/></equal> 
+			</condition>
+			<body>
+				<objectJoint> 
+					<setId><variable name="JointId"/></setId>
+					<setType>spherical</setType>
+					<addNode><variable name="JointN1"/></addNode>
+				</objectJoint>
+			</body>
+		</doIf>
+		<doIf>
+			<condition>
+				<equal value="REVOLUTE"><variable name="JointType"/></equal> 
+			</condition>
+			<body>
+				<objectJoint> 
+					<setId><variable name="JointId"/></setId>
+					<setType>revolute</setType>
+					<addNode><variable name="JointN1"/></addNode>
+					<setFrame><variable name="Frame1"/></setFrame>
+				</objectJoint>
+			</body>
+		</doIf>
+
 	</rule>
 </format_description>

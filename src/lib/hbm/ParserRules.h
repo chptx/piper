@@ -24,17 +24,23 @@ namespace piper {
 			class VarBase
 			{
 			public:
+				enum TypeVar {UNDEFINED, UIpos, UI, F, C};
+				VarBase( TypeVar type): m_type(type) {}
 				virtual ~VarBase() {}
 				template<class T> const T& get(const int& n) const;
 				template<class T> const std::vector<T>& get( ) const;
 				template<class T, class U> void setValue( const U& rhs); 
 				virtual VarBase* clone() const=0;
+				virtual void convertIdVendor( std::vector<IdVendor>& idv) const=0;
+				TypeVar getType() const {return m_type;};
+			protected:
+				TypeVar m_type;
 			};
 
 			template<typename T>
 			class Var: public VarBase {
 			public:
-				Var() {};
+				Var(TypeVar type ):VarBase(type)  {};
 
 				virtual VarBase* clone() const {return(new Var<T>(*this));};
 
@@ -42,7 +48,7 @@ namespace piper {
 				const std::vector<T>& get() const {return m_var;}
 				void setValue(const T& var) {m_var.push_back(var);} 
 				size_t size() const {return m_var.size();}
-
+				void convertIdVendor( std::vector<IdVendor>& idv) const;
 
 				template <typename TT>
 				friend std::istream& operator>> (std::istream& is, Var<TT>* obj);
@@ -58,9 +64,7 @@ namespace piper {
 			class vectorVar {
 
 			public:
-				enum VarType {UNDEFINED, UIpos, UI, F, C};
 				typedef std::map<std::string, std::vector<VarBase*>> varCont;
-				typedef std::map<std::string, VarType> varTypeCont;
 
 				vectorVar() {}
 				~vectorVar();
@@ -69,14 +73,12 @@ namespace piper {
 
 
 				std::vector<VarBase*> getVar( const std::string varname) const;
-				VarType getVarType( const std::string varname) const;
-				void setVar( const std::string varname, VarBase* value, VarType type);
+				void setVar( const std::string varname, VarBase* value);
 				void delVar( const std::string varname);
 				bool varExist( const std::string& key) const;
 				void clear();
 			private:
 				varCont map_var;
-				varTypeCont map_vartype;
 			};
 
 
@@ -309,6 +311,15 @@ namespace piper {
 				std::string m_var;
 			};
 
+			class clearVar: public Term {
+			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new clearVar(*this);};
+				void eval( ParserInfo* p);
+			protected:
+				std::vector<std::string> m_var;
+			};
+
 			class assign: public Term {
 			public:
 				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
@@ -317,6 +328,7 @@ namespace piper {
 			protected:
 				std::string m_varassign;
 				std::string m_var;
+				std::string m_value;
 			};
 
 			class parse: public Term {
@@ -520,7 +532,10 @@ namespace piper {
 				Term* Clone() const {return new addNode(*this);};
 			};
 
-
+			class setFrame: public Method {
+			public:
+				Term* Clone() const {return new setFrame(*this);};
+			};
 
 			class Association;
 			class ParserInfo {
@@ -647,11 +662,11 @@ namespace piper {
 
 			void applyObjectMethod(  ParserInfo* p);
 
-			template< typename T, typename typeId>
-			static bool searchId(Id& idpiper, const typeId& idvendor, const std::set<std::string>& kwsource);
+			template< typename T>
+			static bool searchId(Id& idpiper, const IdVendor& idvendor, const std::set<std::string>& kwsource);
 
-			template< typename T, typename typeId>
-			static bool searchId(Id& idpiper, const typeId& idvendor, const std::string& kwsource);
+			template< typename T>
+			static bool searchId(Id& idpiper, const IdVendor& idvendor, const std::string& kwsource);
 
 			template<typename T>
 			static std::vector<Id> apply_setId( const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
@@ -720,6 +735,12 @@ namespace piper {
 			struct  apply_addNodeDef {
 				static void Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
+
+			template<typename T>
+			struct  apply_setFrame {
+				static void Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
 
 			//-------------- ASSOCIATION: waiting for metadata module
 

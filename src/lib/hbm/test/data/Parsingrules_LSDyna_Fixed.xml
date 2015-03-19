@@ -367,7 +367,7 @@
 			<body>
 				<parseRule>
 					<curLine/>	
-					<parse format="UIpos" length="10" offset="0" repeat="8" separator="none"><variableAssign name="Eid"/></parse>
+					<parse format="UIpos" length="10" offset="0" repeat="8" separator="none"><variableAssign name="EId"/></parse>
 				</parseRule>
 				<nextLine/>	
 			</body>
@@ -536,9 +536,13 @@
 			<curLine/>
 			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="JointCenter"/></parse>
 		</parseRule>
+		<assign>
+			<value>spherical</value>
+			<variableAssign name="JointType"/>
+		</assign>
 		<objectJoint> 
 			<setId><variable name="JointId"/></setId>
-			<setType>spherical</setType>
+			<setType><variable name="JointType"/></setType>
 			<addNode><variable name="JointCenter"/></addNode>
 		</objectJoint>
 	</rule>
@@ -555,9 +559,13 @@
 			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="JointAxis1"/></parse>
 			<parse format="UIpos" length="10" offset="10" repeat="1" separator="none"><variableAssign name="JointAxis2"/></parse>
 		</parseRule>
+		<assign>
+			<value>revolute</value>
+			<variableAssign name="JointType"/>
+		</assign>
 		<objectJoint> 
 			<setId><variable name="JointId"/></setId>
-			<setType>revolute</setType>
+			<setType><variable name="JointType"/></setType>
 			<addNode><variable name="JointAxis1"/></addNode>
 			<addNode><variable name="JointAxis2"/></addNode>
 		</objectJoint>

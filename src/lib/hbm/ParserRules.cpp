@@ -21,6 +21,8 @@ namespace piper {
 	namespace hbm {
 		namespace parser {
 
+
+
 			void clear( vector<VarBase*> vbase) {
 				for (vector<VarBase*>::iterator it=vbase.begin(); it!=vbase.end(); ++it)
 					delete *it;
@@ -55,21 +57,13 @@ namespace piper {
 				return v;
 			}
 
-			vectorVar::VarType vectorVar::getVarType( const std::string varname) const {
-				if (map_vartype.find( varname) != map_vartype.end()) 
-					return map_vartype.at(varname);
-				return vectorVar::VarType::UNDEFINED;
-			}
 
-			void vectorVar::setVar( const string varname, VarBase* value, VarType type) {
+			void vectorVar::setVar( const string varname, VarBase* value) {
 				if (map_var.find( varname) == map_var.end()) {
-					//clear( map_var[varname]);
 					vector<VarBase*> v;
 					map_var[varname]=v;
-					map_vartype[varname] =  type;
 				}
-				if (map_vartype[varname] == type)
-					map_var[varname].push_back( value);				
+				map_var[varname].push_back( value);				
 			}
 
 			void vectorVar::delVar( const std::string varname) {
@@ -77,7 +71,6 @@ namespace piper {
 				if (it != map_var.end()) {
 					parser::clear(it->second);
 					map_var.erase( it);
-					map_vartype.erase( varname);
 				}				
 			}
 
@@ -93,7 +86,6 @@ namespace piper {
 				for (map<string, vector<VarBase*>>::iterator it=map_var.begin(); it!=map_var.end(); ++it) 
 					parser::clear(it->second); //\TODO_EJ improve it
 				map_var.clear();
-				map_vartype.clear();
 			}
 
 			std::vector<VarBase*> deepCopyVptr( const std::vector<VarBase*>& v) {
@@ -130,9 +122,9 @@ namespace piper {
 			vector<VarBase*> ParserInfo::methodInfo::getInput( vectorVar& var) const{
 				vector<VarBase*> loc;
 				if (input_type!=Method::MethodInputType::Parsed) {
-					Var<string>* curvar = new Var<string>( );
+					Var<string>* curvar = new Var<string>( VarBase::TypeVar::C);
 					curvar->setValue( method_input);
-					var.setVar( method_input, curvar, vectorVar::VarType::C);
+					var.setVar( method_input, curvar);
 				}
 				loc = var.getVar( method_input);
 				return loc;
@@ -290,9 +282,9 @@ namespace piper {
 			void forEach::eval( ParserInfo* p) {
 				vector<string> loc=p->localvar.getVar(m_varfor).back()->get<string>();
 				for (size_t n=0; n<loc.size(); n++) {
-					Var<string>* curvar = new Var<string>();
+					Var<string>* curvar = new Var<string>( VarBase::TypeVar::C);
 					curvar->setValue( loc[n]);
-					p->localvar.setVar( m_variter, curvar, p->localvar.getVarType(m_varfor));
+					p->localvar.setVar( m_variter, curvar);
 					body->eval( p);
 					p->localvar.delVar( m_variter);
 				}
@@ -385,6 +377,7 @@ namespace piper {
 				Factory<Term>::Register("generateId", new generateId) ;
 				Factory<Term>::Register("append", new append) ;
 				Factory<Term>::Register("assign", new assign) ;
+				Factory<Term>::Register("clearVar", new clearVar) ;
 
 
 				//object 
@@ -413,6 +406,7 @@ namespace piper {
 				Factory<Term>::Register("setFirstDirection", new setFirstDirection) ;
 				Factory<Term>::Register("setSecondDirection", new setSecondDirection) ;
 				Factory<Term>::Register("addNode", new addNode) ;
+				Factory<Term>::Register("setFrame", new setFrame) ;
 
 				//				
 				Factory<Term>::Register("association", new association) ;
@@ -631,11 +625,11 @@ namespace piper {
 				vector<VarBase*> end = p->localvar.getVar(m_end);
 				Id idstart= start[start.size()-1]->get<Id>(0);
 				Id idend= end[end.size()-1]->get<Id>(0);
-				Var<Id>* curvar = new Var<Id>();
+				Var<Id>* curvar = new Var<Id>( VarBase::TypeVar::UIpos);
 				for(size_t n=idstart; n<=idend; n++) {
 					curvar->setValue( n);
 				}
-				p->localvar.setVar( m_var, curvar, vectorVar::VarType::UIpos);
+				p->localvar.setVar( m_var, curvar);
 			}
 
 			void append::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
@@ -649,18 +643,47 @@ namespace piper {
 
 			void append::eval( ParserInfo* p) {
 				string tmp=p->localvar.getVar(m_var).back()->get<string>(0) + m_value;
-				Var<string>* curvar = new Var<string>();
+				Var<string>* curvar = new Var<string>( VarBase::TypeVar::C);
 				curvar->setValue( tmp);
-				p->localvar.setVar( m_varassign, curvar, vectorVar::VarType::C);
+				p->localvar.setVar( m_varassign, curvar);
 			}
 
+			void clearVar::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				element=element->FirstChildElement("variable");
+				while(element!=nullptr) {
+					string curvar = element->Attribute("name");
+					m_var.push_back( curvar);
+					element=element->NextSiblingElement("variable");
+				}
+			}
+
+			void clearVar::eval( ParserInfo* p) {
+				for(vector<string>::const_iterator it=m_var.begin(); it!=m_var.end(); ++it) {
+					p->localvar.delVar( *it);
+				}
+			}
+
+
 			void assign::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-				m_var=element->FirstChildElement("variable")->Attribute("name");
+				if (element->FirstChildElement("variable"))
+					m_var=element->FirstChildElement("variable")->Attribute("name");
+				else
+					m_var="none";
+				if (element->FirstChildElement("value"))
+					m_value=element->FirstChildElement("value")->GetText();
+				else
+					m_value="none";
 				m_varassign=element->FirstChildElement("variableAssign")->Attribute("name");
 			}
 
 			void assign::eval( ParserInfo* p) {
-				p->localvar.setVar( m_varassign, p->localvar.getVar(m_var).back()->clone(), p->localvar.getVarType(m_var));
+				if (m_var!="none")
+					p->localvar.setVar( m_varassign, p->localvar.getVar(m_var).back()->clone());
+				else if (m_value!="none") {
+					Var<string>* curvar = new Var<string>(VarBase::TypeVar::C);
+					curvar->setValue( m_value);
+					p->localvar.setVar( m_varassign, curvar);
+				}
 			}
 
 			parse::Type parse::getTypefromStr( const string& typestr) {
@@ -716,31 +739,32 @@ namespace piper {
 				if (m_var=="GroupTypeContent")
 					int stop=1;
 				if (m_type==Type::UIpos) {
-					Var<unsigned int>* curvar = new Var<unsigned int>();
+					Var<unsigned int>* curvar = new Var<unsigned int>( VarBase::TypeVar::UI);
 					catchValue(ss, curvar, m_offset, m_length, sep, m_repeat, m_offrepeat);
 					//keep only value > 0
-					Var<unsigned int>* curvarok = new Var<unsigned int>();
+					Var<unsigned int>* curvarok = new Var<unsigned int>(VarBase::TypeVar::UI);
 					for(size_t n=0; n<curvar->size(); n++) {
-						if (curvar->get(n)>0)
+						if (curvar->get(n)>0) {
 							curvarok->setValue( curvar->get(n));
+						}
 					}
 					delete curvar;
-					p->localvar.setVar( m_var, curvarok, vectorVar::VarType::UIpos);
+					p->localvar.setVar( m_var, curvarok);
 				}
 				else if (m_type==Type::UI) {
-					Var<unsigned int>* curvar = new Var<unsigned int>();
+					Var<unsigned int>* curvar = new Var<unsigned int>(VarBase::TypeVar::UI);
 					catchValue(ss, curvar, m_offset, m_length, sep, m_repeat, m_offrepeat);
-					p->localvar.setVar( m_var, curvar, vectorVar::VarType::UI);
+					p->localvar.setVar( m_var, curvar);
 				}
 				else if (m_type==Type::F) {
-					Var<double>* curvar = new Var<double>();
+					Var<double>* curvar = new Var<double>(VarBase::TypeVar::F);
 					catchValue(ss, curvar, m_offset, m_length, sep, m_repeat, m_offrepeat);
-					p->localvar.setVar( m_var, curvar, vectorVar::VarType::F);
+					p->localvar.setVar( m_var, curvar);
 				}
 				else if (m_type==Type::C) {
-					Var<string>* curvar = new Var<string>();
+					Var<string>* curvar = new Var<string>(VarBase::TypeVar::C);
 					catchValue(ss, curvar, m_offset, m_length, sep, m_repeat, m_offrepeat);
-					p->localvar.setVar( m_var, curvar, vectorVar::VarType::C);
+					p->localvar.setVar( m_var, curvar);
 				}					
 			}
 
@@ -877,6 +901,10 @@ namespace piper {
 					else if (p->curobjmethod.method_name == "addNode") {
 						set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentNode];
 						applyMethod< apply_addNodeDef<Joint>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
+					}
+					else if (p->curobjmethod.method_name == "setframe") {
+						set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentFrame];
+						applyMethod< apply_setFrame<Joint>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
 					}
 				}
 
@@ -1238,7 +1266,7 @@ namespace piper {
 					if((*it)->isAuto()) {
 						if ((*it)->type==Association::TYPE::ENTITY) {
 							VId vid = GroupGroups::getIdfromIdFormat( (*it)->kw);
-							for (vector<Id>::const_iterator itv=vid.begin(); itv!=vid.end(); ++itv) {
+							for (VId::const_iterator itv=vid.begin(); itv!=vid.end(); ++itv) {
 								AssociationEntity* newass=new AssociationEntity();
 								newass->setMeshComp( p.getMeshComp( (*it)->kw));
 								newass->kw=(*it)->kw;
