@@ -11,7 +11,7 @@
 #include "common/Context.h"
 #include "common/XMLValidationProcess.h"
 
-#include "kriging\KrigingPiperInterface.h"
+#include "kriging/KrigingPiperInterface.h"
 
 
 namespace piper {

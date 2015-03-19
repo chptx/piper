@@ -1,5 +1,5 @@
 #include "hbm/HumanBodyModel.h"
-#include "kriging\KrigingPiperInterface.h"
+#include "kriging/KrigingPiperInterface.h"
 #include <memory>
 
 #include "gtest/gtest.h"
