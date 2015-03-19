@@ -1,5 +1,19 @@
+IF(MSVC)
 cmake_minimum_required (VERSION 3.1.2)
+ELSE(MSVC)
+cmake_minimum_required (VERSION 2.8.12)
+ENDIF(MSVC)
+
 project(Piper)
+
+# versioning
+set(Piper_VERSION_MAJOR 0)
+set(Piper_VERSION_MINOR 1)
+configure_file (
+    ${PROJECT_SOURCE_DIR}/version.h.in
+    ${PROJECT_BINARY_DIR}/version.h
+)
+include_directories(${PROJECT_BINARY_DIR})
 
 # common cmake options
 
@@ -12,6 +26,12 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 # C++11 for unix
 if(NOT MSVC)
     add_definitions(-std=gnu++11)
+endif()
+
+find_package(OpenMP)
+if (OPENMP_FOUND)
+    set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
+    set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
 endif()
 
 #activate parallel build by default for all projects for MSVC

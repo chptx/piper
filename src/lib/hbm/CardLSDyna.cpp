@@ -31,13 +31,13 @@ namespace piper {
 			m_option.clear();
 		}
 
-		void Card::print() const {
-			cout << m_name;
-			for (size_t n=0; n<m_option.size(); ++n) {
-				cout << "_" << m_option[n];
-			}
-			cout << endl;
-		}
+		//void Card::print() const {
+		//	cout << m_name;
+		//	for (size_t n=0; n<m_option.size(); ++n) {
+		//		cout << "_" << m_option[n];
+		//	}
+		//	cout << endl;
+		//}
 
 		Card* CardNoOpt::Clone() const 
 		{

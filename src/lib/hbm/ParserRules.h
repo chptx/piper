@@ -2,6 +2,8 @@
 #define PARSERRULES__H
 
 #include "IMeshComponent.h"
+#include "Landmark.h"
+
 
 #include <map>
 #include <vector>
@@ -18,10 +20,14 @@ namespace piper {
 		class Metadata;
 		namespace parser {
 			class Object {
+				
 			public:
+				typedef std::map<std::string,std::set<std::string>> MethodInputCont;
+
+
 				Object() {}
 				std::string m_object;
-				std::map<std::string,std::set<std::string>> m_method_input;
+				MethodInputCont m_method_input;
 				std::vector<std::string> m_method_order;		
 
 			};
@@ -58,7 +64,7 @@ namespace piper {
 				const T& get( const int& n) const {return m_var[n];}
 				const std::vector<T>& get() const {return m_var;}
 				void setValue(const T& var) {m_var.push_back(var);} 
-				size_t getSize() const {return m_var.size();}
+				size_t size() const {return m_var.size();}
 
 
 				template <typename TT>
@@ -80,17 +86,24 @@ namespace piper {
 			class vectorVar {
 
 			public:
+				enum VarType {UNDEFINED, UIpos, UI, F, C};
+				typedef std::map<std::string, std::vector<VarBase*>> varCont;
+				typedef std::map<std::string, VarType> varTypeCont;
+
 				vectorVar() {}
 				~vectorVar();
 				vectorVar(const vectorVar &other);
 				vectorVar& operator= (const vectorVar &other);
 
 
-				std::vector<VarBase*> getVar( const std::string varname);
-				void setVar( const std::string varname, VarBase* value);
+				std::vector<VarBase*> getVar( const std::string varname) const;
+				VarType getVarType( const std::string varname) const;
+				void setVar( const std::string varname, VarBase* value, VarType type);
+				bool varExist( const std::string& key) const;
 				void clear();
 			private:
-				std::map<std::string, std::vector<VarBase*>> map_var;
+				varCont map_var;
+				varTypeCont map_vartype;
 			};
 
 			void clear( std::vector<VarBase*> vbase);
@@ -103,37 +116,49 @@ namespace piper {
 			public:
 				ParseLine() {}
 				void parseXml(tinyxml2::XMLElement* element);
-				std::string var() const {return m_var;}
-				std::string type() const {return m_type;}
+				const std::string& var() const {return m_var;}
+				const std::string& type() const {return m_type;}
 				int length() const {return m_length;}
 				int offset() const {return m_offset;}
 				int repeat() const {return m_repeat;}
+				const std::string& separator() const {return m_sep;}
 
 			private:
+				bool m_parseline; //true parse current line, else parse local string variable
 				std::string m_type;
 				int m_length;
 				int m_offset;
 				int m_repeat;
+				std::string m_sep;
 				std::string m_var;
+				std::string m_parsestr;
 			};
 
 			class ParsingRule {
 				typedef std::map<std::string, ParseLine> ParseLineCont;
 			public:
-				ParsingRule() {}
-				explicit ParsingRule( const int off): m_offsetline(off) {}
+				enum CondRule {NOT, FIND, NOTFIND};
+
+				ParsingRule(): m_cond(NOT) {}
+				explicit ParsingRule( CondRule cond): m_cond(cond) {}
 				virtual bool applyRule( Parser* p,  vectorVar& localvar, std::string end) const {return true;}
 				virtual ParsingRule* Clone() const  = 0;
 			protected:
-				int m_offsetline;
-				int m_number;
+				struct CondFind {
+					CondFind(): strvar(""), strcond("") {}
+					std::string strvar;
+					std::string strcond;
+				};
+
+				CondFind m_condvar;
+				CondRule m_cond;
 				ParseLineCont m_var;
 				std::vector<std::string> m_order;
 			};
 
 			class ParsingRuleSKip: public ParsingRule {
 			public:
-				ParsingRuleSKip(): ParsingRule( 1) {}
+				ParsingRuleSKip(): ParsingRule( NOT) {}
 				virtual bool applyRule(  Parser* p,  vectorVar& localvar, std::string end) const;
 				virtual ParsingRule* Clone() const {return (new ParsingRuleSKip(*this));}
 			};
@@ -142,7 +167,7 @@ namespace piper {
 
 			public:
 				ParsingRuleLine() {}
-
+				explicit ParsingRuleLine(CondRule cond): ParsingRule(cond) {}
 				void parseXml(tinyxml2::XMLElement* element);
 				bool addParseLine( const ParseLine& pl); 
 				virtual bool applyRule( Parser* p,  vectorVar& localvar, std::string end) const;
@@ -175,11 +200,74 @@ namespace piper {
 			private:
 				BLOCK_TYPE m_block;
 				int m_repeat;
-				int m_idblock; //TODO: remove this unsed member
 				std::string m_endblock;
 				//
 				std::vector<ParsingRule*> m_rule;
 				std::vector<Object> m_object;
+
+				template<typename T>
+				static void setId( std::set<std::string>& method_input, vectorVar& localvar, FEModel* femodel, std::string& kw);
+
+
+				template<typename PoliticMethod>
+				static void applyMethod( const std::string methodname, const Object::MethodInputCont& method_input, vectorVar& localvar, FEModel* femodel, const std::string& kw, const  std::string& extvar);
+
+				template<typename PoliticMethod>
+				static void applyMethod( const std::string methodname, const Object::MethodInputCont& method_input, vectorVar& localvar, FEModel* femodel, const std::string& kw);
+
+				template<typename PoliticMethod>
+				static void applyMethod( const std::string methodname, const Object::MethodInputCont& method_input, 
+					vectorVar& localvar, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
+
+				template< typename T, typename typeId>
+				static bool searchId(Id& idpiper, const typeId& idvendor, const std::set<std::string>& kwsource);
+
+				template< typename T, typename typeId>
+				static bool searchId(Id& idpiper, const typeId& idvendor, const std::string& kwsource);
+
+
+
+				template<typename T>
+				struct setName {
+					static void Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, FEModel* femodel, const std::string& kw);
+				};
+
+				template<typename T>
+				struct setType {
+					static void Apply(vectorVar::VarType type, VarBase* curobj, const std::string&  vb, FEModel* femodel, const std::string& kw);
+				};
+
+				template<typename T>
+				struct setCoord {
+					static void  Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, FEModel* femodel, const std::string& kw);
+				};
+
+				template<typename T, typename Tadd>
+				struct addInGroup {
+					static void Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
+				};
+
+				template<typename T, typename Tadd>
+				struct setElemDef {
+					static void Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
+				};
+
+
+				template<typename T, typename Tadd>
+				struct addNode {
+					static void Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
+				};
+
+				template<typename T, typename Tadd>
+				struct setOriginNode {
+					static void Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
+				};
+
+
+				template<typename T, typename Tadd>
+				struct setOriginCoord {
+					static void Apply(vectorVar::VarType type, VarBase* curobj, VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel, const std::string& kw);
+				};
 
 			};
 
@@ -216,12 +304,14 @@ namespace piper {
 			class Parser {
 			public:
 				enum OPTION{MESH_ONLY, DECLA_ONLY};
-				enum MESHCOMP{NODE, ELEMENT1D, ELEMENT2D, ELEMENT3D, GNODE, GELEMENT1D, GELEMENT2D, GELEMENT3D, GGROUP};
+				enum MESHCOMP{NODE, ELEMENT1D, ELEMENT2D, ELEMENT3D, GNODE, GELEMENT1D, GELEMENT2D, GELEMENT3D, GGROUP, FRAME, JOINT};
+				enum ELT_TYPE{ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_TRI, ELT_BAR};
 
 				typedef std::map<std::string, KeywordParser> KeywordParserCont;
 				typedef std::vector< Association*> AssociationCont;
 				typedef std::map<MESHCOMP, std::set< std::string>> MeshCompCont;
-
+				typedef std::map<ELT_TYPE, std::vector< Id>> ElementOrdering;
+				typedef std::set<std::string> keywordcont;
 
 				explicit Parser(const std::string filename);
 				~Parser();
@@ -240,16 +330,20 @@ namespace piper {
 				bool isRequestedkeyword();
 				bool findInCurrentLine(std::string& str) const;
 				std::string getCurLine() const {return m_line;};
+				void clearCurLine() {m_line.clear();}
+				const std::string& getCurKeyword() const {return m_curkw;};
 
 				//
 				MeshCompCont meshcomp;
 				bool hasmesh;
-
+				ElementOrdering elementordering;
 
 				struct formatInfo {
+					formatInfo() : format("undefined"), commcar("none"), inckw("none"), separator("none") {}
 					std::string format;
 					std::string commcar;
 					std::string inckw;
+					std::string separator;
 				};
 				formatInfo formatinfo;
 
@@ -268,7 +362,7 @@ namespace piper {
 				std::string m_parserfile;
 				//map to store rules for each keyword
 				KeywordParserCont m_keywordrules;
-				std::set<std::string> keywordlist;
+				keywordcont keywordlist;
 				AssociationCont m_ass;
 				autoAss m_autoass;
 				//parser utilities
@@ -285,7 +379,7 @@ namespace piper {
 			class Association {
 
 			public:
-				enum TYPE {ENTITY, FRAME, JOINT, CONTACT};
+				enum TYPE {ENTITY, FRAME, JOINT, CONTACT, LANDMARK};
 				Association(): m_auto(false) {}
 				//Association(TYPE vtype, const std::string& vkw): type(vtype), kw(vkw), m_auto(false) {}
 
@@ -315,12 +409,25 @@ namespace piper {
 
 			};
 
+			class AssociationLandmarks: public Association {
+			public:
+
+				AssociationLandmarks(){}
+				virtual void parseXml( tinyxml2::XMLElement* element);
+				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
+			protected:
+				Landmark::LandmarkType m_typelandmark;
+
+			};
+
 
 			void catchParameterValue( const ParseLine& pl, std::stringstream& ss, vectorVar& local);
 
 			template<class T>
-			void catchParameterValueinLineFixeFormat( std::stringstream& ss, Var<T>* var, const int& offset, const int& length, const int& repeat);
+			void catchParameterValueinLineFixeFormat( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const unsigned int& repeat);
 
+			template<class T>
+			void catchParameterValueinLineSeparatorFormat(std::stringstream& ss, Var<T>* var, const unsigned  int& offset, std::string& sep, const unsigned int& repeat);
 
 
 
@@ -335,11 +442,6 @@ namespace piper {
 					char c[250];
 					in.get( c, dig);
 					std::basic_stringstream<charT, traits> os(c);
-
-					//std::streamsize orig_w = in.width();
-					//std::basic_string<charT, traits> o;
-					//in >> std::setw(x.size)  >> o;
-					//std::basic_stringstream<charT, traits> os(o);
 					if (!(os >> x.content))
 						in.setstate(std::ios_base::failbit);
 					//in.width(orig_w);

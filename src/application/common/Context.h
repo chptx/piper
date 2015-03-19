@@ -2,8 +2,10 @@
 #define PIPER_CONTEXT_H
 
 #include <QObject>
+#include <QList>
 #include <QUrl>
 #include <QStringList>
+#include <QTextStream>
 
 #include <QFutureWatcher>
 
@@ -21,6 +23,7 @@ class Context : public QObject
     Q_PROPERTY(bool isBusy READ isBusy NOTIFY isBusyChanged)
     Q_PROPERTY(QStringList availableSourceFormat READ availableSourceFormat)
     Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
+    Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
 
 public:
     /// @return the unique context
@@ -34,15 +37,33 @@ public:
 
     hbm::HumanBodyModel& model();
 
+    QString const& logMessage() const {return m_logMessage;}
+
+    /** Return the logging stream of the application.
+     * The log messages are sent to a dedicated log panel in the GUI.
+     * Rich text is supported.
+     * After you sent your messages to the stream, you must call Context::logMessageChanged(), or use piper::lendl line termination
+     * @see piper::lendl
+     */
+    QTextStream& logStream() {return m_logStream;}
+
+    /** shortcut to get the log stream
+     * @see Context::logStream()
+     */
+    static QTextStream& log() {return instance().logStream();}
+
 public slots:
-    void newModel(const QUrl& sourceModelFile);
+    void newModel(const QList<QUrl>& rulesAndModelFile);
     void openModel(const QUrl& modelFile);
     void saveModel(const QUrl& modelFile);
+
+    void clearLog();
 
 signals:
     void isBusyChanged();
     void modelFileChanged();
     void modelChanged();
+    void logMessageChanged();
 
 private:
     // singleton design pattern
@@ -55,6 +76,9 @@ private:
     bool m_isBusy; ///< Is the application busy ? to notify the GUI
     QUrl m_modelFile; ///< current model
     hbm::HumanBodyModel m_model;
+
+    QString m_logMessage;
+    QTextStream m_logStream;
 
 private slots:
 

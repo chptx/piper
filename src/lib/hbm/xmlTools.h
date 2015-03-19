@@ -13,6 +13,7 @@
 namespace piper {
 namespace hbm {
 
+void parseIds(std::vector<Id>& idCont, tinyxml2::XMLElement* element);
 void parseIds(std::set<Id>& idCont, tinyxml2::XMLElement* element);
 void parsePoint3d(std::vector<Nodecoord>& point3dCont, tinyxml2::XMLElement* element);
 void parseValue(std::vector<double>& valueCont, tinyxml2::XMLElement* element);

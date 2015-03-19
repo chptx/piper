@@ -74,6 +74,7 @@ void Metadata::setSource(FE_FORMAT sourceFormat, std::string const& sourceModelF
 void Metadata::setSource(std::string const& rulesFile, std::string const& sourceModelFile)
 {
     clear();
+    m_sourceFormat = FE_FORMAT::LS_DYNA; // 06/03/2015 tle - it's a hack
     m_rules = rulesFile;
     m_source = sourceModelFile;
 }
@@ -122,10 +123,10 @@ Metadata::LandmarkCont const& Metadata::landmarks() const
     return m_landmarks;
 }
 
-Landmark& Metadata::getLandmark(std::string const& name)
+Landmark& Metadata::landmark(std::string const& name)
 {
     // TODO check existence
-    return m_landmarks[name];
+    return m_landmarks.at(name);
 }
 
 Metadata::InteractionControlPointCont const& Metadata::interactionControlPoints() const
@@ -136,6 +137,16 @@ Metadata::InteractionControlPointCont const& Metadata::interactionControlPoints(
 InteractionControlPoint& Metadata::getInteractionControlPoint(const Id id)
 {
     return m_controlPoints[id];
+}
+
+bool Metadata::hasLandmark( const std::string& landmarkname) const {
+	return (m_landmarks.find( landmarkname) != m_landmarks.end());
+}
+
+bool Metadata::addLandmark(Landmark const& landmark)
+{
+    std::pair<LandmarkCont::iterator,bool> ret = m_landmarks.insert(std::make_pair(landmark.name(), landmark));
+    return ret.second;
 }
 
 void Metadata::updateModelPath(std::string const& file)

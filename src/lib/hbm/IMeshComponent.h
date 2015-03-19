@@ -4,7 +4,7 @@
 
 #include "Helper.h"
 
-
+#include<set>
 
 
 namespace piper {
@@ -12,6 +12,8 @@ namespace piper {
 		class IReader;
 		class FEModel;
 		typedef unsigned int Id;
+		typedef std::vector<Id> VId;
+		typedef std::set<Id> SId;
 
 		class IMeshComponentIO {
 		public:		
@@ -24,13 +26,13 @@ namespace piper {
 
 		class IBase {
 		public:
-			virtual void print() const=0;
+			//virtual void print() const=0;
 			virtual void convId( std::map<Id,Id>& map_id)=0;
 		};
 
 		class IMeshComponent {
 		public:
-			virtual void set(FEModel* mesh)=0;
+			virtual void add(FEModel* mesh)=0;
 			//virtual void del(Mesh* mesh, const Id id)=0; //TODO
 			virtual ~IMeshComponent() {}
 		};
@@ -39,7 +41,7 @@ namespace piper {
 
 		class IMeshComponentContainer {
 		public:				
-			virtual void printInfo() const=0;
+			//virtual void printInfo() const=0;
 			virtual ~IMeshComponentContainer() {};
 		};
 	}

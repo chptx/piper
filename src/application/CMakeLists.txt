@@ -10,6 +10,7 @@ endif()
 set(CMAKE_AUTOMOC ON)
 
 set(HEADER_FILES
+    common/message.h
     common/Context.h
     common/XMLValidationProcess.h
     module/check/Check.h
@@ -18,6 +19,7 @@ set(HEADER_FILES
 
 set(SOURCE_FILES
     main.cpp
+    common/message.cpp
     common/Context.cpp
     common/XMLValidationProcess.cpp
     module/check/Check.cpp
@@ -47,22 +49,19 @@ file(INSTALL ../../share/ParsingRules.dtd DESTINATION .)
 
 #copying DTD to VS directory to ease debugging
 if(MSVC)
-get_filename_component(PIPER_DTD_PATH "${CMAKE_SOURCE_DIR}/../share/piper.dtd" ABSOLUTE)
+file(GLOB PIPER_DTD_PATH
+        "${CMAKE_SOURCE_DIR}/../share/*.dtd")
+get_filename_component(PIPER_DTD_PATH "${PIPER_DTD_PATH}" ABSOLUTE)
+foreach( PIPER_DTD_FILE_i ${PIPER_DTD_PATH})
 ADD_CUSTOM_COMMAND(
     TARGET piper
     POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    ${PIPER_DTD_PATH}
-    "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIGURATION>/piper.dtd"
+    ${PIPER_DTD_FILE_i}
+    "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIGURATION>/"
     )
-get_filename_component(PIPER_DTD_PARSING_PATH "${CMAKE_SOURCE_DIR}/../share/ParsingRules.dtd" ABSOLUTE)
-ADD_CUSTOM_COMMAND(
-    TARGET piper
-    POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    ${PIPER_DTD_PARSING_PATH}
-    "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIGURATION>/ParsingRules.dtd"
-    )
+endforeach(PIPER_DTD_FILE_i)
+
 endif(MSVC)
 
 
@@ -131,7 +130,9 @@ IF(WIN32)
         " COMPONENT Runtime)
         
     #installing DTD
-    INSTALL(FILES "${PIPER_DTD_PATH}" DESTINATION bin COMPONENT Runtime)
+	foreach( PIPER_DTD_FILE_i ${PIPER_DTD_PATH})
+		INSTALL(FILES "${PIPER_DTD_FILE_i}" DESTINATION bin COMPONENT Runtime)
+	endforeach (PIPER_DTD_FILE_i)
     #installing xml
     INSTALL(DIRECTORY "${XMLLINT_DIR}/" DESTINATION bin COMPONENT Runtime)
     

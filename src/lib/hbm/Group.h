@@ -11,7 +11,7 @@
 namespace piper {
 	namespace hbm {
 
-		typedef std::set<Id> VId;
+		
 		class FEModel;
 		class IReader;
 		class Node;
@@ -19,22 +19,16 @@ namespace piper {
 		class Element2D;
 		class Element3D;
 
-
+		
 		template<typename T>
-		class Group: public MeshComponentIdName<VId> {
+		class Group: public MeshComponentIdName<SId> {
 		public:
 			Group() {}
-			Group( const Id id): MeshComponentIdName< VId>( id) {};
+			Group( const Id id): MeshComponentIdName< SId>( id) {};
 			// ------------- Utilities -------------
-			VId* getContent() {
-				return MeshComponent<VId>::getDef();
-			}
-			const VId* getContent() const {
-				return MeshComponent<VId>::getDef();
-			}
-			void setContent( const VId def) {
-				MeshComponent<VId>::setDef( def);
-			}
+			//void setContent( const SId def) {
+			//	MeshComponent<VId>::set( def);
+			//}
 			void addInGroup( const Id& id) {
 				m_def.insert( id);
 			}
@@ -47,18 +41,18 @@ namespace piper {
 			GroupNode() {}
 			GroupNode( const Id id): Group<Node>( id) {}
 			// ------------- interface --------------
-			virtual void print() const;
-			virtual void set(FEModel* mesh);
+			//virtual void print() const;
+			virtual void add(FEModel* mesh);
 			virtual void read(IReader * reader, FEModel* mesh);
 		};
 
 		class GroupElements1D: public Group<Element1D>, public IdGenerator<GroupId> {
 		public:
 			GroupElements1D() {}
-			GroupElements1D( const Id id): Group<Element1D>( id) {}
+			GroupElements1D( const Id& id): Group<Element1D>( id) {}
 			// ------------- interface --------------
-			virtual void print() const;
-			virtual void set(FEModel* mesh);
+			//virtual void print() const;
+			virtual void add(FEModel* mesh);
 			virtual void read(IReader * reader, FEModel* mesh);
 		};
 
@@ -66,10 +60,10 @@ namespace piper {
 		class GroupElements2D: public Group<Element2D>, public IdGenerator<GroupId> {
 		public:
 			GroupElements2D() {}
-			GroupElements2D( const Id id): Group<Element2D>( id) {}
+			GroupElements2D( const Id& id): Group<Element2D>( id) {}
 			// ------------- interface --------------
-			virtual void print() const;
-			virtual void set(FEModel* mesh);
+			//virtual void print() const;
+			virtual void add(FEModel* mesh);
 			virtual void read(IReader * reader, FEModel* mesh);
 		};
 
@@ -78,34 +72,34 @@ namespace piper {
 		class GroupElements3D: public Group<Element3D>, public IdGenerator<GroupId> {
 		public:
 			GroupElements3D() {}
-			GroupElements3D( const Id id): Group<Element3D>( id) {}
+			GroupElements3D( const Id& id): Group<Element3D>( id) {}
 			// ------------- interface --------------
-			virtual void print() const;
-			virtual void set(FEModel* mesh);
+			//virtual void print() const;
+			virtual void add(FEModel* mesh);
 			virtual void read(IReader * reader, FEModel* mesh);
 		};
 
 
-		class GroupGroups: public MeshComponentIdName<VId> , public IdGenerator<GroupId> {
+		class GroupGroups: public MeshComponentIdName<SId> , public IdGenerator<GroupId> {
 		public:
 			GroupGroups() {}
-			GroupGroups( const Id id): MeshComponentIdName<VId>( id) {}
+			GroupGroups( const Id& id): MeshComponentIdName<SId>( id) {}
 			// ------------- Utilities -------------
-			VId* getContent() {
-				return MeshComponent<VId>::getDef();
-			}
-			const VId* getContent() const {
-				return MeshComponent<VId>::getDef();
-			}
-			void setContent( const VId def) {
-				MeshComponent<VId>::setDef( def);
-			}
+			//VId& get() {
+			//	return MeshComponent<VId>::get();
+			//}
+			//const VId& get() const {
+			//	return MeshComponent<VId>::get();
+			//}
+			//void setContent( const VId def) {
+			//	MeshComponent<VId>::set( def);
+			//}
 			void addInGroup( const Id& id) {
 				m_def.insert( id);
 			}
 			// ------------- interface --------------
-			virtual void print() const;
-			virtual void set(FEModel* mesh);
+			//virtual void print() const;
+			virtual void add(FEModel* mesh);
 			virtual void read(IReader * reader, FEModel* mesh); //TO REMOVE when universal parser is available
 		};
 

@@ -49,6 +49,8 @@ class Landmark : public GenericControlPoint {
 public :
     enum LandmarkType { LANDMARK_NOTYPE=-1, LANDMARK_POINT, LANDMARK_SPHERE, LANDMARK_BARYCENTER };
     Landmark();
+	Landmark(std::string const& name);
+	Landmark(std::string const& name, LandmarkType type, const IdCont& gnid);
     std::string const& name() const;
     LandmarkType getLandmarkType();
 

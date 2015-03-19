@@ -35,6 +35,9 @@ set(HEADER_FILES
     xmlTools.h
 	ParserRules.h
 	ParserRules.inl
+	MathHelper.h
+	Frame.h
+	Joint.h
 )
 
 set(SOURCE_FILES
@@ -56,14 +59,10 @@ set(SOURCE_FILES
 	ModelReader.cpp
     xmlTools.cpp
 	ParserRules.cpp
+	MathHelper.cpp
+	Frame.cpp
+	Joint.cpp
 )
-
-find_package(OpenMP)
-if (OPENMP_FOUND)
-	add_definitions( -DUSE_OPENMP )
-    set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
-    set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
-endif()
 
 add_library(hbm ${HEADER_FILES} ${SOURCE_FILES})
 

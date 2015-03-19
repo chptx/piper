@@ -195,19 +195,19 @@ ApplicationWindow {
         }
     }
 
-    toolBar: ToolBar {
-        enabled: !context.isBusy
-        RowLayout {
-            ToolButton { action: openAction }
-            ToolButton { action: saveAction }
-        }
-    }
-
     RowLayout {
-        enabled: !context.isBusy
         anchors.fill: parent
+        enabled: !context.isBusy
         ColumnLayout {
-            anchors.fill: parent
+            id: leftPanel
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            Layout.minimumWidth: 100
+            GridLayout {
+                columns: 3
+                ToolButton { action: openAction }
+                ToolButton { action: saveAction }
+            }
             GroupBox {
                 title:qsTr("Module")
                 ColumnLayout {
@@ -224,11 +224,45 @@ ApplicationWindow {
                     }
                 }
             }
+            Button {
+                anchors.bottom: leftPanel.bottom
+                anchors.right: leftPanel.right
+                text: "Log Panel"
+                tooltip: "show/hide log panel"
+                checkable: true
+                checked: logMessage.visible
+                onClicked: {
+                    logMessage.visible = !logMessage.visible;
+                }
+            }
         }
-        Loader {
-            id: moduleLoader
+        SplitView {
             Layout.fillHeight: true
             Layout.fillWidth: true
+            orientation: Qt.Vertical
+            Loader {
+                id: moduleLoader
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+            }
+            TextArea {
+                // TODO: scrollview should scroll to follow the content
+                id: logMessage
+                Layout.fillWidth: true
+                Layout.minimumHeight: 100
+                textFormat: TextEdit.RichText
+                frameVisible: true
+                readOnly: true
+                text: context.logMessage
+                Button {
+                    text: "clear"
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    onClicked: {
+                        context.clearLog();
+                    }
+                }
+            }
         }
     }
 
@@ -253,9 +287,10 @@ ApplicationWindow {
     FileDialog {
         id: newModelDialog
         title: qsTr("Select source model...")
-        nameFilters: ["LS-Dyna (*.dyn *.k)"]
+        nameFilters: ["LS-Dyna (*.dyn *.k *.xml)"]
+        selectMultiple: true
         onAccepted: {
-            context.newModel(newModelDialog.fileUrl)
+            context.newModel(newModelDialog.fileUrls)
         }
     }
 
@@ -282,7 +317,9 @@ ApplicationWindow {
         id: aboutDialog
         icon: StandardIcon.Information
         title: "About"
-        text: "About piper application, licence, version"
+        text: "Piper application\n"
+              +"version "+Qt.application.version+"\n"
+              +"licence LGPL v3"
         standardButtons: StandardButton.Close
     }
 }
