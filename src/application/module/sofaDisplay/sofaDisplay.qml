@@ -15,28 +15,17 @@ Item {
         id: mySofaDisplay
     }
 
-	ListModel {
-	id : myListModel
-    ListElement {
-        name: "Bill Smith"
-        number: "555 3264"
-    }
-    ListElement {
-        name: "John Brown"
-        number: "555 8426"
-    }
-    ListElement {
-        name: "Sam Wise"
-        number: "555 0473"
-    }
-}
-
     layer.enabled: true
 
     Component.onCompleted: {
         sofaScene.source = "file:sceneDisplay.py";
         visible = true;
+	//	sofaScene.statusChanged.connect(update)
     }
+
+//	function sendToPost(newstatus) {
+ //        console.log("Sending to post: " +newstatus)
+  //   }
 
 	SplitView {
 		id: splitViewDisplayTools
@@ -45,56 +34,64 @@ Item {
 		RowLayout {
 			id: displayTools
 			Layout.alignment: Qt.AlignTop
+			  		  
+		//    ScrollView {
+		//		Layout.fillWidth: true
+		//		Layout.preferredHeight: 100
 
-		  
-		    ScrollView {
-				Layout.fillWidth: true
-				Layout.preferredHeight: 100
-
-				ListView {
+				TableView  {
 					id : listView
 					clip: true
 					//Component.onCompleted: myListModel.selectedId = currentIndex
 					//onCurrentIndexChanged: myListModel.selectedId = currentIndex
 
-					onCountChanged: {
-						if(currentIndex >= count)
-							currentIndex = -1;
-					 }
+				//	onCountChanged: {
+				//		if(currentIndex >= count)
+				//			currentIndex = -1;
+				//	 }
 					width: 180
 					height: 100
 					Layout.minimumHeight: 100
 					Layout.fillHeight: true
 					Layout.fillWidth: true
 					anchors.fill: parent
-					model: myListModel
-					highlight: Rectangle { color: "lightsteelblue"; radius: 5 }
+					model: mySofaDisplay.SofaEntities(sofaScene)
+					//highlight: Rectangle { color: "lightsteelblue"; radius: 5 }
 					focus: true
-					delegate: Item {
-					Layout.fillWidth: true
-						anchors.left: parent.left
-						anchors.right: parent.right
-						//anchors.leftMargin: depth * rowHeight
-						height: 40
+					
+						function sendToPost(newstatus) {
+							 listView.model=mySofaDisplay.SofaEntities(sofaScene);
+						   }
+
+					 Component.onCompleted: {
+						sofaScene.statusChanged.connect(sendToPost)
+						}
+
+		//			delegate: Item {
+		//			Layout.fillWidth: true
+		//				anchors.left: parent.left
+		//				anchors.right: parent.right
+		//				//anchors.leftMargin: depth * rowHeight
+		//				height: 40
 						
 
 					
 
-						Text {
-							text: name 
-							Layout.fillWidth: true
-							Layout.preferredHeight: 40
+//						Text {
+//							text: name 
+//							Layout.fillWidth: true
+//							Layout.preferredHeight: 40
 
-							MouseArea {
-								anchors.fill: parent
-								onClicked: listView.currentIndex = index
-							}
-						}
+//							MouseArea {
+//								anchors.fill: parent
+//								onClicked: listView.currentIndex = index
+//							}
+			//			}
 						
-					}
+			//		}
 
 				}
-			}
+			//}
 		}
 		RowLayout {
 			DynamicSplitView {
@@ -121,23 +118,25 @@ Item {
         tooltip: "show/hide Display tools"
         checkable: true
         checked: displayTools.visible
-        onClicked: {
+       // onClicked: {
             //displayTools.visible = !displayTools.visible;
-			console.log("toto")
-			console.log(sofaScene.onDataValue("@/origin.name"))
-			console.log(sofaScene.onDataValue("@/origin.id"))
+	//		console.log("toto")
+		//	console.log(sofaScene.onDataValue("@/origin.name"))
+	//		console.log(sofaScene.onDataValue("@/origin.id"))
 		//	console.log(sofaScene.onDataValue("@/saloute.id"))
-        }
+      //  }
 
-              //  onClicked: {
-			//		console.log(mySofaDisplay.test(sofaScene))
+                onClicked: {
+					console.log("taaaaa taaaaaaaa")
+				//	console.log(mySofaDisplay.test(sofaScene))
+				//	console.log(mySofaDisplay.SofaEntities(sofaScene))
                     //console.log(sofaScene.dumpGraph())
 					//console.log(sofaScene.onDataValue("@/smoother/smoother.activated"))
 					//console.log(sofaScene.onDataValue("@/smoother.activated"))
 					//sofaScene.setDataValue("@/smoother.activated", false);
 					//console.log(sofaScene.onDataValue("@/smoother/smoother.nb_iterations"))
 					
-             //   }
+                }
     }
         
 

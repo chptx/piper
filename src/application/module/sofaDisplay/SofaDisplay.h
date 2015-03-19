@@ -18,7 +18,7 @@ class SofaDisplay : public QObject
 public:
     SofaDisplay();
 
-    Q_INVOKABLE QStringList * SofaEntities(QObject* sofaScene);
+    Q_INVOKABLE QStringList  SofaEntities(QObject* sofaScene);
     
 public slots:
     QString test(QObject* sofaScene);

@@ -28,10 +28,11 @@ def createScene(rootNode):
     colors = ColorFactory()
 
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
-        origin = rootNode.createChild("origin")
+
+
     i=0
     for entity in model.metadata().entities().values():
-        print "Entity:", entity.name()
+        #print "Entity:", entity.name()
         entityNode = rootNode.createChild(entity.name())
         entityNode.createObject("PiperMeshLoader", name="loader", entityName=entity.name(), triangulate=True)
         entityNode.createObject(
