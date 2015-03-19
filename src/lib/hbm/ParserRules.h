@@ -533,7 +533,7 @@ namespace piper {
 
 				// Mesh componenent
 				typedef std::string Kw;
-				enum MESHCOMP{componentNode, componentElement1D, componentElement2D, componentElement3D, 
+				enum MESHCOMP{UNDEFINED, componentNode, componentElement1D, componentElement2D, componentElement3D, 
 					componentGNode, componentGElement1D, componentGElement2D, componentGElement3D, componentGGroup,
 					componentFrame, componentJoint};
 				typedef std::map<std::string, MESHCOMP> Map_Comp_String;

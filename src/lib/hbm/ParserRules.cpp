@@ -289,7 +289,7 @@ namespace piper {
 
 			void forEach::eval( ParserInfo* p) {
 				vector<string> loc=p->localvar.getVar(m_varfor).back()->get<string>();
-				for (int n=0; n<loc.size(); n++) {
+				for (size_t n=0; n<loc.size(); n++) {
 					Var<string>* curvar = new Var<string>();
 					curvar->setValue( loc[n]);
 					p->localvar.setVar( m_variter, curvar, p->localvar.getVarType(m_varfor));
@@ -1202,6 +1202,7 @@ namespace piper {
 					if (it->second.find( kw) != it->second.end())
 						return it->first;
 				}
+				return ParserInfo::MESHCOMP::UNDEFINED;
 			}
 
 			void association::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
