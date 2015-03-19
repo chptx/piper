@@ -12,32 +12,48 @@ namespace piper {
 
 		class FEModel;
 
-
-		class IdFormat {
+		class IdVendor {
 		public:
-			IdFormat() {};
-			IdFormat (const std::string& k, const unsigned int& id): m_k(k), m_id(id) {}
-			IdFormat (const std::string& k, const std::string& name): m_k(k), m_id(-1), m_name(name) {}
-			std::string m_k;
-			int m_id;
-			std::string m_name;
+			IdVendor(): idstr("none"), id(-1) {};
+			IdVendor ( const unsigned int& id): idstr("none"), id(id) {}
+			IdVendor ( const std::string& idstr): idstr(idstr), id(-1) {}
+
+
+			const bool operator <(const IdVendor& other) const {
+				if (idstr.compare(other.idstr)==0)
+					return id<other.id;
+				return idstr.compare(other.idstr)<0;
+			}
+			int m_id() const {return id;};
+			std::string m_idstr() const {return idstr;};
+		protected:
+			std::string idstr;
+			int id;
+
+		};
+
+		struct IdVendorCompare {
+			bool operator() (const IdVendor& first, const IdVendor& second){
+				if(first < second) return true;
+				else return false;
+			}
+		};
+
+
+		class IdFormat: public IdVendor {
+		public:
+			IdFormat():IdVendor () {};
+			IdFormat (const std::string& k, const unsigned int& id): IdVendor(id), k(k) {}
+			IdFormat (const std::string& k, const std::string& idstr): IdVendor(idstr), k(k) {}
 
 			const bool operator <(const IdFormat& other) const {
-				//int k_comp=m_k.compare(other.m_k);
-				if (m_k.compare(other.m_k)==0)
-					if (m_id>-1)
-						return m_id<other.m_id;
-					else
-						return m_name.compare(other.m_name)<0;
-				return m_k.compare(other.m_k)<0;
+				if (k.compare(other.k)==0)
+					return IdVendor::operator<( other);
+				return k.compare(other.k)<0;
 			}
-
-			//void print() const {
-			//	if (m_id>0)
-			//		std::cout << m_k << " - " << m_id ;
-			//	else
-			//		std::cout << m_k << " - " << m_name ;
-			//}
+			std::string m_k() const {return k;};
+		protected:
+			std::string k;
 		};
 
 

@@ -9,11 +9,11 @@ namespace piper {
 			//std::vector<string> vidstr;
 			std::map<IdFormat, unsigned int, IdFormatCompare>::const_iterator it;
 			for (it=m_map_idf_id.begin(); it!=m_map_idf_id.end(); ++it) {
-				if ((it->first).m_k == key) {
-					if ((it->first).m_id>-1)
-						vid.push_back( IdGenerator<T>::getIdfromIdFormat( key, (it->first).m_id));
+				if ((it->first).m_k() == key) {
+					if ((it->first).m_id()>-1)
+						vid.push_back( IdGenerator<T>::getIdfromIdFormat( key, (it->first).m_id()));
 					else
-						vid.push_back( IdGenerator<T>::getIdfromIdFormat( key, (it->first).m_name));
+						vid.push_back( IdGenerator<T>::getIdfromIdFormat( key, (it->first).m_idstr()));
 				}
 			}
 			return vid;
