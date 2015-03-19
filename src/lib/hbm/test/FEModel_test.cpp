@@ -248,26 +248,38 @@ TEST(parse,FEModel_test) {
 }
 
 
-//TEST(parsePamCrash,FEModel_test) {
-//	// TEST with "universal parser"
-//	std::string modelfile="data/model_01.pc";
-//	std::string  rulefile = "data/Parsingrules_PamCrash.xml";
-//	piper::hbm::FEModel m;
-//	piper::hbm::parser::Parser* p = new piper::hbm::parser::Parser( rulefile);
-//	m.parse( p, modelfile, true);
-//	delete p;
-//
-//	EXPECT_EQ(29, m.getNbNode()); //get all model nodes + nodes created for special uses 
-//	EXPECT_EQ(3, m.getNbElement3D());
-//	EXPECT_EQ(4, m.getNbElement2D());
-//	EXPECT_EQ(2, m.getNbElement1D());
-//
-//	EXPECT_EQ(0, m.getNbGroupNode());
-//
-//	EXPECT_EQ(2, m.getNbGroupElements3D());
-//	EXPECT_EQ(1, m.getNbGroupElements2D());
-//	EXPECT_EQ(2, m.getNbGroupElements1D());
-//
-//	EXPECT_EQ(13, m.getNbGroupGroups());
-//
-//}
+TEST(parsePamCrash,FEModel_test) {
+	// TEST with "universal parser"
+	std::string modelfile="data/model_01.pc";
+	std::string  rulefile = "data/Parsingrules_PamCrash.xml";
+	piper::hbm::FEModel m;
+	piper::hbm::parser::Parser* p = new piper::hbm::parser::Parser( rulefile);
+	m.parse( p, modelfile, true);
+	delete p;
+
+	EXPECT_EQ(32, m.getNbNode()); //get all model nodes + nodes created for special uses 
+	EXPECT_EQ(3, m.getNbElement3D());
+	EXPECT_EQ(4, m.getNbElement2D());
+	EXPECT_EQ(2, m.getNbElement1D());
+
+	EXPECT_EQ(5, m.getNbGroupNode());
+
+	EXPECT_EQ(11, m.getNbGroupElements3D());
+	EXPECT_EQ(7, m.getNbGroupElements2D());
+	EXPECT_EQ(5, m.getNbGroupElements1D());
+
+	EXPECT_EQ(16, m.getNbGroupGroups());
+
+	EXPECT_TRUE(piper::hbm::Node::isRegisteredIdFormat( piper::hbm::IdFormat("NODE",7020563)));
+	Id id= piper::hbm::Node::getIdfromIdFormat( piper::hbm::IdFormat("NODE",7020563)) ;
+	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordX() - 3.84251));
+	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordY() + 94.412003));
+	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordZ() - 13.2169));
+	// check frame
+	EXPECT_EQ(2, m.getNbFrames());
+	Nodecoord org = m.getFrameOrigin( m.getFrames().listId()[0]);
+	EXPECT_GE(1e-6,std::abs(org.getX() - 410.59601));
+	EXPECT_GE(1e-6,std::abs(org.getY() + 153.33501));
+	EXPECT_GE(1e-6,std::abs(org.getZ() + 115.828));
+
+}

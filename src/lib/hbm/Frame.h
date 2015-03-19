@@ -32,7 +32,8 @@ namespace piper {
 			enum TypeFrame {
 				NOTYPE,
 				NODE, /*!<  frame defined by three nodes of the FE model */
-				COORD /*!<  frame defined by 3 set of coordinates */
+				COORD, /*!<  frame defined by 3 set of coordinates */
+				VECT /*!<  frame defined by 2 vectors and one node id for origin */
 			};
 			/*!
 			*  \brief Constructor
@@ -40,7 +41,7 @@ namespace piper {
 			*  Constructor of Frame
 			*
 			*/
-			Frame( ) {};
+			Frame();
 			Frame( const Id id): MeshComponentIdName< VId>( id) {};
 
 

@@ -226,11 +226,33 @@ namespace piper {
 					femodel->set( ndorg);
 					femodel->get<T>( id)->setOrigin( idorg);
 				}
+				else if (femodel->get<T>( id)->getType() == Frame::TypeFrame::VECT) {
+					// if origin is empty, thats mean the format authorize to not define an origin, set the origin to 0 0 0 coord
+					vector<Id> vid = vb->get<Id>( );
+					if (vid.size()>0) {
+						Id idVendor = vb->get<Id>( 0);  //get node id  that  defines origin
+						Id idpiperadd;
+						if(searchId<Node>(idpiperadd, idVendor, kwsource))
+							femodel->get<T>( id)->setOrigin( idpiperadd);
+					}
+					else {
+						Id idorg=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
+						//add node for origin
+						std::vector<double> coord;
+						coord.push_back(0.0);
+						coord.push_back(0.0);
+						coord.push_back(0.0);
+						Node* ndorg=new Node(idorg,coord[0],coord[1],coord[2]);
+						femodel->set( ndorg);
+						femodel->get<T>( id)->setOrigin( idorg);
+					}
+
+				}
 			}
 
 			template<typename T>
 			void apply_setFirstAxis<T>::Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel) {
-				// get idf for origin
+				// get idf for FirstAxis
 				if (femodel->get<T>( id)->getType() == Frame::TypeFrame::NODE) {
 					Id idVendor = vb->get<Id>( 0);  //get node id  that  defines origin
 					Id idpiperadd;
@@ -239,31 +261,63 @@ namespace piper {
 				}
 				else if (femodel->get<T>( id)->getType() == Frame::TypeFrame::COORD) {
 					std::vector<double> coord = vb->get<double>( );  //get coord  that  defines origin
-					// create id for origin node to be created
-					Id idorg=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
-					//add node for origin
-					Node* ndorg=new Node(idorg,coord[0],coord[1],coord[2]);
-					femodel->set( ndorg);
-					femodel->get<T>( id)->setFirstDirection( idorg);
+					// create id for FirstAxis node to be created
+					Id idfa=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
+					//add node for FirstAxis
+					Node* ndfa=new Node(idfa,coord[0],coord[1],coord[2]);
+					femodel->set( ndfa);
+					femodel->get<T>( id)->setFirstDirection( idfa);
+				}
+				else if (femodel->get<T>( id)->getType() == Frame::TypeFrame::VECT) {
+					std::vector<double> vect = vb->get<double>( );  //get vector  that  defines FirstAxis
+					Id idorgpiper = femodel->get<T>( id)->getOriginId();
+					double orgx = femodel->get<Node>( idorgpiper)->getCoordX();
+					double orgy = femodel->get<Node>( idorgpiper)->getCoordY();
+					double orgz = femodel->get<Node>( idorgpiper)->getCoordZ();
+					Id idfa=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
+					//add node for FirstAxis
+					std::vector<double> coord;
+					coord.push_back(orgx+vect[0]);
+					coord.push_back(orgy+vect[1]);
+					coord.push_back(orgz+vect[2]);
+					Node* ndfa=new Node(idfa,coord[0],coord[1],coord[2]);
+					femodel->set( ndfa);
+					femodel->get<T>( id)->setFirstDirection( idfa);
 				}
 			}
 
 			template<typename T>
 			void apply_setPlane<T>::Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel) {
 				if (femodel->get<T>( id)->getType() == Frame::TypeFrame::NODE) {
-					Id idVendor = vb->get<Id>( 0);  //get node id  that  defines origin
+					Id idVendor = vb->get<Id>( 0);  //get node id  that  defines plane
 					Id idpiperadd;
 					if(searchId<Node>(idpiperadd, idVendor, kwsource))
 						femodel->get<T>( id)->setSecondDirection( idpiperadd);
 				}
 				else if (femodel->get<T>( id)->getType() == Frame::TypeFrame::COORD) {
 					std::vector<double> coord = vb->get<double>( );  //get coord  that  defines origin
-					// create id for origin node to be created
-					Id idorg=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
-					//add node for origin
-					Node* ndorg=new Node(idorg,coord[0],coord[1],coord[2]);
-					femodel->set( ndorg);
-					femodel->get<T>( id)->setSecondDirection( idorg);
+					// create id for plane node to be created
+					Id idpl=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
+					//add node for plane
+					Node* ndpl=new Node(idpl,coord[0],coord[1],coord[2]);
+					femodel->set( ndpl);
+					femodel->get<T>( id)->setSecondDirection( idpl);
+				}
+				else if (femodel->get<T>( id)->getType() == Frame::TypeFrame::VECT) {
+					std::vector<double> vect = vb->get<double>( );  //get vector  that  defines plane
+					Id idorgpiper = femodel->get<T>( id)->getOriginId();
+					double orgx = femodel->get<Node>( idorgpiper)->getCoordX();
+					double orgy = femodel->get<Node>( idorgpiper)->getCoordY();
+					double orgz = femodel->get<Node>( idorgpiper)->getCoordZ();
+					Id idpl=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
+					//add node for plane
+					std::vector<double> coord;
+					coord.push_back(orgx+vect[0]);
+					coord.push_back(orgy+vect[1]);
+					coord.push_back(orgz+vect[2]);
+					Node* ndpl=new Node(idpl,coord[0],coord[1],coord[2]);
+					femodel->set( ndpl);
+					femodel->get<T>( id)->setFirstDirection( idpl);
 				}
 			}
 

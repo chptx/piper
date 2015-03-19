@@ -13,6 +13,7 @@
 		<componentElement2D>SHELL</componentElement2D>
 		<componentElement3D>SOLID</componentElement3D>
 		<componentGNode>GROUP</componentGNode>
+		<componentFrame>FRAME</componentFrame>
 	</meshComponent>
 
 	<rule keyword="INCLU"> 
@@ -252,5 +253,69 @@
 		</doIf>
 	</rule>
 
-
+	<rule keyword="FRAME">
+		<parseRule>
+			<curLine/>
+			<parse format="UIpos" length="8" offset="8" repeat="1"><variableAssign name="FrameId"/></parse>
+			<parse format="C" length="8" offset="24" repeat="1"><variableAssign name="FrameType"/></parse>
+		</parseRule>	
+		<nextLine/>		
+		<parseRule>
+			<curLine/>
+			<parse format="C" length="250" offset="4" repeat="1"><variableAssign name="FrameName"/></parse>
+		</parseRule>		
+		<nextLine/>	
+		<doIf>
+			<condition>
+				<equal value="1"><variable name="FrameType"/></equal>
+			</condition>
+			<body>
+				<parseRule>
+					<curLine/>
+					<parse format="UIpos" length="8" offset="8" repeat="1"><variableAssign name="FrameN1"/></parse>
+					<parse format="UIpos" length="8" offset="16" repeat="1"><variableAssign name="FrameN2"/></parse>
+					<parse format="UIpos" length="8" offset="24" repeat="1"><variableAssign name="FrameN3"/></parse>
+				</parseRule>	
+				<nextLine/>	
+				<objectFrame> 
+					<setId><variable name="FrameId"/></setId>
+					<setName><variable name="FrameName"/></setName>
+					<setType>node</setType>
+					<setOrigin><variable name="FrameN1"/></setOrigin>
+					<setFirstDirection>X</setFirstDirection>
+					<setFirstAxis><variable name="FrameN2"/></setFirstAxis>
+					<setSecondDirection>Y</setSecondDirection>
+					<setPlane><variable name="FrameN3"/></setPlane>
+				</objectFrame>			
+			</body>
+		</doIf>		
+		<doIf>
+			<condition>
+				<equal value="0"><variable name="FrameType"/></equal>
+			</condition>
+			<body>
+				<parseRule>
+					<curLine/>
+					<parse format="F" length="16" offset="8" repeat="3"><variableAssign name="FrameV1"/></parse>
+				</parseRule>
+				<nextLine/>
+				<parseRule>
+					<curLine/>
+					<parse format="F" length="16" offset="8" repeat="3"><variableAssign name="FrameV2"/></parse>
+					<parse format="UIpos" length="8" offset="56" repeat="1"><variableAssign name="FrameN1"/></parse>
+				</parseRule>			
+				<nextLine/>	
+				<objectFrame> 
+					<setId><variable name="FrameId"/></setId>
+					<setName><variable name="FrameName"/></setName>
+					<setType>vector</setType>
+					<setOrigin><variable name="FrameN1"/></setOrigin>
+					<setFirstDirection>X</setFirstDirection>
+					<setFirstAxis><variable name="FrameV1"/></setFirstAxis>
+					<setSecondDirection>Y</setSecondDirection>
+					<setPlane><variable name="FrameV2"/></setPlane>
+				</objectFrame>
+			</body>
+		</doIf>
+	</rule>
 </format_description>
