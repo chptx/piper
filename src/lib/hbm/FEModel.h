@@ -175,6 +175,8 @@ namespace piper {
 			Elements1D& getElements1D() {return m_elem1D;}
 			//const Elements1D getElements1D( const GroupElements1D* ge) const ;
 			//const Elements1D getElements1D( const GroupGroups* ge) const;
+			// ------------- Utilities: Groups -------------
+			void cleanEmptyGroups();
 			// ------------- Utilities: GroupElements3D -------------
 			int getNbGroupElements3D() const {return m_gelem3d.size();}
 			const ContGroupElements3D& getGroupElements3D() const {return m_gelem3d;}

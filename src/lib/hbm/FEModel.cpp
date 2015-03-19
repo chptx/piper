@@ -177,6 +177,8 @@ namespace piper {
 						incfile.push( *itv);
 				}
 			}
+			// clean empty, some format produces empty with parsing rule (more easier to manage)
+			cleanEmptyGroups();
 
 		}
 
@@ -586,6 +588,25 @@ namespace piper {
 
 		Nodecoord FEModel::getFrameOrigin( const Id& id) const {
 			return get<Node>( get<Frame>( id)->getOriginId())->get();
+		}
+
+
+		void FEModel::cleanEmptyGroups() {
+			vector<Id> idgrouptoerase;
+			//group Node
+			m_gnodes.delEmpty( idgrouptoerase);
+			//group E1D
+			m_gelem1d.delEmpty( idgrouptoerase);
+			//group E2D
+			m_gelem2d.delEmpty( idgrouptoerase);
+			//group E3D
+			m_gelem3d.delEmpty( idgrouptoerase);
+			//group of group
+			m_ggroup.delEmpty( idgrouptoerase);
+
+			// unregistered id of these group
+
+			// upadate group of groups
 		}
 	}
 }
