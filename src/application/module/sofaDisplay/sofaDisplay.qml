@@ -11,6 +11,25 @@ import piper.SofaDisplay 1.0
 
 Item {
 
+ SofaDisplay {
+        id: mySofaDisplay
+    }
+
+	ListModel {
+	id : myListModel
+    ListElement {
+        name: "Bill Smith"
+        number: "555 3264"
+    }
+    ListElement {
+        name: "John Brown"
+        number: "555 8426"
+    }
+    ListElement {
+        name: "Sam Wise"
+        number: "555 0473"
+    }
+}
 
     layer.enabled: true
 
@@ -20,32 +39,77 @@ Item {
     }
 
 	SplitView {
+		id: splitViewDisplayTools
 		anchors.fill: parent
         orientation: Qt.Vertical
-
-		TextArea {
-			Layout.fillWidth: true
-			Layout.minimumHeight: 100
-			Layout.alignment: Qt.AlignTop
-			id: displayTools
-			textFormat: TextEdit.RichText
-			readOnly: true
-			text: "test displayTools"         
-		}
 		RowLayout {
-			DynamicSplitView {
-				id: dynamicSplitView
-				anchors.fill: parent
-				uiId: 1
-				sourceComponent: Component {
-					DynamicContent {
-						defaultContentName: "Viewer"
-						sourceDir: "qrc:/SofaWidgets"
-						properties: {"scene": sofaScene}
+			id: displayTools
+			Layout.alignment: Qt.AlignTop
+
+		  
+		    ScrollView {
+				Layout.fillWidth: true
+				Layout.preferredHeight: 100
+
+				ListView {
+					id : listView
+					clip: true
+					//Component.onCompleted: myListModel.selectedId = currentIndex
+					//onCurrentIndexChanged: myListModel.selectedId = currentIndex
+
+					onCountChanged: {
+						if(currentIndex >= count)
+							currentIndex = -1;
+					 }
+					width: 180
+					height: 100
+					Layout.minimumHeight: 100
+					Layout.fillHeight: true
+					Layout.fillWidth: true
+					anchors.fill: parent
+					model: myListModel
+					highlight: Rectangle { color: "lightsteelblue"; radius: 5 }
+					focus: true
+					delegate: Item {
+					Layout.fillWidth: true
+						anchors.left: parent.left
+						anchors.right: parent.right
+						//anchors.leftMargin: depth * rowHeight
+						height: 40
+						
+
+					
+
+						Text {
+							text: name 
+							Layout.fillWidth: true
+							Layout.preferredHeight: 40
+
+							MouseArea {
+								anchors.fill: parent
+								onClicked: listView.currentIndex = index
+							}
+						}
+						
 					}
+
 				}
 			}
 		}
+//		RowLayout {
+//			DynamicSplitView {
+//				id: dynamicSplitView
+//				anchors.fill: parent
+//				uiId: 1
+//				sourceComponent: Component {
+//					DynamicContent {
+//						defaultContentName: "Viewer"
+//						sourceDir: "qrc:/SofaWidgets"
+//						properties: {"scene": sofaScene}
+//					}
+//				}
+//			}
+//		}
 	}
    
 
