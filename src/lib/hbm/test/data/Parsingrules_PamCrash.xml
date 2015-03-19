@@ -198,6 +198,10 @@
 					<setName><variable name="GroupName_tmp"/></setName>		
 					<addInGroup><variable name="ContentToAdd"/></addInGroup>	
 				</objectGroup> 
+				<objectGroup type="Group">
+					<setId><variable name="GroupName"/></setId>
+					<addInGroup><variable name="GroupName_tmp"/></addInGroup>
+				</objectGroup>
 			</body>
 		</doIf>
 		<doIf>
@@ -208,12 +212,16 @@
 				<append value="_Element1D">
 					<variable name="GroupName"/>	
 					<variableAssign name="GroupName_tmp"/>							
-				</append>						
+				</append>			
 				<objectGroup type="Element1D"> 
 					<setId><variable name="GroupName_tmp"/></setId>
 					<setName><variable name="GroupName_tmp"/></setName>		
 					<addInGroup><variable name="ContentToAdd"/></addInGroup>	
 				</objectGroup> 
+				<objectGroup type="Group">
+					<setId><variable name="GroupName"/></setId>
+					<addInGroup><variable name="GroupName_tmp"/></addInGroup>
+				</objectGroup>
 				<append value="_Element2D">
 					<variable name="GroupName"/>	
 					<variableAssign name="GroupName_tmp"/>							
@@ -223,6 +231,10 @@
 					<setName><variable name="GroupName_tmp"/></setName>		
 					<addInGroup><variable name="ContentToAdd"/></addInGroup>	
 				</objectGroup>
+				<objectGroup type="Group">
+					<setId><variable name="GroupName"/></setId>
+					<addInGroup><variable name="GroupName_tmp"/></addInGroup>
+				</objectGroup>
 				<append value="_Element3D">
 					<variable name="GroupName"/>	
 					<variableAssign name="GroupName_tmp"/>							
@@ -231,6 +243,10 @@
 					<setId><variable name="GroupName_tmp"/></setId>
 					<setName><variable name="GroupName_tmp"/></setName>		
 					<addInGroup><variable name="ContentToAdd"/></addInGroup>	
+				</objectGroup>
+				<objectGroup type="Group">
+					<setId><variable name="GroupName"/></setId>
+					<addInGroup><variable name="GroupName_tmp"/></addInGroup>
 				</objectGroup>
 			</body>
 		</doIf>
@@ -249,6 +265,10 @@
 					<sourceId>BEAM SPRING SHELL SOLID</sourceId>
 					<addInGroup><variable name="ContentToAdd"/></addInGroup>	
 				</objectGroup> 
+				<objectGroup type="Group">
+					<setId><variable name="GroupName"/></setId>
+					<addInGroup><variable name="GroupName_tmp"/></addInGroup>
+				</objectGroup>
 			</body>
 		</doIf>
 	</rule>
