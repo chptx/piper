@@ -45,7 +45,7 @@ bool KrigingDeformation::InitSystem()
         catch(std::bad_alloc e)
         {
          // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-            throw std::exception("Bad Alloc creating _systDestCtrlPt in ");
+            throw std::runtime_error("Bad Alloc creating _systDestCtrlPt in ");
         }
 
         try{
@@ -56,7 +56,7 @@ bool KrigingDeformation::InitSystem()
         catch(std::bad_alloc e)
         {
          // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-            throw std::exception("Bad Alloc creating _solutionMat in ");
+            throw std::runtime_error("Bad Alloc creating _solutionMat in ");
         }
 
         try{
@@ -68,7 +68,7 @@ bool KrigingDeformation::InitSystem()
         catch(std::bad_alloc e)
         {
          // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-            throw std::exception("Bad Alloc creating _systemMat in ");
+            throw std::runtime_error("Bad Alloc creating _systemMat in ");
         }
         _systDestCtrlPt.topRows(_nbCtrlPt) = *_destCtrlPt;
         _systDestCtrlPt.bottomRows(_nbHomogeneousDim) = MatrixXd::Zero(_nbHomogeneousDim,_nbDim);
@@ -217,7 +217,7 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMes
     catch(std::bad_alloc e)
     {
      // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-        throw std::exception("Bad Alloc preparing matTemp in ");
+        throw std::runtime_error("Bad Alloc preparing matTemp in ");
     }
 
     MatrixXd matTemp;

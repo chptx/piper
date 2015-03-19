@@ -43,7 +43,7 @@ void KrigingPiperInterface::testWithRandomValues(int nbCtrlPt, int nbDim)
     catch(std::bad_alloc e)
     {
         std::string msg("Bad Alloc creating srcCtrlPt / destCtrlPt / srcMesh in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
-        throw std::exception(msg.c_str());
+        throw std::runtime_error(msg.c_str());
     }
     compute();
 }
@@ -74,7 +74,7 @@ void KrigingPiperInterface::setControlPoints(std::vector<Nodecoord> const& piper
     catch(std::bad_alloc e)
     {
             std::string msg("Bad Alloc creating srcCtrlPt / destCtrlPt in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
-            throw std::exception(msg.c_str());
+            throw std::runtime_error(msg.c_str());
     }
     
 }
@@ -84,7 +84,7 @@ void KrigingPiperInterface::compute()
 {
     if(srcCtrlPt->size() != destCtrlPt->size() || srcCtrlPt->size()==0){
         std::string msg("Error, Source and Target ControlPoints number do not match or are empty, in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
-        throw std::exception(msg.c_str());
+        throw std::runtime_error(msg.c_str());
     }
     try
     {
@@ -100,26 +100,26 @@ void KrigingPiperInterface::compute()
 
 void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes)
 {
-    if(srcNodes.getSize()==0 || krigingDeformer==nullptr)
-        throw std::exception("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt, srcMesh) or compute was not performed");
+    if(srcNodes.size()==0 || krigingDeformer==nullptr)
+        throw std::runtime_error("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt, srcMesh) or compute was not performed");
 
     krigingDeformer->ClearSystemMatrix();
 
     try{
-        srcMesh->resize(srcNodes.getSize(),3);
-        destMesh->resize(srcNodes.getSize(),3);
+        srcMesh->resize(srcNodes.size(),3);
+        destMesh->resize(srcNodes.size(),3);
     }
     catch(std::bad_alloc e)
     {
         std::string msg("Bad Alloc creating srcMesh destMesh in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
-        throw std::exception(msg.c_str());
+        throw std::runtime_error(msg.c_str());
     }
 
 #ifdef USE_OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
     int max_threads = omp_get_max_threads();
     std::vector<std::tuple<Nodes::const_iterator,Nodes::const_iterator,int> > chunks;
     chunks.reserve(max_threads); 
-    size_t chunk_size= srcNodes.getSize() / max_threads;
+    size_t chunk_size= srcNodes.size() / max_threads;
     auto cur_iter = srcNodes.begin();
     for(int i = 0; i < max_threads - 1; ++i)
     {
@@ -151,7 +151,7 @@ void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes
 #endif
 
     if(krigingDeformer==nullptr)
-        throw std::exception("Kriging system not solved");
+        throw std::runtime_error("Kriging system not solved");
 
     krigingDeformer->ApplyDeformationDense(srcMesh,destMesh);
 
@@ -159,7 +159,7 @@ void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes
 #ifdef USE_OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
     chunks.clear();
     chunks.reserve(max_threads); 
-    chunk_size= outputNodes->getSize() / max_threads;
+    chunk_size= outputNodes->size() / max_threads;
     cur_iter = outputNodes->begin();
     for(int i = 0; i < max_threads - 1; ++i)
     {
@@ -189,7 +189,7 @@ void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes
 
 double KrigingPiperInterface::getReprojectionRelativeError(){
     if(srcCtrlPt->size() != destCtrlPt->size() || srcCtrlPt->size()==0 || krigingDeformer==nullptr)
-        throw std::exception("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt) or compute was not performed");
+        throw std::runtime_error("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt) or compute was not performed");
 
     std::shared_ptr<Eigen::MatrixXd> transformedSrcCtrlPt(std::make_shared<Eigen::MatrixXd>());
     try{
@@ -198,7 +198,7 @@ double KrigingPiperInterface::getReprojectionRelativeError(){
     catch(std::bad_alloc e)
     {
             std::string msg("Bad Alloc creating tmp transformedSrcCtrlPt in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
-            throw std::exception(msg.c_str());
+            throw std::runtime_error(msg.c_str());
     }
 
     krigingDeformer->ApplyDeformationDense(srcCtrlPt,transformedSrcCtrlPt);
@@ -209,8 +209,8 @@ double KrigingPiperInterface::getReprojectionRelativeError(){
 
 
 double KrigingPiperInterface::getRelativeError(Nodes& nodesToCompareWith){
-    if(destMesh->size() ==0 || nodesToCompareWith.getSize() != destMesh->size()/3)
-        throw std::exception("Error, applyDeformation was not performed or meshes size do not match");
+    if(destMesh->size() ==0 || nodesToCompareWith.size() != destMesh->size()/3)
+        throw std::runtime_error("Error, applyDeformation was not performed or meshes size do not match");
     Eigen::MatrixXd tmpMeshToCompareWith; 
     try{
         tmpMeshToCompareWith.resize(destMesh->size()/3,3);
@@ -218,14 +218,14 @@ double KrigingPiperInterface::getRelativeError(Nodes& nodesToCompareWith){
     catch(std::bad_alloc e)
     {
         std::string msg("Bad Alloc creating srcMesh tmpMeshToCompareWith in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
-        throw std::exception(msg.c_str());
+        throw std::runtime_error(msg.c_str());
     }
 
 #ifdef USE_OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
     int max_threads = omp_get_max_threads();
     std::vector<std::tuple<Nodes::const_iterator,Nodes::const_iterator,int> > chunks;
     chunks.reserve(max_threads); 
-    size_t chunk_size= nodesToCompareWith.getSize() / max_threads;
+    size_t chunk_size= nodesToCompareWith.size() / max_threads;
     auto cur_iter = nodesToCompareWith.begin();
     for(int i = 0; i < max_threads - 1; ++i)
     {
