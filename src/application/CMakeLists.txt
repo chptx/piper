@@ -75,18 +75,6 @@ set(SOFA_REQ_PLUGINS
 	SofaQtQuickGUI
     SofaPiper)
 
-set(SOFA_REQ_BIN 
-	GenerateRigid)
-
-set(SOFA_REQ_COMPONENT_DIR 
-	applications/plugins/Compliant/python/Compliant
-	applications/plugins/Flexible/python/Flexible
-	applications/plugins/SofaPython/python/SofaPython 
-	applications-dev/plugins/Anatomy/python/Anatomy
-	BehaviorModels	
-	shaders
-	)
-	
 
 file(GLOB PIPER_DTD_PATH
         "${CMAKE_SOURCE_DIR}/../share/*.dtd")
