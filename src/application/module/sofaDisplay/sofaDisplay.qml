@@ -66,7 +66,11 @@ Item {
 					 Component.onCompleted: {
 						sofaScene.statusChanged.connect(sendToPost)
 						}
-
+						 TableViewColumn {
+        role: "text"
+        title: "Title"
+        width: 100
+    }
 		//			delegate: Item {
 		//			Layout.fillWidth: true
 		//				anchors.left: parent.left
