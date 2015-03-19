@@ -36,14 +36,15 @@ int main(int argc, char *argv[])
 
 #ifdef WIN32
     const std::string pluginDir = "./"; 
-    const std::string shareDir = "../share/sofa";
+    const std::string pythonDir = "../share/sofa";
 #else
     const std::string pluginDir = "../lib/sofa";
-    const std::string shareDir = "../share/sofa";
+    const std::string pythonDir = "../lib/python/dist-packages/sofa/";
 #endif
     sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString() + "/" + pluginDir);
-    sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString() + "/" + shareDir);
-    sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()); 
+    sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString() + "/" + pythonDir);
+
+    sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()); // really necessary ?
     sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
     // Initialise paths
 //    sofa::gui::BaseGUI::setConfigDirectoryPath(sofa::gui::BaseGUI::getPathPrefix() + "/config");
@@ -88,7 +89,7 @@ int main(int argc, char *argv[])
 
         QQmlApplicationEngine engine;
         engine.addImportPath("qrc:/");
-        engine.addImportPath(QCoreApplication::applicationDirPath() + "/../lib/sofa/qml");
+//        engine.addImportPath(QCoreApplication::applicationDirPath() + "/../lib/sofa/qml");
 
 
 

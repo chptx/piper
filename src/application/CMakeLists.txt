@@ -14,12 +14,9 @@ endif()
 #include_directories(${PYTHON_INCLUDE_PATH})
 
 # sofa
-set(SOFA_BUILD "" CACHE PATH "path to sofa build")
-set(SOFA_SRC "" CACHE PATH "path to sofa source")
+include(${Piper_SOURCE_DIR}/cmake/sofa.cmake)
+
 link_directories(${SOFA_BUILD}/lib ${SOFA_BUILD}/extlibs/newmat )
-IF(NOT EXISTS ${SOFA_BUILD} OR NOT EXISTS ${SOFA_SRC} OR NOT IS_DIRECTORY ${SOFA_BUILD} OR NOT IS_DIRECTORY ${SOFA_SRC})
-MESSAGE(SEND_ERROR "Error, provided sofa_source dir / sofa_build dir does not exist")
-endif()
 
 set(SOFA_VERSION_NUM "1_0" CACHE VERSION "sofa version number")
 set(SOFA_BUILD_SUFFIX "" CACHE STRING "sofa build suffix (d=debug, rd=ReleaseWithDebugInfo, default=Relase/minSizeRelease)")
@@ -29,12 +26,8 @@ endif()
 
 OPTION(PIPER_BUNDLEINSTALL "Use bundle install to resolve dll dependencies when installing PiperAPP" ON)
 
-link_directories(${SOFA_BUILD}/lib ${SOFA_BUILD}/extlibs/newmat ) #${SOFA_BUILD}/extlibs/miniFlowVR) ???
-include_directories(${SOFA_SRC}/framework ${SOFA_SRC}/modules ${SOFA_SRC}/applications)
-
-set(SOFA_LIBRARIES 
-    SofaGuiCommon
-    SofaHelper)
+link_directories(${SOFA_LIBRARY_DIRS})
+include_directories(${SOFA_INCLUDE_DIRS})
 
 set(CMAKE_AUTOMOC ON)
 
@@ -54,27 +47,18 @@ set(QML_FILES
     module/check/Check.qml
     module/sofaDisplay/sofaDisplay.qml
     module/sofaSmoothing/sofaSmoothing.qml
+    module/sofaPositioning/sofaPositioning.qml
 )
 
 set(SOFA_SCENES
     module/sofaDisplay/sceneDisplay.py
     module/sofaSmoothing/sceneSmoothing.py
+    module/sofaPositioning/scenePreparePositioning.py
 )
 
 set(QRC_FILES
     resource.qrc
-)
-
-set(SOFA_REQ_PLUGINS 
-	SofaPython
-	Anatomy 
-	BranchingImage 
-	Compliant 
-	Flexible 
-	Image
-	SofaQtQuickGUI
-    SofaPiper)
-
+)	
 
 file(GLOB PIPER_DTD_PATH
         "${CMAKE_SOURCE_DIR}/../share/*.dtd")
@@ -168,25 +152,6 @@ install(FILES ${SOFA_DYNAMIC_LIBRARIES_FULLPATH} DESTINATION bin)
 #file(COPY ${SOFA_PLUGINS_FULLPATH} DESTINATION .)
 install(FILES ${SOFA_PLUGINS_FULLPATH} DESTINATION bin)
 endif()
-
-#FIND sofaplugins python component
-SET(SOFA_REQ_PLUGINS_PYTHON_FULLPATH)
-foreach(sofa_plugin_i ${SOFA_REQ_PLUGINS})
-	FILE(GLOB_RECURSE SOFA_PYTHON_PATH_1 "${SOFA_SRC}/applications/plugins/${sofa_plugin_i}/python/*.py")
-	FILE(GLOB_RECURSE SOFA_PYTHON_PATH_2 "${SOFA_SRC}/applications-dev/plugins/${sofa_plugin_i}/python/*.py")
-	FILE(GLOB SOFA_PYTHON_PATH_3 "${SOFA_SRC}/applications/plugins/${sofa_plugin_i}/*.py")
-	FILE(GLOB SOFA_PYTHON_PATH_4 "${SOFA_SRC}/applications-dev/plugins/${sofa_plugin_i}/*.py")
-	LIST(APPEND SOFA_REQ_PLUGINS_PYTHON_FULLPATH ${SOFA_PYTHON_PATH_1} ${SOFA_PYTHON_PATH_2} ${SOFA_PYTHON_PATH_3} ${SOFA_PYTHON_PATH_4})
-endforeach()
-
-#COPY AND INSTALL sofaplugins python component
-STRING(LENGTH ${SOFA_SRC} SOFA_SOURCE_PATH_LENGTH)
-foreach(sofa_plugin_python_i ${SOFA_REQ_PLUGINS_PYTHON_FULLPATH})
-    get_filename_component(sofa_plugin_i_relativePath ${sofa_plugin_python_i} DIRECTORY)
-    STRING(SUBSTRING ${sofa_plugin_i_relativePath} ${SOFA_SOURCE_PATH_LENGTH} -1 sofa_plugin_i_relativePath)
-	file(COPY ${sofa_plugin_python_i} DESTINATION "share/sofa${sofa_plugin_i_relativePath}")
-	install(FILES ${sofa_plugin_python_i} DESTINATION "share/sofa${sofa_plugin_i_relativePath}")
-endforeach()
 
 #installing xmllint
 if(MSVC)
