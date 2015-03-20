@@ -30,6 +30,10 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationName(QStringLiteral("Piper"));
     QCoreApplication::setApplicationVersion(QString("%1.%2").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR));
 
+    int i = 1;
+
+    std::cerr << i << std::endl;
+    i++;
 
     QApplication app(argc, argv);
     app.addLibraryPath(QCoreApplication::applicationDirPath() + "/../lib/sofa/");
@@ -81,24 +85,32 @@ int main(int argc, char *argv[])
         pluginPath.append(SOFA_BUILD_SUFFIX);
         QPluginLoader pluginLoader(pluginPath);
 #endif
-      
 
+        std::cerr << i << std::endl;
+        i++;
         // first call to instance() initialize the plugin
         if(0 == pluginLoader.instance())
             qCritical() << "SofaQtQuickGUI plugin has not been found!";
+        std::cerr << i << std::endl;
+        i++;
 
         QQmlApplicationEngine engine;
         engine.addImportPath("qrc:/");
 //        engine.addImportPath(QCoreApplication::applicationDirPath() + "/../lib/sofa/qml");
 
-
-
         // register modules
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
         engine.rootContext()->setContextProperty("context", &Context::instance());
 
+        std::cerr << i << std::endl;
+        i++;
+
         Context::log() << INFO << QStringLiteral("Piper application started") << lendl;
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
+
+        std::cerr << i << std::endl;
+        i++;
+
         return app.exec(); // FIX strange bug: main window does not show up
     }
 
