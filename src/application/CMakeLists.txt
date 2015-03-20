@@ -58,8 +58,19 @@ set(SOFA_SCENES
 
 set(QRC_FILES
     resource.qrc
-)	
+)
 
+qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
+
+add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${SOFA_LIBRARIES} hbm pipercommon)
+qt5_use_modules(piper Core Widgets Qml Quick)
+
+install(TARGETS piper RUNTIME DESTINATION bin) #BUNDLE DESTINATION . COMPONENT Runtime
+IF(UNIX)
+    set_target_properties(piper PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../lib")
+    set_target_properties(piper PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
+ENDIF(UNIX)
 file(GLOB PIPER_DTD_PATH
         "${CMAKE_SOURCE_DIR}/../share/*.dtd")
 get_filename_component(PIPER_DTD_PATH "${PIPER_DTD_PATH}" ABSOLUTE)
@@ -107,18 +118,6 @@ endif(MSVC)
 CONFIGURE_FILE(pathHelper.h.in ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h @ONLY)
 LIST(APPEND HEADER_FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h DESTINATION include)
-
-qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
-
-add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${SOFA_LIBRARIES} hbm pipercommon)
-qt5_use_modules(piper Core Widgets Qml Quick)
-
-install(TARGETS piper RUNTIME DESTINATION bin) #BUNDLE DESTINATION . COMPONENT Runtime
-IF(UNIX)
-    set_target_properties(piper PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../lib")
-    set_target_properties(piper PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
-ENDIF(UNIX)
 
 if(NOT WIN32)
 # sofa scene: copy to build tree
