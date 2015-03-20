@@ -330,15 +330,9 @@ ApplicationWindow {
             orientation: Qt.Vertical
             Loader {
                 id: moduleLoader
-                asynchronous: false
+//                asynchronous: false
                 Layout.fillHeight: true
                 Layout.fillWidth: true
-                onStatusChanged: {
-                    if (status === Loader.Null) console.log('moduleLoader: Null')
-                    if (status === Loader.Loading) console.log('moduleLoader: Loading')
-                    if (status === Loader.Ready) console.log('moduleLoader: Ready')
-                    if (status === Loader.Error) console.log('moduleLoader: Error')
-                }
             }
             TextArea {
                 // TODO: scrollview should scroll to follow the content
