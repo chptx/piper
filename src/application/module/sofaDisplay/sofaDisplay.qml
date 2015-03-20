@@ -11,7 +11,10 @@ Item {
     layer.enabled: true
 
     Component.onCompleted: {
-        sofaScene.source = "file:sceneDisplay.py";
+        if (Qt.resolvedUrl(sofaScene.source) === "file:sceneDisplay.py")
+            sofaScene.reload()
+        else
+            sofaScene.source = "file:sceneDisplay.py";
         visible = true;
     }
 

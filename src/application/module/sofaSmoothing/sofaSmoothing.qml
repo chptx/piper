@@ -10,7 +10,10 @@ import SofaWidgets 1.0
 Item {
     layer.enabled: true
     Component.onCompleted: {
-        sofaScene.source = "file:sceneSmoothing.py";
+        if (Qt.resolvedUrl(sofaScene.source) === "file:sceneSmoothing.py")
+            sofaScene.reload()
+        else
+            sofaScene.source = "file:sceneSmoothing.py";
         visible = true;
     }
     RowLayout {
