@@ -1,4 +1,5 @@
 import QtQuick 2.3
+import QtQml 2.2
 import QtQuick.Controls 1.2
 import QtQuick.Controls.Styles 1.3
 import QtQuick.Layouts 1.1
@@ -24,6 +25,10 @@ ApplicationWindow {
     Scene {
         id: sofaScene
         asynchronous: true
+    }
+    Connections {
+        target: context
+        onModelChanged: sofaScene.reload()
     }
 
     Component.onCompleted: {
