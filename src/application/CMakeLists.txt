@@ -4,19 +4,12 @@ find_package(Qt5 COMPONENTS Quick Widgets Concurrent REQUIRED)
 
 find_package(Boost COMPONENTS system filesystem REQUIRED)
 include_directories(${Boost_INCLUDE_DIRS})
-if(MSVC)
-    if(Boost_FOUND)
-        link_directories(${Boost_LIBRARY_DIRS}  ${Boost_LIBRARY_DIR}) #somehow compulsory on windows VS to link with hbm
-    endif()
-endif()
-
-#find_package(PythonLibs REQUIRED)
-#include_directories(${PYTHON_INCLUDE_PATH})
+link_directories(${Boost_LIBRARY_DIRS}) # should not be required ${Boost_LIBRARY_DIR}, according to the doc
 
 # sofa
-include(${Piper_SOURCE_DIR}/cmake/sofa.cmake)
-
-link_directories(${SOFA_BUILD}/lib ${SOFA_BUILD}/extlibs/newmat )
+include(${CMAKE_SOURCE_DIR}/cmake/sofa.cmake)
+link_directories(${SOFA_LIBRARY_DIRS})
+include_directories(${SOFA_INCLUDE_DIRS})
 
 set(SOFA_VERSION_NUM "1_0" CACHE VERSION "sofa version number")
 set(SOFA_BUILD_SUFFIX "" CACHE STRING "sofa build suffix (d=debug, rd=ReleaseWithDebugInfo, default=Relase/minSizeRelease)")
@@ -25,9 +18,6 @@ if(NOT SOFA_BUILD_SUFFIX STREQUAL "d" AND NOT SOFA_BUILD_SUFFIX STREQUAL "rd"  A
 endif()
 
 OPTION(PIPER_BUNDLEINSTALL "Use bundle install to resolve dll dependencies when installing PiperAPP" ON)
-
-link_directories(${SOFA_LIBRARY_DIRS})
-include_directories(${SOFA_INCLUDE_DIRS})
 
 set(CMAKE_AUTOMOC ON)
 

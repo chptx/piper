@@ -19,8 +19,12 @@ set(SOFA_EXTLIBS_INCLUDE_DIR ${SOFA_EXTLIBS_DIR}/include)
 set(SOFA_EXTLIBS_LIB_DIR ${SOFA_EXTLIBS_DIR}/lib/${CMAKE_LIBRARY_ARCHITECTURE})
 set(SOFA_EXTLIBS_PYTHON_DIR ${SOFA_EXTLIBS_DIR}/lib/python/dist-packages/sofa)
 
-set(SOFA_LIBRARY_DIRS ${SOFA_EXTLIBS_LIB_DIR})
 set(SOFA_INCLUDE_DIRS ${SOFA_EXTLIBS_INCLUDE_DIR}/framework ${SOFA_EXTLIBS_INCLUDE_DIR}/modules ${SOFA_EXTLIBS_INCLUDE_DIR}/applications)
+
+if(UNIX)
+    set(SOFA_LIBRARY_DIRS ${CMAKE_BINARY_DIR}/lib/sofa)
+elseif(MSVC)
+endif(UNIX)
 
 # required librairies for piper
 set(SOFA_LIBRARIES 
@@ -82,22 +86,25 @@ if(${SOFA_USE_EXTERNAL})
         COMMAND ${CMAKE_COMMAND} -E remove_directory ${SOFA_EXTLIBS_INCLUDE_DIR}
         COMMENT "[sofa] remove libraries from ${SOFA_EXTLIBS_LIB_DIR}"
     )
-
     if(UNIX)
         file(GLOB SOFA_LIBS RELATIVE ${SOFA_BUILD}/lib ${SOFA_BUILD}/lib/*.so)
+        foreach(LIB ${SOFA_LIBS})
+            add_custom_command(TARGET sofa-libs-copy
+                PRE_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${SOFA_EXTLIBS_LIB_DIR}/${LIB}
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${CMAKE_BINARY_DIR}/lib/sofa/${LIB}
+            )
+        endforeach(LIB)
     elseif(MSVC)
         file(GLOB SOFA_LIBS RELATIVE ${SOFA_BUILD}/bin ${SOFA_BUILD}/bin/*.dll)
+        foreach(LIB ${SOFA_LIBS})
+            add_custom_command(TARGET sofa-libs-copy
+                PRE_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${SOFA_EXTLIBS_LIB_DIR}/${LIB}
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${CMAKE_BINARY_DIR}/bin/${LIB}
+            )
+        endforeach(LIB)
     endif(UNIX)
-    # message("SOFA_BUILD: ${SOFA_BUILD}")
-    # message("SOFA_LIBS: ${SOFA_LIBS}")
-    foreach(LIB ${SOFA_LIBS})
-        add_custom_command(TARGET sofa-libs-copy
-            PRE_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${SOFA_EXTLIBS_LIB_DIR}/${LIB}
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${CMAKE_BINARY_DIR}/lib/sofa/${LIB}
-    #         COMMENT "${SOFA_BUILD}/lib/${LIB} -> ${SOFA_EXTLIBS_LIB_DIR}/${LIB}"
-        )
-    endforeach(LIB)
 
     # sofa python plugins
     add_custom_target(sofa-python-copy
@@ -151,7 +158,9 @@ else(${SOFA_USE_EXTERNAL})
     file(COPY ${SOFA_EXTLIBS_PYTHON_DIR} DESTINATION ${CMAKE_BINARY_DIR}/lib/python/dist-packages)
 endif(${SOFA_USE_EXTERNAL})
 
+#
 # install libs
+#
 if(UNIX)
     file(GLOB SOFA_LIBS ${SOFA_EXTLIBS_LIB_DIR}/*.so)
     install(FILES ${SOFA_LIBS} DESTINATION lib/sofa)
@@ -161,5 +170,7 @@ elseif(MSVC)
     # To be continued...
 endif(UNIX)
 
+#
 # install python
+#
 install(DIRECTORY ${SOFA_EXTLIBS_PYTHON_DIR} DESTINATION lib/python/dist-packages)
