@@ -67,10 +67,29 @@ Item {
 						sofaScene.statusChanged.connect(sendToPost)
 						}
 						 TableViewColumn {
-        role: "text"
-        title: "Title"
-        width: 100
-    }
+                            role: "text"
+                            title: "Title"
+                            width: 100
+                        }
+                        headerVisible:false
+                        selectionMode:SelectionMode.MultiSelection
+                        
+                        onActivated:{
+                            console.log("item activated : "+index)
+                            console.log("item activated name :"+listView.model.data(index))
+                            console.log("item activated name :"+listView.model.getData(index))
+                            sofaScene.onSetDataValue("@/"+listView.model.getData(index)+".activated", true)
+                        }
+                        onClicked:{
+                            console.log("item activated : "+index)
+                            console.log("item activated name :"+listView.model.data(index))
+                            console.log("item activated name :"+listView.model.getData(index))
+                            if(listView.selection.contains(index)):
+                                sofaScene.onSetDataValue("@/"+listView.model.getData(index)+".activated", false)
+                        }                     
+                        onSelectionChanged() :{
+                            console.log("selection changed")
+                        }
 		//			delegate: Item {
 		//			Layout.fillWidth: true
 		//				anchors.left: parent.left
@@ -96,6 +115,59 @@ Item {
 
 				}
 			//}
+                columnLayout {    
+        Button {
+            id: displayToolsBtn
+            anchors.top: top
+            anchors.right: right
+            text: "none"
+            tooltip: "clear selection"
+      
+                    onClicked: {
+                        console.log("clear selection")
+                        listView.selection.clear()
+                        for(int i=0;i<listView.model.size();i++){
+                            sofaScene.onSetDataValue("@/"+listView.model.getData(i)+".activated", false)
+                        }
+                    }
+        }
+
+            Button {
+            id: displayToolsBtn
+            anchors.top: top
+            anchors.right: right
+            text: "all"
+            tooltip: "select all"
+      
+                    onClicked: {
+                        console.log("select all")
+                        listView.selection.selectAll()
+                        for(int i=0;i<listView.model.size();i++){
+                            sofaScene.onSetDataValue("@/"+listView.model.getData(i)+".activated", true)
+                        }                        
+                    }
+        }
+        
+            Button {
+            id: displayToolsBtn
+            anchors.top: top
+            anchors.right: right
+            text: "invert"
+            tooltip: "invert selection"
+      
+                    onClicked: {
+                        console.log("invert selection")
+                        for(int i=0;i<listView.model.size();i++){ // ou voir listView.selection.forEach(callback) 
+                            if(listView.selection.contains(i)):
+                                listView.selection.deselect(i)
+                            else:
+                                listView.selection.select(i)
+                            //sofaScene.onSetDataValue("@/"+listView.model.getData(i)+".activated", false)
+                        }
+                    }
+        }
+    }
+
 		}
 		RowLayout {
 			DynamicSplitView {
@@ -143,7 +215,6 @@ Item {
                 }
     }
         
-
 
 //    RowLayout {
 //        anchors.fill: parent
