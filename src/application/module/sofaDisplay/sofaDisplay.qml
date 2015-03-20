@@ -60,11 +60,39 @@ Item {
 					focus: true
 					
 						function sendToPost(newstatus) {
-							 listView.model=mySofaDisplay.SofaEntities(sofaScene);
+							listView.model=mySofaDisplay.SofaEntities(sofaScene);
+							for(var i=0;i<listView.model.length;i++){ 
+								if(sofaScene.onDataValue("@/"+listView.model[i]+".activated")){
+									listView.selection.select(i)
+									}
+								}
 						   }
+						function activateItem(index) {
+							console.log("index ACTIVSTED !!"+index+" "+listView.model[index])
+                            sofaScene.onSetDataValue("@/"+listView.model[index]+".activated", true)
+						}
+						function processClickedItem(index) {
+							console.log("item clicked : "+index)
+                            console.log("item clicked name :"+listView.model[index])
+                            if(listView.selection.contains(index)){
+								console.log("index in selection")
+                                sofaScene.onSetDataValue("@/"+listView.model[index]+".activated", true)
+						//		listView.selection.deselect(index)
+								}
+							else {
+							console.log("index not in selection")
+							   sofaScene.onSetDataValue("@/"+listView.model[index]+".activated", false)
+							//	listView.selection.select(index)
+							}
+						}
 
 					 Component.onCompleted: {
 						sofaScene.statusChanged.connect(sendToPost)
+						for(var i=0;i<listView.model.length;i++){ 
+								if(sofaScene.onDataValue("@/"+listView.model[i]+".activated")){
+									listView.selection.select(i)
+									}
+								}
 						}
 						 TableViewColumn {
                             role: "text"
@@ -73,23 +101,12 @@ Item {
                         }
                         headerVisible:false
                         selectionMode:SelectionMode.MultiSelection
-                        
-                        onActivated:{
-                            console.log("item activated : "+index)
-                            console.log("item activated name :"+listView.model.data(index))
-                            console.log("item activated name :"+listView.model.getData(index))
-                            sofaScene.onSetDataValue("@/"+listView.model.getData(index)+".activated", true)
-                        }
-                        onClicked:{
-                            console.log("item activated : "+index)
-                            console.log("item activated name :"+listView.model.data(index))
-                            console.log("item activated name :"+listView.model.getData(index))
-                            if(listView.selection.contains(index)):
-                                sofaScene.onSetDataValue("@/"+listView.model.getData(index)+".activated", false)
-                        }                     
-                        onSelectionChanged() :{
+                        selection.onSelectionChanged :{
                             console.log("selection changed")
                         }
+                   //     onActivated:activateItem(row)
+                        onClicked:processClickedItem(row)         
+                       
 		//			delegate: Item {
 		//			Layout.fillWidth: true
 		//				anchors.left: parent.left
@@ -115,54 +132,58 @@ Item {
 
 				}
 			//}
-                columnLayout {    
+    ColumnLayout {    
         Button {
-            id: displayToolsBtn
+            id: clearSelectionBtn
             anchors.top: top
             anchors.right: right
             text: "none"
             tooltip: "clear selection"
       
                     onClicked: {
-                        console.log("clear selection")
+
+						console.log("clear selection3 "+listView.model.length)
                         listView.selection.clear()
-                        for(int i=0;i<listView.model.size();i++){
-                            sofaScene.onSetDataValue("@/"+listView.model.getData(i)+".activated", false)
+                        for(var i=0;i<listView.model.length;i++){
+                            sofaScene.onSetDataValue("@/"+listView.model[i]+".activated", false)
                         }
                     }
         }
 
             Button {
-            id: displayToolsBtn
+            id: selectAllBtn
             anchors.top: top
             anchors.right: right
             text: "all"
             tooltip: "select all"
       
                     onClicked: {
-                        console.log("select all")
+                        console.log("select all"+listView.model.length)
                         listView.selection.selectAll()
-                        for(int i=0;i<listView.model.size();i++){
-                            sofaScene.onSetDataValue("@/"+listView.model.getData(i)+".activated", true)
+                        for(var i=0;i<listView.model.length;i++){
+                            sofaScene.onSetDataValue("@/"+listView.model[i]+".activated", true)
                         }                        
                     }
         }
         
             Button {
-            id: displayToolsBtn
+            id: invertSelectionBtn
             anchors.top: top
             anchors.right: right
             text: "invert"
             tooltip: "invert selection"
       
                     onClicked: {
-                        console.log("invert selection")
-                        for(int i=0;i<listView.model.size();i++){ // ou voir listView.selection.forEach(callback) 
-                            if(listView.selection.contains(i)):
+                        console.log("invert selection"+listView.model.length)
+                        for(var i=0;i<listView.model.length;i++){ // ou voir listView.selection.forEach(callback) 
+                            if(listView.selection.contains(i)){
                                 listView.selection.deselect(i)
-                            else:
+								sofaScene.onSetDataValue("@/"+listView.model[i]+".activated", false)
+								}
+                            else{
                                 listView.selection.select(i)
-                            //sofaScene.onSetDataValue("@/"+listView.model.getData(i)+".activated", false)
+								sofaScene.onSetDataValue("@/"+listView.model[i]+".activated", true)
+							}
                         }
                     }
         }
