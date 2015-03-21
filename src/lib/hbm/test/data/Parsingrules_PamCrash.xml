@@ -15,6 +15,9 @@
 		<componentGNode>GROUP</componentGNode>
 		<componentJoint>KJOIN</componentJoint>
 		<componentFrame>FRAME</componentFrame>
+		<elementOrdering>
+			<penta>1 2 5 3 4 6</penta>
+		</elementOrdering>
 	</meshComponent>
 
 	<rule keyword="INCLU"> 

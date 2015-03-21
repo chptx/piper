@@ -354,7 +354,9 @@ namespace piper {
 				Factory<Term>::Register("comment", new comment) ;
 				Factory<Term>::Register("include", new include) ;
 				Factory<Term>::Register("meshComponent", new meshComponent) ;
+				Factory<Term>::Register("elementOrdering", new elementOrdering) ;
 				Factory<Term>::Register("rule", new rule) ;
+
 				// cond
 				Factory<Term>::Register("doIf", new doIf) ;
 				Factory<Term>::Register("doWhile", new doWhile) ;
@@ -567,6 +569,24 @@ namespace piper {
 						p->meshcomp[p->m_mapCompstr[element->Name()]] = setkw;
 						setkw.clear();
 					}
+					else {
+						Term* newterm = p->facTerm.Create( element->Name());
+						newterm->parseXml( element, p);
+					}
+					element = element->NextSiblingElement();
+				}
+			}
+
+			void elementOrdering::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				element=element->FirstChildElement();
+				while(element!=nullptr) {
+					vector<Id> order;
+					parseIds( order, element);
+					string cur =element->Value();
+					if (cur=="penta")
+						Element::setOrderForType( ElementType::ELT_PENTA, order);
+					else if (cur=="hexa")
+						Element::setOrderForType( ElementType::ELT_HEXA, order);
 					element = element->NextSiblingElement();
 				}
 			}

@@ -186,15 +186,15 @@ namespace piper {
 				case 13: {
 					dim=3;
 					typ=ElementType::ELT_PENTA;
-					//reordreing penta
-					vector<Id> elemcurreorder;
-					elemcurreorder.push_back(elemcur[0]);
-					elemcurreorder.push_back(elemcur[1]);
-					elemcurreorder.push_back(elemcur[4]);
-					elemcurreorder.push_back(elemcur[3]);
-					elemcurreorder.push_back(elemcur[2]);
-					elemcurreorder.push_back(elemcur[5]);
-					elemcur=elemcurreorder;
+					////reordreing penta
+					//vector<Id> elemcurreorder;
+					//elemcurreorder.push_back(elemcur[0]);
+					//elemcurreorder.push_back(elemcur[1]);
+					//elemcurreorder.push_back(elemcur[4]);
+					//elemcurreorder.push_back(elemcur[3]);
+					//elemcurreorder.push_back(elemcur[2]);
+					//elemcurreorder.push_back(elemcur[5]);
+					//elemcur=elemcurreorder;
 					break;
 						}
 				case 14: {

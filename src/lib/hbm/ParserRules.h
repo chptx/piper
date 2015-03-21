@@ -255,6 +255,13 @@ namespace piper {
 				Term* Clone() const {return new meshComponent(*this);};
 			};
 
+			class elementOrdering: public Term {
+			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				void eval( ParserInfo* p){};
+				Term* Clone() const {return new elementOrdering(*this);};
+			};
+
 			class rule: public Term {
 			public:
 				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
@@ -536,6 +543,9 @@ namespace piper {
 			public:
 				Term* Clone() const {return new setFrame(*this);};
 			};
+
+
+
 
 			class Association;
 			class ParserInfo {

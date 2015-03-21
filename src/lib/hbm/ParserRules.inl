@@ -197,7 +197,8 @@ namespace piper {
 				std::vector<Id> elemVendor = vb->get<Id>();  //get elem def (vector of nid)
 				//determine type of element for number of unique nid
 				int n=uniqueValue<Id>(elemVendor);
-				femodel->get<T>( id)->setType( T::getTypeFromN( n));
+				ElementType type = T::getTypeFromN( n);
+				femodel->get<T>( id)->setType( type);
 				std::vector<Id> elemdef; //nid piper for eleme def
 				for (std::vector<Id>::const_iterator iti=elemVendor.begin(); iti!=elemVendor.end(); ++iti) {
 					Id idpiperadd;
@@ -209,8 +210,11 @@ namespace piper {
 						elemdef.push_back( Node::getIdfromIdFormat( *kwsource.begin(), *iti));
 					}
 				}
-				if (elemdef.size() == elemVendor.size())
+				if (elemdef.size() == elemVendor.size()) {
 					femodel->get<T>( id)->set( elemdef);
+					femodel->get<T>( id)->orderElement();
+				}
+
 			}
 
 

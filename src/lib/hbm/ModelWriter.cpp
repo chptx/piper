@@ -168,13 +168,14 @@ namespace piper {
 					vector<int> order=linspace<int>(0, nbnid-1, nbnid);
 					if (curelem->getType()==ElementType::ELT_HEXA) {
 						celltypes.push_back(VTK_Cell_Type::VTK_HEXAHEDRON);
-						order.clear();
+						//order.clear();
 						for (int n=0; n<nbnid; ++n) order.push_back(n);
 					}
 					else if (curelem->getType()==ElementType::ELT_PENTA) { // WEDGE in LSDyna and VTK are not consistent, Pamcrash??, Radioss?? TOFIX!!
 						celltypes.push_back(VTK_Cell_Type::VTK_WEDGE);
 						order.clear();
-						order.push_back(0);order.push_back(1);order.push_back(4);order.push_back(3);order.push_back(2);order.push_back(5);
+						for (int n=0; n<nbnid; ++n) order.push_back(n);
+						//order.push_back(0);order.push_back(1);order.push_back(4);order.push_back(3);order.push_back(2);order.push_back(5);
 					}
 					else if (curelem->getType()==ElementType::ELT_PYRA) {
 						celltypes.push_back(VTK_Cell_Type::VTK_PYRAMID);
