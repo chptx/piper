@@ -408,7 +408,7 @@ ApplicationWindow {
         title: "About"
         text: "Piper application\n"
               +"version "+Qt.application.version+"\n"
-              +"licence LGPL v3"
+              +"licence GPL v3"
         standardButtons: StandardButton.Close
     }
 }
