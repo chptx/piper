@@ -69,7 +69,7 @@ namespace piper {
 			*  \brief set node id to defined plane
 			*
 			*  \param id: node id to defined plane with origin and first direction node
-			*  \param plane: definition of local plan
+			*  \param dir: definition of axis to define local plan with first axis
 			*/
 			void setSecondDirection( const Id& id, AxisName dir);
 			void setSecondDirection( const Id& id);
