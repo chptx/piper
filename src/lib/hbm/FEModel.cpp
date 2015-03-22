@@ -183,7 +183,21 @@ namespace piper {
 
 		}
 
-		void FEModel::fillMetadata( parser::Parser* p, Metadata& metadata) {
+		void FEModel::updateMesh( Metadata& metadata) {
+			// read rule file to get info for updating model files
+			parser::Parser* p = new parser::Parser( metadata.rulePath());
+			// update model file, only nodes 
+			update( p, metadata.sourcePath());
+
+		}
+
+		void FEModel::update( parser::Parser* p, const std::string filename) {
+
+		}
+
+
+
+			void FEModel::fillMetadata( parser::Parser* p, Metadata& metadata) {
 			p->fillMetadata( this, metadata);
 		}
 
