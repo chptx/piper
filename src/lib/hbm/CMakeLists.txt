@@ -96,7 +96,7 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     if(MSVC)
         install(FILES ${CMAKE_SWIG_OUTDIR}/hbm.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
     else(MSVC)
-        install(FILES ${CMAKE_CURRENT_BINARY_DIR}/hbm.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
+        install(FILES ${CMAKE_SWIG_OUTDIR}/hbm.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
     endif(MSVC)
     IF(UNIX)
         set_target_properties(${SWIG_MODULE_hbm_REAL_NAME} PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")
