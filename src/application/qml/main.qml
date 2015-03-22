@@ -260,7 +260,6 @@ ApplicationWindow {
     RowLayout {
         anchors.fill: parent
         spacing: 0
-        enabled: !context.isBusy
         Rectangle {
             clip: true
             color: "lightgrey"
@@ -270,6 +269,7 @@ ApplicationWindow {
                 id: leftPanel
                 anchors.fill: parent
                 anchors.margins: 5
+                enabled: !context.isBusy
                 GridLayout {
                     id: iconGrid
                     Layout.alignment: Qt.AlignTop
@@ -333,12 +333,14 @@ ApplicationWindow {
 //                asynchronous: false
                 Layout.fillHeight: true
                 Layout.fillWidth: true
+                enabled: !context.isBusy
             }
             TextArea {
                 // TODO: scrollview should scroll to follow the content
                 id: logMessage
                 Layout.fillWidth: true
                 Layout.minimumHeight: 100
+                enabled: true
                 textFormat: TextEdit.RichText
                 frameVisible: true
                 readOnly: true
