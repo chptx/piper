@@ -61,7 +61,7 @@ endif(${SOFA_USE_EXTERNAL})
 
 install(TARGETS piper RUNTIME DESTINATION bin) #BUNDLE DESTINATION . COMPONENT Runtime
 IF(UNIX)
-    set_target_properties(piper PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../lib")
+    set_target_properties(piper PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../lib:\$ORIGIN/../lib/sofa")
     set_target_properties(piper PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
 ENDIF(UNIX)
 
