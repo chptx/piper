@@ -1,19 +1,13 @@
 #ifndef IOMESHCOMPONENT__H
 #define IOMESHCOMPONENT__H
 
-
 #include "Helper.h"
-
-#include<set>
-
+#include "types.h"
 
 namespace piper {
 	namespace hbm {
 		class IReader;
 		class FEModel;
-		typedef unsigned int Id;
-		typedef std::vector<Id> VId;
-		typedef std::set<Id> SId;
 
 		class IMeshComponentIO {
 		public:		

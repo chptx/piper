@@ -38,6 +38,7 @@ set(HEADER_FILES
 	MathHelper.h
 	Frame.h
 	Joint.h
+    types.h
 )
 
 set(SOURCE_FILES
