@@ -129,7 +129,8 @@ if(${SOFA_USE_EXTERNAL})
         add_custom_command(TARGET sofa-python-copy
             PRE_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_SRC}/${PYTHON_FILE} ${SOFA_EXTLIBS_PYTHON_DIR}/${PYTHON_FILE}
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_SRC}/${PYTHON_FILE} ${CMAKE_BINARY_DIR}/lib/python/dist-packages/${PYTHON_FILE}
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_SRC}/${PYTHON_FILE} ${CMAKE_BINARY_DIR}/lib/python/dist-packages/sofa/${PYTHON_FILE}
+            COMMENT "copy python: ${PYTHON_FILE}"
         )
     endforeach(PYTHON_FILE)
     
