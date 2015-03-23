@@ -421,8 +421,8 @@ namespace piper {
 			dataelt->SetAttribute("type","Int32");
 			dataelt->SetAttribute("Name","offsets");
 			dataelt->SetAttribute("format","ascii");
-			dataelt->SetAttribute("RangeMin", sid.size()-1);
-			dataelt->SetAttribute("RangeMax", sid.size()-1);
+            dataelt->SetAttribute("RangeMin", (int)sid.size()-1);
+            dataelt->SetAttribute("RangeMax", (int)sid.size()-1);
 			EmptycellElt->LinkEndChild( dataelt );
 			s.str( string() );
 			s.clear();
