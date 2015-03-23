@@ -72,15 +72,15 @@ Item {
                             sofaScene.onSetDataValue("@/"+listView.model[index]+".activated", true)
 						}
 						function processClickedItem(index) {
-							console.log("item clicked : "+index)
-                            console.log("item clicked name :"+listView.model[index])
+						//	console.log("item clicked : "+index)
+                       //     console.log("item clicked name :"+listView.model[index])
                             if(listView.selection.contains(index)){
-								console.log("index in selection")
+							//	console.log("index in selection")
                                 sofaScene.onSetDataValue("@/"+listView.model[index]+".activated", true)
 						//		listView.selection.deselect(index)
 								}
 							else {
-							console.log("index not in selection")
+							//console.log("index not in selection")
 							   sofaScene.onSetDataValue("@/"+listView.model[index]+".activated", false)
 							//	listView.selection.select(index)
 							}
@@ -102,7 +102,7 @@ Item {
                         headerVisible:false
                         selectionMode:SelectionMode.MultiSelection
                         selection.onSelectionChanged :{
-                            console.log("selection changed")
+                         //   console.log("selection changed")
                         }
                    //     onActivated:activateItem(row)
                         onClicked:processClickedItem(row)         
@@ -174,7 +174,7 @@ Item {
             tooltip: "invert selection"
       
                     onClicked: {
-                        console.log("invert selection"+listView.model.length)
+                      //  console.log("invert selection"+listView.model.length)
                         for(var i=0;i<listView.model.length;i++){ // ou voir listView.selection.forEach(callback) 
                             if(listView.selection.contains(i)){
                                 listView.selection.deselect(i)
