@@ -98,11 +98,8 @@ return QString();
  
                     QString dataToLookFor="@/"+QString::fromStdString(it->second.name())+".name";    
                     QMetaObject::invokeMethod(sofaScene, "onDataValue",Q_RETURN_ARG(QVariant, returnedValue),Q_ARG(QString, dataToLookFor));
-                    if(returnedValue.isNull())
-                        std::cerr<<" ereeeeeeeeeeeeeeeeeeeeeeeeeeeeeerreur "<<std::endl;
-                    if(returnedValue.toString().isEmpty())
-                        std::cerr<<" viiiiiiiiiiiiiiddddddddddeeeeeeeeee "<<std::endl;
-                    _sofaEntities.push_back(returnedValue.toString());
+                    if(!returnedValue.isNull())
+                        _sofaEntities.push_back(returnedValue.toString());
 
 
              }
