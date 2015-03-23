@@ -624,8 +624,8 @@ namespace piper {
 				std::vector<std::string> parsefile(  FEModel* femodel, const std::string filename, OPTION option);
 				Term* Clone() const {return new Parser(*this);};
 				void init();
-				std::string getFormat() const {return p.formatinfo.format;};
-				void Parser::fillMetadata( FEModel* femodel, Metadata& metadata);
+                std::string getFormat() const {return p.myFormatinfo.format;};
+                void fillMetadata( FEModel* femodel, Metadata& metadata);
 
 			private:
 				std::string m_filename;
