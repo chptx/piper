@@ -27,6 +27,7 @@ void Entity::parseXml(tinyxml2::XMLElement* element)
     parseIds(this->groupElement1D, element->FirstChildElement("groupElement1D"));
     parseIds(this->groupElement2D, element->FirstChildElement("groupElement2D"));
     parseIds(this->groupElement3D, element->FirstChildElement("groupElement3D"));
+    parseIds(this->groupGroup, element->FirstChildElement("groupGroup"));
 
 }
 
@@ -48,6 +49,10 @@ void Entity::serializeXml(tinyxml2::XMLElement* element) const
     xmlIds = element->GetDocument()->NewElement("groupElement3D");
     serializeIds(xmlIds, this->groupElement3D);
     element->InsertEndChild(xmlIds);
+    xmlIds = element->GetDocument()->NewElement("groupGroup");
+    serializeIds(xmlIds, this->groupGroup);
+    element->InsertEndChild(xmlIds);
+
 }
 
 void Entity::setName( const std::string& name) {
