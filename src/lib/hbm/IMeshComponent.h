@@ -12,17 +12,12 @@
 #endif
 
 #include "Helper.h"
-
-#include<set>
-
+#include "types.h"
 
 namespace piper {
 	namespace hbm {
 		class IReader;
 		class FEModel;
-		typedef unsigned int Id;
-		typedef std::vector<Id> VId;
-		typedef std::set<Id> SId;
 
 		class IMeshComponentIO {
 		public:		

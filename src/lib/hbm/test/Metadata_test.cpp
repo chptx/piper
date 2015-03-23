@@ -30,6 +30,7 @@ protected:
         EXPECT_TRUE(test_entity_01.groupElement1D.empty());
         EXPECT_EQ(1, test_entity_01.groupElement3D.size());
         EXPECT_NE(test_entity_01.groupElement3D.end(), test_entity_01.groupElement3D.find(7000000));
+        EXPECT_TRUE(test_entity_01.groupGroup.empty());
     }
 
     Metadata metadata;
