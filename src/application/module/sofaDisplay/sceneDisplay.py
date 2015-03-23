@@ -38,7 +38,7 @@ def createScene(rootNode):
         entityNode.createObject(
         "VisualModel", name="visual",
         position="@loader.position", triangles="@loader.triangles",
-        color=SofaPython.Tools.listToStr(colors.getColor(i)))
-        i+=1
+        color="255 225 0")
+        i=i+1
 
     return rootNode
