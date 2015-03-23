@@ -40,6 +40,7 @@ set(HEADER_FILES
 	Joint.h
 	IdGenerator.h
 	IdGenerator.inl
+    types.h
 )
 
 set(SOURCE_FILES

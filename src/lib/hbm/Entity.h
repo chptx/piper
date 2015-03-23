@@ -6,7 +6,7 @@
 
 #include <tinyxml/tinyxml2.h>
 
-#include "IMeshComponent.h"
+#include "types.h"
 
 namespace piper {
 namespace hbm {
@@ -19,7 +19,6 @@ namespace hbm {
  */
 class Entity {
 public:
-
 
 	Entity(){};
     Entity(std::string const& name);

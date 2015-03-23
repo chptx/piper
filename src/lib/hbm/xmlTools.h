@@ -3,7 +3,7 @@
 
 #include <tinyxml/tinyxml2.h>
 #include "NodeCoord.h"
-#include "Typedef.h"
+#include "types.h"
 
 /** \defgroup hbm_xmlTools
  * Some xml parsing/serializing re-usable functions

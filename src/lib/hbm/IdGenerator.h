@@ -4,7 +4,7 @@
 
 #include "IMeshComponent.h"
 #include "xmlTools.h"
-#include "Typedef.h"
+#include "types.h"
 
 #include<iostream>
 

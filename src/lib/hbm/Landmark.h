@@ -5,9 +5,9 @@
 #include <set>
 
 #include <tinyxml/tinyxml2.h>
+#include "types.h"
 #include "IMeshComponent.h"
 #include "Node.h"
-#include "Typedef.h"
 
 namespace piper {
 namespace hbm {

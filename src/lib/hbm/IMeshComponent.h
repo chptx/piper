@@ -1,18 +1,15 @@
 #ifndef IOMESHCOMPONENT__H
 #define IOMESHCOMPONENT__H
 
-
-#include "Helper.h"
-#include "Typedef.h"
-
 #include<set>
 
+#include "Helper.h"
+#include "types.h"
 
 namespace piper {
 	namespace hbm {
 		class IReader;
 		class FEModel;
-
 
 		class IMeshComponentIO {
 		public:		
