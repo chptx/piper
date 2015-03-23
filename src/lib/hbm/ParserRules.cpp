@@ -10,7 +10,7 @@
 
 #include <boost/filesystem.hpp>
 
-#include "hbm\FEModel.h"
+#include "hbm/FEModel.h"
 #include "xmlTools.h"
 
 #include <boost/filesystem.hpp>
