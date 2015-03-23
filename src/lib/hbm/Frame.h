@@ -38,14 +38,27 @@ namespace piper {
 				Y, /*!<  defines local y axis */
 				Z  /*!<  defines local z axis */
 			};
+
+			enum TypeFrame {
+				NOTYPE,
+				NODE, /*!<  frame defined by three nodes of the FE model */
+				COORD, /*!<  frame defined by 3 set of coordinates */
+				VECT /*!<  frame defined by 2 vectors and one node id for origin */
+			};
 			/*!
 			*  \brief Constructor
 			*
 			*  Constructor of Frame
 			*
 			*/
-			Frame( ) {};
+			Frame();
 			Frame( const Id id): MeshComponentIdName< VId>( id) {};
+
+
+			TypeFrame getType() const;
+			void setType( TypeFrame type);
+			void setType( const std::string& type);
+
 			/*!
 			*  \brief set origin of the frame
 			*
@@ -60,13 +73,17 @@ namespace piper {
 			*  \param dir: axis name of the first direction
 			*/
 			void setFirstDirection( const Id& id, AxisName dir);
+			void setFirstDirection( const Id& id);
+			void setFirstDirection( AxisName dir);
 			/*!
 			*  \brief set node id to defined plane
 			*
 			*  \param id: node id to defined plane with origin and first direction node
-			*  \param plane: definition of local plan
+			*  \param dir: definition of axis to define local plan with first axis
 			*/
 			void setSecondDirection( const Id& id, AxisName dir);
+			void setSecondDirection( const Id& id);
+			void setSecondDirection( AxisName dir);
 			/*!
 			*  \brief get node id of origin
 			*
@@ -141,6 +158,7 @@ namespace piper {
 			Id m_planedef;  /*!< node Id for plane*/
 			AxisName m_firstdirection; /*!< first axis description*/
 			AxisName m_plane;  /*!< second axis to constitue plane*/
+			TypeFrame m_type;
 		};
 
 

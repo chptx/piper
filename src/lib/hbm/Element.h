@@ -17,50 +17,12 @@ namespace piper {
 		// **********************************************************
 		// Element
 		// **********************************************************
-		enum ElementDim {SOLID, SHELL, BAR, UNDEFINED};
-		class ElementTypeDef {
-		public:
-			ElementTypeDef() {}
-			ElementTypeDef(const std::string &strname, ElementDim dim, bool hasthickness, const int nb, const int code):
-				m_type(strname), m_dim(dim), m_hasthickness(hasthickness), m_nb(nb), m_code(code){};
-			std::string getType() const {return m_type;};
-			int getNb() const {return m_nb;};
-			int getTypeCode() const {return m_code;};
-			//bool isBar() const;
-			bool isShellThick() const;
-			bool operator== (const std::string &other) const {
-				return (m_type == other) ;
-			}
-			bool operator!= (const std::string &other) {
-				return !(*this == other);
-			}
-			bool operator== (const ElementTypeDef &other) const {
-				return (m_type == other.getType()) ;
-			}
-			bool operator!= (const ElementTypeDef &other) {
-				return !(*this == other);
-			}
-			bool operator< (const ElementTypeDef &other) const {
-				return (m_type < other.getType()) ;
-			}
-			bool operator> (const ElementTypeDef &other) const {
-				return !(m_type < other.getType()) ;
-			}
-		protected:
-
-		private:
-			std::string m_type; // name of element type
-			ElementDim m_dim;
-			bool m_hasthickness;
-			int m_nb; // number of node 
-			int m_code; //integer to code element type
-		};
-
 
         enum class ElementType {ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_QUAD_THICK, ELT_TRI, ELT_TRI_THICK, ELT_BAR, ELT_UNDEFINED};
 
 
-		//ElementType getShellThickTypeFromN( const int& n);
+
+		
 
 		typedef std::vector< Id > ElemDef;
 		class Element : public MeshComponent< ElemDef>  {
@@ -72,23 +34,27 @@ namespace piper {
 				set( elemdef);
 			}
 			// ------------- interface --------------
-			//virtual void print() const;
 			virtual void convId( std::map<Id,Id>& map_id);
 
 			// ------------- utilities --------------
-			//ElemDef& getElement();
-			//const ElemDef& getElement() const;
-			//void set( const ElemDef def);
 			const ElementType& getType() const {return m_type;};
 			virtual void setType(const ElementType& type) {m_type=type;};
-			 
-			
+			static void setOrderForType( ElementType type, const VId& vorder) ;
+			void orderElement();
+
 		protected:
 			ElementType m_type;
-			//Id m_pid;
 
+		private:
+			struct Order {
+				Order(): hasOrder(false) {}
+				bool hasOrder;
+				std::vector< Id> order;
+			};
 
-
+			typedef std::map<ElementType, Order> ElmentOrderCont;
+			static ElmentOrderCont m_order;
+			static ElmentOrderCont createElmentOrder();
 		};
 
 

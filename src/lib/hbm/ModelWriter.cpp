@@ -101,54 +101,7 @@ namespace piper {
 			tinyxml2::XMLText* nidtext = vtudoc.NewText(  s.str().c_str());
 			dataArrayNid->InsertEndChild(nidtext);
 
-			// GroupNode
-			if (femodel->getNbGroupNode() > 0) {
-					tinyxml2::XMLElement* pointdataGnode = vtudoc.NewElement( "PointData" );
-					pointdataGnode->SetAttribute("Scalars","GroupNode");				
-					pieceElt->LinkEndChild( pointdataGnode );
 
-					ContGroupNodes::const_iterator itg;
-					for(itg=femodel->getGroupNodes().begin(); itg!=femodel->getGroupNodes().end(); ++itg) {
-						string gname=itg->second->getName() + "_" + to_string(itg->second->getId());
-						tinyxml2::XMLElement* dataArrayGNode = vtudoc.NewElement( "DataArray" );
-						dataArrayGNode->SetAttribute("Name",gname.c_str());
-						dataArrayGNode->SetAttribute("type","UInt32");
-						dataArrayGNode->SetAttribute("NumberOfComponents",1);
-						dataArrayGNode->SetAttribute("format","ascii");
-						pointdataGnode->LinkEndChild( dataArrayGNode );
-						//
-						s.str( string() );
-						s.clear();
-						for(SId::const_iterator itt=femodel->getGroupNodes().curDef( itg)->get().begin(); itt!=femodel->getGroupNodes().curDef( itg)->get().end(); ++itt)
-							s << *itt<< " ";
-						tinyxml2::XMLText* gnidtext = vtudoc.NewText(  s.str().c_str());
-						dataArrayGNode->InsertEndChild(gnidtext);
-					}
-			}
-				// Group of Group
-				if (femodel->getNbGroupGroups() > 0) {
-					tinyxml2::XMLElement* pointdataGG = vtudoc.NewElement( "PointData" );
-					pointdataGG->SetAttribute("Scalars","GroupGroup");				
-					pieceElt->LinkEndChild( pointdataGG );
-
-					ContGroupGroups::const_iterator itg;
-					for(itg=femodel->getGroupGroups().begin(); itg!=femodel->getGroupGroups().end(); ++itg) {
-						string gname=itg->second->getName() + "_" + to_string(itg->second->getId());
-						tinyxml2::XMLElement* dataArrayGG = vtudoc.NewElement( "DataArray" );
-						dataArrayGG->SetAttribute("Name",gname.c_str());
-						dataArrayGG->SetAttribute("type","UInt32");
-						dataArrayGG->SetAttribute("NumberOfComponents",1);
-						dataArrayGG->SetAttribute("format","ascii");
-						pointdataGG->LinkEndChild( dataArrayGG );
-						//
-						s.str( string() );
-						s.clear();
-						for(SId::const_iterator itt=femodel->getGroupGroups().curDef( itg)->get().begin(); itt!=femodel->getGroupGroups().curDef( itg)->get().end(); ++itt)
-							s << *itt<< " ";
-						tinyxml2::XMLText* GG = vtudoc.NewText(  s.str().c_str());
-						dataArrayGG->InsertEndChild(GG);
-					}
-				}
 			//
 			// Cells
 			//
@@ -193,12 +146,12 @@ namespace piper {
 					int nbnid=curelem->size();
 					celloffset.push_back(nbnid);
 					vector<int> order=linspace<int>(0, nbnid-1, nbnid);
-                    if (curelem->getType()==ElementType::ELT_QUAD || curelem->getType()==ElementType::ELT_QUAD_THICK) {
+					if (curelem->getType()==ElementType::ELT_QUAD || curelem->getType()==ElementType::ELT_QUAD_THICK) {
 						celltypes.push_back(VTK_Cell_Type::VTK_QUAD);
 						order.clear();
 						for (int n=0; n<nbnid; ++n) order.push_back(n);
 					}
-                    else if (curelem->getType()==ElementType::ELT_TRI || curelem->getType()==ElementType::ELT_TRI_THICK) {
+					else if (curelem->getType()==ElementType::ELT_TRI || curelem->getType()==ElementType::ELT_TRI_THICK) {
 						celltypes.push_back(VTK_Cell_Type::VTK_TRIANGLE);
 						order.clear();
 						for (int n=0; n<nbnid; ++n) order.push_back(n);
@@ -215,13 +168,14 @@ namespace piper {
 					vector<int> order=linspace<int>(0, nbnid-1, nbnid);
 					if (curelem->getType()==ElementType::ELT_HEXA) {
 						celltypes.push_back(VTK_Cell_Type::VTK_HEXAHEDRON);
-						order.clear();
+						//order.clear();
 						for (int n=0; n<nbnid; ++n) order.push_back(n);
 					}
 					else if (curelem->getType()==ElementType::ELT_PENTA) { // WEDGE in LSDyna and VTK are not consistent, Pamcrash??, Radioss?? TOFIX!!
 						celltypes.push_back(VTK_Cell_Type::VTK_WEDGE);
 						order.clear();
-						order.push_back(0);order.push_back(1);order.push_back(4);order.push_back(3);order.push_back(2);order.push_back(5);
+						for (int n=0; n<nbnid; ++n) order.push_back(n);
+						//order.push_back(0);order.push_back(1);order.push_back(4);order.push_back(3);order.push_back(2);order.push_back(5);
 					}
 					else if (curelem->getType()==ElementType::ELT_PYRA) {
 						celltypes.push_back(VTK_Cell_Type::VTK_PYRAMID);
@@ -285,81 +239,6 @@ namespace piper {
 				dataArrayEltNid->InsertEndChild(eidtext);
 
 
-				// Group Element1D
-				if (femodel->getNbGroupNode() > 0) {
-					tinyxml2::XMLElement* pointdataGE1D = vtudoc.NewElement( "CellData" );
-					pointdataGE1D->SetAttribute("Scalars","GroupElement1D");				
-					pieceElt->LinkEndChild( pointdataGE1D );
-
-					ContGroupElements1D::const_iterator itg;
-					for(itg=femodel->getGroupElements1D().begin(); itg!=femodel->getGroupElements1D().end(); ++itg) {
-						string gname=itg->second->getName() + "_" + to_string(itg->second->getId());
-						tinyxml2::XMLElement* dataArrayGE1D = vtudoc.NewElement( "DataArray" );
-						dataArrayGE1D->SetAttribute("Name",gname.c_str());
-						dataArrayGE1D->SetAttribute("type","UInt32");
-						dataArrayGE1D->SetAttribute("NumberOfComponents",1);
-						dataArrayGE1D->SetAttribute("format","ascii");
-						pointdataGE1D->LinkEndChild( dataArrayGE1D );
-						//
-						s.str( string() );
-						s.clear();
-						for(SId::const_iterator itt=femodel->getGroupElements1D().curDef( itg)->get().begin(); itt!=femodel->getGroupElements1D().curDef( itg)->get().end(); ++itt)
-							s << *itt<< " ";
-						tinyxml2::XMLText* ge1d = vtudoc.NewText(  s.str().c_str());
-						dataArrayGE1D->InsertEndChild(ge1d);
-					}
-				}
-
-				// Group Element2D
-				if (femodel->getNbGroupNode() > 0) {
-					tinyxml2::XMLElement* pointdataGE2D = vtudoc.NewElement( "CellData" );
-					pointdataGE2D->SetAttribute("Scalars","GroupElement2D");				
-					pieceElt->LinkEndChild( pointdataGE2D );
-
-					ContGroupElements2D::const_iterator itg;
-					for(itg=femodel->getGroupElements2D().begin(); itg!=femodel->getGroupElements2D().end(); ++itg) {
-						string gname=itg->second->getName() + "_" + to_string(itg->second->getId());
-						tinyxml2::XMLElement* dataArrayGE2D = vtudoc.NewElement( "DataArray" );
-						dataArrayGE2D->SetAttribute("Name",gname.c_str());
-						dataArrayGE2D->SetAttribute("type","UInt32");
-						dataArrayGE2D->SetAttribute("NumberOfComponents",1);
-						dataArrayGE2D->SetAttribute("format","ascii");
-						pointdataGE2D->LinkEndChild( dataArrayGE2D );
-						//
-						s.str( string() );
-						s.clear();
-						for(SId::const_iterator itt=femodel->getGroupElements2D().curDef( itg)->get().begin(); itt!=femodel->getGroupElements2D().curDef( itg)->get().end(); ++itt)
-							s << *itt<< " ";
-						tinyxml2::XMLText* GE2D = vtudoc.NewText(  s.str().c_str());
-						dataArrayGE2D->InsertEndChild(GE2D);
-					}
-				}
-
-
-				// Group Element3D
-				if (femodel->getNbGroupNode() > 0) {
-					tinyxml2::XMLElement* pointdataGE3D = vtudoc.NewElement( "CellData" );
-					pointdataGE3D->SetAttribute("Scalars","GroupElement3D");				
-					pieceElt->LinkEndChild( pointdataGE3D );
-
-					ContGroupElements3D::const_iterator itg;
-					for(itg=femodel->getGroupElements3D().begin(); itg!=femodel->getGroupElements3D().end(); ++itg) {
-						string gname=itg->second->getName() + "_" + to_string(itg->second->getId());
-						tinyxml2::XMLElement* dataArrayGE3D = vtudoc.NewElement( "DataArray" );
-						dataArrayGE3D->SetAttribute("Name",gname.c_str());
-						dataArrayGE3D->SetAttribute("type","UInt32");
-						dataArrayGE3D->SetAttribute("NumberOfComponents",1);
-						dataArrayGE3D->SetAttribute("format","ascii");
-						pointdataGE3D->LinkEndChild( dataArrayGE3D );
-						//
-						s.str( string() );
-						s.clear();
-						for(SId::const_iterator itt=femodel->getGroupElements3D().curDef( itg)->get().begin(); itt!=femodel->getGroupElements3D().curDef( itg)->get().end(); ++itt)
-							s << *itt<< " ";
-						tinyxml2::XMLText* GE3D = vtudoc.NewText(  s.str().c_str());
-						dataArrayGE3D->InsertEndChild(GE3D);
-					}
-				}
 
 			}
 			else {
@@ -425,10 +304,145 @@ namespace piper {
 				tinyxml2::XMLText* eidtext = vtudoc.NewText(  s.str().c_str());
 				dataArrayEltNid->InsertEndChild(eidtext);
 			}
+
+
+			// GroupNode
+			if (femodel->getNbGroupNode() > 0) {
+				ContGroupNodes::const_iterator itg;
+				for(itg=femodel->getGroupNodes().begin(); itg!=femodel->getGroupNodes().end(); ++itg) {
+					string gname=itg->second->getName() + "_GNode_" + to_string(itg->second->getId());
+					SId sid=itg->second->get();
+					writeGroupInPiece( vtudoc, VTKFileElt, gname, sid);
+				}
+			}
+			// Group of Group
+			if (femodel->getNbGroupGroups() > 0) {
+				ContGroupGroups::const_iterator itg;
+				for(itg=femodel->getGroupGroups().begin(); itg!=femodel->getGroupGroups().end(); ++itg) {
+					string gname=itg->second->getName() + "_GGroups_" + to_string(itg->second->getId());
+					SId sid=itg->second->get();
+					writeGroupInPiece( vtudoc, VTKFileElt, gname, sid);
+				}
+			}
+
+			// Group Element1D
+			if (femodel->getNbGroupNode() > 0) {
+				ContGroupElements1D::const_iterator itg;
+				for(itg=femodel->getGroupElements1D().begin(); itg!=femodel->getGroupElements1D().end(); ++itg) {
+					string gname=itg->second->getName() + "_GElement1D_" + to_string(itg->second->getId());
+					SId sid=itg->second->get();
+					writeGroupInPiece( vtudoc, VTKFileElt, gname, sid);
+				}
+			}
+
+			// Group Element2D
+			if (femodel->getNbGroupNode() > 0) {
+				ContGroupElements2D::const_iterator itg;
+				for(itg=femodel->getGroupElements2D().begin(); itg!=femodel->getGroupElements2D().end(); ++itg) {
+					string gname=itg->second->getName() + "_GElement2D_" + to_string(itg->second->getId());
+					SId sid=itg->second->get();
+					writeGroupInPiece( vtudoc, VTKFileElt, gname, sid);
+				}
+			}
+
+
+			// Group Element3D
+			if (femodel->getNbGroupNode() > 0) {
+				ContGroupElements3D::const_iterator itg;
+				for(itg=femodel->getGroupElements3D().begin(); itg!=femodel->getGroupElements3D().end(); ++itg) {
+					string gname=itg->second->getName() + "_GElement3D_" + to_string(itg->second->getId());
+					SId sid=itg->second->get();
+					writeGroupInPiece( vtudoc, VTKFileElt, gname, sid);
+				}
+			}
+
+
 			if (tinyxml2::XML_NO_ERROR  == vtudoc.SaveFile( filename.fullname().c_str() ))
 				return true;
 			else
 				return false;
+		}
+
+		void ModelWriter::writeGroupInPiece( tinyxml2::XMLDocument& vtudoc, tinyxml2::XMLElement* VTKFileElt, const std::string& name, SId& sid) {
+			tinyxml2::XMLText* sidtext;
+			tinyxml2::XMLElement* EmptycellElt;
+			tinyxml2::XMLElement* dataelt;
+			tinyxml2::XMLText* polyvertex1;
+			tinyxml2::XMLText* polyvertex2;
+			tinyxml2::XMLText* polyvertex3;
+			tinyxml2::XMLElement* pieceElt;
+			tinyxml2::XMLElement* dataArrayPoint;
+			stringstream s;
+			s.str( string() );
+
+			tinyxml2::XMLElement* gridElt = vtudoc.NewElement( "UnstructuredGrid" );
+			VTKFileElt->LinkEndChild( gridElt );
+
+
+			// Piece
+			int nb=sid.size();
+			pieceElt = vtudoc.NewElement( "Piece" );
+			pieceElt->SetAttribute("NumberOfPoints", nb);
+			pieceElt->SetAttribute("NumberOfCells", 1);
+			gridElt->LinkEndChild( pieceElt );
+
+			tinyxml2::XMLElement* pointElt = vtudoc.NewElement( "Points" );
+			pieceElt->LinkEndChild( pointElt );
+			dataArrayPoint = vtudoc.NewElement( "DataArray" );
+			// DataArray 			
+			dataArrayPoint->SetAttribute("Name",name.c_str());
+			dataArrayPoint->SetAttribute("type","UInt32");
+			dataArrayPoint->SetAttribute("NumberOfComponents",1);
+			dataArrayPoint->SetAttribute("format","ascii");
+			pointElt->LinkEndChild( dataArrayPoint );
+			s.str( string() );
+			s.clear();
+			s.setf(ios_base::scientific, ios_base::floatfield);
+			for(SId::const_iterator itt=sid.begin(); itt!=sid.end(); ++itt) s << *itt<< " ";
+			sidtext = vtudoc.NewText(  s.str().c_str());
+			dataArrayPoint->InsertEndChild(sidtext);
+			//
+			EmptycellElt = vtudoc.NewElement( "Cells" );
+			pieceElt->LinkEndChild( EmptycellElt );
+			dataelt = vtudoc.NewElement( "DataArray" );
+			dataelt->SetAttribute("type","Int32");
+			dataelt->SetAttribute("Name","connectivity");
+			dataelt->SetAttribute("format","ascii");
+			dataelt->SetAttribute("RangeMin",0);
+			dataelt->SetAttribute("RangeMax",nb-1);
+			EmptycellElt->LinkEndChild( dataelt );
+			s.str( string() );
+			s.clear();
+			for(size_t n=0; n<sid.size(); n++) s << n << " ";
+			polyvertex1 = vtudoc.NewText(  s.str().c_str());
+			dataelt->InsertEndChild(polyvertex1);
+			// offset cell
+			dataelt = vtudoc.NewElement( "DataArray" );
+			dataelt->SetAttribute("type","Int32");
+			dataelt->SetAttribute("Name","offsets");
+			dataelt->SetAttribute("format","ascii");
+            dataelt->SetAttribute("RangeMin", (int)sid.size()-1);
+            dataelt->SetAttribute("RangeMax", (int)sid.size()-1);
+			EmptycellElt->LinkEndChild( dataelt );
+			s.str( string() );
+			s.clear();
+			s << sid.size()-1 << " ";
+			polyvertex2 = vtudoc.NewText(s.str().c_str());
+			dataelt->InsertEndChild(polyvertex2 );
+			// cell type
+			dataelt = vtudoc.NewElement( "DataArray" );
+			dataelt->SetAttribute("type","UInt8");
+			dataelt->SetAttribute("Name","types");
+			dataelt->SetAttribute("format","ascii");
+			dataelt->SetAttribute("RangeMin", VTK_Cell_Type::VTK_POLY_VERTEX);
+			dataelt->SetAttribute("RangeMax", VTK_Cell_Type::VTK_POLY_VERTEX);
+			EmptycellElt->LinkEndChild( dataelt );
+			s.str( string() );
+			s.clear();
+			s << VTK_Cell_Type::VTK_POLY_VERTEX<< " ";
+			polyvertex3 = vtudoc.NewText(s.str().c_str());
+			dataelt->InsertEndChild(polyvertex3 );
+
 		}
 
 	}

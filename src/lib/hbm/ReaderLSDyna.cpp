@@ -208,13 +208,12 @@ namespace piper {
 		}
 
 		void ReaderLSDyna::read( Node* node) {
-			Id nid;
 			double x, y, z;
 			stringstream  ssline( m_line );
 			streamsize dig=9;
 			char cnid[9];
 			ssline.get( cnid, dig);
-			nid=atoi(cnid);
+			IdVendor nid(atoi(cnid));
 			//
 			streamsize digcoord=17;
 			char coord[17];
@@ -241,12 +240,11 @@ namespace piper {
 				group->setName( title);
 			}	
 			nextlineSkip();
-			Id sid;
 			stringstream  ssline( m_line );
 			streamsize dig=11;
 			char csid[11];
 			ssline.get( csid, dig);
-			sid=atoi(csid);
+			IdVendor sid(atoi(csid));
 			//ssline >> setw(10) >> sid;
 			set< Id> vid;
 			nextlineSkip();
@@ -307,28 +305,26 @@ namespace piper {
 
 
 		void ReaderLSDyna::read( Element3D* element) {
-			Id pid, eid, nid, nidf;
+			Id nid;
 			vector< Id> vid;
 			stringstream  ssline( m_line );
 
 			streamsize dig=9;
 			char ceid[9];
 			ssline.get( ceid, dig);
-			eid=atoi(ceid);
+			IdVendor eid(atoi(ceid));
 			//ssline.get();
 			char cpid[9];
 			ssline.get( cpid, dig);
-			pid=atoi(cpid);
+			IdVendor pid(atoi(cpid));
 			//ssline.get();
 			int nb_node_def = m_line.length()/8-2;
-			if (eid==11554884)
-				int a = 1;
 			streamsize dign=9;
 			char cnidf[9];
 			for (int n=0; n<nb_node_def; ++n) {
 				ssline.get( cnidf, dign);
-				nidf=atoi(cnidf);
-				if (nidf>0) {
+				if (atoi(cnidf)>0) {
+					IdVendor nidf(atoi(cnidf));
 					nid=IdGenerator<Node>::getIdfromIdFormat( Card::m_mapcardstring[CARD_ENUM::CARD_NODE], nidf);
 					vid.push_back( nid);
 				}
