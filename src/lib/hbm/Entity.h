@@ -34,6 +34,7 @@ public:
     SId groupElement1D;
     SId groupElement2D;
     SId groupElement3D;
+    SId groupGroup;
 
 private:
 
