@@ -44,8 +44,9 @@ namespace piper {
 			template<class T>
 			void catchParameterValueinLineSeparatorFormat( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const std::string& sep, const unsigned int& repeat, const unsigned int& offrepeat) {
 				//find separator in line
+                std::string ss_str = ss.str();
 				std::vector<std::string> tokens;
-				boost::split(tokens, ss.str(), boost::is_any_of(sep), boost::token_compress_on);
+                boost::split(tokens, ss_str, boost::is_any_of(sep), boost::token_compress_on);
 				//catch  just after the offset sperator
 				unsigned int n=0;
 				unsigned int curoff=offset;
