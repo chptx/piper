@@ -305,7 +305,7 @@ namespace piper {
 			T* Factory<T>::Create(const string& key) const
 			{
 				T* tmp=0;
-				std::map<string, T*>::const_iterator it=m_map.find(key);
+                typename std::map<string, T*>::const_iterator it=m_map.find(key);
 				if(it!=m_map.end())  {
 					tmp=((*it).second)->Clone();
 				}

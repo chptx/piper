@@ -12,7 +12,7 @@ namespace piper {
 
 			template<typename T>
 			void Var<T>::convertIdVendor( std::vector<IdVendor>& idv) const {
-				for(std::vector<T>::const_iterator it=m_var.begin(); it!=m_var.end(); ++it) {
+                for(typename std::vector<T>::const_iterator it=m_var.begin(); it!=m_var.end(); ++it) {
 					if (m_type==TypeVar::UIpos || m_type==TypeVar::C || m_type==TypeVar::UI ) {
 						IdVendor curidv( (*it));
 						idv.push_back( curidv);
@@ -173,13 +173,13 @@ namespace piper {
 
 			template<typename T>
 			void  apply_setName<T>::Apply( const Id id, const VarBase* vb, FEModel* femodel) {
-				std::string name =vb->get<string>(0); //get coord
+                std::string name =vb->get<std::string>(0); //get coord
 				femodel->get<T>( id)->setName( name);
 			}
 
 			template<typename T>
 			void  apply_setType<T>::Apply( const Id id, const VarBase* vb, FEModel* femodel) {
-				std::string type =vb->get<string>(0); //get coord
+                std::string type =vb->get<std::string>(0); //get coord
 				femodel->get<T>( id)->setType( type);
 			}
 
@@ -239,7 +239,7 @@ namespace piper {
 				}
 				else if (femodel->get<T>( id)->getType() == Frame::TypeFrame::VECT) {
 					// if origin is empty, thats mean the format authorize to not define an origin, set the origin to 0 0 0 coord
-					vector<Id> vid = vb->get<Id>( );
+                    std::vector<Id> vid = vb->get<Id>( );
 					if (vid.size()>0) {
 						Id idVendor = vb->get<Id>( 0);  //get node id  that  defines origin
 						Id idpiperadd;
