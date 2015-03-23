@@ -477,7 +477,7 @@ namespace piper {
 
 
 			void ParserInfo::nextlineSkip() {
-				getline_skipcomments(*stream, curline, formatinfo.commcar);
+                getline_skipcomments(*stream, curline, myFormatinfo.commcar);
 			}
 
 			bool ParserInfo::isRequestedkeyword() {
@@ -509,7 +509,7 @@ namespace piper {
 			bool ParserInfo::defineKwList() {
 				// get keyword to parser regarding option
 				keywordlist.clear();
-				keywordlist.insert( formatinfo.inckw);
+                keywordlist.insert( myFormatinfo.inckw);
 				if (option==OPTION::MESH_ONLY) {
 					keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentElement1D].begin(), meshcomp[MESHCOMP::componentElement1D].end()); 
@@ -538,24 +538,24 @@ namespace piper {
 			}
 
 			void formatInformation::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-				p->formatinfo.format=element->Attribute("format");
+                p->myFormatinfo.format=element->Attribute("format");
 				Term::parseXml( element, p);
 			}
 
 
 			void comment::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-				p->formatinfo.commcar=element->GetText();
+                p->myFormatinfo.commcar=element->GetText();
 				Term::parseXml( element,p);
 			}
 
 			void include::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-				p->formatinfo.inckw=element->GetText();
+                p->myFormatinfo.inckw=element->GetText();
 				Term::parseXml( element,p);
 			}
 
 
 			void separator::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-				p->formatinfo.separator=element->GetText();
+                p->myFormatinfo.separator=element->GetText();
 				Term::parseXml( element, p);
 			}
 
@@ -745,8 +745,8 @@ namespace piper {
 				if (m_sep !="none")
 					sep = m_sep;
 				else {
-					if (p->formatinfo.separator != "none")
-						sep = p->formatinfo.separator;
+                    if (p->myFormatinfo.separator != "none")
+                        sep = p->myFormatinfo.separator;
 					else if (m_length==0)
 						cerr << " Definition of separator is required to parse keyword :" << p->curkw << "  !" << endl;
 				}

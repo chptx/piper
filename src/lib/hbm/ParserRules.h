@@ -573,7 +573,7 @@ namespace piper {
 				//inc files
 				std::vector<std::string> incfiles;
 				// format info
-				formatinfo formatinfo;
+                formatinfo myFormatinfo;
 				// container de component Kw
 				MeshCompCont meshcomp;
 				//container for rule keyword and list of keyword to parse
