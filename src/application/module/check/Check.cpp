@@ -110,7 +110,7 @@ void Check::check()
         // Control points
         out << INFO << "ControlPoints: ";
 
-        Metadata::InteractionControlPointCont const& ctrlPts = Context::instance().model().metadata().interactionControlPoints();
+        Metadata::InteractionControlPointCont & ctrlPts = Context::instance().model().metadata().interactionControlPoints();
         for(auto it = ctrlPts.begin() ; it != ctrlPts.end() ; ++it) {
             out << "[id : "<<*it->second.getContrPtId().begin() <<", "<< QString(it->second.getControlPointRoleStr().c_str())  << ", "<<it->second.getPoint3dCont().size()<<" points, "<<it->second.getWeight().size()<<" weights], ";
         }

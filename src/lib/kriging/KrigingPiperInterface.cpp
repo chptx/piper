@@ -164,12 +164,12 @@ void KrigingPiperInterface::clearSystemMatrix()
 
 void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes)
 {
-    if(srcNodes.getSize()==0 || krigingDeformer==nullptr)
+    if(srcNodes.size()==0 || krigingDeformer==nullptr)
         throw std::exception("Error, srcNodes matrix is empty or compute was not performed");
 
     try{
-        srcMesh->resize(srcNodes.getSize(),3);
-        destMesh->resize(srcNodes.getSize(),3);
+        srcMesh->resize(srcNodes.size(),3);
+        destMesh->resize(srcNodes.size(),3);
     }
     catch(std::bad_alloc e)
     {
@@ -181,7 +181,7 @@ void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes
     int max_threads = omp_get_max_threads();
     std::vector<std::tuple<Nodes::const_iterator,Nodes::const_iterator,int> > chunks;
     chunks.reserve(max_threads); 
-    size_t chunk_size= srcNodes.getSize() / max_threads;
+    size_t chunk_size= srcNodes.size() / max_threads;
     auto cur_iter = srcNodes.begin();
     for(int i = 0; i < max_threads - 1; ++i)
     {
@@ -219,7 +219,7 @@ void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes
 #ifdef USE_OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
     chunks.clear();
     chunks.reserve(max_threads); 
-    chunk_size= outputNodes->getSize() / max_threads;
+    chunk_size= outputNodes->size() / max_threads;
     cur_iter = outputNodes->begin();
     for(int i = 0; i < max_threads - 1; ++i)
     {
@@ -269,7 +269,7 @@ double KrigingPiperInterface::getReprojectionRelativeError(){
 
 
 double KrigingPiperInterface::getRelativeError(Nodes& nodesToCompareWith){
-    if(destMesh->size() ==0 || nodesToCompareWith.getSize() != destMesh->size()/3)
+    if(destMesh->size() ==0 || nodesToCompareWith.size() != destMesh->size()/3)
         throw std::exception("Error, applyDeformation was not performed or meshes size do not match");
     Eigen::MatrixXd tmpMeshToCompareWith; 
     try{
@@ -285,7 +285,7 @@ double KrigingPiperInterface::getRelativeError(Nodes& nodesToCompareWith){
     int max_threads = omp_get_max_threads();
     std::vector<std::tuple<Nodes::const_iterator,Nodes::const_iterator,int> > chunks;
     chunks.reserve(max_threads); 
-    size_t chunk_size= nodesToCompareWith.getSize() / max_threads;
+    size_t chunk_size= nodesToCompareWith.size() / max_threads;
     auto cur_iter = nodesToCompareWith.begin();
     for(int i = 0; i < max_threads - 1; ++i)
     {

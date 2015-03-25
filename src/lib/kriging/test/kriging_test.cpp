@@ -42,17 +42,17 @@ TEST(applyDeformationKrigingSystem,Kriging_test){
     kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoints().at(0).getPoint3dCont(),hbm_ptr->metadata().interactionControlPoints().at(1).getPoint3dCont());
     kriging.compute();
     kriging.clearSystemMatrix();
-    kriging.applyDeformation(*hbm_ptr->fem().getNodes(),hbm_ptr->fem().getNodes());
+    kriging.applyDeformation(hbm_ptr->fem().getNodes(),&hbm_ptr->fem().getNodes());
 
     std::string tmp02 = "data/model_02.vtu";
     piper::hbm::FEModel m;
 	hbm_ptr->fem().writeModel(tmp02);
     m.readModel(tmp02);
-    EXPECT_GE(1e-6,kriging.getRelativeError(*m.getNodes()));
+    EXPECT_GE(1e-6,kriging.getRelativeError(m.getNodes()));
     piper::hbm::FEModel m2;
     std::string cmprModel = "data/model_01_transformed_linear_DK.vtu";
     m2.readModel(cmprModel);
-    EXPECT_GE(3e-3,kriging.getRelativeError(*m2.getNodes()));
+    EXPECT_GE(3e-3,kriging.getRelativeError(m2.getNodes()));
     m.clear();
     m2.clear();
 }
@@ -65,12 +65,12 @@ TEST(applyDeformationKrigingSystemWithDuplicatedCtrlPt,Kriging_test){
     kriging.setControlPoints(hbm.metadata().interactionControlPoints().at(0).getPoint3dCont(),hbm.metadata().interactionControlPoints().at(1).getPoint3dCont());
     kriging.compute(true,1e-04);
     kriging.clearSystemMatrix();
-    kriging.applyDeformation(*hbm.fem().getNodes(),hbm.fem().getNodes());
+    kriging.applyDeformation(hbm.fem().getNodes(),&hbm.fem().getNodes());
   
     piper::hbm::FEModel m2;
     std::string cmprModel = "data/model_01_transformed_linear_DK.vtu";
     m2.readModel(cmprModel);
-    EXPECT_GE(3e-3,kriging.getRelativeError(*m2.getNodes()));
+    EXPECT_GE(3e-3,kriging.getRelativeError(m2.getNodes()));
     m2.clear();
 }
 
