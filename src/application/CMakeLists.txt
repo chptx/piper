@@ -14,7 +14,7 @@ set(HEADER_FILES
     common/Context.h
     common/XMLValidationProcess.h
     module/check/Check.h
-	module/kriging/Kriging.h
+	module/Kriging/Kriging.h
 )
 
 set(SOURCE_FILES
@@ -23,13 +23,13 @@ set(SOURCE_FILES
     common/Context.cpp
     common/XMLValidationProcess.cpp
     module/check/Check.cpp
-    module/kriging/Kriging.cpp
+    module/Kriging/Kriging.cpp
 )
 
 set(QML_FILES
     qml/main.qml
     module/check/Check.qml
-    module/kriging/Kriging.qml
+    module/Kriging/Kriging.qml
 )
 
 set(QRC_FILES

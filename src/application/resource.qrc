@@ -4,6 +4,6 @@
         <file>module/check/Check.qml</file>
         <file>icon/document-open.png</file>
         <file>icon/document-save.png</file>
-        <file>module/kriging/Kriging.qml</file>
+        <file>module/Kriging/Kriging.qml</file>
     </qresource>
 </RCC>
