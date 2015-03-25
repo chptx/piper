@@ -14,8 +14,7 @@ void GenericControlPoint::parseXml(tinyxml2::XMLElement* element)
     doParseXml(element);
 
     if(element && element->Attribute("id")){
-        controlPointId.clear();
-        controlPointId.insert(atoi(element->Attribute("id")));
+        reSetControlPtId(atoi(element->Attribute("id")));
     }
 
     parsePoint3d(this->point3dCont, element->FirstChildElement("point3d"));
@@ -45,6 +44,11 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
         serializeIds(xmlNodeIds, this->nodeIdCont);
         element->InsertEndChild(xmlNodeIds);
     }
+}
+
+void GenericControlPoint::reSetControlPtId(Id id){
+    controlPointId.clear();
+    controlPointId.insert(id);
 }
 
 bool GenericControlPoint::id(Id& i_id){
@@ -198,6 +202,11 @@ bool InteractionControlPoint::getControlPointRoleString(std::string& iControlPoi
     }
 }
 
+
+void InteractionControlPoint::setControlPointRole(ControlPointRole iControlPointRole){
+    ctrlPtRole=iControlPointRole;
+}
+
 void InteractionControlPoint::setControlPointRole(const char* role){
     if(!role){
         ctrlPtRole=CONTROLPOINT_ROLENOTSET;
@@ -215,6 +224,13 @@ void InteractionControlPoint::setControlPointRole(const char* role){
 }
 
 std::vector<double> const& InteractionControlPoint::getWeight() const{
+    return weightCont;
+}
+
+std::vector<Nodecoord> & InteractionControlPoint::getPoint3dCont(){
+       return point3dCont;
+}
+std::vector<double> & InteractionControlPoint::getWeight() {
     return weightCont;
 }
 

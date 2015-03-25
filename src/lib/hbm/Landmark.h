@@ -27,10 +27,12 @@ public:
     void parseXml(tinyxml2::XMLElement* element);
     void serializeXml(tinyxml2::XMLElement* element) const;
 
+    
     bool id(Id& i_id);
     std::vector<Nodecoord> const& getPoint3dCont() const; 
     //getNodeId //TODO
     IdCont const& getContrPtId() const;
+    void reSetControlPtId(Id id);
 
 private:
     virtual void doParseXml(tinyxml2::XMLElement* element)=0;
@@ -76,6 +78,11 @@ public :
 
     std::vector<double> const& getWeight() const;
     std::string getControlPointRoleStr() const;
+
+    void setControlPointRole(ControlPointRole iControlPointRole);
+
+     std::vector<Nodecoord> & getPoint3dCont() ; 
+     std::vector<double> & getWeight() ;
 
 private :
     virtual void doParseXml(tinyxml2::XMLElement* element);

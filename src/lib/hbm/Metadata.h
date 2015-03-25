@@ -67,7 +67,7 @@ public:
     bool addLandmark(Landmark const& landmark);
 
     //getControlPoint  //TODO
-    InteractionControlPointCont const& interactionControlPoints() const;
+    InteractionControlPointCont & interactionControlPoints();
     InteractionControlPoint& getInteractionControlPoint(const Id id);
 
     EntityCont const& entities() {return m_entities;}

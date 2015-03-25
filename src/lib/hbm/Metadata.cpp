@@ -129,7 +129,7 @@ Landmark& Metadata::landmark(std::string const& name)
     return m_landmarks.at(name);
 }
 
-Metadata::InteractionControlPointCont const& Metadata::interactionControlPoints() const
+Metadata::InteractionControlPointCont & Metadata::interactionControlPoints()
 {
     return m_controlPoints;
 }
