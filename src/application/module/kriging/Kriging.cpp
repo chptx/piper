@@ -65,15 +65,25 @@ void Kriging::kriging()
     HumanBodyModel& hbmref=Context::instance().model();
     Metadata::InteractionControlPointCont const & ctrlPtCont = hbmref.metadata().interactionControlPoints();
     
-    if(hbmref.fem().getNbNode()==0 || ctrlPtCont.size()<2 || ctrlPtCont.at(0).getPoint3dCont().size()==0 || ctrlPtCont.at(0).getPoint3dCont().size() != ctrlPtCont.at(1).getPoint3dCont().size()){
+    InteractionControlPoint const * ctrlPtSrc;
+    InteractionControlPoint const * ctrlPtTarget;
+    std::vector<double> const* ctrlPtWeight=nullptr;
+    auto itFirstCtrlPt = ctrlPtCont.begin();
+    auto itSecondCtrlPt = ctrlPtCont.begin();
+    itSecondCtrlPt++;
+    if(hbmref.fem().getNbNode()==0 ||  itFirstCtrlPt==ctrlPtCont.end() || itSecondCtrlPt==ctrlPtCont.end() || (*itFirstCtrlPt).second.getPoint3dCont().size()==0 || (*itFirstCtrlPt).second.getPoint3dCont().size() != (*itSecondCtrlPt).second.getPoint3dCont().size()){
         out << FAILED << "The model provided does not contain either nodes or ControlPoints, or the number of source and target controlpoints do not match."<<endl;
         emit infoChanged();
         return;
     }
     
-    if(ctrlPtCont.at(0).getControlPointRole()==InteractionControlPoint::CONTROLPOINT_SOURCE && ctrlPtCont.at(1).getControlPointRole()==InteractionControlPoint::CONTROLPOINT_TARGET){
+    if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::CONTROLPOINT_SOURCE && (*itSecondCtrlPt).second.getControlPointRole()==InteractionControlPoint::CONTROLPOINT_TARGET){
+        ctrlPtSrc=&(*itFirstCtrlPt).second;
+        ctrlPtTarget=&(*itSecondCtrlPt).second;
     }
-    else if(ctrlPtCont.at(0).getControlPointRole()==InteractionControlPoint::CONTROLPOINT_TARGET && ctrlPtCont.at(1).getControlPointRole()==InteractionControlPoint::CONTROLPOINT_SOURCE){
+    else if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::CONTROLPOINT_TARGET && (*itSecondCtrlPt).second.getControlPointRole()==InteractionControlPoint::CONTROLPOINT_SOURCE){
+        ctrlPtSrc=&(*itSecondCtrlPt).second;
+        ctrlPtTarget=&(*itFirstCtrlPt).second;
     }
     else{
         out << FAILED << "The model provided does not properly specify source and target controlpoints sets."<<endl;
@@ -83,17 +93,44 @@ void Kriging::kriging()
 
     out << SUCCESS << "Loaded model and control points."<<endl;
     emit infoChanged();
+    
+    if (ctrlPtSrc->getWeight().size()>0 || ctrlPtTarget->getWeight().size()>0){
+        if(ctrlPtTarget->getWeight().size()==0)
+            ctrlPtWeight=&ctrlPtSrc->getWeight();
+        else if (ctrlPtSrc->getWeight().size()==0)
+            ctrlPtWeight=&ctrlPtTarget->getWeight();
+        else {
+            ctrlPtWeight=nullptr;
+            out << FAILED << "Ignoring weights because both source and target control points are defining weights. Please define only one set of weights."<<endl;
+            emit infoChanged();
+        }
+    }
+
+    if(ctrlPtWeight != nullptr)
+        if(ctrlPtWeight->size() != ctrlPtSrc->getPoint3dCont().size())
+        {
+            out << FAILED << "Ignoring weights because size mismatch with control points."<<endl;
+            emit infoChanged();
+        }
 
     try{
     KrigingPiperInterface kriging;
-    out << INFO << "Preparing system matrices for " <<hbmref.metadata().interactionControlPoints().at(0).getPoint3dCont().size()<<" controlpoints."<<endl;
-    kriging.setControlPoints(hbmref.metadata().interactionControlPoints().at(0).getPoint3dCont(),hbmref.metadata().interactionControlPoints().at(1).getPoint3dCont());
+    out << INFO << "Preparing system matrices for " <<ctrlPtSrc->getPoint3dCont().size()<<" controlpoints";
+    if(ctrlPtWeight!=nullptr){
+        out << " and " <<ctrlPtWeight->size()<<" weights."<<endl;
+        kriging.setControlPoints(ctrlPtSrc->getPoint3dCont(),ctrlPtTarget->getPoint3dCont(),*ctrlPtWeight);
+    }
+    else{
+        out << "."<<endl;
+        kriging.setControlPoints(ctrlPtSrc->getPoint3dCont(),ctrlPtTarget->getPoint3dCont());
+    }
     out << SUCCESS << "Prepared system matrices."<<endl;
     emit infoChanged();
     kriging.compute();
     out << SUCCESS << "Computed Kriging sytem."<<endl;
     out << INFO << "Applying deformation to "<<hbmref.fem().getNodes()->getSize()<<" nodes."<<endl;
     emit infoChanged();
+    kriging.clearSystemMatrix();
     kriging.applyDeformation(*hbmref.fem().getNodes(),hbmref.fem().getNodes());
     out << SUCCESS << "Applied deformation to "<<hbmref.fem().getNodes()->getSize()<<" nodes."<<endl;
     emit infoChanged();

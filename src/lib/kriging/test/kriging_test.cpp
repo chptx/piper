@@ -25,9 +25,9 @@ TEST(testModelDataForKriging,Kriging_test){
 }
 
 TEST(testKrigingRandomData,Kriging_test) {
-    KrigingPiperInterface kriging;
-    kriging.testWithRandomValues(10,3);
-    EXPECT_GE(4e-14,kriging.getReprojectionRelativeError());
+        KrigingPiperInterface kriging;
+        kriging.testWithRandomValues(10,3);
+        EXPECT_GE(4e-14,kriging.getReprojectionRelativeError());
  }
 
 TEST(solveKrigingSystem,Kriging_test){
@@ -41,6 +41,7 @@ TEST(applyDeformationKrigingSystem,Kriging_test){
     KrigingPiperInterface kriging;
     kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoints().at(0).getPoint3dCont(),hbm_ptr->metadata().interactionControlPoints().at(1).getPoint3dCont());
     kriging.compute();
+    kriging.clearSystemMatrix();
     kriging.applyDeformation(*hbm_ptr->fem().getNodes(),hbm_ptr->fem().getNodes());
 
     std::string tmp02 = "data/model_02.vtu";
@@ -55,6 +56,25 @@ TEST(applyDeformationKrigingSystem,Kriging_test){
     m.clear();
     m2.clear();
 }
+
+TEST(applyDeformationKrigingSystemWithDuplicatedCtrlPt,Kriging_test){
+    std::string modelFile="data/model_01-withCtrlPtDuplication.xml";
+    HumanBodyModel hbm(modelFile);
+ 
+    KrigingPiperInterface kriging;
+    kriging.setControlPoints(hbm.metadata().interactionControlPoints().at(0).getPoint3dCont(),hbm.metadata().interactionControlPoints().at(1).getPoint3dCont());
+    kriging.compute(true,1e-04);
+    kriging.clearSystemMatrix();
+    kriging.applyDeformation(*hbm.fem().getNodes(),hbm.fem().getNodes());
+  
+    piper::hbm::FEModel m2;
+    std::string cmprModel = "data/model_01_transformed_linear_DK.vtu";
+    m2.readModel(cmprModel);
+    EXPECT_GE(3e-3,kriging.getRelativeError(*m2.getNodes()));
+    m2.clear();
+}
+
+
 
 int main(int argc, char **argv) {
   std::string modelFile="data/model_01.xml";

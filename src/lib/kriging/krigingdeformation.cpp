@@ -2,12 +2,26 @@
 #include <iostream>
 #include <exception>
 
+#ifdef WIN32
+#ifndef __func__
+#define __func__ __FUNCTION__
+#endif
+#endif
+
 
 KrigingDeformation::KrigingDeformation(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd> destCtrlPt)
     :_srcCtrlPt(srcCtrlPt),_destCtrlPt(destCtrlPt),_initState(notInit),_solverState(notSolved),_kernelType(euclidian), _solverType(partialPivLU),
     _systemMat(NULL),_solutionMat(NULL)
 {
+    _ctrlPtWeightArray=std::make_shared<ArrayXd>(ArrayXd::Zero(_srcCtrlPt->rows()));
     InitCtrlPt();
+}
+
+KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, std::shared_ptr< ArrayXd > ctrlPtWeight)
+    :_srcCtrlPt(srcCtrlPt),_destCtrlPt(destCtrlPt),_ctrlPtWeightArray(ctrlPtWeight),_initState(notInit),_solverState(notSolved),_kernelType(euclidian), _solverType(partialPivLU),
+    _systemMat(NULL),_solutionMat(NULL)
+{
+        InitCtrlPt();
 }
 
 bool KrigingDeformation::FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt)
@@ -21,11 +35,15 @@ bool KrigingDeformation::FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCt
     return FillSystemMatrixDense();
 }
 
-bool KrigingDeformation::FillSystemMatrixDense()
+bool KrigingDeformation::FillSystemMatrixDense(bool autoRemoveCtrlPtDuplicates, double minDuplicationDist)
 {
     if(_initState < ctrlPtInit)
         return false;
     if(!InitSystem())
+        return false;
+    if(!verifyCtrlPtAreDistinct(minDuplicationDist))
+        return false;
+    if(!autoRemoveIdenticalCtrlPt(autoRemoveCtrlPtDuplicates))
         return false;
     if(!ComputeCorrelationMatrix())
         return false;
@@ -45,7 +63,7 @@ bool KrigingDeformation::InitSystem()
         catch(std::bad_alloc e)
         {
          // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-            throw std::runtime_error("Bad Alloc creating _systDestCtrlPt in ");
+            throw std::exception("Bad Alloc creating _systDestCtrlPt in ");
         }
 
         try{
@@ -56,7 +74,7 @@ bool KrigingDeformation::InitSystem()
         catch(std::bad_alloc e)
         {
          // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-            throw std::runtime_error("Bad Alloc creating _solutionMat in ");
+            throw std::exception("Bad Alloc creating _solutionMat in ");
         }
 
         try{
@@ -68,7 +86,7 @@ bool KrigingDeformation::InitSystem()
         catch(std::bad_alloc e)
         {
          // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-            throw std::runtime_error("Bad Alloc creating _systemMat in ");
+            throw std::exception("Bad Alloc creating _systemMat in ");
         }
         _systDestCtrlPt.topRows(_nbCtrlPt) = *_destCtrlPt;
         _systDestCtrlPt.bottomRows(_nbHomogeneousDim) = MatrixXd::Zero(_nbHomogeneousDim,_nbDim);
@@ -81,17 +99,156 @@ bool KrigingDeformation::InitSystem()
 bool KrigingDeformation::InitCtrlPt()
 {
     if(_srcCtrlPt->rows() == _destCtrlPt->rows() && _srcCtrlPt->cols() == _destCtrlPt->cols() ){
-    _nbCtrlPt = _srcCtrlPt->rows();
-    _nbDim = _srcCtrlPt->cols();
-    _nbHomogeneousDim = _nbDim + 1;
-    _initState = ctrlPtInit;
-    _solverState = notSolved;
-    return true;
+        _nbCtrlPt = _srcCtrlPt->rows();
+        _nbDim = _srcCtrlPt->cols();
+        _nbHomogeneousDim = _nbDim + 1;
+        _initState = ctrlPtInit;
+        _solverState = notSolved;
+        if(_ctrlPtWeightArray->size() != _nbCtrlPt)
+            *_ctrlPtWeightArray = ArrayXd::Zero(_nbCtrlPt);
+        return true;
+        }
+        else {
+            _initState = notInit;
+            return false;
+        }
+}
+
+bool KrigingDeformation::verifyCtrlPtAreDistinct(double minDist){
+    
+      if(_initState<systemInit)
+        return false;
+
+      _initState=ctrlPtCleanedInit; //hack to compute euclidian dist matrix only once and use it both to check duplication and as correlation mat  
+      if(!ComputeEuclidianDistCorrelationMatrix())
+            return false;
+      
+    _identicalCtrlPtId.clear();
+
+#ifdef USE_OPENMP
+    std::vector<std::vector<unsigned int> > identicalCtrlPtIdChunks;
+    identicalCtrlPtIdChunks.resize(omp_get_max_threads());
+    #pragma omp parallel
+    {
+    #pragma omp for nowait schedule(dynamic)
+    for(int i=0;i<_nbCtrlPt;i++){
+        for(int j=i+1;j<_nbCtrlPt;j++){
+            if((*_systemMat)(i,j)<=minDist)
+                identicalCtrlPtIdChunks.at(omp_get_thread_num()).push_back(i);
+        }
+	}
     }
-    else {
-        _initState = notInit;
+    for(int i=0;i<identicalCtrlPtIdChunks.size();i++){
+        if(identicalCtrlPtIdChunks.size()>0)
+            _identicalCtrlPtId.insert(identicalCtrlPtIdChunks.at(i).begin(),identicalCtrlPtIdChunks.at(i).end());
+    }
+#else
+     for(int i=0;i<_nbCtrlPt;i++){
+        for(int j=i+1;j<_nbCtrlPt;j++){
+            if((*_systemMat)(i,j)<=minDist)
+                _identicalCtrlPtId.insert(i);
+        }
+	}
+#endif
+
+      if(_kernelType!=euclidian)
+        _initState=ctrlPtVerifInit;
+
+     return true;//_identicalCtrlPtId.empty();
+}
+
+bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplication){
+    if(_initState<ctrlPtVerifInit)
+        return false;
+    if(_identicalCtrlPtId.empty()){
+         if(_kernelType!=euclidian)
+            _initState=ctrlPtCleanedInit;
+        return true;
+    }
+
+    if(!autoRemoveCtrlPtDuplication){
+        std::string msg("Error, the Source Control-Point set provided contains one or more duplication. Remove duplication or use autoRemoveCtrlPtDuplication option. "+std::string(__func__)+" in "+std::string(__FILE__)); 
+        throw std::exception(msg.c_str());
         return false;
     }
+
+
+    std::shared_ptr<MatrixXd> newCtrlPtSrc=std::make_shared<MatrixXd>();
+    std::shared_ptr<MatrixXd> newCtrlPtDest=std::make_shared<MatrixXd>();
+    std::shared_ptr<ArrayXd> newWeights=std::make_shared<ArrayXd>();
+    std::shared_ptr<MatrixXd> newSystemMat=std::make_shared<MatrixXd>();
+
+    try{
+         newCtrlPtSrc->resize(_nbCtrlPt-_identicalCtrlPtId.size(),_nbDim);
+         newCtrlPtDest->resize(_nbCtrlPt-_identicalCtrlPtId.size(),_nbDim);
+         newWeights->resize(_nbCtrlPt-_identicalCtrlPtId.size());
+          if(_kernelType==euclidian)
+            newSystemMat->resize(_nbCtrlPt-_identicalCtrlPtId.size()+_nbHomogeneousDim,_nbCtrlPt-_identicalCtrlPtId.size()+_nbHomogeneousDim);
+    }
+    catch(std::bad_alloc e)
+    {
+        // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
+        throw std::exception("Bad Alloc creating matrices in ");
+    }
+
+    unsigned int new_lastIt=0, nbElem=0, lastIt=0;
+    auto curIt=_identicalCtrlPtId.begin();
+    std::vector<int> lastItVec,nbElemVec,new_lastItVec;
+    for(;curIt!=_identicalCtrlPtId.end();++curIt){
+        nbElem = (*curIt)-lastIt;
+        if(lastIt<_nbCtrlPt && nbElem>0){
+            newCtrlPtSrc->middleRows(new_lastIt,nbElem).noalias() = _srcCtrlPt->middleRows(lastIt,nbElem);
+            newCtrlPtDest->middleRows(new_lastIt,nbElem).noalias() = _destCtrlPt->middleRows(lastIt,nbElem);
+            newWeights->middleRows(new_lastIt,nbElem) = _ctrlPtWeightArray->middleRows(lastIt,nbElem);
+            if(_kernelType==euclidian){
+                newSystemMat->block(new_lastIt,new_lastIt,nbElem,nbElem).noalias() = _systemMat->block(lastIt,lastIt,nbElem,nbElem);
+                for(int i=0;i<lastItVec.size();i++){
+                    newSystemMat->block(new_lastItVec[i], new_lastIt ,nbElemVec[i],nbElem).noalias() = _systemMat->block(lastItVec[i],lastIt,nbElemVec[i],nbElem);
+                    newSystemMat->block(new_lastIt,new_lastItVec[i] ,nbElem,nbElemVec[i]).noalias() = _systemMat->block(lastIt,lastItVec[i],nbElem,nbElemVec[i]);
+                }
+            }
+
+            lastItVec.push_back(lastIt);
+            nbElemVec.push_back(nbElem);
+            new_lastItVec.push_back(new_lastIt);
+        }
+
+        new_lastIt+=nbElem;
+        lastIt=(*curIt)+1;
+    }
+
+    if(lastIt<_nbCtrlPt){
+        newCtrlPtSrc->bottomRows(_nbCtrlPt-lastIt).noalias()  =_srcCtrlPt->bottomRows(_nbCtrlPt-lastIt);
+        newCtrlPtDest->bottomRows(_nbCtrlPt-lastIt).noalias()  = _destCtrlPt->bottomRows(_nbCtrlPt-lastIt);
+        newWeights->bottomRows(_nbCtrlPt-lastIt) = _ctrlPtWeightArray->bottomRows(_nbCtrlPt-lastIt);
+        if(_kernelType==euclidian){
+            newSystemMat->bottomRightCorner(_nbCtrlPt-lastIt+_nbHomogeneousDim,_nbCtrlPt-lastIt+_nbHomogeneousDim).noalias() =_systemMat->bottomRightCorner(_nbCtrlPt-lastIt+_nbHomogeneousDim,_nbCtrlPt-lastIt+_nbHomogeneousDim);
+             for(int i=0;i<lastItVec.size();i++){
+                    newSystemMat->block(new_lastItVec[i], new_lastIt ,nbElemVec[i],_nbCtrlPt-lastIt+_nbHomogeneousDim).noalias()  = _systemMat->block(lastItVec[i],lastIt,nbElemVec[i],_nbCtrlPt-lastIt+_nbHomogeneousDim);
+                    newSystemMat->block(new_lastIt,new_lastItVec[i] ,_nbCtrlPt-lastIt+_nbHomogeneousDim,nbElemVec[i]).noalias()  = _systemMat->block(lastIt,lastItVec[i],_nbCtrlPt-lastIt+_nbHomogeneousDim,nbElemVec[i]);
+                }
+        }
+    }
+    
+    _nbCtrlPt-=_identicalCtrlPtId.size();
+
+    _srcCtrlPt=newCtrlPtSrc;
+    _destCtrlPt=newCtrlPtDest;
+    _ctrlPtWeightArray=newWeights;
+
+    _systDestCtrlPt.resize(_nbCtrlPt+_nbHomogeneousDim,_nbDim);
+    _systDestCtrlPt.topRows(_nbCtrlPt) = *_destCtrlPt;
+    _systDestCtrlPt.bottomRows(_nbHomogeneousDim) = MatrixXd::Zero(_nbHomogeneousDim,_nbDim);
+
+    if(_kernelType==euclidian)
+    {
+         _systemMat->resize(_nbCtrlPt+_nbHomogeneousDim,_nbCtrlPt+_nbHomogeneousDim);
+         _systemMat=newSystemMat;
+    }  
+ 
+    if(_kernelType!=euclidian)
+        _initState=InitState::ctrlPtCleanedInit;
+    return true;
 }
 
 
@@ -108,10 +265,10 @@ bool KrigingDeformation::ComputeCorrelationMatrix(){
 
     
 bool KrigingDeformation::ComputeEuclidianDistCorrelationMatrix(){ //TODOThomas : changer ce nom et extraire seulement le kernel de calcul de distance ? a voir si tous les calculs de distance rentrent dans le cadre d'un kernel s'appliquant sur les meme donnees
-    if(_initState<systemInit)
+    if(_initState<ctrlPtCleanedInit)
         return false;
 
-    if(_initState==systemInit){
+    if(_initState==ctrlPtCleanedInit){
         double dist;
         MatrixXd coordTemp(1,_nbDim); //Beware to use row vector
    /*     std::vector<double> distV;
@@ -150,7 +307,7 @@ bool KrigingDeformation::ComputeEuclidianDistCorrelationMatrix(){ //TODOThomas :
             }
 	    }
         
-	   _systemMat->topLeftCorner(_nbCtrlPt,_nbCtrlPt).diagonal()=ArrayXd::Zero(_nbCtrlPt); //TODOThomasD : verifier si besoin si c'est sur que matrice non initialisee par le resize ou autre => potentiellement c'est le nugget qui vient s'y loger
+        _systemMat->topLeftCorner(_nbCtrlPt,_nbCtrlPt).diagonal()=*_ctrlPtWeightArray; 
        _initState=correlationInit;
     }
     return true;
@@ -217,7 +374,7 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMes
     catch(std::bad_alloc e)
     {
      // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-        throw std::runtime_error("Bad Alloc preparing matTemp in ");
+        throw std::exception("Bad Alloc preparing matTemp in ");
     }
 
     MatrixXd matTemp;
@@ -246,7 +403,8 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > meshIO
 
 void KrigingDeformation::ClearSystemMatrix(){
     _systemMat->resize(0,0);
-    _initState=InitState::ctrlPtInit;
+    if(_initState>=InitState::ctrlPtInit)
+        _initState=InitState::ctrlPtInit;
     if(_solverState == systemSolved)
         _solverState=systemCleared;
 }
@@ -254,8 +412,8 @@ void KrigingDeformation::ClearSystemMatrix(){
 
 void KrigingDeformation::SetKernelType(KernelType kernelType){
     _kernelType=kernelType;
-    if(_initState>=systemInit)
-        _initState=ctrlPtInit;
+    if(_initState>=ctrlPtCleanedInit)
+        _initState=ctrlPtCleanedInit;
 }
 
 KrigingDeformation::KernelType KrigingDeformation::GetKernelType(){
@@ -276,4 +434,41 @@ return  _systemMat;
 
 std::shared_ptr<const MatrixXd> KrigingDeformation::GetSolutionMatrix(){
     return _solutionMat;
+}
+
+void KrigingDeformation::setCtrlPtWeight(std::shared_ptr<ArrayXd> ctrlPtWeight){
+    _ctrlPtWeightArray=ctrlPtWeight;
+
+    if(_initState>=ctrlPtInit && _initState<InitState::ctrlPtVerifInit && _ctrlPtWeightArray->size()!=_nbCtrlPt)
+        *_ctrlPtWeightArray = ArrayXd::Zero(_nbCtrlPt);
+
+    if(_initState>=ctrlPtCleanedInit && !_identicalCtrlPtId.empty() && ctrlPtWeight->size()!=_nbCtrlPt){
+        ArrayXd* newWeights=new ArrayXd();
+        newWeights->resize(_nbCtrlPt);
+
+        unsigned int new_lastIt=0, nbElem=0, lastIt=0;
+        auto curIt=_identicalCtrlPtId.begin();
+        for(;curIt!=_identicalCtrlPtId.end();++curIt){
+            nbElem = (*curIt)-lastIt;
+            if(lastIt<_ctrlPtWeightArray->size() && nbElem>0){
+                newWeights->middleRows(new_lastIt,nbElem) = _ctrlPtWeightArray->middleRows(lastIt,nbElem);
+            }
+            new_lastIt+=nbElem;
+            lastIt=(*curIt)+1;
+        }
+
+        if(lastIt<_ctrlPtWeightArray->size()){
+            newWeights->bottomRows(_ctrlPtWeightArray->size()-lastIt) = _ctrlPtWeightArray->bottomRows(_ctrlPtWeightArray->size()-lastIt);
+        }
+        _ctrlPtWeightArray.reset(newWeights);
+    }
+
+    if(_initState>=correlationInit){
+        _systemMat->topLeftCorner(_nbCtrlPt,_nbCtrlPt).diagonal()=*_ctrlPtWeightArray; 
+        _solverState=notSolved;
+    }
+}
+
+std::shared_ptr<const ArrayXd> KrigingDeformation::getCtrlPtWeight(){
+    return _ctrlPtWeightArray;
 }

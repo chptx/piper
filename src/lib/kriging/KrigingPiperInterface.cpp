@@ -16,10 +16,11 @@
 
 KrigingPiperInterface::KrigingPiperInterface():krigingDeformer(nullptr)
 {
-    srcCtrlPt = std::make_shared<Matrix<double,Dynamic,Dynamic,ColMajor> >();
+    srcCtrlPt = std::make_shared<MatrixXd>();//<double,Dynamic,Dynamic,ColMajor> >();
     destCtrlPt = std::make_shared<MatrixXd>();
     srcMesh = std::make_shared<MatrixXd>();
     destMesh = std::make_shared<MatrixXd>();
+    ctrlPtWeight = std::make_shared<ArrayXd>();
 }
 
 KrigingPiperInterface::~KrigingPiperInterface()
@@ -28,6 +29,7 @@ KrigingPiperInterface::~KrigingPiperInterface()
     destCtrlPt->resize(0,0);
     srcMesh->resize(0,0);
     destMesh->resize(0,0); 
+    ctrlPtWeight->resize(0);
 }
 
 void KrigingPiperInterface::testWithRandomValues(int nbCtrlPt, int nbDim)
@@ -43,54 +45,95 @@ void KrigingPiperInterface::testWithRandomValues(int nbCtrlPt, int nbDim)
     catch(std::bad_alloc e)
     {
         std::string msg("Bad Alloc creating srcCtrlPt / destCtrlPt / srcMesh in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
-        throw std::runtime_error(msg.c_str());
+        throw std::exception(msg.c_str());
     }
     compute();
 }
 
-void KrigingPiperInterface::setControlPoints(std::vector<Nodecoord> const& piperSrcCtrlPt, std::vector<Nodecoord> const& piperTargetCtrlPt)
+void KrigingPiperInterface::setControlPoints(std::vector<Nodecoord> const& piperSrcCtrlPt, std::vector<Nodecoord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight)
 {
     try{
         if(piperSrcCtrlPt.size()!=0 && piperTargetCtrlPt.size()!=0 ){
             srcCtrlPt->resize(piperSrcCtrlPt.size(),3);
             destCtrlPt->resize(piperTargetCtrlPt.size(),3);
+            if(piperCtrlPtWeight.size()!=0)
+                ctrlPtWeight->resize(piperCtrlPtWeight.size());
 
             #pragma omp parallel
-            #pragma omp for schedule(dynamic)
-            for(int i = 0 ; i < piperSrcCtrlPt.size() ; ++i){
-                (*srcCtrlPt)(i,0) = piperSrcCtrlPt[i].getX();
-                (*srcCtrlPt)(i,1) = piperSrcCtrlPt[i].getY();
-                (*srcCtrlPt)(i,2) = piperSrcCtrlPt[i].getZ();
+            {
+                #pragma omp for schedule(dynamic)
+                for(int i = 0 ; i < piperSrcCtrlPt.size() ; ++i){
+                    (*srcCtrlPt)(i,0) = piperSrcCtrlPt[i].getX();
+                    (*srcCtrlPt)(i,1) = piperSrcCtrlPt[i].getY();
+                    (*srcCtrlPt)(i,2) = piperSrcCtrlPt[i].getZ();
+                }
+                #pragma omp for schedule(dynamic)
+                for(int i = 0; i < piperTargetCtrlPt.size() ; ++i){
+                    (*destCtrlPt)(i,0) = piperTargetCtrlPt[i].getX();
+                    (*destCtrlPt)(i,1) = piperTargetCtrlPt[i].getY();
+                    (*destCtrlPt)(i,2) = piperTargetCtrlPt[i].getZ();
+                }
+                #pragma omp for schedule(dynamic)
+                for(int i = 0; i < piperCtrlPtWeight.size() ; ++i){
+                    (*ctrlPtWeight)(i) = piperCtrlPtWeight[i];
+                }                
             }
-            #pragma omp for schedule(dynamic)
-            for(int i = 0; i < piperTargetCtrlPt.size() ; ++i){
-                (*destCtrlPt)(i,0) = piperTargetCtrlPt[i].getX();
-                (*destCtrlPt)(i,1) = piperTargetCtrlPt[i].getY();
-                (*destCtrlPt)(i,2) = piperTargetCtrlPt[i].getZ();
-            }
+
         }
 
     }
     catch(std::bad_alloc e)
     {
             std::string msg("Bad Alloc creating srcCtrlPt / destCtrlPt in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
-            throw std::runtime_error(msg.c_str());
+            throw std::exception(msg.c_str());
     }
     
 }
 
+void KrigingPiperInterface::setControlPointsWeight(std::vector<double> const& piperCtrlPtWeight)
+{
+    try{
+        if(piperCtrlPtWeight.size()!=0){
+            ctrlPtWeight->resize(piperCtrlPtWeight.size());
 
-void KrigingPiperInterface::compute()
+            #pragma omp parallel
+            {
+                #pragma omp for schedule(dynamic)
+                for(int i = 0; i < piperCtrlPtWeight.size() ; ++i){
+                    (*ctrlPtWeight)(i) = piperCtrlPtWeight[i];
+                }                
+            }
+
+        }
+
+    }
+    catch(std::bad_alloc e)
+    {
+            std::string msg("Bad Alloc creating ctrlPtWeights in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
+            throw std::exception(msg.c_str());
+    }
+
+    if(krigingDeformer != nullptr)
+    {
+        krigingDeformer->setCtrlPtWeight(ctrlPtWeight);
+    }
+
+}
+
+void KrigingPiperInterface::compute(bool autoRemoveCtrlPtDuplication, double minDuplicationDist)
 {
     if(srcCtrlPt->size() != destCtrlPt->size() || srcCtrlPt->size()==0){
         std::string msg("Error, Source and Target ControlPoints number do not match or are empty, in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
-        throw std::runtime_error(msg.c_str());
+        throw std::exception(msg.c_str());
     }
     try
     {
-        krigingDeformer.reset(new KrigingDeformation(srcCtrlPt,destCtrlPt));
+        if(ctrlPtWeight->size()==0)
+            krigingDeformer.reset(new KrigingDeformation(srcCtrlPt,destCtrlPt));
+        else
+            krigingDeformer.reset(new KrigingDeformation(srcCtrlPt,destCtrlPt,ctrlPtWeight));
         //krigingDeformer->SetSolverType(KrigingDeformation::partialPivLU);
-        krigingDeformer->FillSystemMatrixDense();
+        krigingDeformer->FillSystemMatrixDense(autoRemoveCtrlPtDuplication,minDuplicationDist);
         krigingDeformer->SolveSystemMatrixDense();
     }
     catch(std::exception &e){
@@ -98,28 +141,47 @@ void KrigingPiperInterface::compute()
     }
 }
 
+void KrigingPiperInterface::reCompute()
+{
+    try
+    {
+        if(!krigingDeformer->SolveSystemMatrixDense())
+        {        
+            std::string msg("Error, run compute first - system not initialised."+std::string(__func__)+" in "+std::string(__FILE__)); 
+            throw std::exception(msg.c_str());
+        }
+    }
+    catch(std::exception &e){
+        throw ;
+    }
+}
+
+void KrigingPiperInterface::clearSystemMatrix()
+{
+    if(krigingDeformer!=nullptr)
+         krigingDeformer->ClearSystemMatrix();
+}
+
 void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes)
 {
-    if(srcNodes.size()==0 || krigingDeformer==nullptr)
-        throw std::runtime_error("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt, srcMesh) or compute was not performed");
-
-    krigingDeformer->ClearSystemMatrix();
+    if(srcNodes.getSize()==0 || krigingDeformer==nullptr)
+        throw std::exception("Error, srcNodes matrix is empty or compute was not performed");
 
     try{
-        srcMesh->resize(srcNodes.size(),3);
-        destMesh->resize(srcNodes.size(),3);
+        srcMesh->resize(srcNodes.getSize(),3);
+        destMesh->resize(srcNodes.getSize(),3);
     }
     catch(std::bad_alloc e)
     {
         std::string msg("Bad Alloc creating srcMesh destMesh in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
-        throw std::runtime_error(msg.c_str());
+        throw std::exception(msg.c_str());
     }
 
 #ifdef USE_OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
     int max_threads = omp_get_max_threads();
     std::vector<std::tuple<Nodes::const_iterator,Nodes::const_iterator,int> > chunks;
     chunks.reserve(max_threads); 
-    size_t chunk_size= srcNodes.size() / max_threads;
+    size_t chunk_size= srcNodes.getSize() / max_threads;
     auto cur_iter = srcNodes.begin();
     for(int i = 0; i < max_threads - 1; ++i)
     {
@@ -150,16 +212,14 @@ void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes
     }
 #endif
 
-    if(krigingDeformer==nullptr)
-        throw std::runtime_error("Kriging system not solved");
-
-    krigingDeformer->ApplyDeformationDense(srcMesh,destMesh);
+    if(!krigingDeformer->ApplyDeformationDense(srcMesh,destMesh))
+           throw std::exception("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt, srcMesh) or compute was not performed");
 
 
 #ifdef USE_OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
     chunks.clear();
     chunks.reserve(max_threads); 
-    chunk_size= outputNodes->size() / max_threads;
+    chunk_size= outputNodes->getSize() / max_threads;
     cur_iter = outputNodes->begin();
     for(int i = 0; i < max_threads - 1; ++i)
     {
@@ -189,7 +249,7 @@ void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes
 
 double KrigingPiperInterface::getReprojectionRelativeError(){
     if(srcCtrlPt->size() != destCtrlPt->size() || srcCtrlPt->size()==0 || krigingDeformer==nullptr)
-        throw std::runtime_error("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt) or compute was not performed");
+        throw std::exception("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt) or compute was not performed");
 
     std::shared_ptr<Eigen::MatrixXd> transformedSrcCtrlPt(std::make_shared<Eigen::MatrixXd>());
     try{
@@ -198,7 +258,7 @@ double KrigingPiperInterface::getReprojectionRelativeError(){
     catch(std::bad_alloc e)
     {
             std::string msg("Bad Alloc creating tmp transformedSrcCtrlPt in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
-            throw std::runtime_error(msg.c_str());
+            throw std::exception(msg.c_str());
     }
 
     krigingDeformer->ApplyDeformationDense(srcCtrlPt,transformedSrcCtrlPt);
@@ -209,8 +269,8 @@ double KrigingPiperInterface::getReprojectionRelativeError(){
 
 
 double KrigingPiperInterface::getRelativeError(Nodes& nodesToCompareWith){
-    if(destMesh->size() ==0 || nodesToCompareWith.size() != destMesh->size()/3)
-        throw std::runtime_error("Error, applyDeformation was not performed or meshes size do not match");
+    if(destMesh->size() ==0 || nodesToCompareWith.getSize() != destMesh->size()/3)
+        throw std::exception("Error, applyDeformation was not performed or meshes size do not match");
     Eigen::MatrixXd tmpMeshToCompareWith; 
     try{
         tmpMeshToCompareWith.resize(destMesh->size()/3,3);
@@ -218,14 +278,14 @@ double KrigingPiperInterface::getRelativeError(Nodes& nodesToCompareWith){
     catch(std::bad_alloc e)
     {
         std::string msg("Bad Alloc creating srcMesh tmpMeshToCompareWith in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
-        throw std::runtime_error(msg.c_str());
+        throw std::exception(msg.c_str());
     }
 
 #ifdef USE_OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
     int max_threads = omp_get_max_threads();
     std::vector<std::tuple<Nodes::const_iterator,Nodes::const_iterator,int> > chunks;
     chunks.reserve(max_threads); 
-    size_t chunk_size= nodesToCompareWith.size() / max_threads;
+    size_t chunk_size= nodesToCompareWith.getSize() / max_threads;
     auto cur_iter = nodesToCompareWith.begin();
     for(int i = 0; i < max_threads - 1; ++i)
     {

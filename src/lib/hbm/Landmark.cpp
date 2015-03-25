@@ -61,6 +61,10 @@ std::vector<Nodecoord> const& GenericControlPoint::getPoint3dCont() const
     return point3dCont;
 }
 
+GenericControlPoint::IdCont const& GenericControlPoint::getContrPtId() const{
+    return controlPointId;
+}
+
 Landmark::Landmark() {}
 
 Landmark::Landmark(std::string const& name)
@@ -173,6 +177,12 @@ InteractionControlPoint::ControlPointRole InteractionControlPoint::getControlPoi
     return ctrlPtRole;
 }
 
+std::string InteractionControlPoint::getControlPointRoleStr() const{
+    std::string role;
+    getControlPointRoleString(role);
+    return role;
+}
+
 bool InteractionControlPoint::getControlPointRoleString(std::string& iControlPointRole) const{
     switch(ctrlPtRole){
         case CONTROLPOINT_SOURCE : {
@@ -202,6 +212,10 @@ void InteractionControlPoint::setControlPointRole(const char* role){
         ctrlPtRole=CONTROLPOINT_TARGET;
         return;}
     ctrlPtRole=CONTROLPOINT_ROLENOTSET;
+}
+
+std::vector<double> const& InteractionControlPoint::getWeight() const{
+    return weightCont;
 }
 
 }

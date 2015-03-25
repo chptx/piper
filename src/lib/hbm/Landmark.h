@@ -30,7 +30,7 @@ public:
     bool id(Id& i_id);
     std::vector<Nodecoord> const& getPoint3dCont() const; 
     //getNodeId //TODO
-    //getContrPtId
+    IdCont const& getContrPtId() const;
 
 private:
     virtual void doParseXml(tinyxml2::XMLElement* element)=0;
@@ -74,7 +74,8 @@ public :
     InteractionControlPoint();
     ControlPointRole getControlPointRole() const;
 
-    //getWeight //TODO
+    std::vector<double> const& getWeight() const;
+    std::string getControlPointRoleStr() const;
 
 private :
     virtual void doParseXml(tinyxml2::XMLElement* element);

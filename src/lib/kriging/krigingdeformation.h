@@ -4,6 +4,7 @@
 #include <Eigen/Dense>
 #include <Eigen/Sparse>
 #include <memory>
+#include <set>
 
 #ifdef USE_OPENMP
 #include "omp.h"
@@ -24,16 +25,19 @@ private:
     //TODOThomasD : reflechir egalement si les ctrlpt sont des matrixXd ou des node hbm (copie memoire ou pas vs question d'alignement)
     std::shared_ptr<MatrixXd>  _destCtrlPt, _srcCtrlPt, _srcMesh, _destMesh;
     std::shared_ptr<MatrixXd>  _systemMat, _solutionMat; //TODOThomasD : voir comment eviter d'avoir plusieurs copie memoire du meme jeu de points (eigen mat * 2 pour ctrlPt, hbm..)
+    std::shared_ptr<ArrayXd> _ctrlPtWeightArray;
     MatrixXd _systDestCtrlPt;
     // SparseMatrix<double> systemMatSparse;
     // SparseLU<SparseMatrix<double> > solverSparseLU;
     
-    //nugget
+    std::set<unsigned int> _identicalCtrlPtId;
     //enum kernel
     int _nbCtrlPt, _nbDim, _nbHomogeneousDim;
     enum InitState{ notInit,
                     ctrlPtInit,
                     systemInit,
+                    ctrlPtVerifInit,
+                    ctrlPtCleanedInit,
                     correlationInit,
                     fillSystemInit,
                   } _initState;
@@ -49,9 +53,10 @@ private:
 
 public:
     KrigingDeformation (std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt);
+    KrigingDeformation (std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, std::shared_ptr< ArrayXd > ctrlPtWeight);
     //~KrigingDeformation()
 
-    bool FillSystemMatrixDense();
+    bool FillSystemMatrixDense(bool autoRemoveCtrlPtDuplicates=0, double minDuplicationDist=0.0 );
     bool FillSystemMatrixDense(std::shared_ptr<MatrixXd > srcCtrlPt,  std::shared_ptr<MatrixXd > destCtrlPt);
     bool SolveSystemMatrixDense();
     void ClearSystemMatrix();
@@ -70,6 +75,9 @@ public:
     void SetSolverType(SolverType solverType);
     SolverType GetSolverType();
 
+    void setCtrlPtWeight(std::shared_ptr<ArrayXd> ctrlPtWeight);
+    std::shared_ptr<const ArrayXd> getCtrlPtWeight();
+
 //    void SetMatrixType(MatrixType matrixType);
  //   MatrixType GetMatrixType();
 
@@ -78,6 +86,8 @@ public:
 
 protected:
     bool InitCtrlPt();
+    bool verifyCtrlPtAreDistinct(double minDist=0.0);
+    bool autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplication);
     bool InitSystem();
     bool ComputeCorrelationMatrix();
     bool FillSystemWithCtrlPt();
