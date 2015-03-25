@@ -5,6 +5,7 @@
 #include <QFileInfo>
 #include <QProcess>
 #include <QCoreApplication>
+#include <utility>
 
 #include <tinyxml/tinyxml2.h>
 
@@ -12,6 +13,8 @@
 #include "common/XMLValidationProcess.h"
 
 #include "kriging/KrigingPiperInterface.h"
+#include "kriging/CtrlPtLoader.h"
+#include "hbm/Metadata.h"
 
 
 namespace piper {
@@ -63,11 +66,11 @@ void Kriging::kriging()
         return;
     }
     HumanBodyModel& hbmref=Context::instance().model();
-    Metadata::InteractionControlPointCont const & ctrlPtCont = hbmref.metadata().interactionControlPoints();
+    Metadata::InteractionControlPointCont  & ctrlPtCont = hbmref.metadata().interactionControlPoints();
     
-    InteractionControlPoint const * ctrlPtSrc;
-    InteractionControlPoint const * ctrlPtTarget;
-    std::vector<double> const* ctrlPtWeight=nullptr;
+    InteractionControlPoint  * ctrlPtSrc;
+    InteractionControlPoint  * ctrlPtTarget;
+    std::vector<double> * ctrlPtWeight=nullptr;
     auto itFirstCtrlPt = ctrlPtCont.begin();
     auto itSecondCtrlPt = ctrlPtCont.begin();
     itSecondCtrlPt++;
@@ -109,6 +112,7 @@ void Kriging::kriging()
     if(ctrlPtWeight != nullptr)
         if(ctrlPtWeight->size() != ctrlPtSrc->getPoint3dCont().size())
         {
+            ctrlPtWeight=nullptr;
             out << FAILED << "Ignoring weights because size mismatch with control points."<<endl;
             emit infoChanged();
         }
@@ -128,11 +132,11 @@ void Kriging::kriging()
     emit infoChanged();
     kriging.compute();
     out << SUCCESS << "Computed Kriging sytem."<<endl;
-    out << INFO << "Applying deformation to "<<hbmref.fem().getNodes()->getSize()<<" nodes."<<endl;
+    out << INFO << "Applying deformation to "<<hbmref.fem().getNodes().size()<<" nodes."<<endl;
     emit infoChanged();
     kriging.clearSystemMatrix();
-    kriging.applyDeformation(*hbmref.fem().getNodes(),hbmref.fem().getNodes());
-    out << SUCCESS << "Applied deformation to "<<hbmref.fem().getNodes()->getSize()<<" nodes."<<endl;
+    kriging.applyDeformation(hbmref.fem().getNodes(),&hbmref.fem().getNodes());
+    out << SUCCESS << "Applied deformation to "<<hbmref.fem().getNodes().size()<<" nodes."<<endl;
     emit infoChanged();
     }
     catch(std::exception e){
@@ -146,5 +150,288 @@ void Kriging::kriging()
 
     return;
 }
+
+void Kriging::loadCtrlPtSrc(QUrl filename){
+      m_info.clear();
+    QTextStream out(&m_info, QIODevice::WriteOnly);
+  
+    if(Context::instance().model().empty()){
+        out << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully."<<endl;
+        emit infoChanged();
+        return;
+    }
+    std::cerr<<filename.toLocalFile().toStdString()<<std::endl;
+    CtrlPtLoader myLoader(filename.toLocalFile().toStdString());
+
+
+    HumanBodyModel& hbmref=Context::instance().model();
+    Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
+    
+    InteractionControlPoint  * ctrlPtSrc;
+    InteractionControlPoint  * ctrlPtTarget;
+    std::vector<double> const* ctrlPtWeight=nullptr;
+    auto itFirstCtrlPt = ctrlPtCont.begin();
+    auto itSecondCtrlPt = ctrlPtCont.begin();
+    itSecondCtrlPt++;
+
+    //store data in a ctrlptset
+    InteractionControlPoint ctrlPt;
+    ctrlPt.setControlPointRole(InteractionControlPoint::CONTROLPOINT_SOURCE);
+    auto it=myLoader.getData().begin();
+    int i=0;
+    hbm::Nodecoord tempNodeCoord;
+    while(it!=myLoader.getData().end()){
+        if(i==0){
+            tempNodeCoord.getX()=*it;
+        }
+        else if(i==1){
+            tempNodeCoord.getY()=*it;
+        }
+        else if(i>=2){
+            tempNodeCoord.getZ()=*it;
+            ctrlPt.getPoint3dCont().push_back(tempNodeCoord);
+        }
+
+        if(i>=2)
+            i=0;
+        else
+            ++i;
+        ++it;
+    }
+
+    //add ctrl pt to hbm
+    if(itSecondCtrlPt==ctrlPtCont.end()){
+        if( itFirstCtrlPt==ctrlPtCont.end()) //no ctrl pt defined
+        {
+            Id id=0;    
+            ctrlPt.reSetControlPtId(id);
+            ctrlPtCont.insert(std::make_pair(id,ctrlPt));
+            std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtCont.begin()).second.getPoint3dCont().size()<<std::endl;
+        }
+        else{ //first ctrl pt already defined
+            if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::CONTROLPOINT_SOURCE 
+                || (*itFirstCtrlPt).second.getControlPointRole()!=InteractionControlPoint::CONTROLPOINT_TARGET){ // first ctrlpt is source or undefined or whatever
+                    Id id=0;    
+                    ctrlPt.reSetControlPtId(id);
+                    (*itFirstCtrlPt).second=ctrlPt;
+                    std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*itFirstCtrlPt).second.getPoint3dCont().size()<<std::endl;
+            }
+            else{ //first ctrl pt is target
+                Id id;
+                auto idIt=(*itFirstCtrlPt).second.getContrPtId().begin();
+                if (idIt!=(*itFirstCtrlPt).second.getContrPtId().end()){
+                    if(*idIt==1)
+                        id=0;
+                    else
+                        id=1;
+                }
+                ctrlPt.reSetControlPtId(id);
+                std::pair<Metadata::InteractionControlPointCont::iterator,bool> ret =  ctrlPtCont.insert(std::make_pair(id,ctrlPt));
+                if (!ret.second)
+                    std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
+                std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*(++ctrlPtCont.begin())).second.getPoint3dCont().size()<<std::endl;
+            }
+        }
+    }
+    else if(itFirstCtrlPt!=ctrlPtCont.end()){ // second ctrl pt defined and first as well
+        if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::CONTROLPOINT_TARGET && (*itSecondCtrlPt).second.getControlPointRole()==InteractionControlPoint::CONTROLPOINT_SOURCE){
+            ctrlPtSrc=&(*itSecondCtrlPt).second;
+            ctrlPtTarget=&(*itFirstCtrlPt).second;
+        }
+        else {
+            ctrlPtSrc=&(*itFirstCtrlPt).second;
+            ctrlPtTarget=&(*itSecondCtrlPt).second;
+        }
+        Id id;
+        auto idIt=ctrlPtSrc->getContrPtId().begin();
+        if (idIt!=ctrlPtSrc->getContrPtId().end()) //if src already has an id, takeit
+            id=*idIt;    
+        else
+            {
+            auto idIt2=ctrlPtTarget->getContrPtId().begin();
+            if (idIt2!=ctrlPtTarget->getContrPtId().end() && *idIt2!=1) //if source has an id and its not 0 use 0, otherwise use 1
+                id=1;
+            else
+                id=0;
+        }
+
+        ctrlPt.reSetControlPtId(id);
+        *ctrlPtSrc=ctrlPt;
+        (*ctrlPtTarget).setControlPointRole(InteractionControlPoint::CONTROLPOINT_TARGET);
+        std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtSrc).getPoint3dCont().size()<<std::endl;
+                std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtTarget).getPoint3dCont().size()<<std::endl;
+
+    }
+    
+    out << SUCCESS << "Loaded model and control points."<<endl;
+    emit infoChanged();
 }
+
+void  Kriging::loadCtrlPtDest(QUrl filename){
+    m_info.clear();
+    QTextStream out(&m_info, QIODevice::WriteOnly);
+  
+    if(Context::instance().model().empty()){
+        out << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully."<<endl;
+        emit infoChanged();
+        return;
+    }
+    CtrlPtLoader myLoader(filename.toLocalFile().toStdString());
+
+
+    HumanBodyModel& hbmref=Context::instance().model();
+    Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
+    
+    InteractionControlPoint  * ctrlPtSrc;
+    InteractionControlPoint  * ctrlPtTarget;
+    std::vector<double> const* ctrlPtWeight=nullptr;
+    auto itFirstCtrlPt = ctrlPtCont.begin();
+    auto itSecondCtrlPt = ctrlPtCont.begin();
+    itSecondCtrlPt++;
+
+    //store data in a ctrlptset
+    InteractionControlPoint ctrlPt;
+    ctrlPt.setControlPointRole(InteractionControlPoint::CONTROLPOINT_TARGET);
+    auto it=myLoader.getData().begin();
+    int i=0;
+    hbm::Nodecoord tempNodeCoord;
+    while(it!=myLoader.getData().end()){
+        if(i==0){
+            tempNodeCoord.getX()=*it;}
+        else if(i==1){
+            tempNodeCoord.getY()=*it;}
+        else if(i>=2){
+            tempNodeCoord.getZ()=*it;
+            ctrlPt.getPoint3dCont().push_back(tempNodeCoord);
+        }
+        
+        if(i>=2)
+            i=0;
+        else
+            ++i;
+        ++it;
+    }
+
+    //add ctrl pt to hbm
+    if(itSecondCtrlPt==ctrlPtCont.end()){
+        if( itFirstCtrlPt==ctrlPtCont.end()) //no ctrl pt defined
+        {
+            Id id=0;    
+            ctrlPt.reSetControlPtId(id);
+            ctrlPtCont.insert(std::make_pair(id,ctrlPt));
+            std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtCont.begin()).second.getPoint3dCont().size()<<std::endl;
+        }
+        else{ //first ctrl pt already defined
+            if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::CONTROLPOINT_TARGET 
+                || (*itFirstCtrlPt).second.getControlPointRole()!=InteractionControlPoint::CONTROLPOINT_SOURCE){ // first ctrlpt is target or undefined or whatever
+                    Id id=0;    
+                    ctrlPt.reSetControlPtId(id);
+                    (*itFirstCtrlPt).second=ctrlPt;
+                    std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*itFirstCtrlPt).second.getPoint3dCont().size()<<std::endl;
+            }
+            else{ //first ctrl pt is source
+                Id id;
+                auto idIt=(*itFirstCtrlPt).second.getContrPtId().begin();
+                if (idIt!=(*itFirstCtrlPt).second.getContrPtId().end()){
+                    if(*idIt==1)
+                        id=0;
+                    else
+                        id=1;
+                }
+                ctrlPt.reSetControlPtId(id);
+                std::pair<Metadata::InteractionControlPointCont::iterator,bool> ret =  ctrlPtCont.insert(std::make_pair(id,ctrlPt));
+                if (!ret.second)
+                    std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
+                std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*(++ctrlPtCont.begin())).second.getPoint3dCont().size()<<std::endl;
+            }
+        }
+    }
+    else if(itFirstCtrlPt!=ctrlPtCont.end()){ // second ctrl pt defined and first as well
+        if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::CONTROLPOINT_TARGET && (*itSecondCtrlPt).second.getControlPointRole()==InteractionControlPoint::CONTROLPOINT_SOURCE){
+            ctrlPtSrc=&(*itSecondCtrlPt).second;
+            ctrlPtTarget=&(*itFirstCtrlPt).second;
+        }
+        else {
+            ctrlPtSrc=&(*itFirstCtrlPt).second;
+            ctrlPtTarget=&(*itSecondCtrlPt).second;
+        }
+        Id id;
+        auto idIt=ctrlPtTarget->getContrPtId().begin();
+        if (idIt!=ctrlPtTarget->getContrPtId().end()) //if target already has an id, takeit
+            id=*idIt;    
+        else{
+            auto idIt2=ctrlPtSrc->getContrPtId().begin();
+            if (idIt2!=ctrlPtSrc->getContrPtId().end() && *idIt2!=0) //if source has an id and its not 0 use 0, otherwise use 1
+                id=0;
+            else
+                id=1;
+        }
+        ctrlPt.reSetControlPtId(id);
+        *ctrlPtTarget=ctrlPt;
+        (*ctrlPtSrc).setControlPointRole(InteractionControlPoint::CONTROLPOINT_SOURCE);
+                std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtSrc).getPoint3dCont().size()<<std::endl;
+                std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtTarget).getPoint3dCont().size()<<std::endl;
+    }
+    
+    out << SUCCESS << "Loaded model and control points."<<endl;
+    emit infoChanged();
+}
+
+void  Kriging::loadCtrlPtNugget(QUrl filename){
+
+     m_info.clear();
+    QTextStream out(&m_info, QIODevice::WriteOnly);
+  
+    if(Context::instance().model().empty()){
+        out << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully."<<endl;
+        emit infoChanged();
+        return;
+    }
+    CtrlPtLoader myLoader(filename.toLocalFile().toStdString());
+
+
+    HumanBodyModel& hbmref=Context::instance().model();
+    Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
+    
+    InteractionControlPoint  * ctrlPtSrc;
+    InteractionControlPoint  * ctrlPtTarget;
+    std::vector<double> * ctrlPtWeight=nullptr;
+    auto itFirstCtrlPt = ctrlPtCont.begin();
+    auto itSecondCtrlPt = ctrlPtCont.begin();
+    itSecondCtrlPt++;
+
+    if(itFirstCtrlPt==ctrlPtCont.end() && itSecondCtrlPt==ctrlPtCont.end()){
+        out << FAILED << "Cannot set weight if no control points defined."<<endl;
+        emit infoChanged();
+        return;
+    }
+    else if(itSecondCtrlPt!=ctrlPtCont.end()){ //second control point defined 
+        if((*itSecondCtrlPt).second.getWeight().size()>0){ // reset its weight if defined
+            ctrlPtWeight=&(*itSecondCtrlPt).second.getWeight();
+        }
+        else{ //otherwise reset first control points weight
+             ctrlPtWeight=&(*itFirstCtrlPt).second.getWeight();
+        }
+    }
+    else{ //only one first control point defined
+        ctrlPtWeight=&(*itFirstCtrlPt).second.getWeight();
+    }
+
+    //store data in a ctrlptset
+    auto it=myLoader.getData().begin();
+    ctrlPtWeight->clear();
+    while(it!=myLoader.getData().end()){
+        ctrlPtWeight->push_back(*it);
+        ++it;
+    }
+       
+  
+    
+    out << SUCCESS << "Loaded model and control points."<<endl;
+    emit infoChanged();
+
+      
+    }
+}
+
 }

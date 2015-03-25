@@ -1,5 +1,10 @@
-SET(HEADER_FILES krigingdeformation.h KrigingPiperInterface.h)
-SET(SOURCE_FILES krigingdeformation.cpp KrigingPiperInterface.cpp)
+SET(HEADER_FILES krigingdeformation.h 
+		KrigingPiperInterface.h
+		CtrlPtLoader.h)
+
+SET(SOURCE_FILES krigingdeformation.cpp 
+		KrigingPiperInterface.cpp
+		CtrlPtLoader.cpp)
 
 IF(MSVC)
     ADD_DEFINITIONS(/arch:SSE2)

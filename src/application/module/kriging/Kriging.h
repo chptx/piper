@@ -17,11 +17,17 @@ public:
 
     QString info() const;
 
+    Q_INVOKABLE void loadCtrlPtSrc(QUrl filename);
+    Q_INVOKABLE void loadCtrlPtDest(QUrl filename);
+    Q_INVOKABLE void loadCtrlPtNugget(QUrl filename);
+
 public slots:
     void kriging();
 
 signals:
     void infoChanged();
+    void modelChanged();
+
 
 private:
     QString m_info;

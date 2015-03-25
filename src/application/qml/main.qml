@@ -3,6 +3,7 @@ import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
+import piper.Kriging 1.0
 
 ApplicationWindow {
     id: applicationWindow
@@ -24,6 +25,10 @@ ApplicationWindow {
         settingsWindow.width = applicationWindow.width
         settingsWindow.height = applicationWindow.height
     }
+
+     Kriging {
+            id: myKrigingCtrlPtLoader
+        }
 
     Settings {
         id: settingsWindow
@@ -69,6 +74,26 @@ ApplicationWindow {
         text: qsTr("Clear recent")
         tooltip: qsTr("Clear recent models")
         onTriggered: recentModels.clear()
+    }
+
+    Action {
+        id: loadCtrlPtSrcAction
+        text: qsTr("Load CtrlPtSrc")
+        tooltip: qsTr("Load Source Control Point")
+        onTriggered: openCtrlPtSrc.open()
+    }
+
+    Action {
+        id: loadCtrlPtDestAction
+        text: qsTr("Load CtrlPtDest")
+        tooltip: qsTr("Load Target Control Point")
+        onTriggered: openCtrlPtDest.open()
+    }
+    Action {
+        id: loadCtrlPtWeightAction
+        text: qsTr("Load CtrlPtWeight")
+        tooltip: qsTr("Load Control Point Weight")
+        onTriggered: openCtrlPtWeight.open()
     }
 
     QtObject {
@@ -178,6 +203,11 @@ ApplicationWindow {
             title: qsTr("&Model")
             MenuItem { action: newAction }
             MenuItem { action: openAction }
+            MenuItem { action: loadCtrlPtSrcAction }
+            MenuItem { action: loadCtrlPtDestAction }
+            MenuItem { action: loadCtrlPtWeightAction }
+
+
             Menu {
                 id: menuRecentModels
                 title: qsTr("Recent models...")
@@ -300,6 +330,41 @@ ApplicationWindow {
         nameFilters: ["Model files (*.xml)"]
         onAccepted: {
             context.openModel(openDialog.fileUrl)
+        }
+    }
+
+     FileDialog {
+        id: openCtrlPtSrc
+        title: qsTr("Open source control point...")
+        nameFilters: ["Model files (*.*)"]
+onAccepted: {
+         console.log("Open source control point")
+
+
+         myKrigingCtrlPtLoader.loadCtrlPtSrc(openCtrlPtSrc.fileUrl)
+         //   context.openModel(openDialog.fileUrl)
+        }
+    }
+    FileDialog {
+        id: openCtrlPtDest
+        title: qsTr("Open target control point...")
+        nameFilters: ["Model files (*.*)"]
+onAccepted: {
+        console.log("Open target control point.")
+
+            myKrigingCtrlPtLoader.loadCtrlPtDest(openCtrlPtDest.fileUrl)
+         //   context.openModel(openDialog.fileUrl)
+        }
+    }
+    FileDialog {
+        id: openCtrlPtWeight
+        title: qsTr("Open control point weights...")
+        nameFilters: ["Model files (*.*)"]
+onAccepted: {
+        console.log("Open control point weights.")
+
+        myKrigingCtrlPtLoader.loadCtrlPtNugget(openCtrlPtWeight.fileUrl)
+         
         }
     }
 
