@@ -13,7 +13,7 @@ import piper.hbm
 class ColorFactory:
     """Simple palette generator using the HSV color space"""
 
-    def __init__(self, nbColors=40, s=1., v=1.):
+    def __init__(self, nbColors=10, s=1., v=1.):
         self.palette=list()
         for i in range(0, nbColors):
             self.palette.append(colorsys.hsv_to_rgb(float(i)/nbColors, s, v))
@@ -28,6 +28,7 @@ def createScene(rootNode):
     colors = ColorFactory()
 
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
+    rootNode.createObject("VisualStyle",  displayFlags="showWireframe")
 
     i=0
     for entity in model.metadata().entities().values():
