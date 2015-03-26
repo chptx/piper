@@ -42,6 +42,7 @@ set(SOFA_LIBRARIES
 set(SOFA_PLUGINS 
     SofaPython
     Anatomy 
+    ContactMapping
     BranchingImage 
     Compliant 
     Flexible 
