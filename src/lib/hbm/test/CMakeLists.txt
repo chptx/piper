@@ -20,7 +20,8 @@ endif()
 add_executable(test_hbm ${SOURCE_FILES})
 target_link_libraries(test_hbm hbm gtest_main)
 
-add_test(NAME test_hbm WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_hbm)
+add_test(NAME test_hbm WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR_DIR} COMMAND test_hbm)
+file(COPY "data" DESTINATION .)
     
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
 IF(MSVC)
