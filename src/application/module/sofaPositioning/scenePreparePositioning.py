@@ -51,11 +51,11 @@ def createScene(rootNode):
     
     #scene = Compliant.sml.SceneArticulatedRigid(rootNode, model)
     #scene = SofaPython.sml.SceneDisplay(rootNode, model)
+
     tmpDir = os.path.join(tempfile.gettempdir(),"piper")
-    shutil.rmtree(tmpDir)
+    shutil.rmtree(tmpDir, ignore_errors=True)
     
     scene = Anatomy.sml.ScenePrepare(rootNode, model, tmpDir)
-    scene.param.voxelSize = 0.003
     scene.createScene()
     
     return rootNode
