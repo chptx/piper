@@ -42,14 +42,16 @@ class Image(SofaImage.API.Image):
         if self.branchingImage is None:
             print "[BranchingImage.API.Image] ERROR: no branchingImage"
         biPath = SofaPython.Tools.getObjectPath(self.branchingImage)
-        self.converter = self.node.createObject("BranchingImageToImageConverter", template="Branching"+self.imageType+","+self.imageType, name="converter", inputBranchingImage="@"+biPath+".branchingImage", conversionType=conversionType)
+        self.node.createObject("BranchingImageToImageConverter", template="Branching"+self.imageType+","+self.imageType, name="converter", inputBranchingImage="@"+biPath+".branchingImage", conversionType=conversionType)
+        # TODO: storing in a container is required here, otherwise there is a crash..  fix bug in BranchingImageToImageConverter (multiple calls to conversion when interacting with viewer gui)
+        self.converter = self.node.createObject("ImageContainer", template=self.imageType, name="converted", image="@converter.image", transform="@"+SofaPython.Tools.getObjectPath(self.branchingImage)+".transform")
 
     def addViewer(self):
         if self.branchingImage is None:
             print "[BranchingImage.API.Image] ERROR: no branchingImage"
         if self.converter is None:
             self.addBranchingToImage()
-        self.viewer = self.node.createObject("ImageViewer", name="biViewer", template="ImageUC", image="@converter.image", transform="@"+SofaPython.Tools.getObjectPath(self.branchingImage)+".transform")
+        self.viewer = self.node.createObject("ImageViewer", name="biViewer", template=self.imageType, src="@"+SofaPython.Tools.getObjectPath(self.converter))
     
     def addContainer(self, filename=None, directory=""):
         self.branchingImage = self.node.createObject(
