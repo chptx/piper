@@ -11,12 +11,6 @@ include(${CMAKE_SOURCE_DIR}/cmake/sofa.cmake)
 link_directories(${SOFA_LIBRARY_DIRS})
 include_directories(${SOFA_INCLUDE_DIRS})
 
-set(SOFA_VERSION_NUM "1_0" CACHE VERSION "sofa version number")
-set(SOFA_BUILD_SUFFIX "" CACHE STRING "sofa build suffix (d=debug, rd=ReleaseWithDebugInfo, default=Relase/minSizeRelease)")
-if(NOT SOFA_BUILD_SUFFIX STREQUAL "d" AND NOT SOFA_BUILD_SUFFIX STREQUAL "rd"  AND NOT SOFA_BUILD_SUFFIX STREQUAL "")
-	set(SOFA_BUILD_SUFFIX "")
-endif()
-
 OPTION(PIPER_BUNDLEINSTALL "Use bundle install to resolve dll dependencies when installing PiperAPP" ON)
 
 set(CMAKE_AUTOMOC ON)
