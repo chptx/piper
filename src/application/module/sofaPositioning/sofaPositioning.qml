@@ -12,14 +12,20 @@ Item {
 
     layer.enabled: true
 
-    // sofa scene
-    Scene {
-        id: sofaScene
+    Component.onCompleted: {
+        var sceneFile = "file:scenePreparePositioning.py"
+        if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
+            sofaScene.reload()
+        else
+            sofaScene.source = sceneFile;
+        visible = true;
     }
 
-    Component.onCompleted: {
-        sofaScene.source = "file:///local/piper/model/LBMC_3YO/sofa/joint_controller.py";
-        visible = true;
+    Connections {
+        target: sofaScene
+        onStatusChanged: {
+            console.log("onStatusChanged")
+        }
     }
 
     DynamicSplitView {

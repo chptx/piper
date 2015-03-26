@@ -301,10 +301,11 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             action: sofaSmoothingAction
                         }
-    //                        Button {
-    //                            id: sofaPositioningButton
-    //                            action: sofaPositioningAction
-    //                        }
+                        Button {
+                            id: sofaPositioningButton
+                            Layout.fillWidth: true
+                            action: sofaPositioningAction
+                        }
                         Button {
                             action: dummyAction
                             Layout.fillWidth: true
