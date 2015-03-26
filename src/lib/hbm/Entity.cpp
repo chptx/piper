@@ -1,6 +1,7 @@
 #include "Entity.h"
 
 #include "xmlTools.h"
+#include "FEModel.h"
 
 namespace piper {
 namespace hbm {
@@ -20,6 +21,18 @@ Entity::Entity(tinyxml2::XMLElement* element)
 std::string const& Entity::name() const
 {
     return m_name;
+}
+
+std::vector<double> Entity::getOneVertex(const FEModel *fem) const
+{
+    Id idElem2D = *(fem->getGroupElement2D(*(groupElement2D.begin())).get().begin());
+    Id idNode = *(fem->getElement2D(idElem2D).get().begin());
+    Node const& node = fem->getNode(idNode);
+    std::vector<double> vertex;
+    vertex.push_back(node.getCoordX());
+    vertex.push_back(node.getCoordY());
+    vertex.push_back(node.getCoordZ());
+    return vertex;
 }
 
 void Entity::parseXml(tinyxml2::XMLElement* element)

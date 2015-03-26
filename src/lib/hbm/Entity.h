@@ -12,6 +12,7 @@
 #endif
 
 #include <string>
+#include <vector>
 #include <set>
 
 #include <tinyxml/tinyxml2.h>
@@ -20,7 +21,8 @@
 
 namespace piper {
 namespace hbm {
-    
+
+class FEModel;
 
 /**
  * @brief Anatomical entity.
@@ -39,6 +41,8 @@ public:
 	void setName( const std::string& name);
 
     std::string const& name() const;
+
+    std::vector<double> getOneVertex(FEModel const* fem) const;
 
     SId groupNode;
     SId groupElement1D;

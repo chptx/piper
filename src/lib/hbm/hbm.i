@@ -1,20 +1,29 @@
 %module hbm
 
 %include "std_string.i"
+%include "std_vector.i"
+%include "std_set.i"
 %include "std_map.i"
 
 %{
+#include "types.h"
 #include "HumanBodyModel.h"
 #include "Metadata.h"
+#include "FEModel.h"
 #include "Entity.h"
 %}
 
 namespace std {
 %template(EntityCont) std::map<std::string, piper::hbm::Entity>;
+%template(SId) std::set<unsigned int>;
+%template(Vecd) std::vector<double>;
 }
 
 namespace piper {
 namespace hbm {
+
+typedef unsigned int Id;
+typedef std::set<Id> SId;
 
 %nodefaultctor HumanBodyModel;
 %nodefaultdtor HumanBodyModel;
@@ -30,7 +39,22 @@ public:
 class Entity {
 public:
 
-std::string const& name() const;
+    std::string const& name() const;
+
+    std::vector<double> getOneVertex(piper::hbm::FEModel const* fem) const;
+
+    piper::hbm::SId groupNode;
+    piper::hbm::SId groupElement1D;
+    piper::hbm::SId groupElement2D;
+    piper::hbm::SId groupElement3D;
+    piper::hbm::SId groupGroup;
+};
+
+class FEModel {
+public:
+
+    piper::hbm::Element2D const& getElement2D(const Id& id) const;
+    piper::hbm::Element3D const& getElement3D(const Id& id) const;
 
 };
 

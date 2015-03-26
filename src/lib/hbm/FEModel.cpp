@@ -314,6 +314,10 @@ namespace piper {
 			return m_elem3D.getEntity( id);
 		}
 
+        Element3D const& FEModel::getElement3D(const Id& id) const {
+            return *m_elem3D.getEntity(id);
+        }
+
 		template< >
 		Frame* FEModel::get<Frame>( const Id& id) {
 			return m_frames.getEntity( id);
