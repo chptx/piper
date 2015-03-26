@@ -5,6 +5,7 @@ import Qt.labs.settings 1.0
 import SofaBasics 1.0
 import SofaTools 1.0
 import SofaWidgets 1.0
+import Scene 1.0
 
 Item {
 
@@ -25,6 +26,8 @@ Item {
         target: sofaScene
         onStatusChanged: {
             console.log("onStatusChanged")
+            if (sofaScene.status === Scene.Ready)
+                sofaScene.sendGUIEvent("","ImageExport","");
         }
     }
 
