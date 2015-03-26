@@ -24,12 +24,12 @@ ApplicationWindow {
     // sofa scene
     Scene {
         id: sofaScene
-        asynchronous: true
+        asynchronous: false
     }
-    Connections {
-        target: context
-        onModelChanged: sofaScene.reload()
-    }
+//    Connections {
+//        target: context
+//        onModelChanged: sofaScene.reload()
+//    }
 
     Component.onCompleted: {
         context.modelFileChanged.connect(recentModels.onModelOpened)
