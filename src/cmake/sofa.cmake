@@ -34,8 +34,8 @@ endif(UNIX)
 
 # required librairies for piper
 set(SOFA_LIBRARIES 
-    SofaGuiCommon
-    SofaHelper
+    SofaGuiCommon${SOFA_BUILD_SUFFIX}
+    SofaHelper${SOFA_BUILD_SUFFIX}
 )
 
 # required plugins for piper
