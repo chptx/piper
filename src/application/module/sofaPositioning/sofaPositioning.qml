@@ -14,11 +14,12 @@ Item {
     layer.enabled: true
 
     Component.onCompleted: {
-        var sceneFile = "file:scenePreparePositioning.py"
-        if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
-            sofaScene.reload()
-        else
-            sofaScene.source = sceneFile;
+//        var sceneFile = "file:scenePreparePositioning.py"
+//        if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
+//            sofaScene.reload()
+//        else
+//            sofaScene.source = sceneFile;
+        sofaScene.reload()
         visible = true;
     }
 
@@ -26,7 +27,7 @@ Item {
         target: sofaScene
         onStatusChanged: {
             console.log("onStatusChanged")
-            if (sofaScene.status === Scene.Ready)
+            if (Qt.resolvedUrl(sofaScene.source) === "file:scenePreparePositioning.py" && sofaScene.status === Scene.Ready)
                 sofaScene.sendGUIEvent("","ImageExport","");
         }
     }

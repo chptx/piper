@@ -38,6 +38,7 @@ set(SOFA_SCENES
     module/sofaDisplay/sceneDisplay.py
     module/sofaSmoothing/sceneSmoothing.py
     module/sofaPositioning/scenePreparePositioning.py
+    module/sofaPositioning/scenePositioning.py
 )
 
 set(QRC_FILES

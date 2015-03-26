@@ -3,10 +3,8 @@ import os.path
 import shutil
 
 import Sofa
-
 import SofaPython.units
 import SofaPython.Tools
-import SofaPython.sml
 import SofaPiper.sml
 import Compliant.sml
 import Anatomy.sml
@@ -51,6 +49,9 @@ def createScene(rootNode):
     shutil.rmtree(tmpDir, ignore_errors=True)
     
     scene = Anatomy.sml.ScenePrepare(rootNode, model, tmpDir)
+    scene.param.voxelSize=0.005
+    scene.param.nbAffineFrames = 10
+    scene.param.nbGaussPoints = 30
     scene.createScene()
     
     return rootNode
