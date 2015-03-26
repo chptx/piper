@@ -38,16 +38,11 @@ Anatomy.Tools.getFirstVertex = getFirstVertex
 def createScene(rootNode):
     print "createScene - prepare"
     model = piper.common.Context.instance().model()
-    #for entity in model.metadata().entities().values():
-        #print "Entity:", entity.name()
-        #getFirstVertex(entity.name())    
-    #return
     
     SofaPython.units.local_length = SofaPython.units.length_mm
     model = SofaPiper.sml.Model()
     
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
-    #rootNode.createObject("RequiredPlugin", name="image")
     
     #scene = Compliant.sml.SceneArticulatedRigid(rootNode, model)
     #scene = SofaPython.sml.SceneDisplay(rootNode, model)
