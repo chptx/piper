@@ -80,6 +80,26 @@ namespace piper {
 		}
 
 		template< typename Tcomponent>
+		void MeshComponentContainer< Tcomponent>::delEmpty( std::vector<Id>& vid) {
+			std::vector<Id> curvid;
+			MeshComponentContainer< Tcomponent>::iterator it;
+			for (it=begin(); it!=end(); ++it) {
+				if (curDef( it)->size() == 0) {
+					curvid.push_back( curId( it));
+				}
+			}
+			for (std::vector<Id>::const_iterator itv=curvid.begin(); itv!=curvid.end(); ++itv) 
+				delEntity( *itv);
+			vid.insert(vid.end(), curvid.begin(), curvid.end());
+		}
+
+		template< typename Tcomponent>
+		void MeshComponentContainer< Tcomponent>::delEmpty( ) {
+			std::vector<Id> vid;
+			delEmpty( vid);
+		}
+
+		template< typename Tcomponent>
         Tcomponent* MeshComponentContainer< Tcomponent>::getEntity( const Id& id) {
 			MeshComponentContainer< Tcomponent>::iterator it = container.find(id) ;
 			if (it != container.end()) {

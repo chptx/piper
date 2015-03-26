@@ -11,10 +11,24 @@ using namespace std;
 namespace piper { 
 	namespace hbm {
 
-
-		bool ElementTypeDef::isShellThick() const {
-			return m_hasthickness;
+		Element::ElmentOrderCont Element::createElmentOrder()
+		{
+			ElmentOrderCont ret;
+			Order order;
+			//
+			ret[ElementType::ELT_HEXA] = order;
+			ret[ElementType::ELT_TETRA] = order;
+			ret[ElementType::ELT_PENTA] = order;
+			ret[ElementType::ELT_PYRA] = order;
+			ret[ElementType::ELT_QUAD] = order;
+			ret[ElementType::ELT_QUAD_THICK] = order;
+			ret[ElementType::ELT_TRI] = order;
+			ret[ElementType::ELT_TRI_THICK] = order;
+			ret[ElementType::ELT_BAR] = order;
+			return ret;
 		}
+
+		Element::ElmentOrderCont Element::m_order = Element::createElmentOrder();
 
 		void Element::convId( std::map<Id,Id>& map_id) {
 			for (size_t n=0; n<size(); n++) {
@@ -22,20 +36,21 @@ namespace piper {
 			}
 		}
 
+		void Element::setOrderForType( ElementType type, const VId& vorder) {
+			m_order[type].hasOrder = true;
+			m_order[type].order = vorder;
+		}
 
-		//ElemDef& Element::getElement() {
-		//	return MeshComponent<ElemDef>::get();
-		//}
-
-		//const ElemDef& Element::getElement() const {
-		//	return MeshComponent<ElemDef>::get();
-		//}
-
-		//void Element::set( const ElemDef def) {
-		//	MeshComponent<ElemDef>::set( def);
-		//}
-
-
+		void Element::orderElement() {
+			if (m_order[m_type].hasOrder) {
+				ElemDef newdef;
+				VId order= m_order[m_type].order;
+				for (size_t n=0; n<get().size(); n++) {
+					newdef.push_back( get().at(order.at(n)-1));
+				}
+				set( newdef);
+			}
+		}
 
 		void Element3D::read(IReader * reader, FEModel* mesh) {
 			reader->read(this);
@@ -89,25 +104,6 @@ namespace piper {
 			}
 		}
 
-
-
-		//ElementType getShellThickTypeFromN( const int& n){
-		//	switch(n) {
-		//	case 4: return ElementType::ELT_QUAD_THICK;
-		//	case 3: return ElementType::ELT_TRI_THICK;
-		//	default: return ElementType::ELT_UNDEFINED;
-		//	}
-		//}
-
-
-		//void Element::print() const {
-		//	cout << "Element ";
-		//	MeshComponent< ElemDef>::print( );
-		//	std::ostream_iterator<FixedWidthVal<Id , 8> > osi_def(std::cout, " ");
-		//	for (ElemDef::const_iterator it=m_def.begin(); it!=m_def.end(); ++it) {
-		//		osi_def = *it;
-		//	}
-		//	cout<<endl;
-		//}
+	
 	}
 }

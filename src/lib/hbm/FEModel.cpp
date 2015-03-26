@@ -9,6 +9,7 @@
 #include "ParserRules.h"
 
 #include <stack>
+#include <algorithm>
 
 using namespace std;
 namespace piper { 
@@ -132,7 +133,7 @@ namespace piper {
 			parser::Parser* p = new parser::Parser( metadata.rulePath());
 			parse( p, metadata.sourcePath(), true);
 			// fill metadata
-			std::string format=p->formatinfo.format; //TODO set in metadata but it is no longer a FE_FORMAT do it when switch to universal parser!!!
+			std::string format=p->getFormat(); //TODO set in metadata but it is no longer a FE_FORMAT do it when switch to universal parser!!!
 			fillMetadata( p, metadata);
 			delete p;
 
@@ -145,7 +146,7 @@ namespace piper {
 
 
 			// first: try to parse only mesh
-			parser::Parser::OPTION option=parser::Parser::OPTION::MESH_ONLY;
+			parser::OPTION option=parser::OPTION::MESH_ONLY;
 			stack<string> incfile;
 			vector<string> incfilecur;
 			//this->parse( filename);
@@ -162,7 +163,7 @@ namespace piper {
 			
 			if (whole) {
 				// first: try to parse only mesh
-				option=parser::Parser::OPTION::DECLA_ONLY;
+				option=parser::DECLA_ONLY;
 				stack<string> incfile;
 				vector<string> incfilecur;
 				//this->parse( filename);
@@ -177,10 +178,26 @@ namespace piper {
 						incfile.push( *itv);
 				}
 			}
+			// clean empty, some format produces empty with parsing rule (more easier to manage)
+			cleanEmptyGroups();
 
 		}
 
-		void FEModel::fillMetadata( parser::Parser* p, Metadata& metadata) {
+		void FEModel::updateMesh( Metadata& metadata) {
+			// read rule file to get info for updating model files
+			parser::Parser* p = new parser::Parser( metadata.rulePath());
+			// update model file, only nodes 
+			update( p, metadata.sourcePath());
+
+		}
+
+		void FEModel::update( parser::Parser* p, const std::string filename) {
+
+		}
+
+
+
+			void FEModel::fillMetadata( parser::Parser* p, Metadata& metadata) {
 			p->fillMetadata( this, metadata);
 		}
 
@@ -586,6 +603,32 @@ namespace piper {
 
 		Nodecoord FEModel::getFrameOrigin( const Id& id) const {
 			return get<Node>( get<Frame>( id)->getOriginId())->get();
+		}
+
+
+		void FEModel::cleanEmptyGroups() {
+			vector<Id> idgrouptoerase;
+			//group Node
+			m_gnodes.delEmpty( idgrouptoerase);
+			//group E1D
+			m_gelem1d.delEmpty( idgrouptoerase);
+			//group E2D
+			m_gelem2d.delEmpty( idgrouptoerase);
+			//group E3D
+			m_gelem3d.delEmpty( idgrouptoerase);
+			//group of group
+			m_ggroup.delEmpty( idgrouptoerase);
+			// unregistered id of these group
+			GroupGroups::unregisteredId( idgrouptoerase);
+			// upadate group of groups
+			std::sort (idgrouptoerase.begin(), idgrouptoerase.end());
+			ContGroupGroups::iterator itg;
+			for(itg=m_ggroup.begin(); itg!=m_ggroup.end(); ++itg) {
+				SId sid = m_ggroup.curDef( itg)->get();
+				SId newsid;
+				set_difference (sid.begin(), sid.end(), idgrouptoerase.begin(), idgrouptoerase.end(), inserter(newsid, newsid.end()));
+				m_ggroup.curDef( itg)->set( newsid);
+			}
 		}
 	}
 }

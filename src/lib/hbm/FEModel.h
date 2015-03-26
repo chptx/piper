@@ -175,6 +175,8 @@ namespace piper {
 			Elements1D& getElements1D() {return m_elem1D;}
 			//const Elements1D getElements1D( const GroupElements1D* ge) const ;
 			//const Elements1D getElements1D( const GroupGroups* ge) const;
+			// ------------- Utilities: Groups -------------
+			void cleanEmptyGroups();
 			// ------------- Utilities: GroupElements3D -------------
 			int getNbGroupElements3D() const {return m_gelem3d.size();}
 			const ContGroupElements3D& getGroupElements3D() const {return m_gelem3d;}
@@ -212,13 +214,52 @@ namespace piper {
 			void writeModel(const std::string file);
 			void readModel(const std::string file);
 			// ------------- Interface -------------
+			virtual void convMeshDef( std::map<Id,Id>& map_id);
             /// clear the model: nodes, elements,...
             void clear();
+
 			void readMesh(FE_FORMAT format, const std::string filename, bool whole=true);
+			/*!
+			*  \brief parse hbm files using information in metdata
+			*
+			*  \param metadata:  metadata of hbm
+			*
+			*/
 			void parseMesh( Metadata& metadata);
+
+			/*!
+			*  \brief parse hbm files
+			*
+			*  \param p:  parser rules
+			*  \param filename:  string of hbm model file location
+			*  \param whole:  false->only mesh component (nodes and elements), true->all declared component in rule file
+			*
+			*/
 			void parse( parser::Parser* p, const std::string filename, bool whole=true);
+
+			/*!
+			*  \brief update hbm files using information in metdata
+			*
+			*  \param metadata:  metadata of hbm
+			*
+			*/
+			void updateMesh( Metadata& metadata);
+			/*!
+			*  \brief update hbm files (only nodes coordinates are updated)
+			*
+			*  \param p:  parser rules
+			*  \param filename:  string of hbm model file location
+			*
+			*/
+			void update( parser::Parser* p, const std::string filename);
+			/*!
+			*  \brief fill medata using information in parser rule (waiting medata module)
+			*
+			*  \param p:  parser rules
+			*  \param metadata:  metadata of hbm
+			*
+			*/
 			void fillMetadata( parser::Parser* p, Metadata& metadata);
-			virtual void convMeshDef( std::map<Id,Id>& map_id);
 		};
 
         template< >	void FEModel::set<Node>( Node* node);

@@ -50,6 +50,11 @@ void Entity::serializeXml(tinyxml2::XMLElement* element) const
     element->InsertEndChild(xmlIds);
 }
 
+void Entity::setName( const std::string& name) {
+	m_name = name;
+}
+
+
 }
 }
 

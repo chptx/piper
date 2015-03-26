@@ -1,222 +1,143 @@
 <!-- ************************************* -->
 <!-- formatinformation -->
 <!-- ************************************* -->
-<!ELEMENT formatInformation (comment,include?,separator*)>
-<!ATTLIST formatInformation format CDATA #REQUIRED>
-<!ELEMENT comment (#PCDATA)>
-<!ELEMENT include (#PCDATA)>
-<!ELEMENT separator (#PCDATA)>
+<!ELEMENT formatInformation		(comment,include?,separator*)>
+<!ATTLIST formatInformation
+		  format		CDATA		#REQUIRED>
+<!ELEMENT comment				(#PCDATA)>
+<!ELEMENT include				(#PCDATA)>
+<!ELEMENT separator				(#PCDATA)>
+
 
 <!-- ************************************* -->
 <!-- mesh -->
 <!-- ************************************* -->
-<!ELEMENT mesh (component,elementOrdering?)>
-<!ELEMENT component (componentNode,componentElement1D?,componentElement2D?,componentElement3D?,componentFrame?,
-componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,componentGGroup?,componentJoint?)>
-<!ELEMENT componentNode (#PCDATA)>
-<!ELEMENT componentElement1D (#PCDATA)>
-<!ELEMENT componentElement2D (#PCDATA)>
-<!ELEMENT componentElement3D (#PCDATA)>
-<!ELEMENT componentFrame (#PCDATA)>
-<!ELEMENT componentGNode (#PCDATA)>
-<!ELEMENT componentGElement1D (#PCDATA)>
-<!ELEMENT componentGElement2D (#PCDATA)>
-<!ELEMENT componentGElement3D (#PCDATA)>
-<!ELEMENT componentGGroup (#PCDATA)>
-<!ELEMENT componentJoint (#PCDATA)>
+<!ELEMENT meshComponent			((componentNode,componentElement1D,componentElement2D,componentElement3D,
+								  componentGNode,componentGElement1D,componentGElement2D,componentGElement3D,componentGGroup,componentJoint,componentFrame),elementOrdering*)>
+<!ELEMENT componentNode			(#PCDATA)>
+<!ELEMENT componentElement1D	(#PCDATA)>
+<!ELEMENT componentElement2D	(#PCDATA)>
+<!ELEMENT componentElement3D	(#PCDATA)>
+<!ELEMENT componentFrame		(#PCDATA)>
+<!ELEMENT componentGNode		(#PCDATA)>
+<!ELEMENT componentGElement1D	(#PCDATA)>
+<!ELEMENT componentGElement2D	(#PCDATA)>
+<!ELEMENT componentGElement3D	(#PCDATA)>
+<!ELEMENT componentGGroup		(#PCDATA)>
+<!ELEMENT componentJoint		(#PCDATA)>
 
-<!ELEMENT elementOrdering (hexa?,penta?,pyra?,tetra?,quad?,tri?)>
-<!ELEMENT hexa (#PCDATA)>
-<!ELEMENT penta (#PCDATA)>
-<!ELEMENT pyra (#PCDATA)>
-<!ELEMENT tetra (#PCDATA)>
-<!ELEMENT quad (#PCDATA)>
-<!ELEMENT tri (#PCDATA)>
-
-<!--
-<!ELEMENT frameDirection (directionX,directionY,directionZ)>
-<!ELEMENT directionX EMPTY>
-<!ATTLIST directionX plane (xy|xz) #REQUIRED>
-<!ELEMENT directionY EMPTY>
-<!ATTLIST directionY plane (yx|yz) #REQUIRED>
-<!ELEMENT directionZ EMPTY>
-<!ATTLIST directionZ plane (zx|zy) #REQUIRED>
--->
-
-<!-- ************************************* -->
-<!-- association -->
-<!-- ************************************* -->
-<!ELEMENT association (entity*,landmarks*,joint*)>
-<!ELEMENT entity (keyword,id?)>
-<!ATTLIST entity name CDATA #REQUIRED>
-<!ELEMENT landmarks (keyword,id?)>
-<!ATTLIST landmarks name CDATA #REQUIRED>
-<!ATTLIST landmarks type (point|sphere|barycenter) #REQUIRED>
-<!ELEMENT joint (keyword,entity_1,entity_2)>
-<!ATTLIST joint name CDATA #REQUIRED>
-<!ELEMENT keyword (#PCDATA)>
-<!ELEMENT id (#PCDATA)>
-<!ELEMENT entity_1 (#PCDATA)>
-<!ELEMENT entity_2 (#PCDATA)>
+<!ELEMENT elementOrdering 		(hexa?,penta?,pyra?,tetra?,quad?,tri?)>
+<!ELEMENT hexa					(#PCDATA)>
+<!ELEMENT penta					(#PCDATA)>
+<!ELEMENT pyra					(#PCDATA)>
+<!ELEMENT tetra					(#PCDATA)>
+<!ELEMENT quad					(#PCDATA)>
+<!ELEMENT tri					(#PCDATA)>
 
 <!-- ************************************* -->
 <!-- OBJECT -->
 <!-- ************************************* -->
 <!-- OBJECT ModelFile -->
-<!ELEMENT ObjectModelFile (setFile)>
-<!ELEMENT setFile (#PCDATA)>
-
-<!-- OBJECT Common method -->
-<!ENTITY % MethodeSetId '(setId)'>
-<!ELEMENT setId (#PCDATA)> 
-<!ENTITY % MethodeSetName '(setName?)'>
-<!ELEMENT setName (#PCDATA)>
+<!ELEMENT objectModelFile 	(setFile)>
+<!ELEMENT setFile 			(#PCDATA|variable)*>
 
 <!-- OBJECT Node -->
-<!ENTITY % MethodeNode '(setCoord)'>
-<!ELEMENT Node (%MethodeSetId;,%MethodeNode;)>
-<!ELEMENT setCoord (#PCDATA)>
-
+<!ELEMENT objectNode 		(setId,setCoord)>
+<!ELEMENT setId 			(#PCDATA|variable)*>
+<!ELEMENT setCoord 			(#PCDATA|variable)*>
 
 <!-- OBJECT Element_1D -->
-<!ENTITY % MethodeElement1D '(setElemDef)'>
-<!ELEMENT Element1D (%MethodeSetId;,%MethodeElement1D;)>
-<!ELEMENT setElemDef (#PCDATA)>
+<!ELEMENT objectElement1D 	(setId,setElemDef)>
+<!ELEMENT setElemDef 		(#PCDATA|variable)*>
 
 <!-- OBJECT Element_2D -->
-<!ENTITY % MethodeElement2D '(setElemDef)'>
-<!ELEMENT Element2D (%MethodeSetId;,%MethodeElement2D;)>
+<!ELEMENT objectElement2D 	(setId,setElemDef)>
 
 <!-- OBJECT Element_3D -->
-<!ENTITY % MethodeElement3D '(setElemDef)'>
-<!ELEMENT Element3D (%MethodeSetId;,%MethodeElement3D;)>
+<!ELEMENT objectElement3D 	(setId,setElemDef)>
 
 <!-- OBJECT Group -->
-<!ENTITY % typeGroup 'type (Node|Element1D|Element2D|Element3D|Group) #REQUIRED'>
-<!ENTITY % MethodeGroup '(source*,addInGroup?)'>
-<!ELEMENT Group (%MethodeSetId;,%MethodeSetName;,%MethodeGroup;)>
-<!ATTLIST Group %typeGroup;>
-<!ELEMENT addInGroup (#PCDATA)>
-<!ELEMENT source (#PCDATA)>
+<!ELEMENT objectGroup 		(setId,(setName?|addInGroup?)*)>
+<!ATTLIST objectGroup
+		  type				(Node|Element1D|Element2D|Element3D|Group)		#REQUIRED
+>	
+<!ELEMENT setName 			(#PCDATA|variable)*>
+<!ELEMENT addInGroup 		(#PCDATA|sourceId|variable)*>
+<!ELEMENT sourceId 			(#PCDATA)>
+
 
 <!-- OBJECT Frame -->
-<!ENTITY % typeFrame 'type (3nodes|3points) #REQUIRED'>
-<!ENTITY % MethodeFrame '(setOrigin,setFirstDirection,setFirstAxis,setSecondDirection,setPlane)'>
-<!ELEMENT Frame (%MethodeSetId;,%MethodeSetName;,%MethodeFrame;)>
-<!ATTLIST Frame %typeFrame;>
-<!ELEMENT setOrigin (#PCDATA)>
-<!ELEMENT setFirstDirection (#PCDATA)>
-<!ELEMENT setFirstAxis (#PCDATA)>
-<!ELEMENT setSecondDirection (#PCDATA)>
-<!ELEMENT setPlane (#PCDATA)>
+<!ELEMENT objectFrame 			((setId,setType),(setName|setOrigin|setFirstDirection|setFirstAxis|setSecondDirection|setPlane|doIf*)*)>
+<!ELEMENT setType 				(#PCDATA|variable)*>
+<!ELEMENT setOrigin 				(#PCDATA|variable)*>
+<!ELEMENT setFirstDirection		(#PCDATA|variable)*>
+<!ELEMENT setFirstAxis 			(variable)>
+<!ELEMENT setSecondDirection	(#PCDATA|variable)*>
+<!ELEMENT setPlane 				(variable)>
 
-<!-- OBJECT Joint -->
-<!ENTITY % typeJoint 'type (spherical|revolute) #REQUIRED'>
-<!ENTITY % MethodeJoint '(addNode+)'>
-<!ELEMENT Joint (%MethodeSetId;,%MethodeSetName;,%MethodeJoint;)>
-<!ATTLIST Joint %typeJoint;>
-<!ELEMENT setJointId (#PCDATA)>
-<!ELEMENT addNode (#PCDATA)>
-
-<!-- ObjectCreator -->
-<!ENTITY % ObjectCreator '(ObjectModelFile*|Node*|Element3D*|Element2D*|Element1D*|Group*|Frame*|Joint*)*'>
-
-
+<!-- ObjectManipulator -->
+<!ENTITY % ObjectManipulator '(objectModelFile|objectNode|objectElement1D|objectElement2D|objectElement3D|objectGroup|objectFrame)*'>
 
 <!-- ************************************* -->
-<!-- PARSING -->
+<!-- rule -->
 <!-- ************************************* -->
+<!ELEMENT variable				EMPTY>
+<!ATTLIST variable
+		  name		CDATA		#REQUIRED
+>
+		  
+<!ELEMENT variableAssign		EMPTY>
+<!ATTLIST variableAssign
+		  name		CDATA		#REQUIRED
+>
+
+
+<!ELEMENT parseRule				((curLine|variable),parse+)>
+<!ELEMENT curLine				EMPTY>
+<!ELEMENT parse					(variableAssign)>
+<!ATTLIST parse
+		  format		(UI | UIpos | F | C)		#REQUIRED
+		  length		CDATA						"0"
+		  offset		CDATA						"0"
+		  repeat		CDATA						"1"
+		  separator		CDATA						"none"
+>
+
+<!-- parseAction -->
+<!ENTITY % parseAction '(nextLine*|parseRule)+'>
+
+<!ELEMENT condition		(notfind|find|equal)>
+<!ELEMENT notfind		(curLine|variable)>
+<!ATTLIST notfind
+		  value			CDATA		#REQUIRED
+>
+<!ELEMENT find			(curLine|variable)>
+<!ATTLIST find
+		  value			CDATA		#REQUIRED
+>
+<!ELEMENT equal			(curLine|variable)>
+<!ATTLIST equal
+		  value			CDATA		#REQUIRED
+>
+
+<!ELEMENT body      	ANY>
+
+
+<!ELEMENT doWhile      	(condition,body)>
+<!ELEMENT doIf      	(condition,body)>
 
 
 
 
-<!-- Parameter for function to catch a parameter in a line -->
-<!-- format:  Parameter type -->
-<!-- repeat:  the catching populate a vector if >1 -->
-<!-- length:  number of digit to catch or if = 0 the line have separator character, the one define in modelinformation -->
-<!-- offset:  offset to apply (digit or separator) from current position in the line before catching -->
-<!ENTITY % Parse_Parameter
-'format (UI | UIpos | F | C) #REQUIRED 
-repeat CDATA "1" 
-length CDATA "0" 
-offset CDATA "0"
-separator CDATA "none"'> 
-<!-- function to catch 1 or N parameter in  a line -->
-<!ENTITY % assignvar '(strVar|assignVar)'>
-<!ELEMENT ParseRule (#PCDATA | strVar | assignVar)*>
-<!ATTLIST ParseRule %Parse_Parameter;>
-<!ELEMENT strVar (#PCDATA)>
-<!ELEMENT assignVar (#PCDATA)>
+<!ELEMENT rule			((nextLine|doWhile|(%parseAction;))+,(%ObjectManipulator;)+)+ >
+<!ATTLIST rule
+		  keyword		CDATA		#REQUIRED
+>
 
-
-
-<!-- conditional parsing -->
-<!ELEMENT if_find (strVar,equal,ParseRule+)> 
-<!ELEMENT if_notfind (strVar,equal,ParseRule+)> 
-<!ELEMENT equal (#PCDATA)>
-<!ENTITY % cond_parsing '(if_find*|if_notfind*)*'>
-<!-- function to parse a line -->
-<!ELEMENT ParseLine (ParseRule*|%cond_parsing;)+> <!-- call 1 or more to function ParseRule -->
-
-<!-- Utilities parsing -->
-<!ELEMENT SkipLine EMPTY> <!-- skip a line -->
-
-
-
-<!-- ************************************* -->
-<!-- REPEAT A SEQUENCE OF PARSING -->
-<!-- ************************************* -->
-<!-- ParsingBlock.parameter -->
-<!ENTITY % ParsingBlock.parameter ' '>
-<!-- ParsingBlockRepetition -->
-<!-- ParsingBlockRepetition.attribute -->
-<!ENTITY % ParsingBlockRepetition.attribute
-'repeat CDATA "1"'> 
-<!-- ParsingBlockRepetition -->
-<!ELEMENT ParsingBlockRepetition EMPTY>
-<!ATTLIST ParsingBlockRepetition %ParsingBlockRepetition.attribute;>
-
-<!-- ParsingBlockEndBlock -->
-<!-- ParsingBlockEndBlock.attribute -->
-<!ENTITY % ParsingBlockEndBlock.attribute
-'endblock CDATA "ANYC"'> <!-- default value, found any character in le line -->
-<!-- ParsingBlockEndBlock -->
-<!ELEMENT ParsingBlockEndBlock EMPTY>
-<!ATTLIST ParsingBlockEndBlock %ParsingBlockEndBlock.attribute;>
-
-<!-- ************************************* -->
-<!-- <rule> -->
-<!-- ************************************* -->
-
-<!ELEMENT rule ((ParsingBlockEndBlock|ParsingBlockRepetition)?,  ((ParseLine+, (if_find|if_notfind)*,(%ObjectCreator;))+)?, SkipLine*) >
-
-
-<!-- ************************************* -->
-<!-- <parse> -->
-<!-- ************************************* -->
-<!-- autolink between a Group and declared Entity -->
-<!ELEMENT AutoLink (#PCDATA)>
-<!-- variable to link declared Entity and a Group -->
-<!ELEMENT LinkId (#PCDATA)>
-<!ENTITY % ParseCard
-'(keyword, LinkId?, AutoLink?, rule*)'>
-<!ELEMENT parse (%ParseCard;)*>
-
-
+<!ELEMENT nextLine		EMPTY>
 
 
 <!-- ************************************* -->
 <!-- ROOT XML FILE -->
 <!-- ************************************* -->
-<!ELEMENT parsing (formatInformation,mesh?,association,parse*)>
-
-
-
-
-
-
-
-
-
-
-
+<!ELEMENT format_description 	(formatInformation,meshComponent,rule+)>
