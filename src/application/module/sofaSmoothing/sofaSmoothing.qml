@@ -23,7 +23,7 @@ Item {
             id: dynamicSplitView
             Layout.fillHeight: true
             Layout.fillWidth: true
-            uiId: 1
+            uiId: 3000
             sourceComponent: Component {
                 DynamicContent {
                     defaultContentName: "Viewer"

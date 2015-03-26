@@ -21,7 +21,7 @@ Item {
     DynamicSplitView {
         id: dynamicSplitView
         anchors.fill: parent
-        uiId: 1
+        uiId: 1000
         sourceComponent: Component {
             DynamicContent {
                 defaultContentName: "Viewer"
