@@ -80,7 +80,7 @@ Item {
 						//		listView.selection.deselect(index)
 								}
 							else {
-							//console.log("index not in selection")
+						      //  console.log("index not in selection")
 							   sofaScene.onSetDataValue("@/"+listView.model[index]+".activated", false)
 							//	listView.selection.select(index)
 							}
@@ -105,7 +105,8 @@ Item {
                          //   console.log("selection changed")
                         }
                    //     onActivated:activateItem(row)
-                        onClicked:processClickedItem(row)         
+                        onClicked:processClickedItem(row)        
+                        onDoubleClicked:processClickedItem(row)        
                        
 		//			delegate: Item {
 		//			Layout.fillWidth: true

@@ -16,7 +16,7 @@ class ColorFactory:
     def __init__(self, nbColors=40, s=1., v=1.):
         self.palette=list()
         for i in range(0, nbColors):
-            self.palette.append(colorsys.hsv_to_rgb(i/nbColors,1.,1.))
+            self.palette.append(colorsys.hsv_to_rgb(float(i)/nbColors, s, v))
 
     def getColor(self, i):
         return self.palette[i%len(self.palette)]
@@ -38,7 +38,7 @@ def createScene(rootNode):
         entityNode.createObject(
         "VisualModel", name="visual",
         position="@loader.position", triangles="@loader.triangles",
-        color="255 225 0")
+        color=SofaPython.Tools.listToStr(colors.getColor(i)))
         i=i+1
 
     return rootNode
