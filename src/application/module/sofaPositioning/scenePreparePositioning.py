@@ -49,7 +49,7 @@ def createScene(rootNode):
     shutil.rmtree(tmpDir, ignore_errors=True)
     
     scene = Anatomy.sml.ScenePrepare(rootNode, model, tmpDir)
-    scene.param.voxelSize=0.005
+    scene.param.voxelSize=0.01
     scene.param.nbAffineFrames = 10
     scene.param.nbGaussPoints = 30
     scene.createScene()
