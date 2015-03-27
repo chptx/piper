@@ -226,7 +226,6 @@ namespace piper {
 			*
 			*/
 			void parseMesh( Metadata& metadata);
-
 			/*!
 			*  \brief parse hbm files
 			*
@@ -241,17 +240,19 @@ namespace piper {
 			*  \brief update hbm files using information in metdata
 			*
 			*  \param metadata:  metadata of hbm
+			*  \param targetdirectory:  patho to target directory to write updated model files
 			*
 			*/
-			void updateMesh( Metadata& metadata);
+			void updateMesh( Metadata& metadata, const std::string& targetdirectory);
 			/*!
 			*  \brief update hbm files (only nodes coordinates are updated)
 			*
 			*  \param p:  parser rules
 			*  \param filename:  string of hbm model file location
+			*  \param targetdirectory:  patho to target directory to write updated model files
 			*
 			*/
-			void update( parser::Parser* p, const std::string filename);
+			void update( parser::Parser* p, const std::string& filename, const std::string& targetdirectory);
 			/*!
 			*  \brief fill medata using information in parser rule (waiting medata module)
 			*

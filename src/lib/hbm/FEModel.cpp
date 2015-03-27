@@ -11,6 +11,8 @@
 #include <stack>
 #include <algorithm>
 
+#include <boost/filesystem.hpp>
+
 using namespace std;
 namespace piper { 
 	namespace hbm {
@@ -116,6 +118,7 @@ namespace piper {
 			m_elem3D.clear();
 			m_frames.clear();
 			m_joints.clear();
+			// 
 		}
 
 		void FEModel::readMesh(FE_FORMAT format, const string filename, bool whole) {
@@ -142,7 +145,7 @@ namespace piper {
 		void FEModel::parse(parser::Parser* p, const std::string filename, bool whole) {
 			//TODO: validity agains DTd of filerules s done in the context
 			//TODO: verify if filename if exist is done in context
-					
+
 
 
 			// first: try to parse only mesh
@@ -160,7 +163,7 @@ namespace piper {
 				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 					incfile.push( *itv);
 			}
-			
+
 			if (whole) {
 				// first: try to parse only mesh
 				option=parser::DECLA_ONLY;
@@ -183,23 +186,70 @@ namespace piper {
 
 		}
 
-		void FEModel::updateMesh( Metadata& metadata) {
+		void FEModel::updateMesh( Metadata& metadata, const std::string& targetdirectory) {
 			// read rule file to get info for updating model files
 			parser::Parser* p = new parser::Parser( metadata.rulePath());
 			// update model file, only nodes 
-			update( p, metadata.sourcePath());
+			update( p, metadata.sourcePath(), targetdirectory);
 
 		}
 
-		void FEModel::update( parser::Parser* p, const std::string filename) {
+		void FEModel::update( parser::Parser* p, const std::string& filename, const std::string& targetdirectory) {
+			namespace fs=boost::filesystem;
+			// first: copy model file in target directory
+			fs::path sourcefilePath(filename);
+			string sourcefile = sourcefilePath.filename().string();
 
+			fs::path targetfilePath(targetdirectory);
+			if (!fs::exists( targetfilePath))
+				fs::create_directory( targetfilePath);
+			fs::path fulltargetfilePath = targetfilePath / sourcefile;
+
+
+			if(fs::exists(  fulltargetfilePath))
+				remove( fulltargetfilePath);
+			try	{
+				boost::filesystem::copy_file( sourcefilePath, fulltargetfilePath);
+			} catch (const boost::filesystem::filesystem_error& e)
+			{
+				std::cerr << "Error: " << e.what() << std::endl;
+			}
+
+
+			stack<string> incfile;
+			vector<string> incfilecur;
+			//
+			incfilecur = p->updatefile(this, fulltargetfilePath.string());
+			for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
+				incfile.push( *itv);
+			while (incfile.size() > 0) {
+				std::string curfile=incfile.top();
+				incfile.pop();
+				// copy current include file
+				fs::path fulltargetincfilePath( curfile);
+				fs::path fullsourceincfilePath( sourcefilePath.parent_path() / fulltargetincfilePath.filename());
+
+				if(fs::exists(  fulltargetincfilePath))
+					remove( fulltargetincfilePath);
+				try	{
+					boost::filesystem::copy_file( fullsourceincfilePath, fulltargetincfilePath);
+				} catch (const boost::filesystem::filesystem_error& e)
+				{
+					std::cerr << "Error: " << e.what() << std::endl;
+				}
+				incfilecur = p->updatefile(this, curfile);
+				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
+					incfile.push( *itv);
+			}
 		}
 
 
 
-			void FEModel::fillMetadata( parser::Parser* p, Metadata& metadata) {
+		void FEModel::fillMetadata( parser::Parser* p, Metadata& metadata) {
 			p->fillMetadata( this, metadata);
 		}
+
+
 
 
 		template<>
@@ -239,31 +289,31 @@ namespace piper {
 		template< >
 		void FEModel::set<GroupNode>( GroupNode* gnode) {
 			//if (m_gnodes.isValidId( gnode->getId())) //if this not already declared
-				setComponent( &m_gnodes, gnode);
+			setComponent( &m_gnodes, gnode);
 		}
 
 		template< >
 		void FEModel::set<GroupElements1D>( GroupElements1D* gelem) {
 			//if (m_gelem1d.isValidId( gelem->getId())) //if this not already declared
-				setComponent( &m_gelem1d, gelem);
+			setComponent( &m_gelem1d, gelem);
 		}
 
 		template< >
 		void FEModel::set<GroupElements2D>( GroupElements2D* gelem) {
 			//if (m_gelem2d.isValidId( gelem->getId())) //if this not already declared
-				setComponent( &m_gelem2d, gelem);
+			setComponent( &m_gelem2d, gelem);
 		}
 
 		template< >
 		void FEModel::set<GroupElements3D>( GroupElements3D* gelem) {
 			//if (m_gelem3d.isValidId( gelem->getId())) //if this not already declared
-				setComponent( &m_gelem3d, gelem);
+			setComponent( &m_gelem3d, gelem);
 		}
 
 		template< >
 		void FEModel::set<GroupGroups>( GroupGroups* ggroup) {
 			//if (m_gelem3d.isValidId( gelem->getId())) //if this not already declared
-				setComponent( &m_ggroup, ggroup);
+			setComponent( &m_ggroup, ggroup);
 		}
 
 
@@ -275,10 +325,10 @@ namespace piper {
 		template<>
 		const Node* FEModel::get<Node>( const Id& id) const{
 			return m_nodes.getEntity( id);
-        }
-        Node const& FEModel::getNode(const Id& id) const {
-            return *m_nodes.getEntity(id);
-        }
+		}
+		Node const& FEModel::getNode(const Id& id) const {
+			return *m_nodes.getEntity(id);
+		}
 
 
 		template< >
@@ -302,9 +352,9 @@ namespace piper {
 			return m_elem2D.getEntity( id);
 		}
 
-        Element2D const& FEModel::getElement2D(const Id& id) const {
-            return *m_elem2D.getEntity(id);
-        }
+		Element2D const& FEModel::getElement2D(const Id& id) const {
+			return *m_elem2D.getEntity(id);
+		}
 
 		template< >
 		Element3D* FEModel::get<Element3D>( const Id& id) {
@@ -340,9 +390,9 @@ namespace piper {
 		GroupNode* FEModel::get<GroupNode>( const Id& id) {
 			return m_gnodes.getEntity( id);
 		}
-        GroupNode const& FEModel::getGroupNode(const Id& id) const {
-            return *m_gnodes.getEntity( id);
-        }
+		GroupNode const& FEModel::getGroupNode(const Id& id) const {
+			return *m_gnodes.getEntity( id);
+		}
 
 		template< >
 		const GroupNode* FEModel::get<GroupNode>( const Id& id) const {
@@ -368,9 +418,9 @@ namespace piper {
 		const GroupElements2D* FEModel::get<GroupElements2D>( const Id& id) const {
 			return m_gelem2d.getEntity( id);
 		}
-        GroupElements2D const& FEModel::getGroupElement2D(const Id& id) const {
-            return *m_gelem2d.getEntity(id);
-        }
+		GroupElements2D const& FEModel::getGroupElement2D(const Id& id) const {
+			return *m_gelem2d.getEntity(id);
+		}
 
 		template< >
 		GroupElements3D* FEModel::get<GroupElements3D>( const Id& id) {

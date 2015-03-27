@@ -439,8 +439,6 @@ namespace piper {
 
 
 				while (p.getnextkeyword()) {
-					if (p.curkw=="FRAME")
-						int toto = 1;
 					p.keywordrules[p.curkw]->eval( &p);
 				}
 
@@ -458,6 +456,48 @@ namespace piper {
 				}
 				return p.incfiles;
 			}
+
+
+			vector<string> Parser::updatefile(  FEModel* femodel, const std::string& filename) {
+				vector<string> incfiles;
+				p.incfiles.clear();
+
+				m_filename = filename;
+				p.option = NODE_ONLY;
+				p.femodel=femodel;
+				boost::filesystem::path modelFilePath(m_filename);
+				ifstream file(modelFilePath.string(), ios::in);
+				if(!file.is_open())
+				{
+					cerr << "[FAILED] Parse model file: " << endl;
+					cerr << "Can not open model file: " << modelFilePath.string() << endl;
+				}
+				p.stream=&file;
+				if (!p.defineKwList( ))
+					return p.incfiles;
+
+
+				while (p.getnextkeyword()) {
+					p.keywordrules[p.curkw]->eval( &p);
+				}
+
+				if (p.incfiles.size()>0) {
+					vector<string> incfiles;
+					for(vector<string>::const_iterator it=p.incfiles.begin(); it!=p.incfiles.end(); ++it) {
+						boost::filesystem::path modelIncPath(*it);
+						string tmp;
+						if (!modelIncPath.has_parent_path())
+							tmp = modelFilePath.parent_path().string() + "/" + *it;
+						else tmp=*it;
+						incfiles.push_back( tmp);
+					}
+					return incfiles;
+				}
+				return p.incfiles;
+
+			}
+
+
 
 
 			bool ParserInfo::getnextkeyword() {
@@ -515,6 +555,9 @@ namespace piper {
 					keywordlist.insert(meshcomp[MESHCOMP::componentElement1D].begin(), meshcomp[MESHCOMP::componentElement1D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentElement2D].begin(), meshcomp[MESHCOMP::componentElement2D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentElement3D].begin(), meshcomp[MESHCOMP::componentElement3D].end()); 
+				}
+				if (option==OPTION::NODE_ONLY) {
+					//keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
 				}
 				else if (option==OPTION::DECLA_ONLY) { // TODO: here emulate file with metadata in Vendorformat
 					keywordlist.insert(meshcomp[MESHCOMP::componentGNode].begin(), meshcomp[MESHCOMP::componentGNode].end()); 

@@ -299,3 +299,29 @@ TEST(parsePamCrash,FEModel_test) {
 	EXPECT_EQ(Joint::JointType::JOINT_REVOLUTE, m.get<Joint>( m.getJoints().listId()[1])->getJointType());
 
 }
+
+
+TEST(updateNodecoord,FEModel_test) {
+	// parse
+	std::string modelfile="data/model_01.dyn";
+	std::string  rulefile = "data/Parsingrules_LSDyna_Fixed.xml";
+	piper::hbm::FEModel m;
+	piper::hbm::parser::Parser* p = new piper::hbm::parser::Parser( rulefile);
+	m.parse( p, modelfile, true);
+	// modify one coordinate
+	// todo: modify one coordinate
+	// update model
+	boost::filesystem::path updatefiles = boost::filesystem::temp_directory_path();
+	m.update( p, modelfile, updatefiles.string());
+	// reload to check
+	m.clear();
+	piper::hbm::FEModel mcheck;
+	std::string modelfileupdated = updatefiles.string() + "/model_01.dyn";
+	mcheck.parse( p, modelfileupdated, true);
+	//
+	Id id= Node::getIdfromIdFormat( IdFormat("*NODE",7020563)) ;
+	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( id)->getCoordX() - 3.84251));
+	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( id)->getCoordY() + 94.412003));
+	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( id)->getCoordZ() - 13.2169));
+
+}

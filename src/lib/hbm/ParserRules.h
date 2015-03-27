@@ -16,7 +16,7 @@ namespace piper {
 		//forward declaration
 		class FEModel;
 		namespace parser {
-			enum OPTION{MESH_ONLY, DECLA_ONLY};
+			enum OPTION{MESH_ONLY, NODE_ONLY, DECLA_ONLY};
 
 			//-------------------------------------------------------------------------------------------//
 			//------------------ LOCAL VAR---------------------------------------------------------------//
@@ -622,6 +622,7 @@ namespace piper {
 				Parser(const std::string file);
 				~Parser();
 				std::vector<std::string> parsefile(  FEModel* femodel, const std::string filename, OPTION option);
+				std::vector<std::string> updatefile(  FEModel* femodel, const std::string& filename);
 				Term* Clone() const {return new Parser(*this);};
 				void init();
                 std::string getFormat() const {return p.myFormatinfo.format;};
