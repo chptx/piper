@@ -2,6 +2,8 @@ project(piper-common)
 
 find_package(PythonLibs REQUIRED)
 include_directories(${PYTHON_INCLUDE_PATH})
+link_directories(${SOFA_LIBRARY_DIRS})
+include_directories(${SOFA_INCLUDE_DIRS})
 
 set(HEADER_FILES
     message.h
@@ -22,8 +24,8 @@ set(SWIG_FILES
 )
 
 add_library(pipercommon SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
-target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} hbm)
-qt5_use_modules(pipercommon Core Concurrent)
+target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${SOFA_LIBRARIES} hbm)
+qt5_use_modules(pipercommon Core Gui Concurrent Qml)
 
 if(WIN32)
 	install(TARGETS pipercommon LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)

@@ -5,6 +5,8 @@
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
 
+#include <SofaQtQuickGUI/Scene.h>
+
 #include "message.h"
 #include "BatchEngine.h"
 #include "XMLValidationProcess.h"
@@ -131,6 +133,14 @@ void Context::saveModel(std::string const& modelFile)
     else
         m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::write, modelFile ) );
 }
+
+sofa::qtquick::Scene& Context::sofaScene()
+{
+    if (BatchEngine::instance().isBatchMode()) {
+        return BatchEngine::instance().sofaScene();
+    }
+}
+
 
 QUrl Context::modelFile() const
 {

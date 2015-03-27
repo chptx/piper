@@ -1,6 +1,6 @@
 project(piper-app)
 
-find_package(Qt5 COMPONENTS Quick Widgets Concurrent REQUIRED)
+find_package(Qt5 COMPONENTS Quick Widgets Concurrent Qml REQUIRED)
 
 find_package(Boost COMPONENTS system filesystem REQUIRED)
 include_directories(${Boost_INCLUDE_DIRS})

@@ -21,6 +21,13 @@
 
 #include <hbm/HumanBodyModel.h>
 
+// fwd declaration
+namespace sofa {
+namespace qtquick {
+class Scene;
+}
+}
+
 namespace piper {
 
 /** Context of the application
@@ -60,6 +67,8 @@ public:
      * @see piper::lendl
      */
     QTextStream& logStream() {return m_logStream;}
+
+    sofa::qtquick::Scene & sofaScene();
 
     /** shortcut to get the log stream
      * @see Context::logStream()

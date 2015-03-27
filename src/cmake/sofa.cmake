@@ -25,7 +25,13 @@ if(NOT SOFA_BUILD_SUFFIX STREQUAL "d" AND NOT SOFA_BUILD_SUFFIX STREQUAL "rd"  A
     set(SOFA_BUILD_SUFFIX "")
 endif()
 
-set(SOFA_INCLUDE_DIRS ${SOFA_EXTLIBS_INCLUDE_DIR}/framework ${SOFA_EXTLIBS_INCLUDE_DIR}/modules ${SOFA_EXTLIBS_INCLUDE_DIR}/applications)
+set(SOFA_INCLUDE_DIRS
+    ${SOFA_EXTLIBS_INCLUDE_DIR}/framework
+    ${SOFA_EXTLIBS_INCLUDE_DIR}/modules
+    ${SOFA_EXTLIBS_INCLUDE_DIR}/applications
+    ${SOFA_EXTLIBS_INCLUDE_DIR}/applications/plugins
+    ${SOFA_EXTLIBS_INCLUDE_DIR}/extlibs/tinyxml
+)
 
 if(UNIX)
     set(SOFA_LIBRARY_DIRS ${CMAKE_BINARY_DIR}/lib/sofa)
@@ -36,6 +42,7 @@ endif(UNIX)
 set(SOFA_LIBRARIES 
     SofaGuiCommon${SOFA_BUILD_SUFFIX}
     SofaHelper${SOFA_BUILD_SUFFIX}
+    SofaQtQuickGUI${SOFA_BUILD_SUFFIX}
 )
 
 # required plugins for piper
@@ -77,7 +84,9 @@ if(${SOFA_USE_EXTERNAL})
         ${SOFA_SRC}/framework/*.h ${SOFA_SRC}/framework/*.inl
         ${SOFA_SRC}/modules/*.h ${SOFA_SRC}/modules/*.inl
         ${SOFA_SRC}/applications/sofa/*.h ${SOFA_SRC}/applications/sofa/*.inl
+        ${SOFA_SRC}/applications/plugins/SofaQtQuickGUI/*.h
     )
+    list(APPEND SOFA_HEADERS extlibs/tinyxml/tinyxml.h)
     foreach(HEADER ${SOFA_HEADERS})
         add_custom_command(TARGET sofa-header-copy
             PRE_BUILD

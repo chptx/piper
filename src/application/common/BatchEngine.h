@@ -2,6 +2,8 @@
 #include <QtConcurrent/QtConcurrent>
 #include <QFutureWatcher>
 
+#include <SofaQtQuickGUI/Scene.h>
+
 #ifdef WIN32
 #	ifdef pipercommon_EXPORTS
 #		define PIPERCOMMON_EXPORT __declspec( dllexport )
@@ -32,6 +34,8 @@ public:
     /// Is the application in batch mode ?
     bool isBatchMode() const {return m_isBatchMode;}
 
+    sofa::qtquick::Scene& sofaScene() {return m_sofaScene;}
+
     /// run the script given in input
     void run(QString script);
 
@@ -44,6 +48,7 @@ private:
 
     QFutureWatcher<void> m_batchFutureWatcher;
     bool m_isBatchMode;
+    sofa::qtquick::Scene m_sofaScene;
 
 private slots:
     void end();
