@@ -23,6 +23,11 @@ namespace piper {
 				m_map_id_idf.erase( *it);
 				m_map_idf_id.erase ( idf);
 			}
+			if (m_map_id_idf.size()>0)
+				cs_count_= m_map_id_idf.rbegin()->first;
+			else
+				cs_count_ = -1;
+
 		}
 
 		//template< typename Tdef>
