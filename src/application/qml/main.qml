@@ -245,15 +245,6 @@ ApplicationWindow {
                 moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
             }
         }
-        Action {
-            id: dummyAction
-            checkable: true
-            text: "dummy"
-            onTriggered: {
-                console.log("module dummy")
-                moduleLoader.setSource("")
-            }
-        }
     }
 
     menuBar: MenuBar {
@@ -332,10 +323,6 @@ ApplicationWindow {
                             id: sofaPositioningButton
                             Layout.fillWidth: true
                             action: sofaPositioningAction
-                        }
-                        Button {
-                            action: dummyAction
-                            Layout.fillWidth: true
                         }
                     }
                 }
