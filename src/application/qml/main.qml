@@ -184,6 +184,18 @@ ApplicationWindow {
         onTriggered: aboutDialog.open()
     }
 
+    Action {
+        id: showLogPanelAction
+        shortcut: "F3"
+        text: "Log Panel"
+        tooltip: "show/hide log panel (F3)"
+        checkable: true
+        checked: logMessage.visible
+        onTriggered: {
+            logMessage.visible = !logMessage.visible;
+        }
+    }
+
     ExclusiveGroup {
         id: moduleGroup
         Action {
@@ -330,13 +342,7 @@ ApplicationWindow {
                 Button {
                     anchors.bottom: leftPanel.bottom
                     anchors.right: leftPanel.right
-                    text: "Log Panel"
-                    tooltip: "show/hide log panel"
-                    checkable: true
-                    checked: logMessage.visible
-                    onClicked: {
-                        logMessage.visible = !logMessage.visible;
-                    }
+                    action: showLogPanelAction
                 }
             }
         }
