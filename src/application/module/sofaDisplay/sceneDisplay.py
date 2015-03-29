@@ -28,7 +28,8 @@ def createScene(rootNode):
     colors = ColorFactory()
 
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
-
+    rootNode.createObject('ClipPlane', name="Clip", normal="0 -1 0", position="0 -50 0", active=True)
+ 
 
     i=0
     for entity in model.metadata().entities().values():

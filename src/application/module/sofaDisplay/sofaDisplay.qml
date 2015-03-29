@@ -188,6 +188,21 @@ Item {
                         }
                     }
         }
+		Button {
+            id: clipPlaneBtn
+            anchors.top: top
+            anchors.right: right
+            text: "clipPlane"
+            tooltip: "activate ClippingPlane"
+      
+                    onClicked: {
+                      //  console.log("invert selection"+listView.model.length)
+					  if(sofaScene.status == 1 && sofaScene.onDataValue("@/Clip.name")){
+						 sofaScene.onSetDataValue("@/Clip.active",!sofaScene.onDataValue("@/Clip.active"))
+					  }
+
+                    }
+        }
     }
 
 		}
