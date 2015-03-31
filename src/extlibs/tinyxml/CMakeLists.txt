@@ -23,12 +23,13 @@ endif(MSVC)
 
 ################################
 # Add targets
-add_library(tinyxml2 tinyxml2.cpp tinyxml2.h)
+add_library(tinyxml2 SHARED tinyxml2.cpp tinyxml2.h)
 set_target_properties(tinyxml2 PROPERTIES
         COMPILE_DEFINITIONS "TINYXML2_EXPORT"
 	VERSION "${GENERIC_LIB_VERSION}"
 	SOVERSION "${GENERIC_LIB_SOVERSION}")
 
 install(TARGETS tinyxml2 LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
+install(FILES tinyxml2.h DESTINATION include/piper/tinyxml)
 
 

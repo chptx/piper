@@ -3,17 +3,21 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|@USERFILE_PLATFORM@'">
     <LocalDebuggerEnvironment>PATH=%PATH%;@USERFILE_ENVIRONMENT@</LocalDebuggerEnvironment>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+    <LocalDebuggerWorkingDirectory>@USERFILE_WORKINGDIR@</LocalDebuggerWorkingDirectory>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|@USERFILE_PLATFORM@'">
     <LocalDebuggerEnvironment>PATH=%PATH%;@USERFILE_ENVIRONMENT@</LocalDebuggerEnvironment>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+    <LocalDebuggerWorkingDirectory>@USERFILE_WORKINGDIR@</LocalDebuggerWorkingDirectory>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|@USERFILE_PLATFORM@'">
     <LocalDebuggerEnvironment>PATH=%PATH%;@USERFILE_ENVIRONMENT@</LocalDebuggerEnvironment>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+    <LocalDebuggerWorkingDirectory>@USERFILE_WORKINGDIR@</LocalDebuggerWorkingDirectory>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|@USERFILE_PLATFORM@'">
     <LocalDebuggerEnvironment>PATH=%PATH%;@USERFILE_ENVIRONMENT@</LocalDebuggerEnvironment>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+    <LocalDebuggerWorkingDirectory>@USERFILE_WORKINGDIR@</LocalDebuggerWorkingDirectory>
   </PropertyGroup>
 </Project>

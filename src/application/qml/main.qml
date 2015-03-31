@@ -1,9 +1,12 @@
 import QtQuick 2.3
 import QtQuick.Controls 1.2
+import QtQuick.Controls.Styles 1.3
 import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 import piper.Kriging 1.0
+
+import SofaBasics 1.0
 
 ApplicationWindow {
     id: applicationWindow
@@ -13,6 +16,16 @@ ApplicationWindow {
     y:settingsWindow.y
     width: settingsWindow.width
     height: settingsWindow.height
+
+    style: ApplicationWindowStyle {
+            background: null
+        }
+
+    // sofa scene
+    Scene {
+        id: sofaScene
+        asynchronous: true
+    }
 
     Component.onCompleted: {
         context.modelFileChanged.connect(recentModels.onModelOpened)
@@ -76,6 +89,16 @@ ApplicationWindow {
         onTriggered: recentModels.clear()
     }
 
+//    Action {
+//        id: debugAction
+//        text: qsTr("Debug")
+//        onTriggered: {
+//            console.log("settings: "+settings.recentModels+settings.recentModels.length)
+//            console.log("recentModels: "+recentModels.models+recentModels.models.length)
+//        }
+//    }
+
+
     Action {
         id: loadCtrlPtSrcAction
         text: qsTr("Load CtrlPtSrc")
@@ -99,21 +122,24 @@ ApplicationWindow {
     QtObject {
         id: recentModels
         property int maxRecentModels: 5
-        property var models
+//        property string models: []
+        property string models: ""
 
         function onModelOpened() {
-            if (context.modelFile.toString()==="")
-                return
-            var i=models.indexOf(context.modelFile)
-            if (i!=-1) {
-                models.splice(i,1)
-            }
-            models.unshift(context.modelFile)
-            models=models.slice(0,maxRecentModels)
+//            if (context.modelFile.toString()==="")
+//                return
+//            var i=models.indexOf(context.modelFile)
+//            if (i!==-1) {
+//                models.splice(i,1)
+//            }
+//            models.unshift(context.modelFile)
+//            models=models.slice(0,maxRecentModels)
+            models=context.modelFile
         }
 
         function clear() {
-            models = []
+//            models = []
+            models = ""
         }
 
         onModelsChanged: {
@@ -121,11 +147,15 @@ ApplicationWindow {
         }
 
         function updateRecentModelsMenu() {
+            console.log("recentModels.updateRecentModelsMenu: " + models.length)
             menuRecentModels.clear()
-            for (var i=0; i<models.length; i++) {
-                var item = menuRecentModels.addItem(models[i])
-                item.action=openRecentAction
-            }
+
+//            for (var i=0; i<models.length; i++) {
+//                var item = menuRecentModels.addItem(models[i])
+//                item.action=openRecentAction
+//            }
+            var item = menuRecentModels.addItem(models)
+            item.action=openRecentAction
             menuRecentModels.addSeparator()
             menuRecentModels.addItem( "clear" ).action=clearRecentModelsAction
         }
@@ -187,6 +217,33 @@ ApplicationWindow {
             }
 		}
         Action {
+            id: sofaDisplayAction
+            checkable: true
+            text: qsTr("Sofa Display")
+            tooltip: qsTr("Sofa Display")
+            onTriggered: {
+                moduleLoader.setSource("qrc:///module/sofaDisplay/SofaDisplay.qml")
+            }
+        }
+        Action {
+            id: sofaSmoothingAction
+            checkable: true
+            text: qsTr("Sofa Smoothing")
+            tooltip: qsTr("Sofa Smoothing")
+            onTriggered: {
+                moduleLoader.setSource("qrc:///module/sofaSmoothing/sofaSmoothing.qml")
+            }
+        }
+        Action {
+            id: sofaPositioningAction
+            checkable: true
+            text: qsTr("Sofa Positioning")
+            tooltip: qsTr("Sofa Positioning")
+            onTriggered: {
+                moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
+            }
+        }
+        Action {
             id: dummyAction
             checkable: true
             text: "dummy"
@@ -225,8 +282,17 @@ ApplicationWindow {
         }
     }
 
+    toolBar: ToolBar {
+        enabled: !context.isBusy
+        RowLayout {
+            ToolButton { action: openAction }
+            ToolButton { action: saveAction }
+//            ToolButton { action: debugAction }
+        }
+    }
     RowLayout {
         anchors.fill: parent
+        spacing: 0
         enabled: !context.isBusy
         ColumnLayout {
             id: leftPanel
@@ -239,11 +305,41 @@ ApplicationWindow {
                 ToolButton { action: saveAction }
             }
             GroupBox {
-                title:qsTr("Module")
-                ColumnLayout {
-                    Button {
-                        id: infoButton
-                        action: checkAction
+                anchors.bottom: parent.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                GroupBox {
+                    width: parent.width
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    title:qsTr("Module")
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        Button {
+                            id: infoButton
+                            Layout.fillWidth: true
+                            action: checkAction
+                        }
+                        Button {
+                            id: sofaDisplayButton
+                            Layout.fillWidth: true
+                            action: sofaDisplayAction
+                        }
+                        Button {
+                            id: sofaSmoothingButton
+                            Layout.fillWidth: true
+                            action: sofaSmoothingAction
+                        }
+    //                        Button {
+    //                            id: sofaPositioningButton
+    //                            action: sofaPositioningAction
+    //                        }
+                        Button {
+                            action: dummyAction
+                            Layout.fillWidth: true
+                        }
                     }
 					Button {
 						id: krigingButton
@@ -254,17 +350,6 @@ ApplicationWindow {
                     }
                 }
             }
-            Button {
-                anchors.bottom: leftPanel.bottom
-                anchors.right: leftPanel.right
-                text: "Log Panel"
-                tooltip: "show/hide log panel"
-                checkable: true
-                checked: logMessage.visible
-                onClicked: {
-                    logMessage.visible = !logMessage.visible;
-                }
-            }
         }
         SplitView {
             Layout.fillHeight: true
@@ -272,8 +357,15 @@ ApplicationWindow {
             orientation: Qt.Vertical
             Loader {
                 id: moduleLoader
+                asynchronous: false
                 Layout.fillHeight: true
                 Layout.fillWidth: true
+                onStatusChanged: {
+                    if (status === Loader.Null) console.log('moduleLoader: Null')
+                    if (status === Loader.Loading) console.log('moduleLoader: Loading')
+                    if (status === Loader.Ready) console.log('moduleLoader: Ready')
+                    if (status === Loader.Error) console.log('moduleLoader: Error')
+                }
             }
             TextArea {
                 // TODO: scrollview should scroll to follow the content
@@ -317,10 +409,11 @@ ApplicationWindow {
     FileDialog {
         id: newModelDialog
         title: qsTr("Select source model...")
-        nameFilters: ["LS-Dyna (*.dyn *.k *.xml)"]
+        nameFilters: ["LS-Dyna (*.dyn *.k *.key *.xml)"]
         selectMultiple: true
         onAccepted: {
             context.newModel(newModelDialog.fileUrls)
+            checkAction.trigger()
         }
     }
 
@@ -330,6 +423,7 @@ ApplicationWindow {
         nameFilters: ["Model files (*.xml)"]
         onAccepted: {
             context.openModel(openDialog.fileUrl)
+            checkAction.trigger()
         }
     }
 

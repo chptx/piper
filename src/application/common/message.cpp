@@ -28,6 +28,7 @@ QTextStream& DONE(QTextStream& out)
     return out << "<font color=\"blue\">[DONE]</font> ";
 }
 
+QTextStream& FAILEDMSG(QTextStream& out)
 QTextStream& WARNING(QTextStream& out)
 {
     return out << "<font color=\"orange\">[WARNING]</font> ";

@@ -3,6 +3,16 @@
 
 #include "hbm/IMeshComponent.h"
 #include "Metadata.h"
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
+"
 
 #include <string>
 #include <sstream>
@@ -548,6 +558,7 @@ namespace piper {
 
 
 			class Association;
+			class HBM_EXPORT Parser {
 			class ParserInfo {
 			public:
 

@@ -7,6 +7,7 @@
 
 #include "common/message.h"
 #include "common/XMLValidationProcess.h"
+#include "BatchEngine.h"
 
 namespace piper {
 
@@ -46,31 +47,31 @@ QStringList Context::availableSourceFormat() const
     return formats;
 }
 
+
 void Context::clearLog()
 {
     m_logMessage.clear();
     emit logMessageChanged();
 }
 
-void Context::newModel(const QList<QUrl>& rulesAndModelFile)
+void Context::newModel(const QList<QUrl>& rulesAndSourceModelFile)
 {
     m_modelFile="";
-    if (rulesAndModelFile.size()!=2) {
-        qDebug() << "Context::newModel: need rules and model file, given: " << rulesAndModelFile;
+    if (rulesAndSourceModelFile.size()!=2) {
+        qDebug() << "Context::newModel: need rules and model file, given: " << rulesAndSourceModelFile;
     }
-    std::string rulesFile, modelFile;
-    if (QFileInfo(rulesAndModelFile[0].toString()).suffix() == "xml") {
-        rulesFile = rulesAndModelFile[0].toLocalFile().toStdString();
-        modelFile = rulesAndModelFile[1].toLocalFile().toStdString();
+    std::string rulesFile, sourceModelFile;
+    if (QFileInfo(rulesAndSourceModelFile[0].toString()).suffix() == "xml") {
+        rulesFile = rulesAndSourceModelFile[0].toLocalFile().toStdString();
+        sourceModelFile = rulesAndSourceModelFile[1].toLocalFile().toStdString();
     }
     else {
-        rulesFile = rulesAndModelFile[1].toLocalFile().toStdString();
-        modelFile = rulesAndModelFile[0].toLocalFile().toStdString();
+        rulesFile = rulesAndSourceModelFile[1].toLocalFile().toStdString();
+        sourceModelFile = rulesAndSourceModelFile[0].toLocalFile().toStdString();
     }
 
     Context::log() << START << "New model | rules: " << QString::fromStdString(rulesFile) << " | source: " << QString::fromStdString(modelFile) << lendl;
-
-    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&)) &HumanBodyModel::setSource, rulesFile , modelFile ) );
+    newModel(rulesFile, sourceModelFile);
 
 //    // guess from extension in which format the sourceModel is
 //    QFileInfo sourceModelInfo(rulesAndModelFile.toString());
@@ -85,11 +86,22 @@ void Context::newModel(const QList<QUrl>& rulesAndModelFile)
 //    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(FE_FORMAT, std::string const&)) &HumanBodyModel::setSource, format, rulesAndModelFile.toLocalFile().toStdString() ) );
 }
 
-void Context::openModel(const QUrl& m)
+void Context::newModel(std::string const& rulesFile, std::string const& sourceModelFile)
 {
     Context::log() << START << "Open model: " << m.path() << lendl;
+    std::cout << "Context::newModel: " << rulesFile << " " << sourceModelFile << std::endl;
 
-    m_modelFile=m;
+    if (BatchEngine::instance().isBatchMode())
+        model().setSource(rulesFile, sourceModelFile);
+    else
+        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&)) &HumanBodyModel::setSource, rulesFile , sourceModelFile ) );
+}
+
+void Context::openModel(std::string const& m)
+{
+    std::cout << "Context::openModel: " << m << std::endl;
+    m_modelFile=QUrl::fromLocalFile(QString::fromStdString(m));
+    emit modelFileChanged();
     // validity check
     XMLValidationProcess xmllint(m_modelFile.toLocalFile());
 
@@ -98,20 +110,26 @@ void Context::openModel(const QUrl& m)
     }
     else if (!xmllint.isValid()) {
         Context::log() << ERROR << "model file is not valid";
-        emit modelChanged();
-        emit modelFileChanged();
+        qDebug() << xmllint.readAllStandardOutput();
         return;
     }
 
-    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::read, m_modelFile.toLocalFile().toStdString() ) );
+    if (BatchEngine::instance().isBatchMode())
+        model().read(m);
+    else
+        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::read, m ) );
 }
 
-void Context::saveModel(const QUrl& modelFile)
+void Context::saveModel(std::string const& modelFile)
 {
+    m_modelFile=QString::fromStdString(modelFile);
     Context::log() << START << "Save model: " << modelFile.path() << lendl;
     m_modelFile=modelFile;
     // TODO: save the model does not change the model, this we do emit modelChanged
-    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::write, m_modelFile.toLocalFile().toStdString() ) );
+    if (BatchEngine::instance().isBatchMode())
+        model().write(modelFile);
+    else
+        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::write, modelFile ) );
 }
 
 QUrl Context::modelFile() const
