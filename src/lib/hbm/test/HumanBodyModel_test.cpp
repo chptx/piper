@@ -32,9 +32,9 @@ TEST(doubleread, HumanBodyModel_test) {
 
 TEST(setSource, HumanBodyModel_test) {
     HumanBodyModel hbm;
-    hbm.setSource(FE_FORMAT::LS_DYNA, "data/model_01.dyn");
-    EXPECT_EQ(29, hbm.fem().getNbNode());
-    EXPECT_EQ(0, hbm.metadata().entities().size());
+    hbm.setSource("data/Parsingrules_LSDyna_Fixed.xml", "data/model_01.dyn");
+    EXPECT_EQ(32, hbm.fem().getNbNode());
+    EXPECT_EQ(5, hbm.metadata().entities().size());
 }
 
 TEST(new_model_parse, HumanBodyModel_test) {
@@ -76,7 +76,7 @@ TEST(write, HumanBodyModel_test) {
 TEST(new_write_read, HumanBodyModel_test)
 {
     HumanBodyModel hbm;
-    hbm.setSource(FE_FORMAT::LS_DYNA, "data/model_01.dyn");
+    hbm.setSource("data/Parsingrules_LSDyna_Fixed.xml", "data/model_01.dyn");
     // read ls-dyna
     unsigned int nbNode = hbm.fem().getNbNode();
     unsigned int nbElement1D = hbm.fem().getNbElement1D();
