@@ -22,22 +22,22 @@ namespace piper {
 		//}
 
 		void FEModel::init() {
-			Register();	
-			// register factorycard
-			FactoryCard::Register(CARD_ENUM::CARD_INC, new CardNoOpt) ;
-			FactoryCard::Register(CARD_ENUM::CARD_NODE, new CardNoOpt) ;
-			FactoryCard::Register(CARD_ENUM::CARD_END, new CardNoOpt) ;
-			FactoryCard::Register(CARD_ENUM::CARD_ELEM3D, new CardNoOpt) ;
-			FactoryCard::Register(CARD_ENUM::CARD_ELEM2D, new CardSingleOpt) ;
-			FactoryCard::Register(CARD_ENUM::CARD_ELEM1D, new CardNoOpt) ;
-			FactoryCard::Register(CARD_ENUM::CARD_GROUPNODES, new CardGroupNode) ;
-			FactoryCard::Register(CARD_ENUM::CARD_GROUPEL3D, new CardNoOpt) ;
-			FactoryCard::Register(CARD_ENUM::CARD_GROUPEL2D, new CardNoOpt) ;
-			FactoryCard::Register(CARD_ENUM::CARD_GROUPEL1D, new CardNoOpt) ;
+			//Register();	
+			//// register factorycard
+			//FactoryCard::Register(CARD_ENUM::CARD_INC, new CardNoOpt) ;
+			//FactoryCard::Register(CARD_ENUM::CARD_NODE, new CardNoOpt) ;
+			//FactoryCard::Register(CARD_ENUM::CARD_END, new CardNoOpt) ;
+			//FactoryCard::Register(CARD_ENUM::CARD_ELEM3D, new CardNoOpt) ;
+			//FactoryCard::Register(CARD_ENUM::CARD_ELEM2D, new CardSingleOpt) ;
+			//FactoryCard::Register(CARD_ENUM::CARD_ELEM1D, new CardNoOpt) ;
+			//FactoryCard::Register(CARD_ENUM::CARD_GROUPNODES, new CardGroupNode) ;
+			//FactoryCard::Register(CARD_ENUM::CARD_GROUPEL3D, new CardNoOpt) ;
+			//FactoryCard::Register(CARD_ENUM::CARD_GROUPEL2D, new CardNoOpt) ;
+			//FactoryCard::Register(CARD_ENUM::CARD_GROUPEL1D, new CardNoOpt) ;
 		}
 
 		FEModel::~FEModel() {
-			FactoryCard::clear( );
+			//FactoryCard::clear( );
 			clear();
 		}
 
@@ -208,36 +208,36 @@ namespace piper {
 
 			if(fs::exists(  fulltargetfilePath))
 				remove( fulltargetfilePath);
-			try	{
-				boost::filesystem::copy_file( sourcefilePath, fulltargetfilePath);
-			} catch (const boost::filesystem::filesystem_error& e)
-			{
-				std::cerr << "Error: " << e.what() << std::endl;
-			}
-
-
+			//try	{
+			//	boost::filesystem::copy_file( sourcefilePath, fulltargetfilePath);
+			//} catch (const boost::filesystem::filesystem_error& e)
+			//{
+			//	std::cerr << "Error: " << e.what() << std::endl;
+			//}
+			
 			stack<string> incfile;
 			vector<string> incfilecur;
 			//
-			incfilecur = p->updatefile(this, fulltargetfilePath.string());
+			incfilecur = p->updatefile(this, sourcefilePath.string(), fulltargetfilePath.string());
 			for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 				incfile.push( *itv);
 			while (incfile.size() > 0) {
 				std::string curfile=incfile.top();
 				incfile.pop();
 				// copy current include file
-				fs::path fulltargetincfilePath( curfile);
-				fs::path fullsourceincfilePath( sourcefilePath.parent_path() / fulltargetincfilePath.filename());
+				fs::path fullsourceincfilePath( curfile);
+				fs::path fulltargetincfilePath = targetfilePath / fullsourceincfilePath.filename();
+				//fs::path fullsourceincfilePath( sourcefilePath.parent_path() / fulltargetincfilePath.filename());
 
 				if(fs::exists(  fulltargetincfilePath))
 					remove( fulltargetincfilePath);
-				try	{
-					boost::filesystem::copy_file( fullsourceincfilePath, fulltargetincfilePath);
-				} catch (const boost::filesystem::filesystem_error& e)
-				{
-					std::cerr << "Error: " << e.what() << std::endl;
-				}
-				incfilecur = p->updatefile(this, curfile);
+				//try	{
+				//	boost::filesystem::copy_file( fullsourceincfilePath, fulltargetincfilePath);
+				//} catch (const boost::filesystem::filesystem_error& e)
+				//{
+				//	std::cerr << "Error: " << e.what() << std::endl;
+				//}
+				incfilecur = p->updatefile(this, curfile, fulltargetincfilePath.string());
 				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 					incfile.push( *itv);
 			}

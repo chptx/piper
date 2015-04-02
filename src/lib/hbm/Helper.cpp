@@ -97,5 +97,26 @@ namespace piper {
 			}
 			return ret;
 		}
+
+		void copyline(ofstream &outfile, string &line)
+		{
+			line.erase(line.find_last_not_of(" \r\t")+1);
+			outfile << line << endl;
+		}
+
+		void copyline_skipcomments(ifstream &file, ofstream &outfile, string &line, string comment) {
+			//line.erase(line.find_last_not_of(" \r\t")+1);
+			//copyline( outfile, line);			
+			while (getline (file,line)) {
+				//if (line.compare(0,1,comment,0,comment.length()) != 0) {
+					line.erase(line.find_last_not_of(" \r\t")+1);
+					copyline( outfile, line);	
+					if (line.find(comment) != 0) {
+					return;
+				}
+			}
+		}
+
+
 	}
 }

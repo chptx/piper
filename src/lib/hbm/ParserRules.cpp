@@ -7,13 +7,13 @@
 #include <iostream>
 #include <fstream>
 #include <algorithm>
+#include <set>
 
 #include <boost/filesystem.hpp>
 
 #include "hbm/FEModel.h"
 #include "xmlTools.h"
 
-#include <boost/filesystem.hpp>
 
 
 using namespace std;
@@ -66,7 +66,7 @@ namespace piper {
 				map_var[varname].push_back( value);				
 			}
 
-			void vectorVar::delVar( const std::string varname) {
+			void vectorVar::delVar( const string varname) {
 				map<string, vector<VarBase*>>::iterator it=map_var.find( varname);
 				if (it != map_var.end()) {
 					parser::clear(it->second);
@@ -75,7 +75,7 @@ namespace piper {
 			}
 
 
-			bool vectorVar::varExist( const std::string& key) const {
+			bool vectorVar::varExist( const string& key) const {
 				if (map_var.find( key) == map_var.end()) 
 					return false;
 				else
@@ -88,9 +88,9 @@ namespace piper {
 				map_var.clear();
 			}
 
-			std::vector<VarBase*> deepCopyVptr( const std::vector<VarBase*>& v) {
-				std::vector<VarBase*> copy;
-				for(std::vector<VarBase*>::const_iterator it=v.begin(); it!=v.end(); ++it)
+			vector<VarBase*> deepCopyVptr( const vector<VarBase*>& v) {
+				vector<VarBase*> copy;
+				for(vector<VarBase*>::const_iterator it=v.begin(); it!=v.end(); ++it)
 					copy.push_back( (*it)->clone() );
 				return copy;
 			}
@@ -305,7 +305,7 @@ namespace piper {
 			T* Factory<T>::Create(const string& key) const
 			{
 				T* tmp=0;
-                typename std::map<string, T*>::const_iterator it=m_map.find(key);
+                typename map<string, T*>::const_iterator it=m_map.find(key);
 				if(it!=m_map.end())  {
 					tmp=((*it).second)->Clone();
 				}
@@ -329,7 +329,8 @@ namespace piper {
 
 
 			Parser::Parser(const string file) {
-				init();
+				p.actionType = parser::ActionType::PARSE;
+				init();			
 				tinyxml2::XMLDocument model;
 				model.LoadFile(file.c_str());
 				if (model.Error()) {
@@ -345,6 +346,23 @@ namespace piper {
 				Term::parseXml( element, &p);
 			}
 
+			Parser::Parser(const string file, ActionType type) {
+				p.actionType = type;
+				init();			
+				tinyxml2::XMLDocument model;
+				model.LoadFile(file.c_str());
+				if (model.Error()) {
+					cerr << "[FAILED] Load model file: " << file << endl;
+					if(model.ErrorName())    cerr << model.ErrorName() << endl;
+					if(model.GetErrorStr1()) cerr << model.GetErrorStr1() << endl;
+					if(model.GetErrorStr2()) cerr << model.GetErrorStr2() << endl;
+					return;
+				}
+				tinyxml2::XMLElement* element;
+				//
+				element = model.FirstChildElement("format_description");
+				Term::parseXml( element, &p);
+			}
 
 
 
@@ -412,8 +430,6 @@ namespace piper {
 
 				//				
 				Factory<Term>::Register("association", new association) ;
-
-
 			}
 
 
@@ -452,32 +468,41 @@ namespace piper {
 						else tmp=*it;
 						incfiles.push_back( tmp);
 					}
-					return incfiles;
+					p.incfiles = incfiles;
 				}
 				return p.incfiles;
 			}
 
 
-			vector<string> Parser::updatefile(  FEModel* femodel, const std::string& filename) {
+			vector<string> Parser::updatefile(  FEModel* femodel, const string& source, const string& target) {
 				vector<string> incfiles;
 				p.incfiles.clear();
 
-				m_filename = filename;
+				m_filename = source;
 				p.option = NODE_ONLY;
 				p.femodel=femodel;
 				boost::filesystem::path modelFilePath(m_filename);
 				ifstream file(modelFilePath.string(), ios::in);
 				if(!file.is_open())
 				{
-					cerr << "[FAILED] Parse model file: " << endl;
+					cerr << "[FAILED] Update model file: " << endl;
 					cerr << "Can not open model file: " << modelFilePath.string() << endl;
 				}
 				p.stream=&file;
-				if (!p.defineKwList( ))
+
+				// open outputfile
+				boost::filesystem::path targetFilePath(target);
+				ofstream foutfile(targetFilePath.string(), ios::out | ios::trunc);
+				p.outstream = &foutfile;
+
+				if (!p.defineKwList( )) {
+					p.stream->close();
+					foutfile.close();
 					return p.incfiles;
+				}
 
 
-				while (p.getnextkeyword()) {
+				while (p.copykeyword( )) {
 					p.keywordrules[p.curkw]->eval( &p);
 				}
 
@@ -491,8 +516,10 @@ namespace piper {
 						else tmp=*it;
 						incfiles.push_back( tmp);
 					}
-					return incfiles;
+					p.incfiles = incfiles;
 				}
+				p.stream->close();
+				foutfile.close();
 				return p.incfiles;
 
 			}
@@ -502,9 +529,9 @@ namespace piper {
 
 			bool ParserInfo::getnextkeyword() {
 				while (!stream->eof()) {
-					if (!isRequestedkeyword()) {
+					if (!isRequestedkeyword( curline)) {
 						nextlineSkip();
-						if (stream->eof() && isRequestedkeyword()) {
+						if (stream->eof() && isRequestedkeyword( curline)) {
 							return true;
 						}
 					}
@@ -520,14 +547,41 @@ namespace piper {
                 getline_skipcomments(*stream, curline, myFormatinfo.commcar);
 			}
 
-			bool ParserInfo::isRequestedkeyword() {
+			void ParserInfo::nextlineSkip( ActionType action) {
+				if (action==ActionType::PARSE)
+					getline_skipcomments(*stream, curline, myFormatinfo.commcar);
+				else if (action==ActionType::UPDATE) {
+					copyline_skipcomments(*stream, *outstream, curline, myFormatinfo.commcar);
+				}
+
+			}
+
+
+			bool ParserInfo::copykeyword( ) {
+				while (!stream->eof()) {
+					if (!isRequestedkeyword( curline)) {	
+						if (curline.size()>0)
+							*outstream << curline << endl;
+						if (stream->eof() && isRequestedkeyword( curline)) {
+							return true;
+						}
+						getline( *stream, curline);
+					}
+					else {
+						return true;
+					}
+				}
+				return false;
+			}
+
+			bool ParserInfo::isRequestedkeyword( string& testline) {
 				curkw.clear();
 				bool spy=false;
 				keywordcont::const_iterator itk;
 				map<size_t, string> score;
 				for (itk=keywordlist.begin(); itk!=keywordlist.end(); ++itk) {
 					string curkw = *itk;
-					if ( curline.find( curkw) == 0 ) {
+					if ( testline.find( curkw) == 0 ) {
 						score[curkw.length()]=*itk;
 					}
 				}
@@ -546,6 +600,13 @@ namespace piper {
 				m_ass.clear();
 			}
 
+			void ParserInfo::contextReset() {
+				updateline.clear();
+				strtoparse.clear();
+				localvar.clear();
+				sourceId.clear();
+			}
+
 			bool ParserInfo::defineKwList() {
 				// get keyword to parser regarding option
 				keywordlist.clear();
@@ -557,7 +618,7 @@ namespace piper {
 					keywordlist.insert(meshcomp[MESHCOMP::componentElement3D].begin(), meshcomp[MESHCOMP::componentElement3D].end()); 
 				}
 				if (option==OPTION::NODE_ONLY) {
-					//keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
+					keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
 				}
 				else if (option==OPTION::DECLA_ONLY) { // TODO: here emulate file with metadata in Vendorformat
 					keywordlist.insert(meshcomp[MESHCOMP::componentGNode].begin(), meshcomp[MESHCOMP::componentGNode].end()); 
@@ -632,6 +693,7 @@ namespace piper {
 						Element::setOrderForType( ElementType::ELT_HEXA, order);
 					element = element->NextSiblingElement();
 				}
+				delete this;
 			}
 
 			void rule::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
@@ -643,8 +705,7 @@ namespace piper {
 			}
 
 			void rule::eval( ParserInfo* p) {
-				p->localvar.clear();
-				p->sourceId.clear();
+				p->contextReset();
 				p->sourceId.insert( p->curkw);
 				Term::eval( p);
 
@@ -654,7 +715,17 @@ namespace piper {
 			}
 
 			void nextLine::eval( ParserInfo* p) {
-				p->nextlineSkip();
+				if ((p->actionType==ActionType::UPDATE) && 
+					(p->keywordlist.find(p->curkw) != p->keywordlist.end())) {
+						//p->updateline.push_back(p->curline);
+						if (p->curline.size()>0) {
+							*(p->outstream) << p->curline << endl;
+							p->curline.clear();
+						}
+						p->nextlineSkip( ActionType::PARSE);
+				}
+				else
+					p->nextlineSkip( p->actionType);
 			}
 
 
@@ -673,6 +744,7 @@ namespace piper {
 			void curLine::eval( ParserInfo* p) {
 				p->strtoparse.clear();
 				p->strtoparse =  p->curline;
+				
 			}
 
 
@@ -795,10 +867,16 @@ namespace piper {
 				}
 				if (sep=="ws") {
 					// replace tabulation by white space in cur string to parse
-					std::replace( p->strtoparse.begin(), p->strtoparse.end(), '\t', ' ');
+					replace( p->strtoparse.begin(), p->strtoparse.end(), '\t', ' ');
 					sep =' ';
 				}
+				ParseParam curparam( m_offset, m_length, sep, m_repeat, m_offrepeat);
 				stringstream ss(p->strtoparse);
+				
+				if (p->actionType == ActionType::UPDATE) {
+					p->curline.clear();
+					p->updateline.push_back( p->strtoparse);
+				}
 				if (m_var=="GroupTypeContent")
 					int stop=1;
 				if (m_type==Type::UIpos) {
@@ -812,21 +890,25 @@ namespace piper {
 						}
 					}
 					delete curvar;
+					curvarok->setParam( curparam);
 					p->localvar.setVar( m_var, curvarok);
 				}
 				else if (m_type==Type::UI) {
 					Var<unsigned int>* curvar = new Var<unsigned int>(VarBase::TypeVar::UI);
 					catchValue(ss, curvar, m_offset, m_length, sep, m_repeat, m_offrepeat);
+					curvar->setParam( curparam);
 					p->localvar.setVar( m_var, curvar);
 				}
 				else if (m_type==Type::F) {
 					Var<double>* curvar = new Var<double>(VarBase::TypeVar::F);
 					catchValue(ss, curvar, m_offset, m_length, sep, m_repeat, m_offrepeat);
+					curvar->setParam( curparam);
 					p->localvar.setVar( m_var, curvar);
 				}
 				else if (m_type==Type::C) {
 					Var<string>* curvar = new Var<string>(VarBase::TypeVar::C);
 					catchValue(ss, curvar, m_offset, m_length, sep, m_repeat, m_offrepeat);
+					curvar->setParam( curparam);
 					p->localvar.setVar( m_var, curvar);
 				}					
 			}
@@ -845,7 +927,7 @@ namespace piper {
 			}
 
 			void variable::eval( ParserInfo* p) {
-				std::vector<VarBase*> loc=p->localvar.getVar( m_var);
+				vector<VarBase*> loc=p->localvar.getVar( m_var);
 				p->strtoparse = loc[loc.size()-1]->get<string>(0); ;
 			}
 
@@ -919,6 +1001,8 @@ namespace piper {
 				vector<VarBase*> loc = p->localvar.getVar( m_input);
 				for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv)
 					p-> incfiles.push_back( (*itv)->get<string>(0));
+				if (p->actionType == ActionType::UPDATE)
+					copyline( *(p->outstream), p->strtoparse);
 			}
 
 			void addInGroup::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
@@ -946,14 +1030,46 @@ namespace piper {
 			}
 
 			void applyObjectMethod(  ParserInfo* p) {
-				if (p->curobjtype == "Node") {					
+				if (p->curobjtype == "Node") {	
 					if (p->curobjmethod.method_name == "setId") {
 						p->curobjidpiper = apply_setId<Node>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
 					}
 					else if (p->curobjmethod.method_name == "setCoord") {
-						applyMethod< apply_setCoord< Node>>(p->curobjidpiper, p->curobjmethod, p->localvar, p->femodel);
+						if (p->actionType == parser::ActionType::PARSE) {
+							applyMethod< apply_setCoord< Node>>(p->curobjidpiper, p->curobjmethod, p->localvar, p->femodel);
+						}
+
+
+						else if  (p->actionType == parser::ActionType::UPDATE) {
+							// remove duplicate string
+							vector<string>::iterator last=unique(p->updateline.begin(), p->updateline.end());
+							p->updateline.erase(last, p->updateline.end());							// local variable for method input
+							vector<VarBase*> loc = p->curobjmethod.getInput( p->localvar);
+							// iterator on id
+							vector<Id>::const_iterator itid=p->curobjidpiper.begin();
+							bool spy=false;
+							ParseParam pp=loc[0]->getParam();
+							int count=0;
+							if (p->curobjidpiper.size() == loc.size())
+								spy=true;
+							for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+								stringstream ss;
+								Nodecoord coord=p->femodel->get<Node>( *itid)->get();
+								vector<double> newcoord;
+								newcoord.push_back( coord.getX());
+								newcoord.push_back( coord.getY());
+								newcoord.push_back( coord.getZ());
+								updateValueCoord(p->updateline[count], ss, newcoord, pp);
+								*(p->outstream) << ss.str() << endl;
+								count++;
+								if (spy)
+									++itid;
+							}
+							//*(p->outstream) << p->curline << endl;
+						}
 					}
 				}
+
 				else if (p->curobjtype == "Joint") {					
 					if (p->curobjmethod.method_name == "setId") {
 						p->curobjidpiper = apply_setId<Joint>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
@@ -1122,7 +1238,30 @@ namespace piper {
 			}
 
 
+			void updateValueCoord( string& str, stringstream& ss, vector<double>& coord, const ParseParam& pp) {
+				if (pp.m_length>0) // fiexed format
+					updateValueinLineFixeFormat( str, ss, coord, pp);
+				else
+					updateValueinLineSeparatorFormat( str, ss, coord, pp);
+			}
 
+			void updateValueinLineFixeFormat( string& str, stringstream& ss, vector<double>& coord, const ParseParam& pp) {
+				if (pp.m_offset>0) {
+					ss << str.substr(0, pp.m_offset);
+					str.erase(0, pp.m_offset);
+				}
+
+				unsigned int n=0;
+				while (n<pp.m_repeat) {
+					ss << str.substr(0, pp.m_length);
+					str.erase(0, pp.m_length+pp.m_offrepeat);
+					n++;
+				}
+			}
+
+			void updateValueinLineSeparatorFormat( string& str, stringstream& ss, vector<double>& coord, const ParseParam& pp) {
+
+			}
 
 
 
@@ -1315,6 +1454,7 @@ namespace piper {
 					element = element->NextSiblingElement();
 				}
 			}
+
 
 
 

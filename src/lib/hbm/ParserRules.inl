@@ -12,7 +12,7 @@ namespace piper {
 
 			template<typename T>
 			void Var<T>::convertIdVendor( std::vector<IdVendor>& idv) const {
-                for(typename std::vector<T>::const_iterator it=m_var.begin(); it!=m_var.end(); ++it) {
+				for(typename std::vector<T>::const_iterator it=m_var.begin(); it!=m_var.end(); ++it) {
 					if (m_type==TypeVar::UIpos || m_type==TypeVar::C || m_type==TypeVar::UI ) {
 						IdVendor curidv( (*it));
 						idv.push_back( curidv);
@@ -44,9 +44,9 @@ namespace piper {
 			template<class T>
 			void catchParameterValueinLineSeparatorFormat( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const std::string& sep, const unsigned int& repeat, const unsigned int& offrepeat) {
 				//find separator in line
-                std::string ss_str = ss.str();
+				std::string ss_str = ss.str();
 				std::vector<std::string> tokens;
-                boost::split(tokens, ss_str, boost::is_any_of(sep), boost::token_compress_on);
+				boost::split(tokens, ss_str, boost::is_any_of(sep), boost::token_compress_on);
 				//catch  just after the offset sperator
 				unsigned int n=0;
 				unsigned int curoff=offset;
@@ -173,13 +173,13 @@ namespace piper {
 
 			template<typename T>
 			void  apply_setName<T>::Apply( const Id id, const VarBase* vb, FEModel* femodel) {
-                std::string name =vb->get<std::string>(0); //get coord
+				std::string name =vb->get<std::string>(0); //get coord
 				femodel->get<T>( id)->setName( name);
 			}
 
 			template<typename T>
 			void  apply_setType<T>::Apply( const Id id, const VarBase* vb, FEModel* femodel) {
-                std::string type =vb->get<std::string>(0); //get coord
+				std::string type =vb->get<std::string>(0); //get coord
 				femodel->get<T>( id)->setType( type);
 			}
 
@@ -239,7 +239,7 @@ namespace piper {
 				}
 				else if (femodel->get<T>( id)->getType() == Frame::TypeFrame::VECT) {
 					// if origin is empty, thats mean the format authorize to not define an origin, set the origin to 0 0 0 coord
-                    std::vector<Id> vid = vb->get<Id>( );
+					std::vector<Id> vid = vb->get<Id>( );
 					if (vid.size()>0) {
 						Id idVendor = vb->get<Id>( 0);  //get node id  that  defines origin
 						Id idpiperadd;
@@ -403,6 +403,24 @@ namespace piper {
 					femodel->set( nd);
 					femodel->get<T>( id)->addNodeDef( idaxe);
 				}
+			}
+
+
+			template<typename T>
+			std::vector<Id> chekIdtoUpdate( const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
+				std::vector<Id> vidpiper;
+				T* curobj=nullptr;
+				std::vector<VarBase*> loc = localvar.getVar( methodinfo.method_input);
+
+				for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+					Id id;
+					std::vector<IdVendor> idv;
+					(*itv)->convertIdVendor( idv);
+					id = T::getIdfromIdFormat( IdFormat(kw, idv[0])) ;
+					vidpiper.push_back( id);
+				}
+				return vidpiper;
+
 			}
 
 		}
