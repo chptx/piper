@@ -15,10 +15,7 @@ namespace piper {
 				cout << filename << endl;
 			}
 			stringstream ss;
-			if (readVTK( fileparts( filename), femodel, ss))
-				cout << "SUCESS" << endl;
-			else
-                cout <<ss.str() << endl;
+			readVTK( fileparts( filename), femodel, ss);
 		}
 
 

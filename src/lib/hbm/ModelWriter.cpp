@@ -14,10 +14,7 @@ namespace piper {
 				cout << "----------------- " << endl;
 				cout << filename << endl;
 			}
-			if (writeVTK( fileparts( filename), femodel))
-				cout << "SUCESS" << endl;
-			else
-				cout << "FAILURE" << endl;
+			writeVTK( fileparts( filename), femodel);
 		}
 
 		bool ModelWriter::writeVTK(const FileParts filename, const FEModel *femodel) {	
