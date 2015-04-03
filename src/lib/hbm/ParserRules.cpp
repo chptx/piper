@@ -1086,7 +1086,8 @@ namespace piper {
 									}
 								}
 								updateValueCoord(p->updateline[count], ss, newcoord, pp);
-								copyline( *(p->outstream), ss.str());
+                                std::string tmp(ss.str());
+                                copyline( *(p->outstream), tmp);
 								//*(p->outstream) << ss.str() << endl;
 								count++;
 								if (spy)
