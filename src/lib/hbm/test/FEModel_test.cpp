@@ -308,8 +308,13 @@ TEST(updateNodecoord,FEModel_test) {
 	piper::hbm::FEModel m;
 	piper::hbm::parser::Parser* p = new piper::hbm::parser::Parser( rulefile);
 	m.parse( p, modelfile, true);
+	Id id= Node::getIdfromIdFormat( IdFormat("*NODE",7020563)) ;
 	// modify one coordinate
-	// todo: modify one coordinate
+	double newx=10.0;
+	double newy=20.0;
+	double newz=30.0;
+	std::cout << id << std::endl;
+	m.get<Node>( id)->setCoord( newx, newy, newz);
 	// update model
 	boost::filesystem::path updatefiles = boost::filesystem::temp_directory_path();
 	p->setTypeAction( parser::ActionType::UPDATE);
@@ -321,9 +326,10 @@ TEST(updateNodecoord,FEModel_test) {
 	p->setTypeAction( parser::ActionType::PARSE);
 	mcheck.parse( p, modelfileupdated, true);
 	//
-	Id id= Node::getIdfromIdFormat( IdFormat("*NODE",7020563)) ;
-	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( id)->getCoordX() - 3.84251));
-	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( id)->getCoordY() + 94.412003));
-	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( id)->getCoordZ() - 13.2169));
+	std::cout << mcheck.get<Node>( id)->getCoordX() << std::endl;
+	Id idcheck= Node::getIdfromIdFormat( IdFormat("*NODE",7020563)) ;
+	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( idcheck)->getCoordX() - 10.0));
+	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( idcheck)->getCoordY() - 20.0));
+	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( idcheck)->getCoordZ() - 30.0));
 
 }

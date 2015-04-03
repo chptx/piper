@@ -1253,8 +1253,13 @@ namespace piper {
 
 				unsigned int n=0;
 				while (n<pp.m_repeat) {
-					ss << str.substr(0, pp.m_length);
-					str.erase(0, pp.m_length+pp.m_offrepeat);
+					ss << setw( pp.m_length) << coord[n];
+					str.erase(0, pp.m_length);
+					//ss << str.substr(0, pp.m_length);
+					if (pp.m_offrepeat > 0) {
+						ss << str.substr(0, pp.m_length);
+						str.erase(0, pp.m_offrepeat);
+					}
 					n++;
 				}
 			}
