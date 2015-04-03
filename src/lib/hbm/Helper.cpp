@@ -104,17 +104,33 @@ namespace piper {
 			outfile << line << endl;
 		}
 
-		void copyline_skipcomments(ifstream &file, ofstream &outfile, string &line, string comment) {
-			//line.erase(line.find_last_not_of(" \r\t")+1);
-			//copyline( outfile, line);			
+		void copyline_comments(ifstream &file, ofstream &outfile, string &line, string& comment) {
 			while (getline (file,line)) {
-				//if (line.compare(0,1,comment,0,comment.length()) != 0) {
 					line.erase(line.find_last_not_of(" \r\t")+1);
 					copyline( outfile, line);	
 					if (line.find(comment) != 0) {
 					return;
 				}
 			}
+		}
+
+		void copyline_onlycomments(ifstream &file, ofstream &outfile, string &line, string& comment) {
+			while (getline (file,line)) {
+				if (isComment(line, comment)) {
+					line.erase(line.find_last_not_of(" \r\t")+1);
+					copyline( outfile, line);	
+
+				}
+				else 
+					return;
+			}
+		}
+
+		bool isComment( std::string &line, std::string& comment) {
+			if (line.compare(0,1,comment,0,comment.length()) == 0)
+				return true;
+			else
+				return false;
 		}
 
 

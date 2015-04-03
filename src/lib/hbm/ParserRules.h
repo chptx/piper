@@ -603,7 +603,7 @@ namespace piper {
 				std::string strtoparse;
 				bool getnextkeyword();
 				void nextlineSkip();
-				void nextlineSkip( ActionType action);
+				void nextlineSkip( ActionType action, const std::string& opt="copy");
 				bool copykeyword( );
 				std::string curline;
 				std::vector<std::string> updateline;

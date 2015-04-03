@@ -501,7 +501,7 @@ namespace piper {
 					return p.incfiles;
 				}
 
-
+				getline( *(p.stream), p.curline);
 				while (p.copykeyword( )) {
 					p.keywordrules[p.curkw]->eval( &p);
 				}
@@ -547,11 +547,23 @@ namespace piper {
                 getline_skipcomments(*stream, curline, myFormatinfo.commcar);
 			}
 
-			void ParserInfo::nextlineSkip( ActionType action) {
+			void ParserInfo::nextlineSkip( ActionType action, const std::string& opt) {
 				if (action==ActionType::PARSE)
 					getline_skipcomments(*stream, curline, myFormatinfo.commcar);
 				else if (action==ActionType::UPDATE) {
-					copyline_skipcomments(*stream, *outstream, curline, myFormatinfo.commcar);
+					if (opt=="copy")
+						copyline_comments(*stream, *outstream, curline, myFormatinfo.commcar);
+					else if (opt=="nocopy") {
+						while (getline (*stream,curline)) {
+							if (curline.compare(0,1,myFormatinfo.commcar,0,myFormatinfo.commcar.length()) == 0) {
+								curline.erase(curline.find_last_not_of(" \r\t")+1);
+								updateline.push_back( curline);
+								curline.clear();
+							}
+							else 
+								return;
+						}						
+					}
 				}
 
 			}
@@ -560,8 +572,8 @@ namespace piper {
 			bool ParserInfo::copykeyword( ) {
 				while (!stream->eof()) {
 					if (!isRequestedkeyword( curline)) {	
-						if (curline.size()>0)
-							*outstream << curline << endl;
+						//if (curline.size()>0)
+						*outstream << curline << endl;
 						if (stream->eof() && isRequestedkeyword( curline)) {
 							return true;
 						}
@@ -722,7 +734,7 @@ namespace piper {
 							*(p->outstream) << p->curline << endl;
 							p->curline.clear();
 						}
-						p->nextlineSkip( ActionType::PARSE);
+						p->nextlineSkip( p->actionType, "nocopy");
 				}
 				else
 					p->nextlineSkip( p->actionType);
@@ -875,7 +887,12 @@ namespace piper {
 				
 				if (p->actionType == ActionType::UPDATE) {
 					p->curline.clear();
-					p->updateline.push_back( p->strtoparse);
+					if (p->updateline.size()>0) {
+						if (p->strtoparse != p->updateline.back())
+							p->updateline.push_back( p->strtoparse);
+					}
+					else
+						p->updateline.push_back( p->strtoparse);
 				}
 				if (m_var=="GroupTypeContent")
 					int stop=1;
@@ -1001,8 +1018,12 @@ namespace piper {
 				vector<VarBase*> loc = p->localvar.getVar( m_input);
 				for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv)
 					p-> incfiles.push_back( (*itv)->get<string>(0));
-				if (p->actionType == ActionType::UPDATE)
-					copyline( *(p->outstream), p->strtoparse);
+				if (p->actionType == ActionType::UPDATE) {
+					//copyline( *(p->outstream), p->strtoparse);
+					for (vector<string>::iterator it=p->updateline.begin(); it!=p->updateline.end(); ++it) 
+						copyline( *(p->outstream), *it);
+					p->updateline.clear();
+				}
 			}
 
 			void addInGroup::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
@@ -1042,8 +1063,9 @@ namespace piper {
 
 						else if  (p->actionType == parser::ActionType::UPDATE) {
 							// remove duplicate string
-							vector<string>::iterator last=unique(p->updateline.begin(), p->updateline.end());
-							p->updateline.erase(last, p->updateline.end());							// local variable for method input
+							//vector<string>::iterator last=unique(p->updateline.begin(), p->updateline.end());
+							//p->updateline.erase(last, p->updateline.end());							
+							// local variable for method input
 							vector<VarBase*> loc = p->curobjmethod.getInput( p->localvar);
 							// iterator on id
 							vector<Id>::const_iterator itid=p->curobjidpiper.begin();
@@ -1059,11 +1081,23 @@ namespace piper {
 								newcoord.push_back( coord.getX());
 								newcoord.push_back( coord.getY());
 								newcoord.push_back( coord.getZ());
+								if (isComment( p->updateline[count], p->myFormatinfo.commcar)) {
+									while (isComment( p->updateline[count], p->myFormatinfo.commcar)) {
+										copyline( *(p->outstream), p->updateline[count]);
+										p->updateline.erase(p->updateline.begin()+count-1);
+									}
+								}
 								updateValueCoord(p->updateline[count], ss, newcoord, pp);
-								*(p->outstream) << ss.str() << endl;
+								copyline( *(p->outstream), ss.str());
+								//*(p->outstream) << ss.str() << endl;
 								count++;
 								if (spy)
 									++itid;
+							}
+							if (p->updateline.size() > count-1) {
+								for (size_t n=count; n<p->updateline.size(); n++) {
+									copyline( *(p->outstream), p->updateline[n]);
+								}
 							}
 							//*(p->outstream) << p->curline << endl;
 						}
