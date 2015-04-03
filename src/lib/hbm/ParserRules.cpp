@@ -547,22 +547,20 @@ namespace piper {
                 getline_skipcomments(*stream, curline, myFormatinfo.commcar);
 			}
 
-			void ParserInfo::nextlineSkip( ActionType action, const std::string& opt) {
+			void ParserInfo::nextlineSkip( ActionType action) {
 				if (action==ActionType::PARSE)
 					getline_skipcomments(*stream, curline, myFormatinfo.commcar);
 				else if (action==ActionType::UPDATE) {
-					if (opt=="copy")
-						copyline_comments(*stream, *outstream, curline, myFormatinfo.commcar);
-					else if (opt=="nocopy") {
-						while (getline (*stream,curline)) {
-							if (curline.compare(0,1,myFormatinfo.commcar,0,myFormatinfo.commcar.length()) == 0) {
-								curline.erase(curline.find_last_not_of(" \r\t")+1);
-								updateline.push_back( curline);
-								curline.clear();
-							}
-							else 
-								return;
-						}						
+
+					while (getline (*stream,curline)) {
+						if (curline.compare(0,1,myFormatinfo.commcar,0,myFormatinfo.commcar.length()) == 0) {
+							curline.erase(curline.find_last_not_of(" \r\t")+1);
+							updateline.push_back( curline);
+							curline.clear();
+						}
+						else 
+							return;
+
 					}
 				}
 
@@ -734,7 +732,7 @@ namespace piper {
 							*(p->outstream) << p->curline << endl;
 							p->curline.clear();
 						}
-						p->nextlineSkip( p->actionType, "nocopy");
+						p->nextlineSkip( p->actionType);
 				}
 				else
 					p->nextlineSkip( p->actionType);
@@ -847,20 +845,20 @@ namespace piper {
 
 			void parse::parseXml(  tinyxml2::XMLElement* element, ParserInfo* p) {
 				m_type = getTypefromStr(element->Attribute("format"));
-				m_length = element->IntAttribute("length");
-				m_offset = element->IntAttribute("offset");
-				m_repeat = element->IntAttribute("repeat");
+				param.m_length = element->IntAttribute("length");
+				param.m_offset = element->IntAttribute("offset");
+				param.m_repeat = element->IntAttribute("repeat");
 				if (element->Attribute("separator"))
-					m_sep = element->Attribute("separator");
+					param.m_sep = element->Attribute("separator");
 				else
-					m_sep="none";				
+					param.m_sep="none";				
 				if (element->Attribute("offsetrepeat"))
-					m_offrepeat = element->IntAttribute("offsetrepeat");
+					param.m_offrepeat = element->IntAttribute("offsetrepeat");
 				else {
-					if (m_length!=0)
-						m_offrepeat = 0;
+					if (param.m_length!=0)
+						param.m_offrepeat = 0;
 					else
-						m_offrepeat=1;
+						param.m_offrepeat=1;
 				}
 				m_var = element->FirstChildElement("variableAssign")-> Attribute("name");
 			}
@@ -869,12 +867,12 @@ namespace piper {
 			void parse::eval(  ParserInfo* p) {
 				// parse action
 				string sep="none";
-				if (m_sep !="none")
-					sep = m_sep;
+				if (param.m_sep !="none")
+					sep = param.m_sep;
 				else {
                     if (p->myFormatinfo.separator != "none")
                         sep = p->myFormatinfo.separator;
-					else if (m_length==0)
+					else if (param.m_length==0)
 						cerr << " Definition of separator is required to parse keyword :" << p->curkw << "  !" << endl;
 				}
 				if (sep=="ws") {
@@ -882,7 +880,7 @@ namespace piper {
 					replace( p->strtoparse.begin(), p->strtoparse.end(), '\t', ' ');
 					sep =' ';
 				}
-				ParseParam curparam( m_offset, m_length, sep, m_repeat, m_offrepeat);
+				ParseParam curparam( param.m_offset, param.m_length, sep, param.m_repeat, param.m_offrepeat);
 				stringstream ss(p->strtoparse);
 				
 				if (p->actionType == ActionType::UPDATE) {
@@ -894,11 +892,10 @@ namespace piper {
 					else
 						p->updateline.push_back( p->strtoparse);
 				}
-				if (m_var=="GroupTypeContent")
-					int stop=1;
+
 				if (m_type==Type::UIpos) {
 					Var<unsigned int>* curvar = new Var<unsigned int>( VarBase::TypeVar::UI);
-					catchValue(ss, curvar, m_offset, m_length, sep, m_repeat, m_offrepeat);
+					catchValue(ss, curvar, curparam);
 					//keep only value > 0
 					Var<unsigned int>* curvarok = new Var<unsigned int>(VarBase::TypeVar::UI);
 					for(size_t n=0; n<curvar->size(); n++) {
@@ -912,19 +909,19 @@ namespace piper {
 				}
 				else if (m_type==Type::UI) {
 					Var<unsigned int>* curvar = new Var<unsigned int>(VarBase::TypeVar::UI);
-					catchValue(ss, curvar, m_offset, m_length, sep, m_repeat, m_offrepeat);
+					catchValue(ss, curvar, curparam);
 					curvar->setParam( curparam);
 					p->localvar.setVar( m_var, curvar);
 				}
 				else if (m_type==Type::F) {
 					Var<double>* curvar = new Var<double>(VarBase::TypeVar::F);
-					catchValue(ss, curvar, m_offset, m_length, sep, m_repeat, m_offrepeat);
+					catchValue(ss, curvar, curparam);
 					curvar->setParam( curparam);
 					p->localvar.setVar( m_var, curvar);
 				}
 				else if (m_type==Type::C) {
 					Var<string>* curvar = new Var<string>(VarBase::TypeVar::C);
-					catchValue(ss, curvar, m_offset, m_length, sep, m_repeat, m_offrepeat);
+					catchValue(ss, curvar, curparam);
 					curvar->setParam( curparam);
 					p->localvar.setVar( m_var, curvar);
 				}					

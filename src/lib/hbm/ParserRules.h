@@ -19,12 +19,12 @@ namespace piper {
 		namespace parser {
 			enum OPTION{MESH_ONLY, NODE_ONLY, DECLA_ONLY};
 			struct ParseParam {
-				ParseParam(): m_offset(0), m_length(0), sep("none"), m_repeat(0), m_offrepeat(0) {}
+				ParseParam(): m_offset(0), m_length(0), m_sep("none"), m_repeat(0), m_offrepeat(0) {}
 				ParseParam( unsigned int offset, unsigned int length, std::string sep, unsigned int repeat, unsigned int offrepeat ): 
-					m_offset(offset), m_length(length), sep(sep), m_repeat(repeat), m_offrepeat(offrepeat) {}
+					m_offset(offset), m_length(length), m_sep(sep), m_repeat(repeat), m_offrepeat(offrepeat) {}
 				unsigned int m_offset;
 				unsigned int m_length;
-				std::string sep;
+				std::string m_sep;
 				unsigned int m_repeat;
 				unsigned int m_offrepeat;
 			};
@@ -362,11 +362,7 @@ namespace piper {
 
 			private:
 				Type m_type;
-				int m_length;
-				int m_offset;
-				int m_repeat;
-				int m_offrepeat;
-				std::string m_sep;
+				ParseParam param;
 				std::string m_var;
 				Type getTypefromStr( const std::string& typestr);
 			};
@@ -603,7 +599,7 @@ namespace piper {
 				std::string strtoparse;
 				bool getnextkeyword();
 				void nextlineSkip();
-				void nextlineSkip( ActionType action, const std::string& opt="copy");
+				void nextlineSkip( ActionType action);
 				bool copykeyword( );
 				std::string curline;
 				std::vector<std::string> updateline;
@@ -657,14 +653,14 @@ namespace piper {
 			};
 
 			template<class T>
-			void catchValue( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const std::string& sep, const unsigned int& repeat, const unsigned int& offrepeat);
+			void catchValue( std::stringstream& ss, Var<T>* var, const ParseParam& pp);
 
 
 			template<class T>
-			void catchParameterValueinLineFixeFormat( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const unsigned int& repeat, const unsigned int& offrepeat);
+			void catchParameterValueinLineFixeFormat( std::stringstream& ss, Var<T>* var, const ParseParam& pp);
 
 			template<class T>
-			void catchParameterValueinLineSeparatorFormat(std::stringstream& ss, Var<T>* var, const unsigned  int& offset,const std::string& sep, const unsigned int& repeat, const unsigned int& offrepeat);
+			void catchParameterValueinLineSeparatorFormat(std::stringstream& ss, Var<T>* var, const ParseParam& pp);
 
 			void updateValueCoord( std::string& str, std::stringstream& ss, std::vector<double>& coord, const ParseParam& pp);
 			void updateValueinLineFixeFormat( std::string& str, std::stringstream& ss, std::vector<double>& coord, const ParseParam& pp);
