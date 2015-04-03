@@ -211,7 +211,12 @@ namespace piper {
 			int getNbJoints() const {return m_joints.size();}
 			const Joints& getJoints() const {return m_joints;}
 			// ------------- Utilities: Writer/Reader -------------
-			void writeModel(const std::string file);
+			void writeModel(const std::string& filemesh);
+			/*!
+			*  \brief write non mesh component of model (frame, group,..) that are not compatible with VTK fomat in metadata file
+			* \param filemetadata, full path and name of the metadata file
+			*/
+			void writeModelMetadata(const std::string& filemetadata);
 			void readModel(const std::string file);
 			// ------------- Interface -------------
 			virtual void convMeshDef( std::map<Id,Id>& map_id);

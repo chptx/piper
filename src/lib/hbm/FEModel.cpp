@@ -497,10 +497,52 @@ namespace piper {
 			return !m_ggroup.isValidId( id);
 		}
 
-		void FEModel::writeModel(const std::string file) {
+		void FEModel::writeModel(const std::string& filemesh) {
+			// write mesh
 			setMeshDef_INDEX();
-			modelwriter->write( file, this);
+			modelwriter->write( filemesh, this);
 			setMeshDef_NID();
+		}
+
+		void FEModel::writeModelMetadata(const std::string& filemetadata) {
+			tinyxml2::XMLDocument model;
+			model.LoadFile(filemetadata.c_str());
+			tinyxml2::XMLElement* xmlPiper = model.FirstChildElement("piper");
+
+			tinyxml2::XMLElement* element;
+			element = model.NewElement("GroupNode");
+			// group nodes
+			for (ContGroupNodes::const_iterator it=m_gnodes.begin(); it!=m_gnodes.end(); ++it) {
+				element = model.NewElement("GroupNode");
+				m_gnodes.curDef( it)->serializeXml( element);
+				xmlPiper->InsertEndChild(element);
+			}
+			// group e3D
+			for (ContGroupElements3D::const_iterator it=m_gelem3d.begin(); it!=m_gelem3d.end(); ++it) {
+				element = model.NewElement("GroupElements3D");
+				m_gelem3d.curDef( it)->serializeXml( element);
+				xmlPiper->InsertEndChild(element);
+			}
+			// group e2D
+			for (ContGroupElements2D::const_iterator it=m_gelem2d.begin(); it!=m_gelem2d.end(); ++it) {
+				element = model.NewElement("GroupElements2D");
+				m_gelem2d.curDef( it)->serializeXml( element);
+				xmlPiper->InsertEndChild(element);
+			}
+			// group e1D
+			for (ContGroupElements1D::const_iterator it=m_gelem1d.begin(); it!=m_gelem1d.end(); ++it) {
+				element = model.NewElement("GroupElements1D");
+				m_gelem1d.curDef( it)->serializeXml( element);
+				xmlPiper->InsertEndChild(element);
+			}
+			// group groups
+			for (ContGroupGroups::const_iterator it=m_ggroup.begin(); it!=m_ggroup.end(); ++it) {
+				element = model.NewElement("GroupGroups");
+				m_ggroup.curDef( it)->serializeXml( element);
+				xmlPiper->InsertEndChild(element);
+			}
+			model.SaveFile(filemetadata.c_str());
+
 		}
 
 		void FEModel::readModel(const std::string file) {
