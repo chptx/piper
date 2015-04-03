@@ -371,6 +371,7 @@ namespace piper {
 				Factory<Term>::Register("formatInformation", new formatInformation) ;
 				Factory<Term>::Register("comment", new comment) ;
 				Factory<Term>::Register("include", new include) ;
+				Factory<Term>::Register("separator", new separator) ;
 				Factory<Term>::Register("meshComponent", new meshComponent) ;
 				Factory<Term>::Register("elementOrdering", new elementOrdering) ;
 				Factory<Term>::Register("rule", new rule) ;
@@ -455,6 +456,8 @@ namespace piper {
 
 
 				while (p.getnextkeyword()) {
+					if (p.curkw=="*SET_NODE_LIST_TITLE")
+						int a =1;
 					p.keywordrules[p.curkw]->eval( &p);
 				}
 

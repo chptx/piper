@@ -46,7 +46,10 @@ namespace piper {
 				//find separator in line
 				std::string ss_str = ss.str();
 				std::vector<std::string> tokens;
-				boost::split(tokens, ss_str, boost::is_any_of(pp.m_sep), boost::token_compress_on);
+				if (pp.m_sep==" ")
+					boost::split(tokens, ss_str, boost::is_any_of(pp.m_sep), boost::token_compress_on);
+				else
+					boost::split(tokens, ss_str, boost::is_any_of(pp.m_sep));
 				//catch  just after the offset sperator
 				unsigned int n=0;
 				unsigned int curoff=pp.m_offset;
