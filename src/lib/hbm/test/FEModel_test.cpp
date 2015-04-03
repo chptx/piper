@@ -455,3 +455,34 @@ TEST(updateNodecoord_PamCrash,FEModel_test) {
 	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( idcheck)->getCoordZ() - 30.0));
 
 }
+
+TEST(updateNodecoord_LSDyna_Separator,FEModel_test) {
+	// parse
+	std::string modelfile="data/model_01_separator.dyn";
+	std::string  rulefile = "data/Parsingrules_LSDyna_Separator.xml";
+	piper::hbm::FEModel m;
+	piper::hbm::parser::Parser* p = new piper::hbm::parser::Parser( rulefile);
+	m.parse( p, modelfile, true);
+	Id id= Node::getIdfromIdFormat( IdFormat("*NODE",7020563)) ;
+	// modify one coordinate
+	double newx=10.0;
+	double newy=20.0;
+	double newz=30.0;
+	m.get<Node>( id)->setCoord( newx, newy, newz);
+	// update model
+	boost::filesystem::path updatefiles = boost::filesystem::temp_directory_path();
+	p->setTypeAction( parser::ActionType::UPDATE);
+	m.update( p, modelfile, updatefiles.string());
+	// reload to check
+	m.clear();
+	piper::hbm::FEModel mcheck;
+	std::string modelfileupdated = updatefiles.string() + "/model_01_separator.dyn";
+	p->setTypeAction( parser::ActionType::PARSE);
+	mcheck.parse( p, modelfileupdated, true);
+	//
+	Id idcheck= Node::getIdfromIdFormat( IdFormat("*NODE",7020563)) ;
+	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( idcheck)->getCoordX() - 10.0));
+	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( idcheck)->getCoordY() - 20.0));
+	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( idcheck)->getCoordZ() - 30.0));
+
+}

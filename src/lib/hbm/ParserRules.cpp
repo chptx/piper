@@ -456,8 +456,6 @@ namespace piper {
 
 
 				while (p.getnextkeyword()) {
-					if (p.curkw=="*SET_NODE_LIST_TITLE")
-						int a =1;
 					p.keywordrules[p.curkw]->eval( &p);
 				}
 
@@ -1284,7 +1282,6 @@ namespace piper {
 					ss << str.substr(0, pp.m_offset);
 					str.erase(0, pp.m_offset);
 				}
-
 				unsigned int n=0;
 				while (n<pp.m_repeat) {
 					ss << setw( pp.m_length) << coord[n];
@@ -1296,10 +1293,33 @@ namespace piper {
 					}
 					n++;
 				}
+				if (str.size() > 0)
+					ss << str;
 			}
 
 			void updateValueinLineSeparatorFormat( string& str, stringstream& ss, vector<double>& coord, const ParseParam& pp) {
-
+				//find separator in line
+				std::vector<std::string> tokens;
+				if (pp.m_sep==" ")
+					boost::split(tokens, str, boost::is_any_of(pp.m_sep), boost::token_compress_on);
+				else
+					boost::split(tokens, str, boost::is_any_of(pp.m_sep));
+				// offset
+				for (int n=0; n<pp.m_offset; n++) {
+					ss << tokens[0] << pp.m_sep;
+					tokens.erase( tokens.begin());
+				}
+				unsigned int n=0;
+				while (n<pp.m_repeat) {
+					ss << coord[n] <<  pp.m_sep;
+					if (pp.m_offrepeat > 1) {
+						for (int n=0; n<pp.m_offrepeat; n++) {
+							ss << tokens[0] << pp.m_sep;
+							tokens.erase( tokens.begin());
+						}
+					}
+					n++;
+				}
 			}
 
 
