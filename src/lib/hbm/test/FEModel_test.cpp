@@ -334,35 +334,26 @@ TEST(updateNodecoord_LSDyna_Fixed,FEModel_test) {
 
 TEST(updateNodecoord_PamCrash,FEModel_test) {
 	// parse
-	std::cout << "OK3" << std::endl;
 	std::string modelfile="data/model_01.pc";
 	std::string  rulefile = "data/Parsingrules_PamCrash.xml";
 	piper::hbm::FEModel m;
 	piper::hbm::parser::Parser* p = new piper::hbm::parser::Parser( rulefile);
 	m.parse( p, modelfile, true);
 	Id id= Node::getIdfromIdFormat( IdFormat("NODE",7020563)) ;
-	std::cout << "OK3" << std::endl;
 	// modify one coordinate
 	double newx=10.0;
 	double newy=20.0;
 	double newz=30.0;
-	std::cout << "OK3" << std::endl;
-	std::cout << id << std::endl;
 	m.get<Node>( id)->setCoord( newx, newy, newz);
 	// update model
-	std::cout << "OK3" << std::endl;
 	boost::filesystem::path updatefiles = boost::filesystem::temp_directory_path();
-	std::cout << "OK3" << std::endl;
 	p->setTypeAction( parser::ActionType::UPDATE);
-	std::cout << "OK3" << std::endl;
 	m.update( p, modelfile, updatefiles.string());
-	std::cout << "OK3" << std::endl;
 	// reload to check
 	m.clear();
 	piper::hbm::FEModel mcheck;
 	std::string modelfileupdated = updatefiles.string() + "/model_01.pc";
 	p->setTypeAction( parser::ActionType::PARSE);
-	std::cout << "OK3" << std::endl;
 	mcheck.parse( p, modelfileupdated, true);
 	//
 	std::cout << mcheck.get<Node>( id)->getCoordX() << std::endl;
