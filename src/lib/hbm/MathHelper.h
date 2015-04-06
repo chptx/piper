@@ -1,7 +1,7 @@
 #ifndef MATHHELPER__H
 #define MATHHELPER__H
 
-#include "Node.h"
+#include "NodeCoord.h"
 
 
 #include <math.h>

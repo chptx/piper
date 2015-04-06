@@ -11,13 +11,10 @@
 namespace piper { 
 	namespace hbm {
 
-		//typedef std::set<Id> SId;
-
 		template< typename Tcomponent>
 		class MeshComponentContainer: public IMeshComponentContainer, public IBase  {
 
-			//typedef Tcomponent* Tcomponent_ptr;
-			//typedef const Tcomponent* Tcomponent_ptr_const;
+
 			typedef typename std::map   < Id        , Tcomponent*> Map_container;
 
 
@@ -44,8 +41,8 @@ namespace piper {
 			//void setEntity( const Tcomponent* entity);
 			void setEntity( Tcomponent* entity);
 			void concatenate(MeshComponentContainer<Tcomponent>& other);
-            Tcomponent* getEntity(const Id& id);
-            const Tcomponent* getEntity(const Id& id) const;
+			Tcomponent* getEntity(const Id& id);
+			const Tcomponent* getEntity(const Id& id) const;
 			void delEntity(const Id id);
 			void delEmpty();
 			void delEmpty( std::vector<Id>& vid);
@@ -57,8 +54,8 @@ namespace piper {
 
 			bool isValidId( const Id id) const;
 
-            Map_container const& getContainer() const {return container;}
-            Map_container& getContainer() {return container;}
+			Map_container const& getContainer() const {return container;}
+			Map_container& getContainer() {return container;}
 
 			typedef typename Map_container::iterator iterator;
 			typedef typename Map_container::const_iterator const_iterator;

@@ -303,57 +303,6 @@ namespace piper {
 			}
 
 
-			// GroupNode
-			if (femodel->getNbGroupNode() > 0) {
-				ContGroupNodes::const_iterator itg;
-				for(itg=femodel->getGroupNodes().begin(); itg!=femodel->getGroupNodes().end(); ++itg) {
-					string gname=itg->second->getName() + "_GNode_" + to_string(itg->second->getId());
-					SId sid=itg->second->get();
-					writeGroupInPiece( vtudoc, VTKFileElt, gname, sid);
-				}
-			}
-			// Group of Group
-			if (femodel->getNbGroupGroups() > 0) {
-				ContGroupGroups::const_iterator itg;
-				for(itg=femodel->getGroupGroups().begin(); itg!=femodel->getGroupGroups().end(); ++itg) {
-					string gname=itg->second->getName() + "_GGroups_" + to_string(itg->second->getId());
-					SId sid=itg->second->get();
-					writeGroupInPiece( vtudoc, VTKFileElt, gname, sid);
-				}
-			}
-
-			// Group Element1D
-			if (femodel->getNbGroupNode() > 0) {
-				ContGroupElements1D::const_iterator itg;
-				for(itg=femodel->getGroupElements1D().begin(); itg!=femodel->getGroupElements1D().end(); ++itg) {
-					string gname=itg->second->getName() + "_GElement1D_" + to_string(itg->second->getId());
-					SId sid=itg->second->get();
-					writeGroupInPiece( vtudoc, VTKFileElt, gname, sid);
-				}
-			}
-
-			// Group Element2D
-			if (femodel->getNbGroupNode() > 0) {
-				ContGroupElements2D::const_iterator itg;
-				for(itg=femodel->getGroupElements2D().begin(); itg!=femodel->getGroupElements2D().end(); ++itg) {
-					string gname=itg->second->getName() + "_GElement2D_" + to_string(itg->second->getId());
-					SId sid=itg->second->get();
-					writeGroupInPiece( vtudoc, VTKFileElt, gname, sid);
-				}
-			}
-
-
-			// Group Element3D
-			if (femodel->getNbGroupNode() > 0) {
-				ContGroupElements3D::const_iterator itg;
-				for(itg=femodel->getGroupElements3D().begin(); itg!=femodel->getGroupElements3D().end(); ++itg) {
-					string gname=itg->second->getName() + "_GElement3D_" + to_string(itg->second->getId());
-					SId sid=itg->second->get();
-					writeGroupInPiece( vtudoc, VTKFileElt, gname, sid);
-				}
-			}
-
-
 			if (tinyxml2::XML_NO_ERROR  == vtudoc.SaveFile( filename.fullname().c_str() ))
 				return true;
 			else

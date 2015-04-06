@@ -3,7 +3,7 @@
 
 #include "MeshComponent.h"
 #include "MeshComponentContainer.h"
-//#include "Tmpl_Enum.h"
+#include "IdGenerator.h"
 
 #include <string>
 #include <assert.h>

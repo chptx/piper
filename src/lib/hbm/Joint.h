@@ -4,6 +4,7 @@
 
 
 #include "IMeshComponent.h"
+#include "IdGenerator.h"
 #include "MeshComponentIdName.h"
 #include "MeshComponentContainer.h"
 

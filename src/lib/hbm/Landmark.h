@@ -7,6 +7,7 @@
 #include <tinyxml/tinyxml2.h>
 #include "IMeshComponent.h"
 #include "Node.h"
+#include "Typedef.h"
 
 namespace piper {
 namespace hbm {
@@ -19,7 +20,6 @@ namespace hbm {
  */
 class GenericControlPoint {
 public:
-    typedef std::set<Id> IdCont;
     typedef std::set<Nodecoord> Point3DCont;
 
     GenericControlPoint();
@@ -39,8 +39,8 @@ private:
 public:
 
 protected:
-    IdCont controlPointId;
-    IdCont nodeIdCont;
+    SId controlPointId;
+    SId nodeSId;
     std::vector<Nodecoord> point3dCont;
 };
 
@@ -50,7 +50,7 @@ public :
     enum LandmarkType { LANDMARK_NOTYPE=-1, LANDMARK_POINT, LANDMARK_SPHERE, LANDMARK_BARYCENTER };
     Landmark();
 	Landmark(std::string const& name);
-	Landmark(std::string const& name, LandmarkType type, const IdCont& gnid);
+	Landmark(std::string const& name, LandmarkType type, const SId& gnid);
     std::string const& name() const;
     LandmarkType getLandmarkType();
 

@@ -3,6 +3,7 @@
 
 
 #include "Helper.h"
+#include "Typedef.h"
 
 #include<set>
 
@@ -11,9 +12,7 @@ namespace piper {
 	namespace hbm {
 		class IReader;
 		class FEModel;
-		typedef unsigned int Id;
-		typedef std::vector<Id> VId;
-		typedef std::set<Id> SId;
+
 
 		class IMeshComponentIO {
 		public:		

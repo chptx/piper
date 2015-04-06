@@ -20,7 +20,6 @@ namespace hbm {
 class Entity {
 public:
 
-    typedef std::set<Id> IdCont;
 
 	Entity(){};
     Entity(std::string const& name);
@@ -32,10 +31,10 @@ public:
 
     std::string const& name() const;
 
-    IdCont groupNode;
-    IdCont groupElement1D;
-    IdCont groupElement2D;
-    IdCont groupElement3D;
+    SId groupNode;
+    SId groupElement1D;
+    SId groupElement2D;
+    SId groupElement3D;
 
 private:
 

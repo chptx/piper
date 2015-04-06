@@ -20,6 +20,7 @@
 
 #include "MeshDefState.h"
 #include "Node.h"
+#include "NodeCoord.h"
 #include "Element.h"
 #include "Group.h"
 #include "IReader.h"
@@ -107,7 +108,7 @@ namespace piper {
 
 		public:
 			// ------------- Typedef --------------
-			 typedef std::set<Id> IdCont;
+			 typedef std::set<Id> SId;
 
 			// ------------- Constructor --------------
             FEModel(): m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid) {
@@ -126,7 +127,7 @@ namespace piper {
 			template< typename T>
 			const T* get(const Id& id) const {assert(sizeof(T) == 0);};
 			template< typename T>
-			GroupGroups getGroups(const IdCont& id) const {assert(sizeof(T) == 0);};
+			GroupGroups getGroups(const SId& id) const {assert(sizeof(T) == 0);};
 			template< typename T>
 			bool idExist(const Id& id) const {assert(sizeof(T) == 0);};
 
@@ -166,7 +167,7 @@ namespace piper {
 			const Elements2D& getElements2D() const {return m_elem2D;}
 			Elements2D& getElements2D() {return m_elem2D;}
             Element2D const& getElement2D(const Id& id) const;
-            GroupElements2D const& getGroupElement2D(const Id& id) const;
+            GroupElements2D const& getGroupElements2D(const Id& id) const;
 			//const Elements2D getElements2D( const GroupElements2D* ge) const;
 			//const Elements2D getElements2D( const GroupGroups* ge) const;
 			// ------------- Utilities: Elements1D -------------
@@ -211,13 +212,26 @@ namespace piper {
 			int getNbJoints() const {return m_joints.size();}
 			const Joints& getJoints() const {return m_joints;}
 			// ------------- Utilities: Writer/Reader -------------
+			/*!
+			*  \brief write mesh component of model (nodes and elements) in a VTK fomat 
+			* \param filemesh, full path and name of the VTK file
+			*/
 			void writeModel(const std::string& filemesh);
 			/*!
 			*  \brief write non mesh component of model (frame, group,..) that are not compatible with VTK fomat in metadata file
 			* \param filemetadata, full path and name of the metadata file
 			*/
 			void writeModelMetadata(const std::string& filemetadata);
-			void readModel(const std::string file);
+			/*!
+			*  \brief read mesh component of model (nodes and elements) in a VTK fomat 
+			* \param filemesh, full path and name of the VTK file
+			*/
+			void readModel(const std::string& file);
+			/*!
+			*  \brief read non mesh component of model (frame, group,..) that are not compatible with VTK fomat in metadata file
+			* \param filemetadata, full path and name of the metadata file
+			*/
+			void readModelMetadata(const std::string& filemetadata);
 			// ------------- Interface -------------
 			virtual void convMeshDef( std::map<Id,Id>& map_id);
             /// clear the model: nodes, elements,...
@@ -318,10 +332,10 @@ namespace piper {
 		template< >	bool FEModel::idExist<GroupElements3D>( const Id& id) const;
 		template< >	bool FEModel::idExist<GroupGroups>( const Id& id) const;
 
-		template< >	GroupGroups FEModel::getGroups<GroupNode>( const FEModel::IdCont& id) const;
-		template< >	GroupGroups FEModel::getGroups<GroupElements1D>( const FEModel::IdCont& id) const;
-		template< >	GroupGroups FEModel::getGroups<GroupElements2D>( const FEModel::IdCont& id) const;
-		template< >	GroupGroups FEModel::getGroups<GroupElements3D>( const FEModel::IdCont& id) const;
+		template< >	GroupGroups FEModel::getGroups<GroupNode>( const FEModel::SId& id) const;
+		template< >	GroupGroups FEModel::getGroups<GroupElements1D>( const FEModel::SId& id) const;
+		template< >	GroupGroups FEModel::getGroups<GroupElements2D>( const FEModel::SId& id) const;
+		template< >	GroupGroups FEModel::getGroups<GroupElements3D>( const FEModel::SId& id) const;
 	}
 }
 

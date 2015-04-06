@@ -1,10 +1,12 @@
 #ifndef GROUP_H
 #define GROUP_H
 
-
+#include "IdGenerator.h"
 #include "MeshComponentIdName.h"
 #include "MeshComponentContainer.h"
 #include "xmlTools.h"
+
+#include <sstream>
 
 #include <set>
 #include <string>
@@ -46,6 +48,14 @@ namespace piper {
 				serializeIds(xmlIds, m_def);
 				element->InsertEndChild(xmlIds);
 			}
+
+			virtual void parseXml(tinyxml2::XMLElement* element) {
+				parseIds(m_def, element->FirstChildElement("Content"));				
+				std::stringstream ids(element->FirstChildElement("Id")->GetText());
+				ids >> m_id;
+				m_name = element->FirstChildElement("name")->GetText();
+			}
+
 		};
 
 		class GroupId {};
@@ -112,6 +122,8 @@ namespace piper {
 				m_def.insert( id);
 			}
 			void serializeXml(tinyxml2::XMLElement* element) const; 
+			virtual void parseXml(tinyxml2::XMLElement* element);
+
 			// ------------- interface --------------
 			//virtual void print() const;
 			virtual void add(FEModel* mesh);

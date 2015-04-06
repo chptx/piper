@@ -4,6 +4,13 @@ namespace piper {
 	namespace hbm {
 
 		template <typename T>
+		unsigned int IdGenerator<T>::cs_count_ =-1;
+		template <typename T>
+		std::map<IdFormat, unsigned int, IdFormatCompare > IdGenerator<T>::m_map_idf_id;
+		template <typename T>
+		std::map<unsigned int, IdFormat> IdGenerator<T>::m_map_id_idf;
+
+		template <typename T>
 		VId IdGenerator<T>::getIdfromIdFormat( const std::string& key) {
 			std::vector<Id> vid;
 			//std::vector<string> vidstr;
@@ -30,25 +37,18 @@ namespace piper {
 
 		}
 
-		//template< typename Tdef>
-		//void MeshComponent< Tdef>::print( ) const {
-		//	std::cout << "Id :";
-		//	std::ostream_iterator<FixedWidthVal<Id , 8> > osi_id(std::cout, ":");
-		//	osi_id = m_id;
-		//	std::cout << std::endl;
-		//}
 
-		//// TODO: understand i can't do that=> cannot include reader.h and Mesh.h without cyclic inclusion
-		//template< typename Tdef>
-		//void MeshComponent< Tdef>::set( Mesh* mesh)  {
-		//	mesh->set< MeshComponent< Tdef>>( *this);
-		//}
+		template <typename T>
+		void IdGenerator<T>::serializeIdXml(tinyxml2::XMLElement* element) {
+			std::vector<unsigned int> vidpiper, vidvendor;
+			std::vector<std::string> vkey;
+			std::map<unsigned int, IdFormat>::const_iterator it;
+			for (it=m_map_id_idf.begin(); it!=m_map_id_idf.end(); ++it ) {
 
-		//template< typename Tdef>
-		//void MeshComponent< Tdef>::read( Reader* reader, Mesh* mesh)  {
-		//	reader->read(this);
-		//	this->set( mesh);
-		//}
+			}
+		}
+
+
 
 	}
 }

@@ -226,49 +226,6 @@ namespace piper {
 
 				pos=curoff;
 			}
-
-			element = model.FirstChildElement("VTKFile")->FirstChildElement("UnstructuredGrid");
-			element = element->NextSiblingElement("UnstructuredGrid");
-			tinyxml2::XMLElement* elementG;
-			while(element!=nullptr) {
-				elementG = element->FirstChildElement("Piece")->FirstChildElement("Points")->FirstChildElement("DataArray");
-				int n=element->FirstChildElement("Piece")->IntAttribute("NumberOfPoints");
-				string curname = elementG->Attribute("Name");	
-				Id curid=atoi(curname.substr(curname.find_last_of("_")+1, string::npos).c_str());
-				curname = curname.substr(0,curname.find_last_of("_"));
-				string type=curname.substr(curname.find_last_of("_")+1, string::npos).c_str();
-				curname = curname.substr(0,curname.find_last_of("_"));
-				VId vid;
-				loadVTKDataArray(elementG, vid, n);
-				SId sid(vid.begin(), vid.end())	;
-				if (type=="GNode") {
-					GroupNode* gn=new GroupNode( curid);
-					gn->set( sid);
-					femodel->set( gn);
-				}
-				else if (type=="GElement3D") {
-					GroupElements3D* gn=new GroupElements3D( curid);
-					gn->set( sid);
-					femodel->set( gn);
-				}
-				else if (type=="GElement2D") {
-					GroupElements2D* gn=new GroupElements2D( curid);
-					gn->set( sid);
-					femodel->set( gn);
-				}
-				else if (type=="GElement1D") {
-					GroupElements1D* gn=new GroupElements1D( curid);
-					gn->set( sid);
-					femodel->set( gn);
-				}
-				else if (type=="GGroups") {
-					GroupGroups* gn=new GroupGroups( curid);
-					gn->set( sid);
-					femodel->set( gn);
-				}
-				element = element->NextSiblingElement("UnstructuredGrid");
-			}
-
 			femodel->setMeshDef_NID();
 		}
 

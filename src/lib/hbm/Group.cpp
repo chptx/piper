@@ -73,6 +73,13 @@ namespace piper {
 			element->InsertEndChild(xmlIds);
 		}
 
+		void GroupGroups::parseXml(tinyxml2::XMLElement* element) {
+			parseIds(m_def, element->FirstChildElement("Content"));
+			std::stringstream ids(element->FirstChildElement("Id")->GetText());
+			ids >> m_id;
+			m_name = element->FirstChildElement("name")->GetText();
+		}
+
 		void GroupGroups::add(FEModel* mesh) {
 			mesh->set( this);
 		}

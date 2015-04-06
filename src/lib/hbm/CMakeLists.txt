@@ -23,12 +23,12 @@ set(HEADER_FILES
 	InitRegistration.h
 	IReader.h
 	MeshComponent.h
-	MeshComponent.inl
 	MeshComponentContainer.h
 	MeshComponentContainer.inl
 	MeshComponentIdName.h
 	MeshDefState.h
 	Node.h
+	NodeCoord.h
 	ReaderLSDyna.h
 	ModelWriter.h
 	ModelReader.h
@@ -38,6 +38,8 @@ set(HEADER_FILES
 	MathHelper.h
 	Frame.h
 	Joint.h
+	IdGenerator.h
+	IdGenerator.inl
 )
 
 set(SOURCE_FILES

@@ -7,6 +7,7 @@
 #include "Metadata.h"
 #include "MathHelper.h"
 #include "ParserRules.h"
+#include "Typedef.h"
 
 #include <stack>
 #include <algorithm>
@@ -214,7 +215,7 @@ namespace piper {
 			//{
 			//	std::cerr << "Error: " << e.what() << std::endl;
 			//}
-			
+
 			stack<string> incfile;
 			vector<string> incfilecur;
 			//
@@ -418,7 +419,7 @@ namespace piper {
 		const GroupElements2D* FEModel::get<GroupElements2D>( const Id& id) const {
 			return m_gelem2d.getEntity( id);
 		}
-		GroupElements2D const& FEModel::getGroupElement2D(const Id& id) const {
+		GroupElements2D const& FEModel::getGroupElements2D(const Id& id) const {
 			return *m_gelem2d.getEntity(id);
 		}
 
@@ -541,142 +542,150 @@ namespace piper {
 				m_ggroup.curDef( it)->serializeXml( element);
 				xmlPiper->InsertEndChild(element);
 			}
+
+			// id conversion node
+			element = model.NewElement("conversionIdNode");
+			Node::serializeIdXml( element);
+			xmlPiper->InsertEndChild(element);
+			// id conversion e3D
+			element = model.NewElement("conversionIdElement3D");
+			Element3D::serializeIdXml( element);
+			xmlPiper->InsertEndChild(element);
+			// id conversion e2D
+			element = model.NewElement("conversionIdElement2D");
+			Element2D::serializeIdXml( element);
+			xmlPiper->InsertEndChild(element);
+			// id conversion e1D
+			element = model.NewElement("conversionIdElement1D");
+			Element1D::serializeIdXml( element);
+			xmlPiper->InsertEndChild(element);
+			// id conversion group
+			element = model.NewElement("conversionIdGroup");
+			GroupGroups::serializeIdXml( element);
+			xmlPiper->InsertEndChild(element);
+			//
 			model.SaveFile(filemetadata.c_str());
 
 		}
 
-		void FEModel::readModel(const std::string file) {
+		void FEModel::readModel(const std::string& file) {
 			// clear data structure before reading
 			clear();
 			modelreader->read( file, this);
 		}
 
-		//const Nodes FEModel::getNodes( const GroupNode* gn) const {
-		//	Nodes nodes;
-		//	if (gn!=NULL) {	
-		//		SId vid=gn->get();
-		//		for (SId::const_iterator ite=vid.begin(); ite!=vid.end(); ++ite) {
-		//			nodes.setEntity( m_nodes.getEntity( *ite));
-		//		}
-		//	}
-		//	return nodes;
-		//}
-
-		//const Nodes FEModel::getNodes( const GroupGroups* gg) const {
-		//	SId vgid=gg->get();
-		//	Nodes nodes;
-		//	for(SId::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
-		//		if (idExist<GroupNode>( *itg)) {
-		//			Nodes curnodes = getNodes( get<GroupNode>( *itg));
-		//			nodes.concatenate( curnodes);
-		//		}
-		//	}
-		//	return nodes;
-		//}
+		void FEModel::readModelMetadata(const std::string& filemetadata) {
+			tinyxml2::XMLDocument model;
+			model.LoadFile(filemetadata.c_str());
+			if (model.Error()) {
+				std::cerr << "[FAILED] Load model file: " << filemetadata << std::endl;
+				if(model.ErrorName())    std::cerr << model.ErrorName() << std::endl;
+				if(model.GetErrorStr1()) std::cerr << model.GetErrorStr1() << std::endl;
+				if(model.GetErrorStr2()) std::cerr << model.GetErrorStr2() << std::endl;
+				return;
+			}
 
 
-		//const Elements3D FEModel::getElements3D( const GroupElements3D* ge) const {
-		//	Elements3D elem3D;
-		//	if (ge!=NULL) {			
-		//		SId vid=ge->get();
-		//		for (SId::const_iterator ite=vid.begin(); ite!=vid.end(); ++ite) {
-		//			elem3D.setEntity( m_elem3D.getEntity( *ite));
-		//		}
-		//	}
-		//	return elem3D;
-		//}
+			tinyxml2::XMLElement* element;
 
+			//GroupNode
+			element = model.FirstChildElement("piper")->FirstChildElement("GroupNode");
+			while(element!=nullptr) {
+				GroupNode* g = new GroupNode();
+				g->parseXml(element);
+				m_gnodes.setEntity( g);
+				element = element->NextSiblingElement("GroupNode");
+			}
+			//GroupElements3D
+			element = model.FirstChildElement("piper")->FirstChildElement("GroupElements3D");
+			while(element!=nullptr) {
+				GroupElements3D* g = new GroupElements3D();
+				g->parseXml(element);
+				m_gelem3d.setEntity( g);
+				element = element->NextSiblingElement("GroupElements3D");
+			}
+			//GroupElements2D
+			element = model.FirstChildElement("piper")->FirstChildElement("GroupElements2D");
+			while(element!=nullptr) {
+				GroupElements2D* g = new GroupElements2D();
+				g->parseXml(element);
+				m_gelem2d.setEntity( g);
+				element = element->NextSiblingElement("GroupElements2D");
+			}
+			//GroupElements1D
+			element = model.FirstChildElement("piper")->FirstChildElement("GroupElements1D");
+			while(element!=nullptr) {
+				GroupElements1D* g = new GroupElements1D();
+				g->parseXml(element);
+				m_gelem1d.setEntity( g);
+				element = element->NextSiblingElement("GroupElements1D");
+			}
+			//GroupGroups
+			element = model.FirstChildElement("piper")->FirstChildElement("GroupGroups");
+			while(element!=nullptr) {
+				GroupGroups* g = new GroupGroups();
+				g->parseXml(element);
+				m_ggroup.setEntity( g);
+				element = element->NextSiblingElement("GroupGroups");
+			}
+			// id conversion node
+			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdNode");
+			if(element!=nullptr)
+				Node::parseIdXml( element);
 
-		//const Elements3D FEModel::getElements3D( const GroupGroups* gn) const {
-		//	SId vgid=gn->get();
-		//	Elements3D elem;
-		//	for(SId::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
-		//		if (idExist<GroupElements3D>( *itg)) {
-		//			Elements3D curelem = getElements3D( get<GroupElements3D>( *itg));
-		//			elem.concatenate( curelem);
-		//		}
-		//	}
-		//	return elem;
-		//}
+			// id conversion e3D
+			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdElement3D");
+			if(element!=nullptr)
+				Element3D::parseIdXml( element);
 
-		//const Elements2D FEModel::getElements2D( const GroupElements2D* ge) const {
-		//	Elements2D elem2D;
-		//	if (ge!=NULL) {	
-		//		SId vid=ge->get();
-		//		for (SId::const_iterator ite=vid.begin(); ite!=vid.end(); ++ite) {
-		//			elem2D.setEntity( m_elem2D.getEntity( *ite));
-		//		}
-		//	}
-		//	return elem2D;
-		//}
+			// id conversion e2D
+			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdElement2D");
+			if(element!=nullptr)
+				Element2D::parseIdXml( element);
 
-		//const Elements2D FEModel::getElements2D( const GroupGroups* gn) const {
-		//	SId vgid=gn->get();
-		//	Elements2D elem;
-		//	for(SId::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
-		//		if (idExist<GroupElements2D>( *itg)) {
-		//			Elements2D curelem = getElements2D( get<GroupElements2D>( *itg));
-		//			elem.concatenate( curelem);
-		//		}
-		//	}
-		//	return elem;
-		//}
+			// id conversion e1D
+			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdElement1D");
+			if(element!=nullptr)
+				Element1D::parseIdXml( element);
 
+			// id conversion group
+			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdGroup");
+			if(element!=nullptr)
+				GroupGroups::parseIdXml( element);
 
-		//const Elements1D FEModel::getElements1D( const GroupElements1D* ge) const {
-		//	Elements1D elem1D;
-		//	if (ge!=NULL) {	
-		//		SId vid=ge->get();
-		//		for (SId::const_iterator ite=vid.begin(); ite!=vid.end(); ++ite) {
-		//			elem1D.setEntity( m_elem1D.getEntity( *ite));
-		//		}
-		//	}
-		//	return elem1D;
-		//}
-
-		//const Elements1D FEModel::getElements1D( const GroupGroups* gn) const {
-		//	SId vgid=gn->get();
-		//	Elements1D elem;
-		//	for(SId::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
-		//		if (idExist<GroupElements1D>( *itg)) {
-		//			Elements1D curelem = getElements1D( get<GroupElements1D>( *itg));
-		//			elem.concatenate( curelem);
-		//		}
-		//	}
-		//	return elem;
-		//}
+		}
 
 		template< >
-		GroupGroups FEModel::getGroups<GroupNode>( const FEModel::IdCont& id) const {
+		GroupGroups FEModel::getGroups<GroupNode>( const FEModel::SId& id) const {
 			GroupGroups gg;
-			for(IdCont::const_iterator it=id.begin(); it!=id.end(); ++it) {
+			for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
 				gg.addInGroup( *it);
 			}
 			return gg;
 		}
 
 		template< >
-		GroupGroups FEModel::getGroups<GroupElements1D>( const FEModel::IdCont& id) const {
+		GroupGroups FEModel::getGroups<GroupElements1D>( const FEModel::SId& id) const {
 			GroupGroups gg;
-			for(IdCont::const_iterator it=id.begin(); it!=id.end(); ++it) {
+			for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
 				gg.addInGroup( *it);
 			}
 			return gg;
 		}
 
 		template< >
-		GroupGroups FEModel::getGroups<GroupElements2D>( const FEModel::IdCont& id) const {
+		GroupGroups FEModel::getGroups<GroupElements2D>( const FEModel::SId& id) const {
 			GroupGroups gg;
-			for(IdCont::const_iterator it=id.begin(); it!=id.end(); ++it) {
+			for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
 				gg.addInGroup( *it);
 			}
 			return gg;
 		}
 
 		template< >
-		GroupGroups FEModel::getGroups<GroupElements3D>( const FEModel::IdCont& id) const {
+		GroupGroups FEModel::getGroups<GroupElements3D>( const FEModel::SId& id) const {
 			GroupGroups gg;
-			for(IdCont::const_iterator it=id.begin(); it!=id.end(); ++it) {
+			for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
 				gg.addInGroup( *it);
 			}
 			return gg;
