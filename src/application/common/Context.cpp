@@ -114,6 +114,12 @@ void Context::saveModel(const QUrl& modelFile)
     m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::write, m_modelFile.toLocalFile().toStdString() ) );
 }
 
+void Context::exportModel(const QUrl& modelDirectory)
+{
+    Context::log() << START << "Export model in: " << modelDirectory.path() << lendl;
+	m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::exportModel, modelDirectory.toLocalFile().toStdString() ) );
+}
+
 QUrl Context::modelFile() const
 {
     return m_modelFile;

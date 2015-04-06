@@ -56,6 +56,7 @@ public slots:
     void newModel(const QList<QUrl>& rulesAndModelFile);
     void openModel(const QUrl& modelFile);
     void saveModel(const QUrl& modelFile);
+    void exportModel(const QUrl& modelDirectory);
 
     void clearLog();
 

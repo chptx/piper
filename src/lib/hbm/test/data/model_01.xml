@@ -4,6 +4,7 @@
 <piper>
     <source format="lsdyna" >model_01.dyn</source>
     <mesh format="vtk" >model_01.vtu</mesh>
+	<rules>Parsingrules_LSDyna_Fixed.xml</rules>
     <entity>
         <name>Test_entity_01</name>
         <groupNode>236 987</groupNode>

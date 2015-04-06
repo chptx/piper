@@ -127,6 +127,12 @@ ApplicationWindow {
     }
 
     Action {
+        id: exportAction
+        text: qsTr("Export Model")
+        onTriggered: exportDialog.open();
+    }
+	
+	Action {
         id: quitAction
         text: qsTr("Quit")
         shortcut: StandardKey.Quit
@@ -175,6 +181,8 @@ ApplicationWindow {
             MenuSeparator { }
             MenuItem { action: saveAction }
             MenuItem { action: saveAsAction }
+            MenuSeparator { }
+            MenuItem { action: exportAction }
             MenuSeparator { }
             MenuItem { action: quitAction }
         }
@@ -299,7 +307,18 @@ ApplicationWindow {
         }
     }
 
-    MessageDialog {
+     FileDialog {
+        id: exportDialog
+        title: qsTr("export model in directory")
+		selectMultiple: true
+        selectExisting: true
+		selectFolder: true
+        onAccepted: {
+            context.exportModel(exportDialog.fileUrl)
+        }
+    }
+	
+	MessageDialog {
         id: aboutDialog
         icon: StandardIcon.Information
         title: "About"

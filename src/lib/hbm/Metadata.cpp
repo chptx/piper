@@ -197,6 +197,10 @@ void Metadata::read(std::string file)
     element = model.FirstChildElement("piper")->FirstChildElement("mesh");
     m_mesh = element->GetText();
 
+	//rules
+    element = model.FirstChildElement("piper")->FirstChildElement("rules");
+    m_rules = element->GetText();
+
     // Landmarks
     m_landmarks.clear();
     element = model.FirstChildElement("piper")->FirstChildElement("landmark");
@@ -247,6 +251,7 @@ void Metadata::write(const std::string &file)
     updateModelPath(file);
     m_mesh = filePath.stem().string()+".vtu";
     m_source = relativePath(sourcePath, modelPath()).string();
+	m_rules = relativePath(rulePath(), modelPath()).string();
 
     // build tinyxml document
     tinyxml2::XMLDocument model;
@@ -268,6 +273,12 @@ void Metadata::write(const std::string &file)
     element = model.NewElement("mesh");
     element->SetText(m_mesh.c_str());
     xmlPiper->InsertEndChild(element);
+
+	//rules
+	element = model.NewElement("rules");
+	element->SetText(m_rules.c_str());
+    xmlPiper->InsertEndChild(element);
+
 
     // entities
     for (EntityCont::const_iterator it = m_entities.begin(); it!=m_entities.end(); ++it) {
