@@ -191,8 +191,9 @@ namespace piper {
 			// read rule file to get info for updating model files
 			parser::Parser* p = new parser::Parser( rulefile);
 			// update model file, only nodes 
+			p->setTypeAction( parser::ActionType::UPDATE);
 			update( p, sourcefile, targetdirectory);
-
+			delete p;
 		}
 
 		void FEModel::update( parser::Parser* p, const std::string& filename, const std::string& targetdirectory) {
