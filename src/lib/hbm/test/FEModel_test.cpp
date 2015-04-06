@@ -240,30 +240,25 @@ TEST(parse_dyna_separator,FEModel_test) {
 	m.parse( p, modelfile, true);
 	delete p;
 
-	EXPECT_EQ(32, m.getNbNode()); //get all model nodes + nodes created for special uses 
-	EXPECT_EQ(3, m.getNbElement3D());
-	EXPECT_EQ(4, m.getNbElement2D());
-	EXPECT_EQ(2, m.getNbElement1D());
-	EXPECT_EQ(3, m.getNbGroupElements3D());
-	EXPECT_EQ(1, m.get<GroupElements3D>( m.getGroupElements3D().listId()[0])->size());
-	EXPECT_EQ(2, m.get<GroupElements3D>( m.getGroupElements3D().listId()[1])->size());
-	EXPECT_EQ(2, m.getNbGroupElements2D());
-	EXPECT_EQ(4, m.get<GroupElements2D>( m.getGroupElements2D().listId()[0])->size());
-	EXPECT_EQ(3, m.get<GroupElements2D>( m.getGroupElements2D().listId()[1])->size());
-	EXPECT_EQ(3, m.getNbGroupElements1D());
-	EXPECT_EQ(1, m.get<GroupElements1D>( m.getGroupElements1D().listId()[0])->size());
-	EXPECT_EQ(1, m.get<GroupElements1D>( m.getGroupElements1D().listId()[1])->size());
-	EXPECT_EQ(3, m.getNbGroupGroups());
-	EXPECT_EQ(3, m.get<GroupGroups>( m.getGroupGroups().listId()[0])->size());
-	EXPECT_EQ(1, m.get<GroupGroups>( m.getGroupGroups().listId()[1])->size());
-	EXPECT_EQ(4, m.getNbGroupNode());
-	EXPECT_EQ(8, m.get<GroupNode>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1999990)))->size());
-	EXPECT_EQ(10, m.get<GroupNode>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1)))->size());
+	EXPECT_EQ(32, m.getNbNode());
 	EXPECT_TRUE(Node::isRegisteredIdFormat( IdFormat("*NODE",7020563)));
-	Id id= Node::getIdfromIdFormat( IdFormat("*NODE",7020563)) ;
-	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordX() - 3.84251));
-	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordY() + 94.412));
-	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordZ() - 13.2169));
+	EXPECT_GE(1e-5,std::abs(m.get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordX() - 3.84251));
+	EXPECT_GE(1e-5,std::abs(m.get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordY() + 94.412003));
+	EXPECT_GE(1e-5,std::abs(m.get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordZ() - 13.2169));
+	EXPECT_EQ(2, m.getNbElement1D());
+	EXPECT_EQ(4, m.getNbElement2D());
+	EXPECT_EQ(3, m.getNbElement3D());
+	EXPECT_EQ(4, m.getNbGroupNode());
+	EXPECT_EQ(8, m.get<GroupNode>( GroupNode::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1999990)))->size());
+	EXPECT_EQ(10, m.get<GroupNode>( GroupNode::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1)))->size());
+	EXPECT_EQ(3, m.getNbGroupElements1D());
+	EXPECT_EQ(1, m.get<GroupElements1D>( GroupElements1D::getIdfromIdFormat( IdFormat("*SET_BEAM_TITLE",10)))->size());
+	EXPECT_EQ(2, m.getNbGroupElements2D());
+	EXPECT_EQ(3, m.get<GroupElements2D>( GroupElements2D::getIdfromIdFormat( IdFormat("*SET_SHELL_LIST_TITLE",11)))->size());
+	EXPECT_EQ(3, m.getNbGroupElements3D());
+	EXPECT_EQ(1, m.get<GroupElements3D>( GroupElements3D::getIdfromIdFormat( IdFormat("*SET_SOLID_TITLE",1)))->size());
+	EXPECT_EQ(3, m.getNbGroupGroups());
+	EXPECT_EQ(3, m.get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size());
 	// check frame
 	EXPECT_EQ(2, m.getNbFrames());
 	Nodecoord org = m.getFrameOrigin( m.getFrames().listId()[0]);
