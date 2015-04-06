@@ -291,6 +291,11 @@ TEST(parsePamCrash,FEModel_test) {
 	delete p;
 
 	EXPECT_EQ(32, m.getNbNode()); //get all model nodes + nodes created for special uses 
+	EXPECT_TRUE(Node::isRegisteredIdFormat( IdFormat("NODE",7020563)));
+	EXPECT_GE(1e-5,std::abs(m.get<Node>( Node::getIdfromIdFormat( IdFormat("NODE",7020563)))->getCoordX() - 3.84251));
+	EXPECT_GE(1e-5,std::abs(m.get<Node>( Node::getIdfromIdFormat( IdFormat("NODE",7020563)))->getCoordY() + 94.412003));
+	EXPECT_GE(1e-5,std::abs(m.get<Node>( Node::getIdfromIdFormat( IdFormat("NODE",7020563)))->getCoordZ() - 13.2169));
+
 	EXPECT_EQ(3, m.getNbElement3D());
 	EXPECT_EQ(4, m.getNbElement2D());
 	EXPECT_EQ(2, m.getNbElement1D());
@@ -310,12 +315,6 @@ TEST(parsePamCrash,FEModel_test) {
 	EXPECT_EQ(5, m.getNbGroupNode());
 	EXPECT_EQ(9, m.get<GroupNode>( m.getGroupNodes().listId()[0])->size());
 	EXPECT_EQ(8, m.get<GroupNode>( m.getGroupNodes().listId()[3])->size());
-	//
-	EXPECT_TRUE(Node::isRegisteredIdFormat( IdFormat("NODE",7020563)));
-	Id id= Node::getIdfromIdFormat( IdFormat("NODE",7020563)) ;
-	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordX() - 3.84251));
-	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordY() + 94.412003));
-	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordZ() - 13.2169));
 	// check frame
 	EXPECT_EQ(2, m.getNbFrames());
 	Nodecoord org = m.getFrameOrigin( m.getFrames().listId()[0]);
