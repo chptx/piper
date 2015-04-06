@@ -42,6 +42,9 @@ public:
     /// write the current model to @param file
     void write(std::string const& file);
 
+    /// export the current model to @param directory
+    void exportModel(std::string const& directory);
+
 private:
 
     Metadata m_metadata;

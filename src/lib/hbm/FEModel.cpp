@@ -187,11 +187,11 @@ namespace piper {
 
 		}
 
-		void FEModel::updateMesh( Metadata& metadata, const std::string& targetdirectory) {
+		void FEModel::update( const string& sourcefile, const string& rulefile, const std::string& targetdirectory) {
 			// read rule file to get info for updating model files
-			parser::Parser* p = new parser::Parser( metadata.rulePath());
+			parser::Parser* p = new parser::Parser( rulefile);
 			// update model file, only nodes 
-			update( p, metadata.sourcePath(), targetdirectory);
+			update( p, sourcefile, targetdirectory);
 
 		}
 

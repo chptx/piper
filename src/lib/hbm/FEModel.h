@@ -258,11 +258,12 @@ namespace piper {
 			/*!
 			*  \brief update hbm files using information in metdata
 			*
-			*  \param metadata:  metadata of hbm
+			*  \param sourcefile:  path of original FE files of hbm
+			*  \param rulefile:  path of rule file
 			*  \param targetdirectory:  patho to target directory to write updated model files
 			*
 			*/
-			void updateMesh( Metadata& metadata, const std::string& targetdirectory);
+			void update( const std::string& sourcefile, const std::string& rulefile , const std::string& targetdirectory);
 			/*!
 			*  \brief update hbm files (only nodes coordinates are updated)
 			*

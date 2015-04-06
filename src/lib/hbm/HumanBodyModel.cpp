@@ -69,5 +69,9 @@ void HumanBodyModel::write(std::string const& file)
 	m_fem.writeModelMetadata( file);
 }
 
+void HumanBodyModel::exportModel(std::string const& directory) {
+	m_fem.update( m_metadata.meshPath(), m_metadata.rulePath(), directory);
+}
+
 }
 }
