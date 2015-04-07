@@ -1,6 +1,6 @@
 project(piper-app)
 
-find_package(Qt5 COMPONENTS Quick Widgets Concurrent Qml REQUIRED)
+find_package(Qt5 COMPONENTS Core Widgets Qml Quick Concurrent REQUIRED)
 
 find_package(Boost COMPONENTS system filesystem REQUIRED)
 include_directories(${Boost_INCLUDE_DIRS})
@@ -11,7 +11,11 @@ include(${CMAKE_SOURCE_DIR}/cmake/sofa.cmake)
 link_directories(${SOFA_LIBRARY_DIRS})
 include_directories(${SOFA_INCLUDE_DIRS})
 
-OPTION(PIPER_BUNDLEINSTALL "Use bundle install to resolve dll dependencies when installing PiperAPP" ON)
+set(SOFA_VERSION_NUM "1_0" CACHE VERSION "sofa version number")
+set(SOFA_BUILD_SUFFIX "" CACHE STRING "sofa build suffix (d=debug, rd=ReleaseWithDebugInfo, default=Relase/minSizeRelease)")
+if(NOT SOFA_BUILD_SUFFIX STREQUAL "d" AND NOT SOFA_BUILD_SUFFIX STREQUAL "rd"  AND NOT SOFA_BUILD_SUFFIX STREQUAL "")
+	set(SOFA_BUILD_SUFFIX "")
+endif()
 
 set(CMAKE_AUTOMOC ON)
 
@@ -54,16 +58,11 @@ if(${SOFA_USE_EXTERNAL})
     add_dependencies(piper sofa-update)
 endif(${SOFA_USE_EXTERNAL})
 
-IF(UNIX)
+if(UNIX)
     set_target_properties(piper PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../lib:\$ORIGIN/../lib/sofa")
     set_target_properties(piper PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
-ENDIF(UNIX)
+endif(UNIX)
 install(TARGETS piper RUNTIME DESTINATION bin) #BUNDLE DESTINATION . COMPONENT Runtime
-
-# install external libraries to include them in the distribution package
-install(FILES ${Boost_LIBRARIES} DESTINATION lib)
-
-
 
 file(GLOB PIPER_DTD_PATH
         "${CMAKE_SOURCE_DIR}/../share/*.dtd")
@@ -184,6 +183,8 @@ IF(MSVC)
     SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
     CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
 ENDIF(MSVC)
+
+OPTION(PIPER_BUNDLEINSTALL "Use bundle install to resolve dll dependencies when installing PiperAPP" ON)
 
 #copying required external dlls as side-by-side for the application in the install package
 IF(WIN32 AND PIPER_BUNDLEINSTALL)
