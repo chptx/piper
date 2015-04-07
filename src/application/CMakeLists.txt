@@ -59,11 +59,15 @@ if(${SOFA_USE_EXTERNAL})
     add_dependencies(piper sofa-update)
 endif(${SOFA_USE_EXTERNAL})
 
-install(TARGETS piper RUNTIME DESTINATION bin) #BUNDLE DESTINATION . COMPONENT Runtime
 IF(UNIX)
     set_target_properties(piper PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../lib:\$ORIGIN/../lib/sofa")
     set_target_properties(piper PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
 ENDIF(UNIX)
+install(TARGETS piper RUNTIME DESTINATION bin) #BUNDLE DESTINATION . COMPONENT Runtime
+
+# install external libraries to include them in the distribution package
+install(FILES ${Boost_LIBRARIES} DESTINATION lib)
+
 
 file(GLOB PIPER_DTD_PATH
         "${CMAKE_SOURCE_DIR}/../share/*.dtd")
