@@ -90,7 +90,6 @@ namespace piper {
 			dataArrayNid->SetAttribute("format","ascii");
 			pointdataNid->LinkEndChild( dataArrayNid );
 			s.clear();
-			stringstream().swap(s);
 			for(vector<Id>::const_iterator itt=vid.begin(); itt<vid.end(); ++itt) s << *itt<< " ";
 			const std::string& tmpnid = s.str();
 			tinyxml2::XMLText* nidtext = vtudoc.NewText(  tmpnid.c_str());
@@ -119,7 +118,6 @@ namespace piper {
 				vector<Id> celleid;
 				vector<ElementType> elttype;
 				s.clear();
-				stringstream().swap(s);
 				// Element2D
 				const Elements1D elem1D=femodel->getElements1D();
 				for (Elements1D::const_iterator ite=elem1D.begin(); ite!=elem1D.end(); ++ite) {
@@ -200,7 +198,7 @@ namespace piper {
 				DataArrayOffSet->SetAttribute("RangeMin", *min_element(offsetsum.begin(),offsetsum.end()));
 				DataArrayOffSet->SetAttribute("RangeMax", *max_element(offsetsum.begin(),offsetsum.end()));
 				cellElt->LinkEndChild( DataArrayOffSet );
-				stringstream().swap(s);
+                s.clear();
 				for (size_t n=0; n<offsetsum.size(); ++n) s << offsetsum[n]<< " ";
 				const std::string& tmpoff = s.str();
 				tinyxml2::XMLText* offdata = vtudoc.NewText( tmpoff.c_str());
@@ -215,7 +213,7 @@ namespace piper {
 				DataArrayType->SetAttribute("RangeMin", *min_element(celltypes.begin(),celltypes.end()));
 				DataArrayType->SetAttribute("RangeMax", *max_element(celltypes.begin(),celltypes.end()));
 				cellElt->LinkEndChild( DataArrayType );
-				stringstream().swap(s);
+                s.clear();
 				const std::string& tmptyp = s.str();
 				for (size_t n=0; n<celltypes.size(); ++n) s << celltypes[n]<< " ";
 				tinyxml2::XMLText* typedata = vtudoc.NewText( tmptyp.c_str());
@@ -231,7 +229,7 @@ namespace piper {
 				dataArrayEltNid->SetAttribute("NumberOfComponents",1);
 				dataArrayEltNid->SetAttribute("format","ascii");
 				CellDataElt->LinkEndChild( dataArrayEltNid );
-				stringstream().swap(s);
+                s.clear();
 				for(vector<Id>::const_iterator itt=celleid.begin(); itt<celleid.end(); ++itt) s << *itt<< " ";
 				const std::string& tmpeid = s.str();
 				tinyxml2::XMLText* eidtext = vtudoc.NewText( tmpeid.c_str());
@@ -252,7 +250,7 @@ namespace piper {
 				dataarraycellElt->SetAttribute("RangeMin",0);
 				dataarraycellElt->SetAttribute("RangeMax",nbnodes-1);
 				cellElt->LinkEndChild( dataarraycellElt );
-				stringstream().swap(s);
+                s.clear();
 				for (int n=0; n<nbcell; ++n) s << n << " ";
 				const std::string& tmpelem = s.str();
 				tinyxml2::XMLText* niddata = vtudoc.NewText( tmpelem.c_str());
@@ -266,7 +264,7 @@ namespace piper {
 				DataArrayOffSet->SetAttribute("RangeMin", 1);
 				DataArrayOffSet->SetAttribute("RangeMax", nbcell);
 				cellElt->LinkEndChild( DataArrayOffSet );
-				stringstream().swap(s);
+                s.clear();
 				for (int n=0; n<nbcell; ++n) s << n+1 << " ";
 				const std::string& tmpoff = s.str();
 				tinyxml2::XMLText* offdata = vtudoc.NewText( tmpoff.c_str());
@@ -280,7 +278,7 @@ namespace piper {
 				DataArrayType->SetAttribute("RangeMin", VTK_Cell_Type::VTK_VERTEX);
 				DataArrayType->SetAttribute("RangeMax", VTK_Cell_Type::VTK_VERTEX);
 				cellElt->LinkEndChild( DataArrayType );
-				stringstream().swap(s);
+                s.clear();
 				for (int n=0; n<nbcell; ++n) s << VTK_Cell_Type::VTK_VERTEX<< " ";
 				const std::string& tmptyp = s.str();
 				tinyxml2::XMLText* typedata = vtudoc.NewText( tmptyp.c_str());
@@ -297,7 +295,7 @@ namespace piper {
 				dataArrayEltNid->SetAttribute("NumberOfComponents",1);
 				dataArrayEltNid->SetAttribute("format","ascii");
 				CellDataElt->LinkEndChild( dataArrayEltNid );
-				stringstream().swap(s);
+                s.clear();
 				for(vector<Id>::const_iterator itt=vid.begin(); itt<vid.end(); ++itt) s << *itt<< " ";
 				const std::string& tmpeid = s.str();
 				tinyxml2::XMLText* eidtext = vtudoc.NewText( tmpeid.c_str());
