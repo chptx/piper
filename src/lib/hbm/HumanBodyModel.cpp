@@ -69,8 +69,13 @@ void HumanBodyModel::write(std::string const& file)
 	m_fem.writeModelMetadata( file);
 }
 
+void HumanBodyModel::exportModel(std::string const& directory, std::vector<std::string> const& msg) {
+	m_fem.update( m_metadata.sourcePath(), m_metadata.rulePath(), directory, msg);
+}
+
 void HumanBodyModel::exportModel(std::string const& directory) {
-	m_fem.update( m_metadata.sourcePath(), m_metadata.rulePath(), directory);
+	std::vector<std::string> msg;
+	m_fem.update( m_metadata.sourcePath(), m_metadata.rulePath(), directory, msg);
 }
 
 }

@@ -640,7 +640,7 @@ namespace piper {
 				Parser(const std::string file, parser::ActionType type);
 				~Parser();
 				std::vector<std::string> parsefile(  FEModel* femodel, const std::string filename, OPTION option);
-				std::vector<std::string> updatefile(  FEModel* femodel, const std::string& source, const std::string& target);
+				std::vector<std::string> updatefile(  FEModel* femodel, const std::string& source, const std::string& target, std::vector<std::string> const& msg);
 				Term* Clone() const {return new Parser(*this);};
 				static void init();
                 std::string getFormat() const {return p.myFormatinfo.format;};

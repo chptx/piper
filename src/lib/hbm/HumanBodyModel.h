@@ -44,6 +44,7 @@ public:
 
     /// export the current model to @param directory
     void exportModel(std::string const& directory);
+    void exportModel(std::string const& directory, std::vector<std::string> const& msg);
 
 private:
 

@@ -261,9 +261,29 @@ namespace piper {
 			*  \param sourcefile:  path of original FE files of hbm
 			*  \param rulefile:  path of rule file
 			*  \param targetdirectory:  patho to target directory to write updated model files
+			*  \param msg:  string to add at the top of the file as comment
+			*
+			*/
+			void update( const std::string& sourcefile, const std::string& rulefile , const std::string& targetdirectory, std::vector<std::string> const& msg);
+			/*!
+			*  \brief update hbm files using information in metdata
+			*
+			*  \param sourcefile:  path of original FE files of hbm
+			*  \param rulefile:  path of rule file
+			*  \param targetdirectory:  patho to target directory to write updated model files
 			*
 			*/
 			void update( const std::string& sourcefile, const std::string& rulefile , const std::string& targetdirectory);
+			/*!
+			*  \brief update hbm files (only nodes coordinates are updated)
+			*
+			*  \param p:  parser rules
+			*  \param filename:  string of hbm model file location
+			*  \param targetdirectory:  patho to target directory to write updated model files
+			*  \param msg:  string to add at the top of the file as comment
+			*
+			*/
+			void update( parser::Parser* p, const std::string& filename, const std::string& targetdirectory, std::vector<std::string> const& msg);
 			/*!
 			*  \brief update hbm files (only nodes coordinates are updated)
 			*

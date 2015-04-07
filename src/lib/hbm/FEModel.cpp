@@ -188,15 +188,25 @@ namespace piper {
 		}
 
 		void FEModel::update( const string& sourcefile, const string& rulefile, const std::string& targetdirectory) {
+			std::vector<std::string> msg;
+			update( sourcefile, rulefile, targetdirectory, msg);
+		}
+
+		void FEModel::update( const string& sourcefile, const string& rulefile, const std::string& targetdirectory, vector<string> const& msg) {
 			// read rule file to get info for updating model files
 			parser::Parser* p = new parser::Parser( rulefile);
 			// update model file, only nodes 
 			p->setTypeAction( parser::ActionType::UPDATE);
-			update( p, sourcefile, targetdirectory);
+			update( p, sourcefile, targetdirectory, msg);
 			delete p;
 		}
 
 		void FEModel::update( parser::Parser* p, const std::string& filename, const std::string& targetdirectory) {
+			std::vector<std::string> msg;
+			update( p, filename, targetdirectory, msg);
+		}
+
+		void FEModel::update( parser::Parser* p, const std::string& filename, const std::string& targetdirectory, vector<string> const& msg) {
 			namespace fs=boost::filesystem;
 			// first: copy model file in target directory
 			fs::path sourcefilePath(filename);
@@ -222,7 +232,7 @@ namespace piper {
 			stack<string> incfile;
 			vector<string> incfilecur;
 			//
-			incfilecur = p->updatefile(this, sourcefilePath.string(), fulltargetfilePath.string());
+			incfilecur = p->updatefile(this, sourcefilePath.string(), fulltargetfilePath.string(), msg);
 			for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 				incfile.push( *itv);
 			while (incfile.size() > 0) {
@@ -241,7 +251,7 @@ namespace piper {
 				//{
 				//	std::cerr << "Error: " << e.what() << std::endl;
 				//}
-				incfilecur = p->updatefile(this, curfile, fulltargetincfilePath.string());
+				incfilecur = p->updatefile(this, curfile, fulltargetincfilePath.string(), msg);
 				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 					incfile.push( *itv);
 			}

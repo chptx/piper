@@ -8,6 +8,7 @@
 #include <fstream>
 #include <algorithm>
 #include <set>
+#include <time.h>
 
 #include <boost/filesystem.hpp>
 
@@ -475,7 +476,7 @@ namespace piper {
 			}
 
 
-			vector<string> Parser::updatefile(  FEModel* femodel, const string& source, const string& target) {
+			vector<string> Parser::updatefile(  FEModel* femodel, const string& source, const string& target, vector<string> const& msg) {
 				vector<string> incfiles;
 				p.incfiles.clear();
 
@@ -500,6 +501,18 @@ namespace piper {
 					p.stream->close();
 					foutfile.close();
 					return p.incfiles;
+				}
+
+				// add msg
+				if (msg.size() > 0) {
+					for (vector<string>::const_iterator it=msg.begin(); it!=msg.end(); ++it)
+						*(p.outstream) << p.myFormatinfo.commcar << " " << *it << endl;
+					// add local time
+					time_t rawtime;
+					struct tm * timeinfo;
+					time (&rawtime);
+					timeinfo = localtime (&rawtime);
+					*(p.outstream) << p.myFormatinfo.commcar << " " << asctime(timeinfo) << endl;
 				}
 
 				getline( *(p.stream), p.curline);
