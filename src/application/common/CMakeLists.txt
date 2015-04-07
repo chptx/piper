@@ -26,9 +26,10 @@ target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Co
 
 if(WIN32)
 	install(TARGETS pipercommon LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
-else()
+elseif(UNIX)
 	install(TARGETS pipercommon LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib)
-endif()
+endif(WIN32)
+
 install(FILES ${HEADER_FILES} DESTINATION include/piper/common)
 
 find_package(SWIG)
@@ -54,3 +55,4 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     ENDIF(UNIX)
 
 endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
+
