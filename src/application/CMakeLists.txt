@@ -136,6 +136,7 @@ endif(NOT WIN32)
 install(FILES ${SOFA_SCENES} DESTINATION bin)
 install(FILES ${PIPER_DTD_PATH} DESTINATION bin)
 
+if(WIN32)
 #file(COPY ${SOFA_DYNAMIC_LIBRARIES_FULLPATH} DESTINATION .)
 install(FILES ${SOFA_DYNAMIC_LIBRARIES_FULLPATH} DESTINATION bin)
 
@@ -176,7 +177,7 @@ if(MSVC)
 			COMMENT "Copy sofa scene: ${SCENE}"
 		)
 		add_dependencies(piper copy_${TARGET_NAME})
-endforeach(SCENE ${SOFA_SCENES_FULLPATH})
+    endforeach(SCENE ${SOFA_SCENES_FULLPATH})
 endif(MSVC)
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
