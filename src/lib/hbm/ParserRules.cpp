@@ -1082,7 +1082,7 @@ namespace piper {
 								if (isComment( p->updateline[count], p->myFormatinfo.commcar)) {
 									while (isComment( p->updateline[count], p->myFormatinfo.commcar)) {
 										copyline( *(p->outstream), p->updateline[count]);
-										p->updateline.erase(p->updateline.begin()+count-1);
+										p->updateline.erase(p->updateline.begin()+count);
 									}
 								}
 								updateValueCoord(p->updateline[count], ss, newcoord, pp);
