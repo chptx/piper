@@ -207,7 +207,9 @@ namespace piper {
 				fs::create_directory( targetfilePath);
 			fs::path fulltargetfilePath = targetfilePath / sourcefile;
 
-
+			//prevent to export i the same diretory of the original FE files
+			if (sourcefilePath.parent_path() == fulltargetfilePath.parent_path())
+				return;
 			if(fs::exists(  fulltargetfilePath))
 				remove( fulltargetfilePath);
 			//try	{
