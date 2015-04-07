@@ -89,6 +89,7 @@ namespace piper {
 			dataArrayNid->SetAttribute("NumberOfComponents",1);
 			dataArrayNid->SetAttribute("format","ascii");
 			pointdataNid->LinkEndChild( dataArrayNid );
+			s.str(std::string());
 			s.clear();
 			for(vector<Id>::const_iterator itt=vid.begin(); itt<vid.end(); ++itt) s << *itt<< " ";
 			const std::string& tmpnid = s.str();
@@ -117,6 +118,7 @@ namespace piper {
 				vector<int> celloffset;
 				vector<Id> celleid;
 				vector<ElementType> elttype;
+				s.str(std::string());
 				s.clear();
 				// Element2D
 				const Elements1D elem1D=femodel->getElements1D();
@@ -198,6 +200,7 @@ namespace piper {
 				DataArrayOffSet->SetAttribute("RangeMin", *min_element(offsetsum.begin(),offsetsum.end()));
 				DataArrayOffSet->SetAttribute("RangeMax", *max_element(offsetsum.begin(),offsetsum.end()));
 				cellElt->LinkEndChild( DataArrayOffSet );
+				s.str(std::string());
                 s.clear();
 				for (size_t n=0; n<offsetsum.size(); ++n) s << offsetsum[n]<< " ";
 				const std::string& tmpoff = s.str();
@@ -213,9 +216,10 @@ namespace piper {
 				DataArrayType->SetAttribute("RangeMin", *min_element(celltypes.begin(),celltypes.end()));
 				DataArrayType->SetAttribute("RangeMax", *max_element(celltypes.begin(),celltypes.end()));
 				cellElt->LinkEndChild( DataArrayType );
+				s.str(std::string());
                 s.clear();
-				const std::string& tmptyp = s.str();
 				for (size_t n=0; n<celltypes.size(); ++n) s << celltypes[n]<< " ";
+				const std::string& tmptyp = s.str();
 				tinyxml2::XMLText* typedata = vtudoc.NewText( tmptyp.c_str());
 				DataArrayType->InsertEndChild(typedata  );
 				//
@@ -229,6 +233,7 @@ namespace piper {
 				dataArrayEltNid->SetAttribute("NumberOfComponents",1);
 				dataArrayEltNid->SetAttribute("format","ascii");
 				CellDataElt->LinkEndChild( dataArrayEltNid );
+				s.str(std::string());
                 s.clear();
 				for(vector<Id>::const_iterator itt=celleid.begin(); itt<celleid.end(); ++itt) s << *itt<< " ";
 				const std::string& tmpeid = s.str();
@@ -250,6 +255,7 @@ namespace piper {
 				dataarraycellElt->SetAttribute("RangeMin",0);
 				dataarraycellElt->SetAttribute("RangeMax",nbnodes-1);
 				cellElt->LinkEndChild( dataarraycellElt );
+				s.str(std::string());
                 s.clear();
 				for (int n=0; n<nbcell; ++n) s << n << " ";
 				const std::string& tmpelem = s.str();
@@ -264,6 +270,7 @@ namespace piper {
 				DataArrayOffSet->SetAttribute("RangeMin", 1);
 				DataArrayOffSet->SetAttribute("RangeMax", nbcell);
 				cellElt->LinkEndChild( DataArrayOffSet );
+				s.str(std::string());
                 s.clear();
 				for (int n=0; n<nbcell; ++n) s << n+1 << " ";
 				const std::string& tmpoff = s.str();
@@ -278,6 +285,7 @@ namespace piper {
 				DataArrayType->SetAttribute("RangeMin", VTK_Cell_Type::VTK_VERTEX);
 				DataArrayType->SetAttribute("RangeMax", VTK_Cell_Type::VTK_VERTEX);
 				cellElt->LinkEndChild( DataArrayType );
+				s.str(std::string());
                 s.clear();
 				for (int n=0; n<nbcell; ++n) s << VTK_Cell_Type::VTK_VERTEX<< " ";
 				const std::string& tmptyp = s.str();
@@ -295,6 +303,7 @@ namespace piper {
 				dataArrayEltNid->SetAttribute("NumberOfComponents",1);
 				dataArrayEltNid->SetAttribute("format","ascii");
 				CellDataElt->LinkEndChild( dataArrayEltNid );
+				s.str(std::string());
                 s.clear();
 				for(vector<Id>::const_iterator itt=vid.begin(); itt<vid.end(); ++itt) s << *itt<< " ";
 				const std::string& tmpeid = s.str();
