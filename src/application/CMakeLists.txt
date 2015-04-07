@@ -48,8 +48,7 @@ set(QRC_FILES
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${SOFA_LIBRARIES} hbm pipercommon)
-qt5_use_modules(piper Core Widgets Qml Quick)
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick ${SOFA_LIBRARIES} hbm pipercommon)
 
 if(${SOFA_USE_EXTERNAL})
     add_dependencies(piper sofa-update)
@@ -63,6 +62,7 @@ install(TARGETS piper RUNTIME DESTINATION bin) #BUNDLE DESTINATION . COMPONENT R
 
 # install external libraries to include them in the distribution package
 install(FILES ${Boost_LIBRARIES} DESTINATION lib)
+
 
 
 file(GLOB PIPER_DTD_PATH

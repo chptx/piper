@@ -24,8 +24,7 @@ set(SWIG_FILES
 )
 
 add_library(pipercommon SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
-target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${SOFA_LIBRARIES} hbm)
-qt5_use_modules(pipercommon Core Gui Concurrent Qml)
+target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Concurrent  hbm)
 
 if(WIN32)
 	install(TARGETS pipercommon LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
@@ -38,8 +37,6 @@ find_package(SWIG)
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper.common python package generation using SWIG")
     include_directories(${PYTHON_INCLUDE_PATH})
-    include_directories(${Qt5Core_INCLUDE_DIRS})
-    add_definitions(${Qt5Core_DEFINITIONS})
     include(${SWIG_USE_FILE})
 
     set_source_files_properties(common.i PROPERTIES CPLUSPLUS ON)
