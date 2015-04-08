@@ -16,14 +16,19 @@ set(SOFA_USE_EXTERNAL False CACHE BOOL "Use the specified Sofa install (yes/no)"
 
 set(SOFA_EXTLIBS_DIR ${CMAKE_SOURCE_DIR}/extlibs/sofa)
 set(SOFA_EXTLIBS_INCLUDE_DIR ${SOFA_EXTLIBS_DIR}/include)
-set(SOFA_EXTLIBS_LIB_DIR ${SOFA_EXTLIBS_DIR}/lib/${CMAKE_LIBRARY_ARCHITECTURE})
+if(UNIX)
+    set(SOFA_EXTLIBS_LIB_DIR ${SOFA_EXTLIBS_DIR}/lib/${CMAKE_LIBRARY_ARCHITECTURE}) #seems not set on windows 
+elseif(WIN32)
+    set(SOFA_EXTLIBS_LIB_DIR ${SOFA_EXTLIBS_DIR}/lib/${CMAKE_SYSTEM_NAME}/${CMAKE_SYSTEM_PROCESSOR}) #and will be a problem with sofa compiled for other target machine than the compiled one
+endif()
 set(SOFA_EXTLIBS_PYTHON_DIR ${SOFA_EXTLIBS_DIR}/lib/python/dist-packages/sofa)
 
 set(SOFA_INCLUDE_DIRS ${SOFA_EXTLIBS_INCLUDE_DIR}/framework ${SOFA_EXTLIBS_INCLUDE_DIR}/modules ${SOFA_EXTLIBS_INCLUDE_DIR}/applications)
 
 if(UNIX)
     set(SOFA_LIBRARY_DIRS ${CMAKE_BINARY_DIR}/lib/sofa)
-elseif(MSVC)
+elseif(WIN32)
+    set(SOFA_LIBRARY_DIRS ${CMAKE_BINARY_DIR}/lib/sofa)
 endif(UNIX)
 
 # required librairies for piper
@@ -92,16 +97,24 @@ if(${SOFA_USE_EXTERNAL})
             add_custom_command(TARGET sofa-libs-copy
                 PRE_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${SOFA_EXTLIBS_LIB_DIR}/${LIB}
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${CMAKE_BINARY_DIR}/lib/sofa/${LIB}
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${CMAKE_BINARY_DIR}/lib/sofa/${LIB} 
             )
         endforeach(LIB)
-    elseif(MSVC)
-        file(GLOB SOFA_LIBS RELATIVE ${SOFA_BUILD}/bin ${SOFA_BUILD}/bin/*.dll)
-        foreach(LIB ${SOFA_LIBS})
+    elseif(WIN32)
+        file(GLOB SOFA_STATIC_LIBS RELATIVE ${SOFA_BUILD}/lib ${SOFA_BUILD}/lib/*.lib)
+        foreach(LIB ${SOFA_STATIC_LIBS})
             add_custom_command(TARGET sofa-libs-copy
                 PRE_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${SOFA_EXTLIBS_LIB_DIR}/${LIB}
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${CMAKE_BINARY_DIR}/bin/${LIB}
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${CMAKE_BINARY_DIR}/lib/sofa/${LIB}
+            )
+        endforeach(LIB)
+        file(GLOB SOFA_DYNAMIC_LIBS RELATIVE ${SOFA_BUILD}/bin ${SOFA_BUILD}/bin/*.dll)
+        foreach(LIB ${SOFA_DYNAMIC_LIBS})
+            add_custom_command(TARGET sofa-libs-copy
+                PRE_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/bin/${LIB} ${SOFA_EXTLIBS_LIB_DIR}/${LIB}
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/bin/${LIB} ${CMAKE_BINARY_DIR}/lib/sofa/${LIB}
             )
         endforeach(LIB)
     endif(UNIX)
