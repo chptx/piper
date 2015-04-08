@@ -15,11 +15,6 @@ include(${CMAKE_SOURCE_DIR}/cmake/sofa.cmake)
 link_directories(${SOFA_LIBRARY_DIRS})
 include_directories(${SOFA_INCLUDE_DIRS})
 
-set(SOFA_VERSION_NUM "1_0" CACHE VERSION "sofa version number")
-set(SOFA_BUILD_SUFFIX "" CACHE STRING "sofa build suffix (d=debug, rd=ReleaseWithDebugInfo, default=Relase/minSizeRelease)")
-if(NOT SOFA_BUILD_SUFFIX STREQUAL "d" AND NOT SOFA_BUILD_SUFFIX STREQUAL "rd"  AND NOT SOFA_BUILD_SUFFIX STREQUAL "")
-	set(SOFA_BUILD_SUFFIX "")
-endif()
 
 set(HEADER_FILES
     module/check/Check.h
@@ -80,45 +75,12 @@ foreach(sofa_scenes_i ${SOFA_SCENES})
 	endif()
 endforeach()
 
-set(SOFA_DYNAMIC_LIBRARIES_FULLPATH)
-if(MSVC)
-	set(temp_SOFA_LIBRARIES)
-	foreach( sofa_lib_i ${SOFA_LIBRARIES})
-		LIST(APPEND temp_SOFA_LIBRARIES ${sofa_lib_i}_${SOFA_VERSION_NUM}${SOFA_BUILD_SUFFIX})
-		if( EXISTS ${SOFA_BUILD}/bin/${sofa_lib_i}_${SOFA_VERSION_NUM}${SOFA_BUILD_SUFFIX}${CMAKE_SHARED_LIBRARY_SUFFIX})
-			LIST(APPEND SOFA_DYNAMIC_LIBRARIES_FULLPATH ${SOFA_BUILD}/bin/${sofa_lib_i}_${SOFA_VERSION_NUM}${SOFA_BUILD_SUFFIX}${CMAKE_SHARED_LIBRARY_SUFFIX})
-		endif()
-	endforeach()
-    set(SOFA_LIBRARIES ${temp_SOFA_LIBRARIES})
-else(MSVC)
-	foreach( sofa_lib_i ${SOFA_LIBRARIES})
-        if( EXISTS ${SOFA_BUILD}/lib/${sofa_lib_i}${CMAKE_SHARED_LIBRARY_SUFFIX})
-            LIST(APPEND SOFA_DYNAMIC_LIBRARIES_FULLPATH ${SOFA_BUILD}/lib/${sofa_lib_i}${CMAKE_SHARED_LIBRARY_SUFFIX})
-		endif()
-	endforeach()
-endif(MSVC)
-
-
-SET(SOFA_PLUGINS_FULLPATH)
-if(MSVC)
-	foreach( sofa_plugin_i ${SOFA_REQ_PLUGINS})
-		if( EXISTS ${SOFA_BUILD}/bin/${sofa_plugin_i}_${SOFA_VERSION_NUM}${SOFA_BUILD_SUFFIX}${CMAKE_SHARED_LIBRARY_SUFFIX})
-			LIST(APPEND SOFA_PLUGINS_FULLPATH ${SOFA_BUILD}/bin/${sofa_plugin_i}_${SOFA_VERSION_NUM}${SOFA_BUILD_SUFFIX}${CMAKE_SHARED_LIBRARY_SUFFIX})
-		endif()
-	endforeach()
-else(MSVC)
-	foreach( sofa_plugin_i ${SOFA_REQ_PLUGINS})
-        if( EXISTS ${SOFA_BUILD}/lib/${sofa_plugin_i}${CMAKE_SHARED_LIBRARY_SUFFIX})
-            LIST(APPEND SOFA_PLUGINS_FULLPATH ${SOFA_BUILD}/lib/${sofa_plugin_i}${CMAKE_SHARED_LIBRARY_SUFFIX})
-		endif()
-	endforeach()
-endif(MSVC)
 
 CONFIGURE_FILE(pathHelper.h.in ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h @ONLY)
 LIST(APPEND HEADER_FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h DESTINATION include)
 
-if(NOT WIN32)
+if(NOT MSVC)
 # sofa scene: copy to build tree
 foreach(SCENE ${SOFA_SCENES})
     get_filename_component(TARGET_NAME ${SCENE} NAME)
@@ -132,25 +94,18 @@ foreach(SCENE ${SOFA_SCENES})
 endforeach(SCENE ${SOFA_SCENES})
 # sofa scene: install
 file(COPY ${PIPER_DTD_PATH} DESTINATION .)
-endif(NOT WIN32)
+endif(NOT MSVC)
 
 install(FILES ${SOFA_SCENES} DESTINATION bin)
 install(FILES ${PIPER_DTD_PATH} DESTINATION bin)
 
-if(WIN32)
-#file(COPY ${SOFA_DYNAMIC_LIBRARIES_FULLPATH} DESTINATION .)
-install(FILES ${SOFA_DYNAMIC_LIBRARIES_FULLPATH} DESTINATION bin)
-
-#file(COPY ${SOFA_PLUGINS_FULLPATH} DESTINATION .)
-install(FILES ${SOFA_PLUGINS_FULLPATH} DESTINATION bin)
-endif()
 
 #installing xmllint
-if(MSVC)
+if(WIN32)
 	INSTALL(DIRECTORY "${XMLLINT_DIR}/" DESTINATION bin COMPONENT Runtime)
-endif(MSVC)
+endif(WIN32)
 
-#copying DTD and SOFA DLLS to VS directory to ease debugging
+#copying DTD and SOFA SCENES + DLLS to VS directory to ease debugging
 if(MSVC)
     SET(FILES_TOCOPY ${PIPER_DTD_PATH} ${SOFA_PLUGINS_FULLPATH})
     foreach( FILES_TOCOPY_i ${FILES_TOCOPY})
@@ -183,7 +138,7 @@ endif(MSVC)
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
 IF(MSVC)
-    SET(USERFILE_ENVIRONMENT "${PYTHONLIB_DIR};${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_BUILD}/bin/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${_qt5Core_install_prefix}/qml/QtQuick.2;${_qt5Core_install_prefix}/plugins/platforms;${_qt5Core_install_prefix}/qml/QtQuick;${_qt5Core_install_prefix}/qml/Qt;")
+    SET(USERFILE_ENVIRONMENT "${PYTHONLIB_DIR};${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_EXTLIBS_LIB_DIR};${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${_qt5Core_install_prefix}/qml/QtQuick.2;${_qt5Core_install_prefix}/plugins/platforms;${_qt5Core_install_prefix}/qml/QtQuick;${_qt5Core_install_prefix}/qml/Qt;")
     # Configure the template file
     SET(USER_FILE piper.vcxproj.user)
     SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
@@ -222,7 +177,7 @@ IF(WIN32 AND PIPER_BUNDLEINSTALL)
 	ENDIF()
 	
     # directories to look for dependencies
-   SET(DIRS  ${PYTHONLIB_DIR} ${PYTHON_DIR} ${PYTHON_DIR}/DLLs ${SOFA_BUILD}/bin/ ${tinyxml2_BINARY_DIR}/\${BUILD_TYPE} ${hbm_BINARY_DIR}/\${BUILD_TYPE} ${piper-common_BINARY_DIR}/\${BUILD_TYPE} ${QT_LIBRARY_DIRS}  ${QT_BINARY_DIR} ${_qt5Core_install_prefix}/bin ${Boost_LIBRARY_DIRS})
+   SET(DIRS  ${PYTHONLIB_DIR} ${PYTHON_DIR} ${PYTHON_DIR}/DLLs ${SOFA_EXTLIBS_LIB_DIR} ${tinyxml2_BINARY_DIR}/\${BUILD_TYPE} ${hbm_BINARY_DIR}/\${BUILD_TYPE} ${piper-common_BINARY_DIR}/\${BUILD_TYPE} ${QT_LIBRARY_DIRS}  ${QT_BINARY_DIR} ${_qt5Core_install_prefix}/bin ${Boost_LIBRARY_DIRS})
 
     # looking for dependencies and installing files
     INSTALL(CODE "
