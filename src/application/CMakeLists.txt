@@ -107,6 +107,7 @@ endif(WIN32)
 
 #copying DTD and SOFA SCENES + DLLS to VS directory to ease debugging
 if(MSVC)
+    file(COPY ${SOFA_EXTLIBS_PYTHON_DIR} DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages)
     SET(FILES_TOCOPY ${PIPER_DTD_PATH} ${SOFA_PLUGINS_FULLPATH})
     foreach( FILES_TOCOPY_i ${FILES_TOCOPY})
         ADD_CUSTOM_COMMAND(
