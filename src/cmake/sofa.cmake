@@ -34,7 +34,7 @@ set(SOFA_INCLUDE_DIRS
 )
 
 if(UNIX)
-    set(SOFA_LIBRARY_DIRS ${CMAKE_BINARY_DIR}/lib/sofa)
+    set(SOFA_LIBRARY_DIRS ${SOFA_EXTLIBS_LIB_DIR})
 elseif(MSVC)
 endif(UNIX)
 
