@@ -626,11 +626,11 @@ namespace piper {
 				bool isRequestedkeyword();
 			};
 
-			class Parser: public Term {
+		class Parser: public Term {
 			public:
 
 				Parser() {};
-				Parser(const std::string file);
+		HBM_EXPORT		Parser(const std::string file);
 				~Parser();
 				std::vector<std::string> parsefile(  FEModel* femodel, const std::string filename, OPTION option);
 				Term* Clone() const {return new Parser(*this);};
