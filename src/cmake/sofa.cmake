@@ -26,9 +26,9 @@ set(SOFA_EXTLIBS_PYTHON_DIR ${SOFA_EXTLIBS_DIR}/lib/python/dist-packages/sofa)
 set(SOFA_INCLUDE_DIRS ${SOFA_EXTLIBS_INCLUDE_DIR}/framework ${SOFA_EXTLIBS_INCLUDE_DIR}/modules ${SOFA_EXTLIBS_INCLUDE_DIR}/applications)
 
 if(UNIX)
-    set(SOFA_LIBRARY_DIRS ${CMAKE_BINARY_DIR}/lib/sofa)
+    set(SOFA_LIBRARY_DIRS ${SOFA_EXTLIBS_LIB_DIR})
 elseif(WIN32)
-    set(SOFA_LIBRARY_DIRS ${CMAKE_BINARY_DIR}/lib/sofa)
+      set(SOFA_LIBRARY_DIRS ${SOFA_EXTLIBS_LIB_DIR})
 endif(UNIX)
 
 # required librairies for piper
@@ -179,8 +179,8 @@ if(UNIX)
     file(GLOB SOFA_LIBS ${SOFA_EXTLIBS_LIB_DIR}/*.so)
     install(FILES ${SOFA_LIBS} DESTINATION lib/sofa)
 elseif(MSVC)
-    file(GLOB SOFA_LIBS ${SOFA_EXTLIBS_LIB_DIR}/*.dll)
-    install(FILES ${SOFA_LIBS} DESTINATION bin)
+   # file(GLOB SOFA_LIBS ${SOFA_EXTLIBS_LIB_DIR}/*.dll)
+    #install(FILES ${SOFA_LIBS} DESTINATION bin)
     # To be continued...
 endif(UNIX)
 

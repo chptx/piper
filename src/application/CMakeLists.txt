@@ -2,10 +2,13 @@ project(piper-app)
 
 find_package(Qt5 COMPONENTS Core Widgets Qml Quick Concurrent REQUIRED)
 find_package(Qt5Core)
+set(CMAKE_AUTOMOC ON)
 
 find_package(Boost COMPONENTS system filesystem REQUIRED)
 include_directories(${Boost_INCLUDE_DIRS})
 link_directories(${Boost_LIBRARY_DIRS}) # should not be required ${Boost_LIBRARY_DIR}, according to the doc
+
+add_subdirectory(common)
 
 # sofa
 include(${CMAKE_SOURCE_DIR}/cmake/sofa.cmake)
@@ -17,10 +20,6 @@ set(SOFA_BUILD_SUFFIX "" CACHE STRING "sofa build suffix (d=debug, rd=ReleaseWit
 if(NOT SOFA_BUILD_SUFFIX STREQUAL "d" AND NOT SOFA_BUILD_SUFFIX STREQUAL "rd"  AND NOT SOFA_BUILD_SUFFIX STREQUAL "")
 	set(SOFA_BUILD_SUFFIX "")
 endif()
-
-set(CMAKE_AUTOMOC ON)
-
-add_subdirectory(common)
 
 set(HEADER_FILES
     module/check/Check.h
@@ -61,7 +60,15 @@ if(UNIX)
     set_target_properties(piper PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../lib:\$ORIGIN/../lib/sofa")
     set_target_properties(piper PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
 endif(UNIX)
-install(TARGETS piper RUNTIME DESTINATION bin) #BUNDLE DESTINATION . COMPONENT Runtime
+install(TARGETS piper
+    RUNTIME DESTINATION bin) # BUNDLE DESTINATION . COMPONENT Runtime - I think it is ony for macosx bundle
+
+#set(APPS "${CMAKE_INSTALL_PREFIX}/bin/piper")
+#SET(DIRS "${QT_LIBRARY_DIRS} ${Boost_LIBRARY_DIRS} ${SOFA_LIBRARY_DIRS}")
+#install(CODE "
+#   include(BundleUtilities)
+#   fixup_bundle(\"${APPS}\"   \"\"   \"${DIRS}\")
+#   " COMPONENT Runtime)
 
 file(GLOB PIPER_DTD_PATH
         "${CMAKE_SOURCE_DIR}/../share/*.dtd")
