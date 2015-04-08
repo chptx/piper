@@ -783,6 +783,11 @@ namespace piper {
 				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
+			template<typename T>
+			struct  apply_setValue {
+				static void Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
+			};
+
 			// Update method ------------------------------
 			template<typename T>
 			static std::vector<Id> chekIdtoUpdate( const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);

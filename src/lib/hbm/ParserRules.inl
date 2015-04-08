@@ -405,6 +405,10 @@ namespace piper {
 				}
 			}
 
+			template<typename T>
+			void apply_setValue<T>::Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel) {
+				int a = 1;
+			}
 
 			template<typename T>
 			std::vector<Id> chekIdtoUpdate( const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw) { 

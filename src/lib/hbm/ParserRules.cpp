@@ -1094,17 +1094,12 @@ namespace piper {
 
 			void applyObjectMethod(  ParserInfo* p) {
 				if (p->curobjtype == "Parameter") {	
-					//if (p->curobjmethod.method_name == "setId") {
-					//	std::vector<VarBase*> EE = p->localvar.getVar("E");
-					//	std::vector<VarBase*> RHO = p->localvar.getVar("Rho");
-					//	double doubleEE = EE[0]->get<double>(0) ;
-					//	double doubleRHO = RHO[0]->get<double>(0) ;
-
-					//	std::cout << doubleEE << std::endl;
-					//	std::cout << doubleRHO << std::endl;
-					//	p->curobjidpiper = apply_setId<Node>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
-					//}
-
+					if (p->curobjmethod.method_name == "setId") {
+						p->curobjidpiper = apply_setId<FEModelParameter>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
+					}
+					else if (p->curobjmethod.method_name == "setValue") {
+						applyMethod< apply_setValue< FEModelParameter>>(p->curobjidpiper, p->curobjmethod, p->localvar, p->femodel);
+					}
 
 				}
 
