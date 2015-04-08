@@ -108,7 +108,7 @@ void Context::openModel(std::string const& modelFile)
         Context::log() << WARNING << "model file validity cannot be started" << lendl;
     }
     else if (!xmllint.isValid()) {
-        Context::log() << ERROR << "model file is not valid" << lendl;
+        Context::log() << ERRORMSG << "model file is not valid" << lendl;
         emit modelChanged();
         emit modelFileChanged();
         return;
