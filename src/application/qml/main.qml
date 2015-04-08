@@ -24,7 +24,7 @@ ApplicationWindow {
     // sofa scene
     Scene {
         id: sofaScene
-        asynchronous: false
+        asynchronous: true
     }
 //    Connections {
 //        target: context

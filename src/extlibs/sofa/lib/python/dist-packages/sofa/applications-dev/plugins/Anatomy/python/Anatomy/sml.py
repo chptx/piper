@@ -15,7 +15,6 @@ import Tools
 class ScenePrepare(Compliant.sml.SceneArticulatedRigid):
     """ Builds a (sub)scene from an anatomy model 
     pre compute shapeFunction
-    This Scene understand the following tags: bone, ligament, muscle, skin
     # TODO write affine samples
     # TODO write gauss point in flesh
     """
@@ -200,10 +199,10 @@ class ScenePrepare(Compliant.sml.SceneArticulatedRigid):
         self.shapeFunction.addExporter(directory=self.dataDir)
 
         # mass
-#        self.densityImage = BranchingImage.API.Image.createTransferFunction(mergeNode, "density", self.labelImage, self.entitiesProp.getDensityMap())
-#        self.AffineMass = Flexible.API.AffineMass(self.nodes["dof"],self.nodes["dofAffine"])
-#        self.AffineMass.massFromDensityImage(self.nodes["dofRigid"], self.densityImage, lumping='0')
-#        self.AffineMass.write(directory=self.dataDir)
+        self.densityImage = BranchingImage.API.Image.createTransferFunction(mergeNode, "density", self.labelImage, self.entitiesProp.getDensityMap())
+        self.AffineMass = Flexible.API.AffineMass(self.nodes["dof"],self.nodes["dofAffine"])
+        self.AffineMass.massFromDensityImage(self.nodes["dofRigid"], self.densityImage, lumping='0')
+        self.AffineMass.write(directory=self.dataDir)
 
 class SceneSimu(Compliant.sml.SceneArticulatedRigid):
     """ Builds a (sub)scene from an anatomy model 
@@ -351,8 +350,7 @@ class SceneSimu(Compliant.sml.SceneArticulatedRigid):
                     deformable.addMesh(mesh.source)
                     deformable.addMapping(self.nodes["dofRigid"], self.nodes["dofAffine"], labelImage=self.labelImage, labels=self.entitiesProp.entities['Flesh'].allLabels())
                     deformable.addVisual(self.param.color["skin"])
-                    deformable.addMass(50)
 
         # Mass
-#        self.AffineMass = Flexible.API.AffineMass(self.nodes["dof"],self.nodes["dofAffine"])
-#        self.AffineMass.read(directory=self.dataDir)
+        self.AffineMass = Flexible.API.AffineMass(self.nodes["dof"],self.nodes["dofAffine"])
+        self.AffineMass.read(directory=self.dataDir)
