@@ -35,7 +35,7 @@ int main(int argc, char *argv[])
 
 #ifdef WIN32
     const std::string pluginDir = "./"; 
-    const std::string pythonDir = "../share/sofa";
+    const std::string pythonDir = "../lib/python/dist-packages/sofa/";
 #else
     const std::string pluginDir = "../lib/sofa";
     const std::string pythonDir = "../lib/python/dist-packages/sofa/";
