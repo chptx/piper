@@ -22,7 +22,7 @@ set(SOFA_EXTLIBS_PYTHON_DIR ${SOFA_EXTLIBS_DIR}/lib/python/dist-packages/sofa)
 set(SOFA_INCLUDE_DIRS ${SOFA_EXTLIBS_INCLUDE_DIR}/framework ${SOFA_EXTLIBS_INCLUDE_DIR}/modules ${SOFA_EXTLIBS_INCLUDE_DIR}/applications)
 
 if(UNIX)
-    set(SOFA_LIBRARY_DIRS ${CMAKE_BINARY_DIR}/lib/sofa)
+    set(SOFA_LIBRARY_DIRS ${SOFA_EXTLIBS_LIB_DIR})
 elseif(MSVC)
 endif(UNIX)
 
