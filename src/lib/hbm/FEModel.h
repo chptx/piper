@@ -26,6 +26,7 @@
 #include "IReader.h"
 #include "Frame.h"
 #include "Joint.h"
+#include "FEModelParameter.h"
 //#include "ParserRules.h"
 
 #include "InitRegistration.h"
@@ -91,6 +92,7 @@ namespace piper {
 			Elements1D m_elem1D;
 			Frames m_frames;
 			Joints m_joints;
+			FEModelParameters m_parameters;
 
 			// writer, reader
 			ModelWriter* modelwriter;
@@ -315,6 +317,7 @@ namespace piper {
 		template< >	void FEModel::set<GroupElements2D>( GroupElements2D* gelem);
 		template< >	void FEModel::set<GroupElements3D>( GroupElements3D* gelem);
 		template< >	void FEModel::set<GroupGroups>( GroupGroups* gelem);
+		template< >	void FEModel::set<FEModelParameter>( FEModelParameter* param);
 
 
         template< >	Node* FEModel::get<Node>( const Id& id);		
@@ -328,6 +331,7 @@ namespace piper {
 		template< >	GroupElements2D* FEModel::get<GroupElements2D>( const Id& id);
 		template< >	GroupElements3D* FEModel::get<GroupElements3D>( const Id& id);
 		template< >	GroupGroups* FEModel::get<GroupGroups>( const Id& id);
+		template< >	FEModelParameter* FEModel::get<FEModelParameter>( const Id& id);
 
 		template< >	const Node* FEModel::get<Node>( const Id& id) const;
 		template< >	const Element1D* FEModel::get<Element1D>( const Id& id) const;;
@@ -340,6 +344,7 @@ namespace piper {
 		template< >	const GroupElements2D* FEModel::get<GroupElements2D>( const Id& id) const;
 		template< >	const GroupElements3D* FEModel::get<GroupElements3D>( const Id& id) const;
 		template< >	const GroupGroups* FEModel::get<GroupGroups>( const Id& id) const;
+		template< >	const FEModelParameter* FEModel::get<FEModelParameter>( const Id& id) const;
 
 		template< >	bool FEModel::idExist<Node>( const Id& id) const;
 		template< >	bool FEModel::idExist<Element1D>( const Id& id) const;
@@ -352,6 +357,7 @@ namespace piper {
 		template< >	bool FEModel::idExist<GroupElements2D>( const Id& id) const;
 		template< >	bool FEModel::idExist<GroupElements3D>( const Id& id) const;
 		template< >	bool FEModel::idExist<GroupGroups>( const Id& id) const;
+		template< >	bool FEModel::idExist<FEModelParameter>( const Id& id) const;
 
 		template< >	GroupGroups FEModel::getGroups<GroupNode>( const FEModel::SId& id) const;
 		template< >	GroupGroups FEModel::getGroups<GroupElements1D>( const FEModel::SId& id) const;

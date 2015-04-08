@@ -330,6 +330,12 @@ namespace piper {
 			setComponent( &m_ggroup, ggroup);
 		}
 
+		template< >
+		void FEModel::set<FEModelParameter>( FEModelParameter* param) {
+			//if (m_gelem3d.isValidId( gelem->getId())) //if this not already declared
+			setComponent( &m_parameters, param);
+		}
+
 
 		template<>
 		Node* FEModel::get<Node>( const Id& id) {
@@ -457,6 +463,16 @@ namespace piper {
 		}
 
 		template< >
+		FEModelParameter* FEModel::get<FEModelParameter>( const Id& id) {
+			return m_parameters.getEntity( id);
+		}
+
+		template< >
+		const FEModelParameter* FEModel::get<FEModelParameter>( const Id& id) const {
+			return m_parameters.getEntity( id);
+		}
+
+		template< >
 		bool FEModel::idExist<Node>( const Id& id) const {
 			return !m_nodes.isValidId( id);
 		}
@@ -509,6 +525,11 @@ namespace piper {
 		template< >
 		bool FEModel::idExist<GroupGroups>( const Id& id) const {
 			return !m_ggroup.isValidId( id);
+		}
+
+		template< >
+		bool FEModel::idExist<FEModelParameter>( const Id& id) const {
+			return !m_parameters.isValidId( id);
 		}
 
 		void FEModel::writeModel(const std::string& filemesh) {
