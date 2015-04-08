@@ -110,6 +110,7 @@ namespace piper {
 				m["componentGGroup"] = MESHCOMP::componentGGroup;
 				m["componentFrame"] = MESHCOMP::componentFrame;
 				m["componentJoint"] = MESHCOMP::componentJoint;
+				m["componentModelParameter"] = MESHCOMP::componentModelParameter;
 				return m;
 			}
 
@@ -118,17 +119,22 @@ namespace piper {
 			void ParserInfo::methodInfo::clear() {
 				method_name.clear();
 				method_input.clear();
+				input_type.clear();
 			}
 
-			vector<VarBase*> ParserInfo::methodInfo::getInput( vectorVar& var) const{
-				vector<VarBase*> loc;
-				if (input_type!=Method::MethodInputType::Parsed) {
-					Var<string>* curvar = new Var<string>( VarBase::TypeVar::C);
-					curvar->setValue( method_input);
-					var.setVar( method_input, curvar);
+			vector<vector<VarBase*>> ParserInfo::methodInfo::getInput( vectorVar& var) const{
+				vector<vector<VarBase*>> vloc;
+				for (size_t n=0; n<input_type.size(); n++) {
+					vector<VarBase*> loc;
+					if (input_type[n]!=Method::MethodInputType::Parsed) {
+						Var<string>* curvar = new Var<string>( VarBase::TypeVar::C);
+						curvar->setValue( method_input[n]);
+						var.setVar( method_input[n], curvar);
+					}
+					loc = var.getVar( method_input[n]);
+					vloc.push_back( loc);
 				}
-				loc = var.getVar( method_input);
-				return loc;
+				return vloc;
 			}
 
 			void Term::clear() {
@@ -411,6 +417,7 @@ namespace piper {
 				Factory<Term>::Register("objectGroup", new objectGroup) ;
 				Factory<Term>::Register("objectFrame", new objectFrame) ;
 				Factory<Term>::Register("objectJoint", new objectJoint) ;
+				Factory<Term>::Register("objectParameter", new objectParameter) ;
 
 
 				// object method
@@ -429,6 +436,7 @@ namespace piper {
 				Factory<Term>::Register("setSecondDirection", new setSecondDirection) ;
 				Factory<Term>::Register("addNode", new addNode) ;
 				Factory<Term>::Register("setFrame", new setFrame) ;
+				Factory<Term>::Register("setValue", new setValue) ;
 
 				//				
 				Factory<Term>::Register("association", new association) ;
@@ -457,6 +465,8 @@ namespace piper {
 
 
 				while (p.getnextkeyword()) {
+					if (p.curkw == "*MAT_PLASTIC_KINEMATIC_TITLE")
+						int c = 1;
 					p.keywordrules[p.curkw]->eval( &p);
 				}
 
@@ -652,6 +662,7 @@ namespace piper {
 					keywordlist.insert(meshcomp[MESHCOMP::componentGGroup].begin(), meshcomp[MESHCOMP::componentGGroup].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentFrame].begin(), meshcomp[MESHCOMP::componentFrame].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentJoint].begin(), meshcomp[MESHCOMP::componentJoint].end()); 
+					keywordlist.insert(meshcomp[MESHCOMP::componentModelParameter].begin(), meshcomp[MESHCOMP::componentModelParameter].end()); 
 				}
 
 				//check if rules exist for all keywords to parse
@@ -1002,21 +1013,26 @@ namespace piper {
 				Term::parseXml( element, p); 
 			}
 
-
+			void objectParameter::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				Term::parseXml( element, p); 
+			}
 
 			void Method::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 				m_methodname = element->Name();
 				if (element->FirstChildElement("variable")) {
-					m_input = element->FirstChildElement("variable")->Attribute("name");
-					m_inputType = Parsed;
+					m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
+					m_inputType.push_back( Parsed);
 				}
 				else {
-					m_input = element->GetText();
-					m_inputType = User;
+					m_input.push_back( element->GetText());
+					m_inputType.push_back( User);
 				}
 			}
 
 			void Method::eval( ParserInfo* p) {
+				if (m_methodname == "setValue")
+					int b= 1 ;
+				p->curobjmethod.clear();
 				p->curobjmethod.method_name = m_methodname;
 				p->curobjmethod.method_input = m_input;
 				p->curobjmethod.input_type = m_inputType;
@@ -1026,7 +1042,7 @@ namespace piper {
 			}
 
 			void setFile::eval( ParserInfo* p) {
-				vector<VarBase*> loc = p->localvar.getVar( m_input);
+				vector<VarBase*> loc = p->localvar.getVar( m_input[0]);
 				for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv)
 					p-> incfiles.push_back( (*itv)->get<string>(0));
 				if (p->actionType == ActionType::UPDATE) {
@@ -1039,8 +1055,8 @@ namespace piper {
 
 			void addInGroup::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 				m_methodname = element->Name();
-				m_input = element->FirstChildElement("variable")->Attribute("name");
-				m_inputType = Parsed;
+				m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
+				m_inputType.push_back( Parsed);
 				if (element->FirstChildElement("sourceId")) {
 					Term* newterm = p->facTerm.Create("sourceId");
 					newterm->parseXml( element->FirstChildElement("sourceId"), p);
@@ -1061,7 +1077,37 @@ namespace piper {
 				p->sourceId = m_source;
 			}
 
+			void setValue::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				m_methodname = element->Name();
+				if (element->FirstChildElement("value")->FirstChildElement("variable")) {
+					m_input.push_back( element->FirstChildElement("value")->FirstChildElement("variable")->Attribute("name"));
+					m_inputType.push_back( Parsed);
+				}
+				else {
+					m_input.push_back( element->FirstChildElement("value")->GetText());
+					m_inputType.push_back( User);
+				}			
+					m_input.push_back( element->FirstChildElement("type")->GetText());
+					m_inputType.push_back( User);
+			}
+
+
 			void applyObjectMethod(  ParserInfo* p) {
+				if (p->curobjtype == "Parameter") {	
+					//if (p->curobjmethod.method_name == "setId") {
+					//	std::vector<VarBase*> EE = p->localvar.getVar("E");
+					//	std::vector<VarBase*> RHO = p->localvar.getVar("Rho");
+					//	double doubleEE = EE[0]->get<double>(0) ;
+					//	double doubleRHO = RHO[0]->get<double>(0) ;
+
+					//	std::cout << doubleEE << std::endl;
+					//	std::cout << doubleRHO << std::endl;
+					//	p->curobjidpiper = apply_setId<Node>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
+					//}
+
+
+				}
+
 				if (p->curobjtype == "Node") {	
 					if (p->curobjmethod.method_name == "setId") {
 						p->curobjidpiper = apply_setId<Node>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
@@ -1077,7 +1123,8 @@ namespace piper {
 							//vector<string>::iterator last=unique(p->updateline.begin(), p->updateline.end());
 							//p->updateline.erase(last, p->updateline.end());							
 							// local variable for method input
-							vector<VarBase*> loc = p->curobjmethod.getInput( p->localvar);
+							vector<vector<VarBase*>> vloc = p->curobjmethod.getInput( p->localvar);
+							vector<VarBase*> loc=vloc[0];
 							// iterator on id
 							vector<Id>::const_iterator itid=p->curobjidpiper.begin();
 							bool spy=false;

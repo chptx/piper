@@ -453,15 +453,20 @@ namespace piper {
 			};
 
 
-
+			class objectParameter: public object {
+			public:
+				objectParameter(): object("Parameter") {}
+				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new objectParameter(*this);};
+			};
 			class Method: public Term {
 			public:
 				enum MethodInputType {Parsed, User};
-				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				virtual void eval( ParserInfo* p);
 			protected:
-				std::string m_input;
-				MethodInputType m_inputType;
+				std::vector<std::string> m_input;
+				std::vector<MethodInputType> m_inputType;
 				std::string m_methodname;
 			};
 
@@ -553,7 +558,11 @@ namespace piper {
 				Term* Clone() const {return new setFrame(*this);};
 			};
 
-
+			class setValue: public Method {
+			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new setValue(*this);};
+			};
 
 			enum ActionType {PARSE, UPDATE};
 
@@ -570,7 +579,7 @@ namespace piper {
 				typedef std::string Kw;
 				enum MESHCOMP{UNDEFINED, componentNode, componentElement1D, componentElement2D, componentElement3D, 
 					componentGNode, componentGElement1D, componentGElement2D, componentGElement3D, componentGGroup,
-					componentFrame, componentJoint};
+					componentFrame, componentJoint, componentModelParameter};
 				typedef std::map<std::string, MESHCOMP> Map_Comp_String;
 				static Map_Comp_String m_mapCompstr;
 				static Map_Comp_String create_mapCompstr(); 
@@ -611,10 +620,10 @@ namespace piper {
 				std::vector<Id> curobjidpiper;
 				struct methodInfo {
 					std::string method_name;
-					std::string  method_input;
-					Method::MethodInputType input_type;
+					std::vector<std::string>  method_input;
+					std::vector<Method::MethodInputType> input_type;
 					void clear();
-					std::vector<VarBase*> getInput( vectorVar& var) const;
+					std::vector<std::vector<VarBase*>> getInput( vectorVar& var) const;
 				};
 				methodInfo curobjmethod;
 				//std::string curobjmethod_input;
@@ -714,64 +723,64 @@ namespace piper {
 
 			template<typename T>
 			struct apply_setName {
-				static void  Apply( const Id id, const VarBase* vb, FEModel* femodel);
+				static void  Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct apply_setType {
-				static void  Apply( const Id id, const VarBase* vb, FEModel* femodel);
+				static void  Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct apply_setCoord {
-				static void  Apply( const Id id, const VarBase* vb, FEModel* femodel);
+				static void  Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct apply_setElemDef {
-				static void Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel);
+				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 			template<typename T, typename Tadd>
 			struct  apply_addInGroup {
-				static void Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel);
+				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 
 			template<typename T>
 			struct  apply_setOrigin {
-				static void Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel);
+				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 
 			template<typename T>
 			struct  apply_setFirstAxis {
-				static void Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel);
+				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct  apply_setPlane {
-				static void Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel);
+				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct  apply_setFirstDirection {
-				static void Apply( const Id id, const VarBase* vb, FEModel* femodel);
+				static void Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct  apply_setSecondDirection {
-				static void Apply( const Id id, const VarBase* vb, FEModel* femodel);
+				static void Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct  apply_addNodeDef {
-				static void Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel);
+				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct  apply_setFrame {
-				static void Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel);
+				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 			// Update method ------------------------------
