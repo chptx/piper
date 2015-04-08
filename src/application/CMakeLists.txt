@@ -63,7 +63,15 @@ if(UNIX)
     set_target_properties(piper PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../lib:\$ORIGIN/../lib/sofa")
     set_target_properties(piper PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
 endif(UNIX)
-install(TARGETS piper RUNTIME DESTINATION bin) #BUNDLE DESTINATION . COMPONENT Runtime
+install(TARGETS piper
+    RUNTIME DESTINATION bin) # BUNDLE DESTINATION . COMPONENT Runtime - I think it is ony for macosx bundle
+
+#set(APPS "${CMAKE_INSTALL_PREFIX}/bin/piper")
+#SET(DIRS "${QT_LIBRARY_DIRS} ${Boost_LIBRARY_DIRS} ${SOFA_LIBRARY_DIRS}")
+#install(CODE "
+#   include(BundleUtilities)
+#   fixup_bundle(\"${APPS}\"   \"\"   \"${DIRS}\")
+#   " COMPONENT Runtime)
 
 file(GLOB PIPER_DTD_PATH
         "${CMAKE_SOURCE_DIR}/../share/*.dtd")
