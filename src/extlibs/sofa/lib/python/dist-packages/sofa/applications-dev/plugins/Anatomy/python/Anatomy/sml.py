@@ -5,6 +5,7 @@ from SofaPython import units
 from SofaPython.Tools import listToStr as concat
 import BranchingImage.API
 
+
 import SofaPython.sml
 import Compliant.sml
 import ContactMapping.sml
@@ -200,9 +201,7 @@ class ScenePrepare(Compliant.sml.SceneArticulatedRigid):
 
         # mass
         self.densityImage = BranchingImage.API.Image.createTransferFunction(mergeNode, "density", self.labelImage, self.entitiesProp.getDensityMap())
-        self.AffineMass = Flexible.API.AffineMass(self.nodes["dof"],self.nodes["dofAffine"])
-        self.AffineMass.massFromDensityImage(self.nodes["dofRigid"], self.densityImage, lumping='0')
-        self.AffineMass.write(directory=self.dataDir)
+        self.densityImage.addExporter(directory=self.dataDir)
 
 class SceneSimu(Compliant.sml.SceneArticulatedRigid):
     """ Builds a (sub)scene from an anatomy model 
@@ -352,5 +351,9 @@ class SceneSimu(Compliant.sml.SceneArticulatedRigid):
                     deformable.addVisual(self.param.color["skin"])
 
         # Mass
-        self.AffineMass = Flexible.API.AffineMass(self.nodes["dof"],self.nodes["dofAffine"])
-        self.AffineMass.read(directory=self.dataDir)
+        self.densityImage = BranchingImage.API.Image(imageNode, "density", imageType="ImageD")
+        self.densityImage.addContainer(directory=self.dataDir)
+        self.AffineMass = Flexible.API.AffineMass(self.nodes["dof"], self.nodes["dofAffine"])
+        self.AffineMass.massFromDensityImage(self.nodes["dofRigid"], self.densityImage)
+
+
