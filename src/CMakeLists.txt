@@ -45,6 +45,10 @@ if(CMAKE_BUILD_TYPE MATCHES "Debug")
 endif(CMAKE_BUILD_TYPE MATCHES "Debug")
 
 # python piper package
+if(WIN32)
+    get_filename_component(SWIG_search_DIR "${CMAKE_SOURCE_DIR}/../extsoft/swigwin-3.0.5" ABSOLUTE)
+    set(CMAKE_PREFIX_PATH "${SWIG_search_DIR};${CMAKE_PREFIX_PATH}")
+endif()
 find_package(SWIG)
 find_package(PythonLibs)
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
@@ -70,7 +74,8 @@ if(MSVC)
     SET(USERFILE_WORKINGDIR "\$(ProjectDir)")
     get_filename_component(PYTHONLIB_DIR ${PYTHON_LIBRARY} PATH)
 	get_filename_component(PYTHON_DIR ${PYTHON_EXECUTABLE} PATH)
-    get_filename_component(XMLLINT_DIR "${CMAKE_SOURCE_DIR}/../extsoft/xmllint-windows/${USERFILE_PLATFORM}/bin" ABSOLUTE)
+    get_filename_component(XMLLINT_DIR_DEFAULT "${CMAKE_SOURCE_DIR}/../extsoft/xmllint-windows/${USERFILE_PLATFORM}/bin" ABSOLUTE)
+    SET(XMLLINT_DIR "${XMLLINT_DIR_DEFAULT}" CACHE PATH "path to xmllint binary")
 endif(MSVC)
 
 # redistributed external libs
