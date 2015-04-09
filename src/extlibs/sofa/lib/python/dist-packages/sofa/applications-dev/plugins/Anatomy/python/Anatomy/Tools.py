@@ -9,17 +9,16 @@ import SofaPython.Tools
 class EntityProp:
     """ Store the properties for an entity
     """
-    def __init__(self, density=None, youngModule=None):
-        self.label=None
+    def __init__(self, density=None, youngModulus=None):
         self.roi=dict()
         self.density=density
-        self.youngModule=youngModule
+        self.youngModulus=youngModulus
 
     def getLabel(self,roi=None):
-        return self.label if roi is None else self.roi[roi]
+        return self.roi[roi]
 
     def allLabels(self):
-        return [self.label] + self.roi.values()
+        return self.roi.values()
     
 class Connection:
     def __init__(self):
@@ -28,6 +27,8 @@ class Connection:
 
 class EntityProperties:
     """ This class handles anatomical entities properties, labels and connections, young module, density
+    WARNING: a special "surface" roi is automatically added
+    WARNING: a special "inside" roi is automatically added
     WARNING: a special "closing" roi is automatically added
     TODO: add save/load
     TODO: getDensityMap
@@ -42,14 +43,17 @@ class EntityProperties:
         self._labelGenerator+=1
         return self._labelGenerator
 
-    def addEntity(self, name, roi=list(), density=None, youngModule=None):
-        entity = EntityProp(density, youngModule)
-        entity.label = self._generateLabel()
+    def addEntity(self, name, density=None, youngModulus=None):
+        entity = EntityProp(density, youngModulus)
+        entity.roi["surface"] = self._generateLabel()
         entity.roi["closing"] = self._generateLabel()
-        for r in roi:
-            entity.roi[r] = self._generateLabel()
+        entity.roi["inside"] = self._generateLabel()
         self.entities[name]=entity
         return entity
+
+    def addROI(self, name, roi):
+        self.entities[name].roi[roi] = self._generateLabel()
+        return self.entities[name].roi[roi]
 
     def connect(self, entity1, entity2, roi1=None, roi2=None):
         c=Connection()
@@ -61,8 +65,8 @@ class EntityProperties:
             self.connections.add(c)
 
     def connectAll(self, entity1, entity2):
-        for roi1 in [None]+self.entities[entity1].roi.keys():
-            for roi2 in [None]+self.entities[entity2].roi.keys():
+        for roi1 in self.entities[entity1].roi.keys():
+            for roi2 in self.entities[entity2].roi.keys():
                 self.connect(entity1, entity2, roi1, roi2)
 
     def getConnectionString(self):
@@ -74,13 +78,23 @@ class EntityProperties:
         return s
 
     def getYoungMap(self):
-        """ Compute the young module map as expected by TransferFunction
+        """ Compute label to young modulus map as expected by TransferFunction
         """
-        ym=""
+        m=""
+        for entity in self.entities.values():
+            for label in entity.allLabels() : # TODO: differentiate surface and inside young modulus
+                m += str(label) + " " + str(entity.youngModulus) + " "
+        return m
+
+    def getDensityMap(self):
+        """ Compute label to density map as expected by TransferFunction
+        """
+        m=""
         for entity in self.entities.values():
             for label in entity.allLabels() :
-                ym += str(label) + " " + str(entity.youngModule) + " "
-        return ym
+                m += str(label) + " " + str(entity.density) + " "
+        return m
+
     
     def write(self, dataDir):
         with open(os.path.join(dataDir,"entitiesProp.pkl"), "w") as f:

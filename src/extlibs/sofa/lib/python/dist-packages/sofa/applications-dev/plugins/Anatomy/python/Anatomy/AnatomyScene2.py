@@ -340,16 +340,16 @@ class AbstractScene:
 
 	def __branchingImageFromMesh(self,name,item,scaled_voxelSize,padSize,bis,meshes):
 			self.imageNode.createObject('MeshObjLoader', filename=item['mesh'], triangulate='1', name='loader_'+name, scale3d=tostr(self.scale), translation=tostr(self.translation),rotation=tostr(self.rotation))
-                        self.imageNode.createObject('MeshClosingEngine', name='closing_'+name, position='@loader_'+name+'.position', triangles='@loader_'+name+'.triangles')
+                        self.imageNode.createObject('MeshClosingEngine', name='closing_'+name, inputPosition='@loader_'+name+'.position', inputTriangles='@loader_'+name+'.triangles')
                         meshes.append('closing_'+name)
-			roiVertices=''
+                        roiIndices=''
 			if 'connectionROI' in item:
 				if item['connectionROI']!='all' and item['connectionROI']!='holes':
-                                        roiVertices=str(item['connectionROI'].split()).replace('\'','')
-                        if roiVertices=='':
-                            roiVertices='@closing_'+name+'.indices'
+                                        roiIndices=str(item['connectionROI'].split()).replace('\'','')
+                        if roiIndices=='':
+                            roiIndices='@closing_'+name+'.indices'
 
-                        self.imageNode.createObject('MeshToImageEngine', template='ImageUC', name='rasterizer_'+name, position='@closing_'+name+'.outputPosition', triangles='@closing_'+name+'.outputTriangles', voxelSize=tostr(scaled_voxelSize), padSize=padSize, rotateImage='false', value=item['label'], insideValue=item['label'], roiValue=item['attachLabel'],roiVertices=roiVertices, connectivity='6', gridSnap='1')
+                        self.imageNode.createObject('MeshToImageEngine', template='ImageUC', name='rasterizer_'+name, position='@closing_'+name+'.position', triangles='@closing_'+name+'.triangles', voxelSize=tostr(scaled_voxelSize), padSize=padSize, rotateImage='false', value=item['label'], insideValue=item['label'], roiValue=item['attachLabel'],roiIndices=roiIndices, connectivity='6', gridSnap='1')
 	  		self.imageNode.createObject('ImageToBranchingImageConverter', name ='bi_'+name, inputImage='@rasterizer_'+name+'.image', inputTransform='@rasterizer_'+name+'.transform', coarseningLevels='0', superimpositionType='0')
 			bis.append('bi_'+name)
 
@@ -370,10 +370,10 @@ class AbstractScene:
 					self.imageNode.createObject('MeshObjLoader', filename=self.bones[b]['mesh'], triangulate='1', name='loader_'+b, scale3d=tostr(self.scale), translation=tostr(self.translation),rotation=tostr(self.rotation))
 					loaders.append('loader_'+b)
 			self.imageNode.createObject('MergeMeshes', name='mesh_'+gname, nbMeshes=len(loaders), **dict( { 'position'+str(i+1): '@./'+item+'.position' for i,item in enumerate(loaders) }, **{ 'triangles'+str(i+1): '@./'+item+'.triangles' for i,item in enumerate(loaders) } ) )
-                        self.imageNode.createObject('MeshClosingEngine', name='closing_'+gname, position='@mesh_'+gname+'.position', triangles='@mesh_'+gname+'.triangles')
+                        self.imageNode.createObject('MeshClosingEngine', name='closing_'+gname, inputPosition='@mesh_'+gname+'.position', inputTriangles='@mesh_'+gname+'.triangles')
                         meshesNotFat.append('closing_'+gname)
 #			self.imageNode.createObject('VisualModel', position='@mesh_'+gname+'.position', triangles='@mesh_'+gname+'.triangles')
-                        self.imageNode.createObject('MeshToImageEngine', template='ImageUC', name='rasterizer_'+gname, position='@closing_'+gname+'.outputPosition', triangles='@closing_'+gname+'.outputTriangles', voxelSize=tostr(scaled_voxelSize), padSize=padSize, rotateImage='false', value=g['label'], insideValue=g['label'], connectivity='6', gridSnap='1')
+                        self.imageNode.createObject('MeshToImageEngine', template='ImageUC', name='rasterizer_'+gname, position='@closing_'+gname+'.position', triangles='@closing_'+gname+'.triangles', voxelSize=tostr(scaled_voxelSize), padSize=padSize, rotateImage='false', value=g['label'], insideValue=g['label'], connectivity='6', gridSnap='1')
 	  		self.imageNode.createObject('ImageToBranchingImageConverter', name ='bi_'+gname, inputImage='@rasterizer_'+gname+'.image', inputTransform='@rasterizer_'+gname+'.transform', coarseningLevels='0', superimpositionType='0')
 			bis.append('bi_'+gname)
 #			self.imageNode.createObject('ImageViewer', image='@rasterizer_'+gname+'.image', transform='@rasterizer_'+gname+'.transform')
@@ -386,14 +386,14 @@ class AbstractScene:
 
 		if self.skin is not None :
 			self.imageNode.createObject('MeshObjLoader', filename=self.skin['mesh'], triangulate='1', name='loader_skin', scale3d=tostr(self.scale), translation=tostr(self.translation),rotation=tostr(self.rotation))
-                        self.imageNode.createObject('MeshClosingEngine', name='closing_skin', position='@loader_skin.position', triangles='@loader_skin.triangles')
+                        self.imageNode.createObject('MeshClosingEngine', name='closing_skin', inputPosition='@loader_skin.position', inputTriangles='@loader_skin.triangles')
                         # draw bones as empty space in fat
-                        dictFat = dict(dict(dict({ 'position'+str(i+2): '@./'+item+'.outputPosition' for i,item in enumerate(meshesNotFat) },**{ 'triangles'+str(i+2): '@./'+item+'.outputTriangles' for i,item in enumerate(meshesNotFat) }),**{ 'value'+str(i+2): 0 for i,item in enumerate(meshesNotFat) } ),**{'insideValue'+str(i+2): 0 for i,item in enumerate(meshesNotFat)})
+                        dictFat = dict(dict(dict({ 'position'+str(i+2): '@./'+item+'.position' for i,item in enumerate(meshesNotFat) },**{ 'triangles'+str(i+2): '@./'+item+'.triangles' for i,item in enumerate(meshesNotFat) }),**{ 'value'+str(i+2): 0 for i,item in enumerate(meshesNotFat) } ),**{'insideValue'+str(i+2): 0 for i,item in enumerate(meshesNotFat)})
 			# add skin surface at the end 
 			indexSkin= str(2+len(meshesNotFat))
-                        dictFat.update(dict(dict(dict({'position'+indexSkin : '@closing_skin.outputPosition'},**{'triangles'+indexSkin : '@closing_skin.outputTriangles'}),**{'value'+indexSkin : self.skin['surfaceLabel']}),**{'insideValue'+indexSkin : 0}))
+                        dictFat.update(dict(dict(dict({'position'+indexSkin : '@closing_skin.position'},**{'triangles'+indexSkin : '@closing_skin.triangles'}),**{'value'+indexSkin : self.skin['surfaceLabel']}),**{'insideValue'+indexSkin : 0}))
 			# rasterize fat then bones then skin
-                        self.imageNode.createObject('MeshToImageEngine', template='ImageUC', name='rasterizer_skin', voxelSize=tostr(scaled_voxelSize), padSize=padSize, rotateImage='false', closingValue=self.skin['label'], position='@closing_skin.outputPosition', triangles='@closing_skin.outputTriangles', value=self.skin['label'], insideValue=self.skin['label'], nbMeshes=2+len(meshesNotFat), connectivity='6', gridSnap='1', **dictFat)
+                        self.imageNode.createObject('MeshToImageEngine', template='ImageUC', name='rasterizer_skin', voxelSize=tostr(scaled_voxelSize), padSize=padSize, rotateImage='false', closingValue=self.skin['label'], position='@closing_skin.position', triangles='@closing_skin.triangles', value=self.skin['label'], insideValue=self.skin['label'], nbMeshes=2+len(meshesNotFat), connectivity='6', gridSnap='1', **dictFat)
 			self.imageNode.createObject('ImageToBranchingImageConverter', name ='bi_skin', inputImage='@rasterizer_skin.image', inputTransform='@rasterizer_skin.transform', coarseningLevels='0', superimpositionType='0')
 			bis.append('bi_skin')
 
