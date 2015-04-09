@@ -160,11 +160,9 @@ namespace piper {
 					// iterator on id
 					std::vector<Id>::const_iterator itid=id.begin();
 					bool spy=false;
-					if (id.size() == loc.size())
-						spy=true;
 					size_t nb=loc[0].size(); 
-					if (loc.size()==2)
-						int b=1;
+					if (id.size() == nb)
+						spy=true;
 					int nid=0;
 					for(size_t n=0; n<nb; n++) {
 						std::vector<VarBase*> locs;
@@ -199,9 +197,9 @@ namespace piper {
 					// iterator on id
 					std::vector<Id>::const_iterator itid=id.begin();
 					bool spy=false;
-					if (id.size() == loc.size())
-						spy=true;
 					size_t nb=loc[0].size(); 
+					if (id.size() == nb)
+						spy=true;
 					int nid=0;
 					for(size_t n=0; n<nb; n++) {
 						std::vector<VarBase*> locs;
