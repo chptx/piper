@@ -451,7 +451,10 @@ namespace piper {
 
 			template<typename T>
 			void apply_setValue<T>::Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel) {
-				int a = 1;
+				std::string paramname =  vb[1]->get<std::string>( 0);
+				std::vector<double> value =  vb[0]->get<double>( );
+				femodel->get<T>( id)->setValue( paramname, value);
+
 			}
 
 			template<typename T>
