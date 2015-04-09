@@ -141,34 +141,80 @@ namespace piper {
 
 			template< typename PoliticMethod>
 			void applyMethod( const  std::vector<Id>& id, const ParserInfo::methodInfo& methodinfo, vectorVar& localvar, FEModel* femodel) { 
-				// local variable for method input
 				std::vector<std::vector<VarBase*>> loc = methodinfo.getInput( localvar);
-				// iterator on id
-				std::vector<Id>::const_iterator itid=id.begin();
-				bool spy=false;
-				if (id.size() == loc.size())
-					spy=true;
-				for (std::vector<std::vector<VarBase*>>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
-					PoliticMethod::Apply( *itid, *itv, femodel);
-					if (spy)
-						++itid;
-				}
+				//
+				//if (loc.size() == 1) {// method with only one imput
+				//	std::vector<VarBase*> locs=loc[0];
+				//	// iterator on id
+				//	std::vector<Id>::const_iterator itid=id.begin();
+				//	bool spy=false;
+				//	if (id.size() == locs.size())
+				//		spy=true;
+				//	for (std::vector<VarBase*>::const_iterator itv=locs.begin(); itv!=locs.end(); ++itv) {
+				//		PoliticMethod::Apply( *itid, *itv, femodel);
+				//		if (spy)
+				//			++itid;
+				//	}
+				//}
+				//else {// method with several input 
+					// iterator on id
+					std::vector<Id>::const_iterator itid=id.begin();
+					bool spy=false;
+					if (id.size() == loc.size())
+						spy=true;
+					size_t nb=loc[0].size(); 
+					if (loc.size()==2)
+						int b=1;
+					int nid=0;
+					for(size_t n=0; n<nb; n++) {
+						std::vector<VarBase*> locs;
+						for (size_t nn=0; nn<loc.size(); nn++) {
+							locs.push_back( loc[nn][n]);
+						}
+						PoliticMethod::Apply( id[nid], locs, femodel);
+						if (spy)
+							nid++;
+					}
+				//}
 
 			}
 			template< typename PoliticMethod>
 			void applyMethod( const  std::vector<Id>& id, const ParserInfo::methodInfo& methodinfo, vectorVar& localvar, const std::set<std::string>& kwsource, FEModel* femodel) { 
 				std::vector<std::vector<VarBase*>> loc = methodinfo.getInput( localvar);
-				// iterator on id
-				std::vector<Id>::const_iterator itid=id.begin();
-				bool spy=false;
-				if (id.size() == loc.size())
-					spy=true;
-				for (std::vector<std::vector<VarBase*>>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
-					PoliticMethod::Apply( *itid, *itv, kwsource,femodel);
-					if (spy)
-						++itid;
-				}
+				//
+				//if (loc.size() == 1) {// method with only one imput
+				//	std::vector<VarBase*> locs=loc[0];
+				//	// iterator on id
+				//	std::vector<Id>::const_iterator itid=id.begin();
+				//	bool spy=false;
+				//	if (id.size() == locs.size())
+				//		spy=true;
+				//	for (std::vector<VarBase*>::const_iterator itv=locs.begin(); itv!=locs.end(); ++itv) {
+				//		PoliticMethod::Apply( *itid, *itv, kwsource,femodel);
+				//		if (spy)
+				//			++itid;
+				//	}
+				//}
+				//else {// method with several input 
+					// iterator on id
+					std::vector<Id>::const_iterator itid=id.begin();
+					bool spy=false;
+					if (id.size() == loc.size())
+						spy=true;
+					size_t nb=loc[0].size(); 
+					int nid=0;
+					for(size_t n=0; n<nb; n++) {
+						std::vector<VarBase*> locs;
+						for (size_t nn=0; nn<loc.size(); nn++) {
+							locs.push_back( loc[nn][n]);
+						}
+						PoliticMethod::Apply( id[nid], locs, kwsource,femodel);
+						if (spy)
+							nid++;
+					}
+				//}
 			}
+
 
 
 			template<typename T>
