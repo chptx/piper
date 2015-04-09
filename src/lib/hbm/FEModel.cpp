@@ -119,6 +119,7 @@ namespace piper {
 			m_elem3D.clear();
 			m_frames.clear();
 			m_joints.clear();
+			m_parameters.clear();
 			// 
 		}
 
@@ -217,7 +218,7 @@ namespace piper {
 				fs::create_directory( targetfilePath);
 			fs::path fulltargetfilePath = targetfilePath / sourcefile;
 
-			//prevent to export i the same diretory of the original FE files
+			//prevent to export in the same diretory of the original FE files
 			if (sourcefilePath.parent_path() == fulltargetfilePath.parent_path())
 				return;
 			if(fs::exists(  fulltargetfilePath))

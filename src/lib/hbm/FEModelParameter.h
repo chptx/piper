@@ -24,6 +24,7 @@ namespace piper {
 			FEModelParameter(): MeshComponent< map_parameter>() {};
 			FEModelParameter( const Id& id): MeshComponent< map_parameter>( id) {};
 			void setValue( const std::string& valuename, const std::vector<double>& value); 
+			std::vector<double> get( const std::string& valuename) const; 
 			// ------------- interface --------------
 			//virtual void print() const;
 			virtual void convId( std::map<Id,Id>& map_id) {};

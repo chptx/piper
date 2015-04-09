@@ -137,6 +137,43 @@ namespace piper {
 				return vloc;
 			}
 
+			void ParserInfo::updateInfo::clear() {
+				m_mapvariable.clear();
+			}
+
+			void ParserInfo::updateInfo::setNewVariable( const string& variable, const string& objectype, const string& objectmethod ) {
+				MethodUdpate tmp;
+				tmp.objectmethod = objectmethod;
+				tmp.objectype = objectype;
+				tmp.objectmethod_userinput.clear();
+				m_mapvariable[variable] = tmp;
+			}
+
+			void ParserInfo::updateInfo::setNewVariable( const string& variable, const string& objectype, const string& objectmethod, const std::string& userinput ) {
+				MethodUdpate tmp;
+				tmp.objectmethod = objectmethod;
+				tmp.objectype = objectype;
+				tmp.objectmethod_userinput = userinput;
+				m_mapvariable[variable] = tmp;
+			}
+
+			void ParserInfo::updateInfo::getVariableUpdateInfo( const std::string& variable, std::string& objectype, std::string& objectmethod ) const {
+				MethodUdpate tmp = m_mapvariable.at(variable);
+				objectype = tmp.objectype;
+				objectmethod = tmp.objectmethod;
+			}
+
+			bool ParserInfo::updateInfo::hasUserInput( const std::string& variable) const {
+				if (m_mapvariable.at(variable).objectmethod_userinput.size()>0)
+					return true;
+				else
+					return false;
+			}
+
+			const std::string& ParserInfo::updateInfo::getUserInput( const std::string& variable) const {
+				return m_mapvariable.at(variable).objectmethod_userinput;
+			}
+
 			void Term::clear() {
 				vector<Term*>::iterator it;
 				for(it=children.begin(); it!=children.end(); ++it) {
@@ -312,7 +349,7 @@ namespace piper {
 			T* Factory<T>::Create(const string& key) const
 			{
 				T* tmp=0;
-                typename map<string, T*>::const_iterator it=m_map.find(key);
+				typename map<string, T*>::const_iterator it=m_map.find(key);
 				if(it!=m_map.end())  {
 					tmp=((*it).second)->Clone();
 				}
@@ -491,7 +528,7 @@ namespace piper {
 				p.incfiles.clear();
 
 				m_filename = source;
-				p.option = NODE_ONLY;
+				p.option = OPTION::UPDATE_FILES;
 				p.femodel=femodel;
 				boost::filesystem::path modelFilePath(m_filename);
 				ifstream file(modelFilePath.string(), ios::in);
@@ -568,7 +605,7 @@ namespace piper {
 
 
 			void ParserInfo::nextlineSkip() {
-                getline_skipcomments(*stream, curline, myFormatinfo.commcar);
+				getline_skipcomments(*stream, curline, myFormatinfo.commcar);
 			}
 
 			void ParserInfo::nextlineSkip( ActionType action) {
@@ -644,15 +681,16 @@ namespace piper {
 			bool ParserInfo::defineKwList() {
 				// get keyword to parser regarding option
 				keywordlist.clear();
-                keywordlist.insert( myFormatinfo.inckw);
+				keywordlist.insert( myFormatinfo.inckw);
 				if (option==OPTION::MESH_ONLY) {
 					keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentElement1D].begin(), meshcomp[MESHCOMP::componentElement1D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentElement2D].begin(), meshcomp[MESHCOMP::componentElement2D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentElement3D].begin(), meshcomp[MESHCOMP::componentElement3D].end()); 
 				}
-				if (option==OPTION::NODE_ONLY) {
+				if (option==OPTION::UPDATE_FILES) {
 					keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
+					keywordlist.insert(meshcomp[MESHCOMP::componentModelParameter].begin(), meshcomp[MESHCOMP::componentModelParameter].end()); 
 				}
 				else if (option==OPTION::DECLA_ONLY) { // TODO: here emulate file with metadata in Vendorformat
 					keywordlist.insert(meshcomp[MESHCOMP::componentGNode].begin(), meshcomp[MESHCOMP::componentGNode].end()); 
@@ -677,24 +715,24 @@ namespace piper {
 			}
 
 			void formatInformation::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-                p->myFormatinfo.format=element->Attribute("format");
+				p->myFormatinfo.format=element->Attribute("format");
 				Term::parseXml( element, p);
 			}
 
 
 			void comment::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-                p->myFormatinfo.commcar=element->GetText();
+				p->myFormatinfo.commcar=element->GetText();
 				Term::parseXml( element,p);
 			}
 
 			void include::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-                p->myFormatinfo.inckw=element->GetText();
+				p->myFormatinfo.inckw=element->GetText();
 				Term::parseXml( element,p);
 			}
 
 
 			void separator::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-                p->myFormatinfo.separator=element->GetText();
+				p->myFormatinfo.separator=element->GetText();
 				Term::parseXml( element, p);
 			}
 
@@ -734,8 +772,12 @@ namespace piper {
 			void rule::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 				if (element!=nullptr) {
 					ParserInfo::Kw Kw=element->Attribute("keyword");
+					p->curkw = Kw;
+					p->curupdateinfo.clear();
 					Term::parseXml( element, p); 
 					p->keywordrules[Kw]=this;
+					p->keywordrulesupdate[Kw] = p->curupdateinfo;
+					p->curupdateinfo.clear();
 				}
 			}
 
@@ -757,6 +799,12 @@ namespace piper {
 							*(p->outstream) << p->curline << endl;
 							p->curline.clear();
 						}
+						// copy updated line
+						if (p->updateline.size()==1) {
+							copyline( *(p->outstream),p->updateline[0]);
+							p->updateline.clear();
+						}
+						//got to next line
 						p->nextlineSkip( p->actionType);
 				}
 				else
@@ -779,7 +827,7 @@ namespace piper {
 			void curLine::eval( ParserInfo* p) {
 				p->strtoparse.clear();
 				p->strtoparse =  p->curline;
-				
+
 			}
 
 
@@ -895,8 +943,8 @@ namespace piper {
 				if (param.m_sep !="none")
 					sep = param.m_sep;
 				else {
-                    if (p->myFormatinfo.separator != "none")
-                        sep = p->myFormatinfo.separator;
+					if (p->myFormatinfo.separator != "none")
+						sep = p->myFormatinfo.separator;
 					else if (param.m_length==0)
 						cerr << " Definition of separator is required to parse keyword :" << p->curkw << "  !" << endl;
 				}
@@ -907,7 +955,7 @@ namespace piper {
 				}
 				ParseParam curparam( param.m_offset, param.m_length, sep, param.m_repeat, param.m_offrepeat);
 				stringstream ss(p->strtoparse);
-				
+
 				if (p->actionType == ActionType::UPDATE) {
 					p->curline.clear();
 					if (p->updateline.size()>0) {
@@ -949,17 +997,42 @@ namespace piper {
 					catchValue(ss, curvar, curparam);
 					curvar->setParam( curparam);
 					p->localvar.setVar( m_var, curvar);
-				}					
+				}		
+				if (p->actionType == UPDATE) {
+					// object associated with this kw and variable name
+					std::string objectype, objectmethod;
+					p->keywordrulesupdate[p->curkw].getVariableUpdateInfo( m_var, objectype, objectmethod );
+					//std::string method=p->keywordrulesupdate[p->curkw];
+					//
+					p->curobjmethod.clear();
+					p->curobjtype = objectype ;
+					p->curobjmethod.method_name = objectmethod;
+					p->curobjmethod.method_input.push_back( m_var);
+					p->curobjmethod.input_type.push_back( Method::MethodInputType::Parsed);
+					if (p->keywordrulesupdate[p->curkw].hasUserInput( m_var)) {
+						p->curobjmethod.method_input.push_back( p->keywordrulesupdate[p->curkw].getUserInput( m_var));
+						p->curobjmethod.input_type.push_back( Method::MethodInputType::User);
+					}
+					applyUpdateObjectMethod( p);
+					p->curobjmethod.clear();
+					p->sourceId.clear();
+				}
+
 			}
 
 
 			void object::eval( ParserInfo* p) {
 				p->curobjtype = m_type;
-				if (m_type=="GroupGroups")
-					int tutu=1;
 				Term::eval( p);
 				p->curobjtype.clear();
 			}
+
+			void object::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				p->curobjtype = m_type;
+				Term::parseXml( element, p); 
+				p->curobjtype.clear();
+			}
+
 
 			void variable::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 				m_var = element->Attribute("name");
@@ -970,25 +1043,25 @@ namespace piper {
 				p->strtoparse = loc[loc.size()-1]->get<string>(0); ;
 			}
 
-			void objectModelFile::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-				Term::parseXml( element, p); 
-			}
+			//void objectModelFile::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	Term::parseXml( element, p); 
+			//}
 
-			void objectNode::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-				Term::parseXml( element, p); 
-			}
+			//void objectNode::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	Term::parseXml( element, p); 
+			//}
 
-			void objectElement3D::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-				Term::parseXml( element, p); 
-			}
+			//void objectElement3D::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	Term::parseXml( element, p); 
+			//}
 
-			void objectElement2D::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-				Term::parseXml( element, p); 
-			}
+			//void objectElement2D::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	Term::parseXml( element, p); 
+			//}
 
-			void objectElement1D::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-				Term::parseXml( element, p); 
-			}
+			//void objectElement1D::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	Term::parseXml( element, p); 
+			//}
 
 			void objectGroup::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 				string contentype = element->Attribute("type");
@@ -1002,20 +1075,20 @@ namespace piper {
 					m_type = "GroupElements1D";
 				else if (contentype=="Group")
 					m_type = "GroupGroups";
-				Term::parseXml( element, p); 
+				object::parseXml( element, p); 
 			}
 
-			void objectFrame::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-				Term::parseXml( element, p); 
-			}
+			//void objectFrame::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	Term::parseXml( element, p); 
+			//}
 
-			void objectJoint::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-				Term::parseXml( element, p); 
-			}
+			//void objectJoint::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	Term::parseXml( element, p); 
+			//}
 
-			void objectParameter::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-				Term::parseXml( element, p); 
-			}
+			//void objectParameter::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+			//	Term::parseXml( element, p); 
+			//}
 
 			void Method::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 				m_methodname = element->Name();
@@ -1027,11 +1100,18 @@ namespace piper {
 					m_input.push_back( element->GetText());
 					m_inputType.push_back( User);
 				}
+				setupdateInfo( p);
+			}
+
+			void Method::setupdateInfo( ParserInfo* p) {
+
+				if (m_input.size()==1)
+					p->curupdateinfo.setNewVariable( m_input[0], p->curobjtype, m_methodname);
+				else
+					p->curupdateinfo.setNewVariable( m_input[0], p->curobjtype, m_methodname, m_input[1]);
 			}
 
 			void Method::eval( ParserInfo* p) {
-				if (m_methodname == "setValue")
-					int b= 1 ;
 				p->curobjmethod.clear();
 				p->curobjmethod.method_name = m_methodname;
 				p->curobjmethod.method_input = m_input;
@@ -1087,10 +1167,55 @@ namespace piper {
 					m_input.push_back( element->FirstChildElement("value")->GetText());
 					m_inputType.push_back( User);
 				}			
-					m_input.push_back( element->FirstChildElement("type")->GetText());
-					m_inputType.push_back( User);
+				m_input.push_back( element->FirstChildElement("type")->GetText());
+				m_inputType.push_back( User);
+				//
+				setupdateInfo( p);
 			}
 
+			void applyUpdateObjectMethod( ParserInfo* p) {
+				if (p->curobjtype == "Parameter") {	
+					if (p->curobjmethod.method_name == "setId") {
+						p->curobjidpiper = apply_setId<FEModelParameter>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
+					}
+					else if (p->curobjmethod.method_name == "setValue") {
+						vector<vector<VarBase*>> vloc = p->curobjmethod.getInput( p->localvar);
+						ParseParam pp=vloc[0][0]->getParam();
+						string paramname = vloc[1][0]->get<std::string>( 0);
+						stringstream ss;
+						vector<double> paramvalue=p->femodel->get<FEModelParameter>(  p->curobjidpiper[0])->get( paramname);
+						//
+						updateValueCoord(p->updateline[0], ss, paramvalue, pp);
+						p->updateline.clear();
+						p->updateline.push_back( std::string(ss.str()));
+						//copyline( *(p->outstream), tmp);
+
+					}
+				}
+
+
+				else if (p->curobjtype == "Node") {	
+					if (p->curobjmethod.method_name == "setId") {
+						p->curobjidpiper = apply_setId<Node>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
+					}
+					else if (p->curobjmethod.method_name == "setCoord") {
+						// local variable for method input
+						vector<vector<VarBase*>> vloc = p->curobjmethod.getInput( p->localvar);
+						vector<VarBase*> loc=vloc[0];
+						stringstream ss;
+						Nodecoord coord=p->femodel->get<Node>(  p->curobjidpiper.back())->get();
+						vector<double> newcoord;
+						newcoord.push_back( coord.getX());
+						newcoord.push_back( coord.getY());
+						newcoord.push_back( coord.getZ());
+						ParseParam pp=loc[0]->getParam();
+						updateValueCoord(p->updateline[0], ss, newcoord, pp);
+						p->updateline.clear();
+						p->updateline.push_back( std::string(ss.str()));
+						//copyline( *(p->outstream), tmp);
+					}
+				}
+			}
 
 			void applyObjectMethod(  ParserInfo* p) {
 				if (p->curobjtype == "Parameter") {	
@@ -1100,7 +1225,6 @@ namespace piper {
 					else if (p->curobjmethod.method_name == "setValue") {
 						applyMethod< apply_setValue< FEModelParameter>>(p->curobjidpiper, p->curobjmethod, p->localvar, p->femodel);
 					}
-
 				}
 
 				if (p->curobjtype == "Node") {	
@@ -1108,55 +1232,10 @@ namespace piper {
 						p->curobjidpiper = apply_setId<Node>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
 					}
 					else if (p->curobjmethod.method_name == "setCoord") {
-						if (p->actionType == parser::ActionType::PARSE) {
-							applyMethod< apply_setCoord< Node>>(p->curobjidpiper, p->curobjmethod, p->localvar, p->femodel);
-						}
-
-
-						else if  (p->actionType == parser::ActionType::UPDATE) {
-							// remove duplicate string
-							//vector<string>::iterator last=unique(p->updateline.begin(), p->updateline.end());
-							//p->updateline.erase(last, p->updateline.end());							
-							// local variable for method input
-							vector<vector<VarBase*>> vloc = p->curobjmethod.getInput( p->localvar);
-							vector<VarBase*> loc=vloc[0];
-							// iterator on id
-							vector<Id>::const_iterator itid=p->curobjidpiper.begin();
-							bool spy=false;
-							ParseParam pp=loc[0]->getParam();
-							int count=0;
-							if (p->curobjidpiper.size() == loc.size())
-								spy=true;
-							for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
-								stringstream ss;
-								Nodecoord coord=p->femodel->get<Node>( *itid)->get();
-								vector<double> newcoord;
-								newcoord.push_back( coord.getX());
-								newcoord.push_back( coord.getY());
-								newcoord.push_back( coord.getZ());
-								if (isComment( p->updateline[count], p->myFormatinfo.commcar)) {
-									while (isComment( p->updateline[count], p->myFormatinfo.commcar)) {
-										copyline( *(p->outstream), p->updateline[count]);
-										p->updateline.erase(p->updateline.begin()+count);
-									}
-								}
-								updateValueCoord(p->updateline[count], ss, newcoord, pp);
-                                std::string tmp(ss.str());
-                                copyline( *(p->outstream), tmp);
-								//*(p->outstream) << ss.str() << endl;
-								count++;
-								if (spy)
-									++itid;
-							}
-							if (p->updateline.size() > count-1) {
-								for (size_t n=count; n<p->updateline.size(); n++) {
-									copyline( *(p->outstream), p->updateline[n]);
-								}
-							}
-							//*(p->outstream) << p->curline << endl;
-						}
+						applyMethod< apply_setCoord< Node>>(p->curobjidpiper, p->curobjmethod, p->localvar, p->femodel);
 					}
 				}
+
 
 				else if (p->curobjtype == "Joint") {					
 					if (p->curobjmethod.method_name == "setId") {
@@ -1422,73 +1501,73 @@ namespace piper {
 					Entity newentity;
 					// based on keyword, get type of mesh component
 					for (set<Id>::const_iterator it=m_id.begin(); it!=m_id.end(); ++it) {
-							Id id = *it ;
-							if (femodel->idExist<GroupElements1D>( id)) {
-								if (name!="Auto") {
-									newentity.setName( name);
-									newentity.groupElement1D.insert(id);
-									metadata.addEntity( newentity);
-								}
-								else {
-									newentity.setName( femodel->get<GroupElements1D>( id)->getName());
-									newentity.groupElement1D.insert( id);
-									metadata.addEntity( newentity);
-								}
+						Id id = *it ;
+						if (femodel->idExist<GroupElements1D>( id)) {
+							if (name!="Auto") {
+								newentity.setName( name);
+								newentity.groupElement1D.insert(id);
+								metadata.addEntity( newentity);
 							}
-							else if (femodel->idExist<GroupElements2D>( id)) {
-								if (name!="Auto") {
-									newentity.setName( name);
-									newentity.groupElement2D.insert(id);
-									metadata.addEntity( newentity);
-								}
-								else {
-									newentity.setName( femodel->get<GroupElements2D>( id)->getName());
-									newentity.groupElement2D.insert( id);
-									metadata.addEntity( newentity);
-								}
+							else {
+								newentity.setName( femodel->get<GroupElements1D>( id)->getName());
+								newentity.groupElement1D.insert( id);
+								metadata.addEntity( newentity);
 							}
-							else if (femodel->idExist<GroupElements3D>( id)) {
-								if (name!="Auto") {
-									newentity.setName( name);
-									newentity.groupElement3D.insert(id);
-									metadata.addEntity( newentity);
-								}
-								else {
-									newentity.setName( femodel->get<GroupElements3D>( id)->getName());
-									newentity.groupElement3D.insert( id);
-									metadata.addEntity( newentity);
-								}
+						}
+						else if (femodel->idExist<GroupElements2D>( id)) {
+							if (name!="Auto") {
+								newentity.setName( name);
+								newentity.groupElement2D.insert(id);
+								metadata.addEntity( newentity);
 							}
-							else if (femodel->idExist<GroupGroups>( id)) {
-								if (name!="Auto") {
-									newentity.setName( name);
-									set<Id> vgid=femodel->get<GroupGroups>( id)->get();
-									for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
-										if (femodel->idExist<GroupNode>( *itg))
-											newentity.groupNode.insert( *itg);
-										else if (femodel->idExist<GroupElements1D>(*itg))
-											newentity.groupElement1D.insert( *itg);
-										else if (femodel->idExist<GroupElements2D>( *itg))
-											newentity.groupElement2D.insert( *itg);
-										else if (femodel->idExist<GroupElements3D>( *itg))
-											newentity.groupElement3D.insert( *itg);
-									}
-									metadata.addEntity( newentity);
+							else {
+								newentity.setName( femodel->get<GroupElements2D>( id)->getName());
+								newentity.groupElement2D.insert( id);
+								metadata.addEntity( newentity);
+							}
+						}
+						else if (femodel->idExist<GroupElements3D>( id)) {
+							if (name!="Auto") {
+								newentity.setName( name);
+								newentity.groupElement3D.insert(id);
+								metadata.addEntity( newentity);
+							}
+							else {
+								newentity.setName( femodel->get<GroupElements3D>( id)->getName());
+								newentity.groupElement3D.insert( id);
+								metadata.addEntity( newentity);
+							}
+						}
+						else if (femodel->idExist<GroupGroups>( id)) {
+							if (name!="Auto") {
+								newentity.setName( name);
+								set<Id> vgid=femodel->get<GroupGroups>( id)->get();
+								for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
+									if (femodel->idExist<GroupNode>( *itg))
+										newentity.groupNode.insert( *itg);
+									else if (femodel->idExist<GroupElements1D>(*itg))
+										newentity.groupElement1D.insert( *itg);
+									else if (femodel->idExist<GroupElements2D>( *itg))
+										newentity.groupElement2D.insert( *itg);
+									else if (femodel->idExist<GroupElements3D>( *itg))
+										newentity.groupElement3D.insert( *itg);
 								}
-								else {
-									newentity.setName( femodel->get<GroupGroups>( id)->getName());
-									set<Id> vgid=femodel->get<GroupGroups>( id)->get();
-									for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
-										if (femodel->idExist<GroupNode>( *itg))
-											newentity.groupNode.insert( *itg);
-										else if (femodel->idExist<GroupElements1D>(*itg))
-											newentity.groupElement1D.insert( *itg);
-										else if (femodel->idExist<GroupElements2D>( *itg))
-											newentity.groupElement2D.insert( *itg);
-										else if (femodel->idExist<GroupElements3D>( *itg))
-											newentity.groupElement3D.insert( *itg);
-									}
-									metadata.addEntity( newentity);
+								metadata.addEntity( newentity);
+							}
+							else {
+								newentity.setName( femodel->get<GroupGroups>( id)->getName());
+								set<Id> vgid=femodel->get<GroupGroups>( id)->get();
+								for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
+									if (femodel->idExist<GroupNode>( *itg))
+										newentity.groupNode.insert( *itg);
+									else if (femodel->idExist<GroupElements1D>(*itg))
+										newentity.groupElement1D.insert( *itg);
+									else if (femodel->idExist<GroupElements2D>( *itg))
+										newentity.groupElement2D.insert( *itg);
+									else if (femodel->idExist<GroupElements3D>( *itg))
+										newentity.groupElement3D.insert( *itg);
+								}
+								metadata.addEntity( newentity);
 							}
 						}
 					}
@@ -1526,7 +1605,7 @@ namespace piper {
 					}
 					SId idgn;
 					for (set<Id>::const_iterator it=m_id.begin(); it!=m_id.end(); ++it)
-							idgn.insert( *it);
+						idgn.insert( *it);
 					if (name!="Auto") {
 						Landmark newlandmark( name, m_typelandmark, idgn);
 						metadata.addLandmark( newlandmark);
@@ -1575,7 +1654,7 @@ namespace piper {
 
 
 
-			
+
 
 			void Parser::fillMetadata( FEModel* femodel, Metadata& metadata) {
 				//Distributed association in auto mode
@@ -1595,7 +1674,7 @@ namespace piper {
 								vass.push_back( newass);
 							}
 						}
-							else if ((*it)->type==Association::TYPE::LANDMARK) {
+						else if ((*it)->type==Association::TYPE::LANDMARK) {
 							VId vid = GroupGroups::getIdfromIdFormat( (*it)->kw);
 							for (VId::const_iterator itv=vid.begin(); itv!=vid.end(); ++itv) {
 								AssociationLandmarks* newass=new AssociationLandmarks();

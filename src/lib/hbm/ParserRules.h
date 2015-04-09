@@ -8,7 +8,7 @@
 #include <sstream>
 #include <fstream>
 #include <set>
-
+#include <utility>
 
 #include <tinyxml/tinyxml2.h>
 
@@ -17,7 +17,7 @@ namespace piper {
 		//forward declaration
 		class FEModel;
 		namespace parser {
-			enum OPTION{MESH_ONLY, NODE_ONLY, DECLA_ONLY};
+			enum OPTION{MESH_ONLY, UPDATE_FILES, DECLA_ONLY};
 			struct ParseParam {
 				ParseParam(): m_offset(0), m_length(0), m_sep("none"), m_repeat(0), m_offrepeat(0) {}
 				ParseParam( unsigned int offset, unsigned int length, std::string sep, unsigned int repeat, unsigned int offrepeat ): 
@@ -390,6 +390,7 @@ namespace piper {
 				object() {}
 				object( const std::string type):m_type(type) {}
 				Term* Clone() const {return new object(*this);};
+								void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				void eval( ParserInfo* p);
 			protected:
 				std::string m_type;
@@ -398,14 +399,14 @@ namespace piper {
 			class objectModelFile: public object {
 			public:
 				objectModelFile(): object("Model") {}
-				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				//virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new objectModelFile(*this);};
 			};
 
 			class objectNode: public object {
 			public:
 				objectNode(): object("Node") {}
-				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				//virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new objectNode(*this);};
 			};
 
@@ -413,7 +414,7 @@ namespace piper {
 			class objectElement3D: public object {
 			public:
 				objectElement3D(): object("Element3D") {}
-				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				//virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new objectElement3D(*this);};
 			};
 
@@ -421,14 +422,14 @@ namespace piper {
 			class objectElement2D: public object {
 			public:
 				objectElement2D(): object("Element2D") {}
-				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				//virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new objectElement2D(*this);};
 			};
 
 			class objectElement1D: public object {
 			public:
 				objectElement1D(): object("Element1D") {}
-				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				//virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new objectElement1D(*this);};
 			};
 
@@ -441,14 +442,14 @@ namespace piper {
 			class objectFrame: public object {
 			public:
 				objectFrame(): object("Frame") {}
-				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				//virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new objectFrame(*this);};
 			};
 
 			class objectJoint: public object {
 			public:
 				objectJoint(): object("Joint") {}
-				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				//virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new objectJoint(*this);};
 			};
 
@@ -456,9 +457,10 @@ namespace piper {
 			class objectParameter: public object {
 			public:
 				objectParameter(): object("Parameter") {}
-				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				//virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new objectParameter(*this);};
 			};
+
 			class Method: public Term {
 			public:
 				enum MethodInputType {Parsed, User};
@@ -468,6 +470,8 @@ namespace piper {
 				std::vector<std::string> m_input;
 				std::vector<MethodInputType> m_inputType;
 				std::string m_methodname;
+			protected:
+				virtual void setupdateInfo( ParserInfo* p);
 			};
 
 
@@ -616,8 +620,11 @@ namespace piper {
 				//
 				vectorVar localvar;
 				bool condstatus;
+				// curent objet type manipulated
 				std::string curobjtype;
+				// curent objet id (vectorization)
 				std::vector<Id> curobjidpiper;
+				// struct to store current mehthod information
 				struct methodInfo {
 					std::string method_name;
 					std::vector<std::string>  method_input;
@@ -626,8 +633,30 @@ namespace piper {
 					std::vector<std::vector<VarBase*>> getInput( vectorVar& var) const;
 				};
 				methodInfo curobjmethod;
-				//std::string curobjmethod_input;
-				//Method::MethodInputType curobjmethod_inputType;
+				// strucut to store cuurent update information
+				class updateInfo {
+				public:
+					void clear();
+					struct MethodUdpate {
+						std::string objectype;
+						std::string objectmethod;
+						std::string objectmethod_userinput;
+					};
+					//typedef std::pair<std::string,std::string> mapmethod; //object type, object method
+					typedef std::map<std::string,MethodUdpate> mapvariable; //varibale name, associated mapmethod
+					void setNewVariable( const std::string& variable, const std::string& objectype, const std::string& objectmethod );
+					void setNewVariable( const std::string& variable, const std::string& objectype, const std::string& objectmethod,
+						const std::string& userinput);
+					void getVariableUpdateInfo( const std::string& variable, std::string& objectype, std::string& objectmethod ) const;
+					bool hasUserInput( const std::string& variable) const;
+					const std::string& getUserInput( const std::string& variable) const;
+				private:
+					mapvariable m_mapvariable;
+				};
+				typedef std::map<std::string, updateInfo> KeywordUpdateCont;
+				KeywordUpdateCont keywordrulesupdate;
+				updateInfo curupdateinfo;
+				//
 				FEModel* femodel;
 				std::set<std::string> sourceId;
 
@@ -699,6 +728,7 @@ namespace piper {
 			FixedWidth<T> fixedwidth_read(T content, int size) {return FixedWidth<T>(content, size);}
 
 
+			void applyUpdateObjectMethod( ParserInfo* p);
 
 
 
