@@ -88,6 +88,7 @@ include_directories(extlibs)
 # piper libraries
 include_directories(lib)
 add_subdirectory(lib/hbm)
+add_subdirectory(lib/sofaTools)
 
 add_subdirectory(application)
 
