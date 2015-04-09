@@ -12,7 +12,6 @@ link_directories(${Boost_LIBRARY_DIRS}) # should not be required ${Boost_LIBRARY
 add_subdirectory(common)
 
 # sofa
-include(${CMAKE_SOURCE_DIR}/cmake/sofa.cmake)
 link_directories(${SOFA_LIBRARY_DIRS})
 include_directories(${SOFA_INCLUDE_DIRS})
 
