@@ -1,0 +1,27 @@
+/**
+\page main Piper Projet
+
+The piper project provides a main application split in several modules which are themselves based on a set of reusable librairies.
+
+\tableofcontents
+
+\section modules The modules
+
+\subsection libhbm modCheck Check module
+
+This module checks several elements of your model and files and outputs a diagnostic.
+
+\section libs The librairies
+
+\subsection libhbm Human Body Model
+The Human Body Model library (libhbm) defines the data structure to store a Finite Element Model (piper::hbm::FEModel) along with some additionnal data (piper::hbm::Metadata). The main class to represent a model is piper::hbm::HumanBodyModel.
+
+\section support Support
+- You can subscribe to the following email discussion list: TODO
+- If you find a bug, please submit a new report <a href="https://gforge.inria.fr/tracker/?atid=14024&group_id=5501&func=browse" target="_blank">here</a>
+
+\section licence Licence
+
+The Piper project is published under the <a href="https://www.gnu.org/licenses/gpl-3.0.en.html" target="_blank">GPL V3 licence</a>
+
+*/

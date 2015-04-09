@@ -3,9 +3,8 @@ project(hbm)
 find_package(Boost COMPONENTS system filesystem REQUIRED)
 include_directories(${Boost_INCLUDE_DIR})
 if(MSVC)
-    if(Boost_FOUND)
         link_directories(${Boost_LIBRARY_DIRS} ${Boost_LIBRARY_DIR}) #somehow compulsory on windows VS to link with hbm
-    endif()
+endif()
 endif()
 
 set(HEADER_FILES
@@ -26,12 +25,12 @@ set(HEADER_FILES
 	InitRegistration.h
 	IReader.h
 	MeshComponent.h
-	MeshComponent.inl
 	MeshComponentContainer.h
 	MeshComponentContainer.inl
 	MeshComponentIdName.h
 	MeshDefState.h
 	Node.h
+	NodeCoord.h
 	ReaderLSDyna.h
 	ModelWriter.h
 	ModelReader.h
@@ -41,6 +40,8 @@ set(HEADER_FILES
 	MathHelper.h
 	Frame.h
 	Joint.h
+	IdGenerator.h
+	IdGenerator.inl
     types.h
 )
 

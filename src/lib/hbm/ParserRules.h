@@ -17,6 +17,7 @@
 
 #include <string>
 #include <sstream>
+#include <fstream>
 #include <set>
 
 
@@ -27,8 +28,17 @@ namespace piper {
 		//forward declaration
 		class FEModel;
 		namespace parser {
-			enum OPTION{MESH_ONLY, DECLA_ONLY};
-
+			enum OPTION{MESH_ONLY, NODE_ONLY, DECLA_ONLY};
+			struct ParseParam {
+				ParseParam(): m_offset(0), m_length(0), m_sep("none"), m_repeat(0), m_offrepeat(0) {}
+				ParseParam( unsigned int offset, unsigned int length, std::string sep, unsigned int repeat, unsigned int offrepeat ): 
+					m_offset(offset), m_length(length), m_sep(sep), m_repeat(repeat), m_offrepeat(offrepeat) {}
+				unsigned int m_offset;
+				unsigned int m_length;
+				std::string m_sep;
+				unsigned int m_repeat;
+				unsigned int m_offrepeat;
+			};
 			//-------------------------------------------------------------------------------------------//
 			//------------------ LOCAL VAR---------------------------------------------------------------//
 			//-------------------------------------------------------------------------------------------//
@@ -44,8 +54,11 @@ namespace piper {
 				virtual VarBase* clone() const=0;
 				virtual void convertIdVendor( std::vector<IdVendor>& idv) const=0;
 				TypeVar getType() const {return m_type;};
+				ParseParam getParam() const {return m_param;};
+				void setParam( const ParseParam param) { m_param=param;};
 			protected:
 				TypeVar m_type;
+				ParseParam m_param;
 			};
 
 			template<typename T>
@@ -360,11 +373,7 @@ namespace piper {
 
 			private:
 				Type m_type;
-				int m_length;
-				int m_offset;
-				int m_repeat;
-				int m_offrepeat;
-				std::string m_sep;
+				ParseParam param;
 				std::string m_var;
 				Type getTypefromStr( const std::string& typestr);
 			};
@@ -557,12 +566,13 @@ namespace piper {
 
 
 
+			enum ActionType {PARSE, UPDATE};
 
 			class Association;
 			class ParserInfo {
 			public:
 
-				ParserInfo(): stream(nullptr), femodel(nullptr) {}
+				ParserInfo(): stream(nullptr), outstream(nullptr), femodel(nullptr) {}
 				~ParserInfo();
 				//factory term
 				Factory<Term> facTerm;
@@ -576,7 +586,8 @@ namespace piper {
 				static Map_Comp_String m_mapCompstr;
 				static Map_Comp_String create_mapCompstr(); 
 				typedef std::map<MESHCOMP, std::set< std::string>> MeshCompCont;
-
+				// parser action
+				ActionType actionType;
 				//rules
 				typedef std::map<std::string, Term*> KeywordParserCont;
 				typedef std::set<std::string> keywordcont;
@@ -592,12 +603,17 @@ namespace piper {
 				keywordcont keywordlist;
 				bool defineKwList( );
 				OPTION option;
+				void contextReset();
 				//
 				std::ifstream* stream;
+				std::ofstream* outstream;
 				std::string strtoparse;
 				bool getnextkeyword();
 				void nextlineSkip();
+				void nextlineSkip( ActionType action);
+				bool copykeyword( );
 				std::string curline;
+				std::vector<std::string> updateline;
 				Kw curkw;
 				//
 				vectorVar localvar;
@@ -623,20 +639,23 @@ namespace piper {
 				MESHCOMP getMeshComp(const std::string& kw) const;
 
 			private:				
-				bool isRequestedkeyword();
+				bool isRequestedkeyword( std::string& testline);
 			};
 
-		class Parser: public Term {
 			public:
+
 
 				Parser() {};
 		HBM_EXPORT		Parser(const std::string file);
+				Parser(const std::string file, parser::ActionType type);
 				~Parser();
 				std::vector<std::string> parsefile(  FEModel* femodel, const std::string filename, OPTION option);
+				std::vector<std::string> updatefile(  FEModel* femodel, const std::string& source, const std::string& target, std::vector<std::string> const& msg);
 				Term* Clone() const {return new Parser(*this);};
-				void init();
+				static void init();
                 std::string getFormat() const {return p.myFormatinfo.format;};
                 void fillMetadata( FEModel* femodel, Metadata& metadata);
+				void setTypeAction( parser::ActionType type) {p.actionType=type;};
 
 			private:
 				std::string m_filename;
@@ -644,15 +663,18 @@ namespace piper {
 			};
 
 			template<class T>
-			void catchValue( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const std::string& sep, const unsigned int& repeat, const unsigned int& offrepeat);
+			void catchValue( std::stringstream& ss, Var<T>* var, const ParseParam& pp);
 
 
 			template<class T>
-			void catchParameterValueinLineFixeFormat( std::stringstream& ss, Var<T>* var, const unsigned int& offset, const unsigned int& length, const unsigned int& repeat, const unsigned int& offrepeat);
+			void catchParameterValueinLineFixeFormat( std::stringstream& ss, Var<T>* var, const ParseParam& pp);
 
 			template<class T>
-			void catchParameterValueinLineSeparatorFormat(std::stringstream& ss, Var<T>* var, const unsigned  int& offset,const std::string& sep, const unsigned int& repeat, const unsigned int& offrepeat);
+			void catchParameterValueinLineSeparatorFormat(std::stringstream& ss, Var<T>* var, const ParseParam& pp);
 
+			void updateValueCoord( std::string& str, std::stringstream& ss, std::vector<double>& coord, const ParseParam& pp);
+			void updateValueinLineFixeFormat( std::string& str, std::stringstream& ss, std::vector<double>& coord, const ParseParam& pp);
+			void updateValueinLineSeparatorFormat( std::string& str, std::stringstream& ss, std::vector<double>& coord, const ParseParam& pp);
 
 
 			template<typename T>
@@ -762,6 +784,9 @@ namespace piper {
 				static void Apply( const Id id, const VarBase* vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
+			// Update method ------------------------------
+			template<typename T>
+			static std::vector<Id> chekIdtoUpdate( const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
 
 			//-------------- ASSOCIATION: waiting for metadata module
 

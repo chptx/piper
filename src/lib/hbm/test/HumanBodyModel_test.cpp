@@ -10,37 +10,37 @@ class HumanBodyModel_test : public ::testing::Test {
 
 protected:
 
-    virtual void SetUp() {
-    }
+	virtual void SetUp() {
+	}
 };
 
 TEST(read, HumanBodyModel_test) {
-    HumanBodyModel hbm;
-    hbm.read("data/model_01.xml");
-    EXPECT_EQ(21, hbm.fem().getNbNode());
-    EXPECT_EQ(1, hbm.metadata().entities().size());
+	HumanBodyModel hbm;
+	hbm.read("data/model_01.xml");
+	EXPECT_EQ(21, hbm.fem().getNbNode());
+	EXPECT_EQ(1, hbm.metadata().entities().size());
 }
 TEST(doubleread, HumanBodyModel_test) {
-    HumanBodyModel hbm;
-    hbm.read("data/model_01.xml");
-    EXPECT_EQ(21, hbm.fem().getNbNode());
-    EXPECT_EQ(1, hbm.metadata().entities().size());
-    hbm.read("data/model_01.xml");
-    EXPECT_EQ(21, hbm.fem().getNbNode());
-    EXPECT_EQ(1, hbm.metadata().entities().size());
+	HumanBodyModel hbm;
+	hbm.read("data/model_01.xml");
+	EXPECT_EQ(21, hbm.fem().getNbNode());
+	EXPECT_EQ(1, hbm.metadata().entities().size());
+	hbm.read("data/model_01.xml");
+	EXPECT_EQ(21, hbm.fem().getNbNode());
+	EXPECT_EQ(1, hbm.metadata().entities().size());
 }
 
 TEST(setSource, HumanBodyModel_test) {
-    HumanBodyModel hbm;
-    hbm.setSource(FE_FORMAT::LS_DYNA, "data/model_01.dyn");
-    EXPECT_EQ(29, hbm.fem().getNbNode());
-    EXPECT_EQ(0, hbm.metadata().entities().size());
+	HumanBodyModel hbm;
+	hbm.setSource("data/Parsingrules_LSDyna_Fixed.xml", "data/model_01.dyn");
+	EXPECT_EQ(32, hbm.fem().getNbNode());
+	EXPECT_EQ(5, hbm.metadata().entities().size());
 }
 
 TEST(new_model_parse, HumanBodyModel_test) {
-    std::string sourceModelFile="data/model_01.dyn";
+	std::string sourceModelFile="data/model_01.dyn";
 	std::string ruleFile="data/Parsingrules_LSDyna_Fixed.xml";
-    HumanBodyModel hbm(ruleFile, sourceModelFile);
+	HumanBodyModel hbm(ruleFile, sourceModelFile);
 	EXPECT_EQ(32, hbm.fem().getNbNode());
 	// entities
 	EXPECT_EQ(5, hbm.metadata().entities().size());
@@ -62,45 +62,90 @@ TEST(new_model_parse, HumanBodyModel_test) {
 
 
 TEST(write, HumanBodyModel_test) {
-    HumanBodyModel hbm01("data/model_01.xml");
-    boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
-    tmp /= "piper_hbm_test_HumanBodyModel.xml";
-    hbm01.write(tmp.string());
+	HumanBodyModel hbm01("data/model_01.xml");
+	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
+	tmp /= "piper_hbm_test_HumanBodyModel.xml";
+	hbm01.write(tmp.string());
+	hbm01.clear();
 
-    HumanBodyModel hbm02(tmp.string());
-    EXPECT_EQ(21, hbm02.fem().getNbNode());
-    EXPECT_EQ(1, hbm02.metadata().entities().size());
+	HumanBodyModel hbm02(tmp.string());
+	EXPECT_EQ(21, hbm02.fem().getNbNode());
+	EXPECT_EQ(1, hbm02.metadata().entities().size());
 }
 
 // test to check that a newly created model from a vendor file is equivalent to its saved version in the piper format
 TEST(new_write_read, HumanBodyModel_test)
 {
-    HumanBodyModel hbm;
-    hbm.setSource(FE_FORMAT::LS_DYNA, "data/model_01.dyn");
-    // read ls-dyna
-    unsigned int nbNode = hbm.fem().getNbNode();
-    unsigned int nbElement1D = hbm.fem().getNbElement1D();
-    unsigned int nbElement2D = hbm.fem().getNbElement2D();
-    unsigned int nbElement3D = hbm.fem().getNbElement3D();
-    unsigned int nbGroupNode = hbm.fem().getNbGroupNode();
-    unsigned int nbGroupElement1D = hbm.fem().getNbGroupElements1D();
-    unsigned int nbGroupElement2D = hbm.fem().getNbGroupElements2D();
-    unsigned int nbGroupElement3D = hbm.fem().getNbGroupElements3D();
-    unsigned int nbGroupGroup = hbm.fem().getNbGroupGroups();
+	HumanBodyModel hbm;
+	hbm.setSource("data/Parsingrules_LSDyna_Fixed.xml", "data/model_01.dyn");
 
-    boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
-    tmp /= "model_new_write_read.xml";
-    hbm.write(tmp.string());
+	//read ls-dyna
+	unsigned int nbNode = hbm.fem().getNbNode();
+	double coordX = hbm.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordX();
+	double coordY = hbm.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordY();
+	double coordZ = hbm.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordZ();
+	unsigned int nbElement1D = hbm.fem().getNbElement1D();
+	unsigned int nbElement2D = hbm.fem().getNbElement2D();
+	unsigned int nbElement3D = hbm.fem().getNbElement3D();
+	unsigned int nbGroupNode = hbm.fem().getNbGroupNode();
+	unsigned int SizecontentGroupNode1 = hbm.fem().get<GroupNode>( GroupNode::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1999990)))->size();
+	unsigned int SizecontentGroupNode2 = hbm.fem().get<GroupNode>( GroupNode::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1)))->size();
+	unsigned int nbGroupElement1D = hbm.fem().getNbGroupElements1D();
+	unsigned int SizecontentGroupE1d = hbm.fem().get<GroupElements1D>( GroupElements1D::getIdfromIdFormat( IdFormat("*SET_BEAM_TITLE",10)))->size();
+	unsigned int nbGroupElement2D = hbm.fem().getNbGroupElements2D();
+	unsigned int SizecontentGroupE2d = hbm.fem().get<GroupElements2D>( GroupElements2D::getIdfromIdFormat( IdFormat("*SET_SHELL_LIST_TITLE",11)))->size();
+	unsigned int nbGroupElement3D = hbm.fem().getNbGroupElements3D();
+	unsigned int SizecontentGroupE3d = hbm.fem().get<GroupElements3D>( GroupElements3D::getIdfromIdFormat( IdFormat("*SET_SOLID_TITLE",1)))->size();
+	int nbGroupGroup = hbm.fem().getNbGroupGroups();
+	unsigned int SizecontentGroupG = hbm.fem().get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size();
 
-    HumanBodyModel hbm2;
-    hbm2.read(tmp.string());
-    EXPECT_EQ(nbNode, hbm2.fem().getNbNode());
-    EXPECT_EQ(nbElement1D, hbm2.fem().getNbElement1D());
-    EXPECT_EQ(nbElement2D, hbm2.fem().getNbElement2D());
-    EXPECT_EQ(nbElement3D, hbm2.fem().getNbElement3D());
-    EXPECT_EQ(nbGroupNode, hbm2.fem().getNbGroupNode());
-    EXPECT_EQ(nbGroupElement1D, hbm2.fem().getNbGroupElements1D());
-    EXPECT_EQ(nbGroupElement2D, hbm2.fem().getNbGroupElements2D());
-    EXPECT_EQ(nbGroupElement3D, hbm2.fem().getNbGroupElements3D());
-    EXPECT_EQ(nbGroupGroup, hbm2.fem().getNbGroupGroups());
+	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
+	tmp /= "model_new_write_read.xml";
+	hbm.write(tmp.string());
+	hbm.clear();
+
+	HumanBodyModel hbm2;
+	hbm2.read(tmp.string());
+
+
+
+	EXPECT_EQ(nbNode, hbm2.fem().getNbNode());
+	EXPECT_TRUE(Node::isRegisteredIdFormat( IdFormat("*NODE",7020563)));
+	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordX() - coordX));
+	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordY() - coordY));
+	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordZ() - coordZ));
+	EXPECT_EQ(nbElement1D, hbm2.fem().getNbElement1D());
+	EXPECT_EQ(nbElement2D, hbm2.fem().getNbElement2D());
+	EXPECT_EQ(nbElement3D, hbm2.fem().getNbElement3D());
+	EXPECT_EQ(nbGroupNode, hbm2.fem().getNbGroupNode());
+	EXPECT_EQ(SizecontentGroupNode1, hbm2.fem().get<GroupNode>( GroupNode::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1999990)))->size());
+	EXPECT_EQ(SizecontentGroupNode2, hbm2.fem().get<GroupNode>( GroupNode::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1)))->size());
+	EXPECT_EQ(nbGroupElement1D, hbm2.fem().getNbGroupElements1D());
+	EXPECT_EQ(SizecontentGroupE1d, hbm2.fem().get<GroupElements1D>( GroupElements1D::getIdfromIdFormat( IdFormat("*SET_BEAM_TITLE",10)))->size());
+	EXPECT_EQ(nbGroupElement2D, hbm2.fem().getNbGroupElements2D());
+	EXPECT_EQ(SizecontentGroupE2d, hbm2.fem().get<GroupElements2D>( GroupElements2D::getIdfromIdFormat( IdFormat("*SET_SHELL_LIST_TITLE",11)))->size());
+	EXPECT_EQ(nbGroupElement3D, hbm2.fem().getNbGroupElements3D());
+	EXPECT_EQ(SizecontentGroupE3d, hbm2.fem().get<GroupElements3D>( GroupElements3D::getIdfromIdFormat( IdFormat("*SET_SOLID_TITLE",1)))->size());
+	EXPECT_EQ(nbGroupGroup, hbm2.fem().getNbGroupGroups());
+	EXPECT_EQ(SizecontentGroupG, hbm2.fem().get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size());
+
+	//std::cout << " nbNode : " << nbNode <<std::endl;
+	//std::cout << " coordX : " << coordX <<std::endl;
+	//std::cout << " coordY : " << coordY <<std::endl;
+	//std::cout << " coordZ : " << coordZ <<std::endl;
+	//std::cout << " nbElement1D : " << nbElement1D <<std::endl;
+	//std::cout << " nbElement2D : " << nbElement2D <<std::endl;
+	//std::cout << " nbElement3D : " << nbElement3D <<std::endl;
+	//std::cout << " nbGroupNode : " << nbGroupNode <<std::endl;
+	//std::cout << " SizecontentGroupNode1 : " << SizecontentGroupNode1 <<std::endl;
+	//std::cout << " SizecontentGroupNode2 : " << SizecontentGroupNode2 <<std::endl;
+	//std::cout << " nbGroupElement1D : " << nbGroupElement1D <<std::endl;
+	//std::cout << " SizecontentGroupE1d : " << SizecontentGroupE1d <<std::endl;
+	//std::cout << " nbGroupElement2D : " << nbGroupElement2D <<std::endl;
+	//std::cout << " SizecontentGroupE2d : " << SizecontentGroupE2d <<std::endl;
+	//std::cout << " nbGroupElement3D : " << nbGroupElement3D <<std::endl;
+	//std::cout << " SizecontentGroupE3d : " << SizecontentGroupE3d <<std::endl;
+	//std::cout << " nbGroupGroup : " << nbGroupGroup <<std::endl;
+	//std::cout << " SizecontentGroupG: " << SizecontentGroupG <<std::endl;
+
 }

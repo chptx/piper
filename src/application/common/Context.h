@@ -23,7 +23,6 @@
 
 namespace piper {
 
-/** Context of the application
  *
  * @author Thomas Lemaire @date 2014
  */
@@ -47,10 +46,6 @@ public:
 
     hbm::HumanBodyModel& model();
 
-    void newModel(std::string const& rulesFile, std::string const& sourceModelFile);
-    void openModel(std::string const& modelFile);
-    void saveModel(std::string const& modelFile);
-
     QString const& logMessage() const {return m_logMessage;}
 
     /** Return the logging stream of the application.
@@ -67,9 +62,7 @@ public:
     static QTextStream& log() {return instance().logStream();}
 
 public slots:
-    void newModel(const QList<QUrl>& rulesAndSourceModelFile);
-    void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
-    void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
+    void exportModel(const QUrl& modelDirectory);
 
     void clearLog();
 
