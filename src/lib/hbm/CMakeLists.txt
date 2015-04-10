@@ -68,6 +68,7 @@ set(SOURCE_FILES
 	MathHelper.cpp
 	Frame.cpp
 	Joint.cpp
+	IdGenerator.cpp
 )
 
 set(SWIG_FILES

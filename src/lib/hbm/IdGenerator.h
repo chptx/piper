@@ -1,6 +1,15 @@
 #ifndef IDGENERATOR__H
 #define IDGENERATOR__H
 
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
 
 #include "IMeshComponent.h"
 #include "xmlTools.h"
@@ -69,7 +78,7 @@ namespace piper {
 
 
 		template <typename T>
-		class IdGenerator {
+		class HBM_EXPORT IdGenerator {
 			static unsigned cs_count_;
 			static std::map<IdFormat, unsigned int, IdFormatCompare> m_map_idf_id;
 			static std::map<unsigned int, IdFormat> m_map_id_idf;
@@ -143,5 +152,5 @@ namespace piper {
 
 	}
 }
-#include "IdGenerator.inl"
+
 #endif
