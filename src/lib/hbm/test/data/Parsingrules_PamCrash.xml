@@ -15,6 +15,7 @@
 		<componentGNode>GROUP</componentGNode>
 		<componentJoint>KJOIN</componentJoint>
 		<componentFrame>FRAME</componentFrame>
+		<componentModelParameter>MATER</componentModelParameter>
 		<elementOrdering>
 			<penta>1 2 5 3 4 6</penta>
 		</elementOrdering>
@@ -379,6 +380,33 @@
 				</objectJoint>
 			</body>
 		</doIf>
-
 	</rule>
+
+	<rule keyword="MATER">
+		<parseRule>
+			<curLine/>
+			<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="PropId"/></parse>
+			<parse format="F" length="16" offset="24" repeat="1" separator="none"><variableAssign name="Rho"/></parse>
+		</parseRule>
+		<nextLine/>
+		<nextLine/>
+		<nextLine/>
+		<parseRule>
+			<curLine/>
+			<parse format="F" length="10" offset="0" repeat="1" separator="none"><variableAssign name="E"/></parse>
+		</parseRule>
+		<nextLine/>
+		<objectParameter>
+			<setId><variable name="PropId"/></setId>
+			<setValue>
+				<type>ModuleG</type>
+				<value><variable name="E"/></value>
+			</setValue>
+			<setValue>
+				<type>Density</type>
+				<value><variable name="Rho"/></value>
+			</setValue>		
+		</objectParameter>
+	</rule>
+	
 </format_description>

@@ -46,7 +46,7 @@ namespace piper {
 				string name;
 				stringstream names(elementparam->FirstChildElement("name")->GetText());
 				vector<double> values;
-				parseValue(values, elementparam);
+				parseValue(values, elementparam->FirstChildElement("values"));
 				if (names >> name)
 					m_def[name] = values;
 				elementparam=elementparam->NextSiblingElement("Parameter");

@@ -192,6 +192,10 @@ TEST(parse,FEModel_test) {
 	// check joint
 	EXPECT_EQ(Joint::JointType::JOINT_SPHERICAL, m.get<Joint>( Joint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001)))->getJointType());
 	EXPECT_EQ(Joint::JointType::JOINT_REVOLUTE, m.get<Joint>( Joint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030)))->getJointType());
+	// check parameters
+	std::vector<double> values=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)))->get("Density");
+	EXPECT_EQ(1.1e-006, values[0] );
+
 
 
 	// 1 way to get nodes in a group
@@ -268,7 +272,9 @@ TEST(parse_dyna_separator,FEModel_test) {
 	// check joint
 	EXPECT_EQ(Joint::JointType::JOINT_SPHERICAL, m.get<Joint>( Joint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001)))->getJointType());
 	EXPECT_EQ(Joint::JointType::JOINT_REVOLUTE, m.get<Joint>( Joint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030)))->getJointType());
-
+	// check parameters
+	std::vector<double> values=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)))->get("Density");
+	EXPECT_EQ(1.1e-006, values[0] );
 
 	boost::filesystem::path tmp01 = boost::filesystem::temp_directory_path();
 	tmp01 /= "model_01.vtu";
@@ -324,6 +330,9 @@ TEST(parsePamCrash,FEModel_test) {
 	// check joint
 	EXPECT_EQ(Joint::JointType::JOINT_SPHERICAL, m.get<Joint>( m.getJoints().listId()[0])->getJointType());
 	EXPECT_EQ(Joint::JointType::JOINT_REVOLUTE, m.get<Joint>( m.getJoints().listId()[1])->getJointType());
+	// check parameters
+	std::vector<double> values=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("MATER",101)))->get("Density");
+	EXPECT_EQ(7.85e-006, values[0] );
 
 }
 
