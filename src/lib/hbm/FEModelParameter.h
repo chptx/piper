@@ -6,7 +6,7 @@
 #include "IdGenerator.h"
 
 #include <string>
-
+#include <set>
 
 
 namespace piper {
@@ -25,8 +25,10 @@ namespace piper {
 			FEModelParameter( const Id& id): MeshComponent< map_parameter>( id) {};
 			void setValue( const std::string& valuename, const std::vector<double>& value); 
 			std::vector<double> get( const std::string& valuename) const; 
+			std::set<std::string> getListParameterNames() const;
+			void serializeXml(tinyxml2::XMLElement* element) const; 
+			void parseXml(tinyxml2::XMLElement* element);
 			// ------------- interface --------------
-			//virtual void print() const;
 			virtual void convId( std::map<Id,Id>& map_id) {};
 			void read(IReader* reader, FEModel* mesh) {};
 			virtual void add(FEModel* mesh) {};

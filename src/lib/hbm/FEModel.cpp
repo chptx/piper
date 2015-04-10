@@ -546,7 +546,6 @@ namespace piper {
 			tinyxml2::XMLElement* xmlPiper = model.FirstChildElement("piper");
 
 			tinyxml2::XMLElement* element;
-			element = model.NewElement("GroupNode");
 			// group nodes
 			for (ContGroupNodes::const_iterator it=m_gnodes.begin(); it!=m_gnodes.end(); ++it) {
 				element = model.NewElement("GroupNode");
@@ -578,6 +577,12 @@ namespace piper {
 				xmlPiper->InsertEndChild(element);
 			}
 
+			// parameters
+			for (FEModelParameters::const_iterator it=m_parameters.begin(); it!=m_parameters.end(); ++it) {
+				element = model.NewElement("ModelParameters");
+				m_parameters.curDef( it)->serializeXml( element);
+				xmlPiper->InsertEndChild(element);
+			}
 			// id conversion node
 			element = model.NewElement("conversionIdNode");
 			Node::serializeIdXml( element);
@@ -597,6 +602,10 @@ namespace piper {
 			// id conversion group
 			element = model.NewElement("conversionIdGroup");
 			GroupGroups::serializeIdXml( element);
+			xmlPiper->InsertEndChild(element);
+			// id parameters
+			element = model.NewElement("conversionIdParameters");
+			FEModelParameter::serializeIdXml( element);
 			xmlPiper->InsertEndChild(element);
 			//
 			model.SaveFile(filemetadata.c_str());
@@ -663,6 +672,14 @@ namespace piper {
 				m_ggroup.setEntity( g);
 				element = element->NextSiblingElement("GroupGroups");
 			}
+			//parameters
+			element = model.FirstChildElement("piper")->FirstChildElement("ModelParameters");
+			while(element!=nullptr) {
+				FEModelParameter* p = new FEModelParameter();
+				p->parseXml(element);
+				m_parameters.setEntity( p);
+				element = element->NextSiblingElement("ModelParameters");
+			}
 			// id conversion node
 			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdNode");
 			if(element!=nullptr)
@@ -688,6 +705,10 @@ namespace piper {
 			if(element!=nullptr)
 				GroupGroups::parseIdXml( element);
 
+			// id conversion parameters
+			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdParameters");
+			if(element!=nullptr)
+				FEModelParameter::parseIdXml( element);
 		}
 
 		template< >
