@@ -642,6 +642,7 @@ namespace piper {
 				bool isRequestedkeyword( std::string& testline);
 			};
 
+            class Parser: public Term {
 			public:
 
 

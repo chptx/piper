@@ -73,8 +73,9 @@ void Context::newModel(const QList<QUrl>& rulesAndSourceModelFile)
         sourceModelFile = rulesAndSourceModelFile[0].toLocalFile().toStdString();
     }
 
+    Context::log() << START << "New model | rules: " << QString::fromStdString(rulesFile) << " | source: " << QString::fromStdString(sourceModelFile) << lendl;
 
-    newModel(rulesFile, sourceModelFile);
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&)) &HumanBodyModel::setSource, rulesFile , sourceModelFile ) );
 
 //    // guess from extension in which format the sourceModel is
 //    QFileInfo sourceModelInfo(rulesAndModelFile.toString());
