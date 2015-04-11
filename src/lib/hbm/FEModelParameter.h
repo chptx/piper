@@ -1,6 +1,16 @@
 #ifndef FEMODELPARAMETER_H
 #define FEMODELPARAMETER_H
 
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
+
 #include "MeshComponent.h"
 #include "MeshComponentContainer.h"
 #include "IdGenerator.h"
@@ -19,7 +29,7 @@ namespace piper {
 		*
 		* @author Erwan Jolivet @date 2015
 		*/
-		class FEModelParameter: public MeshComponent< map_parameter>, public IdGenerator<FEModelParameter> {
+		class HBM_EXPORT FEModelParameter: public MeshComponent< map_parameter>, public IdGenerator<FEModelParameter> {
 		public:
 			FEModelParameter(): MeshComponent< map_parameter>() {};
 			FEModelParameter( const Id& id): MeshComponent< map_parameter>( id) {};

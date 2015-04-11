@@ -844,7 +844,7 @@ namespace piper {
 				Id idstart= start[start.size()-1]->get<Id>(0);
 				Id idend= end[end.size()-1]->get<Id>(0);
 				Var<Id>* curvar = new Var<Id>( VarBase::TypeVar::UIpos);
-				for(size_t n=idstart; n<=idend; n++) {
+				for(Id n=idstart; n<=idend; n++) {
 					curvar->setValue( n);
 				}
 				p->localvar.setVar( m_var, curvar);
