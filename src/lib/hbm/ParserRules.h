@@ -1,7 +1,18 @@
 #ifndef PARSERRULES__H
 #define PARSERRULES__H
 
-#include "hbm/IMeshComponent.h"
+
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
+
+#include "IMeshComponent.h"
 #include "Metadata.h"
 
 #include <string>
@@ -669,12 +680,12 @@ namespace piper {
 				bool isRequestedkeyword( std::string& testline);
 			};
 
-			class Parser: public Term {
+            class Parser: public Term {
 			public:
 
 
 				Parser() {};
-				Parser(const std::string file);
+		HBM_EXPORT		Parser(const std::string file);
 				Parser(const std::string file, parser::ActionType type);
 				~Parser();
 				std::vector<std::string> parsefile(  FEModel* femodel, const std::string filename, OPTION option);

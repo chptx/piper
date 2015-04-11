@@ -1,4 +1,5 @@
 #include <iterator>
+#include "IdGenerator.h"
 
 namespace piper {
 	namespace hbm {

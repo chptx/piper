@@ -1,6 +1,7 @@
 #include "XMLValidationProcess.h"
 
 #include <QCoreApplication>
+#include <QDebug>
 
 namespace piper {
 

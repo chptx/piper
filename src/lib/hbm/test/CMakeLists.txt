@@ -20,11 +20,29 @@ endif()
 add_executable(test_hbm ${SOURCE_FILES})
 target_link_libraries(test_hbm hbm gtest_main)
 
-add_test(NAME test_hbm WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_hbm)
-
+if(MSVC)
+foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
+    add_test(NAME test_hbm_${CONFIGURATION} WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_hbm CONFIGURATIONS ${CONFIGURATION})
+endforeach()
+else()
+    add_test(NAME test_hbm WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_hbm)
+endif()
+    
+#setting MSVC project properties for Environment variable (to ease setting project debugging environment)
 IF(MSVC)
+    SET(USERFILE_ENVIRONMENT "${PYTHONLIB_DIR};${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_EXTLIBS_LIB_DIR};${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${_qt5Core_install_prefix}/qml/QtQuick.2;${_qt5Core_install_prefix}/plugins/platforms;${_qt5Core_install_prefix}/qml/QtQuick;${_qt5Core_install_prefix}/qml/Qt;")
+	SET(USERFILE_WORKINGDIR "${CMAKE_CURRENT_SOURCE_DIR}")
+    # Configure the template file
+    SET(USER_FILE test_hbm.vcxproj.user)
+    SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
+    CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
+ENDIF(MSVC)
+
+IF(WIN32)
 	  set (NEWPATH $ENV{PATH})
 	  STRING(REPLACE ";" "\\;" NEWPATH "${NEWPATH}")
-	  set (NEWPATH "${Boost_LIBRARY_DIRS}\;${NEWPATH}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
-	  set_tests_properties(test_hbm PROPERTIES ENVIRONMENT  "PATH=${NEWPATH}")
-ENDIF(MSVC)
+      foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
+        set (NEWPATH "${tinyxml2_BINARY_DIR}/${CONFIGURATION}/\;${hbm_BINARY_DIR}/${CONFIGURATION}/\;${piper-common_BINARY_DIR}/${CONFIGURATION}/\;${Boost_LIBRARY_DIRS}\;${NEWPATH}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
+        set_tests_properties(test_hbm_${CONFIGURATION} PROPERTIES ENVIRONMENT  "PATH=${NEWPATH}")
+      endforeach()
+ENDIF(WIN32)

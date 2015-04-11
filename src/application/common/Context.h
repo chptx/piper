@@ -1,6 +1,16 @@
 #ifndef PIPER_CONTEXT_H
 #define PIPER_CONTEXT_H
 
+#ifdef WIN32
+#	ifdef pipercommon_EXPORTS
+#		define PIPERCOMMON_EXPORT __declspec( dllexport )
+#	else
+#		define PIPERCOMMON_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define PIPERCOMMON_EXPORT
+#endif
+
 #include <QObject>
 #include <QList>
 #include <QUrl>
@@ -13,11 +23,11 @@
 
 namespace piper {
 
-/** @brief Context of the application
+/** Context of the application
  *
  * @author Thomas Lemaire @date 2014
  */
-class Context : public QObject
+class PIPERCOMMON_EXPORT Context : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(bool isBusy READ isBusy NOTIFY isBusyChanged)
@@ -37,6 +47,10 @@ public:
 
     hbm::HumanBodyModel& model();
 
+    void newModel(std::string const& rulesFile, std::string const& sourceModelFile);
+    void openModel(std::string const& modelFile);
+    void saveModel(std::string const& modelFile);
+
     QString const& logMessage() const {return m_logMessage;}
 
     /** Return the logging stream of the application.
@@ -53,9 +67,9 @@ public:
     static QTextStream& log() {return instance().logStream();}
 
 public slots:
-    void newModel(const QList<QUrl>& rulesAndModelFile);
-    void openModel(const QUrl& modelFile);
-    void saveModel(const QUrl& modelFile);
+    void newModel(const QList<QUrl>& rulesAndSourceModelFile);
+    void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
+    void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
     void exportModel(const QUrl& modelDirectory);
 
     void clearLog();
@@ -70,7 +84,7 @@ private:
     // singleton design pattern
     Context();
     Context(Context const&) { }
-    Context& operator=(Context const&) { }
+//    Context& operator=(Context const&) { } //must return a value
 
     QFutureWatcher<void> m_modelOperationWatcher;
 

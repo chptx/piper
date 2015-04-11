@@ -2,6 +2,16 @@
 #define MATHHELPER__H
 
 #include "NodeCoord.h"
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
+
 
 
 #include <math.h>
@@ -12,7 +22,7 @@ namespace piper {
 		/*!< array of 9 double for orientation in row-major format*/
 		typedef std::array < double     , 9         > Orient;
 
-		class Quaternion {
+		class HBM_EXPORT Quaternion {
 		public:
 			Quaternion(): w(0.0), x(0.0), y(0.0), z(0.0) {}
 			Quaternion( double w, double x, double y, double z): w(w), x(x), y(y), z(z) {}
@@ -51,11 +61,11 @@ namespace piper {
 
 		};
 
-		void Quaternion_from_matrotation( Quaternion& q, Orient& rot);
-		void Quaternion_to_matrotation( const Quaternion& q, Orient& rot);
+		HBM_EXPORT void Quaternion_from_matrotation( Quaternion& q, Orient& rot);
+		HBM_EXPORT void Quaternion_to_matrotation( const Quaternion& q, Orient& rot);
 
 
-		class Vector {
+		class HBM_EXPORT Vector {
 		public:
 			Vector() {}
 			Vector(double vx, double vy, double vz): vx(vx), vy(vy), vz(vz) {} 

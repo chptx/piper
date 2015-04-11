@@ -346,11 +346,13 @@ namespace piper {
 		template<>
 		const Node* FEModel::get<Node>( const Id& id) const{
 			return m_nodes.getEntity( id);
-		}
-		Node const& FEModel::getNode(const Id& id) const {
-			return *m_nodes.getEntity(id);
-		}
-
+        }
+        Node const& FEModel::getNode(const Id& id) const {
+            return *m_nodes.getEntity(id);
+        }
+        Node& FEModel::getNode(const Id& id){
+            return *m_nodes.getEntity(id);
+        }
 
 		template< >
 		Element1D* FEModel::get<Element1D>( const Id& id) {

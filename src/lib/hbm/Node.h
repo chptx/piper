@@ -2,6 +2,15 @@
 #define NODE__H
 #include <iostream>
 
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
 
 #include "MeshComponent.h"
 #include "NodeCoord.h"
@@ -39,13 +48,13 @@ namespace piper {
 			void read(IReader* reader, FEModel* mesh);
 			virtual void add(FEModel* mesh);
 			// ------------- utlities --------------
-			double& getCoordX();
-			double& getCoordY();
-			double& getCoordZ();
-			const double& getCoordX() const;
-			const double& getCoordY() const;
-			const double& getCoordZ() const;
-			void setCoord(double& x, double& y, double& z);
+			HBM_EXPORT double& getCoordX();
+			HBM_EXPORT double& getCoordY();
+			HBM_EXPORT double& getCoordZ();
+			HBM_EXPORT const double& getCoordX() const;
+			HBM_EXPORT const double& getCoordY() const;
+			HBM_EXPORT const double& getCoordZ() const;
+			HBM_EXPORT void setCoord(double& x, double& y, double& z);
 			//Nodecoord& getCoord() {return MeshComponent<Nodecoord>::get();};
 			//const Nodecoord& getCoord() const {return MeshComponent<Nodecoord>::get();};
 			void setCoord( const Nodecoord& def) {MeshComponent<Nodecoord>::set( def);};

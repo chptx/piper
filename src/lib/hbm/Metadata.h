@@ -1,6 +1,16 @@
 #ifndef PIPER_HBM_METADATA_H
 #define PIPER_HBM_METADATA_H
 
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
+
 #include <string>
 #include <map>
 
@@ -18,7 +28,7 @@ namespace hbm {
  *
  * @author Thomas Lemaire @date 2015
  */
-class Metadata {
+class HBM_EXPORT Metadata {
 public:
 
     typedef std::map<std::string, Landmark> LandmarkCont; ///< Container type for landmarks
@@ -69,7 +79,7 @@ public:
     //getControlPoint  //TODO
 
     EntityCont const& entities() {return m_entities;}
-	Entity const& entity( const std::string& entityname);
+    Entity const& entity( const std::string& entityname) const;
 	bool hasEntity( const std::string& entityname) const;
     bool addEntity(Entity const& entity);
 

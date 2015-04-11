@@ -1,10 +1,12 @@
 project(hbm)
 
 find_package(Boost COMPONENTS system filesystem REQUIRED)
-if(Boost_FOUND)
 include_directories(${Boost_INCLUDE_DIR})
+if(MSVC)
+    if(Boost_FOUND)
+        link_directories(${Boost_LIBRARY_DIRS} ${Boost_LIBRARY_DIR}) #somehow compulsory on windows VS to link with hbm
+    endif()
 endif()
-
 
 set(HEADER_FILES
     Landmark.h
@@ -15,6 +17,7 @@ set(HEADER_FILES
 	Contact.h
 	Element.h
 	Factory.h
+    Factory.inl
     FEModel.h
     FEModel.inl
 	Group.h
@@ -67,13 +70,46 @@ set(SOURCE_FILES
 	Frame.cpp
 	Joint.cpp
 	FEModelParameter.cpp
+	IdGenerator.cpp
 )
 
-add_library(hbm ${HEADER_FILES} ${SOURCE_FILES})
+set(SWIG_FILES
+    hbm.i
+)
 
+add_library(hbm SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
 target_link_libraries(hbm tinyxml2 ${Boost_LIBRARIES})
+if(WIN32)
+	install(TARGETS hbm LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
+else()
+	install(TARGETS hbm LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib)
+endif()
+install(FILES ${HEADER_FILES} DESTINATION include/piper/hbm)
 
-install(TARGETS hbm LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
+find_package(SWIG)
+find_package(PythonLibs)
+if(SWIG_FOUND AND PYTHONLIBS_FOUND)
+    message(STATUS "Add piper.hbm python package generation using SWIG")
+    include_directories(${PYTHON_INCLUDE_PATH})
+    include(${SWIG_USE_FILE})
+
+    set_source_files_properties(hbm.i PROPERTIES CPLUSPLUS ON)
+    set_source_files_properties(hbm.i PROPERTIES SWIG_FLAGS "-includeall")
+    swig_add_module(hbm python hbm.i)
+    swig_link_libraries(hbm ${PYTHON_LIBRARIES} hbm)
+    set_target_properties(${SWIG_MODULE_hbm_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
+    install(TARGETS ${SWIG_MODULE_hbm_REAL_NAME} DESTINATION lib/python/dist-packages/piper)
+    if(MSVC)
+        install(FILES ${CMAKE_SWIG_OUTDIR}/hbm.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
+    else(MSVC)
+        install(FILES ${CMAKE_SWIG_OUTDIR}/hbm.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
+    endif(MSVC)
+    IF(UNIX)
+        set_target_properties(${SWIG_MODULE_hbm_REAL_NAME} PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")
+        set_target_properties(${SWIG_MODULE_hbm_REAL_NAME} PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
+    ENDIF(UNIX)
+
+endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
 
 add_subdirectory(test)
 

@@ -1,6 +1,16 @@
 #ifndef PIPER_HBM_ENTITY_H
 #define PIPER_HBM_ENTITY_H
 
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
+
 #include <string>
 #include <set>
 
@@ -17,10 +27,10 @@ namespace hbm {
  *
  * @author Thomas Lemaire @date 2015
  */
-class Entity {
+class HBM_EXPORT Entity {
 public:
 
-	Entity(){};
+    Entity();
     Entity(std::string const& name);
     Entity(tinyxml2::XMLElement* element);
 
