@@ -126,7 +126,7 @@ void Context::openModel(std::string const& modelFile)
 
 void Context::saveModel(std::string const& modelFile)
 {
-    m_modelFile=QString::fromStdString(modelFile);
+	m_modelFile=QUrl::fromLocalFile(QString::fromStdString(modelFile));
     modelFileChanged();
     Context::log() << START << "Save model: " << m_modelFile.path() << lendl;
     // TODO: save the model does not change the model, this we do emit modelChanged

@@ -160,7 +160,7 @@ ApplicationWindow {
             if (context.modelFile.toString()==="")
                 saveAsAction.trigger()
             else
-                context.saveModel(context.modelFile)
+                context.saveModel(context.modelFile.toString())
         }
     }
 
