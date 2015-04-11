@@ -392,7 +392,6 @@ TEST(updateNodecoord_PamCrash,FEModel_test) {
 	p->setTypeAction( parser::ActionType::PARSE);
 	mcheck.parse( p, modelfileupdated, true);
 	//
-	std::cout << mcheck.get<Node>( id)->getCoordX() << std::endl;
 	Id idcheck= Node::getIdfromIdFormat( IdFormat("NODE",7020563)) ;
 	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( idcheck)->getCoordX() - 10.0));
 	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( idcheck)->getCoordY() - 20.0));
@@ -429,4 +428,99 @@ TEST(updateNodecoord_LSDyna_Separator,FEModel_test) {
 	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( idcheck)->getCoordY() - 20.0));
 	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( idcheck)->getCoordZ() - 30.0));
 
+}
+
+
+
+TEST(updateParameterValue_LSDyna_Fixed,FEModel_test) {
+	// parse
+	std::string modelfile="data/model_01.dyn";
+	std::string  rulefile = "data/Parsingrules_LSDyna_Fixed.xml";
+	piper::hbm::FEModel m;
+	piper::hbm::parser::Parser* p = new piper::hbm::parser::Parser( rulefile);
+	m.parse( p, modelfile, true);
+	Id id= FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)) ;
+	// modify one coordinate
+	std::vector<double> newValue1;
+	newValue1.push_back( 10.0);
+	std::vector<double> newValue2;
+	newValue2.push_back( 20.0);
+	m.get<FEModelParameter>( id)->setValue("Density",newValue1);
+	m.get<FEModelParameter>( id)->setValue("YoungModulus",newValue2);
+	// update model
+	boost::filesystem::path updatefiles = boost::filesystem::temp_directory_path();
+	p->setTypeAction( parser::ActionType::UPDATE);
+	m.update( p, modelfile, updatefiles.string());
+	// reload to check
+	m.clear();
+	piper::hbm::FEModel mcheck;
+	std::string modelfileupdated = updatefiles.string() + "/model_01.dyn";
+	p->setTypeAction( parser::ActionType::PARSE);
+	mcheck.parse( p, modelfileupdated, true);
+	//
+	Id idcheck= FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)) ;
+	EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("Density")[0] - newValue1[0]));
+	EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("YoungModulus")[0] - newValue2[0]));
+}
+
+TEST(updateParameterValue_PamCrash,FEModel_test) {
+	// parse
+	std::string modelfile="data/model_01.pc";
+	std::string  rulefile = "data/Parsingrules_PamCrash.xml";
+	piper::hbm::FEModel m;
+	piper::hbm::parser::Parser* p = new piper::hbm::parser::Parser( rulefile);
+	m.parse( p, modelfile, true);
+	Id id= FEModelParameter::getIdfromIdFormat( IdFormat("MATER",101)) ;
+	// modify one coordinate
+	std::vector<double> newValue1;
+	newValue1.push_back( 10.0);
+	std::vector<double> newValue2;
+	newValue2.push_back( 20.0);
+	m.get<FEModelParameter>( id)->setValue("Density",newValue1);
+	m.get<FEModelParameter>( id)->setValue("ModuleG",newValue2);
+	// update model
+	boost::filesystem::path updatefiles = boost::filesystem::temp_directory_path();
+	p->setTypeAction( parser::ActionType::UPDATE);
+	m.update( p, modelfile, updatefiles.string());
+	// reload to check
+	m.clear();
+	piper::hbm::FEModel mcheck;
+	std::string modelfileupdated = updatefiles.string() + "/model_01.pc";
+	p->setTypeAction( parser::ActionType::PARSE);
+	mcheck.parse( p, modelfileupdated, true);
+	//
+	Id idcheck= FEModelParameter::getIdfromIdFormat( IdFormat("MATER",101)) ;
+	EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("Density")[0] - newValue1[0]));
+	EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("ModuleG")[0] - newValue2[0]));
+}
+
+TEST(updateParameterValue_LSDyna_Separator,FEModel_test) {
+	// parse
+	std::string modelfile="data/model_01_separator.dyn";
+	std::string  rulefile = "data/Parsingrules_LSDyna_Separator.xml";
+	piper::hbm::FEModel m;
+	piper::hbm::parser::Parser* p = new piper::hbm::parser::Parser( rulefile);
+	m.parse( p, modelfile, true);
+	Id id= FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)) ;
+	// modify one coordinate
+	std::vector<double> newValue1;
+	newValue1.push_back( 10.0);
+	std::vector<double> newValue2;
+	newValue2.push_back( 10.0);
+	m.get<FEModelParameter>( id)->setValue("Density",newValue1);
+	m.get<FEModelParameter>( id)->setValue("YoungModulus",newValue2);
+	// update model
+	boost::filesystem::path updatefiles = boost::filesystem::temp_directory_path();
+	p->setTypeAction( parser::ActionType::UPDATE);
+	m.update( p, modelfile, updatefiles.string());
+	// reload to check
+	m.clear();
+	piper::hbm::FEModel mcheck;
+	std::string modelfileupdated = updatefiles.string() + "/model_01_separator.dyn";
+	p->setTypeAction( parser::ActionType::PARSE);
+	mcheck.parse( p, modelfileupdated, true);
+	//
+	Id idcheck= FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)) ;
+	EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("Density")[0] - newValue1[0]));
+	EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("YoungModulus")[0] - newValue2[0]));
 }
