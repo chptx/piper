@@ -1,6 +1,7 @@
 project(piper-common)
-
-find_package(PythonLibs REQUIRED)
+IF(NOT PYTHONLIBS_FOUND)
+    find_package(PythonLibs REQUIRED)
+endif()
 include_directories(${PYTHON_INCLUDE_PATH})
 
 set(HEADER_FILES
@@ -24,6 +25,7 @@ set(SWIG_FILES
 add_library(pipercommon SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
 target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Concurrent  hbm)
 
+
 if(WIN32)
 	install(TARGETS pipercommon LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
 elseif(UNIX)
@@ -37,7 +39,6 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper.common python package generation using SWIG")
     include_directories(${PYTHON_INCLUDE_PATH})
     include(${SWIG_USE_FILE})
-
     set_source_files_properties(common.i PROPERTIES CPLUSPLUS ON)
     set_source_files_properties(common.i PROPERTIES SWIG_FLAGS "-includeall")
     swig_add_module(common python common.i)
