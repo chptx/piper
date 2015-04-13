@@ -701,6 +701,28 @@ namespace piper {
 					keywordlist.insert(meshcomp[MESHCOMP::componentFrame].begin(), meshcomp[MESHCOMP::componentFrame].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentJoint].begin(), meshcomp[MESHCOMP::componentJoint].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentModelParameter].begin(), meshcomp[MESHCOMP::componentModelParameter].end()); 
+					// remove kw already parse in mesh_only
+					keywordcont tmp;
+					set_difference( keywordlist.begin(), keywordlist.end(), 
+						meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end(), inserter( tmp, tmp.begin()));
+					keywordlist.clear();
+					keywordlist=tmp;
+					tmp.clear();
+					set_difference( keywordlist.begin(), keywordlist.end(), 
+						meshcomp[MESHCOMP::componentElement1D].begin(), meshcomp[MESHCOMP::componentElement1D].end(), inserter( tmp, tmp.begin()));
+					keywordlist.clear();
+					keywordlist=tmp;
+					tmp.clear();
+					set_difference( keywordlist.begin(), keywordlist.end(), 
+						meshcomp[MESHCOMP::componentElement2D].begin(), meshcomp[MESHCOMP::componentElement2D].end(), inserter( tmp, tmp.begin()));
+					keywordlist.clear();
+					keywordlist=tmp;
+					tmp.clear();
+					set_difference( keywordlist.begin(), keywordlist.end(), 
+						meshcomp[MESHCOMP::componentElement3D].begin(), meshcomp[MESHCOMP::componentElement3D].end(), inserter( tmp, tmp.begin()));
+					keywordlist.clear();
+					keywordlist=tmp;
+					tmp.clear();
 				}
 
 				//check if rules exist for all keywords to parse
@@ -1113,10 +1135,12 @@ namespace piper {
 
 			void Method::eval( ParserInfo* p) {
 				p->curobjmethod.clear();
-				p->curobjmethod.method_name = m_methodname;
-				p->curobjmethod.method_input = m_input;
-				p->curobjmethod.input_type = m_inputType;
-				applyObjectMethod( p);
+				if (p->actionType == ActionType::PARSE) {
+					p->curobjmethod.method_name = m_methodname;
+					p->curobjmethod.method_input = m_input;
+					p->curobjmethod.input_type = m_inputType;
+					applyObjectMethod( p);
+				}
 				p->curobjmethod.clear();
 				p->sourceId.clear();
 			}

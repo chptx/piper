@@ -598,12 +598,12 @@ namespace piper {
 				typedef std::map<std::string, MESHCOMP> Map_Comp_String;
 				static Map_Comp_String m_mapCompstr;
 				static Map_Comp_String create_mapCompstr(); 
-				typedef std::map<MESHCOMP, std::set< std::string>> MeshCompCont;
 				// parser action
 				ActionType actionType;
 				//rules
 				typedef std::map<std::string, Term*> KeywordParserCont;
 				typedef std::set<std::string> keywordcont;
+				typedef std::map<MESHCOMP, keywordcont> MeshCompCont;
 
 				//inc files
 				std::vector<std::string> incfiles;

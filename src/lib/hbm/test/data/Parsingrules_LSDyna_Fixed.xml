@@ -19,7 +19,7 @@
 		<componentGGroup>*SET_PART_LIST_TITLE</componentGGroup>
 		<componentJoint>*CONSTRAINED_JOINT_SPHERICAL_ID *CONSTRAINED_JOINT_REVOLUTE_ID</componentJoint>
 		<componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
-		<componentModelParameter>*MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE</componentModelParameter>
+		<componentModelParameter>*MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS</componentModelParameter>
 		<elementOrdering>
 			<penta>1 2 5 3 4 6</penta>
 		</elementOrdering>	
@@ -169,6 +169,10 @@
 					<parse format="UIpos" length="8" offset="16" repeat="4" separator="none"><variableAssign name="ElemDef"/></parse>
 				</parseRule>
 				<nextLine/>
+				<parseRule>	
+					<curLine/>		
+					<parse format="F" length="16" offset="0" repeat="4" separator="none"><variableAssign name="Thick"/></parse> 
+				</parseRule>
 				<nextLine/>
 			</body>
 		</doWhile>		
@@ -180,6 +184,13 @@
 			<setId><variable name="GroupId"/></setId>
 			<addInGroup><variable name="ElemId"/></addInGroup>		
 		</objectGroup> 
+		<objectParameter>
+			<setId><variable name="ElemId"/></setId>
+			<setValue>
+				<type>Thickness</type>
+				<value><variable name="Thick"/></value>
+			</setValue>
+		</objectParameter>
 	</rule>
 
 
