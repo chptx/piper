@@ -201,6 +201,11 @@ TEST(parse_dyna_separator,FEModel_test) {
 	// check parameters
 	std::vector<double> values=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)))->get("Density");
 	EXPECT_EQ(1.1e-006, values[0] );
+	std::vector<double> valuesThick=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*ELEMENT_SHELL_THICKNESS",7000410)))->get("Thickness");
+	EXPECT_EQ(0.674551, valuesThick[0] );
+	EXPECT_EQ(0.801332, valuesThick[1] );
+	EXPECT_EQ(0.716657, valuesThick[2] );
+	EXPECT_EQ(0.701641, valuesThick[3] );  
 
 	boost::filesystem::path tmp01 = boost::filesystem::temp_directory_path();
 	tmp01 /= "model_01.vtu";
@@ -259,7 +264,8 @@ TEST(parsePamCrash,FEModel_test) {
 	// check parameters
 	std::vector<double> values=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("MATER",101)))->get("Density");
 	EXPECT_EQ(7.85e-006, values[0] );
-
+	std::vector<double> valuesThick=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("PART",7000000)))->get("Thickness");
+	EXPECT_EQ(0.83, valuesThick[0] );
 }
 
 
@@ -398,7 +404,6 @@ TEST(updateParameterValue_LSDyna_Fixed,FEModel_test) {
 	for (int n=0;n<3; n++) {
 		EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idThickcheck)->get("Thickness")[n] - newValueThick[n]));
 	}
-
 }
 
 TEST(updateParameterValue_PamCrash,FEModel_test) {
@@ -408,14 +413,20 @@ TEST(updateParameterValue_PamCrash,FEModel_test) {
 	piper::hbm::FEModel m;
 	piper::hbm::parser::Parser* p = new piper::hbm::parser::Parser( rulefile);
 	m.parse( p, modelfile, true);
+	//modify parameter for material keyword
 	Id id= FEModelParameter::getIdfromIdFormat( IdFormat("MATER",101)) ;
-	// modify one coordinate
+	std::vector<double> tmpp=m.get<FEModelParameter>( id)->get("ModuleG");
 	std::vector<double> newValue1;
 	newValue1.push_back( 10.0);
 	std::vector<double> newValue2;
 	newValue2.push_back( 20.0);
 	m.get<FEModelParameter>( id)->setValue("Density",newValue1);
 	m.get<FEModelParameter>( id)->setValue("ModuleG",newValue2);
+	//modify parameter for shell thickness
+	Id idThick= FEModelParameter::getIdfromIdFormat( IdFormat("PART",7000000)) ;
+	std::vector<double> newValueThick;
+	newValueThick.push_back( 13.5);
+	m.get<FEModelParameter>( idThick)->setValue("Thickness",newValueThick);
 	// update model
 	boost::filesystem::path updatefiles = boost::filesystem::temp_directory_path();
 	p->setTypeAction( parser::ActionType::UPDATE);
@@ -428,8 +439,11 @@ TEST(updateParameterValue_PamCrash,FEModel_test) {
 	mcheck.parse( p, modelfileupdated, true);
 	//
 	Id idcheck= FEModelParameter::getIdfromIdFormat( IdFormat("MATER",101)) ;
+	std::vector<double> tmp=mcheck.get<FEModelParameter>( idcheck)->get("ModuleG");
 	EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("Density")[0] - newValue1[0]));
 	EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("ModuleG")[0] - newValue2[0]));
+	Id idThickcheck= FEModelParameter::getIdfromIdFormat( IdFormat("PART",7000000)) ;
+	EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idThickcheck)->get("Thickness")[0] - newValueThick[0]));
 }
 
 TEST(updateParameterValue_LSDyna_Separator,FEModel_test) {
@@ -439,14 +453,22 @@ TEST(updateParameterValue_LSDyna_Separator,FEModel_test) {
 	piper::hbm::FEModel m;
 	piper::hbm::parser::Parser* p = new piper::hbm::parser::Parser( rulefile);
 	m.parse( p, modelfile, true);
+	//modify parameter for material keyword
 	Id id= FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)) ;
-	// modify one coordinate
 	std::vector<double> newValue1;
 	newValue1.push_back( 10.0);
 	std::vector<double> newValue2;
-	newValue2.push_back( 10.0);
+	newValue2.push_back( 20.0);
 	m.get<FEModelParameter>( id)->setValue("Density",newValue1);
 	m.get<FEModelParameter>( id)->setValue("YoungModulus",newValue2);
+	//modify parameter for shell thickness
+	Id idThick= FEModelParameter::getIdfromIdFormat( IdFormat(IdFormat("*ELEMENT_SHELL_THICKNESS",7000410))) ;
+	std::vector<double> newValueThick;
+	newValueThick.push_back( 10.0);
+	newValueThick.push_back( 11.0);
+	newValueThick.push_back( 12.0);
+	newValueThick.push_back( 13.5);
+	m.get<FEModelParameter>( idThick)->setValue("Thickness",newValueThick);
 	// update model
 	boost::filesystem::path updatefiles = boost::filesystem::temp_directory_path();
 	p->setTypeAction( parser::ActionType::UPDATE);
@@ -461,4 +483,9 @@ TEST(updateParameterValue_LSDyna_Separator,FEModel_test) {
 	Id idcheck= FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)) ;
 	EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("Density")[0] - newValue1[0]));
 	EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("YoungModulus")[0] - newValue2[0]));
+	Id idThickcheck= FEModelParameter::getIdfromIdFormat( IdFormat(IdFormat("*ELEMENT_SHELL_THICKNESS",7000410))) ;
+	std::vector<double> vv=mcheck.get<FEModelParameter>( idThickcheck)->get("Thickness");
+	for (int n=0;n<3; n++) {
+		EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idThickcheck)->get("Thickness")[n] - newValueThick[n]));
+	}
 }

@@ -658,6 +658,7 @@ namespace piper {
 					void setNewVariable( const std::string& variable, const std::string& objectype, const std::string& objectmethod );
 					void setNewVariable( const std::string& variable, const std::string& objectype, const std::string& objectmethod,
 						const std::string& userinput);
+					bool isVariableDefined( const std::string& variable) const;
 					void getVariableUpdateInfo( const std::string& variable, std::string& objectype, std::string& objectmethod ) const;
 					bool hasUserInput( const std::string& variable) const;
 					const std::string& getUserInput( const std::string& variable) const;

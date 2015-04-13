@@ -15,12 +15,56 @@
 		<componentGNode>GROUP</componentGNode>
 		<componentJoint>KJOIN</componentJoint>
 		<componentFrame>FRAME</componentFrame>
-		<componentModelParameter>MATER</componentModelParameter>
+		<componentModelParameter>MATER PART</componentModelParameter>
 		<elementOrdering>
 			<penta>1 2 5 3 4 6</penta>
 		</elementOrdering>
 	</meshComponent>
 
+	
+	<rule keyword="PART">
+		<parseRule>	
+			<curLine/>		
+			<parse format="C" length="8" offset="16" repeat="1" separator="none"><variableAssign name="PartType"/></parse>
+		</parseRule>	
+		<doIf>
+			<condition>
+				<find value="SHELL"><variable name="PartType"/></find>
+			</condition>
+			<body>
+				<parseRule>	
+					<curLine/>		
+					<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="PartId"/></parse>
+				</parseRule>	
+				<nextLine/>
+				<nextLine/>
+				<nextLine/>
+				<nextLine/>
+				<parseRule>	
+					<curLine/>		
+					<parse format="F" length="10" offset="0" repeat="1" separator="none"><variableAssign name="ParamThick"/></parse>
+				</parseRule>
+				<nextLine/>
+				<objectParameter>
+					<setId><variable name="PartId"/></setId>
+					<setValue>
+						<type>Thickness</type>
+						<value><variable name="ParamThick"/></value>
+					</setValue>
+				</objectParameter>
+			</body>
+		</doIf>
+		<doIf>
+			<condition>
+				<notfind value="SHELL"><variable name="PartType"/></notfind>
+			</condition>
+			<body>
+				<nextLine/>
+			</body>
+		</doIf>		
+	</rule>
+	
+	
 	<rule keyword="INCLU"> 
 		<parseRule>	
 			<curLine/>		
