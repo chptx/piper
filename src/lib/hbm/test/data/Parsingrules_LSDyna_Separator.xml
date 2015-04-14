@@ -64,6 +64,24 @@
 	</association>
 	
 	
+	<parameter name="Density">
+		<parameterKeyword kw="*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE">
+			<id>7000014</id>
+		</parameterKeyword>
+		<parameterKeyword kw="*MAT_PLASTIC_KINEMATIC_TITLE">
+			<id>7000015</id>
+		</parameterKeyword>	
+	</parameter>
+
+	<parameter name="YoungModulus">
+		<parameterKeyword kw="*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE">
+			<id>7000014</id>
+		</parameterKeyword>
+		<parameterKeyword kw="*MAT_PLASTIC_KINEMATIC_TITLE">
+			<id>7000015</id>
+		</parameterKeyword>	
+	</parameter>
+	
 	
 	<rule keyword="*INCLUDE"> 
 		<nextLine/>

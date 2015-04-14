@@ -1240,20 +1240,28 @@ namespace piper {
 			void applyUpdateObjectMethod( ParserInfo* p) {
 				if (p->curobjtype == "Parameter") {	
 					if (p->curobjmethod.method_name == "setId") {
-						p->curobjidpiper = apply_setId<FEModelParameter>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
+						VId id;
+						if (apply_getId<FEModelParameter>( id, p->curobjmethod, p->localvar, p->femodel, p->curkw)) {
+							p->curobjidpiper.clear();
+							p->curobjidpiper= id;
+						}
+						else
+							p->curobjidpiper.clear();
+						//p->curobjidpiper = apply_getId<FEModelParameter>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
 					}
 					else if (p->curobjmethod.method_name == "setValue") {
-						vector<vector<VarBase*>> vloc = p->curobjmethod.getInput( p->localvar);
-						ParseParam pp=vloc[0].back()->getParam();
-						string paramname = vloc[1].back()->get<std::string>( 0);
-						stringstream ss;
-						vector<double> paramvalue=p->femodel->get<FEModelParameter>(  p->curobjidpiper.back())->get( paramname);
-						//
-						updateValueCoord(p->updateline[0], ss, paramvalue, pp);
-						p->updateline.clear();
-						p->updateline.push_back( std::string(ss.str()));
-						//copyline( *(p->outstream), tmp);
-
+						if (p->curobjidpiper.size()>0) {
+							vector<vector<VarBase*>> vloc = p->curobjmethod.getInput( p->localvar);
+							ParseParam pp=vloc[0].back()->getParam();
+							string paramname = vloc[1].back()->get<std::string>( 0);
+							stringstream ss;
+							vector<double> paramvalue=p->femodel->get<FEModelParameter>(  p->curobjidpiper.back())->get( paramname);
+							//
+							updateValueCoord(p->updateline[0], ss, paramvalue, pp);
+							p->updateline.clear();
+							p->updateline.push_back( std::string(ss.str()));
+							//copyline( *(p->outstream), tmp);
+						}
 					}
 				}
 

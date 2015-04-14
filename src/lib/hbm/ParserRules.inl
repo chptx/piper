@@ -116,6 +116,25 @@ namespace piper {
 
 
 			template<typename T>
+			bool apply_getId(VId& id, const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
+				std::vector<Id> vidpiper;
+				T* curobj=nullptr;
+				std::vector<VarBase*> loc = localvar.getVar( methodinfo.method_input[0]);
+
+				for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+					Id id;
+					std::vector<IdVendor> idv;
+					(*itv)->convertIdVendor( idv);
+					if (T::isRegisteredIdFormat( IdFormat(kw, idv[0]))) {
+						id = T::getIdfromIdFormat( IdFormat(kw, idv[0])) ;
+						if (!femodel->idExist<T>( id)) {	
+							id.push_back( id);
+						}
+					}
+				}
+			}
+
+			template<typename T>
 			std::vector<Id> apply_setId( const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
 				std::vector<Id> vidpiper;
 				T* curobj=nullptr;
@@ -134,10 +153,7 @@ namespace piper {
 					vidpiper.push_back( id);
 				}
 				return vidpiper;
-
 			}
-
-
 
 			template< typename PoliticMethod>
 			void applyMethod( const  std::vector<Id>& id, const ParserInfo::methodInfo& methodinfo, vectorVar& localvar, FEModel* femodel) { 

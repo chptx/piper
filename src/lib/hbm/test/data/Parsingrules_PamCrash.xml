@@ -21,6 +21,19 @@
 		</elementOrdering>
 	</meshComponent>
 
+	<parameter name="Density">
+		<parameterKeyword kw="MATER">
+			<id>101</id>
+		</parameterKeyword>
+	</parameter>
+
+	<parameter name="ModuleG">
+		<parameterKeyword kw="MATER">
+			<id>101</id>
+		</parameterKeyword>
+	</parameter>
+	
+	
 	
 	<rule keyword="PART">
 		<parseRule>	
