@@ -185,6 +185,8 @@ namespace piper {
 			}
 			// clean empty, some format produces empty with parsing rule (more easier to manage)
 			cleanEmptyGroups();
+			// keep only parameter required by user in parsing rule file
+			p->cleanParameter( this);
 
 		}
 

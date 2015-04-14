@@ -116,6 +116,7 @@ TEST(parse,FEModel_test) {
 	EXPECT_EQ(Joint::JointType::JOINT_SPHERICAL, m.get<Joint>( Joint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001)))->getJointType());
 	EXPECT_EQ(Joint::JointType::JOINT_REVOLUTE, m.get<Joint>( Joint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030)))->getJointType());
 	// check parameters
+	EXPECT_EQ(6, m.getNbParameters());
 	std::vector<double> values=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)))->get("Density");
 	EXPECT_EQ(1.1e-006, values[0] );
 	std::vector<double> valuesThick=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*ELEMENT_SHELL_THICKNESS",7000410)))->get("Thickness");

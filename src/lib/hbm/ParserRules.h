@@ -15,6 +15,7 @@
 #include "IMeshComponent.h"
 #include "Metadata.h"
 
+
 #include <string>
 #include <sstream>
 #include <fstream>
@@ -579,6 +580,15 @@ namespace piper {
 				Term* Clone() const {return new setValue(*this);};
 			};
 
+			class parameter: public Term {
+			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new parameter(*this);};
+			};
+
+
+
+
 			enum ActionType {PARSE, UPDATE};
 
 			class Association;
@@ -668,6 +678,9 @@ namespace piper {
 				typedef std::map<std::string, updateInfo> KeywordUpdateCont;
 				KeywordUpdateCont keywordrulesupdate;
 				updateInfo curupdateinfo;
+				// struture to store parameter context
+				typedef std::map<std::string, std::vector<IdFormat>> parameterContextCont;
+				parameterContextCont parametercontext;
 				//
 				FEModel* femodel;
 				std::set<std::string> sourceId;
@@ -686,7 +699,7 @@ namespace piper {
 
 
 				Parser() {};
-		HBM_EXPORT		Parser(const std::string file);
+				HBM_EXPORT		Parser(const std::string file);
 				Parser(const std::string file, parser::ActionType type);
 				~Parser();
 				std::vector<std::string> parsefile(  FEModel* femodel, const std::string filename, OPTION option);
@@ -696,6 +709,7 @@ namespace piper {
                 std::string getFormat() const {return p.myFormatinfo.format;};
                 void fillMetadata( FEModel* femodel, Metadata& metadata);
 				void setTypeAction( parser::ActionType type) {p.actionType=type;};
+				void cleanParameter( FEModel* femodel);
 
 			private:
 				std::string m_filename;

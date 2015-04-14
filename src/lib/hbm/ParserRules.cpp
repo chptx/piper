@@ -487,6 +487,10 @@ namespace piper {
 
 				//				
 				Factory<Term>::Register("association", new association) ;
+
+				// parameter
+				Factory<Term>::Register("parameter", new parameter) ;
+
 			}
 
 
@@ -1203,6 +1207,36 @@ namespace piper {
 				setupdateInfo( p);
 			}
 
+
+			void parameter::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				// fill context to keep this information 
+				string paramname = element->Attribute("name");
+				element = element->FirstChildElement("parameterKeyword");
+				vector<IdFormat> vidf;
+				while (element!=nullptr) {
+					string kw= element->Attribute("kw");
+					if (element->FirstChildElement("id")) {
+						VId vid;
+						parseIds(vid, element->FirstChildElement("id"));
+						for (VId::const_iterator it=vid.begin(); it!=vid.end(); ++it) {
+							IdFormat cur( kw, *it);
+							vidf.push_back( cur);
+						}
+					}
+					else if (element->FirstChildElement("name")) {
+						vector<string> namekw;
+						parseNames(namekw, element->FirstChildElement("name"));
+						for (vector<string>::const_iterator it=namekw.begin(); it!=namekw.end(); ++it) {
+							IdFormat cur( kw, *it);
+							vidf.push_back( cur);
+						}
+					}
+					element = element->NextSiblingElement("parameterKeyword");
+				}
+				p->parametercontext[paramname] = vidf;
+			}
+
+
 			void applyUpdateObjectMethod( ParserInfo* p) {
 				if (p->curobjtype == "Parameter") {	
 					if (p->curobjmethod.method_name == "setId") {
@@ -1739,6 +1773,51 @@ namespace piper {
 						(*it)->fillMetadata( metadata, femodel);
 				}
 			}
+
+
+			void Parser::cleanParameter( FEModel* femodel) {
+				//
+				std::map<std::string, VId> parameterRequired;
+				for(ParserInfo::parameterContextCont::const_iterator it=p.parametercontext.begin(); it!=p.parametercontext.end(); ++it) {
+					string paramname = it->first;
+					vector<IdFormat> vidf=it->second;
+					VId vid;
+					for (vector<IdFormat>::const_iterator itt=vidf.begin(); itt!=vidf.end(); ++itt) {
+						if (FEModelParameter::isRegisteredIdFormat( *itt))
+							vid.push_back( FEModelParameter::getIdfromIdFormat( *itt));
+					}
+					parameterRequired[paramname] = vid;
+				}
+				//
+				VId paramid=femodel->getParameters().listId();
+				VId idtodelete;
+				for (VId::const_iterator it=paramid.begin(); it!=paramid.end(); ++it) {
+					FEModelParameter* paramcur= femodel->get<FEModelParameter>( *it);
+					Id curid=*it;
+					set<string> paramnames = paramcur->getListParameterNames();
+					for (set<string>::const_iterator itt=paramnames.begin(); itt!=paramnames.end(); ++itt) {
+						string curname=*itt;
+						// check if this param is required for this id
+						if (parameterRequired.find( curname) != parameterRequired.end()) {
+							if ( std::find(parameterRequired[curname].begin(), parameterRequired[curname].end(), curid) ==  parameterRequired[curname].end()) {
+								// we delete this parameter for this id
+								paramcur->deleteParam( curname);
+							}
+						}
+					}
+					if (paramcur->size() == 0)
+						idtodelete.push_back( curid);
+				}
+				if (idtodelete.size() > 0)
+					for (VId::const_iterator it = idtodelete.begin(); it!=idtodelete.end(); ++it)
+						femodel->getParameters().delEntity( *it);
+			}
+
+
+
+
+
+
 
 		}
 	}

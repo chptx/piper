@@ -199,6 +199,13 @@ namespace piper {
 			// ------------- Utilities: Frames -------------
 			int getNbFrames() const {return m_frames.size();}
 			const Frames& getFrames() const {return m_frames;}
+			// ------------- Utilities: Parameters -------------
+			int getNbParameters() const {return m_parameters.size();}
+			const FEModelParameters& getParameters() const {return m_parameters;}
+			FEModelParameters& getParameters() {return m_parameters;}
+			void setParameters( const FEModelParameters& p) {
+				m_parameters.clear();
+				m_parameters=p;};
 			/*!
 			* \brief Get orientation of the frame identified by its id
 			* \param id, id of the frame

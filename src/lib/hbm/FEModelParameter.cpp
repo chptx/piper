@@ -13,6 +13,10 @@ namespace piper {
 			return m_def.at(valuename);
 		}
 
+		void FEModelParameter::deleteParam( const std::string& valuename) {
+			m_def.erase( valuename);
+		}
+
 		set<string> FEModelParameter::getListParameterNames() const {
 			std::set<std::string> names;
 			for (map_parameter::const_iterator it=m_def.begin(); it!=m_def.end(); ++it)
