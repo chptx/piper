@@ -1241,12 +1241,10 @@ namespace piper {
 				if (p->curobjtype == "Parameter") {	
 					if (p->curobjmethod.method_name == "setId") {
 						VId id;
-						if (apply_getId<FEModelParameter>( id, p->curobjmethod, p->localvar, p->femodel, p->curkw)) {
-							p->curobjidpiper.clear();
-							p->curobjidpiper= id;
-						}
-						else
-							p->curobjidpiper.clear();
+						apply_getId<FEModelParameter>( id, p->curobjmethod, p->localvar, p->femodel, p->curkw);
+						p->curobjidpiper.clear();
+						p->curobjidpiper= id;
+
 						//p->curobjidpiper = apply_getId<FEModelParameter>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
 					}
 					else if (p->curobjmethod.method_name == "setValue") {
@@ -1816,9 +1814,12 @@ namespace piper {
 					if (paramcur->size() == 0)
 						idtodelete.push_back( curid);
 				}
-				if (idtodelete.size() > 0)
-					for (VId::const_iterator it = idtodelete.begin(); it!=idtodelete.end(); ++it)
+				if (idtodelete.size() > 0) {
+					for (VId::const_iterator it = idtodelete.begin(); it!=idtodelete.end(); ++it) {
 						femodel->getParameters().delEntity( *it);
+						FEModelParameter::unregisteredId( *it);
+					}
+				}
 			}
 
 

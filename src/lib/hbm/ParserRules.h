@@ -767,7 +767,7 @@ namespace piper {
 			static bool searchId(Id& idpiper, const IdVendor& idvendor, const std::string& kwsource);
 
 			template<typename T>
-			static bool apply_getId( const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
+			static void apply_getId(VId& vid, const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
 
 			template<typename T>
 			static std::vector<Id> apply_setId( const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);

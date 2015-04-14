@@ -145,6 +145,7 @@ namespace piper {
 			}
 
 			static void unregisteredId( const std::vector<Id>& vid);
+			static void unregisteredId( const Id& vid);
 
 			static void serializeIdXml(tinyxml2::XMLElement* element);
 			static void parseIdXml(tinyxml2::XMLElement* element);

@@ -116,7 +116,7 @@ namespace piper {
 
 
 			template<typename T>
-			bool apply_getId(VId& id, const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
+			void apply_getId(VId& vid, const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
 				std::vector<Id> vidpiper;
 				T* curobj=nullptr;
 				std::vector<VarBase*> loc = localvar.getVar( methodinfo.method_input[0]);
@@ -128,7 +128,7 @@ namespace piper {
 					if (T::isRegisteredIdFormat( IdFormat(kw, idv[0]))) {
 						id = T::getIdfromIdFormat( IdFormat(kw, idv[0])) ;
 						if (!femodel->idExist<T>( id)) {	
-							id.push_back( id);
+							vid.push_back( id);
 						}
 					}
 				}
