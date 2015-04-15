@@ -12,7 +12,11 @@
 		<componentElement1D>BEAM SPRING</componentElement1D>
 		<componentElement2D>SHELL</componentElement2D>
 		<componentElement3D>SOLID</componentElement3D>
-		<componentGNode>GROUP</componentGNode>
+		<componentGNode></componentGNode>
+		<componentGElement1D></componentGElement1D>
+		<componentGElement2D></componentGElement2D>
+		<componentGElement3D></componentGElement3D>
+		<componentGGroup>GROUP</componentGGroup>
 		<componentJoint>KJOIN</componentJoint>
 		<componentFrame>FRAME</componentFrame>
 		<componentModelParameter>MATER PART</componentModelParameter>
@@ -363,8 +367,8 @@
 				<nextLine/>	
 				<objectFrame> 
 					<setId><variable name="FrameId"/></setId>
-					<setName><variable name="FrameName"/></setName>
 					<setType>node</setType>
+					<setName><variable name="FrameName"/></setName>
 					<setOrigin><variable name="FrameN1"/></setOrigin>
 					<setFirstDirection>X</setFirstDirection>
 					<setFirstAxis><variable name="FrameN2"/></setFirstAxis>
@@ -391,8 +395,8 @@
 				<nextLine/>	
 				<objectFrame> 
 					<setId><variable name="FrameId"/></setId>
-					<setName><variable name="FrameName"/></setName>
 					<setType>vector</setType>
+					<setName><variable name="FrameName"/></setName>
 					<setOrigin><variable name="FrameN1"/></setOrigin>
 					<setFirstDirection>X</setFirstDirection>
 					<setFirstAxis><variable name="FrameV1"/></setFirstAxis>
