@@ -42,7 +42,7 @@ namespace piper {
 		void IdGenerator<T>::unregisteredId( const Id& vid) {	
 			std::vector<Id> vvid;
 			vvid.push_back( vid);
-			IdGenerator<T>::unregisteredId( vid);
+			IdGenerator<T>::unregisteredId( vvid);
 
 		}
 

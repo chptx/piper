@@ -100,8 +100,8 @@ TEST(parse,FEModel_test) {
 	EXPECT_EQ(10, m.get<GroupNode>( GroupNode::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1)))->size());
 	EXPECT_EQ(3, m.getNbGroupElements1D());
 	EXPECT_EQ(1, m.get<GroupElements1D>( GroupElements1D::getIdfromIdFormat( IdFormat("*SET_BEAM_TITLE",10)))->size());
-	EXPECT_EQ(2, m.getNbGroupElements2D());
-	EXPECT_EQ(3, m.get<GroupElements2D>( GroupElements2D::getIdfromIdFormat( IdFormat("*SET_SHELL_LIST_TITLE",11)))->size());
+	EXPECT_EQ(3, m.getNbGroupElements2D());
+	EXPECT_EQ(2, m.get<GroupElements2D>( GroupElements2D::getIdfromIdFormat( IdFormat("*SET_SHELL_LIST_TITLE",11)))->size());
 	EXPECT_EQ(3, m.getNbGroupElements3D());
 	EXPECT_EQ(1, m.get<GroupElements3D>( GroupElements3D::getIdfromIdFormat( IdFormat("*SET_SOLID_TITLE",1)))->size());
 	EXPECT_EQ(3, m.getNbGroupGroups());

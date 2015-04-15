@@ -873,20 +873,21 @@ namespace piper {
 
 				void setAuto() {m_auto=true;}
 				bool isAuto() {return m_auto;}
-				void setId(const std::set<Id>& idf);
-				std::set<Id> getId() const {return m_id;};
+				void addId(const std::set<Id>& idf);
+				std::set<Id> getId() const {return entity_id;};
 				void setMeshComp( parser::ParserInfo::MESHCOMP comp) {meshcomp=comp;}
 				virtual void parseXml( tinyxml2::XMLElement* element)=0;
 				virtual void fillMetadata( Metadata& metadata, FEModel* femodel)=0;
-				std::map<IdFormat, Id> m_map_id;//map id vendor and id piper of declared association
+				//std::map<IdFormat, Id> m_map_id;//map id vendor and id piper of declared association
 
 				TYPE type;
+				std::vector<IdFormat> entity_idf;
 				std::string kw;
 				std::string name;
 				parser::ParserInfo::MESHCOMP meshcomp;
 			protected:
 				bool m_auto; //for auto association with a dictionnaire
-				std::set<Id> m_id; //declared id (id vendor)
+				std::set<Id> entity_id;
 			};
 
 			class AssociationEntity: public Association {

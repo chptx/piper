@@ -179,7 +179,11 @@ groupNode
 *SET_SHELL_LIST_TITLE
 group2D
         11        0.        0.        0.        0.
-   7000408   7000409   7000410
+   7000408   7000410
+*SET_SHELL_LIST_TITLE
+group2D
+       111        0.        0.        0.        0.
+   7000409
 *SET_SOLID_TITLE
 group3D
          1MECH      

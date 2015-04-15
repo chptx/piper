@@ -30,55 +30,69 @@
 	<association>
 		<!-- ENTITY -->
 		<entity name="Entity_1">
-			<keyword>*SET_BEAM_TITLE</keyword>
-			<id>10</id>
-		</entity>	
+			<keyword kw="*SET_BEAM_TITLE">
+				<id>10</id>
+			</keyword>
+		</entity>
 		<entity name="Entity_2">
-			<keyword>*SET_SHELL_LIST_TITLE</keyword>
-			<id>11</id>
+			<keyword kw="*SET_SHELL_LIST_TITLE">
+				<id>11 111</id>
+			</keyword>
 		</entity>
 		<entity name="Auto">
-			<keyword>*SET_PART_LIST_TITLE</keyword>
-		</entity>
+			<keyword kw="*SET_PART_LIST_TITLE">
+				<id>1 1999999</id>
+			</keyword>		</entity>
 		<!-- LANDMARK -->
 		<landmarks name="Landmark_1" type="point">
-			<keyword>*SET_NODE_LIST_TITLE</keyword>
-			<id>10001</id>
+			<keyword kw="*SET_NODE_LIST_TITLE">
+				<id>10001</id>
+			</keyword>
 		</landmarks>
 		<landmarks name="Landmark_2" type="sphere">
-			<keyword>*SET_NODE_LIST_TITLE</keyword>
-			<id>10002</id>
+			<keyword kw="*SET_NODE_LIST_TITLE">
+				<id>10002</id>
+			</keyword>
 		</landmarks>
 		<!-- JOINT -->
 		<joint name="Joint_1">
-			<keyword>*CONSTRAINED_JOINT_SPHERICAL_ID</keyword>
+			<keyword kw="*CONSTRAINED_JOINT_SPHERICAL_ID">
+				<id>5200001</id>
+			</keyword>
 			<entity_1>Entity_1</entity_1>
 			<entity_2>Entity_2</entity_2>		
 		</joint>
 		<joint name="Joint_2">
-			<keyword>*CONSTRAINED_JOINT_REVOLUTE_ID</keyword>
+			<keyword kw="*CONSTRAINED_JOINT_REVOLUTE_ID">
+				<id>1512030</id>
+			</keyword>
 			<entity_1>Entity_1</entity_1>
 			<entity_2>Entity_5_Auto</entity_2>		
 		</joint>
 	</association>
 	
 	<parameter name="Density">
-		<parameterKeyword kw="*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE">
+		<keyword kw="*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE">
 			<id>7000014</id>
-		</parameterKeyword>
-		<parameterKeyword kw="*MAT_PLASTIC_KINEMATIC_TITLE">
+		</keyword>
+		<keyword kw="*MAT_PLASTIC_KINEMATIC_TITLE">
 			<id>7000015</id>
-		</parameterKeyword>	
+		</keyword>	
 	</parameter>
 
 	<parameter name="YoungModulus">
-		<parameterKeyword kw="*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE">
+		<keyword kw="*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE">
 			<id>7000014</id>
-		</parameterKeyword>
-		<parameterKeyword kw="*MAT_PLASTIC_KINEMATIC_TITLE">
+		</keyword>
+		<keyword kw="*MAT_PLASTIC_KINEMATIC_TITLE">
 			<id>7000015</id>
-		</parameterKeyword>	
+		</keyword>	
 	</parameter>
+
+	<parameter name="Thickness">
+		
+	</parameter>
+
 
 	
 	<rule keyword="*INCLUDE"> 

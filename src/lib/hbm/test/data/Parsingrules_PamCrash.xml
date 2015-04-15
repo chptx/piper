@@ -22,18 +22,22 @@
 	</meshComponent>
 
 	<parameter name="Density">
-		<parameterKeyword kw="MATER">
+		<keyword kw="MATER">
 			<id>101</id>
-		</parameterKeyword>
+		</keyword>
 	</parameter>
 
 	<parameter name="ModuleG">
-		<parameterKeyword kw="MATER">
+		<keyword kw="MATER">
 			<id>101</id>
-		</parameterKeyword>
+		</keyword>
 	</parameter>
 	
-	
+	<parameter name="Thickness">
+		<keyword kw="PART">
+			<id>7000000</id>
+		</keyword>
+	</parameter>		
 	
 	<rule keyword="PART">
 		<parseRule>	

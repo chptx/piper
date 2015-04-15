@@ -127,7 +127,7 @@ namespace piper {
 					(*itv)->convertIdVendor( idv);
 					if (T::isRegisteredIdFormat( IdFormat(kw, idv[0]))) {
 						id = T::getIdfromIdFormat( IdFormat(kw, idv[0])) ;
-						if (!femodel->idExist<T>( id)) {	
+						if (femodel->idExist<T>( id)) {	
 							vid.push_back( id);
 						}
 					}
