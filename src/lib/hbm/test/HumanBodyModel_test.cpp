@@ -34,7 +34,7 @@ TEST(setSource, HumanBodyModel_test) {
 	HumanBodyModel hbm;
 	hbm.setSource("data/Parsingrules_LSDyna_Fixed.xml", "data/model_01.dyn");
 	EXPECT_EQ(32, hbm.fem().getNbNode());
-	EXPECT_EQ(5, hbm.metadata().entities().size());
+	EXPECT_EQ(4, hbm.metadata().entities().size());
 }
 
 TEST(new_model_parse, HumanBodyModel_test) {
@@ -43,7 +43,7 @@ TEST(new_model_parse, HumanBodyModel_test) {
 	HumanBodyModel hbm(ruleFile, sourceModelFile);
 	EXPECT_EQ(32, hbm.fem().getNbNode());
 	// entities
-	EXPECT_EQ(5, hbm.metadata().entities().size());
+	EXPECT_EQ(4, hbm.metadata().entities().size());
 	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").groupElement1D.size());
 	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").groupElement2D.size());
 	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").groupElement3D.size());
@@ -128,24 +128,4 @@ TEST(new_write_read, HumanBodyModel_test)
 	EXPECT_EQ(SizecontentGroupE3d, hbm2.fem().get<GroupElements3D>( GroupElements3D::getIdfromIdFormat( IdFormat("*SET_SOLID_TITLE",1)))->size());
 	EXPECT_EQ(nbGroupGroup, hbm2.fem().getNbGroupGroups());
 	EXPECT_EQ(SizecontentGroupG, hbm2.fem().get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size());
-
-	//std::cout << " nbNode : " << nbNode <<std::endl;
-	//std::cout << " coordX : " << coordX <<std::endl;
-	//std::cout << " coordY : " << coordY <<std::endl;
-	//std::cout << " coordZ : " << coordZ <<std::endl;
-	//std::cout << " nbElement1D : " << nbElement1D <<std::endl;
-	//std::cout << " nbElement2D : " << nbElement2D <<std::endl;
-	//std::cout << " nbElement3D : " << nbElement3D <<std::endl;
-	//std::cout << " nbGroupNode : " << nbGroupNode <<std::endl;
-	//std::cout << " SizecontentGroupNode1 : " << SizecontentGroupNode1 <<std::endl;
-	//std::cout << " SizecontentGroupNode2 : " << SizecontentGroupNode2 <<std::endl;
-	//std::cout << " nbGroupElement1D : " << nbGroupElement1D <<std::endl;
-	//std::cout << " SizecontentGroupE1d : " << SizecontentGroupE1d <<std::endl;
-	//std::cout << " nbGroupElement2D : " << nbGroupElement2D <<std::endl;
-	//std::cout << " SizecontentGroupE2d : " << SizecontentGroupE2d <<std::endl;
-	//std::cout << " nbGroupElement3D : " << nbGroupElement3D <<std::endl;
-	//std::cout << " SizecontentGroupE3d : " << SizecontentGroupE3d <<std::endl;
-	//std::cout << " nbGroupGroup : " << nbGroupGroup <<std::endl;
-	//std::cout << " SizecontentGroupG: " << SizecontentGroupG <<std::endl;
-
 }

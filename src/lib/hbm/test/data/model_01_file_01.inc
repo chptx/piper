@@ -41,7 +41,7 @@ PART  /  7000000SHELL    7000014
 NAMELX_BC_L_patella_2D
                     
                     
-        1.    2
+      0.83    2
 
 END_PART
 PART  /  7000005SOLID    7000015

@@ -26,6 +26,7 @@
 #include "IReader.h"
 #include "Frame.h"
 #include "Joint.h"
+#include "FEModelParameter.h"
 //#include "ParserRules.h"
 
 #include "InitRegistration.h"
@@ -91,6 +92,7 @@ namespace piper {
 			Elements1D m_elem1D;
 			Frames m_frames;
 			Joints m_joints;
+			FEModelParameters m_parameters;
 
 			// writer, reader
 			ModelWriter* modelwriter;
@@ -197,6 +199,13 @@ namespace piper {
 			// ------------- Utilities: Frames -------------
 			int getNbFrames() const {return m_frames.size();}
 			const Frames& getFrames() const {return m_frames;}
+			// ------------- Utilities: Parameters -------------
+			int getNbParameters() const {return m_parameters.size();}
+			const FEModelParameters& getParameters() const {return m_parameters;}
+			FEModelParameters& getParameters() {return m_parameters;}
+			void setParameters( const FEModelParameters& p) {
+				m_parameters.clear();
+				m_parameters=p;};
 			/*!
 			* \brief Get orientation of the frame identified by its id
 			* \param id, id of the frame
@@ -316,6 +325,7 @@ namespace piper {
 		template< >	HBM_EXPORT void FEModel::set<GroupElements2D>( GroupElements2D* gelem);
 		template< >	HBM_EXPORT void FEModel::set<GroupElements3D>( GroupElements3D* gelem);
 		template< >	HBM_EXPORT void FEModel::set<GroupGroups>( GroupGroups* gelem);
+		template< >	HBM_EXPORT void FEModel::set<FEModelParameter>( FEModelParameter* param);
 
 
         template< >	HBM_EXPORT Node* FEModel::get<Node>( const Id& id);		
@@ -329,6 +339,7 @@ namespace piper {
 		template< >	HBM_EXPORT GroupElements2D* FEModel::get<GroupElements2D>( const Id& id);
 		template< >	HBM_EXPORT GroupElements3D* FEModel::get<GroupElements3D>( const Id& id);
 		template< >	HBM_EXPORT GroupGroups* FEModel::get<GroupGroups>( const Id& id);
+		template< >	HBM_EXPORT FEModelParameter* FEModel::get<FEModelParameter>( const Id& id);
 
 		template< >	HBM_EXPORT const Node* FEModel::get<Node>( const Id& id) const;
 		template< >	HBM_EXPORT const Element1D* FEModel::get<Element1D>( const Id& id) const;;
@@ -341,6 +352,7 @@ namespace piper {
 		template< >	HBM_EXPORT const GroupElements2D* FEModel::get<GroupElements2D>( const Id& id) const;
 		template< >	HBM_EXPORT const GroupElements3D* FEModel::get<GroupElements3D>( const Id& id) const;
 		template< >	HBM_EXPORT const GroupGroups* FEModel::get<GroupGroups>( const Id& id) const;
+		template< >	HBM_EXPORT const FEModelParameter* FEModel::get<FEModelParameter>( const Id& id) const;
 
 		template< >	HBM_EXPORT bool FEModel::idExist<Node>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<Element1D>( const Id& id) const;
@@ -353,6 +365,7 @@ namespace piper {
 		template< >	HBM_EXPORT bool FEModel::idExist<GroupElements2D>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<GroupElements3D>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<GroupGroups>( const Id& id) const;
+		template< >	HBM_EXPORT bool FEModel::idExist<FEModelParameter>( const Id& id) const;
 
 		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupNode>( const FEModel::SId& id) const;
 		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements1D>( const FEModel::SId& id) const;
