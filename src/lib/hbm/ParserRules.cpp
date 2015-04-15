@@ -1211,29 +1211,36 @@ namespace piper {
 			void parameter::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 				// fill context to keep this information 
 				string paramname = element->Attribute("name");
-				element = element->FirstChildElement("keyword");
-				vector<IdFormat> vidf;
-				while (element!=nullptr) {
-					string kw= element->Attribute("kw");
-					if (element->FirstChildElement("id")) {
-						VId vid;
-						parseIds(vid, element->FirstChildElement("id"));
-						for (VId::const_iterator it=vid.begin(); it!=vid.end(); ++it) {
-							IdFormat cur( kw, *it);
-							vidf.push_back( cur);
+				if (element->FirstChildElement("keyword")) {
+					element = element->FirstChildElement("keyword");
+					vector<IdFormat> vidf;
+					while (element!=nullptr) {
+						string kw= element->Attribute("kw");
+						if (element->FirstChildElement("id")) {
+							VId vid;
+							parseIds(vid, element->FirstChildElement("id"));
+							for (VId::const_iterator it=vid.begin(); it!=vid.end(); ++it) {
+								IdFormat cur( kw, *it);
+								vidf.push_back( cur);
+							}
 						}
-					}
-					else if (element->FirstChildElement("name")) {
-						vector<string> namekw;
-						parseNames(namekw, element->FirstChildElement("name"));
-						for (vector<string>::const_iterator it=namekw.begin(); it!=namekw.end(); ++it) {
-							IdFormat cur( kw, *it);
-							vidf.push_back( cur);
+						else if (element->FirstChildElement("name")) {
+							vector<string> namekw;
+							parseNames(namekw, element->FirstChildElement("name"));
+							for (vector<string>::const_iterator it=namekw.begin(); it!=namekw.end(); ++it) {
+								IdFormat cur( kw, *it);
+								vidf.push_back( cur);
+							}
 						}
+						element = element->NextSiblingElement("keyword");
 					}
-					element = element->NextSiblingElement("keyword");
+					p->parametercontext[paramname] = vidf;
 				}
-				p->parametercontext[paramname] = vidf;
+				else {
+					set<string> entityname;
+					parseNames(entityname, element->FirstChildElement("entityass"));	
+					p->parameterentity[paramname] = entityname;
+				}
 			}
 
 

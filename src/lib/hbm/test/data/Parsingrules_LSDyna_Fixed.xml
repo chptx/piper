@@ -89,10 +89,6 @@
 		</keyword>	
 	</parameter>
 
-	<parameter name="Thickness">
-		
-	</parameter>
-
 
 	
 	<rule keyword="*INCLUDE"> 

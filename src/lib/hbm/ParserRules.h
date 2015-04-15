@@ -680,7 +680,10 @@ namespace piper {
 				updateInfo curupdateinfo;
 				// struture to store parameter context
 				typedef std::map<std::string, std::vector<IdFormat>> parameterContextCont;
-				parameterContextCont parametercontext;
+				parameterContextCont parametercontext; // restriction of parameter to keep in FEmodel based on kw
+				typedef std::map<std::string, std::set<std::string>> parameterEntityCont;
+				parameterEntityCont parameterentity;// restriction of parameter to keep in FEmodel based on kw
+
 				//
 				FEModel* femodel;
 				std::set<std::string> sourceId;
