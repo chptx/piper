@@ -109,7 +109,7 @@ void Context::newModel(std::string const& rulesFile, std::string const& sourceMo
 	Context::log() << START << "New model | rules: " << QString::fromStdString(rulesFile) << " | source: " << QString::fromStdString(sourceModelFile) << lendl;
 
 	// validity check of the parsing rules file
-	XMLValidationProcess xmllint(QString::fromStdString(rulesFile));
+	XMLValidationProcess xmllint(QString::fromStdString(rulesFile), "ParsingRules.dtd");
 
 	if (!xmllint.canBeStarted()) {
 		Context::log() << WARNING << "parser rule file validity cannot be started" << lendl;
