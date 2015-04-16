@@ -77,7 +77,6 @@ void Context::newModel(const QList<QUrl>& rulesAndSourceModelFile)
     Context::log() << START << "New model | rules: " << QString::fromStdString(rulesFile) << " | source: " << QString::fromStdString(sourceModelFile) << lendl;
 
 	// validity check of the parsing rules file
-	std::cout <<rulesFile<<std::endl;
     XMLValidationProcess xmllint(QString::fromStdString(rulesFile), "ParsingRules.dtd");
 
 	if (!xmllint.canBeStarted()) {
