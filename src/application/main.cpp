@@ -83,7 +83,7 @@ int main(int argc, char *argv[])
 
         // first call to instance() initialize the plugin
         if(0 == pluginLoader.instance())
-            qCritical() << "SofaQtQuickGUI plugin has not been found!";
+            qCritical() << "SofaQtQuickGUI plugin has not been found! "<<pluginLoader.errorString();
 
         QQmlApplicationEngine engine;
         engine.addImportPath("qrc:/");
