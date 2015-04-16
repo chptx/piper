@@ -624,7 +624,8 @@ namespace piper {
 				//container for rule keyword and list of keyword to parse
 				KeywordParserCont keywordrules;
 				keywordcont keywordlist;
-				bool defineKwList( );
+				void defineKwList( );
+				void checkKwList();
 				OPTION option;
 				void contextReset();
 				//

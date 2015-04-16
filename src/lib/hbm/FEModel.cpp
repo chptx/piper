@@ -135,12 +135,18 @@ namespace piper {
 
 		void FEModel::parseMesh( Metadata& metadata) {
 			// parse the mesh with rules
-			parser::Parser* p = new parser::Parser( metadata.rulePath());
-			parse( p, metadata.sourcePath(), true);
-			// fill metadata
-			std::string format=p->getFormat(); //TODO set in metadata but it is no longer a FE_FORMAT do it when switch to universal parser!!!
-			fillMetadata( p, metadata);
-			delete p;
+			try {
+				parser::Parser* p = new parser::Parser( metadata.rulePath());
+				parse( p, metadata.sourcePath(), true);
+				// fill metadata
+				std::string format=p->getFormat(); //TODO set in metadata but it is no longer a FE_FORMAT do it when switch to universal parser!!!
+				fillMetadata( p, metadata);
+				delete p;
+			}
+			catch(std::exception e) { 
+				std::cerr<<e.what();
+			}
+
 
 		}
 

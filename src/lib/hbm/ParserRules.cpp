@@ -490,7 +490,6 @@ namespace piper {
 
 				// parameter
 				Factory<Term>::Register("parameter", new parameter) ;
-
 			}
 
 
@@ -510,10 +509,9 @@ namespace piper {
 					cerr << "[FAILED] Parse model file: " << endl;
 					cerr << "Can not open model file: " << modelFilePath.string() << endl;
 				}
+				p.checkKwList();
 				p.stream=&file;
-				if (!p.defineKwList( ))
-					return p.incfiles;
-
+				p.defineKwList();
 
 				while (p.getnextkeyword()) {
 					if (p.curkw == "*ELEMENT_SHELL_THICKNESS")
@@ -533,6 +531,7 @@ namespace piper {
 					}
 					p.incfiles = incfiles;
 				}
+				file.close();
 				return p.incfiles;
 			}
 
@@ -557,12 +556,8 @@ namespace piper {
 				boost::filesystem::path targetFilePath(target);
 				ofstream foutfile(targetFilePath.string(), ios::out | ios::trunc);
 				p.outstream = &foutfile;
-
-				if (!p.defineKwList( )) {
-					p.stream->close();
-					foutfile.close();
-					return p.incfiles;
-				}
+				p.checkKwList();
+				p.defineKwList();
 
 				// add msg
 				if (msg.size() > 0) {
@@ -595,7 +590,7 @@ namespace piper {
 					}
 					p.incfiles = incfiles;
 				}
-				p.stream->close();
+				file.close();
 				foutfile.close();
 				return p.incfiles;
 
@@ -686,6 +681,7 @@ namespace piper {
 					delete *it;
 				}
 				m_ass.clear();
+
 			}
 
 			void ParserInfo::contextReset() {
@@ -695,7 +691,40 @@ namespace piper {
 				sourceId.clear();
 			}
 
-			bool ParserInfo::defineKwList() {
+			void ParserInfo::checkKwList() {
+				// check if al required rules a re described
+				keywordlist.clear();
+				keywordlist.insert( myFormatinfo.inckw);
+
+				keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
+				keywordlist.insert(meshcomp[MESHCOMP::componentElement1D].begin(), meshcomp[MESHCOMP::componentElement1D].end()); 
+				keywordlist.insert(meshcomp[MESHCOMP::componentElement2D].begin(), meshcomp[MESHCOMP::componentElement2D].end()); 
+				keywordlist.insert(meshcomp[MESHCOMP::componentElement3D].begin(), meshcomp[MESHCOMP::componentElement3D].end()); 
+
+				keywordlist.insert(meshcomp[MESHCOMP::componentGNode].begin(), meshcomp[MESHCOMP::componentGNode].end()); 
+				keywordlist.insert(meshcomp[MESHCOMP::componentGElement1D].begin(), meshcomp[MESHCOMP::componentGElement1D].end()); 
+				keywordlist.insert(meshcomp[MESHCOMP::componentGElement2D].begin(), meshcomp[MESHCOMP::componentGElement2D].end()); 
+				keywordlist.insert(meshcomp[MESHCOMP::componentGElement3D].begin(), meshcomp[MESHCOMP::componentGElement3D].end()); 
+				keywordlist.insert(meshcomp[MESHCOMP::componentGGroup].begin(), meshcomp[MESHCOMP::componentGGroup].end()); 
+				keywordlist.insert(meshcomp[MESHCOMP::componentFrame].begin(), meshcomp[MESHCOMP::componentFrame].end()); 
+				keywordlist.insert(meshcomp[MESHCOMP::componentJoint].begin(), meshcomp[MESHCOMP::componentJoint].end()); 
+				keywordlist.insert(meshcomp[MESHCOMP::componentModelParameter].begin(), meshcomp[MESHCOMP::componentModelParameter].end()); 
+				//
+				//check if rules exist for all keywords to parse
+				for (set<string>::const_iterator it=keywordlist.begin(); it!=keywordlist.end(); ++it) {
+					if (keywordrules.find(*it) == keywordrules.end()) {
+						keywordlist.clear();
+						stringstream str;
+						str << "[FAILED] Definition of parsing rules: " << endl;
+						str << "Missing rules for Keyword: " << *it << endl;
+						throw std::runtime_error(str.str().c_str());
+						return ;
+					}
+				}
+				keywordlist.clear();
+			}
+
+			void ParserInfo::defineKwList() {
 				// get keyword to parser regarding option
 				keywordlist.clear();
 				keywordlist.insert( myFormatinfo.inckw);
@@ -741,16 +770,6 @@ namespace piper {
 					keywordlist=tmp;
 					tmp.clear();
 				}
-
-				//check if rules exist for all keywords to parse
-				for (set<string>::const_iterator it=keywordlist.begin(); it!=keywordlist.end(); ++it) {
-					if (keywordrules.find(*it) == keywordrules.end()) {
-						cerr << "[FAILED] Definition of parsing rules: " << endl;
-						cerr << "Missing rules for Keyword: " << *it << endl;
-						return false;
-					}
-				}
-				return true;
 			}
 
 			void formatInformation::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
