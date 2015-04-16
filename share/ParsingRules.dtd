@@ -124,7 +124,6 @@
 
 <!-- OBJECT joint -->
 <!ELEMENT objectJoint 		(setId,setType,addNode*,setFrame?)>
-<!ELEMENT setType 				(variable)>
 <!ELEMENT addNode 				(variable)>
 <!ELEMENT setFrame 				(variable)>
 

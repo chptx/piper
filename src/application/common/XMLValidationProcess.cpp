@@ -15,6 +15,16 @@ XMLValidationProcess::XMLValidationProcess(QString const& file)
     setArguments(args);
 }
 
+XMLValidationProcess::XMLValidationProcess(QString const& file, QString const& fileDTD)
+{
+    setProgram(validationProgram());
+    QStringList args;
+    args << "--noout";
+    args << "--dtdvalid" << QCoreApplication::applicationDirPath() + "/" + fileDTD;
+    args << file;
+    setArguments(args);
+}
+
 bool XMLValidationProcess::canBeStarted()
 {
     if (QProcess::Running != state())

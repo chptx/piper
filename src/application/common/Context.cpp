@@ -1,5 +1,6 @@
 #include "Context.h"
 
+#include <QTextStream>
 #include <QDebug>
 #include <QFileInfo>
 #include <QFuture>
@@ -75,6 +76,22 @@ void Context::newModel(const QList<QUrl>& rulesAndSourceModelFile)
 
     Context::log() << START << "New model | rules: " << QString::fromStdString(rulesFile) << " | source: " << QString::fromStdString(sourceModelFile) << lendl;
 
+	// validity check of the parsing rules file
+	std::cout <<rulesFile<<std::endl;
+    XMLValidationProcess xmllint(QString::fromStdString(rulesFile), "ParsingRules.dtd");
+
+	if (!xmllint.canBeStarted()) {
+        Context::log() << WARNING << "parser rule file validity cannot be started" << lendl;
+    }
+    else if (!xmllint.isValid()) {
+		QString info;
+		QTextStream out(&info, QIODevice::WriteOnly);
+        Context::log() << ERRORMSG << "parser rule file is not valid" << lendl;
+        emit modelChanged();
+        emit modelFileChanged();
+        return;
+    }
+
     m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&)) &HumanBodyModel::setSource, rulesFile , sourceModelFile ) );
 
 //    // guess from extension in which format the sourceModel is
@@ -92,10 +109,25 @@ void Context::newModel(const QList<QUrl>& rulesAndSourceModelFile)
 
 void Context::newModel(std::string const& rulesFile, std::string const& sourceModelFile)
 {
+
+	Context::log() << START << "New model | rules: " << QString::fromStdString(rulesFile) << " | source: " << QString::fromStdString(sourceModelFile) << lendl;
+
+	// validity check of the parsing rules file
+	XMLValidationProcess xmllint(QString::fromStdString(rulesFile));
+
+	if (!xmllint.canBeStarted()) {
+		Context::log() << WARNING << "parser rule file validity cannot be started" << lendl;
+	}
+	else if (!xmllint.isValid()) {
+		Context::log() << ERRORMSG << "parser rule file is not valid" << lendl;
+        emit modelChanged();
+        emit modelFileChanged();
+        return;
+    }
+
     if (BatchEngine::instance().isBatchMode())
         model().setSource(rulesFile, sourceModelFile);
     else {
-        Context::log() << START << "New model | rules: " << QString::fromStdString(rulesFile) << " | source: " << QString::fromStdString(sourceModelFile) << lendl;
         m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&)) &HumanBodyModel::setSource, rulesFile , sourceModelFile ) );
     }
 }
