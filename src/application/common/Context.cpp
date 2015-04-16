@@ -1,6 +1,5 @@
 #include "Context.h"
 
-#include <QTextStream>
 #include <QDebug>
 #include <QFileInfo>
 #include <QFuture>
@@ -83,8 +82,6 @@ void Context::newModel(const QList<QUrl>& rulesAndSourceModelFile)
         Context::log() << WARNING << "parser rule file validity cannot be started" << lendl;
     }
     else if (!xmllint.isValid()) {
-		QString info;
-		QTextStream out(&info, QIODevice::WriteOnly);
         Context::log() << ERRORMSG << "parser rule file is not valid" << lendl;
         emit modelChanged();
         emit modelFileChanged();

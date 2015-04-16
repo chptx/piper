@@ -13,7 +13,7 @@
 <!-- mesh -->
 <!-- ************************************* -->
 <!ELEMENT meshComponent			((componentNode,componentElement1D,componentElement2D,componentElement3D,
-								  componentGNode,componentGElement1D,componentGElement2D,componentGElement3D,componentGGroup,componentJoint,componentFrame,componentModelParameter),elementOrdering*)>
+								  componentGNode,componentGElement1D,componentGElement2D,componentGElement3D,componentGGroup,componentJoint?,componentFrame?,componentModelParameter?),elementOrdering*)>
 <!ELEMENT componentNode				(#PCDATA)>
 <!ELEMENT componentElement1D		(#PCDATA)>
 <!ELEMENT componentElement2D		(#PCDATA)>
@@ -208,4 +208,4 @@
 <!-- ************************************* -->
 <!-- ROOT XML FILE -->
 <!-- ************************************* -->
-<!ELEMENT format_description 	(formatInformation,meshComponent,association?,parameter+,rule+)>
+<!ELEMENT format_description 	(formatInformation,meshComponent,association?,parameter*,rule+)>
