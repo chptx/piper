@@ -2,6 +2,12 @@
 #define PATH_HELPER
 
 #define SOFA_VERSION_NUM "@SOFA_VERSION_NUM@"
-#define SOFA_BUILD_SUFFIX "@SOFA_BUILD_SUFFIX@"
+#ifdef _DEBUG
+    #ifdef WIN32
+        #define SOFA_BUILD_SUFFIX "d"
+    #endif
+#else
+    #define SOFA_BUILD_SUFFIX "@SOFA_BUILD_SUFFIX@"
+#endif
 
 #endif
