@@ -44,6 +44,7 @@ set(HEADER_FILES
 	IdGenerator.h
 	IdGenerator.inl
     types.h
+	FEModelParameter.h
 )
 
 set(SOURCE_FILES
@@ -68,6 +69,7 @@ set(SOURCE_FILES
 	MathHelper.cpp
 	Frame.cpp
 	Joint.cpp
+	FEModelParameter.cpp
 	IdGenerator.cpp
 )
 

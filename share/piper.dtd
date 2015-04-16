@@ -1,4 +1,6 @@
-<!ELEMENT piper (source,mesh,rules,entity*,nodes?,landmark*,controlPoint*,GroupNode*,GroupElements3D*,GroupElements2D*,GroupElements1D*,GroupGroups*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,conversionIdGroup*,joint*,contact*)>
+<!ELEMENT piper (source,mesh,rules,entity*,nodes?,landmark*,controlPoint*,GroupNode*,GroupElements3D*,GroupElements2D*,
+GroupElements1D*,GroupGroups*,ModelParameters*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,conversionIdGroup*,joint*,contact*,
+conversionIdParameters*)>
 
 <!ELEMENT source (#PCDATA)>
 <!ATTLIST source format (lsdyna) #IMPLIED>
@@ -42,6 +44,10 @@
 <!ELEMENT GroupElements1D (name,Id,Content)>
 <!ELEMENT GroupGroups (name,Id,Content)>
 
+<!ELEMENT ModelParameters (Id,Parameter+)>
+<!ELEMENT Parameter (name,values)>
+<!ELEMENT values (#PCDATA)>
+
 <!ELEMENT conversionIdNode (idPiper,idFormat,NameFormat,key)>
 <!ELEMENT idPiper (#PCDATA)>
 <!ELEMENT idFormat (#PCDATA)>
@@ -51,3 +57,5 @@
 <!ELEMENT conversionIdElement2D (idPiper,idFormat,NameFormat,key)>
 <!ELEMENT conversionIdElement1D (idPiper,idFormat,NameFormat,key)>
 <!ELEMENT conversionIdGroup (idPiper,idFormat,NameFormat,key)>
+<!ELEMENT conversionIdParameters (idPiper,idFormat,NameFormat,key)>
+

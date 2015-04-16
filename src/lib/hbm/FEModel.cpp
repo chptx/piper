@@ -119,6 +119,7 @@ namespace piper {
 			m_elem3D.clear();
 			m_frames.clear();
 			m_joints.clear();
+			m_parameters.clear();
 			// 
 		}
 
@@ -184,6 +185,8 @@ namespace piper {
 			}
 			// clean empty, some format produces empty with parsing rule (more easier to manage)
 			cleanEmptyGroups();
+			// keep only parameter required by user in parsing rule file
+			p->cleanParameter( this);
 
 		}
 
@@ -217,7 +220,7 @@ namespace piper {
 				fs::create_directory( targetfilePath);
 			fs::path fulltargetfilePath = targetfilePath / sourcefile;
 
-			//prevent to export i the same diretory of the original FE files
+			//prevent to export in the same diretory of the original FE files
 			if (sourcefilePath.parent_path() == fulltargetfilePath.parent_path())
 				return;
 			if(fs::exists(  fulltargetfilePath))
@@ -328,6 +331,12 @@ namespace piper {
 		void FEModel::set<GroupGroups>( GroupGroups* ggroup) {
 			//if (m_gelem3d.isValidId( gelem->getId())) //if this not already declared
 			setComponent( &m_ggroup, ggroup);
+		}
+
+		template< >
+		void FEModel::set<FEModelParameter>( FEModelParameter* param) {
+			//if (m_gelem3d.isValidId( gelem->getId())) //if this not already declared
+			setComponent( &m_parameters, param);
 		}
 
 
@@ -459,6 +468,16 @@ namespace piper {
 		}
 
 		template< >
+		FEModelParameter* FEModel::get<FEModelParameter>( const Id& id) {
+			return m_parameters.getEntity( id);
+		}
+
+		template< >
+		const FEModelParameter* FEModel::get<FEModelParameter>( const Id& id) const {
+			return m_parameters.getEntity( id);
+		}
+
+		template< >
 		bool FEModel::idExist<Node>( const Id& id) const {
 			return !m_nodes.isValidId( id);
 		}
@@ -513,6 +532,11 @@ namespace piper {
 			return !m_ggroup.isValidId( id);
 		}
 
+		template< >
+		bool FEModel::idExist<FEModelParameter>( const Id& id) const {
+			return !m_parameters.isValidId( id);
+		}
+
 		void FEModel::writeModel(const std::string& filemesh) {
 			// write mesh
 			setMeshDef_INDEX();
@@ -526,7 +550,6 @@ namespace piper {
 			tinyxml2::XMLElement* xmlPiper = model.FirstChildElement("piper");
 
 			tinyxml2::XMLElement* element;
-			element = model.NewElement("GroupNode");
 			// group nodes
 			for (ContGroupNodes::const_iterator it=m_gnodes.begin(); it!=m_gnodes.end(); ++it) {
 				element = model.NewElement("GroupNode");
@@ -558,6 +581,12 @@ namespace piper {
 				xmlPiper->InsertEndChild(element);
 			}
 
+			// parameters
+			for (FEModelParameters::const_iterator it=m_parameters.begin(); it!=m_parameters.end(); ++it) {
+				element = model.NewElement("ModelParameters");
+				m_parameters.curDef( it)->serializeXml( element);
+				xmlPiper->InsertEndChild(element);
+			}
 			// id conversion node
 			element = model.NewElement("conversionIdNode");
 			Node::serializeIdXml( element);
@@ -577,6 +606,10 @@ namespace piper {
 			// id conversion group
 			element = model.NewElement("conversionIdGroup");
 			GroupGroups::serializeIdXml( element);
+			xmlPiper->InsertEndChild(element);
+			// id parameters
+			element = model.NewElement("conversionIdParameters");
+			FEModelParameter::serializeIdXml( element);
 			xmlPiper->InsertEndChild(element);
 			//
 			model.SaveFile(filemetadata.c_str());
@@ -643,6 +676,14 @@ namespace piper {
 				m_ggroup.setEntity( g);
 				element = element->NextSiblingElement("GroupGroups");
 			}
+			//parameters
+			element = model.FirstChildElement("piper")->FirstChildElement("ModelParameters");
+			while(element!=nullptr) {
+				FEModelParameter* p = new FEModelParameter();
+				p->parseXml(element);
+				m_parameters.setEntity( p);
+				element = element->NextSiblingElement("ModelParameters");
+			}
 			// id conversion node
 			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdNode");
 			if(element!=nullptr)
@@ -668,6 +709,10 @@ namespace piper {
 			if(element!=nullptr)
 				GroupGroups::parseIdXml( element);
 
+			// id conversion parameters
+			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdParameters");
+			if(element!=nullptr)
+				FEModelParameter::parseIdXml( element);
 		}
 
 		template< >

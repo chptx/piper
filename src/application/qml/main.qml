@@ -386,7 +386,7 @@ ApplicationWindow {
     FileDialog {
         id: newModelDialog
         title: qsTr("Select source model...")
-        nameFilters: ["LS-Dyna (*.dyn *.k *.key *.xml)"]
+        nameFilters: ["*.*","LS-Dyna (*.dyn *.k *.key *.xml)"]
         selectMultiple: true
         onAccepted: {
             context.newModel(newModelDialog.fileUrls)

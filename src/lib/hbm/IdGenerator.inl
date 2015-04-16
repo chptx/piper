@@ -38,6 +38,14 @@ namespace piper {
 
 		}
 
+		template <typename T>
+		void IdGenerator<T>::unregisteredId( const Id& vid) {	
+			std::vector<Id> vvid;
+			vvid.push_back( vid);
+			IdGenerator<T>::unregisteredId( vvid);
+
+		}
+
 
 		template <typename T>
 		void IdGenerator<T>::serializeIdXml(tinyxml2::XMLElement* element) {

@@ -9,83 +9,6 @@
 
 using namespace piper::hbm;
 
-//TEST(read,FEModel_test) {
-//	// TEST with dedicated LSDyna Parser
-//	std::string modelfile="data/model_01.dyn";
-//	piper::hbm::FEModel m;
-//	m.readMesh( piper::hbm::FE_FORMAT::LS_DYNA, modelfile, true);
-//
-//
-//	EXPECT_EQ(29, m.getNbNode());
-//	EXPECT_EQ(3, m.getNbElement3D());
-//	EXPECT_EQ(4, m.getNbElement2D());
-//	EXPECT_EQ(1, m.getNbElement1D());
-//	EXPECT_EQ(1, m.getNbGroupElements3D());
-//	EXPECT_EQ(1, m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[0])->size());
-//	EXPECT_EQ(1, m.getNbGroupElements2D());
-//	EXPECT_EQ(3, m.get<piper::hbm::GroupElements2D>( m.getGroupElements2D().listId()[0])->size());
-//	EXPECT_EQ(1, m.getNbGroupElements1D());
-//	EXPECT_EQ(1, m.get<piper::hbm::GroupElements1D>( m.getGroupElements1D().listId()[0])->size());
-//	EXPECT_EQ(4, m.getNbGroupNode());
-//	EXPECT_EQ(10, m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[0])->size());
-//	EXPECT_EQ(8, m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[1])->size());
-//	EXPECT_TRUE(piper::hbm::Node::isRegisteredIdFormat( piper::hbm::IdFormat("NODE",7020563)));
-//	Id id= piper::hbm::Node::getIdfromIdFormat( piper::hbm::IdFormat("NODE",7020563)) ;
-//	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordX() - 3.84251));
-//	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordY() + 94.412003));
-//	EXPECT_GE(1e-6,std::abs(m.get<Node>( id)->getCoordZ() - 13.2169));
-//
-//
-//	// 1 way to get nodes in a group
-//	piper::hbm::SId sid;
-//	std::vector<std::vector<double>> vnode;
-//	piper::hbm::GroupNode* gnodes = m.get<piper::hbm::GroupNode>( m.getGroupNodes().listId()[0]) ;
-//	if (gnodes!= NULL) {// = NULL is return for an non valid Id group of node
-//		sid=gnodes->get();
-//		for(piper::hbm::SId::const_iterator ite=sid.begin(); ite!=sid.end(); ++ite) {
-//			std::vector<double> curcoord;
-//			curcoord.push_back(  m.get<Node>( *ite)->getCoordX());
-//			curcoord.push_back(  m.get<Node>( *ite)->getCoordY());
-//			curcoord.push_back(  m.get<Node>( *ite)->getCoordZ());
-//			vnode.push_back( curcoord);
-//		}
-//	}
-//
-//
-//	// 1 way to get elements in a group
-//	piper::hbm::GroupElements3D* gelem3D = m.get<piper::hbm::GroupElements3D>( m.getGroupElements3D().listId()[0]) ;
-//	std::vector<VId> velem;
-//	if (gelem3D!= NULL) {// = NULL is return for an non valid Id group of Elements3D
-//		sid=gelem3D->get();
-//		for(piper::hbm::SId::const_iterator ite=sid.begin(); ite!=sid.end(); ++ite) {
-//			velem.push_back( m.get<Element3D>( *ite)->get());
-//		}
-//	}
-//
-//
-//	boost::filesystem::path tmp01 = boost::filesystem::temp_directory_path();
-//	tmp01 /= "model_01.vtu";
-//	m.writeModel(tmp01.string());
-//	m.readModel(tmp01.string());
-//
-//	EXPECT_EQ(29, m.getNbNode());
-//	EXPECT_EQ(3, m.getNbElement3D());
-//	EXPECT_EQ(4, m.getNbElement2D());
-//	EXPECT_EQ(1, m.getNbElement1D());
-//
-//
-//	boost::filesystem::path tmp02 = boost::filesystem::temp_directory_path();
-//	tmp02 /= "model_01_check.vtu";
-//	piper::hbm::FEModel mm;
-//	mm.readModel(tmp01.string());
-//	mm.writeModel(tmp02.string()); //thomasL: not sure about what is tested here
-//
-//	EXPECT_EQ(29, mm.getNbNode());
-//	EXPECT_EQ(3, mm.getNbElement3D());
-//	EXPECT_EQ(4, mm.getNbElement2D());
-//	EXPECT_EQ(1, mm.getNbElement1D());
-//}
-
 TEST(doubleRead, FEModel_test)
 {
 	FEModel model;
@@ -177,8 +100,8 @@ TEST(parse,FEModel_test) {
 	EXPECT_EQ(10, m.get<GroupNode>( GroupNode::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1)))->size());
 	EXPECT_EQ(3, m.getNbGroupElements1D());
 	EXPECT_EQ(1, m.get<GroupElements1D>( GroupElements1D::getIdfromIdFormat( IdFormat("*SET_BEAM_TITLE",10)))->size());
-	EXPECT_EQ(2, m.getNbGroupElements2D());
-	EXPECT_EQ(3, m.get<GroupElements2D>( GroupElements2D::getIdfromIdFormat( IdFormat("*SET_SHELL_LIST_TITLE",11)))->size());
+	EXPECT_EQ(3, m.getNbGroupElements2D());
+	EXPECT_EQ(2, m.get<GroupElements2D>( GroupElements2D::getIdfromIdFormat( IdFormat("*SET_SHELL_LIST_TITLE",11)))->size());
 	EXPECT_EQ(3, m.getNbGroupElements3D());
 	EXPECT_EQ(1, m.get<GroupElements3D>( GroupElements3D::getIdfromIdFormat( IdFormat("*SET_SOLID_TITLE",1)))->size());
 	EXPECT_EQ(3, m.getNbGroupGroups());
@@ -192,7 +115,15 @@ TEST(parse,FEModel_test) {
 	// check joint
 	EXPECT_EQ(Joint::JointType::JOINT_SPHERICAL, m.get<Joint>( Joint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001)))->getJointType());
 	EXPECT_EQ(Joint::JointType::JOINT_REVOLUTE, m.get<Joint>( Joint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030)))->getJointType());
-
+	// check parameters
+	EXPECT_EQ(6, m.getNbParameters());
+	std::vector<double> values=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)))->get("Density");
+	EXPECT_EQ(1.1e-006, values[0] );
+	std::vector<double> valuesThick=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*ELEMENT_SHELL_THICKNESS",7000410)))->get("Thickness");
+	EXPECT_EQ(0.674551, valuesThick[0] );
+	EXPECT_EQ(0.801332, valuesThick[1] );
+	EXPECT_EQ(0.716657, valuesThick[2] );
+	EXPECT_EQ(0.701641, valuesThick[3] );                       
 
 	// 1 way to get nodes in a group
 	piper::hbm::SId sid;
@@ -268,7 +199,15 @@ TEST(parse_dyna_separator,FEModel_test) {
 	// check joint
 	EXPECT_EQ(Joint::JointType::JOINT_SPHERICAL, m.get<Joint>( Joint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001)))->getJointType());
 	EXPECT_EQ(Joint::JointType::JOINT_REVOLUTE, m.get<Joint>( Joint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030)))->getJointType());
-
+	// check parameters
+	EXPECT_EQ(6, m.getNbParameters());
+	std::vector<double> values=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)))->get("Density");
+	EXPECT_EQ(1.1e-006, values[0] );
+	std::vector<double> valuesThick=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*ELEMENT_SHELL_THICKNESS",7000410)))->get("Thickness");
+	EXPECT_EQ(0.674551, valuesThick[0] );
+	EXPECT_EQ(0.801332, valuesThick[1] );
+	EXPECT_EQ(0.716657, valuesThick[2] );
+	EXPECT_EQ(0.701641, valuesThick[3] );  
 
 	boost::filesystem::path tmp01 = boost::filesystem::temp_directory_path();
 	tmp01 /= "model_01.vtu";
@@ -324,7 +263,12 @@ TEST(parsePamCrash,FEModel_test) {
 	// check joint
 	EXPECT_EQ(Joint::JointType::JOINT_SPHERICAL, m.get<Joint>( m.getJoints().listId()[0])->getJointType());
 	EXPECT_EQ(Joint::JointType::JOINT_REVOLUTE, m.get<Joint>( m.getJoints().listId()[1])->getJointType());
-
+	// check parameters
+	EXPECT_EQ(2, m.getNbParameters());
+	std::vector<double> values=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("MATER",101)))->get("Density");
+	EXPECT_EQ(7.85e-006, values[0] );
+	std::vector<double> valuesThick=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("PART",7000000)))->get("Thickness");
+	EXPECT_EQ(0.83, valuesThick[0] );
 }
 
 
@@ -383,7 +327,6 @@ TEST(updateNodecoord_PamCrash,FEModel_test) {
 	p->setTypeAction( parser::ActionType::PARSE);
 	mcheck.parse( p, modelfileupdated, true);
 	//
-	std::cout << mcheck.get<Node>( id)->getCoordX() << std::endl;
 	Id idcheck= Node::getIdfromIdFormat( IdFormat("NODE",7020563)) ;
 	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( idcheck)->getCoordX() - 10.0));
 	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( idcheck)->getCoordY() - 20.0));
@@ -420,4 +363,132 @@ TEST(updateNodecoord_LSDyna_Separator,FEModel_test) {
 	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( idcheck)->getCoordY() - 20.0));
 	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( idcheck)->getCoordZ() - 30.0));
 
+}
+
+TEST(updateParameterValue_LSDyna_Fixed,FEModel_test) {
+	// parse
+	std::string modelfile="data/model_01.dyn";
+	std::string  rulefile = "data/Parsingrules_LSDyna_Fixed.xml";
+	piper::hbm::FEModel m;
+	piper::hbm::parser::Parser* p = new piper::hbm::parser::Parser( rulefile);
+	m.parse( p, modelfile, true);
+	//modify parameter for material keyword
+	Id id= FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)) ;
+	std::vector<double> newValue1;
+	newValue1.push_back( 10.0);
+	std::vector<double> newValue2;
+	newValue2.push_back( 20.0);
+	m.get<FEModelParameter>( id)->setValue("Density",newValue1);
+	m.get<FEModelParameter>( id)->setValue("YoungModulus",newValue2);
+	//modify parameter for shell thickness
+	Id idThick= FEModelParameter::getIdfromIdFormat( IdFormat(IdFormat("*ELEMENT_SHELL_THICKNESS",7000410))) ;
+	std::vector<double> newValueThick;
+	newValueThick.push_back( 10.0);
+	newValueThick.push_back( 11.0);
+	newValueThick.push_back( 12.0);
+	newValueThick.push_back( 13.5);
+	m.get<FEModelParameter>( idThick)->setValue("Thickness",newValueThick);
+	// update model
+	boost::filesystem::path updatefiles = boost::filesystem::temp_directory_path();
+	p->setTypeAction( parser::ActionType::UPDATE);
+	m.update( p, modelfile, updatefiles.string());
+	// reload to check
+	m.clear();
+	piper::hbm::FEModel mcheck;
+	std::string modelfileupdated = updatefiles.string() + "/model_01.dyn";
+	p->setTypeAction( parser::ActionType::PARSE);
+	mcheck.parse( p, modelfileupdated, true);
+	//
+	Id idcheck= FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)) ;
+	EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("Density")[0] - newValue1[0]));
+	EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("YoungModulus")[0] - newValue2[0]));
+	Id idThickcheck= FEModelParameter::getIdfromIdFormat( IdFormat(IdFormat("*ELEMENT_SHELL_THICKNESS",7000410))) ;
+	std::vector<double> vv=mcheck.get<FEModelParameter>( idThickcheck)->get("Thickness");
+	for (int n=0;n<3; n++) {
+		EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idThickcheck)->get("Thickness")[n] - newValueThick[n]));
+	}
+}
+
+TEST(updateParameterValue_PamCrash,FEModel_test) {
+	// parse
+	std::string modelfile="data/model_01.pc";
+	std::string  rulefile = "data/Parsingrules_PamCrash.xml";
+	piper::hbm::FEModel m;
+	piper::hbm::parser::Parser* p = new piper::hbm::parser::Parser( rulefile);
+	m.parse( p, modelfile, true);
+	//modify parameter for material keyword
+	Id id= FEModelParameter::getIdfromIdFormat( IdFormat("MATER",101)) ;
+	std::vector<double> tmpp=m.get<FEModelParameter>( id)->get("ModuleG");
+	std::vector<double> newValue1;
+	newValue1.push_back( 10.0);
+	std::vector<double> newValue2;
+	newValue2.push_back( 20.0);
+	m.get<FEModelParameter>( id)->setValue("Density",newValue1);
+	m.get<FEModelParameter>( id)->setValue("ModuleG",newValue2);
+	//modify parameter for shell thickness
+	Id idThick= FEModelParameter::getIdfromIdFormat( IdFormat("PART",7000000)) ;
+	std::vector<double> newValueThick;
+	newValueThick.push_back( 13.5);
+	m.get<FEModelParameter>( idThick)->setValue("Thickness",newValueThick);
+	// update model
+	boost::filesystem::path updatefiles = boost::filesystem::temp_directory_path();
+	p->setTypeAction( parser::ActionType::UPDATE);
+	m.update( p, modelfile, updatefiles.string());
+	// reload to check
+	m.clear();
+	piper::hbm::FEModel mcheck;
+	std::string modelfileupdated = updatefiles.string() + "/model_01.pc";
+	p->setTypeAction( parser::ActionType::PARSE);
+	mcheck.parse( p, modelfileupdated, true);
+	//
+	Id idcheck= FEModelParameter::getIdfromIdFormat( IdFormat("MATER",101)) ;
+	std::vector<double> tmp=mcheck.get<FEModelParameter>( idcheck)->get("ModuleG");
+	EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("Density")[0] - newValue1[0]));
+	EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("ModuleG")[0] - newValue2[0]));
+	Id idThickcheck= FEModelParameter::getIdfromIdFormat( IdFormat("PART",7000000)) ;
+	EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idThickcheck)->get("Thickness")[0] - newValueThick[0]));
+}
+
+TEST(updateParameterValue_LSDyna_Separator,FEModel_test) {
+	// parse
+	std::string modelfile="data/model_01_separator.dyn";
+	std::string  rulefile = "data/Parsingrules_LSDyna_Separator.xml";
+	piper::hbm::FEModel m;
+	piper::hbm::parser::Parser* p = new piper::hbm::parser::Parser( rulefile);
+	m.parse( p, modelfile, true);
+	//modify parameter for material keyword
+	Id id= FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)) ;
+	std::vector<double> newValue1;
+	newValue1.push_back( 10.0);
+	std::vector<double> newValue2;
+	newValue2.push_back( 20.0);
+	m.get<FEModelParameter>( id)->setValue("Density",newValue1);
+	m.get<FEModelParameter>( id)->setValue("YoungModulus",newValue2);
+	//modify parameter for shell thickness
+	Id idThick= FEModelParameter::getIdfromIdFormat( IdFormat(IdFormat("*ELEMENT_SHELL_THICKNESS",7000410))) ;
+	std::vector<double> newValueThick;
+	newValueThick.push_back( 10.0);
+	newValueThick.push_back( 11.0);
+	newValueThick.push_back( 12.0);
+	newValueThick.push_back( 13.5);
+	m.get<FEModelParameter>( idThick)->setValue("Thickness",newValueThick);
+	// update model
+	boost::filesystem::path updatefiles = boost::filesystem::temp_directory_path();
+	p->setTypeAction( parser::ActionType::UPDATE);
+	m.update( p, modelfile, updatefiles.string());
+	// reload to check
+	m.clear();
+	piper::hbm::FEModel mcheck;
+	std::string modelfileupdated = updatefiles.string() + "/model_01_separator.dyn";
+	p->setTypeAction( parser::ActionType::PARSE);
+	mcheck.parse( p, modelfileupdated, true);
+	//
+	Id idcheck= FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)) ;
+	EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("Density")[0] - newValue1[0]));
+	EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("YoungModulus")[0] - newValue2[0]));
+	Id idThickcheck= FEModelParameter::getIdfromIdFormat( IdFormat(IdFormat("*ELEMENT_SHELL_THICKNESS",7000410))) ;
+	std::vector<double> vv=mcheck.get<FEModelParameter>( idThickcheck)->get("Thickness");
+	for (int n=0;n<3; n++) {
+		EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idThickcheck)->get("Thickness")[n] - newValueThick[n]));
+	}
 }

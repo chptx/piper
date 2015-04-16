@@ -22,6 +22,7 @@ class PIPERCOMMON_EXPORT XMLValidationProcess : public QProcess
 {
 public:
     XMLValidationProcess(QString const& file);
+    XMLValidationProcess(QString const& file, QString const& fileDTD);
     QString validationProgram() const {return "xmllint";}
     bool canBeStarted();
     bool isValid();
