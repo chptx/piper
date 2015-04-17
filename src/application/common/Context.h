@@ -19,14 +19,9 @@
 
 #include <QFutureWatcher>
 
-#include <hbm/HumanBodyModel.h>
+#include <sofa/simulation/common/Simulation.h>
 
-// fwd declaration
-namespace sofa {
-namespace qtquick {
-class Scene;
-}
-}
+#include <hbm/HumanBodyModel.h>
 
 namespace piper {
 
@@ -68,7 +63,7 @@ public:
      */
     QTextStream& logStream() {return m_logStream;}
 
-    sofa::qtquick::Scene & sofaScene();
+    sofa::simulation::Simulation* sofaSimulation();
 
     /** shortcut to get the log stream
      * @see Context::logStream()

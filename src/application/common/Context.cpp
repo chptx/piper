@@ -5,7 +5,7 @@
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
 
-#include <SofaQtQuickGUI/Scene.h>
+#include <sofa/simulation/graph/DAGSimulation.h>
 
 #include "message.h"
 #include "BatchEngine.h"
@@ -134,11 +134,9 @@ void Context::saveModel(std::string const& modelFile)
         m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::write, modelFile ) );
 }
 
-sofa::qtquick::Scene& Context::sofaScene()
+sofa::simulation::Simulation* Context::sofaSimulation()
 {
-    if (BatchEngine::instance().isBatchMode()) {
-        return BatchEngine::instance().sofaScene();
-    }
+    return sofa::simulation::graph::getSimulation();
 }
 
 

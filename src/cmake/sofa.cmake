@@ -39,10 +39,10 @@ elseif(MSVC)
 endif(UNIX)
 
 # required librairies for piper
-set(SOFA_LIBRARIES 
+set(SOFA_LIBRARIES
+    SofaSimulationGraph${SOFA_BUILD_SUFFIX}
     SofaGuiCommon${SOFA_BUILD_SUFFIX}
     SofaHelper${SOFA_BUILD_SUFFIX}
-    SofaQtQuickGUI${SOFA_BUILD_SUFFIX}
 )
 
 # required plugins for piper
