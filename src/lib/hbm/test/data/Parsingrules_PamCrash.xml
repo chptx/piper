@@ -367,13 +367,12 @@
 				<nextLine/>	
 				<objectFrame> 
 					<setId><variable name="FrameId"/></setId>
-					<setType>node</setType>
 					<setName><variable name="FrameName"/></setName>
-					<setOrigin><variable name="FrameN1"/></setOrigin>
+					<setOrigin type="nodeid"><variable name="FrameN1"/></setOrigin>
 					<setFirstDirection>X</setFirstDirection>
-					<setFirstAxis><variable name="FrameN2"/></setFirstAxis>
+					<setFirstAxis type="nodeid"><variable name="FrameN2"/></setFirstAxis>
 					<setSecondDirection>Y</setSecondDirection>
-					<setPlane><variable name="FrameN3"/></setPlane>
+					<setPlane type="nodeid"><variable name="FrameN3"/></setPlane>
 				</objectFrame>			
 			</body>
 		</doIf>		
@@ -390,18 +389,17 @@
 				<parseRule>
 					<curLine/>
 					<parse format="F" length="16" offset="8" repeat="3"><variableAssign name="FrameV2"/></parse>
-					<parse format="UIpos" length="8" offset="56" repeat="1"><variableAssign name="FrameN1"/></parse>
+					<!-- <parse format="UIpos" length="8" offset="56" repeat="1"><variableAssign name="FrameN1"/></parse> -->
 				</parseRule>			
 				<nextLine/>	
 				<objectFrame> 
 					<setId><variable name="FrameId"/></setId>
-					<setType>vector</setType>
 					<setName><variable name="FrameName"/></setName>
-					<setOrigin><variable name="FrameN1"/></setOrigin>
+					<!-- <setOrigin><variable name="FrameN1"/></setOrigin> -->
 					<setFirstDirection>X</setFirstDirection>
-					<setFirstAxis><variable name="FrameV1"/></setFirstAxis>
+					<setFirstAxis type="vector"><variable name="FrameV1"/></setFirstAxis>
 					<setSecondDirection>Y</setSecondDirection>
-					<setPlane><variable name="FrameV2"/></setPlane>
+					<setPlane type="vector"><variable name="FrameV2"/></setPlane>
 				</objectFrame>
 			</body>
 		</doIf>
@@ -443,6 +441,10 @@
 					<addNode><variable name="JointN1"/></addNode>
 					<setFrame><variable name="Frame1"/></setFrame>
 				</objectJoint>
+				<objectFrame> 
+					<setId  source="FRAME"><variable name="Frame1"/></setId>
+					<setOrigin type="nodeid"><variable name="JointN1"/></setOrigin>
+				</objectFrame>
 			</body>
 		</doIf>
 	</rule>

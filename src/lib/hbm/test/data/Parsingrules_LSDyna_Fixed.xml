@@ -464,10 +464,9 @@
 		<nextLine/>
 		<objectFrame> 
 			<setId><variable name="FrameId"/></setId>
-			<setType>node</setType>
-			<setOrigin><variable name="N1"/></setOrigin>
+			<setOrigin type="nodeid"><variable name="N1"/></setOrigin>
 			<setFirstDirection><variable name="Dir"/></setFirstDirection>
-			<setFirstAxis><variable name="N2"/></setFirstAxis>
+			<setFirstAxis type="nodeid"><variable name="N2"/></setFirstAxis>
 			<doIf>
 				<condition>
 					<equal value="X"><variable name="Dir"/></equal>
@@ -484,7 +483,7 @@
 					<setSecondDirection>Z</setSecondDirection>
 				</body>
 			</doIf>
-			<setPlane><variable name="N3"/></setPlane>
+			<setPlane type="nodeid"><variable name="N3"/></setPlane>
 		</objectFrame> 
 	</rule>
 
@@ -507,11 +506,10 @@
 		<nextLine/>
 		<objectFrame> 
 			<setId><variable name="FrameId"/></setId>
-			<setType>node</setType>
 			<setName><variable name="FrameName"/></setName>
-			<setOrigin><variable name="N1"/></setOrigin>
+			<setOrigin type="nodeid"><variable name="N1"/></setOrigin>
 			<setFirstDirection><variable name="Dir"/></setFirstDirection>
-			<setFirstAxis><variable name="N2"/></setFirstAxis>
+			<setFirstAxis type="nodeid"><variable name="N2"/></setFirstAxis>
 			<doIf>
 				<condition>
 					<equal value="X"><variable name="Dir"/></equal>
@@ -528,7 +526,7 @@
 					<setSecondDirection>Z</setSecondDirection>
 				</body>
 			</doIf>
-			<setPlane><variable name="N3"/></setPlane>
+			<setPlane type="nodeid"><variable name="N3"/></setPlane>
 		</objectFrame> 
 	</rule>
 
@@ -554,13 +552,12 @@
 		</parseRule>
 		<objectFrame> 
 			<setId><variable name="FrameId"/></setId>
-			<setType>coord</setType>
 			<setName><variable name="FrameName"/></setName>
-			<setOrigin><variable name="Org"/></setOrigin>
+			<setOrigin type="coord"><variable name="Org"/></setOrigin>
 			<setFirstDirection>X</setFirstDirection>
-			<setFirstAxis><variable name="First"/></setFirstAxis>
+			<setFirstAxis type="coord"><variable name="First"/></setFirstAxis>
 			<setSecondDirection>Y</setSecondDirection>
-			<setPlane><variable name="Second"/></setPlane>
+			<setPlane type="coord"><variable name="Second"/></setPlane>
 		</objectFrame> 
 	</rule>
 

@@ -8,7 +8,7 @@ using namespace std;
 namespace piper { 
 	namespace hbm {
 
-		FileParts fileparts(const string directory, const string filename)
+		FileParts fileparts(const string& directory, const string& filename)
 		{
 
 			const string os_pathsep("/");
@@ -34,7 +34,7 @@ namespace piper {
 			return fp;
 		}
 
-		FileParts fileparts(const string filename)
+		FileParts fileparts(const string& filename)
 		{
 
 			const string os_pathsep("/");
@@ -84,10 +84,34 @@ namespace piper {
 				return 1;
 		}
 
-		bool getline_skipcomments(ifstream &file, string &line, string comment)
+		bool getline_skipcomments(ifstream &file, string &line, vector<string>& comment, unsigned int& count) {
+			if (comment.size()==0)
+				return getline_skipcomments( file, line, comment[0], count);
+			else {
+				bool ret=false;
+				bool spy=false;
+				while (getline (file,line)) {
+					count++;
+					spy=true;
+					for (vector<string>::const_iterator it=comment.begin(); it!=comment.end(); ++it) {
+						if(line.find(*it) != 0)
+							spy=false;
+					}
+					if (spy) {
+						line.erase(line.find_last_not_of(" \r\t")+1);
+						ret=true;
+						return ret;
+					}
+				}
+				return ret;
+			}
+		}
+
+		bool getline_skipcomments(ifstream &file, string &line, string& comment, unsigned int& count)
 		{
 			bool ret=false;
 			while (getline (file,line)) {
+				count++;
 				//if (line.compare(0,1,comment,0,comment.length()) != 0) {
 				if (line.find(comment) != 0) {
 					line.erase(line.find_last_not_of(" \r\t")+1);

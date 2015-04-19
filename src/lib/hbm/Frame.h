@@ -39,12 +39,6 @@ namespace piper {
 				Z  /*!<  defines local z axis */
 			};
 
-			enum TypeFrame {
-				NOTYPE,
-				NODE, /*!<  frame defined by three nodes of the FE model */
-				COORD, /*!<  frame defined by 3 set of coordinates */
-				VECT /*!<  frame defined by 2 vectors and one node id for origin */
-			};
 			/*!
 			*  \brief Constructor
 			*
@@ -52,12 +46,9 @@ namespace piper {
 			*
 			*/
 			Frame();
-			Frame( const Id id): MeshComponentIdName< VId>( id) {};
+			Frame( const Id id);
 
 
-			TypeFrame getType() const;
-			void setType( TypeFrame type);
-			void setType( const std::string& type);
 
 			/*!
 			*  \brief set origin of the frame
@@ -90,6 +81,7 @@ namespace piper {
 			*  \return id: node id for origin
 			*/
 			const Id& getOriginId() const {return m_origin;}
+			bool hasOrigin() const {return m_origin_defined;};
 			/*!
 			*  \brief get node id of first direction
 			*
@@ -158,7 +150,7 @@ namespace piper {
 			Id m_planedef;  /*!< node Id for plane*/
 			AxisName m_firstdirection; /*!< first axis description*/
 			AxisName m_plane;  /*!< second axis to constitue plane*/
-			TypeFrame m_type;
+			bool m_origin_defined;
 		};
 
 

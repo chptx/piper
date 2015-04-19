@@ -60,12 +60,13 @@ namespace piper {
 			//}
 		};
 		// utility
-		FileParts fileparts(const std::string filename);
-		FileParts fileparts(const std::string directory, const std::string filename);
+		FileParts fileparts(const std::string& filename);
+		FileParts fileparts(const std::string& directory, const std::string& filename);
 		std::vector<std::string> split(const std::string &s, char delim);
 		bool dirExists(const char *path);
 		bool fileExists(const char *file);
-		bool getline_skipcomments(std::ifstream &file, std::string &line, std::string comment);
+		bool getline_skipcomments(std::ifstream &file, std::string &line, std::string& comment, unsigned int& count);
+		bool getline_skipcomments(std::ifstream &file, std::string &line, std::vector<std::string>& comment, unsigned int& count);
 		void copyline(std::ofstream &outfile, std::string &line);
 		void copyline_comments(std::ifstream &file, std::ofstream &outfile, std::string &line, std::string& comment);
 		void copyline_onlycomments(std::ifstream &file, std::ofstream &outfile, std::string &line, std::string& comment);

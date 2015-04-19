@@ -22,11 +22,18 @@ namespace piper {
 
 
 			template<class T>
-			void catchValue( std::stringstream& ss, Var<T>* var, const ParseParam& pp) {
+			void catchValue( std::stringstream& ss, Var<T>* var, const ParseParam& pp, const std::string& varname) {
 				if (pp.m_length>0) // fiexed format
 					catchParameterValueinLineFixeFormat( ss, var, pp);
 				else
 					catchParameterValueinLineSeparatorFormat( ss, var, pp);
+				if (var->size() == 0) {
+					std::stringstream str;
+					str << "[FAILED] Variable: " << varname << ": exptected size (" << pp.m_repeat << ") is not respected-current size("<< var->size() << ")" << endl;
+					throw std::runtime_error(str.str().c_str());
+					return ;
+				}
+
 			}
 
 			template<class T>
@@ -135,16 +142,25 @@ namespace piper {
 			}
 
 			template<typename T>
-			std::vector<Id> apply_setId( const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
+			std::vector<Id> apply_setId( const ParserInfo::methodInfo& methodinfo, vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
+				std::vector<std::vector<VarBase*>> locvar = methodinfo.getInput( localvar);
+				std::vector<VarBase*> loc=locvar[0];
+				std::string srcekw;
+				if (locvar.size() == 1) {
+					srcekw = kw;
+				}
+				else {
+					std::vector<VarBase*> loc=locvar[1];
+					srcekw = loc[0]->get<std::string>(0);
+				}				
 				std::vector<Id> vidpiper;
 				T* curobj=nullptr;
-				std::vector<VarBase*> loc = localvar.getVar( methodinfo.method_input[0]);
 
 				for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
 					Id id;
 					std::vector<IdVendor> idv;
 					(*itv)->convertIdVendor( idv);
-					id = T::getIdfromIdFormat( IdFormat(kw, idv[0])) ;
+					id = T::getIdfromIdFormat( IdFormat(srcekw, idv[0])) ;
 					if (!femodel->idExist<T>( id)) {								
 						curobj=new T( );
 						curobj->setId( id);
@@ -256,14 +272,15 @@ namespace piper {
 
 			template<typename T> 
 			void apply_setOrigin<T>::Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
+				std::string type =  vb[1]->get<std::string>( 0);
 				// get idf for origin
-				if (femodel->get<T>( id)->getType() == Frame::TypeFrame::NODE) {
+				if (type == "nodeid") {
 					Id idVendor = vb[0]->get<Id>( 0);  //get node id  that  defines origin
 					Id idpiperadd;
 					if(searchId<Node>(idpiperadd, idVendor, kwsource))
 						femodel->get<T>( id)->setOrigin( idpiperadd);
 				}
-				else if (femodel->get<T>( id)->getType() == Frame::TypeFrame::COORD) {
+				else if (type == "coord") {
 					std::vector<double> coord = vb[0]->get<double>( );  //get coord  that  defines origin
 					// create id for origin node to be created
 					Id idorg=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
@@ -272,40 +289,30 @@ namespace piper {
 					femodel->set( ndorg);
 					femodel->get<T>( id)->setOrigin( idorg);
 				}
-				else if (femodel->get<T>( id)->getType() == Frame::TypeFrame::VECT) {
-					// if origin is empty, thats mean the format authorize to not define an origin, set the origin to 0 0 0 coord
-					std::vector<Id> vid = vb[0]->get<Id>( );
-					if (vid.size()>0) {
-						Id idVendor = vb[0]->get<Id>( 0);  //get node id  that  defines origin
-						Id idpiperadd;
-						if(searchId<Node>(idpiperadd, idVendor, kwsource))
-							femodel->get<T>( id)->setOrigin( idpiperadd);
-					}
-					else {
-						Id idorg=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
-						//add node for origin
-						std::vector<double> coord;
-						coord.push_back(0.0);
-						coord.push_back(0.0);
-						coord.push_back(0.0);
-						Node* ndorg=new Node(idorg,coord[0],coord[1],coord[2]);
-						femodel->set( ndorg);
-						femodel->get<T>( id)->setOrigin( idorg);
-					}
-
+				else if (type == "vector") {
+					Id idorg=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
+					//add node for origin
+					std::vector<double> coord;
+					coord.push_back(0.0);
+					coord.push_back(0.0);
+					coord.push_back(0.0);
+					Node* ndorg=new Node(idorg,coord[0],coord[1],coord[2]);
+					femodel->set( ndorg);
+					femodel->get<T>( id)->setOrigin( idorg);
 				}
 			}
 
 			template<typename T>
 			void apply_setFirstAxis<T>::Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
+				std::string type =  vb[1]->get<std::string>( 0);
 				// get idf for FirstAxis
-				if (femodel->get<T>( id)->getType() == Frame::TypeFrame::NODE) {
+				if (type == "nodeid") {
 					Id idVendor = vb[0]->get<Id>( 0);  //get node id  that  defines origin
 					Id idpiperadd;
 					if(searchId<Node>(idpiperadd, idVendor, kwsource))
 						femodel->get<T>( id)->setFirstDirection( idpiperadd);
 				}
-				else if (femodel->get<T>( id)->getType() == Frame::TypeFrame::COORD) {
+				else if (type == "coord") {
 					std::vector<double> coord = vb[0]->get<double>( );  //get coord  that  defines origin
 					// create id for FirstAxis node to be created
 					Id idfa=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
@@ -314,8 +321,12 @@ namespace piper {
 					femodel->set( ndfa);
 					femodel->get<T>( id)->setFirstDirection( idfa);
 				}
-				else if (femodel->get<T>( id)->getType() == Frame::TypeFrame::VECT) {
+				else if (type == "vector") {
 					std::vector<double> vect = vb[0]->get<double>( );  //get vector  that  defines FirstAxis
+					if (!femodel->get<T>( id)->hasOrigin()) {
+						//choose a node as origin
+						femodel->get<T>( id)->setOrigin( femodel->getNodes().getMaxId());
+					}
 					Id idorgpiper = femodel->get<T>( id)->getOriginId();
 					double orgx = femodel->get<Node>( idorgpiper)->getCoordX();
 					double orgy = femodel->get<Node>( idorgpiper)->getCoordY();
@@ -334,13 +345,14 @@ namespace piper {
 
 			template<typename T>
 			void apply_setPlane<T>::Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
-				if (femodel->get<T>( id)->getType() == Frame::TypeFrame::NODE) {
+				std::string type =  vb[1]->get<std::string>( 0);
+				if (type == "nodeid") {
 					Id idVendor = vb[0]->get<Id>( 0);  //get node id  that  defines plane
 					Id idpiperadd;
 					if(searchId<Node>(idpiperadd, idVendor, kwsource))
 						femodel->get<T>( id)->setSecondDirection( idpiperadd);
 				}
-				else if (femodel->get<T>( id)->getType() == Frame::TypeFrame::COORD) {
+				else if (type == "coord") {
 					std::vector<double> coord = vb[0]->get<double>( );  //get coord  that  defines origin
 					// create id for plane node to be created
 					Id idpl=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
@@ -349,8 +361,12 @@ namespace piper {
 					femodel->set( ndpl);
 					femodel->get<T>( id)->setSecondDirection( idpl);
 				}
-				else if (femodel->get<T>( id)->getType() == Frame::TypeFrame::VECT) {
+				else if (type == "vector") {
 					std::vector<double> vect = vb[0]->get<double>( );  //get vector  that  defines plane
+					if (!femodel->get<T>( id)->hasOrigin()) {
+						//choose a node as origin
+						femodel->get<T>( id)->setOrigin( femodel->getNodes().getMaxId());
+					}
 					Id idorgpiper = femodel->get<T>( id)->getOriginId();
 					double orgx = femodel->get<Node>( idorgpiper)->getCoordX();
 					double orgy = femodel->get<Node>( idorgpiper)->getCoordY();

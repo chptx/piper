@@ -496,6 +496,7 @@ namespace piper {
 
 			class setId: public Method {
 			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setId(*this);};
 			};
 
@@ -540,16 +541,19 @@ namespace piper {
 
 			class setOrigin: public Method {
 			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setOrigin(*this);};
 			};
 
 			class setFirstAxis: public Method {
 			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setFirstAxis(*this);};
 			};
 
 			class setPlane: public Method {
 			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setPlane(*this);};
 			};
 
@@ -595,7 +599,7 @@ namespace piper {
 			class ParserInfo {
 			public:
 
-				ParserInfo(): stream(nullptr), outstream(nullptr), femodel(nullptr) {}
+				ParserInfo(): stream(nullptr), outstream(nullptr), femodel(nullptr), curnbline(0) {}
 				~ParserInfo();
 				//factory term
 				Factory<Term> facTerm;
@@ -614,7 +618,8 @@ namespace piper {
 				typedef std::map<std::string, Term*> KeywordParserCont;
 				typedef std::set<std::string> keywordcont;
 				typedef std::map<MESHCOMP, keywordcont> MeshCompCont;
-
+				//current file parsed
+				std::string curfile;
 				//inc files
 				std::vector<std::string> incfiles;
 				// format info
@@ -637,6 +642,7 @@ namespace piper {
 				void nextlineSkip( ActionType action);
 				bool copykeyword( );
 				std::string curline;
+				unsigned int curnbline;
 				std::vector<std::string> updateline;
 				Kw curkw;
 				//
@@ -716,12 +722,11 @@ namespace piper {
 				void cleanParameter( FEModel* femodel);
 
 			private:
-				std::string m_filename;
 				ParserInfo p;
 			};
 
 			template<class T>
-			void catchValue( std::stringstream& ss, Var<T>* var, const ParseParam& pp);
+			void catchValue( std::stringstream& ss, Var<T>* var, const ParseParam& pp, const std::string& varname);
 
 
 			template<class T>
@@ -774,7 +779,7 @@ namespace piper {
 			static void apply_getId(VId& vid, const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
 
 			template<typename T>
-			static std::vector<Id> apply_setId( const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
+			static std::vector<Id> apply_setId( const ParserInfo::methodInfo& methodinfo, vectorVar& localvar, FEModel* femodel, const std::string& kw);
 
 
 			template<typename PoliticMethod>

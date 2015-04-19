@@ -85,6 +85,9 @@
 <!-- OBJECT Node -->
 <!ELEMENT objectNode 		(setId,setCoord)>
 <!ELEMENT setId 			(#PCDATA|variable)*>
+<!ATTLIST setId
+		  source				CDATA	#IMPLIED
+>
 <!ELEMENT setCoord 			(#PCDATA|variable)*>
 
 <!-- OBJECT Element_1D -->
@@ -108,13 +111,21 @@
 
 
 <!-- OBJECT Frame -->
-<!ELEMENT objectFrame 			(setId,setType,setName?,(setOrigin|setFirstDirection|setFirstAxis|setSecondDirection|setPlane|doIf*)*)>
-<!ELEMENT setType 				(#PCDATA|variable)*>
-<!ELEMENT setOrigin 				(#PCDATA|variable)*>
+<!ELEMENT objectFrame 			(setId,setName?,(setOrigin|setFirstDirection|setFirstAxis|setSecondDirection|setPlane|doIf*)*)>
+<!ELEMENT setOrigin 			(#PCDATA|variable)*>
+<!ATTLIST setOrigin
+		  type					(nodeid|coord|vector)		#REQUIRED
+>	
 <!ELEMENT setFirstDirection		(#PCDATA|variable)*>
 <!ELEMENT setFirstAxis 			(variable)>
+<!ATTLIST setFirstAxis
+		  type					(nodeid|coord|vector)		#REQUIRED
+>
 <!ELEMENT setSecondDirection	(#PCDATA|variable)*>
 <!ELEMENT setPlane 				(variable)>
+<!ATTLIST setPlane
+		  type					(nodeid|coord|vector)		#REQUIRED
+>
 
 <!-- OBJECT parameter -->
 <!ELEMENT objectParameter 		(setId,setValue*)>

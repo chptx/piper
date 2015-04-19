@@ -63,7 +63,7 @@ namespace piper {
 		}
 
 		void ReaderLSDyna::nextlineSkip() {
-			getline_skipcomments(*m_stream, m_line, ReaderLSDyna::comment);
+			//getline_skipcomments(*m_stream, m_line, ReaderLSDyna::comment, b);
 		}
 
 		bool ReaderLSDyna::isValidCard() {

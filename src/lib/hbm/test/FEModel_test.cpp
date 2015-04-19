@@ -229,7 +229,7 @@ TEST(parsePamCrash,FEModel_test) {
 	m.parse( p, modelfile, true);
 	delete p;
 
-	EXPECT_EQ(32, m.getNbNode()); //get all model nodes + nodes created for special uses 
+	EXPECT_EQ(31, m.getNbNode()); //get all model nodes + nodes created for special uses 
 	EXPECT_TRUE(Node::isRegisteredIdFormat( IdFormat("NODE",7020563)));
 	EXPECT_GE(1e-5,std::abs(m.get<Node>( Node::getIdfromIdFormat( IdFormat("NODE",7020563)))->getCoordX() - 3.84251));
 	EXPECT_GE(1e-5,std::abs(m.get<Node>( Node::getIdfromIdFormat( IdFormat("NODE",7020563)))->getCoordY() + 94.412003));
@@ -256,7 +256,8 @@ TEST(parsePamCrash,FEModel_test) {
 	EXPECT_EQ(8, m.get<GroupNode>( m.getGroupNodes().listId()[3])->size());
 	// check frame
 	EXPECT_EQ(2, m.getNbFrames());
-	Nodecoord org = m.getFrameOrigin( m.getFrames().listId()[0]);
+	Id frameid = Frame::getIdfromIdFormat( IdFormat("FRAME",1992101)) ;
+	Nodecoord org = m.getFrameOrigin( frameid);
 	EXPECT_GE(1e-6,std::abs(org.getX() - 410.59601));
 	EXPECT_GE(1e-6,std::abs(org.getY() + 153.33501));
 	EXPECT_GE(1e-6,std::abs(org.getZ() + 115.828));

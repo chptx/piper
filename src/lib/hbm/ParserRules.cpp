@@ -55,6 +55,11 @@ namespace piper {
 				vector<VarBase*> v;
 				if (map_var.find( varname) != map_var.end()) 
 					v= map_var.at(varname);
+				else {
+					stringstream str;
+					str << "[FAILED] using undefined variable: " << varname<< endl;
+					throw std::runtime_error(str.str().c_str());
+				}
 				return v;
 			}
 
@@ -496,43 +501,51 @@ namespace piper {
 
 
 			vector<string> Parser::parsefile(  FEModel* femodel, const string filename, OPTION option) {
+				p.curnbline=0;
 				vector<string> incfiles;
-				p.incfiles.clear();
-
-				m_filename = filename;
-				p.option = option;
-				p.femodel=femodel;
-				boost::filesystem::path modelFilePath(m_filename);
-				ifstream file(modelFilePath.string(), ios::in);
-				if(!file.is_open())
-				{
-					cerr << "[FAILED] Parse model file: " << endl;
-					cerr << "Can not open model file: " << modelFilePath.string() << endl;
-				}
-				p.checkKwList();
-				p.stream=&file;
-				p.defineKwList();
-
-				while (p.getnextkeyword()) {
-					if (p.curkw == "*ELEMENT_SHELL_THICKNESS")
-						int c = 1;
-					p.keywordrules[p.curkw]->eval( &p);
-				}
-
-				if (p.incfiles.size()>0) {
-					vector<string> incfiles;
-					for(vector<string>::const_iterator it=p.incfiles.begin(); it!=p.incfiles.end(); ++it) {
-						boost::filesystem::path modelIncPath(*it);
-						string tmp;
-						if (!modelIncPath.has_parent_path())
-							tmp = modelFilePath.parent_path().string() + "/" + *it;
-						else tmp=*it;
-						incfiles.push_back( tmp);
+				ifstream file;
+				//try {
+					p.incfiles.clear();
+					p.curfile = filename;
+					p.option = option;
+					p.femodel=femodel;
+					boost::filesystem::path modelFilePath(p.curfile);
+					file.open(modelFilePath.string(), ios::in);
+					if(!file.is_open())	{
+						stringstream str;
+						str << "[FAILED] Parse model file: " << endl;
+						str << "Can not open model file: " << modelFilePath.string() << endl;
+						throw std::runtime_error(str.str().c_str());
+						return p.incfiles;
 					}
-					p.incfiles = incfiles;
-				}
-				file.close();
-				return p.incfiles;
+					p.checkKwList();
+					p.stream=&file;
+					p.defineKwList();
+
+					while (p.getnextkeyword()) {
+						p.keywordrules[p.curkw]->eval( &p);
+					}
+
+					if (p.incfiles.size()>0) {
+						vector<string> incfiles;
+						for(vector<string>::const_iterator it=p.incfiles.begin(); it!=p.incfiles.end(); ++it) {
+							boost::filesystem::path modelIncPath(*it);
+							string tmp;
+							if (!modelIncPath.has_parent_path())
+								tmp = modelFilePath.parent_path().string() + "/" + *it;
+							else tmp=*it;
+							incfiles.push_back( tmp);
+						}
+						p.incfiles = incfiles;
+					}
+					file.close();
+					return p.incfiles;
+				//}
+				//catch(std::exception e) { 
+				//	std::cerr<<e.what();
+				//	file.close();
+				//	return p.incfiles;
+				//}
 			}
 
 
@@ -540,10 +553,10 @@ namespace piper {
 				vector<string> incfiles;
 				p.incfiles.clear();
 
-				m_filename = source;
+				p.curfile = source;
 				p.option = OPTION::UPDATE_FILES;
 				p.femodel=femodel;
-				boost::filesystem::path modelFilePath(m_filename);
+				boost::filesystem::path modelFilePath(p.curfile);
 				ifstream file(modelFilePath.string(), ios::in);
 				if(!file.is_open())
 				{
@@ -616,12 +629,12 @@ namespace piper {
 
 
 			void ParserInfo::nextlineSkip() {
-				getline_skipcomments(*stream, curline, myFormatinfo.commcar);
+				getline_skipcomments(*stream, curline, myFormatinfo.commcar, curnbline);
 			}
 
 			void ParserInfo::nextlineSkip( ActionType action) {
 				if (action==ActionType::PARSE)
-					getline_skipcomments(*stream, curline, myFormatinfo.commcar);
+					getline_skipcomments(*stream, curline, myFormatinfo.commcar, curnbline);
 				else if (action==ActionType::UPDATE) {
 
 					while (getline (*stream,curline)) {
@@ -630,7 +643,6 @@ namespace piper {
 							curline.clear();
 						}
 						else  {
-
 							return;
 						}
 
@@ -713,10 +725,10 @@ namespace piper {
 				//check if rules exist for all keywords to parse
 				for (set<string>::const_iterator it=keywordlist.begin(); it!=keywordlist.end(); ++it) {
 					if (keywordrules.find(*it) == keywordrules.end()) {
-						keywordlist.clear();
 						stringstream str;
 						str << "[FAILED] Definition of parsing rules: " << endl;
 						str << "Missing rules for Keyword: " << *it << endl;
+						keywordlist.clear();
 						throw std::runtime_error(str.str().c_str());
 						return ;
 					}
@@ -1017,39 +1029,50 @@ namespace piper {
 					p->updateline.push_back( p->strtoparse);
 				}
 
-				if (m_type==Type::UIpos) {
-					Var<unsigned int>* curvar = new Var<unsigned int>( VarBase::TypeVar::UI);
-					catchValue(ss, curvar, curparam);
-					//keep only value > 0
-					Var<unsigned int>* curvarok = new Var<unsigned int>(VarBase::TypeVar::UI);
-					for(size_t n=0; n<curvar->size(); n++) {
-						if (curvar->get(n)>0) {
-							curvarok->setValue( curvar->get(n));
+				try {
+					if (m_type==Type::UIpos) {
+						Var<unsigned int>* curvar = new Var<unsigned int>( VarBase::TypeVar::UI);
+						catchValue(ss, curvar, curparam, m_var);
+						//keep only value > 0
+						Var<unsigned int>* curvarok = new Var<unsigned int>(VarBase::TypeVar::UI);
+						for(size_t n=0; n<curvar->size(); n++) {
+							if (curvar->get(n)>0) {
+								curvarok->setValue( curvar->get(n));
+							}
 						}
+						delete curvar;
+						curvarok->setParam( curparam);
+						p->localvar.setVar( m_var, curvarok);
 					}
-					delete curvar;
-					curvarok->setParam( curparam);
-					p->localvar.setVar( m_var, curvarok);
+					else if (m_type==Type::UI) {
+						Var<unsigned int>* curvar = new Var<unsigned int>(VarBase::TypeVar::UI);
+						catchValue(ss, curvar, curparam, m_var);
+						curvar->setParam( curparam);
+						p->localvar.setVar( m_var, curvar);
+					}
+					else if (m_type==Type::F) {
+						Var<double>* curvar = new Var<double>(VarBase::TypeVar::F);
+						catchValue(ss, curvar, curparam, m_var);
+						curvar->setParam( curparam);
+						p->localvar.setVar( m_var, curvar);
+					}
+					else if (m_type==Type::C) {
+						Var<string>* curvar = new Var<string>(VarBase::TypeVar::C);
+						catchValue(ss, curvar, curparam, m_var);
+						curvar->setParam( curparam);
+						p->localvar.setVar( m_var, curvar);
+					}		
 				}
-				else if (m_type==Type::UI) {
-					Var<unsigned int>* curvar = new Var<unsigned int>(VarBase::TypeVar::UI);
-					catchValue(ss, curvar, curparam);
-					curvar->setParam( curparam);
-					p->localvar.setVar( m_var, curvar);
+				catch(std::exception e) {
+					std::stringstream str;
+					str << e.what() << endl;
+					FileParts fp=fileparts(p->curfile);
+					str << "file :" << fp.name << fp.ext << " at line number " << p->curnbline  << endl;
+					throw std::runtime_error(str.str().c_str());
+					return ;
 				}
-				else if (m_type==Type::F) {
-					Var<double>* curvar = new Var<double>(VarBase::TypeVar::F);
-					catchValue(ss, curvar, curparam);
-					curvar->setParam( curparam);
-					p->localvar.setVar( m_var, curvar);
-				}
-				else if (m_type==Type::C) {
-					Var<string>* curvar = new Var<string>(VarBase::TypeVar::C);
-					catchValue(ss, curvar, curparam);
-					curvar->setParam( curparam);
-					p->localvar.setVar( m_var, curvar);
-				}		
 				if ((p->actionType == UPDATE)  && (p->keywordrulesupdate[p->curkw].isVariableDefined( m_var))) {
+
 					// object associated with this kw and variable name
 					std::string objectype, objectmethod;
 					p->keywordrulesupdate[p->curkw].getVariableUpdateInfo( m_var, objectype, objectmethod );
@@ -1186,6 +1209,18 @@ namespace piper {
 				}
 			}
 
+			void setId::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				m_methodname = element->Name();
+				m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
+				m_inputType.push_back( Parsed);
+				if (element->Attribute("source")) {
+					m_input.push_back( element->Attribute("source"));
+					m_inputType.push_back( User);
+				}
+				setupdateInfo( p);
+			}
+
+				
 			void addInGroup::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 				m_methodname = element->Name();
 				m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
@@ -1208,6 +1243,30 @@ namespace piper {
 
 			void sourceId::eval( ParserInfo* p) {
 				p->sourceId = m_source;
+			}
+
+			void setOrigin::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				m_methodname = element->Name();
+				m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
+				m_inputType.push_back( Parsed);
+				m_input.push_back( element->Attribute("type"));
+				m_inputType.push_back( User);
+			}
+
+			void setFirstAxis::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				m_methodname = element->Name();
+				m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
+				m_inputType.push_back( Parsed);
+				m_input.push_back( element->Attribute("type"));
+				m_inputType.push_back( User);
+			}
+
+			void setPlane::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				m_methodname = element->Name();
+				m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
+				m_inputType.push_back( Parsed);
+				m_input.push_back( element->Attribute("type"));
+				m_inputType.push_back( User);
 			}
 
 			void setValue::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
@@ -1471,9 +1530,6 @@ namespace piper {
 				else if (p->curobjtype == "Frame") {
 					if (p->curobjmethod.method_name == "setId") {
 						p->curobjidpiper = apply_setId<Frame>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
-					}
-					else if (p->curobjmethod.method_name == "setType") {
-						applyMethod< apply_setType<Frame>>(p->curobjidpiper, p->curobjmethod, p->localvar, p->femodel);
 					}
 					else if (p->curobjmethod.method_name == "setName") {
 						applyMethod< apply_setName<Frame>>(p->curobjidpiper, p->curobjmethod, p->localvar, p->femodel);

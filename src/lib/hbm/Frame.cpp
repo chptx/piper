@@ -7,8 +7,9 @@
 namespace piper {
 	namespace hbm {
 
-		Frame::Frame() {}
+		Frame::Frame(): m_origin_defined(false) {}
 
+		Frame::Frame( const Id id): m_origin_defined(false), MeshComponentIdName< VId>( id) {};
 
 		void Frame::convId( std::map<Id,Id>& map_id) {
 			for (size_t n=0; n<size(); n++) {
@@ -16,32 +17,10 @@ namespace piper {
 			}
 		}
 
-		Frame::TypeFrame Frame::getType() const {
-			return m_type;
-		}
-
-		void Frame::setType( Frame::TypeFrame type) {
-			m_type =type;
-		}
-
-		void Frame::setType(const std::string& type){
-			std::string typelower( type);
-			std::transform(typelower.begin(), typelower.end(), typelower.begin(), ::tolower);
-			if(!typelower.compare("node")){
-				m_type=TypeFrame::NODE;
-			}
-			else if(!typelower.compare("coord")){
-				m_type=TypeFrame::COORD;
-			}
-			else if(!typelower.compare("vector")){
-				m_type=TypeFrame::VECT;
-			}			else 
-				m_type=TypeFrame::NOTYPE;
-		}
-
 
 		void Frame::setOrigin( const Id& id) {
 			m_origin = id;
+			m_origin_defined = true;
 		}
 
 		void Frame::setFirstDirection( const Id& id, AxisName dir) {
