@@ -120,6 +120,10 @@ void Check::check()
             << " | elements3D: " << fem.getNbGroupElements3D()
             << " | groups: " << fem.getNbGroupGroups()
             << " |" << endl;
+		if (fem.getNbFrames() > 0) {
+			out << "Nb groups of  frames: " << fem.getNbFrames()
+            << " |" << endl;
+		}
 
     }
     else
