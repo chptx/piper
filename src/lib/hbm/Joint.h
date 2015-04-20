@@ -18,44 +18,42 @@
 
 
 namespace piper {
-	namespace hbm {
+namespace hbm {
 
-		/**
-		* @brief A Joint.
-		*
-		* Container for a joint defined by a vector of nodes that defines its DOF 
-		*
-		* @author Erwan Jolivet @date 2015
-		*/
-		class Joint : public MeshComponentIdName< VId>, public IdGenerator<Joint> {
-		public :
-		HBM_EXPORT	enum JointType {JOINT_NOTYPE=-1, JOINT_SPHERICAL, JOINT_REVOLUTE };
+/**
+* @brief A Joint.
+*
+* Container for a joint defined by a vector of nodes that defines its DOF
+*
+* @author Erwan Jolivet @date 2015
+*/
+class Joint : public MeshComponentIdName< VId>, public IdGenerator<Joint> {
+public :
+    HBM_EXPORT enum JointType {JOINT_NOTYPE=-1, JOINT_SPHERICAL, JOINT_REVOLUTE };
 
+    Joint( ) {};
+    Joint( const Id id): MeshComponentIdName< VId>( id) {};
 
-			Joint( ) {};
-			Joint( const Id id): MeshComponentIdName< VId>( id) {};
+    /// set joint type
+    void setType( const std::string& type);
 
-            /// set joint type
-			void setType( const std::string& type);
+    HBM_EXPORT JointType getJointType( ) const;
 
-		HBM_EXPORT	JointType getJointType( ) const;
+    /// add a new node id for joint definition
+    void addNodeDef( const Id nid );
 
-            /// add a new node id for joint definition
-			void addNodeDef( const Id nid );
+    void add(FEModel* mesh);
 
-			void add(FEModel* mesh);
+private:
+    JointType m_type;
+};
 
+class Joints : public MeshComponentContainer< Joint> {
 
-		private:
-			JointType m_type;
-		};
-
-		class Joints : public MeshComponentContainer< Joint> {
-
-		public:
-			Joints(): MeshComponentContainer< Joint>( "JOINTS")  {};
-		};
-	}
+public:
+    Joints(): MeshComponentContainer< Joint>( "JOINTS")  {};
+};
+}
 }
 
 #endif
