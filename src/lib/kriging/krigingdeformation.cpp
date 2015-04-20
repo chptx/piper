@@ -125,7 +125,7 @@ bool KrigingDeformation::verifyCtrlPtAreDistinct(double minDist){
       
     _identicalCtrlPtId.clear();
 
-#ifdef USE_OPENMP
+#ifdef _OPENMP
     std::vector<std::vector<unsigned int> > identicalCtrlPtIdChunks;
     identicalCtrlPtIdChunks.resize(omp_get_max_threads());
     #pragma omp parallel
@@ -274,7 +274,7 @@ bool KrigingDeformation::ComputeEuclidianDistCorrelationMatrix(){ //TODOThomas :
    /*     std::vector<double> distV;
         Matrix<double,Dynamic,Dynamic,RowMajor> coordTemp;//1,_nbDim); //Beware to use row vector
         try{
-        #ifdef USE_OPENMP
+        #ifdef _OPENMP
         coordTemp.resize(omp_get_max_threads(),_nbDim);
         distV.resize(omp_get_max_threads());
         #else
@@ -294,7 +294,7 @@ bool KrigingDeformation::ComputeEuclidianDistCorrelationMatrix(){ //TODOThomas :
             coordTemp.resize(1,_nbDim); //Beware not to forget to resize in parallelized loop //Beware to use matrix as row vector and not vector which are column vector
             dist=0;/*
             int threadNum ;
-            #ifdef USE_OPENMP
+            #ifdef _OPENMP
             threadNum=omp_get_thread_num();
             #else
             threadNum=0;
@@ -365,7 +365,7 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMes
 
     try{
         MatrixXd matTest;
-#ifdef USE_OPENMP
+#ifdef _OPENMP
         matTest.resize(omp_get_max_threads(),_nbCtrlPt+_nbHomogeneousDim);
 #else
         matTest.resize(1,_nbCtrlPt+_nbHomogeneousDim);

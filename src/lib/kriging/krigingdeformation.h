@@ -6,7 +6,7 @@
 #include <memory>
 #include <set>
 
-#ifdef USE_OPENMP
+#ifdef _OPENMP
 #include "omp.h"
 #endif
 

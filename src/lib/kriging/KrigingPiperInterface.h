@@ -19,7 +19,7 @@
 #include <Eigen/Sparse>
 #include <memory>
 
-#ifdef USE_OPENMP
+#ifdef _OPENMP
 #include "omp.h"
 #endif
 

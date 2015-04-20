@@ -4,7 +4,7 @@
 #include <sstream>
 #include <memory>
 
-#ifdef USE_OPENMP
+#ifdef _OPENMP
 #include "omp.h"
 #endif
 
@@ -177,7 +177,7 @@ void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes
         throw std::exception(msg.c_str());
     }
 
-#ifdef USE_OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
+#ifdef _OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
     int max_threads = omp_get_max_threads();
     std::vector<std::tuple<Nodes::const_iterator,Nodes::const_iterator,int> > chunks;
     chunks.reserve(max_threads); 
@@ -216,7 +216,7 @@ void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes
            throw std::exception("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt, srcMesh) or compute was not performed");
 
 
-#ifdef USE_OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
+#ifdef _OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
     chunks.clear();
     chunks.reserve(max_threads); 
     chunk_size= outputNodes->size() / max_threads;
@@ -281,7 +281,7 @@ double KrigingPiperInterface::getRelativeError(Nodes& nodesToCompareWith){
         throw std::exception(msg.c_str());
     }
 
-#ifdef USE_OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
+#ifdef _OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
     int max_threads = omp_get_max_threads();
     std::vector<std::tuple<Nodes::const_iterator,Nodes::const_iterator,int> > chunks;
     chunks.reserve(max_threads); 
