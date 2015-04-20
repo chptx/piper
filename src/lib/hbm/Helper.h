@@ -66,8 +66,10 @@ namespace piper {
 		bool dirExists(const char *path);
 		bool fileExists(const char *file);
 		bool getline_skipcomments(std::ifstream &file, std::string &line, std::string comment);
-
-
+		void copyline(std::ofstream &outfile, std::string &line);
+		void copyline_comments(std::ifstream &file, std::ofstream &outfile, std::string &line, std::string& comment);
+		void copyline_onlycomments(std::ifstream &file, std::ofstream &outfile, std::string &line, std::string& comment);
+		bool isComment( std::string &line, std::string& comment);
 		// **********************************************************
 		// fixed width cout
 		// **********************************************************

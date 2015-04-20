@@ -10,6 +10,7 @@
 #else
 #	define HBM_EXPORT
 #endif
+#include<set>
 
 #include "Helper.h"
 #include "types.h"

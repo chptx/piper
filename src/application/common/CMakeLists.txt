@@ -1,6 +1,7 @@
 project(piper-common)
-
-find_package(PythonLibs REQUIRED)
+IF(NOT PYTHONLIBS_FOUND)
+    find_package(PythonLibs REQUIRED)
+endif()
 include_directories(${PYTHON_INCLUDE_PATH})
 link_directories(${SOFA_LIBRARY_DIRS})
 include_directories(${SOFA_INCLUDE_DIRS})
@@ -39,7 +40,6 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper.common python package generation using SWIG")
     include_directories(${PYTHON_INCLUDE_PATH})
     include(${SWIG_USE_FILE})
-
     set_source_files_properties(common.i PROPERTIES CPLUSPLUS ON)
     set_source_files_properties(common.i PROPERTIES SWIG_FLAGS "-includeall")
     swig_add_module(common python common.i)

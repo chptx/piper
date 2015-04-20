@@ -33,7 +33,7 @@ QTextStream& WARNING(QTextStream& out)
     return out << "<font color=\"orange\">[WARNING]</font> ";
 }
 
-QTextStream& ERROR(QTextStream& out)
+QTextStream& ERRORMSG(QTextStream& out)
 {
     return out << "<font color=\"red\">[ERROR]</font> ";
 }

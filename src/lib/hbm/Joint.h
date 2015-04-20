@@ -1,9 +1,18 @@
 #ifndef PIPER_HBM_JOINT_H
 #define PIPER_HBM_JOINT_H
 
-
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
 
 #include "IMeshComponent.h"
+#include "IdGenerator.h"
 #include "MeshComponentIdName.h"
 #include "MeshComponentContainer.h"
 
@@ -20,7 +29,7 @@ namespace piper {
 		*/
 		class Joint : public MeshComponentIdName< VId>, public IdGenerator<Joint> {
 		public :
-			enum JointType {JOINT_NOTYPE=-1, JOINT_SPHERICAL, JOINT_REVOLUTE };
+		HBM_EXPORT	enum JointType {JOINT_NOTYPE=-1, JOINT_SPHERICAL, JOINT_REVOLUTE };
 
 
 			Joint( ) {};
@@ -29,7 +38,7 @@ namespace piper {
             /// set joint type
 			void setType( const std::string& type);
 
-			JointType getJointType( ) const;
+		HBM_EXPORT	JointType getJointType( ) const;
 
             /// add a new node id for joint definition
 			void addNodeDef( const Id nid );

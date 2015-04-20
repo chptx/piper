@@ -5,7 +5,7 @@
 namespace piper {
 namespace hbm {
 
-void parseIds(std::set<Id>& idCont, tinyxml2::XMLElement* element)
+void parseIds(SId& idCont, tinyxml2::XMLElement* element)
 {
     if (element != nullptr && element->GetText() != nullptr) {
         Id id;
@@ -15,7 +15,7 @@ void parseIds(std::set<Id>& idCont, tinyxml2::XMLElement* element)
     }
 }
 
-void parseIds(std::vector<Id>& idCont, tinyxml2::XMLElement* element)
+void parseIds(VId& idCont, tinyxml2::XMLElement* element)
 {
     if (element != nullptr && element->GetText() != nullptr) {
         Id id;
@@ -57,10 +57,28 @@ void parseNames(std::set<std::string>& nameCont, tinyxml2::XMLElement* element)
     }
 }
 
-void serializeIds(tinyxml2::XMLElement* element, std::set<Id> const& idCont)
+void parseNames(std::vector<std::string>& nameCont, tinyxml2::XMLElement* element)
+{
+    if (element != nullptr && element->GetText() != nullptr) {
+        std::string name;
+        std::stringstream names(element->GetText());
+        while(names >> name)
+            nameCont.push_back(name);
+    }
+}
+
+void serializeIds(tinyxml2::XMLElement* element, SId const& idCont)
 {
     std::stringstream ids;
-    for (std::set<Id>::const_iterator it=idCont.begin(); it!=idCont.end(); ++it)
+    for (SId::const_iterator it=idCont.begin(); it!=idCont.end(); ++it)
+        ids << *it << " ";
+    element->SetText(ids.str().c_str());
+}
+
+void serializeIds(tinyxml2::XMLElement* element, VId const& idCont)
+{
+    std::stringstream ids;
+    for (VId::const_iterator it=idCont.begin(); it!=idCont.end(); ++it)
         ids << *it << " ";
     element->SetText(ids.str().c_str());
 }
@@ -82,7 +100,13 @@ void serializeValue(tinyxml2::XMLElement* element, std::vector<double> const& va
     element->SetText(values.str().c_str());
 }
 
-
+void serializeStr(tinyxml2::XMLElement* element, std::vector<std::string> const& valueCont)
+{
+    std::stringstream values;
+    for (std::vector<std::string>::const_iterator it=valueCont.begin(); it!=valueCont.end(); ++it)
+        values << *it << " ";
+    element->SetText(values.str().c_str());
+}
 
 }
 }

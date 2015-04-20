@@ -14,9 +14,21 @@ set(SOFA_SRC "" CACHE PATH "path to sofa source")
 
 set(SOFA_USE_EXTERNAL False CACHE BOOL "Use the specified Sofa install (yes/no)")
 
+set(SOFA_VERSION_NUM "1_0" CACHE VERSION "sofa version number")
+
+set(SOFA_BUILD_SUFFIX "" CACHE STRING "sofa build suffix (d=debug, rd=ReleaseWithDebugInfo, default=Relase/minSizeRelease)")
+if(NOT SOFA_BUILD_SUFFIX STREQUAL "d" AND NOT SOFA_BUILD_SUFFIX STREQUAL "rd"  AND NOT SOFA_BUILD_SUFFIX STREQUAL "")
+	set(SOFA_BUILD_SUFFIX "")
+endif()
+
 set(SOFA_EXTLIBS_DIR ${CMAKE_SOURCE_DIR}/extlibs/sofa)
+
 set(SOFA_EXTLIBS_INCLUDE_DIR ${SOFA_EXTLIBS_DIR}/include)
-set(SOFA_EXTLIBS_LIB_DIR ${SOFA_EXTLIBS_DIR}/lib/${CMAKE_LIBRARY_ARCHITECTURE})
+if(UNIX)
+    set(SOFA_EXTLIBS_LIB_DIR ${SOFA_EXTLIBS_DIR}/lib/${CMAKE_LIBRARY_ARCHITECTURE}) #will be a problem with sofa compiled for other target machine 
+elseif(WIN32)
+    set(SOFA_EXTLIBS_LIB_DIR ${SOFA_EXTLIBS_DIR}/lib/${CMAKE_SYSTEM_NAME}/${CMAKE_SYSTEM_PROCESSOR}) #will be a problem with sofa compiled for other target machine
+endif()
 set(SOFA_EXTLIBS_PYTHON_DIR ${SOFA_EXTLIBS_DIR}/lib/python/dist-packages/sofa)
 
 set(SOFA_VERSION_NUM "1_0" CACHE VERSION "sofa version number")
@@ -33,16 +45,13 @@ set(SOFA_INCLUDE_DIRS
     ${SOFA_EXTLIBS_INCLUDE_DIR}/extlibs/tinyxml
 )
 
-if(UNIX)
-    set(SOFA_LIBRARY_DIRS ${SOFA_EXTLIBS_LIB_DIR})
-elseif(MSVC)
-endif(UNIX)
+set(SOFA_LIBRARY_DIRS ${SOFA_EXTLIBS_LIB_DIR})
 
-# required librairies for piper
-set(SOFA_LIBRARIES
-    SofaSimulationGraph${SOFA_BUILD_SUFFIX}
-    SofaGuiCommon${SOFA_BUILD_SUFFIX}
-    SofaHelper${SOFA_BUILD_SUFFIX}
+# required libraries for piper
+set(SOFA_LIBRARIES 
+    SofaSimulationGraph
+    SofaGuiCommon
+    SofaHelper
 )
 
 # required plugins for piper
@@ -57,6 +66,39 @@ set(SOFA_PLUGINS
     SofaQtQuickGUI
     SofaPiper
 )
+
+#
+# rename SOFA_LIBRARIES with version number and build suffix and debug version (windows only ?)
+#
+if(WIN32) 
+    set(temp_SOFA_LIBRARIES)
+    foreach( sofa_lib_i ${SOFA_LIBRARIES})
+        LIST(APPEND temp_SOFA_LIBRARIES optimized ${sofa_lib_i}_${SOFA_VERSION_NUM}${SOFA_BUILD_SUFFIX} debug ${sofa_lib_i}_${SOFA_VERSION_NUM}d)
+    endforeach()
+    set(SOFA_LIBRARIES ${temp_SOFA_LIBRARIES})
+endif(WIN32)
+
+#
+# have a variable with plugins full path 
+#
+SET(SOFA_PLUGINS_FULLPATH)
+if(WIN32)
+	foreach( sofa_plugin_i ${SOFA_PLUGINS})
+        if(NOT ${SOFA_USE_EXTERNAL} OR EXISTS ${SOFA_BUILD}/bin/${sofa_plugin_i}_${SOFA_VERSION_NUM}${SOFA_BUILD_SUFFIX}${CMAKE_SHARED_LIBRARY_SUFFIX})
+			LIST(APPEND SOFA_PLUGINS_FULLPATH ${SOFA_EXTLIBS_LIB_DIR}/${sofa_plugin_i}_${SOFA_VERSION_NUM}${SOFA_BUILD_SUFFIX}${CMAKE_SHARED_LIBRARY_SUFFIX})
+        endif()
+        if(EXISTS ${SOFA_EXTLIBS_LIB_DIR}/${sofa_plugin_i}_${SOFA_VERSION_NUM}d${CMAKE_SHARED_LIBRARY_SUFFIX} OR EXISTS ${SOFA_BUILD}/bin/${sofa_plugin_i}_${SOFA_VERSION_NUM}d${CMAKE_SHARED_LIBRARY_SUFFIX})
+			LIST(APPEND SOFA_PLUGINS_FULLPATH ${SOFA_EXTLIBS_LIB_DIR}/${sofa_plugin_i}_${SOFA_VERSION_NUM}d${CMAKE_SHARED_LIBRARY_SUFFIX})
+        endif()
+	endforeach()
+else()
+	foreach( sofa_plugin_i ${SOFA_PLUGINS})
+        if(NOT ${SOFA_USE_EXTERNAL} OR EXISTS ${SOFA_BUILD}/lib/${sofa_plugin_i}${CMAKE_SHARED_LIBRARY_SUFFIX})
+            LIST(APPEND SOFA_PLUGINS_FULLPATH ${SOFA_EXTLIBS_LIB_DIR}/${sofa_plugin_i}${CMAKE_SHARED_LIBRARY_SUFFIX})
+        endif()
+	endforeach()
+endif()
+
 
 message(STATUS "Using Sofa")
 
@@ -108,17 +150,35 @@ if(${SOFA_USE_EXTERNAL})
             add_custom_command(TARGET sofa-libs-copy
                 PRE_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${SOFA_EXTLIBS_LIB_DIR}/${LIB}
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${CMAKE_BINARY_DIR}/lib/sofa/${LIB}
-            )
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${CMAKE_BINARY_DIR}/lib/sofa/${LIB} 
+                )
         endforeach(LIB)
-    elseif(MSVC)
-        file(GLOB SOFA_LIBS RELATIVE ${SOFA_BUILD}/bin ${SOFA_BUILD}/bin/*.dll)
-        foreach(LIB ${SOFA_LIBS})
+    elseif(WIN32)
+        file(GLOB SOFA_STATIC_LIBS RELATIVE ${SOFA_BUILD}/lib ${SOFA_BUILD}/lib/*.lib ${SOFA_BUILD}/lib/*.exp)
+        foreach(LIB ${SOFA_STATIC_LIBS})
             add_custom_command(TARGET sofa-libs-copy
                 PRE_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${SOFA_EXTLIBS_LIB_DIR}/${LIB}
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${CMAKE_BINARY_DIR}/bin/${LIB}
-            )
+                )
+            if(NOT MSVC)
+                add_custom_command(TARGET sofa-libs-copy
+                    PRE_BUILD
+                    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${CMAKE_BINARY_DIR}/lib/sofa/${LIB}
+                )
+            endif(NOT MSVC)
+        endforeach(LIB)
+        file(GLOB SOFA_DYNAMIC_LIBS RELATIVE ${SOFA_BUILD}/bin ${SOFA_BUILD}/bin/*.dll ${SOFA_BUILD}/bin/*.pdb)
+        foreach(LIB ${SOFA_DYNAMIC_LIBS})
+            add_custom_command(TARGET sofa-libs-copy
+                PRE_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/bin/${LIB} ${SOFA_EXTLIBS_LIB_DIR}/${LIB}
+                )
+            if(NOT MSVC)
+                add_custom_command(TARGET sofa-libs-copy
+                    PRE_BUILD
+                    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/bin/${LIB} ${CMAKE_BINARY_DIR}/lib/sofa/${LIB}
+                )
+            endif(NOT MSVC)
         endforeach(LIB)
     endif(UNIX)
 
@@ -148,6 +208,17 @@ if(${SOFA_USE_EXTERNAL})
             COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_SRC}/${PYTHON_FILE} ${CMAKE_BINARY_DIR}/lib/python/dist-packages/sofa/${PYTHON_FILE}
 #            COMMENT "copy python: ${PYTHON_FILE}"
         )
+        if(MSVC)
+            add_custom_command(TARGET sofa-python-copy
+                PRE_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_SRC}/${PYTHON_FILE} ${CMAKE_BINARY_DIR}/application/lib/python/dist-packages/sofa/${PYTHON_FILE}
+            )         
+        elseif(NOT MSVC)
+            add_custom_command(TARGET sofa-python-copy
+                PRE_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_SRC}/${PYTHON_FILE} ${CMAKE_BINARY_DIR}/lib/python/dist-packages/sofa/${PYTHON_FILE}
+            )           
+        endif(MSVC)
     endforeach(PYTHON_FILE)
     
     # convenient sofa global update target
@@ -166,26 +237,40 @@ else(${SOFA_USE_EXTERNAL})
     if(UNIX)
         file(GLOB SOFA_LIBS ${SOFA_EXTLIBS_LIB_DIR}/*.so)
         file(COPY ${SOFA_LIBS} DESTINATION ${CMAKE_BINARY_DIR}/lib/sofa)
-    elseif(MSVC)
-        file(GLOB SOFA_LIBS ${SOFA_EXTLIBS_LIB_DIR}/*.dll)
-        # To be continued...
+    elseif(NOT MSVC)
+        #file(GLOB SOFA_LIBS ${SOFA_EXTLIBS_LIB_DIR}/*.dll ${SOFA_EXTLIBS_LIB_DIR}/*.lib ${SOFA_EXTLIBS_LIB_DIR}/*.exp ${SOFA_EXTLIBS_LIB_DIR}/*.pdb) #TODO : do something for IDE other than msvc
+        #file(COPY ${SOFA_LIBS} DESTINATION ${CMAKE_BINARY_DIR}/lib/sofa)
     endif(UNIX)
     
     # python
-    file(COPY ${SOFA_EXTLIBS_PYTHON_DIR} DESTINATION ${CMAKE_BINARY_DIR}/lib/python/dist-packages)
+    if(MSVC)
+        file(COPY ${SOFA_EXTLIBS_PYTHON_DIR} DESTINATION ${CMAKE_BINARY_DIR}/application/lib/python/dist-packages)
+    elseif(NOT MSVC)
+        file(COPY ${SOFA_EXTLIBS_PYTHON_DIR} DESTINATION ${CMAKE_BINARY_DIR}/lib/python/dist-packages)
+    endif(MSVC)
 endif(${SOFA_USE_EXTERNAL})
+
+
 
 #
 # install libs
 #
 if(UNIX)
     file(GLOB SOFA_LIBS ${SOFA_EXTLIBS_LIB_DIR}/*.so)
-    install(FILES ${SOFA_LIBS} DESTINATION lib/sofa)
-elseif(MSVC)
-    file(GLOB SOFA_LIBS ${SOFA_EXTLIBS_LIB_DIR}/*.dll)
-    install(FILES ${SOFA_LIBS} DESTINATION bin)
-    # To be continued...
+    install(FILES ${SOFA_LIBS} DESTINATION lib/sofa) 
+elseif(WIN32)
+    foreach( sofa_lib_i ${SOFA_LIBRARIES})
+        if(EXISTS ${SOFA_EXTLIBS_LIB_DIR}/${sofa_lib_i}${CMAKE_SHARED_LIBRARY_SUFFIX})
+            install(FILES ${SOFA_EXTLIBS_LIB_DIR}/${sofa_lib_i}${CMAKE_SHARED_LIBRARY_SUFFIX} DESTINATION bin)
+        endif()
+    endforeach()
+    foreach( sofa_plugin_i ${SOFA_PLUGINS_FULLPATH})
+        if(EXISTS ${sofa_plugin_i})
+            install(FILES ${sofa_plugin_i} DESTINATION bin)
+        endif()
+	endforeach()
 endif(UNIX)
+
 
 #
 # install python

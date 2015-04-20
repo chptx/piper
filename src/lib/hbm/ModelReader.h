@@ -11,7 +11,7 @@ namespace piper {
 	namespace hbm {
 		class ModelReader {
 		public:
-			void read(const std::string& filename, FEModel *femodel, bool verbose=true);
+			void read(const std::string& filename, FEModel *femodel, bool verbose=false);
 
 		private:
 			bool readVTK(const FileParts filename, FEModel *femodel, std::stringstream& ss);

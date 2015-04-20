@@ -25,7 +25,7 @@ std::string const& Entity::name() const
 
 std::vector<double> Entity::getOneVertex(const FEModel *fem) const
 {
-    Id idElem2D = *(fem->getGroupElement2D(*(groupElement2D.begin())).get().begin());
+    Id idElem2D = *(fem->getGroupElements2D(*(groupElement2D.begin())).get().begin());
     Id idNode = *(fem->getElement2D(idElem2D).get().begin());
     Node const& node = fem->getNode(idNode);
     std::vector<double> vertex;

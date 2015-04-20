@@ -27,12 +27,12 @@ set(HEADER_FILES
 	InitRegistration.h
 	IReader.h
 	MeshComponent.h
-	MeshComponent.inl
 	MeshComponentContainer.h
 	MeshComponentContainer.inl
 	MeshComponentIdName.h
 	MeshDefState.h
 	Node.h
+	NodeCoord.h
 	ReaderLSDyna.h
 	ModelWriter.h
 	ModelReader.h
@@ -42,7 +42,10 @@ set(HEADER_FILES
 	MathHelper.h
 	Frame.h
 	Joint.h
+	IdGenerator.h
+	IdGenerator.inl
     types.h
+	FEModelParameter.h
 )
 
 set(SOURCE_FILES
@@ -67,6 +70,8 @@ set(SOURCE_FILES
 	MathHelper.cpp
 	Frame.cpp
 	Joint.cpp
+	FEModelParameter.cpp
+	IdGenerator.cpp
 )
 
 set(SWIG_FILES
@@ -83,7 +88,9 @@ endif()
 install(FILES ${HEADER_FILES} DESTINATION include/piper/hbm)
 
 find_package(SWIG)
-find_package(PythonLibs)
+IF(NOT PYTHONLIBS_FOUND)
+	find_package(PythonLibs)
+endif()
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper.hbm python package generation using SWIG")
     include_directories(${PYTHON_INCLUDE_PATH})

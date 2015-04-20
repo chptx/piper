@@ -18,7 +18,7 @@ MeshPiper::MeshPiper(piper::hbm::HumanBodyModel const& model, std::string const&
     Entity const& entity = model.metadata().entity(entityName);
     // group element 2D
     for (auto it = entity.groupElement2D.begin(); it != entity.groupElement2D.end(); ++it) {
-        SId sid = fem.getGroupElement2D(*it).get();
+        SId sid = fem.getGroupElements2D(*it).get();
         for(auto it=sid.begin(); it!=sid.end(); ++it) {
             Element const& elem = fem.getElement2D(*it);
             addElement(elem);

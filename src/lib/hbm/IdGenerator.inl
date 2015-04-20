@@ -1,0 +1,114 @@
+#include <iterator>
+#include "IdGenerator.h"
+
+namespace piper {
+	namespace hbm {
+
+		template <typename T>
+		unsigned int IdGenerator<T>::cs_count_ =-1;
+		template <typename T>
+		std::map<IdFormat, unsigned int, IdFormatCompare > IdGenerator<T>::m_map_idf_id;
+		template <typename T>
+		std::map<unsigned int, IdFormat> IdGenerator<T>::m_map_id_idf;
+
+		template <typename T>
+		VId IdGenerator<T>::getIdfromIdFormat( const std::string& key) {
+			std::vector<Id> vid;
+			//std::vector<string> vidstr;
+			std::map<IdFormat, unsigned int, IdFormatCompare>::const_iterator it;
+			for (it=m_map_idf_id.begin(); it!=m_map_idf_id.end(); ++it) {
+				if ((it->first).m_k() == key)
+					vid.push_back( it->second);
+			}
+			return vid;
+		}
+
+		template <typename T>
+		void IdGenerator<T>::unregisteredId( const std::vector<Id>& vid) {			
+			for (std::vector<Id>::const_iterator it=vid.begin(); it!=vid.end(); ++it) {
+				IdFormat idf;
+				idf =  m_map_id_idf[ *it];
+				m_map_id_idf.erase( *it);
+				m_map_idf_id.erase ( idf);
+			}
+			if (m_map_id_idf.size()>0)
+				cs_count_= m_map_id_idf.rbegin()->first;
+			else
+				cs_count_ = -1;
+
+		}
+
+		template <typename T>
+		void IdGenerator<T>::unregisteredId( const Id& vid) {	
+			std::vector<Id> vvid;
+			vvid.push_back( vid);
+			IdGenerator<T>::unregisteredId( vvid);
+
+		}
+
+
+		template <typename T>
+		void IdGenerator<T>::serializeIdXml(tinyxml2::XMLElement* element) {
+			VId vidpiper, vidvendor;
+			std::vector<std::string> vkey, vidstrvendor;
+			std::map<unsigned int, IdFormat>::const_iterator it;
+			for (it=m_map_id_idf.begin(); it!=m_map_id_idf.end(); ++it ) {
+				vidpiper.push_back( it->first);
+				vidvendor.push_back( it->second.m_id().m_id());
+				vidstrvendor.push_back( it->second.m_id().m_idstr());
+				vkey.push_back( it->second.m_k());
+			}
+			tinyxml2::XMLElement* xmlIdpiper;
+			xmlIdpiper = element->GetDocument()->NewElement("idPiper");
+			serializeIds(xmlIdpiper, vidpiper);
+			element->InsertEndChild(xmlIdpiper);
+
+			tinyxml2::XMLElement* xmlIdformat;
+			xmlIdformat = element->GetDocument()->NewElement("idFormat");
+			serializeIds(xmlIdformat, vidvendor);
+			element->InsertEndChild(xmlIdformat);
+
+			tinyxml2::XMLElement* xmlName;
+			xmlName = element->GetDocument()->NewElement("NameFormat");
+			serializeStr(xmlName, vidstrvendor);
+			element->InsertEndChild(xmlName);
+
+			tinyxml2::XMLElement* xmlKey;
+			xmlKey = element->GetDocument()->NewElement("key");
+			serializeStr(xmlKey, vkey);			
+			element->InsertEndChild(xmlKey);
+		}
+
+
+		template <typename T>
+		void IdGenerator<T>::parseIdXml(tinyxml2::XMLElement* element) {
+			VId vidpiper, vidvendor;
+			std::vector<std::string> vkey, vidstrvendor;
+			parseIds(vidpiper, element->FirstChildElement("idPiper"));
+			parseIds(vidvendor, element->FirstChildElement("idFormat"));
+			parseNames(vkey, element->FirstChildElement("key"));
+			parseNames(vidstrvendor, element->FirstChildElement("NameFormat"));
+			//
+			VId::const_iterator itvidpiper;
+			VId::const_iterator itvidvendor=vidvendor.begin();
+			std::vector<std::string>::const_iterator itvidstrvendor=vidstrvendor.begin();
+			std::vector<std::string>::const_iterator itvkey=vkey.begin();
+			for (itvidpiper=vidpiper.begin(); itvidpiper!=vidpiper.end(); ++itvidpiper) {
+				IdFormat idf( *itvkey, *itvidvendor, *itvidstrvendor);
+				registerIdf( idf, *itvidpiper);
+				++itvidvendor;
+				++itvidstrvendor;
+				++itvkey;
+			}
+			if (vidpiper.size() > 0) {
+				cs_count_ = vidpiper.back();
+			}
+			else
+				cs_count_ = -1;
+
+
+
+		}
+
+	}
+}

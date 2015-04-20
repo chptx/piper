@@ -13,18 +13,19 @@
 <!-- mesh -->
 <!-- ************************************* -->
 <!ELEMENT meshComponent			((componentNode,componentElement1D,componentElement2D,componentElement3D,
-								  componentGNode,componentGElement1D,componentGElement2D,componentGElement3D,componentGGroup,componentJoint,componentFrame),elementOrdering*)>
-<!ELEMENT componentNode			(#PCDATA)>
-<!ELEMENT componentElement1D	(#PCDATA)>
-<!ELEMENT componentElement2D	(#PCDATA)>
-<!ELEMENT componentElement3D	(#PCDATA)>
-<!ELEMENT componentFrame		(#PCDATA)>
-<!ELEMENT componentGNode		(#PCDATA)>
-<!ELEMENT componentGElement1D	(#PCDATA)>
-<!ELEMENT componentGElement2D	(#PCDATA)>
-<!ELEMENT componentGElement3D	(#PCDATA)>
-<!ELEMENT componentGGroup		(#PCDATA)>
-<!ELEMENT componentJoint		(#PCDATA)>
+								  componentGNode,componentGElement1D,componentGElement2D,componentGElement3D,componentGGroup,componentJoint?,componentFrame?,componentModelParameter?),elementOrdering*)>
+<!ELEMENT componentNode				(#PCDATA)>
+<!ELEMENT componentElement1D		(#PCDATA)>
+<!ELEMENT componentElement2D		(#PCDATA)>
+<!ELEMENT componentElement3D		(#PCDATA)>
+<!ELEMENT componentFrame			(#PCDATA)>
+<!ELEMENT componentGNode			(#PCDATA)>
+<!ELEMENT componentGElement1D		(#PCDATA)>
+<!ELEMENT componentGElement2D		(#PCDATA)>
+<!ELEMENT componentGElement3D		(#PCDATA)>
+<!ELEMENT componentGGroup			(#PCDATA)>
+<!ELEMENT componentJoint			(#PCDATA)>
+<!ELEMENT componentModelParameter	(#PCDATA)>
 
 <!ELEMENT elementOrdering 		(hexa?,penta?,pyra?,tetra?,quad?,tri?)>
 <!ELEMENT hexa					(#PCDATA)>
@@ -33,6 +34,46 @@
 <!ELEMENT tetra					(#PCDATA)>
 <!ELEMENT quad					(#PCDATA)>
 <!ELEMENT tri					(#PCDATA)>
+
+<!-- ************************************* -->
+<!-- ASSOCIATION -->
+<!-- ************************************* -->
+<!ELEMENT association			(entity*, landmarks*, joint*)>
+<!ELEMENT entity				(keyword*)>
+<!ATTLIST entity
+		  name					CDATA			#REQUIRED
+>
+
+<!ELEMENT landmarks				(keyword*)>
+<!ATTLIST landmarks
+		  name					CDATA			#REQUIRED
+		  type					(point|sphere)	#REQUIRED
+>
+
+<!ELEMENT joint					(keyword,entity_1,entity_2)>
+<!ATTLIST joint
+		  name					CDATA			#REQUIRED
+>
+
+<!ELEMENT keyword				(id|name)>
+<!ATTLIST keyword
+		  kw					CDATA			#REQUIRED
+>
+
+<!ELEMENT id					(#PCDATA)>
+<!ELEMENT name					(#PCDATA)>
+
+<!ELEMENT entity_1					(#PCDATA)>
+<!ELEMENT entity_2					(#PCDATA)>
+
+<!-- ************************************* -->
+<!-- PARAMETER -->
+<!-- ************************************* -->
+<!ELEMENT parameter				(keyword*)>
+<!ATTLIST parameter
+		  name					CDATA			#REQUIRED
+>
+
 
 <!-- ************************************* -->
 <!-- OBJECT -->
@@ -57,7 +98,7 @@
 <!ELEMENT objectElement3D 	(setId,setElemDef)>
 
 <!-- OBJECT Group -->
-<!ELEMENT objectGroup 		(setId,(setName?|addInGroup?)*)>
+<!ELEMENT objectGroup 		(setId,setName?,sourceId?,addInGroup?)>
 <!ATTLIST objectGroup
 		  type				(Node|Element1D|Element2D|Element3D|Group)		#REQUIRED
 >	
@@ -67,7 +108,7 @@
 
 
 <!-- OBJECT Frame -->
-<!ELEMENT objectFrame 			((setId,setType),(setName|setOrigin|setFirstDirection|setFirstAxis|setSecondDirection|setPlane|doIf*)*)>
+<!ELEMENT objectFrame 			(setId,setType,setName?,(setOrigin|setFirstDirection|setFirstAxis|setSecondDirection|setPlane|doIf*)*)>
 <!ELEMENT setType 				(#PCDATA|variable)*>
 <!ELEMENT setOrigin 				(#PCDATA|variable)*>
 <!ELEMENT setFirstDirection		(#PCDATA|variable)*>
@@ -75,8 +116,19 @@
 <!ELEMENT setSecondDirection	(#PCDATA|variable)*>
 <!ELEMENT setPlane 				(variable)>
 
+<!-- OBJECT parameter -->
+<!ELEMENT objectParameter 		(setId,setValue*)>
+<!ELEMENT setValue 				(type,value)>
+<!ELEMENT type 					(#PCDATA)>
+<!ELEMENT value 				(#PCDATA|variable)*>
+
+<!-- OBJECT joint -->
+<!ELEMENT objectJoint 		(setId,setType,addNode*,setFrame?)>
+<!ELEMENT addNode 				(variable)>
+<!ELEMENT setFrame 				(variable)>
+
 <!-- ObjectManipulator -->
-<!ENTITY % ObjectManipulator '(objectModelFile|objectNode|objectElement1D|objectElement2D|objectElement3D|objectGroup|objectFrame)*'>
+<!ENTITY % ObjectManipulator '(objectModelFile|objectNode|objectElement1D|objectElement2D|objectElement3D|objectGroup|objectFrame|objectParameter|objectJoint)*'>
 
 <!-- ************************************* -->
 <!-- rule -->
@@ -91,6 +143,8 @@
 		  name		CDATA		#REQUIRED
 >
 
+<!ELEMENT assign				(value,variableAssign)>
+
 
 <!ELEMENT parseRule				((curLine|variable),parse+)>
 <!ELEMENT curLine				EMPTY>
@@ -101,10 +155,11 @@
 		  offset		CDATA						"0"
 		  repeat		CDATA						"1"
 		  separator		CDATA						"none"
+		  offsetrepeat  CDATA						#IMPLIED
 >
 
 <!-- parseAction -->
-<!ENTITY % parseAction '(nextLine*|parseRule)+'>
+<!ENTITY % parseAction '(nextLine*|parseRule)'>
 
 <!ELEMENT condition		(notfind|find|equal)>
 <!ELEMENT notfind		(curLine|variable)>
@@ -125,11 +180,24 @@
 
 <!ELEMENT doWhile      	(condition,body)>
 <!ELEMENT doIf      	(condition,body)>
+<!ELEMENT forEach      	(variable,variableAssign,body)>
+
+<!ENTITY % conditional '(doWhile|doIf|forEach)+'>
+
+<!ELEMENT generateId  		(start,end,variableAssign)>
+<!ELEMENT start 			(variable)>
+<!ELEMENT end 				(variable)>
+
+<!ELEMENT append  		(variable,variableAssign)>
+<!ATTLIST append
+		  value			CDATA		#REQUIRED
+>
+
+<!ELEMENT clearVar  		(variable*)>
+
+<!ELEMENT rule			(nextLine|(%conditional;)|parseRule|assign|(%ObjectManipulator;))* >
 
 
-
-
-<!ELEMENT rule			((nextLine|doWhile|(%parseAction;))+,(%ObjectManipulator;)+)+ >
 <!ATTLIST rule
 		  keyword		CDATA		#REQUIRED
 >
@@ -140,4 +208,4 @@
 <!-- ************************************* -->
 <!-- ROOT XML FILE -->
 <!-- ************************************* -->
-<!ELEMENT format_description 	(formatInformation,meshComponent,rule+)>
+<!ELEMENT format_description 	(formatInformation,meshComponent,association?,parameter*,rule+)>
