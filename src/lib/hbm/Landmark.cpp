@@ -18,7 +18,7 @@ void GenericControlPoint::parseXml(tinyxml2::XMLElement* element)
     }
 
     parsePoint3d(this->point3dCont, element->FirstChildElement("point3d"));
-    parseIds(this->nodeIdCont, element->FirstChildElement("nodeId"));
+    parseIds(this->nodeSId, element->FirstChildElement("nodeId"));
 }
 
 void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
@@ -45,7 +45,12 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
         element->InsertEndChild(xmlPoint3d);
     }
 
-
+    if(this->nodeSId.size()){
+        tinyxml2::XMLElement* xmlNodeIds;
+        xmlNodeIds = element->GetDocument()->NewElement("nodeId");
+        serializeIds(xmlNodeIds, this->nodeSId);
+        element->InsertEndChild(xmlNodeIds);
+    }
 }
 
 void GenericControlPoint::reSetControlPtId(Id id){
@@ -78,10 +83,10 @@ Landmark::Landmark(std::string const& name)
 {}
 
 
-Landmark::Landmark(std::string const& name, LandmarkType type, const IdCont& gnid)
+Landmark::Landmark(std::string const& name, LandmarkType type, const SId& gnid)
 	: m_name(name), _landmarkType(type)
 {
-nodeIdCont=gnid;
+nodeSId=gnid;
 }
 
 std::string const& Landmark::name() const

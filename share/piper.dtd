@@ -1,4 +1,6 @@
-<!ELEMENT piper (source,mesh,entity*,nodes?,landmark*,controlPoint*,joint*,contact*)>
+<!ELEMENT piper (source,mesh,rules,entity*,nodes?,landmark*,controlPoint*,GroupNode*,GroupElements3D*,GroupElements2D*,
+GroupElements1D*,GroupGroups*,ModelParameters*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,conversionIdGroup*,joint*,contact*,
+conversionIdParameters*)>
 
 <!ELEMENT source (#PCDATA)>
 <!ATTLIST source format (lsdyna) #IMPLIED>
@@ -6,12 +8,14 @@
 <!ELEMENT mesh (#PCDATA)>
 <!ATTLIST mesh format (vtk) #IMPLIED>
 
-<!ELEMENT entity (name,groupNode?,groupElement1D?,groupElement2D?,groupElement3D?)>
-<!--<!ATTLIST entity type (bone|skin) #IMPLIED>-->
+<!ELEMENT rules (#PCDATA)>
+
+<!ELEMENT entity (name,groupNode?,groupElement1D?,groupElement2D?,groupElement3D?,groupGroup?)>
 <!ELEMENT groupNode (#PCDATA)>
 <!ELEMENT groupElement1D (#PCDATA)>
 <!ELEMENT groupElement2D (#PCDATA)>
 <!ELEMENT groupElement3D (#PCDATA)>
+<!ELEMENT groupGroup (#PCDATA)>
 
 <!ELEMENT landmark (name,((nodeId+)|(point3d+)))>
 <!ATTLIST landmark type (point|sphere|barycenter) #IMPLIED>
@@ -32,3 +36,26 @@
 <!ELEMENT nodeId (#PCDATA)> <!-- list of nodeId, separated by space -->
 <!ELEMENT point3d (#PCDATA)>
  
+<!ELEMENT GroupNode (name,Id,Content)>
+<!ELEMENT Id (#PCDATA)>
+<!ELEMENT Content (#PCDATA)>
+<!ELEMENT GroupElements3D (name,Id,Content)>
+<!ELEMENT GroupElements2D (name,Id,Content)>
+<!ELEMENT GroupElements1D (name,Id,Content)>
+<!ELEMENT GroupGroups (name,Id,Content)>
+
+<!ELEMENT ModelParameters (Id,Parameter+)>
+<!ELEMENT Parameter (name,values)>
+<!ELEMENT values (#PCDATA)>
+
+<!ELEMENT conversionIdNode (idPiper,idFormat,NameFormat,key)>
+<!ELEMENT idPiper (#PCDATA)>
+<!ELEMENT idFormat (#PCDATA)>
+<!ELEMENT NameFormat (#PCDATA)>
+<!ELEMENT key (#PCDATA)>
+<!ELEMENT conversionIdElement3D (idPiper,idFormat,NameFormat,key)>
+<!ELEMENT conversionIdElement2D (idPiper,idFormat,NameFormat,key)>
+<!ELEMENT conversionIdElement1D (idPiper,idFormat,NameFormat,key)>
+<!ELEMENT conversionIdGroup (idPiper,idFormat,NameFormat,key)>
+<!ELEMENT conversionIdParameters (idPiper,idFormat,NameFormat,key)>
+

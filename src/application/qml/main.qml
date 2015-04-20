@@ -1,4 +1,5 @@
 import QtQuick 2.3
+import QtQml 2.2
 import QtQuick.Controls 1.2
 import QtQuick.Controls.Styles 1.3
 import QtQuick.Layouts 1.1
@@ -26,6 +27,10 @@ ApplicationWindow {
         id: sofaScene
         asynchronous: true
     }
+    Connections {
+        target: context
+        onModelChanged: sofaScene.reload()
+    }
 
     Component.onCompleted: {
         context.modelFileChanged.connect(recentModels.onModelOpened)
@@ -50,12 +55,6 @@ ApplicationWindow {
         property int y
         property int width: 800
         property int height: 600
-    }
-
-    Settings {
-        id: settings
-        category: "application"
-        property alias recentModels: recentModels.models
     }
 
     Action {
@@ -98,6 +97,11 @@ ApplicationWindow {
 //        }
 //    }
 
+    Settings {
+        id: settings
+        category: "application"
+        property alias recentFiles: recentModels.models
+    }
 
     Action {
         id: loadCtrlPtSrcAction
@@ -122,23 +126,25 @@ ApplicationWindow {
     QtObject {
         id: recentModels
         property int maxRecentModels: 5
-//        property string models: []
         property string models: ""
 
         function onModelOpened() {
-//            if (context.modelFile.toString()==="")
-//                return
-//            var i=models.indexOf(context.modelFile)
-//            if (i!==-1) {
-//                models.splice(i,1)
-//            }
-//            models.unshift(context.modelFile)
-//            models=models.slice(0,maxRecentModels)
-            models=context.modelFile
+            if (context.modelFile.toString()==="")
+                return
+            var modelsList = models.split(";")
+            if (modelsList.length===1 && modelsList[0].length===0)
+                modelsList=[]
+            var modelString = Qt.resolvedUrl(context.modelFile)
+            var i=modelsList.indexOf(modelString)
+            if (i!==-1) {
+                modelsList.splice(i,1)
+            }
+            modelsList.unshift(modelString)
+            modelsList=modelsList.slice(0,maxRecentModels)
+            models=modelsList.join(";")
         }
 
         function clear() {
-//            models = []
             models = ""
         }
 
@@ -147,18 +153,27 @@ ApplicationWindow {
         }
 
         function updateRecentModelsMenu() {
-            console.log("recentModels.updateRecentModelsMenu: " + models.length)
+            var modelsList = models.split(";")
             menuRecentModels.clear()
 
-//            for (var i=0; i<models.length; i++) {
-//                var item = menuRecentModels.addItem(models[i])
-//                item.action=openRecentAction
-//            }
-            var item = menuRecentModels.addItem(models)
-            item.action=openRecentAction
+            for (var i=0; i<modelsList.length; i++) {
+                if (modelsList[i].length === 0)
+                    continue;
+                var item = menuRecentModels.addItem(modelsList[i])
+                item.action=openRecentAction
+            }
             menuRecentModels.addSeparator()
             menuRecentModels.addItem( "clear" ).action=clearRecentModelsAction
         }
+
+        Component.onCompleted:  {
+            updateRecentModelsMenu();
+        }
+
+        Component.onDestruction: {
+            settings.recentFiles=models
+        }
+
     }
 
     Action {
@@ -170,7 +185,7 @@ ApplicationWindow {
             if (context.modelFile.toString()==="")
                 saveAsAction.trigger()
             else
-                context.saveModel(context.modelFile)
+                context.saveModel(context.modelFile.toString())
         }
     }
 
@@ -182,6 +197,12 @@ ApplicationWindow {
     }
 
     Action {
+        id: exportAction
+        text: qsTr("Export Model")
+        onTriggered: exportDialog.open();
+    }
+	
+	Action {
         id: quitAction
         text: qsTr("Quit")
         shortcut: StandardKey.Quit
@@ -273,6 +294,8 @@ ApplicationWindow {
             MenuItem { action: saveAction }
             MenuItem { action: saveAsAction }
             MenuSeparator { }
+            MenuItem { action: exportAction }
+            MenuSeparator { }
             MenuItem { action: quitAction }
         }
         Menu {
@@ -282,37 +305,31 @@ ApplicationWindow {
         }
     }
 
-    toolBar: ToolBar {
-        enabled: !context.isBusy
-        RowLayout {
-            ToolButton { action: openAction }
-            ToolButton { action: saveAction }
-//            ToolButton { action: debugAction }
-        }
-    }
     RowLayout {
         anchors.fill: parent
         spacing: 0
-        enabled: !context.isBusy
-        ColumnLayout {
-            id: leftPanel
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            Layout.minimumWidth: 100
-            GridLayout {
-                columns: 3
-                ToolButton { action: openAction }
-                ToolButton { action: saveAction }
-            }
-            GroupBox {
-                anchors.bottom: parent.bottom
-                anchors.left: parent.left
-                anchors.right: parent.right
+        Rectangle {
+            clip: true
+            color: "lightgrey"
+            Layout.minimumWidth: 130
+            Layout.fillHeight: true
+            ColumnLayout {
+                id: leftPanel
+                anchors.fill: parent
+                anchors.margins: 5
+                enabled: !context.isBusy
+                GridLayout {
+                    id: iconGrid
+                    Layout.alignment: Qt.AlignTop
+                    columns: 4
+                    ToolButton { action: openAction }
+                    ToolButton { action: saveAction }
+                }
                 GroupBox {
                     width: parent.width
-                    anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
+                    anchors.top: iconGrid.bottom
                     title:qsTr("Module")
 
                     ColumnLayout {
@@ -345,9 +362,6 @@ ApplicationWindow {
 						id: krigingButton
                         action: krigingAction
                     }
-                    Button {
-                        action: dummyAction
-                    }
                 }
             }
         }
@@ -357,21 +371,17 @@ ApplicationWindow {
             orientation: Qt.Vertical
             Loader {
                 id: moduleLoader
-                asynchronous: false
+//                asynchronous: false
                 Layout.fillHeight: true
                 Layout.fillWidth: true
-                onStatusChanged: {
-                    if (status === Loader.Null) console.log('moduleLoader: Null')
-                    if (status === Loader.Loading) console.log('moduleLoader: Loading')
-                    if (status === Loader.Ready) console.log('moduleLoader: Ready')
-                    if (status === Loader.Error) console.log('moduleLoader: Error')
-                }
+                enabled: !context.isBusy
             }
             TextArea {
                 // TODO: scrollview should scroll to follow the content
                 id: logMessage
                 Layout.fillWidth: true
                 Layout.minimumHeight: 100
+                enabled: true
                 textFormat: TextEdit.RichText
                 frameVisible: true
                 readOnly: true
@@ -409,11 +419,10 @@ ApplicationWindow {
     FileDialog {
         id: newModelDialog
         title: qsTr("Select source model...")
-        nameFilters: ["LS-Dyna (*.dyn *.k *.key *.xml)"]
+        nameFilters: ["*.*","LS-Dyna (*.dyn *.k *.key *.xml)"]
         selectMultiple: true
         onAccepted: {
             context.newModel(newModelDialog.fileUrls)
-            checkAction.trigger()
         }
     }
 
@@ -423,7 +432,6 @@ ApplicationWindow {
         nameFilters: ["Model files (*.xml)"]
         onAccepted: {
             context.openModel(openDialog.fileUrl)
-            checkAction.trigger()
         }
     }
 
@@ -472,13 +480,24 @@ onAccepted: {
         }
     }
 
-    MessageDialog {
+     FileDialog {
+        id: exportDialog
+        title: qsTr("export model in directory")
+		selectMultiple: true
+        selectExisting: true
+		selectFolder: true
+        onAccepted: {
+            context.exportModel(exportDialog.fileUrl)
+        }
+    }
+	
+	MessageDialog {
         id: aboutDialog
         icon: StandardIcon.Information
         title: "About"
         text: "Piper application\n"
               +"version "+Qt.application.version+"\n"
-              +"licence LGPL v3"
+              +"licence GPL v3"
         standardButtons: StandardButton.Close
     }
 }

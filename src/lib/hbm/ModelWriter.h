@@ -13,7 +13,7 @@ namespace piper {
 
 		class ModelWriter {
 		public:
-			void write(const std::string& filename, const FEModel *femodel, bool verbose=true);
+			void write(const std::string& filename, const FEModel *femodel, bool verbose=false);
 
 		private:
 			bool writeVTK(const FileParts filename, const FEModel *femodel);

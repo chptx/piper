@@ -1,6 +1,7 @@
 #ifndef MATHHELPER__H
 #define MATHHELPER__H
 
+#include "NodeCoord.h"
 #ifdef WIN32
 #	ifdef hbm_EXPORTS
 #		define HBM_EXPORT __declspec( dllexport )
@@ -11,7 +12,6 @@
 #	define HBM_EXPORT
 #endif
 
-#include "Node.h"
 
 
 #include <math.h>

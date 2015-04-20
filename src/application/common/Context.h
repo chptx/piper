@@ -70,6 +70,7 @@ public slots:
     void newModel(const QList<QUrl>& rulesAndSourceModelFile);
     void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
     void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
+    void exportModel(const QUrl& modelDirectory);
 
     void clearLog();
 

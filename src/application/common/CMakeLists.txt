@@ -1,15 +1,18 @@
 project(piper-common)
-
-find_package(PythonLibs REQUIRED)
+IF(NOT PYTHONLIBS_FOUND)
+    find_package(PythonLibs REQUIRED)
+endif()
 include_directories(${PYTHON_INCLUDE_PATH})
 
 set(HEADER_FILES
+    message.h
     Context.h
     BatchEngine.h
     XMLValidationProcess.h
 )
 
 set(SOURCE_FILES
+    message.cpp
     Context.cpp
     BatchEngine.cpp
     XMLValidationProcess.cpp
@@ -20,24 +23,22 @@ set(SWIG_FILES
 )
 
 add_library(pipercommon SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
-target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} hbm)
-qt5_use_modules(pipercommon Core Concurrent)
+target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Concurrent  hbm)
+
 
 if(WIN32)
 	install(TARGETS pipercommon LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
-else()
+elseif(UNIX)
 	install(TARGETS pipercommon LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib)
-endif()
+endif(WIN32)
+
 install(FILES ${HEADER_FILES} DESTINATION include/piper/common)
 
 find_package(SWIG)
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper.common python package generation using SWIG")
     include_directories(${PYTHON_INCLUDE_PATH})
-    include_directories(${Qt5Core_INCLUDE_DIRS})
-    add_definitions(${Qt5Core_DEFINITIONS})
     include(${SWIG_USE_FILE})
-
     set_source_files_properties(common.i PROPERTIES CPLUSPLUS ON)
     set_source_files_properties(common.i PROPERTIES SWIG_FLAGS "-includeall")
     swig_add_module(common python common.i)
@@ -47,7 +48,7 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     if(MSVC)
         install(FILES ${CMAKE_SWIG_OUTDIR}/common.py DESTINATION lib/python/dist-packages/piper) # TODO python+version   
     else(MSVC)
-        install(FILES ${CMAKE_CURRENT_BINARY_DIR}/common.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
+        install(FILES ${CMAKE_SWIG_OUTDIR}/common.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
     endif(MSVC)
     IF(UNIX)
         set_target_properties(${SWIG_MODULE_common_REAL_NAME} PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")
@@ -55,3 +56,4 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     ENDIF(UNIX)
 
 endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
+

@@ -13,13 +13,79 @@
 		<componentElement2D>SHELL</componentElement2D>
 		<componentElement3D>SOLID</componentElement3D>
 		<componentGNode>GROUP</componentGNode>
+		<componentGElement1D>GROUP</componentGElement1D>
+		<componentGElement2D>GROUP</componentGElement2D>
+		<componentGElement3D>GROUP</componentGElement3D>
+		<componentGGroup>GROUP</componentGGroup>
 		<componentJoint>KJOIN</componentJoint>
 		<componentFrame>FRAME</componentFrame>
+		<componentModelParameter>MATER PART</componentModelParameter>
 		<elementOrdering>
 			<penta>1 2 5 3 4 6</penta>
 		</elementOrdering>
 	</meshComponent>
 
+	<parameter name="Density">
+		<keyword kw="MATER">
+			<id>101</id>
+		</keyword>
+	</parameter>
+
+	<parameter name="ModuleG">
+		<keyword kw="MATER">
+			<id>101</id>
+		</keyword>
+	</parameter>
+	
+	<parameter name="Thickness">
+		<keyword kw="PART">
+			<id>7000000</id>
+		</keyword>
+	</parameter>		
+	
+	<rule keyword="PART">
+		<parseRule>	
+			<curLine/>		
+			<parse format="C" length="8" offset="16" repeat="1" separator="none"><variableAssign name="PartType"/></parse>
+		</parseRule>	
+		<doIf>
+			<condition>
+				<find value="SHELL"><variable name="PartType"/></find>
+			</condition>
+			<body>
+				<parseRule>	
+					<curLine/>		
+					<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="PartId"/></parse>
+				</parseRule>	
+				<nextLine/>
+				<nextLine/>
+				<nextLine/>
+				<nextLine/>
+				<parseRule>	
+					<curLine/>		
+					<parse format="F" length="10" offset="0" repeat="1" separator="none"><variableAssign name="ParamThick"/></parse>
+				</parseRule>
+				<nextLine/>
+				<objectParameter>
+					<setId><variable name="PartId"/></setId>
+					<setValue>
+						<type>Thickness</type>
+						<value><variable name="ParamThick"/></value>
+					</setValue>
+				</objectParameter>
+			</body>
+		</doIf>
+		<doIf>
+			<condition>
+				<notfind value="SHELL"><variable name="PartType"/></notfind>
+			</condition>
+			<body>
+				<nextLine/>
+			</body>
+		</doIf>		
+	</rule>
+	
+	
 	<rule keyword="INCLU"> 
 		<parseRule>	
 			<curLine/>		
@@ -301,8 +367,8 @@
 				<nextLine/>	
 				<objectFrame> 
 					<setId><variable name="FrameId"/></setId>
-					<setName><variable name="FrameName"/></setName>
 					<setType>node</setType>
+					<setName><variable name="FrameName"/></setName>
 					<setOrigin><variable name="FrameN1"/></setOrigin>
 					<setFirstDirection>X</setFirstDirection>
 					<setFirstAxis><variable name="FrameN2"/></setFirstAxis>
@@ -329,8 +395,8 @@
 				<nextLine/>	
 				<objectFrame> 
 					<setId><variable name="FrameId"/></setId>
-					<setName><variable name="FrameName"/></setName>
 					<setType>vector</setType>
+					<setName><variable name="FrameName"/></setName>
 					<setOrigin><variable name="FrameN1"/></setOrigin>
 					<setFirstDirection>X</setFirstDirection>
 					<setFirstAxis><variable name="FrameV1"/></setFirstAxis>
@@ -379,6 +445,33 @@
 				</objectJoint>
 			</body>
 		</doIf>
-
 	</rule>
+
+	<rule keyword="MATER">
+		<parseRule>
+			<curLine/>
+			<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="PropId"/></parse>
+			<parse format="F" length="16" offset="24" repeat="1" separator="none"><variableAssign name="Rho"/></parse>
+		</parseRule>
+		<nextLine/>
+		<nextLine/>
+		<nextLine/>
+		<parseRule>
+			<curLine/>
+			<parse format="F" length="10" offset="0" repeat="1" separator="none"><variableAssign name="E"/></parse>
+		</parseRule>
+		<nextLine/>
+		<objectParameter>
+			<setId><variable name="PropId"/></setId>
+			<setValue>
+				<type>ModuleG</type>
+				<value><variable name="E"/></value>
+			</setValue>
+			<setValue>
+				<type>Density</type>
+				<value><variable name="Rho"/></value>
+			</setValue>		
+		</objectParameter>
+	</rule>
+	
 </format_description>

@@ -16,7 +16,7 @@
 
 #include <tinyxml/tinyxml2.h>
 
-#include "IMeshComponent.h"
+#include "types.h"
 
 namespace piper {
 namespace hbm {
@@ -30,9 +30,7 @@ namespace hbm {
 class HBM_EXPORT Entity {
 public:
 
-    typedef std::set<Id> IdCont;
-
-	Entity(){};
+    Entity();
     Entity(std::string const& name);
     Entity(tinyxml2::XMLElement* element);
 
@@ -42,10 +40,11 @@ public:
 
     std::string const& name() const;
 
-    IdCont groupNode;
-    IdCont groupElement1D;
-    IdCont groupElement2D;
-    IdCont groupElement3D;
+    SId groupNode;
+    SId groupElement1D;
+    SId groupElement2D;
+    SId groupElement3D;
+    SId groupGroup;
 
 private:
 

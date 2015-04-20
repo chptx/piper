@@ -20,11 +20,13 @@
 
 #include "MeshDefState.h"
 #include "Node.h"
+#include "NodeCoord.h"
 #include "Element.h"
 #include "Group.h"
 #include "IReader.h"
 #include "Frame.h"
 #include "Joint.h"
+#include "FEModelParameter.h"
 //#include "ParserRules.h"
 
 #include "InitRegistration.h"
@@ -90,6 +92,7 @@ namespace piper {
 			Elements1D m_elem1D;
 			Frames m_frames;
 			Joints m_joints;
+			FEModelParameters m_parameters;
 
 			// writer, reader
 			ModelWriter* modelwriter;
@@ -107,7 +110,7 @@ namespace piper {
 
 		public:
 			// ------------- Typedef --------------
-			 typedef std::set<Id> IdCont;
+			 typedef std::set<Id> SId;
 
 			// ------------- Constructor --------------
             FEModel(): m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid) {
@@ -126,7 +129,7 @@ namespace piper {
 			template< typename T>
 			const T* get(const Id& id) const {assert(sizeof(T) == 0);};
 			template< typename T>
-			GroupGroups getGroups(const IdCont& id) const {assert(sizeof(T) == 0);};
+			GroupGroups getGroups(const SId& id) const {assert(sizeof(T) == 0);};
 			template< typename T>
 			bool idExist(const Id& id) const {assert(sizeof(T) == 0);};
 
@@ -167,7 +170,7 @@ namespace piper {
 			const Elements2D& getElements2D() const {return m_elem2D;}
 			Elements2D& getElements2D() {return m_elem2D;}
             Element2D const& getElement2D(const Id& id) const;
-            GroupElements2D const& getGroupElement2D(const Id& id) const;
+            GroupElements2D const& getGroupElements2D(const Id& id) const;
 			//const Elements2D getElements2D( const GroupElements2D* ge) const;
 			//const Elements2D getElements2D( const GroupGroups* ge) const;
 			// ------------- Utilities: Elements1D -------------
@@ -196,6 +199,13 @@ namespace piper {
 			// ------------- Utilities: Frames -------------
 			int getNbFrames() const {return m_frames.size();}
 			const Frames& getFrames() const {return m_frames;}
+			// ------------- Utilities: Parameters -------------
+			int getNbParameters() const {return m_parameters.size();}
+			const FEModelParameters& getParameters() const {return m_parameters;}
+			FEModelParameters& getParameters() {return m_parameters;}
+			void setParameters( const FEModelParameters& p) {
+				m_parameters.clear();
+				m_parameters=p;};
 			/*!
 			* \brief Get orientation of the frame identified by its id
 			* \param id, id of the frame
@@ -212,8 +222,26 @@ namespace piper {
 			int getNbJoints() const {return m_joints.size();}
 			const Joints& getJoints() const {return m_joints;}
 			// ------------- Utilities: Writer/Reader -------------
-			void writeModel(const std::string file);
-			void readModel(const std::string file);
+			/*!
+			*  \brief write mesh component of model (nodes and elements) in a VTK fomat 
+			* \param filemesh, full path and name of the VTK file
+			*/
+			void writeModel(const std::string& filemesh);
+			/*!
+			*  \brief write non mesh component of model (frame, group,..) that are not compatible with VTK fomat in metadata file
+			* \param filemetadata, full path and name of the metadata file
+			*/
+			void writeModelMetadata(const std::string& filemetadata);
+			/*!
+			*  \brief read mesh component of model (nodes and elements) in a VTK fomat 
+			* \param filemesh, full path and name of the VTK file
+			*/
+			void readModel(const std::string& file);
+			/*!
+			*  \brief read non mesh component of model (frame, group,..) that are not compatible with VTK fomat in metadata file
+			* \param filemetadata, full path and name of the metadata file
+			*/
+			void readModelMetadata(const std::string& filemetadata);
 			// ------------- Interface -------------
 			virtual void convMeshDef( std::map<Id,Id>& map_id);
             /// clear the model: nodes, elements,...
@@ -227,7 +255,6 @@ namespace piper {
 			*
 			*/
 			void parseMesh( Metadata& metadata);
-
 			/*!
 			*  \brief parse hbm files
 			*
@@ -241,18 +268,41 @@ namespace piper {
 			/*!
 			*  \brief update hbm files using information in metdata
 			*
-			*  \param metadata:  metadata of hbm
+			*  \param sourcefile:  path of original FE files of hbm
+			*  \param rulefile:  path of rule file
+			*  \param targetdirectory:  patho to target directory to write updated model files
+			*  \param msg:  string to add at the top of the file as comment
 			*
 			*/
-			void updateMesh( Metadata& metadata);
+			void update( const std::string& sourcefile, const std::string& rulefile , const std::string& targetdirectory, std::vector<std::string> const& msg);
+			/*!
+			*  \brief update hbm files using information in metdata
+			*
+			*  \param sourcefile:  path of original FE files of hbm
+			*  \param rulefile:  path of rule file
+			*  \param targetdirectory:  patho to target directory to write updated model files
+			*
+			*/
+			void update( const std::string& sourcefile, const std::string& rulefile , const std::string& targetdirectory);
 			/*!
 			*  \brief update hbm files (only nodes coordinates are updated)
 			*
 			*  \param p:  parser rules
 			*  \param filename:  string of hbm model file location
+			*  \param targetdirectory:  patho to target directory to write updated model files
+			*  \param msg:  string to add at the top of the file as comment
 			*
 			*/
-			void update( parser::Parser* p, const std::string filename);
+			void update( parser::Parser* p, const std::string& filename, const std::string& targetdirectory, std::vector<std::string> const& msg);
+			/*!
+			*  \brief update hbm files (only nodes coordinates are updated)
+			*
+			*  \param p:  parser rules
+			*  \param filename:  string of hbm model file location
+			*  \param targetdirectory:  patho to target directory to write updated model files
+			*
+			*/
+			void update( parser::Parser* p, const std::string& filename, const std::string& targetdirectory);
 			/*!
 			*  \brief fill medata using information in parser rule (waiting medata module)
 			*
@@ -275,6 +325,7 @@ namespace piper {
 		template< >	HBM_EXPORT void FEModel::set<GroupElements2D>( GroupElements2D* gelem);
 		template< >	HBM_EXPORT void FEModel::set<GroupElements3D>( GroupElements3D* gelem);
 		template< >	HBM_EXPORT void FEModel::set<GroupGroups>( GroupGroups* gelem);
+		template< >	HBM_EXPORT void FEModel::set<FEModelParameter>( FEModelParameter* param);
 
 
         template< >	HBM_EXPORT Node* FEModel::get<Node>( const Id& id);		
@@ -288,6 +339,7 @@ namespace piper {
 		template< >	HBM_EXPORT GroupElements2D* FEModel::get<GroupElements2D>( const Id& id);
 		template< >	HBM_EXPORT GroupElements3D* FEModel::get<GroupElements3D>( const Id& id);
 		template< >	HBM_EXPORT GroupGroups* FEModel::get<GroupGroups>( const Id& id);
+		template< >	HBM_EXPORT FEModelParameter* FEModel::get<FEModelParameter>( const Id& id);
 
 		template< >	HBM_EXPORT const Node* FEModel::get<Node>( const Id& id) const;
 		template< >	HBM_EXPORT const Element1D* FEModel::get<Element1D>( const Id& id) const;;
@@ -300,6 +352,7 @@ namespace piper {
 		template< >	HBM_EXPORT const GroupElements2D* FEModel::get<GroupElements2D>( const Id& id) const;
 		template< >	HBM_EXPORT const GroupElements3D* FEModel::get<GroupElements3D>( const Id& id) const;
 		template< >	HBM_EXPORT const GroupGroups* FEModel::get<GroupGroups>( const Id& id) const;
+		template< >	HBM_EXPORT const FEModelParameter* FEModel::get<FEModelParameter>( const Id& id) const;
 
 		template< >	HBM_EXPORT bool FEModel::idExist<Node>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<Element1D>( const Id& id) const;
@@ -312,11 +365,12 @@ namespace piper {
 		template< >	HBM_EXPORT bool FEModel::idExist<GroupElements2D>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<GroupElements3D>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<GroupGroups>( const Id& id) const;
+		template< >	HBM_EXPORT bool FEModel::idExist<FEModelParameter>( const Id& id) const;
 
-		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupNode>( const FEModel::IdCont& id) const;
-		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements1D>( const FEModel::IdCont& id) const;
-		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements2D>( const FEModel::IdCont& id) const;
-		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements3D>( const FEModel::IdCont& id) const;
+		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupNode>( const FEModel::SId& id) const;
+		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements1D>( const FEModel::SId& id) const;
+		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements2D>( const FEModel::SId& id) const;
+		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements3D>( const FEModel::SId& id) const;
 	}
 }
 

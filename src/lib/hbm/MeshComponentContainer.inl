@@ -15,10 +15,12 @@ namespace piper {
 
 		template< typename Tcomponent>
 		void MeshComponentContainer< Tcomponent>::clear() {
+			VId vid = listId() ;
 			for(iterator it=begin(); it!=end(); ++it) {
 				delete it->second;
 			}
 			container.clear();
+			Tcomponent::unregisteredId( vid);
 		}
 
 		template< typename Tcomponent>
