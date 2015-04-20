@@ -1,0 +1,15 @@
+This file describes the versions of the pre-compiled sofa libraries for the different platforms
+
+** Windows/AMD64
+
+repository      revision
+sofa            ccf31ca7f0760f47fca030ed835ec36ae89cf47a
+piper_sofa      855fd74162d902375568645f1ab6ae7e181ccece
+
+** x86_64-linux-gnu
+
+repository      revision
+sofa
+BranchingImage
+SofaQtQuickGUI
+piper_sofa
