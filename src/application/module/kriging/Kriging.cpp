@@ -36,7 +36,7 @@ QString Kriging::info() const
 
 void Kriging::kriging()
 {
-    m_info.clear();
+   // m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
    
     emit infoChanged();
@@ -138,7 +138,7 @@ void Kriging::kriging()
 }
 
 void Kriging::loadCtrlPtSrc(QUrl filename){
-      m_info.clear();
+      //m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
   
     if(Context::instance().model().empty()){
@@ -256,7 +256,7 @@ void Kriging::loadCtrlPtSrc(QUrl filename){
 }
 
 void  Kriging::loadCtrlPtDest(QUrl filename){
-    m_info.clear();
+   // m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
   
     if(Context::instance().model().empty()){
@@ -369,7 +369,7 @@ void  Kriging::loadCtrlPtDest(QUrl filename){
 
 void  Kriging::loadCtrlPtNugget(QUrl filename){
 
-     m_info.clear();
+    // m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
   
     if(Context::instance().model().empty()){
