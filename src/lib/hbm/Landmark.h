@@ -41,7 +41,7 @@ public:
     bool id(Id& i_id);
     std::vector<Nodecoord> const& getPoint3dCont() const; 
     //getNodeId //TODO
-    IdCont const& getContrPtId() const;
+    SId const& getContrPtId() const;
     void reSetControlPtId(Id id);
 
 private:
@@ -80,7 +80,7 @@ private :
 };
 
 
-class InteractionControlPoint : public GenericControlPoint{
+class HBM_EXPORT InteractionControlPoint : public GenericControlPoint{
 public :
     enum ControlPointRole { CONTROLPOINT_ROLENOTSET=-1, CONTROLPOINT_SOURCE, CONTROLPOINT_TARGET };
     InteractionControlPoint();
