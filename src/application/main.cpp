@@ -95,6 +95,7 @@ int main(int argc, char *argv[])
 
         // register modules
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
+        qmlRegisterType<piper::SofaDisplay>("piper.SofaDisplay",1,0,"SofaDisplay");
         engine.rootContext()->setContextProperty("context", &Context::instance());
 
         Context::log() << INFO << QStringLiteral("Piper application started") << lendl;
