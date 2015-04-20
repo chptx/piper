@@ -24,7 +24,6 @@ SofaDisplay::SofaDisplay():itEntities(0)
 }
 
 QString SofaDisplay::test(QObject* sofaScene){
-    std::cerr<<std::endl<<"helloSOFADISPLAY"<<std::endl<<std::endl;
     /*
     if(sofaScene!=nullptr){
                 QVariant returnedValue;

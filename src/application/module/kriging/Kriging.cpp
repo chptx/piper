@@ -57,7 +57,6 @@ void Kriging::kriging()
     m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
    
-    out <<INFO<<"Test print kriging hello"<<endl;
     emit infoChanged();
 
     if(Context::instance().model().empty()){

@@ -63,15 +63,17 @@ Item {
 					focus: true
 					
 						function sendToPost(newstatus) {
+                            if(sofaScene){
 							listView.model=mySofaDisplay.SofaEntities(sofaScene);
-							for(var i=0;i<listView.model.length;i++){ 
-								if(sofaScene.onDataValue("@/"+listView.model[i]+".activated")){
-									listView.selection.select(i)
-									}
-								}
+							    for(var i=0;i<listView.model.length;i++){ 
+								    if(sofaScene.onDataValue("@/"+listView.model[i]+".activated")){
+									    listView.selection.select(i)
+									    }
+								    }
+                            }
 						   }
 						function activateItem(index) {
-							console.log("index ACTIVSTED !!"+index+" "+listView.model[index])
+							//console.log("index ACTIVSTED !!"+index+" "+listView.model[index])
                             sofaScene.onSetDataValue("@/"+listView.model[index]+".activated", true)
 						}
 						function processClickedItem(index) {
@@ -146,7 +148,7 @@ Item {
       
                     onClicked: {
 
-						console.log("clear selection3 "+listView.model.length)
+						//console.log("clear selection3 "+listView.model.length)
                         listView.selection.clear()
                         for(var i=0;i<listView.model.length;i++){
                             sofaScene.onSetDataValue("@/"+listView.model[i]+".activated", false)
@@ -162,7 +164,7 @@ Item {
             tooltip: "select all"
       
                     onClicked: {
-                        console.log("select all"+listView.model.length)
+                        //console.log("select all"+listView.model.length)
                         listView.selection.selectAll()
                         for(var i=0;i<listView.model.length;i++){
                             sofaScene.onSetDataValue("@/"+listView.model[i]+".activated", true)
@@ -243,7 +245,6 @@ Item {
       //  }
 
                 onClicked: {
-					console.log("taaaaa taaaaaaaa")
 				//	console.log(mySofaDisplay.test(sofaScene))
 				//	console.log(mySofaDisplay.SofaEntities(sofaScene))
                     //console.log(sofaScene.dumpGraph())

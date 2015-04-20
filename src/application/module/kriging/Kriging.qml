@@ -22,13 +22,13 @@ Item {
         textFormat: TextEdit.RichText
         readOnly: true
         text:myKriging.info
-        Button {
-            anchors.top: parent.top
-            anchors.topMargin: margin
-            anchors.right: parent.right
-            anchors.rightMargin: margin
-            action: refreshAction
-        }
+     //   Button {
+      //      anchors.top: parent.top
+       //     anchors.topMargin: margin
+        //    anchors.right: parent.right
+         //   anchors.rightMargin: margin
+          //  action: refreshAction
+       // }
     }
 
     Action {
