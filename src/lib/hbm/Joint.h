@@ -23,7 +23,10 @@ namespace hbm {
 /**
 * @brief A Joint.
 *
-* Container for a joint defined by a vector of nodes that defines its DOF
+* Container for a joint defined by a vector of nodes that defines its DOF.
+*
+* - JOINT_SPHERICAL: one node to define its center
+* - JOINT_REVOLUTE: two nodes to define its axis
 *
 * @author Erwan Jolivet @date 2015
 */
