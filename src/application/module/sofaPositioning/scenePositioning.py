@@ -48,7 +48,7 @@ def createScene(rootNode):
 
     scene = Anatomy.sml.SceneSimu(rootNode, model, tmpDir)
     scene.param.showRigid=True
-    scene.param.showRigidScale=0.1
+    scene.param.showRigidScale=0.05
     scene.param.showOffset=True
     scene.param.showOffsetScale=0.05
     scene.param.showAffine=True
@@ -61,6 +61,6 @@ def createScene(rootNode):
     rootNode.createObject('CompliantImplicitSolver', name='odesolver',stabilization=1)
     rootNode.createObject('MinresSolver', name='numsolver', iterations='250', precision='1e-14');
     rootNode.findData('gravity').value='0 0 0'
-    scene.rigids["Pelvis"].node.createObject('FixedConstraint')
+    scene.rigids["Pelvis"].node.createObject('FixedConstraint') # TODO: user should select which bones to fix
 
     return rootNode
