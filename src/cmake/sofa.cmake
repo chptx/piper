@@ -189,7 +189,7 @@ if(${SOFA_USE_EXTERNAL})
         add_custom_command(TARGET sofa-python-copy
             PRE_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_SRC}/${PYTHON_FILE} ${SOFA_EXTLIBS_PYTHON_DIR}/${PYTHON_FILE}
-            COMMENT "copy python: ${PYTHON_FILE}"
+#            COMMENT "copy python: ${PYTHON_FILE}"
         )
         if(MSVC)
             add_custom_command(TARGET sofa-python-copy
