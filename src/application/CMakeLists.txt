@@ -50,7 +50,8 @@ set(QRC_FILES
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick ${SOFA_LIBRARIES} hbm pipercommon)
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick ${SOFA_LIBRARIES} hbm pipercommon KrigingDeformation)
+
 
 if(${SOFA_USE_EXTERNAL})
     add_dependencies(piper sofa-update)
@@ -85,7 +86,6 @@ CONFIGURE_FILE(pathHelper.h.in ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h @ONLY)
 LIST(APPEND HEADER_FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h DESTINATION include)
 
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${SOFA_LIBRARIES} hbm pipercommon KrigingDeformation)
 if(NOT MSVC)
 # sofa scene: copy to build tree
 foreach(SCENE ${SOFA_SCENES})

@@ -32,17 +32,17 @@ class GenericControlPoint {
 public:
     typedef std::set<Nodecoord> Point3DCont;
 
-    GenericControlPoint();
+HBM_EXPORT    GenericControlPoint();
     
-    void parseXml(tinyxml2::XMLElement* element);
-    void serializeXml(tinyxml2::XMLElement* element) const;
+HBM_EXPORT    void parseXml(tinyxml2::XMLElement* element);
+HBM_EXPORT    void serializeXml(tinyxml2::XMLElement* element) const;
 
     
     bool id(Id& i_id);
-    std::vector<Nodecoord> const& getPoint3dCont() const; 
+HBM_EXPORT    std::vector<Nodecoord> const& getPoint3dCont() const; 
     //getNodeId //TODO
-    SId const& getContrPtId() const;
-    void reSetControlPtId(Id id);
+ HBM_EXPORT   SId const& getContrPtId() const;
+ HBM_EXPORT   void reSetControlPtId(Id id);
 
 private:
     virtual void doParseXml(tinyxml2::XMLElement* element)=0;

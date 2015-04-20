@@ -344,6 +344,11 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             action: sofaDisplayAction
                         }
+						Button {
+							id: krigingButton
+                        	action: krigingAction
+							Layout.fillWidth: true
+						}
                         Button {
                             id: sofaSmoothingButton
                             Layout.fillWidth: true
@@ -358,9 +363,16 @@ ApplicationWindow {
                             Layout.fillWidth: true
                         }
                     }
-					Button {
-						id: krigingButton
-                        action: krigingAction
+                }
+                Button {
+                    anchors.bottom: leftPanel.bottom
+                    anchors.right: leftPanel.right
+                    text: "Log Panel"
+                    tooltip: "show/hide log panel"
+                    checkable: true
+                    checked: logMessage.visible
+                    onClicked: {
+                        logMessage.visible = !logMessage.visible;
                     }
                 }
             }
