@@ -11,6 +11,9 @@
 #	define HBM_EXPORT
 #endif
 
+#include <string>
+#include <array>
+
 #include "IMeshComponent.h"
 #include "IdGenerator.h"
 #include "MeshComponentIdName.h"
@@ -18,44 +21,47 @@
 
 
 namespace piper {
-	namespace hbm {
+namespace hbm {
 
-		/**
-		* @brief A Joint.
-		*
-		* Container for a joint defined by a vector of nodes that defines its DOF 
-		*
-		* @author Erwan Jolivet @date 2015
-		*/
-		class Joint : public MeshComponentIdName< VId>, public IdGenerator<Joint> {
-		public :
-		HBM_EXPORT	enum JointType {JOINT_NOTYPE=-1, JOINT_SPHERICAL, JOINT_REVOLUTE };
+HBM_EXPORT enum class JointType {NOTYPE=0, SPHERICAL, REVOLUTE, SIZE }; // SIZE must be the last element
+static const std::array<std::string,3> JointType_str={{"NOTYPE","SPHERICAL", "REVOLUTE"}};
 
+/**
+* @brief A Joint.
+*
+* Container for a joint defined by a vector of nodes that defines its DOF.
+*
+* - JOINT_SPHERICAL: one node to define its center
+* - JOINT_REVOLUTE: two nodes to define its axis
+*
+* @author Erwan Jolivet @date 2015
+*/
+class Joint : public MeshComponentIdName< VId>, public IdGenerator<Joint> {
+public :
 
-			Joint( ) {};
-			Joint( const Id id): MeshComponentIdName< VId>( id) {};
+    Joint( ) {};
+    Joint( const Id id): MeshComponentIdName< VId>( id) {};
 
-            /// set joint type
-			void setType( const std::string& type);
+    /// set joint type
+    void setType( const std::string& type);
 
-		HBM_EXPORT	JointType getJointType( ) const;
+    HBM_EXPORT JointType getJointType( ) const;
 
-            /// add a new node id for joint definition
-			void addNodeDef( const Id nid );
+    /// add a new node id for joint definition
+    void addNodeDef( const Id nid );
 
-			void add(FEModel* mesh);
+    void add(FEModel* mesh);
 
+private:
+    JointType m_type;
+};
 
-		private:
-			JointType m_type;
-		};
+class Joints : public MeshComponentContainer< Joint> {
 
-		class Joints : public MeshComponentContainer< Joint> {
-
-		public:
-			Joints(): MeshComponentContainer< Joint>( "JOINTS")  {};
-		};
-	}
+public:
+    Joints(): MeshComponentContainer< Joint>( "JOINTS")  {};
+};
+}
 }
 
 #endif

@@ -13,6 +13,8 @@
 #include "common/Context.h"
 #include "common/XMLValidationProcess.h"
 
+#include "hbm/Joint.h"
+
 namespace piper {
 
 using namespace hbm;
@@ -89,7 +91,7 @@ void Check::check()
             out << FAILEDMSG <<  "Source model: " << source.filePath() << " does not exist" << endl;
 
         // entities
-        out << INFO << "Entities: ";
+        out << INFO << "Entities (" << Context::instance().model().metadata().entities().size() << "): ";
         Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
         for(Metadata::EntityCont::const_iterator it = entities.begin() ; it != entities.end() ; ++it) {
             out << QString::fromStdString(it->second.name()) << ", ";
@@ -97,13 +99,21 @@ void Check::check()
         out << endl;
 
         // landmarks
-        out << INFO << "Landmarks: ";
-
+        out << INFO << "Landmarks ("<< Context::instance().model().metadata().landmarks().size() << "): ";
         Metadata::LandmarkCont const& landmarks = Context::instance().model().metadata().landmarks();
         for(Metadata::LandmarkCont::const_iterator it = landmarks.begin() ; it != landmarks.end() ; ++it) {
             out << QString::fromStdString(it->second.name()) << ", ";
         }
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists
+        out << endl;
+
+        // joints
+        out << INFO << "Joints (" << Context::instance().model().fem().getNbJoints() << "): ";
+        const Joints& joints = Context::instance().model().fem().getJoints();
+        for (auto it = joints.getContainer().begin(); it != joints.getContainer().end(); ++it) {
+            out << QString::fromStdString(it->second->getName())
+                << "(" << QString::fromStdString( JointType_str[(unsigned int) it->second->getJointType()] ) << "), ";
+        }
         out << endl;
 
         // FE model

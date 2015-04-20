@@ -33,11 +33,7 @@ set(SOFA_EXTLIBS_PYTHON_DIR ${SOFA_EXTLIBS_DIR}/lib/python/dist-packages/sofa)
 
 set(SOFA_INCLUDE_DIRS ${SOFA_EXTLIBS_INCLUDE_DIR}/framework ${SOFA_EXTLIBS_INCLUDE_DIR}/modules ${SOFA_EXTLIBS_INCLUDE_DIR}/applications)
 
-if(UNIX)
-    set(SOFA_LIBRARY_DIRS ${SOFA_EXTLIBS_LIB_DIR})
-elseif(WIN32)
-      set(SOFA_LIBRARY_DIRS ${SOFA_EXTLIBS_LIB_DIR})
-endif(UNIX)
+set(SOFA_LIBRARY_DIRS ${SOFA_EXTLIBS_LIB_DIR})
 
 # required libraries for piper
 set(SOFA_LIBRARIES 
@@ -193,7 +189,7 @@ if(${SOFA_USE_EXTERNAL})
         add_custom_command(TARGET sofa-python-copy
             PRE_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_SRC}/${PYTHON_FILE} ${SOFA_EXTLIBS_PYTHON_DIR}/${PYTHON_FILE}
-            COMMENT "copy python: ${PYTHON_FILE}"
+#            COMMENT "copy python: ${PYTHON_FILE}"
         )
         if(MSVC)
             add_custom_command(TARGET sofa-python-copy

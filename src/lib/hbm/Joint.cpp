@@ -2,31 +2,32 @@
 #include "FEModel.h"
 
 namespace piper {
-	namespace hbm {
-		void Joint::setType(const std::string& type){
-			std::string typelower( type);
-			std::transform(typelower.begin(), typelower.end(), typelower.begin(), ::tolower);
-			if(!typelower.compare("spherical")){
-				m_type=JOINT_SPHERICAL;
-			}
-			else if(!typelower.compare("revolute")){
-				m_type=JOINT_REVOLUTE;
-			}
-			else 
-				m_type=JOINT_NOTYPE;
-		}
+namespace hbm {
 
-		Joint::JointType Joint::getJointType( ) const {
-			return m_type;
-		}
+void Joint::setType(const std::string& type){
+    std::string typelower( type);
+    std::transform(typelower.begin(), typelower.end(), typelower.begin(), ::tolower);
+    if(!typelower.compare("spherical")){
+        m_type=JointType::SPHERICAL;
+    }
+    else if(!typelower.compare("revolute")){
+        m_type=JointType::REVOLUTE;
+    }
+    else
+        m_type=JointType::NOTYPE;
+}
 
-		void Joint::add(FEModel* mesh) {
-			mesh->set( this);
-		}
+JointType Joint::getJointType( ) const {
+    return m_type;
+}
 
-		void Joint::addNodeDef( const Id nid ) {
-			m_def.push_back( nid);
+void Joint::add(FEModel* mesh) {
+    mesh->set( this);
+}
 
-		}
-	}
+void Joint::addNodeDef( const Id nid ) {
+    m_def.push_back( nid);
+}
+
+}
 }
