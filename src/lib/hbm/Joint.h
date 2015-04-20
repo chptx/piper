@@ -11,6 +11,9 @@
 #	define HBM_EXPORT
 #endif
 
+#include <string>
+#include <array>
+
 #include "IMeshComponent.h"
 #include "IdGenerator.h"
 #include "MeshComponentIdName.h"
@@ -19,6 +22,9 @@
 
 namespace piper {
 namespace hbm {
+
+HBM_EXPORT enum class JointType {NOTYPE=0, SPHERICAL, REVOLUTE, SIZE }; // SIZE must be the last element
+static const std::array<std::string,3> JointType_str={{"NOTYPE","SPHERICAL", "REVOLUTE"}};
 
 /**
 * @brief A Joint.
@@ -32,7 +38,6 @@ namespace hbm {
 */
 class Joint : public MeshComponentIdName< VId>, public IdGenerator<Joint> {
 public :
-    HBM_EXPORT enum JointType {JOINT_NOTYPE=-1, JOINT_SPHERICAL, JOINT_REVOLUTE };
 
     Joint( ) {};
     Joint( const Id id): MeshComponentIdName< VId>( id) {};
