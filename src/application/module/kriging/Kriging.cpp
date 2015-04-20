@@ -9,6 +9,7 @@
 
 #include <tinyxml/tinyxml2.h>
 
+#include "common/message.h"
 #include "common/Context.h"
 #include "common/XMLValidationProcess.h"
 
@@ -21,25 +22,6 @@ namespace piper {
     namespace kriging {
 using namespace hbm;
 
-QTextStream& SUCCESS(QTextStream& out)
-{
-    return out << "<font color=\"green\">[SUCCESS]</font> ";
-}
-
-QTextStream& INFO(QTextStream& out)
-{
-    return out << "<font color=\"blue\">[INFO]</font> ";
-}
-
-QTextStream& FAILED(QTextStream& out)
-{
-    return out << "<font color=\"red\">[FAILED]</font> ";
-}
-
-QTextStream& endl(QTextStream& out)
-{
-    return out << "<br/>";
-}
 
 Kriging::Kriging()
 {
@@ -61,6 +43,7 @@ void Kriging::kriging()
 
     if(Context::instance().model().empty()){
         out << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully."<<endl;
+        Context::log() << ERRORMSG << QStringLiteral("while trying to apply kriging deformation : no model.") << lendl;
         emit infoChanged();
         return;
     }
@@ -74,7 +57,8 @@ void Kriging::kriging()
     auto itSecondCtrlPt = ctrlPtCont.begin();
     itSecondCtrlPt++;
     if(hbmref.fem().getNbNode()==0 ||  itFirstCtrlPt==ctrlPtCont.end() || itSecondCtrlPt==ctrlPtCont.end() || (*itFirstCtrlPt).second.getPoint3dCont().size()==0 || (*itFirstCtrlPt).second.getPoint3dCont().size() != (*itSecondCtrlPt).second.getPoint3dCont().size()){
-        out << FAILED << "The model provided does not contain either nodes or ControlPoints, or the number of source and target controlpoints do not match."<<endl;
+        out << FAILEDMSG << "The model provided does not contain either nodes or ControlPoints, or the number of source and target controlpoints do not match."<<endl;
+        Context::log() << ERRORMSG << QStringLiteral("while trying to apply kriging deformation : no control points.") << lendl;
         emit infoChanged();
         return;
     }
@@ -88,7 +72,8 @@ void Kriging::kriging()
         ctrlPtTarget=&(*itFirstCtrlPt).second;
     }
     else{
-        out << FAILED << "The model provided does not properly specify source and target controlpoints sets."<<endl;
+        out << FAILEDMSG << "The model provided does not properly specify source and target controlpoints sets."<<endl;
+        Context::log() << ERRORMSG << QStringLiteral("while trying to apply kriging deformation : no control points.") << lendl;
         emit infoChanged();
         return;
     }
@@ -103,7 +88,7 @@ void Kriging::kriging()
             ctrlPtWeight=&ctrlPtTarget->getWeight();
         else {
             ctrlPtWeight=nullptr;
-            out << FAILED << "Ignoring weights because both source and target control points are defining weights. Please define only one set of weights."<<endl;
+            out << FAILEDMSG << "Ignoring weights because both source and target control points are defining weights. Please define only one set of weights."<<endl;
             emit infoChanged();
         }
     }
@@ -112,7 +97,7 @@ void Kriging::kriging()
         if(ctrlPtWeight->size() != ctrlPtSrc->getPoint3dCont().size())
         {
             ctrlPtWeight=nullptr;
-            out << FAILED << "Ignoring weights because size mismatch with control points."<<endl;
+            out << FAILEDMSG << "Ignoring weights because size mismatch with control points."<<endl;
             emit infoChanged();
         }
 
@@ -137,9 +122,11 @@ void Kriging::kriging()
     kriging.applyDeformation(hbmref.fem().getNodes(),&hbmref.fem().getNodes());
     out << SUCCESS << "Applied deformation to "<<hbmref.fem().getNodes().size()<<" nodes."<<endl;
     emit infoChanged();
+    Context::log() << DONE << QStringLiteral("Applied Kriging deformation to the model.") << lendl;
     }
     catch(std::exception e){
-        out << FAILED << e.what() <<endl;
+        out << FAILEDMSG << e.what() <<endl;
+        Context::log() << FAILEDMSG << QStringLiteral("Error while applying kriging deformation to the model.") << lendl;
         emit infoChanged();
         return;
     }
@@ -156,6 +143,7 @@ void Kriging::loadCtrlPtSrc(QUrl filename){
   
     if(Context::instance().model().empty()){
         out << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully."<<endl;
+        Context::log() << ERRORMSG << QStringLiteral("while loading control points : no  model.") << lendl;
         emit infoChanged();
         return;
     }
@@ -263,6 +251,7 @@ void Kriging::loadCtrlPtSrc(QUrl filename){
     }
     
     out << SUCCESS << "Loaded model and control points."<<endl;
+    Context::log() << SUCCESS << QStringLiteral("loaded source control points.") << lendl;
     emit infoChanged();
 }
 
@@ -272,6 +261,7 @@ void  Kriging::loadCtrlPtDest(QUrl filename){
   
     if(Context::instance().model().empty()){
         out << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully."<<endl;
+        Context::log() << ERRORMSG << QStringLiteral("while loading control points : no  model.") << lendl;
         emit infoChanged();
         return;
     }
@@ -373,6 +363,7 @@ void  Kriging::loadCtrlPtDest(QUrl filename){
     }
     
     out << SUCCESS << "Loaded model and control points."<<endl;
+    Context::log() << SUCCESS << QStringLiteral("loaded target control points.") << lendl;
     emit infoChanged();
 }
 
@@ -383,6 +374,7 @@ void  Kriging::loadCtrlPtNugget(QUrl filename){
   
     if(Context::instance().model().empty()){
         out << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully."<<endl;
+        Context::log() << ERRORMSG << QStringLiteral("while loading control points : no  model.") << lendl;
         emit infoChanged();
         return;
     }
@@ -400,7 +392,7 @@ void  Kriging::loadCtrlPtNugget(QUrl filename){
     itSecondCtrlPt++;
 
     if(itFirstCtrlPt==ctrlPtCont.end() && itSecondCtrlPt==ctrlPtCont.end()){
-        out << FAILED << "Cannot set weight if no control points defined."<<endl;
+        out << FAILEDMSG << "Cannot set weight if no control points defined."<<endl;
         emit infoChanged();
         return;
     }
@@ -427,6 +419,7 @@ void  Kriging::loadCtrlPtNugget(QUrl filename){
   
     
     out << SUCCESS << "Loaded model and control points."<<endl;
+    Context::log() << SUCCESS << QStringLiteral("loaded nuggets") << lendl;
     emit infoChanged();
 
       
