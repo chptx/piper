@@ -29,7 +29,7 @@ namespace piper {
 					catchParameterValueinLineSeparatorFormat( ss, var, pp);
 				if (var->size() == 0) {
 					std::stringstream str;
-					str << "[FAILED] Variable: " << varname << ": exptected size (" << pp.m_repeat << ") is not respected-current size("<< var->size() << ")" << endl;
+                    str << "[FAILED] Variable: " << varname << ": exptected size (" << pp.m_repeat << ") is not respected-current size("<< var->size() << ")" << std::endl;
 					throw std::runtime_error(str.str().c_str());
 					return ;
 				}
