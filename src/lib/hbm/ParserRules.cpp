@@ -1394,18 +1394,18 @@ namespace piper {
 
 				else if (p->curobjtype == "Joint") {					
 					if (p->curobjmethod.method_name == "setId") {
-						p->curobjidpiper = apply_setId<Joint>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
+						p->curobjidpiper = apply_setId<FEJoint>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
 					}
 					else if (p->curobjmethod.method_name == "setType") {
-						applyMethod< apply_setType<Joint>>(p->curobjidpiper, p->curobjmethod, p->localvar, p->femodel);
+						applyMethod< apply_setType<FEJoint>>(p->curobjidpiper, p->curobjmethod, p->localvar, p->femodel);
 					}
 					else if (p->curobjmethod.method_name == "addNode") {
 						set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentNode];
-						applyMethod< apply_addNodeDef<Joint>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
+						applyMethod< apply_addNodeDef<FEJoint>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
 					}
 					else if (p->curobjmethod.method_name == "setframe") {
 						set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentFrame];
-						applyMethod< apply_setFrame<Joint>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
+						applyMethod< apply_setFrame<FEJoint>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
 					}
 				}
 
@@ -1805,6 +1805,35 @@ namespace piper {
 				}
 			}
 
+			void AssociationJoint::parseXml( tinyxml2::XMLElement* element) {
+				type = TYPE::JOINT;
+				name = element->Attribute("name");
+				m_typejoint = element->Attribute("type");
+				entityA = element->FirstChildElement("entity_1")->GetText();
+				entityB = element->FirstChildElement("entity_2")->GetText();
+				element = element->FirstChildElement("jointDefinition");
+				m_subtypejoint = element->Attribute("type");
+				m_def = element->Attribute("def");
+				element = element->FirstChildElement("keyword");
+				kw=element->Attribute("kw");
+				if (element->FirstChildElement("id")) {
+					VId vid;
+					parseIds( vid, element->FirstChildElement("id"));
+					for (VId::const_iterator it=vid.begin(); it!=vid.end(); ++it) {
+						IdFormat idf(kw, *it);
+						entity_idf.push_back( idf);
+					}
+				}
+				if (element->FirstChildElement("name")) {
+					vector<string> vname;
+					parseNames( vname, element->FirstChildElement("name"));
+					for (vector<string>::const_iterator it=vname.begin(); it!=vname.end(); ++it) {
+						IdFormat idf(kw, *it);
+						entity_idf.push_back( idf);
+					}
+				}
+			}
+
 			void ParserInfo::addAssociation( Association* ass) {
 				m_ass.push_back( ass);
 			}
@@ -1829,6 +1858,12 @@ namespace piper {
 					}
 					if (cur == "landmarks" ){ //asso for landmark entity
 						AssociationLandmarks* newass=new AssociationLandmarks();
+						newass->parseXml( element);
+						newass->setMeshComp(  p->getMeshComp( newass->kw));
+						p->addAssociation( newass);
+					}
+					if (cur == "joint" ){ //asso for landmark entity
+						AssociationJoint* newass=new AssociationJoint();
 						newass->parseXml( element);
 						newass->setMeshComp(  p->getMeshComp( newass->kw));
 						p->addAssociation( newass);

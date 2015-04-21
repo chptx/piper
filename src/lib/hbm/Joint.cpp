@@ -4,7 +4,7 @@
 namespace piper {
 namespace hbm {
 
-void Joint::setType(const std::string& type){
+void FEJoint::setType(const std::string& type){
     std::string typelower( type);
     std::transform(typelower.begin(), typelower.end(), typelower.begin(), ::tolower);
     if(!typelower.compare("spherical")){
@@ -17,15 +17,15 @@ void Joint::setType(const std::string& type){
         m_type=JointType::NOTYPE;
 }
 
-JointType Joint::getJointType( ) const {
+JointType FEJoint::getJointType( ) const {
     return m_type;
 }
 
-void Joint::add(FEModel* mesh) {
+void FEJoint::add(FEModel* mesh) {
     mesh->set( this);
 }
 
-void Joint::addNodeDef( const Id nid ) {
+void FEJoint::addNodeDef( const Id nid ) {
     m_def.push_back( nid);
 }
 

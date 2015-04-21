@@ -294,7 +294,7 @@ namespace piper {
 		}
 
 		template< >
-		void FEModel::set<Joint>( Joint* element) {
+		void FEModel::set<FEJoint>( FEJoint* element) {
 			setComponent( &m_joints, element);
 		}
 
@@ -398,7 +398,7 @@ namespace piper {
 		}
 
 		template< >
-		Joint* FEModel::get<Joint>( const Id& id) {
+		FEJoint* FEModel::get<FEJoint>( const Id& id) {
 			return m_joints.getEntity( id);
 		}
 
@@ -413,7 +413,7 @@ namespace piper {
 		}
 
 		template< >
-		const Joint* FEModel::get<Joint>( const Id& id) const {
+		const FEJoint* FEModel::get<FEJoint>( const Id& id) const {
 			return m_joints.getEntity( id);
 		}
 
@@ -509,7 +509,7 @@ namespace piper {
 		}
 
 		template< >
-		bool FEModel::idExist<Joint>( const Id& id) const {
+		bool FEModel::idExist<FEJoint>( const Id& id) const {
 			return !m_joints.isValidId( id);
 		}
 

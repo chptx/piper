@@ -27,7 +27,7 @@ HBM_EXPORT enum class JointType {NOTYPE=0, SPHERICAL, REVOLUTE, SIZE }; // SIZE 
 static const std::array<std::string,3> JointType_str={{"NOTYPE","SPHERICAL", "REVOLUTE"}};
 
 /**
-* @brief A Joint.
+* @brief A Joint defined in a FE model.
 *
 * Container for a joint defined by a vector of nodes that defines its DOF.
 *
@@ -36,11 +36,11 @@ static const std::array<std::string,3> JointType_str={{"NOTYPE","SPHERICAL", "RE
 *
 * @author Erwan Jolivet @date 2015
 */
-class Joint : public MeshComponentIdName< VId>, public IdGenerator<Joint> {
+class FEJoint : public MeshComponentIdName< VId>, public IdGenerator<FEJoint> {
 public :
 
-    Joint( ) {};
-    Joint( const Id id): MeshComponentIdName< VId>( id) {};
+    FEJoint( ) {};
+    FEJoint( const Id id): MeshComponentIdName< VId>( id) {};
 
     /// set joint type
     void setType( const std::string& type);
@@ -56,10 +56,10 @@ private:
     JointType m_type;
 };
 
-class Joints : public MeshComponentContainer< Joint> {
+class FEJoints : public MeshComponentContainer< FEJoint> {
 
 public:
-    Joints(): MeshComponentContainer< Joint>( "JOINTS")  {};
+    FEJoints(): MeshComponentContainer< FEJoint>( "FEJOINTS")  {};
 };
 }
 }

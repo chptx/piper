@@ -113,8 +113,8 @@ TEST(parse,FEModel_test) {
 	EXPECT_GE(1e-6,std::abs(org.getY() + 153.33501));
 	EXPECT_GE(1e-6,std::abs(org.getZ() + 115.828));
 	// check joint
-    EXPECT_EQ(JointType::SPHERICAL, m.get<Joint>( Joint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001)))->getJointType());
-    EXPECT_EQ(JointType::REVOLUTE, m.get<Joint>( Joint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030)))->getJointType());
+    EXPECT_EQ(JointType::SPHERICAL, m.get<FEJoint>( FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001)))->getJointType());
+    EXPECT_EQ(JointType::REVOLUTE, m.get<FEJoint>( FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030)))->getJointType());
 	// check parameters
 	EXPECT_EQ(6, m.getNbParameters());
 	std::vector<double> values=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)))->get("Density");
@@ -197,8 +197,8 @@ TEST(parse_dyna_separator,FEModel_test) {
 	EXPECT_GE(1e-6,std::abs(org.getY() + 153.3350));
 	EXPECT_GE(1e-6,std::abs(org.getZ() + 115.828));
 	// check joint
-    EXPECT_EQ(JointType::SPHERICAL, m.get<Joint>( Joint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001)))->getJointType());
-    EXPECT_EQ(JointType::REVOLUTE, m.get<Joint>( Joint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030)))->getJointType());
+    EXPECT_EQ(JointType::SPHERICAL, m.get<FEJoint>( FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001)))->getJointType());
+    EXPECT_EQ(JointType::REVOLUTE, m.get<FEJoint>( FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030)))->getJointType());
 	// check parameters
 	EXPECT_EQ(6, m.getNbParameters());
 	std::vector<double> values=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)))->get("Density");
@@ -262,8 +262,8 @@ TEST(parsePamCrash,FEModel_test) {
 	EXPECT_GE(1e-6,std::abs(org.getY() + 153.33501));
 	EXPECT_GE(1e-6,std::abs(org.getZ() + 115.828));
 	// check joint
-    EXPECT_EQ(JointType::SPHERICAL, m.get<Joint>( m.getJoints().listId()[0])->getJointType());
-    EXPECT_EQ(JointType::REVOLUTE, m.get<Joint>( m.getJoints().listId()[1])->getJointType());
+    EXPECT_EQ(JointType::SPHERICAL, m.get<FEJoint>( m.getJoints().listId()[0])->getJointType());
+    EXPECT_EQ(JointType::REVOLUTE, m.get<FEJoint>( m.getJoints().listId()[1])->getJointType());
 	// check parameters
 	EXPECT_EQ(2, m.getNbParameters());
 	std::vector<double> values=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("MATER",101)))->get("Density");

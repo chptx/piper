@@ -877,7 +877,7 @@ namespace piper {
 			class Association {
 
 			public:
-				enum TYPE {ENTITY, FRAME, JOINT, CONTACT, LANDMARK};
+				enum TYPE {ENTITY, JOINT, LANDMARK};
 				Association(): m_auto(false) {}
 
 				void setAuto() {m_auto=true;}
@@ -919,6 +919,22 @@ namespace piper {
 
 			};
 
+			class AssociationJoint: public Association {
+			public:
+
+				AssociationJoint(){}
+				virtual void parseXml( tinyxml2::XMLElement* element);
+				virtual void fillMetadata( Metadata& metadata, FEModel* femodel) {};
+
+				std::string entityA;
+				std::string entityB;
+			protected:
+				Landmark::LandmarkType m_typelandmark;
+				std::string m_typejoint;
+				std::string m_subtypejoint;
+				std::string m_def;
+				
+			};
 		}//Parser
 	}//hbm
 }//piper
