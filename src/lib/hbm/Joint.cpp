@@ -22,6 +22,9 @@ namespace piper {
 				setDoF( dof);
 			}
 			else if(!typelower.compare("revolute")){
+				// default: X axis 
+				std::array<bool,6> dof={false,false,false,true,false,false};
+				setDoF( dof);
 				m_type=JointType::REVOLUTE;
 			}
 			else if(!typelower.compare("6dof")){
@@ -49,16 +52,5 @@ namespace piper {
 			m_def.clear();
 			m_def.insert( id);
 		}
-
-		FEJoint_Spherical::FEJoint_Spherical( ): FEJoint(JointType::SPHERICAL) {
-			std::array<bool,6> dof={false,false,false,true,true,true};
-			setDoF( dof);
-		}
-
-		FEJoint_6DOF::FEJoint_6DOF( ): FEJoint(JointType::SIXDOF) {
-			std::array<bool,6> dof={true,true,true,true,true,true};
-			setDoF( dof);
-		}
-
 	}
 }

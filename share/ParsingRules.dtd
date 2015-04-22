@@ -140,10 +140,8 @@
 <!ELEMENT value 				(#PCDATA|variable)*>
 
 <!-- OBJECT joint -->
-<!ELEMENT objectJoint 			(setId,setCenter,setAxis?)>
-<!ATTLIST objectJoint
-		  type					CDATA		#REQUIRED
->
+<!ELEMENT objectJoint 			(setId,setType,setCenter,setAxis?)>
+<!ELEMENT setType 				(#PCDATA|variable)*>
 <!ELEMENT setCenter 			(variable)>
 <!ELEMENT setAxis 				(variable)>
 

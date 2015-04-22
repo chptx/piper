@@ -464,8 +464,6 @@ namespace piper {
 				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new objectJoint(*this);};
 				void eval( ParserInfo* p);
-			private:
-				std::string m_subtypejoint;
 			};
 
 

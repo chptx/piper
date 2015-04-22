@@ -478,8 +478,9 @@
 			<value>spherical</value>
 			<variableAssign name="JointType"/>
 		</assign> -->
-		<objectJoint type="SPHERICAL"> 
+		<objectJoint> 
 			<setId><variable name="JointId"/></setId>
+			<setType>SPHERICAL</setType>
 			<setCenter><variable name="JointCenter"/></setCenter>
 		</objectJoint>
 	</rule>
@@ -500,8 +501,9 @@
 			<value>revolute</value>
 			<variableAssign name="JointType"/>
 		</assign> -->
-		<objectJoint type="REVOLUTE"> 
+		<objectJoint> 
 			<setId><variable name="JointId"/></setId>
+			<setType>REVOLUTE</setType>
 			<setCenter><variable name="JointAxis1"/></setCenter>
 			<setAxis><variable name="JointAxis2"/></setAxis>
 		</objectJoint>

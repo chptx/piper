@@ -64,21 +64,6 @@ protected:
 };
 
 
-class FEJoint_Revolute: public FEJoint {
-public:
-	FEJoint_Revolute( ): FEJoint(JointType::REVOLUTE) {};
-};
-
-class FEJoint_Spherical: public FEJoint {
-public:
-	FEJoint_Spherical( );
-};
-
-class FEJoint_6DOF: public FEJoint {
-public:
-	FEJoint_6DOF( );
-};
-
 class FEJoints : public MeshComponentContainer< FEJoint> {
 
 public:
