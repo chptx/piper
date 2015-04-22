@@ -11,6 +11,7 @@
 #	define HBM_EXPORT
 #endif
 
+#include <string>
 
 #include "types.h"
 
