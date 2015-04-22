@@ -594,6 +594,8 @@ namespace piper {
 				m_parameters.curDef( it)->serializeXml( element);
 				xmlPiper->InsertEndChild(element);
 			}
+
+			
 			// id conversion node
 			element = model.NewElement("conversionIdNode");
 			Node::serializeIdXml( element);
@@ -617,6 +619,10 @@ namespace piper {
 			// id parameters
 			element = model.NewElement("conversionIdParameters");
 			FEModelParameter::serializeIdXml( element);
+			xmlPiper->InsertEndChild(element);
+			// id parameters
+			element = model.NewElement("conversionIdJoints");
+			FEJoint::serializeIdXml( element);
 			xmlPiper->InsertEndChild(element);
 			//
 			model.SaveFile(filemetadata.c_str());
