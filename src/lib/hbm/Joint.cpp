@@ -4,10 +4,16 @@
 namespace piper {
 	namespace hbm {
 
-
 		FEJoint::FEJoint(): m_type(JointType::NOTYPE) {
 			std::array<bool,6> m_dof={false,false,false,false,false,false};
 		}
+
+		FEJoint::FEJoint( const Id id): m_type(JointType::NOTYPE) {
+			std::array<bool,6> m_dof={false,false,false,false,false,false};
+			m_def.clear();
+			m_def.insert( id);
+		}
+
 
 		void FEJoint::setType(const std::string& type){
 			std::string typelower( type);
@@ -35,7 +41,8 @@ namespace piper {
 		//}
 
 		void FEJoint::setJointFrameId( const Id& id ) {
-			set( id);
+			m_def.clear();
+			m_def.insert( id);
 		}
 
 		FEJoint_Spherical::FEJoint_Spherical( ): FEJoint(JointType::SPHERICAL) {

@@ -29,6 +29,8 @@ namespace piper {
 			MetadataJoint();
 			MetadataJoint(std::string const& name);
 
+			std::string const& name() const ;
+
 			void setFEJointId( const Id& id);
 			void setEntity1( const std::string& name);
 			void setEntity2( const std::string& name);

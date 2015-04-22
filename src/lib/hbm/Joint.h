@@ -37,12 +37,12 @@ static const std::array<std::string,3> JointType_str={{"NOTYPE","SPHERICAL", "RE
 *
 * @author Erwan Jolivet @date 2015
 */
-class HBM_EXPORT FEJoint : public MeshComponentIdName< Id>, public IdGenerator<FEJoint> {
+class HBM_EXPORT FEJoint : public MeshComponentIdName< SId>, public IdGenerator<FEJoint> {
 public :
 
 	FEJoint( );
 	explicit FEJoint( JointType type): m_type( type) {};
-    explicit FEJoint( const Id id): MeshComponentIdName< Id>( id) {};
+    explicit FEJoint( const Id id);
 
     /// set joint type
     void setType( const std::string& type);
@@ -52,7 +52,7 @@ public :
     /// add a new node id for joint definition
     //void addNodeDef( const Id nid );
 	void setJointFrameId( const Id& id);
-	Id getJointrameId() const { return get();};
+	Id getJointrameId() const { return *(get().begin());};
 	std::array<bool,6> getDoF() const {return  m_dof;}
 	void setDoF( std::array<bool,6> dof) {m_dof=dof;};
     void add(FEModel* mesh);

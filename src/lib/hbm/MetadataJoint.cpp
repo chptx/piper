@@ -11,6 +11,9 @@ namespace piper {
 			: m_name(name)
 		{}
 
+		std::string const& MetadataJoint::name() const {
+			return m_name;
+		}
 
 		void MetadataJoint::setFEJointId( const Id& id) {
 			m_hasFEjoint=true;

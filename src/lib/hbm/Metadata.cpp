@@ -120,6 +120,21 @@ Entity const& Metadata::entity( const std::string& entityname) const {
 		return m_entities.at(entityname);
 }
 
+
+MetadataJoint const& Metadata::joint( const std::string& jointname) const {
+	return m_joints.at(jointname);
+}
+
+bool Metadata::hasJoint( const std::string& jointname) const {
+	return (m_joints.find( jointname) != m_joints.end());
+}
+
+bool Metadata::addJoint(MetadataJoint const& joint) {
+	std::pair<JointCont::iterator,bool> ret = m_joints.insert(std::make_pair(joint.name(), joint));
+	return ret.second;
+}
+
+
 Metadata::LandmarkCont const& Metadata::landmarks() const
 {
     return m_landmarks;

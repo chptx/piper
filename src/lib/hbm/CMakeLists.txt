@@ -45,6 +45,7 @@ set(HEADER_FILES
 	IdGenerator.inl
     types.h
 	FEModelParameter.h
+	MetadataJoint.h
 )
 
 set(SOURCE_FILES
@@ -71,6 +72,7 @@ set(SOURCE_FILES
 	Joint.cpp
 	FEModelParameter.cpp
 	IdGenerator.cpp
+	MetadataJoint.cpp
 )
 
 set(SWIG_FILES

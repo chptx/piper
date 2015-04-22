@@ -1,4 +1,5 @@
 #include <iomanip>
+#include <array>
 
 #include <boost/algorithm/string.hpp>
 
@@ -466,15 +467,9 @@ namespace piper {
 						femodel->set<Node>( newnode);
 						fr->setSecondDirection( idnewnode);
 						fr->setSecondDirection( Frame::AxisName::Y);
-						////create a new Frame in femodel
-						//Id idnewframe = Frame::getIdfromIdFormat( IdFormat("FrameSupportJoint",femodel->getFrames().getMaxId()+1));
-						//Frame* fr=new Frame( idnewframe);
-						////set origin of the frame
-						//fr->setOrigin( idpiperadd) ;
-						////add new frame in femodel
-						//femodel->set<Frame>( fr);
-						// 
-						//femodel->get<T>( id)->setJointFrameId( idnewframe);
+						// set dof of the revolute
+						std::array<bool,6> dof={false,false,false,true, false, false};
+						femodel->get<FEJoint>( id)->setDoF( dof);
 					}
 				}
 			}
