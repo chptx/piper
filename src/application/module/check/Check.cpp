@@ -109,8 +109,8 @@ void Check::check()
 
         // joints
         out << INFO << "Joints (" << Context::instance().model().fem().getNbJoints() << "): ";
-        const Joints& joints = Context::instance().model().fem().getJoints();
-        for (auto it = joints.getContainer().begin(); it != joints.getContainer().end(); ++it) {
+        const FEJoints& FEjoints = Context::instance().model().fem().getJoints();
+        for (auto it = FEjoints.getContainer().begin(); it != FEjoints.getContainer().end(); ++it) {
             out << QString::fromStdString(it->second->getName())
                 << "(" << QString::fromStdString( JointType_str[(unsigned int) it->second->getJointType()] ) << "), ";
         }
