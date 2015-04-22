@@ -18,12 +18,16 @@ namespace piper {
 			std::transform(typelower.begin(), typelower.end(), typelower.begin(), ::tolower);
 			if(!typelower.compare("spherical")){
 				m_type=JointType::SPHERICAL;
+				std::array<bool,6> dof={false,false,false,true,true,true};
+				setDoF( dof);
 			}
 			else if(!typelower.compare("revolute")){
 				m_type=JointType::REVOLUTE;
 			}
 			else if(!typelower.compare("6dof")){
 				m_type=JointType::SIXDOF;
+				std::array<bool,6> dof={true,true,true,true,true,true};
+				setDoF( dof);
 			}
 			else
 				m_type=JointType::NOTYPE;
