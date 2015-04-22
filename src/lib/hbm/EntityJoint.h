@@ -1,5 +1,5 @@
-#ifndef METADATAJOINT_H
-#define METADATAJOINT_H
+#ifndef ENTITYJOINT_H
+#define ENTITYJOINT_H
 
 #ifdef WIN32
 #	ifdef hbm_EXPORTS
@@ -24,11 +24,11 @@ namespace piper {
 		*
 		* @author Thomas Lemaire @date 2015
 		*/
-		class HBM_EXPORT MetadataJoint {
+		class HBM_EXPORT EntityJoint {
 		public:
 
-			MetadataJoint();
-			MetadataJoint(std::string const& name);
+			EntityJoint();
+			EntityJoint(std::string const& name);
 
 			std::string const& name() const ;
 
@@ -46,9 +46,6 @@ namespace piper {
 			std::string m_name;
 			bool m_hasFEjoint; //a FEjoint is defined for this joint
 			Id m_idjoint;
-			bool m_hasContact; //a set of contact is defined
-			VId m_contacts_entity1;
-			VId m_contacts_entity2;
 
 			std::string m_entity_name1;
 			std::string m_entity_name2;

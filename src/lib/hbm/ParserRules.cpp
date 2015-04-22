@@ -1870,7 +1870,7 @@ namespace piper {
 			}
 
 			void AssociationJoint::fillMetadata( Metadata& metadata, FEModel* femodel) {
-				MetadataJoint newJoint( name);
+				EntityJoint newJoint( name);
 				newJoint.setEntity1( entityA);
 				newJoint.setEntity1( entityB);
 				if (m_def=="implicit") {

@@ -121,7 +121,7 @@ Entity const& Metadata::entity( const std::string& entityname) const {
 }
 
 
-MetadataJoint const& Metadata::joint( const std::string& jointname) const {
+EntityJoint const& Metadata::joint( const std::string& jointname) const {
 	return m_joints.at(jointname);
 }
 
@@ -129,7 +129,7 @@ bool Metadata::hasJoint( const std::string& jointname) const {
 	return (m_joints.find( jointname) != m_joints.end());
 }
 
-bool Metadata::addJoint(MetadataJoint const& joint) {
+bool Metadata::addJoint(EntityJoint const& joint) {
 	std::pair<JointCont::iterator,bool> ret = m_joints.insert(std::make_pair(joint.name(), joint));
 	return ret.second;
 }
