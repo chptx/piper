@@ -50,7 +50,7 @@
 		  type					(point|sphere)	#REQUIRED
 >
 
-<!ELEMENT joint					(keyword,entity_1,entity_2)>
+<!ELEMENT joint					(entity_1,entity_2,jointDefinition)>
 <!ATTLIST joint
 		  name					CDATA			#REQUIRED
 >
@@ -58,6 +58,12 @@
 <!ELEMENT keyword				(id|name)>
 <!ATTLIST keyword
 		  kw					CDATA			#REQUIRED
+>
+
+<!ELEMENT jointDefinition				(keyword)>
+<!ATTLIST jointDefinition
+		  type					CDATA					#REQUIRED
+		  def					(implicit|explicit)		#REQUIRED
 >
 
 <!ELEMENT id					(#PCDATA)>
@@ -134,10 +140,12 @@
 <!ELEMENT value 				(#PCDATA|variable)*>
 
 <!-- OBJECT joint -->
-<!ELEMENT objectJoint 		(setId,setType,addNode*,setFrame?)>
-<!ELEMENT setType 				(#PCDATA|variable)*>
-<!ELEMENT addNode 				(variable)>
-<!ELEMENT setFrame 				(variable)>
+<!ELEMENT objectJoint 			(setId,setCenter,setAxis?)>
+<!ATTLIST objectJoint
+		  type					CDATA		#REQUIRED
+>
+<!ELEMENT setCenter 			(variable)>
+<!ELEMENT setAxis 				(variable)>
 
 <!-- ObjectManipulator -->
 <!ENTITY % ObjectManipulator '(objectModelFile|objectNode|objectElement1D|objectElement2D|objectElement3D|objectGroup|objectFrame|objectParameter|objectJoint)*'>

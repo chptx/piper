@@ -64,7 +64,7 @@
 				</keyword>
 			</jointDefinition>			
 		</joint>
-		<joint name="Joint_2">>
+		<joint name="Joint_2">
 			<entity_1>Entity_1</entity_1>
 			<entity_2>Entity_5_Auto</entity_2>
 			<jointDefinition type="REVOLUTE" def="implicit">
