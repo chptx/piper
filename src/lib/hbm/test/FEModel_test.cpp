@@ -119,7 +119,7 @@ TEST(parse,FEModel_test) {
 	for (int n=0; n<6; n++) {
 		EXPECT_TRUE(dof1.at(n)==dof1_check.at(n));
 	}
-	EXPECT_EQ(JointType::SPHERICAL, m.get<FEJoint>(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030)))->getJointType());
+	EXPECT_EQ(JointType::REVOLUTE, m.get<FEJoint>(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030)))->getJointType());
 	std::array<bool,6> dof2=m.get<FEJoint>(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030)))->getDoF();
 	std::array<bool,6> dof2_check={false,false,false,true,false,false};
 	for (int n=0; n<6; n++) {
