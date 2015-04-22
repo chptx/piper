@@ -13,7 +13,7 @@
 #include "common/Context.h"
 #include "common/XMLValidationProcess.h"
 
-#include "hbm/Joint.h"
+//#include "hbm/Joint.h"
 
 namespace piper {
 
@@ -108,12 +108,13 @@ void Check::check()
         out << endl;
 
         // joints
-        out << INFO << "Joints (" << Context::instance().model().fem().getNbJoints() << "): ";
-        const FEJoints& FEjoints = Context::instance().model().fem().getJoints();
-        for (auto it = FEjoints.getContainer().begin(); it != FEjoints.getContainer().end(); ++it) {
-            out << QString::fromStdString(it->second->getName())
-                << "(" << QString::fromStdString( JointType_str[(unsigned int) it->second->getJointType()] ) << "), ";
-        }
+        out << INFO << "Joints (" << Context::instance().model().metadata().joints().size() << "): ";
+        const Metadata::JointCont& joints = Context::instance().model().metadata().joints();
+		for (Metadata::JointCont::const_iterator it = joints.begin() ; it != joints.end() ; ++it) {
+			FEJoint* jt= Context::instance().model().fem().get<FEJoint>( it->second.getFEJointId());
+			out << QString::fromStdString( it->second.name())
+				<< "(" << QString::fromStdString( JointType_str[(unsigned int) jt->getJointType()] ) << "), ";
+		}
         out << endl;
 
         // FE model

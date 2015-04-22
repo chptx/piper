@@ -24,7 +24,7 @@ namespace piper {
 namespace hbm {
 
 HBM_EXPORT enum class JointType {NOTYPE=0, SPHERICAL, REVOLUTE, SIXDOF, SIZE }; // SIZE must be the last element
-static const std::array<std::string,3> JointType_str={{"NOTYPE","SPHERICAL", "REVOLUTE"}};
+static const std::array<std::string,4> JointType_str={{"NOTYPE","SPHERICAL", "REVOLUTE","6DOF"}};
 
 
 /**
