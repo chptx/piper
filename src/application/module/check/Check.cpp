@@ -132,7 +132,7 @@ void Check::check()
             << " | groups: " << fem.getNbGroupGroups()
             << " |" << endl;
 		if (fem.getNbFrames() > 0) {
-			out << "Nb groups of  frames: " << fem.getNbFrames()
+			out << "Nb of  frames: " << fem.getNbFrames()
             << " |" << endl;
 		}
 
