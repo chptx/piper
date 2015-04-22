@@ -39,6 +39,8 @@ namespace piper {
 			const std::string& getEntity1() const {return m_entity_name1;};
 			const std::string& getEntity2() const {return m_entity_name2;};
 
+			bool hasFEjoint() const {return m_hasFEjoint;};
+
 		private:
 			std::string m_name;
 			bool m_hasFEjoint; //a FEjoint is defined for this joint

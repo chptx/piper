@@ -1844,7 +1844,6 @@ namespace piper {
 			void AssociationJoint::parseXml( tinyxml2::XMLElement* element) {
 				type = TYPE::JOINT;
 				name = element->Attribute("name");
-				m_typejoint = element->Attribute("type");
 				entityA = element->FirstChildElement("entity_1")->GetText();
 				entityB = element->FirstChildElement("entity_2")->GetText();
 				element = element->FirstChildElement("jointDefinition");
@@ -1868,6 +1867,28 @@ namespace piper {
 						entity_idf.push_back( idf);
 					}
 				}
+			}
+
+			void AssociationJoint::fillMetadata( Metadata& metadata, FEModel* femodel) {
+				MetadataJoint newJoint( name);
+				newJoint.setEntity1( entityA);
+				newJoint.setEntity1( entityB);
+				if (m_def=="implicit") {
+					if (entity_idf.size()>0) {
+						for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
+							newJoint.setFEJointId( FEJoint::getIdfromIdFormat( *it));
+						}
+					}
+				}
+				else if (m_def=="explicit") {
+					Id id=FEJoint::getIdfromIdFormat( IdFormat("JointAdded",femodel->getJoints().getMaxId()+1));
+					FEJoint* jt=new FEJoint( id);
+					jt->setType(m_subtypejoint);
+					jt->setJointFrameId( Frame::getIdfromIdFormat( *entity_idf.begin()));
+					femodel->set<FEJoint>( jt);
+					newJoint.setFEJointId( id);
+				}
+				metadata.addJoint( newJoint);
 			}
 
 			void ParserInfo::addAssociation( Association* ass) {

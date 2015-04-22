@@ -35,6 +35,8 @@ TEST(setSource, HumanBodyModel_test) {
 	hbm.setSource("data/Parsingrules_LSDyna_Fixed.xml", "data/model_01.dyn");
 	EXPECT_EQ(37, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
+	EXPECT_EQ(2, hbm.metadata().landmarks().size());
+	EXPECT_EQ(3, hbm.metadata().joints().size());
 }
 
 TEST(new_model_parse, HumanBodyModel_test) {
@@ -58,6 +60,24 @@ TEST(new_model_parse, HumanBodyModel_test) {
 	EXPECT_TRUE( hbm.metadata().landmark("Landmark_1").getLandmarkType()==Landmark::LandmarkType::LANDMARK_POINT);
 	EXPECT_TRUE( hbm.metadata().hasLandmark("Landmark_2"));
 	EXPECT_TRUE( hbm.metadata().landmark("Landmark_2").getLandmarkType()==Landmark::LandmarkType::LANDMARK_SPHERE);
+	//joint
+	EXPECT_EQ(3, hbm.metadata().joints().size());
+	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_1"));
+	EXPECT_TRUE( hbm.fem().get<FEJoint>(hbm.metadata().joint("Joint_1").getFEJointId())->getJointType()==JointType::SPHERICAL);
+	std::array<bool,6> dof1=hbm.fem().get<FEJoint>(hbm.metadata().joint("Joint_1").getFEJointId())->getDoF();
+	std::array<bool,6> dof1_check={false,false,false,true,true,true};
+	for (int n=0; n<6; n++) {
+		EXPECT_TRUE(dof1.at(n)==dof1_check.at(n));
+	}
+	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_3_generalized_spring"));
+	EXPECT_TRUE( hbm.fem().get<FEJoint>(hbm.metadata().joint("Joint_3_generalized_spring").getFEJointId())->getJointType()==JointType::SIXDOF);
+	std::array<bool,6> dof3=hbm.fem().get<FEJoint>(hbm.metadata().joint("Joint_3_generalized_spring").getFEJointId())->getDoF();
+	std::array<bool,6> dof3_check={true,true,true,true,true,true};
+	for (int n=0; n<6; n++) {
+		EXPECT_TRUE(dof3.at(n)==dof3_check.at(n));
+	}
+
+
 }
 
 

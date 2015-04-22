@@ -459,7 +459,7 @@ namespace piper {
 						fr->setFirstDirection( Frame::AxisName::X);
 						//
 						Nodecoord ndfirst = femodel->get<Node>( idpiperadd)->get();
-						Id idnewnode =  Node::getIdfromIdFormat( IdFormat("NodeAdded",femodel->getFrames().getMaxId()+1));
+						Id idnewnode =  Node::getIdfromIdFormat( IdFormat("NodeAdded",femodel->getNodes().getMaxId()+1));
 						double x=ndfirst.getX() + 2;
 						double y=ndfirst.getY() + 5;
 						double z=ndfirst.getZ() + 3;

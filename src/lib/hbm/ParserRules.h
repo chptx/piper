@@ -943,13 +943,12 @@ namespace piper {
 
 				AssociationJoint(){}
 				virtual void parseXml( tinyxml2::XMLElement* element);
-				virtual void fillMetadata( Metadata& metadata, FEModel* femodel) {};
+				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
 
 				std::string entityA;
 				std::string entityB;
 			protected:
 				Landmark::LandmarkType m_typelandmark;
-				std::string m_typejoint;
 				std::string m_subtypejoint;
 				std::string m_def;
 				

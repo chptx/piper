@@ -55,16 +55,16 @@
 			</keyword>
 		</landmarks>
 		<!-- JOINT -->
-		<joint name="Joint_1" type="ROBOTIC"> <!-- impicite= a joint is created when we parse the keyword -->
+		<joint name="Joint_1"> <!-- impicite= a joint is created when we parse the keyword -->
 			<entity_1>Entity_1</entity_1>
 			<entity_2>Entity_2</entity_2>
-			<jointDefinition type="SPHERIAL"  def="implicit">
+			<jointDefinition type="SPHERICAL"  def="implicit">
 				<keyword kw="*CONSTRAINED_JOINT_SPHERICAL_ID">
 					<id>5200001</id>
 				</keyword>
 			</jointDefinition>			
 		</joint>
-		<joint name="Joint_2" type="ROBOTIC">>
+		<joint name="Joint_2">>
 			<entity_1>Entity_1</entity_1>
 			<entity_2>Entity_5_Auto</entity_2>
 			<jointDefinition type="REVOLUTE" def="implicit">
@@ -73,7 +73,7 @@
 				</keyword>	
 			</jointDefinition>			
 		</joint>
-		<joint name="Joint_3_generalized_spring" type="ROBOTIC">
+		<joint name="Joint_3_generalized_spring">
 			<entity_1>Entity_1</entity_1>
 			<entity_2>Entity_5_Auto</entity_2>
 			<jointDefinition type="6DOF"  def="explicit">

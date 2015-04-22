@@ -113,8 +113,18 @@ TEST(parse,FEModel_test) {
 	EXPECT_GE(1e-6,std::abs(org.getY() + 153.33501));
 	EXPECT_GE(1e-6,std::abs(org.getZ() + 115.828));
 	// check joint
-    EXPECT_EQ(JointType::SPHERICAL, m.get<FEJoint>( FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001)))->getJointType());
-    EXPECT_EQ(JointType::REVOLUTE, m.get<FEJoint>( FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030)))->getJointType());
+    EXPECT_EQ(JointType::SPHERICAL, m.get<FEJoint>(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001)))->getJointType());
+	std::array<bool,6> dof1=m.get<FEJoint>(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001)))->getDoF();
+	std::array<bool,6> dof1_check={false,false,false,true,true,true};
+	for (int n=0; n<6; n++) {
+		EXPECT_TRUE(dof1.at(n)==dof1_check.at(n));
+	}
+	EXPECT_EQ(JointType::SPHERICAL, m.get<FEJoint>(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030)))->getJointType());
+	std::array<bool,6> dof2=m.get<FEJoint>(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030)))->getDoF();
+	std::array<bool,6> dof2_check={false,false,false,true,false,false};
+	for (int n=0; n<6; n++) {
+		EXPECT_TRUE(dof2.at(n)==dof2_check.at(n));
+	}
 	// check parameters
 	EXPECT_EQ(6, m.getNbParameters());
 	std::vector<double> values=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)))->get("Density");
@@ -262,8 +272,7 @@ TEST(parsePamCrash,FEModel_test) {
 	EXPECT_GE(1e-6,std::abs(org.getY() + 153.33501));
 	EXPECT_GE(1e-6,std::abs(org.getZ() + 115.828));
 	//// check joint
- //   EXPECT_EQ(JointType::SPHERICAL, m.get<FEJoint>( m.getJoints().listId()[0])->getJointType());
- //   EXPECT_EQ(JointType::REVOLUTE, m.get<FEJoint>( m.getJoints().listId()[1])->getJointType());
+	//TODO
 	// check parameters
 	EXPECT_EQ(2, m.getNbParameters());
 	std::vector<double> values=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("MATER",101)))->get("Density");

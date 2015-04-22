@@ -8,10 +8,8 @@ namespace piper {
 			std::array<bool,6> m_dof={false,false,false,false,false,false};
 		}
 
-		FEJoint::FEJoint( const Id id): m_type(JointType::NOTYPE) {
+		FEJoint::FEJoint( const Id id): m_type(JointType::NOTYPE), MeshComponentIdName< SId>( id) {
 			std::array<bool,6> m_dof={false,false,false,false,false,false};
-			m_def.clear();
-			m_def.insert( id);
 		}
 
 
@@ -23,6 +21,9 @@ namespace piper {
 			}
 			else if(!typelower.compare("revolute")){
 				m_type=JointType::REVOLUTE;
+			}
+			else if(!typelower.compare("6dof")){
+				m_type=JointType::SIXDOF;
 			}
 			else
 				m_type=JointType::NOTYPE;
@@ -46,11 +47,13 @@ namespace piper {
 		}
 
 		FEJoint_Spherical::FEJoint_Spherical( ): FEJoint(JointType::SPHERICAL) {
-			std::array<bool,6> m_dof={false,false,false,true,true,true};
+			std::array<bool,6> dof={false,false,false,true,true,true};
+			setDoF( dof);
 		}
 
 		FEJoint_6DOF::FEJoint_6DOF( ): FEJoint(JointType::SIXDOF) {
-			std::array<bool,6> m_dof={true,true,true,true,true,true};
+			std::array<bool,6> dof={true,true,true,true,true,true};
+			setDoF( dof);
 		}
 
 	}

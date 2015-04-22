@@ -42,7 +42,7 @@ public :
 
 	FEJoint( );
 	explicit FEJoint( JointType type): m_type( type) {};
-    explicit FEJoint( const Id id);
+	explicit FEJoint( const Id id);
 
     /// set joint type
     void setType( const std::string& type);
