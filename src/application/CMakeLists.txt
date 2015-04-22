@@ -88,7 +88,7 @@ CONFIGURE_FILE(pathHelper.h.in ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h @ONLY)
 LIST(APPEND HEADER_FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h DESTINATION include)
 
-if(NOT MSVC)
+if(NOT MSVC_IDE)
 # sofa scene: copy to build tree
 foreach(SCENE ${SOFA_SCENES})
     get_filename_component(TARGET_NAME ${SCENE} NAME)
@@ -102,7 +102,7 @@ foreach(SCENE ${SOFA_SCENES})
 endforeach(SCENE ${SOFA_SCENES})
 # sofa scene: install
 file(COPY ${PIPER_DTD_PATH} DESTINATION .)
-endif(NOT MSVC)
+endif(NOT MSVC_IDE)
 
 install(FILES ${SOFA_SCENES} DESTINATION bin)
 install(FILES ${PIPER_DTD_PATH} DESTINATION bin)
@@ -114,7 +114,7 @@ if(WIN32)
 endif(WIN32)
 
 #copying DTD and SOFA SCENES + DLLS to VS directory to ease debugging
-if(MSVC)
+if(MSVC_IDE)
     SET(FILES_TOCOPY ${PIPER_DTD_PATH} ${SOFA_PLUGINS_FULLPATH})
     foreach( FILES_TOCOPY_i ${FILES_TOCOPY})
         ADD_CUSTOM_COMMAND(
@@ -145,10 +145,11 @@ if(MSVC)
 		)
 		add_dependencies(piper copy_${TARGET_NAME})
     endforeach(SCENE ${SOFA_SCENES_FULLPATH})
-endif(MSVC)
+endif(MSVC_IDE)
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
-IF(MSVC)
+if(WIN32)
+IF(MSVC_IDE)
     SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_EXTLIBS_LIB_DIR};${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};
 QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
 QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
@@ -158,7 +159,15 @@ QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/")
     SET(USER_FILE piper.vcxproj.user)
     SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
     CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
-ENDIF(MSVC)
+else(MSVC_IDE)
+SET(USERFILE_ENVIRONMENT "SET PATH=%PATH%;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_EXTLIBS_LIB_DIR};${tinyxml2_BINARY_DIR}/;${hbm_BINARY_DIR}/;${piper-common_BINARY_DIR}/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR}; 
+SET QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
+SET QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
+SET QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
+SET QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/")
+CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/setenv.bat.in ${CMAKE_BINARY_DIR}/setenv.bat @ONLY)
+ENDIF(MSVC_IDE)
+endif()
 
 OPTION(PIPER_BUNDLEINSTALL "Use bundle install to resolve dll dependencies when installing PiperAPP" ON)
 

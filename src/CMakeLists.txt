@@ -1,8 +1,8 @@
-IF(MSVC)
+IF(WIN32)
 cmake_minimum_required (VERSION 3.1.2)
-ELSE(MSVC)
+ELSE(WIN32)
 cmake_minimum_required (VERSION 2.8.12)
-ENDIF(MSVC)
+ENDIF(WIN32)
 
 project(Piper)
 
@@ -53,17 +53,17 @@ find_package(SWIG)
 find_package(PythonLibs REQUIRED)
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper python package")
-    if(MSVC)
+    if(MSVC_IDE)
         set(CMAKE_SWIG_OUTDIR ${CMAKE_CURRENT_BINARY_DIR}/application/lib/python/dist-packages/piper)
-    else(MSVC)
+    else(MSVC_IDE)
         set(CMAKE_SWIG_OUTDIR ${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages/piper)
-    endif(MSVC)
+    endif(MSVC_IDE)
     file(COPY __init__.py DESTINATION ${CMAKE_SWIG_OUTDIR})
     install(FILES __init__.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
 endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
 
 #defining some our macro  (win)
-if(MSVC)
+if(MSVC_IDE)
 	if(CMAKE_CL_64) #TODOThomasD : make sure CMAKE_CL_64 is unset when compiling 32 bit target otherwise check sthg like  if(CMAKE_SIZEOF_VOID_P EQUAL 8)
 		SET(USERFILE_PLATFORM x64)
 	else()
@@ -75,7 +75,8 @@ if(MSVC)
 	get_filename_component(PYTHON_DIR ${PYTHON_EXECUTABLE} PATH)
     get_filename_component(XMLLINT_DIR_DEFAULT "${CMAKE_SOURCE_DIR}/../extsoft/xmllint-windows/${USERFILE_PLATFORM}/bin" ABSOLUTE)
     SET(XMLLINT_DIR "${XMLLINT_DIR_DEFAULT}" CACHE PATH "path to xmllint binary")
-endif(MSVC)
+endif(MSVC_IDE)
+
 
 # redistributed external libs
 add_subdirectory(extlibs/tinyxml)
