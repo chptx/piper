@@ -56,19 +56,32 @@
 			</keyword>
 		</landmarks>
 		<!-- JOINT -->
-		<joint name="Joint_1">
-			<keyword kw="*CONSTRAINED_JOINT_SPHERICAL_ID">
-				<id>5200001</id>
-			</keyword>
+		<joint name="Joint_1" type="ROBOTIC"> <!-- impicite= a joint is created when we parse the keyword -->
 			<entity_1>Entity_1</entity_1>
-			<entity_2>Entity_2</entity_2>		
+			<entity_2>Entity_2</entity_2>
+			<jointDefinition type="SPHERIAL"  def="implicit">
+				<keyword kw="*CONSTRAINED_JOINT_SPHERICAL_ID">
+					<id>5200001</id>
+				</keyword>
+			</jointDefinition>			
 		</joint>
-		<joint name="Joint_2">
-			<keyword kw="*CONSTRAINED_JOINT_REVOLUTE_ID">
-				<id>1512030</id>
-			</keyword>
+		<joint name="Joint_2" type="ROBOTIC">>
 			<entity_1>Entity_1</entity_1>
-			<entity_2>Entity_5_Auto</entity_2>		
+			<entity_2>Entity_5_Auto</entity_2>
+			<jointDefinition type="REVOLUTE" def="implicit">
+				<keyword kw="*CONSTRAINED_JOINT_REVOLUTE_ID">
+					<id>1512030</id>
+				</keyword>	
+			</jointDefinition>			
+		</joint>
+		<joint name="Joint_3_generalized_spring" type="ROBOTIC">
+			<entity_1>Entity_1</entity_1>
+			<entity_2>Entity_5_Auto</entity_2>
+			<jointDefinition type="6DOF"  def="explicit">
+				<keyword kw="*DEFINE_COORDINATE_NODES_TITLE">
+					<id>60000010</id>
+				</keyword>
+			</jointDefinition>		
 		</joint>
 	</association>
 	
@@ -461,14 +474,13 @@
 			<curLine/>
 			<parse format="UIpos" length="0" offset="0" repeat="1" separator="none"><variableAssign name="JointCenter"/></parse>
 		</parseRule>
-		<assign>
+<!-- 		<assign>
 			<value>spherical</value>
 			<variableAssign name="JointType"/>
-		</assign>
-		<objectJoint> 
+		</assign> -->
+		<objectJoint type="SPHERICAL"> 
 			<setId><variable name="JointId"/></setId>
-			<setType><variable name="JointType"/></setType>
-			<addNode><variable name="JointCenter"/></addNode>
+			<setCenter><variable name="JointCenter"/></setCenter>
 		</objectJoint>
 	</rule>
 
@@ -484,15 +496,14 @@
 			<parse format="UIpos" length="0" offset="0" repeat="1" separator="none"><variableAssign name="JointAxis1"/></parse>
 			<parse format="UIpos" length="0" offset="2" repeat="1" separator="none"><variableAssign name="JointAxis2"/></parse>
 		</parseRule>
-		<assign>
+<!-- 		<assign>
 			<value>revolute</value>
 			<variableAssign name="JointType"/>
-		</assign>
-		<objectJoint> 
+		</assign> -->
+		<objectJoint type="REVOLUTE"> 
 			<setId><variable name="JointId"/></setId>
-			<setType><variable name="JointType"/></setType>
-			<addNode><variable name="JointAxis1"/></addNode>
-			<addNode><variable name="JointAxis2"/></addNode>
+			<setCenter><variable name="JointAxis1"/></setCenter>
+			<setAxis><variable name="JointAxis2"/></setAxis>
 		</objectJoint>
 	</rule>	
 	

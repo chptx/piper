@@ -36,11 +36,12 @@ static const std::array<std::string,3> JointType_str={{"NOTYPE","SPHERICAL", "RE
 *
 * @author Erwan Jolivet @date 2015
 */
-class FEJoint : public MeshComponentIdName< VId>, public IdGenerator<FEJoint> {
+class FEJoint : public MeshComponentIdName< Id>, public IdGenerator<FEJoint> {
 public :
 
     FEJoint( ) {};
-    FEJoint( const Id id): MeshComponentIdName< VId>( id) {};
+	explicit FEJoint( JointType type): m_type( type) {};
+    explicit FEJoint( const Id id): MeshComponentIdName< Id>( id) {};
 
     /// set joint type
     void setType( const std::string& type);
@@ -48,12 +49,25 @@ public :
     HBM_EXPORT JointType getJointType( ) const;
 
     /// add a new node id for joint definition
-    void addNodeDef( const Id nid );
+    //void addNodeDef( const Id nid );
+	void setJointFrameId( const Id& id);
+	Id getJointrameId() const { return get();};
 
     void add(FEModel* mesh);
 
-private:
+protected:
     JointType m_type;
+};
+
+
+class FEJoint_Revolute: public FEJoint {
+public:
+	FEJoint_Revolute( ): FEJoint(JointType::REVOLUTE) {};
+};
+
+class FEJoint_Spherical: public FEJoint {
+public:
+	FEJoint_Spherical( ): FEJoint(JointType::SPHERICAL) {};
 };
 
 class FEJoints : public MeshComponentContainer< FEJoint> {

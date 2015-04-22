@@ -81,7 +81,7 @@ namespace piper {
 			*  \return id: node id for origin
 			*/
 			const Id& getOriginId() const {return m_origin;}
-			bool hasOrigin() const {return m_origin_defined;};
+			bool hasOrigin() const {return m_hasorigin;};
 			/*!
 			*  \brief get node id of first direction
 			*
@@ -135,6 +135,8 @@ namespace piper {
 				AxisName SecondDirection,
 				Quaternion& quat);
 
+			bool isCompletelyDefined() const;
+			bool hasOnlyOrigin() const;
 
 			// ------------- interface --------------
 			void convId( std::map<Id,Id>& map_id);
@@ -146,11 +148,16 @@ namespace piper {
 
 		private :
 			Id m_origin; /*!< node Id for origin*/
+			bool m_hasorigin;
 			Id m_firstd; /*!< node Id for first axis*/
+			bool m_hasfirstd;
 			Id m_planedef;  /*!< node Id for plane*/
+			bool m_hasplanedef;
 			AxisName m_firstdirection; /*!< first axis description*/
+			bool m_hasfirstdirection;
 			AxisName m_plane;  /*!< second axis to constitue plane*/
-			bool m_origin_defined;
+			bool m_hasplane;
+
 		};
 
 

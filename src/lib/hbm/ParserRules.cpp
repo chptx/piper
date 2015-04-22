@@ -486,7 +486,8 @@ namespace piper {
 				Factory<Term>::Register("setPlane", new setPlane) ;
 				Factory<Term>::Register("setFirstDirection", new setFirstDirection) ;
 				Factory<Term>::Register("setSecondDirection", new setSecondDirection) ;
-				Factory<Term>::Register("addNode", new addNode) ;
+				Factory<Term>::Register("setCenter", new setCenter) ;
+				Factory<Term>::Register("setAxis", new setAxis) ;
 				Factory<Term>::Register("setFrame", new setFrame) ;
 				Factory<Term>::Register("setValue", new setValue) ;
 
@@ -1156,9 +1157,19 @@ namespace piper {
 			//	Term::parseXml( element, p); 
 			//}
 
-			//void objectJoint::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-			//	Term::parseXml( element, p); 
-			//}
+			void objectJoint::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				m_subtypejoint = element->Attribute("type");
+				Term::parseXml( element, p); 
+			}
+
+			void objectJoint::eval( ParserInfo* p) {
+				if (m_subtypejoint=="REVOLUTE") 
+					m_type = "JointRevolute";
+				else if (m_subtypejoint=="SPHERICAL") 
+					m_type = "JointSpherical";
+				object::eval( p);
+			}
+
 
 			//void objectParameter::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 			//	Term::parseXml( element, p); 
@@ -1392,22 +1403,47 @@ namespace piper {
 				}
 
 
-				else if (p->curobjtype == "Joint") {					
+				else if (p->curobjtype == "JointRevolute") {					
 					if (p->curobjmethod.method_name == "setId") {
-						p->curobjidpiper = apply_setId<FEJoint>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
+						p->curobjidpiper = apply_setId<FEJoint_Revolute>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
 					}
-					else if (p->curobjmethod.method_name == "setType") {
-						applyMethod< apply_setType<FEJoint>>(p->curobjidpiper, p->curobjmethod, p->localvar, p->femodel);
-					}
-					else if (p->curobjmethod.method_name == "addNode") {
+					else if (p->curobjmethod.method_name == "setCenter") {
 						set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentNode];
-						applyMethod< apply_addNodeDef<FEJoint>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
+						applyMethod< apply_setCenter<FEJoint>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
 					}
-					else if (p->curobjmethod.method_name == "setframe") {
-						set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentFrame];
-						applyMethod< apply_setFrame<FEJoint>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
+					else if (p->curobjmethod.method_name == "setAxis") {
+						set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentNode];
+						applyMethod< apply_setAxis<FEJoint_Revolute>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
 					}
 				}
+
+
+				else if (p->curobjtype == "JointSpherical") {					
+					if (p->curobjmethod.method_name == "setId") {
+						p->curobjidpiper = apply_setId<FEJoint_Spherical>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
+					}
+					else if (p->curobjmethod.method_name == "setCenter") {
+						set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentNode];
+						applyMethod< apply_setCenter<FEJoint>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
+					}
+				}					
+					
+				//else if (p->curobjtype == "Joint") {					
+				//	if (p->curobjmethod.method_name == "setId") {
+				//		p->curobjidpiper = apply_setId<FEJoint>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
+				//	}
+				//	else if (p->curobjmethod.method_name == "setType") {
+				//		applyMethod< apply_setType<FEJoint>>(p->curobjidpiper, p->curobjmethod, p->localvar, p->femodel);
+				//	}
+				//	else if (p->curobjmethod.method_name == "addNode") {
+				//		set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentNode];
+				//		applyMethod< apply_addNodeDef<FEJoint>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
+				//	}
+				//	else if (p->curobjmethod.method_name == "setframe") {
+				//		set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentFrame];
+				//		applyMethod< apply_setFrame<FEJoint>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
+				//	}
+				//}
 
 
 				else if (p->curobjtype == "GroupNode") {					

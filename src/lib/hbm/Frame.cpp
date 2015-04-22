@@ -7,9 +7,9 @@
 namespace piper {
 	namespace hbm {
 
-		Frame::Frame(): m_origin_defined(false) {}
+		Frame::Frame(): m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {}
 
-		Frame::Frame( const Id id): m_origin_defined(false), MeshComponentIdName< VId>( id) {};
+		Frame::Frame( const Id id): m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false), MeshComponentIdName< VId>( id) {};
 
 		void Frame::convId( std::map<Id,Id>& map_id) {
 			for (size_t n=0; n<size(); n++) {
@@ -20,40 +20,58 @@ namespace piper {
 
 		void Frame::setOrigin( const Id& id) {
 			m_origin = id;
-			m_origin_defined = true;
+			m_hasorigin = true;
 		}
 
 		void Frame::setFirstDirection( const Id& id, AxisName dir) {
 			m_firstd = id;
 			m_firstdirection=dir;
+			m_hasfirstd=true;
+			m_hasfirstdirection=true;
 		}
 
 		void Frame::setFirstDirection( const Id& id) {
+			m_hasfirstd=true;
 			m_firstd = id;
 		}
 
 		void Frame::setFirstDirection(AxisName dir) {
+			m_hasfirstdirection=true;
 			m_firstdirection=dir;
 		}
 
 		void Frame::setSecondDirection( const Id& id, AxisName dir) {
 			m_planedef = id;
 			m_plane=dir;
+			m_hasplanedef=true;
+			m_hasplane=true;
 		}
 
 		void Frame::setSecondDirection( const Id& id) {
+			m_hasplanedef=true;
 			m_planedef = id;
 		}
 
 		void Frame::setSecondDirection( AxisName dir) {
 			m_plane=dir;
+			m_hasplane=true;
 		}
 
+
+		bool Frame::isCompletelyDefined() const {
+			return (m_hasorigin && m_hasfirstd && m_hasplanedef && m_hasfirstdirection && m_hasplane);
+		}
+
+		bool Frame::hasOnlyOrigin() const {
+			return (m_hasorigin && (!m_hasfirstd | !m_hasplanedef | !m_hasfirstdirection | !m_hasplane));
+		}
+
+
 		void Frame::getMatOrientation(const Nodecoord& org, const Nodecoord& cfirst, const Nodecoord& cplane,
-				AxisName firstdirection,
-				AxisName SecondDirection,
-				Orient& orient) {
-			Vector v1=Vector( org, cfirst);
+			AxisName firstdirection,
+			AxisName SecondDirection,
+			Orient& orient) {
+				Vector v1=Vector( org, cfirst);
 			v1.normalize();
 			Vector v2=Vector( org, cplane);
 			v2.normalize();
@@ -109,6 +127,7 @@ namespace piper {
 			Orient orient;
 			getMatOrientation( org, cfirst, cplane, firstdirection, SecondDirection, orient);
 			Quaternion_from_matrotation( quat, orient);
+			quat = quat.unitQuaternion();
 		}
 	}
 }

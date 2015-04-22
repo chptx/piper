@@ -299,6 +299,15 @@ namespace piper {
 		}
 
 		template< >
+		void FEModel::set<FEJoint_Revolute>( FEJoint_Revolute* element) {
+			setComponent( &m_joints, element);
+		}
+
+		template< >
+		void FEModel::set<FEJoint_Spherical>( FEJoint_Spherical* element) {
+			setComponent( &m_joints, element);
+		}
+		template< >
 		void FEModel::set<Element2D>( Element2D* element) {
 			setComponent( &m_elem2D, element);
 		}
@@ -417,6 +426,16 @@ namespace piper {
 			return m_joints.getEntity( id);
 		}
 
+		//template< >
+		//const FEJoint* FEModel::get<FEJoint_Revolute>( const Id& id) const {
+		//	return m_joints.getEntity( id);
+		//}
+
+		//template< >
+		//const FEJoint* FEModel::get<FEJoint_Spherical>( const Id& id) const {
+		//	return m_joints.getEntity( id);
+		//}
+
 		template< >
 		GroupNode* FEModel::get<GroupNode>( const Id& id) {
 			return m_gnodes.getEntity( id);
@@ -510,6 +529,17 @@ namespace piper {
 
 		template< >
 		bool FEModel::idExist<FEJoint>( const Id& id) const {
+			return !m_joints.isValidId( id);
+		}
+
+		template< >
+		bool FEModel::idExist<FEJoint_Revolute>( const Id& id) const {
+			return !m_joints.isValidId( id);
+		}
+
+
+		template< >
+		bool FEModel::idExist<FEJoint_Spherical>( const Id& id) const {
 			return !m_joints.isValidId( id);
 		}
 
@@ -759,12 +789,14 @@ namespace piper {
 
 
 		Quaternion FEModel::getFrameOrientation( const Id& id) const {
-			const Frame* fr= get<Frame>( id);
-			Nodecoord o= get<Node>( fr->getOriginId())->get();
-			Nodecoord f= get<Node>( fr->getFirstDirectionId())->get();
-			Nodecoord p= get<Node>( fr->getPlaneId())->get();
 			Quaternion q;
-			fr->getQuatOrientation( o, f, p, fr->getFirstDirection(), fr->getSecondDirection(), q);
+			const Frame* fr= get<Frame>( id);
+			if (fr->isCompletelyDefined()) {
+				Nodecoord o= get<Node>( fr->getOriginId())->get();
+				Nodecoord f= get<Node>( fr->getFirstDirectionId())->get();
+				Nodecoord p= get<Node>( fr->getPlaneId())->get();
+				fr->getQuatOrientation( o, f, p, fr->getFirstDirection(), fr->getSecondDirection(), q);
+			}
 			return q;
 		}
 

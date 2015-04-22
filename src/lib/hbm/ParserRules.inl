@@ -3,7 +3,7 @@
 #include <boost/algorithm/string.hpp>
 
 #include "FEModel.h"
-
+#include "NodeCoord.h"
 
 namespace piper {
 	namespace hbm {
@@ -425,15 +425,70 @@ namespace piper {
 			}
 
 			template<typename T>
-			void apply_addNodeDef<T>::Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
+			void apply_setCenter<T>::Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
 				std::vector<IdVendor> addvendorid;
 				vb[0]->convertIdVendor( addvendorid);
 				for (std::vector<IdVendor>::const_iterator iti=addvendorid.begin(); iti!=addvendorid.end(); ++iti) {
 					Id idpiperadd;
-					if(searchId<Node>(idpiperadd, *iti, kwsource))
-						femodel->get<T>( id)->addNodeDef( idpiperadd);
+					if(searchId<Node>(idpiperadd, *iti, kwsource)) {
+						//create a new Frame in femodel
+						Id idnewframe = Frame::getIdfromIdFormat( IdFormat("FrameSupportJoint",femodel->getFrames().getMaxId()+1));
+						Frame* fr=new Frame( idnewframe);
+						//set origin of the frame
+						fr->setOrigin( idpiperadd) ;
+						//add new frame in femodel
+						femodel->set<Frame>( fr);
+						// 
+						femodel->get<T>( id)->setJointFrameId( idnewframe);
+					}
 				}
 			}
+
+			template<typename T>
+			void apply_setAxis<T>::Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
+				std::vector<IdVendor> addvendorid;
+				vb[0]->convertIdVendor( addvendorid);
+				for (std::vector<IdVendor>::const_iterator iti=addvendorid.begin(); iti!=addvendorid.end(); ++iti) {
+					Id idpiperadd;
+					if(searchId<Node>(idpiperadd, *iti, kwsource)) {
+						//get frame of the joint
+						Id frid = femodel->get<FEJoint>( id)->getJointrameId();
+						Frame* fr=femodel->get<Frame>( frid);
+						fr->setFirstDirection( idpiperadd);
+						fr->setFirstDirection( Frame::AxisName::X);
+						//
+						Nodecoord ndfirst = femodel->get<Node>( idpiperadd)->get();
+						Id idnewnode =  Node::getIdfromIdFormat( IdFormat("NodeAdded",femodel->getFrames().getMaxId()+1));
+						double x=ndfirst.getX() + 2;
+						double y=ndfirst.getY() + 5;
+						double z=ndfirst.getZ() + 3;
+						Node* newnode = new Node( idnewnode, x,y,z);
+						femodel->set<Node>( newnode);
+						fr->setSecondDirection( idnewnode);
+						fr->setSecondDirection( Frame::AxisName::Y);
+						////create a new Frame in femodel
+						//Id idnewframe = Frame::getIdfromIdFormat( IdFormat("FrameSupportJoint",femodel->getFrames().getMaxId()+1));
+						//Frame* fr=new Frame( idnewframe);
+						////set origin of the frame
+						//fr->setOrigin( idpiperadd) ;
+						////add new frame in femodel
+						//femodel->set<Frame>( fr);
+						// 
+						//femodel->get<T>( id)->setJointFrameId( idnewframe);
+					}
+				}
+			}
+
+			//template<typename T>
+			//void apply_setFrame<T>::Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
+			//	std::vector<IdVendor> addvendorid;
+			//	vb[0]->convertIdVendor( addvendorid);
+			//	for (std::vector<IdVendor>::const_iterator iti=addvendorid.begin(); iti!=addvendorid.end(); ++iti) {
+			//		Id idpiperadd;
+			//		if(searchId<Frame>(idpiperadd, *iti, kwsource))
+			//			femodel->get<T>( id)->setJointFrameId( idpiperadd);
+			//	}
+			//}
 
 			template<typename T>
 			void apply_setFrame<T>::Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
@@ -452,7 +507,7 @@ namespace piper {
 					Id idaxe=Node::getIdfromIdFormat( IdFormat("NodeCreateforJoint",femodel->getNodes().getMaxId()+1));
 					Node* nd=new Node(idaxe,coord[0],coord[1],coord[2]);
 					femodel->set( nd);
-					femodel->get<T>( id)->addNodeDef( idaxe);
+					//femodel->get<T>( id)->addNodeDef( idaxe);
 				}
 			}
 

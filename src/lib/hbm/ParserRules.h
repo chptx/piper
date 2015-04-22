@@ -402,7 +402,7 @@ namespace piper {
 				object() {}
 				object( const std::string type):m_type(type) {}
 				Term* Clone() const {return new object(*this);};
-								void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				void eval( ParserInfo* p);
 			protected:
 				std::string m_type;
@@ -461,8 +461,11 @@ namespace piper {
 			class objectJoint: public object {
 			public:
 				objectJoint(): object("Joint") {}
-				//virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new objectJoint(*this);};
+				void eval( ParserInfo* p);
+			private:
+				std::string m_subtypejoint;
 			};
 
 
@@ -500,6 +503,16 @@ namespace piper {
 				Term* Clone() const {return new setId(*this);};
 			};
 
+
+			class setCenter: public Method {
+			public:
+				Term* Clone() const {return new setCenter(*this);};
+			};
+
+			class setAxis: public Method {
+			public:
+				Term* Clone() const {return new setAxis(*this);};
+			};
 
 			class setName: public Method {
 			public:
@@ -843,9 +856,15 @@ namespace piper {
 			};
 
 			template<typename T>
-			struct  apply_addNodeDef {
+			struct  apply_setCenter {
 				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
+
+			template<typename T>
+			struct  apply_setAxis {
+				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
 
 			template<typename T>
 			struct  apply_setFrame {

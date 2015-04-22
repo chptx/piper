@@ -585,14 +585,13 @@
 			<curLine/>
 			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="JointCenter"/></parse>
 		</parseRule>
-		<assign>
+<!-- 		<assign>
 			<value>spherical</value>
 			<variableAssign name="JointType"/>
-		</assign>
-		<objectJoint> 
+		</assign> -->
+		<objectJoint type="SPHERICAL"> 
 			<setId><variable name="JointId"/></setId>
-			<setType><variable name="JointType"/></setType>
-			<addNode><variable name="JointCenter"/></addNode>
+			<setCenter><variable name="JointCenter"/></setCenter>
 		</objectJoint>
 	</rule>
 
@@ -608,15 +607,14 @@
 			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="JointAxis1"/></parse>
 			<parse format="UIpos" length="10" offset="10" repeat="1" separator="none"><variableAssign name="JointAxis2"/></parse>
 		</parseRule>
-		<assign>
+<!-- 		<assign>
 			<value>revolute</value>
 			<variableAssign name="JointType"/>
-		</assign>
-		<objectJoint> 
+		</assign> -->
+		<objectJoint type="REVOLUTE"> 
 			<setId><variable name="JointId"/></setId>
-			<setType><variable name="JointType"/></setType>
-			<addNode><variable name="JointAxis1"/></addNode>
-			<addNode><variable name="JointAxis2"/></addNode>
+			<setCenter><variable name="JointAxis1"/></setCenter>
+			<setAxis><variable name="JointAxis2"/></setAxis>
 		</objectJoint>
 	</rule>
 

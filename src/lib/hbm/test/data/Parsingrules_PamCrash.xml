@@ -423,11 +423,11 @@
 				<equal value="SHPERICA"><variable name="JointType"/></equal> 
 			</condition>
 			<body>
-				<objectJoint> 
+<!-- 				<objectJoint> 
 					<setId><variable name="JointId"/></setId>
 					<setType>spherical</setType>
 					<addNode><variable name="JointN1"/></addNode>
-				</objectJoint>
+				</objectJoint> -->
 			</body>
 		</doIf>
 		<doIf>
@@ -435,7 +435,7 @@
 				<equal value="REVOLUTE"><variable name="JointType"/></equal> 
 			</condition>
 			<body>
-				<objectJoint> 
+<!-- 				<objectJoint> 
 					<setId><variable name="JointId"/></setId>
 					<setType>revolute</setType>
 					<addNode><variable name="JointN1"/></addNode>
@@ -444,7 +444,7 @@
 				<objectFrame> 
 					<setId  source="FRAME"><variable name="Frame1"/></setId>
 					<setOrigin type="nodeid"><variable name="JointN1"/></setOrigin>
-				</objectFrame>
+				</objectFrame> -->
 			</body>
 		</doIf>
 	</rule>

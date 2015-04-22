@@ -25,9 +25,17 @@ void FEJoint::add(FEModel* mesh) {
     mesh->set( this);
 }
 
-void FEJoint::addNodeDef( const Id nid ) {
-    m_def.push_back( nid);
+//void FEJoint::addNodeDef( const Id nid ) {
+//	m_def.push_back( nid);
+//}
+
+void FEJoint::setJointFrameId( const Id& id ) {
+   set( id);
 }
+
+
+
+
 
 }
 }

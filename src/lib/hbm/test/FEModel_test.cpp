@@ -87,7 +87,7 @@ TEST(parse,FEModel_test) {
 	m.parse( p, modelfile, true);
 	delete p;
 
-	EXPECT_EQ(36, m.getNbNode());
+	EXPECT_EQ(37, m.getNbNode());
 	EXPECT_TRUE(Node::isRegisteredIdFormat( IdFormat("*NODE",7020563)));
 	EXPECT_GE(1e-5,std::abs(m.get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordX() - 3.84251));
 	EXPECT_GE(1e-5,std::abs(m.get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordY() + 94.412003));
@@ -107,7 +107,7 @@ TEST(parse,FEModel_test) {
 	EXPECT_EQ(3, m.getNbGroupGroups());
 	EXPECT_EQ(3, m.get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size());
 	// check frame
-	EXPECT_EQ(3, m.getNbFrames());
+	EXPECT_EQ(5, m.getNbFrames());
 	Nodecoord org = m.getFrameOrigin( m.getFrames().listId()[0]);
 	EXPECT_GE(1e-6,std::abs(org.getX() - 410.59601));
 	EXPECT_GE(1e-6,std::abs(org.getY() + 153.33501));
@@ -156,7 +156,7 @@ TEST(parse,FEModel_test) {
 	m.writeModel(tmp01.string());
 	m.readModel(tmp01.string());
 
-	EXPECT_EQ(36, m.getNbNode());
+	EXPECT_EQ(37, m.getNbNode());
 	EXPECT_EQ(3, m.getNbElement3D());
 	EXPECT_EQ(4, m.getNbElement2D());
 	EXPECT_EQ(3, m.getNbElement1D());
@@ -171,7 +171,7 @@ TEST(parse_dyna_separator,FEModel_test) {
 	m.parse( p, modelfile, true);
 	delete p;
 
-	EXPECT_EQ(32, m.getNbNode());
+	EXPECT_EQ(33, m.getNbNode());
 	EXPECT_TRUE(Node::isRegisteredIdFormat( IdFormat("*NODE",7020563)));
 	EXPECT_GE(1e-5,std::abs(m.get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordX() - 3.84251));
 	EXPECT_GE(1e-5,std::abs(m.get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordY() + 94.412003));
@@ -191,7 +191,7 @@ TEST(parse_dyna_separator,FEModel_test) {
 	EXPECT_EQ(3, m.getNbGroupGroups());
 	EXPECT_EQ(3, m.get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size());
 	// check frame
-	EXPECT_EQ(2, m.getNbFrames());
+	EXPECT_EQ(4, m.getNbFrames());
 	Nodecoord org = m.getFrameOrigin( m.getFrames().listId()[0]);
 	EXPECT_GE(1e-6,std::abs(org.getX() - 410.5960));
 	EXPECT_GE(1e-6,std::abs(org.getY() + 153.3350));
@@ -214,7 +214,7 @@ TEST(parse_dyna_separator,FEModel_test) {
 	m.writeModel(tmp01.string());
 	m.readModel(tmp01.string());
 
-	EXPECT_EQ(32, m.getNbNode());
+	EXPECT_EQ(33, m.getNbNode());
 	EXPECT_EQ(3, m.getNbElement3D());
 	EXPECT_EQ(4, m.getNbElement2D());
 	EXPECT_EQ(2, m.getNbElement1D());
@@ -261,9 +261,9 @@ TEST(parsePamCrash,FEModel_test) {
 	EXPECT_GE(1e-6,std::abs(org.getX() - 410.59601));
 	EXPECT_GE(1e-6,std::abs(org.getY() + 153.33501));
 	EXPECT_GE(1e-6,std::abs(org.getZ() + 115.828));
-	// check joint
-    EXPECT_EQ(JointType::SPHERICAL, m.get<FEJoint>( m.getJoints().listId()[0])->getJointType());
-    EXPECT_EQ(JointType::REVOLUTE, m.get<FEJoint>( m.getJoints().listId()[1])->getJointType());
+	//// check joint
+ //   EXPECT_EQ(JointType::SPHERICAL, m.get<FEJoint>( m.getJoints().listId()[0])->getJointType());
+ //   EXPECT_EQ(JointType::REVOLUTE, m.get<FEJoint>( m.getJoints().listId()[1])->getJointType());
 	// check parameters
 	EXPECT_EQ(2, m.getNbParameters());
 	std::vector<double> values=m.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("MATER",101)))->get("Density");

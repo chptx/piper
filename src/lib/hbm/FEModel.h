@@ -320,6 +320,8 @@ namespace piper {
 		template< >	HBM_EXPORT void FEModel::set<Element1D>( Element1D* element);
 		template< >	HBM_EXPORT void FEModel::set<Frame>( Frame* element);
 		template< >	HBM_EXPORT void FEModel::set<FEJoint>( FEJoint* element);
+		template< >	HBM_EXPORT void FEModel::set<FEJoint_Revolute>( FEJoint_Revolute* element);
+		template< >	HBM_EXPORT void FEModel::set<FEJoint_Spherical>( FEJoint_Spherical* element);
 		template< >	HBM_EXPORT void FEModel::set<GroupNode>( GroupNode* gelem);
 		template< >	HBM_EXPORT void FEModel::set<GroupElements1D>( GroupElements1D* gelem);
 		template< >	HBM_EXPORT void FEModel::set<GroupElements2D>( GroupElements2D* gelem);
@@ -347,6 +349,8 @@ namespace piper {
 		template< >	HBM_EXPORT const Element3D* FEModel::get<Element3D>( const Id& id) const;
 		template< >	HBM_EXPORT const Frame* FEModel::get<Frame>( const Id& id) const;
 		template< >	HBM_EXPORT const FEJoint* FEModel::get<FEJoint>( const Id& id) const;
+		//template< >	HBM_EXPORT const FEJoint* FEModel::get<FEJoint_Revolute>( const Id& id) const;
+		//template< >	HBM_EXPORT const FEJoint* FEModel::get<FEJoint_Spherical>( const Id& id) const;
 		template< >	HBM_EXPORT const GroupNode* FEModel::get<GroupNode>( const Id& id) const;
 		template< >	HBM_EXPORT const GroupElements1D* FEModel::get<GroupElements1D>( const Id& id) const;
 		template< >	HBM_EXPORT const GroupElements2D* FEModel::get<GroupElements2D>( const Id& id) const;
@@ -360,6 +364,8 @@ namespace piper {
 		template< >	HBM_EXPORT bool FEModel::idExist<Element3D>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<Frame>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<FEJoint>( const Id& id) const;
+		template< >	HBM_EXPORT bool FEModel::idExist<FEJoint_Revolute>( const Id& id) const;
+		template< >	HBM_EXPORT bool FEModel::idExist<FEJoint_Spherical>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<GroupNode>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<GroupElements1D>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<GroupElements2D>( const Id& id) const;
