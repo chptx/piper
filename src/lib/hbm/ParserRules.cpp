@@ -1837,7 +1837,7 @@ namespace piper {
 			void AssociationJoint::fillMetadata( Metadata& metadata, FEModel* femodel) {
 				EntityJoint newJoint( name);
 				newJoint.setEntity1( entityA);
-				newJoint.setEntity1( entityB);
+				newJoint.setEntity2( entityB);
 				if (m_def=="implicit") {
 					if (entity_idf.size()>0) {
 						for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
