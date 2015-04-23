@@ -36,6 +36,9 @@ QString Kriging::info() const
 
 void Kriging::kriging()
 {
+}
+
+void Kriging::doKriging(){
    // m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
    

@@ -17,7 +17,8 @@ public:
     Kriging();
 
     QString info() const;
-
+    
+    Q_INVOKABLE void doKriging();
     Q_INVOKABLE void loadCtrlPtSrc(QUrl filename);
     Q_INVOKABLE void loadCtrlPtDest(QUrl filename);
     Q_INVOKABLE void loadCtrlPtNugget(QUrl filename);

@@ -22,20 +22,20 @@ Item {
         textFormat: TextEdit.RichText
         readOnly: true
         text:myKriging.info
-     //   Button {
-      //      anchors.top: parent.top
-       //     anchors.topMargin: margin
-        //    anchors.right: parent.right
-         //   anchors.rightMargin: margin
-          //  action: refreshAction
-       // }
+        Button {
+           anchors.top: parent.top
+           anchors.topMargin: margin
+           anchors.right: parent.right
+           anchors.rightMargin: margin
+           action: applyKriging
+        }
     }
 
     Action {
-        id: refreshAction
-        text: qsTr("Refresh")
+        id: applyKriging
+        text: qsTr("ApplyKriging")
         shortcut: StandardKey.Refresh
-        onTriggered: myKriging.kriging()
+        onTriggered: myKriging.doKriging()
     }
 
 }
