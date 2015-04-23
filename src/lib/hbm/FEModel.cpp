@@ -596,11 +596,11 @@ namespace piper {
 			}
 
 			// joints
-			//for (FEJoints::const_iterator it=m_joints.begin(); it!=m_joints.end(); ++it) {
-			//	element = model.NewElement("FEJoints");
-			//	m_joints.curDef( it)->serializeXml( element);
-			//	xmlPiper->InsertEndChild(element);
-			//}
+			for (FEJoints::const_iterator it=m_joints.begin(); it!=m_joints.end(); ++it) {
+				element = model.NewElement("FEJoints");
+				m_joints.curDef( it)->serializeXml( element);
+				xmlPiper->InsertEndChild(element);
+			}
 
 			// id conversion node
 			element = model.NewElement("conversionIdNode");
@@ -704,13 +704,13 @@ namespace piper {
 				element = element->NextSiblingElement("ModelParameters");
 			}
 			//joints
-			//element = model.FirstChildElement("piper")->FirstChildElement("FEJoints");
-			//while(element!=nullptr) {
-				//FEJoint* p = new FEJoint();
-				//p->parseXml(element);
-				//m_joints.setEntity( p);
-				//element = element->NextSiblingElement("FEJoints");
-			//}
+			element = model.FirstChildElement("piper")->FirstChildElement("FEJoints");
+			while(element!=nullptr) {
+				FEJoint* p = new FEJoint();
+				p->parseXml(element);
+				m_joints.setEntity( p);
+				element = element->NextSiblingElement("FEJoints");
+			}
 
 			// id conversion node
 			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdNode");

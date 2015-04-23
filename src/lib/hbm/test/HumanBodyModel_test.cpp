@@ -116,8 +116,9 @@ TEST(new_write_read, HumanBodyModel_test)
 	unsigned int SizecontentGroupE2d = hbm.fem().get<GroupElements2D>( GroupElements2D::getIdfromIdFormat( IdFormat("*SET_SHELL_LIST_TITLE",11)))->size();
 	unsigned int nbGroupElement3D = hbm.fem().getNbGroupElements3D();
 	unsigned int SizecontentGroupE3d = hbm.fem().get<GroupElements3D>( GroupElements3D::getIdfromIdFormat( IdFormat("*SET_SOLID_TITLE",1)))->size();
-	int nbGroupGroup = hbm.fem().getNbGroupGroups();
+	unsigned int nbGroupGroup = hbm.fem().getNbGroupGroups();
 	unsigned int SizecontentGroupG = hbm.fem().get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size();
+	unsigned int SizeFEJoint = hbm.fem().getNbJoints();
 
 	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
 	tmp /= "model_new_write_read.xml";
@@ -148,4 +149,5 @@ TEST(new_write_read, HumanBodyModel_test)
 	EXPECT_EQ(SizecontentGroupE3d, hbm2.fem().get<GroupElements3D>( GroupElements3D::getIdfromIdFormat( IdFormat("*SET_SOLID_TITLE",1)))->size());
 	EXPECT_EQ(nbGroupGroup, hbm2.fem().getNbGroupGroups());
 	EXPECT_EQ(SizecontentGroupG, hbm2.fem().get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size());
+	EXPECT_EQ(SizeFEJoint, hbm2.fem().getNbJoints());
 }

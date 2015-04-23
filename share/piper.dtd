@@ -1,5 +1,5 @@
 <!ELEMENT piper (source,mesh,rules,entity*,nodes?,landmark*,controlPoint*,GroupNode*,GroupElements3D*,GroupElements2D*,
-GroupElements1D*,GroupGroups*,ModelParameters*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,conversionIdGroup*,joint*,contact*,
+GroupElements1D*,GroupGroups*,FEJoint*,ModelParameters*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,conversionIdGroup*,joint*,contact*,
 conversionIdParameters*,conversionIdJoints*)>
 
 <!ELEMENT source (#PCDATA)>
@@ -43,6 +43,10 @@ conversionIdParameters*,conversionIdJoints*)>
 <!ELEMENT GroupElements2D (name,Id,Content)>
 <!ELEMENT GroupElements1D (name,Id,Content)>
 <!ELEMENT GroupGroups (name,Id,Content)>
+
+<!ELEMENT FEJoint (name,Id,Type,Dof)>
+<!ELEMENT Type (#PCDATA)>
+<!ELEMENT Dof (#PCDATA)>
 
 <!ELEMENT ModelParameters (Id,Parameter+)>
 <!ELEMENT Parameter (name,values)>

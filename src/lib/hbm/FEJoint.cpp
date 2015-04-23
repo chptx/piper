@@ -1,6 +1,8 @@
 #include "FEJoint.h"
 #include "FEModel.h"
 
+#include <string>
+
 namespace piper {
 	namespace hbm {
 
@@ -50,11 +52,39 @@ namespace piper {
 		}
 
 		void FEJoint::serializeXml(tinyxml2::XMLElement* element) const {
-
+			tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
+			xmlName->SetText(m_name.c_str());
+			element->InsertEndChild(xmlName);
+			tinyxml2::XMLElement* xmlId;
+			xmlId = element->GetDocument()->NewElement("Id");
+			xmlId->SetText( m_id);
+			element->InsertEndChild(xmlId);
+			tinyxml2::XMLElement* xmlType;
+			xmlType = element->GetDocument()->NewElement("Type");
+			std::string typstr  =  JointType_str[(unsigned int) getJointType()] ;
+			xmlType->SetText( typstr.c_str());
+			element->InsertEndChild(xmlType);
+			tinyxml2::XMLElement* xmlDof;
+			xmlDof = element->GetDocument()->NewElement("Dof");
+			std::vector<bool> vdof;
+			for (size_t n=0; n<6; n++)
+				vdof.push_back( m_dof.at(n));
+			serializeValue(xmlDof, vdof);
+			element->InsertEndChild(xmlDof);
 		}
 
 		void FEJoint::parseXml(tinyxml2::XMLElement* element) {
-
+			m_name = element->FirstChildElement("name")->GetText();
+			std::stringstream id(element->FirstChildElement("Id")->GetText());
+			id >> m_id;
+			setType( element->FirstChildElement("Type")->GetText());
+			std::vector<bool> vdof;
+			parseValue(vdof, element->FirstChildElement("Dof"));
+			int n=0;
+			for (std::vector<bool>::const_iterator it=vdof.begin(); it!=vdof.end(); ++it) {
+				 m_dof[n] = *it;
+				 n++;
+			}
 		}
 
 

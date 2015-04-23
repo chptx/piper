@@ -47,6 +47,17 @@ void parsePoint3d(std::vector<Nodecoord>& point3dCont, tinyxml2::XMLElement* ele
     }
 }
 
+void parseValue(std::vector<bool>& valueCont, tinyxml2::XMLElement* element)
+{
+    if (element != nullptr && element->GetText() != nullptr) {
+        bool value;
+        std::stringstream elemValue(element->GetText());
+        while(elemValue >> value){
+            valueCont.push_back(value);
+        }
+    }
+}
+
 void parseNames(std::set<std::string>& nameCont, tinyxml2::XMLElement* element)
 {
     if (element != nullptr && element->GetText() != nullptr) {
@@ -96,6 +107,14 @@ void serializeValue(tinyxml2::XMLElement* element, std::vector<double> const& va
 {
     std::stringstream values;
     for (std::vector<double>::const_iterator it=valueCont.begin(); it!=valueCont.end(); ++it)
+        values << *it << " ";
+    element->SetText(values.str().c_str());
+}
+
+void serializeValue(tinyxml2::XMLElement* element, std::vector<bool> const& valueCont)
+{
+    std::stringstream values;
+    for (std::vector<bool>::const_iterator it=valueCont.begin(); it!=valueCont.end(); ++it)
         values << *it << " ";
     element->SetText(values.str().c_str());
 }
