@@ -258,6 +258,16 @@ void Metadata::read(std::string file)
         element = element->NextSiblingElement("entity");
     }
 
+    // joints
+    m_joints.clear();
+    element = model.FirstChildElement("piper")->FirstChildElement("joint");
+    while(element!=nullptr) {
+        EntityJoint jt(element);
+        if (!addJoint(jt))
+            std::cerr << "[WARNING] Duplicated entity ignored: " << jt.name() << std::endl;
+        element = element->NextSiblingElement("joint");
+    }
+
 }
 
 void Metadata::write(const std::string &file)
@@ -300,6 +310,13 @@ void Metadata::write(const std::string &file)
     // entities
     for (EntityCont::const_iterator it = m_entities.begin(); it!=m_entities.end(); ++it) {
         element = model.NewElement("entity");
+        it->second.serializeXml(element);
+        xmlPiper->InsertEndChild(element);
+    }
+
+	//joints
+    for (JointCont::const_iterator it = m_joints.begin(); it!=m_joints.end(); ++it) {
+        element = model.NewElement("joint");
         it->second.serializeXml(element);
         xmlPiper->InsertEndChild(element);
     }

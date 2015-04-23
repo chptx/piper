@@ -13,6 +13,8 @@
 
 #include <string>
 
+#include <tinyxml/tinyxml2.h>
+
 #include "types.h"
 
 namespace piper {
@@ -29,6 +31,10 @@ namespace piper {
 
 			EntityJoint();
 			EntityJoint(std::string const& name);
+			EntityJoint(tinyxml2::XMLElement* element);
+
+			void serializeXml(tinyxml2::XMLElement* element) const;
+
 
 			std::string const& name() const ;
 
@@ -50,6 +56,8 @@ namespace piper {
 			std::string m_entity_name1;
 			std::string m_entity_name2;
 
+
+			void parseXml(tinyxml2::XMLElement* element);
 
 		};
 		}
