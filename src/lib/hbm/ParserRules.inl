@@ -388,13 +388,13 @@ namespace piper {
 			void apply_setFirstDirection<T>::Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel) {
 				std::string strdirection =  vb[0]->get<std::string>( 0);
 				std::transform(strdirection.begin(), strdirection.end(), strdirection.begin(), ::tolower);
-				Frame::AxisName direction;
+				AxisName direction;
 				if (strdirection=="x")
-					direction=Frame::AxisName::X;
+					direction=AxisName::X;
 				else if (strdirection=="y")
-					direction=Frame::AxisName::Y;
+					direction=AxisName::Y;
 				else if (strdirection=="z")
-					direction=Frame::AxisName::Z;
+					direction=AxisName::Z;
 				femodel->get<T>( id)->setFirstDirection( direction);
 			}
 
@@ -403,13 +403,13 @@ namespace piper {
 			void apply_setSecondDirection<T>::Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel) {
 				std::string strdirection =  vb[0]->get<std::string>( 0);
 				std::transform(strdirection.begin(), strdirection.end(), strdirection.begin(), ::tolower);
-				Frame::AxisName direction;
+				AxisName direction;
 				if (strdirection=="x")
-					direction=Frame::AxisName::X;
+					direction=AxisName::X;
 				else if (strdirection=="y")
-					direction=Frame::AxisName::Y;
+					direction=AxisName::Y;
 				else if (strdirection=="z")
-					direction=Frame::AxisName::Z;
+					direction=AxisName::Z;
 				femodel->get<T>( id)->setSecondDirection( direction);			
 			}
 
@@ -456,7 +456,7 @@ namespace piper {
 						Id frid = femodel->get<FEJoint>( id)->getJointrameId();
 						Frame* fr=femodel->get<Frame>( frid);
 						fr->setFirstDirection( idpiperadd);
-						fr->setFirstDirection( Frame::AxisName::X);
+						fr->setFirstDirection( AxisName::X);
 						//
 						Nodecoord ndfirst = femodel->get<Node>( idpiperadd)->get();
 						Id idnewnode =  Node::getIdfromIdFormat( IdFormat("NodeAdded",femodel->getNodes().getMaxId()+1));
@@ -466,7 +466,7 @@ namespace piper {
 						Node* newnode = new Node( idnewnode, x,y,z);
 						femodel->set<Node>( newnode);
 						fr->setSecondDirection( idnewnode);
-						fr->setSecondDirection( Frame::AxisName::Y);
+						fr->setSecondDirection( AxisName::Y);
 						// set dof of the revolute
 						std::array<bool,6> dof={false,false,false,true, false, false};
 						femodel->get<FEJoint>( id)->setDoF( dof);

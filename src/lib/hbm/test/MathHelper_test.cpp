@@ -28,7 +28,7 @@ TEST(frame_orientMat1,MathHelper_test) {
 	Nodecoord org(0,0,0);
 	Nodecoord first(1,0,0);
 	Nodecoord plane(0,1,0);
-	Frame::getMatOrientation( org, first, plane, Frame::AxisName::X, Frame::AxisName::Y, orient);
+	Frame::getMatOrientation( org, first, plane, AxisName::X, AxisName::Y, orient);
 	Quaternion_from_matrotation( q, orient);
 	EXPECT_TRUE(q==qcheck);
 	for (int n=0; n<8; n++) {
@@ -47,7 +47,7 @@ TEST(frame_orientMat2,MathHelper_test) {
 	Nodecoord org(0,0,0);
 	Nodecoord first(1,0,0);
 	Nodecoord plane(0,0,1);
-	Frame::getMatOrientation( org, first, plane, Frame::AxisName::X, Frame::AxisName::Z, orient);
+	Frame::getMatOrientation( org, first, plane, AxisName::X, AxisName::Z, orient);
 	Quaternion_from_matrotation( q, orient);
 	EXPECT_TRUE(q==qcheck);
 	for (int n=0; n<8; n++) {
@@ -63,7 +63,7 @@ TEST(frame_orientMat3,MathHelper_test) {
 	Nodecoord org(0,0,0);
 	Nodecoord first(0,1,0);
 	Nodecoord plane(1,0,0);
-	Frame::getMatOrientation( org, first, plane, Frame::AxisName::Y, Frame::AxisName::X, orient);
+	Frame::getMatOrientation( org, first, plane, AxisName::Y, AxisName::X, orient);
 	Quaternion_from_matrotation( q, orient);
 	EXPECT_TRUE(q==qcheck);
 	for (int n=0; n<8; n++) {
@@ -79,7 +79,7 @@ TEST(frame_orientMat4,MathHelper_test) {
 	Nodecoord org(0,0,0);
 	Nodecoord first(0,1,0);
 	Nodecoord plane(0,0,1);
-	Frame::getMatOrientation( org, first, plane, Frame::AxisName::Y, Frame::AxisName::Z, orient);
+	Frame::getMatOrientation( org, first, plane, AxisName::Y, AxisName::Z, orient);
 	Quaternion_from_matrotation( q, orient);
 	EXPECT_TRUE(q==qcheck);
 	for (int n=0; n<8; n++) {
@@ -95,7 +95,7 @@ TEST(frame_orientMat5,MathHelper_test) {
 	Nodecoord org(0,0,0);
 	Nodecoord first(0,0,1);
 	Nodecoord plane(1,0,0);
-	Frame::getMatOrientation( org, first, plane, Frame::AxisName::Z, Frame::AxisName::X, orient);
+	Frame::getMatOrientation( org, first, plane, AxisName::Z, AxisName::X, orient);
 	Quaternion_from_matrotation( q, orient);
 	EXPECT_TRUE(q==qcheck);
 	for (int n=0; n<8; n++) {
@@ -112,7 +112,7 @@ TEST(frame_orientMat6,MathHelper_test) {
 	Nodecoord org(0,0,0);
 	Nodecoord first(0,0,1);
 	Nodecoord plane(0,1,0);
-	Frame::getMatOrientation( org, first, plane, Frame::AxisName::Z, Frame::AxisName::Y, orient);
+	Frame::getMatOrientation( org, first, plane, AxisName::Z, AxisName::Y, orient);
 	Quaternion_from_matrotation( q, orient);
 	EXPECT_TRUE(q==qcheck);
 	for (int n=0; n<8; n++) {

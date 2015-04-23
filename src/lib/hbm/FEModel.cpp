@@ -595,6 +595,13 @@ namespace piper {
 				xmlPiper->InsertEndChild(element);
 			}
 
+			// frames
+			for (Frames::const_iterator it=m_frames.begin(); it!=m_frames.end(); ++it) {
+				element = model.NewElement("Frames");
+				m_frames.curDef( it)->serializeXml( element);
+				xmlPiper->InsertEndChild(element);
+			}
+
 			// joints
 			for (FEJoints::const_iterator it=m_joints.begin(); it!=m_joints.end(); ++it) {
 				element = model.NewElement("FEJoints");
@@ -626,7 +633,11 @@ namespace piper {
 			element = model.NewElement("conversionIdParameters");
 			FEModelParameter::serializeIdXml( element);
 			xmlPiper->InsertEndChild(element);
-			// id parameters
+			// id frames
+			element = model.NewElement("conversionIdFrames");
+			Frame::serializeIdXml( element);
+			xmlPiper->InsertEndChild(element);
+			// id joints
 			element = model.NewElement("conversionIdJoints");
 			FEJoint::serializeIdXml( element);
 			xmlPiper->InsertEndChild(element);
@@ -703,6 +714,16 @@ namespace piper {
 				m_parameters.setEntity( p);
 				element = element->NextSiblingElement("ModelParameters");
 			}
+
+			//frames
+			element = model.FirstChildElement("piper")->FirstChildElement("Frames");
+			while(element!=nullptr) {
+				Frame* p = new Frame();
+				p->parseXml(element);
+				m_frames.setEntity( p);
+				element = element->NextSiblingElement("Frames");
+			}
+
 			//joints
 			element = model.FirstChildElement("piper")->FirstChildElement("FEJoints");
 			while(element!=nullptr) {
@@ -736,6 +757,16 @@ namespace piper {
 			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdGroup");
 			if(element!=nullptr)
 				GroupGroups::parseIdXml( element);
+
+			// id conversion frames
+			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdFrames");
+			if(element!=nullptr)
+				Frame::parseIdXml( element);
+
+			// id conversion joints
+			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdJoints");
+			if(element!=nullptr)
+				FEJoint::parseIdXml( element);
 
 			// id conversion parameters
 			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdParameters");

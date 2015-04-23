@@ -22,6 +22,8 @@
 
 namespace piper {
 	namespace hbm {
+			HBM_EXPORT enum class AxisName {X=0, Y, Z, SIZE }; // SIZE must be the last element
+			static const std::array<std::string,4> AxisName_str={{"X","Y", "Z"}};
 
 		/**
 		* @brief A Frame.
@@ -33,11 +35,12 @@ namespace piper {
 		class Frame : public MeshComponentIdName< VId>, public IdGenerator<Frame> {
 		public :
 
-			enum AxisName {
-				X, /*!<  defines local x axis */
-				Y, /*!<  defines local y axis */
-				Z  /*!<  defines local z axis */
-			};
+
+			//enum AxisName {
+			//	X, /*!<  defines local x axis */
+			//	Y, /*!<  defines local y axis */
+			//	Z  /*!<  defines local z axis */
+			//};
 
 			/*!
 			*  \brief Constructor
@@ -66,6 +69,7 @@ namespace piper {
 			void setFirstDirection( const Id& id, AxisName dir);
 			void setFirstDirection( const Id& id);
 			void setFirstDirection( AxisName dir);
+			void setFirstDirection( const std::string& dir);
 			/*!
 			*  \brief set node id to defined plane
 			*
@@ -75,6 +79,7 @@ namespace piper {
 			void setSecondDirection( const Id& id, AxisName dir);
 			void setSecondDirection( const Id& id);
 			void setSecondDirection( AxisName dir);
+			void setSecondDirection( const std::string& dir);
 			/*!
 			*  \brief get node id of origin
 			*
@@ -137,6 +142,9 @@ namespace piper {
 
 			bool isCompletelyDefined() const;
 			bool hasOnlyOrigin() const;
+
+			void serializeXml(tinyxml2::XMLElement* element) const; 
+			void parseXml(tinyxml2::XMLElement* element);
 
 			// ------------- interface --------------
 			void convId( std::map<Id,Id>& map_id);

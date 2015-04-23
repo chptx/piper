@@ -119,6 +119,7 @@ TEST(new_write_read, HumanBodyModel_test)
 	unsigned int nbGroupGroup = hbm.fem().getNbGroupGroups();
 	unsigned int SizecontentGroupG = hbm.fem().get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size();
 	unsigned int SizeFEJoint = hbm.fem().getNbJoints();
+	unsigned int SizeFrame = hbm.fem().getNbFrames();
 
 	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
 	tmp /= "model_new_write_read.xml";
@@ -150,4 +151,5 @@ TEST(new_write_read, HumanBodyModel_test)
 	EXPECT_EQ(nbGroupGroup, hbm2.fem().getNbGroupGroups());
 	EXPECT_EQ(SizecontentGroupG, hbm2.fem().get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size());
 	EXPECT_EQ(SizeFEJoint, hbm2.fem().getNbJoints());
+	EXPECT_EQ(SizeFrame, hbm2.fem().getNbFrames());
 }
