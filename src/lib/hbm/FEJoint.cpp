@@ -64,6 +64,10 @@ namespace piper {
 			std::string typstr  =  JointType_str[(unsigned int) getJointType()] ;
 			xmlType->SetText( typstr.c_str());
 			element->InsertEndChild(xmlType);
+			tinyxml2::XMLElement* xmlFrame;
+			xmlFrame = element->GetDocument()->NewElement("FrameId");
+			serializeIds(xmlFrame, m_def);
+			element->InsertEndChild(xmlFrame);
 			tinyxml2::XMLElement* xmlDof;
 			xmlDof = element->GetDocument()->NewElement("Dof");
 			std::vector<bool> vdof;
@@ -78,6 +82,7 @@ namespace piper {
 			std::stringstream id(element->FirstChildElement("Id")->GetText());
 			id >> m_id;
 			setType( element->FirstChildElement("Type")->GetText());
+			parseIds(m_def, element->FirstChildElement("FrameId"));
 			std::vector<bool> vdof;
 			parseValue(vdof, element->FirstChildElement("Dof"));
 			int n=0;

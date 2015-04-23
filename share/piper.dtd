@@ -44,8 +44,9 @@ conversionIdParameters*,conversionIdJoints*)>
 <!ELEMENT GroupElements1D (name,Id,Content)>
 <!ELEMENT GroupGroups (name,Id,Content)>
 
-<!ELEMENT FEJoint (name,Id,Type,Dof)>
+<!ELEMENT FEJoint (name,Id,Type,FrameId,Dof)>
 <!ELEMENT Type (#PCDATA)>
+<!ELEMENT FrameId (#PCDATA)>
 <!ELEMENT Dof (#PCDATA)>
 
 <!ELEMENT ModelParameters (Id,Parameter+)>
