@@ -7,5 +7,6 @@
         <file>module/testSofa/testSofa.qml</file>
         <file>module/sofaDisplay/sofaDisplay.qml</file>
         <file>module/sofaSmoothing/sofaSmoothing.qml</file>
+        <file>qml/NewModelDialog.qml</file>
     </qresource>
 </RCC>

@@ -27,6 +27,7 @@ set(SOURCE_FILES
 
 set(QML_FILES
     qml/main.qml
+    qml/NewModelDialog.qml
     module/check/Check.qml
     module/sofaDisplay/sofaDisplay.qml
     module/sofaSmoothing/sofaSmoothing.qml
