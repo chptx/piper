@@ -383,15 +383,22 @@ ApplicationWindow {
         }
     }
 
-    FileDialog {
+    NewModelDialog {
         id: newModelDialog
-        title: qsTr("Select source model...")
-        nameFilters: ["*.*","LS-Dyna (*.dyn *.k *.key *.xml)"]
-        selectMultiple: true
         onAccepted: {
-            context.newModel(newModelDialog.fileUrls)
+            context.newModel(newModelDialog.parserRulesFilePath, newModelDialog.modelFilePath)
         }
     }
+
+//    FileDialog {
+//        id: newModelDialog
+//        title: qsTr("Select source model...")
+//        nameFilters: ["*.*","LS-Dyna (*.dyn *.k *.key *.xml)"]
+//        selectMultiple: true
+//        onAccepted: {
+//            context.newModel(newModelDialog.fileUrls)
+//        }
+//    }
 
     FileDialog {
         id: openDialog
