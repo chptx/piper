@@ -25,7 +25,7 @@
 #include "Group.h"
 #include "IReader.h"
 #include "Frame.h"
-#include "Joint.h"
+#include "FEJoint.h"
 #include "FEModelParameter.h"
 //#include "ParserRules.h"
 

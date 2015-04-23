@@ -1,4 +1,4 @@
-#include "Joint.h"
+#include "FEJoint.h"
 #include "FEModel.h"
 
 namespace piper {
@@ -44,13 +44,19 @@ namespace piper {
 			mesh->set( this);
 		}
 
-		//void FEJoint::addNodeDef( const Id nid ) {
-		//	m_def.push_back( nid);
-		//}
-
 		void FEJoint::setJointFrameId( const Id& id ) {
 			m_def.clear();
 			m_def.insert( id);
 		}
+
+		void FEJoint::serializeXml(tinyxml2::XMLElement* element) const {
+
+		}
+
+		void FEJoint::parseXml(tinyxml2::XMLElement* element) {
+
+		}
+
+
 	}
 }

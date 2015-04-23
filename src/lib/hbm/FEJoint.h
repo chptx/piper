@@ -57,6 +57,10 @@ public :
 	void setDoF( std::array<bool,6> dof) {m_dof=dof;};
     void add(FEModel* mesh);
 
+	void serializeXml(tinyxml2::XMLElement* element) const; 
+	void parseXml(tinyxml2::XMLElement* element);
+
+
 protected:
     JointType m_type;
 	// TX, TY, TZ, RX, RY, RZ
