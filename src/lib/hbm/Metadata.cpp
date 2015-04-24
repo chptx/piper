@@ -146,6 +146,16 @@ Landmark& Metadata::landmark(std::string const& name)
     return m_landmarks.at(name);
 }
 
+Metadata::InteractionControlPointCont & Metadata::interactionControlPoints()
+{
+    return m_controlPoints;
+}
+
+InteractionControlPoint& Metadata::getInteractionControlPoint(const Id id)
+{
+    return m_controlPoints[id];
+}
+
 bool Metadata::hasLandmark( const std::string& landmarkname) const {
 	return (m_landmarks.find( landmarkname) != m_landmarks.end());
 }
@@ -155,7 +165,6 @@ bool Metadata::addLandmark(Landmark const& landmark)
     std::pair<LandmarkCont::iterator,bool> ret = m_landmarks.insert(std::make_pair(landmark.name(), landmark));
     return ret.second;
 }
-
 
 void Metadata::updateModelPath(std::string const& file)
 {

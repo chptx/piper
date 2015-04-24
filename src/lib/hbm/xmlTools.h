@@ -33,4 +33,3 @@ void serializeStr(tinyxml2::XMLElement* element, std::vector<std::string> const&
 }
 }
 
-/** @} */

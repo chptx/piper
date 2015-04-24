@@ -79,17 +79,20 @@ endif(MSVC)
 
 # redistributed external libs
 add_subdirectory(extlibs/tinyxml)
-
 add_subdirectory(extlibs/gtest)
+
 include_directories(extlibs/gtest/include)
 enable_testing()
-
+include_directories(extlibs/eigen-3.2.3)
 include_directories(extlibs)
+
 
 # piper libraries
 include_directories(lib)
-add_subdirectory(lib/hbm)
+include_directories(lib/kriging) 
 
+add_subdirectory(lib/hbm)
+add_subdirectory(lib/kriging) 
 add_subdirectory(application)
 
 find_package(Doxygen)

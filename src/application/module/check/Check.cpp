@@ -117,6 +117,16 @@ void Check::check()
 		}
         out << endl;
 
+        // Control points
+        out << INFO << "ControlPoints: ";
+
+        Metadata::InteractionControlPointCont & ctrlPts = Context::instance().model().metadata().interactionControlPoints();
+        for(auto it = ctrlPts.begin() ; it != ctrlPts.end() ; ++it) {
+            out << "[id : "<<*it->second.getContrPtId().begin() <<", "<< QString(it->second.getControlPointRoleStr().c_str())  << ", "<<it->second.getPoint3dCont().size()<<" points, "<<it->second.getWeight().size()<<" weights], ";
+        }
+        // TODO: check landmarks: sphere 3+nodeId / nodeId exists
+        out << endl;
+
         // FE model
         out << INFO << "FE model: " << endl;
         FEModel const& fem = Context::instance().model().fem(); //shortcut

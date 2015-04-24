@@ -1,5 +1,6 @@
 #include "xmlTools.h"
-
+#include <iomanip> 
+#include <limits>
 #include <sstream>
 
 namespace piper {
@@ -97,6 +98,7 @@ void serializeIds(tinyxml2::XMLElement* element, VId const& idCont)
 void serializePoint3d(tinyxml2::XMLElement* element, std::vector<Nodecoord> const& point3dCont)
 {
     std::stringstream ids;
+    ids<<std::setprecision(std::numeric_limits<double>::digits10 + 1); //TODO : template double / float ?
     for (std::vector<Nodecoord>::const_iterator it=point3dCont.begin(); it!=point3dCont.end(); ++it)
         ids << *it << " ";
     element->SetText(ids.str().c_str());

@@ -28,16 +28,18 @@ def createScene(rootNode):
     colors = ColorFactory()
 
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
+    rootNode.createObject('ClipPlane', name="Clip", normal="0 -1 0", position="0 -50 0", active=True)
+ 
 
     i=0
     for entity in model.metadata().entities().values():
-        print "Entity:", entity.name()
+        #print "Entity:", entity.name()
         entityNode = rootNode.createChild(entity.name())
         entityNode.createObject("PiperMeshLoader", name="loader", entityName=entity.name(), triangulate=True)
         entityNode.createObject(
         "VisualModel", name="visual",
         position="@loader.position", triangles="@loader.triangles",
         color=SofaPython.Tools.listToStr(colors.getColor(i)))
-        i+=1
+        i=i+1
 
     return rootNode

@@ -21,7 +21,7 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ATTLIST landmark type (point|sphere|barycenter) #IMPLIED>
 <!ATTLIST landmark id CDATA #IMPLIED>
 
-<!ELEMENT controlPoint (((nodeId+)|(point3d+)),weight*)>
+<!ELEMENT controlPoint (weight*,((nodeId+)|(point3d+)))>
 <!ATTLIST controlPoint role (source|target) #IMPLIED>
 <!ATTLIST controlPoint id CDATA #REQUIRED>
 <!ELEMENT weight (#PCDATA)>

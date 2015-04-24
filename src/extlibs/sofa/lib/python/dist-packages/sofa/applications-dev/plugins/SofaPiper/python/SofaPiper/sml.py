@@ -4,6 +4,7 @@ import piper.common
 import piper.hbm
 import piper.sofa
 
+import SofaPython.units
 import SofaPython.sml
 import SofaPiper.catalog
 
@@ -30,7 +31,12 @@ class Model(SofaPython.sml.Model):
             if entity.name() in SofaPiper.catalog.bones:
                 solid.tags.add("rigid")
                 solid.tags.add("bone")
-                print "generateRigid", piper.sofa.generateRigid(hbmModel, entity.name(), 1000.)
+                rigidInfo = piper.sofa.generateRigid(hbmModel, entity.name(), SofaPython.units.density_from_SI(1000.))
+                print "generateRigid", rigidInfo
+                solid.mass = rigidInfo[0]
+                solid.com = rigidInfo[1:4]
+                solid.inertia = rigidInfo[4:11]
+
             elif entity.name() == "Skin":
                 solid.tags.add("skin")
             self.solids[entity.name()] = solid

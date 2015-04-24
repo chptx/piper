@@ -32,15 +32,17 @@ class GenericControlPoint {
 public:
     typedef std::set<Nodecoord> Point3DCont;
 
-    GenericControlPoint();
+HBM_EXPORT    GenericControlPoint();
     
-    void parseXml(tinyxml2::XMLElement* element);
-    void serializeXml(tinyxml2::XMLElement* element) const;
+HBM_EXPORT    void parseXml(tinyxml2::XMLElement* element);
+HBM_EXPORT    void serializeXml(tinyxml2::XMLElement* element) const;
 
+    
     bool id(Id& i_id);
-    //getPoint3d //TODO
-    //getNodeId 
-    //getContrPtId
+HBM_EXPORT    std::vector<Nodecoord> const& getPoint3dCont() const; 
+    //getNodeId //TODO
+ HBM_EXPORT   SId const& getContrPtId() const;
+ HBM_EXPORT   void reSetControlPtId(Id id);
 
 private:
     virtual void doParseXml(tinyxml2::XMLElement* element)=0;
@@ -78,13 +80,19 @@ private :
 };
 
 
-class InteractionControlPoint : public GenericControlPoint{
+class HBM_EXPORT InteractionControlPoint : public GenericControlPoint{
 public :
     enum ControlPointRole { CONTROLPOINT_ROLENOTSET=-1, CONTROLPOINT_SOURCE, CONTROLPOINT_TARGET };
     InteractionControlPoint();
-    ControlPointRole getControlPointRole();
+    ControlPointRole getControlPointRole() const;
 
-    //getWeight //TODO
+    std::vector<double> const& getWeight() const;
+    std::string getControlPointRoleStr() const;
+
+    void setControlPointRole(ControlPointRole iControlPointRole);
+
+     std::vector<Nodecoord> & getPoint3dCont() ; 
+     std::vector<double> & getWeight() ;
 
 private :
     virtual void doParseXml(tinyxml2::XMLElement* element);
