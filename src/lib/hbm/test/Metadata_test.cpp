@@ -18,6 +18,7 @@ protected:
 
     void checkSource() {
         EXPECT_TRUE(boost::filesystem::equivalent("data/model_01.dyn", metadata.sourcePath()));
+        EXPECT_TRUE(boost::filesystem::equivalent("data/Parsingrules_LSDyna_Fixed.xml", metadata.rulePath()));
         EXPECT_EQ(piper::hbm::FE_FORMAT::LS_DYNA, metadata.sourceFormat());
     }
 
@@ -36,7 +37,19 @@ protected:
         EXPECT_TRUE(Entity_4_Auto.groupGroup.empty());
     }
 
-    Metadata metadata;
+	void checkLandmark() {
+		EXPECT_EQ(2, metadata.landmarks().size());
+		EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_1"));
+		EXPECT_EQ(metadata.landmark("Landmark_1").getLandmarkType(),Landmark::LandmarkType::LANDMARK_POINT);
+		EXPECT_EQ(10,*metadata.landmark("Landmark_1").getGroupNodeId().begin());
+		EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_2"));
+		EXPECT_EQ(metadata.landmark("Landmark_2").getLandmarkType(),Landmark::LandmarkType::LANDMARK_SPHERE);
+		EXPECT_EQ(11,*metadata.landmark("Landmark_2").getGroupNodeId().begin());
+}
+
+		 
+		 
+		 Metadata metadata;
 
 };
 
@@ -54,6 +67,17 @@ TEST_F(Metadata_test, entity) {
     EXPECT_EQ(1, it->second.groupElement1D.count(123));
 }
 
+TEST_F(Metadata_test, landmarks) {
+    checkLandmark();
+	SId sid;
+	sid.insert( 10);
+	Landmark newLandmark("added_landmark",Landmark::LandmarkType::LANDMARK_POINT,sid);
+	EXPECT_TRUE(metadata.addLandmark(newLandmark));
+    Metadata::LandmarkCont::const_iterator it = metadata.landmarks().find("added_landmark");
+    ASSERT_TRUE(it!=metadata.landmarks().end());
+	EXPECT_EQ(10,*metadata.landmark("added_landmark").getGroupNodeId().begin());
+}
+
 TEST_F(Metadata_test, write) {
     // write current model to tmp
     boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
@@ -65,4 +89,5 @@ TEST_F(Metadata_test, write) {
     metadata.read(tmp.string());
     checkSource();
     checkEntity();
+	checkLandmark();
 }
