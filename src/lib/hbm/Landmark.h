@@ -39,7 +39,7 @@ public:
 
     bool id(Id& i_id);
     //getPoint3d //TODO
-    //getNodeId 
+	const SId& getGroupNodeId() const {return groupNodeId;};
     //getContrPtId
 
 private:
@@ -50,7 +50,7 @@ public:
 
 protected:
     SId controlPointId;
-    SId nodeSId;
+    SId groupNodeId;
     std::vector<Nodecoord> point3dCont;
 };
 
