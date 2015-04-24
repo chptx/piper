@@ -275,10 +275,11 @@ void Metadata::write(const std::string &file)
     // compute new source and mesh, update modelPath
     boost::filesystem::path filePath(file);
     boost::filesystem::path sourcePath(this->sourcePath());
+	boost::filesystem::path rulePath(this->rulePath());
     updateModelPath(file);
     m_mesh = filePath.stem().string()+".vtu";
     m_source = relativePath(sourcePath, modelPath()).string();
-	m_rules = relativePath(rulePath(), modelPath()).string();
+	m_rules = relativePath(rulePath, modelPath()).string();
 
     // build tinyxml document
     tinyxml2::XMLDocument model;
