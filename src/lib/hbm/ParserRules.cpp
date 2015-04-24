@@ -1757,7 +1757,7 @@ namespace piper {
 				else if (typelandmark=="sphere") 
 					m_typelandmark = Landmark::LandmarkType::LANDMARK_SPHERE;
 				else {
-					cerr<< "Invalid type for lanfmark :" << name << "." << endl;
+					cerr<< "Invalid type for landmark :" << name << "." << endl;
 					return;
 				}
 				element = element->FirstChildElement("keyword");
