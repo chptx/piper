@@ -35,7 +35,7 @@ protected:
         EXPECT_EQ(1, Entity_4_Auto.groupElement3D.size());
         EXPECT_NE(Entity_4_Auto.groupElement3D.end(), Entity_4_Auto.groupElement3D.find(1));
         EXPECT_TRUE(Entity_4_Auto.groupGroup.empty());
-    }
+	}
 
 	void checkLandmark() {
 		EXPECT_EQ(2, metadata.landmarks().size());
@@ -45,11 +45,25 @@ protected:
 		EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_2"));
 		EXPECT_EQ(metadata.landmark("Landmark_2").getLandmarkType(),Landmark::LandmarkType::LANDMARK_SPHERE);
 		EXPECT_EQ(11,*metadata.landmark("Landmark_2").getGroupNodeId().begin());
-}
+	}
 
-		 
-		 
-		 Metadata metadata;
+	void checkJoint() {
+		EXPECT_EQ(3, metadata.joints().size());
+		EXPECT_NE(metadata.joints().end(), metadata.joints().find("Joint_1"));
+		EXPECT_EQ("Entity_1", metadata.joint("Joint_1").getEntity1());
+		EXPECT_EQ("Entity_2", metadata.joint("Joint_1").getEntity2());
+		EXPECT_EQ(0, metadata.joint("Joint_1").getFEJointId());
+		EXPECT_NE(metadata.joints().end(), metadata.joints().find("Joint_2"));
+		EXPECT_EQ("Entity_1", metadata.joint("Joint_2").getEntity1());
+		EXPECT_EQ("Entity_5_Auto", metadata.joint("Joint_2").getEntity2());
+		EXPECT_EQ(1, metadata.joint("Joint_2").getFEJointId());
+		EXPECT_NE(metadata.joints().end(), metadata.joints().find("Joint_3_generalized_spring"));
+		EXPECT_EQ("Entity_1", metadata.joint("Joint_3_generalized_spring").getEntity1());
+		EXPECT_EQ("Entity_5_Auto", metadata.joint("Joint_3_generalized_spring").getEntity2());
+		EXPECT_EQ(2, metadata.joint("Joint_3_generalized_spring").getFEJointId());
+	}
+
+	Metadata metadata;
 
 };
 
@@ -78,6 +92,11 @@ TEST_F(Metadata_test, landmarks) {
 	EXPECT_EQ(10,*metadata.landmark("added_landmark").getGroupNodeId().begin());
 }
 
+TEST_F(Metadata_test, joints) {
+	checkJoint();
+}
+
+
 TEST_F(Metadata_test, write) {
     // write current model to tmp
     boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
@@ -90,4 +109,5 @@ TEST_F(Metadata_test, write) {
     checkSource();
     checkEntity();
 	checkLandmark();
+	checkJoint();
 }
