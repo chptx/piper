@@ -40,6 +40,7 @@ namespace piper {
 			m_entity_name1 = element->FirstChildElement("entityA")->GetText();
 			m_entity_name2 = element->FirstChildElement("entityB")->GetText();
 			if (element->FirstChildElement("jointId")) {
+				m_hasFEjoint=true;
 				std::stringstream id(element->FirstChildElement("jointId")->GetText());
 				id >> m_idjoint;	
 			}
