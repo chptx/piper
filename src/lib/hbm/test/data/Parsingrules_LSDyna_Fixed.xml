@@ -82,7 +82,8 @@
 						<id>60010</id>
 					</keyword>
 				</setFrame>
-			</jointDefinition>		
+			</jointDefinition>
+			<setDof>0 0 0 1 0 1</setDof>
 		</joint>
 	</association>
 	

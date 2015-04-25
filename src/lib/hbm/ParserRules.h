@@ -589,6 +589,11 @@ namespace piper {
 				Term* Clone() const {return new setFrame(*this);};
 			};
 
+			class setDof: public Method {
+			public:
+				Term* Clone() const {return new setDof(*this);};
+			};
+
 			class setValue: public Method {
 			public:
 				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
@@ -936,12 +941,14 @@ namespace piper {
 				virtual void parseXml( tinyxml2::XMLElement* element);
 				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
 
-				bool definedByCenter;
-				bool definedByFrame;
-				bool hasDof;
+
 				std::string entityA;
 				std::string entityB;
 			protected:
+				bool definedByCenter;
+				bool definedByFrame;
+				bool hasDof;
+				std::vector<bool> dof;
 				Landmark::LandmarkType m_typelandmark;
 				std::string m_subtypejoint;
 				std::string m_def;

@@ -489,6 +489,7 @@ namespace piper {
 				Factory<Term>::Register("setCenter", new setCenter) ;
 				Factory<Term>::Register("setAxis", new setAxis) ;
 				Factory<Term>::Register("setFrame", new setFrame) ;
+				Factory<Term>::Register("setDof", new setDof) ;
 				Factory<Term>::Register("setValue", new setValue) ;
 
 				//				
@@ -1826,7 +1827,13 @@ namespace piper {
 				}
 				if (element->FirstChildElement("setDof")) {
 					hasDof=true;
-					//TODO
+					parseValue(dof, element->FirstChildElement("setDof"));
+					if (dof.size()!=6) {
+						stringstream str;
+						str << "[FAILED] For joint: " << name << endl;
+						str << " dof size is is not equal to 6 "<<endl;
+						throw std::runtime_error(str.str().c_str());
+					}
 				}
 			}
 
@@ -1893,6 +1900,15 @@ namespace piper {
 						femodel->set<FEJoint>( jt);
 						newJoint.setFEJointId( id);
 					}
+				}
+				if (hasDof) {
+					std::array<bool,6> arraydof;
+					int n=0;
+					for (std::vector<bool>::const_iterator it=dof.begin(); it!=dof.end(); ++it) {
+						arraydof[n] = *it;
+						n++;
+					}
+					femodel->get<FEJoint>( newJoint.getFEJointId())->setDoF( arraydof);
 				}
 				metadata.addJoint( newJoint);
 			}
