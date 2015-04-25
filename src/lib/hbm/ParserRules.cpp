@@ -1653,6 +1653,12 @@ namespace piper {
 					Entity newentity;
 					// based on keyword, get type of mesh component
 					for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
+						if (!GroupGroups::isRegisteredIdFormat( *it)) {
+							stringstream str;
+							str << "[FAILED] For entity: " << name << endl;
+							str << " Group (" << it->m_k() <<"-"<<it->m_id().m_id()<<"-"<<it->m_id().m_idstr() <<") is not defined in model"<<endl;
+							throw std::runtime_error(str.str().c_str());
+						}
 						Id id = GroupGroups::getIdfromIdFormat( *it) ;
 							if (femodel->idExist<GroupElements1D>( id)) {
 								if (name!="Auto") {
@@ -1720,8 +1726,8 @@ namespace piper {
 											newentity.groupElement3D.insert( *itg);
 									}
 									metadata.addEntity( newentity);
+								}
 							}
-						}
 					}
 				}
 			}
@@ -1775,8 +1781,15 @@ namespace piper {
 			void AssociationLandmarks::fillMetadata( Metadata& metadata, FEModel* femodel) {
 				if (entity_idf.size()>0) {
 					SId idgn;
-					for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it)
+					for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
+						if (!GroupGroups::isRegisteredIdFormat( *it)) {
+							stringstream str;
+							str << "[FAILED] For landmarks: " << name << endl;
+							str << " Group (" << it->m_k() <<"-"<<it->m_id().m_id()<<"-"<<it->m_id().m_idstr() <<") is not defined in model"<<endl;
+							throw std::runtime_error(str.str().c_str());
+						}
 						idgn.insert( GroupNode::getIdfromIdFormat( *it));
+					}
 					if (name!="Auto") {
 						Landmark newlandmark( name, m_typelandmark, idgn);
 						metadata.addLandmark( newlandmark);
@@ -1819,11 +1832,30 @@ namespace piper {
 
 			void AssociationJoint::fillMetadata( Metadata& metadata, FEModel* femodel) {
 				EntityJoint newJoint( name);
+				if (!metadata.hasEntity( entityA)) {
+					stringstream str;
+					str << "[FAILED] For joint: " << name << endl;
+					str << " Entity " << entityA <<" is not defined in model"<<endl;
+					throw std::runtime_error(str.str().c_str());
+
+				}
+				if (!metadata.hasEntity( entityB)) {
+					stringstream str;
+					str << "[FAILED] For joint: " << name << endl;
+					str << " Entity " << entityB <<" is not defined in model"<<endl;
+					throw std::runtime_error(str.str().c_str());
+				}
 				newJoint.setEntity1( entityA);
 				newJoint.setEntity2( entityB);
 				if (m_def=="implicit") {
 					if (entity_idf.size()>0) {
 						for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
+							if (!FEJoint::isRegisteredIdFormat( *it)) {
+								stringstream str;
+								str << "[FAILED] For joint: " << name << endl;
+								str << " FEJoint (" << it->m_k() <<"-"<<it->m_id().m_id()<<"-"<<it->m_id().m_idstr() <<") is not defined in model"<<endl;
+								throw std::runtime_error(str.str().c_str());
+							}
 							newJoint.setFEJointId( FEJoint::getIdfromIdFormat( *it));
 						}
 					}
@@ -1833,6 +1865,12 @@ namespace piper {
 						Id id=FEJoint::getIdfromIdFormat( IdFormat("JointAdded",femodel->getJoints().getMaxId()+1));
 						FEJoint* jt=new FEJoint( id);
 						jt->setType(m_subtypejoint);
+						if (!Frame::isRegisteredIdFormat( *entity_idf.begin())) {
+							stringstream str;
+							str << "[FAILED] For joint: " << name << endl;
+							str << " Frame (" << entity_idf.begin()->m_k() <<"-"<<entity_idf.begin()->m_id().m_id()<<"-"<<entity_idf.begin()->m_id().m_idstr() <<") is not defined in model"<<endl;
+							throw std::runtime_error(str.str().c_str());
+						}
 						jt->setJointFrameId( Frame::getIdfromIdFormat( *entity_idf.begin()));
 						femodel->set<FEJoint>( jt);
 						newJoint.setFEJointId( id);
@@ -1840,6 +1878,12 @@ namespace piper {
 					else if (definedByCenter) {
 						Id idfr = Frame::getIdfromIdFormat( IdFormat("FrameAdded",femodel->getJoints().getMaxId()+1));
 						Frame* fr = new Frame( idfr);
+						if (!Node::isRegisteredIdFormat( *entity_idf.begin())) {
+							stringstream str;
+							str << "[FAILED] For joint: " << name << endl;
+							str << " Node (" << entity_idf.begin()->m_k() <<"-"<<entity_idf.begin()->m_id().m_id()<<"-"<<entity_idf.begin()->m_id().m_idstr() <<") is not defined in model"<<endl;
+							throw std::runtime_error(str.str().c_str());
+						}
 						fr->setOrigin( Node::getIdfromIdFormat( *entity_idf.begin()));
 						femodel->set<Frame>( fr);
 						Id id=FEJoint::getIdfromIdFormat( IdFormat("JointAdded",femodel->getJoints().getMaxId()+1));
