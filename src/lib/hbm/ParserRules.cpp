@@ -1633,9 +1633,9 @@ namespace piper {
 
 
 
-			void Association::addId(const set<Id>& id) {
-				entity_id.insert(id.begin(), id.end());
-			}
+			//void Association::addId(const set<Id>& id) {
+			//	entity_id.insert(id.begin(), id.end());
+			//}
 
 
 
@@ -1668,11 +1668,11 @@ namespace piper {
 			}
 
 			void AssociationEntity::fillMetadata( Metadata& metadata, FEModel* femodel) {
-				if (entity_id.size()>0) {
+				if (entity_idf.size()>0) {
 					Entity newentity;
 					// based on keyword, get type of mesh component
-					for (set<Id>::const_iterator it=entity_id.begin(); it!=entity_id.end(); ++it) {
-							Id id = *it ;
+					for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
+						Id id = GroupGroups::getIdfromIdFormat( *it) ;
 							if (femodel->idExist<GroupElements1D>( id)) {
 								if (name!="Auto") {
 									newentity.setName( name);
@@ -1786,21 +1786,21 @@ namespace piper {
 			}
 
 			void AssociationLandmarks::fillMetadata( Metadata& metadata, FEModel* femodel) {
-				if (entity_id.size()>0) {
+				if (entity_idf.size()>0) {
 					// landmarks are group of nodes
 					if (meshcomp!=ParserInfo::MESHCOMP::componentGNode) {
 						cerr<< "Invalid mesh componenent for lanfmark :" << name << ". Landmark is a group of node" << endl;
 						return;
 					}
 					SId idgn;
-					for (set<Id>::const_iterator it=entity_id.begin(); it!=entity_id.end(); ++it)
-						idgn.insert( *it);
+					for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it)
+						idgn.insert( GroupNode::getIdfromIdFormat( *it));
 					if (name!="Auto") {
 						Landmark newlandmark( name, m_typelandmark, idgn);
 						metadata.addLandmark( newlandmark);
 					}
 					else {
-						Landmark newlandmark(femodel->get<GroupNode>( *(entity_id.begin()))->getName(),m_typelandmark, idgn);
+						Landmark newlandmark(femodel->get<GroupNode>( GroupNode::getIdfromIdFormat( *entity_idf.begin()))->getName(),m_typelandmark, idgn);
 						metadata.addLandmark( newlandmark);
 					}
 				}
@@ -1903,15 +1903,15 @@ namespace piper {
 
 			void Parser::fillMetadata( FEModel* femodel, Metadata& metadata) {
 				//Distributed association in auto mode
-				for (vector< Association*>::const_iterator it=p.m_ass.begin(); it!=p.m_ass.end(); ++it) {
-					Association* curass=*it;
-						SId sid_piper;
-					for(vector<IdFormat>::const_iterator itt=curass->entity_idf.begin(); itt!=curass->entity_idf.end(); ++itt) {
-						IdFormat curidf=*itt;
-						sid_piper.insert( GroupGroups::getIdfromIdFormat( curidf));
-					}
-					curass->addId( sid_piper);
-				}
+				//for (vector< Association*>::const_iterator it=p.m_ass.begin(); it!=p.m_ass.end(); ++it) {
+				//	Association* curass=*it;
+				//	SId sid_piper;
+				//	for(vector<IdFormat>::const_iterator itt=curass->entity_idf.begin(); itt!=curass->entity_idf.end(); ++itt) {
+				//		IdFormat curidf=*itt;
+				//		sid_piper.insert( GroupGroups::getIdfromIdFormat( curidf));
+				//	}
+				//	curass->addId( sid_piper);
+				//}
 				//
 				for (vector< Association*>::const_iterator it=p.m_ass.begin(); it!=p.m_ass.end(); ++it) {
 						(*it)->fillMetadata( metadata, femodel);
