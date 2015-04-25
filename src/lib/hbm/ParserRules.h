@@ -899,21 +899,14 @@ namespace piper {
 
 				void setAuto() {m_auto=true;}
 				bool isAuto() {return m_auto;}
-				//void addId(const std::set<Id>& idf);
-				//std::set<Id> getId() const {return entity_id;};
-				void setMeshComp( parser::ParserInfo::MESHCOMP comp) {meshcomp=comp;}
 				virtual void parseXml( tinyxml2::XMLElement* element)=0;
 				virtual void fillMetadata( Metadata& metadata, FEModel* femodel)=0;
-				//std::map<IdFormat, Id> m_map_id;//map id vendor and id piper of declared association
 
 				TYPE type;
 				std::vector<IdFormat> entity_idf;
-				std::string kw;
 				std::string name;
-				parser::ParserInfo::MESHCOMP meshcomp;
 			protected:
 				bool m_auto; //for auto association with a dictionnaire
-				//std::set<Id> entity_id;
 			};
 
 			class AssociationEntity: public Association {
@@ -939,10 +932,13 @@ namespace piper {
 			class AssociationJoint: public Association {
 			public:
 
-				AssociationJoint(){}
+				AssociationJoint(): definedByCenter(false), definedByFrame(false), hasDof(false) {}
 				virtual void parseXml( tinyxml2::XMLElement* element);
 				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
 
+				bool definedByCenter;
+				bool definedByFrame;
+				bool hasDof;
 				std::string entityA;
 				std::string entityB;
 			protected:
@@ -951,6 +947,9 @@ namespace piper {
 				std::string m_def;
 				
 			};
+
+			std::vector<IdFormat> keywordParseXml( tinyxml2::XMLElement* element);
+
 		}//Parser
 	}//hbm
 }//piper

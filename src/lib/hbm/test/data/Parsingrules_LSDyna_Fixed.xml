@@ -77,9 +77,11 @@
 			<entity_1>Entity_1</entity_1>
 			<entity_2>Entity_5_Auto</entity_2>
 			<jointDefinition type="6DOF"  def="explicit">
-				<keyword kw="*DEFINE_COORDINATE_NODES_TITLE">
-					<id>60010</id>
-				</keyword>
+				<setFrame>
+					<keyword kw="*DEFINE_COORDINATE_NODES_TITLE">
+						<id>60010</id>
+					</keyword>
+				</setFrame>
 			</jointDefinition>		
 		</joint>
 	</association>
