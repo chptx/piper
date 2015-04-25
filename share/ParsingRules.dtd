@@ -60,7 +60,7 @@
 		  kw					CDATA			#REQUIRED
 >
 
-<!ELEMENT jointDefinition				(keyword|((setFrame|setCenter),setDof?))>
+<!ELEMENT jointDefinition				((keyword,setDof?)|((setFrame|setCenter),setDof?))>
 <!ATTLIST jointDefinition
 		  type					CDATA					#REQUIRED
 		  def					(implicit|explicit)		#REQUIRED
@@ -144,7 +144,7 @@
 <!ELEMENT value 				(#PCDATA|variable)*>
 
 <!-- OBJECT joint -->
-<!ELEMENT objectJoint 			(setId,setType,((setCenter,setAxis?)|(setFrame|setDof)))>
+<!ELEMENT objectJoint 			(setId,setType,((setCenter,setAxis?)|(setFrame)),setDof?)>
 <!ELEMENT setType 				(#PCDATA|variable)*>
 <!ELEMENT setAxis 				(variable)>
 

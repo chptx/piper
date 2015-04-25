@@ -82,8 +82,8 @@
 						<id>60010</id>
 					</keyword>
 				</setFrame>
-			</jointDefinition>
 			<setDof>0 0 0 1 0 1</setDof>
+			</jointDefinition>
 		</joint>
 	</association>
 	
@@ -596,6 +596,7 @@
 			<setId><variable name="JointId"/></setId>
 			<setType>SPHERICAL</setType>
 			<setCenter><variable name="JointCenter"/></setCenter>
+			<setDof>0 0 0 1 1 1</setDof>
 		</objectJoint>
 	</rule>
 
