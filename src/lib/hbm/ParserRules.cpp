@@ -1258,6 +1258,12 @@ namespace piper {
 				m_inputType.push_back( User);
 			}
 
+			void setDof::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
+				m_methodname = element->Name();
+				m_input.push_back( element->GetText());
+				m_inputType.push_back( User);
+			}
+			
 			void setValue::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 				m_methodname = element->Name();
 				if (element->FirstChildElement("value")->FirstChildElement("variable")) {
@@ -1395,6 +1401,10 @@ namespace piper {
 					else if (p->curobjmethod.method_name == "setAxis") {
 						set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentNode];
 						applyMethod< apply_setAxis<FEJoint>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
+					}
+					else if (p->curobjmethod.method_name == "setDof") {
+						set<string> kwsource = p->meshcomp[ParserInfo::MESHCOMP::componentNode];
+						applyMethod< apply_setDof<FEJoint>>(p->curobjidpiper, p->curobjmethod, p->localvar, kwsource, p->femodel);
 					}
 				}
 

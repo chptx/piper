@@ -591,7 +591,10 @@ namespace piper {
 
 			class setDof: public Method {
 			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setDof(*this);};
+			private:
+				std::vector<bool> dof;
 			};
 
 			class setValue: public Method {
@@ -871,6 +874,11 @@ namespace piper {
 
 			template<typename T>
 			struct  apply_setFrame {
+				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct  apply_setDof {
 				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 

@@ -474,17 +474,6 @@ namespace piper {
 				}
 			}
 
-			//template<typename T>
-			//void apply_setFrame<T>::Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
-			//	std::vector<IdVendor> addvendorid;
-			//	vb[0]->convertIdVendor( addvendorid);
-			//	for (std::vector<IdVendor>::const_iterator iti=addvendorid.begin(); iti!=addvendorid.end(); ++iti) {
-			//		Id idpiperadd;
-			//		if(searchId<Frame>(idpiperadd, *iti, kwsource))
-			//			femodel->get<T>( id)->setJointFrameId( idpiperadd);
-			//	}
-			//}
-
 			template<typename T>
 			void apply_setFrame<T>::Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
 				std::vector<IdVendor> addvendorid;
@@ -504,6 +493,20 @@ namespace piper {
 					femodel->set( nd);
 					//femodel->get<T>( id)->addNodeDef( idaxe);
 				}
+			}
+
+			template<typename T>
+			void apply_setDof<T>::Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
+				std::string strdof=vb[0]->get<std::string>( 0);
+				std::array<bool,6> arraydof;
+				bool value;
+				std::stringstream elemValue( strdof);
+				int n=0;
+				while(elemValue >> value){
+					arraydof[n] = value;
+					n++;
+				}
+				femodel->get<T>( id)->setDoF( arraydof);
 			}
 
 			template<typename T>
