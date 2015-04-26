@@ -60,7 +60,8 @@ protected:
 		EXPECT_NE(metadata.joints().end(), metadata.joints().find("Joint_3_generalized_spring"));
 		EXPECT_EQ("Entity_1", metadata.joint("Joint_3_generalized_spring").getEntity1());
 		EXPECT_EQ("Entity_5_Auto", metadata.joint("Joint_3_generalized_spring").getEntity2());
-		EXPECT_EQ(2, metadata.joint("Joint_3_generalized_spring").getFEJointId());
+		EXPECT_EQ(false, metadata.joint("Joint_3_generalized_spring").hasFEjoint());
+		EXPECT_EQ(4, metadata.joint("Joint_3_generalized_spring").getFrameId());
 	}
 
 	Metadata metadata;

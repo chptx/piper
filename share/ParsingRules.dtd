@@ -60,11 +60,8 @@
 		  kw					CDATA			#REQUIRED
 >
 
-<!ELEMENT jointDefinition				((keyword,setDof?)|((setFrame|setCenter),setDof?))>
-<!ATTLIST jointDefinition
-		  type					CDATA					#REQUIRED
-		  def					(implicit|explicit)		#REQUIRED
->
+<!ELEMENT jointDefinition		(KJoint?,(setCenter|setFrame)?,setDof?)>
+<!ELEMENT KJoint				(keyword)>
 <!ELEMENT setFrame				(keyword|variable)>
 <!ELEMENT setCenter				(keyword|variable)>
 <!ELEMENT setDof				(#PCDATA)>

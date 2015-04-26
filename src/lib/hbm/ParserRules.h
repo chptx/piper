@@ -916,7 +916,6 @@ namespace piper {
 				virtual void fillMetadata( Metadata& metadata, FEModel* femodel)=0;
 
 				TYPE type;
-				std::vector<IdFormat> entity_idf;
 				std::string name;
 			protected:
 				bool m_auto; //for auto association with a dictionnaire
@@ -927,6 +926,9 @@ namespace piper {
 				AssociationEntity(){}
 				virtual void parseXml( tinyxml2::XMLElement* element);
 				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
+			protected:
+				std::vector<IdFormat> entity_idf;
+
 
 			};
 
@@ -939,28 +941,27 @@ namespace piper {
 				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
 			protected:
 				Landmark::LandmarkType m_typelandmark;
-
+				std::vector<IdFormat> entity_idf;
 			};
 
 			class AssociationJoint: public Association {
 			public:
 
-				AssociationJoint(): definedByCenter(false), definedByFrame(false), hasDof(false) {}
+				AssociationJoint(): hasKJointid(false), hasFrameid(false), hasCenterid(false), hasDof(false) {}
 				virtual void parseXml( tinyxml2::XMLElement* element);
 				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
 
-
+			protected:
 				std::string entityA;
 				std::string entityB;
-			protected:
-				bool definedByCenter;
-				bool definedByFrame;
+				bool hasKJointid;
+				bool hasFrameid;
+				bool hasCenterid;
 				bool hasDof;
 				std::vector<bool> dof;
-				Landmark::LandmarkType m_typelandmark;
-				std::string m_subtypejoint;
-				std::string m_def;
-				
+				std::vector<IdFormat> idf_KJoint;
+				std::vector<IdFormat> idf_Frame;
+				std::vector<IdFormat> idf_Center;
 			};
 
 			std::vector<IdFormat> keywordParseXml( tinyxml2::XMLElement* element);

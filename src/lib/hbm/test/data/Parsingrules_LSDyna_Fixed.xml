@@ -58,31 +58,35 @@
 		<joint name="Joint_1"> <!-- impicite= a joint is created when we parse the keyword -->
 			<entity_1>Entity_1</entity_1>
 			<entity_2>Entity_2</entity_2>
-			<jointDefinition type="SPHERICAL"  def="implicit">
-				<keyword kw="*CONSTRAINED_JOINT_SPHERICAL_ID">
-					<id>5200001</id>
-				</keyword>
+			<jointDefinition>
+				<KJoint>
+					<keyword kw="*CONSTRAINED_JOINT_SPHERICAL_ID">
+						<id>5200001</id>
+					</keyword>
+				</KJoint>
 			</jointDefinition>			
 		</joint>
 		<joint name="Joint_2">
 			<entity_1>Entity_1</entity_1>
 			<entity_2>Entity_5_Auto</entity_2>
-			<jointDefinition type="REVOLUTE" def="implicit">
-				<keyword kw="*CONSTRAINED_JOINT_REVOLUTE_ID">
-					<id>1512030</id>
-				</keyword>	
+			<jointDefinition>
+				<KJoint>
+					<keyword kw="*CONSTRAINED_JOINT_REVOLUTE_ID">
+						<id>1512030</id>
+					</keyword>	
+				</KJoint>
 			</jointDefinition>			
 		</joint>
 		<joint name="Joint_3_generalized_spring">
 			<entity_1>Entity_1</entity_1>
 			<entity_2>Entity_5_Auto</entity_2>
-			<jointDefinition type="6DOF"  def="explicit">
+			<jointDefinition>
 				<setFrame>
 					<keyword kw="*DEFINE_COORDINATE_NODES_TITLE">
 						<id>60010</id>
 					</keyword>
 				</setFrame>
-			<setDof>0 0 0 1 0 1</setDof>
+				<setDof>0 0 0 1 0 1</setDof>
 			</jointDefinition>
 		</joint>
 	</association>

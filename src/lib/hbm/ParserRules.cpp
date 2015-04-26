@@ -1818,22 +1818,19 @@ namespace piper {
 				entityA = element->FirstChildElement("entity_1")->GetText();
 				entityB = element->FirstChildElement("entity_2")->GetText();
 				element = element->FirstChildElement("jointDefinition");
-				m_subtypejoint = element->Attribute("type");
-				m_def = element->Attribute("def");
-				if (element->FirstChildElement("keyword")) {
-					element = element->FirstChildElement("keyword");
-					entity_idf = keywordParseXml( element);
+				if (element->FirstChildElement("KJoint")) {
+					hasKJointid=true;
+					idf_KJoint = keywordParseXml( element->FirstChildElement("KJoint")->FirstChildElement("keyword"));
 				}
-				else if (element->FirstChildElement("setFrame")) {
-					definedByFrame=true;
-					element = element->FirstChildElement("setFrame")->FirstChildElement("keyword");
-					entity_idf = keywordParseXml( element);
+				if (element->FirstChildElement("setFrame")) {
+					hasFrameid=true;
+					hasCenterid=false;
+					idf_Frame = keywordParseXml( element->FirstChildElement("setFrame")->FirstChildElement("keyword"));
 				}
-				else if (element->FirstChildElement("setCenter")) {
-					definedByCenter=true;
-					element = element->FirstChildElement("setCenter")->FirstChildElement("keyword");
-					entity_idf = keywordParseXml( element);
-
+				if (element->FirstChildElement("setCenter")) {
+					hasFrameid=false;
+					hasCenterid=true;
+					idf_Center = keywordParseXml( element->FirstChildElement("setCenter")->FirstChildElement("keyword"));
 				}
 				if (element->FirstChildElement("setDof")) {
 					hasDof=true;
@@ -1864,52 +1861,36 @@ namespace piper {
 				}
 				newJoint.setEntity1( entityA);
 				newJoint.setEntity2( entityB);
-				if (m_def=="implicit") {
-					if (entity_idf.size()>0) {
-						for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
-							if (!FEJoint::isRegisteredIdFormat( *it)) {
-								stringstream str;
-								str << "[FAILED] For joint: " << name << endl;
-								str << " FEJoint (" << it->m_k() <<"-"<<it->m_id().m_id()<<"-"<<it->m_id().m_idstr() <<") is not defined in model"<<endl;
-								throw std::runtime_error(str.str().c_str());
-							}
-							newJoint.setFEJointId( FEJoint::getIdfromIdFormat( *it));
-						}
+				if (hasKJointid) {
+					if (!FEJoint::isRegisteredIdFormat( idf_KJoint[0])) {
+						stringstream str;
+						str << "[FAILED] For joint: " << name << endl;
+						str << " FEJoint (" << idf_KJoint[0].m_k() <<"-"<<idf_KJoint[0].m_id().m_id()<<"-"<<idf_KJoint[0].m_id().m_idstr() <<") is not defined in model"<<endl;
+						throw std::runtime_error(str.str().c_str());
 					}
+					newJoint.setFEJointId( FEJoint::getIdfromIdFormat( idf_KJoint[0]));
 				}
-				else if (m_def=="explicit") {
-					if (definedByFrame) {
-						Id id=FEJoint::getIdfromIdFormat( IdFormat("JointAdded",femodel->getJoints().getMaxId()+1));
-						FEJoint* jt=new FEJoint( id);
-						jt->setType(m_subtypejoint);
-						if (!Frame::isRegisteredIdFormat( *entity_idf.begin())) {
-							stringstream str;
-							str << "[FAILED] For joint: " << name << endl;
-							str << " Frame (" << entity_idf.begin()->m_k() <<"-"<<entity_idf.begin()->m_id().m_id()<<"-"<<entity_idf.begin()->m_id().m_idstr() <<") is not defined in model"<<endl;
-							throw std::runtime_error(str.str().c_str());
-						}
-						jt->setJointFrameId( Frame::getIdfromIdFormat( *entity_idf.begin()));
-						femodel->set<FEJoint>( jt);
-						newJoint.setFEJointId( id);
+				if (hasFrameid && !hasCenterid) {
+					if (!Frame::isRegisteredIdFormat( idf_Frame[0])) {
+						stringstream str;
+						str << "[FAILED] For joint: " << name << endl;
+						str << " Frame (" << idf_Frame[0].m_k() <<"-"<<idf_Frame[0].m_id().m_id()<<"-"<<idf_Frame[0].m_id().m_idstr() <<") is not defined in model"<<endl;
+						throw std::runtime_error(str.str().c_str());
 					}
-					else if (definedByCenter) {
-						Id idfr = Frame::getIdfromIdFormat( IdFormat("FrameAdded",femodel->getJoints().getMaxId()+1));
-						Frame* fr = new Frame( idfr);
-						if (!Node::isRegisteredIdFormat( *entity_idf.begin())) {
-							stringstream str;
-							str << "[FAILED] For joint: " << name << endl;
-							str << " Node (" << entity_idf.begin()->m_k() <<"-"<<entity_idf.begin()->m_id().m_id()<<"-"<<entity_idf.begin()->m_id().m_idstr() <<") is not defined in model"<<endl;
-							throw std::runtime_error(str.str().c_str());
-						}
-						fr->setOrigin( Node::getIdfromIdFormat( *entity_idf.begin()));
-						femodel->set<Frame>( fr);
-						Id id=FEJoint::getIdfromIdFormat( IdFormat("JointAdded",femodel->getJoints().getMaxId()+1));
-						FEJoint* jt=new FEJoint( id);
-						jt->setType(m_subtypejoint);
-						jt->setJointFrameId( idfr);
-						femodel->set<FEJoint>( jt);
-						newJoint.setFEJointId( id);
+					newJoint.setFrameId(  Frame::getIdfromIdFormat( idf_Frame[0]));
+				}
+				else if (!hasFrameid && hasCenterid) {
+					if (!Node::isRegisteredIdFormat( idf_Center[0])) {
+						stringstream str;
+						str << "[FAILED] For joint: " << name << endl;
+						str << " Node center (" << idf_Center[0].m_k() <<"-"<<idf_Center[0].m_id().m_id()<<"-"<<idf_Center[0].m_id().m_idstr() <<") is not defined in model"<<endl;
+						throw std::runtime_error(str.str().c_str());
 					}
+					Id idfr = Frame::getIdfromIdFormat( IdFormat("FrameAdded",femodel->getJoints().getMaxId()+1));
+					Frame* fr = new Frame( idfr);
+					fr->setOrigin( Node::getIdfromIdFormat( idf_Center[0]));
+					femodel->set<Frame>( fr);
+					newJoint.setFrameId( idfr);
 				}
 				if (hasDof) {
 					std::array<bool,6> arraydof;
@@ -1918,7 +1899,7 @@ namespace piper {
 						arraydof[n] = *it;
 						n++;
 					}
-					femodel->get<FEJoint>( newJoint.getFEJointId())->setDoF( arraydof);
+					newJoint.setDof( arraydof);
 				}
 				metadata.addJoint( newJoint);
 			}

@@ -28,10 +28,12 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 
 
 
-<!ELEMENT joint (name,entityA,entityB,jointId?)>
+<!ELEMENT joint (name,entityA,entityB,jointId?,FrameId?,Dof?)>
 <!ELEMENT entityA (#PCDATA)>
 <!ELEMENT entityB (#PCDATA)>
 <!ELEMENT jointId (#PCDATA)>
+<!ELEMENT FrameId (#PCDATA)>
+<!ELEMENT Dof (#PCDATA)>
 
 
 <!ELEMENT contact EMPTY> <!-- TODO ! -->

@@ -12,6 +12,7 @@
 #endif
 
 #include <string>
+#include <array>
 
 #include <tinyxml/tinyxml2.h>
 
@@ -38,21 +39,30 @@ namespace piper {
 
 			std::string const& name() const ;
 
+			void setFrameId( const Id& id);
+			void setDof( const std::array<bool,6> dof);
 			void setFEJointId( const Id& id);
 			void setEntity1( const std::string& name);
 			void setEntity2( const std::string& name);
 
 			const Id& getFEJointId() const {return m_idjoint;};
+			const Id& getFrameId() const {return m_frame_id;};
+			const std::array<bool,6>& getDof() const {return m_dof;};
 			const std::string& getEntity1() const {return m_entity_name1;};
 			const std::string& getEntity2() const {return m_entity_name2;};
 
 			bool hasFEjoint() const {return m_hasFEjoint;};
+			bool hasFrame() const {return m_hasFrame;};
+			bool hasDof() const {return m_hasDof;};
 
 		private:
 			std::string m_name;
 			bool m_hasFEjoint; //a FEjoint is defined for this joint
 			Id m_idjoint;
-
+			bool m_hasFrame; // frame  redefine axis if m_hasFEjoint=true
+			Id m_frame_id;
+			bool m_hasDof;
+			std::array<bool,6> m_dof;
 			std::string m_entity_name1;
 			std::string m_entity_name2;
 

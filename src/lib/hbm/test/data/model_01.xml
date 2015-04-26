@@ -52,7 +52,8 @@
         <name>Joint_3_generalized_spring</name>
         <entityA>Entity_1</entityA>
         <entityB>Entity_5_Auto</entityB>
-        <jointId>2</jointId>
+        <FrameId>4</FrameId>
+        <Dof>0 0 0 1 0 1 </Dof>
     </joint>
     <landmark type="point">
         <name>Landmark_1</name>
@@ -247,13 +248,6 @@
         <FrameId>3 </FrameId>
         <Dof>0 0 0 1 0 0 </Dof>
     </FEJoints>
-    <FEJoints>
-        <name>Undefined</name>
-        <Id>2</Id>
-        <Type>6DOF</Type>
-        <FrameId>4 </FrameId>
-        <Dof>1 1 1 1 1 1 </Dof>
-    </FEJoints>
     <conversionIdNode>
         <idPiper>0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 </idPiper>
         <idFormat>7020551 7020553 7020561 7020563 7020597 7020598 7020602 7020603 17048430 7048432 7048433 7048431 7048466 7048468 7048469 7048467 7048470 7048434 7048756 7048758 7048792 7048754 7048790 7048752 7048788 7048794 7513573 17019074 17008123 6000011 6000012 6000013 6000014 33 34 35 36 </idFormat>
@@ -297,9 +291,9 @@
         <key>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE FrameSupportJoint FrameSupportJoint *DEFINE_COORDINATE_NODES_TITLE </key>
     </conversionIdFrames>
     <conversionIdJoints>
-        <idPiper>0 1 2 </idPiper>
-        <idFormat>5200001 1512030 2 </idFormat>
-        <NameFormat>none none none </NameFormat>
-        <key>*CONSTRAINED_JOINT_SPHERICAL_ID *CONSTRAINED_JOINT_REVOLUTE_ID JointAdded </key>
+        <idPiper>0 1 </idPiper>
+        <idFormat>5200001 1512030 </idFormat>
+        <NameFormat>none none </NameFormat>
+        <key>*CONSTRAINED_JOINT_SPHERICAL_ID *CONSTRAINED_JOINT_REVOLUTE_ID </key>
     </conversionIdJoints>
 </piper>

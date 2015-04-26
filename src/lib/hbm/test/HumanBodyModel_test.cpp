@@ -74,14 +74,7 @@ TEST(new_model_parse, HumanBodyModel_test) {
 		EXPECT_TRUE(dof1.at(n)==dof1_check.at(n));
 	}
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_3_generalized_spring"));
-	EXPECT_TRUE( hbm.fem().get<FEJoint>(hbm.metadata().joint("Joint_3_generalized_spring").getFEJointId())->getJointType()==JointType::SIXDOF);
-	std::array<bool,6> dof3=hbm.fem().get<FEJoint>(hbm.metadata().joint("Joint_3_generalized_spring").getFEJointId())->getDoF();
-	std::array<bool,6> dof3_check={true,true,true,true,true,true};
-	for (int n=0; n<6; n++) {
-		EXPECT_TRUE(dof3.at(n)==dof3_check.at(n));
-	}
-
-
+	EXPECT_FALSE( hbm.metadata().joint("Joint_3_generalized_spring").hasFEjoint());
 }
 
 
