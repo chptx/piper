@@ -453,7 +453,7 @@ namespace piper {
 					Id idpiperadd;
 					if(searchId<Node>(idpiperadd, *iti, kwsource)) {
 						//get frame of the joint
-						Id frid = femodel->get<FEJoint>( id)->getJointrameId();
+						Id frid = femodel->get<FEJoint>( id)->getJointFrameId();
 						Frame* fr=femodel->get<Frame>( frid);
 						fr->setFirstDirection( idpiperadd);
 						fr->setFirstDirection( AxisName::X);

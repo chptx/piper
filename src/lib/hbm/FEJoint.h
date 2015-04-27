@@ -52,7 +52,7 @@ public :
     /// add a new node id for joint definition
     //void addNodeDef( const Id nid );
 	void setJointFrameId( const Id& id);
-	Id getJointrameId() const { return *(get().begin());};
+	Id getJointFrameId() const { return *(get().begin());};
 	std::array<bool,6> getDoF() const {return  m_dof;}
 	void setDoF( std::array<bool,6> dof) {m_dof=dof;};
     void add(FEModel* mesh);

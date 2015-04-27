@@ -1869,6 +1869,7 @@ namespace piper {
 						throw std::runtime_error(str.str().c_str());
 					}
 					newJoint.setFEJointId( FEJoint::getIdfromIdFormat( idf_KJoint[0]));
+					newJoint.setFrameId( femodel->get<FEJoint>( FEJoint::getIdfromIdFormat( idf_KJoint[0]))->getJointFrameId
 				}
 				if (hasFrameid && !hasCenterid) {
 					if (!Frame::isRegisteredIdFormat( idf_Frame[0])) {
