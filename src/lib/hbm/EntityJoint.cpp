@@ -33,6 +33,11 @@ namespace piper {
 			m_frame_id=id;
 		}
 
+		void EntityJoint::setCenterId( const Id& id) {
+			m_center_id = id;
+		}
+
+
 		void EntityJoint::setDof( const std::array<bool,6> dof) {
 			m_hasDof=true;
 			m_dof=dof;
@@ -55,10 +60,14 @@ namespace piper {
 			return m_frame_id;
 		}
 
+		const Id& EntityJoint::getCenterId() const {
+			return m_center_id;
+		}
+
 		const std::array<bool,6>& EntityJoint::getDof() const {
 			return m_dof;
 		}
-			
+
 			
 			void EntityJoint::parseXml(tinyxml2::XMLElement* element)
 		{
@@ -74,6 +83,11 @@ namespace piper {
 				m_hasFrame=true;
 				std::stringstream id(element->FirstChildElement("FrameId")->GetText());
 				id >> m_frame_id;	
+			}
+			if (element->FirstChildElement("CenterId")) {
+				m_hasCenter=true;
+				std::stringstream id(element->FirstChildElement("CenterId")->GetText());
+				id >> m_center_id;	
 			}
 			if (element->FirstChildElement("Dof")) {
 				m_hasDof=true;
@@ -104,6 +118,12 @@ namespace piper {
 			//	xmlId->SetText( m_idjoint);
 			//	element->InsertEndChild(xmlId);
 			//}
+			if (m_hasCenter) {
+				tinyxml2::XMLElement* xmlId;
+				xmlId = element->GetDocument()->NewElement("CenterId");
+				xmlId->SetText( m_center_id);
+				element->InsertEndChild(xmlId);
+			}
 			if (m_hasFrame) {
 				tinyxml2::XMLElement* xmlId;
 				xmlId = element->GetDocument()->NewElement("FrameId");
