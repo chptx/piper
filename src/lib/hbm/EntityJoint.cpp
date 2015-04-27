@@ -7,14 +7,14 @@
 namespace piper {
 	namespace hbm {
 
-		EntityJoint::EntityJoint(): m_name("undefined"), m_hasFEjoint(false), m_hasFrame(false), m_hasDof(false)
+		EntityJoint::EntityJoint(): m_name("undefined"), m_hasFrame(false), m_hasDof(false)
 		{}
 
 		EntityJoint::EntityJoint(std::string const& name)
-			: m_name(name), m_hasFEjoint(false), m_hasFrame(false), m_hasDof(false)
+			: m_name(name), m_hasFrame(false), m_hasDof(false)
 		{}
 
-		EntityJoint::EntityJoint(tinyxml2::XMLElement* element): m_name("undefined"), m_hasFEjoint(false), m_hasFrame(false), m_hasDof(false)
+		EntityJoint::EntityJoint(tinyxml2::XMLElement* element): m_name("undefined"), m_hasFrame(false), m_hasDof(false)
 		{
 			parseXml(element);
 		}
@@ -23,10 +23,10 @@ namespace piper {
 			return m_name;
 		}
 
-		void EntityJoint::setFEJointId( const Id& id) {
-			m_hasFEjoint=true;
-			m_idjoint=id;
-		}
+		//void EntityJoint::setFEJointId( const Id& id) {
+		//	m_hasFEjoint=true;
+		//	m_idjoint=id;
+		//}
 
 		void EntityJoint::setFrameId( const Id& id) {
 			m_hasFrame=true;
@@ -46,16 +46,30 @@ namespace piper {
 			m_entity_name2=name;
 		}
 
-		void EntityJoint::parseXml(tinyxml2::XMLElement* element)
+		//const Id& EntityJoint::getFEJointId() const {
+
+		//	return m_idjoint;
+		//}
+
+		const Id& EntityJoint::getFrameId() const {
+			return m_frame_id;
+		}
+
+		const std::array<bool,6>& EntityJoint::getDof() const {
+			return m_dof;
+		}
+			
+			
+			void EntityJoint::parseXml(tinyxml2::XMLElement* element)
 		{
 			m_name = element->FirstChildElement("name")->GetText();
 			m_entity_name1 = element->FirstChildElement("entityA")->GetText();
 			m_entity_name2 = element->FirstChildElement("entityB")->GetText();
-			if (element->FirstChildElement("jointId")) {
-				m_hasFEjoint=true;
-				std::stringstream id(element->FirstChildElement("jointId")->GetText());
-				id >> m_idjoint;	
-			}
+			//if (element->FirstChildElement("jointId")) {
+			//	m_hasFEjoint=true;
+			//	std::stringstream id(element->FirstChildElement("jointId")->GetText());
+			//	id >> m_idjoint;	
+			//}
 			if (element->FirstChildElement("FrameId")) {
 				m_hasFrame=true;
 				std::stringstream id(element->FirstChildElement("FrameId")->GetText());
@@ -84,12 +98,12 @@ namespace piper {
 			tinyxml2::XMLElement* xmlEntB = element->GetDocument()->NewElement("entityB");
 			xmlEntB->SetText(m_entity_name2.c_str());
 			element->InsertEndChild(xmlEntB);
-			if (m_hasFEjoint) {
-				tinyxml2::XMLElement* xmlId;
-				xmlId = element->GetDocument()->NewElement("jointId");
-				xmlId->SetText( m_idjoint);
-				element->InsertEndChild(xmlId);
-			}
+			//if (m_hasFEjoint) {
+			//	tinyxml2::XMLElement* xmlId;
+			//	xmlId = element->GetDocument()->NewElement("jointId");
+			//	xmlId->SetText( m_idjoint);
+			//	element->InsertEndChild(xmlId);
+			//}
 			if (m_hasFrame) {
 				tinyxml2::XMLElement* xmlId;
 				xmlId = element->GetDocument()->NewElement("FrameId");

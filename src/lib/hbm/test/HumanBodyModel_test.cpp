@@ -67,14 +67,13 @@ TEST(new_model_parse, HumanBodyModel_test) {
 	//joint
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_1"));
-	EXPECT_TRUE( hbm.fem().get<FEJoint>(hbm.metadata().joint("Joint_1").getFEJointId())->getJointType()==JointType::SPHERICAL);
-	std::array<bool,6> dof1=hbm.fem().get<FEJoint>(hbm.metadata().joint("Joint_1").getFEJointId())->getDoF();
+	std::array<bool,6> dof1=hbm.metadata().joint("Joint_1").getDof();
 	std::array<bool,6> dof1_check={false,false,false,true,true,true};
 	for (int n=0; n<6; n++) {
 		EXPECT_TRUE(dof1.at(n)==dof1_check.at(n));
 	}
+	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_2"));
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_3_generalized_spring"));
-	EXPECT_FALSE( hbm.metadata().joint("Joint_3_generalized_spring").hasFEjoint());
 }
 
 

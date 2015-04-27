@@ -1868,8 +1868,9 @@ namespace piper {
 						str << " FEJoint (" << idf_KJoint[0].m_k() <<"-"<<idf_KJoint[0].m_id().m_id()<<"-"<<idf_KJoint[0].m_id().m_idstr() <<") is not defined in model"<<endl;
 						throw std::runtime_error(str.str().c_str());
 					}
-					newJoint.setFEJointId( FEJoint::getIdfromIdFormat( idf_KJoint[0]));
-					newJoint.setFrameId( femodel->get<FEJoint>( FEJoint::getIdfromIdFormat( idf_KJoint[0]))->getJointFrameId
+					//newJoint.setFEJointId( FEJoint::getIdfromIdFormat( idf_KJoint[0]));
+					newJoint.setFrameId( femodel->get<FEJoint>( FEJoint::getIdfromIdFormat( idf_KJoint[0]))->getJointFrameId());
+					newJoint.setDof( femodel->get<FEJoint>( FEJoint::getIdfromIdFormat( idf_KJoint[0]))->getDoF());
 				}
 				if (hasFrameid && !hasCenterid) {
 					if (!Frame::isRegisteredIdFormat( idf_Frame[0])) {

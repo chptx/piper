@@ -40,13 +40,15 @@
         <name>Joint_1</name>
         <entityA>Entity_1</entityA>
         <entityB>Entity_2</entityB>
-        <jointId>0</jointId>
+        <FrameId>2</FrameId>
+        <Dof>0 0 0 1 1 1 </Dof>
     </joint>
     <joint>
         <name>Joint_2</name>
         <entityA>Entity_1</entityA>
         <entityB>Entity_5_Auto</entityB>
-        <jointId>1</jointId>
+        <FrameId>3</FrameId>
+        <Dof>0 0 0 1 0 0 </Dof>
     </joint>
     <joint>
         <name>Joint_3_generalized_spring</name>
