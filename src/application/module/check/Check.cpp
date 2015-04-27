@@ -111,17 +111,9 @@ void Check::check()
 		out << INFO << "Joints (" << Context::instance().model().metadata().joints().size() << "): ";
 		const Metadata::JointCont& joints = Context::instance().model().metadata().joints();
 		for (Metadata::JointCont::const_iterator it = joints.begin() ; it != joints.end() ; ++it) {
-			if (it->second.hasFEjoint()) {
-				FEJoint* jt= Context::instance().model().fem().get<FEJoint>( it->second.getFEJointId());
-				out << QString::fromStdString( it->second.name())
-					<< "(" << QString::fromStdString( JointType_str[(unsigned int) jt->getJointType()] ) << "), ";
-			}
-			else {
-				out << QString::fromStdString( it->second.name()) << ", ";
-			}
-
+			out << QString::fromStdString( it->second.name()) << ", ";
 		}
-        out << endl;
+		out << endl;
 
         // FE model
         out << INFO << "FE model: " << endl;
