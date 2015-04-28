@@ -1757,7 +1757,7 @@ namespace piper {
 				else if (typelandmark=="sphere") 
 					m_typelandmark = Landmark::LandmarkType::LANDMARK_SPHERE;
 				else {
-					cerr<< "Invalid type for lanfmark :" << name << "." << endl;
+					cerr<< "Invalid type for landmark :" << name << "." << endl;
 					return;
 				}
 				element = element->FirstChildElement("keyword");
@@ -1789,7 +1789,7 @@ namespace piper {
 				if (entity_id.size()>0) {
 					// landmarks are group of nodes
 					if (meshcomp!=ParserInfo::MESHCOMP::componentGNode) {
-						cerr<< "Invalid mesh componenent for lanfmark :" << name << ". Landmark is a group of node" << endl;
+						cerr<< "Invalid mesh componenent for landmark :" << name << ". Landmark is a group of node" << endl;
 						return;
 					}
 					SId idgn;

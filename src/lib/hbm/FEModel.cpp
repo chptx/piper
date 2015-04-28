@@ -95,6 +95,10 @@ namespace piper {
 			}
 		}
 
+        MeshDefType FEModel::getMeshDefType(){
+            return m_meshdefstate->getMeshDefState();
+        }
+
 
 
 		void FEModel::convMeshDef( std::map<Id,Id>& map_id) {
@@ -282,6 +286,11 @@ namespace piper {
 			m_meshdefstate->setNode(this, vnode);
 		};
 
+        
+		template<>
+		void FEModel::set<Node>(std::vector<Node*>& nodeVec) {
+			m_meshdefstate->setNode(this, nodeVec);
+		};
 
 		template< >
 		void FEModel::set<Element1D>( Element1D* element) {
@@ -426,6 +435,9 @@ namespace piper {
 			return *m_gnodes.getEntity( id);
 		}
 
+        Id FEModel::getMaxNodeId(){
+            return m_nodes.getMaxId();
+        }
 		template< >
 		const GroupNode* FEModel::get<GroupNode>( const Id& id) const {
 			return m_gnodes.getEntity( id);

@@ -3,6 +3,7 @@
 #include <sstream>
 #include <string>
 #include <algorithm>
+#include "FEModel.h"
 
 namespace piper {
 namespace hbm {
@@ -31,17 +32,17 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
         element->SetAttribute("id",stringStream.str().c_str());
     }
 
-    if(this->nodeSId.size()){
+    if(nodeSId.size()){
         tinyxml2::XMLElement* xmlNodeIds;
         xmlNodeIds = element->GetDocument()->NewElement("nodeId");
-        serializeIds(xmlNodeIds, this->nodeSId);
+        serializeIds(xmlNodeIds, nodeSId);
         element->InsertEndChild(xmlNodeIds);
     }
 
-    if(this->point3dCont.size()){
+    if(point3dCont.size()){
         tinyxml2::XMLElement* xmlPoint3d;
         xmlPoint3d = element->GetDocument()->NewElement("point3d");
-        serializePoint3d(xmlPoint3d, this->point3dCont);
+        serializePoint3d(xmlPoint3d, point3dCont);
         element->InsertEndChild(xmlPoint3d);
     }
 
@@ -61,13 +62,51 @@ bool GenericControlPoint::id(Id& i_id){
     return true;
 }
 
-std::vector<Nodecoord> const& GenericControlPoint::getPoint3dCont() const
+std::vector<Nodecoord> const& GenericControlPoint::getControlPt3dCont() const
 {
     return point3dCont;
 }
 
+int GenericControlPoint::getNbControlPt() const
+{
+    return nodeSId.size()>0?nodeSId.size():point3dCont.size();
+}
+
 SId const& GenericControlPoint::getContrPtId() const{
     return controlPointId;
+}
+
+ SId const& GenericControlPoint::getControlPtNodeSId() const {
+     return nodeSId;
+ }
+
+void GenericControlPoint::move3DPointsToFEModel(piper::hbm::FEModel& femodel){
+    //get femodel max node id (vendor format id)
+    femodel.setMeshDef_NID();
+    Id maxFEModelId=femodel.getMaxNodeId();
+    femodel.setMeshDef_INDEX();
+    Id maxPiperId = femodel.getMaxNodeId();
+    std::vector<Node*> ctrlPtNodeVec;
+    for(auto it=point3dCont.begin(); it!=point3dCont.end();++it){
+        Id idFormat=Node::getIdfromIdFormat( IdFormat("NodeCreateforControlPoint",++maxFEModelId));
+        ctrlPtNodeVec.push_back(new Node(idFormat,*it));
+        nodeSId.insert(maxFEModelId); 
+	}
+    //add point3d to femodel
+    femodel.set(ctrlPtNodeVec);
+    point3dCont.clear(); //remove point3d from controlpoint
+
+    //go back to fem NID mode
+    femodel.setMeshDef_NID();
+}
+
+void GenericControlPoint::clearCtrlPtFromFEModel(piper::hbm::FEModel& femodel){
+    for(auto it=nodeSId.begin(); it!=nodeSId.end();++it){
+        //should require sthg like that :
+        // if(node.getIdFormat(*it).k.compare("NodeCreateforControlPoint")==0)
+        femodel.delNode(*it);
+    }
+    nodeSId.clear();
 }
 
 Landmark::Landmark() {}
@@ -158,7 +197,7 @@ void InteractionControlPoint::doParseXml(tinyxml2::XMLElement* element)
     if(element && element->Attribute("role")){
         setControlPointRole(element->Attribute("role"));
     }
-    parseValue(this->weightCont, element->FirstChildElement("weight"));
+    parseValue(weightCont, element->FirstChildElement("weight"));
 }
 
 void InteractionControlPoint::doSerializeXml(tinyxml2::XMLElement* element) const
@@ -171,7 +210,7 @@ void InteractionControlPoint::doSerializeXml(tinyxml2::XMLElement* element) cons
     if(weightCont.size()){
         tinyxml2::XMLElement* xmlWeight;
         xmlWeight = element->GetDocument()->NewElement("weight");
-        serializeValue(xmlWeight, this->weightCont);
+        serializeValue(xmlWeight, weightCont);
         element->InsertEndChild(xmlWeight);
     }
 
@@ -228,7 +267,7 @@ std::vector<double> const& InteractionControlPoint::getWeight() const{
     return weightCont;
 }
 
-std::vector<Nodecoord> & InteractionControlPoint::getPoint3dCont(){
+std::vector<Nodecoord> & InteractionControlPoint::getControlPt3dCont(){
        return point3dCont;
 }
 std::vector<double> & InteractionControlPoint::getWeight() {

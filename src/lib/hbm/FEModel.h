@@ -138,14 +138,26 @@ namespace piper {
 			// ------------- Set -------------
 			template< typename T>
 			void set(T* component) {assert(sizeof(T) == 0);};
+            template< typename T>
+			void set(std::vector<T*>& componentVec) {assert(sizeof(T) == 0);};
 			// ------------- Set -------------
 			//TODO
 			//template< typename T>
 			//void del(const T& component, const Id id) {};
 			// ------------- Utilities: Mesh Def Type -------------
+            /** @brief setting FEModel to using vendor model IDs
+            *
+            */
 			void setMeshDef_NID();
+            /** @brief setting FEModel to using piper internal format IDs
+            *
+            */
 			void setMeshDef_INDEX();
 			void setMeshDef_type(const MeshDefType meshdeftype);
+            /** @brief returning the current meshdef type used by FEModel
+            *
+            */
+            MeshDefType getMeshDefType();
 			// ------------- Utilities: Nodes -------------
 			std::vector< Id> getListNid() const;
 			void delNode(const std::vector<Id>& vnid);
@@ -157,6 +169,11 @@ namespace piper {
             Node const& getNode(const Id& id) const;
             Node& getNode(const Id& id);
             GroupNode const& getGroupNode(const Id& id) const;
+            /** @brief : returns the max node id (piper or vendor) currently used in FEModel. 
+            *
+            * the max node id is relative to the id definition mode set by setMeshDef_TYPE
+            */
+            Id getMaxNodeId();
 			//const Nodes getNodes( const GroupNode* gn) const;
 			//const Nodes getNodes( const GroupGroups* gg) const;
 			// ------------- Utilities: Elements3D -------------
@@ -314,6 +331,7 @@ namespace piper {
 		};
 
         template< > HBM_EXPORT void FEModel::set<Node>( Node* node);
+        template< > HBM_EXPORT void FEModel::set<Node>( std::vector<Node*>& nodeVec);
 		template< >	HBM_EXPORT void FEModel::set<GroupNode>( GroupNode* gnode);
 		template< > HBM_EXPORT void FEModel::set<Element3D>( Element3D* element);
 		template< >	HBM_EXPORT void FEModel::set<Element2D>( Element2D* element);

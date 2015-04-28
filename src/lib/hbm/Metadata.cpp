@@ -151,9 +151,29 @@ Metadata::InteractionControlPointCont & Metadata::interactionControlPoints()
     return m_controlPoints;
 }
 
-InteractionControlPoint& Metadata::getInteractionControlPoint(const Id id)
+InteractionControlPoint& Metadata::getInteractionControlPoint(Id id)
 {
     return m_controlPoints[id];
+}
+
+bool Metadata::hasInteractionControlPoint(Id id){
+    return (m_controlPoints.find(id) != m_controlPoints.end());
+}
+
+bool Metadata::addInteractionControlPoint(InteractionControlPoint& ctrlPt){
+    Id id;
+    if(!ctrlPt.id(id)){
+            std::cerr << "[ERROR] ControlPoint without id: " << std::endl; //TODO : generate ids for controlpoint with no ids
+            return false;
+    }
+        else{
+            std::pair<InteractionControlPointCont::iterator,bool> ret = m_controlPoints.insert(std::make_pair(id,ctrlPt));
+            if (!ret.second){
+                std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
+                return false;
+            }
+            return true;
+        }
 }
 
 bool Metadata::hasLandmark( const std::string& landmarkname) const {

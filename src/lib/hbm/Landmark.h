@@ -39,10 +39,14 @@ HBM_EXPORT    void serializeXml(tinyxml2::XMLElement* element) const;
 
     
     bool id(Id& i_id);
-HBM_EXPORT    std::vector<Nodecoord> const& getPoint3dCont() const; 
-    //getNodeId //TODO
- HBM_EXPORT   SId const& getContrPtId() const;
- HBM_EXPORT   void reSetControlPtId(Id id);
+HBM_EXPORT    std::vector<Nodecoord> const& getControlPt3dCont() const; 
+HBM_EXPORT    SId const& getControlPtNodeSId() const;
+HBM_EXPORT   int getNbControlPt() const;
+HBM_EXPORT   SId const& getContrPtId() const;
+HBM_EXPORT   void reSetControlPtId(Id id);
+
+HBM_EXPORT   void move3DPointsToFEModel(hbm::FEModel& femModel);
+HBM_EXPORT   void clearCtrlPtFromFEModel(hbm::FEModel& femModel);
 
 private:
     virtual void doParseXml(tinyxml2::XMLElement* element)=0;
@@ -91,8 +95,10 @@ public :
 
     void setControlPointRole(ControlPointRole iControlPointRole);
 
-     std::vector<Nodecoord> & getPoint3dCont() ; 
+     std::vector<Nodecoord> & getControlPt3dCont() ; 
      std::vector<double> & getWeight() ;
+
+
 
 private :
     virtual void doParseXml(tinyxml2::XMLElement* element);

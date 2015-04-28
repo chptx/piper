@@ -4,6 +4,7 @@
 #include <sstream>
 #include <memory>
 
+
 #ifdef _OPENMP
 #include "omp.h"
 #endif
@@ -72,6 +73,85 @@ void KrigingPiperInterface::setControlPoints(std::vector<Nodecoord> const& piper
                     (*destCtrlPt)(i,0) = piperTargetCtrlPt[i].getX();
                     (*destCtrlPt)(i,1) = piperTargetCtrlPt[i].getY();
                     (*destCtrlPt)(i,2) = piperTargetCtrlPt[i].getZ();
+                }
+                #pragma omp for schedule(dynamic)
+                for(int i = 0; i < piperCtrlPtWeight.size() ; ++i){
+                    (*ctrlPtWeight)(i) = piperCtrlPtWeight[i];
+                }                
+            }
+
+        }
+
+    }
+    catch(std::bad_alloc e)
+    {
+            std::string msg("Bad Alloc creating srcCtrlPt / destCtrlPt in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
+            throw std::exception(msg.c_str());
+    }
+    
+}
+
+void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, piper::hbm::SId const& piperSrcCtrlPt, piper::hbm::SId const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight)
+{
+    try{
+        if(piperSrcCtrlPt.size()!=0 && piperTargetCtrlPt.size()!=0 && piperSrcCtrlPt.size() == piperTargetCtrlPt.size()){
+            srcCtrlPt->resize(piperSrcCtrlPt.size(),3);
+            destCtrlPt->resize(piperTargetCtrlPt.size(),3);
+            if(piperCtrlPtWeight.size()!=0)
+                ctrlPtWeight->resize(piperCtrlPtWeight.size());
+
+#ifdef _OPENMP 
+            int max_threads = omp_get_max_threads();
+#else
+            int max_threads = 1;
+#endif
+            
+            std::vector<std::pair<piper::hbm::SId::iterator, piper::hbm::SId::iterator> > chunkSrcCtrlPts;
+            std::vector<std::pair<piper::hbm::SId::iterator, piper::hbm::SId::iterator> > chunkTargetCtrlPts;
+            std::vector<int> chunkId;
+            chunkSrcCtrlPts.reserve(max_threads); 
+            chunkTargetCtrlPts.reserve(max_threads); 
+
+            size_t chunk_size= piperSrcCtrlPt.size() / max_threads;
+
+            auto cur_iter_srcCtrlPt = piperSrcCtrlPt.begin();
+            auto cur_iter_targetCtrlPt = piperTargetCtrlPt.begin();
+            int id=0;
+            for(int i = 0; i < max_threads - 1; ++i)
+            {
+               auto last_iter_srcCtrlPt = cur_iter_srcCtrlPt;
+               auto last_iter_targetCtrlPt = cur_iter_targetCtrlPt;
+               std::advance(cur_iter_srcCtrlPt, chunk_size);
+               std::advance(cur_iter_targetCtrlPt, chunk_size);
+               chunkSrcCtrlPts.push_back(std::make_pair(last_iter_srcCtrlPt, cur_iter_srcCtrlPt));
+               chunkTargetCtrlPts.push_back(std::make_pair(last_iter_targetCtrlPt, cur_iter_targetCtrlPt));
+               chunkId.push_back(id);
+               id+=chunk_size;
+            }
+            chunkSrcCtrlPts.push_back(std::make_pair(cur_iter_srcCtrlPt, piperSrcCtrlPt.end()));
+            chunkTargetCtrlPts.push_back(std::make_pair(cur_iter_targetCtrlPt, piperTargetCtrlPt.end()));
+            chunkId.push_back(id);
+
+
+            #pragma omp parallel shared(chunkSrcCtrlPts,chunkTargetCtrlPts)
+            {
+                #pragma omp for schedule(dynamic) 
+                for(int k=0; k < max_threads; ++k){
+                    int i=chunkId[k];
+                    for(auto it = chunkSrcCtrlPts[k].first; it != chunkSrcCtrlPts[k].second ; ++i, ++it){
+                        (*srcCtrlPt)(i,0) = model.getNode(*it).getCoordX();
+                        (*srcCtrlPt)(i,1) = model.getNode(*it).getCoordY();
+                        (*srcCtrlPt)(i,2) = model.getNode(*it).getCoordZ();
+                    }
+                }
+                #pragma omp for schedule(dynamic) 
+                for(int k=0; k < max_threads; ++k){
+                    int i=chunkId[k];
+                    for(auto it = chunkTargetCtrlPts[k].first; it!=chunkTargetCtrlPts[k].second ; ++i,++it){
+                        (*destCtrlPt)(i,0) = model.getNode(*it).getCoordX();
+                        (*destCtrlPt)(i,1) = model.getNode(*it).getCoordY();
+                        (*destCtrlPt)(i,2) = model.getNode(*it).getCoordZ();
+                    }
                 }
                 #pragma omp for schedule(dynamic)
                 for(int i = 0; i < piperCtrlPtWeight.size() ; ++i){

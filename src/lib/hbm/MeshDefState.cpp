@@ -60,14 +60,16 @@ namespace piper {
 
 		void MeshDefINDEX::setNode(FEModel* mesh, vector<Node*>& vnode) {
 			vector< Id> vnid;
-			int count=1;
+            int count=mesh->m_nodes.size()>0?1:0;
 			Id maxnid=mesh->m_nodes.getMaxId();
+            Id oldId=0;
 			for (vector<Node*>::iterator it=vnode.begin(); it!=vnode.end(); ++it) {
+                oldId=(*it)->getId();
 				(*it)->setId( maxnid+count);
 				//Node n( maxnid+count);
 				//n.setCoord( it->get());
 				mesh->m_nodes.setEntity( (*it));
-				mesh->m_map_restorenid.insert( pair< Id, Id>( maxnid+count, (*it)->getId() ));
+				mesh->m_map_restorenid.insert( pair< Id, Id>( maxnid+count, oldId ));
 				count++;
 			}
 		}

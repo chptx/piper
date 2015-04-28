@@ -38,6 +38,8 @@ public :
 
     void setControlPoints(std::vector<Nodecoord> const& piperSrcCtrlPt, std::vector<Nodecoord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight=std::vector<double>());
 
+    void setControlPoints(piper::hbm::FEModel const& model, piper::hbm::SId const& piperSrcCtrlPt, piper::hbm::SId const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight=std::vector<double>());
+    
     void setControlPointsWeight(std::vector<double> const& piperCtrlPtWeight);
 
     void compute(bool autoRemoveCtrlPtDuplication=false, double minDuplicationDist=0.0);
