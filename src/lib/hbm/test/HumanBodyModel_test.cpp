@@ -55,7 +55,7 @@ TEST(new_model_parse, HumanBodyModel_test) {
 	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").groupElement3D.size());
 	EXPECT_EQ(0, hbm.metadata().entity("Entity_4_Auto").groupNode.size());
 	EXPECT_EQ(0, hbm.metadata().entity("Entity_2").groupElement1D.size());
-	EXPECT_EQ(1, hbm.metadata().entity("Entity_2").groupElement2D.size());
+	EXPECT_EQ(2, hbm.metadata().entity("Entity_2").groupElement2D.size());
 	EXPECT_EQ(0, hbm.metadata().entity("Entity_2").groupElement3D.size());
 	EXPECT_EQ(0, hbm.metadata().entity("Entity_2").groupNode.size());
 	//landmarks

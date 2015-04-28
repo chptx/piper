@@ -1671,75 +1671,84 @@ namespace piper {
 							throw std::runtime_error(str.str().c_str());
 						}
 						Id id = GroupGroups::getIdfromIdFormat( *it) ;
-							if (femodel->idExist<GroupElements1D>( id)) {
-								if (name!="Auto") {
-									newentity.setName( name);
-									newentity.groupElement1D.insert(id);
-									metadata.addEntity( newentity);
-								}
-								else {
-									newentity.setName( femodel->get<GroupElements1D>( id)->getName());
-									newentity.groupElement1D.insert( id);
-									metadata.addEntity( newentity);
-								}
+						if (femodel->idExist<GroupElements1D>( id)) {
+							if (name!="Auto") {
+								newentity.setName( name);
+								newentity.groupElement1D.insert(id);
+								//metadata.addEntity( newentity);
 							}
-							else if (femodel->idExist<GroupElements2D>( id)) {
-								if (name!="Auto") {
-									newentity.setName( name);
-									newentity.groupElement2D.insert(id);
-									metadata.addEntity( newentity);
-								}
-								else {
-									newentity.setName( femodel->get<GroupElements2D>( id)->getName());
-									newentity.groupElement2D.insert( id);
-									metadata.addEntity( newentity);
-								}
+							else {
+								newentity.setName( femodel->get<GroupElements1D>( id)->getName());
+								newentity.groupElement1D.insert( id);
+								//metadata.addEntity( newentity);
 							}
-							else if (femodel->idExist<GroupElements3D>( id)) {
-								if (name!="Auto") {
-									newentity.setName( name);
-									newentity.groupElement3D.insert(id);
-									metadata.addEntity( newentity);
-								}
-								else {
-									newentity.setName( femodel->get<GroupElements3D>( id)->getName());
-									newentity.groupElement3D.insert( id);
-									metadata.addEntity( newentity);
-								}
+						}
+						else if (femodel->idExist<GroupElements2D>( id)) {
+							if (name!="Auto") {
+								newentity.setName( name);
+								newentity.groupElement2D.insert(id);
+								//metadata.addEntity( newentity);
 							}
-							else if (femodel->idExist<GroupGroups>( id)) {
-								if (name!="Auto") {
-									newentity.setName( name);
-									set<Id> vgid=femodel->get<GroupGroups>( id)->get();
-									for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
-										if (femodel->idExist<GroupNode>( *itg))
-											newentity.groupNode.insert( *itg);
-										else if (femodel->idExist<GroupElements1D>(*itg))
-											newentity.groupElement1D.insert( *itg);
-										else if (femodel->idExist<GroupElements2D>( *itg))
-											newentity.groupElement2D.insert( *itg);
-										else if (femodel->idExist<GroupElements3D>( *itg))
-											newentity.groupElement3D.insert( *itg);
-									}
-									metadata.addEntity( newentity);
-								}
-								else {
-									newentity.setName( femodel->get<GroupGroups>( id)->getName());
-									set<Id> vgid=femodel->get<GroupGroups>( id)->get();
-									for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
-										if (femodel->idExist<GroupNode>( *itg))
-											newentity.groupNode.insert( *itg);
-										else if (femodel->idExist<GroupElements1D>(*itg))
-											newentity.groupElement1D.insert( *itg);
-										else if (femodel->idExist<GroupElements2D>( *itg))
-											newentity.groupElement2D.insert( *itg);
-										else if (femodel->idExist<GroupElements3D>( *itg))
-											newentity.groupElement3D.insert( *itg);
-									}
-									metadata.addEntity( newentity);
-								}
+							else {
+								newentity.setName( femodel->get<GroupElements2D>( id)->getName());
+								newentity.groupElement2D.insert( id);
+								//metadata.addEntity( newentity);
 							}
+						}
+						else if (femodel->idExist<GroupElements3D>( id)) {
+							if (name!="Auto") {
+								newentity.setName( name);
+								newentity.groupElement3D.insert(id);
+								//metadata.addEntity( newentity);
+							}
+							else {
+								newentity.setName( femodel->get<GroupElements3D>( id)->getName());
+								newentity.groupElement3D.insert( id);
+								//metadata.addEntity( newentity);
+							}
+						}
+						else if (femodel->idExist<GroupGroups>( id)) {
+							if (name!="Auto") {
+								newentity.setName( name);
+								set<Id> vgid=femodel->get<GroupGroups>( id)->get();
+								for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
+									if (femodel->idExist<GroupNode>( *itg))
+										newentity.groupNode.insert( *itg);
+									else if (femodel->idExist<GroupElements1D>(*itg))
+										newentity.groupElement1D.insert( *itg);
+									else if (femodel->idExist<GroupElements2D>( *itg))
+										newentity.groupElement2D.insert( *itg);
+									else if (femodel->idExist<GroupElements3D>( *itg))
+										newentity.groupElement3D.insert( *itg);
+								}
+								//metadata.addEntity( newentity);
+							}
+							else {
+								newentity.setName( femodel->get<GroupGroups>( id)->getName());
+								set<Id> vgid=femodel->get<GroupGroups>( id)->get();
+								for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
+									if (femodel->idExist<GroupNode>( *itg))
+										newentity.groupNode.insert( *itg);
+									else if (femodel->idExist<GroupElements1D>(*itg))
+										newentity.groupElement1D.insert( *itg);
+									else if (femodel->idExist<GroupElements2D>( *itg))
+										newentity.groupElement2D.insert( *itg);
+									else if (femodel->idExist<GroupElements3D>( *itg))
+										newentity.groupElement3D.insert( *itg);
+								}
+								//metadata.addEntity( newentity);
+							}
+						}
+						if (name=="Auto") {
+							metadata.addEntity( newentity);
+							newentity.groupNode.clear();
+							newentity.groupElement1D.clear();
+							newentity.groupElement2D.clear();
+							newentity.groupElement3D.clear();
+						}
 					}
+					if (name!="Auto")
+						metadata.addEntity( newentity);
 				}
 			}
 
@@ -1818,9 +1827,9 @@ namespace piper {
 				entityA = element->FirstChildElement("entity_1")->GetText();
 				entityB = element->FirstChildElement("entity_2")->GetText();
 				element = element->FirstChildElement("jointDefinition");
-				if (element->FirstChildElement("KJoint")) {
+				if (element->FirstChildElement("setKJoint")) {
 					hasKJointid=true;
-					idf_KJoint = keywordParseXml( element->FirstChildElement("KJoint")->FirstChildElement("keyword"));
+					idf_KJoint = keywordParseXml( element->FirstChildElement("setKJoint")->FirstChildElement("keyword"));
 				}
 				if (element->FirstChildElement("setFrame")) {
 					hasFrameid=true;

@@ -16,7 +16,7 @@
         <name>Entity_2</name>
         <groupNode/>
         <groupElement1D/>
-        <groupElement2D>14 </groupElement2D>
+        <groupElement2D>14 15 </groupElement2D>
         <groupElement3D/>
         <groupGroup/>
     </entity>
@@ -31,9 +31,9 @@
     <entity>
         <name>Entity_5_Auto</name>
         <groupNode/>
-        <groupElement1D>3 </groupElement1D>
-        <groupElement2D>2 </groupElement2D>
-        <groupElement3D>0 1 </groupElement3D>
+        <groupElement1D/>
+        <groupElement2D/>
+        <groupElement3D>0 </groupElement3D>
         <groupGroup/>
     </entity>
     <joint>

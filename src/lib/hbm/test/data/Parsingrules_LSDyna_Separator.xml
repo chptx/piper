@@ -60,22 +60,22 @@
 			<entity_1>Entity_1</entity_1>
 			<entity_2>Entity_2</entity_2>
 			<jointDefinition>
-				<KJoint>
+				<setKJoint>
 					<keyword kw="*CONSTRAINED_JOINT_SPHERICAL_ID">
 						<id>5200001</id>
 					</keyword>
-				</KJoint>
+				</setKJoint>
 			</jointDefinition>			
 		</joint>
 		<joint name="Joint_2">
 			<entity_1>Entity_1</entity_1>
 			<entity_2>Entity_5_Auto</entity_2>
 			<jointDefinition>
-				<KJoint>
+				<setKJoint>
 					<keyword kw="*CONSTRAINED_JOINT_REVOLUTE_ID">
 						<id>1512030</id>
 					</keyword>	
-				</KJoint>
+				</setKJoint>
 			</jointDefinition>			
 		</joint>
 		<joint name="Joint_3_generalized_spring">
