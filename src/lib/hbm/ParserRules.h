@@ -894,7 +894,7 @@ namespace piper {
 			class Association {
 
 			public:
-				enum TYPE {ENTITY, JOINT, LANDMARK};
+				enum TYPE {ENTITY, JOINT, LANDMARK, CONTROLPOINT};
 				Association(): m_auto(false) {}
 
 				void setAuto() {m_auto=true;}
@@ -933,6 +933,19 @@ namespace piper {
 				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
 			protected:
 				Landmark::LandmarkType m_typelandmark;
+
+			};
+
+            class AssociationControlPoint: public Association {
+			public:
+
+				AssociationControlPoint(){}
+				virtual void parseXml( tinyxml2::XMLElement* element);
+				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
+			protected:
+                std::string _ctrlPtRole;
+                hbm::Id _id;
+                //nugget ? TODO
 
 			};
 

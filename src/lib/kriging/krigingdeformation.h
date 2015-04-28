@@ -16,9 +16,9 @@ using namespace Eigen;
 
 class KrigingDeformation {
 public :
-    enum KernelType { euclidian } ;
-    enum SolverType { partialPivLU , fullPivLU, sparseLU } ;
-  //  enum MatrixType { dense, sparse } ;
+    enum class KernelType { euclidian } ;
+    enum class SolverType { partialPivLU , fullPivLU, sparseLU } ;
+  //  enum class MatrixType { dense, sparse } ;
 
 private:
     //TODOThomasD : selon la methode de mise a jour des noeuds, le mesh est ou pas un matrixXd ou un node de hbm
@@ -31,9 +31,9 @@ private:
     // SparseLU<SparseMatrix<double> > solverSparseLU;
     
     std::set<unsigned int> _identicalCtrlPtId;
-    //enum kernel
+    //enum class kernel
     int _nbCtrlPt, _nbDim, _nbHomogeneousDim;
-    enum InitState{ notInit,
+    enum class InitState{ notInit,
                     ctrlPtInit,
                     systemInit,
                     ctrlPtVerifInit,
@@ -42,7 +42,7 @@ private:
                     fillSystemInit,
                   } _initState;
 
-    enum SolverSystemState { notSolved,
+    enum class SolverSystemState { notSolved,
                              systemSolved,
                              systemCleared
     } _solverState;

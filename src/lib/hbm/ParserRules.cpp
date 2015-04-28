@@ -1806,6 +1806,56 @@ namespace piper {
 				}
 			}
 
+            void AssociationControlPoint::parseXml( tinyxml2::XMLElement* element) {
+                type = TYPE::CONTROLPOINT;
+                _id = std::atoi(element->Attribute("id"));
+				_ctrlPtRole = std::string(element->Attribute("role"));
+				
+				element = element->FirstChildElement("keyword");
+				while (element!=nullptr) {
+					kw=element->Attribute("kw");
+					if (element->FirstChildElement("id")) {
+						VId vid;
+						parseIds( vid, element->FirstChildElement("id"));
+						for (VId::const_iterator it=vid.begin(); it!=vid.end(); ++it) {
+							IdFormat idf(kw, *it);
+							entity_idf.push_back( idf);
+						}
+					}
+					if (element->FirstChildElement("name")) {
+						vector<string> vname;
+						parseNames( vname, element->FirstChildElement("name"));
+						for (vector<string>::const_iterator it=vname.begin(); it!=vname.end(); ++it) {
+							IdFormat idf(kw, *it);
+							entity_idf.push_back( idf);
+						}
+					}
+					element = element->NextSiblingElement("keyword");
+				}
+			//	if (name=="Auto")
+			//		setAuto();
+			}
+
+            void AssociationControlPoint::fillMetadata( Metadata& metadata, FEModel* femodel) {
+				if (entity_id.size()>0) {
+					// controlPoints are group of nodes
+					if (meshcomp!=ParserInfo::MESHCOMP::componentGNode) {
+						cerr<< "Invalid mesh componenent for controlPoints :" << name << ". controlPoints is a group of node" << endl;
+						return;
+					}
+				//	SId idgn;
+				//	for (set<Id>::const_iterator it=entity_id.begin(); it!=entity_id.end(); ++it)
+				//		idgn.insert( *it);
+
+                    InteractionControlPoint ctrlPt(entity_id);
+                    ctrlPt.reSetControlPtId(_id);
+                    ctrlPt.setControlPointRole(_ctrlPtRole.c_str());// name, m_typelandmark, idgn);
+                    ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
+                    metadata.addInteractionControlPoint( ctrlPt);
+		
+				}
+			}
+
 			void AssociationJoint::parseXml( tinyxml2::XMLElement* element) {
 				type = TYPE::JOINT;
 				name = element->Attribute("name");
@@ -1879,6 +1929,12 @@ namespace piper {
 						p->addAssociation( newass);
 					}
 					if (cur == "landmarks" ){ //asso for landmark entity
+						AssociationLandmarks* newass=new AssociationLandmarks();
+						newass->parseXml( element);
+						newass->setMeshComp(  p->getMeshComp( newass->kw));
+						p->addAssociation( newass);
+					}
+                    if (cur == "controlPoint" ){ //asso for controlpoint entity
 						AssociationLandmarks* newass=new AssociationLandmarks();
 						newass->parseXml( element);
 						newass->setMeshComp(  p->getMeshComp( newass->kw));

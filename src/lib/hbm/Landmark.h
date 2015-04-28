@@ -46,6 +46,8 @@ HBM_EXPORT   SId const& getContrPtId() const;
 HBM_EXPORT   void reSetControlPtId(Id id);
 
 HBM_EXPORT   void move3DPointsToFEModel(hbm::FEModel& femModel);
+HBM_EXPORT   void moveFEModelNodeSIdTo3DPoints(hbm::FEModel& femModel);
+HBM_EXPORT   void duplicateCtrlPtFromFEModel(hbm::FEModel& femModel);
 HBM_EXPORT   void clearCtrlPtFromFEModel(hbm::FEModel& femModel);
 
 private:
@@ -63,7 +65,7 @@ protected:
 
 class HBM_EXPORT Landmark : public GenericControlPoint {
 public :
-    enum LandmarkType { LANDMARK_NOTYPE=-1, LANDMARK_POINT, LANDMARK_SPHERE, LANDMARK_BARYCENTER };
+    enum class LandmarkType { LANDMARK_NOTYPE=-1, LANDMARK_POINT, LANDMARK_SPHERE, LANDMARK_BARYCENTER };
     Landmark();
 	Landmark(std::string const& name);
 	Landmark(std::string const& name, LandmarkType type, const SId& gnid);
@@ -86,8 +88,10 @@ private :
 
 class HBM_EXPORT InteractionControlPoint : public GenericControlPoint{
 public :
-    enum ControlPointRole { CONTROLPOINT_ROLENOTSET=-1, CONTROLPOINT_SOURCE, CONTROLPOINT_TARGET };
+    enum class ControlPointRole { CONTROLPOINT_ROLENOTSET=-1, CONTROLPOINT_SOURCE, CONTROLPOINT_TARGET };
     InteractionControlPoint();
+    InteractionControlPoint(const SId& ctrlPtNodeSId);
+    void setControlPointRole(const char* role);
     ControlPointRole getControlPointRole() const;
 
     std::vector<double> const& getWeight() const;
@@ -103,7 +107,6 @@ public :
 private :
     virtual void doParseXml(tinyxml2::XMLElement* element);
     virtual void doSerializeXml(tinyxml2::XMLElement* element) const;
-    void setControlPointRole(const char* role);
     bool getControlPointRoleString(std::string& iControlPointRole) const;
 
 public :

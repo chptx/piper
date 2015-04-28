@@ -169,8 +169,8 @@ void Kriging::loadCtrlPtSrc(QUrl filename){
     HumanBodyModel& hbmref=Context::instance().model();
     Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
     
-    InteractionControlPoint  * ctrlPtSrc;
-    InteractionControlPoint  * ctrlPtTarget;
+    InteractionControlPoint  * ctrlPtSrc=nullptr;
+    InteractionControlPoint  * ctrlPtTarget=nullptr;
     std::vector<double> const* ctrlPtWeight=nullptr;
     auto itFirstCtrlPt = ctrlPtCont.begin();
     auto itSecondCtrlPt = ctrlPtCont.begin();
@@ -265,6 +265,7 @@ void Kriging::loadCtrlPtSrc(QUrl filename){
         }
 
         ctrlPt.reSetControlPtId(id);
+        ctrlPtTarget->moveFEModelNodeSIdTo3DPoints(Context::instance().model().fem()); //hack to temporarily free potential ids used by ctrlptsrc and keep id list contiguous
         ctrlPtSrc->clearCtrlPtFromFEModel(Context::instance().model().fem());
         *ctrlPtSrc=ctrlPt;
         (*ctrlPtTarget).setControlPointRole(InteractionControlPoint::CONTROLPOINT_TARGET);
@@ -272,7 +273,8 @@ void Kriging::loadCtrlPtSrc(QUrl filename){
                 std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtTarget).getControlPt3dCont().size()<<std::endl;
 
     }
-
+    if(ctrlPtTarget!=nullptr && ctrlPtTarget->getControlPt3dCont().size()>0)
+        ctrlPtTarget->move3DPointsToFEModel(Context::instance().model().fem()); //reverting previous hack
     if(ctrlPtSrc!=nullptr)
         ctrlPtSrc->move3DPointsToFEModel(Context::instance().model().fem());
 
@@ -297,8 +299,8 @@ void  Kriging::loadCtrlPtDest(QUrl filename){
     HumanBodyModel& hbmref=Context::instance().model();
     Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
     
-    InteractionControlPoint  * ctrlPtSrc;
-    InteractionControlPoint  * ctrlPtTarget;
+    InteractionControlPoint  * ctrlPtSrc=nullptr;
+    InteractionControlPoint  * ctrlPtTarget=nullptr;
     std::vector<double> const* ctrlPtWeight=nullptr;
     auto itFirstCtrlPt = ctrlPtCont.begin();
     auto itSecondCtrlPt = ctrlPtCont.begin();
@@ -389,14 +391,19 @@ void  Kriging::loadCtrlPtDest(QUrl filename){
                 id=1;
         }
         ctrlPt.reSetControlPtId(id);
+        ctrlPtSrc->moveFEModelNodeSIdTo3DPoints(Context::instance().model().fem()); //hack to temporarily free potential ids used by ctrlptsrc and keep id list contiguous
         ctrlPtTarget->clearCtrlPtFromFEModel(Context::instance().model().fem());
         *ctrlPtTarget=ctrlPt;
         (*ctrlPtSrc).setControlPointRole(InteractionControlPoint::CONTROLPOINT_SOURCE);
                 std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtSrc).getControlPt3dCont().size()<<std::endl;
                 std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtTarget).getControlPt3dCont().size()<<std::endl;
     }
+
+    if(ctrlPtSrc!=nullptr && ctrlPtSrc->getControlPt3dCont().size()>0)
+        ctrlPtSrc->move3DPointsToFEModel(Context::instance().model().fem()); //reverting previous hack 
     if(ctrlPtTarget!=nullptr)
         ctrlPtTarget->move3DPointsToFEModel(Context::instance().model().fem());
+
 
     out << SUCCESS << "Loaded model and control points."<<endl;
     Context::log() << SUCCESS << QStringLiteral("loaded target control points.") << lendl;

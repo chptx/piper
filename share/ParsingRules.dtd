@@ -50,6 +50,12 @@
 		  type					(point|sphere)	#REQUIRED
 >
 
+<!ELEMENT controlPoint			(keyword*)>
+<!ATTLIST controlPoint
+		  id					CDATA			#REQUIRED
+		  role					(source|target)	#REQUIRED
+>
+
 <!ELEMENT joint					(entity_1,entity_2,jointDefinition)>
 <!ATTLIST joint
 		  name					CDATA			#REQUIRED

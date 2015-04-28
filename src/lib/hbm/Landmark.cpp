@@ -100,6 +100,24 @@ void GenericControlPoint::move3DPointsToFEModel(piper::hbm::FEModel& femodel){
     femodel.setMeshDef_NID();
 }
 
+void GenericControlPoint::moveFEModelNodeSIdTo3DPoints(piper::hbm::FEModel& femodel){
+    for(auto it=nodeSId.begin(); it!=nodeSId.end();++it){
+        //should require sthg like that :
+        // if(node.getIdFormat(*it).k.compare("NodeCreateforControlPoint")==0)
+        point3dCont.push_back(femodel.getNode(*it).get());
+        femodel.delNode(*it);
+    }
+    nodeSId.clear();
+}
+
+void GenericControlPoint::duplicateCtrlPtFromFEModel(piper::hbm::FEModel& femodel){
+    for(auto it=nodeSId.begin(); it!=nodeSId.end();++it){
+        point3dCont.push_back(femodel.getNode(*it).get());
+    }
+    nodeSId.clear();
+    move3DPointsToFEModel(femodel);
+}
+
 void GenericControlPoint::clearCtrlPtFromFEModel(piper::hbm::FEModel& femodel){
     for(auto it=nodeSId.begin(); it!=nodeSId.end();++it){
         //should require sthg like that :
@@ -154,16 +172,16 @@ Landmark::LandmarkType Landmark::getLandmarkType(){
 
 bool Landmark::getLandmarkTypeString(std::string& iLandmarkType) const{
     switch(_landmarkType){
-        case LANDMARK_POINT : {
+    case LandmarkType::LANDMARK_POINT : {
             iLandmarkType = "point";
             return true;}
-        case LANDMARK_SPHERE : {
+        case LandmarkType::LANDMARK_SPHERE : {
             iLandmarkType = "sphere";
             return true;}
-        case LANDMARK_BARYCENTER : {
+        case LandmarkType::LANDMARK_BARYCENTER : {
             iLandmarkType = "barycenter";
             return true;}
-        case LANDMARK_NOTYPE:
+        case LandmarkType::LANDMARK_NOTYPE:
         default :
             iLandmarkType="";
             return false;
@@ -172,25 +190,29 @@ bool Landmark::getLandmarkTypeString(std::string& iLandmarkType) const{
 
 void Landmark::setLandmarkType(const char* type){
     if(!type){
-        _landmarkType=LANDMARK_NOTYPE;
+        _landmarkType=LandmarkType::LANDMARK_NOTYPE;
         return;
     }
     std::string typeStr(type);
     std::transform(typeStr.begin(), typeStr.end(), typeStr.begin(), ::tolower);
     if(!typeStr.compare("point")){
-        _landmarkType=LANDMARK_POINT;
+        _landmarkType=LandmarkType::LANDMARK_POINT;
         return;}
     if(!typeStr.compare("sphere")){
-        _landmarkType=LANDMARK_SPHERE;
+        _landmarkType=LandmarkType::LANDMARK_SPHERE;
         return;}
     if(!typeStr.compare("barycenter")){
-        _landmarkType=LANDMARK_BARYCENTER;
+        _landmarkType=LandmarkType::LANDMARK_BARYCENTER;
         return;}
-    _landmarkType=LANDMARK_NOTYPE;
+    _landmarkType=LandmarkType::LANDMARK_NOTYPE;
 }
 
 
 InteractionControlPoint::InteractionControlPoint() {}
+
+InteractionControlPoint::InteractionControlPoint(SId const& ctrlPtSId){
+    nodeSId=ctrlPtSId;
+}
 
 void InteractionControlPoint::doParseXml(tinyxml2::XMLElement* element)
 {
@@ -229,13 +251,13 @@ std::string InteractionControlPoint::getControlPointRoleStr() const{
 
 bool InteractionControlPoint::getControlPointRoleString(std::string& iControlPointRole) const{
     switch(ctrlPtRole){
-        case CONTROLPOINT_SOURCE : {
+    case ControlPointRole::CONTROLPOINT_SOURCE : {
             iControlPointRole = "source";
             return true;}
-        case CONTROLPOINT_TARGET : {
+        case ControlPointRole::CONTROLPOINT_TARGET : {
             iControlPointRole = "target";
             return true;}
-        case CONTROLPOINT_ROLENOTSET:
+        case ControlPointRole::CONTROLPOINT_ROLENOTSET:
         default :
             iControlPointRole="";
             return false;
@@ -249,18 +271,18 @@ void InteractionControlPoint::setControlPointRole(ControlPointRole iControlPoint
 
 void InteractionControlPoint::setControlPointRole(const char* role){
     if(!role){
-        ctrlPtRole=CONTROLPOINT_ROLENOTSET;
+        ctrlPtRole=ControlPointRole::CONTROLPOINT_ROLENOTSET;
         return;
     }
     std::string roleString(role);
     std::transform(roleString.begin(), roleString.end(), roleString.begin(), ::tolower);
     if(!roleString.compare("source")){
-        ctrlPtRole=CONTROLPOINT_SOURCE;
+        ctrlPtRole=ControlPointRole::CONTROLPOINT_SOURCE;
         return;}
     if(!roleString.compare("target")){
-        ctrlPtRole=CONTROLPOINT_TARGET;
+        ctrlPtRole=ControlPointRole::CONTROLPOINT_TARGET;
         return;}
-    ctrlPtRole=CONTROLPOINT_ROLENOTSET;
+    ctrlPtRole=ControlPointRole::CONTROLPOINT_ROLENOTSET;
 }
 
 std::vector<double> const& InteractionControlPoint::getWeight() const{
