@@ -25,6 +25,14 @@
 		</elementOrdering>
 	</meshComponent>
 
+	<association>
+		<entity name="Auto">
+			<keyword kw="GROUP">
+				<name>'Entity_4_Auto' 'Entity_5_Auto'</name>
+			</keyword>
+		</entity>
+	</association>
+
 	<parameter name="Density">
 		<keyword kw="MATER">
 			<id>101</id>
@@ -42,6 +50,7 @@
 			<id>7000000</id>
 		</keyword>
 	</parameter>		
+	
 	
 	<rule keyword="PART">
 		<parseRule>	
