@@ -63,7 +63,7 @@ public :
 
 protected:
     JointType m_type;
-	// TX, TY, TZ, RX, RY, RZ
+    /// TX, TY, TZ, RX, RY, RZ
 	 std::array<bool,6> m_dof;
 };
 
