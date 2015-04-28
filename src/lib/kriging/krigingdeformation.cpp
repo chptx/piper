@@ -10,7 +10,7 @@
 
 
 KrigingDeformation::KrigingDeformation(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd> destCtrlPt)
-    :_srcCtrlPt(srcCtrlPt),_destCtrlPt(destCtrlPt),_initState(notInit),_solverState(notSolved),_kernelType(euclidian), _solverType(partialPivLU),
+    :_srcCtrlPt(srcCtrlPt),_destCtrlPt(destCtrlPt),_initState(InitState::notInit),_solverState(SolverSystemState::notSolved),_kernelType(KernelType::euclidian), _solverType(SolverType::partialPivLU),
     _systemMat(NULL),_solutionMat(NULL)
 {
     _ctrlPtWeightArray=std::make_shared<ArrayXd>(ArrayXd::Zero(_srcCtrlPt->rows()));
@@ -18,7 +18,7 @@ KrigingDeformation::KrigingDeformation(std::shared_ptr< MatrixXd > srcCtrlPt, st
 }
 
 KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, std::shared_ptr< ArrayXd > ctrlPtWeight)
-    :_srcCtrlPt(srcCtrlPt),_destCtrlPt(destCtrlPt),_ctrlPtWeightArray(ctrlPtWeight),_initState(notInit),_solverState(notSolved),_kernelType(euclidian), _solverType(partialPivLU),
+    :_srcCtrlPt(srcCtrlPt),_destCtrlPt(destCtrlPt),_ctrlPtWeightArray(ctrlPtWeight),_initState(InitState::notInit),_solverState(SolverSystemState::notSolved),_kernelType(KernelType::euclidian), _solverType(SolverType::partialPivLU),
     _systemMat(NULL),_solutionMat(NULL)
 {
         InitCtrlPt();
@@ -26,7 +26,7 @@ KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std
 
 bool KrigingDeformation::FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt)
 {
-    _initState=notInit ;
+    _initState=InitState::notInit ;
     _srcCtrlPt = srcCtrlPt ;
     _destCtrlPt = destCtrlPt ;
     
@@ -37,7 +37,7 @@ bool KrigingDeformation::FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCt
 
 bool KrigingDeformation::FillSystemMatrixDense(bool autoRemoveCtrlPtDuplicates, double minDuplicationDist)
 {
-    if(_initState < ctrlPtInit)
+    if(_initState < InitState::ctrlPtInit)
         return false;
     if(!InitSystem())
         return false;
@@ -53,9 +53,9 @@ bool KrigingDeformation::FillSystemMatrixDense(bool autoRemoveCtrlPtDuplicates, 
 
 bool KrigingDeformation::InitSystem()
 {
-    if(_initState < ctrlPtInit)
+    if(_initState < InitState::ctrlPtInit)
         return false;
-    if(_initState == ctrlPtInit){
+    if(_initState == InitState::ctrlPtInit){
         try{
             _systDestCtrlPt.resize(_nbCtrlPt+_nbHomogeneousDim,_nbDim); //TODOThomasD : voir si c'est vraiment une bonne option de faire une copie, ou si on ne devrait pas plutot resizer l'autre vecteur
         //    _systDestCtrlPt.setZero(_nbCtrlPt+_nbHomogeneousDim,_nbDim);
@@ -90,8 +90,8 @@ bool KrigingDeformation::InitSystem()
         }
         _systDestCtrlPt.topRows(_nbCtrlPt) = *_destCtrlPt;
         _systDestCtrlPt.bottomRows(_nbHomogeneousDim) = MatrixXd::Zero(_nbHomogeneousDim,_nbDim);
-        _initState = systemInit;
-        _solverState = notSolved;
+        _initState = InitState::systemInit;
+        _solverState = SolverSystemState::notSolved;
     }
     return true;
 }
@@ -102,24 +102,24 @@ bool KrigingDeformation::InitCtrlPt()
         _nbCtrlPt = _srcCtrlPt->rows();
         _nbDim = _srcCtrlPt->cols();
         _nbHomogeneousDim = _nbDim + 1;
-        _initState = ctrlPtInit;
-        _solverState = notSolved;
+        _initState = InitState::ctrlPtInit;
+        _solverState = SolverSystemState::notSolved;
         if(_ctrlPtWeightArray->size() != _nbCtrlPt)
             *_ctrlPtWeightArray = ArrayXd::Zero(_nbCtrlPt);
         return true;
         }
         else {
-            _initState = notInit;
+            _initState = InitState::notInit;
             return false;
         }
 }
 
 bool KrigingDeformation::verifyCtrlPtAreDistinct(double minDist){
     
-      if(_initState<systemInit)
+      if(_initState<InitState::systemInit)
         return false;
 
-      _initState=ctrlPtCleanedInit; //hack to compute euclidian dist matrix only once and use it both to check duplication and as correlation mat  
+      _initState=InitState::ctrlPtCleanedInit; //hack to compute euclidian dist matrix only once and use it both to check duplication and as correlation mat  
       if(!ComputeEuclidianDistCorrelationMatrix())
             return false;
       
@@ -151,18 +151,18 @@ bool KrigingDeformation::verifyCtrlPtAreDistinct(double minDist){
 	}
 #endif
 
-      if(_kernelType!=euclidian)
-        _initState=ctrlPtVerifInit;
+      if(_kernelType!=KernelType::euclidian)
+        _initState=InitState::ctrlPtVerifInit;
 
      return true;//_identicalCtrlPtId.empty();
 }
 
 bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplication){
-    if(_initState<ctrlPtVerifInit)
+    if(_initState<InitState::ctrlPtVerifInit)
         return false;
     if(_identicalCtrlPtId.empty()){
-         if(_kernelType!=euclidian)
-            _initState=ctrlPtCleanedInit;
+         if(_kernelType!=KernelType::euclidian)
+            _initState=InitState::ctrlPtCleanedInit;
         return true;
     }
 
@@ -182,7 +182,7 @@ bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplicat
          newCtrlPtSrc->resize(_nbCtrlPt-_identicalCtrlPtId.size(),_nbDim);
          newCtrlPtDest->resize(_nbCtrlPt-_identicalCtrlPtId.size(),_nbDim);
          newWeights->resize(_nbCtrlPt-_identicalCtrlPtId.size());
-          if(_kernelType==euclidian)
+          if(_kernelType==KernelType::euclidian)
             newSystemMat->resize(_nbCtrlPt-_identicalCtrlPtId.size()+_nbHomogeneousDim,_nbCtrlPt-_identicalCtrlPtId.size()+_nbHomogeneousDim);
     }
     catch(std::bad_alloc e)
@@ -200,7 +200,7 @@ bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplicat
             newCtrlPtSrc->middleRows(new_lastIt,nbElem).noalias() = _srcCtrlPt->middleRows(lastIt,nbElem);
             newCtrlPtDest->middleRows(new_lastIt,nbElem).noalias() = _destCtrlPt->middleRows(lastIt,nbElem);
             newWeights->middleRows(new_lastIt,nbElem) = _ctrlPtWeightArray->middleRows(lastIt,nbElem);
-            if(_kernelType==euclidian){
+            if(_kernelType==KernelType::euclidian){
                 newSystemMat->block(new_lastIt,new_lastIt,nbElem,nbElem).noalias() = _systemMat->block(lastIt,lastIt,nbElem,nbElem);
                 for(int i=0;i<lastItVec.size();i++){
                     newSystemMat->block(new_lastItVec[i], new_lastIt ,nbElemVec[i],nbElem).noalias() = _systemMat->block(lastItVec[i],lastIt,nbElemVec[i],nbElem);
@@ -221,7 +221,7 @@ bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplicat
         newCtrlPtSrc->bottomRows(_nbCtrlPt-lastIt).noalias()  =_srcCtrlPt->bottomRows(_nbCtrlPt-lastIt);
         newCtrlPtDest->bottomRows(_nbCtrlPt-lastIt).noalias()  = _destCtrlPt->bottomRows(_nbCtrlPt-lastIt);
         newWeights->bottomRows(_nbCtrlPt-lastIt) = _ctrlPtWeightArray->bottomRows(_nbCtrlPt-lastIt);
-        if(_kernelType==euclidian){
+        if(_kernelType==KernelType::euclidian){
             newSystemMat->bottomRightCorner(_nbCtrlPt-lastIt+_nbHomogeneousDim,_nbCtrlPt-lastIt+_nbHomogeneousDim).noalias() =_systemMat->bottomRightCorner(_nbCtrlPt-lastIt+_nbHomogeneousDim,_nbCtrlPt-lastIt+_nbHomogeneousDim);
              for(int i=0;i<lastItVec.size();i++){
                     newSystemMat->block(new_lastItVec[i], new_lastIt ,nbElemVec[i],_nbCtrlPt-lastIt+_nbHomogeneousDim).noalias()  = _systemMat->block(lastItVec[i],lastIt,nbElemVec[i],_nbCtrlPt-lastIt+_nbHomogeneousDim);
@@ -240,13 +240,13 @@ bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplicat
     _systDestCtrlPt.topRows(_nbCtrlPt) = *_destCtrlPt;
     _systDestCtrlPt.bottomRows(_nbHomogeneousDim) = MatrixXd::Zero(_nbHomogeneousDim,_nbDim);
 
-    if(_kernelType==euclidian)
+    if(_kernelType==KernelType::euclidian)
     {
          _systemMat->resize(_nbCtrlPt+_nbHomogeneousDim,_nbCtrlPt+_nbHomogeneousDim);
          _systemMat=newSystemMat;
     }  
  
-    if(_kernelType!=euclidian)
+    if(_kernelType!=KernelType::euclidian)
         _initState=InitState::ctrlPtCleanedInit;
     return true;
 }
@@ -256,7 +256,7 @@ bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplicat
 bool KrigingDeformation::ComputeCorrelationMatrix(){
     bool res=false;
     switch(_kernelType){
-        case euclidian : {
+    case KernelType::euclidian : {
                       res=ComputeEuclidianDistCorrelationMatrix();
                         break;}
     }
@@ -265,10 +265,10 @@ bool KrigingDeformation::ComputeCorrelationMatrix(){
 
     
 bool KrigingDeformation::ComputeEuclidianDistCorrelationMatrix(){ //TODOThomas : changer ce nom et extraire seulement le kernel de calcul de distance ? a voir si tous les calculs de distance rentrent dans le cadre d'un kernel s'appliquant sur les meme donnees
-    if(_initState<ctrlPtCleanedInit)
+    if(_initState<InitState::ctrlPtCleanedInit)
         return false;
 
-    if(_initState==ctrlPtCleanedInit){
+    if(_initState==InitState::ctrlPtCleanedInit){
         double dist;
         MatrixXd coordTemp(1,_nbDim); //Beware to use row vector
    /*     std::vector<double> distV;
@@ -308,35 +308,35 @@ bool KrigingDeformation::ComputeEuclidianDistCorrelationMatrix(){ //TODOThomas :
 	    }
         
         _systemMat->topLeftCorner(_nbCtrlPt,_nbCtrlPt).diagonal()=*_ctrlPtWeightArray; 
-       _initState=correlationInit;
+       _initState=InitState::correlationInit;
     }
     return true;
 }
 
 bool KrigingDeformation::FillSystemWithCtrlPt(){
-    if(_initState<correlationInit)
+    if(_initState<InitState::correlationInit)
         return false;
 
-    if(_initState == correlationInit){
+    if(_initState == InitState::correlationInit){
         _systemMat->topRightCorner(_nbCtrlPt,_nbHomogeneousDim)<<MatrixXd::Ones(_nbCtrlPt,1),(*_srcCtrlPt);
 	    _systemMat->bottomLeftCorner(_nbHomogeneousDim,_nbCtrlPt)<<MatrixXd::Ones(1,_nbCtrlPt),(*_srcCtrlPt).transpose();
 	    _systemMat->bottomRightCorner(_nbHomogeneousDim,_nbHomogeneousDim)<<MatrixXd::Zero(_nbHomogeneousDim,_nbHomogeneousDim);
-        _initState=fillSystemInit;
-        _solverState = notSolved;
+        _initState=InitState::fillSystemInit;
+        _solverState = SolverSystemState::notSolved;
     }
     return true;
 }
 
 bool KrigingDeformation::SolveSystemMatrixDense(){
-    if(_initState < fillSystemInit)
+    if(_initState < InitState::fillSystemInit)
         return false;
 
-    if(_initState == fillSystemInit){
+    if(_initState == InitState::fillSystemInit){
         switch(_solverType){
-            case partialPivLU : {
+        case SolverType::partialPivLU : {
                 *_solutionMat = _systemMat->partialPivLu().solve(_systDestCtrlPt);
                 break;}
-            case fullPivLU : {
+        case SolverType::fullPivLU : {
                 *_solutionMat = _systemMat->fullPivLu().solve(_systDestCtrlPt);
                 break;}
            default : {
@@ -344,7 +344,7 @@ bool KrigingDeformation::SolveSystemMatrixDense(){
                 break;}
 
         }
-        _solverState = systemSolved;
+        _solverState = SolverSystemState::systemSolved;
     }
 }
 
@@ -356,7 +356,7 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMes
 }
 
 bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMesh, std::shared_ptr< MatrixXd > destMesh, int srcOffset, int destOffset, int subsetSize){
-    if(_solverState < systemSolved)
+    if(_solverState < SolverSystemState::systemSolved)
         return false;
     if(srcMesh->cols() != destMesh->cols() || srcMesh->cols() != _nbDim)
         return false;
@@ -405,15 +405,15 @@ void KrigingDeformation::ClearSystemMatrix(){
     _systemMat->resize(0,0);
     if(_initState>=InitState::ctrlPtInit)
         _initState=InitState::ctrlPtInit;
-    if(_solverState == systemSolved)
-        _solverState=systemCleared;
+    if(_solverState == SolverSystemState::systemSolved)
+        _solverState=SolverSystemState::systemCleared;
 }
 
 
 void KrigingDeformation::SetKernelType(KernelType kernelType){
     _kernelType=kernelType;
-    if(_initState>=ctrlPtCleanedInit)
-        _initState=ctrlPtCleanedInit;
+    if(_initState>=InitState::ctrlPtCleanedInit)
+        _initState=InitState::ctrlPtCleanedInit;
 }
 
 KrigingDeformation::KernelType KrigingDeformation::GetKernelType(){
@@ -439,10 +439,10 @@ std::shared_ptr<const MatrixXd> KrigingDeformation::GetSolutionMatrix(){
 void KrigingDeformation::setCtrlPtWeight(std::shared_ptr<ArrayXd> ctrlPtWeight){
     _ctrlPtWeightArray=ctrlPtWeight;
 
-    if(_initState>=ctrlPtInit && _initState<InitState::ctrlPtVerifInit && _ctrlPtWeightArray->size()!=_nbCtrlPt)
+    if(_initState>=InitState::ctrlPtInit && _initState<InitState::ctrlPtVerifInit && _ctrlPtWeightArray->size()!=_nbCtrlPt)
         *_ctrlPtWeightArray = ArrayXd::Zero(_nbCtrlPt);
 
-    if(_initState>=ctrlPtCleanedInit && !_identicalCtrlPtId.empty() && ctrlPtWeight->size()!=_nbCtrlPt){
+    if(_initState>=InitState::ctrlPtCleanedInit && !_identicalCtrlPtId.empty() && ctrlPtWeight->size()!=_nbCtrlPt){
         ArrayXd* newWeights=new ArrayXd();
         newWeights->resize(_nbCtrlPt);
 
@@ -463,9 +463,9 @@ void KrigingDeformation::setCtrlPtWeight(std::shared_ptr<ArrayXd> ctrlPtWeight){
         _ctrlPtWeightArray.reset(newWeights);
     }
 
-    if(_initState>=correlationInit){
+    if(_initState>=InitState::correlationInit){
         _systemMat->topLeftCorner(_nbCtrlPt,_nbCtrlPt).diagonal()=*_ctrlPtWeightArray; 
-        _solverState=notSolved;
+        _solverState=SolverSystemState::notSolved;
     }
 }
 

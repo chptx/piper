@@ -14,14 +14,14 @@ TEST(testModelDataForKriging,Kriging_test){
     Metadata::InteractionControlPointCont ctrlPtCont = hbm_ptr->metadata().interactionControlPoints();
     int nbTarget=0, nbSrc=0;
     for (auto i = begin(ctrlPtCont); i != end(ctrlPtCont); ++i) { 
-        EXPECT_EQ(202,(*i).second.getPoint3dCont().size());
-        nbSrc+=(*i).second.getControlPointRole()==InteractionControlPoint::CONTROLPOINT_SOURCE?1:0;
-        nbTarget+=(*i).second.getControlPointRole()==InteractionControlPoint::CONTROLPOINT_TARGET?1:0;
+        EXPECT_EQ(202,(*i).second.getControlPt3dCont().size());
+        nbSrc+=(*i).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE?1:0;
+        nbTarget+=(*i).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET?1:0;
     }
     EXPECT_EQ(1,nbSrc); 
     EXPECT_EQ(1,nbTarget);
-    EXPECT_EQ(InteractionControlPoint::CONTROLPOINT_SOURCE,hbm_ptr->metadata().interactionControlPoints().at(0).getControlPointRole());
-    EXPECT_EQ(InteractionControlPoint::CONTROLPOINT_TARGET,hbm_ptr->metadata().interactionControlPoints().at(1).getControlPointRole());
+    EXPECT_EQ(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE,hbm_ptr->metadata().interactionControlPoints().at(0).getControlPointRole());
+    EXPECT_EQ(InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET,hbm_ptr->metadata().interactionControlPoints().at(1).getControlPointRole());
 }
 
 TEST(testKrigingRandomData,Kriging_test) {
@@ -32,14 +32,14 @@ TEST(testKrigingRandomData,Kriging_test) {
 
 TEST(solveKrigingSystem,Kriging_test){
     KrigingPiperInterface kriging;
-    kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoints().at(0).getPoint3dCont(),hbm_ptr->metadata().interactionControlPoints().at(1).getPoint3dCont());
+    kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoints().at(0).getControlPt3dCont(),hbm_ptr->metadata().interactionControlPoints().at(1).getControlPt3dCont());
     kriging.compute();
     EXPECT_GE(4e-14,kriging.getReprojectionRelativeError());
 }
 
 TEST(applyDeformationKrigingSystem,Kriging_test){
     KrigingPiperInterface kriging;
-    kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoints().at(0).getPoint3dCont(),hbm_ptr->metadata().interactionControlPoints().at(1).getPoint3dCont());
+    kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoints().at(0).getControlPt3dCont(),hbm_ptr->metadata().interactionControlPoints().at(1).getControlPt3dCont());
     kriging.compute();
     kriging.clearSystemMatrix();
     kriging.applyDeformation(hbm_ptr->fem().getNodes(),&hbm_ptr->fem().getNodes());
@@ -62,7 +62,7 @@ TEST(applyDeformationKrigingSystemWithDuplicatedCtrlPt,Kriging_test){
     HumanBodyModel hbm(modelFile);
  
     KrigingPiperInterface kriging;
-    kriging.setControlPoints(hbm.metadata().interactionControlPoints().at(0).getPoint3dCont(),hbm.metadata().interactionControlPoints().at(1).getPoint3dCont());
+    kriging.setControlPoints(hbm.metadata().interactionControlPoints().at(0).getControlPt3dCont(),hbm.metadata().interactionControlPoints().at(1).getControlPt3dCont());
     kriging.compute(true,1e-04);
     kriging.clearSystemMatrix();
     kriging.applyDeformation(hbm.fem().getNodes(),&hbm.fem().getNodes());
