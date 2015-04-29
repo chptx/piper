@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <set>
 #include <time.h>
+#include <ctype.h>
 
 #include <boost/filesystem.hpp>
 
