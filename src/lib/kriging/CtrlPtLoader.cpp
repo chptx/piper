@@ -4,6 +4,8 @@
 #include <iomanip>
 #include <sstream>
 
+namespace piper {
+namespace kriging {
 CtrlPtLoader::CtrlPtLoader(std::string &filename){
     _datavec.clear();
 
@@ -36,4 +38,7 @@ CtrlPtLoader::CtrlPtLoader(std::string &filename){
 
 std::vector<double>& CtrlPtLoader::getData(){
     return _datavec;
+}
+
+}
 }

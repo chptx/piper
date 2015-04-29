@@ -5,6 +5,9 @@
 #include <string>
 #include <vector>
 
+namespace piper {
+namespace kriging {
+
 class CtrlPtLoader {
 public:
     CtrlPtLoader(std::string &filename);
@@ -13,5 +16,8 @@ public:
 private:
         std::vector<double> _datavec;
 };
+
+}
+}
 
 #endif
