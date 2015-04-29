@@ -559,7 +559,7 @@ namespace piper {
 					p.defineKwList();
 
 					while (p.getnextkeyword()) {
-						cout << modelFilePath.filename() <<  p.curkw <<endl;
+						//cout << modelFilePath.filename() <<  p.curkw <<endl;
 						p.keywordrules[p.curkw]->eval( &p);
 					}
 
@@ -623,8 +623,6 @@ namespace piper {
 
 				getline( *(p.stream), p.curline);
 				while (p.copykeyword( )) {
-					if (p.curkw=="PART")
-						int a = 1 ;
 					p.keywordrules[p.curkw]->eval( &p);
 				}
 
