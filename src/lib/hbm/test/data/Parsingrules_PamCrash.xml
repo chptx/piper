@@ -2,7 +2,7 @@
 <!DOCTYPE format_description SYSTEM "ParsingRules.dtd">
 <format_description>
 	<formatInformation format="PamCrash">
-		<comment>#</comment>
+		<comment>$ #</comment>
 		<include>INCLU</include>
 	</formatInformation>
 
@@ -108,34 +108,44 @@
 
 
 	<rule keyword="NODE"> 
-		<parseRule>	
-			<curLine/>		
-			<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="NodeId"/></parse> 
-			<parse format="F" length="16" repeat="3" offset="16" separator="none"><variableAssign name="coord"/></parse>
-		</parseRule>
-		<nextLine/>
+		<doWhile>
+			<condition>
+				<find value="NODE"><curLine/></find>
+			</condition>
+			<body>
+				<parseRule>	
+					<curLine/>		
+					<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="NodeId"/></parse> 
+					<parse format="F" length="16" repeat="3" offset="16" separator="none"><variableAssign name="coord"/></parse>
+				</parseRule>
+				<nextLine/>
+			</body>
+		</doWhile>
 		<objectNode>
 			<setId><variable name="NodeId"/></setId>
 			<setCoord><variable name="coord"/></setCoord>
 		</objectNode>
 	</rule>
 
-
-
-
-
 	<rule keyword="SOLID"> 
-		<parseRule>	
-			<curLine/>		
-			<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
-			<parse format="UIpos" length="8" offset="16" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
-		</parseRule>
-		<nextLine/>
-		<parseRule>	
-			<curLine/>	
-			<parse format="UIpos" length="8" offset="16" repeat="8" separator="none"><variableAssign name="ElemDef"/></parse>
-		</parseRule>
-		<nextLine/>
+		<doWhile>
+			<condition>
+				<find value="SOLID"><curLine/></find>
+			</condition>
+			<body>
+				<parseRule>	
+					<curLine/>		
+					<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
+					<parse format="UIpos" length="8" offset="16" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+				</parseRule>
+				<nextLine/>
+				<parseRule>	
+					<curLine/>	
+					<parse format="UIpos" length="8" offset="16" repeat="8" separator="none"><variableAssign name="ElemDef"/></parse>
+				</parseRule>
+				<nextLine/>		
+			</body>
+		</doWhile>
 		<objectElement3D>
 			<setId><variable name="ElemId"/></setId>
 			<setElemDef><variable name="ElemDef"/></setElemDef>
@@ -147,13 +157,20 @@
 	</rule>
 
 	<rule keyword="SHELL"> 
-		<parseRule>	
-			<curLine/>		
-			<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
-			<parse format="UIpos" length="8" offset="16" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
-			<parse format="UIpos" length="8" offset="24" repeat="4" separator="none"><variableAssign name="ElemDef"/></parse>
-		</parseRule>
-		<nextLine/>
+		<doWhile>
+			<condition>
+				<find value="SHELL"><curLine/></find>
+			</condition>
+			<body>
+				<parseRule>	
+					<curLine/>		
+					<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
+					<parse format="UIpos" length="8" offset="16" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+					<parse format="UIpos" length="8" offset="24" repeat="4" separator="none"><variableAssign name="ElemDef"/></parse>
+				</parseRule>
+				<nextLine/>
+			</body>
+		</doWhile>
 		<objectElement2D>
 			<setId><variable name="ElemId"/></setId>
 			<setElemDef><variable name="ElemDef"/></setElemDef>
@@ -165,13 +182,20 @@
 	</rule>
 
 	<rule keyword="BEAM"> 
-		<parseRule>	
-			<curLine/>		
-			<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
-			<parse format="UIpos" length="8" offset="16" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
-			<parse format="UIpos" length="8" offset="24" repeat="2" separator="none"><variableAssign name="ElemDef"/></parse>
-		</parseRule>
-		<nextLine/>
+		<doWhile>
+			<condition>
+				<find value="BEAM"><curLine/></find>
+			</condition>
+			<body>
+				<parseRule>	
+					<curLine/>		
+					<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
+					<parse format="UIpos" length="8" offset="16" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+					<parse format="UIpos" length="8" offset="24" repeat="2" separator="none"><variableAssign name="ElemDef"/></parse>
+				</parseRule>
+				<nextLine/>
+			</body>
+		</doWhile>
 		<objectElement1D>
 			<setId><variable name="ElemId"/></setId>
 			<setElemDef><variable name="ElemDef"/></setElemDef>
@@ -184,13 +208,20 @@
 
 
 	<rule keyword="SPRING"> 
-		<parseRule>	
-			<curLine/>		
-			<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
-			<parse format="UIpos" length="8" offset="16" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
-			<parse format="UIpos" length="8" offset="24" repeat="2" separator="none"><variableAssign name="ElemDef"/></parse>
-		</parseRule>
-		<nextLine/>
+		<doWhile>
+			<condition>
+				<find value="SPRING"><curLine/></find>
+			</condition>
+			<body>
+				<parseRule>	
+					<curLine/>		
+					<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
+					<parse format="UIpos" length="8" offset="16" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+					<parse format="UIpos" length="8" offset="24" repeat="2" separator="none"><variableAssign name="ElemDef"/></parse>
+				</parseRule>
+				<nextLine/>
+			</body>
+		</doWhile>
 		<objectElement1D>
 			<setId><variable name="ElemId"/></setId>
 			<setElemDef><variable name="ElemDef"/></setElemDef>
@@ -200,7 +231,6 @@
 			<addInGroup><variable name="ElemId"/></addInGroup>		
 		</objectGroup> 		
 	</rule>
-
 
 	<rule keyword="GROUP"> 
 		<parseRule>	
@@ -229,7 +259,7 @@
 					<body>
 						<doIf>
 							<condition>
-								<find value=":"><variable name="CurContent"/></find>
+								<find value=":" pos="any"><variable name="CurContent"/></find>
 							</condition>
 							<body>
 								<parseRule>
@@ -246,7 +276,7 @@
 						</doIf>
 						<doIf>
 							<condition>
-								<notfind value=":"><variable name="CurContent"/></notfind>
+								<notfind value=":" pos="any"><variable name="CurContent"/></notfind>
 							</condition>
 							<body>
 								<parseRule>
@@ -461,28 +491,39 @@
 	<rule keyword="MATER">
 		<parseRule>
 			<curLine/>
-			<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="PropId"/></parse>
-			<parse format="F" length="16" offset="24" repeat="1" separator="none"><variableAssign name="Rho"/></parse>
+			<parse format="C" length="8" offset="16" repeat="1" separator="none"><variableAssign name="MatType"/></parse>
 		</parseRule>
+		<doIf>
+			<condition>
+				<equal value="1"><variable name="MatType"/></equal> 
+			</condition>
+			<body>
+				<parseRule>
+					<curLine/>
+					<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="PropId"/></parse>
+					<parse format="F" length="16" offset="24" repeat="1" separator="none"><variableAssign name="Rho"/></parse>
+				</parseRule>
+				<nextLine/>
+				<nextLine/>
+				<nextLine/>
+				<parseRule>
+					<curLine/>
+					<parse format="F" length="10" offset="0" repeat="1" separator="none"><variableAssign name="E"/></parse>
+				</parseRule>
+				<objectParameter>
+					<setId><variable name="PropId"/></setId>
+					<setValue>
+						<type>ModuleG</type>
+						<value><variable name="E"/></value>
+					</setValue>
+					<setValue>
+						<type>Density</type>
+						<value><variable name="Rho"/></value>
+					</setValue>		
+				</objectParameter>			
+			</body>		
+		</doIf>
 		<nextLine/>
-		<nextLine/>
-		<nextLine/>
-		<parseRule>
-			<curLine/>
-			<parse format="F" length="10" offset="0" repeat="1" separator="none"><variableAssign name="E"/></parse>
-		</parseRule>
-		<nextLine/>
-		<objectParameter>
-			<setId><variable name="PropId"/></setId>
-			<setValue>
-				<type>ModuleG</type>
-				<value><variable name="E"/></value>
-			</setValue>
-			<setValue>
-				<type>Density</type>
-				<value><variable name="Rho"/></value>
-			</setValue>		
-		</objectParameter>
 	</rule>
 	
 </format_description>

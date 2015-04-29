@@ -183,10 +183,13 @@
 <!ELEMENT notfind		(curLine|variable)>
 <!ATTLIST notfind
 		  value			CDATA		#REQUIRED
+		  pos			CDATA		#IMPLIED
 >
+
 <!ELEMENT find			(curLine|variable)>
 <!ATTLIST find
 		  value			CDATA		#REQUIRED
+		  pos			CDATA		#IMPLIED
 >
 <!ELEMENT equal			(curLine|variable)>
 <!ATTLIST equal

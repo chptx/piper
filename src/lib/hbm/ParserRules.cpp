@@ -264,30 +264,64 @@ namespace piper {
 				return p->condstatus;
 			}
 
+			notfind::notfind(): pos("start") {
+				Condition();
+			}
+
 			void notfind::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 				m_val = element->Attribute("value");
+				if (element->Attribute("pos"))
+					pos= element->Attribute("pos");
 				Term::parseXml( element, p);
 			}
 
 			void notfind::eval( ParserInfo* p) {
 				Term::eval( p);
-				if (p->strtoparse.find(m_val) == string::npos)
-					p->condstatus = true;
-				else
-					p->condstatus = false;
+				if (pos=="start") {
+					std::string strtoeval( p->strtoparse);
+					strtoeval.erase(remove_if(strtoeval.begin(), strtoeval.end(), isspace), strtoeval.end());
+					if (strtoeval.substr( 0,m_val.size()) != m_val)
+						p->condstatus = true;
+					else
+						p->condstatus = false;
+				}
+				else if (pos=="any") {
+					if (p->strtoparse.find( m_val) == string::npos)
+						p->condstatus = true;
+					else
+						p->condstatus = false;
+				}
 			}
 
 			void find::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 				m_val = element->Attribute("value");
+				if (element->Attribute("pos"))
+					pos= element->Attribute("pos");
 				Term::parseXml( element, p);
 			}
 
+			find::find(): pos("start") {
+				Condition();
+			}
+
 			void find::eval( ParserInfo* p) {
+				if (p->curkw=="GROUP")
+					int a=1;
 				Term::eval( p);
-				if (p->strtoparse.find(m_val) != string::npos)
-					p->condstatus = true;
-				else
-					p->condstatus = false;
+				if (pos=="start") {
+					std::string strtoeval( p->strtoparse);
+					strtoeval.erase(remove_if(strtoeval.begin(), strtoeval.end(), isspace), strtoeval.end());
+					if (strtoeval.substr( 0,m_val.size()) != m_val)
+						p->condstatus = false;
+					else
+						p->condstatus = true;
+				}
+				else if (pos=="any") {
+					if (p->strtoparse.find( m_val) == string::npos)
+						p->condstatus = false;
+					else
+						p->condstatus = true;
+				}
 			}
 
 
@@ -525,6 +559,7 @@ namespace piper {
 					p.defineKwList();
 
 					while (p.getnextkeyword()) {
+						cout << modelFilePath.filename() <<  p.curkw <<endl;
 						p.keywordrules[p.curkw]->eval( &p);
 					}
 
@@ -577,13 +612,13 @@ namespace piper {
 				// add msg
 				if (msg.size() > 0) {
 					for (vector<string>::const_iterator it=msg.begin(); it!=msg.end(); ++it)
-						*(p.outstream) << p.myFormatinfo.commcar << " " << *it << endl;
+						*(p.outstream) << p.myFormatinfo.commcar[0] << " " << *it << endl;
 					// add local time
 					time_t rawtime;
 					struct tm * timeinfo;
 					time (&rawtime);
 					timeinfo = localtime (&rawtime);
-					*(p.outstream) << p.myFormatinfo.commcar << " " << asctime(timeinfo) << endl;
+					*(p.outstream) << p.myFormatinfo.commcar[0] << " " << asctime(timeinfo) << endl;
 				}
 
 				getline( *(p.stream), p.curline);
@@ -640,10 +675,11 @@ namespace piper {
 				else if (action==ActionType::UPDATE) {
 
 					while (getline (*stream,curline)) {
-						if (curline.compare(0,1,myFormatinfo.commcar,0,myFormatinfo.commcar.length()) == 0) {
-							curline.erase(curline.find_last_not_of(" \r\t")+1);
-							curline.clear();
-						}
+						if (isComment(curline, myFormatinfo.commcar))
+							//if (curline.compare(0,1,myFormatinfo.commcar,0,myFormatinfo.commcar.length()) == 0) {
+								//	curline.erase(curline.find_last_not_of(" \r\t")+1);
+									curline.clear();
+						//}
 						else  {
 							return;
 						}
@@ -677,9 +713,8 @@ namespace piper {
 				keywordcont::const_iterator itk;
 				map<size_t, string> score;
 				for (itk=keywordlist.begin(); itk!=keywordlist.end(); ++itk) {
-					string curkw = *itk;
-					if ( testline.find( curkw) == 0 ) {
-						score[curkw.length()]=*itk;
+					if ( testline.find( *itk) == 0 ) {
+						score[itk->length()]=*itk;
 					}
 				}
 				if (score.size()>0) {
@@ -793,7 +828,7 @@ namespace piper {
 
 
 			void comment::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
-				p->myFormatinfo.commcar=element->GetText();
+				parseNames(p->myFormatinfo.commcar, element);
 				Term::parseXml( element,p);
 			}
 
@@ -805,6 +840,9 @@ namespace piper {
 
 			void separator::parseXml( tinyxml2::XMLElement* element, ParserInfo* p) {
 				p->myFormatinfo.separator=element->GetText();
+				if (p->myFormatinfo.separator=="ws") {
+					p->myFormatinfo.separator =' ';
+				}
 				Term::parseXml( element, p);
 			}
 
@@ -992,8 +1030,12 @@ namespace piper {
 				param.m_length = element->IntAttribute("length");
 				param.m_offset = element->IntAttribute("offset");
 				param.m_repeat = element->IntAttribute("repeat");
-				if (element->Attribute("separator"))
+				if (element->Attribute("separator")) {
 					param.m_sep = element->Attribute("separator");
+					if (param.m_sep=="ws") {
+						param.m_sep =' ';
+					}
+				}
 				else
 					param.m_sep="none";				
 				if (element->Attribute("offsetrepeat"))
@@ -1005,26 +1047,18 @@ namespace piper {
 						param.m_offrepeat=1;
 				}
 				m_var = element->FirstChildElement("variableAssign")-> Attribute("name");
+				//
+				if ((param.m_sep =="none") && (p->myFormatinfo.separator != "none"))
+					param.m_sep = p->myFormatinfo.separator;
 			}
 
 
 			void parse::eval(  ParserInfo* p) {
 				// parse action
-				string sep="none";
-				if (param.m_sep !="none")
-					sep = param.m_sep;
-				else {
-					if (p->myFormatinfo.separator != "none")
-						sep = p->myFormatinfo.separator;
-					else if (param.m_length==0)
-						cerr << " Definition of separator is required to parse keyword :" << p->curkw << "  !" << endl;
-				}
-				if (sep=="ws") {
+				if (param.m_sep==" ") {
 					// replace tabulation by white space in cur string to parse
 					replace( p->strtoparse.begin(), p->strtoparse.end(), '\t', ' ');
-					sep =' ';
 				}
-				ParseParam curparam( param.m_offset, param.m_length, sep, param.m_repeat, param.m_offrepeat);
 				stringstream ss(p->strtoparse);
 
 				if (p->actionType == ActionType::UPDATE) {
@@ -1034,7 +1068,7 @@ namespace piper {
 				try {
 					if (m_type==Type::UIpos) {
 						Var<unsigned int>* curvar = new Var<unsigned int>( VarBase::TypeVar::UI);
-						catchValue(ss, curvar, curparam, m_var);
+						catchValue(ss, curvar, param, m_var);
 						//keep only value > 0
 						Var<unsigned int>* curvarok = new Var<unsigned int>(VarBase::TypeVar::UI);
 						for(size_t n=0; n<curvar->size(); n++) {
@@ -1043,25 +1077,25 @@ namespace piper {
 							}
 						}
 						delete curvar;
-						curvarok->setParam( curparam);
+						curvarok->setParam( param);
 						p->localvar.setVar( m_var, curvarok);
 					}
 					else if (m_type==Type::UI) {
 						Var<unsigned int>* curvar = new Var<unsigned int>(VarBase::TypeVar::UI);
-						catchValue(ss, curvar, curparam, m_var);
-						curvar->setParam( curparam);
+						catchValue(ss, curvar, param, m_var);
+						curvar->setParam( param);
 						p->localvar.setVar( m_var, curvar);
 					}
 					else if (m_type==Type::F) {
 						Var<double>* curvar = new Var<double>(VarBase::TypeVar::F);
-						catchValue(ss, curvar, curparam, m_var);
-						curvar->setParam( curparam);
+						catchValue(ss, curvar, param, m_var);
+						curvar->setParam( param);
 						p->localvar.setVar( m_var, curvar);
 					}
 					else if (m_type==Type::C) {
 						Var<string>* curvar = new Var<string>(VarBase::TypeVar::C);
-						catchValue(ss, curvar, curparam, m_var);
-						curvar->setParam( curparam);
+						catchValue(ss, curvar, param, m_var);
+						curvar->setParam( param);
 						p->localvar.setVar( m_var, curvar);
 					}		
 				}
@@ -1182,7 +1216,6 @@ namespace piper {
 					p->curobjmethod.input_type = m_inputType;
 					applyObjectMethod( p);
 				}
-				p->curobjmethod.clear();
 				p->sourceId.clear();
 			}
 
@@ -1764,7 +1797,10 @@ namespace piper {
 				else if (typelandmark=="sphere") 
 					m_typelandmark = Landmark::LandmarkType::LANDMARK_SPHERE;
 				else {
-					cerr<< "Invalid type for landmark :" << name << "." << endl;
+					stringstream str;
+					str << "[FAILED] For landmarks: " << name << endl;
+					str << "Invalid type for landmark :" << name << "." << endl;
+					throw std::runtime_error(str.str().c_str());
 					return;
 				}
 				element = element->FirstChildElement("keyword");

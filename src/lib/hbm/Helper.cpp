@@ -86,40 +86,29 @@ namespace piper {
 
 		bool getline_skipcomments(ifstream &file, string &line, vector<string>& comment, unsigned int& count) {
 			if (comment.size()==0)
-				return getline_skipcomments( file, line, comment[0], count);
+				return getline (file,line);
 			else {
-				bool ret=false;
-				bool spy=false;
 				while (getline (file,line)) {
 					count++;
-					spy=true;
-					for (vector<string>::const_iterator it=comment.begin(); it!=comment.end(); ++it) {
-						if(line.find(*it) != 0)
-							spy=false;
-					}
-					if (spy) {
+					if (!isComment( line, comment)) {
 						line.erase(line.find_last_not_of(" \r\t")+1);
-						ret=true;
-						return ret;
+						return true;
 					}
 				}
-				return ret;
+				return false;
 			}
 		}
 
 		bool getline_skipcomments(ifstream &file, string &line, string& comment, unsigned int& count)
 		{
-			bool ret=false;
 			while (getline (file,line)) {
 				count++;
-				//if (line.compare(0,1,comment,0,comment.length()) != 0) {
-				if (line.find(comment) != 0) {
+				if (!isComment(line, comment)) {
 					line.erase(line.find_last_not_of(" \r\t")+1);
-					ret=true;
-					return ret;
+					return true;
 				}
 			}
-			return ret;
+			return false;
 		}
 
 		void copyline(ofstream &outfile, string &line)
@@ -150,13 +139,16 @@ namespace piper {
 			}
 		}
 
-		bool isComment( std::string &line, std::string& comment) {
-			if (line.compare(0,1,comment,0,comment.length()) == 0)
-				return true;
-			else
-				return false;
+		bool isComment( const std::string &line, const std::string& comment) {
+			return (line.compare(0,1,comment,0,comment.length()) == 0);
 		}
-
-
+		
+		bool isComment( const string &line, const vector<string>& comment) {
+			for (vector<string>::const_iterator it=comment.begin(); it!=comment.end(); ++it) {
+				if (isComment(line, *it))
+					return true;
+			}
+			return false;
+		}
 	}
 }

@@ -147,21 +147,20 @@ namespace piper {
 				std::vector<std::vector<VarBase*>> locvar = methodinfo.getInput( localvar);
 				std::vector<VarBase*> loc=locvar[0];
 				std::string srcekw;
-				if (locvar.size() == 1) {
-					srcekw = kw;
-				}
-				else {
-					std::vector<VarBase*> loc=locvar[1];
-					srcekw = loc[0]->get<std::string>(0);
-				}				
+				//if (locvar.size() == 1) {
+				//	srcekw = kw;
+				//}
+				//else {
+				//	std::vector<VarBase*> loc=locvar[1];
+				//	srcekw = loc[0]->get<std::string>(0);
+				//}				
 				std::vector<Id> vidpiper;
 				T* curobj=nullptr;
 
 				for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
-					Id id;
 					std::vector<IdVendor> idv;
 					(*itv)->convertIdVendor( idv);
-					id = T::getIdfromIdFormat( IdFormat(srcekw, idv[0])) ;
+					Id id = T::getIdfromIdFormat( IdFormat(kw, idv[0])) ;
 					if (!femodel->idExist<T>( id)) {								
 						curobj=new T( );
 						curobj->setId( id);

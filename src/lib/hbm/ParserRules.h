@@ -56,7 +56,7 @@ namespace piper {
 				virtual void convertIdVendor( std::vector<IdVendor>& idv) const=0;
 				TypeVar getType() const {return m_type;};
 				ParseParam getParam() const {return m_param;};
-				void setParam( const ParseParam param) { m_param=param;};
+				void setParam( const ParseParam& param) { m_param=param;};
 			protected:
 				TypeVar m_type;
 				ParseParam m_param;
@@ -136,9 +136,9 @@ namespace piper {
 
 
 			struct formatinfo {
-				formatinfo() : format("undefined"), commcar("none"), inckw("none"), separator("none") {}
+				formatinfo() : format("undefined"), inckw("none"), separator("none") {}
 				std::string format;
-				std::string commcar;
+				std::vector<std::string> commcar;
 				std::string inckw;
 				std::string separator;
 			};
@@ -180,20 +180,24 @@ namespace piper {
 
 			class notfind: public Condition {
 			public:
+				notfind();
 				void eval( ParserInfo* p);
 				Term* Clone() const {return new notfind(*this);};
 				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 			private:
 				std::string m_val;
+				std::string pos;
 			};
 
 			class find: public Condition {
 			public:
+				find();
 				void eval( ParserInfo* p);
 				Term* Clone() const {return new find(*this);};
 				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 			private:
 				std::string m_val;
+				std::string pos;
 			};
 
 			class equal: public Condition {
