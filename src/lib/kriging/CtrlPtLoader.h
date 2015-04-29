@@ -10,7 +10,7 @@ namespace kriging {
 
 class CtrlPtLoader {
 public:
-    CtrlPtLoader(std::string &filename);
+    CtrlPtLoader(std::string const& filename);
 
     std::vector<double>& getData();
 private:

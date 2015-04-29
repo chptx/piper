@@ -6,7 +6,8 @@
 
 namespace piper {
 namespace kriging {
-CtrlPtLoader::CtrlPtLoader(std::string &filename){
+
+CtrlPtLoader::CtrlPtLoader(const std::string &filename){
     _datavec.clear();
 
     std::ifstream myFile;
