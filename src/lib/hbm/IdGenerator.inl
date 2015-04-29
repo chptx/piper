@@ -43,9 +43,17 @@ namespace piper {
 			std::vector<Id> vvid;
 			vvid.push_back( vid);
 			IdGenerator<T>::unregisteredId( vvid);
-
 		}
 
+		template <typename T>
+		size_t IdGenerator<T>::getMapSize()  {
+			return m_map_idf_id.size();
+		}
+
+		template <typename T>
+		bool IdGenerator<T>::checkMapSize()  {
+			return (m_map_idf_id.size() == m_map_id_idf.size()) ;
+		}
 
 		template <typename T>
 		void IdGenerator<T>::serializeIdXml(tinyxml2::XMLElement* element) {

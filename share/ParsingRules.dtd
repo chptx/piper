@@ -66,11 +66,12 @@
 		  kw					CDATA			#REQUIRED
 >
 
-<!ELEMENT jointDefinition				(keyword)>
-<!ATTLIST jointDefinition
-		  type					CDATA					#REQUIRED
-		  def					(implicit|explicit)		#REQUIRED
->
+<!ELEMENT jointDefinition		(setKJoint?,(setCenter|setFrame)?,setDof?)>
+<!ELEMENT setKJoint				(keyword)>
+<!ELEMENT setFrame				(keyword|variable)>
+<!ELEMENT setCenter				(keyword|variable)>
+<!ELEMENT setDof				(#PCDATA)>
+
 
 <!ELEMENT id					(#PCDATA)>
 <!ELEMENT name					(#PCDATA)>
@@ -146,9 +147,8 @@
 <!ELEMENT value 				(#PCDATA|variable)*>
 
 <!-- OBJECT joint -->
-<!ELEMENT objectJoint 			(setId,setType,setCenter,setAxis?)>
+<!ELEMENT objectJoint 			(setId,setType,((setCenter,setAxis?)|(setFrame)),setDof?)>
 <!ELEMENT setType 				(#PCDATA|variable)*>
-<!ELEMENT setCenter 			(variable)>
 <!ELEMENT setAxis 				(variable)>
 
 <!-- ObjectManipulator -->
@@ -189,10 +189,13 @@
 <!ELEMENT notfind		(curLine|variable)>
 <!ATTLIST notfind
 		  value			CDATA		#REQUIRED
+		  pos			CDATA		#IMPLIED
 >
+
 <!ELEMENT find			(curLine|variable)>
 <!ATTLIST find
 		  value			CDATA		#REQUIRED
+		  pos			CDATA		#IMPLIED
 >
 <!ELEMENT equal			(curLine|variable)>
 <!ATTLIST equal

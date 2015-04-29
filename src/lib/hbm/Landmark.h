@@ -58,7 +58,7 @@ public:
 
 protected:
     SId controlPointId;
-    SId nodeSId;
+    SId groupNodeId;
     std::vector<Nodecoord> point3dCont;
 };
 

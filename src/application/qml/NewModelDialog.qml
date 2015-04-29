@@ -59,7 +59,7 @@ Dialog {
     FileDialog {
         id: selectModelDialog
         title: qsTr("Select model...")
-        nameFilters: ["LS-Dyna (*.dyn *.k *.key)", "*.*"]
+        nameFilters: ["LS-Dyna (*.dyn *.k *.key)", "Pamcrash (*.pc *.inc)", "*.*"]
         onAccepted: {
             modelFilePath = selectModelDialog.fileUrl
             modelFileText.text = selectModelDialog.fileUrl

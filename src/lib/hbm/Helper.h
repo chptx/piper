@@ -70,7 +70,8 @@ namespace piper {
 		void copyline(std::ofstream &outfile, std::string &line);
 		void copyline_comments(std::ifstream &file, std::ofstream &outfile, std::string &line, std::string& comment);
 		void copyline_onlycomments(std::ifstream &file, std::ofstream &outfile, std::string &line, std::string& comment);
-		bool isComment( std::string &line, std::string& comment);
+		bool isComment( const std::string &line, const std::string& comment);
+		bool isComment( const std::string &line, const std::vector<std::string>& comment);
 		// **********************************************************
 		// fixed width cout
 		// **********************************************************
