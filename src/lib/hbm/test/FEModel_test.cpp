@@ -368,7 +368,7 @@ TEST_P(FEModel_test, updatemodel)
 	// reload to check
 	femodel.clear();
 	piper::hbm::FEModel mcheck;
-	std::string modelfileupdated = updatefiles.string() + modelfilepath.filename().string();
+    std::string modelfileupdated = updatefiles.string() + "/" + modelfilepath.filename().string();
 	p->setTypeAction( parser::ActionType::PARSE);
 	mcheck.parse( p, modelfileupdated, true);
 
