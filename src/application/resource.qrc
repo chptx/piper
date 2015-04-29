@@ -4,7 +4,7 @@
         <file>module/check/Check.qml</file>
         <file>icon/document-open.png</file>
         <file>icon/document-save.png</file>
-        <file>module/Kriging/Kriging.qml</file>
+        <file>module/kriging/Kriging.qml</file>
         <file>module/testSofa/testSofa.qml</file>
         <file>module/sofaDisplay/SofaDisplay.qml</file>
         <file>module/sofaSmoothing/sofaSmoothing.qml</file>

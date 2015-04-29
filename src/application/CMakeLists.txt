@@ -19,14 +19,14 @@ include_directories(${SOFA_INCLUDE_DIRS})
 set(HEADER_FILES
     module/check/Check.h
     module/sofaDisplay/SofaDisplay.h
-	module/Kriging/Kriging.h
+	module/kriging/Kriging.h
 )
 
 set(SOURCE_FILES
     main.cpp
     module/check/Check.cpp
     module/sofaDisplay/SofaDisplay.cpp
-    module/Kriging/Kriging.cpp
+    module/kriging/Kriging.cpp
 )
 
 set(QML_FILES
@@ -36,7 +36,7 @@ set(QML_FILES
     module/sofaDisplay/SofaDisplay.qml
     module/sofaSmoothing/sofaSmoothing.qml
     module/sofaPositioning/sofaPositioning.qml
-    module/Kriging/Kriging.qml
+    module/kriging/Kriging.qml
 )
 
 set(SOFA_SCENES
