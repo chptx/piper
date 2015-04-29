@@ -33,7 +33,7 @@ set(QML_FILES
     qml/main.qml
     qml/NewModelDialog.qml
     module/check/Check.qml
-    module/sofaDisplay/SofaDisplay.qml
+    module/sofaDisplay/sofaDisplay.qml
     module/sofaSmoothing/sofaSmoothing.qml
     module/sofaPositioning/sofaPositioning.qml
     module/kriging/Kriging.qml
