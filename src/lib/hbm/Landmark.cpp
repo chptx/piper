@@ -32,10 +32,10 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
         element->SetAttribute("id",stringStream.str().c_str());
     }
 
-    if(nodeSId.size()){
+    if(groupNodeId.size()){
         tinyxml2::XMLElement* xmlNodeIds;
         xmlNodeIds = element->GetDocument()->NewElement("nodeId");
-        serializeIds(xmlNodeIds, nodeSId);
+        serializeIds(xmlNodeIds, groupNodeId);
         element->InsertEndChild(xmlNodeIds);
     }
 
@@ -75,15 +75,15 @@ std::vector<Nodecoord> const& GenericControlPoint::getControlPt3dCont() const
 
 int GenericControlPoint::getNbControlPt() const
 {
-    return nodeSId.size()>0?nodeSId.size():point3dCont.size();
+    return groupNodeId.size()>0?groupNodeId.size():point3dCont.size();
 }
 
 SId const& GenericControlPoint::getContrPtId() const{
     return controlPointId;
 }
 
- SId const& GenericControlPoint::getControlPtNodeSId() const {
-     return nodeSId;
+ SId const& GenericControlPoint::getGroupNodeId() const {
+     return groupNodeId;
  }
 
 void GenericControlPoint::move3DPointsToFEModel(piper::hbm::FEModel& femodel){
@@ -96,7 +96,7 @@ void GenericControlPoint::move3DPointsToFEModel(piper::hbm::FEModel& femodel){
     for(auto it=point3dCont.begin(); it!=point3dCont.end();++it){
         Id idFormat=Node::getIdfromIdFormat( IdFormat("NodeCreateforControlPoint",++maxFEModelId));
         ctrlPtNodeVec.push_back(new Node(idFormat,*it));
-        nodeSId.insert(maxFEModelId); 
+        groupNodeId.insert(maxFEModelId); 
 	}
     //add point3d to femodel
     femodel.set(ctrlPtNodeVec);
@@ -107,30 +107,30 @@ void GenericControlPoint::move3DPointsToFEModel(piper::hbm::FEModel& femodel){
 }
 
 void GenericControlPoint::moveFEModelNodeSIdTo3DPoints(piper::hbm::FEModel& femodel){
-    for(auto it=nodeSId.begin(); it!=nodeSId.end();++it){
+    for(auto it=groupNodeId.begin(); it!=groupNodeId.end();++it){
         //should require sthg like that :
         // if(node.getIdFormat(*it).k.compare("NodeCreateforControlPoint")==0)
         point3dCont.push_back(femodel.getNode(*it).get());
         femodel.delNode(*it);
     }
-    nodeSId.clear();
+    groupNodeId.clear();
 }
 
 void GenericControlPoint::duplicateCtrlPtFromFEModel(piper::hbm::FEModel& femodel){
-    for(auto it=nodeSId.begin(); it!=nodeSId.end();++it){
+    for(auto it=groupNodeId.begin(); it!=groupNodeId.end();++it){
         point3dCont.push_back(femodel.getNode(*it).get());
     }
-    nodeSId.clear();
+    groupNodeId.clear();
     move3DPointsToFEModel(femodel);
 }
 
 void GenericControlPoint::clearCtrlPtFromFEModel(piper::hbm::FEModel& femodel){
-    for(auto it=nodeSId.begin(); it!=nodeSId.end();++it){
+    for(auto it=groupNodeId.begin(); it!=groupNodeId.end();++it){
         //should require sthg like that :
         // if(node.getIdFormat(*it).k.compare("NodeCreateforControlPoint")==0)
         femodel.delNode(*it);
     }
-    nodeSId.clear();
+    groupNodeId.clear();
 }
 
 Landmark::Landmark() {}
@@ -217,7 +217,7 @@ void Landmark::setLandmarkType(const char* type){
 InteractionControlPoint::InteractionControlPoint() {}
 
 InteractionControlPoint::InteractionControlPoint(SId const& ctrlPtSId){
-    nodeSId=ctrlPtSId;
+    groupNodeId=ctrlPtSId;
 }
 
 void InteractionControlPoint::doParseXml(tinyxml2::XMLElement* element)

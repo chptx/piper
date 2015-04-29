@@ -102,7 +102,7 @@ void Kriging::doKriging(){
     }
 
     if(ctrlPtWeight != nullptr)
-        if(ctrlPtWeight->size() != ctrlPtSrc->getNbControlPt() && ctrlPtWeight->size() != ctrlPtSrc->getControlPtNodeSId().size())
+        if(ctrlPtWeight->size() != ctrlPtSrc->getNbControlPt() && ctrlPtWeight->size() != ctrlPtSrc->getGroupNodeId().size())
         {
             ctrlPtWeight=nullptr;
             out << FAILEDMSG << "Ignoring weights because size mismatch with control points."<<endl;
@@ -116,15 +116,15 @@ void Kriging::doKriging(){
         out << " and " <<ctrlPtWeight->size()<<" weights."<<endl;
         if(ctrlPtSrc->getControlPt3dCont().size()>0 && ctrlPtTarget->getControlPt3dCont().size()>0)
             kriging.setControlPoints(ctrlPtSrc->getControlPt3dCont(),ctrlPtTarget->getControlPt3dCont(),*ctrlPtWeight);
-        else if (ctrlPtSrc->getControlPtNodeSId().size()>0 && ctrlPtTarget->getControlPtNodeSId().size()>0)
-            kriging.setControlPoints(piper::Context::instance().model().fem(),ctrlPtSrc->getControlPtNodeSId(),ctrlPtTarget->getControlPtNodeSId(),*ctrlPtWeight);
+        else if (ctrlPtSrc->getGroupNodeId().size()>0 && ctrlPtTarget->getGroupNodeId().size()>0)
+            kriging.setControlPoints(piper::Context::instance().model().fem(),ctrlPtSrc->getGroupNodeId(),ctrlPtTarget->getGroupNodeId(),*ctrlPtWeight);
     }
     else{
         out << "."<<endl;
         if(ctrlPtSrc->getControlPt3dCont().size()>0 && ctrlPtTarget->getControlPt3dCont().size()>0)
             kriging.setControlPoints(ctrlPtSrc->getControlPt3dCont(),ctrlPtTarget->getControlPt3dCont());
-        else if (ctrlPtSrc->getControlPtNodeSId().size()>0 && ctrlPtTarget->getControlPtNodeSId().size()>0)
-            kriging.setControlPoints(piper::Context::instance().model().fem(),ctrlPtSrc->getControlPtNodeSId(),ctrlPtTarget->getControlPtNodeSId());
+        else if (ctrlPtSrc->getGroupNodeId().size()>0 && ctrlPtTarget->getGroupNodeId().size()>0)
+            kriging.setControlPoints(piper::Context::instance().model().fem(),ctrlPtSrc->getGroupNodeId(),ctrlPtTarget->getGroupNodeId());
 
     }
     out << SUCCESS << "Prepared system matrices."<<endl;

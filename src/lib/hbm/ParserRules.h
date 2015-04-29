@@ -957,6 +957,7 @@ namespace piper {
 			protected:
                 std::string _ctrlPtRole;
                 hbm::Id _id;
+                std::vector<IdFormat> entity_idf;
                 //nugget ? TODO
 
 			};

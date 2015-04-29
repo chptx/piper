@@ -40,7 +40,7 @@ HBM_EXPORT    void serializeXml(tinyxml2::XMLElement* element) const;
     
     bool id(Id& i_id);
 HBM_EXPORT    std::vector<Nodecoord> const& getControlPt3dCont() const; 
-HBM_EXPORT    SId const& getControlPtNodeSId() const;
+HBM_EXPORT    SId const& getGroupNodeId() const;
 HBM_EXPORT   int getNbControlPt() const;
 HBM_EXPORT   SId const& getContrPtId() const;
 HBM_EXPORT   void reSetControlPtId(Id id);

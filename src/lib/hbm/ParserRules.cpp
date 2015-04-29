@@ -1861,42 +1861,30 @@ namespace piper {
 				_ctrlPtRole = std::string(element->Attribute("role"));
 				
 				element = element->FirstChildElement("keyword");
-				while (element!=nullptr) {
-					kw=element->Attribute("kw");
-					if (element->FirstChildElement("id")) {
-						VId vid;
-						parseIds( vid, element->FirstChildElement("id"));
-						for (VId::const_iterator it=vid.begin(); it!=vid.end(); ++it) {
-							IdFormat idf(kw, *it);
-							entity_idf.push_back( idf);
-						}
-					}
-					if (element->FirstChildElement("name")) {
-						vector<string> vname;
-						parseNames( vname, element->FirstChildElement("name"));
-						for (vector<string>::const_iterator it=vname.begin(); it!=vname.end(); ++it) {
-							IdFormat idf(kw, *it);
-							entity_idf.push_back( idf);
-						}
-					}
-					element = element->NextSiblingElement("keyword");
-				}
+                entity_idf = keywordParseXml( element);
+
 			//	if (name=="Auto")
 			//		setAuto();
 			}
 
             void AssociationControlPoint::fillMetadata( Metadata& metadata, FEModel* femodel) {
-				if (entity_id.size()>0) {
-					// controlPoints are group of nodes
-					if (meshcomp!=ParserInfo::MESHCOMP::componentGNode) {
-						cerr<< "Invalid mesh componenent for controlPoints :" << name << ". controlPoints is a group of node" << endl;
-						return;
+				if (entity_idf.size()>0) {         
+					SId idgn;
+					for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
+						if (!GroupGroups::isRegisteredIdFormat( *it)) {
+							stringstream str;
+							str << "[FAILED] For controlpoint: " << _id << endl;
+							str << " Group (" << it->m_k() <<"-"<<it->m_id().m_id()<<"-"<<it->m_id().m_idstr() <<") is not defined in model"<<endl;
+							throw std::runtime_error(str.str().c_str());
+						}
+						idgn.insert( GroupNode::getIdfromIdFormat( *it));
 					}
+		
 				//	SId idgn;
 				//	for (set<Id>::const_iterator it=entity_id.begin(); it!=entity_id.end(); ++it)
 				//		idgn.insert( *it);
 
-                    InteractionControlPoint ctrlPt(entity_id);
+                    InteractionControlPoint ctrlPt(idgn);
                     ctrlPt.reSetControlPtId(_id);
                     ctrlPt.setControlPointRole(_ctrlPtRole.c_str());// name, m_typelandmark, idgn);
                     ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
@@ -2031,7 +2019,7 @@ namespace piper {
                     if (cur == "controlPoint" ){ //asso for controlpoint entity
 						AssociationLandmarks* newass=new AssociationLandmarks();
 						newass->parseXml( element);
-						newass->setMeshComp(  p->getMeshComp( newass->kw));
+//						newass->setMeshComp(  p->getMeshComp( newass->kw));
 						p->addAssociation( newass);
 					}
 					if (cur == "joint" ){ //asso for landmark entity
