@@ -131,6 +131,9 @@ if(MSVC)
         ${CMAKE_SWIG_OUTDIR}/$<CONFIGURATION>/
         "${CMAKE_SWIG_OUTDIR}/"
         )
+    if(SWIG_FOUND AND PYTHONLIBS_FOUND)
+        add_dependencies(piper _common _hbm)
+    endif()
     foreach(SCENE ${SOFA_SCENES_FULLPATH})
 		get_filename_component(TARGET_NAME ${SCENE} NAME)
 		add_custom_target(copy_${TARGET_NAME}
