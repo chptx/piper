@@ -65,7 +65,7 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ELEMENT Parameter (name,values)>
 <!ELEMENT values (#PCDATA)>
 
-<!ELEMENT conversionIdNode (idPiper,idFormat,NameFormat,key)>
+<!ELEMENT conversionIdNode (idPiper,idFormat,NameFormat,key)+>
 <!ELEMENT idPiper (#PCDATA)>
 <!ELEMENT idFormat (#PCDATA)>
 <!ELEMENT NameFormat (#PCDATA)>
