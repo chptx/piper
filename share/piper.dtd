@@ -60,8 +60,6 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 
 <!ELEMENT FEJoints (name,Id,Type,FrameId,Dof)>
 <!ELEMENT Type (#PCDATA)>
-<!ELEMENT FrameId (#PCDATA)>
-<!ELEMENT Dof (#PCDATA)>
 
 <!ELEMENT ModelParameters (Id,Parameter+)>
 <!ELEMENT Parameter (name,values)>
@@ -72,11 +70,11 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ELEMENT idFormat (#PCDATA)>
 <!ELEMENT NameFormat (#PCDATA)>
 <!ELEMENT key (#PCDATA)>
-<!ELEMENT conversionIdElement3D (idPiper,idFormat,NameFormat,key)>
-<!ELEMENT conversionIdElement2D (idPiper,idFormat,NameFormat,key)>
-<!ELEMENT conversionIdElement1D (idPiper,idFormat,NameFormat,key)>
-<!ELEMENT conversionIdGroup (idPiper,idFormat,NameFormat,key)>
-<!ELEMENT conversionIdParameters (idPiper,idFormat,NameFormat,key)>
-<!ELEMENT conversionIdJoints (idPiper,idFormat,NameFormat,key)>
-<!ELEMENT conversionIdFrames (idPiper,idFormat,NameFormat,key)>
+<!ELEMENT conversionIdElement3D 	(idPiper,idFormat,NameFormat,key)+>
+<!ELEMENT conversionIdElement2D 	(idPiper,idFormat,NameFormat,key)+>
+<!ELEMENT conversionIdElement1D		(idPiper,idFormat,NameFormat,key)+>
+<!ELEMENT conversionIdGroup 		(idPiper,idFormat,NameFormat,key)+>
+<!ELEMENT conversionIdParameters 	(idPiper,idFormat,NameFormat,key)+>
+<!ELEMENT conversionIdJoints 		(idPiper,idFormat,NameFormat,key)+>
+<!ELEMENT conversionIdFrames		(idPiper,idFormat,NameFormat,key)+>
 
