@@ -69,16 +69,18 @@ void Context::newModel(std::string const& rulesFile, std::string const& sourceMo
 
 	// validity check of the parsing rules file
 	XMLValidationProcess xmllint(QString::fromStdString(rulesFile), "ParsingRules.dtd");
+	xmllint.setProcessChannelMode(QProcess::MergedChannels);
 
 	if (!xmllint.canBeStarted()) {
 		Context::log() << WARNING << "parser rule file validity cannot be started" << lendl;
 	}
 	else if (!xmllint.isValid()) {
 		Context::log() << ERRORMSG << "parser rule file is not valid" << lendl;
-        emit modelChanged();
-        emit modelFileChanged();
-        return;
-    }
+		Context::log() << xmllint.readAllStandardOutput() << lendl;
+		emit modelChanged();
+		emit modelFileChanged();
+		return;
+	}
 
     if (BatchEngine::instance().isBatchMode())
         model().setSource(rulesFile, sourceModelFile);
