@@ -63,7 +63,7 @@ bool KrigingDeformation::InitSystem()
         catch(std::bad_alloc e)
         {
          // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-            throw std::exception("Bad Alloc creating _systDestCtrlPt in ");
+            throw std::runtime_error("Bad Alloc creating _systDestCtrlPt in ");
         }
 
         try{
@@ -74,7 +74,7 @@ bool KrigingDeformation::InitSystem()
         catch(std::bad_alloc e)
         {
          // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-            throw std::exception("Bad Alloc creating _solutionMat in ");
+            throw std::runtime_error("Bad Alloc creating _solutionMat in ");
         }
 
         try{
@@ -86,7 +86,7 @@ bool KrigingDeformation::InitSystem()
         catch(std::bad_alloc e)
         {
          // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-            throw std::exception("Bad Alloc creating _systemMat in ");
+            throw std::runtime_error("Bad Alloc creating _systemMat in ");
         }
         _systDestCtrlPt.topRows(_nbCtrlPt) = *_destCtrlPt;
         _systDestCtrlPt.bottomRows(_nbHomogeneousDim) = MatrixXd::Zero(_nbHomogeneousDim,_nbDim);
@@ -168,7 +168,7 @@ bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplicat
 
     if(!autoRemoveCtrlPtDuplication){
         std::string msg("Error, the Source Control-Point set provided contains one or more duplication. Remove duplication or use autoRemoveCtrlPtDuplication option. "+std::string(__func__)+" in "+std::string(__FILE__)); 
-        throw std::exception(msg.c_str());
+        throw std::runtime_error(msg.c_str());
         return false;
     }
 
@@ -188,7 +188,7 @@ bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplicat
     catch(std::bad_alloc e)
     {
         // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-        throw std::exception("Bad Alloc creating matrices in ");
+        throw std::runtime_error("Bad Alloc creating matrices in ");
     }
 
     unsigned int new_lastIt=0, nbElem=0, lastIt=0;
@@ -285,7 +285,7 @@ bool KrigingDeformation::ComputeEuclidianDistCorrelationMatrix(){ //TODOThomas :
         catch(std::bad_alloc e)
         {
          // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-            throw std::exception("Bad Alloc preparing coordTemp in ");
+            throw std::runtime_error("Bad Alloc preparing coordTemp in ");
         }
      */   
         #pragma omp parallel  private(coordTemp,dist) // shared(coordTemp,distV)
@@ -374,7 +374,7 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMes
     catch(std::bad_alloc e)
     {
      // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-        throw std::exception("Bad Alloc preparing matTemp in ");
+        throw std::runtime_error("Bad Alloc preparing matTemp in ");
     }
 
     MatrixXd matTemp;
