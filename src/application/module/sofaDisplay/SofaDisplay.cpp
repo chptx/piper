@@ -1,4 +1,4 @@
-#include "sofaDisplay.h"
+#include "SofaDisplay.h"
 
 #include <QDebug>
 #include <QTextStream>
