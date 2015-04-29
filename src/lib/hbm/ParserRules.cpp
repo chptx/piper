@@ -280,7 +280,7 @@ namespace piper {
 				Term::eval( p);
 				if (pos=="start") {
 					std::string strtoeval( p->strtoparse);
-					strtoeval.erase(remove_if(strtoeval.begin(), strtoeval.end(), isspace), strtoeval.end());
+					strtoeval.erase(remove_if(strtoeval.begin(), strtoeval.end(), ::isspace), strtoeval.end());
 					if (strtoeval.substr( 0,m_val.size()) != m_val)
 						p->condstatus = true;
 					else
@@ -311,7 +311,7 @@ namespace piper {
 				Term::eval( p);
 				if (pos=="start") {
 					std::string strtoeval( p->strtoparse);
-					strtoeval.erase(std::remove_if(strtoeval.begin(), strtoeval.end(), std::isspace), strtoeval.end());
+					strtoeval.erase(std::remove_if(strtoeval.begin(), strtoeval.end(), ::isspace), strtoeval.end());
 					if (strtoeval.substr( 0,m_val.size()) != m_val)
 						p->condstatus = false;
 					else
