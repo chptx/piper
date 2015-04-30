@@ -162,11 +162,12 @@ bool Metadata::hasInteractionControlPoint(Id id){
 
 bool Metadata::addInteractionControlPoint(InteractionControlPoint& ctrlPt){
     Id id;
-    if(!ctrlPt.id(id)){
+    if(!ctrlPt.hasId()){
             std::cerr << "[ERROR] ControlPoint without id: " << std::endl; //TODO : generate ids for controlpoint with no ids
             return false;
     }
         else{
+            id=ctrlPt.id();
             std::pair<InteractionControlPointCont::iterator,bool> ret = m_controlPoints.insert(std::make_pair(id,ctrlPt));
             if (!ret.second){
                 std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
@@ -266,9 +267,10 @@ void Metadata::read(std::string file)
         InteractionControlPoint c;
         c.parseXml(element);
         Id id;
-        if(!c.id(id))
+        if(!c.hasId())
             std::cerr << "[ERROR] ControlPoint without id: " << std::endl; //TODO : generate ids for controlpoint with no ids
         else{
+            id=c.id();
             std::pair<InteractionControlPointCont::iterator,bool> ret = m_controlPoints.insert(std::make_pair(id,c));
             if (!ret.second)
                 std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
