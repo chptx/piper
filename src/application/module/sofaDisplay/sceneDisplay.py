@@ -43,8 +43,12 @@ def createScene(rootNode):
         i=i+1
 
     for ctrlPt in model.metadata().interactionControlPoints().values():
-        ctrlPtId=0;
-        if(ctrlPt.id(ctrlPtId):
-            print "control point : ",ctrlPtId
+        if ctrlPt.hasId():
+            ctrlPtId = ctrlPt.id()
+            ctrlPtNode = rootNode.createChild("ctrlPt"+str(ctrlPtId))
+            ctrlPtNode.createObject("PiperMeshLoader", name="loader", controlPointId=ctrlPtId, triangulate=False)
+            ctrlPtNode.createObject('MechanicalObject', template='Vec3d', name='ctrlPtPos', showObject='true' , position="@loader.position",                                               showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
+            i=i+1
+
 
     return rootNode

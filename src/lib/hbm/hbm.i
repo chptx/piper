@@ -7,17 +7,25 @@
 #include "HumanBodyModel.h"
 #include "Metadata.h"
 #include "Entity.h"
+#include "Landmark.h"
 %}
 
 namespace std {
 %template(EntityCont) std::map<std::string, piper::hbm::Entity>;
+%template(InteractionControlPointCont) std::map<unsigned int, piper::hbm::InteractionControlPoint>;
+%template(InteractionControlPointCont) std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint>;
 }
 
 namespace piper {
 namespace hbm {
 
+
+typedef unsigned int Id;
+
 %nodefaultctor HumanBodyModel;
 %nodefaultdtor HumanBodyModel;
+
+
 
 class HumanBodyModel {
 public:
@@ -34,6 +42,14 @@ std::string const& name() const;
 
 };
 
+class InteractionControlPoint {
+public: 
+
+ bool hasId();
+ piper::hbm::Id id();
+};
+
+
 %nodefaultctor Metadata;
 %nodefaultdtor Metadata;
 
@@ -42,6 +58,9 @@ public:
 
 typedef std::map<std::string, piper::hbm::Entity> EntityCont;
 EntityCont const& entities();
+
+typedef std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint> InteractionControlPointCont; 
+InteractionControlPointCont & interactionControlPoints();
 
 };
 
