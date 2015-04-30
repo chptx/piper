@@ -32,14 +32,16 @@ def createScene(rootNode):
  
 
     i=0
+
     for entity in model.metadata().entities().values():
         #print "Entity:", entity.name()
         entityNode = rootNode.createChild(entity.name())
-        entityNode.createObject("PiperMeshLoader", name="loader", entityName=entity.name(), triangulate=True)
+        entityNode.createObject("PiperMeshLoader", name="loader", entityName=entity.name(), triangulate=False)
         entityNode.createObject(
         "VisualModel", name="visual",
         position="@loader.position", triangles="@loader.triangles",
         color=SofaPython.Tools.listToStr(colors.getColor(i)))
+        entityNode.createObject("MeshTopology", src="@loader")
         i=i+1
 
     for ctrlPt in model.metadata().interactionControlPoints().values():
@@ -47,8 +49,15 @@ def createScene(rootNode):
             ctrlPtId = ctrlPt.id()
             ctrlPtNode = rootNode.createChild("ctrlPt"+str(ctrlPtId))
             ctrlPtNode.createObject("PiperMeshLoader", name="loader", controlPointId=ctrlPtId, triangulate=False)
-            ctrlPtNode.createObject('MechanicalObject', template='Vec3d', name='ctrlPtPos', showObject='true' , position="@loader.position",                                               showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
+            ctrlPtNode.createObject('MechanicalObject', template='Vec3d', name='ctrlPtPos', showObject='true' , position="@loader.position",                                         showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
             i=i+1
+
+    fullModel = rootNode.createChild("fullModel")
+  #  fullModel.createObject("VisualStyle", displayFlags="showWireframe")
+    fullModel.createObject("PiperMeshLoader", name="loader", loadModel=True, triangulate=False)
+    fullModel.createObject("VisualModel", name="visual", position="@loader.position", triangles="@loader.triangles", color="yellow")
+    fullModel.createObject("MeshTopology", src="@/fullModel/loader")
+    fullModel.activated = True
 
 
     return rootNode
