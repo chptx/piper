@@ -103,4 +103,8 @@ if(DOXYGEN_FOUND)
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
     COMMENT "Generating API documentation with Doxygen"
     VERBATIM)
+    add_custom_target(doc-upload-gforge
+        COMMAND rsync -av ${CMAKE_CURRENT_BINARY_DIR}/doc/html/ piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc
+        COMMENT "copy html doc to gforge web server"
+    )
 endif(DOXYGEN_FOUND)
