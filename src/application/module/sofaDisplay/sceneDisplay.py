@@ -42,4 +42,9 @@ def createScene(rootNode):
         color=SofaPython.Tools.listToStr(colors.getColor(i)))
         i=i+1
 
+    for ctrlPt in model.metadata().interactionControlPoints().values():
+        ctrlPtId=0;
+        if(ctrlPt.id(ctrlPtId):
+            print "control point : ",ctrlPtId
+
     return rootNode
