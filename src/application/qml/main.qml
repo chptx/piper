@@ -234,7 +234,7 @@ ApplicationWindow {
 			tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
             onTriggered: {
                 console.log("module kriging")
-                moduleLoader.setSource("qrc:///module/Kriging/Kriging.qml")
+                moduleLoader.setSource("qrc:///module/kriging/Kriging.qml")
             }
 		}
         Action {
