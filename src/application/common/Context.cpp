@@ -64,6 +64,8 @@ void Context::newModel(const QUrl& parserRulesFile, const QUrl& sourceModelFile)
 
 void Context::newModel(std::string const& rulesFile, std::string const& sourceModelFile)
 {
+    m_modelFile = "";
+    emit modelFileChanged();
 
 	Context::log() << START << "New model | rules: " << QString::fromStdString(rulesFile) << " | source: " << QString::fromStdString(sourceModelFile) << lendl;
 
@@ -78,7 +80,6 @@ void Context::newModel(std::string const& rulesFile, std::string const& sourceMo
 		Context::log() << ERRORMSG << "parser rule file is not valid" << lendl;
 		Context::log() << xmllint.readAllStandardOutput() << lendl;
 		emit modelChanged();
-		emit modelFileChanged();
 		return;
 	}
 
