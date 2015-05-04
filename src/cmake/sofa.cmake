@@ -194,8 +194,10 @@ if(${SOFA_USE_EXTERNAL})
     #FIND sofaplugins python component
     SET(SOFA_PLUGINS_PYTHON_FILES)
     foreach(PLUGIN ${SOFA_PLUGINS})
-        FILE(GLOB_RECURSE SOFA_PYTHON_PATH_1 RELATIVE ${SOFA_SRC} "${SOFA_SRC}/applications/plugins/${PLUGIN}/python/*.py")
-        FILE(GLOB_RECURSE SOFA_PYTHON_PATH_2 RELATIVE ${SOFA_SRC} "${SOFA_SRC}/applications-dev/plugins/${PLUGIN}/python/*.py")
+        FILE(GLOB_RECURSE SOFA_PYTHON_PATH_1 RELATIVE ${SOFA_SRC} "${SOFA_SRC}/applications/plugins/${PLUGIN}/python/*.py"
+                                                                  "${SOFA_SRC}/applications/plugins/${PLUGIN}/python/*.json")
+        FILE(GLOB_RECURSE SOFA_PYTHON_PATH_2 RELATIVE ${SOFA_SRC} "${SOFA_SRC}/applications-dev/plugins/${PLUGIN}/python/*.py"
+                                                                  "${SOFA_SRC}/applications-dev/plugins/${PLUGIN}/python/*.json")
         FILE(GLOB SOFA_PYTHON_PATH_3 RELATIVE ${SOFA_SRC} "${SOFA_SRC}/applications/plugins/${PLUGIN}/*.py")
         FILE(GLOB SOFA_PYTHON_PATH_4 RELATIVE ${SOFA_SRC} "${SOFA_SRC}/applications-dev/plugins/${PLUGIN}/*.py")
         LIST(APPEND SOFA_PLUGINS_PYTHON_FILES ${SOFA_PYTHON_PATH_1} ${SOFA_PYTHON_PATH_2} ${SOFA_PYTHON_PATH_3} ${SOFA_PYTHON_PATH_4})
