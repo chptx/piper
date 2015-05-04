@@ -43,40 +43,83 @@ namespace piper {
 			std::vector<Id> vvid;
 			vvid.push_back( vid);
 			IdGenerator<T>::unregisteredId( vvid);
-
 		}
 
+		template <typename T>
+		size_t IdGenerator<T>::getMapSize()  {
+			return m_map_idf_id.size();
+		}
+
+		template <typename T>
+		bool IdGenerator<T>::checkMapSize()  {
+			return (m_map_idf_id.size() == m_map_id_idf.size()) ;
+		}
 
 		template <typename T>
 		void IdGenerator<T>::serializeIdXml(tinyxml2::XMLElement* element) {
 			VId vidpiper, vidvendor;
 			std::vector<std::string> vkey, vidstrvendor;
 			std::map<unsigned int, IdFormat>::const_iterator it;
+			int maxSize=100000;
+			int count=0;
 			for (it=m_map_id_idf.begin(); it!=m_map_id_idf.end(); ++it ) {
 				vidpiper.push_back( it->first);
 				vidvendor.push_back( it->second.m_id().m_id());
 				vidstrvendor.push_back( it->second.m_id().m_idstr());
 				vkey.push_back( it->second.m_k());
+				count++;
+				if (count==maxSize) {
+					tinyxml2::XMLElement* xmlIdpiper;
+					xmlIdpiper = element->GetDocument()->NewElement("idPiper");
+					serializeIds(xmlIdpiper, vidpiper);
+					element->InsertEndChild(xmlIdpiper);
+
+					tinyxml2::XMLElement* xmlIdformat;
+					xmlIdformat = element->GetDocument()->NewElement("idFormat");
+					serializeIds(xmlIdformat, vidvendor);
+					element->InsertEndChild(xmlIdformat);
+
+					tinyxml2::XMLElement* xmlName;
+					xmlName = element->GetDocument()->NewElement("NameFormat");
+					serializeStr(xmlName, vidstrvendor);
+					element->InsertEndChild(xmlName);
+
+					tinyxml2::XMLElement* xmlKey;
+					xmlKey = element->GetDocument()->NewElement("key");
+					serializeStr(xmlKey, vkey);			
+					element->InsertEndChild(xmlKey);
+
+
+					//clear
+					count=0;
+					vidpiper.clear();
+					vidvendor.clear();
+					vidstrvendor.clear();
+					vkey.clear();
+				}
 			}
-			tinyxml2::XMLElement* xmlIdpiper;
-			xmlIdpiper = element->GetDocument()->NewElement("idPiper");
-			serializeIds(xmlIdpiper, vidpiper);
-			element->InsertEndChild(xmlIdpiper);
 
-			tinyxml2::XMLElement* xmlIdformat;
-			xmlIdformat = element->GetDocument()->NewElement("idFormat");
-			serializeIds(xmlIdformat, vidvendor);
-			element->InsertEndChild(xmlIdformat);
+			if (count!=0) {
+				tinyxml2::XMLElement* xmlIdpiper;
+				xmlIdpiper = element->GetDocument()->NewElement("idPiper");
+				serializeIds(xmlIdpiper, vidpiper);
+				element->InsertEndChild(xmlIdpiper);
 
-			tinyxml2::XMLElement* xmlName;
-			xmlName = element->GetDocument()->NewElement("NameFormat");
-			serializeStr(xmlName, vidstrvendor);
-			element->InsertEndChild(xmlName);
+				tinyxml2::XMLElement* xmlIdformat;
+				xmlIdformat = element->GetDocument()->NewElement("idFormat");
+				serializeIds(xmlIdformat, vidvendor);
+				element->InsertEndChild(xmlIdformat);
 
-			tinyxml2::XMLElement* xmlKey;
-			xmlKey = element->GetDocument()->NewElement("key");
-			serializeStr(xmlKey, vkey);			
-			element->InsertEndChild(xmlKey);
+				tinyxml2::XMLElement* xmlName;
+				xmlName = element->GetDocument()->NewElement("NameFormat");
+				serializeStr(xmlName, vidstrvendor);
+				element->InsertEndChild(xmlName);
+
+				tinyxml2::XMLElement* xmlKey;
+				xmlKey = element->GetDocument()->NewElement("key");
+				serializeStr(xmlKey, vkey);			
+				element->InsertEndChild(xmlKey);
+			}
 		}
 
 
@@ -84,10 +127,44 @@ namespace piper {
 		void IdGenerator<T>::parseIdXml(tinyxml2::XMLElement* element) {
 			VId vidpiper, vidvendor;
 			std::vector<std::string> vkey, vidstrvendor;
-			parseIds(vidpiper, element->FirstChildElement("idPiper"));
-			parseIds(vidvendor, element->FirstChildElement("idFormat"));
-			parseNames(vkey, element->FirstChildElement("key"));
-			parseNames(vidstrvendor, element->FirstChildElement("NameFormat"));
+
+			tinyxml2::XMLElement* etlparse = element->FirstChildElement("idPiper");
+			while ( etlparse != nullptr) {
+				VId tmp;
+				parseIds(tmp, etlparse);
+				vidpiper.insert( vidpiper.end(), tmp.begin(), tmp.end() );
+				etlparse = element->NextSiblingElement("idPiper");
+			}
+
+			etlparse = element->FirstChildElement("idFormat");
+			while ( etlparse != nullptr) {
+				VId tmp;
+				parseIds(tmp, etlparse);
+				vidvendor.insert( vidvendor.end(), tmp.begin(), tmp.end() );
+				etlparse = element->NextSiblingElement("idFormat");
+			}
+
+			etlparse = element->FirstChildElement("key");
+			while ( etlparse != nullptr) {
+				std::vector<std::string> tmp;
+				parseNames(tmp, etlparse);
+				vkey.insert( vkey.end(), tmp.begin(), tmp.end() );
+				etlparse = element->NextSiblingElement("key");
+			}
+
+			etlparse = element->FirstChildElement("NameFormat");
+			while ( etlparse != nullptr) {
+				std::vector<std::string> tmp;
+				parseNames(tmp, etlparse);
+				vidstrvendor.insert( vidstrvendor.end(), tmp.begin(), tmp.end() );
+				etlparse = element->NextSiblingElement("NameFormat");
+			}
+
+
+			//parseIds(vidpiper, element->FirstChildElement("idPiper"));
+			//parseIds(vidvendor, element->FirstChildElement("idFormat"));
+			//parseNames(vkey, element->FirstChildElement("key"));
+			//parseNames(vidstrvendor, element->FirstChildElement("NameFormat"));
 			//
 			VId::const_iterator itvidpiper;
 			VId::const_iterator itvidvendor=vidvendor.begin();

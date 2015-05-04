@@ -56,7 +56,7 @@ namespace piper {
 				virtual void convertIdVendor( std::vector<IdVendor>& idv) const=0;
 				TypeVar getType() const {return m_type;};
 				ParseParam getParam() const {return m_param;};
-				void setParam( const ParseParam param) { m_param=param;};
+				void setParam( const ParseParam& param) { m_param=param;};
 			protected:
 				TypeVar m_type;
 				ParseParam m_param;
@@ -136,9 +136,9 @@ namespace piper {
 
 
 			struct formatinfo {
-				formatinfo() : format("undefined"), commcar("none"), inckw("none"), separator("none") {}
+				formatinfo() : format("undefined"), inckw("none"), separator("none") {}
 				std::string format;
-				std::string commcar;
+				std::vector<std::string> commcar;
 				std::string inckw;
 				std::string separator;
 			};
@@ -180,20 +180,24 @@ namespace piper {
 
 			class notfind: public Condition {
 			public:
+				notfind();
 				void eval( ParserInfo* p);
 				Term* Clone() const {return new notfind(*this);};
 				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 			private:
 				std::string m_val;
+				std::string pos;
 			};
 
 			class find: public Condition {
 			public:
+				find();
 				void eval( ParserInfo* p);
 				Term* Clone() const {return new find(*this);};
 				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 			private:
 				std::string m_val;
+				std::string pos;
 			};
 
 			class equal: public Condition {
@@ -402,7 +406,7 @@ namespace piper {
 				object() {}
 				object( const std::string type):m_type(type) {}
 				Term* Clone() const {return new object(*this);};
-								void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				void eval( ParserInfo* p);
 			protected:
 				std::string m_type;
@@ -461,8 +465,9 @@ namespace piper {
 			class objectJoint: public object {
 			public:
 				objectJoint(): object("Joint") {}
-				//virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				virtual void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new objectJoint(*this);};
+				void eval( ParserInfo* p);
 			};
 
 
@@ -496,9 +501,20 @@ namespace piper {
 
 			class setId: public Method {
 			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setId(*this);};
 			};
 
+
+			class setCenter: public Method {
+			public:
+				Term* Clone() const {return new setCenter(*this);};
+			};
+
+			class setAxis: public Method {
+			public:
+				Term* Clone() const {return new setAxis(*this);};
+			};
 
 			class setName: public Method {
 			public:
@@ -540,16 +556,19 @@ namespace piper {
 
 			class setOrigin: public Method {
 			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setOrigin(*this);};
 			};
 
 			class setFirstAxis: public Method {
 			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setFirstAxis(*this);};
 			};
 
 			class setPlane: public Method {
 			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
 				Term* Clone() const {return new setPlane(*this);};
 			};
 
@@ -574,6 +593,14 @@ namespace piper {
 				Term* Clone() const {return new setFrame(*this);};
 			};
 
+			class setDof: public Method {
+			public:
+				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
+				Term* Clone() const {return new setDof(*this);};
+			private:
+				std::vector<bool> dof;
+			};
+
 			class setValue: public Method {
 			public:
 				void parseXml( tinyxml2::XMLElement* element, ParserInfo* p);
@@ -595,7 +622,7 @@ namespace piper {
 			class ParserInfo {
 			public:
 
-				ParserInfo(): stream(nullptr), outstream(nullptr), femodel(nullptr) {}
+				ParserInfo(): stream(nullptr), outstream(nullptr), femodel(nullptr), curnbline(0) {}
 				~ParserInfo();
 				//factory term
 				Factory<Term> facTerm;
@@ -614,7 +641,8 @@ namespace piper {
 				typedef std::map<std::string, Term*> KeywordParserCont;
 				typedef std::set<std::string> keywordcont;
 				typedef std::map<MESHCOMP, keywordcont> MeshCompCont;
-
+				//current file parsed
+				std::string curfile;
 				//inc files
 				std::vector<std::string> incfiles;
 				// format info
@@ -637,6 +665,7 @@ namespace piper {
 				void nextlineSkip( ActionType action);
 				bool copykeyword( );
 				std::string curline;
+				unsigned int curnbline;
 				std::vector<std::string> updateline;
 				Kw curkw;
 				//
@@ -716,12 +745,11 @@ namespace piper {
 				void cleanParameter( FEModel* femodel);
 
 			private:
-				std::string m_filename;
 				ParserInfo p;
 			};
 
 			template<class T>
-			void catchValue( std::stringstream& ss, Var<T>* var, const ParseParam& pp);
+			void catchValue( std::stringstream& ss, Var<T>* var, const ParseParam& pp, const std::string& varname);
 
 
 			template<class T>
@@ -774,7 +802,7 @@ namespace piper {
 			static void apply_getId(VId& vid, const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
 
 			template<typename T>
-			static std::vector<Id> apply_setId( const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
+			static std::vector<Id> apply_setId( const ParserInfo::methodInfo& methodinfo, vectorVar& localvar, FEModel* femodel, const std::string& kw);
 
 
 			template<typename PoliticMethod>
@@ -838,12 +866,23 @@ namespace piper {
 			};
 
 			template<typename T>
-			struct  apply_addNodeDef {
+			struct  apply_setCenter {
 				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 			template<typename T>
+			struct  apply_setAxis {
+				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
+
+			template<typename T>
 			struct  apply_setFrame {
+				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			};
+
+			template<typename T>
+			struct  apply_setDof {
 				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
@@ -872,26 +911,18 @@ namespace piper {
 			class Association {
 
 			public:
-				enum TYPE {ENTITY, FRAME, JOINT, CONTACT, LANDMARK};
+				enum TYPE {ENTITY, JOINT, LANDMARK, CONTROLPOINT};
 				Association(): m_auto(false) {}
 
 				void setAuto() {m_auto=true;}
 				bool isAuto() {return m_auto;}
-				void addId(const std::set<Id>& idf);
-				std::set<Id> getId() const {return entity_id;};
-				void setMeshComp( parser::ParserInfo::MESHCOMP comp) {meshcomp=comp;}
 				virtual void parseXml( tinyxml2::XMLElement* element)=0;
 				virtual void fillMetadata( Metadata& metadata, FEModel* femodel)=0;
-				//std::map<IdFormat, Id> m_map_id;//map id vendor and id piper of declared association
 
 				TYPE type;
-				std::vector<IdFormat> entity_idf;
-				std::string kw;
 				std::string name;
-				parser::ParserInfo::MESHCOMP meshcomp;
 			protected:
 				bool m_auto; //for auto association with a dictionnaire
-				std::set<Id> entity_id;
 			};
 
 			class AssociationEntity: public Association {
@@ -899,6 +930,9 @@ namespace piper {
 				AssociationEntity(){}
 				virtual void parseXml( tinyxml2::XMLElement* element);
 				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
+			protected:
+				std::vector<IdFormat> entity_idf;
+
 
 			};
 
@@ -911,8 +945,44 @@ namespace piper {
 				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
 			protected:
 				Landmark::LandmarkType m_typelandmark;
+				std::vector<IdFormat> entity_idf;
+			};
+
+            class AssociationControlPoint: public Association {
+			public:
+
+				AssociationControlPoint(){}
+				virtual void parseXml( tinyxml2::XMLElement* element);
+				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
+			protected:
+                std::string _ctrlPtRole;
+                hbm::Id _id;
+                std::vector<IdFormat> entity_idf;
+                //nugget ? TODO
 
 			};
+
+			class AssociationJoint: public Association {
+			public:
+
+				AssociationJoint(): hasKJointid(false), hasFrameid(false), hasCenterid(false), hasDof(false) {}
+				virtual void parseXml( tinyxml2::XMLElement* element);
+				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
+
+			protected:
+				std::string entityA;
+				std::string entityB;
+				bool hasKJointid;
+				bool hasFrameid;
+				bool hasCenterid;
+				bool hasDof;
+				std::vector<bool> dof;
+				std::vector<IdFormat> idf_KJoint;
+				std::vector<IdFormat> idf_Frame;
+				std::vector<IdFormat> idf_Center;
+			};
+
+			std::vector<IdFormat> keywordParseXml( tinyxml2::XMLElement* element);
 
 		}//Parser
 	}//hbm

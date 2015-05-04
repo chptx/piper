@@ -50,7 +50,13 @@
 		  type					(point|sphere)	#REQUIRED
 >
 
-<!ELEMENT joint					(keyword,entity_1,entity_2)>
+<!ELEMENT controlPoint			(keyword*)>
+<!ATTLIST controlPoint
+		  id					CDATA			#REQUIRED
+		  role					(source|target)	#REQUIRED
+>
+
+<!ELEMENT joint					(entity_1,entity_2,jointDefinition)>
 <!ATTLIST joint
 		  name					CDATA			#REQUIRED
 >
@@ -59,6 +65,13 @@
 <!ATTLIST keyword
 		  kw					CDATA			#REQUIRED
 >
+
+<!ELEMENT jointDefinition		(setKJoint?,(setCenter|setFrame)?,setDof?)>
+<!ELEMENT setKJoint				(keyword)>
+<!ELEMENT setFrame				(keyword|variable)>
+<!ELEMENT setCenter				(keyword|variable)>
+<!ELEMENT setDof				(#PCDATA)>
+
 
 <!ELEMENT id					(#PCDATA)>
 <!ELEMENT name					(#PCDATA)>
@@ -85,6 +98,9 @@
 <!-- OBJECT Node -->
 <!ELEMENT objectNode 		(setId,setCoord)>
 <!ELEMENT setId 			(#PCDATA|variable)*>
+<!ATTLIST setId
+		  source				CDATA	#IMPLIED
+>
 <!ELEMENT setCoord 			(#PCDATA|variable)*>
 
 <!-- OBJECT Element_1D -->
@@ -108,13 +124,21 @@
 
 
 <!-- OBJECT Frame -->
-<!ELEMENT objectFrame 			(setId,setType,setName?,(setOrigin|setFirstDirection|setFirstAxis|setSecondDirection|setPlane|doIf*)*)>
-<!ELEMENT setType 				(#PCDATA|variable)*>
-<!ELEMENT setOrigin 				(#PCDATA|variable)*>
+<!ELEMENT objectFrame 			(setId,setName?,(setOrigin|setFirstDirection|setFirstAxis|setSecondDirection|setPlane|doIf*)*)>
+<!ELEMENT setOrigin 			(#PCDATA|variable)*>
+<!ATTLIST setOrigin
+		  type					(nodeid|coord|vector)		#REQUIRED
+>	
 <!ELEMENT setFirstDirection		(#PCDATA|variable)*>
 <!ELEMENT setFirstAxis 			(variable)>
+<!ATTLIST setFirstAxis
+		  type					(nodeid|coord|vector)		#REQUIRED
+>
 <!ELEMENT setSecondDirection	(#PCDATA|variable)*>
 <!ELEMENT setPlane 				(variable)>
+<!ATTLIST setPlane
+		  type					(nodeid|coord|vector)		#REQUIRED
+>
 
 <!-- OBJECT parameter -->
 <!ELEMENT objectParameter 		(setId,setValue*)>
@@ -123,9 +147,9 @@
 <!ELEMENT value 				(#PCDATA|variable)*>
 
 <!-- OBJECT joint -->
-<!ELEMENT objectJoint 		(setId,setType,addNode*,setFrame?)>
-<!ELEMENT addNode 				(variable)>
-<!ELEMENT setFrame 				(variable)>
+<!ELEMENT objectJoint 			(setId,setType,((setCenter,setAxis?)|(setFrame)),setDof?)>
+<!ELEMENT setType 				(#PCDATA|variable)*>
+<!ELEMENT setAxis 				(variable)>
 
 <!-- ObjectManipulator -->
 <!ENTITY % ObjectManipulator '(objectModelFile|objectNode|objectElement1D|objectElement2D|objectElement3D|objectGroup|objectFrame|objectParameter|objectJoint)*'>
@@ -165,10 +189,13 @@
 <!ELEMENT notfind		(curLine|variable)>
 <!ATTLIST notfind
 		  value			CDATA		#REQUIRED
+		  pos			CDATA		#IMPLIED
 >
+
 <!ELEMENT find			(curLine|variable)>
 <!ATTLIST find
 		  value			CDATA		#REQUIRED
+		  pos			CDATA		#IMPLIED
 >
 <!ELEMENT equal			(curLine|variable)>
 <!ATTLIST equal

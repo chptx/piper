@@ -184,7 +184,7 @@ if(${SOFA_USE_EXTERNAL})
 
     # sofa python plugins
     add_custom_target(sofa-python-copy
-        COMMENT "[sofa] copy python packages from ${SOFA_BUILD}"
+        COMMENT "[sofa] copy python packages from ${SOFA_SRC}"
     )
     add_custom_target(sofa-python-clean
         COMMAND ${CMAKE_COMMAND} -E remove_directory ${SOFA_EXTLIBS_PYTHON_DIR}
@@ -205,7 +205,6 @@ if(${SOFA_USE_EXTERNAL})
         add_custom_command(TARGET sofa-python-copy
             PRE_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_SRC}/${PYTHON_FILE} ${SOFA_EXTLIBS_PYTHON_DIR}/${PYTHON_FILE}
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_SRC}/${PYTHON_FILE} ${CMAKE_BINARY_DIR}/lib/python/dist-packages/sofa/${PYTHON_FILE}
 #            COMMENT "copy python: ${PYTHON_FILE}"
         )
         if(MSVC)
@@ -234,7 +233,7 @@ else(${SOFA_USE_EXTERNAL})
     #
     
     # lib
-    if(UNIX)
+    if(UNIX) # TODO only plugins should be copied to the CMAKE_BINARY_DIR
         file(GLOB SOFA_LIBS ${SOFA_EXTLIBS_LIB_DIR}/*.so)
         file(COPY ${SOFA_LIBS} DESTINATION ${CMAKE_BINARY_DIR}/lib/sofa)
     elseif(NOT MSVC)

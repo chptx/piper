@@ -71,7 +71,7 @@ public:
     static QTextStream& log() {return instance().logStream();}
 
 public slots:
-    void newModel(const QList<QUrl>& rulesAndSourceModelFile);
+    void newModel(const QUrl& parserRulesFile, const QUrl& sourceModelFile);
     void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
     void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
     void exportModel(const QUrl& modelDirectory);

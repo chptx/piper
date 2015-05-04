@@ -59,69 +59,31 @@ void Context::clearLog()
     emit logMessageChanged();
 }
 
-void Context::newModel(const QList<QUrl>& rulesAndSourceModelFile)
+void Context::newModel(const QUrl& parserRulesFile, const QUrl& sourceModelFile)
 {
-    m_modelFile="";
-    if (rulesAndSourceModelFile.size()!=2) {
-        qDebug() << "Context::newModel: need rules and model file, given: " << rulesAndSourceModelFile;
-    }
-    std::string rulesFile, sourceModelFile;
-    if (QFileInfo(rulesAndSourceModelFile[0].toString()).suffix() == "xml") {
-        rulesFile = rulesAndSourceModelFile[0].toLocalFile().toStdString();
-        sourceModelFile = rulesAndSourceModelFile[1].toLocalFile().toStdString();
-    }
-    else {
-        rulesFile = rulesAndSourceModelFile[1].toLocalFile().toStdString();
-        sourceModelFile = rulesAndSourceModelFile[0].toLocalFile().toStdString();
-    }
-
-    Context::log() << START << "New model | rules: " << QString::fromStdString(rulesFile) << " | source: " << QString::fromStdString(sourceModelFile) << lendl;
-
-	// validity check of the parsing rules file
-    XMLValidationProcess xmllint(QString::fromStdString(rulesFile), "ParsingRules.dtd");
-
-	if (!xmllint.canBeStarted()) {
-        Context::log() << WARNING << "parser rule file validity cannot be started" << lendl;
-    }
-    else if (!xmllint.isValid()) {
-        Context::log() << ERRORMSG << "parser rule file is not valid" << lendl;
-        emit modelChanged();
-        emit modelFileChanged();
-        return;
-    }
-
-    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&)) &HumanBodyModel::setSource, rulesFile , sourceModelFile ) );
-
-//    // guess from extension in which format the sourceModel is
-//    QFileInfo sourceModelInfo(rulesAndModelFile.toString());
-//    QStringList LSDyna;
-//    LSDyna<<"dyn"<<"k";
-//    hbm::FE_FORMAT format=hbm::FE_FORMAT::UNDEFINED;
-//    if (LSDyna.contains(sourceModelInfo.suffix()))
-//        format=hbm::FE_FORMAT::LS_DYNA;
-//    else
-//        qDebug() << "Context::newModel: unknown extension: " << sourceModelInfo.suffix();
-
-//    m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(FE_FORMAT, std::string const&)) &HumanBodyModel::setSource, format, rulesAndModelFile.toLocalFile().toStdString() ) );
+    newModel(parserRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString());
 }
 
 void Context::newModel(std::string const& rulesFile, std::string const& sourceModelFile)
 {
+    m_modelFile = "";
+    emit modelFileChanged();
 
 	Context::log() << START << "New model | rules: " << QString::fromStdString(rulesFile) << " | source: " << QString::fromStdString(sourceModelFile) << lendl;
 
 	// validity check of the parsing rules file
 	XMLValidationProcess xmllint(QString::fromStdString(rulesFile), "ParsingRules.dtd");
+	xmllint.setProcessChannelMode(QProcess::MergedChannels);
 
 	if (!xmllint.canBeStarted()) {
 		Context::log() << WARNING << "parser rule file validity cannot be started" << lendl;
 	}
 	else if (!xmllint.isValid()) {
 		Context::log() << ERRORMSG << "parser rule file is not valid" << lendl;
-        emit modelChanged();
-        emit modelFileChanged();
-        return;
-    }
+		Context::log() << xmllint.readAllStandardOutput() << lendl;
+		emit modelChanged();
+		return;
+	}
 
     if (BatchEngine::instance().isBatchMode())
         model().setSource(rulesFile, sourceModelFile);

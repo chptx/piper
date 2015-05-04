@@ -15,19 +15,25 @@ include_directories(${SOFA_INCLUDE_DIRS})
 
 set(HEADER_FILES
     module/check/Check.h
+    module/sofaDisplay/SofaDisplay.h
+	module/kriging/Kriging.h
 )
 
 set(SOURCE_FILES
     main.cpp
     module/check/Check.cpp
+    module/sofaDisplay/SofaDisplay.cpp
+    module/kriging/Kriging.cpp
 )
 
 set(QML_FILES
     qml/main.qml
+    qml/NewModelDialog.qml
     module/check/Check.qml
     module/sofaDisplay/sofaDisplay.qml
     module/sofaSmoothing/sofaSmoothing.qml
     module/sofaPositioning/sofaPositioning.qml
+    module/kriging/Kriging.qml
 )
 
 set(SOFA_SCENES
@@ -44,7 +50,8 @@ set(QRC_FILES
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick ${SOFA_LIBRARIES} hbm pipercommon)
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick ${SOFA_LIBRARIES} hbm pipercommon KrigingDeformation)
+
 
 if(${SOFA_USE_EXTERNAL})
     add_dependencies(piper sofa-update)
@@ -122,6 +129,9 @@ if(MSVC)
         ${CMAKE_SWIG_OUTDIR}/$<CONFIGURATION>/
         "${CMAKE_SWIG_OUTDIR}/"
         )
+    if(SWIG_FOUND AND PYTHONLIBS_FOUND)
+        add_dependencies(piper _common _hbm)
+    endif()
     foreach(SCENE ${SOFA_SCENES_FULLPATH})
 		get_filename_component(TARGET_NAME ${SCENE} NAME)
 		add_custom_target(copy_${TARGET_NAME}

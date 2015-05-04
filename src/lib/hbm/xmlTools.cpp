@@ -1,5 +1,6 @@
 #include "xmlTools.h"
-
+#include <iomanip> 
+#include <limits>
 #include <sstream>
 
 namespace piper {
@@ -47,6 +48,17 @@ void parsePoint3d(std::vector<Nodecoord>& point3dCont, tinyxml2::XMLElement* ele
     }
 }
 
+void parseValue(std::vector<bool>& valueCont, tinyxml2::XMLElement* element)
+{
+    if (element != nullptr && element->GetText() != nullptr) {
+        bool value;
+        std::stringstream elemValue(element->GetText());
+        while(elemValue >> value){
+            valueCont.push_back(value);
+        }
+    }
+}
+
 void parseNames(std::set<std::string>& nameCont, tinyxml2::XMLElement* element)
 {
     if (element != nullptr && element->GetText() != nullptr) {
@@ -86,6 +98,7 @@ void serializeIds(tinyxml2::XMLElement* element, VId const& idCont)
 void serializePoint3d(tinyxml2::XMLElement* element, std::vector<Nodecoord> const& point3dCont)
 {
     std::stringstream ids;
+    ids<<std::setprecision(std::numeric_limits<double>::digits10 + 1); //TODO : template double / float ?
     for (std::vector<Nodecoord>::const_iterator it=point3dCont.begin(); it!=point3dCont.end(); ++it)
         ids << *it << " ";
     element->SetText(ids.str().c_str());
@@ -96,6 +109,14 @@ void serializeValue(tinyxml2::XMLElement* element, std::vector<double> const& va
 {
     std::stringstream values;
     for (std::vector<double>::const_iterator it=valueCont.begin(); it!=valueCont.end(); ++it)
+        values << *it << " ";
+    element->SetText(values.str().c_str());
+}
+
+void serializeValue(tinyxml2::XMLElement* element, std::vector<bool> const& valueCont)
+{
+    std::stringstream values;
+    for (std::vector<bool>::const_iterator it=valueCont.begin(); it!=valueCont.end(); ++it)
         values << *it << " ";
     element->SetText(values.str().c_str());
 }

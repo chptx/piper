@@ -82,17 +82,21 @@ endif(MSVC)
 
 # redistributed external libs
 add_subdirectory(extlibs/tinyxml)
-
 add_subdirectory(extlibs/gtest)
+
 include_directories(extlibs/gtest/include)
 enable_testing()
-
+include_directories(extlibs/eigen-3.2.3)
 include_directories(extlibs)
+
 
 # piper libraries
 include_directories(lib)
+
 add_subdirectory(lib/hbm)
 add_subdirectory(lib/sofaTools)
+add_subdirectory(lib/kriging)
+include_directories(lib/kriging)
 
 add_subdirectory(application)
 
@@ -104,4 +108,8 @@ if(DOXYGEN_FOUND)
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
     COMMENT "Generating API documentation with Doxygen"
     VERBATIM)
+    add_custom_target(doc-upload-gforge
+        COMMAND rsync -a ${CMAKE_CURRENT_BINARY_DIR}/doc/html/ piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc
+        COMMENT "copy html doc to gforge web server"
+    )
 endif(DOXYGEN_FOUND)

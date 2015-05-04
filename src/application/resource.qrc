@@ -4,9 +4,11 @@
         <file>module/check/Check.qml</file>
         <file>icon/document-open.png</file>
         <file>icon/document-save.png</file>
+        <file>module/kriging/Kriging.qml</file>
         <file>module/testSofa/testSofa.qml</file>
-        <file>module/sofaDisplay/sofaDisplay.qml</file>
         <file>module/sofaSmoothing/sofaSmoothing.qml</file>
         <file>module/sofaPositioning/sofaPositioning.qml</file>
+        <file>qml/NewModelDialog.qml</file>
+        <file>module/sofaDisplay/sofaDisplay.qml</file>
     </qresource>
 </RCC>

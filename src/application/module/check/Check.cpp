@@ -13,6 +13,8 @@
 #include "common/Context.h"
 #include "common/XMLValidationProcess.h"
 
+//#include "hbm/Joint.h"
+
 namespace piper {
 
 using namespace hbm;
@@ -89,7 +91,7 @@ void Check::check()
             out << FAILEDMSG <<  "Source model: " << source.filePath() << " does not exist" << endl;
 
         // entities
-        out << INFO << "Entities: ";
+        out << INFO << "Entities (" << Context::instance().model().metadata().entities().size() << "): ";
         Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
         for(Metadata::EntityCont::const_iterator it = entities.begin() ; it != entities.end() ; ++it) {
             out << QString::fromStdString(it->second.name()) << ", ";
@@ -97,11 +99,28 @@ void Check::check()
         out << endl;
 
         // landmarks
-        out << INFO << "Landmarks: ";
-
+        out << INFO << "Landmarks ("<< Context::instance().model().metadata().landmarks().size() << "): ";
         Metadata::LandmarkCont const& landmarks = Context::instance().model().metadata().landmarks();
         for(Metadata::LandmarkCont::const_iterator it = landmarks.begin() ; it != landmarks.end() ; ++it) {
             out << QString::fromStdString(it->second.name()) << ", ";
+        }
+        // TODO: check landmarks: sphere 3+nodeId / nodeId exists
+        out << endl;
+
+		// joints
+		out << INFO << "Joints (" << Context::instance().model().metadata().joints().size() << "): ";
+		const Metadata::JointCont& joints = Context::instance().model().metadata().joints();
+		for (Metadata::JointCont::const_iterator it = joints.begin() ; it != joints.end() ; ++it) {
+			out << QString::fromStdString( it->second.name()) << ", ";
+		}
+		out << endl;
+
+        // Control points
+        out << INFO << "ControlPoints: ";
+
+        Metadata::InteractionControlPointCont & ctrlPts = Context::instance().model().metadata().interactionControlPoints();
+        for(auto it = ctrlPts.begin() ; it != ctrlPts.end() ; ++it) {
+            out << "[id : "<<*it->second.getContrPtId().begin() <<", "<< QString(it->second.getControlPointRoleStr().c_str())  << ", "<<it->second.getControlPt3dCont().size()<<" points, "<<it->second.getGroupNodeId().size()<<" nodeIds, "<<it->second.getWeight().size()<<" weights], ";
         }
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists
         out << endl;
@@ -120,6 +139,10 @@ void Check::check()
             << " | elements3D: " << fem.getNbGroupElements3D()
             << " | groups: " << fem.getNbGroupGroups()
             << " |" << endl;
+		if (fem.getNbFrames() > 0) {
+			out << "Nb of  frames: " << fem.getNbFrames()
+            << " |" << endl;
+		}
 
     }
     else

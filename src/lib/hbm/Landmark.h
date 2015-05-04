@@ -32,15 +32,23 @@ class GenericControlPoint {
 public:
     typedef std::set<Nodecoord> Point3DCont;
 
-    GenericControlPoint();
+HBM_EXPORT    GenericControlPoint();
     
-    void parseXml(tinyxml2::XMLElement* element);
-    void serializeXml(tinyxml2::XMLElement* element) const;
+HBM_EXPORT    void parseXml(tinyxml2::XMLElement* element);
+HBM_EXPORT    void serializeXml(tinyxml2::XMLElement* element) const;
 
+    
     bool id(Id& i_id);
-    //getPoint3d //TODO
-    //getNodeId 
-    //getContrPtId
+HBM_EXPORT    std::vector<Nodecoord> const& getControlPt3dCont() const; 
+HBM_EXPORT    SId const& getGroupNodeId() const;
+HBM_EXPORT   int getNbControlPt() const;
+HBM_EXPORT   SId const& getContrPtId() const;
+HBM_EXPORT   void reSetControlPtId(Id id);
+
+HBM_EXPORT   void move3DPointsToFEModel(hbm::FEModel& femModel);
+HBM_EXPORT   void moveFEModelNodeSIdTo3DPoints(hbm::FEModel& femModel);
+HBM_EXPORT   void duplicateCtrlPtFromFEModel(hbm::FEModel& femModel);
+HBM_EXPORT   void clearCtrlPtFromFEModel(hbm::FEModel& femModel);
 
 private:
     virtual void doParseXml(tinyxml2::XMLElement* element)=0;
@@ -50,14 +58,14 @@ public:
 
 protected:
     SId controlPointId;
-    SId nodeSId;
+    SId groupNodeId;
     std::vector<Nodecoord> point3dCont;
 };
 
 
 class HBM_EXPORT Landmark : public GenericControlPoint {
 public :
-    enum LandmarkType { LANDMARK_NOTYPE=-1, LANDMARK_POINT, LANDMARK_SPHERE, LANDMARK_BARYCENTER };
+    enum class LandmarkType { LANDMARK_NOTYPE=-1, LANDMARK_POINT, LANDMARK_SPHERE, LANDMARK_BARYCENTER };
     Landmark();
 	Landmark(std::string const& name);
 	Landmark(std::string const& name, LandmarkType type, const SId& gnid);
@@ -78,18 +86,27 @@ private :
 };
 
 
-class InteractionControlPoint : public GenericControlPoint{
+class HBM_EXPORT InteractionControlPoint : public GenericControlPoint{
 public :
-    enum ControlPointRole { CONTROLPOINT_ROLENOTSET=-1, CONTROLPOINT_SOURCE, CONTROLPOINT_TARGET };
+    enum class ControlPointRole { CONTROLPOINT_ROLENOTSET=-1, CONTROLPOINT_SOURCE, CONTROLPOINT_TARGET };
     InteractionControlPoint();
-    ControlPointRole getControlPointRole();
+    InteractionControlPoint(const SId& ctrlPtNodeSId);
+    void setControlPointRole(const char* role);
+    ControlPointRole getControlPointRole() const;
 
-    //getWeight //TODO
+    std::vector<double> const& getWeight() const;
+    std::string getControlPointRoleStr() const;
+
+    void setControlPointRole(ControlPointRole iControlPointRole);
+
+     std::vector<Nodecoord> & getControlPt3dCont() ; 
+     std::vector<double> & getWeight() ;
+
+
 
 private :
     virtual void doParseXml(tinyxml2::XMLElement* element);
     virtual void doSerializeXml(tinyxml2::XMLElement* element) const;
-    void setControlPointRole(const char* role);
     bool getControlPointRoleString(std::string& iControlPointRole) const;
 
 public :

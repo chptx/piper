@@ -1,6 +1,6 @@
-<!ELEMENT piper (source,mesh,rules,entity*,nodes?,landmark*,controlPoint*,GroupNode*,GroupElements3D*,GroupElements2D*,
-GroupElements1D*,GroupGroups*,ModelParameters*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,conversionIdGroup*,joint*,contact*,
-conversionIdParameters*)>
+<!ELEMENT piper (source,mesh,rules,entity*,joint*,contact*,nodes?,landmark*,controlPoint*,GroupNode*,GroupElements3D*,GroupElements2D*,
+GroupElements1D*,GroupGroups*,ModelParameters*,Frames*,FEJoints*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,conversionIdGroup*,
+conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 
 <!ELEMENT source (#PCDATA)>
 <!ATTLIST source format (lsdyna) #IMPLIED>
@@ -21,14 +21,21 @@ conversionIdParameters*)>
 <!ATTLIST landmark type (point|sphere|barycenter) #IMPLIED>
 <!ATTLIST landmark id CDATA #IMPLIED>
 
-<!ELEMENT controlPoint (((nodeId+)|(point3d+)),weight*)>
+<!ELEMENT controlPoint (weight*,((nodeId+)|(point3d+)))>
 <!ATTLIST controlPoint role (source|target) #IMPLIED>
 <!ATTLIST controlPoint id CDATA #REQUIRED>
 <!ELEMENT weight (#PCDATA)>
 
 
 
-<!ELEMENT joint EMPTY> <!-- TODO ! -->
+<!ELEMENT joint (name,entityA,entityB,CenterId?,FrameId?,Dof?)>
+<!ELEMENT entityA (#PCDATA)>
+<!ELEMENT entityB (#PCDATA)>
+<!ELEMENT CenterId (#PCDATA)>
+<!ELEMENT FrameId (#PCDATA)>
+<!ELEMENT Dof (#PCDATA)>
+
+
 <!ELEMENT contact EMPTY> <!-- TODO ! -->
 
 <!ELEMENT name (#PCDATA)>
@@ -44,18 +51,30 @@ conversionIdParameters*)>
 <!ELEMENT GroupElements1D (name,Id,Content)>
 <!ELEMENT GroupGroups (name,Id,Content)>
 
+<!ELEMENT Frames (Id,OriginId?,FirstDirectionId?,FirstDirectionAxis?,PlaneId?,PlaneAxis?)>
+<!ELEMENT OriginId (#PCDATA)>
+<!ELEMENT FirstDirectionId (#PCDATA)>
+<!ELEMENT FirstDirectionAxis (#PCDATA)>
+<!ELEMENT PlaneId (#PCDATA)>
+<!ELEMENT PlaneAxis (#PCDATA)>
+
+<!ELEMENT FEJoints (name,Id,Type,FrameId,Dof)>
+<!ELEMENT Type (#PCDATA)>
+
 <!ELEMENT ModelParameters (Id,Parameter+)>
 <!ELEMENT Parameter (name,values)>
 <!ELEMENT values (#PCDATA)>
 
-<!ELEMENT conversionIdNode (idPiper,idFormat,NameFormat,key)>
+<!ELEMENT conversionIdNode ((idPiper,idFormat,NameFormat,key)*)>
 <!ELEMENT idPiper (#PCDATA)>
 <!ELEMENT idFormat (#PCDATA)>
 <!ELEMENT NameFormat (#PCDATA)>
 <!ELEMENT key (#PCDATA)>
-<!ELEMENT conversionIdElement3D (idPiper,idFormat,NameFormat,key)>
-<!ELEMENT conversionIdElement2D (idPiper,idFormat,NameFormat,key)>
-<!ELEMENT conversionIdElement1D (idPiper,idFormat,NameFormat,key)>
-<!ELEMENT conversionIdGroup (idPiper,idFormat,NameFormat,key)>
-<!ELEMENT conversionIdParameters (idPiper,idFormat,NameFormat,key)>
+<!ELEMENT conversionIdElement3D 	((idPiper,idFormat,NameFormat,key)*)>
+<!ELEMENT conversionIdElement2D 	((idPiper,idFormat,NameFormat,key)*)>
+<!ELEMENT conversionIdElement1D		((idPiper,idFormat,NameFormat,key)*)>
+<!ELEMENT conversionIdGroup 		((idPiper,idFormat,NameFormat,key)*)>
+<!ELEMENT conversionIdParameters 	((idPiper,idFormat,NameFormat,key)*)>
+<!ELEMENT conversionIdJoints 		((idPiper,idFormat,NameFormat,key)*)>
+<!ELEMENT conversionIdFrames		((idPiper,idFormat,NameFormat,key)*)>
 

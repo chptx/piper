@@ -17,6 +17,7 @@
 #include "Landmark.h"
 #include "Entity.h"
 #include "FEModel.h"
+#include "EntityJoint.h"
 
 namespace piper {
 namespace hbm {
@@ -34,6 +35,7 @@ public:
     typedef std::map<std::string, Landmark> LandmarkCont; ///< Container type for landmarks
     typedef std::map<Id, InteractionControlPoint> InteractionControlPointCont; ///< Container type for landmarks
     typedef std::map<std::string, Entity> EntityCont; ///< Container type for entities
+    typedef std::map<std::string, EntityJoint> JointCont; ///< Container type for entities
 
     /// Construct empty metadata
     Metadata();
@@ -76,13 +78,20 @@ public:
 	bool hasLandmark( const std::string& landmarkname) const;
     bool addLandmark(Landmark const& landmark);
 
-    //getControlPoint  //TODO
+    InteractionControlPointCont & interactionControlPoints();
+    InteractionControlPoint& getInteractionControlPoint(Id id);
+    bool hasInteractionControlPoint( Id id);
+    bool addInteractionControlPoint(InteractionControlPoint& ctrlPt);
 
     EntityCont const& entities() {return m_entities;}
     Entity const& entity( const std::string& entityname) const;
 	bool hasEntity( const std::string& entityname) const;
     bool addEntity(Entity const& entity);
 
+	JointCont const& joints() {return m_joints;}
+    EntityJoint const& joint( const std::string& jointname) const;
+	bool hasJoint( const std::string& jointname) const;
+    bool addJoint(EntityJoint const& joint);
 
 private:
 
@@ -100,7 +109,7 @@ private:
     LandmarkCont m_landmarks;
     InteractionControlPointCont m_controlPoints;
     EntityCont m_entities;
-
+	JointCont m_joints;
 };
 
 }

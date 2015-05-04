@@ -56,19 +56,39 @@
 			</keyword>
 		</landmarks>
 		<!-- JOINT -->
-		<joint name="Joint_1">
-			<keyword kw="*CONSTRAINED_JOINT_SPHERICAL_ID">
-				<id>5200001</id>
-			</keyword>
+		<joint name="Joint_1"> <!-- impicite= a joint is created when we parse the keyword -->
 			<entity_1>Entity_1</entity_1>
-			<entity_2>Entity_2</entity_2>		
+			<entity_2>Entity_2</entity_2>
+			<jointDefinition>
+				<setKJoint>
+					<keyword kw="*CONSTRAINED_JOINT_SPHERICAL_ID">
+						<id>5200001</id>
+					</keyword>
+				</setKJoint>
+			</jointDefinition>			
 		</joint>
 		<joint name="Joint_2">
-			<keyword kw="*CONSTRAINED_JOINT_REVOLUTE_ID">
-				<id>1512030</id>
-			</keyword>
 			<entity_1>Entity_1</entity_1>
-			<entity_2>Entity_5_Auto</entity_2>		
+			<entity_2>Entity_5_Auto</entity_2>
+			<jointDefinition>
+				<setKJoint>
+					<keyword kw="*CONSTRAINED_JOINT_REVOLUTE_ID">
+						<id>1512030</id>
+					</keyword>	
+				</setKJoint>
+			</jointDefinition>			
+		</joint>
+		<joint name="Joint_3_generalized_spring">
+			<entity_1>Entity_1</entity_1>
+			<entity_2>Entity_5_Auto</entity_2>
+			<jointDefinition>
+				<setFrame>
+					<keyword kw="*DEFINE_COORDINATE_NODES_TITLE">
+						<id>60010</id>
+					</keyword>
+				</setFrame>
+				<setDof>0 0 0 1 0 1</setDof>
+			</jointDefinition>
 		</joint>
 	</association>
 	
@@ -461,14 +481,14 @@
 			<curLine/>
 			<parse format="UIpos" length="0" offset="0" repeat="1" separator="none"><variableAssign name="JointCenter"/></parse>
 		</parseRule>
-		<assign>
+<!-- 		<assign>
 			<value>spherical</value>
 			<variableAssign name="JointType"/>
-		</assign>
+		</assign> -->
 		<objectJoint> 
 			<setId><variable name="JointId"/></setId>
-			<setType><variable name="JointType"/></setType>
-			<addNode><variable name="JointCenter"/></addNode>
+			<setType>SPHERICAL</setType>
+			<setCenter><variable name="JointCenter"/></setCenter>
 		</objectJoint>
 	</rule>
 
@@ -484,15 +504,15 @@
 			<parse format="UIpos" length="0" offset="0" repeat="1" separator="none"><variableAssign name="JointAxis1"/></parse>
 			<parse format="UIpos" length="0" offset="2" repeat="1" separator="none"><variableAssign name="JointAxis2"/></parse>
 		</parseRule>
-		<assign>
+<!-- 		<assign>
 			<value>revolute</value>
 			<variableAssign name="JointType"/>
-		</assign>
+		</assign> -->
 		<objectJoint> 
 			<setId><variable name="JointId"/></setId>
-			<setType><variable name="JointType"/></setType>
-			<addNode><variable name="JointAxis1"/></addNode>
-			<addNode><variable name="JointAxis2"/></addNode>
+			<setType>REVOLUTE</setType>
+			<setCenter><variable name="JointAxis1"/></setCenter>
+			<setAxis><variable name="JointAxis2"/></setAxis>
 		</objectJoint>
 	</rule>	
 	
@@ -509,10 +529,9 @@
 		<nextLine/>
 		<objectFrame> 
 			<setId><variable name="FrameId"/></setId>
-			<setType>node</setType>
-			<setOrigin><variable name="N1"/></setOrigin>
+			<setOrigin type="nodeid"><variable name="N1"/></setOrigin>
 			<setFirstDirection><variable name="Dir"/></setFirstDirection>
-			<setFirstAxis><variable name="N2"/></setFirstAxis>
+			<setFirstAxis type="nodeid"><variable name="N2"/></setFirstAxis>
 			<doIf>
 				<condition>
 					<equal value="X"><variable name="Dir"/></equal>
@@ -529,7 +548,7 @@
 					<setSecondDirection>Z</setSecondDirection>
 				</body>
 			</doIf>
-			<setPlane><variable name="N3"/></setPlane>
+			<setPlane type="nodeid"><variable name="N3"/></setPlane>
 		</objectFrame> 
 	</rule>
 
@@ -552,11 +571,10 @@
 		<nextLine/>
 		<objectFrame> 
 			<setId><variable name="FrameId"/></setId>
-			<setType>node</setType>
 			<setName><variable name="FrameName"/></setName>
-			<setOrigin><variable name="N1"/></setOrigin>
+			<setOrigin type="nodeid"><variable name="N1"/></setOrigin>
 			<setFirstDirection><variable name="Dir"/></setFirstDirection>
-			<setFirstAxis><variable name="N2"/></setFirstAxis>
+			<setFirstAxis type="nodeid"><variable name="N2"/></setFirstAxis>
 			<doIf>
 				<condition>
 					<equal value="X"><variable name="Dir"/></equal>
@@ -573,7 +591,7 @@
 					<setSecondDirection>Z</setSecondDirection>
 				</body>
 			</doIf>
-			<setPlane><variable name="N3"/></setPlane>
+			<setPlane type="nodeid"><variable name="N3"/></setPlane>
 		</objectFrame> 
 	</rule>
 
@@ -599,13 +617,12 @@
 		</parseRule>
 		<objectFrame> 
 			<setId><variable name="FrameId"/></setId>
-			<setType>coord</setType>
 			<setName><variable name="FrameName"/></setName>
-			<setOrigin><variable name="Org"/></setOrigin>
+			<setOrigin type="coord"><variable name="Org"/></setOrigin>
 			<setFirstDirection>X</setFirstDirection>
-			<setFirstAxis><variable name="First"/></setFirstAxis>
+			<setFirstAxis type="coord"><variable name="First"/></setFirstAxis>
 			<setSecondDirection>Y</setSecondDirection>
-			<setPlane><variable name="Second"/></setPlane>
+			<setPlane type="coord"><variable name="Second"/></setPlane>
 		</objectFrame> 
 	</rule>
 

@@ -40,6 +40,10 @@ namespace piper {
 				set( nc);
 				m_id = nid;
 			};
+            Node(const Id& nid, const Nodecoord& nc){
+                set(nc);
+                m_id = nid;
+            }
 			//template<typename T>
 			//Node( const std::string key, const T id): IdGenerator< Node>( key, id) {m_id=count();};
 			// ------------- interface --------------

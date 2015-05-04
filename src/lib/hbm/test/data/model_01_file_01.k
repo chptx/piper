@@ -240,5 +240,47 @@ $#      xp        yp        zp
    7020603   7048794         0         0         0         0        0.        0.
 *CONSTRAINED_JOINT_REVOLUTE_ID
    1512030                                                                      
-   7048792   7048468   7048758   7048433         0         0        0.        0.   
+   7048792   7048468   7048758   7048433         0         0        0.        0. 
+$ add joint as a generalized spring
+*DEFINE_COORDINATE_NODES_TITLE
+beam_kj_head_C1_joint
+$#     cid        n1        n2        n3      flag       dir
+     60010   6000011   6000013   6000014         1X
+*PART
+$# title
+beam_kj_head_C1_joint
+$#     pid     secid       mid     eosid      hgid      grav    adpopt      tmid
+     60010     60010     60010         0         0         0         0         0
+*SECTION_BEAM_TITLE
+beam_kj_head_C1_joint
+$#   secid    elform      shrf   qr/irid       cst     scoor       nsm
+     60010         6  1.000000         2         0     0.000     0.000
+$#     vol      iner       cid        ca    offset     rrcon     srcon     trcon
+ 10000.000  1.000000     60010     0.000     0.000     0.000     0.000     0.000
+*MAT_GENERAL_NONLINEAR_6DOF_DISCRETE_BEAM_TITLE
+beam_kj_head_C1_joint
+$#     mid        ro        kt        kr   unldopt    offset     dampf     iflag
+     60010 1.0000E-6     0.000     0.000         0     0.000  0.900000         0
+$#  lcidtr    lcidts    lcidtt    lcidrr    lcidrs    lcidrt
+       531       532       533      5210      5210      5210
+$# lcidtur   lcidtus   lcidtut   lcidrur   lcidrus   lcidrut
+         0         0         0         0         0         0
+$# lcidtdr   lcidtds   lcidtdt   lcidrdr   lcidrds   lcidrdt
+         0         0         0         0         0         0
+$# lcidter   lcidtes   lcidtet   lcidrer   lcidres   lcidret
+         0         0         0         0         0         0
+$# utfailr   utfails   utfailt   wtfailr   wtfails   wtfailt
+     0.000     0.000     0.000     0.000     0.000     0.000
+$# ucfailr   ucfails   ucfailt   wcfailr   wcfails   wcfailt
+     0.000     0.000     0.000     0.000     0.000     0.000
+$#     iur       ius       iut       iwr       iws       iwt
+     0.000     0.000     0.000     0.000     0.000     0.000
+*ELEMENT_BEAM
+$#   eid     pid      n1      n2      n3     rt1     rr1     rt2     rr2   local
+60000010   60010 6000011 6000012       0       0       0       0       0       2
+*NODE
+ 6000011      -42.637482   5.900000e-005       578.99353       0       0
+ 6000012      -42.637482   5.900000e-005       578.99353       0       0
+ 6000013      -78.508392   4.400000e-005       533.01880       0       0
+ 6000014      -82.394501        4.442455       533.89758       0       0
 *END

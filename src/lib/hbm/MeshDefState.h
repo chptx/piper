@@ -1,6 +1,14 @@
 #ifndef MESHDEFSTATE__H
 #define MESHDEFSTATE__H
-
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
 
 #include "Node.h"
 #include "IMeshComponent.h"
@@ -15,7 +23,7 @@ namespace piper {
 	// **********************************************************
 	/*typedef unsigned int Id;*/
 	//typedef std::set<Id> SId;
-	enum MeshDefType {INDEX, NID};
+	HBM_EXPORT enum MeshDefType {INDEX, NID};
 
 	class FEModel;
 

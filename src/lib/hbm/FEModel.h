@@ -25,7 +25,7 @@
 #include "Group.h"
 #include "IReader.h"
 #include "Frame.h"
-#include "Joint.h"
+#include "FEJoint.h"
 #include "FEModelParameter.h"
 //#include "ParserRules.h"
 
@@ -91,7 +91,7 @@ namespace piper {
 			Elements2D m_elem2D;
 			Elements1D m_elem1D;
 			Frames m_frames;
-			Joints m_joints;
+			FEJoints m_joints;
 			FEModelParameters m_parameters;
 
 			// writer, reader
@@ -138,14 +138,26 @@ namespace piper {
 			// ------------- Set -------------
 			template< typename T>
 			void set(T* component) {assert(sizeof(T) == 0);};
+            template< typename T>
+			void set(std::vector<T*>& componentVec) {assert(sizeof(T) == 0);};
 			// ------------- Set -------------
 			//TODO
 			//template< typename T>
 			//void del(const T& component, const Id id) {};
 			// ------------- Utilities: Mesh Def Type -------------
+            /** @brief setting FEModel to using vendor model IDs
+            *
+            */
 			void setMeshDef_NID();
+            /** @brief setting FEModel to using piper internal format IDs
+            *
+            */
 			void setMeshDef_INDEX();
 			void setMeshDef_type(const MeshDefType meshdeftype);
+            /** @brief returning the current meshdef type used by FEModel
+            *
+            */
+            MeshDefType getMeshDefType();
 			// ------------- Utilities: Nodes -------------
 			std::vector< Id> getListNid() const;
 			void delNode(const std::vector<Id>& vnid);
@@ -157,6 +169,11 @@ namespace piper {
             Node const& getNode(const Id& id) const;
             Node& getNode(const Id& id);
             GroupNode const& getGroupNode(const Id& id) const;
+            /** @brief : returns the max node id (piper or vendor) currently used in FEModel. 
+            *
+            * the max node id is relative to the id definition mode set by setMeshDef_TYPE
+            */
+            Id getMaxNodeId();
 			//const Nodes getNodes( const GroupNode* gn) const;
 			//const Nodes getNodes( const GroupGroups* gg) const;
 			// ------------- Utilities: Elements3D -------------
@@ -222,7 +239,7 @@ namespace piper {
 			Nodecoord getFrameOrigin( const Id& id) const; 
 			// ------------- Utilities: Joints -------------
 			int getNbJoints() const {return m_joints.size();}
-			const Joints& getJoints() const {return m_joints;}
+			const FEJoints& getJoints() const {return m_joints;}
 			// ------------- Utilities: Writer/Reader -------------
 			/*!
 			*  \brief write mesh component of model (nodes and elements) in a VTK fomat 
@@ -316,12 +333,13 @@ namespace piper {
 		};
 
         template< > HBM_EXPORT void FEModel::set<Node>( Node* node);
+        template< > HBM_EXPORT void FEModel::set<Node>( std::vector<Node*>& nodeVec);
 		template< >	HBM_EXPORT void FEModel::set<GroupNode>( GroupNode* gnode);
 		template< > HBM_EXPORT void FEModel::set<Element3D>( Element3D* element);
 		template< >	HBM_EXPORT void FEModel::set<Element2D>( Element2D* element);
 		template< >	HBM_EXPORT void FEModel::set<Element1D>( Element1D* element);
 		template< >	HBM_EXPORT void FEModel::set<Frame>( Frame* element);
-		template< >	HBM_EXPORT void FEModel::set<Joint>( Joint* element);
+		template< >	HBM_EXPORT void FEModel::set<FEJoint>( FEJoint* element);
 		template< >	HBM_EXPORT void FEModel::set<GroupNode>( GroupNode* gelem);
 		template< >	HBM_EXPORT void FEModel::set<GroupElements1D>( GroupElements1D* gelem);
 		template< >	HBM_EXPORT void FEModel::set<GroupElements2D>( GroupElements2D* gelem);
@@ -335,7 +353,7 @@ namespace piper {
 		template< >	HBM_EXPORT Element2D* FEModel::get<Element2D>( const Id& id);
 		template< >	HBM_EXPORT Element3D* FEModel::get<Element3D>( const Id& id);
 		template< >	HBM_EXPORT Frame* FEModel::get<Frame>( const Id& id);
-		template< >	HBM_EXPORT Joint* FEModel::get<Joint>( const Id& id);
+		template< >	HBM_EXPORT FEJoint* FEModel::get<FEJoint>( const Id& id);
 		template< >	HBM_EXPORT GroupNode* FEModel::get<GroupNode>( const Id& id);
 		template< >	HBM_EXPORT GroupElements1D* FEModel::get<GroupElements1D>( const Id& id);
 		template< >	HBM_EXPORT GroupElements2D* FEModel::get<GroupElements2D>( const Id& id);
@@ -348,7 +366,7 @@ namespace piper {
 		template< >	HBM_EXPORT const Element2D* FEModel::get<Element2D>( const Id& id) const;
 		template< >	HBM_EXPORT const Element3D* FEModel::get<Element3D>( const Id& id) const;
 		template< >	HBM_EXPORT const Frame* FEModel::get<Frame>( const Id& id) const;
-		template< >	HBM_EXPORT const Joint* FEModel::get<Joint>( const Id& id) const;
+		template< >	HBM_EXPORT const FEJoint* FEModel::get<FEJoint>( const Id& id) const;
 		template< >	HBM_EXPORT const GroupNode* FEModel::get<GroupNode>( const Id& id) const;
 		template< >	HBM_EXPORT const GroupElements1D* FEModel::get<GroupElements1D>( const Id& id) const;
 		template< >	HBM_EXPORT const GroupElements2D* FEModel::get<GroupElements2D>( const Id& id) const;
@@ -361,7 +379,7 @@ namespace piper {
 		template< >	HBM_EXPORT bool FEModel::idExist<Element2D>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<Element3D>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<Frame>( const Id& id) const;
-		template< >	HBM_EXPORT bool FEModel::idExist<Joint>( const Id& id) const;
+		template< >	HBM_EXPORT bool FEModel::idExist<FEJoint>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<GroupNode>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<GroupElements1D>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<GroupElements2D>( const Id& id) const;

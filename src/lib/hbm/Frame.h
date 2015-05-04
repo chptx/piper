@@ -22,6 +22,8 @@
 
 namespace piper {
 	namespace hbm {
+			HBM_EXPORT enum class AxisName {X=0, Y, Z, SIZE }; // SIZE must be the last element
+			static const std::array<std::string,4> AxisName_str={{"X","Y", "Z"}};
 
 		/**
 		* @brief A Frame.
@@ -33,18 +35,13 @@ namespace piper {
 		class Frame : public MeshComponentIdName< VId>, public IdGenerator<Frame> {
 		public :
 
-			enum AxisName {
-				X, /*!<  defines local x axis */
-				Y, /*!<  defines local y axis */
-				Z  /*!<  defines local z axis */
-			};
 
-			enum TypeFrame {
-				NOTYPE,
-				NODE, /*!<  frame defined by three nodes of the FE model */
-				COORD, /*!<  frame defined by 3 set of coordinates */
-				VECT /*!<  frame defined by 2 vectors and one node id for origin */
-			};
+			//enum AxisName {
+			//	X, /*!<  defines local x axis */
+			//	Y, /*!<  defines local y axis */
+			//	Z  /*!<  defines local z axis */
+			//};
+
 			/*!
 			*  \brief Constructor
 			*
@@ -52,12 +49,9 @@ namespace piper {
 			*
 			*/
 			Frame();
-			Frame( const Id id): MeshComponentIdName< VId>( id) {};
+			Frame( const Id id);
 
 
-			TypeFrame getType() const;
-			void setType( TypeFrame type);
-			void setType( const std::string& type);
 
 			/*!
 			*  \brief set origin of the frame
@@ -75,6 +69,7 @@ namespace piper {
 			void setFirstDirection( const Id& id, AxisName dir);
 			void setFirstDirection( const Id& id);
 			void setFirstDirection( AxisName dir);
+			void setFirstDirection( const std::string& dir);
 			/*!
 			*  \brief set node id to defined plane
 			*
@@ -84,12 +79,14 @@ namespace piper {
 			void setSecondDirection( const Id& id, AxisName dir);
 			void setSecondDirection( const Id& id);
 			void setSecondDirection( AxisName dir);
+			void setSecondDirection( const std::string& dir);
 			/*!
 			*  \brief get node id of origin
 			*
 			*  \return id: node id for origin
 			*/
 			const Id& getOriginId() const {return m_origin;}
+			bool hasOrigin() const {return m_hasorigin;};
 			/*!
 			*  \brief get node id of first direction
 			*
@@ -143,6 +140,11 @@ namespace piper {
 				AxisName SecondDirection,
 				Quaternion& quat);
 
+			bool isCompletelyDefined() const;
+			bool hasOnlyOrigin() const;
+
+			void serializeXml(tinyxml2::XMLElement* element) const; 
+			void parseXml(tinyxml2::XMLElement* element);
 
 			// ------------- interface --------------
 			void convId( std::map<Id,Id>& map_id);
@@ -154,11 +156,16 @@ namespace piper {
 
 		private :
 			Id m_origin; /*!< node Id for origin*/
+			bool m_hasorigin;
 			Id m_firstd; /*!< node Id for first axis*/
+			bool m_hasfirstd;
 			Id m_planedef;  /*!< node Id for plane*/
+			bool m_hasplanedef;
 			AxisName m_firstdirection; /*!< first axis description*/
+			bool m_hasfirstdirection;
 			AxisName m_plane;  /*!< second axis to constitue plane*/
-			TypeFrame m_type;
+			bool m_hasplane;
+
 		};
 
 

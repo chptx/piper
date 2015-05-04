@@ -41,11 +41,12 @@ set(HEADER_FILES
 	ParserRules.inl
 	MathHelper.h
 	Frame.h
-	Joint.h
+	FEJoint.h
 	IdGenerator.h
 	IdGenerator.inl
     types.h
 	FEModelParameter.h
+	EntityJoint.h
 )
 
 set(SOURCE_FILES
@@ -69,9 +70,10 @@ set(SOURCE_FILES
 	ParserRules.cpp
 	MathHelper.cpp
 	Frame.cpp
-	Joint.cpp
+	FEJoint.cpp
 	FEModelParameter.cpp
 	IdGenerator.cpp
+	EntityJoint.cpp
 )
 
 set(SWIG_FILES

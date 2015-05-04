@@ -17,6 +17,8 @@ void parseIds(VId& idCont, tinyxml2::XMLElement* element);
 void parseIds(SId& idCont, tinyxml2::XMLElement* element);
 void parsePoint3d(std::vector<Nodecoord>& point3dCont, tinyxml2::XMLElement* element);
 void parseValue(std::vector<double>& valueCont, tinyxml2::XMLElement* element);
+void parseValue(std::vector<bool>& valueCont, tinyxml2::XMLElement* element);
+
 
 void parseNames(std::set<std::string>& nameCont, tinyxml2::XMLElement* element);
 void parseNames(std::vector<std::string>& nameCont, tinyxml2::XMLElement* element);
@@ -25,9 +27,9 @@ void serializeIds(tinyxml2::XMLElement* element, SId const& idCont);
 void serializeIds(tinyxml2::XMLElement* element, VId const& idCont);
 void serializePoint3d(tinyxml2::XMLElement* element, std::vector<Nodecoord> const& point3dCont);
 void serializeValue(tinyxml2::XMLElement* element, std::vector<double> const& valueCont);
+void serializeValue(tinyxml2::XMLElement* element, std::vector<bool> const& valueCont);
 void serializeStr(tinyxml2::XMLElement* element, std::vector<std::string> const& valueCont);
 
 }
 }
 
-/** @} */

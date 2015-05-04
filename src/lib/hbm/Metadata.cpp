@@ -120,6 +120,21 @@ Entity const& Metadata::entity( const std::string& entityname) const {
 		return m_entities.at(entityname);
 }
 
+
+EntityJoint const& Metadata::joint( const std::string& jointname) const {
+	return m_joints.at(jointname);
+}
+
+bool Metadata::hasJoint( const std::string& jointname) const {
+	return (m_joints.find( jointname) != m_joints.end());
+}
+
+bool Metadata::addJoint(EntityJoint const& joint) {
+	std::pair<JointCont::iterator,bool> ret = m_joints.insert(std::make_pair(joint.name(), joint));
+	return ret.second;
+}
+
+
 Metadata::LandmarkCont const& Metadata::landmarks() const
 {
     return m_landmarks;
@@ -131,6 +146,36 @@ Landmark& Metadata::landmark(std::string const& name)
     return m_landmarks.at(name);
 }
 
+Metadata::InteractionControlPointCont & Metadata::interactionControlPoints()
+{
+    return m_controlPoints;
+}
+
+InteractionControlPoint& Metadata::getInteractionControlPoint(Id id)
+{
+    return m_controlPoints[id];
+}
+
+bool Metadata::hasInteractionControlPoint(Id id){
+    return (m_controlPoints.find(id) != m_controlPoints.end());
+}
+
+bool Metadata::addInteractionControlPoint(InteractionControlPoint& ctrlPt){
+    Id id;
+    if(!ctrlPt.id(id)){
+            std::cerr << "[ERROR] ControlPoint without id: " << std::endl; //TODO : generate ids for controlpoint with no ids
+            return false;
+    }
+        else{
+            std::pair<InteractionControlPointCont::iterator,bool> ret = m_controlPoints.insert(std::make_pair(id,ctrlPt));
+            if (!ret.second){
+                std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
+                return false;
+            }
+            return true;
+        }
+}
+
 bool Metadata::hasLandmark( const std::string& landmarkname) const {
 	return (m_landmarks.find( landmarkname) != m_landmarks.end());
 }
@@ -140,7 +185,6 @@ bool Metadata::addLandmark(Landmark const& landmark)
     std::pair<LandmarkCont::iterator,bool> ret = m_landmarks.insert(std::make_pair(landmark.name(), landmark));
     return ret.second;
 }
-
 
 void Metadata::updateModelPath(std::string const& file)
 {
@@ -243,6 +287,16 @@ void Metadata::read(std::string file)
         element = element->NextSiblingElement("entity");
     }
 
+    // joints
+    m_joints.clear();
+    element = model.FirstChildElement("piper")->FirstChildElement("joint");
+    while(element!=nullptr) {
+        EntityJoint jt(element);
+        if (!addJoint(jt))
+            std::cerr << "[WARNING] Duplicated entity ignored: " << jt.name() << std::endl;
+        element = element->NextSiblingElement("joint");
+    }
+
 }
 
 void Metadata::write(const std::string &file)
@@ -250,10 +304,11 @@ void Metadata::write(const std::string &file)
     // compute new source and mesh, update modelPath
     boost::filesystem::path filePath(file);
     boost::filesystem::path sourcePath(this->sourcePath());
+	boost::filesystem::path rulePath(this->rulePath());
     updateModelPath(file);
     m_mesh = filePath.stem().string()+".vtu";
     m_source = relativePath(sourcePath, modelPath()).string();
-	m_rules = relativePath(rulePath(), modelPath()).string();
+	m_rules = relativePath(rulePath, modelPath()).string();
 
     // build tinyxml document
     tinyxml2::XMLDocument model;
@@ -285,6 +340,13 @@ void Metadata::write(const std::string &file)
     // entities
     for (EntityCont::const_iterator it = m_entities.begin(); it!=m_entities.end(); ++it) {
         element = model.NewElement("entity");
+        it->second.serializeXml(element);
+        xmlPiper->InsertEndChild(element);
+    }
+
+	//joints
+    for (JointCont::const_iterator it = m_joints.begin(); it!=m_joints.end(); ++it) {
+        element = model.NewElement("joint");
         it->second.serializeXml(element);
         xmlPiper->InsertEndChild(element);
     }

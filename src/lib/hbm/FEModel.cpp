@@ -95,6 +95,10 @@ namespace piper {
 			}
 		}
 
+        MeshDefType FEModel::getMeshDefType(){
+            return m_meshdefstate->getMeshDefState();
+        }
+
 
 
 		void FEModel::convMeshDef( std::map<Id,Id>& map_id) {
@@ -282,6 +286,11 @@ namespace piper {
 			m_meshdefstate->setNode(this, vnode);
 		};
 
+        
+		template<>
+		void FEModel::set<Node>(std::vector<Node*>& nodeVec) {
+			m_meshdefstate->setNode(this, nodeVec);
+		};
 
 		template< >
 		void FEModel::set<Element1D>( Element1D* element) {
@@ -294,9 +303,10 @@ namespace piper {
 		}
 
 		template< >
-		void FEModel::set<Joint>( Joint* element) {
+		void FEModel::set<FEJoint>( FEJoint* element) {
 			setComponent( &m_joints, element);
 		}
+
 
 		template< >
 		void FEModel::set<Element2D>( Element2D* element) {
@@ -402,7 +412,7 @@ namespace piper {
 		}
 
 		template< >
-		Joint* FEModel::get<Joint>( const Id& id) {
+		FEJoint* FEModel::get<FEJoint>( const Id& id) {
 			return m_joints.getEntity( id);
 		}
 
@@ -417,7 +427,7 @@ namespace piper {
 		}
 
 		template< >
-		const Joint* FEModel::get<Joint>( const Id& id) const {
+		const FEJoint* FEModel::get<FEJoint>( const Id& id) const {
 			return m_joints.getEntity( id);
 		}
 
@@ -429,6 +439,9 @@ namespace piper {
 			return *m_gnodes.getEntity( id);
 		}
 
+        Id FEModel::getMaxNodeId(){
+            return m_nodes.getMaxId();
+        }
 		template< >
 		const GroupNode* FEModel::get<GroupNode>( const Id& id) const {
 			return m_gnodes.getEntity( id);
@@ -513,7 +526,7 @@ namespace piper {
 		}
 
 		template< >
-		bool FEModel::idExist<Joint>( const Id& id) const {
+		bool FEModel::idExist<FEJoint>( const Id& id) const {
 			return !m_joints.isValidId( id);
 		}
 
@@ -597,6 +610,21 @@ namespace piper {
 				m_parameters.curDef( it)->serializeXml( element);
 				xmlPiper->InsertEndChild(element);
 			}
+
+			// frames
+			for (Frames::const_iterator it=m_frames.begin(); it!=m_frames.end(); ++it) {
+				element = model.NewElement("Frames");
+				m_frames.curDef( it)->serializeXml( element);
+				xmlPiper->InsertEndChild(element);
+			}
+
+			// joints
+			for (FEJoints::const_iterator it=m_joints.begin(); it!=m_joints.end(); ++it) {
+				element = model.NewElement("FEJoints");
+				m_joints.curDef( it)->serializeXml( element);
+				xmlPiper->InsertEndChild(element);
+			}
+
 			// id conversion node
 			element = model.NewElement("conversionIdNode");
 			Node::serializeIdXml( element);
@@ -620,6 +648,14 @@ namespace piper {
 			// id parameters
 			element = model.NewElement("conversionIdParameters");
 			FEModelParameter::serializeIdXml( element);
+			xmlPiper->InsertEndChild(element);
+			// id frames
+			element = model.NewElement("conversionIdFrames");
+			Frame::serializeIdXml( element);
+			xmlPiper->InsertEndChild(element);
+			// id joints
+			element = model.NewElement("conversionIdJoints");
+			FEJoint::serializeIdXml( element);
 			xmlPiper->InsertEndChild(element);
 			//
 			model.SaveFile(filemetadata.c_str());
@@ -694,6 +730,25 @@ namespace piper {
 				m_parameters.setEntity( p);
 				element = element->NextSiblingElement("ModelParameters");
 			}
+
+			//frames
+			element = model.FirstChildElement("piper")->FirstChildElement("Frames");
+			while(element!=nullptr) {
+				Frame* p = new Frame();
+				p->parseXml(element);
+				m_frames.setEntity( p);
+				element = element->NextSiblingElement("Frames");
+			}
+
+			//joints
+			element = model.FirstChildElement("piper")->FirstChildElement("FEJoints");
+			while(element!=nullptr) {
+				FEJoint* p = new FEJoint();
+				p->parseXml(element);
+				m_joints.setEntity( p);
+				element = element->NextSiblingElement("FEJoints");
+			}
+
 			// id conversion node
 			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdNode");
 			if(element!=nullptr)
@@ -718,6 +773,16 @@ namespace piper {
 			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdGroup");
 			if(element!=nullptr)
 				GroupGroups::parseIdXml( element);
+
+			// id conversion frames
+			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdFrames");
+			if(element!=nullptr)
+				Frame::parseIdXml( element);
+
+			// id conversion joints
+			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdJoints");
+			if(element!=nullptr)
+				FEJoint::parseIdXml( element);
 
 			// id conversion parameters
 			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdParameters");
@@ -763,12 +828,14 @@ namespace piper {
 
 
 		Quaternion FEModel::getFrameOrientation( const Id& id) const {
-			const Frame* fr= get<Frame>( id);
-			Nodecoord o= get<Node>( fr->getOriginId())->get();
-			Nodecoord f= get<Node>( fr->getFirstDirectionId())->get();
-			Nodecoord p= get<Node>( fr->getPlaneId())->get();
 			Quaternion q;
-			fr->getQuatOrientation( o, f, p, fr->getFirstDirection(), fr->getSecondDirection(), q);
+			const Frame* fr= get<Frame>( id);
+			if (fr->isCompletelyDefined()) {
+				Nodecoord o= get<Node>( fr->getOriginId())->get();
+				Nodecoord f= get<Node>( fr->getFirstDirectionId())->get();
+				Nodecoord p= get<Node>( fr->getPlaneId())->get();
+				fr->getQuatOrientation( o, f, p, fr->getFirstDirection(), fr->getSecondDirection(), q);
+			}
 			return q;
 		}
 

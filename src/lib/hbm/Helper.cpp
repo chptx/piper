@@ -8,7 +8,7 @@ using namespace std;
 namespace piper { 
 	namespace hbm {
 
-		FileParts fileparts(const string directory, const string filename)
+		FileParts fileparts(const string& directory, const string& filename)
 		{
 
 			const string os_pathsep("/");
@@ -34,7 +34,7 @@ namespace piper {
 			return fp;
 		}
 
-		FileParts fileparts(const string filename)
+		FileParts fileparts(const string& filename)
 		{
 
 			const string os_pathsep("/");
@@ -84,18 +84,31 @@ namespace piper {
 				return 1;
 		}
 
-		bool getline_skipcomments(ifstream &file, string &line, string comment)
+		bool getline_skipcomments(ifstream &file, string &line, vector<string>& comment, unsigned int& count) {
+			if (comment.size()==0)
+				return getline (file,line);
+			else {
+				while (getline (file,line)) {
+					count++;
+					if (!isComment( line, comment)) {
+						line.erase(line.find_last_not_of(" \r\t")+1);
+						return true;
+					}
+				}
+				return false;
+			}
+		}
+
+		bool getline_skipcomments(ifstream &file, string &line, string& comment, unsigned int& count)
 		{
-			bool ret=false;
 			while (getline (file,line)) {
-				//if (line.compare(0,1,comment,0,comment.length()) != 0) {
-				if (line.find(comment) != 0) {
+				count++;
+				if (!isComment(line, comment)) {
 					line.erase(line.find_last_not_of(" \r\t")+1);
-					ret=true;
-					return ret;
+					return true;
 				}
 			}
-			return ret;
+			return false;
 		}
 
 		void copyline(ofstream &outfile, string &line)
@@ -126,13 +139,16 @@ namespace piper {
 			}
 		}
 
-		bool isComment( std::string &line, std::string& comment) {
-			if (line.compare(0,1,comment,0,comment.length()) == 0)
-				return true;
-			else
-				return false;
+		bool isComment( const std::string &line, const std::string& comment) {
+			return (line.compare(0,1,comment,0,comment.length()) == 0);
 		}
-
-
+		
+		bool isComment( const string &line, const vector<string>& comment) {
+			for (vector<string>::const_iterator it=comment.begin(); it!=comment.end(); ++it) {
+				if (isComment(line, *it))
+					return true;
+			}
+			return false;
+		}
 	}
 }

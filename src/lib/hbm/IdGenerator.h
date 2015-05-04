@@ -79,9 +79,9 @@ namespace piper {
 
 		template <typename T>
 		class HBM_EXPORT IdGenerator {
-			static unsigned cs_count_;
 			static std::map<IdFormat, unsigned int, IdFormatCompare> m_map_idf_id;
 			static std::map<unsigned int, IdFormat> m_map_id_idf;
+			static unsigned cs_count_;
 		public:
 			IdGenerator( const std::string& k, const unsigned int& id) {
 				++cs_count_;
@@ -109,6 +109,8 @@ namespace piper {
 			}
 
 			static unsigned int count() { return cs_count_; }
+			static size_t getMapSize();
+			static bool checkMapSize();
 			static IdFormat getIdFormat(const unsigned int& id) {return m_map_id_idf[id];}
 			static Id getIdfromIdFormat( const IdFormat& idf) {
 				if ( !isRegisteredIdFormat( idf)) {
