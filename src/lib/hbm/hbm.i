@@ -11,10 +11,12 @@
 #include "Metadata.h"
 #include "FEModel.h"
 #include "Entity.h"
+#include "EntityJoint.h"
 %}
 
 namespace std {
 %template(EntityCont) std::map<std::string, piper::hbm::Entity>;
+%template(JointCont)  std::map<std::string, piper::hbm::EntityJoint>;
 %template(SId) std::set<unsigned int>;
 %template(Vecd) std::vector<double>;
 }
@@ -50,6 +52,14 @@ public:
     piper::hbm::SId groupGroup;
 };
 
+class EntityJoint {
+public:
+
+    std::string const& name() const;
+
+};
+
+
 class FEModel {
 public:
 
@@ -65,7 +75,10 @@ class Metadata {
 public:
 
 typedef std::map<std::string, piper::hbm::Entity> EntityCont;
+typedef std::map<std::string, piper::hbm::EntityJoint> JointCont;
+
 EntityCont const& entities();
+JointCont& joints();
 
 };
 
