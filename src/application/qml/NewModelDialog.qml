@@ -4,7 +4,7 @@ import QtQuick.Dialogs 1.2
 
 Dialog {
     title: "New model..."
-    standardButtons: StandardButton.Open | StandardButton.Cancel
+    standardButtons: StandardButton.Ok | StandardButton.Cancel
     visible: false
 
     property url parserRulesFilePath
