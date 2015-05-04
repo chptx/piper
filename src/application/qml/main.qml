@@ -281,9 +281,6 @@ ApplicationWindow {
             title: qsTr("&Model")
             MenuItem { action: newAction }
             MenuItem { action: openAction }
-            MenuItem { action: loadCtrlPtSrcAction }
-            MenuItem { action: loadCtrlPtDestAction }
-            MenuItem { action: loadCtrlPtWeightAction }
 
 
             Menu {
@@ -298,6 +295,14 @@ ApplicationWindow {
             MenuSeparator { }
             MenuItem { action: quitAction }
         }
+        Menu {
+            id: menuKriging
+            title: qsTr("Kriging")
+            MenuItem { action: loadCtrlPtSrcAction }
+            MenuItem { action: loadCtrlPtDestAction }
+            MenuItem { action: loadCtrlPtWeightAction }
+        }
+
         Menu {
             enabled: !context.isBusy
             title: qsTr("&Help")
