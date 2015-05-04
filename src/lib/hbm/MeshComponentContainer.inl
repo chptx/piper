@@ -137,12 +137,18 @@ namespace piper {
 
 		template< typename Tcomponent>
 		Id MeshComponentContainer< Tcomponent>::getMinId() const {
-			return container.cbegin()->first;
+            if (container.empty())
+                return 0;
+            else
+                return container.cbegin()->first;
 		}
 
 		template< typename Tcomponent>
 		Id MeshComponentContainer< Tcomponent>::getMaxId() const {
-			return container.crbegin()->first;
+            if (container.empty())
+                return 0;
+            else
+                return container.crbegin()->first;
 		}
 
 		template< typename Tcomponent>
