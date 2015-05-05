@@ -42,6 +42,7 @@ set(QML_FILES
 set(SOFA_SCENES
     module/sofaDisplay/sceneDisplay.py
     module/sofaSmoothing/sceneSmoothing.py
+    module/sofaDisplay/DisplayTools.py
 )
 
 set(QRC_FILES

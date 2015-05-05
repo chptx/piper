@@ -9,6 +9,7 @@ import Sofa
 import SofaPython.Tools
 import piper.common
 import piper.hbm
+from DisplayTools import (insertTopologyViewer)
 
 class ColorFactory:
     """Simple palette generator using the HSV color space"""
@@ -36,12 +37,12 @@ def createScene(rootNode):
     for entity in model.metadata().entities().values():
         #print "Entity:", entity.name()
         entityNode = rootNode.createChild(entity.name())
-        entityNode.createObject("PiperMeshLoader", name="loader", entityName=entity.name(), triangulate=False)
-        entityNode.createObject(
-        "VisualModel", name="visual",
-        position="@loader.position", triangles="@loader.triangles",
-        color=SofaPython.Tools.listToStr(colors.getColor(i)))
-        entityNode.createObject("MeshTopology", src="@loader")
+        entityNode.createObject("PiperMeshLoader", name="loader", entityName=entity.name(), triangulate=False, createSubelements=False)
+        color=SofaPython.Tools.listToStr(colors.getColor(i))
+        insertTopologyViewer(entityNode,"triangles",False,False,color)
+        insertTopologyViewer(entityNode,"quads",True,False,color)
+        insertTopologyViewer(entityNode,"tetrahedra",False,True,color)
+        insertTopologyViewer(entityNode,"hexahedra",False,True,color)
         i=i+1
 
     for ctrlPt in model.metadata().interactionControlPoints().values():
@@ -49,14 +50,21 @@ def createScene(rootNode):
             ctrlPtId = ctrlPt.id()
             ctrlPtNode = rootNode.createChild("ctrlPt"+str(ctrlPtId))
             ctrlPtNode.createObject("PiperMeshLoader", name="loader", controlPointId=ctrlPtId, triangulate=False)
-            ctrlPtNode.createObject('MechanicalObject', template='Vec3d', name='ctrlPtPos', showObject='true' , position="@loader.position",                                         showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
+            ctrlPtNode.createObject('MechanicalObject', template='Vec3d', name='ctrlPtPos', showObject='true' , position="@loader.position", showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
             i=i+1
 
     fullModel = rootNode.createChild("fullModel")
   #  fullModel.createObject("VisualStyle", displayFlags="showWireframe")
-    fullModel.createObject("PiperMeshLoader", name="loader", loadModel=True, triangulate=False)
-    fullModel.createObject("VisualModel", name="visual", position="@loader.position", triangles="@loader.triangles", color="yellow")
-    fullModel.createObject("MeshTopology", src="@/fullModel/loader")
+    fullModel.createObject("PiperMeshLoader", name="loader", loadModel=True, triangulate=False, createSubelements=False)
+    #fullModel.createObject("VisualModel", name="visual", position="@loader.position", triangles="@loader.triangles", color="yellow")
+    #fullModel.createObject("MeshTopology", src="@/fullModel/loader")
+
+    insertTopologyViewer(fullModel,"triangles",False,False,"yellow")
+    print "Quads"
+    insertTopologyViewer(fullModel,"quads",True,False,"yellow")
+    insertTopologyViewer(fullModel,"tetrahedra",False,True,"yellow")
+    insertTopologyViewer(fullModel,"hexahedra",True,True,"yellow")
+
     fullModel.activated = True
 
 
