@@ -1,5 +1,5 @@
 /**
-\page main Piper Projet
+\mainpage Piper Projet
 
 The piper project provides a main application split in several modules which are themselves based on a set of reusable librairies.
 
@@ -7,7 +7,7 @@ The piper project provides a main application split in several modules which are
 
 \section modules The modules
 
-\subsection libhbm modCheck Check module
+\subsection modCheck Check module
 
 This module checks several elements of your model and files and outputs a diagnostic.
 
