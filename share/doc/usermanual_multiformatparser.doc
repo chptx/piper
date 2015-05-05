@@ -1,0 +1,263 @@
+/*! \page multiformatparser The Multi Format Parser
+
+\tableofcontents
+
+
+\section introdution Introduction
+
+A dedicated XML-based language is documented in this section to describe rule 
+to parse the Finite Element format and the define the structure of the HBM according to PIPER description.
+
+Links to obtain information regarding xml format: [W3SCHOOLS]
+
+[W3SCHOOLS]: http://www.w3schools.com/xml/
+
+
+
+<hr>
+\section genstruct General Structure of the Parser File
+
+The xml file is organized under the root element of the xml file "format_description" as follow:
+\li \ref formatinformation
+\li \ref meshcomponent
+\li \ref asso
+\li \ref rule
+
+    <-- XML declaration -->
+    <?xml version="1.0" encoding="UTF-8"?>
+    <!DOCTYPE format_description SYSTEM "ParsingRules.dtd">
+    
+    <-- Root element of the parser document -->
+    <format_description>    
+		<-- formatInformation element of the parser document: Repetition 1 -->
+		<-- This element declares some basic information on the format -->
+		<formatInformation format="FormatName">
+		….
+		</formatInformation>
+    
+		<-- meshComponent element of the parser document: Repetition 1 -->
+		<-- This element declares association between keyword and PIPER component -->
+		<meshComponent>
+		….
+		</ meshComponent >
+    
+		<-- association element of the parser document: Repetition 1 -->
+		<association>
+		…
+		</association>
+    
+		<-- rule element of the parser document: Repetition once per keyword to parse -->
+		<rule keyword="kw ">
+		</ rule >
+    </format_description>
+
+
+\subsection formatinformation "formatInformation" element
+
+\subsection meshcomponent "meshComponent" element
+
+\subsection asso "association" element
+
+\subsection rule "rule" element
+
+<hr>
+\section parsingop Parsing operations
+
+\secreflist
+\refitem ruleelement rule
+\refitem nextelement nextLine
+\refitem parselement parse
+\refitem parserulelement parserule
+\endsecreflist
+
+
+\subsection ruleelement "rule" element
+
+\subsection nextelement "nextLine" element
+
+\subsection parselement "parse" element
+
+This element is used to defined how to parse the current line or variable of type character and assign the result in a variable.
+
+Option of the "parse" element:\n
+<b>format:</b> Type of data to be parsed. It can be C (caracters), F (non integer number), UI (interger number), UIpos (strictly positive integer number).\n
+<b>offset:</b> Offset in digit if no separator is defined either in “parse” element or “formatinformation” element. Number of separator if a separator is defined 
+either in “parse” element or “formatinformation” element.\n
+<b>length:</b> Number of digit to parse. It must be zero if a separator is defined\n
+<b>separator:</b> Defined a separator character for this “parse” element only. Default is no separator defined. If length equal 0 and a separator is defined 
+in “formatinformation” element, this separator is use for parsing.\n
+<b>repeat:</b> repeat the parse operation considering the offsetrepeat. The result of parsing is accumulated in the variable as a vector.\n
+<b>offsetrepeat:</b> Offset in digit if no separator is defined either in “parse” element or “formatinformation” element between repeated parse operations. 
+Default value is 0 if length is different from 0 and 1 if length equal to 0. Number of separator if a separator is defined either in “parse” element or
+ “formatinformation” element between repeated parse operations.\n
+
+\n
+<b>Example 1:</b> Parse in fixed length format.\n
+String to parse (blank are replaced by dot for visiblity and parsed value are in bold)\n
+…….1.5<b>……0.06</b>……..-2………0\n
+
+    <parse format="F" separator="none" repeat="1" offset="10" length="10">
+    	<variableAssign name="var1"/>
+    </parse>
+
+<b>Example 2:</b> Parse with comma separator.\n
+String to parse (parsed value are in bold)\n
+ 1.5<b>,0.06</b>,-2,0\n
+
+\li If separator for this line is different from separator defined in “formatinformation” element:\n
+
+    <parse format="F" separator="," repeat="1" offset="1" length="0">
+		<variableAssign name="var1"/>
+    </parse>
+\li Otherwise:\n
+
+    <parse format="F" repeat="1" offset="1" length="0">
+		<variableAssign name="var1"/>
+    </parse>
+
+<b>Example 3:</b> Parse in fixed length format with repetition.\n
+String to parse (blank are replaced by dot for visiblity and parsed value are in bold)\n
+.7020553<b>……..0.546867……-93.736504………14.2672</b>\n
+
+    <parse format="F" separator="none" repeat="3" offset="8" length="16">
+		<variableAssign name="var1"/>
+    </parse>
+The result is stored in var1 and var1 is a vector of 3 non-integer number.\n
+
+<b>Example 4:</b> Same as 3 with comma separator.\n
+String to parse (parsed value are in bold)\n
+7020553,<b>0.546867</b>,<b>-93.736504</b>,<b>14.2672</b>\n
+
+    <parse format="F" separator="none" repeat="3" offset="1" length="0">
+		<variableAssign name="var1"/>
+    </parse>
+The result is stored in var1 and var1 is a vector of 3 non-integer number.\n
+
+\subsection parserulelement "parserule" element
+
+This element is used to describe parse actions to be performed on the current line or variable of type character.\n
+
+Example of a set of two parse actions on the current line:\n
+
+    <parseRule>
+		<curLine/>
+		<parse format="C" separator="none" repeat="1" offset="8" length="10">
+			<variableAssign name="var1"/>
+		</parse>
+		<parse format="UI" separator="none" repeat="2" offset="20" length="10">
+			<variableAssign name="var2"/>
+		</parse>
+    </parseRule>
+
+Example of a set of two parse actions on variable varstr (this variable must be a variable of type C):\n
+
+    <parseRule>
+		<variable name="varstr"/>
+		<parse format="C" separator="none" repeat="1" offset="8" length="10">
+			<variableAssign name="var1"/>
+		</parse>
+		<parse format="UI" separator="none" repeat="2" offset="20" length="10">
+			<variableAssign name="var2"/>
+		</parse>
+    </parseRule>
+	
+	
+<hr>
+\section condstat Conditional Statement
+
+\li \ref doifstat 
+\li \ref whilestat 
+\li \ref foreachstat 
+
+\subsection doifstat "doIf" statement
+
+The “if” statement is used for conditional execution:\n
+    <doIf>
+		<condition>
+			<-- expression of the condition: see Boolean operation->
+			…..
+		</condition>
+		<body>
+			<-- expressions in body are executed if condition is true->
+			…..
+		</body>
+    </doIf>
+
+
+\subsection whilestat "while" statement
+
+The “while” statement is used to repeat execution as long as the condition is true:\n
+
+    <doWhile>
+		<condition>
+			<-- expression of the condition: see Boolean operation->
+			…..
+		</condition>
+		<body>
+			<-- expressions in body are executed if condition is true->
+			…..
+		</body>
+    </doWhile>
+  
+
+\subsection foreachstat "forEach" statement
+
+The “forEach” statement is used to iterate over elements of a vector variable:\n
+
+    <forEach>
+		<-- variable name to iterate on->
+		<variable name="iterable_variable"/>
+		<-- variable name of the iterator->
+		<variableAssign name="iterator_variable"/>
+		<condition>
+			<-- expression of the condition: see Boolean operation->
+			…..
+			</condition>
+		<body>
+		<-- expressions in body are executed if condition is true->
+		…..
+		</body>
+    </ forEach>
+
+
+<hr>
+\section boolstat Boolean Operation
+
+The set of operations return a Boolean depending on the result of the evaluation.
+
+\li \ref findbool 
+\li \ref notfindbool 
+\li \ref equalbool 
+
+\subsection findbool "find" operation
+
+This operation return true if the set of characters defined in “value” is find the variable (variable must be a variable of type C) or current parsed lined. The option “pos” is used to specify if “value” can be in any position in the variable or only at the beginning (pos=”start”).\n
+
+    <-- true if value “str” is found at the beginning of the current parsed line->
+    <find value="str" pos="start"><curLine/></find>
+    
+    <-- true if value “str” is found at any position in the variable varname->
+    <find value="str" pos="any"><variable name="varname"/></find>
+
+\subsection notfindbool "notfind" operation
+
+This operation return true if the set of characters defined in “value” is not find the variable or current parsed lined. Syntax and options are the same as for “find” operation.\n
+
+    <-- true if value “str” is not found at the beginning of the current parsed line->
+    <notfind value="str" pos="start"><curLine/></notfind >
+    
+    <-- true if value “str” is not found at any position in the variable varname->
+    <notfind value=" str " pos="any"><variable name="varname"/></notfind >
+
+
+\subsection equalbool "equal" operation
+
+This operation return true if the set of characters "str" defined in value is equal to current parsed lined or variable "varname".\n
+
+    <-- true if value “str” is equal to the current parsed line->
+    <equal value="str"><curLine/></equal >
+    
+    <-- true if value “str” is to the variable varname->
+    <equal value=" str "><variable name="varname"/></equal >
+
+*/
