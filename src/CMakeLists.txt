@@ -81,10 +81,13 @@ endif(MSVC)
 add_subdirectory(extlibs/tinyxml)
 add_subdirectory(extlibs/gtest)
 
-include_directories(extlibs/gtest/include)
-enable_testing()
 include_directories(extlibs/eigen-3.2.3)
 include_directories(extlibs)
+
+# testing
+include_directories(extlibs/gtest/include)
+enable_testing()
+set(GTEST_OUTPUT "xml:${CMAKE_BINARY_DIR}/test_output/")
 
 
 # piper libraries

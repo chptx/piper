@@ -21,7 +21,7 @@ foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
     add_test(NAME test_kriging_${CONFIGURATION} WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_kriging CONFIGURATIONS ${CONFIGURATION})
 endforeach()
 else()
-    add_test(NAME test_kriging WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_kriging)
+    add_test(NAME test_kriging WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_kriging --gtest_output=${GTEST_OUTPUT})
 endif()
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
