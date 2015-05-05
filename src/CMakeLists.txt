@@ -87,7 +87,7 @@ include_directories(extlibs)
 # testing
 include_directories(extlibs/gtest/include)
 enable_testing()
-set(GTEST_OUTPUT "xml:${CMAKE_BINARY_DIR}/test_output/")
+set(GTEST_OUTPUT "xml:${CMAKE_BINARY_DIR}/test-reports/")
 
 
 # piper libraries
