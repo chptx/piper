@@ -39,8 +39,8 @@ def createScene(rootNode):
         entityNode = rootNode.createChild(entity.name())
         entityNode.createObject("PiperMeshLoader", name="loader", entityName=entity.name(), triangulate=False, createSubelements=False)
         color=SofaPython.Tools.listToStr(colors.getColor(i))
-        insertTopologyViewer(entityNode,"triangles",False,False,color)
-        insertTopologyViewer(entityNode,"quads",True,False,color)
+        insertTopologyViewer(entityNode,"triangles",False,True,color)
+        insertTopologyViewer(entityNode,"quads",False,True,color)
         insertTopologyViewer(entityNode,"tetrahedra",False,True,color)
         insertTopologyViewer(entityNode,"hexahedra",False,True,color)
         i=i+1
@@ -54,16 +54,11 @@ def createScene(rootNode):
             i=i+1
 
     fullModel = rootNode.createChild("fullModel")
-  #  fullModel.createObject("VisualStyle", displayFlags="showWireframe")
     fullModel.createObject("PiperMeshLoader", name="loader", loadModel=True, triangulate=False, createSubelements=False)
-    #fullModel.createObject("VisualModel", name="visual", position="@loader.position", triangles="@loader.triangles", color="yellow")
-    #fullModel.createObject("MeshTopology", src="@/fullModel/loader")
-
-    insertTopologyViewer(fullModel,"triangles",False,False,"yellow")
-    print "Quads"
-    insertTopologyViewer(fullModel,"quads",True,False,"yellow")
-    insertTopologyViewer(fullModel,"tetrahedra",False,True,"yellow")
-    insertTopologyViewer(fullModel,"hexahedra",True,True,"yellow")
+    insertTopologyViewer(fullModel,"triangles",False,True,SofaPython.Tools.listToStr(colors.getColor(10)))
+    insertTopologyViewer(fullModel,"quads",False,True,SofaPython.Tools.listToStr(colors.getColor(20)))
+    insertTopologyViewer(fullModel,"tetrahedra",False,True,SofaPython.Tools.listToStr(colors.getColor(30)))
+    insertTopologyViewer(fullModel,"hexahedra",False,True,SofaPython.Tools.listToStr(colors.getColor(40)))
 
     fullModel.activated = True
 
