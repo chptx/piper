@@ -55,13 +55,13 @@ The xml file is organized under the root element of the xml file "format_descrip
 
 \subsection formatinformation "formatInformation" element
 
-The "formatinformation" element is used to precise a format name "name" and the element is composed of:\n
+The \p formatInformation element is used to precise a \p name for the format (mandatory) and the element is composed of:\n
 \li <b>"comment" element:</b> caracter used in the format for comment line. Multiple caracters can be defined (separated by whitespace).
 \li <b>"include" element:</b> keyword of the format to identified include files of the \ref hbm.
 \li <b>"separator" element:</b> caracter used as separator. If whitespace is used as separator in the format, put "ws".
 
 
-Example of "formatInformation" element for Pamcrash. In this format, two different caracters can be placed at the beginning of comment line for comment.\n
+Example of \p formatInformation element for Pamcrash. In this format, two different caracters can be placed at the beginning of comment line for comment.\n
 
 \code{.xml}
     <formatInformation format="PamCrash">
@@ -70,7 +70,7 @@ Example of "formatInformation" element for Pamcrash. In this format, two differe
     </formatInformation>
 \endcode
 
-Example of "formatInformation" element for LS-Dyna using comma as separator.\n
+Example of \p formatInformation element for LS-Dyna using comma as separator.\n
 
 \code{.xml}
     <formatInformation format="LSDyna_separator">
@@ -82,7 +82,7 @@ Example of "formatInformation" element for LS-Dyna using comma as separator.\n
 	
 \subsection meshcomponent "meshComponent" element
 
-The "meshComponent" element defined keywords of the format related to each \ref pipercomp. For each keyword defined in this element, a \ref rule must be defined.\n
+The \p meshComponent element defined keywords of the format related to each \ref pipercomp. For each keyword defined in this element, a \ref rule must be defined.\n
 \ref pipercomp defined in this element:
 \li <b>"componentNode" element:</b> Piper node
 \li <b>"componentElement1D" element:</b> Piper one-dimensional element (\ref meshnodecomp)
@@ -100,7 +100,7 @@ The "meshComponent" element defined keywords of the format related to each \ref 
 In addition, if finite element ordering in the considered format differs for some finite element types from VTK definition adopted in Piper project ([VTK documentation]).
 "elementOrdering" element can be defined to describe sequence ordering to turn finite element definition in Piper element definition.\n
 
-"meshComponent" element:\n
+\p meshComponent element:\n
 
 \code{.xml}
     <meshComponent>
@@ -123,7 +123,7 @@ In addition, if finite element ordering in the considered format differs for som
     </meshComponent>
 \endcode
 
-Example of "meshComponent" element for Pamcrash format.\n
+Example of \p meshComponent element for Pamcrash format.\n
 
 \code{.xml}
     <meshComponent>
@@ -145,7 +145,7 @@ Example of "meshComponent" element for Pamcrash format.\n
     </meshComponent>
 \endcode
 
-Example of "meshComponent" element for LS-Dyna format.\n
+Example of \p meshComponent element for LS-Dyna format.\n
 
 \code{.xml}
     <meshComponent>
@@ -177,7 +177,7 @@ The "association" element is defined to describe the structure of the \ref hbm a
 
 
 
-\subsubsection joint "joint" element
+\subsubsection joint "entity" element
 
 \subsubsection parameter "parameter" element
 
@@ -197,25 +197,25 @@ The "association" element is defined to describe the structure of the \ref hbm a
 \endsecreflist
 
 
-\subsection ruleelement "rule" element
 
-\subsection nextelement "nextLine" element
 
-\subsection parselement "parse" element
+\subsection nextelement \p nextLine element
+
+\subsection parselement \p parse element
 
 This element is used to defined how to parse the current line or variable of type character and assign the result in a variable.
 
-Option of the "parse" element:\n
+Option of the \p parse element:\n
 <b>format:</b> Type of data to be parsed. It can be C (caracters), F (non integer number), UI (interger number), UIpos (strictly positive integer number).\n
-<b>offset:</b> Offset in digit if no separator is defined either in “parse” element or “formatinformation” element. Number of separator if a separator is defined 
-either in “parse” element or “formatinformation” element.\n
+<b>offset:</b> Offset in digit if no separator is defined either in \p parse element or “formatinformation” element. Number of separator if a separator is defined 
+either in \p parse element or “formatinformation” element.\n
 <b>length:</b> Number of digit to parse. It must be zero if a separator is defined\n
-<b>separator:</b> Defined a separator character for this “parse” element only. Default is no separator defined. If length equal 0 and a separator is defined 
-in “formatinformation” element, this separator is use for parsing.\n
-<b>repeat:</b> repeat the parse operation considering the offsetrepeat. The result of parsing is accumulated in the variable as a vector.\n
-<b>offsetrepeat:</b> Offset in digit if no separator is defined either in “parse” element or “formatinformation” element between repeated parse operations. 
-Default value is 0 if length is different from 0 and 1 if length equal to 0. Number of separator if a separator is defined either in “parse” element or
- “formatinformation” element between repeated parse operations.\n
+<b>separator:</b> Defined a separator character for this \p parse element only. Default is no separator defined. If length equal 0 and a separator is defined 
+in \ref formatinformation element, this separator is use for parsing.\n
+<b>repeat:</b> repeat the parse operation considering the \p offsetrepeat. The result of parsing is accumulated in the variable as a vector.\n
+<b>offsetrepeat:</b> Offset in digit if no separator is defined either in \p parse element or \ref formatinformation element between repeated parse operations. 
+Default value is 0 if \p length is different from 0 and 1 if \p length equal to 0. Number of separator if a \p separator is defined either in \p parse element or
+ \ref formatinformation element between repeated parse operations.\n
 
 \n
 <b>Example 1:</b> Parse in fixed length format.\n
@@ -232,7 +232,7 @@ String to parse (blank are replaced by dot for visiblity and parsed value are in
 String to parse (parsed value are in bold)\n
  1.5,<b>0.06</b>,-2,0\n
 
-\li If separator for this line is different from separator defined in “formatinformation” element:\n
+\li If separator for this line is different from separator defined in \ref formatinformation element:\n
 
 \code{.xml}
     <parse format="F" separator="," repeat="1" offset="1" length="0">
