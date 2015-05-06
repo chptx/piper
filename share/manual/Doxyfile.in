@@ -743,7 +743,14 @@ WARN_LOGFILE           =
 # spaces.
 # Note: If this tag is empty the current directory is searched.
 
-INPUT                  = @CMAKE_CURRENT_SOURCE_DIR@/../share/manual/.
+INPUT                  = @CMAKE_CURRENT_SOURCE_DIR@/../share/manual/usermanual.dox \
+						 @CMAKE_CURRENT_SOURCE_DIR@/../share/manual/usermanual_introduction.dox \
+						 @CMAKE_CURRENT_SOURCE_DIR@/../share/manual/userrmanual_glossary.doxn \
+						 @CMAKE_CURRENT_SOURCE_DIR@/../share/manual/usermanual_hbmpreparation.dox \
+						 @CMAKE_CURRENT_SOURCE_DIR@/../share/manual/usermanual_multiformatparser.dox \
+						 @CMAKE_CURRENT_SOURCE_DIR@/../share/manual/usermanual_gui.dox \
+						 @CMAKE_CURRENT_SOURCE_DIR@/../share/manual/usermanual_modules.dox 
+
 
 # This tag can be used to specify the character encoding of the source files
 # that doxygen parses. Internally doxygen uses the UTF-8 encoding. Doxygen uses
