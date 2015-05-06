@@ -26,7 +26,23 @@ This section provides definition of specific terms use in this documentation
 <hr>
 \section pipercomp Piper Component 
 
+Three types of component are defined in Piper Model.
+\li \ref meshcomp
+\li \ref structcomp
+\li \ref othercomp
 
+\subsection meshcomp Piper mesh component
+
+\subsubsection meshnodecomp Piper node component
+
+\subsubsection meshelementcomp Piper element component
+
+\subsubsection meshgroupcomp Piper group component
+
+
+\subsection structcomp Piper structural component
+
+\subsection othercomp Piper other component
 
 
 
