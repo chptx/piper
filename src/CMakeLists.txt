@@ -100,18 +100,35 @@ add_subdirectory(application)
 
 find_package(Doxygen)
 if(DOXYGEN_FOUND)
+# full documentation, user manual and API
+    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
+    set(DOXYGEN_OUTPUT_DIRECTORY "doc/")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile @ONLY)
     add_custom_target(doc
     ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
-    COMMENT "Generating API documentation with Doxygen"
+    COMMENT "Generating documentation with Doxygen"
     VERBATIM)
-    configure_file(${CMAKE_CURRENT_SOURCE_DIR}/../share/manual/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/manual/Doxyfile @ONLY)
-    add_custom_target(manual
-    ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/manual/Doxyfile
+
+# user manual only
+    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/.")
+    set(DOXYGEN_OUTPUT_DIRECTORY "userManual/")
+    configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_userManual @ONLY)
+    add_custom_target(user-manual
+    COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_userManual
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
     COMMENT "Generating user manual with Doxygen"
     VERBATIM)
+    if(UNIX)
+        add_custom_command(TARGET user-manual POST_BUILD
+            COMMAND make pdf
+            WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/userManual/latex
+            COMMENT "Generating user manual pdf with LaTeX")
+    endif(UNIX)
+        
+# upload targets (usefull en jenkins slaves)
+    
+    
     add_custom_target(doc-upload-gforge
         COMMAND rsync -rl --delete ${CMAKE_CURRENT_BINARY_DIR}/doc/html/ piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc
         COMMENT "copy html doc to gforge web server"
