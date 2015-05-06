@@ -1,11 +1,10 @@
-/*! \page pipermodules Piper Modules
+/*! \page pageModules
 
 \tableofcontents
 
 Here describe the gui and its principles (need waiting to freeze the GUI)
 
-\li \subpage modulecheck
-\li \subpage modulekriging
-
+- \subpage modulecheck
+- \subpage modulekriging
 
 */
