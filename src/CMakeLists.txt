@@ -127,10 +127,13 @@ if(DOXYGEN_FOUND)
     endif(UNIX)
         
 # upload targets (usefull en jenkins slaves)
-    
-    
     add_custom_target(doc-upload-gforge
         COMMAND rsync -rl --delete ${CMAKE_CURRENT_BINARY_DIR}/doc/html/ piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc
         COMMENT "copy html doc to gforge web server"
     )
+    add_custom_target(user-manual-upload-gforge
+        COMMAND rsync -rl --delete ${CMAKE_CURRENT_BINARY_DIR}/userManual/latex/refman.pdf piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc/.
+        COMMENT "copy pdf user manual to gforge web server"
+    )
+    
 endif(DOXYGEN_FOUND)
