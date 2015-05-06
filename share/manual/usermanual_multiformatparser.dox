@@ -177,7 +177,7 @@ The "association" element is defined to describe the structure of the \ref hbm a
 
 
 
-\subsubsection joint "entity" element
+\subsubsection joint "joint" element
 
 \subsubsection parameter "parameter" element
 
