@@ -106,6 +106,12 @@ if(DOXYGEN_FOUND)
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
     COMMENT "Generating API documentation with Doxygen"
     VERBATIM)
+    configure_file(${CMAKE_CURRENT_SOURCE_DIR}/../share/manual/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/manual/Doxyfile @ONLY)
+    add_custom_target(manual
+    ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/manual/Doxyfile
+    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+    COMMENT "Generating user manual with Doxygen"
+    VERBATIM)
     add_custom_target(doc-upload-gforge
         COMMAND rsync -rl --delete ${CMAKE_CURRENT_BINARY_DIR}/doc/html/ piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc
         COMMENT "copy html doc to gforge web server"
