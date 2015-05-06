@@ -23,6 +23,7 @@ The xml file is organized under the root element of the xml file "format_descrip
 \li \ref asso
 \li \ref rule
 
+\code{.xml}
     <-- XML declaration -->
     <?xml version="1.0" encoding="UTF-8"?>
     <!DOCTYPE format_description SYSTEM "ParsingRules.dtd">
@@ -50,7 +51,7 @@ The xml file is organized under the root element of the xml file "format_descrip
 		<rule keyword="kw ">
 		</ rule >
     </format_description>
-
+\endcode
 
 \subsection formatinformation "formatInformation" element
 
@@ -96,9 +97,11 @@ Default value is 0 if length is different from 0 and 1 if length equal to 0. Num
 String to parse (blank are replaced by dot for visiblity and parsed value are in bold)\n
 …….1.5<b>……0.06</b>……..-2………0\n
 
+\code{.xml}
     <parse format="F" separator="none" repeat="1" offset="10" length="10">
     	<variableAssign name="var1"/>
     </parse>
+\endcode
 
 <b>Example 2:</b> Parse with comma separator.\n
 String to parse (parsed value are in bold)\n
@@ -106,31 +109,41 @@ String to parse (parsed value are in bold)\n
 
 \li If separator for this line is different from separator defined in “formatinformation” element:\n
 
+\code{.xml}
     <parse format="F" separator="," repeat="1" offset="1" length="0">
 		<variableAssign name="var1"/>
     </parse>
+\endcode
+
 \li Otherwise:\n
 
+\code{.xml}
     <parse format="F" repeat="1" offset="1" length="0">
 		<variableAssign name="var1"/>
     </parse>
+\endcode
 
 <b>Example 3:</b> Parse in fixed length format with repetition.\n
 String to parse (blank are replaced by dot for visiblity and parsed value are in bold)\n
 .7020553<b>……..0.546867……-93.736504………14.2672</b>\n
 
+\code{.xml}
     <parse format="F" separator="none" repeat="3" offset="8" length="16">
 		<variableAssign name="var1"/>
     </parse>
+\endcode
+
 The result is stored in var1 and var1 is a vector of 3 non-integer number.\n
 
 <b>Example 4:</b> Same as 3 with comma separator.\n
 String to parse (parsed value are in bold)\n
 7020553,<b>0.546867</b>,<b>-93.736504</b>,<b>14.2672</b>\n
 
+\code{.xml}
     <parse format="F" separator="none" repeat="3" offset="1" length="0">
 		<variableAssign name="var1"/>
     </parse>
+\endcode
 The result is stored in var1 and var1 is a vector of 3 non-integer number.\n
 
 \subsection parserulelement "parserule" element
@@ -139,6 +152,7 @@ This element is used to describe parse actions to be performed on the current li
 
 Example of a set of two parse actions on the current line:\n
 
+\code{.xml}
     <parseRule>
 		<curLine/>
 		<parse format="C" separator="none" repeat="1" offset="8" length="10">
@@ -148,9 +162,11 @@ Example of a set of two parse actions on the current line:\n
 			<variableAssign name="var2"/>
 		</parse>
     </parseRule>
+\endcode
 
 Example of a set of two parse actions on variable varstr (this variable must be a variable of type C):\n
 
+\code{.xml}
     <parseRule>
 		<variable name="varstr"/>
 		<parse format="C" separator="none" repeat="1" offset="8" length="10">
@@ -160,7 +176,7 @@ Example of a set of two parse actions on variable varstr (this variable must be 
 			<variableAssign name="var2"/>
 		</parse>
     </parseRule>
-	
+\endcode
 	
 <hr>
 \section condstat Conditional Statement
@@ -172,6 +188,8 @@ Example of a set of two parse actions on variable varstr (this variable must be 
 \subsection doifstat "doIf" statement
 
 The “if” statement is used for conditional execution:\n
+
+\code{.xml}
     <doIf>
 		<condition>
 			<-- expression of the condition: see Boolean operation->
@@ -182,12 +200,13 @@ The “if” statement is used for conditional execution:\n
 			…..
 		</body>
     </doIf>
-
+\endcode
 
 \subsection whilestat "while" statement
 
 The “while” statement is used to repeat execution as long as the condition is true:\n
 
+\code{.xml}
     <doWhile>
 		<condition>
 			<-- expression of the condition: see Boolean operation->
@@ -198,12 +217,13 @@ The “while” statement is used to repeat execution as long as the condition i
 			…..
 		</body>
     </doWhile>
-  
+\endcode
 
 \subsection foreachstat "forEach" statement
 
 The “forEach” statement is used to iterate over elements of a vector variable:\n
 
+\code{.xml}
     <forEach>
 		<-- variable name to iterate on->
 		<variable name="iterable_variable"/>
@@ -218,7 +238,7 @@ The “forEach” statement is used to iterate over elements of a vector variabl
 		…..
 		</body>
     </ forEach>
-
+\endcode
 
 <hr>
 \section boolstat Boolean Operation
@@ -233,31 +253,36 @@ The set of operations return a Boolean depending on the result of the evaluation
 
 This operation return true if the set of characters defined in “value” is find the variable (variable must be a variable of type C) or current parsed lined. The option “pos” is used to specify if “value” can be in any position in the variable or only at the beginning (pos=”start”).\n
 
+\code{.xml}
     <-- true if value “str” is found at the beginning of the current parsed line->
     <find value="str" pos="start"><curLine/></find>
     
     <-- true if value “str” is found at any position in the variable varname->
     <find value="str" pos="any"><variable name="varname"/></find>
-
+\endcode
+    
 \subsection notfindbool "notfind" operation
 
 This operation return true if the set of characters defined in “value” is not find the variable or current parsed lined. Syntax and options are the same as for “find” operation.\n
 
+\code{.xml}
     <-- true if value “str” is not found at the beginning of the current parsed line->
     <notfind value="str" pos="start"><curLine/></notfind >
     
     <-- true if value “str” is not found at any position in the variable varname->
     <notfind value=" str " pos="any"><variable name="varname"/></notfind >
-
+\endcode
 
 \subsection equalbool "equal" operation
 
 This operation return true if the set of characters "str" defined in value is equal to current parsed lined or variable "varname".\n
 
+\code{.xml}
     <-- true if value “str” is equal to the current parsed line->
     <equal value="str"><curLine/></equal >
     
     <-- true if value “str” is to the variable varname->
     <equal value=" str "><variable name="varname"/></equal >
+\endcode
 
 */
