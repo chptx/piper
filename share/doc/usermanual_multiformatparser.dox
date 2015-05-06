@@ -63,19 +63,22 @@ The "formatinformation" element is used to precise a format name "name" and the 
 
 Example of "formatInformation" element for Pamcrash. In this format, two different caracters can be placed at the beginning of comment line for comment.\n
 
+\code{.xml}
     <formatInformation format="PamCrash">
 		<comment>$ #</comment>
 		<include>INCLU</include>
     </formatInformation>
+\endcode
 
 Example of "formatInformation" element for LS-Dyna using comma as separator.\n
 
+\code{.xml}
     <formatInformation format="LSDyna_separator">
 		<comment>$</comment>
 		<include>*INCLUDE</include>
 		<separator>,</spearator>
     </formatInformation>
-	
+\endcode
 	
 \subsection meshcomponent "meshComponent" element
 
@@ -99,6 +102,7 @@ In addition, if finite element ordering in the considered format differs for som
 
 "meshComponent" element:\n
 
+\code{.xml}
     <meshComponent>
 		<componentNode>kw kw</componentNode>
 		<componentElement1D>kw kw</componentElement1D>
@@ -117,9 +121,11 @@ In addition, if finite element ordering in the considered format differs for som
 			<hexa>...</hexa>
 		</elementOrdering>
     </meshComponent>
+\endcode
 
 Example of "meshComponent" element for Pamcrash format.\n
 
+\code{.xml}
     <meshComponent>
 		<componentNode>NODE</componentNode>
 		<componentElement1D>BEAM SPRING</componentElement1D>
@@ -137,9 +143,11 @@ Example of "meshComponent" element for Pamcrash format.\n
 			<penta>1 2 5 3 4 6</penta>
 		</elementOrdering>
     </meshComponent>
+\endcode
 
 Example of "meshComponent" element for LS-Dyna format.\n
 
+\code{.xml}
     <meshComponent>
     	<componentNode>*NODE</componentNode>
     	<componentElement1D>*ELEMENT_BEAM *ELEMENT_DISCRETE</componentElement1D>
@@ -156,6 +164,7 @@ Example of "meshComponent" element for LS-Dyna format.\n
     		<penta>1 2 5 3 4 6</penta>
     	</elementOrdering>	
     </meshComponent>
+\endcode
 	
 [VTK documentation]: http://www.vtk.org/wp-content/uploads/2015/04/file-formats.pdf
 
@@ -280,7 +289,6 @@ Example of a set of two parse actions on the current line:\n
 		</parse>
     </parseRule>
 \endcode
-
 Example of a set of two parse actions on variable varstr (this variable must be a variable of type C):\n
 
 \code{.xml}
@@ -322,7 +330,7 @@ The “if” statement is used for conditional execution:\n
 \subsection whilestat "while" statement
 
 The “while” statement is used to repeat execution as long as the condition is true:\n
-
+\code{.xml}
 \code{.xml}
     <doWhile>
 		<condition>
@@ -339,7 +347,7 @@ The “while” statement is used to repeat execution as long as the condition i
 \subsection foreachstat "forEach" statement
 
 The “forEach” statement is used to iterate over elements of a vector variable:\n
-
+\code{.xml}
 \code{.xml}
     <forEach>
 		<-- variable name to iterate on->
