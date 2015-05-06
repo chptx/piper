@@ -13,7 +13,7 @@ Links to obtain information regarding xml format: [W3SCHOOLS]
 [W3SCHOOLS]: http://www.w3schools.com/xml/
 
 
-
+\n\n
 <hr>
 \section genstruct General Structure of the Parser File
 
@@ -185,7 +185,7 @@ The "association" element is defined to describe the structure of the \ref hbm a
 \subsection rule "rule" element
 
 
-
+\n\n
 <hr>
 \section parsingop Parsing operations
 
@@ -302,7 +302,8 @@ Example of a set of two parse actions on variable varstr (this variable must be 
 		</parse>
     </parseRule>
 \endcode
-	
+
+\n\n
 <hr>
 \section condstat Conditional Statement
 
@@ -365,6 +366,7 @@ The “forEach” statement is used to iterate over elements of a vector variabl
     </ forEach>
 \endcode
 
+\n\n
 <hr>
 \section boolstat Boolean Operation
 
@@ -410,4 +412,25 @@ This operation return true if the set of characters "str" defined in value is eq
     <equal value=" str "><variable name="varname"/></equal >
 \endcode
 
+\n\n
+<hr>
+\section pipercompop Piper Component operation
+
+\li \ref pipernode
+\li \ref piperelem
+\li \ref pipergroup
+\li \ref piperframe
+\li \ref piperjoint
+
+\subsection pipernode Piper Node operation
+
+\subsection piperelem Piper Element operation
+
+\subsection pipergroup Piper Group operation
+
+\subsection piperframe Piper Frame operation
+
+\subsection piperjoint Piper Joint operation
+
+\section examples Examples
 */

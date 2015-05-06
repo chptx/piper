@@ -1,0 +1,11 @@
+/*! \page pipermodules Piper Modules
+
+\tableofcontents
+
+Here describe the gui and its principles (need waiting to freeze the GUI)
+
+\li \subpage modulecheck
+\li \subpage modulekriging
+
+
+*/
