@@ -9,7 +9,7 @@ import Sofa
 import SofaPython.Tools
 import piper.common
 import piper.hbm
-from DisplayTools import (insertTopologyViewer)
+from DisplayTools import (insertTopologyViewer,insertQualityMetric,insertQualityMetricVisu)
 
 class ColorFactory:
     """Simple palette generator using the HSV color space"""
@@ -29,6 +29,7 @@ def createScene(rootNode):
     colors = ColorFactory()
 
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
+    rootNode.createObject("RequiredPlugin", name="Anatomy")
     rootNode.createObject('ClipPlane', name="Clip", normal="0 -1 0", position="0 -50 0", active=True)
  
 
@@ -43,6 +44,17 @@ def createScene(rootNode):
         insertTopologyViewer(entityNode,"quads",False,True,color)
         insertTopologyViewer(entityNode,"tetrahedra",False,True,color)
         insertTopologyViewer(entityNode,"hexahedra",False,True,color)
+        
+        insertQualityMetric(entityNode,0,"triangles")
+        insertQualityMetric(entityNode,0,"quads")
+        insertQualityMetric(entityNode,0,"tetrahedra")
+        insertQualityMetric(entityNode,0,"hexahedra")
+
+        insertQualityMetricVisu(entityNode,"triangles")
+        insertQualityMetricVisu(entityNode,"quads")
+        insertQualityMetricVisu(entityNode,"tetrahedra")
+        insertQualityMetricVisu(entityNode,"hexahedra")
+
         i=i+1
 
     for ctrlPt in model.metadata().interactionControlPoints().values():
@@ -59,6 +71,16 @@ def createScene(rootNode):
     insertTopologyViewer(fullModel,"quads",False,True,SofaPython.Tools.listToStr(colors.getColor(20)))
     insertTopologyViewer(fullModel,"tetrahedra",False,True,SofaPython.Tools.listToStr(colors.getColor(30)))
     insertTopologyViewer(fullModel,"hexahedra",False,True,SofaPython.Tools.listToStr(colors.getColor(40)))
+
+    insertQualityMetric(fullModel,0,"triangles")
+    insertQualityMetric(fullModel,0,"quads")
+    insertQualityMetric(fullModel,0,"tetrahedra")
+    insertQualityMetric(fullModel,0,"hexahedra")
+
+    insertQualityMetricVisu(fullModel,"triangles")
+    insertQualityMetricVisu(fullModel,"quads")
+    insertQualityMetricVisu(fullModel,"tetrahedra")
+    insertQualityMetricVisu(fullModel,"hexahedra")
 
     fullModel.activated = True
 
