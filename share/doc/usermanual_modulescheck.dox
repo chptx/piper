@@ -1,8 +1,5 @@
 /*! \page modulecheck Check Module 
 
-\tableofcontents
-
-Help for Check model
-
+This module checks several elements of your model and files and outputs a diagnostic.
 
 */
