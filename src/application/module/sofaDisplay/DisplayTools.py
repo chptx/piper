@@ -17,11 +17,11 @@ def insertTopologyViewer(parentNode, topologyKind, triangulate, createSubelement
     else:
         toponode.createObject('MeshTopology', **kwArgs)
 
-
+    displayEdge=toponode.createChild("displayEdge")
+    displayEdge.createObject("VisualModel", name="visual", position="@../submesh.position", edges='@../submesh.edges', lineWidth="1", lineSmooth=False)
     displayElement=toponode.createChild("displayElement")
     displayElement.createObject("VisualModel", name="visual", position="@../submesh.position", triangles="@../submesh.triangles", quads="@../submesh.quads", color=color) 
-    displayEdge=toponode.createChild("displayEdge")
-    displayEdge.createObject("VisualModel", name="visual", position="@../submesh.position", edges='@../submesh.edges', lineWidth="1.2", lineSmooth=True)
+
     
     return toponode
 
@@ -37,11 +37,11 @@ def insertQualityMetric(parentNode,metric,topologyKind):
 def insertQualityMetricVisu(parentNode,topologyKind):
     parentTopoNode = parentNode.getChild(topologyKind)
     if parentTopoNode is not None:
-        visuNode = parentTopoNode.createChild("QualityMetricVisu")
-        visuNode.createObject('ColorMap', name="ColorMap1", paletteSize="256", colorScheme="Green", showLegend="0")
-        visuNode.createObject('ColorMap', name="ColorMap2", paletteSize="256", colorScheme="Red", showLegend="0")
-        visuNode.createObject('ColorMap', name="ColorMap3", paletteSize="256", colorScheme="Blue", showLegend="0")     
-        visuNode.createObject('DataDisplayTopo', template="ExtVec3f",name="dataDisplayTopo1", maximalRange="0", hasUserRange="1", hasSuppColorMap="1", userRange="-1.1547 0.2 0.9 1.1547", hasAlpha="1", userAlpha="1 0.15 0.15" ,cellData='@../QualityMetricCompute/quality.position', colorMapName2="ColorMap2", colorMapName3="ColorMap3")
-        visuNode.createObject('IdentityMapping',template="Vec3d,ExtVec3f", name="identityMap0",  input="@../", output="@./")
+        displayQuality = parentTopoNode.createChild("displayQuality")
+        displayQuality.createObject('ColorMap', name="ColorMap1", paletteSize="256", colorScheme="Green", showLegend="0")
+        displayQuality.createObject('ColorMap', name="ColorMap2", paletteSize="256", colorScheme="Red", showLegend="0")
+        displayQuality.createObject('ColorMap', name="ColorMap3", paletteSize="256", colorScheme="BlueInv", showLegend="0")     
+        displayQuality.createObject('DataDisplayTopo', template="ExtVec3f",name="dataDisplayTopo1", maximalRange="0", hasUserRange="1", hasSuppColorMap="1", userRange="-1.1547 0.2 0.5 1.1547", hasAlpha="0", CullBackFace="0", drawWithLight="0", userAlpha="1 0.15 0.15" ,cellData='@../QualityMetricCompute/quality.position', colorMapName2="ColorMap2", colorMapName3="ColorMap3")
+        displayQuality.createObject('IdentityMapping',template="Vec3d,ExtVec3f", name="identityMap0",  input="@../", output="@./")
 
     return None
