@@ -708,6 +708,16 @@ namespace piper {
 				typedef std::map<std::string, updateInfo> KeywordUpdateCont;
 				KeywordUpdateCont keywordrulesupdate;
 				updateInfo curupdateinfo;
+				// update context
+				struct updateContext {
+					bool inkw;
+					int count;
+					std::vector<bool> isupdateline;
+					std::vector<std::string> updatelinekw;
+					std::map<int,std::set<std::string>> map_count_var;
+					void reset() {count=-1;isupdateline.clear(); updatelinekw.clear();map_count_var.clear();}
+				};
+				updateContext curupdatecontext;
 				// struture to store parameter context
 				typedef std::map<std::string, std::vector<IdFormat>> parameterContextCont;
 				parameterContextCont parametercontext; // restriction of parameter to keep in FEmodel based on kw
