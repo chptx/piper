@@ -7,14 +7,14 @@
 namespace piper {
 	namespace hbm {
 
-		EntityJoint::EntityJoint(): m_name("undefined"), m_hasFrame(false), m_hasDof(false)
+        EntityJoint::EntityJoint(): m_name("undefined")
 		{}
 
 		EntityJoint::EntityJoint(std::string const& name)
-			: m_name(name), m_hasFrame(false), m_hasDof(false)
+            : m_name(name)
 		{}
 
-		EntityJoint::EntityJoint(tinyxml2::XMLElement* element): m_name("undefined"), m_hasFrame(false), m_hasDof(false)
+        EntityJoint::EntityJoint(tinyxml2::XMLElement* element): m_name("undefined")
 		{
 			parseXml(element);
 		}
@@ -29,7 +29,6 @@ namespace piper {
 		//}
 
 		void EntityJoint::setFrameId( const Id& id) {
-			m_hasFrame=true;
 			m_frame_id=id;
 		}
 
@@ -39,7 +38,6 @@ namespace piper {
 
 
 		void EntityJoint::setDof( const std::array<bool,6> dof) {
-			m_hasDof=true;
 			m_dof=dof;
 		}
 
@@ -80,7 +78,6 @@ namespace piper {
 			//	id >> m_idjoint;	
 			//}
 			if (element->FirstChildElement("FrameId")) {
-				m_hasFrame=true;
 				std::stringstream id(element->FirstChildElement("FrameId")->GetText());
 				id >> m_frame_id;	
 			}
@@ -90,7 +87,6 @@ namespace piper {
 				id >> m_center_id;	
 			}
 			if (element->FirstChildElement("Dof")) {
-				m_hasDof=true;
 				std::vector<bool> vdof;
 				parseValue(vdof, element->FirstChildElement("Dof"));
 				int n=0;
@@ -124,21 +120,20 @@ namespace piper {
 				xmlId->SetText( m_center_id);
 				element->InsertEndChild(xmlId);
 			}
-			if (m_hasFrame) {
-				tinyxml2::XMLElement* xmlId;
-				xmlId = element->GetDocument()->NewElement("FrameId");
-				xmlId->SetText( m_frame_id);
-				element->InsertEndChild(xmlId);
-			}
-			if (m_hasDof) {
-				tinyxml2::XMLElement* xmlDof;
-				xmlDof = element->GetDocument()->NewElement("Dof");
-				std::vector<bool> vdof;
-				for (size_t n=0; n<6; n++)
-					vdof.push_back( m_dof.at(n));
-				serializeValue(xmlDof, vdof);
-				element->InsertEndChild(xmlDof);
-			}
+            // frame
+            tinyxml2::XMLElement* xmlId;
+            xmlId = element->GetDocument()->NewElement("FrameId");
+            xmlId->SetText( m_frame_id);
+            element->InsertEndChild(xmlId);
+
+            // dof
+            tinyxml2::XMLElement* xmlDof;
+            xmlDof = element->GetDocument()->NewElement("Dof");
+            std::vector<bool> vdof;
+            for (size_t n=0; n<6; n++)
+                vdof.push_back( m_dof.at(n));
+            serializeValue(xmlDof, vdof);
+            element->InsertEndChild(xmlDof);
 
 		}
 
