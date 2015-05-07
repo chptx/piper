@@ -143,52 +143,6 @@ namespace piper {
 				return vloc;
 			}
 
-			void ParserInfo::updateInfo::clear() {
-				m_mapvariable.clear();
-			}
-
-			void ParserInfo::updateInfo::setNewVariable( const string& variable, const string& objectype, const string& objectmethod ) {
-				MethodUdpate tmp;
-				tmp.objectmethod = objectmethod;
-				tmp.objectype = objectype;
-				tmp.objectmethod_userinput.clear();
-				m_mapvariable[variable] = tmp;
-			}
-
-			void ParserInfo::updateInfo::setNewVariable( const string& variable, const string& objectype, const string& objectmethod, const std::string& userinput ) {
-				MethodUdpate tmp;
-				tmp.objectmethod = objectmethod;
-				tmp.objectype = objectype;
-				tmp.objectmethod_userinput = userinput;
-				m_mapvariable[variable] = tmp;
-			}
-
-			bool ParserInfo::updateInfo::isVariableDefined( const std::string& variable) const {
-				if (m_mapvariable.find(variable) != m_mapvariable.end()) 
-					return true;
-				else
-					return false;
-			}
-
-
-			void ParserInfo::updateInfo::getVariableUpdateInfo( const std::string& variable, std::string& objectype, std::string& objectmethod ) const {
-				if (isVariableDefined( variable)) {
-					MethodUdpate tmp = m_mapvariable.at(variable);
-					objectype = tmp.objectype;
-					objectmethod = tmp.objectmethod;
-				}
-			}
-
-			bool ParserInfo::updateInfo::hasUserInput( const std::string& variable) const {
-				if (m_mapvariable.at(variable).objectmethod_userinput.size()>0)
-					return true;
-				else
-					return false;
-			}
-
-			const std::string& ParserInfo::updateInfo::getUserInput( const std::string& variable) const {
-				return m_mapvariable.at(variable).objectmethod_userinput;
-			}
 
 			void Term::clear() {
 				vector<Term*>::iterator it;
@@ -889,11 +843,8 @@ namespace piper {
 				if (element!=nullptr) {
 					ParserInfo::Kw Kw=element->Attribute("keyword");
 					p->curkw = Kw;
-					p->curupdateinfo.clear();
 					Term::parseXml( element, p); 
 					p->keywordrules[Kw]=this;
-					p->keywordrulesupdate[Kw] = p->curupdateinfo;
-					p->curupdateinfo.clear();
 				}
 			}
 
@@ -1120,27 +1071,6 @@ namespace piper {
 					throw std::runtime_error(str.str().c_str());
 					return ;
 				}
-				//if ((p->actionType == UPDATE)  && (p->keywordrulesupdate[p->curkw].isVariableDefined( m_var))) {
-
-				//	// object associated with this kw and variable name
-				//	std::string objectype, objectmethod;
-				//	p->keywordrulesupdate[p->curkw].getVariableUpdateInfo( m_var, objectype, objectmethod );
-				//	//std::string method=p->keywordrulesupdate[p->curkw];
-				//	//
-				////	p->curobjmethod.clear();
-				////	p->curobjtype = objectype ;
-				////	p->curobjmethod.method_name = objectmethod;
-				////	p->curobjmethod.method_input.push_back( m_var);
-				////	p->curobjmethod.input_type.push_back( Method::MethodInputType::Parsed);
-				////	if (p->keywordrulesupdate[p->curkw].hasUserInput( m_var)) {
-				////		p->curobjmethod.method_input.push_back( p->keywordrulesupdate[p->curkw].getUserInput( m_var));
-				////		p->curobjmethod.input_type.push_back( Method::MethodInputType::User);
-				////	}
-				////	applyUpdateObjectMethod( p);
-				////	p->curobjmethod.clear();
-				////	p->sourceId.clear();
-				//}
-
 			}
 
 
@@ -1210,16 +1140,9 @@ namespace piper {
 					m_input.push_back( element->GetText());
 					m_inputType.push_back( User);
 				}
-				setupdateInfo( p);
 			}
 
-			void Method::setupdateInfo( ParserInfo* p) {
 
-				if (m_input.size()==1)
-					p->curupdateinfo.setNewVariable( m_input[0], p->curobjtype, m_methodname);
-				else
-					p->curupdateinfo.setNewVariable( m_input[0], p->curobjtype, m_methodname, m_input[1]);
-			}
 
 			void Method::eval( ParserInfo* p) {
 				p->curobjmethod.clear();
@@ -1258,7 +1181,6 @@ namespace piper {
 					m_input.push_back( element->Attribute("source"));
 					m_inputType.push_back( User);
 				}
-				setupdateInfo( p);
 			}
 
 				
@@ -1329,7 +1251,6 @@ namespace piper {
 				m_input.push_back( element->FirstChildElement("type")->GetText());
 				m_inputType.push_back( User);
 				//
-				setupdateInfo( p);
 			}
 
 

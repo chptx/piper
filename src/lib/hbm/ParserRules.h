@@ -487,8 +487,6 @@ namespace piper {
 				std::vector<std::string> m_input;
 				std::vector<MethodInputType> m_inputType;
 				std::string m_methodname;
-			protected:
-				virtual void setupdateInfo( ParserInfo* p);
 			};
 
 
@@ -684,30 +682,6 @@ namespace piper {
 					std::vector<std::vector<VarBase*>> getInput( vectorVar& var) const;
 				};
 				methodInfo curobjmethod;
-				// strucut to store cuurent update information
-				class updateInfo {
-				public:
-					void clear();
-					struct MethodUdpate {
-						std::string objectype;
-						std::string objectmethod;
-						std::string objectmethod_userinput;
-					};
-					//typedef std::pair<std::string,std::string> mapmethod; //object type, object method
-					typedef std::map<std::string,MethodUdpate> mapvariable; //varibale name, associated mapmethod
-					void setNewVariable( const std::string& variable, const std::string& objectype, const std::string& objectmethod );
-					void setNewVariable( const std::string& variable, const std::string& objectype, const std::string& objectmethod,
-						const std::string& userinput);
-					bool isVariableDefined( const std::string& variable) const;
-					void getVariableUpdateInfo( const std::string& variable, std::string& objectype, std::string& objectmethod ) const;
-					bool hasUserInput( const std::string& variable) const;
-					const std::string& getUserInput( const std::string& variable) const;
-				private:
-					mapvariable m_mapvariable;
-				};
-				typedef std::map<std::string, updateInfo> KeywordUpdateCont;
-				KeywordUpdateCont keywordrulesupdate;
-				updateInfo curupdateinfo;
 				// update context
 				struct updateContext {
 					bool inkw;
