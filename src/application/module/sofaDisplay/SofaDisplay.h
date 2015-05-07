@@ -21,7 +21,7 @@ public:
     Q_INVOKABLE QStringList  SofaEntities(QObject* sofaScene);
     
 public slots:
-    QString test(QObject* sofaScene);
+  //  QString test(QObject* sofaScene);
 
 signals:
     void testSig();

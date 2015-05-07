@@ -22,31 +22,8 @@ using namespace hbm;
 SofaDisplay::SofaDisplay():itEntities(0)
 {
 }
-
+/*
 QString SofaDisplay::test(QObject* sofaScene){
-    /*
-    if(sofaScene!=nullptr){
-                QVariant returnedValue;
-                QString msg="@/origin.activated";
-                       QString msg3="@/origin.name";
-                QVariant invValue;
-
-               
-                std::cerr <<std::endl<<"OOeeeeeeeeOEEE "<< QQmlProperty::read(sofaScene, "status").toString().toStdString()<<std::endl;
-                if(QQmlProperty::read(sofaScene, "status").toInt()==1){ //ready
-                QMetaObject::invokeMethod(sofaScene, "onDataValue",Q_RETURN_ARG(QVariant, returnedValue),Q_ARG(QString, msg3));
-                std::cerr <<std::endl<<"OOeeeeeeeeOEEE Test nodeexist : "<<returnedValue.toString().toStdString()<<std::endl;
-
-                QMetaObject::invokeMethod(sofaScene, "onDataValue",Q_RETURN_ARG(QVariant, returnedValue),Q_ARG(QString, msg));
-                std::cerr <<std::endl<<"OOeeeeeeeeOEEE2 "<< std::endl<<returnedValue.toString().toStdString()<<std::endl;
-                invValue=QVariant::fromValue(!returnedValue.toBool());
-                std::cerr<<"test "<<returnedValue.toBool()<<" testtInv  "<<invValue.toString().toStdString()<<std::endl;
-                QMetaObject::invokeMethod(sofaScene, "onSetDataValue",Q_ARG(QString, msg),Q_ARG(QVariant, invValue));
-                QMetaObject::invokeMethod(sofaScene, "onDataValue",Q_RETURN_ARG(QVariant, returnedValue),Q_ARG(QString, msg));
-                std::cerr <<std::endl<<"OOeeeeeeeeOEEE3 "<< std::endl<<returnedValue.toString().toStdString()<<std::endl;
-                }
-            }
-            */
     if (!Context::instance().model().empty()) {
 
         Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
@@ -83,7 +60,7 @@ QString SofaDisplay::test(QObject* sofaScene){
     }
 return QString();
 }
-
+*/
  QStringList  SofaDisplay::SofaEntities(QObject* sofaScene){
     _sofaEntities.clear();
 
