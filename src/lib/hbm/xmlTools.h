@@ -5,12 +5,12 @@
 #include "NodeCoord.h"
 #include "types.h"
 
-/** \defgroup hbm_xmlTools
+namespace piper {
+
+/** \ingroup libhbm
  * Some xml parsing/serializing re-usable functions
  * @{
  */
-
-namespace piper {
 namespace hbm {
 
 void parseIds(VId& idCont, tinyxml2::XMLElement* element);

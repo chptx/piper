@@ -28,6 +28,7 @@ namespace hbm {
  * metadata are stored in xml format, tinyxml2 is used for reading and writting.
  *
  * @author Thomas Lemaire @date 2015
+ * \ingroup libhbm
  */
 class HBM_EXPORT Metadata {
 public:
