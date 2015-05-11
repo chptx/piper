@@ -171,16 +171,96 @@ Example of \p meshComponent element for LS-Dyna format.\n
 \subsection asso "association" element
 
 The "association" element is defined to describe the structure of the \ref hbm according to the description of the \ref pipermodel.
+A \ref fecomp is identified by the "keyword" element.
 
+Examples of usage of "keyword" element:
+\code{.xml}
+<-- finite element component identified by its id -->
+<keyword kw="kw1">
+	<id>10</id>
+</keyword>
+<-- finite element component identified by its name -->
+<keyword kw="kw2">
+	<name>namecomponent</name>
+</keyword>
+\endcode
+			
 \subsubsection entity "entity" element
 
+The "entity" element defines association between group(s) of elements in the Finite element hbm and a \ref piperentity.
 
-
+Example of "entity" element:
+\code{.xml}
+<entity name="Entity_1">
+	<keyword kw="kw_for_group_of_element3d">
+		<id>10 101</id>
+	</keyword>
+	<keyword kw="kw_for_group_of_element2D">
+		<id>5</id>
+	</keyword>
+</entity>
+\endcode
 
 \subsubsection joint "joint" element
 
+To define a joint between two \ref pipercomp, a frame is associated with each entity involved using "setFrame" or "setKJoint" element to 
+identify the Finite element component by its keyword and id (or name) that defines the frame.
+
+<b>Example 1:</b> 
+\code{.xml}
+<joint name="Joint_1"> 
+	<entity_1 name="Entiyname1">
+		<setFrame>
+			<keyword kw="kw_frame>
+				<id>60010</id>
+			</keyword>
+		</setFrame>
+	</entity_1>
+	<entity_2 name="Entiyname2">
+		<setFrame>
+			<keyword kw="kw_frame">
+				<id>5050</id>
+			</keyword>
+		</setFrame>
+	</entity_2>
+	<<setDof>0 0 0 1 0 1</setDof>
+</joint>
+\endcode
+
+<b>Example 2:</b> 
+\code{.xml}
+<joint name="Joint_1"> 
+	<entity_1 name="Entiyname1">
+		<setKJoint>
+			<keyword kw="kw_frame>
+				<id>1512030</id>
+			</keyword>
+		</setKJoint>
+	</entity_1>
+	<entity_2 name="Entiyname2">
+		<setKJoint>
+			<keyword kw="kw_frame">
+				<id>1512030</id>
+			</keyword>
+		</setKJoint>
+	</entity_2>
+	<<setDof>0 0 0 1 0 1</setDof>
+</joint>
+\endcode
+
 \subsubsection parameter "parameter" element
 
+
+\code{.xml}	
+<parameter name="parametername">
+	<keyword kw="keyword_1">
+		<id>7000014</id>
+	</keyword>
+	<keyword kw="keyword_2">
+		<id>7000015 7000016</id>
+	</keyword>	
+</parameter>
+\endcode
 
 \subsection rule "rule" element
 
@@ -189,7 +269,7 @@ The "association" element is defined to describe the structure of the \ref hbm a
 \section varmanip Variable manipulation
 
 The element "variableAssign" is used to assign the result of an operation to the variable identified by \p name.
-The element "variable" is sued to define the variable as an input of antoher element.
+The element "variable" defines variable as an input of another element.
 
 
 Usage of "variableAssign" and "variable" elements:

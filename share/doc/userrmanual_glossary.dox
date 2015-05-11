@@ -42,6 +42,10 @@ Three types of component are defined in Piper Model.
 
 \subsection structcomp Piper structural component
 
+\subsubsection piperentity Piper Entity
+
+An entity defines an anatomical component of the \ref hbm (bones, organs....). An entity correspond to a set of group of element.
+
 \subsection othercomp Piper other component
 
 
