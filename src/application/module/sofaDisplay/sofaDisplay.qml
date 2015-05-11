@@ -23,6 +23,10 @@ Item {
 		else
 			sofaScene.source = "file:sceneDisplay.py";
 		visible = true;
+
+        sofaScene.statusChanged.connect(updateListViewModelNSelection)
+        sofaScene.statusChanged.connect(resetSceneAndMenus)
+        
 	}
 
 	SplitView {
@@ -60,14 +64,16 @@ Item {
                             setEntitiesActivated(true)
                             setSelectedEntitiesActivated()
                             setFullModelActivated(false)
-                            listView.setEnabled(true)
+                            listView.enabled = true
+                            entitiesButtonsColumn.enabled = true
                         }
                     }
                     RadioButton { text: "FullModel"; exclusiveGroup: radioGroup; checked: true ; 
                         onClicked:{
                             setEntitiesActivated(false)
                             setFullModelActivated(true)
-                            listView.setEnabled(false)
+                            listView.enabled = false
+                            entitiesButtonsColumn.enabled = false
                         }
                     }
                      CheckBox { text: "DisplayQuality"; checked: false; 
@@ -83,7 +89,12 @@ Item {
                                 setEdgesActivated(checked)
                         } 
                     }
-
+                    CheckBox { text: "DrawQualityWithLight"; checked: false; 
+                        onClicked:
+                        {
+                                setQualityLightActivated(checked)
+                        } 
+                    }
                 }
                 }
             }
@@ -96,51 +107,58 @@ Item {
                     id: buttonsColumn
                     // anchors.fill: parent
                     width:childrenRect.width
-		            Button {
-			            id: clearSelectionBtn
-			            anchors.top: top
-			            anchors.right: right
-			            text: "none"
-			            tooltip: "clear selection"
+                    ColumnLayout {
+                        id: entitiesButtonsColumn
+                        // anchors.fill: parent
+                        enabled:false
+                        width:childrenRect.width
+		                Button {
+			                id: clearSelectionBtn
+			                anchors.top: top
+			                anchors.right: right
+			                text: "none"
+			                tooltip: "clear selection"
 	  
-			            onClicked: {
-				            listView.selection.clear()
-                            setEntitiesActivated(false)
-			            }
-		            }
-
-		            Button {
-		                id: selectAllBtn
-		                anchors.top: top
-		                anchors.right: right
-		                text: "all"
-		                tooltip: "select all"
-	  
-			            onClicked: {
-				            listView.selection.selectAll()
-                            setEntitiesActivated(true)                       
-			            }
-		            }
-		
-		            Button {
-		                id: invertSelectionBtn
-		                anchors.top: top
-		                anchors.right: right
-		                text: "invert"
-		                tooltip: "invert selection"
-	  
-		                onClicked: {
-                            invertNSetSelectedEntitiesActivated()
+			                onClicked: {
+				                listView.selection.clear()
+                                setEntitiesActivated(false)
+			                }
 		                }
-		            }
+
+		                Button {
+		                    id: selectAllBtn
+		                    anchors.top: top
+		                    anchors.right: right
+		                    text: "all"
+		                    tooltip: "select all"
+	  
+			                onClicked: {
+				                listView.selection.selectAll()
+                                setEntitiesActivated(true)                       
+			                }
+		                }
+		
+		                Button {
+		                    id: invertSelectionBtn
+		                    anchors.top: top
+		                    anchors.right: right
+		                    text: "invert"
+		                    tooltip: "invert selection"
+	  
+		                    onClicked: {
+                                invertNSetSelectedEntitiesActivated()
+		                    }
+		                }
+                    }
 		            Button {
 			            id: clipPlaneBtn
 			            anchors.top: top
 			            anchors.right: right
 			            text: "clipPlane"
-			            tooltip: "activate ClippingPlane"
+                        tooltip: "activate ClippingPlane"
+                        checkable : true
 			            onClicked: {
-				            if(sofaScene.status == 1 && sofaScene.onDataValue("@/Clip.name")){
+				            if(sofaScene && sofaScene.status == 1 && sofaScene.onDataValue("@/Clip.name")){
 					            sofaScene.onSetDataValue("@/Clip.active",!sofaScene.onDataValue("@/Clip.active"))
 				            }
 
@@ -155,7 +173,7 @@ Item {
 				//    width: 180
 				//    height: 100
 				    Layout.minimumHeight: 100
-                    
+                    enabled: false
 				    Layout.fillHeight: true
 				    Layout.fillWidth: true
                     anchors.right: elementBox.left
@@ -164,37 +182,34 @@ Item {
 				    anchors.left: buttonsColumn.right
 				    model: mySofaDisplay.SofaEntities(sofaScene)
 
-				    focus: true
+				    focus: false
 					
-				    function sendToPost(newstatus) {
-					    if(sofaScene){
-					    listView.model=mySofaDisplay.SofaEntities(sofaScene);
-						    for(var i=0;i<listView.model.length;i++){ 
-							    if(sofaScene.onDataValue("@/"+listView.model[i]+".activated")){
-								    listView.selection.select(i)
-								    }
-							    }
-					    }
-				    }
+
 				    function activateItem(index) {
-					    sofaScene.onSetDataValue("@/"+listView.model[index]+".activated", true)
+                        if(sofaScene && sofaScene.status == 1 && sofaScene.onDataValue("@/"+listView.model[index]+".name")){
+					        sofaScene.onSetDataValue("@/"+listView.model[index]+".activated", true)
+                        }
 				    }
 				    function processClickedItem(index) {
-					    if(listView.selection.contains(index)){
-						    sofaScene.onSetDataValue("@/"+listView.model[index]+".activated", true)
-						    }
-					    else {
-						    sofaScene.onSetDataValue("@/"+listView.model[index]+".activated", false)
-					    }
+                        if(sofaScene && sofaScene.status == 1 && sofaScene.onDataValue("@/"+listView.model[index]+".name")){
+					        if(listView.selection.contains(index)){
+    						    sofaScene.onSetDataValue("@/"+listView.model[index]+".activated", true)
+                            }
+					        else {
+						        sofaScene.onSetDataValue("@/"+listView.model[index]+".activated", false)
+					        }
+                        }
 				    }
 
 				    Component.onCompleted: {
-				    sofaScene.statusChanged.connect(sendToPost)
-				    for(var i=0;i<listView.model.length;i++){ 
-						    if(sofaScene.onDataValue("@/"+listView.model[i]+".activated")){
-							    listView.selection.select(i)
-							    }
-						    }
+				     //  sofaScene.statusChanged.connect(updateListViewModelNSelection)
+                      //  if(sofaScene && sofaScene.status == 1){ 
+				      //      for(var i=0;i<listView.model.length;i++){ 
+					//	            if(sofaScene.onDataValue("@/"+listView.model[i]+".activated")){
+					//		            listView.selection.select(i)
+					//		            }
+					//	            }
+                    //    }
 				    }
 					    TableViewColumn {
 					    role: "text"
@@ -276,80 +291,149 @@ Item {
 //		onClicked: {
 //		}
 //	}
-		
+
+    function resetSceneAndMenus(){
+        sofaScene.reset();
+        setEntitiesActivated(false)
+        setFullModelActivated(true)
+        listView.enabled = false
+        entitiesButtonsColumn.enabled = false
+        setQualityActivated(false)
+        setElementDisplayActivated(true)
+        setEdgesActivated(true)
+        setQualityLightActivated(false)
+        sofaScene.reset();
+    }
+
+    function updateListViewModelNSelection(newstatus) {
+	if(sofaScene){
+	listView.model=mySofaDisplay.SofaEntities(sofaScene);
+		for(var i=0;i<listView.model.length;i++){ 
+			if(sofaScene.status == 1 && sofaScene.onDataValue("@/"+listView.model[i]+".activated")){
+				listView.selection.select(i)
+				}
+			}
+	}
+}
     function setElementTypeActivated(elemType,state){
-        sofaScene.onSetDataValue("@/fullModel/"+elemType+".activated", state)
-        for(var i=0;i<listView.model.length;i++){
-	        sofaScene.onSetDataValue("@/"+listView.model[i]+"/"+elemType+".activated", state)
-        }   
+        if(sofaScene && sofaScene.status == 1){
+            if(sofaScene.onDataValue("@/fullModel/"+elemType+".name"))
+                sofaScene.onSetDataValue("@/fullModel/"+elemType+".activated", state)
+            for(var i=0;i<listView.model.length;i++){
+                if(sofaScene.onDataValue("@/"+listView.model[i]+"/"+elemType+".name"))
+	                sofaScene.onSetDataValue("@/"+listView.model[i]+"/"+elemType+".activated", state)
+            }   
+        }
     }
 
     function setQualityActivated(state){
         var elementTypes = ["triangles","quads","tetrahedra","hexahedra"]
-        for(var i=0;i<elementTypes.length;i++)
-        {
-            sofaScene.onSetDataValue("@/fullModel/"+elementTypes[i]+"/displayQuality.activated", state)
-            for(var j=0;j<listView.model.length;j++){
-                sofaScene.onSetDataValue("@/"+listView.model[j]+"/"+elementTypes[i]+"/displayQuality.activated", state)
-            } 
+        if(sofaScene && sofaScene.status == 1){
+            for(var i=0;i<elementTypes.length;i++)
+            {
+                if(sofaScene.onDataValue("@/fullModel/"+elementTypes[i]+"/displayQuality.name"))
+                    sofaScene.onSetDataValue("@/fullModel/"+elementTypes[i]+"/displayQuality.activated", state)
+                for(var j=0;j<listView.model.length;j++){
+                    if(sofaScene.onDataValue("@/"+listView.model[j]+"/"+elementTypes[i]+"/displayQuality.name"))
+                        sofaScene.onSetDataValue("@/"+listView.model[j]+"/"+elementTypes[i]+"/displayQuality.activated", state)
+                } 
+            }
+        }
+    }
+
+    
+    function setQualityLightActivated(state){
+        var elementTypes = ["triangles","quads","tetrahedra","hexahedra"]
+        if(sofaScene && sofaScene.status == 1){
+            for(var i=0;i<elementTypes.length;i++)
+            {
+                if(sofaScene.onDataValue("@/fullModel/"+elementTypes[i]+"/displayQuality/dataDisplayTopo.name"))
+                    sofaScene.onSetDataValue("@/fullModel/"+elementTypes[i]+"/displayQuality/dataDisplayTopo.drawWithLight", state)
+                for(var j=0;j<listView.model.length;j++){
+                    if(sofaScene.onDataValue("@/"+listView.model[j]+"/"+elementTypes[i]+"/displayQuality/dataDisplayTopo.name"))
+                        sofaScene.onSetDataValue("@/"+listView.model[j]+"/"+elementTypes[i]+"/displayQuality/dataDisplayTopo.drawWithLight", state)
+                } 
+            }
         }
     }
 
     function setElementDisplayActivated(state){
         var elementTypes = ["triangles","quads","tetrahedra","hexahedra"]
-        for(var i=0;i<elementTypes.length;i++)
-        {
-            sofaScene.onSetDataValue("@/fullModel/"+elementTypes[i]+"/displayElement.activated", state)
-            for(var j=0;j<listView.model.length;j++){
-	            sofaScene.onSetDataValue("@/"+listView.model[j]+"/"+elementTypes[i]+"/displayElement.activated", state)
-            } 
+        if(sofaScene && sofaScene.status == 1){
+            for(var i=0;i<elementTypes.length;i++)
+            {
+                if(sofaScene.onDataValue("@/fullModel/"+elementTypes[i]+"/displayElement.name"))
+                    sofaScene.onSetDataValue("@/fullModel/"+elementTypes[i]+"/displayElement.activated", state)
+                for(var j=0;j<listView.model.length;j++){
+                    if(sofaScene.onDataValue("@/"+listView.model[j]+"/"+elementTypes[i]+"/displayElement.name"))
+	                    sofaScene.onSetDataValue("@/"+listView.model[j]+"/"+elementTypes[i]+"/displayElement.activated", state)
+                } 
+            }
         }
     }
 
     function setEdgesActivated(state){
         var elementTypes = ["triangles","quads","tetrahedra","hexahedra"]
-        for(var i=0;i<elementTypes.length;i++)
-        {
-            sofaScene.onSetDataValue("@/fullModel/"+elementTypes[i]+"/displayEdge.activated", state)
-            for(var j=0;j<listView.model.length;j++){
-	            sofaScene.onSetDataValue("@/"+listView.model[j]+"/"+elementTypes[i]+"/displayEdge.activated", state)
-            } 
+        if(sofaScene && sofaScene.status == 1){
+            for(var i=0;i<elementTypes.length;i++)
+            {
+                if(sofaScene.onDataValue("@/fullModel/"+elementTypes[i]+"/displayEdge.name"))
+                    sofaScene.onSetDataValue("@/fullModel/"+elementTypes[i]+"/displayEdge.activated", state)
+                for(var j=0;j<listView.model.length;j++){
+                    if(sofaScene.onDataValue("@/"+listView.model[j]+"/"+elementTypes[i]+"/displayEdge.name"))
+	                    sofaScene.onSetDataValue("@/"+listView.model[j]+"/"+elementTypes[i]+"/displayEdge.activated", state)
+                } 
+            }
         }
     }
 
 
     function setEntitiesActivated(entityState) {
-        for(var i=0;i<listView.model.length;i++){
-	        sofaScene.onSetDataValue("@/"+listView.model[i]+".activated", entityState)
-        }                
+        if(sofaScene && sofaScene.status == 1){
+            for(var i=0;i<listView.model.length;i++){
+                if(sofaScene.onDataValue("@/"+listView.model[i]+".name"))
+	                sofaScene.onSetDataValue("@/"+listView.model[i]+".activated", entityState)
+            }         
+        }
     }
 
     function setFullModelActivated(modelState) {
-        sofaScene.onSetDataValue("@/fullModel.activated", modelState)
+        if(sofaScene && sofaScene.status == 1 && sofaScene.onDataValue("@/fullModel.name")){
+            sofaScene.onSetDataValue("@/fullModel.activated", modelState)
+        }
     }
 
     function setSelectedEntitiesActivated(){
-        for(var i=0;i<listView.model.length;i++){ // ou voir listView.selection.forEach(callback) 
-		    if(listView.selection.contains(i)){
-			    sofaScene.onSetDataValue("@/"+listView.model[i]+".activated", true)
-			    }
-		    else{
-			    listView.selection.select(i)
-			    sofaScene.onSetDataValue("@/"+listView.model[i]+".activated", false)
-		    }
+        if(sofaScene && sofaScene.status == 1){
+            for(var i=0;i<listView.model.length;i++){ // ou voir listView.selection.forEach(callback)
+                if(sofaScene.onDataValue("@/"+listView.model[i]+".name")){
+		        if(listView.selection.contains(i)){
+
+			        sofaScene.onSetDataValue("@/"+listView.model[i]+".activated", true)
+			        }
+		        else{
+			        listView.selection.select(i)
+			        sofaScene.onSetDataValue("@/"+listView.model[i]+".activated", false)
+		        }
+            }
+            }
         }
     }
 
     function invertNSetSelectedEntitiesActivated(){
-        for(var i=0;i<listView.model.length;i++){ // ou voir listView.selection.forEach(callback) 
-			if(listView.selection.contains(i)){
-				listView.selection.deselect(i)
-				sofaScene.onSetDataValue("@/"+listView.model[i]+".activated", false)
-				}
-			else{
-				listView.selection.select(i)
-				sofaScene.onSetDataValue("@/"+listView.model[i]+".activated", true)
-			}
-		}
+        if(sofaScene && sofaScene.status == 1){
+            for(var i=0;i<listView.model.length;i++){ // ou voir listView.selection.forEach(callback) 
+                if(sofaScene.onDataValue("@/"+listView.model[i]+".name")){
+			    if(listView.selection.contains(i)){
+				    listView.selection.deselect(i)
+				    sofaScene.onSetDataValue("@/"+listView.model[i]+".activated", false)
+				    }
+			    else{
+				    listView.selection.select(i)
+				    sofaScene.onSetDataValue("@/"+listView.model[i]+".activated", true)
+			    }
+                }
+		    }
+        }
     }
 }
