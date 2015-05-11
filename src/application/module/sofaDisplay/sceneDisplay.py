@@ -42,17 +42,17 @@ def createScene(rootNode):
             entityNode.createObject("PiperMeshLoader", name="loader", entityName=entity.name(), triangulate=False, createSubelements=False)
             color=SofaPython.Tools.listToStr(colors.getColor(i))
             insertTopologyViewer(entityNode,"triangles",False,True,color)
-          #  insertTopologyViewer(entityNode,"quads",False,True,color)
+            insertTopologyViewer(entityNode,"quads",False,True,color)
             insertTopologyViewer(entityNode,"tetrahedra",False,True,color)
             insertTopologyViewer(entityNode,"hexahedra",False,True,color)
         
             insertQualityMetric(entityNode,0,"triangles")
-          #  insertQualityMetric(entityNode,0,"quads")
+            insertQualityMetric(entityNode,0,"quads")
             insertQualityMetric(entityNode,0,"tetrahedra")
             insertQualityMetric(entityNode,0,"hexahedra")
 
             insertQualityMetricVisu(entityNode,"triangles")
-           # insertQualityMetricVisu(entityNode,"quads")
+            insertQualityMetricVisu(entityNode,"quads")
             insertQualityMetricVisu(entityNode,"tetrahedra")
             insertQualityMetricVisu(entityNode,"hexahedra")
 
@@ -69,17 +69,17 @@ def createScene(rootNode):
         fullModel = rootNode.createChild("fullModel")
         fullModel.createObject("PiperMeshLoader", name="loader", loadModel=True, triangulate=False, createSubelements=False)
         insertTopologyViewer(fullModel,"triangles",False,True,SofaPython.Tools.listToStr(colors.getColor(10)))
-       # insertTopologyViewer(fullModel,"quads",False,True,SofaPython.Tools.listToStr(colors.getColor(20)))
+        insertTopologyViewer(fullModel,"quads",False,True,SofaPython.Tools.listToStr(colors.getColor(20)))
         insertTopologyViewer(fullModel,"tetrahedra",False,True,SofaPython.Tools.listToStr(colors.getColor(30)))
         insertTopologyViewer(fullModel,"hexahedra",False,True,SofaPython.Tools.listToStr(colors.getColor(40)))
 
         insertQualityMetric(fullModel,0,"triangles")
-       # insertQualityMetric(fullModel,0,"quads")
+        insertQualityMetric(fullModel,0,"quads")
         insertQualityMetric(fullModel,0,"tetrahedra")
         insertQualityMetric(fullModel,0,"hexahedra")
 
         insertQualityMetricVisu(fullModel,"triangles")
-       # insertQualityMetricVisu(fullModel,"quads")
+        insertQualityMetricVisu(fullModel,"quads")
         insertQualityMetricVisu(fullModel,"tetrahedra")
         insertQualityMetricVisu(fullModel,"hexahedra")
 
