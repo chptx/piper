@@ -184,6 +184,40 @@ The "association" element is defined to describe the structure of the \ref hbm a
 
 \subsection rule "rule" element
 
+\n\n
+<hr>
+\section varmanip Variable manipulation
+
+The element "variableAssign" is used to assign the result of an operation to the variable identified by \p name.
+The element "variable" is sued to define the variable as an input of antoher element.
+
+
+Usage of "variableAssign" and "variable" elements:
+\code{.xml}
+<variableAssign name="varname"/>
+
+<variable name="varname"/>
+\endcode
+
+The "append" element allows to add characters defined in \p value to a variable.
+
+Example of "append" usage:
+\code{.xml}					
+<append value="_Node">
+	<variable name="GroupName"/>	
+	<variableAssign name="GroupName_Node"/>							
+</append>	
+\endcode
+
+the "clearVar" element clear variable(s).
+
+Example of "clearVar" usage:
+\code{.xml}					
+<clearVar>
+	<variable name="GroupName_Node"/>
+	<variable name="GroupName_E1D"/>						
+</clearVar>	
+\endcode
 
 \n\n
 <hr>
@@ -199,21 +233,22 @@ The "association" element is defined to describe the structure of the \ref hbm a
 
 
 
-\subsection nextelement \p nextLine element
+\subsection nextelement "nextLine"" element
+ This elements go to the next line of the current line (without considering comment line according to comment character defined in`\ref formatinformation.
 
-\subsection parselement \p parse element
+\subsection parselement "parse"" element
 
 This element is used to defined how to parse the current line or variable of type character and assign the result in a variable.
 
-Option of the \p parse element:\n
-<b>format:</b> Type of data to be parsed. It can be C (caracters), F (non integer number), UI (interger number), UIpos (strictly positive integer number).\n
-<b>offset:</b> Offset in digit if no separator is defined either in \p parse element or “formatinformation” element. Number of separator if a separator is defined 
+Option of the "parse" element:\n
+\p format: Type of data to be parsed. It can be C (caracters), F (non integer number), UI (interger number), UIpos (strictly positive integer number).\n
+\p offset: Offset in digit if no separator is defined either in \p parse element or “formatinformation” element. Number of separator if a separator is defined 
 either in \p parse element or “formatinformation” element.\n
-<b>length:</b> Number of digit to parse. It must be zero if a separator is defined\n
-<b>separator:</b> Defined a separator character for this \p parse element only. Default is no separator defined. If length equal 0 and a separator is defined 
+\p length: Number of digit to parse. It must be zero if a separator is defined\n
+\p separator: Defined a separator character for this \p parse element only. Default is no separator defined. If length equal 0 and a separator is defined 
 in \ref formatinformation element, this separator is use for parsing.\n
-<b>repeat:</b> repeat the parse operation considering the \p offsetrepeat. The result of parsing is accumulated in the variable as a vector.\n
-<b>offsetrepeat:</b> Offset in digit if no separator is defined either in \p parse element or \ref formatinformation element between repeated parse operations. 
+\p repeat: repeat the parse operation considering the \p offsetrepeat. The result of parsing is accumulated in the variable as a vector.\n
+\p offsetrepeat:> Offset in digit if no separator is defined either in \p parse element or \ref formatinformation element between repeated parse operations. 
 Default value is 0 if \p length is different from 0 and 1 if \p length equal to 0. Number of separator if a \p separator is defined either in \p parse element or
  \ref formatinformation element between repeated parse operations.\n
 
@@ -331,7 +366,7 @@ The “if” statement is used for conditional execution:\n
 \subsection whilestat "while" statement
 
 The “while” statement is used to repeat execution as long as the condition is true:\n
-\code{.xml}
+
 \code{.xml}
     <doWhile>
 		<condition>
@@ -348,7 +383,7 @@ The “while” statement is used to repeat execution as long as the condition i
 \subsection foreachstat "forEach" statement
 
 The “forEach” statement is used to iterate over elements of a vector variable:\n
-\code{.xml}
+
 \code{.xml}
     <forEach>
 		<-- variable name to iterate on->
@@ -414,23 +449,196 @@ This operation return true if the set of characters "str" defined in value is eq
 
 \n\n
 <hr>
+\section utilities Utilities operation
+
+the "generateId" element generates  id between a start value and a end value stored in variables.
+
+\code{.xml}	
+<generateId>
+	<start><variable name="startvalue"/></start>
+	<end><variable name="endvalue"/></end>
+	<variableAssign name="block_id"/>
+</generateId>
+\endcode
+
+
+\n\n
+<hr>
 \section pipercompop Piper Component operation
 
+This section is related to the manipulation of \ref pipercomp.
+
+\li \ref modelfile
 \li \ref pipernode
 \li \ref piperelem
 \li \ref pipergroup
 \li \ref piperframe
 \li \ref piperjoint
+\li \ref piperparam
+
+\subsection modelfile Model File operation
+
+The "objectModelFile" element add a model file to be parsed. It includes only one methode element: "setFile".\n
+\code{.xml}
+<objectModelFile>
+	<setFile><variable name="varname"/></setFile>
+</objectModelFile>
+\endcode
 
 \subsection pipernode Piper Node operation
 
+The "objectNode" element add a node in the Piper model. It includes two methods:
+\li "setId": create a new node or make active a node already created.
+\li "setCoord": set coord for the active node.
+
+\code{.xml}
+<objectNode>
+	<setId><variable name="varnameforId"/></setId>
+	<setCoord><variable name="varnameforcoord"/></setCoord>
+</objectNode>
+\endcode
+
 \subsection piperelem Piper Element operation
+
+"objectElement1D", "objectElement2D" and "objectElement3D" elements add respectively one-dimensional, two-dimensional and three-dimensional element in the Piper model. It includes two methods:
+\li "setId": create a new Piper element or make active a element already created.
+\li "setElemDef": set element definition for the active element.
+
+One-dimensional element:\n
+\code{.xml}
+<objectElement1D>
+	<setId><variable name="varnameforId"/></setId>
+	<setElemDef><variable name="varnameforelementdef"/></setElemDef>
+</objectElement1D>
+\endcode
+
+Two-dimensional element:\n
+\code{.xml}
+<objectElement2D>
+	<setId><variable name="varnameforId"/></setId>
+	<setElemDef><variable name="varnameforelementdef"/></setElemDef>
+</objectElement2D>
+\endcode
+
+Three-dimensional element:\n
+\code{.xml}
+<objectElement3D>
+	<setId><variable name="varnameforId"/></setId>
+	<setElemDef><variable name="varnameforelementdef"/></setElemDef>
+</objectElement3D>
+\endcode
 
 \subsection pipergroup Piper Group operation
 
+This element define group in Piper model and add content. \p type: define type of group content ()Node, Element3D, Element2D, Element1D, Group)
+\li "setId": create a new Piper group or make active a group already created.
+\li "setName": set a name group.
+\li "addInGroup": set group content in the active group.
+
+Example of group of three-dimensional elements:
+\code{.xml}
+<objectGroup type="Element3D"> 
+	<setId><variable name="varnameforId"/></setId>
+	<addInGroup><variable name="varnameforelementId"/></addInGroup>		
+</objectGroup> 
+\endcode
+
+By default, Id added in group are searched in the keywords associated with Piper component declared in \ref meshcomponent. If required,
+ "sourceId" method defines keywords for Id to be added in the current group.
+
+Example of group of group using sourceId:
+\code{.xml}
+<objectGroup type="Group">
+	<setId><variable name="GroupId"/></setId>		
+	<addInGroup>
+		<sourceId>kw1 kw2 kw3</sourceId>
+		<variable name="GGroupId"/>
+	</addInGroup>	
+</objectGroup>
+\endcode
+
+	
 \subsection piperframe Piper Frame operation
+
+The "objectFrame" element add a frame definition in the Piper model. Methods of the "objectFrame" element are:
+\li "setId": create a new Frame or make active a frame already created.
+\li "setName": set a name frame.
+\li "setOrigin": set origine (node Id).
+\li "setFirstDirection": set first direction (X, Y or Z).
+\li "setFirstAxis": set node id that defined the firs axis.
+\li "setSecondDirection": set second direction (X, Y or Z).
+\li "setPlane": set node id to defined plane local.
+
+\image html Frame.png "Frame Definition"
+\image latex Frame.png "Frame Definition" width=5cm
+
+
+Example of "objectFrame" element usage:
+\code{.xml}
+<objectFrame> 
+	<setId><variable name="FrameId"/></setId>
+	<setName><variable name="FrameName"/></setName>
+	<setOrigin type="coord"><variable name="Org"/></setOrigin>
+	<setFirstDirection>X</setFirstDirection>
+	<setFirstAxis type="coord"><variable name="First"/></setFirstAxis>
+	<setSecondDirection>Y</setSecondDirection>
+	<setPlane type="coord"><variable name="Second"/></setPlane>
+</objectFrame> 
+\endcode
 
 \subsection piperjoint Piper Joint operation
 
+The "objectJoint" element add a joint definition in the Piper model. Revolute and Spherical joints are allowed type of joint. Methods of the "objectJoint" element are:
+\li "setId": create a new joint or make active a joint already created.
+\li "setType": set type of the joint (REVOLUTE or SPHERICAL).
+\li "setCenter": set the center of the joint (nodeId).
+\li "setAxis": set second node Id to define axis of the REVOLUTE joint.
+\li "setDof":  set Degrees of Freedom of the joint. six boolean values (TX,TY,TZ, RX, RY,RZ with O: blocked; 1: free). Default for SPHERICAL joint (0 0 0 1 1 1). Default for REVOLUTE joint (0 0 0 1 0 0).
+
+Example of "objectJoint" element usage (REVOLUTE joint):
+\code{.xml}
+<objectJoint> 
+	<setId><variable name="JointId"/></setId>
+	<setType>REVOLUTE</setType>
+	<setCenter><variable name="JointAxis1"/></setCenter>
+	<setAxis><variable name="JointAxis2"/></setAxis>
+	<setDof>0 0 0 0 1 0</setDof>
+</objectJoint>
+\endcode
+
+\subsection piperparam Piper Joint operation
+
+The "objectParameter" element add a parameter definition in the Piper model. A parameter allows to associate a parameter name with a value parsed in the file. Methods of the "objectParameter" element are:
+\li "setId": create a new parameter or make active a parameter already created.
+\li "setValue": set the value for a parameter with two members elements:
+	\li "type": set parameter name.
+	\li "valueé: set value of the parameter.
+
+Example of "objectParameter" element usage:
+\code{.xml}
+<objectParameter>
+	<setId><variable name="PropId"/></setId>
+	<setValue>
+		<type>ParameterName</type>
+		<value><variable name="ValueVar"/></value>
+	</setValue>
+</objectParameter>
+\endcode
+
 \section examples Examples
+
+\li \ref lsdynafixed
+\li \ref lsdynacomma
+\li \ref pamchrash
+
+\subsection lsdynafixed Example of file for LS Dyna format (Fixed size):\n
+\include Parsingrules_LSDyna_Fixed.xml
+
+\subsection lsdynacomma  Example of file for LS Dyna format (comma sperated value):\n
+\include Parsingrules_LSDyna_Separator.xml
+
+\subsection pamchrash Example of file for PamCrash format:\n
+\include Parsingrules_PamCrash.xml
+
+
 */
