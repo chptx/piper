@@ -408,11 +408,9 @@ Item {
             for(var i=0;i<listView.model.length;i++){ // ou voir listView.selection.forEach(callback)
                 if(sofaScene.onDataValue("@/"+listView.model[i]+".name")){
 		        if(listView.selection.contains(i)){
-
 			        sofaScene.onSetDataValue("@/"+listView.model[i]+".activated", true)
 			        }
 		        else{
-			        listView.selection.select(i)
 			        sofaScene.onSetDataValue("@/"+listView.model[i]+".activated", false)
 		        }
             }
