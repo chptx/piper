@@ -157,9 +157,12 @@ Item {
 			            text: "clipPlane"
                         tooltip: "activate ClippingPlane"
                         checkable : true
+                        checked: true
+
 			            onClicked: {
 				            if(sofaScene && sofaScene.status == 1 && sofaScene.onDataValue("@/Clip.name")){
 					            sofaScene.onSetDataValue("@/Clip.active",!sofaScene.onDataValue("@/Clip.active"))
+                                clipPlaneBtn.checked=sofaScene.onDataValue("@/Clip.active")
 				            }
 
 			            }
