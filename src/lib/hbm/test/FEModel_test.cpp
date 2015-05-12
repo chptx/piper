@@ -48,7 +48,7 @@ protected:
 			rulefile = "data/Parsingrules_LSDyna_Separator.xml";
 			//Node
 			kwnode = "*NODE";
-			nbnode=37;
+			nbnode=36;
 			kwe3d.push_back("*ELEMENT_SOLID");
 			kwe2d.push_back("*ELEMENT_SHELL");
 			kwe2d.push_back("*ELEMENT_SHELL_THICKNESS");
@@ -408,10 +408,10 @@ TEST(doubleRead, FEModel_test)
 {
 	FEModel model;
 	model.readModel("data/model_01.vtu");
-	EXPECT_EQ(37, model.getNbNode());
+	EXPECT_EQ(36, model.getNbNode());
 	model.clear();
 	model.readModel("data/model_01.vtu");
-	EXPECT_EQ(37, model.getNbNode());
+	EXPECT_EQ(36, model.getNbNode());
 }
 
 TEST(readWritePreserveModelIntegrity,FEModel_test)

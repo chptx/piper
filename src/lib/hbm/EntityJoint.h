@@ -39,36 +39,35 @@ namespace piper {
 
 			std::string const& name() const ;
 
-			void setFrameId( const Id& id);
-			void setCenterId( const Id& id);
+			void setIdFrameMaster( const Id& id);
+			void setIdFrameSlave( const Id& id);
 			void setDof( const std::array<bool,6> dof);
-			//void setFEJointId( const Id& id);
-			void setEntity1( const std::string& name);
-			void setEntity2( const std::string& name);
+			void setEntityMaster( const std::string& entityname);
+			void setEntitySlave( const std::string& entityname);
 
-			//const Id& getFEJointId() const;
-			const Id& getFrameId() const;
-			const Id& getCenterId() const;
+			const Id& getIdFrameMaster() const;
+			const Id& getIdFrameSlave() const;
+			/** dof of the joint 
+			* (TX, TY, TZ, RX, RY RZ)
+			* O: blocked; 1: free
+			**/
 			const std::array<bool,6>& getDof() const;
-			const std::string& getEntity1() const {return m_entity_name1;};
-			const std::string& getEntity2() const {return m_entity_name2;};
-
-			//bool hasFEjoint() const {return m_hasFEjoint;};
-			bool hasFrame() const {return m_hasFrame;};
-			bool hasDof() const {return m_hasDof;};
+			const std::string& getEntityMaster() const {return m_entity_master;};
+			const std::string& getEntitySlave() const {return m_entity_slave;};
 
 		private:
+			// name of the joint
 			std::string m_name;
-			//bool m_hasFEjoint; //a FEjoint is defined for this joint
-			//Id m_idjoint;
-			bool m_hasFrame; // frame  redefine axis if m_hasFEjoint=true
-			Id m_frame_id;
-			bool m_hasCenter; // frame  redefine axis if m_hasFEjoint=true
-			Id m_center_id;
-			bool m_hasDof;
+			// name of the Master Entity
+			std::string m_entity_master;
+			// name of the Slave Entity
+			std::string m_entity_slave;
+			// Id of the Master Frame
+			Id m_frame_master;
+			// Id of the Slave Frame
+			Id m_frame_slave;
 			std::array<bool,6> m_dof;
-			std::string m_entity_name1;
-			std::string m_entity_name2;
+
 
 
 			void parseXml(tinyxml2::XMLElement* element);

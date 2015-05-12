@@ -1889,43 +1889,31 @@ namespace piper {
 			void AssociationJoint::parseXml( tinyxml2::XMLElement* element) {
 				type = TYPE::JOINT;
 				name = element->Attribute("name");
-				entityA = element->FirstChildElement("entity_1")->GetText();
-				entityB = element->FirstChildElement("entity_2")->GetText();
-				element = element->FirstChildElement("jointDefinition");
-				if (element->FirstChildElement("setKJoint")) {
-					hasKJointid=true;
-					idf_KJoint = keywordParseXml( element->FirstChildElement("setKJoint")->FirstChildElement("keyword"));
-				}
-				if (element->FirstChildElement("setFrame")) {
-					hasFrameid=true;
-					hasCenterid=false;
-					idf_Frame = keywordParseXml( element->FirstChildElement("setFrame")->FirstChildElement("keyword"));
-				}
-				if (element->FirstChildElement("setCenter")) {
-					hasFrameid=false;
-					hasCenterid=true;
-					idf_Center = keywordParseXml( element->FirstChildElement("setCenter")->FirstChildElement("keyword"));
-				}
-				if (element->FirstChildElement("setDof")) {
-					hasDof=true;
-					parseValue(dof, element->FirstChildElement("setDof"));
-					if (dof.size()!=6) {
-						stringstream str;
-						str << "[FAILED] For joint: " << name << endl;
-						str << " dof size is is not equal to 6 "<<endl;
-						throw std::runtime_error(str.str().c_str());
-					}
+				entityA = element->FirstChildElement("entity_master")->Attribute("name");
+				entityB = element->FirstChildElement("entity_slave")->Attribute("name");
+				vector<IdFormat> tmpidf;
+				tmpidf = keywordParseXml( element->FirstChildElement("entity_master")->FirstChildElement("setFrame")->FirstChildElement("keyword"));
+				idFrameA = tmpidf[0];
+				tmpidf.clear();
+				tmpidf = keywordParseXml( element->FirstChildElement("entity_slave")->FirstChildElement("setFrame")->FirstChildElement("keyword"));
+				idFrameB = tmpidf[0];
+				parseValue(dof, element->FirstChildElement("setDof"));
+				if (dof.size()!=6) {
+					stringstream str;
+					str << "[FAILED] For joint: " << name << endl;
+					str << " dof size is is not equal to 6 "<<endl;
+					throw std::runtime_error(str.str().c_str());
 				}
 			}
 
 			void AssociationJoint::fillMetadata( Metadata& metadata, FEModel* femodel) {
+				int a = 1 ;
 				EntityJoint newJoint( name);
 				if (!metadata.hasEntity( entityA)) {
 					stringstream str;
 					str << "[FAILED] For joint: " << name << endl;
 					str << " Entity " << entityA <<" is not defined in model"<<endl;
 					throw std::runtime_error(str.str().c_str());
-
 				}
 				if (!metadata.hasEntity( entityB)) {
 					stringstream str;
@@ -1933,53 +1921,30 @@ namespace piper {
 					str << " Entity " << entityB <<" is not defined in model"<<endl;
 					throw std::runtime_error(str.str().c_str());
 				}
-				newJoint.setEntity1( entityA);
-				newJoint.setEntity2( entityB);
-				if (hasKJointid) {
-					if (!FEJoint::isRegisteredIdFormat( idf_KJoint[0])) {
+				if (!Frame::isRegisteredIdFormat( idFrameA)) {
 						stringstream str;
 						str << "[FAILED] For joint: " << name << endl;
-						str << " FEJoint (" << idf_KJoint[0].m_k() <<"-"<<idf_KJoint[0].m_id().m_id()<<"-"<<idf_KJoint[0].m_id().m_idstr() <<") is not defined in model"<<endl;
+						str << " Frame (" << idFrameA.m_k() <<"-"<< idFrameA.m_id().m_id()<<"-"<< idFrameA.m_id().m_idstr() <<") is not defined in model"<<endl;
 						throw std::runtime_error(str.str().c_str());
-					}
-					//newJoint.setFEJointId( FEJoint::getIdfromIdFormat( idf_KJoint[0]));
-					newJoint.setFrameId( femodel->get<FEJoint>( FEJoint::getIdfromIdFormat( idf_KJoint[0]))->getJointFrameId());
-					newJoint.setDof( femodel->get<FEJoint>( FEJoint::getIdfromIdFormat( idf_KJoint[0]))->getDoF());
-					newJoint.setCenterId( femodel->get<Frame>( newJoint.getFrameId())->getOriginId());
 				}
-				if (hasFrameid && !hasCenterid) {
-					if (!Frame::isRegisteredIdFormat( idf_Frame[0])) {
+				if (!Frame::isRegisteredIdFormat( idFrameB)) {
 						stringstream str;
 						str << "[FAILED] For joint: " << name << endl;
-						str << " Frame (" << idf_Frame[0].m_k() <<"-"<<idf_Frame[0].m_id().m_id()<<"-"<<idf_Frame[0].m_id().m_idstr() <<") is not defined in model"<<endl;
+						str << " Frame (" << idFrameB.m_k() <<"-"<< idFrameB.m_id().m_id()<<"-"<< idFrameB.m_id().m_idstr() <<") is not defined in model"<<endl;
 						throw std::runtime_error(str.str().c_str());
-					}
-					newJoint.setFrameId(  Frame::getIdfromIdFormat( idf_Frame[0]));
-					newJoint.setCenterId( femodel->get<Frame>( newJoint.getFrameId())->getOriginId());
 				}
-				else if (!hasFrameid && hasCenterid) {
-					if (!Node::isRegisteredIdFormat( idf_Center[0])) {
-						stringstream str;
-						str << "[FAILED] For joint: " << name << endl;
-						str << " Node center (" << idf_Center[0].m_k() <<"-"<<idf_Center[0].m_id().m_id()<<"-"<<idf_Center[0].m_id().m_idstr() <<") is not defined in model"<<endl;
-						throw std::runtime_error(str.str().c_str());
-					}
-					Id idfr = Frame::getIdfromIdFormat( IdFormat("FrameAdded",femodel->getJoints().getMaxId()+1));
-					Frame* fr = new Frame( idfr);
-					fr->setOrigin( Node::getIdfromIdFormat( idf_Center[0]));
-					femodel->set<Frame>( fr);
-					newJoint.setFrameId( idfr);
-					newJoint.setCenterId( femodel->get<Frame>( newJoint.getFrameId())->getOriginId());
+				newJoint.setEntityMaster( entityA);
+				newJoint.setEntitySlave( entityB);
+				newJoint.setIdFrameMaster( Frame::getIdfromIdFormat( idFrameA));
+				newJoint.setIdFrameSlave( Frame::getIdfromIdFormat( idFrameB));
+				std::array<bool,6> arraydof;
+				int n=0;
+				for (std::vector<bool>::const_iterator it=dof.begin(); it!=dof.end(); ++it) {
+					arraydof[n] = *it;
+					n++;
 				}
-				if (hasDof) {
-					std::array<bool,6> arraydof;
-					int n=0;
-					for (std::vector<bool>::const_iterator it=dof.begin(); it!=dof.end(); ++it) {
-						arraydof[n] = *it;
-						n++;
-					}
-					newJoint.setDof( arraydof);
-				}
+				newJoint.setDof( arraydof);
+				//
 				metadata.addJoint( newJoint);
 			}
 
