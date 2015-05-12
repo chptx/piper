@@ -45,3 +45,13 @@ def insertQualityMetricVisu(parentNode,topologyKind):
         displayQuality.createObject('IdentityMapping',template="Vec3d,ExtVec3f", name="identityMap0",  input="@../", output="@./")
 
     return None
+
+def insertWriteQualityToFile(parentNode,topologyKind):
+    parentTopoNode = parentNode.getChild(topologyKind)
+    if parentTopoNode is not None:
+        qualityMetricNode = parentTopoNode.getChild("QualityMetricCompute")
+        writeToFileNode = qualityMetricNode.createChild("writeToFile")
+        writeToFileNode.createObject('WriteState', input="@../",filename="c:\\"+topologyKind+".txt", time="-0.001", period="999999")
+        writeToFileNode.activated = True
+
+    return None

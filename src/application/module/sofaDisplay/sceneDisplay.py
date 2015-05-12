@@ -9,7 +9,7 @@ import Sofa
 import SofaPython.Tools
 import piper.common
 import piper.hbm
-from DisplayTools import (insertTopologyViewer,insertQualityMetric,insertQualityMetricVisu)
+from DisplayTools import (insertTopologyViewer,insertQualityMetric,insertQualityMetricVisu,insertWriteQualityToFile)
 
 class ColorFactory:
     """Simple palette generator using the HSV color space"""
@@ -83,7 +83,10 @@ def createScene(rootNode):
         insertQualityMetricVisu(fullModel,"tetrahedra")
         insertQualityMetricVisu(fullModel,"hexahedra")
 
-        fullModel.activated = True
+        insertWriteQualityToFile(fullModel,"triangles")
+        insertWriteQualityToFile(fullModel,"quads")
+        insertWriteQualityToFile(fullModel,"tetrahedra")
+        insertWriteQualityToFile(fullModel,"hexahedra")
 
 
     return rootNode
