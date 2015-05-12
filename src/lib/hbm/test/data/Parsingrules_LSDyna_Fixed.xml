@@ -17,7 +17,6 @@
 		<componentGElement2D>*SET_SHELL_LIST_TITLE</componentGElement2D>
 		<componentGElement3D>*SET_SOLID_TITLE</componentGElement3D>
 		<componentGGroup>*SET_PART_LIST_TITLE</componentGGroup>
-		<componentJoint>*CONSTRAINED_JOINT_SPHERICAL_ID *CONSTRAINED_JOINT_REVOLUTE_ID</componentJoint>
 		<componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
 		<componentModelParameter>*MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS</componentModelParameter>
 		<elementOrdering>
@@ -55,40 +54,57 @@
 			</keyword>
 		</landmarks>
 		<!-- JOINT -->
-		<joint name="Joint_1"> <!-- impicite= a joint is created when we parse the keyword -->
-			<entity_1>Entity_1</entity_1>
-			<entity_2>Entity_2</entity_2>
-			<jointDefinition>
-				<setKJoint>
-					<keyword kw="*CONSTRAINED_JOINT_SPHERICAL_ID">
-						<id>5200001</id>
+		<joint name="Joint_1"> 
+			<entity_master name="Entity_1">
+				<setFrame>
+					<keyword kw="*DEFINE_COORDINATE_SYSTEM_TITLE">
+						<id>1992102</id>
 					</keyword>
-				</setKJoint>
-			</jointDefinition>			
+				</setFrame>
+			</entity_master>
+			<entity_slave name="Entity_2">
+				<setFrame>
+					<keyword kw="*DEFINE_COORDINATE_SYSTEM_TITLE">
+						<id>1992102</id>
+					</keyword>
+				</setFrame>
+			</entity_slave>
+			<setDof>0 0 0 1 1 1</setDof>
 		</joint>
 		<joint name="Joint_2">
-			<entity_1>Entity_1</entity_1>
-			<entity_2>Entity_5_Auto</entity_2>
-			<jointDefinition>
-				<setKJoint>
-					<keyword kw="*CONSTRAINED_JOINT_REVOLUTE_ID">
-						<id>1512030</id>
-					</keyword>	
-				</setKJoint>
-			</jointDefinition>			
-		</joint>
+			<entity_master name="Entity_1">
+				<setFrame>
+					<keyword kw="*DEFINE_COORDINATE_NODES">
+						<id>1992101</id>
+					</keyword>
+				</setFrame>
+			</entity_master>
+			<entity_slave name="Entity_5_Auto">
+				<setFrame>
+					<keyword kw="*DEFINE_COORDINATE_NODES">
+						<id>1992101</id>
+					</keyword>
+				</setFrame>
+			</entity_slave>
+			<setDof>0 0 0 0 1 0</setDof>
+		</joint>		
 		<joint name="Joint_3_generalized_spring">
-			<entity_1>Entity_1</entity_1>
-			<entity_2>Entity_5_Auto</entity_2>
-			<jointDefinition>
+			<entity_master name="Entity_1">
 				<setFrame>
 					<keyword kw="*DEFINE_COORDINATE_NODES_TITLE">
 						<id>60010</id>
 					</keyword>
 				</setFrame>
-				<setDof>0 0 0 1 0 1</setDof>
-			</jointDefinition>
-		</joint>
+			</entity_master>
+			<entity_slave name="Entity_5_Auto">
+				<setFrame>
+					<keyword kw="*DEFINE_COORDINATE_NODES_TITLE">
+						<id>60010</id>
+					</keyword>
+				</setFrame>
+			</entity_slave>
+			<setDof>0 0 0 1 0 1</setDof>
+		</joint>		
 	</association>
 	
 	<parameter name="Density">
