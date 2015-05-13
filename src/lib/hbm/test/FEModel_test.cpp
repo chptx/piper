@@ -24,7 +24,7 @@ protected:
 			rulefile = "data/Parsingrules_LSDyna_Fixed.xml";
 			//Node
 			kwnode = "*NODE";
-			nbnode=37;
+			nbnode=36;
 			kwe3d.push_back("*ELEMENT_SOLID");
 			kwe2d.push_back("*ELEMENT_SHELL");
 			kwe2d.push_back("*ELEMENT_SHELL_THICKNESS");
@@ -41,6 +41,7 @@ protected:
 			kwgg.push_back("*SET_PART_LIST_TITLE");
 			nbgg=3;
 			// nb frame
+			nbfr=3;
 			kwframe.push_back("*DEFINE_COORDINATE_NODES_TITLE");
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) {
@@ -65,6 +66,7 @@ protected:
 			kwgg.push_back("*SET_PART_LIST_TITLE");
 			nbgg=3;
 			// nb frame
+			nbfr=3;
 			kwframe.push_back("*DEFINE_COORDINATE_NODES_TITLE");
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
@@ -88,6 +90,7 @@ protected:
 			kwgg.push_back("GROUP");
 			nbgg=11;
 			// nb frame
+			nbfr=5;
 			kwframe.push_back("FRAME");
 		}	
 
@@ -114,7 +117,6 @@ protected:
 		Id tmp2[] = { 7048469, 17019074 };
 		elem1d.push_back( VId ( tmp2, tmp2+2 ));
 		//frame id to test
-		nbfr=5;
 		frameid.push_back(60010);
 	}
 
