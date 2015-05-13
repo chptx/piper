@@ -27,6 +27,7 @@ def createScene(rootNode):
 
     model = piper.common.Context.instance().model()
     colors = ColorFactory()
+    elementKindsList={"triangles","quads","tetrahedra","hexahedra","pentahedra","pyramids","bars"}
 
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
     rootNode.createObject("RequiredPlugin", name="Anatomy")
@@ -36,57 +37,54 @@ def createScene(rootNode):
 
         i=0
 
+        #loading entities to sofa scene
         for entity in model.metadata().entities().values():
             #print "Entity:", entity.name()
             entityNode = rootNode.createChild(entity.name())
             entityNode.createObject("PiperMeshLoader", name="loader", entityName=entity.name(), triangulate=False, createSubelements=False)
             color=SofaPython.Tools.listToStr(colors.getColor(i))
-            insertTopologyViewer(entityNode,"triangles",False,True,color)
-            insertTopologyViewer(entityNode,"quads",False,True,color)
-            insertTopologyViewer(entityNode,"tetrahedra",False,True,color)
-            insertTopologyViewer(entityNode,"hexahedra",False,True,color)
-        
-            insertQualityMetric(entityNode,0,"triangles")
-            insertQualityMetric(entityNode,0,"quads")
-            insertQualityMetric(entityNode,0,"tetrahedra")
-            insertQualityMetric(entityNode,0,"hexahedra")
 
-            insertQualityMetricVisu(entityNode,"triangles")
-            insertQualityMetricVisu(entityNode,"quads")
-            insertQualityMetricVisu(entityNode,"tetrahedra")
-            insertQualityMetricVisu(entityNode,"hexahedra")
-
+            for elementKind in elementKindsList:
+                insertTopologyViewer(entityNode,elementKind,False,True,color)
+                insertQualityMetric(entityNode,0,elementKind)
+                insertQualityMetricVisu(entityNode,elementKind)
             i=i+1
-
+        
+        #loading controlpoints to sofascene
+        controlPointsNode = rootNode.createChild("controlPoints")
         for ctrlPt in model.metadata().interactionControlPoints().values():
             if ctrlPt.hasId():
                 ctrlPtId = ctrlPt.id()
-                ctrlPtNode = rootNode.createChild("ctrlPt"+str(ctrlPtId))
+                ctrlPtNode = controlPointsNode.createChild("ctrlPt"+str(ctrlPtId))
                 ctrlPtNode.createObject("PiperMeshLoader", name="loader", controlPointId=ctrlPtId, triangulate=False)
                 ctrlPtNode.createObject('MechanicalObject', template='Vec3d', name='ctrlPtPos', showObject='true' , position="@loader.position", showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
                 i=i+1
 
+        #loading landmarks to sofascene
+        landmarksNode = rootNode.createChild("landmarks")
+        for landMark in model.metadata().landmarks().values():
+            lmName = landMark.name()
+            lmNode = landmarksNode.createChild(lmName)
+            lmNode.createObject("PiperMeshLoader", name="loader", landmarkName=lmName, triangulate=False)
+            lmNode.createObject('MechanicalObject', template='Vec3d', name='landMarkPos', showObject='true' , position="@loader.position", showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
+            i=i+1
+
+        #loading fullmodel to sofascene
         fullModel = rootNode.createChild("fullModel")
         fullModel.createObject("PiperMeshLoader", name="loader", loadModel=True, triangulate=False, createSubelements=False)
         insertTopologyViewer(fullModel,"triangles",False,True,SofaPython.Tools.listToStr(colors.getColor(10)))
         insertTopologyViewer(fullModel,"quads",False,True,SofaPython.Tools.listToStr(colors.getColor(20)))
         insertTopologyViewer(fullModel,"tetrahedra",False,True,SofaPython.Tools.listToStr(colors.getColor(30)))
         insertTopologyViewer(fullModel,"hexahedra",False,True,SofaPython.Tools.listToStr(colors.getColor(40)))
+        insertTopologyViewer(fullModel,"pentahedra",False,True,SofaPython.Tools.listToStr(colors.getColor(40)))
+        insertTopologyViewer(fullModel,"pyramids",False,True,SofaPython.Tools.listToStr(colors.getColor(40)))
+        insertTopologyViewer(fullModel,"bars",False,True,SofaPython.Tools.listToStr(colors.getColor(40)))
 
-        insertQualityMetric(fullModel,0,"triangles")
-        insertQualityMetric(fullModel,0,"quads")
-        insertQualityMetric(fullModel,0,"tetrahedra")
-        insertQualityMetric(fullModel,0,"hexahedra")
 
-        insertQualityMetricVisu(fullModel,"triangles")
-        insertQualityMetricVisu(fullModel,"quads")
-        insertQualityMetricVisu(fullModel,"tetrahedra")
-        insertQualityMetricVisu(fullModel,"hexahedra")
-
-        insertWriteQualityToFile(fullModel,"triangles")
-        insertWriteQualityToFile(fullModel,"quads")
-        insertWriteQualityToFile(fullModel,"tetrahedra")
-        insertWriteQualityToFile(fullModel,"hexahedra")
+        for elementKind in elementKindsList:
+            insertQualityMetric(fullModel,0,elementKind)
+            insertQualityMetricVisu(fullModel,elementKind)
+            insertWriteQualityToFile(fullModel,elementKind)
 
 
     return rootNode

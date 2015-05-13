@@ -1,6 +1,8 @@
 
 def insertTopologyViewer(parentNode, topologyKind, triangulate, createSubelements, color):
     toponode=parentNode.createChild(topologyKind)
+    if topologyKind == "bars":
+        topologyKind = "edges"
     kwArgsMeshLoader={"name":"submesh","position":"@../loader.position",topologyKind:"@../loader."+topologyKind, "triangulate":triangulate, "createSubelements":createSubelements}
     toponode.createObject("PiperMeshLoader", **kwArgsMeshLoader)
     toponode.createObject('MechanicalObject',template="Vec3d",name='meshDof',position="@submesh.position")
@@ -14,6 +16,8 @@ def insertTopologyViewer(parentNode, topologyKind, triangulate, createSubelement
         toponode.createObject('TetrahedronSetTopologyContainer', **kwArgs)
     elif topologyKind == "hexahedra":
         toponode.createObject('HexahedronSetTopologyContainer', **kwArgs)
+    elif topologyKind == "edges":
+        toponode.createObject('EdgeSetTopologyContainer', **kwArgs)
     else:
         toponode.createObject('MeshTopology', **kwArgs)
 

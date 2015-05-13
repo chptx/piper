@@ -233,10 +233,15 @@ Item {
             GroupBox {
                 id:elementBox
                 title: "Element"
-                Layout.fillWidth: true
                 ColumnLayout {
                     anchors.fill: parent
-                        CheckBox { text: "2d Triangles"; checked: true; 
+                    CheckBox { text: "1d Bars"; checked: true; 
+                            onClicked:
+                            {
+                                setElementTypeActivated("bars",checked)
+                            }
+                    }
+                    CheckBox { text: "2d Triangles"; checked: true; 
                             onClicked:
                             {
                                     setElementTypeActivated("triangles",checked)
@@ -258,6 +263,37 @@ Item {
                             onClicked:
                             {
                                 setElementTypeActivated("hexahedra",checked)
+                            }
+                    }
+                    CheckBox { text: "3d Pentahedra"; checked: true; 
+                            onClicked:
+                            {
+                                setElementTypeActivated("pentahedra",checked)
+                            }
+                    }
+                    CheckBox { text: "3d Pyramids"; checked: true; 
+                            onClicked:
+                            {
+                                setElementTypeActivated("pyramids",checked)
+                            }
+                    }
+                }
+            }
+            GroupBox {
+                id:items
+                title: "items"
+                ColumnLayout {
+                    anchors.fill: parent
+                    CheckBox { text: "ControlPoints"; checked: true; 
+                            onClicked:
+                            {
+                                setItemActivated("controlPoints",checked)
+                            }
+                    }
+                    CheckBox { text: "Landmarks"; checked: true; 
+                            onClicked:
+                            {
+                                    setItemActivated("landmarks",checked)
                             }
                     }
                 }
@@ -295,6 +331,8 @@ Item {
 //		}
 //	}
 
+property var elementTypes : ["triangles","quads","tetrahedra","hexahedra","pentahedra","pyramids","bars"]
+
     function resetSceneAndMenus(){
         sofaScene.reset();
         setEntitiesActivated(false)
@@ -329,8 +367,14 @@ Item {
         }
     }
 
+     function setItemActivated(item,state){
+        if(sofaScene && sofaScene.status == 1){
+            if(sofaScene.onDataValue("@/"+item+".name"))
+                sofaScene.onSetDataValue("@/"+item+".activated", state)
+        }
+    }
+
     function setQualityActivated(state){
-        var elementTypes = ["triangles","quads","tetrahedra","hexahedra"]
         if(sofaScene && sofaScene.status == 1){
             for(var i=0;i<elementTypes.length;i++)
             {
@@ -346,7 +390,6 @@ Item {
 
     
     function setQualityLightActivated(state){
-        var elementTypes = ["triangles","quads","tetrahedra","hexahedra"]
         if(sofaScene && sofaScene.status == 1){
             for(var i=0;i<elementTypes.length;i++)
             {
@@ -361,7 +404,6 @@ Item {
     }
 
     function setElementDisplayActivated(state){
-        var elementTypes = ["triangles","quads","tetrahedra","hexahedra"]
         if(sofaScene && sofaScene.status == 1){
             for(var i=0;i<elementTypes.length;i++)
             {
@@ -376,7 +418,6 @@ Item {
     }
 
     function setEdgesActivated(state){
-        var elementTypes = ["triangles","quads","tetrahedra","hexahedra"]
         if(sofaScene && sofaScene.status == 1){
             for(var i=0;i<elementTypes.length;i++)
             {

@@ -14,6 +14,8 @@ namespace std {
 %template(EntityCont) std::map<std::string, piper::hbm::Entity>;
 %template(InteractionControlPointCont) std::map<unsigned int, piper::hbm::InteractionControlPoint>;
 %template(InteractionControlPointCont) std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint>;
+%template(LandmarkCont) std::map<std::string,  piper::hbm::Landmark>;
+
 }
 
 namespace piper {
@@ -50,6 +52,11 @@ public:
  piper::hbm::Id id();
 };
 
+class Landmark {
+public: 
+
+ std::string name();
+};
 
 %nodefaultctor Metadata;
 %nodefaultdtor Metadata;
@@ -62,6 +69,9 @@ EntityCont const& entities();
 
 typedef std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint> InteractionControlPointCont; 
 InteractionControlPointCont & interactionControlPoints();
+
+typedef std::map<std::string, piper::hbm::Landmark> LandmarkCont;
+LandmarkCont & landmarks();
 
 };
 
