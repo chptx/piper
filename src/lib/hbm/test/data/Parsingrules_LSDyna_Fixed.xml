@@ -90,10 +90,18 @@
 		</joint>		
 		<joint name="Joint_3_generalized_spring">
 			<entity_master name="Entity_1">
-				<setFrame>global</setFrame>
+				<setFrame type="global">
+					<keyword kw="*NODE">
+						<id>7020602</id>
+					</keyword>				
+				</setFrame>
 			</entity_master>
 			<entity_slave name="Entity_5_Auto">
-				<setFrame>global</setFrame>
+				<setFrame type="global">
+					<keyword kw="*NODE">
+						<id>7020602</id>
+					</keyword>				
+				</setFrame>
 			</entity_slave>
 			<setDof>0 0 0 1 0 1</setDof>
 		</joint>			

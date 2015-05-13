@@ -1892,19 +1892,31 @@ namespace piper {
 				entityA = element->FirstChildElement("entity_master")->Attribute("name");
 				entityB = element->FirstChildElement("entity_slave")->Attribute("name");
 				vector<IdFormat> tmpidf;
-				if (element->FirstChildElement("entity_master")->FirstChildElement("setFrame")->FirstChildElement("keyword")) {
+				if (element->FirstChildElement("entity_master")->FirstChildElement("setFrame")->Attribute("type","global")) {
+					typeFrameA = "global";
 					tmpidf = keywordParseXml( element->FirstChildElement("entity_master")->FirstChildElement("setFrame")->FirstChildElement("keyword"));
 					idFrameA = tmpidf[0];
 					tmpidf.clear();
 				}
 				else
-					idFrameA = IdFormat("CreatedFrame","Global");
-				if (element->FirstChildElement("entity_slave")->FirstChildElement("setFrame")->FirstChildElement("keyword")) {
+				{
+					typeFrameA = "local";
+					tmpidf = keywordParseXml( element->FirstChildElement("entity_master")->FirstChildElement("setFrame")->FirstChildElement("keyword"));
+					idFrameA = tmpidf[0];
+					tmpidf.clear();
+				}
+				if (element->FirstChildElement("entity_slave")->FirstChildElement("setFrame")->Attribute("type","global")) {
+					typeFrameB = "global";
 					tmpidf = keywordParseXml( element->FirstChildElement("entity_slave")->FirstChildElement("setFrame")->FirstChildElement("keyword"));
 					idFrameB = tmpidf[0];
 				}
 				else
-					idFrameB = IdFormat("CreatedFrame","Global");
+				{
+					typeFrameB = "local";
+					tmpidf = keywordParseXml( element->FirstChildElement("entity_slave")->FirstChildElement("setFrame")->FirstChildElement("keyword"));
+					idFrameB = tmpidf[0];
+				}
+
 				parseValue(dof, element->FirstChildElement("setDof"));
 				if (dof.size()!=6) {
 					stringstream str;
@@ -1915,7 +1927,6 @@ namespace piper {
 			}
 
 			void AssociationJoint::fillMetadata( Metadata& metadata, FEModel* femodel) {
-				int a = 1 ;
 				EntityJoint newJoint( name);
 				if (!metadata.hasEntity( entityA)) {
 					stringstream str;
@@ -1929,22 +1940,61 @@ namespace piper {
 					str << " Entity " << entityB <<" is not defined in model"<<endl;
 					throw std::runtime_error(str.str().c_str());
 				}
-				if (!Frame::isRegisteredIdFormat( idFrameA)) {
+				newJoint.setEntityMaster( entityA);
+				newJoint.setEntitySlave( entityB);
+				if (typeFrameA=="local") {
+					if (!Frame::isRegisteredIdFormat( idFrameA)) {
 						stringstream str;
 						str << "[FAILED] For joint: " << name << endl;
 						str << " Frame (" << idFrameA.m_k() <<"-"<< idFrameA.m_id().m_id()<<"-"<< idFrameA.m_id().m_idstr() <<") is not defined in model"<<endl;
 						throw std::runtime_error(str.str().c_str());
+					}
+					newJoint.setIdFrameMaster( Frame::getIdfromIdFormat( idFrameA));
 				}
-				if (!Frame::isRegisteredIdFormat( idFrameB)) {
+				else {
+					if (!Node::isRegisteredIdFormat( idFrameA)) {
+						stringstream str;
+						str << "[FAILED] For joint: " << name << endl;
+						str << " Node (" << idFrameA.m_k() <<"-"<< idFrameA.m_id().m_id()<<"-"<< idFrameA.m_id().m_idstr() <<") is not defined in model"<<endl;
+						throw std::runtime_error(str.str().c_str());
+					}
+					// add global frame in the femodel
+					Id idframeglobal = Frame::getIdfromIdFormat( IdFormat("CreatedFrame",name));
+					Frame* frglobal = new Frame( idframeglobal);
+					frglobal->setOrigin( Node::getIdfromIdFormat( idFrameA));
+					femodel->set<Frame>( frglobal);
+					newJoint.setIdFrameMaster( idframeglobal);
+				}
+				//
+				if (typeFrameB=="local") {
+					if (!Frame::isRegisteredIdFormat( idFrameB)) {
 						stringstream str;
 						str << "[FAILED] For joint: " << name << endl;
 						str << " Frame (" << idFrameB.m_k() <<"-"<< idFrameB.m_id().m_id()<<"-"<< idFrameB.m_id().m_idstr() <<") is not defined in model"<<endl;
 						throw std::runtime_error(str.str().c_str());
-				}
-				newJoint.setEntityMaster( entityA);
-				newJoint.setEntitySlave( entityB);
-				newJoint.setIdFrameMaster( Frame::getIdfromIdFormat( idFrameA));
+					}
 				newJoint.setIdFrameSlave( Frame::getIdfromIdFormat( idFrameB));
+				}
+				else {
+					if (!Node::isRegisteredIdFormat( idFrameB)) {
+						stringstream str;
+						str << "[FAILED] For joint: " << name << endl;
+						str << " Node (" << idFrameB.m_k() <<"-"<< idFrameB.m_id().m_id()<<"-"<< idFrameB.m_id().m_idstr() <<") is not defined in model"<<endl;
+						throw std::runtime_error(str.str().c_str());
+					}
+					if (idFrameB!=idFrameA) {
+						// add global frame in the femodel
+						Id idframeglobal = Frame::getIdfromIdFormat( IdFormat("CreatedFrame",name+"_slave"));
+						Frame* frglobal = new Frame( idframeglobal);
+						frglobal->setOrigin( Node::getIdfromIdFormat( idFrameB));
+						femodel->set<Frame>( frglobal);
+						newJoint.setIdFrameSlave( idframeglobal);
+					}
+					else {
+						newJoint.setIdFrameSlave(  Frame::getIdfromIdFormat( IdFormat("CreatedFrame",name)));
+					}
+				}
+
 				std::array<bool,6> arraydof;
 				int n=0;
 				for (std::vector<bool>::const_iterator it=dof.begin(); it!=dof.end(); ++it) {

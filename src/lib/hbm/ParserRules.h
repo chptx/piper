@@ -958,6 +958,8 @@ namespace piper {
 				std::string entityB;
 				IdFormat idFrameA;
 				IdFormat idFrameB;
+				std::string typeFrameA;
+				std::string typeFrameB;
 				std::vector<bool> dof;
 			};
 
