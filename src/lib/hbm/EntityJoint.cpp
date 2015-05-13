@@ -28,15 +28,6 @@ namespace piper {
 		//	m_idjoint=id;
 		//}
 
-		void EntityJoint::setFrameId( const Id& id) {
-			m_frame_id=id;
-		}
-
-		void EntityJoint::setCenterId( const Id& id) {
-			m_center_id = id;
-		}
-
-
 		void EntityJoint::setDof( const std::array<bool,6> dof) {
 			m_dof=dof;
 		}
@@ -54,38 +45,24 @@ namespace piper {
 		//	return m_idjoint;
 		//}
 
-		const Id& EntityJoint::getFrameId() const {
-			return m_frame_id;
-		}
-
-		const Id& EntityJoint::getCenterId() const {
-			return m_center_id;
-		}
-
 		const std::array<bool,6>& EntityJoint::getDof() const {
 			return m_dof;
 		}
 
 			
-			void EntityJoint::parseXml(tinyxml2::XMLElement* element)
+        void EntityJoint::parseXml(tinyxml2::XMLElement* element)
 		{
 			m_name = element->FirstChildElement("name")->GetText();
-			m_entity_name1 = element->FirstChildElement("entityA")->GetText();
-			m_entity_name2 = element->FirstChildElement("entityB")->GetText();
-			//if (element->FirstChildElement("jointId")) {
-			//	m_hasFEjoint=true;
-			//	std::stringstream id(element->FirstChildElement("jointId")->GetText());
-			//	id >> m_idjoint;	
-			//}
-			if (element->FirstChildElement("FrameId")) {
-				std::stringstream id(element->FirstChildElement("FrameId")->GetText());
-				id >> m_frame_id;	
-			}
-			if (element->FirstChildElement("CenterId")) {
-				m_hasCenter=true;
-				std::stringstream id(element->FirstChildElement("CenterId")->GetText());
-				id >> m_center_id;	
-			}
+
+
+            tinyxml2::XMLElement* jointEntity = element->FirstChildElement("jointEntity");
+            m_entity_name1 = jointEntity->FirstChildElement("name")->GetText();
+            jointEntity->FirstChildElement("FrameId")->QueryUnsignedText(&m_entity1FrameId);
+
+            jointEntity = jointEntity->NextSiblingElement("jointEntity");
+            m_entity_name2 = jointEntity->FirstChildElement("name")->GetText();
+            jointEntity->FirstChildElement("FrameId")->QueryUnsignedText(&m_entity2FrameId);
+
 			if (element->FirstChildElement("Dof")) {
 				std::vector<bool> vdof;
 				parseValue(vdof, element->FirstChildElement("Dof"));
@@ -99,32 +76,34 @@ namespace piper {
 
 		void EntityJoint::serializeXml(tinyxml2::XMLElement* element) const
 		{
+            // name
 			tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
 			xmlName->SetText(name().c_str());
 			element->InsertEndChild(xmlName);
-			tinyxml2::XMLElement* xmlEntA = element->GetDocument()->NewElement("entityA");
-			xmlEntA->SetText(m_entity_name1.c_str());
-			element->InsertEndChild(xmlEntA);
-			tinyxml2::XMLElement* xmlEntB = element->GetDocument()->NewElement("entityB");
-			xmlEntB->SetText(m_entity_name2.c_str());
-			element->InsertEndChild(xmlEntB);
-			//if (m_hasFEjoint) {
-			//	tinyxml2::XMLElement* xmlId;
-			//	xmlId = element->GetDocument()->NewElement("jointId");
-			//	xmlId->SetText( m_idjoint);
-			//	element->InsertEndChild(xmlId);
-			//}
-			if (m_hasCenter) {
-				tinyxml2::XMLElement* xmlId;
-				xmlId = element->GetDocument()->NewElement("CenterId");
-				xmlId->SetText( m_center_id);
-				element->InsertEndChild(xmlId);
-			}
-            // frame
-            tinyxml2::XMLElement* xmlId;
-            xmlId = element->GetDocument()->NewElement("FrameId");
-            xmlId->SetText( m_frame_id);
-            element->InsertEndChild(xmlId);
+
+            {
+                // jointEntity 1
+                tinyxml2::XMLElement* xmlJointEntity = element->GetDocument()->NewElement("jointEntity");
+                tinyxml2::XMLElement* xmlJointEntityName = element->GetDocument()->NewElement("name");
+                xmlJointEntityName->SetText(m_entity_name1.c_str());
+                xmlJointEntity->InsertEndChild(xmlJointEntityName);
+                tinyxml2::XMLElement* xmlJointEntityFrameId = element->GetDocument()->NewElement("FrameId");
+                xmlJointEntityFrameId->SetText(m_entity1FrameId);
+                xmlJointEntity->InsertEndChild(xmlJointEntityFrameId);
+                element->InsertEndChild(xmlJointEntity);
+            }
+
+            {
+                // jointEntity 2
+                tinyxml2::XMLElement* xmlJointEntity = element->GetDocument()->NewElement("jointEntity");
+                tinyxml2::XMLElement* xmlJointEntityName = element->GetDocument()->NewElement("name");
+                xmlJointEntityName->SetText(m_entity_name2.c_str());
+                xmlJointEntity->InsertEndChild(xmlJointEntityName);
+                tinyxml2::XMLElement* xmlJointEntityFrameId = element->GetDocument()->NewElement("FrameId");
+                xmlJointEntityFrameId->SetText(m_entity2FrameId);
+                xmlJointEntity->InsertEndChild(xmlJointEntityFrameId);
+                element->InsertEndChild(xmlJointEntity);
+            }
 
             // dof
             tinyxml2::XMLElement* xmlDof;
@@ -134,7 +113,6 @@ namespace piper {
                 vdof.push_back( m_dof.at(n));
             serializeValue(xmlDof, vdof);
             element->InsertEndChild(xmlDof);
-
 		}
 
 

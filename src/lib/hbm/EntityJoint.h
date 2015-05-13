@@ -34,37 +34,30 @@ namespace piper {
 			EntityJoint(std::string const& name);
 			EntityJoint(tinyxml2::XMLElement* element);
 
-			void serializeXml(tinyxml2::XMLElement* element) const;
+            void serializeXml(tinyxml2::XMLElement* element) const;
 
-
-			std::string const& name() const ;
-
-			void setFrameId( const Id& id);
-			void setCenterId( const Id& id);
 			void setDof( const std::array<bool,6> dof);
-			//void setFEJointId( const Id& id);
 			void setEntity1( const std::string& name);
 			void setEntity2( const std::string& name);
+            void setEntity1FrameId(Id const& id) {m_entity1FrameId = id;}
+            void setEntity2FrameId(Id const& id) {m_entity2FrameId = id;}
 
-			//const Id& getFEJointId() const;
-			const Id& getFrameId() const;
-			const Id& getCenterId() const;
+            std::string const& name() const;
+
 			const std::array<bool,6>& getDof() const;
 			const std::string& getEntity1() const {return m_entity_name1;};
 			const std::string& getEntity2() const {return m_entity_name2;};
+            Id const& getEntity1FrameId() const {return m_entity1FrameId;}
+            Id const& getEntity2FrameId() const {return m_entity2FrameId;}
 
 		private:
+
 			std::string m_name;
-			//bool m_hasFEjoint; //a FEjoint is defined for this joint
-			//Id m_idjoint;
-			Id m_frame_id;
-			bool m_hasCenter; // frame  redefine axis if m_hasFEjoint=true
-			Id m_center_id;
+            std::string m_entity_name1, m_entity_name2;
+            Id m_entity1FrameId, m_entity2FrameId;
 			std::array<bool,6> m_dof;
-			std::string m_entity_name1;
-			std::string m_entity_name2;
 
-
+            /// @todo error checking
 			void parseXml(tinyxml2::XMLElement* element);
 
 		};

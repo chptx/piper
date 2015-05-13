@@ -1950,10 +1950,8 @@ namespace piper {
 						str << " FEJoint (" << idf_KJoint[0].m_k() <<"-"<<idf_KJoint[0].m_id().m_id()<<"-"<<idf_KJoint[0].m_id().m_idstr() <<") is not defined in model"<<endl;
 						throw std::runtime_error(str.str().c_str());
 					}
-					//newJoint.setFEJointId( FEJoint::getIdfromIdFormat( idf_KJoint[0]));
-					newJoint.setFrameId( femodel->get<FEJoint>( FEJoint::getIdfromIdFormat( idf_KJoint[0]))->getJointFrameId());
+//					newJoint.setFrameId( femodel->get<FEJoint>( FEJoint::getIdfromIdFormat( idf_KJoint[0]))->getJointFrameId());
 					newJoint.setDof( femodel->get<FEJoint>( FEJoint::getIdfromIdFormat( idf_KJoint[0]))->getDoF());
-					newJoint.setCenterId( femodel->get<Frame>( newJoint.getFrameId())->getOriginId());
 				}
 				if (hasFrameid && !hasCenterid) {
 					if (!Frame::isRegisteredIdFormat( idf_Frame[0])) {
@@ -1962,8 +1960,7 @@ namespace piper {
 						str << " Frame (" << idf_Frame[0].m_k() <<"-"<<idf_Frame[0].m_id().m_id()<<"-"<<idf_Frame[0].m_id().m_idstr() <<") is not defined in model"<<endl;
 						throw std::runtime_error(str.str().c_str());
 					}
-					newJoint.setFrameId(  Frame::getIdfromIdFormat( idf_Frame[0]));
-					newJoint.setCenterId( femodel->get<Frame>( newJoint.getFrameId())->getOriginId());
+//					newJoint.setFrameId(  Frame::getIdfromIdFormat( idf_Frame[0]));
 				}
 				else if (!hasFrameid && hasCenterid) {
 					if (!Node::isRegisteredIdFormat( idf_Center[0])) {
@@ -1976,8 +1973,7 @@ namespace piper {
 					Frame* fr = new Frame( idfr);
 					fr->setOrigin( Node::getIdfromIdFormat( idf_Center[0]));
 					femodel->set<Frame>( fr);
-					newJoint.setFrameId( idfr);
-					newJoint.setCenterId( femodel->get<Frame>( newJoint.getFrameId())->getOriginId());
+//					newJoint.setFrameId( idfr);
 				}
 				if (hasDof) {
 					std::array<bool,6> arraydof;

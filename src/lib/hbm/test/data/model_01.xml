@@ -38,26 +38,38 @@
     </entity>
     <joint>
         <name>Joint_1</name>
-        <entityA>Entity_1</entityA>
-        <entityB>Entity_2</entityB>
-        <CenterId>7</CenterId>
-        <FrameId>2</FrameId>
+        <jointEntity>
+            <name>Entity_1</name>
+            <FrameId>2</FrameId>
+        </jointEntity>
+        <jointEntity>
+            <name>Entity_2</name>
+            <FrameId>2</FrameId>
+        </jointEntity>
         <Dof>0 0 0 1 1 1 </Dof>
     </joint>
     <joint>
         <name>Joint_2</name>
-        <entityA>Entity_1</entityA>
-        <entityB>Entity_5_Auto</entityB>
-        <CenterId>20</CenterId>
-        <FrameId>3</FrameId>
+        <jointEntity>
+            <name>Entity_1</name>
+            <FrameId>3</FrameId>
+        </jointEntity>
+        <jointEntity>
+            <name>Entity_5_Auto</name>
+            <FrameId>3</FrameId>
+        </jointEntity>
         <Dof>0 0 0 1 0 0 </Dof>
     </joint>
     <joint>
         <name>Joint_3_generalized_spring</name>
-        <entityA>Entity_1</entityA>
-        <entityB>Entity_5_Auto</entityB>
-        <CenterId>29</CenterId>
-        <FrameId>4</FrameId>
+        <jointEntity>
+            <name>Entity_1</name>
+            <FrameId>4</FrameId>
+        </jointEntity>
+        <jointEntity>
+            <name>Entity_5_Auto</name>
+            <FrameId>4</FrameId>
+        </jointEntity>
         <Dof>0 0 0 1 0 1 </Dof>
     </joint>
     <landmark type="point">
