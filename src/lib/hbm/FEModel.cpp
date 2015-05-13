@@ -142,6 +142,12 @@ namespace piper {
 			try {
 				parser::Parser* p = new parser::Parser( metadata.rulePath());
 				parse( p, metadata.sourcePath(), true);
+				// add global frame in the femodel
+				Id idframeglobal = Frame::getIdfromIdFormat( IdFormat("CreatedFrame","Global"));
+				Frame* frglobal = new Frame( idframeglobal);
+				frglobal->setOrigin( 0);
+				m_frames.setEntity( frglobal);
+
 				// fill metadata
 				std::string format=p->getFormat(); //TODO set in metadata but it is no longer a FE_FORMAT do it when switch to universal parser!!!
 				fillMetadata( p, metadata);

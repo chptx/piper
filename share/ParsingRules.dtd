@@ -75,7 +75,7 @@
 		  kw					CDATA			#REQUIRED
 >
 
-<!ELEMENT setFrame				(keyword|variable)>
+<!ELEMENT setFrame				(#PCDATA|keyword|variable)*>
 
 
 <!ELEMENT id					(#PCDATA)>

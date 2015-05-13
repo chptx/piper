@@ -1892,11 +1892,19 @@ namespace piper {
 				entityA = element->FirstChildElement("entity_master")->Attribute("name");
 				entityB = element->FirstChildElement("entity_slave")->Attribute("name");
 				vector<IdFormat> tmpidf;
-				tmpidf = keywordParseXml( element->FirstChildElement("entity_master")->FirstChildElement("setFrame")->FirstChildElement("keyword"));
-				idFrameA = tmpidf[0];
-				tmpidf.clear();
-				tmpidf = keywordParseXml( element->FirstChildElement("entity_slave")->FirstChildElement("setFrame")->FirstChildElement("keyword"));
-				idFrameB = tmpidf[0];
+				if (element->FirstChildElement("entity_master")->FirstChildElement("setFrame")->FirstChildElement("keyword")) {
+					tmpidf = keywordParseXml( element->FirstChildElement("entity_master")->FirstChildElement("setFrame")->FirstChildElement("keyword"));
+					idFrameA = tmpidf[0];
+					tmpidf.clear();
+				}
+				else
+					idFrameA = IdFormat("CreatedFrame","Global");
+				if (element->FirstChildElement("entity_slave")->FirstChildElement("setFrame")->FirstChildElement("keyword")) {
+					tmpidf = keywordParseXml( element->FirstChildElement("entity_slave")->FirstChildElement("setFrame")->FirstChildElement("keyword"));
+					idFrameB = tmpidf[0];
+				}
+				else
+					idFrameB = IdFormat("CreatedFrame","Global");
 				parseValue(dof, element->FirstChildElement("setDof"));
 				if (dof.size()!=6) {
 					stringstream str;

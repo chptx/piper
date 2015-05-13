@@ -90,21 +90,13 @@
 		</joint>		
 		<joint name="Joint_3_generalized_spring">
 			<entity_master name="Entity_1">
-				<setFrame>
-					<keyword kw="*DEFINE_COORDINATE_NODES_TITLE">
-						<id>60010</id>
-					</keyword>
-				</setFrame>
+				<setFrame>global</setFrame>
 			</entity_master>
 			<entity_slave name="Entity_5_Auto">
-				<setFrame>
-					<keyword kw="*DEFINE_COORDINATE_NODES_TITLE">
-						<id>60010</id>
-					</keyword>
-				</setFrame>
+				<setFrame>global</setFrame>
 			</entity_slave>
 			<setDof>0 0 0 1 0 1</setDof>
-		</joint>		
+		</joint>			
 	</association>
 	
 	<parameter name="Density">
