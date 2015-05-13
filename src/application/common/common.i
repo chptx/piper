@@ -4,6 +4,7 @@
 
 %{
 #include "Context.h"
+#include "message.h"
 #include <hbm/HumanBodyModel.h>
 %}
 
@@ -25,4 +26,43 @@ public:
     void saveModel(std::string const& modelFile);
 
 };
+
 }
+
+%inline
+%{
+// specific wrapping for logging functions as c++ stream cannot be wrapped as-is
+
+    void log(std::string const& message) {
+        piper::Context::log() << QString::fromStdString(message) << piper::lendl;
+    }
+    void logSuccess(std::string const& message) {
+        piper::Context::log() << piper::SUCCESS;
+        log(message);
+    }
+    void logInfo(std::string const& message) {
+        piper::Context::log() << piper::INFO;
+        log(message);
+    }
+    void logStart(std::string const& message) {
+        piper::Context::log() << piper::START;
+        log(message);
+    }
+    void logDone(std::string const& message) {
+        piper::Context::log() << piper::DONE;
+        log(message);
+    }
+    void logWarning(std::string const& message) {
+        piper::Context::log() << piper::WARNING;
+        log(message);
+    }
+    void logError(std::string const& message) {
+        piper::Context::log() << piper::ERRORMSG;
+        log(message);
+    }
+    void logFailed(std::string const& message) {
+        piper::Context::log() << piper::FAILEDMSG;
+        log(message);
+    }
+
+%}
