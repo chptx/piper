@@ -10,7 +10,7 @@ import piper.common
 import piper.hbm
 
 def createScene(rootNode):
-    print "[SOFA] create scene sofaSmoothing"
+    piper.common.logStart("Module SOFA smoothing")
 
     model = piper.common.Context.instance().model()
 
