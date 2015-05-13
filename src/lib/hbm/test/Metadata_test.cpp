@@ -62,8 +62,8 @@ protected:
 		EXPECT_NE(metadata.joints().end(), metadata.joints().find("Joint_3_generalized_spring"));
 		EXPECT_EQ("Entity_1", metadata.joint("Joint_3_generalized_spring").getEntityMaster());
 		EXPECT_EQ("Entity_5_Auto", metadata.joint("Joint_3_generalized_spring").getEntitySlave());
-		EXPECT_EQ(2, metadata.joint("Joint_3_generalized_spring").getIdFrameMaster());
-		EXPECT_EQ(2, metadata.joint("Joint_3_generalized_spring").getIdFrameSlave());
+		EXPECT_EQ(3, metadata.joint("Joint_3_generalized_spring").getIdFrameMaster());
+		EXPECT_EQ(3, metadata.joint("Joint_3_generalized_spring").getIdFrameSlave());
 	}
 
 	Metadata metadata;
