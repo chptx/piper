@@ -5,31 +5,15 @@ import Sofa
 import SofaPython.units
 import SofaPython.Tools
 import SofaPiper.sml
+import SofaPiper.tools
 import Anatomy.sml
 
 import piper.common
 import piper.hbm
 
-def meshLoader(parentNode, filename, name=None, **args):
-    if name is None:
-        _name="loader_"+filename
-    else:
-        _name=name
-    return parentNode.createObject('PiperMeshLoader', entityName=filename, name=_name, **args)
-
-SofaPython.Tools.meshLoader = meshLoader
-
-def getFirstVertex(mesh):
-    hbmModel = piper.common.Context.instance().model()
-    entity = hbmModel.metadata().entities()[mesh]
-    if len(entity.groupElement2D) > 0:
-        vertex = entity.getOneVertex(hbmModel.fem())
-        return vertex
-    else:
-        print "[getFirstVertex] ERROR: no groupElement2D in entity", mesh
-    return
-
-Anatomy.Tools.getFirstVertex = getFirstVertex
+SofaPython.Tools.meshLoader = SofaPiper.tools.meshLoader
+Anatomy.Tools.getFirstVertex = SofaPiper.tools.getFirstVertex
+SofaPython.mass.RigidMassInfo.setFromMesh = SofaPiper.tools.RigidMassInfo_setFromMesh
 
 def createScene(rootNode):
     print "createScene - simu"
@@ -47,14 +31,13 @@ def createScene(rootNode):
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
 
     scene = Anatomy.sml.SceneSimu(rootNode, model, tmpDir)
+
     scene.param.showRigid=True
-    scene.param.showRigidScale=0.05
+    scene.param.showRigidScale=0.1
     scene.param.showOffset=True
     scene.param.showOffsetScale=0.05
-    scene.param.showAffine=True
-    scene.param.showAffineScale=0.01
-    scene.param.nbAffineFrames = 10
-    scene.param.nbGaussPoints = 30
+    scene.param.GPType = "332"
+
     scene.createScene()
 
     rootNode.createObject('CompliantAttachButtonSetting' )
