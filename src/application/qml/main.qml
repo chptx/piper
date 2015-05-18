@@ -22,11 +22,8 @@ ApplicationWindow {
             background: null
         }
 
-    // sofa scene
-    Scene {
-        id: sofaScene
-        asynchronous: true
-    }
+    property var sofaScene: SofaApplication.scene
+
 //    Connections {
 //        target: context
 //        onModelChanged: sofaScene.reload()
