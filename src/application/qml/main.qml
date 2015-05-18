@@ -265,21 +265,11 @@ ApplicationWindow {
             }
         }
         Action {
-            id: sofaPrepareAction
-            checkable: true
-            text: qsTr("Sofa Prepare")
-            onTriggered: {
-                sofaScene.source = "file:scenePreparePositioning.py"
-                moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
-            }
-        }
-        Action {
             id: sofaPositioningAction
             checkable: true
             text: qsTr("Sofa Positioning")
             tooltip: qsTr("Sofa Positioning")
             onTriggered: {
-                sofaScene.source = "file:scenePositioning.py"
                 moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
             }
         }
@@ -363,11 +353,6 @@ ApplicationWindow {
                             id: sofaSmoothingButton
                             Layout.fillWidth: true
                             action: sofaSmoothingAction
-                        }
-                        Button {
-                            id: sofaPrepareButton
-                            Layout.fillWidth: true
-                            action: sofaPrepareAction
                         }
                         Button {
                             id: sofaPositioningButton

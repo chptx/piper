@@ -9,26 +9,22 @@ import Scene 1.0
 
 Item {
 
-    id:testSofa
-
-    layer.enabled: true
-
     Component.onCompleted: {
-//        var sceneFile = "file:scenePreparePositioning.py"
-//        if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
-//            sofaScene.reload()
-//        else
-//            sofaScene.source = sceneFile;
-        sofaScene.reload()
+        var sceneFile = "file:scenePreparePositioning.py"
+        if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
+            sofaScene.reload()
+        else
+            sofaScene.source = sceneFile;
         visible = true;
     }
 
     Connections {
         target: sofaScene
         onStatusChanged: {
-            console.log("onStatusChanged")
-            if (Qt.resolvedUrl(sofaScene.source) === "file:scenePreparePositioning.py" && sofaScene.status === Scene.Ready)
+            if (Qt.resolvedUrl(sofaScene.source) === "file:scenePreparePositioning.py" && sofaScene.status === Scene.Ready) {
                 sofaScene.sendGUIEvent("","ImageExport","");
+                sofaScene.source = "file:scenePositioning.py";
+            }
         }
     }
 
