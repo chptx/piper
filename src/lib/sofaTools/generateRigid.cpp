@@ -15,16 +15,18 @@ std::vector<double> generateRigid(hbm::HumanBodyModel const& model, std::string 
     sofa::helper::generateRigid(rigid, &mesh, entityName, density);
 
     std::vector<double> result;
+
     result.push_back(rigid.mass);
-    result.push_back(rigid.com[0]);
-    result.push_back(rigid.com[1]);
-    result.push_back(rigid.com[2]);
-    result.push_back(rigid.inertia(0,0));
-    result.push_back(rigid.inertia(0,1));
-    result.push_back(rigid.inertia(0,2));
-    result.push_back(rigid.inertia(1,1));
-    result.push_back(rigid.inertia(1,2));
-    result.push_back(rigid.inertia(2,2));
+    std::size_t i,j; for (i=0;i<3;++i)
+        result.push_back(rigid.com[i]);
+    for (i=0;i<3;++i)
+        result.push_back(rigid.inertia_diagonal[i]);
+    for (i=0;i<4;++i)
+        result.push_back(rigid.inertia_rotation[i]);
+    for (i=0;i<3;++i)
+        for (j=i;j<3;++j)
+            result.push_back(rigid.inertia(i,j));
+
     return result;
 }
 
