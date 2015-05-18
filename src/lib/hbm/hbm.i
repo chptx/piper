@@ -2,6 +2,7 @@
 
 %include "std_string.i"
 %include "std_vector.i"
+// %include "std_array.i" // not yet available in swig
 %include "std_set.i"
 %include "std_map.i"
 
@@ -19,6 +20,7 @@ namespace std {
 %template(JointCont)  std::map<std::string, piper::hbm::EntityJoint>;
 %template(SId) std::set<unsigned int>;
 %template(Vecd) std::vector<double>;
+%template(Vecb) std::vector<bool>;
 }
 
 namespace piper {
@@ -56,17 +58,60 @@ class EntityJoint {
 public:
 
     std::string const& name() const;
+    std::string const& getEntity1() const;
+    std::string const& getEntity2() const;
+    piper::hbm::Id const& getEntity1FrameId() const;
+    piper::hbm::Id const& getEntity2FrameId() const;
+    // std::array<bool,6> const& getDof() const; // not yet available in swig
 
 };
 
+// workaround for the EntityJoint::getDof() method
+%extend EntityJoint {
+    std::vector<bool> getDofVec() {
+        std::vector<bool> dofVec;
+        dofVec.insert(dofVec.begin(), self->getDof().begin(), self->getDof().end());
+        return dofVec;
+    }
+};
+
+class Frame {
+public:
+    Id const& getOriginId() const;
+};
+
+class Node {
+public:
+    double const& getCoordX() const;
+    double const& getCoordY() const;
+    double const& getCoordZ() const;
+};
 
 class FEModel {
 public:
 
+    piper::hbm::Node const& getNode(const Id& id) const;
     piper::hbm::Element2D const& getElement2D(const Id& id) const;
     piper::hbm::Element3D const& getElement3D(const Id& id) const;
 
 };
+
+%extend FEModel {
+    std::vector<double> getFrameOrientationVec( const Id& id) const {
+        piper::hbm::Quaternion q = self->getFrameOrientation(id);
+        std::vector<double> vec;
+        vec.push_back(q.x);vec.push_back(q.y);vec.push_back(q.z);vec.push_back(q.w);
+        return vec;
+    }
+
+    std::vector<double> getFrameOriginVec( const Id& id) const {
+        piper::hbm::Nodecoord c = self->getFrameOrigin(id);
+        std::vector<double> vec;
+        vec.push_back(c.getX());vec.push_back(c.getY());vec.push_back(c.getZ());
+        return vec;
+    }
+};
+
 
 %nodefaultctor Metadata;
 %nodefaultdtor Metadata;
