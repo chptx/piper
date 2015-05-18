@@ -13,12 +13,20 @@ This section provides definition of specific terms use in this documentation
 
 <hr>
 \section hbm Human Body Model (HBM)
+A Human Body Model 
 
 <hr>
 \section femodel Finite Element Model
 
+The Finite Element Model is the Human Body Model in its original format.
+
 <hr>
-\section pipermodel Piper Model 
+\section pipermodel PIPER Model 
+
+The PIPER model, saved by the PIPER application, 
+Two associated files constituted the PIPER model:
+\li "vtu" file: store nodes and elements of the model in VTK format.
+\li "xml" file: store other components of the PIPER model in a xml format. 
 
 <hr>
 \section fecomp Finite Element Component 
@@ -26,25 +34,21 @@ This section provides definition of specific terms use in this documentation
 <hr>
 \section pipercomp Piper Component 
 
-Three types of component are defined in Piper Model.
-\li \ref meshcomp
-\li \ref structcomp
-\li \ref othercomp
-
-\subsection meshcomp Piper mesh component
-
-\subsubsection meshnodecomp Piper node component
-
-\subsubsection meshelementcomp Piper element component
-
-\subsubsection meshgroupcomp Piper group component
+Following components are defined in Piper Model.
+\li node component: correspond to node in the Finite Element model
+\li element component: correspond to element in the Finite Element model with distinction between one-dimensional, two-dimensional and three-dimensional element type.
+\li group component: groups of nodes, group of elements by type and groups of groups can be defined.
 
 
 \subsection structcomp Piper structural component
 
 \subsubsection piperentity Piper Entity
 
-An entity defines an anatomical component of the \ref hbm (bones, organs....). An entity correspond to a set of group of element.
+An entity defines an anatomical component of the \ref hbm (bones, organs....). An entity correspond to a set of group of element in the Finite element hbm. Name of the entity must respect the PIPER dictionary.
+This dictionary is based on the [FMA ontology]
+TODO: add link to PIPER dictionary
+
+[FMA ontology]: http://sig.biostr.washington.edu/projects/fm
 
 \subsection othercomp Piper other component
 

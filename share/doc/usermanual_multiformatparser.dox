@@ -187,7 +187,7 @@ Examples of usage of "keyword" element:
 			
 \subsubsection entity "entity" element
 
-The "entity" element defines association between group(s) of elements in the Finite element hbm and a \ref piperentity.
+The "entity" element defines association between group(s) of elements (or group(s) of part) in the Finite element hbm and a \ref piperentity.
 
 Example of "entity" element:
 \code{.xml}
@@ -200,6 +200,19 @@ Example of "entity" element:
 	</keyword>
 </entity>
 \endcode
+
+If the original Finite Element format allows to define a group name, association between group and entity can be made in "auto" mode if the group name correspond to an entity name following PIPER dictionary.
+
+Example of "entity" element with "auto" mode:
+\code{.xml}
+<entity name="auto">
+	<keyword kw="kw_for_group_of_element3d">
+		<id>10 101</id>
+	</keyword>
+
+</entity>
+\endcode
+
 
 \subsubsection joint "joint" element
 

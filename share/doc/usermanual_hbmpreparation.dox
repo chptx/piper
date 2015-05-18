@@ -2,8 +2,11 @@
 
 \tableofcontents
 
+\section preparation Describing the Human Body Model structure
+To describe the anatomical structure of the human body model (\ref piperentity),  group(s) of elements or a group(s) of parts have to be defined in the model.
+From this set of groups, all nodes that composed an entity must be identified
 
-Explain here how he finite model for piper application
+TODO: group for contacts, work in progress.
 
 
 */
