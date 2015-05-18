@@ -334,7 +334,8 @@ Item {
 property var elementTypes : ["triangles","quads","tetrahedra","hexahedra","pentahedra","pyramids","bars"]
 
     function resetSceneAndMenus(){
-        sofaScene.reset();
+        sofaScene.init(); //otherwise the following nodes would not be inited by sofa visitor and would lead to segfault in visualmodel 
+   //     sofaScene.reset(); //TODOThomasD : comprendre  de nouveaux pourquoi ce hack etait necessaire (lie au visualdirty de sofa qtquick scene.cpp) => justement parceque si le noeud est desactive il n'est ajoute a la liste des initvisual ??? a verivier
         setEntitiesActivated(false)
         setFullModelActivated(true)
         listView.enabled = false
@@ -343,7 +344,7 @@ property var elementTypes : ["triangles","quads","tetrahedra","hexahedra","penta
         setElementDisplayActivated(true)
         setEdgesActivated(true)
         setQualityLightActivated(false)
-        sofaScene.reset();
+     //   sofaScene.reset();
     }
 
     function updateListViewModelNSelection(newstatus) {
