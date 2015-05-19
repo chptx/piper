@@ -34,7 +34,7 @@ def createScene(rootNode):
     for entity in model.metadata().entities().values():
         #print "Entity:", entity.name()
         entityNode = rootNode.createChild(entity.name())
-        entityNode.createObject("PiperMeshLoader", name="loader", entityName=entity.name(), triangulate=True)
+        entityNode.createObject("PiperMeshLoader", name="loader", entityName=entity.name(), triangulate=False)
         entityNode.createObject(
         "VisualModel", name="visual",
         position="@loader.position", triangles="@loader.triangles",
