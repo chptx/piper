@@ -19,6 +19,11 @@ public:
     SofaDisplay();
 
     Q_INVOKABLE QStringList  SofaEntities(QObject* sofaScene);
+    Q_INVOKABLE void setSaveQualityPath(QObject* sofaScene,const QUrl& url);
+    Q_INVOKABLE QStringList const elementTypes();
+
+  
+
     
 public slots:
   //  QString test(QObject* sofaScene);
@@ -29,6 +34,7 @@ signals:
 private:
     int itEntities;
     QStringList _sofaEntities;
+    QStringList qelementTypes;
 };
 
 

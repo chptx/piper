@@ -21,6 +21,8 @@ using namespace hbm;
 
 SofaDisplay::SofaDisplay():itEntities(0)
 {
+    qelementTypes.push_back("triangles");qelementTypes.push_back("quads");qelementTypes.push_back("tetrahedra");
+    qelementTypes.push_back("hexahedra");qelementTypes.push_back("pentahedra");qelementTypes.push_back("pyramids");qelementTypes.push_back("bars");
 }
 /*
 QString SofaDisplay::test(QObject* sofaScene){
@@ -85,6 +87,34 @@ return QString();
 
 
      return _sofaEntities;
+ }
+
+
+ QStringList const SofaDisplay::elementTypes(){
+     return qelementTypes;
+ }
+
+ void SofaDisplay::setSaveQualityPath(QObject* sofaScene,const QUrl& url){
+    if (!Context::instance().model().empty()) {
+ 
+        if(sofaScene!=nullptr && QQmlProperty::read(sofaScene, "status").toInt()==1){ //verifies that the sofascene is ready (return code 0 null, 1 ready, 2 loading, 3 error)
+            for(int i=0;i<qelementTypes.size();i++)
+            {
+                QVariant returnedValue;
+ 
+                QString dataToLookFor="@/fullModel/"+qelementTypes[i]+"/QualityMetricCompute/writeToFile/WriteState.name";    
+                QMetaObject::invokeMethod(sofaScene, "onDataValue",Q_RETURN_ARG(QVariant, returnedValue),Q_ARG(QString, dataToLookFor));
+
+                if(!returnedValue.isNull()){
+                    QString dataToModify="@/fullModel/"+qelementTypes[i]+"/QualityMetricCompute/writeToFile/WriteState.filename"; 
+                    QString value = url.toLocalFile()+"/"+qelementTypes[i]+".txt";
+                    QMetaObject::invokeMethod(sofaScene, "onSetDataValue",Q_ARG(QString, dataToModify),Q_ARG(QVariant, value));
+                    QString componentToAccess = "@/fullModel/"+qelementTypes[i]+"/QualityMetricCompute/writeToFile/WriteState";
+                    QMetaObject::invokeMethod(sofaScene, "reinitComponent",Q_ARG(QString, componentToAccess));
+                }
+            }
+        }
+    }
  }
     
 

@@ -2,6 +2,7 @@ import QtQuick 2.0
 import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
 import QtQuick.Controls 1.2
+import QtQuick.Dialogs 1.1
 
 import SofaBasics 1.0
 import SofaTools 1.0
@@ -76,7 +77,7 @@ Item {
                             entitiesButtonsColumn.enabled = false
                         }
                     }
-                     CheckBox { text: "DisplayQuality"; checked: false; 
+                     CheckBox { id: displayQualityChkBx ; text: "DisplayQuality"; checked: false; 
                         onClicked:
                         {
                                 setQualityActivated(checked)
@@ -112,6 +113,7 @@ Item {
                         // anchors.fill: parent
                         enabled:false
                         width:childrenRect.width
+
 		                Button {
 			                id: clearSelectionBtn
 			                anchors.top: top
@@ -167,6 +169,20 @@ Item {
 
 			            }
 		            }
+                     Button {
+		                    id: saveQualityToFile
+		                    anchors.top: top
+		                    anchors.right: right
+		                    text: "saveQualityToFile"
+		                    tooltip: "saveQualityToFile"
+	  
+		                    onClicked: {
+                                setQualityActivated(true)
+                                displayQualityChkBx.checked=true
+                                setElementDisplayActivated(false)
+                                saveQualityDialog.open()
+		                    }
+		                }
 	            }
 
 			    TableView  {
@@ -318,24 +334,24 @@ Item {
 }
    
 
-//	Button {
-//		id: displayToolsBtn
-//		anchors.top: top
-//		anchors.left: left
-//		text: "Display tools"
-//		tooltip: "show/hide Display tools"
-//		checkable: true
-//		checked: displayTools.visible
+     FileDialog {
+        id: saveQualityDialog
+        title: qsTr("save quality in directory")
+		selectMultiple: false
+        selectExisting: true
+		selectFolder: true
+        onAccepted: {
+            mySofaDisplay.setSaveQualityPath(sofaScene,saveQualityDialog.fileUrl)
+            setWriteToFileActivated(true)
+            sofaScene.reset() //reset de t=0 ; writestate enregistre sinon a chaque iteration ; ici on set volontairement des valeurs de time et period permetant de n'enregistrer que a la premiere iteration
+            sofaScene.step()
+            setWriteToFileActivated(false)
+        }
+    }
 
-//		onClicked: {
-//		}
-//	}
-
-property var elementTypes : ["triangles","quads","tetrahedra","hexahedra","pentahedra","pyramids","bars"]
 
     function resetSceneAndMenus(){
-        sofaScene.init(); //otherwise the following nodes would not be inited by sofa visitor and would lead to segfault in visualmodel 
-   //     sofaScene.reset(); //TODOThomasD : comprendre  de nouveaux pourquoi ce hack etait necessaire (lie au visualdirty de sofa qtquick scene.cpp) => justement parceque si le noeud est desactive il n'est ajoute a la liste des initvisual ??? a verivier
+        sofaScene.init(); //otherwise the following desactivated nodes would not be inited by sofa visitor and would lead to segfault in visualmodel 
         setEntitiesActivated(false)
         setFullModelActivated(true)
         listView.enabled = false
@@ -344,6 +360,7 @@ property var elementTypes : ["triangles","quads","tetrahedra","hexahedra","penta
         setElementDisplayActivated(true)
         setEdgesActivated(true)
         setQualityLightActivated(false)
+        setWriteToFileActivated(false)
      //   sofaScene.reset();
     }
 
@@ -375,15 +392,29 @@ property var elementTypes : ["triangles","quads","tetrahedra","hexahedra","penta
         }
     }
 
+             
+   /*  function setSaveQualityPath(path){
+         console.log(toLocalFile(path))
+        if(sofaScene && sofaScene.status == 1){
+            for(var i=0;i<mySofaDisplay.elementTypes().length;i++)
+            {
+                if(sofaScene.onDataValue("@/fullModel/"+mySofaDisplay.elementTypes()[i]+"/QualityMetricCompute/writeToFile/WriteState.name")){
+                    sofaScene.onSetDataValue("@/fullModel/"+mySofaDisplay.elementTypes()[i]+"/QualityMetricCompute/writeToFile/WriteState.filename", path.toLocalFile()+"/"+mySofaDisplay.elementTypes()[i]+".txt")
+                    sofaScene.reinitComponent("@/fullModel/"+mySofaDisplay.elementTypes()[i]+"/QualityMetricCompute/writeToFile/WriteState") //prise en compte du nouveau path par le composant writestate
+                }
+            }
+        }
+    }*/
+
     function setQualityActivated(state){
         if(sofaScene && sofaScene.status == 1){
-            for(var i=0;i<elementTypes.length;i++)
+            for(var i=0;i<mySofaDisplay.elementTypes().length;i++)
             {
-                if(sofaScene.onDataValue("@/fullModel/"+elementTypes[i]+"/displayQuality.name"))
-                    sofaScene.onSetDataValue("@/fullModel/"+elementTypes[i]+"/displayQuality.activated", state)
+                if(sofaScene.onDataValue("@/fullModel/"+mySofaDisplay.elementTypes()[i]+"/displayQuality.name"))
+                    sofaScene.onSetDataValue("@/fullModel/"+mySofaDisplay.elementTypes()[i]+"/displayQuality.activated", state)
                 for(var j=0;j<listView.model.length;j++){
-                    if(sofaScene.onDataValue("@/"+listView.model[j]+"/"+elementTypes[i]+"/displayQuality.name"))
-                        sofaScene.onSetDataValue("@/"+listView.model[j]+"/"+elementTypes[i]+"/displayQuality.activated", state)
+                    if(sofaScene.onDataValue("@/"+listView.model[j]+"/"+mySofaDisplay.elementTypes()[i]+"/displayQuality.name"))
+                        sofaScene.onSetDataValue("@/"+listView.model[j]+"/"+mySofaDisplay.elementTypes()[i]+"/displayQuality.activated", state)
                 } 
             }
         }
@@ -392,13 +423,13 @@ property var elementTypes : ["triangles","quads","tetrahedra","hexahedra","penta
     
     function setQualityLightActivated(state){
         if(sofaScene && sofaScene.status == 1){
-            for(var i=0;i<elementTypes.length;i++)
+            for(var i=0;i<mySofaDisplay.elementTypes().length;i++)
             {
-                if(sofaScene.onDataValue("@/fullModel/"+elementTypes[i]+"/displayQuality/dataDisplayTopo.name"))
-                    sofaScene.onSetDataValue("@/fullModel/"+elementTypes[i]+"/displayQuality/dataDisplayTopo.drawWithLight", state)
+                if(sofaScene.onDataValue("@/fullModel/"+mySofaDisplay.elementTypes()[i]+"/displayQuality/dataDisplayTopo.name"))
+                    sofaScene.onSetDataValue("@/fullModel/"+mySofaDisplay.elementTypes()[i]+"/displayQuality/dataDisplayTopo.drawWithLight", state)
                 for(var j=0;j<listView.model.length;j++){
-                    if(sofaScene.onDataValue("@/"+listView.model[j]+"/"+elementTypes[i]+"/displayQuality/dataDisplayTopo.name"))
-                        sofaScene.onSetDataValue("@/"+listView.model[j]+"/"+elementTypes[i]+"/displayQuality/dataDisplayTopo.drawWithLight", state)
+                    if(sofaScene.onDataValue("@/"+listView.model[j]+"/"+mySofaDisplay.elementTypes()[i]+"/displayQuality/dataDisplayTopo.name"))
+                        sofaScene.onSetDataValue("@/"+listView.model[j]+"/"+mySofaDisplay.elementTypes()[i]+"/displayQuality/dataDisplayTopo.drawWithLight", state)
                 } 
             }
         }
@@ -406,13 +437,13 @@ property var elementTypes : ["triangles","quads","tetrahedra","hexahedra","penta
 
     function setElementDisplayActivated(state){
         if(sofaScene && sofaScene.status == 1){
-            for(var i=0;i<elementTypes.length;i++)
+            for(var i=0;i<mySofaDisplay.elementTypes().length;i++)
             {
-                if(sofaScene.onDataValue("@/fullModel/"+elementTypes[i]+"/displayElement.name"))
-                    sofaScene.onSetDataValue("@/fullModel/"+elementTypes[i]+"/displayElement.activated", state)
+                if(sofaScene.onDataValue("@/fullModel/"+mySofaDisplay.elementTypes()[i]+"/displayElement.name"))
+                    sofaScene.onSetDataValue("@/fullModel/"+mySofaDisplay.elementTypes()[i]+"/displayElement.activated", state)
                 for(var j=0;j<listView.model.length;j++){
-                    if(sofaScene.onDataValue("@/"+listView.model[j]+"/"+elementTypes[i]+"/displayElement.name"))
-	                    sofaScene.onSetDataValue("@/"+listView.model[j]+"/"+elementTypes[i]+"/displayElement.activated", state)
+                    if(sofaScene.onDataValue("@/"+listView.model[j]+"/"+mySofaDisplay.elementTypes()[i]+"/displayElement.name"))
+	                    sofaScene.onSetDataValue("@/"+listView.model[j]+"/"+mySofaDisplay.elementTypes()[i]+"/displayElement.activated", state)
                 } 
             }
         }
@@ -420,18 +451,27 @@ property var elementTypes : ["triangles","quads","tetrahedra","hexahedra","penta
 
     function setEdgesActivated(state){
         if(sofaScene && sofaScene.status == 1){
-            for(var i=0;i<elementTypes.length;i++)
+            for(var i=0;i<mySofaDisplay.elementTypes().length;i++)
             {
-                if(sofaScene.onDataValue("@/fullModel/"+elementTypes[i]+"/displayEdge.name"))
-                    sofaScene.onSetDataValue("@/fullModel/"+elementTypes[i]+"/displayEdge.activated", state)
+                if(sofaScene.onDataValue("@/fullModel/"+mySofaDisplay.elementTypes()[i]+"/displayEdge.name"))
+                    sofaScene.onSetDataValue("@/fullModel/"+mySofaDisplay.elementTypes()[i]+"/displayEdge.activated", state)
                 for(var j=0;j<listView.model.length;j++){
-                    if(sofaScene.onDataValue("@/"+listView.model[j]+"/"+elementTypes[i]+"/displayEdge.name"))
-	                    sofaScene.onSetDataValue("@/"+listView.model[j]+"/"+elementTypes[i]+"/displayEdge.activated", state)
+                    if(sofaScene.onDataValue("@/"+listView.model[j]+"/"+mySofaDisplay.elementTypes()[i]+"/displayEdge.name"))
+	                    sofaScene.onSetDataValue("@/"+listView.model[j]+"/"+mySofaDisplay.elementTypes()[i]+"/displayEdge.activated", state)
                 } 
             }
         }
     }
 
+    function setWriteToFileActivated(state){
+        if(sofaScene && sofaScene.status == 1){
+            for(var i=0;i<mySofaDisplay.elementTypes().length;i++)
+            {
+                if(sofaScene.onDataValue("@/fullModel/"+mySofaDisplay.elementTypes()[i]+"/QualityMetricCompute/writeToFile.name"))
+                    sofaScene.onSetDataValue("@/fullModel/"+mySofaDisplay.elementTypes()[i]+"/QualityMetricCompute/writeToFile.activated", state)
+            }
+        }
+    }
 
     function setEntitiesActivated(entityState) {
         if(sofaScene && sofaScene.status == 1){

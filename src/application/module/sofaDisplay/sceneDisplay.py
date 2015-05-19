@@ -72,19 +72,14 @@ def createScene(rootNode):
         #loading fullmodel to sofascene
         fullModel = rootNode.createChild("fullModel")
         fullModel.createObject("PiperMeshLoader", name="loader", loadModel=True, triangulate=False, createSubelements=False)
-        insertTopologyViewer(fullModel,"triangles",False,True,SofaPython.Tools.listToStr(colors.getColor(10)))
-        insertTopologyViewer(fullModel,"quads",False,True,SofaPython.Tools.listToStr(colors.getColor(20)))
-        insertTopologyViewer(fullModel,"tetrahedra",False,True,SofaPython.Tools.listToStr(colors.getColor(30)))
-        insertTopologyViewer(fullModel,"hexahedra",False,True,SofaPython.Tools.listToStr(colors.getColor(40)))
-        insertTopologyViewer(fullModel,"pentahedra",False,True,SofaPython.Tools.listToStr(colors.getColor(40)))
-        insertTopologyViewer(fullModel,"pyramids",False,True,SofaPython.Tools.listToStr(colors.getColor(40)))
-        insertTopologyViewer(fullModel,"bars",False,True,SofaPython.Tools.listToStr(colors.getColor(40)))
-
-
+        i=0
         for elementKind in elementKindsList:
+            insertTopologyViewer(fullModel,elementKind,False,True,SofaPython.Tools.listToStr(colors.getColor(i)))
             insertQualityMetric(fullModel,0,elementKind)
             insertQualityMetricVisu(fullModel,elementKind)
             insertWriteQualityToFile(fullModel,elementKind)
+            i=i+5
+
 
 
     return rootNode
