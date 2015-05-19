@@ -61,8 +61,14 @@ void MeshPiper::addElement(Element const& elem)
         break;
     case ElementType::ELT_QUAD:
     case ElementType::ELT_QUAD_THICK:
-        // we triangulate ??
-//        addQuad(m_editQuads, Quad(m_piperIdToIndex[elemDef[0]], m_piperIdToIndex[elemDef[1]], m_piperIdToIndex[elemDef[2]], m_piperIdToIndex[elemDef[3]]));
+        vIndices.push_back(m_piperIdToIndex[elemDef[0]]);
+        vIndices.push_back(m_piperIdToIndex[elemDef[1]]);
+        vIndices.push_back(m_piperIdToIndex[elemDef[2]]);
+        vIndices.push_back(m_piperIdToIndex[elemDef[3]]);
+        vertNormTexIndices.push_back(vIndices);
+        vertNormTexIndices.push_back(nIndices);
+        vertNormTexIndices.push_back(tIndices);
+        facets.push_back(vertNormTexIndices);
         break;
     default:
         std::cerr << "ElementType not handled: " << (int)elem.getType() << std::endl;
