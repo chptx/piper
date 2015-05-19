@@ -2,40 +2,21 @@
 
 \tableofcontents
 
-\section glossaryintro Introduction
-
 This section provides definition of specific terms use in this documentation
-\li \ref hbm 		
-\li \ref femodel	
-\li \ref pipermodel 
-\li \ref fecomp		
-\li \ref pipercomp	
+\li <b>Human Body Model:</b> A Human Body Model ...
+\li <b>Finite Element Model:</b> The Finite Element Model is the Human Body Model in its original format.
+\li <b>PIPER Model:</b> The PIPER model, saved by the PIPER application, 
+Two associated files constituted the PIPER model:\n
+	- "vtu" file: store nodes and elements of the model in VTK format.\n
+	- "xml" file: store other components of the PIPER model in a xml format.\n
+</pre>
 
-<hr>
-\section hbm Human Body Model (HBM)
-A Human Body Model 
-
-<hr>
-\section femodel Finite Element Model
-
-The Finite Element Model is the Human Body Model in its original format.
-
-<hr>
-\section pipermodel PIPER Model 
-
-The PIPER model, saved by the PIPER application, 
-Two associated files constituted the PIPER model:
-\li "vtu" file: store nodes and elements of the model in VTK format.
-\li "xml" file: store other components of the PIPER model in a xml format. 
-
-<hr>
-\section fecomp Finite Element Component 
 
 <hr>
 \section pipercomp Piper Component 
 
 Following components are defined in Piper Model.
-\li node component: correspond to node in the Finite Element model
+\li node component: correspond to node in the Finite Element model.
 \li element component: correspond to element in the Finite Element model with distinction between one-dimensional, two-dimensional and three-dimensional element type.
 \li group component: groups of nodes, group of elements by type and groups of groups can be defined.
 
@@ -45,13 +26,21 @@ Following components are defined in Piper Model.
 \subsubsection piperentity Piper Entity
 
 An entity defines an anatomical component of the \ref hbm (bones, organs....). An entity correspond to a set of group of element in the Finite element hbm. Name of the entity must respect the PIPER dictionary.
-This dictionary is based on the [FMA ontology]
+This dictionary is based on the [FMA ontology]\n
 TODO: add link to PIPER dictionary
 
 [FMA ontology]: http://sig.biostr.washington.edu/projects/fm
 
-\subsection othercomp Piper other component
+\subsubsection piperjoint Piper EntityJoint 
 
+TODO
 
+\subsubsection piperframe Piper EntityFrame
+
+A local coordinate system defined in the Piper model. 
+
+\subsubsection piperparam Piper Model Parameter
+
+A parameter is a scalar value that correspond to a properties in the Finite Element model. It can be a material law parameter, a part property...
 
 */

@@ -6,14 +6,14 @@
 \section introductionparser Introduction
 
 A dedicated XML-based language is documented in this section to describe rule 
-to parse the Finite Element format and the define the structure of the HBM according to PIPER description.
+to parse the Finite Element format and to define the structure of the HBM according to PIPER description.
 
 Links to obtain information regarding xml format: [W3SCHOOLS]
 
 [W3SCHOOLS]: http://www.w3schools.com/xml/
 
 
-\n\n
+\n
 <hr>
 \section genstruct General Structure of the Parser File
 
@@ -85,17 +85,17 @@ Example of \p formatInformation element for LS-Dyna using comma as separator.\n
 The \p meshComponent element defined keywords of the format related to each \ref pipercomp. For each keyword defined in this element, a \ref rule must be defined.\n
 \ref pipercomp defined in this element:
 \li <b>"componentNode" element:</b> Piper node
-\li <b>"componentElement1D" element:</b> Piper one-dimensional element (\ref meshnodecomp)
-\li <b>"componentElement2D" element:</b> Piper two-dimensional element (\ref meshelementcomp)
-\li <b>"componentElement3D" element:</b> Piper three-dimensional element (\ref meshelementcomp)
-\li <b>"componentGNode" element:</b> Piper group of nodes (\ref meshelementcomp)
-\li <b>"componentGElement1D" element:</b> Piper group of one-dimensional element (\ref meshgroupcomp)
-\li <b>"componentGElement2D" element:</b> Piper group of two-dimensional element (\ref meshgroupcomp)
-\li <b>"componentGElement3D" element:</b> Piper group of three-dimensional element (\ref meshgroupcomp)
-\li <b>"componentGGroup" element:</b> Piper group of group (\ref meshgroupcomp)
+\li <b>"componentElement1D" element:</b> Piper one-dimensional element (\ref pipercomp)
+\li <b>"componentElement2D" element:</b> Piper two-dimensional element (\ref pipercomp)
+\li <b>"componentElement3D" element:</b> Piper three-dimensional element (\ref pipercomp)
+\li <b>"componentGNode" element:</b> Piper group of nodes (\ref pipercomp)
+\li <b>"componentGElement1D" element:</b> Piper group of one-dimensional element (\ref pipercomp)
+\li <b>"componentGElement2D" element:</b> Piper group of two-dimensional element (\ref pipercomp)
+\li <b>"componentGElement3D" element:</b> Piper group of three-dimensional element (\ref pipercomp)
+\li <b>"componentGGroup" element:</b> Piper group of group (\ref pipercomp)
 \li <b>"componentJoint" element:</b> Piper kinematic joint (\ref structcomp>
 \li <b>"componentFrame" element:</b> Piper Frame (\ref structcomp>
-\li <b>"componentModelParameter" element:</b> Piper parameter (\ref othercomp>
+\li <b>"componentModelParameter" element:</b> Piper parameter (\ref structcomp>
 
 In addition, if finite element ordering in the considered format differs for some finite element types from VTK definition adopted in Piper project ([VTK documentation]).
 "elementOrdering" element can be defined to describe sequence ordering to turn finite element definition in Piper element definition.\n
@@ -277,7 +277,14 @@ identify the Finite element component by its keyword and id (or name) that defin
 
 \subsection rule "rule" element
 
-\n\n
+The "rule" element is ued to defined all operations to be performed when the \p keyword is found in the current file.
+
+\code{.xml}					
+<rule keyword="kw">
+	...						
+</rule>	
+\endcode
+\n
 <hr>
 \section varmanip Variable manipulation
 
@@ -292,7 +299,7 @@ Usage of "variableAssign" and "variable" elements:
 <variable name="varname"/>
 \endcode
 
-The "append" element allows to add characters defined in \p value to a variable.
+The "append" element allows to add characters defined in \p value to a variable of type character.
 
 Example of "append" usage:
 \code{.xml}					
@@ -312,7 +319,7 @@ Example of "clearVar" usage:
 </clearVar>	
 \endcode
 
-\n\n
+\n
 <hr>
 \section parsingop Parsing operations
 
@@ -327,21 +334,21 @@ Example of "clearVar" usage:
 
 
 \subsection nextelement "nextLine"" element
- This elements go to the next line of the current line (without considering comment line according to comment character defined in`\ref formatinformation.
+ This elements go to the next line of the current line (without considering comment line according to comment character defined in`\ref formatinformation).
 
 \subsection parselement "parse"" element
 
 This element is used to defined how to parse the current line or variable of type character and assign the result in a variable.
 
 Option of the "parse" element:\n
-\p format: Type of data to be parsed. It can be C (caracters), F (non integer number), UI (interger number), UIpos (strictly positive integer number).\n
-\p offset: Offset in digit if no separator is defined either in \p parse element or “formatinformation” element. Number of separator if a separator is defined 
+\li \p format: Type of data to be parsed. It can be C (caracters), F (non integer number), UI (interger number), UIpos (strictly positive integer number).\n
+\li \p offset: Offset in digit if no separator is defined either in \p parse element or “formatinformation” element. Number of separator if a separator is defined 
 either in \p parse element or “formatinformation” element.\n
-\p length: Number of digit to parse. It must be zero if a separator is defined\n
-\p separator: Defined a separator character for this \p parse element only. Default is no separator defined. If length equal 0 and a separator is defined 
+\li \p length: Number of digit to parse. It must be zero if a separator is defined\n
+\li \p separator: Defined a separator character for this \p parse element only. Default is no separator defined. If length equal 0 and a separator is defined 
 in \ref formatinformation element, this separator is use for parsing.\n
-\p repeat: repeat the parse operation considering the \p offsetrepeat. The result of parsing is accumulated in the variable as a vector.\n
-\p offsetrepeat:> Offset in digit if no separator is defined either in \p parse element or \ref formatinformation element between repeated parse operations. 
+\li \p repeat: repeat the parse operation considering the \p offsetrepeat. The result of parsing is accumulated in the variable as a vector.\n
+\li \p offsetrepeat:> Offset in digit if no separator is defined either in \p parse element or \ref formatinformation element between repeated parse operations. 
 Default value is 0 if \p length is different from 0 and 1 if \p length equal to 0. Number of separator if a \p separator is defined either in \p parse element or
  \ref formatinformation element between repeated parse operations.\n
 
@@ -431,7 +438,7 @@ Example of a set of two parse actions on variable varstr (this variable must be 
     </parseRule>
 \endcode
 
-\n\n
+\n
 <hr>
 \section condstat Conditional Statement
 
@@ -494,7 +501,7 @@ The “forEach” statement is used to iterate over elements of a vector variabl
     </ forEach>
 \endcode
 
-\n\n
+\n
 <hr>
 \section boolstat Boolean Operation
 
@@ -540,7 +547,7 @@ This operation return true if the set of characters "str" defined in value is eq
     <equal value=" str "><variable name="varname"/></equal >
 \endcode
 
-\n\n
+\n
 <hr>
 \section utilities Utilities operation
 
@@ -555,7 +562,7 @@ the "generateId" element generates  id between a start value and a end value sto
 \endcode
 
 
-\n\n
+\n
 <hr>
 \section pipercompop Piper Component operation
 
@@ -660,7 +667,7 @@ The "objectFrame" element add a frame definition in the Piper model. Methods of 
 \li "setFirstDirection": set first direction (X, Y or Z).
 \li "setFirstAxis": set node id that defined the firs axis.
 \li "setSecondDirection": set second direction (X, Y or Z).
-\li "setPlane": set node id to defined plane local.
+\li "setPlane": set node id to defined plane local x-y
 
 \image html Frame.png "Frame Definition"
 \image latex Frame.png "Frame Definition" width=5cm
@@ -699,13 +706,13 @@ Example of "objectJoint" element usage (REVOLUTE joint):
 </objectJoint>
 \endcode
 
-\subsection piperparam Piper Joint operation
+\subsection piperparam Piper Parameter operation
 
 The "objectParameter" element add a parameter definition in the Piper model. A parameter allows to associate a parameter name with a value parsed in the file. Methods of the "objectParameter" element are:
 \li "setId": create a new parameter or make active a parameter already created.
 \li "setValue": set the value for a parameter with two members elements:
 	\li "type": set parameter name.
-	\li "valueé: set value of the parameter.
+	\li "value": set value of the parameter.
 
 Example of "objectParameter" element usage:
 \code{.xml}
@@ -724,13 +731,13 @@ Example of "objectParameter" element usage:
 \li \ref lsdynacomma
 \li \ref pamchrash
 
-\subsection lsdynafixed Example of file for LS Dyna format (Fixed size):\n
+\subsection lsdynafixed Example of file for LS Dyna format (fixed size)
 \include Parsingrules_LSDyna_Fixed.xml
 
-\subsection lsdynacomma  Example of file for LS Dyna format (comma sperated value):\n
+\subsection lsdynacomma  Example of file for LS Dyna format (comma separated value)
 \include Parsingrules_LSDyna_Separator.xml
 
-\subsection pamchrash Example of file for PamCrash format:\n
+\subsection pamchrash Example of file for PamCrash format
 \include Parsingrules_PamCrash.xml
 
 
