@@ -57,7 +57,7 @@ The xml file is organized under the root element of the xml file "format_descrip
 
 The \p formatInformation element is used to precise a \p name for the format (mandatory) and the element is composed of:\n
 \li <b>"comment" element:</b> caracter used in the format for comment line. Multiple caracters can be defined (separated by whitespace).
-\li <b>"include" element:</b> keyword of the format to identified include files of the \ref hbm.
+\li <b>"include" element:</b> keyword of the format to identified include files of the Human Body Model.
 \li <b>"separator" element:</b> caracter used as separator. If whitespace is used as separator in the format, put "ws".
 
 
@@ -140,7 +140,7 @@ Example of \p meshComponent element for Pamcrash format.\n
 		<componentFrame>FRAME</componentFrame>
 		<componentModelParameter>MATER PART</componentModelParameter>
 		<elementOrdering>
-			<penta>1 2 5 3 4 6</penta>
+			<penta>1 2 5 4 3 6</penta>
 		</elementOrdering>
     </meshComponent>
 \endcode
@@ -161,7 +161,7 @@ Example of \p meshComponent element for LS-Dyna format.\n
     	<componentJoint>*CONSTRAINED_JOINT_SPHERICAL_ID *CONSTRAINED_JOINT_REVOLUTE_ID</componentJoint>
     	<componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
     	<elementOrdering>
-    		<penta>1 2 5 3 4 6</penta>
+    		<penta>1 2 5 4 3 6</penta>
     	</elementOrdering>	
     </meshComponent>
 \endcode
@@ -170,8 +170,8 @@ Example of \p meshComponent element for LS-Dyna format.\n
 
 \subsection asso "association" element
 
-The "association" element is defined to describe the structure of the \ref hbm according to the description of the \ref pipermodel.
-A \ref fecomp is identified by the "keyword" element.
+The "association" element is defined to describe the structure of the Human Body Model according to the description of the \ref pipercomp.
+A finite element component is identified by the "keyword" element.
 
 Examples of usage of "keyword" element:
 \code{.xml}
@@ -324,7 +324,6 @@ Example of "clearVar" usage:
 \section parsingop Parsing operations
 
 \secreflist
-\refitem ruleelement rule
 \refitem nextelement nextLine
 \refitem parselement parse
 \refitem parserulelement parserule

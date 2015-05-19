@@ -9,8 +9,6 @@ This section provides definition of specific terms use in this documentation
 Two associated files constituted the PIPER model:\n
 	- "vtu" file: store nodes and elements of the model in VTK format.\n
 	- "xml" file: store other components of the PIPER model in a xml format.\n
-</pre>
-
 
 <hr>
 \section pipercomp Piper Component 
@@ -25,7 +23,7 @@ Following components are defined in Piper Model.
 
 \subsubsection piperentity Piper Entity
 
-An entity defines an anatomical component of the \ref hbm (bones, organs....). An entity correspond to a set of group of element in the Finite element hbm. Name of the entity must respect the PIPER dictionary.
+An entity defines an anatomical component of the Human Body Model (bones, organs....). An entity correspond to a set of group of elements (or group of groups) defined in the Finite element hbm. Name of the entity must respect the PIPER dictionary.
 This dictionary is based on the [FMA ontology]\n
 TODO: add link to PIPER dictionary
 
@@ -35,11 +33,11 @@ TODO: add link to PIPER dictionary
 
 TODO
 
-\subsubsection piperframe Piper EntityFrame
+\subsubsection piperentityframe Piper EntityFrame
 
 A local coordinate system defined in the Piper model. 
 
-\subsubsection piperparam Piper Model Parameter
+\subsubsection pipermodelparam Piper Model Parameter
 
 A parameter is a scalar value that correspond to a properties in the Finite Element model. It can be a material law parameter, a part property...
 
