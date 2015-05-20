@@ -23,6 +23,7 @@ public:
     Q_INVOKABLE void setSaveQualityPath(QObject* sofaScene,const QUrl& url);
     Q_INVOKABLE void setElementTypeActivated(QObject* sofaScene, const QString& elemType, const QVariant& state);
     Q_INVOKABLE void setItemActivated(QObject* sofaScene,QString const & item,QVariant const & state);
+    Q_INVOKABLE void setItemProperty(QObject* sofaScene,QString const & item,QString const & property,QVariant const & value);
     Q_INVOKABLE void setQualityActivated(QObject* sofaScene,QVariant const & state);
     Q_INVOKABLE void setQualityLightActivated(QObject* sofaScene,QVariant const & state);
     Q_INVOKABLE void setElementDisplayActivated(QObject* sofaScene,QVariant const & state);

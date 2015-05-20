@@ -24,45 +24,7 @@ SofaDisplay::SofaDisplay():itEntities(0)
     qelementTypes.push_back("triangles");qelementTypes.push_back("quads");qelementTypes.push_back("tetrahedra");
     qelementTypes.push_back("hexahedra");qelementTypes.push_back("pentahedra");qelementTypes.push_back("pyramids");qelementTypes.push_back("bars");
 }
-/*
-QString SofaDisplay::test(QObject* sofaScene){
-    if (!Context::instance().model().empty()) {
 
-        Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
-        int newItEntities=0;
-
-                   
-
-        for(Metadata::EntityCont::const_reverse_iterator it = entities.rbegin() ; it != entities.rend() ; ++it,++newItEntities) {
-            if(newItEntities==itEntities){
-
-             if(sofaScene!=nullptr){
-                QVariant returnedValue;
-                QString msg="@/"+QString::fromStdString(it->second.name())+".activated";
-                       QString msg3="@/origin.dt";
-                QVariant invValue;
-
-                std::cerr <<std::endl<<"OOeeeeeeeeOEEE "<< QQmlProperty::read(sofaScene, "source").toString().toStdString()<<std::endl;
-                
-                QMetaObject::invokeMethod(sofaScene, "onDataValue",Q_RETURN_ARG(QVariant, returnedValue),Q_ARG(QString, msg));
-                std::cerr <<std::endl<<"OOeeeeeeeeOEEE2 "<< std::endl<<returnedValue.toString().toStdString()<<std::endl;
-                invValue=QVariant::fromValue(!returnedValue.toBool());
-                std::cerr<<"test "<<returnedValue.toBool()<<" testtInv  "<<invValue.toString().toStdString()<<std::endl;
-                QMetaObject::invokeMethod(sofaScene, "onSetDataValue",Q_ARG(QString, msg),Q_ARG(QVariant, invValue));
-                QMetaObject::invokeMethod(sofaScene, "onDataValue",Q_RETURN_ARG(QVariant, returnedValue),Q_ARG(QString, msg));
-                std::cerr <<std::endl<<"OOeeeeeeeeOEEE3 "<< std::endl<<returnedValue.toString().toStdString()<<std::endl;
-            }
-            
-            std::cerr << QString::fromStdString(it->second.name()).toStdString() << ", ";
-      
-            itEntities++;
-            return QString::fromStdString(it->second.name());
-        }
-        }
-    }
-return QString();
-}
-*/
  QStringList  SofaDisplay::SofaEntities(QObject* sofaScene){
     _sofaEntities.clear();
 
@@ -121,10 +83,18 @@ void SofaDisplay::setElementTypeActivated(QObject* sofaScene, const QString& ele
 
 void SofaDisplay::setItemActivated(QObject* sofaScene,QString const & item,QVariant const & state){
     if (!Context::instance().model().empty()) {
- 
-        if(sofaScene!=nullptr && QQmlProperty::read(sofaScene, "status").toInt()==1){ //verifies that the sofascene is ready (return code 0 null, 1 ready, 2 loading, 3 error)
+         if(sofaScene!=nullptr && QQmlProperty::read(sofaScene, "status").toInt()==1){ //verifies that the sofascene is ready (return code 0 null, 1 ready, 2 loading, 3 error)
             QString componentPath="@/"+item;
             setSofaComponentProperty(sofaScene,componentPath,QString("activated"),state);
+        }
+    }
+}
+
+void SofaDisplay::setItemProperty(QObject* sofaScene,QString const & item,QString const & property,QVariant const & value){
+    if (!Context::instance().model().empty()) {
+        if(sofaScene!=nullptr && QQmlProperty::read(sofaScene, "status").toInt()==1){ //verifies that the sofascene is ready (return code 0 null, 1 ready, 2 loading, 3 error)
+        QString componentPath="@/"+item;
+        setSofaComponentProperty(sofaScene,componentPath,property,value);
         }
     }
 }
@@ -257,4 +227,5 @@ bool SofaDisplay::setSofaComponentProperty(QObject* sofaScene,QString const& com
     }
     else return false;
 }
+
 }
