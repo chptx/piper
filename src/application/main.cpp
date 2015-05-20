@@ -1,3 +1,5 @@
+#include <Python.h>
+
 #include <QString>
 #include <QApplication>
 #include <QCommandLineParser>
@@ -50,6 +52,15 @@ int main(int argc, char *argv[])
     // Initialise paths
 //    sofa::gui::BaseGUI::setConfigDirectoryPath(sofa::gui::BaseGUI::getPathPrefix() + "/config");
 
+    // python initialization
+    Py_SetProgramName(argv[0]);
+    Py_Initialize();
+    // add piper package path
+    QString pythonInit =
+            "import sys\n"
+            "sys.path.append('" + QCoreApplication::applicationDirPath() + "/../lib/python/dist-packages')\n"
+            "print 'Python initialised'";
+    PyRun_SimpleString(pythonInit.toUtf8());
     qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
 
     QCommandLineParser argumentParser;

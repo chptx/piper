@@ -14,17 +14,7 @@ BatchEngine& BatchEngine::instance() {
 BatchEngine::BatchEngine()
     : m_isBatchMode(false)
 {
-    connect(&m_batchFutureWatcher, SIGNAL(finished()), SLOT(end()));
-    // python initialization
-//    Py_SetProgramName(argv[0]);
-    Py_Initialize();
-    // add piper package path
-    QString pythonInit =
-            "import sys\n"
-            "sys.path.append('" +       QCoreApplication::applicationDirPath() + "/../lib/python/dist-packages')\n"
-            "print 'Python initialised'"
-            ;
-    PyRun_SimpleString(pythonInit.toUtf8());
+//    connect(&m_batchFutureWatcher, SIGNAL(finished()), SLOT(end()));
 }
 
 void BatchEngine::run(QString script)
@@ -41,7 +31,6 @@ void BatchEngine::pyRun(QString script)
 
 void BatchEngine::end()
 {
-    Py_Finalize();
     QCoreApplication::exit();
 }
 
