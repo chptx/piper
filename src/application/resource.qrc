@@ -8,6 +8,9 @@
         <file>module/testSofa/testSofa.qml</file>
         <file>module/sofaSmoothing/sofaSmoothing.qml</file>
         <file>qml/NewModelDialog.qml</file>
+        <file>module/sofaDisplay/DisplayOptionsTab.qml</file>
+        <file>module/sofaDisplay/DisplayToolsTab.qml</file>
+        <file>module/sofaDisplay/QualityOptionsTab.qml</file>
         <file>module/sofaDisplay/sofaDisplay.qml</file>
     </qresource>
 </RCC>

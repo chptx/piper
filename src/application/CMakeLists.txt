@@ -34,6 +34,9 @@ set(QML_FILES
     qml/NewModelDialog.qml
     module/check/Check.qml
     module/sofaDisplay/sofaDisplay.qml
+    module/sofaDisplay/DisplayOptionsTab.qml
+    module/sofaDisplay/DisplayToolsTab.qml
+    module/sofaDisplay/QualityOptionsTab.qml
     module/sofaSmoothing/sofaSmoothing.qml
     module/sofaPositioning/sofaPositioning.qml
     module/kriging/Kriging.qml
