@@ -1,6 +1,7 @@
 import QtQuick 2.0
 import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
+import QtQuick.Controls 1.2
 
 import SofaBasics 1.0
 import SofaTools 1.0
@@ -25,18 +26,72 @@ Item {
                 sofaScene.sendGUIEvent("","ImageExport","");
                 sofaScene.source = "file:scenePositioning.py";
             }
+            if (Qt.resolvedUrl(sofaScene.source) === "file:scenePositioning.py" && sofaScene.status === Scene.Ready) {
+                var boneIds = sofaScene.pythonInteractor.call("QmlInteractor", "getBoneIds");
+                fixedBonesListModel.clear();
+                for (var i=0; i<boneIds.length; i++) {
+                    fixedBonesListModel.append({"id":boneIds[i]});
+                }
+            }
         }
     }
 
-    DynamicSplitView {
-        id: dynamicSplitView
+    SplitView {
         anchors.fill: parent
-        uiId: 2000
-        sourceComponent: Component {
-            DynamicContent {
-                defaultContentName: "Viewer"
-                sourceDir: "qrc:/SofaWidgets"
-                properties: {"scene": sofaScene}
+        orientation: Qt.Horizontal
+
+        DynamicSplitView {
+            id: dynamicSplitView
+            Layout.minimumWidth: 400
+            Layout.fillHeight: true
+            uiId: 2000
+            sourceComponent: Component {
+                DynamicContent {
+                    defaultContentName: "Viewer"
+                    sourceDir: "qrc:/SofaWidgets"
+                    properties: {"scene": sofaScene}
+                }
+            }
+        }
+
+        Rectangle {
+            clip: true
+            color: "lightgrey"
+            Layout.minimumWidth: 150
+            Layout.fillHeight: true
+            ColumnLayout {
+                GroupBox {
+                    title: "Fixed bones"
+                    TableView {
+                        id: fixedBonesTableView
+                        Layout.fillWidth: true
+                        Layout.minimumHeight: 100
+                        selectionMode: SelectionMode.MultiSelection
+                        headerVisible: false
+                        model: ListModel {
+                            id: fixedBonesListModel
+                        }
+
+                        TableViewColumn {
+                            title: "Bone"
+                            role: "id"
+                            width: fixedBonesTableView.viewport.width / 2
+                            resizable: false
+                        }
+
+                        Connections {
+                            target: fixedBonesTableView.selection
+                            onSelectionChanged: {
+                                for (var i=0; i<fixedBonesListModel.count; i++) {
+                                    console.log(i+" "+fixedBonesListModel.get(i)["id"]+" "+fixedBonesTableView.selection.contains(i))
+                                    sofaScene.pythonInteractor.call("QmlInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesTableView.selection.contains(i));
+                                }
+
+                            }
+
+                        }
+                    }
+                }
             }
         }
     }

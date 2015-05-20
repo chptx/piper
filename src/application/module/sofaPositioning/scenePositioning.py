@@ -23,6 +23,7 @@ def createScene(rootNode):
         print "[sofaPositionning] ERROR: run prepare first"
         return
 
+    global model
     model = piper.common.Context.instance().model()
 
     SofaPython.units.local_length = SofaPython.units.length_mm
@@ -30,6 +31,7 @@ def createScene(rootNode):
 
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
 
+    global scene
     scene = Anatomy.sml.SceneSimu(rootNode, model, tmpDir)
 
     scene.param.showRigid=True
@@ -40,10 +42,27 @@ def createScene(rootNode):
 
     scene.createScene()
 
+    rootNode.createObject('PythonScriptController', name="interactor", filename=__file__, classname="QmlInteractor")
     rootNode.createObject('CompliantAttachButtonSetting' )
     rootNode.createObject('CompliantImplicitSolver', name='odesolver',stabilization=1)
     rootNode.createObject('MinresSolver', name='numsolver', iterations='250', precision='1e-14');
     rootNode.findData('gravity').value='0 0 0'
-    scene.rigids["Pelvis"].node.createObject('FixedConstraint') # TODO: user should select which bones to fix
 
     return rootNode
+
+class QmlInteractor(Sofa.PythonScriptController) :
+
+    def getBoneIds(self):
+        global model
+        bones=[]
+        for solid in model.solidsByTag["bone"]:
+            bones.append(solid.id)
+        return bones
+
+    def setBoneFixed(self, boneId, isFixed):
+        global scene
+        isFixedConstraintCreated = scene.rigids[boneId].fixedConstraint is None and isFixed
+        scene.rigids[boneId].setFixed(isFixed)
+        if isFixedConstraintCreated:
+            scene.rigids[boneId].fixedConstraint.init()
+            scene.rigids[boneId].dofs.velocity=[0,0,0,0,0,0]
