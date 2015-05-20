@@ -46,13 +46,12 @@ Item {
                 Layout.fillWidth: true
                 Layout.minimumHeight: 150
                 Layout.preferredHeight: 150
-
                 Tab {
-                    title: "Quality Options"
+                    title: "Display Options"
                     Layout.fillWidth: true
-                        //         anchors.fill: parent
-                    QualityOptionsTab {
-                    id: myQualityOptionsTab
+                    //  anchors.fill: parent
+                    DisplayOptionsTab {
+                        id: myDisplayOptionsTab
                     }
                 }
                 Tab {
@@ -64,13 +63,14 @@ Item {
                     }
                 }
                 Tab {
-                    title: "Display Options"
+                    title: "Quality Options"
                     Layout.fillWidth: true
-                    //  anchors.fill: parent
-                    DisplayOptionsTab {
-                        id: myDisplayOptionsTab
+                        //         anchors.fill: parent
+                    QualityOptionsTab {
+                    id: myQualityOptionsTab
                     }
                 }
+
             }
         }
 

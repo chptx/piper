@@ -21,10 +21,15 @@ def insertTopologyViewer(parentNode, topologyKind, triangulate, createSubelement
     else:
         toponode.createObject('MeshTopology', **kwArgs)
 
-    displayEdge=toponode.createChild("displayEdge")
-    displayEdge.createObject("VisualModel", name="visual", position="@../submesh.position", edges='@../submesh.edges', lineWidth="1", lineSmooth=False)
-    displayElement=toponode.createChild("displayElement")
-    displayElement.createObject("VisualModel", name="visual", position="@../submesh.position", triangles="@../submesh.triangles", quads="@../submesh.quads", color=color) 
+    if topologyKind == "edges":
+        displayEdge=toponode.createChild("displayEdge")
+        displayElement=toponode.createChild("displayElement")
+        displayElement.createObject("VisualModel", name="visual", position="@../submesh.position", edges='@../submesh.edges', lineWidth="1", lineSmooth=False)
+    else:
+        displayEdge=toponode.createChild("displayEdge")
+        displayEdge.createObject("VisualModel", name="visual", position="@../submesh.position", edges='@../submesh.edges', lineWidth="1", lineSmooth=False)
+        displayElement=toponode.createChild("displayElement")
+        displayElement.createObject("VisualModel", name="visual", position="@../submesh.position", triangles="@../submesh.triangles", quads="@../submesh.quads", color=color) 
 
     
     return toponode

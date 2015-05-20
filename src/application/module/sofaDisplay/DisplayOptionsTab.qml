@@ -12,7 +12,7 @@ ScrollView {
 
     Component.onCompleted: {
         sofaScene.statusChanged.connect(updateListViewModelNSelection)
-        sofaScene.statusChanged.connect(resetMenus)
+        sofaScene.statusChanged.connect(resetDisplayOptionsMenus)
 	}
 
     Rectangle {
@@ -64,12 +64,7 @@ ScrollView {
                                 mySofaDisplay.setEdgesActivated(sofaScene,checked)
                             } 
                         }
-                        CheckBox {id: lightChkbx; text: "DrawQualityWithLight"; checked: false; 
-                            onClicked:
-                            {
-                                mySofaDisplay.setQualityLightActivated(sofaScene,checked)
-                            } 
-                        }
+
                     }
                 }
             }
@@ -318,14 +313,13 @@ ScrollView {
         }
     }
 
-    function resetMenus(){
+    function resetDisplayOptionsMenus(){
         listView.enabled = false
         entitiesButtonsColumn.enabled = false
         entitiesBtn.checked=false;
         fullModelBtn.checked=true;
         displayQualityChkBx.checked=false;
         edgesChkBx.checked=true;
-        lightChkbx.checked=false;
         barsChkBx.checked=true;
         trianglesChkBx.checked=true;
         quadsChkBx.checked=true;

@@ -139,6 +139,25 @@ void SofaDisplay::setQualityLightActivated(QObject* sofaScene,QVariant const & s
     }
 }
 
+void SofaDisplay::setQualityAlphaActivated(QObject* sofaScene,QVariant const & state){
+    if (!Context::instance().model().empty()) {
+ 
+        if(sofaScene!=nullptr && QQmlProperty::read(sofaScene, "status").toInt()==1){ //verifies that the sofascene is ready (return code 0 null, 1 ready, 2 loading, 3 error)
+             Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+
+            for(int i=0;i<qelementTypes.size();i++)
+            {
+                QString componentPath="@/fullModel/"+qelementTypes[i]+"/displayQuality/dataDisplayTopo";
+                setSofaComponentProperty(sofaScene,componentPath,QString("hasAlpha"),state);
+                for(auto it = entities.begin() ; it != entities.end() ; ++it) {
+                    QString componentPath="@/"+QString::fromStdString(it->second.name())+"/"+qelementTypes[i]+"/displayQuality/dataDisplayTopo";
+                    setSofaComponentProperty(sofaScene,componentPath,QString("hasAlpha"),state);
+                } 
+            }
+        }
+    }
+}
+
 void SofaDisplay::setElementDisplayActivated(QObject* sofaScene,QVariant const & state){
     if (!Context::instance().model().empty()) {
  
@@ -226,6 +245,25 @@ bool SofaDisplay::setSofaComponentProperty(QObject* sofaScene,QString const& com
         return true;
     }
     else return false;
+}
+
+void SofaDisplay::setModelAndEntityItemProperty(QObject* sofaScene, QString const & item, QString const & property, QVariant const & value){
+    if (!Context::instance().model().empty()) {
+ 
+        if(sofaScene!=nullptr && QQmlProperty::read(sofaScene, "status").toInt()==1){ //verifies that the sofascene is ready (return code 0 null, 1 ready, 2 loading, 3 error)
+            Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+
+            for(int i=0;i<qelementTypes.size();i++)
+            {
+                QString componentPath="@/fullModel/"+qelementTypes[i]+"/"+item;
+                setSofaComponentProperty(sofaScene,componentPath,property,value);
+                for(auto it = entities.begin() ; it != entities.end() ; ++it) {
+                    QString componentPath="@/"+QString::fromStdString(it->second.name())+"/"+qelementTypes[i]+"/"+item;
+                    setSofaComponentProperty(sofaScene,componentPath,property,value);
+                } 
+            }
+        }
+    }
 }
 
 }

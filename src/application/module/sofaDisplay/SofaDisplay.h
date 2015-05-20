@@ -26,11 +26,13 @@ public:
     Q_INVOKABLE void setItemProperty(QObject* sofaScene,QString const & item,QString const & property,QVariant const & value);
     Q_INVOKABLE void setQualityActivated(QObject* sofaScene,QVariant const & state);
     Q_INVOKABLE void setQualityLightActivated(QObject* sofaScene,QVariant const & state);
+    Q_INVOKABLE void setQualityAlphaActivated(QObject* sofaScene,QVariant const & state);
     Q_INVOKABLE void setElementDisplayActivated(QObject* sofaScene,QVariant const & state);
     Q_INVOKABLE void setEdgesActivated(QObject* sofaScene,QVariant const & state);
     Q_INVOKABLE void setWriteToFileActivated(QObject* sofaScene,QVariant const & state);
     Q_INVOKABLE void setEntitiesActivated(QObject* sofaScene,QVariant const & state) ;
     Q_INVOKABLE void setFullModelActivated(QObject* sofaScene,QVariant const & state) ;
+    Q_INVOKABLE void setModelAndEntityItemProperty(QObject* sofaScene,QString const & item,QString const & property,QVariant const & value);
     
 public slots:
   //  QString test(QObject* sofaScene);
