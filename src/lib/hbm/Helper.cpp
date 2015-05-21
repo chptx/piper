@@ -111,6 +111,14 @@ namespace piper {
 			return false;
 		}
 
+		void copyline(ofstream &outfile, vector<string> &line)
+		{
+			for (vector<string>::iterator it=line.begin(); it!=line.end(); ++it) {
+				it->erase(it->find_last_not_of(" \r\t")+1);
+				outfile << *it << endl;
+			}
+		}
+
 		void copyline(ofstream &outfile, string &line)
 		{
 			line.erase(line.find_last_not_of(" \r\t")+1);

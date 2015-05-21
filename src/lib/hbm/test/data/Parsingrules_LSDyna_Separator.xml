@@ -22,7 +22,7 @@
 		<componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
 		<componentModelParameter>*MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS</componentModelParameter>
 		<elementOrdering>
-			<penta>1 2 5 3 4 6</penta>
+			<penta>1 2 5 4 3 6</penta>
 		</elementOrdering>	
 	</meshComponent>
 

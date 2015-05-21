@@ -234,7 +234,7 @@ ApplicationWindow {
 			tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
             onTriggered: {
                 console.log("module kriging")
-                moduleLoader.setSource("qrc:///module/Kriging/Kriging.qml")
+                moduleLoader.setSource("qrc:///module/kriging/Kriging.qml")
             }
 		}
         Action {
@@ -281,9 +281,6 @@ ApplicationWindow {
             title: qsTr("&Model")
             MenuItem { action: newAction }
             MenuItem { action: openAction }
-            MenuItem { action: loadCtrlPtSrcAction }
-            MenuItem { action: loadCtrlPtDestAction }
-            MenuItem { action: loadCtrlPtWeightAction }
 
 
             Menu {
@@ -298,6 +295,14 @@ ApplicationWindow {
             MenuSeparator { }
             MenuItem { action: quitAction }
         }
+        Menu {
+            id: menuKriging
+            title: qsTr("Kriging")
+            MenuItem { action: loadCtrlPtSrcAction }
+            MenuItem { action: loadCtrlPtDestAction }
+            MenuItem { action: loadCtrlPtWeightAction }
+        }
+
         Menu {
             enabled: !context.isBusy
             title: qsTr("&Help")

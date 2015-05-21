@@ -143,52 +143,6 @@ namespace piper {
 				return vloc;
 			}
 
-			void ParserInfo::updateInfo::clear() {
-				m_mapvariable.clear();
-			}
-
-			void ParserInfo::updateInfo::setNewVariable( const string& variable, const string& objectype, const string& objectmethod ) {
-				MethodUdpate tmp;
-				tmp.objectmethod = objectmethod;
-				tmp.objectype = objectype;
-				tmp.objectmethod_userinput.clear();
-				m_mapvariable[variable] = tmp;
-			}
-
-			void ParserInfo::updateInfo::setNewVariable( const string& variable, const string& objectype, const string& objectmethod, const std::string& userinput ) {
-				MethodUdpate tmp;
-				tmp.objectmethod = objectmethod;
-				tmp.objectype = objectype;
-				tmp.objectmethod_userinput = userinput;
-				m_mapvariable[variable] = tmp;
-			}
-
-			bool ParserInfo::updateInfo::isVariableDefined( const std::string& variable) const {
-				if (m_mapvariable.find(variable) != m_mapvariable.end()) 
-					return true;
-				else
-					return false;
-			}
-
-
-			void ParserInfo::updateInfo::getVariableUpdateInfo( const std::string& variable, std::string& objectype, std::string& objectmethod ) const {
-				if (isVariableDefined( variable)) {
-					MethodUdpate tmp = m_mapvariable.at(variable);
-					objectype = tmp.objectype;
-					objectmethod = tmp.objectmethod;
-				}
-			}
-
-			bool ParserInfo::updateInfo::hasUserInput( const std::string& variable) const {
-				if (m_mapvariable.at(variable).objectmethod_userinput.size()>0)
-					return true;
-				else
-					return false;
-			}
-
-			const std::string& ParserInfo::updateInfo::getUserInput( const std::string& variable) const {
-				return m_mapvariable.at(variable).objectmethod_userinput;
-			}
 
 			void Term::clear() {
 				vector<Term*>::iterator it;
@@ -624,7 +578,12 @@ namespace piper {
 
 				getline( *(p.stream), p.curline);
 				while (p.copykeyword( )) {
+					p.curupdatecontext.reset();
+					p.curupdatecontext.inkw = true;
 					p.keywordrules[p.curkw]->eval( &p);
+					copyline( *(p.outstream), p.curupdatecontext.updatelinekw);
+					p.curupdatecontext.reset();
+					p.curupdatecontext.inkw = false;
 				}
 
 				if (p.incfiles.size()>0) {
@@ -674,11 +633,12 @@ namespace piper {
 				else if (action==ActionType::UPDATE) {
 
 					while (getline (*stream,curline)) {
-						if (isComment(curline, myFormatinfo.commcar))
-							//if (curline.compare(0,1,myFormatinfo.commcar,0,myFormatinfo.commcar.length()) == 0) {
-								//	curline.erase(curline.find_last_not_of(" \r\t")+1);
-									curline.clear();
-						//}
+						if (isComment(curline, myFormatinfo.commcar)){
+							curline.erase(curline.find_last_not_of(" \r\t")+1);
+							curupdatecontext.updatelinekw.push_back( curline);
+							curupdatecontext.isupdateline.push_back( false);
+							//curline.clear();
+						}
 						else  {
 							return;
 						}
@@ -737,6 +697,7 @@ namespace piper {
 				strtoparse.clear();
 				localvar.clear();
 				sourceId.clear();
+				curupdatecontext.reset();
 			}
 
 			void ParserInfo::checkKwList() {
@@ -882,11 +843,8 @@ namespace piper {
 				if (element!=nullptr) {
 					ParserInfo::Kw Kw=element->Attribute("keyword");
 					p->curkw = Kw;
-					p->curupdateinfo.clear();
 					Term::parseXml( element, p); 
 					p->keywordrules[Kw]=this;
-					p->keywordrulesupdate[Kw] = p->curupdateinfo;
-					p->curupdateinfo.clear();
 				}
 			}
 
@@ -901,22 +859,17 @@ namespace piper {
 			}
 
 			void nextLine::eval( ParserInfo* p) {
-				if ((p->actionType==ActionType::UPDATE) && 
-					(p->keywordlist.find(p->curkw) != p->keywordlist.end())) {
-						if (p->updateline.size()==0) {
-							*(p->outstream) << p->curline << endl;
-							p->curline.clear();
-						}
-						// copy updated line
-						else {
-							copyline( *(p->outstream),p->updateline[0]);
-							p->updateline.clear();
-						}
-						//got to next line
-						p->nextlineSkip( p->actionType);
+				if (p->actionType == UPDATE) {
+					//if ((p->curupdatecontext.updatelinekw.size()==0) ||(p->curupdatecontext.updatelinekw.rbegin()->compare(p->curline))) {
+					if ((p->curupdatecontext.updatelinekw.size()==0) ||
+						(p->curupdatecontext.updatelinekw.rbegin()->compare(p->curline)) ||
+						(*(p->curupdatecontext.isupdateline.rbegin()) == false)) {
+						p->curupdatecontext.updatelinekw.push_back( p->curline);
+						p->curupdatecontext.isupdateline.push_back( false);
+					}
 				}
-				else
-					p->nextlineSkip( p->actionType);
+
+				p->nextlineSkip( p->actionType);
 			}
 
 
@@ -1060,8 +1013,20 @@ namespace piper {
 				}
 				stringstream ss(p->strtoparse);
 
-				if (p->actionType == ActionType::UPDATE) {
-					p->updateline.push_back( p->strtoparse);
+				if (p->actionType == UPDATE) {
+					if ((p->curupdatecontext.updatelinekw.size()>0) && (*(p->curupdatecontext.updatelinekw.rbegin()) !=  p->strtoparse)) {
+						p->curupdatecontext.updatelinekw.push_back( p->strtoparse);
+						p->curupdatecontext.isupdateline.push_back( true);
+						p->curupdatecontext.count++;
+					}
+					else if (p->curupdatecontext.updatelinekw.size()==0) {
+						p->curupdatecontext.updatelinekw.push_back( p->strtoparse);
+						p->curupdatecontext.isupdateline.push_back( true);
+						p->curupdatecontext.count++;
+					}
+				}
+				if (p->actionType == UPDATE) {
+					p->curupdatecontext.map_count_var[p->curupdatecontext.count].insert( m_var);
 				}
 
 				try {
@@ -1106,27 +1071,6 @@ namespace piper {
 					throw std::runtime_error(str.str().c_str());
 					return ;
 				}
-				if ((p->actionType == UPDATE)  && (p->keywordrulesupdate[p->curkw].isVariableDefined( m_var))) {
-
-					// object associated with this kw and variable name
-					std::string objectype, objectmethod;
-					p->keywordrulesupdate[p->curkw].getVariableUpdateInfo( m_var, objectype, objectmethod );
-					//std::string method=p->keywordrulesupdate[p->curkw];
-					//
-					p->curobjmethod.clear();
-					p->curobjtype = objectype ;
-					p->curobjmethod.method_name = objectmethod;
-					p->curobjmethod.method_input.push_back( m_var);
-					p->curobjmethod.input_type.push_back( Method::MethodInputType::Parsed);
-					if (p->keywordrulesupdate[p->curkw].hasUserInput( m_var)) {
-						p->curobjmethod.method_input.push_back( p->keywordrulesupdate[p->curkw].getUserInput( m_var));
-						p->curobjmethod.input_type.push_back( Method::MethodInputType::User);
-					}
-					applyUpdateObjectMethod( p);
-					p->curobjmethod.clear();
-					p->sourceId.clear();
-				}
-
 			}
 
 
@@ -1196,16 +1140,9 @@ namespace piper {
 					m_input.push_back( element->GetText());
 					m_inputType.push_back( User);
 				}
-				setupdateInfo( p);
 			}
 
-			void Method::setupdateInfo( ParserInfo* p) {
 
-				if (m_input.size()==1)
-					p->curupdateinfo.setNewVariable( m_input[0], p->curobjtype, m_methodname);
-				else
-					p->curupdateinfo.setNewVariable( m_input[0], p->curobjtype, m_methodname, m_input[1]);
-			}
 
 			void Method::eval( ParserInfo* p) {
 				p->curobjmethod.clear();
@@ -1215,6 +1152,14 @@ namespace piper {
 					p->curobjmethod.input_type = m_inputType;
 					applyObjectMethod( p);
 				}
+				else if ((p->actionType == ActionType::UPDATE) && ((p->curobjtype=="Node")||(p->curobjtype=="Parameter"))) {
+					p->curobjmethod.clear();
+					p->curobjmethod.method_name = m_methodname;
+					p->curobjmethod.method_input =  m_input;
+					p->curobjmethod.input_type = m_inputType;
+					applyUpdateObjectMethod( p);
+					p->curobjmethod.clear();
+				}
 				p->sourceId.clear();
 			}
 
@@ -1222,11 +1167,9 @@ namespace piper {
 				vector<VarBase*> loc = p->localvar.getVar( m_input[0]);
 				for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv)
 					p-> incfiles.push_back( (*itv)->get<string>(0));
-				if (p->actionType == ActionType::UPDATE) {
-					//copyline( *(p->outstream), p->strtoparse);
-					for (vector<string>::iterator it=p->updateline.begin(); it!=p->updateline.end(); ++it) 
-						copyline( *(p->outstream), *it);
-					p->updateline.clear();
+				if (p->actionType == UPDATE) {
+					copyline( *(p->outstream), p->curupdatecontext.updatelinekw);
+					p->curupdatecontext.reset();
 				}
 			}
 
@@ -1238,7 +1181,6 @@ namespace piper {
 					m_input.push_back( element->Attribute("source"));
 					m_inputType.push_back( User);
 				}
-				setupdateInfo( p);
 			}
 
 				
@@ -1309,7 +1251,6 @@ namespace piper {
 				m_input.push_back( element->FirstChildElement("type")->GetText());
 				m_inputType.push_back( User);
 				//
-				setupdateInfo( p);
 			}
 
 
@@ -1361,40 +1302,82 @@ namespace piper {
 					}
 					else if (p->curobjmethod.method_name == "setValue") {
 						if (p->curobjidpiper.size()>0) {
-							vector<vector<VarBase*>> vloc = p->curobjmethod.getInput( p->localvar);
-							ParseParam pp=vloc[0].back()->getParam();
-							string paramname = vloc[1].back()->get<std::string>( 0);
-							stringstream ss;
-							vector<double> paramvalue=p->femodel->get<FEModelParameter>(  p->curobjidpiper.back())->get( paramname);
+							VId::const_iterator itvid=p->curobjidpiper.begin();
+							vector<string>::iterator itstr=p->curupdatecontext.updatelinekw.begin();
+							vector<bool>::const_iterator itbool;
 							//
-							updateValueCoord(p->updateline[0], ss, paramvalue, pp);
-							p->updateline.clear();
-							p->updateline.push_back( std::string(ss.str()));
-							//copyline( *(p->outstream), tmp);
+							vector<vector<VarBase*>> vloc = p->curobjmethod.getInput( p->localvar);
+							vector<VarBase*> loc=vloc[0];
+							ParseParam pp=loc[0]->getParam();
+							string paramname = vloc[1].back()->get<std::string>( 0);
+							int count=0;
+							for (itbool=p->curupdatecontext.isupdateline.begin(); itbool!=p->curupdatecontext.isupdateline.end(); ++itbool) {
+								if (*itbool) { 
+									if (p->curupdatecontext.map_count_var[count].find(p->curobjmethod.method_input[0])!= 
+										p->curupdatecontext.map_count_var[count].end()) {
+											stringstream ss;
+											vector<double> paramvalue=p->femodel->get<FEModelParameter>(  *itvid)->get( paramname);
+											//
+											updateValueCoord( *itstr, ss, paramvalue, pp);
+											*itstr= std::string(ss.str());
+											//
+											++itvid;
+											++itstr;
+											count++;
+									}
+									else {
+										++itstr;
+										count++;
+									}
+								}
+								else {
+									++itstr;
+								}
+							}
 						}
+						//copyline( *(p->outstream), p->curupdatecontext.updatelinekw);
+						//p->curupdatecontext.reset();
 					}
 				}
 
 
 				else if (p->curobjtype == "Node") {	
 					if (p->curobjmethod.method_name == "setId") {
-						p->curobjidpiper = apply_setId<Node>(p->curobjmethod, p->localvar, p->femodel, p->curkw);
+						VId id;
+						apply_getId<Node>( id, p->curobjmethod, p->localvar, p->femodel, p->curkw);
+						p->curobjidpiper.clear();
+						p->curobjidpiper= id;
 					}
 					else if (p->curobjmethod.method_name == "setCoord") {
-						// local variable for method input
+						VId::const_iterator itvid=p->curobjidpiper.begin();
+						vector<string>::iterator itstr=p->curupdatecontext.updatelinekw.begin();
+						vector<bool>::const_iterator itbool;
+						//
 						vector<vector<VarBase*>> vloc = p->curobjmethod.getInput( p->localvar);
 						vector<VarBase*> loc=vloc[0];
-						stringstream ss;
-						Nodecoord coord=p->femodel->get<Node>(  p->curobjidpiper.back())->get();
-						vector<double> newcoord;
-						newcoord.push_back( coord.getX());
-						newcoord.push_back( coord.getY());
-						newcoord.push_back( coord.getZ());
 						ParseParam pp=loc[0]->getParam();
-						updateValueCoord(p->updateline[0], ss, newcoord, pp);
-						p->updateline.clear();
-						p->updateline.push_back( std::string(ss.str()));
-						//copyline( *(p->outstream), tmp);
+						//
+						for (itbool=p->curupdatecontext.isupdateline.begin(); itbool!=p->curupdatecontext.isupdateline.end(); ++itbool) {
+							if (*itbool) {
+								stringstream ss;
+								Nodecoord coord=p->femodel->get<Node>( *itvid)->get();
+								vector<double> newcoord;
+								newcoord.push_back( coord.getX());
+								newcoord.push_back( coord.getY());
+								newcoord.push_back( coord.getZ());
+								//
+								updateValueCoord( *itstr, ss, newcoord, pp);
+								*itstr= std::string(ss.str());
+								//
+								++itvid;
+								++itstr;
+							}
+							else {
+								++itstr;
+							}
+						}
+						//copyline( *(p->outstream), p->curupdatecontext.updatelinekw);
+						//p->curupdatecontext.reset();
 					}
 				}
 			}
@@ -1643,6 +1626,7 @@ namespace piper {
 				unsigned int n=0;
 				while (n<pp.m_repeat) {
 					ss << coord[n] <<  pp.m_sep;
+					tokens.erase( tokens.begin());
 					if (pp.m_offrepeat > 1) {
 						for (int n=0; n<pp.m_offrepeat; n++) {
 							ss << tokens[0] << pp.m_sep;
@@ -1650,6 +1634,14 @@ namespace piper {
 						}
 					}
 					n++;
+				}
+				// end of line
+				while (tokens.size()>0) {
+					if (tokens.size()==1)
+						ss << tokens[0];
+					else
+						ss << tokens[0] << pp.m_sep;
+					tokens.erase( tokens.begin());
 				}
 			}
 

@@ -1,0 +1,24 @@
+/*! \page pageHbmPreparation
+
+\tableofcontents
+
+\section preparation Describing the Human Body Model structure
+
+In order to be able to load the Finite element model in the PIPER application, it requires to define some to make association between these groups and \ref pipercomp i the xml file that describe 
+rules to read the original finite element format of the Human body Model (\ref pageMultiformatParser) and to describe associations (\ref asso).
+
+\subsection prepareentity Entity
+
+To describe the anatomical structure of the human body model (\ref piperentity),  group(s) of elements or a group(s) of parts have to be defined in the model.
+From this set of groups, all nodes that composed the entity must be identified.
+
+\subsection preparecontact Contact
+
+To describe contacts, a group of nodes have to be defined to the slave and master entity involved in the contact.
+
+\subsection preparejoint Joint
+
+To describe joint, if declared in the Finite Element Model, local Frame and Degree of Freedom of the joint have to be identified.
+
+
+*/

@@ -1,0 +1,11 @@
+/*! \page pageModules
+
+\tableofcontents
+
+Here describe the gui and its principles (need waiting to freeze the GUI)
+
+- \subpage modulecheck
+- \subpage modulesofadisplay
+- \subpage modulekriging
+- \subpage modulesofasmoothing
+*/
