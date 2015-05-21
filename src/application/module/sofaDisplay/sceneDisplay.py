@@ -31,7 +31,7 @@ def createScene(rootNode):
 
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
     rootNode.createObject("RequiredPlugin", name="Anatomy")
-    rootNode.createObject('ClipPlane', name="Clip", normal="0 -1 0", position="0 -50 0", active=True)
+    rootNode.createObject('ClipPlane', name="Clip", normal="0 -1 0", position="0 -50 0", active=False)
  
     if not model.empty():
 

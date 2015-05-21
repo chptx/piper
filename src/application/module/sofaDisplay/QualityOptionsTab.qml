@@ -65,7 +65,7 @@ ScrollView {
                         CheckBox {id: range1Chkbx; text: "range1"; checked: true; 
                             onClicked:
                             {
-                                mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/dataDisplayTopo","displayRange2",checked)
+                                mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/dataDisplayTopo","displayRange1",checked)
                                 sofaScene.step()
                             } 
                         }
@@ -113,7 +113,7 @@ ScrollView {
                         CheckBox {id: range2Chkbx; text: "range2"; checked: true; 
                             onClicked:
                             {
-                                mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/dataDisplayTopo","displayRange1",checked)
+                                mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/dataDisplayTopo","displayRange2",checked)
                                 sofaScene.step()
                             } 
                         }
@@ -348,7 +348,7 @@ ScrollView {
     }
 
     function updateAlpha(){
-        mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/dataDisplayTopo","userAlpha",[[[alpha2bx.value,alpha1bx.value,alpha3bx.value]]])
+        mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/dataDisplayTopo","userAlpha",[[[alpha1bx.value,alpha2bx.value,alpha3bx.value]]])
     }
 
     function updateColor(){

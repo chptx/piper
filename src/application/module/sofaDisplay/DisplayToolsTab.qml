@@ -26,7 +26,7 @@ ScrollView {
 			                text: "clipPlane"
                             tooltip: "activate ClippingPlane"
                             checkable : true
-                            checked: true
+                            checked: false
                             onClicked: {
 				                mySofaDisplay.setItemProperty(sofaScene, "Clip","active",clipPlaneBtn.checked)
 			                }
@@ -125,7 +125,7 @@ ScrollView {
         }
 
     function resetToolsMenus(){
-      clipPlaneBtn.checked = true
+      clipPlaneBtn.checked = false
     }
 
     function updateSofa(){
