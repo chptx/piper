@@ -21,7 +21,7 @@ SofaPython.mass.RigidMassInfo.setFromMesh = SofaPiper.tools.RigidMassInfo_setFro
 #del createScene
 
 def createSceneAndController(rootNode):
-    print "createScene - prepare"
+    piper.common.logInfo("Prepare positioning")
     model = piper.common.Context.instance().model()
     
     SofaPython.units.local_length = SofaPython.units.length_mm
@@ -36,15 +36,22 @@ def createSceneAndController(rootNode):
     scene = Anatomy.sml.ScenePrepare(rootNode, model, tmpDir)
 
     scene.param.voxelSize=7E-3
-    scene.param.nodeDensity = 200
+    scene.param.nodeDensity = 400
     scene.param.GPDensity = 1
     scene.param.GPType = "332"
 
     scene.param.showRigid=True
     scene.param.showRigidScale=0.1
 
+    scene.param.showAffine=True
+    scene.param.showAffineScale=0.05
+
     scene.createScene()
     
+    for bi in scene.BIs.values():
+        bi.node.createObject("MeshTopology", name="topology", src="@meshLoader_"+bi.name)
+        bi.node.createObject("MeshExporter", name="vtkExport", format="tetgen", filename=os.path.join(tmpDir,bi.name), exportAtBegin=True )
+
     return rootNode
     
 def bwdInitGraph(node):

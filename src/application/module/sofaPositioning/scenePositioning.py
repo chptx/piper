@@ -16,7 +16,7 @@ Anatomy.Tools.getFirstVertex = SofaPiper.tools.getFirstVertex
 SofaPython.mass.RigidMassInfo.setFromMesh = SofaPiper.tools.RigidMassInfo_setFromMesh
 
 def createScene(rootNode):
-    print "createScene - simu"
+    piper.common.logInfo("Positioning")
 
     tmpDir = os.path.join(tempfile.gettempdir(),"piper")
     if not os.path.exists(tmpDir):
@@ -42,7 +42,8 @@ def createScene(rootNode):
 
     scene.createScene()
 
-    rootNode.createObject('PythonScriptController', name="interactor", filename=__file__, classname="QmlInteractor")
+    rootNode.createObject('PythonScriptController', name="fixedBonesInteractor", filename=__file__, classname="FixedBoneQmlInteractor")
+    rootNode.createObject('PythonScriptController', name="jointControllersInteractor", filename=__file__, classname="JointControllersQmlInteractor")
     rootNode.createObject('CompliantAttachButtonSetting' )
     rootNode.createObject('CompliantImplicitSolver', name='odesolver',stabilization=1)
     rootNode.createObject('MinresSolver', name='numsolver', iterations='250', precision='1e-14');
@@ -50,7 +51,7 @@ def createScene(rootNode):
 
     return rootNode
 
-class QmlInteractor(Sofa.PythonScriptController) :
+class FixedBoneQmlInteractor(Sofa.PythonScriptController) :
 
     def getBoneIds(self):
         global model
@@ -66,3 +67,9 @@ class QmlInteractor(Sofa.PythonScriptController) :
         if isFixedConstraintCreated:
             scene.rigids[boneId].fixedConstraint.init()
             scene.rigids[boneId].dofs.velocity=[0,0,0,0,0,0]
+
+class JointControllersQmlInteractor(Sofa.PythonScriptController) :
+
+    def getJointIds(self):
+        global model
+        return model.genericJoints.keys()

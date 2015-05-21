@@ -43,6 +43,7 @@ Item {
         DynamicSplitView {
             id: dynamicSplitView
             Layout.minimumWidth: 400
+            Layout.fillWidth: true
             Layout.fillHeight: true
             uiId: 2000
             sourceComponent: Component {
