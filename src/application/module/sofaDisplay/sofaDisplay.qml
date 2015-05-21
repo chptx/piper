@@ -36,7 +36,7 @@ Item {
         Rectangle {
 
             Layout.fillWidth: true
-            height:150
+            height:250
                    
             TabView {
                 id: tabView
@@ -44,12 +44,13 @@ Item {
            //     anchors.margins: UI.margin
             //    tabPosition: UI.tabPosition
                 Layout.fillWidth: true
-                Layout.minimumHeight: 150
-                Layout.preferredHeight: 150
+                Layout.minimumHeight: 250
+                Layout.preferredHeight: 250
                 Tab {
                     title: "Display Options"
                     Layout.fillWidth: true
                     //  anchors.fill: parent
+                     id: tab1
                     DisplayOptionsTab {
                         id: myDisplayOptionsTab
                     }
@@ -58,6 +59,7 @@ Item {
                     title: "Tools"
                     Layout.fillWidth: true
                       //           anchors.fill: parent
+
                     DisplayToolsTab {
                     id: myDisplayToolsTab
                     }
@@ -103,6 +105,7 @@ Item {
             sofaScene.reset() //reset de t=0 ; writestate enregistre sinon a chaque iteration ; ici on set volontairement des valeurs de time et period permetant de n'enregistrer que a la premiere iteration
             sofaScene.step()
             mySofaDisplay.setWriteToFileActivated(sofaScene,false)
+            //add call to logging method here
         }
     }
 

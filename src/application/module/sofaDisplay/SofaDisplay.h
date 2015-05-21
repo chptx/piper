@@ -33,6 +33,7 @@ public:
     Q_INVOKABLE void setEntitiesActivated(QObject* sofaScene,QVariant const & state) ;
     Q_INVOKABLE void setFullModelActivated(QObject* sofaScene,QVariant const & state) ;
     Q_INVOKABLE void setModelAndEntityItemProperty(QObject* sofaScene,QString const & item,QString const & property,QVariant const & value);
+    Q_INVOKABLE void reinitModelAndEntityItem(QObject* sofaScene,QString const & item);
     
 public slots:
   //  QString test(QObject* sofaScene);
@@ -46,6 +47,7 @@ private:
     QStringList qelementTypes;
 
     bool setSofaComponentProperty(QObject* sofaScene,QString const& componentPath,QString const & property,QVariant const & state);
+    bool reinitItem(QObject* sofaScene,QString const & componentPath);
 };
 
 

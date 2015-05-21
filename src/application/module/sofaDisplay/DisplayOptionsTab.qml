@@ -122,33 +122,7 @@ ScrollView {
 		                    }
 		                }
                     }
-		            Button {
-			            id: clipPlaneBtn
-			        //    anchors.top: top
-			        //    anchors.right: right
-			            text: "clipPlane"
-                        tooltip: "activate ClippingPlane"
-                        checkable : true
-                        checked: true
 
-                        onClicked: {
-					        mySofaDisplay.setItemProperty(sofaScene, "Clip","active",clipPlaneBtn.checked)
-			            }
-		            }
-                    Button {
-		                id: saveQualityToFile
-		           //     anchors.top: top
-		           //     anchors.right: right
-		                text: "saveQualityToFile"
-		                tooltip: "saveQualityToFile"
-	  
-		                onClicked: {
-                            mySofaDisplay.setQualityActivated(sofaScene,true)
-                            displayQualityChkBx.checked=true
-                            mySofaDisplay.setElementDisplayActivated(sofaScene,false)
-                            saveQualityDialog.open()
-		                }
-		            }
 	            }
 
 			    TableView  {
