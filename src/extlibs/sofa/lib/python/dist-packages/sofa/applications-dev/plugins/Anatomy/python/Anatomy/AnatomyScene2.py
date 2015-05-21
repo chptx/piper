@@ -1,6 +1,7 @@
 
 import Compliant.StructuralAPI
 import SofaPython.Quaternion as quat
+import SofaPython.mass
 import Flexible.IO
 import math
 import Sofa
@@ -135,10 +136,18 @@ class AbstractScene:
 			r = Compliant.StructuralAPI.RigidBody( self.boneNode, gname )
 
 			g['node']=r.node
-			transformed_offset = self.__transform_offset(g['offset'])
-			r.setManually( transformed_offset , g['mass'] , self.__transform_inertia(g['inertia']) )
-			r.framecom.translation = [transformed_offset[0],transformed_offset[1],transformed_offset[2]]
-			r.framecom.rotation = [transformed_offset[3],transformed_offset[4],transformed_offset[5],transformed_offset[6]]
+                        transformed_offset = self.__transform_offset(g['offset'])
+
+                        mi = SofaPython.mass.RigidMassInfo()
+                        mi.mass = g['mass']
+                        mi.com = [transformed_offset[0],transformed_offset[1],transformed_offset[2]]
+                        mi.diagonal_inertia=self.__transform_inertia(g['inertia'])
+                        mi.inertia_rotation= [transformed_offset[3],transformed_offset[4],transformed_offset[5],transformed_offset[6]]
+                        r.setFromRigidInfo(mi,  inertia_forces = False )
+
+#                        r.setManually( transformed_offset , g['mass'] , self.__transform_inertia(g['inertia']) )
+#                        r.framecom.translation = [transformed_offset[0],transformed_offset[1],transformed_offset[2]]
+#                        r.framecom.rotation = [transformed_offset[3],transformed_offset[4],transformed_offset[5],transformed_offset[6]]
 			if drawMass is True:
 				r.mass.findData('draw').value=1
 
@@ -667,11 +676,11 @@ class AbstractScene:
 
 	def __createmapping(self,node,outType,cell,assemble):
 		if self.affineNode == None and self.rigidNode != None :   # rigid dofs only
-			node.createObject('LinearMapping', name='mapping', template='Rigid,'+outType, shapeFunction='SF', cell=cell, input='@../../../../bones/dofRigid', output='@.',assemble=assemble)
+                        node.createObject('LinearMapping', name='mapping', template='Rigid,'+outType, shapeFunction='SF', cell=cell, input='@../../../../bones/dofRigid', output='@.',assemble=assemble,geometricStiffness=2)
 		elif self.affineNode != None and self.rigidNode == None :   # affine dofs only
-			node.createObject('LinearMapping', name='mapping', template='Affine,'+outType, shapeFunction='SF', cell=cell, input='@../../../dofAffine', output='@.',assemble=assemble)
+                        node.createObject('LinearMapping', name='mapping', template='Affine,'+outType, shapeFunction='SF', cell=cell, input='@../../../dofAffine', output='@.',assemble=assemble,geometricStiffness=2)
 		else :	# rigid and affine dofs
-			node.createObject('LinearMultiMapping', name='mapping', template='Rigid,Affine,'+outType, shapeFunction='SF',  cell=cell, input1='@../../../../bones/dofRigid', input2='@../../../../dofAffine', output='@.', assemble=assemble)
+                        node.createObject('LinearMultiMapping', name='mapping', template='Rigid,Affine,'+outType, shapeFunction='SF',  cell=cell, input1='@../../../../bones/dofRigid', input2='@../../../../dofAffine', output='@.', assemble=assemble,geometricStiffness=2)
 
 	def __mapMesh(self,name,mesh,assemble,labels=None):		
 		node = self.simNode.createChild(name)

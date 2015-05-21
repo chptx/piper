@@ -78,6 +78,18 @@ def insertMeshLoader(parentNode, filename, name=None, **args):
         print "ERROR Anatomy.SceneTools.insertMeshLoader: unknown mesh extension:", ext
         return None
 
+def addElements(self,elementsFile,labels):
+        femNode=self.scene.nodes["dof"].createChild("femElements")
+        femNode.createObject('MeshVTKLoader', name="loaderElements", filename=os.path.join(self.dataRoot,elementsFile))
+        femNode.createObject('MeshTopology', src="@loaderElements")
+        updateNode=femNode.createChild("allNodesUpdate")
+        mo = updateNode.createObject('MechanicalObject', name="mo", position="@../loaderElements.position")
+        mo.showObject=False
+      #  updateNode.createObject('BranchingCellOffsetsFromPositions', name="cell", template="BranchingImageUC", position ="@mo.position", src="@/images/merge/label", labels=labels)
+        updateNode.createObject('LinearMultiMapping', template="Rigid,Affine,Vec3d", input1="@dofRigid", input2="@dofAffine", output="@.", assemble=self.scene.param.assemble) #cell=@cell.cell
+        #femNode.createObject('VTKExporter', filename=exportFile, fileFormat="true", overwrite="false", listening="true", edges="false", triangles="false", quads="false", tetras="false", position="@mo.position", pointsDataFields="loader.nid")
+        updateNode.activated=False
+
 def insertBranchingImage(parentNode, param, name, obj):
     """ branching image from a mesh using labels
     return [meshNode, branchingimageNode]

@@ -8,6 +8,7 @@ import Compliant.Rigid
 import Anatomy.AnatomyScene
 import Anatomy.SceneTools as SceneTools
 import Anatomy.Joints
+import testQualityMetric
 
 #def insertVisualFromFile(visuNode, file, color, labels, param):
 #    visuNode.createObject('VisualModel', name="visual", fileMesh=file, color=SofaPython.Tools.listToStr(color))
@@ -47,7 +48,7 @@ def createScene(rootNode, scene, landmarks):
         r = Compliant.StructuralAPI.RigidBody(bonesNode, name)
         boneRigidFile = os.path.join(scene.param.cachePath,name+".rigid")
         if not os.path.exists(boneRigidFile):
-            Compliant.Rigid.generate_rigid(bone["mesh"], SofaPython.units.density_from_SI(scene.param.density_bone), rigidFilename=boneRigidFile)
+            Compliant.Rigid.generate_rigid(bone["mesh"], SofaPython.units.massDensity_from_SI(scene.param.density_bone), rigidFilename=boneRigidFile)
             print "Rigid file generated:", boneRigidFile
         r.setFromRigidFile(boneRigidFile)
         r.addVisualModel(bone["mesh"])
@@ -166,7 +167,9 @@ def createScene(rootNode, scene, landmarks):
     ## Skin visu
     visuSkin = visuNode.createChild('skin')
     insertVisualFromMesh(visuSkin, scene, meshSkinPath, scene.param.color["skin"], scene.skin["label"]+" "+scene.skin["attachLabel"])
-
+	
+    testQualityMetric.insertMeshQualityVisu(scene.nodes["dof"], meshSkinPath, scene.skin["attachLabel"],scene.param)
+	
 #    ## Bone visu
 #    for name,bone in scene.bones.iteritems():
 #        print "visu bone", name, bone["label"]

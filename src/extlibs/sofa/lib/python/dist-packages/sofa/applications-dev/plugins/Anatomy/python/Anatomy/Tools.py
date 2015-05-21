@@ -5,6 +5,7 @@ from numpy import *
 import xml.etree.ElementTree as etree
 
 import SofaPython.Tools
+from SofaPython import Quaternion
 
 class EntityProp:
     """ Store the properties for an entity
@@ -104,6 +105,10 @@ class EntityProperties:
     def read(dataDir):
         with open(os.path.join(dataDir,"entitiesProp.pkl"), "r") as f:
             return pickle.load(f)
+
+def transform(p,offset):
+    return array(offset[:3]) + Quaternion.rotate(offset[3:],p)
+
 
 def getFirstVertex(file):
     ext = os.path.splitext(file)[1][1:]
