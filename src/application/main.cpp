@@ -10,7 +10,7 @@
 
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/gui/BaseGUI.h>
-#include <SofaQtQuickGUI/Tools.h>
+//#include <SofaQtQuickGUI/Tools.h>
 
 #include "version.h"
 
@@ -39,9 +39,7 @@ int main(int argc, char *argv[])
 
     QApplication app(argc, argv);
 //    app.addLibraryPath(QCoreApplication::applicationDirPath() + "/../lib/sofa/");
-    app.addLibraryPath("/local/usr/build/sofa-qt5-release/lib");
-
-//    sofa::qtquick::Tools::dummy();
+    app.addLibraryPath("/home/tlemaire/usr/build/sofa-qt5-release/lib");
 
     // python initialization
     Py_SetProgramName(argv[0]);
@@ -101,7 +99,7 @@ int main(int argc, char *argv[])
         const std::string pythonDir = "../lib/python/dist-packages/sofa/";
 #else
 //        const std::string pluginDir = "../lib/sofa";
-        const std::string pluginDir = "/local/usr/build/sofa-qt5-release/lib";
+        const std::string pluginDir = "/home/tlemaire/usr/build/sofa-qt5-release/lib";
         const std::string pythonDir = "../lib/python/dist-packages/sofa/";
 #endif
 //        sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString() + "/" + pluginDir);
