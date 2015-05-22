@@ -50,9 +50,9 @@ set(SOFA_LIBRARY_DIRS ${SOFA_BUILD}/lib)
 
 # required libraries for piper
 set(SOFA_LIBRARIES 
-    SofaSimulationGraphrd
-    SofaGuiCommonrd
-    SofaHelperrd
+    SofaSimulationGraph
+    SofaGuiCommon
+    SofaHelper
 )
 
 # required plugins for piper
