@@ -10,6 +10,10 @@ import Scene 1.0
 
 Item {
 
+    id: sofaPositioning
+
+    property bool scenePreparation: true
+
     Component.onCompleted: {
         var sceneFile = "file:scenePreparePositioning.py"
         if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
@@ -22,15 +26,18 @@ Item {
     Connections {
         target: sofaScene
         onStatusChanged: {
-            if (Qt.resolvedUrl(sofaScene.source) === "file:scenePreparePositioning.py" && sofaScene.status === Scene.Ready) {
-                sofaScene.sendGUIEvent("","ImageExport","");
-                sofaScene.source = "file:scenePositioning.py";
-            }
-            if (Qt.resolvedUrl(sofaScene.source) === "file:scenePositioning.py" && sofaScene.status === Scene.Ready) {
-                var boneIds = sofaScene.pythonInteractor.call("QmlInteractor", "getBoneIds");
-                fixedBonesListModel.clear();
-                for (var i=0; i<boneIds.length; i++) {
-                    fixedBonesListModel.append({"id":boneIds[i]});
+            if (sofaScene.status === Scene.Ready) {
+                if (sofaPositioning.scenePreparation) {
+                    sofaScene.sendGUIEvent("","ImageExport","");
+                    sofaPositioning.scenePreparation = false;
+                    sofaScene.source = "file:scenePositioning.py";
+                }
+                else {
+                    var boneIds = sofaScene.pythonInteractor.call("FixedBoneQmlInteractor", "getBoneIds");
+                    fixedBonesListModel.clear();
+                    for (var i=0; i<boneIds.length; i++) {
+                        fixedBonesListModel.append({"id":boneIds[i]});
+                    }
                 }
             }
         }
