@@ -48,9 +48,9 @@ def createSceneAndController(rootNode):
 
     scene.createScene()
     
-    for bi in scene.BIs.values():
-        bi.node.createObject("MeshTopology", name="topology", src="@meshLoader_"+bi.name)
-        bi.node.createObject("MeshExporter", name="vtkExport", format="tetgen", filename=os.path.join(tmpDir,bi.name), exportAtBegin=True )
+#    for bi in scene.BIs.values():
+#        bi.node.createObject("MeshTopology", name="topology", src="@meshLoader_"+bi.name)
+#        bi.node.createObject("MeshExporter", name="vtkExport", format="tetgen", filename=os.path.join(tmpDir,bi.name), exportAtBegin=True )
 
     return rootNode
     
