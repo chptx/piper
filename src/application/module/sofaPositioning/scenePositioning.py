@@ -37,9 +37,9 @@ def createScene(rootNode):
     scene = Anatomy.sml.SceneSimu(rootNode, model, tmpDir)
 
     scene.param.showRigid=True
-    scene.param.showRigidScale=0.1
+    scene.param.showRigidScale=0.05
     scene.param.showOffset=True
-    scene.param.showOffsetScale=0.05
+    scene.param.showOffsetScale=0.02
     scene.param.GPType = "332"
 
     scene.createScene()

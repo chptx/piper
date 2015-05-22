@@ -41,10 +41,10 @@ def createSceneAndController(rootNode):
     scene.param.GPType = "332"
 
     scene.param.showRigid=True
-    scene.param.showRigidScale=0.1
+    scene.param.showRigidScale=0.05
 
     scene.param.showAffine=True
-    scene.param.showAffineScale=0.05
+    scene.param.showAffineScale=0.02
 
     scene.createScene()
     
