@@ -2,17 +2,17 @@
 
 This module checks several elements of your model and files and outputs a diagnostic.
 
-Display in the output module panel:
-\li list of entities defined in the PIPER model.
-\li list of landmarks defined in the PIPER model.
-\li list of joints defined in the PIPER model.
-\li Number of control points (for kriging module) defined in the PIPER model.
-\li number of nodes, elements,groups  and frames defined in the PIPER model.
+It Displays in the output module panel:
+\li a list of the entities defined in the PIPER model.
+\li a list of the landmarks defined in the PIPER model.
+\li a list of the joints defined in the PIPER model.
+\li the Number of control points (for kriging module) defined in the PIPER model.
+\li the number of nodes, elements, groups and frames defined in the PIPER model.
 
 Example of outputs:
 \image html check01.png "Example of outputs of the check module" 
 \image latex check01.png "Example of outputs of the check module"
 
-Refresh button: click to apply check module and update output information.
+Refresh button: click to apply check module again and update output information.
 
 */

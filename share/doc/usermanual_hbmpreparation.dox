@@ -4,21 +4,22 @@
 
 \section preparation Describing the Human Body Model structure
 
-In order to be able to load the Finite element model in the PIPER application, it requires to define some to make association between these groups and \ref pipercomp i the xml file that describe 
-rules to read the original finite element format of the Human body Model (\ref pageMultiformatParser) and to describe associations (\ref asso).
+In order to load the Finite Element Model in the PIPER application, it is necessary to first input how \ref pipercomp are composed of Finite Element Model components. This can be achieved by defining association rules between groups in the Finite Element Model and \ref pipercomp. 
+These associations (\ref asso) are stored in a XML file called the Parser File (\ref genstruct) that enables to read the Finite Element Model (\ref pageMultiformatParser).
 
 \subsection prepareentity Entity
 
-To describe the anatomical structure of the human body model (\ref piperentity),  group(s) of elements or a group(s) of parts have to be defined in the model.
-From this set of groups, all nodes that composed the entity must be identified.
+In order to describe the anatomical structure of the human body model (\ref piperentity), the user has to first define group(s) of elements or a group(s) of parts in the Finite Element Model using external Pre-Processing software tool.
+Then the user has to define the association rules between the groups and the entities.
+<!-- From this set of groups, all nodes that composed the entity must be identified. ThomasD : I don't understand that sentence ?-->
 
 \subsection preparecontact Contact
 
-To describe contacts, a group of nodes have to be defined to the slave and master entity involved in the contact.
+In order to describe contacts, groups of nodes have to be defined in relation <!-- ThomasD: is that what is being meant ? --> to the slave and master entities involved in the contact. <!-- ThomasD : the sentence is not clear -->
 
 \subsection preparejoint Joint
 
-To describe joint, if declared in the Finite Element Model, local Frame and Degree of Freedom of the joint have to be identified.
+In order to describe joints, if available in the Finite Element Model, local Frame and Degree of Freedom of the joint have to be identified.
 
 
 */

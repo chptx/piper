@@ -9,8 +9,8 @@ Help on the Graphical User Interface (GUI) of the PIPER application.
 The main window is composed of:
 \li \ref modelmenu : to create, save and load a PIPER model and update Finite element model.
 \li \ref modulselect : available modules in the PIPER application.
-\li Module output panel: display output of the current module.
-\li Log message panel: provide information on current module (Log panel button: show/hide the log panel).
+\li Module output panel: displays output of the current module.
+\li Log message panel: provides information on the current module (Log panel button: show/hide the log panel).
 
 \image html gui_01.png "Main PIPER window" 
 \image latex gui_01.png "Main PIPER window"
@@ -18,13 +18,13 @@ The main window is composed of:
 \subsection modelmenu Model menu
 Action:\n
 <b>Model -> New:</b>
-Create a new PIPER model from a finite element human body model. Require to select the parser rules file and main file model.\n
+Creates a new PIPER model from a finite element human body model. It Requires to select both the parser rules file and main FEM file.\n
 <b>Model -> Open:</b>
-Open a PIPER model (Select the xml file of the PIPER model).\n
+Opens a PIPER model (the user has to Select the XML file of the PIPER model).\n
 <b>Model -> Save (or save as):</b>
-Save a PIPER model. Two files a generated (modelname.xml and modelname.vtu).\n
+Saves a PIPER model. Two files are generated (modelname.xml and modelname.vtu).\n
 <b>Model -> Export:</b>
-Export the PIPER in  a new directory. Generate of copy of original finite element model files in the selected output directory with updated node coordinates and model parameter values.\n
+Exports the model (transformed by PIPER application) in  a new directory. It Generates a copy of the original Finite Element Model files in the selected output directory with the updated node coordinates and model parameter values.\n
 
 \subsection modulselect Module Selection
 
