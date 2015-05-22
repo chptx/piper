@@ -85,7 +85,7 @@ Item {
                             onSelectionChanged: {
                                 for (var i=0; i<fixedBonesListModel.count; i++) {
                                     console.log(i+" "+fixedBonesListModel.get(i)["id"]+" "+fixedBonesTableView.selection.contains(i))
-                                    sofaScene.pythonInteractor.call("QmlInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesTableView.selection.contains(i));
+                                    sofaScene.pythonInteractor.call("FixedBoneQmlInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesTableView.selection.contains(i));
                                 }
 
                             }
