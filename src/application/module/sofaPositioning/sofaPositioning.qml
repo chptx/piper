@@ -28,7 +28,6 @@ Item {
         onStatusChanged: {
             if (sofaScene.status === Scene.Ready) {
                 if (sofaPositioning.scenePreparation) {
-                    sofaScene.sendGUIEvent("","ImageExport","");
                     sofaPositioning.scenePreparation = false;
                     sofaScene.source = "file:scenePositioning.py";
                 }
