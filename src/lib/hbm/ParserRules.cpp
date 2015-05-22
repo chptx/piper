@@ -1940,8 +1940,8 @@ namespace piper {
 					str << " Entity " << entityB <<" is not defined in model"<<endl;
 					throw std::runtime_error(str.str().c_str());
 				}
-				newJoint.setEntityMaster( entityA);
-				newJoint.setEntitySlave( entityB);
+				newJoint.setEntity1( entityA);
+				newJoint.setEntity2( entityB);
 				if (typeFrameA=="local") {
 					if (!Frame::isRegisteredIdFormat( idFrameA)) {
 						stringstream str;
@@ -1949,7 +1949,7 @@ namespace piper {
 						str << " Frame (" << idFrameA.m_k() <<"-"<< idFrameA.m_id().m_id()<<"-"<< idFrameA.m_id().m_idstr() <<") is not defined in model"<<endl;
 						throw std::runtime_error(str.str().c_str());
 					}
-					newJoint.setIdFrameMaster( Frame::getIdfromIdFormat( idFrameA));
+					newJoint.setEntity1FrameId( Frame::getIdfromIdFormat( idFrameA));
 				}
 				else {
 					if (!Node::isRegisteredIdFormat( idFrameA)) {
@@ -1963,7 +1963,7 @@ namespace piper {
 					Frame* frglobal = new Frame( idframeglobal);
 					frglobal->setOrigin( Node::getIdfromIdFormat( idFrameA));
 					femodel->set<Frame>( frglobal);
-					newJoint.setIdFrameMaster( idframeglobal);
+					newJoint.setEntity1FrameId( idframeglobal);
 				}
 				//
 				if (typeFrameB=="local") {
@@ -1973,7 +1973,7 @@ namespace piper {
 						str << " Frame (" << idFrameB.m_k() <<"-"<< idFrameB.m_id().m_id()<<"-"<< idFrameB.m_id().m_idstr() <<") is not defined in model"<<endl;
 						throw std::runtime_error(str.str().c_str());
 					}
-				newJoint.setIdFrameSlave( Frame::getIdfromIdFormat( idFrameB));
+				newJoint.setEntity2FrameId( Frame::getIdfromIdFormat( idFrameB));
 				}
 				else {
 					if (!Node::isRegisteredIdFormat( idFrameB)) {
@@ -1988,10 +1988,10 @@ namespace piper {
 						Frame* frglobal = new Frame( idframeglobal);
 						frglobal->setOrigin( Node::getIdfromIdFormat( idFrameB));
 						femodel->set<Frame>( frglobal);
-						newJoint.setIdFrameSlave( idframeglobal);
+						newJoint.setEntity2FrameId( idframeglobal);
 					}
 					else {
-						newJoint.setIdFrameSlave(  Frame::getIdfromIdFormat( IdFormat("CreatedFrame",name)));
+						newJoint.setEntity2FrameId(  Frame::getIdfromIdFormat( IdFormat("CreatedFrame",name)));
 					}
 				}
 
