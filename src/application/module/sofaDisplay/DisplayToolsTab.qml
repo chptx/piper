@@ -15,6 +15,7 @@ ScrollView {
 	}
     Rectangle {
         Layout.fillWidth: true
+        height:childrenRect.height
             GroupBox {
             Layout.fillWidth: true
             title: "Clipping plane"
