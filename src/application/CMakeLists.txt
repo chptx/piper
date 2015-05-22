@@ -36,6 +36,7 @@ set(QML_FILES
     module/sofaDisplay/sofaDisplay.qml
     module/sofaSmoothing/sofaSmoothing.qml
     module/sofaPositioning/sofaPositioning.qml
+    module/sofaPositioning/JointsController.qml
     module/kriging/Kriging.qml
 )
 

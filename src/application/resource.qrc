@@ -10,5 +10,6 @@
         <file>module/sofaPositioning/sofaPositioning.qml</file>
         <file>qml/NewModelDialog.qml</file>
         <file>module/sofaDisplay/sofaDisplay.qml</file>
+        <file>module/sofaPositioning/JointsController.qml</file>
     </qresource>
 </RCC>

@@ -15,6 +15,8 @@ SofaPython.Tools.meshLoader = SofaPiper.tools.meshLoader
 Anatomy.Tools.getFirstVertex = SofaPiper.tools.getFirstVertex
 SofaPython.mass.RigidMassInfo.setFromMesh = SofaPiper.tools.RigidMassInfo_setFromMesh
 
+jointsController = dict()
+
 def createScene(rootNode):
     piper.common.logInfo("Positioning")
 
@@ -73,3 +75,34 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
     def getJointIds(self):
         global model
         return model.genericJoints.keys()
+
+    def getJointMask(self, jointName):
+        global scene
+        return scene.joints[jointName].mask
+
+    def getJointCurrentPosition(self, jointName):
+        global scene
+        return scene.joints[jointName].dofs.position[0]
+
+    def addJointController(self, jointName):
+        global scene
+        global jointsController
+        if jointName in jointsController:
+            print "Joints {0} already controlled".format(jointName)
+            return False
+        jointsController[jointName]=scene.joints[jointName].addGenericPositionController()
+#        jointsController[jointName].progressiveTarget.step=math.radians(5)
+#        jointsController[jointName].tolerance=math.radians(1)
+        return True
+
+    def setJointTarget(self, jointName, index, value):
+        global jointsController
+        targetOrig=jointsController[jointName].mapping.targets
+        print "python"
+        target=list()
+        for t in targetOrig:
+            target+=t
+        print value, target
+        target[index]=value
+        print "target:",target
+        jointsController[jointName].setTarget(target)

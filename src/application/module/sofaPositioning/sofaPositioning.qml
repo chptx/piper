@@ -100,6 +100,9 @@ Item {
                         }
                     }
                 }
+                JointsController {
+                    id: jointsController
+                }
             }
         }
     }
