@@ -53,7 +53,7 @@ set(QRC_FILES
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick ${SOFA_LIBRARIES} SofaQtQuickGUIrd hbm pipercommon KrigingDeformation)
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick ${SOFA_LIBRARIES} hbm pipercommon KrigingDeformation)
 
 
 #if(${SOFA_USE_EXTERNAL})
