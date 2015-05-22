@@ -50,20 +50,20 @@ protected:
 	void checkJoint() {
 		EXPECT_EQ(3, metadata.joints().size());
 		EXPECT_NE(metadata.joints().end(), metadata.joints().find("Joint_1"));
-		EXPECT_EQ("Entity_1", metadata.joint("Joint_1").getEntity1());
-		EXPECT_EQ("Entity_2", metadata.joint("Joint_1").getEntity2());
-        EXPECT_EQ(2, metadata.joint("Joint_1").getEntity1FrameId());
-        EXPECT_EQ(2, metadata.joint("Joint_1").getEntity2FrameId());
+		EXPECT_EQ("Entity_1", metadata.joint("Joint_1").getEntityMaster());
+		EXPECT_EQ("Entity_2", metadata.joint("Joint_1").getEntitySlave());
+		EXPECT_EQ(1, metadata.joint("Joint_1").getIdFrameMaster());
+		EXPECT_EQ(1, metadata.joint("Joint_1").getIdFrameSlave());
 		EXPECT_NE(metadata.joints().end(), metadata.joints().find("Joint_2"));
-		EXPECT_EQ("Entity_1", metadata.joint("Joint_2").getEntity1());
-		EXPECT_EQ("Entity_5_Auto", metadata.joint("Joint_2").getEntity2());
-        EXPECT_EQ(3, metadata.joint("Joint_2").getEntity1FrameId());
-        EXPECT_EQ(3, metadata.joint("Joint_2").getEntity2FrameId());
+		EXPECT_EQ("Entity_1", metadata.joint("Joint_2").getEntityMaster());
+		EXPECT_EQ("Entity_5_Auto", metadata.joint("Joint_2").getEntitySlave());
+		EXPECT_EQ(0, metadata.joint("Joint_2").getIdFrameMaster());
+		EXPECT_EQ(0, metadata.joint("Joint_2").getIdFrameSlave());
 		EXPECT_NE(metadata.joints().end(), metadata.joints().find("Joint_3_generalized_spring"));
-		EXPECT_EQ("Entity_1", metadata.joint("Joint_3_generalized_spring").getEntity1());
-		EXPECT_EQ("Entity_5_Auto", metadata.joint("Joint_3_generalized_spring").getEntity2());
-        EXPECT_EQ(4, metadata.joint("Joint_3_generalized_spring").getEntity1FrameId());
-        EXPECT_EQ(4, metadata.joint("Joint_3_generalized_spring").getEntity2FrameId());
+		EXPECT_EQ("Entity_1", metadata.joint("Joint_3_generalized_spring").getEntityMaster());
+		EXPECT_EQ("Entity_5_Auto", metadata.joint("Joint_3_generalized_spring").getEntitySlave());
+		EXPECT_EQ(3, metadata.joint("Joint_3_generalized_spring").getIdFrameMaster());
+		EXPECT_EQ(3, metadata.joint("Joint_3_generalized_spring").getIdFrameSlave());
 	}
 
 	Metadata metadata;

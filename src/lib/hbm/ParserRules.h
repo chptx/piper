@@ -487,8 +487,6 @@ namespace piper {
 				std::vector<std::string> m_input;
 				std::vector<MethodInputType> m_inputType;
 				std::string m_methodname;
-			protected:
-				virtual void setupdateInfo( ParserInfo* p);
 			};
 
 
@@ -684,30 +682,16 @@ namespace piper {
 					std::vector<std::vector<VarBase*>> getInput( vectorVar& var) const;
 				};
 				methodInfo curobjmethod;
-				// strucut to store cuurent update information
-				class updateInfo {
-				public:
-					void clear();
-					struct MethodUdpate {
-						std::string objectype;
-						std::string objectmethod;
-						std::string objectmethod_userinput;
-					};
-					//typedef std::pair<std::string,std::string> mapmethod; //object type, object method
-					typedef std::map<std::string,MethodUdpate> mapvariable; //varibale name, associated mapmethod
-					void setNewVariable( const std::string& variable, const std::string& objectype, const std::string& objectmethod );
-					void setNewVariable( const std::string& variable, const std::string& objectype, const std::string& objectmethod,
-						const std::string& userinput);
-					bool isVariableDefined( const std::string& variable) const;
-					void getVariableUpdateInfo( const std::string& variable, std::string& objectype, std::string& objectmethod ) const;
-					bool hasUserInput( const std::string& variable) const;
-					const std::string& getUserInput( const std::string& variable) const;
-				private:
-					mapvariable m_mapvariable;
+				// update context
+				struct updateContext {
+					bool inkw;
+					int count;
+					std::vector<bool> isupdateline;
+					std::vector<std::string> updatelinekw;
+					std::map<int,std::set<std::string>> map_count_var;
+					void reset() {count=-1;isupdateline.clear(); updatelinekw.clear();map_count_var.clear();}
 				};
-				typedef std::map<std::string, updateInfo> KeywordUpdateCont;
-				KeywordUpdateCont keywordrulesupdate;
-				updateInfo curupdateinfo;
+				updateContext curupdatecontext;
 				// struture to store parameter context
 				typedef std::map<std::string, std::vector<IdFormat>> parameterContextCont;
 				parameterContextCont parametercontext; // restriction of parameter to keep in FEmodel based on kw
@@ -965,21 +949,18 @@ namespace piper {
 			class AssociationJoint: public Association {
 			public:
 
-				AssociationJoint(): hasKJointid(false), hasFrameid(false), hasCenterid(false), hasDof(false) {}
+				AssociationJoint() {}
 				virtual void parseXml( tinyxml2::XMLElement* element);
 				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
 
 			protected:
 				std::string entityA;
 				std::string entityB;
-				bool hasKJointid;
-				bool hasFrameid;
-				bool hasCenterid;
-				bool hasDof;
+				IdFormat idFrameA;
+				IdFormat idFrameB;
+				std::string typeFrameA;
+				std::string typeFrameB;
 				std::vector<bool> dof;
-				std::vector<IdFormat> idf_KJoint;
-				std::vector<IdFormat> idf_Frame;
-				std::vector<IdFormat> idf_Center;
 			};
 
 			std::vector<IdFormat> keywordParseXml( tinyxml2::XMLElement* element);

@@ -23,6 +23,7 @@ namespace hbm {
  * @brief The HumanBodyModel class is composed of Metadata and FEmodel.
  *
  * @author Thomas Lemaire @date 2015
+ * \ingroup libhbm
  */
 class HBM_EXPORT HumanBodyModel {
 public:

@@ -1,0 +1,5 @@
+/*! \page modulecheck Check Module 
+
+This module checks several elements of your model and files and outputs a diagnostic.
+
+*/

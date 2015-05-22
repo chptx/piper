@@ -1,0 +1,53 @@
+/*! \page pageGlossary
+
+\tableofcontents
+
+\section glossaryintro Introduction
+
+This section provides definition of specific terms use in this documentation
+\li \ref hbm 		
+\li \ref femodel	
+\li \ref pipermodel 
+\li \ref fecomp		
+\li \ref pipercomp	
+
+<hr>
+\section hbm Human Body Model (HBM)
+
+<hr>
+\section femodel Finite Element Model
+
+<hr>
+\section pipermodel Piper Model 
+
+<hr>
+\section fecomp Finite Element Component 
+
+<hr>
+\section pipercomp Piper Component 
+
+Three types of component are defined in Piper Model.
+\li \ref meshcomp
+\li \ref structcomp
+\li \ref othercomp
+
+\subsection meshcomp Piper mesh component
+
+\subsubsection meshnodecomp Piper node component
+
+\subsubsection meshelementcomp Piper element component
+
+\subsubsection meshgroupcomp Piper group component
+
+
+\subsection structcomp Piper structural component
+
+\subsubsection piperentity Piper Entity
+
+An entity defines an anatomical component of the \ref hbm (bones, organs....). An entity correspond to a set of group of element.
+
+\subsection othercomp Piper other component
+
+
+
+*/

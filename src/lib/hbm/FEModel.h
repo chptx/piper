@@ -60,6 +60,7 @@ namespace piper {
          * It is composed of nodes, elements and groups.
          *
          * @author Erwan Jolivet @date 2015
+         * \ingroup libhbm
          */
         class HBM_EXPORT FEModel: public IMesh {
 

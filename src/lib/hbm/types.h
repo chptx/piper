@@ -7,7 +7,7 @@
 namespace piper {
 namespace hbm {
 
-/** \defgroup hbm_types
+/** \ingroup libhbm
  * Some standard basic types for hbm
  * @{
  */
