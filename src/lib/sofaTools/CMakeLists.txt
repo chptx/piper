@@ -20,6 +20,11 @@ set(SWIG_FILES
 
 add_library(sofaTools SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
 target_link_libraries(sofaTools ${SOFA_LIBRARIES} hbm)
+
+if(${SOFA_USE_EXTERNAL})
+    add_dependencies(sofaTools sofa-update)
+endif(${SOFA_USE_EXTERNAL})
+
 if(WIN32)
     install(TARGETS sofaTools LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
 else()
