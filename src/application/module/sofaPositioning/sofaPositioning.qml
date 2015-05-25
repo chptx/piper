@@ -66,15 +66,17 @@ Item {
         Rectangle {
             clip: true
             color: "lightgrey"
-            Layout.minimumWidth: 150
+            Layout.minimumWidth: 250
             Layout.fillHeight: true
             ColumnLayout {
-                GroupBox {
+                width: parent.width
+                CollapsibleGroupBox {
+                    Layout.fillWidth: true
                     title: "Fixed bones"
                     TableView {
                         id: fixedBonesTableView
                         Layout.fillWidth: true
-                        Layout.minimumHeight: 100
+                        Layout.minimumHeight: 150
                         selectionMode: SelectionMode.MultiSelection
                         headerVisible: false
                         model: ListModel {
@@ -103,6 +105,7 @@ Item {
                 }
                 JointsController {
                     id: jointsController
+                    Layout.fillWidth: true
                 }
                 CollapsibleGroupBox {
                     Layout.fillWidth: true
