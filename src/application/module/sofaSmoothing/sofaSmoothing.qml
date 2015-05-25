@@ -60,7 +60,7 @@ Item {
                 Button {
                     id: applyButton
                     Layout.alignment: Qt.AlignRight
-                    text: "Apply"
+                    text: "Update Model"
                     onClicked: {
                         sofaScene.sendGUIEvent("","PiperExport","");
                     }
