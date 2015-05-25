@@ -7,6 +7,7 @@ import SofaPython.Tools
 import SofaPiper.sml
 import SofaPiper.tools
 import Anatomy.sml
+import Flexible.API
 
 import piper.common
 import piper.hbm
@@ -16,6 +17,7 @@ Anatomy.Tools.getFirstVertex = SofaPiper.tools.getFirstVertex
 SofaPython.mass.RigidMassInfo.setFromMesh = SofaPiper.tools.RigidMassInfo_setFromMesh
 
 jointsController = dict()
+allNodes = None
 
 def createScene(rootNode):
     piper.common.logInfo("Positioning")
@@ -46,10 +48,29 @@ def createScene(rootNode):
 
     rootNode.createObject('PythonScriptController', name="fixedBonesInteractor", filename=__file__, classname="FixedBoneQmlInteractor")
     rootNode.createObject('PythonScriptController', name="jointControllersInteractor", filename=__file__, classname="JointControllersQmlInteractor")
-    rootNode.createObject('CompliantAttachButtonSetting' )
+
     rootNode.createObject('CompliantImplicitSolver', name='odesolver',stabilization=1)
     rootNode.createObject('MinresSolver', name='numsolver', iterations='250', precision='1e-14');
     rootNode.findData('gravity').value='0 0 0'
+
+    # all model nodes, to be exported
+    global allNodes
+    allNodes = scene.nodes["dof"].createChild("allNodes")
+#    allNodes.activated = False
+    for solid in model.solids.values():
+        print solid.id+"_allNodes"
+        boneNode = allNodes.createChild(solid.id+"_allNodes")
+        SofaPiper.tools.meshLoader(boneNode, filename=solid.id, name="loader")
+        allNodesMO = boneNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
+        if "bone" in solid.tags:
+            Flexible.API.insertLinearMapping(boneNode,
+                dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
+                position=allNodesMO, labelImage=scene.labelImage, labels=scene.entitiesProp.entities[solid.id].allLabels() )
+        else:
+            Flexible.API.insertLinearMapping(boneNode,
+                dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
+                position=allNodesMO, labelImage=scene.labelImage, labels=scene.entitiesProp.entities["Skin"].allLabels() )
+        boneNode.createObject("PiperExporter", template="Vec3d", name="exporter", positions="@allNodes.position", positionsId="@loader.positionId")
 
     return rootNode
 

@@ -38,6 +38,7 @@ Item {
                     for (var i=0; i<boneIds.length; i++) {
                         fixedBonesListModel.append({"id":boneIds[i]});
                     }
+                    sofaScene.play = true
                 }
             }
         }
@@ -103,26 +104,35 @@ Item {
                 JointsController {
                     id: jointsController
                 }
+                CollapsibleGroupBox {
+                    Layout.fillWidth: true
+                    title: "Update Model"
+                    RowLayout {
+                        CheckBox {
+                            text: "Compute all nodes"
+                            checked: true
+                            onClicked: {
+                                if (checked) {
+                                    sofaScene.setDataValue("@/piper/dof/allNodes.activated", true);
+                                    updateModelButton.enabled = true;
+                                }
+                                else {
+                                    sofaScene.setDataValue("@/piper/dof/allNodes.activated", false);
+                                    updateModelButton.enabled = false
+                                }
+                            }
+                        }
+                        Button {
+                            id: updateModelButton
+                            text: "Update Model"
+                            enabled: true
+                            onClicked: {
+                                sofaScene.sendGUIEvent("","PiperExport","");
+                            }
+                        }
+                    }
+                }
             }
         }
     }
-
-//    RowLayout {
-//        anchors.fill: parent
-//        spacing: 0
-
-//        Viewer {
-//            Layout.fillWidth: true
-//            Layout.fillHeight: true
-//            scene: sofaScene
-//        }
-
-//        ToolPanel {
-//            Layout.preferredWidth: 300
-//            Layout.fillHeight: true
-//            scene: sofaScene
-//        }
-
-//    }
-
 }
