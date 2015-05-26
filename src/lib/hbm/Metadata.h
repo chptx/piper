@@ -23,9 +23,9 @@ namespace piper {
 namespace hbm {
 
 /**
- * @brief The Metadata class encapsulates reading/writting of the metadata model file.
+ * @brief The Metadata class encapsulates reading/writing of the metadata model file.
  *
- * metadata are stored in xml format, tinyxml2 is used for reading and writting.
+ * metadata are stored in xml format, tinyxml2 is used for reading and writing.
  *
  * @author Thomas Lemaire @date 2015
  * \ingroup libhbm
@@ -34,9 +34,9 @@ class HBM_EXPORT Metadata {
 public:
 
     typedef std::map<std::string, Landmark> LandmarkCont; ///< Container type for landmarks
-    typedef std::map<Id, InteractionControlPoint> InteractionControlPointCont; ///< Container type for landmarks
+    typedef std::map<Id, InteractionControlPoint> InteractionControlPointCont; ///< Container type for control points
     typedef std::map<std::string, Entity> EntityCont; ///< Container type for entities
-    typedef std::map<std::string, EntityJoint> JointCont; ///< Container type for entities
+    typedef std::map<std::string, EntityJoint> JointCont; ///< Container type for joints
 
     /// Construct empty metadata
     Metadata();
