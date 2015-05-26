@@ -38,7 +38,7 @@ Item {
                     for (var i=0; i<boneIds.length; i++) {
                         fixedBonesListModel.append({"id":boneIds[i]});
                     }
-                    sofaScene.play = true
+//                    sofaScene.play = true
                 }
             }
         }

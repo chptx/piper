@@ -1,5 +1,6 @@
 import tempfile
 import os.path
+import math
 
 import Sofa
 import SofaPython.units
@@ -7,7 +8,9 @@ import SofaPython.Tools
 import SofaPiper.sml
 import SofaPiper.tools
 import Anatomy.sml
+import Anatomy.Constraint
 import Flexible.API
+import Compliant.StructuralAPI
 
 import piper.common
 import piper.hbm
@@ -15,6 +18,7 @@ import piper.hbm
 SofaPython.Tools.meshLoader = SofaPiper.tools.meshLoader
 Anatomy.Tools.getFirstVertex = SofaPiper.tools.getFirstVertex
 SofaPython.mass.RigidMassInfo.setFromMesh = SofaPiper.tools.RigidMassInfo_setFromMesh
+Compliant.StructuralAPI.GenericRigidJoint.PositionController = Anatomy.Constraint.ProgressivePositionController
 
 jointsController = dict()
 allNodes = None
@@ -48,8 +52,10 @@ def createScene(rootNode):
 
     rootNode.createObject('PythonScriptController', name="fixedBonesInteractor", filename=__file__, classname="FixedBoneQmlInteractor")
     rootNode.createObject('PythonScriptController', name="jointControllersInteractor", filename=__file__, classname="JointControllersQmlInteractor")
+    rootNode.createObject('RequiredPlugin', name='Anatomy')
 
-    rootNode.createObject('CompliantImplicitSolver', name='odesolver',stabilization=1)
+    rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1)
+#    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=50)
     rootNode.createObject('MinresSolver', name='numsolver', iterations='250', precision='1e-14');
     rootNode.findData('gravity').value='0 0 0'
 
@@ -112,8 +118,8 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
             print "Joints {0} already controlled".format(jointName)
             return False
         jointsController[jointName]=scene.joints[jointName].addGenericPositionController()
-#        jointsController[jointName].progressiveTarget.step=math.radians(5)
-#        jointsController[jointName].tolerance=math.radians(1)
+        jointsController[jointName].progressiveTarget.step=math.radians(5)
+        jointsController[jointName].tolerance=math.radians(1)
         return True
 
     def setJointTarget(self, jointName, index, value):
