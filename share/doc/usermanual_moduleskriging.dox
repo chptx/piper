@@ -2,6 +2,27 @@
 
 \tableofcontents
 
-Help for Kriging model
+The kriging module allows to deform the PIPER model according to a set of source and associated target control points.
+
+TODO: add reference for kriging algorithm
+
+Krigin menu:
+
+\li <b>load CtrlPtSrc:</b> selects the source control points file
+\li <b>load CtrlPtDest:</b> selects the destination control points file
+\li <b>load CtrlPtSrc:</b> selects the  control point file
+
+Example of control points file:
+\verbatim
+-163.87512 -188.34157 -497.91904
+-163.87512 188.34157 -497.91904
+-249.919373518425 0 -231.471675832181
+-48.5283182585665 0 -325.381867183739
+-168.1071016685 -170.31156382101 -269.621364726814
+-168.1071016685 170.31156382101 -269.621364726814
+....
+\endverbatim
+
+<b>Button "ApplyKriging":</b> apply the kriging method with source and destination control points. In output panel, the number of control points and the number of nodes deformed during kriging are displayed.
 
 */

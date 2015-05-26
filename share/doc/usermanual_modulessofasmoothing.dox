@@ -1,0 +1,5 @@
+/*! \page modulesofasmoothing Sofa smoothing Module
+
+This module implements laplacian smoothing of the whole FE model. The number of iterations of the filter can be selected.
+
+*/

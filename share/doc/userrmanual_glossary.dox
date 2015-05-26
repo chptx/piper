@@ -2,52 +2,43 @@
 
 \tableofcontents
 
-\section glossaryintro Introduction
-
-This section provides definition of specific terms use in this documentation
-\li \ref hbm 		
-\li \ref femodel	
-\li \ref pipermodel 
-\li \ref fecomp		
-\li \ref pipercomp	
-
-<hr>
-\section hbm Human Body Model (HBM)
-
-<hr>
-\section femodel Finite Element Model
-
-<hr>
-\section pipermodel Piper Model 
-
-<hr>
-\section fecomp Finite Element Component 
+This section provides definition of specific terms used in the documentation
+\li <b>Human Body Model:</b> A Human Body Model ...
+\li <b>Finite Element Model:</b> The Finite Element Model is the Human Body Model in its original vendor format (e.g. : LS-DYNA &copy;, Pam-Crash &copy;, RADIOSS &copy;).
+\li <b>PIPER Model:</b> The PIPER model is the model saved by the PIPER application in its own format. 
+Two associated files constitute the PIPER model:\n
+	- a ".vtu" file: stores nodes and elements of the model in VTK format.\n
+	- a ".xml" file: stores other components of the PIPER model in XML format.\n
 
 <hr>
 \section pipercomp Piper Component 
 
-Three types of component are defined in Piper Model.
-\li \ref meshcomp
-\li \ref structcomp
-\li \ref othercomp
-
-\subsection meshcomp Piper mesh component
-
-\subsubsection meshnodecomp Piper node component
-
-\subsubsection meshelementcomp Piper element component
-
-\subsubsection meshgroupcomp Piper group component
+The following components are defined in the Piper Model.
+\li node components: correspond to nodes in the Finite Element Model.
+\li element components: correspond to elements in the Finite Element Model with distinction between one-dimensional, two-dimensional and three-dimensional element type.
+\li group components: correspond to groups of nodes, groups of elements by type or groups of groups.
 
 
 \subsection structcomp Piper structural component
 
 \subsubsection piperentity Piper Entity
 
-An entity defines an anatomical component of the \ref hbm (bones, organs....). An entity correspond to a set of group of element.
+An entity defines an anatomical component of the Human Body Model (bones, organs....). An entity corresponds to a set of group of elements (or group of groups) defined in the Finite Element Model. Naming of the entities must respect the PIPER dictionary.
+This dictionary is based on the [FMA ontology]\n
+TODO: add link to PIPER dictionary
 
-\subsection othercomp Piper other component
+[FMA ontology]: http://sig.biostr.washington.edu/projects/fm
 
+\subsubsection piperjoint Piper EntityJoint 
 
+TODO
+
+\subsubsection piperentityframe Piper EntityFrame
+
+A local coordinate system defined in the Piper model. 
+
+\subsubsection pipermodelparam Piper Model Parameter
+
+A parameter is a scalar value that corresponds to a property in the Finite Element model. It can be a material law parameter, a part property...
 
 */

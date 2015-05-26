@@ -19,9 +19,24 @@ public:
     SofaDisplay();
 
     Q_INVOKABLE QStringList  SofaEntities(QObject* sofaScene);
+    Q_INVOKABLE QStringList const elementTypes();
+    Q_INVOKABLE void setSaveQualityPath(QObject* sofaScene,const QUrl& url);
+    Q_INVOKABLE void setElementTypeActivated(QObject* sofaScene, const QString& elemType, const QVariant& state);
+    Q_INVOKABLE void setItemActivated(QObject* sofaScene,QString const & item,QVariant const & state);
+    Q_INVOKABLE void setItemProperty(QObject* sofaScene,QString const & item,QString const & property,QVariant const & value);
+    Q_INVOKABLE void setQualityActivated(QObject* sofaScene,QVariant const & state);
+    Q_INVOKABLE void setQualityLightActivated(QObject* sofaScene,QVariant const & state);
+    Q_INVOKABLE void setQualityAlphaActivated(QObject* sofaScene,QVariant const & state);
+    Q_INVOKABLE void setElementDisplayActivated(QObject* sofaScene,QVariant const & state);
+    Q_INVOKABLE void setEdgesActivated(QObject* sofaScene,QVariant const & state);
+    Q_INVOKABLE void setWriteToFileActivated(QObject* sofaScene,QVariant const & state);
+    Q_INVOKABLE void setEntitiesActivated(QObject* sofaScene,QVariant const & state) ;
+    Q_INVOKABLE void setFullModelActivated(QObject* sofaScene,QVariant const & state) ;
+    Q_INVOKABLE void setModelAndEntityItemProperty(QObject* sofaScene,QString const & item,QString const & property,QVariant const & value);
+    Q_INVOKABLE void reinitModelAndEntityItem(QObject* sofaScene,QString const & item);
     
 public slots:
-    QString test(QObject* sofaScene);
+  //  QString test(QObject* sofaScene);
 
 signals:
     void testSig();
@@ -29,6 +44,10 @@ signals:
 private:
     int itEntities;
     QStringList _sofaEntities;
+    QStringList qelementTypes;
+
+    bool setSofaComponentProperty(QObject* sofaScene,QString const& componentPath,QString const & property,QVariant const & state);
+    bool reinitItem(QObject* sofaScene,QString const & componentPath);
 };
 
 

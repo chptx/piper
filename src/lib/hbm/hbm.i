@@ -13,6 +13,7 @@
 #include "FEModel.h"
 #include "Entity.h"
 #include "EntityJoint.h"
+#include "Landmark.h"
 %}
 
 namespace std {
@@ -21,6 +22,9 @@ namespace std {
 %template(SId) std::set<unsigned int>;
 %template(Vecd) std::vector<double>;
 %template(Vecb) std::vector<bool>;
+%template(InteractionControlPointCont) std::map<unsigned int, piper::hbm::InteractionControlPoint>;
+%template(InteractionControlPointCont) std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint>;
+%template(LandmarkCont) std::map<std::string,  piper::hbm::Landmark>;
 }
 
 namespace piper {
@@ -37,6 +41,7 @@ public:
 
     piper::hbm::Metadata& metadata();
     piper::hbm::FEModel& fem();
+	bool empty();
 
 };
 
@@ -112,6 +117,18 @@ public:
     }
 };
 
+class InteractionControlPoint {
+public: 
+
+ bool hasId();
+ piper::hbm::Id id();
+};
+
+class Landmark {
+public: 
+
+ std::string name();
+};
 
 %nodefaultctor Metadata;
 %nodefaultdtor Metadata;
@@ -124,6 +141,12 @@ typedef std::map<std::string, piper::hbm::EntityJoint> JointCont;
 
 EntityCont const& entities();
 JointCont& joints();
+
+typedef std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint> InteractionControlPointCont; 
+InteractionControlPointCont & interactionControlPoints();
+
+typedef std::map<std::string, piper::hbm::Landmark> LandmarkCont;
+LandmarkCont & landmarks();
 
 };
 

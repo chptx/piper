@@ -59,15 +59,16 @@ void GenericControlPoint::reSetControlPtId(Id id){
     controlPointId.insert(id);
 }
 
-bool GenericControlPoint::id(Id& i_id){
-    if(controlPointId.empty()){
-        i_id=0;
-        return false;
-    }
-    i_id=*controlPointId.begin();
-    return true;
+bool GenericControlPoint::hasId(){
+   return !controlPointId.empty();
 }
 
+Id GenericControlPoint::id(){
+    if(hasId())
+        return *controlPointId.begin();
+    else
+        return 0;
+}
 std::vector<Nodecoord> const& GenericControlPoint::getControlPt3dCont() const
 {
     return point3dCont;

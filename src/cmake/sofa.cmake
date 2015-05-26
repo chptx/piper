@@ -170,12 +170,12 @@ if(${SOFA_USE_EXTERNAL})
                 PRE_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${SOFA_EXTLIBS_LIB_DIR}/${LIB}
                 )
-            if(NOT MSVC)
+            if(NOT MSVC_IDE)
                 add_custom_command(TARGET sofa-libs-copy
                     PRE_BUILD
                     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${CMAKE_BINARY_DIR}/lib/sofa/${LIB}
                 )
-            endif(NOT MSVC)
+            endif(NOT MSVC_IDE)
         endforeach(LIB)
         file(GLOB SOFA_DYNAMIC_LIBS RELATIVE ${SOFA_BUILD}/bin ${SOFA_BUILD}/bin/*.dll ${SOFA_BUILD}/bin/*.pdb)
         foreach(LIB ${SOFA_DYNAMIC_LIBS})
@@ -183,12 +183,12 @@ if(${SOFA_USE_EXTERNAL})
                 PRE_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/bin/${LIB} ${SOFA_EXTLIBS_LIB_DIR}/${LIB}
                 )
-            if(NOT MSVC)
+            if(NOT MSVC_IDE)
                 add_custom_command(TARGET sofa-libs-copy
                     PRE_BUILD
                     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/bin/${LIB} ${CMAKE_BINARY_DIR}/lib/sofa/${LIB}
                 )
-            endif(NOT MSVC)
+            endif(NOT MSVC_IDE)
         endforeach(LIB)
     endif(UNIX)
 
@@ -219,17 +219,17 @@ if(${SOFA_USE_EXTERNAL})
             COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_SRC}/${PYTHON_FILE} ${SOFA_EXTLIBS_PYTHON_DIR}/${PYTHON_FILE}
 #            COMMENT "copy python: ${PYTHON_FILE}"
         )
-        if(MSVC)
+        if(MSVC_IDE)
             add_custom_command(TARGET sofa-python-copy
                 PRE_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_SRC}/${PYTHON_FILE} ${CMAKE_BINARY_DIR}/application/lib/python/dist-packages/sofa/${PYTHON_FILE}
             )         
-        elseif(NOT MSVC)
+        elseif(NOT MSVC_IDE)
             add_custom_command(TARGET sofa-python-copy
                 PRE_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_SRC}/${PYTHON_FILE} ${CMAKE_BINARY_DIR}/lib/python/dist-packages/sofa/${PYTHON_FILE}
             )           
-        endif(MSVC)
+        endif(MSVC_IDE)
     endforeach(PYTHON_FILE)
     
     # convenient sofa global update target
@@ -248,17 +248,25 @@ else(${SOFA_USE_EXTERNAL})
     if(UNIX) # TODO only plugins should be copied to the CMAKE_BINARY_DIR
         file(GLOB SOFA_LIBS ${SOFA_EXTLIBS_LIB_DIR}/*.so)
         file(COPY ${SOFA_LIBS} DESTINATION ${CMAKE_BINARY_DIR}/lib/sofa)
-    elseif(NOT MSVC)
-        #file(GLOB SOFA_LIBS ${SOFA_EXTLIBS_LIB_DIR}/*.dll ${SOFA_EXTLIBS_LIB_DIR}/*.lib ${SOFA_EXTLIBS_LIB_DIR}/*.exp ${SOFA_EXTLIBS_LIB_DIR}/*.pdb) #TODO : do something for IDE other than msvc
-        #file(COPY ${SOFA_LIBS} DESTINATION ${CMAKE_BINARY_DIR}/lib/sofa)
+    elseif(NOT MSVC_IDE)
+        foreach( sofa_lib_i ${SOFA_LIBRARIES})
+            if(EXISTS ${SOFA_EXTLIBS_LIB_DIR}/${sofa_lib_i}${CMAKE_SHARED_LIBRARY_SUFFIX})
+                file(COPY ${SOFA_EXTLIBS_LIB_DIR}/${sofa_lib_i}${CMAKE_SHARED_LIBRARY_SUFFIX} DESTINATION ${CMAKE_BINARY_DIR}/application)
+            endif()
+        endforeach()
+        foreach( sofa_plugin_i ${SOFA_PLUGINS_FULLPATH})
+            if(EXISTS ${sofa_plugin_i})
+                file(COPY ${sofa_plugin_i} DESTINATION ${CMAKE_BINARY_DIR}/application)
+            endif()
+        endforeach()
     endif(UNIX)
     
     # python
-    if(MSVC)
+    if(MSVC_IDE)
         file(COPY ${SOFA_EXTLIBS_PYTHON_DIR} DESTINATION ${CMAKE_BINARY_DIR}/application/lib/python/dist-packages)
-    elseif(NOT MSVC)
+    elseif(NOT MSVC_IDE)
         file(COPY ${SOFA_EXTLIBS_PYTHON_DIR} DESTINATION ${CMAKE_BINARY_DIR}/lib/python/dist-packages)
-    endif(MSVC)
+    endif(MSVC_IDE)
 endif(${SOFA_USE_EXTERNAL})
 
 

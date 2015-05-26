@@ -24,7 +24,7 @@ endif()
 add_executable(test_hbm ${HEADER_FILES} ${SOURCE_FILES})
 target_link_libraries(test_hbm hbm gtest_main)
 
-if(MSVC)
+if(MSVC_IDE)
 foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
     add_test(NAME test_hbm_${CONFIGURATION} WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_hbm CONFIGURATIONS ${CONFIGURATION})
 endforeach()
@@ -34,7 +34,7 @@ else()
 endif()
     
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
-IF(MSVC)
+IF(MSVC_IDE)
         SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_EXTLIBS_LIB_DIR};${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};
 QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
 QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
@@ -46,7 +46,7 @@ QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/")
     SET(USER_FILE test_hbm.vcxproj.user)
     SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
     CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
-ENDIF(MSVC)
+ENDIF(MSVC_IDE)
 
 IF(WIN32)
 	  set (NEWPATH $ENV{PATH})
