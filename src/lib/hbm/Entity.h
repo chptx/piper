@@ -42,6 +42,7 @@ public:
 
     std::string const& name() const;
 
+    /// Returns any vertex which belongs to that entity
     std::vector<double> getOneVertex(FEModel const* fem) const;
 
     SId groupNode;
