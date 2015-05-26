@@ -1,12 +1,16 @@
 #include "Metadata.h"
 
 #include <iostream>
+#include <sstream>
 #include <utility>
 
 #include <tinyxml/tinyxml2.h>
 
 #define BOOST_FILESYSTEM_NO_DEPRECATED
 #include <boost/filesystem.hpp>
+#include <boost/algorithm/string.hpp>
+
+#include "version.h"
 
 namespace {
 
@@ -56,6 +60,8 @@ Metadata::Metadata() {}
 
 void Metadata::clear()
 {
+    m_versionMajor = PIPER_VERSION_MAJOR;
+    m_versionMinor = PIPER_VERSION_MINOR;
     m_modelPath.clear();
     m_source.clear();
     m_mesh.clear();
@@ -220,8 +226,14 @@ void Metadata::read(std::string file)
         return;
     }
 
-
     tinyxml2::XMLElement* element;
+
+    // piper app version  which was used to write this file
+    std::string version = model.FirstChildElement("piper")->Attribute("version");
+    std::vector<std::string> tokens;
+    boost::split(tokens, version, boost::is_any_of("."));
+    std::istringstream(tokens[0]) >> m_versionMajor;
+    std::istringstream(tokens[1]) >> m_versionMinor;
 
     updateModelPath(file);
 
@@ -320,6 +332,9 @@ void Metadata::write(const std::string &file)
     model.InsertEndChild(model.NewUnknown("DOCTYPE piper SYSTEM \"piper.dtd\""));
 
     tinyxml2::XMLElement* xmlPiper = model.NewElement("piper");
+    std::ostringstream version;
+    version << m_versionMajor << "." << m_versionMinor;
+    xmlPiper->SetAttribute("version", version.str().c_str());
     model.InsertEndChild(xmlPiper);
 
     // source
