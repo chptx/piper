@@ -45,7 +45,11 @@ set(SOFA_INCLUDE_DIRS
     ${SOFA_EXTLIBS_INCLUDE_DIR}/extlibs/tinyxml
 )
 
-set(SOFA_LIBRARY_DIRS ${CMAKE_BINARY_DIR}/lib/sofa)
+#if(WIN32)
+    set(SOFA_LIBRARY_DIRS ${SOFA_EXTLIBS_LIB_DIR})
+#else(WIN32)
+    set(SOFA_LIBRARY_DIRS ${CMAKE_BINARY_DIR}/lib/sofa)
+#endif(WIN32)
 
 # required libraries for piper
 set(SOFA_LIBRARIES 
@@ -74,6 +78,12 @@ if(WIN32)
     set(temp_SOFA_LIBRARIES)
     foreach( sofa_lib_i ${SOFA_LIBRARIES})
         LIST(APPEND temp_SOFA_LIBRARIES optimized ${sofa_lib_i}_${SOFA_VERSION_NUM}${SOFA_BUILD_SUFFIX} debug ${sofa_lib_i}_${SOFA_VERSION_NUM}d)
+    endforeach()
+    set(SOFA_LIBRARIES ${temp_SOFA_LIBRARIES})
+else(WIN32)
+    set(temp_SOFA_LIBRARIES)
+    foreach( sofa_lib_i ${SOFA_LIBRARIES})
+        LIST(APPEND temp_SOFA_LIBRARIES ${sofa_lib_i}${SOFA_BUILD_SUFFIX})
     endforeach()
     set(SOFA_LIBRARIES ${temp_SOFA_LIBRARIES})
 endif(WIN32)
