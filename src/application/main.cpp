@@ -9,6 +9,7 @@
 
 
 #include <sofa/helper/system/FileRepository.h>
+#include <sofa/helper/system/PluginManager.h>
 #include <sofa/gui/BaseGUI.h>
 //#include <SofaQtQuickGUI/Tools.h>
 
@@ -97,6 +98,8 @@ int main(int argc, char *argv[])
 
         sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()); // really necessary ?
         sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
+
+        sofa::helper::system::PluginManager::s_gui_postfix = "qtquickgui";
 
         QQmlApplicationEngine engine;
         engine.addImportPath("qrc:/");
