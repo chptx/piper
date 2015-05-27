@@ -66,5 +66,23 @@ namespace piper {
 			}
 		}
 
+		map<string, SId> FEModelParameters::getListParameters() const {
+			map<string, SId> map_nameparameter;
+			for (FEModelParameters::const_iterator it=begin(); it!=end(); ++it) {
+				set<string> curdef=this->curDef( it)->getListParameterNames();
+				for (set<string>::const_iterator itt=curdef.begin(); itt!=curdef.end(); ++itt) {
+					if (map_nameparameter.find( *itt) == map_nameparameter.end()) {
+						SId sid;
+						sid.insert( curId( it));
+						map_nameparameter.insert( pair<string, SId>( *itt, sid));
+					}
+					else {
+						map_nameparameter[ *itt].insert( curId( it));
+					}
+				}
+			}
+			return map_nameparameter;
+		}
+
 	}
 }
