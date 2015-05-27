@@ -2,7 +2,7 @@
 #define MESHCOMPONENTCONTAINER__H
 
 
-#include "IMeshComponent.h"
+#include "MeshComponent.h"
 
 #include <map>
 #include <iostream>
@@ -29,10 +29,8 @@ namespace piper {
 			// ------------- destructor --------------
 			virtual ~MeshComponentContainer() ;
 			// ------------- interface --------------
-			//virtual void print() const;
-			//virtual void printInfo() const;
 			virtual void convId( std::map<Id,Id>& map_id);
-			//virtual void set(Mesh* mesh) {}; 		
+
 			virtual void clear();
 			// ------------- utilities --------------
 

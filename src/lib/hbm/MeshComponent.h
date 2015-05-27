@@ -11,15 +11,21 @@
 #	define HBM_EXPORT
 #endif
 
-#include "IMeshComponent.h"
-
+#include<map>
 #include<iostream>
+
+#include "types.h"
 
 namespace piper { 
 	namespace hbm {
 
+		class IBase {
+		public:
+			virtual void convId( std::map<Id,Id>& map_id)=0;
+		};
+
 		template< typename Tdef>
-		class MeshComponent: public IBase, public IMeshComponent {
+		class MeshComponent: public IBase {
 		public:
 			// ------------- constructor --------------
 			MeshComponent(): m_id(0) {};

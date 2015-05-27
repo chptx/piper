@@ -148,7 +148,6 @@ namespace piper {
 
 			// ------------- interface --------------
 			void convId( std::map<Id,Id>& map_id);
-			virtual void add(FEModel* mesh) {};
 
 
 

@@ -19,9 +19,7 @@
 
 namespace piper {
 	namespace hbm {
-		class FEModel;
 
-		
 
 
 		// **********************************************************
@@ -45,7 +43,6 @@ namespace piper {
             }
 			// ------------- interface --------------
 			virtual void convId( std::map<Id,Id>& map_id);
-			virtual void add(FEModel* mesh);
 			// ------------- utlities --------------
 			HBM_EXPORT double& getCoordX();
 			HBM_EXPORT double& getCoordY();

@@ -12,7 +12,7 @@
 #	define HBM_EXPORT
 #endif
 
-#include "IMeshComponent.h"
+#include "MeshComponent.h"
 #include "Metadata.h"
 
 

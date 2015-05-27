@@ -42,10 +42,6 @@ namespace piper {
 			return m_type;
 		}
 
-		void FEJoint::add(FEModel* mesh) {
-			mesh->set( this);
-		}
-
 		void FEJoint::setJointFrameId( const Id& id ) {
 			m_def.clear();
 			m_def.insert( id);

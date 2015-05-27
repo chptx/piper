@@ -26,7 +26,7 @@
 #include "Frame.h"
 #include "FEJoint.h"
 #include "FEModelParameter.h"
-//#include "ParserRules.h"
+#include "Helper.h"
 
 
 namespace piper {

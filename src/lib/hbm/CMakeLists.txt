@@ -20,7 +20,6 @@ set(HEADER_FILES
     FEModel.inl
 	Group.h
 	Helper.h
-	IMeshComponent.h
 	MeshComponent.h
 	MeshComponentContainer.h
 	MeshComponentContainer.inl

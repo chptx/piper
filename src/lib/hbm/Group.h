@@ -15,7 +15,6 @@ namespace piper {
 	namespace hbm {
 
 		
-		class FEModel;
 		class Node;
 		class Element1D;
 		class Element2D;
@@ -60,16 +59,13 @@ namespace piper {
 		public:
 			GroupNode() {}
 			GroupNode( const Id id): Group<Node>( id) {}
-			// ------------- interface --------------
-			virtual void add(FEModel* mesh);
 		};
 
 		class GroupElements1D: public Group<Element1D>, public IdGenerator<GroupId> {
 		public:
 			GroupElements1D() {}
 			GroupElements1D( const Id& id): Group<Element1D>( id) {}
-			// ------------- interface --------------
-			virtual void add(FEModel* mesh);
+
 		};
 
 
@@ -77,8 +73,6 @@ namespace piper {
 		public:
 			GroupElements2D() {}
 			GroupElements2D( const Id& id): Group<Element2D>( id) {}
-			// ------------- interface --------------
-			virtual void add(FEModel* mesh);
 		};
 
 
@@ -87,8 +81,6 @@ namespace piper {
 		public:
 			GroupElements3D() {}
 			GroupElements3D( const Id& id): Group<Element3D>( id) {}
-			// ------------- interface --------------
-			virtual void add(FEModel* mesh);
 		};
 
 
@@ -102,9 +94,6 @@ namespace piper {
 			}
 			void serializeXml(tinyxml2::XMLElement* element) const; 
 			virtual void parseXml(tinyxml2::XMLElement* element);
-
-			// ------------- interface --------------
-			virtual void add(FEModel* mesh);
 		};
 
 

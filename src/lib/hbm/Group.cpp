@@ -8,19 +8,6 @@ using namespace std;
 namespace piper { 
 	namespace hbm {
 
-
-		void GroupElements3D::add(FEModel* mesh) {
-			mesh->set( this);
-		}
-
-		void GroupElements2D::add(FEModel* mesh) {
-			mesh->set( this);
-		}
-
-		void GroupElements1D::add(FEModel* mesh) {
-			mesh->set( this);
-		}
-
 		void GroupGroups::serializeXml(tinyxml2::XMLElement* element) const {
 			tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
 			xmlName->SetText(m_name.c_str());
@@ -40,14 +27,6 @@ namespace piper {
 			std::stringstream ids(element->FirstChildElement("Id")->GetText());
 			ids >> m_id;
 			m_name = element->FirstChildElement("name")->GetText();
-		}
-
-		void GroupGroups::add(FEModel* mesh) {
-			mesh->set( this);
-		}
-
-		void GroupNode::add(FEModel* mesh) {
-			mesh->set( this);
 		}
 
 	}
