@@ -176,7 +176,8 @@ Item {
                             text: "Update Model"
                             enabled: true
                             onClicked: {
-                                sofaScene.sendGUIEvent("","PiperExport","");
+                                sofaScene.sendGUIEvent("","exportFullModel","");
+                                sofaScene.sendGUIEvent("","exportEntities","");
                             }
                         }
                     }
