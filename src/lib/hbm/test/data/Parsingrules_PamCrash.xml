@@ -30,26 +30,26 @@
 				<name>'Entity_4_Auto' 'Entity_5_Auto'</name>
 			</keyword>
 		</entity>
-	</association>
 
-	<parameter name="Density">
-		<keyword kw="MATER">
-			<id>101</id>
-		</keyword>
-	</parameter>
 
-	<parameter name="ModuleG">
-		<keyword kw="MATER">
-			<id>101</id>
-		</keyword>
-	</parameter>
+		<parameter name="Density">
+			<keyword kw="MATER">
+				<id>101</id>
+			</keyword>
+		</parameter>
 	
-	<parameter name="Thickness">
-		<keyword kw="PART">
-			<id>7000000</id>
-		</keyword>
-	</parameter>		
-	
+		<parameter name="ModuleG">
+			<keyword kw="MATER">
+				<id>101</id>
+			</keyword>
+		</parameter>
+		
+		<parameter name="Thickness">
+			<keyword kw="PART">
+				<id>7000000</id>
+			</keyword>
+		</parameter>		
+	</association>	
 	
 	<rule keyword="PART">
 		<parseRule>	
