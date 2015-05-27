@@ -74,7 +74,7 @@ void TableParameterModel::construct( std::map<std::string, double> mapvalues) {
 		// change value for this name
 		for (auto itt = this->items.begin() ; itt != this->items.end() ; ++itt ) {
 			if ((*itt)->m_name == curnam) {
-				std::cout << curnam.toStdString() << " - " << it->second << std::endl;
+				//std::cout << curnam.toStdString() << " - " << it->second << std::endl;
 				(*itt)->m_scalefactor = it->second;
 			}
 		}
@@ -123,23 +123,19 @@ TableParameterModel* ScalingParameter::getModel(  )  {
 }
 
 void ScalingParameter::doScaling(){
-	//
-	//for (auto it = m_tablemodel->items.begin() ; it != m_tablemodel->items.end() ; ++it ) {
-	//	std::cout << (*it)->m_name.toStdString() << " - " << (*it)->m_scalefactor << std::endl;
-	//}
-
-
-
-
-
-
-
-   // m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
 	Context::log() << START << QStringLiteral("Apply Scaling values to parameters...") << lendl;
 
+
+	std::map<std::string, double> m_scalingvalues;
+	for (auto it = m_tablemodel->items.begin() ; it != m_tablemodel->items.end() ; ++it ) {
+		m_scalingvalues[(*it)->m_name.toStdString()] = (*it)->m_scalefactor;
+		//std::cout << (*it)->m_name.toStdString() << " - " << (*it)->m_scalefactor << std::endl;
+	}
+
 	HumanBodyModel& hbmref=Context::instance().model();
 	std::map<std::string, SId> listparam = hbmref.fem().getParameters().getListParameters();
+
 
 
 	out << START << " Apply Scaling values to parameters..." <<  lendl;
