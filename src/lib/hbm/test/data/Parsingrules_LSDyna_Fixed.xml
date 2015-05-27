@@ -103,13 +103,6 @@
 					</keyword>				
 				</setFrame>
 			</entity_slave>
-			<entity_slave name="Entity_5_Auto">
-				<setFrame type="global">
-					<keyword kw="*NODE">
-						<id>7020602</id>
-					</keyword>				
-				</setFrame>
-			</entity_slave>
 			<setDof>0 0 0 1 0 1</setDof>
 		</joint>			
 		<parameter name="Density">
