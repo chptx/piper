@@ -17,7 +17,7 @@
 
 namespace piper {
 	namespace hbm {
-		class IReader;
+
 		class FEModel;
 
 

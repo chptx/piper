@@ -1,7 +1,6 @@
 #include "FEModel.h"
 
-#include "IReader.h"
-#include "ReaderLSDyna.h"
+
 #include "ModelWriter.h"
 #include "ModelReader.h"
 #include "Metadata.h"

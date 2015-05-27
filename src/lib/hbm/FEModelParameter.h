@@ -41,7 +41,6 @@ namespace piper {
 			void parseXml(tinyxml2::XMLElement* element);
 			// ------------- interface --------------
 			virtual void convId( std::map<Id,Id>& map_id) {};
-			void read(IReader* reader, FEModel* mesh) {};
 			virtual void add(FEModel* mesh) {};
 		};
 

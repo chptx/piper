@@ -148,8 +148,6 @@ namespace piper {
 
 			// ------------- interface --------------
 			void convId( std::map<Id,Id>& map_id);
-			/*!< \todo: remove when dedicated reader will be removed*/
-			void read(IReader* reader, FEModel* mesh) {};
 			virtual void add(FEModel* mesh) {};
 
 

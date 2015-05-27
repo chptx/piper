@@ -19,7 +19,6 @@
 
 namespace piper {
 	namespace hbm {
-		class IReader;
 		class FEModel;
 
 		
@@ -44,12 +43,8 @@ namespace piper {
                 set(nc);
                 m_id = nid;
             }
-			//template<typename T>
-			//Node( const std::string key, const T id): IdGenerator< Node>( key, id) {m_id=count();};
 			// ------------- interface --------------
-			//virtual void print() const;
 			virtual void convId( std::map<Id,Id>& map_id);
-			void read(IReader* reader, FEModel* mesh);
 			virtual void add(FEModel* mesh);
 			// ------------- utlities --------------
 			HBM_EXPORT double& getCoordX();
@@ -59,8 +54,6 @@ namespace piper {
 			HBM_EXPORT const double& getCoordY() const;
 			HBM_EXPORT const double& getCoordZ() const;
 			HBM_EXPORT void setCoord(double& x, double& y, double& z);
-			//Nodecoord& getCoord() {return MeshComponent<Nodecoord>::get();};
-			//const Nodecoord& getCoord() const {return MeshComponent<Nodecoord>::get();};
 			void setCoord( const Nodecoord& def) {MeshComponent<Nodecoord>::set( def);};
 		};
 

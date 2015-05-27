@@ -23,7 +23,6 @@
 #include "NodeCoord.h"
 #include "Element.h"
 #include "Group.h"
-#include "IReader.h"
 #include "Frame.h"
 #include "FEJoint.h"
 #include "FEModelParameter.h"

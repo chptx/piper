@@ -16,14 +16,11 @@ set(HEADER_FILES
 	CardLSDyna.h
 	Contact.h
 	Element.h
-	Factory.h
-    Factory.inl
     FEModel.h
     FEModel.inl
 	Group.h
 	Helper.h
 	IMeshComponent.h
-	IReader.h
 	MeshComponent.h
 	MeshComponentContainer.h
 	MeshComponentContainer.inl
