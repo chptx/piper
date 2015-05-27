@@ -73,7 +73,6 @@ signals:
 private:
     QString m_info;
 
-	std::map<std::string, double> m_scalingvalues;
 	std::set<std::string> m_listparamnames;
 	TableParameterModel* m_tablemodel;
 

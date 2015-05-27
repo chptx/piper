@@ -82,28 +82,29 @@ Item {
 		Layout.minimumHeight: 100
 		anchors.fill: parent
 	    orientation: Qt.Vertical
-				TableView {
-					id: listparamnames
-					Layout.fillHeight: true
-					Layout.minimumWidth: 30
-					selectionMode:SelectionMode.SingleSelection
-					model: myScalingParameter.getModel()
-					itemDelegate: editableDelegate
-					TableViewColumn {
-						id: nameColumn
-					    role: "NameRole"
-					    title: "Parameter Name"
-						movable: false
-						resizable: true
-					} // TableViewColumn
-					TableViewColumn {
-						id: valueColumn
-						role: "ValueRole"
-						title: "Scaling Factor"
-						movable: false
-						resizable: false
-					} // TableViewColumn
-				} // TableView
+		TableView {
+			id: listparamnames
+			Layout.minimumHeight: 100
+			Layout.fillWidth: true
+			height: 150
+			selectionMode:SelectionMode.SingleSelection
+			model: myScalingParameter.getModel()
+			itemDelegate: editableDelegate
+			TableViewColumn {
+				id: nameColumn
+			    role: "NameRole"
+			    title: "Parameter Name"
+				movable: false
+				resizable: true
+			} // TableViewColumn
+			TableViewColumn {
+				id: valueColumn
+				role: "ValueRole"
+				title: "Scaling Factor"
+				movable: false
+				resizable: false
+			} // TableViewColumn
+		} // TableView
 	
 
 
@@ -112,7 +113,7 @@ Item {
 		    textFormat: TextEdit.RichText
 		    readOnly: true
 		    text:myScalingParameter.info
-			height: 100
+			height: 250
 			Layout.minimumHeight: 100
 			Layout.fillWidth: true
 		    Button {
