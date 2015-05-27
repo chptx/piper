@@ -22,23 +22,8 @@ namespace piper {
 		//    return new FEmodel();
 		//}
 
-		void FEModel::init() {
-			//Register();	
-			//// register factorycard
-			//FactoryCard::Register(CARD_ENUM::CARD_INC, new CardNoOpt) ;
-			//FactoryCard::Register(CARD_ENUM::CARD_NODE, new CardNoOpt) ;
-			//FactoryCard::Register(CARD_ENUM::CARD_END, new CardNoOpt) ;
-			//FactoryCard::Register(CARD_ENUM::CARD_ELEM3D, new CardNoOpt) ;
-			//FactoryCard::Register(CARD_ENUM::CARD_ELEM2D, new CardSingleOpt) ;
-			//FactoryCard::Register(CARD_ENUM::CARD_ELEM1D, new CardNoOpt) ;
-			//FactoryCard::Register(CARD_ENUM::CARD_GROUPNODES, new CardGroupNode) ;
-			//FactoryCard::Register(CARD_ENUM::CARD_GROUPEL3D, new CardNoOpt) ;
-			//FactoryCard::Register(CARD_ENUM::CARD_GROUPEL2D, new CardNoOpt) ;
-			//FactoryCard::Register(CARD_ENUM::CARD_GROUPEL1D, new CardNoOpt) ;
-		}
 
 		FEModel::~FEModel() {
-			//FactoryCard::clear( );
 			clear();
 		}
 
@@ -127,15 +112,6 @@ namespace piper {
 			// 
 		}
 
-		void FEModel::readMesh(FE_FORMAT format, const string filename, bool whole) {
-			// read a FE model file, only LSDyna for  now
-			// whole == true: read all card related to piper process
-			// whole == false: read only node, element and part card for an evnirronement model
-			IReader* reader = FactoryReader::CreateInstance(format);
-			FileParts filenameparts=fileparts(filename);
-			reader->readMesh(this, filenameparts, whole);
-			delete reader;
-		}
 
 		void FEModel::parseMesh( Metadata& metadata) {
 			// parse the mesh with rules

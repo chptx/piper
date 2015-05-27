@@ -20,14 +20,6 @@ namespace piper {
 		class IReader;
 		class FEModel;
 
-		class IMeshComponentIO {
-		public:		
-			template< class Reader, class component>
-			void read(IReader* reader, FEModel* mesh); // for mesh reader
-			// for mesh writer
-			// for mesh updater		
-			virtual ~IMeshComponentIO() {}
-		};
 
 		class IBase {
 		public:
@@ -44,11 +36,7 @@ namespace piper {
 
 
 
-		class IMeshComponentContainer {
-		public:				
-			//virtual void printInfo() const=0;
-			virtual ~IMeshComponentContainer() {};
-		};
+
 	}
 }
 

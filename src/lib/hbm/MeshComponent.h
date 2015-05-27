@@ -19,22 +19,13 @@ namespace piper {
 	namespace hbm {
 
 		template< typename Tdef>
-		class MeshComponent: public IBase, public IMeshComponent, public IMeshComponentIO {
+		class MeshComponent: public IBase, public IMeshComponent {
 		public:
 			// ------------- constructor --------------
 			MeshComponent(): m_id(0) {};
 			explicit MeshComponent(const Id id): m_id(id) {};
 			// ------------- interface --------------
-			//virtual void print() const;
 			virtual void convId( std::map<Id,Id>& map_id) {};
-			//TOFIX: determine defaut behavior here but problem on cyclic inclusion with template implementation in inl file of h
-			//virtual void set(Mesh* mesh) {
-			//	mesh->set( *this);
-			//}; 
-			//virtual void read(IReader* reader, Mesh* mesh) {
-			//	reader->read(this);
-			//	this->set( mesh);
-			//}; //TOFIX: determine defaut behavior here
 			// ------------- uitilities Id --------------
 			const Id& getId() const {return m_id;};
 			Id& getId() {return m_id;};

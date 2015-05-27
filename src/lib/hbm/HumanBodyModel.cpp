@@ -4,10 +4,7 @@ namespace hbm {
 
 HumanBodyModel::HumanBodyModel() {}
 
-HumanBodyModel::HumanBodyModel(FE_FORMAT sourceFormat, std::string const& sourceModelFile)
-{
-    setSource(sourceFormat, sourceModelFile);
-}
+
 
 HumanBodyModel::HumanBodyModel(std::string const& rulesFile, std::string const& sourceModelFile)
 {
@@ -30,12 +27,7 @@ bool HumanBodyModel::empty()
     return m_metadata.sourceFormat() == FE_FORMAT::UNDEFINED;
 }
 
-void HumanBodyModel::setSource(FE_FORMAT sourceFormat, std::string const& sourceModelFile)
-{
-    clear();
-    m_metadata.setSource(sourceFormat, sourceModelFile);
-    m_fem.readMesh( m_metadata.sourceFormat(), m_metadata.sourcePath(), true);
-}
+
 
 void HumanBodyModel::setSource(std::string const& rulesFile, std::string const& sourceModelFile)
 {

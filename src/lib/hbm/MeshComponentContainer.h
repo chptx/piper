@@ -12,7 +12,7 @@ namespace piper {
 	namespace hbm {
 
 		template< typename Tcomponent>
-		class MeshComponentContainer: public IMeshComponentContainer, public IBase  {
+		class MeshComponentContainer: public IBase  {
 
 
 			typedef typename std::map   < Id        , Tcomponent*> Map_container;

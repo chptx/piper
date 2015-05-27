@@ -23,7 +23,6 @@ set(HEADER_FILES
 	Group.h
 	Helper.h
 	IMeshComponent.h
-	InitRegistration.h
 	IReader.h
 	MeshComponent.h
 	MeshComponentContainer.h
@@ -32,7 +31,6 @@ set(HEADER_FILES
 	MeshDefState.h
 	Node.h
 	NodeCoord.h
-	ReaderLSDyna.h
 	ModelWriter.h
 	ModelReader.h
     xmlTools.h
@@ -59,10 +57,8 @@ set(SOURCE_FILES
 	Group.cpp
 	Helper.cpp
 	IMeshComponent.h
-	InitRegistration.cpp
 	MeshDefState.cpp
 	Node.cpp
-	ReaderLSDyna.cpp
 	ModelWriter.cpp
 	ModelReader.cpp
     xmlTools.cpp
