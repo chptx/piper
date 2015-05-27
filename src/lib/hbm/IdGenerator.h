@@ -32,6 +32,12 @@ namespace piper {
 					return id<other.id;
 				return idstr.compare(other.idstr)<0;
 			}
+			const bool operator ==(const IdVendor& other) const {
+				return ((idstr==other.idstr) && (id==other.id));
+			}
+			const bool operator !=(const IdVendor& other) const {
+				return (!(*this==other));
+			}
 			int m_id() const {return id;};
 			std::string m_idstr() const {return idstr;};
 		protected:
@@ -60,6 +66,12 @@ namespace piper {
 				if (k.compare(other.k)==0)
 					return id < other.id;
 				return k.compare(other.k)<0;
+			}
+			const bool operator ==(const IdFormat& other) const {
+				return ((k==other.k) && (id == other.id));
+			}
+			const bool operator !=(const IdFormat& other) const {
+				return (!(*this==other));
 			}
 			std::string m_k() const {return k;};
 			const IdVendor& m_id() const {return id;};

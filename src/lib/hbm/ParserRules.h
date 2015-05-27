@@ -949,21 +949,18 @@ namespace piper {
 			class AssociationJoint: public Association {
 			public:
 
-				AssociationJoint(): hasKJointid(false), hasFrameid(false), hasCenterid(false), hasDof(false) {}
+				AssociationJoint() {}
 				virtual void parseXml( tinyxml2::XMLElement* element);
 				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
 
 			protected:
 				std::string entityA;
 				std::string entityB;
-				bool hasKJointid;
-				bool hasFrameid;
-				bool hasCenterid;
-				bool hasDof;
+				IdFormat idFrameA;
+				IdFormat idFrameB;
+				std::string typeFrameA;
+				std::string typeFrameB;
 				std::vector<bool> dof;
-				std::vector<IdFormat> idf_KJoint;
-				std::vector<IdFormat> idf_Frame;
-				std::vector<IdFormat> idf_Center;
 			};
 
 			std::vector<IdFormat> keywordParseXml( tinyxml2::XMLElement* element);

@@ -17,18 +17,18 @@ protected:
 TEST(read, HumanBodyModel_test) {
 	HumanBodyModel hbm;
 	hbm.read("data/model_01.xml");
-	EXPECT_EQ(37, hbm.fem().getNbNode());
+	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 }
 TEST(doubleread, HumanBodyModel_test) {
 	HumanBodyModel hbm;
 	hbm.read("data/model_01.xml");
-	EXPECT_EQ(37, hbm.fem().getNbNode());
+	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 	EXPECT_EQ(2, hbm.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 	hbm.read("data/model_01.xml");
-	EXPECT_EQ(37, hbm.fem().getNbNode());
+	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 	EXPECT_EQ(2, hbm.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm.metadata().joints().size());
@@ -37,7 +37,7 @@ TEST(doubleread, HumanBodyModel_test) {
 TEST(setSource, HumanBodyModel_test) {
 	HumanBodyModel hbm;
 	hbm.setSource("data/Parsingrules_LSDyna_Fixed.xml", "data/model_01.dyn");
-	EXPECT_EQ(37, hbm.fem().getNbNode());
+	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 	EXPECT_EQ(2, hbm.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm.metadata().joints().size());
@@ -47,7 +47,7 @@ TEST(new_model_parse, HumanBodyModel_test) {
 	std::string sourceModelFile="data/model_01.dyn";
 	std::string ruleFile="data/Parsingrules_LSDyna_Fixed.xml";
 	HumanBodyModel hbm(ruleFile, sourceModelFile);
-	EXPECT_EQ(37, hbm.fem().getNbNode());
+	EXPECT_EQ(36, hbm.fem().getNbNode());
 	// entities
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").groupElement1D.size());
@@ -85,7 +85,7 @@ TEST(write, HumanBodyModel_test) {
 	hbm01.clear();
 
 	HumanBodyModel hbm02(tmp.string());
-	EXPECT_EQ(37, hbm02.fem().getNbNode());
+	EXPECT_EQ(36, hbm02.fem().getNbNode());
 	EXPECT_EQ(4, hbm02.metadata().entities().size());
 	EXPECT_EQ(2, hbm02.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm02.metadata().joints().size());

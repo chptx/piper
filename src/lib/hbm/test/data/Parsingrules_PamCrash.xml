@@ -17,7 +17,6 @@
 		<componentGElement2D>GROUP</componentGElement2D>
 		<componentGElement3D>GROUP</componentGElement3D>
 		<componentGGroup>GROUP</componentGGroup>
-		<componentJoint>KJOIN</componentJoint>
 		<componentFrame>FRAME</componentFrame>
 		<componentModelParameter>MATER PART</componentModelParameter>
 		<elementOrdering>

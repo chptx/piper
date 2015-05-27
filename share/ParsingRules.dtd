@@ -56,8 +56,17 @@
 		  role					(source|target)	#REQUIRED
 >
 
-<!ELEMENT joint					(entity_1,entity_2,jointDefinition)>
+<!ELEMENT joint					(entity_master,entity_slave,setDof)>
 <!ATTLIST joint
+		  name					CDATA			#REQUIRED
+>
+<!ELEMENT setDof				(#PCDATA)>
+<!ELEMENT entity_master			(setFrame)>
+<!ATTLIST entity_master
+		  name					CDATA			#REQUIRED
+>
+<!ELEMENT entity_slave			(setFrame)>
+<!ATTLIST entity_slave
 		  name					CDATA			#REQUIRED
 >
 
@@ -66,18 +75,13 @@
 		  kw					CDATA			#REQUIRED
 >
 
-<!ELEMENT jointDefinition		(setKJoint?,(setCenter|setFrame)?,setDof?)>
-<!ELEMENT setKJoint				(keyword)>
 <!ELEMENT setFrame				(keyword|variable)>
-<!ELEMENT setCenter				(keyword|variable)>
-<!ELEMENT setDof				(#PCDATA)>
-
+<!ATTLIST setFrame
+		  type					CDATA			"local"
+>
 
 <!ELEMENT id					(#PCDATA)>
 <!ELEMENT name					(#PCDATA)>
-
-<!ELEMENT entity_1					(#PCDATA)>
-<!ELEMENT entity_2					(#PCDATA)>
 
 <!-- ************************************* -->
 <!-- PARAMETER -->
@@ -150,6 +154,7 @@
 <!ELEMENT objectJoint 			(setId,setType,((setCenter,setAxis?)|(setFrame)),setDof?)>
 <!ELEMENT setType 				(#PCDATA|variable)*>
 <!ELEMENT setAxis 				(variable)>
+<!ELEMENT setCenter				(keyword|variable)>
 
 <!-- ObjectManipulator -->
 <!ENTITY % ObjectManipulator '(objectModelFile|objectNode|objectElement1D|objectElement2D|objectElement3D|objectGroup|objectFrame|objectParameter|objectJoint)*'>
