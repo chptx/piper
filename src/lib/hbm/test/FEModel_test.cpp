@@ -183,15 +183,16 @@ protected:
 		EXPECT_EQ(nbgn+nbg1d+nbg2d+nbg3d+nbgg, vid.size());
 		EXPECT_EQ(0, vid[0]);
 		//
-		if ((TestWithParam<const char*>::GetParam()=="LSDyna_separator") | (TestWithParam<const char*>::GetParam()=="LSDyna_fixed")) {
-			EXPECT_EQ(8, femodel.get<GroupNode>( GroupNode::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1999990)))->size());
-			EXPECT_EQ(10, femodel.get<GroupNode>( GroupNode::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1)))->size());
-			EXPECT_EQ(1, femodel.get<GroupElements1D>( GroupElements1D::getIdfromIdFormat( IdFormat("*SET_BEAM_TITLE",10)))->size());
-			EXPECT_EQ(2, femodel.get<GroupElements2D>( GroupElements2D::getIdfromIdFormat( IdFormat("*SET_SHELL_LIST_TITLE",11)))->size());
-			EXPECT_EQ(1, femodel.get<GroupElements3D>( GroupElements3D::getIdfromIdFormat( IdFormat("*SET_SOLID_TITLE",1)))->size());
-			EXPECT_EQ(3, femodel.get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size());
+		if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) || 
+			(strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0)) {
+				EXPECT_EQ(8, femodel.get<GroupNode>( GroupNode::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1999990)))->size());
+				EXPECT_EQ(10, femodel.get<GroupNode>( GroupNode::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1)))->size());
+				EXPECT_EQ(1, femodel.get<GroupElements1D>( GroupElements1D::getIdfromIdFormat( IdFormat("*SET_BEAM_TITLE",10)))->size());
+				EXPECT_EQ(2, femodel.get<GroupElements2D>( GroupElements2D::getIdfromIdFormat( IdFormat("*SET_SHELL_LIST_TITLE",11)))->size());
+				EXPECT_EQ(1, femodel.get<GroupElements3D>( GroupElements3D::getIdfromIdFormat( IdFormat("*SET_SOLID_TITLE",1)))->size());
+				EXPECT_EQ(3, femodel.get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size());
 		}
-		else if(TestWithParam<const char*>::GetParam()=="pamcrash") {
+		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 			EXPECT_EQ(1, femodel.get<GroupElements3D>( femodel.getGroupElements3D().listId()[0])->size());
 			EXPECT_EQ(2, femodel.get<GroupElements3D>( femodel.getGroupElements3D().listId()[1])->size());
 			EXPECT_EQ(4, femodel.get<GroupElements2D>( femodel.getGroupElements2D().listId()[0])->size());
@@ -246,20 +247,21 @@ protected:
 		EXPECT_EQ(0, femodel.getJoints().listId()[0]);
 		EXPECT_TRUE( FEModelParameter::checkMapSize());
 		EXPECT_EQ(femodel.getNbJoints(), FEModelParameter::getMapSize());
-		if ((TestWithParam<const char*>::GetParam()=="LSDyna_separator") | (TestWithParam<const char*>::GetParam()=="LSDyna_fixed")) {
-			EXPECT_EQ(3,femodel.getNbJoints());
-			EXPECT_EQ(JointType::SPHERICAL, femodel.get<FEJoint>(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001)))->getJointType());
-			std::array<bool,6> dof1=femodel.get<FEJoint>(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001)))->getDoF();
-			std::array<bool,6> dof1_check={false,false,false,true,true,true};
-			for (int n=0; n<6; n++) {
-				EXPECT_TRUE(dof1.at(n)==dof1_check.at(n));
-			}
-			EXPECT_EQ(JointType::REVOLUTE, femodel.get<FEJoint>(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030)))->getJointType());
-			std::array<bool,6> dof2=femodel.get<FEJoint>(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030)))->getDoF();
-			std::array<bool,6> dof2_check={false,false,false,true,false,false};
-			for (int n=0; n<6; n++) {
-				EXPECT_TRUE(dof2.at(n)==dof2_check.at(n));
-			}
+		if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) || 
+			(strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0)) {
+				EXPECT_EQ(3,femodel.getNbJoints());
+				EXPECT_EQ(JointType::SPHERICAL, femodel.get<FEJoint>(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001)))->getJointType());
+				std::array<bool,6> dof1=femodel.get<FEJoint>(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001)))->getDoF();
+				std::array<bool,6> dof1_check={false,false,false,true,true,true};
+				for (int n=0; n<6; n++) {
+					EXPECT_TRUE(dof1.at(n)==dof1_check.at(n));
+				}
+				EXPECT_EQ(JointType::REVOLUTE, femodel.get<FEJoint>(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030)))->getJointType());
+				std::array<bool,6> dof2=femodel.get<FEJoint>(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030)))->getDoF();
+				std::array<bool,6> dof2_check={false,false,false,true,false,false};
+				for (int n=0; n<6; n++) {
+					EXPECT_TRUE(dof2.at(n)==dof2_check.at(n));
+				}
 		}
 		else if(TestWithParam<const char*>::GetParam()=="pamcrash") {
 			EXPECT_EQ(2,femodel.getNbJoints());
@@ -337,13 +339,13 @@ TEST_P(FEModel_test, updatemodel)
 		newValue2.push_back( 20.0);
 		femodel.get<FEModelParameter>( id)->setValue("Density",newValue1);
 		femodel.get<FEModelParameter>( id)->setValue("YoungModulus",newValue2);
-		//modify parameter for shell thickness
-		Id idThick= FEModelParameter::getIdfromIdFormat( IdFormat(IdFormat("*ELEMENT_SHELL_THICKNESS",7000410))) ;
-		newValueThick.push_back( 10.0);
-		newValueThick.push_back( 11.0);
-		newValueThick.push_back( 12.0);
-		newValueThick.push_back( 13.5);
-		femodel.get<FEModelParameter>( idThick)->setValue("Thickness",newValueThick);
+		////modify parameter for shell thickness
+		//Id idThick= FEModelParameter::getIdfromIdFormat( IdFormat(IdFormat("*ELEMENT_SHELL_THICKNESS",7000410))) ;
+		//newValueThick.push_back( 10.0);
+		//newValueThick.push_back( 11.0);
+		//newValueThick.push_back( 12.0);
+		//newValueThick.push_back( 13.5);
+		//femodel.get<FEModelParameter>( idThick)->setValue("Thickness",newValueThick);
 	}
 	else if(TestWithParam<const char*>::GetParam()=="pamcrash") {
 		//modify parameter for material keyword
