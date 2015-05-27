@@ -226,15 +226,19 @@ protected:
 		EXPECT_EQ(femodel.getNbParameters(), FEModelParameter::getMapSize());
 		if ((TestWithParam<const char*>::GetParam()=="LSDyna_separator") | (TestWithParam<const char*>::GetParam()=="LSDyna_fixed")) {
 			EXPECT_EQ(6, femodel.getNbParameters());
+				EXPECT_EQ(0, femodel.getParameters().listId()[0]);
+				EXPECT_EQ(6, femodel.getNbParameters());
 			std::vector<double> values=femodel.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)))->get("Density");
 			EXPECT_EQ(1.1e-006, values[0] );
-			std::vector<double> valuesThick=femodel.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*ELEMENT_SHELL_THICKNESS",7000410)))->get("Thickness");
-			EXPECT_EQ(0.674551, valuesThick[0] );
-			EXPECT_EQ(0.801332, valuesThick[1] );
-			EXPECT_EQ(0.716657, valuesThick[2] );
-			EXPECT_EQ(0.701641, valuesThick[3] );
+				std::vector<double> valuesThick=femodel.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*ELEMENT_SHELL_THICKNESS",7000410)))->get("Thickness");
+				EXPECT_EQ(0.674551, valuesThick[0] );
+				EXPECT_EQ(0.801332, valuesThick[1] );
+				EXPECT_EQ(0.716657, valuesThick[2] );
+				EXPECT_EQ(0.701641, valuesThick[3] );
 		}
 		else if(TestWithParam<const char*>::GetParam()=="pamcrash") {
+		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
+			EXPECT_EQ(0, femodel.getParameters().listId()[0]);
 			EXPECT_EQ(2, femodel.getNbParameters());
 			std::vector<double> values=femodel.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("MATER",101)))->get("Density");
 			EXPECT_EQ(7.85e-006, values[0] );
@@ -263,7 +267,7 @@ protected:
 					EXPECT_TRUE(dof2.at(n)==dof2_check.at(n));
 				}
 		}
-		else if(TestWithParam<const char*>::GetParam()=="pamcrash") {
+		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 			EXPECT_EQ(2,femodel.getNbJoints());
 			EXPECT_EQ(JointType::SPHERICAL, femodel.get<FEJoint>(  FEJoint::getIdfromIdFormat( IdFormat("KJOIN",5200001)))->getJointType());
 			std::array<bool,6> dof1=femodel.get<FEJoint>(  FEJoint::getIdfromIdFormat( IdFormat("KJOIN",5200001)))->getDoF();
@@ -339,13 +343,13 @@ TEST_P(FEModel_test, updatemodel)
 		newValue2.push_back( 20.0);
 		femodel.get<FEModelParameter>( id)->setValue("Density",newValue1);
 		femodel.get<FEModelParameter>( id)->setValue("YoungModulus",newValue2);
-		////modify parameter for shell thickness
-		//Id idThick= FEModelParameter::getIdfromIdFormat( IdFormat(IdFormat("*ELEMENT_SHELL_THICKNESS",7000410))) ;
-		//newValueThick.push_back( 10.0);
-		//newValueThick.push_back( 11.0);
-		//newValueThick.push_back( 12.0);
-		//newValueThick.push_back( 13.5);
-		//femodel.get<FEModelParameter>( idThick)->setValue("Thickness",newValueThick);
+		//modify parameter for shell thickness
+		Id idThick= FEModelParameter::getIdfromIdFormat( IdFormat(IdFormat("*ELEMENT_SHELL_THICKNESS",7000410))) ;
+		newValueThick.push_back( 10.0);
+		newValueThick.push_back( 11.0);
+		newValueThick.push_back( 12.0);
+		newValueThick.push_back( 13.5);
+		femodel.get<FEModelParameter>( idThick)->setValue("Thickness",newValueThick);
 	}
 	else if(TestWithParam<const char*>::GetParam()=="pamcrash") {
 		//modify parameter for material keyword

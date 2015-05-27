@@ -1282,10 +1282,9 @@ namespace piper {
 					}
 					p->parametercontext[paramname] = vidf;
 				}
-				else {
-					set<string> entityname;
-					parseNames(entityname, element->FirstChildElement("entityass"));	
-					p->parameterentity[paramname] = entityname;
+				else { //an empty element mean we keep all occurence for this parameter
+					vector<IdFormat> vidf;
+					p->parametercontext[paramname] = vidf;
 				}
 			}
 
@@ -2061,10 +2060,12 @@ namespace piper {
 					for (set<string>::const_iterator itt=paramnames.begin(); itt!=paramnames.end(); ++itt) {
 						string curname=*itt;
 						// check if this param is required for this id
-						if (parameterRequired.find( curname) != parameterRequired.end()) {
-							if ( std::find(parameterRequired[curname].begin(), parameterRequired[curname].end(), curid) ==  parameterRequired[curname].end()) {
-								// we delete this parameter for this id
-								paramcur->deleteParam( curname);
+						if (parameterRequired.find( curname) == parameterRequired.end())
+							paramcur->deleteParam( curname);
+						else {
+							if ((parameterRequired[curname].size() != 0) && 
+								( std::find(parameterRequired[curname].begin(), parameterRequired[curname].end(), curid) ==  parameterRequired[curname].end())) {
+									paramcur->deleteParam( curname);
 							}
 						}
 					}
