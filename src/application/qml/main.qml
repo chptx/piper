@@ -282,7 +282,6 @@ ApplicationWindow {
                 moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml")
             }
         }
-		 Action {
     }
 
     menuBar: MenuBar {
@@ -385,7 +384,7 @@ ApplicationWindow {
 	                        	action: scalingParameterAction
 					}
 						Button {
-			id: sofaPositioningButton
+							id: sofaPositioningButton
                             Layout.fillWidth: true
                             action: sofaPositioningAction
                         }
