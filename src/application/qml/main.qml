@@ -297,6 +297,7 @@ ApplicationWindow {
         }
         Menu {
             id: menuKriging
+            enabled: !context.isBusy
             title: qsTr("Kriging")
             MenuItem { action: loadCtrlPtSrcAction }
             MenuItem { action: loadCtrlPtDestAction }
