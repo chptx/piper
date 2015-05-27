@@ -36,7 +36,7 @@ def createSceneAndController(rootNode):
     scene = Anatomy.sml.ScenePrepare(rootNode, model, tmpDir)
 
     scene.param.voxelSize=7E-3
-    scene.param.nodeDensity = 400
+    scene.param.nodeDensity = 600
     scene.param.GPDensity = 1
     scene.param.GPType = "332"
 
@@ -47,10 +47,6 @@ def createSceneAndController(rootNode):
     scene.param.showAffineScale=0.02
 
     scene.createScene()
-    
-#    for bi in scene.BIs.values():
-#        bi.node.createObject("MeshTopology", name="topology", src="@meshLoader_"+bi.name)
-#        bi.node.createObject("MeshExporter", name="vtkExport", format="tetgen", filename=os.path.join(tmpDir,bi.name), exportAtBegin=True )
 
     return rootNode
     
