@@ -14,6 +14,8 @@
 #include "common/message.h"
 #include "common/XMLValidationProcess.h"
 
+#include "hbm/IdGenerator.h"
+
 #include <fstream>
 
 namespace piper {
@@ -216,16 +218,19 @@ void ScalingParameter::loadScaling( QUrl filename) {
 }
 
 void ScalingParameter::applyscaling( HumanBodyModel& hbm, std::string& name, SId& sid, double scalefactor) {
+    QTextStream out(&m_info, QIODevice::WriteOnly);
+
 	for (auto it=sid.begin(); it!=sid.end(); ++it) {
-		std::cout << name << " - " << *it << std::endl;
+		piper::hbm::IdFormat idf = FEModelParameter::getIdFormat( *it);
+
+		out << INFO << "Apply Scalinf factor for " << QString::fromStdString( name) << ": " 
+			<< QString::fromStdString( idf.m_k()) ;
+		if (idf.m_id().m_id() != -1)
+			out << " - " << idf.m_id().m_id();
+		if (idf.m_id().m_idstr() != "none")
+			out << " - " << QString::fromStdString( idf.m_id().m_idstr());
+		out << lendl;
 		FEModelParameter* curparam = hbm.fem().get<FEModelParameter>( *it);
-		std::set<std::string> listnames = curparam->getListParameterNames();
-		for (auto it=listnames.begin(); it!=listnames.end(); ++it) {
-			std::cout << *it << " - " ;
-		}
-		std::cout << std::endl;
-
-
 
 		std::vector<double> curvalues = curparam->get( name);
 		for (std::vector<double>::iterator itv=curvalues.begin(); itv!=curvalues.end(); ++itv) {
