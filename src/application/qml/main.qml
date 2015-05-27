@@ -414,6 +414,7 @@ ApplicationWindow {
 //                asynchronous: false
                 Layout.fillHeight: true
                 Layout.fillWidth: true
+				Layout.minimumHeight: 100
                 enabled: !context.isBusy
             }
             TextArea {

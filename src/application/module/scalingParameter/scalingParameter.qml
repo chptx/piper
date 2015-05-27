@@ -120,9 +120,9 @@ Item {
 		    Button {
 			   id: loadbutton
 		       anchors.top: parent.top
-		       anchors.topMargin: margin
+		       anchors.topMargin: 30
 		       anchors.right: parent.right
-		       anchors.rightMargin: margin
+		       anchors.rightMargin: 30
 		       action: loadScalingParameter
 		    } // Button
 		    Button {
