@@ -336,22 +336,23 @@ TEST_P(FEModel_test, updatemodel)
 	std::vector<double> newValue1;
 	std::vector<double> newValue2;
 	std::vector<double> newValueThick;
-	if ((TestWithParam<const char*>::GetParam()=="LSDyna_separator") | (TestWithParam<const char*>::GetParam()=="LSDyna_fixed")) {
-		//modify parameter for material keyword
-		Id id= FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)) ;
-		newValue1.push_back( 10.0);
-		newValue2.push_back( 20.0);
-		femodel.get<FEModelParameter>( id)->setValue("Density",newValue1);
-		femodel.get<FEModelParameter>( id)->setValue("YoungModulus",newValue2);
-		//modify parameter for shell thickness
-		Id idThick= FEModelParameter::getIdfromIdFormat( IdFormat(IdFormat("*ELEMENT_SHELL_THICKNESS",7000410))) ;
-		newValueThick.push_back( 10.0);
-		newValueThick.push_back( 11.0);
-		newValueThick.push_back( 12.0);
-		newValueThick.push_back( 13.5);
-		femodel.get<FEModelParameter>( idThick)->setValue("Thickness",newValueThick);
+	if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) || 
+		(strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0)) {
+			//modify parameter for material keyword
+			Id id= FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)) ;
+			newValue1.push_back( 10.0);
+			newValue2.push_back( 20.0);
+			femodel.get<FEModelParameter>( id)->setValue("Density",newValue1);
+			femodel.get<FEModelParameter>( id)->setValue("YoungModulus",newValue2);
+			//modify parameter for shell thickness
+			Id idThick= FEModelParameter::getIdfromIdFormat( IdFormat(IdFormat("*ELEMENT_SHELL_THICKNESS",7000410))) ;
+			newValueThick.push_back( 10.0);
+			newValueThick.push_back( 11.0);
+			newValueThick.push_back( 12.0);
+			newValueThick.push_back( 13.5);
+			femodel.get<FEModelParameter>( idThick)->setValue("Thickness",newValueThick);
 	}
-	else if(TestWithParam<const char*>::GetParam()=="pamcrash") {
+	else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 		//modify parameter for material keyword
 		Id id= FEModelParameter::getIdfromIdFormat( IdFormat("MATER",101)) ;
 		std::vector<double> tmpp=femodel.get<FEModelParameter>( id)->get("ModuleG");
@@ -385,15 +386,16 @@ TEST_P(FEModel_test, updatemodel)
 	EXPECT_GE(1e-6,std::abs(mcheck.get<Node>( idcheck)->getCoordZ() - 30.0));
 
 	//check new value parameter
-	if ((TestWithParam<const char*>::GetParam()=="LSDyna_separator") | (TestWithParam<const char*>::GetParam()=="LSDyna_fixed")) {
-		Id idcheck= FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)) ;
-		EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("Density")[0] - newValue1[0]));
-		EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("YoungModulus")[0] - newValue2[0]));
-		Id idThickcheck= FEModelParameter::getIdfromIdFormat( IdFormat(IdFormat("*ELEMENT_SHELL_THICKNESS",7000410))) ;
-		std::vector<double> checkvaluethick=mcheck.get<FEModelParameter>( idThickcheck)->get("Thickness");
-		EXPECT_TRUE(VectorMatch(newValueThick, checkvaluethick));
+	if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) || 
+		(strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0)) {
+			Id idcheck= FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)) ;
+			EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("Density")[0] - newValue1[0]));
+			EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("YoungModulus")[0] - newValue2[0]));
+			Id idThickcheck= FEModelParameter::getIdfromIdFormat( IdFormat(IdFormat("*ELEMENT_SHELL_THICKNESS",7000410))) ;
+			std::vector<double> checkvaluethick=mcheck.get<FEModelParameter>( idThickcheck)->get("Thickness");
+			EXPECT_TRUE(VectorMatch(newValueThick, checkvaluethick));
 	}
-	else if(TestWithParam<const char*>::GetParam()=="pamcrash") {
+	else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 		Id idcheck= FEModelParameter::getIdfromIdFormat( IdFormat("MATER",101)) ;
 		std::vector<double> tmp=mcheck.get<FEModelParameter>( idcheck)->get("ModuleG");
 		EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( idcheck)->get("Density")[0] - newValue1[0]));

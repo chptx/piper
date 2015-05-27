@@ -1314,11 +1314,14 @@ namespace piper {
 								if (*itbool) { 
 									if (p->curupdatecontext.map_count_var[count].find(p->curobjmethod.method_input[0])!= 
 										p->curupdatecontext.map_count_var[count].end()) {
-											stringstream ss;
-											vector<double> paramvalue=p->femodel->get<FEModelParameter>(  *itvid)->get( paramname);
-											//
-											updateValueCoord( *itstr, ss, paramvalue, pp);
-											*itstr= std::string(ss.str());
+											set<string> listparam = p->femodel->get<FEModelParameter>(  *itvid)->getListParameterNames();
+											if (listparam.find( paramname) != listparam.end()) {
+												stringstream ss;
+												vector<double> paramvalue=p->femodel->get<FEModelParameter>(  *itvid)->get( paramname);
+												//
+												updateValueCoord( *itstr, ss, paramvalue, pp);
+												*itstr= std::string(ss.str());
+											}
 											//
 											++itvid;
 											++itstr;
