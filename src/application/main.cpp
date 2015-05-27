@@ -17,6 +17,7 @@
 
 #include <module/check/Check.h>
 #include <module/kriging/Kriging.h>
+#include <module/scalingParameter/ScalingParameter.h>
 #include <module/sofaDisplay/SofaDisplay.h>
 #include "pathHelper.h"
 
@@ -96,6 +97,7 @@ int main(int argc, char *argv[])
         // register modules
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
         qmlRegisterType<piper::SofaDisplay>("piper.SofaDisplay",1,0,"SofaDisplay");
+        qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
         engine.rootContext()->setContextProperty("context", &Context::instance());
 
         Context::log() << INFO << QStringLiteral("Piper application started") << lendl;

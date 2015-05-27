@@ -20,6 +20,7 @@ set(HEADER_FILES
     module/check/Check.h
     module/sofaDisplay/SofaDisplay.h
 	module/kriging/Kriging.h
+	module/scalingParameter/ScalingParameter.h
 )
 
 set(SOURCE_FILES
@@ -27,6 +28,7 @@ set(SOURCE_FILES
     module/check/Check.cpp
     module/sofaDisplay/SofaDisplay.cpp
     module/kriging/Kriging.cpp
+	module/scalingParameter/ScalingParameter.cpp
 )
 
 set(QML_FILES
@@ -40,6 +42,7 @@ set(QML_FILES
     module/sofaSmoothing/sofaSmoothing.qml
     module/sofaPositioning/sofaPositioning.qml
     module/kriging/Kriging.qml
+    module/scalingParameter/scalingParameter.qml
 )
 
 set(SOFA_SCENES

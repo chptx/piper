@@ -264,7 +264,16 @@ ApplicationWindow {
                 moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
             }
         }
-        Action {
+         Action {
+            id: scalingParameterAction
+            checkable: true
+            text: qsTr("Scaling Parameter")
+            tooltip: qsTr("Scaling Parameter")
+            onTriggered: {
+                moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml")
+            }
+        }
+		 Action {
             id: dummyAction
             checkable: true
             text: "dummy"
@@ -363,7 +372,21 @@ ApplicationWindow {
     //                            id: sofaPositioningButton
     //                            action: sofaPositioningAction
     //                        }
-                        Button {
+						Button {
+							id: scalingparameterButton
+                        	action: scalingParameterAction
+							Layout.fillWidth: true
+							style: ButtonStyle {
+								label: Text {
+									renderType: Text.NativeRendering
+									verticalAlignment: Text.AlignVCenter
+									horizontalAlignment: Text.AlignHCenter
+									font.pointSize: 7
+									text: control.text
+									  }
+								}
+						}
+						Button {
                             action: dummyAction
                             Layout.fillWidth: true
                         }
