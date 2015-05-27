@@ -25,7 +25,8 @@ Item {
                 Connections {
                     target: loaderEditor.item
                     onEditingFinished: {
-                        myScalingParameter.m_tablemodel.setData(styleData.row, styleData.column, loaderEditor.item.text)
+						if (styleData.role === "ValueRole")
+                            myScalingParameter.m_tablemodel.setData(styleData.row, styleData.column, loaderEditor.item.text)
                     }
                 }
                 sourceComponent: styleData.selected ? editor : null

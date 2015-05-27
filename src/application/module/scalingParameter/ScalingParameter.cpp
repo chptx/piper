@@ -51,8 +51,6 @@ QHash<int, QByteArray> TableParameterModel::roleNames() const {
 }
 
 bool TableParameterModel::setData(const QModelIndex &index, const QVariant &value, int role) {
-	qDebug("setData");
-	std::cout << value.toDouble() << std::endl;
     switch (role) {
         case NameRole: items[index.row()]->m_name = value.toString(); break;
         case ValueRole: items[index.row()]->m_scalefactor = value.toDouble(); break;
@@ -81,6 +79,14 @@ void TableParameterModel::construct( std::map<std::string, double> mapvalues) {
 	}
 	this->beginResetModel();
 	this->endResetModel();
+}
+
+Qt::ItemFlags TableParameterModel::flags(const QModelIndex &index) const {
+	qDebug("flags");
+    Qt::ItemFlags flags = QAbstractItemModel::flags(index);
+    if (index.column() > 0)
+        flags |= Qt::ItemIsEditable;
+    return flags;
 }
 
 

@@ -40,6 +40,9 @@ public:
 		int role = Qt::UserRole + 1 + column;
 		return setData(index(row,0), value, role);
 	}
+	Qt::ItemFlags flags(const QModelIndex &index) const;
+
+
 	void construct( const std::set<std::string>& listnames);
 	void construct( std::map<std::string, double> mapvalues);
 	//private:
