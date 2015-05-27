@@ -35,9 +35,9 @@ Item {
                 else {
                     var boneIds = sofaScene.pythonInteractor.call("FixedBoneQmlInteractor", "getBoneIds");
                     fixedBonesListModel.clear();
-                    for (var i=0; i<boneIds.length; i++) {
+                    for (var i=0; i<boneIds.length; i++)
                         fixedBonesListModel.append({"id":boneIds[i]});
-                    }
+
 //                    sofaScene.play = true
                 }
             }
