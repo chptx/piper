@@ -197,7 +197,7 @@ void ScalingParameter::loadScaling( QUrl filename) {
 	myFile.close();
 
 	out << INFO << " Scaling values file : " << filename.fileName() << endl;
-	out << INFO << " Defind Scaling values : "  << endl;
+	out << INFO << " Defined Scaling values : "  << endl;
 	if (scalingvalues.size()!=0) {
 		for (auto it = scalingvalues.begin() ; it != scalingvalues.end() ; ++it ) {
 			std::string curname=it->first;
@@ -223,7 +223,7 @@ void ScalingParameter::applyscaling( HumanBodyModel& hbm, std::string& name, SId
 	for (auto it=sid.begin(); it!=sid.end(); ++it) {
 		piper::hbm::IdFormat idf = FEModelParameter::getIdFormat( *it);
 
-		out << INFO << "Apply Scalinf factor for " << QString::fromStdString( name) << ": " 
+		out << INFO << "Apply Scaling factor for " << QString::fromStdString( name) << ": " 
 			<< QString::fromStdString( idf.m_k()) ;
 		if (idf.m_id().m_id() != -1)
 			out << " - " << idf.m_id().m_id();
