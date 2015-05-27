@@ -13,7 +13,6 @@ set(HEADER_FILES
     Entity.h
     Metadata.h
     HumanBodyModel.h
-	CardLSDyna.h
 	Contact.h
 	Element.h
     FEModel.h
@@ -47,12 +46,10 @@ set(SOURCE_FILES
     Entity.cpp
     Metadata.cpp
     HumanBodyModel.cpp
-	CardLSDyna.cpp
 	Element.cpp
     FEModel.cpp
 	Group.cpp
 	Helper.cpp
-	IMeshComponent.h
 	MeshDefState.cpp
 	Node.cpp
 	ModelWriter.cpp
