@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!DOCTYPE piper SYSTEM "piper.dtd">
 
-<piper>
+<piper version="0.1">
    <!-- <source format="lsdyna" >model_01.dyn</source> -->
    <source format="lsdyna" >model_01.dyn</source>
    <mesh format="vtk" >model_01.vtu</mesh>
