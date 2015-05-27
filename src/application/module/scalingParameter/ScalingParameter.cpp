@@ -108,8 +108,8 @@ void ScalingParameter::loadScaling( QUrl filename) {
 
 	myFile.close();
 
-	out << INFO << " Scaling values file:" << filename.fileName() << endl;
-	out << INFO << " Defind Scaling values :" << endl;
+	out << INFO << " Scaling values file : " << filename.fileName() << endl;
+	out << INFO << " Defind Scaling values : "  << endl;
 	if (m_scalingvalues.size()>0) {
 		for (auto it = m_scalingvalues.begin() ; it != m_scalingvalues.end() ; ++it ) {
 			std::string curname=it->first;

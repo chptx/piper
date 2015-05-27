@@ -374,18 +374,18 @@ ApplicationWindow {
     //                        }
 						Button {
 							id: scalingparameterButton
-                        	action: scalingParameterAction
 							Layout.fillWidth: true
-							style: ButtonStyle {
-								label: Text {
-									renderType: Text.NativeRendering
-									verticalAlignment: Text.AlignVCenter
-									horizontalAlignment: Text.AlignHCenter
-									font.pointSize: 7
-									text: control.text
-									  }
-								}
-						}
+		//					style: ButtonStyle {
+		//						label: Text {
+		//							renderType: control.renderType 
+		//							verticalAlignment: Text.AlignVCenter
+		//							horizontalAlignment: Text.AlignHCenter
+		//							font.pointSize: 7
+		//							text: control.text
+		//							  }
+		//						}
+	                        	action: scalingParameterAction
+					}
 						Button {
                             action: dummyAction
                             Layout.fillWidth: true

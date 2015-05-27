@@ -16,30 +16,106 @@ Item {
 
     property int margin: 10
 
-    anchors.fill: parent
-    TextArea {
-        id: display
-        anchors.fill: parent
-        textFormat: TextEdit.RichText
-        readOnly: true
-        text:myScalingParameter.info
-        Button {
-		   id: loadbutton
-           anchors.top: parent.top
-           anchors.topMargin: margin
-           anchors.right: parent.right
-           anchors.rightMargin: margin
-           action: loadScalingParameter
-        }
-        Button {
-		   id: applybutton
-           anchors.top: loadbutton.bottom
-           anchors.topMargin: margin
-           anchors.left: loadbutton.left
-           anchors.rightMargin: margin
-           action: applyScalingParameter
-        }
+	ListModel {
+		id: parammodel
+		ListElement {
+		    name: "param1"
+		    value: "1.0"
+		}
+		ListElement {
+		    name: "param2"
+		    value: "1.0"
+		}
+		ListElement {
+		    name: "param3"
+		    value: "1.0"
+		}
 	}
+
+	Component {
+		 id: editableDelegate
+		 Item {
+			TextInput {
+				id : textinput    
+				text: styleData.value
+				onAccepted: {
+					model.setProperty(styleData.row, styleData.role, text) 
+			    }
+			    MouseArea {
+				     anchors.fill: parent
+				     onClicked: textinput.forceActiveFocus()
+			   }
+			}
+		}
+	}
+
+
+
+
+
+	SplitView {
+	    Layout.fillHeight: true
+	    Layout.fillWidth: true
+		Layout.minimumHeight: 100
+		anchors.fill: parent
+	    orientation: Qt.Vertical
+		TableView {
+			id: listparam
+			Layout.fillWidth: true
+			model: parammodel
+			TableViewColumn {
+				id: nameComumn
+			    role: "name"
+			    title: "Parameter Name"
+				movable: false
+				resizable: true
+				width: listparam.viewport.width - valueColumn.width
+			}
+			itemDelegate :editableDelegate
+			TableViewColumn {
+				id: valueColumn
+				role: "value"
+				title: "Scaling Factor"
+				movable: false
+				resizable: false
+				width: 200				
+			}
+		}
+
+
+
+		TextArea {
+		    id: display
+		    textFormat: TextEdit.RichText
+		    readOnly: true
+		    text:myScalingParameter.info
+			height: 100
+			Layout.minimumHeight: 100
+			//Layout.fillHeight: true
+			Layout.fillWidth: true
+		    Button {
+			   id: loadbutton
+		       anchors.top: parent.top
+		       anchors.topMargin: margin
+		       anchors.right: parent.right
+		       anchors.rightMargin: margin
+		       action: loadScalingParameter
+		    }
+		    Button {
+			   id: applybutton
+		       anchors.top: loadbutton.bottom
+		       anchors.topMargin: margin
+		       anchors.left: loadbutton.left
+		       anchors.rightMargin: margin
+		       action: applyScalingParameter
+		    }
+		}
+	}
+
+
+
+
+
 
     Action {
         id: applyScalingParameter
