@@ -2045,6 +2045,10 @@ namespace piper {
 						newass->parseXml( element);
 						p->addAssociation( newass);
 					}
+					if (cur == "parameter" ){ //asso for modelparameter
+						Term* newterm = p->facTerm.Create( cur);
+						newterm->parseXml( element, p);
+					}
 					element = element->NextSiblingElement();
 				}
 			}

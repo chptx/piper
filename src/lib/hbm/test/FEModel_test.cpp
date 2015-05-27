@@ -238,7 +238,6 @@ protected:
 				EXPECT_EQ(0.716657, valuesThick[2] );
 				EXPECT_EQ(0.701641, valuesThick[3] );
 		}
-		else if(TestWithParam<const char*>::GetParam()=="pamcrash") {
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 			EXPECT_EQ(0, femodel.getParameters().listId()[0]);
 			EXPECT_EQ(2, femodel.getNbParameters());

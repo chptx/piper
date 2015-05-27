@@ -106,22 +106,19 @@
 			</entity_slave>
 			<setDof>0 0 0 1 0 1</setDof>
 		</joint>			
-	</association>
-	
-	<parameter name="Density">
-		<keyword kw="*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE">
-			<id>7000014</id>
-		</keyword>
-		<keyword kw="*MAT_PLASTIC_KINEMATIC_TITLE">
-			<id>7000015</id>
-		</keyword>	
-	</parameter>
-
-	<parameter name="YoungModulus">
-		<keyword kw="*MAT_PLASTIC_KINEMATIC_TITLE">
-			<id>7000015</id>
-		</keyword>	
-	</parameter>
+		<parameter name="Density">
+			<keyword kw="*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE">
+				<id>7000014</id>
+			</keyword>
+			<keyword kw="*MAT_PLASTIC_KINEMATIC_TITLE">
+				<id>7000015</id>
+			</keyword>	
+		</parameter>
+		<parameter name="YoungModulus">
+			<keyword kw="*MAT_PLASTIC_KINEMATIC_TITLE">
+				<id>7000015</id>
+			</keyword>	
+		</parameter>
 		<parameter name="Thickness" />
 	</association>
 	
