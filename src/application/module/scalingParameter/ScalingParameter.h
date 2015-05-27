@@ -41,6 +41,7 @@ public:
 		return setData(index(row,0), value, role);
 	}
 	void construct( const std::set<std::string>& listnames);
+	void construct( std::map<std::string, double> mapvalues);
 	//private:
     QList<ModelParameterItem*> items;
 };
@@ -51,7 +52,7 @@ class ScalingParameter : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QString info READ info NOTIFY infoChanged)
-	Q_PROPERTY(TableParameterModel* m_tablemodel READ getModel CONSTANT)
+	Q_PROPERTY(TableParameterModel* m_tablemodel READ getModel)
 public:
     ScalingParameter();
 	Q_INVOKABLE TableParameterModel* getModel( ) ;

@@ -5,6 +5,48 @@ import QtQuick.Dialogs 1.0
 import piper.ScalingParameter 1.0
 
 Item {
+   Component {
+        id: editableDelegate
+        Item {
+            Text {
+                width: parent.width
+                anchors.margins: 4
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                elide: styleData.elideMode
+                text: styleData.value !== undefined ? styleData.value : ""
+                color: styleData.textColor
+                visible: !styleData.selected
+            }
+            Loader {
+                id: loaderEditor
+                anchors.fill: parent
+                anchors.margins: 4
+                Connections {
+                    target: loaderEditor.item
+                    onEditingFinished: {
+                        myScalingParameter.m_tablemodel.setData(styleData.row, styleData.column, loaderEditor.item.text)
+                    }
+                }
+                sourceComponent: styleData.selected ? editor : null
+                Component {
+                    id: editor
+                    TextInput {
+                        id: textinput
+                        color: styleData.textColor
+                        text: styleData.value
+                        MouseArea {
+                            id: mouseArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: textinput.forceActiveFocus()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
 
     ScalingParameter {
         id: myScalingParameter
@@ -44,8 +86,9 @@ Item {
 					id: listparamnames
 					Layout.fillHeight: true
 					Layout.minimumWidth: 30
-					selectionMode:SelectionMode.NoSelection
+					selectionMode:SelectionMode.SingleSelection
 					model: myScalingParameter.getModel()
+					itemDelegate: editableDelegate
 					TableViewColumn {
 						id: nameColumn
 					    role: "NameRole"

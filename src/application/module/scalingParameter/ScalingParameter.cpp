@@ -27,18 +27,15 @@ TableParameterModel::TableParameterModel( std::set<std::string> listnames, QObje
 
 int TableParameterModel::columnCount(const QModelIndex &parent) const {
     Q_UNUSED(parent);
-    qDebug("columnCount");
     return 2;
 }
 
 int TableParameterModel::rowCount(const QModelIndex &parent) const {
     Q_UNUSED(parent);
-	qDebug("columnCount");
 	return items.count();
 }
 
 QVariant TableParameterModel::data(const QModelIndex &index, int role) const {
-	std::cout << "data " << role << std::endl;
     switch (role) {
         case NameRole: return items[index.row()]->m_name;
         case ValueRole: return items[index.row()]->m_scalefactor;
@@ -46,7 +43,6 @@ QVariant TableParameterModel::data(const QModelIndex &index, int role) const {
 }
 
 QHash<int, QByteArray> TableParameterModel::roleNames() const {
-	std::cout << "roleNames "  << std::endl;
     QHash<int, QByteArray> roles;
     roles[NameRole] = "NameRole";
     roles[ValueRole] = "ValueRole";
@@ -55,7 +51,8 @@ QHash<int, QByteArray> TableParameterModel::roleNames() const {
 }
 
 bool TableParameterModel::setData(const QModelIndex &index, const QVariant &value, int role) {
-	std::cout << "setData "  << std::endl;
+	qDebug("setData");
+	std::cout << value.toDouble() << std::endl;
     switch (role) {
         case NameRole: items[index.row()]->m_name = value.toString(); break;
         case ValueRole: items[index.row()]->m_scalefactor = value.toDouble(); break;
@@ -71,10 +68,24 @@ void TableParameterModel::construct( const std::set<std::string>& listnames) {
 	emit dataChanged(index(0, 0), index(0, 0));
 }
 
+void TableParameterModel::construct( std::map<std::string, double> mapvalues) {
+	for (auto it=mapvalues.begin(); it!=mapvalues.end(); ++it) {
+		QString curnam = QString::fromStdString(it->first);
+		// change value for this name
+		for (auto itt = this->items.begin() ; itt != this->items.end() ; ++itt ) {
+			if ((*itt)->m_name == curnam) {
+				std::cout << curnam.toStdString() << " - " << it->second << std::endl;
+				(*itt)->m_scalefactor = it->second;
+			}
+		}
+	}
+	this->beginResetModel();
+	this->endResetModel();
+}
+
 
 ScalingParameter::ScalingParameter(): m_tablemodel( nullptr)
 {
-	//why this?
     connect(&Context::instance(), &Context::modelFileChanged, this, &ScalingParameter::scaling);
     scaling(); 
 }
@@ -101,20 +112,28 @@ void ScalingParameter::scaling()
 	}
 	else
 		out<< "No parameter is defined."<<endl;
-
+	 m_tablemodel=new TableParameterModel( m_listparamnames);
     emit infoChanged();
 
 }
 
 
-TableParameterModel* ScalingParameter::getModel(  )  {
-	std::cout << "pass model" << std::endl;
-	 m_tablemodel=new TableParameterModel( m_listparamnames);
-	// m_tablemodel->construct( m_listparamnames);
+TableParameterModel* ScalingParameter::getModel(  )  {	
 	return m_tablemodel;
 }
 
 void ScalingParameter::doScaling(){
+	//
+	//for (auto it = m_tablemodel->items.begin() ; it != m_tablemodel->items.end() ; ++it ) {
+	//	std::cout << (*it)->m_name.toStdString() << " - " << (*it)->m_scalefactor << std::endl;
+	//}
+
+
+
+
+
+
+
    // m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
 	Context::log() << START << QStringLiteral("Apply Scaling values to parameters...") << lendl;
@@ -158,6 +177,7 @@ void ScalingParameter::loadScaling( QUrl filename) {
     }
     std::cerr<<" open "<<filename.toLocalFile().toStdString()<<std::endl;
   
+	std::map<std::string, double> scalingvalues;
 	std::string name;
     double value;
     std::string myString;
@@ -166,7 +186,7 @@ void ScalingParameter::loadScaling( QUrl filename) {
         getline(myFile, myString);
         std::stringstream elem(myString.c_str());
         if (elem >> name >> value){
-			m_scalingvalues[name] = value;
+			scalingvalues[name] = value;
         }
     }
 
@@ -183,6 +203,9 @@ void ScalingParameter::loadScaling( QUrl filename) {
 	}
 	else
 		out<< "No scaling value is defined in the file."<<endl;
+
+
+	m_tablemodel->construct( scalingvalues);
 
     emit infoChanged();
 
