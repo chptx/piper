@@ -48,9 +48,9 @@ namespace piper {
 			//Node( const std::string key, const T id): IdGenerator< Node>( key, id) {m_id=count();};
 			// ------------- interface --------------
 			//virtual void print() const;
-			virtual void convId( std::map<Id,Id>& map_id);
+			HBM_EXPORT virtual void convId( std::map<Id,Id>& map_id);
 			void read(IReader* reader, FEModel* mesh);
-			virtual void add(FEModel* mesh);
+			HBM_EXPORT virtual void add(FEModel* mesh);
 			// ------------- utlities --------------
 			HBM_EXPORT double& getCoordX();
 			HBM_EXPORT double& getCoordY();

@@ -48,7 +48,7 @@ namespace piper {
 			*  Constructor of Frame
 			*
 			*/
-			Frame();
+			HBM_EXPORT Frame();
 			Frame( const Id id);
 
 
