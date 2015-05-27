@@ -370,6 +370,12 @@ ApplicationWindow {
                             action: sofaSmoothingAction
                         }
 						Button {
+							id: sofaPositioningButton
+                            Layout.fillWidth: true
+                            action: sofaPositioningAction
+                        }
+                    }
+					Button {
 							id: scalingparameterButton
 							Layout.fillWidth: true
 		//					style: ButtonStyle {
@@ -383,12 +389,7 @@ ApplicationWindow {
 		//						}
 	                        	action: scalingParameterAction
 					}
-						Button {
-							id: sofaPositioningButton
-                            Layout.fillWidth: true
-                            action: sofaPositioningAction
-                        }
-                    }
+
                 }
                 Button {
                     anchors.bottom: leftPanel.bottom
