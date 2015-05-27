@@ -273,6 +273,16 @@ ApplicationWindow {
                 moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
             }
         }
+         Action {
+            id: scalingParameterAction
+            checkable: true
+            text: qsTr("Scaling Parameter")
+            tooltip: qsTr("Scaling Parameter")
+            onTriggered: {
+                moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml")
+            }
+        }
+		 Action {
     }
 
     menuBar: MenuBar {
@@ -360,8 +370,22 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             action: sofaSmoothingAction
                         }
-                        Button {
-                            id: sofaPositioningButton
+						Button {
+							id: scalingparameterButton
+							Layout.fillWidth: true
+		//					style: ButtonStyle {
+		//						label: Text {
+		//							renderType: control.renderType 
+		//							verticalAlignment: Text.AlignVCenter
+		//							horizontalAlignment: Text.AlignHCenter
+		//							font.pointSize: 7
+		//							text: control.text
+		//							  }
+		//						}
+	                        	action: scalingParameterAction
+					}
+						Button {
+			id: sofaPositioningButton
                             Layout.fillWidth: true
                             action: sofaPositioningAction
                         }
@@ -383,6 +407,7 @@ ApplicationWindow {
 //                asynchronous: false
                 Layout.fillHeight: true
                 Layout.fillWidth: true
+				Layout.minimumHeight: 100
                 enabled: !context.isBusy
             }
             TextArea {

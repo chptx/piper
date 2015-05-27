@@ -61,7 +61,6 @@ namespace piper {
 			Element3D(): Element() {};
 			Element3D(const Id& eid): Element( eid) {};
 			Element3D(const Id& eid, const ElemDef& elemdef): Element(Element3D::getTypeFromN( elemdef.size()), eid, elemdef) {};
-            virtual void read(IReader * reader, FEModel* mesh);
 			virtual void add(FEModel* mesh);
 
 			static ElementType getTypeFromN( const int& n);
@@ -73,7 +72,6 @@ namespace piper {
 			Element2D(): Element() {};
 			Element2D(const Id& eid): Element( eid) {};
 			Element2D(const Id& eid, const ElemDef& elemdef): Element(Element2D::getTypeFromN( elemdef.size()), eid, elemdef) {};
-            virtual void read(IReader * reader, FEModel* mesh);
 			virtual void add(FEModel* mesh);
 
 			static ElementType getTypeFromN( const int& n);
@@ -84,7 +82,6 @@ namespace piper {
 			Element1D(): Element() {};
 			Element1D(const Id& eid): Element( eid) {};
 			Element1D(const Id& eid, const ElemDef& elemdef): Element(Element1D::getTypeFromN( elemdef.size()), eid, elemdef) {};
-			virtual void read(IReader * reader, FEModel* mesh);
 			virtual void add(FEModel* mesh);
 
 			static ElementType getTypeFromN( const int& n);

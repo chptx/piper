@@ -1282,10 +1282,9 @@ namespace piper {
 					}
 					p->parametercontext[paramname] = vidf;
 				}
-				else {
-					set<string> entityname;
-					parseNames(entityname, element->FirstChildElement("entityass"));	
-					p->parameterentity[paramname] = entityname;
+				else { //an empty element mean we keep all occurence for this parameter
+					vector<IdFormat> vidf;
+					p->parametercontext[paramname] = vidf;
 				}
 			}
 
@@ -1310,16 +1309,20 @@ namespace piper {
 							vector<VarBase*> loc=vloc[0];
 							ParseParam pp=loc[0]->getParam();
 							string paramname = vloc[1].back()->get<std::string>( 0);
+							std::transform(paramname.begin(), paramname.end(), paramname.begin(), ::tolower);
 							int count=0;
 							for (itbool=p->curupdatecontext.isupdateline.begin(); itbool!=p->curupdatecontext.isupdateline.end(); ++itbool) {
 								if (*itbool) { 
 									if (p->curupdatecontext.map_count_var[count].find(p->curobjmethod.method_input[0])!= 
 										p->curupdatecontext.map_count_var[count].end()) {
-											stringstream ss;
-											vector<double> paramvalue=p->femodel->get<FEModelParameter>(  *itvid)->get( paramname);
-											//
-											updateValueCoord( *itstr, ss, paramvalue, pp);
-											*itstr= std::string(ss.str());
+											set<string> listparam = p->femodel->get<FEModelParameter>(  *itvid)->getListParameterNames();
+											if (listparam.find( paramname) != listparam.end()) {
+												stringstream ss;
+												vector<double> paramvalue=p->femodel->get<FEModelParameter>(  *itvid)->get( paramname);
+												//
+												updateValueCoord( *itstr, ss, paramvalue, pp);
+												*itstr= std::string(ss.str());
+											}
 											//
 											++itvid;
 											++itstr;
@@ -2043,6 +2046,10 @@ namespace piper {
 						newass->parseXml( element);
 						p->addAssociation( newass);
 					}
+					if (cur == "parameter" ){ //asso for modelparameter
+						Term* newterm = p->facTerm.Create( cur);
+						newterm->parseXml( element, p);
+					}
 					element = element->NextSiblingElement();
 				}
 			}
@@ -2066,6 +2073,7 @@ namespace piper {
 				std::map<std::string, VId> parameterRequired;
 				for(ParserInfo::parameterContextCont::const_iterator it=p.parametercontext.begin(); it!=p.parametercontext.end(); ++it) {
 					string paramname = it->first;
+					std::transform(paramname.begin(), paramname.end(), paramname.begin(), ::tolower);
 					vector<IdFormat> vidf=it->second;
 					VId vid;
 					for (vector<IdFormat>::const_iterator itt=vidf.begin(); itt!=vidf.end(); ++itt) {
@@ -2084,10 +2092,12 @@ namespace piper {
 					for (set<string>::const_iterator itt=paramnames.begin(); itt!=paramnames.end(); ++itt) {
 						string curname=*itt;
 						// check if this param is required for this id
-						if (parameterRequired.find( curname) != parameterRequired.end()) {
-							if ( std::find(parameterRequired[curname].begin(), parameterRequired[curname].end(), curid) ==  parameterRequired[curname].end()) {
-								// we delete this parameter for this id
-								paramcur->deleteParam( curname);
+						if (parameterRequired.find( curname) == parameterRequired.end())
+							paramcur->deleteParam( curname);
+						else {
+							if ((parameterRequired[curname].size() != 0) && 
+								( std::find(parameterRequired[curname].begin(), parameterRequired[curname].end(), curid) ==  parameterRequired[curname].end())) {
+									paramcur->deleteParam( curname);
 							}
 						}
 					}

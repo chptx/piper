@@ -14,9 +14,11 @@
 #include "MeshComponent.h"
 #include "MeshComponentContainer.h"
 #include "IdGenerator.h"
+#include "types.h"
 
 #include <string>
 #include <set>
+
 
 
 namespace piper {
@@ -41,13 +43,13 @@ namespace piper {
 			void parseXml(tinyxml2::XMLElement* element);
 			// ------------- interface --------------
 			virtual void convId( std::map<Id,Id>& map_id) {};
-			void read(IReader* reader, FEModel* mesh) {};
-			virtual void add(FEModel* mesh) {};
 		};
 
-		class FEModelParameters : public MeshComponentContainer< FEModelParameter> {
+		class HBM_EXPORT FEModelParameters : public MeshComponentContainer< FEModelParameter> {
 		public:
 			FEModelParameters(): MeshComponentContainer< FEModelParameter>( "FEModelParameter")  {};
+
+			std::map<std::string, SId> getListParameters() const;
 		};
 
 

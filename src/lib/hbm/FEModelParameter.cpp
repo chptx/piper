@@ -1,26 +1,35 @@
 #include "FEModelParameter.h"
 
 #include <sstream>
+#include <algorithm>
 
 using namespace std;
 namespace piper { 
 	namespace hbm {
 		void FEModelParameter::setValue( const std::string& valuename, const std::vector<double>& value) {
-			m_def[valuename] = value;
+			string lowervaluename( valuename);
+			std::transform(lowervaluename.begin(), lowervaluename.end(), lowervaluename.begin(), ::tolower);
+			m_def[lowervaluename] = value;
 		}
 
 		vector<double> FEModelParameter::get( const string& valuename) const {
-			return m_def.at(valuename);
+			string lowervaluename( valuename);
+			std::transform(lowervaluename.begin(), lowervaluename.end(), lowervaluename.begin(), ::tolower);
+			return m_def.at(lowervaluename);
 		}
 
 		void FEModelParameter::deleteParam( const std::string& valuename) {
-			m_def.erase( valuename);
+			string lowervaluename( valuename);
+			std::transform(lowervaluename.begin(), lowervaluename.end(), lowervaluename.begin(), ::tolower);
+			m_def.erase( lowervaluename);
 		}
 
 		set<string> FEModelParameter::getListParameterNames() const {
 			std::set<std::string> names;
-			for (map_parameter::const_iterator it=m_def.begin(); it!=m_def.end(); ++it)
-				names.insert( it->first);
+			for (map_parameter::const_iterator it=m_def.begin(); it!=m_def.end(); ++it) {
+				std::string curname=it->first;
+				names.insert( curname);
+			}
 			return names;
 		}
 
@@ -55,6 +64,24 @@ namespace piper {
 					m_def[name] = values;
 				elementparam=elementparam->NextSiblingElement("Parameter");
 			}
+		}
+
+		map<string, SId> FEModelParameters::getListParameters() const {
+			map<string, SId> map_nameparameter;
+			for (FEModelParameters::const_iterator it=begin(); it!=end(); ++it) {
+				set<string> curdef=this->curDef( it)->getListParameterNames();
+				for (set<string>::const_iterator itt=curdef.begin(); itt!=curdef.end(); ++itt) {
+					if (map_nameparameter.find( *itt) == map_nameparameter.end()) {
+						SId sid;
+						sid.insert( curId( it));
+						map_nameparameter.insert( pair<string, SId>( *itt, sid));
+					}
+					else {
+						map_nameparameter[ *itt].insert( curId( it));
+					}
+				}
+			}
+			return map_nameparameter;
 		}
 
 	}

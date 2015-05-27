@@ -4,6 +4,7 @@
 
 #include <sstream>
 #include <numeric>
+#include <functional>
 
 using namespace std;
 namespace piper {

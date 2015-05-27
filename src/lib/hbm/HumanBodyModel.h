@@ -29,7 +29,6 @@ class HBM_EXPORT HumanBodyModel {
 public:
 
     HumanBodyModel();
-    HumanBodyModel(FE_FORMAT sourceFormat, std::string const& sourceModelFile);
     HumanBodyModel(std::string const& rulesFile, std::string const& sourceModelFile);
     HumanBodyModel(std::string const& file);
 
@@ -38,8 +37,7 @@ public:
 
     bool empty();
 
-    /// clear the model and set it from the new source
-    void setSource(FE_FORMAT sourceFormat, std::string const& sourceModelFile);
+
 
     /// clear the model and set it from the new source
     void setSource(std::string const& rulesFile, std::string const& sourceModelFile);

@@ -15,8 +15,6 @@ namespace piper {
 	namespace hbm {
 
 		
-		class FEModel;
-		class IReader;
 		class Node;
 		class Element1D;
 		class Element2D;
@@ -29,9 +27,6 @@ namespace piper {
 			Group() {}
 			Group( const Id id): MeshComponentIdName< SId>( id) {};
 			// ------------- Utilities -------------
-			//void setContent( const SId def) {
-			//	MeshComponent<VId>::set( def);
-			//}
 			void addInGroup( const Id& id) {
 				m_def.insert( id);
 			}
@@ -64,20 +59,13 @@ namespace piper {
 		public:
 			GroupNode() {}
 			GroupNode( const Id id): Group<Node>( id) {}
-			// ------------- interface --------------
-			//virtual void print() const;
-			virtual void add(FEModel* mesh);
-			virtual void read(IReader * reader, FEModel* mesh);
 		};
 
 		class GroupElements1D: public Group<Element1D>, public IdGenerator<GroupId> {
 		public:
 			GroupElements1D() {}
 			GroupElements1D( const Id& id): Group<Element1D>( id) {}
-			// ------------- interface --------------
-			//virtual void print() const;
-			virtual void add(FEModel* mesh);
-			virtual void read(IReader * reader, FEModel* mesh);
+
 		};
 
 
@@ -85,10 +73,6 @@ namespace piper {
 		public:
 			GroupElements2D() {}
 			GroupElements2D( const Id& id): Group<Element2D>( id) {}
-			// ------------- interface --------------
-			//virtual void print() const;
-			virtual void add(FEModel* mesh);
-			virtual void read(IReader * reader, FEModel* mesh);
 		};
 
 
@@ -97,10 +81,6 @@ namespace piper {
 		public:
 			GroupElements3D() {}
 			GroupElements3D( const Id& id): Group<Element3D>( id) {}
-			// ------------- interface --------------
-			//virtual void print() const;
-			virtual void add(FEModel* mesh);
-			virtual void read(IReader * reader, FEModel* mesh);
 		};
 
 
@@ -109,25 +89,11 @@ namespace piper {
 			GroupGroups() {}
 			GroupGroups( const Id& id): MeshComponentIdName<SId>( id) {}
 			// ------------- Utilities -------------
-			//VId& get() {
-			//	return MeshComponent<VId>::get();
-			//}
-			//const VId& get() const {
-			//	return MeshComponent<VId>::get();
-			//}
-			//void setContent( const VId def) {
-			//	MeshComponent<VId>::set( def);
-			//}
 			void addInGroup( const Id& id) {
 				m_def.insert( id);
 			}
 			void serializeXml(tinyxml2::XMLElement* element) const; 
 			virtual void parseXml(tinyxml2::XMLElement* element);
-
-			// ------------- interface --------------
-			//virtual void print() const;
-			virtual void add(FEModel* mesh);
-			virtual void read(IReader * reader, FEModel* mesh); //TO REMOVE when universal parser is available
 		};
 
 

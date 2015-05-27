@@ -1,6 +1,5 @@
 #include "Element.h"
 
-#include "IReader.h"
 #include "FEModel.h"
 
 #include <iostream>
@@ -63,11 +62,6 @@ namespace piper {
 			}
 		}
 
-		void Element3D::read(IReader * reader, FEModel* mesh) {
-			reader->read(this);
-			mesh->set( this);
-		}
-
 		void Element3D::add(FEModel* mesh) {
 			mesh->set( this);
 		}
@@ -82,11 +76,6 @@ namespace piper {
 			}
 		}
 
-		void Element2D::read(IReader * reader, FEModel* mesh) {
-			reader->read(this);
-			mesh->set( this);
-		}
-
 		void Element2D::add(FEModel* mesh) {
 			mesh->set( this);
 		}
@@ -97,11 +86,6 @@ namespace piper {
 			case 3: return ElementType::ELT_TRI;
 			default: return ElementType::ELT_UNDEFINED;
 			}
-		}
-
-		void Element1D::read(IReader * reader, FEModel* mesh) {
-			reader->read(this);
-			mesh->set( this);
 		}
 
 		void Element1D::add(FEModel* mesh) {

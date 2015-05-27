@@ -11,7 +11,7 @@
 #endif
 
 #include "Node.h"
-#include "IMeshComponent.h"
+#include "MeshComponent.h"
 
 #include <vector>
 

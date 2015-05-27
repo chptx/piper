@@ -1,4 +1,5 @@
 #include "ModelReader.h"
+#include "Helper.h"
 #ifdef _OPENMP
 #include "omp.h"
 #endif

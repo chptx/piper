@@ -23,13 +23,11 @@
 #include "NodeCoord.h"
 #include "Element.h"
 #include "Group.h"
-#include "IReader.h"
 #include "Frame.h"
 #include "FEJoint.h"
 #include "FEModelParameter.h"
-//#include "ParserRules.h"
+#include "Helper.h"
 
-#include "InitRegistration.h"
 
 namespace piper {
 	namespace hbm {
@@ -43,17 +41,6 @@ namespace piper {
 
         const std::array<std::string,2> FE_FORMAT_str={"undefined", "lsdyna"};
 
-		//// **********************************************************
-		//// MESH CLASS
-		//// **********************************************************
-		typedef Factory<IReader, FE_FORMAT> FactoryReader;
-
-
-		class IMesh {
-		public:
-			virtual void readMesh(FE_FORMAT format, const std::string filename, bool whole)=0;
-			//virtual void printSummary() const=0;
-		};
 
         /**
          * @brief The FEmodel class stores a Finite Element
@@ -62,7 +49,7 @@ namespace piper {
          * @author Erwan Jolivet @date 2015
          * \ingroup libhbm
          */
-        class HBM_EXPORT FEModel: public IMesh {
+        class HBM_EXPORT FEModel {
 
 			friend class MeshDefNID;
 			friend class MeshDefINDEX;
@@ -107,16 +94,12 @@ namespace piper {
 			template<class contT, class T>
 			static void setComponent( contT* container, T* component);
 
-			void init();
-
 		public:
 			// ------------- Typedef --------------
 			 typedef std::set<Id> SId;
 
 			// ------------- Constructor --------------
-            FEModel(): m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid) {
-				init();
-			};
+            FEModel(): m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid) {};
 			// ------------- Copy-constructor --------------
 
 			// ------------- Assignment operator --------------
@@ -267,7 +250,6 @@ namespace piper {
             /// clear the model: nodes, elements,...
             void clear();
 
-			void readMesh(FE_FORMAT format, const std::string filename, bool whole=true);
 			/*!
 			*  \brief parse hbm files using information in metdata
 			*

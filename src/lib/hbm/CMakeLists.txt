@@ -14,18 +14,12 @@ set(HEADER_FILES
     Entity.h
     Metadata.h
     HumanBodyModel.h
-	CardLSDyna.h
 	Contact.h
 	Element.h
-	Factory.h
-    Factory.inl
     FEModel.h
     FEModel.inl
 	Group.h
 	Helper.h
-	IMeshComponent.h
-	InitRegistration.h
-	IReader.h
 	MeshComponent.h
 	MeshComponentContainer.h
 	MeshComponentContainer.inl
@@ -33,7 +27,6 @@ set(HEADER_FILES
 	MeshDefState.h
 	Node.h
 	NodeCoord.h
-	ReaderLSDyna.h
 	ModelWriter.h
 	ModelReader.h
     xmlTools.h
@@ -54,16 +47,12 @@ set(SOURCE_FILES
     Entity.cpp
     Metadata.cpp
     HumanBodyModel.cpp
-	CardLSDyna.cpp
 	Element.cpp
     FEModel.cpp
 	Group.cpp
 	Helper.cpp
-	IMeshComponent.h
-	InitRegistration.cpp
 	MeshDefState.cpp
 	Node.cpp
-	ReaderLSDyna.cpp
 	ModelWriter.cpp
 	ModelReader.cpp
     xmlTools.cpp

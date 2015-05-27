@@ -2,7 +2,7 @@
 #define MESHCOMPONENTCONTAINER__H
 
 
-#include "IMeshComponent.h"
+#include "MeshComponent.h"
 
 #include <map>
 #include <iostream>
@@ -12,7 +12,7 @@ namespace piper {
 	namespace hbm {
 
 		template< typename Tcomponent>
-		class MeshComponentContainer: public IMeshComponentContainer, public IBase  {
+		class MeshComponentContainer: public IBase  {
 
 
 			typedef typename std::map   < Id        , Tcomponent*> Map_container;
@@ -29,10 +29,8 @@ namespace piper {
 			// ------------- destructor --------------
 			virtual ~MeshComponentContainer() ;
 			// ------------- interface --------------
-			//virtual void print() const;
-			//virtual void printInfo() const;
 			virtual void convId( std::map<Id,Id>& map_id);
-			//virtual void set(Mesh* mesh) {}; 		
+
 			virtual void clear();
 			// ------------- utilities --------------
 

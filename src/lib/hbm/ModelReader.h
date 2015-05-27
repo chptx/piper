@@ -2,6 +2,7 @@
 #define MODELREADER__H
 
 #include "FEModel.h"
+#include "Helper.h"
 
 #include <tinyxml/tinyxml2.h>
 

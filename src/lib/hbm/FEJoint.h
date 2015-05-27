@@ -14,7 +14,7 @@
 #include <string>
 #include <array>
 
-#include "IMeshComponent.h"
+#include "MeshComponent.h"
 #include "IdGenerator.h"
 #include "MeshComponentIdName.h"
 #include "MeshComponentContainer.h"
@@ -55,7 +55,6 @@ public :
 	Id getJointFrameId() const { return *(get().begin());};
 	std::array<bool,6> getDoF() const {return  m_dof;}
 	void setDoF( std::array<bool,6> dof) {m_dof=dof;};
-    void add(FEModel* mesh);
 
 	void serializeXml(tinyxml2::XMLElement* element) const; 
 	void parseXml(tinyxml2::XMLElement* element);

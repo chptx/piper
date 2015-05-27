@@ -14,5 +14,6 @@
         <file>module/sofaDisplay/QualityOptionsTab.qml</file>
         <file>module/sofaDisplay/sofaDisplay.qml</file>
         <file>module/sofaPositioning/JointsController.qml</file>
+        <file>module/scalingParameter/scalingParameter.qml</file>
     </qresource>
 </RCC>
