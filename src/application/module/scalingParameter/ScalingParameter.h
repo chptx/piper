@@ -45,6 +45,7 @@ public:
 
 	void construct( const std::set<std::string>& listnames);
 	void construct( std::map<std::string, double> mapvalues);
+	void clear();
 	//private:
     QList<ModelParameterItem*> items;
 };

@@ -62,8 +62,8 @@ bool TableParameterModel::setData(const QModelIndex &index, const QVariant &valu
 }
 
 void TableParameterModel::construct( const std::set<std::string>& listnames) {
+	items.clear();
 	for (auto it=listnames.begin(); it!=listnames.end(); ++it) {
-		qDebug("fill model");
 		items.append( new ModelParameterItem(QString::fromStdString(*it), 1.0));
 	}
 	this->beginResetModel();
@@ -86,11 +86,16 @@ void TableParameterModel::construct( std::map<std::string, double> mapvalues) {
 }
 
 Qt::ItemFlags TableParameterModel::flags(const QModelIndex &index) const {
-	qDebug("flags");
     Qt::ItemFlags flags = QAbstractItemModel::flags(index);
     if (index.column() > 0)
         flags |= Qt::ItemIsEditable;
     return flags;
+}
+
+void TableParameterModel::clear() {
+	items.clear();
+	this->beginResetModel();
+	this->endResetModel();
 }
 
 
@@ -107,10 +112,12 @@ QString ScalingParameter::info() const
 
 void ScalingParameter::scaling()
 {
+	m_info.clear();
+	m_tablemodel->clear();
 	QTextStream out(&m_info, QIODevice::WriteOnly);
 	HumanBodyModel& hbmref=Context::instance().model();
 	std::map<std::string, SId> listparam = hbmref.fem().getParameters().getListParameters();
-	
+	m_listparamnames.clear();
 
 	out << INFO << " Parameter defined in the model:" << endl;
 	if (listparam.size()>0) {
@@ -121,7 +128,7 @@ void ScalingParameter::scaling()
 		out << endl;
 	}
 	else
-	out<< "No parameter is defined."<<endl;
+		out<< "No parameter is defined."<<endl;
 	m_tablemodel->construct( m_listparamnames);
     emit infoChanged();
 
