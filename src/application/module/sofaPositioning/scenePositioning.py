@@ -87,7 +87,7 @@ class FixedBoneQmlInteractor(Sofa.PythonScriptController) :
         bones=[]
         for solid in model.solidsByTag["bone"]:
             bones.append(solid.id)
-        return bones
+        return sorted(bones)
 
     def setBoneFixed(self, boneId, isFixed):
         global scene
@@ -101,7 +101,7 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def getJointIds(self):
         global model
-        return model.genericJoints.keys()
+        return sorted(model.genericJoints.keys())
 
     def getJointMask(self, jointName):
         global scene
