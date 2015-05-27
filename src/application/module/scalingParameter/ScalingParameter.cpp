@@ -199,6 +199,7 @@ void ScalingParameter::loadScaling( QUrl filename) {
         getline(myFile, myString);
         std::stringstream elem(myString.c_str());
         if (elem >> name >> value){
+			std::transform(name.begin(), name.end(), name.begin(), ::tolower);
 			scalingvalues[name] = value;
         }
     }
@@ -210,7 +211,6 @@ void ScalingParameter::loadScaling( QUrl filename) {
 	if (scalingvalues.size()!=0) {
 		for (auto it = scalingvalues.begin() ; it != scalingvalues.end() ; ++it ) {
 			std::string curname=it->first;
-			std::transform(curname.begin(), curname.end(), curname.begin(), ::tolower);
 			out << QString::fromStdString(curname) << " = " << it->second << " " << endl;
 		}
 	}
