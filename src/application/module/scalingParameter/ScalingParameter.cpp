@@ -63,9 +63,11 @@ bool TableParameterModel::setData(const QModelIndex &index, const QVariant &valu
 
 void TableParameterModel::construct( const std::set<std::string>& listnames) {
 	for (auto it=listnames.begin(); it!=listnames.end(); ++it) {
+		qDebug("fill model");
 		items.append( new ModelParameterItem(QString::fromStdString(*it), 1.0));
 	}
-	emit dataChanged(index(0, 0), index(0, 0));
+	this->beginResetModel();
+	this->endResetModel();
 }
 
 void TableParameterModel::construct( std::map<std::string, double> mapvalues) {
@@ -92,9 +94,9 @@ Qt::ItemFlags TableParameterModel::flags(const QModelIndex &index) const {
 }
 
 
-ScalingParameter::ScalingParameter(): m_tablemodel( nullptr)
+ScalingParameter::ScalingParameter(): m_tablemodel( new TableParameterModel( ))
 {
-    connect(&Context::instance(), &Context::modelFileChanged, this, &ScalingParameter::scaling);
+    connect(&Context::instance(), &Context::modelChanged, this, &ScalingParameter::scaling);
     scaling(); 
 }
 
@@ -119,8 +121,8 @@ void ScalingParameter::scaling()
 		out << endl;
 	}
 	else
-		out<< "No parameter is defined."<<endl;
-	 m_tablemodel=new TableParameterModel( m_listparamnames);
+	out<< "No parameter is defined."<<endl;
+	m_tablemodel->construct( m_listparamnames);
     emit infoChanged();
 
 }
@@ -179,7 +181,7 @@ void ScalingParameter::loadScaling( QUrl filename) {
         std::cerr<<" unable to open "<<filename.toLocalFile().toStdString()<<std::endl;
         return;
     }
-    std::cerr<<" open "<<filename.toLocalFile().toStdString()<<std::endl;
+    //std::cerr<<" open "<<filename.toLocalFile().toStdString()<<std::endl;
   
 	std::map<std::string, double> scalingvalues;
 	std::string name;
