@@ -58,6 +58,37 @@ void Context::clearLog()
     m_logMessage.clear();
     emit logMessageChanged();
 }
+void Context::log(QString const& message) {
+    piper::Context::log() << message << piper::lendl;
+}
+void Context::logSuccess(QString const& message) {
+    piper::Context::log() << piper::SUCCESS;
+    log(message);
+}
+void Context::logInfo(QString const& message) {
+    piper::Context::log() << piper::INFO;
+    log(message);
+}
+void Context::logStart(QString const& message) {
+    piper::Context::log() << piper::START;
+    log(message);
+}
+void Context::logDone(QString const& message) {
+    piper::Context::log() << piper::DONE;
+    log(message);
+}
+void Context::logWarning(QString const& message) {
+    piper::Context::log() << piper::WARNING;
+    log(message);
+}
+void Context::logError(QString const& message) {
+    piper::Context::log() << piper::ERRORMSG;
+    log(message);
+}
+void Context::logFailed(QString const& message) {
+    piper::Context::log() << piper::FAILEDMSG;
+    log(message);
+}
 
 void Context::newModel(const QUrl& parserRulesFile, const QUrl& sourceModelFile)
 {
