@@ -98,7 +98,8 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
         qmlRegisterType<piper::SofaDisplay>("piper.SofaDisplay",1,0,"SofaDisplay");
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
-        engine.rootContext()->setContextProperty("context", &Context::instance());
+		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
+		engine.rootContext()->setContextProperty("context", &Context::instance());
 
         Context::log() << INFO << QStringLiteral("Piper application started") << lendl;
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));

@@ -1,10 +1,12 @@
 #include "ScalingParameter.h"
 
 #include <QDebug>
+#include <QString>
 #include <QTextStream>
 #include <QFileInfo>
 #include <QProcess>
 #include <QCoreApplication>
+#include <QtQuick>
 #include <utility>
 
 #include <tinyxml/tinyxml2.h>
@@ -18,7 +20,59 @@ namespace piper {
     namespace scalingparameter {
 using namespace hbm;
 
-ScalingParameter::ScalingParameter()
+
+TableParameterModel::TableParameterModel( std::set<std::string> listnames, QObject *parent): QAbstractListModel (parent) {
+	construct( listnames);
+}
+
+int TableParameterModel::columnCount(const QModelIndex &parent) const {
+    Q_UNUSED(parent);
+    qDebug("columnCount");
+    return 2;
+}
+
+int TableParameterModel::rowCount(const QModelIndex &parent) const {
+    Q_UNUSED(parent);
+	qDebug("columnCount");
+	return items.count();
+}
+
+QVariant TableParameterModel::data(const QModelIndex &index, int role) const {
+	std::cout << "data " << role << std::endl;
+    switch (role) {
+        case NameRole: return items[index.row()]->m_name;
+        case ValueRole: return items[index.row()]->m_scalefactor;
+    }
+}
+
+QHash<int, QByteArray> TableParameterModel::roleNames() const {
+	std::cout << "roleNames "  << std::endl;
+    QHash<int, QByteArray> roles;
+    roles[NameRole] = "NameRole";
+    roles[ValueRole] = "ValueRole";
+
+    return roles;
+}
+
+bool TableParameterModel::setData(const QModelIndex &index, const QVariant &value, int role) {
+	std::cout << "setData "  << std::endl;
+    switch (role) {
+        case NameRole: items[index.row()]->m_name = value.toString(); break;
+        case ValueRole: items[index.row()]->m_scalefactor = value.toDouble(); break;
+    }
+    emit dataChanged(index, index);
+    return true;
+}
+
+void TableParameterModel::construct( const std::set<std::string>& listnames) {
+	for (auto it=listnames.begin(); it!=listnames.end(); ++it) {
+		items.append( new ModelParameterItem(QString::fromStdString(*it), 1.0));
+	}
+	emit dataChanged(index(0, 0), index(0, 0));
+}
+
+
+ScalingParameter::ScalingParameter(): m_tablemodel( nullptr)
 {
 	//why this?
     connect(&Context::instance(), &Context::modelFileChanged, this, &ScalingParameter::scaling);
@@ -35,11 +89,13 @@ void ScalingParameter::scaling()
 	QTextStream out(&m_info, QIODevice::WriteOnly);
 	HumanBodyModel& hbmref=Context::instance().model();
 	std::map<std::string, SId> listparam = hbmref.fem().getParameters().getListParameters();
+	
 
 	out << INFO << " Parameter defined in the model:" << endl;
 	if (listparam.size()>0) {
 		for (auto it = listparam.begin() ; it != listparam.end() ; ++it ) {
 			out << QString::fromStdString(it->first) << "(" << it->second.size() << "), ";
+			m_listparamnames.insert( it->first);
 		}
 		out << endl;
 	}
@@ -48,6 +104,14 @@ void ScalingParameter::scaling()
 
     emit infoChanged();
 
+}
+
+
+TableParameterModel* ScalingParameter::getModel(  )  {
+	std::cout << "pass model" << std::endl;
+	 m_tablemodel=new TableParameterModel( m_listparamnames);
+	// m_tablemodel->construct( m_listparamnames);
+	return m_tablemodel;
 }
 
 void ScalingParameter::doScaling(){
