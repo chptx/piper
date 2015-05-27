@@ -45,10 +45,12 @@ set(SOFA_INCLUDE_DIRS
     ${SOFA_EXTLIBS_INCLUDE_DIR}/extlibs/tinyxml
 )
 
+set(SOFA_LIBRARY_DIRS ${SOFA_EXTLIBS_LIB_DIR})
+
 #if(WIN32)
-    set(SOFA_LIBRARY_DIRS ${SOFA_EXTLIBS_LIB_DIR})
+#    set(SOFA_LIBRARY_DIRS ${CMAKE_BINARY_DIR}/lib/sofa)
 #else(WIN32)
-    set(SOFA_LIBRARY_DIRS ${CMAKE_BINARY_DIR}/lib/sofa)
+#    set(SOFA_LIBRARY_DIRS ${SOFA_EXTLIBS_LIB_DIR})
 #endif(WIN32)
 
 # required libraries for piper
