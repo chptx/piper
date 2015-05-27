@@ -28,11 +28,9 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 
 
 
-<!ELEMENT joint (name,entityA,entityB,CenterId?,FrameId?,Dof?)>
-<!ELEMENT entityA (#PCDATA)>
-<!ELEMENT entityB (#PCDATA)>
-<!ELEMENT CenterId (#PCDATA)>
-<!ELEMENT FrameId (#PCDATA)>
+<!ELEMENT joint (name,jointEntity,jointEntity,Dof)>
+<!ELEMENT jointEntity (name, FrameId)>
+
 <!ELEMENT Dof (#PCDATA)>
 
 
@@ -60,6 +58,7 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 
 <!ELEMENT FEJoints (name,Id,Type,FrameId,Dof)>
 <!ELEMENT Type (#PCDATA)>
+<!ELEMENT FrameId (#PCDATA)>
 
 <!ELEMENT ModelParameters (Id,Parameter+)>
 <!ELEMENT Parameter (name,values)>
