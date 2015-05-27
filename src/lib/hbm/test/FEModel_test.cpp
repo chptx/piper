@@ -492,11 +492,3 @@ protected:
 	}
 };
 
-TEST(test_frame, frame_test) {
-	Coord org(0, 0, 0);
-	Coord first( 10, 0, 0);
-	Coord second( 0, 10, 0);
-	Eigen::Matrix3d matrot;
-	Frame::getMatOrientation(org, first, second, AxisName::X, AxisName::Y, matrot);
-
-}
