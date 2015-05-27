@@ -38,7 +38,7 @@
 <!-- ************************************* -->
 <!-- ASSOCIATION -->
 <!-- ************************************* -->
-<!ELEMENT association			(entity*, landmarks*, joint*)>
+<!ELEMENT association			(entity*, landmarks*, joint*, parameter*)>
 <!ELEMENT entity				(keyword*)>
 <!ATTLIST entity
 		  name					CDATA			#REQUIRED
@@ -83,9 +83,6 @@
 <!ELEMENT id					(#PCDATA)>
 <!ELEMENT name					(#PCDATA)>
 
-<!-- ************************************* -->
-<!-- PARAMETER -->
-<!-- ************************************* -->
 <!ELEMENT parameter				(keyword*)>
 <!ATTLIST parameter
 		  name					CDATA			#REQUIRED
