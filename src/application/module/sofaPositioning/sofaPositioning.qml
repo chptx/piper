@@ -104,27 +104,46 @@ Item {
                 CollapsibleGroupBox {
                     width: parent.width
                     title: "Fixed bones"
-                    TableView {
-                        id: fixedBonesTableView
+                    ColumnLayout {
                         width: parent.width
-                        Layout.minimumHeight: 150
-                        selectionMode: SelectionMode.MultiSelection
-                        headerVisible: false
-                        model: ListModel {
-                            id: fixedBonesListModel
+                        RowLayout {
+                            Button {
+                                text: "All"
+                                tooltip: "Select all bones"
+                                onClicked: {
+                                    fixedBonesTableView.selection.selectAll();
+                                }
+                            }
+                            Button {
+                                text: "None"
+                                tooltip: "Deselect all bones"
+                                onClicked: {
+                                    fixedBonesTableView.selection.clear();
+                                }
+                            }
                         }
-                        TableViewColumn {
-                            title: "Bone"
-                            role: "id"
-                            width: fixedBonesTableView.viewport.width
-                            resizable: false
-                        }
-                        Connections {
-                            target: fixedBonesTableView.selection
-                            onSelectionChanged: {
-                                for (var i=0; i<fixedBonesListModel.count; i++) {
-                                    console.log(i+" "+fixedBonesListModel.get(i)["id"]+" "+fixedBonesTableView.selection.contains(i))
-                                    sofaScene.pythonInteractor.call("FixedBoneQmlInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesTableView.selection.contains(i));
+                        TableView {
+                            id: fixedBonesTableView
+                            width: parent.width
+                            Layout.minimumHeight: 150
+                            selectionMode: SelectionMode.MultiSelection
+                            headerVisible: false
+                            model: ListModel {
+                                id: fixedBonesListModel
+                            }
+                            TableViewColumn {
+                                title: "Bone"
+                                role: "id"
+                                width: fixedBonesTableView.viewport.width
+                                resizable: false
+                            }
+                            Connections {
+                                target: fixedBonesTableView.selection
+                                onSelectionChanged: {
+                                    for (var i=0; i<fixedBonesListModel.count; i++) {
+                                        console.log(i+" "+fixedBonesListModel.get(i)["id"]+" "+fixedBonesTableView.selection.contains(i))
+                                        sofaScene.pythonInteractor.call("FixedBoneQmlInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesTableView.selection.contains(i));
+                                    }
                                 }
                             }
                         }
