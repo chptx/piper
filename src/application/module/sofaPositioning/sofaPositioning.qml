@@ -72,24 +72,53 @@ Item {
                 width: parent.width
                 CollapsibleGroupBox {
                     Layout.fillWidth: true
+                    title: "Control"
+                    RowLayout {
+                        Button {
+                            id: positioningButton
+                            text: "Positioning"
+                            tooltip: "Start/Stop the positioning process"
+                            checkable: true
+                            onCheckedChanged: if(sofaScene) sofaScene.play = positioningButton.checked
+
+                            Connections {
+                                target: sofaScene
+                                ignoreUnknownSignals: true
+                                onPlayChanged: {
+                                    positioningButton.checked = sofaScene.play;
+                                }
+                            }
+                        }
+                        Button {
+                            id: resetButton
+                            text: "Reset"
+                            tooltip: "Reset the positioning"
+                            onClicked: {
+                                if(sofaScene)
+                                    sofaScene.reset();
+                            }
+                        }
+                    }
+                }
+
+                CollapsibleGroupBox {
+                    width: parent.width
                     title: "Fixed bones"
                     TableView {
                         id: fixedBonesTableView
-                        Layout.fillWidth: true
+                        width: parent.width
                         Layout.minimumHeight: 150
                         selectionMode: SelectionMode.MultiSelection
                         headerVisible: false
                         model: ListModel {
                             id: fixedBonesListModel
                         }
-
                         TableViewColumn {
                             title: "Bone"
                             role: "id"
-                            width: fixedBonesTableView.viewport.width / 2
+                            width: fixedBonesTableView.viewport.width
                             resizable: false
                         }
-
                         Connections {
                             target: fixedBonesTableView.selection
                             onSelectionChanged: {
@@ -97,18 +126,16 @@ Item {
                                     console.log(i+" "+fixedBonesListModel.get(i)["id"]+" "+fixedBonesTableView.selection.contains(i))
                                     sofaScene.pythonInteractor.call("FixedBoneQmlInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesTableView.selection.contains(i));
                                 }
-
                             }
-
                         }
                     }
                 }
                 JointsController {
                     id: jointsController
-                    Layout.fillWidth: true
+                    width: parent.width
                 }
                 CollapsibleGroupBox {
-                    Layout.fillWidth: true
+                    width: parent.width
                     title: "Update Model"
                     RowLayout {
                         CheckBox {
