@@ -6,21 +6,29 @@ using namespace std;
 namespace piper { 
 	namespace hbm {
 		void FEModelParameter::setValue( const std::string& valuename, const std::vector<double>& value) {
-			m_def[valuename] = value;
+			string lowervaluename( valuename);
+			std::transform(lowervaluename.begin(), lowervaluename.end(), lowervaluename.begin(), ::tolower);
+			m_def[lowervaluename] = value;
 		}
 
 		vector<double> FEModelParameter::get( const string& valuename) const {
-			return m_def.at(valuename);
+			string lowervaluename( valuename);
+			std::transform(lowervaluename.begin(), lowervaluename.end(), lowervaluename.begin(), ::tolower);
+			return m_def.at(lowervaluename);
 		}
 
 		void FEModelParameter::deleteParam( const std::string& valuename) {
-			m_def.erase( valuename);
+			string lowervaluename( valuename);
+			std::transform(lowervaluename.begin(), lowervaluename.end(), lowervaluename.begin(), ::tolower);
+			m_def.erase( lowervaluename);
 		}
 
 		set<string> FEModelParameter::getListParameterNames() const {
 			std::set<std::string> names;
-			for (map_parameter::const_iterator it=m_def.begin(); it!=m_def.end(); ++it)
-				names.insert( it->first);
+			for (map_parameter::const_iterator it=m_def.begin(); it!=m_def.end(); ++it) {
+				std::string curname=it->first;
+				names.insert( curname);
+			}
 			return names;
 		}
 

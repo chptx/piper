@@ -1309,6 +1309,7 @@ namespace piper {
 							vector<VarBase*> loc=vloc[0];
 							ParseParam pp=loc[0]->getParam();
 							string paramname = vloc[1].back()->get<std::string>( 0);
+							std::transform(paramname.begin(), paramname.end(), paramname.begin(), ::tolower);
 							int count=0;
 							for (itbool=p->curupdatecontext.isupdateline.begin(); itbool!=p->curupdatecontext.isupdateline.end(); ++itbool) {
 								if (*itbool) { 
@@ -2072,6 +2073,7 @@ namespace piper {
 				std::map<std::string, VId> parameterRequired;
 				for(ParserInfo::parameterContextCont::const_iterator it=p.parametercontext.begin(); it!=p.parametercontext.end(); ++it) {
 					string paramname = it->first;
+					std::transform(paramname.begin(), paramname.end(), paramname.begin(), ::tolower);
 					vector<IdFormat> vidf=it->second;
 					VId vid;
 					for (vector<IdFormat>::const_iterator itt=vidf.begin(); itt!=vidf.end(); ++itt) {
