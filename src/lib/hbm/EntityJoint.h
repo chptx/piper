@@ -34,14 +34,15 @@ namespace piper {
 			EntityJoint(std::string const& name);
 			EntityJoint(tinyxml2::XMLElement* element);
 
-			void serializeXml(tinyxml2::XMLElement* element) const;
+            void serializeXml(tinyxml2::XMLElement* element) const;
 
+			void setDof( const std::array<bool,6> dof);
  			void setEntity1( const std::string& name);
 			void setEntity2( const std::string& name);
 			void setEntity1FrameId(Id const& id) {m_entity1FrameId = id;}
-		        void setEntity2FrameId(Id const& id) {m_entity2FrameId = id;}
+            void setEntity2FrameId(Id const& id) {m_entity2FrameId = id;}
 
-			std::string const& name() const ;
+            std::string const& name() const;
 
 			/** (TX, TY, TZ, RX, RY RZ)
 			* O: blocked; 1: free
@@ -53,20 +54,14 @@ namespace piper {
             Id const& getEntity2FrameId() const {return m_entity2FrameId;}
 
 		private:
-			// name of the joint
+
 			std::string m_name;
-			// name of the Master Entity
-			std::string m_entity_master;
-			// name of the Slave Entity
-			std::string m_entity_slave;
-			// Id of the Master Frame
-			Id m_frame_master;
-			// Id of the Slave Frame
+            std::string m_entity_name1, m_entity_name2;
+            Id m_entity1FrameId, m_entity2FrameId;
 			Id m_frame_slave;
 			std::array<bool,6> m_dof;
 
-
-
+            /// @todo error checking
 			void parseXml(tinyxml2::XMLElement* element);
 
 		};
