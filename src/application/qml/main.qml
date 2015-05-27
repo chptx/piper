@@ -374,22 +374,12 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             action: sofaPositioningAction
                         }
-                    }
 					Button {
 							id: scalingparameterButton
 							Layout.fillWidth: true
-		//					style: ButtonStyle {
-		//						label: Text {
-		//							renderType: control.renderType 
-		//							verticalAlignment: Text.AlignVCenter
-		//							horizontalAlignment: Text.AlignHCenter
-		//							font.pointSize: 7
-		//							text: control.text
-		//							  }
-		//						}
-	                        	action: scalingParameterAction
+                        	action: scalingParameterAction
 					}
-
+                    }
                 }
                 Button {
                     anchors.bottom: leftPanel.bottom
