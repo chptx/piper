@@ -18,7 +18,7 @@ The main window is composed of :
 </ul>
 
 \image html 3ddisplaymain.png "3D Display Module Main Window"
-\image latex 3ddisplaymain.png "3D Display Module Main Window" 
+\image latex 3ddisplaymain.png "3D Display Module Main Window" width=\textwidth
 
 The 3D display module makes use of the \ref display3DContext. The 3D display context draws the model according to the selected options from the Options Tab Panel (e.g. \ref display3DEntitiesSelection, \ref display3DQuality, \ref display3DElementSelection... )
 \n The previous image shows the 3D display of a model. The selected options are the "fullmodel" diplay mode, all available elements, and a clipping plane activated. 
@@ -36,11 +36,11 @@ The Entities radio button activates the display of entities as defined during pr
 \n Other options remain valid in this mode (\ref display3DQuality, \ref display3DElementSelection, display edges ...)
 
 \image html 3ddisplayentities.png "3D Display Module : display entities"
-\image latex 3ddisplayentities.png "3D Display Module : display entities" 
+\image latex 3ddisplayentities.png "3D Display Module : display entities"  width=\textwidth
 
 
 \image html 3ddisplayentitiessubset.png "3D Display Module : entities selection"
-\image latex 3ddisplayentitiessubset.png "3D Display Module : entities selection" 
+\image latex 3ddisplayentitiessubset.png "3D Display Module : entities selection" width=\textwidth
 
 \subsubsection display3DFullModelSelection Display Full model 
 The FullModel radio button activates the display of all the elements available in the model (being or not part of an entity or a group). The first image above illustrates this option.
@@ -53,21 +53,21 @@ The display quality checkbox activates the drawing of elements with a color base
 \n The following image shows the display of quality on a model. The metric used is the ScaledJacobian and here only triangles surface elements are visible because of the model construction, although quality is being computed for other elements and would be displayed identically. Here a red to blue color map is associated with quality values ranging [0;1]
 
 \image html 3ddisplayquality1.png "3D Display Module : Display Quality"
-\image latex 3ddisplayquality1.png "3D Display Module : Display Quality" 
+\image latex 3ddisplayquality1.png "3D Display Module : Display Quality" width=\textwidth
 
 
 \subsubsection display3DElementSelection Element selections
 The element checkboxes activate the drawing of the selected elements. Other options remain valid in this mode (\ref display3DQuality, \ref display3DEntitiesSelection, \ref display3DFullModelSelection, display edges ...) 
 
 \image html 3ddisplayelement.png "3D Display Module : Display elements Hexa"
-\image latex 3ddisplayelement.png "3D Display Module : Display elements Hexa"
+\image latex 3ddisplayelement.png "3D Display Module : Display elements Hexa" width=\textwidth
 
 
 \subsubsection display3DItems Display Items
 The items checkboxes activate the drawing of the selected items if available (landmarks, controlpoints )
 
 \image html 3ddisplayctrlpt.png "3D Display Module : Display control points"
-\image latex 3ddisplayctrlpt.png "3D Display Module : Display control points"
+\image latex 3ddisplayctrlpt.png "3D Display Module : Display control points" width=\textwidth
 
 \subsection display3DToolsTab Display Tools Tab
 The display tools tab enables to select and configure tools.
@@ -76,7 +76,7 @@ The display tools tab enables to select and configure tools.
 \n It is to be noted that modifications of the position or normal vector should be validated using the update button. 
 \n Other options remain valid in this mode (e.g. \ref display3DEntitiesSelection, \ref display3DFullModelSelection, \ref display3DQuality, \ref display3DElementSelection... )
 \image html 3ddisplayclip.png "3D Display Module : Clipping Plane"
-\image latex 3ddisplayclip.png "3D Display Module : Clipping Plane"
+\image latex 3ddisplayclip.png "3D Display Module : Clipping Plane" width=\textwidth
 
 \subsection display3DQualityOptionsTab Quality Display Options Tab
 The Quality Display Options tab enables to configure the quality metric and the display of quality.
@@ -89,13 +89,13 @@ The Quality Display Options tab enables to configure the quality metric and the 
 \n \n The following images illustrate the use of ranges and selectively displaying the different ranges.
 
 \image html 3ddisplayquality2range.png "3D Display Module : Display quality range example 1"
-\image latex 3ddisplayquality2range.png "3D Display Module : Display quality range example 1"
+\image latex 3ddisplayquality2range.png "3D Display Module : Display quality range example 1" width=\textwidth
 
 \image html 3ddisplayquality3range2.png "3D Display Module : Display quality range example 2"
-\image latex 3ddisplayquality3range2.png "3D Display Module : Display quality range example 2"
+\image latex 3ddisplayquality3range2.png "3D Display Module : Display quality range example 2" width=\textwidth
 
 \image html 3ddisplayquality3range3.png "3D Display Module : Display quality range example 3"
-\image latex 3ddisplayquality3range3.png "3D Display Module : Display quality range example 3"
+\image latex 3ddisplayquality3range3.png "3D Display Module : Display quality range example 3" width=\textwidth
 
 TODO
 */

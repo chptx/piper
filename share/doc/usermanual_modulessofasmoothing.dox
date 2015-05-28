@@ -1,9 +1,9 @@
-/*! \page modulesofasmoothing Sofa smoothing Module
+/*! \page modulesofasmoothing Sofa Smoothing Module
 
 This module implements laplacian smoothing of the whole FE model. The number of iterations of the filter can be selected.
 
 \image html moduleSofaSmoother01.png "Sofa Smoothing Module UI"
-\image latex moduleSofaSmoother01.png "Sofa Smoothing Module UI"
+\image latex moduleSofaSmoother01.png "Sofa Smoothing Module UI" width=\textwidth
 
 The UI of this module shows the original model (yellow wireframe mesh) and the smoothed mesh (blue mesh) using the \ref display3DContext.
 
