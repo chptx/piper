@@ -60,6 +60,9 @@ set(SOFA_LIBRARIES
     SofaGuiCommon
     SofaHelper
 )
+if(UNIX)
+    LIST(APPEND SOFA_LIBRARIES SofaPython)
+endif(UNIX)
 
 # required plugins for piper
 set(SOFA_PLUGINS 
