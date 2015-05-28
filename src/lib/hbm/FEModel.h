@@ -165,7 +165,7 @@ namespace piper {
 			const Elements3D& getElements3D() const {return m_elem3D;}
 			Elements3D& getElements3D() {return m_elem3D;}
             Element3D const& getElement3D(const Id& id) const;
-//            GroupElements3D const& getGroupElement3D(const Id& id) const;
+            GroupElements3D const& getGroupElements3D(const Id& id) const;
 			//const Elements3D getElements3D( const GroupElements3D* ge) const;
 			//const Elements3D getElements3D( const GroupGroups* ge) const;
 			// ------------- Utilities: Elements2D -------------
