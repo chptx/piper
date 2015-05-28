@@ -1,0 +1,11 @@
+/**
+
+\page pageLimitations
+
+\section secLimitationsModules Modules
+
+\subsection secLimitationsSofaPositioning Sofa Positioning
+- The module does not work using all defined joints, please use the Parsingrules_LSDyna.xml available on the piper_model git repository, branch [piper-v0_1]
+- The right panel need to be resized to be displayed correctly
+
+*/
