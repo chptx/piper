@@ -19,7 +19,7 @@ MeshPiper::MeshPiper(piper::hbm::HumanBodyModel const& model, std::string const&
 
 	bool spy=true;
 	// group element 2D
-	vector<ElemDef> v2d;
+    std::vector<ElemDef> v2d;
 	if (entity.groupElement2D.size() > 0 ) {
 		for (auto it = entity.groupElement2D.begin(); it != entity.groupElement2D.end(); ++it) {
 			SId sid = fem.getGroupElements2D(*it).get();
@@ -33,7 +33,7 @@ MeshPiper::MeshPiper(piper::hbm::HumanBodyModel const& model, std::string const&
 	}
 
 	if (spy) {
-		vector<ElemDef> v3d, v2dadd;
+        std::vector<ElemDef> v3d, v2dadd;
 		for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
 			SId sid = fem.getGroupElements3D(*it).get();
 			for(auto it=sid.begin(); it!=sid.end(); ++it) {
