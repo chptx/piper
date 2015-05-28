@@ -1,0 +1,25 @@
+/*! \page moduleSofaPositioning Sofa Positioning Module
+
+This module implements a light physics simulation to let the user position the model in a realistic and precise way.
+
+\image html moduleSofaPositioning01.png "Sofa Positioning Module UI" 
+\image latex moduleSofaPositioning01.png "Sofa Positioning Module UI" width=\textwidth
+
+\section secModuleSofaPositioning3dView 3D View
+
+Using the \ref display3DContext this module shows to the user:
+- the skin envelop of the model in semi translucent pink
+- the bones in white
+- the frames of the robotic joints (x: red, y: green, z: blue)
+- white dots to represent the model nodes, when "Compute all nodes" is selected
+
+\section secModuleSofaPositioningControl Controlling the positioning
+
+The right panel let the user control the positioning process.
+
+- <b> Control </b> : \t Position starts/stops the positioning and \t Reset to go back to the original state.
+- <b> Fixed bones </b> : select the bones that must remain fixed during the positioning.
+- <b> Joints controller </b> : add controllers for the joints that are to be moved, set the desired values and validate.
+- <b> Update Model </b> : the computation of the coordinates of all the vertices can be enabled/disabled, when enabled the model can be updated
+
+*/
