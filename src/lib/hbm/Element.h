@@ -56,7 +56,7 @@ namespace piper {
 		};
 
 
-		class Element3D: public Element, public IdGenerator<Element3D> {
+		class HBM_EXPORT Element3D: public Element, public IdGenerator<Element3D> {
 		public:
 			Element3D(): Element() {};
 			Element3D(const Id& eid): Element( eid) {};
