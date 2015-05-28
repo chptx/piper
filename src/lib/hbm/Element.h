@@ -65,7 +65,6 @@ namespace piper {
 
 			static ElementType getTypeFromN( const int& n);
 
-			static std::vector<ElemDef> extractElement2DfromElement3Ddefinition( std::vector<ElemDef>& elem3d);
 		};
 
 		class HBM_EXPORT Element2D: public Element, public IdGenerator<Element2D> {
@@ -76,8 +75,6 @@ namespace piper {
 			virtual void add(FEModel* mesh);
 
 			static ElementType getTypeFromN( const int& n);
-			static bool checkFreeEdge( std::vector<ElemDef>& elem2d);
-
 		};
 
 		class Element1D: public Element, public IdGenerator<Element1D> {
@@ -114,12 +111,7 @@ namespace piper {
 			Elements1D(): MeshComponentContainer< Element1D>( "ELEMENTS1D")  {};
 		};
 
-		struct CompElem
-		{
-			bool operator() ( ElemDef e1,ElemDef e2) ;
-			static bool compareElem( ElemDef e1,ElemDef e2);
-			static bool testElem( ElemDef e1,ElemDef e2);
-		};
+
 
 	}
 }

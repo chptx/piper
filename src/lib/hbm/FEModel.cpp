@@ -457,10 +457,6 @@ namespace piper {
 			return m_gelem3d.getEntity( id);
 		}
 
-		GroupElements3D const& FEModel::getGroupElements3D(const Id& id) const {
-			return *m_gelem3d.getEntity(id);
-		}
-
 		template< >
 		GroupGroups* FEModel::get<GroupGroups>( const Id& id) {
 			return m_ggroup.getEntity( id);
