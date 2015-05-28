@@ -4,6 +4,10 @@ project(sofaTools)
 link_directories(${SOFA_LIBRARY_DIRS})
 include_directories(${SOFA_INCLUDE_DIRS})
 
+# some sofa header needs boost
+find_package(Boost REQUIRED)
+include_directories(${Boost_INCLUDE_DIRS})
+
 set(HEADER_FILES
     MeshPiper.h
     generateRigid.h
