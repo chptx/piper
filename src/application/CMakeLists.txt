@@ -73,9 +73,6 @@ if(${SOFA_USE_EXTERNAL})
     add_dependencies(piper sofa-update)
 endif(${SOFA_USE_EXTERNAL})
 
-if(UNIX)
-    set_target_properties(piper PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
-endif(UNIX)
 install(TARGETS piper
     RUNTIME DESTINATION bin) # BUNDLE DESTINATION . COMPONENT Runtime - I think it is ony for macosx bundle
 
