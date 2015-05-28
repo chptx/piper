@@ -34,7 +34,6 @@
 #include <SofaBaseTopology/TopologyData.inl>
 #include <SofaBaseTopology/RegularGridTopology.h>
 #include <SofaBaseMechanics/AddMToMatrixFunctor.h>
-#include <sofa/simulation/common/Simulation.h>
 
 #ifdef SOFA_SUPPORT_MOVING_FRAMES
 #include <sofa/core/behavior/InertiaForce.h>
@@ -459,7 +458,7 @@ void DiagonalMass<DataTypes, MassType>::accFromF(const core::MechanicalParams* /
 {
 
     const MassVector &masses= f_mass.getValue();
-    helper::WriteAccessor< DataVecDeriv > _a = a;
+    helper::WriteOnlyAccessor< DataVecDeriv > _a = a;
     const VecDeriv& _f = f.getValue();
 
     for (unsigned int i=0; i<masses.size(); i++)

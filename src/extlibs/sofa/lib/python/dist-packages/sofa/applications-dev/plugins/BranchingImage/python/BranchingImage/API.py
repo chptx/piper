@@ -44,7 +44,7 @@ class Image(SofaImage.API.Image):
         biPath = SofaPython.Tools.getObjectPath(self.branchingImage)
         self.node.createObject("BranchingImageToImageConverter", template="Branching"+self.imageType+","+self.imageType, name="converter", inputBranchingImage="@"+biPath+".branchingImage", conversionType=conversionType)
         # TODO: storing in a container is required here, otherwise there is a crash..  fix bug in BranchingImageToImageConverter (multiple calls to conversion when interacting with viewer gui)
-        self.converter = self.node.createObject("ImageContainer", template=self.imageType, name="converted", image="@converter.image", transform="@"+SofaPython.Tools.getObjectPath(self.branchingImage)+".transform")
+        self.converter = self.node.createObject("ImageContainer", template=self.imageType, name="converted", image="@converter.image", transform="@"+SofaPython.Tools.getObjectPath(self.branchingImage)+".transform", drawBB="false")
 
     def addViewer(self):
         if self.branchingImage is None:
@@ -63,11 +63,12 @@ class Image(SofaImage.API.Image):
         if self.branchingImage is None:
             print "[BranchingImage.API.Image] ERROR: no image"
         imagePath = SofaPython.Tools.getObjectPath(self.branchingImage)
-        self.exporter = self.node.createObject("ImageExporter", template="Branching"+self.imageType, name="exporter", image="@"+imagePath+".image", transform="@"+imagePath+".transform", filename=self.getFilename(filename, directory), exportAtEnd=True, printLog=True)
+        self.exporter = self.node.createObject("ImageExporter", template="Branching"+self.imageType, name="exporter", image="@"+imagePath+".image", transform="@"+imagePath+".transform", filename=self.getFilename(filename, directory), exportAtBegin=True, printLog=True)
+
 
 class Sampler(SofaImage.API.Sampler):
 
-    def __init__(self, parentNode, name):
+    def __init__(self, parentNode, name=''):
         SofaImage.API.Sampler.__init__(self, parentNode, name)
 
     def addImageSampler(self, image, nbSamples, fixedPosition=list(), **kwargs):

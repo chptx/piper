@@ -20,7 +20,7 @@ class Model(SofaPython.sml.Model):
             # sml.Mesh
             mesh = SofaPython.sml.Model.Mesh()
             mesh.format = "piper"
-            mesh.id = entity.name()
+            mesh.id = entity.name()+"_mesh"
             mesh.name = entity.name()
             mesh.source = entity.name()
             self.meshes[entity.name()] = mesh
@@ -31,14 +31,15 @@ class Model(SofaPython.sml.Model):
             solid.position = [0,0,0,0,0,0,1]
             solid.addMesh(mesh)
             if entity.name() in SofaPiper.catalog.bones:
-                solid.tags.add("bone")
-                rigidInfo = piper.sofa.generateRigid(hbmModel, entity.name(), SofaPython.units.density_from_SI(1000.))
-                print "generateRigid", rigidInfo
-                solid.mass = rigidInfo[0]
-                solid.com = rigidInfo[1:4]
-                solid.inertia = rigidInfo[11:18]
-
-            elif entity.name() == "Skin":
+                if not len(entity.groupElement2D)>0:
+                    piper.common.logWarning("no 2D element in bone "+entity.name()+" - ignored")
+                else:
+                    solid.tags.add("bone")
+                    rigidInfo = piper.sofa.generateRigid(hbmModel, entity.name(), SofaPython.units.density_from_SI(1000.))
+                    solid.mass = rigidInfo[0]
+                    solid.com = rigidInfo[1:4]
+                    solid.inertia = rigidInfo[11:18]
+            elif "Skin" in entity.name() or "skin" in entity.name() :
                 solid.tags.add("skin")
             self.solids[entity.name()] = solid
 
@@ -48,20 +49,20 @@ class Model(SofaPython.sml.Model):
             joint = SofaPython.sml.Model.JointGeneric()
             joint.id = entityJoint.name()
             joint.name = entityJoint.name()
-            if not (entityJoint.getEntity1() in self.solids and entityJoint.getEntity2() in self.solids):
-                piper.common.logWarning("missing entity in joint " + entityJoint.name() + " - skipped")
+            # more precise warning message
+            if not (entityJoint.getEntity1() in self.solids and "bone" in self.solids[entityJoint.getEntity1()].tags
+                and entityJoint.getEntity2() in self.solids and "bone" in self.solids[entityJoint.getEntity2()].tags ):
+                piper.common.logWarning("missing bone entity in joint " + entityJoint.name() + " - ignored")
                 continue
             joint.solids[0] = self.solids[entityJoint.getEntity1()]
             joint.solids[1] = self.solids[entityJoint.getEntity2()]
 
             joint.offsets[0] = SofaPython.sml.Model.Offset()
+            joint.offsets[0].name = entityJoint.name()+"_"+entityJoint.getEntity1()
             joint.offsets[0].value = hbmModel.fem().getFrameOriginVec(entityJoint.getEntity1FrameId()) + hbmModel.fem().getFrameOrientationVec(entityJoint.getEntity1FrameId())
             joint.offsets[1] = SofaPython.sml.Model.Offset()
+            joint.offsets[1].name = entityJoint.name()+"_"+entityJoint.getEntity2()
             joint.offsets[1].value = hbmModel.fem().getFrameOriginVec(entityJoint.getEntity2FrameId()) + hbmModel.fem().getFrameOrientationVec(entityJoint.getEntity2FrameId())
-
-            print "entity1 frame:", hbmModel.fem().getFrameOriginVec(entityJoint.getEntity1FrameId()), hbmModel.fem().getFrameOrientationVec(entityJoint.getEntity1FrameId())
-
-            print "dof:", entityJoint.getDofVec()
             for index,isDof in enumerate(entityJoint.getDofVec()):
                 if isDof:
                     dof = SofaPython.sml.Model.Dof()

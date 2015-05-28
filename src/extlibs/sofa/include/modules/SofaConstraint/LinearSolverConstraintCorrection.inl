@@ -26,11 +26,11 @@
 #define SOFA_CORE_COLLISION_LINEARSOLVERCONTACTCORRECTION_INL
 
 #include "LinearSolverConstraintCorrection.h"
-#include <sofa/core/behavior/ConstraintCorrection.inl>
 #include <sofa/defaulttype/RigidTypes.h>
 #include <sofa/simulation/common/Node.h>
 #include <sofa/simulation/common/MechanicalVisitor.h>
 #include <sofa/core/visual/VisualParams.h>
+#include <sofa/core/behavior/ConstraintCorrection.inl>
 
 #include <sstream>
 #include <list>

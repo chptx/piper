@@ -41,7 +41,7 @@ public slots:
     void clear();
 
 public:
-    Q_PROPERTY(sofa::qtquick::Scene* scene READ scene WRITE setScene NOTIFY sceneChanged);
+    Q_PROPERTY(sofa::qtquick::Scene* scene READ scene WRITE setScene NOTIFY sceneChanged)
 
 public:
     Scene* scene() const		{return myScene;}
@@ -55,6 +55,7 @@ protected:
     Q_INVOKABLE QVariant get(int row) const;
     Q_INVOKABLE sofa::qtquick::SceneComponent* getComponentById(int row) const;
     Q_INVOKABLE void setCollapsed(int row, bool value);
+	Q_INVOKABLE void markDirty() {myIsDirty = true;}
 
 signals:
     void sceneChanged(sofa::qtquick::Scene* newScene);
@@ -74,10 +75,12 @@ protected:
 private:
     enum {
         NameRole = Qt::UserRole + 1,
+        MultiParentRole,
         DepthRole,
         VisibilityRole,
         TypeRole,
-        IsNodeRole
+        IsNodeRole,
+        CollapsibleRole
     };
 
     struct Item
@@ -85,6 +88,7 @@ private:
         Item() :
             parent(0),
             children(0),
+            multiparent(false),
             depth(0),
             visibility(0),
             base(0),
@@ -97,6 +101,7 @@ private:
 
         Item*                                   parent;
         QVector<Item*>                          children;
+        bool                                    multiparent;
         int                                     depth;
         int                                     visibility;
 
@@ -109,10 +114,13 @@ private:
     Item buildNodeItem(Item* parent, sofa::core::objectmodel::BaseNode* node) const;
     Item buildObjectItem(Item* parent, sofa::core::objectmodel::BaseObject* object) const;
 
+private:
+    bool isAncestor(Item* ancestor, Item* child);
 
 private:
     QList<Item>                     myItems;
     int                             myUpdatedCount;
+	bool							myIsDirty;
     Scene*                          myScene;
 
 };

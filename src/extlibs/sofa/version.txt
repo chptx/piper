@@ -9,6 +9,7 @@ piper_sofa      03665682083b701721451bb9c82300a3e7a86639
 ** x86_64-linux-gnu
 
 repository      revision
-sofa            ccf31ca7f0760f47fca030ed835ec36ae89cf47a
-BranchingImage  9312ab65ac6e24fddf87e06754bb56cd31967469
-piper_sofa      855fd74162d902375568645f1ab6ae7e181ccece
+sofa            18113fad64cb2599edd58cf8712a4fb0a842715d
+BranchingImage  3afc6783177321afba2d8bb23a03117131eb764f
+sofaqtquick     acc7a691fc303c0e0c11c6d327ad0533987a6b3e
+piper_sofa      8758a09b6c03df96a5c3b20d7460020aebac1d4e

@@ -174,6 +174,9 @@ class ScenePrepare(Compliant.sml.SceneArticulatedRigid):
         self.param.showAffine = True
         self.param.showAffineScale = 50E-3 # m
 
+        self.param.showRigidVertex = True
+        self.param.showRigidVertexScale = 5e-3 # m
+
         self.param.showGPScale = 2E-3 # m
 
         self.param.softTissueTags=["ligament","muscle","skin"]
@@ -185,9 +188,9 @@ class ScenePrepare(Compliant.sml.SceneArticulatedRigid):
             self.model.setTagFromTag(t,"rigid")
         Compliant.sml.SceneArticulatedRigid.createScene(self)
 
-        self.node.createObject("RequiredPlugin", pluginName="Image")
-        self.node.createObject("RequiredPlugin", pluginName="BranchingImage")
-        self.node.createObject("RequiredPlugin", pluginName="Flexible")
+        self.node.createObject("RequiredPlugin", name="Image")
+        self.node.createObject("RequiredPlugin", name="BranchingImage")
+        self.node.createObject("RequiredPlugin", name="Flexible")
 
         self.node.createObject('VisualStyle', displayFlags='showBehaviorModels showVisual')
         self.node.createObject('BackgroundSetting',color='1 1 1')
@@ -226,6 +229,8 @@ class ScenePrepare(Compliant.sml.SceneArticulatedRigid):
         self.nodes["dofAffine"].addChild(self.nodes["dof"])
 
         mergedNodes = self.nodes["dof"].createObject("MergeMeshes", name="mergedNodes", nbMeshes="2", position1=SofaPython.Tools.listListToStr(rigidVertex),  position2=self.AffineDof.src)
+        if self.param.showRigidVertex:
+            self.nodes["dof"].createObject("MechanicalObject", name="displayRigidVertex", position=SofaPython.Tools.listListToStr(rigidVertex), showObject=True, showObjectScale=units.length_from_SI(self.param.showRigidVertexScale), drawMode=1, showColor="1. 0. 0. 1." )
         mergedCells = self.nodes["dof"].createObject('MergeVectors',name='cells',nbInputs=len(self.cells), **dict({ 'input'+str(i+1): '@'+SofaPython.Tools.getObjectPath(c)+'.cell' for i,c in enumerate(self.cells) }) )
 
         # shape function
@@ -292,6 +297,9 @@ class SceneSimu(Compliant.sml.SceneArticulatedRigid):
         self.AffineMass=None
         self.AffineDof=None
 
+        self.entitiesProp = None
+        self.skinLabels=set() # gather all labels from skin solids
+
         # parameters
         self.param.contactCompliance = 1e-2 # s^2/kg
 
@@ -313,17 +321,20 @@ class SceneSimu(Compliant.sml.SceneArticulatedRigid):
             self.model.setTagFromTag(t,"rigid")
         Compliant.sml.SceneArticulatedRigid.createScene(self)
 
-        self.node.createObject("RequiredPlugin", pluginName="Image")
-        self.node.createObject("RequiredPlugin", pluginName="BranchingImage")
-        self.node.createObject("RequiredPlugin", pluginName="Flexible")
+        self.node.createObject("RequiredPlugin", name="Image")
+        self.node.createObject("RequiredPlugin", name="BranchingImage")
+        self.node.createObject("RequiredPlugin", name="Flexible")
         if len(self.model.slidingContacts) !=0 :
-            self.node.createObject("RequiredPlugin", pluginName="ContactMapping")
+            self.node.createObject("RequiredPlugin", name="ContactMapping")
 
         self.node.createObject('VisualStyle', displayFlags='showBehaviorModels showVisual')
         self.node.createObject('BackgroundSetting',color='1 1 1')
 
         # entities
         self.entitiesProp = Tools.EntityProperties.read(self.dataDir)
+        for id,entityProp in self.entitiesProp.entities.iteritems():
+            if "skin" in self.model.solids[id].tags:
+                self.skinLabels.update(entityProp.allLabels())
 
         # images
         imageNode = self.createChild(self.node, "image")
@@ -437,8 +448,8 @@ class SceneRegistration(SceneSimu):
     def createScene(self):
         SceneSimu.createScene(self)
 
-        self.node.createObject("RequiredPlugin", pluginName="Registration")
-        self.node.createObject("RequiredPlugin", pluginName="ContactMapping")
+        self.node.createObject("RequiredPlugin", name="Registration")
+        self.node.createObject("RequiredPlugin", name="ContactMapping")
         self.node.getObject('VisualStyle').displayFlags='showBehaviorModels showVisual showForceFields'
 
         # Registration
@@ -568,9 +579,9 @@ class SceneScalePrepare(SofaPython.sml.BaseScene):
 
 
     def createScene(self):
-        self.node.createObject("RequiredPlugin", pluginName="Image")
-        self.node.createObject("RequiredPlugin", pluginName="BranchingImage")
-        self.node.createObject("RequiredPlugin", pluginName="Flexible")
+        self.node.createObject("RequiredPlugin", name="Image")
+        self.node.createObject("RequiredPlugin", name="BranchingImage")
+        self.node.createObject("RequiredPlugin", name="Flexible")
         self.node.createObject('VisualStyle', displayFlags='showBehaviorModels showVisual')
 
         insertBiFromModel(self)
@@ -644,9 +655,9 @@ class SceneScale(SofaPython.sml.BaseScene):
 
         self.entitiesProp = Tools.EntityProperties.read(self.dataDir)
         
-        self.node.createObject("RequiredPlugin", pluginName="Image")
-        self.node.createObject("RequiredPlugin", pluginName="BranchingImage")
-        self.node.createObject("RequiredPlugin", pluginName="Flexible")
+        self.node.createObject("RequiredPlugin", name="Image")
+        self.node.createObject("RequiredPlugin", name="BranchingImage")
+        self.node.createObject("RequiredPlugin", name="Flexible")
         self.node.createObject('VisualStyle', displayFlags='showBehaviorModels showVisual')
 
         # images
