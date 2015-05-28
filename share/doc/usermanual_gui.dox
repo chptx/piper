@@ -29,6 +29,22 @@ Exports the model (transformed by PIPER application) in  a new directory. It Gen
 \subsection modulselect Module Selection
 
 Available modules integrated in the PIPER application can be selected in the module selection panel. For each module, see help module:
+
+\subsection display3DContext 3D Display Context
+
+\n \n The interactive navigation is performed using the mouse to :
+\li \b rotate (yaw+pitch) : using right click "press&hold"
+\li \b pan : using middle click "press&hold"
+\li \b zoom : using the scroll wheel
+\li \b rotate (roll) : using right click "press&hold" while "press&holding" the "Ctrl" key
+
+\subsubsection secDisplay3dMultiviex MultiView
+MultiView display is available by drag+dropping the very Top-Right corner of the 3D context towards the left hand side or towards the bottom. Alternatively, the bottom-left corner offers the same functionality in opposite directions.
+\n In order to remove the Multiple views created, one has to operate backward, namely drag+dropping the very Top-Right corner of the multiple (sub) 3D context towards another sub 3D context located on its right side or on its upper side. Alternatively, the bottom left corner offers the same functionality in opposite directions.
+\n The creation order should be reversely followed, for instance in the following image, one of the two vertically stacked 3D display context should be merged (removed) with the other one before trying to remove the remaining left or right 3D display context.
+\image html 3ddisplaymultiview.png "3D Display Module : Multiview"
+\image latex 3ddisplaymultiview.png "3D Display Module : Multiview" 
+
 \li \ref modulecheck
 \li \ref modulesofadisplay
 \li \ref modulekriging
