@@ -35,9 +35,9 @@ Item {
                 else {
                     var boneIds = sofaScene.pythonInteractor.call("FixedBoneQmlInteractor", "getBoneIds");
                     fixedBonesListModel.clear();
-                    for (var i=0; i<boneIds.length; i++) {
+                    for (var i=0; i<boneIds.length; i++)
                         fixedBonesListModel.append({"id":boneIds[i]});
-                    }
+
 //                    sofaScene.play = true
                 }
             }
@@ -72,43 +72,89 @@ Item {
                 width: parent.width
                 CollapsibleGroupBox {
                     Layout.fillWidth: true
-                    title: "Fixed bones"
-                    TableView {
-                        id: fixedBonesTableView
-                        Layout.fillWidth: true
-                        Layout.minimumHeight: 150
-                        selectionMode: SelectionMode.MultiSelection
-                        headerVisible: false
-                        model: ListModel {
-                            id: fixedBonesListModel
-                        }
+                    title: "Control"
+                    RowLayout {
+                        Button {
+                            id: positioningButton
+                            text: "Positioning"
+                            tooltip: "Start/Stop the positioning process"
+                            checkable: true
+                            onCheckedChanged: if(sofaScene) sofaScene.play = positioningButton.checked
 
-                        TableViewColumn {
-                            title: "Bone"
-                            role: "id"
-                            width: fixedBonesTableView.viewport.width / 2
-                            resizable: false
-                        }
-
-                        Connections {
-                            target: fixedBonesTableView.selection
-                            onSelectionChanged: {
-                                for (var i=0; i<fixedBonesListModel.count; i++) {
-                                    console.log(i+" "+fixedBonesListModel.get(i)["id"]+" "+fixedBonesTableView.selection.contains(i))
-                                    sofaScene.pythonInteractor.call("FixedBoneQmlInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesTableView.selection.contains(i));
+                            Connections {
+                                target: sofaScene
+                                ignoreUnknownSignals: true
+                                onPlayChanged: {
+                                    positioningButton.checked = sofaScene.play;
                                 }
-
                             }
+                        }
+                        Button {
+                            id: resetButton
+                            text: "Reset"
+                            tooltip: "Reset the positioning"
+                            onClicked: {
+                                if(sofaScene)
+                                    sofaScene.reset();
+                            }
+                        }
+                    }
+                }
 
+                CollapsibleGroupBox {
+                    width: parent.width
+                    title: "Fixed bones"
+                    ColumnLayout {
+                        width: parent.width
+                        RowLayout {
+                            Button {
+                                text: "All"
+                                tooltip: "Select all bones"
+                                onClicked: {
+                                    fixedBonesTableView.selection.selectAll();
+                                }
+                            }
+                            Button {
+                                text: "None"
+                                tooltip: "Deselect all bones"
+                                onClicked: {
+                                    fixedBonesTableView.selection.clear();
+                                }
+                            }
+                        }
+                        TableView {
+                            id: fixedBonesTableView
+                            width: parent.width
+                            Layout.minimumHeight: 150
+                            selectionMode: SelectionMode.MultiSelection
+                            headerVisible: false
+                            model: ListModel {
+                                id: fixedBonesListModel
+                            }
+                            TableViewColumn {
+                                title: "Bone"
+                                role: "id"
+                                width: fixedBonesTableView.viewport.width
+                                resizable: false
+                            }
+                            Connections {
+                                target: fixedBonesTableView.selection
+                                onSelectionChanged: {
+                                    for (var i=0; i<fixedBonesListModel.count; i++) {
+                                        console.log(i+" "+fixedBonesListModel.get(i)["id"]+" "+fixedBonesTableView.selection.contains(i))
+                                        sofaScene.pythonInteractor.call("FixedBoneQmlInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesTableView.selection.contains(i));
+                                    }
+                                }
+                            }
                         }
                     }
                 }
                 JointsController {
                     id: jointsController
-                    Layout.fillWidth: true
+                    width: parent.width
                 }
                 CollapsibleGroupBox {
-                    Layout.fillWidth: true
+                    width: parent.width
                     title: "Update Model"
                     RowLayout {
                         CheckBox {
@@ -130,7 +176,9 @@ Item {
                             text: "Update Model"
                             enabled: true
                             onClicked: {
-                                sofaScene.sendGUIEvent("","PiperExport","");
+                                sofaScene.sendGUIEvent("","exportFullModel","");
+                                sofaScene.sendGUIEvent("","exportEntities","");
+                                context.logInfo("Model updated");
                             }
                         }
                     }

@@ -62,8 +62,19 @@ def createScene(rootNode):
     # all model nodes, to be exported
     global allNodes
     allNodes = scene.nodes["dof"].createChild("allNodes")
-#    allNodes.activated = False
+    # export all nodes mapped on flesh
+    modelNode = allNodes.createChild("model_allNodes")
+    modelNode.createObject("PiperMeshLoader", name="loader", loadModel=True)
+    allNodesMO = modelNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
+    Flexible.API.insertLinearMapping(modelNode,
+        dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
+        position=allNodesMO, labelImage=scene.labelImage, labels=scene.skinLabels )
+    modelNode.createObject("PiperExporter", template="Vec3d", name="exporter", guiEventName="exportFullModel", positions="@allNodes.position", positionsId="@loader.positionId")
+
+    # export entities nodes
     for solid in model.solids.values():
+        if not "bone" in solid.tags:
+            continue
         print solid.id+"_allNodes"
         boneNode = allNodes.createChild(solid.id+"_allNodes")
         SofaPiper.tools.meshLoader(boneNode, filename=solid.id, name="loader")
@@ -75,8 +86,8 @@ def createScene(rootNode):
         else:
             Flexible.API.insertLinearMapping(boneNode,
                 dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
-                position=allNodesMO, labelImage=scene.labelImage, labels=scene.entitiesProp.entities["Skin"].allLabels() )
-        boneNode.createObject("PiperExporter", template="Vec3d", name="exporter", positions="@allNodes.position", positionsId="@loader.positionId")
+                position=allNodesMO, labelImage=scene.labelImage, labels=scene.skinLabels )
+        boneNode.createObject("PiperExporter", template="Vec3d", name="exporter", guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
 
     return rootNode
 
@@ -87,7 +98,7 @@ class FixedBoneQmlInteractor(Sofa.PythonScriptController) :
         bones=[]
         for solid in model.solidsByTag["bone"]:
             bones.append(solid.id)
-        return bones
+        return sorted(bones)
 
     def setBoneFixed(self, boneId, isFixed):
         global scene
@@ -101,7 +112,7 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def getJointIds(self):
         global model
-        return model.genericJoints.keys()
+        return sorted(model.genericJoints.keys())
 
     def getJointMask(self, jointName):
         global scene
@@ -118,8 +129,8 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
             print "Joints {0} already controlled".format(jointName)
             return False
         jointsController[jointName]=scene.joints[jointName].addGenericPositionController()
-        jointsController[jointName].progressiveTarget.step=math.radians(5)
-        jointsController[jointName].tolerance=math.radians(1)
+        jointsController[jointName].progressiveTarget.step=math.radians(0.1)
+        jointsController[jointName].tolerance=math.radians(0.5)
         return True
 
     def setJointTarget(self, jointName, index, value):

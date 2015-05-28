@@ -21,8 +21,9 @@ CollapsibleGroupBox {
         widget+='import QtQuick 2.0\n';
         widget+='import QtQuick.Controls 1.2\n';
         widget+='import QtQuick.Layouts 1.0\n';
+        widget+='GroupBox {\n';
+        widget+='    title :"' + jointName + '"\n';
         widget+='RowLayout {\n';
-        widget+='    Label { text:"' + jointName + '"}\n';
         var k = 0 // index of the target value
         for (var i=0 ; i < mask.length ; i++) {
             if (mask[i]===0) {
@@ -47,7 +48,7 @@ CollapsibleGroupBox {
                 k++;
             }
         }
-        widget+='}';
+        widget+='}}';
 //         console.log("jointControllerWidget: "+widget);
         return widget;
     }
@@ -70,11 +71,12 @@ CollapsibleGroupBox {
     }
 
     ColumnLayout {
-        Layout.fillWidth: true
+        width: parent.width
         RowLayout {
             ComboBox {
                 id: jointsCombo
-                editable: true
+                Layout.fillWidth: true
+//                editable: true
                 model: ListModel {
                     id: jointsListModel
                 }

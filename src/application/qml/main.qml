@@ -251,8 +251,9 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Sofa Display")
             tooltip: qsTr("Sofa Display")
-            onTriggered: {
-                moduleLoader.setSource("qrc:///module/sofaDisplay/sofaDisplay.qml")
+            onToggled: {
+                if (checked)
+                    moduleLoader.setSource("qrc:///module/sofaDisplay/sofaDisplay.qml")
             }
         }
         Action {
@@ -260,8 +261,9 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Sofa Smoothing")
             tooltip: qsTr("Sofa Smoothing")
-            onTriggered: {
-                moduleLoader.setSource("qrc:///module/sofaSmoothing/sofaSmoothing.qml")
+            onToggled: {
+                if (checked)
+                    moduleLoader.setSource("qrc:///module/sofaSmoothing/sofaSmoothing.qml")
             }
         }
         Action {
@@ -269,8 +271,9 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Sofa Positioning")
             tooltip: qsTr("Sofa Positioning")
-            onTriggered: {
-                moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
+            onToggled: {
+                if (checked)
+                    moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
             }
         }
          Action {
