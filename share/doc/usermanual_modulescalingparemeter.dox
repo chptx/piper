@@ -1,0 +1,31 @@
+/*! \page modulescalingparameter Scaling Parameter Module
+
+\tableofcontents
+
+The Scaling Parameter module allows to apply a scaling factor to parameter values defines in the parsing rule file (\ref parameter).
+
+
+The mdule GUI is divided in two part:
+\li  A table: a list of parameters defined in the PIPER model identified by its name in the first column of the table with a default value equal 1.O for scaling factor. 
+Scaling factor can be modified by selecting the value and set a new value.
+\li A module output: in this panel, Scaling Parameter module provides output.
+
+<!-- \image html Frame.png "Module GUI"
+\image latex Frame.png "Module GUI" width=5cm -->
+
+<b>Button "Load Values":</b> load scaling factors values defined in a file. Scaling factors values are updated according to values defined in the file.
+
+Example of control points file:
+\verbatim
+parameterName1 1.2
+parameterName2 0.85
+parameterName3 3
+....
+\endverbatim
+
+<b>Button "Appy Scaling":</b> apply scaling factors values to parameter values. In module output panel, Source keywords and Id of the parameter are displayed when scaling is applied.
+
+<!-- \image html Frame.png "Apply Scaling"
+\image latex Frame.png "Apply Scaling" width=5cm -->
+
+*/

@@ -8,4 +8,5 @@ Here describe the gui and its principles (need waiting to freeze the GUI)
 - \subpage modulesofadisplay
 - \subpage modulekriging
 - \subpage modulesofasmoothing
+- \subpage modulescalingparameter
 */

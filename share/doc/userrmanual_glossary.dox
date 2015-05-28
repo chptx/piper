@@ -33,7 +33,7 @@ TODO: add link to PIPER dictionary
 
 [FMA ontology]: http://sig.biostr.washington.edu/projects/fm
 
-\subsubsection piperjoint Piper EntityJoint 
+\subsubsection piperentityjoint Piper EntityJoint 
 
 An EntityJoint is the description of the joint between two entities.
 
