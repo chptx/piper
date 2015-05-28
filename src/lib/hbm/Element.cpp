@@ -66,6 +66,143 @@ namespace piper {
 			mesh->set( this);
 		}
 
+
+		vector<ElemDef> Element3D::extractElement2DfromElement3Ddefinition( vector<ElemDef>& elem3d) {
+			// extract 2D free faces of this set
+			ElemDef facecur;
+			vector<ElemDef> vface;
+			for (auto it=elem3d.begin(); it!=elem3d.end(); ++it) {
+				ElemDef elemcur=*it;
+				int nb=elemcur.size();
+				if (nb==8) { // HEXA
+					//face1
+					facecur.clear();
+					facecur.push_back(elemcur[3]) ;
+					facecur.push_back(elemcur[2]) ;
+					facecur.push_back(elemcur[1]) ;
+					facecur.push_back(elemcur[0]) ;
+					vface.push_back(facecur);
+					//face2
+					facecur.clear();
+					facecur.push_back(elemcur[5]) ;
+					facecur.push_back(elemcur[6]) ;
+					facecur.push_back(elemcur[7]) ;
+					facecur.push_back(elemcur[4]) ;
+					vface.push_back(facecur);
+					//face3
+					facecur.clear();
+					facecur.push_back(elemcur[2]) ;
+					facecur.push_back(elemcur[6]) ;
+					facecur.push_back(elemcur[5]) ;
+					facecur.push_back(elemcur[1]) ;
+					vface.push_back(facecur);
+					//face4
+					facecur.clear();
+					facecur.push_back(elemcur[4]) ;
+					facecur.push_back(elemcur[7]) ;
+					facecur.push_back(elemcur[3]) ;
+					facecur.push_back(elemcur[0]) ;
+					vface.push_back(facecur);
+					//face5
+					facecur.clear();
+					facecur.push_back(elemcur[1]) ;
+					facecur.push_back(elemcur[5]) ;
+					facecur.push_back(elemcur[4]) ;
+					facecur.push_back(elemcur[0]) ;
+					vface.push_back(facecur);
+					//face6
+					facecur.clear();
+					facecur.push_back(elemcur[7]) ;
+					facecur.push_back(elemcur[6]) ;
+					facecur.push_back(elemcur[2]) ;
+					facecur.push_back(elemcur[3]) ;
+					vface.push_back(facecur);
+				}
+				if (nb==6) { //PENTA 
+					//face1
+					facecur.clear();
+					facecur.push_back(elemcur[0]) ;
+					facecur.push_back(elemcur[3]) ;
+					facecur.push_back(elemcur[4]) ;
+					facecur.push_back(elemcur[1]) ;
+					vface.push_back(facecur);
+					//face2
+					facecur.clear();
+					facecur.push_back(elemcur[0]) ;
+					facecur.push_back(elemcur[2]) ;
+					facecur.push_back(elemcur[5]) ;
+					facecur.push_back(elemcur[3]) ;
+					vface.push_back(facecur);
+					//face3
+					facecur.clear();
+					facecur.push_back(elemcur[1]) ;
+					facecur.push_back(elemcur[4]) ;
+					facecur.push_back(elemcur[5]) ;
+					facecur.push_back(elemcur[2]) ;
+					vface.push_back(facecur);
+					//face4
+					facecur.clear();
+					facecur.push_back(elemcur[0]) ;
+					facecur.push_back(elemcur[1]) ;
+					facecur.push_back(elemcur[2]) ;
+					vface.push_back(facecur);
+					//face5
+					facecur.clear();
+					facecur.push_back(elemcur[3]) ;
+					facecur.push_back(elemcur[5]) ;
+					facecur.push_back(elemcur[4]) ;
+					vface.push_back(facecur);
+				}
+				else if (nb==4) { //TETA 
+					//face1
+					facecur.clear();
+					facecur.push_back(elemcur[2]) ;
+					facecur.push_back(elemcur[1]) ;
+					facecur.push_back(elemcur[0]) ;
+					vface.push_back(facecur);
+					//face2
+					facecur.clear();
+					facecur.push_back(elemcur[0]) ;
+					facecur.push_back(elemcur[1]) ;
+					facecur.push_back(elemcur[3]) ;
+					vface.push_back(facecur);
+					//face3
+					facecur.clear();
+					facecur.push_back(elemcur[1]) ;
+					facecur.push_back(elemcur[2]) ;
+					facecur.push_back(elemcur[3]) ;
+					vface.push_back(facecur);
+					//face4
+					facecur.clear();
+					facecur.push_back(elemcur[2]) ;
+					facecur.push_back(elemcur[0]) ;
+					facecur.push_back(elemcur[3]) ;
+					vface.push_back(facecur);
+				}
+			}
+			// 
+			if (vface.size()>0) {
+				sort(vface.begin(), vface.end(), CompElem());
+				if (vface.size()>0)
+					std::cout  << vface.size() << " free fraces" << std::endl;
+				//vector<ElemDef>::iterator it=unique (vface.begin(), vface.end(), classcompelem::testElem);
+				//vface.resize( std::distance(vface.begin(),it) ); 
+				vector<ElemDef> freeface;
+				for (vector<ElemDef>::iterator it=vface.begin(); it<vface.end()-1; ++it) {
+					if  ( !CompElem::testElem(*it , *(it+1)) ) {
+						freeface.push_back(*it);
+					}
+					else {
+						it++;
+					}
+				}
+				if (freeface.size()>0)
+					std::cout << "have " << freeface.size() << " fee fraces" << std::endl;
+
+				return freeface;
+			}
+		}
+
 		ElementType Element3D::getTypeFromN( const int& n) {
 			switch(n) {
 			case 8: return ElementType::ELT_HEXA;
@@ -88,6 +225,70 @@ namespace piper {
 			}
 		}
 
+		bool Element2D::checkFreeEdge( vector<ElemDef>& elem2d) {
+			// extract 1D free edge of this set
+			ElemDef edgecur;
+			vector<ElemDef> vedge;
+			for (auto it=elem2d.begin(); it!=elem2d.end(); ++it) {
+				ElemDef elemcur=*it;
+				int nb=elemcur.size();
+				if (nb==3) { // tri
+					//edge1
+					edgecur.clear();
+					edgecur.push_back(elemcur[0]) ;
+					edgecur.push_back(elemcur[1]) ;
+					vedge.push_back(edgecur);
+					//edge2
+					edgecur.clear();
+					edgecur.push_back(elemcur[1]) ;
+					edgecur.push_back(elemcur[2]) ;
+					vedge.push_back(edgecur);
+					//edge3
+					edgecur.clear();
+					edgecur.push_back(elemcur[2]) ;
+					edgecur.push_back(elemcur[0]) ;
+					vedge.push_back(edgecur);
+				}
+				else if (nb==4) { //quad 
+					//edge1
+					edgecur.clear();
+					edgecur.push_back(elemcur[0]) ;
+					edgecur.push_back(elemcur[1]) ;
+					vedge.push_back(edgecur);
+					//edge2
+					edgecur.clear();
+					edgecur.push_back(elemcur[1]) ;
+					edgecur.push_back(elemcur[2]) ;
+					vedge.push_back(edgecur);
+					//edge3
+					edgecur.clear();
+					edgecur.push_back(elemcur[2]) ;
+					edgecur.push_back(elemcur[3]) ;
+					vedge.push_back(edgecur);
+					//edge4
+					edgecur.clear();
+					edgecur.push_back(elemcur[3]) ;
+					edgecur.push_back(elemcur[0]) ;
+					vedge.push_back(edgecur);
+				}
+			}
+			vector<ElemDef> freeedge;
+			for (vector<ElemDef>::iterator it=vedge.begin(); it<vedge.end()-1; ++it) {
+				if  ( !CompElem::testElem(*it , *(it+1)) ) {
+					//freeedge.push_back(*it);
+					return true;
+				}
+				else {
+					it++;
+				}
+				//if (it==vface.end()-2 && !classcompelem::testElem(*it , *(it+1)) ) {
+				//	freeface.push_back(*(it+1));
+				//}
+			}
+			return false; //no free edge
+		}
+
+
 		void Element1D::add(FEModel* mesh) {
 			mesh->set( this);
 		}
@@ -99,6 +300,55 @@ namespace piper {
 			}
 		}
 
-	
+
+		bool CompElem::operator() (ElemDef e1,ElemDef e2)
+		{
+			return compareElem( e1, e2);
+		}
+
+		bool CompElem::compareElem(ElemDef e1,ElemDef e2)
+		{
+			sort(e1.begin(), e1.end());
+			sort(e2.begin(), e2.end());
+			size_t l1=e1.size();
+			size_t l2=e2.size();
+			size_t maxl,minl;
+			if (l1<=l2) {
+				maxl=l2;
+				minl=l1;
+			}
+			else if (l1>l2) {
+				maxl=l1;
+				minl=l2;
+			}
+
+			bool spy=false;
+			for (size_t n=0; n<minl; ++n) {
+				if (e1[n] != e2[n]) {
+					spy=true;
+					return e1[n] < e2[n];
+				}
+			}
+			if (!spy)
+				return l1<l2;
+			return false;
+		}
+
+		bool CompElem::testElem(ElemDef e1,ElemDef e2)
+		{
+			size_t l1=e1.size();
+			size_t l2=e2.size();
+			if (l1!=l2)
+				return false;
+			sort(e1.begin(), e1.end());
+			sort(e2.begin(), e2.end());
+			for (size_t n=0; n<l1; ++n) {
+				if (e1[n] != e2[n])
+					return false;
+			}
+			return true;
+		}
+
+
 	}
 }
