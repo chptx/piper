@@ -39,7 +39,7 @@
 #		define SOFATOOLS_EXPORT __declspec( dllimport )
 #	endif
 #else
-#	define HBM_EXPORT
+#	define SOFATOOLS_EXPORT
 #endif
 
 namespace sofa {
