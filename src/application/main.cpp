@@ -38,7 +38,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationVersion(QString("%1.%2").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR));
 
     QApplication app(argc, argv);
-    app.addLibraryPath(QCoreApplication::applicationDirPath() + "/../lib/sofa/");
+    app.addLibraryPath(QCoreApplication::applicationDirPath() + "/../lib/");
 
     // python initialization
     Py_SetProgramName(argv[0]);
@@ -91,7 +91,7 @@ int main(int argc, char *argv[])
         const std::string pluginDir = "./";
         const std::string pythonDir = "../lib/python/dist-packages/sofa/";
 #else
-        const std::string pluginDir = "../lib/sofa";
+        const std::string pluginDir = "../lib";
         const std::string pythonDir = "../lib/python/dist-packages/sofa/";
 #endif
         sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString() + "/" + pluginDir);

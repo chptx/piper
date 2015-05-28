@@ -69,6 +69,11 @@ set(SWIG_FILES
     hbm.i
 )
 
+# RPATH for unix, used at install time to set rpath of executable
+if(UNIX)
+    set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN")
+endif(UNIX)
+
 add_library(hbm SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
 target_link_libraries(hbm tinyxml2 ${Boost_LIBRARIES})
 if(WIN32)

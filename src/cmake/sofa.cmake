@@ -49,8 +49,8 @@ set(SOFA_INCLUDE_DIRS
 
 if(WIN32)
     set(SOFA_LIBRARY_DIRS ${SOFA_EXTLIBS_LIB_DIR})
-else(WIN32)
-    set(SOFA_LIBRARY_DIRS ${CMAKE_BINARY_DIR}/lib/sofa)
+elseif(UNIX)
+    set(SOFA_LIBRARY_DIRS ${CMAKE_BINARY_DIR}/lib)
 endif(WIN32)
 
 # required libraries for piper
@@ -103,7 +103,7 @@ if(WIN32)
 			LIST(APPEND SOFA_PLUGINS_FULLPATH ${SOFA_EXTLIBS_LIB_DIR}/${sofa_plugin_i}_${SOFA_VERSION_NUM}d${CMAKE_SHARED_LIBRARY_SUFFIX})
         endif()
 	endforeach()
-else()
+elseif(UNIX)
 	foreach( sofa_plugin_i ${SOFA_PLUGINS})
         if(NOT ${SOFA_USE_EXTERNAL} OR EXISTS ${SOFA_BUILD}/lib/${sofa_plugin_i}${CMAKE_SHARED_LIBRARY_SUFFIX})
             LIST(APPEND SOFA_PLUGINS_FULLPATH ${SOFA_EXTLIBS_LIB_DIR}/${sofa_plugin_i}${CMAKE_SHARED_LIBRARY_SUFFIX})
@@ -162,7 +162,7 @@ if(${SOFA_USE_EXTERNAL})
             add_custom_command(TARGET sofa-libs-copy
                 PRE_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${SOFA_EXTLIBS_LIB_DIR}/${LIB}
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${CMAKE_BINARY_DIR}/lib/sofa/${LIB} 
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SOFA_BUILD}/lib/${LIB} ${CMAKE_BINARY_DIR}/lib/${LIB}
                 )
         endforeach(LIB)
     elseif(WIN32)
@@ -247,9 +247,9 @@ else(${SOFA_USE_EXTERNAL})
     #
     
     # lib
-    if(UNIX) # TODO only plugins should be copied to the CMAKE_BINARY_DIR
+    if(UNIX)
         file(GLOB SOFA_LIBS ${SOFA_EXTLIBS_LIB_DIR}/*.so)
-        file(COPY ${SOFA_LIBS} DESTINATION ${CMAKE_BINARY_DIR}/lib/sofa)
+        file(COPY ${SOFA_LIBS} DESTINATION ${CMAKE_BINARY_DIR}/lib)
     elseif(NOT MSVC_IDE)
         foreach( sofa_lib_i ${SOFA_LIBRARIES})
             if(EXISTS ${SOFA_EXTLIBS_LIB_DIR}/${sofa_lib_i}${CMAKE_SHARED_LIBRARY_SUFFIX})
@@ -278,7 +278,7 @@ endif(${SOFA_USE_EXTERNAL})
 #
 if(UNIX)
     file(GLOB SOFA_LIBS ${SOFA_EXTLIBS_LIB_DIR}/*.so)
-    install(FILES ${SOFA_LIBS} DESTINATION lib/sofa) 
+    install(FILES ${SOFA_LIBS} DESTINATION lib)
 elseif(WIN32)
     foreach( sofa_lib_i ${SOFA_LIBRARIES})
         if(EXISTS ${SOFA_EXTLIBS_LIB_DIR}/${sofa_lib_i}${CMAKE_SHARED_LIBRARY_SUFFIX})

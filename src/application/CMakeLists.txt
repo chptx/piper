@@ -60,6 +60,11 @@ set(QRC_FILES
 
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
+# RPATH for unix, used at install time to set rpath of executable
+if(UNIX)
+    set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../lib")
+endif(UNIX)
+
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
 target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick ${SOFA_LIBRARIES} hbm pipercommon KrigingDeformation)
 
@@ -69,7 +74,6 @@ if(${SOFA_USE_EXTERNAL})
 endif(${SOFA_USE_EXTERNAL})
 
 if(UNIX)
-    set_target_properties(piper PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../lib:\$ORIGIN/../lib/sofa")
     set_target_properties(piper PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
 endif(UNIX)
 install(TARGETS piper
