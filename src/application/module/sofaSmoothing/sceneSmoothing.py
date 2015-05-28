@@ -18,7 +18,7 @@ def createScene(rootNode):
 
     origin = rootNode.createChild("origin")
     origin.createObject("VisualStyle", displayFlags="showWireframe")
-    origin.createObject("PiperMeshLoader", name="loader", loadModel=True, triangulate=True)
+    origin.createObject("PiperMeshLoader", name="loader", loadModel=True, triangulate=True, createSubelements=True)
     origin.createObject("VisualModel", name="visual", src="@loader", color="yellow")
 
     smoother = rootNode.createChild("smoother")
