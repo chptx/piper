@@ -32,12 +32,21 @@
 #include <hbm/Element.h>
 #include <hbm/HumanBodyModel.h>
 
+#ifdef WIN32
+#	ifdef sofaTools_EXPORTS
+#		define SOFATOOLS_EXPORT __declspec( dllexport )
+#	else
+#		define SOFATOOLS_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
 
 namespace sofa {
 namespace helper {
 namespace io {
 
-class MeshPiper : public Mesh
+class SOFATOOLS_EXPORT MeshPiper : public Mesh
 {
 public:
 
