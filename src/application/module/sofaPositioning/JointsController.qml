@@ -12,7 +12,9 @@ CollapsibleGroupBox {
     title: "Joints controller"
     
     function jointControllerDofId(jointName,i) {
-        return "joint"+jointName+String(i)+"Input";
+        var id = "joint"+jointName+String(i)+"Input";
+        id = id.replace('-','_'); //a qml id cannot contain a '-'
+        return id;
     }
     
     function jointControllerWidget(jointName, mask, currentPosition) {
