@@ -130,8 +130,8 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
             print "Joints {0} already controlled".format(jointName)
             return False
         jointsController[jointName]=scene.joints[jointName].addGenericPositionController()
-        jointsController[jointName].progressiveTarget.step=math.radians(0.1)
-        jointsController[jointName].tolerance=math.radians(0.5)
+        jointsController[jointName].progressiveTarget.step=math.radians(0.5)
+        jointsController[jointName].tolerance=math.radians(1.)
         return True
 
     def setJointTarget(self, jointName, index, value):
