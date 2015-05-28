@@ -48,7 +48,10 @@ int main(int argc, char *argv[])
     QString pythonInit =
             "import sys\n"
             "sys.path.append('" + QCoreApplication::applicationDirPath() + "/../lib/python/dist-packages')\n"
+            "import locale\n"
+            "locale.setlocale(locale.LC_ALL, 'C')\n"
             "print 'Python initialised'";
+
     PyRun_SimpleString(pythonInit.toUtf8());
 
     QCommandLineParser argumentParser;
