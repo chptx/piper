@@ -344,8 +344,8 @@ Option of the "parse" element:\n
 \li \p offset: Offset in digit if no separator is defined either in \p parse element or “formatinformation” element. Number of separator if a separator is defined 
 either in \p parse element or “formatinformation” element.\n
 \li \p length: Number of digit to parse. It must be zero if a separator is defined\n
-\li \p separator: Defines a separator character specific to this \p parse element. Default is no separator defined. If length equals 0 and a separator is defined 
-in \ref formatinformation, this <!-- ThomasD :"this separator" is unclear ; which one is used ? the local one or the global one ?--> separator is used for parsing.\n
+\li \p separator: Defines a local separator character specific to this \p parse element. Default is no local separator defined. If \p length equals 0 and a global separator is defined 
+in \ref formatinformation, the global separator is used for parsing if no local separator is defined.\n
 \li \p repeat: repeat the parse operation considering the \p offsetrepeat. The result of parsing is accumulated in the variable as a vector.\n
 \li \p offsetrepeat:> Either : Offset in digit between repeated parse operations in case no separator is defined neither in \p parse element nor in \ref formatinformation . 
 Default value is 0 if \p length is different from 0 and 1 if \p length equals 0. \n Or Number of separator between repeated parse operations if a \p separator is defined either in \p parse element or
@@ -564,7 +564,8 @@ the "generateId" element generates an id comprised between a start and an end va
 <hr>
 \section pipercompop Piper Component operation
 
-This section is related to the manipulation of \ref pipercomp.
+This section is related to the manipulation of \ref pipercomp. Each PIPER component created during the parsing of files can 
+be identified by its Id and the keyword defined in \p keyword defined in \ref rule element in which the PIPER component is created.
 
 \li \ref modelfile
 \li \ref pipernode
@@ -628,7 +629,7 @@ Three-dimensional element:\n
 
 \subsection pipergroup Piper Group operation
 
-This element defines group in Piper model and adds content. \p type: defines type of group content ()Node, Element3D, Element2D, Element1D, Group)
+This element defines group in Piper model and adds content. \p type: defines type of group content (Node, Element3D, Element2D, Element1D, Group)
 \li "setId": creates a new Piper group or activates an already created one.
 \li "setName": sets a name group.
 \li "addInGroup": sets group content in the active group.
@@ -641,13 +642,15 @@ Example of group of three-dimensional elements:
 </objectGroup> 
 \endcode
 
-By default, Id added in groups are searched in the keywords associated with Piper component declared in \ref meshcomponent <!-- ThomasD: unclear-->. If required,
- the "sourceId" method defines keywords for Id to be added in the current group.
+In this example, Id stored in variable "varnameforelementId" correspond to Id associated with one of the keywords associated  in \ref meshcomponent with Piper 
+component declared in \p type of the "objectGroup" element  (Element3D in the example).
+If Id added is associated with another keyword(s), these keywords can be specified in the "sourceId" element as in the following example.
+In the example, Id of groups are added in a Group of group PIPER component and Id of group(s) to be added are associated with keywords defined in the "sourceId" element.
 
 Example of group of group using sourceId:
 \code{.xml}
 <objectGroup type="Group">
-	<setId><variable name="GroupId"/></setId>		
+	<setId><variable name="varnameforgroupId"/></setId>		
 	<addInGroup>
 		<sourceId>kw1 kw2 kw3</sourceId>
 		<variable name="GGroupId"/>
@@ -684,7 +687,7 @@ Example of "objectFrame" element usage:
 </objectFrame> 
 \endcode
 
-\subsection piperjoint Piper Joint operation
+\subsection piperjoint Piper Joint operation (obsolete: not needed )
 
 The "objectJoint" element adds a joint definition in the Piper model. Revolute and Spherical joints are the allowed type of joint. Methods of the "objectJoint" element are:
 \li "setId": creates a new joint or activates an already created one.

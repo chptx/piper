@@ -3,12 +3,16 @@
 \tableofcontents
 
 This section provides definition of specific terms used in the documentation
-\li <b>Human Body Model:</b> A Human Body Model ...
-\li <b>Finite Element Model:</b> The Finite Element Model is the Human Body Model in its original vendor format (e.g. : LS-DYNA &copy;, Pam-Crash &copy;, RADIOSS &copy;).
-\li <b>PIPER Model:</b> The PIPER model is the model saved by the PIPER application in its own format. 
+<ul>
+<li> <b>Human Body Model:</b>
+<li> <b>Finite Element Model:</b> The Finite Element Model is the Human Body Model in its original vendor format (e.g. : LS-DYNA &copy;, Pam-Crash &copy;, RADIOSS &copy;).
+<li> <b>PIPER Model:</b> The PIPER model is the model saved by the PIPER application in its own format. 
 Two associated files constitute the PIPER model:\n
-	- a ".vtu" file: stores nodes and elements of the model in VTK format.\n
-	- a ".xml" file: stores other components of the PIPER model in XML format.\n
+<ol>
+<li> ".vtu" file: stores nodes and elements of the model in VTK format.\n
+<li> ".xml" file: stores other components of the PIPER model in XML format.\n
+</ol>
+</ul>
 
 <hr>
 \section pipercomp Piper Component 
@@ -31,7 +35,7 @@ TODO: add link to PIPER dictionary
 
 \subsubsection piperjoint Piper EntityJoint 
 
-TODO
+An EntityJoint is the description of the joint between two entities.
 
 \subsubsection piperentityframe Piper EntityFrame
 

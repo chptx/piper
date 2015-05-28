@@ -15,7 +15,7 @@ Then the user has to define the association rules between the groups and the ent
 
 \subsection preparecontact Contact
 
-In order to describe contacts, groups of nodes have to be defined in relation <!-- ThomasD: is that what is being meant ? --> to the slave and master entities involved in the contact. <!-- ThomasD : the sentence is not clear -->
+In order to describe contacts, groups of nodes have to be defined to identify region of the slave and master entities involved in the contact.
 
 \subsection preparejoint Joint
 
