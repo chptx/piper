@@ -105,19 +105,20 @@ Item {
             sofaScene.reset() //reset de t=0 ; writestate enregistre sinon a chaque iteration ; ici on set volontairement des valeurs de time et period permetant de n'enregistrer que a la premiere iteration
             sofaScene.step()
             mySofaDisplay.setWriteToFileActivated(sofaScene,false)
+            mySofaDisplay.setSaveQualityPath(sofaScene,"") //hack : will call reinitcomponent on writestate that will close the fileHandle 
             //add call to logging method here
         }
     }
 
      function resetScene(){
         sofaScene.initGraphics(); //otherwise the following desactivated nodes would not be inited by sofa visitor and would lead to segfault in visualmodel 
+        mySofaDisplay.setWriteToFileActivated(sofaScene,false)
         mySofaDisplay.setEntitiesActivated(sofaScene,false)
         mySofaDisplay.setFullModelActivated(sofaScene,true)
         mySofaDisplay.setQualityActivated(sofaScene,false)
         mySofaDisplay.setElementDisplayActivated(sofaScene,true)
         mySofaDisplay.setEdgesActivated(sofaScene,true)
         mySofaDisplay.setQualityLightActivated(sofaScene,false)
-        mySofaDisplay.setWriteToFileActivated(sofaScene,false)
      //   sofaScene.reset();
     }
 
