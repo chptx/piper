@@ -4,6 +4,7 @@
 #include <tinyxml/tinyxml2.h>
 #include "NodeCoord.h"
 #include "types.h"
+#define NB_MAX_ELEMENT_PER_LINE 500
 
 namespace piper {
 
