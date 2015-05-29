@@ -60,7 +60,7 @@ def insertWriteQualityToFile(parentNode,topologyKind):
     if parentTopoNode is not None:
         qualityMetricNode = parentTopoNode.getChild("QualityMetricCompute")
         writeToFileNode = qualityMetricNode.createChild("writeToFile")
-        writeToFileNode.createObject('WriteState', input="@../",filename="c:\\"+topologyKind+".txt", time="-0.001", period="999999")
+        writeToFileNode.createObject('WriteState', input="@../",filename="", time="-0.001", period="999999")
         writeToFileNode.activated = True
 
     return None
