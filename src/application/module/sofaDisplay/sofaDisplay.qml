@@ -110,7 +110,7 @@ Item {
     }
 
      function resetScene(){
-        sofaScene.init(); //otherwise the following desactivated nodes would not be inited by sofa visitor and would lead to segfault in visualmodel 
+        sofaScene.initGraphics(); //otherwise the following desactivated nodes would not be inited by sofa visitor and would lead to segfault in visualmodel 
         mySofaDisplay.setEntitiesActivated(sofaScene,false)
         mySofaDisplay.setFullModelActivated(sofaScene,true)
         mySofaDisplay.setQualityActivated(sofaScene,false)
