@@ -111,6 +111,8 @@ Item {
     }
 
      function resetScene(){
+		//TODOThomasD : the first line might segfault when reloading a scene ? and the second just dont work : cannot find sofascene if i remember correctly ? or is it no member initdisplay? 
+        SofaApplication.scene.initGraphics();
         sofaScene.initGraphics(); //otherwise the following desactivated nodes would not be inited by sofa visitor and would lead to segfault in visualmodel 
         mySofaDisplay.setWriteToFileActivated(sofaScene,false)
         mySofaDisplay.setEntitiesActivated(sofaScene,false)
@@ -119,6 +121,8 @@ Item {
         mySofaDisplay.setElementDisplayActivated(sofaScene,true)
         mySofaDisplay.setEdgesActivated(sofaScene,true)
         mySofaDisplay.setQualityLightActivated(sofaScene,false)
+       //TODO sofaViewer.culling=false
+      //  mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayElement/visual","cullFace",0)
      //   sofaScene.reset();
     }
 
