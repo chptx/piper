@@ -2,18 +2,18 @@
 
 \tableofcontents
 
-The Scaling Parameter module allows to apply a scaling factor to parameter values defines in the parsing rule file (\ref parameter).
+The Scaling Parameter module allows to apply a scaling factor to parameter values defined in the parsing rule file (\ref parameter).
 
 
 The mdule GUI is divided in two part:
-\li  A table: a list of parameters defined in the PIPER model identified by its name in the first column of the table with a default value equal 1.O for scaling factor. 
-Scaling factor can be modified by selecting the value and set a new value.
-\li A module output: in this panel, Scaling Parameter module provides output.
+\li  A table: a list of parameters defined in the PIPER model identified by their name in the first column of the table. A default value is set to 1.O for the scaling factor displayed in the second column. 
+The scaling factor can be modified by selecting and setting a new value of the appropriate line.
+\li A module output: in this panel, the Scaling Parameter module provides output.
 
 \image html scalingparam01.png "Module GUI"
 \image latex scalingparam01.png "Module GUI" width=5cm
 
-<b>Button "Load Values":</b> load scaling factors values defined in a file. Scaling factors values are updated according to values defined in the file.
+<b>Button "Load Values":</b> loads scaling factors values defined in a file. Scaling factors values are updated according to values defined in the file.
 
 Example of control points file:
 \verbatim
@@ -23,7 +23,7 @@ parameterName3 3
 ....
 \endverbatim
 
-<b>Button "Appy Scaling":</b> apply scaling factors values to parameter values. In module output panel, Source keywords and Id of the parameter are displayed when scaling is applied.
+<b>Button "Appy Scaling":</b> applies scaling factors values to parameter values. In module output panel, Source keywords and Id of the parameter are displayed when scaling is applied.
 
 \image html scalingparam02.png "Apply Scaling"
 \image latex scalingparam02.png "Apply Scaling" width=5cm

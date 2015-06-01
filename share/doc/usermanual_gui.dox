@@ -51,7 +51,7 @@ MultiView display is available by drag+dropping the very Top-Right corner of the
 \image html 3ddisplayConfig.png "3D view configuration"
 \image latex 3ddisplayConfig.png "3D view configuration" width=0.75\textwidth
 
-The current view can be configured using the right dynamic panel which appear clicking on the + sign. The displayed component is \b viewer, selected by the bottom dynamic panel.
+The current view can be configured using the right dynamic panel which appears when clicking on the + sign. The displayed component is \b viewer, selected by the bottom dynamic panel.
 
 \li \ref modulecheck
 \li \ref modulesofadisplay

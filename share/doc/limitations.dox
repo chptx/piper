@@ -6,7 +6,7 @@
 
 \subsection secLimitationsSofaPositioning Sofa Positioning
 - The module does not work using all defined joints, please use the \t Parsingrules_LSDyna.xml available on the piper_model git repository, branch [piper-v0_1].
-- The right panel need to be resized to be displayed correctly.
+- The right panel needs to be resized to be displayed correctly.
 - The gui of the joint controller only offers to control rotational degrees of freedom, no translation.
 - It may happen that the displayed nodes (when "Compute all nodes" is checked) do not match the model, this is an initialization problem, \t Reset the positioning.
 

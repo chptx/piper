@@ -642,7 +642,7 @@ Example of group of three-dimensional elements:
 </objectGroup> 
 \endcode
 
-In this example, Id stored in variable "varnameforelementId" correspond to Id associated with one of the keywords associated  in \ref meshcomponent with Piper 
+In this example, Id stored in variable "varnameforelementId" corresponds to Id associated with one of the keywords associated  in \ref meshcomponent with Piper 
 component declared in \p type of the "objectGroup" element  (Element3D in the example).
 If Id added is associated with another keyword(s), these keywords can be specified in the "sourceId" element as in the following example.
 In the example, Id of groups are added in a Group of group PIPER component and Id of group(s) to be added are associated with keywords defined in the "sourceId" element.
