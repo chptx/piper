@@ -20,6 +20,11 @@ Item {
 	layer.enabled: true
 
 	Component.onCompleted: {
+        //faut il reutiliser une connection onmodelchanged comme avant dans main.qml : 
+        //    Connections {
+//        target: context
+//        onModelChanged: sofaScene.reload()
+//    }
 		if (Qt.resolvedUrl(sofaScene.source) === "file:sceneDisplay.py")
 			sofaScene.reload()
 		else
@@ -111,19 +116,19 @@ Item {
     }
 
      function resetScene(){
-		//TODOThomasD : the first line might segfault when reloading a scene ? and the second just dont work : cannot find sofascene if i remember correctly ? or is it no member initdisplay? 
-        SofaApplication.scene.initGraphics();
-        sofaScene.initGraphics(); //otherwise the following desactivated nodes would not be inited by sofa visitor and would lead to segfault in visualmodel 
-        mySofaDisplay.setWriteToFileActivated(sofaScene,false)
-        mySofaDisplay.setEntitiesActivated(sofaScene,false)
-        mySofaDisplay.setFullModelActivated(sofaScene,true)
-        mySofaDisplay.setQualityActivated(sofaScene,false)
-        mySofaDisplay.setElementDisplayActivated(sofaScene,true)
-        mySofaDisplay.setEdgesActivated(sofaScene,true)
-        mySofaDisplay.setQualityLightActivated(sofaScene,false)
-       //TODO sofaViewer.culling=false
-      //  mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayElement/visual","cullFace",0)
-     //   sofaScene.reset();
-    }
+         if(sofaScene && sofaScene.status == 1){
+            sofaScene.initGraphics(); //otherwise the following desactivated nodes would not (used not to ? might have been fixed in sofa) be inited by sofa visitor and would lead to segfault in visualmodel 
+            mySofaDisplay.setWriteToFileActivated(sofaScene,false)
+            mySofaDisplay.setEntitiesActivated(sofaScene,false)
+            mySofaDisplay.setFullModelActivated(sofaScene,true)
+            mySofaDisplay.setQualityActivated(sofaScene,false)
+            mySofaDisplay.setElementDisplayActivated(sofaScene,true)
+            mySofaDisplay.setEdgesActivated(sofaScene,true)
+            mySofaDisplay.setQualityLightActivated(sofaScene,false)
+            //TODO sofaViewer.culling=false
+            //  mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayElement/visual","cullFace",0)
+            //   sofaScene.reset();
+        }
 
+     }
 }
