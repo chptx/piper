@@ -1,6 +1,7 @@
 #ifndef GROUP_H
 #define GROUP_H
 
+
 #include "IdGenerator.h"
 #include "MeshComponentIdName.h"
 #include "MeshComponentContainer.h"
@@ -71,7 +72,7 @@ namespace piper {
 					SId cursid;
 					parseIds(cursid, elt);
 					m_def.insert(cursid.begin(), cursid.end());
-					elt = element->NextSiblingElement("Content");
+					elt = elt->NextSiblingElement("Content");
 				}
 			}
 

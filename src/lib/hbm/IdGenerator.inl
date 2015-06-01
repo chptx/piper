@@ -133,7 +133,7 @@ namespace piper {
 				VId tmp;
 				parseIds(tmp, etlparse);
 				vidpiper.insert( vidpiper.end(), tmp.begin(), tmp.end() );
-				etlparse = element->NextSiblingElement("idPiper");
+				etlparse = etlparse->NextSiblingElement("idPiper");
 			}
 
 			etlparse = element->FirstChildElement("idFormat");
@@ -141,7 +141,7 @@ namespace piper {
 				VId tmp;
 				parseIds(tmp, etlparse);
 				vidvendor.insert( vidvendor.end(), tmp.begin(), tmp.end() );
-				etlparse = element->NextSiblingElement("idFormat");
+				etlparse = etlparse->NextSiblingElement("idFormat");
 			}
 
 			etlparse = element->FirstChildElement("key");
@@ -149,7 +149,7 @@ namespace piper {
 				std::vector<std::string> tmp;
 				parseNames(tmp, etlparse);
 				vkey.insert( vkey.end(), tmp.begin(), tmp.end() );
-				etlparse = element->NextSiblingElement("key");
+				etlparse = etlparse->NextSiblingElement("key");
 			}
 
 			etlparse = element->FirstChildElement("NameFormat");
@@ -157,7 +157,7 @@ namespace piper {
 				std::vector<std::string> tmp;
 				parseNames(tmp, etlparse);
 				vidstrvendor.insert( vidstrvendor.end(), tmp.begin(), tmp.end() );
-				etlparse = element->NextSiblingElement("NameFormat");
+				etlparse = etlparse->NextSiblingElement("NameFormat");
 			}
 
 
