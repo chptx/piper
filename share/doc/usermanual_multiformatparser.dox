@@ -95,7 +95,6 @@ The \p meshComponent element defines keywords of the FEM format relative to \ref
 \li <b>"componentGElement2D" element:</b> Piper group of two-dimensional element (\ref pipercomp)
 \li <b>"componentGElement3D" element:</b> Piper group of three-dimensional element (\ref pipercomp)
 \li <b>"componentGGroup" element:</b> Piper group of group (\ref pipercomp)
-\li <b>"componentJoint" element:</b> Piper kinematic joint (\ref structcomp>
 \li <b>"componentFrame" element:</b> Piper Frame (\ref structcomp>
 \li <b>"componentModelParameter" element:</b> Piper parameter (\ref structcomp>
 
@@ -115,7 +114,6 @@ In addition, the element ordering has to be specified in case the one in the con
 		<componentGElement2D>kw kw</componentGElement2D>
 		<componentGElement3D>kw kw</componentGElement3D>
 		<componentGGroup>kw kw</componentGGroup>
-		<componentJoint>kw kw</componentJoint>
 		<componentFrame>kw kw</componentFrame>
 		<componentModelParameter>kw kw</componentModelParameter>
 		<elementOrdering>
@@ -138,7 +136,6 @@ Example of \p meshComponent element for Pamcrash format.\n
 		<componentGElement2D>GROUP</componentGElement2D>
 		<componentGElement3D>GROUP</componentGElement3D>
 		<componentGGroup>GROUP</componentGGroup>
-		<componentJoint>KJOIN</componentJoint>
 		<componentFrame>FRAME</componentFrame>
 		<componentModelParameter>MATER PART</componentModelParameter>
 		<elementOrdering>
@@ -160,7 +157,6 @@ Example of \p meshComponent element for LS-Dyna format.\n
     	<componentGElement2D>*SET_SHELL_LIST_TITLE</componentGElement2D>
     	<componentGElement3D>*SET_SOLID_TITLE</componentGElement3D>
     	<componentGGroup>*SET_PART_LIST_TITLE</componentGGroup>
-    	<componentJoint>*CONSTRAINED_JOINT_SPHERICAL_ID *CONSTRAINED_JOINT_REVOLUTE_ID</componentJoint>
     	<componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
     	<elementOrdering>
     		<penta>1 2 5 4 3 6</penta>
