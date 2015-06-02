@@ -11,7 +11,7 @@ These associations (\ref asso) are stored in a XML file called the Parser File (
 
 In order to describe the anatomical structure of the human body model (\ref piperentity), the user has to first define group(s) of elements or a group(s) of parts in the Finite Element Model using external Pre-Processing software tool.
 Then the user has to define the association rules between the groups and the entities.
-<!-- From this set of groups, all nodes that composed the entity must be identified. ThomasD : I don't understand that sentence ?-->
+From this set of groups, all elements that composed the entity must be encompassed.
 
 \subsection preparecontact Contact
 

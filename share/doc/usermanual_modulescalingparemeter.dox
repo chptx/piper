@@ -5,7 +5,7 @@
 The Scaling Parameter module allows to apply a scaling factor to parameter values defined in the parsing rule file (\ref parameter).
 
 
-The mdule GUI is divided in two part:
+The module GUI is divided in two part:
 \li  A table: a list of parameters defined in the PIPER model identified by their name in the first column of the table. A default value is set to 1.O for the scaling factor displayed in the second column. 
 The scaling factor can be modified by selecting and setting a new value of the appropriate line.
 \li A module output: in this panel, the Scaling Parameter module provides output.

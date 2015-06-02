@@ -8,6 +8,8 @@
 A dedicated XML-based language is documented in this section to describe rules 
 to parse the Finite Element Model file format and to define the structure of the HBM according to PIPER description.
 
+Further evolution will make more homogeneous the syntax of the XML-based language and extend error detection.
+
 Links to obtain information regarding xml format: [W3SCHOOLS]
 
 [W3SCHOOLS]: http://www.w3schools.com/xml/
@@ -263,6 +265,7 @@ identify the proper FEM frame component using the keyword and id (or name) used 
 
 \subsubsection parameter "parameter" element
 
+The "parameter" element allows to defined keywords where the parameter identified by \p name is defined. The parameter must be defined in \ref rule element.
 
 \code{.xml}	
 <parameter name="parametername">
