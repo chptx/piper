@@ -20,6 +20,11 @@ Item {
 	layer.enabled: true
 
 	Component.onCompleted: {
+        //faut il reutiliser une connection onmodelchanged comme avant dans main.qml : 
+        //    Connections {
+//        target: context
+//        onModelChanged: sofaScene.reload()
+//    }
 		if (Qt.resolvedUrl(sofaScene.source) === "file:sceneDisplay.py")
 			sofaScene.reload()
 		else
@@ -105,20 +110,25 @@ Item {
             sofaScene.reset() //reset de t=0 ; writestate enregistre sinon a chaque iteration ; ici on set volontairement des valeurs de time et period permetant de n'enregistrer que a la premiere iteration
             sofaScene.step()
             mySofaDisplay.setWriteToFileActivated(sofaScene,false)
-            //add call to logging method here
+            mySofaDisplay.setSaveQualityPath(sofaScene,"") //hack : will call reinitcomponent on writestate that will close the fileHandle 
+            context.logDone("Saved quality metric values to "+saveQualityDialog.fileUrl);
         }
     }
 
      function resetScene(){
-        sofaScene.init(); //otherwise the following desactivated nodes would not be inited by sofa visitor and would lead to segfault in visualmodel 
-        mySofaDisplay.setEntitiesActivated(sofaScene,false)
-        mySofaDisplay.setFullModelActivated(sofaScene,true)
-        mySofaDisplay.setQualityActivated(sofaScene,false)
-        mySofaDisplay.setElementDisplayActivated(sofaScene,true)
-        mySofaDisplay.setEdgesActivated(sofaScene,true)
-        mySofaDisplay.setQualityLightActivated(sofaScene,false)
-        mySofaDisplay.setWriteToFileActivated(sofaScene,false)
-     //   sofaScene.reset();
-    }
+         if(sofaScene && sofaScene.status == 1){
+            sofaScene.initGraphics(); //otherwise the following desactivated nodes would not (used not to ? might have been fixed in sofa) be inited by sofa visitor and would lead to segfault in visualmodel 
+            mySofaDisplay.setWriteToFileActivated(sofaScene,false)
+            mySofaDisplay.setEntitiesActivated(sofaScene,false)
+            mySofaDisplay.setFullModelActivated(sofaScene,true)
+            mySofaDisplay.setQualityActivated(sofaScene,false)
+            mySofaDisplay.setElementDisplayActivated(sofaScene,true)
+            mySofaDisplay.setEdgesActivated(sofaScene,true)
+            mySofaDisplay.setQualityLightActivated(sofaScene,false)
+            //TODO sofaViewer.culling=false
+            //  mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayElement/visual","cullFace",0)
+            //   sofaScene.reset();
+        }
 
+     }
 }

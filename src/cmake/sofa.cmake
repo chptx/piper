@@ -41,6 +41,7 @@ set(SOFA_INCLUDE_DIRS
     ${SOFA_EXTLIBS_INCLUDE_DIR}/framework
     ${SOFA_EXTLIBS_INCLUDE_DIR}/modules
     ${SOFA_EXTLIBS_INCLUDE_DIR}/applications
+    ${SOFA_EXTLIBS_INCLUDE_DIR}/applications/plugins
     ${SOFA_EXTLIBS_INCLUDE_DIR}/applications-dev/plugins
     ${SOFA_EXTLIBS_INCLUDE_DIR}/extlibs/tinyxml
 )
@@ -59,6 +60,9 @@ set(SOFA_LIBRARIES
     SofaGuiCommon
     SofaHelper
 )
+if(UNIX)
+    LIST(APPEND SOFA_LIBRARIES SofaPython)
+endif(UNIX)
 
 # required plugins for piper
 set(SOFA_PLUGINS 
@@ -82,6 +86,7 @@ if(WIN32)
         LIST(APPEND temp_SOFA_LIBRARIES optimized ${sofa_lib_i}_${SOFA_VERSION_NUM}${SOFA_BUILD_SUFFIX} debug ${sofa_lib_i}_${SOFA_VERSION_NUM}d)
     endforeach()
     set(SOFA_LIBRARIES ${temp_SOFA_LIBRARIES})
+    LIST(APPEND SOFA_LIBRARIES optimized SofaPython_${SOFA_VERSION_NUM}${SOFA_BUILD_SUFFIX}${CMAKE_SHARED_LIBRARY_SUFFIX} debug SofaPython_${SOFA_VERSION_NUM}d${CMAKE_SHARED_LIBRARY_SUFFIX})
 else(WIN32)
     set(temp_SOFA_LIBRARIES)
     foreach( sofa_lib_i ${SOFA_LIBRARIES})
@@ -138,6 +143,7 @@ if(${SOFA_USE_EXTERNAL})
         ${SOFA_SRC}/framework/*.h ${SOFA_SRC}/framework/*.inl
         ${SOFA_SRC}/modules/*.h ${SOFA_SRC}/modules/*.inl
         ${SOFA_SRC}/applications/sofa/*.h ${SOFA_SRC}/applications/sofa/*.inl
+        ${SOFA_SRC}/applications/plugins/SofaPython/*.h
         ${SOFA_SRC}/applications-dev/plugins/SofaQtQuickGUI/*.h
     )
     list(APPEND SOFA_HEADERS extlibs/tinyxml/tinyxml.h)

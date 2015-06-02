@@ -10,6 +10,7 @@ The user manual is divided in the following sections:
 - \ref pageMultiformatParser
 - \ref pageGui
 - \ref pageModules
+- \ref pageLimitations
 - \ref pageSupport
 - \ref pageChangelog
 - \ref pageLicense

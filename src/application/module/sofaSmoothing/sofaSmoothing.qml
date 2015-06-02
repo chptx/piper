@@ -62,7 +62,8 @@ Item {
                     Layout.alignment: Qt.AlignRight
                     text: "Update Model"
                     onClicked: {
-                        sofaScene.sendGUIEvent("","PiperExport","");
+                        sofaScene.sendGUIEvent("","piperExport","");
+                        context.logDone("Model updated");
                     }
                 }
             }

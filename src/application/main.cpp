@@ -10,6 +10,7 @@
 
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/PluginManager.h>
+#include <sofa/include/applications/plugins/SofaPython/PythonEnvironment.h>
 #include <sofa/gui/BaseGUI.h>
 //#include <SofaQtQuickGUI/Tools.h>
 
@@ -40,14 +41,17 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     app.addLibraryPath(QCoreApplication::applicationDirPath() + "/../lib/");
 
-    // python initialization
+    // python initialization //ThomasD : why?
     Py_SetProgramName(argv[0]);
     Py_Initialize();
     // add piper package path
     QString pythonInit =
             "import sys\n"
             "sys.path.append('" + QCoreApplication::applicationDirPath() + "/../lib/python/dist-packages')\n"
+            "import locale\n"
+            "locale.setlocale(locale.LC_ALL, 'C')\n"
             "print 'Python initialised'";
+
     PyRun_SimpleString(pythonInit.toUtf8());
 
     QCommandLineParser argumentParser;
@@ -94,6 +98,11 @@ int main(int argc, char *argv[])
         const std::string pluginDir = "../lib";
         const std::string pythonDir = "../lib/python/dist-packages/sofa/";
 #endif
+        sofa::simulation::PythonEnvironment::addPythonModulePathsForPlugins(QCoreApplication::applicationDirPath().toStdString() + "/" + pythonDir+"/applications/plugins");
+        sofa::simulation::PythonEnvironment::addPythonModulePathsForPlugins(QCoreApplication::applicationDirPath().toStdString() + "/" + pythonDir+"/applications-dev/plugins");
+        sofa::simulation::PythonEnvironment::addPythonModulePath(QCoreApplication::applicationDirPath().toStdString() + "/" + pythonDir+"../piper");
+        sofa::simulation::PythonEnvironment::addPythonModulePath(QCoreApplication::applicationDirPath().toStdString() + "/" + pluginDir);
+
         sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString() + "/" + pluginDir);
         sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString() + "/" + pythonDir);
 

@@ -82,25 +82,37 @@ void parseNames(std::vector<std::string>& nameCont, tinyxml2::XMLElement* elemen
 void serializeIds(tinyxml2::XMLElement* element, SId const& idCont)
 {
     std::stringstream ids;
-    for (SId::const_iterator it=idCont.begin(); it!=idCont.end(); ++it)
+    int count=1;
+    for (SId::const_iterator it=idCont.begin(); it!=idCont.end(); ++it, ++count){
         ids << *it << " ";
+        if(count%NB_MAX_ELEMENT_PER_LINE==0)
+            ids<<"\n";
+    }
     element->SetText(ids.str().c_str());
 }
 
 void serializeIds(tinyxml2::XMLElement* element, VId const& idCont)
 {
     std::stringstream ids;
-    for (VId::const_iterator it=idCont.begin(); it!=idCont.end(); ++it)
+    int count=1;
+    for (VId::const_iterator it=idCont.begin(); it!=idCont.end(); ++it, ++count){
         ids << *it << " ";
+    if(count%NB_MAX_ELEMENT_PER_LINE==0)
+            ids<<"\n";
+    }
     element->SetText(ids.str().c_str());
 }
 
 void serializePoint3d(tinyxml2::XMLElement* element, std::vector<Nodecoord> const& point3dCont)
 {
     std::stringstream ids;
+    int count=1;
     ids<<std::setprecision(std::numeric_limits<double>::digits10 + 1); //TODO : template double / float ?
-    for (std::vector<Nodecoord>::const_iterator it=point3dCont.begin(); it!=point3dCont.end(); ++it)
+    for (std::vector<Nodecoord>::const_iterator it=point3dCont.begin(); it!=point3dCont.end(); ++it, ++count){
         ids << *it << " ";
+    if(count%NB_MAX_ELEMENT_PER_LINE==0)
+            ids<<"\n";
+    }
     element->SetText(ids.str().c_str());
 }
 
@@ -108,24 +120,36 @@ void serializePoint3d(tinyxml2::XMLElement* element, std::vector<Nodecoord> cons
 void serializeValue(tinyxml2::XMLElement* element, std::vector<double> const& valueCont)
 {
     std::stringstream values;
-    for (std::vector<double>::const_iterator it=valueCont.begin(); it!=valueCont.end(); ++it)
+    int count=1;
+    for (std::vector<double>::const_iterator it=valueCont.begin(); it!=valueCont.end(); ++it, ++count){
         values << *it << " ";
+    if(count%NB_MAX_ELEMENT_PER_LINE==0)
+            values<<"\n";
+    }
     element->SetText(values.str().c_str());
 }
 
 void serializeValue(tinyxml2::XMLElement* element, std::vector<bool> const& valueCont)
 {
     std::stringstream values;
-    for (std::vector<bool>::const_iterator it=valueCont.begin(); it!=valueCont.end(); ++it)
+    int count=1;
+    for (std::vector<bool>::const_iterator it=valueCont.begin(); it!=valueCont.end(); ++it, ++count){
         values << *it << " ";
+    if(count%NB_MAX_ELEMENT_PER_LINE==0)
+            values<<"\n";
+    }
     element->SetText(values.str().c_str());
 }
 
 void serializeStr(tinyxml2::XMLElement* element, std::vector<std::string> const& valueCont)
 {
     std::stringstream values;
-    for (std::vector<std::string>::const_iterator it=valueCont.begin(); it!=valueCont.end(); ++it)
+    int count=1;
+    for (std::vector<std::string>::const_iterator it=valueCont.begin(); it!=valueCont.end(); ++it, ++count){
         values << *it << " ";
+    if(count%NB_MAX_ELEMENT_PER_LINE==0)
+            values<<"\n";
+    }
     element->SetText(values.str().c_str());
 }
 

@@ -8,6 +8,8 @@
 A dedicated XML-based language is documented in this section to describe rules 
 to parse the Finite Element Model file format and to define the structure of the HBM according to PIPER description.
 
+Further evolution will make more homogeneous the syntax of the XML-based language and extend error detection.
+
 Links to obtain information regarding xml format: [W3SCHOOLS]
 
 [W3SCHOOLS]: http://www.w3schools.com/xml/
@@ -93,7 +95,6 @@ The \p meshComponent element defines keywords of the FEM format relative to \ref
 \li <b>"componentGElement2D" element:</b> Piper group of two-dimensional element (\ref pipercomp)
 \li <b>"componentGElement3D" element:</b> Piper group of three-dimensional element (\ref pipercomp)
 \li <b>"componentGGroup" element:</b> Piper group of group (\ref pipercomp)
-\li <b>"componentJoint" element:</b> Piper kinematic joint (\ref structcomp>
 \li <b>"componentFrame" element:</b> Piper Frame (\ref structcomp>
 \li <b>"componentModelParameter" element:</b> Piper parameter (\ref structcomp>
 
@@ -113,7 +114,6 @@ In addition, the element ordering has to be specified in case the one in the con
 		<componentGElement2D>kw kw</componentGElement2D>
 		<componentGElement3D>kw kw</componentGElement3D>
 		<componentGGroup>kw kw</componentGGroup>
-		<componentJoint>kw kw</componentJoint>
 		<componentFrame>kw kw</componentFrame>
 		<componentModelParameter>kw kw</componentModelParameter>
 		<elementOrdering>
@@ -136,7 +136,6 @@ Example of \p meshComponent element for Pamcrash format.\n
 		<componentGElement2D>GROUP</componentGElement2D>
 		<componentGElement3D>GROUP</componentGElement3D>
 		<componentGGroup>GROUP</componentGGroup>
-		<componentJoint>KJOIN</componentJoint>
 		<componentFrame>FRAME</componentFrame>
 		<componentModelParameter>MATER PART</componentModelParameter>
 		<elementOrdering>
@@ -158,7 +157,6 @@ Example of \p meshComponent element for LS-Dyna format.\n
     	<componentGElement2D>*SET_SHELL_LIST_TITLE</componentGElement2D>
     	<componentGElement3D>*SET_SOLID_TITLE</componentGElement3D>
     	<componentGGroup>*SET_PART_LIST_TITLE</componentGGroup>
-    	<componentJoint>*CONSTRAINED_JOINT_SPHERICAL_ID *CONSTRAINED_JOINT_REVOLUTE_ID</componentJoint>
     	<componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
     	<elementOrdering>
     		<penta>1 2 5 4 3 6</penta>
@@ -263,6 +261,7 @@ identify the proper FEM frame component using the keyword and id (or name) used 
 
 \subsubsection parameter "parameter" element
 
+The "parameter" element allows to defined keywords where the parameter identified by \p name is defined. The parameter must be defined in \ref rule element.
 
 \code{.xml}	
 <parameter name="parametername">
@@ -549,7 +548,9 @@ This operation returns true if the set of characters "str" defined in value is e
 <hr>
 \section utilities Utilities operation
 
-the "generateId" element generates an id comprised between a start and an end value that are stored in variables.
+\subsection generateid "generateId" operation
+
+the "generateId" element generates an id comprised between a start and an end value stored in variables.
 
 \code{.xml}	
 <generateId>
@@ -642,7 +643,7 @@ Example of group of three-dimensional elements:
 </objectGroup> 
 \endcode
 
-In this example, Id stored in variable "varnameforelementId" correspond to Id associated with one of the keywords associated  in \ref meshcomponent with Piper 
+In this example, Id stored in variable "varnameforelementId" corresponds to Id associated with one of the keywords associated  in \ref meshcomponent with Piper 
 component declared in \p type of the "objectGroup" element  (Element3D in the example).
 If Id added is associated with another keyword(s), these keywords can be specified in the "sourceId" element as in the following example.
 In the example, Id of groups are added in a Group of group PIPER component and Id of group(s) to be added are associated with keywords defined in the "sourceId" element.

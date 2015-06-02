@@ -42,10 +42,11 @@ def createScene(rootNode):
     global scene
     scene = Anatomy.sml.SceneSimu(rootNode, model, tmpDir)
 
-    scene.param.showRigid=True
+    scene.param.showRigid=False
     scene.param.showRigidScale=0.05
     scene.param.showOffset=True
-    scene.param.showOffsetScale=0.02
+    scene.param.showOffsetScale=0.05
+    scene.param.showAffine=False
     scene.param.GPType = "332"
 
     scene.createScene()
@@ -129,8 +130,8 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
             print "Joints {0} already controlled".format(jointName)
             return False
         jointsController[jointName]=scene.joints[jointName].addGenericPositionController()
-        jointsController[jointName].progressiveTarget.step=math.radians(0.1)
-        jointsController[jointName].tolerance=math.radians(0.5)
+        jointsController[jointName].progressiveTarget.step=math.radians(0.5)
+        jointsController[jointName].tolerance=math.radians(1.)
         return True
 
     def setJointTarget(self, jointName, index, value):
