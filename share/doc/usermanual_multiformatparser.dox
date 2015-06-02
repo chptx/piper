@@ -548,7 +548,9 @@ This operation returns true if the set of characters "str" defined in value is e
 <hr>
 \section utilities Utilities operation
 
-the "generateId" element generates an id comprised between a start and an end value that are stored in variables.
+\subsection generateid "generateId" operation
+
+the "generateId" element generates an id comprised between a start and an end value stored in variables.
 
 \code{.xml}	
 <generateId>
