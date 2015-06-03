@@ -1,8 +1,8 @@
-/*! \page pageGlossary
+/*! \page pagemodeldefinition Model Definition
 
 \tableofcontents
 
-This section provides definition of specific terms used in the documentation
+This section provides definition of specific terms used in the documentation.
 <ul>
 <li> <b>Human Body Model:</b>
 <li> <b>Finite Element Model:</b> The Finite Element Model is the Human Body Model in its original vendor format (e.g. : LS-DYNA &copy;, Pam-Crash &copy;, RADIOSS &copy;).
@@ -17,25 +17,26 @@ Two associated files constitute the PIPER model:\n
 <hr>
 \section pipercomp Piper Component 
 
-The following components are defined in the Piper Model.
+The PIPER model is composed of various components defined for their relevance in the positioning or scaling process. They do not aim to reproduce exactly the structure of the FE model but only to capture the different types and anomical entities that need to be transformed in the process.
+The following components are defined to describe the mesh and the structure of the Piper Model.
 \li node components: correspond to nodes in the Finite Element Model.
 \li element components: correspond to elements in the Finite Element Model with distinction between one-dimensional, two-dimensional and three-dimensional element type.
 \li group components: correspond to groups of nodes, groups of elements by type or groups of groups.
-
+\li \ref structcomp: correspond to components used to describe anatomical structure of the model. 
 
 \subsection structcomp Piper structural component
 
 \subsubsection piperentity Piper Entity
 
-An entity defines an anatomical component of the Human Body Model (bones, organs....). An entity corresponds to a set of group of elements (or group of groups) defined in the Finite Element Model. Naming of the entities must respect the PIPER dictionary.
+An entity defines an anatomical structure of the Human Body Model (bones, organs....). An entity corresponds to a set of group of elements (or group of groups) defined in the Finite Element Model. Naming of the entities must respect the PIPER dictionary.
 This dictionary is based on the [FMA ontology]\n
-TODO: add link to PIPER dictionary
 
-[FMA ontology]: http://sig.biostr.washington.edu/projects/fm
+
+[FMA ontology (http://sig.biostr.washington.edu/projects/fm)]: http://sig.biostr.washington.edu/projects/fm
 
 \subsubsection piperentityjoint Piper EntityJoint 
 
-An EntityJoint is the description of the joint between two entities.
+An EntityJoint can be used to describe the articulation between two entities.
 
 \subsubsection piperentityframe Piper EntityFrame
 
