@@ -5,26 +5,28 @@
 
 \section introductionparser Introduction
 
-A dedicated XML-based language is documented in this section to describe rules 
+A dedicated XML-based language isused to define the rules needed  
 to parse the Finite Element Model file format and to define the structure of the HBM according to PIPER description.
+The approach can be used with multiple formats and codes and has been successfully tested against LS-dyna and Pamcrash models. 
+It was selected because it allows the user to implement additional rules for other codes or numerical features without recompiling the software.
+Further evolution will make the syntax more homogeneous of the XML-based language and extend error detection.
 
-Further evolution will make more homogeneous the syntax of the XML-based language and extend error detection.
+Links to obtain information regarding xml format: [W3SCHOOLS (http://www.w3schools.com/xml/)]
 
-Links to obtain information regarding xml format: [W3SCHOOLS]
-
-[W3SCHOOLS]: http://www.w3schools.com/xml/
+[W3SCHOOLS (http://www.w3schools.com/xml/)]: http://www.w3schools.com/xml/
 
 
 \n
 <hr>
 \section genstruct General Structure of the Parser File
 
-The xml file is organized under the root element "format_description" as follow:
+The xml file is organized under the root element "format_description" as follows:
 \li \ref formatinformation
 \li \ref meshcomponent
 \li \ref asso
 \li \ref rule
 
+Description of the general structure of the parser file (Text between <-- and --> is comment) :
 \code{.xml}
     <-- XML declaration -->
     <?xml version="1.0" encoding="UTF-8"?>
@@ -55,6 +57,9 @@ The xml file is organized under the root element "format_description" as follow:
     </format_description>
 \endcode
 
+The two first lines are mandatory. The first one is requested for the XML format and the second one allows to check the syntax in the parser file.
+
+
 \subsection formatinformation "formatInformation" element
 
 The \p formatInformation element has an attribute used to declare a \p name describing the format (mandatory) and is composed of:\n
@@ -63,7 +68,7 @@ The \p formatInformation element has an attribute used to declare a \p name desc
 \li <b>"separator" element:</b> the character used as a separator. If a whitespace is used as a separator in the FEM format, it should be declared using "ws".
 
 
-Example of \p formatInformation element for Pamcrash. In this format, two different characters can be placed at the beginning of comment line for comment.\n
+Example of \p formatInformation element for Pamcrash. In this format, two different characters can be placed at the beginning of comment line.\n
 
 \code{.xml}
     <formatInformation format="PamCrash">
@@ -84,7 +89,7 @@ Example of \p formatInformation element for LS-Dyna using comma as separator.\n
 	
 \subsection meshcomponent "meshComponent" element
 
-The \p meshComponent element defines keywords of the FEM format relative to \ref pipercomp. For each keyword defined in this element, a \ref rule must be defined.\n
+The \p meshComponent element defines relation between keywords of the FEM format and a \ref pipercomp. For each keyword defined in this element, a \ref rule must be defined.\n
 \ref pipercomp defined in this element:
 \li <b>"componentNode" element:</b> Piper node
 \li <b>"componentElement1D" element:</b> Piper one-dimensional element (\ref pipercomp)
@@ -98,10 +103,11 @@ The \p meshComponent element defines keywords of the FEM format relative to \ref
 \li <b>"componentFrame" element:</b> Piper Frame (\ref structcomp>
 \li <b>"componentModelParameter" element:</b> Piper parameter (\ref structcomp>
 
-In addition, the element ordering has to be specified in case the one in the considered FEM format differs from the one chosen in Piper project (VTK definition adopted [VTK documentation]).
+In addition, the element ordering has to be specified in case the one in the considered FEM format differs from the one chosen in Piper project (VTK definition adopted [VTK documentation (http://www.vtk.org/wp-content/uploads/2015/04/file-formats.pdf)]).
 \n"elementOrdering" element can be used for this purpose. It describes the sequence ordering used to convert FEM element definition to the Piper one.\n
 
 \p meshComponent element:\n
+
 
 \code{.xml}
     <meshComponent>
@@ -164,30 +170,37 @@ Example of \p meshComponent element for LS-Dyna format.\n
     </meshComponent>
 \endcode
 	
-[VTK documentation]: http://www.vtk.org/wp-content/uploads/2015/04/file-formats.pdf
+[VTK documentation (http://www.vtk.org/wp-content/uploads/2015/04/file-formats.pdf)]: http://www.vtk.org/wp-content/uploads/2015/04/file-formats.pdf
 
 \subsection asso "association" element
 
 The "association" element is defined to describe the structure of the Human Body Model according to the description of the \ref pipercomp.
-A finite element component is identified by the "keyword" element.
+Depending on the FE format of the input Human Body model, a FE component (nodes, groups, material...) is associated with an unique identifier which can be an integer or a name.
+To specify which FE component is involved in  a association, the "keyword" element is used as follows (example considering LS-Dyna format and Pamcrash format):
 
-Examples of usage of "keyword" element:
+
 \code{.xml}
-<-- finite element component identified by its id -->
-<keyword kw="kw1">
+<-- FE component identified by an integer identifier (example for LS Dyna format):  -->
+<keyword kw="*SET_SOLID">
 	<id>10</id>
 </keyword>
-<-- finite element component identified by its name -->
-<keyword kw="kw2">
-	<name>namecomponent</name>
+<-- FE component identified by a name (example for Pam-Crash format) -->
+<keyword kw="GROUP">
+	<name>femur</name>
 </keyword>
 \endcode
 			
+In the first example, the FE component corresponding to the keyword *SET_SOLID (a group of solid elements in LS-Dyna) with an identifier equal to 10 is selected and used for the association rule.
+In the second one, the FE component corresponding to the keyword GROUP (a group in Pam-Crash) with an identifier name equal to groupname is selected and used for the association rule.
+
 \subsubsection entity "entity" element
 
-The "entity" element defines association between group(s) of elements (or group(s) of part) in the Finite element hbm and a \ref piperentity.
+The "entity" element defines association between group(s) of elements (or group(s) of part) in the FE Human Body Model (see \ref pageHbmPreparation) and a \ref piperentity identified by \p name.
 
-Example of "entity" element:
+Example of "entity" element, the "entity" named Entity_1 is associated with FE components identified by:
+\li the keyword "kw_for_group_of_element3d" and Id 10 and 101
+\li the keyword "kw_for_group_of_element2D" and Id 5 
+
 \code{.xml}
 <entity name="Entity_1">
 	<keyword kw="kw_for_group_of_element3d">
@@ -200,22 +213,24 @@ Example of "entity" element:
 \endcode
 
 If the original Finite Element format allows to define a group name, association between group and entity can be made in "auto" mode if the group name correspond to an entity name following PIPER dictionary.
+to be able to use the auto mode, the group name must be parsed in the description of the rule to parse keyword corresponded to group in the considered FE format (\ref pipergroup).
 
-Example of "entity" element with "auto" mode:
+Example of "entity" element with "auto" mode: In this example, two FE group components identified by the keyword "kw_for_group_of_element3d" and ids 10 and 101 are considered and the name defined for each group is used to identified 
+ \ref piperentity to be associated with. If the group name identified by  keyword "kw_for_group_of_element3d" and ids 10 is Left_femur, then this group is associated with \ref piperentity left femur.
+
 \code{.xml}
 <entity name="auto">
 	<keyword kw="kw_for_group_of_element3d">
 		<id>10 101</id>
 	</keyword>
-
 </entity>
 \endcode
 
 
 \subsubsection joint "joint" element
 
-To define a joint between two \ref pipercomp, a frame is associated with each entity involved. This can be achieved using the "setFrame" or the "setKJoint" element that 
-identify the proper FEM frame component using the keyword and id (or name) used in the FEM format.
+To define a joint between two \ref pipercomp, a frame is associated with each entity involved. This can be achieved using the "setFrame" element that 
+identify the proper FE frame component using the "keyword" element. The "setDof" element is defined to specify degrees of freedom of the joint (relatively to frame defined for entity_1 of the frame).
 
 <b>Example 1:</b> 
 \code{.xml}
@@ -234,34 +249,16 @@ identify the proper FEM frame component using the keyword and id (or name) used 
 			</keyword>
 		</setFrame>
 	</entity_2>
-	<<setDof>0 0 0 1 0 1</setDof>
+	<setDof>0 0 0 1 0 1</setDof>
 </joint>
 \endcode
 
-<b>Example 2:</b> 
-\code{.xml}
-<joint name="Joint_1"> 
-	<entity_1 name="Entiyname1">
-		<setKJoint>
-			<keyword kw="kw_frame>
-				<id>1512030</id>
-			</keyword>
-		</setKJoint>
-	</entity_1>
-	<entity_2 name="Entiyname2">
-		<setKJoint>
-			<keyword kw="kw_frame">
-				<id>1512030</id>
-			</keyword>
-		</setKJoint>
-	</entity_2>
-	<<setDof>0 0 0 1 0 1</setDof>
-</joint>
-\endcode
+In example, a \ref piperentityjoint named \p Joint_1 is defined between entity \p Entiyname1 and \p Entiyname2. Frame defined in the keyword "kw_frame" with id equal to 60010 is associated with \p Entiyname1 and Frame defined in the keyword "kw_frame" with id equal to 5050 is associated with \p Entiyname2.
+The degree of freedom of the joint are rotation relative to the X axis of the \p Entiyname1 frame and rotation relative to the Z axis of the \p Entiyname1 frame.
 
 \subsubsection parameter "parameter" element
 
-The "parameter" element allows to defined keywords where the parameter identified by \p name is defined. The parameter must be defined in \ref rule element.
+The "parameter" element allows to defined keywords where the parameter identified by \p name is defined. The parameter must be parsed in \ref rule element defined to these keywords.
 
 \code{.xml}	
 <parameter name="parametername">

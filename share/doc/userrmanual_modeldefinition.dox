@@ -29,7 +29,7 @@ The following components are defined to describe the mesh and the structure of t
 \subsubsection piperentity Piper Entity
 
 An entity defines an anatomical structure of the Human Body Model (bones, organs....). An entity corresponds to a set of group of elements (or group of groups) defined in the Finite Element Model. Naming of the entities must respect the PIPER dictionary.
-This dictionary is based on the [FMA ontology]\n
+This dictionary is based on the [FMA ontology (http://sig.biostr.washington.edu/projects/fm)]\n
 
 
 [FMA ontology (http://sig.biostr.washington.edu/projects/fm)]: http://sig.biostr.washington.edu/projects/fm
