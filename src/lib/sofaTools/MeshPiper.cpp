@@ -32,16 +32,18 @@ MeshPiper::MeshPiper(piper::hbm::HumanBodyModel const& model, std::string const&
 		spy = Element2D::checkFreeEdge( v2d);
 	}
 
-	if (spy) {
+	if (spy && entity.groupElement3D.size() > 0) {
         std::vector<ElemDef> v3d, v2dadd;
 		for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
 			SId sid = fem.getGroupElements3D(*it).get();
 			for(auto it=sid.begin(); it!=sid.end(); ++it) {
-				v3d.push_back( fem.getElement2D(*it).get());
+				v3d.push_back( fem.getElement3D(*it).get());
 			}
 		}
 		v2dadd = Element3D::extractElement2DfromElement3Ddefinition( v3d);
 		v2d.insert( v2d.end(), v2dadd.begin(), v2dadd.end() );
+		// remove duplicate element 2D
+		//removeDuplicateElement( v2d);
 	}
 	// add element 2D
 	//

@@ -118,7 +118,7 @@ namespace piper {
 					facecur.push_back(elemcur[3]) ;
 					vface.push_back(facecur);
 				}
-				if (nb==6) { //PENTA 
+				else if (nb==6) { //PENTA 
 					//face1
 					facecur.clear();
 					facecur.push_back(elemcur[0]) ;
@@ -183,22 +183,17 @@ namespace piper {
 			// 
 			if (vface.size()>0) {
 				sort(vface.begin(), vface.end(), CompElem());
-				if (vface.size()>0)
-					std::cout  << vface.size() << " free fraces" << std::endl;
 				//vector<ElemDef>::iterator it=unique (vface.begin(), vface.end(), classcompelem::testElem);
 				//vface.resize( std::distance(vface.begin(),it) ); 
 				vector<ElemDef> freeface;
 				for (vector<ElemDef>::iterator it=vface.begin(); it<vface.end()-1; ++it) {
-					if  ( !CompElem::testElem(*it , *(it+1)) ) {
+					if  ( !TestElem::testElem(*it , *(it+1)) ) {
 						freeface.push_back(*it);
 					}
 					else {
 						it++;
 					}
 				}
-				if (freeface.size()>0)
-					std::cout << "have " << freeface.size() << " fee fraces" << std::endl;
-
 				return freeface;
 			}
 		}
@@ -273,19 +268,17 @@ namespace piper {
 				}
 			}
 			vector<ElemDef> freeedge;
-			for (vector<ElemDef>::iterator it=vedge.begin(); it<vedge.end()-1; ++it) {
-				if  ( !CompElem::testElem(*it , *(it+1)) ) {
-					//freeedge.push_back(*it);
-					return true;
-				}
-				else {
-					it++;
-				}
-				//if (it==vface.end()-2 && !classcompelem::testElem(*it , *(it+1)) ) {
-				//	freeface.push_back(*(it+1));
-				//}
-			}
-			return false; //no free edge
+			size_t fullsize = vedge.size();
+			CompElem MyCompElem;
+			TestElem MyTestElem;
+			std::sort(vedge.begin(), vedge.end(), MyCompElem);
+			vector<ElemDef>::iterator itresize = std::unique(vedge.begin(), vedge.end(), MyTestElem);
+			vedge.resize( std::distance(vedge.begin(),itresize) );
+			size_t uniquesize = vedge.size();
+			if (uniquesize*2==fullsize) 
+				return false;
+			else
+				return true;
 		}
 
 
@@ -334,7 +327,13 @@ namespace piper {
 			return false;
 		}
 
-		bool CompElem::testElem(ElemDef e1,ElemDef e2)
+
+		bool TestElem::operator() (ElemDef e1,ElemDef e2)
+		{
+			return testElem( e1, e2);
+		}
+
+		bool TestElem::testElem(ElemDef e1,ElemDef e2)
 		{
 			size_t l1=e1.size();
 			size_t l2=e2.size();
@@ -349,6 +348,22 @@ namespace piper {
 			return true;
 		}
 
+		//void removeDuplicateElement( std::vector<ElemDef>& elemdef)
+		//{
+		//	// sort element
+		//	std::sort( elemdef.begin(), elemdef.end(), CompElem::testElem());
+
+		//	std::unique (elemdef.begin(), elemdef.end(), CompElem::testElem)
+		//	vector<ElemDef> freeface;
+		//	for (vector<ElemDef>::iterator it=elemdef.begin(); it<elemdef.end()-1; ++it) {
+		//		if  ( !CompElem::testElem(*it , *(it+1)) ) {
+		//			freeface.push_back(*it);
+		//		}
+		//		else {
+		//			it++;
+		//		}
+		//	}
+		//}
 
 	}
 }

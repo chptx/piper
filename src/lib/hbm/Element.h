@@ -118,8 +118,15 @@ namespace piper {
 		{
 			bool operator() ( ElemDef e1,ElemDef e2) ;
 			static bool compareElem( ElemDef e1,ElemDef e2);
+		};
+
+		struct TestElem
+		{
+			bool operator() ( ElemDef e1,ElemDef e2) ;
 			static bool testElem( ElemDef e1,ElemDef e2);
 		};
+
+		//void removeDuplicateElement( std::vector<ElemDef>& elemdef);
 
 	}
 }
