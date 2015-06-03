@@ -42,6 +42,13 @@ An EntityJoint can be used to describe the articulation between two entities. An
 
 A local coordinate system defined in the Piper model. 
 
+\subsubsection piperlandmark Piper Landmark
+
+A Landmark can be used to described a specific anatomical location. Three types of landmark can be defined:
+\li type point: anatomical location corresponds to 3D coordinates.
+\li type sphere: anatomical location corresponds to the center of the least squares sphere deduced from a group of nodes.
+\li type barycenter: anatomical location corresponds to the barycenter of group of nodes.
+
 \subsubsection pipermodelparam Piper Model Parameter
 
 A parameter is a scalar value that corresponds to a property in the Finite Element model. It can be a material law parameter, a part property...

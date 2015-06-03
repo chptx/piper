@@ -27,5 +27,9 @@ In order to describe contacts, groups of nodes have to be defined to identify re
 In order to describe joints, if available in the Finite Element Model, local Frame and Degree of Freedom of the joint have to be identified.
 Joints can correspond to springs or joints existing in the FE model or can be used to defined simplified relationships between components.
 
+\subsection prepareland Landmark
+
+
+
 
 */

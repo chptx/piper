@@ -256,6 +256,17 @@ identify the proper FE frame component using the "keyword" element. The "setDof"
 In example, a \ref piperentityjoint named \p Joint_1 is defined between entity \p Entiyname1 and \p Entiyname2. Frame defined in the keyword "kw_frame" with id equal to 60010 is associated with \p Entiyname1 and Frame defined in the keyword "kw_frame" with id equal to 5050 is associated with \p Entiyname2.
 The degree of freedom of the joint are rotation relative to the X axis of the \p Entiyname1 frame and rotation relative to the Z axis of the \p Entiyname1 frame.
 
+\subsubsection landmark "landmark" element
+
+
+\code{.xml}	
+<landmarks name="Landmark_2" type="sphere">
+	<keyword kw="*SET_NODE_LIST_TITLE">
+		<id>10002</id>
+	</keyword>
+</landmarks>
+\endcode
+
 \subsubsection parameter "parameter" element
 
 The "parameter" element allows to defined keywords where the parameter identified by \p name is defined. The parameter must be parsed in \ref rule element defined to these keywords.
