@@ -36,7 +36,7 @@ This dictionary is based on the [FMA ontology]\n
 
 \subsubsection piperentityjoint Piper EntityJoint 
 
-An EntityJoint can be used to describe the articulation between two entities.
+An EntityJoint can be used to describe the articulation between two entities. An entity joint is defined by a \ref piperentityframe and the definition of degree of freedom of the EntityJoint.
 
 \subsubsection piperentityframe Piper EntityFrame
 
