@@ -48,7 +48,6 @@ def insertQualityMetric(parentNode,metric,topologyKind):
 def insertQualityMetricVisu(parentNode,topologyKind):
     parentTopoNode = parentNode.getChild(topologyKind)
     if parentTopoNode is not None:
-        print "OOO__OOOOO__OOOO__OOOOO "+ parentTopoNode.getPathName()+"/submesh"
         displayQuality = parentTopoNode.createChild("displayQuality")
         displayQuality.createObject('ColorMap', name="ColorMap1", paletteSize="256", colorScheme="Green", showLegend="0")
         displayQuality.createObject('ColorMap', name="ColorMap2", paletteSize="256", colorScheme="Red", showLegend="0")

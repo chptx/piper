@@ -36,12 +36,10 @@ def createScene(rootNode):
     if not model.empty():
         #loading fullmodel to sofascene
         fullModel = rootNode.createChild("fullModel")
-        print "fullModel"
         fullModel.createObject("PiperMeshLoader", name="loader", loadModel=True, triangulate=False, createSubelements=False)
         fullModel.createObject('MechanicalObject',template="Vec3d",name='meshDof',position="@loader.position")
         i=0
         for elementKind in elementKindsList:
-            print elementKind
             color=SofaPython.Tools.listToStr(colors.getColor(i))
             insertTopologyViewer(fullModel,elementKind,False,True,color,"fullModel/loader")
             insertQualityMetric(fullModel,0,elementKind)
@@ -55,12 +53,10 @@ def createScene(rootNode):
         for entity in model.metadata().entities().values():
             #print "Entity:", entity.name()
             entityNode = rootNode.createChild(entity.name())
-            print entity.name()
             entityNode.createObject("PiperMeshLoader", name="loader", entityName=entity.name(), triangulate=False, createSubelements=False)
             color=SofaPython.Tools.listToStr(colors.getColor(i))
 
             for elementKind in elementKindsList:
-                print elementKind
                 insertTopologyViewer(entityNode,elementKind,False,True,color,entity.name()+"/loader")
                 insertQualityMetric(entityNode,0,elementKind)
                 insertQualityMetricVisu(entityNode,elementKind)
