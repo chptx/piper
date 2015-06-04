@@ -258,10 +258,11 @@ The degree of freedom of the joint are rotation relative to the X axis of the \p
 
 \subsubsection landmark "landmark" element
 
-
+The "landmark" element is used to associated FE group of nodes identified by the "keyword"" elements and a \ref piperlandmark identified by its \p name and \p type (point, barycenter, sphere).
+In the following example, a landmark with \p name Landmark_2 is defined by the group of node identified by the "keyword" element.
 \code{.xml}	
 <landmarks name="Landmark_2" type="sphere">
-	<keyword kw="*SET_NODE_LIST_TITLE">
+	<keyword kw="ground_node_keyword">
 		<id>10002</id>
 	</keyword>
 </landmarks>
@@ -269,7 +270,7 @@ The degree of freedom of the joint are rotation relative to the X axis of the \p
 
 \subsubsection parameter "parameter" element
 
-The "parameter" element allows to defined keywords where the parameter identified by \p name is defined. The parameter must be parsed in \ref rule element defined to these keywords.
+The "parameter" element allows to defined keyword(s) where \ref pipermodelparam identified by \p name is defined.
 
 \code{.xml}	
 <parameter name="parametername">
@@ -284,7 +285,8 @@ The "parameter" element allows to defined keywords where the parameter identifie
 
 \subsection rule "rule" element
 
-The "rule" element is used to define all operations to be performed when a previously registered \p keyword is found. <!--ThomasD removed "in the current file." / confusing ?-->
+The "rule" element is used to define all operations to be performed when a previously registered \p keyword is found. For each keyword registered  in \ref meshcomponent,
+ parsing actions are defined and parsed data are stored in variables (\ref varmanip). These variables are used to create and manipulate \ref pipercomp(s) of the model with \ref pipercompop.
 
 \code{.xml}					
 <rule keyword="kw">
@@ -330,14 +332,6 @@ Example of "clearVar" usage:
 <hr>
 \section parsingop Parsing operations
 
-\secreflist
-\refitem nextelement nextLine
-\refitem parselement parse
-\refitem parserulelement parserule
-\endsecreflist
-
-
-
 
 \subsection nextelement "nextLine"" element
  This elements go to the next line of the current line (without considering comment line according to comment character defined in`\ref formatinformation).
@@ -347,17 +341,18 @@ Example of "clearVar" usage:
 This element is used to define how to parse the current line or variable of type character and assign the result in a variable. <!-- ThomasD : not clear -->
 
 Option of the "parse" element:\n
-\li \p format: Type of data to be parsed. It can be C (characters), F (non integer number), UI (interger number), UIpos (strictly positive integer number).\n
-\li \p offset: Offset in digit if no separator is defined either in \p parse element or “formatinformation” element. Number of separator if a separator is defined 
+<ul>
+<li> \p format: Type of data to be parsed. It can be C (characters), F (double), UI (integer number), UIpos (strictly positive integer number).\n
+<li> \p offset: Offset in digit if no separator is defined either in \p parse element or “formatinformation” element. Number of separator if a separator is defined 
 either in \p parse element or “formatinformation” element.\n
-\li \p length: Number of digit to parse. It must be zero if a separator is defined\n
-\li \p separator: Defines a local separator character specific to this \p parse element. Default is no local separator defined. If \p length equals 0 and a global separator is defined 
+<li> \p length: Number of digit to parse. It must be zero if a separator is defined\n
+<li> \p separator: Defines a local separator character specific to this \p parse element. Default is no local separator defined. If \p length equals 0 and a global separator is defined 
 in \ref formatinformation, the global separator is used for parsing if no local separator is defined.\n
-\li \p repeat: repeat the parse operation considering the \p offsetrepeat. The result of parsing is accumulated in the variable as a vector.\n
-\li \p offsetrepeat:> Either : Offset in digit between repeated parse operations in case no separator is defined neither in \p parse element nor in \ref formatinformation . 
+<li> \p repeat: repeat the parse operation considering the \p offsetrepeat. The result of parsing is accumulated in the variable as a vector.\n
+<li> \p offsetrepeat: Offset in digit between repeated parse operations in case no separator is defined neither in \p parse element nor in \ref formatinformation . 
 Default value is 0 if \p length is different from 0 and 1 if \p length equals 0. \n Or Number of separator between repeated parse operations if a \p separator is defined either in \p parse element or
- \ref formatinformation element .\n
-
+ \ref formatinformation element.\n
+</ul>
 \n
 <b>Example 1:</b> Parse in fixed length format.\n
 String to parse (blanks are replaced by dot for visiblity and parsed values are in bold)\n
@@ -368,6 +363,7 @@ String to parse (blanks are replaced by dot for visiblity and parsed values are 
     	<variableAssign name="var1"/>
     </parse>
 \endcode
+As a result, the value 0.06 is assigned to the variable var1 type F. 
 
 <b>Example 2:</b> Parse with comma separator.\n
 String to parse (parsed values are in bold)\n
@@ -388,6 +384,8 @@ String to parse (parsed values are in bold)\n
 		<variableAssign name="var1"/>
     </parse>
 \endcode
+As a result, the value 0.06 is assigned to the variable var1 type F. 
+
 
 <b>Example 3:</b> Parse in fixed length format with repetition.\n
 String to parse (blanks are replaced by dot for visiblity and parsed values are in bold)\n
@@ -399,7 +397,7 @@ String to parse (blanks are replaced by dot for visiblity and parsed values are 
     </parse>
 \endcode
 
-The result is stored in var1 and var1 is a vector of 3 non-integer number.\n
+The result is stored in var1 and var1 is a vector of 3 double numbers (0.546867,-93.736504,14.2672).\n
 
 
 <b>Example 4:</b> Same as example 3 with comma separator.\n
@@ -411,46 +409,47 @@ String to parse (parsed values are in bold)\n
 		<variableAssign name="var1"/>
     </parse>
 \endcode
-The result is stored in var1 and var1 is a vector of 3 non-integer number.\n
+The result is stored in var1 and var1 is a vector of 3 double numbers (0.546867,-93.736504,14.2672).\n
 
 \subsection parserulelement "parserule" element
 
-This element is used to describe parse actions to be performed on the current line or variable of type character.\n <!--ThomasD : unclear-->
+This element is used to describe \ref parselement to be performed on the current line or variable of type character.\n
 
 Example of a set of two parse actions on the current line:\n
-
+line to parse (blanks are replaced by dot for visiblity)\n
+.7020553……..0.546867……-93.736504………14.2672\n
 \code{.xml}
     <parseRule>
 		<curLine/>
-		<parse format="C" separator="none" repeat="1" offset="8" length="10">
+		<parse format="UI" separator="none" repeat="1" offset="0" length="8">
 			<variableAssign name="var1"/>
 		</parse>
-		<parse format="UI" separator="none" repeat="2" offset="20" length="10">
+		<parse format="F" separator="none" repeat="2" offset="24" length="16">
 			<variableAssign name="var2"/>
 		</parse>
     </parseRule>
 \endcode
-Example of a set of two parse actions on variable varstr (this variable must be a variable of type C):\n
+As a result, value 7020553 is assigned to variable \p var1 and \p var2 is a vector with two elements (-93.736504,14.2672).
 
+Example of a set of two parse actions on variable varstr (this variable must be a variable of type C):\n
+Content of variable varstr to parse (blanks are replaced by dot for visiblity)\n
+.string_1……..string_2……-93.736504………14.2672\n
 \code{.xml}
     <parseRule>
 		<variable name="varstr"/>
-		<parse format="C" separator="none" repeat="1" offset="8" length="10">
+		<parse format="UI" separator="none" repeat="1" offset="0" length="8">
 			<variableAssign name="var1"/>
 		</parse>
-		<parse format="UI" separator="none" repeat="2" offset="20" length="10">
+		<parse format="F" separator="none" repeat="2" offset="24" length="16">
 			<variableAssign name="var2"/>
 		</parse>
     </parseRule>
 \endcode
+As a result, string_2 is assigned to variable \p var1 and \p var2 is a vector with two elements (-93.736504,14.2672).
 
 \n
 <hr>
 \section condstat Conditional Statement
-
-\li \ref doifstat 
-\li \ref whilestat 
-\li \ref foreachstat 
 
 \subsection doifstat "doIf" statement
 
@@ -511,7 +510,7 @@ The “forEach” statement is used to iterate over elements of a vector variabl
 <hr>
 \section boolstat Boolean Operation
 
-The set of operations return a Boolean depending on the result of the evaluation.
+The following set of operations return a Boolean depending on the result of the evaluation.
 
 \li \ref findbool 
 \li \ref notfindbool 
@@ -519,7 +518,7 @@ The set of operations return a Boolean depending on the result of the evaluation
 
 \subsection findbool "find" operation
 
-This operation returns true if the set of characters defined in “value” is found either in the variable (variable must be a variable of type C) or in the current line being parsed. The option “pos” is used to specify if “value” can be at any position in the variable or only at the beginning (pos=”start”).\n
+This operation returns true if the set of characters defined in “value” is found either in the variable (variable must be a variable of type C) or in the current line being parsed. The option \p pos is used to specify if “value” can be at any position (pos="any") in the variable or only at the beginning (pos=”start”).\n
 
 \code{.xml}
     <-- true if value “str” is found at the beginning of the current parsed line->
@@ -542,7 +541,7 @@ This operation returns true if the set of characters defined in “value” is n
 
 \subsection equalbool "equal" operation
 
-This operation returns true if the set of characters "str" defined in value is equal to the current line being parsed or to the variable "varname".\n
+This operation returns true if the set of characters "str" defined in value is equal to the current line being parsed or to the variable "varname" of type character.\n
 
 \code{.xml}
     <-- true if value “str” is equal to the current parsed line->
@@ -556,9 +555,11 @@ This operation returns true if the set of characters "str" defined in value is e
 <hr>
 \section utilities Utilities operation
 
+Utilities operations correspond to operations that can help to manipulate data stored in variables.
+
 \subsection generateid "generateId" operation
 
-the "generateId" element generates an id comprised between a start and an end value stored in variables.
+the "generateId" element generates an id comprised between a start and an end value stored in variables of type UI and store the result in a variable (vector of UI).
 
 \code{.xml}	
 <generateId>

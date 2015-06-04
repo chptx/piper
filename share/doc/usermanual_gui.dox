@@ -44,18 +44,13 @@ MultiView display is available by drag+dropping the very Top-Right corner of the
 \n In order to remove the Multiple views created, one has to operate backward, namely drag+dropping the very Top-Right corner of the multiple (sub) 3D context towards another sub 3D context located on its right side or on its upper side. Alternatively, the bottom left corner offers the same functionality in opposite directions.
 \n The creation order should be reversely followed, for instance in the following image, one of the two vertically stacked 3D display context should be merged (removed) with the other one before trying to remove the remaining left or right 3D display context.
 \image html 3ddisplaymultiview.png "3D Display Module : Multiview"
-\image latex 3ddisplaymultiview.png "3D Display Module : Multiview" width=0.75\textwidth
+\image latex 3ddisplaymultiview.png "3D Display Module : Multiview" width=\textwidth
 
 \subsubsection secDisplay3d Viewer configuration
 
 \image html 3ddisplayConfig.png "3D view configuration"
-\image latex 3ddisplayConfig.png "3D view configuration" width=0.75\textwidth
+\image latex 3ddisplayConfig.png "3D view configuration" width=\textwidth
 
 The current view can be configured using the right dynamic panel which appears when clicking on the + sign. The displayed component is \b viewer, selected by the bottom dynamic panel.
-
-\li \ref modulecheck
-\li \ref modulesofadisplay
-\li \ref modulekriging
-\li \ref modulesofasmoothing
 
 */
