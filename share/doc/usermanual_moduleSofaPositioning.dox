@@ -2,8 +2,8 @@
 
 This module implements a light physics simulation to let the user position the model.
 
-\image html moduleSofaPositioning01.png "Sofa Positioning Module UI" 
-\image latex moduleSofaPositioning01.png "Sofa Positioning Module UI" width=\textwidth
+\image html moduleSofaPositioning01.png "Sofa Positioning Module UI: multiple views of the model and on the right panel to manipulate joints" 
+\image latex moduleSofaPositioning01.png "Sofa Positioning Module UI: multiple views of the model and on the right panel to manipulate joints" width=0.8\textwidth
 
 \section secModuleSofaPositioning3dView 3D View
 

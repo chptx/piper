@@ -10,8 +10,8 @@ The module GUI is divided in two part:
 The scaling factor can be modified by selecting and setting a new value of the appropriate line.
 \li A module output: in this panel, the Scaling Parameter module provides output.
 
-\image html scalingparam01.png "Scaling Parameter Module GUI"
-\image latex scalingparam01.png "Scaling Parameter Module GUI" width=\textwidth
+\image html scalingparam01.png "Scaling Parameter Module UI"
+\image latex scalingparam01.png "Scaling Parameter Module UI" width=0.8\textwidth
 
 <b>Button "Load Values":</b> loads scaling factors values defined in a file. Scaling factors values are updated according to values defined in the file.
 
@@ -26,6 +26,6 @@ parameterName3 3
 <b>Button "Appy Scaling":</b> applies scaling factors values to parameter values. In module output panel, Source keywords and Id of the parameter are displayed when scaling is applied.
 
 \image html scalingparam02.png "Apply Scaling"
-\image latex scalingparam02.png "Apply Scaling" width=\textwidth
+\image latex scalingparam02.png "Apply Scaling" width=0.8\textwidth
 
 */

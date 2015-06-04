@@ -574,8 +574,9 @@ the "generateId" element generates an id comprised between a start and an end va
 <hr>
 \section pipercompop Piper Component operation
 
-This section is related to the manipulation of \ref pipercomp. Each PIPER component created during the parsing of files can 
-be identified by its Id and the keyword defined in \p keyword defined in \ref rule element in which the PIPER component is created.
+This section is related to the operations that can be performed on a of \ref pipercomp. Each PIPER component created during the parsing of files can 
+be identified by its Id (or name) and the keyword defined in \p keyword defined in the \ref rule element used to create it.
+For each \ref pipercomp, methods are available to create it and assign to it parsed data stored in variables.
 
 \li \ref modelfile
 \li \ref pipernode
@@ -585,9 +586,9 @@ be identified by its Id and the keyword defined in \p keyword defined in \ref ru
 \li \ref piperjoint
 \li \ref piperparam
 
-\subsection modelfile Model File operation
+\subsection modelfile Model File assignement
 
-The "objectModelFile" element defines a FEM model file to be parsed. It includes only one methode element: "setFile".\n
+The "objectModelFile" element defines a FE model file to be parsed. It includes only one methode element: "setFile".\n
 \code{.xml}
 <objectModelFile>
 	<setFile><variable name="varname"/></setFile>
@@ -597,8 +598,8 @@ The "objectModelFile" element defines a FEM model file to be parsed. It includes
 \subsection pipernode Piper Node operation
 
 The "objectNode" element adds a node in the Piper model. It includes two methods:
-\li "setId": creates a new node or activates an already created one.
-\li "setCoord": sets coord for the active node.
+\li "setId": creates a new node or activates one.
+\li "setCoord": sets coord for the active node. The variable use to assign coord must be a vector of three double.
 
 \code{.xml}
 <objectNode>
@@ -607,13 +608,29 @@ The "objectNode" element adds a node in the Piper model. It includes two methods
 </objectNode>
 \endcode
 
+Example of "objectNode" element usage:
+line that defined node in Pam-Crash format (blanks are replaced by dot for visiblity)
+NODE../..7020551.......-0.869206......-92.601196.........9.03719
+\code{.xml}
+<parseRule>	
+	<curLine/>		
+	<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="NodeId"/></parse> 
+	<parse format="F" length="16" repeat="3" offset="16" separator="none"><variableAssign name="coord"/></parse>
+</parseRule>
+<objectNode>
+	<setId><variable name="NodeId"/></setId>
+	<setCoord><variable name="coord"/></setCoord>
+</objectNode>
+\endcode
+
+
 \subsection piperelem Piper Element operation
 
 "objectElement1D", "objectElement2D" and "objectElement3D" elements respectively add one-dimensional, two-dimensional and three-dimensional elements in the Piper model. It includes two methods:
-\li "setId": creates a new Piper element or activates an already created one.
-\li "setElemDef": sets the element definition for the active element.
+\li "setId": creates a new Piper element or activates one.
+\li "setElemDef": sets the element definition for the active element. The variable use to assign coord must be a vector owhich dimension depends of element type.
 
-One-dimensional element:\n
+One-dimensional element:
 \code{.xml}
 <objectElement1D>
 	<setId><variable name="varnameforId"/></setId>
@@ -621,7 +638,7 @@ One-dimensional element:\n
 </objectElement1D>
 \endcode
 
-Two-dimensional element:\n
+Two-dimensional element:
 \code{.xml}
 <objectElement2D>
 	<setId><variable name="varnameforId"/></setId>
@@ -629,7 +646,7 @@ Two-dimensional element:\n
 </objectElement2D>
 \endcode
 
-Three-dimensional element:\n
+Three-dimensional element:
 \code{.xml}
 <objectElement3D>
 	<setId><variable name="varnameforId"/></setId>
@@ -639,7 +656,7 @@ Three-dimensional element:\n
 
 \subsection pipergroup Piper Group operation
 
-This element defines group in Piper model and adds content. \p type: defines type of group content (Node, Element3D, Element2D, Element1D, Group)
+This element defines the group in PIPER model and adds content to it. \p type: defines type of group content (Node, Element3D, Element2D, Element1D, Group)
 \li "setId": creates a new Piper group or activates an already created one.
 \li "setName": sets a name group.
 \li "addInGroup": sets group content in the active group.
@@ -681,7 +698,7 @@ The "objectFrame" element adds a frame definition in the Piper model. Methods of
 \li "setPlane": sets the node id to define the plane local x-y
 
 \image html Frame.png "Frame Definition"
-\image latex Frame.png "Frame Definition" width=5cm
+\image latex Frame.png "Frame Definition" width=0.6\textwidth
 
 
 Example of "objectFrame" element usage:
