@@ -34,6 +34,20 @@ def createScene(rootNode):
     rootNode.createObject('ClipPlane', name="Clip", normal="0 -1 0", position="0 -50 0", active=False)
  
     if not model.empty():
+        #loading fullmodel to sofascene
+        fullModel = rootNode.createChild("fullModel")
+        print "fullModel"
+        fullModel.createObject("PiperMeshLoader", name="loader", loadModel=True, triangulate=False, createSubelements=False)
+        fullModel.createObject('MechanicalObject',template="Vec3d",name='meshDof',position="@loader.position")
+        i=0
+        for elementKind in elementKindsList:
+            print elementKind
+            color=SofaPython.Tools.listToStr(colors.getColor(i))
+            insertTopologyViewer(fullModel,elementKind,False,True,color,"fullModel/loader")
+            insertQualityMetric(fullModel,0,elementKind)
+            insertQualityMetricVisu(fullModel,elementKind)
+            insertWriteQualityToFile(fullModel,elementKind)
+            i=i+5
 
         i=0
 
@@ -41,11 +55,13 @@ def createScene(rootNode):
         for entity in model.metadata().entities().values():
             #print "Entity:", entity.name()
             entityNode = rootNode.createChild(entity.name())
+            print entity.name()
             entityNode.createObject("PiperMeshLoader", name="loader", entityName=entity.name(), triangulate=False, createSubelements=False)
             color=SofaPython.Tools.listToStr(colors.getColor(i))
 
             for elementKind in elementKindsList:
-                insertTopologyViewer(entityNode,elementKind,False,True,color)
+                print elementKind
+                insertTopologyViewer(entityNode,elementKind,False,True,color,entity.name()+"/loader")
                 insertQualityMetric(entityNode,0,elementKind)
                 insertQualityMetricVisu(entityNode,elementKind)
             i=i+1
@@ -69,15 +85,6 @@ def createScene(rootNode):
             lmNode.createObject('MechanicalObject', template='Vec3d', name='landMarkPos', showObject='true' , position="@loader.position", showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
             i=i+1
 
-        #loading fullmodel to sofascene
-        fullModel = rootNode.createChild("fullModel")
-        fullModel.createObject("PiperMeshLoader", name="loader", loadModel=True, triangulate=False, createSubelements=False)
-        i=0
-        for elementKind in elementKindsList:
-            insertTopologyViewer(fullModel,elementKind,False,True,SofaPython.Tools.listToStr(colors.getColor(i)))
-            insertQualityMetric(fullModel,0,elementKind)
-            insertQualityMetricVisu(fullModel,elementKind)
-            insertWriteQualityToFile(fullModel,elementKind)
-            i=i+5
+
 
     return rootNode
