@@ -3,10 +3,10 @@ This file describes the versions of the pre-compiled sofa libraries for the diff
 ** Windows/AMD64
 
 repository      revision
-sofa	        0c64eb3d63136746f46bdad00ff4ef4860a7cf78
+sofa	        db3ca2cc013d8eb1438f8f46b19861afede26387
 branchingimage  3afc6783177321afba2d8bb23a03117131eb764f
-sofaqtquick     d2460ff898b284ec52f683f921eeba6f30c59e67
-piper_sofa      d1fe368145f882c60c5068a7bee3323866eeb4e9
+sofaqtquick     75f5d4baed68926cad851f31b619976f8d7b50e3
+piper_sofa      70a8b3bde13d0b927b4109988b6ab16c35fd4ed9
 
 
 ** x86_64-linux-gnu
