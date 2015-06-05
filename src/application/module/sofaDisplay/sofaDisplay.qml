@@ -20,11 +20,11 @@ Item {
 	layer.enabled: true
 
 	Component.onCompleted: {
-        
+        busyIndicator:true
 
 		if (Qt.resolvedUrl(sofaScene.source) === "file:sceneDisplay.py"){
             //context.unloadSofa()
-			//sofaScene.reload()
+			sofaScene.reload()
         }
 		else
 			sofaScene.source = "file:sceneDisplay.py";
@@ -106,6 +106,7 @@ Item {
         selectExisting: true
 		selectFolder: true
         onAccepted: {
+            busyIndicator:true
             mySofaDisplay.setSaveQualityPath(sofaScene,saveQualityDialog.fileUrl)
             mySofaDisplay.setWriteToFileActivated(sofaScene,true)
             sofaScene.reset() //reset de t=0 ; writestate enregistre sinon a chaque iteration ; ici on set volontairement des valeurs de time et period permetant de n'enregistrer que a la premiere iteration
@@ -113,6 +114,7 @@ Item {
             mySofaDisplay.setWriteToFileActivated(sofaScene,false)
             mySofaDisplay.setSaveQualityPath(sofaScene,"") //hack : will call reinitcomponent on writestate that will close the fileHandle 
             context.logDone("Saved quality metric values to "+saveQualityDialog.fileUrl);
+            busyIndicator:false
         }
     }
 
@@ -129,11 +131,13 @@ Item {
             //TODO sofaViewer.culling=false
             //  mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayElement/visual","cullFace",0)
             //   sofaScene.reset();
+            busyIndicator:false
         }
 
      }
      function resetSofa(){
-        if (Qt.resolvedUrl(sofaScene.source) === "file:sceneDisplay.py"){
+       
+        if (sofaScene && Qt.resolvedUrl(sofaScene.source) === "file:sceneDisplay.py"){
             sofaScene.reload()}
      }
 }

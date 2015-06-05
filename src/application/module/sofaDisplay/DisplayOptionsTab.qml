@@ -154,7 +154,7 @@ ScrollView {
 				    }
 
 				    Component.onCompleted: {
-                        if(listView.model.count>0)
+                        if(listView.model.length>0)
                             listView.selection.selectAll()
 				    }
 					TableViewColumn {
@@ -256,7 +256,7 @@ ScrollView {
     function updateListViewModelNSelection(newstatus) {
 	    if(sofaScene && sofaScene.status == 1){
 	        listView.model=mySofaDisplay.SofaEntities(sofaScene);
-            if(listView.model.count>0)
+            if(listView.model.length>0)
                 listView.selection.selectAll()
 	    }
     }

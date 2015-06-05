@@ -249,11 +249,13 @@ ApplicationWindow {
         Action {
             id: sofaDisplayAction
             checkable: true
-            text: qsTr("Sofa Display")
-            tooltip: qsTr("Sofa Display")
+            text: qsTr("3D Display")
+            tooltip: qsTr("3D Display")
             onToggled: {
-                if (checked)
+                if (checked){
+                 busyIndicator:true
                     moduleLoader.setSource("qrc:///module/sofaDisplay/sofaDisplay.qml")
+                }
             }
         }
         Action {
@@ -474,10 +476,10 @@ ApplicationWindow {
         title: qsTr("Open source control point...")
         nameFilters: ["Model files (*.*)"]
 onAccepted: {
+        busyIndicator:true
          console.log("Open source control point")
-
-
          myKrigingCtrlPtLoader.loadCtrlPtSrc(openCtrlPtSrc.fileUrl)
+         busyIndicator:false
          //   context.openModel(openDialog.fileUrl)
         }
     }
@@ -486,9 +488,10 @@ onAccepted: {
         title: qsTr("Open target control point...")
         nameFilters: ["Model files (*.*)"]
 onAccepted: {
+                busyIndicator:true
         console.log("Open target control point.")
-
             myKrigingCtrlPtLoader.loadCtrlPtDest(openCtrlPtDest.fileUrl)
+               busyIndicator:false
          //   context.openModel(openDialog.fileUrl)
         }
     }
@@ -497,10 +500,10 @@ onAccepted: {
         title: qsTr("Open control point weights...")
         nameFilters: ["Model files (*.*)"]
 onAccepted: {
+                        busyIndicator:true
         console.log("Open control point weights.")
-
         myKrigingCtrlPtLoader.loadCtrlPtNugget(openCtrlPtWeight.fileUrl)
-         
+                            busyIndicator:false
         }
     }
 
