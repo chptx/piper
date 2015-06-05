@@ -5,7 +5,7 @@ def insertTopologyViewer(parentNode, topologyKind, triangulate, createSubelement
         topologyKind = "edges"
     kwArgsMeshLoader={"name":"submesh","piperMeshLoaderPath":linkToLoaderName,topologyKind:"@../loader."+topologyKind, "triangulate":triangulate, "createSubelements":createSubelements}
     toponode.createObject("PiperMeshLoader", **kwArgsMeshLoader)
-    toponode.createObject('MechanicalObject',template="Vec3d",name='meshDof')#empty MO because ScaledJacobianMapping Needs one but is hacked to get position from piperloader #,position="@loader.position")
+    toponode.createObject('MechanicalObject',template="Vec3f",name='meshDof')#empty MO because ScaledJacobianMapping Needs one but is hacked to get position from piperloader #,position="@loader.position")
   #  kwArgs={"name":"subtopo","position":"@submesh.position",topologyKind:"@submesh."+topologyKind}
 
   #  if topologyKind == "triangles" :
@@ -40,8 +40,9 @@ def insertQualityMetric(parentNode,metric,topologyKind):
     parentTopoNode = parentNode.getChild(topologyKind)
     if parentTopoNode is not None:
         metricNode = parentTopoNode.createChild("QualityMetricCompute")
-        metricNode.createObject('MechanicalObject',template="Vec1d",name='quality')
-        metricNode.createObject('ScaledJacobianMapping',template="Vec3d,Vec1d", name="scaledJacobianMapping",  qualityMetric=metric,  elementKindStr=topologyKind,  input="@../meshDof",  output="@./", extPiperMeshLoaderPath=parentNode.getPathName()+"/loader")
+        metricNode.createObject('MechanicalObject',template="Vec1f",name='quality')
+        if  topologyKind is not "pentahedra" and topologyKind is not "pyramids" and  topologyKind is not "bars" :
+            metricNode.createObject('ScaledJacobianMapping',template="Vec3f,Vec1f", name="scaledJacobianMapping",  qualityMetric=metric,  elementKindStr=topologyKind,  input="@../meshDof",  output="@./", extPiperMeshLoaderPath=parentNode.getPathName()+"/loader")
 
     return None
 

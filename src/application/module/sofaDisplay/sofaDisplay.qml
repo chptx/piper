@@ -20,17 +20,18 @@ Item {
 	layer.enabled: true
 
 	Component.onCompleted: {
-        //faut il reutiliser une connection onmodelchanged comme avant dans main.qml : 
-        //    Connections {
-//        target: context
-//        onModelChanged: sofaScene.reload()
-//    }
-		if (Qt.resolvedUrl(sofaScene.source) === "file:sceneDisplay.py")
-			sofaScene.reload()
+        
+
+		if (Qt.resolvedUrl(sofaScene.source) === "file:sceneDisplay.py"){
+            //context.unloadSofa()
+			//sofaScene.reload()
+        }
 		else
 			sofaScene.source = "file:sceneDisplay.py";
 		visible = true;
         sofaScene.statusChanged.connect(resetScene)
+        context.modelChanged.connect(resetSofa)
+
 	}
 
 	SplitView {
@@ -130,5 +131,9 @@ Item {
             //   sofaScene.reset();
         }
 
+     }
+     function resetSofa(){
+        if (Qt.resolvedUrl(sofaScene.source) === "file:sceneDisplay.py"){
+            sofaScene.reload()}
      }
 }

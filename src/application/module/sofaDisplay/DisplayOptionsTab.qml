@@ -154,7 +154,8 @@ ScrollView {
 				    }
 
 				    Component.onCompleted: {
-                        listView.selection.selectAll()
+                        if(listView.model.count>0)
+                            listView.selection.selectAll()
 				    }
 					TableViewColumn {
 					    role: "text"
@@ -253,9 +254,10 @@ ScrollView {
 
 
     function updateListViewModelNSelection(newstatus) {
-	    if(sofaScene){
+	    if(sofaScene && sofaScene.status == 1){
 	        listView.model=mySofaDisplay.SofaEntities(sofaScene);
-            listView.selection.selectAll()
+            if(listView.model.count>0)
+                listView.selection.selectAll()
 	    }
     }
 

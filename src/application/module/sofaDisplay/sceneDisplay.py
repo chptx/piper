@@ -37,7 +37,7 @@ def createScene(rootNode):
         #loading fullmodel to sofascene
         fullModel = rootNode.createChild("fullModel")
         fullModel.createObject("PiperMeshLoader", name="loader", loadModel=True, triangulate=False, createSubelements=False)
-        fullModel.createObject('MechanicalObject',template="Vec3d",name='meshDof',position="@loader.position")
+        fullModel.createObject('MechanicalObject',template="Vec3f",name='meshDof',position="@loader.position")
         i=0
         for elementKind in elementKindsList:
             color=SofaPython.Tools.listToStr(colors.getColor(i))
@@ -69,7 +69,7 @@ def createScene(rootNode):
                 ctrlPtId = ctrlPt.id()
                 ctrlPtNode = controlPointsNode.createChild("ctrlPt"+str(ctrlPtId))
                 ctrlPtNode.createObject("PiperMeshLoader", name="loader", controlPointId=ctrlPtId, triangulate=False)
-                ctrlPtNode.createObject('MechanicalObject', template='Vec3d', name='ctrlPtPos', showObject='true' , position="@loader.position", showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
+                ctrlPtNode.createObject('MechanicalObject', template='Vec3f', name='ctrlPtPos', showObject='true' , position="@loader.position", showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
                 i=i+1
 
         #loading landmarks to sofascene
@@ -78,7 +78,7 @@ def createScene(rootNode):
             lmName = landMark.name()
             lmNode = landmarksNode.createChild(lmName)
             lmNode.createObject("PiperMeshLoader", name="loader", landmarkName=lmName, triangulate=False)
-            lmNode.createObject('MechanicalObject', template='Vec3d', name='landMarkPos', showObject='true' , position="@loader.position", showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
+            lmNode.createObject('MechanicalObject', template='Vec3f', name='landMarkPos', showObject='true' , position="@loader.position", showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
             i=i+1
 
 
