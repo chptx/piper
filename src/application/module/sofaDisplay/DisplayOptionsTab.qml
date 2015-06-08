@@ -290,20 +290,22 @@ ScrollView {
     }
 
     function resetDisplayOptionsMenus(){
-        listView.enabled = false
-        entitiesButtonsColumn.enabled = false
-        entitiesBtn.checked=false;
-        fullModelBtn.checked=true;
-        displayQualityChkBx.checked=false;
-        edgesChkBx.checked=true;
-        barsChkBx.checked=true;
-        trianglesChkBx.checked=true;
-        quadsChkBx.checked=true;
-        tetraChkBx.checked=true;
-        hexaChkBx.checked=true;
-        pentaChkBx.checked=true; 
-        pyramidsChkBx.checked=true;
-        ctrlPtChkBx.checked=true;
-        landmarkChkBx.checked=true;
+        if(sofaScene && sofaScene.status == 1){
+            listView.enabled = false
+            entitiesButtonsColumn.enabled = false
+            entitiesBtn.checked=false;
+            fullModelBtn.checked=true;
+            displayQualityChkBx.checked=false;
+            edgesChkBx.checked=true;
+            barsChkBx.checked=true;
+            trianglesChkBx.checked=true;
+            quadsChkBx.checked=true;
+            tetraChkBx.checked=true;
+            hexaChkBx.checked=true;
+            pentaChkBx.checked=true; 
+            pyramidsChkBx.checked=true;
+            ctrlPtChkBx.checked=true;
+            landmarkChkBx.checked=true;
+        }
     }
 }
