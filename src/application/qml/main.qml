@@ -239,10 +239,10 @@ ApplicationWindow {
 		 Action {
             id: krigingAction
             checkable: true
-            text: qsTr("kriging")
+            text: qsTr("Kriging")
 			tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
             onTriggered: {
-                console.log("module kriging")
+                console.log("Kriging module")
                 moduleLoader.setSource("qrc:///module/kriging/Kriging.qml")
             }
 		}
@@ -374,10 +374,13 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             action: sofaSmoothingAction
                         }
-						Button {
-							id: sofaPositioningButton
-                            Layout.fillWidth: true
-                            action: sofaPositioningAction
+                        RowLayout {
+                            enabled:false
+						    Button {
+							    id: sofaPositioningButton
+                                Layout.fillWidth: true
+                                action: sofaPositioningAction
+                            }
                         }
 					Button {
 							id: scalingparameterButton
