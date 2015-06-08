@@ -4,7 +4,7 @@
 %include "std_vector.i"
 
 %{
-#include "generateRigid.h"
+//#include "generateRigid.h"
 #include "hbm/HumanBodyModel.h"
 %}
 
@@ -15,7 +15,7 @@ namespace std {
 namespace piper {
 namespace sofaTools {
 
-std::vector<double> generateRigid(piper::hbm::HumanBodyModel const& model, std::string const& entityName, double density);
+//std::vector<double> generateRigid(piper::hbm::HumanBodyModel const& model, std::string const& entityName, double density);
 
 }
 }

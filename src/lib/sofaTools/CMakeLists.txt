@@ -10,12 +10,12 @@ include_directories(${Boost_INCLUDE_DIRS})
 
 set(HEADER_FILES
     MeshPiper.h
-    generateRigid.h
+ #   generateRigid.h
 )
 
 set(SOURCE_FILES
     MeshPiper.cpp
-    generateRigid.cpp
+ #   generateRigid.cpp
 )
 
 set(SWIG_FILES
