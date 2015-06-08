@@ -20,11 +20,11 @@ def insertTopologyViewer(parentNode, topologyKind, triangulate, createSubelement
    #     toponode.createObject('EdgeSetTopologyContainer', **kwArgs)
    # else:
    #     toponode.createObject('MeshTopology', **kwArgs)
-  
     if topologyKind == "edges":
         displayEdge=toponode.createChild("displayEdge")
         displayElement=toponode.createChild("displayElement")
-        displayElement.createObject("PiperOglModel", name="visual", piperMeshLoaderPath=toponode.getPathName()+"/submesh",  lineWidth="1", lineSmooth=False, updateNormals=False, handleDynamicTopology=False, useExtPos=True, useExtEdges=True, useExtNormals=False)#edges='@../submesh.edges',
+        displayElement.createObject("PiperOglModel", name="visual", piperMeshLoaderPath=toponode.getPathName()+"/submesh",  lineWidth="1", lineSmooth=False, updateNormals=False, handleDynamicTopology=False, useExtPos=True, useExtEdges=True, useExtNormals=True, color=color)#edges='@../submesh.edges',
+        
 
     else:
         displayEdge=toponode.createChild("displayEdge")

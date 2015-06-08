@@ -45,7 +45,7 @@ def createScene(rootNode):
             insertQualityMetric(fullModel,0,elementKind)
             insertQualityMetricVisu(fullModel,elementKind)
             insertWriteQualityToFile(fullModel,elementKind)
-            i=i+5
+            i=i+1
 
         i=0
 
