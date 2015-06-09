@@ -37,6 +37,7 @@ ScrollView {
                     {
                         mySofaDisplay.setQualityAlphaActivated(sofaScene,checked)
                         sofaScene.step()
+                        mySofaDisplay.setStepNeeded(sofaScene);
                     } 
                 }
             }
@@ -67,6 +68,7 @@ ScrollView {
                             {
                                 mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/dataDisplayTopo","displayRange1",checked)
                                 sofaScene.step()
+                                mySofaDisplay.setStepNeeded(sofaScene);
                             } 
                         }
                         Label{ text:" ["}
@@ -115,6 +117,7 @@ ScrollView {
                             {
                                 mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/dataDisplayTopo","displayRange2",checked)
                                 sofaScene.step()
+                                mySofaDisplay.setStepNeeded(sofaScene);
                             } 
                         }
                         Label{ text:" ["}
@@ -160,6 +163,7 @@ ScrollView {
                             {
                                 mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/dataDisplayTopo","displayRange3",checked)
                                 sofaScene.step()
+                                mySofaDisplay.setStepNeeded(sofaScene);
                             } 
                         }
                         Label{ text:" ]"}
@@ -340,6 +344,7 @@ ScrollView {
         updateRanges()
         updateColor()
         updateAlpha()
+        mySofaDisplay.setStepNeeded(sofaScene);
         sofaScene.step()
     }
 

@@ -41,6 +41,7 @@ ScrollView {
                                 mySofaDisplay.setFullModelActivated(sofaScene,false)
                                 listView.enabled = true
                                 entitiesButtonsColumn.enabled = true
+                                mySofaDisplay.stepIfNeeded(sofaScene, "entities")
                             }
                         }
                         RadioButton {id: fullModelBtn; text: "FullModel"; exclusiveGroup: radioGroup; checked: true ; 
@@ -49,6 +50,7 @@ ScrollView {
                                 mySofaDisplay.setFullModelActivated(sofaScene,true)
                                 listView.enabled = false
                                 entitiesButtonsColumn.enabled = false
+                                mySofaDisplay.stepIfNeeded(sofaScene, "fullModel")
                             }
                         }
                          CheckBox { id: displayQualityChkBx ; text: "DisplayQuality"; checked: false; 
@@ -56,6 +58,9 @@ ScrollView {
                             {
                                 mySofaDisplay.setQualityActivated(sofaScene,checked)
                                 mySofaDisplay.setElementDisplayActivated(sofaScene,!checked)
+                                if(checked)
+                                    mySofaDisplay.stepIfNeeded(sofaScene,"quality")
+
                             } 
                         }
                         CheckBox {id: edgesChkBx; text: "DisplayEdges"; checked: true; 
@@ -107,6 +112,7 @@ ScrollView {
 			                onClicked: {
 				                listView.selection.selectAll()
                                 mySofaDisplay.setEntitiesActivated(sofaScene,true)                       
+                                mySofaDisplay.stepIfNeeded(sofaScene,"all")
 			                }
 		                }
 		
@@ -143,10 +149,12 @@ ScrollView {
 
 				    function activateItem(index) {
                         mySofaDisplay.setItemActivated(sofaScene,listView.model[index],true)
+                        mySofaDisplay.stepIfNeeded(sofaScene,listView.model[index])
 				    }
 				    function processClickedItem(index) {
 					    if(listView.selection.contains(index)){
     						mySofaDisplay.setItemActivated(sofaScene,listView.model[index],true)
+                            mySofaDisplay.stepIfNeeded(sofaScene,listView.model[index])
                         }
 					    else {
 						   mySofaDisplay.setItemActivated(sofaScene,listView.model[index],false)
@@ -184,42 +192,56 @@ ScrollView {
                             onClicked:
                             {
                                 mySofaDisplay.setElementTypeActivated(sofaScene,"bars",checked)
+                                if(checked)
+                                    mySofaDisplay.stepIfNeeded(sofaScene,"bars")
                             }
                         }
                         CheckBox {id: trianglesChkBx;  text: "2d Triangles"; checked: true; 
                             onClicked:
                             {
                                 mySofaDisplay.setElementTypeActivated(sofaScene,"triangles",checked)
+                                if(checked)
+                                    mySofaDisplay.stepIfNeeded(sofaScene,"triangles")
                             }
                         }
                         CheckBox {id: quadsChkBx;  text: "2d Quads"; checked: true; 
                             onClicked:
                             {
                                 mySofaDisplay.setElementTypeActivated(sofaScene,"quads",checked)
+                                if(checked)
+                                    mySofaDisplay.stepIfNeeded(sofaScene,"quads")
                             } 
                         }
                         CheckBox {id: tetraChkBx;  text: "3d Tetrahedra"; checked: true; 
                             onClicked:
                             {
                                 mySofaDisplay.setElementTypeActivated(sofaScene,"tetrahedra",checked)
+                                if(checked)
+                                    mySofaDisplay.stepIfNeeded(sofaScene,"tetrahedra")
                             }
                         }
                         CheckBox {id: hexaChkBx; text: "3d Hexahedra"; checked: true; 
                             onClicked:
                             {
                                 mySofaDisplay.setElementTypeActivated(sofaScene,"hexahedra",checked)
+                                if(checked)
+                                    mySofaDisplay.stepIfNeeded(sofaScene,"hexahedra")
                             }
                         }
                         CheckBox {id: pentaChkBx; text: "3d Pentahedra"; checked: true; 
                             onClicked:
                             {
                                 mySofaDisplay.setElementTypeActivated(sofaScene,"pentahedra",checked)
+                                if(checked)
+                                    mySofaDisplay.stepIfNeeded(sofaScene,"pentahedra")
                             }
                         }
                         CheckBox { id: pyramidsChkBx; text: "3d Pyramids"; checked: true; 
                             onClicked:
                             {
                                 mySofaDisplay.setElementTypeActivated(sofaScene,"pyramids",checked)
+                                if(checked)
+                                    mySofaDisplay.stepIfNeeded(sofaScene,"pyramids")
                             }
                         }
                     }
@@ -266,6 +288,7 @@ ScrollView {
             for(var i=0;i<listView.model.length;i++){ // ou voir listView.selection.forEach(callback)
 		        if(listView.selection.contains(i)){
 			        mySofaDisplay.setItemActivated(sofaScene,listView.model[i], true)
+                    mySofaDisplay.stepIfNeeded(sofaScene,listView.model[i])
 			        }
 		        else{
                     mySofaDisplay.setItemActivated(sofaScene,listView.model[i], false)
@@ -284,6 +307,7 @@ ScrollView {
 			    else{
 				    listView.selection.select(i)
                     mySofaDisplay.setItemActivated(sofaScene,listView.model[i], true)
+                    mySofaDisplay.stepIfNeeded(sofaScene,listView.model[i])
 			    }
 		    }
         }

@@ -37,7 +37,6 @@ def createScene(rootNode):
         #loading fullmodel to sofascene
         fullModel = rootNode.createChild("fullModel")
         fullModel.createObject("PiperMeshLoader", name="loader", loadModel=True, triangulate=False, createSubelements=False)
-        fullModel.createObject('MechanicalObject',template="Vec3f",name='meshDof',position="@loader.position")
         i=0
         for elementKind in elementKindsList:
             color=SofaPython.Tools.listToStr(colors.getColor(i))
