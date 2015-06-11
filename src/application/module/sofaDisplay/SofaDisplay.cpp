@@ -75,12 +75,25 @@ SofaDisplay::SofaDisplay():itEntities(0)
             for(int i=0;i<qelementTypes.size();i++)
             {
                 QString componentPath="@/fullModel/"+qelementTypes[i]+"/"+item;
-                reinitItem(sofaScene,componentPath);
+                doReinitItem(sofaScene,componentPath);
                 for(auto it = entities.begin() ; it != entities.end() ; ++it) {
                     QString componentPath="@/"+QString::fromStdString(it->second.name())+"/"+qelementTypes[i]+"/"+item;
-                    reinitItem(sofaScene,componentPath);
+                    doReinitItem(sofaScene,componentPath);
                 } 
             }
+        }
+    }
+
+ }
+
+  void SofaDisplay::reinitItem(QObject* sofaScene,QString const & item){
+    if (!Context::instance().model().empty()) {
+ 
+        if(sofaScene!=nullptr && QQmlProperty::read(sofaScene, "status").toInt()==1){ //verifies that the sofascene is ready (return code 0 null, 1 ready, 2 loading, 3 error)
+                QString componentPath="@/"+item;
+                doReinitItem(sofaScene,componentPath);
+
+            
         }
     }
 
@@ -281,7 +294,7 @@ bool SofaDisplay::getSofaComponentProperty(QObject* sofaScene,QString const& com
     else return false;
 }
 
-bool SofaDisplay::reinitItem(QObject* sofaScene,QString const& componentPath){
+bool SofaDisplay::doReinitItem(QObject* sofaScene,QString const& componentPath){
     QVariant returnedValue;
     QString dataToLookFor=componentPath+".name";    
     QMetaObject::invokeMethod(sofaScene, "onDataValue",Q_RETURN_ARG(QVariant, returnedValue),Q_ARG(QString, dataToLookFor));

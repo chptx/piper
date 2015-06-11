@@ -76,14 +76,14 @@ ScrollView {
                             value: -1
                             decimals: 2
                             minimumValue: -99
-                            maximumValue: range1Ubx.value
+                            maximumValue: range1Ubx.value-0.01
                             stepSize: 0.1
                             onEditingFinished:{
                             }
                         }
                         SpinBox { id: range1Ubx; 
                             decimals: 2
-                            minimumValue: range1Lbx.value
+                            minimumValue: range1Lbx.value+0.01
                             maximumValue:range3Lbx.value
                             stepSize: 0.1
                             value: 0.2
@@ -100,6 +100,7 @@ ScrollView {
                             onActivated:{
                                 range1color.currentIndex=index
                                 updateColor()
+                                updateRanges()
                             }
                         }
                         Label{ text:"Alpha:"}
@@ -109,6 +110,23 @@ ScrollView {
                             maximumValue: 1
                             stepSize: 0.1
                             value: 1
+                        }
+                        CheckBox {id: range1LegendChkbx; text: "Show Legend"; checked: false; 
+                            onClicked:
+                            {
+                                mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap1","showLegend",checked)
+                                if(checked){
+                                    range2Offset = range2Offset + 30 ;
+                                    range3Offset = range3Offset + 30;
+                                }
+                                else{
+                                    range2Offset = range2Offset - 30;
+                                    range3Offset = range3Offset - 30;
+                                }
+                                mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap2","legendOffset",[[[range2Offset,0.0]]])
+                                mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap3","legendOffset",[[[range3Offset,0.0]]])
+                                updateRanges()
+                            }
                         }
                     }
                     RowLayout {
@@ -146,6 +164,7 @@ ScrollView {
                             onActivated:{
                                 range2color.currentIndex=index
                                 updateColor()
+                                updateRanges()
                             }
                         }
                         Label{ text:"Alpha:"}
@@ -155,6 +174,18 @@ ScrollView {
                             maximumValue: 1
                             stepSize: 0.1
                             value: 1
+                        }
+                        CheckBox {id: range2LegendChkbx; text: "Show Legend"; checked: false; 
+                            onClicked:
+                            {
+                                mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap2","showLegend",checked)
+                                if(checked)
+                                    range3Offset = range3Offset + 30;
+                                else
+                                    range3Offset = range3Offset - 30;
+                                mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap3","legendOffset",[[[range3Offset,0.0]]])
+                                updateRanges()
+                            }
                         }
                     }
                     RowLayout {
@@ -170,7 +201,7 @@ ScrollView {
                         SpinBox { id: range3Lbx; 
                             decimals: 2
                             minimumValue: range1Ubx.value
-                            maximumValue: range3Ubx.value
+                            maximumValue: range3Ubx.value-0.01
                             stepSize: 0.1
                             value: 0.5
                             onEditingFinished:{
@@ -179,7 +210,7 @@ ScrollView {
                         }
                         SpinBox { id: range3Ubx; 
                             decimals: 2
-                            minimumValue: range3Lbx.value
+                            minimumValue: range3Lbx.value+0.01
                             stepSize: 0.1
                             value: 1
                             onEditingFinished:{
@@ -194,6 +225,7 @@ ScrollView {
                             onActivated:{
                                 range3color.currentIndex=index
                                 updateColor()
+                                updateRanges()
                             }
                         }
                         Label{ text:"Alpha:"}
@@ -203,6 +235,13 @@ ScrollView {
                             maximumValue: 1
                             stepSize: 0.1
                             value: 1
+                        }
+                        CheckBox {id: range3LegendChkbx; text: "Show Legend"; checked: false; 
+                            onClicked:
+                            {
+                                mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap3","showLegend",checked)
+                                updateRanges()
+                            }
                         }
                     }
                 }
@@ -336,6 +375,10 @@ ScrollView {
        range1Chkbx.checked = true
        range2Chkbx.checked = true
        range3Chkbx.checked = true
+       range1LegendChkbx.checked = false
+       range2LegendChkbx.checked = false
+       range3LegendChkbx.checked = false
+
     }
 
     function updateSofa(){
@@ -350,6 +393,15 @@ ScrollView {
 
     function updateRanges(){
         mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/dataDisplayTopo","userRange",[[[range1Lbx.value,range1Ubx.value,range3Lbx.value,range3Ubx.value]]])
+        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap1","min",range1Lbx.value)
+        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap1","max",range1Ubx.value)
+        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap2","min",range2Lbx.value)
+        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap2","max",range2Ubx.value)
+        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap3","min",range3Lbx.value)
+        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap3","max",range3Ubx.value)
+        mySofaDisplay.reinitItem(sofaScene,"legend/ColorMap1")
+        mySofaDisplay.reinitItem(sofaScene,"legend/ColorMap2")
+        mySofaDisplay.reinitItem(sofaScene,"legend/ColorMap3")
     }
 
     function updateAlpha(){
@@ -357,11 +409,22 @@ ScrollView {
     }
 
     function updateColor(){
+        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap2","colorScheme",range1color.currentText)
+        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap1","colorScheme",range2color.currentText)
+        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap3","colorScheme",range3color.currentText)
         mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/ColorMap2","colorScheme",range1color.currentText)
         mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/ColorMap1","colorScheme",range2color.currentText)
         mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/ColorMap3","colorScheme",range3color.currentText)
         mySofaDisplay.reinitModelAndEntityItem(sofaScene,"displayQuality/ColorMap1")
         mySofaDisplay.reinitModelAndEntityItem(sofaScene,"displayQuality/ColorMap2")
         mySofaDisplay.reinitModelAndEntityItem(sofaScene,"displayQuality/ColorMap3")
+        mySofaDisplay.reinitItem(sofaScene,"legend/ColorMap1")
+        mySofaDisplay.reinitItem(sofaScene,"legend/ColorMap2")
+        mySofaDisplay.reinitItem(sofaScene,"legend/ColorMap3")
+
     }
+
+    property var range2Offset:0
+    property var range3Offset:0
+
 }

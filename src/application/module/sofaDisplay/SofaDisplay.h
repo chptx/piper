@@ -34,6 +34,7 @@ public:
     Q_INVOKABLE void setFullModelActivated(QObject* sofaScene,QVariant const & state) ;
     Q_INVOKABLE void setModelAndEntityItemProperty(QObject* sofaScene,QString const & item,QString const & property,QVariant const & value);
     Q_INVOKABLE void reinitModelAndEntityItem(QObject* sofaScene,QString const & item);
+    Q_INVOKABLE void reinitItem(QObject* sofaScene,QString const & item);
 
     Q_INVOKABLE void setStepNeeded(QObject* sofaScene);
     Q_INVOKABLE void stepIfNeeded(QObject* sofaScene, QString const & component);
@@ -52,7 +53,7 @@ private:
     bool setSofaComponentProperty(QObject* sofaScene,QString const& componentPath,QString const & property,QVariant const & state);
     bool getSofaComponentProperty(QObject* sofaScene,QString const& componentPath,QString const & property,QVariant & state);
 
-    bool reinitItem(QObject* sofaScene,QString const & componentPath);
+    bool doReinitItem(QObject* sofaScene,QString const & componentPath);
     std::map<std::string, bool> componentsNeedingSofaStep;
 };
 
