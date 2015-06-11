@@ -28,7 +28,7 @@ namespace piper {
 	namespace hbm {
 		//forward declaration
 		class FEModel;
-		namespace parser {
+		namespace parserold {
 			enum OPTION{MESH_ONLY, UPDATE_FILES, DECLA_ONLY};
 			struct ParseParam {
 				ParseParam(): m_offset(0), m_length(0), m_sep("none"), m_repeat(0), m_offrepeat(0) {}
@@ -717,7 +717,7 @@ namespace piper {
 
 				Parser() {};
 				HBM_EXPORT		Parser(const std::string file);
-				Parser(const std::string file, parser::ActionType type);
+				Parser(const std::string file, parserold::ActionType type);
 				~Parser();
 				std::vector<std::string> parsefile(  FEModel* femodel, const std::string filename, OPTION option);
 				std::vector<std::string> updatefile(  FEModel* femodel, const std::string& source, const std::string& target, std::vector<std::string> const& msg);
@@ -725,7 +725,7 @@ namespace piper {
 				static void init();
                 std::string getFormat() const {return p.myFormatinfo.format;};
                 void fillMetadata( FEModel* femodel, Metadata& metadata);
-				void setTypeAction( parser::ActionType type) {p.actionType=type;};
+				void setTypeAction( parserold::ActionType type) {p.actionType=type;};
 				void cleanParameter( FEModel* femodel);
 
 			private:

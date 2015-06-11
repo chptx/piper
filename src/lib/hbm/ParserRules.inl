@@ -8,7 +8,7 @@
 
 namespace piper {
 	namespace hbm {
-		namespace parser {
+		namespace parserold {
 
 
 			template<typename T>

@@ -1,4 +1,4 @@
-<!ELEMENT piper (source,mesh,rules,entity*,joint*,contact*,nodes?,landmark*,controlPoint*,GroupNode*,GroupElements3D*,GroupElements2D*,
+<!ELEMENT piper (source,mesh,model_rules,format_rules,entity*,joint*,contact*,nodes?,landmark*,controlPoint*,GroupNode*,GroupElements3D*,GroupElements2D*,
 GroupElements1D*,GroupGroups*,ModelParameters*,Frames*,FEJoints*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,conversionIdGroup*,
 conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ATTLIST piper version CDATA #REQUIRED>
@@ -9,7 +9,8 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ELEMENT mesh (#PCDATA)>
 <!ATTLIST mesh format (vtk) #IMPLIED>
 
-<!ELEMENT rules (#PCDATA)>
+<!ELEMENT model_rules (#PCDATA)>
+<!ELEMENT format_rules (#PCDATA)>
 
 <!ELEMENT entity (name,groupNode?,groupElement1D?,groupElement2D?,groupElement3D?,groupGroup?)>
 <!ELEMENT groupNode (#PCDATA)>

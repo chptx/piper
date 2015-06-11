@@ -30,8 +30,12 @@ set(HEADER_FILES
 	ModelWriter.h
 	ModelReader.h
     xmlTools.h
-	ParserRules.h
-	ParserRules.inl
+	ParserHelper.h
+	ParserHelper.inl
+	ParserContext.h
+	ParserModelDescription.h
+	ParserModelFile.h
+	ParserFormatRule.h
 	MathHelper.h
 	Frame.h
 	FEJoint.h
@@ -56,7 +60,11 @@ set(SOURCE_FILES
 	ModelWriter.cpp
 	ModelReader.cpp
     xmlTools.cpp
-	ParserRules.cpp
+	ParserHelper.cpp
+	ParserContext.cpp
+	ParserModelDescription.cpp
+	ParserModelFile.cpp
+	ParserFormatRule.cpp
 	MathHelper.cpp
 	Frame.cpp
 	FEJoint.cpp

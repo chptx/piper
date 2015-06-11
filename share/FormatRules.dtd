@@ -35,59 +35,6 @@
 <!ELEMENT quad					(#PCDATA)>
 <!ELEMENT tri					(#PCDATA)>
 
-<!-- ************************************* -->
-<!-- ASSOCIATION -->
-<!-- ************************************* -->
-<!ELEMENT association			(entity*, landmarks*, joint*, parameter*)>
-<!ELEMENT entity				(keyword*)>
-<!ATTLIST entity
-		  name					CDATA			#REQUIRED
->
-
-<!ELEMENT landmarks				(keyword*)>
-<!ATTLIST landmarks
-		  name					CDATA			#REQUIRED
-		  type					(point|sphere)	#REQUIRED
->
-
-<!ELEMENT controlPoint			(keyword*)>
-<!ATTLIST controlPoint
-		  id					CDATA			#REQUIRED
-		  role					(source|target)	#REQUIRED
->
-
-<!ELEMENT joint					(entity_master,entity_slave,setDof)>
-<!ATTLIST joint
-		  name					CDATA			#REQUIRED
->
-<!ELEMENT setDof				(#PCDATA)>
-<!ELEMENT entity_master			(setFrame)>
-<!ATTLIST entity_master
-		  name					CDATA			#REQUIRED
->
-<!ELEMENT entity_slave			(setFrame)>
-<!ATTLIST entity_slave
-		  name					CDATA			#REQUIRED
->
-
-<!ELEMENT keyword				(id|name)>
-<!ATTLIST keyword
-		  kw					CDATA			#REQUIRED
->
-
-<!ELEMENT setFrame				(keyword|variable)>
-<!ATTLIST setFrame
-		  type					CDATA			"local"
->
-
-<!ELEMENT id					(#PCDATA)>
-<!ELEMENT name					(#PCDATA)>
-
-<!ELEMENT parameter				(keyword*)>
-<!ATTLIST parameter
-		  name					CDATA			#REQUIRED
->
-
 
 <!-- ************************************* -->
 <!-- OBJECT -->
@@ -152,6 +99,7 @@
 <!ELEMENT setType 				(#PCDATA|variable)*>
 <!ELEMENT setAxis 				(variable)>
 <!ELEMENT setCenter				(keyword|variable)>
+<!ELEMENT setDof				(#PCDATA)>
 
 <!-- ObjectManipulator -->
 <!ENTITY % ObjectManipulator '(objectModelFile|objectNode|objectElement1D|objectElement2D|objectElement3D|objectGroup|objectFrame|objectParameter|objectJoint)*'>
@@ -237,4 +185,4 @@
 <!-- ************************************* -->
 <!-- ROOT XML FILE -->
 <!-- ************************************* -->
-<!ELEMENT format_description 	(formatInformation,meshComponent,association?,parameter*,rule+)>
+<!ELEMENT format_description 	(formatInformation,meshComponent,rule+)>

@@ -45,10 +45,7 @@ public:
     void clear();
 
     /// clear the metadata and set the new source
-    void setSource(FE_FORMAT sourceFormat, std::string const& sourceModelFile);
-
-    /// clear the metadata and set the new source
-    void setSource(std::string const& rulesFile, std::string const& sourceModelFile);
+    void setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile);
 
     /// clear the metadata and read the @param file
     void read(std::string file);
@@ -72,7 +69,7 @@ public:
      */
     std::string sourcePath() const;
 	std::string rulePath() const;
-    FE_FORMAT sourceFormat() const;
+    std::string sourceFormat() const;
 
     /**
      * @return absolute path to the mesh
@@ -112,7 +109,7 @@ private:
     std::string m_source;
     std::string m_mesh;
 	std::string m_rules;
-    FE_FORMAT m_sourceFormat;
+    std::string m_sourceFormat;
     LandmarkCont m_landmarks;
     InteractionControlPointCont m_controlPoints;
     EntityCont m_entities;

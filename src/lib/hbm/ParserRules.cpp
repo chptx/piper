@@ -21,7 +21,7 @@
 using namespace std;
 namespace piper {
 	namespace hbm {
-		namespace parser {
+		namespace parserold {
 
 
 
@@ -76,7 +76,7 @@ namespace piper {
 			void vectorVar::delVar( const string varname) {
 				map<string, vector<VarBase*>>::iterator it=map_var.find( varname);
 				if (it != map_var.end()) {
-					parser::clear(it->second);
+					parserold::clear(it->second);
 					map_var.erase( it);
 				}				
 			}
@@ -91,7 +91,7 @@ namespace piper {
 
 			void vectorVar::clear() {
 				for (map<string, vector<VarBase*>>::iterator it=map_var.begin(); it!=map_var.end(); ++it) 
-					parser::clear(it->second); //\TODO_EJ improve it
+					parserold::clear(it->second); //\TODO_EJ improve it
 				map_var.clear();
 			}
 
@@ -377,7 +377,7 @@ namespace piper {
 
 
 			Parser::Parser(const string file) {
-				p.actionType = parser::ActionType::PARSE;
+				p.actionType = parserold::ActionType::PARSE;
 				init();			
 				tinyxml2::XMLDocument model;
 				model.LoadFile(file.c_str());
