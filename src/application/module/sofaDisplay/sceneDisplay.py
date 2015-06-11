@@ -81,8 +81,8 @@ def createScene(rootNode):
             i=i+1
         
         legendNode = rootNode.createChild("legend")
-        legendNode.createObject('ColorMap', name="ColorMap1", paletteSize="256", colorScheme="Green", showLegend="0")
-        legendNode.createObject('ColorMap', name="ColorMap2", paletteSize="256", colorScheme="Red", showLegend="0")
+        legendNode.createObject('ColorMap', name="ColorMap1", paletteSize="256", colorScheme="Red", showLegend="0")
+        legendNode.createObject('ColorMap', name="ColorMap2", paletteSize="256", colorScheme="Green", showLegend="0")
         legendNode.createObject('ColorMap', name="ColorMap3", paletteSize="256", colorScheme="BlueInv", showLegend="0")   
 
     return rootNode

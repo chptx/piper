@@ -409,8 +409,8 @@ ScrollView {
     }
 
     function updateColor(){
-        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap2","colorScheme",range1color.currentText)
-        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap1","colorScheme",range2color.currentText)
+        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap1","colorScheme",range1color.currentText)
+        mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap2","colorScheme",range2color.currentText)
         mySofaDisplay.setItemProperty(sofaScene,"legend/ColorMap3","colorScheme",range3color.currentText)
         mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/ColorMap2","colorScheme",range1color.currentText)
         mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/ColorMap1","colorScheme",range2color.currentText)
