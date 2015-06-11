@@ -34,7 +34,7 @@ namespace piper {
 			* @author Erwan Jolivet @date 2015
 			* \ingroup libhbm
 			*/
-			class ParserModelFile {
+			class HBM_EXPORT ParserModelFile {
 			public:
 				/*!
 				*  \brief Construct ParserModelFile with formatrules file (xml file) and model description file (xml)
