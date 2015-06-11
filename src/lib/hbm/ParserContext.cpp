@@ -31,10 +31,6 @@ namespace piper {
 			ParserContext::ParserContext(): stream(nullptr), outstream(nullptr), femodel(nullptr), countline(0) {}
 			ParserContext::~ParserContext() {
 				facTerm.clear();
-				if (stream!=nullptr)
-					stream->close();
-				if (outstream!=nullptr)
-					outstream->close();
 			}
 
 

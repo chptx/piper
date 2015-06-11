@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE piper SYSTEM "piper.dtd">
 <piper version="0.1">
-    <source format="lsdyna" >model_01.dyn</source>
-    <mesh format="vtk" >model_01.vtu</mesh>
-	<rules>Parsingrules_LSDyna_Fixed.xml</rules>
+    <source>model_01.dyn</source>
+    <mesh>model_01.vtu</mesh>
+    <model_rules>model_01_description_LSDyna.xml</model_rules>
+    <format_rules>Formatrules_LSDyna_Fixed.xml</format_rules>
     <entity>
         <name>Entity_1</name>
         <groupNode/>
