@@ -31,7 +31,7 @@ namespace piper {
 				element = model.FirstChildElement("format_description");
 				Term::parseXml( element, &context);
 				//
-				Term::eval( &context);
+				//Term::eval( &context);
 			}
 
 
@@ -41,7 +41,8 @@ namespace piper {
 			bool formatInformation::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
 				m_format=element->Attribute("format");
 				Term::parseXml( element, p);
-				return true;
+				Term::eval( p);
+				return false;
 			}
 
 			void formatInformation::eval( ParserContext* p) {

@@ -68,7 +68,7 @@ namespace piper {
 			}
 
 			void ParserModelFile::doUpdating( FEModel* femodel, const string& filename, const string& targetdirectory, vector<string> const& msg) {
-				m_context.actionType = ActionType::PARSE;
+				m_context.actionType = ActionType::UPDATE;
 				namespace fs=boost::filesystem;
 				// first: copy model file in target directory
 				fs::path sourcefilePath(filename);
