@@ -11,23 +11,9 @@ namespace piper {
 		namespace parser {
 
 
-			Type getTypefromStr( const string& typestr) {
-				if (typestr=="UIpos")
-					return Type::UIpos;
-				if (typestr=="UI")
-					return Type::UI;
-				if (typestr=="F")
-					return Type::F;
-				if (typestr=="C")
-					return Type::C;
-				return Type::UNDEF;
-			}
 
-			void methodContext::clear() {
-				method_name.clear();
-				method_input.clear();
-				input_type.clear();
-			}
+
+
 
 			map<string,Term*> FactoryTerm::m_map= map<string,Term*>();
 

@@ -20,36 +20,34 @@ namespace piper {
 
 			void ParserModelFile::doParsing( FEModel* femodel, string const& modelfile, bool whole) {
 				m_context.femodel = femodel;
-				m_context.actionType = ActionType::PARSE;
-				// first: parse only mesh
-				OPTION option=MESH_ONLY;
+				m_context.setParsgingMode_Mesh();
 				stack<string> incfile;
 				vector<string> incfilecur;
 				//this->parse( filename);
-				incfilecur = this->parsefile( femodel, modelfile, option);
+				incfilecur = this->parsefile( femodel, modelfile);
 				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 					incfile.push( *itv);
 				while (incfile.size() > 0) {
 					std::string curfile=incfile.top();
 					incfile.pop();
-					incfilecur = this->parsefile( femodel, curfile, option);
+					incfilecur = this->parsefile( femodel, curfile);
 					for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 						incfile.push( *itv);
 				}
 
 				if (whole) {
 					// second: parse other model features (groups, frames...)
-					option=DECLA_ONLY;
+					m_context.setParsgingMode_Association();
 					stack<string> incfile;
 					vector<string> incfilecur;
 					//this->parse( filename);
-					incfilecur = this->parsefile( femodel, modelfile, option);
+					incfilecur = this->parsefile( femodel, modelfile);
 					for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 						incfile.push( *itv);
 					while (incfile.size() > 0) {
 						std::string curfile=incfile.top();
 						incfile.pop();
-						incfilecur = this->parsefile( femodel, curfile, option);
+						incfilecur = this->parsefile( femodel, curfile);
 						for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 							incfile.push( *itv);
 					}
@@ -68,7 +66,7 @@ namespace piper {
 			}
 
 			void ParserModelFile::doUpdating( FEModel* femodel, const string& filename, const string& targetdirectory, vector<string> const& msg) {
-				m_context.actionType = ActionType::UPDATE;
+				m_context.setUpdatingMode();
 				namespace fs=boost::filesystem;
 				// first: copy model file in target directory
 				fs::path sourcefilePath(filename);
@@ -107,13 +105,12 @@ namespace piper {
 			}
 
 
-			vector<string> ParserModelFile::parsefile(  FEModel* femodel, const string filename, OPTION option) {
+			vector<string> ParserModelFile::parsefile(  FEModel* femodel, const string filename) {
 				m_context.countline=0;
 				vector<string> incfiles;
 				ifstream file;
 				m_context.incfiles.clear();
 				m_context.curfile = filename;
-				m_context.option=option;
 				m_context.femodel=femodel;
 				boost::filesystem::path modelFilePath(m_context.curfile);
 				file.open(modelFilePath.string(), ios::in);
@@ -154,7 +151,6 @@ namespace piper {
 				m_context.incfiles.clear();
 
 				m_context.curfile = source;
-				m_context.option = OPTION::UPDATE_FILES;
 				m_context.femodel=femodel;
 				boost::filesystem::path modelFilePath(m_context.curfile);
 				ifstream file(modelFilePath.string(), ios::in);

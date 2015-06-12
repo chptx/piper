@@ -10,7 +10,11 @@ namespace piper {
 	namespace hbm {
 		namespace parser {
 
-
+			void methodContext::clear() {
+				method_name.clear();
+				method_input.clear();
+				input_type.clear();
+			}
 
 			vector<vector<VarBase*>> methodContext::getInput( vectorVar& var) const{
 				vector<vector<VarBase*>> vloc;
@@ -125,10 +129,10 @@ namespace piper {
 				FactoryTerm::Register("parameter", new parameter) ;
 			}
 
-			void ParserContext::nextlineSkip( ActionType action) {
-				if (action==ActionType::PARSE)
+			void ParserContext::nextlineSkip( ) {
+				if (isParsing())
 					getline_skipcomments(*stream, curline, m_format.commcar, countline);
-				else if (action==ActionType::UPDATE) {
+				else if (isUpdating()) {
 
 					while (getline (*stream,curline)) {
 						if (isComment(curline, m_format.commcar)){
@@ -144,6 +148,11 @@ namespace piper {
 				}
 
 			}
+
+			//void ParserContext::nextlineSkip() {
+			//	getline_skipcomments(*stream, curline, m_format.commcar, countline);
+			//}
+
 
 			void ParserContext::checkKwList() {
 				// check if al required rules a re described
@@ -182,17 +191,17 @@ namespace piper {
 				// get keyword to parser regarding option
 				keywordlist.clear();
 				keywordlist.insert( m_format.inckw);
-				if (option==OPTION::MESH_ONLY) {
+				if (m_option==OPTION::MESH_ONLY) {
 					keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentElement1D].begin(), meshcomp[MESHCOMP::componentElement1D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentElement2D].begin(), meshcomp[MESHCOMP::componentElement2D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentElement3D].begin(), meshcomp[MESHCOMP::componentElement3D].end()); 
 				}
-				if (option==OPTION::UPDATE_FILES) {
+				if (m_option==OPTION::UPDATE_FILES) {
 					keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentModelParameter].begin(), meshcomp[MESHCOMP::componentModelParameter].end()); 
 				}
-				else if (option==OPTION::DECLA_ONLY) { // TODO: here emulate file with metadata in Vendorformat
+				else if (m_option==OPTION::DECLA_ONLY) { // TODO: here emulate file with metadata in Vendorformat
 					keywordlist.insert(meshcomp[MESHCOMP::componentGNode].begin(), meshcomp[MESHCOMP::componentGNode].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentGElement1D].begin(), meshcomp[MESHCOMP::componentGElement1D].end()); 
 					keywordlist.insert(meshcomp[MESHCOMP::componentGElement2D].begin(), meshcomp[MESHCOMP::componentGElement2D].end()); 
@@ -250,10 +259,6 @@ namespace piper {
 			}
 
 
-			void ParserContext::nextlineSkip() {
-				getline_skipcomments(*stream, curline, m_format.commcar, countline);
-			}
-
 			bool ParserContext::isRequestedkeyword( string& testline) {
 				curkw.clear();
 				bool spy=false;
@@ -289,6 +294,9 @@ namespace piper {
 				return false;
 			}
 
+			MESHCOMP ParserContext::getMeshCompfromString( const string& str) {
+				return m_mapCompstr[ str];
+			}
 		}
 	}
 }

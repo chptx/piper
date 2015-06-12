@@ -87,7 +87,7 @@ namespace piper {
 					string cur=element->Name();
 					if (cur!="elementOrdering") {
 						parseNames(setkw, element);
-						p->meshcomp[p->m_mapCompstr[element->Name()]] = setkw;
+						p->meshcomp[p->getMeshCompfromString(element->Name())] = setkw;
 						setkw.clear();
 					}
 					else {
@@ -296,7 +296,7 @@ namespace piper {
 			}
 
 			void nextLine::eval( ParserContext* p) {
-				if (p->actionType == ActionType::UPDATE) {
+				if (p->isUpdating()) {
 					if ((p->updatecontext.updatelinekw.size()==0) ||
 						(p->updatecontext.updatelinekw.rbegin()->compare(p->curline)) ||
 						(*(p->updatecontext.isupdateline.rbegin()) == false)) {
@@ -304,7 +304,7 @@ namespace piper {
 						p->updatecontext.isupdateline.push_back( false);
 					}
 				}
-				p->nextlineSkip( p->actionType);
+				p->nextlineSkip();
 			}
 
 
@@ -356,7 +356,7 @@ namespace piper {
 				}
 				stringstream ss(p->strtoparse);
 
-				if (p->actionType == ActionType::UPDATE) {
+				if (p->isUpdating()) {
 					if ((p->updatecontext.updatelinekw.size()>0) && (*(p->updatecontext.updatelinekw.rbegin()) !=  p->strtoparse)) {
 						p->updatecontext.updatelinekw.push_back( p->strtoparse);
 						p->updatecontext.isupdateline.push_back( true);
@@ -412,6 +412,18 @@ namespace piper {
 					throw std::runtime_error(str.str().c_str());
 					return ;
 				}
+			}
+
+			Type parse::getTypefromStr( const string& typestr) {
+				if (typestr=="UIpos")
+					return Type::UIpos;
+				if (typestr=="UI")
+					return Type::UI;
+				if (typestr=="F")
+					return Type::F;
+				if (typestr=="C")
+					return Type::C;
+				return Type::UNDEF;
 			}
 
 			bool variableAssign::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
@@ -541,11 +553,11 @@ namespace piper {
 				m_methodname = element->Name();
 				if (element->FirstChildElement("variable")) {
 					m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
-					m_inputType.push_back( Parsed);
+					m_inputType.push_back( methodContext::MethodInputType::Parsed);
 				}
 				else {
 					m_input.push_back( element->GetText());
-					m_inputType.push_back( User);
+					m_inputType.push_back( methodContext::MethodInputType::User);
 				}
 				return true;
 			}
@@ -554,13 +566,13 @@ namespace piper {
 
 			void Method::eval( ParserContext* p) {
 				p->methodcontext.clear();
-				if (p->actionType == ActionType::PARSE) {
+				if (p->isParsing()) {
 					p->methodcontext.method_name = m_methodname;
 					p->methodcontext.method_input = m_input;
 					p->methodcontext.input_type = m_inputType;
 					applyObjectMethod( p);
 				}
-				else if ((p->actionType == ActionType::UPDATE) && ((p->curobjtype=="Node")||(p->curobjtype=="Parameter"))) {
+				else if ((p->isUpdating()) && ((p->curobjtype=="Node")||(p->curobjtype=="Parameter"))) {
 					p->methodcontext.clear();
 					p->methodcontext.method_name = m_methodname;
 					p->methodcontext.method_input =  m_input;
@@ -575,7 +587,7 @@ namespace piper {
 				vector<VarBase*> loc = p->localvar.getVar( m_input[0]);
 				for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv)
 					p-> incfiles.push_back( (*itv)->get<string>(0));
-				if (p->actionType == ActionType::UPDATE) {
+				if (p->isUpdating()) {
 					copyline( *(p->outstream), p->updatecontext.updatelinekw);
 					p->updatecontext.reset();
 				}
@@ -584,10 +596,10 @@ namespace piper {
 			bool setId::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
 				m_methodname = element->Name();
 				m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
-				m_inputType.push_back( Parsed);
+				m_inputType.push_back( methodContext::MethodInputType::Parsed);
 				if (element->Attribute("source")) {
 					m_input.push_back( element->Attribute("source"));
-					m_inputType.push_back( User);
+					m_inputType.push_back( methodContext::MethodInputType::User);
 				}
 				return true;
 			}
@@ -596,7 +608,7 @@ namespace piper {
 			bool addInGroup::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
 				m_methodname = element->Name();
 				m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
-				m_inputType.push_back( Parsed);
+				m_inputType.push_back( methodContext::MethodInputType::Parsed);
 				if (element->FirstChildElement("sourceId")) {
 					Term* newterm = p->facTerm.Create("sourceId");
 					newterm->parseXml( element->FirstChildElement("sourceId"), p);
@@ -622,34 +634,34 @@ namespace piper {
 			bool setOrigin::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
 				m_methodname = element->Name();
 				m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
-				m_inputType.push_back( Parsed);
+				m_inputType.push_back( methodContext::MethodInputType::Parsed);
 				m_input.push_back( element->Attribute("type"));
-				m_inputType.push_back( User);
+				m_inputType.push_back( methodContext::MethodInputType::User);
 				return true;
 			}
 
 			bool setFirstAxis::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
 				m_methodname = element->Name();
 				m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
-				m_inputType.push_back( Parsed);
+				m_inputType.push_back( methodContext::MethodInputType::Parsed);
 				m_input.push_back( element->Attribute("type"));
-				m_inputType.push_back( User);
+				m_inputType.push_back( methodContext::MethodInputType::User);
 				return true;
 			}
 
 			bool setPlane::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
 				m_methodname = element->Name();
 				m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
-				m_inputType.push_back( Parsed);
+				m_inputType.push_back( methodContext::MethodInputType::Parsed);
 				m_input.push_back( element->Attribute("type"));
-				m_inputType.push_back( User);
+				m_inputType.push_back( methodContext::MethodInputType::User);
 				return true;
 			}
 
 			bool setDof::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
 				m_methodname = element->Name();
 				m_input.push_back( element->GetText());
-				m_inputType.push_back( User);
+				m_inputType.push_back( methodContext::MethodInputType::User);
 				return true;
 			}
 			
@@ -657,14 +669,14 @@ namespace piper {
 				m_methodname = element->Name();
 				if (element->FirstChildElement("value")->FirstChildElement("variable")) {
 					m_input.push_back( element->FirstChildElement("value")->FirstChildElement("variable")->Attribute("name"));
-					m_inputType.push_back( Parsed);
+					m_inputType.push_back( methodContext::MethodInputType::Parsed);
 				}
 				else {
 					m_input.push_back( element->FirstChildElement("value")->GetText());
-					m_inputType.push_back( User);
+					m_inputType.push_back( methodContext::MethodInputType::User);
 				}			
 				m_input.push_back( element->FirstChildElement("type")->GetText());
-				m_inputType.push_back( User);
+				m_inputType.push_back( methodContext::MethodInputType::User);
 				//
 				return true;
 			}

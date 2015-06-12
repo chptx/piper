@@ -26,39 +26,16 @@ namespace piper {
 		class FEModel;
 		namespace parser {
 
-			// enum of piper component type
+			/// enum of piper component type
 			enum MESHCOMP{UNDEFINED, componentNode, componentElement1D, componentElement2D, componentElement3D, 
 				componentGNode, componentGElement1D, componentGElement2D, componentGElement3D, componentGGroup,
 				componentFrame, componentJoint, componentModelParameter};
 
-			enum MethodInputType {Parsed, User};
+			
 
+
+			// enum of type for parser variable
 			enum Type{UNDEF, UIpos, UI, F, C};
-
-			enum ActionType {PARSE, UPDATE};
-
-			enum OPTION{MESH_ONLY, UPDATE_FILES, DECLA_ONLY};
-
-			Type getTypefromStr( const std::string& typestr);
-
-			struct formatinfo {
-				formatinfo() : format("undefined"), inckw("none"), separator("none") {}
-				std::string format;
-				std::vector<std::string> commcar;
-				std::string inckw;
-				std::string separator;
-			};
-
-			// update context
-			struct updateContext {
-				bool inkw;
-				int count;
-				std::vector<bool> isupdateline;
-				std::vector<std::string> updatelinekw;
-				std::map<int,std::set<std::string>> map_count_var;
-				void reset() {count=-1;isupdateline.clear(); updatelinekw.clear();map_count_var.clear();}
-			};
-
 
 
 			template <class T> class Prototype
@@ -100,7 +77,7 @@ namespace piper {
 			//-------------------------------------------------------------------------------------------//
 
 
-			// struct to store parse parameter for a variable
+			/// struct to store parse parameter for a variable
 			struct ParseParam {
 				ParseParam(): m_offset(0), m_length(0), m_sep("none"), m_repeat(0), m_offrepeat(0) {}
 				ParseParam( unsigned int offset, unsigned int length, std::string sep, unsigned int repeat, unsigned int offrepeat ): 
@@ -182,15 +159,16 @@ namespace piper {
 			/// deepcopy a vector of Varbase pointer
 			std::vector<VarBase*> deepCopyVptr( const std::vector<VarBase*>& v);
 
-			// struct to store current method information
+
+			/// struct to store current method information
 			struct methodContext {
+				enum MethodInputType {Parsed, User};
 				std::string method_name;
 				std::vector<std::string>  method_input;
 				std::vector<MethodInputType> input_type;
 				void clear();
 				std::vector<std::vector<VarBase*>> getInput( vectorVar& var) const;
 			};
-
 
 			template<class T>
 			void catchValue( std::stringstream& ss, Var<T>* var, const ParseParam& pp, const std::string& varname);

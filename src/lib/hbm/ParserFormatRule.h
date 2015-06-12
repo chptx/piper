@@ -203,6 +203,8 @@ namespace piper {
 				Type m_type;
 				ParseParam param;
 				std::string m_var;
+
+				Type getTypefromStr( const std::string& typestr);
 			};
 
 			class parseRule: public Term {
@@ -345,7 +347,7 @@ namespace piper {
 				virtual void eval( ParserContext* p);
 			protected:
 				std::vector<std::string> m_input;
-				std::vector<MethodInputType> m_inputType;
+				std::vector<methodContext::MethodInputType> m_inputType;
 				std::string m_methodname;
 			};
 
