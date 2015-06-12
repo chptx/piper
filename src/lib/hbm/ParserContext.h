@@ -70,16 +70,15 @@ namespace piper {
 				/// pointer to femodel
 				FEModel* femodel;
 				///factory for term of rules
-				FactoryTerm facTerm;
+				Factory<Term> facTerm;
+				///factory for term of rules
+				Factory<TermDescription> facTermDescription;
 				/// container of format information
 				formatinfo m_format;
-				/// container of keyword registered for each piper component
-				
+				/// container of keyword registered for each piper component				
 				MeshCompCont meshcomp;
 				///container of keyword parsing rule for each registered keyword
 				KeywordParserCont keywordrules;
-				/// container of registered keyword
-				keywordcont keywordlist;
 				/// container for association
 				std::vector< Association*> association;
 
@@ -95,8 +94,7 @@ namespace piper {
 				Kw curkw;
 				/// current parser status: rcurrent line fo file
 				std::string curline;
-				/// current parser status: line counter
-				unsigned int countline;
+
 				/// current parser status: current string to be parsed
 				std::string strtoparse;
 				/// current parser status: container of local variables
@@ -116,13 +114,10 @@ namespace piper {
 				std::set<std::string> vsourceId;
 				/// vector of include file path
 				std::vector<std::string> incfiles;
-				/// current parser status: rcurrent object Id(s)
+				/// current parser status: current object Id(s)
 				std::vector<Id> curobjidpiper;
 
 
-				///  parameter context: link arameter name with IdFormat
-				typedef std::map<std::string, std::vector<IdFormat>> parameterContextCont;
-				parameterContextCont parametercontext; // restriction of parameter to keep in FEmodel based on kw
 
 				
 				/// init with registration of all terms
@@ -131,10 +126,6 @@ namespace piper {
 				MESHCOMP getMeshCompfromString( const std::string& str);
 				/// utilities function: go to next line (skip comment lines)
 				void nextlineSkip();
-				/// utilities function: defines keywords list depending on parser option
-				void defineKwList( );
-				/// check if all required rules are defined
-				void checkKwList();
 				/// reset context of the parser
 				void contextReset();
 				/// go to next line with registered keywords in keywrds list
@@ -145,25 +136,44 @@ namespace piper {
 				void setParsgingMode_Mesh() {
 					m_actionType = ActionType::PARSE;
 					m_option=OPTION::MESH_ONLY;
+					checkKwList();
+					defineKwList();
 				}
 				/// set parsing mode: parse all keywords not parse in setParsgingMode_Mesh
 				void setParsgingMode_Association() {
 					m_actionType = ActionType::PARSE;
 					m_option=OPTION::DECLA_ONLY;
+					checkKwList();
+					defineKwList();
 				}
 				/// set updating mode
-				void setUpdatingMode() {m_actionType = ActionType::UPDATE; m_option=OPTION::UPDATE_FILES;}
+				void setUpdatingMode() {
+					m_actionType = ActionType::UPDATE;
+					m_option=OPTION::UPDATE_FILES;				
+					checkKwList();
+					defineKwList();
+				}
 				/// retun true if parsing
 				bool isParsing() const{ return m_actionType == ActionType::PARSE;}
 				/// return true if updating
 				bool isUpdating() const{ return m_actionType == ActionType::UPDATE;	}
+				/// return current line counter
+				unsigned int getCountLine() const { return m_countline;};
 				
 			private:				
 				ActionType m_actionType;
 				OPTION m_option;
+				///line counter
+				unsigned int m_countline;
+				/// container of registered keyword
+				keywordcont m_keywordlist;
 
+				/// utilities function: return true if a required keyword is in testline
 				bool isRequestedkeyword( std::string& testline);
-
+				/// utilities function: defines keywords list depending on parser option
+				void defineKwList( );
+				/// check if all required rules are defined
+				void checkKwList();
 			};
 
 		}

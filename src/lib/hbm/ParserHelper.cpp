@@ -11,38 +11,8 @@ namespace piper {
 		namespace parser {
 
 
-
-
-
-
-			map<string,Term*> FactoryTerm::m_map= map<string,Term*>();
-
-			void FactoryTerm::Register(const string& key,Term* obj)	{
-				if(m_map.find(key)==m_map.end()) {
-					m_map[key]=obj;
-				}
-			}
-
-
-			Term* FactoryTerm::Create(const string& key) const	{
-				Term* tmp=0;
-				map<string, Term*>::const_iterator it=m_map.find(key);
-				if(it!=m_map.end())  {
-					tmp=((*it).second)->Clone();
-				}
-				return tmp;
-			}
-
-			void FactoryTerm::clear( ) {
-				if(m_map.size()>0){
-					for(map<string,Term*>::iterator itc=m_map.begin(); itc!=m_map.end(); ++itc) {
-						if(itc->second != nullptr)
-							delete itc->second;
-					}
-					m_map.clear();
-				}
-			}
-
+			template< typename T>
+			map<string,T*> Factory<T>::m_map = map<string,T*>();
 
 			void Term::clear() {
 				vector<Term*>::iterator it;
@@ -79,6 +49,45 @@ namespace piper {
 				vector<Term*>::iterator it;
 				for(it=children.begin(); it!=children.end(); ++it) {
 					(*it)->eval( p);
+				}
+			}
+
+
+			void TermDescription::clear() {
+				vector<TermDescription*>::iterator it;
+				for(it=children.begin(); it!=children.end(); ++it) {
+					(*it)->clear( );
+					delete (*it);
+				}
+			}
+
+			bool TermDescription::parseXml( tinyxml2::XMLElement* element) {
+				if (element!=nullptr) {
+					element=element->FirstChildElement();
+					while(element!=nullptr) {
+						cout << element->Name() << endl;
+						TermDescription* newterm = this->facTermDescription.Create( element->Name());
+						if (newterm==nullptr) {
+							cerr << "[FAILED] Definition of description: " << endl;
+							cerr<< "Unkonw command: " << element->Name() << endl;
+						}
+						bool spyadd = newterm->parseXml( element);
+						if (spyadd)
+							addTerm( newterm);
+						element = element->NextSiblingElement();
+					}
+				}
+				return true;
+			}
+
+			void TermDescription::addTerm( TermDescription* t) {
+				children.push_back( t);
+			}
+
+			void TermDescription::fillmetadata( FEModel* femodel, Metadata& metadata) {
+				vector<TermDescription*>::iterator it;
+				for(it=children.begin(); it!=children.end(); ++it) {
+					(*it)->fillmetadata( femodel, metadata);
 				}
 			}
 

@@ -32,7 +32,7 @@ namespace piper {
 			}
 
 
-			ParserContext::ParserContext(): stream(nullptr), outstream(nullptr), femodel(nullptr), countline(0) {}
+			ParserContext::ParserContext(): stream(nullptr), outstream(nullptr), femodel(nullptr), m_countline(0) {}
 			ParserContext::~ParserContext() {
 				facTerm.clear();
 			}
@@ -60,78 +60,83 @@ namespace piper {
 			void ParserContext::init() {
 				resultcondition = false;
 
-				FactoryTerm::Register("formatInformation", new formatInformation) ;
-				FactoryTerm::Register("comment", new comment) ;
-				FactoryTerm::Register("include", new include) ;
-				FactoryTerm::Register("separator", new separator) ;
-				FactoryTerm::Register("meshComponent", new meshComponent) ;
-				FactoryTerm::Register("elementOrdering", new elementOrdering) ;
-				FactoryTerm::Register("rule", new rule) ;
+				Factory<Term>::Register("formatInformation", new formatInformation) ;
+				Factory<Term>::Register("comment", new comment) ;
+				Factory<Term>::Register("include", new include) ;
+				Factory<Term>::Register("separator", new separator) ;
+				Factory<Term>::Register("meshComponent", new meshComponent) ;
+				Factory<Term>::Register("elementOrdering", new elementOrdering) ;
+				Factory<Term>::Register("rule", new rule) ;
 
 				// cond
-				FactoryTerm::Register("doIf", new doIf) ;
-				FactoryTerm::Register("doWhile", new doWhile) ;
-				FactoryTerm::Register("condition", new Condition) ;
-				FactoryTerm::Register("notfind", new notfind) ;
-				FactoryTerm::Register("find", new find) ;
-				FactoryTerm::Register("equal", new equal) ;
-				FactoryTerm::Register("body", new body) ;
-				FactoryTerm::Register("forEach", new forEach) ;
+				Factory<Term>::Register("doIf", new doIf) ;
+				Factory<Term>::Register("doWhile", new doWhile) ;
+				Factory<Term>::Register("condition", new Condition) ;
+				Factory<Term>::Register("notfind", new notfind) ;
+				Factory<Term>::Register("find", new find) ;
+				Factory<Term>::Register("equal", new equal) ;
+				Factory<Term>::Register("body", new body) ;
+				Factory<Term>::Register("forEach", new forEach) ;
 
 				//parse action
-				FactoryTerm::Register("nextLine", new nextLine) ;
-				FactoryTerm::Register("parseRule", new parseRule) ;
-				FactoryTerm::Register("curLine", new curLine) ;
-				FactoryTerm::Register("parse", new parse) ;
-				FactoryTerm::Register("variableAssign", new variableAssign) ;
-				FactoryTerm::Register("variable", new variable) ;
+				Factory<Term>::Register("nextLine", new nextLine) ;
+				Factory<Term>::Register("parseRule", new parseRule) ;
+				Factory<Term>::Register("curLine", new curLine) ;
+				Factory<Term>::Register("parse", new parse) ;
+				Factory<Term>::Register("variableAssign", new variableAssign) ;
+				Factory<Term>::Register("variable", new variable) ;
 
 				//utility
-				FactoryTerm::Register("generateId", new generateId) ;
-				FactoryTerm::Register("append", new append) ;
-				FactoryTerm::Register("assign", new assign) ;
-				FactoryTerm::Register("clearVar", new clearVar) ;
+				Factory<Term>::Register("generateId", new generateId) ;
+				Factory<Term>::Register("append", new append) ;
+				Factory<Term>::Register("assign", new assign) ;
+				Factory<Term>::Register("clearVar", new clearVar) ;
 
 
 				//object 
-				FactoryTerm::Register("objectModelFile", new objectModelFile) ;
-				FactoryTerm::Register("objectNode", new objectNode) ;
-				FactoryTerm::Register("objectElement3D", new objectElement3D) ;
-				FactoryTerm::Register("objectElement2D", new objectElement2D) ;
-				FactoryTerm::Register("objectElement1D", new objectElement1D) ;
-				FactoryTerm::Register("objectGroup", new objectGroup) ;
-				FactoryTerm::Register("objectFrame", new objectFrame) ;
-				FactoryTerm::Register("objectJoint", new objectJoint) ;
-				FactoryTerm::Register("objectParameter", new objectParameter) ;
+				Factory<Term>::Register("objectModelFile", new objectModelFile) ;
+				Factory<Term>::Register("objectNode", new objectNode) ;
+				Factory<Term>::Register("objectElement3D", new objectElement3D) ;
+				Factory<Term>::Register("objectElement2D", new objectElement2D) ;
+				Factory<Term>::Register("objectElement1D", new objectElement1D) ;
+				Factory<Term>::Register("objectGroup", new objectGroup) ;
+				Factory<Term>::Register("objectFrame", new objectFrame) ;
+				Factory<Term>::Register("objectJoint", new objectJoint) ;
+				Factory<Term>::Register("objectParameter", new objectParameter) ;
 
 
 				// object method
-				FactoryTerm::Register("setFile", new setFile) ;
-				FactoryTerm::Register("setId", new setId) ;				
-				FactoryTerm::Register("setType", new setType) ;
-				FactoryTerm::Register("setName", new setName) ;
-				FactoryTerm::Register("setCoord", new setCoord) ;
-				FactoryTerm::Register("setElemDef", new setElemDef) ;
-				FactoryTerm::Register("addInGroup", new addInGroup) ;
-				FactoryTerm::Register("sourceId", new sourceId) ;
-				FactoryTerm::Register("setOrigin", new setOrigin) ;
-				FactoryTerm::Register("setFirstAxis", new setFirstAxis) ;
-				FactoryTerm::Register("setPlane", new setPlane) ;
-				FactoryTerm::Register("setFirstDirection", new setFirstDirection) ;
-				FactoryTerm::Register("setSecondDirection", new setSecondDirection) ;
-				FactoryTerm::Register("setCenter", new setCenter) ;
-				FactoryTerm::Register("setAxis", new setAxis) ;
-				FactoryTerm::Register("setFrame", new setFrame) ;
-				FactoryTerm::Register("setDof", new setDof) ;
-				FactoryTerm::Register("setValue", new setValue) ;
+				Factory<Term>::Register("setFile", new setFile) ;
+				Factory<Term>::Register("setId", new setId) ;				
+				Factory<Term>::Register("setType", new setType) ;
+				Factory<Term>::Register("setName", new setName) ;
+				Factory<Term>::Register("setCoord", new setCoord) ;
+				Factory<Term>::Register("setElemDef", new setElemDef) ;
+				Factory<Term>::Register("addInGroup", new addInGroup) ;
+				Factory<Term>::Register("sourceId", new sourceId) ;
+				Factory<Term>::Register("setOrigin", new setOrigin) ;
+				Factory<Term>::Register("setFirstAxis", new setFirstAxis) ;
+				Factory<Term>::Register("setPlane", new setPlane) ;
+				Factory<Term>::Register("setFirstDirection", new setFirstDirection) ;
+				Factory<Term>::Register("setSecondDirection", new setSecondDirection) ;
+				Factory<Term>::Register("setCenter", new setCenter) ;
+				Factory<Term>::Register("setAxis", new setAxis) ;
+				Factory<Term>::Register("setFrame", new setFrame) ;
+				Factory<Term>::Register("setDof", new setDof) ;
+				Factory<Term>::Register("setValue", new setValue) ;
 
-				// parameter
-				FactoryTerm::Register("parameter", new parameter) ;
+				// description
+				Factory<TermDescription>::Register("entity", new AssociationEntity) ;
+				Factory<TermDescription>::Register("landmarks", new AssociationLandmarks) ;
+				Factory<TermDescription>::Register("joint", new AssociationJoint) ;
+				Factory<TermDescription>::Register("ControlPoint", new AssociationControlPoint) ;
+				Factory<TermDescription>::Register("parameter", new Associationparameter) ;
+
 			}
 
 			void ParserContext::nextlineSkip( ) {
 				if (isParsing())
-					getline_skipcomments(*stream, curline, m_format.commcar, countline);
+					getline_skipcomments(*stream, curline, m_format.commcar, m_countline);
 				else if (isUpdating()) {
 
 					while (getline (*stream,curline)) {
@@ -156,81 +161,81 @@ namespace piper {
 
 			void ParserContext::checkKwList() {
 				// check if al required rules a re described
-				keywordlist.clear();
-				keywordlist.insert( m_format.inckw);
+				m_keywordlist.clear();
+				m_keywordlist.insert( m_format.inckw);
 
-				keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
-				keywordlist.insert(meshcomp[MESHCOMP::componentElement1D].begin(), meshcomp[MESHCOMP::componentElement1D].end()); 
-				keywordlist.insert(meshcomp[MESHCOMP::componentElement2D].begin(), meshcomp[MESHCOMP::componentElement2D].end()); 
-				keywordlist.insert(meshcomp[MESHCOMP::componentElement3D].begin(), meshcomp[MESHCOMP::componentElement3D].end()); 
+				m_keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
+				m_keywordlist.insert(meshcomp[MESHCOMP::componentElement1D].begin(), meshcomp[MESHCOMP::componentElement1D].end()); 
+				m_keywordlist.insert(meshcomp[MESHCOMP::componentElement2D].begin(), meshcomp[MESHCOMP::componentElement2D].end()); 
+				m_keywordlist.insert(meshcomp[MESHCOMP::componentElement3D].begin(), meshcomp[MESHCOMP::componentElement3D].end()); 
 
-				keywordlist.insert(meshcomp[MESHCOMP::componentGNode].begin(), meshcomp[MESHCOMP::componentGNode].end()); 
-				keywordlist.insert(meshcomp[MESHCOMP::componentGElement1D].begin(), meshcomp[MESHCOMP::componentGElement1D].end()); 
-				keywordlist.insert(meshcomp[MESHCOMP::componentGElement2D].begin(), meshcomp[MESHCOMP::componentGElement2D].end()); 
-				keywordlist.insert(meshcomp[MESHCOMP::componentGElement3D].begin(), meshcomp[MESHCOMP::componentGElement3D].end()); 
-				keywordlist.insert(meshcomp[MESHCOMP::componentGGroup].begin(), meshcomp[MESHCOMP::componentGGroup].end()); 
-				keywordlist.insert(meshcomp[MESHCOMP::componentFrame].begin(), meshcomp[MESHCOMP::componentFrame].end()); 
-				keywordlist.insert(meshcomp[MESHCOMP::componentJoint].begin(), meshcomp[MESHCOMP::componentJoint].end()); 
-				keywordlist.insert(meshcomp[MESHCOMP::componentModelParameter].begin(), meshcomp[MESHCOMP::componentModelParameter].end()); 
+				m_keywordlist.insert(meshcomp[MESHCOMP::componentGNode].begin(), meshcomp[MESHCOMP::componentGNode].end()); 
+				m_keywordlist.insert(meshcomp[MESHCOMP::componentGElement1D].begin(), meshcomp[MESHCOMP::componentGElement1D].end()); 
+				m_keywordlist.insert(meshcomp[MESHCOMP::componentGElement2D].begin(), meshcomp[MESHCOMP::componentGElement2D].end()); 
+				m_keywordlist.insert(meshcomp[MESHCOMP::componentGElement3D].begin(), meshcomp[MESHCOMP::componentGElement3D].end()); 
+				m_keywordlist.insert(meshcomp[MESHCOMP::componentGGroup].begin(), meshcomp[MESHCOMP::componentGGroup].end()); 
+				m_keywordlist.insert(meshcomp[MESHCOMP::componentFrame].begin(), meshcomp[MESHCOMP::componentFrame].end()); 
+				m_keywordlist.insert(meshcomp[MESHCOMP::componentJoint].begin(), meshcomp[MESHCOMP::componentJoint].end()); 
+				m_keywordlist.insert(meshcomp[MESHCOMP::componentModelParameter].begin(), meshcomp[MESHCOMP::componentModelParameter].end()); 
 				//
 				//check if rules exist for all keywords to parse
-				for (set<string>::const_iterator it=keywordlist.begin(); it!=keywordlist.end(); ++it) {
+				for (set<string>::const_iterator it=m_keywordlist.begin(); it!=m_keywordlist.end(); ++it) {
 					if (keywordrules.find(*it) == keywordrules.end()) {
 						stringstream str;
 						str << "[FAILED] Definition of parsing rules: " << endl;
 						str << "Missing rules for Keyword: " << *it << endl;
-						keywordlist.clear();
+						m_keywordlist.clear();
 						throw std::runtime_error(str.str().c_str());
 						return ;
 					}
 				}
-				keywordlist.clear();
+				m_keywordlist.clear();
 			}
 
 			void ParserContext::defineKwList() {
 				// get keyword to parser regarding option
-				keywordlist.clear();
-				keywordlist.insert( m_format.inckw);
+				m_keywordlist.clear();
+				m_keywordlist.insert( m_format.inckw);
 				if (m_option==OPTION::MESH_ONLY) {
-					keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
-					keywordlist.insert(meshcomp[MESHCOMP::componentElement1D].begin(), meshcomp[MESHCOMP::componentElement1D].end()); 
-					keywordlist.insert(meshcomp[MESHCOMP::componentElement2D].begin(), meshcomp[MESHCOMP::componentElement2D].end()); 
-					keywordlist.insert(meshcomp[MESHCOMP::componentElement3D].begin(), meshcomp[MESHCOMP::componentElement3D].end()); 
+					m_keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
+					m_keywordlist.insert(meshcomp[MESHCOMP::componentElement1D].begin(), meshcomp[MESHCOMP::componentElement1D].end()); 
+					m_keywordlist.insert(meshcomp[MESHCOMP::componentElement2D].begin(), meshcomp[MESHCOMP::componentElement2D].end()); 
+					m_keywordlist.insert(meshcomp[MESHCOMP::componentElement3D].begin(), meshcomp[MESHCOMP::componentElement3D].end()); 
 				}
 				if (m_option==OPTION::UPDATE_FILES) {
-					keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
-					keywordlist.insert(meshcomp[MESHCOMP::componentModelParameter].begin(), meshcomp[MESHCOMP::componentModelParameter].end()); 
+					m_keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
+					m_keywordlist.insert(meshcomp[MESHCOMP::componentModelParameter].begin(), meshcomp[MESHCOMP::componentModelParameter].end()); 
 				}
 				else if (m_option==OPTION::DECLA_ONLY) { // TODO: here emulate file with metadata in Vendorformat
-					keywordlist.insert(meshcomp[MESHCOMP::componentGNode].begin(), meshcomp[MESHCOMP::componentGNode].end()); 
-					keywordlist.insert(meshcomp[MESHCOMP::componentGElement1D].begin(), meshcomp[MESHCOMP::componentGElement1D].end()); 
-					keywordlist.insert(meshcomp[MESHCOMP::componentGElement2D].begin(), meshcomp[MESHCOMP::componentGElement2D].end()); 
-					keywordlist.insert(meshcomp[MESHCOMP::componentGElement3D].begin(), meshcomp[MESHCOMP::componentGElement3D].end()); 
-					keywordlist.insert(meshcomp[MESHCOMP::componentGGroup].begin(), meshcomp[MESHCOMP::componentGGroup].end()); 
-					keywordlist.insert(meshcomp[MESHCOMP::componentFrame].begin(), meshcomp[MESHCOMP::componentFrame].end()); 
-					keywordlist.insert(meshcomp[MESHCOMP::componentJoint].begin(), meshcomp[MESHCOMP::componentJoint].end()); 
-					keywordlist.insert(meshcomp[MESHCOMP::componentModelParameter].begin(), meshcomp[MESHCOMP::componentModelParameter].end()); 
+					m_keywordlist.insert(meshcomp[MESHCOMP::componentGNode].begin(), meshcomp[MESHCOMP::componentGNode].end()); 
+					m_keywordlist.insert(meshcomp[MESHCOMP::componentGElement1D].begin(), meshcomp[MESHCOMP::componentGElement1D].end()); 
+					m_keywordlist.insert(meshcomp[MESHCOMP::componentGElement2D].begin(), meshcomp[MESHCOMP::componentGElement2D].end()); 
+					m_keywordlist.insert(meshcomp[MESHCOMP::componentGElement3D].begin(), meshcomp[MESHCOMP::componentGElement3D].end()); 
+					m_keywordlist.insert(meshcomp[MESHCOMP::componentGGroup].begin(), meshcomp[MESHCOMP::componentGGroup].end()); 
+					m_keywordlist.insert(meshcomp[MESHCOMP::componentFrame].begin(), meshcomp[MESHCOMP::componentFrame].end()); 
+					m_keywordlist.insert(meshcomp[MESHCOMP::componentJoint].begin(), meshcomp[MESHCOMP::componentJoint].end()); 
+					m_keywordlist.insert(meshcomp[MESHCOMP::componentModelParameter].begin(), meshcomp[MESHCOMP::componentModelParameter].end()); 
 					// remove kw already parse in mesh_only
 					keywordcont tmp;
-					set_difference( keywordlist.begin(), keywordlist.end(), 
+					set_difference( m_keywordlist.begin(), m_keywordlist.end(), 
 						meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end(), inserter( tmp, tmp.begin()));
-					keywordlist.clear();
-					keywordlist=tmp;
+					m_keywordlist.clear();
+					m_keywordlist=tmp;
 					tmp.clear();
-					set_difference( keywordlist.begin(), keywordlist.end(), 
+					set_difference( m_keywordlist.begin(), m_keywordlist.end(), 
 						meshcomp[MESHCOMP::componentElement1D].begin(), meshcomp[MESHCOMP::componentElement1D].end(), inserter( tmp, tmp.begin()));
-					keywordlist.clear();
-					keywordlist=tmp;
+					m_keywordlist.clear();
+					m_keywordlist=tmp;
 					tmp.clear();
-					set_difference( keywordlist.begin(), keywordlist.end(), 
+					set_difference( m_keywordlist.begin(), m_keywordlist.end(), 
 						meshcomp[MESHCOMP::componentElement2D].begin(), meshcomp[MESHCOMP::componentElement2D].end(), inserter( tmp, tmp.begin()));
-					keywordlist.clear();
-					keywordlist=tmp;
+					m_keywordlist.clear();
+					m_keywordlist=tmp;
 					tmp.clear();
-					set_difference( keywordlist.begin(), keywordlist.end(), 
+					set_difference( m_keywordlist.begin(), m_keywordlist.end(), 
 						meshcomp[MESHCOMP::componentElement3D].begin(), meshcomp[MESHCOMP::componentElement3D].end(), inserter( tmp, tmp.begin()));
-					keywordlist.clear();
-					keywordlist=tmp;
+					m_keywordlist.clear();
+					m_keywordlist=tmp;
 					tmp.clear();
 				}
 			}
@@ -241,6 +246,7 @@ namespace piper {
 				localvar.clear();
 				vsourceId.clear();
 				updatecontext.reset();
+				m_countline=0;
 			}
 
 			bool ParserContext::getnextkeyword() {
@@ -264,7 +270,7 @@ namespace piper {
 				bool spy=false;
 				keywordcont::const_iterator itk;
 				map<size_t, string> score;
-				for (itk=keywordlist.begin(); itk!=keywordlist.end(); ++itk) {
+				for (itk=m_keywordlist.begin(); itk!=m_keywordlist.end(); ++itk) {
 					if ( testline.find( *itk) == 0 ) {
 						score[itk->length()]=*itk;
 					}

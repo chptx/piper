@@ -55,14 +55,15 @@ namespace piper {
 				// clean empty, some format produces empty with parsing rule (more easier to manage)
 				femodel->cleanEmptyGroups();
 				// keep only parameter required by user in parsing rule file
-				cleanParameter( femodel);
+				//cleanParameter( femodel);
 				//
 			}
 
 			void ParserModelFile::fillMetadata( FEModel* femodel, Metadata& metadata) {
-				for (vector< Association*>::const_iterator it=m_context.association.begin(); it!=m_context.association.end(); ++it) {
-						(*it)->fillMetadata( metadata, femodel);
-				}
+				m_modeldescription.fillmetadata( femodel, metadata);
+				//for (vector< Association*>::const_iterator it=m_context.association.begin(); it!=m_context.association.end(); ++it) {
+				//		(*it)->fillMetadata( metadata, femodel);
+				//}
 			}
 
 			void ParserModelFile::doUpdating( FEModel* femodel, const string& filename, const string& targetdirectory, vector<string> const& msg) {
@@ -106,7 +107,7 @@ namespace piper {
 
 
 			vector<string> ParserModelFile::parsefile(  FEModel* femodel, const string filename) {
-				m_context.countline=0;
+				m_context.contextReset();
 				vector<string> incfiles;
 				ifstream file;
 				m_context.incfiles.clear();
@@ -121,9 +122,9 @@ namespace piper {
 					throw std::runtime_error(str.str().c_str());
 					return m_context.incfiles;
 				}
-				m_context.checkKwList();
+				//m_context.checkKwList();
 				m_context.stream=&file;
-				m_context.defineKwList();
+				//m_context.defineKwList();
 
 				while (m_context.getnextkeyword()) {
 					//cout << modelFilePath.filename() <<  m_context.curkw <<endl;
@@ -165,8 +166,8 @@ namespace piper {
 				boost::filesystem::path targetFilePath(target);
 				ofstream foutfile(targetFilePath.string(), ios::out | ios::trunc);
 				m_context.outstream = &foutfile;
-				m_context.checkKwList();
-				m_context.defineKwList();
+				//m_context.checkKwList();
+				//m_context.defineKwList();
 
 				// add msg
 				if (msg.size() > 0) {
@@ -207,49 +208,49 @@ namespace piper {
 				return m_context.incfiles;
 			}
 
-			void ParserModelFile::cleanParameter(  FEModel* femodel) {
-				//
-				std::map<std::string, VId> parameterRequired;
-				for(ParserContext::parameterContextCont::const_iterator it=m_context.parametercontext.begin(); it!=m_context.parametercontext.end(); ++it) {
-					string paramname = it->first;
-					std::transform(paramname.begin(), paramname.end(), paramname.begin(), ::tolower);
-					vector<IdFormat> vidf=it->second;
-					VId vid;
-					for (vector<IdFormat>::const_iterator itt=vidf.begin(); itt!=vidf.end(); ++itt) {
-						if (FEModelParameter::isRegisteredIdFormat( *itt))
-							vid.push_back( FEModelParameter::getIdfromIdFormat( *itt));
-					}
-					parameterRequired[paramname] = vid;
-				}
-				//
-				VId paramid=femodel->getParameters().listId();
-				VId idtodelete;
-				for (VId::const_iterator it=paramid.begin(); it!=paramid.end(); ++it) {
-					FEModelParameter* paramcur= femodel->get<FEModelParameter>( *it);
-					Id curid=*it;
-					set<string> paramnames = paramcur->getListParameterNames();
-					for (set<string>::const_iterator itt=paramnames.begin(); itt!=paramnames.end(); ++itt) {
-						string curname=*itt;
-						// check if this param is required for this id
-						if (parameterRequired.find( curname) == parameterRequired.end())
-							paramcur->deleteParam( curname);
-						else {
-							if ((parameterRequired[curname].size() != 0) && 
-								( std::find(parameterRequired[curname].begin(), parameterRequired[curname].end(), curid) ==  parameterRequired[curname].end())) {
-									paramcur->deleteParam( curname);
-							}
-						}
-					}
-					if (paramcur->size() == 0)
-						idtodelete.push_back( curid);
-				}
-				if (idtodelete.size() > 0) {
-					for (VId::const_iterator it = idtodelete.begin(); it!=idtodelete.end(); ++it) {
-						femodel->getParameters().delEntity( *it);
-						FEModelParameter::unregisteredId( *it);
-					}
-				}
-			}
+			//void ParserModelFile::cleanParameter(  FEModel* femodel) {
+			//	//
+			//	std::map<std::string, VId> parameterRequired;
+			//	for(ParserContext::parameterContextCont::const_iterator it=m_context.parametercontext.begin(); it!=m_context.parametercontext.end(); ++it) {
+			//		string paramname = it->first;
+			//		std::transform(paramname.begin(), paramname.end(), paramname.begin(), ::tolower);
+			//		vector<IdFormat> vidf=it->second;
+			//		VId vid;
+			//		for (vector<IdFormat>::const_iterator itt=vidf.begin(); itt!=vidf.end(); ++itt) {
+			//			if (FEModelParameter::isRegisteredIdFormat( *itt))
+			//				vid.push_back( FEModelParameter::getIdfromIdFormat( *itt));
+			//		}
+			//		parameterRequired[paramname] = vid;
+			//	}
+			//	//
+			//	VId paramid=femodel->getParameters().listId();
+			//	VId idtodelete;
+			//	for (VId::const_iterator it=paramid.begin(); it!=paramid.end(); ++it) {
+			//		FEModelParameter* paramcur= femodel->get<FEModelParameter>( *it);
+			//		Id curid=*it;
+			//		set<string> paramnames = paramcur->getListParameterNames();
+			//		for (set<string>::const_iterator itt=paramnames.begin(); itt!=paramnames.end(); ++itt) {
+			//			string curname=*itt;
+			//			// check if this param is required for this id
+			//			if (parameterRequired.find( curname) == parameterRequired.end())
+			//				paramcur->deleteParam( curname);
+			//			else {
+			//				if ((parameterRequired[curname].size() != 0) && 
+			//					( std::find(parameterRequired[curname].begin(), parameterRequired[curname].end(), curid) ==  parameterRequired[curname].end())) {
+			//						paramcur->deleteParam( curname);
+			//				}
+			//			}
+			//		}
+			//		if (paramcur->size() == 0)
+			//			idtodelete.push_back( curid);
+			//	}
+			//	if (idtodelete.size() > 0) {
+			//		for (VId::const_iterator it = idtodelete.begin(); it!=idtodelete.end(); ++it) {
+			//			femodel->getParameters().delEntity( *it);
+			//			FEModelParameter::unregisteredId( *it);
+			//		}
+			//	}
+			//}
 
 
 		}

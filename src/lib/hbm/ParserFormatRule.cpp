@@ -408,7 +408,7 @@ namespace piper {
 					std::stringstream str;
 					str << e.what() << endl;
 					FileParts fp=fileparts(p->curfile);
-					str << "file :" << fp.name << fp.ext << " at line number " << p->countline  << endl;
+					str << "file :" << fp.name << fp.ext << " at line number " << p->getCountLine()  << endl;
 					throw std::runtime_error(str.str().c_str());
 					return ;
 				}

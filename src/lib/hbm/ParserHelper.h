@@ -13,6 +13,7 @@
 #endif
 
 #include "IdGenerator.h"
+#include "Metadata.h"
 
 #include "tinyxml/tinyxml2.h"
 
@@ -46,6 +47,20 @@ namespace piper {
 			};
 
 
+			//small factory for Term
+			template<typename T>
+			class Factory {
+			public:
+				static std::map<std::string,T*> m_map;
+				static void clear();
+			public:
+				//associate key<=> prototype
+				static void Register(const std::string& key,T* obj);
+				//create instance
+				T* Create(const std::string& key) const;
+			};
+
+
 			class ParserContext;
 			class Term: public Prototype<Term> {
 			public:
@@ -59,18 +74,22 @@ namespace piper {
 				std::vector<Term*> children;	
 			};
 
-
-			//small factory for Term
-			class FactoryTerm {
+			class TermDescription: public Prototype<TermDescription> {
 			public:
-				static std::map<std::string,Term*> m_map;
-				static void clear();
-			public:
-				//associate key<=> prototype
-				static void Register(const std::string& key,Term* obj);
-				//create instance
-				Term* Create(const std::string& key) const;
+				TermDescription() {}
+				virtual void addTerm( TermDescription* t);
+				virtual bool parseXml( tinyxml2::XMLElement* element);
+				virtual TermDescription* Clone() const {return new TermDescription(*this);};
+				virtual void fillmetadata( FEModel* femodel, Metadata& metadata);
+				virtual void clear();
+			protected:
+				std::string name;
+				Factory<TermDescription> facTermDescription;
+				std::vector<TermDescription*> children;	
 			};
+
+
+
 
 			//-------------------------------------------------------------------------------------------//
 			//------------------ LOCAL VAR---------------------------------------------------------------//

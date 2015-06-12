@@ -24,59 +24,50 @@ namespace piper {
 	namespace hbm {
 		namespace parser {
 
-			class ParserModelDescription: public Term {
+
+
+			class ParserModelDescription: public TermDescription {
 			public:
 				ParserModelDescription() {};
 				ParserModelDescription(const std::string& file, ParserContext& context);
-
+				TermDescription* Clone() const {return new ParserModelDescription(*this);};
 			};
 
-			class Association {
 
+			class AssociationEntity: public TermDescription {
 			public:
-				enum TYPE {ENTITY, JOINT, LANDMARK, CONTROLPOINT};
-				Association(): m_auto(false) {}
-
+				AssociationEntity(): m_auto(false) {}
+				bool parseXml( tinyxml2::XMLElement* element);
+				void fillmetadata( FEModel* femodel, Metadata& metadata);
+				TermDescription* Clone() const {return new AssociationEntity(*this);};
 				void setAuto() {m_auto=true;}
 				bool isAuto() {return m_auto;}
-				virtual void parseXml( tinyxml2::XMLElement* element)=0;
-				virtual void fillMetadata( Metadata& metadata, FEModel* femodel)=0;
-
-				TYPE type;
-				std::string name;
 			protected:
 				bool m_auto; //for auto association with a dictionnaire
-			};
-
-			class AssociationEntity: public Association {
-			public:
-				AssociationEntity(){}
-				virtual void parseXml( tinyxml2::XMLElement* element);
-				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
-			protected:
 				std::vector<IdFormat> entity_idf;
-
-
 			};
 
 
-			class AssociationLandmarks: public Association {
+			class AssociationLandmarks: public TermDescription {
 			public:
-
-				AssociationLandmarks(){}
-				virtual void parseXml( tinyxml2::XMLElement* element);
-				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
+				AssociationLandmarks(): m_auto(false) {}
+				bool parseXml( tinyxml2::XMLElement* element);
+				void fillmetadata( FEModel* femodel, Metadata& metadata);
+				TermDescription* Clone() const {return new AssociationLandmarks(*this);};
+				void setAuto() {m_auto=true;}
+				bool isAuto() {return m_auto;}
 			protected:
+				bool m_auto; //for auto association with a dictionnaire
 				Landmark::LandmarkType m_typelandmark;
 				std::vector<IdFormat> entity_idf;
 			};
 
-            class AssociationControlPoint: public Association {
+            class AssociationControlPoint: public TermDescription {
 			public:
-
 				AssociationControlPoint(){}
-				virtual void parseXml( tinyxml2::XMLElement* element);
-				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
+				bool parseXml( tinyxml2::XMLElement* element);
+				void fillmetadata( FEModel* femodel, Metadata& metadata);
+				TermDescription* Clone() const {return new AssociationControlPoint(*this);};
 			protected:
                 std::string _ctrlPtRole;
                 hbm::Id _id;
@@ -85,13 +76,12 @@ namespace piper {
 
 			};
 
-			class AssociationJoint: public Association {
+			class AssociationJoint: public TermDescription {
 			public:
-
 				AssociationJoint() {}
-				virtual void parseXml( tinyxml2::XMLElement* element);
-				virtual void fillMetadata( Metadata& metadata, FEModel* femodel);
-
+				bool parseXml( tinyxml2::XMLElement* element);
+				void fillmetadata( FEModel* femodel, Metadata& metadata);
+				TermDescription* Clone() const {return new AssociationJoint(*this);};
 			protected:
 				std::string entityA;
 				std::string entityB;
@@ -102,10 +92,13 @@ namespace piper {
 				std::vector<bool> dof;
 			};
 
-			class parameter: public Term {
+			class Associationparameter: public TermDescription {
 			public:
-				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new parameter(*this);};
+				bool parseXml( tinyxml2::XMLElement* element);
+				TermDescription* Clone() const {return new Associationparameter(*this);};
+				void fillmetadata( FEModel* femodel, Metadata& metadata);
+			protected:
+				std::vector<IdFormat> parameterdescr; 
 			};
 
 

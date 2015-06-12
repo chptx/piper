@@ -11,6 +11,34 @@ namespace piper {
 		namespace parser {
 
 
+
+			template< typename T>
+			void Factory<T>::Register(const std::string& key,T* obj)
+			{
+				if(m_map.find(key)==m_map.end()) {
+					m_map[key]=obj;
+				}
+			}
+
+			template< typename T>
+			T* Factory<T>::Create(const std::string& key) const {
+				T* tmp=0;
+				typename std::map<string, T*>::const_iterator it=m_map.find(key);
+				if(it!=m_map.end())  {
+					tmp=((*it).second)->Clone();
+				}
+				return tmp;
+			}
+
+			template< typename T>
+			void Factory<T>::clear( ) {
+				if(m_map.size()>0){
+					for(std::map<string,Term*>::iterator itc=m_map.begin(); itc!=m_map.end(); ++itc) 
+						if(itc->second != nullptr)
+							delete itc->second;
+					m_map.clear();
+				}
+			}
 			template<typename T>
 			void Var<T>::convertIdVendor( std::vector<IdVendor>& idv) const {
 				for(typename std::vector<T>::const_iterator it=m_var.begin(); it!=m_var.end(); ++it) {

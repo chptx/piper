@@ -8,7 +8,6 @@ namespace piper {
 
 
 
-
 			ParserModelDescription::ParserModelDescription( const string& file, ParserContext& context) {
 				tinyxml2::XMLDocument model;
 				model.LoadFile(file.c_str());
@@ -22,50 +21,51 @@ namespace piper {
 				tinyxml2::XMLElement* element;
 				//
 				element = model.FirstChildElement("model_description");
-
-				element = element->FirstChildElement();
-				while (element!=nullptr) {// asso for piper entity
-					string cur=element->Value();
-					if (cur == "entity") {// asso for piper entity
-						AssociationEntity* newass=new AssociationEntity();
-						newass->parseXml( element);
-						context.association.push_back( newass);
-					}
-					if (cur == "landmarks" ){ //asso for landmark entity
-						AssociationLandmarks* newass=new AssociationLandmarks();
-						newass->parseXml( element);
-						context.association.push_back( newass);
-					}
-					if (cur == "controlPoint" ){ //asso for controlpoint entity
-						AssociationLandmarks* newass=new AssociationLandmarks();
-						newass->parseXml( element);
-						context.association.push_back( newass);
-					}
-					if (cur == "joint" ){ //asso for landmark entity
-						AssociationJoint* newass=new AssociationJoint();
-						newass->parseXml( element);
-						context.association.push_back( newass);
-					}
-					if (cur == "parameter" ){ //asso for modelparameter
-						Term* newterm = context.facTerm.Create( cur);
-						newterm->parseXml( element, &context);
-					}
-					element = element->NextSiblingElement();
-				}
+				TermDescription::parseXml( element);
+				//element = element->FirstChildElement();
+				//while (element!=nullptr) {// asso for piper entity
+				//	string cur=element->Value();
+				//	if (cur == "entity") {// asso for piper entity
+				//		AssociationEntity* newass=new AssociationEntity();
+				//		newass->parseXml( element);
+				//		context.association.push_back( newass);
+				//	}
+				//	if (cur == "landmarks" ){ //asso for landmark entity
+				//		AssociationLandmarks* newass=new AssociationLandmarks();
+				//		newass->parseXml( element);
+				//		context.association.push_back( newass);
+				//	}
+				//	if (cur == "controlPoint" ){ //asso for controlpoint entity
+				//		AssociationLandmarks* newass=new AssociationLandmarks();
+				//		newass->parseXml( element);
+				//		context.association.push_back( newass);
+				//	}
+				//	if (cur == "joint" ){ //asso for landmark entity
+				//		AssociationJoint* newass=new AssociationJoint();
+				//		newass->parseXml( element);
+				//		context.association.push_back( newass);
+				//	}
+				//	if (cur == "parameter" ){ //asso for modelparameter
+				//		Term* newterm = context.facTerm.Create( cur);
+				//		newterm->parseXml( element, &context);
+				//	}
+				//	element = element->NextSiblingElement();
+				//}
 				//
 			}
 
 
-			void AssociationEntity::parseXml( tinyxml2::XMLElement* element) {
-				type = TYPE::ENTITY;
+			bool AssociationEntity::parseXml( tinyxml2::XMLElement* element) {
+				//type = TYPE::ENTITY;
 				name = element->Attribute("name");
 				element = element->FirstChildElement("keyword");
 				entity_idf = keywordParseXml( element);
 				if (name=="Auto")
 					setAuto();
+				return true;
 			}
 
-			void AssociationEntity::fillMetadata( Metadata& metadata, FEModel* femodel) {
+			void AssociationEntity::fillmetadata( FEModel* femodel, Metadata& metadata) {
 				if (entity_idf.size()>0) {
 					Entity newentity;
 					// based on keyword, get type of mesh component
@@ -159,8 +159,8 @@ namespace piper {
 			}
 
 
-			void AssociationLandmarks::parseXml( tinyxml2::XMLElement* element) {
-				type = TYPE::LANDMARK;
+			bool AssociationLandmarks::parseXml( tinyxml2::XMLElement* element) {
+				//type = TYPE::LANDMARK;
 				name = element->Attribute("name");
 				string typelandmark =element->Attribute("type");
 				if (typelandmark=="point") 
@@ -174,15 +174,16 @@ namespace piper {
 					str << "[FAILED] For landmarks: " << name << endl;
 					str << "Invalid type for landmark :" << name << "." << endl;
 					throw std::runtime_error(str.str().c_str());
-					return;
+					return true;
 				}
 				element = element->FirstChildElement("keyword");
 				entity_idf = keywordParseXml( element);
 				if (name=="Auto")
 					setAuto();
+				return true;
 			}
 
-			void AssociationLandmarks::fillMetadata( Metadata& metadata, FEModel* femodel) {
+			void AssociationLandmarks::fillmetadata( FEModel* femodel, Metadata& metadata) {
 				if (entity_idf.size()>0) {
 					SId idgn;
 					for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
@@ -205,19 +206,18 @@ namespace piper {
 				}
 			}
 
-            void AssociationControlPoint::parseXml( tinyxml2::XMLElement* element) {
-                type = TYPE::CONTROLPOINT;
+            bool AssociationControlPoint::parseXml( tinyxml2::XMLElement* element) {
+                //type = TYPE::CONTROLPOINT;
                 _id = std::atoi(element->Attribute("id"));
 				_ctrlPtRole = std::string(element->Attribute("role"));
 				
 				element = element->FirstChildElement("keyword");
                 entity_idf = keywordParseXml( element);
 
-			//	if (name=="Auto")
-			//		setAuto();
+				return true;
 			}
 
-            void AssociationControlPoint::fillMetadata( Metadata& metadata, FEModel* femodel) {
+            void AssociationControlPoint::fillmetadata( FEModel* femodel, Metadata& metadata) {
 				if (entity_idf.size()>0) {         
 					SId idgn;
 					for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
@@ -243,8 +243,8 @@ namespace piper {
 				}
 			}
 
-			void AssociationJoint::parseXml( tinyxml2::XMLElement* element) {
-				type = TYPE::JOINT;
+			bool AssociationJoint::parseXml( tinyxml2::XMLElement* element) {
+				//type = TYPE::JOINT;
 				name = element->Attribute("name");
 				entityA = element->FirstChildElement("entity_master")->Attribute("name");
 				entityB = element->FirstChildElement("entity_slave")->Attribute("name");
@@ -281,9 +281,10 @@ namespace piper {
 					str << " dof size is is not equal to 6 "<<endl;
 					throw std::runtime_error(str.str().c_str());
 				}
+				return true;
 			}
 
-			void AssociationJoint::fillMetadata( Metadata& metadata, FEModel* femodel) {
+			void AssociationJoint::fillmetadata( FEModel* femodel, Metadata& metadata) {
 				EntityJoint newJoint( name);
 				if (!metadata.hasEntity( entityA)) {
 					stringstream str;
@@ -363,42 +364,58 @@ namespace piper {
 				metadata.addJoint( newJoint);
 			}
 
-			bool parameter::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+			bool Associationparameter::parseXml( tinyxml2::XMLElement* element) {
 				// fill context to keep this information 
-				string paramname = element->Attribute("name");
+				name = element->Attribute("name");
+				std::transform(name.begin(), name.end(), name.begin(), ::tolower);
 				if (element->FirstChildElement("keyword")) {
 					element = element->FirstChildElement("keyword");
-					vector<IdFormat> vidf;
-					while (element!=nullptr) {
-						string kw= element->Attribute("kw");
-						if (element->FirstChildElement("id")) {
-							VId vid;
-							parseIds(vid, element->FirstChildElement("id"));
-							for (VId::const_iterator it=vid.begin(); it!=vid.end(); ++it) {
-								IdFormat cur( kw, *it);
-								vidf.push_back( cur);
-							}
-						}
-						else if (element->FirstChildElement("name")) {
-							vector<string> namekw;
-							parseNames(namekw, element->FirstChildElement("name"));
-							for (vector<string>::const_iterator it=namekw.begin(); it!=namekw.end(); ++it) {
-								IdFormat cur( kw, *it);
-								vidf.push_back( cur);
-							}
-						}
-						element = element->NextSiblingElement("keyword");
-					}
-					p->parametercontext[paramname] = vidf;
+					parameterdescr = keywordParseXml( element);
 				}
-				else { //an empty element mean we keep all occurence for this parameter
-					vector<IdFormat> vidf;
-					p->parametercontext[paramname] = vidf;
-				}
+				//else { //an empty element mean we keep all occurence for this parameter
+				//	vector<IdFormat> vidf;
+				//	parametercontext = vidf;
+				//}
 				return true;
 			}
 
-
+			void Associationparameter::fillmetadata( FEModel* femodel, Metadata& metadata) {
+				std::map<std::string, VId> parameterRequired;
+				VId vid;
+				for (vector<IdFormat>::const_iterator itt=parameterdescr.begin(); itt!=parameterdescr.end(); ++itt) {
+					if (FEModelParameter::isRegisteredIdFormat( *itt))
+						vid.push_back( FEModelParameter::getIdfromIdFormat( *itt));
+				}
+				parameterRequired[name] = vid;
+				//
+				VId paramid=femodel->getParameters().listId();
+				VId idtodelete;
+				for (VId::const_iterator it=paramid.begin(); it!=paramid.end(); ++it) {
+					FEModelParameter* paramcur= femodel->get<FEModelParameter>( *it);
+					Id curid=*it;
+					set<string> names = paramcur->getListParameterNames();
+					for (set<string>::const_iterator itt=names.begin(); itt!=names.end(); ++itt) {
+						string curname=*itt;
+						// check if this param is required for this id
+						if (parameterRequired.find( curname) == parameterRequired.end())
+							paramcur->deleteParam( curname);
+						else {
+							if ((parameterRequired[curname].size() != 0) && 
+								( std::find(parameterRequired[curname].begin(), parameterRequired[curname].end(), curid) ==  parameterRequired[curname].end())) {
+									paramcur->deleteParam( curname);
+							}
+						}
+					}
+					if (paramcur->size() == 0)
+						idtodelete.push_back( curid);
+				}
+				if (idtodelete.size() > 0) {
+					for (VId::const_iterator it = idtodelete.begin(); it!=idtodelete.end(); ++it) {
+						femodel->getParameters().delEntity( *it);
+						FEModelParameter::unregisteredId( *it);
+					}
+				}
+			}
 
 
 		}
