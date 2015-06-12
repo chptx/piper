@@ -397,14 +397,11 @@ namespace piper {
 					for (set<string>::const_iterator itt=names.begin(); itt!=names.end(); ++itt) {
 						string curname=*itt;
 						// check if this param is required for this id
-						if (parameterRequired.find( curname) == parameterRequired.end())
-							paramcur->deleteParam( curname);
-						else {
+						if (parameterRequired.find( curname) != parameterRequired.end())
 							if ((parameterRequired[curname].size() != 0) && 
 								( std::find(parameterRequired[curname].begin(), parameterRequired[curname].end(), curid) ==  parameterRequired[curname].end())) {
 									paramcur->deleteParam( curname);
 							}
-						}
 					}
 					if (paramcur->size() == 0)
 						idtodelete.push_back( curid);

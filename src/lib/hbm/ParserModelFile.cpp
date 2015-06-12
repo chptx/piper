@@ -60,6 +60,7 @@ namespace piper {
 			}
 
 			void ParserModelFile::fillMetadata( FEModel* femodel, Metadata& metadata) {
+				metadata.setNameFormat( m_context.m_format.format);
 				m_modeldescription.fillmetadata( femodel, metadata);
 				//for (vector< Association*>::const_iterator it=m_context.association.begin(); it!=m_context.association.end(); ++it) {
 				//		(*it)->fillMetadata( metadata, femodel);
