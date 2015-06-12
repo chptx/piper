@@ -47,6 +47,12 @@ public:
     /// clear the metadata and set the new source
     void setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile);
 
+	/// set format name
+	void setNameFormat( const std::string& name);
+
+	/// set format name
+	std::string getNameFormat() const;
+
     /// clear the metadata and read the @param file
     void read(std::string file);
 
@@ -110,6 +116,7 @@ private:
     std::string m_mesh;
 	std::string m_rules;
     std::string m_sourceFormat;
+	std::string m_nameFormat;
     LandmarkCont m_landmarks;
     InteractionControlPointCont m_controlPoints;
     EntityCont m_entities;

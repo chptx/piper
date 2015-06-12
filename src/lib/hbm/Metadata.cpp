@@ -206,6 +206,14 @@ std::string Metadata::absolutePath(std::string const& p) const
     }
 }
 
+void Metadata::setNameFormat( const std::string& name) {
+	m_nameFormat = name;
+}
+
+std::string Metadata::getNameFormat() const {
+	return m_nameFormat;
+}
+
 void Metadata::read(std::string file)
 {
     clear();
@@ -244,6 +252,7 @@ void Metadata::read(std::string file)
 
 	//format rules
     element = model.FirstChildElement("piper")->FirstChildElement("format_rules");
+	m_nameFormat = element->Attribute("format");
     m_sourceFormat = element->GetText();
 
     // Landmarks
@@ -344,6 +353,7 @@ void Metadata::write(const std::string &file)
 	//formatrules
 	element = model.NewElement("format_rules");
 	element->SetText(m_sourceFormat.c_str());
+	element->SetAttribute("format",m_nameFormat.c_str());
     xmlPiper->InsertEndChild(element);
 
     // entities
