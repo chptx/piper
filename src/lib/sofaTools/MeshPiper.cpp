@@ -16,39 +16,14 @@ MeshPiper::MeshPiper(piper::hbm::HumanBodyModel const& model, std::string const&
 {
     FEModel const& fem = model.fem();
 	Entity const& entity = model.metadata().entity(entityName);
+	std::cout << "i am MeshPiper for entity :" << entity.name() << std::endl;
 
-	bool spy=true;
-	// group element 2D
-    std::vector<ElemDef> v2d;
-	if (entity.groupElement2D.size() > 0 ) {
-		for (auto it = entity.groupElement2D.begin(); it != entity.groupElement2D.end(); ++it) {
-			SId sid = fem.getGroupElements2D(*it).get();
-			for(auto it=sid.begin(); it!=sid.end(); ++it) {
-				v2d.push_back( fem.getElement2D(*it).get());
-				//Element const& elem = fem.getElement2D(*it);
-				//addElement(elem);
-			}
-		}
-		spy = Element2D::checkFreeEdge( v2d);
-	}
+	std::vector<ElemDef> env2d;
+	entity.getEntityEnvelop( env2d, fem);
 
-	if (spy && entity.groupElement3D.size() > 0) {
-        std::vector<ElemDef> v3d, v2dadd;
-		for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
-			SId sid = fem.getGroupElements3D(*it).get();
-			for(auto it=sid.begin(); it!=sid.end(); ++it) {
-				v3d.push_back( fem.getElement3D(*it).get());
-			}
-		}
-		v2dadd = Element3D::extractElement2DfromElement3Ddefinition( v3d);
-		v2d.insert( v2d.end(), v2dadd.begin(), v2dadd.end() );
-		// remove duplicate element 2D
-		//removeDuplicateElement( v2d);
-	}
 	// add element 2D
-	//
-	int count=0;
-	for (auto it=v2d.begin(); it!=v2d.end(); ++it) {
+	unsigned int count=0;
+	for (auto it=env2d.begin(); it!=env2d.end(); ++it) {
 		Element2D elem( count, *it);
 		count++;
 		addElement(elem);
