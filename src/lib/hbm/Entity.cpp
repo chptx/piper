@@ -77,14 +77,33 @@ namespace piper {
 			m_name = name;
 		}
 
-		void Entity::getEntityEnvelop( FEModel& fementity, const FEModel& femodel) const {
-			bool spy=true;
-			// group element 2D
-			std::vector<ElemDef> v2d, v2dentity;;
-			SId nid;
+		void Entity::getEntityEnvelop( FEModel& femenv, const FEModel& femodel) const {
+			std::vector<ElemDef> env;
+			getEntityEnvelop( env, femodel);
 
 			Id offsetidnode=femodel.getNodes().getMaxId();
 			Id offsetidelement2D=femodel.getElements2D().getMaxId();
+			SId nid;
+
+			unsigned int count2d=1;
+			for(auto it=env.begin(); it!=env.end(); ++it) {
+				ElemDef curelem=*it;
+				for (auto itt=curelem.begin(); itt!=curelem.end(); ++itt) 
+					*itt+=offsetidnode;
+				femenv.set<Element2D>( new Element2D( offsetidelement2D+count2d, curelem));
+				std::copy( femenv.get<Element2D>( offsetidelement2D+count2d)->get().begin(), femenv.get<Element2D>( offsetidelement2D+count2d)->get().end(), std::inserter( nid, nid.end() ) );
+				count2d++;
+			}
+			// add node in fementity
+			for(auto it=nid.begin(); it!=nid.end(); ++it) {
+				femenv.set<Node>( new Node( *it, femodel.get<Node>( (*it)-offsetidnode)->get()));
+			}
+		}
+		
+		void Entity::getEntityEnvelop( std::vector<ElemDef>& env, const FEModel& femodel) const {
+			bool spy=true;
+			// group element 2D
+			std::vector<ElemDef> v2d;
 
 			if (groupElement2D.size() > 0 ) {
 				for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
@@ -117,28 +136,14 @@ namespace piper {
 					sort(v2d.begin(), v2d.end(), CompElem());
 					sort(v2dadd.begin(), v2dadd.end(), CompElem());
 					CompElem myTestElem;
-					std::set_difference(v2dadd.begin(), v2dadd.end(), v2d.begin(), v2d.end(), back_inserter(v2dentity), myTestElem);
-					v2dentity.insert(v2dentity.end(), v2d.begin(), v2d.end());
-					//std::cout << "v2dentity.size() : " << v2dentity.size() << std::endl;
+					std::set_difference(v2dadd.begin(), v2dadd.end(), v2d.begin(), v2d.end(), back_inserter(env), myTestElem);
+					env.insert(env.end(), v2d.begin(), v2d.end());
+					//std::cout << "env.size() : " << env.size() << std::endl;
 				}
 				else
-					v2dentity = v2dadd;
+					env = v2dadd;
 			}
-			//std::cout << "v2dentity.size() : " << v2dentity.size() << std::endl;
-
-			unsigned int count2d=1;
-			for(auto it=v2dentity.begin(); it!=v2dentity.end(); ++it) {
-				for (auto itt=it->begin(); itt!=it->end(); ++itt) 
-					*itt+=offsetidnode;
-				fementity.set<Element2D>( new Element2D( offsetidelement2D+count2d, *it));
-				std::copy( fementity.get<Element2D>( offsetidelement2D+count2d)->get().begin(), fementity.get<Element2D>( offsetidelement2D+count2d)->get().end(), std::inserter( nid, nid.end() ) );
-				count2d++;
-			}
-			// add node in fementity
-			for(auto it=nid.begin(); it!=nid.end(); ++it) {
-				fementity.set<Node>( new Node( *it, femodel.get<Node>( (*it)-offsetidnode)->get()));
-			}
-
+			//std::cout << "env.size() : " << env.size() << std::endl;
 		}
 
 	}
