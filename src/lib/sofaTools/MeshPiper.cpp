@@ -16,7 +16,6 @@ MeshPiper::MeshPiper(piper::hbm::HumanBodyModel const& model, std::string const&
 {
     FEModel const& fem = model.fem();
 	Entity const& entity = model.metadata().entity(entityName);
-	std::cout << "i am MeshPiper for entity :" << entity.name() << std::endl;
 
 	std::vector<ElemDef> env2d;
 	entity.getEntityEnvelop( env2d, fem);
