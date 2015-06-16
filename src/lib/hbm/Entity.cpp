@@ -98,7 +98,7 @@ namespace piper {
 				}
 				spy = Element2D::checkFreeEdge( v2d);
 			}
-			std::cout << "v2d.size() : " << v2d.size() << std::endl;
+			//std::cout << "v2d.size() : " << v2d.size() << std::endl;
 
 			if (spy && groupElement3D.size() > 0) {
 				std::vector<ElemDef> v3d, v2dadd;
@@ -110,7 +110,7 @@ namespace piper {
 					}
 				}
 				v2dadd = Element3D::extractElement2DfromElement3Ddefinition( v3d);
-				std::cout << "v2dadd.size() : " << v2dadd.size() << std::endl;
+				//std::cout << "v2dadd.size() : " << v2dadd.size() << std::endl;
 
 				// sort
 				if (v2d.size() > 0) {
@@ -119,12 +119,12 @@ namespace piper {
 					CompElem myTestElem;
 					std::set_difference(v2dadd.begin(), v2dadd.end(), v2d.begin(), v2d.end(), back_inserter(v2dentity), myTestElem);
 					v2dentity.insert(v2dentity.end(), v2d.begin(), v2d.end());
-					std::cout << "v2dentity.size() : " << v2dentity.size() << std::endl;
+					//std::cout << "v2dentity.size() : " << v2dentity.size() << std::endl;
 				}
 				else
 					v2dentity = v2dadd;
 			}
-			std::cout << "v2dentity.size() : " << v2dentity.size() << std::endl;
+			//std::cout << "v2dentity.size() : " << v2dentity.size() << std::endl;
 
 			unsigned int count2d=1;
 			for(auto it=v2dentity.begin(); it!=v2dentity.end(); ++it) {
