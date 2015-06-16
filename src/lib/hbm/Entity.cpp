@@ -115,7 +115,8 @@ namespace piper {
 						}
 					}
 				}
-				spy = Element2D::checkFreeEdge( v2d);
+				if (groupElement3D.size() > 0)
+					spy = Element2D::checkFreeEdge( v2d);
 			}
 			//std::cout << "v2d.size() : " << v2d.size() << std::endl;
 
