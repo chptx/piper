@@ -122,8 +122,13 @@ namespace piper {
 
 		struct TestElem
 		{
-			bool operator() ( ElemDef e1,ElemDef e2) ;
-			static bool testElem( ElemDef e1,ElemDef e2);
+			TestElem() {}
+			explicit TestElem( ElemDef e): m_e(e) {}
+			bool operator() ( ElemDef e2) ;
+			bool operator() ( ElemDef e1, ElemDef e2) ;
+			inline static bool testElem( ElemDef e1,ElemDef e2);
+		private:
+			ElemDef m_e;
 		};
 
 		//void removeDuplicateElement( std::vector<ElemDef>& elemdef);

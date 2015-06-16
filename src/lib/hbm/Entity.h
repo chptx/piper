@@ -45,6 +45,9 @@ public:
     /// Returns any vertex which belongs to that entity
     std::vector<double> getOneVertex(FEModel const* fem) const;
 
+	/// fill a femodel with 2D envelopp of the entity
+	void getEntityEnvelop( FEModel& fementity, const FEModel& femodel) const;
+
     SId groupNode;
     SId groupElement1D;
     SId groupElement2D;

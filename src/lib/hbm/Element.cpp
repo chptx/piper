@@ -328,9 +328,14 @@ namespace piper {
 		}
 
 
+		bool TestElem::operator() (ElemDef e2)
+		{
+			return testElem( m_e, e2);
+		}
+
 		bool TestElem::operator() (ElemDef e1,ElemDef e2)
 		{
-			return testElem( e1, e2);
+			return testElem( m_e, e2);
 		}
 
 		bool TestElem::testElem(ElemDef e1,ElemDef e2)
