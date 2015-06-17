@@ -151,3 +151,22 @@ TEST(new_write_read, HumanBodyModel_test)
 	EXPECT_EQ(SizeFEJoint, hbm2.fem().getNbJoints());
 	EXPECT_EQ(SizeFrame, hbm2.fem().getNbFrames());
 }
+
+TEST(getEntytiEnvelop, HumanBodyModel_test) {
+	HumanBodyModel hbm;
+	hbm.read("data/model_01.xml");
+	Entity const& entity = hbm.metadata().entity("Entity_4_Auto");
+
+	std::vector<ElemDef> v3d, v2d;
+	for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
+		SId sid = hbm.fem().getGroupElements3D(*it).get();
+		for(auto it=sid.begin(); it!=sid.end(); ++it) {
+			v3d.push_back( hbm.fem().getElement3D(*it).get());	
+		}
+	}
+	v2d = Element3D::extractElement2DfromElement3Ddefinition( v3d);
+	std::vector<ElemDef> env2d;
+	entity.getEntityEnvelop( env2d, hbm.fem());
+	EXPECT_EQ( 9, v2d.size());
+	EXPECT_EQ( 13, env2d.size());
+}
