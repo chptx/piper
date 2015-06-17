@@ -79,7 +79,10 @@ def createScene(rootNode):
             lmNode.createObject("PiperMeshLoader", name="loader", landmarkName=lmName, triangulate=False)
             lmNode.createObject('MechanicalObject', template='Vec3f', name='landMarkPos', showObject='true' , position="@loader.position", showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
             i=i+1
-
-
+        
+        legendNode = rootNode.createChild("legend")
+        legendNode.createObject('ColorMap', name="ColorMap1", paletteSize="256", colorScheme="Red", showLegend="0")
+        legendNode.createObject('ColorMap', name="ColorMap2", paletteSize="256", colorScheme="Green", showLegend="0")
+        legendNode.createObject('ColorMap', name="ColorMap3", paletteSize="256", colorScheme="BlueInv", showLegend="0")   
 
     return rootNode

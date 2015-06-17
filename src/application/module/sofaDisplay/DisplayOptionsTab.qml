@@ -58,6 +58,7 @@ ScrollView {
                             {
                                 mySofaDisplay.setQualityActivated(sofaScene,checked)
                                 mySofaDisplay.setElementDisplayActivated(sofaScene,!checked)
+                                mySofaDisplay.setItemProperty(sofaScene,"legend","activated",checked)
                                 if(checked)
                                     mySofaDisplay.stepIfNeeded(sofaScene,"quality")
 
