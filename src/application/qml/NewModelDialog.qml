@@ -7,8 +7,9 @@ Dialog {
     standardButtons: StandardButton.Ok | StandardButton.Cancel
     visible: false
 
-    property url parserRulesFilePath
     property url modelFilePath
+    property url formatRulesFilePath
+    property url modelRulesFilePath
 
     GridLayout {
         anchors.left: parent.left
