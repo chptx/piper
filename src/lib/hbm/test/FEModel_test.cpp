@@ -232,7 +232,7 @@ protected:
 		if ((TestWithParam<const char*>::GetParam()=="LSDyna_separator") | (TestWithParam<const char*>::GetParam()=="LSDyna_fixed")) {
 			EXPECT_EQ(6, femodel.getNbParameters());
 				EXPECT_EQ(0, femodel.getParameters().listId()[0]);
-				EXPECT_EQ(6, femodel.getNbParameters());
+				EXPECT_EQ(7, femodel.getNbParameters());
 			std::vector<double> values=femodel.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)))->get("Density");
 			EXPECT_EQ(1.1e-006, values[0] );
 				std::vector<double> valuesThick=femodel.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*ELEMENT_SHELL_THICKNESS",7000410)))->get("Thickness");
