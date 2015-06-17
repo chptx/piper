@@ -183,16 +183,18 @@ namespace piper {
 			// 
 			if (vface.size()>0) {
 				sort(vface.begin(), vface.end(), CompElem());
-				//vector<ElemDef>::iterator it=unique (vface.begin(), vface.end(), classcompelem::testElem);
-				//vface.resize( std::distance(vface.begin(),it) ); 
+				map< ElemDef, unsigned int, CompElem> elemocurence;
+				for (vector<ElemDef>::iterator it=vface.begin(); it<vface.end(); ++it) {
+					if (elemocurence.find( *it) == elemocurence.end())
+						elemocurence[ *it] = 1;
+					else
+						elemocurence[ *it]++;
+				}
+				// keep only face that appear once
 				vector<ElemDef> freeface;
-				for (vector<ElemDef>::iterator it=vface.begin(); it<vface.end()-1; ++it) {
-					if  ( !TestElem::testElem(*it , *(it+1)) ) {
-						freeface.push_back(*it);
-					}
-					else {
-						it++;
-					}
+				for (map< ElemDef, unsigned int, CompElem>::const_iterator it=elemocurence.begin(); it!=elemocurence.end(); ++it) {
+					if (it->second == 1)
+						freeface.push_back( it->first);
 				}
 				return freeface;
 			}
