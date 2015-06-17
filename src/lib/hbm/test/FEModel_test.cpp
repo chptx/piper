@@ -21,7 +21,7 @@ protected:
 
 		if (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0) {
 			modelfile="data/model_01.dyn";
-			rulefile = "data/Formatrules_LSDyna_Fixed.xml";
+			rulefile = "../../../../share/Formatrules_LSDyna_Fixed.xml";
 			modeldescrfile = "data/model_01_description_LSDyna.xml";
 			//Node
 			kwnode = "*NODE";
@@ -47,7 +47,7 @@ protected:
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) {
 			modelfile="data/model_01_separator.dyn";
-			rulefile = "data/Formatrules_LSDyna_Separator.xml";
+			rulefile = "../../../../share/Formatrules_LSDyna_Separator.xml";
 			modeldescrfile = "data/model_01_description_LSDyna.xml";
 			//Node
 			kwnode = "*NODE";
@@ -73,7 +73,7 @@ protected:
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 			modelfile="data/model_01.pc";
-			rulefile = "data/Formatrules_PamCrash.xml";
+			rulefile = "../../../../share/Formatrules_PamCrash.xml";
 			modeldescrfile = "data/model_01_description_PamCrash.xml";
 			//Node
 			kwnode = "NODE";
@@ -230,7 +230,6 @@ protected:
 		EXPECT_TRUE( FEModelParameter::checkMapSize());
 		EXPECT_EQ(femodel.getNbParameters(), FEModelParameter::getMapSize());
 		if ((TestWithParam<const char*>::GetParam()=="LSDyna_separator") | (TestWithParam<const char*>::GetParam()=="LSDyna_fixed")) {
-			EXPECT_EQ(6, femodel.getNbParameters());
 				EXPECT_EQ(0, femodel.getParameters().listId()[0]);
 				EXPECT_EQ(7, femodel.getNbParameters());
 			std::vector<double> values=femodel.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)))->get("Density");

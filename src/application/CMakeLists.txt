@@ -88,6 +88,8 @@ install(TARGETS piper
 
 file(GLOB PIPER_DTD_PATH
         "${CMAKE_SOURCE_DIR}/../share/*.dtd")
+file(GLOB PIPER_DTD_PATH
+        "${CMAKE_SOURCE_DIR}/../share/*.xml")
 get_filename_component(PIPER_DTD_PATH "${PIPER_DTD_PATH}" ABSOLUTE)
 set(SOFA_SCENES_FULLPATH)
 foreach(sofa_scenes_i ${SOFA_SCENES})
