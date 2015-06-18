@@ -65,7 +65,7 @@ namespace piper {
 				if (element!=nullptr) {
 					element=element->FirstChildElement();
 					while(element!=nullptr) {
-						cout << element->Name() << endl;
+						//cout << element->Name() << endl;
 						TermDescription* newterm = this->facTermDescription.Create( element->Name());
 						if (newterm==nullptr) {
 							cerr << "[FAILED] Definition of description: " << endl;

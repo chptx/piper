@@ -10,7 +10,7 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 
 <!ELEMENT model_rules (#PCDATA)>
 <!ELEMENT format_rules (#PCDATA)>
-<!ATTLIST format_rules format (undefined) #IMPLIED>
+<!ATTLIST format_rules format CDATA #REQUIRED>
 
 <!ELEMENT entity (name,groupNode?,groupElement1D?,groupElement2D?,groupElement3D?,groupGroup?)>
 <!ELEMENT groupNode (#PCDATA)>

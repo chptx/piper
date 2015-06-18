@@ -41,7 +41,7 @@ namespace piper {
 			bool formatInformation::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
 				m_format=element->Attribute("format");
 				Term::parseXml( element, p);
-				Term::eval( p);
+				eval( p);
 				return false;
 			}
 
