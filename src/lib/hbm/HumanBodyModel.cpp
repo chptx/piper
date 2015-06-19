@@ -32,16 +32,37 @@ bool HumanBodyModel::empty()
 void HumanBodyModel::setSource(std::string const& rulesFile, std::string const& sourceModelFile)
 {
     clear();
-    m_metadata.setSource(rulesFile, sourceModelFile);
-    m_fem.parseMesh( m_metadata);
+    try { 
+		m_metadata.setSource(rulesFile, sourceModelFile);
+		m_fem.parseMesh( m_metadata);
+	}
+	catch(std::exception e) {
+		clear();
+		std::stringstream str;
+		str << "[FAILED] when  creating the model " << std::endl;
+		str << e.what() << std::endl;
+		std::cerr << str.str() << std::endl;
+		return ;
+	}
+
 }
 
 void HumanBodyModel::read(std::string const& file)
 {
     clear();
-    m_metadata.read(file);
-    m_fem.readModel(m_metadata.meshPath());
-	m_fem.readModelMetadata( file);
+    try { 
+		m_metadata.read(file);
+		m_fem.readModel(m_metadata.meshPath());
+		m_fem.readModelMetadata( file);
+	}
+	catch(std::exception e) {
+		clear();
+		std::stringstream str;
+		str << "[FAILED] when  loading " << file.c_str() << std::endl;
+		str << e.what() << std::endl;
+		std::cerr << str.str() << std::endl;
+		return ;
+	}
 }
 
 void HumanBodyModel::write(std::string const& file)
