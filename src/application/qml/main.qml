@@ -374,13 +374,10 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             action: sofaSmoothingAction
                         }
-                        RowLayout {
-                            enabled:false
-						    Button {
-							    id: sofaPositioningButton
-                                Layout.fillWidth: true
-                                action: sofaPositioningAction
-                            }
+						Button {
+							id: sofaPositioningButton
+                            Layout.fillWidth: true
+                            action: sofaPositioningAction
                         }
 					Button {
 							id: scalingparameterButton
