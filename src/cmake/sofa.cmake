@@ -78,7 +78,7 @@ set(SOFA_PLUGINS
 )
 
 # to reduce memory consumption Sofa is compiled using USE_FLOAT
-add_definitions(-DSOFA_FLOAT)
+#add_definitions(-DSOFA_FLOAT)
 
 #
 # rename SOFA_LIBRARIES with version number and build suffix and debug version (windows only ?)
