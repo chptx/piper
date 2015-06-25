@@ -89,7 +89,7 @@ public:
     bool hasInteractionControlPoint( Id id);
     bool addInteractionControlPoint(InteractionControlPoint& ctrlPt);
 
-    EntityCont const& entities() {return m_entities;}
+    EntityCont const& entities() const {return m_entities;}
     Entity const& entity( const std::string& entityname) const;
 	bool hasEntity( const std::string& entityname) const;
     bool addEntity(Entity const& entity);
