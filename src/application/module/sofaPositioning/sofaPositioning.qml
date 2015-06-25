@@ -37,7 +37,7 @@ Item {
                     fixedBonesListModel.clear();
                     for (var i=0; i<boneIds.length; i++)
                         fixedBonesListModel.append({"id":boneIds[i]});
-
+                    fixedBonesTableView.resizeColumnsToContents();
 //                    sofaScene.play = true
                 }
             }
