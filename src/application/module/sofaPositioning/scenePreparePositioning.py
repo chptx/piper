@@ -18,10 +18,20 @@ SofaPython.Tools.meshLoader = SofaPiper.tools.meshLoader
 Anatomy.Tools.getFirstVertex = SofaPiper.tools.getFirstVertex
 SofaPython.mass.RigidMassInfo.setFromMesh = SofaPiper.tools.RigidMassInfo_setFromMesh
 
-#del createScene
 
 def createSceneAndController(rootNode):
     piper.common.logInfo("Prepare positioning")
+    
+    # hbmModel = piper.common.Context.instance().model()
+    # print "entities:", hbmModel.metadata().entities().keys()
+    # print "*** BUG ***"
+    # CHECK = hbmModel.metadata().entities()["Left_femur"]
+    # print "CHECK Left_hip_joint", "Left_hip_joint" in hbmModel.metadata().joints(), CHECK.name(), CHECK.getEntity1()
+    # print "*** OK ***"
+    # CHECK = hbmModel.metadata().entity("Left_femur")
+    # print "CHECK Left_femur", "Left_femur" in hbmModel.metadata().entities(), CHECK.name(), len(CHECK.groupElement2D)
+    # CHECK.printInfo()
+
     model = piper.common.Context.instance().model()
     
     SofaPython.units.local_length = SofaPython.units.length_mm
