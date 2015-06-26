@@ -56,7 +56,6 @@ CollapsibleGroupBox {
     }
     
     function onJointControllerTargetChanged(jointName, index, value) {
-        console.log("onJointControllerTargetChanged: "+jointName+" "+index+" "+value)
         sofaScene.pythonInteractor.call("JointControllersQmlInteractor", "setJointTarget", jointName, index, value)
     }
     
@@ -92,9 +91,7 @@ CollapsibleGroupBox {
                     var controllerCreated = sofaScene.pythonInteractor.call("JointControllersQmlInteractor", "addJointController", jointName)
                     if (controllerCreated) {
                         var mask = sofaScene.pythonInteractor.call("JointControllersQmlInteractor", "getJointMask", jointName)
-//                        console.log("mask: "+mask)
                         var currentPosition = sofaScene.pythonInteractor.call("JointControllersQmlInteractor", "getJointCurrentPosition", jointName)
-//                        console.log("currentPosition: "+currentPosition)
                         Qt.createQmlObject(jointControllerWidget(jointName, mask, currentPosition), jointsControllerParent, jointName+"ControllerWidget")
                         jointsListModel.remove(jointsCombo.currentIndex)
                         jointsCombo.currentIndex=-1

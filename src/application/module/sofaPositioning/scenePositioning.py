@@ -137,11 +137,8 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
     def setJointTarget(self, jointName, index, value):
         global jointsController
         targetOrig=jointsController[jointName].mapping.targets
-        print "python"
         target=list()
         for t in targetOrig:
             target+=t
-        print value, target
         target[index]=value
-        print "target:",target
         jointsController[jointName].setTarget(target)
