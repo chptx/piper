@@ -44,7 +44,7 @@ CollapsibleGroupBox {
                     widget+='    stepSize: 5.\n'
                     widget+='    decimals: 1\n'
                     widget+='    value:'+Math.round(currentPosition[i]*180/Math.PI)+'\n'
-                    widget+='    onEditingFinished:onJointControllerTargetChanged("'+jointName+'",'+k+',value*Math.PI/180)\n';
+                    widget+='    onValueChanged:onJointControllerTargetChanged("'+jointName+'",'+k+',value*Math.PI/180)\n';
                     widget+='}\n';
                 }
                 k++;
