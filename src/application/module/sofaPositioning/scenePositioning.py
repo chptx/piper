@@ -70,7 +70,7 @@ def createScene(rootNode):
     Flexible.API.insertLinearMapping(modelNode,
         dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
         position=allNodesMO, labelImage=scene.labelImage, labels=scene.skinLabels )
-    modelNode.createObject("PiperExporter", template="Vec3d", name="exporter", guiEventName="exportFullModel", positions="@allNodes.position", positionsId="@loader.positionId")
+    modelNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportFullModel", positions="@allNodes.position", positionsId="@loader.positionId")
 
     # export entities nodes
     for solid in model.solids.values():
@@ -88,7 +88,7 @@ def createScene(rootNode):
             Flexible.API.insertLinearMapping(boneNode,
                 dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
                 position=allNodesMO, labelImage=scene.labelImage, labels=scene.skinLabels )
-        boneNode.createObject("PiperExporter", template="Vec3d", name="exporter", guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
+        boneNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
 
     return rootNode
 
