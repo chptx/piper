@@ -54,7 +54,7 @@ ScrollView {
                             maximumValue: 999
                             stepSize: 1
                             value: 0
-                            onEditingFinished:{
+                            onValueChanged: {
                                 updateSofa()    
                             }
                         }
@@ -65,7 +65,7 @@ ScrollView {
                             maximumValue: 999
                             stepSize: 1
                             value: -1
-                            onEditingFinished:{
+                            onValueChanged: {
                                 updateSofa()  
                             }
                         }
@@ -76,7 +76,7 @@ ScrollView {
                             maximumValue: 999
                             stepSize: 1
                             value: 0
-                            onEditingFinished:{
+                            onValueChanged: {
                                 updateSofa()  
                             }
                         }
@@ -92,7 +92,7 @@ ScrollView {
                             maximumValue: 999
                             stepSize: 1
                             value: 0
-                            onEditingFinished:{
+                            onValueChanged:{
                                 updateSofa()  
                             }
                         }
@@ -103,7 +103,7 @@ ScrollView {
                             maximumValue: 999
                             stepSize: 1
                             value: -50
-                            onEditingFinished:{
+                            onValueChanged:{
                                 updateSofa()  
                             }
                         }
@@ -114,7 +114,7 @@ ScrollView {
                             maximumValue: 999
                             stepSize: 1
                             value: 0
-                            onEditingFinished:{
+                            onValueChanged:{
                                 updateSofa()  
                             }
                         }
