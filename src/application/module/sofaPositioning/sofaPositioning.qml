@@ -26,7 +26,6 @@ Item {
     Connections {
         target: sofaScene
         onStatusChanged: {
-//            return;
             if (sofaScene.status === Scene.Ready) {
                 if (sofaPositioning.scenePreparation) {
                     sofaPositioning.scenePreparation = false;
