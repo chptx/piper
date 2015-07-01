@@ -61,6 +61,7 @@ if(UNIX)
 #    ENDIF("${isSystemDir}" STREQUAL "-1")
 
 endif(UNIX)
+
 #activate parallel build by default for all projects for MSVC
 IF(MSVC)
    SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP") 
@@ -154,8 +155,15 @@ if(DOXYGEN_FOUND)
             COMMAND make pdf
             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/userManual/latex
             COMMENT "Generating user manual pdf with LaTeX")
+        install(FILES ${CMAKE_BINARY_DIR}/userManual/latex/refman.pdf DESTINATION share/doc/piper)
     endif(UNIX)
-        
+
+    if(UNIX)
+        install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION share/doc/piper)
+    elseif(WIN32)
+        install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION doc) #TODO set the standard windows doc folder
+    endif(UNIX)
+
 # upload targets (usefull en jenkins slaves)
     add_custom_target(doc-upload-gforge
         COMMAND rsync -rl --delete ${CMAKE_CURRENT_BINARY_DIR}/doc/html/ piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc
