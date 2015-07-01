@@ -177,7 +177,10 @@ CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/setenv.bat.in ${CMAKE_BINARY_DIR}/setenv.bat 
 ENDIF(MSVC_IDE)
 endif()
 
-OPTION(PIPER_BUNDLEINSTALL "Use bundle install to resolve dll dependencies when installing PiperAPP" ON)
+# dependencies installation
+
+if(WIN32)
+    OPTION(PIPER_BUNDLEINSTALL "Use bundle install to resolve dll dependencies when installing PiperAPP" ON)
 
 #copying required external dlls as side-by-side for the application in the install package
 IF(WIN32 AND PIPER_BUNDLEINSTALL)
@@ -218,3 +221,6 @@ IF(WIN32 AND PIPER_BUNDLEINSTALL)
         fixup_bundle(\"${APPS}\" \"\${INSTALLED_PLUGINGS}\" \"${DIRS}\")
         " COMPONENT Runtime)
 ENDIF(WIN32 AND PIPER_BUNDLEINSTALL)
+elseif(UNIX)
+    include(${CMAKE_SOURCE_DIR}/cmake/installUnix.cmake)
+endif(WIN32)
