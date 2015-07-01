@@ -3,7 +3,7 @@ project(piper-app)
 find_package(Qt5 COMPONENTS Core Widgets Qml Quick Concurrent REQUIRED)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Boost COMPONENTS system filesystem REQUIRED)
+find_package(Boost COMPONENTS system filesystem thread REQUIRED) # thread added since it is necessary at install time
 include_directories(${Boost_INCLUDE_DIRS})
 link_directories(${Boost_LIBRARY_DIRS}) # should not be required ${Boost_LIBRARY_DIR}, according to the doc
 
@@ -66,7 +66,6 @@ endif(UNIX)
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
 target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick ${SOFA_LIBRARIES} hbm pipercommon KrigingDeformation)
-
 
 if(${SOFA_USE_EXTERNAL})
     add_dependencies(piper sofa-update)
