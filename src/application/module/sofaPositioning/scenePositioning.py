@@ -49,6 +49,8 @@ def createScene(rootNode):
     scene.param.showAffine=False
     scene.param.GPType = "332"
 
+    scene.material.data["fat"]["youngModulus"]=50e3
+
     scene.createScene()
 
     rootNode.createObject('PythonScriptController', name="fixedBonesInteractor", filename=__file__, classname="FixedBoneQmlInteractor")
