@@ -65,7 +65,7 @@ def createScene(rootNode):
     allNodes = scene.nodes["dof"].createChild("allNodes")
     # export all nodes mapped on flesh
     modelNode = allNodes.createChild("model_allNodes")
-    modelNode.createObject("PiperMeshLoader", name="loader", loadModel=True)
+    modelNode.createObject("PiperMeshLoader", name="loader", loadAllNodes=True)
     allNodesMO = modelNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
     Flexible.API.insertLinearMapping(modelNode,
         dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
