@@ -1,23 +1,55 @@
 All content must not be redistributed outside PIPER consortium
 
----------------------------------------
-- Version:
----------------------------------------
-PIPER_v0-1: first version
-PIPER_v0-1-1: fix parsing rules for CHILD_LBMC_6YO mode
+Windows x86-64
+==============
 
----------------------------------------
-- Launch PIPER v0.1 (windows x86 - 64):
----------------------------------------
+Requirements
+------------
+
+* windows 7
+
+Installation / Run the application
+----------------------------------
+
 execute script 01-Piper_v0-1/runpiper.bat
 
-- User manual of PIPER v0.1 application:
-pdf version: UserManual_Piper_V0-1.pdf
-html version: UserManual_Piper_V0-1_HTML_version.bat
+Documentation
+-------------
 
-----------------------------------------------------------
-- 02-kriging: Input Data files for kriging module
-----------------------------------------------------------
+* pdf version: UserManual_Piper.pdf
+* html version: UserManual_Piper_HTML_version.bat
+
+
+Linux x86-64
+============
+
+Requirements
+------------
+
+* GLIBC 2.19 or more recent
+* python 2.7
+* libxml2-utils
+
+Installation / Run the application
+----------------------------------
+
+- make Piper-x-y-z-Linux.sh executable if not
+ $ chmod a+x Piper-x-y-z-Linux.sh
+- run the installer and follow instructions
+ $ ./Piper-x-y-z-Linux.sh
+- launch the application
+ $ /path/to/install/bin/piper
+
+Documentation
+-------------
+
+* pdf version: share/doc/piper/refman.pdf
+* html version: share/doc/piper/html/index.html
+
+
+kriging: Input Data files for kriging module
+============================================
+
 1: control points to scale the GHBMC model 50th to 5th:
 	- source control points: CTRLPT-SRC_GHBMC_M50.txt
 	- target control points: CTRLPT-TARGET_GHBMC_F05.txt
@@ -26,9 +58,10 @@ html version: UserManual_Piper_V0-1_HTML_version.bat
 	- source control points: CTRLPT-SRC_LBMC_6YO_Ref_Model_v1_casper-72m
 	- target control points: CTRLPT-TARGET_LBMC_6YO_Ref_Model_v1_casper-18m
 
-----------------------------------------------------------
-02-Models & Parser files 
-----------------------------------------------------------
+
+Models & Parser files 
+=====================
+
 1: CHILD_LBMC_3YO: Child model (3 years old) in LS-Dyna version and associted parser file (LBMC_3YO_Parsingrules_LSDyna.xml).
 		   Entities and joints are already defined for this model. 
 
