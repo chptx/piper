@@ -80,6 +80,9 @@ ScrollView {
                             stepSize: 0.1
                             onEditingFinished:{
                             }
+onValueChanged:{
+updateRanges()
+               }
                         }
                         SpinBox { id: range1Ubx; 
                             decimals: 2
@@ -90,6 +93,10 @@ ScrollView {
                             onEditingFinished:{
                             range2Lbx.value = value
                             }
+onValueChanged:{
+                                                                  range2Lbx.value = value
+updateRanges()
+               }
                         }
                         Label{ text:"[ "}
                         ComboBox {
@@ -102,6 +109,7 @@ ScrollView {
                                 updateColor()
                                 updateRanges()
                             }
+
                         }
                         Label{ text:"Alpha:"}
                         SpinBox { id: alpha1bx; 
@@ -109,7 +117,10 @@ ScrollView {
                             minimumValue: 0
                             maximumValue: 1
                             stepSize: 0.1
-                            value: 1
+value: 1
+       onValueChanged:{
+updateAlpha()
+               }
                         }
                         CheckBox {id: range1LegendChkbx; text: "Show Legend"; checked: false; 
                             onClicked:
@@ -145,7 +156,6 @@ ScrollView {
                             stepSize: 0.1
                             value: 0.2
                             enabled: false
-
                         }
                         SpinBox { id: range2Ubx; 
                             decimals: 2
@@ -153,7 +163,8 @@ ScrollView {
                             stepSize: 0.1
                             value: 0.5
 
-                            enabled: false
+enabled: false
+
                         }
                         Label{ text:"] "}
                         ComboBox {
@@ -173,7 +184,10 @@ ScrollView {
                             minimumValue: 0
                             maximumValue: 1
                             stepSize: 0.1
-                            value: 1
+value: 1
+       onValueChanged : {
+                        updateAlpha()
+                                      }
                         }
                         CheckBox {id: range2LegendChkbx; text: "Show Legend"; checked: false; 
                             onClicked:
@@ -195,6 +209,7 @@ ScrollView {
                                 mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayQuality/dataDisplayTopo","displayRange3",checked)
                                 sofaScene.step()
                                 mySofaDisplay.setStepNeeded(sofaScene);
+
                             } 
                         }
                         Label{ text:" ]"}
@@ -207,6 +222,10 @@ ScrollView {
                             onEditingFinished:{
                                 range2Ubx.value = value;
                             }
+onValueChanged : {
+                                      range2Ubx.value = value;
+                        updateRanges()
+                                      }
                         }
                         SpinBox { id: range3Ubx; 
                             decimals: 2
@@ -215,6 +234,10 @@ ScrollView {
                             value: 1
                             onEditingFinished:{
                             }
+                                      onValueChanged : {
+                                      
+                        updateRanges()
+                                      }
                         }
                         Label{ text:"] "}
                         ComboBox {
@@ -234,7 +257,11 @@ ScrollView {
                             minimumValue: 0
                             maximumValue: 1
                             stepSize: 0.1
-                            value: 1
+value: 1
+       onValueChanged : {
+
+                        updateAlpha()
+                                      }
                         }
                         CheckBox {id: range3LegendChkbx; text: "Show Legend"; checked: false; 
                             onClicked:

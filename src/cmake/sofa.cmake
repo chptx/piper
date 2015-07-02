@@ -16,6 +16,9 @@ set(SOFA_USE_EXTERNAL False CACHE BOOL "Use the specified Sofa install (yes/no)"
 
 set(SOFA_VERSION_NUM "1_0" CACHE VERSION "sofa version number")
 
+set(SOFA_USE_FLOAT False CACHE BOOL "set this if sofa was compiled with SOFA_USE_FLOAT option")
+set(SOFA_USE_DOUBLE False CACHE BOOL "set this if sofa was compiled with SOFA_USE_DOUBLE option")
+
 set(SOFA_BUILD_SUFFIX "" CACHE STRING "sofa build suffix (d=debug, rd=ReleaseWithDebugInfo, default=Relase/minSizeRelease)")
 if(NOT SOFA_BUILD_SUFFIX STREQUAL "d" AND NOT SOFA_BUILD_SUFFIX STREQUAL "rd"  AND NOT SOFA_BUILD_SUFFIX STREQUAL "")
 	set(SOFA_BUILD_SUFFIX "")
@@ -78,7 +81,11 @@ set(SOFA_PLUGINS
 )
 
 # to reduce memory consumption Sofa is compiled using USE_FLOAT
+if(SOFA_USE_DOUBLE)
+add_definitions(-DSOFA_DOUBLE)
+elseif(SOFA_USE_FLOAT)
 add_definitions(-DSOFA_FLOAT)
+endif()
 
 #
 # rename SOFA_LIBRARIES with version number and build suffix and debug version (windows only ?)
