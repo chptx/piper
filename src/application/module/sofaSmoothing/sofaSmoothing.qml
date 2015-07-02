@@ -16,6 +16,10 @@ Item {
             sofaScene.source = "file:sceneSmoothing.py";
         visible = true;
     }
+    Component.onDestruction: {
+        sofaScene.source = "";
+    }
+
     RowLayout {
         anchors.fill: parent
         spacing: 0

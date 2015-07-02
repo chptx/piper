@@ -22,6 +22,9 @@ Item {
             sofaScene.source = sceneFile;
         visible = true;
     }
+    Component.onDestruction: {
+        sofaScene.source = "";
+    }
 
     Connections {
         target: sofaScene

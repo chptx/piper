@@ -33,6 +33,9 @@ Item {
         context.modelChanged.connect(resetSofa)
 
 	}
+    Component.onDestruction: {
+        sofaScene.source = "";
+    }
 
 	SplitView {
 		id: splitViewDisplayTools
