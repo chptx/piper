@@ -61,7 +61,7 @@ def insertBiFromSolid(parentNode, solid, entitiesProp, voxelSize, density, young
         inside value != surface value        @todo: add different youngModulus in surface layer
         all meshes in voidMeshes are painted black
      """
-    bi = BranchingImage.API.Image(parentNode, solid.name)
+    bi = BranchingImage.API.Image(parentNode, solid.name, imageType="ImageUC")
 
     # add prop
     prop = entitiesProp.addEntity(solid.name, density=density, youngModulus=youngModulus)

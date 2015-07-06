@@ -23,7 +23,7 @@ class Image(SofaImage.API.Image):
         return bi
 
     @staticmethod
-    def createTransferFunction(parentNode, name, inputImage, param, resultTemplateTypeSuffix="D"):
+    def createTransferFunction(parentNode, name, inputImage, param, resultTemplateTypeSuffix="R"):
         """ create a TransferFunction component, returns the corresponding BranchingImage.API.Image
         """
         inputImagePath = SofaPython.Tools.getObjectPath(inputImage.branchingImage)

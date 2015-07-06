@@ -15,7 +15,8 @@ class Model(SofaPython.sml.Model):
         self.name="piper"
         hbmModel = piper.common.Context.instance().model()
         # create solids from piper entities
-        for entity in hbmModel.metadata().entities().values():
+        for entityName in hbmModel.metadata().entities().keys():
+            entity = hbmModel.metadata().entity(entityName)
             print "Entity:", entity.name()
             # sml.Mesh
             mesh = SofaPython.sml.Model.Mesh()
