@@ -22,6 +22,7 @@ class PIPERCOMMON_EXPORT XMLValidationProcess : public QProcess
 {
 public:
     XMLValidationProcess(QString const& file, QString const& fileDTD="piper.dtd");
+    /// @return the name of the validation program, in case one day we want to choose it from the application
     QString validationProgram() const {return "xmllint";}
     bool canBeStarted();
     bool isValid();
