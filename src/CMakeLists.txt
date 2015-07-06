@@ -8,7 +8,7 @@ project(Piper)
 
 # versioning
 set(Piper_VERSION_MAJOR 0)
-set(Piper_VERSION_MINOR 3)
+set(Piper_VERSION_MINOR 4)
 configure_file (
     ${PROJECT_SOURCE_DIR}/version.h.in
     ${PROJECT_BINARY_DIR}/version.h
