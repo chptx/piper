@@ -28,7 +28,6 @@ Requirements
 
 * GLIBC 2.19 or more recent
 * python 2.7
-* libxml2-utils
 
 Installation / Run the application
 ----------------------------------

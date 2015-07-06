@@ -11,6 +11,14 @@ set(PIPER_INSTALL_SYSTEM_DEPENDENCIES true)
 # add necessary install commands
 #
 
+# install xmllint
+find_package(LibXml2)
+message(STATUS "Found xmllint: ${LIBXML2_XMLLINT_EXECUTABLE}")
+file(GLOB LIBXML2_LIBRARIES_FILES ${LIBXML2_LIBRARIES}*) # only a single lib
+install(FILES ${LIBXML2_LIBRARIES_FILES} DESTINATION lib)
+install(PROGRAMS ${LIBXML2_XMLLINT_EXECUTABLE} DESTINATION bin)
+# but xmllint depends on libreadline which depends on...
+
 # install QT along with the piper application
 # libs
 foreach(qt_lib_i ${PIPER_QT_LIBS})
