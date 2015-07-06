@@ -1,13 +1,17 @@
 #include "XMLValidationProcess.h"
 
 #include <QCoreApplication>
+#include <QFileInfo>
 #include <QDebug>
 
 namespace piper {
 
 XMLValidationProcess::XMLValidationProcess(QString const& file, QString const& fileDTD)
 {
-    setProgram(validationProgram());
+    if (QFileInfo(QCoreApplication::applicationDirPath() + "/" +validationProgram()).exists())
+        setProgram(QCoreApplication::applicationDirPath() + "/" +validationProgram());
+    else
+        setProgram(validationProgram());
     QStringList args;
     args << "--noout";
     args << "--dtdvalid" << QCoreApplication::applicationDirPath() + "/" + fileDTD;

@@ -15,7 +15,7 @@ namespace piper {
 
 /**
  * @brief The XMLValidationProcess class configure a QProcess ready to check a piper model
- *
+ * The validation program aside the piper application is used if found, else the one in the PATH is used.
  * @author Thomas Lemaire @date 2015
  */
 class PIPERCOMMON_EXPORT XMLValidationProcess : public QProcess
