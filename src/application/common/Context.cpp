@@ -149,14 +149,18 @@ void Context::openModel(std::string const& modelFile)
 
 void Context::saveModel(std::string const& modelFile)
 {
-    m_modelFile=QUrl::fromLocalFile(QString::fromStdString(modelFile));
+    std::string _modelFile(modelFile);
+    if (QFileInfo(QString::fromStdString(_modelFile)).suffix() != "xml")
+        _modelFile += ".xml";
+
+    m_modelFile=QUrl::fromLocalFile(QString::fromStdString(_modelFile));
     modelFileChanged();
     Context::log() << START << "Save model: " << m_modelFile.path() << lendl;
     // TODO: save the model does not change the model, this we do emit modelChanged
     if (BatchEngine::instance().isBatchMode())
-        model().write(modelFile);
+        model().write(_modelFile);
     else
-        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::write, modelFile ) );
+        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::write, _modelFile ) );
 }
 
 sofa::simulation::Simulation* Context::sofaSimulation()
