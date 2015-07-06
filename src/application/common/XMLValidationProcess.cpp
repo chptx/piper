@@ -5,16 +5,6 @@
 
 namespace piper {
 
-XMLValidationProcess::XMLValidationProcess(QString const& file)
-{
-    setProgram(validationProgram());
-    QStringList args;
-    args << "--noout";
-    args << "--dtdvalid" << QCoreApplication::applicationDirPath() + "/piper.dtd";
-    args << file;
-    setArguments(args);
-}
-
 XMLValidationProcess::XMLValidationProcess(QString const& file, QString const& fileDTD)
 {
     setProgram(validationProgram());
