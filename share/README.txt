@@ -46,6 +46,12 @@ Documentation
 * pdf version: share/doc/piper/refman.pdf
 * html version: share/doc/piper/html/index.html
 
+Change log
+==========
+
+See file changelog.md
+
+
 Test Data (piper_test_data.zip)
 ===============================
 
