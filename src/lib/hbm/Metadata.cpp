@@ -60,8 +60,6 @@ Metadata::Metadata() {}
 
 void Metadata::clear()
 {
-    m_versionMajor = PIPER_VERSION_MAJOR;
-    m_versionMinor = PIPER_VERSION_MINOR;
     m_modelPath.clear();
     m_source.clear();
     m_mesh.clear();
@@ -234,8 +232,11 @@ void Metadata::read(std::string file)
     std::string version = model.FirstChildElement("piper")->Attribute("version");
     std::vector<std::string> tokens;
     boost::split(tokens, version, boost::is_any_of("."));
-    std::istringstream(tokens[0]) >> m_versionMajor;
-    std::istringstream(tokens[1]) >> m_versionMinor;
+
+    // to be used internally, in parseXml() methods, if necessary
+    unsigned int fileVersionMajor, fileVersionMinor;
+    std::istringstream(tokens[0]) >> fileVersionMajor;
+    std::istringstream(tokens[1]) >> fileVersionMinor;
 
     updateModelPath(file);
 
@@ -335,7 +336,7 @@ void Metadata::write(const std::string &file)
 
     tinyxml2::XMLElement* xmlPiper = model.NewElement("piper");
     std::ostringstream version;
-    version << m_versionMajor << "." << m_versionMinor;
+    version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR;
     xmlPiper->SetAttribute("version", version.str().c_str());
     model.InsertEndChild(xmlPiper);
 
