@@ -31,7 +31,6 @@ set(HEADER_FILES
     xmlTools.h
 	ParserRules.h
 	ParserRules.inl
-	MathHelper.h
 	Frame.h
 	FEJoint.h
 	IdGenerator.h
@@ -56,7 +55,6 @@ set(SOURCE_FILES
 	ModelReader.cpp
     xmlTools.cpp
 	ParserRules.cpp
-	MathHelper.cpp
 	Frame.cpp
 	FEJoint.cpp
 	FEModelParameter.cpp

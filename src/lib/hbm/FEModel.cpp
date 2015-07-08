@@ -4,7 +4,6 @@
 #include "ModelWriter.h"
 #include "ModelReader.h"
 #include "Metadata.h"
-#include "MathHelper.h"
 #include "ParserRules.h"
 #include "types.h"
 
