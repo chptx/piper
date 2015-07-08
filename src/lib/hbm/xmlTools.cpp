@@ -108,7 +108,7 @@ void serializePoint3d(tinyxml2::XMLElement* element, std::vector<Coord> const& p
     std::stringstream ids;
     int count=1;
     ids<<std::setprecision(std::numeric_limits<double>::digits10 + 1); //TODO : template double / float ?
-    for (std::vector<Coord>::const_iterator it=point3dCont.begin(); it!=point3dCont.end(); ++it, ++count)
+    for (std::vector<Coord>::const_iterator it=point3dCont.begin(); it!=point3dCont.end(); ++it, ++count) {
         ids << *it << " ";
     if(count%NB_MAX_ELEMENT_PER_LINE==0)
             ids<<"\n";
