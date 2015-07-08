@@ -4,7 +4,7 @@
 #include <boost/algorithm/string.hpp>
 
 #include "FEModel.h"
-#include "NodeCoord.h"
+
 
 namespace piper {
 	namespace hbm {
@@ -457,11 +457,11 @@ namespace piper {
 						fr->setFirstDirection( idpiperadd);
 						fr->setFirstDirection( AxisName::X);
 						//
-						Nodecoord ndfirst = femodel->get<Node>( idpiperadd)->get();
+						Coord ndfirst = femodel->get<Node>( idpiperadd)->get();
 						Id idnewnode =  Node::getIdfromIdFormat( IdFormat("NodeAdded",femodel->getNodes().getMaxId()+1));
-						double x=ndfirst.getX() + 2;
-						double y=ndfirst.getY() + 5;
-						double z=ndfirst.getZ() + 3;
+						double x=ndfirst[0] + 2;
+						double y=ndfirst[1] + 5;
+						double z=ndfirst[2] + 3;
 						Node* newnode = new Node( idnewnode, x,y,z);
 						femodel->set<Node>( newnode);
 						fr->setSecondDirection( idnewnode);

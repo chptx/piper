@@ -2,6 +2,7 @@
 
 #include <math.h>
 
+#include "types.h"
 
 namespace piper {
 	namespace hbm {
@@ -186,10 +187,10 @@ namespace piper {
 		}
 
 
-		Vector::Vector( const Nodecoord& a, const Nodecoord& b) {
-			vx = b.getX() - a.getX();
-			vy = b.getY() - a.getY();
-			vz = b.getZ() - a.getZ();
+		Vector::Vector( const Coord& a, const Coord& b) {
+			vx = b[0] - a[0];
+			vy = b[1] - a[1];
+			vz = b[2] - a[2];
 		}
 
 		bool Vector::operator==(const Vector& other) const {

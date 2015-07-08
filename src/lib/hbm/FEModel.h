@@ -20,7 +20,6 @@
 
 #include "MeshDefState.h"
 #include "Node.h"
-#include "NodeCoord.h"
 #include "Element.h"
 #include "Group.h"
 #include "Frame.h"
@@ -220,7 +219,7 @@ namespace piper {
 			* \param id, id of the frame
 			* \return coordinates of the origin of the frame identified by its id
 			*/
-			Nodecoord getFrameOrigin( const Id& id) const; 
+			const Coord& getFrameOrigin( const Id& id) const; 
 			// ------------- Utilities: Joints -------------
 			int getNbJoints() const {return m_joints.size();}
 			const FEJoints& getJoints() const {return m_joints;}

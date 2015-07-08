@@ -121,7 +121,7 @@ namespace piper {
 			*  \param SecondDirection: description of the plane
 			*  \param orient: array of 9 double, define vectors of orientation in row-major format
 			*/
-		HBM_EXPORT	static void getMatOrientation( const Nodecoord& org, const Nodecoord& cfirst, const Nodecoord& cplane,
+		HBM_EXPORT	static void getMatOrientation( const Coord& org, const Coord& cfirst, const Coord& cplane,
 				AxisName firstdirection,
 				AxisName SecondDirection,
 				Orient& orient);
@@ -135,7 +135,7 @@ namespace piper {
 			*  \param SecondDirection: description of the plane
 			*  \param quat: quaternion to represent frame orientation
 			*/
-			static void getQuatOrientation( const Nodecoord& org, const Nodecoord& cfirst, const Nodecoord& cplane,
+			static void getQuatOrientation( const Coord& org, const Coord& cfirst, const Coord& cplane,
 				AxisName firstdirection,
 				AxisName SecondDirection,
 				Quaternion& quat);

@@ -26,13 +26,13 @@ void parseIds(VId& idCont, tinyxml2::XMLElement* element)
     }
 }
 
-void parsePoint3d(std::vector<Nodecoord>& point3dCont, tinyxml2::XMLElement* element)
+void parsePoint3d(std::vector<Coord>& point3dCont, tinyxml2::XMLElement* element)
 {
     if (element != nullptr && element->GetText() != nullptr) {
         double coords[3];
         std::stringstream elemCoords(element->GetText());
         while(elemCoords >> coords[0] && elemCoords >> coords[1] && elemCoords >> coords[2]){
-            point3dCont.push_back(Nodecoord(coords[0],coords[1],coords[2]));
+            point3dCont.push_back(Coord(coords[0],coords[1],coords[2]));
         }
     }
 }
@@ -103,12 +103,12 @@ void serializeIds(tinyxml2::XMLElement* element, VId const& idCont)
     element->SetText(ids.str().c_str());
 }
 
-void serializePoint3d(tinyxml2::XMLElement* element, std::vector<Nodecoord> const& point3dCont)
+void serializePoint3d(tinyxml2::XMLElement* element, std::vector<Coord> const& point3dCont)
 {
     std::stringstream ids;
     int count=1;
     ids<<std::setprecision(std::numeric_limits<double>::digits10 + 1); //TODO : template double / float ?
-    for (std::vector<Nodecoord>::const_iterator it=point3dCont.begin(); it!=point3dCont.end(); ++it, ++count){
+    for (std::vector<Coord>::const_iterator it=point3dCont.begin(); it!=point3dCont.end(); ++it, ++count)
         ids << *it << " ";
     if(count%NB_MAX_ELEMENT_PER_LINE==0)
             ids<<"\n";

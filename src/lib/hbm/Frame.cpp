@@ -90,7 +90,7 @@ namespace piper {
 		}
 
 
-		void Frame::getMatOrientation(const Nodecoord& org, const Nodecoord& cfirst, const Nodecoord& cplane,
+		void Frame::getMatOrientation(const Coord& org, const Coord& cfirst, const Coord& cplane,
 			AxisName firstdirection,
 			AxisName SecondDirection,
 			Orient& orient) {
@@ -143,7 +143,7 @@ namespace piper {
 		}
 
 
-		void Frame::getQuatOrientation(const Nodecoord& org, const Nodecoord& cfirst, const Nodecoord& cplane,
+		void Frame::getQuatOrientation(const Coord& org, const Coord& cfirst, const Coord& cplane,
 				AxisName firstdirection,
 				AxisName SecondDirection,
 				Quaternion& quat) {

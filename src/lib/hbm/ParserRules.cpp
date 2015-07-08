@@ -1363,11 +1363,11 @@ namespace piper {
 						for (itbool=p->curupdatecontext.isupdateline.begin(); itbool!=p->curupdatecontext.isupdateline.end(); ++itbool) {
 							if (*itbool) {
 								stringstream ss;
-								Nodecoord coord=p->femodel->get<Node>( *itvid)->get();
+								Coord coord=p->femodel->get<Node>( *itvid)->get();
 								vector<double> newcoord;
-								newcoord.push_back( coord.getX());
-								newcoord.push_back( coord.getY());
-								newcoord.push_back( coord.getZ());
+								newcoord.push_back( coord[0]);
+								newcoord.push_back( coord[1]);
+								newcoord.push_back( coord[2]);
 								//
 								updateValueCoord( *itstr, ss, newcoord, pp);
 								*itstr= std::string(ss.str());

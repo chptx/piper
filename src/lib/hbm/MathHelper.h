@@ -1,7 +1,7 @@
 #ifndef MATHHELPER__H
 #define MATHHELPER__H
 
-#include "NodeCoord.h"
+
 #ifdef WIN32
 #	ifdef hbm_EXPORTS
 #		define HBM_EXPORT __declspec( dllexport )
@@ -16,6 +16,8 @@
 
 #include <math.h>
 #include <array>
+
+#include "types.h"
 
 namespace piper {
 	namespace hbm {
@@ -69,7 +71,7 @@ namespace piper {
 		public:
 			Vector() {}
 			Vector(double vx, double vy, double vz): vx(vx), vy(vy), vz(vz) {} 
-			Vector( const Nodecoord& a, const Nodecoord& b);
+			Vector( const Coord& a, const Coord& b);
 			bool operator==(const Vector& other) const;
 			bool operator!= (const Vector& other) const;
 			Vector operator+( const Vector& other);

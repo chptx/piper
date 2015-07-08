@@ -51,7 +51,7 @@ void KrigingPiperInterface::testWithRandomValues(int nbCtrlPt, int nbDim)
     compute();
 }
 
-void KrigingPiperInterface::setControlPoints(std::vector<Nodecoord> const& piperSrcCtrlPt, std::vector<Nodecoord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight)
+void KrigingPiperInterface::setControlPoints(std::vector<Coord> const& piperSrcCtrlPt, std::vector<Coord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight)
 {
     try{
         if(piperSrcCtrlPt.size()!=0 && piperTargetCtrlPt.size()!=0 ){
@@ -64,15 +64,15 @@ void KrigingPiperInterface::setControlPoints(std::vector<Nodecoord> const& piper
             {
                 #pragma omp for schedule(dynamic)
                 for(int i = 0 ; i < piperSrcCtrlPt.size() ; ++i){
-                    (*srcCtrlPt)(i,0) = piperSrcCtrlPt[i].getX();
-                    (*srcCtrlPt)(i,1) = piperSrcCtrlPt[i].getY();
-                    (*srcCtrlPt)(i,2) = piperSrcCtrlPt[i].getZ();
+                    (*srcCtrlPt)(i,0) = piperSrcCtrlPt[i][0];
+					(*srcCtrlPt)(i,1) = piperSrcCtrlPt[i][1];
+                    (*srcCtrlPt)(i,2) = piperSrcCtrlPt[i][2];
                 }
                 #pragma omp for schedule(dynamic)
                 for(int i = 0; i < piperTargetCtrlPt.size() ; ++i){
-                    (*destCtrlPt)(i,0) = piperTargetCtrlPt[i].getX();
-                    (*destCtrlPt)(i,1) = piperTargetCtrlPt[i].getY();
-                    (*destCtrlPt)(i,2) = piperTargetCtrlPt[i].getZ();
+                    (*destCtrlPt)(i,0) = piperTargetCtrlPt[i][0];
+                    (*destCtrlPt)(i,1) = piperTargetCtrlPt[i][1];
+                    (*destCtrlPt)(i,2) = piperTargetCtrlPt[i][2];
                 }
                 #pragma omp for schedule(dynamic)
                 for(int i = 0; i < piperCtrlPtWeight.size() ; ++i){

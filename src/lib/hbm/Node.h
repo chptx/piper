@@ -12,8 +12,8 @@
 #	define HBM_EXPORT
 #endif
 
+
 #include "MeshComponent.h"
-#include "NodeCoord.h"
 #include "IdGenerator.h"
 #include "MeshComponentContainer.h"
 
@@ -26,18 +26,18 @@ namespace piper {
 		// Nodes
 		// **********************************************************
 
+		
 
-
-		class Node : public MeshComponent< Nodecoord>, public IdGenerator<Node> {
+		class Node : public MeshComponent< Coord>, public IdGenerator<Node> {
 		public:
-			Node(): MeshComponent< Nodecoord>() {};
-			Node( const Id& nid): MeshComponent< Nodecoord>( nid) {};
+			Node(): MeshComponent< Coord>() {};
+			Node( const Id& nid): MeshComponent< Coord>( nid) {};
 			Node(const Id& nid, double& x, double& y, double& z) {
-				Nodecoord nc(x,y,z);
+				Coord nc(x, y ,z);
 				set( nc);
 				m_id = nid;
 			};
-            Node(const Id& nid, const Nodecoord& nc){
+            Node(const Id& nid, const Coord& nc){
                 set(nc);
                 m_id = nid;
             }
@@ -51,7 +51,7 @@ namespace piper {
 			HBM_EXPORT const double& getCoordY() const;
 			HBM_EXPORT const double& getCoordZ() const;
 			HBM_EXPORT void setCoord(double& x, double& y, double& z);
-			void setCoord( const Nodecoord& def) {MeshComponent<Nodecoord>::set( def);};
+			void setCoord( const Coord& def);
 		};
 
 		class Nodes : public MeshComponentContainer< Node> {
