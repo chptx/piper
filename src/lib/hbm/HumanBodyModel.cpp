@@ -33,7 +33,7 @@ void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string c
 {
     clear();
     try { 
-		m_metadata.setSource(rulesFile, sourceModelFile);
+		m_metadata.setSource(formatrulesFile, modelrulesFile, sourceModelFile);
 		m_fem.parseMesh( m_metadata);
 	}
 	catch(std::exception e) {
