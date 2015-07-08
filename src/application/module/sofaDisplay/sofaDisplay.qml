@@ -33,6 +33,9 @@ Item {
         context.modelChanged.connect(resetSofa)
 
 	}
+    Component.onDestruction: {
+        sofaScene.source = "";
+    }
 
 	SplitView {
 		id: splitViewDisplayTools
@@ -91,7 +94,7 @@ Item {
 				    DynamicContent {
 					    defaultContentName: "Viewer"
 					    sourceDir: "qrc:/SofaWidgets"
-					    properties: {"scene": sofaScene}
+                        properties: {"scene": sofaScene, "culling": false}
 				    }
 			    }
 		    }

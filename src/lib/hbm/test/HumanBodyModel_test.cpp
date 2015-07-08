@@ -75,6 +75,11 @@ TEST(new_model_parse, HumanBodyModel_test) {
 	}
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_2"));
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_3_generalized_spring"));
+	Quaternion q = hbm.fem().getFrameOrientation( hbm.metadata().joint("Joint_3_generalized_spring").getEntity1FrameId());
+	EXPECT_EQ(1.0, q.w);
+	EXPECT_EQ(0.0, q.x);
+	EXPECT_EQ(0.0, q.y);
+	EXPECT_EQ(0.0, q.z);
 }
 
 

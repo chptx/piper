@@ -60,8 +60,6 @@ Metadata::Metadata() {}
 
 void Metadata::clear()
 {
-    m_versionMajor = PIPER_VERSION_MAJOR;
-    m_versionMinor = PIPER_VERSION_MINOR;
     m_modelPath.clear();
     m_source.clear();
     m_mesh.clear();
@@ -219,13 +217,15 @@ void Metadata::read(std::string file)
     clear();
     tinyxml2::XMLDocument model;
     model.LoadFile(file.c_str());
-    if (model.Error()) {
-        std::cerr << "[FAILED] Load model file: " << file << std::endl;
-        if(model.ErrorName())    std::cerr << model.ErrorName() << std::endl;
-        if(model.GetErrorStr1()) std::cerr << model.GetErrorStr1() << std::endl;
-        if(model.GetErrorStr2()) std::cerr << model.GetErrorStr2() << std::endl;
-        return;
-    }
+	if (model.Error()) {
+		clear();
+		std::stringstream str;
+		str << "[FAILED] Load model file: " << file << std::endl;
+		if(model.ErrorName())	    str << model.ErrorName() << std::endl;
+		if(model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
+		if(model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+		throw std::runtime_error(str.str().c_str());
+	}
 
     tinyxml2::XMLElement* element;
 
@@ -233,8 +233,11 @@ void Metadata::read(std::string file)
     std::string version = model.FirstChildElement("piper")->Attribute("version");
     std::vector<std::string> tokens;
     boost::split(tokens, version, boost::is_any_of("."));
-    std::istringstream(tokens[0]) >> m_versionMajor;
-    std::istringstream(tokens[1]) >> m_versionMinor;
+
+    // to be used internally, in parseXml() methods, if necessary
+    unsigned int fileVersionMajor, fileVersionMinor;
+    std::istringstream(tokens[0]) >> fileVersionMajor;
+    std::istringstream(tokens[1]) >> fileVersionMinor;
 
     updateModelPath(file);
 
@@ -330,7 +333,7 @@ void Metadata::write(const std::string &file)
 
     tinyxml2::XMLElement* xmlPiper = model.NewElement("piper");
     std::ostringstream version;
-    version << m_versionMajor << "." << m_versionMinor;
+    version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR;
     xmlPiper->SetAttribute("version", version.str().c_str());
     model.InsertEndChild(xmlPiper);
 

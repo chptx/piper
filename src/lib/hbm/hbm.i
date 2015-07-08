@@ -140,6 +140,7 @@ typedef std::map<std::string, piper::hbm::Entity> EntityCont;
 typedef std::map<std::string, piper::hbm::EntityJoint> JointCont;
 
 EntityCont const& entities();
+piper::hbm::Entity const& entity(const std::string& entityname) const;
 JointCont& joints();
 
 typedef std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint> InteractionControlPointCont; 

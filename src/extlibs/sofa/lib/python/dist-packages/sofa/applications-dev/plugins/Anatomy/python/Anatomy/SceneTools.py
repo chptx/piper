@@ -16,7 +16,7 @@ def insertSolver(parentNode, param):
     else:
         print "ERROR: Anatomy.SceneTools.insertSolver: unknown solver", param.solver
 
-def insertLinearMapping(parentNode, scene, position, labels="", templateOutput="Vec3d"):
+def insertLinearMapping(parentNode, scene, position, labels="", templateOutput="Vec3"):
     """ According to the scene, insert the correct Linear(Multi)Mapping
     """
     if "dofRigid" in scene.nodes and "dofAffine" in scene.nodes:
@@ -34,8 +34,8 @@ def insertMixedLabelLinearMapping(parentNode, scene, mixedPosition, mixedNid):
             print "insertMixedLabelLinearMapping - bone:", name
             node = parentNode.createChild("bone_"+name)
             partNodes.append(node)
-            node.createObject('VTKNidROI', template="Vec3d", name="roi", position="@../"+mixedPosition, nid="@../"+mixedNid, nidROI="@"+bone["meshLoader"]+".nid")
-            node.createObject('MechanicalObject', template ="Vec3d", name="dof", position="@roi.pointsInROI")
+            node.createObject('VTKNidROI', template="Vec3", name="roi", position="@../"+mixedPosition, nid="@../"+mixedNid, nidROI="@"+bone["meshLoader"]+".nid")
+            node.createObject('MechanicalObject', template ="Vec3", name="dof", position="@roi.pointsInROI")
             insertLinearMapping(node, scene, position="@dof.position", labels=bone["label"])
             node.addChild(joinedLabelNode)
 
@@ -44,8 +44,8 @@ def insertMixedLabelLinearMapping(parentNode, scene, mixedPosition, mixedNid):
         mappingSetIndices=dict()
         for i,node in enumerate(partNodes):
             mappingSetIndices["setIndices"+str(i+1)] = "@"+node.getPathName()+"/roi.indices"
-        nodeFlesh.createObject("ComplementaryROI", template="Vec3d", name="roi", position="@../"+mixedPosition, nbSet=len(partNodes), **mappingSetIndices)
-        nodeFlesh.createObject('MechanicalObject', template ="Vec3d", name="dof", position="@roi.pointsInROI")
+        nodeFlesh.createObject("ComplementaryROI", template="Vec3", name="roi", position="@../"+mixedPosition, nbSet=len(partNodes), **mappingSetIndices)
+        nodeFlesh.createObject('MechanicalObject', template ="Vec3", name="dof", position="@roi.pointsInROI")
         insertLinearMapping(nodeFlesh, scene, position="@dof.position", labels=scene.skin["label"]+" "+scene.skin["attachLabel"])
         partNodes.append(nodeFlesh)
         nodeFlesh.addChild(joinedLabelNode)
@@ -57,8 +57,8 @@ def insertMixedLabelLinearMapping(parentNode, scene, mixedPosition, mixedNid):
             mappingSetIndices["setIndices"+str(i+1)] = "@"+node.getPathName()+"/roi.indices"
         print mappingInput
         joinedLabelNode.createObject('MergeParticlePartition', name="mergeIndices", partitionSize=len(partNodes), **mappingSetIndices)
-        joinedLabelNode.createObject('MechanicalObject', template ="Vec3d", name="dof")
-        joinedLabelNode.createObject('SubsetMultiMapping', template ="Vec3d,Vec3d", name="mapping", input=mappingInput, output="@./",  indexPairs="@mergeIndices.indexPairs")
+        joinedLabelNode.createObject('MechanicalObject', template ="Vec3", name="dof")
+        joinedLabelNode.createObject('SubsetMultiMapping', template ="Vec3,Vec3", name="mapping", input=mappingInput, output="@./",  indexPairs="@mergeIndices.indexPairs")
     return joinedLabelNode
 
 def insertMeshLoader(parentNode, filename, name=None, **args):
@@ -86,7 +86,7 @@ def addElements(self,elementsFile,labels):
         mo = updateNode.createObject('MechanicalObject', name="mo", position="@../loaderElements.position")
         mo.showObject=False
       #  updateNode.createObject('BranchingCellOffsetsFromPositions', name="cell", template="BranchingImageUC", position ="@mo.position", src="@/images/merge/label", labels=labels)
-        updateNode.createObject('LinearMultiMapping', template="Rigid,Affine,Vec3d", input1="@dofRigid", input2="@dofAffine", output="@.", assemble=self.scene.param.assemble) #cell=@cell.cell
+        updateNode.createObject('LinearMultiMapping', template="Rigid,Affine,Vec3", input1="@dofRigid", input2="@dofAffine", output="@.", assemble=self.scene.param.assemble) #cell=@cell.cell
         #femNode.createObject('VTKExporter', filename=exportFile, fileFormat="true", overwrite="false", listening="true", edges="false", triangles="false", quads="false", tetras="false", position="@mo.position", pointsDataFields="loader.nid")
         updateNode.activated=False
 
@@ -184,7 +184,7 @@ def insertCachedShapeFunction(parentNode, param, position, youngImage):
     if not param.forceGenerateCache and os.path.exists(sfIndicesCache) and os.path.exists(sfWeightsCache):
         parentNode.createObject('ImageContainer',template='BranchingImageUI',name='SF_indices',filename=sfIndicesCache,drawBB='0')
         parentNode.createObject('ImageContainer',template='BranchingImageD',name='SF_weights',filename=sfWeightsCache,drawBB='0')
-        sf = parentNode.createObject('ImageShapeFunctionContainer', name='SF', template='ShapeFunctiond,BranchingImageUC', position="@"+position, transform='@SF_weights.transform', weights='@SF_weights.image', indices='@SF_indices.image')
+        sf = parentNode.createObject('ImageShapeFunctionContainer', name='SF', template='ShapeFunction,BranchingImageUC', position="@"+position, transform='@SF_weights.transform', weights='@SF_weights.image', indices='@SF_indices.image')
     else:
         sf = insertShapeFunction(parentNode, param, position, youngImage)
         parentNode.createObject('ImageExporter', template="BranchingImageUI", image="@SF.indices", transform="@SF.transform", filename=sfIndicesCache, exportAtEnd="1", printLog="1")
@@ -192,8 +192,8 @@ def insertCachedShapeFunction(parentNode, param, position, youngImage):
     return sf
 
 def insertAttachedFrame(parentNode, attachedToRigid, index, frame, isAbsolute=True):
-    """ insert a frame attached to a frame defined by the Rigid3d in attachedToRigid:index
-    frame is defined by [x y z q1 q2 q3 q4] (like a Rigid3d) in attachedToRigid frame, or in world frame if isAbsolute is true
+    """ insert a frame attached to a frame defined by the Rigid3 in attachedToRigid:index
+    frame is defined by [x y z q1 q2 q3 q4] (like a Rigid3) in attachedToRigid frame, or in world frame if isAbsolute is true
     """
     f = Compliant.Rigid.Frame()
     if (isAbsolute):

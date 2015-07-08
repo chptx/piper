@@ -73,16 +73,7 @@ protected:
 };
 
 TEST_F(Metadata_test, version) {
-    EXPECT_EQ(0, metadata.versionMajor());
-    EXPECT_EQ(1, metadata.versionMinor());
-    boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
-    tmp /= "piper_hbm_test_metadata_version.xml";
-    metadata.write(tmp.string());
-
-    Metadata mRead;
-    mRead.read(tmp.string());
-    EXPECT_EQ(PIPER_VERSION_MAJOR, mRead.versionMajor());
-    EXPECT_EQ(PIPER_VERSION_MINOR, mRead.versionMinor());
+    // for now nothing to test
 }
 
 TEST_F(Metadata_test, source) {

@@ -24,7 +24,7 @@ namespace piper {
 
 		class HBM_EXPORT Quaternion {
 		public:
-			Quaternion(): w(0.0), x(0.0), y(0.0), z(0.0) {}
+			Quaternion(): w(1.0), x(0.0), y(0.0), z(0.0) {}
 			Quaternion( double w, double x, double y, double z): w(w), x(x), y(y), z(z) {}
 			Quaternion( const Quaternion& other);
 			~Quaternion() {};

@@ -159,7 +159,7 @@ def createScene(rootNode, scene, landmarks):
     skinNode.createObject('MechanicalObject')
     skinNode.createObject('UniformMass', totalMass=scene.param.weight_skin)
     skinNode.createObject('BranchingCellOffsetsFromPositions', name="cell", template="BranchingImageUC", position ="@mesh.position", src="@/images/merge/label", labels=scene.skin["label"]+" "+scene.skin["attachLabel"])
-    skinNode.createObject('LinearMultiMapping', template="Rigid,Affine,Vec3d",  cell="@cell.cell", input1="@/dofRigid", input2="@/dofAffine", output="@.", assemble=scene.param.assemble)
+    skinNode.createObject('LinearMultiMapping', template="Rigid,Affine,Vec3",  cell="@cell.cell", input1="@/dofRigid", input2="@/dofAffine", output="@.", assemble=scene.param.assemble)
 
     ## Visu
     visuNode = scene.nodes["dof"].createChild('visu')
@@ -195,10 +195,10 @@ def createScene(rootNode, scene, landmarks):
         meshLoader = SofaPython.Tools.meshLoader(entityNode, entity["mesh"], name="loader")
         entityNode.createObject('MechanicalObject', name="mo", position="@loader.position")
         entityNode.createObject('BranchingCellOffsetsFromPositions', name="cell", template="BranchingImageUC", position ="@loader.position", src="@/images/merge/label", labels=str(scene.skin["label"]))
-        entityNode.createObject('LinearMultiMapping', template="Rigid,Affine,Vec3d", cell="@cell.cell", input1="@/dofRigid", input2="@/dofAffine", output="@.", assemble=scene.param.assemble)
+        entityNode.createObject('LinearMultiMapping', template="Rigid,Affine,Vec3", cell="@cell.cell", input1="@/dofRigid", input2="@/dofAffine", output="@.", assemble=scene.param.assemble)
         entityVisuNode=entityNode.createChild('visu')
         entityVisuNode.createObject('OglModel', fileMesh=entity["mesh"])
 #        entityNode.createObject('OglModel', position="@../loader.position", triangles="@../loader.triangles")
-        entityVisuNode.createObject('IdentityMapping', template="Vec3d,ExtVec3f", assemble=scene.param.assemble)
+        entityVisuNode.createObject('IdentityMapping', template="Vec3,ExtVec3f", assemble=scene.param.assemble)
 
     return rootNode

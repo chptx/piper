@@ -8,7 +8,7 @@ project(Piper)
 
 # versioning
 set(Piper_VERSION_MAJOR 0)
-set(Piper_VERSION_MINOR 1)
+set(Piper_VERSION_MINOR 4)
 configure_file (
     ${PROJECT_SOURCE_DIR}/version.h.in
     ${PROJECT_BINARY_DIR}/version.h
@@ -36,6 +36,31 @@ endif()
 
 # sofa
 include(cmake/sofa.cmake)
+
+# RPATH for unix, used at install time to set rpath of executable
+if(UNIX)
+    # use, i.e. don't skip the full RPATH for the build tree
+    SET(CMAKE_SKIP_BUILD_RPATH  FALSE)
+
+    # when building, don't use the install RPATH already
+    # (but later on when installing)
+    SET(CMAKE_BUILD_WITH_INSTALL_RPATH FALSE)
+
+    SET(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
+
+    # add the automatically determined parts of the RPATH
+    # which point to directories outside the build tree to the install RPATH
+    SET(CMAKE_INSTALL_RPATH_USE_LINK_PATH FALSE)
+
+
+#    # the RPATH to be used when installing, but only if it's not a system directory
+#    LIST(FIND CMAKE_PLATFORM_IMPLICIT_LINK_DIRECTORIES "${CMAKE_INSTALL_PREFIX}/lib" isSystemDir)
+#    IF("${isSystemDir}" STREQUAL "-1")
+#       SET(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
+
+#    ENDIF("${isSystemDir}" STREQUAL "-1")
+
+endif(UNIX)
 
 #activate parallel build by default for all projects for MSVC
 IF(MSVC)
@@ -130,8 +155,15 @@ if(DOXYGEN_FOUND)
             COMMAND make pdf
             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/userManual/latex
             COMMENT "Generating user manual pdf with LaTeX")
+        install(FILES ${CMAKE_BINARY_DIR}/userManual/latex/refman.pdf DESTINATION share/doc/piper)
     endif(UNIX)
-        
+
+    if(UNIX)
+        install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION share/doc/piper)
+    elseif(WIN32)
+        install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION doc) #TODO set the standard windows doc folder
+    endif(UNIX)
+
 # upload targets (usefull en jenkins slaves)
     add_custom_target(doc-upload-gforge
         COMMAND rsync -rl --delete ${CMAKE_CURRENT_BINARY_DIR}/doc/html/ piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc

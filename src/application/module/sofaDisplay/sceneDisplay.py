@@ -68,7 +68,7 @@ def createScene(rootNode):
                 ctrlPtId = ctrlPt.id()
                 ctrlPtNode = controlPointsNode.createChild("ctrlPt"+str(ctrlPtId))
                 ctrlPtNode.createObject("PiperMeshLoader", name="loader", controlPointId=ctrlPtId, triangulate=False)
-                ctrlPtNode.createObject('MechanicalObject', template='Vec3f', name='ctrlPtPos', showObject='true' , position="@loader.position", showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
+                ctrlPtNode.createObject('MechanicalObject', template='Vec3', name='ctrlPtPos', showObject='true' , position="@loader.position", showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
                 i=i+1
 
         #loading landmarks to sofascene
@@ -77,7 +77,7 @@ def createScene(rootNode):
             lmName = landMark.name()
             lmNode = landmarksNode.createChild(lmName)
             lmNode.createObject("PiperMeshLoader", name="loader", landmarkName=lmName, triangulate=False)
-            lmNode.createObject('MechanicalObject', template='Vec3f', name='landMarkPos', showObject='true' , position="@loader.position", showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
+            lmNode.createObject('MechanicalObject', template='Vec3', name='landMarkPos', showObject='true' , position="@loader.position", showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
             i=i+1
         
         legendNode = rootNode.createChild("legend")

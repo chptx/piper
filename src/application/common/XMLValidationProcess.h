@@ -15,14 +15,14 @@ namespace piper {
 
 /**
  * @brief The XMLValidationProcess class configure a QProcess ready to check a piper model
- *
+ * The validation program aside the piper application is used if found, else the one in the PATH is used.
  * @author Thomas Lemaire @date 2015
  */
 class PIPERCOMMON_EXPORT XMLValidationProcess : public QProcess
 {
 public:
-    XMLValidationProcess(QString const& file);
-    XMLValidationProcess(QString const& file, QString const& fileDTD);
+    XMLValidationProcess(QString const& file, QString const& fileDTD="piper.dtd");
+    /// @return the name of the validation program, in case one day we want to choose it from the application
     QString validationProgram() const {return "xmllint";}
     bool canBeStarted();
     bool isValid();

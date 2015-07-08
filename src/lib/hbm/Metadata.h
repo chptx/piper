@@ -56,11 +56,6 @@ public:
     /// clear the metadata and read the @param file
     void read(std::string file);
 
-    /// version (major) of the piper application which was used to write this model
-    unsigned int versionMajor() const {return m_versionMajor;}
-    /// version (minor) of the piper application which was used to write this model
-    unsigned int versionMinor() const {return m_versionMinor;}
-
     /**
      * Write the Metadata to @param file, take care of sourceModel and mesh path, they are relative to @param file
      * mesh has the same name as @param file with ".vtu" extension.
@@ -92,7 +87,7 @@ public:
     bool hasInteractionControlPoint( Id id);
     bool addInteractionControlPoint(InteractionControlPoint& ctrlPt);
 
-    EntityCont const& entities() {return m_entities;}
+    EntityCont const& entities() const {return m_entities;}
     Entity const& entity( const std::string& entityname) const;
 	bool hasEntity( const std::string& entityname) const;
     bool addEntity(Entity const& entity);
@@ -110,7 +105,6 @@ private:
      */
     std::string absolutePath(std::string const& path) const;
 
-    unsigned int m_versionMajor, m_versionMinor;
     std::string m_modelPath;
     std::string m_source;
     std::string m_mesh;

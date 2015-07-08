@@ -3,7 +3,7 @@ project(piper-app)
 find_package(Qt5 COMPONENTS Core Widgets Qml Quick Concurrent REQUIRED)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Boost COMPONENTS system filesystem REQUIRED)
+find_package(Boost COMPONENTS system filesystem thread REQUIRED) # thread added since it is necessary at install time
 include_directories(${Boost_INCLUDE_DIRS})
 link_directories(${Boost_LIBRARY_DIRS}) # should not be required ${Boost_LIBRARY_DIR}, according to the doc
 
@@ -60,17 +60,12 @@ set(QRC_FILES
 
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
-# RPATH for unix, used at install time to set rpath of executable
 if(UNIX)
-    set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../lib")
+    set(CMAKE_INSTALL_RPATH "\$ORIGIN/../lib")
 endif(UNIX)
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
 target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick ${SOFA_LIBRARIES} hbm pipercommon KrigingDeformation)
-
-IF(UNIX)
-    set_target_properties(piper PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
-ENDIF(UNIX)
 
 if(${SOFA_USE_EXTERNAL})
     add_dependencies(piper sofa-update)
@@ -186,7 +181,10 @@ CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/setenv.bat.in ${CMAKE_BINARY_DIR}/setenv.bat 
 ENDIF(MSVC_IDE)
 endif()
 
-OPTION(PIPER_BUNDLEINSTALL "Use bundle install to resolve dll dependencies when installing PiperAPP" ON)
+# dependencies installation
+
+if(WIN32)
+    OPTION(PIPER_BUNDLEINSTALL "Use bundle install to resolve dll dependencies when installing PiperAPP" ON)
 
 #copying required external dlls as side-by-side for the application in the install package
 IF(WIN32 AND PIPER_BUNDLEINSTALL)
@@ -227,3 +225,6 @@ IF(WIN32 AND PIPER_BUNDLEINSTALL)
         fixup_bundle(\"${APPS}\" \"\${INSTALLED_PLUGINGS}\" \"${DIRS}\")
         " COMPONENT Runtime)
 ENDIF(WIN32 AND PIPER_BUNDLEINSTALL)
+elseif(UNIX)
+    include(${CMAKE_SOURCE_DIR}/cmake/installUnix.cmake)
+endif(WIN32)

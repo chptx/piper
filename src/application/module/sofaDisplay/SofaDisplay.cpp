@@ -338,7 +338,7 @@ void SofaDisplay::setStepNeeded(QObject* sofaScene){
         if(sofaScene!=nullptr && QQmlProperty::read(sofaScene, "status").toInt()==1){ //verifies that the sofascene is ready (return code 0 null, 1 ready, 2 loading, 3 error)
             Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
 
-             QVariant & activated=QVariant::fromValue<bool>(false);
+             QVariant activated=QVariant::fromValue<bool>(false);
 
             for(int i=0;i<qelementTypes.size();i++)
             {
