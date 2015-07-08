@@ -93,64 +93,66 @@ namespace piper {
 		void Frame::getMatOrientation(const Coord& org, const Coord& cfirst, const Coord& cplane,
 			AxisName firstdirection,
 			AxisName SecondDirection,
-			Orient& orient) {
-				Vector v1=Vector( org, cfirst);
-			v1.normalize();
-			Vector v2=Vector( org, cplane);
-			v2.normalize();
-			Vector v3=v1.cross(v2);
-			v3.normalize();
-			v2 = v3.cross(v1);
-			v2.normalize();
-			if (firstdirection==AxisName::X) {
-				orient[0*3+0]=v1.vx; orient[0*3+1]=v1.vy; orient[0*3+2]=v1.vz;
-				if (SecondDirection==AxisName::Y) {
-					orient[1*3+0]=v2.vx; orient[1*3+1]=v2.vy; orient[1*3+2]=v2.vz;
-					orient[2*3+0]=v3.vx; orient[2*3+1]=v3.vy; orient[2*3+2]=v3.vz;
+			Eigen::Matrix3d& orient) {
+
+				Eigen::Vector3d v1= cfirst - org;
+				v1.normalize();
+				Eigen::Vector3d v2= cplane - org;
+				v2.normalize();
+				Eigen::Vector3d v3=v1.cross(v2);
+				v3.normalize();
+				v2 = v3.cross(v1);
+				v2.normalize();
+				if (firstdirection==AxisName::X) {
+					orient(0,0)=v1[0]; orient(0,1)=v1[1]; orient(0,2)=v1[2];
+					if (SecondDirection==AxisName::Y) {
+						orient(1,0)=v2[0]; orient(1,1)=v2[1]; orient(1,2)=v2[2];
+						orient(2,0)=v3[0]; orient(2,1)=v3[1]; orient(2,2)=v3[2];
+					}
+					else if (SecondDirection==AxisName::Z) {
+						v3=-v3;
+						//orient(1,0)=v2[0]; orient(1,1)=v2[1]; orient(1,2)=v2[2];
+						//orient(2,0)=v3[0]; orient(2,1)=v3[1]; orient(2,2)=v3[2];
+						orient(1,0)=v3[0]; orient(1,1)=v3[1]; orient(1,2)=v3[2];
+						orient(2,0)=v2[0]; orient(2,1)=v2[1]; orient(2,2)=v2[2];
+					}
 				}
-				else if (SecondDirection==AxisName::Z) {
-					v3=-v3;
-					//orient[1*3+0]=v2.vx; orient[1*3+1]=v2.vy; orient[1*3+2]=v2.vz;
-					//orient[2*3+0]=v3.vx; orient[2*3+1]=v3.vy; orient[2*3+2]=v3.vz;
-					orient[1*3+0]=v3.vx; orient[1*3+1]=v3.vy; orient[1*3+2]=v3.vz;
-					orient[2*3+0]=v2.vx; orient[2*3+1]=v2.vy; orient[2*3+2]=v2.vz;
+				else if (firstdirection==AxisName::Y) {
+					orient(1,0)=v1[0]; orient(1,1)=v1[1]; orient(1,2)=v1[2];
+					if (SecondDirection==AxisName::X) {
+						v3=-v3;
+						orient(0,0)=v2[0]; orient(0,1)=v2[1]; orient(0,2)=v2[2];
+						orient(2,0)=v3[0]; orient(2,1)=v3[1]; orient(2,2)=v3[2];
+					}
+					else if (SecondDirection==AxisName::Z) {
+						orient(0,0)=v3[0]; orient(0,1)=v3[1]; orient(0,2)=v3[2];
+						orient(2,0)=v2[0]; orient(2,1)=v2[1]; orient(2,2)=v2[2];
+					}
 				}
-			}
-			else if (firstdirection==AxisName::Y) {
-				orient[1*3+0]=v1.vx; orient[1*3+1]=v1.vy; orient[1*3+2]=v1.vz;
-				if (SecondDirection==AxisName::X) {
-					v3=-v3;
-					orient[0*3+0]=v2.vx; orient[0*3+1]=v2.vy; orient[0*3+2]=v2.vz;
-					orient[2*3+0]=v3.vx; orient[2*3+1]=v3.vy; orient[2*3+2]=v3.vz;
+				else if (firstdirection==AxisName::Z) {
+					orient(2,0)=v1[0]; orient(2,1)=v1[1]; orient(2,2)=v1[2];
+					if (SecondDirection==AxisName::X) {
+						orient(0,0)=v2[0]; orient(0,1)=v2[1]; orient(0,2)=v2[2];
+						orient(1,0)=v3[0]; orient(1,1)=v3[1]; orient(1,2)=v3[2];
+					}
+					else if (SecondDirection==AxisName::Y) {
+						v3=-v3;
+						orient(0,0)=v3[0]; orient(0,1)=v3[1]; orient(0,2)=v3[2];
+						orient(1,0)=v2[0]; orient(1,1)=v2[1]; orient(1,2)=v2[2];
+					}
 				}
-				else if (SecondDirection==AxisName::Z) {
-					orient[0*3+0]=v3.vx; orient[0*3+1]=v3.vy; orient[0*3+2]=v3.vz;
-					orient[2*3+0]=v2.vx; orient[2*3+1]=v2.vy; orient[2*3+2]=v2.vz;
-				}
-			}
-			else if (firstdirection==AxisName::Z) {
-				orient[2*3+0]=v1.vx; orient[2*3+1]=v1.vy; orient[2*3+2]=v1.vz;
-				if (SecondDirection==AxisName::X) {
-					orient[0*3+0]=v2.vx; orient[0*3+1]=v2.vy; orient[0*3+2]=v2.vz;
-					orient[1*3+0]=v3.vx; orient[1*3+1]=v3.vy; orient[1*3+2]=v3.vz;
-				}
-				else if (SecondDirection==AxisName::Y) {
-					v3=-v3;
-					orient[0*3+0]=v3.vx; orient[0*3+1]=v3.vy; orient[0*3+2]=v3.vz;
-					orient[1*3+0]=v2.vx; orient[1*3+1]=v2.vy; orient[1*3+2]=v2.vz;
-				}
-			}
 		}
 
 
 		void Frame::getQuatOrientation(const Coord& org, const Coord& cfirst, const Coord& cplane,
 				AxisName firstdirection,
 				AxisName SecondDirection,
-				Quaternion& quat) {
-			Orient orient;
+				Eigen::Quaternion<double>& quat) {
+			Eigen::Matrix3d orient;
 			getMatOrientation( org, cfirst, cplane, firstdirection, SecondDirection, orient);
-			Quaternion_from_matrotation( quat, orient);
-			quat = quat.unitQuaternion();
+			Eigen::Quaternion<double> quatt( orient);
+			quat=quatt;
+			quat = quat.normalized();
 		}
 
 

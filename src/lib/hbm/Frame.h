@@ -13,11 +13,13 @@
 
 #include <string>
 #include <set>
+#include <array>
 
+#include <Eigen/Dense>
+#include <Eigen/Geometry>
 
 #include "MeshComponentIdName.h"
 #include "MeshComponentContainer.h"
-#include "MathHelper.h"
 #include "Node.h"
 
 namespace piper {
@@ -124,7 +126,7 @@ namespace piper {
 		HBM_EXPORT	static void getMatOrientation( const Coord& org, const Coord& cfirst, const Coord& cplane,
 				AxisName firstdirection,
 				AxisName SecondDirection,
-				Orient& orient);
+				Eigen::Matrix3d& orient);
 			/*!
 			*  \brief get quaternion of orientation of the frame
 			*
@@ -138,7 +140,7 @@ namespace piper {
 			static void getQuatOrientation( const Coord& org, const Coord& cfirst, const Coord& cplane,
 				AxisName firstdirection,
 				AxisName SecondDirection,
-				Quaternion& quat);
+				Eigen::Quaternion<double>& quat);
 
 			bool isCompletelyDefined() const;
 			bool hasOnlyOrigin() const;

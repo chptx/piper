@@ -804,8 +804,8 @@ namespace piper {
 		}
 
 
-		Quaternion FEModel::getFrameOrientation( const Id& id) const {
-			Quaternion q;
+		Eigen::Quaternion<double> FEModel::getFrameOrientation( const Id& id) const {
+			Eigen::Quaternion<double> q;
 			const Frame* fr= get<Frame>( id);
 			if (fr->isCompletelyDefined()) {
 				Coord o= get<Node>( fr->getOriginId())->get();
