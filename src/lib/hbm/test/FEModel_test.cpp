@@ -498,16 +498,3 @@ protected:
 };
 
 
-
-class frame_test : public ::testing::Test {
-
-protected:
-
-	virtual void SetUp() {
-	}
-};
-
-TEST(test_frame, frame_test) {
-
-
-}
