@@ -700,15 +700,17 @@ Structure of the model description file:
 	...
 	</entity>	
 
+	<-- define landmark: repeat for each landmark in the model -->
+	<landmarks name="landmarkname" type="landmark type">
+	...
+	</landmarks>
+
 	<-- define joint: repeat for each joint in the model -->
 	<joint name="jointname"> 
 	...
 	</joint>
 
-	<-- define landmark: repeat for each landmark in the model -->
-	<landmarks name="landmarkname" type="landmark type">
-	...
-	</landmarks>	
+	
 
 	<-- define parameter: repeat for each parameter in the model -->
 	<parameter name="parametername">
