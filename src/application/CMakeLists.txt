@@ -83,7 +83,10 @@ install(TARGETS piper
 
 file(GLOB PIPER_DTD_PATH
         "${CMAKE_SOURCE_DIR}/../share/*.dtd")
+file(GLOB FORMAT_RULES_PATH
+        "${CMAKE_SOURCE_DIR}/../share/formatrules/*.xml") 
 get_filename_component(PIPER_DTD_PATH "${PIPER_DTD_PATH}" ABSOLUTE)
+get_filename_component(PIPER_XML_PATH "${FORMAT_RULES_PATH}" ABSOLUTE)
 set(SOFA_SCENES_FULLPATH)
 foreach(sofa_scenes_i ${SOFA_SCENES})
 	if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${sofa_scenes_i})
@@ -110,10 +113,12 @@ foreach(SCENE ${SOFA_SCENES})
 endforeach(SCENE ${SOFA_SCENES})
 # sofa scene: install
 file(COPY ${PIPER_DTD_PATH} DESTINATION .)
+file(COPY ${FORMAT_RULES_PATH} DESTINATION .)
 endif(NOT MSVC_IDE)
 
 install(FILES ${SOFA_SCENES} DESTINATION bin)
 install(FILES ${PIPER_DTD_PATH} DESTINATION bin)
+install(FILES ${FORMAT_RULES_PATH} DESTINATION formatrules)
 
 #installing xmllint
 if(WIN32)

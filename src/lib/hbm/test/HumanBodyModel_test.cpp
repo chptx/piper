@@ -36,7 +36,7 @@ TEST(doubleread, HumanBodyModel_test) {
 
 TEST(setSource, HumanBodyModel_test) {
 	HumanBodyModel hbm;
-	hbm.setSource("data/Parsingrules_LSDyna_Fixed.xml", "data/model_01.dyn");
+	hbm.setSource("../../../../share/Formatrules_LSDyna_Fixed.xml", "data/model_01_description_LSDyna.xml", "data/model_01.dyn");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 	EXPECT_EQ(2, hbm.metadata().landmarks().size());
@@ -45,8 +45,9 @@ TEST(setSource, HumanBodyModel_test) {
 
 TEST(new_model_parse, HumanBodyModel_test) {
 	std::string sourceModelFile="data/model_01.dyn";
-	std::string ruleFile="data/Parsingrules_LSDyna_Fixed.xml";
-	HumanBodyModel hbm(ruleFile, sourceModelFile);
+	std::string sourceModelDescrFile="data/model_01_description_LSDyna.xml";
+	std::string ruleFile="../../../../share/Formatrules_LSDyna_Fixed.xml";
+	HumanBodyModel hbm(ruleFile, sourceModelDescrFile, sourceModelFile);
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	// entities
 	EXPECT_EQ(4, hbm.metadata().entities().size());
@@ -100,7 +101,7 @@ TEST(write, HumanBodyModel_test) {
 TEST(new_write_read, HumanBodyModel_test)
 {
 	HumanBodyModel hbm;
-	hbm.setSource("data/Parsingrules_LSDyna_Fixed.xml", "data/model_01.dyn");
+	hbm.setSource("../../../../share/Formatrules_LSDyna_Fixed.xml", "data/model_01_description_LSDyna.xml", "data/model_01.dyn");
 
 	//read ls-dyna
 	unsigned int nbNode = hbm.fem().getNbNode();

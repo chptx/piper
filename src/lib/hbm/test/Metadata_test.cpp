@@ -19,8 +19,9 @@ protected:
 
     void checkSource() {
         EXPECT_TRUE(boost::filesystem::equivalent("data/model_01.dyn", metadata.sourcePath()));
-        EXPECT_TRUE(boost::filesystem::equivalent("data/Parsingrules_LSDyna_Fixed.xml", metadata.rulePath()));
-        EXPECT_EQ(piper::hbm::FE_FORMAT::LS_DYNA, metadata.sourceFormat());
+        EXPECT_TRUE(boost::filesystem::equivalent("data/model_01_description_LSDyna.xml", metadata.rulePath()));
+		boost::filesystem::path full_path_check = boost::filesystem::system_complete("../../../../share/Formatrules_LSDyna_Fixed.xml");
+        EXPECT_TRUE(boost::filesystem::equivalent( full_path_check, metadata.sourceFormat()));
     }
 
     void checkEntity() {

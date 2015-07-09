@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!DOCTYPE format_description SYSTEM "ParsingRules.dtd">
+<!DOCTYPE format_description SYSTEM "FormatRules.dtd">
 <format_description>
 	<formatInformation format="LSDyna">
 		<comment>$</comment>
@@ -24,105 +24,6 @@
 			<penta>1 2 5 4 3 6</penta>
 		</elementOrdering>	
 	</meshComponent>
-
-	
-	
-	<association>
-		<!-- ENTITY -->
-		<entity name="Entity_1">
-			<keyword kw="*SET_BEAM_TITLE">
-				<id>10</id>
-			</keyword>
-		</entity>
-		<entity name="Entity_2">
-			<keyword kw="*SET_SHELL_LIST_TITLE">
-				<id>11 111</id>
-			</keyword>
-		</entity>
-		<entity name="Auto">
-			<keyword kw="*SET_PART_LIST_TITLE">
-				<id>1 1999999</id>
-			</keyword>		</entity>
-		<!-- LANDMARK -->
-		<landmarks name="Landmark_1" type="point">
-			<keyword kw="*SET_NODE_LIST_TITLE">
-				<id>10001</id>
-			</keyword>
-		</landmarks>
-		<landmarks name="Landmark_2" type="sphere">
-			<keyword kw="*SET_NODE_LIST_TITLE">
-				<id>10002</id>
-			</keyword>
-		</landmarks>
-		<!-- JOINT -->
-		<joint name="Joint_1"> 
-			<entity_master name="Entity_1">
-				<setFrame>
-					<keyword kw="*DEFINE_COORDINATE_SYSTEM_TITLE">
-						<id>1992102</id>
-					</keyword>
-				</setFrame>
-			</entity_master>
-			<entity_slave name="Entity_2">
-				<setFrame>
-					<keyword kw="*DEFINE_COORDINATE_SYSTEM_TITLE">
-						<id>1992102</id>
-					</keyword>
-				</setFrame>
-			</entity_slave>
-			<setDof>0 0 0 1 1 1</setDof>
-		</joint>
-		<joint name="Joint_2">
-			<entity_master name="Entity_1">
-				<setFrame>
-					<keyword kw="*DEFINE_COORDINATE_NODES">
-						<id>1992101</id>
-					</keyword>
-				</setFrame>
-			</entity_master>
-			<entity_slave name="Entity_5_Auto">
-				<setFrame>
-					<keyword kw="*DEFINE_COORDINATE_NODES">
-						<id>1992101</id>
-					</keyword>
-				</setFrame>
-			</entity_slave>
-			<setDof>0 0 0 0 1 0</setDof>
-		</joint>		
-		<joint name="Joint_3_generalized_spring">
-			<entity_master name="Entity_1">
-				<setFrame type="global">
-					<keyword kw="*NODE">
-						<id>7020602</id>
-					</keyword>				
-				</setFrame>
-			</entity_master>
-			<entity_slave name="Entity_5_Auto">
-				<setFrame type="global">
-					<keyword kw="*NODE">
-						<id>7020602</id>
-					</keyword>				
-				</setFrame>
-			</entity_slave>
-			<setDof>0 0 0 1 0 1</setDof>
-		</joint>			
-		<parameter name="Density">
-			<keyword kw="*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE">
-				<id>7000014</id>
-			</keyword>
-			<keyword kw="*MAT_PLASTIC_KINEMATIC_TITLE">
-				<id>7000015</id>
-			</keyword>	
-		</parameter>
-		<parameter name="YoungModulus">
-			<keyword kw="*MAT_PLASTIC_KINEMATIC_TITLE">
-				<id>7000015</id>
-			</keyword>	
-		</parameter>
-		<parameter name="Thickness" />
-	</association>
-	
-
 
 
 	
