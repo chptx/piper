@@ -26,13 +26,11 @@ set(HEADER_FILES
 	MeshComponentIdName.h
 	MeshDefState.h
 	Node.h
-	NodeCoord.h
 	ModelWriter.h
 	ModelReader.h
     xmlTools.h
 	ParserRules.h
 	ParserRules.inl
-	MathHelper.h
 	Frame.h
 	FEJoint.h
 	IdGenerator.h
@@ -57,7 +55,6 @@ set(SOURCE_FILES
 	ModelReader.cpp
     xmlTools.cpp
 	ParserRules.cpp
-	MathHelper.cpp
 	Frame.cpp
 	FEJoint.cpp
 	FEModelParameter.cpp
@@ -109,6 +106,12 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     ENDIF(UNIX)
 
 endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
+
+IF(MSVC)
+    ADD_DEFINITIONS(/arch:SSE2)
+else(NOT MSVC)
+    set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -msse2")
+ENDIF(MSVC)
 
 add_subdirectory(test)
 

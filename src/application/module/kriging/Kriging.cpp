@@ -184,17 +184,17 @@ void Kriging::loadCtrlPtSrc(QUrl filename){
     ctrlPt.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
     auto it=myLoader.getData().begin();
     int i=0;
-    hbm::Nodecoord tempNodeCoord;
+    hbm::Coord tempCoord;
     while(it!=myLoader.getData().end()){
         if(i==0){
-            tempNodeCoord.getX()=*it;
+            tempCoord[0]=*it;
         }
         else if(i==1){
-            tempNodeCoord.getY()=*it;
+            tempCoord[1]=*it;
         }
         else if(i>=2){
-            tempNodeCoord.getZ()=*it;
-            ctrlPt.getControlPt3dCont().push_back(tempNodeCoord);
+            tempCoord[2]=*it;
+            ctrlPt.getControlPt3dCont().push_back(tempCoord);
         }
 
         if(i>=2)
@@ -314,15 +314,15 @@ void  Kriging::loadCtrlPtDest(QUrl filename){
     ctrlPt.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET);
     auto it=myLoader.getData().begin();
     int i=0;
-    hbm::Nodecoord tempNodeCoord;
+    hbm::Coord tempCoord;
     while(it!=myLoader.getData().end()){
         if(i==0){
-            tempNodeCoord.getX()=*it;}
+            tempCoord[0]=*it;}
         else if(i==1){
-            tempNodeCoord.getY()=*it;}
+            tempCoord[1]=*it;}
         else if(i>=2){
-            tempNodeCoord.getZ()=*it;
-            ctrlPt.getControlPt3dCont().push_back(tempNodeCoord);
+            tempCoord[2]=*it;
+            ctrlPt.getControlPt3dCont().push_back(tempCoord);
         }
         
         if(i>=2)

@@ -36,7 +36,7 @@ public :
 
     void testWithRandomValues(int nbCtrlPt, int nbDim);
 
-    void setControlPoints(std::vector<Nodecoord> const& piperSrcCtrlPt, std::vector<Nodecoord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight=std::vector<double>());
+    void setControlPoints(std::vector<Coord> const& piperSrcCtrlPt, std::vector<Coord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight=std::vector<double>());
 
     void setControlPoints(piper::hbm::FEModel const& model, piper::hbm::SId const& piperSrcCtrlPt, piper::hbm::SId const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight=std::vector<double>());
     
