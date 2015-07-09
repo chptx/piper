@@ -56,6 +56,8 @@ def createSceneAndController(rootNode):
     scene.param.showAffine=True
     scene.param.showAffineScale=0.02
 
+    scene.param.showRigidVertex = True
+
     scene.createScene()
 
     return rootNode
