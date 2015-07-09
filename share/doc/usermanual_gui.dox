@@ -18,7 +18,16 @@ The main window is composed of:
 \subsection modelmenu Model menu
 Action:\n
 <b>Model -> New:</b>
-Creates a new PIPER model from a finite element human body model. It Requires to select both the parser rules file and main FEM file.\n
+Creates a new PIPER model from a finite element human body model. It Requires to select:
+<ol> 
+<li> xml file with rule to parse the format.
+<li> xml file with model description
+<li> FE model file
+</ol>
+
+\image html gui_02.png "create a New model" 
+\image latex gui_02.png "create a New model" width=0.8\textwidth
+
 <b>Model -> Open:</b>
 Opens a PIPER model (the user has to Select the XML file of the PIPER model).\n
 <b>Model -> Save (or save as):</b>
