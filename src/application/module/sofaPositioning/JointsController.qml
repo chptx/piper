@@ -8,6 +8,7 @@ import Scene 1.0
 CollapsibleGroupBox {
     id: root
     implicitWidth: 0
+    Layout.fillWidth: true
     
     title: "Joints controller"
     

@@ -104,7 +104,7 @@ Item {
                 }
 
                 CollapsibleGroupBox {
-                    width: parent.width
+                    Layout.fillWidth: true
                     title: "Fixed bones"
                     ColumnLayout {
                         width: parent.width
@@ -126,7 +126,7 @@ Item {
                         }
                         TableView {
                             id: fixedBonesTableView
-                            width: parent.width
+                            Layout.fillWidth: true
                             Layout.minimumHeight: 150
                             selectionMode: SelectionMode.MultiSelection
                             headerVisible: false
@@ -156,7 +156,7 @@ Item {
                     width: parent.width
                 }
                 CollapsibleGroupBox {
-                    width: parent.width
+                    Layout.fillWidth: true
                     title: "Update Model"
                     RowLayout {
                         CheckBox {
