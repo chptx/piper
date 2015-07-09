@@ -163,14 +163,8 @@ Item {
                             text: "Compute all nodes"
                             checked: true
                             onClicked: {
-                                if (checked) {
-                                    sofaScene.setDataValue("@/piper/dof/allNodes.activated", true);
-                                    updateModelButton.enabled = true;
-                                }
-                                else {
-                                    sofaScene.setDataValue("@/piper/dof/allNodes.activated", false);
-                                    updateModelButton.enabled = false
-                                }
+                                sofaScene.setDataValue("@/piper/dof/allNodes.activated", checked);
+                                updateModelButton.enabled = checked;
                             }
                         }
                         Button {
