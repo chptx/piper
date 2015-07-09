@@ -4,7 +4,6 @@
 #include "ModelWriter.h"
 #include "ModelReader.h"
 #include "Metadata.h"
-#include "MathHelper.h"
 #include "ParserModelFile.h"
 #include "types.h"
 
@@ -707,19 +706,19 @@ namespace piper {
 		}
 
 
-		Quaternion FEModel::getFrameOrientation( const Id& id) const {
-			Quaternion q;
+		Eigen::Quaternion<double> FEModel::getFrameOrientation( const Id& id) const {
+			Eigen::Quaternion<double> q(1.0, 0.0, 0.0, 0.0);
 			const Frame* fr= get<Frame>( id);
 			if (fr->isCompletelyDefined()) {
-				Nodecoord o= get<Node>( fr->getOriginId())->get();
-				Nodecoord f= get<Node>( fr->getFirstDirectionId())->get();
-				Nodecoord p= get<Node>( fr->getPlaneId())->get();
+				Coord o= get<Node>( fr->getOriginId())->get();
+				Coord f= get<Node>( fr->getFirstDirectionId())->get();
+				Coord p= get<Node>( fr->getPlaneId())->get();
 				fr->getQuatOrientation( o, f, p, fr->getFirstDirection(), fr->getSecondDirection(), q);
 			}
 			return q;
 		}
 
-		Nodecoord FEModel::getFrameOrigin( const Id& id) const {
+		const Coord& FEModel::getFrameOrigin( const Id& id) const {
 			return get<Node>( get<Frame>( id)->getOriginId())->get();
 		}
 

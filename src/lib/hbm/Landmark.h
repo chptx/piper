@@ -31,7 +31,7 @@ namespace hbm {
  */
 class GenericControlPoint {
 public:
-    typedef std::set<Nodecoord> Point3DCont;
+    typedef std::set<Coord> Point3DCont;
 
 HBM_EXPORT    GenericControlPoint();
     
@@ -41,7 +41,7 @@ HBM_EXPORT    void serializeXml(tinyxml2::XMLElement* element) const;
     
 HBM_EXPORT    bool hasId();
 HBM_EXPORT    Id id();
-HBM_EXPORT    std::vector<Nodecoord> const& getControlPt3dCont() const; 
+HBM_EXPORT    std::vector<Coord> const& getControlPt3dCont() const; 
 HBM_EXPORT    SId const& getGroupNodeId() const;
 HBM_EXPORT   int getNbControlPt() const;
 HBM_EXPORT   SId const& getContrPtId() const;
@@ -61,7 +61,7 @@ public:
 protected:
     SId controlPointId;
     SId groupNodeId;
-    std::vector<Nodecoord> point3dCont;
+    std::vector<Coord> point3dCont;
 };
 
 
@@ -101,7 +101,7 @@ public :
 
     void setControlPointRole(ControlPointRole iControlPointRole);
 
-     std::vector<Nodecoord> & getControlPt3dCont() ; 
+     std::vector<Coord> & getControlPt3dCont() ; 
      std::vector<double> & getWeight() ;
 
 
