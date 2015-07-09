@@ -33,11 +33,11 @@ namespace piper {
 		}
 
 		void EntityJoint::setEntity1( const std::string& name) {
-			m_entity_name1=name;
+			m_entity1Name=name;
 		}
 
 		void EntityJoint::setEntity2( const std::string& name) {
-			m_entity_name2=name;
+			m_entity2Name=name;
 		}
 
 		//const Id& EntityJoint::getFEJointId() const {
@@ -56,11 +56,11 @@ namespace piper {
 
 
             tinyxml2::XMLElement* jointEntity = element->FirstChildElement("jointEntity");
-            m_entity_name1 = jointEntity->FirstChildElement("name")->GetText();
+            m_entity1Name = jointEntity->FirstChildElement("name")->GetText();
             jointEntity->FirstChildElement("FrameId")->QueryUnsignedText(&m_entity1FrameId);
 
             jointEntity = jointEntity->NextSiblingElement("jointEntity");
-            m_entity_name2 = jointEntity->FirstChildElement("name")->GetText();
+            m_entity2Name = jointEntity->FirstChildElement("name")->GetText();
             jointEntity->FirstChildElement("FrameId")->QueryUnsignedText(&m_entity2FrameId);
 
 			if (element->FirstChildElement("Dof")) {
@@ -85,7 +85,7 @@ namespace piper {
                 // jointEntity 1
                 tinyxml2::XMLElement* xmlJointEntity = element->GetDocument()->NewElement("jointEntity");
                 tinyxml2::XMLElement* xmlJointEntityName = element->GetDocument()->NewElement("name");
-                xmlJointEntityName->SetText(m_entity_name1.c_str());
+                xmlJointEntityName->SetText(m_entity1Name.c_str());
                 xmlJointEntity->InsertEndChild(xmlJointEntityName);
                 tinyxml2::XMLElement* xmlJointEntityFrameId = element->GetDocument()->NewElement("FrameId");
                 xmlJointEntityFrameId->SetText(m_entity1FrameId);
@@ -97,7 +97,7 @@ namespace piper {
                 // jointEntity 2
                 tinyxml2::XMLElement* xmlJointEntity = element->GetDocument()->NewElement("jointEntity");
                 tinyxml2::XMLElement* xmlJointEntityName = element->GetDocument()->NewElement("name");
-                xmlJointEntityName->SetText(m_entity_name2.c_str());
+                xmlJointEntityName->SetText(m_entity2Name.c_str());
                 xmlJointEntity->InsertEndChild(xmlJointEntityName);
                 tinyxml2::XMLElement* xmlJointEntityFrameId = element->GetDocument()->NewElement("FrameId");
                 xmlJointEntityFrameId->SetText(m_entity2FrameId);
