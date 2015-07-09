@@ -44,9 +44,12 @@ def createScene(rootNode):
 
     scene.param.showRigid=False
     scene.param.showRigidScale=0.05
-    scene.param.showOffset=True
+    scene.param.showOffset=False
     scene.param.showOffsetScale=0.05
     scene.param.showAffine=False
+    scene.param.showGP=False
+    scene.param.showGPScale=0.005
+
     scene.param.GPType = "332"
 
     scene.material.data["fat"]["youngModulus"]=50e3
@@ -55,6 +58,7 @@ def createScene(rootNode):
 
     rootNode.createObject('PythonScriptController', name="fixedBonesInteractor", filename=__file__, classname="FixedBoneQmlInteractor")
     rootNode.createObject('PythonScriptController', name="jointControllersInteractor", filename=__file__, classname="JointControllersQmlInteractor")
+    rootNode.createObject('PythonScriptController', name="displayInteractor", filename=__file__, classname="DisplayQmlInteractor")
     rootNode.createObject('RequiredPlugin', name='Anatomy')
 
     rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1)
@@ -144,3 +148,34 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
             target+=t
         target[index]=value
         jointsController[jointName].setTarget(target)
+
+class DisplayQmlInteractor(Sofa.PythonScriptController) :
+
+    def setShowBonesRigids(self, show):
+        global scene
+        for bone in scene.rigids.values():
+            bone.dofs.showObject = show
+
+    def setShowJointsOffset(self, show):
+        global scene
+        for joint in scene.joints.values():
+            joint.parentNode1.dofs.showObject = show
+            joint.parentNode2.dofs.showObject = show
+
+    def setShowGaussPoint(self, show):
+        global scene
+        for behavior in scene.behaviors.values():
+            behavior.sampler.showSamples = show
+
+    def setShowBones(self, show):
+        global scene
+        for bone in scene.rigids.values():
+            for visual in bone.visuals.values():
+                visual.node.activated = show
+
+    def setShowSkin(self, show):
+        global scene
+        global model
+        for solid in model.solidsByTag["skin"]:
+            for deformable in scene.deformables[solid.id].values():
+                deformable.visual.node.activated = show

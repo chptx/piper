@@ -157,6 +157,63 @@ Item {
                 }
                 CollapsibleGroupBox {
                     Layout.fillWidth: true
+                    title: "Visualisation"
+                    ColumnLayout {
+                        width: parent.width
+                        GroupBox {
+                            Layout.fillWidth: true
+                            title: "Entity"
+                            GridLayout {
+                                columns: 2
+                                CheckBox {
+                                    text: "Bones"
+                                    checked: true
+                                    onClicked: {
+                                        sofaScene.pythonInteractor.call("DisplayQmlInteractor", "setShowBones", checked)
+                                    }
+                                }
+                                CheckBox {
+                                    text: "Skin"
+                                    checked: true
+                                    onClicked: {
+                                        sofaScene.pythonInteractor.call("DisplayQmlInteractor", "setShowSkin", checked)
+                                    }
+                                }
+                            }
+                        }
+                        GroupBox {
+                            Layout.fillWidth: true
+                            title: "Simulation"
+                            GridLayout {
+                                columns: 2
+                                CheckBox {
+                                    text: "Bone frames"
+                                    checked: false
+                                    onClicked: {
+                                        sofaScene.pythonInteractor.call("DisplayQmlInteractor", "setShowBonesRigids", checked)
+                                    }
+                                }
+                                CheckBox {
+                                    enabled: false // TODO some modifications in Compliant.StructuralAPI
+                                    text: "Joint frames"
+                                    checked: false
+                                    onClicked: {
+                                        sofaScene.pythonInteractor.call("DisplayQmlInteractor", "setShowJointsOffset", checked)
+                                    }
+                                }
+                                CheckBox {
+                                    text: "Integration points"
+                                    checked: false
+                                    onClicked: {
+                                        sofaScene.pythonInteractor.call("DisplayQmlInteractor", "setShowGaussPoint", checked)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                CollapsibleGroupBox {
+                    Layout.fillWidth: true
                     title: "Update Model"
                     RowLayout {
                         CheckBox {
