@@ -5,7 +5,7 @@
 
 \section introductionparser Introduction
 
-A dedicated XML-based language isused to define the rules needed  
+A dedicated XML-based language is used to define the rules needed  
 to parse the Finite Element Model file format and to define the structure of the HBM according to PIPER description.
 The approach can be used with multiple formats and codes and has been successfully tested against LS-dyna and Pamcrash models. 
 It was selected because it allows the user to implement additional rules for other codes or numerical features without recompiling the software.
@@ -18,12 +18,12 @@ Links to obtain information regarding xml format: [W3SCHOOLS (http://www.w3schoo
 
 \n
 <hr>
-\section genstruct General Structure of the Parser File
+\section genstruct Format rule File
 
+The format rule file define rule to parse keywords for a specific FE format.
 The xml file is organized under the root element "format_description" as follows:
 \li \ref formatinformation
 \li \ref meshcomponent
-\li \ref asso
 \li \ref rule
 
 Description of the general structure of the parser file (Text between <-- and --> is comment) :
@@ -45,11 +45,7 @@ Description of the general structure of the parser file (Text between <-- and --
 		<meshComponent>
 		….
 		</ meshComponent >
-    
-		<-- association element of the parser document: Repetition 1 -->
-		<association>
-		…
-		</association>
+
     
 		<-- rule element of the parser document: Repetition once per keyword to parse -->
 		<rule keyword="kw ">
@@ -172,116 +168,6 @@ Example of \p meshComponent element for LS-Dyna format.\n
 	
 [VTK documentation (http://www.vtk.org/wp-content/uploads/2015/04/file-formats.pdf)]: http://www.vtk.org/wp-content/uploads/2015/04/file-formats.pdf
 
-\subsection asso "association" element
-
-The "association" element is defined to describe the structure of the Human Body Model according to the description of the \ref pipercomp.
-Depending on the FE format of the input Human Body model, a FE component (nodes, groups, material...) is associated with an unique identifier which can be an integer or a name.
-To specify which FE component is involved in  a association, the "keyword" element is used as follows (example considering LS-Dyna format and Pamcrash format):
-
-
-\code{.xml}
-<-- FE component identified by an integer identifier (example for LS Dyna format):  -->
-<keyword kw="*SET_SOLID">
-	<id>10</id>
-</keyword>
-<-- FE component identified by a name (example for Pam-Crash format) -->
-<keyword kw="GROUP">
-	<name>femur</name>
-</keyword>
-\endcode
-			
-In the first example, the FE component corresponding to the keyword *SET_SOLID (a group of solid elements in LS-Dyna) with an identifier equal to 10 is selected and used for the association rule.
-In the second one, the FE component corresponding to the keyword GROUP (a group in Pam-Crash) with an identifier name equal to groupname is selected and used for the association rule.
-
-\subsubsection entity "entity" element
-
-The "entity" element defines association between group(s) of elements (or group(s) of part) in the FE Human Body Model (see \ref pageHbmPreparation) and a \ref piperentity identified by \p name.
-
-Example of "entity" element, the "entity" named Entity_1 is associated with FE components identified by:
-\li the keyword "kw_for_group_of_element3d" and Id 10 and 101
-\li the keyword "kw_for_group_of_element2D" and Id 5 
-
-\code{.xml}
-<entity name="Entity_1">
-	<keyword kw="kw_for_group_of_element3d">
-		<id>10 101</id>
-	</keyword>
-	<keyword kw="kw_for_group_of_element2D">
-		<id>5</id>
-	</keyword>
-</entity>
-\endcode
-
-If the original Finite Element format allows to define a group name, association between group and entity can be made in "auto" mode if the group name correspond to an entity name following PIPER dictionary.
-to be able to use the auto mode, the group name must be parsed in the description of the rule to parse keyword corresponded to group in the considered FE format (\ref pipergroup).
-
-Example of "entity" element with "auto" mode: In this example, two FE group components identified by the keyword "kw_for_group_of_element3d" and ids 10 and 101 are considered and the name defined for each group is used to identified 
- \ref piperentity to be associated with. If the group name identified by  keyword "kw_for_group_of_element3d" and ids 10 is Left_femur, then this group is associated with \ref piperentity left femur.
-
-\code{.xml}
-<entity name="auto">
-	<keyword kw="kw_for_group_of_element3d">
-		<id>10 101</id>
-	</keyword>
-</entity>
-\endcode
-
-
-\subsubsection joint "joint" element
-
-To define a joint between two \ref pipercomp, a frame is associated with each entity involved. This can be achieved using the "setFrame" element that 
-identify the proper FE frame component using the "keyword" element. The "setDof" element is defined to specify degrees of freedom of the joint (relatively to frame defined for entity_1 of the frame).
-
-<b>Example 1:</b> 
-\code{.xml}
-<joint name="Joint_1"> 
-	<entity_1 name="Entiyname1">
-		<setFrame>
-			<keyword kw="kw_frame>
-				<id>60010</id>
-			</keyword>
-		</setFrame>
-	</entity_1>
-	<entity_2 name="Entiyname2">
-		<setFrame>
-			<keyword kw="kw_frame">
-				<id>5050</id>
-			</keyword>
-		</setFrame>
-	</entity_2>
-	<setDof>0 0 0 1 0 1</setDof>
-</joint>
-\endcode
-
-In example, a \ref piperentityjoint named \p Joint_1 is defined between entity \p Entiyname1 and \p Entiyname2. Frame defined in the keyword "kw_frame" with id equal to 60010 is associated with \p Entiyname1 and Frame defined in the keyword "kw_frame" with id equal to 5050 is associated with \p Entiyname2.
-The degree of freedom of the joint are rotation relative to the X axis of the \p Entiyname1 frame and rotation relative to the Z axis of the \p Entiyname1 frame.
-
-\subsubsection landmark "landmark" element
-
-The "landmark" element is used to associated FE group of nodes identified by the "keyword"" elements and a \ref piperlandmark identified by its \p name and \p type (point, barycenter, sphere).
-In the following example, a landmark with \p name Landmark_2 is defined by the group of node identified by the "keyword" element.
-\code{.xml}	
-<landmarks name="Landmark_2" type="sphere">
-	<keyword kw="ground_node_keyword">
-		<id>10002</id>
-	</keyword>
-</landmarks>
-\endcode
-
-\subsubsection parameter "parameter" element
-
-The "parameter" element allows to defined keyword(s) where \ref pipermodelparam identified by \p name is defined.
-
-\code{.xml}	
-<parameter name="parametername">
-	<keyword kw="keyword_1">
-		<id>7000014</id>
-	</keyword>
-	<keyword kw="keyword_2">
-		<id>7000015 7000016</id>
-	</keyword>	
-</parameter>
-\endcode
 
 \subsection rule "rule" element
 
@@ -293,9 +179,15 @@ The "rule" element is used to define all operations to be performed when a previ
 	...						
 </rule>	
 \endcode
+
 \n
 <hr>
-\section varmanip Variable manipulation
+
+\section defrule Define rules
+
+
+
+\subsection varmanip Variable manipulation
 
 The element "variableAssign" is used to assign the result of an operation to the variable identified by \p name.
 The element "variable" defines variable as an input of another element.
@@ -330,7 +222,7 @@ Example of "clearVar" usage:
 
 \n
 <hr>
-\section parsingop Parsing operations
+\subsection parsingop Parsing operations
 
 
 \subsection nextelement "nextLine"" element
@@ -449,9 +341,9 @@ As a result, string_2 is assigned to variable \p var1 and \p var2 is a vector wi
 
 \n
 <hr>
-\section condstat Conditional Statement
+\subsection condstat Conditional Statement
 
-\subsection doifstat "doIf" statement
+\subsubsection doifstat "doIf" statement
 
 The “if” statement is used for conditional execution:\n
 
@@ -468,7 +360,7 @@ The “if” statement is used for conditional execution:\n
     </doIf>
 \endcode
 
-\subsection whilestat "while" statement
+\subsubsection whilestat "while" statement
 
 The “while” statement is used to repeat execution as long as the condition is true:\n
 
@@ -485,7 +377,7 @@ The “while” statement is used to repeat execution as long as the condition i
     </doWhile>
 \endcode
 
-\subsection foreachstat "forEach" statement
+\subsubsection foreachstat "forEach" statement
 
 The “forEach” statement is used to iterate over elements of a vector variable:\n
 
@@ -508,7 +400,7 @@ The “forEach” statement is used to iterate over elements of a vector variabl
 
 \n
 <hr>
-\section boolstat Boolean Operation
+\subsection boolstat Boolean Operation
 
 The following set of operations return a Boolean depending on the result of the evaluation.
 
@@ -516,7 +408,7 @@ The following set of operations return a Boolean depending on the result of the 
 \li \ref notfindbool 
 \li \ref equalbool 
 
-\subsection findbool "find" operation
+\subsubsection findbool "find" operation
 
 This operation returns true if the set of characters defined in “value” is found either in the variable (variable must be a variable of type C) or in the current line being parsed. The option \p pos is used to specify if “value” can be at any position (pos="any") in the variable or only at the beginning (pos=”start”).\n
 
@@ -528,7 +420,7 @@ This operation returns true if the set of characters defined in “value” is f
     <find value="str" pos="any"><variable name="varname"/></find>
 \endcode
     
-\subsection notfindbool "notfind" operation
+\subsubsection notfindbool "notfind" operation
 
 This operation returns true if the set of characters defined in “value” is not found either in the variable nor in the current line being parsed. Syntax and options are the same as for the “find” operation.\n
 \code{.xml}
@@ -553,11 +445,11 @@ This operation returns true if the set of characters "str" defined in value is e
 
 \n
 <hr>
-\section utilities Utilities operation
+\subsection utilities Utilities operation
 
 Utilities operations correspond to operations that can help to manipulate data stored in variables.
 
-\subsection generateid "generateId" operation
+\subsubsection generateid "generateId" operation
 
 the "generateId" element generates an id comprised between a start and an end value stored in variables of type UI and store the result in a variable (vector of UI).
 
@@ -572,7 +464,7 @@ the "generateId" element generates an id comprised between a start and an end va
 
 \n
 <hr>
-\section pipercompop Piper Component operation
+\subsection pipercompop Piper Component operation
 
 This section is related to the operations that can be performed on a of \ref pipercomp. Each PIPER component created during the parsing of files can 
 be identified by its Id (or name) and the keyword defined in \p keyword defined in the \ref rule element used to create it.
@@ -586,7 +478,7 @@ For each \ref pipercomp, methods are available to create it and assign to it par
 \li \ref piperjoint
 \li \ref piperparam
 
-\subsection modelfile Model File assignement
+\subsubsection modelfile Model File assignement
 
 The "objectModelFile" element defines a FE model file to be parsed. It includes only one methode element: "setFile".\n
 \code{.xml}
@@ -595,7 +487,7 @@ The "objectModelFile" element defines a FE model file to be parsed. It includes 
 </objectModelFile>
 \endcode
 
-\subsection pipernode Piper Node operation
+\subsubsection pipernode Piper Node operation
 
 The "objectNode" element adds a node in the Piper model. It includes two methods:
 \li "setId": creates a new node or activates one.
@@ -624,7 +516,7 @@ NODE../..7020551.......-0.869206......-92.601196.........9.03719
 \endcode
 
 
-\subsection piperelem Piper Element operation
+\subsubsection piperelem Piper Element operation
 
 "objectElement1D", "objectElement2D" and "objectElement3D" elements respectively add one-dimensional, two-dimensional and three-dimensional elements in the Piper model. It includes two methods:
 \li "setId": creates a new Piper element or activates one.
@@ -654,7 +546,7 @@ Three-dimensional element:
 </objectElement3D>
 \endcode
 
-\subsection pipergroup Piper Group operation
+\subsubsection pipergroup Piper Group operation
 
 This element defines the group in PIPER model and adds content to it. \p type: defines type of group content (Node, Element3D, Element2D, Element1D, Group)
 \li "setId": creates a new Piper group or activates an already created one.
@@ -686,7 +578,7 @@ Example of group of group using sourceId:
 \endcode
 
 	
-\subsection piperframe Piper Frame operation
+\subsubsection piperframe Piper Frame operation
 
 The "objectFrame" element adds a frame definition in the Piper model. Methods of the "objectFrame" element are:
 \li "setId": creates a new Frame or activates an already created one.
@@ -714,7 +606,7 @@ Example of "objectFrame" element usage:
 </objectFrame> 
 \endcode
 
-\subsection piperjoint Piper Joint operation (obsolete: not needed )
+\subsubsection piperjoint Piper Joint operation (obsolete: not needed )
 
 The "objectJoint" element adds a joint definition in the Piper model. Revolute and Spherical joints are the allowed type of joint. Methods of the "objectJoint" element are:
 \li "setId": creates a new joint or activates an already created one.
@@ -734,7 +626,7 @@ Example of "objectJoint" element usage (REVOLUTE joint):
 </objectJoint>
 \endcode
 
-\subsection piperparam Piper Parameter operation
+\subsubsection piperparam Piper Parameter operation
 
 The "objectParameter" element adds a parameter definition in the Piper model. A parameter allows to associate a parameter name with a value parsed in the file. Methods of the "objectParameter" element are:
 \li "setId": creates a new parameter or activates an already created one.
@@ -753,20 +645,200 @@ Example of "objectParameter" element usage:
 </objectParameter>
 \endcode
 
-\section examples Examples
 
-\li \ref lsdynafixed
-\li \ref lsdynacomma
+
+\section examplesrulefiles Examples of format tules files
+
+\li \ref rulelsdynafixed
+\li \ref rulelsdynacomma
+\li \ref rulepamchrash
+
+\subsection rulelsdynafixed Example of file for LS Dyna format (fixed size)
+\include Formatrules_LSDyna_Fixed.xml
+
+\subsection rulelsdynacomma  Example of file for LS Dyna format (comma separated value)
+\include Formatrules_LSDyna_Separator.xml
+
+\subsection rulepamchrash Example of file for PamCrash format
+\include Formatrules_PamCrash.xml
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\n
+<hr>
+\section asso Model description file
+
+The Model description file (xml format) is defined to describe the structure of the Human Body Model according to the description of the \ref pipercomp.\n
+Following PIPER components can be describe:
+\li \ref piperentity
+\li \ref piperentityjoint
+\li \ref piperlandmark
+\li \ref pipermodelparam
+
+Structure of the model description file:
+\code{.xml}
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE format_description SYSTEM "ModelRules.dtd">
+
+<-- Root element of the description document -->
+<model_description>
+
+	<-- define entity: repeat for each entity in the model -->
+	<entity name="entityname">
+	...
+	</entity>	
+
+	<-- define joint: repeat for each joint in the model -->
+	<joint name="jointname"> 
+	...
+	</joint>
+
+	<-- define landmark: repeat for each landmark in the model -->
+	<landmarks name="landmarkname" type="landmark type">
+	...
+	</landmarks>	
+
+	<-- define parameter: repeat for each parameter in the model -->
+	<parameter name="parametername">
+	...
+	</parameter>
+	
+</model_description>
+\endcode
+
+
+Depending on the FE format of the input Human Body model, a FE component (nodes, groups, material...) is associated with an unique identifier which can be an integer or a name.
+To specify which FE component is involved in  a association, the "keyword" element is used as follows (example considering LS-Dyna format and Pamcrash format):
+
+
+\code{.xml}
+<-- FE component identified by an integer identifier (example for LS Dyna format):  -->
+<keyword kw="*SET_SOLID">
+	<id>10</id>
+</keyword>
+<-- FE component identified by a name (example for Pam-Crash format) -->
+<keyword kw="GROUP">
+	<name>femur</name>
+</keyword>
+\endcode
+			
+In the first example, the FE component corresponding to the keyword *SET_SOLID (a group of solid elements in LS-Dyna) with an identifier equal to 10 is selected and used for the association rule.
+In the second one, the FE component corresponding to the keyword GROUP (a group in Pam-Crash) with an identifier name equal to groupname is selected and used for the association rule.
+
+\subsection entity "entity" element
+
+The "entity" element defines association between group(s) of elements (or group(s) of part) in the FE Human Body Model (see \ref pageHbmPreparation) and a \ref piperentity identified by \p name.
+
+Example of "entity" element, the "entity" named Entity_1 is associated with FE components identified by:
+\li the keyword "kw_for_group_of_element3d" and Id 10 and 101
+\li the keyword "kw_for_group_of_element2D" and Id 5 
+
+\code{.xml}
+<entity name="Entity_1">
+	<keyword kw="kw_for_group_of_element3d">
+		<id>10 101</id>
+	</keyword>
+	<keyword kw="kw_for_group_of_element2D">
+		<id>5</id>
+	</keyword>
+</entity>
+\endcode
+
+If the original Finite Element format allows to define a group name, association between group and entity can be made in "auto" mode if the group name correspond to an entity name following PIPER dictionary.
+to be able to use the auto mode, the group name must be parsed in the description of the rule to parse keyword corresponded to group in the considered FE format (\ref pipergroup).
+
+Example of "entity" element with "auto" mode: In this example, two FE group components identified by the keyword "kw_for_group_of_element3d" and ids 10 and 101 are considered and the name defined for each group is used to identified 
+ \ref piperentity to be associated with. If the group name identified by  keyword "kw_for_group_of_element3d" and ids 10 is Left_femur, then this group is associated with \ref piperentity left femur.
+
+\code{.xml}
+<entity name="auto">
+	<keyword kw="kw_for_group_of_element3d">
+		<id>10 101</id>
+	</keyword>
+</entity>
+\endcode
+
+
+\subsection joint "joint" element
+
+To define a joint between two \ref pipercomp, a frame is associated with each entity involved. This can be achieved using the "setFrame" element that 
+identify the proper FE frame component using the "keyword" element. The "setDof" element is defined to specify degrees of freedom of the joint (relatively to frame defined for entity_1 of the frame).
+
+<b>Example 1:</b> 
+\code{.xml}
+<joint name="Joint_1"> 
+	<entity_1 name="Entiyname1">
+		<setFrame>
+			<keyword kw="kw_frame>
+				<id>60010</id>
+			</keyword>
+		</setFrame>
+	</entity_1>
+	<entity_2 name="Entiyname2">
+		<setFrame>
+			<keyword kw="kw_frame">
+				<id>5050</id>
+			</keyword>
+		</setFrame>
+	</entity_2>
+	<setDof>0 0 0 1 0 1</setDof>
+</joint>
+\endcode
+
+In example, a \ref piperentityjoint named \p Joint_1 is defined between entity \p Entiyname1 and \p Entiyname2. Frame defined in the keyword "kw_frame" with id equal to 60010 is associated with \p Entiyname1 and Frame defined in the keyword "kw_frame" with id equal to 5050 is associated with \p Entiyname2.
+The degree of freedom of the joint are rotation relative to the X axis of the \p Entiyname1 frame and rotation relative to the Z axis of the \p Entiyname1 frame.
+
+\subsection landmark "landmark" element
+
+The "landmark" element is used to associated FE group of nodes identified by the "keyword"" elements and a \ref piperlandmark identified by its \p name and \p type (point, barycenter, sphere).
+In the following example, a landmark with \p name Landmark_2 is defined by the group of node identified by the "keyword" element.
+\code{.xml}	
+<landmarks name="Landmark_2" type="sphere">
+	<keyword kw="ground_node_keyword">
+		<id>10002</id>
+	</keyword>
+</landmarks>
+\endcode
+
+\subsection parameter "parameter" element
+
+The "parameter" element allows to defined keyword(s) where \ref pipermodelparam identified by \p name is defined.
+
+\code{.xml}	
+<parameter name="parametername">
+	<keyword kw="keyword_1">
+		<id>7000014</id>
+	</keyword>
+	<keyword kw="keyword_2">
+		<id>7000015 7000016</id>
+	</keyword>	
+</parameter>
+\endcode
+
+
+
+\section examplesmodelfile Examples of model description file
+
+\li \ref lsdyna
 \li \ref pamchrash
 
-\subsection lsdynafixed Example of file for LS Dyna format (fixed size)
-\include Parsingrules_LSDyna_Fixed.xml
-
-\subsection lsdynacomma  Example of file for LS Dyna format (comma separated value)
-\include Parsingrules_LSDyna_Separator.xml
+\subsection lsdyna Example of file for LS Dyna format (fixed size)
+\include model_01_description_LSDyna.xml
 
 \subsection pamchrash Example of file for PamCrash format
-\include Parsingrules_PamCrash.xml
+\include model_01_description_PamCrash.xml
 
 
 */
