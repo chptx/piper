@@ -52,6 +52,7 @@ set(SOFA_SCENES
     module/sofaPositioning/scenePreparePositioning.py
     module/sofaPositioning/scenePositioning.py
     module/sofaDisplay/DisplayTools.py
+    module/empty.scn
 )
 
 set(QRC_FILES

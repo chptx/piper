@@ -23,7 +23,7 @@ Item {
         visible = true;
     }
     Component.onDestruction: {
-        sofaScene.source = "";
+        sofaScene.source = "file:empty.scn";
     }
 
     Connections {

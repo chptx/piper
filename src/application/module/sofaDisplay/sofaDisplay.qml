@@ -34,7 +34,7 @@ Item {
 
 	}
     Component.onDestruction: {
-        sofaScene.source = "";
+        sofaScene.source = "file:empty.scn";
     }
 
 	SplitView {
