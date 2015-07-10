@@ -49,8 +49,19 @@ public:
     Type type() const {return m_type;}
     void setType(Type type) {m_type = type;}
 
-    std::list<std::string> const& entities() const {return m_entities;}
-    void addEntity(std::string const& name);
+	/// set the entity 2 of the contact and id of group of nodes involed in contact
+    void setEntity2(std::string const& name, const Id& id);
+	/// set the entity 1 of the contact and id of group of nodes involed in contact
+    void setEntity1(std::string const& name, const Id& id);
+
+    std::string const& entity2() const {return m_entity2;}
+    std::string const& entity1() const {return m_entity1;}
+
+	Id groupSlave() const {return m_group2;}
+	Id groupMaster() const {return m_group1;}
+
+	void setkeepThickness() {m_keepThickness=true;}
+	bool getkeepThickness() const {return m_keepThickness;}
 
     /// @return the contact gap or thickness
     double thickness() const {return m_thickness;}
@@ -62,7 +73,9 @@ private:
     std::string m_name;
     Type m_type;
     double m_thickness;
-    std::list<std::string> m_entities;
+	std::string m_entity1, m_entity2;
+	Id m_group1, m_group2;
+	bool m_keepThickness;
 
     /// @todo
     void parseXml(tinyxml2::XMLElement* element);
