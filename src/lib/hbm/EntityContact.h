@@ -49,6 +49,7 @@ public:
 
     Type type() const {return m_type;}
     void setType(Type type) {m_type = type;}
+	void setType(const std::string& type);
 
 	/// set the entity 2 of the contact and id of group of nodes involed in contact
     void setEntity2(std::string const& name, const Id& id);
@@ -58,11 +59,11 @@ public:
     std::string const& entity2() const {return m_entity2;}
     std::string const& entity1() const {return m_entity1;}
 
-	Id groupSlave() const {return m_group2;}
-	Id groupMaster() const {return m_group1;}
+	Id group2() const {return m_group2;}
+	Id group1() const {return m_group1;}
 
 	void setkeepThickness() {m_keepThickness=true;}
-	bool getkeepThickness() const {return m_keepThickness;}
+	bool keepThickness() const {return m_keepThickness;}
 
     /// @return the contact gap or thickness
     double thickness() const {return m_thickness;}

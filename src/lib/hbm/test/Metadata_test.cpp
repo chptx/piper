@@ -68,6 +68,25 @@ protected:
 		EXPECT_EQ(3, metadata.joint("Joint_3_generalized_spring").getEntity2FrameId());
 	}
 
+	void checkContacts() {
+		EXPECT_EQ(2, metadata.contacts().size());
+		EXPECT_TRUE( metadata.hasContact( "contact_1"));
+		EXPECT_EQ("SLIDING", EntityContactType_str[(unsigned int) metadata.contact( "contact_1").type()]);
+		EXPECT_EQ("Entity_1", metadata.contact( "contact_1").entity1());
+		EXPECT_EQ("Entity_2", metadata.contact( "contact_1").entity2());
+		EXPECT_EQ(10, metadata.contact( "contact_1").group1());
+		EXPECT_EQ(13, metadata.contact( "contact_1").group2());
+		EXPECT_FALSE( metadata.contact( "contact_1").keepThickness());
+		EXPECT_EQ(0.5, metadata.contact( "contact_1").thickness());
+		EXPECT_TRUE( metadata.hasContact( "contact_2"));
+		EXPECT_EQ("SLIDING", EntityContactType_str[(unsigned int) metadata.contact( "contact_2").type()]);
+		EXPECT_EQ("Entity_1", metadata.contact( "contact_2").entity1());
+		EXPECT_EQ("Entity_4_Auto", metadata.contact( "contact_2").entity2());
+		EXPECT_EQ(10, metadata.contact( "contact_2").group1());
+		EXPECT_EQ(11, metadata.contact( "contact_2").group2());
+		EXPECT_TRUE( metadata.contact( "contact_2").keepThickness());
+	}
+
 	Metadata metadata;
 
 };
@@ -105,6 +124,9 @@ TEST_F(Metadata_test, joints) {
 	checkJoint();
 }
 
+TEST_F(Metadata_test, contacts) {
+	checkContacts();
+}
 
 TEST_F(Metadata_test, write) {
     // write current model to tmp

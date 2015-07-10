@@ -122,7 +122,6 @@ protected:
 		//frame id to test
 		frameid.push_back(60010);
 
-		std::cout << "OK0" << std::endl;
 
 	}
 
@@ -310,7 +309,6 @@ protected:
 
 TEST_P(FEModel_test, parse)
 {
-	std::cout << "OK1" << std::endl;
 	checkNode();
 	checkElement();
 	checkGroup();
@@ -320,7 +318,6 @@ TEST_P(FEModel_test, parse)
 
 TEST_P(FEModel_test, vtufile)
 {
-	std::cout << "OK2" << std::endl;
 	boost::filesystem::path tmp01 = boost::filesystem::temp_directory_path();
 	tmp01 /= "model_01.vtu";
 	femodel.writeModel(tmp01.string());
