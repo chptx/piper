@@ -510,7 +510,7 @@ namespace piper {
 				if (searchId<Frame>(idframe, addvendorid[0], kwsource)) {
 					Eigen::Quaternion<double> quat=femodel->getFrameOrientation( idframe);
 					Eigen::Matrix3d orient =  quat.toRotationMatrix();
-					Nodecoord org=femodel->getFrameOrigin( idframe);
+					Coord org=femodel->getFrameOrigin( idframe);
 					std::vector<double> coord;
 					coord.push_back(org[0]+orient(0,0));
 					coord.push_back(org[1]+orient(0,1));
