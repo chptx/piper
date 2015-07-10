@@ -90,36 +90,52 @@ void Context::logFailed(QString const& message) {
     log(message);
 }
 
-void Context::newModel(const QUrl& parserRulesFile, const QUrl& sourceModelFile)
+void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile)
 {
-    newModel(parserRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString());
+    newModel(formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString());
 }
 
-void Context::newModel(std::string const& rulesFile, std::string const& sourceModelFile)
+void Context::newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile)
 {
     m_modelFile = "";
     emit modelFileChanged();
 
-	Context::log() << START << "New model | rules: " << QString::fromStdString(rulesFile) << " | source: " << QString::fromStdString(sourceModelFile) << lendl;
+	Context::log() << START << "New model | format rules: " << QString::fromStdString(formatrulesFile) <<
+		"| model description: " << QString::fromStdString(modelrulesFile) <<
+		" | source: " << QString::fromStdString(sourceModelFile) << lendl;
 
-	// validity check of the parsing rules file
-	XMLValidationProcess xmllint(QString::fromStdString(rulesFile), "ParsingRules.dtd");
+	// validity check of the format rules file
+	XMLValidationProcess xmllint(QString::fromStdString(formatrulesFile), "FormatRules.dtd");
 	xmllint.setProcessChannelMode(QProcess::MergedChannels);
 
 	if (!xmllint.canBeStarted()) {
-		Context::log() << WARNING << "parser rule file validity cannot be started" << lendl;
+		Context::log() << WARNING << "Format rule file validity cannot be started" << lendl;
 	}
 	else if (!xmllint.isValid()) {
-		Context::log() << ERRORMSG << "parser rule file is not valid" << lendl;
+		Context::log() << ERRORMSG << "Format rule file is not valid" << lendl;
 		Context::log() << xmllint.readAllStandardOutput() << lendl;
 		emit modelChanged();
 		return;
 	}
 
-    if (BatchEngine::instance().isBatchMode())
-        model().setSource(rulesFile, sourceModelFile);
+	// validity check of the model rules file
+	XMLValidationProcess xmllintmodel(QString::fromStdString(modelrulesFile), "ModelRules.dtd");
+	xmllintmodel.setProcessChannelMode(QProcess::MergedChannels);
+
+	if (!xmllintmodel.canBeStarted()) {
+		Context::log() << WARNING << "Model description file validity cannot be started" << lendl;
+	}
+	else if (!xmllintmodel.isValid()) {
+		Context::log() << ERRORMSG << "Model description file is not valid" << lendl;
+		Context::log() << xmllintmodel.readAllStandardOutput() << lendl;
+		emit modelChanged();
+		return;
+	}
+	
+	if (BatchEngine::instance().isBatchMode())
+        model().setSource(formatrulesFile, modelrulesFile, sourceModelFile);
     else {
-        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&)) &HumanBodyModel::setSource, rulesFile , sourceModelFile ) );
+        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&, std::string const&)) &HumanBodyModel::setSource, formatrulesFile, modelrulesFile , sourceModelFile ) );
     }
 }
 

@@ -20,7 +20,6 @@
 
 #include "MeshDefState.h"
 #include "Node.h"
-#include "NodeCoord.h"
 #include "Element.h"
 #include "Group.h"
 #include "Frame.h"
@@ -32,7 +31,7 @@
 namespace piper {
 	namespace hbm {
 		namespace parser {
-			class Parser;
+			class ParserModelFile;
 		}
 		class ModelWriter;
 		class ModelReader;
@@ -214,13 +213,13 @@ namespace piper {
 			* \param id, id of the frame
 			* \return a quaternion
 			*/
-			Quaternion getFrameOrientation( const Id& id) const; 
+			Eigen::Quaternion<double> getFrameOrientation( const Id& id) const; 
 			/*!
 			*  \brief Get origin of the frame
 			* \param id, id of the frame
 			* \return coordinates of the origin of the frame identified by its id
 			*/
-			Nodecoord getFrameOrigin( const Id& id) const; 
+			const Coord& getFrameOrigin( const Id& id) const; 
 			// ------------- Utilities: Joints -------------
 			int getNbJoints() const {return m_joints.size();}
 			const FEJoints& getJoints() const {return m_joints;}
@@ -260,59 +259,59 @@ namespace piper {
 			/*!
 			*  \brief parse hbm files
 			*
-			*  \param p:  parser rules
+			*  \param p:  model file parser
 			*  \param filename:  string of hbm model file location
 			*  \param whole:  false->only mesh component (nodes and elements), true->all declared component in rule file
 			*
 			*/
-			void parse( parser::Parser* p, const std::string filename, bool whole=true);
+			void parse( parser::ParserModelFile* p, const std::string filename, bool whole=true);
 
 			/*!
 			*  \brief update hbm files using information in metdata
 			*
-			*  \param sourcefile:  path of original FE files of hbm
-			*  \param rulefile:  path of rule file
+			*  \param metadata of hbm
 			*  \param targetdirectory:  patho to target directory to write updated model files
 			*  \param msg:  string to add at the top of the file as comment
 			*
 			*/
-			void update( const std::string& sourcefile, const std::string& rulefile , const std::string& targetdirectory, std::vector<std::string> const& msg);
+			void update( const Metadata& metadata , const std::string& targetdirectory, std::vector<std::string> const& msg);
+
 			/*!
 			*  \brief update hbm files using information in metdata
 			*
-			*  \param sourcefile:  path of original FE files of hbm
-			*  \param rulefile:  path of rule file
+			*  \param metadata of hbm
 			*  \param targetdirectory:  patho to target directory to write updated model files
 			*
 			*/
-			void update( const std::string& sourcefile, const std::string& rulefile , const std::string& targetdirectory);
+			void update( const Metadata& metadata, const std::string& targetdirectory);
+
 			/*!
 			*  \brief update hbm files (only nodes coordinates are updated)
 			*
-			*  \param p:  parser rules
+			*  \param p:  model file parser
 			*  \param filename:  string of hbm model file location
 			*  \param targetdirectory:  patho to target directory to write updated model files
 			*  \param msg:  string to add at the top of the file as comment
 			*
 			*/
-			void update( parser::Parser* p, const std::string& filename, const std::string& targetdirectory, std::vector<std::string> const& msg);
+			void update( parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory, std::vector<std::string> const& msg);
 			/*!
 			*  \brief update hbm files (only nodes coordinates are updated)
 			*
-			*  \param p:  parser rules
+			*  \param p:  model file parser
 			*  \param filename:  string of hbm model file location
 			*  \param targetdirectory:  patho to target directory to write updated model files
 			*
 			*/
-			void update( parser::Parser* p, const std::string& filename, const std::string& targetdirectory);
+			void update( parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory);
 			/*!
 			*  \brief fill medata using information in parser rule (waiting medata module)
 			*
-			*  \param p:  parser rules
+			*  \param p:  model file parser
 			*  \param metadata:  metadata of hbm
 			*
 			*/
-			void fillMetadata( parser::Parser* p, Metadata& metadata);
+			void fillMetadata( parser::ParserModelFile* p, Metadata& metadata);
 		};
 
         template< > HBM_EXPORT void FEModel::set<Node>( Node* node);

@@ -7,8 +7,9 @@ Dialog {
     standardButtons: StandardButton.Ok | StandardButton.Cancel
     visible: false
 
-    property url parserRulesFilePath
     property url modelFilePath
+    property url formatRulesFilePath
+    property url modelRulesFilePath
 
     GridLayout {
         anchors.left: parent.left
@@ -17,17 +18,33 @@ Dialog {
         columns: 3
         Label {
             Layout.alignment: Qt.AlignRight
-            text: "Parser rules file:"
+            text: "Format rules file:"
         }
         TextField {
-            id: parserRulesFileText
+            id: formatRulesFileText
             Layout.fillWidth: true
-            placeholderText: qsTr("Select parser rules file")
+            placeholderText: qsTr("Select format rules file")
         }
         Button {
-            tooltip: qsTr("Select parser rules file")
+            tooltip: qsTr("Select format rules file")
             iconSource: "qrc:///icon/document-open.png"
-            onClicked: selectParserRulesDialog.open()
+            onClicked: selectFormatRulesDialog.open()
+        }
+		
+		
+		Label {
+            Layout.alignment: Qt.AlignRight
+            text: "Model description file:"
+        }
+        TextField {
+            id: modelRulesFileText
+            Layout.fillWidth: true
+            placeholderText: qsTr("Select model description file")
+        }
+        Button {
+            tooltip: qsTr("Select model description file")
+            iconSource: "qrc:///icon/document-open.png"
+            onClicked: selectModelRulesDialog.open()
         }
 
         Label {
@@ -47,12 +64,12 @@ Dialog {
     }
 
     FileDialog {
-        id: selectParserRulesDialog
-        title: qsTr("Select parser rules...")
+        id: selectModelRulesDialog
+        title: qsTr("Select model description...")
         nameFilters: ["xml (*.xml)"]
         onAccepted: {
-            parserRulesFilePath = selectParserRulesDialog.fileUrl
-            parserRulesFileText.text = selectParserRulesDialog.fileUrl
+            modelRulesFilePath = selectModelRulesDialog.fileUrl
+            modelRulesFileText.text = selectModelRulesDialog.fileUrl
         }
     }
 
@@ -65,4 +82,15 @@ Dialog {
             modelFileText.text = selectModelDialog.fileUrl
         }
     }
+
+    FileDialog {
+        id: selectFormatRulesDialog
+        title: qsTr("Select format parser...")
+        nameFilters: ["xml (*.xml)"]
+        onAccepted: {
+            formatRulesFilePath = selectFormatRulesDialog.fileUrl
+            formatRulesFileText.text = selectFormatRulesDialog.fileUrl
+        }
+    }
+
 }
