@@ -60,30 +60,21 @@ Metadata::Metadata() {}
 
 void Metadata::clear()
 {
-    m_versionMajor = PIPER_VERSION_MAJOR;
-    m_versionMinor = PIPER_VERSION_MINOR;
     m_modelPath.clear();
     m_source.clear();
     m_mesh.clear();
     m_rules.clear();
-    m_sourceFormat=FE_FORMAT::UNDEFINED;
+    m_sourceFormat.clear();
     m_landmarks.clear();
     m_controlPoints.clear();
     m_entities.clear();
 }
 
-void Metadata::setSource(FE_FORMAT sourceFormat, std::string const& sourceModelFile)
+void Metadata::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile)
 {
     clear();
-    m_sourceFormat = sourceFormat;
-    m_source = sourceModelFile;
-}
-
-void Metadata::setSource(std::string const& rulesFile, std::string const& sourceModelFile)
-{
-    clear();
-    m_sourceFormat = FE_FORMAT::LS_DYNA; // 06/03/2015 tle - it's a hack
-    m_rules = rulesFile;
+    m_sourceFormat = formatrulesFile;
+    m_rules = modelrulesFile;
     m_source = sourceModelFile;
 }
 
@@ -102,9 +93,9 @@ std::string Metadata::rulePath() const
     return absolutePath(m_rules);
 }
 
-FE_FORMAT Metadata::sourceFormat() const
+std::string Metadata::sourceFormat() const
 {
-    return m_sourceFormat;
+    return absolutePath(m_sourceFormat);
 }
 
 std::string Metadata::meshPath() const
@@ -213,18 +204,28 @@ std::string Metadata::absolutePath(std::string const& p) const
     }
 }
 
+void Metadata::setNameFormat( const std::string& name) {
+	m_nameFormat = name;
+}
+
+std::string Metadata::getNameFormat() const {
+	return m_nameFormat;
+}
+
 void Metadata::read(std::string file)
 {
     clear();
     tinyxml2::XMLDocument model;
     model.LoadFile(file.c_str());
-    if (model.Error()) {
-        std::cerr << "[FAILED] Load model file: " << file << std::endl;
-        if(model.ErrorName())    std::cerr << model.ErrorName() << std::endl;
-        if(model.GetErrorStr1()) std::cerr << model.GetErrorStr1() << std::endl;
-        if(model.GetErrorStr2()) std::cerr << model.GetErrorStr2() << std::endl;
-        return;
-    }
+	if (model.Error()) {
+		clear();
+		std::stringstream str;
+		str << "[FAILED] Load model file: " << file << std::endl;
+		if(model.ErrorName())	    str << model.ErrorName() << std::endl;
+		if(model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
+		if(model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+		throw std::runtime_error(str.str().c_str());
+	}
 
     tinyxml2::XMLElement* element;
 
@@ -232,33 +233,30 @@ void Metadata::read(std::string file)
     std::string version = model.FirstChildElement("piper")->Attribute("version");
     std::vector<std::string> tokens;
     boost::split(tokens, version, boost::is_any_of("."));
-    std::istringstream(tokens[0]) >> m_versionMajor;
-    std::istringstream(tokens[1]) >> m_versionMinor;
+
+    // to be used internally, in parseXml() methods, if necessary
+    unsigned int fileVersionMajor, fileVersionMinor;
+    std::istringstream(tokens[0]) >> fileVersionMajor;
+    std::istringstream(tokens[1]) >> fileVersionMinor;
 
     updateModelPath(file);
 
     // source
     element = model.FirstChildElement("piper")->FirstChildElement("source");
     m_source = element->GetText();
-    m_sourceFormat = FE_FORMAT::UNDEFINED;
-    for (size_t i = 0 ; i < size_t(FE_FORMAT::SIZE) ; ++i) {
-        if (0 == FE_FORMAT_str[i].compare(element->Attribute("format"))) {
-            m_sourceFormat = (FE_FORMAT)i;
-            break;
-        }
-    }
-    if (m_sourceFormat==FE_FORMAT::UNDEFINED) {
-        std::cerr << "hbm::Metadata: unknown source format: " << element->Attribute("format") << std::endl;
-        exit(EXIT_FAILURE);
-    }
 
     // mesh
     element = model.FirstChildElement("piper")->FirstChildElement("mesh");
     m_mesh = element->GetText();
 
-	//rules
-    element = model.FirstChildElement("piper")->FirstChildElement("rules");
+	//model rules
+    element = model.FirstChildElement("piper")->FirstChildElement("model_rules");
     m_rules = element->GetText();
+
+	//format rules
+    element = model.FirstChildElement("piper")->FirstChildElement("format_rules");
+	m_nameFormat = element->Attribute("format");
+    m_sourceFormat = element->GetText();
 
     // Landmarks
     m_landmarks.clear();
@@ -319,10 +317,12 @@ void Metadata::write(const std::string &file)
     boost::filesystem::path filePath(file);
     boost::filesystem::path sourcePath(this->sourcePath());
 	boost::filesystem::path rulePath(this->rulePath());
+	boost::filesystem::path formatrulePath(this->sourceFormat());
     updateModelPath(file);
     m_mesh = filePath.stem().string()+".vtu";
     m_source = relativePath(sourcePath, modelPath()).string();
 	m_rules = relativePath(rulePath, modelPath()).string();
+	m_sourceFormat = relativePath(formatrulePath, modelPath()).string();
 
     // build tinyxml document
     tinyxml2::XMLDocument model;
@@ -333,13 +333,13 @@ void Metadata::write(const std::string &file)
 
     tinyxml2::XMLElement* xmlPiper = model.NewElement("piper");
     std::ostringstream version;
-    version << m_versionMajor << "." << m_versionMinor;
+    version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR;
     xmlPiper->SetAttribute("version", version.str().c_str());
     model.InsertEndChild(xmlPiper);
 
     // source
     element = model.NewElement("source");
-    element->SetAttribute("format", FE_FORMAT_str[(size_t)sourceFormat()].c_str());
+    //element->SetAttribute("format", FE_FORMAT_str[(size_t)sourceFormat()].c_str());
     element->SetText(m_source.c_str());
     xmlPiper->InsertEndChild(element);
 
@@ -349,10 +349,15 @@ void Metadata::write(const std::string &file)
     xmlPiper->InsertEndChild(element);
 
 	//rules
-	element = model.NewElement("rules");
+	element = model.NewElement("model_rules");
 	element->SetText(m_rules.c_str());
     xmlPiper->InsertEndChild(element);
 
+	//formatrules
+	element = model.NewElement("format_rules");
+	element->SetText(m_sourceFormat.c_str());
+	element->SetAttribute("format",m_nameFormat.c_str());
+    xmlPiper->InsertEndChild(element);
 
     // entities
     for (EntityCont::const_iterator it = m_entities.begin(); it!=m_entities.end(); ++it) {

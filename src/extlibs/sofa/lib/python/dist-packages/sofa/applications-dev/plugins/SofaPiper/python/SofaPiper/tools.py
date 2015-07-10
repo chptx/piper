@@ -15,7 +15,7 @@ def getFirstVertex(mesh):
     """ designed to replace Anatomy.Tools.getFirstVertex
     """
     hbmModel = piper.common.Context.instance().model()
-    entity = hbmModel.metadata().entities()[mesh]
+    entity = hbmModel.metadata().entity(mesh)
     if len(entity.groupElement2D) > 0:
         vertex = entity.getOneVertex(hbmModel.fem())
         return vertex

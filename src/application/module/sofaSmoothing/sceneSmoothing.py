@@ -24,6 +24,6 @@ def createScene(rootNode):
     smoother = rootNode.createChild("smoother")
     smoother.createObject("VisualStyle", displayFlags="hideWireframe")
     smoother.createObject("MeshTopology", src="@/origin/loader")
-    smoother.createObject("SmoothMeshEngine", template="Vec3d", name="smoother", input_position="@/origin/loader.position", nb_iterations=1, showOutput=True, printLog=True)
-    smoother.createObject("PiperExporter", template="Vec3d", name="exporter", positions="@smoother.output_position", positionsId="@/origin/loader.positionId")
+    smoother.createObject("SmoothMeshEngine", template="Vec3", name="smoother", input_position="@/origin/loader.position", nb_iterations=1, showOutput=True, printLog=True)
+    smoother.createObject("PiperExporter", template="Vec3", name="exporter", positions="@smoother.output_position", positionsId="@/origin/loader.positionId")
     return rootNode

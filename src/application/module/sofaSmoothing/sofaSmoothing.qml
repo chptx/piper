@@ -16,6 +16,10 @@ Item {
             sofaScene.source = "file:sceneSmoothing.py";
         visible = true;
     }
+    Component.onDestruction: {
+        sofaScene.source = "";
+    }
+
     RowLayout {
         anchors.fill: parent
         spacing: 0
@@ -28,7 +32,7 @@ Item {
                 DynamicContent {
                     defaultContentName: "Viewer"
                     sourceDir: "qrc:/SofaWidgets"
-                    properties: {"scene": sofaScene}
+                    properties: {"scene": sofaScene, "culling": true}
                 }
             }
         }

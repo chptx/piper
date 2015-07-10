@@ -2,23 +2,32 @@
 
 \tableofcontents
 
-Help on the Graphical User Interface (GUI) of the PIPER application.
+This section provides basic help on the Graphical User Interface (GUI) of the PIPER application.
 
 \section guiprincipal Main PIPER window
 
 The main window is composed of:
-\li \ref modelmenu : to create, save and load a PIPER model and update Finite element model.
-\li \ref modulselect : available modules in the PIPER application.
+\li \ref modelmenu : to create from FE files, save and load a PIPER model and update the FE model.
+\li \ref modulselect : to available modules in the PIPER application.
 \li Module output panel: displays output of the current module.
 \li Log message panel: provides information on the current module (Log panel button: show/hide the log panel).
 
 \image html gui_01.png "Main PIPER window" 
-\image latex gui_01.png "Main PIPER window" width=\textwidth
+\image latex gui_01.png "Main PIPER window" width=0.8\textwidth
 
 \subsection modelmenu Model menu
 Action:\n
 <b>Model -> New:</b>
-Creates a new PIPER model from a finite element human body model. It Requires to select both the parser rules file and main FEM file.\n
+Creates a new PIPER model from a finite element human body model. It Requires to select:
+<ol> 
+<li> xml file with rule to parse the format (\ref genstruct)
+<li> xml file with model description (\ref asso)
+<li> FE model file
+</ol>
+
+\image html gui_02.png "create a New model" 
+\image latex gui_02.png "create a New model" width=0.8\textwidth
+
 <b>Model -> Open:</b>
 Opens a PIPER model (the user has to Select the XML file of the PIPER model).\n
 <b>Model -> Save (or save as):</b>
@@ -28,7 +37,7 @@ Exports the model (transformed by PIPER application) in  a new directory. It Gen
 
 \subsection modulselect Module Selection
 
-Available modules integrated in the PIPER application can be selected in the module selection panel. For each module, see help module:
+Available modules integrated in the PIPER application can be selected in the module selection panel. For each module, see the help module section.
 
 \subsection display3DContext 3D Display Context
 
@@ -44,18 +53,13 @@ MultiView display is available by drag+dropping the very Top-Right corner of the
 \n In order to remove the Multiple views created, one has to operate backward, namely drag+dropping the very Top-Right corner of the multiple (sub) 3D context towards another sub 3D context located on its right side or on its upper side. Alternatively, the bottom left corner offers the same functionality in opposite directions.
 \n The creation order should be reversely followed, for instance in the following image, one of the two vertically stacked 3D display context should be merged (removed) with the other one before trying to remove the remaining left or right 3D display context.
 \image html 3ddisplaymultiview.png "3D Display Module : Multiview"
-\image latex 3ddisplaymultiview.png "3D Display Module : Multiview" width=0.75\textwidth
+\image latex 3ddisplaymultiview.png "3D Display Module : Multiview" width=0.8\textwidth
 
 \subsubsection secDisplay3d Viewer configuration
 
 \image html 3ddisplayConfig.png "3D view configuration"
-\image latex 3ddisplayConfig.png "3D view configuration" width=0.75\textwidth
+\image latex 3ddisplayConfig.png "3D view configuration" width=0.8\textwidth
 
 The current view can be configured using the right dynamic panel which appears when clicking on the + sign. The displayed component is \b viewer, selected by the bottom dynamic panel.
-
-\li \ref modulecheck
-\li \ref modulesofadisplay
-\li \ref modulekriging
-\li \ref modulesofasmoothing
 
 */

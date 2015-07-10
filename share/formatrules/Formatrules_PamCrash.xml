@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!DOCTYPE format_description SYSTEM "ParsingRules.dtd">
+<!DOCTYPE format_description SYSTEM "FormatRules.dtd">
 <format_description>
 	<formatInformation format="PamCrash">
 		<comment>$ #</comment>
@@ -24,33 +24,8 @@
 		</elementOrdering>
 	</meshComponent>
 
-	<association>
-		<entity name="Auto">
-			<keyword kw="GROUP">
-				<name>'Entity_4_Auto' 'Entity_5_Auto'</name>
-			</keyword>
-		</entity>
 
 
-		<parameter name="Density">
-			<keyword kw="MATER">
-				<id>101</id>
-			</keyword>
-		</parameter>
-	
-		<parameter name="ModuleG">
-			<keyword kw="MATER">
-				<id>101</id>
-			</keyword>
-		</parameter>
-		
-		<parameter name="Thickness">
-			<keyword kw="PART">
-				<id>7000000</id>
-			</keyword>
-		</parameter>		
-	</association>	
-	
 	<rule keyword="PART">
 		<parseRule>	
 			<curLine/>		
@@ -92,8 +67,8 @@
 			</body>
 		</doIf>		
 	</rule>
-	
-	
+
+
 	<rule keyword="INCLU"> 
 		<parseRule>	
 			<curLine/>		
@@ -252,7 +227,7 @@
 					<parse format="C" length="0" offset="2" repeat="8" separator="ws" offsetrepeat="1"><variableAssign name="Content"/></parse>
 				</parseRule>
 				<nextLine/>		
-				<forEach>
+				<!-- <forEach>
 					<variable name="Content"/>
 					<variableAssign name="CurContent"/>
 					<body>
@@ -285,12 +260,46 @@
 							</body>
 						</doIf>	
 					</body>
-				</forEach>
+				</forEach> -->
 				<doIf>
 					<condition>
 						<equal value="NOD"><variable name="GroupTypeContent"/></equal>
 					</condition>
 					<body>
+						<forEach>
+							<variable name="Content"/>
+							<variableAssign name="CurContent"/>
+							<body>
+								<doIf>
+									<condition>
+										<find value=":" pos="any"><variable name="CurContent"/></find>
+									</condition>
+									<body>
+										<parseRule>
+											<variable name="CurContent"/>
+											<parse format="UIpos" length="0" offset="0" repeat="1" separator=":"><variableAssign name="ContentToAddStart"/></parse>
+											<parse format="UIpos" length="0" offset="1" repeat="1" separator=":"><variableAssign name="ContentToAddEnd"/></parse>
+										</parseRule>	
+										<generateId>
+											<start><variable name="ContentToAddStart"/></start>
+											<end><variable name="ContentToAddEnd"/></end>
+											<variableAssign name="ContentToAdd"/>
+										</generateId>
+									</body>
+								</doIf>
+								<doIf>
+									<condition>
+										<notfind value=":" pos="any"><variable name="CurContent"/></notfind>
+									</condition>
+									<body>
+										<parseRule>
+											<variable name="CurContent"/>
+											<parse format="UIpos" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ContentToAdd"/></parse>
+										</parseRule>
+									</body>
+								</doIf>	
+							</body>
+						</forEach>
 						<append value="_Node">
 							<variable name="GroupName"/>	
 							<variableAssign name="GroupName_Node"/>							
@@ -311,6 +320,40 @@
 						<equal value="ELE"><variable name="GroupTypeContent"/></equal>
 					</condition>
 					<body>
+						<forEach>
+							<variable name="Content"/>
+							<variableAssign name="CurContent"/>
+							<body>
+								<doIf>
+									<condition>
+										<find value=":" pos="any"><variable name="CurContent"/></find>
+									</condition>
+									<body>
+										<parseRule>
+											<variable name="CurContent"/>
+											<parse format="UIpos" length="0" offset="0" repeat="1" separator=":"><variableAssign name="ContentToAddStart"/></parse>
+											<parse format="UIpos" length="0" offset="1" repeat="1" separator=":"><variableAssign name="ContentToAddEnd"/></parse>
+										</parseRule>	
+										<generateId>
+											<start><variable name="ContentToAddStart"/></start>
+											<end><variable name="ContentToAddEnd"/></end>
+											<variableAssign name="ContentToAdd"/>
+										</generateId>
+									</body>
+								</doIf>
+								<doIf>
+									<condition>
+										<notfind value=":" pos="any"><variable name="CurContent"/></notfind>
+									</condition>
+									<body>
+										<parseRule>
+											<variable name="CurContent"/>
+											<parse format="UIpos" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ContentToAdd"/></parse>
+										</parseRule>
+									</body>
+								</doIf>	
+							</body>
+						</forEach>
 						<append value="_Element1D">
 							<variable name="GroupName"/>	
 							<variableAssign name="GroupName_E1D"/>							
@@ -357,6 +400,40 @@
 						<equal value="PART"><variable name="GroupTypeContent"/></equal>
 					</condition>
 					<body>
+						<forEach>
+							<variable name="Content"/>
+							<variableAssign name="CurContent"/>
+							<body>
+								<doIf>
+									<condition>
+										<find value=":" pos="any"><variable name="CurContent"/></find>
+									</condition>
+									<body>
+										<parseRule>
+											<variable name="CurContent"/>
+											<parse format="UIpos" length="0" offset="0" repeat="1" separator=":"><variableAssign name="ContentToAddStart"/></parse>
+											<parse format="UIpos" length="0" offset="1" repeat="1" separator=":"><variableAssign name="ContentToAddEnd"/></parse>
+										</parseRule>	
+										<generateId>
+											<start><variable name="ContentToAddStart"/></start>
+											<end><variable name="ContentToAddEnd"/></end>
+											<variableAssign name="ContentToAdd"/>
+										</generateId>
+									</body>
+								</doIf>
+								<doIf>
+									<condition>
+										<notfind value=":" pos="any"><variable name="CurContent"/></notfind>
+									</condition>
+									<body>
+										<parseRule>
+											<variable name="CurContent"/>
+											<parse format="UIpos" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ContentToAdd"/></parse>
+										</parseRule>
+									</body>
+								</doIf>	
+							</body>
+						</forEach>
 						<objectGroup type="Group">
 							<setId><variable name="GroupName"/></setId>
 							<sourceId>BEAM SPRING SHELL SOLID</sourceId>
@@ -461,7 +538,7 @@
 				<equal value="SHPERICA"><variable name="JointType"/></equal> 
 			</condition>
 			<body>
-<!-- 				<objectJoint> 
+				<!-- 				<objectJoint> 
 					<setId><variable name="JointId"/></setId>
 					<setType>spherical</setType>
 					<addNode><variable name="JointN1"/></addNode>
@@ -473,7 +550,7 @@
 				<equal value="REVOLUTE"><variable name="JointType"/></equal> 
 			</condition>
 			<body>
-<!-- 				<objectJoint> 
+				<!-- 				<objectJoint> 
 					<setId><variable name="JointId"/></setId>
 					<setType>revolute</setType>
 					<addNode><variable name="JointN1"/></addNode>
@@ -524,5 +601,4 @@
 		</doIf>
 		<nextLine/>
 	</rule>
-	
 </format_description>

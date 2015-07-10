@@ -19,8 +19,9 @@ protected:
 
     void checkSource() {
         EXPECT_TRUE(boost::filesystem::equivalent("data/model_01.dyn", metadata.sourcePath()));
-        EXPECT_TRUE(boost::filesystem::equivalent("data/Parsingrules_LSDyna_Fixed.xml", metadata.rulePath()));
-        EXPECT_EQ(piper::hbm::FE_FORMAT::LS_DYNA, metadata.sourceFormat());
+        EXPECT_TRUE(boost::filesystem::equivalent("data/model_01_description_LSDyna.xml", metadata.rulePath()));
+		boost::filesystem::path full_path_check = boost::filesystem::system_complete("../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml");
+        EXPECT_TRUE(boost::filesystem::equivalent( full_path_check, metadata.sourceFormat()));
     }
 
     void checkEntity() {
@@ -72,16 +73,7 @@ protected:
 };
 
 TEST_F(Metadata_test, version) {
-    EXPECT_EQ(0, metadata.versionMajor());
-    EXPECT_EQ(1, metadata.versionMinor());
-    boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
-    tmp /= "piper_hbm_test_metadata_version.xml";
-    metadata.write(tmp.string());
-
-    Metadata mRead;
-    mRead.read(tmp.string());
-    EXPECT_EQ(PIPER_VERSION_MAJOR, mRead.versionMajor());
-    EXPECT_EQ(PIPER_VERSION_MINOR, mRead.versionMinor());
+    // for now nothing to test
 }
 
 TEST_F(Metadata_test, source) {

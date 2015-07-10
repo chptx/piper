@@ -1,17 +1,17 @@
 /*! \page moduleSofaPositioning Sofa Positioning Module
 
-This module implements a light physics simulation to let the user position the model in a realistic and precise way.
+This module implements a light physics simulation to let the user position the model.
 
-\image html moduleSofaPositioning01.png "Sofa Positioning Module UI" 
-\image latex moduleSofaPositioning01.png "Sofa Positioning Module UI" width=\textwidth
+\image html moduleSofaPositioning01.png "Sofa Positioning Module UI: multiple views of the model and on the right panel to manipulate joints" 
+\image latex moduleSofaPositioning01.png "Sofa Positioning Module UI: multiple views of the model and on the right panel to manipulate joints" width=0.8\textwidth
 
 \section secModuleSofaPositioning3dView 3D View
 
 Using the \ref display3DContext this module shows to the user:
-- the skin envelop of the model in semi translucent pink
-- the bones in white
+- the skin envelop of the model in semi translucent pink if the skin entity has been defined in \ref piperentity.
+- the bones in white (for bones \ref piperentity defined in PIPER model)
 - the frames of the robotic joints (x: red, y: green, z: blue)
-- white dots to represent the model nodes, when "Compute all nodes" is selected
+- white dots to represent the model nodes, when "Compute all nodes" is selected (not shown in the figure)
 
 \section secModuleSofaPositioningControl Controlling the positioning
 

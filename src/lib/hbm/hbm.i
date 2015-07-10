@@ -14,6 +14,8 @@
 #include "Entity.h"
 #include "EntityJoint.h"
 #include "Landmark.h"
+#include <Eigen/Dense>
+#include <Eigen/Geometry>
 %}
 
 namespace std {
@@ -103,16 +105,16 @@ public:
 
 %extend FEModel {
     std::vector<double> getFrameOrientationVec( const Id& id) const {
-        piper::hbm::Quaternion q = self->getFrameOrientation(id);
+        Eigen::Quaternion<double> q = self->getFrameOrientation(id);
         std::vector<double> vec;
-        vec.push_back(q.x);vec.push_back(q.y);vec.push_back(q.z);vec.push_back(q.w);
+        vec.push_back(q.x());vec.push_back(q.y());vec.push_back(q.z());vec.push_back(q.w());
         return vec;
     }
 
     std::vector<double> getFrameOriginVec( const Id& id) const {
-        piper::hbm::Nodecoord c = self->getFrameOrigin(id);
+        piper::hbm::Coord c = self->getFrameOrigin(id);
         std::vector<double> vec;
-        vec.push_back(c.getX());vec.push_back(c.getY());vec.push_back(c.getZ());
+        vec.push_back(c[0]);vec.push_back(c[1]);vec.push_back(c[2]);
         return vec;
     }
 };
@@ -140,6 +142,7 @@ typedef std::map<std::string, piper::hbm::Entity> EntityCont;
 typedef std::map<std::string, piper::hbm::EntityJoint> JointCont;
 
 EntityCont const& entities();
+piper::hbm::Entity const& entity(const std::string& entityname) const;
 JointCont& joints();
 
 typedef std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint> InteractionControlPointCont; 

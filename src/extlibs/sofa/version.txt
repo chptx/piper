@@ -2,17 +2,17 @@ This file describes the versions of the pre-compiled sofa libraries for the diff
 
 ** Windows/AMD64
 
-repository      revision
-sofa	        0c64eb3d63136746f46bdad00ff4ef4860a7cf78
-branchingimage  3afc6783177321afba2d8bb23a03117131eb764f
-sofaqtquick     d2460ff898b284ec52f683f921eeba6f30c59e67
-piper_sofa      d1fe368145f882c60c5068a7bee3323866eeb4e9
+repository      tag/revision	compilation options
+sofa	        piper-v0_3	USE_FLOAT
+branchingimage  piper-v0_3	USE_FLOAT
+sofaqtquick     piper-v0_3	USE_FLOAT
+piper_sofa      piper-v0_3	USE_FLOAT
 
 
 ** x86_64-linux-gnu
 
-repository      revision
-sofa            18113fad64cb2599edd58cf8712a4fb0a842715d
-BranchingImage  3afc6783177321afba2d8bb23a03117131eb764f
-sofaqtquick     acc7a691fc303c0e0c11c6d327ad0533987a6b3e
-piper_sofa      8758a09b6c03df96a5c3b20d7460020aebac1d4e
+repository      tag/revision
+sofa            piper-v0_3
+BranchingImage  piper-v0_3
+sofaqtquick     piper-v0_3
+piper_sofa      piper-v0_3

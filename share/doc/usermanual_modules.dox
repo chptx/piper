@@ -2,10 +2,10 @@
 
 \tableofcontents
 
-Here describe the gui and its principles (need waiting to freeze the GUI)
+Here describe the help for the following modules:
 
 - \subpage modulecheck
-- \subpage modulesofadisplay
+- \subpage module3ddisplay
 - \subpage modulekriging
 - \subpage moduleSofaPositioning
 - \subpage modulesofasmoothing

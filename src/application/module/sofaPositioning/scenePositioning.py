@@ -49,6 +49,8 @@ def createScene(rootNode):
     scene.param.showAffine=False
     scene.param.GPType = "332"
 
+    scene.material.data["fat"]["youngModulus"]=50e3
+
     scene.createScene()
 
     rootNode.createObject('PythonScriptController', name="fixedBonesInteractor", filename=__file__, classname="FixedBoneQmlInteractor")
@@ -65,12 +67,12 @@ def createScene(rootNode):
     allNodes = scene.nodes["dof"].createChild("allNodes")
     # export all nodes mapped on flesh
     modelNode = allNodes.createChild("model_allNodes")
-    modelNode.createObject("PiperMeshLoader", name="loader", loadModel=True)
+    modelNode.createObject("PiperMeshLoader", name="loader", loadAllNodes=True)
     allNodesMO = modelNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
     Flexible.API.insertLinearMapping(modelNode,
         dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
         position=allNodesMO, labelImage=scene.labelImage, labels=scene.skinLabels )
-    modelNode.createObject("PiperExporter", template="Vec3d", name="exporter", guiEventName="exportFullModel", positions="@allNodes.position", positionsId="@loader.positionId")
+    modelNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportFullModel", positions="@allNodes.position", positionsId="@loader.positionId")
 
     # export entities nodes
     for solid in model.solids.values():
@@ -88,7 +90,7 @@ def createScene(rootNode):
             Flexible.API.insertLinearMapping(boneNode,
                 dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
                 position=allNodesMO, labelImage=scene.labelImage, labels=scene.skinLabels )
-        boneNode.createObject("PiperExporter", template="Vec3d", name="exporter", guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
+        boneNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
 
     return rootNode
 
@@ -137,11 +139,8 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
     def setJointTarget(self, jointName, index, value):
         global jointsController
         targetOrig=jointsController[jointName].mapping.targets
-        print "python"
         target=list()
         for t in targetOrig:
             target+=t
-        print value, target
         target[index]=value
-        print "target:",target
         jointsController[jointName].setTarget(target)

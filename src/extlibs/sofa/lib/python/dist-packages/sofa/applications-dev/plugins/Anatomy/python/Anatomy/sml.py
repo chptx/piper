@@ -119,10 +119,10 @@ def insertBiFromModel(scene):
 
     mergeNode = scene.createChild(scene.nodes["image"], "merge")
     # label
-    scene.labelImage = BranchingImage.API.Image.createMergeBranchingImages(mergeNode, "label", scene.BIs.values() , scene.entitiesProp.getConnectionString())
+    scene.labelImage = BranchingImage.API.Image.createMergeBranchingImages(mergeNode, "label", scene.BIs.values(), scene.entitiesProp.getConnectionString())
     scene.labelImage.addViewer()
     # young
-    scene.youngImage = BranchingImage.API.Image.createTransferFunction(mergeNode, "young", scene.labelImage, scene.entitiesProp.getYoungMap())
+    scene.youngImage = BranchingImage.API.Image.createTransferFunction(mergeNode, "young", scene.labelImage, scene.entitiesProp.getYoungMap(), resultTemplateTypeSuffix="D")
     # density
     scene.densityImage = BranchingImage.API.Image.createTransferFunction(scene.nodes["merge"], "density", scene.labelImage, scene.entitiesProp.getDensityMap())
 
@@ -513,23 +513,23 @@ class SceneRegistration(SceneSimu):
 
 #            node = source.node.createChild("registration")
 #            target.node.addChild(node)
-#            node.createObject('MechanicalObject', template="Vec1d", name="dofs")
-#            node.createObject('DistanceToMeshMultiMapping', template="Vec3d,Vec1d", name="mapping", input="@"+source.node.getPathName()+"/. @"+target.node.getPathName()+"/.", output="@.",  normals2="@"+SofaPython.Tools.getObjectPath(target.normals)+".normals",
+#            node.createObject('MechanicalObject', template="Vec1", name="dofs")
+#            node.createObject('DistanceToMeshMultiMapping', template="Vec3,Vec1", name="mapping", input="@"+source.node.getPathName()+"/. @"+target.node.getPathName()+"/.", output="@.",  normals2="@"+SofaPython.Tools.getObjectPath(target.normals)+".normals",
 ##                                roi1=concat(object1Roi), roi2=concat(object2Roi),
 #                                printLog=False, restLengths='0')
 #            node.createObject('UniformCompliance', name='compliance', compliance=1./self.param.ICPstiffness, isCompliance='0')
 
 #            node = target.node.createChild("registration")
 #            source.node.addChild(node)
-#            node.createObject('MechanicalObject', template="Vec1d", name="dofs")
-#            node.createObject('DistanceToMeshMultiMapping', template="Vec3d,Vec1d", name="mapping", input="@"+target.node.getPathName()+"/. @"+source.node.getPathName()+"/.", output="@.",  normals2="@"+SofaPython.Tools.getObjectPath(source.normals)+".normals",
+#            node.createObject('MechanicalObject', template="Vec1", name="dofs")
+#            node.createObject('DistanceToMeshMultiMapping', template="Vec3,Vec1", name="mapping", input="@"+target.node.getPathName()+"/. @"+source.node.getPathName()+"/.", output="@.",  normals2="@"+SofaPython.Tools.getObjectPath(source.normals)+".normals",
 ##                                roi1=concat(object1Roi), roi2=concat(object2Roi),
 #                                printLog=False, restLengths='0')
 #            node.createObject('UniformCompliance', name='compliance', compliance=1./self.param.ICPstiffness, isCompliance='0')
 
 
             # @todo add forcefield on target side in case of simulated target
-            source.node.createObject('ClosestPointRegistrationForceField', name='ICP', template='Vec3d',
+            source.node.createObject('ClosestPointRegistrationForceField', name='ICP', template='Vec3',
                                     sourceTriangles='@'+source.topology.name+'.triangles' , sourceNormals='@'+source.normals.name+'.normals',
                                     position='@'+SofaPython.Tools.getObjectPath(target.dofs)+'.position' ,  triangles='@'+SofaPython.Tools.getObjectPath(target.topology)+'.triangles', normals='@'+SofaPython.Tools.getObjectPath(target.normals)+'.normals',
                                     stiffness=self.param.ICPstiffness, blendingFactor=self.param.blendingFactor, normalThreshold=self.param.normalThreshold, outlierThreshold=self.param.outlierThreshold,
@@ -664,7 +664,7 @@ class SceneScale(SofaPython.sml.BaseScene):
         imageNode = self.createChild(self.node, "image")
         self.labelImage = BranchingImage.API.Image(imageNode, "label")
         self.labelImage.addContainer(directory=self.dataDir)
-        self.youngImage = BranchingImage.API.Image(imageNode, "young", "ImageD")
+        self.youngImage = BranchingImage.API.Image(imageNode, "young", "ImageR")
         self.youngImage.addContainer(directory=self.dataDir)
         
         self.nodes["dofRigid"] = None
@@ -710,7 +710,7 @@ class SceneScale(SofaPython.sml.BaseScene):
                 self.deformables[solid.id] = smlTools.insertDeformable(solid, self.nodes["dofAffine"], None, self.nodes["dofAffine"], labelImage=self.labelImage, labels=self.entitiesProp.entities[solid.name].allLabels(), color=self.param.color["skin"])
 
         # Mass
-        self.densityImage = BranchingImage.API.Image(imageNode, "density", imageType="ImageD")
+        self.densityImage = BranchingImage.API.Image(imageNode, "density", imageType="ImageR")
         self.densityImage.addContainer(directory=self.dataDir)
         self.AffineMass = Flexible.API.AffineMass(self.nodes["dofAffine"], self.nodes["dofAffine"])
         self.AffineMass.massFromDensityImage(self.nodes["dofRigid"], self.densityImage)

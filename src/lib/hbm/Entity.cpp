@@ -6,148 +6,157 @@
 #include <algorithm>
 
 namespace piper {
-	namespace hbm {
+namespace hbm {
 
-		Entity::Entity()
-		{}
+Entity::Entity()
+{}
 
-		Entity::Entity(std::string const& name)
-			: m_name(name)
-		{}
+Entity::Entity(std::string const& name)
+    : m_name(name)
+{}
 
-		Entity::Entity(tinyxml2::XMLElement* element)
-		{
-			parseXml(element);
-		}
+Entity::Entity(tinyxml2::XMLElement* element)
+{
+    parseXml(element);
+}
 
-		std::string const& Entity::name() const
-		{
-			return m_name;
-		}
+std::string const& Entity::name() const
+{
+    return m_name;
+}
 
-		std::vector<double> Entity::getOneVertex(const FEModel *fem) const
-		{
-			Id idElem2D = *(fem->getGroupElements2D(*(groupElement2D.begin())).get().begin());
-			Id idNode = *(fem->getElement2D(idElem2D).get().begin());
-			Node const& node = fem->getNode(idNode);
-			std::vector<double> vertex;
-			vertex.push_back(node.getCoordX());
-			vertex.push_back(node.getCoordY());
-			vertex.push_back(node.getCoordZ());
-			return vertex;
-		}
+std::vector<double> Entity::getOneVertex(const FEModel *fem) const
+{
+    Id idElem2D = *(fem->getGroupElements2D(*(groupElement2D.begin())).get().begin());
+    Id idNode = *(fem->getElement2D(idElem2D).get().begin());
+    Node const& node = fem->getNode(idNode);
+    std::vector<double> vertex;
+    vertex.push_back(node.getCoordX());
+    vertex.push_back(node.getCoordY());
+    vertex.push_back(node.getCoordZ());
+    return vertex;
+}
 
-		void Entity::parseXml(tinyxml2::XMLElement* element)
-		{
-			m_name = element->FirstChildElement("name")->GetText();
+void Entity::parseXml(tinyxml2::XMLElement* element)
+{
+    m_name = element->FirstChildElement("name")->GetText();
 
-			parseIds(this->groupNode, element->FirstChildElement("groupNode"));
-			parseIds(this->groupElement1D, element->FirstChildElement("groupElement1D"));
-			parseIds(this->groupElement2D, element->FirstChildElement("groupElement2D"));
-			parseIds(this->groupElement3D, element->FirstChildElement("groupElement3D"));
-			parseIds(this->groupGroup, element->FirstChildElement("groupGroup"));
+    parseIds(this->groupNode, element->FirstChildElement("groupNode"));
+    parseIds(this->groupElement1D, element->FirstChildElement("groupElement1D"));
+    parseIds(this->groupElement2D, element->FirstChildElement("groupElement2D"));
+    parseIds(this->groupElement3D, element->FirstChildElement("groupElement3D"));
+    parseIds(this->groupGroup, element->FirstChildElement("groupGroup"));
 
-		}
+}
 
-		void Entity::serializeXml(tinyxml2::XMLElement* element) const
-		{
-			tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
-			xmlName->SetText(name().c_str());
-			element->InsertEndChild(xmlName);
-			tinyxml2::XMLElement* xmlIds;
-			xmlIds = element->GetDocument()->NewElement("groupNode");
-			serializeIds(xmlIds, this->groupNode);
-			element->InsertEndChild(xmlIds);
-			xmlIds = element->GetDocument()->NewElement("groupElement1D");
-			serializeIds(xmlIds, this->groupElement1D);
-			element->InsertEndChild(xmlIds);
-			xmlIds = element->GetDocument()->NewElement("groupElement2D");
-			serializeIds(xmlIds, this->groupElement2D);
-			element->InsertEndChild(xmlIds);
-			xmlIds = element->GetDocument()->NewElement("groupElement3D");
-			serializeIds(xmlIds, this->groupElement3D);
-			element->InsertEndChild(xmlIds);
-			xmlIds = element->GetDocument()->NewElement("groupGroup");
-			serializeIds(xmlIds, this->groupGroup);
-			element->InsertEndChild(xmlIds);
+void Entity::serializeXml(tinyxml2::XMLElement* element) const
+{
+    tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
+    xmlName->SetText(name().c_str());
+    element->InsertEndChild(xmlName);
+    tinyxml2::XMLElement* xmlIds;
+    if (!this->groupNode.empty()) {
+        xmlIds = element->GetDocument()->NewElement("groupNode");
+        serializeIds(xmlIds, this->groupNode);
+        element->InsertEndChild(xmlIds);
+    }
+    if (!this->groupElement1D.empty()) {
+        xmlIds = element->GetDocument()->NewElement("groupElement1D");
+        serializeIds(xmlIds, this->groupElement1D);
+        element->InsertEndChild(xmlIds);
+    }
+    if (!this->groupElement2D.empty()) {
+        xmlIds = element->GetDocument()->NewElement("groupElement2D");
+        serializeIds(xmlIds, this->groupElement2D);
+        element->InsertEndChild(xmlIds);
+    }
+    if (!this->groupElement3D.empty()) {
+        xmlIds = element->GetDocument()->NewElement("groupElement3D");
+        serializeIds(xmlIds, this->groupElement3D);
+        element->InsertEndChild(xmlIds);
+    }
+    if (!this->groupGroup.empty()) {
+        xmlIds = element->GetDocument()->NewElement("groupGroup");
+        serializeIds(xmlIds, this->groupGroup);
+        element->InsertEndChild(xmlIds);
+    }
+}
 
-		}
+void Entity::setName( const std::string& name) {
+    m_name = name;
+}
 
-		void Entity::setName( const std::string& name) {
-			m_name = name;
-		}
+void Entity::getEntityEnvelop( FEModel& femenv, const FEModel& femodel) const {
+    std::vector<ElemDef> env;
+    getEntityEnvelop( env, femodel);
 
-		void Entity::getEntityEnvelop( FEModel& femenv, const FEModel& femodel) const {
-			std::vector<ElemDef> env;
-			getEntityEnvelop( env, femodel);
+    Id offsetidnode=femodel.getNodes().getMaxId();
+    Id offsetidelement2D=femodel.getElements2D().getMaxId();
+    SId nid;
 
-			Id offsetidnode=femodel.getNodes().getMaxId();
-			Id offsetidelement2D=femodel.getElements2D().getMaxId();
-			SId nid;
+    unsigned int count2d=1;
+    for(auto it=env.begin(); it!=env.end(); ++it) {
+        ElemDef curelem=*it;
+        for (auto itt=curelem.begin(); itt!=curelem.end(); ++itt)
+            *itt+=offsetidnode;
+        femenv.set<Element2D>( new Element2D( offsetidelement2D+count2d, curelem));
+        std::copy( femenv.get<Element2D>( offsetidelement2D+count2d)->get().begin(), femenv.get<Element2D>( offsetidelement2D+count2d)->get().end(), std::inserter( nid, nid.end() ) );
+        count2d++;
+    }
+    // add node in fementity
+    for(auto it=nid.begin(); it!=nid.end(); ++it) {
+        femenv.set<Node>( new Node( *it, femodel.get<Node>( (*it)-offsetidnode)->get()));
+    }
+}
 
-			unsigned int count2d=1;
-			for(auto it=env.begin(); it!=env.end(); ++it) {
-				ElemDef curelem=*it;
-				for (auto itt=curelem.begin(); itt!=curelem.end(); ++itt) 
-					*itt+=offsetidnode;
-				femenv.set<Element2D>( new Element2D( offsetidelement2D+count2d, curelem));
-				std::copy( femenv.get<Element2D>( offsetidelement2D+count2d)->get().begin(), femenv.get<Element2D>( offsetidelement2D+count2d)->get().end(), std::inserter( nid, nid.end() ) );
-				count2d++;
-			}
-			// add node in fementity
-			for(auto it=nid.begin(); it!=nid.end(); ++it) {
-				femenv.set<Node>( new Node( *it, femodel.get<Node>( (*it)-offsetidnode)->get()));
-			}
-		}
-		
-		void Entity::getEntityEnvelop( std::vector<ElemDef>& env, const FEModel& femodel) const {
-			bool spy=true;
-			// group element 2D
-			std::vector<ElemDef> v2d;
+void Entity::getEntityEnvelop( std::vector<ElemDef>& env, const FEModel& femodel) const {
+    bool spy=true;
+    // group element 2D
+    std::vector<ElemDef> v2d;
 
-			if (groupElement2D.size() > 0 ) {
-				for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
-					for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
-						SId sid = femodel.getGroupElements2D(*it).get();
-						for(auto it=sid.begin(); it!=sid.end(); ++it) {
-							ElemDef curelem=femodel.get<Element2D>(*it)->get();
-							v2d.push_back( femodel.getElement2D(*it).get());
-						}
-					}
-				}
-				if (groupElement3D.size() > 0)
-					spy = Element2D::checkFreeEdge( v2d);
-			}
-			//std::cout << "v2d.size() : " << v2d.size() << std::endl;
+    if (groupElement2D.size() > 0 ) {
+        for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
+            for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
+                SId sid = femodel.getGroupElements2D(*it).get();
+                for(auto it=sid.begin(); it!=sid.end(); ++it) {
+                    ElemDef curelem=femodel.get<Element2D>(*it)->get();
+                    v2d.push_back( femodel.getElement2D(*it).get());
+                }
+            }
+        }
+        if (groupElement3D.size() > 0)
+            spy = Element2D::checkFreeEdge( v2d);
+    }
+    //std::cout << "v2d.size() : " << v2d.size() << std::endl;
 
-			if (spy && groupElement3D.size() > 0) {
-				std::vector<ElemDef> v3d, v2dadd;
-				VId v2daddId;
-				for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
-					SId sid = femodel.getGroupElements3D(*it).get();
-					for(auto it=sid.begin(); it!=sid.end(); ++it) {
-						v3d.push_back( femodel.getElement3D(*it).get());	
-					}
-				}
-				v2dadd = Element3D::extractElement2DfromElement3Ddefinition( v3d);
-				//std::cout << "v2dadd.size() : " << v2dadd.size() << std::endl;
+    if (spy && groupElement3D.size() > 0) {
+        std::vector<ElemDef> v3d, v2dadd;
+        VId v2daddId;
+        for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
+            SId sid = femodel.getGroupElements3D(*it).get();
+            for(auto it=sid.begin(); it!=sid.end(); ++it) {
+                v3d.push_back( femodel.getElement3D(*it).get());
+            }
+        }
+        v2dadd = Element3D::extractElement2DfromElement3Ddefinition( v3d);
+        //std::cout << "v2dadd.size() : " << v2dadd.size() << std::endl;
 
-				// sort
-				if (v2d.size() > 0) {
-					sort(v2d.begin(), v2d.end(), CompElem());
-					sort(v2dadd.begin(), v2dadd.end(), CompElem());
-					CompElem myTestElem;
-					std::set_difference(v2dadd.begin(), v2dadd.end(), v2d.begin(), v2d.end(), back_inserter(env), myTestElem);
-					env.insert(env.end(), v2d.begin(), v2d.end());
-					//std::cout << "env.size() : " << env.size() << std::endl;
-				}
-				else
-					env = v2dadd;
-			}
-			//std::cout << "env.size() : " << env.size() << std::endl;
-		}
+        // sort
+        if (v2d.size() > 0) {
+            sort(v2d.begin(), v2d.end(), CompElem());
+            sort(v2dadd.begin(), v2dadd.end(), CompElem());
+            CompElem myTestElem;
+            std::set_difference(v2dadd.begin(), v2dadd.end(), v2d.begin(), v2d.end(), back_inserter(env), myTestElem);
+            env.insert(env.end(), v2d.begin(), v2d.end());
+            //std::cout << "env.size() : " << env.size() << std::endl;
+        }
+        else
+            env = v2dadd;
+    }
+    //std::cout << "env.size() : " << env.size() << std::endl;
+}
 
-	}
+}
 }
 
 

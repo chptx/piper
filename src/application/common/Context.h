@@ -49,7 +49,7 @@ public:
 
     hbm::HumanBodyModel& model();
 
-    void newModel(std::string const& rulesFile, std::string const& sourceModelFile);
+    void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile);
     void openModel(std::string const& modelFile);
     void saveModel(std::string const& modelFile);
 
@@ -65,13 +65,15 @@ public:
 
     sofa::simulation::Simulation* sofaSimulation();
 
+    Q_INVOKABLE void unloadSofa();
+
     /** shortcut to get the log stream
      * @see Context::logStream()
      */
     static QTextStream& log() {return instance().logStream();}
 
 public slots:
-    void newModel(const QUrl& parserRulesFile, const QUrl& sourceModelFile);
+    void newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile);
     void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
     void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
     void exportModel(const QUrl& modelDirectory);

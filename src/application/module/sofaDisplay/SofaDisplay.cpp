@@ -75,12 +75,25 @@ SofaDisplay::SofaDisplay():itEntities(0)
             for(int i=0;i<qelementTypes.size();i++)
             {
                 QString componentPath="@/fullModel/"+qelementTypes[i]+"/"+item;
-                reinitItem(sofaScene,componentPath);
+                doReinitItem(sofaScene,componentPath);
                 for(auto it = entities.begin() ; it != entities.end() ; ++it) {
                     QString componentPath="@/"+QString::fromStdString(it->second.name())+"/"+qelementTypes[i]+"/"+item;
-                    reinitItem(sofaScene,componentPath);
+                    doReinitItem(sofaScene,componentPath);
                 } 
             }
+        }
+    }
+
+ }
+
+  void SofaDisplay::reinitItem(QObject* sofaScene,QString const & item){
+    if (!Context::instance().model().empty()) {
+ 
+        if(sofaScene!=nullptr && QQmlProperty::read(sofaScene, "status").toInt()==1){ //verifies that the sofascene is ready (return code 0 null, 1 ready, 2 loading, 3 error)
+                QString componentPath="@/"+item;
+                doReinitItem(sofaScene,componentPath);
+
+            
         }
     }
 
@@ -268,7 +281,20 @@ bool SofaDisplay::setSofaComponentProperty(QObject* sofaScene,QString const& com
     else return false;
 }
 
-bool SofaDisplay::reinitItem(QObject* sofaScene,QString const& componentPath){
+bool SofaDisplay::getSofaComponentProperty(QObject* sofaScene,QString const& componentPath,QString const & property,QVariant & state){
+    QVariant returnedValue;
+    QString dataToLookFor=componentPath+".name";    
+    QMetaObject::invokeMethod(sofaScene, "onDataValue",Q_RETURN_ARG(QVariant, returnedValue),Q_ARG(QString, dataToLookFor));
+
+    if(!returnedValue.isNull()){
+        QString dataToInspect=componentPath+"."+property; 
+        QMetaObject::invokeMethod(sofaScene, "onDataValue",Q_RETURN_ARG(QVariant,state),Q_ARG(QString, dataToInspect));
+        return true;
+    }
+    else return false;
+}
+
+bool SofaDisplay::doReinitItem(QObject* sofaScene,QString const& componentPath){
     QVariant returnedValue;
     QString dataToLookFor=componentPath+".name";    
     QMetaObject::invokeMethod(sofaScene, "onDataValue",Q_RETURN_ARG(QVariant, returnedValue),Q_ARG(QString, dataToLookFor));
@@ -298,5 +324,70 @@ void SofaDisplay::setModelAndEntityItemProperty(QObject* sofaScene, QString cons
         }
     }
 }
+
+void SofaDisplay::setStepNeeded(QObject* sofaScene){
+    componentsNeedingSofaStep["fullModel"]=true;
+    componentsNeedingSofaStep["entities"]=true;
+    componentsNeedingSofaStep["quality"]=true;
+    for(int i=0; i<_sofaEntities.size();++i)
+        componentsNeedingSofaStep[_sofaEntities[i].toStdString()]=true;
+    for(int i=0; i<qelementTypes.size();++i)
+        componentsNeedingSofaStep[qelementTypes[i].toStdString()]=true;
+
+    if (!Context::instance().model().empty()) {
+        if(sofaScene!=nullptr && QQmlProperty::read(sofaScene, "status").toInt()==1){ //verifies that the sofascene is ready (return code 0 null, 1 ready, 2 loading, 3 error)
+            Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+
+             QVariant activated=QVariant::fromValue<bool>(false);
+
+            for(int i=0;i<qelementTypes.size();i++)
+            {
+                QString componentPath="@/fullModel/"+qelementTypes[i];
+                if(getSofaComponentProperty(sofaScene,componentPath,"activated",activated) && activated.toBool()){
+                    componentsNeedingSofaStep[qelementTypes[i].toStdString()]=false;
+                }
+            }
+
+            if(getSofaComponentProperty(sofaScene,"@/fullModel/"+qelementTypes[0]+"/displayQuality","activated",activated) && activated.toBool()){
+                componentsNeedingSofaStep["quality"]=false;
+            }
+
+            if(getSofaComponentProperty(sofaScene,"@/fullModel","activated",activated) && activated.toBool()){
+                componentsNeedingSofaStep["fullModel"]=false;
+            }
+             else {
+                componentsNeedingSofaStep["entities"]=false;
+                for(auto it = entities.begin() ; it != entities.end() ; ++it) {
+                    QString componentPath="@/"+QString::fromStdString(it->second.name());
+                    if(getSofaComponentProperty(sofaScene,componentPath,"activated",activated) && activated.toBool()){
+                        componentsNeedingSofaStep[it->second.name()]=false;
+                    }
+                }
+
+             }
+        }
+    }
+}
+void SofaDisplay::stepIfNeeded(QObject* sofaScene, QString const & component){
+        if (!Context::instance().model().empty()) {
+            if(sofaScene!=nullptr && QQmlProperty::read(sofaScene, "status").toInt()==1){ //verifies that the sofascene is ready (return code 0 null, 1 ready, 2 loading, 3 error)
+                Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+
+                if(component.compare("all")==0){
+                    for(auto it = entities.begin() ; it != entities.end() ; ++it) {
+                        stepIfNeeded(sofaScene,QString::fromStdString((*it).second.name()));
+                    }
+                }
+                else{
+                    if(componentsNeedingSofaStep.find(component.toStdString()) != componentsNeedingSofaStep.end() && componentsNeedingSofaStep[component.toStdString()]){
+                        QMetaObject::invokeMethod(sofaScene, "step");
+                        componentsNeedingSofaStep[component.toStdString()]=false;
+                    }
+                }
+            }
+             
+        }
+}
+
 
 }

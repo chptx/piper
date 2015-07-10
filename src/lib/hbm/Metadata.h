@@ -45,18 +45,16 @@ public:
     void clear();
 
     /// clear the metadata and set the new source
-    void setSource(FE_FORMAT sourceFormat, std::string const& sourceModelFile);
+    void setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile);
 
-    /// clear the metadata and set the new source
-    void setSource(std::string const& rulesFile, std::string const& sourceModelFile);
+	/// set format name
+	void setNameFormat( const std::string& name);
+
+	/// set format name
+	std::string getNameFormat() const;
 
     /// clear the metadata and read the @param file
     void read(std::string file);
-
-    /// version (major) of the piper application which was used to write this model
-    unsigned int versionMajor() const {return m_versionMajor;}
-    /// version (minor) of the piper application which was used to write this model
-    unsigned int versionMinor() const {return m_versionMinor;}
 
     /**
      * Write the Metadata to @param file, take care of sourceModel and mesh path, they are relative to @param file
@@ -72,7 +70,7 @@ public:
      */
     std::string sourcePath() const;
 	std::string rulePath() const;
-    FE_FORMAT sourceFormat() const;
+    std::string sourceFormat() const;
 
     /**
      * @return absolute path to the mesh
@@ -89,7 +87,7 @@ public:
     bool hasInteractionControlPoint( Id id);
     bool addInteractionControlPoint(InteractionControlPoint& ctrlPt);
 
-    EntityCont const& entities() {return m_entities;}
+    EntityCont const& entities() const {return m_entities;}
     Entity const& entity( const std::string& entityname) const;
 	bool hasEntity( const std::string& entityname) const;
     bool addEntity(Entity const& entity);
@@ -107,12 +105,12 @@ private:
      */
     std::string absolutePath(std::string const& path) const;
 
-    unsigned int m_versionMajor, m_versionMinor;
     std::string m_modelPath;
     std::string m_source;
     std::string m_mesh;
 	std::string m_rules;
-    FE_FORMAT m_sourceFormat;
+    std::string m_sourceFormat;
+	std::string m_nameFormat;
     LandmarkCont m_landmarks;
     InteractionControlPointCont m_controlPoints;
     EntityCont m_entities;

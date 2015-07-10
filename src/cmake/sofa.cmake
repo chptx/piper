@@ -16,6 +16,9 @@ set(SOFA_USE_EXTERNAL False CACHE BOOL "Use the specified Sofa install (yes/no)"
 
 set(SOFA_VERSION_NUM "1_0" CACHE VERSION "sofa version number")
 
+set(SOFA_USE_FLOAT True CACHE BOOL "set this if sofa was compiled with SOFA_USE_FLOAT option")
+set(SOFA_USE_DOUBLE False CACHE BOOL "set this if sofa was compiled with SOFA_USE_DOUBLE option")
+
 set(SOFA_BUILD_SUFFIX "" CACHE STRING "sofa build suffix (d=debug, rd=ReleaseWithDebugInfo, default=Relase/minSizeRelease)")
 if(NOT SOFA_BUILD_SUFFIX STREQUAL "d" AND NOT SOFA_BUILD_SUFFIX STREQUAL "rd"  AND NOT SOFA_BUILD_SUFFIX STREQUAL "")
 	set(SOFA_BUILD_SUFFIX "")
@@ -60,9 +63,9 @@ set(SOFA_LIBRARIES
     SofaGuiCommon
     SofaHelper
 )
-if(UNIX)
-    LIST(APPEND SOFA_LIBRARIES SofaPython)
-endif(UNIX)
+#if(UNIX)
+    LIST(APPEND SOFA_LIBRARIES SofaPython SofaSimulationCommon SofaSimulationGraph SofaCore)
+#endif(UNIX)
 
 # required plugins for piper
 set(SOFA_PLUGINS 
@@ -77,6 +80,13 @@ set(SOFA_PLUGINS
     SofaPiper
 )
 
+# to reduce memory consumption Sofa is compiled using USE_FLOAT
+if(SOFA_USE_DOUBLE)
+add_definitions(-DSOFA_DOUBLE)
+elseif(SOFA_USE_FLOAT)
+add_definitions(-DSOFA_FLOAT)
+endif()
+
 #
 # rename SOFA_LIBRARIES with version number and build suffix and debug version (windows only ?)
 #
@@ -86,7 +96,7 @@ if(WIN32)
         LIST(APPEND temp_SOFA_LIBRARIES optimized ${sofa_lib_i}_${SOFA_VERSION_NUM}${SOFA_BUILD_SUFFIX} debug ${sofa_lib_i}_${SOFA_VERSION_NUM}d)
     endforeach()
     set(SOFA_LIBRARIES ${temp_SOFA_LIBRARIES})
-    LIST(APPEND SOFA_LIBRARIES optimized SofaPython_${SOFA_VERSION_NUM}${SOFA_BUILD_SUFFIX}${CMAKE_SHARED_LIBRARY_SUFFIX} debug SofaPython_${SOFA_VERSION_NUM}d${CMAKE_SHARED_LIBRARY_SUFFIX})
+ #   LIST(APPEND SOFA_LIBRARIES optimized SofaPython_${SOFA_VERSION_NUM}${SOFA_BUILD_SUFFIX}${CMAKE_SHARED_LIBRARY_SUFFIX} debug SofaPython_${SOFA_VERSION_NUM}d${CMAKE_SHARED_LIBRARY_SUFFIX})
 else(WIN32)
     set(temp_SOFA_LIBRARIES)
     foreach( sofa_lib_i ${SOFA_LIBRARIES})

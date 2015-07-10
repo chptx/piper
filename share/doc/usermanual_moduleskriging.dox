@@ -29,7 +29,7 @@ Example of control points file:
 <b>Button "ApplyKriging":</b> apply the kriging method with source and destination control points. In output panel, the number of control points and the number of nodes deformed during kriging are displayed.
 
 \n The number of source and target control points should match, otherwise an error occurs. Source control points should as well not be duplicated, otherwise an error occurs. A later version of the module will integrate an option to automatically remove control points duplication as well as specify the precision needed for control points to be considered as duplicates.
-\n Control Points can as well be displayed in the \ref modulesofadisplay .
-\n Once the deformation as been performed using the "ApplyKriging" button, the deformed model can be displayed in the \ref modulesofadisplay and quality of the elements can be evaluated.
+\n Control Points can as well be displayed in the \ref module3ddisplay .
+\n Once the deformation as been performed using the "ApplyKriging" button, the deformed model can be displayed in the \ref module3ddisplay and quality of the elements can be evaluated.
 \n Note that both source and target control points are enrolled with the model nodes during deformation performed by any deformation module, including kriging module, and will themselves be deformed. It would therefore make no sense in applying the deformation several times without reloading a new set of target control points.
 */

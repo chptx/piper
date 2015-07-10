@@ -71,6 +71,7 @@ int main(int argc, char *argv[])
         // TODO: take care of log in batch mode
         // execute the script
         BatchEngine::instance().run(argumentParser.value(batchOption));
+		return app.exec();
     }
     else {
         // interactive mode
@@ -127,8 +128,6 @@ int main(int argc, char *argv[])
         Context::log() << INFO << QStringLiteral("Piper application started") << lendl;
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 
-        return app.exec(); // FIX strange bug: main window does not show up
+        return app.exec();
     }
-
-    return app.exec();
 }

@@ -20,18 +20,22 @@ Item {
 	layer.enabled: true
 
 	Component.onCompleted: {
-        //faut il reutiliser une connection onmodelchanged comme avant dans main.qml : 
-        //    Connections {
-//        target: context
-//        onModelChanged: sofaScene.reload()
-//    }
-		if (Qt.resolvedUrl(sofaScene.source) === "file:sceneDisplay.py")
+        busyIndicator:true
+
+		if (Qt.resolvedUrl(sofaScene.source) === "file:sceneDisplay.py"){
+            //context.unloadSofa()
 			sofaScene.reload()
+        }
 		else
 			sofaScene.source = "file:sceneDisplay.py";
 		visible = true;
         sofaScene.statusChanged.connect(resetScene)
+        context.modelChanged.connect(resetSofa)
+
 	}
+    Component.onDestruction: {
+        sofaScene.source = "";
+    }
 
 	SplitView {
 		id: splitViewDisplayTools
@@ -90,7 +94,7 @@ Item {
 				    DynamicContent {
 					    defaultContentName: "Viewer"
 					    sourceDir: "qrc:/SofaWidgets"
-					    properties: {"scene": sofaScene}
+                        properties: {"scene": sofaScene, "culling": false}
 				    }
 			    }
 		    }
@@ -105,6 +109,7 @@ Item {
         selectExisting: true
 		selectFolder: true
         onAccepted: {
+            busyIndicator:true
             mySofaDisplay.setSaveQualityPath(sofaScene,saveQualityDialog.fileUrl)
             mySofaDisplay.setWriteToFileActivated(sofaScene,true)
             sofaScene.reset() //reset de t=0 ; writestate enregistre sinon a chaque iteration ; ici on set volontairement des valeurs de time et period permetant de n'enregistrer que a la premiere iteration
@@ -112,6 +117,7 @@ Item {
             mySofaDisplay.setWriteToFileActivated(sofaScene,false)
             mySofaDisplay.setSaveQualityPath(sofaScene,"") //hack : will call reinitcomponent on writestate that will close the fileHandle 
             context.logDone("Saved quality metric values to "+saveQualityDialog.fileUrl);
+            busyIndicator:false
         }
     }
 
@@ -128,7 +134,13 @@ Item {
             //TODO sofaViewer.culling=false
             //  mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayElement/visual","cullFace",0)
             //   sofaScene.reset();
+            busyIndicator:false
         }
 
+     }
+     function resetSofa(){
+       
+        if (sofaScene && Qt.resolvedUrl(sofaScene.source) === "file:sceneDisplay.py"){
+            sofaScene.reload()}
      }
 }

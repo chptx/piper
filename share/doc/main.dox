@@ -1,11 +1,21 @@
 /**
 \mainpage Overview
 
-The piper project provides a main application split in several modules which are themselves based on a set of reusable librairies.
+The PIPER project aims to develop a software framework to help with the positioning and the personalization of Human Body Models (HBM) for injury prediction to be used in road safety.
+These models are typically based implemented in commercial excplicit Finite Element (FE) codes such as Ld-Dyna3D (LSTC), Pamcrash, Radioss or Abaqus.
+The framework is designed to be modular. It includes a main application split in several modules which are themselves based on a set of reusable libraries.
+
+The PIPER framework aims to only use geometric or lightweight physics approaches to transform the FE model in order to facilitate the realtime user interactions. 
+The transformation should result in a model that could be used in a simulation with little or no correction.
+
+A schematic overview of the software structure is provided below.
+
+\image html overview_tdpb.png "Overview of the software structure"
+\image latex overview_tdpb.png "Overview of the software structure" width=0.8\textwidth
+
 
 The user manual is divided in the following sections:
-- \ref pageIntroduction
-- \ref pageGlossary 
+- \ref pagemodeldefinition 
 - \ref pageHbmPreparation
 - \ref pageMultiformatParser
 - \ref pageGui

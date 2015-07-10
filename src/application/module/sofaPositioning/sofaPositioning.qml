@@ -22,11 +22,13 @@ Item {
             sofaScene.source = sceneFile;
         visible = true;
     }
+    Component.onDestruction: {
+        sofaScene.source = "";
+    }
 
     Connections {
         target: sofaScene
         onStatusChanged: {
-//            return;
             if (sofaScene.status === Scene.Ready) {
                 if (sofaPositioning.scenePreparation) {
                     sofaPositioning.scenePreparation = false;
@@ -37,7 +39,7 @@ Item {
                     fixedBonesListModel.clear();
                     for (var i=0; i<boneIds.length; i++)
                         fixedBonesListModel.append({"id":boneIds[i]});
-
+                    fixedBonesTableView.resizeColumnsToContents();
 //                    sofaScene.play = true
                 }
             }
@@ -58,7 +60,7 @@ Item {
                 DynamicContent {
                     defaultContentName: "Viewer"
                     sourceDir: "qrc:/SofaWidgets"
-                    properties: {"scene": sofaScene}
+                    properties: {"scene": sofaScene, "culling": true}
                 }
             }
         }
@@ -141,7 +143,7 @@ Item {
                                 target: fixedBonesTableView.selection
                                 onSelectionChanged: {
                                     for (var i=0; i<fixedBonesListModel.count; i++) {
-                                        console.log(i+" "+fixedBonesListModel.get(i)["id"]+" "+fixedBonesTableView.selection.contains(i))
+//                                        console.log(i+" "+fixedBonesListModel.get(i)["id"]+" "+fixedBonesTableView.selection.contains(i))
                                         sofaScene.pythonInteractor.call("FixedBoneQmlInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesTableView.selection.contains(i));
                                     }
                                 }

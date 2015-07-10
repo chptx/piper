@@ -34,6 +34,17 @@ def createScene(rootNode):
     rootNode.createObject('ClipPlane', name="Clip", normal="0 -1 0", position="0 -50 0", active=False)
  
     if not model.empty():
+        #loading fullmodel to sofascene
+        fullModel = rootNode.createChild("fullModel")
+        fullModel.createObject("PiperMeshLoader", name="loader", loadModel=True, triangulate=False, createSubelements=False)
+        i=0
+        for elementKind in elementKindsList:
+            color=SofaPython.Tools.listToStr(colors.getColor(i))
+            insertTopologyViewer(fullModel,elementKind,False,True,color,"fullModel/loader")
+            insertQualityMetric(fullModel,0,elementKind)
+            insertQualityMetricVisu(fullModel,elementKind)
+            insertWriteQualityToFile(fullModel,elementKind)
+            i=i+1
 
         i=0
 
@@ -45,7 +56,7 @@ def createScene(rootNode):
             color=SofaPython.Tools.listToStr(colors.getColor(i))
 
             for elementKind in elementKindsList:
-                insertTopologyViewer(entityNode,elementKind,False,True,color)
+                insertTopologyViewer(entityNode,elementKind,False,True,color,entity.name()+"/loader")
                 insertQualityMetric(entityNode,0,elementKind)
                 insertQualityMetricVisu(entityNode,elementKind)
             i=i+1
@@ -57,7 +68,7 @@ def createScene(rootNode):
                 ctrlPtId = ctrlPt.id()
                 ctrlPtNode = controlPointsNode.createChild("ctrlPt"+str(ctrlPtId))
                 ctrlPtNode.createObject("PiperMeshLoader", name="loader", controlPointId=ctrlPtId, triangulate=False)
-                ctrlPtNode.createObject('MechanicalObject', template='Vec3d', name='ctrlPtPos', showObject='true' , position="@loader.position", showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
+                ctrlPtNode.createObject('MechanicalObject', template='Vec3', name='ctrlPtPos', showObject='true' , position="@loader.position", showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
                 i=i+1
 
         #loading landmarks to sofascene
@@ -66,18 +77,12 @@ def createScene(rootNode):
             lmName = landMark.name()
             lmNode = landmarksNode.createChild(lmName)
             lmNode.createObject("PiperMeshLoader", name="loader", landmarkName=lmName, triangulate=False)
-            lmNode.createObject('MechanicalObject', template='Vec3d', name='landMarkPos', showObject='true' , position="@loader.position", showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
+            lmNode.createObject('MechanicalObject', template='Vec3', name='landMarkPos', showObject='true' , position="@loader.position", showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
             i=i+1
-
-        #loading fullmodel to sofascene
-        fullModel = rootNode.createChild("fullModel")
-        fullModel.createObject("PiperMeshLoader", name="loader", loadModel=True, triangulate=False, createSubelements=False)
-        i=0
-        for elementKind in elementKindsList:
-            insertTopologyViewer(fullModel,elementKind,False,True,SofaPython.Tools.listToStr(colors.getColor(i)))
-            insertQualityMetric(fullModel,0,elementKind)
-            insertQualityMetricVisu(fullModel,elementKind)
-            insertWriteQualityToFile(fullModel,elementKind)
-            i=i+5
+        
+        legendNode = rootNode.createChild("legend")
+        legendNode.createObject('ColorMap', name="ColorMap1", paletteSize="256", colorScheme="Red", showLegend="0")
+        legendNode.createObject('ColorMap', name="ColorMap2", paletteSize="256", colorScheme="Green", showLegend="0")
+        legendNode.createObject('ColorMap', name="ColorMap3", paletteSize="256", colorScheme="BlueInv", showLegend="0")   
 
     return rootNode
