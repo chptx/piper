@@ -143,4 +143,5 @@ TEST_F(Metadata_test, write) {
     checkEntity();
 	checkLandmark();
 	checkJoint();
+	checkContacts();
 }
