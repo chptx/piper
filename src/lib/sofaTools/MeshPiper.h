@@ -46,6 +46,9 @@ namespace sofa {
 namespace helper {
 namespace io {
 
+/** A sofa::helper::io::Mesh for a piper Entity. To be used with generateRigid()
+ * @warning: only the 2D envelop of the entity is loaded.
+ */
 class SOFATOOLS_EXPORT MeshPiper : public Mesh
 {
 public:
