@@ -186,6 +186,7 @@ namespace piper {
 			void AssociationLandmarks::fillmetadata( FEModel* femodel, Metadata& metadata) {
 				if (entity_idf.size()>0) {
 					SId idgn;
+					SId idn;
 					for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
 						if (!GroupGroups::isRegisteredIdFormat( *it)) {
 							stringstream str;
@@ -195,12 +196,17 @@ namespace piper {
 						}
 						idgn.insert( GroupNode::getIdfromIdFormat( *it));
 					}
+					for (SId::const_iterator it=idgn.begin(); it!=idgn.end(); ++it) {
+						SId tmp=femodel->get<GroupNode>( *it)->get();
+						idn.insert(tmp.begin(), tmp.end());
+					}
+
 					if (name!="Auto") {
-						Landmark newlandmark( name, m_typelandmark, idgn);
+						Landmark newlandmark( name, m_typelandmark, idn);
 						metadata.addLandmark( newlandmark);
 					}
 					else {
-						Landmark newlandmark(femodel->get<GroupNode>( GroupNode::getIdfromIdFormat( *entity_idf.begin()))->getName(),m_typelandmark, idgn);
+						Landmark newlandmark(femodel->get<GroupNode>( GroupNode::getIdfromIdFormat( *entity_idf.begin()))->getName(),m_typelandmark, idn);
 						metadata.addLandmark( newlandmark);
 					}
 				}

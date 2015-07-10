@@ -43,10 +43,12 @@ protected:
 		EXPECT_EQ(2, metadata.landmarks().size());
 		EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_1"));
 		EXPECT_EQ(metadata.landmark("Landmark_1").getLandmarkType(),Landmark::LandmarkType::LANDMARK_POINT);
-		EXPECT_EQ(10,*metadata.landmark("Landmark_1").getGroupNodeId().begin());
+		EXPECT_EQ(8,*metadata.landmark("Landmark_1").getGroupNodeId().begin());
 		EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_2"));
 		EXPECT_EQ(metadata.landmark("Landmark_2").getLandmarkType(),Landmark::LandmarkType::LANDMARK_SPHERE);
-		EXPECT_EQ(11,*metadata.landmark("Landmark_2").getGroupNodeId().begin());
+		SId id=metadata.landmark("Landmark_2").getGroupNodeId();
+		EXPECT_EQ(8,*id.begin());
+		EXPECT_EQ(3,id.size());
 	}
 
 	void checkJoint() {
