@@ -24,7 +24,7 @@ namespace piper {
 			template< typename T>
 			T* Factory<T>::Create(const std::string& key) const {
 				T* tmp=0;
-				typename std::map<string, T*>::const_iterator it=m_map.find(key);
+                typename std::map<std::string, T*>::const_iterator it=m_map.find(key);
 				if(it!=m_map.end())  {
 					tmp=((*it).second)->Clone();
 				}
@@ -34,7 +34,7 @@ namespace piper {
 			template< typename T>
 			void Factory<T>::clear( ) {
 				if(m_map.size()>0){
-					for(std::map<string,Term*>::iterator itc=m_map.begin(); itc!=m_map.end(); ++itc) 
+                    for(std::map<std::string,Term*>::iterator itc=m_map.begin(); itc!=m_map.end(); ++itc)
 						if(itc->second != nullptr)
 							delete itc->second;
 					m_map.clear();
