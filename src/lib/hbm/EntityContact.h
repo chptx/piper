@@ -11,8 +11,9 @@
 #	define HBM_EXPORT
 #endif
 
+#include "types.h"
+
 #include <string>
-#include <list>
 #include <array>
 
 #include <tinyxml/tinyxml2.h>
