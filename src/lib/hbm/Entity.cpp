@@ -153,6 +153,9 @@ void Entity::getEntityEnvelop( std::vector<ElemDef>& env, const FEModel& femodel
         else
             env = v2dadd;
     }
+    else {
+        env = v2d;
+    }
     //std::cout << "env.size() : " << env.size() << std::endl;
 }
 
