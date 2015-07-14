@@ -11,12 +11,13 @@
 #	define HBM_EXPORT
 #endif
 
-#include "MeshComponent.h"
+//#include "MeshComponent.h"
 #include "xmlTools.h"
 #include "types.h"
 
 #include<iostream>
 #include<string>
+#include<map>
 
 namespace piper { 
 	namespace hbm {

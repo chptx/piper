@@ -1,9 +1,7 @@
 #ifndef ELEMENT_H
 #define ELEMENT_H
 
-#include "MeshComponent.h"
 #include "MeshComponentContainer.h"
-#include "IdGenerator.h"
 
 #include <string>
 #include <assert.h>
@@ -21,15 +19,13 @@ namespace piper {
         HBM_EXPORT enum class ElementType {ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_QUAD_THICK, ELT_TRI, ELT_TRI_THICK, ELT_BAR, ELT_UNDEFINED};
 
 
-
-		
-
 		typedef std::vector< Id > ElemDef;
-		class Element : public MeshComponent< ElemDef>  {
+		template <typename T>
+		class Element : public MeshComponent< ElemDef, T>  {
 		public:
-			Element(): m_type(ElementType::ELT_UNDEFINED), MeshComponent< ElemDef>() {};
-			Element(const Id& eid): m_type(ElementType::ELT_UNDEFINED), MeshComponent< ElemDef>( eid) {};
-			Element(const ElementType& type, const Id& eid): m_type(type), MeshComponent< ElemDef>( eid)  {};
+			Element(): m_type(ElementType::ELT_UNDEFINED), MeshComponent< ElemDef, T>() {};
+			Element(const Id& eid): m_type(ElementType::ELT_UNDEFINED), MeshComponent< ElemDef, T>( eid) {};
+			Element(const ElementType& type, const Id& eid): m_type(type), MeshComponent< ElemDef, T>( eid)  {};
 			Element(const ElementType& type, const Id& eid, const ElemDef& elemdef);
 			// ------------- interface --------------
 			virtual void convId( std::map<Id,Id>& map_id);
@@ -56,7 +52,11 @@ namespace piper {
 		};
 
 
+<<<<<<< HEAD
 		class HBM_EXPORT Element3D: public Element, public IdGenerator<Element3D> {
+=======
+		class Element3D: public Element<Element3D> {
+>>>>>>> first shoot
 		public:
 			Element3D(): Element() {};
 			Element3D(const Id& eid): Element( eid) {};
@@ -68,7 +68,7 @@ namespace piper {
 			static std::vector<ElemDef> extractElement2DfromElement3Ddefinition( std::vector<ElemDef>& elem3d);
 		};
 
-		class HBM_EXPORT Element2D: public Element, public IdGenerator<Element2D> {
+		class HBM_EXPORT Element2D: public Element<Element2D> {
 		public:
 			Element2D(): Element() {};
 			Element2D(const Id& eid): Element( eid) {};
@@ -80,7 +80,7 @@ namespace piper {
 
 		};
 
-		class Element1D: public Element, public IdGenerator<Element1D> {
+		class Element1D: public Element<Element1D> {
 		public:
 			Element1D(): Element() {};
 			Element1D(const Id& eid): Element( eid) {};
@@ -135,5 +135,7 @@ namespace piper {
 
 	}
 }
+
+#include "Element.inl"
 
 #endif

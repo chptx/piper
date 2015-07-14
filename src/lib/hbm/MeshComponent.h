@@ -15,6 +15,7 @@
 #include<iostream>
 
 #include "types.h"
+#include "IdGenerator.h"
 
 namespace piper { 
 	namespace hbm {
@@ -24,12 +25,20 @@ namespace piper {
 			virtual void convId( std::map<Id,Id>& map_id)=0;
 		};
 
-		template< typename Tdef>
-		class MeshComponent: public IBase {
+		template< typename Tdef, typename Tid>
+		class MeshComponent: public IBase, public IdGenerator<Tid> {
 		public:
 			// ------------- constructor --------------
-			MeshComponent(): m_id(0) {};
-			explicit MeshComponent(const Id id): m_id(id) {};
+			MeshComponent();
+			explicit MeshComponent(const Id id);
+			///
+			//explicit MeshComponent(const std::string& key) {};
+			MeshComponent( const std::string& key, const unsigned int& id);
+			MeshComponent( const std::string& key, const std::string& idstr);
+			MeshComponent( const std::string& key, const unsigned int& id, const std::string& idstr);
+			///
+			~MeshComponent();
+
 			// ------------- interface --------------
 			virtual void convId( std::map<Id,Id>& map_id) {};
 			// ------------- uitilities Id --------------
@@ -49,10 +58,9 @@ namespace piper {
 		};
 
 
-
 	}
 }
 
-
+#include "MeshComponent.inl"
 #endif
 

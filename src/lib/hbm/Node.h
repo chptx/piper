@@ -28,19 +28,19 @@ namespace piper {
 
 		
 
-		class Node : public MeshComponent< Coord>, public IdGenerator<Node> {
+		class Node : public MeshComponent< Coord, Node> {
 		public:
-			Node(): MeshComponent< Coord>() {};
-			Node( const Id& nid): MeshComponent< Coord>( nid) {};
-			Node(const Id& nid, double& x, double& y, double& z) {
-				Coord nc(x, y ,z);
-				set( nc);
-				m_id = nid;
-			};
-            Node(const Id& nid, const Coord& nc){
-                set(nc);
-                m_id = nid;
-            }
+			//Node(): MeshComponent< Coord>() {};
+			//Node( const Id& nid): MeshComponent< Coord>( nid) {};
+			//Node(const Id& nid, double& x, double& y, double& z) {
+			//	Coord nc(x, y ,z);
+			//	set( nc);
+			//	m_id = nid;
+			//};
+   //         Node(const Id& nid, const Coord& nc){
+   //             set(nc);
+   //             m_id = nid;
+   //         }
 			// ------------- interface --------------
 			HBM_EXPORT virtual void convId( std::map<Id,Id>& map_id);
 			// ------------- utlities --------------

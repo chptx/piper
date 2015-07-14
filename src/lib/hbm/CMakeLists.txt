@@ -16,11 +16,13 @@ set(HEADER_FILES
     Metadata.h
     HumanBodyModel.h
 	Element.h
+	Element.inl
     FEModel.h
     FEModel.inl
 	Group.h
 	Helper.h
 	MeshComponent.h
+	MeshComponent.inl
 	MeshComponentContainer.h
 	MeshComponentContainer.inl
 	MeshComponentIdName.h
