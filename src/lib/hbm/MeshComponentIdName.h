@@ -11,8 +11,8 @@ namespace piper {
 	namespace hbm {
 
 
-		template< typename Tdef>
-		class MeshComponentIdName: public MeshComponent<Tdef> {
+		template< typename Tdef, typename Tid>
+		class MeshComponentIdName: public MeshComponent<Tdef, Tid> {
 		public:
 			// ------------- constructor --------------
 			MeshComponentIdName(): m_name("Undefined"), MeshComponent<Tdef>() {};
