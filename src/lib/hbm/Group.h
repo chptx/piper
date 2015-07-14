@@ -2,7 +2,6 @@
 #define GROUP_H
 
 
-#include "IdGenerator.h"
 #include "MeshComponentIdName.h"
 #include "MeshComponentContainer.h"
 #include "xmlTools.h"
@@ -23,11 +22,11 @@ namespace piper {
 		class Element3D;
 
 		
-		template<typename T>
-		class Group: public MeshComponentIdName<SId> {
+		template<typename T, typename Tid>
+		class Group: public MeshComponentIdName<SId, Tid> {
 		public:
 			Group() {}
-			Group( const Id id): MeshComponentIdName< SId>( id) {};
+			Group( const Id id): MeshComponentIdName< SId, Tid>( id) {};
 			// ------------- Utilities -------------
 			void addInGroup( const Id& id) {
 				m_def.insert( id);
@@ -80,13 +79,13 @@ namespace piper {
 
 		class GroupId {};
 
-		class GroupNode: public Group<Node>, public IdGenerator<GroupId> {
+		class GroupNode: public Group<Node, GroupId> {
 		public:
 			GroupNode() {}
 			GroupNode( const Id id): Group<Node>( id) {}
 		};
 
-		class GroupElements1D: public Group<Element1D>, public IdGenerator<GroupId> {
+		class GroupElements1D: public Group<Element1D, GroupId> {
 		public:
 			GroupElements1D() {}
 			GroupElements1D( const Id& id): Group<Element1D>( id) {}
@@ -94,7 +93,7 @@ namespace piper {
 		};
 
 
-		class GroupElements2D: public Group<Element2D>, public IdGenerator<GroupId> {
+		class GroupElements2D: public Group<Element2D,GroupId> {
 		public:
 			GroupElements2D() {}
 			GroupElements2D( const Id& id): Group<Element2D>( id) {}
@@ -102,17 +101,17 @@ namespace piper {
 
 
 		
-		class GroupElements3D: public Group<Element3D>, public IdGenerator<GroupId> {
+		class GroupElements3D: public Group<Element3D,GroupId> {
 		public:
 			GroupElements3D() {}
 			GroupElements3D( const Id& id): Group<Element3D>( id) {}
 		};
 
 
-		class GroupGroups: public MeshComponentIdName<SId> , public IdGenerator<GroupId> {
+		class GroupGroups: public MeshComponentIdName<SId, GroupId> {
 		public:
 			GroupGroups() {}
-			GroupGroups( const Id& id): MeshComponentIdName<SId>( id) {}
+			GroupGroups( const Id& id): MeshComponentIdName<SId, GroupId>( id) {}
 			// ------------- Utilities -------------
 			void addInGroup( const Id& id) {
 				m_def.insert( id);
