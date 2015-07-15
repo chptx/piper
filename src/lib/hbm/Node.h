@@ -30,15 +30,7 @@ namespace piper {
 
 		class Node : public MeshComponent< Coord, Node> {
 		public:
-			//Node(const Id& nid, double& x, double& y, double& z) {
-			//	Coord nc(x, y ,z);
-			//	set( nc);
-			//	m_id = nid;
-			//};
-   //         Node(const Id& nid, const Coord& nc){
-   //             set(nc);
-   //             m_id = nid;
-			//}
+			Node(): MeshComponent< Coord, Node>( ) {};
 			Node(const Id& nid): MeshComponent< Coord, Node>( nid) {};
 			Node( const std::string& key): MeshComponent< Coord, Node>( key) {};
 			Node( const std::string& key, const unsigned int& id): MeshComponent< Coord, Node>( key, id) {};
