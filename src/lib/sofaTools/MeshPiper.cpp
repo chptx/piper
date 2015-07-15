@@ -20,7 +20,7 @@ MeshPiper::MeshPiper(piper::hbm::HumanBodyModel const& model, std::string const&
     for (auto it = entity.groupElement2D.begin(); it != entity.groupElement2D.end(); ++it) {
         SId sid = fem.getGroupElements2D(*it).get();
         for(auto it=sid.begin(); it!=sid.end(); ++it) {
-            Element const& elem = fem.getElement2D(*it);
+            Element2D const& elem = fem.getElement2D(*it);
             addElement(elem);
         }
     }
@@ -35,7 +35,7 @@ void MeshPiper::addNode(Node const& node)
     }
 }
 
-void MeshPiper::addElement(Element const& elem)
+void MeshPiper::addElement(Element2D const& elem)
 {
     vector< vector<int> > vertNormTexIndices;
     vector<int> vIndices, nIndices, tIndices;
