@@ -375,10 +375,10 @@ namespace piper {
 		template< >	HBM_EXPORT bool FEModel::idExist<GroupGroups>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<FEModelParameter>( const Id& id) const;
 
-		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupNode>( const FEModel::SId& id) const;
-		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements1D>( const FEModel::SId& id) const;
-		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements2D>( const FEModel::SId& id) const;
-		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements3D>( const FEModel::SId& id) const;
+		//template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupNode>( const FEModel::SId& id) const;
+		//template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements1D>( const FEModel::SId& id) const;
+		//template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements2D>( const FEModel::SId& id) const;
+		//template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements3D>( const FEModel::SId& id) const;
 	}
 }
 

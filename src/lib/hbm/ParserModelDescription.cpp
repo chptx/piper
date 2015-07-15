@@ -325,11 +325,11 @@ namespace piper {
 						throw std::runtime_error(str.str().c_str());
 					}
 					// add global frame in the femodel
-					Id idframeglobal = Frame::getIdfromIdFormat( IdFormat("CreatedFrame",name));
-					Frame* frglobal = new Frame( idframeglobal);
+					//Id idframeglobal = Frame::getIdfromIdFormat( IdFormat("CreatedFrame",name));
+					Frame* frglobal = new Frame( "CreatedFrame", name);
 					frglobal->setOrigin( Node::getIdfromIdFormat( idFrameA));
 					femodel->set<Frame>( frglobal);
-					newJoint.setEntity1FrameId( idframeglobal);
+					newJoint.setEntity1FrameId( frglobal->getId());
 				}
 				//
 				if (typeFrameB=="local") {
@@ -350,11 +350,11 @@ namespace piper {
 					}
 					if (idFrameB!=idFrameA) {
 						// add global frame in the femodel
-						Id idframeglobal = Frame::getIdfromIdFormat( IdFormat("CreatedFrame",name+"_slave"));
-						Frame* frglobal = new Frame( idframeglobal);
+						//Id idframeglobal = Frame::getIdfromIdFormat( IdFormat("CreatedFrame",name+"_slave"));
+						Frame* frglobal = new Frame( "CreatedFrame", name+"_slave");
 						frglobal->setOrigin( Node::getIdfromIdFormat( idFrameB));
 						femodel->set<Frame>( frglobal);
-						newJoint.setEntity2FrameId( idframeglobal);
+						newJoint.setEntity2FrameId( frglobal->getId());
 					}
 					else {
 						newJoint.setEntity2FrameId(  Frame::getIdfromIdFormat( IdFormat("CreatedFrame",name)));

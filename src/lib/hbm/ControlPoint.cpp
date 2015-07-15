@@ -28,7 +28,7 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
 
     if(controlPointId.size()){
         std::stringstream stringStream;
-        stringStream << *(controlPointId.begin());
+        stringStream << *(controlPointId.begin()); 
         element->SetAttribute("id",stringStream.str().c_str());
     }
 
@@ -95,9 +95,11 @@ void GenericControlPoint::move3DPointsToFEModel(piper::hbm::FEModel& femodel){
     Id maxPiperId = femodel.getMaxNodeId();
     std::vector<Node*> ctrlPtNodeVec;
     for(auto it=point3dCont.begin(); it!=point3dCont.end();++it){
-        Id idFormat=Node::getIdfromIdFormat( IdFormat("NodeCreateforControlPoint",++maxFEModelId));
-        ctrlPtNodeVec.push_back(new Node(idFormat,*it));
-        groupNodeId.insert(maxFEModelId);
+        //Id idFormat=Node::getIdfromIdFormat( IdFormat("NodeCreateforControlPoint",++maxFEModelId));
+        Node* nd = new Node("NodeCreateforControlPoint",++maxFEModelId);
+        nd->setCoord( *it);
+        ctrlPtNodeVec.push_back( nd);
+        groupNodeId.insert(maxFEModelId); 
     }
     //add point3d to femodel
     femodel.set(ctrlPtNodeVec);

@@ -630,48 +630,42 @@ namespace piper {
 			//GroupNode
 			element = model.FirstChildElement("piper")->FirstChildElement("GroupNode");
 			while(element!=nullptr) {
-				GroupNode* g = new GroupNode();
-				g->parseXml(element);
+				GroupNode* g = new GroupNode(element);
 				m_gnodes.setEntity( g);
 				element = element->NextSiblingElement("GroupNode");
 			}
 			//GroupElements3D
 			element = model.FirstChildElement("piper")->FirstChildElement("GroupElements3D");
 			while(element!=nullptr) {
-				GroupElements3D* g = new GroupElements3D();
-				g->parseXml(element);
+				GroupElements3D* g = new GroupElements3D(element);
 				m_gelem3d.setEntity( g);
 				element = element->NextSiblingElement("GroupElements3D");
 			}
 			//GroupElements2D
 			element = model.FirstChildElement("piper")->FirstChildElement("GroupElements2D");
 			while(element!=nullptr) {
-				GroupElements2D* g = new GroupElements2D();
-				g->parseXml(element);
+				GroupElements2D* g = new GroupElements2D(element);
 				m_gelem2d.setEntity( g);
 				element = element->NextSiblingElement("GroupElements2D");
 			}
 			//GroupElements1D
 			element = model.FirstChildElement("piper")->FirstChildElement("GroupElements1D");
 			while(element!=nullptr) {
-				GroupElements1D* g = new GroupElements1D();
-				g->parseXml(element);
+				GroupElements1D* g = new GroupElements1D(element);
 				m_gelem1d.setEntity( g);
 				element = element->NextSiblingElement("GroupElements1D");
 			}
 			//GroupGroups
 			element = model.FirstChildElement("piper")->FirstChildElement("GroupGroups");
 			while(element!=nullptr) {
-				GroupGroups* g = new GroupGroups();
-				g->parseXml(element);
+				GroupGroups* g = new GroupGroups(element);
 				m_ggroup.setEntity( g);
 				element = element->NextSiblingElement("GroupGroups");
 			}
 			//parameters
 			element = model.FirstChildElement("piper")->FirstChildElement("ModelParameters");
 			while(element!=nullptr) {
-				FEModelParameter* p = new FEModelParameter();
-				p->parseXml(element);
+				FEModelParameter* p = new FEModelParameter(element);
 				m_parameters.setEntity( p);
 				element = element->NextSiblingElement("ModelParameters");
 			}
@@ -679,8 +673,7 @@ namespace piper {
 			//frames
 			element = model.FirstChildElement("piper")->FirstChildElement("Frames");
 			while(element!=nullptr) {
-				Frame* p = new Frame();
-				p->parseXml(element);
+				Frame* p = new Frame( element);
 				m_frames.setEntity( p);
 				element = element->NextSiblingElement("Frames");
 			}
@@ -688,8 +681,7 @@ namespace piper {
 			//joints
 			element = model.FirstChildElement("piper")->FirstChildElement("FEJoints");
 			while(element!=nullptr) {
-				FEJoint* p = new FEJoint();
-				p->parseXml(element);
+				FEJoint* p = new FEJoint( element);
 				m_joints.setEntity( p);
 				element = element->NextSiblingElement("FEJoints");
 			}
@@ -735,41 +727,41 @@ namespace piper {
 				FEModelParameter::parseIdXml( element);
 		}
 
-		template< >
-		GroupGroups FEModel::getGroups<GroupNode>( const FEModel::SId& id) const {
-			GroupGroups gg;
-			for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
-				gg.addInGroup( *it);
-			}
-			return gg;
-		}
+		//template< >
+		//GroupGroups FEModel::getGroups<GroupNode>( const FEModel::SId& id) const {
+		//	GroupGroups gg;
+		//	for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
+		//		gg.addInGroup( *it);
+		//	}
+		//	return gg;
+		//}
 
-		template< >
-		GroupGroups FEModel::getGroups<GroupElements1D>( const FEModel::SId& id) const {
-			GroupGroups gg;
-			for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
-				gg.addInGroup( *it);
-			}
-			return gg;
-		}
+		//template< >
+		//GroupGroups FEModel::getGroups<GroupElements1D>( const FEModel::SId& id) const {
+		//	GroupGroups gg;
+		//	for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
+		//		gg.addInGroup( *it);
+		//	}
+		//	return gg;
+		//}
 
-		template< >
-		GroupGroups FEModel::getGroups<GroupElements2D>( const FEModel::SId& id) const {
-			GroupGroups gg;
-			for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
-				gg.addInGroup( *it);
-			}
-			return gg;
-		}
+		//template< >
+		//GroupGroups FEModel::getGroups<GroupElements2D>( const FEModel::SId& id) const {
+		//	GroupGroups gg;
+		//	for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
+		//		gg.addInGroup( *it);
+		//	}
+		//	return gg;
+		//}
 
-		template< >
-		GroupGroups FEModel::getGroups<GroupElements3D>( const FEModel::SId& id) const {
-			GroupGroups gg;
-			for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
-				gg.addInGroup( *it);
-			}
-			return gg;
-		}
+		//template< >
+		//GroupGroups FEModel::getGroups<GroupElements3D>( const FEModel::SId& id) const {
+		//	GroupGroups gg;
+		//	for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
+		//		gg.addInGroup( *it);
+		//	}
+		//	return gg;
+		//}
 
 
 		Eigen::Quaternion<double> FEModel::getFrameOrientation( const Id& id) const {

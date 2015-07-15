@@ -29,13 +29,18 @@ namespace piper {
 		class MeshComponent: public IBase, public IdGenerator<Tid> {
 		public:
 			// ------------- constructor --------------
-			MeshComponent();
+			
 			explicit MeshComponent(const Id id);
-			///
-			//explicit MeshComponent(const std::string& key) {};
+			/// construct a mesh component associated with Key (can be a module, a FE keyword...)
+			MeshComponent( const std::string& key);
+			/// construct a mesh component associated with Key (can be a module, a FE keyword...) and a integer Id
 			MeshComponent( const std::string& key, const unsigned int& id);
+			/// construct a mesh component associated with Key (can be a module, a FE keyword...) and a string name
 			MeshComponent( const std::string& key, const std::string& idstr);
+			/// construct a mesh component associated with Key (can be a module, a FE keyword...) with an interger Id and a string name
 			MeshComponent( const std::string& key, const unsigned int& id, const std::string& idstr);
+			/// construct a mesh component associated with Key (can be a module, a FE keyword...) and IdVendor
+			MeshComponent( const std::string& key, const IdVendor& idv);
 			///
 			~MeshComponent();
 
@@ -54,6 +59,9 @@ namespace piper {
 		protected:
 			Id m_id;
 			Tdef m_def;
+
+			// default constructor
+			MeshComponent();
 
 		};
 
