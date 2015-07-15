@@ -34,7 +34,7 @@ namespace piper {
 		*
 		* @author Erwan Jolivet @date 2015
 		*/
-		class Frame : public MeshComponentIdName< VId>, public IdGenerator<Frame> {
+		class Frame : public MeshComponentIdName< VId, Frame> {
 		public :
 
 
@@ -50,8 +50,12 @@ namespace piper {
 			*  Constructor of Frame
 			*
 			*/
-			HBM_EXPORT Frame();
-			Frame( const Id id);
+			explicit Frame(tinyxml2::XMLElement* element): m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {parseXml( element);}
+			Frame( const std::string& key, const unsigned int& id): MeshComponentIdName< VId, Frame>( key, id), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {};
+			Frame( const std::string& key, const std::string& idstr): MeshComponentIdName< VId, Frame>( key, idstr), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {};
+			Frame( const std::string& key, const unsigned int& id, const std::string& idstr): MeshComponentIdName< VId, Frame>( key, id, idstr), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {};
+			Frame( const std::string& key, const IdVendor& idv): MeshComponentIdName< VId, Frame>( key, idv), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {};
+			//Frame( const Id id);
 
 
 
@@ -146,7 +150,7 @@ namespace piper {
 			bool hasOnlyOrigin() const;
 
 			void serializeXml(tinyxml2::XMLElement* element) const; 
-			void parseXml(tinyxml2::XMLElement* element);
+
 
 			// ------------- interface --------------
 			void convId( std::map<Id,Id>& map_id);
@@ -164,6 +168,10 @@ namespace piper {
 			bool m_hasfirstdirection;
 			AxisName m_plane;  /*!< second axis to constitue plane*/
 			bool m_hasplane;
+
+			void parseXml(tinyxml2::XMLElement* element);
+
+			//Frame();
 
 		};
 

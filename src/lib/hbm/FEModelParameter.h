@@ -13,7 +13,6 @@
 
 #include "MeshComponent.h"
 #include "MeshComponentContainer.h"
-#include "IdGenerator.h"
 #include "types.h"
 
 #include <string>
@@ -31,18 +30,28 @@ namespace piper {
 		*
 		* @author Erwan Jolivet @date 2015
 		*/
-		class HBM_EXPORT FEModelParameter: public MeshComponent< map_parameter>, public IdGenerator<FEModelParameter> {
+		class HBM_EXPORT FEModelParameter: public MeshComponent< map_parameter, FEModelParameter> {
 		public:
-			FEModelParameter(): MeshComponent< map_parameter>() {};
-			FEModelParameter( const Id& id): MeshComponent< map_parameter>( id) {};
+			FEModelParameter( const std::string& key, const unsigned int& id): MeshComponent< map_parameter, FEModelParameter>( key, id) {};
+			FEModelParameter( const std::string& key, const std::string& idstr): MeshComponent< map_parameter, FEModelParameter>( key, idstr) {};
+			FEModelParameter( const std::string& key, const unsigned int& id, const std::string& idstr): MeshComponent< map_parameter, FEModelParameter>( key, id, idstr) {};
+			FEModelParameter( const std::string& key, const IdVendor& idv): MeshComponent< map_parameter, FEModelParameter>( key, idv) {};
+
+			//FEModelParameter( const Id& id): MeshComponent< map_parameter, FEModelParameter>( id) {};
+			FEModelParameter(tinyxml2::XMLElement* element);
+
+
 			void setValue( const std::string& valuename, const std::vector<double>& value); 
 			std::vector<double> get( const std::string& valuename) const; 
 			void deleteParam( const std::string& valuename);
 			std::set<std::string> getListParameterNames() const;
 			void serializeXml(tinyxml2::XMLElement* element) const; 
-			void parseXml(tinyxml2::XMLElement* element);
+			
 			// ------------- interface --------------
 			virtual void convId( std::map<Id,Id>& map_id) {};
+
+		private:
+			void parseXml(tinyxml2::XMLElement* element);
 		};
 
 		class HBM_EXPORT FEModelParameters : public MeshComponentContainer< FEModelParameter> {

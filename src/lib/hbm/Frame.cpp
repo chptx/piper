@@ -7,9 +7,11 @@
 namespace piper {
 	namespace hbm {
 
-		Frame::Frame(): m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {}
+		//Frame::Frame(): m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {
+		//	int a= 1;
+		//}
 
-		Frame::Frame( const Id id): m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false), MeshComponentIdName< VId>( id) {};
+		//Frame::Frame( const Id id): m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false), MeshComponentIdName< VId, Frame>( id) {};
 
 		void Frame::convId( std::map<Id,Id>& map_id) {
 			for (size_t n=0; n<size(); n++) {

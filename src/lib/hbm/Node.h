@@ -30,8 +30,6 @@ namespace piper {
 
 		class Node : public MeshComponent< Coord, Node> {
 		public:
-			//Node(): MeshComponent< Coord>() {};
-			//Node( const Id& nid): MeshComponent< Coord>( nid) {};
 			//Node(const Id& nid, double& x, double& y, double& z) {
 			//	Coord nc(x, y ,z);
 			//	set( nc);
@@ -40,7 +38,14 @@ namespace piper {
    //         Node(const Id& nid, const Coord& nc){
    //             set(nc);
    //             m_id = nid;
-   //         }
+			//}
+			Node(const Id& nid): MeshComponent< Coord, Node>( nid) {};
+			Node( const std::string& key): MeshComponent< Coord, Node>( key) {};
+			Node( const std::string& key, const unsigned int& id): MeshComponent< Coord, Node>( key, id) {};
+			Node( const std::string& key, const std::string& idstr): MeshComponent< Coord, Node>( key, idstr) {};
+			Node( const std::string& key, const unsigned int& id, const std::string& idstr): MeshComponent< Coord, Node>( key, id, idstr) {};
+			Node( const std::string& key, const IdVendor& idv): MeshComponent< Coord, Node>( key, idv) {};
+
 			// ------------- interface --------------
 			HBM_EXPORT virtual void convId( std::map<Id,Id>& map_id);
 			// ------------- utlities --------------

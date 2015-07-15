@@ -10,9 +10,9 @@ namespace piper {
 			std::array<bool,6> m_dof={false,false,false,false,false,false};
 		}
 
-		FEJoint::FEJoint( const Id id): m_type(JointType::NOTYPE), MeshComponentIdName< SId>( id) {
-			std::array<bool,6> m_dof={false,false,false,false,false,false};
-		}
+		//FEJoint::FEJoint( const Id id): m_type(JointType::NOTYPE), MeshComponentIdName< SId, FEJoint>( id) {
+		//	std::array<bool,6> m_dof={false,false,false,false,false,false};
+		//}
 
 
 		void FEJoint::setType(const std::string& type){
