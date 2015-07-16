@@ -75,6 +75,7 @@ def createScene(rootNode):
     modelNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportFullModel", positions="@allNodes.position", positionsId="@loader.positionId")
 
     # export entities nodes
+    # TODO: for bones, use a IdentityMapping under each bone Rigid3
     for solid in model.solids.values():
         if not "bone" in solid.tags:
             continue
