@@ -34,7 +34,7 @@ namespace piper {
 		*
 		* @author Erwan Jolivet @date 2015
 		*/
-		class Frame : public MeshComponentIdName< VId, Frame> {
+		class HBM_EXPORT Frame : public MeshComponentIdName< VId, Frame> {
 		public :
 
 
@@ -128,7 +128,7 @@ namespace piper {
 			*  \param SecondDirection: description of the plane
 			*  \param orient: array of 9 double, define vectors of orientation in row-major format
 			*/
-		HBM_EXPORT	static void getMatOrientation( const Coord& org, const Coord& cfirst, const Coord& cplane,
+		static void getMatOrientation( const Coord& org, const Coord& cfirst, const Coord& cplane,
 				AxisName firstdirection,
 				AxisName SecondDirection,
 				Eigen::Matrix3d& orient);
