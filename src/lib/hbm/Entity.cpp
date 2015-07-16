@@ -116,12 +116,10 @@ void Entity::getEntityEnvelop( std::vector<ElemDef>& env, const FEModel& femodel
 
     if (groupElement2D.size() > 0 ) {
         for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
-            for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
-                SId sid = femodel.getGroupElements2D(*it).get();
-                for(auto it=sid.begin(); it!=sid.end(); ++it) {
-                    ElemDef curelem=femodel.get<Element2D>(*it)->get();
-                    v2d.push_back( femodel.getElement2D(*it).get());
-                }
+            SId sid = femodel.getGroupElements2D(*it).get();
+            for(auto it=sid.begin(); it!=sid.end(); ++it) {
+                ElemDef curelem=femodel.get<Element2D>(*it)->get();
+                v2d.push_back( femodel.getElement2D(*it).get());
             }
         }
         if (groupElement3D.size() > 0)
