@@ -4,14 +4,13 @@
 #include "ModelWriter.h"
 #include "ModelReader.h"
 #include "Metadata.h"
-#include "MathHelper.h"
-#include "ParserRules.h"
+#include "ParserModelFile.h"
 #include "types.h"
 
 #include <stack>
 #include <algorithm>
 
-#include <boost/filesystem.hpp>
+
 
 using namespace std;
 namespace piper { 
@@ -39,8 +38,6 @@ namespace piper {
 		void FEModel::delNode(const vector<Id>& vnid) {
 			m_meshdefstate->delNode(this, vnid);
 		}
-
-
 
 		void FEModel::setMeshDef_NID() {
 			if (!m_meshdefstate->getMeshDefState()==MeshDefType::NID) {
@@ -113,143 +110,48 @@ namespace piper {
 
 
 		void FEModel::parseMesh( Metadata& metadata) {
-			// parse the mesh with rules
+			// parse mesh file
 			try {
-				parser::Parser* p = new parser::Parser( metadata.rulePath());
-				parse( p, metadata.sourcePath(), true);
-
-
+				parser::ParserModelFile* p = new parser::ParserModelFile( metadata.sourceFormat(), metadata.rulePath());
+				this->parse( p, metadata.sourcePath(), true);
 				// fill metadata
-				std::string format=p->getFormat(); //TODO set in metadata but it is no longer a FE_FORMAT do it when switch to universal parser!!!
 				fillMetadata( p, metadata);
 				delete p;
 			}
 			catch(std::exception e) { 
 				std::cerr<<e.what();
 			}
-
-
 		}
 
-		void FEModel::parse(parser::Parser* p, const std::string filename, bool whole) {
-			//TODO: validity agains DTd of filerules s done in the context
-			//TODO: verify if filename if exist is done in context
-
-
-
-			// first: try to parse only mesh
-			parser::OPTION option=parser::OPTION::MESH_ONLY;
-			stack<string> incfile;
-			vector<string> incfilecur;
-			//this->parse( filename);
-			incfilecur = p->parsefile(this, filename, option);
-			for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
-				incfile.push( *itv);
-			while (incfile.size() > 0) {
-				std::string curfile=incfile.top();
-				incfile.pop();
-				incfilecur = p->parsefile(this, curfile, option);
-				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
-					incfile.push( *itv);
-			}
-
-			if (whole) {
-				// first: try to parse only mesh
-				option=parser::DECLA_ONLY;
-				stack<string> incfile;
-				vector<string> incfilecur;
-				//this->parse( filename);
-				incfilecur = p->parsefile(this, filename, option);
-				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
-					incfile.push( *itv);
-				while (incfile.size() > 0) {
-					std::string curfile=incfile.top();
-					incfile.pop();
-					incfilecur = p->parsefile(this, curfile, option);
-					for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
-						incfile.push( *itv);
-				}
-			}
-			// clean empty, some format produces empty with parsing rule (more easier to manage)
-			cleanEmptyGroups();
-			// keep only parameter required by user in parsing rule file
-			p->cleanParameter( this);
-
+		void FEModel::parse(parser::ParserModelFile* p, const std::string filename, bool whole) {
+			p->doParsing( this, filename, whole);
 		}
 
-		void FEModel::update( const string& sourcefile, const string& rulefile, const std::string& targetdirectory) {
+		void FEModel::update( const Metadata& metadata, const std::string& targetdirectory) {
 			std::vector<std::string> msg;
-			update( sourcefile, rulefile, targetdirectory, msg);
+			update( metadata, targetdirectory, msg);
 		}
 
-		void FEModel::update( const string& sourcefile, const string& rulefile, const std::string& targetdirectory, vector<string> const& msg) {
+		void FEModel::update( const Metadata& metadata, const std::string& targetdirectory, vector<string> const& msg) {
 			// read rule file to get info for updating model files
-			parser::Parser* p = new parser::Parser( rulefile);
-			// update model file, only nodes 
-			p->setTypeAction( parser::ActionType::UPDATE);
-			update( p, sourcefile, targetdirectory, msg);
+			parser::ParserModelFile* p = new parser::ParserModelFile( metadata.sourceFormat(), metadata.rulePath());
+			// update model files
+			update( p, metadata.sourcePath(), targetdirectory, msg);
 			delete p;
 		}
 
-		void FEModel::update( parser::Parser* p, const std::string& filename, const std::string& targetdirectory) {
+		void FEModel::update( parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory) {
 			std::vector<std::string> msg;
 			update( p, filename, targetdirectory, msg);
 		}
 
-		void FEModel::update( parser::Parser* p, const std::string& filename, const std::string& targetdirectory, vector<string> const& msg) {
-			namespace fs=boost::filesystem;
-			// first: copy model file in target directory
-			fs::path sourcefilePath(filename);
-			string sourcefile = sourcefilePath.filename().string();
-
-			fs::path targetfilePath(targetdirectory);
-			if (!fs::exists( targetfilePath))
-				fs::create_directory( targetfilePath);
-			fs::path fulltargetfilePath = targetfilePath / sourcefile;
-
-			//prevent to export in the same diretory of the original FE files
-			if (sourcefilePath.parent_path() == fulltargetfilePath.parent_path())
-				return;
-			if(fs::exists(  fulltargetfilePath))
-				remove( fulltargetfilePath);
-			//try	{
-			//	boost::filesystem::copy_file( sourcefilePath, fulltargetfilePath);
-			//} catch (const boost::filesystem::filesystem_error& e)
-			//{
-			//	std::cerr << "Error: " << e.what() << std::endl;
-			//}
-
-			stack<string> incfile;
-			vector<string> incfilecur;
-			//
-			incfilecur = p->updatefile(this, sourcefilePath.string(), fulltargetfilePath.string(), msg);
-			for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
-				incfile.push( *itv);
-			while (incfile.size() > 0) {
-				std::string curfile=incfile.top();
-				incfile.pop();
-				// copy current include file
-				fs::path fullsourceincfilePath( curfile);
-				fs::path fulltargetincfilePath = targetfilePath / fullsourceincfilePath.filename();
-				//fs::path fullsourceincfilePath( sourcefilePath.parent_path() / fulltargetincfilePath.filename());
-
-				if(fs::exists(  fulltargetincfilePath))
-					remove( fulltargetincfilePath);
-				//try	{
-				//	boost::filesystem::copy_file( fullsourceincfilePath, fulltargetincfilePath);
-				//} catch (const boost::filesystem::filesystem_error& e)
-				//{
-				//	std::cerr << "Error: " << e.what() << std::endl;
-				//}
-				incfilecur = p->updatefile(this, curfile, fulltargetincfilePath.string(), msg);
-				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
-					incfile.push( *itv);
-			}
+		void FEModel::update( parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory, vector<string> const& msg) {
+			p->doUpdating( this, filename, targetdirectory, msg);
 		}
 
 
 
-		void FEModel::fillMetadata( parser::Parser* p, Metadata& metadata) {
+		void FEModel::fillMetadata( parser::ParserModelFile* p, Metadata& metadata) {
 			p->fillMetadata( this, metadata);
 		}
 
@@ -455,6 +357,10 @@ namespace piper {
 		template< >
 		const GroupElements3D* FEModel::get<GroupElements3D>( const Id& id) const {
 			return m_gelem3d.getEntity( id);
+		}
+
+		GroupElements3D const& FEModel::getGroupElements3D(const Id& id) const {
+			return *m_gelem3d.getEntity(id);
 		}
 
 		template< >
@@ -804,19 +710,19 @@ namespace piper {
 		}
 
 
-		Quaternion FEModel::getFrameOrientation( const Id& id) const {
-			Quaternion q;
+		Eigen::Quaternion<double> FEModel::getFrameOrientation( const Id& id) const {
+			Eigen::Quaternion<double> q(1.0, 0.0, 0.0, 0.0);
 			const Frame* fr= get<Frame>( id);
 			if (fr->isCompletelyDefined()) {
-				Nodecoord o= get<Node>( fr->getOriginId())->get();
-				Nodecoord f= get<Node>( fr->getFirstDirectionId())->get();
-				Nodecoord p= get<Node>( fr->getPlaneId())->get();
+				Coord o= get<Node>( fr->getOriginId())->get();
+				Coord f= get<Node>( fr->getFirstDirectionId())->get();
+				Coord p= get<Node>( fr->getPlaneId())->get();
 				fr->getQuatOrientation( o, f, p, fr->getFirstDirection(), fr->getSecondDirection(), q);
 			}
 			return q;
 		}
 
-		Nodecoord FEModel::getFrameOrigin( const Id& id) const {
+		const Coord& FEModel::getFrameOrigin( const Id& id) const {
 			return get<Node>( get<Frame>( id)->getOriginId())->get();
 		}
 

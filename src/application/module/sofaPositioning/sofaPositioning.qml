@@ -29,6 +29,7 @@ Item {
     Connections {
         target: sofaScene
         onStatusChanged: {
+//            return;
             if (sofaScene.status === Scene.Ready) {
                 if (sofaPositioning.scenePreparation) {
                     sofaPositioning.scenePreparation = false;
@@ -220,7 +221,7 @@ Item {
                             text: "Compute all nodes"
                             checked: true
                             onClicked: {
-                                sofaScene.setDataValue("@/piper/dof/allNodes.activated", checked);
+                                sofaScene.setDataValue("@/piper/dofAffine/dof/allNodes.activated", checked); // TODO get the path from scene.nodes["dof"]
                                 updateModelButton.enabled = checked;
                             }
                         }

@@ -18,6 +18,7 @@
 #include <tinyxml/tinyxml2.h>
 
 #include "types.h"
+#include "Element.h"
 
 namespace piper {
 namespace hbm {
@@ -44,6 +45,12 @@ public:
 
     /// Returns any vertex which belongs to that entity
     std::vector<double> getOneVertex(FEModel const* fem) const;
+
+	/// fill a femodel with 2D envelopp of the entity
+	void getEntityEnvelop( FEModel& femenv, const FEModel& femodel) const;
+	/// fill a vector of element definition with 2D elements that constitute envelopp of the entity
+	void getEntityEnvelop( std::vector<ElemDef>& env, const FEModel& femodel) const;
+
 
     SId groupNode;
     SId groupElement1D;

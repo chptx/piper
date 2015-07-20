@@ -1,5 +1,5 @@
 #include "hbm/FEModel.h"
-#include "hbm/ParserRules.h"
+#include "hbm/ParserModelFile.h"
 
 #include <vector>
 
@@ -21,7 +21,8 @@ protected:
 
 		if (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0) {
 			modelfile="data/model_01.dyn";
-			rulefile = "data/Parsingrules_LSDyna_Fixed.xml";
+			rulefile = "../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml";
+			modeldescrfile = "data/model_01_description_LSDyna.xml";
 			//Node
 			kwnode = "*NODE";
 			nbnode=36;
@@ -46,7 +47,8 @@ protected:
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) {
 			modelfile="data/model_01_separator.dyn";
-			rulefile = "data/Parsingrules_LSDyna_Separator.xml";
+			rulefile = "../../../../share/formatrules/Formatrules_LSDyna_Separator.xml";
+			modeldescrfile = "data/model_01_description_LSDyna.xml";
 			//Node
 			kwnode = "*NODE";
 			nbnode=36;
@@ -71,7 +73,8 @@ protected:
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 			modelfile="data/model_01.pc";
-			rulefile = "data/Parsingrules_PamCrash.xml";
+			rulefile = "../../../../share/formatrules/Formatrules_PamCrash.xml";
+			modeldescrfile = "data/model_01_description_PamCrash.xml";
 			//Node
 			kwnode = "NODE";
 			nbnode=35;
@@ -98,7 +101,7 @@ protected:
 		//	delete p;
 		//}
 
-		p = new parser::Parser( rulefile);
+		p = new parser::ParserModelFile( rulefile, modeldescrfile);
 		femodel.parse( p, modelfile, true);
 		// expected values
 		nodeid=7020563; //node FE id to test and cord
@@ -118,6 +121,9 @@ protected:
 		elem1d.push_back( VId ( tmp2, tmp2+2 ));
 		//frame id to test
 		frameid.push_back(60010);
+
+		std::cout << "OK0" << std::endl;
+
 	}
 
 
@@ -227,9 +233,8 @@ protected:
 		EXPECT_TRUE( FEModelParameter::checkMapSize());
 		EXPECT_EQ(femodel.getNbParameters(), FEModelParameter::getMapSize());
 		if ((TestWithParam<const char*>::GetParam()=="LSDyna_separator") | (TestWithParam<const char*>::GetParam()=="LSDyna_fixed")) {
-			EXPECT_EQ(6, femodel.getNbParameters());
 				EXPECT_EQ(0, femodel.getParameters().listId()[0]);
-				EXPECT_EQ(6, femodel.getNbParameters());
+				EXPECT_EQ(7, femodel.getNbParameters());
 			std::vector<double> values=femodel.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)))->get("Density");
 			EXPECT_EQ(1.1e-006, values[0] );
 				std::vector<double> valuesThick=femodel.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*ELEMENT_SHELL_THICKNESS",7000410)))->get("Thickness");
@@ -286,9 +291,10 @@ protected:
 	}
 
 	FEModel femodel;
-	parser::Parser* p;
+	parser::ParserModelFile* p;
 	std::string modelfile;
 	std::string rulefile;
+	std::string modeldescrfile;
 	std::string kwnode;
 	std::vector<std::string> kwe1d;
 	std::vector<std::string> kwe2d;
@@ -304,6 +310,7 @@ protected:
 
 TEST_P(FEModel_test, parse)
 {
+	std::cout << "OK1" << std::endl;
 	checkNode();
 	checkElement();
 	checkGroup();
@@ -313,6 +320,7 @@ TEST_P(FEModel_test, parse)
 
 TEST_P(FEModel_test, vtufile)
 {
+	std::cout << "OK2" << std::endl;
 	boost::filesystem::path tmp01 = boost::filesystem::temp_directory_path();
 	tmp01 /= "model_01.vtu";
 	femodel.writeModel(tmp01.string());
@@ -370,14 +378,14 @@ TEST_P(FEModel_test, updatemodel)
 	// update model
 	boost::filesystem::path updatefiles = boost::filesystem::temp_directory_path();
 	boost::filesystem::path modelfilepath(modelfile);
-	p->setTypeAction( parser::ActionType::UPDATE);
+	//p->setTypeAction( parser::ActionType::UPDATE);
 	femodel.update( p, modelfile, updatefiles.string());
 
 	// reload to check
 	femodel.clear();
 	piper::hbm::FEModel mcheck;
-    std::string modelfileupdated = updatefiles.string() + "/" + modelfilepath.filename().string();
-	p->setTypeAction( parser::ActionType::PARSE);
+	std::string modelfileupdated = updatefiles.string() + "/" + modelfilepath.filename().string();
+	//p->setTypeAction( parser::ActionType::PARSE);
 	mcheck.parse( p, modelfileupdated, true);
 
 	//check new value for node coordinate
@@ -491,4 +499,5 @@ protected:
 	virtual void SetUp() {
 	}
 };
+
 

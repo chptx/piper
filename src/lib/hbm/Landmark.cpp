@@ -69,7 +69,7 @@ Id GenericControlPoint::id(){
     else
         return 0;
 }
-std::vector<Nodecoord> const& GenericControlPoint::getControlPt3dCont() const
+std::vector<Coord> const& GenericControlPoint::getControlPt3dCont() const
 {
     return point3dCont;
 }
@@ -296,7 +296,7 @@ std::vector<double> const& InteractionControlPoint::getWeight() const{
     return weightCont;
 }
 
-std::vector<Nodecoord> & InteractionControlPoint::getControlPt3dCont(){
+std::vector<Coord> & InteractionControlPoint::getControlPt3dCont(){
        return point3dCont;
 }
 std::vector<double> & InteractionControlPoint::getWeight() {

@@ -448,7 +448,7 @@ ApplicationWindow {
     NewModelDialog {
         id: newModelDialog
         onAccepted: {
-            context.newModel(newModelDialog.parserRulesFilePath, newModelDialog.modelFilePath)
+            context.newModel(newModelDialog.formatRulesFilePath, newModelDialog.modelRulesFilePath, newModelDialog.modelFilePath)
         }
     }
 

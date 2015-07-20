@@ -36,7 +36,7 @@ TEST(doubleread, HumanBodyModel_test) {
 
 TEST(setSource, HumanBodyModel_test) {
 	HumanBodyModel hbm;
-	hbm.setSource("data/Parsingrules_LSDyna_Fixed.xml", "data/model_01.dyn");
+	hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml", "data/model_01_description_LSDyna.xml", "data/model_01.dyn");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 	EXPECT_EQ(2, hbm.metadata().landmarks().size());
@@ -45,8 +45,9 @@ TEST(setSource, HumanBodyModel_test) {
 
 TEST(new_model_parse, HumanBodyModel_test) {
 	std::string sourceModelFile="data/model_01.dyn";
-	std::string ruleFile="data/Parsingrules_LSDyna_Fixed.xml";
-	HumanBodyModel hbm(ruleFile, sourceModelFile);
+	std::string sourceModelDescrFile="data/model_01_description_LSDyna.xml";
+	std::string ruleFile="../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml";
+	HumanBodyModel hbm(ruleFile, sourceModelDescrFile, sourceModelFile);
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	// entities
 	EXPECT_EQ(4, hbm.metadata().entities().size());
@@ -74,11 +75,11 @@ TEST(new_model_parse, HumanBodyModel_test) {
 	}
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_2"));
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_3_generalized_spring"));
-	Quaternion q = hbm.fem().getFrameOrientation( hbm.metadata().joint("Joint_3_generalized_spring").getEntity1FrameId());
-	EXPECT_EQ(1.0, q.w);
-	EXPECT_EQ(0.0, q.x);
-	EXPECT_EQ(0.0, q.y);
-	EXPECT_EQ(0.0, q.z);
+	Eigen::Quaternion<double> q = hbm.fem().getFrameOrientation( hbm.metadata().joint("Joint_3_generalized_spring").getEntity1FrameId());
+	EXPECT_EQ(1.0, q.w());
+	EXPECT_EQ(0.0, q.x());
+	EXPECT_EQ(0.0, q.y());
+	EXPECT_EQ(0.0, q.z());
 }
 
 
@@ -100,7 +101,7 @@ TEST(write, HumanBodyModel_test) {
 TEST(new_write_read, HumanBodyModel_test)
 {
 	HumanBodyModel hbm;
-	hbm.setSource("data/Parsingrules_LSDyna_Fixed.xml", "data/model_01.dyn");
+	hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml", "data/model_01_description_LSDyna.xml", "data/model_01.dyn");
 
 	//read ls-dyna
 	unsigned int nbNode = hbm.fem().getNbNode();
@@ -155,4 +156,23 @@ TEST(new_write_read, HumanBodyModel_test)
 	EXPECT_EQ(SizecontentGroupG, hbm2.fem().get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size());
 	EXPECT_EQ(SizeFEJoint, hbm2.fem().getNbJoints());
 	EXPECT_EQ(SizeFrame, hbm2.fem().getNbFrames());
+}
+
+TEST(getEntytiEnvelop, HumanBodyModel_test) {
+	HumanBodyModel hbm;
+	hbm.read("data/model_01.xml");
+	Entity const& entity = hbm.metadata().entity("Entity_4_Auto");
+
+	std::vector<ElemDef> v3d, v2d;
+	for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
+		SId sid = hbm.fem().getGroupElements3D(*it).get();
+		for(auto it=sid.begin(); it!=sid.end(); ++it) {
+			v3d.push_back( hbm.fem().getElement3D(*it).get());	
+		}
+	}
+	v2d = Element3D::extractElement2DfromElement3Ddefinition( v3d);
+	std::vector<ElemDef> env2d;
+	entity.getEntityEnvelop( env2d, hbm.fem());
+	EXPECT_EQ( 9, v2d.size());
+	EXPECT_EQ( 13, env2d.size());
 }

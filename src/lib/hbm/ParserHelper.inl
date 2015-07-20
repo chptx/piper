@@ -4,13 +4,42 @@
 #include <boost/algorithm/string.hpp>
 
 #include "FEModel.h"
-#include "NodeCoord.h"
+#include <Eigen/Dense>
+#include <Eigen/Geometry>
 
 namespace piper {
 	namespace hbm {
 		namespace parser {
 
 
+
+			template< typename T>
+			void Factory<T>::Register(const std::string& key,T* obj)
+			{
+				if(m_map.find(key)==m_map.end()) {
+					m_map[key]=obj;
+				}
+			}
+
+			template< typename T>
+			T* Factory<T>::Create(const std::string& key) const {
+				T* tmp=0;
+                typename std::map<std::string, T*>::const_iterator it=m_map.find(key);
+				if(it!=m_map.end())  {
+					tmp=((*it).second)->Clone();
+				}
+				return tmp;
+			}
+
+			template< typename T>
+			void Factory<T>::clear( ) {
+				if(m_map.size()>0){
+                    for(std::map<std::string,Term*>::iterator itc=m_map.begin(); itc!=m_map.end(); ++itc)
+						if(itc->second != nullptr)
+							delete itc->second;
+					m_map.clear();
+				}
+			}
 			template<typename T>
 			void Var<T>::convertIdVendor( std::vector<IdVendor>& idv) const {
 				for(typename std::vector<T>::const_iterator it=m_var.begin(); it!=m_var.end(); ++it) {
@@ -21,6 +50,36 @@ namespace piper {
 				}
 			}
 
+			template<class T>
+			std::istream& operator>>(std::istream& is, Var<T>* obj)
+			{
+				// read obj from stream
+				T tmp;
+				if (is >> tmp)
+					obj->m_var.push_back( tmp);
+				//obj.setValue( tmp);
+				return is;
+			}
+
+			template<class T>
+			std::ostream& operator<<(std::ostream& is, const Var<T>* obj)
+			{
+				// read obj from stream
+				for (size_t s=0; s< obj.size(); s++) {
+					is << obj->m_var[s];
+				}
+				return is;
+			}
+
+
+
+			template<class T> const T& VarBase::get( const int& n) const
+			{ return dynamic_cast<const Var<T>&>(*this).get(n); }
+			template<class T> const std::vector<T>& VarBase::get( ) const
+			{ return dynamic_cast<const Var<T>&>(*this).get( ); }
+			template<class T, class U> void VarBase::setValue( const U& rhs)
+			{ return dynamic_cast<Var<T>&>(*this).setValue( rhs); }
+
 
 			template<class T>
 			void catchValue( std::stringstream& ss, Var<T>* var, const ParseParam& pp, const std::string& varname) {
@@ -30,7 +89,7 @@ namespace piper {
 					catchParameterValueinLineSeparatorFormat( ss, var, pp);
 				if (var->size() == 0) {
 					std::stringstream str;
-                    str << "[FAILED] Variable: " << varname << ": exptected size (" << pp.m_repeat << ") is not respected - current size("<< var->size() << ")" << std::endl;
+					str << "[FAILED] Variable: " << varname << ": exptected size (" << pp.m_repeat << ") is not respected - current size("<< var->size() << ")" << std::endl;
 					throw std::runtime_error(str.str().c_str());
 					return ;
 				}
@@ -71,36 +130,6 @@ namespace piper {
 			}
 
 
-			template<class T> const T& VarBase::get( const int& n) const
-			{ return dynamic_cast<const Var<T>&>(*this).get(n); }
-			template<class T> const std::vector<T>& VarBase::get( ) const
-			{ return dynamic_cast<const Var<T>&>(*this).get( ); }
-			template<class T, class U> void VarBase::setValue( const U& rhs)
-			{ return dynamic_cast<Var<T>&>(*this).setValue( rhs); }
-
-
-			template<class T>
-			std::istream& operator>>(std::istream& is, Var<T>* obj)
-			{
-				// read obj from stream
-				T tmp;
-				if (is >> tmp)
-					obj->m_var.push_back( tmp);
-				//obj.setValue( tmp);
-				return is;
-			}
-
-			template<class T>
-			std::ostream& operator<<(std::ostream& is, const Var<T>* obj)
-			{
-				// read obj from stream
-				for (size_t s=0; s< obj.size(); s++) {
-					is << obj->m_var[s];
-				}
-				return is;
-			}
-
-
 
 			template< typename T>
 			bool searchId(Id& idpiper, const IdVendor& idvendor, const std::set<std::string>& kwsource) {
@@ -124,7 +153,7 @@ namespace piper {
 
 
 			template<typename T>
-			void apply_getId(VId& vid, const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
+			void apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
 				std::vector<Id> vidpiper;
 				T* curobj=nullptr;
 				std::vector<VarBase*> loc = localvar.getVar( methodinfo.method_input[0]);
@@ -143,7 +172,7 @@ namespace piper {
 			}
 
 			template<typename T>
-			std::vector<Id> apply_setId( const ParserInfo::methodInfo& methodinfo, vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
+			std::vector<Id> apply_setId( const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
 				std::vector<std::vector<VarBase*>> locvar = methodinfo.getInput( localvar);
 				std::vector<VarBase*> loc=locvar[0];
 				std::string srcekw;
@@ -172,7 +201,7 @@ namespace piper {
 			}
 
 			template< typename PoliticMethod>
-			void applyMethod( const  std::vector<Id>& id, const ParserInfo::methodInfo& methodinfo, vectorVar& localvar, FEModel* femodel) { 
+			void applyMethod( const  std::vector<Id>& id, const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel) { 
 				std::vector<std::vector<VarBase*>> loc = methodinfo.getInput( localvar);
 				//
 				// iterator on id
@@ -197,7 +226,7 @@ namespace piper {
 			}
 
 			template< typename PoliticMethod>
-			void applyMethod( const  std::vector<Id>& id, const ParserInfo::methodInfo& methodinfo, vectorVar& localvar, const std::set<std::string>& kwsource, FEModel* femodel) { 
+			void applyMethod( const  std::vector<Id>& id, const methodContext& methodinfo, vectorVar& localvar, const std::set<std::string>& kwsource, FEModel* femodel) { 
 				std::vector<std::vector<VarBase*>> loc = methodinfo.getInput( localvar);
 				//
 				std::vector<Id>::const_iterator itid=id.begin();
@@ -457,11 +486,11 @@ namespace piper {
 						fr->setFirstDirection( idpiperadd);
 						fr->setFirstDirection( AxisName::X);
 						//
-						Nodecoord ndfirst = femodel->get<Node>( idpiperadd)->get();
+						Coord ndfirst = femodel->get<Node>( idpiperadd)->get();
 						Id idnewnode =  Node::getIdfromIdFormat( IdFormat("NodeAdded",femodel->getNodes().getMaxId()+1));
-						double x=ndfirst.getX() + 2;
-						double y=ndfirst.getY() + 5;
-						double z=ndfirst.getZ() + 3;
+						double x=ndfirst[0] + 2;
+						double y=ndfirst[1] + 5;
+						double z=ndfirst[2] + 3;
 						Node* newnode = new Node( idnewnode, x,y,z);
 						femodel->set<Node>( newnode);
 						fr->setSecondDirection( idnewnode);
@@ -479,14 +508,13 @@ namespace piper {
 				vb[0]->convertIdVendor( addvendorid);
 				Id idframe;
 				if (searchId<Frame>(idframe, addvendorid[0], kwsource)) {
-					Quaternion quat=femodel->getFrameOrientation( idframe);
-					Orient orient;
-					Quaternion_to_matrotation( quat,orient);
-					Nodecoord org=femodel->getFrameOrigin( idframe);
+					Eigen::Quaternion<double> quat=femodel->getFrameOrientation( idframe);
+					Eigen::Matrix3d orient =  quat.toRotationMatrix();
+					Coord org=femodel->getFrameOrigin( idframe);
 					std::vector<double> coord;
-					coord.push_back(org.getX()+orient[0]);
-					coord.push_back(org.getY()+orient[1]);
-					coord.push_back(org.getZ()+orient[2]);					
+					coord.push_back(org[0]+orient(0,0));
+					coord.push_back(org[1]+orient(0,1));
+					coord.push_back(org[2]+orient(0,2));					
 					Id idaxe=Node::getIdfromIdFormat( IdFormat("NodeCreateforJoint",femodel->getNodes().getMaxId()+1));
 					Node* nd=new Node(idaxe,coord[0],coord[1],coord[2]);
 					femodel->set( nd);
@@ -517,7 +545,7 @@ namespace piper {
 			}
 
 			template<typename T>
-			std::vector<Id> chekIdtoUpdate( const ParserInfo::methodInfo& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
+			std::vector<Id> chekIdtoUpdate( const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
 				std::vector<Id> vidpiper;
 				T* curobj=nullptr;
                 std::vector<VarBase*> loc = localvar.getVar( methodinfo.method_input[0]);
