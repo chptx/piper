@@ -1,3 +1,4 @@
+import QtQuick 2.0
 import QtQuick.Controls 1.3
 import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.2
@@ -11,6 +12,7 @@ Dialog {
     property url modelFilePath
     property url formatRulesFilePath
     property url modelRulesFilePath
+    property alias modelLengthUnit : lengthUnitCombo.currentText
 
     GridLayout {
         anchors.left: parent.left
@@ -61,6 +63,22 @@ Dialog {
             iconSource: "qrc:///icon/document-open.png"
             onClicked: selectModelDialog.open()
         }
+
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: "Model units:"
+        }
+        ComboBox {
+            id: lengthUnitCombo
+            currentIndex: 3
+            model: ListModel {
+                ListElement {text: "m"}
+                ListElement {text: "dm"}
+                ListElement {text: "cm"}
+                ListElement {text: "mm"}
+            }
+        }
+
     }
 
     FileDialog {
