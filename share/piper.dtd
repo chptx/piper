@@ -13,7 +13,7 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ATTLIST format_rules format CDATA #REQUIRED>
 
 <!ELEMENT units EMPTY>
-<!ATTLIST units length (m,dm,cm,mm) #IMPLIED>
+<!ATTLIST units length (m|dm|cm|mm) #IMPLIED>
 
 <!ELEMENT entity (name,groupNode?,groupElement1D?,groupElement2D?,groupElement3D?,groupGroup?)>
 <!ELEMENT groupNode (#PCDATA)>
