@@ -4,13 +4,6 @@ namespace hbm {
 
 HumanBodyModel::HumanBodyModel() {}
 
-
-
-HumanBodyModel::HumanBodyModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile)
-{
-    setSource(formatrulesFile, modelrulesFile, sourceModelFile);
-}
-
 HumanBodyModel::HumanBodyModel(std::string const& file)
 {
     read(file);
@@ -29,12 +22,13 @@ bool HumanBodyModel::empty()
 
 
 
-void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile)
+void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit)
 {
     clear();
     try { 
 		m_metadata.setSource(formatrulesFile, modelrulesFile, sourceModelFile);
 		m_fem.parseMesh( m_metadata);
+        m_metadata.setLengthUnit(lengthUnit);
 	}
 	catch(std::exception e) {
 		clear();

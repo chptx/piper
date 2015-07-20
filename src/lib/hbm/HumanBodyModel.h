@@ -29,7 +29,6 @@ class HBM_EXPORT HumanBodyModel {
 public:
 
     HumanBodyModel();
-    HumanBodyModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile);
     HumanBodyModel(std::string const& file);
 
     /// clear the model, metadata and fem
@@ -40,7 +39,7 @@ public:
 
 
     /// clear the model and set it from the new source
-    void setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile);
+    void setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
 
     /// read model from @param file
     void read(std::string const& file);
