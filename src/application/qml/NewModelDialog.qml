@@ -6,6 +6,7 @@ Dialog {
     title: "New model..."
     standardButtons: StandardButton.Ok | StandardButton.Cancel
     visible: false
+    width: 400
 
     property url modelFilePath
     property url formatRulesFilePath
@@ -14,7 +15,6 @@ Dialog {
     GridLayout {
         anchors.left: parent.left
         anchors.right: parent.right
-        width: 400
         columns: 3
         Label {
             Layout.alignment: Qt.AlignRight
