@@ -29,6 +29,7 @@ Item {
     Connections {
         target: sofaScene
         onStatusChanged: {
+//            return;
             if (sofaScene.status === Scene.Ready) {
                 if (sofaPositioning.scenePreparation) {
                     sofaPositioning.scenePreparation = false;
@@ -164,11 +165,11 @@ Item {
                             checked: true
                             onClicked: {
                                 if (checked) {
-                                    sofaScene.setDataValue("@/piper/dof/allNodes.activated", true);
+                                    sofaScene.setDataValue("@/piper/dofAffine/dof/allNodes.activated", true); // TODO get the path from scene.nodes["dof"]
                                     updateModelButton.enabled = true;
                                 }
                                 else {
-                                    sofaScene.setDataValue("@/piper/dof/allNodes.activated", false);
+                                    sofaScene.setDataValue("@/piper/dofAffine/dof/allNodes.activated", false); // TODO get the path from scene.nodes["dof"]
                                     updateModelButton.enabled = false
                                 }
                             }
