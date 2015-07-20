@@ -115,21 +115,21 @@ void Entity::getEntityEnvelop( std::vector<ElemDef>& env, const FEModel& femodel
     std::vector<ElemDef> v2d;
 
     if (groupElement2D.size() > 0 ) {
-        for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
-            SId sid = femodel.getGroupElements2D(*it).get();
-            for(auto it=sid.begin(); it!=sid.end(); ++it) {
-                ElemDef curelem=femodel.get<Element2D>(*it)->get();
-                v2d.push_back( femodel.getElement2D(*it).get());
+        for (auto it1 = groupElement2D.begin(); it1 != groupElement2D.end(); ++it1) {
+            SId sid = femodel.getGroupElements2D(*it1).get();
+            for(auto it2=sid.begin(); it2!=sid.end(); ++it2) {
+//                ElemDef curelem=femodel.get<Element2D>(*it2)->get();
+                v2d.push_back( femodel.getElement2D(*it2).get());
             }
         }
         if (groupElement3D.size() > 0)
             spy = Element2D::checkFreeEdge( v2d);
     }
+
     //std::cout << "v2d.size() : " << v2d.size() << std::endl;
 
     if (spy && groupElement3D.size() > 0) {
         std::vector<ElemDef> v3d, v2dadd;
-        VId v2daddId;
         for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
             SId sid = femodel.getGroupElements3D(*it).get();
             for(auto it=sid.begin(); it!=sid.end(); ++it) {
