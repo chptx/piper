@@ -69,9 +69,10 @@ def createScene(rootNode):
     modelNode = allNodes.createChild("model_allNodes")
     modelNode.createObject("PiperMeshLoader", name="loader", loadAllNodes=True)
     allNodesMO = modelNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
+    modelNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position", src="@"+SofaPython.Tools.getObjectPath(scene.labelImage.branchingImage), labels=SofaPython.Tools.listToStr(scene.skinLabels))
     Flexible.API.insertLinearMapping(modelNode,
         dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
-        position=allNodesMO, labelImage=scene.labelImage, labels=scene.skinLabels )
+        position=allNodesMO, cell="@cell.cell" )
     modelNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportFullModel", positions="@allNodes.position", positionsId="@loader.positionId")
 
     # export entities nodes
@@ -83,14 +84,12 @@ def createScene(rootNode):
         boneNode = allNodes.createChild(solid.id+"_allNodes")
         SofaPiper.tools.meshLoader(boneNode, filename=solid.id, name="loader")
         allNodesMO = boneNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
-        if "bone" in solid.tags:
-            Flexible.API.insertLinearMapping(boneNode,
-                dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
-                position=allNodesMO, labelImage=scene.labelImage, labels=scene.entitiesProp.entities[solid.id].allLabels() )
-        else:
-            Flexible.API.insertLinearMapping(boneNode,
-                dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
-                position=allNodesMO, labelImage=scene.labelImage, labels=scene.skinLabels )
+        boneNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position",
+            src="@"+SofaPython.Tools.getObjectPath(scene.labelImage.branchingImage),
+            labels=SofaPython.Tools.listToStr(scene.entitiesProp.entities[solid.id].allLabels()) )
+        Flexible.API.insertLinearMapping(boneNode,
+            dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
+            position=allNodesMO, cell="@cell.cell" )
         boneNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
 
     return rootNode
