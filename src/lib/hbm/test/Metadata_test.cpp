@@ -24,6 +24,10 @@ protected:
         EXPECT_TRUE(boost::filesystem::equivalent( full_path_check, metadata.sourceFormat()));
     }
 
+    void checkUnits() {
+        EXPECT_EQ("cm", metadata.lengthUnit());
+    }
+
     void checkEntity() {
         EXPECT_EQ(4, metadata.entities().size());
         EXPECT_EQ(metadata.entities().end(), metadata.entities().find("Test_entity_does_not_exist"));
@@ -80,6 +84,10 @@ TEST_F(Metadata_test, source) {
     checkSource();
 }
 
+TEST_F(Metadata_test, units) {
+    checkUnits();
+}
+
 TEST_F(Metadata_test, entity) {
     checkEntity();
     Entity newEntity("Test_entity_123");
@@ -116,6 +124,7 @@ TEST_F(Metadata_test, write) {
     metadata.clear();
     metadata.read(tmp.string());
     checkSource();
+    checkUnits();
     checkEntity();
 	checkLandmark();
 	checkJoint();
