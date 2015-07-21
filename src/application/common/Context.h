@@ -16,6 +16,7 @@
 #include <QUrl>
 #include <QStringList>
 #include <QTextStream>
+#include <QCoreApplication>
 
 #include <QFutureWatcher>
 
@@ -36,6 +37,7 @@ class PIPERCOMMON_EXPORT Context : public QObject
     Q_PROPERTY(QStringList availableSourceFormat READ availableSourceFormat)
     Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
     Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
+    Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
 
 public:
     /// @return the unique context
@@ -54,6 +56,8 @@ public:
     void saveModel(std::string const& modelFile);
 
     QString const& logMessage() const {return m_logMessage;}
+
+    QString applicationDirPath() const {return QCoreApplication::applicationDirPath();}
 
     /** Return the logging stream of the application.
      * The log messages are sent to a dedicated log panel in the GUI.
