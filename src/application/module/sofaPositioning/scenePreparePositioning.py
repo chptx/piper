@@ -31,8 +31,6 @@ def createSceneAndController(rootNode):
     # CHECK = hbmModel.metadata().entity("Left_femur")
     # print "CHECK Left_femur", "Left_femur" in hbmModel.metadata().entities(), CHECK.name(), len(CHECK.groupElement2D)
     # CHECK.printInfo()
-
-    model = piper.common.Context.instance().model()
     
     SofaPython.units.setLocalUnits(length=piper.common.Context.instance().model().metadata().lengthUnit())
 
