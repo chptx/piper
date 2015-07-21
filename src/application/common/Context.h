@@ -16,6 +16,7 @@
 #include <QUrl>
 #include <QStringList>
 #include <QTextStream>
+#include <QCoreApplication>
 
 #include <QFutureWatcher>
 
@@ -36,6 +37,7 @@ class PIPERCOMMON_EXPORT Context : public QObject
     Q_PROPERTY(QStringList availableSourceFormat READ availableSourceFormat)
     Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
     Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
+    Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
 
 public:
     /// @return the unique context
@@ -49,11 +51,13 @@ public:
 
     hbm::HumanBodyModel& model();
 
-    void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile);
+    void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
     void openModel(std::string const& modelFile);
     void saveModel(std::string const& modelFile);
 
     QString const& logMessage() const {return m_logMessage;}
+
+    QString applicationDirPath() const {return QCoreApplication::applicationDirPath();}
 
     /** Return the logging stream of the application.
      * The log messages are sent to a dedicated log panel in the GUI.
@@ -73,7 +77,7 @@ public:
     static QTextStream& log() {return instance().logStream();}
 
 public slots:
-    void newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile);
+    void newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit);
     void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
     void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
     void exportModel(const QUrl& modelDirectory);

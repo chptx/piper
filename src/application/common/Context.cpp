@@ -90,18 +90,18 @@ void Context::logFailed(QString const& message) {
     log(message);
 }
 
-void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile)
+void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
 {
-    newModel(formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString());
+    newModel(formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), lengthUnit.toStdString());
 }
 
-void Context::newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile)
+void Context::newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit)
 {
     m_modelFile = "";
     emit modelFileChanged();
 
 	Context::log() << START << "New model | format rules: " << QString::fromStdString(formatrulesFile) <<
-		"| model description: " << QString::fromStdString(modelrulesFile) <<
+        " | model description: " << QString::fromStdString(modelrulesFile) <<
 		" | source: " << QString::fromStdString(sourceModelFile) << lendl;
 
 	// validity check of the format rules file
@@ -132,10 +132,11 @@ void Context::newModel(std::string const& formatrulesFile, std::string const& mo
 		return;
 	}
 	
-	if (BatchEngine::instance().isBatchMode())
-        model().setSource(formatrulesFile, modelrulesFile, sourceModelFile);
+    if (BatchEngine::instance().isBatchMode()) {
+        model().setSource(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
+    }
     else {
-        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&, std::string const&)) &HumanBodyModel::setSource, formatrulesFile, modelrulesFile , sourceModelFile ) );
+        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&, std::string const&, std::string const&)) &HumanBodyModel::setSource, formatrulesFile, modelrulesFile , sourceModelFile, lengthUnit ) );
     }
 }
 

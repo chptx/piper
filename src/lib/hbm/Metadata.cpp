@@ -3,6 +3,7 @@
 #include <iostream>
 #include <sstream>
 #include <utility>
+#include <set>
 
 #include <tinyxml/tinyxml2.h>
 
@@ -56,7 +57,9 @@ boost::filesystem::path relativePath( const boost::filesystem::path &path, const
 namespace piper {
 namespace hbm {
 
-Metadata::Metadata() {}
+Metadata::Metadata() {
+    clear();
+}
 
 void Metadata::clear()
 {
@@ -64,6 +67,7 @@ void Metadata::clear()
     m_source.clear();
     m_mesh.clear();
     m_rules.clear();
+    m_lengthUnit = "m";
     m_sourceFormat.clear();
     m_landmarks.clear();
     m_controlPoints.clear();
@@ -101,6 +105,13 @@ std::string Metadata::sourceFormat() const
 std::string Metadata::meshPath() const
 {
     return absolutePath(m_mesh);
+}
+
+void Metadata::setLengthUnit(std::string const& unit) {
+    static std::set<std::string> validLengthUnits = {"m","dm","cm","mm"};
+    if (validLengthUnits.find(unit) == validLengthUnits.end())
+        throw std::runtime_error("Invalid unit");
+    m_lengthUnit = unit;
 }
 
 bool Metadata::addEntity(Entity const& entity)
@@ -258,6 +269,10 @@ void Metadata::read(std::string file)
 	m_nameFormat = element->Attribute("format");
     m_sourceFormat = element->GetText();
 
+    // units
+    element = model.FirstChildElement("piper")->FirstChildElement("units");
+    setLengthUnit(element->Attribute("length"));
+
     // Landmarks
     m_landmarks.clear();
     element = model.FirstChildElement("piper")->FirstChildElement("landmark");
@@ -357,6 +372,11 @@ void Metadata::write(const std::string &file)
 	element = model.NewElement("format_rules");
 	element->SetText(m_sourceFormat.c_str());
 	element->SetAttribute("format",m_nameFormat.c_str());
+    xmlPiper->InsertEndChild(element);
+
+    // units
+    element = model.NewElement("units");
+    element->SetAttribute("length", lengthUnit().c_str());
     xmlPiper->InsertEndChild(element);
 
     // entities

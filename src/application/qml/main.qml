@@ -18,6 +18,8 @@ ApplicationWindow {
     width: settingsWindow.width
     height: settingsWindow.height
 
+    property int itemMargin: 10
+
     style: ApplicationWindowStyle {
             background: null
         }
@@ -418,7 +420,9 @@ ApplicationWindow {
                 Button {
                     text: "clear"
                     anchors.top: parent.top
+                    anchors.topMargin: itemMargin
                     anchors.right: parent.right
+                    anchors.rightMargin: itemMargin
                     onClicked: {
                         context.clearLog();
                     }
@@ -448,7 +452,7 @@ ApplicationWindow {
     NewModelDialog {
         id: newModelDialog
         onAccepted: {
-            context.newModel(newModelDialog.formatRulesFilePath, newModelDialog.modelRulesFilePath, newModelDialog.modelFilePath)
+            context.newModel(newModelDialog.formatRulesFilePath, newModelDialog.modelRulesFilePath, newModelDialog.modelFilePath, newModelDialog.modelLengthUnit)
         }
     }
 
