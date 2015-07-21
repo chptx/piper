@@ -101,7 +101,7 @@ void Context::newModel(std::string const& formatrulesFile, std::string const& mo
     emit modelFileChanged();
 
 	Context::log() << START << "New model | format rules: " << QString::fromStdString(formatrulesFile) <<
-		"| model description: " << QString::fromStdString(modelrulesFile) <<
+        " | model description: " << QString::fromStdString(modelrulesFile) <<
 		" | source: " << QString::fromStdString(sourceModelFile) << lendl;
 
 	// validity check of the format rules file
