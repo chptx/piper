@@ -141,6 +141,8 @@ public:
 typedef std::map<std::string, piper::hbm::Entity> EntityCont;
 typedef std::map<std::string, piper::hbm::EntityJoint> JointCont;
 
+std::string const& lengthUnit() const;
+
 EntityCont const& entities();
 piper::hbm::Entity const& entity(const std::string& entityname) const;
 JointCont& joints();
