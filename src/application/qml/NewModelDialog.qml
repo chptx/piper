@@ -35,6 +35,8 @@ Dialog {
                 ListElement {text: "Other..."}
             }
 
+            Component.onCompleted: {setLocalFormatRulesPath();}
+
             function setLocalFormatRulesPath() {
                 formatRulesFilePath = "file:" + context.applicationDirPath + "/" + currentText;
             }
