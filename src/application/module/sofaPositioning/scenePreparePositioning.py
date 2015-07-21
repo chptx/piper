@@ -44,7 +44,8 @@ def createSceneAndController(rootNode):
     global scene
     scene = Anatomy.sml.ScenePrepare(rootNode, model, tmpDir)
 
-    scene.param.voxelSize=7E-3
+    scene.param.voxelSize=2E-3
+    scene.param.coarseningFactor = 5
     scene.param.nodeDensity = 600
     scene.param.GPDensity = 1
     scene.param.GPType = "332"
