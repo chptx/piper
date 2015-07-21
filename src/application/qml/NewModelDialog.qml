@@ -7,12 +7,13 @@ Dialog {
     title: "New model..."
     standardButtons: StandardButton.Ok | StandardButton.Cancel
     visible: false
-    width: 400
 
     property url modelFilePath
     property url formatRulesFilePath
     property url modelRulesFilePath
     property alias modelLengthUnit : lengthUnitCombo.currentText
+
+    Component.onCompleted: {width=500;}
 
     GridLayout {
         anchors.left: parent.left
