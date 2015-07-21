@@ -23,18 +23,33 @@ Dialog {
             Layout.alignment: Qt.AlignRight
             text: "Format rules file:"
         }
-        TextField {
-            id: formatRulesFileText
+        ComboBox {
+            id: formatRulesFileCombo
             Layout.fillWidth: true
-            placeholderText: qsTr("Select format rules file")
+            Layout.columnSpan: 2
+            currentIndex: 0
+            model: ListModel { // TODO: get the available format rules using Qt.labs.folderlistmodel in Qt5.5
+                ListElement {text: "Formatrules_LSDyna_Fixed.xml"}
+                ListElement {text: "Formatrules_LSDyna_Separator.xml"}
+                ListElement {text: "Formatrules_PamCrash.xml"}
+                ListElement {text: "Other..."}
+            }
+
+            function setLocalFormatRulesPath() {
+                formatRulesFilePath = "file:" + context.applicationDirPath + "/" + currentText;
+            }
+
+            function addRulesFilePath(path) {
+                model.insert(model.count-1, {text: path.toString()})
+            }
+
+            onCurrentIndexChanged: {
+                if (currentIndex==model.count-1)
+                    selectFormatRulesDialog.open();
+                else
+                    setLocalFormatRulesPath();
+            }
         }
-        Button {
-            tooltip: qsTr("Select format rules file")
-            iconSource: "qrc:///icon/document-open.png"
-            onClicked: selectFormatRulesDialog.open()
-        }
-		
-		
 		Label {
             Layout.alignment: Qt.AlignRight
             text: "Model description file:"
@@ -108,7 +123,7 @@ Dialog {
         nameFilters: ["xml (*.xml)"]
         onAccepted: {
             formatRulesFilePath = selectFormatRulesDialog.fileUrl
-            formatRulesFileText.text = selectFormatRulesDialog.fileUrl
+            formatRulesFileCombo.addRulesFilePath(selectFormatRulesDialog.fileUrl);
         }
     }
 
