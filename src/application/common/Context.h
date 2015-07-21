@@ -69,8 +69,6 @@ public:
 
     sofa::simulation::Simulation* sofaSimulation();
 
-    Q_INVOKABLE void unloadSofa();
-
     /** shortcut to get the log stream
      * @see Context::logStream()
      */

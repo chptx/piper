@@ -185,14 +185,6 @@ sofa::simulation::Simulation* Context::sofaSimulation()
     return sofa::simulation::graph::getSimulation();
 }
 
-void Context::unloadSofa(){
-    //sofaSimulation()->unload(sofaSimulation()->GetRoot());
-  //  delete sofaSimulation();
-//    sofa::simulation::setSimulation(0);
-//    sofa::simulation::graph::getSimulation();
-   
-}
-
 void Context::exportModel(const QUrl& modelDirectory)
 {
 	//string message with piper version to add as comment in FE files
