@@ -202,6 +202,13 @@ Item {
                                     }
                                 }
                                 CheckBox {
+                                    text: "Soft tissue frames"
+                                    checked: false
+                                    onClicked: {
+                                        sofaScene.setDataValue("@/piper/dofAffine/dofs.showObject", checked);
+                                    }
+                                }
+                                CheckBox {
                                     text: "Integration points"
                                     checked: false
                                     onClicked: {
