@@ -21,6 +21,7 @@ Item {
 
 	Component.onCompleted: {
         busyIndicator:true
+        sofaScene.asynchronous = true;
 
 		if (Qt.resolvedUrl(sofaScene.source) === "file:sceneDisplay.py"){
             //context.unloadSofa()

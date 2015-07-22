@@ -15,6 +15,7 @@ Item {
     property bool scenePreparation: true
 
     Component.onCompleted: {
+        sofaScene.asynchronous = false;
         var sceneFile = "file:scenePreparePositioning.py"
         if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
             sofaScene.reload()
@@ -194,7 +195,6 @@ Item {
                                     }
                                 }
                                 CheckBox {
-                                    enabled: false // TODO some modifications in Compliant.StructuralAPI
                                     text: "Joint frames"
                                     checked: false
                                     onClicked: {
