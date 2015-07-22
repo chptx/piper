@@ -54,8 +54,7 @@ public:
     void write(std::string const& file);
 
     /// export the current model to @param directory
-    void exportModel(std::string const& directory);
-    void exportModel(std::string const& directory, std::vector<std::string> const& msg);
+    void exportModel(std::string const& directory, std::vector<std::string> const& msg = std::vector<std::string>());
 
 private:
 
