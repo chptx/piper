@@ -197,7 +197,7 @@ void Context::saveModel(std::string const& modelFile)
 
     m_modelFile=QUrl::fromLocalFile(QString::fromStdString(_modelFile));
     modelFileChanged();
-    Context::log() << START << "Save model: " << m_modelFile.path() << lendl;
+    Context::log() << START << "Save model: " << m_modelFile.path() << " (+.vtu)" << lendl;
     // TODO: save the model does not change the model, this we do emit modelChanged
     if (BatchEngine::instance().isBatchMode())
         model().write(_modelFile);
