@@ -155,8 +155,8 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
     def setShowJointsOffset(self, show):
         global scene
         for joint in scene.joints.values():
-            joint.parentNode1.dofs.showObject = show
-            joint.parentNode2.dofs.showObject = show
+            joint.node.getParents()[0].getObject("dofs").showObject = show
+            joint.node.getParents()[1].getObject("dofs").showObject = show
 
     def setShowGaussPoint(self, show):
         global scene
@@ -173,5 +173,5 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
         global scene
         global model
         for solid in model.solidsByTag["skin"]:
-            for deformable in scene.deformables[solid.id].values():
-                deformable.visual.node.activated = show
+            for visual in scene.visuals[solid.id].values():
+                visual.node.activated = show
