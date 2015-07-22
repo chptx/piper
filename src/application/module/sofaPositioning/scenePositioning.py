@@ -31,11 +31,7 @@ def createScene(rootNode):
         print "[sofaPositionning] ERROR: run prepare first"
         return
 
-    global model
-    model = piper.common.Context.instance().model()
-
     SofaPython.units.setLocalUnits(length=piper.common.Context.instance().model().metadata().lengthUnit())
-    model = SofaPiper.sml.Model()
 
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
 

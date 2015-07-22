@@ -34,6 +34,7 @@ def createSceneAndController(rootNode):
     
     SofaPython.units.setLocalUnits(length=piper.common.Context.instance().model().metadata().lengthUnit())
 
+    global model
     model = SofaPiper.sml.Model()
     
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
