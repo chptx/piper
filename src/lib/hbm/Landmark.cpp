@@ -46,12 +46,7 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
         element->InsertEndChild(xmlPoint3d);
     }
 
-    if(this->groupNodeId.size()){
-        tinyxml2::XMLElement* xmlNodeIds;
-        xmlNodeIds = element->GetDocument()->NewElement("nodeId");
-        serializeIds(xmlNodeIds, this->groupNodeId);
-        element->InsertEndChild(xmlNodeIds);
-    }
+
 }
 
 void GenericControlPoint::reSetControlPtId(Id id){

@@ -115,6 +115,14 @@ void Check::check()
 		}
 		out << endl;
 
+		// contacts
+		out << INFO << "Contacts (" << Context::instance().model().metadata().contacts().size() << "): ";
+		const Metadata::ContactCont& contacts = Context::instance().model().metadata().contacts();
+		for (Metadata::ContactCont::const_iterator it = contacts.begin() ; it != contacts.end() ; ++it) {
+			out << QString::fromStdString( it->second.name()) << ", ";
+		}
+		out << endl;
+
         // Control points
         out << INFO << "ControlPoints: ";
 

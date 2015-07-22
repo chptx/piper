@@ -47,10 +47,12 @@ protected:
 		EXPECT_EQ(2, metadata.landmarks().size());
 		EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_1"));
 		EXPECT_EQ(metadata.landmark("Landmark_1").getLandmarkType(),Landmark::LandmarkType::LANDMARK_POINT);
-		EXPECT_EQ(10,*metadata.landmark("Landmark_1").getGroupNodeId().begin());
+		EXPECT_EQ(8,*metadata.landmark("Landmark_1").getGroupNodeId().begin());
 		EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_2"));
 		EXPECT_EQ(metadata.landmark("Landmark_2").getLandmarkType(),Landmark::LandmarkType::LANDMARK_SPHERE);
-		EXPECT_EQ(11,*metadata.landmark("Landmark_2").getGroupNodeId().begin());
+		SId id=metadata.landmark("Landmark_2").getGroupNodeId();
+		EXPECT_EQ(8,*id.begin());
+		EXPECT_EQ(3,id.size());
 	}
 
 	void checkJoint() {
@@ -70,6 +72,25 @@ protected:
 		EXPECT_EQ("Entity_5_Auto", metadata.joint("Joint_3_generalized_spring").getEntity2());
 		EXPECT_EQ(3, metadata.joint("Joint_3_generalized_spring").getEntity1FrameId());
 		EXPECT_EQ(3, metadata.joint("Joint_3_generalized_spring").getEntity2FrameId());
+	}
+
+	void checkContacts() {
+		EXPECT_EQ(2, metadata.contacts().size());
+		EXPECT_TRUE( metadata.hasContact( "contact_1"));
+		EXPECT_EQ("SLIDING", EntityContactType_str[(unsigned int) metadata.contact( "contact_1").type()]);
+		EXPECT_EQ("Entity_1", metadata.contact( "contact_1").entity1());
+		EXPECT_EQ("Entity_2", metadata.contact( "contact_1").entity2());
+		EXPECT_EQ(10, metadata.contact( "contact_1").group1());
+		EXPECT_EQ(13, metadata.contact( "contact_1").group2());
+		EXPECT_FALSE( metadata.contact( "contact_1").keepThickness());
+		EXPECT_EQ(0.5, metadata.contact( "contact_1").thickness());
+		EXPECT_TRUE( metadata.hasContact( "contact_2"));
+		EXPECT_EQ("SLIDING", EntityContactType_str[(unsigned int) metadata.contact( "contact_2").type()]);
+		EXPECT_EQ("Entity_1", metadata.contact( "contact_2").entity1());
+		EXPECT_EQ("Entity_4_Auto", metadata.contact( "contact_2").entity2());
+		EXPECT_EQ(10, metadata.contact( "contact_2").group1());
+		EXPECT_EQ(11, metadata.contact( "contact_2").group2());
+		EXPECT_TRUE( metadata.contact( "contact_2").keepThickness());
 	}
 
 	Metadata metadata;
@@ -113,6 +134,9 @@ TEST_F(Metadata_test, joints) {
 	checkJoint();
 }
 
+TEST_F(Metadata_test, contacts) {
+	checkContacts();
+}
 
 TEST_F(Metadata_test, write) {
     // write current model to tmp
@@ -128,4 +152,5 @@ TEST_F(Metadata_test, write) {
     checkEntity();
 	checkLandmark();
 	checkJoint();
+	checkContacts();
 }

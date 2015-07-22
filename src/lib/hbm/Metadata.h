@@ -18,6 +18,7 @@
 #include "Entity.h"
 #include "FEModel.h"
 #include "EntityJoint.h"
+#include "EntityContact.h"
 
 namespace piper {
 namespace hbm {
@@ -37,6 +38,7 @@ public:
     typedef std::map<Id, InteractionControlPoint> InteractionControlPointCont; ///< Container type for control points
     typedef std::map<std::string, Entity> EntityCont; ///< Container type for entities
     typedef std::map<std::string, EntityJoint> JointCont; ///< Container type for joints
+    typedef std::map<std::string, EntityContact> ContactCont; ///< Container type for contacts
 
     /// Construct empty metadata
     Metadata();
@@ -95,6 +97,11 @@ public:
 	bool hasEntity( const std::string& entityname) const;
     bool addEntity(Entity const& entity);
 
+	ContactCont const& contacts() {return m_contacts;}
+    EntityContact const& contact( const std::string& contactname) const;
+	bool hasContact( const std::string& contactname) const;
+    bool addContact(EntityContact const& contact);
+
 	JointCont const& joints() {return m_joints;}
     EntityJoint const& joint( const std::string& jointname) const;
 	bool hasJoint( const std::string& jointname) const;
@@ -119,6 +126,7 @@ private:
     InteractionControlPointCont m_controlPoints;
     EntityCont m_entities;
 	JointCont m_joints;
+	ContactCont m_contacts;
 
 };
 

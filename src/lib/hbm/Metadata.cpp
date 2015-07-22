@@ -129,6 +129,19 @@ Entity const& Metadata::entity( const std::string& entityname) const {
 }
 
 
+EntityContact const& Metadata::contact( const std::string& contactname) const {
+	return m_contacts.at(contactname);
+}
+
+bool Metadata::hasContact( const std::string& contactname) const {
+	return (m_contacts.find( contactname) != m_contacts.end());
+}
+
+bool Metadata::addContact(EntityContact const& contact) {
+	std::pair<ContactCont::iterator,bool> ret = m_contacts.insert(std::make_pair(contact.name(), contact));
+	return ret.second;
+}
+
 EntityJoint const& Metadata::joint( const std::string& jointname) const {
 	return m_joints.at(jointname);
 }
@@ -320,10 +333,19 @@ void Metadata::read(std::string file)
     while(element!=nullptr) {
         EntityJoint jt(element);
         if (!addJoint(jt))
-            std::cerr << "[WARNING] Duplicated entity ignored: " << jt.name() << std::endl;
+            std::cerr << "[WARNING] Duplicated joint ignored: " << jt.name() << std::endl;
         element = element->NextSiblingElement("joint");
     }
 
+	// contacts
+    m_contacts.clear();
+    element = model.FirstChildElement("piper")->FirstChildElement("contact");
+    while(element!=nullptr) {
+        EntityContact ct(element);
+        if (!addContact(ct))
+            std::cerr << "[WARNING] Duplicated contact ignored: " << ct.name() << std::endl;
+        element = element->NextSiblingElement("contact");
+    }
 }
 
 void Metadata::write(const std::string &file)
@@ -393,7 +415,14 @@ void Metadata::write(const std::string &file)
         xmlPiper->InsertEndChild(element);
     }
 
-     // landmarks
+	//contacts
+	for (ContactCont::const_iterator it = m_contacts.begin(); it!=m_contacts.end(); ++it) {
+        element = model.NewElement("contact");
+        it->second.serializeXml(element);
+        xmlPiper->InsertEndChild(element);
+    }
+	
+	// landmarks
     for (LandmarkCont::const_iterator it = m_landmarks.begin(); it!=m_landmarks.end(); ++it) {
         element = model.NewElement("landmark");
         it->second.serializeXml(element);
