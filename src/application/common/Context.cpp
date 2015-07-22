@@ -1,5 +1,7 @@
 #include "Context.h"
 
+#include <exception>
+
 #include <QDebug>
 #include <QFileInfo>
 #include <QFuture>
@@ -17,6 +19,18 @@
 namespace piper {
 
 using namespace hbm;
+
+// explicit wrapping for HumanBodyModel::setSource because QtConcurrent::run does not support more than 5 parameters (6 required with the generic wrapClassMethodCall solution)
+void wrap_HumanBodyModel_setSource(hbm::HumanBodyModel *model, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit) {
+    try {
+        model->setSource(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
+        Context::log() << DONE << lendl;
+    }
+    catch (std::exception const& e) {
+        model->clear();
+        Context::log() << ERRORMSG << e.what() << lendl;
+    }
+}
 
 Context& Context::instance() {
     static Context context;
@@ -90,18 +104,18 @@ void Context::logFailed(QString const& message) {
     log(message);
 }
 
-void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile)
+void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
 {
-    newModel(formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString());
+    newModel(formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), lengthUnit.toStdString());
 }
 
-void Context::newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile)
+void Context::newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit)
 {
     m_modelFile = "";
     emit modelFileChanged();
 
 	Context::log() << START << "New model | format rules: " << QString::fromStdString(formatrulesFile) <<
-		"| model description: " << QString::fromStdString(modelrulesFile) <<
+        " | model description: " << QString::fromStdString(modelrulesFile) <<
 		" | source: " << QString::fromStdString(sourceModelFile) << lendl;
 
 	// validity check of the format rules file
@@ -132,10 +146,16 @@ void Context::newModel(std::string const& formatrulesFile, std::string const& mo
 		return;
 	}
 	
-	if (BatchEngine::instance().isBatchMode())
-        model().setSource(formatrulesFile, modelrulesFile, sourceModelFile);
+    if (BatchEngine::instance().isBatchMode()) {
+        model().setSource(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
+    }
     else {
-        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&, std::string const&)) &HumanBodyModel::setSource, formatrulesFile, modelrulesFile , sourceModelFile ) );
+//        void (*setSourceWrapperPtr)(piper::hbm::HumanBodyModel*, void (HumanBodyModel::*)(std::string const&, std::string const&, std::string const&, std::string const&), std::string const&, std::string const&, std::string const&, std::string const& );
+//        m_modelOperationWatcher.setFuture( QtConcurrent::run(
+//                                               setSourceWrapperPtr,
+//                                               &m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&, std::string const&, std::string const&)) &HumanBodyModel::setSource, formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit ) );
+
+        m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_HumanBodyModel_setSource, &m_model, formatrulesFile, modelrulesFile , sourceModelFile, lengthUnit ) );
     }
 }
 
@@ -159,8 +179,14 @@ void Context::openModel(std::string const& modelFile)
 
     if (BatchEngine::instance().isBatchMode())
         model().read(modelFile);
-    else
-        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::read, modelFile ) );
+    else {
+        void (*readWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const&)
+                = &wrapClassMethodCall<HumanBodyModel, void (HumanBodyModel::*)(std::string const&), std::string const&>;
+
+        m_modelOperationWatcher.setFuture( QtConcurrent::run(
+                                               readWrapperPtr,
+                                               &m_model, &HumanBodyModel::read, modelFile ) );
+    }
 }
 
 void Context::saveModel(std::string const& modelFile)
@@ -175,8 +201,13 @@ void Context::saveModel(std::string const& modelFile)
     // TODO: save the model does not change the model, this we do emit modelChanged
     if (BatchEngine::instance().isBatchMode())
         model().write(_modelFile);
-    else
-        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::write, _modelFile ) );
+    else {
+        void (*writeWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const&)
+                = &wrapClassMethodCall<HumanBodyModel, void (HumanBodyModel::*)(std::string const&), std::string const&>;
+        m_modelOperationWatcher.setFuture( QtConcurrent::run(
+                                               writeWrapperPtr,
+                                               &m_model, &HumanBodyModel::write, modelFile ) );
+    }
 }
 
 sofa::simulation::Simulation* Context::sofaSimulation()
@@ -199,8 +230,13 @@ void Context::exportModel(const QUrl& modelDirectory)
 	msgversion.push_back(" This file was generated by:");
 	msgversion.push_back("Piper application version "+ std::to_string(PIPER_VERSION_MAJOR) + "." + std::to_string(PIPER_VERSION_MINOR) );
 
+    void (*exportWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&, std::vector<std::string> const&), std::string const&, std::vector<std::string> const&)
+            = &wrapClassMethodCall<HumanBodyModel, void (HumanBodyModel::*)(std::string const&, std::vector<std::string> const&), std::string const&, std::vector<std::string> const&>;
+
     Context::log() << START << "Export model in: " << modelDirectory.path() << lendl;
-	m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::exportModel, modelDirectory.toLocalFile().toStdString(), msgversion ) );
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(
+                                           exportWrapperPtr,
+                                           &m_model, &HumanBodyModel::exportModel, modelDirectory.toLocalFile().toStdString(), msgversion ) );
 }
 
 QUrl Context::modelFile() const
@@ -221,7 +257,6 @@ void Context::onModelOperationStarted()
 void Context::onModelOperationFinished()
 {
     setBusy(false);
-    Context::log() << DONE << lendl;
     modelChanged();
 }
 

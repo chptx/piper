@@ -4,7 +4,8 @@
 #include <boost/algorithm/string.hpp>
 
 #include "FEModel.h"
-
+#include <Eigen/Dense>
+#include <Eigen/Geometry>
 
 namespace piper {
 	namespace hbm {
@@ -23,7 +24,7 @@ namespace piper {
 			template< typename T>
 			T* Factory<T>::Create(const std::string& key) const {
 				T* tmp=0;
-				typename std::map<string, T*>::const_iterator it=m_map.find(key);
+                typename std::map<std::string, T*>::const_iterator it=m_map.find(key);
 				if(it!=m_map.end())  {
 					tmp=((*it).second)->Clone();
 				}
@@ -33,7 +34,7 @@ namespace piper {
 			template< typename T>
 			void Factory<T>::clear( ) {
 				if(m_map.size()>0){
-					for(std::map<string,Term*>::iterator itc=m_map.begin(); itc!=m_map.end(); ++itc) 
+                    for(std::map<std::string,Term*>::iterator itc=m_map.begin(); itc!=m_map.end(); ++itc)
 						if(itc->second != nullptr)
 							delete itc->second;
 					m_map.clear();
@@ -507,14 +508,13 @@ namespace piper {
 				vb[0]->convertIdVendor( addvendorid);
 				Id idframe;
 				if (searchId<Frame>(idframe, addvendorid[0], kwsource)) {
-					Quaternion quat=femodel->getFrameOrientation( idframe);
-					Orient orient;
-					Quaternion_to_matrotation( quat,orient);
-					Nodecoord org=femodel->getFrameOrigin( idframe);
+					Eigen::Quaternion<double> quat=femodel->getFrameOrientation( idframe);
+					Eigen::Matrix3d orient =  quat.toRotationMatrix();
+					Coord org=femodel->getFrameOrigin( idframe);
 					std::vector<double> coord;
-					coord.push_back(org.getX()+orient[0]);
-					coord.push_back(org.getY()+orient[1]);
-					coord.push_back(org.getZ()+orient[2]);					
+					coord.push_back(org[0]+orient(0,0));
+					coord.push_back(org[1]+orient(0,1));
+					coord.push_back(org[2]+orient(0,2));					
 					Id idaxe=Node::getIdfromIdFormat( IdFormat("NodeCreateforJoint",femodel->getNodes().getMaxId()+1));
 					Node* nd=new Node(idaxe,coord[0],coord[1],coord[2]);
 					femodel->set( nd);

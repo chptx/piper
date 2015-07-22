@@ -1,3 +1,4 @@
+import QtQuick 2.0
 import QtQuick.Controls 1.3
 import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.2
@@ -10,28 +11,47 @@ Dialog {
     property url modelFilePath
     property url formatRulesFilePath
     property url modelRulesFilePath
+    property alias modelLengthUnit : lengthUnitCombo.currentText
+
+    Component.onCompleted: {width=500;}
 
     GridLayout {
         anchors.left: parent.left
         anchors.right: parent.right
-        width: 400
         columns: 3
         Label {
             Layout.alignment: Qt.AlignRight
             text: "Format rules file:"
         }
-        TextField {
-            id: formatRulesFileText
+        ComboBox {
+            id: formatRulesFileCombo
             Layout.fillWidth: true
-            placeholderText: qsTr("Select format rules file")
+            Layout.columnSpan: 2
+            currentIndex: 0
+            model: ListModel { // TODO: get the available format rules using Qt.labs.folderlistmodel in Qt5.5
+                ListElement {text: "Formatrules_LSDyna_Fixed.xml"}
+                ListElement {text: "Formatrules_LSDyna_Separator.xml"}
+                ListElement {text: "Formatrules_PamCrash.xml"}
+                ListElement {text: "Other..."}
+            }
+
+            Component.onCompleted: {setLocalFormatRulesPath();}
+
+            function setLocalFormatRulesPath() {
+                formatRulesFilePath = "file:" + context.applicationDirPath + "/" + currentText;
+            }
+
+            function addRulesFilePath(path) {
+                model.insert(model.count-1, {text: path.toString()})
+            }
+
+            onCurrentIndexChanged: {
+                if (currentIndex==model.count-1)
+                    selectFormatRulesDialog.open();
+                else
+                    setLocalFormatRulesPath();
+            }
         }
-        Button {
-            tooltip: qsTr("Select format rules file")
-            iconSource: "qrc:///icon/document-open.png"
-            onClicked: selectFormatRulesDialog.open()
-        }
-		
-		
 		Label {
             Layout.alignment: Qt.AlignRight
             text: "Model description file:"
@@ -61,6 +81,22 @@ Dialog {
             iconSource: "qrc:///icon/document-open.png"
             onClicked: selectModelDialog.open()
         }
+
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: "Model units:"
+        }
+        ComboBox {
+            id: lengthUnitCombo
+            currentIndex: 3
+            model: ListModel {
+                ListElement {text: "m"}
+                ListElement {text: "dm"}
+                ListElement {text: "cm"}
+                ListElement {text: "mm"}
+            }
+        }
+
     }
 
     FileDialog {
@@ -89,7 +125,7 @@ Dialog {
         nameFilters: ["xml (*.xml)"]
         onAccepted: {
             formatRulesFilePath = selectFormatRulesDialog.fileUrl
-            formatRulesFileText.text = selectFormatRulesDialog.fileUrl
+            formatRulesFileCombo.addRulesFilePath(selectFormatRulesDialog.fileUrl);
         }
     }
 

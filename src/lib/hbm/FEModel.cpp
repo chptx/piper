@@ -111,16 +111,11 @@ namespace piper {
 
 		void FEModel::parseMesh( Metadata& metadata) {
 			// parse mesh file
-			try {
-				parser::ParserModelFile* p = new parser::ParserModelFile( metadata.sourceFormat(), metadata.rulePath());
-				this->parse( p, metadata.sourcePath(), true);
-				// fill metadata
-				fillMetadata( p, metadata);
-				delete p;
-			}
-			catch(std::exception e) { 
-				std::cerr<<e.what();
-			}
+            parser::ParserModelFile* p = new parser::ParserModelFile( metadata.sourceFormat(), metadata.rulePath());
+            this->parse( p, metadata.sourcePath(), true);
+            // fill metadata
+            fillMetadata( p, metadata);
+            delete p;
 		}
 
 		void FEModel::parse(parser::ParserModelFile* p, const std::string filename, bool whole) {
