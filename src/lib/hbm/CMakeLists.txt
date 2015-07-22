@@ -14,7 +14,6 @@ set(HEADER_FILES
     Entity.h
     Metadata.h
     HumanBodyModel.h
-	Contact.h
 	Element.h
     FEModel.h
     FEModel.inl
