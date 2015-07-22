@@ -24,6 +24,8 @@
 
 #include <hbm/HumanBodyModel.h>
 
+#include "message.h"
+
 namespace piper {
 
 /** Context of the application
@@ -73,6 +75,29 @@ public:
      * @see Context::logStream()
      */
     static QTextStream& log() {return instance().logStream();}
+
+    ///Call function with args, catch any exception and display an error message to the log.
+    template<typename FunctionPtrT, typename... Args>
+    static void wrapFunctionCall(FunctionPtrT function, Args... args) {
+        try {
+            (*function)(args...);
+            Context::log() << DONE << lendl;
+        }
+        catch (std::exception const& e) {
+            Context::log() << ERRORMSG << e.what() << lendl;
+        }
+    }
+    ///Call method of instance with args, catch any exception and display an error message to the log.
+    template<class ClassT, typename MethodPtrT, typename... Args>
+    static void wrapClassMethodCall(ClassT *instance, MethodPtrT method, Args... args) {
+        try {
+            (instance->*method)(args...);
+            Context::log() << DONE << lendl;
+        }
+        catch (std::exception const& e) {
+            Context::log() << ERRORMSG << e.what() << lendl;
+        }
+    }
 
 public slots:
     void newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit);
