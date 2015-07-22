@@ -70,10 +70,5 @@ void HumanBodyModel::exportModel(std::string const& directory, std::vector<std::
 	m_fem.update( m_metadata, directory, msg);
 }
 
-void HumanBodyModel::exportModel(std::string const& directory) {
-	std::vector<std::string> msg;
-	m_fem.update( m_metadata, directory, msg);
-}
-
 }
 }
