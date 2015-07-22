@@ -401,7 +401,6 @@ ApplicationWindow {
             orientation: Qt.Vertical
             Loader {
                 id: moduleLoader
-//                asynchronous: false
                 Layout.fillHeight: true
                 Layout.fillWidth: true
 				Layout.minimumHeight: 100
