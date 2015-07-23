@@ -20,6 +20,7 @@ CollapsibleGroupBox {
     
     function jointControllerWidget(jointName, mask, currentPosition) {
         var jointsDofLabel = ["x","y","z","rx","ry","rz"];
+        var jointsDofLabelColor = ["red","green","blue","red","green","blue"];
         var widget = "";
         widget+='import QtQuick 2.0\n';
         widget+='import QtQuick.Controls 1.2\n';
@@ -36,7 +37,10 @@ CollapsibleGroupBox {
                 }
                 else {
                     // rotation parameter
-                    widget+='Label { text: "'+jointsDofLabel[i]+':"}\n';
+                    widget+='Label {\n'
+                    widget+='    color: "'+jointsDofLabelColor[i]+'"\n'
+                    widget+='    text: "'+jointsDofLabel[i]+':"'
+                    widget+='}\n';
                     widget+='SpinBox {\n';
                     widget+='    id: '+jointControllerDofId(jointName,i)+'\n';
                     widget+='    suffix: "°"\n'
