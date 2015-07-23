@@ -228,7 +228,7 @@ Item {
                             checked: true
                             onClicked: {
                                 sofaScene.setDataValue("@/piper/dofAffine/dof/allNodes.activated", checked); // TODO get the path from scene.nodes["dof"]
-                                if (!sofaScene.playing())
+                                if (!sofaScene.playing)
                                     sofaScene.step(); // needed to update nodes positions
                                 updateModelButton.enabled = checked;
                             }
