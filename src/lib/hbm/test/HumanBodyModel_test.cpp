@@ -159,7 +159,7 @@ TEST(new_write_read, HumanBodyModel_test)
 	EXPECT_EQ(SizeFrame, hbm2.fem().getNbFrames());
 }
 
-TEST(getEntytiEnvelop, HumanBodyModel_test) {
+TEST(getEntityEnvelop, HumanBodyModel_test) {
 	HumanBodyModel hbm;
 	hbm.read("data/model_01.xml");
 	Entity const& entity = hbm.metadata().entity("Entity_4_Auto");
