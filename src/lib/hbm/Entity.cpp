@@ -89,21 +89,21 @@ void Entity::setName( const std::string& name) {
     m_name = name;
 }
 
-VId const& Entity::getEntityEnvelopNodes(const FEModel& femodel) const
+VId const& Entity::getEnvelopNodes(const FEModel& femodel) const
 {
     if (!m_isEnvelopComputed)
         computeEntityEnvelop(femodel);
     return m_envelopNodes;
 }
 
-std::map<Id, unsigned int> const& Entity::getEntityEnvelopNodesToIndex(FEModel const& femodel) const
+std::map<Id, unsigned int> const& Entity::getEnvelopNodesToIndexMap(FEModel const& femodel) const
 {
     if (!m_isEnvelopComputed)
         computeEntityEnvelop(femodel);
     return m_envelopNodesToIndex;
 }
 
-std::vector<ElemDef> const& Entity::getEntityEnvelopElements(const FEModel& femodel) const
+std::vector<ElemDef> const& Entity::getEnvelopElements(const FEModel& femodel) const
 {
     if (!m_isEnvelopComputed)
         computeEntityEnvelop(femodel);

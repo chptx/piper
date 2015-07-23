@@ -17,7 +17,7 @@ MeshPiper::MeshPiper(piper::hbm::HumanBodyModel const& model, std::string const&
     FEModel const& fem = model.fem();
 	Entity const& entity = model.metadata().entity(entityName);
 
-    std::vector<ElemDef> const& env2d = entity.getEntityEnvelopElements(fem);
+    std::vector<ElemDef> const& env2d = entity.getEnvelopElements(fem);
 
 	// add element 2D
 	unsigned int count=0;
