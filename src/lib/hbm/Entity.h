@@ -48,10 +48,12 @@ public:
 //	/// fill a femodel with 2D envelopp of the entity
 //	void getEntityEnvelop( FEModel& femenv, const FEModel& femodel) const;
 
+    /// @return the ids of the nodes of the 2D envelop of the entity
     VId const& getEntityEnvelopNodes(FEModel const& femodel) const;
+    /// @return a map to get the index from the id of a node of the envelop
     std::map<Id, unsigned int> const& getEntityEnvelopNodesToIndex(FEModel const& femodel) const;
+    /// @return the ids of the 2D elements which make up the envelop of the entity
     std::vector<ElemDef> const& getEntityEnvelopElements(FEModel const& femodel) const;
-
 
     SId groupNode;
     SId groupElement1D;
