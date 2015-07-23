@@ -13,6 +13,7 @@
 #include "FEModel.h"
 #include "Entity.h"
 #include "EntityJoint.h"
+#include "EntityContact.h"
 #include "Landmark.h"
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
@@ -21,6 +22,7 @@
 namespace std {
 %template(EntityCont) std::map<std::string, piper::hbm::Entity>;
 %template(JointCont)  std::map<std::string, piper::hbm::EntityJoint>;
+%template(ContactCont) std::map<std::string, piper::hbm::EntityContact>;
 %template(SId) std::set<unsigned int>;
 %template(Vecd) std::vector<double>;
 %template(Vecb) std::vector<bool>;
@@ -82,6 +84,28 @@ public:
     }
 };
 
+class EntityContact {
+public:
+    std::string const& name() const;
+
+    std::string const& entity1() const;
+    std::string const& entity2() const;
+
+    piper::hbm::Id group1() const;
+    piper::hbm::Id group2() const;
+
+    bool keepThickness() const;
+    double thickness() const;
+
+};
+
+%extend EntityContact {
+std::string const& typeStr() const {
+    return piper::hbm::EntityContactType_str[(unsigned int)self->type()];
+}
+};
+
+
 class Frame {
 public:
     Id const& getOriginId() const;
@@ -140,6 +164,7 @@ public:
 
 typedef std::map<std::string, piper::hbm::Entity> EntityCont;
 typedef std::map<std::string, piper::hbm::EntityJoint> JointCont;
+typedef std::map<std::string, piper::hbm::EntityContact> ContactCont;
 
 std::string const& lengthUnit() const;
 
@@ -147,6 +172,8 @@ EntityCont const& entities() const;
 piper::hbm::Entity const& entity(const std::string& entityname) const;
 
 JointCont const& joints() const;
+
+ContactCont const& contacts() const;
 
 typedef std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint> InteractionControlPointCont; 
 InteractionControlPointCont & interactionControlPoints();
