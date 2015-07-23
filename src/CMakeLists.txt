@@ -120,6 +120,7 @@ set(GTEST_OUTPUT "xml:${CMAKE_BINARY_DIR}/test-reports/")
 
 
 # piper libraries
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}) # to include application/common
 include_directories(lib)
 
 add_subdirectory(lib/hbm)
