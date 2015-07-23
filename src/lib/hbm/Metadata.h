@@ -97,12 +97,12 @@ public:
 	bool hasEntity( const std::string& entityname) const;
     bool addEntity(Entity const& entity);
 
-	ContactCont const& contacts() {return m_contacts;}
+    ContactCont const& contacts() const {return m_contacts;}
     EntityContact const& contact( const std::string& contactname) const;
 	bool hasContact( const std::string& contactname) const;
     bool addContact(EntityContact const& contact);
 
-	JointCont const& joints() {return m_joints;}
+    JointCont const& joints() const {return m_joints;}
     EntityJoint const& joint( const std::string& jointname) const;
 	bool hasJoint( const std::string& jointname) const;
     bool addJoint(EntityJoint const& joint);

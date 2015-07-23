@@ -75,7 +75,7 @@ public:
 
 // workaround for the EntityJoint::getDof() method
 %extend EntityJoint {
-    std::vector<bool> getDofVec() {
+    std::vector<bool> getDofVec() const {
         std::vector<bool> dofVec;
         dofVec.insert(dofVec.begin(), self->getDof().begin(), self->getDof().end());
         return dofVec;
@@ -143,9 +143,10 @@ typedef std::map<std::string, piper::hbm::EntityJoint> JointCont;
 
 std::string const& lengthUnit() const;
 
-EntityCont const& entities();
+EntityCont const& entities() const;
 piper::hbm::Entity const& entity(const std::string& entityname) const;
-JointCont& joints();
+
+JointCont const& joints() const;
 
 typedef std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint> InteractionControlPointCont; 
 InteractionControlPointCont & interactionControlPoints();
