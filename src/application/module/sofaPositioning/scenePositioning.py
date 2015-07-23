@@ -62,6 +62,10 @@ def createScene(rootNode):
     rootNode.createObject('MinresSolver', name='numsolver', iterations='250', precision='1e-14');
     rootNode.findData('gravity').value='0 0 0'
 
+    # display of sliding contacts via DistanceToMeshMultiMapping
+    for slidingContact in scene.slidingContacts.values():
+        slidingContact.node.createObject('VisualStyle', name="visualStyle", displayFlags="hideMapping")
+
     # all model nodes, to be exported
     global allNodes
     allNodes = scene.nodes["dof"].createChild("allNodes")
@@ -175,3 +179,8 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
         for solid in model.solidsByTag["skin"]:
             for visual in scene.visuals[solid.id].values():
                 visual.node.activated = show
+
+    def setShowSlidingContact(self, show):
+        global scene
+        for slidingContact in scene.slidingContacts.values():
+            slidingContact.node.getObject("visualStyle").displayFlags="showMapping" if show else "hideMapping"

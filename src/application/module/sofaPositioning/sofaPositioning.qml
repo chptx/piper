@@ -209,6 +209,13 @@ Item {
                                     }
                                 }
                                 CheckBox {
+                                    text: "Sliding contacts"
+                                    checked: false
+                                    onClicked: {
+                                        sofaScene.pythonInteractor.call("DisplayQmlInteractor", "setShowSlidingContact", checked)
+                                    }
+                                }
+                                CheckBox {
                                     text: "Integration points"
                                     checked: false
                                     onClicked: {
