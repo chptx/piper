@@ -96,6 +96,13 @@ VId const& Entity::getEntityEnvelopNodes(const FEModel& femodel) const
     return m_envelopNodes;
 }
 
+std::map<Id, unsigned int> const& Entity::getEntityEnvelopNodesToIndex(FEModel const& femodel) const
+{
+    if (!m_isEnvelopComputed)
+        computeEntityEnvelop(femodel);
+    return m_envelopNodesToIndex;
+}
+
 std::vector<ElemDef> const& Entity::getEntityEnvelopElements(const FEModel& femodel) const
 {
     if (!m_isEnvelopComputed)
@@ -130,6 +137,7 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
 {
     m_envelopElements.clear();
     m_envelopNodes.clear();
+    m_envelopNodesToIndex.clear();
 
     bool spy=true;
     // group element 2D
@@ -182,6 +190,8 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
     for (auto it = m_envelopElements.begin(); it != m_envelopElements.end(); ++it)
         envelopNodesUnique.insert(it->begin(), it->end());
     std::move(envelopNodesUnique.begin(), envelopNodesUnique.end(), std::back_inserter(m_envelopNodes));
+    for (std::size_t i=0; i<m_envelopNodes.size(); ++i)
+        m_envelopNodesToIndex[m_envelopNodes[i]]=i;
 
     m_isEnvelopComputed = true;
 }

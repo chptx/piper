@@ -48,8 +48,9 @@ public:
 //	/// fill a femodel with 2D envelopp of the entity
 //	void getEntityEnvelop( FEModel& femenv, const FEModel& femodel) const;
 
-    VId const& getEntityEnvelopNodes(const FEModel& femodel) const;
-    std::vector<ElemDef> const& getEntityEnvelopElements(const FEModel& femodel) const;
+    VId const& getEntityEnvelopNodes(FEModel const& femodel) const;
+    std::map<Id, unsigned int> const& getEntityEnvelopNodesToIndex(FEModel const& femodel) const;
+    std::vector<ElemDef> const& getEntityEnvelopElements(FEModel const& femodel) const;
 
 
     SId groupNode;
@@ -69,6 +70,7 @@ private:
 
     mutable bool m_isEnvelopComputed;
     mutable VId m_envelopNodes;
+    mutable std::map<Id, unsigned int> m_envelopNodesToIndex;
     mutable std::vector<ElemDef> m_envelopElements;
 
 };

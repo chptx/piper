@@ -176,4 +176,6 @@ TEST(getEntityEnvelop, HumanBodyModel_test) {
 	EXPECT_EQ( 9, v2d.size());
 	EXPECT_EQ( 13, env2d.size());
     EXPECT_EQ( 18, entity.getEntityEnvelopNodes(hbm.fem()).size());
+    EXPECT_EQ( 18, entity.getEntityEnvelopNodesToIndex(hbm.fem()).size());
+    EXPECT_EQ( 7, entity.getEntityEnvelopNodesToIndex(hbm.fem()).at(15));
 }
