@@ -90,14 +90,9 @@ void Entity::setName( const std::string& name) {
 
 std::vector<ElemDef> const& Entity::getEntityEnvelopElements(const FEModel& femodel) const
 {
-    if (m_isEnvelopComputed)
-        return m_envelopElements;
-    else {
-        m_envelopElements.clear();
-        computeEntityEnvelop(m_envelopElements, femodel);
-        m_isEnvelopComputed = true;
-        return m_envelopElements;
-    }
+    if (!m_isEnvelopComputed)
+        computeEntityEnvelop(femodel);
+    return m_envelopElements;
 }
 
 //void Entity::getEntityEnvelop( FEModel& femenv, const FEModel& femodel) const {
@@ -123,7 +118,10 @@ std::vector<ElemDef> const& Entity::getEntityEnvelopElements(const FEModel& femo
 //    }
 //}
 
-void Entity::computeEntityEnvelop( std::vector<ElemDef>& env, const FEModel& femodel) const {
+void Entity::computeEntityEnvelop( const FEModel& femodel) const
+{
+    m_envelopElements.clear();
+
     bool spy=true;
     // group element 2D
     std::vector<ElemDef> v2d;
@@ -158,17 +156,18 @@ void Entity::computeEntityEnvelop( std::vector<ElemDef>& env, const FEModel& fem
             sort(v2d.begin(), v2d.end(), CompElem());
             sort(v2dadd.begin(), v2dadd.end(), CompElem());
             CompElem myTestElem;
-            std::set_difference(v2dadd.begin(), v2dadd.end(), v2d.begin(), v2d.end(), back_inserter(env), myTestElem);
-            env.insert(env.end(), v2d.begin(), v2d.end());
+            std::set_difference(v2dadd.begin(), v2dadd.end(), v2d.begin(), v2d.end(), back_inserter(m_envelopElements), myTestElem);
+            m_envelopElements.insert(m_envelopElements.end(), v2d.begin(), v2d.end());
             //std::cout << "env.size() : " << env.size() << std::endl;
         }
         else
-            env = v2dadd;
+            m_envelopElements = v2dadd;
     }
     else {
-        env = v2d;
+        m_envelopElements = v2d;
     }
     //std::cout << "env.size() : " << env.size() << std::endl;
+    m_isEnvelopComputed = true;
 }
 
 }

@@ -64,7 +64,7 @@ private:
     void parseXml(tinyxml2::XMLElement* element);
 
     /// fill a vector of element definition with 2D elements that constitute the envelopp of the entity
-    void computeEntityEnvelop( std::vector<ElemDef>& env, const FEModel& femodel) const;
+    void computeEntityEnvelop(const FEModel& femodel) const;
 
     std::string m_name;
 
