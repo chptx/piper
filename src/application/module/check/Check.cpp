@@ -113,7 +113,7 @@ void Check::check()
 		// joints
 		out << INFO << "Joints (" << Context::instance().model().metadata().joints().size() << "): ";
 		const Metadata::JointCont& joints = Context::instance().model().metadata().joints();
-		for (Metadata::JointCont::const_iterator it = joints.begin() ; it != joints.end() ; ++it) {
+        for (Metadata::JointCont::const_iterator it = joints.begin() ; it != joints.end() ; ++it) {
 			out << QString::fromStdString( it->second.name()) << ", ";
 		}
 		out << endl;
@@ -121,8 +121,8 @@ void Check::check()
 		// contacts
 		out << INFO << "Contacts (" << Context::instance().model().metadata().contacts().size() << "): ";
 		const Metadata::ContactCont& contacts = Context::instance().model().metadata().contacts();
-		for (Metadata::ContactCont::const_iterator it = contacts.begin() ; it != contacts.end() ; ++it) {
-			out << QString::fromStdString( it->second.name()) << ", ";
+        for (Metadata::ContactCont::const_iterator it = contacts.begin() ; it != contacts.end() ; ++it) {
+            out << QString::fromStdString( it->second.name()) <<"(" << QString::fromStdString(hbm::EntityContactType_str[(unsigned int)it->second.type()]) << "), ";
 		}
 		out << endl;
 
