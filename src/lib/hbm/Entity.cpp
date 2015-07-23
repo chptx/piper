@@ -1,9 +1,10 @@
 #include "Entity.h"
 
+#include <set>
+#include <algorithm>
+
 #include "xmlTools.h"
 #include "FEModel.h"
-
-#include <algorithm>
 
 namespace piper {
 namespace hbm {
@@ -88,6 +89,13 @@ void Entity::setName( const std::string& name) {
     m_name = name;
 }
 
+VId const& Entity::getEntityEnvelopNodes(const FEModel& femodel) const
+{
+    if (!m_isEnvelopComputed)
+        computeEntityEnvelop(femodel);
+    return m_envelopNodes;
+}
+
 std::vector<ElemDef> const& Entity::getEntityEnvelopElements(const FEModel& femodel) const
 {
     if (!m_isEnvelopComputed)
@@ -121,6 +129,7 @@ std::vector<ElemDef> const& Entity::getEntityEnvelopElements(const FEModel& femo
 void Entity::computeEntityEnvelop( const FEModel& femodel) const
 {
     m_envelopElements.clear();
+    m_envelopNodes.clear();
 
     bool spy=true;
     // group element 2D
@@ -167,6 +176,13 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
         m_envelopElements = v2d;
     }
     //std::cout << "env.size() : " << env.size() << std::endl;
+
+    // get the uniques nodes
+    std::set<Id> envelopNodesUnique;
+    for (auto it = m_envelopElements.begin(); it != m_envelopElements.end(); ++it)
+        envelopNodesUnique.insert(it->begin(), it->end());
+    std::move(envelopNodesUnique.begin(), envelopNodesUnique.end(), std::back_inserter(m_envelopNodes));
+
     m_isEnvelopComputed = true;
 }
 

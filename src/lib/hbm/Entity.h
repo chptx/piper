@@ -13,7 +13,6 @@
 
 #include <string>
 #include <vector>
-#include <set>
 
 #include <tinyxml/tinyxml2.h>
 
@@ -49,7 +48,7 @@ public:
 //	/// fill a femodel with 2D envelopp of the entity
 //	void getEntityEnvelop( FEModel& femenv, const FEModel& femodel) const;
 
-//    VId const& getEntityEnvelopNodes(const FEModel& femodel) const;
+    VId const& getEntityEnvelopNodes(const FEModel& femodel) const;
     std::vector<ElemDef> const& getEntityEnvelopElements(const FEModel& femodel) const;
 
 
@@ -69,7 +68,7 @@ private:
     std::string m_name;
 
     mutable bool m_isEnvelopComputed;
-//    mutable VId m_envelopNodes;
+    mutable VId m_envelopNodes;
     mutable std::vector<ElemDef> m_envelopElements;
 
 };

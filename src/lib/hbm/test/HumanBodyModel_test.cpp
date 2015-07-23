@@ -172,8 +172,8 @@ TEST(getEntytiEnvelop, HumanBodyModel_test) {
 		}
 	}
 	v2d = Element3D::extractElement2DfromElement3Ddefinition( v3d);
-	std::vector<ElemDef> env2d;
-	entity.getEntityEnvelop( env2d, hbm.fem());
+    std::vector<ElemDef> const& env2d = entity.getEntityEnvelopElements(hbm.fem());
 	EXPECT_EQ( 9, v2d.size());
 	EXPECT_EQ( 13, env2d.size());
+    EXPECT_EQ( 18, entity.getEntityEnvelopNodes(hbm.fem()).size());
 }
