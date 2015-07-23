@@ -90,6 +90,9 @@ void Check::check()
         else
             out << FAILEDMSG <<  "Source model: " << source.filePath() << " does not exist" << endl;
 
+        // units
+        out << INFO << "Units: length: " << QString::fromStdString(Context::instance().model().metadata().lengthUnit()) << endl;
+
         // entities
         out << INFO << "Entities (" << Context::instance().model().metadata().entities().size() << "): ";
         Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
