@@ -13,8 +13,8 @@ Landmark::Landmark(std::string const& name)
 {}
 
 
-Landmark::Landmark(std::string const& name, LandmarkType type, const SId& gnid)
-	: m_name(name), _landmarkType(type)
+Landmark::Landmark(std::string const& name, Type type, const SId& gnid)
+    : m_name(name), m_landmarkType(type)
 {}
 
 std::string const& Landmark::name() const
@@ -57,45 +57,40 @@ void Landmark::serializeXml(tinyxml2::XMLElement* element) const
     }
 }
 
-Landmark::LandmarkType Landmark::getLandmarkType(){
-    return _landmarkType;
+Landmark::Type Landmark::getLandmarkType(){
+    return m_landmarkType;
 }
 
 bool Landmark::getLandmarkTypeString(std::string& iLandmarkType) const{
-    switch(_landmarkType){
-    case LandmarkType::LANDMARK_POINT : {
+    switch(m_landmarkType){
+    case Type::POINT : {
             iLandmarkType = "point";
             return true;}
-        case LandmarkType::LANDMARK_SPHERE : {
+        case Type::SPHERE : {
             iLandmarkType = "sphere";
             return true;}
-        case LandmarkType::LANDMARK_BARYCENTER : {
+        case Type::BARYCENTER : {
             iLandmarkType = "barycenter";
             return true;}
-        case LandmarkType::LANDMARK_NOTYPE:
-        default :
-            iLandmarkType="";
-            return false;
     }
 }
 
 void Landmark::setLandmarkType(const char* type){
-    if(!type){
-        _landmarkType=LandmarkType::LANDMARK_NOTYPE;
-        return;
-    }
+    if(!type)
+        throw std::runtime_error("Unknown Landmark type");
+
     std::string typeStr(type);
     std::transform(typeStr.begin(), typeStr.end(), typeStr.begin(), ::tolower);
     if(!typeStr.compare("point")){
-        _landmarkType=LandmarkType::LANDMARK_POINT;
+        m_landmarkType=Type::POINT;
         return;}
     if(!typeStr.compare("sphere")){
-        _landmarkType=LandmarkType::LANDMARK_SPHERE;
+        m_landmarkType=Type::SPHERE;
         return;}
     if(!typeStr.compare("barycenter")){
-        _landmarkType=LandmarkType::LANDMARK_BARYCENTER;
+        m_landmarkType=Type::BARYCENTER;
         return;}
-    _landmarkType=LandmarkType::LANDMARK_NOTYPE;
+    throw std::runtime_error("Unknown Landmark type");
 }
 
 }

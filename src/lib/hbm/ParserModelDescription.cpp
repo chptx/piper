@@ -164,11 +164,11 @@ namespace piper {
 				name = element->Attribute("name");
 				string typelandmark =element->Attribute("type");
 				if (typelandmark=="point") 
-					m_typelandmark = Landmark::LandmarkType::LANDMARK_POINT;
+                    m_typelandmark = Landmark::Type::POINT;
 				else if (typelandmark=="barycenter") 
-					m_typelandmark = Landmark::LandmarkType::LANDMARK_BARYCENTER;
+                    m_typelandmark = Landmark::Type::BARYCENTER;
 				else if (typelandmark=="sphere") 
-					m_typelandmark = Landmark::LandmarkType::LANDMARK_SPHERE;
+                    m_typelandmark = Landmark::Type::SPHERE;
 				else {
 					stringstream str;
 					str << "[FAILED] For landmarks: " << name << endl;
