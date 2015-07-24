@@ -17,26 +17,23 @@ Landmark::Landmark(std::string const& name)
 
 Landmark::Landmark(std::string const& name, LandmarkType type, const SId& gnid)
 	: m_name(name), _landmarkType(type)
-{
-groupNodeId=gnid;
-}
+{}
 
 std::string const& Landmark::name() const
 {
     return m_name;
 }
 
-void Landmark::doParseXml(tinyxml2::XMLElement* element)
+void Landmark::parseXml(tinyxml2::XMLElement* element)
 {
     if(element && element->Attribute("type")){
         setLandmarkType(element->Attribute("type"));
     }
-    
-    m_name = element->FirstChildElement("name")->GetText();
 
+    m_name = element->FirstChildElement("name")->GetText();
 }
 
-void Landmark::doSerializeXml(tinyxml2::XMLElement* element) const
+void Landmark::serializeXml(tinyxml2::XMLElement* element) const
 {
     std::string type;
     if(getLandmarkTypeString(type)){

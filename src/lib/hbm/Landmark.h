@@ -19,7 +19,6 @@
 #include "MeshComponent.h"
 #include "Node.h"
 #include "FEModel.h"
-#include "ControlPoint.h"
 
 namespace piper {
 namespace hbm {
@@ -30,7 +29,7 @@ namespace hbm {
  * \todo do we need an Id ?
  * @author Thomas Lemaire Thomas Dupeux @date 2015
  */
-class HBM_EXPORT Landmark : public GenericControlPoint {
+class HBM_EXPORT Landmark {
 public :
     enum class LandmarkType { LANDMARK_NOTYPE=-1, LANDMARK_POINT, LANDMARK_SPHERE, LANDMARK_BARYCENTER };
     Landmark();
@@ -39,9 +38,10 @@ public :
     std::string const& name() const;
     LandmarkType getLandmarkType();
 
+    void parseXml(tinyxml2::XMLElement* element);
+    void serializeXml(tinyxml2::XMLElement* element) const;
+
 private :
-    virtual void doParseXml(tinyxml2::XMLElement* element);
-    virtual void doSerializeXml(tinyxml2::XMLElement* element) const;
     void setLandmarkType(const char* type);
     bool getLandmarkTypeString(std::string& iLandmarkType) const;
 
@@ -50,6 +50,7 @@ public :
 private :
     std::string m_name;
     LandmarkType _landmarkType;
+
 };
 
 }
