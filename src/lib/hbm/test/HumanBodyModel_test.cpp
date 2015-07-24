@@ -63,9 +63,9 @@ TEST(new_model_parse, HumanBodyModel_test) {
 	//landmarks
 	EXPECT_EQ(2, hbm.metadata().landmarks().size());
 	EXPECT_TRUE( hbm.metadata().hasLandmark("Landmark_1"));
-	EXPECT_TRUE( hbm.metadata().landmark("Landmark_1").getLandmarkType()==Landmark::Type::POINT);
+	EXPECT_TRUE( hbm.metadata().landmark("Landmark_1").type()==Landmark::Type::POINT);
 	EXPECT_TRUE( hbm.metadata().hasLandmark("Landmark_2"));
-	EXPECT_TRUE( hbm.metadata().landmark("Landmark_2").getLandmarkType()==Landmark::Type::SPHERE);
+	EXPECT_TRUE( hbm.metadata().landmark("Landmark_2").type()==Landmark::Type::SPHERE);
 	//joint
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_1"));

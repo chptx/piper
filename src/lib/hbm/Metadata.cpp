@@ -277,8 +277,7 @@ void Metadata::read(std::string file)
     m_landmarks.clear();
     element = model.FirstChildElement("piper")->FirstChildElement("landmark");
     while(element!=nullptr) {
-        Landmark l;
-        l.parseXml(element);
+        Landmark l(element);
         std::pair<LandmarkCont::iterator,bool> ret = m_landmarks.insert(std::make_pair(l.name(),l));
         if (!ret.second)
             std::cerr << "[WARNING] Duplicated landmark ignored: " << l.name() << std::endl;

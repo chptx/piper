@@ -34,19 +34,22 @@ namespace hbm {
 class HBM_EXPORT Landmark {
 public :
     enum class Type { POINT, SPHERE, BARYCENTER };
-    Landmark();
-	Landmark(std::string const& name);
-    Landmark(std::string const& name, Type type, const SId& gnid);
-    std::string const& name() const;
-    Type getLandmarkType();
 
-    void parseXml(tinyxml2::XMLElement* element);
+    Landmark();
+    Landmark(std::string const& name, Type type=Type::POINT);
+    Landmark(tinyxml2::XMLElement* element);
+
+    std::string const& name() const {return m_name;}
+    Type type() const {return m_type;}
+    void setType(Type type) {m_type = type;}
+
     void serializeXml(tinyxml2::XMLElement* element) const;
 
     SId node;      ///< ids of the nodes
     SId groupNode; ///< ids of the nodeGroups
 
 private :
+    void parseXml(tinyxml2::XMLElement* element);
     void setLandmarkType(const char* type);
     bool getLandmarkTypeString(std::string& iLandmarkType) const;
 
@@ -54,7 +57,7 @@ public :
     
 private :
     std::string m_name;
-    Type m_landmarkType;
+    Type m_type;
 
 };
 

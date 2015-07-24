@@ -6,20 +6,16 @@
 namespace piper {
 namespace hbm {
 
-Landmark::Landmark() {}
-
-Landmark::Landmark(std::string const& name)
-    : m_name(name)
+Landmark::Landmark()
 {}
 
-
-Landmark::Landmark(std::string const& name, Type type, const SId& gnid)
-    : m_name(name), m_landmarkType(type)
+Landmark::Landmark(std::string const& name, Type type)
+    : m_name(name), m_type(type)
 {}
 
-std::string const& Landmark::name() const
+Landmark::Landmark(tinyxml2::XMLElement* element)
 {
-    return m_name;
+    parseXml(element);
 }
 
 void Landmark::parseXml(tinyxml2::XMLElement* element)
@@ -57,12 +53,8 @@ void Landmark::serializeXml(tinyxml2::XMLElement* element) const
     }
 }
 
-Landmark::Type Landmark::getLandmarkType(){
-    return m_landmarkType;
-}
-
 bool Landmark::getLandmarkTypeString(std::string& iLandmarkType) const{
-    switch(m_landmarkType){
+    switch(m_type){
     case Type::POINT : {
             iLandmarkType = "point";
             return true;}
@@ -82,13 +74,13 @@ void Landmark::setLandmarkType(const char* type){
     std::string typeStr(type);
     std::transform(typeStr.begin(), typeStr.end(), typeStr.begin(), ::tolower);
     if(!typeStr.compare("point")){
-        m_landmarkType=Type::POINT;
+        m_type=Type::POINT;
         return;}
     if(!typeStr.compare("sphere")){
-        m_landmarkType=Type::SPHERE;
+        m_type=Type::SPHERE;
         return;}
     if(!typeStr.compare("barycenter")){
-        m_landmarkType=Type::BARYCENTER;
+        m_type=Type::BARYCENTER;
         return;}
     throw std::runtime_error("Unknown Landmark type");
 }
