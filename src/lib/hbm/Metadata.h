@@ -15,6 +15,7 @@
 #include <map>
 
 #include "Landmark.h"
+#include "ControlPoint.h"
 #include "Entity.h"
 #include "FEModel.h"
 #include "EntityJoint.h"
