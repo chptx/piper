@@ -1,8 +1,6 @@
 #include "Landmark.h"
+
 #include "xmlTools.h"
-#include <sstream>
-#include <string>
-#include <algorithm>
 #include "FEModel.h"
 
 namespace piper {
@@ -31,6 +29,9 @@ void Landmark::parseXml(tinyxml2::XMLElement* element)
     }
 
     m_name = element->FirstChildElement("name")->GetText();
+
+    parseIds(this->node, element->FirstChildElement("node"));
+    parseIds(this->groupNode, element->FirstChildElement("groupNode"));
 }
 
 void Landmark::serializeXml(tinyxml2::XMLElement* element) const
@@ -42,6 +43,18 @@ void Landmark::serializeXml(tinyxml2::XMLElement* element) const
     tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
     xmlName->SetText(name().c_str());
     element->InsertEndChild(xmlName);
+
+    tinyxml2::XMLElement* xmlIds;
+    if (!this->node.empty()) {
+        xmlIds = element->GetDocument()->NewElement("node");
+        serializeIds(xmlIds, this->node);
+        element->InsertEndChild(xmlIds);
+    }
+    if (!this->groupNode.empty()) {
+        xmlIds = element->GetDocument()->NewElement("groupNode");
+        serializeIds(xmlIds, this->groupNode);
+        element->InsertEndChild(xmlIds);
+    }
 }
 
 Landmark::LandmarkType Landmark::getLandmarkType(){

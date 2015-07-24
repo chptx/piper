@@ -16,15 +16,15 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ATTLIST units length (m|dm|cm|mm) #IMPLIED>
 
 <!ELEMENT entity (name,groupNode?,groupElement1D?,groupElement2D?,groupElement3D?,groupGroup?)>
+<!ELEMENT node (#PCDATA)>
 <!ELEMENT groupNode (#PCDATA)>
 <!ELEMENT groupElement1D (#PCDATA)>
 <!ELEMENT groupElement2D (#PCDATA)>
 <!ELEMENT groupElement3D (#PCDATA)>
 <!ELEMENT groupGroup (#PCDATA)>
 
-<!ELEMENT landmark (name,((nodeId+)|(point3d+)))>
+<!ELEMENT landmark (name,node?,groupNode?)>
 <!ATTLIST landmark type (point|sphere|barycenter) #IMPLIED>
-<!ATTLIST landmark id CDATA #IMPLIED>
 
 <!ELEMENT controlPoint (weight*,((nodeId+)|(point3d+)))>
 <!ATTLIST controlPoint role (source|target) #IMPLIED>
