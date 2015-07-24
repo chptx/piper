@@ -1,5 +1,7 @@
 #include "Landmark.h"
 
+#include <exception>
+
 #include "xmlTools.h"
 #include "FEModel.h"
 
@@ -50,6 +52,20 @@ void Landmark::serializeXml(tinyxml2::XMLElement* element) const
         xmlIds = element->GetDocument()->NewElement("groupNode");
         serializeIds(xmlIds, this->groupNode);
         element->InsertEndChild(xmlIds);
+    }
+}
+
+Coord Landmark::position(FEModel const& fem) const
+{
+    switch(type()) {
+    case Type::POINT:
+        if (node.size()!=1)
+            throw std::runtime_error("Cannot compute landmark position");
+        return fem.getNode(*node.begin()).get();
+    case Type::SPHERE:
+        throw std::runtime_error("Not implemented");
+    case Type::BARYCENTER:
+        throw std::runtime_error("Not implemented");
     }
 }
 

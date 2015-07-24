@@ -18,10 +18,11 @@
 #include "types.h"
 #include "MeshComponent.h"
 #include "Node.h"
-#include "FEModel.h"
 
 namespace piper {
 namespace hbm {
+
+class FEModel;
 
 /**
  * A Landmark defines a named point, its coordinate can be computed. There are several types of landmarks :
@@ -42,6 +43,9 @@ public :
     std::string const& name() const {return m_name;}
     Type type() const {return m_type;}
     void setType(Type type) {m_type = type;}
+
+    /// compute the position of the landmark
+    Coord position(FEModel const& fem) const;
 
     void serializeXml(tinyxml2::XMLElement* element) const;
 
