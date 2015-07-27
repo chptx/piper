@@ -119,6 +119,16 @@ TEST_F(Metadata_test, landmarkPoint) {
     EXPECT_TRUE(metadata.landmark("testPoint").position(fem).isApprox(p));
 }
 
+TEST_F(Metadata_test, landmarkBarycenter) {
+    Metadata metadata;
+    metadata.read("data/model_landmarkPosition.xml");
+    FEModel fem;
+    fem.readModel("data/model_landmarkPosition.vtu");
+    Coord p; p << 3. , 1. , 5. ;
+    EXPECT_TRUE(metadata.landmark("testBarycenter").position(fem).isApprox(p));
+    std::cerr << metadata.landmark("testBarycenter").position(fem) << std::endl;
+}
+
 TEST_F(Metadata_test, joints) {
 	checkJoint();
 }

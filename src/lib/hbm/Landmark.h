@@ -56,6 +56,7 @@ private :
     void parseXml(tinyxml2::XMLElement* element);
     void setLandmarkType(const char* type);
     bool getLandmarkTypeString(std::string& iLandmarkType) const;
+    void gatherNodesCoord(const FEModel &fem, VCoord& coords) const;
 
 public : 
     

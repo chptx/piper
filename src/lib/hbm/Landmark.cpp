@@ -60,12 +60,20 @@ Coord Landmark::position(FEModel const& fem) const
     switch(type()) {
     case Type::POINT:
         if (node.size()!=1)
-            throw std::runtime_error("Cannot compute landmark position");
+            throw std::runtime_error("Cannot compute position landmark: "+name());
         return fem.getNode(*node.begin()).get();
     case Type::SPHERE:
         throw std::runtime_error("Not implemented");
     case Type::BARYCENTER:
-        throw std::runtime_error("Not implemented");
+        VCoord allCoord;
+        gatherNodesCoord(fem, allCoord);
+        if (allCoord.empty())
+            throw std::runtime_error("Cannot compute position landmark: "+name());
+        Coord position = allCoord[0];
+        for (unsigned int i=1; i<allCoord.size(); ++i)
+            position += allCoord[i];
+        position /= allCoord.size();
+        return position;
     }
 }
 
@@ -99,6 +107,17 @@ void Landmark::setLandmarkType(const char* type){
         m_type=Type::BARYCENTER;
         return;}
     throw std::runtime_error("Unknown Landmark type");
+}
+
+void Landmark::gatherNodesCoord(FEModel const& fem, VCoord& coords) const
+{
+    for (SId::const_iterator it=node.begin(); it!=node.end(); ++it)
+        coords.push_back(fem.getNode(*it).get());
+    for (SId::const_iterator it1=groupNode.begin(); it1!=groupNode.end(); ++it1) {
+        SId currentGroupNode = fem.getGroupNode(*it1).get();
+        for (SId::const_iterator it2=currentGroupNode.begin(); it2!=currentGroupNode.end(); ++it2)
+            coords.push_back(fem.getNode(*it2).get());
+    }
 }
 
 }
