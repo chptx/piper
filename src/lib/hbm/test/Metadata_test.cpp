@@ -110,7 +110,7 @@ TEST_F(Metadata_test, landmarks) {
 
 }
 
-TEST_F(Metadata_test, landmarkPosition) {
+TEST_F(Metadata_test, landmarkPoint) {
     Metadata metadata;
     metadata.read("data/model_landmarkPosition.xml");
     FEModel fem;
