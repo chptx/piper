@@ -15,4 +15,8 @@
         <name>testBarycenter</name>
         <node>201 202 203 204</node>
     </landmark>
+    <landmark type="sphere">
+        <name>testSphere</name>
+        <node>301 302 303 304</node>
+    </landmark>
 </piper>

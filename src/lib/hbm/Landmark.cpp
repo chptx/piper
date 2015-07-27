@@ -4,6 +4,7 @@
 
 #include "xmlTools.h"
 #include "FEModel.h"
+#include "Helper.h"
 
 namespace piper {
 namespace hbm {
@@ -58,13 +59,21 @@ void Landmark::serializeXml(tinyxml2::XMLElement* element) const
 Coord Landmark::position(FEModel const& fem) const
 {
     switch(type()) {
-    case Type::POINT:
+    case Type::POINT: {
         if (node.size()!=1)
             throw std::runtime_error("Cannot compute position landmark: "+name());
         return fem.getNode(*node.begin()).get();
-    case Type::SPHERE:
-        throw std::runtime_error("Not implemented");
-    case Type::BARYCENTER:
+    }
+    case Type::SPHERE: {
+        VCoord allCoord;
+        gatherNodesCoord(fem, allCoord);
+        if (node.size()<4)
+            throw std::runtime_error("Cannot compute position landmark: "+name());
+        Coord position; double radius;
+        fitSphere(allCoord, position, radius);
+        return position;
+    }
+    case Type::BARYCENTER: {
         VCoord allCoord;
         gatherNodesCoord(fem, allCoord);
         if (allCoord.empty())
@@ -74,6 +83,7 @@ Coord Landmark::position(FEModel const& fem) const
             position += allCoord[i];
         position /= allCoord.size();
         return position;
+    }
     }
 }
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <VTKFile type="UnstructuredGrid" version="0.1" byte_order="LittleEndian">
     <UnstructuredGrid>
-        <Piece NumberOfPoints="5" NumberOfCells="0">
+        <Piece NumberOfPoints="9" NumberOfCells="0">
             <Points>
                 <DataArray Name="Points" type="Float32" NumberOfComponents="3" format="ascii">
                     1. 2. 3.
@@ -9,11 +9,15 @@
                     4. 0. 4.
                     2. 2. 6.
                     4. 2. 6.
+                    2. 1. -2.
+                    3. 2. -2.
+                    2. 3. -2.
+                    2. 2. -3.
                 </DataArray>
             </Points>
             <PointData Scalars="nid">
                 <DataArray Name="nid" type="UInt32" NumberOfComponents="1" format="ascii">
-                    100 201 202 203 204
+                    100 201 202 203 204 301 302 303 304
                 </DataArray>
             </PointData>
             <Cells>
