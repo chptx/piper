@@ -6,7 +6,7 @@
 
 
 
-#include <Eigen/Dense>
+#include <Eigen/Core>
 
 
 namespace piper {
