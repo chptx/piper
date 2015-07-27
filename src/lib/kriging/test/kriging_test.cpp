@@ -8,7 +8,7 @@ using namespace piper::hbm;
 
 std::unique_ptr<HumanBodyModel> hbm_ptr;
 
-TEST(testModelDataForKriging,Kriging_test){
+TEST(Kriging_test, testModelDataForKriging){
     EXPECT_EQ(10160,hbm_ptr->fem().getNbNode());
     EXPECT_EQ(2,hbm_ptr->metadata().interactionControlPoints().size());
     Metadata::InteractionControlPointCont ctrlPtCont = hbm_ptr->metadata().interactionControlPoints();
@@ -24,20 +24,20 @@ TEST(testModelDataForKriging,Kriging_test){
     EXPECT_EQ(InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET,hbm_ptr->metadata().interactionControlPoints().at(1).getControlPointRole());
 }
 
-TEST(testKrigingRandomData,Kriging_test) {
+TEST(Kriging_test, testKrigingRandomData) {
         KrigingPiperInterface kriging;
         kriging.testWithRandomValues(10,3);
         EXPECT_GE(4e-14,kriging.getReprojectionRelativeError());
  }
 
-TEST(solveKrigingSystem,Kriging_test){
+TEST(Kriging_test, solveKrigingSystem){
     KrigingPiperInterface kriging;
     kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoints().at(0).getControlPt3dCont(),hbm_ptr->metadata().interactionControlPoints().at(1).getControlPt3dCont());
     kriging.compute();
     EXPECT_GE(4e-14,kriging.getReprojectionRelativeError());
 }
 
-TEST(applyDeformationKrigingSystem,Kriging_test){
+TEST(Kriging_test, applyDeformationKrigingSystem){
     KrigingPiperInterface kriging;
     kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoints().at(0).getControlPt3dCont(),hbm_ptr->metadata().interactionControlPoints().at(1).getControlPt3dCont());
     kriging.compute();
@@ -57,7 +57,7 @@ TEST(applyDeformationKrigingSystem,Kriging_test){
     m2.clear();
 }
 
-TEST(applyDeformationKrigingSystemWithDuplicatedCtrlPt,Kriging_test){
+TEST(Kriging_test, applyDeformationKrigingSystemWithDuplicatedCtrlPt){
     std::string modelFile="data/model_01-withCtrlPtDuplication.xml";
     HumanBodyModel hbm(modelFile);
  
