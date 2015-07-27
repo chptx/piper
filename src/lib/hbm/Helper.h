@@ -16,39 +16,6 @@
  */
 namespace piper {
 	namespace hbm {
-		// **********************************************************
-		// To define typedef based on string
-		// **********************************************************
-		class stringTypeDef {
-		public:
-			stringTypeDef() {};
-			stringTypeDef(const std::string &strname) : m_type(strname) {};
-			std::string getName() const {return m_type;};
-			void setName(const std::string &strname)  {m_type=strname;};
-			bool operator== (const std::string &other) const {
-				return (m_type == other) ;
-			}
-			bool operator!= (const std::string &other) {
-				return !(*this == other);
-			}
-			bool operator== (const stringTypeDef &other) const {
-				return (m_type == other.getName()) ;
-			}
-			bool operator!= (const stringTypeDef &other) {
-				return !(*this == other);
-			}
-			bool operator< (const stringTypeDef &other) const {
-				return (m_type < other.getName()) ;
-			}
-			bool operator> (const stringTypeDef &other) const {
-				return !(m_type < other.getName()) ;
-			}
-		protected:
-
-		private:
-			std::string m_type;
-		};
-
 
 		// **********************************************************
 		// FilePart utility
