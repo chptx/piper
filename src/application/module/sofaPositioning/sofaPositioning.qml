@@ -37,7 +37,7 @@ Item {
                     sofaScene.source = "file:scenePositioning.py";
                 }
                 else {
-                    var boneIds = sofaScene.pythonInteractor.call("FixedBoneQmlInteractor", "getBoneIds");
+                    var boneIds = sofaScene.pythonInteractor.call("fixedBonesInteractor", "getBoneIds");
                     fixedBonesListModel.clear();
                     for (var i=0; i<boneIds.length; i++)
                         fixedBonesListModel.append({"id":boneIds[i]});
@@ -145,7 +145,7 @@ Item {
                                 onSelectionChanged: {
                                     for (var i=0; i<fixedBonesListModel.count; i++) {
 //                                        console.log(i+" "+fixedBonesListModel.get(i)["id"]+" "+fixedBonesTableView.selection.contains(i))
-                                        sofaScene.pythonInteractor.call("FixedBoneQmlInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesTableView.selection.contains(i));
+                                        sofaScene.pythonInteractor.call("fixedBonesInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesTableView.selection.contains(i));
                                     }
                                 }
                             }
@@ -170,14 +170,14 @@ Item {
                                     text: "Bones"
                                     checked: true
                                     onClicked: {
-                                        sofaScene.pythonInteractor.call("DisplayQmlInteractor", "setShowBones", checked)
+                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowBones", checked)
                                     }
                                 }
                                 CheckBox {
                                     text: "Skin"
                                     checked: true
                                     onClicked: {
-                                        sofaScene.pythonInteractor.call("DisplayQmlInteractor", "setShowSkin", checked)
+                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowSkin", checked)
                                     }
                                 }
                             }
@@ -191,14 +191,14 @@ Item {
                                     text: "Bone frames"
                                     checked: false
                                     onClicked: {
-                                        sofaScene.pythonInteractor.call("DisplayQmlInteractor", "setShowBonesRigids", checked)
+                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowBonesRigids", checked)
                                     }
                                 }
                                 CheckBox {
                                     text: "Joint frames"
                                     checked: false
                                     onClicked: {
-                                        sofaScene.pythonInteractor.call("DisplayQmlInteractor", "setShowJointsOffset", checked)
+                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowJointsOffset", checked)
                                     }
                                 }
                                 CheckBox {
@@ -212,14 +212,14 @@ Item {
                                     text: "Sliding contacts"
                                     checked: false
                                     onClicked: {
-                                        sofaScene.pythonInteractor.call("DisplayQmlInteractor", "setShowSlidingContact", checked)
+                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
                                     }
                                 }
                                 CheckBox {
                                     text: "Integration points"
                                     checked: false
                                     onClicked: {
-                                        sofaScene.pythonInteractor.call("DisplayQmlInteractor", "setShowGaussPoint", checked)
+                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowGaussPoint", checked)
                                     }
                                 }
                             }

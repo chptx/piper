@@ -53,7 +53,7 @@ def createScene(rootNode):
 
     scene.createScene()
 
-    rootNode.createObject('PythonScriptController', name="fixedBonesInteractor", filename=__file__, classname="FixedBoneQmlInteractor")
+    rootNode.createObject('PythonScriptController', name="fixedBonesInteractor", filename=__file__, classname="FixedBonesQmlInteractor")
     rootNode.createObject('PythonScriptController', name="jointControllersInteractor", filename=__file__, classname="JointControllersQmlInteractor")
     rootNode.createObject('PythonScriptController', name="displayInteractor", filename=__file__, classname="DisplayQmlInteractor")
     rootNode.createObject('RequiredPlugin', name='Anatomy')
@@ -99,7 +99,7 @@ def createScene(rootNode):
 
     return rootNode
 
-class FixedBoneQmlInteractor(Sofa.PythonScriptController) :
+class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
 
     def getBoneIds(self):
         global model

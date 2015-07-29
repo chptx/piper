@@ -61,14 +61,14 @@ CollapsibleGroupBox {
     }
     
     function onJointControllerTargetChanged(jointName, index, value) {
-        sofaScene.pythonInteractor.call("JointControllersQmlInteractor", "setJointTarget", jointName, index, value)
+        sofaScene.pythonInteractor.call("jointControllersInteractor", "setJointTarget", jointName, index, value)
     }
     
     Connections {
         target: sofaScene
         onStatusChanged: {
             if (sofaScene.status === Scene.Ready && !sofaPositioning.scenePreparation) {
-                var jointsName = sofaScene.pythonInteractor.call("JointControllersQmlInteractor", "getJointIds")
+                var jointsName = sofaScene.pythonInteractor.call("jointControllersInteractor", "getJointIds")
                 for (var i=0; i < jointsName.length; i++) {
                     jointsListModel.append({text: jointsName[i]})
                 }
@@ -93,10 +93,10 @@ CollapsibleGroupBox {
                 tooltip:"Add a controller for the joint"
                 onClicked:{
                     var jointName = jointsCombo.currentText
-                    var controllerCreated = sofaScene.pythonInteractor.call("JointControllersQmlInteractor", "addJointController", jointName)
+                    var controllerCreated = sofaScene.pythonInteractor.call("jointControllersInteractor", "addJointController", jointName)
                     if (controllerCreated) {
-                        var mask = sofaScene.pythonInteractor.call("JointControllersQmlInteractor", "getJointMask", jointName)
-                        var currentPosition = sofaScene.pythonInteractor.call("JointControllersQmlInteractor", "getJointCurrentPosition", jointName)
+                        var mask = sofaScene.pythonInteractor.call("jointControllersInteractor", "getJointMask", jointName)
+                        var currentPosition = sofaScene.pythonInteractor.call("jointControllersInteractor", "getJointCurrentPosition", jointName)
                         Qt.createQmlObject(jointControllerWidget(jointName, mask, currentPosition), jointsControllerParent, jointName+"ControllerWidget")
                         jointsListModel.remove(jointsCombo.currentIndex)
                         jointsCombo.currentIndex=-1
