@@ -41,8 +41,9 @@ def createScene(rootNode):
     scene.param.showRigid=False
     scene.param.showRigidScale=0.05
     scene.param.showOffset=False
-    scene.param.showOffsetScale=0.05
+    scene.param.showOffsetScale=0.04
     scene.param.showAffine=False
+    scene.param.showAffineScale=0.02
     scene.param.showGP=False
     scene.param.showGPScale=0.005
 
