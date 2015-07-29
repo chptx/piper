@@ -46,13 +46,12 @@ protected:
 	void checkLandmark() {
 		EXPECT_EQ(2, metadata.landmarks().size());
 		EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_1"));
-		EXPECT_EQ(metadata.landmark("Landmark_1").getLandmarkType(),Landmark::LandmarkType::LANDMARK_POINT);
-		EXPECT_EQ(8,*metadata.landmark("Landmark_1").getGroupNodeId().begin());
+        EXPECT_EQ(metadata.landmark("Landmark_1").type(),Landmark::Type::POINT);
+        EXPECT_EQ(1,metadata.landmark("Landmark_1").node.size());
+        EXPECT_TRUE(metadata.landmark("Landmark_1").node.count(10));
 		EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_2"));
-		EXPECT_EQ(metadata.landmark("Landmark_2").getLandmarkType(),Landmark::LandmarkType::LANDMARK_SPHERE);
-		SId id=metadata.landmark("Landmark_2").getGroupNodeId();
-		EXPECT_EQ(8,*id.begin());
-		EXPECT_EQ(3,id.size());
+        EXPECT_EQ(metadata.landmark("Landmark_2").type(),Landmark::Type::SPHERE);
+//		EXPECT_EQ(11,*metadata.landmark("Landmark_2").getGroupNodeId().begin());
 	}
 
 	void checkJoint() {
@@ -121,13 +120,40 @@ TEST_F(Metadata_test, entity) {
 
 TEST_F(Metadata_test, landmarks) {
     checkLandmark();
-	SId sid;
-	sid.insert( 10);
-	Landmark newLandmark("added_landmark",Landmark::LandmarkType::LANDMARK_POINT,sid);
+    Landmark newLandmark("added_landmark",Landmark::Type::POINT);
+    newLandmark.groupNode.insert( 10);
 	EXPECT_TRUE(metadata.addLandmark(newLandmark));
     Metadata::LandmarkCont::const_iterator it = metadata.landmarks().find("added_landmark");
     ASSERT_TRUE(it!=metadata.landmarks().end());
-	EXPECT_EQ(10,*metadata.landmark("added_landmark").getGroupNodeId().begin());
+//	EXPECT_EQ(10,*metadata.landmark("added_landmark").getGroupNodeId().begin());
+
+}
+
+TEST_F(Metadata_test, landmarkPoint) {
+    Metadata metadata;
+    metadata.read("data/model_landmarkPosition.xml");
+    FEModel fem;
+    fem.readModel("data/model_landmarkPosition.vtu");
+    Coord p; p << 1. , 2. , 3. ;
+    EXPECT_TRUE(metadata.landmark("testPoint").position(fem).isApprox(p));
+}
+
+TEST_F(Metadata_test, landmarkBarycenter) {
+    Metadata metadata;
+    metadata.read("data/model_landmarkPosition.xml");
+    FEModel fem;
+    fem.readModel("data/model_landmarkPosition.vtu");
+    Coord p; p << 3. , 1. , 5. ;
+    EXPECT_TRUE(metadata.landmark("testBarycenter").position(fem).isApprox(p));
+}
+
+TEST_F(Metadata_test, landmarkSphere) {
+    Metadata metadata;
+    metadata.read("data/model_landmarkPosition.xml");
+    FEModel fem;
+    fem.readModel("data/model_landmarkPosition.vtu");
+    Coord p; p << 2. , 2. , -2. ;
+    EXPECT_TRUE(metadata.landmark("testSphere").position(fem).isApprox(p));
 }
 
 TEST_F(Metadata_test, joints) {

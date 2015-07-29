@@ -6,7 +6,7 @@
 
 
 
-#include <Eigen/Dense>
+#include <Eigen/Core>
 
 
 namespace piper {
@@ -22,6 +22,8 @@ typedef std::vector<Id> VId;
 typedef std::set<Id> SId;
 
 typedef Eigen::Vector3d Coord;
+typedef std::vector<Coord> VCoord;
+
 
 /// @}
 

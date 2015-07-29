@@ -417,7 +417,7 @@ INSTANTIATE_TEST_CASE_P(InstantiationName,
 						::testing::Values("LSDyna_fixed", "LSDyna_separator","Pamcrash"));
 
 
-TEST(doubleRead, FEModel_test)
+TEST(FEModel_test, doubleRead)
 {
 	FEModel model;
 	model.readModel("data/model_01.vtu");
@@ -427,7 +427,7 @@ TEST(doubleRead, FEModel_test)
 	EXPECT_EQ(36, model.getNbNode());
 }
 
-TEST(readWritePreserveModelIntegrity,FEModel_test)
+TEST(FEModel_test, readWritePreserveModelIntegrity)
 {
 	piper::hbm::FEModel modelRead;
 	std::string modelReadPath = "data/model_01b.vtu";

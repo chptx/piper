@@ -108,7 +108,9 @@ std::string Metadata::meshPath() const
 }
 
 void Metadata::setLengthUnit(std::string const& unit) {
-    static std::set<std::string> validLengthUnits = {"m","dm","cm","mm"};
+    //static std::set<std::string> validLengthUnits = {"m","dm","cm","mm"};
+	static std::string init[] = {"m","dm","cm","mm"};
+	static std::set<std::string> validLengthUnits( init, init + sizeof(init) / sizeof(init[0]) );
     if (validLengthUnits.find(unit) == validLengthUnits.end())
         throw std::runtime_error("Invalid unit");
     m_lengthUnit = unit;
@@ -290,8 +292,7 @@ void Metadata::read(std::string file)
     m_landmarks.clear();
     element = model.FirstChildElement("piper")->FirstChildElement("landmark");
     while(element!=nullptr) {
-        Landmark l;
-        l.parseXml(element);
+        Landmark l(element);
         std::pair<LandmarkCont::iterator,bool> ret = m_landmarks.insert(std::make_pair(l.name(),l));
         if (!ret.second)
             std::cerr << "[WARNING] Duplicated landmark ignored: " << l.name() << std::endl;

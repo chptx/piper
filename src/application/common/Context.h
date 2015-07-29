@@ -76,6 +76,7 @@ public:
      */
     static QTextStream& log() {return instance().logStream();}
 
+#ifndef WIN32
     ///Call function with args, catch any exception and display an error message to the log.
     template<typename FunctionPtrT, typename... Args>
     static void wrapFunctionCall(FunctionPtrT function, Args... args) {
@@ -98,6 +99,7 @@ public:
             Context::log() << ERRORMSG << e.what() << lendl;
         }
     }
+#endif
 
 public slots:
     void newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit);

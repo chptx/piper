@@ -164,11 +164,11 @@ namespace piper {
 				name = element->Attribute("name");
 				string typelandmark =element->Attribute("type");
 				if (typelandmark=="point") 
-					m_typelandmark = Landmark::LandmarkType::LANDMARK_POINT;
+                    m_typelandmark = Landmark::Type::POINT;
 				else if (typelandmark=="barycenter") 
-					m_typelandmark = Landmark::LandmarkType::LANDMARK_BARYCENTER;
+                    m_typelandmark = Landmark::Type::BARYCENTER;
 				else if (typelandmark=="sphere") 
-					m_typelandmark = Landmark::LandmarkType::LANDMARK_SPHERE;
+                    m_typelandmark = Landmark::Type::SPHERE;
 				else {
 					stringstream str;
 					str << "[FAILED] For landmarks: " << name << endl;
@@ -185,8 +185,12 @@ namespace piper {
 
 			void AssociationLandmarks::fillmetadata( FEModel* femodel, Metadata& metadata) {
 				if (entity_idf.size()>0) {
-					SId idgn;
-					SId idn;
+                    std::string _name;
+                    if (name!="Auto")
+                        _name = name;
+                    else
+                        _name = femodel->get<GroupNode>( GroupNode::getIdfromIdFormat( *entity_idf.begin()))->getName();
+                    Landmark newlandmark(_name, m_typelandmark);
 					for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
 						if (!GroupGroups::isRegisteredIdFormat( *it)) {
 							stringstream str;
@@ -194,21 +198,10 @@ namespace piper {
 							str << " Group (" << it->m_k() <<"-"<<it->m_id().m_id()<<"-"<<it->m_id().m_idstr() <<") is not defined in model"<<endl;
 							throw std::runtime_error(str.str().c_str());
 						}
-						idgn.insert( GroupNode::getIdfromIdFormat( *it));
+                        newlandmark.groupNode.insert(GroupNode::getIdfromIdFormat( *it));
 					}
-					for (SId::const_iterator it=idgn.begin(); it!=idgn.end(); ++it) {
-						SId tmp=femodel->get<GroupNode>( *it)->get();
-						idn.insert(tmp.begin(), tmp.end());
-					}
+                    metadata.addLandmark(newlandmark);
 
-					if (name!="Auto") {
-						Landmark newlandmark( name, m_typelandmark, idn);
-						metadata.addLandmark( newlandmark);
-					}
-					else {
-						Landmark newlandmark(femodel->get<GroupNode>( GroupNode::getIdfromIdFormat( *entity_idf.begin()))->getName(),m_typelandmark, idn);
-						metadata.addLandmark( newlandmark);
-					}
 				}
 			}
 
