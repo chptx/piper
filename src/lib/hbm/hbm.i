@@ -6,6 +6,8 @@
 %include "std_set.i"
 %include "std_map.i"
 
+%include "eigen.i"
+
 %{
 #include "types.h"
 #include "HumanBodyModel.h"
@@ -36,6 +38,8 @@ namespace hbm {
 
 typedef unsigned int Id;
 typedef std::set<Id> SId;
+typedef Eigen::Vector3d Coord;
+%eigen_typemaps(piper::hbm::Coord)
 
 %nodefaultctor HumanBodyModel;
 %nodefaultdtor HumanBodyModel;
@@ -154,6 +158,8 @@ class Landmark {
 public: 
 
  std::string name();
+ piper::hbm::Coord position(FEModel const& fem) const;
+
 };
 
 %nodefaultctor Metadata;
@@ -165,6 +171,8 @@ public:
 typedef std::map<std::string, piper::hbm::Entity> EntityCont;
 typedef std::map<std::string, piper::hbm::EntityJoint> JointCont;
 typedef std::map<std::string, piper::hbm::EntityContact> ContactCont;
+typedef std::map<std::string, piper::hbm::Landmark> LandmarkCont;
+typedef std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint> InteractionControlPointCont;
 
 std::string const& lengthUnit() const;
 
@@ -175,11 +183,9 @@ JointCont const& joints() const;
 
 ContactCont const& contacts() const;
 
-typedef std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint> InteractionControlPointCont; 
 InteractionControlPointCont & interactionControlPoints();
 
-typedef std::map<std::string, piper::hbm::Landmark> LandmarkCont;
-LandmarkCont & landmarks();
+LandmarkCont const& landmarks() const;
 
 };
 
