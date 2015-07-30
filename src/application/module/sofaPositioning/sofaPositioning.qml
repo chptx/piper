@@ -184,6 +184,20 @@ Item {
                         }
                         GroupBox {
                             Layout.fillWidth: true
+                            title: "Anatomy"
+                            GridLayout {
+                                columns: 2
+                                CheckBox {
+                                    text: "Anatomical frames"
+                                    checked: false
+                                    onClicked: {
+                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowAnatomicalFrames", checked)
+                                    }
+                                }
+                            }
+                        }
+                        GroupBox {
+                            Layout.fillWidth: true
                             title: "Simulation"
                             GridLayout {
                                 columns: 2

@@ -1,6 +1,7 @@
 import tempfile
 import os.path
 import math
+import numpy as np
 
 import Sofa
 import SofaPython.units
@@ -9,6 +10,8 @@ import SofaPiper.sml
 import SofaPiper.tools
 import Anatomy.sml
 import Anatomy.Constraint
+import Anatomy.boneFrameISB
+import SofaPiper.catalog
 import Flexible.API
 import Compliant.StructuralAPI
 
@@ -21,7 +24,8 @@ SofaPython.mass.RigidMassInfo.setFromMesh = SofaPiper.tools.RigidMassInfo_setFro
 Compliant.StructuralAPI.GenericRigidJoint.PositionController = Anatomy.Constraint.ProgressivePositionController
 
 jointsController = dict()
-allNodes = None
+landmarks = dict() # landmarkName -> position as a numpy vector (1D array)
+anatomicalFrames = dict() # frameName -> Compliant.Frame.Frame
 
 def createScene(rootNode):
     piper.common.logInfo("Positioning")
@@ -98,6 +102,28 @@ def createScene(rootNode):
             position=allNodesMO, cell="@cell.cell" )
         boneNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
 
+    # get landmarks
+    for landmark in piper.common.Context.instance().model().metadata().landmarks().values():
+        landmarks[landmark.name()] = np.array(landmark.position(piper.common.Context.instance().model().fem())).reshape(3)
+        print landmark.name(), landmarks[landmark.name()]
+
+    # create anatomical bone frames
+    for frame in Anatomy.boneFrameISB.list():
+        missingLandmarks=list()
+        framePosition = Anatomy.boneFrameISB.compute(frame, landmarks, missingLandmarks)
+        if framePosition is None:
+            piper.common.logWarning("Missing landmarks {0} - Anatomical frame ignored: {1}".format(str(missingLandmarks),frame))
+        else:
+            # to which bone belongs this landmark ? # TODO more checks...
+            print Anatomy.boneFrameISB.frameLandmarks(frame)
+            print Anatomy.boneFrameISB.frameLandmarks(frame)[0]
+            print SofaPiper.catalog.landmarkToEntity[Anatomy.boneFrameISB.frameLandmarks(frame)[0]]
+            print scene.rigids
+            rigid = scene.rigids[SofaPiper.catalog.landmarkToEntity[Anatomy.boneFrameISB.frameLandmarks(frame)[0]]]
+            anatomicalFrames[frame] = rigid.addAbsoluteOffset(frame, framePosition)
+            anatomicalFrames[frame].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
+            piper.common.logInfo("Anatomical frame added: {0}".format(frame))
+
     return rootNode
 
 class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
@@ -158,11 +184,17 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
         for bone in scene.rigids.values():
             bone.dofs.showObject = show
 
+    def setShowAnatomicalFrames(self, show):
+        global anatomicalFrames
+        for frame in anatomicalFrames.values():
+            frame.dofs.showObject = show
+
     def setShowJointsOffset(self, show):
         global scene
         for joint in scene.joints.values():
             joint.node.getParents()[0].getObject("dofs").showObject = show
             joint.node.getParents()[1].getObject("dofs").showObject = show
+
 
     def setShowGaussPoint(self, show):
         global scene
