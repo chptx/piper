@@ -77,7 +77,10 @@ if(WIN32)
     get_filename_component(SWIG_search_DIR "${CMAKE_SOURCE_DIR}/../extsoft/swigwin-3.0.5" ABSOLUTE)
     set(CMAKE_PREFIX_PATH "${SWIG_search_DIR};${CMAKE_PREFIX_PATH}")
 endif()
+
 find_package(SWIG)
+set(CMAKE_SWIG_FLAGS "-I${CMAKE_SOURCE_DIR}/swig")
+
 find_package(PythonLibs REQUIRED)
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper python package")
