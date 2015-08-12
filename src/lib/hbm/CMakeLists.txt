@@ -98,6 +98,7 @@ endif()
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper.hbm python package generation using SWIG")
     include_directories(${PYTHON_INCLUDE_PATH})
+	include_directories(${PYTHON_INCLUDE_PATH}/../Lib/site-packages/numpy/core/include)
     include(${SWIG_USE_FILE})
 
     set_source_files_properties(hbm.i PROPERTIES CPLUSPLUS ON)
