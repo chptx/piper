@@ -122,7 +122,9 @@ void Check::check()
 		out << INFO << "Contacts (" << Context::instance().model().metadata().contacts().size() << "): ";
 		const Metadata::ContactCont& contacts = Context::instance().model().metadata().contacts();
         for (Metadata::ContactCont::const_iterator it = contacts.begin() ; it != contacts.end() ; ++it) {
-            out << QString::fromStdString( it->second.name()) <<"(" << QString::fromStdString(hbm::EntityContactType_str[(unsigned int)it->second.type()]) << "), ";
+            out << QString::fromStdString( it->second.name()) <<"(" << QString::fromStdString(hbm::EntityContactType_str[(unsigned int)it->second.type()]) << ":" << 
+				QString::fromStdString(it->second.entity1()) << " - " <<
+				QString::fromStdString(it->second.entity2()) << "), ";
 		}
 		out << endl;
 

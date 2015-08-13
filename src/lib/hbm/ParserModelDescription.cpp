@@ -164,11 +164,11 @@ namespace piper {
 				name = element->Attribute("name");
 				string typelandmark =element->Attribute("type");
 				if (typelandmark=="point") 
-                    m_typelandmark = Landmark::Type::POINT;
+					m_typelandmark = Landmark::Type::POINT;
 				else if (typelandmark=="barycenter") 
-                    m_typelandmark = Landmark::Type::BARYCENTER;
+					m_typelandmark = Landmark::Type::BARYCENTER;
 				else if (typelandmark=="sphere") 
-                    m_typelandmark = Landmark::Type::SPHERE;
+					m_typelandmark = Landmark::Type::SPHERE;
 				else {
 					stringstream str;
 					str << "[FAILED] For landmarks: " << name << endl;
@@ -185,12 +185,12 @@ namespace piper {
 
 			void AssociationLandmarks::fillmetadata( FEModel* femodel, Metadata& metadata) {
 				if (entity_idf.size()>0) {
-                    std::string _name;
-                    if (name!="Auto")
-                        _name = name;
-                    else
-                        _name = femodel->get<GroupNode>( GroupNode::getIdfromIdFormat( *entity_idf.begin()))->getName();
-                    Landmark newlandmark(_name, m_typelandmark);
+					std::string _name;
+					if (name!="Auto")
+						_name = name;
+					else
+						_name = femodel->get<GroupNode>( GroupNode::getIdfromIdFormat( *entity_idf.begin()))->getName();
+					Landmark newlandmark(_name, m_typelandmark);
 					for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
 						if (!GroupGroups::isRegisteredIdFormat( *it)) {
 							stringstream str;
@@ -198,25 +198,25 @@ namespace piper {
 							str << " Group (" << it->m_k() <<"-"<<it->m_id().m_id()<<"-"<<it->m_id().m_idstr() <<") is not defined in model"<<endl;
 							throw std::runtime_error(str.str().c_str());
 						}
-                        newlandmark.groupNode.insert(GroupNode::getIdfromIdFormat( *it));
+						newlandmark.groupNode.insert(GroupNode::getIdfromIdFormat( *it));
 					}
-                    metadata.addLandmark(newlandmark);
+					metadata.addLandmark(newlandmark);
 
 				}
 			}
 
-            bool AssociationControlPoint::parseXml( tinyxml2::XMLElement* element) {
-                //type = TYPE::CONTROLPOINT;
-                _id = std::atoi(element->Attribute("id"));
+			bool AssociationControlPoint::parseXml( tinyxml2::XMLElement* element) {
+				//type = TYPE::CONTROLPOINT;
+				_id = std::atoi(element->Attribute("id"));
 				_ctrlPtRole = std::string(element->Attribute("role"));
-				
+
 				element = element->FirstChildElement("keyword");
-                entity_idf = keywordParseXml( element);
+				entity_idf = keywordParseXml( element);
 
 				return true;
 			}
 
-            void AssociationControlPoint::fillmetadata( FEModel* femodel, Metadata& metadata) {
+			void AssociationControlPoint::fillmetadata( FEModel* femodel, Metadata& metadata) {
 				if (entity_idf.size()>0) {         
 					SId idgn;
 					for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
@@ -228,17 +228,17 @@ namespace piper {
 						}
 						idgn.insert( GroupNode::getIdfromIdFormat( *it));
 					}
-		
-				//	SId idgn;
-				//	for (set<Id>::const_iterator it=entity_id.begin(); it!=entity_id.end(); ++it)
-				//		idgn.insert( *it);
 
-                    InteractionControlPoint ctrlPt(idgn);
-                    ctrlPt.reSetControlPtId(_id);
-                    ctrlPt.setControlPointRole(_ctrlPtRole.c_str());// name, m_typelandmark, idgn);
-                    ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
-                    metadata.addInteractionControlPoint( ctrlPt);
-		
+					//	SId idgn;
+					//	for (set<Id>::const_iterator it=entity_id.begin(); it!=entity_id.end(); ++it)
+					//		idgn.insert( *it);
+
+					InteractionControlPoint ctrlPt(idgn);
+					ctrlPt.reSetControlPtId(_id);
+					ctrlPt.setControlPointRole(_ctrlPtRole.c_str());// name, m_typelandmark, idgn);
+					ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
+					metadata.addInteractionControlPoint( ctrlPt);
+
 				}
 			}
 
@@ -330,7 +330,7 @@ namespace piper {
 						str << " Frame (" << idFrameB.m_k() <<"-"<< idFrameB.m_id().m_id()<<"-"<< idFrameB.m_id().m_idstr() <<") is not defined in model"<<endl;
 						throw std::runtime_error(str.str().c_str());
 					}
-				newJoint.setEntity2FrameId( Frame::getIdfromIdFormat( idFrameB));
+					newJoint.setEntity2FrameId( Frame::getIdfromIdFormat( idFrameB));
 				}
 				else {
 					if (!Node::isRegisteredIdFormat( idFrameB)) {
@@ -412,6 +412,45 @@ namespace piper {
 					}
 				}
 			}
+
+			AssociationContact::AssociationContact(): keepthickness(false), thickness(0.0) {}
+
+			bool AssociationContact::parseXml( tinyxml2::XMLElement* element) {
+				name = element->Attribute("name");
+				type  = element->Attribute("type");
+				if  (element->FirstChildElement("thickness") != nullptr) {
+					keepthickness = element->FirstChildElement("thickness")->BoolAttribute("keep");
+					if (element->FirstChildElement("thickness")->GetText() != nullptr) {
+						std::stringstream thick(element->FirstChildElement("thickness")->GetText());
+						thick >> thickness;
+					}
+				}
+				entity1 = element->FirstChildElement("entity_contact_1")->Attribute("name");
+				std::vector< IdFormat> vidf = keywordParseXml( element->FirstChildElement("entity_contact_1")->FirstChildElement("setGroup")->FirstChildElement("keyword"));
+				group1 = vidf[0];
+				vidf.clear();
+				entity2 = element->FirstChildElement("entity_contact_2")->Attribute("name");
+				vidf = keywordParseXml( element->FirstChildElement("entity_contact_2")->FirstChildElement("setGroup")->FirstChildElement("keyword"));
+				group2 = vidf[0];
+				vidf.clear();	
+				return true;
+			}
+
+			void AssociationContact::fillmetadata( FEModel* femodel, Metadata& metadata) {
+				EntityContact newContact;
+				newContact.setName( name);
+				newContact.setType( type);
+				if (keepthickness)
+					newContact.setkeepThickness();
+				if (!keepthickness)
+					newContact.setThickness( thickness);
+				if ( GroupNode::isRegisteredIdFormat( group1))
+					newContact.setEntity1( entity1, GroupNode::getIdfromIdFormat( group1) );
+				if ( GroupNode::isRegisteredIdFormat( group2))
+					newContact.setEntity2( entity2, GroupNode::getIdfromIdFormat( group2) );
+				metadata.addContact(newContact);
+			}
+
 
 
 		}

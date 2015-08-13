@@ -81,6 +81,24 @@ TEST(HumanBodyModel_test, new_model_parse) {
 	EXPECT_EQ(0.0, q.x());
 	EXPECT_EQ(0.0, q.y());
 	EXPECT_EQ(0.0, q.z());
+	//contact
+	EXPECT_EQ(2, hbm.metadata().contacts().size());
+	EXPECT_TRUE( hbm.metadata().hasContact("contact_1"));
+	EXPECT_TRUE( hbm.metadata().contact("contact_1").type() == EntityContact::Type::SLIDING);
+	EXPECT_TRUE( hbm.metadata().contact("contact_1").entity1() == "Entity_1");
+	EXPECT_TRUE( hbm.metadata().contact("contact_1").entity2() == "Entity_2");
+	EXPECT_TRUE( hbm.metadata().contact("contact_1").group1() == 10);
+	EXPECT_TRUE( hbm.metadata().contact("contact_1").group2() == 13);
+	EXPECT_TRUE( hbm.metadata().contact("contact_1").keepThickness());
+	EXPECT_TRUE( hbm.metadata().hasContact("contact_2"));
+	EXPECT_TRUE( hbm.metadata().contact("contact_2").type() == EntityContact::Type::SLIDING);
+	EXPECT_TRUE( hbm.metadata().contact("contact_2").entity1() == "Entity_1");
+	EXPECT_TRUE( hbm.metadata().contact("contact_2").entity2() == "Entity_4_Auto");
+	EXPECT_TRUE( hbm.metadata().contact("contact_2").group1() == 10);
+	EXPECT_TRUE( hbm.metadata().contact("contact_2").group2() == 11);
+	EXPECT_FALSE( hbm.metadata().contact("contact_2").keepThickness());
+	EXPECT_TRUE( hbm.metadata().contact("contact_2").thickness() == 0.5);
+
 }
 
 

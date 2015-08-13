@@ -131,6 +131,7 @@ namespace piper {
 				Factory<TermDescription>::Register("joint", new AssociationJoint) ;
 				Factory<TermDescription>::Register("ControlPoint", new AssociationControlPoint) ;
 				Factory<TermDescription>::Register("parameter", new Associationparameter) ;
+				Factory<TermDescription>::Register("contact", new AssociationContact) ;
 
 			}
 

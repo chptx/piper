@@ -97,4 +97,38 @@
 	</parameter>
 	<parameter name="Thickness" />
 
+	<contact name="contact_1" type="sliding">
+		<thickness keep="true" />
+		<entity_contact_1 name="Entity_1">
+			<setGroup>
+				<keyword kw="*SET_NODE_LIST_TITLE">
+					<id>10001</id>
+				</keyword>				
+			</setGroup>
+		</entity_contact_1>
+		<entity_contact_2 name="Entity_2">
+			<setGroup>
+				<keyword kw="*SET_NODE_LIST_TITLE">
+					<id>1</id>
+				</keyword>				
+			</setGroup>
+		</entity_contact_2>
+	</contact>
+	<contact name="contact_2" type="sliding">
+		<thickness keep="false" >0.5</thickness>
+		<entity_contact_1 name="Entity_1">
+			<setGroup>
+				<keyword kw="*SET_NODE_LIST_TITLE">
+					<id>10001</id>
+				</keyword>				
+			</setGroup>
+		</entity_contact_1>
+		<entity_contact_2 name="Entity_4_Auto">
+			<setGroup>
+				<keyword kw="*SET_NODE_LIST_TITLE">
+					<id>10002</id>
+				</keyword>				
+			</setGroup>
+		</entity_contact_2>
+	</contact>	
 </model_description>

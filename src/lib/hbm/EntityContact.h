@@ -79,7 +79,7 @@ private:
 	Id m_group1, m_group2;
 	bool m_keepThickness;
 
-    /// @todo
+    //
     void parseXml(tinyxml2::XMLElement* element);
 };
 
