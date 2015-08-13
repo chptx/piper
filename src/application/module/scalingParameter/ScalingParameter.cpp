@@ -164,7 +164,7 @@ void ScalingParameter::doScaling(){
 				applyscaling( hbmref, curname, listparam[curname], m_scalingvalues[it->first]);
 			}
 			else
-				out << WARNING << " Parameter " <<  QString::fromStdString(curname) << "is not defined ni the model!" << lendl;
+				out << WARNING << " Parameter " <<  QString::fromStdString(curname) << " is not defined in the model!" << lendl;
 		}
 	}
 
