@@ -52,8 +52,8 @@ void HumanBodyModel::read(std::string const& file)
     clear();
     try { 
 		m_metadata.read(file);
-		m_fem.readModel(m_metadata.meshPath());
 		m_fem.readModelMetadata( file);
+		m_fem.readModel(m_metadata.meshPath());
 	}
 	catch(std::exception e) {
 		clear();
