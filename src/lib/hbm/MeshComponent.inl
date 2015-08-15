@@ -10,7 +10,7 @@ namespace piper {
 		template< typename Tdef, typename Tid>
 		MeshComponent<Tdef, Tid>::MeshComponent(const Id id): m_id(id) {
 			// check if id is registered, if not register it
-			if (IdGenerator<Tid>::isValidId( id)) {
+			if (!IdGenerator<Tid>::isValidId( id)) {
 				std::string key = "autoregistration";
 				VId vid=IdGenerator<Tid>::getIdfromIdFormat( key);
 				if (vid.size()>0) {

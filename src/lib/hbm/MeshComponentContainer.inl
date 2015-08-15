@@ -15,12 +15,16 @@ namespace piper {
 
 		template< typename Tcomponent>
 		void MeshComponentContainer< Tcomponent>::clear() {
-			VId vid = listId() ;
-			for(iterator it=begin(); it!=end(); ++it) {
-				delete it->second;
-			}
-			container.clear();
-			Tcomponent::unregisteredId( vid);
+			//VId vid = listId() ;
+			//if (vid.size() > 0) {
+				for(iterator it=begin(); it!=end(); ++it) {
+					delete it->second;
+				}
+				container.clear();
+			//	Tcomponent::unregisteredId( vid);
+			//	//
+			//	std::cout << "vidage contaire check id map size: " << Tcomponent::getMapSize() << " - " << this->m_type << std::endl ;
+			//}
 		}
 
 		template< typename Tcomponent>
@@ -44,7 +48,7 @@ namespace piper {
 
 		template< typename Tcomponent>
 		MeshComponentContainer< Tcomponent>::~MeshComponentContainer() {
-			//clear();
+			clear();
 		}
 
 		//template< typename Tcomponent>

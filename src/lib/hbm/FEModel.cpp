@@ -22,7 +22,7 @@ namespace piper {
 
 
 		FEModel::~FEModel() {
-			clear();
+			//clear();
 		}
 
 		vector< Id> FEModel::getListNid() const {
@@ -613,7 +613,7 @@ namespace piper {
 
 		void FEModel::readModel(const std::string& file) {
 			// clear data structure before reading
-			clear();
+			//clear();
 			modelreader->read( file, this);
 		}
 
