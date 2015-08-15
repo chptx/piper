@@ -179,7 +179,7 @@ namespace piper {
 					struct tm * timeinfo;
 					time (&rawtime);
 					timeinfo = localtime (&rawtime);
-					*(m_context.outstream) << m_context.m_format.commcar[0] << " " << asctime(timeinfo) << endl;
+					*(m_context.outstream) << m_context.m_format.commcar[0] << " " << asctime(timeinfo) ;
 				}
 
 				getline( *(m_context.stream), m_context.curline);

@@ -18,104 +18,52 @@
 #include "types.h"
 #include "MeshComponent.h"
 #include "Node.h"
-#include "FEModel.h"
 
 namespace piper {
 namespace hbm {
 
+class FEModel;
+
 /**
- * @brief A Landmark.
+ * A Landmark defines a named point, its coordinate can be computed. There are several types of landmarks :
+ *  - POINT: defined by a single node, its coordinate is obvious
+ *  - SPHERE: defined by several nodes, its coordinate is the center of the least-squared sphere compuited throught the nodes
+ *  - BARYCENTER: defined by several nodes, its coordinate is the barycenter of the nodes
  *
- * \todo do we need an Id ?
- * @author Thomas Lemaire Thomas Dupeux @date 2015
+ * @author Thomas Lemaire @date 2015
  */
-class GenericControlPoint {
-public:
-    typedef std::set<Coord> Point3DCont;
-
-HBM_EXPORT    GenericControlPoint();
-    
-HBM_EXPORT    void parseXml(tinyxml2::XMLElement* element);
-HBM_EXPORT    void serializeXml(tinyxml2::XMLElement* element) const;
-
-    
-HBM_EXPORT    bool hasId();
-HBM_EXPORT    Id id();
-HBM_EXPORT    std::vector<Coord> const& getControlPt3dCont() const; 
-HBM_EXPORT    SId const& getGroupNodeId() const;
-HBM_EXPORT   int getNbControlPt() const;
-HBM_EXPORT   SId const& getContrPtId() const;
-HBM_EXPORT   void reSetControlPtId(Id id);
-
-HBM_EXPORT   void move3DPointsToFEModel(hbm::FEModel& femModel);
-HBM_EXPORT   void moveFEModelNodeSIdTo3DPoints(hbm::FEModel& femModel);
-HBM_EXPORT   void duplicateCtrlPtFromFEModel(hbm::FEModel& femModel);
-HBM_EXPORT   void clearCtrlPtFromFEModel(hbm::FEModel& femModel);
-
-private:
-    virtual void doParseXml(tinyxml2::XMLElement* element)=0;
-    virtual void doSerializeXml(tinyxml2::XMLElement* element) const =0;
-
-public:
-
-protected:
-    SId controlPointId;
-    SId groupNodeId;
-    std::vector<Coord> point3dCont;
-};
-
-
-class HBM_EXPORT Landmark : public GenericControlPoint {
+class HBM_EXPORT Landmark {
 public :
-    enum class LandmarkType { LANDMARK_NOTYPE=-1, LANDMARK_POINT, LANDMARK_SPHERE, LANDMARK_BARYCENTER };
+    enum class Type { POINT, SPHERE, BARYCENTER };
+
     Landmark();
-	Landmark(std::string const& name);
-	Landmark(std::string const& name, LandmarkType type, const SId& gnid);
-    std::string const& name() const;
-    LandmarkType getLandmarkType();
+    Landmark(std::string const& name, Type type=Type::POINT);
+    Landmark(tinyxml2::XMLElement* element);
+
+    std::string const& name() const {return m_name;}
+    Type type() const {return m_type;}
+    void setType(Type type) {m_type = type;}
+
+    /// compute the position of the landmark
+    Coord position(FEModel const& fem) const;
+
+    void serializeXml(tinyxml2::XMLElement* element) const;
+
+    SId node;      ///< ids of the nodes
+    SId groupNode; ///< ids of the nodeGroups
 
 private :
-    virtual void doParseXml(tinyxml2::XMLElement* element);
-    virtual void doSerializeXml(tinyxml2::XMLElement* element) const;
+    void parseXml(tinyxml2::XMLElement* element);
     void setLandmarkType(const char* type);
     bool getLandmarkTypeString(std::string& iLandmarkType) const;
+    void gatherNodesCoord(const FEModel &fem, VCoord& coords) const;
 
 public : 
     
 private :
     std::string m_name;
-    LandmarkType _landmarkType;
-};
+    Type m_type;
 
-
-class HBM_EXPORT InteractionControlPoint : public GenericControlPoint{
-public :
-    enum class ControlPointRole { CONTROLPOINT_ROLENOTSET=-1, CONTROLPOINT_SOURCE, CONTROLPOINT_TARGET };
-    InteractionControlPoint();
-    InteractionControlPoint(const SId& ctrlPtNodeSId);
-    void setControlPointRole(const char* role);
-    ControlPointRole getControlPointRole() const;
-
-    std::vector<double> const& getWeight() const;
-    std::string getControlPointRoleStr() const;
-
-    void setControlPointRole(ControlPointRole iControlPointRole);
-
-     std::vector<Coord> & getControlPt3dCont() ; 
-     std::vector<double> & getWeight() ;
-
-
-
-private :
-    virtual void doParseXml(tinyxml2::XMLElement* element);
-    virtual void doSerializeXml(tinyxml2::XMLElement* element) const;
-    bool getControlPointRoleString(std::string& iControlPointRole) const;
-
-public :
-
-private :
-    ControlPointRole ctrlPtRole;
-    std::vector<double> weightCont;
 };
 
 }

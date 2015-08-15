@@ -11,6 +11,7 @@ endif()
 
 set(HEADER_FILES
     Landmark.h
+    ControlPoint.h
     Entity.h
     Metadata.h
     HumanBodyModel.h
@@ -48,6 +49,7 @@ set(HEADER_FILES
 
 set(SOURCE_FILES
     Landmark.cpp
+    ControlPoint.cpp
     Entity.cpp
     Metadata.cpp
     HumanBodyModel.cpp

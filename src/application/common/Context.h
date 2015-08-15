@@ -16,12 +16,15 @@
 #include <QUrl>
 #include <QStringList>
 #include <QTextStream>
+#include <QCoreApplication>
 
 #include <QFutureWatcher>
 
 #include <sofa/simulation/common/Simulation.h>
 
 #include <hbm/HumanBodyModel.h>
+
+#include "message.h"
 
 namespace piper {
 
@@ -36,6 +39,7 @@ class PIPERCOMMON_EXPORT Context : public QObject
     Q_PROPERTY(QStringList availableSourceFormat READ availableSourceFormat)
     Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
     Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
+    Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
 
 public:
     /// @return the unique context
@@ -49,11 +53,13 @@ public:
 
     hbm::HumanBodyModel& model();
 
-    void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile);
+    void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
     void openModel(std::string const& modelFile);
     void saveModel(std::string const& modelFile);
 
     QString const& logMessage() const {return m_logMessage;}
+
+    QString applicationDirPath() const {return QCoreApplication::applicationDirPath();}
 
     /** Return the logging stream of the application.
      * The log messages are sent to a dedicated log panel in the GUI.
@@ -72,8 +78,33 @@ public:
      */
     static QTextStream& log() {return instance().logStream();}
 
+#ifndef WIN32
+    ///Call function with args, catch any exception and display an error message to the log.
+    template<typename FunctionPtrT, typename... Args>
+    static void wrapFunctionCall(FunctionPtrT function, Args... args) {
+        try {
+            (*function)(args...);
+            Context::log() << DONE << lendl;
+        }
+        catch (std::exception const& e) {
+            Context::log() << ERRORMSG << e.what() << lendl;
+        }
+    }
+    ///Call method of instance with args, catch any exception and display an error message to the log.
+    template<class ClassT, typename MethodPtrT, typename... Args>
+    static void wrapClassMethodCall(ClassT *instance, MethodPtrT method, Args... args) {
+        try {
+            (instance->*method)(args...);
+            Context::log() << DONE << lendl;
+        }
+        catch (std::exception const& e) {
+            Context::log() << ERRORMSG << e.what() << lendl;
+        }
+    }
+#endif
+
 public slots:
-    void newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile);
+    void newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit);
     void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
     void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
     void exportModel(const QUrl& modelDirectory);

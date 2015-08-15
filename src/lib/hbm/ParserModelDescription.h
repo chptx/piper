@@ -58,7 +58,7 @@ namespace piper {
 				bool isAuto() {return m_auto;}
 			protected:
 				bool m_auto; //for auto association with a dictionnaire
-				Landmark::LandmarkType m_typelandmark;
+                Landmark::Type m_typelandmark;
 				std::vector<IdFormat> entity_idf;
 			};
 

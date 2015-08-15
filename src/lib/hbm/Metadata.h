@@ -15,6 +15,7 @@
 #include <map>
 
 #include "Landmark.h"
+#include "ControlPoint.h"
 #include "Entity.h"
 #include "FEModel.h"
 #include "EntityJoint.h"
@@ -77,6 +78,9 @@ public:
      */
     std::string meshPath() const;
 
+    void setLengthUnit(std::string const& unit);
+    std::string const& lengthUnit() const {return m_lengthUnit;}
+
     LandmarkCont const& landmarks() const;
     Landmark& landmark(std::string const& name);
 	bool hasLandmark( const std::string& landmarkname) const;
@@ -111,6 +115,7 @@ private:
 	std::string m_rules;
     std::string m_sourceFormat;
 	std::string m_nameFormat;
+    std::string m_lengthUnit; ///< string representation of the length unit of the model (m,dm,cm,mm)
     LandmarkCont m_landmarks;
     InteractionControlPointCont m_controlPoints;
     EntityCont m_entities;

@@ -158,5 +158,50 @@ namespace piper {
 			}
 			return false;
 		}
-	}
+
+// inspired by http://www.geometrictools.com/GTEngine/Include/GteApprSphere3.h
+unsigned int fitSphere(VCoord const& points, Coord& center, double& radius, unsigned int maxIterations)
+{
+    typedef double Real;
+    unsigned int numPoints = points.size();
+
+    // Compute the average of the data points.
+    Coord average = points[0];
+    for (int i = 1; i < points.size(); ++i)
+        average += points[i];
+    Real invNumPoints = 1./static_cast<Real>(numPoints);
+    average *= invNumPoints;
+    // The initial guess for the center.
+    center = average;
+
+    unsigned int iteration;
+    for (iteration = 0; iteration < maxIterations; ++iteration) {
+        // Update the iterates.
+        Coord current = center;
+
+        // Compute average L, dL/da, dL/db, dL/dc.
+        double lenAverage = 0.;
+        Coord derLenAverage = Coord::Zero();
+        for (unsigned int i = 0; i < numPoints; ++i) {
+            Coord diff = points[i] - center;
+            Real length = diff.norm();
+            if (length > 0.){
+                lenAverage += length;
+                Real invLength = ((Real)1) / length;
+                derLenAverage -= invLength * diff;
+            }
+        }
+        lenAverage *= invNumPoints;
+        derLenAverage *= invNumPoints;
+
+        center = average + lenAverage * derLenAverage;
+        radius = lenAverage;
+
+        if ((center-current).isApprox(Coord::Zero()))
+            break;
+    }
+    return ++iteration;
+}
+
+}
 }

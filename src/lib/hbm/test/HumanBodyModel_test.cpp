@@ -14,13 +14,13 @@ protected:
 	}
 };
 
-TEST(read, HumanBodyModel_test) {
+TEST(HumanBodyModel_test, read) {
 	HumanBodyModel hbm;
 	hbm.read("data/model_01.xml");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 }
-TEST(doubleread, HumanBodyModel_test) {
+TEST(HumanBodyModel_test, doubleread) {
 	HumanBodyModel hbm;
 	hbm.read("data/model_01.xml");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
@@ -34,20 +34,21 @@ TEST(doubleread, HumanBodyModel_test) {
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 }
 
-TEST(setSource, HumanBodyModel_test) {
+TEST(HumanBodyModel_test, setSource) {
 	HumanBodyModel hbm;
-	hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml", "data/model_01_description_LSDyna.xml", "data/model_01.dyn");
+    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml", "data/model_01_description_LSDyna.xml", "data/model_01.dyn", "mm");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 	EXPECT_EQ(2, hbm.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 }
 
-TEST(new_model_parse, HumanBodyModel_test) {
+TEST(HumanBodyModel_test, new_model_parse) {
 	std::string sourceModelFile="data/model_01.dyn";
 	std::string sourceModelDescrFile="data/model_01_description_LSDyna.xml";
 	std::string ruleFile="../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml";
-	HumanBodyModel hbm(ruleFile, sourceModelDescrFile, sourceModelFile);
+    HumanBodyModel hbm;
+    hbm.setSource(ruleFile, sourceModelDescrFile, sourceModelFile, "mm");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	// entities
 	EXPECT_EQ(4, hbm.metadata().entities().size());
@@ -62,9 +63,9 @@ TEST(new_model_parse, HumanBodyModel_test) {
 	//landmarks
 	EXPECT_EQ(2, hbm.metadata().landmarks().size());
 	EXPECT_TRUE( hbm.metadata().hasLandmark("Landmark_1"));
-	EXPECT_TRUE( hbm.metadata().landmark("Landmark_1").getLandmarkType()==Landmark::LandmarkType::LANDMARK_POINT);
+	EXPECT_TRUE( hbm.metadata().landmark("Landmark_1").type()==Landmark::Type::POINT);
 	EXPECT_TRUE( hbm.metadata().hasLandmark("Landmark_2"));
-	EXPECT_TRUE( hbm.metadata().landmark("Landmark_2").getLandmarkType()==Landmark::LandmarkType::LANDMARK_SPHERE);
+	EXPECT_TRUE( hbm.metadata().landmark("Landmark_2").type()==Landmark::Type::SPHERE);
 	//joint
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_1"));
@@ -83,7 +84,7 @@ TEST(new_model_parse, HumanBodyModel_test) {
 }
 
 
-TEST(write, HumanBodyModel_test) {
+TEST(HumanBodyModel_test, write) {
 	HumanBodyModel hbm01("data/model_01.xml");
 	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
 	tmp /= "piper_hbm_test_HumanBodyModel.xml";
@@ -98,10 +99,10 @@ TEST(write, HumanBodyModel_test) {
 }
 
 // test to check that a newly created model from a vendor file is equivalent to its saved version in the piper format
-TEST(new_write_read, HumanBodyModel_test)
+TEST(HumanBodyModel_test, new_write_read)
 {
 	HumanBodyModel hbm;
-	hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml", "data/model_01_description_LSDyna.xml", "data/model_01.dyn");
+    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml", "data/model_01_description_LSDyna.xml", "data/model_01.dyn", "mm");
 
 	//read ls-dyna
 	unsigned int nbNode = hbm.fem().getNbNode();
