@@ -15,7 +15,7 @@ Item {
     property bool scenePreparation: true
 
     Component.onCompleted: {
-        sofaScene.asynchronous = false;
+        sofaScene.asynchronous = true;
         var sceneFile = "file:scenePreparePositioning.py"
         if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
             sofaScene.reload()
@@ -34,6 +34,7 @@ Item {
             if (sofaScene.status === Scene.Ready) {
                 if (sofaPositioning.scenePreparation) {
                     sofaPositioning.scenePreparation = false;
+                    sofaScene.asynchronous = false;
                     sofaScene.source = "file:scenePositioning.py";
                 }
                 else {
