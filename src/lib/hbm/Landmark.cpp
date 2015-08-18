@@ -58,26 +58,24 @@ void Landmark::serializeXml(tinyxml2::XMLElement* element) const
 
 Coord Landmark::position(FEModel const& fem) const
 {
+    VCoord allCoord;
+    gatherNodesCoord(fem, allCoord);
     switch(type()) {
     case Type::POINT: {
-        if (node.size()!=1)
-            throw std::runtime_error("Cannot compute position landmark: "+name());
-        return fem.getNode(*node.begin()).get();
+        if (allCoord.size()!=1)
+            throw std::runtime_error("Cannot compute position - landmark: "+name());
+        return allCoord[0];
     }
     case Type::SPHERE: {
-        VCoord allCoord;
-        gatherNodesCoord(fem, allCoord);
         if (allCoord.size()<4)
-            throw std::runtime_error("Cannot compute position landmark: "+name());
+            throw std::runtime_error("Cannot compute position - landmark: "+name());
         Coord position; double radius;
         fitSphere(allCoord, position, radius);
         return position;
     }
     case Type::BARYCENTER: {
-        VCoord allCoord;
-        gatherNodesCoord(fem, allCoord);
         if (allCoord.empty())
-            throw std::runtime_error("Cannot compute position landmark: "+name());
+            throw std::runtime_error("Cannot compute position - landmark: "+name());
         Coord position = allCoord[0];
         for (unsigned int i=1; i<allCoord.size(); ++i)
             position += allCoord[i];
