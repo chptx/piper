@@ -28,15 +28,15 @@ namespace piper {
 			IdVendor ( const std::string& idstr): idstr(idstr), id(-1) {}
 			IdVendor ( const unsigned int& id, const std::string& idstr): idstr(idstr), id(id) {}
 
-			const bool operator <(const IdVendor& other) const {
+            bool operator <(const IdVendor& other) const {
 				if (idstr.compare(other.idstr)==0)
 					return id<other.id;
 				return idstr.compare(other.idstr)<0;
 			}
-			const bool operator ==(const IdVendor& other) const {
+            bool operator ==(const IdVendor& other) const {
 				return ((idstr==other.idstr) && (id==other.id));
 			}
-			const bool operator !=(const IdVendor& other) const {
+            bool operator !=(const IdVendor& other) const {
 				return (!(*this==other));
 			}
 			int m_id() const {return id;};
@@ -63,15 +63,15 @@ namespace piper {
 			IdFormat (const std::string& k, const unsigned int& idv, const std::string& idstr):k(k), id(IdVendor(idv, idstr)) {}
 			IdFormat (const std::string& k, const IdVendor& idv):k(k), id(idv) {}
 
-			const bool operator <(const IdFormat& other) const {
+            bool operator <(const IdFormat& other) const {
 				if (k.compare(other.k)==0)
 					return id < other.id;
 				return k.compare(other.k)<0;
 			}
-			const bool operator ==(const IdFormat& other) const {
+            bool operator ==(const IdFormat& other) const {
 				return ((k==other.k) && (id == other.id));
 			}
-			const bool operator !=(const IdFormat& other) const {
+            bool operator !=(const IdFormat& other) const {
 				return (!(*this==other));
 			}
 			std::string m_k() const {return k;};
