@@ -67,7 +67,7 @@ Coord Landmark::position(FEModel const& fem) const
     case Type::SPHERE: {
         VCoord allCoord;
         gatherNodesCoord(fem, allCoord);
-        if (node.size()<4)
+        if (allCoord.size()<4)
             throw std::runtime_error("Cannot compute position landmark: "+name());
         Coord position; double radius;
         fitSphere(allCoord, position, radius);
