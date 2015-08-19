@@ -24,6 +24,7 @@ SofaPython.mass.RigidMassInfo.setFromMesh = SofaPiper.tools.RigidMassInfo_setFro
 Compliant.StructuralAPI.GenericRigidJoint.PositionController = Anatomy.Constraint.ProgressivePositionController
 
 jointsController = dict()
+anatomicalFramesControllers = dict()
 landmarks = dict() # landmarkName -> position as a numpy vector (1D array)
 anatomicalFrames = dict() # frameName -> Compliant.Frame.Frame
 
@@ -60,6 +61,7 @@ def createScene(rootNode):
 
     rootNode.createObject('PythonScriptController', name="fixedBonesInteractor", filename=__file__, classname="FixedBonesQmlInteractor")
     rootNode.createObject('PythonScriptController', name="jointControllersInteractor", filename=__file__, classname="JointControllersQmlInteractor")
+    rootNode.createObject('PythonScriptController', name="anatomicalFramesControllersInteractor", filename=__file__, classname="AnatomicalFramesControllersQmlInteractor")
     rootNode.createObject('PythonScriptController', name="displayInteractor", filename=__file__, classname="DisplayQmlInteractor")
     rootNode.createObject('RequiredPlugin', name='Anatomy')
 
@@ -176,6 +178,30 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
             target+=t
         target[index]=value
         jointsController[jointName].setTarget(target)
+
+class AnatomicalFramesControllersQmlInteractor(Sofa.PythonScriptController) :
+
+    def getFrameNames(self):
+        global anatomicalFrames
+        return sorted(anatomicalFrames.keys())
+
+    def addController(self, name, frame1, frame2, mask):
+        global anatomicalFrames
+        global anatomicalFramesControllers
+        anatomicalFramesControllers[name] = Anatomy.Constraint.RigidTransformation(name, anatomicalFrames[frame1], anatomicalFrames[frame2], mask)
+
+    def getCurrentPosition(self, name):
+        global anatomicalFramesControllers
+        return anatomicalFramesControllers[name].dofs.position[0]
+
+    def setTarget(self, name, index, value):
+        global anatomicalFramesControllers
+        targetOrig=anatomicalFramesControllers[name].mapping.targets
+        target=list()
+        for t in targetOrig:
+            target+=t
+        target[index]=value
+        anatomicalFramesControllers[name].setTarget(target)
 
 class DisplayQmlInteractor(Sofa.PythonScriptController) :
 

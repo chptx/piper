@@ -42,6 +42,7 @@ set(QML_FILES
     module/sofaSmoothing/sofaSmoothing.qml
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/JointsController.qml
+    module/sofaPositioning/AnatomicalFramesController.qml
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
 )

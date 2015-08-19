@@ -157,6 +157,10 @@ Item {
                     id: jointsController
                     width: parent.width
                 }
+                AnatomicalFramesController {
+                    id: anatomicalFramesController
+                    width: parent.width
+                }
                 CollapsibleGroupBox {
                     Layout.fillWidth: true
                     title: "Visualisation"
