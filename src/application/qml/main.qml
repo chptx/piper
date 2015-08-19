@@ -32,8 +32,9 @@ ApplicationWindow {
 //    }
 
     Component.onCompleted: {
-        context.modelFileChanged.connect(recentModels.onModelOpened)
-        checkAction.trigger()
+        SofaApplication.defaultInteractorName= "MoveCamera";
+        context.modelFileChanged.connect(recentModels.onModelOpened);
+        checkAction.trigger();
     }
 
     Component.onDestruction: {
