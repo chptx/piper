@@ -32,6 +32,8 @@ QString Check::info() const
 
 void Check::check()
 {
+    if (Context::instance().model().empty())
+        return;
     Context::log() << START << QStringLiteral("Checking model...") << lendl;
     m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
