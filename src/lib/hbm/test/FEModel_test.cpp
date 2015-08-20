@@ -235,10 +235,10 @@ protected:
 			std::vector<double> values=femodel.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)))->get("Density");
 			EXPECT_EQ(1.1e-006, values[0] );
 				std::vector<double> valuesThick=femodel.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*ELEMENT_SHELL_THICKNESS",7000410)))->get("Thickness");
-				EXPECT_EQ(0.674551, valuesThick[0] );
-				EXPECT_EQ(0.801332, valuesThick[1] );
-				EXPECT_EQ(0.716657, valuesThick[2] );
-				EXPECT_EQ(0.701641, valuesThick[3] );
+				EXPECT_TRUE(abs(0.674551 - valuesThick[0]) < 1e-7 );
+				EXPECT_TRUE(abs(0.801332 - valuesThick[1]) < 1e-7 );
+				EXPECT_TRUE(abs(0.716657 - valuesThick[2]) < 1e-7 );
+				EXPECT_TRUE(abs(0.701641 - valuesThick[3]) < 1e-7 );
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 			EXPECT_EQ(0, femodel.getParameters().listId()[0]);
