@@ -20,9 +20,9 @@
 			<id>1 1999999</id>
 		</keyword>		</entity>
 	<!-- LANDMARK -->
-	<landmarks name="Landmark_1" type="point">
+	<landmarks name="Auto" type="point">
 		<keyword kw="*SET_NODE_LIST_TITLE">
-			<id>10001</id>
+			<id>10001 1999991</id>
 		</keyword>
 	</landmarks>
 	<landmarks name="Landmark_2" type="sphere">

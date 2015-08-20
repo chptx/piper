@@ -32,7 +32,7 @@ protected:
 			kwe1d.push_back("*ELEMENT_BEAM");
 			kwe1d.push_back("*ELEMENT_DISCRETE");
 			kwgn.push_back("*SET_NODE_LIST_TITLE");
-			nbgn=4;
+			nbgn=5;
 			kwge1d.push_back("*SET_BEAM_TITLE");
 			nbg1d=4;
 			kwge2d.push_back("*SET_SHELL_LIST_TITLE");
@@ -58,7 +58,7 @@ protected:
 			kwe1d.push_back("*ELEMENT_BEAM");
 			kwe1d.push_back("*ELEMENT_DISCRETE");
 			kwgn.push_back("*SET_NODE_LIST_TITLE");
-			nbgn=4;
+			nbgn=5;
 			kwge1d.push_back("*SET_BEAM_TITLE");
 			nbg1d=4;
 			kwge2d.push_back("*SET_SHELL_LIST_TITLE");
