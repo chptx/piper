@@ -185,23 +185,32 @@ namespace piper {
 
 			void AssociationLandmarks::fillmetadata( FEModel* femodel, Metadata& metadata) {
 				if (entity_idf.size()>0) {
-                    std::string _name;
-                    if (name!="Auto")
-                        _name = name;
-                    else
-                        _name = femodel->get<GroupNode>( GroupNode::getIdfromIdFormat( *entity_idf.begin()))->getName();
-                    Landmark newlandmark(_name, m_typelandmark);
-					for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
-						if (!GroupGroups::isRegisteredIdFormat( *it)) {
+					std::string _name;
+					if ((name!="Auto") && (entity_idf.size() == 1)) {
+						if (!GroupNode::isRegisteredIdFormat( *entity_idf.begin())) {
 							stringstream str;
 							str << "[FAILED] For landmarks: " << name << endl;
-							str << " Group (" << it->m_k() <<"-"<<it->m_id().m_id()<<"-"<<it->m_id().m_idstr() <<") is not defined in model"<<endl;
+							str << " Group (" << entity_idf.begin()->m_k() <<"-"<<entity_idf.begin()->m_id().m_id()<<"-"
+								<<entity_idf.begin()->m_id().m_idstr() <<") is not defined in model"<<endl;
 							throw std::runtime_error(str.str().c_str());
 						}
-                        newlandmark.groupNode.insert(GroupNode::getIdfromIdFormat( *it));
+						Landmark newlandmark(name, m_typelandmark);
+						metadata.addLandmark(newlandmark);
 					}
-                    metadata.addLandmark(newlandmark);
-
+					else {
+						for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
+							if (!GroupNode::isRegisteredIdFormat( *it)) {
+								stringstream str;
+								str << "[FAILED] For landmarks: " << name << endl;
+								str << " Group (" << it->m_k() <<"-"<<it->m_id().m_id()<<"-"<<it->m_id().m_idstr() <<") is not defined in model"<<endl;
+								throw std::runtime_error(str.str().c_str());
+							}
+							_name = femodel->get<GroupNode>( GroupNode::getIdfromIdFormat( *it))->getName();
+							Landmark newlandmark(_name, m_typelandmark);
+							newlandmark.groupNode.insert(GroupNode::getIdfromIdFormat( *it));
+							metadata.addLandmark(newlandmark);
+						}
+					}
 				}
 			}
 
