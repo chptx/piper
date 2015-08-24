@@ -32,7 +32,7 @@ QString Check::info() const
 
 void Check::check()
 {
-    if (Context::instance().model().empty())
+    if (Context::instance().model().empty() && Context::instance().modelFile().isEmpty())
         return;
     Context::log() << START << QStringLiteral("Checking model...") << lendl;
     m_info.clear();
