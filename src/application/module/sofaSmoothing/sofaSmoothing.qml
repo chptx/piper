@@ -33,7 +33,7 @@ Item {
                 DynamicContent {
                     defaultContentName: "Viewer"
                     sourceDir: "qrc:/SofaWidgets"
-                    properties: {"scene": sofaScene, "culling": true}
+                    properties: {"scene": sofaScene, "culling": true, "defaultCameraOrthographic": true}
                 }
             }
         }
