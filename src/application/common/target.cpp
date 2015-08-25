@@ -48,6 +48,14 @@ FrameOrientationTarget& TargetList::addFrameOrientation(const std::string &name)
     return ret.first->second;
 }
 
+AbstractTarget& TargetList::addTarget(std::string const& type, const std::string &name)
+{
+    if (0 == type.compare("FrameOrientation"))
+        return addFrameOrientation(name);
+    else
+        throw std::runtime_error("Unknown target type: "+type);
+}
+
 void TargetList::read(std::string filename)
 {
     clear();
@@ -68,12 +76,8 @@ void TargetList::read(std::string filename)
 
         std::string type = xmlTarget->Attribute("type");
         std::string name = xmlTarget->FirstChildElement("name")->GetText();
-        AbstractTarget* targetPtr = nullptr;
-        if (0 == type.compare("FrameOrientation"))
-            targetPtr = &addFrameOrientation(name);
-        else
-            throw std::runtime_error("Unknown target type: "+type);
-        targetPtr->parseXml(xmlTarget);
+        AbstractTarget& target = addTarget(type, name);
+        target.parseXml(xmlTarget);
 
         xmlTarget = xmlTarget->NextSiblingElement("target");
     }

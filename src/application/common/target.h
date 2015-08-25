@@ -65,6 +65,8 @@ public:
     std::map<std::string, FrameOrientationTarget> frameOrientation;
     FrameOrientationTarget& addFrameOrientation(std::string const& name);
 
+    AbstractTarget& addTarget(std::string const& type, const std::string &name);
+
     void read(std::string filename);
 //    void write(std::string filename);
 };
