@@ -119,7 +119,9 @@ CollapsibleGroupBox {
                     frame2Combo.editText="";
                 }
                 function updateEnabled() {
-                    if (frame1Combo.currentIndex>=0 && frame2Combo.currentIndex>=0 && frame1Combo.currentIndex!==frame2Combo.currentIndex)
+                    if (anatomicalFramesListModel.count>0
+                            && frame1Combo.currentIndex>=0 && frame2Combo.currentIndex>=0
+                            && frame1Combo.currentIndex!==frame2Combo.currentIndex)
                         enabled=true;
                     else
                         enabled=false;

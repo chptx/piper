@@ -106,8 +106,7 @@ CollapsibleGroupBox {
                     }
                 }
                 function updateEnabled() {
-                    console.log("updateEnabled "+enabled+" "+jointsCombo.currentIndex);
-                    if (jointsCombo.currentIndex>=0)
+                    if (jointsListModel.count>0 && jointsCombo.currentIndex>=0)
                         enabled = true;
                     else
                         enabled = false;
