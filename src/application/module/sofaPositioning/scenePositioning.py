@@ -162,13 +162,11 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
             print "Joints {0} already controlled".format(jointName)
             return False
         jointsController[jointName]=scene.joints[jointName].addGenericPositionController()
-        jointsController[jointName].progressiveTarget.step=math.radians(0.5)
-        jointsController[jointName].tolerance=math.radians(1.)
         return True
 
     def setJointTarget(self, jointName, index, value):
         global jointsController
-        targetOrig=jointsController[jointName].mapping.targets
+        targetOrig=jointsController[jointName].progressiveTarget.target
         target=list()
         for t in targetOrig:
             target+=t
@@ -184,7 +182,7 @@ class AnatomicalFramesControllersQmlInteractor(Sofa.PythonScriptController) :
     def addController(self, name, frame1, frame2, mask):
         global anatomicalFrames
         global anatomicalFramesControllers
-        anatomicalFramesControllers[name] = Anatomy.Constraint.RigidTransformation(name, anatomicalFrames[frame1], anatomicalFrames[frame2], mask)
+        anatomicalFramesControllers[name] = Anatomy.Constraint.RigidTransformation(name, anatomicalFrames[frame1], anatomicalFrames[frame2], mask, isCompliance=False)
 
     def getCurrentPosition(self, name):
         global anatomicalFramesControllers
@@ -192,7 +190,7 @@ class AnatomicalFramesControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def setTarget(self, name, index, value):
         global anatomicalFramesControllers
-        targetOrig=anatomicalFramesControllers[name].mapping.targets
+        targetOrig=anatomicalFramesControllers[name].progressiveTarget.target
         target=list()
         for t in targetOrig:
             target+=t
