@@ -52,7 +52,7 @@ def createScene(rootNode):
     scene.param.showAffineScale=0.02
     scene.param.showGP=False
     scene.param.showGPScale=0.005
-    scene.param.color["skin"]=[1.,0.75,0.75,1.0]
+    scene.param.color["skin"]=[1.,0.75,0.75,0.7]
 
     scene.param.GPType = "332"
 
