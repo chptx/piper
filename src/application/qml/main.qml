@@ -87,6 +87,14 @@ ApplicationWindow {
         onTriggered: recentModels.clear()
     }
 
+    Action {
+        id: loadTargetAction
+        text: qsTr("Open target")
+        tooltip: qsTr("Open target")
+//        iconSource: "qrc:///icon/document-open.png"
+        onTriggered: loadTargetDialog.open()
+    }
+
 //    Action {
 //        id: debugAction
 //        text: qsTr("Debug")
@@ -312,6 +320,12 @@ ApplicationWindow {
             MenuItem { action: quitAction }
         }
         Menu {
+            id: menuTarget
+            enabled: !context.isBusy
+            title: qsTr("Target")
+            MenuItem { action: loadTargetAction }
+        }
+        Menu {
             id: menuKriging
             enabled: !context.isBusy
             title: qsTr("Kriging")
@@ -472,6 +486,15 @@ ApplicationWindow {
         nameFilters: ["Model files (*.xml)"]
         onAccepted: {
             context.openModel(openDialog.fileUrl)
+        }
+    }
+
+    FileDialog {
+        id: loadTargetDialog
+        title: qsTr("Open Target...")
+        nameFilters: ["Target files (*.xml)"]
+        onAccepted: {
+            context.loadTarget(loadTargetDialog.fileUrl)
         }
     }
 

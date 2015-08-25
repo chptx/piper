@@ -22,6 +22,7 @@ using namespace hbm;
 Check::Check()
 {
     connect(&Context::instance(), &Context::modelChanged, this, &Check::check);
+    connect(&Context::instance(), &Context::targetChanged, this, &Check::check);
     check();
 }
 
@@ -154,6 +155,15 @@ void Check::check()
     }
     else
         out << INFO << "No model" << endl;
+    if (!Context::instance().target().empty()) {
+        out << INFO << "Targets :" << endl;
+        TargetList const& target = Context::instance().target();
+        for (auto it = target.frameOrientation.begin(); it != target.frameOrientation.end(); ++it)
+            out << QString::fromStdString(it->first) << ", ";
+        out << endl;
+    }
+    else
+        out << INFO << "No target" << endl;
 
     emit infoChanged();
     Context::log() << DONE << QStringLiteral("Model checked") << lendl;

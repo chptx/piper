@@ -69,6 +69,8 @@ class PIPERCOMMON_EXPORT TargetList {
 public:
     TargetList() {}
 
+    bool empty() const;
+
     /// clear all targets
     void clear();
 
@@ -77,7 +79,7 @@ public:
 
     AbstractTarget& addTarget(std::string const& type, const std::string &name);
 
-    void read(std::string filename);
+    void read(std::string const& filename);
 //    void write(std::string filename);
 };
 

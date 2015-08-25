@@ -35,6 +35,11 @@ void FrameOrientationTarget::parseXml(tinyxml2::XMLElement* element)
  * TargetList
  */
 
+bool TargetList::empty() const
+{
+    return frameOrientation.empty();
+}
+
 void TargetList::clear()
 {
     frameOrientation.clear();
@@ -56,7 +61,7 @@ AbstractTarget& TargetList::addTarget(std::string const& type, const std::string
         throw std::runtime_error("Unknown target type: "+type);
 }
 
-void TargetList::read(std::string filename)
+void TargetList::read(std::string const& filename)
 {
     clear();
     tinyxml2::XMLDocument xmlTargetList;

@@ -78,9 +78,13 @@ Context::Context()
     , m_logStream(&m_logMessage, QIODevice::Append)
 {
     connect(&m_modelOperationWatcher, SIGNAL(started()),
-            SLOT(onModelOperationStarted()));
+            SLOT(onOperationStarted()));
     connect(&m_modelOperationWatcher, SIGNAL(finished()),
             SLOT(onModelOperationFinished()));
+    connect(&m_targetOperationWatcher, SIGNAL(started()),
+            SLOT(onOperationStarted()));
+    connect(&m_targetOperationWatcher, SIGNAL(finished()),
+            SLOT(onTargetOperationFinished()));
 }
 
 void Context::setBusy(bool busy)
@@ -291,7 +295,7 @@ hbm::HumanBodyModel& Context::model()
     return m_model;
 }
 
-void Context::onModelOperationStarted()
+void Context::onOperationStarted()
 {
     setBusy(true);
 }
@@ -300,6 +304,34 @@ void Context::onModelOperationFinished()
 {
     setBusy(false);
     modelChanged();
+}
+
+TargetList& Context::target()
+{
+    return m_target;
+}
+
+void Context::loadTarget(std::string const& targetFile)
+{
+    Context::log() << START << "Load target: " << QString::fromStdString(targetFile) << lendl;
+    m_target.clear();
+
+#ifndef WIN32
+    void (*readWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&), std::string const&)
+            = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&), std::string const&>;
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(
+                                           readWrapperPtr,
+                                           &m_target, &TargetList::read, targetFile ) );
+#else
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_TargetList_read, &m_target, targetFile ) ); // TODO: implement wrap_TargetList_read
+#endif
+
+}
+
+void Context::onTargetOperationFinished()
+{
+    setBusy(false);
+    targetChanged();
 }
 
 }
