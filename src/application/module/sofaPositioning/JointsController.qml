@@ -88,17 +88,16 @@ CollapsibleGroupBox {
                     id: jointsListModel
                 }
             }
-            // TODO activate add if only if joint selected
             Button {
                 id: addControllerButton
                 text: "add"
                 tooltip:"Add a controller for the joint"
+                enabled: false
                 onClicked: {
                     var jointName = jointsCombo.currentText;
                     var controllerCreated = sofaScene.pythonInteractor.call("jointControllersInteractor", "addJointController", jointName);
                     if (controllerCreated) {
                         var mask = sofaScene.pythonInteractor.call("jointControllersInteractor", "getJointMask", jointName);
-                        console.log("mask:", mask)
                         var currentPosition = sofaScene.pythonInteractor.call("jointControllersInteractor", "getJointCurrentPosition", jointName);
                         Qt.createQmlObject(jointControllerWidget(jointName, mask, currentPosition), jointsControllerParent, jointName+"_ControllerWidget");
                         jointsListModel.remove(jointsCombo.currentIndex);
@@ -106,6 +105,17 @@ CollapsibleGroupBox {
                         jointsCombo.editText="";
                     }
                 }
+                function updateEnabled() {
+                    console.log("updateEnabled "+enabled+" "+jointsCombo.currentIndex);
+                    if (jointsCombo.currentIndex>=0)
+                        enabled = true;
+                    else
+                        enabled = false;
+                }
+            }
+            Connections {
+                target: jointsCombo
+                onCurrentIndexChanged : addControllerButton.updateEnabled()
             }
         }
         ColumnLayout {
