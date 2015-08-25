@@ -1,6 +1,16 @@
 #ifndef PIPER_TARGET_H
 #define PIPER_TARGET_H
 
+#ifdef WIN32
+#	ifdef pipercommon_EXPORTS
+#		define PIPERCOMMON_EXPORT __declspec( dllexport )
+#	else
+#		define PIPERCOMMON_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define PIPERCOMMON_EXPORT
+#endif
+
 #include <string>
 #include <map>
 
@@ -36,7 +46,7 @@ protected:
 
 /** Orientation of frameB in frameA represented by a quaternion.
  */
-class FrameOrientationTarget : public AbstractTarget {
+class PIPERCOMMON_EXPORT FrameOrientationTarget : public AbstractTarget {
 public:
     hbm::Id frameA, frameB;
 
@@ -55,7 +65,7 @@ protected:
 
 /** A list of targets.
  */
-class TargetList {
+class PIPERCOMMON_EXPORT TargetList {
 public:
     TargetList() {}
 
