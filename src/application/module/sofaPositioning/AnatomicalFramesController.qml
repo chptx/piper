@@ -105,7 +105,7 @@ CollapsibleGroupBox {
                 onClicked: {
                     var frame1Name = frame1Combo.currentText;
                     var frame2Name = frame2Combo.currentText;
-                    var controllerName = frame1Name+"_"+frame2Name;
+                    var controllerName = frame1Name+"_to_"+frame2Name;
                     sofaScene.pythonInteractor.call("anatomicalFramesControllersInteractor", "addController", controllerName, frame1Name, frame2Name, [0,0,0,1,1,1]);
                     var currentPosition = sofaScene.pythonInteractor.call("anatomicalFramesControllersInteractor", "getCurrentPosition", controllerName);
                     currentPosition = [0,0,0,0,0,0];
