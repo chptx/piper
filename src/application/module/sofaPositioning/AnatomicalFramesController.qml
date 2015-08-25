@@ -29,7 +29,7 @@ CollapsibleGroupBox {
         widget+='    title :"' + frameName + '"\n';
         widget+='RowLayout {\n';
         var k = 0; // index of the target value
-        console.log("mask: "+mask);
+//        console.log("mask: "+mask);
         for (var i=0 ; i < mask.length ; i++) {
             if (mask[i]===0) {
                 if (i<3) {
@@ -102,6 +102,7 @@ CollapsibleGroupBox {
                 id: addControllerButton
                 text: "add"
                 tooltip:"Add controller for frame1 to frame2 rotation"
+                enabled: false
                 onClicked: {
                     var frame1Name = frame1Combo.currentText;
                     var frame2Name = frame2Combo.currentText;
@@ -110,13 +111,27 @@ CollapsibleGroupBox {
                     var currentPosition = sofaScene.pythonInteractor.call("anatomicalFramesControllersInteractor", "getCurrentPosition", controllerName);
                     currentPosition = [0,0,0,0,0,0];
                     var mask = [1,1,1,0,0,0];
-                    console.log("mask:",mask);
+//                    console.log("mask:",mask);
                     Qt.createQmlObject(frameControllerWidget(controllerName, mask, currentPosition), framesControllerParent, controllerName+"_ControllerWidget");
                     frame1Combo.currentIndex=-1;
                     frame1Combo.editText="";
                     frame2Combo.currentIndex=-1;
                     frame2Combo.editText="";
                 }
+                function updateEnabled() {
+                    if (frame1Combo.currentIndex>=0 && frame2Combo.currentIndex>=0 && frame1Combo.currentIndex!==frame2Combo.currentIndex)
+                        enabled=true;
+                    else
+                        enabled=false;
+                }
+            }
+            Connections {
+                target: frame1Combo
+                onCurrentIndexChanged : addControllerButton.updateEnabled()
+            }
+            Connections {
+                target: frame2Combo
+                onCurrentIndexChanged : addControllerButton.updateEnabled()
             }
         }
         ColumnLayout {
