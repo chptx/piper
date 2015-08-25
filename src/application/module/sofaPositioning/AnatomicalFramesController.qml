@@ -78,6 +78,7 @@ CollapsibleGroupBox {
                 for (var i=0; i < frameNames.length; i++) {
                     anatomicalFramesListModel.append({text: frameNames[i]});
                 }
+                addControllerButton.updateEnabled();
             }
         }
     }
@@ -97,7 +98,6 @@ CollapsibleGroupBox {
 //                tooltip: "Select frame2"
                 model: anatomicalFramesListModel
             }
-            // TODO activate add if only if 2 != frames selected
             Button {
                 id: addControllerButton
                 text: "add"

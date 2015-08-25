@@ -73,6 +73,7 @@ CollapsibleGroupBox {
                 for (var i=0; i < jointNames.length; i++) {
                     jointsListModel.append({text: jointNames[i]})
                 }
+                addControllerButton.updateEnabled();
             }
         }
     }
