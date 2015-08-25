@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--<!DOCTYPE piper SYSTEM "piper.dtd">-->
+<targetList>
+    <target type="FrameOrientation">
+        <name>A_to_B</name>
+        <value>0 0 0 1</value>
+        <frameA>1</frameA>
+        <frameB>2</frameB>
+    </target>
+</targetList>

@@ -11,6 +11,7 @@ set(HEADER_FILES
     Context.h
     BatchEngine.h
     XMLValidationProcess.h
+    target.h
 )
 
 set(SOURCE_FILES
@@ -18,6 +19,7 @@ set(SOURCE_FILES
     Context.cpp
     BatchEngine.cpp
     XMLValidationProcess.cpp
+    target.cpp
 )
 
 set(SWIG_FILES
@@ -67,3 +69,4 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
 
 endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
 
+add_subdirectory(test)
