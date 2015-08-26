@@ -194,7 +194,7 @@ class AnatomicalFramesControllersQmlInteractor(Sofa.PythonScriptController) :
         target=list()
         for t in targetOrig:
             target+=t
-        target[index]=value
+        target[int(index)]=value
         anatomicalFramesControllers[name].setTarget(target)
 
 class DisplayQmlInteractor(Sofa.PythonScriptController) :
