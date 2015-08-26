@@ -77,29 +77,68 @@ Item {
                 CollapsibleGroupBox {
                     Layout.fillWidth: true
                     title: "Control"
-                    RowLayout {
-                        Button {
-                            id: positioningButton
-                            text: "Positioning"
-                            tooltip: "Start/Stop the positioning process"
-                            checkable: true
-                            onCheckedChanged: if(sofaScene) sofaScene.play = positioningButton.checked
+                    ColumnLayout {
+                        width: parent.width
+                        RowLayout {
+                            width: parent.width
+                            Button {
+                                id: positioningButton
+                                text: "Positioning"
+                                tooltip: "Start/Stop the positioning process"
+                                checkable: true
+                                onCheckedChanged: {
+                                    if(sofaScene) {
+                                        sofaScene.play = positioningButton.checked;
+                                        fpsDisplay.enabled = positioningButton.checked;
+                                    }
+                                }
 
-                            Connections {
-                                target: sofaScene
-                                ignoreUnknownSignals: true
-                                onPlayChanged: {
-                                    positioningButton.checked = sofaScene.play;
+                                Connections {
+                                    target: sofaScene
+                                    ignoreUnknownSignals: true
+                                    onPlayChanged: {
+                                        positioningButton.checked = sofaScene.play;
+                                    }
                                 }
                             }
+                            Button {
+                                id: resetButton
+                                text: "Reset"
+                                tooltip: "Reset the positioning"
+                                onClicked: {
+                                    if(sofaScene)
+                                        sofaScene.reset();
+                                }
+                            }
+                            FPSDisplay {
+                                id: fpsDisplay
+                                Layout.fillWidth: true
+                                Layout.alignment: Qt.AlignRight
+                                enabled: false
+                                horizontalAlignment: Text.AlignHRight
+                                verticalAlignment: Text.AlignVCenter
+                            }
                         }
-                        Button {
-                            id: resetButton
-                            text: "Reset"
-                            tooltip: "Reset the positioning"
-                            onClicked: {
-                                if(sofaScene)
-                                    sofaScene.reset();
+                        RowLayout {
+                            CheckBox {
+                                text: "Compute all nodes"
+                                checked: true
+                                onClicked: {
+                                    sofaScene.setDataValue("@/piper/dofAffine/dof/allNodes.activated", checked); // TODO get the path from scene.nodes["dof"]
+                                    if (!sofaScene.playing)
+                                        sofaScene.step(); // needed to update nodes positions
+                                    updateModelButton.enabled = checked;
+                                }
+                            }
+                            Button {
+                                id: updateModelButton
+                                text: "Update Model"
+                                enabled: true
+                                onClicked: {
+                                    sofaScene.sendGUIEvent("","exportFullModel","");
+                                    sofaScene.sendGUIEvent("","exportEntities","");
+                                    context.logDone("Model updated");
+                                }
                             }
                         }
                     }
@@ -245,32 +284,32 @@ Item {
                         }
                     }
                 }
-                CollapsibleGroupBox {
-                    Layout.fillWidth: true
-                    title: "Update Model"
-                    RowLayout {
-                        CheckBox {
-                            text: "Compute all nodes"
-                            checked: true
-                            onClicked: {
-                                sofaScene.setDataValue("@/piper/dofAffine/dof/allNodes.activated", checked); // TODO get the path from scene.nodes["dof"]
-                                if (!sofaScene.playing)
-                                    sofaScene.step(); // needed to update nodes positions
-                                updateModelButton.enabled = checked;
-                            }
-                        }
-                        Button {
-                            id: updateModelButton
-                            text: "Update Model"
-                            enabled: true
-                            onClicked: {
-                                sofaScene.sendGUIEvent("","exportFullModel","");
-                                sofaScene.sendGUIEvent("","exportEntities","");
-                                context.logDone("Model updated");
-                            }
-                        }
-                    }
-                }
+//                CollapsibleGroupBox {
+//                    Layout.fillWidth: true
+//                    title: "Update Model"
+//                    RowLayout {
+//                        CheckBox {
+//                            text: "Compute all nodes"
+//                            checked: true
+//                            onClicked: {
+//                                sofaScene.setDataValue("@/piper/dofAffine/dof/allNodes.activated", checked); // TODO get the path from scene.nodes["dof"]
+//                                if (!sofaScene.playing)
+//                                    sofaScene.step(); // needed to update nodes positions
+//                                updateModelButton.enabled = checked;
+//                            }
+//                        }
+//                        Button {
+//                            id: updateModelButton
+//                            text: "Update Model"
+//                            enabled: true
+//                            onClicked: {
+//                                sofaScene.sendGUIEvent("","exportFullModel","");
+//                                sofaScene.sendGUIEvent("","exportEntities","");
+//                                context.logDone("Model updated");
+//                            }
+//                        }
+//                    }
+//                }
             }
         }
     }
