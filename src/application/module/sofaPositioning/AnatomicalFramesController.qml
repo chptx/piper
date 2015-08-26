@@ -31,7 +31,7 @@ CollapsibleGroupBox {
         var k = 0; // index of the target value
 //        console.log("mask: "+mask);
         for (var i=0 ; i < mask.length ; i++) {
-            if (mask[i]===0) {
+            if (mask[i]===1) {
                 if (i<3) {
                     // translation parameter
                     // TODO
@@ -107,18 +107,18 @@ CollapsibleGroupBox {
                     var frame1Name = frame1Combo.currentText;
                     var frame2Name = frame2Combo.currentText;
                     var controllerName = frame1Name+"_to_"+frame2Name;
-                    // TODO: unique mask semantic
-                    sofaScene.pythonInteractor.call("anatomicalFramesControllersInteractor", "addController", controllerName, frame1Name, frame2Name, [0,0,0,1,1,1]);
+                    var mask = [0,0,0,1,1,1];
+                    sofaScene.pythonInteractor.call("anatomicalFramesControllersInteractor", "addController", controllerName, frame1Name, frame2Name, mask);
                     var currentPosition = sofaScene.pythonInteractor.call("anatomicalFramesControllersInteractor", "getCurrentPosition", controllerName)
-                    var mask = [1,1,1,0,0,0];
-
-//                    console.log("mask:",mask);
                     Qt.createQmlObject(frameControllerWidget(controllerName, mask, currentPosition), framesControllerParent, controllerName+"_ControllerWidget");
 
-                    onTargetChanged(controllerName, 0, currentPosition[3]);
-                    onTargetChanged(controllerName, 1, currentPosition[4]);
-                    onTargetChanged(controllerName, 2, currentPosition[5]);
-
+                    var k=0;
+                    for (var i=0; i<mask.length; ++i) {
+                        if (mask[i]===1) {
+                            onTargetChanged(controllerName, k, currentPosition[i]);
+                            k++;
+                        }
+                    }
                     frame1Combo.currentIndex=-1;
                     frame1Combo.editText="";
                     frame2Combo.currentIndex=-1;
