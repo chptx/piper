@@ -51,6 +51,8 @@ def createSceneAndController(rootNode):
     scene.param.GPDensity = 1
     scene.param.GPType = "332"
 
+    scene.param.samplingMethod='global'
+#    scene.param.samplingAdditionalPosition = [[115, 69, 220]]
     scene.param.showRigid=True
     scene.param.showRigidScale=0.05
 
