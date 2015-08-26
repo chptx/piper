@@ -107,17 +107,25 @@ CollapsibleGroupBox {
                     var frame1Name = frame1Combo.currentText;
                     var frame2Name = frame2Combo.currentText;
                     var controllerName = frame1Name+"_to_"+frame2Name;
+                    // TODO: unique mask semantic
                     sofaScene.pythonInteractor.call("anatomicalFramesControllersInteractor", "addController", controllerName, frame1Name, frame2Name, [0,0,0,1,1,1]);
-                    var currentPosition = [0,0,0,0,0,0]; // TODO: compute current position from frame positions
+                    var currentPosition = sofaScene.pythonInteractor.call("anatomicalFramesControllersInteractor", "getCurrentPosition", controllerName)
                     var mask = [1,1,1,0,0,0];
+
 //                    console.log("mask:",mask);
                     Qt.createQmlObject(frameControllerWidget(controllerName, mask, currentPosition), framesControllerParent, controllerName+"_ControllerWidget");
+
+                    onTargetChanged(controllerName, 0, currentPosition[3]);
+                    onTargetChanged(controllerName, 1, currentPosition[4]);
+                    onTargetChanged(controllerName, 2, currentPosition[5]);
+
                     frame1Combo.currentIndex=-1;
                     frame1Combo.editText="";
                     frame2Combo.currentIndex=-1;
                     frame2Combo.editText="";
                 }
                 function updateEnabled() {
+                    // TODO: prevent from adding twice the same controller
                     if (anatomicalFramesListModel.count>0
                             && frame1Combo.currentIndex>=0 && frame2Combo.currentIndex>=0
                             && frame1Combo.currentIndex!==frame2Combo.currentIndex)
