@@ -17,7 +17,7 @@ CollapsibleGroupBox {
         return id;
     }
 
-    function frameControllerWidget(frameName, mask, currentPosition) {
+    function frameControllerWidget(controllerName, mask, currentPosition) {
         var dofLabel = ["x","y","z","rx","ry","rz"];
         var dofLabelColor = ["red","green","blue","red","green","blue"];
         var widget = "";
@@ -26,7 +26,7 @@ CollapsibleGroupBox {
         widget+='import QtQuick.Layouts 1.0\n';
 
         widget+='GroupBox {\n';
-        widget+='    title :"' + frameName + '"\n';
+        widget+='    title :"' + controllerName + '"\n';
         widget+='RowLayout {\n';
         var k = 0; // index of the target value
 //        console.log("mask: "+mask);
@@ -43,14 +43,14 @@ CollapsibleGroupBox {
                     widget+='    text: "'+dofLabel[i]+':"'
                     widget+='}\n';
                     widget+='SpinBox {\n';
-                    widget+='    id: '+frameControllerDofId(frameName,i)+'\n';
+                    widget+='    id: '+frameControllerDofId(controllerName,i)+'\n';
                     widget+='    suffix: "°"\n'
                     widget+='    minimumValue: -180.\n'
                     widget+='    maximumValue: 180.\n'
                     widget+='    stepSize: 5.\n'
                     widget+='    decimals: 1\n'
                     widget+='    value:'+Math.round(currentPosition[i]*180/Math.PI)+'\n'
-                    widget+='    onValueChanged:onTargetChanged("'+frameName+'",'+k+',value*Math.PI/180)\n';
+                    widget+='    onValueChanged:onTargetChanged("'+controllerName+'",'+k+',value*Math.PI/180)\n';
                     widget+='}\n';
                 }
                 k++;
@@ -61,8 +61,8 @@ CollapsibleGroupBox {
         return widget;
     }
 
-    function onTargetChanged(frameName, index, value) {
-        sofaScene.pythonInteractor.call("anatomicalFramesControllersInteractor", "setTarget", frameName, index, value)
+    function onTargetChanged(controllerName, index, value) {
+        sofaScene.pythonInteractor.call("anatomicalFramesControllersInteractor", "setTarget", controllerName, index, value)
     }
 
     ListModel {
