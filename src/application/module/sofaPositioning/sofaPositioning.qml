@@ -70,7 +70,7 @@ Item {
         Rectangle {
             clip: true
             color: "lightgrey"
-            Layout.minimumWidth: 250
+            Layout.minimumWidth: 300
             Layout.fillHeight: true
             ColumnLayout {
                 width: parent.width
