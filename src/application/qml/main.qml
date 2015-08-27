@@ -233,6 +233,7 @@ ApplicationWindow {
             id: checkAction
             checkable: true
             text: qsTr("Check")
+            iconSource: "qrc:///icon/module_check.png"
             tooltip: qsTr("Check the current model")
             onTriggered: {
                 console.log("module check")
@@ -243,6 +244,7 @@ ApplicationWindow {
             id: krigingAction
             checkable: true
             text: qsTr("Kriging")
+            iconSource: "qrc:///icon/module_personalizing_kriging.png"
 			tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
             onTriggered: {
                 console.log("Kriging module")
@@ -253,6 +255,7 @@ ApplicationWindow {
             id: sofaDisplayAction
             checkable: true
             text: qsTr("3D Display")
+            iconSource: "qrc:///icon/module_display.png"
             tooltip: qsTr("3D Display")
             onToggled: {
                 if (checked){
@@ -265,6 +268,7 @@ ApplicationWindow {
             id: sofaSmoothingAction
             checkable: true
             text: qsTr("Sofa Smoothing")
+            iconSource: "qrc:///icon/module_smoothing.png"
             tooltip: qsTr("Sofa Smoothing")
             onToggled: {
                 if (checked)
@@ -274,8 +278,9 @@ ApplicationWindow {
         Action {
             id: sofaPositioningAction
             checkable: true
-            text: qsTr("Sofa Positioning")
-            tooltip: qsTr("Sofa Positioning")
+            text: qsTr("Positioning")
+            tooltip: qsTr("Physics based Positioning")
+            iconSource: "qrc:///icon/module_positioning_physics.png"
             onToggled: {
                 if (checked)
                     moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
@@ -286,6 +291,7 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Scaling Parameter")
             tooltip: qsTr("Scaling Parameter")
+            iconSource: "qrc:///icon/module_parameter.png"
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml")
             }
@@ -334,7 +340,7 @@ ApplicationWindow {
         Rectangle {
             clip: true
             color: "lightgrey"
-            Layout.minimumWidth: 130
+            Layout.minimumWidth: 100
             Layout.fillHeight: true
             ColumnLayout {
                 id: leftPanel
@@ -359,34 +365,82 @@ ApplicationWindow {
                         anchors.fill: parent
                         Button {
                             id: infoButton
-                            Layout.fillWidth: true
                             action: checkAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
                         }
                         Button {
                             id: sofaDisplayButton
-                            Layout.fillWidth: true
                             action: sofaDisplayAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
                         }
 						Button {
 							id: krigingButton
                         	action: krigingAction
-							Layout.fillWidth: true
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
 						}
                         Button {
                             id: sofaSmoothingButton
-                            Layout.fillWidth: true
                             action: sofaSmoothingAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
                         }
 						Button {
 							id: sofaPositioningButton
-                            Layout.fillWidth: true
                             action: sofaPositioningAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
                         }
-					Button {
-							id: scalingparameterButton
-							Layout.fillWidth: true
-                        	action: scalingParameterAction
-					}
+                        Button {
+                            id: scalingparameterButton
+                            action: scalingParameterAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
+                        }
                     }
                 }
                 Button {

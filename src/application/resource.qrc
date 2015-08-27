@@ -16,5 +16,11 @@
         <file>module/sofaPositioning/JointsController.qml</file>
         <file>module/scalingParameter/scalingParameter.qml</file>
         <file>module/sofaPositioning/AnatomicalFramesController.qml</file>
+        <file>icon/module_personalizing_kriging.png</file>
+        <file>icon/module_display.png</file>
+        <file>icon/module_parameter.png</file>
+        <file>icon/module_positioning_physics.png</file>
+        <file>icon/module_check.png</file>
+        <file>icon/module_smoothing.png</file>
     </qresource>
 </RCC>
