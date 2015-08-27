@@ -185,7 +185,6 @@ namespace piper {
 
 			void AssociationLandmarks::fillmetadata( FEModel* femodel, Metadata& metadata) {
 				if (entity_idf.size()>0) {
-					std::string _name;
 					if ((name!="Auto") && (entity_idf.size() == 1)) {
 						if (!GroupNode::isRegisteredIdFormat( *entity_idf.begin())) {
 							stringstream str;
@@ -206,7 +205,7 @@ namespace piper {
 								str << " Group (" << it->m_k() <<"-"<<it->m_id().m_id()<<"-"<<it->m_id().m_idstr() <<") is not defined in model"<<endl;
 								throw std::runtime_error(str.str().c_str());
 							}
-							_name = femodel->get<GroupNode>( GroupNode::getIdfromIdFormat( *it))->getName();
+                            std::string _name = femodel->get<GroupNode>( GroupNode::getIdfromIdFormat( *it))->getName();
 							Landmark newlandmark(_name, m_typelandmark);
 							newlandmark.groupNode.insert(GroupNode::getIdfromIdFormat( *it));
 							metadata.addLandmark(newlandmark);
