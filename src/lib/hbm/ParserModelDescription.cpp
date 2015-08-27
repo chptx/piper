@@ -195,6 +195,7 @@ namespace piper {
 							throw std::runtime_error(str.str().c_str());
 						}
 						Landmark newlandmark(name, m_typelandmark);
+                        newlandmark.groupNode.insert(GroupNode::getIdfromIdFormat( *entity_idf.begin()));
 						metadata.addLandmark(newlandmark);
 					}
 					else {
@@ -210,7 +211,7 @@ namespace piper {
 							newlandmark.groupNode.insert(GroupNode::getIdfromIdFormat( *it));
 							metadata.addLandmark(newlandmark);
 						}
-					}
+                    }
 				}
 			}
 
