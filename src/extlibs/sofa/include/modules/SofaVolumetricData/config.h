@@ -22,26 +22,15 @@
 *                                                                             *
 * Contact information: contact@sofa-framework.org                             *
 ******************************************************************************/
-#ifndef SOFA_SIMULATION_COMMON_XML_INIT_H
-#define SOFA_SIMULATION_COMMON_XML_INIT_H
+#ifndef SOFAVOLUMETRICDATA_CONFIG_H
+#define SOFAVOLUMETRICDATA_CONFIG_H
 
-#include <sofa/simulation/common/common.h>
+#include <sofa/helper/system/config.h>
 
-namespace sofa
-{
+#ifdef SOFA_BUILD_VOLUMETRIC_DATA
+#  define SOFA_VOLUMETRIC_DATA_API SOFA_EXPORT_DYNAMIC_LIBRARY
+#else
+#  define SOFA_VOLUMETRIC_DATA_API SOFA_IMPORT_DYNAMIC_LIBRARY
+#endif
 
-namespace simulation
-{
-
-namespace xml
-{
-
-SOFA_SIMULATION_COMMON_API void initXml();
-
-} // namespace xml
-
-} // namespace simulation
-
-} // namespace sofa
-
-#endif // SOFA_SIMULATION_COMMON_XML_INIT_H
+#endif
