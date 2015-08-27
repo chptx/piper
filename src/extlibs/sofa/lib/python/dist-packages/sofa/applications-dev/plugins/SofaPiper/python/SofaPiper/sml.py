@@ -14,6 +14,7 @@ class Model(SofaPython.sml.Model):
         SofaPython.sml.Model.__init__(self)
         self.name="piper"
         hbmModel = piper.common.Context.instance().model()
+        self.units["length"] = hbmModel.metadata().lengthUnit()
         # create solids from piper entities
         for entityName in hbmModel.metadata().entities().keys():
             entity = hbmModel.metadata().entity(entityName)
@@ -32,8 +33,8 @@ class Model(SofaPython.sml.Model):
             solid.position = [0,0,0,0,0,0,1]
             solid.addMesh(mesh)
             if entity.name() in SofaPiper.catalog.bones:
-                if not len(entity.groupElement2D)>0:
-                    piper.common.logWarning("no 2D element in bone "+entity.name()+" - ignored")
+                if not len(entity.groupElement2D)+len(entity.groupElement3D)>0 :
+                    piper.common.logWarning("no 2D or 3D element in bone "+entity.name()+" - ignored")
                 else:
                     solid.tags.add("bone")
                     rigidInfo = piper.sofa.generateRigid(hbmModel, entity.name(), SofaPython.units.density_from_SI(1000.))
@@ -70,5 +71,47 @@ class Model(SofaPython.sml.Model):
                     dof.index = index
                     joint.dofs.append(dof)
             self.genericJoints[joint.id]=joint
+
+        # create contacts from piper entities contact
+        for entityContact in hbmModel.metadata().contacts().values():
+            print "Contact: ", entityContact.name(), entityContact.typeStr()
+
+            if not ( entityContact.entity1() in self.solids and entityContact.entity2() in self.solids ):
+                    piper.common.logWarning("missing entity in contact " + entityContact.name() + " - ignored")
+                    continue
+            # add a surfaceLink to represent the contact
+            contact = SofaPython.sml.Model.SurfaceLink()
+            contact.id = entityContact.name()
+            contact.name = entityContact.name()
+            if (entityContact.typeStr()=="ATTACHED"):
+                contact.tags.add("attached")
+            elif (entityContact.typeStr()=="SLIDING"):
+                contact.tags.add("sliding")
+            else:
+                piper.common.logWarning("unknown contact type "+ entityContact.typeStr() + " in contact " + entityContact.name() + " - ignored")
+                continue
+            # contact with entity1
+            contact.surfaces[0] = SofaPython.sml.Model.Surface()
+            contact.surfaces[0].solid = self.solids[entityContact.entity1()]
+            contact.surfaces[0].mesh = self.meshes[entityContact.entity1()]
+            groupName = "contact_"+entityContact.name()+"_"+entityContact.entity1()
+            contact.surfaces[0].group = groupName
+            # create a group in the entity mesh to represent the contact surface
+            meshGroup = SofaPython.sml.Model.Mesh.Group()
+            meshGroup.index = piper.sofa.getEntityNodesIndex(entityContact.entity1(), entityContact.group1())
+            contact.surfaces[0].mesh.group[groupName] = meshGroup
+            # contact with entity2
+            contact.surfaces[1] = SofaPython.sml.Model.Surface()
+            contact.surfaces[1].solid = self.solids[entityContact.entity2()]
+            contact.surfaces[1].mesh = self.meshes[entityContact.entity2()]
+            groupName = "contact_"+entityContact.name()+"_"+entityContact.entity2()
+            contact.surfaces[1].group = groupName
+            # create a group in the entity mesh to represent the contact surface
+            meshGroup = SofaPython.sml.Model.Mesh.Group()
+            meshGroup.index = piper.sofa.getEntityNodesIndex(entityContact.entity2(), entityContact.group2())
+            contact.surfaces[1].mesh.group[groupName] = meshGroup
+
+            self.surfaceLinks[contact.id]=contact
+
 
         self.updateTag()

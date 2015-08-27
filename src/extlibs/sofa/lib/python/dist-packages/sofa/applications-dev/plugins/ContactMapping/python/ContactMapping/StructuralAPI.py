@@ -15,6 +15,6 @@ class Contact:
         
         self.mapping = self.node.createObject('DistanceToMeshMultiMapping', template="Vec3,Vec1", name="mapping", input="@"+object1.node.getPathName()+"/. @"+object2.node.getPathName()+"/.", output="@.",  normals2="@"+object2.node.getPathName()+"/NormalsFromPoints.normals", roi1=concat(object1Roi), roi2=concat(object2Roi), printLog=True, restLengths='')
         self.compliance = self.node.createObject('UniformCompliance', name='compliance', compliance=compliance)
-        self.node.createObject('Stabilization')
-        
+        # self.node.createObject('Stabilization') # you do not want to add Stabilization is compliance > 0, this constraint type is handled automatically by the solver depending on the compliance value
+
         object2.node.addChild(self.node)

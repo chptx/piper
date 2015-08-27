@@ -18,13 +18,48 @@ class ProgressivePositionController:
         self.dofs = self.node.createObject('MechanicalObject', template='Vec1', name='dofs')
         self.node.createObject('MaskMapping', dofs=concat(mask))
         self.progressiveTarget = self.node.createObject('ProgressiveTarget', template='Vec1', name="target", current="@dofs.position", target=concat(target))
+        self.progressiveTarget.step = math.radians(1)
+        self.progressiveTarget.tolerance = math.radians(1e-1)
         self.nodeTarget = self.node.createChild( "controller-target" )
         self.nodeTarget.createObject('MechanicalObject', template='Vec1', name='dofs')
         self.mapping = self.nodeTarget.createObject('DifferenceFromTargetMapping', targets="@../target.output")
         self.compliance = self.nodeTarget.createObject('UniformCompliance', name='compliance', compliance=compliance, isCompliance=0)
-        self.type = self.nodeTarget.createObject('Stabilization')
+#        self.type = self.nodeTarget.createObject('Stabilization')
 
     def setTarget( self, target ):
+        self.progressiveTarget.target = concat(target)
+
+class RigidTransformation:
+    """ Add a generic constraint between two Compliant.RigidBody.Offset (or similar)
+    if no target is given, then 0 is set as target
+    """
+
+    def __init__(self, name, frame1, frame2, mask, compliance=0, isCompliance=True, target=None):
+        transformNode = frame1.node.createChild(name)
+        frame2.node.addChild(transformNode)
+        self.dofs = transformNode.createObject('MechanicalObject', template = 'Vec6', name = 'dofs')
+        transformNode.createObject('RigidJointMultiMapping', template = 'Rigid3,Vec6', name = 'mapping',
+                                    input = "@"+frame1.node.getPathName()+" @"+frame2.node.getPathName(),
+                                    output = '@dofs', pairs = "0 0")
+        maskNode = transformNode.createChild("mask")
+        maskDofs = maskNode.createObject('MechanicalObject', template='Vec1', name='dofs')
+        maskNode.createObject('MaskMapping', dofs=concat(mask))
+        targetNode = maskNode.createChild("target")
+        targetNode.createObject('MechanicalObject', template='Vec1', name='dofs')
+
+        if target is None:
+            _target=list()
+            for m in mask:
+                if m==1: _target+=[0]
+        else:
+            _target=target
+        self.progressiveTarget = targetNode.createObject('ProgressiveTarget', template='Vec1', name="target", current="@../dofs.position", target=concat(_target))
+        self.progressiveTarget.step = math.radians(1)
+        self.progressiveTarget.tolerance = math.radians(1e-1)
+        self.mapping = targetNode.createObject('DifferenceFromTargetMapping', targets="@target.output")
+        targetNode.createObject('UniformCompliance', name='compliance', compliance=compliance, isCompliance=isCompliance)
+
+    def setTarget(self, target):
         self.progressiveTarget.target = concat(target)
 
 def addAngular(parentNode, frame1, frame2, axis_angle):

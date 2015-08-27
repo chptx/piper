@@ -2,6 +2,9 @@
 #define VIEWER_H
 
 #include "SofaQtQuickGUI.h"
+#include "Camera.h"
+#include "SelectableSceneParticle.h"
+
 #include <QtQuick/QQuickItem>
 #include <QVector3D>
 #include <QVector4D>
@@ -16,12 +19,25 @@ namespace sofa
 namespace qtquick
 {
 
+class SceneComponent;
 class Scene;
 class Camera;
+class Manipulator;
 
+class PickUsingRasterizationWorker;
+
+/// @class Display a Sofa Scene in a QQuickItem
+/// @note Coordinate prefix meaning:
+/// ws  => world space
+/// vs  => view space
+/// cs  => clip space
+/// ndc => ndc space
+/// ss  => screen space (window space)
 class SOFA_SOFAQTQUICKGUI_API Viewer : public QQuickItem
 {
     Q_OBJECT
+
+    friend class PickUsingRasterizationWorker;
 
 public:
     explicit Viewer(QQuickItem* parent = 0);
@@ -40,6 +56,8 @@ public:
     Q_PROPERTY(bool culling READ culling WRITE setCulling NOTIFY cullingChanged)
     Q_PROPERTY(bool blending READ blending WRITE setBlending NOTIFY blendingChanged)
     Q_PROPERTY(bool antialiasing READ antialiasing WRITE setAntialiasing NOTIFY antialiasingChanged)
+    Q_PROPERTY(bool drawNormals MEMBER myDrawNormals NOTIFY drawNormalsChanged)
+    Q_PROPERTY(float normalsDrawLength MEMBER myNormalsDrawLength NOTIFY normalsDrawLengthChanged)
 
 public:
     Scene* scene() const        {return myScene;}
@@ -66,14 +84,28 @@ public:
     bool antialiasing() const        {return myAntialiasing;}
     void setAntialiasing(bool newAntialiasing);
 
-    Q_INVOKABLE QVector3D mapFromWorld(const QVector3D& wsPoint);
-    Q_INVOKABLE QVector3D mapToWorld(const QVector3D& ssPoint);
+    /// @return depth in screen space
+    Q_INVOKABLE double computeDepth(const QVector3D& wsPosition) const;
 
-    Q_INVOKABLE QVector4D projectOnGeometry(const QPointF& ssPoint);    // .w == 0 => background hit ; .w == 1 => geometry hit
+    Q_INVOKABLE QVector3D mapFromWorld(const QVector3D& wsPoint) const;
+    Q_INVOKABLE QVector3D mapToWorld(const QPointF& ssPoint, double z) const;
+
+    QVector3D intersectRayWithPlane(const QVector3D& rayOrigin, const QVector3D& rayDirection, const QVector3D& planeOrigin, const QVector3D& planeNormal) const;
+
+    Q_INVOKABLE QVector3D projectOnLine(const QPointF& ssPoint, const QVector3D& lineOrigin, const QVector3D& lineDirection) const;
+    Q_INVOKABLE QVector3D projectOnPlane(const QPointF& ssPoint, const QVector3D& planeOrigin, const QVector3D& planeNormal) const;
+    Q_INVOKABLE QVector4D projectOnGeometry(const QPointF& ssPoint) const;    // .w == 0 => background hit ; .w == 1 => geometry hit
+
+    Q_INVOKABLE sofa::qtquick::SelectableSceneParticle*    pickParticle(const QPointF& ssPoint) const;
+    Q_INVOKABLE sofa::qtquick::Selectable*                 pickObject(const QPointF& ssPoint);
 
     Q_INVOKABLE QPair<QVector3D, QVector3D> boundingBox() const;
     Q_INVOKABLE QVector3D boundingBoxMin() const;
     Q_INVOKABLE QVector3D boundingBoxMax() const;
+
+    Q_INVOKABLE void takeViewerScreenshot();
+    Q_INVOKABLE void saveScreenshotInFile();
+
 
 signals:
     void sceneChanged(sofa::qtquick::Scene* newScene);
@@ -85,17 +117,23 @@ signals:
     void cullingChanged(bool newCulling);
     void blendingChanged(bool newBlending);
     void antialiasingChanged(bool newAntialiasing);
+    void drawNormalsChanged(bool newDrawNormals);
+    void normalsDrawLengthChanged(float newNormalsDrawLength);
 
 public slots:
     void paint();
 	void viewAll();
 
 private:
-	QRect glRect();
-	void internalDraw();
+    QRect glRect() const;
+    QRect qtRect() const;
+
+    void internalDraw();
+
+    QPointF mapToNative(const QPointF& ssPoint) const;
 
 private slots:
-	void handleSceneChanged(Scene* scene);
+    void handleSceneChanged(Scene* scene);
 	void handleScenePathChanged();
     void handleBackgroundImageSourceChanged(QUrl newBackgroundImageSource);
     void handleWindowChanged(QQuickWindow* window);
@@ -106,11 +144,13 @@ private:
     QColor                      myBackgroundColor;
     QUrl                        myBackgroundImageSource;
     QImage                      myBackgroundImage;
+    QImage                      myScreenshotImage;
     bool                        myWireframe;
     bool                        myCulling;
     bool                        myBlending;
     bool                        myAntialiasing;
-    QOpenGLFramebufferObject*   myFBO;
+    bool                        myDrawNormals;
+    float                       myNormalsDrawLength;
 
 };
 

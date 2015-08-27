@@ -2,17 +2,27 @@
 #define SCENE_H
 
 #include "SofaQtQuickGUI.h"
+#include "SceneComponent.h"
+#include "SceneData.h"
+#include "Manipulator.h"
+#include "SelectableSceneParticle.h"
 
 #include <sofa/simulation/common/Simulation.h>
 #include <sofa/simulation/common/MutationListener.h>
+#include <sofa/helper/io/ImageBMP.h>
+#ifdef SOFA_HAVE_PNG
+#include <sofa/helper/io/ImagePNG.h>
+#endif
 
 #include <QObject>
+#include <QQmlListProperty>
 #include <QVariant>
 #include <QSet>
 #include <QVector3D>
 #include <QUrl>
 
 class QTimer;
+class QOpenGLShaderProgram;
 
 namespace sofa
 {
@@ -20,52 +30,16 @@ namespace sofa
 namespace qtquick
 {
 
-class Scene;
+class Viewer;
+class PickUsingRasterizationWorker;
 
-class SOFA_SOFAQTQUICKGUI_API SceneComponent : public QObject
-{
-    Q_OBJECT
-
-public:
-    SceneComponent(const Scene* scene, const sofa::core::objectmodel::Base* base);
-
-    sofa::core::objectmodel::Base* base();
-    const sofa::core::objectmodel::Base* base() const;
-
-    const Scene* scene() const;
-
-private:
-    const Scene*                                    myScene;
-    mutable const sofa::core::objectmodel::Base*    myBase;
-
-};
-
-class SOFA_SOFAQTQUICKGUI_API SceneData : public QObject
-{
-    Q_OBJECT
-
-public:
-    SceneData(const SceneComponent* sceneComponent, const sofa::core::objectmodel::BaseData* data);
-    SceneData(const Scene* scene, const sofa::core::objectmodel::Base* base, const sofa::core::objectmodel::BaseData* data);
-
-    Q_INVOKABLE QVariantMap object() const;
-    Q_INVOKABLE bool setValue(const QVariant& value);
-    Q_INVOKABLE bool setLink(const QString& path);
-
-    sofa::core::objectmodel::BaseData* data();
-    const sofa::core::objectmodel::BaseData* data() const;
-
-private:
-    const Scene*                                        myScene;
-    mutable const sofa::core::objectmodel::Base*        myBase;
-    mutable const sofa::core::objectmodel::BaseData*    myData;
-
-};
-
+/// \class QtQuick wrapper for a Sofa scene, allowing us to simulate, modify and draw (basic function) a Sofa scene
 class Scene : public QObject, private sofa::simulation::MutationListener
 {
     Q_OBJECT
 
+    friend class Viewer;
+    friend class PickUsingRasterizationWorker;
     friend class SceneComponent;
     friend class SceneData;
 
@@ -74,17 +48,20 @@ public:
 	~Scene();
 
 public:
-    Q_PROPERTY(Status status READ status WRITE setStatus NOTIFY statusChanged)
+    Q_PROPERTY(sofa::qtquick::Scene::Status status READ status WRITE setStatus NOTIFY statusChanged)
     Q_PROPERTY(QString header READ header WRITE setHeader NOTIFY headerChanged)
     Q_PROPERTY(QUrl source READ source WRITE setSource NOTIFY sourceChanged)
     Q_PROPERTY(QUrl sourceQML READ sourceQML WRITE setSourceQML NOTIFY sourceQMLChanged)
+    Q_PROPERTY(QUrl screenshotFilename READ screenshotFilename WRITE setScreenshotFilename NOTIFY screenshotFilenameChanged)
     Q_PROPERTY(double dt READ dt WRITE setDt NOTIFY dtChanged)
-	Q_PROPERTY(bool play READ playing WRITE setPlay NOTIFY playChanged)
-	Q_PROPERTY(bool asynchronous MEMBER myAsynchronous NOTIFY asynchronousChanged)
-    Q_PROPERTY(bool visualDirty READ visualDirty NOTIFY visualDirtyChanged)
+    Q_PROPERTY(bool play READ playing WRITE setPlay NOTIFY playChanged)
+    Q_PROPERTY(bool asynchronous READ asynchronous WRITE setAsynchronous NOTIFY asynchronousChanged)
+    Q_PROPERTY(QQmlListProperty<sofa::qtquick::SceneComponent> selectedComponents READ selectedComponents DESIGNABLE false FINAL)
+    Q_PROPERTY(QQmlListProperty<sofa::qtquick::Manipulator> selectedManipulators READ selectedManipulators DESIGNABLE false FINAL)
+    Q_PROPERTY(QQmlListProperty<sofa::qtquick::Manipulator> manipulators READ manipulators DESIGNABLE false FINAL)
 
-	Q_ENUMS(Status)
-	enum Status {
+    Q_ENUMS(Status)
+    enum Status {
 		Null,
 		Ready,
 		Loading,
@@ -92,47 +69,64 @@ public:
 	};
 
 public:
-	Status status()	const							{return myStatus;}
-	void setStatus(Status newStatus);
+    sofa::qtquick::Scene::Status status()	const			{return myStatus;}
+    void setStatus(sofa::qtquick::Scene::Status newStatus);
 
-    bool isLoading() const							{return Status::Loading == myStatus;}
-    bool isReady() const							{return Status::Ready == myStatus;}
+    bool isPreLoaded() const                                {return myIsInit;}
+    bool isLoading() const							        {return Status::Loading == myStatus;}
+    bool isReady() const							        {return Status::Ready == myStatus;}
 
-    const QString& header() const					{return myHeader;}
+    const QString& header() const					        {return myHeader;}
     void setHeader(const QString& newHeader);
 
-	const QUrl& source() const						{return mySource;}
+    const QUrl& source() const						        {return mySource;}
 	void setSource(const QUrl& newSource);
 
-	const QUrl& sourceQML() const					{return mySourceQML;}
+    const QUrl& sourceQML() const					        {return mySourceQML;}
 	void setSourceQML(const QUrl& newSourceQML);
 
-	double dt() const								{return myDt;}
+    const QUrl& screenshotFilename() const			        {return myScreenshotFilename;}
+    void setScreenshotFilename(const QUrl& newScreenshotFilename);
+
+    double dt() const								        {return myDt;}
 	void setDt(double newDt);
 	
-	bool playing() const							{return myPlay;}
+    bool playing() const							        {return myPlay;}
 	void setPlay(bool newPlay);
 
-    bool visualDirty() const						{return myVisualDirty;}
-    void setVisualDirty(bool newVisualDirty);
+    bool asynchronous() const                               {return myAsynchronous;}
+    void setAsynchronous(bool newPlay);
+
+    bool drawnNormals() const                               {return myDrawNormals;}
+    void setDrawNormals(bool newDrawNormals)                {myDrawNormals = newDrawNormals;}
+
+    float normalsDrawLength() const                         {return myNormalsDrawLength;}
+    void setNormalsDrawLength(float newNormalDrawLength)    {myNormalsDrawLength = newNormalDrawLength;}
+
+    QQmlListProperty<sofa::qtquick::Manipulator>    manipulators();
+    QQmlListProperty<sofa::qtquick::Manipulator>    selectedManipulators();
+    QQmlListProperty<sofa::qtquick::SceneComponent> selectedComponents();
 
 signals:
-	void loaded();
-    void aboutToUnload();
-	void statusChanged(Status newStatus);
+    void preloaded();                                   /// this signal is emitted after basic init has been done, call initGraphics() with a valid opengl context bound to effectively load the scene
+    void loaded();                                      /// scene has been loaded and is ready
+    void aboutToUnload();                               /// scene is being to be unloaded
+    void statusChanged(Status newStatus);
     void headerChanged(const QString& newHeader);
 	void sourceChanged(const QUrl& newSource);
 	void sourceQMLChanged(const QUrl& newSourceQML);
+    void screenshotFilenameChanged(const QUrl& newScreenshotFilename);
 	void dtChanged(double newDt);
 	void playChanged(bool newPlay);
-	void asynchronousChanged(bool newAsynchronous);
-    void visualDirtyChanged(bool newVisualDirty);
+    void asynchronousChanged(bool newAsynchronous);
+    void selectedComponentsChanged();
 
 public:
     Q_INVOKABLE double radius() const;
     Q_INVOKABLE void computeBoundingBox(QVector3D& min, QVector3D& max) const;
     Q_INVOKABLE QString dumpGraph() const;
     Q_INVOKABLE void reinitComponent(const QString& path);
+    Q_INVOKABLE bool areSameComponent(SceneComponent* sceneComponentA, SceneComponent* sceneComponentB);
     Q_INVOKABLE void sendGUIEvent(const QString& controlID, const QString& valueName, const QString& value);
 
 public:
@@ -154,9 +148,11 @@ protected:
 public slots:
     void initGraphics();        // need an opengl context made current
 	void reload();
+    void animate(bool play);
 	void step();
 	void reset();
-	void draw();
+    void takeScreenshot();
+    void saveScreenshotInFile();
 
 	void onKeyPressed(char key);
 	void onKeyReleased(char key);
@@ -174,6 +170,20 @@ public:
 	sofa::simulation::Simulation* sofaSimulation() const {return mySofaSimulation;}
 
 protected:
+    /// \brief      Low-level drawing function
+    /// \attention  Require an opengl context bound to a surface, viewport / projection / modelview must have been set
+    /// \note       The best way to display a 'Scene' is to use a 'Viewer' instead of directly call this function
+    void draw(const Viewer& viewer) const;
+
+    SelectableSceneParticle*  pickParticle(const QVector3D& origin, const QVector3D& direction, double distanceToRay, double distanceToRayGrowth) const;
+
+    /// \brief      Low-level function for color index picking
+    /// \attention  Require an opengl context bound to a surface, viewport / projection / modelview must have been set
+    /// \note       The best way to pick an object is to use a Viewer instead of directly call this function
+    /// \return     True if an object has been picked, false if we hit the background or a non-selectable object
+    Selectable* pickObject(const Viewer& viewer, const QPointF& nativePoint);
+
+protected:
     void addChild(sofa::simulation::Node* parent, sofa::simulation::Node* child);
     void removeChild(sofa::simulation::Node* parent, sofa::simulation::Node* child);
     void addObject(sofa::simulation::Node* parent, sofa::core::objectmodel::BaseObject* object);
@@ -184,16 +194,32 @@ private:
     QString                                     myHeader;
     QUrl                                        mySource;
     QUrl                                        mySourceQML;
+    QUrl                                        myScreenshotFilename;
     QString                                     myPathQML;
     bool                                        myIsInit;
-    bool                                        myVisualDirty;
+    mutable bool                                myVisualDirty;
+    bool                                        myDrawNormals;
+    float                                       myNormalsDrawLength;
     double                                      myDt;
     bool                                        myPlay;
     bool                                        myAsynchronous;
 
     sofa::simulation::Simulation*               mySofaSimulation;
     QTimer*                                     myStepTimer;
-    QSet<const sofa::core::objectmodel::Base*>  myBases;
+    QSet<const sofa::core::objectmodel::Base*>  myBases;                        /// \todo For each base, reference a unique SceneComponent and use it in QML as a wrapper
+
+    QList<Manipulator*>                         myManipulators;
+    QList<Manipulator*>                         mySelectedManipulators;         /// \todo Currently we can select only one manipulator, change that
+    QList<SceneComponent*>                      mySelectedComponents;               /// \todo Currently we can select only one model, change that
+
+    QOpenGLShaderProgram*                       myHighlightShaderProgram;
+    QOpenGLShaderProgram*                       myPickingShaderProgram;
+
+    #ifdef SOFA_HAVE_PNG
+        sofa::helper::io::ImagePNG screenshot;
+    #else
+        sofa::helper::io::ImageBMP screenshot;
+    #endif
 };
 
 }
