@@ -130,6 +130,10 @@ def createScene(rootNode):
     for name,rigid in scene.rigids.items():
         frameUIName = "B_"+name
         anatomicalFrames[frameUIName] = rigid
+    # add a world reference frame in [0,0,0,0,0,0,1]
+    anatomicalFrames["W_Origin"] = Compliant.StructuralAPI.RigidBody(scene.node, "Origin")
+    anatomicalFrames["W_Origin"].setManually([0,0,0,0,0,0,1])
+    anatomicalFrames["W_Origin"].setFixed()
 
     return rootNode
 
