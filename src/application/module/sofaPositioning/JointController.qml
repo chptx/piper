@@ -10,7 +10,7 @@ CollapsibleGroupBox {
     implicitWidth: 0
     Layout.fillWidth: true
     
-    title: "Joints controller"
+    title: "Joint controller"
     
     function jointControllerDofId(jointName,i) {
         var id = "joint"+jointName+String(i)+"Input";
@@ -19,8 +19,8 @@ CollapsibleGroupBox {
     }
     
     function jointControllerWidget(jointName, mask, currentPosition) {
-        var jointsDofLabel = ["x","y","z","rx","ry","rz"];
-        var jointsDofLabelColor = ["red","green","blue","red","green","blue"];
+        var jointDofLabel = ["x","y","z","rx","ry","rz"];
+        var jointDofLabelColor = ["red","green","blue","red","green","blue"];
         var widget = "";
         widget+='import QtQuick 2.0\n';
         widget+='import QtQuick.Controls 1.2\n';
@@ -38,8 +38,8 @@ CollapsibleGroupBox {
                 else {
                     // rotation parameter
                     widget+='Label {\n'
-                    widget+='    color: "'+jointsDofLabelColor[i]+'"\n'
-                    widget+='    text: "'+jointsDofLabel[i]+':"'
+                    widget+='    color: "'+jointDofLabelColor[i]+'"\n'
+                    widget+='    text: "'+jointDofLabel[i]+':"'
                     widget+='}\n';
                     widget+='SpinBox {\n';
                     widget+='    id: '+jointControllerDofId(jointName,i)+'\n';
@@ -61,7 +61,7 @@ CollapsibleGroupBox {
     }
     
     function onJointControllerTargetChanged(jointName, index, value) {
-        sofaScene.pythonInteractor.call("jointControllersInteractor", "setJointTarget", jointName, index, value)
+        sofaScene.pythonInteractor.call("jointControllerInteractor", "setJointTarget", jointName, index, value)
     }
     
     Connections {
@@ -69,7 +69,7 @@ CollapsibleGroupBox {
         onStatusChanged: {
             if (sofaScene.status === Scene.Ready && !sofaPositioning.scenePreparation) {
                 jointsListModel.clear();
-                var jointNames = sofaScene.pythonInteractor.call("jointControllersInteractor", "getJointIds");
+                var jointNames = sofaScene.pythonInteractor.call("jointControllerInteractor", "getJointIds");
                 for (var i=0; i < jointNames.length; i++) {
                     jointsListModel.append({text: jointNames[i]})
                 }
@@ -80,11 +80,14 @@ CollapsibleGroupBox {
 
     ColumnLayout {
         width: parent.width
+        ColumnLayout {
+            Layout.fillWidth: true
+            id: jointsControllerParent
+        }
         RowLayout {
             ComboBox {
                 id: jointsCombo
                 Layout.fillWidth: true
-//                editable: true
                 model: ListModel {
                     id: jointsListModel
                 }
@@ -96,10 +99,10 @@ CollapsibleGroupBox {
                 enabled: false
                 onClicked: {
                     var jointName = jointsCombo.currentText;
-                    var controllerCreated = sofaScene.pythonInteractor.call("jointControllersInteractor", "addJointController", jointName);
+                    var controllerCreated = sofaScene.pythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
                     if (controllerCreated) {
-                        var mask = sofaScene.pythonInteractor.call("jointControllersInteractor", "getJointMask", jointName);
-                        var currentPosition = sofaScene.pythonInteractor.call("jointControllersInteractor", "getJointCurrentPosition", jointName);
+                        var mask = sofaScene.pythonInteractor.call("jointControllerInteractor", "getJointMask", jointName);
+                        var currentPosition = sofaScene.pythonInteractor.call("jointControllerInteractor", "getJointCurrentPosition", jointName);
                         Qt.createQmlObject(jointControllerWidget(jointName, mask, currentPosition), jointsControllerParent, jointName+"_ControllerWidget");
                         jointsListModel.remove(jointsCombo.currentIndex);
                         jointsCombo.currentIndex=-1;
@@ -117,10 +120,6 @@ CollapsibleGroupBox {
                 target: jointsCombo
                 onCurrentIndexChanged : addControllerButton.updateEnabled()
             }
-        }
-        ColumnLayout {
-            Layout.fillWidth: true
-            id: jointsControllerParent
         }
     }
 }

@@ -195,12 +195,12 @@ Item {
                         }
                     }
                 }
-                JointsController {
-                    id: jointsController
+                JointController {
+                    id: jointController
                     width: parent.width
                 }
-                AnatomicalFramesController {
-                    id: anatomicalFramesController
+                FrameController {
+                    id: frameController
                     width: parent.width
                 }
                 CollapsibleGroupBox {
@@ -239,6 +239,13 @@ Item {
                                     checked: false
                                     onClicked: {
                                         sofaScene.pythonInteractor.call("displayInteractor", "setShowAnatomicalFrames", checked)
+                                    }
+                                }
+                                CheckBox {
+                                    text: "World frames"
+                                    checked: false
+                                    onClicked: {
+                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowWorldFrames", checked)
                                     }
                                 }
                             }

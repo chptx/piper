@@ -23,10 +23,10 @@ Anatomy.Tools.getFirstVertex = SofaPiper.tools.getFirstVertex
 SofaPython.mass.RigidMassInfo.setFromMesh = SofaPiper.tools.RigidMassInfo_setFromMesh
 Compliant.StructuralAPI.GenericRigidJoint.PositionController = Anatomy.Constraint.ProgressivePositionController
 
-jointsController = dict()
-anatomicalFramesControllers = dict()
+jointControllers = dict()
+frameControllers = dict()
 landmarks = dict() # landmarkName -> position as a numpy vector (1D array)
-anatomicalFrames = dict() # frameName -> Compliant.Frame.Frame
+controllableFrames = dict() # frameName -> Compliant.Frame.Frame or Compliant.StructuralAPI.RigidBody
 
 def createScene(rootNode):
     piper.common.logInfo("Positioning")
@@ -61,8 +61,8 @@ def createScene(rootNode):
     scene.createScene()
 
     rootNode.createObject('PythonScriptController', name="fixedBonesInteractor", filename=__file__, classname="FixedBonesQmlInteractor")
-    rootNode.createObject('PythonScriptController', name="jointControllersInteractor", filename=__file__, classname="JointControllersQmlInteractor")
-    rootNode.createObject('PythonScriptController', name="anatomicalFramesControllersInteractor", filename=__file__, classname="AnatomicalFramesControllersQmlInteractor")
+    rootNode.createObject('PythonScriptController', name="jointControllerInteractor", filename=__file__, classname="JointControllersQmlInteractor")
+    rootNode.createObject('PythonScriptController', name="frameControllerInteractor", filename=__file__, classname="frameControllersQmlInteractor")
     rootNode.createObject('PythonScriptController', name="displayInteractor", filename=__file__, classname="DisplayQmlInteractor")
     rootNode.createObject('RequiredPlugin', name='Anatomy')
 
@@ -124,18 +124,19 @@ def createScene(rootNode):
                 continue
             rigid = scene.rigids[SofaPiper.catalog.landmarkToEntity[Anatomy.boneFrameISB.frameLandmarks(frame)[0]]]
             frameUIName = "A_"+frame
-            anatomicalFrames[frameUIName] = rigid.addAbsoluteOffset(frame, framePosition)
-            anatomicalFrames[frameUIName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
+            controllableFrames[frameUIName] = rigid.addAbsoluteOffset(frame, framePosition)
+            controllableFrames[frameUIName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
             piper.common.logInfo("Anatomical frame added: {0}".format(frame))
 
-    # add bones inertia frame as anatomicalFrames
+    # add bones inertia frame as controllableFrames
     for name,rigid in scene.rigids.items():
         frameUIName = "B_"+name
-        anatomicalFrames[frameUIName] = rigid
+        controllableFrames[frameUIName] = rigid
     # add a world reference frame in [0,0,0,0,0,0,1]
-    anatomicalFrames["W_Origin"] = Compliant.StructuralAPI.RigidBody(scene.node, "Origin")
-    anatomicalFrames["W_Origin"].setManually([0,0,0,0,0,0,1])
-    anatomicalFrames["W_Origin"].setFixed()
+    controllableFrames["W_Origin"] = Compliant.StructuralAPI.RigidBody(scene.node, "Origin")
+    controllableFrames["W_Origin"].setManually([0,0,0,0,0,0,1])
+    controllableFrames["W_Origin"].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
+    controllableFrames["W_Origin"].setFixed()
 
     return rootNode
 
@@ -172,52 +173,52 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def addJointController(self, jointName):
         global scene
-        global jointsController
-        if jointName in jointsController:
+        global jointControllers
+        if jointName in jointControllers:
             print "Joints {0} already controlled".format(jointName)
             return False
-        jointsController[jointName]=scene.joints[jointName].addGenericPositionController()
+        jointControllers[jointName]=scene.joints[jointName].addGenericPositionController()
         return True
 
     def setJointTarget(self, jointName, index, value):
-        global jointsController
-        targetOrig=jointsController[jointName].progressiveTarget.target
+        global jointControllers
+        targetOrig=jointControllers[jointName].progressiveTarget.target
         target=list()
         for t in targetOrig:
             target+=t
         target[index]=value
-        jointsController[jointName].setTarget(target)
+        jointControllers[jointName].setTarget(target)
 
-class AnatomicalFramesControllersQmlInteractor(Sofa.PythonScriptController) :
+class frameControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def getFrameNames(self):
-        global anatomicalFrames
-        return sorted(anatomicalFrames.keys())
+        global controllableFrames
+        return sorted(controllableFrames.keys())
 
     def addController(self, name, frame1, frame2, mask):
-        global anatomicalFrames
-        global anatomicalFramesControllers
-        anatomicalFramesControllers[name] = Anatomy.Constraint.RigidTransformation(name, anatomicalFrames[frame1], anatomicalFrames[frame2], mask, compliance=1e-6, isCompliance=False)
-        print "AnatomicalFramesControllersQmlInteractor - mask", mask
+        global controllableFrames
+        global frameControllers
+        frameControllers[name] = Anatomy.Constraint.RigidTransformation(name, controllableFrames[frame1], controllableFrames[frame2], mask, compliance=1e-6, isCompliance=False)
+        print "frameControllersQmlInteractor - mask", mask
         if int(mask[0])==1:
-            anatomicalFramesControllers[name].progressiveTarget.step = 1
-            anatomicalFramesControllers[name].progressiveTarget.tolerance = 1e-1
+            frameControllers[name].progressiveTarget.step = 1
+            frameControllers[name].progressiveTarget.tolerance = 1e-1
         else:
-            anatomicalFramesControllers[name].progressiveTarget.step = math.radians(1)
-            anatomicalFramesControllers[name].progressiveTarget.tolerance = math.radians(1e-1)
+            frameControllers[name].progressiveTarget.step = math.radians(1)
+            frameControllers[name].progressiveTarget.tolerance = math.radians(1e-1)
 
     def getCurrentPosition(self, name):
-        global anatomicalFramesControllers
-        return anatomicalFramesControllers[name].dofs.position[0]
+        global frameControllers
+        return frameControllers[name].dofs.position[0]
 
     def setTarget(self, name, index, value):
-        global anatomicalFramesControllers
-        targetOrig=anatomicalFramesControllers[name].progressiveTarget.target
+        global frameControllers
+        targetOrig=frameControllers[name].progressiveTarget.target
         target=list()
         for t in targetOrig:
             target+=t
         target[int(index)]=value
-        anatomicalFramesControllers[name].setTarget(target)
+        frameControllers[name].setTarget(target)
 
 class DisplayQmlInteractor(Sofa.PythonScriptController) :
 
@@ -226,10 +227,16 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
         for bone in scene.rigids.values():
             bone.dofs.showObject = show
 
-    def setShowAnatomicalFrames(self, show):
-        global anatomicalFrames
-        for name,frame in anatomicalFrames.items():
+    def setShowcontrollableFrames(self, show):
+        global controllableFrames
+        for name,frame in controllableFrames.items():
             if "A_" in name:
+                frame.dofs.showObject = show
+
+    def setShowWorldFrames(self, show):
+        global controllableFrames
+        for name,frame in controllableFrames.items():
+            if "W_" in name:
                 frame.dofs.showObject = show
 
     def setShowJointsOffset(self, show):
