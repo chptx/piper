@@ -79,27 +79,27 @@ TEST(HumanBodyModel_test, new_model_parse) {
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_2"));
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_3_generalized_spring"));
 	Eigen::Quaternion<double> q = hbm.fem().getFrameOrientation( hbm.metadata().joint("Joint_3_generalized_spring").getEntity1FrameId());
-	EXPECT_EQ(1.0, q.w());
-	EXPECT_EQ(0.0, q.x());
-	EXPECT_EQ(0.0, q.y());
-	EXPECT_EQ(0.0, q.z());
+    EXPECT_FLOAT_EQ(1.0, q.w());
+    EXPECT_FLOAT_EQ(0.0, q.x());
+    EXPECT_FLOAT_EQ(0.0, q.y());
+    EXPECT_FLOAT_EQ(0.0, q.z());
 	//contact
 	EXPECT_EQ(2, hbm.metadata().contacts().size());
 	EXPECT_TRUE( hbm.metadata().hasContact("contact_1"));
-	EXPECT_TRUE( hbm.metadata().contact("contact_1").type() == EntityContact::Type::SLIDING);
-	EXPECT_TRUE( hbm.metadata().contact("contact_1").entity1() == "Entity_1");
-	EXPECT_TRUE( hbm.metadata().contact("contact_1").entity2() == "Entity_2");
-	EXPECT_TRUE( hbm.metadata().contact("contact_1").group1() == 10);
-	EXPECT_TRUE( hbm.metadata().contact("contact_1").group2() == 13);
+    EXPECT_EQ(EntityContact::Type::SLIDING, hbm.metadata().contact("contact_1").type());
+    EXPECT_EQ("Entity_1", hbm.metadata().contact("contact_1").entity1());
+    EXPECT_EQ("Entity_2", hbm.metadata().contact("contact_1").entity2());
+    EXPECT_EQ(6, hbm.metadata().contact("contact_1").group1());
+    EXPECT_EQ(14, hbm.metadata().contact("contact_1").group2());
 	EXPECT_TRUE( hbm.metadata().contact("contact_1").keepThickness());
 	EXPECT_TRUE( hbm.metadata().hasContact("contact_2"));
-	EXPECT_TRUE( hbm.metadata().contact("contact_2").type() == EntityContact::Type::SLIDING);
-	EXPECT_TRUE( hbm.metadata().contact("contact_2").entity1() == "Entity_1");
-	EXPECT_TRUE( hbm.metadata().contact("contact_2").entity2() == "Entity_4_Auto");
-	EXPECT_TRUE( hbm.metadata().contact("contact_2").group1() == 10);
-	EXPECT_TRUE( hbm.metadata().contact("contact_2").group2() == 11);
+    EXPECT_EQ(EntityContact::Type::SLIDING, hbm.metadata().contact("contact_2").type());
+    EXPECT_EQ("Entity_1", hbm.metadata().contact("contact_2").entity1());
+    EXPECT_EQ("Entity_4_Auto", hbm.metadata().contact("contact_2").entity2());
+    EXPECT_EQ(6, hbm.metadata().contact("contact_2").group1());
+    EXPECT_EQ(7, hbm.metadata().contact("contact_2").group2());
 	EXPECT_FALSE( hbm.metadata().contact("contact_2").keepThickness());
-	EXPECT_TRUE( hbm.metadata().contact("contact_2").thickness() == 0.5);
+    EXPECT_FLOAT_EQ(0.5, hbm.metadata().contact("contact_2").thickness());
 
 }
 
