@@ -208,8 +208,8 @@ class frameControllersQmlInteractor(Sofa.PythonScriptController) :
             frameControllers[name].progressiveTarget.step = 1
             frameControllers[name].progressiveTarget.tolerance = 1e-1
         else:
-            frameControllers[name].progressiveTarget.step = math.radians(1)
-            frameControllers[name].progressiveTarget.tolerance = math.radians(1e-1)
+            frameControllers[name].progressiveTarget.step = math.radians(2)
+            frameControllers[name].progressiveTarget.tolerance = math.radians(0.5)
 
     def getCurrentPosition(self, name):
         global frameControllers
