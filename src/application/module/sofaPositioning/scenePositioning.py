@@ -215,8 +215,9 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
 
     def setShowAnatomicalFrames(self, show):
         global anatomicalFrames
-        for frame in anatomicalFrames.values():
-            frame.dofs.showObject = show
+        for name,frame in anatomicalFrames.items():
+            if "A_" in name:
+                frame.dofs.showObject = show
 
     def setShowJointsOffset(self, show):
         global scene
