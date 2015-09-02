@@ -204,7 +204,6 @@ class frameControllersQmlInteractor(Sofa.PythonScriptController) :
         global controllableFrames
         global frameControllers
         frameControllers[name] = Anatomy.Constraint.RigidTransformation(name, controllableFrames[frame1], controllableFrames[frame2], mask, compliance=1e-6, isCompliance=False)
-        print "frameControllersQmlInteractor - mask", mask
         if int(mask[0])==1:
             frameControllers[name].progressiveTarget.step = 1
             frameControllers[name].progressiveTarget.tolerance = 1e-1
