@@ -61,7 +61,7 @@ CollapsibleGroupBox {
                     widget+='    minimumValue: -180.\n'
                     widget+='    maximumValue:  180.\n'
                     widget+='    stepSize: 5.\n'
-                    widget+='    decimals: 1\n'
+                    widget+='    decimals: 0\n'
                     widget+='    value:'+Math.round(currentPosition[i]*180/Math.PI)+'\n'
                     widget+='    onValueChanged:onTargetChanged("'+controllerName+'",'+k+',value*Math.PI/180)\n';
                     widget+='}\n';
