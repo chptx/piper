@@ -227,7 +227,7 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
         for bone in scene.rigids.values():
             bone.dofs.showObject = show
 
-    def setShowcontrollableFrames(self, show):
+    def setShowAnatomicalFrames(self, show):
         global controllableFrames
         for name,frame in controllableFrames.items():
             if "A_" in name:
