@@ -231,7 +231,7 @@ Item {
                         }
                         GroupBox {
                             Layout.fillWidth: true
-                            title: "Anatomy"
+                            title: "Model"
                             GridLayout {
                                 columns: 2
                                 CheckBox {
@@ -239,6 +239,13 @@ Item {
                                     checked: false
                                     onClicked: {
                                         sofaScene.pythonInteractor.call("displayInteractor", "setShowAnatomicalFrames", checked)
+                                    }
+                                }
+                                CheckBox {
+                                    text: "Joint frames"
+                                    checked: false
+                                    onClicked: {
+                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowJointsOffset", checked)
                                     }
                                 }
                                 CheckBox {
@@ -263,14 +270,7 @@ Item {
                                     }
                                 }
                                 CheckBox {
-                                    text: "Joint frames"
-                                    checked: false
-                                    onClicked: {
-                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowJointsOffset", checked)
-                                    }
-                                }
-                                CheckBox {
-                                    text: "Soft tissue frames"
+                                    text: "Soft tissue affines"
                                     checked: false
                                     onClicked: {
                                         sofaScene.setDataValue("@/piper/dofAffine/dofs.showObject", checked);
