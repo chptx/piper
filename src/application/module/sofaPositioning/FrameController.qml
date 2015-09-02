@@ -151,10 +151,6 @@ CollapsibleGroupBox {
                                 k++;
                             }
                         }
-                        frame1Combo.currentIndex=-1;
-                        frame1Combo.editText="";
-                        frame2Combo.currentIndex=-1;
-                        frame2Combo.editText="";
                     }
                     function updateEnabled() {
                         // TODO: prevent from adding twice the same controller
