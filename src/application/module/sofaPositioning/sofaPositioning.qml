@@ -38,6 +38,9 @@ Item {
                     sofaScene.source = "file:scenePositioning.py";
                 }
                 else {
+                    // back to the default value
+                    sofaScene.asynchronous = true;
+                    sofaPositioning.scenePreparation = true;
                     var boneIds = sofaScene.pythonInteractor.call("fixedBonesInteractor", "getBoneIds");
                     fixedBonesListModel.clear();
                     for (var i=0; i<boneIds.length; i++)
