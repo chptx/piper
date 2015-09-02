@@ -117,6 +117,9 @@ def createScene(rootNode):
             piper.common.logWarning("Missing landmarks {0} - Anatomical frame ignored: {1}".format(str(missingLandmarks),frame))
         else:
             # to which bone belongs this landmark ? # TODO more checks...
+            if not Anatomy.boneFrameISB.frameLandmarks(frame)[0] in SofaPiper.catalog.landmarkToEntity:
+                print "ERROR: missing landmark in landmarkToEntity", Anatomy.boneFrameISB.frameLandmarks(frame)[0]
+                continue
             rigid = scene.rigids[SofaPiper.catalog.landmarkToEntity[Anatomy.boneFrameISB.frameLandmarks(frame)[0]]]
             anatomicalFrames[frame] = rigid.addAbsoluteOffset(frame, framePosition)
             anatomicalFrames[frame].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
