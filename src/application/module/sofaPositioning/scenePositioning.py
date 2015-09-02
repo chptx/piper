@@ -121,9 +121,15 @@ def createScene(rootNode):
                 print "ERROR: missing landmark in landmarkToEntity", Anatomy.boneFrameISB.frameLandmarks(frame)[0]
                 continue
             rigid = scene.rigids[SofaPiper.catalog.landmarkToEntity[Anatomy.boneFrameISB.frameLandmarks(frame)[0]]]
-            anatomicalFrames[frame] = rigid.addAbsoluteOffset(frame, framePosition)
-            anatomicalFrames[frame].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
+            frameUIName = "A_"+frame
+            anatomicalFrames[frameUIName] = rigid.addAbsoluteOffset(frame, framePosition)
+            anatomicalFrames[frameUIName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
             piper.common.logInfo("Anatomical frame added: {0}".format(frame))
+
+    # add bones inertia frame as anatomicalFrames
+    for name,rigid in scene.rigids.items():
+        frameUIName = "B_"+name
+        anatomicalFrames[frameUIName] = rigid
 
     return rootNode
 
