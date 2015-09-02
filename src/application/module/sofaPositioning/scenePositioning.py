@@ -191,7 +191,14 @@ class AnatomicalFramesControllersQmlInteractor(Sofa.PythonScriptController) :
     def addController(self, name, frame1, frame2, mask):
         global anatomicalFrames
         global anatomicalFramesControllers
-        anatomicalFramesControllers[name] = Anatomy.Constraint.RigidTransformation(name, anatomicalFrames[frame1], anatomicalFrames[frame2], mask, isCompliance=False)
+        anatomicalFramesControllers[name] = Anatomy.Constraint.RigidTransformation(name, anatomicalFrames[frame1], anatomicalFrames[frame2], mask, compliance=1e-6, isCompliance=False)
+        print "AnatomicalFramesControllersQmlInteractor - mask", mask
+        if int(mask[0])==1:
+            anatomicalFramesControllers[name].progressiveTarget.step = 1
+            anatomicalFramesControllers[name].progressiveTarget.tolerance = 1e-1
+        else:
+            anatomicalFramesControllers[name].progressiveTarget.step = math.radians(1)
+            anatomicalFramesControllers[name].progressiveTarget.tolerance = math.radians(1e-1)
 
     def getCurrentPosition(self, name):
         global anatomicalFramesControllers
