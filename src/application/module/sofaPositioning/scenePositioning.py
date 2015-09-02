@@ -31,6 +31,11 @@ controllableFrames = dict() # frameName -> Compliant.Frame.Frame or Compliant.St
 def createScene(rootNode):
     piper.common.logInfo("Positioning")
 
+    jointControllers.clear()
+    frameControllers.clear()
+    landmarks.clear()
+    controllableFrames.clear()
+
     tmpDir = os.path.join(tempfile.gettempdir(),"piper")
     if not os.path.exists(tmpDir):
         print "[sofaPositionning] ERROR: run prepare first"
