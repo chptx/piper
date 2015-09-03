@@ -6,6 +6,7 @@ import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 import piper.Kriging 1.0
+import piper.BodyDimPers 1.0
 
 import SofaBasics 1.0
 
@@ -252,6 +253,17 @@ ApplicationWindow {
             }
 		}
         Action {
+            id: bodyDimPersAction
+            checkable: true
+            text: qsTr("BodyDimPers")
+            iconSource: "qrc:///icon/module_personalizing_kriging.png"
+			tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
+            onTriggered: {
+                console.log("BodyDimensionPersonalizing module")
+                moduleLoader.setSource("qrc:///module/bodyDimPers/BodyDimPers.qml")
+            }
+		}
+        Action {
             id: sofaDisplayAction
             checkable: true
             text: qsTr("3D Display")
@@ -391,6 +403,19 @@ ApplicationWindow {
 						Button {
 							id: krigingButton
                         	action: krigingAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
+						}
+                        Button {
+							id: bodyDimPersButton
+                        	action: bodyDimPersAction
                             text: ""
                             style: ButtonStyle {
                                 padding {

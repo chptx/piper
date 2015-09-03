@@ -21,6 +21,7 @@ set(HEADER_FILES
     module/sofaDisplay/SofaDisplay.h
 	module/kriging/Kriging.h
 	module/scalingParameter/ScalingParameter.h
+    module/bodyDimPers/BodyDimPers.h
 )
 
 set(SOURCE_FILES
@@ -29,6 +30,7 @@ set(SOURCE_FILES
     module/sofaDisplay/SofaDisplay.cpp
     module/kriging/Kriging.cpp
 	module/scalingParameter/ScalingParameter.cpp
+    module/bodyDimPers/BodyDimPers.cpp
 )
 
 set(QML_FILES
@@ -45,6 +47,7 @@ set(QML_FILES
     module/sofaPositioning/AnatomicalFramesController.qml
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
+    module/bodyDimPers/BodyDimPers.qml
 )
 
 set(SOFA_SCENES
@@ -67,7 +70,7 @@ if(UNIX)
 endif(UNIX)
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick ${SOFA_LIBRARIES} hbm pipercommon KrigingDeformation)
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick ${SOFA_LIBRARIES} hbm pipercommon KrigingDeformation BodyDimPersonalizing)
 
 if(${SOFA_USE_EXTERNAL})
     add_dependencies(piper sofa-update)

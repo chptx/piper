@@ -129,7 +129,10 @@ include_directories(lib)
 add_subdirectory(lib/hbm)
 add_subdirectory(lib/sofaTools)
 add_subdirectory(lib/kriging)
+add_subdirectory(lib/bodyDimPers)
 include_directories(lib/kriging)
+#?? include_directories(lib/bodyDimPers) ??
+
 
 add_subdirectory(application)
 
