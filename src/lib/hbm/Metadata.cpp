@@ -69,9 +69,12 @@ void Metadata::clear()
     m_rules.clear();
     m_lengthUnit = "m";
     m_sourceFormat.clear();
+    m_nameFormat.clear();
     m_landmarks.clear();
     m_controlPoints.clear();
     m_entities.clear();
+    m_joints.clear();
+    m_contacts.clear();
 }
 
 void Metadata::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile)
