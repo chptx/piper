@@ -203,13 +203,15 @@ class frameControllersQmlInteractor(Sofa.PythonScriptController) :
     def addController(self, name, frame1, frame2, mask):
         global controllableFrames
         global frameControllers
-        frameControllers[name] = Anatomy.Constraint.RigidTransformation(name, controllableFrames[frame1], controllableFrames[frame2], mask, compliance=1e-6, isCompliance=False)
-        if int(mask[0])==1:
-            frameControllers[name].progressiveTarget.step = 1
-            frameControllers[name].progressiveTarget.tolerance = 1e-1
-        else:
-            frameControllers[name].progressiveTarget.step = math.radians(2)
-            frameControllers[name].progressiveTarget.tolerance = math.radians(0.5)
+        frameControllers[name] = Anatomy.Constraint.RigidTransformation(name, controllableFrames[frame1], controllableFrames[frame2], mask, compliance=1e-6, isCompliance=True)
+        frameControllers[name].progressiveTarget.step = 1
+        frameControllers[name].progressiveTarget.tolerance = 1e-1
+#        if int(mask[0])==1:
+#            frameControllers[name].progressiveTarget.step = 1
+#            frameControllers[name].progressiveTarget.tolerance = 1e-1
+#        else:
+#            frameControllers[name].progressiveTarget.step = math.radians(2)
+#            frameControllers[name].progressiveTarget.tolerance = math.radians(0.5)
 
     def getCurrentPosition(self, name):
         global frameControllers

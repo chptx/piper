@@ -128,16 +128,17 @@ CollapsibleGroupBox {
                         var frame2Name = frame2Combo.currentText;
                         var controllerName = frame1Name+"_to_"+frame2Name;
                         var mask = [];
-//                            mask = mask.concat([dofXCheckBox.checked?1:0]);
-//                            mask = mask.concat([dofYCheckBox.checked?1:0]);
-//                            mask = mask.concat([dofZCheckBox.checked?1:0]);
-//                            mask = mask.concat([dofRxCheckBox.checked?1:0]);
-//                            mask = mask.concat([dofRyCheckBox.checked?1:0]);
-//                            mask = mask.concat([dofRzCheckBox.checked?1:0]);
-                        if (dofTranslationCheckBox.checked)
-                            mask = [1,1,1,0,0,0];
-                        else
-                            mask = [0,0,0,1,1,1];
+                        mask = mask.concat([dofXCheckBox.checked?1:0]);
+                        mask = mask.concat([dofYCheckBox.checked?1:0]);
+                        mask = mask.concat([dofZCheckBox.checked?1:0]);
+//                        mask = mask.concat([dofRxCheckBox.checked?1:0]);
+//                        mask = mask.concat([dofRyCheckBox.checked?1:0]);
+//                        mask = mask.concat([dofRzCheckBox.checked?1:0]);
+                        mask = mask.concat([0,0,0]);
+//                        if (dofTranslationCheckBox.checked)
+//                            mask = [1,1,1,0,0,0];
+//                        else
+//                            mask = [0,0,0,1,1,1];
 
                         sofaScene.pythonInteractor.call("frameControllerInteractor", "addController", controllerName, frame1Name, frame2Name, mask);
                         var currentPosition = sofaScene.pythonInteractor.call("frameControllerInteractor", "getCurrentPosition", controllerName)
@@ -156,7 +157,8 @@ CollapsibleGroupBox {
                         // TODO: prevent from adding twice the same controller
                         if (frameListModel.count>0
                                 && frame1Combo.currentIndex>=0 && frame2Combo.currentIndex>=0
-                                && frame1Combo.currentIndex!==frame2Combo.currentIndex)
+                                && frame1Combo.currentIndex!==frame2Combo.currentIndex
+                                && (dofXCheckBox.checked || dofYCheckBox.checked || dofZCheckBox.checked) )
                             enabled=true;
                         else
                             enabled=false;
@@ -172,19 +174,32 @@ CollapsibleGroupBox {
                 }
             }
             RowLayout {
-                ExclusiveGroup { id: dofGroup }
+//                ExclusiveGroup { id: dofGroup }
                 CheckBox {
-                    id: dofTranslationCheckBox
-                    checked: true
-                    text: "translation"
-                    exclusiveGroup: dofGroup
+                    id: dofXCheckBox
+                    text: "x"
                 }
                 CheckBox {
-                    id: dofRotationCheckBox
-                    checked: false
-                    text: "rotation"
-                    exclusiveGroup: dofGroup
+                    id: dofYCheckBox
+                    text: "y"
                 }
+                CheckBox {
+                    id: dofZCheckBox
+                    text: "z"
+                }
+
+//                CheckBox {
+//                    id: dofTranslationCheckBox
+//                    checked: true
+//                    text: "translation"
+//                    exclusiveGroup: dofGroup
+//                }
+//                CheckBox {
+//                    id: dofRotationCheckBox
+//                    checked: false
+//                    text: "rotation"
+//                    exclusiveGroup: dofGroup
+//                }
             }
         }
     }
