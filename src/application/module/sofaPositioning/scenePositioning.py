@@ -74,8 +74,8 @@ def createScene(rootNode):
     rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1)
 #    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=50)
 #    rootNode.createObject('LDLTSolver', name='numsolver')
-#    rootNode.createObject('MinresSolver', name='numsolver', iterations=200, precision=1e-14)
-    rootNode.createObject('SequentialSolver', name='numsolver', iterations=200, precision=1e-14)
+#    rootNode.createObject('MinresSolver', name='numsolver', iterations=250, precision=1e-14)
+    rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14)
     rootNode.findData('gravity').value='0 0 0'
 
     # display of sliding contacts via DistanceToMeshMultiMapping
