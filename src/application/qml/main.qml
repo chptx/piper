@@ -259,7 +259,6 @@ ApplicationWindow {
             tooltip: qsTr("3D Display")
             onToggled: {
                 if (checked){
-                 busyIndicator:true
                     moduleLoader.setSource("qrc:///module/sofaDisplay/sofaDisplay.qml")
                 }
             }
