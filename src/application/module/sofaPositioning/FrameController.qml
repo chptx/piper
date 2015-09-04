@@ -178,14 +178,17 @@ CollapsibleGroupBox {
                 CheckBox {
                     id: dofXCheckBox
                     text: "x"
+                    onCheckedChanged: addControllerButton.updateEnabled()
                 }
                 CheckBox {
                     id: dofYCheckBox
                     text: "y"
+                    onCheckedChanged: addControllerButton.updateEnabled()
                 }
                 CheckBox {
                     id: dofZCheckBox
                     text: "z"
+                    onCheckedChanged: addControllerButton.updateEnabled()
                 }
 
 //                CheckBox {
