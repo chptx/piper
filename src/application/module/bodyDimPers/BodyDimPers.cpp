@@ -142,8 +142,8 @@ void BodyDimPers::doBodyDimPers(){
        std::vector<std::pair<std::string, double > > valuesVect;
        std::vector<std::pair<std::string, double > > initialValuesVect;
 
-       valuesVect.push_back(std::make_pair("age",18));
-       initialValuesVect.push_back(std::make_pair("age",72));
+       valuesVect.push_back(std::make_pair("age",36.0));
+       initialValuesVect.push_back(std::make_pair("age",72.0));
 
 	bodyDimPers.init(piper::Context::instance().model(),_bodyDb); //passer la db en param
     bodyDimPers.queryDB("child",false,true,"age",valuesVect,initialValuesVect);
