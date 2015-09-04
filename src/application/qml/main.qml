@@ -49,6 +49,11 @@ ApplicationWindow {
             id: myKrigingCtrlPtLoader
         }
 
+     BodyDimPers {
+         id: myBodyDimPers
+     }
+
+
     Settings {
         id: settingsWindow
         category: "applicationWindow"
@@ -122,6 +127,12 @@ ApplicationWindow {
         text: qsTr("Load CtrlPtWeight")
         tooltip: qsTr("Load Control Point Weight")
         onTriggered: openCtrlPtWeight.open()
+    }
+    Action {
+        id: loadDBAction
+        text: qsTr("Load DataBase")
+        tooltip: qsTr("Load anthropometric DataBase")
+        onTriggered: openDataBase.open()
     }
 
     QtObject {
@@ -336,6 +347,7 @@ ApplicationWindow {
             MenuItem { action: loadCtrlPtSrcAction }
             MenuItem { action: loadCtrlPtDestAction }
             MenuItem { action: loadCtrlPtWeightAction }
+            MenuItem { action: loadDBAction }
         }
 
         Menu {
@@ -585,6 +597,18 @@ onAccepted: {
                         busyIndicator:true
         console.log("Open control point weights.")
         myKrigingCtrlPtLoader.loadCtrlPtNugget(openCtrlPtWeight.fileUrl)
+                            busyIndicator:false
+        }
+    }
+
+    FileDialog {
+        id: openDataBase
+        title: qsTr("Open anthropometric database")
+        nameFilters: ["Model files (*.xml)"]
+onAccepted: {
+            busyIndicator:true
+        console.log("Open anthropometric database.")
+        myBodyDimPers.loadDB(openDataBase.fileUrl)
                             busyIndicator:false
         }
     }

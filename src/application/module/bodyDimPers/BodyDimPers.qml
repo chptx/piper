@@ -5,9 +5,9 @@ import piper.BodyDimPers 1.0
 
 Item {
 
-    BodyDimPers {
-        id: myBodyDimPers
-    }
+   // BodyDimPers {
+    //    id: myBodyDimPers
+   // }
 
     Component.onCompleted: {
         visible = true;
