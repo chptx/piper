@@ -111,12 +111,14 @@ CollapsibleGroupBox {
                     Layout.fillWidth: true
                     //                tooltip: "Select frame1"
                     model: frameListModel
+                    onCurrentIndexChanged : addControllerButton.updateEnabled()
                 }
                 ComboBox {
                     id: frame2Combo
                     Layout.fillWidth: true
                     //                tooltip: "Select frame2"
                     model: frameListModel
+                    onCurrentIndexChanged : addControllerButton.updateEnabled()
                 }
                 Button {
                     id: addControllerButton
@@ -164,17 +166,8 @@ CollapsibleGroupBox {
                             enabled=false;
                     }
                 }
-                Connections {
-                    target: frame1Combo
-                    onCurrentIndexChanged : addControllerButton.updateEnabled()
-                }
-                Connections {
-                    target: frame2Combo
-                    onCurrentIndexChanged : addControllerButton.updateEnabled()
-                }
             }
             RowLayout {
-//                ExclusiveGroup { id: dofGroup }
                 CheckBox {
                     id: dofXCheckBox
                     text: "x"
@@ -190,19 +183,6 @@ CollapsibleGroupBox {
                     text: "z"
                     onCheckedChanged: addControllerButton.updateEnabled()
                 }
-
-//                CheckBox {
-//                    id: dofTranslationCheckBox
-//                    checked: true
-//                    text: "translation"
-//                    exclusiveGroup: dofGroup
-//                }
-//                CheckBox {
-//                    id: dofRotationCheckBox
-//                    checked: false
-//                    text: "rotation"
-//                    exclusiveGroup: dofGroup
-//                }
             }
         }
     }
