@@ -170,6 +170,15 @@ BodyGraphNode& BodyGraph::addNode(BodyGraphNode & parent, std::string entityDimN
 		parent.addOrphanChild(node);
 	else
 		parent.addChild(node);
+    m_graphNodes.insert(std::make_pair(entityDimName,node));
+
 	for(auto it=m_entitiesCtrlPtIds.at(entityDimName).begin(); it!=m_entitiesCtrlPtIds.at(entityDimName).end(); ++it) {node->addPoint((*it));}
     return *node;
+}
+
+std::shared_ptr<BodyGraphNode > BodyGraph::getNode(std::string entityDimName){
+    if(m_graphNodes.find(entityDimName)!=m_graphNodes.end())
+        return m_graphNodes.at(entityDimName);
+    else
+        return nullptr;
 }

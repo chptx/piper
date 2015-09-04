@@ -3,6 +3,7 @@
 
 #include "BodyDimensionPersonalizing.h"
 #include "BodyDimensionDataBase.h"
+#include "tempHardCodedMetadata.h"
 
 #include <iostream>
 #include <iomanip> 
@@ -22,19 +23,25 @@
 using namespace piper::hbm;
 using namespace Eigen;
 
+using namespace piper::BodyDimPers;
+
 class BodyDimPersPiperInterface {
 public :
 
     BodyDimPersPiperInterface();
     ~BodyDimPersPiperInterface();
 
-    void init();
+    void init(piper::hbm::HumanBodyModel const& model, std::shared_ptr<BodyDimensionDataBase> bodyDimDBPtr);
 
-    void queryDB();
+    void queryDB(std::string subjectType, bool use_percentile, bool isTransformAbsolute, std::string equationName, std::vector<std::pair<std::string,double > >& valuesVect, std::vector<std::pair<std::string,double > >& initialValuesVect  );
 
-    void generateTransformations();
+    void generateTransformations(std::string subjectType, bool isTransformAbsolute, bool isPosSeated);
 
     void updateTargetControlPoints();
+
+    //void exportTargetControlPoints(std::vector<VectorXd> & piperTargetCtrlPt);
+
+    void exportTargetControlPoints(piper::hbm::FEModel & model, piper::hbm::SId const & piperTargetCtrlPt);
 
 
 private:
@@ -43,21 +50,26 @@ private:
 
 public:
 
-    void setControlPoints(std::vector<Coord> const& piperSrcCtrlPt, std::vector<Coord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight=std::vector<double>());
+    void setControlPoints(std::vector<Coord> const& piperSrcCtrlPt);
 
-    void setControlPoints(piper::hbm::FEModel const& model, piper::hbm::SId const& piperSrcCtrlPt, piper::hbm::SId const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight=std::vector<double>());
+    void setControlPoints(piper::hbm::FEModel const& model, piper::hbm::SId const& piperSrcCtrlPt);
     
-    void compute(bool autoRemoveCtrlPtDuplication=false, double minDuplicationDist=0.0);
+  //  void compute(bool autoRemoveCtrlPtDuplication=false, double minDuplicationDist=0.0);
     
-    void reCompute();
+  //  void reCompute();
 
-    void applyDeformation(Nodes& srcNodes, Nodes* outputNodes);
+  //  void applyDeformation(Nodes& srcNodes, Nodes* outputNodes);
 
 
 private:
+BodyGraph _bodyGraph;
+tempHardCodedMetadata _metadata;
 
-std::shared_ptr<MatrixXd> srcCtrlPt ; 
-std::shared_ptr<MatrixXd> destCtrlPt ; 
+std::shared_ptr<BodyDimensionDataBase > _bodyDimDB;
+std::shared_ptr<std::vector<VectorXd > > _srcCtrlPt ; 
+std::shared_ptr<std::vector<VectorXd > > _destCtrlPt ; 
+std::map<std::string, double>* _lastTargetDimensionResult;
+
 std::shared_ptr<ArrayXd> ctrlPtWeight;
 std::shared_ptr<MatrixXd> srcMesh ; 
 std::shared_ptr<MatrixXd> destMesh ;

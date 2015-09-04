@@ -118,6 +118,10 @@ public:
 class DataBaseReader{
 
 public :
+	DataBaseReader():_isDBLoaded(false){};
+
+	bool isDbLoaded();
+
     bool read(std::string filename, BodyDimensionDataBase& db);
 
 private:
@@ -129,6 +133,7 @@ private:
     bool parseDimension(tinyxml2::XMLElement* dimensionElem,  BodyDimensionDataBase::Dimension& dim);
     bool parseCoeff(tinyxml2::XMLElement* coeffElem,  BodyDimensionDataBase::Coeff& coeff);
     
+	bool _isDBLoaded;
 };
 
 }

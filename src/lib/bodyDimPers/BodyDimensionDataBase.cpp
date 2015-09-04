@@ -4,12 +4,16 @@
 namespace piper {
 namespace BodyDimPers {
 
+bool DataBaseReader::isDbLoaded(){
+	return _isDBLoaded;
+}
 
 bool DataBaseReader::read(std::string filename, BodyDimensionDataBase& db){
     
     tinyxml2::XMLDocument dbfile;
 	dbfile.LoadFile(filename.c_str());
 	if (dbfile.Error()) {
+		_isDBLoaded=false;
         std::stringstream errorMsg;
 		errorMsg << "[FAILED] Load database file: " << filename.c_str() << std::endl;
         if(dbfile.ErrorName())	    errorMsg << dbfile.ErrorName() << std::endl;
@@ -35,6 +39,7 @@ bool DataBaseReader::read(std::string filename, BodyDimensionDataBase& db){
                
         subjectElem=subjectElem->NextSiblingElement("subject");
     }
+	_isDBLoaded=true;
     return true;
 }
 

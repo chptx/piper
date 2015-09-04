@@ -70,7 +70,7 @@ public :
     BodyGraphNode& addNode(BodyGraphNode & parent, std::string entityDimName, std::string originLandmarkName, bool orphan);
     BodyGraphNode& addNode(BodyGraphNode & parent, std::string entityDimName, unsigned int originLandmarkId, bool orphan);
 
-    //faire une fonction getnode + une map de node name / ptr ?
+    std::shared_ptr<BodyGraphNode > getNode(std::string entityDimName);
 
 public:
      std::map<std::string,unsigned int > m_landmarkNameIds; // est ce que c'est un map ou pas ?
@@ -88,6 +88,8 @@ public:
 //private :
     std::shared_ptr<std::vector<VectorXd > > _ctrlPtSrcCoordsVecPtr;
     std::shared_ptr<std::vector<VectorXd > > _ctrlPtTargetCoordsVecPtr;
+private :
+    std::map<std::string,std::shared_ptr<BodyGraphNode> > m_graphNodes;
 };
 
 

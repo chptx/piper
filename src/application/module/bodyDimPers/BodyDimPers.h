@@ -1,6 +1,8 @@
 #include <QObject>
 #include <QString>
 #include <QUrl>
+#include <bodyDimPers\BodyDimensionDataBase.h>
+#include <memory>
 
 namespace piper {
 namespace BodyDimPers {
@@ -19,10 +21,10 @@ public:
     QString info() const;
     
     Q_INVOKABLE void doBodyDimPers();
-    Q_INVOKABLE void loadCtrlPtSrc(QUrl filename);
-    Q_INVOKABLE void loadCtrlPtDest(QUrl filename);
+    Q_INVOKABLE void loadDB(QUrl filename);
+  /*  Q_INVOKABLE void loadCtrlPtDest(QUrl filename);
     Q_INVOKABLE void loadCtrlPtNugget(QUrl filename);
-
+	*/
 public slots:
     void bodyDimPers();
 
@@ -33,6 +35,8 @@ signals:
 
 private:
     QString m_info;
+    std::shared_ptr<BodyDimensionDataBase > _bodyDb;
+	DataBaseReader _reader;
 
 };
 
