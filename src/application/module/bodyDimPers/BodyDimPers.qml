@@ -2,6 +2,7 @@ import QtQuick 2.3
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
 import piper.BodyDimPers 1.0
+import piper.Kriging 1.0
 
 
 import Qt.labs.settings 1.0
@@ -24,7 +25,9 @@ Item {
  SofaDisplay {
 		id: mySofaDisplay
 	}
-
+ Kriging {
+        id: myKriging
+    }
  	Component.onCompleted: {
         sofaScene.asynchronous = true;
 
@@ -335,6 +338,19 @@ onClicked:{
 	  
 }
 
+
+ Action {
+        id: applyKriging
+        text: qsTr("ApplyKriging")
+        shortcut: StandardKey.Refresh
+onTriggered: {
+                myKriging.doKriging()
+                mySofaDisplay.setItemProperty(sofaScene,"fullModel/loader","reloadCoords",true)
+                mySofaDisplay.reinitItem(sofaScene,"fullModel/loader")
+                mySofaDisplay.reinitItem(sofaScene,"fullModel/displayModel/visual")
+                sofaScene.step()
+            }
+    }
 
     Action {
         id: applyBodyDimPers

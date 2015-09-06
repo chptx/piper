@@ -35,10 +35,14 @@ def createScene(rootNode):
     if not model.empty():
         #loading fullmodel to sofascene
         fullModel = rootNode.createChild("fullModel")
-        fullModel.createObject("PiperMeshLoader", name="loader", loadModel=True, triangulate=False, createSubelements=False)
-        for elementKind in elementKindsList:
-            color=SofaPython.Tools.listToStr(colors.getColor(10))
-            insertTopologyViewer(fullModel,elementKind,False,True,color,"fullModel/loader")
+        fullModel.createObject("PiperMeshLoader", name="loader", loadModel=True, triangulate=False, createSubelements=True)
+        displayModel=fullModel.createChild("displayModel")
+        displayModel.createObject("VisualModel", name="visual", src="@/fullModel/loader", color="grey", useVBO=False)
+        #displayModel.createObject("OglModel", name="visual", color="180.0,180.0,180.0,0.6", updateNormals=False, handleDynamicTopology=False, positions="@fullModel/loader.positions", triangles="@fullModel/loader.triangles", quads="@fullModel/quads")
+
+        #for elementKind in elementKindsList:
+        #    color=SofaPython.Tools.listToStr(colors.getColor(10))
+        #    insertTopologyViewer(fullModel,elementKind,False,True,color,"fullModel/loader")
 
         #loading controlpoints to sofascene
         controlPointsNode = rootNode.createChild("controlPoints")
