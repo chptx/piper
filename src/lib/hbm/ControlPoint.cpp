@@ -46,12 +46,6 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
         element->InsertEndChild(xmlPoint3d);
     }
 
-    if(this->groupNodeId.size()){
-        tinyxml2::XMLElement* xmlNodeIds;
-        xmlNodeIds = element->GetDocument()->NewElement("nodeId");
-        serializeIds(xmlNodeIds, this->groupNodeId);
-        element->InsertEndChild(xmlNodeIds);
-    }
 }
 
 void GenericControlPoint::reSetControlPtId(Id id){
@@ -89,10 +83,10 @@ SId const& GenericControlPoint::getContrPtId() const{
 
 void GenericControlPoint::move3DPointsToFEModel(piper::hbm::FEModel& femodel){
     //get femodel max node id (vendor format id)
-    femodel.setMeshDef_NID();
+//    femodel.setMeshDef_NID();
     Id maxFEModelId=femodel.getMaxNodeId();
-    femodel.setMeshDef_INDEX();
-    Id maxPiperId = femodel.getMaxNodeId();
+//    femodel.setMeshDef_INDEX();
+ //   Id maxPiperId = femodel.getMaxNodeId();
     std::vector<Node*> ctrlPtNodeVec;
     for(auto it=point3dCont.begin(); it!=point3dCont.end();++it){
         Id idFormat=Node::getIdfromIdFormat( IdFormat("NodeCreateforControlPoint",++maxFEModelId));
@@ -104,17 +98,21 @@ void GenericControlPoint::move3DPointsToFEModel(piper::hbm::FEModel& femodel){
     point3dCont.clear(); //remove point3d from controlpoint
 
     //go back to fem NID mode
-    femodel.setMeshDef_NID();
+//    femodel.setMeshDef_NID();
 }
 
 void GenericControlPoint::moveFEModelNodeSIdTo3DPoints(piper::hbm::FEModel& femodel){
-    for(auto it=groupNodeId.begin(); it!=groupNodeId.end();++it){
-        //should require sthg like that :
-        // if(node.getIdFormat(*it).k.compare("NodeCreateforControlPoint")==0)
-        point3dCont.push_back(femodel.getNode(*it).get());
-        femodel.delNode(*it);
-    }
-    groupNodeId.clear();
+	if(groupNodeId.size()>0){
+		for(auto it=groupNodeId.begin(); it!=groupNodeId.end();++it){
+			//should require sthg like that :
+			// if(node.getIdFormat(*it).k.compare("NodeCreateforControlPoint")==0)
+			if(femodel.hasNode(*it)){
+				point3dCont.push_back(femodel.getNode(*it).get());
+				femodel.delNode(*it);
+			}
+		}
+		groupNodeId.clear();
+	}
 }
 
 void GenericControlPoint::duplicateCtrlPtFromFEModel(piper::hbm::FEModel& femodel){

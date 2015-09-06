@@ -36,6 +36,7 @@ set(SOURCE_FILES
 set(QML_FILES
     qml/main.qml
     qml/NewModelDialog.qml
+    qml/ModelPropertiesDialog.qml
     module/check/Check.qml
     module/sofaDisplay/sofaDisplay.qml
     module/sofaDisplay/DisplayOptionsTab.qml
@@ -56,6 +57,7 @@ set(SOFA_SCENES
     module/sofaPositioning/scenePreparePositioning.py
     module/sofaPositioning/scenePositioning.py
     module/sofaDisplay/DisplayTools.py
+    module/bodyDimPers/BodyDimDisplay.py
     module/empty.scn
 )
 

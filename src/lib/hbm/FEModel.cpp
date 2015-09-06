@@ -245,6 +245,9 @@ namespace piper {
         Node& FEModel::getNode(const Id& id){
             return *m_nodes.getEntity(id);
         }
+		bool FEModel::hasNode(const Id& id) const{
+			return (m_nodes.getEntity(id)!=NULL);
+		}
 
 		template< >
 		Element1D* FEModel::get<Element1D>( const Id& id) {

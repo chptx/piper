@@ -71,6 +71,14 @@ ApplicationWindow {
         onTriggered: newModelDialog.open()
     }
 
+	Action {
+        id: modelPropertiesAction
+        text: qsTr("Properties")
+        tooltip: qsTr("Model Properties")
+        //shortcut: StandardKey.New
+        onTriggered: modelPropertiesDialog.open()
+    }
+
     Action {
         id: openAction
         text: qsTr("Open")
@@ -332,6 +340,7 @@ ApplicationWindow {
                 id: menuRecentModels
                 title: qsTr("Recent models...")
             }
+			MenuItem { action: modelPropertiesAction }
             MenuSeparator { }
             MenuItem { action: saveAction }
             MenuItem { action: saveAsAction }
@@ -543,6 +552,13 @@ ApplicationWindow {
         id: newModelDialog
         onAccepted: {
             context.newModel(newModelDialog.formatRulesFilePath, newModelDialog.modelRulesFilePath, newModelDialog.modelFilePath, newModelDialog.modelLengthUnit)
+        }
+    }
+
+    ModelPropertiesDialog {
+        id: modelPropertiesDialog
+        onAccepted: {
+            context.setModelProperties(modelPropertiesDialog.modelLengthUnit)
         }
     }
 

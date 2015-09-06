@@ -41,7 +41,7 @@ void BodyDimPers::bodyDimPers()
     _bodyDb = std::make_shared<BodyDimensionDataBase>();
 }
 
-void BodyDimPers::doBodyDimPers(){
+void BodyDimPers::doBodyDimPers(QString const& subjectType, QVariant const & use_percentile, QVariant const & isTransformAbsolute, QVariant const & isPosSeated, QString const& equationName, QStringList const& valuesNameVect, QVariant const& valuesQList, QVariant const& initialValuesQList ){
    // m_info.clear();
   
 
@@ -126,6 +126,16 @@ void BodyDimPers::doBodyDimPers(){
         return;
     }
 
+	if(ctrlPtSrc->getGroupNodeId().size()!=0 && ctrlPtTarget->getGroupNodeId().size()!= ctrlPtSrc->getGroupNodeId().size()){
+		ctrlPtTarget->clearCtrlPtFromFEModel(hbmref.fem());
+		ctrlPtTarget->getControlPt3dCont().resize(ctrlPtSrc->getGroupNodeId().size());
+		ctrlPtTarget->move3DPointsToFEModel(hbmref.fem());
+	}
+	else if(ctrlPtSrc->getControlPt3dCont().size()!=0 && ctrlPtTarget->getControlPt3dCont().size()!= ctrlPtSrc->getControlPt3dCont().size()){
+		ctrlPtTarget->getControlPt3dCont().resize(ctrlPtSrc->getControlPt3dCont().size());
+	}
+
+
     out << SUCCESS << "Loaded DataBase and control points."<<endl;
     emit infoChanged();
     
@@ -133,21 +143,28 @@ void BodyDimPers::doBodyDimPers(){
 	//revoir la maniere d'ajouter les control point a l'objet bodydimpers : 
     try{
     BodyDimPersPiperInterface bodyDimPers;
-       if(ctrlPtSrc->getControlPt3dCont().size()>0 && ctrlPtTarget->getControlPt3dCont().size()>0)
+       if(ctrlPtSrc->getControlPt3dCont().size()>0 )
             bodyDimPers.setControlPoints(ctrlPtSrc->getControlPt3dCont());//,ctrlPtTarget->getControlPt3dCont());
-        else if (ctrlPtSrc->getGroupNodeId().size()>0 && ctrlPtTarget->getGroupNodeId().size()>0)
+        else if (ctrlPtSrc->getGroupNodeId().size()>0 )
             bodyDimPers.setControlPoints(piper::Context::instance().model().fem(),ctrlPtSrc->getGroupNodeId());//,ctrlPtTarget->getGroupNodeId());
 
-       //temp test
+
        std::vector<std::pair<std::string, double > > valuesVect;
        std::vector<std::pair<std::string, double > > initialValuesVect;
+		
+	   for(int i=0;i<valuesNameVect.size();i++){
+		   if(i<valuesNameVect.size() && i<valuesQList.toList().size())
+				valuesVect.push_back(std::make_pair(valuesNameVect.at(i).toStdString(),valuesQList.toList().at(i).toDouble()));
+	   	   if(i<valuesNameVect.size() && i<initialValuesQList.toList().size())
+				initialValuesVect.push_back(std::make_pair(valuesNameVect.at(i).toStdString(),initialValuesQList.toList().at(i).toDouble()));
 
-       valuesVect.push_back(std::make_pair("age",36.0));
-       initialValuesVect.push_back(std::make_pair("age",72.0));
+	   }
+
+
 
 	bodyDimPers.init(piper::Context::instance().model(),_bodyDb); //passer la db en param
-    bodyDimPers.queryDB("child",false,true,"age",valuesVect,initialValuesVect);
-	bodyDimPers.generateTransformations("child",true,true);
+	bodyDimPers.queryDB(subjectType.toStdString(),use_percentile.toBool(),isTransformAbsolute.toBool(),equationName.toStdString(),valuesVect,initialValuesVect);
+	bodyDimPers.generateTransformations(subjectType.toStdString(),isTransformAbsolute.toBool(),isPosSeated.toBool());
 	bodyDimPers.updateTargetControlPoints();
     bodyDimPers.exportTargetControlPoints(hbmref.fem(),ctrlPtTarget->getGroupNodeId());
     	

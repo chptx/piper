@@ -40,6 +40,7 @@ public :
     void updateTargetControlPoints();
 
     //void exportTargetControlPoints(std::vector<VectorXd> & piperTargetCtrlPt);
+	//void exportTargetControlPoints(std::vector<hbm::Coord> & piperTargetCtrlPt);
 
     void exportTargetControlPoints(piper::hbm::FEModel & model, piper::hbm::SId const & piperTargetCtrlPt);
 

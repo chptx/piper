@@ -126,7 +126,9 @@ void BodyDimPersPiperInterface::init(piper::hbm::HumanBodyModel const& model, st
     _bodyDimDB->_conv.outputLengthUnit= model.metadata().lengthUnit(); // lengthUnitArg.getValue();//std::string("mm");
     _bodyDimDB->_conv.outputWeightUnit=std::string("kg"); //TODOThomasD : ajouter ces unit au modele HBM
 	_bodyDimDB->_conv.outputAgeUnit=std::string("month"); //TODOThomasD : ajouter ces unit au modele HBM
-    _bodyGraph._ctrlPtSrcCoordsVecPtr = _srcCtrlPt;
+
+	*_destCtrlPt = *_srcCtrlPt; //TODOThomasD : deplacer cette copie dans la boucle parallelise lors de setctrlpt
+	_bodyGraph._ctrlPtSrcCoordsVecPtr = _srcCtrlPt;
     _bodyGraph._ctrlPtTargetCoordsVecPtr = _destCtrlPt;
    
     //TEMP BIG DEMO HACK

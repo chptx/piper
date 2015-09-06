@@ -192,6 +192,11 @@ void Context::newModel(std::string const& formatrulesFile, std::string const& mo
     }
 }
 
+void Context::setModelProperties(std::string const& lengthUnit)
+{
+	model().metadata().setLengthUnit(lengthUnit);
+}
+
 void Context::openModel(std::string const& modelFile)
 {
     m_modelFile=QUrl::fromLocalFile(QString::fromStdString(modelFile));

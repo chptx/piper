@@ -54,7 +54,8 @@ public:
     hbm::HumanBodyModel& model();
 
     void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
-    void openModel(std::string const& modelFile);
+	void setModelProperties(std::string const& lengthUnit);
+	void openModel(std::string const& modelFile);
     void saveModel(std::string const& modelFile);
 
     QString const& logMessage() const {return m_logMessage;}
@@ -106,7 +107,8 @@ public slots:
     void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
     void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
     void exportModel(const QUrl& modelDirectory);
-
+	void setModelProperties(QString lengthUnit) {setModelProperties(lengthUnit.toStdString());}
+    
     void clearLog();
     void log(QString const& message);
     void logSuccess(QString const& message);
