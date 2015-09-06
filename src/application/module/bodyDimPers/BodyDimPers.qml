@@ -375,11 +375,12 @@ onTriggered: {
 		}
 	
 
-            console.log("bodydim call")
+
 			myBodyDimPers.doBodyDimPers(subject,percentileChkbx.checked, !relativeChkbx.checked,seatedChkbx.checked,equation,valuesName,values, initialValues )
-            console.log("setpropertycall")
-            mySofaDisplay.setItemProperty(sofaScene,"fullModel/loader","reloadCtrlPtCoords",true)
-            mySofaDisplay.reinitItem(sofaScene,"fullModel/loader")
+
+            mySofaDisplay.setCtrlPtItemProperty(sofaScene,"loader","reloadCtrlPtCoords",true)
+            mySofaDisplay.reinitCtrlPtItem(sofaScene,"loader")
+
           //  sofaScene.step()
 		}
 	}

@@ -33,7 +33,9 @@ public:
     Q_INVOKABLE void setEntitiesActivated(QObject* sofaScene,QVariant const & state) ;
     Q_INVOKABLE void setFullModelActivated(QObject* sofaScene,QVariant const & state) ;
     Q_INVOKABLE void setModelAndEntityItemProperty(QObject* sofaScene,QString const & item,QString const & property,QVariant const & value);
+    Q_INVOKABLE void setCtrlPtItemProperty(QObject* sofaScene,QString const & item,QString const & property,QVariant const & value);
     Q_INVOKABLE void reinitModelAndEntityItem(QObject* sofaScene,QString const & item);
+    Q_INVOKABLE void reinitCtrlPtItem(QObject* sofaScene,QString const & item);
     Q_INVOKABLE void reinitItem(QObject* sofaScene,QString const & item);
 
     Q_INVOKABLE void setStepNeeded(QObject* sofaScene);

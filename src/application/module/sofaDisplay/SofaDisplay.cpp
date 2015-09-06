@@ -21,7 +21,6 @@ using namespace hbm;
 bool SofaDisplay::isSceneLoaded(QObject* sofaScene)
 {
     return sofaScene!=nullptr
-            && QQmlProperty::read(sofaScene, "source").toString().compare("file:sceneDisplay.py")==0 // the display scene is the current scene
             && QQmlProperty::read(sofaScene, "status").toInt()==1; //verifies that the sofascene is ready (return code 0 null, 1 ready, 2 loading, 3 error)
 }
 
@@ -91,6 +90,25 @@ SofaDisplay::SofaDisplay():itEntities(0)
     }
 
  }
+
+  void SofaDisplay::reinitCtrlPtItem(QObject* sofaScene, QString const & item){
+    if (!Context::instance().model().empty()) {
+ 
+        if(isSceneLoaded(sofaScene)) {
+
+            Metadata::InteractionControlPointCont const& ctrlPtCont = Context::instance().model().metadata().interactionControlPoints();
+
+            for(auto it=ctrlPtCont.begin();it!=ctrlPtCont.end();++it)
+            {
+                QString componentPath=QString("@/controlPoints/ctrlPt%1/"+item).arg((*it).first);
+                doReinitItem(sofaScene,componentPath);
+            }
+        }
+    }
+
+ }
+
+
 
   void SofaDisplay::reinitItem(QObject* sofaScene,QString const & item){
     if (!Context::instance().model().empty()) {
@@ -326,6 +344,21 @@ void SofaDisplay::setModelAndEntityItemProperty(QObject* sofaScene, QString cons
                     QString componentPath="@/"+QString::fromStdString(it->second.name())+"/"+qelementTypes[i]+"/"+item;
                     setSofaComponentProperty(sofaScene,componentPath,property,value);
                 } 
+            }
+        }
+    }
+}
+
+void SofaDisplay::setCtrlPtItemProperty(QObject* sofaScene, QString const & item, QString const & property, QVariant const & value){
+    if (!Context::instance().model().empty()) {
+ 
+        if (isSceneLoaded(sofaScene)) {
+            Metadata::InteractionControlPointCont const& ctrlPtCont = Context::instance().model().metadata().interactionControlPoints();
+
+            for(auto it=ctrlPtCont.begin();it!=ctrlPtCont.end();++it)
+            {
+                QString componentPath=QString("@/controlPoints/ctrlPt%1/"+item).arg((*it).first);
+                setSofaComponentProperty(sofaScene,componentPath,property,value);
             }
         }
     }
