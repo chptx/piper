@@ -60,6 +60,8 @@ public:
   //  void reCompute();
 
   //  void applyDeformation(Nodes& srcNodes, Nodes* outputNodes);
+private:
+
 
 
 private:

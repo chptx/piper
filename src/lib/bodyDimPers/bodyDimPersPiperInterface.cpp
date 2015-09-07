@@ -1,4 +1,5 @@
 #include "bodyDimPersPiperInterface.h"
+#include <Eigen/SVD> 
 
 #include <ctime>
 #include <cstdlib>
@@ -275,7 +276,23 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             transform.diagonal().topRows(3)<<scale_factor,scale_factor,scale_factor;
             _bodyGraph.getNode(_metadata.TRUNK->first)->setTransform(transform);
 
-            
+			//------------------seated height--------------------
+
+
+
+			/*MatrixXd pts;
+			std::shared_ptr<VectorXd> ABC=std::make_shared<VectorXd>();
+			std::shared_ptr<MatrixXd> ptsP=std::make_shared<MatrixXd>();
+			double D,R;
+
+			pts.resize(4,3);
+			pts.row(0)=coords->at(83).topRows(3);
+			pts.row(1)=coords->at(64).topRows(3);
+			pts.row(2)=coords->at(93).topRows(3);
+			pts.row(3)=coords->at(94).topRows(3);
+			std::cout<<pts<<std::endl;
+			leastSquarePlane(pts,ABC,D,R,ptsP);
+            */
         }
         else{
             throw std::runtime_error("not yet implemented");        
@@ -467,3 +484,15 @@ void BodyDimPersPiperInterface::reCompute()
 
 }
 */
+
+void leastSquarePlane(Ref<MatrixXd> pts, std::shared_ptr<VectorXd> ABC, double& D, double& R, std::shared_ptr<MatrixXd > ptsP ){
+	MatrixXd centroid = pts.rowwise() - pts.colwise().mean();
+	JacobiSVD<MatrixXd> svd(centroid, ComputeThinU | ComputeThinV);
+	MatrixXd::Index minIndex;
+	double minSingularValue = svd.singularValues().minCoeff(&minIndex);
+	*ABC = svd.matrixV().col(minIndex);
+	D=-pts.colwise().mean()*(*ABC);
+	R=(svd.matrixU().col(minIndex)*minSingularValue).norm();
+	*ptsP = pts - ((pts * (*ABC) ).rowwise()+(VectorXd::Ones((*ABC).cols())*D).transpose())*ABC->transpose();
+}
+

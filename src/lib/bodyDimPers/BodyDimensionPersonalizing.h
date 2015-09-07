@@ -92,5 +92,6 @@ private :
     std::map<std::string,std::shared_ptr<BodyGraphNode> > m_graphNodes;
 };
 
+void leastSquarePlane(Ref<MatrixXd> pts, VectorXd& ABC, double D, double R, MatrixXd& ptsP );
 
 #endif
