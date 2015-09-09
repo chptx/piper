@@ -13,6 +13,7 @@ Item {
     id: sofaPositioning
 
     property bool scenePreparation: true
+    property var viewers: SofaApplication.viewers // TODO: Move this somewhere else ?
 
     Component.onCompleted: {
         sofaScene.asynchronous = true;
@@ -38,11 +39,27 @@ Item {
                     sofaScene.source = "file:scenePositioning.py";
                 }
                 else {
+                    // back to the default value
+                    sofaScene.asynchronous = true;
+                    sofaPositioning.scenePreparation = true;
                     var boneIds = sofaScene.pythonInteractor.call("fixedBonesInteractor", "getBoneIds");
                     fixedBonesListModel.clear();
                     for (var i=0; i<boneIds.length; i++)
                         fixedBonesListModel.append({"id":boneIds[i]});
                     fixedBonesTableView.resizeColumnsToContents();
+                }
+            }
+        }
+    }
+
+    // TODO: Move this somewhere else ?
+    Connections {
+        target: sofaScene
+        onStepEnd: {
+            for (var i = 0; i < viewers.length; i++) {
+                if(viewers[i].saveVideo) {
+                    var folder = viewers[i].folderToSaveVideo;
+                    viewers[i].saveVideoInFile(folder,i);
                 }
             }
         }
@@ -192,12 +209,12 @@ Item {
                         }
                     }
                 }
-                JointsController {
-                    id: jointsController
+                JointController {
+                    id: jointController
                     width: parent.width
                 }
-                AnatomicalFramesController {
-                    id: anatomicalFramesController
+                FrameController {
+                    id: frameController
                     width: parent.width
                 }
                 CollapsibleGroupBox {
@@ -228,7 +245,7 @@ Item {
                         }
                         GroupBox {
                             Layout.fillWidth: true
-                            title: "Anatomy"
+                            title: "Model"
                             GridLayout {
                                 columns: 2
                                 CheckBox {
@@ -236,6 +253,20 @@ Item {
                                     checked: false
                                     onClicked: {
                                         sofaScene.pythonInteractor.call("displayInteractor", "setShowAnatomicalFrames", checked)
+                                    }
+                                }
+                                CheckBox {
+                                    text: "Joint frames"
+                                    checked: false
+                                    onClicked: {
+                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowJointsOffset", checked)
+                                    }
+                                }
+                                CheckBox {
+                                    text: "World frames"
+                                    checked: false
+                                    onClicked: {
+                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowWorldFrames", checked)
                                     }
                                 }
                             }
@@ -253,14 +284,7 @@ Item {
                                     }
                                 }
                                 CheckBox {
-                                    text: "Joint frames"
-                                    checked: false
-                                    onClicked: {
-                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowJointsOffset", checked)
-                                    }
-                                }
-                                CheckBox {
-                                    text: "Soft tissue frames"
+                                    text: "Soft tissue affines"
                                     checked: false
                                     onClicked: {
                                         sofaScene.setDataValue("@/piper/dofAffine/dofs.showObject", checked);

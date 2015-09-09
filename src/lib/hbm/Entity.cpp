@@ -30,8 +30,17 @@ std::string const& Entity::name() const
 
 std::vector<double> Entity::getOneVertex(const FEModel *fem) const
 {
-    Id idElem2D = *(fem->getGroupElements2D(*(groupElement2D.begin())).get().begin());
-    Id idNode = *(fem->getElement2D(idElem2D).get().begin());
+    Id idNode;
+    if (groupElement2D.size()>0) {
+        Id idElem2D = *(fem->getGroupElements2D(*(groupElement2D.begin())).get().begin());
+        idNode = *(fem->getElement2D(idElem2D).get().begin());
+    }
+    else if (groupElement3D.size()>0) {
+        Id idElem3D = *(fem->getGroupElements3D(*(groupElement3D.begin())).get().begin());
+        idNode = *(fem->getElement3D(idElem3D).get().begin());
+    }
+    else
+        throw std::runtime_error("Cannot get a vertex on Entity: "+name());
     Node const& node = fem->getNode(idNode);
     std::vector<double> vertex;
     vertex.push_back(node.getCoordX());

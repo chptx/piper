@@ -44,8 +44,8 @@ set(QML_FILES
     module/sofaDisplay/QualityOptionsTab.qml
     module/sofaSmoothing/sofaSmoothing.qml
     module/sofaPositioning/sofaPositioning.qml
-    module/sofaPositioning/JointsController.qml
-    module/sofaPositioning/AnatomicalFramesController.qml
+    module/sofaPositioning/JointController.qml
+    module/sofaPositioning/FrameController.qml
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
     module/bodyDimPers/BodyDimPers.qml
