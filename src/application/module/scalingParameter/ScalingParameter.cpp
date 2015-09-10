@@ -160,10 +160,10 @@ void ScalingParameter::doScaling(){
 		for (auto it = m_scalingvalues.begin() ; it != m_scalingvalues.end() ; ++it ) {
 			std::string curname=it->first;
 			std::transform(curname.begin(), curname.end(), curname.begin(), ::tolower);
-			if (listparam.find( curname) != listparam.end()) {
+			if ((listparam.find( curname) != listparam.end()) && (m_scalingvalues[it->first]!=1)) {
 				applyscaling( hbmref, curname, listparam[curname], m_scalingvalues[it->first]);
 			}
-			else
+			else if (listparam.find( curname) == listparam.end())
 				out << WARNING << " Parameter " <<  QString::fromStdString(curname) << " is not defined in the model!" << lendl;
 		}
 	}
@@ -228,19 +228,11 @@ void ScalingParameter::loadScaling( QUrl filename) {
 
 void ScalingParameter::applyscaling( HumanBodyModel& hbm, std::string& name, SId& sid, double scalefactor) {
     QTextStream out(&m_info, QIODevice::WriteOnly);
+	QString qname = QString::fromStdString( name);
 
 	for (auto it=sid.begin(); it!=sid.end(); ++it) {
-		piper::hbm::IdFormat idf = FEModelParameter::getIdFormat( *it);
-
-		out << INFO << "Apply Scaling factor for " << QString::fromStdString( name) << ": " 
-			<< QString::fromStdString( idf.m_k()) ;
-		if (idf.m_id().m_id() != -1)
-			out << " - " << idf.m_id().m_id();
-		if (idf.m_id().m_idstr() != "none")
-			out << " - " << QString::fromStdString( idf.m_id().m_idstr());
-		out << lendl;
+		out << INFO << "Apply Scaling factor for " << qname << ": " << QString::fromStdString( FEModelParameter::getIdFormat( *it).IdFormatstring()) << lendl;
 		FEModelParameter* curparam = hbm.fem().get<FEModelParameter>( *it);
-
 		std::vector<double> curvalues = curparam->get( name);
 		for (std::vector<double>::iterator itv=curvalues.begin(); itv!=curvalues.end(); ++itv) {
 			*itv *= scalefactor;
