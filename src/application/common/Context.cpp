@@ -153,8 +153,6 @@ void Context::newModel(std::string const& formatrulesFile, std::string const& mo
 
 	// validity check of the format rules file
 	XMLValidationProcess xmllint(QString::fromStdString(formatrulesFile), "FormatRules.dtd");
-	xmllint.setProcessChannelMode(QProcess::MergedChannels);
-
 	if (!xmllint.canBeStarted()) {
 		Context::log() << WARNING << "Format rule file validity cannot be started" << lendl;
 	}
@@ -167,7 +165,6 @@ void Context::newModel(std::string const& formatrulesFile, std::string const& mo
 
 	// validity check of the model rules file
 	XMLValidationProcess xmllintmodel(QString::fromStdString(modelrulesFile), "ModelRules.dtd");
-	xmllintmodel.setProcessChannelMode(QProcess::MergedChannels);
 
 	if (!xmllintmodel.canBeStarted()) {
 		Context::log() << WARNING << "Model description file validity cannot be started" << lendl;

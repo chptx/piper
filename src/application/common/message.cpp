@@ -4,10 +4,6 @@
 
 namespace piper {
 
-/** Predefined messages to send to a QTextStream
- * @{
- */
-
 QTextStream& SUCCESS(QTextStream& out)
 {
     return out << "<font color=\"green\">[SUCCESS]</font> ";
@@ -56,6 +52,5 @@ QTextStream& lendl(QTextStream& out)
     return out;
 }
 
-///@}
 
 }
