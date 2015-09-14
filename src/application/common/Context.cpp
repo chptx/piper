@@ -195,18 +195,17 @@ void Context::newModel(std::string const& formatrulesFile, std::string const& mo
 void Context::openModel(std::string const& modelFile)
 {
     m_modelFile=QUrl::fromLocalFile(QString::fromStdString(modelFile));
-    modelFileChanged();
+    emit modelFileChanged();
     Context::log() << START << "Open model: " << m_modelFile.path() << lendl;
     // validity check
     XMLValidationProcess xmllint(m_modelFile.toLocalFile());
-
     if (!xmllint.canBeStarted()) {
-        Context::log() << WARNING << "model file validity cannot be started" << lendl;
+        Context::log() << WARNING << "Model file validity cannot be started" << lendl;
     }
     else if (!xmllint.isValid()) {
-        Context::log() << ERRORMSG << "model file is not valid" << lendl;
+        Context::log() << ERRORMSG << "Model file is not valid" << lendl;
+        Context::log() << xmllint.readAllStandardOutput() << lendl;
         emit modelChanged();
-        emit modelFileChanged();
         return;
     }
 

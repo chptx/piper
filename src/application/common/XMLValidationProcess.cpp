@@ -8,6 +8,7 @@ namespace piper {
 
 XMLValidationProcess::XMLValidationProcess(QString const& file, QString const& fileDTD)
 {
+    setProcessChannelMode(QProcess::MergedChannels);
     if (QFileInfo(QCoreApplication::applicationDirPath() + "/" +validationProgram()).exists())
         setProgram(QCoreApplication::applicationDirPath() + "/" +validationProgram());
     else

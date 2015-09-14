@@ -37,52 +37,6 @@ void Check::check()
     Context::log() << START << QStringLiteral("Checking model...") << lendl;
     m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
-    if (Context::instance().modelFile().isEmpty()) {
-        out << INFO << "No model file" << endl;
-    }
-    else {
-        QFileInfo modelFileInfo(Context::instance().modelFile().toLocalFile());
-        out << INFO << "Model: " << modelFileInfo.absoluteFilePath() << endl;
-
-        // DTD validation
-        XMLValidationProcess xmllint(modelFileInfo.absoluteFilePath());
-        xmllint.setProcessChannelMode(QProcess::MergedChannels);
-
-        if (!xmllint.canBeStarted()) {
-            out << FAILEDMSG << "Unable to run model file checker : " << xmllint.validationProgram() << endl;
-            emit infoChanged();
-            Context::log() << FAILEDMSG << QStringLiteral("Model not checked") << lendl;
-            return;
-        }
-        else {
-            if (xmllint.isValid()) {
-                out << SUCCESS << "Check model file validity" << endl;
-    //            out << xmllint.readAllStandardOutput() << endl;
-            }
-            else {
-                out << FAILEDMSG << "Check model file validity" << endl;
-                out << xmllint.readAllStandardOutput() << endl;
-                emit infoChanged();
-                Context::log() << DONE << QStringLiteral("Model checked") << lendl;
-                return;
-            }
-        }
-
-        tinyxml2::XMLDocument model;
-        model.LoadFile(modelFileInfo.absoluteFilePath().toStdString().c_str());
-        if (model.Error()) {
-            out << FAILEDMSG << "Load model file" << endl;
-           if(model.ErrorName()) out << model.ErrorName() << endl;
-            if(model.GetErrorStr1()) out << model.GetErrorStr1() << endl;
-            if(model.GetErrorStr2()) out << model.GetErrorStr2() << endl;
-            emit infoChanged();
-            Context::log() << DONE << QStringLiteral("Model checked") << lendl;
-            return;
-        }
-        else {
-            out << SUCCESS << "Load model file" << endl;
-        }
-    }
     if (!Context::instance().model().empty()) {
         QFileInfo source(QString::fromStdString(Context::instance().model().metadata().sourcePath()));
         if (source.exists()) {
