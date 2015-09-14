@@ -58,6 +58,7 @@ class RigidTransformation:
         self.progressiveTarget.tolerance = math.radians(1e-1)
         self.mapping = targetNode.createObject('DifferenceFromTargetMapping', targets="@target.output")
         targetNode.createObject('UniformCompliance', name='compliance', compliance=compliance, isCompliance=isCompliance)
+        targetNode.createObject('Stabilization')
 
     def setTarget(self, target):
         self.progressiveTarget.target = concat(target)

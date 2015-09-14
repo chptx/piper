@@ -58,10 +58,10 @@ def _Pelvis_Hip(HJC,r_ASIS,l_ASIS,r_PSIS,l_PSIS):
     q= Quaternion.from_matrix(np.array([u,v,w]).transpose())
     return [HJC[0],HJC[1],HJC[2],q[0],q[1],q[2],q[3]]
 
-def Right_Pelvis_Hip(Cotyle_R, anterior_superior_iliac_spine_R, anterior_superior_iliac_spine_L, posterior_superior_iliac_spine_R, posterior_superior_iliac_spine_L):
+def Pelvis_Right_Hip(Cotyle_R, anterior_superior_iliac_spine_R, anterior_superior_iliac_spine_L, posterior_superior_iliac_spine_R, posterior_superior_iliac_spine_L):
     return _Pelvis_Hip(Cotyle_R, anterior_superior_iliac_spine_R, anterior_superior_iliac_spine_L, posterior_superior_iliac_spine_R, posterior_superior_iliac_spine_L)
 
-def Left_Pelvis_Hip(Cotyle_L, anterior_superior_iliac_spine_R, anterior_superior_iliac_spine_L, posterior_superior_iliac_spine_R, posterior_superior_iliac_spine_L):
+def Pelvis_Left_Hip(Cotyle_L, anterior_superior_iliac_spine_R, anterior_superior_iliac_spine_L, posterior_superior_iliac_spine_R, posterior_superior_iliac_spine_L):
     return _Pelvis_Hip(Cotyle_L, anterior_superior_iliac_spine_R, anterior_superior_iliac_spine_L, posterior_superior_iliac_spine_R, posterior_superior_iliac_spine_L)
 
 
