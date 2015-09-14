@@ -1,6 +1,7 @@
 import tempfile
 import os.path
 import math
+import numpy as np
 
 import Sofa
 import SofaPython.units
@@ -9,6 +10,8 @@ import SofaPiper.sml
 import SofaPiper.tools
 import Anatomy.sml
 import Anatomy.Constraint
+import Anatomy.boneFrameISB
+import SofaPiper.catalog
 import Flexible.API
 import Compliant.StructuralAPI
 
@@ -20,47 +23,64 @@ Anatomy.Tools.getFirstVertex = SofaPiper.tools.getFirstVertex
 SofaPython.mass.RigidMassInfo.setFromMesh = SofaPiper.tools.RigidMassInfo_setFromMesh
 Compliant.StructuralAPI.GenericRigidJoint.PositionController = Anatomy.Constraint.ProgressivePositionController
 
-jointsController = dict()
-allNodes = None
+jointControllers = dict()
+frameControllers = dict()
+landmarks = dict() # landmarkName -> position as a numpy vector (1D array)
+controllableFrames = dict() # frameName -> Compliant.Frame.Frame or Compliant.StructuralAPI.RigidBody
 
 def createScene(rootNode):
     piper.common.logInfo("Positioning")
+
+    jointControllers.clear()
+    frameControllers.clear()
+    landmarks.clear()
+    controllableFrames.clear()
 
     tmpDir = os.path.join(tempfile.gettempdir(),"piper")
     if not os.path.exists(tmpDir):
         print "[sofaPositionning] ERROR: run prepare first"
         return
 
-    global model
-    model = piper.common.Context.instance().model()
-
-    SofaPython.units.local_length = SofaPython.units.length_mm
-    model = SofaPiper.sml.Model()
+    SofaPython.units.setLocalUnits(length=piper.common.Context.instance().model().metadata().lengthUnit())
 
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
+    rootNode.createObject("VisualStyle", displayFlags="hideCollisionModels")
 
     global scene
     scene = Anatomy.sml.SceneSimu(rootNode, model, tmpDir)
 
     scene.param.showRigid=False
     scene.param.showRigidScale=0.05
-    scene.param.showOffset=True
-    scene.param.showOffsetScale=0.05
+    scene.param.showOffset=False
+    scene.param.showOffsetScale=0.04
     scene.param.showAffine=False
+    scene.param.showAffineScale=0.02
+    scene.param.showGP=False
+    scene.param.showGPScale=0.005
+    scene.param.color["skin"]=[1.,0.75,0.75,0.7]
+
     scene.param.GPType = "332"
 
     scene.material.data["fat"]["youngModulus"]=50e3
 
     scene.createScene()
 
-    rootNode.createObject('PythonScriptController', name="fixedBonesInteractor", filename=__file__, classname="FixedBoneQmlInteractor")
-    rootNode.createObject('PythonScriptController', name="jointControllersInteractor", filename=__file__, classname="JointControllersQmlInteractor")
+    rootNode.createObject('PythonScriptController', name="fixedBonesInteractor", filename=__file__, classname="FixedBonesQmlInteractor")
+    rootNode.createObject('PythonScriptController', name="jointControllerInteractor", filename=__file__, classname="JointControllersQmlInteractor")
+    rootNode.createObject('PythonScriptController', name="frameControllerInteractor", filename=__file__, classname="frameControllersQmlInteractor")
+    rootNode.createObject('PythonScriptController', name="displayInteractor", filename=__file__, classname="DisplayQmlInteractor")
     rootNode.createObject('RequiredPlugin', name='Anatomy')
 
     rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1)
 #    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=50)
-    rootNode.createObject('MinresSolver', name='numsolver', iterations='250', precision='1e-14');
+#    rootNode.createObject('LDLTSolver', name='numsolver')
+#    rootNode.createObject('MinresSolver', name='numsolver', iterations=250, precision=1e-14)
+    rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14)
     rootNode.findData('gravity').value='0 0 0'
+
+    # display of sliding contacts via DistanceToMeshMultiMapping
+    for slidingContact in scene.slidingContacts.values():
+        slidingContact.node.createObject('VisualStyle', name="visualStyle", displayFlags="hideMapping")
 
     # all model nodes, to be exported
     global allNodes
@@ -69,12 +89,14 @@ def createScene(rootNode):
     modelNode = allNodes.createChild("model_allNodes")
     modelNode.createObject("PiperMeshLoader", name="loader", loadAllNodes=True)
     allNodesMO = modelNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
+    modelNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position", src="@"+SofaPython.Tools.getObjectPath(scene.labelImage.branchingImage), labels=SofaPython.Tools.listToStr(scene.skinLabels))
     Flexible.API.insertLinearMapping(modelNode,
         dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
-        position=allNodesMO, labelImage=scene.labelImage, labels=scene.skinLabels )
+        position=allNodesMO, cell="@cell.cell" )
     modelNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportFullModel", positions="@allNodes.position", positionsId="@loader.positionId")
 
     # export entities nodes
+    # TODO: for bones, use a IdentityMapping under each bone Rigid3
     for solid in model.solids.values():
         if not "bone" in solid.tags:
             continue
@@ -82,19 +104,48 @@ def createScene(rootNode):
         boneNode = allNodes.createChild(solid.id+"_allNodes")
         SofaPiper.tools.meshLoader(boneNode, filename=solid.id, name="loader")
         allNodesMO = boneNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
-        if "bone" in solid.tags:
-            Flexible.API.insertLinearMapping(boneNode,
-                dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
-                position=allNodesMO, labelImage=scene.labelImage, labels=scene.entitiesProp.entities[solid.id].allLabels() )
-        else:
-            Flexible.API.insertLinearMapping(boneNode,
-                dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
-                position=allNodesMO, labelImage=scene.labelImage, labels=scene.skinLabels )
+        boneNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position",
+            src="@"+SofaPython.Tools.getObjectPath(scene.labelImage.branchingImage),
+            labels=SofaPython.Tools.listToStr(scene.entitiesProp.entities[solid.id].allLabels()) )
+        Flexible.API.insertLinearMapping(boneNode,
+            dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
+            position=allNodesMO, cell="@cell.cell" )
         boneNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
+
+    # get landmarks
+    for landmark in piper.common.Context.instance().model().metadata().landmarks().values():
+        landmarks[landmark.name()] = np.array(landmark.position(piper.common.Context.instance().model().fem())).reshape(3)
+
+    # create anatomical bone frames
+    for frame in Anatomy.boneFrameISB.list():
+        missingLandmarks=list()
+        framePosition = Anatomy.boneFrameISB.compute(frame, landmarks, missingLandmarks)
+        if framePosition is None:
+            piper.common.logWarning("Missing landmarks {0} - Anatomical frame ignored: {1}".format(str(missingLandmarks),frame))
+        else:
+            # to which bone belongs this landmark ? # TODO more checks...
+            if not Anatomy.boneFrameISB.frameLandmarks(frame)[0] in SofaPiper.catalog.landmarkToEntity:
+                print "ERROR: missing landmark in landmarkToEntity", Anatomy.boneFrameISB.frameLandmarks(frame)[0]
+                continue
+            rigid = scene.rigids[SofaPiper.catalog.landmarkToEntity[Anatomy.boneFrameISB.frameLandmarks(frame)[0]]]
+            frameUIName = "A_"+frame
+            controllableFrames[frameUIName] = rigid.addAbsoluteOffset(frame, framePosition)
+            controllableFrames[frameUIName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
+            piper.common.logInfo("Anatomical frame added: {0}".format(frame))
+
+    # add bones inertia frame as controllableFrames
+    for name,rigid in scene.rigids.items():
+        frameUIName = "B_"+name
+        controllableFrames[frameUIName] = rigid
+    # add a world reference frame in [0,0,0,0,0,0,1]
+    controllableFrames["W_Origin"] = Compliant.StructuralAPI.RigidBody(scene.node, "Origin")
+    controllableFrames["W_Origin"].setManually([0,0,0,0,0,0,1])
+    controllableFrames["W_Origin"].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
+    controllableFrames["W_Origin"].setFixed()
 
     return rootNode
 
-class FixedBoneQmlInteractor(Sofa.PythonScriptController) :
+class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
 
     def getBoneIds(self):
         global model
@@ -127,20 +178,99 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def addJointController(self, jointName):
         global scene
-        global jointsController
-        if jointName in jointsController:
+        global jointControllers
+        if jointName in jointControllers:
             print "Joints {0} already controlled".format(jointName)
             return False
-        jointsController[jointName]=scene.joints[jointName].addGenericPositionController()
-        jointsController[jointName].progressiveTarget.step=math.radians(0.5)
-        jointsController[jointName].tolerance=math.radians(1.)
+        jointControllers[jointName]=scene.joints[jointName].addGenericPositionController()
         return True
 
     def setJointTarget(self, jointName, index, value):
-        global jointsController
-        targetOrig=jointsController[jointName].mapping.targets
+        global jointControllers
+        targetOrig=jointControllers[jointName].progressiveTarget.target
         target=list()
         for t in targetOrig:
             target+=t
         target[index]=value
-        jointsController[jointName].setTarget(target)
+        jointControllers[jointName].setTarget(target)
+
+class frameControllersQmlInteractor(Sofa.PythonScriptController) :
+
+    def getFrameNames(self):
+        global controllableFrames
+        return sorted(controllableFrames.keys())
+
+    def addController(self, name, frame1, frame2, mask):
+        global controllableFrames
+        global frameControllers
+        frameControllers[name] = Anatomy.Constraint.RigidTransformation(name, controllableFrames[frame1], controllableFrames[frame2], mask, compliance=1e-6, isCompliance=True)
+        frameControllers[name].progressiveTarget.step = 1
+        frameControllers[name].progressiveTarget.tolerance = 1e-1
+#        if int(mask[0])==1:
+#            frameControllers[name].progressiveTarget.step = 1
+#            frameControllers[name].progressiveTarget.tolerance = 1e-1
+#        else:
+#            frameControllers[name].progressiveTarget.step = math.radians(2)
+#            frameControllers[name].progressiveTarget.tolerance = math.radians(0.5)
+
+    def getCurrentPosition(self, name):
+        global frameControllers
+        return frameControllers[name].dofs.position[0]
+
+    def setTarget(self, name, index, value):
+        global frameControllers
+        targetOrig=frameControllers[name].progressiveTarget.target
+        target=list()
+        for t in targetOrig:
+            target+=t
+        target[int(index)]=value
+        frameControllers[name].setTarget(target)
+
+class DisplayQmlInteractor(Sofa.PythonScriptController) :
+
+    def setShowBonesRigids(self, show):
+        global scene
+        for bone in scene.rigids.values():
+            bone.dofs.showObject = show
+
+    def setShowAnatomicalFrames(self, show):
+        global controllableFrames
+        for name,frame in controllableFrames.items():
+            if "A_" in name:
+                frame.dofs.showObject = show
+
+    def setShowWorldFrames(self, show):
+        global controllableFrames
+        for name,frame in controllableFrames.items():
+            if "W_" in name:
+                frame.dofs.showObject = show
+
+    def setShowJointsOffset(self, show):
+        global scene
+        for joint in scene.joints.values():
+            joint.node.getParents()[0].getObject("dofs").showObject = show
+            joint.node.getParents()[1].getObject("dofs").showObject = show
+
+
+    def setShowGaussPoint(self, show):
+        global scene
+        for behavior in scene.behaviors.values():
+            behavior.sampler.showSamples = show
+
+    def setShowBones(self, show):
+        global scene
+        for bone in scene.rigids.values():
+            for visual in bone.visuals.values():
+                visual.node.activated = show
+
+    def setShowSkin(self, show):
+        global scene
+        global model
+        for solid in model.solidsByTag["skin"]:
+            for visual in scene.visuals[solid.id].values():
+                visual.node.activated = show
+
+    def setShowSlidingContact(self, show):
+        global scene
+        for slidingContact in scene.slidingContacts.values():
+            slidingContact.node.getObject("visualStyle").displayFlags="showMapping" if show else "hideMapping"

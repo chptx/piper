@@ -41,7 +41,8 @@ set(QML_FILES
     module/sofaDisplay/QualityOptionsTab.qml
     module/sofaSmoothing/sofaSmoothing.qml
     module/sofaPositioning/sofaPositioning.qml
-    module/sofaPositioning/JointsController.qml
+    module/sofaPositioning/JointController.qml
+    module/sofaPositioning/FrameController.qml
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
 )
@@ -52,6 +53,7 @@ set(SOFA_SCENES
     module/sofaPositioning/scenePreparePositioning.py
     module/sofaPositioning/scenePositioning.py
     module/sofaDisplay/DisplayTools.py
+    module/empty.scn
 )
 
 set(QRC_FILES
@@ -84,6 +86,9 @@ install(TARGETS piper
 file(GLOB PIPER_DTD_PATH
         "${CMAKE_SOURCE_DIR}/../share/*.dtd")
 get_filename_component(PIPER_DTD_PATH "${PIPER_DTD_PATH}" ABSOLUTE)
+file(GLOB FORMAT_RULES_PATH
+        "${CMAKE_SOURCE_DIR}/../share/formatrules/*.xml") 
+get_filename_component(FORMAT_RULES_PATH "${FORMAT_RULES_PATH}" ABSOLUTE)
 set(SOFA_SCENES_FULLPATH)
 foreach(sofa_scenes_i ${SOFA_SCENES})
 	if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${sofa_scenes_i})
@@ -110,10 +115,12 @@ foreach(SCENE ${SOFA_SCENES})
 endforeach(SCENE ${SOFA_SCENES})
 # sofa scene: install
 file(COPY ${PIPER_DTD_PATH} DESTINATION .)
+file(COPY ${FORMAT_RULES_PATH} DESTINATION .)
 endif(NOT MSVC_IDE)
 
 install(FILES ${SOFA_SCENES} DESTINATION bin)
 install(FILES ${PIPER_DTD_PATH} DESTINATION bin)
+install(FILES ${FORMAT_RULES_PATH} DESTINATION bin)
 
 #installing xmllint
 if(WIN32)
@@ -122,7 +129,7 @@ endif(WIN32)
 
 #copying DTD and SOFA SCENES + DLLS to VS directory to ease debugging
 if(MSVC_IDE)
-    SET(FILES_TOCOPY ${PIPER_DTD_PATH} ${SOFA_PLUGINS_FULLPATH})
+    SET(FILES_TOCOPY ${PIPER_DTD_PATH} ${SOFA_PLUGINS_FULLPATH} ${FORMAT_RULES_PATH})
     foreach( FILES_TOCOPY_i ${FILES_TOCOPY})
         ADD_CUSTOM_COMMAND(
             TARGET piper

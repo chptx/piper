@@ -16,7 +16,7 @@ set(SOFA_USE_EXTERNAL False CACHE BOOL "Use the specified Sofa install (yes/no)"
 
 set(SOFA_VERSION_NUM "1_0" CACHE VERSION "sofa version number")
 
-set(SOFA_USE_FLOAT False CACHE BOOL "set this if sofa was compiled with SOFA_USE_FLOAT option")
+set(SOFA_USE_FLOAT True CACHE BOOL "set this if sofa was compiled with SOFA_USE_FLOAT option")
 set(SOFA_USE_DOUBLE False CACHE BOOL "set this if sofa was compiled with SOFA_USE_DOUBLE option")
 
 set(SOFA_BUILD_SUFFIX "" CACHE STRING "sofa build suffix (d=debug, rd=ReleaseWithDebugInfo, default=Relase/minSizeRelease)")

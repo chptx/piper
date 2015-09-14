@@ -13,8 +13,10 @@ Item {
     id: sofaPositioning
 
     property bool scenePreparation: true
+    property var viewers: SofaApplication.viewers // TODO: Move this somewhere else ?
 
     Component.onCompleted: {
+        sofaScene.asynchronous = true;
         var sceneFile = "file:scenePreparePositioning.py"
         if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
             sofaScene.reload()
@@ -23,24 +25,41 @@ Item {
         visible = true;
     }
     Component.onDestruction: {
-        sofaScene.source = "";
+        sofaScene.source = "file:empty.scn";
     }
 
     Connections {
         target: sofaScene
         onStatusChanged: {
+//            return;
             if (sofaScene.status === Scene.Ready) {
                 if (sofaPositioning.scenePreparation) {
                     sofaPositioning.scenePreparation = false;
+                    sofaScene.asynchronous = false;
                     sofaScene.source = "file:scenePositioning.py";
                 }
                 else {
-                    var boneIds = sofaScene.pythonInteractor.call("FixedBoneQmlInteractor", "getBoneIds");
+                    // back to the default value
+                    sofaScene.asynchronous = true;
+                    sofaPositioning.scenePreparation = true;
+                    var boneIds = sofaScene.pythonInteractor.call("fixedBonesInteractor", "getBoneIds");
                     fixedBonesListModel.clear();
                     for (var i=0; i<boneIds.length; i++)
                         fixedBonesListModel.append({"id":boneIds[i]});
                     fixedBonesTableView.resizeColumnsToContents();
-//                    sofaScene.play = true
+                }
+            }
+        }
+    }
+
+    // TODO: Move this somewhere else ?
+    Connections {
+        target: sofaScene
+        onStepEnd: {
+            for (var i = 0; i < viewers.length; i++) {
+                if(viewers[i].saveVideo) {
+                    var folder = viewers[i].folderToSaveVideo;
+                    viewers[i].saveVideoInFile(folder,i);
                 }
             }
         }
@@ -60,7 +79,7 @@ Item {
                 DynamicContent {
                     defaultContentName: "Viewer"
                     sourceDir: "qrc:/SofaWidgets"
-                    properties: {"scene": sofaScene, "culling": true}
+                    properties: {"scene": sofaScene, "culling": true, "defaultCameraOrthographic": true }
                 }
             }
         }
@@ -68,43 +87,82 @@ Item {
         Rectangle {
             clip: true
             color: "lightgrey"
-            Layout.minimumWidth: 250
+            Layout.minimumWidth: 300
             Layout.fillHeight: true
             ColumnLayout {
                 width: parent.width
                 CollapsibleGroupBox {
                     Layout.fillWidth: true
                     title: "Control"
-                    RowLayout {
-                        Button {
-                            id: positioningButton
-                            text: "Positioning"
-                            tooltip: "Start/Stop the positioning process"
-                            checkable: true
-                            onCheckedChanged: if(sofaScene) sofaScene.play = positioningButton.checked
+                    ColumnLayout {
+                        width: parent.width
+                        RowLayout {
+                            width: parent.width
+                            Button {
+                                id: positioningButton
+                                text: "Positioning"
+                                tooltip: "Start/Stop the positioning process"
+                                checkable: true
+                                onCheckedChanged: {
+                                    if(sofaScene) {
+                                        sofaScene.play = positioningButton.checked;
+                                        fpsDisplay.enabled = positioningButton.checked;
+                                    }
+                                }
 
-                            Connections {
-                                target: sofaScene
-                                ignoreUnknownSignals: true
-                                onPlayChanged: {
-                                    positioningButton.checked = sofaScene.play;
+                                Connections {
+                                    target: sofaScene
+                                    ignoreUnknownSignals: true
+                                    onPlayChanged: {
+                                        positioningButton.checked = sofaScene.play;
+                                    }
                                 }
                             }
+                            Button {
+                                id: resetButton
+                                text: "Reset"
+                                tooltip: "Reset the positioning"
+                                onClicked: {
+                                    if(sofaScene)
+                                        sofaScene.reset();
+                                }
+                            }
+                            FPSDisplay {
+                                id: fpsDisplay
+                                Layout.fillWidth: true
+                                Layout.alignment: Qt.AlignRight
+                                enabled: false
+                                horizontalAlignment: Text.AlignHRight
+                                verticalAlignment: Text.AlignVCenter
+                            }
                         }
-                        Button {
-                            id: resetButton
-                            text: "Reset"
-                            tooltip: "Reset the positioning"
-                            onClicked: {
-                                if(sofaScene)
-                                    sofaScene.reset();
+                        RowLayout {
+                            CheckBox {
+                                text: "Compute all nodes"
+                                checked: true
+                                onClicked: {
+                                    sofaScene.setDataValue("@/piper/dofAffine/dof/allNodes.activated", checked); // TODO get the path from scene.nodes["dof"]
+                                    if (!sofaScene.playing)
+                                        sofaScene.step(); // needed to update nodes positions
+                                    updateModelButton.enabled = checked;
+                                }
+                            }
+                            Button {
+                                id: updateModelButton
+                                text: "Update Model"
+                                enabled: true
+                                onClicked: {
+                                    sofaScene.sendGUIEvent("","exportFullModel","");
+                                    sofaScene.sendGUIEvent("","exportEntities","");
+                                    context.logDone("Model updated");
+                                }
                             }
                         }
                     }
                 }
 
                 CollapsibleGroupBox {
-                    width: parent.width
+                    Layout.fillWidth: true
                     title: "Fixed bones"
                     ColumnLayout {
                         width: parent.width
@@ -126,7 +184,7 @@ Item {
                         }
                         TableView {
                             id: fixedBonesTableView
-                            width: parent.width
+                            Layout.fillWidth: true
                             Layout.minimumHeight: 150
                             selectionMode: SelectionMode.MultiSelection
                             headerVisible: false
@@ -144,47 +202,138 @@ Item {
                                 onSelectionChanged: {
                                     for (var i=0; i<fixedBonesListModel.count; i++) {
 //                                        console.log(i+" "+fixedBonesListModel.get(i)["id"]+" "+fixedBonesTableView.selection.contains(i))
-                                        sofaScene.pythonInteractor.call("FixedBoneQmlInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesTableView.selection.contains(i));
+                                        sofaScene.pythonInteractor.call("fixedBonesInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesTableView.selection.contains(i));
                                     }
                                 }
                             }
                         }
                     }
                 }
-                JointsController {
-                    id: jointsController
+                JointController {
+                    id: jointController
+                    width: parent.width
+                }
+                FrameController {
+                    id: frameController
                     width: parent.width
                 }
                 CollapsibleGroupBox {
-                    width: parent.width
-                    title: "Update Model"
-                    RowLayout {
-                        CheckBox {
-                            text: "Compute all nodes"
-                            checked: true
-                            onClicked: {
-                                if (checked) {
-                                    sofaScene.setDataValue("@/piper/dof/allNodes.activated", true);
-                                    updateModelButton.enabled = true;
+                    Layout.fillWidth: true
+                    title: "Visualisation"
+                    ColumnLayout {
+                        width: parent.width
+                        GroupBox {
+                            Layout.fillWidth: true
+                            title: "Entity"
+                            GridLayout {
+                                columns: 2
+                                CheckBox {
+                                    text: "Bones"
+                                    checked: true
+                                    onClicked: {
+                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowBones", checked)
+                                    }
                                 }
-                                else {
-                                    sofaScene.setDataValue("@/piper/dof/allNodes.activated", false);
-                                    updateModelButton.enabled = false
+                                CheckBox {
+                                    text: "Skin"
+                                    checked: true
+                                    onClicked: {
+                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowSkin", checked)
+                                    }
                                 }
                             }
                         }
-                        Button {
-                            id: updateModelButton
-                            text: "Update Model"
-                            enabled: true
-                            onClicked: {
-                                sofaScene.sendGUIEvent("","exportFullModel","");
-                                sofaScene.sendGUIEvent("","exportEntities","");
-                                context.logDone("Model updated");
+                        GroupBox {
+                            Layout.fillWidth: true
+                            title: "Model"
+                            GridLayout {
+                                columns: 2
+                                CheckBox {
+                                    text: "Anatomical frames"
+                                    checked: false
+                                    onClicked: {
+                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowAnatomicalFrames", checked)
+                                    }
+                                }
+                                CheckBox {
+                                    text: "Joint frames"
+                                    checked: false
+                                    onClicked: {
+                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowJointsOffset", checked)
+                                    }
+                                }
+                                CheckBox {
+                                    text: "World frames"
+                                    checked: false
+                                    onClicked: {
+                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowWorldFrames", checked)
+                                    }
+                                }
+                            }
+                        }
+                        GroupBox {
+                            Layout.fillWidth: true
+                            title: "Simulation"
+                            GridLayout {
+                                columns: 2
+                                CheckBox {
+                                    text: "Bone frames"
+                                    checked: false
+                                    onClicked: {
+                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowBonesRigids", checked)
+                                    }
+                                }
+                                CheckBox {
+                                    text: "Soft tissue affines"
+                                    checked: false
+                                    onClicked: {
+                                        sofaScene.setDataValue("@/piper/dofAffine/dofs.showObject", checked);
+                                    }
+                                }
+                                CheckBox {
+                                    text: "Sliding contacts"
+                                    checked: false
+                                    onClicked: {
+                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
+                                    }
+                                }
+                                CheckBox {
+                                    text: "Integration points"
+                                    checked: false
+                                    onClicked: {
+                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowGaussPoint", checked)
+                                    }
+                                }
                             }
                         }
                     }
                 }
+//                CollapsibleGroupBox {
+//                    Layout.fillWidth: true
+//                    title: "Update Model"
+//                    RowLayout {
+//                        CheckBox {
+//                            text: "Compute all nodes"
+//                            checked: true
+//                            onClicked: {
+//                                sofaScene.setDataValue("@/piper/dofAffine/dof/allNodes.activated", checked); // TODO get the path from scene.nodes["dof"]
+//                                if (!sofaScene.playing)
+//                                    sofaScene.step(); // needed to update nodes positions
+//                                updateModelButton.enabled = checked;
+//                            }
+//                        }
+//                        Button {
+//                            id: updateModelButton
+//                            text: "Update Model"
+//                            enabled: true
+//                            onClicked: {
+//                                sofaScene.sendGUIEvent("","exportFullModel","");
+//                                sofaScene.sendGUIEvent("","exportEntities","");
+//                                context.logDone("Model updated");
+//                            }
+//                        }
+//                    }
+//                }
             }
         }
     }

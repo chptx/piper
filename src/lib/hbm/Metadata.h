@@ -15,9 +15,11 @@
 #include <map>
 
 #include "Landmark.h"
+#include "ControlPoint.h"
 #include "Entity.h"
 #include "FEModel.h"
 #include "EntityJoint.h"
+#include "EntityContact.h"
 
 namespace piper {
 namespace hbm {
@@ -37,6 +39,7 @@ public:
     typedef std::map<Id, InteractionControlPoint> InteractionControlPointCont; ///< Container type for control points
     typedef std::map<std::string, Entity> EntityCont; ///< Container type for entities
     typedef std::map<std::string, EntityJoint> JointCont; ///< Container type for joints
+    typedef std::map<std::string, EntityContact> ContactCont; ///< Container type for contacts
 
     /// Construct empty metadata
     Metadata();
@@ -45,18 +48,16 @@ public:
     void clear();
 
     /// clear the metadata and set the new source
-    void setSource(FE_FORMAT sourceFormat, std::string const& sourceModelFile);
+    void setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile);
 
-    /// clear the metadata and set the new source
-    void setSource(std::string const& rulesFile, std::string const& sourceModelFile);
+	/// set format name
+	void setNameFormat( const std::string& name);
+
+	/// set format name
+	std::string getNameFormat() const;
 
     /// clear the metadata and read the @param file
     void read(std::string file);
-
-    /// version (major) of the piper application which was used to write this model
-    unsigned int versionMajor() const {return m_versionMajor;}
-    /// version (minor) of the piper application which was used to write this model
-    unsigned int versionMinor() const {return m_versionMinor;}
 
     /**
      * Write the Metadata to @param file, take care of sourceModel and mesh path, they are relative to @param file
@@ -72,12 +73,15 @@ public:
      */
     std::string sourcePath() const;
 	std::string rulePath() const;
-    FE_FORMAT sourceFormat() const;
+    std::string sourceFormat() const;
 
     /**
      * @return absolute path to the mesh
      */
     std::string meshPath() const;
+
+    void setLengthUnit(std::string const& unit);
+    std::string const& lengthUnit() const {return m_lengthUnit;}
 
     LandmarkCont const& landmarks() const;
     Landmark& landmark(std::string const& name);
@@ -94,7 +98,12 @@ public:
 	bool hasEntity( const std::string& entityname) const;
     bool addEntity(Entity const& entity);
 
-	JointCont const& joints() {return m_joints;}
+    ContactCont const& contacts() const {return m_contacts;}
+    EntityContact const& contact( const std::string& contactname) const;
+	bool hasContact( const std::string& contactname) const;
+    bool addContact(EntityContact const& contact);
+
+    JointCont const& joints() const {return m_joints;}
     EntityJoint const& joint( const std::string& jointname) const;
 	bool hasJoint( const std::string& jointname) const;
     bool addJoint(EntityJoint const& joint);
@@ -107,16 +116,18 @@ private:
      */
     std::string absolutePath(std::string const& path) const;
 
-    unsigned int m_versionMajor, m_versionMinor;
     std::string m_modelPath;
     std::string m_source;
     std::string m_mesh;
 	std::string m_rules;
-    FE_FORMAT m_sourceFormat;
+    std::string m_sourceFormat;
+	std::string m_nameFormat;
+    std::string m_lengthUnit; ///< string representation of the length unit of the model (m,dm,cm,mm)
     LandmarkCont m_landmarks;
     InteractionControlPointCont m_controlPoints;
     EntityCont m_entities;
 	JointCont m_joints;
+	ContactCont m_contacts;
 
 };
 

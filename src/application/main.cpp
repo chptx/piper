@@ -125,7 +125,8 @@ int main(int argc, char *argv[])
 
 		engine.rootContext()->setContextProperty("context", &Context::instance());
 
-        Context::log() << INFO << QStringLiteral("Piper application started") << lendl;
+        Context::log() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started" << lendl;
+
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 
         return app.exec();

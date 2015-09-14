@@ -41,14 +41,22 @@ public:
 	const QMatrix4x4& view() const;
 	const QMatrix4x4& model() const;
 
-    Q_INVOKABLE QVector3D eye() const				{return model().column(3).toVector3D();}
+    Q_INVOKABLE QVector3D eye() const				{return  model().column(3).toVector3D();}
 
     Q_INVOKABLE QVector3D direction() const			{return -model().column(2).toVector3D().normalized();}
     Q_INVOKABLE QVector3D up() const				{return  model().column(1).toVector3D().normalized();}
     Q_INVOKABLE QVector3D right() const				{return  model().column(0).toVector3D().normalized();}
 
-    Q_INVOKABLE double computeDepth(const QVector3D& point);
-    Q_INVOKABLE QVector3D projectOnViewPlane(const QVector3D& point, double depth);
+    Q_INVOKABLE double zNear() const                {return myZNear;}
+    Q_INVOKABLE double zFar() const                 {return myZFar;}
+
+    /// @return depth in normalized device coordinate (ndc) space
+    Q_INVOKABLE double computeDepth(const QVector3D& wsPosition) const;
+
+    Q_INVOKABLE QVector3D projectOnViewPlane(const QVector3D& wsPosition, double depth) const;
+
+    Q_INVOKABLE QVector3D projectOnViewSpaceXAxis(const QVector3D& wsVector) const;
+    Q_INVOKABLE QVector3D projectOnViewSpaceYAxis(const QVector3D& wsVector) const;
 
 public slots:
     void viewFromFront();
@@ -66,6 +74,8 @@ public slots:
     void lookAt(const QVector3D& eye, const QVector3D& target, const QVector3D& up);
     void fit(const QVector3D& min, const QVector3D& max);
 
+    void alignCameraAxis();
+
 public:
     void setOrthoLeft(double left);
     void setOrthoRight(double right);
@@ -73,13 +83,14 @@ public:
     void setOrthoTop(double top);
 
     void setPerspectiveFovY(double fovY);
-    void setPerspectiveAspectRatio(double aspectRatio);
+    void setAspectRatio(double aspectRatio);
 	void setZNear(double zNear);
 	void setZFar(double zFar);
 
 private:
     void computeOrthographic();
     void computeModel();
+    QVector3D computeNearestAxis(QVector3D axis,int& nearAxisIndex, int caseTested = -1);
 
 private:
     bool                myOrthographic;
@@ -88,7 +99,7 @@ private:
     double              myOrthoBottom;
     double              myOrthoTop;
     double				myPerspectiveFovY;
-    double				myPerspectiveAspectRatio;
+    double				myAspectRatio;
 	double				myZNear;
 	double				myZFar;
 

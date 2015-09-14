@@ -9,41 +9,13 @@
 #include <string>
 #include <algorithm>
 
+#include "types.h"
+
+/** \ingroup libhbm
+ * @{
+ */
 namespace piper {
 	namespace hbm {
-		// **********************************************************
-		// To define typedef based on string
-		// **********************************************************
-		class stringTypeDef {
-		public:
-			stringTypeDef() {};
-			stringTypeDef(const std::string &strname) : m_type(strname) {};
-			std::string getName() const {return m_type;};
-			void setName(const std::string &strname)  {m_type=strname;};
-			bool operator== (const std::string &other) const {
-				return (m_type == other) ;
-			}
-			bool operator!= (const std::string &other) {
-				return !(*this == other);
-			}
-			bool operator== (const stringTypeDef &other) const {
-				return (m_type == other.getName()) ;
-			}
-			bool operator!= (const stringTypeDef &other) {
-				return !(*this == other);
-			}
-			bool operator< (const stringTypeDef &other) const {
-				return (m_type < other.getName()) ;
-			}
-			bool operator> (const stringTypeDef &other) const {
-				return !(m_type < other.getName()) ;
-			}
-		protected:
-
-		private:
-			std::string m_type;
-		};
-
 
 		// **********************************************************
 		// FilePart utility
@@ -114,10 +86,16 @@ namespace piper {
 			}
 			result.insert(result.begin() + iterator, max);
 			return result;
-		};
+        }
+
+        /** Compute the least square sphere \param center \param radius which best fits the \param points. It uses a maximim number of \param maxIterations for the fixed-point algorithm.
+         * \see Theory from http://www.geometrictools.com/Documentation/LeastSquaresFitting.pdf
+         * @return the effective number of iteration of the fixed-point algorithm.
+         */
+        unsigned int fitSphere(VCoord const& points, Coord& center, double& radius, unsigned int maxIterations=1000);
 
 	}
 }
-
+/** @} */
 
 #endif

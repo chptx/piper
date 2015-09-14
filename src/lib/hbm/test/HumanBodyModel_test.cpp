@@ -14,13 +14,13 @@ protected:
 	}
 };
 
-TEST(read, HumanBodyModel_test) {
+TEST(HumanBodyModel_test, read) {
 	HumanBodyModel hbm;
 	hbm.read("data/model_01.xml");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 }
-TEST(doubleread, HumanBodyModel_test) {
+TEST(HumanBodyModel_test, doubleread) {
 	HumanBodyModel hbm;
 	hbm.read("data/model_01.xml");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
@@ -34,19 +34,21 @@ TEST(doubleread, HumanBodyModel_test) {
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 }
 
-TEST(setSource, HumanBodyModel_test) {
+TEST(HumanBodyModel_test, setSource) {
 	HumanBodyModel hbm;
-	hbm.setSource("data/Parsingrules_LSDyna_Fixed.xml", "data/model_01.dyn");
+    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml", "data/model_01_description_LSDyna.xml", "data/model_01.dyn", "mm");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
-	EXPECT_EQ(2, hbm.metadata().landmarks().size());
+	EXPECT_EQ(3, hbm.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 }
 
-TEST(new_model_parse, HumanBodyModel_test) {
+TEST(HumanBodyModel_test, new_model_parse) {
 	std::string sourceModelFile="data/model_01.dyn";
-	std::string ruleFile="data/Parsingrules_LSDyna_Fixed.xml";
-	HumanBodyModel hbm(ruleFile, sourceModelFile);
+	std::string sourceModelDescrFile="data/model_01_description_LSDyna.xml";
+	std::string ruleFile="../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml";
+    HumanBodyModel hbm;
+    hbm.setSource(ruleFile, sourceModelDescrFile, sourceModelFile, "mm");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	// entities
 	EXPECT_EQ(4, hbm.metadata().entities().size());
@@ -59,11 +61,13 @@ TEST(new_model_parse, HumanBodyModel_test) {
 	EXPECT_EQ(0, hbm.metadata().entity("Entity_2").groupElement3D.size());
 	EXPECT_EQ(0, hbm.metadata().entity("Entity_2").groupNode.size());
 	//landmarks
-	EXPECT_EQ(2, hbm.metadata().landmarks().size());
-	EXPECT_TRUE( hbm.metadata().hasLandmark("Landmark_1"));
-	EXPECT_TRUE( hbm.metadata().landmark("Landmark_1").getLandmarkType()==Landmark::LandmarkType::LANDMARK_POINT);
+	EXPECT_EQ(3, hbm.metadata().landmarks().size());
+	EXPECT_TRUE( hbm.metadata().hasLandmark("LandMark_1_point"));
+	EXPECT_TRUE( hbm.metadata().landmark("LandMark_1_point").type()==Landmark::Type::POINT);
+	EXPECT_TRUE( hbm.metadata().hasLandmark("LandMark_11_point"));
+	EXPECT_TRUE( hbm.metadata().landmark("LandMark_11_point").type()==Landmark::Type::POINT);
 	EXPECT_TRUE( hbm.metadata().hasLandmark("Landmark_2"));
-	EXPECT_TRUE( hbm.metadata().landmark("Landmark_2").getLandmarkType()==Landmark::LandmarkType::LANDMARK_SPHERE);
+	EXPECT_TRUE( hbm.metadata().landmark("Landmark_2").type()==Landmark::Type::SPHERE);
 	//joint
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_1"));
@@ -74,10 +78,33 @@ TEST(new_model_parse, HumanBodyModel_test) {
 	}
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_2"));
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_3_generalized_spring"));
+	Eigen::Quaternion<double> q = hbm.fem().getFrameOrientation( hbm.metadata().joint("Joint_3_generalized_spring").getEntity1FrameId());
+    EXPECT_FLOAT_EQ(1.0, q.w());
+    EXPECT_FLOAT_EQ(0.0, q.x());
+    EXPECT_FLOAT_EQ(0.0, q.y());
+    EXPECT_FLOAT_EQ(0.0, q.z());
+	//contact
+	EXPECT_EQ(2, hbm.metadata().contacts().size());
+	EXPECT_TRUE( hbm.metadata().hasContact("contact_1"));
+    EXPECT_EQ(EntityContact::Type::SLIDING, hbm.metadata().contact("contact_1").type());
+    EXPECT_EQ("Entity_1", hbm.metadata().contact("contact_1").entity1());
+    EXPECT_EQ("Entity_2", hbm.metadata().contact("contact_1").entity2());
+    EXPECT_EQ(6, hbm.metadata().contact("contact_1").group1());
+    EXPECT_EQ(14, hbm.metadata().contact("contact_1").group2());
+	EXPECT_TRUE( hbm.metadata().contact("contact_1").keepThickness());
+	EXPECT_TRUE( hbm.metadata().hasContact("contact_2"));
+    EXPECT_EQ(EntityContact::Type::SLIDING, hbm.metadata().contact("contact_2").type());
+    EXPECT_EQ("Entity_1", hbm.metadata().contact("contact_2").entity1());
+    EXPECT_EQ("Entity_4_Auto", hbm.metadata().contact("contact_2").entity2());
+    EXPECT_EQ(6, hbm.metadata().contact("contact_2").group1());
+    EXPECT_EQ(7, hbm.metadata().contact("contact_2").group2());
+	EXPECT_FALSE( hbm.metadata().contact("contact_2").keepThickness());
+    EXPECT_FLOAT_EQ(0.5, hbm.metadata().contact("contact_2").thickness());
+
 }
 
 
-TEST(write, HumanBodyModel_test) {
+TEST(HumanBodyModel_test, write) {
 	HumanBodyModel hbm01("data/model_01.xml");
 	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
 	tmp /= "piper_hbm_test_HumanBodyModel.xml";
@@ -92,10 +119,10 @@ TEST(write, HumanBodyModel_test) {
 }
 
 // test to check that a newly created model from a vendor file is equivalent to its saved version in the piper format
-TEST(new_write_read, HumanBodyModel_test)
+TEST(HumanBodyModel_test, new_write_read)
 {
 	HumanBodyModel hbm;
-	hbm.setSource("data/Parsingrules_LSDyna_Fixed.xml", "data/model_01.dyn");
+    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml", "data/model_01_description_LSDyna.xml", "data/model_01.dyn", "mm");
 
 	//read ls-dyna
 	unsigned int nbNode = hbm.fem().getNbNode();
@@ -150,4 +177,25 @@ TEST(new_write_read, HumanBodyModel_test)
 	EXPECT_EQ(SizecontentGroupG, hbm2.fem().get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size());
 	EXPECT_EQ(SizeFEJoint, hbm2.fem().getNbJoints());
 	EXPECT_EQ(SizeFrame, hbm2.fem().getNbFrames());
+}
+
+TEST(getEntityEnvelop, HumanBodyModel_test) {
+	HumanBodyModel hbm;
+	hbm.read("data/model_01.xml");
+	Entity const& entity = hbm.metadata().entity("Entity_4_Auto");
+
+	std::vector<ElemDef> v3d, v2d;
+	for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
+		SId sid = hbm.fem().getGroupElements3D(*it).get();
+		for(auto it=sid.begin(); it!=sid.end(); ++it) {
+			v3d.push_back( hbm.fem().getElement3D(*it).get());	
+		}
+	}
+	v2d = Element3D::extractElement2DfromElement3Ddefinition( v3d);
+    std::vector<ElemDef> const& env2d = entity.getEnvelopElements(hbm.fem());
+	EXPECT_EQ( 9, v2d.size());
+	EXPECT_EQ( 13, env2d.size());
+    EXPECT_EQ( 18, entity.getEnvelopNodes(hbm.fem()).size());
+    EXPECT_EQ( 18, entity.getEnvelopNodesToIndexMap(hbm.fem()).size());
+    EXPECT_EQ( 7, entity.getEnvelopNodesToIndexMap(hbm.fem()).at(15));
 }

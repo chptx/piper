@@ -9,13 +9,13 @@ def meshLoader(parentNode, filename, name=None, **args):
         _name="loader_"+filename
     else:
         _name=name
-    return parentNode.createObject('PiperMeshLoader', entityName=filename, name=_name, **args)
+    return parentNode.createObject('PiperMeshLoader', entityName=filename, name=_name, envelopOnly=True, **args) # no where else to put the envelopOnly=True option
 
 def getFirstVertex(mesh):
     """ designed to replace Anatomy.Tools.getFirstVertex
     """
     hbmModel = piper.common.Context.instance().model()
-    entity = hbmModel.metadata().entities()[mesh]
+    entity = hbmModel.metadata().entity(mesh)
     if len(entity.groupElement2D) > 0:
         vertex = entity.getOneVertex(hbmModel.fem())
         return vertex

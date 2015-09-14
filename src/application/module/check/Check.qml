@@ -13,8 +13,6 @@ Item {
         visible = true;
     }
 
-    property int margin: 10
-
     anchors.fill: parent
     TextArea {
         id: display
@@ -24,9 +22,9 @@ Item {
         text:myCheck.info
         Button {
             anchors.top: parent.top
-            anchors.topMargin: margin
+            anchors.topMargin: itemMargin
             anchors.right: parent.right
-            anchors.rightMargin: margin
+            anchors.rightMargin: itemMargin
             action: refreshAction
         }
     }

@@ -31,10 +31,10 @@ def createSceneAndController(rootNode):
     # CHECK = hbmModel.metadata().entity("Left_femur")
     # print "CHECK Left_femur", "Left_femur" in hbmModel.metadata().entities(), CHECK.name(), len(CHECK.groupElement2D)
     # CHECK.printInfo()
-
-    model = piper.common.Context.instance().model()
     
-    SofaPython.units.local_length = SofaPython.units.length_mm
+    SofaPython.units.setLocalUnits(length=piper.common.Context.instance().model().metadata().lengthUnit())
+
+    global model
     model = SofaPiper.sml.Model()
     
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
@@ -45,16 +45,24 @@ def createSceneAndController(rootNode):
     global scene
     scene = Anatomy.sml.ScenePrepare(rootNode, model, tmpDir)
 
-    scene.param.voxelSize=7E-3
+#   lazy parameters
+    scene.param.voxelSize=5E-3
+    scene.param.coarseningFactor = 2
+#    scene.param.voxelSize=2E-3
+#    scene.param.coarseningFactor = 5
     scene.param.nodeDensity = 600
     scene.param.GPDensity = 1
     scene.param.GPType = "332"
 
+    scene.param.samplingMethod='global'
+#    scene.param.samplingAdditionalPosition = [[115, 69, 220]]
     scene.param.showRigid=True
     scene.param.showRigidScale=0.05
 
     scene.param.showAffine=True
     scene.param.showAffineScale=0.02
+
+    scene.param.showRigidVertex = True
 
     scene.createScene()
 

@@ -6,6 +6,8 @@
 %include "std_set.i"
 %include "std_map.i"
 
+%include "eigen.i"
+
 %{
 #include "types.h"
 #include "HumanBodyModel.h"
@@ -13,12 +15,16 @@
 #include "FEModel.h"
 #include "Entity.h"
 #include "EntityJoint.h"
+#include "EntityContact.h"
 #include "Landmark.h"
+#include <Eigen/Dense>
+#include <Eigen/Geometry>
 %}
 
 namespace std {
 %template(EntityCont) std::map<std::string, piper::hbm::Entity>;
 %template(JointCont)  std::map<std::string, piper::hbm::EntityJoint>;
+%template(ContactCont) std::map<std::string, piper::hbm::EntityContact>;
 %template(SId) std::set<unsigned int>;
 %template(Vecd) std::vector<double>;
 %template(Vecb) std::vector<bool>;
@@ -32,6 +38,8 @@ namespace hbm {
 
 typedef unsigned int Id;
 typedef std::set<Id> SId;
+typedef Eigen::Vector3d Coord;
+%eigen_typemaps(piper::hbm::Coord)
 
 %nodefaultctor HumanBodyModel;
 %nodefaultdtor HumanBodyModel;
@@ -73,12 +81,34 @@ public:
 
 // workaround for the EntityJoint::getDof() method
 %extend EntityJoint {
-    std::vector<bool> getDofVec() {
+    std::vector<bool> getDofVec() const {
         std::vector<bool> dofVec;
         dofVec.insert(dofVec.begin(), self->getDof().begin(), self->getDof().end());
         return dofVec;
     }
 };
+
+class EntityContact {
+public:
+    std::string const& name() const;
+
+    std::string const& entity1() const;
+    std::string const& entity2() const;
+
+    piper::hbm::Id group1() const;
+    piper::hbm::Id group2() const;
+
+    bool keepThickness() const;
+    double thickness() const;
+
+};
+
+%extend EntityContact {
+std::string const& typeStr() const {
+    return piper::hbm::EntityContactType_str[(unsigned int)self->type()];
+}
+};
+
 
 class Frame {
 public:
@@ -103,16 +133,16 @@ public:
 
 %extend FEModel {
     std::vector<double> getFrameOrientationVec( const Id& id) const {
-        piper::hbm::Quaternion q = self->getFrameOrientation(id);
+        Eigen::Quaternion<double> q = self->getFrameOrientation(id);
         std::vector<double> vec;
-        vec.push_back(q.x);vec.push_back(q.y);vec.push_back(q.z);vec.push_back(q.w);
+        vec.push_back(q.x());vec.push_back(q.y());vec.push_back(q.z());vec.push_back(q.w());
         return vec;
     }
 
     std::vector<double> getFrameOriginVec( const Id& id) const {
-        piper::hbm::Nodecoord c = self->getFrameOrigin(id);
+        piper::hbm::Coord c = self->getFrameOrigin(id);
         std::vector<double> vec;
-        vec.push_back(c.getX());vec.push_back(c.getY());vec.push_back(c.getZ());
+        vec.push_back(c[0]);vec.push_back(c[1]);vec.push_back(c[2]);
         return vec;
     }
 };
@@ -128,6 +158,8 @@ class Landmark {
 public: 
 
  std::string name();
+ piper::hbm::Coord position(FEModel const& fem) const;
+
 };
 
 %nodefaultctor Metadata;
@@ -138,16 +170,22 @@ public:
 
 typedef std::map<std::string, piper::hbm::Entity> EntityCont;
 typedef std::map<std::string, piper::hbm::EntityJoint> JointCont;
+typedef std::map<std::string, piper::hbm::EntityContact> ContactCont;
+typedef std::map<std::string, piper::hbm::Landmark> LandmarkCont;
+typedef std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint> InteractionControlPointCont;
 
-EntityCont const& entities();
+std::string const& lengthUnit() const;
+
+EntityCont const& entities() const;
 piper::hbm::Entity const& entity(const std::string& entityname) const;
-JointCont& joints();
 
-typedef std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint> InteractionControlPointCont; 
+JointCont const& joints() const;
+
+ContactCont const& contacts() const;
+
 InteractionControlPointCont & interactionControlPoints();
 
-typedef std::map<std::string, piper::hbm::Landmark> LandmarkCont;
-LandmarkCont & landmarks();
+LandmarkCont const& landmarks() const;
 
 };
 

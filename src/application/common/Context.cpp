@@ -1,5 +1,7 @@
 #include "Context.h"
 
+#include <exception>
+
 #include <QDebug>
 #include <QFileInfo>
 #include <QFuture>
@@ -17,6 +19,51 @@
 namespace piper {
 
 using namespace hbm;
+
+// explicit wrapping for HumanBodyModel::setSource because QtConcurrent::run does not support more than 5 parameters (6 required with the generic wrapClassMethodCall solution)
+void wrap_HumanBodyModel_setSource(hbm::HumanBodyModel *model, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit) {
+    try {
+        model->setSource(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
+        Context::log() << DONE << lendl;
+    }
+    catch (std::exception const& e) {
+        model->clear();
+        Context::log() << ERRORMSG << e.what() << lendl;
+    }
+}
+
+#ifdef WIN32
+void wrap_HumanBodyModel_read(hbm::HumanBodyModel *model, std::string const& filename) {
+	try {
+        model->read(filename);
+        Context::log() << DONE << lendl;
+    }
+    catch (std::exception const& e) {
+        model->clear();
+        Context::log() << ERRORMSG << e.what() << lendl;
+    }
+}
+
+void wrap_HumanBodyModel_write(hbm::HumanBodyModel *model, std::string const& filename) {
+	try {
+		model->write(filename);
+        Context::log() << DONE << lendl;
+    }
+    catch (std::exception const& e) {
+        Context::log() << ERRORMSG << e.what() << lendl;
+    }
+}
+
+void wrap_HumanBodyModel_exportModel(hbm::HumanBodyModel *model, std::string const& directory, std::vector<std::string> const& msg) {
+	try {
+		model->exportModel(directory, msg);
+        Context::log() << DONE << lendl;
+    }
+    catch (std::exception const& e) {
+        Context::log() << ERRORMSG << e.what() << lendl;
+    }
+}
+#endif
 
 Context& Context::instance() {
     static Context context;
@@ -90,36 +137,58 @@ void Context::logFailed(QString const& message) {
     log(message);
 }
 
-void Context::newModel(const QUrl& parserRulesFile, const QUrl& sourceModelFile)
+void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
 {
-    newModel(parserRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString());
+    newModel(formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), lengthUnit.toStdString());
 }
 
-void Context::newModel(std::string const& rulesFile, std::string const& sourceModelFile)
+void Context::newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit)
 {
     m_modelFile = "";
     emit modelFileChanged();
 
-	Context::log() << START << "New model | rules: " << QString::fromStdString(rulesFile) << " | source: " << QString::fromStdString(sourceModelFile) << lendl;
+	Context::log() << START << "New model | format rules: " << QString::fromStdString(formatrulesFile) <<
+        " | model description: " << QString::fromStdString(modelrulesFile) <<
+		" | source: " << QString::fromStdString(sourceModelFile) << lendl;
 
-	// validity check of the parsing rules file
-	XMLValidationProcess xmllint(QString::fromStdString(rulesFile), "ParsingRules.dtd");
+	// validity check of the format rules file
+	XMLValidationProcess xmllint(QString::fromStdString(formatrulesFile), "FormatRules.dtd");
 	xmllint.setProcessChannelMode(QProcess::MergedChannels);
 
 	if (!xmllint.canBeStarted()) {
-		Context::log() << WARNING << "parser rule file validity cannot be started" << lendl;
+		Context::log() << WARNING << "Format rule file validity cannot be started" << lendl;
 	}
 	else if (!xmllint.isValid()) {
-		Context::log() << ERRORMSG << "parser rule file is not valid" << lendl;
+		Context::log() << ERRORMSG << "Format rule file is not valid" << lendl;
 		Context::log() << xmllint.readAllStandardOutput() << lendl;
 		emit modelChanged();
 		return;
 	}
 
-    if (BatchEngine::instance().isBatchMode())
-        model().setSource(rulesFile, sourceModelFile);
+	// validity check of the model rules file
+	XMLValidationProcess xmllintmodel(QString::fromStdString(modelrulesFile), "ModelRules.dtd");
+	xmllintmodel.setProcessChannelMode(QProcess::MergedChannels);
+
+	if (!xmllintmodel.canBeStarted()) {
+		Context::log() << WARNING << "Model description file validity cannot be started" << lendl;
+	}
+	else if (!xmllintmodel.isValid()) {
+		Context::log() << ERRORMSG << "Model description file is not valid" << lendl;
+		Context::log() << xmllintmodel.readAllStandardOutput() << lendl;
+		emit modelChanged();
+		return;
+	}
+	
+    if (BatchEngine::instance().isBatchMode()) {
+        model().setSource(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
+    }
     else {
-        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&)) &HumanBodyModel::setSource, rulesFile , sourceModelFile ) );
+//        void (*setSourceWrapperPtr)(piper::hbm::HumanBodyModel*, void (HumanBodyModel::*)(std::string const&, std::string const&, std::string const&, std::string const&), std::string const&, std::string const&, std::string const&, std::string const& );
+//        m_modelOperationWatcher.setFuture( QtConcurrent::run(
+//                                               setSourceWrapperPtr,
+//                                               &m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&, std::string const&, std::string const&)) &HumanBodyModel::setSource, formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit ) );
+
+        m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_HumanBodyModel_setSource, &m_model, formatrulesFile, modelrulesFile , sourceModelFile, lengthUnit ) );
     }
 }
 
@@ -143,33 +212,47 @@ void Context::openModel(std::string const& modelFile)
 
     if (BatchEngine::instance().isBatchMode())
         model().read(modelFile);
-    else
-        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::read, modelFile ) );
+    else {
+#ifndef WIN32
+        void (*readWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const&)
+                = &wrapClassMethodCall<HumanBodyModel, void (HumanBodyModel::*)(std::string const&), std::string const&>;
+        m_modelOperationWatcher.setFuture( QtConcurrent::run(
+                                               readWrapperPtr,
+                                               &m_model, &HumanBodyModel::read, modelFile ) );
+#else
+		m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model, modelFile ) );
+#endif
+    }
 }
 
 void Context::saveModel(std::string const& modelFile)
 {
-    m_modelFile=QUrl::fromLocalFile(QString::fromStdString(modelFile));
+    std::string _modelFile(modelFile);
+    if (QFileInfo(QString::fromStdString(_modelFile)).suffix() != "xml")
+        _modelFile += ".xml";
+
+    m_modelFile=QUrl::fromLocalFile(QString::fromStdString(_modelFile));
     modelFileChanged();
-    Context::log() << START << "Save model: " << m_modelFile.path() << lendl;
+    Context::log() << START << "Save model: " << m_modelFile.path() << " (+.vtu)" << lendl;
     // TODO: save the model does not change the model, this we do emit modelChanged
     if (BatchEngine::instance().isBatchMode())
-        model().write(modelFile);
-    else
-        m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::write, modelFile ) );
+        model().write(_modelFile);
+    else {
+#ifndef WIN32
+        void (*writeWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const&)
+                = &wrapClassMethodCall<HumanBodyModel, void (HumanBodyModel::*)(std::string const&), std::string const&>;
+        m_modelOperationWatcher.setFuture( QtConcurrent::run(
+                                               writeWrapperPtr,
+                                               &m_model, &HumanBodyModel::write, modelFile ) );
+#else
+		m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_HumanBodyModel_write, &m_model, modelFile ) );
+#endif
+    }
 }
 
 sofa::simulation::Simulation* Context::sofaSimulation()
 {
     return sofa::simulation::graph::getSimulation();
-}
-
-void Context::unloadSofa(){
-    //sofaSimulation()->unload(sofaSimulation()->GetRoot());
-  //  delete sofaSimulation();
-//    sofa::simulation::setSimulation(0);
-//    sofa::simulation::graph::getSimulation();
-   
 }
 
 void Context::exportModel(const QUrl& modelDirectory)
@@ -178,9 +261,16 @@ void Context::exportModel(const QUrl& modelDirectory)
 	std::vector<std::string> msgversion;
 	msgversion.push_back(" This file was generated by:");
 	msgversion.push_back("Piper application version "+ std::to_string(PIPER_VERSION_MAJOR) + "." + std::to_string(PIPER_VERSION_MINOR) );
-
-    Context::log() << START << "Export model in: " << modelDirectory.path() << lendl;
-	m_modelOperationWatcher.setFuture( QtConcurrent::run(&m_model, &HumanBodyModel::exportModel, modelDirectory.toLocalFile().toStdString(), msgversion ) );
+	Context::log() << START << "Export model in: " << modelDirectory.path() << lendl;
+#ifndef WIN32
+    void (*exportWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&, std::vector<std::string> const&), std::string const&, std::vector<std::string> const&)
+            = &wrapClassMethodCall<HumanBodyModel, void (HumanBodyModel::*)(std::string const&, std::vector<std::string> const&), std::string const&, std::vector<std::string> const&>;
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(
+                                           exportWrapperPtr,
+                                           &m_model, &HumanBodyModel::exportModel, modelDirectory.toLocalFile().toStdString(), msgversion ) );
+#else
+		m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_HumanBodyModel_exportModel, &m_model, modelDirectory.toLocalFile().toStdString(), msgversion ) );
+#endif
 }
 
 QUrl Context::modelFile() const
@@ -201,7 +291,6 @@ void Context::onModelOperationStarted()
 void Context::onModelOperationFinished()
 {
     setBusy(false);
-    Context::log() << DONE << lendl;
     modelChanged();
 }
 

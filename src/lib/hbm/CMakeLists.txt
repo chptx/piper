@@ -11,10 +11,10 @@ endif()
 
 set(HEADER_FILES
     Landmark.h
+    ControlPoint.h
     Entity.h
     Metadata.h
     HumanBodyModel.h
-	Contact.h
 	Element.h
     FEModel.h
     FEModel.inl
@@ -26,13 +26,15 @@ set(HEADER_FILES
 	MeshComponentIdName.h
 	MeshDefState.h
 	Node.h
-	NodeCoord.h
 	ModelWriter.h
 	ModelReader.h
     xmlTools.h
-	ParserRules.h
-	ParserRules.inl
-	MathHelper.h
+	ParserHelper.h
+	ParserHelper.inl
+	ParserContext.h
+	ParserModelDescription.h
+	ParserModelFile.h
+	ParserFormatRule.h
 	Frame.h
 	FEJoint.h
 	IdGenerator.h
@@ -40,10 +42,12 @@ set(HEADER_FILES
     types.h
 	FEModelParameter.h
 	EntityJoint.h
+    EntityContact.h
 )
 
 set(SOURCE_FILES
     Landmark.cpp
+    ControlPoint.cpp
     Entity.cpp
     Metadata.cpp
     HumanBodyModel.cpp
@@ -56,13 +60,17 @@ set(SOURCE_FILES
 	ModelWriter.cpp
 	ModelReader.cpp
     xmlTools.cpp
-	ParserRules.cpp
-	MathHelper.cpp
+	ParserHelper.cpp
+	ParserContext.cpp
+	ParserModelDescription.cpp
+	ParserModelFile.cpp
+	ParserFormatRule.cpp
 	Frame.cpp
 	FEJoint.cpp
 	FEModelParameter.cpp
 	IdGenerator.cpp
 	EntityJoint.cpp
+    EntityContact.cpp
 )
 
 set(SWIG_FILES
@@ -90,6 +98,9 @@ endif()
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper.hbm python package generation using SWIG")
     include_directories(${PYTHON_INCLUDE_PATH})
+    if(WIN32)
+        include_directories(${PYTHON_INCLUDE_PATH}/../Lib/site-packages/numpy/core/include)
+    endif()
     include(${SWIG_USE_FILE})
 
     set_source_files_properties(hbm.i PROPERTIES CPLUSPLUS ON)
@@ -109,6 +120,12 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     ENDIF(UNIX)
 
 endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
+
+IF(MSVC)
+    ADD_DEFINITIONS(/arch:SSE2)
+else(NOT MSVC)
+    set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -msse2")
+ENDIF(MSVC)
 
 add_subdirectory(test)
 

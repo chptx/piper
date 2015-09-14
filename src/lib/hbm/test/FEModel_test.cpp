@@ -1,5 +1,5 @@
 #include "hbm/FEModel.h"
-#include "hbm/ParserRules.h"
+#include "hbm/ParserModelFile.h"
 
 #include <vector>
 
@@ -21,7 +21,8 @@ protected:
 
 		if (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0) {
 			modelfile="data/model_01.dyn";
-			rulefile = "data/Parsingrules_LSDyna_Fixed.xml";
+			rulefile = "../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml";
+			modeldescrfile = "data/model_01_description_LSDyna.xml";
 			//Node
 			kwnode = "*NODE";
 			nbnode=36;
@@ -31,7 +32,7 @@ protected:
 			kwe1d.push_back("*ELEMENT_BEAM");
 			kwe1d.push_back("*ELEMENT_DISCRETE");
 			kwgn.push_back("*SET_NODE_LIST_TITLE");
-			nbgn=4;
+			nbgn=5;
 			kwge1d.push_back("*SET_BEAM_TITLE");
 			nbg1d=4;
 			kwge2d.push_back("*SET_SHELL_LIST_TITLE");
@@ -46,7 +47,8 @@ protected:
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) {
 			modelfile="data/model_01_separator.dyn";
-			rulefile = "data/Parsingrules_LSDyna_Separator.xml";
+			rulefile = "../../../../share/formatrules/Formatrules_LSDyna_Separator.xml";
+			modeldescrfile = "data/model_01_description_LSDyna.xml";
 			//Node
 			kwnode = "*NODE";
 			nbnode=36;
@@ -56,7 +58,7 @@ protected:
 			kwe1d.push_back("*ELEMENT_BEAM");
 			kwe1d.push_back("*ELEMENT_DISCRETE");
 			kwgn.push_back("*SET_NODE_LIST_TITLE");
-			nbgn=4;
+			nbgn=5;
 			kwge1d.push_back("*SET_BEAM_TITLE");
 			nbg1d=4;
 			kwge2d.push_back("*SET_SHELL_LIST_TITLE");
@@ -71,7 +73,8 @@ protected:
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 			modelfile="data/model_01.pc";
-			rulefile = "data/Parsingrules_PamCrash.xml";
+			rulefile = "../../../../share/formatrules/Formatrules_PamCrash.xml";
+			modeldescrfile = "data/model_01_description_PamCrash.xml";
 			//Node
 			kwnode = "NODE";
 			nbnode=35;
@@ -98,7 +101,7 @@ protected:
 		//	delete p;
 		//}
 
-		p = new parser::Parser( rulefile);
+		p = new parser::ParserModelFile( rulefile, modeldescrfile);
 		femodel.parse( p, modelfile, true);
 		// expected values
 		nodeid=7020563; //node FE id to test and cord
@@ -118,6 +121,7 @@ protected:
 		elem1d.push_back( VId ( tmp2, tmp2+2 ));
 		//frame id to test
 		frameid.push_back(60010);
+
 	}
 
 
@@ -227,16 +231,15 @@ protected:
 		EXPECT_TRUE( FEModelParameter::checkMapSize());
 		EXPECT_EQ(femodel.getNbParameters(), FEModelParameter::getMapSize());
 		if ((TestWithParam<const char*>::GetParam()=="LSDyna_separator") | (TestWithParam<const char*>::GetParam()=="LSDyna_fixed")) {
-			EXPECT_EQ(6, femodel.getNbParameters());
 				EXPECT_EQ(0, femodel.getParameters().listId()[0]);
-				EXPECT_EQ(6, femodel.getNbParameters());
+				EXPECT_EQ(7, femodel.getNbParameters());
 			std::vector<double> values=femodel.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)))->get("Density");
 			EXPECT_EQ(1.1e-006, values[0] );
 				std::vector<double> valuesThick=femodel.get<FEModelParameter>( FEModelParameter::getIdfromIdFormat( IdFormat("*ELEMENT_SHELL_THICKNESS",7000410)))->get("Thickness");
-				EXPECT_EQ(0.674551, valuesThick[0] );
-				EXPECT_EQ(0.801332, valuesThick[1] );
-				EXPECT_EQ(0.716657, valuesThick[2] );
-				EXPECT_EQ(0.701641, valuesThick[3] );
+				EXPECT_TRUE(abs(0.674551 - valuesThick[0]) < 1e-7 );
+				EXPECT_TRUE(abs(0.801332 - valuesThick[1]) < 1e-7 );
+				EXPECT_TRUE(abs(0.716657 - valuesThick[2]) < 1e-7 );
+				EXPECT_TRUE(abs(0.701641 - valuesThick[3]) < 1e-7 );
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 			EXPECT_EQ(0, femodel.getParameters().listId()[0]);
@@ -286,9 +289,10 @@ protected:
 	}
 
 	FEModel femodel;
-	parser::Parser* p;
+	parser::ParserModelFile* p;
 	std::string modelfile;
 	std::string rulefile;
+	std::string modeldescrfile;
 	std::string kwnode;
 	std::vector<std::string> kwe1d;
 	std::vector<std::string> kwe2d;
@@ -370,14 +374,14 @@ TEST_P(FEModel_test, updatemodel)
 	// update model
 	boost::filesystem::path updatefiles = boost::filesystem::temp_directory_path();
 	boost::filesystem::path modelfilepath(modelfile);
-	p->setTypeAction( parser::ActionType::UPDATE);
+	//p->setTypeAction( parser::ActionType::UPDATE);
 	femodel.update( p, modelfile, updatefiles.string());
 
 	// reload to check
 	femodel.clear();
 	piper::hbm::FEModel mcheck;
-    std::string modelfileupdated = updatefiles.string() + "/" + modelfilepath.filename().string();
-	p->setTypeAction( parser::ActionType::PARSE);
+	std::string modelfileupdated = updatefiles.string() + "/" + modelfilepath.filename().string();
+	//p->setTypeAction( parser::ActionType::PARSE);
 	mcheck.parse( p, modelfileupdated, true);
 
 	//check new value for node coordinate
@@ -413,7 +417,7 @@ INSTANTIATE_TEST_CASE_P(InstantiationName,
 						::testing::Values("LSDyna_fixed", "LSDyna_separator","Pamcrash"));
 
 
-TEST(doubleRead, FEModel_test)
+TEST(FEModel_test, doubleRead)
 {
 	FEModel model;
 	model.readModel("data/model_01.vtu");
@@ -423,7 +427,7 @@ TEST(doubleRead, FEModel_test)
 	EXPECT_EQ(36, model.getNbNode());
 }
 
-TEST(readWritePreserveModelIntegrity,FEModel_test)
+TEST(FEModel_test, readWritePreserveModelIntegrity)
 {
 	piper::hbm::FEModel modelRead;
 	std::string modelReadPath = "data/model_01b.vtu";
@@ -491,4 +495,5 @@ protected:
 	virtual void SetUp() {
 	}
 };
+
 

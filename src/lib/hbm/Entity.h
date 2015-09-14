@@ -13,11 +13,11 @@
 
 #include <string>
 #include <vector>
-#include <set>
 
 #include <tinyxml/tinyxml2.h>
 
 #include "types.h"
+#include "Element.h"
 
 namespace piper {
 namespace hbm {
@@ -45,6 +45,16 @@ public:
     /// Returns any vertex which belongs to that entity
     std::vector<double> getOneVertex(FEModel const* fem) const;
 
+//	/// fill a femodel with 2D envelopp of the entity
+//	void getEntityEnvelop( FEModel& femenv, const FEModel& femodel) const;
+
+    /// @return the ids of the nodes of the 2D envelop of the entity
+    VId const& getEnvelopNodes(FEModel const& femodel) const;
+    /// @return a map to get the index from the id of a node of the envelop
+    std::map<Id, unsigned int> const& getEnvelopNodesToIndexMap(FEModel const& femodel) const;
+    /// @return the ids of the 2D elements which make up the envelop of the entity
+    std::vector<ElemDef> const& getEnvelopElements(FEModel const& femodel) const;
+
     SId groupNode;
     SId groupElement1D;
     SId groupElement2D;
@@ -55,7 +65,15 @@ private:
 
     void parseXml(tinyxml2::XMLElement* element);
 
+    /// fill a vector of element definition with 2D elements that constitute the envelopp of the entity
+    void computeEntityEnvelop(const FEModel& femodel) const;
+
     std::string m_name;
+
+    mutable bool m_isEnvelopComputed;
+    mutable VId m_envelopNodes;
+    mutable std::map<Id, unsigned int> m_envelopNodesToIndex;
+    mutable std::vector<ElemDef> m_envelopElements;
 
 };
 

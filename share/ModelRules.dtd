@@ -1,0 +1,94 @@
+<!ELEMENT keyword				(id|name)>
+<!ATTLIST keyword
+		  kw					CDATA			#REQUIRED
+>
+<!ELEMENT id					(#PCDATA)>
+<!ELEMENT name					(#PCDATA)>
+
+<!-- ************************************* -->
+<!-- ASSOCIATION ENTITY-->
+<!-- ************************************* -->
+<!ELEMENT entity				(keyword*)>
+<!ATTLIST entity
+		  name					CDATA			#REQUIRED
+>
+
+<!-- ************************************* -->
+<!-- ASSOCIATION LANDMARK-->
+<!-- ************************************* -->
+<!ELEMENT landmarks				(keyword*)>
+<!ATTLIST landmarks
+		  name					CDATA			#REQUIRED
+		  type					(point|sphere)	#REQUIRED
+>
+
+<!-- ************************************* -->
+<!-- ASSOCIATION CONTROL POINT-->
+<!-- ************************************* -->
+<!ELEMENT controlPoint			(keyword*)>
+<!ATTLIST controlPoint
+		  id					CDATA			#REQUIRED
+		  role					(source|target)	#REQUIRED
+>
+<!-- ************************************* -->
+<!-- ASSOCIATION JOINT-->
+<!-- ************************************* -->
+<!ELEMENT joint					(entity_master,entity_slave,setDof)>
+<!ATTLIST joint
+		  name					CDATA			#REQUIRED
+>
+<!ELEMENT setDof				(#PCDATA)>
+<!ELEMENT entity_master			(setFrame)>
+<!ATTLIST entity_master
+		  name					CDATA			#REQUIRED
+>
+<!ELEMENT entity_slave			(setFrame)>
+<!ATTLIST entity_slave
+		  name					CDATA			#REQUIRED
+>
+
+
+
+<!-- ************************************* -->
+<!-- ASSOCIATION FRAME-->
+<!-- ************************************* -->
+<!ELEMENT setFrame				(keyword|variable)>
+<!ATTLIST setFrame
+		  type					CDATA			"local"
+>
+
+
+<!-- ************************************* -->
+<!-- ASSOCIATION PARAMETER-->
+<!-- ************************************* -->
+<!ELEMENT parameter				(keyword*)>
+<!ATTLIST parameter
+		  name					CDATA			#REQUIRED
+>
+
+<!-- ************************************* -->
+<!-- ASSOCIATION CONTACT-->
+<!-- ************************************* -->
+<!ELEMENT contact				(thickness?, entity_contact_1,entity_contact_2)>
+<!ATTLIST contact
+		  name					CDATA				#REQUIRED
+		  type					(attached|sliding)	#REQUIRED
+>
+<!ELEMENT entity_contact_1		(setGroup)>
+<!ATTLIST entity_contact_1
+		  name					CDATA			#REQUIRED
+>
+<!ELEMENT entity_contact_2		(setGroup)>
+<!ATTLIST entity_contact_2
+		  name					CDATA			#REQUIRED
+>
+<!ELEMENT setGroup				(keyword)>
+<!ELEMENT thickness				(#PCDATA)>
+<!ATTLIST thickness
+		  keep					(true|false)		#REQUIRED
+>
+
+<!-- ************************************* -->
+<!-- ROOT XML FILE -->
+<!-- ************************************* -->
+<!ELEMENT model_description 	(entity|contact|landmarks|joint|parameter)*>

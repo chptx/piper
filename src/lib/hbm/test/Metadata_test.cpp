@@ -19,8 +19,13 @@ protected:
 
     void checkSource() {
         EXPECT_TRUE(boost::filesystem::equivalent("data/model_01.dyn", metadata.sourcePath()));
-        EXPECT_TRUE(boost::filesystem::equivalent("data/Parsingrules_LSDyna_Fixed.xml", metadata.rulePath()));
-        EXPECT_EQ(piper::hbm::FE_FORMAT::LS_DYNA, metadata.sourceFormat());
+        EXPECT_TRUE(boost::filesystem::equivalent("data/model_01_description_LSDyna.xml", metadata.rulePath()));
+		boost::filesystem::path full_path_check = boost::filesystem::system_complete("../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml");
+        EXPECT_TRUE(boost::filesystem::equivalent( full_path_check, metadata.sourceFormat()));
+    }
+
+    void checkUnits() {
+        EXPECT_EQ("cm", metadata.lengthUnit());
     }
 
     void checkEntity() {
@@ -41,11 +46,12 @@ protected:
 	void checkLandmark() {
 		EXPECT_EQ(2, metadata.landmarks().size());
 		EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_1"));
-		EXPECT_EQ(metadata.landmark("Landmark_1").getLandmarkType(),Landmark::LandmarkType::LANDMARK_POINT);
-		EXPECT_EQ(10,*metadata.landmark("Landmark_1").getGroupNodeId().begin());
+        EXPECT_EQ(metadata.landmark("Landmark_1").type(),Landmark::Type::POINT);
+        EXPECT_EQ(1,metadata.landmark("Landmark_1").node.size());
+        EXPECT_TRUE(metadata.landmark("Landmark_1").node.count(10));
 		EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_2"));
-		EXPECT_EQ(metadata.landmark("Landmark_2").getLandmarkType(),Landmark::LandmarkType::LANDMARK_SPHERE);
-		EXPECT_EQ(11,*metadata.landmark("Landmark_2").getGroupNodeId().begin());
+        EXPECT_EQ(metadata.landmark("Landmark_2").type(),Landmark::Type::SPHERE);
+//		EXPECT_EQ(11,*metadata.landmark("Landmark_2").getGroupNodeId().begin());
 	}
 
 	void checkJoint() {
@@ -67,25 +73,39 @@ protected:
 		EXPECT_EQ(3, metadata.joint("Joint_3_generalized_spring").getEntity2FrameId());
 	}
 
+	void checkContacts() {
+		EXPECT_EQ(2, metadata.contacts().size());
+		EXPECT_TRUE( metadata.hasContact( "contact_1"));
+		EXPECT_EQ("SLIDING", EntityContactType_str[(unsigned int) metadata.contact( "contact_1").type()]);
+		EXPECT_EQ("Entity_1", metadata.contact( "contact_1").entity1());
+		EXPECT_EQ("Entity_2", metadata.contact( "contact_1").entity2());
+		EXPECT_EQ(10, metadata.contact( "contact_1").group1());
+		EXPECT_EQ(13, metadata.contact( "contact_1").group2());
+		EXPECT_FALSE( metadata.contact( "contact_1").keepThickness());
+		EXPECT_EQ(0.5, metadata.contact( "contact_1").thickness());
+		EXPECT_TRUE( metadata.hasContact( "contact_2"));
+		EXPECT_EQ("SLIDING", EntityContactType_str[(unsigned int) metadata.contact( "contact_2").type()]);
+		EXPECT_EQ("Entity_1", metadata.contact( "contact_2").entity1());
+		EXPECT_EQ("Entity_4_Auto", metadata.contact( "contact_2").entity2());
+		EXPECT_EQ(10, metadata.contact( "contact_2").group1());
+		EXPECT_EQ(11, metadata.contact( "contact_2").group2());
+		EXPECT_TRUE( metadata.contact( "contact_2").keepThickness());
+	}
+
 	Metadata metadata;
 
 };
 
 TEST_F(Metadata_test, version) {
-    EXPECT_EQ(0, metadata.versionMajor());
-    EXPECT_EQ(1, metadata.versionMinor());
-    boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
-    tmp /= "piper_hbm_test_metadata_version.xml";
-    metadata.write(tmp.string());
-
-    Metadata mRead;
-    mRead.read(tmp.string());
-    EXPECT_EQ(PIPER_VERSION_MAJOR, mRead.versionMajor());
-    EXPECT_EQ(PIPER_VERSION_MINOR, mRead.versionMinor());
+    // for now nothing to test
 }
 
 TEST_F(Metadata_test, source) {
     checkSource();
+}
+
+TEST_F(Metadata_test, units) {
+    checkUnits();
 }
 
 TEST_F(Metadata_test, entity) {
@@ -100,19 +120,49 @@ TEST_F(Metadata_test, entity) {
 
 TEST_F(Metadata_test, landmarks) {
     checkLandmark();
-	SId sid;
-	sid.insert( 10);
-	Landmark newLandmark("added_landmark",Landmark::LandmarkType::LANDMARK_POINT,sid);
+    Landmark newLandmark("added_landmark",Landmark::Type::POINT);
+    newLandmark.groupNode.insert( 10);
 	EXPECT_TRUE(metadata.addLandmark(newLandmark));
     Metadata::LandmarkCont::const_iterator it = metadata.landmarks().find("added_landmark");
     ASSERT_TRUE(it!=metadata.landmarks().end());
-	EXPECT_EQ(10,*metadata.landmark("added_landmark").getGroupNodeId().begin());
+//	EXPECT_EQ(10,*metadata.landmark("added_landmark").getGroupNodeId().begin());
+
+}
+
+TEST_F(Metadata_test, landmarkPoint) {
+    Metadata metadata;
+    metadata.read("data/model_landmarkPosition.xml");
+    FEModel fem;
+    fem.readModel("data/model_landmarkPosition.vtu");
+    Coord p; p << 1. , 2. , 3. ;
+    EXPECT_TRUE(metadata.landmark("testPoint").position(fem).isApprox(p));
+}
+
+TEST_F(Metadata_test, landmarkBarycenter) {
+    Metadata metadata;
+    metadata.read("data/model_landmarkPosition.xml");
+    FEModel fem;
+    fem.readModel("data/model_landmarkPosition.vtu");
+    Coord p; p << 3. , 1. , 5. ;
+    EXPECT_TRUE(metadata.landmark("testBarycenter").position(fem).isApprox(p));
+}
+
+TEST_F(Metadata_test, landmarkSphere) {
+    Metadata metadata;
+    metadata.read("data/model_landmarkPosition.xml");
+    FEModel fem;
+    fem.readModel("data/model_landmarkPosition.vtu");
+    Coord p; p << 2. , 2. , -2. ;
+    EXPECT_TRUE(metadata.landmark("testSphere").position(fem).isApprox(p));
 }
 
 TEST_F(Metadata_test, joints) {
 	checkJoint();
 }
 
+TEST_F(Metadata_test, contacts) {
+	checkContacts();
+}
 
 TEST_F(Metadata_test, write) {
     // write current model to tmp
@@ -124,7 +174,9 @@ TEST_F(Metadata_test, write) {
     metadata.clear();
     metadata.read(tmp.string());
     checkSource();
+    checkUnits();
     checkEntity();
 	checkLandmark();
 	checkJoint();
+	checkContacts();
 }

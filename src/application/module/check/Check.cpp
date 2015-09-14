@@ -32,6 +32,8 @@ QString Check::info() const
 
 void Check::check()
 {
+    if (Context::instance().model().empty() && Context::instance().modelFile().isEmpty())
+        return;
     Context::log() << START << QStringLiteral("Checking model...") << lendl;
     m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
@@ -84,11 +86,14 @@ void Check::check()
     if (!Context::instance().model().empty()) {
         QFileInfo source(QString::fromStdString(Context::instance().model().metadata().sourcePath()));
         if (source.exists()) {
-            std::string format = hbm::FE_FORMAT_str[size_t(Context::instance().model().metadata().sourceFormat())];
+            std::string format = Context::instance().model().metadata().getNameFormat();
             out << SUCCESS << "Source model [" << QString::fromStdString(format) << "]: " << source.filePath() << endl;
         }
         else
             out << FAILEDMSG <<  "Source model: " << source.filePath() << " does not exist" << endl;
+
+        // units
+        out << INFO << "Units: length: " << QString::fromStdString(Context::instance().model().metadata().lengthUnit()) << endl;
 
         // entities
         out << INFO << "Entities (" << Context::instance().model().metadata().entities().size() << "): ";
@@ -110,8 +115,18 @@ void Check::check()
 		// joints
 		out << INFO << "Joints (" << Context::instance().model().metadata().joints().size() << "): ";
 		const Metadata::JointCont& joints = Context::instance().model().metadata().joints();
-		for (Metadata::JointCont::const_iterator it = joints.begin() ; it != joints.end() ; ++it) {
+        for (Metadata::JointCont::const_iterator it = joints.begin() ; it != joints.end() ; ++it) {
 			out << QString::fromStdString( it->second.name()) << ", ";
+		}
+		out << endl;
+
+		// contacts
+		out << INFO << "Contacts (" << Context::instance().model().metadata().contacts().size() << "): ";
+		const Metadata::ContactCont& contacts = Context::instance().model().metadata().contacts();
+        for (Metadata::ContactCont::const_iterator it = contacts.begin() ; it != contacts.end() ; ++it) {
+            out << QString::fromStdString( it->second.name()) <<"(" << QString::fromStdString(hbm::EntityContactType_str[(unsigned int)it->second.type()]) << ":" << 
+				QString::fromStdString(it->second.entity1()) << " - " <<
+				QString::fromStdString(it->second.entity2()) << "), ";
 		}
 		out << endl;
 

@@ -19,30 +19,32 @@ namespace piper {
 		}
 
 		double& Node::getCoordX() {
-			return m_def.getX();
+			return m_def(0);
 		}
 
 		double& Node::getCoordY() {
-			return m_def.getY();
+			return m_def(1);
 		}
 		double& Node::getCoordZ() {
-			return m_def.getZ();
+			return m_def(2);
 		}
 
 		const double& Node::getCoordX() const{
-			return m_def.getX();
+			return m_def(0);
 		}
 
 		const double& Node::getCoordY() const{
-			return m_def.getY();
+			return m_def(1);
 		}
 		const double& Node::getCoordZ() const{
-			return m_def.getZ();
+			return m_def(2);
 		}
 
+		void Node::setCoord( const Coord& def) {
+			MeshComponent<Coord>::set( def);
+		}
 		void Node::setCoord(double& x, double& y, double& z) {
-			Nodecoord nc(x,y,z);
-			set( nc);
+			set( Coord(x,y,z));
 		}
 
 	}
