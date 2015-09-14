@@ -3,10 +3,10 @@ This file describes the versions of the pre-compiled sofa libraries for the diff
 ** Windows/AMD64
 
 repository      tag/revision	compilation options
-sofa	        TODO	USE_FLOAT
-branchingimage  TODO	USE_FLOAT
-sofaqtquick     TODO	USE_FLOAT
-piper_sofa      TODO	USE_FLOAT
+sofa	        piper-v0.4	    USE_DOUBLE
+branchingimage  piper-v0.4	    USE_DOUBLE
+sofaqtquick     piper-v0.4	    USE_DOUBLE
+piper_sofa      piper-v0.4	    USE_DOUBLE
 
 
 ** x86_64-linux-gnu
