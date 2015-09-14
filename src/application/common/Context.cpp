@@ -165,7 +165,6 @@ void Context::newModel(std::string const& formatrulesFile, std::string const& mo
 
 	// validity check of the model rules file
 	XMLValidationProcess xmllintmodel(QString::fromStdString(modelrulesFile), "ModelRules.dtd");
-
 	if (!xmllintmodel.canBeStarted()) {
 		Context::log() << WARNING << "Model description file validity cannot be started" << lendl;
 	}
@@ -281,12 +280,14 @@ hbm::HumanBodyModel& Context::model()
 
 void Context::onModelOperationStarted()
 {
+    timing.start();
     setBusy(true);
 }
 
 void Context::onModelOperationFinished()
 {
     setBusy(false);
+    Context::log() << DONE << TIMING(timing.elapsed()) << lendl;
     modelChanged();
 }
 

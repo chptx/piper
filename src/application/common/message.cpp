@@ -52,5 +52,14 @@ QTextStream& lendl(QTextStream& out)
     return out;
 }
 
+QString TIMING(unsigned int msec)
+{
+    QTime time(0,0);
+    time = time.addMSecs(msec);
+    QString format="mm:ss";
+    if (time.hour()>0)
+        format = "hh:"+format;
+    return "timing: " + time.toString(format);
+}
 
 }
