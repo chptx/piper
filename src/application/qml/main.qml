@@ -87,6 +87,12 @@ ApplicationWindow {
 //        iconSource: "qrc:///icon/document-open.png"
         onTriggered: loadTargetDialog.open()
     }
+    Action {
+        id: saveTargetAction
+        text: qsTr("Save targets")
+        tooltip: qsTr("Save targets to file")
+        onTriggered: saveTargetDialog.open()
+    }
 
 //    Action {
 //        id: debugAction
@@ -329,6 +335,7 @@ ApplicationWindow {
             enabled: !context.isBusy
             title: qsTr("Target")
             MenuItem { action: loadTargetAction; text:"Load" }
+            MenuItem { action: saveTargetAction; text:"Save" }
         }
         Menu {
             id: menuKriging
@@ -550,7 +557,16 @@ ApplicationWindow {
         }
     }
 
-     FileDialog {
+    FileDialog {
+        id: saveTargetDialog
+        title: qsTr("Save Target...")
+        nameFilters: ["Target files (*.xml)"]
+        onAccepted: {
+            context.saveTarget(saveTargetDialog.fileUrl)
+        }
+    }
+
+    FileDialog {
         id: openCtrlPtSrc
         title: qsTr("Open source control point...")
         nameFilters: ["Model files (*.*)"]

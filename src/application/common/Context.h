@@ -66,6 +66,7 @@ public:
     /// @return the current TargetList
     hbm::TargetList& target();
     void loadTarget(std::string const& targetFile);
+    void saveTarget(std::string const& targetFile);
 
     QString const& logMessage() const {return m_logMessage;}
 

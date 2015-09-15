@@ -317,6 +317,17 @@ void Context::loadTarget(std::string const& targetFile)
 
 }
 
+void Context::saveTarget(std::string const& targetFile)
+{
+    Context::log() << START << "Save target: " << QString::fromStdString(targetFile) << lendl;
+
+    void (*writeWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&) const, std::string const&)
+            = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&) const, std::string const&>;
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(
+                                           writeWrapperPtr,
+                                           &m_target, &TargetList::write, targetFile ) );
+}
+
 void Context::onTargetOperationFinished()
 {
     setBusy(false);
