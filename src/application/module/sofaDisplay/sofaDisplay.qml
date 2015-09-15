@@ -20,18 +20,15 @@ Item {
 	layer.enabled: true
 
 	Component.onCompleted: {
-        busyIndicator:true
+        sofaScene.asynchronous = true;
 
-		if (Qt.resolvedUrl(sofaScene.source) === "file:sceneDisplay.py"){
-            //context.unloadSofa()
+        if (Qt.resolvedUrl(sofaScene.source) === "file:sceneDisplay.py")
 			sofaScene.reload()
-        }
-		else
+        else
 			sofaScene.source = "file:sceneDisplay.py";
 		visible = true;
         sofaScene.statusChanged.connect(resetScene)
         context.modelChanged.connect(resetSofa)
-
 	}
     Component.onDestruction: {
         sofaScene.source = "";
@@ -94,7 +91,7 @@ Item {
 				    DynamicContent {
 					    defaultContentName: "Viewer"
 					    sourceDir: "qrc:/SofaWidgets"
-                        properties: {"scene": sofaScene, "culling": false}
+                        properties: {"scene": sofaScene, "culling": false, "defaultCameraOrthographic": true}
 				    }
 			    }
 		    }

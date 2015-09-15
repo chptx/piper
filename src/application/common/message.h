@@ -38,4 +38,7 @@ PIPERCOMMON_EXPORT QTextStream& lendl(QTextStream& out);
 
 ///@}
 
+/// Pretty print the duration expressed in milliseconds
+PIPERCOMMON_EXPORT QString TIMING(unsigned int msec);
+
 }

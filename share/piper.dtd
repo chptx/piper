@@ -39,7 +39,16 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ELEMENT Dof (#PCDATA)>
 
 
-<!ELEMENT contact EMPTY> <!-- TODO ! -->
+<!ELEMENT contact (name,type,entity1,entity2,groupId1,groupId2,keepThickness,thickness?)> <!-- TODO ! -->
+<!ELEMENT type (#PCDATA)>
+<!ELEMENT entity1 (#PCDATA)>
+<!ELEMENT entity2 (#PCDATA)>
+<!ELEMENT groupId1 (#PCDATA)>
+<!ELEMENT groupId2 (#PCDATA)>
+<!ELEMENT keepThickness (#PCDATA)>
+<!ELEMENT thickness (#PCDATA)>
+
+
 
 <!ELEMENT name (#PCDATA)>
 <!ELEMENT partId (#PCDATA)> <!-- list ? -->

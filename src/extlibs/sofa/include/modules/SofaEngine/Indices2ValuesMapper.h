@@ -22,13 +22,18 @@
 *                                                                             *
 * Contact information: contact@sofa-framework.org                             *
 ******************************************************************************/
-#ifndef SOFA_COMPONENT_MISC_DEVMONITOR_H
-#define SOFA_COMPONENT_MISC_DEVMONITOR_H
+#ifndef SOFA_COMPONENT_ENGINE_INDICES2VALUESMAPPER_H
+#define SOFA_COMPONENT_ENGINE_INDICES2VALUESMAPPER_H
+#include "config.h"
 
+#if !defined(__GNUC__) || (__GNUC__ > 3 || (_GNUC__ == 3 && __GNUC_MINOR__ > 3))
+#pragma once
+#endif
+
+#include <sofa/core/DataEngine.h>
+#include <SofaBaseMechanics/MechanicalObject.h>
 #include <sofa/helper/vector.h>
-#include <sofa/core/objectmodel/Event.h>
-#include <sofa/simulation/common/AnimateEndEvent.h>
-#include <sofa/core/DevBaseMonitor.h>
+
 
 namespace sofa
 {
@@ -36,70 +41,64 @@ namespace sofa
 namespace component
 {
 
-namespace misc
+namespace engine
 {
 
-template <class TDataTypes>
-class DevMonitor: public virtual core::DevBaseMonitor
+
+template <class DataTypes>
+class Indices2ValuesMapper : public sofa::core::DataEngine
 {
 public:
-    SOFA_CLASS(SOFA_TEMPLATE(DevMonitor,TDataTypes), core::DevBaseMonitor);
-
-    typedef TDataTypes DataTypes;
+    SOFA_CLASS(SOFA_TEMPLATE(Indices2ValuesMapper,DataTypes),sofa::core::DataEngine);
     typedef typename DataTypes::Coord Coord;
+    typedef typename DataTypes::VecCoord VecCoord;
     typedef typename DataTypes::Real Real;
-    //typedef double Real;
-    typedef typename std::pair< Coord,Real > TData;
+    typedef sofa::defaulttype::Vec<3,Real> Vec3;
+    typedef unsigned int Index;
 
+protected:
 
-    Data < double > f_period;
-    Data< sofa::helper::vector< unsigned int > > f_indices;
-
-    DevMonitor():
-        f_period( initData(&f_period, 1.0, "period", "period between outputs"))
-        , f_indices( initData(&f_indices,"indices","Indices of the points which will be monitored") )
-        , lastTime(0)
-    {
-    }
-
-    sofa::helper::vector<TData> getData()
-    {
-        sofa::helper::vector<TData> copy;
-        copy = data;
-        data.clear();
-        return copy;
-    }
-
-    void handleEvent(sofa::core::objectmodel::Event* event)
-    {
-        if (dynamic_cast<simulation::AnimateEndEvent*>(event))
-        {
-            timestamp = getContext()->getTime();
-            // write the state using a period
-            if (timestamp+getContext()->getDt()/2 >= (lastTime + f_period.getValue()))
-            {
-                eval();
-                lastTime += f_period.getValue();
-            }
-        }
-    }
+    Indices2ValuesMapper();
+    ~Indices2ValuesMapper() {}
+public:
+    void init();
+    void reinit();
+    void update();
 
     virtual std::string getTemplateName() const
     {
         return templateName(this);
     }
 
-    static std::string templateName(const DevMonitor<TDataTypes>* = NULL)
+    static std::string templateName(const Indices2ValuesMapper<DataTypes>* = NULL)
     {
-        return TDataTypes::Name();
+        return DataTypes::Name();
     }
-protected:
-    double lastTime;
-    double timestamp;
-    sofa::helper::vector<TData> data;
+
+    //Input
+    Data<sofa::helper::vector<Real> > f_inputValues;
+    Data<sofa::helper::vector<Real> > f_indices;
+    Data<sofa::helper::vector<Real> > f_values;
+
+    //Output
+    Data<sofa::helper::vector<Real> > f_outputValues;
+
+    //Parameter
+    Data<Real> p_defaultValue;
+
 };
 
-} // namespace misc
+#if defined(SOFA_EXTERN_TEMPLATE) && !defined(SOFA_COMPONENT_ENGINE_INDICES2VALUESMAPPER_CPP)
+#ifndef SOFA_FLOAT
+extern template class SOFA_ENGINE_API Indices2ValuesMapper<sofa::defaulttype::Vec3dTypes>;
+#endif //SOFA_FLOAT
+#ifndef SOFA_DOUBLE
+extern template class SOFA_ENGINE_API Indices2ValuesMapper<sofa::defaulttype::Vec3fTypes>;
+#endif //SOFA_DOUBLE
+#endif
+
+
+} // namespace engine
 
 } // namespace component
 

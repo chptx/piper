@@ -10,6 +10,7 @@ import SofaWidgets 1.0
 Item {
     layer.enabled: true
     Component.onCompleted: {
+        sofaScene.asynchronous = true;
         if (Qt.resolvedUrl(sofaScene.source) === "file:sceneSmoothing.py")
             sofaScene.reload()
         else
@@ -17,7 +18,7 @@ Item {
         visible = true;
     }
     Component.onDestruction: {
-        sofaScene.source = "";
+        sofaScene.source = "file:empty.scn";
     }
 
     RowLayout {
@@ -32,7 +33,7 @@ Item {
                 DynamicContent {
                     defaultContentName: "Viewer"
                     sourceDir: "qrc:/SofaWidgets"
-                    properties: {"scene": sofaScene, "culling": true}
+                    properties: {"scene": sofaScene, "culling": true, "defaultCameraOrthographic": true}
                 }
             }
         }

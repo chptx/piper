@@ -4,18 +4,23 @@ project(sofaTools)
 link_directories(${SOFA_LIBRARY_DIRS})
 include_directories(${SOFA_INCLUDE_DIRS})
 
-# some sofa header needs boost
+# some sofa header need boost
 find_package(Boost REQUIRED)
 include_directories(${Boost_INCLUDE_DIRS})
+
+# application/common header need QtCore
+find_package(Qt5 COMPONENTS Core REQUIRED)
 
 set(HEADER_FILES
     MeshPiper.h
     generateRigid.h
+    entity.h
 )
 
 set(SOURCE_FILES
     MeshPiper.cpp
     generateRigid.cpp
+    entity.cpp
 )
 
 set(SWIG_FILES
@@ -28,7 +33,7 @@ if(UNIX)
 endif(UNIX)
 
 add_library(sofaTools SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
-target_link_libraries(sofaTools ${SOFA_LIBRARIES} hbm)
+target_link_libraries(sofaTools ${SOFA_LIBRARIES} hbm pipercommon)
 
 if(${SOFA_USE_EXTERNAL})
     add_dependencies(sofaTools sofa-update)

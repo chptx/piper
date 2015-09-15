@@ -32,8 +32,9 @@ ApplicationWindow {
 //    }
 
     Component.onCompleted: {
-        context.modelFileChanged.connect(recentModels.onModelOpened)
-        checkAction.trigger()
+        SofaApplication.defaultInteractorName= "MoveCamera";
+        context.modelFileChanged.connect(recentModels.onModelOpened);
+        checkAction.trigger();
     }
 
     Component.onDestruction: {
@@ -54,14 +55,6 @@ ApplicationWindow {
         property int y
         property int width: 800
         property int height: 600
-    }
-
-    Action {
-        id: newAction
-        text: qsTr("New")
-        tooltip: qsTr("New model")
-        shortcut: StandardKey.New
-        onTriggered: newModelDialog.open()
     }
 
     Action {
@@ -204,8 +197,16 @@ ApplicationWindow {
     }
 
     Action {
+        id: importAction
+        text: qsTr("Import...")
+        tooltip: qsTr("Import finite element model")
+        onTriggered: importModelDialog.open()
+    }
+
+    Action {
         id: exportAction
-        text: qsTr("Export Model")
+        text: qsTr("Export...")
+        tooltip: qsTr("Export finite element model")
         onTriggered: exportDialog.open();
     }
 	
@@ -240,6 +241,7 @@ ApplicationWindow {
             id: checkAction
             checkable: true
             text: qsTr("Check")
+            iconSource: "qrc:///icon/module_check.png"
             tooltip: qsTr("Check the current model")
             onTriggered: {
                 console.log("module check")
@@ -250,6 +252,7 @@ ApplicationWindow {
             id: krigingAction
             checkable: true
             text: qsTr("Kriging")
+            iconSource: "qrc:///icon/module_personalizing_kriging.png"
 			tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
             onTriggered: {
                 console.log("Kriging module")
@@ -260,10 +263,10 @@ ApplicationWindow {
             id: sofaDisplayAction
             checkable: true
             text: qsTr("3D Display")
+            iconSource: "qrc:///icon/module_display.png"
             tooltip: qsTr("3D Display")
             onToggled: {
                 if (checked){
-                 busyIndicator:true
                     moduleLoader.setSource("qrc:///module/sofaDisplay/sofaDisplay.qml")
                 }
             }
@@ -272,6 +275,7 @@ ApplicationWindow {
             id: sofaSmoothingAction
             checkable: true
             text: qsTr("Sofa Smoothing")
+            iconSource: "qrc:///icon/module_smoothing.png"
             tooltip: qsTr("Sofa Smoothing")
             onToggled: {
                 if (checked)
@@ -281,8 +285,9 @@ ApplicationWindow {
         Action {
             id: sofaPositioningAction
             checkable: true
-            text: qsTr("Sofa Positioning")
-            tooltip: qsTr("Sofa Positioning")
+            text: qsTr("Positioning")
+            tooltip: qsTr("Physics based Positioning")
+            iconSource: "qrc:///icon/module_positioning_physics.png"
             onToggled: {
                 if (checked)
                     moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
@@ -293,6 +298,7 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Scaling Parameter")
             tooltip: qsTr("Scaling Parameter")
+            iconSource: "qrc:///icon/module_parameter.png"
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml")
             }
@@ -303,7 +309,6 @@ ApplicationWindow {
         Menu {
             enabled: !context.isBusy
             title: qsTr("&Model")
-            MenuItem { action: newAction }
             MenuItem { action: openAction }
 
 
@@ -311,10 +316,10 @@ ApplicationWindow {
                 id: menuRecentModels
                 title: qsTr("Recent models...")
             }
-            MenuSeparator { }
             MenuItem { action: saveAction }
             MenuItem { action: saveAsAction }
             MenuSeparator { }
+            MenuItem { action: importAction }
             MenuItem { action: exportAction }
             MenuSeparator { }
             MenuItem { action: quitAction }
@@ -347,7 +352,7 @@ ApplicationWindow {
         Rectangle {
             clip: true
             color: "lightgrey"
-            Layout.minimumWidth: 130
+            Layout.minimumWidth: 100
             Layout.fillHeight: true
             ColumnLayout {
                 id: leftPanel
@@ -372,34 +377,82 @@ ApplicationWindow {
                         anchors.fill: parent
                         Button {
                             id: infoButton
-                            Layout.fillWidth: true
                             action: checkAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
                         }
                         Button {
                             id: sofaDisplayButton
-                            Layout.fillWidth: true
                             action: sofaDisplayAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
                         }
 						Button {
 							id: krigingButton
                         	action: krigingAction
-							Layout.fillWidth: true
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
 						}
                         Button {
                             id: sofaSmoothingButton
-                            Layout.fillWidth: true
                             action: sofaSmoothingAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
                         }
 						Button {
 							id: sofaPositioningButton
-                            Layout.fillWidth: true
                             action: sofaPositioningAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
                         }
-					Button {
-							id: scalingparameterButton
-							Layout.fillWidth: true
-                        	action: scalingParameterAction
-					}
+                        Button {
+                            id: scalingparameterButton
+                            action: scalingParameterAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
+                        }
                     }
                 }
                 Button {
@@ -415,7 +468,6 @@ ApplicationWindow {
             orientation: Qt.Vertical
             Loader {
                 id: moduleLoader
-//                asynchronous: false
                 Layout.fillHeight: true
                 Layout.fillWidth: true
 				Layout.minimumHeight: 100
@@ -463,10 +515,10 @@ ApplicationWindow {
         }
     }
 
-    NewModelDialog {
-        id: newModelDialog
+    ImportModelDialog {
+        id: importModelDialog
         onAccepted: {
-            context.newModel(newModelDialog.formatRulesFilePath, newModelDialog.modelRulesFilePath, newModelDialog.modelFilePath, newModelDialog.modelLengthUnit)
+            context.newModel(importModelDialog.formatRulesFilePath, importModelDialog.modelRulesFilePath, importModelDialog.modelFilePath, importModelDialog.modelLengthUnit)
         }
     }
 
@@ -546,7 +598,7 @@ onAccepted: {
 
      FileDialog {
         id: exportDialog
-        title: qsTr("export model in directory")
+        title: qsTr("Export model - Select the destination folder")
 		selectMultiple: true
         selectExisting: true
 		selectFolder: true

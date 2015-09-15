@@ -157,8 +157,6 @@ void Context::newModel(std::string const& formatrulesFile, std::string const& mo
 
 	// validity check of the format rules file
 	XMLValidationProcess xmllint(QString::fromStdString(formatrulesFile), "FormatRules.dtd");
-	xmllint.setProcessChannelMode(QProcess::MergedChannels);
-
 	if (!xmllint.canBeStarted()) {
 		Context::log() << WARNING << "Format rule file validity cannot be started" << lendl;
 	}
@@ -171,8 +169,6 @@ void Context::newModel(std::string const& formatrulesFile, std::string const& mo
 
 	// validity check of the model rules file
 	XMLValidationProcess xmllintmodel(QString::fromStdString(modelrulesFile), "ModelRules.dtd");
-	xmllintmodel.setProcessChannelMode(QProcess::MergedChannels);
-
 	if (!xmllintmodel.canBeStarted()) {
 		Context::log() << WARNING << "Model description file validity cannot be started" << lendl;
 	}
@@ -199,18 +195,17 @@ void Context::newModel(std::string const& formatrulesFile, std::string const& mo
 void Context::openModel(std::string const& modelFile)
 {
     m_modelFile=QUrl::fromLocalFile(QString::fromStdString(modelFile));
-    modelFileChanged();
+    emit modelFileChanged();
     Context::log() << START << "Open model: " << m_modelFile.path() << lendl;
     // validity check
     XMLValidationProcess xmllint(m_modelFile.toLocalFile());
-
     if (!xmllint.canBeStarted()) {
-        Context::log() << WARNING << "model file validity cannot be started" << lendl;
+        Context::log() << WARNING << "Model file validity cannot be started" << lendl;
     }
     else if (!xmllint.isValid()) {
-        Context::log() << ERRORMSG << "model file is not valid" << lendl;
+        Context::log() << ERRORMSG << "Model file is not valid" << lendl;
+        Context::log() << xmllint.readAllStandardOutput() << lendl;
         emit modelChanged();
-        emit modelFileChanged();
         return;
     }
 
@@ -237,7 +232,7 @@ void Context::saveModel(std::string const& modelFile)
 
     m_modelFile=QUrl::fromLocalFile(QString::fromStdString(_modelFile));
     modelFileChanged();
-    Context::log() << START << "Save model: " << m_modelFile.path() << lendl;
+    Context::log() << START << "Save model: " << m_modelFile.path() << " (+.vtu)" << lendl;
     // TODO: save the model does not change the model, this we do emit modelChanged
     if (BatchEngine::instance().isBatchMode())
         model().write(_modelFile);
@@ -257,14 +252,6 @@ void Context::saveModel(std::string const& modelFile)
 sofa::simulation::Simulation* Context::sofaSimulation()
 {
     return sofa::simulation::graph::getSimulation();
-}
-
-void Context::unloadSofa(){
-    //sofaSimulation()->unload(sofaSimulation()->GetRoot());
-  //  delete sofaSimulation();
-//    sofa::simulation::setSimulation(0);
-//    sofa::simulation::graph::getSimulation();
-   
 }
 
 void Context::exportModel(const QUrl& modelDirectory)
@@ -297,12 +284,14 @@ hbm::HumanBodyModel& Context::model()
 
 void Context::onOperationStarted()
 {
+    timing.start();
     setBusy(true);
 }
 
 void Context::onModelOperationFinished()
 {
     setBusy(false);
+    Context::log() << DONE << TIMING(timing.elapsed()) << lendl;
     modelChanged();
 }
 

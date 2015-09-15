@@ -74,6 +74,25 @@
         </jointEntity>
         <Dof>0 0 0 1 0 1 </Dof>
     </joint>
+ 	<contact>
+		<name>contact_1</name>
+		<type>SLIDING</type>
+		<entity1>Entity_1</entity1>
+		<entity2>Entity_2</entity2>
+		<groupId1>10</groupId1>
+		<groupId2>13</groupId2>
+		<keepThickness>false</keepThickness>
+		<thickness>0.5</thickness>
+	</contact>
+	<contact>
+		<name>contact_2</name>
+		<type>SLIDING</type>
+		<entity1>Entity_1</entity1>
+		<entity2>Entity_4_Auto</entity2>
+		<groupId1>10</groupId1>
+		<groupId2>11</groupId2>
+		<keepThickness>true</keepThickness>
+	</contact>
     <landmark type="point">
         <name>Landmark_1</name>
         <node>10 </node>

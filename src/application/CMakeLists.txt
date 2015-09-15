@@ -35,7 +35,7 @@ set(SOURCE_FILES
 
 set(QML_FILES
     qml/main.qml
-    qml/NewModelDialog.qml
+    qml/ImportModelDialog.qml
     module/check/Check.qml
     module/sofaDisplay/sofaDisplay.qml
     module/sofaDisplay/DisplayOptionsTab.qml
@@ -43,7 +43,8 @@ set(QML_FILES
     module/sofaDisplay/QualityOptionsTab.qml
     module/sofaSmoothing/sofaSmoothing.qml
     module/sofaPositioning/sofaPositioning.qml
-    module/sofaPositioning/JointsController.qml
+    module/sofaPositioning/JointController.qml
+    module/sofaPositioning/FrameController.qml
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
 )
@@ -54,6 +55,7 @@ set(SOFA_SCENES
     module/sofaPositioning/scenePreparePositioning.py
     module/sofaPositioning/scenePositioning.py
     module/sofaDisplay/DisplayTools.py
+    module/empty.scn
 )
 
 set(QRC_FILES

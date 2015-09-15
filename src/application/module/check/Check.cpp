@@ -33,55 +33,11 @@ QString Check::info() const
 
 void Check::check()
 {
+    if (Context::instance().model().empty() && Context::instance().modelFile().isEmpty())
+        return;
     Context::log() << START << QStringLiteral("Checking model...") << lendl;
     m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
-    if (Context::instance().modelFile().isEmpty()) {
-        out << INFO << "No model file" << endl;
-    }
-    else {
-        QFileInfo modelFileInfo(Context::instance().modelFile().toLocalFile());
-        out << INFO << "Model: " << modelFileInfo.absoluteFilePath() << endl;
-
-        // DTD validation
-        XMLValidationProcess xmllint(modelFileInfo.absoluteFilePath());
-        xmllint.setProcessChannelMode(QProcess::MergedChannels);
-
-        if (!xmllint.canBeStarted()) {
-            out << FAILEDMSG << "Unable to run model file checker : " << xmllint.validationProgram() << endl;
-            emit infoChanged();
-            Context::log() << FAILEDMSG << QStringLiteral("Model not checked") << lendl;
-            return;
-        }
-        else {
-            if (xmllint.isValid()) {
-                out << SUCCESS << "Check model file validity" << endl;
-    //            out << xmllint.readAllStandardOutput() << endl;
-            }
-            else {
-                out << FAILEDMSG << "Check model file validity" << endl;
-                out << xmllint.readAllStandardOutput() << endl;
-                emit infoChanged();
-                Context::log() << DONE << QStringLiteral("Model checked") << lendl;
-                return;
-            }
-        }
-
-        tinyxml2::XMLDocument model;
-        model.LoadFile(modelFileInfo.absoluteFilePath().toStdString().c_str());
-        if (model.Error()) {
-            out << FAILEDMSG << "Load model file" << endl;
-           if(model.ErrorName()) out << model.ErrorName() << endl;
-            if(model.GetErrorStr1()) out << model.GetErrorStr1() << endl;
-            if(model.GetErrorStr2()) out << model.GetErrorStr2() << endl;
-            emit infoChanged();
-            Context::log() << DONE << QStringLiteral("Model checked") << lendl;
-            return;
-        }
-        else {
-            out << SUCCESS << "Load model file" << endl;
-        }
-    }
     if (!Context::instance().model().empty()) {
         QFileInfo source(QString::fromStdString(Context::instance().model().metadata().sourcePath()));
         if (source.exists()) {
@@ -90,6 +46,9 @@ void Check::check()
         }
         else
             out << FAILEDMSG <<  "Source model: " << source.filePath() << " does not exist" << endl;
+
+        // units
+        out << INFO << "Units: length: " << QString::fromStdString(Context::instance().model().metadata().lengthUnit()) << endl;
 
         // entities
         out << INFO << "Entities (" << Context::instance().model().metadata().entities().size() << "): ";
@@ -111,8 +70,18 @@ void Check::check()
 		// joints
 		out << INFO << "Joints (" << Context::instance().model().metadata().joints().size() << "): ";
 		const Metadata::JointCont& joints = Context::instance().model().metadata().joints();
-		for (Metadata::JointCont::const_iterator it = joints.begin() ; it != joints.end() ; ++it) {
+        for (Metadata::JointCont::const_iterator it = joints.begin() ; it != joints.end() ; ++it) {
 			out << QString::fromStdString( it->second.name()) << ", ";
+		}
+		out << endl;
+
+		// contacts
+		out << INFO << "Contacts (" << Context::instance().model().metadata().contacts().size() << "): ";
+		const Metadata::ContactCont& contacts = Context::instance().model().metadata().contacts();
+        for (Metadata::ContactCont::const_iterator it = contacts.begin() ; it != contacts.end() ; ++it) {
+            out << QString::fromStdString( it->second.name()) <<"(" << QString::fromStdString(hbm::EntityContactType_str[(unsigned int)it->second.type()]) << ":" << 
+				QString::fromStdString(it->second.entity1()) << " - " <<
+				QString::fromStdString(it->second.entity2()) << "), ";
 		}
 		out << endl;
 

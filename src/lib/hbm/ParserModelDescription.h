@@ -58,21 +58,21 @@ namespace piper {
 				bool isAuto() {return m_auto;}
 			protected:
 				bool m_auto; //for auto association with a dictionnaire
-                Landmark::Type m_typelandmark;
+				Landmark::Type m_typelandmark;
 				std::vector<IdFormat> entity_idf;
 			};
 
-            class AssociationControlPoint: public TermDescription {
+			class AssociationControlPoint: public TermDescription {
 			public:
 				AssociationControlPoint(){}
 				bool parseXml( tinyxml2::XMLElement* element);
 				void fillmetadata( FEModel* femodel, Metadata& metadata);
 				TermDescription* Clone() const {return new AssociationControlPoint(*this);};
 			protected:
-                std::string _ctrlPtRole;
-                hbm::Id _id;
-                std::vector<IdFormat> entity_idf;
-                //nugget ? TODO
+				std::string _ctrlPtRole;
+				hbm::Id _id;
+				std::vector<IdFormat> entity_idf;
+				//nugget ? TODO
 
 			};
 
@@ -101,7 +101,19 @@ namespace piper {
 				std::vector<IdFormat> parameterdescr; 
 			};
 
-
+			class AssociationContact: public TermDescription {	
+			public:
+				AssociationContact();
+				bool parseXml( tinyxml2::XMLElement* element);
+				void fillmetadata( FEModel* femodel, Metadata& metadata);
+				TermDescription* Clone() const {return new AssociationContact(*this);};
+			protected:
+				bool keepthickness;
+				double thickness;
+				std::string entity1, entity2;
+				std::string type;
+				IdFormat group1, group2;
+			};
 		}
 	}
 }

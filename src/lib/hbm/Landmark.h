@@ -26,15 +26,16 @@ class FEModel;
 
 /**
  * A Landmark defines a named point, its coordinate can be computed. There are several types of landmarks :
- *  - POINT: defined by a single node, its coordinate is obvious
- *  - SPHERE: defined by several nodes, its coordinate is the center of the least-squared sphere compuited throught the nodes
- *  - BARYCENTER: defined by several nodes, its coordinate is the barycenter of the nodes
+ * Type::POINT, Type::SPHERE and Type::BARYCENTER.
  *
  * @author Thomas Lemaire @date 2015
  */
 class HBM_EXPORT Landmark {
 public :
-    enum class Type { POINT, SPHERE, BARYCENTER };
+    enum class Type { POINT,     ///< defined by a single node, its coordinate is obvious
+                      SPHERE,    ///< defined by several nodes, its coordinate is the center of the least-squared sphere computed throught the nodes
+                      BARYCENTER ///< defined by several nodes, its coordinate is the barycenter of the nodes
+                    };
 
     Landmark();
     Landmark(std::string const& name, Type type=Type::POINT);
@@ -44,9 +45,10 @@ public :
     Type type() const {return m_type;}
     void setType(Type type) {m_type = type;}
 
-    /// compute the position of the landmark
+    /// compute the position of the landmark using nodes \a fem
     Coord position(FEModel const& fem) const;
 
+    /// add the xml representation of this landmark under \a element
     void serializeXml(tinyxml2::XMLElement* element) const;
 
     SId node;      ///< ids of the nodes

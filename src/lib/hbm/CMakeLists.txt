@@ -15,7 +15,6 @@ set(HEADER_FILES
     Entity.h
     Metadata.h
     HumanBodyModel.h
-	Contact.h
 	Element.h
     FEModel.h
     FEModel.inl
@@ -43,6 +42,7 @@ set(HEADER_FILES
     types.h
 	FEModelParameter.h
 	EntityJoint.h
+    EntityContact.h
 )
 
 set(SOURCE_FILES
@@ -70,6 +70,7 @@ set(SOURCE_FILES
 	FEModelParameter.cpp
 	IdGenerator.cpp
 	EntityJoint.cpp
+    EntityContact.cpp
 )
 
 set(SWIG_FILES
@@ -97,6 +98,9 @@ endif()
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper.hbm python package generation using SWIG")
     include_directories(${PYTHON_INCLUDE_PATH})
+    if(WIN32)
+        include_directories(${PYTHON_INCLUDE_PATH}/../Lib/site-packages/numpy/core/include)
+    endif()
     include(${SWIG_USE_FILE})
 
     set_source_files_properties(hbm.i PROPERTIES CPLUSPLUS ON)

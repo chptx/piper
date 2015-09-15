@@ -55,6 +55,8 @@ private:
 
     bool doReinitItem(QObject* sofaScene,QString const & componentPath);
     std::map<std::string, bool> componentsNeedingSofaStep;
+
+    bool isSceneLoaded(QObject* sofaScene);
 };
 
 

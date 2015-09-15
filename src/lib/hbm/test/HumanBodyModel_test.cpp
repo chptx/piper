@@ -79,10 +79,28 @@ TEST(HumanBodyModel_test, new_model_parse) {
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_2"));
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_3_generalized_spring"));
 	Eigen::Quaternion<double> q = hbm.fem().getFrameOrientation( hbm.metadata().joint("Joint_3_generalized_spring").getEntity1FrameId());
-	EXPECT_EQ(1.0, q.w());
-	EXPECT_EQ(0.0, q.x());
-	EXPECT_EQ(0.0, q.y());
-	EXPECT_EQ(0.0, q.z());
+    EXPECT_FLOAT_EQ(1.0, q.w());
+    EXPECT_FLOAT_EQ(0.0, q.x());
+    EXPECT_FLOAT_EQ(0.0, q.y());
+    EXPECT_FLOAT_EQ(0.0, q.z());
+	//contact
+	EXPECT_EQ(2, hbm.metadata().contacts().size());
+	EXPECT_TRUE( hbm.metadata().hasContact("contact_1"));
+    EXPECT_EQ(EntityContact::Type::SLIDING, hbm.metadata().contact("contact_1").type());
+    EXPECT_EQ("Entity_1", hbm.metadata().contact("contact_1").entity1());
+    EXPECT_EQ("Entity_2", hbm.metadata().contact("contact_1").entity2());
+    EXPECT_EQ(6, hbm.metadata().contact("contact_1").group1());
+    EXPECT_EQ(14, hbm.metadata().contact("contact_1").group2());
+	EXPECT_TRUE( hbm.metadata().contact("contact_1").keepThickness());
+	EXPECT_TRUE( hbm.metadata().hasContact("contact_2"));
+    EXPECT_EQ(EntityContact::Type::SLIDING, hbm.metadata().contact("contact_2").type());
+    EXPECT_EQ("Entity_1", hbm.metadata().contact("contact_2").entity1());
+    EXPECT_EQ("Entity_4_Auto", hbm.metadata().contact("contact_2").entity2());
+    EXPECT_EQ(6, hbm.metadata().contact("contact_2").group1());
+    EXPECT_EQ(7, hbm.metadata().contact("contact_2").group2());
+	EXPECT_FALSE( hbm.metadata().contact("contact_2").keepThickness());
+    EXPECT_FLOAT_EQ(0.5, hbm.metadata().contact("contact_2").thickness());
+
 }
 
 
@@ -159,4 +177,25 @@ TEST(HumanBodyModel_test, new_write_read)
 	EXPECT_EQ(SizecontentGroupG, hbm2.fem().get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size());
 	EXPECT_EQ(SizeFEJoint, hbm2.fem().getNbJoints());
 	EXPECT_EQ(SizeFrame, hbm2.fem().getNbFrames());
+}
+
+TEST(getEntityEnvelop, HumanBodyModel_test) {
+	HumanBodyModel hbm;
+	hbm.read("data/model_01.xml");
+	Entity const& entity = hbm.metadata().entity("Entity_4_Auto");
+
+	std::vector<ElemDef> v3d, v2d;
+	for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
+		SId sid = hbm.fem().getGroupElements3D(*it).get();
+		for(auto it=sid.begin(); it!=sid.end(); ++it) {
+			v3d.push_back( hbm.fem().getElement3D(*it).get());	
+		}
+	}
+	v2d = Element3D::extractElement2DfromElement3Ddefinition( v3d);
+    std::vector<ElemDef> const& env2d = entity.getEnvelopElements(hbm.fem());
+	EXPECT_EQ( 9, v2d.size());
+	EXPECT_EQ( 13, env2d.size());
+    EXPECT_EQ( 18, entity.getEnvelopNodes(hbm.fem()).size());
+    EXPECT_EQ( 18, entity.getEnvelopNodesToIndexMap(hbm.fem()).size());
+    EXPECT_EQ( 7, entity.getEnvelopNodesToIndexMap(hbm.fem()).at(15));
 }
