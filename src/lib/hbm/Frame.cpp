@@ -141,7 +141,7 @@ namespace piper {
 						orient(1,0)=v2[0]; orient(1,1)=v2[1]; orient(1,2)=v2[2];
 					}
 				}
-				orient = orient.transpose();
+				orient.transposeInPlace();
 		}
 
 
