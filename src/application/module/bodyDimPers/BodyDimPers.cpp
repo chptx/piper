@@ -47,7 +47,7 @@ void BodyDimPers::doBodyDimPers(QString const& subjectType, QVariant const & use
 
     QTextStream out(&m_info, QIODevice::WriteOnly);
     out << INFO << "test bodydimpers"<<endl;
-    Context::log() << ERRORMSG << QStringLiteral("test bodydimpers") << lendl;
+    Context::log() << ERRORMSG << QStringLiteral("body dimension personalizing module") << lendl;
 
     emit infoChanged();
 
@@ -106,6 +106,7 @@ void BodyDimPers::doBodyDimPers(QString const& subjectType, QVariant const & use
         if (!ret.second)
             std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
         ctrlPtTarget = &(*ret.first).second;
+        emit modelChanged();
     }
     else if(itFirstCtrlPt!=ctrlPtCont.end() && itSecondCtrlPt!=ctrlPtCont.end() 
         && (*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE 
@@ -136,7 +137,7 @@ void BodyDimPers::doBodyDimPers(QString const& subjectType, QVariant const & use
 	}
 
 
-    out << SUCCESS << "Loaded DataBase and control points."<<endl;
+     Context::log() << SUCCESS << "Loaded DataBase and control points."<<endl;
     emit infoChanged();
     
     //ICI
@@ -174,7 +175,7 @@ void BodyDimPers::doBodyDimPers(QString const& subjectType, QVariant const & use
     }
     catch(std::exception e){
         out << FAILEDMSG << e.what() <<endl;
-        Context::log() << FAILEDMSG << QStringLiteral("Error while Generating target control points from anthropometric dimensions.") << lendl;
+        Context::log() << FAILEDMSG << QStringLiteral("Error while Generating target control points from anthropometric dimensions : ")<<  e.what() << lendl ;
         emit infoChanged();
         return;
     }
@@ -191,7 +192,7 @@ void BodyDimPers::loadDB(QUrl filename){
 	}
 	    catch(std::exception e){
         out << FAILEDMSG << e.what() <<endl;
-		Context::log() << FAILEDMSG << QStringLiteral("Error while loading database file ")<<filename.toLocalFile()<< lendl;
+		Context::log() << FAILEDMSG << QStringLiteral("Error while loading database file ")<<filename.toLocalFile()<<" : "<<e.what()<< lendl;
         emit infoChanged();
         return;
     }

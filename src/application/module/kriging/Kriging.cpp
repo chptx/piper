@@ -152,7 +152,7 @@ void Kriging::doKriging(){
     return;
 }
 
-void Kriging::loadCtrlPtSrc(QUrl filename){
+void Kriging::loadCtrlPtSrc(QUrl filename){ 
       //m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
   
@@ -212,6 +212,14 @@ void Kriging::loadCtrlPtSrc(QUrl filename){
             ctrlPt.reSetControlPtId(id);
             auto result = ctrlPtCont.insert(std::make_pair(id,ctrlPt));
             ctrlPtSrc = &(*result.first).second;
+            //hack for bodydimpersonalizing : adding ctrlpt target directly
+            std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtCont.begin()).second.getControlPt3dCont().size()<<std::endl;
+            std::cerr<<"duplicating src to create target";
+            id=1;
+            ctrlPt.reSetControlPtId(id);
+            ctrlPt.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET);
+            auto resulttarget = ctrlPtCont.insert(std::make_pair(id,ctrlPt));
+            ctrlPtTarget = &(*resulttarget.first).second;
             std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtCont.begin()).second.getControlPt3dCont().size()<<std::endl;
         }
         else{ //first ctrl pt already defined
@@ -222,6 +230,15 @@ void Kriging::loadCtrlPtSrc(QUrl filename){
                     (*itFirstCtrlPt).second.clearCtrlPtFromFEModel(Context::instance().model().fem());
                     (*itFirstCtrlPt).second=ctrlPt;
                     ctrlPtSrc= &(*itFirstCtrlPt).second;
+
+                    //hack for bodydimpersonalizing : adding ctrlpt target directly
+                    id=1;
+                    ctrlPt.reSetControlPtId(id);
+                    ctrlPt.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET);
+                    auto resulttarget = ctrlPtCont.insert(std::make_pair(id,ctrlPt));
+                    ctrlPtTarget = &(*resulttarget.first).second;
+
+
                     std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*itFirstCtrlPt).second.getControlPt3dCont().size()<<std::endl;
             }
             else{ //first ctrl pt is target

@@ -421,19 +421,19 @@ ApplicationWindow {
                                 }
                             }
                         }
-						Button {
-							id: krigingButton
-                        	action: krigingAction
-                            text: ""
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-						}
+					//	Button {
+					//		id: krigingButton
+                     //   	action: krigingAction
+                      //      text: ""
+                       //     style: ButtonStyle {
+                        //        padding {
+                         //           left: 5
+                          //          right: 5
+                           //         top: 5
+                            //        bottom: 5
+                             //   }
+                            //}
+						//}
                         Button {
 							id: bodyDimPersButton
                         	action: bodyDimPersAction

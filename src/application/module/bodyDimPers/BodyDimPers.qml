@@ -77,11 +77,11 @@ onClicked:{
 									varAgeBtn.checked=true;
 									varAgeSlider.value=120;
 									varWeightSlider.value=65;
-									varWeightSlider.minimumValue=10.10;
-									varWeightSlider.maximumValue=112.30;
+									varWeightSlider.minimumValue=10.11;
+									varWeightSlider.maximumValue=112.29;
 									varHeightSlider.value=1360;
-									varHeightSlider.minimumValue=813.05;
-									varHeightSlider.maximumValue=1944;
+									varHeightSlider.minimumValue=814;
+									varHeightSlider.maximumValue=1943;
 								}
                         }
                     RadioButton {id: subjectMaleBtn; text: "male"; exclusiveGroup: radioGroup ; 
@@ -94,11 +94,11 @@ onClicked:{
 								allVarsChkbx.checked=false;
 								varWeightBtn.checked=true;
 								varWeightSlider.value=86;
-								varWeightSlider.minimumValue=53.51;
+								varWeightSlider.minimumValue=53.53;
 								varWeightSlider.maximumValue=119.73;
 								varHeightSlider.value=1770;
-								varHeightSlider.minimumValue=1579.1;
-								varHeightSlider.maximumValue=1972;
+								varHeightSlider.minimumValue=1580;
+								varHeightSlider.maximumValue=1971;
 									  }
                     }
                     RadioButton {id: subjectFemaleBtn; text: "female"; exclusiveGroup: radioGroup ; 
@@ -111,11 +111,11 @@ onClicked:{
 					allVarsChkbx.checked=false;
 								varWeightBtn.checked=true;
 								varWeightSlider.value=64;
-								varWeightSlider.minimumValue=38.55;
-								varWeightSlider.maximumValue=90.71;
+								varWeightSlider.minimumValue=38.56;
+								varWeightSlider.maximumValue=90.70;
 								varHeightSlider.value=1640;
-								varHeightSlider.minimumValue=1446;
-								varHeightSlider.maximumValue=1830;
+								varHeightSlider.minimumValue=1447;
+								varHeightSlider.maximumValue=1829;
 
 									
                             }
@@ -197,8 +197,8 @@ onClicked:{
 										id: varWeightSlider
 										width:150
 									value:65
-									minimumValue:10.10
-									maximumValue:112.30
+									minimumValue:10.11
+									maximumValue:112.29
 
 										stepSize: 1.0
 										updateValueWhileDragging :true
@@ -239,8 +239,8 @@ onClicked:{
 										id: varHeightSlider
 										width:150
 										value:1360
-										minimumValue:813.05
-										maximumValue:1944
+										minimumValue:814
+										maximumValue:1943
 										stepSize: 1.0
 										updateValueWhileDragging :true
 										onValueChanged:{
