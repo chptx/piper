@@ -26,7 +26,7 @@ class FEModel;
 
 /**
  * A Landmark defines a named point, its coordinate can be computed. There are several types of landmarks :
- * POINT, SPHERE and BARYCENTER:
+ * Type::POINT, Type::SPHERE and Type::BARYCENTER.
  *
  * @author Thomas Lemaire @date 2015
  */
