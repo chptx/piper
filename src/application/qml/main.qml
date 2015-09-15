@@ -82,8 +82,8 @@ ApplicationWindow {
 
     Action {
         id: loadTargetAction
-        text: qsTr("Open target")
-        tooltip: qsTr("Open target")
+        text: qsTr("Load targets")
+        tooltip: qsTr("Load targets from file")
 //        iconSource: "qrc:///icon/document-open.png"
         onTriggered: loadTargetDialog.open()
     }
@@ -328,7 +328,7 @@ ApplicationWindow {
             id: menuTarget
             enabled: !context.isBusy
             title: qsTr("Target")
-            MenuItem { action: loadTargetAction }
+            MenuItem { action: loadTargetAction; text:"Load" }
         }
         Menu {
             id: menuKriging
