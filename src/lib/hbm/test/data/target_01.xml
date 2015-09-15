@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--<!DOCTYPE piper SYSTEM "piper.dtd">-->
+<targetList>
+    <target type="AnthropometricLength">
+        <name>Left_femur_length</name>
+        <value>300</value>
+        <landmarkA>Left_femur_head</landmarkA>
+        <landmarkB>Left_femur_medial_epicondyle</landmarkB>
+    </target>
+</targetList>

@@ -24,7 +24,7 @@
 #include <sofa/simulation/common/Simulation.h>
 
 #include <hbm/HumanBodyModel.h>
-#include "common/target.h"
+#include "hbm/target.h"
 
 #include "message.h"
 
@@ -64,7 +64,7 @@ public:
     void saveModel(std::string const& modelFile);
 
     /// @return the current TargetList
-    TargetList& target();
+    hbm::TargetList& target();
     void loadTarget(std::string const& targetFile);
 
     QString const& logMessage() const {return m_logMessage;}
@@ -147,7 +147,7 @@ private:
     QUrl m_modelFile; ///< current model
     hbm::HumanBodyModel m_model;
 
-    TargetList m_target;
+    hbm::TargetList m_target;
 
     QString m_logMessage;
     QTextStream m_logStream;

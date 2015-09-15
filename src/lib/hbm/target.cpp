@@ -1,0 +1,118 @@
+#include "target.h"
+
+#include <iostream>
+#include <exception>
+
+namespace piper {
+namespace hbm {
+
+/*
+ * AbstractTarget
+ */
+
+void AbstractTarget::parseXml(tinyxml2::XMLElement* element)
+{
+    m_name = element->FirstChildElement("name")->GetText();
+}
+
+void AbstractTarget::serializeXml(tinyxml2::XMLElement* element) const
+{
+    tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
+    xmlName->SetText(name().c_str());
+    element->InsertEndChild(xmlName);
+}
+
+/*
+ * AnthropometricLengthTarget
+ */
+
+void AnthropometricLengthTarget::setValue(double value)
+{
+    if (value < 0)
+        throw std::runtime_error("AnthropometricLengthTarget::setValue: negative value");
+    m_value=value;
+}
+
+void AnthropometricLengthTarget::parseXml(tinyxml2::XMLElement* element)
+{
+    AbstractTarget::parseXml(element);
+
+
+    landmarkA = element->FirstChildElement("landmarkA")->GetText();
+    landmarkB = element->FirstChildElement("landmarkB")->GetText();
+
+    double value;
+    std::stringstream ss(element->FirstChildElement("value")->GetText());
+    ss >> value;
+    setValue(value);
+}
+
+void AnthropometricLengthTarget::serializeXml(tinyxml2::XMLElement* element) const
+{
+    AbstractTarget::serializeXml(element);
+
+    tinyxml2::XMLElement* xmlLandmarkA = element->GetDocument()->NewElement("landmarkA");
+    xmlLandmarkA->SetText(landmarkA.c_str());
+    element->InsertEndChild(xmlLandmarkA);
+
+    tinyxml2::XMLElement* xmlLandmarkB = element->GetDocument()->NewElement("landmarkB");
+    xmlLandmarkB->SetText(landmarkB.c_str());
+    element->InsertEndChild(xmlLandmarkB);
+
+    tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
+    std::stringstream ss;
+    ss << value();
+    xmlValue->SetText(ss.str().c_str());
+    element->InsertEndChild(xmlValue);
+}
+
+/*
+ * TargetList
+ */
+
+bool TargetList::empty() const
+{
+    return anthropometricLength.empty();
+}
+
+void TargetList::clear()
+{
+    anthropometricLength.clear();
+}
+
+AbstractTarget& TargetList::addTarget(std::string type)
+{
+    if (0==type.compare(AnthropometricLengthTarget::type())) {
+        anthropometricLength.push_back(AnthropometricLengthTarget());
+        return anthropometricLength.back();
+    }
+    else
+        throw std::runtime_error("TargetList::addTarget: unknown target type: "+type);
+}
+
+void TargetList::read(std::string const& filename)
+{
+    clear();
+    tinyxml2::XMLDocument xmlTargetList;
+    xmlTargetList.LoadFile(filename.c_str());
+    if (xmlTargetList.Error()) {
+        clear();
+        std::stringstream str;
+        str << "Cannot load target file: " << filename << std::endl;
+        if(xmlTargetList.ErrorName())	    str << xmlTargetList.ErrorName() << std::endl;
+        if(xmlTargetList.GetErrorStr1())	str << xmlTargetList.GetErrorStr1() << std::endl;
+        if(xmlTargetList.GetErrorStr2())	str << xmlTargetList.GetErrorStr2() << std::endl;
+        throw std::runtime_error(str.str().c_str());
+    }
+
+    tinyxml2::XMLElement* xmlTarget = xmlTargetList.FirstChildElement("targetList")->FirstChildElement("target");
+    while(xmlTarget!=nullptr) {
+        std::string type = xmlTarget->Attribute("type");
+        AbstractTarget& target = addTarget(type);
+        target.parseXml(xmlTarget);
+        xmlTarget = xmlTarget->NextSiblingElement("target");
+    }
+}
+
+} // namespace hbm
+} // namespace piper

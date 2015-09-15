@@ -43,6 +43,7 @@ set(HEADER_FILES
 	FEModelParameter.h
 	EntityJoint.h
     EntityContact.h
+    target.h
 )
 
 set(SOURCE_FILES
@@ -71,6 +72,7 @@ set(SOURCE_FILES
 	IdGenerator.cpp
 	EntityJoint.cpp
     EntityContact.cpp
+    target.cpp
 )
 
 set(SWIG_FILES
