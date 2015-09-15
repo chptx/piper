@@ -1,5 +1,5 @@
-#ifndef PIPER_TARGET_H
-#define PIPER_TARGET_H
+#ifndef PIPER_HBM_TARGET_H
+#define PIPER_HBM_TARGET_H
 
 #ifdef WIN32
 #	ifdef hbm_EXPORTS
@@ -23,6 +23,11 @@
 namespace piper {
 namespace hbm {
 
+/** Base class for classes which represent targets.
+ *
+ * It is recommended that target classes define a static std::string type(); to return a string representation of their type.
+ * It is used to write/read the target to/from an xml file.
+ */
 class AbstractTarget {
 public:
 
@@ -31,7 +36,10 @@ public:
     void setName(std::string const& name) {m_name=name;}
     std::string const& name() const {return m_name;}
 
+    /// parse this target from \a element
     virtual void parseXml(tinyxml2::XMLElement* element);
+
+    /// add xml representation of this target to \a element
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
 
     /// The norm of the current error
@@ -41,10 +49,13 @@ public:
     static AbstractTarget* createTarget(std::string const& type);
 
 protected:
+    /// a target has a name
     std::string m_name;
 
 };
 
+/** A class to represent an anthropometric length target. It is defined by two landlarks.
+ */
 class HBM_EXPORT AnthropometricLengthTarget : public AbstractTarget {
 public:
     std::string landmarkA, landmarkB;
@@ -70,12 +81,16 @@ class HBM_EXPORT TargetList {
 public:
     TargetList() {}
 
+    /// @return true if all target lists are empty
     bool empty() const;
 
-    /// clear all targets
+    /// clear all target lists
     void clear();
+
+    /// create a new target of the given \a type and add it to the corresponding list
     AbstractTarget& addTarget(std::string type);
 
+    /// the list of anthropometric length targets
     std::list<AnthropometricLengthTarget> anthropometricLength;
 
     void read(std::string const& filename);
@@ -85,4 +100,4 @@ public:
 } // namespace hbm
 } // namespace piper
 
-#endif // PIPER_TARGET_H
+#endif // PIPER_HBM_TARGET_H
