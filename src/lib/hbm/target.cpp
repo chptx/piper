@@ -3,6 +3,8 @@
 #include <iostream>
 #include <exception>
 
+#include "version.h"
+
 namespace piper {
 namespace hbm {
 
@@ -98,7 +100,7 @@ void TargetList::read(std::string const& filename)
     if (xmlTargetList.Error()) {
         clear();
         std::stringstream str;
-        str << "Cannot load target file: " << filename << std::endl;
+        str << "Error while loading target file: " << filename << std::endl;
         if(xmlTargetList.ErrorName())	    str << xmlTargetList.ErrorName() << std::endl;
         if(xmlTargetList.GetErrorStr1())	str << xmlTargetList.GetErrorStr1() << std::endl;
         if(xmlTargetList.GetErrorStr2())	str << xmlTargetList.GetErrorStr2() << std::endl;
@@ -112,6 +114,43 @@ void TargetList::read(std::string const& filename)
         target.parseXml(xmlTarget);
         xmlTarget = xmlTarget->NextSiblingElement("target");
     }
+}
+
+void TargetList::write(std::string const& filename) const
+{
+    // build tinyxml document
+    tinyxml2::XMLDocument xmlDocument;
+
+    xmlDocument.InsertEndChild(xmlDocument.NewDeclaration());
+//    model.InsertEndChild(model.NewUnknown("DOCTYPE piper SYSTEM \"piper.dtd\""));
+
+    tinyxml2::XMLElement* xmlTargetList = xmlDocument.NewElement("targetList");
+    std::ostringstream version;
+    version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR;
+    xmlTargetList->SetAttribute("version", version.str().c_str());
+    xmlDocument.InsertEndChild(xmlTargetList);
+
+    tinyxml2::XMLElement* xmlTarget;
+
+    // anthropometricLength
+    for (AnthropometricLengthTarget const& target : anthropometricLength) {
+        xmlTarget = xmlDocument.NewElement("target");
+        xmlTarget->SetAttribute("type", target.type().c_str());
+        target.serializeXml(xmlTarget);
+        xmlTargetList->InsertEndChild(xmlTarget);
+    }
+
+    // write tinyxml document
+    xmlDocument.SaveFile(filename.c_str());
+    if (xmlDocument.Error()) {
+        std::stringstream ss;
+        ss << "Error while saving target file: " << filename << std::endl;
+        if(xmlDocument.ErrorName())    ss << xmlDocument.ErrorName() << std::endl;
+        if(xmlDocument.GetErrorStr1()) ss << xmlDocument.GetErrorStr1() << std::endl;
+        if(xmlDocument.GetErrorStr2()) ss << xmlDocument.GetErrorStr2() << std::endl;
+        throw std::runtime_error(ss.str());
+    }
+
 }
 
 } // namespace hbm

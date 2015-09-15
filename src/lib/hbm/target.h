@@ -79,7 +79,7 @@ public:
     std::list<AnthropometricLengthTarget> anthropometricLength;
 
     void read(std::string const& filename);
-//    void write(std::string filename);
+    void write(std::string const& filename) const;
 };
 
 } // namespace hbm
