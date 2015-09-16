@@ -59,7 +59,7 @@ namespace piper {
 		};
 
 
-		class IdFormat {
+		class HBM_EXPORT IdFormat {
 		public:
             IdFormat() {}
 			IdFormat (const std::string& k, const unsigned int& idv): k(k), id(IdVendor(idv))  {}
