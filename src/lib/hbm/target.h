@@ -95,6 +95,16 @@ public:
 
     void read(std::string const& filename);
     void write(std::string const& filename) const;
+
+private:
+    template<class TargetType>
+    void targetSerializeXml(TargetType const& target, tinyxml2::XMLElement* xmlTargetList) const
+    {
+        tinyxml2::XMLElement* xmlTarget = xmlTargetList->GetDocument()->NewElement("target");
+        xmlTarget->SetAttribute("type", target.type().c_str());
+        target.serializeXml(xmlTarget);
+        xmlTargetList->InsertEndChild(xmlTarget);
+    }
 };
 
 } // namespace hbm

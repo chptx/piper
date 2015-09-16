@@ -133,12 +133,8 @@ void TargetList::write(std::string const& filename) const
     tinyxml2::XMLElement* xmlTarget;
 
     // anthropometricLength
-    for (AnthropometricLengthTarget const& target : anthropometricLength) {
-        xmlTarget = xmlDocument.NewElement("target");
-        xmlTarget->SetAttribute("type", target.type().c_str());
-        target.serializeXml(xmlTarget);
-        xmlTargetList->InsertEndChild(xmlTarget);
-    }
+    for (AnthropometricLengthTarget const& target : anthropometricLength)
+        targetSerializeXml(target, xmlTargetList);
 
     // write tinyxml document
     xmlDocument.SaveFile(filename.c_str());
