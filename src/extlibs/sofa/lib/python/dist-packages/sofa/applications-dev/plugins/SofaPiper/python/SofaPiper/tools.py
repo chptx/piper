@@ -16,11 +16,12 @@ def getFirstVertex(mesh):
     """
     hbmModel = piper.common.Context.instance().model()
     entity = hbmModel.metadata().entity(mesh)
-    if len(entity.groupElement2D) > 0:
+    if len(entity.groupElement2D) > 0 or len(entity.groupElement3D) > 0:
         vertex = entity.getOneVertex(hbmModel.fem())
         return vertex
     else:
-        print "[getFirstVertex] ERROR: no groupElement2D in entity", mesh
+        print "[getFirstVertex] ERROR: no groupElement2D or groupElement3D in entity", mesh
+        print "DEBUG:", entity.groupElement2D, entity.groupElement3D
     return
 
 def RigidMassInfo_setFromMesh(self, entityName, density = 1000, scale3d=[1,1,1], rotation=[0,0,0]):

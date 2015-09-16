@@ -58,14 +58,6 @@ ApplicationWindow {
     }
 
     Action {
-        id: newAction
-        text: qsTr("New")
-        tooltip: qsTr("New model")
-        shortcut: StandardKey.New
-        onTriggered: newModelDialog.open()
-    }
-
-    Action {
         id: openAction
         text: qsTr("Open")
         tooltip: qsTr("Open model")
@@ -197,8 +189,16 @@ ApplicationWindow {
     }
 
     Action {
+        id: importAction
+        text: qsTr("Import...")
+        tooltip: qsTr("Import finite element model")
+        onTriggered: importModelDialog.open()
+    }
+
+    Action {
         id: exportAction
-        text: qsTr("Export Model")
+        text: qsTr("Export...")
+        tooltip: qsTr("Export finite element model")
         onTriggered: exportDialog.open();
     }
 	
@@ -301,7 +301,6 @@ ApplicationWindow {
         Menu {
             enabled: !context.isBusy
             title: qsTr("&Model")
-            MenuItem { action: newAction }
             MenuItem { action: openAction }
 
 
@@ -309,10 +308,10 @@ ApplicationWindow {
                 id: menuRecentModels
                 title: qsTr("Recent models...")
             }
-            MenuSeparator { }
             MenuItem { action: saveAction }
             MenuItem { action: saveAsAction }
             MenuSeparator { }
+            MenuItem { action: importAction }
             MenuItem { action: exportAction }
             MenuSeparator { }
             MenuItem { action: quitAction }
@@ -502,10 +501,10 @@ ApplicationWindow {
         }
     }
 
-    NewModelDialog {
-        id: newModelDialog
+    ImportModelDialog {
+        id: importModelDialog
         onAccepted: {
-            context.newModel(newModelDialog.formatRulesFilePath, newModelDialog.modelRulesFilePath, newModelDialog.modelFilePath, newModelDialog.modelLengthUnit)
+            context.newModel(importModelDialog.formatRulesFilePath, importModelDialog.modelRulesFilePath, importModelDialog.modelFilePath, importModelDialog.modelLengthUnit)
         }
     }
 
@@ -576,7 +575,7 @@ onAccepted: {
 
      FileDialog {
         id: exportDialog
-        title: qsTr("export model in directory")
+        title: qsTr("Export model - Select the destination folder")
 		selectMultiple: true
         selectExisting: true
 		selectFolder: true

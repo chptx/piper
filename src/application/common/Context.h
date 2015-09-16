@@ -17,6 +17,7 @@
 #include <QStringList>
 #include <QTextStream>
 #include <QCoreApplication>
+#include <QTime>
 
 #include <QFutureWatcher>
 
@@ -44,6 +45,9 @@ class PIPERCOMMON_EXPORT Context : public QObject
 public:
     /// @return the unique context
     static Context& instance();
+
+    /// Use it to measure duration of operations
+    QTime timing;
 
     void setBusy(bool busy);
     bool isBusy() const {return m_isBusy;}
@@ -82,7 +86,6 @@ public:
     static void wrapFunctionCall(FunctionPtrT function, Args... args) {
         try {
             (*function)(args...);
-            Context::log() << DONE << lendl;
         }
         catch (std::exception const& e) {
             Context::log() << ERRORMSG << e.what() << lendl;
@@ -93,7 +96,6 @@ public:
     static void wrapClassMethodCall(ClassT *instance, MethodPtrT method, Args... args) {
         try {
             (instance->*method)(args...);
-            Context::log() << DONE << lendl;
         }
         catch (std::exception const& e) {
             Context::log() << ERRORMSG << e.what() << lendl;

@@ -21,7 +21,9 @@
 namespace piper { 
 	namespace hbm {
 
-		class IdVendor {
+    /** Id from the original FE format, to update original FEM file.
+     */
+    class IdVendor {
 		public:
 			IdVendor(): idstr("none"), id(-1) {};
 			IdVendor ( const unsigned int& id): idstr("none"), id(id) {}
@@ -57,9 +59,9 @@ namespace piper {
 		};
 
 
-		class HBM_EXPORT IdFormat {
+		class IdFormat {
 		public:
-			IdFormat() {};
+            IdFormat() {}
 			IdFormat (const std::string& k, const unsigned int& idv): k(k), id(IdVendor(idv))  {}
 			IdFormat (const std::string& k, const std::string& idstr): k(k), id(IdVendor(idstr))  {}
 			IdFormat (const std::string& k, const unsigned int& idv, const std::string& idstr):k(k), id(IdVendor(idv, idstr)) {}

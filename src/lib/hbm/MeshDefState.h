@@ -45,6 +45,8 @@ namespace piper {
 		MeshDefType m_meshdeftype;
 	};
 
+    /** Identification of nodes by id (piper id)
+     */
 	class MeshDefNID : public MeshDefState {
 	public:
 		MeshDefNID(): MeshDefState(MeshDefType::NID) {};
@@ -56,6 +58,8 @@ namespace piper {
 		void updateMeshDef(FEModel* mesh);
 	};
 
+    /** Identification of nodes by index (used to save in VTK format)
+     */
 	class MeshDefINDEX : public MeshDefState {
 	public:
 		MeshDefINDEX(): MeshDefState(MeshDefType::INDEX) {};
