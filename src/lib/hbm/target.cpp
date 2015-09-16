@@ -69,17 +69,49 @@ void AnthropometricLengthTarget::serializeXml(tinyxml2::XMLElement* element) con
 }
 
 /*
+ * Landmark
+ */
+
+void LandmarkTarget::parseXml(tinyxml2::XMLElement* element)
+{
+    AbstractTarget::parseXml(element);
+
+
+    landmark = element->FirstChildElement("landmark")->GetText();
+
+    std::stringstream ss(element->FirstChildElement("value")->GetText());
+    ss >> m_value[0] >> m_value[1] >> m_value[2];
+}
+
+void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
+{
+    AbstractTarget::serializeXml(element);
+
+    tinyxml2::XMLElement* xmlLandmark = element->GetDocument()->NewElement("landmark");
+    xmlLandmark->SetText(landmark.c_str());
+    element->InsertEndChild(xmlLandmark);
+
+    tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
+    std::stringstream ss;
+    ss << m_value[0] << " " << m_value[1] << " " << m_value[2];
+    xmlValue->SetText(ss.str().c_str());
+    element->InsertEndChild(xmlValue);
+}
+
+/*
  * TargetList
  */
 
 bool TargetList::empty() const
 {
-    return anthropometricLength.empty();
+    return  anthropometricLength.empty() &&
+            landmark.empty();
 }
 
 void TargetList::clear()
 {
     anthropometricLength.clear();
+    landmark.clear();
 }
 
 AbstractTarget& TargetList::addTarget(std::string type)
@@ -87,6 +119,10 @@ AbstractTarget& TargetList::addTarget(std::string type)
     if (0==type.compare(AnthropometricLengthTarget::type())) {
         anthropometricLength.push_back(AnthropometricLengthTarget());
         return anthropometricLength.back();
+    }
+    else if (0==type.compare(LandmarkTarget::type())) {
+        landmark.push_back(LandmarkTarget());
+        return landmark.back();
     }
     else
         throw std::runtime_error("TargetList::addTarget: unknown target type: "+type);
@@ -122,7 +158,7 @@ void TargetList::write(std::string const& filename) const
     tinyxml2::XMLDocument xmlDocument;
 
     xmlDocument.InsertEndChild(xmlDocument.NewDeclaration());
-//    model.InsertEndChild(model.NewUnknown("DOCTYPE piper SYSTEM \"piper.dtd\""));
+//    model.InsertEndChild(model.NewUnknown("DOCTYPE piper SYSTEM \"target.dtd\""));
 
     tinyxml2::XMLElement* xmlTargetList = xmlDocument.NewElement("targetList");
     std::ostringstream version;
@@ -134,6 +170,9 @@ void TargetList::write(std::string const& filename) const
 
     // anthropometricLength
     for (AnthropometricLengthTarget const& target : anthropometricLength)
+        targetSerializeXml(target, xmlTargetList);
+    // landmark
+    for (LandmarkTarget const& target : landmark)
         targetSerializeXml(target, xmlTargetList);
 
     // write tinyxml document

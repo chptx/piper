@@ -19,9 +19,20 @@ protected:
     {
         EXPECT_EQ(1, targetList.anthropometricLength.size());
         AnthropometricLengthTarget const& target = targetList.anthropometricLength.front();
+        EXPECT_EQ("Left_femur_length", target.name());
         EXPECT_EQ("Left_femur_head", target.landmarkA);
         EXPECT_EQ("Left_femur_medial_epicondyle", target.landmarkB);
         EXPECT_EQ(300., target.value());
+    }
+
+    void checkLandmarkTarget()
+    {
+        EXPECT_EQ(1, targetList.landmark.size());
+        LandmarkTarget const& target = targetList.landmark.front();
+        EXPECT_EQ("Tip_of_the_nose", target.name());
+        EXPECT_EQ("Tip_of_the_nose", target.landmark);
+        Coord p; p << 50, 0, 150;
+        EXPECT_TRUE(target.value().isApprox(p));
     }
 
     TargetList targetList;
@@ -29,6 +40,10 @@ protected:
 
 TEST_F(target_test, AnthropometricLengthTarget) {
     checkAnthropometricLengthTarget();
+}
+
+TEST_F(target_test, LandmarkTarget) {
+    checkLandmarkTarget();
 }
 
 TEST_F(target_test, write) {
@@ -41,4 +56,5 @@ TEST_F(target_test, write) {
     targetList.clear();
     targetList.read(tmp.string());
     checkAnthropometricLengthTarget();
+    checkLandmarkTarget();
 }

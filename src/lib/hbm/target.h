@@ -25,8 +25,10 @@ namespace hbm {
 
 /** Base class for classes which represent targets.
  *
- * It is recommended that target classes define a static std::string type(); to return a string representation of their type.
+ * A target classe should define
+ * - a static std::string type(); to return a string representation of their type.
  * It is used to write/read the target to/from an xml file.
+ * - a value() method to return the value of the target.
  */
 class AbstractTarget {
 public:
@@ -54,7 +56,7 @@ protected:
 
 };
 
-/** A class to represent an anthropometric length target. It is defined by two landlarks.
+/** A class to represent an anthropometric length target. It is defined by two landmarks.
  */
 class HBM_EXPORT AnthropometricLengthTarget : public AbstractTarget {
 public:
@@ -72,6 +74,26 @@ public:
 protected:
     /// the length
     double m_value;
+};
+
+/** A class to represent a landmark position target.
+ */
+class HBM_EXPORT LandmarkTarget : public AbstractTarget {
+public:
+    std::string landmark;
+
+    /// @return a string representation of the target type
+    static std::string type() {return "Landmark";}
+
+    Coord const& value() const {return m_value;}
+    void setValue(Coord const& value) {m_value=value;}
+
+    void parseXml(tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+protected:
+    /// the coordinate
+    Coord m_value;
 };
 
 
@@ -92,6 +114,8 @@ public:
 
     /// the list of anthropometric length targets
     std::list<AnthropometricLengthTarget> anthropometricLength;
+    /// the list of landmark targets
+    std::list<LandmarkTarget> landmark;
 
     void read(std::string const& filename);
     void write(std::string const& filename) const;
