@@ -76,9 +76,9 @@ namespace piper {
 			}
 		}
 
-        MeshDefType FEModel::getMeshDefType(){
-            return m_meshdefstate->getMeshDefState();
-        }
+		MeshDefType FEModel::getMeshDefType(){
+			return m_meshdefstate->getMeshDefState();
+		}
 
 
 
@@ -150,7 +150,68 @@ namespace piper {
 			p->fillMetadata( this, metadata);
 		}
 
+		void FEModel::normalizedFrame( std::string const& unit) {
+			// look for free node used for frames 
+			VId freenodevid = freenodes();
+			double norm;
+			if (unit=="mm")
+				norm=1;
+			else if (unit=="cm")
+				norm=0.1; 
+			else if (unit=="dm")
+				norm=0.01; 
+			else if (unit=="m")
+				norm=0.0001; 
+			// find frame defined by freenodes
+			for (Frames::const_iterator it=m_frames.begin(); it!=m_frames.end(); ++it) {
+				Id id=it->second->getFirstDirectionId();
+				if ( std::find(freenodevid.begin(), freenodevid.end(), id)!=freenodevid.end() ) {
+					Coord org = m_nodes.getEntity( it->second->getOriginId())->get();
+					Coord coord = m_nodes.getEntity( id)->get();
+					Coord newcoord = m_frames.curDef( it)->normFirstDirection( org, coord, norm);
+					m_nodes.getEntity( id)->setCoord( newcoord);
+					//std::cout << "Frame id: " << m_frames.curId( it) << " free node : " << id << "in 1 direction:" <<
+					//	coord[0] << "," << coord[1] << "," <<coord[2] << " - " << newcoord[0] << "," << newcoord[1] << "," <<newcoord[2] <<std::endl;
+				}
+				id=it->second->getPlaneId();
+				if ( std::find(freenodevid.begin(), freenodevid.end(), id)!=freenodevid.end() ) {
+					Coord org = m_nodes.getEntity( it->second->getOriginId())->get();
+					Coord coord = m_nodes.getEntity( id)->get();
+					Coord newcoord = m_frames.curDef( it)->normSecondDirection( org, coord, norm);
+					m_nodes.getEntity( id)->setCoord( newcoord);
+					//std::cout << "Frame id: " << m_frames.curId( it) << " free node : " << id << "in 2 direction" <<
+					//	coord[0] << "," << coord[1] << "," <<coord[2] << " - " << newcoord[0] << "," << newcoord[1] << "," <<newcoord[2] <<std::endl;
 
+				}		
+			}
+		}
+
+		void FEModel::restoreFrame() {
+			for (Frames::const_iterator it=m_frames.begin(); it!=m_frames.end(); ++it) {
+				if (it->second->isNormalizedFirstDirection()) {
+					Coord org = m_nodes.getEntity( it->second->getOriginId())->get();
+					Coord coord = m_nodes.getEntity( it->second->getFirstDirectionId())->get();
+					double normd=it->second->getNormFirstDirection();
+					Eigen::Vector3d v1= coord - org;
+					v1.normalize();
+					Coord newcoord = org + v1*normd;
+					m_nodes.getEntity( it->second->getFirstDirectionId())->setCoord( newcoord);
+					std::cout << " restore Frame id: " << m_frames.curId( it) << " free node : " << it->second->getFirstDirectionId() << "in 1 direction" <<
+						coord[0] << "," << coord[1] << "," <<coord[2] << " - " << newcoord[0] << "," << newcoord[1] << "," <<newcoord[2] <<std::endl;
+				}
+				if (it->second->isNormalizedSecondDirection()) {
+					Coord org = m_nodes.getEntity( it->second->getOriginId())->get();
+					Coord coord = m_nodes.getEntity( it->second->getPlaneId())->get();
+					double normd=it->second->getNormSecondDirection();
+					Eigen::Vector3d v1= coord - org;
+					v1.normalize();
+					Coord newcoord = org + v1*normd;
+					m_nodes.getEntity( it->second->getPlaneId())->setCoord( newcoord);
+					std::cout << " restore Frame id: " << m_frames.curId( it) << " free node : " << it->second->getPlaneId() << "in 2 direction" <<
+						coord[0] << "," << coord[1] << "," <<coord[2] << " - " << newcoord[0] << "," << newcoord[1] << "," <<newcoord[2] <<std::endl;
+				}
+			}
+		}
 
 
 		template<>
@@ -746,5 +807,32 @@ namespace piper {
 				m_ggroup.curDef( itg)->set( newsid);
 			}
 		}
+
+		VId FEModel::freenodes() const {
+			VId freenodevid;
+			VId nodevid = m_nodes.listId();
+			VId elemnodevid;
+			for (Elements1D::const_iterator it=m_elem1D.begin(); it!=m_elem1D.end(); ++it) {
+				std::copy(m_elem1D.curDef( it)->get().begin(), m_elem1D.curDef( it)->get().end(), std::back_inserter(elemnodevid));
+			}
+			for (Elements2D::const_iterator it=m_elem2D.begin(); it!=m_elem2D.end(); ++it) {
+				std::copy(m_elem2D.curDef( it)->get().begin(), m_elem2D.curDef( it)->get().end(), std::back_inserter(elemnodevid));
+			}
+			for (Elements3D::const_iterator it=m_elem3D.begin(); it!=m_elem3D.end(); ++it) {
+				std::copy(m_elem3D.curDef( it)->get().begin(), m_elem3D.curDef( it)->get().end(), std::back_inserter(elemnodevid));
+			}
+			VId::iterator it;
+			std::sort(nodevid.begin(), nodevid.end());
+			it = std::unique(nodevid.begin(), nodevid.end());
+			nodevid.resize( std::distance(nodevid.begin(),it) );
+			//
+			std::sort(elemnodevid.begin(), elemnodevid.end());
+			it = std::unique (elemnodevid.begin(), elemnodevid.end());
+			elemnodevid.resize( std::distance(elemnodevid.begin(),it) );
+			std::set_difference( nodevid.begin(), nodevid.end(), elemnodevid.begin(), elemnodevid.end(), std::back_inserter(freenodevid));
+			//
+			return freenodevid;
+		}
+
 	}
 }

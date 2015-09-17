@@ -83,6 +83,16 @@ namespace piper {
 			void setSecondDirection( AxisName dir);
 			void setSecondDirection( const std::string& dir);
 			/*!
+			*  \brief normalized second direction, defined new node coord
+			*
+			*/
+			Coord normSecondDirection( const Coord& org, const Coord& coord, const double& norm);
+			/*!
+			*  \brief normalized first direction, defined new node coord
+			*
+			*/
+			Coord normFirstDirection( const Coord& org, const Coord& coord, const double& norm);
+			/*!
 			*  \brief get node id of origin
 			*
 			*  \return id: node id for origin
@@ -144,6 +154,10 @@ namespace piper {
 
 			bool isCompletelyDefined() const;
 			bool hasOnlyOrigin() const;
+			bool isNormalizedFirstDirection() const {return m_normalizedFirstdirection;};
+			bool isNormalizedSecondDirection() const {return m_normalizedSeconddirection;};
+			double getNormFirstDirection() const {return m_normFirstdirection;};
+			double getNormSecondDirection() const {return m_normSeconddirection;};
 
 			void serializeXml(tinyxml2::XMLElement* element) const; 
 			void parseXml(tinyxml2::XMLElement* element);
@@ -164,6 +178,9 @@ namespace piper {
 			bool m_hasfirstdirection;
 			AxisName m_plane;  /*!< second axis to constitue plane*/
 			bool m_hasplane;
+
+			bool m_normalizedFirstdirection, m_normalizedSeconddirection;
+			double m_normFirstdirection, m_normSeconddirection;
 
 		};
 
