@@ -63,11 +63,15 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ELEMENT GroupElements1D (name,Id,Content+)>
 <!ELEMENT GroupGroups (name,Id,Content+)>
 
-<!ELEMENT Frames (Id,OriginId?,FirstDirectionId?,FirstDirectionAxis?,PlaneId?,PlaneAxis?)>
+<!ELEMENT Frames (Id,OriginId?,(FirstDirectionId,FirstDirectionNorm,FirstDirectionAxis)?,(PlaneId,SecondDirectionNorm,PlaneAxis)?)>
 <!ELEMENT OriginId (#PCDATA)>
 <!ELEMENT FirstDirectionId (#PCDATA)>
+<!ELEMENT FirstDirectionNorm (#PCDATA)>
+<!ATTLIST FirstDirectionNorm normalized CDATA #REQUIRED>
 <!ELEMENT FirstDirectionAxis (#PCDATA)>
 <!ELEMENT PlaneId (#PCDATA)>
+<!ELEMENT SecondDirectionNorm (#PCDATA)>
+<!ATTLIST SecondDirectionNorm normalized CDATA #REQUIRED>
 <!ELEMENT PlaneAxis (#PCDATA)>
 
 <!ELEMENT FEJoints (name,Id,Type,FrameId,Dof)>
