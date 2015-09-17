@@ -63,6 +63,16 @@ void wrap_HumanBodyModel_exportModel(hbm::HumanBodyModel *model, std::string con
         Context::log() << ERRORMSG << e.what() << lendl;
     }
 }
+
+void wrap_HumanBodyModel_read_env(hbm::HumanBodyModel *model, std::string const& filename) {
+	try {
+		model->read_env(filename);
+        Context::log() << DONE << lendl;
+    }
+    catch (std::exception const& e) {
+        Context::log() << ERRORMSG << e.what() << lendl;
+    }
+}
 #endif
 
 Context& Context::instance() {
@@ -141,6 +151,7 @@ void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, 
 {
     newModel(formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), lengthUnit.toStdString());
 }
+
 
 void Context::newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit)
 {
@@ -266,6 +277,32 @@ void Context::exportModel(const QUrl& modelDirectory)
 #else
 		m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_HumanBodyModel_exportModel, &m_model, modelDirectory.toLocalFile().toStdString(), msgversion ) );
 #endif
+}
+
+void Context::addenvModel( const QUrl& envmodelFile) {
+	Context::log() << START << "Open enviroment model: " << envmodelFile.path() << lendl;
+	if (!m_model.metadata().sourceFormat().empty())
+		addenvModel( envmodelFile.toLocalFile().toStdString());
+	else {
+		Context::log() << ERRORMSG << " No model already imported"  << lendl;
+		Context::log() << DONE << lendl;
+	}
+}
+
+void Context::addenvModel( std::string const& envmodelFile) {
+    if (BatchEngine::instance().isBatchMode())
+        model().read_env(envmodelFile);
+    else {
+#ifndef WIN32
+        void (*readWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const&)
+                = &wrapClassMethodCall<HumanBodyModel, void (HumanBodyModel::*)(std::string const&), std::string const&>;
+        m_modelOperationWatcher.setFuture( QtConcurrent::run(
+                                               readWrapperPtr,
+                                               &m_model, &HumanBodyModel::read, modelFile ) );
+#else
+		m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_HumanBodyModel_read_env, &m_model, envmodelFile ) );
+#endif
+    }
 }
 
 QUrl Context::modelFile() const
