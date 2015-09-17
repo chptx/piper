@@ -295,7 +295,11 @@ void Metadata::read(std::string file)
 	m_nameFormat = element->Attribute("format");
     m_sourceFormat = element->GetText();
 
-    // units
+	//environment model
+	element =  model.FirstChildElement("piper")->FirstChildElement("env_model");
+    m_sourceEnv = element->GetText();
+	
+	// units
     element = model.FirstChildElement("piper")->FirstChildElement("units");
     setLengthUnit(element->Attribute("length"));
 
@@ -365,11 +369,13 @@ void Metadata::write(const std::string &file)
     // compute new source and mesh, update modelPath
     boost::filesystem::path filePath(file);
     boost::filesystem::path sourcePath(this->sourcePath());
+    boost::filesystem::path sourceEnvPath(this->sourceEnvPath());
 	boost::filesystem::path rulePath(this->rulePath());
 	boost::filesystem::path formatrulePath(this->sourceFormat());
     updateModelPath(file);
     m_mesh = filePath.stem().string()+".vtu";
     m_source = relativePath(sourcePath, modelPath()).string();
+    m_sourceEnv = relativePath(sourceEnvPath, modelPath()).string();
 	m_rules = relativePath(rulePath, modelPath()).string();
 	m_sourceFormat = relativePath(formatrulePath, modelPath()).string();
 
@@ -406,6 +412,11 @@ void Metadata::write(const std::string &file)
 	element = model.NewElement("format_rules");
 	element->SetText(m_sourceFormat.c_str());
 	element->SetAttribute("format",m_nameFormat.c_str());
+    xmlPiper->InsertEndChild(element);
+
+	//environment model
+	element = model.NewElement("env_model");
+	element->SetText(m_sourceEnv.c_str());
     xmlPiper->InsertEndChild(element);
 
     // units

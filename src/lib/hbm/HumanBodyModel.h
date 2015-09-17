@@ -45,7 +45,7 @@ public:
     void read(std::string const& file);
 
 	/// read environment model 
-	void read_env(std::string const& file) {m_metadata.setSourceEnv( file);};
+	void read_env(std::string const& file);
 
 
     Metadata& metadata() {return m_metadata;}
