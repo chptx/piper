@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--<!DOCTYPE piper SYSTEM "piper.dtd">-->
-<targetList>
+<targetList version="0.5">
     <target type="AnthropometricLength">
         <name>Left_femur_length</name>
         <value>300</value>

@@ -305,6 +305,18 @@ void Context::loadTarget(std::string const& targetFile)
     Context::log() << START << "Load target: " << QString::fromStdString(targetFile) << lendl;
     m_target.clear();
 
+    // validity check
+    XMLValidationProcess xmllint(QString::fromStdString(targetFile), "target.dtd");
+    if (!xmllint.canBeStarted()) {
+        Context::log() << WARNING << "Target file validity cannot be started" << lendl;
+    }
+    else if (!xmllint.isValid()) {
+        Context::log() << ERRORMSG << "Target file is not valid" << lendl;
+        Context::log() << xmllint.readAllStandardOutput() << lendl;
+        emit modelChanged();
+        return;
+    }
+
 #ifndef WIN32
     void (*readWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&), std::string const&)
             = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&), std::string const&>;
