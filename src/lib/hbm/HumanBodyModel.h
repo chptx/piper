@@ -44,6 +44,10 @@ public:
     /// read model from @param file
     void read(std::string const& file);
 
+	/// read environment model 
+	void read_env(std::string const& file) {m_metadata.setSourceEnv( file);};
+
+
     Metadata& metadata() {return m_metadata;}
     Metadata const& metadata() const {return m_metadata;}
     FEModel& fem() {return m_fem;}

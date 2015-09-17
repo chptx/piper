@@ -62,6 +62,7 @@ public:
     void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
     void openModel(std::string const& modelFile);
     void saveModel(std::string const& modelFile);
+	void addenvModel( std::string const& envmodelFile);
 
     /// @return the current TargetList
     hbm::TargetList& target();
@@ -113,6 +114,7 @@ public slots:
     void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
     void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
     void exportModel(const QUrl& modelDirectory);
+	void addenvModel( const QUrl& envmodelFile);
 
     void loadTarget(const QUrl& targetFile) {loadTarget(targetFile.toLocalFile().toStdString());}
     void saveTarget(const QUrl& targetFile) {saveTarget(targetFile.toLocalFile().toStdString());}

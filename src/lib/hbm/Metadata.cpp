@@ -85,6 +85,11 @@ void Metadata::setSource(std::string const& formatrulesFile, std::string const& 
     m_source = sourceModelFile;
 }
 
+void Metadata::setSourceEnv(std::string const& envfile) {
+	m_sourceEnv = envfile;
+}
+
+
 std::string const& Metadata::modelPath() const
 {
     return m_modelPath;
@@ -93,6 +98,11 @@ std::string const& Metadata::modelPath() const
 std::string Metadata::sourcePath() const
 {
     return absolutePath(m_source);
+}
+
+std::string Metadata::sourceEnvPath() const
+{
+    return absolutePath(m_sourceEnv);
 }
 
 std::string Metadata::rulePath() const

@@ -211,6 +211,13 @@ ApplicationWindow {
     }
 
     Action {
+        id: importenvAction
+        text: qsTr("Import Env...")
+        tooltip: qsTr("Import finite element model for environment")
+        onTriggered: importEnvModelDialog.open()
+    }
+	
+	Action {
         id: exportAction
         text: qsTr("Export...")
         tooltip: qsTr("Export finite element model")
@@ -329,6 +336,8 @@ ApplicationWindow {
             MenuItem { action: importAction }
             MenuItem { action: exportAction }
             MenuSeparator { }
+            MenuItem { action: importenvAction }
+			MenuSeparator { }
             MenuItem { action: quitAction }
         }
         Menu {
@@ -614,7 +623,16 @@ onAccepted: {
         }
     }
 
-     FileDialog {
+    FileDialog {
+        id: importEnvModelDialog
+        title: qsTr("Import Environment model...")
+        nameFilters: ["LS-Dyna (*.dyn *.k *.key)", "Pamcrash (*.pc *.inc)", "*.*"]
+        onAccepted: {
+            context.addenvModel( importEnvModelDialog.fileUrl)
+        }
+    }
+	
+	FileDialog {
         id: exportDialog
         title: qsTr("Export model - Select the destination folder")
 		selectMultiple: true

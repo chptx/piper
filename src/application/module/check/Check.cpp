@@ -158,6 +158,9 @@ void Check::check()
 			}
 			out << endl;
 		}
+
+		// Envirronement
+		out << INFO << "Environment model: " <<  QString::fromStdString(Context::instance().model().metadata().sourceEnvPath()) << endl;
     }
     else
         out << INFO << "No model" << endl;
