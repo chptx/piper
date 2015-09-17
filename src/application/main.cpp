@@ -99,6 +99,8 @@ int main(int argc, char *argv[])
         const std::string pluginDir = "../lib";
         const std::string pythonDir = "../lib/python/dist-packages/sofa/";
 #endif
+        if(0 != pluginLoader.instance()){
+#if !defined(_DEBUG) || defined(SOFA_DEBUG_LIBS_AVAILABLE)
         sofa::simulation::PythonEnvironment::addPythonModulePathsForPlugins(QCoreApplication::applicationDirPath().toStdString() + "/" + pythonDir+"/applications/plugins");
         sofa::simulation::PythonEnvironment::addPythonModulePathsForPlugins(QCoreApplication::applicationDirPath().toStdString() + "/" + pythonDir+"/applications-dev/plugins");
         sofa::simulation::PythonEnvironment::addPythonModulePath(QCoreApplication::applicationDirPath().toStdString() + "/" + pythonDir+"../piper");
@@ -111,17 +113,27 @@ int main(int argc, char *argv[])
         sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
 
         sofa::helper::system::PluginManager::s_gui_postfix = "qtquickgui";
-
+#endif
+        }
         QQmlApplicationEngine engine;
         engine.addImportPath("qrc:/");
 //        engine.addImportPath(QCoreApplication::applicationDirPath() + "/../lib/sofa/qml");
 
         // register modules
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
-        qmlRegisterType<piper::SofaDisplay>("piper.SofaDisplay",1,0,"SofaDisplay");
+
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
+
+
+        #if !defined(_DEBUG) ||  defined(SOFA_DEBUG_LIBS_AVAILABLE)
+            qmlRegisterType<piper::SofaDisplay>("piper.SofaDisplay",1,0,"SofaDisplay");
+            qmlRegisterType<piper::BodyDimPers::BodyDimPers>("piper.BodyDimPers",1,0,"BodyDimPers");
+            engine.rootContext()->setContextProperty("sofaLibsAvailable", true);
+        #else
+            engine.rootContext()->setContextProperty("sofaLibsAvailable", false);
+        #endif
 
 		engine.rootContext()->setContextProperty("context", &Context::instance());
 
