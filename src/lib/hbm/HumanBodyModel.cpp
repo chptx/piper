@@ -39,6 +39,10 @@ void HumanBodyModel::read(std::string const& file)
     m_fem.readModelMetadata( file);
 }
 
+void HumanBodyModel::read_env(std::string const& file) {
+	m_metadata.setSourceEnv( file);
+}
+
 void HumanBodyModel::write(std::string const& file)
 {
     m_metadata.write(file);
