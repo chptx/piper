@@ -253,24 +253,30 @@
         <Id>0</Id>
         <OriginId>15</OriginId>
         <FirstDirectionId>24</FirstDirectionId>
+        <FirstDirectionNorm normalized="0"/>
         <FirstDirectionAxis>X</FirstDirectionAxis>
         <PlaneId>12</PlaneId>
+        <SecondDirectionNorm normalized="0"/>
         <PlaneAxis>Y</PlaneAxis>
     </Frames>
     <Frames>
         <Id>1</Id>
         <OriginId>33</OriginId>
         <FirstDirectionId>34</FirstDirectionId>
+        <FirstDirectionNorm normalized="1">8.6023252670426267</FirstDirectionNorm>
         <FirstDirectionAxis>X</FirstDirectionAxis>
         <PlaneId>35</PlaneId>
+        <SecondDirectionNorm normalized="1">19.339079605813716</SecondDirectionNorm>
         <PlaneAxis>Y</PlaneAxis>
     </Frames>
     <Frames>
         <Id>2</Id>
         <OriginId>29</OriginId>
         <FirstDirectionId>31</FirstDirectionId>
+        <FirstDirectionNorm normalized="1">58.312907870542048</FirstDirectionNorm>
         <FirstDirectionAxis>X</FirstDirectionAxis>
         <PlaneId>32</PlaneId>
+        <SecondDirectionNorm normalized="1">60.282631978964041</SecondDirectionNorm>
         <PlaneAxis>Y</PlaneAxis>
     </Frames>
     <Frames>

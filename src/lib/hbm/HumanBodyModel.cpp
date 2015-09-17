@@ -28,6 +28,7 @@ void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string c
     m_metadata.setSource(formatrulesFile, modelrulesFile, sourceModelFile);
     m_fem.parseMesh( m_metadata);
     m_metadata.setLengthUnit(lengthUnit);
+	m_fem.normalizedFrame( lengthUnit);
 }
 
 void HumanBodyModel::read(std::string const& file)
@@ -46,6 +47,7 @@ void HumanBodyModel::write(std::string const& file)
 }
 
 void HumanBodyModel::exportModel(std::string const& directory, std::vector<std::string> const& msg) {
+	m_fem.restoreFrame();
 	m_fem.update( m_metadata, directory, msg);
 }
 

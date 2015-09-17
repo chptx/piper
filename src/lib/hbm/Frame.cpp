@@ -7,9 +7,11 @@
 namespace piper {
 	namespace hbm {
 
-		Frame::Frame(): m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {}
+		Frame::Frame(): m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
+			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {}
 
-		Frame::Frame( const Id id): m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false), MeshComponentIdName< VId>( id) {};
+		Frame::Frame( const Id id): m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
+			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false), MeshComponentIdName< VId>( id) {};
 
 		void Frame::convId( std::map<Id,Id>& map_id) {
 			for (size_t n=0; n<size(); n++) {
@@ -146,14 +148,14 @@ namespace piper {
 
 
 		void Frame::getQuatOrientation(const Coord& org, const Coord& cfirst, const Coord& cplane,
-				AxisName firstdirection,
-				AxisName SecondDirection,
-				Eigen::Quaternion<double>& quat) {
-			Eigen::Matrix3d orient;
-			getMatOrientation( org, cfirst, cplane, firstdirection, SecondDirection, orient);
-			Eigen::Quaternion<double> quatt( orient);
-			quat=quatt;
-			quat = quat.normalized();
+			AxisName firstdirection,
+			AxisName SecondDirection,
+			Eigen::Quaternion<double>& quat) {
+				Eigen::Matrix3d orient;
+				getMatOrientation( org, cfirst, cplane, firstdirection, SecondDirection, orient);
+				Eigen::Quaternion<double> quatt( orient);
+				quat=quatt;
+				quat = quat.normalized();
 		}
 
 
@@ -173,6 +175,11 @@ namespace piper {
 				xml = element->GetDocument()->NewElement("FirstDirectionId");
 				xml->SetText( m_firstd);
 				element->InsertEndChild(xml);
+				xml = element->GetDocument()->NewElement("FirstDirectionNorm");
+				xml->SetAttribute("normalized",m_normalizedFirstdirection);
+				if (m_normalizedFirstdirection)
+					xml->SetText( m_normFirstdirection);				
+				element->InsertEndChild(xml);
 			}
 			if (m_hasfirstdirection) {
 				tinyxml2::XMLElement* xml;
@@ -185,6 +192,11 @@ namespace piper {
 				tinyxml2::XMLElement* xml;
 				xml = element->GetDocument()->NewElement("PlaneId");
 				xml->SetText( m_planedef);
+				element->InsertEndChild(xml);
+				xml = element->GetDocument()->NewElement("SecondDirectionNorm");
+				xml->SetAttribute("normalized",m_normalizedSeconddirection);
+				if (m_normalizedSeconddirection)
+					xml->SetText( m_normSeconddirection);				
 				element->InsertEndChild(xml);
 			}
 			if (m_hasplane) {
@@ -208,7 +220,17 @@ namespace piper {
 				m_hasfirstd=true;
 				std::stringstream id(element->FirstChildElement("FirstDirectionId")->GetText());
 				id >> m_firstd;
+				if (element->FirstChildElement("FirstDirectionNorm")->BoolAttribute("normalized")) {
+					m_normalizedFirstdirection=true;
+					std::vector<double> val;
+					parseValue( val, element->FirstChildElement("FirstDirectionNorm"));
+					m_normFirstdirection = val[0];
+				}
+				else
+					m_normalizedFirstdirection=false;
 			}
+
+			//
 			if (element->FirstChildElement("FirstDirectionAxis")) {
 				m_hasfirstdirection=true;
 				setFirstDirection( element->FirstChildElement("FirstDirectionAxis")->GetText());
@@ -217,12 +239,39 @@ namespace piper {
 				m_hasplanedef=true;
 				std::stringstream id(element->FirstChildElement("PlaneId")->GetText());
 				id >> m_planedef;
+				if (element->FirstChildElement("SecondDirectionNorm")->BoolAttribute("normalized")) {
+					m_normalizedSeconddirection=true;
+					std::vector<double> val;
+					parseValue( val, element->FirstChildElement("SecondDirectionNorm"));
+					m_normSeconddirection = val[0];
+				}
+				else
+					m_normalizedFirstdirection=false;
 			}
+
 			if (element->FirstChildElement("PlaneAxis")) {
 				m_hasplane=true;
 				setSecondDirection( element->FirstChildElement("PlaneAxis")->GetText());
 			}
 
+		}
+
+		Coord Frame::normFirstDirection( const Coord& org, const Coord& coord, const double& norm) {
+			Eigen::Vector3d v1= coord - org;
+			m_normFirstdirection = v1.norm();
+			v1.normalize();
+			Coord newcoord = org + v1*norm;
+			m_normalizedFirstdirection = true;
+			return newcoord;
+		}
+
+		Coord Frame::normSecondDirection( const Coord& org, const Coord& coord, const double& norm) {
+			Eigen::Vector3d v1= coord - org;
+			m_normSeconddirection = v1.norm();
+			v1.normalize();
+			Coord newcoord = org + v1*norm;
+			m_normalizedSeconddirection = true;
+			return newcoord;
 		}
 
 	}
