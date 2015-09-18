@@ -153,8 +153,6 @@ void Context::newModel(std::string const& formatrulesFile, std::string const& mo
 
 	// validity check of the format rules file
 	XMLValidationProcess xmllint(QString::fromStdString(formatrulesFile), "FormatRules.dtd");
-	xmllint.setProcessChannelMode(QProcess::MergedChannels);
-
 	if (!xmllint.canBeStarted()) {
 		Context::log() << WARNING << "Format rule file validity cannot be started" << lendl;
 	}
@@ -167,8 +165,6 @@ void Context::newModel(std::string const& formatrulesFile, std::string const& mo
 
 	// validity check of the model rules file
 	XMLValidationProcess xmllintmodel(QString::fromStdString(modelrulesFile), "ModelRules.dtd");
-	xmllintmodel.setProcessChannelMode(QProcess::MergedChannels);
-
 	if (!xmllintmodel.canBeStarted()) {
 		Context::log() << WARNING << "Model description file validity cannot be started" << lendl;
 	}
@@ -195,18 +191,17 @@ void Context::newModel(std::string const& formatrulesFile, std::string const& mo
 void Context::openModel(std::string const& modelFile)
 {
     m_modelFile=QUrl::fromLocalFile(QString::fromStdString(modelFile));
-    modelFileChanged();
+    emit modelFileChanged();
     Context::log() << START << "Open model: " << m_modelFile.path() << lendl;
     // validity check
     XMLValidationProcess xmllint(m_modelFile.toLocalFile());
-
     if (!xmllint.canBeStarted()) {
-        Context::log() << WARNING << "model file validity cannot be started" << lendl;
+        Context::log() << WARNING << "Model file validity cannot be started" << lendl;
     }
     else if (!xmllint.isValid()) {
-        Context::log() << ERRORMSG << "model file is not valid" << lendl;
+        Context::log() << ERRORMSG << "Model file is not valid" << lendl;
+        Context::log() << xmllint.readAllStandardOutput() << lendl;
         emit modelChanged();
-        emit modelFileChanged();
         return;
     }
 
@@ -285,12 +280,14 @@ hbm::HumanBodyModel& Context::model()
 
 void Context::onModelOperationStarted()
 {
+    timing.start();
     setBusy(true);
 }
 
 void Context::onModelOperationFinished()
 {
     setBusy(false);
+    Context::log() << DONE << TIMING(timing.elapsed()) << lendl;
     modelChanged();
 }
 
