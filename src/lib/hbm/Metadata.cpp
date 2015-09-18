@@ -7,52 +7,14 @@
 
 #include <tinyxml/tinyxml2.h>
 
-#define BOOST_FILESYSTEM_NO_DEPRECATED
-#include <boost/filesystem.hpp>
-#include <boost/algorithm/string.hpp>
+
 
 #include "version.h"
 
-namespace {
 
-// boost::filesystem doesn't have this functionnality !
-boost::filesystem::path relativePath( const boost::filesystem::path &path, const boost::filesystem::path &relative_to )
-{
-    namespace fs=boost::filesystem;
-    // create absolute paths
-    fs::path p = fs::absolute(path);
-    fs::path r = fs::absolute(relative_to);
 
-    // if root paths are different, return absolute path
-    if( p.root_path() != r.root_path() )
-        return p;
 
-    // initialize relative path
-    fs::path result;
 
-    // find out where the two paths diverge
-    fs::path::const_iterator it_path = p.begin();
-    fs::path::const_iterator it_relative_to = r.begin();
-    while( *it_path == *it_relative_to && it_path != p.end() && it_relative_to != r.end() ) {
-        ++it_path;
-        ++it_relative_to;
-    }
-
-    // add "../" for each remaining token in relative_to
-    while( it_relative_to != r.end() ) {
-        result /= "..";
-        ++it_relative_to;
-    }
-
-    // add remaining path
-    while( it_path != p.end() ) {
-        result /= *it_path;
-        ++it_path;
-    }
-
-    return result;
-}
-}
 
 namespace piper {
 namespace hbm {
@@ -85,9 +47,6 @@ void Metadata::setSource(std::string const& formatrulesFile, std::string const& 
     m_source = sourceModelFile;
 }
 
-void Metadata::setSourceEnv(std::string const& envfile) {
-	m_sourceEnv = envfile;
-}
 
 
 std::string const& Metadata::modelPath() const
@@ -100,13 +59,7 @@ std::string Metadata::sourcePath() const
     return absolutePath(m_source);
 }
 
-std::string Metadata::sourceEnvPath() const
-{
-	if (!m_sourceEnv.empty())
-		return absolutePath(m_sourceEnv);
-	else
-		return "";
-}
+
 
 std::string Metadata::rulePath() const
 {
@@ -298,10 +251,6 @@ void Metadata::read(std::string file)
 	m_nameFormat = element->Attribute("format");
     m_sourceFormat = element->GetText();
 
-	//environment model
-	if (model.FirstChildElement("piper")->FirstChildElement("env_model") && 
-		model.FirstChildElement("piper")->FirstChildElement("env_model")->GetText())
-		m_sourceEnv = model.FirstChildElement("piper")->FirstChildElement("env_model")->GetText();
 
 	// units
     element = model.FirstChildElement("piper")->FirstChildElement("units");
@@ -373,16 +322,11 @@ void Metadata::write(const std::string &file)
     // compute new source and mesh, update modelPath
     boost::filesystem::path filePath(file);
     boost::filesystem::path sourcePath(this->sourcePath());
-    boost::filesystem::path sourceEnvPath(this->sourceEnvPath());
 	boost::filesystem::path rulePath(this->rulePath());
 	boost::filesystem::path formatrulePath(this->sourceFormat());
     updateModelPath(file);
     m_mesh = filePath.stem().string()+".vtu";
     m_source = relativePath(sourcePath, modelPath()).string();
-	if (!m_sourceEnv.empty())
-		m_sourceEnv = relativePath(sourceEnvPath, modelPath()).string();
-	else
-		m_sourceEnv="";
 	m_rules = relativePath(rulePath, modelPath()).string();
 	m_sourceFormat = relativePath(formatrulePath, modelPath()).string();
 
@@ -419,12 +363,6 @@ void Metadata::write(const std::string &file)
 	element = model.NewElement("format_rules");
 	element->SetText(m_sourceFormat.c_str());
 	element->SetAttribute("format",m_nameFormat.c_str());
-    xmlPiper->InsertEndChild(element);
-
-	//environment model
-	element = model.NewElement("env_model");
-	if (!m_sourceEnv.empty())
-		element->SetText(m_sourceEnv.c_str());
     xmlPiper->InsertEndChild(element);
 
     // units

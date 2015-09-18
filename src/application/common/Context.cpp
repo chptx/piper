@@ -33,9 +33,10 @@ void wrap_HumanBodyModel_setSource(hbm::HumanBodyModel *model, std::string const
 }
 
 #ifdef WIN32
-void wrap_HumanBodyModel_read(hbm::HumanBodyModel *model, std::string const& filename) {
+void wrap_HumanBodyModel_read(hbm::HumanBodyModel *model, std::string const& filename, hbm::EnvironmentModels *modelenv) {
 	try {
         model->read(filename);
+		modelenv->read( filename, model->metadata());
         Context::log() << DONE << lendl;
     }
     catch (std::exception const& e) {
@@ -44,9 +45,10 @@ void wrap_HumanBodyModel_read(hbm::HumanBodyModel *model, std::string const& fil
     }
 }
 
-void wrap_HumanBodyModel_write(hbm::HumanBodyModel *model, std::string const& filename) {
+void wrap_HumanBodyModel_write(hbm::HumanBodyModel *model, std::string const& filename, hbm::EnvironmentModels *modelenv) {
 	try {
 		model->write(filename);
+		modelenv->writeEnvironmentModelMetadata( filename, model->metadata());
         Context::log() << DONE << lendl;
     }
     catch (std::exception const& e) {
@@ -64,15 +66,27 @@ void wrap_HumanBodyModel_exportModel(hbm::HumanBodyModel *model, std::string con
     }
 }
 
-void wrap_HumanBodyModel_read_env(hbm::HumanBodyModel *model, std::string const& filename) {
+void wrap_EnvironementModel_add(hbm::EnvironmentModels *model, std::string const& name, std::string const& filename,
+								std::string const& formatrulefile, std::string const& modelrulefile) {
+									
 	try {
-		model->setSourceEnv(filename);
+		model->addModel(name, filename, formatrulefile, modelrulefile);
         Context::log() << DONE << lendl;
     }
     catch (std::exception const& e) {
         Context::log() << ERRORMSG << e.what() << lendl;
     }
 }
+//void wrap_EnvironementModel_writemetadata(hbm::EnvironmentModels *model, std::string const& filename, Metadata const& metadata) {
+//									
+//	try {
+//		model->writeEnvironmentModelMetadata( filename, metadata);
+//        Context::log() << DONE << lendl;
+//    }
+//    catch (std::exception const& e) {
+//        Context::log() << ERRORMSG << e.what() << lendl;
+//    }
+//}
 #endif
 
 Context& Context::instance() {
@@ -220,8 +234,10 @@ void Context::openModel(std::string const& modelFile)
         return;
     }
 
-    if (BatchEngine::instance().isBatchMode())
+    if (BatchEngine::instance().isBatchMode()) {
         model().read(modelFile);
+		environment().read(modelFile, model().metadata());
+	}
     else {
 
         void (*readWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const&)
@@ -230,6 +246,7 @@ void Context::openModel(std::string const& modelFile)
                                                readWrapperPtr,
                                                &m_model, &HumanBodyModel::read, modelFile ) );
 
+// 		m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model, modelFile, &m_env  ) );
     }
 }
 
@@ -243,14 +260,18 @@ void Context::saveModel(std::string const& modelFile)
     modelFileChanged();
     Context::log() << START << "Save model: " << m_modelFile.path() << " (+.vtu)" << lendl;
     // TODO: save the model does not change the model, this we do emit modelChanged
-    if (BatchEngine::instance().isBatchMode())
+    if (BatchEngine::instance().isBatchMode()) {
         model().write(_modelFile);
+		environment().writeEnvironmentModelMetadata( _modelFile, model().metadata());
+	}
     else {
         void (*writeWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const&)
                 = &wrapClassMethodCall<HumanBodyModel, void (HumanBodyModel::*)(std::string const&), std::string const&>;
         m_modelOperationWatcher.setFuture( QtConcurrent::run(
                                                writeWrapperPtr,
                                                &m_model, &HumanBodyModel::write, modelFile ) );
+
+// 		m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_HumanBodyModel_write, &m_model, modelFile, &m_env ) );
     }
 }
 
@@ -275,8 +296,9 @@ void Context::exportModel(const QUrl& modelDirectory)
 
 void Context::addenvModel( const QUrl& envmodelFile) {
 	Context::log() << START << "Open enviroment model: " << envmodelFile.path() << lendl;
-	if (!m_model.metadata().sourceFormat().empty())
+	if (!m_model.metadata().sourceFormat().empty()) {
 		addenvModel( envmodelFile.toLocalFile().toStdString());
+	}
 	else {
 		Context::log() << ERRORMSG << " No model already imported"  << lendl;
 		Context::log() << DONE << lendl;
@@ -284,9 +306,11 @@ void Context::addenvModel( const QUrl& envmodelFile) {
 }
 
 void Context::addenvModel( std::string const& envmodelFile) {
-    if (BatchEngine::instance().isBatchMode())
-        model().setSourceEnv(envmodelFile);
-    else {
+	int nb = environment().getNumberenvironment();
+	std::string name = "env_" + std::to_string(nb+1);
+	if (BatchEngine::instance().isBatchMode())
+		environment().addModel(name,envmodelFile, model().metadata().sourceFormat(), model().metadata().rulePath());
+	else {
 #ifndef WIN32
         void (*readWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const&)
                 = &wrapClassMethodCall<HumanBodyModel, void (HumanBodyModel::*)(std::string const&), std::string const&>;
@@ -294,7 +318,8 @@ void Context::addenvModel( std::string const& envmodelFile) {
                                                readWrapperPtr,
                                                &m_model, &HumanBodyModel::read, modelFile ) );
 #else
-		m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_HumanBodyModel_read_env, &m_model, envmodelFile ) );
+		m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_EnvironementModel_add, &m_env, name, 
+			envmodelFile, model().metadata().sourceFormat(), model().metadata().rulePath() ) );
 #endif
     }
 }
@@ -309,7 +334,12 @@ hbm::HumanBodyModel& Context::model()
     return m_model;
 }
 
-void Context::onOperationStarted()
+hbm::EnvironmentModels& Context::environment() {
+	return m_env;
+}
+
+
+void Context::onModelOperationStarted()
 {
     timing.start();
     setBusy(true);

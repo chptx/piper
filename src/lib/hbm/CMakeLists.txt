@@ -46,6 +46,8 @@ set(HEADER_FILES
 	EntityJoint.h
     EntityContact.h
     target.h
+	EnvironmentModels.h
+	EnvironmentModel.h
 )
 
 set(SOURCE_FILES
@@ -74,7 +76,12 @@ set(SOURCE_FILES
 	IdGenerator.cpp
 	EntityJoint.cpp
     EntityContact.cpp
+<<<<<<< HEAD
     target.cpp
+=======
+	EnvironmentModels.cpp
+	EnvironmentModel.cpp
+>>>>>>> [hbm][refactoring] first try for a more clear design
 )
 
 set(SWIG_FILES

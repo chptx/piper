@@ -160,14 +160,15 @@ void Check::check()
 		}
 
 		// Envirronement
-		out << INFO << "Environment model: " <<  QString::fromStdString(Context::instance().model().metadata().sourceEnvPath()) << endl;
-		if (!Context::instance().model().metadata().sourceEnvPath().empty()) {
-			FEModel const& env = Context::instance().model().env(); //shortcut
-			out << "Nb nodes: " << env.getNbNode()
-				<< " | elements1D: " << env.getNbElement1D()
-				<< " | elements2D: " << env.getNbElement2D()
-				<< " | elements3D: " << env.getNbElement3D()
-				<< " |" << endl;
+		out << INFO << "Environment model: " <<  endl;
+		std::vector<std::string> list_envmodels = Context::instance().environment().getListNames();
+		std::cout << "SIZE LIST : " << list_envmodels.size() << std::endl;
+		for (std::vector<std::string>::const_iterator it=list_envmodels.begin(); it!=list_envmodels.end(); ++it) {
+			out << INFO << QString::fromStdString(Context::instance().environment().getEnvironmentModel( *it).file()) << " " ;
+			FEModel const& env=Context::instance().environment().getEnvironmentModel( *it).envmodel();
+			out << "(Nb nodes: " << env.getNbNode()
+				<< " | elements: " << env.getNbElement1D() + env.getNbElement2D() + env.getNbElement3D()
+				<< " )" << endl;
 		}
 	}
     else

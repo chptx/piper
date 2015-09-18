@@ -25,6 +25,7 @@
 
 #include <hbm/HumanBodyModel.h>
 #include "hbm/target.h"
+#include <hbm/EnvironmentModels.h>
 
 #include "message.h"
 
@@ -58,6 +59,7 @@ public:
 
     /// @return the current hbm::HumanBodyModel
     hbm::HumanBodyModel& model();
+    hbm::EnvironmentModels& environment();
 
     void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
     void openModel(std::string const& modelFile);
@@ -148,6 +150,7 @@ private:
     bool m_isBusy; ///< Is the application busy ? to notify the GUI
     QUrl m_modelFile; ///< current model
     hbm::HumanBodyModel m_model;
+	hbm::EnvironmentModels m_env;
 
     hbm::TargetList m_target;
 
