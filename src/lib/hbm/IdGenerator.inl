@@ -56,6 +56,75 @@ namespace piper {
 		}
 
 		template <typename T>
+		void IdGenerator<T>::serializeIdXml(tinyxml2::XMLElement* element, VId const& vid) {
+			VId vidpiper, vidvendor;
+			std::vector<std::string> vkey, vidstrvendor;
+			std::map<unsigned int, IdFormat>::const_iterator it;
+			int maxSize=100000;
+			int count=0;
+			for (it=m_map_id_idf.begin(); it!=m_map_id_idf.end(); ++it ) {
+				if (std::find(vid.begin(), vid.end(), it->first)!=vid.end()) {
+					vidpiper.push_back( it->first);
+					vidvendor.push_back( it->second.m_id().m_id());
+					vidstrvendor.push_back( it->second.m_id().m_idstr());
+					vkey.push_back( it->second.m_k());
+					count++;
+					if (count==maxSize) {
+						tinyxml2::XMLElement* xmlIdpiper;
+						xmlIdpiper = element->GetDocument()->NewElement("idPiper");
+						serializeIds(xmlIdpiper, vidpiper);
+						element->InsertEndChild(xmlIdpiper);
+
+						tinyxml2::XMLElement* xmlIdformat;
+						xmlIdformat = element->GetDocument()->NewElement("idFormat");
+						serializeIds(xmlIdformat, vidvendor);
+						element->InsertEndChild(xmlIdformat);
+
+						tinyxml2::XMLElement* xmlName;
+						xmlName = element->GetDocument()->NewElement("NameFormat");
+						serializeStr(xmlName, vidstrvendor);
+						element->InsertEndChild(xmlName);
+
+						tinyxml2::XMLElement* xmlKey;
+						xmlKey = element->GetDocument()->NewElement("key");
+						serializeStr(xmlKey, vkey);			
+						element->InsertEndChild(xmlKey);
+
+
+						//clear
+						count=0;
+						vidpiper.clear();
+						vidvendor.clear();
+						vidstrvendor.clear();
+						vkey.clear();
+					}
+				}
+			}
+
+			if (count!=0) {
+				tinyxml2::XMLElement* xmlIdpiper;
+				xmlIdpiper = element->GetDocument()->NewElement("idPiper");
+				serializeIds(xmlIdpiper, vidpiper);
+				element->InsertEndChild(xmlIdpiper);
+
+				tinyxml2::XMLElement* xmlIdformat;
+				xmlIdformat = element->GetDocument()->NewElement("idFormat");
+				serializeIds(xmlIdformat, vidvendor);
+				element->InsertEndChild(xmlIdformat);
+
+				tinyxml2::XMLElement* xmlName;
+				xmlName = element->GetDocument()->NewElement("NameFormat");
+				serializeStr(xmlName, vidstrvendor);
+				element->InsertEndChild(xmlName);
+
+				tinyxml2::XMLElement* xmlKey;
+				xmlKey = element->GetDocument()->NewElement("key");
+				serializeStr(xmlKey, vkey);			
+				element->InsertEndChild(xmlKey);
+			}
+		}
+
+		template <typename T>
 		void IdGenerator<T>::serializeIdXml(tinyxml2::XMLElement* element) {
 			VId vidpiper, vidvendor;
 			std::vector<std::string> vkey, vidstrvendor;
