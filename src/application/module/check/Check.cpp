@@ -123,7 +123,15 @@ void Check::check()
 
 		// Envirronement
 		out << INFO << "Environment model: " <<  QString::fromStdString(Context::instance().model().metadata().sourceEnvPath()) << endl;
-    }
+		if (!Context::instance().model().metadata().sourceEnvPath().empty()) {
+			FEModel const& env = Context::instance().model().env(); //shortcut
+			out << "Nb nodes: " << env.getNbNode()
+				<< " | elements1D: " << env.getNbElement1D()
+				<< " | elements2D: " << env.getNbElement2D()
+				<< " | elements3D: " << env.getNbElement3D()
+				<< " |" << endl;
+		}
+	}
     else
         out << INFO << "No model" << endl;
 

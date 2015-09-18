@@ -102,7 +102,10 @@ std::string Metadata::sourcePath() const
 
 std::string Metadata::sourceEnvPath() const
 {
-    return absolutePath(m_sourceEnv);
+	if (!m_sourceEnv.empty())
+		return absolutePath(m_sourceEnv);
+	else
+		return "";
 }
 
 std::string Metadata::rulePath() const
@@ -298,9 +301,10 @@ void Metadata::read(std::string file)
     m_sourceFormat = element->GetText();
 
 	//environment model
-	element =  model.FirstChildElement("piper")->FirstChildElement("env_model");
-    m_sourceEnv = element->GetText();
-	
+	if (model.FirstChildElement("piper")->FirstChildElement("env_model") && 
+		model.FirstChildElement("piper")->FirstChildElement("env_model")->GetText())
+		m_sourceEnv = model.FirstChildElement("piper")->FirstChildElement("env_model")->GetText();
+
 	// units
     element = model.FirstChildElement("piper")->FirstChildElement("units");
     setLengthUnit(element->Attribute("length"));
@@ -377,7 +381,10 @@ void Metadata::write(const std::string &file)
     updateModelPath(file);
     m_mesh = filePath.stem().string()+".vtu";
     m_source = relativePath(sourcePath, modelPath()).string();
-    m_sourceEnv = relativePath(sourceEnvPath, modelPath()).string();
+	if (!m_sourceEnv.empty())
+		m_sourceEnv = relativePath(sourceEnvPath, modelPath()).string();
+	else
+		m_sourceEnv="";
 	m_rules = relativePath(rulePath, modelPath()).string();
 	m_sourceFormat = relativePath(formatrulePath, modelPath()).string();
 
@@ -418,7 +425,8 @@ void Metadata::write(const std::string &file)
 
 	//environment model
 	element = model.NewElement("env_model");
-	element->SetText(m_sourceEnv.c_str());
+	if (!m_sourceEnv.empty())
+		element->SetText(m_sourceEnv.c_str());
     xmlPiper->InsertEndChild(element);
 
     // units

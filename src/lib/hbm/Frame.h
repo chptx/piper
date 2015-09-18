@@ -163,7 +163,7 @@ namespace piper {
 			void parseXml(tinyxml2::XMLElement* element);
 
 			// ------------- interface --------------
-			void convId( std::map<Id,Id>& map_id);
+			HBM_EXPORT void convId( std::map<Id,Id>& map_id);
 
 
 

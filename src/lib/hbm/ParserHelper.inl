@@ -357,9 +357,9 @@ namespace piper {
 						femodel->get<T>( id)->setOrigin( femodel->getNodes().getMaxId());
 					}
 					Id idorgpiper = femodel->get<T>( id)->getOriginId();
-					double orgx = femodel->get<Node>( idorgpiper)->getCoordX();
-					double orgy = femodel->get<Node>( idorgpiper)->getCoordY();
-					double orgz = femodel->get<Node>( idorgpiper)->getCoordZ();
+					double orgx = femodel->getNode( idorgpiper).getCoordX();
+					double orgy = femodel->getNode( idorgpiper).getCoordY();
+					double orgz = femodel->getNode( idorgpiper).getCoordZ();
 					Id idfa=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
 					//add node for FirstAxis
 					std::vector<double> coord;
@@ -397,9 +397,9 @@ namespace piper {
 						femodel->get<T>( id)->setOrigin( femodel->getNodes().getMaxId());
 					}
 					Id idorgpiper = femodel->get<T>( id)->getOriginId();
-					double orgx = femodel->get<Node>( idorgpiper)->getCoordX();
-					double orgy = femodel->get<Node>( idorgpiper)->getCoordY();
-					double orgz = femodel->get<Node>( idorgpiper)->getCoordZ();
+					double orgx = femodel->getNode( idorgpiper).getCoordX();
+					double orgy = femodel->getNode( idorgpiper).getCoordY();
+					double orgz = femodel->getNode( idorgpiper).getCoordZ();
 					Id idpl=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
 					//add node for plane
 					std::vector<double> coord;
@@ -481,23 +481,23 @@ namespace piper {
 					Id idpiperadd;
 					if(searchId<Node>(idpiperadd, *iti, kwsource)) {
 						//get frame of the joint
-						Id frid = femodel->get<FEJoint>( id)->getJointFrameId();
-						Frame* fr=femodel->get<Frame>( frid);
-						fr->setFirstDirection( idpiperadd);
-						fr->setFirstDirection( AxisName::X);
+						Id frid = femodel->getJoint( id).getJointFrameId();
+						Frame fr=femodel->getFrame( frid);
+						fr.setFirstDirection( idpiperadd);
+						fr.setFirstDirection( AxisName::X);
 						//
-						Coord ndfirst = femodel->get<Node>( idpiperadd)->get();
+						Coord ndfirst = femodel->getNode( idpiperadd).get();
 						Id idnewnode =  Node::getIdfromIdFormat( IdFormat("NodeAdded",femodel->getNodes().getMaxId()+1));
 						double x=ndfirst[0] + 2;
 						double y=ndfirst[1] + 5;
 						double z=ndfirst[2] + 3;
 						Node* newnode = new Node( idnewnode, x,y,z);
 						femodel->set<Node>( newnode);
-						fr->setSecondDirection( idnewnode);
-						fr->setSecondDirection( AxisName::Y);
+						fr.setSecondDirection( idnewnode);
+						fr.setSecondDirection( AxisName::Y);
 						// set dof of the revolute
 						std::array<bool,6> dof={false,false,false,true, false, false};
-						femodel->get<FEJoint>( id)->setDoF( dof);
+						femodel->getJoint( id).setDoF( dof);
 					}
 				}
 			}

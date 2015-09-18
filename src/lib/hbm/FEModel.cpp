@@ -88,9 +88,15 @@ namespace piper {
 			m_elem1D.convId( map_id);
 			m_elem2D.convId( map_id);
 			m_elem3D.convId( map_id);
+			m_frames.convId( map_id);
 		}
 
 		void FEModel::clear() {
+			m_nodes.clear();
+			m_elem1D.clear();
+			m_elem2D.clear();
+			m_elem3D.clear();
+			// 
 			m_meshdefstate = &m_meshdefnid;
 			m_map_restorenid.clear();
 			m_gnodes.clear();
@@ -98,16 +104,11 @@ namespace piper {
 			m_gelem2d.clear();
 			m_gelem1d.clear();
 			m_ggroup.clear();
-			m_nodes.clear();
-			m_elem1D.clear();
-			m_elem2D.clear();
-			m_elem3D.clear();
 			m_frames.clear();
 			m_joints.clear();
 			m_parameters.clear();
 			// 
 		}
-
 
 		void FEModel::parseMesh( Metadata& metadata) {
 			// parse mesh file
@@ -118,8 +119,16 @@ namespace piper {
             delete p;
 		}
 
+		void FEModel::parseMesh( std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, bool whole) {
+			// parse mesh file
+            parser::ParserModelFile* p = new parser::ParserModelFile( formatrulesFile, modelrulesFile);
+            this->parse( p, sourceModelFile, whole);
+            delete p;
+		}
+
 		void FEModel::parse(parser::ParserModelFile* p, const std::string filename, bool whole) {
 			p->doParsing( this, filename, whole);
+			cleanEmptyGroups();
 		}
 
 		void FEModel::update( const Metadata& metadata, const std::string& targetdirectory) {
@@ -221,7 +230,6 @@ namespace piper {
 			m_meshdefstate->setNode(this, vnode);
 		};
 
-        
 		template<>
 		void FEModel::set<Node>(std::vector<Node*>& nodeVec) {
 			m_meshdefstate->setNode(this, nodeVec);
@@ -233,17 +241,6 @@ namespace piper {
 		}
 
 		template< >
-		void FEModel::set<Frame>( Frame* element) {
-			setComponent( &m_frames, element);
-		}
-
-		template< >
-		void FEModel::set<FEJoint>( FEJoint* element) {
-			setComponent( &m_joints, element);
-		}
-
-
-		template< >
 		void FEModel::set<Element2D>( Element2D* element) {
 			setComponent( &m_elem2D, element);
 		}
@@ -251,6 +248,16 @@ namespace piper {
 		template< >
 		void FEModel::set<Element3D>( Element3D* element) {
 			setComponent( &m_elem3D, element);
+		}
+
+		template< >
+		void FEModel::set<Frame>( Frame* element) {
+			setComponent( &m_frames, element);
+		}
+
+		template< >
+		void FEModel::set<FEJoint>( FEJoint* element) {
+			setComponent( &m_joints, element);
 		}
 
 
@@ -291,6 +298,97 @@ namespace piper {
 		}
 
 
+
+
+
+		Frame const& FEModel::getFrame(const Id& id) const {
+			return *m_frames.getEntity(id);
+		}
+
+		Frame& FEModel::getFrame(const Id& id) {
+			return *m_frames.getEntity(id);
+		}
+
+		FEJoint const& FEModel::getJoint(const Id& id) const {
+			return *m_joints.getEntity(id);
+		}
+
+		FEJoint& FEModel::getJoint(const Id& id) {
+			return *m_joints.getEntity(id);
+		}
+
+		GroupNode const& FEModel::getGroupNode(const Id& id) const {
+			return *m_gnodes.getEntity(id);
+		}
+
+		GroupNode& FEModel::getGroupNode(const Id& id) {
+			return *m_gnodes.getEntity(id);
+		}
+
+		GroupElements1D const& FEModel::getGroupElements1D(const Id& id) const {
+			return *m_gelem1d.getEntity(id);
+		}
+
+		GroupElements1D& FEModel::getGroupElements1D(const Id& id) {
+			return *m_gelem1d.getEntity(id);
+		}
+
+		GroupElements2D const& FEModel::getGroupElements2D(const Id& id) const {
+			return *m_gelem2d.getEntity(id);
+		}
+
+		GroupElements2D& FEModel::getGroupElements2D(const Id& id) {
+			return *m_gelem2d.getEntity(id);
+		}
+
+		GroupElements3D const& FEModel::getGroupElements3D(const Id& id) const {
+			return *m_gelem3d.getEntity(id);
+		}
+
+		GroupElements3D& FEModel::getGroupElements3D(const Id& id) {
+			return *m_gelem3d.getEntity(id);
+		}
+
+		GroupGroups const& FEModel::getGroupGroups(const Id& id) const {
+			return *m_ggroup.getEntity(id);
+		}
+
+		GroupGroups& FEModel::getGroupGroups(const Id& id) {
+			return *m_ggroup.getEntity(id);
+		}
+
+		FEModelParameter const& FEModel::getFEModelParameter(const Id& id) const {
+			return *m_parameters.getEntity(id);
+		}
+
+		FEModelParameter& FEModel::getFEModelParameter(const Id& id) {
+			return *m_parameters.getEntity(id);
+		}
+
+
+		Node const& FEModel::getNode(const Id& id) const {
+			return *m_nodes.getEntity(id);
+		}
+		Node& FEModel::getNode(const Id& id){
+			return *m_nodes.getEntity(id);
+		}
+
+
+
+		Element1D const& FEModel::getElement1D(const Id& id) const {
+			return *m_elem1D.getEntity(id);
+		}
+
+		Element2D const& FEModel::getElement2D(const Id& id) const {
+			return *m_elem2D.getEntity(id);
+		}
+
+
+		Element3D const& FEModel::getElement3D(const Id& id) const {
+			return *m_elem3D.getEntity(id);
+		}
+
+
 		template<>
 		Node* FEModel::get<Node>( const Id& id) {
 			return m_nodes.getEntity( id);
@@ -299,12 +397,6 @@ namespace piper {
 		template<>
 		const Node* FEModel::get<Node>( const Id& id) const{
 			return m_nodes.getEntity( id);
-        }
-        Node const& FEModel::getNode(const Id& id) const {
-            return *m_nodes.getEntity(id);
-        }
-        Node& FEModel::getNode(const Id& id){
-            return *m_nodes.getEntity(id);
         }
 
 		template< >
@@ -328,18 +420,17 @@ namespace piper {
 			return m_elem2D.getEntity( id);
 		}
 
-		Element2D const& FEModel::getElement2D(const Id& id) const {
-			return *m_elem2D.getEntity(id);
-		}
-
 		template< >
 		Element3D* FEModel::get<Element3D>( const Id& id) {
 			return m_elem3D.getEntity( id);
 		}
 
-        Element3D const& FEModel::getElement3D(const Id& id) const {
-            return *m_elem3D.getEntity(id);
-        }
+		template< >
+		const Element3D* FEModel::get<Element3D>( const Id& id) const {
+			return m_elem3D.getEntity( id);
+		}
+
+
 
 		template< >
 		Frame* FEModel::get<Frame>( const Id& id) {
@@ -349,11 +440,6 @@ namespace piper {
 		template< >
 		FEJoint* FEModel::get<FEJoint>( const Id& id) {
 			return m_joints.getEntity( id);
-		}
-
-		template< >
-		const Element3D* FEModel::get<Element3D>( const Id& id) const {
-			return m_elem3D.getEntity( id);
 		}
 
 		template< >
@@ -370,9 +456,7 @@ namespace piper {
 		GroupNode* FEModel::get<GroupNode>( const Id& id) {
 			return m_gnodes.getEntity( id);
 		}
-		GroupNode const& FEModel::getGroupNode(const Id& id) const {
-			return *m_gnodes.getEntity( id);
-		}
+
 
         Id FEModel::getMaxNodeId(){
             return m_nodes.getMaxId();
@@ -401,9 +485,7 @@ namespace piper {
 		const GroupElements2D* FEModel::get<GroupElements2D>( const Id& id) const {
 			return m_gelem2d.getEntity( id);
 		}
-		GroupElements2D const& FEModel::getGroupElements2D(const Id& id) const {
-			return *m_gelem2d.getEntity(id);
-		}
+
 
 		template< >
 		GroupElements3D* FEModel::get<GroupElements3D>( const Id& id) {
@@ -413,10 +495,6 @@ namespace piper {
 		template< >
 		const GroupElements3D* FEModel::get<GroupElements3D>( const Id& id) const {
 			return m_gelem3d.getEntity( id);
-		}
-
-		GroupElements3D const& FEModel::getGroupElements3D(const Id& id) const {
-			return *m_gelem3d.getEntity(id);
 		}
 
 		template< >
@@ -730,7 +808,7 @@ namespace piper {
 		}
 
 		template< >
-		GroupGroups FEModel::getGroups<GroupNode>( const FEModel::SId& id) const {
+		GroupGroups FEModel::getGroups<GroupNode>( const SId& id) const {
 			GroupGroups gg;
 			for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
 				gg.addInGroup( *it);
@@ -739,7 +817,7 @@ namespace piper {
 		}
 
 		template< >
-		GroupGroups FEModel::getGroups<GroupElements1D>( const FEModel::SId& id) const {
+		GroupGroups FEModel::getGroups<GroupElements1D>( const SId& id) const {
 			GroupGroups gg;
 			for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
 				gg.addInGroup( *it);
@@ -748,7 +826,7 @@ namespace piper {
 		}
 
 		template< >
-		GroupGroups FEModel::getGroups<GroupElements2D>( const FEModel::SId& id) const {
+		GroupGroups FEModel::getGroups<GroupElements2D>( const SId& id) const {
 			GroupGroups gg;
 			for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
 				gg.addInGroup( *it);
@@ -757,7 +835,7 @@ namespace piper {
 		}
 
 		template< >
-		GroupGroups FEModel::getGroups<GroupElements3D>( const FEModel::SId& id) const {
+		GroupGroups FEModel::getGroups<GroupElements3D>( const SId& id) const {
 			GroupGroups gg;
 			for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
 				gg.addInGroup( *it);
@@ -768,18 +846,18 @@ namespace piper {
 
 		Eigen::Quaternion<double> FEModel::getFrameOrientation( const Id& id) const {
 			Eigen::Quaternion<double> q(1.0, 0.0, 0.0, 0.0);
-			const Frame* fr= get<Frame>( id);
-			if (fr->isCompletelyDefined()) {
-				Coord o= get<Node>( fr->getOriginId())->get();
-				Coord f= get<Node>( fr->getFirstDirectionId())->get();
-				Coord p= get<Node>( fr->getPlaneId())->get();
-				fr->getQuatOrientation( o, f, p, fr->getFirstDirection(), fr->getSecondDirection(), q);
+			const Frame& fr= getFrame( id);
+			if (fr.isCompletelyDefined()) {
+				Coord o= getNode( fr.getOriginId()).get();
+				Coord f= getNode( fr.getFirstDirectionId()).get();
+				Coord p= getNode( fr.getPlaneId()).get();
+				fr.getQuatOrientation( o, f, p, fr.getFirstDirection(), fr.getSecondDirection(), q);
 			}
 			return q;
 		}
 
 		const Coord& FEModel::getFrameOrigin( const Id& id) const {
-			return get<Node>( get<Frame>( id)->getOriginId())->get();
+			return getNode( getFrame( id).getOriginId()).get();
 		}
 
 

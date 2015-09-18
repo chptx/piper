@@ -45,14 +45,14 @@ public:
     void read(std::string const& file);
 
 	/// read environment model 
-	void read_env(std::string const& file);
+	void setSourceEnv(std::string const& file);
 
 
     Metadata& metadata() {return m_metadata;}
     Metadata const& metadata() const {return m_metadata;}
     FEModel& fem() {return m_fem;}
     FEModel const& fem() const {return m_fem;}
-
+    FEModel const& env() const {return m_env;}
 
     /// write the current model to @param file
     void write(std::string const& file);
@@ -64,7 +64,7 @@ private:
 
     Metadata m_metadata;
     FEModel m_fem;
-
+	FEModel m_env;
 };
 
 }
