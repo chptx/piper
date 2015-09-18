@@ -170,6 +170,7 @@ namespace piper {
 			static void unregisteredId( const Id& vid);
 
 			static void serializeIdXml(tinyxml2::XMLElement* element);
+			static void serializeIdXml(tinyxml2::XMLElement* element, VId const& vid);
 			static void parseIdXml(tinyxml2::XMLElement* element);
 		};
 

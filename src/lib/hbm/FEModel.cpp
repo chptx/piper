@@ -642,21 +642,26 @@ namespace piper {
 				xmlPiper->InsertEndChild(element);
 			}
 
+			// vector of id without env model
+			VId vid=getListNid();
 			// id conversion node
 			element = model.NewElement("conversionIdNode");
-			Node::serializeIdXml( element);
+			Node::serializeIdXml( element, vid);
 			xmlPiper->InsertEndChild(element);
 			// id conversion e3D
+			vid = m_elem3D.listId();
 			element = model.NewElement("conversionIdElement3D");
-			Element3D::serializeIdXml( element);
+			Element3D::serializeIdXml( element, vid);
 			xmlPiper->InsertEndChild(element);
 			// id conversion e2D
+			vid = m_elem2D.listId();
 			element = model.NewElement("conversionIdElement2D");
-			Element2D::serializeIdXml( element);
+			Element2D::serializeIdXml( element, vid);
 			xmlPiper->InsertEndChild(element);
 			// id conversion e1D
+			vid = m_elem1D.listId();
 			element = model.NewElement("conversionIdElement1D");
-			Element1D::serializeIdXml( element);
+			Element1D::serializeIdXml( element, vid);
 			xmlPiper->InsertEndChild(element);
 			// id conversion group
 			element = model.NewElement("conversionIdGroup");
