@@ -138,7 +138,7 @@ std::vector<ElemDef> const& Entity::getEnvelopElements(const FEModel& femodel) c
 //    }
 //    // add node in fementity
 //    for(auto it=nid.begin(); it!=nid.end(); ++it) {
-//        femenv.set<Node>( new Node( *it, femodel.get<Node>( (*it)-offsetidnode)->get()));
+//        femenv.set<Node>( new Node( *it, femodel.getNode( (*it)-offsetidnode)->get()));
 //    }
 //}
 
@@ -156,7 +156,6 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
         for (auto it1 = groupElement2D.begin(); it1 != groupElement2D.end(); ++it1) {
             SId sid = femodel.getGroupElements2D(*it1).get();
             for(auto it2=sid.begin(); it2!=sid.end(); ++it2) {
-//                ElemDef curelem=femodel.get<Element2D>(*it2)->get();
                 v2d.push_back( femodel.getElement2D(*it2).get());
             }
         }

@@ -65,7 +65,8 @@ namespace piper {
 
 			std::map< Id, Id> m_map_restorenid;
 
-			// READ ONLY DATA
+		protected:
+			// 
 			ContGroupNodes m_gnodes;
 			ContGroupElements3D m_gelem3d;
 			ContGroupElements2D m_gelem2d;
@@ -96,7 +97,6 @@ namespace piper {
 		public:
 			// ------------- Typedef --------------
 			 typedef std::set<Id> SId;
-
 			// ------------- Constructor --------------
             FEModel(): m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid) {};
 			// ------------- Copy-constructor --------------
@@ -105,6 +105,7 @@ namespace piper {
 
 			// ------------- Destructor --------------
 			~FEModel();
+	
 			// ------------- Get -------------
 			//TODO
 			template< typename T>
@@ -115,18 +116,11 @@ namespace piper {
 			GroupGroups getGroups(const SId& id) const {assert(sizeof(T) == 0);};
 			template< typename T>
 			bool idExist(const Id& id) const {assert(sizeof(T) == 0);};
-
-			//template< typename T>
-			//T* get() const {assert(sizeof(T) == 0);};
 			// ------------- Set -------------
 			template< typename T>
 			void set(T* component) {assert(sizeof(T) == 0);};
             template< typename T>
 			void set(std::vector<T*>& componentVec) {assert(sizeof(T) == 0);};
-			// ------------- Set -------------
-			//TODO
-			//template< typename T>
-			//void del(const T& component, const Id id) {};
 			// ------------- Utilities: Mesh Def Type -------------
             /** @brief setting FEModel to using vendor model IDs
             *
@@ -151,63 +145,66 @@ namespace piper {
 			Nodes& getNodes() {return m_nodes;}
             Node const& getNode(const Id& id) const;
             Node& getNode(const Id& id);
-            GroupNode const& getGroupNode(const Id& id) const;
             /** @brief : returns the max node id (piper or vendor) currently used in FEModel. 
             *
             * the max node id is relative to the id definition mode set by setMeshDef_TYPE
             */
             Id getMaxNodeId();
-			//const Nodes getNodes( const GroupNode* gn) const;
-			//const Nodes getNodes( const GroupGroups* gg) const;
 			// ------------- Utilities: Elements3D -------------
 			int getNbElement3D() const {return m_elem3D.size();}
 			const Elements3D& getElements3D() const {return m_elem3D;}
 			Elements3D& getElements3D() {return m_elem3D;}
             Element3D const& getElement3D(const Id& id) const;
-            GroupElements3D const& getGroupElements3D(const Id& id) const;
-			//const Elements3D getElements3D( const GroupElements3D* ge) const;
-			//const Elements3D getElements3D( const GroupGroups* ge) const;
 			// ------------- Utilities: Elements2D -------------
 			int getNbElement2D() const {return m_elem2D.size();}
 			const Elements2D& getElements2D() const {return m_elem2D;}
 			Elements2D& getElements2D() {return m_elem2D;}
             Element2D const& getElement2D(const Id& id) const;
-            GroupElements2D const& getGroupElements2D(const Id& id) const;
-			//const Elements2D getElements2D( const GroupElements2D* ge) const;
-			//const Elements2D getElements2D( const GroupGroups* ge) const;
 			// ------------- Utilities: Elements1D -------------
 			int getNbElement1D() const {return m_elem1D.size();}
 			const Elements1D& getElements1D() const {return m_elem1D;}
 			Elements1D& getElements1D() {return m_elem1D;}
             Element1D const& getElement1D(const Id& id) const;
-			//const Elements1D getElements1D( const GroupElements1D* ge) const ;
-			//const Elements1D getElements1D( const GroupGroups* ge) const;
 			// ------------- Utilities: Groups -------------
 			void cleanEmptyGroups();
 			// ------------- Utilities: GroupElements3D -------------
 			int getNbGroupElements3D() const {return m_gelem3d.size();}
 			const ContGroupElements3D& getGroupElements3D() const {return m_gelem3d;}
+			GroupElements3D const& getGroupElements3D(const Id& id) const;
+			GroupElements3D& getGroupElements3D(const Id& id);
 			// ------------- Utilities: GroupElements2D -------------
 			int getNbGroupElements2D() const {return m_gelem2d.size();}
 			const ContGroupElements2D& getGroupElements2D() const {return m_gelem2d;}
+			GroupElements2D const& getGroupElements2D(const Id& id) const;
+			GroupElements2D& getGroupElements2D(const Id& id);
 			// ------------- Utilities: GroupElements1D -------------
 			int getNbGroupElements1D() const {return m_gelem1d.size();}
 			const ContGroupElements1D& getGroupElements1D() const {return m_gelem1d;}
+			GroupElements1D const& getGroupElements1D(const Id& id) const;
+			GroupElements1D& getGroupElements1D(const Id& id);
 			// ------------- Utilities: GroupGroups -------------
 			int getNbGroupGroups() const {return m_ggroup.size();}
 			const ContGroupGroups& getGroupGroups() const {return m_ggroup;}
+			GroupGroups const& getGroupGroups(const Id& id) const;
+			GroupGroups& getGroupGroups(const Id& id);
 			// ------------- Utilities: GroupNode -------------
 			int getNbGroupNode() const {return m_gnodes.size();}
 			const ContGroupNodes& getGroupNodes() const {return m_gnodes;}
+			GroupNode const& getGroupNode(const Id& id) const;
+			GroupNode& getGroupNode(const Id& id);
 			// ------------- Utilities: Frames -------------
 			int getNbFrames() const {return m_frames.size();}
 			const Frames& getFrames() const {return m_frames;}
+			Frame const& getFrame(const Id& id) const;
+			Frame& getFrame(const Id& id);
 			void normalizedFrame( std::string const& unit);
 			void restoreFrame();
 			// ------------- Utilities: Parameters -------------
 			int getNbParameters() const {return m_parameters.size();}
 			const FEModelParameters& getParameters() const {return m_parameters;}
 			FEModelParameters& getParameters() {return m_parameters;}
+			FEModelParameter const& getFEModelParameter(const Id& id) const;
+			FEModelParameter& getFEModelParameter(const Id& id);
 			void setParameters( const FEModelParameters& p) {
 				m_parameters.clear();
 				m_parameters=p;};
@@ -226,6 +223,8 @@ namespace piper {
 			// ------------- Utilities: Joints -------------
 			int getNbJoints() const {return m_joints.size();}
 			const FEJoints& getJoints() const {return m_joints;}
+			FEJoint const& getJoint(const Id& id) const;
+			FEJoint& getJoint(const Id& id);	
 			// ------------- Utilities: Writer/Reader -------------
 			/*!
 			*  \brief write mesh component of model (nodes and elements) in a VTK fomat 
@@ -255,10 +254,22 @@ namespace piper {
 			/*!
 			*  \brief parse hbm files using information in metdata
 			*
-			*  \param metadata:  metadata of hbm
+			*  \param formatrulesFile:  
+			*  \param modelrulesFile:  
+			*  \param sourceModelFile:  
 			*
 			*/
 			void parseMesh( Metadata& metadata);
+
+			/*!
+			*  \brief parse hbm files using information in metdata
+			*
+			*  \param formatrulesFile:  
+			*  \param modelrulesFile:  
+			*  \param sourceModelFile:  
+			*
+			*/
+			void parseMesh( std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, bool whole=true);
 			/*!
 			*  \brief parse hbm files
 			*
@@ -350,6 +361,7 @@ namespace piper {
 		template< >	HBM_EXPORT GroupGroups* FEModel::get<GroupGroups>( const Id& id);
 		template< >	HBM_EXPORT FEModelParameter* FEModel::get<FEModelParameter>( const Id& id);
 
+
 		template< >	HBM_EXPORT const Node* FEModel::get<Node>( const Id& id) const;
 		template< >	HBM_EXPORT const Element1D* FEModel::get<Element1D>( const Id& id) const;;
 		template< >	HBM_EXPORT const Element2D* FEModel::get<Element2D>( const Id& id) const;
@@ -376,15 +388,15 @@ namespace piper {
 		template< >	HBM_EXPORT bool FEModel::idExist<GroupGroups>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<FEModelParameter>( const Id& id) const;
 
-		//template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupNode>( const FEModel::SId& id) const;
-		//template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements1D>( const FEModel::SId& id) const;
-		//template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements2D>( const FEModel::SId& id) const;
-		//template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements3D>( const FEModel::SId& id) const;
+		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupNode>( const SId& id) const;
+		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements1D>( const SId& id) const;
+		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements2D>( const SId& id) const;
+		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements3D>( const SId& id) const;
 	}
 }
 
-
 #include "FEModel.inl"
+
 
 
 //extern "C"  EXPORT_LIB HBM_MODEL::IMesh* createFEmodel();

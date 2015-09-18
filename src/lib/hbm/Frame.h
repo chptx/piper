@@ -168,7 +168,7 @@ namespace piper {
 
 
 			// ------------- interface --------------
-			void convId( std::map<Id,Id>& map_id);
+			HBM_EXPORT void convId( std::map<Id,Id>& map_id);
 
 
 

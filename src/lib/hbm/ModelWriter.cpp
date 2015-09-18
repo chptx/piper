@@ -70,9 +70,9 @@ namespace piper {
 			//if (type.compare("Float32")==0)
 			s.setf(ios_base::scientific, ios_base::floatfield);
 			for (int n=1; n<=nbnodes; n++) {
-				 s << femodel->get<Node>( n)->getCoordX() << " ";
-				 s << femodel->get<Node>( n)->getCoordY() << " ";
-				 s << femodel->get<Node>( n)->getCoordZ() << " ";
+				 s << femodel->getNode( n).getCoordX() << " ";
+				 s << femodel->getNode( n).getCoordY() << " ";
+				 s << femodel->getNode( n).getCoordZ() << " ";
 			}
 			//for(vector<double>::const_iterator itt=coord.begin(); itt<coord.end(); ++itt) s << *itt<< " ";
 			const std::string& tmpcoord = s.str();

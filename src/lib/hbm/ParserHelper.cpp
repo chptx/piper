@@ -1,7 +1,6 @@
 #include "ParserHelper.h"
 
 #include "ParserContext.h"
-#include "FEModel.h"
 
 #include <iostream>
 
@@ -445,7 +444,7 @@ namespace piper {
 						for (itbool=p->updatecontext.isupdateline.begin(); itbool!=p->updatecontext.isupdateline.end(); ++itbool) {
 							if (*itbool) {
 								stringstream ss;
-								Coord coord=p->femodel->get<Node>( *itvid)->get();
+								Coord coord=p->femodel->getNode( *itvid).get();
 								vector<double> newcoord;
 								newcoord.push_back( coord[0]);
 								newcoord.push_back( coord[1]);
@@ -482,7 +481,7 @@ namespace piper {
 				}
 				unsigned int n=0;
 				while (n<pp.m_repeat) {
-					ss << setw( pp.m_length) << coord[n];
+					ss << setprecision( pp.m_length-2) << setw( pp.m_length) << coord[n];
 					str.erase(0, pp.m_length);
 					//ss << str.substr(0, pp.m_length);
 					if (pp.m_offrepeat > 0) {

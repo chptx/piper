@@ -66,7 +66,7 @@ void wrap_HumanBodyModel_exportModel(hbm::HumanBodyModel *model, std::string con
 
 void wrap_HumanBodyModel_read_env(hbm::HumanBodyModel *model, std::string const& filename) {
 	try {
-		model->read_env(filename);
+		model->setSourceEnv(filename);
         Context::log() << DONE << lendl;
     }
     catch (std::exception const& e) {
@@ -285,7 +285,7 @@ void Context::addenvModel( const QUrl& envmodelFile) {
 
 void Context::addenvModel( std::string const& envmodelFile) {
     if (BatchEngine::instance().isBatchMode())
-        model().read_env(envmodelFile);
+        model().setSourceEnv(envmodelFile);
     else {
 #ifndef WIN32
         void (*readWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const&)

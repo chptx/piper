@@ -37,10 +37,13 @@ void HumanBodyModel::read(std::string const& file)
     m_metadata.read(file);
     m_fem.readModelMetadata( file);
     m_fem.readModel(m_metadata.meshPath());
+	if (!m_metadata.sourceEnvPath().empty())
+		setSourceEnv( m_metadata.sourceEnvPath());
 }
 
-void HumanBodyModel::read_env(std::string const& file) {
+void HumanBodyModel::setSourceEnv(std::string const& file) {
 	m_metadata.setSourceEnv( file);
+	m_env.parseMesh( m_metadata.sourceFormat(), m_metadata.rulePath(), m_metadata.sourceEnvPath(), false);
 }
 
 void HumanBodyModel::write(std::string const& file)

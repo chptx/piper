@@ -126,9 +126,9 @@ TEST(HumanBodyModel_test, new_write_read)
 
 	//read ls-dyna
 	unsigned int nbNode = hbm.fem().getNbNode();
-	double coordX = hbm.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordX();
-	double coordY = hbm.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordY();
-	double coordZ = hbm.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordZ();
+	double coordX = hbm.fem().getNode( Node::getIdfromIdFormat( IdFormat("*NODE",7020563))).getCoordX();
+	double coordY = hbm.fem().getNode( Node::getIdfromIdFormat( IdFormat("*NODE",7020563))).getCoordY();
+	double coordZ = hbm.fem().getNode( Node::getIdfromIdFormat( IdFormat("*NODE",7020563))).getCoordZ();
 	unsigned int nbElement1D = hbm.fem().getNbElement1D();
 	unsigned int nbElement2D = hbm.fem().getNbElement2D();
 	unsigned int nbElement3D = hbm.fem().getNbElement3D();
@@ -158,9 +158,9 @@ TEST(HumanBodyModel_test, new_write_read)
 
 	EXPECT_EQ(nbNode, hbm2.fem().getNbNode());
 	EXPECT_TRUE(Node::isRegisteredIdFormat( IdFormat("*NODE",7020563)));
-	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordX() - coordX));
-	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordY() - coordY));
-	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordZ() - coordZ));
+	EXPECT_GE(1e-5,std::abs(hbm2.fem().getNode( Node::getIdfromIdFormat( IdFormat("*NODE",7020563))).getCoordX() - coordX));
+	EXPECT_GE(1e-5,std::abs(hbm2.fem().getNode( Node::getIdfromIdFormat( IdFormat("*NODE",7020563))).getCoordY() - coordY));
+	EXPECT_GE(1e-5,std::abs(hbm2.fem().getNode( Node::getIdfromIdFormat( IdFormat("*NODE",7020563))).getCoordZ() - coordZ));
 	EXPECT_EQ(nbElement1D, hbm2.fem().getNbElement1D());
 	EXPECT_EQ(nbElement2D, hbm2.fem().getNbElement2D());
 	EXPECT_EQ(nbElement3D, hbm2.fem().getNbElement3D());
@@ -207,9 +207,9 @@ TEST(HumanBodyModel_test, updated_model)
 
 	//read ls-dyna
 	unsigned int nbNode = hbm.fem().getNbNode();
-	double coordX = hbm.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordX();
-	double coordY = hbm.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordY();
-	double coordZ = hbm.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordZ();
+	double coordX = hbm.fem().getNode( Node::getIdfromIdFormat( IdFormat("*NODE",7020563))).getCoordX();
+	double coordY = hbm.fem().getNode( Node::getIdfromIdFormat( IdFormat("*NODE",7020563))).getCoordY();
+	double coordZ = hbm.fem().getNode( Node::getIdfromIdFormat( IdFormat("*NODE",7020563))).getCoordZ();
 	// check freenode used in frame
 
 	//
@@ -242,9 +242,9 @@ TEST(HumanBodyModel_test, updated_model)
 
 	EXPECT_EQ(nbNode, hbm2.fem().getNbNode());
 	EXPECT_TRUE(Node::isRegisteredIdFormat( IdFormat("*NODE",7020563)));
-	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordX() - coordX));
-	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordY() - coordY));
-	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordZ() - coordZ));
+	EXPECT_GE(1e-5,std::abs(hbm2.fem().getNode( Node::getIdfromIdFormat( IdFormat("*NODE",7020563))).getCoordX() - coordX));
+	EXPECT_GE(1e-5,std::abs(hbm2.fem().getNode( Node::getIdfromIdFormat( IdFormat("*NODE",7020563))).getCoordY() - coordY));
+	EXPECT_GE(1e-5,std::abs(hbm2.fem().getNode( Node::getIdfromIdFormat( IdFormat("*NODE",7020563))).getCoordZ() - coordZ));
 	EXPECT_EQ(nbElement1D, hbm2.fem().getNbElement1D());
 	EXPECT_EQ(nbElement2D, hbm2.fem().getNbElement2D());
 	EXPECT_EQ(nbElement3D, hbm2.fem().getNbElement3D());
