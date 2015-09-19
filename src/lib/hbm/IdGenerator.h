@@ -11,12 +11,13 @@
 #	define HBM_EXPORT
 #endif
 
-#include "MeshComponent.h"
+//#include "MeshComponent.h"
 #include "xmlTools.h"
 #include "types.h"
 
 #include<iostream>
 #include<string>
+#include<map>
 
 namespace piper { 
 	namespace hbm {
@@ -103,39 +104,13 @@ namespace piper {
 			static std::map<unsigned int, IdFormat> m_map_id_idf;
 			static unsigned cs_count_;
 		public:
-			IdGenerator( const std::string& k, const unsigned int& id) {
-				++cs_count_;
-				// register idFormat
-				IdFormat idf(k, id);
-				registerIdf( idf, count());
-			}
-			IdGenerator( const std::string& k, const std::string& id) {
-				++cs_count_;
-				// register idFormat
-				IdFormat idf(k, id);
-				registerIdf( idf, count());
-			}
-			IdGenerator() {
-				//++cs_count_; 
-			}
-			IdGenerator( IdGenerator const& other) {
-				//++cs_count_; 
-			}
-			static void registerIdf( const IdFormat& idf, const Id& id) {
-				m_map_idf_id[idf] = id;
-				m_map_id_idf[m_map_idf_id[idf]] = idf;
-			}
-			virtual ~IdGenerator() {
-			}
-
-			static unsigned int count() { return cs_count_; }
 			static size_t getMapSize();
 			static bool checkMapSize();
 			static IdFormat getIdFormat(const unsigned int& id) {return m_map_id_idf[id];}
 			static Id getIdfromIdFormat( const IdFormat& idf) {
 				if ( !isRegisteredIdFormat( idf)) {
 					++cs_count_;
-					registerIdf( idf, count());
+					registerIdf( idf, cs_count_);
 				}
 				return m_map_idf_id[idf];
 			}
@@ -172,6 +147,12 @@ namespace piper {
 			static void serializeIdXml(tinyxml2::XMLElement* element);
 			static void serializeIdXml(tinyxml2::XMLElement* element, VId const& vid);
 			static void parseIdXml(tinyxml2::XMLElement* element);
+
+		protected:
+			static void registerIdf( const IdFormat& idf, const Id& id) {
+				m_map_idf_id[idf] = id;
+				m_map_id_idf[m_map_idf_id[idf]] = idf;
+			}
 		};
 
 	}

@@ -106,9 +106,9 @@ namespace piper {
 					parseIds( order, element);
 					string cur =element->Value();
 					if (cur=="penta")
-						Element::setOrderForType( ElementType::ELT_PENTA, order);
+						Element3D::setOrderForType( ElementType::ELT_PENTA, order);
 					else if (cur=="hexa")
-						Element::setOrderForType( ElementType::ELT_HEXA, order);
+						Element3D::setOrderForType( ElementType::ELT_HEXA, order);
 					element = element->NextSiblingElement();
 				}
 				return false;

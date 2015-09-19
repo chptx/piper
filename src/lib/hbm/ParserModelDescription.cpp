@@ -229,7 +229,7 @@ namespace piper {
 				if (entity_idf.size()>0) {         
 					SId idgn;
 					for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
-						if (!GroupGroups::isRegisteredIdFormat( *it)) {
+						if (!GroupNode::isRegisteredIdFormat( *it)) {
 							stringstream str;
 							str << "[FAILED] For controlpoint: " << _id << endl;
 							str << " Group (" << it->m_k() <<"-"<<it->m_id().m_id()<<"-"<<it->m_id().m_idstr() <<") is not defined in model"<<endl;
@@ -325,11 +325,10 @@ namespace piper {
 						throw std::runtime_error(str.str().c_str());
 					}
 					// add global frame in the femodel
-					Id idframeglobal = Frame::getIdfromIdFormat( IdFormat("CreatedFrame",name));
-					Frame* frglobal = new Frame( idframeglobal);
+					Frame* frglobal = new Frame( "CreatedFrame", name);
 					frglobal->setOrigin( Node::getIdfromIdFormat( idFrameA));
 					femodel->set<Frame>( frglobal);
-					newJoint.setEntity1FrameId( idframeglobal);
+					newJoint.setEntity1FrameId( frglobal->getId());
 				}
 				//
 				if (typeFrameB=="local") {
@@ -350,11 +349,10 @@ namespace piper {
 					}
 					if (idFrameB!=idFrameA) {
 						// add global frame in the femodel
-						Id idframeglobal = Frame::getIdfromIdFormat( IdFormat("CreatedFrame",name+"_slave"));
-						Frame* frglobal = new Frame( idframeglobal);
+						Frame* frglobal = new Frame( "CreatedFrame", name+"_slave");
 						frglobal->setOrigin( Node::getIdfromIdFormat( idFrameB));
 						femodel->set<Frame>( frglobal);
-						newJoint.setEntity2FrameId( idframeglobal);
+						newJoint.setEntity2FrameId( frglobal->getId());
 					}
 					else {
 						newJoint.setEntity2FrameId(  Frame::getIdfromIdFormat( IdFormat("CreatedFrame",name)));

@@ -185,14 +185,13 @@ namespace piper {
 				//}				
 				std::vector<Id> vidpiper;
 				T* curobj=nullptr;
-
+				
 				for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
 					std::vector<IdVendor> idv;
 					(*itv)->convertIdVendor( idv);
-					Id id = T::getIdfromIdFormat( IdFormat(kw, idv[0])) ;
-					if (!femodel->idExist<T>( id)) {								
-						curobj=new T( );
-						curobj->setId( id);
+					Id id=T::getIdfromIdFormat( IdFormat(kw, idv[0])) ; // get piper id
+					if (!femodel->idExist<T>( id)) {	
+						curobj=new T( kw, idv[0]);
 						femodel->set( curobj);
 					}
 					vidpiper.push_back( id);
@@ -311,23 +310,22 @@ namespace piper {
 				}
 				else if (type == "coord") {
 					std::vector<double> coord = vb[0]->get<double>( );  //get coord  that  defines origin
-					// create id for origin node to be created
-					Id idorg=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
 					//add node for origin
-					Node* ndorg=new Node(idorg,coord[0],coord[1],coord[2]);
+					Node* ndorg=new Node("NodeCreateforFrame");
+					ndorg->setCoord( coord[0],coord[1],coord[2]);
 					femodel->set( ndorg);
-					femodel->get<T>( id)->setOrigin( idorg);
+					femodel->get<T>( id)->setOrigin( ndorg->getId());
 				}
 				else if (type == "vector") {
-					Id idorg=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
 					//add node for origin
 					std::vector<double> coord;
 					coord.push_back(0.0);
 					coord.push_back(0.0);
 					coord.push_back(0.0);
-					Node* ndorg=new Node(idorg,coord[0],coord[1],coord[2]);
+					Node* ndorg=new Node("NodeCreateforFrame");
+					ndorg->setCoord( coord[0],coord[1],coord[2]);
 					femodel->set( ndorg);
-					femodel->get<T>( id)->setOrigin( idorg);
+					femodel->get<T>( id)->setOrigin( ndorg->getId());
 				}
 			}
 
@@ -343,12 +341,11 @@ namespace piper {
 				}
 				else if (type == "coord") {
 					std::vector<double> coord = vb[0]->get<double>( );  //get coord  that  defines origin
-					// create id for FirstAxis node to be created
-					Id idfa=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
 					//add node for FirstAxis
-					Node* ndfa=new Node(idfa,coord[0],coord[1],coord[2]);
+					Node* ndfa=new Node("NodeCreateforFrame");
+					ndfa->setCoord( coord[0],coord[1],coord[2]);
 					femodel->set( ndfa);
-					femodel->get<T>( id)->setFirstDirection( idfa);
+					femodel->get<T>( id)->setFirstDirection( ndfa->getId());
 				}
 				else if (type == "vector") {
 					std::vector<double> vect = vb[0]->get<double>( );  //get vector  that  defines FirstAxis
@@ -360,15 +357,15 @@ namespace piper {
 					double orgx = femodel->getNode( idorgpiper).getCoordX();
 					double orgy = femodel->getNode( idorgpiper).getCoordY();
 					double orgz = femodel->getNode( idorgpiper).getCoordZ();
-					Id idfa=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
 					//add node for FirstAxis
 					std::vector<double> coord;
 					coord.push_back(orgx+vect[0]);
 					coord.push_back(orgy+vect[1]);
 					coord.push_back(orgz+vect[2]);
-					Node* ndfa=new Node(idfa,coord[0],coord[1],coord[2]);
+					Node* ndfa=new Node("NodeCreateforFrame");
+					ndfa->setCoord( coord[0],coord[1],coord[2]);
 					femodel->set( ndfa);
-					femodel->get<T>( id)->setFirstDirection( idfa);
+					femodel->get<T>( id)->setFirstDirection( ndfa->getId());
 				}
 			}
 
@@ -384,11 +381,11 @@ namespace piper {
 				else if (type == "coord") {
 					std::vector<double> coord = vb[0]->get<double>( );  //get coord  that  defines origin
 					// create id for plane node to be created
-					Id idpl=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
 					//add node for plane
-					Node* ndpl=new Node(idpl,coord[0],coord[1],coord[2]);
+					Node* ndpl=new Node("NodeCreateforFrame");
+					ndpl->setCoord( coord[0],coord[1],coord[2]);
 					femodel->set( ndpl);
-					femodel->get<T>( id)->setSecondDirection( idpl);
+					femodel->get<T>( id)->setSecondDirection( ndpl->getId());
 				}
 				else if (type == "vector") {
 					std::vector<double> vect = vb[0]->get<double>( );  //get vector  that  defines plane
@@ -400,15 +397,15 @@ namespace piper {
 					double orgx = femodel->getNode( idorgpiper).getCoordX();
 					double orgy = femodel->getNode( idorgpiper).getCoordY();
 					double orgz = femodel->getNode( idorgpiper).getCoordZ();
-					Id idpl=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
 					//add node for plane
 					std::vector<double> coord;
 					coord.push_back(orgx+vect[0]);
 					coord.push_back(orgy+vect[1]);
 					coord.push_back(orgz+vect[2]);
-					Node* ndpl=new Node(idpl,coord[0],coord[1],coord[2]);
+					Node* ndpl=new Node("NodeCreateforFrame");
+					ndpl->setCoord( coord[0],coord[1],coord[2]);
 					femodel->set( ndpl);
-					femodel->get<T>( id)->setFirstDirection( idpl);
+					femodel->get<T>( id)->setFirstDirection( ndpl->getId());
 				}
 			}
 
@@ -461,14 +458,14 @@ namespace piper {
 					Id idpiperadd;
 					if(searchId<Node>(idpiperadd, *iti, kwsource)) {
 						//create a new Frame in femodel
-						Id idnewframe = Frame::getIdfromIdFormat( IdFormat("FrameSupportJoint",femodel->getFrames().getMaxId()+1));
-						Frame* fr=new Frame( idnewframe);
+						//Id idnewframe = Frame::getIdfromIdFormat( IdFormat("FrameSupportJoint",femodel->getFrames().getMaxId()+1));
+						Frame* fr=new Frame( "FrameSupportJoint", femodel->getFrames().getMaxId()+1);
 						//set origin of the frame
 						fr->setOrigin( idpiperadd) ;
 						//add new frame in femodel
 						femodel->set<Frame>( fr);
 						// 
-						femodel->get<T>( id)->setJointFrameId( idnewframe);
+						femodel->get<T>( id)->setJointFrameId( fr->getId());
 					}
 				}
 			}
@@ -487,13 +484,13 @@ namespace piper {
 						fr.setFirstDirection( AxisName::X);
 						//
 						Coord ndfirst = femodel->getNode( idpiperadd).get();
-						Id idnewnode =  Node::getIdfromIdFormat( IdFormat("NodeAdded",femodel->getNodes().getMaxId()+1));
 						double x=ndfirst[0] + 2;
 						double y=ndfirst[1] + 5;
 						double z=ndfirst[2] + 3;
-						Node* newnode = new Node( idnewnode, x,y,z);
+						Node* newnode = new Node( "NodeAdded"); 
+						newnode->setCoord( x,y,z);
 						femodel->set<Node>( newnode);
-						fr.setSecondDirection( idnewnode);
+						fr->setSecondDirection( newnode->getId());
 						fr.setSecondDirection( AxisName::Y);
 						// set dof of the revolute
 						std::array<bool,6> dof={false,false,false,true, false, false};

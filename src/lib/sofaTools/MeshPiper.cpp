@@ -37,7 +37,7 @@ void MeshPiper::addNode(Node const& node)
     }
 }
 
-void MeshPiper::addElement(Element const& elem)
+void MeshPiper::addElement(Element2D const& elem)
 {
     vector< vector<int> > vertNormTexIndices;
     vector<int> vIndices, nIndices, tIndices;

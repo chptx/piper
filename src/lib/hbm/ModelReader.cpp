@@ -86,7 +86,8 @@ namespace piper {
 			int nc=0;
 			for (int n=0; n<nbpoints; ++n) {
 				nc=3*n;
-				Node* curnode=new Node(vnid[n], vcoord[nc],vcoord[nc+1],vcoord[nc+2]);
+				Node* curnode=new Node(vnid[n]);
+				curnode->setCoord( vcoord[nc],vcoord[nc+1],vcoord[nc+2]);
 				femodel->set( curnode);
 			}
 

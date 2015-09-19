@@ -95,8 +95,9 @@ void GenericControlPoint::move3DPointsToFEModel(piper::hbm::FEModel& femodel){
     Id maxPiperId = femodel.getMaxNodeId();
     std::vector<Node*> ctrlPtNodeVec;
     for(auto it=point3dCont.begin(); it!=point3dCont.end();++it){
-        Id idFormat=Node::getIdfromIdFormat( IdFormat("NodeCreateforControlPoint",++maxFEModelId));
-        ctrlPtNodeVec.push_back(new Node(idFormat,*it));
+		Node* nd = new Node("NodeCreateforControlPoint",++maxFEModelId);
+		nd->setCoord( *it);
+        ctrlPtNodeVec.push_back( nd);
         groupNodeId.insert(maxFEModelId);
     }
     //add point3d to femodel

@@ -320,6 +320,7 @@ TEST_P(FEModel_test, vtufile)
 	boost::filesystem::path tmp01 = boost::filesystem::temp_directory_path();
 	tmp01 /= "model_01.vtu";
 	femodel.writeModel(tmp01.string());
+	femodel.clear();
 	femodel.readModel(tmp01.string());
 	EXPECT_EQ(nbnode, femodel.getNbNode());
 	EXPECT_EQ(nbe3d, femodel.getNbElement3D());

@@ -15,6 +15,7 @@
 #include<iostream>
 
 #include "types.h"
+#include "IdGenerator.h"
 
 namespace piper { 
 	namespace hbm {
@@ -24,12 +25,25 @@ namespace piper {
 			virtual void convId( std::map<Id,Id>& map_id)=0;
 		};
 
-		template< typename Tdef>
-		class MeshComponent: public IBase {
+		template< typename Tdef, typename Tid>
+		class MeshComponent: public IBase, public IdGenerator<Tid> {
 		public:
 			// ------------- constructor --------------
-			MeshComponent(): m_id(0) {};
-			explicit MeshComponent(const Id id): m_id(id) {};
+			
+			explicit MeshComponent(const Id id);
+			/// construct a mesh component associated with Key (can be a module, a FE keyword...)
+			MeshComponent( const std::string& key);
+			/// construct a mesh component associated with Key (can be a module, a FE keyword...) and a integer Id
+			MeshComponent( const std::string& key, const unsigned int& id);
+			/// construct a mesh component associated with Key (can be a module, a FE keyword...) and a string name
+			MeshComponent( const std::string& key, const std::string& idstr);
+			/// construct a mesh component associated with Key (can be a module, a FE keyword...) with an interger Id and a string name
+			MeshComponent( const std::string& key, const unsigned int& id, const std::string& idstr);
+			/// construct a mesh component associated with Key (can be a module, a FE keyword...) and IdVendor
+			MeshComponent( const std::string& key, const IdVendor& idv);
+			///
+			~MeshComponent();
+
 			// ------------- interface --------------
 			virtual void convId( std::map<Id,Id>& map_id) {};
 			// ------------- uitilities Id --------------
@@ -46,13 +60,15 @@ namespace piper {
 			Id m_id;
 			Tdef m_def;
 
-		};
+			// default constructor
+			MeshComponent();
 
+		};
 
 
 	}
 }
 
-
+#include "MeshComponent.inl"
 #endif
 

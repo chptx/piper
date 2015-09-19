@@ -34,7 +34,7 @@ namespace piper {
 		*
 		* @author Erwan Jolivet @date 2015
 		*/
-		class Frame : public MeshComponentIdName< VId>, public IdGenerator<Frame> {
+		class HBM_EXPORT Frame : public MeshComponentIdName< VId, Frame> {
 		public :
 
 
@@ -50,8 +50,13 @@ namespace piper {
 			*  Constructor of Frame
 			*
 			*/
-			HBM_EXPORT Frame();
-			Frame( const Id id);
+			Frame(): MeshComponentIdName< VId, Frame>( ), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {};
+			explicit Frame(tinyxml2::XMLElement* element): m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {parseXml( element);}
+			Frame( const std::string& key, const unsigned int& id): MeshComponentIdName< VId, Frame>( key, id), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {};
+			Frame( const std::string& key, const std::string& idstr): MeshComponentIdName< VId, Frame>( key, idstr), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {};
+			Frame( const std::string& key, const unsigned int& id, const std::string& idstr): MeshComponentIdName< VId, Frame>( key, id, idstr), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {};
+			Frame( const std::string& key, const IdVendor& idv): MeshComponentIdName< VId, Frame>( key, idv), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {};
+			//Frame( const Id id);
 
 
 
@@ -133,7 +138,7 @@ namespace piper {
 			*  \param SecondDirection: description of the plane
 			*  \param orient: array of 9 double, define vectors of orientation in row-major format
 			*/
-		HBM_EXPORT	static void getMatOrientation( const Coord& org, const Coord& cfirst, const Coord& cplane,
+		static void getMatOrientation( const Coord& org, const Coord& cfirst, const Coord& cplane,
 				AxisName firstdirection,
 				AxisName SecondDirection,
 				Eigen::Matrix3d& orient);
@@ -160,7 +165,7 @@ namespace piper {
 			double getNormSecondDirection() const {return m_normSeconddirection;};
 
 			void serializeXml(tinyxml2::XMLElement* element) const; 
-			void parseXml(tinyxml2::XMLElement* element);
+
 
 			// ------------- interface --------------
 			HBM_EXPORT void convId( std::map<Id,Id>& map_id);
@@ -181,6 +186,9 @@ namespace piper {
 
 			bool m_normalizedFirstdirection, m_normalizedSeconddirection;
 			double m_normFirstdirection, m_normSeconddirection;
+			void parseXml(tinyxml2::XMLElement* element);
+
+			//Frame();
 
 		};
 
