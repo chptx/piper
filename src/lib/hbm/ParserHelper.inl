@@ -497,7 +497,7 @@ namespace piper {
 						Node* newnode = new Node( "NodeAdded"); 
 						newnode->setCoord( x,y,z);
 						femodel->set<Node>( newnode);
-						fr.setSecondDirection( idnewnode);
+						fr.setSecondDirection( newnode->getId());
 						fr.setSecondDirection( AxisName::Y);
 						// set dof of the revolute
 						std::array<bool,6> dof={false,false,false,true, false, false};

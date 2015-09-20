@@ -46,6 +46,10 @@ namespace piper {
 		}
 
 		template <typename T>
+		Id IdGenerator<T>::count() {return cs_count_++;};
+
+
+		template <typename T>
 		size_t IdGenerator<T>::getMapSize()  {
 			return m_map_idf_id.size();
 		}

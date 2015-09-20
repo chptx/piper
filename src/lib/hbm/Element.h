@@ -64,6 +64,12 @@ namespace piper {
 		};
 
 
+	}
+}
+#include "Element.inl" // [TL] TODO: do not include .inl in .h - this is the opposite
+
+namespace piper {
+	namespace hbm {
 
 		class Element3D: public Element<Element3D> {
 
@@ -80,7 +86,7 @@ namespace piper {
 
 			static ElementType getTypeFromN( const int& n);
 
-			static std::vector<ElemDef> extractElement2DfromElement3Ddefinition( std::vector<ElemDef>& elem3d);
+			static HBM_EXPORT std::vector<ElemDef> extractElement2DfromElement3Ddefinition( std::vector<ElemDef>& elem3d);
 		};
 
 		class HBM_EXPORT Element2D: public Element<Element2D> {
