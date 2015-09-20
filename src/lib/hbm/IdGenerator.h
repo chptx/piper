@@ -104,6 +104,7 @@ namespace piper {
 			static std::map<unsigned int, IdFormat> m_map_id_idf;
 			static unsigned cs_count_;
 		public:
+			static Id count();
 			static size_t getMapSize();
 			static bool checkMapSize();
 			static IdFormat getIdFormat(const unsigned int& id) {return m_map_id_idf[id];}

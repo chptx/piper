@@ -4,7 +4,9 @@ namespace piper {
 	namespace hbm {
 
 		template< typename Tdef, typename Tid>
-		MeshComponent<Tdef, Tid>::MeshComponent() {}
+		MeshComponent<Tdef, Tid>::MeshComponent() {
+			m_id=count();
+		}
 
 
 		template< typename Tdef, typename Tid>

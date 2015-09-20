@@ -64,7 +64,6 @@ namespace piper {
 		};
 
 
-		class HBM_EXPORT Element3D: public Element, public IdGenerator<Element3D> {
 	}
 }
 #include "Element.inl"
@@ -86,7 +85,7 @@ namespace piper {
 
 			static ElementType getTypeFromN( const int& n);
 
-			static std::vector<ElemDef> extractElement2DfromElement3Ddefinition( std::vector<ElemDef>& elem3d);
+			static HBM_EXPORT std::vector<ElemDef> extractElement2DfromElement3Ddefinition( std::vector<ElemDef>& elem3d);
 		};
 
 		class HBM_EXPORT Element2D: public Element<Element2D> {

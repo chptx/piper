@@ -50,13 +50,12 @@ namespace piper {
 			*  Constructor of Frame
 			*
 			*/
-			Frame(): MeshComponentIdName< VId, Frame>( ), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {};
-			explicit Frame(tinyxml2::XMLElement* element): m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {parseXml( element);}
-			Frame( const std::string& key, const unsigned int& id): MeshComponentIdName< VId, Frame>( key, id), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {};
-			Frame( const std::string& key, const std::string& idstr): MeshComponentIdName< VId, Frame>( key, idstr), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {};
-			Frame( const std::string& key, const unsigned int& id, const std::string& idstr): MeshComponentIdName< VId, Frame>( key, id, idstr), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {};
-			Frame( const std::string& key, const IdVendor& idv): MeshComponentIdName< VId, Frame>( key, idv), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false) {};
-			//Frame( const Id id);
+			Frame();
+			explicit Frame(tinyxml2::XMLElement* element);
+			Frame( const std::string& key, const unsigned int& id);
+			Frame( const std::string& key, const std::string& idstr);
+			Frame( const std::string& key, const unsigned int& id, const std::string& idstr);
+			Frame( const std::string& key, const IdVendor& idv);
 
 
 
@@ -168,7 +167,7 @@ namespace piper {
 
 
 			// ------------- interface --------------
-			HBM_EXPORT void convId( std::map<Id,Id>& map_id);
+			void convId( std::map<Id,Id>& map_id);
 
 
 
