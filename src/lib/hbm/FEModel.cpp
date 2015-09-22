@@ -210,8 +210,6 @@ namespace piper {
 					v1.normalize();
 					Coord newcoord = org + v1*normd;
 					m_nodes.getEntity( it->second->getFirstDirectionId())->setCoord( newcoord);
-					//std::cout << " restore Frame id: " << m_frames.curId( it) << " free node : " << it->second->getFirstDirectionId() << "in 1 direction" <<
-					//	coord[0] << "," << coord[1] << "," <<coord[2] << " - " << newcoord[0] << "," << newcoord[1] << "," <<newcoord[2] <<std::endl;
 				}
 				if (it->second->isNormalizedSecondDirection()) {
 					Coord org = m_nodes.getEntity( it->second->getOriginId())->get();
@@ -221,8 +219,6 @@ namespace piper {
 					v1.normalize();
 					Coord newcoord = org + v1*normd;
 					m_nodes.getEntity( it->second->getPlaneId())->setCoord( newcoord);
-					//std::cout << " restore Frame id: " << m_frames.curId( it) << " free node : " << it->second->getPlaneId() << "in 2 direction" <<
-					//	coord[0] << "," << coord[1] << "," <<coord[2] << " - " << newcoord[0] << "," << newcoord[1] << "," <<newcoord[2] <<std::endl;
 				}
 			}
 		}
