@@ -7,9 +7,6 @@ using namespace std;
 namespace piper { 
 	namespace hbm {
 
-		FEModelParameter::FEModelParameter(tinyxml2::XMLElement* element) {
-			parseXml( element);
-		}
 
 		void FEModelParameter::setValue( const std::string& valuename, const std::vector<double>& value) {
 			string lowervaluename( valuename);

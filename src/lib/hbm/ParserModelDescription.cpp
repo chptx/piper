@@ -415,7 +415,6 @@ namespace piper {
 				if (idtodelete.size() > 0) {
 					for (VId::const_iterator it = idtodelete.begin(); it!=idtodelete.end(); ++it) {
 						femodel->getParameters().delEntity( *it);
-						FEModelParameter::unregisteredId( *it);
 					}
 				}
 			}

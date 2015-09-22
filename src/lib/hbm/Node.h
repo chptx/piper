@@ -27,16 +27,16 @@ namespace piper {
 		// **********************************************************
 
 		
-
+		class ModelReader;
 		class Node : public MeshComponent< Coord, Node> {
+			friend class ModelReader;
 		public:
 			Node(): MeshComponent< Coord, Node>( ) {};
-			Node(const Id& nid): MeshComponent< Coord, Node>( nid) {};
-			Node( const std::string& key): MeshComponent< Coord, Node>( key) {};
-			Node( const std::string& key, const unsigned int& id): MeshComponent< Coord, Node>( key, id) {};
-			Node( const std::string& key, const std::string& idstr): MeshComponent< Coord, Node>( key, idstr) {};
-			Node( const std::string& key, const unsigned int& id, const std::string& idstr): MeshComponent< Coord, Node>( key, id, idstr) {};
-			Node( const std::string& key, const IdVendor& idv): MeshComponent< Coord, Node>( key, idv) {};
+			Node( const std::string& key, bool registration=true): MeshComponent< Coord, Node>( key,registration) {};
+			Node( const std::string& key, const unsigned int& id, bool registration=true): MeshComponent< Coord, Node>( key, id,registration) {};
+			Node( const std::string& key, const std::string& idstr, bool registration=true): MeshComponent< Coord, Node>( key, idstr,registration) {};
+			Node( const std::string& key, const unsigned int& id, const std::string& idstr, bool registration=true): MeshComponent< Coord, Node>( key, id, idstr,registration) {};
+			Node( const std::string& key, const IdVendor& idv, bool registration=true): MeshComponent< Coord, Node>( key, idv,registration) {};
 
 			// ------------- interface --------------
 			HBM_EXPORT virtual void convId( std::map<Id,Id>& map_id);
@@ -49,6 +49,9 @@ namespace piper {
 			HBM_EXPORT const double& getCoordZ() const;
 			HBM_EXPORT void setCoord(double& x, double& y, double& z);
 			void setCoord( const Coord& def);
+
+		protected:
+			explicit Node(const Id& nid): MeshComponent< Coord, Node>( nid) {};
 		};
 
 		class Nodes : public MeshComponentContainer< Node> {

@@ -32,13 +32,15 @@ namespace piper {
 		*/
 		class HBM_EXPORT FEModelParameter: public MeshComponent< map_parameter, FEModelParameter> {
 		public:
-			FEModelParameter( const std::string& key, const unsigned int& id): MeshComponent< map_parameter, FEModelParameter>( key, id) {};
-			FEModelParameter( const std::string& key, const std::string& idstr): MeshComponent< map_parameter, FEModelParameter>( key, idstr) {};
-			FEModelParameter( const std::string& key, const unsigned int& id, const std::string& idstr): MeshComponent< map_parameter, FEModelParameter>( key, id, idstr) {};
-			FEModelParameter( const std::string& key, const IdVendor& idv): MeshComponent< map_parameter, FEModelParameter>( key, idv) {};
+			FEModelParameter(): MeshComponent< map_parameter, FEModelParameter>( ) {};
+			FEModelParameter( const std::string& key, bool registration=true): MeshComponent< map_parameter, FEModelParameter>( key,registration) {};
+			FEModelParameter( const std::string& key, const unsigned int& id, bool registration=true): MeshComponent< map_parameter, FEModelParameter>( key, id,registration) {};
+			FEModelParameter( const std::string& key, const std::string& idstr, bool registration=true): MeshComponent< map_parameter, FEModelParameter>( key, idstr,registration) {};
+			FEModelParameter( const std::string& key, const unsigned int& id, const std::string& idstr, bool registration=true): MeshComponent< map_parameter, FEModelParameter>( key, id, idstr,registration) {};
+			FEModelParameter( const std::string& key, const IdVendor& idv, bool registration=true): MeshComponent< map_parameter, FEModelParameter>( key, idv,registration) {};
 
-			//FEModelParameter( const Id& id): MeshComponent< map_parameter, FEModelParameter>( id) {};
-			FEModelParameter(tinyxml2::XMLElement* element);
+			FEModelParameter(tinyxml2::XMLElement* element): MeshComponent< map_parameter, FEModelParameter>( true) {parseXml( element);
+		}
 
 
 			void setValue( const std::string& valuename, const std::vector<double>& value); 
@@ -49,6 +51,10 @@ namespace piper {
 			
 			// ------------- interface --------------
 			virtual void convId( std::map<Id,Id>& map_id) {};
+
+
+		protected:
+			explicit FEModelParameter(const Id& nid): MeshComponent< map_parameter, FEModelParameter>( nid) {};
 
 		private:
 			void parseXml(tinyxml2::XMLElement* element);

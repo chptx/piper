@@ -11,6 +11,7 @@
 namespace piper {
 	namespace hbm {
 		class ModelReader {
+
 		public:
 			void read(const std::string& filename, FEModel *femodel, bool verbose=false);
 

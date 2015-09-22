@@ -105,7 +105,6 @@ namespace piper {
 			m_gelem1d.clear();
 			m_ggroup.clear();
 			m_frames.clear();
-			m_joints.clear();
 			m_parameters.clear();
 			// 
 		}
@@ -261,11 +260,6 @@ namespace piper {
 			setComponent( &m_frames, element);
 		}
 
-		template< >
-		void FEModel::set<FEJoint>( FEJoint* element) {
-			setComponent( &m_joints, element);
-		}
-
 
 		template< >
 		void FEModel::set<GroupNode>( GroupNode* gnode) {
@@ -313,14 +307,6 @@ namespace piper {
 
 		Frame& FEModel::getFrame(const Id& id) {
 			return *m_frames.getEntity(id);
-		}
-
-		FEJoint const& FEModel::getJoint(const Id& id) const {
-			return *m_joints.getEntity(id);
-		}
-
-		FEJoint& FEModel::getJoint(const Id& id) {
-			return *m_joints.getEntity(id);
 		}
 
 		GroupNode const& FEModel::getGroupNode(const Id& id) const {
@@ -447,20 +433,13 @@ namespace piper {
 			return m_frames.getEntity( id);
 		}
 
-		template< >
-		FEJoint* FEModel::get<FEJoint>( const Id& id) {
-			return m_joints.getEntity( id);
-		}
 
 		template< >
 		const Frame* FEModel::get<Frame>( const Id& id) const {
 			return m_frames.getEntity( id);
 		}
 
-		template< >
-		const FEJoint* FEModel::get<FEJoint>( const Id& id) const {
-			return m_joints.getEntity( id);
-		}
+
 
 		template< >
 		GroupNode* FEModel::get<GroupNode>( const Id& id) {
@@ -552,10 +531,6 @@ namespace piper {
 			return !m_frames.isValidId( id);
 		}
 
-		template< >
-		bool FEModel::idExist<FEJoint>( const Id& id) const {
-			return !m_joints.isValidId( id);
-		}
 
 		template< >
 		bool FEModel::idExist<GroupNode>( const Id& id) const {
@@ -645,13 +620,6 @@ namespace piper {
 				xmlPiper->InsertEndChild(element);
 			}
 
-			// joints
-			for (FEJoints::const_iterator it=m_joints.begin(); it!=m_joints.end(); ++it) {
-				element = model.NewElement("FEJoints");
-				m_joints.curDef( it)->serializeXml( element);
-				xmlPiper->InsertEndChild(element);
-			}
-
 			// vector of id without env model
 			VId vid=getListNid();
 			// id conversion node
@@ -684,10 +652,6 @@ namespace piper {
 			// id frames
 			element = model.NewElement("conversionIdFrames");
 			Frame::serializeIdXml( element);
-			xmlPiper->InsertEndChild(element);
-			// id joints
-			element = model.NewElement("conversionIdJoints");
-			FEJoint::serializeIdXml( element);
 			xmlPiper->InsertEndChild(element);
 			//
 			model.SaveFile(filemetadata.c_str());
@@ -765,14 +729,6 @@ namespace piper {
 				element = element->NextSiblingElement("Frames");
 			}
 
-			//joints
-			element = model.FirstChildElement("piper")->FirstChildElement("FEJoints");
-			while(element!=nullptr) {
-				FEJoint* p = new FEJoint( element);
-				m_joints.setEntity( p);
-				element = element->NextSiblingElement("FEJoints");
-			}
-
 			// id conversion node
 			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdNode");
 			if(element!=nullptr)
@@ -802,11 +758,6 @@ namespace piper {
 			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdFrames");
 			if(element!=nullptr)
 				Frame::parseIdXml( element);
-
-			// id conversion joints
-			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdJoints");
-			if(element!=nullptr)
-				FEJoint::parseIdXml( element);
 
 			// id conversion parameters
 			element = model.FirstChildElement("piper")->FirstChildElement("conversionIdParameters");
@@ -880,8 +831,6 @@ namespace piper {
 			m_gelem3d.delEmpty( idgrouptoerase);
 			//group of group
 			m_ggroup.delEmpty( idgrouptoerase);
-			// unregistered id of these group
-			GroupGroups::unregisteredId( idgrouptoerase);
 			// upadate group of groups
 			std::sort (idgrouptoerase.begin(), idgrouptoerase.end());
 			ContGroupGroups::iterator itg;

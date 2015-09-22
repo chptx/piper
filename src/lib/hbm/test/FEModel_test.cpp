@@ -101,6 +101,8 @@ protected:
 		//	delete p;
 		//}
 
+		std::string str=Node::infoIds();
+		std::cout << "Node : " << std::endl << str << std::endl;
 		p = new parser::ParserModelFile( rulefile, modeldescrfile);
 		femodel.parse( p, modelfile, true);
 		// expected values
@@ -126,6 +128,8 @@ protected:
 
 
 	void checkNode() {
+		std::string str=Node::infoIds();
+		std::cout << "Node : " << std::endl << str << std::endl;
 		EXPECT_EQ(nbnode, femodel.getNbNode());
 		EXPECT_EQ(0, femodel.getNodes().listId()[0]);
 		EXPECT_TRUE( Node::checkMapSize());
@@ -251,42 +255,42 @@ protected:
 		}
 	}
 
-	void checkJoint() {
-		EXPECT_EQ(0, femodel.getJoints().listId()[0]);
-		EXPECT_TRUE( FEModelParameter::checkMapSize());
-		EXPECT_EQ(femodel.getNbJoints(), FEModelParameter::getMapSize());
-		if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) || 
-			(strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0)) {
-				EXPECT_EQ(3,femodel.getNbJoints());
-				EXPECT_EQ(JointType::SPHERICAL, femodel.getJoint(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001))).getJointType());
-				std::array<bool,6> dof1=femodel.getJoint(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001))).getDoF();
-				std::array<bool,6> dof1_check={false,false,false,true,true,true};
-				for (int n=0; n<6; n++) {
-					EXPECT_TRUE(dof1.at(n)==dof1_check.at(n));
-				}
-				EXPECT_EQ(JointType::REVOLUTE, femodel.getJoint(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030))).getJointType());
-				std::array<bool,6> dof2=femodel.getJoint(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030))).getDoF();
-				std::array<bool,6> dof2_check={false,false,false,true,false,false};
-				for (int n=0; n<6; n++) {
-					EXPECT_TRUE(dof2.at(n)==dof2_check.at(n));
-				}
-		}
-		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
-			EXPECT_EQ(2,femodel.getNbJoints());
-			EXPECT_EQ(JointType::SPHERICAL, femodel.getJoint(  FEJoint::getIdfromIdFormat( IdFormat("KJOIN",5200001))).getJointType());
-			std::array<bool,6> dof1=femodel.getJoint(  FEJoint::getIdfromIdFormat( IdFormat("KJOIN",5200001))).getDoF();
-			std::array<bool,6> dof1_check={false,false,false,true,true,true};
-			for (int n=0; n<6; n++) {
-				EXPECT_TRUE(dof1.at(n)==dof1_check.at(n));
-			}
-			EXPECT_EQ(JointType::REVOLUTE, femodel.getJoint(  FEJoint::getIdfromIdFormat( IdFormat("KJOIN",1512030))).getJointType());
-			std::array<bool,6> dof2=femodel.getJoint(  FEJoint::getIdfromIdFormat( IdFormat("KJOIN",1512030))).getDoF();
-			std::array<bool,6> dof2_check={false,false,false,true,false,false};
-			for (int n=0; n<6; n++) {
-				EXPECT_TRUE(dof2.at(n)==dof2_check.at(n));
-			}
-		}
-	}
+	//void checkJoint() {
+	//	EXPECT_EQ(0, femodel.getJoints().listId()[0]);
+	//	EXPECT_TRUE( FEModelParameter::checkMapSize());
+	//	EXPECT_EQ(femodel.getNbJoints(), FEModelParameter::getMapSize());
+	//	if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) || 
+	//		(strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0)) {
+	//			EXPECT_EQ(3,femodel.getNbJoints());
+	//			EXPECT_EQ(JointType::SPHERICAL, femodel.getJoint(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001))).getJointType());
+	//			std::array<bool,6> dof1=femodel.getJoint(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_SPHERICAL_ID",5200001))).getDoF();
+	//			std::array<bool,6> dof1_check={false,false,false,true,true,true};
+	//			for (int n=0; n<6; n++) {
+	//				EXPECT_TRUE(dof1.at(n)==dof1_check.at(n));
+	//			}
+	//			EXPECT_EQ(JointType::REVOLUTE, femodel.getJoint(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030))).getJointType());
+	//			std::array<bool,6> dof2=femodel.getJoint(  FEJoint::getIdfromIdFormat( IdFormat("*CONSTRAINED_JOINT_REVOLUTE_ID",1512030))).getDoF();
+	//			std::array<bool,6> dof2_check={false,false,false,true,false,false};
+	//			for (int n=0; n<6; n++) {
+	//				EXPECT_TRUE(dof2.at(n)==dof2_check.at(n));
+	//			}
+	//	}
+	//	else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
+	//		EXPECT_EQ(2,femodel.getNbJoints());
+	//		EXPECT_EQ(JointType::SPHERICAL, femodel.getJoint(  FEJoint::getIdfromIdFormat( IdFormat("KJOIN",5200001))).getJointType());
+	//		std::array<bool,6> dof1=femodel.getJoint(  FEJoint::getIdfromIdFormat( IdFormat("KJOIN",5200001))).getDoF();
+	//		std::array<bool,6> dof1_check={false,false,false,true,true,true};
+	//		for (int n=0; n<6; n++) {
+	//			EXPECT_TRUE(dof1.at(n)==dof1_check.at(n));
+	//		}
+	//		EXPECT_EQ(JointType::REVOLUTE, femodel.getJoint(  FEJoint::getIdfromIdFormat( IdFormat("KJOIN",1512030))).getJointType());
+	//		std::array<bool,6> dof2=femodel.getJoint(  FEJoint::getIdfromIdFormat( IdFormat("KJOIN",1512030))).getDoF();
+	//		std::array<bool,6> dof2_check={false,false,false,true,false,false};
+	//		for (int n=0; n<6; n++) {
+	//			EXPECT_TRUE(dof2.at(n)==dof2_check.at(n));
+	//		}
+	//	}
+	//}
 
 	FEModel femodel;
 	parser::ParserModelFile* p;

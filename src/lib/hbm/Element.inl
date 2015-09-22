@@ -3,11 +3,11 @@ namespace piper {
 	namespace hbm {
 
 		template< typename T>
-		Element<T>::Element(const ElementType& type, const Id& eid, const ElemDef& elemdef): m_type(type), MeshComponent< ElemDef, T>( eid)  {
-			if (m_order[type].hasOrder) {
+		void Element<T>::setElemDef( const ElemDef& elemdef)  {
+			if (m_order[m_type].hasOrder) {
 				ElemDef elemdeforder;
 				for (size_t n=0; n<elemdef.size(); n++)
-					elemdeforder.push_back( elemdef[ m_order[type].order[n]-1]);
+					elemdeforder.push_back( elemdef[ m_order[m_type].order[n]-1]);
 				set( elemdeforder);
 			}
 			else

@@ -229,9 +229,9 @@ void ScalingParameter::loadScaling( QUrl filename) {
 void ScalingParameter::applyscaling( HumanBodyModel& hbm, std::string& name, SId& sid, double scalefactor) {
     QTextStream out(&m_info, QIODevice::WriteOnly);
 	QString qname = QString::fromStdString( name);
-
+	FEModelParameters param = hbm.fem().getParameters();
 	for (auto it=sid.begin(); it!=sid.end(); ++it) {
-		out << INFO << "Apply Scaling factor for " << qname << ": " << QString::fromStdString( FEModelParameter::getIdFormat( *it).IdFormatstring()) << lendl;
+		out << INFO << "Apply Scaling factor for " << qname << ": " << QString::fromStdString( param.getEntity( *it)->infoId()) << lendl;
 		FEModelParameter* curparam = hbm.fem().get<FEModelParameter>( *it);
 		std::vector<double> curvalues = curparam->get( name);
 		for (std::vector<double>::iterator itv=curvalues.begin(); itv!=curvalues.end(); ++itv) {
