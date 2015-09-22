@@ -29,27 +29,31 @@ namespace piper {
 		template <typename T>
 		class Element : public MeshComponent< ElemDef, T>  {
 		public:
-			Element( const std::string& key, const unsigned int& id): MeshComponent< ElemDef, T>( key, id), m_type(ElementType::ELT_UNDEFINED) {};
-			Element( const std::string& key, const std::string& idstr): MeshComponent< ElemDef, T>( key, idstr), m_type(ElementType::ELT_UNDEFINED) {};
-			Element( const std::string& key, const unsigned int& id, const std::string& idstr): MeshComponent< ElemDef, T>( key, id, idstr),m_type(ElementType::ELT_UNDEFINED) {};
-			Element( const std::string& key, const IdVendor& idv): MeshComponent< ElemDef, T>( key, idv), m_type(ElementType::ELT_UNDEFINED) {};
 
 
-			//Element(): m_type(ElementType::ELT_UNDEFINED), MeshComponent< ElemDef, T>() {};
-			//Element(const Id& eid): m_type(ElementType::ELT_UNDEFINED), MeshComponent< ElemDef, T>( eid) {};
-			//Element(const ElementType& type, const Id& eid): m_type(type), MeshComponent< ElemDef, T>( eid) {};
 			Element(const ElementType& type, const Id& eid, const ElemDef& elemdef);
 			// ------------- interface --------------
 			virtual void convId( std::map<Id,Id>& map_id);
 
 			// ------------- utilities --------------
 			const ElementType& getType() const {return m_type;};
-			virtual void setType(const ElementType& type) {m_type=type;};
 			static void setOrderForType( ElementType type, const VId& vorder) ;
 			void orderElement();
 
+
+
 		protected:
 			ElementType m_type;
+
+			virtual void setElemDef( const ElemDef& elemdef);
+
+			Element(): MeshComponent< ElemDef, T>( ) {};
+			explicit Element(const Id& nid): MeshComponent< ElemDef, T>( nid) {};
+			Element( const std::string& key, bool registration=true): MeshComponent< ElemDef, T>( key,registration), m_type(ElementType::ELT_UNDEFINED) {};
+			Element( const std::string& key, const unsigned int& id, bool registration=true): MeshComponent< ElemDef, T>( key, id,registration), m_type(ElementType::ELT_UNDEFINED) {};
+			Element( const std::string& key, const std::string& idstr, bool registration=true): MeshComponent< ElemDef, T>( key, idstr,registration), m_type(ElementType::ELT_UNDEFINED) {};
+			Element( const std::string& key, const unsigned int& id, const std::string& idstr, bool registration=true): MeshComponent< ElemDef, T>( key, id, idstr,registration), m_type(ElementType::ELT_UNDEFINED) {};
+			Element( const std::string& key, const IdVendor& idv, bool registration=true): MeshComponent< ElemDef, T>( key, idv,registration), m_type(ElementType::ELT_UNDEFINED) {};
 
 		private:
 			struct Order {
@@ -71,53 +75,66 @@ namespace piper {
 namespace piper {
 	namespace hbm {
 
-		class Element3D: public Element<Element3D> {
+		class HBM_EXPORT Element3D: public Element<Element3D> {
+			friend class ModelReader;
 		public:
-			//Element3D(): Element<Element3D>() {};
-			//Element3D(const Id& eid): Element<Element3D>( eid) {};
-			Element3D( const std::string& key, const unsigned int& id): Element<Element3D>( key, id) {};
-			Element3D( const std::string& key, const std::string& idstr): Element<Element3D>( key, idstr) {};
-			Element3D( const std::string& key, const unsigned int& id, const std::string& idstr): Element<Element3D>( key, id, idstr) {};
-			Element3D( const std::string& key, const IdVendor& idv): Element<Element3D>( key, idv) {};
+			Element3D(): Element<Element3D>( ) {};
+			Element3D( const std::string& key, bool registration=true): Element<Element3D>( key,registration) {};
+			Element3D( const std::string& key, const unsigned int& id, bool registration=true): Element<Element3D>( key, id,registration) {};
+			Element3D( const std::string& key, const std::string& idstr, bool registration=true): Element<Element3D>( key, idstr,registration) {};
+			Element3D( const std::string& key, const unsigned int& id, const std::string& idstr, bool registration=true): Element<Element3D>( key, id, idstr,registration) {};
+			Element3D( const std::string& key, const IdVendor& idv, bool registration=true): Element<Element3D>( key, idv,registration) {};
 
-			Element3D(const Id& eid, const ElemDef& elemdef): Element<Element3D>(Element3D::getTypeFromN( elemdef.size()), eid, elemdef) {};
-			virtual void add(FEModel* mesh);
 
+			//Element3D(const Id& eid, const ElemDef& elemdef): Element<Element3D>(Element3D::getTypeFromN( elemdef.size()), eid, elemdef) {};
+
+			static std::vector<ElemDef> extractElement2DfromElement3Ddefinition( std::vector<ElemDef>& elem3d);
+
+			void setElemDef( const ElemDef& elemdef);
+			void set( const ElemDef& elemdef) {setElemDef( elemdef);};
+		protected:
 			static ElementType getTypeFromN( const int& n);
-
-			static HBM_EXPORT std::vector<ElemDef> extractElement2DfromElement3Ddefinition( std::vector<ElemDef>& elem3d);
+			explicit Element3D(const Id& nid): Element<Element3D>( nid) {};
 		};
 
 		class HBM_EXPORT Element2D: public Element<Element2D> {
+			friend class ModelReader;
 		public:
-			//Element2D(): Element<Element2D>() {};
-			//Element2D(const Id& eid): Element<Element2D>( eid) {};
-			Element2D( const std::string& key, const unsigned int& id): Element<Element2D>( key, id) {};
-			Element2D( const std::string& key, const std::string& idstr): Element<Element2D>( key, idstr) {};
-			Element2D( const std::string& key, const unsigned int& id, const std::string& idstr): Element<Element2D>( key, id, idstr) {};
-			Element2D( const std::string& key, const IdVendor& idv): Element<Element2D>( key, idv) {};
-			Element2D(const Id& eid, const ElemDef& elemdef): Element<Element2D>(Element2D::getTypeFromN( elemdef.size()), eid, elemdef) {};
-			virtual void add(FEModel* mesh);
+			Element2D(): Element<Element2D>( ) {};
+			Element2D( const std::string& key, bool registration=true): Element<Element2D>( key,registration) {};
+			Element2D( const std::string& key, const unsigned int& id, bool registration=true): Element<Element2D>( key, id,registration) {};
+			Element2D( const std::string& key, const std::string& idstr, bool registration=true): Element<Element2D>( key, idstr,registration) {};
+			Element2D( const std::string& key, const unsigned int& id, const std::string& idstr, bool registration=true): Element<Element2D>( key, id, idstr,registration) {};
+			Element2D( const std::string& key, const IdVendor& idv, bool registration=true): Element<Element2D>( key, idv,registration) {};
 
-			static ElementType getTypeFromN( const int& n);
+
 			static bool checkFreeEdge( std::vector<ElemDef>& elem2d);
+			void setElemDef( const ElemDef& elemdef);
+			void set( const ElemDef& elemdef) {setElemDef( elemdef);};
+
+		protected:
+			static ElementType getTypeFromN( const int& n);
+			explicit Element2D(const Id& nid): Element<Element2D>( nid) {};
+
 
 		};
 
-		class Element1D: public Element<Element1D> {
+		class HBM_EXPORT Element1D: public Element<Element1D> {
+			friend class ModelReader;
 		public:
-			//Element1D(): Element<Element1D>() {};
-			//Element1D(const Id& eid): Element<Element1D>( eid) {};
-			Element1D( const std::string& key, const unsigned int& id): Element<Element1D>( key, id) {};
-			Element1D( const std::string& key, const std::string& idstr): Element<Element1D>( key, idstr) {};
-			Element1D( const std::string& key, const unsigned int& id, const std::string& idstr): Element<Element1D>( key, id, idstr) {};
-			Element1D( const std::string& key, const IdVendor& idv): Element<Element1D>( key, idv) {};
+			Element1D(): Element<Element1D>( ) {};
+			Element1D( const std::string& key, bool registration=true): Element<Element1D>( key,registration) {};
+			Element1D( const std::string& key, const unsigned int& id, bool registration=true): Element<Element1D>( key, id,registration) {};
+			Element1D( const std::string& key, const std::string& idstr, bool registration=true): Element<Element1D>( key, idstr,registration) {};
+			Element1D( const std::string& key, const unsigned int& id, const std::string& idstr, bool registration=true): Element<Element1D>( key, id, idstr,registration) {};
+			Element1D( const std::string& key, const IdVendor& idv, bool registration=true): Element<Element1D>( key, idv,registration) {};
 
-			Element1D(const Id& eid, const ElemDef& elemdef): Element<Element1D>(Element1D::getTypeFromN( elemdef.size()), eid, elemdef) {};
+			void setElemDef( const ElemDef& elemdef);
+			void set( const ElemDef& elemdef) {setElemDef( elemdef);};
 
-			virtual void add(FEModel* mesh);
-
+		protected:
 			static ElementType getTypeFromN( const int& n);
+			explicit Element1D(const Id& nid): Element<Element1D>( nid) {};
 
 		};
 

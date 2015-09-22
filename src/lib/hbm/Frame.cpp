@@ -1,4 +1,5 @@
 #include "Frame.h"
+
 #include "xmlTools.h"
 #include <sstream>
 #include <string>
@@ -7,17 +8,25 @@
 namespace piper {
 	namespace hbm {
 
+		Frame::Frame(tinyxml2::XMLElement* element):MeshComponentIdName< VId, Frame>( true), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
+			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {parseXml( element);}
+
 		Frame::Frame(): MeshComponentIdName< VId, Frame>( ), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
 			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {};
-		Frame::Frame(tinyxml2::XMLElement* element): m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
-			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false){parseXml( element);}
-		Frame::Frame( const std::string& key, const unsigned int& id): MeshComponentIdName< VId, Frame>( key, id), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
+
+		Frame::Frame( const std::string& key, bool registration): MeshComponentIdName< VId, Frame>( key,registration), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
 			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {};
-		Frame::Frame( const std::string& key, const std::string& idstr): MeshComponentIdName< VId, Frame>( key, idstr), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
+
+		Frame::Frame( const std::string& key, const unsigned int& id, bool registration): MeshComponentIdName< VId, Frame>( key, id,registration), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
 			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {};
-		Frame::Frame( const std::string& key, const unsigned int& id, const std::string& idstr): MeshComponentIdName< VId, Frame>( key, id, idstr), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false), 
+
+		Frame::Frame( const std::string& key, const std::string& idstr, bool registration): MeshComponentIdName< VId, Frame>( key, idstr,registration), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
 			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {};
-		Frame::Frame( const std::string& key, const IdVendor& idv): MeshComponentIdName< VId, Frame>( key, idv), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
+
+		Frame::Frame( const std::string& key, const unsigned int& id, const std::string& idstr, bool registration): MeshComponentIdName< VId, Frame>( key, id, idstr,registration), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
+			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {};
+
+		Frame::Frame( const std::string& key, const IdVendor& idv, bool registration): MeshComponentIdName< VId, Frame>( key, idv,registration), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
 			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {};
 
 

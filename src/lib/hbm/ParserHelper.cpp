@@ -189,37 +189,29 @@ namespace piper {
 				}
 
 
-				else if (p->curobjtype == "Joint") {					
-					if (p->methodcontext.method_name == "setId") {
-						p->curobjidpiper = apply_setId<FEJoint>(p->methodcontext, p->localvar, p->femodel, p->curkw);
-					}
-					if (p->methodcontext.method_name == "setType") {
-						applyMethod< apply_setType<FEJoint>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-					}
-					else if (p->methodcontext.method_name == "setCenter") {
-						set<string> kwsource = p->meshcomp[MESHCOMP::componentNode];
-						applyMethod< apply_setCenter<FEJoint>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
-					}
-					else if (p->methodcontext.method_name == "setAxis") {
-						set<string> kwsource = p->meshcomp[MESHCOMP::componentNode];
-						applyMethod< apply_setAxis<FEJoint>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
-					}
-					else if (p->methodcontext.method_name == "setDof") {
-						set<string> kwsource = p->meshcomp[MESHCOMP::componentNode];
-						applyMethod< apply_setDof<FEJoint>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
-					}
-				}
-
-
-				//else if (p->curobjtype == "JointSpherical") {					
+				//else if (p->curobjtype == "Joint") {					
 				//	if (p->methodcontext.method_name == "setId") {
 				//		p->curobjidpiper = apply_setId<FEJoint>(p->methodcontext, p->localvar, p->femodel, p->curkw);
+				//	}
+				//	if (p->methodcontext.method_name == "setType") {
+				//		applyMethod< apply_setType<FEJoint>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
 				//	}
 				//	else if (p->methodcontext.method_name == "setCenter") {
 				//		set<string> kwsource = p->meshcomp[MESHCOMP::componentNode];
 				//		applyMethod< apply_setCenter<FEJoint>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
 				//	}
-				//}					
+				//	else if (p->methodcontext.method_name == "setAxis") {
+				//		set<string> kwsource = p->meshcomp[MESHCOMP::componentNode];
+				//		applyMethod< apply_setAxis<FEJoint>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
+				//	}
+				//	else if (p->methodcontext.method_name == "setDof") {
+				//		set<string> kwsource = p->meshcomp[MESHCOMP::componentNode];
+				//		applyMethod< apply_setDof<FEJoint>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
+				//	}
+				//}
+
+
+
 					
 
 

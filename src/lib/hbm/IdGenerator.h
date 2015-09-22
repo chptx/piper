@@ -44,7 +44,7 @@ namespace piper {
 			}
 			int m_id() const {return id;};
 			std::string m_idstr() const {return idstr;};
-			std::string IdVendorstring() const;
+			std::string infoId() const;
 
 		protected:
 			std::string idstr;
@@ -82,7 +82,7 @@ namespace piper {
 			std::string m_k() const {return k;};
 			const IdVendor& m_id() const {return id;};
 
-			std::string IdFormatstring() const;
+			std::string infoId() const;
 
 		protected:
 			std::string k;
@@ -102,12 +102,9 @@ namespace piper {
 		class HBM_EXPORT IdGenerator {
 			static std::map<IdFormat, unsigned int, IdFormatCompare> m_map_idf_id;
 			static std::map<unsigned int, IdFormat> m_map_id_idf;
-			static unsigned cs_count_;
 		public:
-			static Id count();
 			static size_t getMapSize();
 			static bool checkMapSize();
-			static IdFormat getIdFormat(const unsigned int& id) {return m_map_id_idf[id];}
 			static Id getIdfromIdFormat( const IdFormat& idf) {
 				if ( !isRegisteredIdFormat( idf)) {
 					++cs_count_;
@@ -120,6 +117,9 @@ namespace piper {
 			}
 			static Id getIdfromIdFormat( const std::string& key, const std::string& name) {
 				return getIdfromIdFormat( IdFormat( key, name)); 
+			}
+			static Id getIdfromIdFormat( const std::string& key, const unsigned int& idv, const std::string& idstr) {
+				return getIdfromIdFormat( IdFormat( key, idv, idstr)); 
 			}
 			static Id getIdfromIdFormat( const std::string& key, const IdVendor& idv) {
 				return getIdfromIdFormat( IdFormat( key, idv)); 
@@ -142,18 +142,28 @@ namespace piper {
 				return m_map_id_idf.find(id)!=m_map_id_idf.end();
 			}
 
-			static void unregisteredId( const std::vector<Id>& vid);
-			static void unregisteredId( const Id& vid);
 
 			static void serializeIdXml(tinyxml2::XMLElement* element);
 			static void serializeIdXml(tinyxml2::XMLElement* element, VId const& vid);
 			static void parseIdXml(tinyxml2::XMLElement* element);
 
+			static std::string infoIds();
+
+
 		protected:
+			static std::string infoId( Id const& id) ;
+			static Id count();
+			static void unregisteredId( const std::vector<Id>& vid);
+			static void unregisteredId( const Id& vid);
+
 			static void registerIdf( const IdFormat& idf, const Id& id) {
+				if (idf.m_k() == "NodeCreateforFrame")
+					int tutu=1;
 				m_map_idf_id[idf] = id;
 				m_map_id_idf[m_map_idf_id[idf]] = idf;
 			}
+			static unsigned cs_count_;
+
 		};
 
 	}

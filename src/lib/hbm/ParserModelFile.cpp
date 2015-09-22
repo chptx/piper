@@ -209,51 +209,6 @@ namespace piper {
 				return m_context.incfiles;
 			}
 
-			//void ParserModelFile::cleanParameter(  FEModel* femodel) {
-			//	//
-			//	std::map<std::string, VId> parameterRequired;
-			//	for(ParserContext::parameterContextCont::const_iterator it=m_context.parametercontext.begin(); it!=m_context.parametercontext.end(); ++it) {
-			//		string paramname = it->first;
-			//		std::transform(paramname.begin(), paramname.end(), paramname.begin(), ::tolower);
-			//		vector<IdFormat> vidf=it->second;
-			//		VId vid;
-			//		for (vector<IdFormat>::const_iterator itt=vidf.begin(); itt!=vidf.end(); ++itt) {
-			//			if (FEModelParameter::isRegisteredIdFormat( *itt))
-			//				vid.push_back( FEModelParameter::getIdfromIdFormat( *itt));
-			//		}
-			//		parameterRequired[paramname] = vid;
-			//	}
-			//	//
-			//	VId paramid=femodel->getParameters().listId();
-			//	VId idtodelete;
-			//	for (VId::const_iterator it=paramid.begin(); it!=paramid.end(); ++it) {
-			//		FEModelParameter* paramcur= femodel->get<FEModelParameter>( *it);
-			//		Id curid=*it;
-			//		set<string> paramnames = paramcur->getListParameterNames();
-			//		for (set<string>::const_iterator itt=paramnames.begin(); itt!=paramnames.end(); ++itt) {
-			//			string curname=*itt;
-			//			// check if this param is required for this id
-			//			if (parameterRequired.find( curname) == parameterRequired.end())
-			//				paramcur->deleteParam( curname);
-			//			else {
-			//				if ((parameterRequired[curname].size() != 0) && 
-			//					( std::find(parameterRequired[curname].begin(), parameterRequired[curname].end(), curid) ==  parameterRequired[curname].end())) {
-			//						paramcur->deleteParam( curname);
-			//				}
-			//			}
-			//		}
-			//		if (paramcur->size() == 0)
-			//			idtodelete.push_back( curid);
-			//	}
-			//	if (idtodelete.size() > 0) {
-			//		for (VId::const_iterator it = idtodelete.begin(); it!=idtodelete.end(); ++it) {
-			//			femodel->getParameters().delEntity( *it);
-			//			FEModelParameter::unregisteredId( *it);
-			//		}
-			//	}
-			//}
-
-
 		}
 	}
 }

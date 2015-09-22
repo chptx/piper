@@ -10,9 +10,9 @@ using namespace std;
 namespace piper { 
 	namespace hbm {
 
-
-		void Element3D::add(FEModel* mesh) {
-			mesh->set( this);
+		void Element3D::setElemDef(const ElemDef& elemdef) {
+			m_type = Element3D::getTypeFromN( elemdef.size());
+			Element<Element3D>::setElemDef( elemdef);
 		}
 
 
@@ -159,8 +159,9 @@ namespace piper {
 			}
 		}
 
-		void Element2D::add(FEModel* mesh) {
-			mesh->set( this);
+		void Element2D::setElemDef(const ElemDef& elemdef) {
+			m_type = Element2D::getTypeFromN( elemdef.size());
+			Element<Element2D>::setElemDef( elemdef);
 		}
 
 		ElementType Element2D::getTypeFromN( const int& n){
@@ -233,8 +234,9 @@ namespace piper {
 		}
 
 
-		void Element1D::add(FEModel* mesh) {
-			mesh->set( this);
+		void Element1D::setElemDef(const ElemDef& elemdef) {
+			m_type = Element1D::getTypeFromN( elemdef.size());
+			Element<Element1D>::setElemDef( elemdef);
 		}
 
 		ElementType Element1D::getTypeFromN( const int& n){

@@ -38,7 +38,6 @@ set(HEADER_FILES
 	ParserModelFile.h
 	ParserFormatRule.h
 	Frame.h
-	FEJoint.h
 	IdGenerator.h
 	IdGenerator.inl
     types.h
@@ -70,7 +69,6 @@ set(SOURCE_FILES
 	ParserModelFile.cpp
 	ParserFormatRule.cpp
 	Frame.cpp
-	FEJoint.cpp
 	FEModelParameter.cpp
 	IdGenerator.cpp
 	EntityJoint.cpp

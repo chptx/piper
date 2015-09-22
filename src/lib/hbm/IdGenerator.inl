@@ -197,6 +197,32 @@ namespace piper {
 
 
 		template <typename T>
+		std::string IdGenerator<T>::infoIds() {
+			std::string str;
+			std::map<unsigned int, IdFormat>::const_iterator it;
+			for(it=m_map_id_idf.begin(); it!=m_map_id_idf.end(); ++it) {
+				std::string strcur = IdGenerator<T>::infoId( it->first);
+				strcur += "\n";
+				str += strcur;
+			}
+			return str;
+		}
+
+
+		template <typename T>
+		std::string IdGenerator<T>::infoId( Id const& id) {
+			std::string str;
+			if (isValidId( id)) {
+				std::ostringstream oss;
+				oss << id << " - ";
+				str = oss.str();
+				str +=	m_map_id_idf[id].infoId();
+			}
+			return str;
+		}
+
+
+		template <typename T>
 		void IdGenerator<T>::parseIdXml(tinyxml2::XMLElement* element) {
 			VId vidpiper, vidvendor;
 			std::vector<std::string> vkey, vidstrvendor;

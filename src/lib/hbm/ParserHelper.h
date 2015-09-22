@@ -304,15 +304,15 @@ namespace piper {
 				static void Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
 
-			template<typename T>
-			struct  apply_setCenter {
-				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
-			};
+			//template<typename T>
+			//struct  apply_setCenter {
+			//	static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			//};
 
-			template<typename T>
-			struct  apply_setAxis {
-				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
-			};
+			//template<typename T>
+			//struct  apply_setAxis {
+			//	static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			//};
 
 
 			template<typename T>
@@ -320,10 +320,10 @@ namespace piper {
 				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
-			template<typename T>
-			struct  apply_setDof {
-				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
-			};
+			//template<typename T>
+			//struct  apply_setDof {
+			//	static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			//};
 
 			template<typename T>
 			struct  apply_setValue {

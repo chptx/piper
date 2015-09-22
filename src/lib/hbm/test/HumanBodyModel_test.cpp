@@ -143,7 +143,6 @@ TEST(HumanBodyModel_test, new_write_read)
 	unsigned int SizecontentGroupE3d = hbm.fem().get<GroupElements3D>( GroupElements3D::getIdfromIdFormat( IdFormat("*SET_SOLID_TITLE",1)))->size();
 	unsigned int nbGroupGroup = hbm.fem().getNbGroupGroups();
 	unsigned int SizecontentGroupG = hbm.fem().get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size();
-	unsigned int SizeFEJoint = hbm.fem().getNbJoints();
 	unsigned int SizeFrame = hbm.fem().getNbFrames();
 
 	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
@@ -175,7 +174,6 @@ TEST(HumanBodyModel_test, new_write_read)
 	EXPECT_EQ(SizecontentGroupE3d, hbm2.fem().get<GroupElements3D>( GroupElements3D::getIdfromIdFormat( IdFormat("*SET_SOLID_TITLE",1)))->size());
 	EXPECT_EQ(nbGroupGroup, hbm2.fem().getNbGroupGroups());
 	EXPECT_EQ(SizecontentGroupG, hbm2.fem().get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size());
-	EXPECT_EQ(SizeFEJoint, hbm2.fem().getNbJoints());
 	EXPECT_EQ(SizeFrame, hbm2.fem().getNbFrames());
 }
 
@@ -227,7 +225,6 @@ TEST(HumanBodyModel_test, updated_model)
 	unsigned int SizecontentGroupE3d = hbm.fem().get<GroupElements3D>( GroupElements3D::getIdfromIdFormat( IdFormat("*SET_SOLID_TITLE",1)))->size();
 	unsigned int nbGroupGroup = hbm.fem().getNbGroupGroups();
 	unsigned int SizecontentGroupG = hbm.fem().get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size();
-	unsigned int SizeFEJoint = hbm.fem().getNbJoints();
 	unsigned int SizeFrame = hbm.fem().getNbFrames();
 
 	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
@@ -259,6 +256,5 @@ TEST(HumanBodyModel_test, updated_model)
 	EXPECT_EQ(SizecontentGroupE3d, hbm2.fem().get<GroupElements3D>( GroupElements3D::getIdfromIdFormat( IdFormat("*SET_SOLID_TITLE",1)))->size());
 	EXPECT_EQ(nbGroupGroup, hbm2.fem().getNbGroupGroups());
 	EXPECT_EQ(SizecontentGroupG, hbm2.fem().get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size());
-	EXPECT_EQ(SizeFEJoint, hbm2.fem().getNbJoints());
 	EXPECT_EQ(SizeFrame, hbm2.fem().getNbFrames());
 }

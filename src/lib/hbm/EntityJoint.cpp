@@ -23,10 +23,6 @@ namespace piper {
 			return m_name;
 		}
 
-		//void EntityJoint::setFEJointId( const Id& id) {
-		//	m_hasFEjoint=true;
-		//	m_idjoint=id;
-		//}
 
 		void EntityJoint::setDof( const std::array<bool,6> dof) {
 			m_dof=dof;
