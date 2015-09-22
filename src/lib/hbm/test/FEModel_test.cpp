@@ -101,8 +101,6 @@ protected:
 		//	delete p;
 		//}
 
-		std::string str=Node::infoIds();
-		std::cout << "Node : " << std::endl << str << std::endl;
 		p = new parser::ParserModelFile( rulefile, modeldescrfile);
 		femodel.parse( p, modelfile, true);
 		// expected values
@@ -128,8 +126,6 @@ protected:
 
 
 	void checkNode() {
-		std::string str=Node::infoIds();
-		std::cout << "Node : " << std::endl << str << std::endl;
 		EXPECT_EQ(nbnode, femodel.getNbNode());
 		EXPECT_EQ(0, femodel.getNodes().listId()[0]);
 		EXPECT_TRUE( Node::checkMapSize());

@@ -311,13 +311,9 @@ namespace piper {
 				else if (type == "coord") {
 					std::vector<double> coord = vb[0]->get<double>( );  //get coord  that  defines origin
 					//add node for origin
-					std::string str=Node::infoIds();
-					std::cout << "Node : " << std::endl << str << std::endl;
 					std::ostringstream oss;
 					oss << "NodeCreateforOrg_frame_" << id;
 					Node* ndorg=new Node(oss.str() );
-					str=Node::infoIds();
-					std::cout << "Node : " << std::endl << str << std::endl;
 					ndorg->setCoord( coord[0],coord[1],coord[2]);
 					femodel->set( ndorg);
 					femodel->get<T>( id)->setOrigin( ndorg->getId());
