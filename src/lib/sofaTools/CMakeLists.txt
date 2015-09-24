@@ -27,13 +27,15 @@ set(SWIG_FILES
     sofaTools.i
 )
 
+find_package(SofaSimulation REQUIRED)
+
 # RPATH for unix, used at install time to set rpath of executable
 if(UNIX)
     set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN")
 endif(UNIX)
 
 add_library(sofaTools SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
-target_link_libraries(sofaTools ${SOFA_LIBRARIES} hbm pipercommon)
+target_link_libraries(sofaTools SofaSimulationCommon hbm pipercommon)
 
 if(${SOFA_USE_EXTERNAL})
     add_dependencies(sofaTools sofa-update)

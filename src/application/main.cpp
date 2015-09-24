@@ -10,7 +10,7 @@
 
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/PluginManager.h>
-#include <sofa/include/applications/plugins/SofaPython/PythonEnvironment.h>
+#include <SofaPython/PythonEnvironment.h>
 #include <sofa/gui/BaseGUI.h>
 //#include <SofaQtQuickGUI/Tools.h>
 
