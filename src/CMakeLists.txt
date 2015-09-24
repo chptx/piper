@@ -35,7 +35,7 @@ if (OPENMP_FOUND)
 endif()
 
 # sofa
-include(cmake/sofa.cmake)
+#include(cmake/sofa.cmake)
 
 # RPATH for unix, used at install time to set rpath of executable
 if(UNIX)
