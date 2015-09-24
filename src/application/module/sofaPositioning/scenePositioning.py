@@ -29,7 +29,6 @@ landmarks = dict() # landmarkName -> position as a numpy vector (1D array)
 controllableFrames = dict() # frameName -> Compliant.Frame.Frame or Compliant.StructuralAPI.RigidBody
 
 def createScene(rootNode):
-    piper.common.logInfo("Positioning")
 
     jointControllers.clear()
     frameControllers.clear()
@@ -144,6 +143,9 @@ def createScene(rootNode):
     controllableFrames["W_Origin"].setFixed()
 
     return rootNode
+
+#def bwdInitGraph(node):
+#    piper.common.logDone("")
 
 class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
 

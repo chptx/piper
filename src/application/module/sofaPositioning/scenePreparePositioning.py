@@ -20,7 +20,7 @@ SofaPython.mass.RigidMassInfo.setFromMesh = SofaPiper.tools.RigidMassInfo_setFro
 
 
 def createSceneAndController(rootNode):
-    piper.common.logInfo("Prepare positioning")
+    piper.common.logStart("Loading physics based positioning...")
     
     # hbmModel = piper.common.Context.instance().model()
     # print "entities:", hbmModel.metadata().entities().keys()
