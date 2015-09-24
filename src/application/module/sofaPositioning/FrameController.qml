@@ -11,6 +11,9 @@ CollapsibleGroupBox {
 
     title: "Frame controller"
 
+    property var dofLabel: ["x","y","z","rx","ry","rz"];
+    property var dofLabelColor: ["red","green","blue","red","green","blue"];
+
     function frameControllerDofId(controllerName,i) {
         var id = "frame_"+controllerName+String(i)+"Input";
         id = id.replace('-','_'); //a qml id cannot contain a '-';
@@ -18,8 +21,6 @@ CollapsibleGroupBox {
     }
 
     function frameControllerWidget(controllerName, mask, currentPosition) {
-        var dofLabel = ["x","y","z","rx","ry","rz"];
-        var dofLabelColor = ["red","green","blue","red","green","blue"];
         var widget = "";
         widget+='import QtQuick 2.0\n';
         widget+='import QtQuick.Controls 1.2\n';
@@ -88,6 +89,7 @@ CollapsibleGroupBox {
             if (sofaScene.status === Scene.Ready && !sofaPositioning.scenePreparation) {
                 frameListModel.clear();
                 var frameNames = sofaScene.pythonInteractor.call("frameControllerInteractor", "getFrameNames");
+                console.log("FrameController "+frameNames);
                 for (var i=0; i < frameNames.length; i++) {
                     frameListModel.append({text: frameNames[i]});
                 }
@@ -128,19 +130,19 @@ CollapsibleGroupBox {
                     onClicked: {
                         var frame1Name = frame1Combo.currentText;
                         var frame2Name = frame2Combo.currentText;
-                        var controllerName = frame1Name+"_to_"+frame2Name;
+                        var controllerName = frame1Name+"_to_"+frame2Name
                         var mask = [];
                         mask = mask.concat([dofXCheckBox.checked?1:0]);
                         mask = mask.concat([dofYCheckBox.checked?1:0]);
                         mask = mask.concat([dofZCheckBox.checked?1:0]);
-//                        mask = mask.concat([dofRxCheckBox.checked?1:0]);
-//                        mask = mask.concat([dofRyCheckBox.checked?1:0]);
-//                        mask = mask.concat([dofRzCheckBox.checked?1:0]);
-                        mask = mask.concat([0,0,0]);
-//                        if (dofTranslationCheckBox.checked)
-//                            mask = [1,1,1,0,0,0];
-//                        else
-//                            mask = [0,0,0,1,1,1];
+                        mask = mask.concat([dofRxCheckBox.checked?1:0]);
+                        mask = mask.concat([dofRyCheckBox.checked?1:0]);
+                        mask = mask.concat([dofRzCheckBox.checked?1:0]);
+//                        mask = mask.concat([0,0,0]);
+
+                        for (var k=0; k< mask.length; ++k) {
+                            controllerName += mask[k]===1?"_"+dofLabel[k]:"";
+                        }
 
                         sofaScene.pythonInteractor.call("frameControllerInteractor", "addController", controllerName, frame1Name, frame2Name, mask);
                         var currentPosition = sofaScene.pythonInteractor.call("frameControllerInteractor", "getCurrentPosition", controllerName)
@@ -160,7 +162,8 @@ CollapsibleGroupBox {
                         if (frameListModel.count>0
                                 && frame1Combo.currentIndex>=0 && frame2Combo.currentIndex>=0
                                 && frame1Combo.currentIndex!==frame2Combo.currentIndex
-                                && (dofXCheckBox.checked || dofYCheckBox.checked || dofZCheckBox.checked) )
+                                && (dofXCheckBox.checked || dofYCheckBox.checked || dofZCheckBox.checked
+                                  ||dofRxCheckBox.checked || dofRyCheckBox.checked || dofRzCheckBox.checked ) )
                             enabled=true;
                         else
                             enabled=false;
@@ -181,6 +184,21 @@ CollapsibleGroupBox {
                 CheckBox {
                     id: dofZCheckBox
                     text: "z"
+                    onCheckedChanged: addControllerButton.updateEnabled()
+                }
+                CheckBox {
+                    id: dofRxCheckBox
+                    text: "rx"
+                    onCheckedChanged: addControllerButton.updateEnabled()
+                }
+                CheckBox {
+                    id: dofRyCheckBox
+                    text: "ry"
+                    onCheckedChanged: addControllerButton.updateEnabled()
+                }
+                CheckBox {
+                    id: dofRzCheckBox
+                    text: "rz"
                     onCheckedChanged: addControllerButton.updateEnabled()
                 }
             }
