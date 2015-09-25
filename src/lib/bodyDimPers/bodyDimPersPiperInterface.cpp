@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <sstream>
 #include <memory>
+#include "mathtools.h"
 
 
 #ifdef _OPENMP
@@ -262,7 +263,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             auto coords = _bodyGraph._ctrlPtSrcCoordsVecPtr;
             auto destCoords = _bodyGraph._ctrlPtTargetCoordsVecPtr;
             std::map<std::string,unsigned int>& landmark = _bodyGraph.m_landmarkNameIds;
-            MatrixXd transform = MatrixXd::Identity(4,4);
+            
 
             //------------------seated height--------------------
             //pour être plus fidele à la définition, il faudrait prendre la plan de sitting surface (a definir par landmark) + la longueur projetee sur la normale de ce plan entre le plan et "top of the head"("vertical distance")
@@ -270,14 +271,27 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             //computing initial distance = distance from the source control point
             // TODOThomas : Absolument calculer la transformation dans le repere local lie au bassin et plus dans le repere global sur xyz ? voir si c'est pertinent quand on scale toutes les dimensions..
             // EN FAIT NON => (c'est juste necessaire si on calcule la projection de la longueur sur le vecteur normal au plan hz (sittingplane) mais pas necessaire ici puisqu'on calcule la distance entre 2 pt et qu'on resize toutes les dim
-            double initDistance = (coords->at(landmark.at("HEAD_TOP")) - coords->at(landmark.at("SITTING_SURFACE_ORIGIN"))).norm();
-            double scale_factor =  _lastTargetDimensionResult->at("SEATED_HEIGHT") / initDistance;
-            //_bodyGraph.getNode(_metadata.TRUNK->first)->setFrame()
+
+            //------------------seated height-------------------
+            MatrixXd transform = MatrixXd::Identity(4,4);
+            double length = (coords->at(landmark.at("HEAD_TOP")) - coords->at(landmark.at("SITTING_SURFACE_ORIGIN"))).norm();
+            double scale_factor =  _lastTargetDimensionResult->at("SEATED_HEIGHT") / length;
+            //_bodyGraph.getNode(_metadata.TRUNK->first)->setFrame();
             transform.diagonal().topRows(3)<<scale_factor,scale_factor,scale_factor;
             _bodyGraph.getNode(_metadata.TRUNK->first)->setTransform(transform);
-
 			//------------------seated height--------------------
 
+            //---------------biceps circumference----------------
+            VectorXd planeNormal = VectorXd::Zero(3);
+            MatrixXd points(5,3);
+            points<<coords->at(landmark.at("RIGHT_BICEPS_CIRCUMFERENCE1")),coords->at(landmark.at("RIGHT_BICEPS_CIRCUMFERENCE2")),
+                coords->at(landmark.at("RIGHT_BICEPS_CIRCUMFERENCE3")),coords->at(landmark.at("RIGHT_BICEPS_LANDMARK")),coords->at(landmark.at("RIGHT_BICEPS_CENTER"));
+
+            double D;
+            double R;
+            leastSquarePlane(points,planeNormal,D,R,points);
+            //leastSquarePlane();
+            //---------------biceps circumference----------------
 
 
 			/*MatrixXd pts;

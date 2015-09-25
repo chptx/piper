@@ -1,12 +1,14 @@
 SET(HEADER_FILES BodyDimensionPersonalizing.h 
                  BodyDimensionDataBase.h
                  bodyDimPersPiperInterface.h
-		 tempHardCodedMetadata.h)
+		 tempHardCodedMetadata.h
+		 mathtools.h)
 
 SET(SOURCE_FILES BodyDimensionPersonalizing.cpp
                  BodyDimensionDataBase.cpp
                  bodyDimPersPiperInterface.cpp
-		 tempHardCodedMetadata.cpp)
+		 tempHardCodedMetadata.cpp
+		 mathtools.cpp)
 
 IF(MSVC)
     ADD_DEFINITIONS(/arch:SSE2)
