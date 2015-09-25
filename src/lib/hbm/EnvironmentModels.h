@@ -22,7 +22,7 @@ namespace piper {
 namespace hbm {
 
 class HBM_EXPORT EnvironmentModels {
-	typedef std::map<std::string, EnvironmentModel> MapEnvironmentModel;
+	typedef std::map<std::string, EnvironmentModel*> MapEnvironmentModel;
 public:
 
 	EnvironmentModels() {};
@@ -32,7 +32,7 @@ public:
 	bool isExistingName( std::string const& name) const;
 	int getNumberenvironment() const {return m_models.size()-1;};
 	std::vector<std::string> getListNames() const;
-	void addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, std::string const& modelrulesFile);
+	bool addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, std::string const& modelrulesFile);
 
 	EnvironmentModel const& getEnvironmentModel( std::string const& name) const;
 

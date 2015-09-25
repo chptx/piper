@@ -5,17 +5,31 @@ namespace piper {
 	namespace hbm {
 
 		template <typename T>
-		unsigned int IdGenerator<T>::cs_count_ =-1;
+		int IdGenerator<T>::lastId =-1;
 		template <typename T>
-		std::map<IdFormat, unsigned int, IdFormatCompare > IdGenerator<T>::m_map_idf_id;
+		unsigned int IdGenerator<T>::counter =0;
+
 		template <typename T>
-		std::map<unsigned int, IdFormat> IdGenerator<T>::m_map_id_idf;
+		std::map<IdFormat, int, IdFormatCompare > IdGenerator<T>::m_map_idf_id;
+		template <typename T>
+		std::map<int, IdFormat> IdGenerator<T>::m_map_id_idf;
+
+
+		template <typename T>
+		IdGenerator<T>::IdGenerator( ) {
+			++counter;
+		}
+
+		template <typename T>
+		IdGenerator<T>::~IdGenerator( ) {
+
+		}
 
 		template <typename T>
 		VId IdGenerator<T>::getIdfromIdFormat( const std::string& key) {
 			std::vector<Id> vid;
 			//std::vector<string> vidstr;
-			std::map<IdFormat, unsigned int, IdFormatCompare>::const_iterator it;
+			std::map<IdFormat, int, IdFormatCompare>::const_iterator it;
 			for (it=m_map_idf_id.begin(); it!=m_map_idf_id.end(); ++it) {
 				if ((it->first).m_k() == key)
 					vid.push_back( it->second);
@@ -31,10 +45,10 @@ namespace piper {
 				m_map_id_idf.erase( *it);
 				m_map_idf_id.erase ( idf);
 			}
-			if (m_map_id_idf.size()>0)
-				cs_count_= m_map_id_idf.rbegin()->first;
-			else
-				cs_count_ = -1;
+			//if (m_map_id_idf.size()>0)
+			//	cs_count_= m_map_id_idf.rbegin()->first;
+			//else
+			//	cs_count_ = -1;
 
 		}
 
@@ -44,10 +58,6 @@ namespace piper {
 			vvid.push_back( vid);
 			IdGenerator<T>::unregisteredId( vvid);
 		}
-
-		template <typename T>
-		Id IdGenerator<T>::count() {return cs_count_++;};
-
 
 		template <typename T>
 		size_t IdGenerator<T>::getMapSize()  {
@@ -63,7 +73,7 @@ namespace piper {
 		void IdGenerator<T>::serializeIdXml(tinyxml2::XMLElement* element, VId const& vid) {
 			VId vidpiper, vidvendor;
 			std::vector<std::string> vkey, vidstrvendor;
-			std::map<unsigned int, IdFormat>::const_iterator it;
+			std::map<int, IdFormat>::const_iterator it;
 			int maxSize=100000;
 			int count=0;
 			for (it=m_map_id_idf.begin(); it!=m_map_id_idf.end(); ++it ) {
@@ -132,7 +142,7 @@ namespace piper {
 		void IdGenerator<T>::serializeIdXml(tinyxml2::XMLElement* element) {
 			VId vidpiper, vidvendor;
 			std::vector<std::string> vkey, vidstrvendor;
-			std::map<unsigned int, IdFormat>::const_iterator it;
+			std::map<int, IdFormat>::const_iterator it;
 			int maxSize=100000;
 			int count=0;
 			for (it=m_map_id_idf.begin(); it!=m_map_id_idf.end(); ++it ) {
@@ -199,7 +209,7 @@ namespace piper {
 		template <typename T>
 		std::string IdGenerator<T>::infoIds() {
 			std::string str;
-			std::map<unsigned int, IdFormat>::const_iterator it;
+			std::map<int, IdFormat>::const_iterator it;
 			for(it=m_map_id_idf.begin(); it!=m_map_id_idf.end(); ++it) {
 				std::string strcur = IdGenerator<T>::infoId( it->first);
 				strcur += "\n";
@@ -277,10 +287,10 @@ namespace piper {
 				++itvkey;
 			}
 			if (vidpiper.size() > 0) {
-				cs_count_ = vidpiper.back();
+				lastId = vidpiper.back();
 			}
 			else
-				cs_count_ = -1;
+				lastId = -1;
 
 
 

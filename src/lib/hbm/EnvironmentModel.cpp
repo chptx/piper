@@ -10,7 +10,7 @@ namespace piper {
 				parser::ParserModelFile* p = new parser::ParserModelFile( formatrulesFile, modelrulesFile);
 				m_file=file;
 				m_name = name;
-				m_envmodel.parse( p, file, false);
+				m_envmodel.parse( p, file, false, name);
 		}
 
 		void EnvironmentModel::clear() {

@@ -6,17 +6,15 @@ namespace piper {
 		template< typename Tdef, typename Tid>
 		MeshComponent<Tdef, Tid>::MeshComponent( bool registration): m_registration(registration) {
 			if (!registration) {
-				std::cout << " false registration!!!" << std::endl;
-				m_id=count();
-				MeshComponent( m_id);
+				m_id=IdGenerator<Tid>::getNextId();
 			}
 		}
 
 
 		template< typename Tdef, typename Tid>
 		MeshComponent<Tdef, Tid>::MeshComponent(const Id id): m_id(id), m_registration(false) {
-			if (IdGenerator<Tid>::cs_count_ < m_id)
-				cs_count_ = m_id;
+			if (IdGenerator<Tid>::lastId < m_id)
+				lastId = m_id;
 		}
 
 		template< typename Tdef, typename Tid>
@@ -65,7 +63,6 @@ namespace piper {
 
 		template< typename Tdef, typename Tid>
 		MeshComponent<Tdef, Tid>::MeshComponent(const MeshComponent& other): m_id(other.m_id), m_def(other.m_def), m_registration(false)  {
-			std::cout << "I am copying a component" << std::endl;		
 		}
 
 		template< typename Tdef, typename Tid>
@@ -80,6 +77,11 @@ namespace piper {
 		MeshComponent<Tdef, Tid>::~MeshComponent() {
 			if (m_registration)
 				IdGenerator<Tid>::unregisteredId( m_id);
+			if ((IdGenerator<Tid>::counter-1)==m_id) 
+				--IdGenerator<Tid>::lastId;
+			--IdGenerator<Tid>::counter;
+			if (IdGenerator<Tid>::counter==0)
+				IdGenerator<Tid>::lastId=-1;
 		}
 
 		template< typename Tdef, typename Tid>
