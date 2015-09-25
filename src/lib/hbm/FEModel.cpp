@@ -22,7 +22,7 @@ namespace piper {
 
 
 		FEModel::~FEModel() {
-			//clear();
+			int a = 1;
 		}
 
 		vector< Id> FEModel::getListNid() const {
@@ -125,8 +125,8 @@ namespace piper {
             delete p;
 		}
 
-		void FEModel::parse(parser::ParserModelFile* p, const std::string filename, bool whole) {
-			p->doParsing( this, filename, whole);
+		void FEModel::parse(parser::ParserModelFile* p, const std::string filename, bool whole, std::string const& name) {
+			p->doParsing( this, filename, whole, name);
 			cleanEmptyGroups();
 		}
 

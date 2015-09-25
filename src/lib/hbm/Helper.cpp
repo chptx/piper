@@ -3,8 +3,11 @@
 #include <sstream>
 #include <sys/stat.h>
 #include <fstream>
+#include <string>
 
 using namespace std;
+
+
 
 
 // boost::filesystem doesn't have this functionnality !
@@ -48,7 +51,14 @@ boost::filesystem::path relativePath( const boost::filesystem::path &path, const
 namespace piper { 
 	namespace hbm {
 
-		FileParts fileparts(const string& directory, const string& filename)
+		string space2underscore(string const& text)
+		{
+			string textreturn( text);
+			replace(textreturn.begin(), textreturn.end(), ' ', '_');
+			return textreturn;
+		}
+
+FileParts fileparts(const string& directory, const string& filename)
 		{
 
 			const string os_pathsep("/");

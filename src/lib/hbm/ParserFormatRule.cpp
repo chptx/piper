@@ -82,12 +82,12 @@ namespace piper {
 
 			bool meshComponent::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
 				element=element->FirstChildElement();
-				set<string>  setkw;
+				ParserContext::keywordcont  setkw;
 				while(element!=nullptr) {
 					string cur=element->Name();
 					if (cur!="elementOrdering") {
 						parseNames(setkw, element);
-						p->meshcomp[p->getMeshCompfromString(element->Name())] = setkw;
+						p->setKeywords( element->Name(), setkw);
 						setkw.clear();
 					}
 					else {
@@ -125,7 +125,7 @@ namespace piper {
 
 			void rule::eval( ParserContext* p) {
 				p->contextReset();
-				p->vsourceId.insert( p->curkw);
+				p->vsourceId.insert( p->getCurKw());
 				Term::eval( p);
 			}
 

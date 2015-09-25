@@ -18,9 +18,9 @@ namespace piper {
 				m_modeldescription = ParserModelDescription( modelrulesFile, m_context);
 			}
 
-			void ParserModelFile::doParsing( FEModel* femodel, string const& modelfile, bool whole) {
+			void ParserModelFile::doParsing( FEModel* femodel, string const& modelfile, bool whole, std::string trame) {
 				m_context.femodel = femodel;
-				m_context.setParsgingMode_Mesh();
+				m_context.setParsgingMode_Mesh( trame);
 				stack<string> incfile;
 				vector<string> incfilecur;
 				//this->parse( filename);
@@ -129,7 +129,7 @@ namespace piper {
 
 				while (m_context.getnextkeyword()) {
 					//cout << modelFilePath.filename() <<  m_context.curkw <<endl;
-					m_context.keywordrules[m_context.curkw]->eval( &m_context);
+					m_context.keywordrules[m_context.getParsedKw()]->eval( &m_context);
 				}
 
 				if (m_context.incfiles.size()>0) {
@@ -186,7 +186,7 @@ namespace piper {
 				while (m_context.copykeyword( )) {
 					m_context.updatecontext.reset();
 					m_context.updatecontext.inkw = true;
-					m_context.keywordrules[m_context.curkw]->eval( &m_context);
+					m_context.keywordrules[m_context.getCurKw()]->eval( &m_context);
 					copyline( *(m_context.outstream), m_context.updatecontext.updatelinekw);
 					m_context.updatecontext.reset();
 					m_context.updatecontext.inkw = false;

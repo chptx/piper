@@ -27,9 +27,9 @@ namespace piper {
     class IdVendor {
 		public:
 			IdVendor(): idstr("none"), id(-1) {};
-			IdVendor ( const unsigned int& id): idstr("none"), id(id) {}
+			IdVendor ( const int& id): idstr("none"), id(id) {}
 			IdVendor ( const std::string& idstr): idstr(idstr), id(-1) {}
-			IdVendor ( const unsigned int& id, const std::string& idstr): idstr(idstr), id(id) {}
+			IdVendor ( const int& id, const std::string& idstr): idstr(idstr), id(id) {}
 
             bool operator <(const IdVendor& other) const {
 				if (idstr.compare(other.idstr)==0)
@@ -63,9 +63,9 @@ namespace piper {
 		class HBM_EXPORT IdFormat {
 		public:
             IdFormat() {}
-			IdFormat (const std::string& k, const unsigned int& idv): k(k), id(IdVendor(idv))  {}
+			IdFormat (const std::string& k, const int& idv): k(k), id(IdVendor(idv))  {}
 			IdFormat (const std::string& k, const std::string& idstr): k(k), id(IdVendor(idstr))  {}
-			IdFormat (const std::string& k, const unsigned int& idv, const std::string& idstr):k(k), id(IdVendor(idv, idstr)) {}
+			IdFormat (const std::string& k, const int& idv, const std::string& idstr):k(k), id(IdVendor(idv, idstr)) {}
 			IdFormat (const std::string& k, const IdVendor& idv):k(k), id(idv) {}
 
             bool operator <(const IdFormat& other) const {
@@ -100,15 +100,18 @@ namespace piper {
 
 		template <typename T>
 		class HBM_EXPORT IdGenerator {
-			static std::map<IdFormat, unsigned int, IdFormatCompare> m_map_idf_id;
-			static std::map<unsigned int, IdFormat> m_map_id_idf;
+			static std::map<IdFormat, int, IdFormatCompare> m_map_idf_id;
+			static std::map<int, IdFormat> m_map_id_idf;
 		public:
+			IdGenerator();
+			~IdGenerator();
+
 			static size_t getMapSize();
 			static bool checkMapSize();
 			static Id getIdfromIdFormat( const IdFormat& idf) {
 				if ( !isRegisteredIdFormat( idf)) {
-					++cs_count_;
-					registerIdf( idf, cs_count_);
+					++lastId;
+					registerIdf( idf, lastId);
 				}
 				return m_map_idf_id[idf];
 			}
@@ -149,21 +152,21 @@ namespace piper {
 
 			static std::string infoIds();
 
+			static unsigned int getcount() {return counter;};
+			static int getlastId() {return lastId;};
+			static Id getNextId() {return ++lastId;};
 
 		protected:
 			static std::string infoId( Id const& id) ;
-			static Id count();
 			static void unregisteredId( const std::vector<Id>& vid);
 			static void unregisteredId( const Id& vid);
 
 			static void registerIdf( const IdFormat& idf, const Id& id) {
-				if (idf.m_k() == "NodeCreateforFrame")
-					int tutu=1;
 				m_map_idf_id[idf] = id;
 				m_map_id_idf[m_map_idf_id[idf]] = idf;
 			}
-			static unsigned cs_count_;
-
+			static int lastId;
+			static unsigned int counter;
 		};
 
 	}

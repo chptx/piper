@@ -1,10 +1,11 @@
 #include "EnvironmentModels.h"
 
 #include "ParserModelFile.h"
+#include "Helper.h"
 
-#define BOOST_FILESYSTEM_NO_DEPRECATED
-#include <boost/filesystem.hpp>
-#include <boost/algorithm/string.hpp>
+//#define BOOST_FILESYSTEM_NO_DEPRECATED
+//#include <boost/filesystem.hpp>
+//#include <boost/algorithm/string.hpp>
 
 namespace piper { 
 	namespace hbm {
@@ -12,7 +13,7 @@ namespace piper {
 
 		void EnvironmentModels::clear() {
 			for (MapEnvironmentModel::iterator it=m_models.begin(); it!=m_models.end(); ++it) {
-				it->second.clear();
+				it->second->clear();
 			}
 			m_models.clear();
 		}
@@ -20,7 +21,7 @@ namespace piper {
 		void EnvironmentModels::deleteEnvirnomentModel( std::string const& name) {
 			if (isExistingName( name)) {
 				MapEnvironmentModel::iterator it=m_models.find( name);
-				it->second.clear();
+				it->second->clear();
 				m_models.erase( it);
 			}
 		}
@@ -33,15 +34,19 @@ namespace piper {
 
 		}
 
-		void EnvironmentModels::addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, std::string const& modelrulesFile) {
-			EnvironmentModel env( name, file, formatrulesFile, modelrulesFile);
-			if (!isExistingName( name))
-				m_models[name] = env;
+		bool EnvironmentModels::addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, std::string const& modelrulesFile) {
+			std::string nameok = space2underscore( name);
+			EnvironmentModel* env=new EnvironmentModel( nameok, file, formatrulesFile, modelrulesFile);
+			if (!isExistingName( nameok)) {
+				m_models[nameok] = env;
+				return true;
+			}
+			else return false;
 		}
 
 		EnvironmentModel const& EnvironmentModels::getEnvironmentModel( std::string const& name) const {
 			if (isExistingName( name))
-				return m_models.at(name);
+				return *(m_models.at(name));
 		}
 
 		std::vector<std::string> EnvironmentModels::getListNames() const {
@@ -87,7 +92,7 @@ namespace piper {
 
 			tinyxml2::XMLElement* element;
 
-			//GroupNode
+			//
 			element = model.FirstChildElement("piper")->FirstChildElement("EnvironmentModel");
 			while(element!=nullptr) {
 				std::string source = element->GetText();

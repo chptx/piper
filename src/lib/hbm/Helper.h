@@ -25,6 +25,8 @@ boost::filesystem::path relativePath( const boost::filesystem::path &path, const
 namespace piper {
 	namespace hbm {
 
+		std::string space2underscore(std::string const& text);
+
 		// **********************************************************
 		// FilePart utility
 		// **********************************************************
