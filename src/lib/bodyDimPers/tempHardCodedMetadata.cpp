@@ -32,7 +32,7 @@ namespace BodyDimPers {
                 m_landmarkNameIds.insert(std::make_pair("NECK_LANDMARK_MEDIASAGITAL_POSTERIOR",90));
                 m_landmarkNameIds.insert(std::make_pair("RIGHT_POSTERIOR_SCYE_LANDMARK",93));
                 m_landmarkNameIds.insert(std::make_pair("RIGHT_ANTERIOR_SCYE_LANDMARK",94));
-                m_landmarkNameIds.insert(std::make_pair("RIGHT_BICEPS_CIRCUMFERENCE1 ",95));
+                m_landmarkNameIds.insert(std::make_pair("RIGHT_BICEPS_CIRCUMFERENCE1",95));
                 m_landmarkNameIds.insert(std::make_pair("RIGHT_BICEPS_CIRCUMFERENCE2",96));
                 m_landmarkNameIds.insert(std::make_pair("RIGHT_BICEPS_CIRCUMFERENCE3",97));
                 m_landmarkNameIds.insert(std::make_pair("RIGHT_BICEPS_LANDMARK",98));
@@ -60,7 +60,7 @@ namespace BodyDimPers {
                 m_landmarkNameIds.insert(std::make_pair("LEFT_ELBOW_CIRCUMFERENCE2",120));
                 m_landmarkNameIds.insert(std::make_pair("LEFT_RADIALE_LANDMARK",121));
                 m_landmarkNameIds.insert(std::make_pair("LEFT_ELBOW_TIP",121));
-                m_landmarkNameIds.insert(std::make_pair("LEFT_ELBOW_CIRCUMFERENCE3 ",122));
+                m_landmarkNameIds.insert(std::make_pair("LEFT_ELBOW_CIRCUMFERENCE3",122));
                 m_landmarkNameIds.insert(std::make_pair("LEFT_FOREARM_CICRUMFERENCE1",123));
                 m_landmarkNameIds.insert(std::make_pair("LEFT_FOREARM_CIRCUMFERENCE2",124));
                 m_landmarkNameIds.insert(std::make_pair("LEFT_FOREARM_CIRCUMFERENCE3",125));

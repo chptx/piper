@@ -14,11 +14,12 @@ void leastSquarePlane(Ref<MatrixXd> pts, std::shared_ptr<VectorXd> ABC, double& 
 	*ptsP = pts - ((pts * (*ABC) ).rowwise()+(VectorXd::Ones((*ABC).cols())*D).transpose())*ABC->transpose();
 }
 
-unsigned int fittCircle(Ref<MatrixXd> pts, std::shared_ptr<VectorXd > center, double& radius, unsigned int maxIterations){
+unsigned int fittCircle(Ref<MatrixXd> pts, std::shared_ptr<VectorXd > center, double& radius,  unsigned int maxIterations, double epsilon)
+{
     // Compute the average of the data points.
     VectorXd average = pts.colwise().mean();
     *center=average;
-
+    double diffValue=0;
     unsigned int iteration;
     for (iteration = 0; iteration < maxIterations; ++iteration)
     {
@@ -28,24 +29,29 @@ unsigned int fittCircle(Ref<MatrixXd> pts, std::shared_ptr<VectorXd > center, do
         // Compute average L, dL/da, dL/db.
         double averageDiffToCenterNorm = (double)0;
 
-        MatrixXd ptDiffToCenter = pts.rowwise() - *center;
-        averageDiffToCenterNorm = (ptDiffToCenter.rowwise().norm()).sum()/pts.rows();
+        MatrixXd ptDiffToCenter = pts.rowwise() - center->transpose();
+        averageDiffToCenterNorm = (ptDiffToCenter.rowwise().norm()).mean();
 
         MatrixXd normalizedDiffToCenter = ptDiffToCenter;
         normalizedDiffToCenter.rowwise().normalize();
-        VectorXd sumOfNormalizedDiffToCenter = - normalizedDiffToCenter.colwise().sum();
+        VectorXd meanOfNormalizedDiffToCenter = - normalizedDiffToCenter.colwise().mean();
 
+        *center = average + averageDiffToCenterNorm * meanOfNormalizedDiffToCenter; 
 
-        *center = average + averageDiffToCenterNorm * sumOfNormalizedDiffToCenter; // this seems pretty strange calculation / shouldn't it be center = center + averagedifftocenternorm * sumofnormalizeddifftocenter ???
         radius = averageDiffToCenterNorm;
 
         VectorXd diff = *center - current;
-        if (diff.sum() < Eigen::NumTraits<double>::dummy_precision() )
+        diffValue=diff.sum();
+        if (diff.sum() < epsilon )
         {
             break;
         }
     }
 
+    
+   
+    if(iteration == maxIterations)
+        std::cout<<" diff : "<< diffValue <<std::endl;
     return ++iteration;
 }
 

@@ -21,6 +21,7 @@ public:
     void setTransform(const Ref<const MatrixXd > transform);
 
     void addPoint(unsigned int id); //add a global coords point to this bodygraphnode, => stores it as a local point
+    void recomputeMatricesNPointsLocalCoord(); //if Origin or frame was changed after inserting points into the graphnode, calling this method would recompute local coordinates of the points for the new frame being set
     void update(const Ref<const MatrixXd > parentTransform); //should it be const or not const ?
     
     bool isOrphan();

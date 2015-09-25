@@ -6,7 +6,8 @@
 #include <sstream>
 #include <memory>
 #include "mathtools.h"
-
+#define _USE_MATH_DEFINES
+#include <cmath>
 
 #ifdef _OPENMP
 #include "omp.h"
@@ -272,26 +273,40 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             // TODOThomas : Absolument calculer la transformation dans le repere local lie au bassin et plus dans le repere global sur xyz ? voir si c'est pertinent quand on scale toutes les dimensions..
             // EN FAIT NON => (c'est juste necessaire si on calcule la projection de la longueur sur le vecteur normal au plan hz (sittingplane) mais pas necessaire ici puisqu'on calcule la distance entre 2 pt et qu'on resize toutes les dim
 
-            //------------------seated height-------------------
+            //------------------<seated height-------------------
             MatrixXd transform = MatrixXd::Identity(4,4);
             double length = (coords->at(landmark.at("HEAD_TOP")) - coords->at(landmark.at("SITTING_SURFACE_ORIGIN"))).norm();
             double scale_factor =  _lastTargetDimensionResult->at("SEATED_HEIGHT") / length;
             //_bodyGraph.getNode(_metadata.TRUNK->first)->setFrame();
             transform.diagonal().topRows(3)<<scale_factor,scale_factor,scale_factor;
             _bodyGraph.getNode(_metadata.TRUNK->first)->setTransform(transform);
-			//------------------seated height--------------------
+			//------------------seated height/>--------------------
 
-            //---------------biceps circumference----------------
-            VectorXd planeNormal = VectorXd::Zero(3);
+            //---------------<rightbiceps circumference----------------
+            std::shared_ptr<VectorXd> planeNormal = std::make_shared<VectorXd>(VectorXd::Zero(3));
+            std::shared_ptr<VectorXd> circleCenter = std::make_shared<VectorXd>(VectorXd::Zero(3));
+            std::shared_ptr<MatrixXd> projectedPoints = std::make_shared<MatrixXd>(5,3);
             MatrixXd points(5,3);
-            points<<coords->at(landmark.at("RIGHT_BICEPS_CIRCUMFERENCE1")),coords->at(landmark.at("RIGHT_BICEPS_CIRCUMFERENCE2")),
-                coords->at(landmark.at("RIGHT_BICEPS_CIRCUMFERENCE3")),coords->at(landmark.at("RIGHT_BICEPS_LANDMARK")),coords->at(landmark.at("RIGHT_BICEPS_CENTER"));
+            points<<coords->at(landmark.at("RIGHT_BICEPS_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_BICEPS_CIRCUMFERENCE2")).topRows(3).transpose(),
+                coords->at(landmark.at("RIGHT_BICEPS_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_BICEPS_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_BICEPS_CENTER")).topRows(3).transpose();
+            double D,R,radius;
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fittCircle(*projectedPoints,circleCenter,radius);
+            MatrixXd base(3,3);
+            Vector3d v1,v2(3),v3(3);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.RIGHT_BICEPS->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.RIGHT_BICEPS->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = _lastTargetDimensionResult->at("BICEPS_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.RIGHT_BICEPS->first)->setTransform(transform);
+            //---------------biceps circumference/>----------------
 
-            double D;
-            double R;
-            leastSquarePlane(points,planeNormal,D,R,points);
-            //leastSquarePlane();
-            //---------------biceps circumference----------------
+
 
 
 			/*MatrixXd pts;

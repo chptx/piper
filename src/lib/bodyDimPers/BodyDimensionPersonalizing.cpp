@@ -64,8 +64,6 @@ void BodyGraphNode::setTransform(const Ref<const MatrixXd > transform){
 }
 
 void BodyGraphNode::addPoint(unsigned int id){
-	MatrixXd tempa = getLocalToAbsoluteMatrix();
-	VectorXd tempb = _ctrlPtCoordsVecPtr->at(id);
     _localPoints.insert(std::make_pair(id, getLocalToAbsoluteMatrix().inverse() * _ctrlPtCoordsVecPtr->at(id)));
 }
     
@@ -128,6 +126,15 @@ Ref<const MatrixXd> BodyGraphNode::getLocalToAbsoluteMatrix(){
             return _parent->getLocalToAbsoluteMatrix() * _localToParentMat;
         else
             return _localToParentMat;
+    }
+}
+void BodyGraphNode::recomputeMatricesNPointsLocalCoord(){
+    MatrixXd oldLocalToParentMat = _localToParentMat;
+    computeLocalGlobalMatrices();
+
+    for(auto it=_localPoints.begin(); it!=_localPoints.end();++it)
+    {
+        (*it).second=_parentToLocalMat*oldLocalToParentMat*(*it).second;
     }
 }
 
