@@ -164,11 +164,11 @@ void BodyDimPersPiperInterface::createGraph(){
     BodyGraphNode& n_leftleg = _bodyGraph.addNode(n_trunk,_metadata.LEFT_LEG->first,"LEFT_LEG_ORIGIN",true); // revoir ce que fait fabien avec les legs et le rapport entre buttock depth et knee height ?? et surtout voir si la hauteur et la profondeur de positionnement de ce point de leg  origin ne devrait pas etre dependant du scale sur le pelvis 
                 
     // il faudra revoir la transformation de cette entitedim, notamment verifier que ce ne serait pas plutot un truc du type standing height - sitting height - knee height = tigh length
-    BodyGraphNode& n_righttigh = _bodyGraph.addNode(n_rightleg,_metadata.RIGHT_TIGH->first,"RIGHT_LEG_ORIGIN",false); //reverifier si la longueur de la tigh n'existe pas qqpart ? et si ce n'est pas le parent de tight circumference
-    BodyGraphNode& n_lefttigh = _bodyGraph.addNode(n_leftleg,_metadata.LEFT_TIGH->first,"LEFT_LEG_ORIGIN",false); //attention, le centre du scale devrait plutot etre barycentre des points de circumference : => faut il utiliser une autre origine ou un autre graphnode pour positionner la transfo de tigh correctement ?
+    BodyGraphNode& n_righttigh = _bodyGraph.addNode(n_rightleg,_metadata.RIGHT_THIGH->first,"RIGHT_LEG_ORIGIN",false); //reverifier si la longueur de la tigh n'existe pas qqpart ? et si ce n'est pas le parent de tight circumference
+    BodyGraphNode& n_lefttigh = _bodyGraph.addNode(n_leftleg,_metadata.LEFT_THIGH->first,"LEFT_LEG_ORIGIN",false); //attention, le centre du scale devrait plutot etre barycentre des points de circumference : => faut il utiliser une autre origine ou un autre graphnode pour positionner la transfo de tigh correctement ?
                 
-    BodyGraphNode& n_righttighcircum = _bodyGraph.addNode(n_righttigh,_metadata.RIGHT_TIGH_CIRCUMFERENCE->first,"RIGHT_LEG_ORIGIN",false); //reverifier si la longueur de la tigh n'existe pas qqpart ? et si ce n'est pas le parent de tight circumference
-    BodyGraphNode& n_lefttighcircum = _bodyGraph.addNode(n_lefttigh,_metadata.LEFT_TIGH_CIRCUMFERENCE->first,"LEFT_LEG_ORIGIN",false); //attention, le centre du scale devrait plutot etre barycentre des points de circumference : => faut il utiliser une autre origine ou un autre graphnode pour positionner la transfo de tigh correctement ?
+    BodyGraphNode& n_righttighcircum = _bodyGraph.addNode(n_righttigh,_metadata.RIGHT_THIGH_CIRCUMFERENCE->first,"RIGHT_LEG_ORIGIN",false); //reverifier si la longueur de la tigh n'existe pas qqpart ? et si ce n'est pas le parent de tight circumference
+    BodyGraphNode& n_lefttighcircum = _bodyGraph.addNode(n_lefttigh,_metadata.LEFT_THIGH_CIRCUMFERENCE->first,"LEFT_LEG_ORIGIN",false); //attention, le centre du scale devrait plutot etre barycentre des points de circumference : => faut il utiliser une autre origine ou un autre graphnode pour positionner la transfo de tigh correctement ?
 
     BodyGraphNode& n_righknee = _bodyGraph.addNode(n_righttigh,_metadata.RIGHT_KNEE->first,"RIGHT_MIDPATELLA_LANDMARK",false);
     BodyGraphNode& n_leftknee = _bodyGraph.addNode(n_lefttigh,_metadata.LEFT_KNEE->first,"LEFT_MIDPATELLA_LANDMARK",false);
@@ -281,7 +281,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             transform.diagonal().topRows(3)<<scale_factor,scale_factor,scale_factor;
             _bodyGraph.getNode(_metadata.TRUNK->first)->setTransform(transform);
 			//------------------seated height/>--------------------
-
+            
             //---------------<rightbiceps circumference----------------
             std::shared_ptr<VectorXd> planeNormal = std::make_shared<VectorXd>(VectorXd::Zero(3));
             std::shared_ptr<VectorXd> circleCenter = std::make_shared<VectorXd>(VectorXd::Zero(3));
@@ -304,11 +304,320 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             transform=MatrixXd::Identity(4,4);
             transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
             _bodyGraph.getNode(_metadata.RIGHT_BICEPS->first)->setTransform(transform);
-            //---------------biceps circumference/>----------------
+            //---------------rightbiceps circumference/>----------------
 
+            //---------------<leftbiceps circumference----------------
+            points<<coords->at(landmark.at("LEFT_BICEPS_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("LEFT_BICEPS_CIRCUMFERENCE2")).topRows(3).transpose(),
+                coords->at(landmark.at("LEFT_BICEPS_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("LEFT_BICEPS_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("LEFT_BICEPS_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fittCircle(*projectedPoints,circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.LEFT_BICEPS->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.LEFT_BICEPS->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = _lastTargetDimensionResult->at("BICEPS_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.LEFT_BICEPS->first)->setTransform(transform);
+            //---------------leftbiceps circumference/>----------------
 
+            //---------------<neck circumference-------------------
+            points<<coords->at(landmark.at("NECK_LANDMARK_FRONTAL_RIGHT")).topRows(3).transpose(),coords->at(landmark.at("NECK_LANDMARK_MEDIASAGITAL_ANTERIOR")).topRows(3).transpose(),
+                coords->at(landmark.at("NECK_LANDMARK_FRONTAL_LEFT")).topRows(3).transpose(),coords->at(landmark.at("NECK_LANDMARK_MEDIASAGITAL_POSTERIOR")).topRows(3).transpose(),coords->at(landmark.at("NECK_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fittCircle(*projectedPoints,circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.NECK->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.NECK->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = _lastTargetDimensionResult->at("NECK_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.NECK->first)->setTransform(transform);
+            //---------------neck circumference/>------------------
+            std::cout<<"neck"<<std::endl;
 
+            //---------------<rightelbow circumference-------------
+            points<<coords->at(landmark.at("RIGHT_ELBOW_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_ELBOW_CIRCUMFERENCE2")).topRows(3).transpose(),
+                coords->at(landmark.at("RIGHT_ELBOW_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_ELBOW_TIP")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_ELBOW_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fittCircle(*projectedPoints,circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.RIGHT_ELBOW->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.RIGHT_ELBOW->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = _lastTargetDimensionResult->at("ELBOW_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.RIGHT_ELBOW->first)->setTransform(transform);
+            //--------------rightelbow circumference/>-------------
+            std::cout<<"rightelbow"<<std::endl;
+            //---------------<leftelbow circumference-------------
+            points<<coords->at(landmark.at("LEFT_ELBOW_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("LEFT_ELBOW_CIRCUMFERENCE2")).topRows(3).transpose(),
+                coords->at(landmark.at("LEFT_ELBOW_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("LEFT_ELBOW_TIP")).topRows(3).transpose(),coords->at(landmark.at("LEFT_ELBOW_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fittCircle(*projectedPoints,circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.LEFT_ELBOW->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.LEFT_ELBOW->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = _lastTargetDimensionResult->at("ELBOW_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.LEFT_ELBOW->first)->setTransform(transform);
+            //--------------leftelbow circumference/>-------------
+            std::cout<<"leftelbow"<<std::endl;
+            //---------------<rightforearm circumference-------------
+            points<<coords->at(landmark.at("RIGHT_FOREARM_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_FOREARM_CIRCUMFERENCE2")).topRows(3).transpose(),
+                coords->at(landmark.at("RIGHT_FOREARM_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_FOREARM_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_FOREARM_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fittCircle(*projectedPoints,circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.RIGHT_FOREARM->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.RIGHT_FOREARM->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = _lastTargetDimensionResult->at("FOREARM_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.RIGHT_FOREARM->first)->setTransform(transform);
+            //--------------rightforearm circumference/>-------------
+            std::cout<<"rightforearm"<<std::endl;
+            //---------------<leftforearm circumference-------------
+            points<<coords->at(landmark.at("LEFT_FOREARM_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("LEFT_FOREARM_CIRCUMFERENCE2")).topRows(3).transpose(),
+                coords->at(landmark.at("LEFT_FOREARM_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("LEFT_FOREARM_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("LEFT_FOREARM_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fittCircle(*projectedPoints,circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.LEFT_FOREARM->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.LEFT_FOREARM->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = _lastTargetDimensionResult->at("FOREARM_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.LEFT_FOREARM->first)->setTransform(transform);
+            //--------------leftforearm circumference/>-------------
+            std::cout<<"leftforearm"<<std::endl;
+            //---------------<rightwrist circumference-------------
+            points<<coords->at(landmark.at("RIGHT_WRIST_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_WRIST_CIRCUMFERENCE2")).topRows(3).transpose(),
+                coords->at(landmark.at("RIGHT_WRIST_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_WRIST_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_WRIST_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fittCircle(*projectedPoints,circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.RIGHT_WRIST->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.RIGHT_WRIST->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = _lastTargetDimensionResult->at("WRIST_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.RIGHT_WRIST->first)->setTransform(transform);
+            //--------------rightwrist circumference/>-------------
+            std::cout<<"rightwrist"<<std::endl;
+            //---------------<leftwrist circumference-------------
+            points<<coords->at(landmark.at("LEFT_WRIST_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("LEFT_WRIST_CIRCUMFERENCE2")).topRows(3).transpose(),
+                coords->at(landmark.at("LEFT_WRIST_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("LEFT_WRIST_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("LEFT_WRIST_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fittCircle(*projectedPoints,circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.LEFT_WRIST->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.LEFT_WRIST->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = _lastTargetDimensionResult->at("WRIST_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.LEFT_WRIST->first)->setTransform(transform);
+            //--------------leftwrist circumference/>-------------
+            std::cout<<"leftwrist"<<std::endl;
+            //---------------<rightthigh circumference-------------
+            points<<coords->at(landmark.at("RIGHT_THIGH_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_THIGH_CIRCUMFERENCE2")).topRows(3).transpose(),
+                coords->at(landmark.at("RIGHT_THIGH_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_LEG_ORIGIN")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_THIGH_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fittCircle(*projectedPoints,circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.RIGHT_THIGH->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.RIGHT_THIGH->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = _lastTargetDimensionResult->at("THIGH_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.RIGHT_THIGH->first)->setTransform(transform);
+            //--------------rightthigh circumference/>-------------
+            std::cout<<"rightthigh"<<std::endl;
+            //---------------<leftthigh circumference-------------
+            points<<coords->at(landmark.at("LEFT_THIGH_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("LEFT_THIGH_CIRCUMFERENCE2")).topRows(3).transpose(),
+                coords->at(landmark.at("LEFT_THIGH_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("LEFT_LEG_ORIGIN")).topRows(3).transpose(),coords->at(landmark.at("LEFT_THIGH_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fittCircle(*projectedPoints,circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.LEFT_THIGH->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.LEFT_THIGH->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = _lastTargetDimensionResult->at("THIGH_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.LEFT_THIGH->first)->setTransform(transform);
+            //--------------leftthigh circumference/>-------------
+            std::cout<<"leftthigh"<<std::endl;
 
+            //---------------<rightupperleg circumference-------------
+            points<<coords->at(landmark.at("RIGHT_UPPER_LEG_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_UPPER_LEG_CIRCUMFERENCE2")).topRows(3).transpose(),
+                coords->at(landmark.at("RIGHT_UPPER_LEG_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_UPPER_LEG_CIRCUMFERENCE_ORIGIN")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_UPPER_LEG_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fittCircle(*projectedPoints,circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.RIGHT_UPPER_LEG->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.RIGHT_UPPER_LEG->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = _lastTargetDimensionResult->at("UPPER_LEG_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.RIGHT_UPPER_LEG->first)->setTransform(transform);
+            //--------------rightupperleg circumference/>-------------
+            std::cout<<"rightupperleg"<<std::endl;
+            //---------------<leftupperleg circumference-------------
+            points<<coords->at(landmark.at("LEFT_UPPER_LEG_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("LEFT_UPPER_LEG_CIRCUMFERENCE2")).topRows(3).transpose(),
+                coords->at(landmark.at("LEFT_UPPER_LEG_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("LEFT_UPPER_LEG_CIRCUMFERENCE_ORIGIN")).topRows(3).transpose(),coords->at(landmark.at("LEFT_UPPER_LEG_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fittCircle(*projectedPoints,circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.LEFT_UPPER_LEG->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.LEFT_UPPER_LEG->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = _lastTargetDimensionResult->at("UPPER_LEG_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.LEFT_UPPER_LEG->first)->setTransform(transform);
+            //--------------leftupperleg circumference/>-------------
+            std::cout<<"leftupperleg"<<std::endl;
+
+            //---------------<rightknee circumference-------------
+            points<<coords->at(landmark.at("RIGHT_KNEE_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_KNEE_CIRCUMFERENCE2")).topRows(3).transpose(),
+                coords->at(landmark.at("RIGHT_KNEE_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_SUPRAPATELLA_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_KNEE_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fittCircle(*projectedPoints,circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.RIGHT_KNEE->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.RIGHT_KNEE->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = _lastTargetDimensionResult->at("KNEE_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.RIGHT_KNEE->first)->setTransform(transform);
+            //--------------rightknee circumference/>-------------
+            std::cout<<"rightknee"<<std::endl;
+
+            //---------------<leftknee circumference-------------
+            points<<coords->at(landmark.at("LEFT_KNEE_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("LEFT_KNEE_CIRCUMFERENCE2")).topRows(3).transpose(),
+                coords->at(landmark.at("LEFT_KNEE_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("LEFT_SUPRAPATELLA_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("LEFT_KNEE_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fittCircle(*projectedPoints,circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.LEFT_KNEE->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.LEFT_KNEE->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = _lastTargetDimensionResult->at("KNEE_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.LEFT_KNEE->first)->setTransform(transform);
+            //--------------leftknee circumference/>-------------
+            std::cout<<"leftknee"<<std::endl;
+            //---------------<rightcalf circumference-------------
+            points<<coords->at(landmark.at("RIGHT_CALF_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_CALF_CIRCUMFERENCE2")).topRows(3).transpose(),
+                coords->at(landmark.at("RIGHT_CALF_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_CALF_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_CALF_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fittCircle(*projectedPoints,circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.RIGHT_CALF->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.RIGHT_CALF->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = _lastTargetDimensionResult->at("CALF_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.RIGHT_CALF->first)->setTransform(transform);
+            //--------------rightcalf circumference/>-------------
+            std::cout<<"rightcalf"<<std::endl;
+            //---------------<leftcalf circumference-------------
+            points<<coords->at(landmark.at("LEFT_CALF_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("LEFT_CALF_CIRCUMFERENCE2")).topRows(3).transpose(),
+                coords->at(landmark.at("LEFT_CALF_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("LEFT_CALF_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("LEFT_CALF_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fittCircle(*projectedPoints,circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.LEFT_CALF->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.LEFT_CALF->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = _lastTargetDimensionResult->at("CALF_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.LEFT_CALF->first)->setTransform(transform);
+            //--------------leftcalf circumference/>-------------
+            std::cout<<"leftcalf"<<std::endl;
+
+            //---------------<rightankle circumference-------------
+            points<<coords->at(landmark.at("RIGHT_ANKLE_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_ANKLE_CIRCUMFERENCE2")).topRows(3).transpose(),
+                coords->at(landmark.at("RIGHT_ANKLE_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_ANKLE_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_ANKLE_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fittCircle(*projectedPoints,circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.RIGHT_ANKLE->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.RIGHT_ANKLE->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = _lastTargetDimensionResult->at("ANKLE_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.RIGHT_ANKLE->first)->setTransform(transform);
+            //--------------rightankle circumference/>-------------
+            std::cout<<"rightankle"<<std::endl;
+
+            //---------------<leftankle circumference-------------
+            points<<coords->at(landmark.at("LEFT_ANKLE_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("LEFT_ANKLE_CIRCUMFERENCE2")).topRows(3).transpose(),
+                coords->at(landmark.at("LEFT_ANKLE_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("LEFT_ANKLE_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("LEFT_ANKLE_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fittCircle(*projectedPoints,circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.LEFT_ANKLE->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.LEFT_ANKLE->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = _lastTargetDimensionResult->at("ANKLE_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.LEFT_ANKLE->first)->setTransform(transform);
+            //--------------LEFTankle circumference/>-------------
+            std::cout<<"LEFTankle"<<std::endl;
 			/*MatrixXd pts;
 			std::shared_ptr<VectorXd> ABC=std::make_shared<VectorXd>();
 			std::shared_ptr<MatrixXd> ptsP=std::make_shared<MatrixXd>();

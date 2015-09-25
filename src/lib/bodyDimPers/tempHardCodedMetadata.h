@@ -24,10 +24,10 @@ namespace BodyDimPers {
         std::pair<const std::string, std::vector<unsigned int > >* SHOULDER ;
         std::pair<const std::string, std::vector<unsigned int > >* RIGHT_LEG ;
         std::pair<const std::string, std::vector<unsigned int > >* LEFT_LEG ;
-        std::pair<const std::string, std::vector<unsigned int > >* RIGHT_TIGH;
-        std::pair<const std::string, std::vector<unsigned int > >* LEFT_TIGH ;
-        std::pair<const std::string, std::vector<unsigned int > >* RIGHT_TIGH_CIRCUMFERENCE;
-        std::pair<const std::string, std::vector<unsigned int > >* LEFT_TIGH_CIRCUMFERENCE ;
+        std::pair<const std::string, std::vector<unsigned int > >* RIGHT_THIGH;
+        std::pair<const std::string, std::vector<unsigned int > >* LEFT_THIGH ;
+        std::pair<const std::string, std::vector<unsigned int > >* RIGHT_THIGH_CIRCUMFERENCE;
+        std::pair<const std::string, std::vector<unsigned int > >* LEFT_THIGH_CIRCUMFERENCE ;
         std::pair<const std::string, std::vector<unsigned int > >* RIGHT_KNEE;
         std::pair<const std::string, std::vector<unsigned int > >* LEFT_KNEE ;
         std::pair<const std::string, std::vector<unsigned int > >* RIGHT_KNEE_HEIGHT ;
