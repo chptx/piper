@@ -60,6 +60,26 @@ namespace piper {
 			}
 
 
+			IdFormat::IdFormat() {}
+			IdFormat::IdFormat (const std::string& k, const int& idv, const std::string& idstr):k(k), idv(IdVendor(idv, idstr)) {}
+			IdFormat::IdFormat (const std::string& k, const std::string& idstr, const int& idv):k(k), idv(IdVendor(idv, idstr)) {}
+			IdFormat::IdFormat (const std::string& k, const IdVendor& idv):k(k), idv(idv) {}
+
+			bool IdFormat::operator <(const IdFormat& other) const {
+				if (k.compare(other.k)==0)
+					return idv < other.idv;
+				return k.compare(other.k)<0;
+			}
+			bool IdFormat::operator ==(const IdFormat& other) const {
+				return ((k==other.k) && (idv == other.idv));
+			}
+			bool IdFormat::operator !=(const IdFormat& other) const {
+				return (!(*this==other));
+			}
+			std::string IdFormat::m_k() const {return k;};
+			const IdVendor& IdFormat::m_id() const {return idv;};
+
+
 			std::string IdFormat::infoId() const {
 				std::string str;
 				str += k;

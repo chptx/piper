@@ -35,25 +35,14 @@ namespace piper {
 		}
 
 		template <typename T>
-		Id IdGenerator<T>::getIdfromIdFormat( const std::string& key, const int& id) {
-			return getIdfromIdFormat( detail::IdFormat( key, id)); 
+		Id IdGenerator<T>::getIdfromIdFormat( const std::string& key, const int& id, const std::string& idstr) {
+			return getIdfromIdFormat( detail::IdFormat( key, id, idstr)); 
 		}
 
 		template <typename T>
-		Id IdGenerator<T>::getIdfromIdFormat( const std::string& key, const std::string& name) {
-			return getIdfromIdFormat( detail::IdFormat( key, name)); 
+		Id IdGenerator<T>::getIdfromIdFormat( const std::string& key, const std::string& idstr, const Id& id) {
+			return getIdfromIdFormat( detail::IdFormat( key, id, idstr)); 
 		}
-
-		template <typename T>
-		Id IdGenerator<T>::getIdfromIdFormat( const std::string& key, const int& idv, const std::string& idstr) {
-			return getIdfromIdFormat( detail::IdFormat( key, idv, idstr)); 
-		}
-
-		//template <typename T>
-		//Id IdGenerator<T>::getIdfromIdFormat( const std::string& key, const IdVendor& idv) {
-		//	return getIdfromIdFormat( IdFormat( key, idv)); 
-		//}
-
 
 		template <typename T>
 		bool IdGenerator<T>::isRegisteredIdFormat( const detail::IdFormat& idf) {
@@ -61,19 +50,14 @@ namespace piper {
 		}
 
 		template <typename T>
-		bool IdGenerator<T>::isRegisteredIdFormat( const std::string& key, const int& id) {
-			return IdGenerator<T>::isRegisteredIdFormat( detail::IdFormat( key, id));
+		bool IdGenerator<T>::isRegisteredIdFormat( const std::string& key, const int& id, const std::string& idstr) {
+			return IdGenerator<T>::isRegisteredIdFormat( detail::IdFormat( key, id, idstr));
 		}
 
 		template <typename T>
-		bool IdGenerator<T>::isRegisteredIdFormat( const std::string& key, const std::string& name) {
-			return IdGenerator<T>::isRegisteredIdFormat( detail::IdFormat( key, name));
+		bool IdGenerator<T>::isRegisteredIdFormat( const std::string& key, const std::string& idstr, const Id& id) {
+			return IdGenerator<T>::isRegisteredIdFormat( detail::IdFormat( key, id, idstr));
 		}
-
-		//template <typename T>
-		//bool IdGenerator<T>::isRegisteredIdFormat( const std::string& key, const IdVendor& idv) {
-		//	return IdGenerator<T>::isRegisteredIdFormat( IdFormat( key, idv));
-		//}
 
 		template <typename T>
 		bool IdGenerator<T>::isValidId(const int& id) {
@@ -108,11 +92,6 @@ namespace piper {
 				m_map_id_idf.erase( *it);
 				m_map_idf_id.erase ( idf);
 			}
-			//if (m_map_id_idf.size()>0)
-			//	cs_count_= m_map_id_idf.rbegin()->first;
-			//else
-			//	cs_count_ = -1;
-
 		}
 
 		template <typename T>

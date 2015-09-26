@@ -189,12 +189,11 @@ namespace piper {
 						if (!GroupNode::isRegisteredIdFormat( *entity_idf.begin())) {
 							stringstream str;
 							str << "[FAILED] For landmarks: " << name << endl;
-							str << " Group (" << entity_idf.begin()->m_k() <<"-"<<entity_idf.begin()->m_id().m_id()<<"-"
-								<<entity_idf.begin()->m_id().m_idstr() <<") is not defined in model"<<endl;
+							str << " Group (" << entity_idf.begin()->infoId() <<") is not defined in model"<<endl;
 							throw std::runtime_error(str.str().c_str());
 						}
 						Landmark newlandmark(name, m_typelandmark);
-                        newlandmark.groupNode.insert(GroupNode::getIdfromIdFormat( *entity_idf.begin()));
+						newlandmark.groupNode.insert(GroupNode::getIdfromIdFormat( entity_idf.begin()->m_k(), entity_idf.begin()->m_id().m_id(), entity_idf.begin()->m_id().m_idstr()));
 						metadata.addLandmark(newlandmark);
 					}
 					else {
@@ -202,12 +201,12 @@ namespace piper {
 							if (!GroupNode::isRegisteredIdFormat( *it)) {
 								stringstream str;
 								str << "[FAILED] For landmarks: " << name << endl;
-								str << " Group (" << it->m_k() <<"-"<<it->infoId() <<") is not defined in model"<<endl;
+								str << " Group (" << it->infoId() <<") is not defined in model"<<endl;
 								throw std::runtime_error(str.str().c_str());
 							}
-                            std::string _name = femodel->get<GroupNode>( GroupNode::getIdfromIdFormat( *it))->getName();
+                            std::string _name = femodel->get<GroupNode>( GroupNode::getIdfromIdFormat( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr()))->getName();
 							Landmark newlandmark(_name, m_typelandmark);
-							newlandmark.groupNode.insert(GroupNode::getIdfromIdFormat( *it));
+							newlandmark.groupNode.insert(GroupNode::getIdfromIdFormat( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr()));
 							metadata.addLandmark(newlandmark);
 						}
                     }
@@ -232,10 +231,10 @@ namespace piper {
 						if (!GroupNode::isRegisteredIdFormat( *it)) {
 							stringstream str;
 							str << "[FAILED] For controlpoint: " << _id << endl;
-							str << " Group (" << it->m_k() <<"-"<<it->m_id().m_id()<<"-"<<it->m_id().m_idstr() <<") is not defined in model"<<endl;
+							str << " Group (" << it->infoId() <<") is not defined in model"<<endl;
 							throw std::runtime_error(str.str().c_str());
 						}
-						idgn.insert( GroupNode::getIdfromIdFormat( *it));
+						idgn.insert( GroupNode::getIdfromIdFormat( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr()));
 					}
 
 					//	SId idgn;
@@ -312,21 +311,21 @@ namespace piper {
 					if (!Frame::isRegisteredIdFormat( idFrameA)) {
 						stringstream str;
 						str << "[FAILED] For joint: " << name << endl;
-						str << " Frame (" << idFrameA.m_k() <<"-"<< idFrameA.m_id().m_id()<<"-"<< idFrameA.m_id().m_idstr() <<") is not defined in model"<<endl;
+						str << " Frame (" << idFrameA.infoId() <<") is not defined in model"<<endl;
 						throw std::runtime_error(str.str().c_str());
 					}
-					newJoint.setEntity1FrameId( Frame::getIdfromIdFormat( idFrameA));
+					newJoint.setEntity1FrameId( Frame::getIdfromIdFormat( idFrameA.m_k(), idFrameA.m_id().m_id(), idFrameA.m_id().m_idstr()));
 				}
 				else {
 					if (!Node::isRegisteredIdFormat( idFrameA)) {
 						stringstream str;
 						str << "[FAILED] For joint: " << name << endl;
-						str << " Node (" << idFrameA.m_k() <<"-"<< idFrameA.m_id().m_id()<<"-"<< idFrameA.m_id().m_idstr() <<") is not defined in model"<<endl;
+						str << " Node (" << idFrameA.infoId() <<") is not defined in model"<<endl;
 						throw std::runtime_error(str.str().c_str());
 					}
 					// add global frame in the femodel
 					Frame* frglobal = new Frame( "CreatedFrame", name);
-					frglobal->setOrigin( Node::getIdfromIdFormat( idFrameA));
+					frglobal->setOrigin( Node::getIdfromIdFormat( idFrameA.m_k(), idFrameA.m_id().m_id(), idFrameA.m_id().m_idstr()));
 					femodel->set<Frame>( frglobal);
 					newJoint.setEntity1FrameId( frglobal->getId());
 				}
@@ -335,27 +334,27 @@ namespace piper {
 					if (!Frame::isRegisteredIdFormat( idFrameB)) {
 						stringstream str;
 						str << "[FAILED] For joint: " << name << endl;
-						str << " Frame (" << idFrameB.m_k() <<"-"<< idFrameB.m_id().m_id()<<"-"<< idFrameB.m_id().m_idstr() <<") is not defined in model"<<endl;
+						str << " Frame (" << idFrameB.infoId() <<") is not defined in model"<<endl;
 						throw std::runtime_error(str.str().c_str());
 					}
-					newJoint.setEntity2FrameId( Frame::getIdfromIdFormat( idFrameB));
+					newJoint.setEntity2FrameId( Frame::getIdfromIdFormat( idFrameB.m_k(), idFrameB.m_id().m_id(), idFrameB.m_id().m_idstr()));
 				}
 				else {
 					if (!Node::isRegisteredIdFormat( idFrameB)) {
 						stringstream str;
 						str << "[FAILED] For joint: " << name << endl;
-						str << " Node (" << idFrameB.m_k() <<"-"<< idFrameB.m_id().m_id()<<"-"<< idFrameB.m_id().m_idstr() <<") is not defined in model"<<endl;
+						str << " Node (" << idFrameB.infoId() <<") is not defined in model"<<endl;
 						throw std::runtime_error(str.str().c_str());
 					}
 					if (idFrameB!=idFrameA) {
 						// add global frame in the femodel
 						Frame* frglobal = new Frame( "CreatedFrame", name+"_slave");
-						frglobal->setOrigin( Node::getIdfromIdFormat( idFrameB));
+						frglobal->setOrigin( Node::getIdfromIdFormat( idFrameB.m_k(), idFrameB.m_id().m_id(), idFrameB.m_id().m_idstr()));
 						femodel->set<Frame>( frglobal);
 						newJoint.setEntity2FrameId( frglobal->getId());
 					}
 					else {
-						newJoint.setEntity2FrameId(  Frame::getIdfromIdFormat( detail::IdFormat("CreatedFrame",name)));
+						newJoint.setEntity2FrameId(  Frame::getIdfromIdFormat( "CreatedFrame",name));
 					}
 				}
 
@@ -390,7 +389,7 @@ namespace piper {
 				VId vid;
 				for (vector<detail::IdFormat>::const_iterator itt=parameterdescr.begin(); itt!=parameterdescr.end(); ++itt) {
 					if (FEModelParameter::isRegisteredIdFormat( *itt))
-						vid.push_back( FEModelParameter::getIdfromIdFormat( *itt));
+						vid.push_back( FEModelParameter::getIdfromIdFormat( itt->m_k(), itt->m_id().m_id(), itt->m_id().m_idstr()));
 				}
 				parameterRequired[name] = vid;
 				//
@@ -451,9 +450,9 @@ namespace piper {
 				if (!keepthickness)
 					newContact.setThickness( thickness);
 				if ( GroupNode::isRegisteredIdFormat( group1))
-					newContact.setEntity1( entity1, GroupNode::getIdfromIdFormat( group1) );
+					newContact.setEntity1( entity1, GroupNode::getIdfromIdFormat( group1.m_k(), group1.m_id().m_id(), group1.m_id().m_idstr()) );
 				if ( GroupNode::isRegisteredIdFormat( group2))
-					newContact.setEntity2( entity2, GroupNode::getIdfromIdFormat( group2) );
+					newContact.setEntity2( entity2, GroupNode::getIdfromIdFormat( group2.m_k(), group2.m_id().m_id(), group2.m_id().m_idstr()) );
 				metadata.addContact(newContact);
 			}
 
