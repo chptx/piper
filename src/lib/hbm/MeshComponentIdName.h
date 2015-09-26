@@ -25,13 +25,13 @@ namespace piper {
 			/// construct a mesh component associated with Key (can be a module, a FE keyword...)
 			MeshComponentIdName( const std::string& key, bool registration=true): MeshComponent< Tdef, Tid>( key, registration), m_name("Undefined") {};
 			/// construct a mesh component associated with Key (can be a module, a FE keyword...) and a integer Id
-			MeshComponentIdName( const std::string& key, const unsigned int& id, bool registration=true): MeshComponent< Tdef, Tid>( key, id, registration), m_name("Undefined") {};
+			MeshComponentIdName( const std::string& key, const unsigned int& id, const std::string& idstr="none", bool registration=true): MeshComponent< Tdef, Tid>( key, id, idstr, registration), m_name("Undefined") {};
 			/// construct a mesh component associated with Key (can be a module, a FE keyword...) and a string name
-			MeshComponentIdName( const std::string& key, const std::string& idstr, bool registration=true): MeshComponent< Tdef, Tid>( key, idstr, registration), m_name("Undefined") {};
-			/// construct a mesh component associated with Key (can be a module, a FE keyword...) with an interger Id and a string name
-			MeshComponentIdName( const std::string& key, const unsigned int& id, const std::string& idstr, bool registration=true): MeshComponent< Tdef, Tid>( key, id, idstr, registration), m_name("Undefined") {};
-			/// construct a mesh component associated with Key (can be a module, a FE keyword...) and IdVendor
-			MeshComponentIdName( const std::string& key, const IdVendor& idv, bool registration=true): MeshComponent< Tdef, Tid>( key, idv, registration), m_name("Undefined") {};
+			MeshComponentIdName( const std::string& key, const std::string& idstr, const int& id=-1, bool registration=true): MeshComponent< Tdef, Tid>( key, id, idstr, registration), m_name("Undefined") {};
+			///// construct a mesh component associated with Key (can be a module, a FE keyword...) with an interger Id and a string name
+			//MeshComponentIdName( const std::string& key, const unsigned int& id, const std::string& idstr, bool registration=true): MeshComponent< Tdef, Tid>( key, id, idstr, registration), m_name("Undefined") {};
+			///// construct a mesh component associated with Key (can be a module, a FE keyword...) and IdVendor
+			//MeshComponentIdName( const std::string& key, const IdVendor& idv, bool registration=true): MeshComponent< Tdef, Tid>( key, idv, registration), m_name("Undefined") {};
 
 		};
 

@@ -31,12 +31,10 @@ namespace piper {
 		class Node : public MeshComponent< Coord, Node> {
 			friend class ModelReader;
 		public:
-			Node(): MeshComponent< Coord, Node>( ) {};
-			Node( const std::string& key, bool registration=true): MeshComponent< Coord, Node>( key,registration) {};
-			Node( const std::string& key, const unsigned int& id, bool registration=true): MeshComponent< Coord, Node>( key, id,registration) {};
-			Node( const std::string& key, const std::string& idstr, bool registration=true): MeshComponent< Coord, Node>( key, idstr,registration) {};
-			Node( const std::string& key, const unsigned int& id, const std::string& idstr, bool registration=true): MeshComponent< Coord, Node>( key, id, idstr,registration) {};
-			Node( const std::string& key, const IdVendor& idv, bool registration=true): MeshComponent< Coord, Node>( key, idv,registration) {};
+			Node();
+			explicit Node( const std::string& key, bool registration=true);
+			explicit Node( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
+			explicit Node( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true);
 
 			// ------------- interface --------------
 			HBM_EXPORT virtual void convId( std::map<Id,Id>& map_id);
@@ -51,7 +49,7 @@ namespace piper {
 			void setCoord( const Coord& def);
 
 		protected:
-			explicit Node(const Id& nid): MeshComponent< Coord, Node>( nid) {};
+			explicit Node(const Id& nid);
 		};
 
 		class Nodes : public MeshComponentContainer< Node> {

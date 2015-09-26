@@ -63,9 +63,10 @@ namespace piper {
 		class HBM_EXPORT IdFormat {
 		public:
             IdFormat() {}
-			IdFormat (const std::string& k, const int& idv): k(k), id(IdVendor(idv))  {}
-			IdFormat (const std::string& k, const std::string& idstr): k(k), id(IdVendor(idstr))  {}
-			IdFormat (const std::string& k, const int& idv, const std::string& idstr):k(k), id(IdVendor(idv, idstr)) {}
+			//IdFormat (const std::string& k, const int& idv): k(k), id(IdVendor(idv))  {}
+			//IdFormat (const std::string& k, const std::string& idstr): k(k), id(IdVendor(idstr))  {}
+			IdFormat (const std::string& k, const int& idv, const std::string& idstr="none"):k(k), id(IdVendor(idv, idstr)) {}
+			IdFormat (const std::string& k, const std::string& idstr, const int& idv=-1):k(k), id(IdVendor(idv, idstr)) {}
 			IdFormat (const std::string& k, const IdVendor& idv):k(k), id(idv) {}
 
             bool operator <(const IdFormat& other) const {
@@ -115,13 +116,13 @@ namespace piper {
 				}
 				return m_map_idf_id[idf];
 			}
-			static Id getIdfromIdFormat( const std::string& key, const unsigned int& id) {
+			static Id getIdfromIdFormat( const std::string& key, const int& id) {
 				return getIdfromIdFormat( IdFormat( key, id)); 
 			}
 			static Id getIdfromIdFormat( const std::string& key, const std::string& name) {
 				return getIdfromIdFormat( IdFormat( key, name)); 
 			}
-			static Id getIdfromIdFormat( const std::string& key, const unsigned int& idv, const std::string& idstr) {
+			static Id getIdfromIdFormat( const std::string& key, const int& idv, const std::string& idstr) {
 				return getIdfromIdFormat( IdFormat( key, idv, idstr)); 
 			}
 			static Id getIdfromIdFormat( const std::string& key, const IdVendor& idv) {
@@ -132,7 +133,7 @@ namespace piper {
 			bool static isRegisteredIdFormat( const IdFormat& idf) {
 				return m_map_idf_id.find(idf)!=m_map_idf_id.end();
 			}
-			bool static isRegisteredIdFormat( const std::string& key, const unsigned int& id) {
+			bool static isRegisteredIdFormat( const std::string& key, const int& id) {
 				return IdGenerator<T>::isRegisteredIdFormat( IdFormat( key, id));
 			}
 			bool static isRegisteredIdFormat( const std::string& key, const std::string& name) {
@@ -141,7 +142,7 @@ namespace piper {
 			bool static isRegisteredIdFormat( const std::string& key, const IdVendor& idv) {
 				return IdGenerator<T>::isRegisteredIdFormat( IdFormat( key, idv));
 			}
-			static bool isValidId(const unsigned int& id) {
+			static bool isValidId(const int& id) {
 				return m_map_id_idf.find(id)!=m_map_id_idf.end();
 			}
 

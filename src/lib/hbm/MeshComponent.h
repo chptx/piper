@@ -61,15 +61,9 @@ namespace piper {
 			/// construct a mesh component associated with Key (can be a module, a FE keyword...)
 			MeshComponent( const std::string& key, bool registration=true);
 			/// construct a mesh component associated with Key (can be a module, a FE keyword...) and a integer Id
-			MeshComponent( const std::string& key, const unsigned int& id, bool registration=true);
+			MeshComponent( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
 			/// construct a mesh component associated with Key (can be a module, a FE keyword...) and a string name
-			MeshComponent( const std::string& key, const std::string& idstr, bool registration=true);
-			/// construct a mesh component associated with Key (can be a module, a FE keyword...) with an interger Id and a string name
-			MeshComponent( const std::string& key, const unsigned int& id, const std::string& idstr, bool registration=true);
-			/// construct a mesh component associated with Key (can be a module, a FE keyword...) and IdVendor
-			MeshComponent( const std::string& key, const IdVendor& idv, bool registration=true);
-
-
+			MeshComponent( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true);
 		};
 
 
