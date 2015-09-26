@@ -46,24 +46,19 @@ namespace piper {
 
 
 			public:
-				IdFormat() {}
-				IdFormat (const std::string& k, const int& idv, const std::string& idstr="none"):k(k), idv(IdVendor(idv, idstr)) {}
-				IdFormat (const std::string& k, const std::string& idstr, const int& idv=-1):k(k), idv(IdVendor(idv, idstr)) {}
-				IdFormat (const std::string& k, const IdVendor& idv):k(k), idv(idv) {}
+				IdFormat();
+				IdFormat (const std::string& k, const int& idv, const std::string& idstr="none");
+				IdFormat (const std::string& k, const std::string& idstr, const int& idv=-1);
+				IdFormat (const std::string& k, const IdVendor& idv);
 
-				bool operator <(const IdFormat& other) const {
-					if (k.compare(other.k)==0)
-						return idv < other.idv;
-					return k.compare(other.k)<0;
-				}
-				bool operator ==(const IdFormat& other) const {
-					return ((k==other.k) && (idv == other.idv));
-				}
-				bool operator !=(const IdFormat& other) const {
-					return (!(*this==other));
-				}
-				std::string m_k() const {return k;};
-				const IdVendor& m_id() const {return idv;};
+				bool operator <(const IdFormat& other) const;
+
+				bool operator ==(const IdFormat& other) const;
+
+				bool operator !=(const IdFormat& other) const;
+
+				std::string m_k() const;
+				const IdVendor& m_id() const;
 
 				std::string infoId() const;
 
@@ -92,17 +87,13 @@ namespace piper {
 
 			static size_t getMapSize();
 			static bool checkMapSize();
-			static Id getIdfromIdFormat( const detail::IdFormat& idf);
-			static Id getIdfromIdFormat( const std::string& key, const int& id);
-			static Id getIdfromIdFormat( const std::string& key, const std::string& name);
-			static Id getIdfromIdFormat( const std::string& key, const int& idv, const std::string& idstr);
-			//static Id getIdfromIdFormat( const std::string& key, const IdVendor& idv);
+			static Id getIdfromIdFormat( const std::string& key, const int& id, const std::string& idstr="none");
+			static Id getIdfromIdFormat( const std::string& key, const std::string& idstr, const Id& id=-1);
 			static VId getIdfromIdFormat( const std::string& key);
 
 			bool static isRegisteredIdFormat( const detail::IdFormat& idf);
-			bool static isRegisteredIdFormat( const std::string& key, const int& id);
-			bool static isRegisteredIdFormat( const std::string& key, const std::string& name);
-			//bool static isRegisteredIdFormat( const std::string& key, const IdVendor& idv);
+			bool static isRegisteredIdFormat( const std::string& key, const int& id, const std::string& idstr="none");
+			bool static isRegisteredIdFormat( const std::string& key, const std::string& idstr, const Id& id=-1);
 
 			static bool isValidId(const int& id);
 
@@ -119,6 +110,7 @@ namespace piper {
 
 		protected:
 			static std::string infoId( Id const& id) ;
+			static Id getIdfromIdFormat( const detail::IdFormat& idf);
 			static void unregisteredId( const std::vector<Id>& vid);
 			static void unregisteredId( const Id& vid);
 

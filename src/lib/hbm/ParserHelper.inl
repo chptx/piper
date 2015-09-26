@@ -134,8 +134,8 @@ namespace piper {
 			template< typename T>
 			bool searchId(Id& idpiper, const detail::IdVendor& idvendor, const std::set<std::string>& kwsource) {
 				for(std::set<std::string>::const_iterator it=kwsource.begin(); it!=kwsource.end(); ++it) {
-					if (T::isRegisteredIdFormat(detail::IdFormat(*it, idvendor.m_id(), idvendor.m_idstr()))) {
-						idpiper =  T::getIdfromIdFormat( detail::IdFormat(*it, idvendor.m_id(), idvendor.m_idstr()));
+					if (T::isRegisteredIdFormat(*it, idvendor.m_id(), idvendor.m_idstr())) {
+						idpiper =  T::getIdfromIdFormat( *it, idvendor.m_id(), idvendor.m_idstr());
 						return true;
 					}
 				}
@@ -144,7 +144,7 @@ namespace piper {
 
 			template< typename T>
 			bool searchId(Id& idpiper, const detail::IdVendor& idvendor, const std::string& kwsource) {
-				if (T::isRegisteredIdFormat(detail::IdFormat(kwsource, idvendor))) {
+				if (T::isRegisteredIdFormat(*it, idvendor.m_id(), idvendor.m_idstr())) {
 					idpiper =  T::getIdfromIdFormat( detail::IdFormat(kwsource, idvendor));
 					return true;
 				}
@@ -162,8 +162,8 @@ namespace piper {
 					Id id;
 					std::vector<detail::IdVendor> idv;
 					(*itv)->convertIdVendor( idv);
-					if (T::isRegisteredIdFormat( detail::IdFormat(kw, idv[0].m_id(), idv[0].m_idstr()))) {
-						id = T::getIdfromIdFormat( detail::IdFormat(kw, idv[0].m_id(), idv[0].m_idstr())) ;
+					if (T::isRegisteredIdFormat( kw, idv[0].m_id(), idv[0].m_idstr())) {
+						id = T::getIdfromIdFormat( kw, idv[0].m_id(), idv[0].m_idstr()) ;
 						if (femodel->idExist<T>( id)) {	
 							vid.push_back( id);
 						}
@@ -189,7 +189,7 @@ namespace piper {
 				for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
 					std::vector<detail::IdVendor> idv;
 					(*itv)->convertIdVendor( idv);
-					Id id=T::getIdfromIdFormat( detail::IdFormat(kw, idv[0].m_id(), idv[0].m_idstr())) ; // get piper id
+					Id id=T::getIdfromIdFormat( kw, idv[0].m_id(), idv[0].m_idstr()) ; // get piper id
 					if (!femodel->idExist<T>( id)) {	
 						curobj=new T( kw, idv[0].m_id(), idv[0].m_idstr());
 						femodel->set( curobj);
