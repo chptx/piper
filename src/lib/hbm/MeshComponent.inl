@@ -32,34 +32,19 @@ namespace piper {
 		}
 
 		template< typename Tdef, typename Tid>
-		MeshComponent<Tdef, Tid>::MeshComponent( const std::string& key, const unsigned int& id, bool registration): m_registration(registration) {
+		MeshComponent<Tdef, Tid>::MeshComponent( const std::string& key, const Id& id, const std::string& idstr, bool registration): m_registration(registration) {
 			if (m_registration) 
-				m_id=IdGenerator<Tid>::getIdfromIdFormat( key, id);
+				m_id=IdGenerator<Tid>::getIdfromIdFormat( key, id, idstr);
 			else MeshComponent<Tdef, Tid>( registration);
 		}
 
 		template< typename Tdef, typename Tid>
-		MeshComponent<Tdef, Tid>::MeshComponent( const std::string& key, const std::string& idstr, bool registration): m_registration(registration) {
+		MeshComponent<Tdef, Tid>::MeshComponent( const std::string& key, const std::string& idstr, const Id& id, bool registration): m_registration(registration) {
 			if (m_registration) 
-				m_id=IdGenerator<Tid>::getIdfromIdFormat( key, idstr);
+				m_id=IdGenerator<Tid>::getIdfromIdFormat( key, id, idstr);
 			else MeshComponent<Tdef, Tid>( registration);
 		}
 
-		template< typename Tdef, typename Tid>
-		MeshComponent<Tdef, Tid>::MeshComponent( const std::string& key, const unsigned int& id, const std::string& idstr, bool registration): m_registration(registration) {
-			if (m_registration) {
-				IdVendor idv = IdVendor(id, idstr);
-				m_id=IdGenerator<Tid>::getIdfromIdFormat( key, idv);
-			}
-			else MeshComponent<Tdef, Tid>( registration);
-		}
-
-		template< typename Tdef, typename Tid>
-		MeshComponent<Tdef, Tid>::MeshComponent( const std::string& key, const IdVendor& idv, bool registration): m_registration(registration) {
-			if (m_registration) 
-				m_id=IdGenerator<Tid>::getIdfromIdFormat( key, idv);
-			else MeshComponent<Tdef, Tid>( registration);
-		}
 
 		template< typename Tdef, typename Tid>
 		MeshComponent<Tdef, Tid>::MeshComponent(const MeshComponent& other): m_id(other.m_id), m_def(other.m_def), m_registration(false)  {

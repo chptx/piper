@@ -27,11 +27,10 @@ namespace piper {
 		public:
 			Group(): MeshComponentIdName<SId, Tid>() {}
 			explicit Group(tinyxml2::XMLElement* element): MeshComponentIdName<SId, Tid>( true) {parseXml( element);}
-			Group( const std::string& key, bool registration=true): MeshComponentIdName<SId, Tid>( key,registration) {};
-			Group( const std::string& key, const unsigned int& id, bool registration=true): MeshComponentIdName<SId, Tid>( key, id,registration) {};
-			Group( const std::string& key, const std::string& idstr, bool registration=true): MeshComponentIdName<SId, Tid>( key, idstr,registration) {};
-			Group( const std::string& key, const unsigned int& id, const std::string& idstr, bool registration=true): MeshComponentIdName<SId, Tid>( key, id, idstr,registration) {};
-			Group( const std::string& key, const IdVendor& idv, bool registration=true): MeshComponentIdName<SId, Tid>( key, idv,registration) {};
+			explicit Group( const std::string& key, bool registration=true): MeshComponentIdName<SId, Tid>( key,registration) {};
+			explicit Group( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true): MeshComponentIdName<SId, Tid>( key, id, idstr, registration) {};
+			explicit Group( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true): MeshComponentIdName<SId, Tid>( key, id, idstr,registration) {};
+
 			// ------------- Utilities -------------
 			void addInGroup( const Id& id) {
 				m_def.insert( id);
@@ -90,75 +89,70 @@ namespace piper {
 
 		class GroupNode: public Group<Node, GroupId> {
 		public:
-			GroupNode(): Group<Node, GroupId>() {}
-			explicit GroupNode(tinyxml2::XMLElement* element): Group<Node, GroupId>( element) {}
-			GroupNode( const std::string& key, bool registration=true): Group< Node, GroupId>( key, registration) {};
-			GroupNode( const std::string& key, const Id& id, bool registration=true): Group< Node, GroupId>( key, id, registration) {};
-			GroupNode( const std::string& key, const std::string& idstr, bool registration=true): Group< Node, GroupId>( key, idstr,registration) {};
-			GroupNode( const std::string& key, const Id& id, const std::string& idstr, bool registration=true): Group< Node, GroupId>( key, id, idstr, registration) {};
-			GroupNode( const std::string& key, const IdVendor& idv, bool registration=true): Group< Node, GroupId>( key, idv, registration) {};
+			GroupNode();
+			explicit GroupNode(tinyxml2::XMLElement* element);
+			explicit GroupNode( const std::string& key, bool registration=true);;
+			explicit GroupNode( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
+			explicit GroupNode( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true);
+
 		protected:
-			explicit GroupNode(const Id& nid): Group< Node, GroupId>( nid) {};
+			explicit GroupNode(const Id& nid);
 		};
 
 		class GroupElements1D: public Group<Element1D, GroupId> {
 		public:
-			GroupElements1D(): Group<Element1D, GroupId>() {}
-			explicit GroupElements1D(tinyxml2::XMLElement* element): Group<Element1D, GroupId>( element) {}
-			GroupElements1D( const std::string& key, bool registration=true): Group< Element1D, GroupId>( key, registration) {};
-			GroupElements1D( const std::string& key, const Id& id, bool registration=true): Group< Element1D, GroupId>( key, id, registration) {};
-			GroupElements1D( const std::string& key, const std::string& idstr, bool registration=true): Group< Element1D, GroupId>( key, idstr,registration) {};
-			GroupElements1D( const std::string& key, const Id& id, const std::string& idstr, bool registration=true): Group< Element1D, GroupId>( key, id, idstr, registration) {};
-			GroupElements1D( const std::string& key, const IdVendor& idv, bool registration=true): Group< Element1D, GroupId>( key, idv, registration) {};
+			GroupElements1D();
+			explicit GroupElements1D(tinyxml2::XMLElement* element);
+			explicit GroupElements1D( const std::string& key, bool registration=true);
+			explicit GroupElements1D( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
+			explicit GroupElements1D( const std::string& key, const std::string& idstr, const Id& id=-1,bool registration=true);
+
 		protected:
-			explicit GroupElements1D(const Id& nid): Group< Element1D, GroupId>( nid) {};
+			explicit GroupElements1D(const Id& nid);
 		};
 
 
 		class GroupElements2D: public Group<Element2D,GroupId> {
 		public:
-			GroupElements2D(): Group<Element2D, GroupId>() {}
-			explicit GroupElements2D(tinyxml2::XMLElement* element): Group<Element2D, GroupId>( element) {}
-			GroupElements2D( const std::string& key, bool registration=true): Group< Element2D, GroupId>( key, registration) {};
-			GroupElements2D( const std::string& key, const Id& id, bool registration=true): Group< Element2D, GroupId>( key, id, registration) {};
-			GroupElements2D( const std::string& key, const std::string& idstr, bool registration=true): Group< Element2D, GroupId>( key, idstr,registration) {};
-			GroupElements2D( const std::string& key, const Id& id, const std::string& idstr, bool registration=true): Group< Element2D, GroupId>( key, id, idstr, registration) {};
-			GroupElements2D( const std::string& key, const IdVendor& idv, bool registration=true): Group< Element2D, GroupId>( key, idv, registration) {};
+			GroupElements2D();
+			explicit GroupElements2D(tinyxml2::XMLElement* element);
+			explicit GroupElements2D( const std::string& key, bool registration=true);
+			explicit GroupElements2D( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
+			explicit GroupElements2D( const std::string& key, const std::string& idstr, const Id& id=-1,bool registration=true);
+
 		protected:
-			explicit GroupElements2D(const Id& nid): Group< Element2D, GroupId>( nid) {};
-		};
+			explicit GroupElements2D(const Id& nid);		};
 
 
 		
 		class GroupElements3D: public Group<Element3D,GroupId> {
 		public:
-			GroupElements3D(): Group<Element3D, GroupId>() {}
-			explicit GroupElements3D(tinyxml2::XMLElement* element): Group<Element3D, GroupId>( element) {}
-			GroupElements3D( const std::string& key, bool registration=true): Group< Element3D, GroupId>( key, registration) {};
-			GroupElements3D( const std::string& key, const Id& id, bool registration=true): Group< Element3D, GroupId>( key, id, registration) {};
-			GroupElements3D( const std::string& key, const std::string& idstr, bool registration=true): Group< Element3D, GroupId>( key, idstr,registration) {};
-			GroupElements3D( const std::string& key, const Id& id, const std::string& idstr, bool registration=true): Group< Element3D, GroupId>( key, id, idstr, registration) {};
-			GroupElements3D( const std::string& key, const IdVendor& idv, bool registration=true): Group< Element3D, GroupId>( key, idv, registration) {};
+			GroupElements3D();
+			explicit GroupElements3D(tinyxml2::XMLElement* element);
+			explicit GroupElements3D( const std::string& key, bool registration=true);
+			explicit GroupElements3D( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
+			explicit GroupElements3D( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true);
+
 		protected:
-			explicit GroupElements3D(const Id& nid): Group< Element3D, GroupId>( nid) {};
+			explicit GroupElements3D(const Id& nid);
 		};
 
 
 		class GroupGroups: public MeshComponentIdName<SId, GroupId> {
 		public:
-			GroupGroups(): MeshComponentIdName<SId, GroupId>() {}
-			explicit GroupGroups(tinyxml2::XMLElement* element): MeshComponentIdName<SId, GroupId>( true) {parseXml( element);}
-			GroupGroups( const std::string& key, bool registration=true): MeshComponentIdName<SId, GroupId>( key,registration) {};
-			GroupGroups( const std::string& key, const unsigned int& id, bool registration=true): MeshComponentIdName<SId, GroupId>( key, id,registration) {};
-			GroupGroups( const std::string& key, const std::string& idstr, bool registration=true): MeshComponentIdName<SId, GroupId>( key, idstr,registration) {};
-			GroupGroups( const std::string& key, const unsigned int& id, const std::string& idstr, bool registration=true): MeshComponentIdName<SId, GroupId>( key, id, idstr,registration) {};
-			GroupGroups( const std::string& key, const IdVendor& idv, bool registration=true): MeshComponentIdName<SId, GroupId>( key, idv,registration) {};
+			GroupGroups();
+			explicit GroupGroups(tinyxml2::XMLElement* element);
+			explicit GroupGroups( const std::string& key, bool registration=true);
+			explicit GroupGroups( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
+			explicit GroupGroups( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true);
+
 			void addInGroup( const Id& id) {
 				m_def.insert( id);
 			}
 			void serializeXml(tinyxml2::XMLElement* element) const; 
+
 		protected:
-			explicit GroupGroups(const Id& nid): MeshComponentIdName<SId, GroupId>( nid) {};
+			explicit GroupGroups(const Id& nid);
 
 		private:
 			virtual void parseXml(tinyxml2::XMLElement* element);

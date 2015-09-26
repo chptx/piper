@@ -134,8 +134,8 @@ namespace piper {
 			template< typename T>
 			bool searchId(Id& idpiper, const IdVendor& idvendor, const std::set<std::string>& kwsource) {
 				for(std::set<std::string>::const_iterator it=kwsource.begin(); it!=kwsource.end(); ++it) {
-					if (T::isRegisteredIdFormat(IdFormat(*it, idvendor))) {
-						idpiper =  T::getIdfromIdFormat( IdFormat(*it, idvendor));
+					if (T::isRegisteredIdFormat(IdFormat(*it, idvendor.m_id(), idvendor.m_idstr()))) {
+						idpiper =  T::getIdfromIdFormat( IdFormat(*it, idvendor.m_id(), idvendor.m_idstr()));
 						return true;
 					}
 				}
@@ -162,8 +162,8 @@ namespace piper {
 					Id id;
 					std::vector<IdVendor> idv;
 					(*itv)->convertIdVendor( idv);
-					if (T::isRegisteredIdFormat( IdFormat(kw, idv[0]))) {
-						id = T::getIdfromIdFormat( IdFormat(kw, idv[0])) ;
+					if (T::isRegisteredIdFormat( IdFormat(kw, idv[0].m_id(), idv[0].m_idstr()))) {
+						id = T::getIdfromIdFormat( IdFormat(kw, idv[0].m_id(), idv[0].m_idstr())) ;
 						if (femodel->idExist<T>( id)) {	
 							vid.push_back( id);
 						}
@@ -189,9 +189,9 @@ namespace piper {
 				for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
 					std::vector<IdVendor> idv;
 					(*itv)->convertIdVendor( idv);
-					Id id=T::getIdfromIdFormat( IdFormat(kw, idv[0])) ; // get piper id
+					Id id=T::getIdfromIdFormat( IdFormat(kw, idv[0].m_id(), idv[0].m_idstr())) ; // get piper id
 					if (!femodel->idExist<T>( id)) {	
-						curobj=new T( kw, idv[0]);
+						curobj=new T( kw, idv[0].m_id(), idv[0].m_idstr());
 						femodel->set( curobj);
 					}
 					vidpiper.push_back( id);

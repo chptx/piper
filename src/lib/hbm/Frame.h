@@ -52,11 +52,9 @@ namespace piper {
 			*/
 			explicit Frame(tinyxml2::XMLElement* element);
 			Frame();
-			Frame( const std::string& key, bool registration=true);
-			Frame( const std::string& key, const unsigned int& id, bool registration=true);
-			Frame( const std::string& key, const std::string& idstr, bool registration=true);
-			Frame( const std::string& key, const unsigned int& id, const std::string& idstr, bool registration=true);
-			Frame( const std::string& key, const IdVendor& idv, bool registration=true);
+			explicit Frame( const std::string& key, bool registration=true);
+			explicit Frame( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
+			explicit Frame( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true);
 			/*!
 			*  \brief set origin of the frame
 			*
@@ -185,7 +183,7 @@ namespace piper {
 			double m_normFirstdirection, m_normSeconddirection;
 			void parseXml(tinyxml2::XMLElement* element);
 
-			explicit Frame(const Id& nid): MeshComponentIdName< VId, Frame>( nid) {};
+			explicit Frame(const Id& nid);
 
 		};
 

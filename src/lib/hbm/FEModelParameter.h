@@ -32,16 +32,13 @@ namespace piper {
 		*/
 		class HBM_EXPORT FEModelParameter: public MeshComponent< map_parameter, FEModelParameter> {
 		public:
-			FEModelParameter(): MeshComponent< map_parameter, FEModelParameter>( ) {};
-			FEModelParameter( const std::string& key, bool registration=true): MeshComponent< map_parameter, FEModelParameter>( key,registration) {};
-			FEModelParameter( const std::string& key, const unsigned int& id, bool registration=true): MeshComponent< map_parameter, FEModelParameter>( key, id,registration) {};
-			FEModelParameter( const std::string& key, const std::string& idstr, bool registration=true): MeshComponent< map_parameter, FEModelParameter>( key, idstr,registration) {};
-			FEModelParameter( const std::string& key, const unsigned int& id, const std::string& idstr, bool registration=true): MeshComponent< map_parameter, FEModelParameter>( key, id, idstr,registration) {};
-			FEModelParameter( const std::string& key, const IdVendor& idv, bool registration=true): MeshComponent< map_parameter, FEModelParameter>( key, idv,registration) {};
+			FEModelParameter();
+			explicit FEModelParameter( const std::string& key, bool registration=true);
+			explicit FEModelParameter( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
+			explicit FEModelParameter( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true);
 
-			FEModelParameter(tinyxml2::XMLElement* element): MeshComponent< map_parameter, FEModelParameter>( true) {parseXml( element);
-		}
-
+			explicit FEModelParameter(tinyxml2::XMLElement* element);
+	
 
 			void setValue( const std::string& valuename, const std::vector<double>& value); 
 			std::vector<double> get( const std::string& valuename) const; 
@@ -54,7 +51,7 @@ namespace piper {
 
 
 		protected:
-			explicit FEModelParameter(const Id& nid): MeshComponent< map_parameter, FEModelParameter>( nid) {};
+			explicit FEModelParameter(const Id& nid);
 
 		private:
 			void parseXml(tinyxml2::XMLElement* element);

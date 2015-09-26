@@ -17,18 +17,13 @@ namespace piper {
 		Frame::Frame( const std::string& key, bool registration): MeshComponentIdName< VId, Frame>( key,registration), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
 			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {};
 
-		Frame::Frame( const std::string& key, const unsigned int& id, bool registration): MeshComponentIdName< VId, Frame>( key, id,registration), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
+		Frame::Frame( const std::string& key, const Id& id, const std::string& idstr, bool registration): MeshComponentIdName< VId, Frame>( key, id, idstr, registration), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
 			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {};
 
-		Frame::Frame( const std::string& key, const std::string& idstr, bool registration): MeshComponentIdName< VId, Frame>( key, idstr,registration), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
+		Frame::Frame( const std::string& key, const std::string& idstr, const Id& id, bool registration): MeshComponentIdName< VId, Frame>( key, id, idstr,registration), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
 			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {};
 
-		Frame::Frame( const std::string& key, const unsigned int& id, const std::string& idstr, bool registration): MeshComponentIdName< VId, Frame>( key, id, idstr,registration), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
-			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {};
-
-		Frame::Frame( const std::string& key, const IdVendor& idv, bool registration): MeshComponentIdName< VId, Frame>( key, idv,registration), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
-			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {};
-
+		Frame::Frame(const Id& nid): MeshComponentIdName< VId, Frame>( nid) {};
 
 		void Frame::convId( std::map<Id,Id>& map_id) {
 			for (size_t n=0; n<size(); n++) {
