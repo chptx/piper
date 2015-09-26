@@ -10,9 +10,9 @@ namespace piper {
 		unsigned int IdGenerator<T>::counter =0;
 
 		template <typename T>
-		std::map<IdFormat, int, IdFormatCompare > IdGenerator<T>::m_map_idf_id;
+		std::map<detail::IdFormat, int, detail::IdFormatCompare > IdGenerator<T>::m_map_idf_id;
 		template <typename T>
-		std::map<int, IdFormat> IdGenerator<T>::m_map_id_idf;
+		std::map<int, detail::IdFormat> IdGenerator<T>::m_map_id_idf;
 
 
 		template <typename T>
@@ -26,10 +26,73 @@ namespace piper {
 		}
 
 		template <typename T>
+		Id IdGenerator<T>::getIdfromIdFormat( const detail::IdFormat& idf) {
+			if ( !isRegisteredIdFormat( idf)) {
+				++lastId;
+				registerIdf( idf, lastId);
+			}
+			return m_map_idf_id[idf];
+		}
+
+		template <typename T>
+		Id IdGenerator<T>::getIdfromIdFormat( const std::string& key, const int& id) {
+			return getIdfromIdFormat( detail::IdFormat( key, id)); 
+		}
+
+		template <typename T>
+		Id IdGenerator<T>::getIdfromIdFormat( const std::string& key, const std::string& name) {
+			return getIdfromIdFormat( detail::IdFormat( key, name)); 
+		}
+
+		template <typename T>
+		Id IdGenerator<T>::getIdfromIdFormat( const std::string& key, const int& idv, const std::string& idstr) {
+			return getIdfromIdFormat( detail::IdFormat( key, idv, idstr)); 
+		}
+
+		//template <typename T>
+		//Id IdGenerator<T>::getIdfromIdFormat( const std::string& key, const IdVendor& idv) {
+		//	return getIdfromIdFormat( IdFormat( key, idv)); 
+		//}
+
+
+		template <typename T>
+		bool IdGenerator<T>::isRegisteredIdFormat( const detail::IdFormat& idf) {
+			return m_map_idf_id.find(idf)!=m_map_idf_id.end();
+		}
+
+		template <typename T>
+		bool IdGenerator<T>::isRegisteredIdFormat( const std::string& key, const int& id) {
+			return IdGenerator<T>::isRegisteredIdFormat( detail::IdFormat( key, id));
+		}
+
+		template <typename T>
+		bool IdGenerator<T>::isRegisteredIdFormat( const std::string& key, const std::string& name) {
+			return IdGenerator<T>::isRegisteredIdFormat( detail::IdFormat( key, name));
+		}
+
+		//template <typename T>
+		//bool IdGenerator<T>::isRegisteredIdFormat( const std::string& key, const IdVendor& idv) {
+		//	return IdGenerator<T>::isRegisteredIdFormat( IdFormat( key, idv));
+		//}
+
+		template <typename T>
+		bool IdGenerator<T>::isValidId(const int& id) {
+			return m_map_id_idf.find(id)!=m_map_id_idf.end();
+		}
+
+
+		template <typename T>
+		void IdGenerator<T>::registerIdf( const detail::IdFormat& idf, const Id& id) {
+			m_map_idf_id[idf] = id;
+			m_map_id_idf[m_map_idf_id[idf]] = idf;
+		}
+
+
+		template <typename T>
 		VId IdGenerator<T>::getIdfromIdFormat( const std::string& key) {
 			std::vector<Id> vid;
 			//std::vector<string> vidstr;
-			std::map<IdFormat, int, IdFormatCompare>::const_iterator it;
+			std::map<detail::IdFormat, int, detail::IdFormatCompare>::const_iterator it;
 			for (it=m_map_idf_id.begin(); it!=m_map_idf_id.end(); ++it) {
 				if ((it->first).m_k() == key)
 					vid.push_back( it->second);
@@ -40,7 +103,7 @@ namespace piper {
 		template <typename T>
 		void IdGenerator<T>::unregisteredId( const std::vector<Id>& vid) {			
 			for (std::vector<Id>::const_iterator it=vid.begin(); it!=vid.end(); ++it) {
-				IdFormat idf;
+				detail::IdFormat idf;
 				idf =  m_map_id_idf[ *it];
 				m_map_id_idf.erase( *it);
 				m_map_idf_id.erase ( idf);
@@ -73,7 +136,7 @@ namespace piper {
 		void IdGenerator<T>::serializeIdXml(tinyxml2::XMLElement* element, VId const& vid) {
 			VId vidpiper, vidvendor;
 			std::vector<std::string> vkey, vidstrvendor;
-			std::map<int, IdFormat>::const_iterator it;
+			std::map<int, detail::IdFormat>::const_iterator it;
 			int maxSize=100000;
 			int count=0;
 			for (it=m_map_id_idf.begin(); it!=m_map_id_idf.end(); ++it ) {
@@ -142,7 +205,7 @@ namespace piper {
 		void IdGenerator<T>::serializeIdXml(tinyxml2::XMLElement* element) {
 			VId vidpiper, vidvendor;
 			std::vector<std::string> vkey, vidstrvendor;
-			std::map<int, IdFormat>::const_iterator it;
+			std::map<int, detail::IdFormat>::const_iterator it;
 			int maxSize=100000;
 			int count=0;
 			for (it=m_map_id_idf.begin(); it!=m_map_id_idf.end(); ++it ) {
@@ -209,7 +272,7 @@ namespace piper {
 		template <typename T>
 		std::string IdGenerator<T>::infoIds() {
 			std::string str;
-			std::map<int, IdFormat>::const_iterator it;
+			std::map<int, detail::IdFormat>::const_iterator it;
 			for(it=m_map_id_idf.begin(); it!=m_map_id_idf.end(); ++it) {
 				std::string strcur = IdGenerator<T>::infoId( it->first);
 				strcur += "\n";
@@ -280,7 +343,7 @@ namespace piper {
 			std::vector<std::string>::const_iterator itvidstrvendor=vidstrvendor.begin();
 			std::vector<std::string>::const_iterator itvkey=vkey.begin();
 			for (itvidpiper=vidpiper.begin(); itvidpiper!=vidpiper.end(); ++itvidpiper) {
-				IdFormat idf( *itvkey, *itvidvendor, *itvidstrvendor);
+				detail::IdFormat idf( *itvkey, *itvidvendor, *itvidstrvendor);
 				registerIdf( idf, *itvidpiper);
 				++itvidvendor;
 				++itvidstrvendor;

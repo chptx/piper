@@ -69,18 +69,18 @@ namespace piper {
 				if (entity_idf.size()>0) {
 					Entity newentity;
 					// based on keyword, get type of mesh component
-					for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
+					for (vector<detail::IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
 						if (!GroupGroups::isRegisteredIdFormat( *it)) {
 							stringstream str;
 							str << "[FAILED] For entity: " << name << endl;
-							str << " Group (" << it->m_k() <<"-"<<it->m_id().m_id()<<"-"<<it->m_id().m_idstr() <<") is not defined in model"<<endl;
+							str << " Group (" << it->infoId() <<") is not defined in model"<<endl;
 							throw std::runtime_error(str.str().c_str());
 						}
-						Id id = GroupGroups::getIdfromIdFormat( *it) ;
+						Id id = GroupGroups::getIdfromIdFormat( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr()) ;
 						if (femodel->idExist<GroupElements1D>( id)) {
 							if (name!="Auto") {
 								newentity.setName( name);
-								newentity.groupElement1D.insert(id);
+								newentity.groupElement1D.insert( id);
 								//metadata.addEntity( newentity);
 							}
 							else {
@@ -198,11 +198,11 @@ namespace piper {
 						metadata.addLandmark(newlandmark);
 					}
 					else {
-						for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
+						for (vector<detail::IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
 							if (!GroupNode::isRegisteredIdFormat( *it)) {
 								stringstream str;
 								str << "[FAILED] For landmarks: " << name << endl;
-								str << " Group (" << it->m_k() <<"-"<<it->m_id().m_id()<<"-"<<it->m_id().m_idstr() <<") is not defined in model"<<endl;
+								str << " Group (" << it->m_k() <<"-"<<it->infoId() <<") is not defined in model"<<endl;
 								throw std::runtime_error(str.str().c_str());
 							}
                             std::string _name = femodel->get<GroupNode>( GroupNode::getIdfromIdFormat( *it))->getName();
@@ -228,7 +228,7 @@ namespace piper {
 			void AssociationControlPoint::fillmetadata( FEModel* femodel, Metadata& metadata) {
 				if (entity_idf.size()>0) {         
 					SId idgn;
-					for (vector<IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
+					for (vector<detail::IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
 						if (!GroupNode::isRegisteredIdFormat( *it)) {
 							stringstream str;
 							str << "[FAILED] For controlpoint: " << _id << endl;
@@ -256,7 +256,7 @@ namespace piper {
 				name = element->Attribute("name");
 				entityA = element->FirstChildElement("entity_master")->Attribute("name");
 				entityB = element->FirstChildElement("entity_slave")->Attribute("name");
-				vector<IdFormat> tmpidf;
+				vector<detail::IdFormat> tmpidf;
 				if (element->FirstChildElement("entity_master")->FirstChildElement("setFrame")->Attribute("type","global")) {
 					typeFrameA = "global";
 					tmpidf = keywordParseXml( element->FirstChildElement("entity_master")->FirstChildElement("setFrame")->FirstChildElement("keyword"));
@@ -355,7 +355,7 @@ namespace piper {
 						newJoint.setEntity2FrameId( frglobal->getId());
 					}
 					else {
-						newJoint.setEntity2FrameId(  Frame::getIdfromIdFormat( IdFormat("CreatedFrame",name)));
+						newJoint.setEntity2FrameId(  Frame::getIdfromIdFormat( detail::IdFormat("CreatedFrame",name)));
 					}
 				}
 
@@ -388,7 +388,7 @@ namespace piper {
 			void Associationparameter::fillmetadata( FEModel* femodel, Metadata& metadata) {
 				std::map<std::string, VId> parameterRequired;
 				VId vid;
-				for (vector<IdFormat>::const_iterator itt=parameterdescr.begin(); itt!=parameterdescr.end(); ++itt) {
+				for (vector<detail::IdFormat>::const_iterator itt=parameterdescr.begin(); itt!=parameterdescr.end(); ++itt) {
 					if (FEModelParameter::isRegisteredIdFormat( *itt))
 						vid.push_back( FEModelParameter::getIdfromIdFormat( *itt));
 				}
@@ -432,7 +432,7 @@ namespace piper {
 					}
 				}
 				entity1 = element->FirstChildElement("entity_contact_1")->Attribute("name");
-				std::vector< IdFormat> vidf = keywordParseXml( element->FirstChildElement("entity_contact_1")->FirstChildElement("setGroup")->FirstChildElement("keyword"));
+				std::vector< detail::IdFormat> vidf = keywordParseXml( element->FirstChildElement("entity_contact_1")->FirstChildElement("setGroup")->FirstChildElement("keyword"));
 				group1 = vidf[0];
 				vidf.clear();
 				entity2 = element->FirstChildElement("entity_contact_2")->Attribute("name");

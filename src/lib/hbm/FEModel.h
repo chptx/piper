@@ -105,15 +105,30 @@ namespace piper {
 			~FEModel();
 	
 			// ------------- Get -------------
-			//TODO
+			//
 			template< typename T>
 			T* get(const Id& id) {assert(sizeof(T) == 0);};
 			template< typename T>
+			T* get(const std::string& key, const Id& id, const std::string& idstr="none") const;
+			template< typename T>
+			T* get(const std::string& key, const std::string& idstr, const Id& id=-1) const;
+			//
+			template< typename T>
 			const T* get(const Id& id) const {assert(sizeof(T) == 0);};
 			template< typename T>
+			const T* get(const std::string& key, const Id& id, const std::string& idstr="none") const;
+			template< typename T>
+			const T* get(const std::string& key, const std::string& idstr, const Id& id=-1) const;
+
+			template< typename T>
 			GroupGroups getGroups(const SId& id) const {assert(sizeof(T) == 0);};
+
 			template< typename T>
 			bool idExist(const Id& id) const {assert(sizeof(T) == 0);};
+			template< typename T>
+			bool idExist(const std::string& key, const Id& id, const std::string& idstr="none") const;
+			template< typename T>
+			bool idExist(const std::string& key, const std::string& idstr, const Id& id=-1) const;
 			// ------------- Set -------------
 			template< typename T>
 			void set(T* component) {assert(sizeof(T) == 0);};
@@ -377,10 +392,11 @@ namespace piper {
 		template< >	HBM_EXPORT bool FEModel::idExist<GroupGroups>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<FEModelParameter>( const Id& id) const;
 
-		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupNode>( const SId& id) const;
-		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements1D>( const SId& id) const;
-		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements2D>( const SId& id) const;
-		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements3D>( const SId& id) const;
+// 		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupNode>( const SId& id) const;
+// 		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements1D>( const SId& id) const;
+// 		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements2D>( const SId& id) const;
+// 		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements3D>( const SId& id) const;
+
 	}
 }
 
