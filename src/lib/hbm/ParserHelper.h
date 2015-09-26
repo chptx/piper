@@ -119,7 +119,7 @@ namespace piper {
 				template<class T> const std::vector<T>& get( ) const;
 				template<class T, class U> void setValue( const U& rhs); 
 				virtual VarBase* clone() const=0;
-				virtual void convertIdVendor( std::vector<IdVendor>& idv) const=0;
+				virtual void convertIdVendor( std::vector<detail::IdVendor>& idv) const=0;
 				TypeVar getType() const {return m_type;};
 				ParseParam getParam() const {return m_param;};
 				void setParam( const ParseParam& param) { m_param=param;};
@@ -139,7 +139,7 @@ namespace piper {
 				const std::vector<T>& get() const {return m_var;}
 				void setValue(const T& var) {m_var.push_back(var);} 
 				size_t size() const {return m_var.size();}
-				void convertIdVendor( std::vector<IdVendor>& idv) const;
+				void convertIdVendor( std::vector<detail::IdVendor>& idv) const;
 
 				template <typename TT>
 				friend std::istream& operator>> (std::istream& is, Var<TT>* obj);
@@ -232,10 +232,10 @@ namespace piper {
 			void applyObjectMethod( ParserContext* p);
 
 			template< typename T>
-			static bool searchId(Id& idpiper, const IdVendor& idvendor, const std::set<std::string>& kwsource);
+			static bool searchId(Id& idpiper, const detail::IdVendor& idvendor, const std::set<std::string>& kwsource);
 
 			template< typename T>
-			static bool searchId(Id& idpiper, const IdVendor& idvendor, const std::string& kwsource);
+			static bool searchId(Id& idpiper, const detail::IdVendor& idvendor, const std::string& kwsource);
 
 			template<typename T>
 			static void apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
@@ -330,7 +330,7 @@ namespace piper {
 				static void Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
 
-			std::vector<IdFormat> keywordParseXml( tinyxml2::XMLElement* element);
+			std::vector<detail::IdFormat> keywordParseXml( tinyxml2::XMLElement* element);
 
 		}//Parser
 	}//hbm

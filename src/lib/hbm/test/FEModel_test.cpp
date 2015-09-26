@@ -130,10 +130,10 @@ protected:
 		EXPECT_EQ(0, femodel.getNodes().listId()[0]);
 		EXPECT_TRUE( Node::checkMapSize());
 		EXPECT_EQ(femodel.getNbNode(), Node::getMapSize());
-		EXPECT_TRUE(Node::isRegisteredIdFormat( IdFormat(kwnode,nodeid)));
-		EXPECT_GE(1e-5,std::abs(femodel.getNode( Node::getIdfromIdFormat( IdFormat(kwnode,nodeid))).getCoordX() - coordx));
-		EXPECT_GE(1e-5,std::abs(femodel.getNode( Node::getIdfromIdFormat( IdFormat(kwnode,nodeid))).getCoordY() - coordy));
-		EXPECT_GE(1e-5,std::abs(femodel.getNode( Node::getIdfromIdFormat( IdFormat(kwnode,nodeid))).getCoordZ() - coordz));
+		EXPECT_TRUE(Node::isRegisteredIdFormat( detail::IdFormat(kwnode,nodeid)));
+		EXPECT_GE(1e-5,std::abs(femodel.getNode( Node::getIdfromIdFormat( detail::IdFormat(kwnode,nodeid))).getCoordX() - coordx));
+		EXPECT_GE(1e-5,std::abs(femodel.getNode( Node::getIdfromIdFormat( detail::IdFormat(kwnode,nodeid))).getCoordY() - coordy));
+		EXPECT_GE(1e-5,std::abs(femodel.getNode( Node::getIdfromIdFormat( detail::IdFormat(kwnode,nodeid))).getCoordZ() - coordz));
 	}
 
 	void checkElement() {
@@ -143,12 +143,12 @@ protected:
 		EXPECT_TRUE( Element1D::checkMapSize());
 		EXPECT_EQ(femodel.getNbElement1D(), Element1D::getMapSize());
 		for(size_t n=0; n<kwe1d.size(); n++) {
-			EXPECT_TRUE(Element1D::isRegisteredIdFormat( IdFormat(kwe1d[n],e1did[n])));
-			VId elem=femodel.getElement1D( Element1D::getIdfromIdFormat( IdFormat(kwe1d[n],e1did[n]))).get();
+			EXPECT_TRUE(Element1D::isRegisteredIdFormat( detail::IdFormat(kwe1d[n],e1did[n])));
+			VId elem=femodel.getElement1D( Element1D::getIdfromIdFormat( detail::IdFormat(kwe1d[n],e1did[n]))).get();
 			EXPECT_TRUE(elem1d[n].size() == elem.size());
 			VId elemcheck;
 			for(size_t nn=0; nn<elem1d[n].size(); nn++) {
-				elemcheck.push_back( Node::getIdfromIdFormat( IdFormat(kwnode,elem1d[n][nn])));
+				elemcheck.push_back( Node::getIdfromIdFormat( detail::IdFormat(kwnode,elem1d[n][nn])));
 			}
 			EXPECT_TRUE(VectorMatch(elemcheck, elem));
 		}
@@ -191,12 +191,12 @@ protected:
 		//
 		if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) || 
 			(strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0)) {
-				EXPECT_EQ(8, femodel.getGroupNode( GroupNode::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1999990))).size());
-				EXPECT_EQ(10, femodel.getGroupNode( GroupNode::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1))).size());
-				EXPECT_EQ(1, femodel.getGroupElements1D( GroupElements1D::getIdfromIdFormat( IdFormat("*SET_BEAM_TITLE",10))).size());
-				EXPECT_EQ(2, femodel.getGroupElements2D( GroupElements2D::getIdfromIdFormat( IdFormat("*SET_SHELL_LIST_TITLE",11))).size());
-				EXPECT_EQ(1, femodel.getGroupElements3D( GroupElements3D::getIdfromIdFormat( IdFormat("*SET_SOLID_TITLE",1))).size());
-				EXPECT_EQ(3, femodel.getGroupGroups( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1))).size());
+				EXPECT_EQ(8, femodel.getGroupNode( GroupNode::getIdfromIdFormat( detail::IdFormat("*SET_NODE_LIST_TITLE",1999990))).size());
+				EXPECT_EQ(10, femodel.getGroupNode( GroupNode::getIdfromIdFormat( detail::IdFormat("*SET_NODE_LIST_TITLE",1))).size());
+				EXPECT_EQ(1, femodel.getGroupElements1D( GroupElements1D::getIdfromIdFormat( detail::IdFormat("*SET_BEAM_TITLE",10))).size());
+				EXPECT_EQ(2, femodel.getGroupElements2D( GroupElements2D::getIdfromIdFormat( detail::IdFormat("*SET_SHELL_LIST_TITLE",11))).size());
+				EXPECT_EQ(1, femodel.getGroupElements3D( GroupElements3D::getIdfromIdFormat( detail::IdFormat("*SET_SOLID_TITLE",1))).size());
+				EXPECT_EQ(3, femodel.getGroupGroups( GroupGroups::getIdfromIdFormat( detail::IdFormat("*SET_PART_LIST_TITLE",1))).size());
 		}
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 			EXPECT_EQ(1, femodel.getGroupElements3D( femodel.getGroupElements3D().listId()[0]).size());
@@ -217,12 +217,12 @@ protected:
 		EXPECT_EQ(0, femodel.getFrames().listId()[0]);
 		EXPECT_TRUE( Frame::checkMapSize());
 		EXPECT_EQ(femodel.getNbFrames(), Frame::getMapSize());
-		EXPECT_TRUE(Frame::isRegisteredIdFormat( IdFormat(kwframe[0], frameid[0])));
-		Frame fr=femodel.getFrame( Frame::getIdfromIdFormat( IdFormat(kwframe[0], frameid[0])));
-		EXPECT_EQ( Node::getIdfromIdFormat( IdFormat(kwnode, 6000011)), fr.getOriginId());
+		EXPECT_TRUE(Frame::isRegisteredIdFormat( detail::IdFormat(kwframe[0], frameid[0])));
+		Frame fr=femodel.getFrame( Frame::getIdfromIdFormat( detail::IdFormat(kwframe[0], frameid[0])));
+		EXPECT_EQ( Node::getIdfromIdFormat( detail::IdFormat(kwnode, 6000011)), fr.getOriginId());
 		EXPECT_EQ(AxisName::X, fr.getFirstDirection());
-		EXPECT_EQ( Node::getIdfromIdFormat( IdFormat(kwnode, 6000013)), fr.getFirstDirectionId());
-		EXPECT_EQ( Node::getIdfromIdFormat( IdFormat(kwnode, 6000014)), fr.getPlaneId());
+		EXPECT_EQ( Node::getIdfromIdFormat( detail::IdFormat(kwnode, 6000013)), fr.getFirstDirectionId());
+		EXPECT_EQ( Node::getIdfromIdFormat( detail::IdFormat(kwnode, 6000014)), fr.getPlaneId());
 		EXPECT_EQ(AxisName::Y, fr.getSecondDirection());
 	}
 
@@ -235,9 +235,9 @@ protected:
 			(strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0)) {
 				EXPECT_EQ(0, femodel.getParameters().listId()[0]);
 				EXPECT_EQ(7, femodel.getNbParameters());
-			std::vector<double> values=femodel.getFEModelParameter( FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015))).get("Density");
+			std::vector<double> values=femodel.getFEModelParameter( FEModelParameter::getIdfromIdFormat( detail::IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015))).get("Density");
 			EXPECT_EQ(1.1e-006, values[0] );
-				std::vector<double> valuesThick=femodel.getFEModelParameter( FEModelParameter::getIdfromIdFormat( IdFormat("*ELEMENT_SHELL_THICKNESS",7000410))).get("Thickness");
+				std::vector<double> valuesThick=femodel.getFEModelParameter( FEModelParameter::getIdfromIdFormat( detail::IdFormat("*ELEMENT_SHELL_THICKNESS",7000410))).get("Thickness");
 				EXPECT_TRUE(abs(0.674551 - valuesThick[0]) < 1e-7 );
 				EXPECT_TRUE(abs(0.801332 - valuesThick[1]) < 1e-7 );
 				EXPECT_TRUE(abs(0.716657 - valuesThick[2]) < 1e-7 );
@@ -246,9 +246,9 @@ protected:
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 			EXPECT_EQ(0, femodel.getParameters().listId()[0]);
 			EXPECT_EQ(2, femodel.getNbParameters());
-			std::vector<double> values=femodel.getFEModelParameter( FEModelParameter::getIdfromIdFormat( IdFormat("MATER",101))).get("Density");
+			std::vector<double> values=femodel.getFEModelParameter( FEModelParameter::getIdfromIdFormat( detail::IdFormat("MATER",101))).get("Density");
 			EXPECT_EQ(7.85e-006, values[0] );
-			std::vector<double> valuesThick=femodel.getFEModelParameter( FEModelParameter::getIdfromIdFormat( IdFormat("PART",7000000))).get("Thickness");
+			std::vector<double> valuesThick=femodel.getFEModelParameter( FEModelParameter::getIdfromIdFormat( detail::IdFormat("PART",7000000))).get("Thickness");
 			EXPECT_EQ(0.83, valuesThick[0] );
 		}
 	}
@@ -297,7 +297,7 @@ TEST_P(FEModel_test, vtufile)
 
 TEST_P(FEModel_test, updatemodel)
 {
-	Id id= Node::getIdfromIdFormat( IdFormat(kwnode,7020563)) ;
+	Id id= Node::getIdfromIdFormat( detail::IdFormat(kwnode,7020563)) ;
 	// modify one coordinate
 	double newx=10.0;
 	double newy=20.0;
@@ -311,13 +311,13 @@ TEST_P(FEModel_test, updatemodel)
 	if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) || 
 		(strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0)) {
 			//modify parameter for material keyword
-			Id id= FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)) ;
+			Id id= FEModelParameter::getIdfromIdFormat( detail::IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)) ;
 			newValue1.push_back( 10.0);
 			newValue2.push_back( 20.0);
 			femodel.getFEModelParameter( id).setValue("Density",newValue1);
 			femodel.getFEModelParameter( id).setValue("YoungModulus",newValue2);
 			//modify parameter for shell thickness
-			Id idThick= FEModelParameter::getIdfromIdFormat( IdFormat(IdFormat("*ELEMENT_SHELL_THICKNESS",7000410))) ;
+			Id idThick= FEModelParameter::getIdfromIdFormat( detail::IdFormat("*ELEMENT_SHELL_THICKNESS",7000410)) ;
 			newValueThick.push_back( 10.0);
 			newValueThick.push_back( 11.0);
 			newValueThick.push_back( 12.0);
@@ -326,14 +326,14 @@ TEST_P(FEModel_test, updatemodel)
 	}
 	else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 		//modify parameter for material keyword
-		Id id= FEModelParameter::getIdfromIdFormat( IdFormat("MATER",101)) ;
+		Id id= FEModelParameter::getIdfromIdFormat( detail::IdFormat("MATER",101)) ;
 		std::vector<double> tmpp=femodel.getFEModelParameter( id).get("ModuleG");
 		newValue1.push_back( 10.0);
 		newValue2.push_back( 20.0);
 		femodel.getFEModelParameter( id).setValue("Density",newValue1);
 		femodel.getFEModelParameter( id).setValue("ModuleG",newValue2);
 		//modify parameter for shell thickness
-		Id idThick= FEModelParameter::getIdfromIdFormat( IdFormat("PART",7000000)) ;
+		Id idThick= FEModelParameter::getIdfromIdFormat( detail::IdFormat("PART",7000000)) ;
 		newValueThick.push_back( 13.5);
 		femodel.getFEModelParameter( idThick).setValue("Thickness",newValueThick);
 	}
@@ -352,7 +352,7 @@ TEST_P(FEModel_test, updatemodel)
 	mcheck.parse( p, modelfileupdated, true);
 
 	//check new value for node coordinate
-	Id idcheck= Node::getIdfromIdFormat( IdFormat(kwnode,7020563)) ;
+	Id idcheck= Node::getIdfromIdFormat( detail::IdFormat(kwnode,7020563)) ;
 	EXPECT_GE(1e-6,std::abs(mcheck.getNode( idcheck).getCoordX() - 10.0));
 	EXPECT_GE(1e-6,std::abs(mcheck.getNode( idcheck).getCoordY() - 20.0));
 	EXPECT_GE(1e-6,std::abs(mcheck.getNode( idcheck).getCoordZ() - 30.0));
@@ -360,19 +360,19 @@ TEST_P(FEModel_test, updatemodel)
 	//check new value parameter
 	if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) || 
 		(strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0)) {
-			Id idcheck= FEModelParameter::getIdfromIdFormat( IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)) ;
+			Id idcheck= FEModelParameter::getIdfromIdFormat( detail::IdFormat("*MAT_PLASTIC_KINEMATIC_TITLE",7000015)) ;
 			EXPECT_GE(1e-6,std::abs(mcheck.getFEModelParameter( idcheck).get("Density")[0] - newValue1[0]));
 			EXPECT_GE(1e-6,std::abs(mcheck.getFEModelParameter( idcheck).get("YoungModulus")[0] - newValue2[0]));
-			Id idThickcheck= FEModelParameter::getIdfromIdFormat( IdFormat(IdFormat("*ELEMENT_SHELL_THICKNESS",7000410))) ;
+			Id idThickcheck= FEModelParameter::getIdfromIdFormat( detail::IdFormat("*ELEMENT_SHELL_THICKNESS",7000410)) ;
 			std::vector<double> checkvaluethick=mcheck.getFEModelParameter( idThickcheck).get("Thickness");
 			EXPECT_TRUE(VectorMatch(newValueThick, checkvaluethick));
 	}
 	else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
-		Id idcheck= FEModelParameter::getIdfromIdFormat( IdFormat("MATER",101)) ;
+		Id idcheck= FEModelParameter::getIdfromIdFormat( detail::IdFormat("MATER",101)) ;
 		std::vector<double> tmp=mcheck.getFEModelParameter( idcheck).get("ModuleG");
 		EXPECT_GE(1e-6,std::abs(mcheck.getFEModelParameter( idcheck).get("Density")[0] - newValue1[0]));
 		EXPECT_GE(1e-6,std::abs(mcheck.getFEModelParameter( idcheck).get("ModuleG")[0] - newValue2[0]));
-		Id idThickcheck= FEModelParameter::getIdfromIdFormat( IdFormat("PART",7000000)) ;
+		Id idThickcheck= FEModelParameter::getIdfromIdFormat( detail::IdFormat("PART",7000000)) ;
 		std::vector<double> checkvaluethick=mcheck.getFEModelParameter( idThickcheck).get("Thickness");
 		EXPECT_TRUE(VectorMatch(newValueThick, checkvaluethick));
 	}

@@ -524,15 +524,15 @@ namespace piper {
 			}
 
 
-			vector<IdFormat> keywordParseXml( tinyxml2::XMLElement* element) {
-				vector<IdFormat> vidf;
+			vector<detail::IdFormat> keywordParseXml( tinyxml2::XMLElement* element) {
+				vector<detail::IdFormat> vidf;
 				while (element!=nullptr) {
 					string kw =element->Attribute("kw");
 					if (element->FirstChildElement("id")) {
 						VId vid;
 						parseIds( vid, element->FirstChildElement("id"));
 						for (VId::const_iterator it=vid.begin(); it!=vid.end(); ++it) {
-							IdFormat idf(kw, *it);
+							detail::IdFormat idf(kw, *it);
 							vidf.push_back( idf);
 						}
 					}
@@ -540,7 +540,7 @@ namespace piper {
 						vector<string> vname;
 						parseNames( vname, element->FirstChildElement("name"));
 						for (vector<string>::const_iterator it=vname.begin(); it!=vname.end(); ++it) {
-							IdFormat idf(kw, *it);
+							detail::IdFormat idf(kw, *it);
 							vidf.push_back( idf);
 						}
 					}
