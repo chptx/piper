@@ -28,16 +28,16 @@ MeshPiper::MeshPiper(piper::hbm::HumanBodyModel const& model, std::string const&
 // 		addElement(elem);
 // 	}
 // =======
-    Entity const& entity = model.metadata().entity(entityName);
-    // group element 2D
-    for (auto it = entity.groupElement2D.begin(); it != entity.groupElement2D.end(); ++it) {
-        SId sid = fem.getGroupElements2D(*it).get();
-        for(auto it=sid.begin(); it!=sid.end(); ++it) {
-            Element2D const& elem = fem.getElement2D(*it);
-            addElement(elem);
-        }
-    }
-// >>>>>>> [fix] adapt meshpiper to new Id management
+	Entity const& entity = model.metadata().entity(entityName);
+
+    std::vector<ElemDef> const& env2d = entity.getEnvelopElements(fem);
+
+	// add element 2D
+	for (auto it=env2d.begin(); it!=env2d.end(); ++it) {
+		Element2D elem;
+		elem.set( *it);
+		addElement(elem);
+	}
 }
 
 void MeshPiper::addNode(Node const& node)
