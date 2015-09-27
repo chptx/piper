@@ -144,10 +144,8 @@ namespace piper {
 					Id id;
 					std::vector<detail::IdVendor> idv;
 					(*itv)->convertIdVendor( idv);
-					if (T::isRegisteredIdFormat( kw, idv[0].m_id(), idv[0].m_idstr())) {
-						if (femodel->idExist<T>(  kw, idv[0].m_id(), idv[0].m_idstr())) {	
-							vid.push_back( femodel->get<T>(  kw, idv[0].m_id(), idv[0].m_idstr())->getId());
-						}
+					if (femodel->idExist<T>(  kw, idv[0].m_id(), idv[0].m_idstr())) {	
+						vid.push_back( femodel->get<T>(  kw, idv[0].m_id(), idv[0].m_idstr())->getId());
 					}
 				}
 			}
@@ -262,7 +260,7 @@ namespace piper {
 				std::vector<Id> elemdef; //nid piper for eleme def
 				for (std::vector<Id>::const_iterator iti=elemVendor.begin(); iti!=elemVendor.end(); ++iti) {
 					Id idpiperadd;
-					if(IdGenerator<Node>::searchId(idpiperadd, *iti, kwsource))
+					if(IdGenerator<Node>::searchId(idpiperadd, kwsource, *iti))
 						elemdef.push_back( idpiperadd);
 					else {
 						// register new node id
@@ -287,7 +285,7 @@ namespace piper {
 				if (type == "nodeid") {
 					Id idVendor = vb[0]->get<Id>( 0);  //get node id  that  defines origin
 					Id idpiperadd;
-					if(IdGenerator<Node>::searchId(idpiperadd, idVendor, kwsource))
+					if(IdGenerator<Node>::searchId(idpiperadd, kwsource, idVendor))
 						femodel->get<T>( id)->setOrigin( idpiperadd);
 				}
 				else if (type == "coord") {
@@ -320,7 +318,7 @@ namespace piper {
 				if (type == "nodeid") {
 					Id idVendor = vb[0]->get<Id>( 0);  //get node id  that  defines origin
 					Id idpiperadd;
-					if(IdGenerator<Node>::searchId(idpiperadd, idVendor, kwsource))
+					if(IdGenerator<Node>::searchId(idpiperadd, kwsource, idVendor))
 						femodel->get<T>( id)->setFirstDirection( idpiperadd);
 				}
 				else if (type == "coord") {
@@ -361,7 +359,7 @@ namespace piper {
 				if (type == "nodeid") {
 					Id idVendor = vb[0]->get<Id>( 0);  //get node id  that  defines plane
 					Id idpiperadd;
-					if(IdGenerator<Node>::searchId(idpiperadd, idVendor, kwsource))
+					if(IdGenerator<Node>::searchId(idpiperadd, kwsource, idVendor))
 						femodel->get<T>( id)->setSecondDirection( idpiperadd);
 				}
 				else if (type == "coord") {
@@ -433,7 +431,7 @@ namespace piper {
 				vb[0]->convertIdVendor( addvendorid);
 				for (std::vector<detail::IdVendor>::const_iterator iti=addvendorid.begin(); iti!=addvendorid.end(); ++iti) {
 					Id idpiperadd;
-					if(IdGenerator<Tadd>::searchId(idpiperadd, *iti, kwsource))
+					if(IdGenerator<Tadd>::searchId(idpiperadd, kwsource, iti->m_id(), iti->m_idstr()))
 						femodel->get<T>( id)->addInGroup( idpiperadd);
 				}
 			}
@@ -443,7 +441,7 @@ namespace piper {
 				std::vector<IdVendor> addvendorid;
 				vb[0]->convertIdVendor( addvendorid);
 				Id idframe;
-				if (IdGenerator<Frame>::searchId(idframe, addvendorid[0], kwsource)) {
+				if (IdGenerator<Frame>::searchId(idframe, kwsource, addvendorid[0])) {
 					Eigen::Quaternion<double> quat=femodel->getFrameOrientation( idframe);
 					Eigen::Matrix3d orient =  quat.toRotationMatrix();
 					Coord org=femodel->getFrameOrigin( idframe);
