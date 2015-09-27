@@ -25,6 +25,26 @@ namespace piper {
 
 		}
 
+		template< typename T>
+		bool IdGenerator<T>::searchId(Id& idpiper, const detail::IdVendor& idvendor, const std::set<std::string>& kwsource) {
+			for(std::set<std::string>::const_iterator it=kwsource.begin(); it!=kwsource.end(); ++it) {
+				if (T::isRegisteredIdFormat(*it, idvendor.m_id(), idvendor.m_idstr())) {
+					idpiper =  T::getIdfromIdFormat( *it, idvendor.m_id(), idvendor.m_idstr());
+					return true;
+				}
+			}
+			return false;
+		}
+
+		template< typename T>
+		bool IdGenerator<T>::searchId(Id& idpiper, const detail::IdVendor& idvendor, const std::string& kwsource) {
+			if (T::isRegisteredIdFormat(kwsource, idvendor.m_id(), idvendor.m_idstr())) {
+				idpiper =  T::getIdfromIdFormat( detail::IdFormat(kwsource, idvendor));
+				return true;
+			}
+			return false;
+		}
+
 		template <typename T>
 		Id IdGenerator<T>::getIdfromIdFormat( const detail::IdFormat& idf) {
 			if ( !isRegisteredIdFormat( idf)) {

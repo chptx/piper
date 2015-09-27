@@ -79,47 +79,46 @@ namespace piper {
 							str << " Group (" << it->infoId() <<") is not defined in model"<<endl;
 							throw std::runtime_error(str.str().c_str());
 						}
-						Id id = GroupGroups::getIdfromIdFormat( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr()) ;
 						if (femodel->idExist<GroupElements1D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
 							if (name!="Auto") {
 								newentity.setName( name);
-								newentity.groupElement1D.insert( id);
+								newentity.groupElement1D.insert( femodel->get<GroupElements1D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
 								//metadata.addEntity( newentity);
 							}
 							else {
-								newentity.setName( femodel->get<GroupElements1D>( id)->getName());
-								newentity.groupElement1D.insert( id);
+								newentity.setName( femodel->get<GroupElements1D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getName());
+								newentity.groupElement1D.insert( femodel->get<GroupElements1D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
 								//metadata.addEntity( newentity);
 							}
 						}
-						else if (femodel->idExist<GroupElements2D>( id)) {
+						else if (femodel->idExist<GroupElements2D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
 							if (name!="Auto") {
 								newentity.setName( name);
-								newentity.groupElement2D.insert(id);
+								newentity.groupElement2D.insert(femodel->get<GroupElements2D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
 								//metadata.addEntity( newentity);
 							}
 							else {
-								newentity.setName( femodel->get<GroupElements2D>( id)->getName());
-								newentity.groupElement2D.insert( id);
+								newentity.setName( femodel->get<GroupElements2D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getName());
+								newentity.groupElement2D.insert( femodel->get<GroupElements2D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
 								//metadata.addEntity( newentity);
 							}
 						}
-						else if (femodel->idExist<GroupElements3D>( id)) {
+						else if (femodel->idExist<GroupElements3D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
 							if (name!="Auto") {
 								newentity.setName( name);
-								newentity.groupElement3D.insert(id);
+								newentity.groupElement3D.insert(femodel->get<GroupElements3D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
 								//metadata.addEntity( newentity);
 							}
 							else {
-								newentity.setName( femodel->get<GroupElements3D>( id)->getName());
-								newentity.groupElement3D.insert( id);
+								newentity.setName( femodel->get<GroupElements3D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getName());
+								newentity.groupElement3D.insert( femodel->get<GroupElements3D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
 								//metadata.addEntity( newentity);
 							}
 						}
-						else if (femodel->idExist<GroupGroups>( id)) {
+						else if (femodel->idExist<GroupGroups>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
 							if (name!="Auto") {
 								newentity.setName( name);
-								set<Id> vgid=femodel->get<GroupGroups>( id)->get();
+								set<Id> vgid=femodel->get<GroupGroups>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->get();
 								for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
 									if (femodel->idExist<GroupNode>( *itg))
 										newentity.groupNode.insert( *itg);
@@ -133,8 +132,9 @@ namespace piper {
 								//metadata.addEntity( newentity);
 							}
 							else {
-								newentity.setName( femodel->get<GroupGroups>( id)->getName());
-								set<Id> vgid=femodel->get<GroupGroups>( id)->get();
+
+								newentity.setName( femodel->get<GroupGroups>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getName());
+								set<Id> vgid=femodel->get<GroupGroups>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->get();
 								for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
 									if (femodel->idExist<GroupNode>( *itg))
 										newentity.groupNode.insert( *itg);
@@ -196,7 +196,7 @@ namespace piper {
 							throw std::runtime_error(str.str().c_str());
 						}
 						Landmark newlandmark(name, m_typelandmark);
-						newlandmark.groupNode.insert(GroupNode::getIdfromIdFormat( entity_idf.begin()->m_k(), entity_idf.begin()->m_id().m_id(), entity_idf.begin()->m_id().m_idstr()));
+						newlandmark.groupNode.insert(femodel->get<GroupNode>( entity_idf.begin()->m_k(), entity_idf.begin()->m_id().m_id(), entity_idf.begin()->m_id().m_idstr())->getId());
 						metadata.addLandmark(newlandmark);
 					}
 					else {
@@ -391,8 +391,8 @@ namespace piper {
 				std::map<std::string, VId> parameterRequired;
 				VId vid;
 				for (vector<detail::IdFormat>::const_iterator itt=parameterdescr.begin(); itt!=parameterdescr.end(); ++itt) {
-					if( femodel->get<FEModelParameter>(  itt->m_k(), itt->m_id().m_id(), itt->m_id().m_idstr()))
-						vid.push_back( FEModelParameter::getIdfromIdFormat( itt->m_k(), itt->m_id().m_id(), itt->m_id().m_idstr()));
+					if( femodel->idExist<FEModelParameter>(  itt->m_k(), itt->m_id().m_id(), itt->m_id().m_idstr()))
+						vid.push_back( femodel->get<FEModelParameter>(  itt->m_k(), itt->m_id().m_id(), itt->m_id().m_idstr())->getId());
 				}
 				parameterRequired[name] = vid;
 				//

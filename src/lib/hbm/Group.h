@@ -85,7 +85,7 @@ namespace piper {
 
 		};
 
-		class GroupId {};
+		class GroupId: public MeshComponentIdName<SId, GroupId>	{};
 
 		class GroupNode: public Group<Node, GroupId> {
 		public:
