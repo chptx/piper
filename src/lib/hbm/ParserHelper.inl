@@ -131,25 +131,7 @@ namespace piper {
 
 
 
-			template< typename T>
-			bool searchId(Id& idpiper, const detail::IdVendor& idvendor, const std::set<std::string>& kwsource) {
-				for(std::set<std::string>::const_iterator it=kwsource.begin(); it!=kwsource.end(); ++it) {
-					if (T::isRegisteredIdFormat(*it, idvendor.m_id(), idvendor.m_idstr())) {
-						idpiper =  T::getIdfromIdFormat( *it, idvendor.m_id(), idvendor.m_idstr());
-						return true;
-					}
-				}
-				return false;
-			}
 
-			template< typename T>
-			bool searchId(Id& idpiper, const detail::IdVendor& idvendor, const std::string& kwsource) {
-				if (T::isRegisteredIdFormat(*it, idvendor.m_id(), idvendor.m_idstr())) {
-					idpiper =  T::getIdfromIdFormat( detail::IdFormat(kwsource, idvendor));
-					return true;
-				}
-				return false;
-			}
 
 
 			template<typename T>
@@ -163,9 +145,8 @@ namespace piper {
 					std::vector<detail::IdVendor> idv;
 					(*itv)->convertIdVendor( idv);
 					if (T::isRegisteredIdFormat( kw, idv[0].m_id(), idv[0].m_idstr())) {
-						id = T::getIdfromIdFormat( kw, idv[0].m_id(), idv[0].m_idstr()) ;
-						if (femodel->idExist<T>( id)) {	
-							vid.push_back( id);
+						if (femodel->idExist<T>(  kw, idv[0].m_id(), idv[0].m_idstr())) {	
+							vid.push_back( femodel->get<T>(  kw, idv[0].m_id(), idv[0].m_idstr())->getId());
 						}
 					}
 				}
@@ -189,12 +170,11 @@ namespace piper {
 				for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
 					std::vector<detail::IdVendor> idv;
 					(*itv)->convertIdVendor( idv);
-					Id id=T::getIdfromIdFormat( kw, idv[0].m_id(), idv[0].m_idstr()) ; // get piper id
-					if (!femodel->idExist<T>( id)) {	
+					if (!femodel->idExist<T>( kw, idv[0].m_id(), idv[0].m_idstr())) {	
 						curobj=new T( kw, idv[0].m_id(), idv[0].m_idstr());
 						femodel->set( curobj);
 					}
-					vidpiper.push_back( id);
+					vidpiper.push_back( femodel->get<T>( kw, idv[0].m_id(), idv[0].m_idstr())->getId());
 				}
 				return vidpiper;
 			}
@@ -282,12 +262,14 @@ namespace piper {
 				std::vector<Id> elemdef; //nid piper for eleme def
 				for (std::vector<Id>::const_iterator iti=elemVendor.begin(); iti!=elemVendor.end(); ++iti) {
 					Id idpiperadd;
-					if(searchId<Node>(idpiperadd, *iti, kwsource))
+					if(IdGenerator<Node>::searchId(idpiperadd, *iti, kwsource))
 						elemdef.push_back( idpiperadd);
 					else {
 						// register new node id
 						Id curid= *iti;
-						elemdef.push_back( Node::getIdfromIdFormat( *kwsource.begin(), *iti));
+						Node* nd=new Node( *kwsource.begin(), *iti);
+						femodel->set<Node>( nd);
+						elemdef.push_back( nd->getId());
 					}
 				}
 				if (elemdef.size() == elemVendor.size()) {
@@ -305,7 +287,7 @@ namespace piper {
 				if (type == "nodeid") {
 					Id idVendor = vb[0]->get<Id>( 0);  //get node id  that  defines origin
 					Id idpiperadd;
-					if(searchId<Node>(idpiperadd, idVendor, kwsource))
+					if(IdGenerator<Node>::searchId(idpiperadd, idVendor, kwsource))
 						femodel->get<T>( id)->setOrigin( idpiperadd);
 				}
 				else if (type == "coord") {
@@ -338,7 +320,7 @@ namespace piper {
 				if (type == "nodeid") {
 					Id idVendor = vb[0]->get<Id>( 0);  //get node id  that  defines origin
 					Id idpiperadd;
-					if(searchId<Node>(idpiperadd, idVendor, kwsource))
+					if(IdGenerator<Node>::searchId(idpiperadd, idVendor, kwsource))
 						femodel->get<T>( id)->setFirstDirection( idpiperadd);
 				}
 				else if (type == "coord") {
@@ -382,7 +364,7 @@ namespace piper {
 				if (type == "nodeid") {
 					Id idVendor = vb[0]->get<Id>( 0);  //get node id  that  defines plane
 					Id idpiperadd;
-					if(searchId<Node>(idpiperadd, idVendor, kwsource))
+					if(IdGenerator<Node>::searchId(idpiperadd, idVendor, kwsource))
 						femodel->get<T>( id)->setSecondDirection( idpiperadd);
 				}
 				else if (type == "coord") {
@@ -457,66 +439,17 @@ namespace piper {
 				vb[0]->convertIdVendor( addvendorid);
 				for (std::vector<detail::IdVendor>::const_iterator iti=addvendorid.begin(); iti!=addvendorid.end(); ++iti) {
 					Id idpiperadd;
-					if(searchId<Tadd>(idpiperadd, *iti, kwsource))
+					if(IdGenerator<Tadd>::searchId(idpiperadd, *iti, kwsource))
 						femodel->get<T>( id)->addInGroup( idpiperadd);
 				}
 			}
-
-			//template<typename T>
-			//void apply_setCenter<T>::Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
-			//	std::vector<IdVendor> addvendorid;
-			//	vb[0]->convertIdVendor( addvendorid);
-			//	for (std::vector<IdVendor>::const_iterator iti=addvendorid.begin(); iti!=addvendorid.end(); ++iti) {
-			//		Id idpiperadd;
-			//		if(searchId<Node>(idpiperadd, *iti, kwsource)) {
-			//			//create a new Frame in femodel
-			//			//Id idnewframe = Frame::getIdfromIdFormat( IdFormat("FrameSupportJoint",femodel->getFrames().getMaxId()+1));
-			//			Frame* fr=new Frame( "FrameSupportJoint", femodel->getFrames().getMaxId()+1);
-			//			//set origin of the frame
-			//			fr->setOrigin( idpiperadd) ;
-			//			//add new frame in femodel
-			//			femodel->set<Frame>( fr);
-			//			// 
-			//			femodel->get<T>( id)->setJointFrameId( fr->getId());
-			//		}
-			//	}
-			//}
-
-			//template<typename T>
-			//void apply_setAxis<T>::Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
-			//	std::vector<IdVendor> addvendorid;
-			//	vb[0]->convertIdVendor( addvendorid);
-			//	for (std::vector<IdVendor>::const_iterator iti=addvendorid.begin(); iti!=addvendorid.end(); ++iti) {
-			//		Id idpiperadd;
-			//		if(searchId<Node>(idpiperadd, *iti, kwsource)) {
-			//			//get frame of the joint
-			//			Id frid = femodel->getJoint( id).getJointFrameId();
-			//			Frame fr=femodel->getFrame( frid);
-			//			fr.setFirstDirection( idpiperadd);
-			//			fr.setFirstDirection( AxisName::X);
-			//			//
-			//			Coord ndfirst = femodel->getNode( idpiperadd).get();
-			//			double x=ndfirst[0] + 2;
-			//			double y=ndfirst[1] + 5;
-			//			double z=ndfirst[2] + 3;
-			//			Node* newnode = new Node( "NodeAdded"); 
-			//			newnode->setCoord( x,y,z);
-			//			femodel->set<Node>( newnode);
-			//			fr.setSecondDirection( newnode->getId());
-			//			fr.setSecondDirection( AxisName::Y);
-			//			// set dof of the revolute
-			//			std::array<bool,6> dof={false,false,false,true, false, false};
-			//			femodel->getJoint( id).setDoF( dof);
-			//		}
-			//	}
-			//}
 
 			template<typename T>
 			void apply_setFrame<T>::Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
 				std::vector<IdVendor> addvendorid;
 				vb[0]->convertIdVendor( addvendorid);
 				Id idframe;
-				if (searchId<Frame>(idframe, addvendorid[0], kwsource)) {
+				if (IdGenerator<Frame>::searchId(idframe, addvendorid[0], kwsource)) {
 					Eigen::Quaternion<double> quat=femodel->getFrameOrientation( idframe);
 					Eigen::Matrix3d orient =  quat.toRotationMatrix();
 					Coord org=femodel->getFrameOrigin( idframe);
@@ -524,26 +457,13 @@ namespace piper {
 					coord.push_back(org[0]+orient(0,0));
 					coord.push_back(org[1]+orient(0,1));
 					coord.push_back(org[2]+orient(0,2));					
-					Id idaxe=Node::getIdfromIdFormat( detail::IdFormat("NodeCreateforJoint",femodel->getNodes().getMaxId()+1));
-					Node* nd=new Node(idaxe,coord[0],coord[1],coord[2]);
+					//Id idaxe=Node::getIdfromIdFormat( detail::IdFormat("NodeCreateforJoint",femodel->getNodes().getMaxId()+1));
+					Node* nd=new Node( "NodeCreateforJoint");
+					nd->setCoord( coord[0], coord[1], coord[2]);
 					femodel->set( nd);
 					//femodel->get<T>( id)->addNodeDef( idaxe);
 				}
 			}
-
-			//template<typename T>
-			//void apply_setDof<T>::Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
-			//	std::string strdof=vb[0]->get<std::string>( 0);
-			//	std::array<bool,6> arraydof;
-			//	bool value;
-			//	std::stringstream elemValue( strdof);
-			//	int n=0;
-			//	while(elemValue >> value){
-			//		arraydof[n] = value;
-			//		n++;
-			//	}
-			//	femodel->get<T>( id)->setDoF( arraydof);
-			//}
 
 			template<typename T>
 			void apply_setValue<T>::Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel) {
@@ -563,7 +483,7 @@ namespace piper {
 					Id id;
 					std::vector<IdVendor> idv;
 					(*itv)->convertIdVendor( idv);
-					id = T::getIdfromIdFormat( detail::IdFormat(kw, idv[0])) ;
+					id = femodel->get<T>( kw, idv[0].m_id(), idv[0].m_idstr())->getId() ;
 					vidpiper.push_back( id);
 				}
 				return vidpiper;

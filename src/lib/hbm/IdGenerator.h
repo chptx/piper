@@ -77,18 +77,30 @@ namespace piper {
 			};
 
 		}
+
 		template <typename T>
 		class HBM_EXPORT IdGenerator {
+
+			friend class FEModel;
+
 			static std::map<detail::IdFormat, int, detail::IdFormatCompare> m_map_idf_id;
 			static std::map<int, detail::IdFormat> m_map_id_idf;
 		public:
 			IdGenerator();
 			~IdGenerator();
 
+
+
+			static bool searchId(Id& idpiper, const detail::IdVendor& idvendor, const std::set<std::string>& kwsource);
+
+
+			static bool searchId(Id& idpiper, const detail::IdVendor& idvendor, const std::string& kwsource);
+
+
+
+
 			static size_t getMapSize();
 			static bool checkMapSize();
-			static Id getIdfromIdFormat( const std::string& key, const int& id, const std::string& idstr="none");
-			static Id getIdfromIdFormat( const std::string& key, const std::string& idstr, const Id& id=-1);
 			static VId getIdfromIdFormat( const std::string& key);
 
 			bool static isRegisteredIdFormat( const std::string& key, const int& id, const std::string& idstr="none");
@@ -109,7 +121,11 @@ namespace piper {
 
 		protected:
 			static std::string infoId( Id const& id) ;
+
 			static Id getIdfromIdFormat( const detail::IdFormat& idf);
+			static Id getIdfromIdFormat( const std::string& key, const int& id, const std::string& idstr="none");
+			static Id getIdfromIdFormat( const std::string& key, const std::string& idstr, const Id& id=-1);
+
 			bool static isRegisteredIdFormat( const detail::IdFormat& idf);
 
 

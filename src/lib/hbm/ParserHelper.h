@@ -231,11 +231,6 @@ namespace piper {
 
 			void applyObjectMethod( ParserContext* p);
 
-			template< typename T>
-			static bool searchId(Id& idpiper, const detail::IdVendor& idvendor, const std::set<std::string>& kwsource);
-
-			template< typename T>
-			static bool searchId(Id& idpiper, const detail::IdVendor& idvendor, const std::string& kwsource);
 
 			template<typename T>
 			static void apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
