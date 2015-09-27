@@ -109,9 +109,9 @@ namespace piper {
 			template< typename T>
 			T* get(const Id& id) {assert(sizeof(T) == 0);};
 			template< typename T>
-			T* get(const std::string& key, const Id& id, const std::string& idstr="none") const;
+			T* get(const std::string& key, const Id& id, const std::string& idstr="none");
 			template< typename T>
-			T* get(const std::string& key, const std::string& idstr, const Id& id=-1) const;
+			T* get(const std::string& key, const std::string& idstr, const Id& id=-1);
 			//
 			template< typename T>
 			const T* get(const Id& id) const {assert(sizeof(T) == 0);};
@@ -392,11 +392,23 @@ namespace piper {
 		template< >	HBM_EXPORT bool FEModel::idExist<GroupGroups>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<FEModelParameter>( const Id& id) const;
 
-// 		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupNode>( const SId& id) const;
-// 		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements1D>( const SId& id) const;
-// 		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements2D>( const SId& id) const;
-// 		template< >	HBM_EXPORT GroupGroups FEModel::getGroups<GroupElements3D>( const SId& id) const;
+		template< >	HBM_EXPORT bool FEModel::idExist<GroupNode>( const std::string& key, const Id& id, const std::string& idstr) const;
+		template< >	HBM_EXPORT bool FEModel::idExist<GroupElements1D>( const std::string& key, const Id& id, const std::string& idstr) const;
+		template< >	HBM_EXPORT bool FEModel::idExist<GroupElements2D>( const std::string& key, const Id& id, const std::string& idstr) const;
+		template< >	HBM_EXPORT bool FEModel::idExist<GroupElements3D>( const std::string& key, const Id& id, const std::string& idstr) const;
+		template< >	HBM_EXPORT bool FEModel::idExist<GroupGroups>( const std::string& key, const Id& id, const std::string& idstr) const;
 
+		template< >	HBM_EXPORT const GroupNode* FEModel::get<GroupNode>( const std::string& key, const Id& id, const std::string& idstr) const;
+		template< >	HBM_EXPORT const GroupElements1D* FEModel::get<GroupElements1D>( const std::string& key, const Id& id, const std::string& idstr) const;
+		template< >	HBM_EXPORT const GroupElements2D* FEModel::get<GroupElements2D>( const std::string& key, const Id& id, const std::string& idstr) const;
+		template< >	HBM_EXPORT const GroupElements3D* FEModel::get<GroupElements3D>( const std::string& key, const Id& id, const std::string& idstr) const;
+		template< >	HBM_EXPORT const GroupGroups* FEModel::get<GroupGroups>( const std::string& key, const Id& id, const std::string& idstr) const;
+
+		template< >	HBM_EXPORT GroupNode* FEModel::get<GroupNode>( const std::string& key, const Id& id, const std::string& idstr);
+		template< >	HBM_EXPORT GroupElements1D* FEModel::get<GroupElements1D>( const std::string& key, const Id& id, const std::string& idstr);
+		template< >	HBM_EXPORT GroupElements2D* FEModel::get<GroupElements2D>( const std::string& key, const Id& id, const std::string& idstr);
+		template< >	HBM_EXPORT GroupElements3D* FEModel::get<GroupElements3D>( const std::string& key, const Id& id, const std::string& idstr);
+		template< >	HBM_EXPORT GroupGroups* FEModel::get<GroupGroups>( const std::string& key, const Id& id, const std::string& idstr);
 	}
 }
 

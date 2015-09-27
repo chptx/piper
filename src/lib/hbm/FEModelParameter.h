@@ -11,9 +11,7 @@
 #	define HBM_EXPORT
 #endif
 
-#include "MeshComponent.h"
 #include "MeshComponentContainer.h"
-#include "types.h"
 
 #include <string>
 #include <set>

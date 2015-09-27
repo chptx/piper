@@ -437,15 +437,15 @@ namespace piper {
 
 
 
+        Id FEModel::getMaxNodeId(){
+            return m_nodes.getMaxId();
+        }
+
 		template< >
 		GroupNode* FEModel::get<GroupNode>( const Id& id) {
 			return m_gnodes.getEntity( id);
 		}
 
-
-        Id FEModel::getMaxNodeId(){
-            return m_nodes.getMaxId();
-        }
 		template< >
 		const GroupNode* FEModel::get<GroupNode>( const Id& id) const {
 			return m_gnodes.getEntity( id);
@@ -503,7 +503,96 @@ namespace piper {
 		}
 
 
+		template< >
+		GroupNode* FEModel::get<GroupNode>( const std::string& key, const Id& id, const std::string& idstr) {
+			if (idExist<GroupNode>( key, id, idstr)) {
+				Id idcur = IdGenerator<GroupId>::getIdfromIdFormat( key, id, idstr);
+				return get<GroupNode>( idcur);
+			}
+			else return nullptr;	
+		}
 
+		template< >
+		const GroupNode* FEModel::get<GroupNode>( const std::string& key, const Id& id, const std::string& idstr) const {
+			if (idExist<GroupNode>( key, id, idstr)) {
+				Id idcur = IdGenerator<GroupId>::getIdfromIdFormat( key, id, idstr);
+				return get<GroupNode>( idcur);
+			}
+			else return nullptr;	
+		}
+
+		template< >
+		GroupElements1D* FEModel::get<GroupElements1D>( const std::string& key, const Id& id, const std::string& idstr) {
+			if (idExist<GroupElements1D>( key, id, idstr)) {
+				Id idcur = IdGenerator<GroupId>::getIdfromIdFormat( key, id, idstr);
+				return get<GroupElements1D>( idcur);
+			}
+			else return nullptr;	
+		}
+
+		template< >
+		const GroupElements1D* FEModel::get<GroupElements1D>( const std::string& key, const Id& id, const std::string& idstr) const {
+			if (idExist<GroupElements1D>( key, id, idstr)) {
+				Id idcur = IdGenerator<GroupId>::getIdfromIdFormat( key, id, idstr);
+				return get<GroupElements1D>( idcur);
+			}
+			else return nullptr;	
+		}
+
+		template< >
+		GroupElements2D* FEModel::get<GroupElements2D>( const std::string& key, const Id& id, const std::string& idstr) {
+			if (idExist<GroupElements2D>( key, id, idstr)) {
+				Id idcur = IdGenerator<GroupId>::getIdfromIdFormat( key, id, idstr);
+				return get<GroupElements2D>( idcur);
+			}
+			else return nullptr;	
+		}
+
+		template< >
+		const GroupElements2D* FEModel::get<GroupElements2D>( const std::string& key, const Id& id, const std::string& idstr) const {
+			if (idExist<GroupElements2D>( key, id, idstr)) {
+				Id idcur = IdGenerator<GroupId>::getIdfromIdFormat( key, id, idstr);
+				return get<GroupElements2D>( idcur);
+			}
+			else return nullptr;	
+		}
+
+
+		template< >
+		GroupElements3D* FEModel::get<GroupElements3D>( const std::string& key, const Id& id, const std::string& idstr) {
+			if (idExist<GroupElements3D>( key, id, idstr)) {
+				Id idcur = IdGenerator<GroupId>::getIdfromIdFormat( key, id, idstr);
+				return get<GroupElements3D>( idcur);
+			}
+			else return nullptr;	
+		}
+
+		template< >
+		const GroupElements3D* FEModel::get<GroupElements3D>( const std::string& key, const Id& id, const std::string& idstr) const {
+			if (idExist<GroupElements3D>( key, id, idstr)) {
+				Id idcur = IdGenerator<GroupId>::getIdfromIdFormat( key, id, idstr);
+				return get<GroupElements3D>( idcur);
+			}
+			else return nullptr;	
+		}
+
+		template< >
+		GroupGroups* FEModel::get<GroupGroups>( const std::string& key, const Id& id, const std::string& idstr) {
+			if (idExist<GroupGroups>( key, id, idstr)) {
+				Id idcur = IdGenerator<GroupId>::getIdfromIdFormat( key, id, idstr);
+				return get<GroupGroups>( idcur);
+			}
+			else return nullptr;	
+		}
+
+		template< >
+		const GroupGroups* FEModel::get<GroupGroups>( const std::string& key, const Id& id, const std::string& idstr) const {
+			if (idExist<GroupGroups>( key, id, idstr)) {
+				Id idcur = IdGenerator<GroupId>::getIdfromIdFormat( key, id, idstr);
+				return get<GroupGroups>( idcur);
+			}
+			else return nullptr;	
+		}
 
 		template< >
 		bool FEModel::idExist<Node>( const Id& id) const {
@@ -560,6 +649,53 @@ namespace piper {
 		bool FEModel::idExist<FEModelParameter>( const Id& id) const {
 			return !m_parameters.isValidId( id);
 		}
+
+
+		template< >
+		bool FEModel::idExist<GroupNode>( const std::string& key, const Id& id, const std::string& idstr) const {
+			if (IdGenerator<GroupId>::isRegisteredIdFormat( key, id, idstr)) {
+				Id idcur=IdGenerator<GroupId>::getIdfromIdFormat( key, id, idstr);
+				return idExist<GroupNode>( idcur);
+			}
+			else return false;
+		}
+
+		template< >
+		bool FEModel::idExist<GroupElements1D>( const std::string& key, const Id& id, const std::string& idstr) const {
+			if (IdGenerator<GroupId>::isRegisteredIdFormat( key, id, idstr)) {
+				Id idcur=IdGenerator<GroupId>::getIdfromIdFormat( key, id, idstr);
+				return idExist<GroupElements1D>( idcur);
+			}
+			else return false;
+		}
+
+		template< >
+		bool FEModel::idExist<GroupElements2D>( const std::string& key, const Id& id, const std::string& idstr) const {
+			if (IdGenerator<GroupId>::isRegisteredIdFormat( key, id, idstr)) {
+				Id idcur=IdGenerator<GroupId>::getIdfromIdFormat( key, id, idstr);
+				return idExist<GroupElements2D>( idcur);
+			}
+			else return false;
+		}
+
+		template< >
+		bool FEModel::idExist<GroupElements3D>( const std::string& key, const Id& id, const std::string& idstr) const {
+			if (IdGenerator<GroupId>::isRegisteredIdFormat( key, id, idstr)) {
+				Id idcur=IdGenerator<GroupId>::getIdfromIdFormat( key, id, idstr);
+				return idExist<GroupElements3D>( idcur);
+			}
+			else return false;
+		}
+
+		template< >
+		bool FEModel::idExist<GroupGroups>( const std::string& key, const Id& id, const std::string& idstr) const {
+			if (IdGenerator<GroupId>::isRegisteredIdFormat( key, id, idstr)) {
+				Id idcur=IdGenerator<GroupId>::getIdfromIdFormat( key, id, idstr);
+				return idExist<GroupGroups>( idcur);
+			}
+			else return false;
+		}
+
 
 		void FEModel::writeModel(const std::string& filemesh) {
 			// write mesh

@@ -19,7 +19,6 @@
 #include <Eigen/Geometry>
 
 #include "MeshComponentIdName.h"
-#include "MeshComponentContainer.h"
 #include "Node.h"
 
 namespace piper {
