@@ -2,8 +2,6 @@
 #define ELEMENT_H
 
 #include "MeshComponentContainer.h"
-#include "MeshComponent.h"
-#include "types.h"
 
 #include <string>
 #include <assert.h>

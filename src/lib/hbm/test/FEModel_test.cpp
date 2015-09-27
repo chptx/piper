@@ -143,7 +143,7 @@ protected:
 		EXPECT_TRUE( Element1D::checkMapSize());
 		EXPECT_EQ(femodel.getNbElement1D(), Element1D::getMapSize());
 		for(size_t n=0; n<kwe1d.size(); n++) {
-			EXPECT_TRUE(Element1D::isRegisteredIdFormat( detail::IdFormat(kwe1d[n],e1did[n])));
+			EXPECT_TRUE(Element1D::isRegisteredIdFormat( kwe1d[n],e1did[n]));
 			VId elem=femodel.getElement1D( Element1D::getIdfromIdFormat( kwe1d[n],e1did[n])).get();
 			EXPECT_TRUE(elem1d[n].size() == elem.size());
 			VId elemcheck;

@@ -4,25 +4,25 @@ namespace piper {
 	namespace hbm {
 
 		template< typename T>
-		T* FEModel::get(const std::string& key, const Id& id, const std::string& idstr) const {
-			if (FEModel::idExist<T>( key, id, idstr)) {
-				Id id = IdGenerator<T>::getIdfromIdFormat( key, id, str);
-				return FEModel::get<T>( id);
+		T* FEModel::get(const std::string& key, const Id& id, const std::string& idstr) {
+			if (idExist<T>( key, id, idstr)) {
+				Id idcur = IdGenerator<T>::getIdfromIdFormat( key, id, idstr);
+				return get<T>( idcur);
 			}
 			else return nullptr;
 		}
 
 
 		template< typename T>
-		T* FEModel::get(const std::string& key, const std::string& idstr, const Id& id) const {
-			return FEModel::get<T>( key, id, idstr);
+		T* FEModel::get(const std::string& key, const std::string& idstr, const Id& id) {
+			return get<T>( key, id, idstr);
 		}
 
 		template< typename T>
 		const T* FEModel::get(const std::string& key, const Id& id, const std::string& idstr) const {
-			if (FEModel::idExist<T>( key, id, idstr)) {
+			if (idExist<T>( key, id, idstr)) {
 				Id id = IdGenerator<T>::getIdfromIdFormat( key, id, str);
-				return FEModel::get<T>( id);
+				return get<T>( id);
 			}
 			else return nullptr;
 		}
@@ -30,14 +30,14 @@ namespace piper {
 
 		template< typename T>
 		const T* FEModel::get(const std::string& key, const std::string& idstr, const Id& id) const {
-			return FEModel::get<T>( key, id, idstr);
+			return get<T>( key, id, idstr);
 		}
 
 		template< typename T>
 		bool FEModel::idExist(const std::string& key, const Id& id, const std::string& idstr) const {
-			if (IdGenerator<T>::isRegisteredIdFormat( key, id, str)) {
-				Id id=IdGenerator<T>::getIdfromIdFormat( key, id, str);
-				return idExist<T>( id);
+			if (IdGenerator<T>::isRegisteredIdFormat( key, id, idstr)) {
+				Id idcur=IdGenerator<T>::getIdfromIdFormat( key, id, idstr);
+				return idExist<T>( idcur);
 			}
 			else return false;
 		}

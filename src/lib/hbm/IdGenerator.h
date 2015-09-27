@@ -91,7 +91,6 @@ namespace piper {
 			static Id getIdfromIdFormat( const std::string& key, const std::string& idstr, const Id& id=-1);
 			static VId getIdfromIdFormat( const std::string& key);
 
-			bool static isRegisteredIdFormat( const detail::IdFormat& idf);
 			bool static isRegisteredIdFormat( const std::string& key, const int& id, const std::string& idstr="none");
 			bool static isRegisteredIdFormat( const std::string& key, const std::string& idstr, const Id& id=-1);
 
@@ -111,6 +110,9 @@ namespace piper {
 		protected:
 			static std::string infoId( Id const& id) ;
 			static Id getIdfromIdFormat( const detail::IdFormat& idf);
+			bool static isRegisteredIdFormat( const detail::IdFormat& idf);
+
+
 			static void unregisteredId( const std::vector<Id>& vid);
 			static void unregisteredId( const Id& vid);
 
