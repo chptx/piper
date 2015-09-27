@@ -25,11 +25,12 @@ namespace piper {
 
 		}
 
+
 		template< typename T>
-		bool IdGenerator<T>::searchId(Id& idpiper, const detail::IdVendor& idvendor, const std::set<std::string>& kwsource) {
-			for(std::set<std::string>::const_iterator it=kwsource.begin(); it!=kwsource.end(); ++it) {
-				if (T::isRegisteredIdFormat(*it, idvendor.m_id(), idvendor.m_idstr())) {
-					idpiper =  T::getIdfromIdFormat( *it, idvendor.m_id(), idvendor.m_idstr());
+		bool IdGenerator<T>::searchId(Id& idpiper, const std::set<std::string>& key, const int& id, const std::string& idstr="none") {
+			for(std::set<std::string>::const_iterator it=key.begin(); it!=key.end(); ++it) {
+				if (T::isRegisteredIdFormat(*it, id, idstr)) {
+					idpiper =  T::getIdfromIdFormat( *it, id, idstr);
 					return true;
 				}
 			}
@@ -37,9 +38,29 @@ namespace piper {
 		}
 
 		template< typename T>
-		bool IdGenerator<T>::searchId(Id& idpiper, const detail::IdVendor& idvendor, const std::string& kwsource) {
-			if (T::isRegisteredIdFormat(kwsource, idvendor.m_id(), idvendor.m_idstr())) {
-				idpiper =  T::getIdfromIdFormat( detail::IdFormat(kwsource, idvendor));
+		bool IdGenerator<T>::searchId(Id& idpiper, const std::set<std::string>& key, const std::string& idstr, const Id& id=-1) {
+			for(std::set<std::string>::const_iterator it=key.begin(); it!=key.end(); ++it) {
+				if (T::isRegisteredIdFormat(*it, id, idstr)) {
+					idpiper =  T::getIdfromIdFormat( *it, id, idstr);
+					return true;
+				}
+			}
+			return false;
+		}
+
+		template< typename T>
+		bool IdGenerator<T>::searchId(Id& idpiper, const std::string& key, const int& id, const std::string& idstr="none") {
+			if (T::isRegisteredIdFormat(key, id, idstr)) {
+				idpiper =  T::getIdfromIdFormat( key, id, idstr);
+				return true;
+			}
+			return false;
+		}
+
+		template< typename T>
+		bool IdGenerator<T>::searchId(Id& idpiper, const std::string& key, const std::string& idstr, const Id& id=-1) {
+			if (T::isRegisteredIdFormat(key, id, idstr)) {
+				idpiper =  T::getIdfromIdFormat( key, id, idstr);
 				return true;
 			}
 			return false;

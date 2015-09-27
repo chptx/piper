@@ -89,25 +89,15 @@ namespace piper {
 			IdGenerator();
 			~IdGenerator();
 
-
-
-			static bool searchId(Id& idpiper, const detail::IdVendor& idvendor, const std::set<std::string>& kwsource);
-
-
-			static bool searchId(Id& idpiper, const detail::IdVendor& idvendor, const std::string& kwsource);
-
-
+			static bool searchId(Id& idpiper, const std::string& key, const int& id, const std::string& idstr="none");
+			static bool searchId(Id& idpiper, const std::string& key, const std::string& idstr, const Id& id=-1);
+			static bool searchId(Id& idpiper, const std::set<std::string>& key, const int& id, const std::string& idstr="none");
+			static bool searchId(Id& idpiper, const std::set<std::string>& key, const std::string& idstr, const Id& id=-1);
 
 
 			static size_t getMapSize();
 			static bool checkMapSize();
 			static VId getIdfromIdFormat( const std::string& key);
-
-			bool static isRegisteredIdFormat( const std::string& key, const int& id, const std::string& idstr="none");
-			bool static isRegisteredIdFormat( const std::string& key, const std::string& idstr, const Id& id=-1);
-
-			static bool isValidId(const int& id);
-
 
 			static void serializeIdXml(tinyxml2::XMLElement* element);
 			static void serializeIdXml(tinyxml2::XMLElement* element, VId const& vid);
@@ -126,8 +116,11 @@ namespace piper {
 			static Id getIdfromIdFormat( const std::string& key, const int& id, const std::string& idstr="none");
 			static Id getIdfromIdFormat( const std::string& key, const std::string& idstr, const Id& id=-1);
 
+			bool static isRegisteredIdFormat( const std::string& key, const int& id, const std::string& idstr="none");
+			bool static isRegisteredIdFormat( const std::string& key, const std::string& idstr, const Id& id=-1);
 			bool static isRegisteredIdFormat( const detail::IdFormat& idf);
 
+			static bool isValidId(const int& id);
 
 			static void unregisteredId( const std::vector<Id>& vid);
 			static void unregisteredId( const Id& vid);
