@@ -30,7 +30,7 @@ namespace piper {
 		class Node : public MeshComponent< Coord, Node> {
 			friend class ModelReader;
 		public:
-			Node();
+			//Node();
 			explicit Node( const std::string& key, bool registration=true);
 			explicit Node( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
 			explicit Node( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true);

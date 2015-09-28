@@ -11,13 +11,6 @@
 
 #include "types.h"
 
-#define BOOST_FILESYSTEM_NO_DEPRECATED
-#include <boost/filesystem.hpp>
-#include <boost/algorithm/string.hpp>
-
-
-boost::filesystem::path relativePath( const boost::filesystem::path &path, const boost::filesystem::path &relative_to );
-
 
 /** \ingroup libhbm
  * @{
