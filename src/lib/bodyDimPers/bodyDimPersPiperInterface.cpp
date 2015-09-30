@@ -291,7 +291,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
                 coords->at(landmark.at("RIGHT_BICEPS_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_BICEPS_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_BICEPS_CENTER")).topRows(3).transpose();
             double D,R,radius;
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
-            fittCircle(*projectedPoints,circleCenter,radius);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             MatrixXd base(3,3);
             Vector3d v1,v2(3),v3(3);
             v1 = planeNormal->normalized();
@@ -310,7 +310,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             points<<coords->at(landmark.at("LEFT_BICEPS_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("LEFT_BICEPS_CIRCUMFERENCE2")).topRows(3).transpose(),
                 coords->at(landmark.at("LEFT_BICEPS_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("LEFT_BICEPS_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("LEFT_BICEPS_CENTER")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
-            fittCircle(*projectedPoints,circleCenter,radius);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
@@ -327,7 +327,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             points<<coords->at(landmark.at("NECK_LANDMARK_FRONTAL_RIGHT")).topRows(3).transpose(),coords->at(landmark.at("NECK_LANDMARK_MEDIASAGITAL_ANTERIOR")).topRows(3).transpose(),
                 coords->at(landmark.at("NECK_LANDMARK_FRONTAL_LEFT")).topRows(3).transpose(),coords->at(landmark.at("NECK_LANDMARK_MEDIASAGITAL_POSTERIOR")).topRows(3).transpose(),coords->at(landmark.at("NECK_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
-            fittCircle(*projectedPoints,circleCenter,radius);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
@@ -345,7 +345,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             points<<coords->at(landmark.at("RIGHT_ELBOW_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_ELBOW_CIRCUMFERENCE2")).topRows(3).transpose(),
                 coords->at(landmark.at("RIGHT_ELBOW_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_ELBOW_TIP")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_ELBOW_CENTER")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
-            fittCircle(*projectedPoints,circleCenter,radius);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
@@ -362,7 +362,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             points<<coords->at(landmark.at("LEFT_ELBOW_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("LEFT_ELBOW_CIRCUMFERENCE2")).topRows(3).transpose(),
                 coords->at(landmark.at("LEFT_ELBOW_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("LEFT_ELBOW_TIP")).topRows(3).transpose(),coords->at(landmark.at("LEFT_ELBOW_CENTER")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
-            fittCircle(*projectedPoints,circleCenter,radius);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
@@ -379,41 +379,41 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             points<<coords->at(landmark.at("RIGHT_FOREARM_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_FOREARM_CIRCUMFERENCE2")).topRows(3).transpose(),
                 coords->at(landmark.at("RIGHT_FOREARM_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_FOREARM_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_FOREARM_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
-            fittCircle(*projectedPoints,circleCenter,radius);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
             base<<v1,v2.normalized(),v3.normalized();
-            _bodyGraph.getNode(_metadata.RIGHT_FOREARM->first)->setFrame(base);
-            _bodyGraph.getNode(_metadata.RIGHT_FOREARM->first)->recomputeMatricesNPointsLocalCoord();
+            _bodyGraph.getNode(_metadata.RIGHT_FOREARM_CIRCUMFERENCE->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.RIGHT_FOREARM_CIRCUMFERENCE->first)->recomputeMatricesNPointsLocalCoord();
             scale_factor = _lastTargetDimensionResult->at("FOREARM_CIRCUMFERENCE") / ( 2*M_PI*radius );
             transform=MatrixXd::Identity(4,4);
             transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
-            _bodyGraph.getNode(_metadata.RIGHT_FOREARM->first)->setTransform(transform);
+            _bodyGraph.getNode(_metadata.RIGHT_FOREARM_CIRCUMFERENCE->first)->setTransform(transform);
             //--------------rightforearm circumference/>-------------
             std::cout<<"rightforearm"<<std::endl;
             //---------------<leftforearm circumference-------------
             points<<coords->at(landmark.at("LEFT_FOREARM_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("LEFT_FOREARM_CIRCUMFERENCE2")).topRows(3).transpose(),
                 coords->at(landmark.at("LEFT_FOREARM_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("LEFT_FOREARM_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("LEFT_FOREARM_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
-            fittCircle(*projectedPoints,circleCenter,radius);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
             base<<v1,v2.normalized(),v3.normalized();
-            _bodyGraph.getNode(_metadata.LEFT_FOREARM->first)->setFrame(base);
-            _bodyGraph.getNode(_metadata.LEFT_FOREARM->first)->recomputeMatricesNPointsLocalCoord();
+            _bodyGraph.getNode(_metadata.LEFT_FOREARM_CIRCUMFERENCE->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.LEFT_FOREARM_CIRCUMFERENCE->first)->recomputeMatricesNPointsLocalCoord();
             scale_factor = _lastTargetDimensionResult->at("FOREARM_CIRCUMFERENCE") / ( 2*M_PI*radius );
             transform=MatrixXd::Identity(4,4);
             transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
-            _bodyGraph.getNode(_metadata.LEFT_FOREARM->first)->setTransform(transform);
+            _bodyGraph.getNode(_metadata.LEFT_FOREARM_CIRCUMFERENCE->first)->setTransform(transform);
             //--------------leftforearm circumference/>-------------
             std::cout<<"leftforearm"<<std::endl;
             //---------------<rightwrist circumference-------------
             points<<coords->at(landmark.at("RIGHT_WRIST_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_WRIST_CIRCUMFERENCE2")).topRows(3).transpose(),
                 coords->at(landmark.at("RIGHT_WRIST_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_WRIST_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_WRIST_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
-            fittCircle(*projectedPoints,circleCenter,radius);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
@@ -430,7 +430,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             points<<coords->at(landmark.at("LEFT_WRIST_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("LEFT_WRIST_CIRCUMFERENCE2")).topRows(3).transpose(),
                 coords->at(landmark.at("LEFT_WRIST_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("LEFT_WRIST_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("LEFT_WRIST_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
-            fittCircle(*projectedPoints,circleCenter,radius);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
@@ -447,34 +447,34 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             points<<coords->at(landmark.at("RIGHT_THIGH_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_THIGH_CIRCUMFERENCE2")).topRows(3).transpose(),
                 coords->at(landmark.at("RIGHT_THIGH_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_LEG_ORIGIN")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_THIGH_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
-            fittCircle(*projectedPoints,circleCenter,radius);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
             base<<v1,v2.normalized(),v3.normalized();
-            _bodyGraph.getNode(_metadata.RIGHT_THIGH->first)->setFrame(base);
-            _bodyGraph.getNode(_metadata.RIGHT_THIGH->first)->recomputeMatricesNPointsLocalCoord();
+            _bodyGraph.getNode(_metadata.RIGHT_THIGH_CIRCUMFERENCE->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.RIGHT_THIGH_CIRCUMFERENCE->first)->recomputeMatricesNPointsLocalCoord();
             scale_factor = _lastTargetDimensionResult->at("THIGH_CIRCUMFERENCE") / ( 2*M_PI*radius );
             transform=MatrixXd::Identity(4,4);
             transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
-            _bodyGraph.getNode(_metadata.RIGHT_THIGH->first)->setTransform(transform);
+            _bodyGraph.getNode(_metadata.RIGHT_THIGH_CIRCUMFERENCE->first)->setTransform(transform);
             //--------------rightthigh circumference/>-------------
             std::cout<<"rightthigh"<<std::endl;
             //---------------<leftthigh circumference-------------
             points<<coords->at(landmark.at("LEFT_THIGH_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("LEFT_THIGH_CIRCUMFERENCE2")).topRows(3).transpose(),
                 coords->at(landmark.at("LEFT_THIGH_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("LEFT_LEG_ORIGIN")).topRows(3).transpose(),coords->at(landmark.at("LEFT_THIGH_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
-            fittCircle(*projectedPoints,circleCenter,radius);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
             base<<v1,v2.normalized(),v3.normalized();
-            _bodyGraph.getNode(_metadata.LEFT_THIGH->first)->setFrame(base);
-            _bodyGraph.getNode(_metadata.LEFT_THIGH->first)->recomputeMatricesNPointsLocalCoord();
+            _bodyGraph.getNode(_metadata.LEFT_THIGH_CIRCUMFERENCE->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.LEFT_THIGH_CIRCUMFERENCE->first)->recomputeMatricesNPointsLocalCoord();
             scale_factor = _lastTargetDimensionResult->at("THIGH_CIRCUMFERENCE") / ( 2*M_PI*radius );
             transform=MatrixXd::Identity(4,4);
             transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
-            _bodyGraph.getNode(_metadata.LEFT_THIGH->first)->setTransform(transform);
+            _bodyGraph.getNode(_metadata.LEFT_THIGH_CIRCUMFERENCE->first)->setTransform(transform);
             //--------------leftthigh circumference/>-------------
             std::cout<<"leftthigh"<<std::endl;
 
@@ -482,7 +482,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             points<<coords->at(landmark.at("RIGHT_UPPER_LEG_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_UPPER_LEG_CIRCUMFERENCE2")).topRows(3).transpose(),
                 coords->at(landmark.at("RIGHT_UPPER_LEG_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_UPPER_LEG_CIRCUMFERENCE_ORIGIN")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_UPPER_LEG_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
-            fittCircle(*projectedPoints,circleCenter,radius);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
@@ -499,7 +499,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             points<<coords->at(landmark.at("LEFT_UPPER_LEG_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("LEFT_UPPER_LEG_CIRCUMFERENCE2")).topRows(3).transpose(),
                 coords->at(landmark.at("LEFT_UPPER_LEG_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("LEFT_UPPER_LEG_CIRCUMFERENCE_ORIGIN")).topRows(3).transpose(),coords->at(landmark.at("LEFT_UPPER_LEG_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
-            fittCircle(*projectedPoints,circleCenter,radius);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
@@ -517,7 +517,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             points<<coords->at(landmark.at("RIGHT_KNEE_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_KNEE_CIRCUMFERENCE2")).topRows(3).transpose(),
                 coords->at(landmark.at("RIGHT_KNEE_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_SUPRAPATELLA_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_KNEE_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
-            fittCircle(*projectedPoints,circleCenter,radius);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
@@ -535,7 +535,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             points<<coords->at(landmark.at("LEFT_KNEE_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("LEFT_KNEE_CIRCUMFERENCE2")).topRows(3).transpose(),
                 coords->at(landmark.at("LEFT_KNEE_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("LEFT_SUPRAPATELLA_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("LEFT_KNEE_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
-            fittCircle(*projectedPoints,circleCenter,radius);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
@@ -552,7 +552,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             points<<coords->at(landmark.at("RIGHT_CALF_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_CALF_CIRCUMFERENCE2")).topRows(3).transpose(),
                 coords->at(landmark.at("RIGHT_CALF_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_CALF_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_CALF_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
-            fittCircle(*projectedPoints,circleCenter,radius);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
@@ -569,7 +569,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             points<<coords->at(landmark.at("LEFT_CALF_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("LEFT_CALF_CIRCUMFERENCE2")).topRows(3).transpose(),
                 coords->at(landmark.at("LEFT_CALF_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("LEFT_CALF_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("LEFT_CALF_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
-            fittCircle(*projectedPoints,circleCenter,radius);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
@@ -587,7 +587,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             points<<coords->at(landmark.at("RIGHT_ANKLE_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_ANKLE_CIRCUMFERENCE2")).topRows(3).transpose(),
                 coords->at(landmark.at("RIGHT_ANKLE_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_ANKLE_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_ANKLE_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
-            fittCircle(*projectedPoints,circleCenter,radius);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
@@ -605,7 +605,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             points<<coords->at(landmark.at("LEFT_ANKLE_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("LEFT_ANKLE_CIRCUMFERENCE2")).topRows(3).transpose(),
                 coords->at(landmark.at("LEFT_ANKLE_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("LEFT_ANKLE_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("LEFT_ANKLE_CIRCUMFERENCE_CENTER")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
-            fittCircle(*projectedPoints,circleCenter,radius);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
@@ -618,6 +618,9 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             _bodyGraph.getNode(_metadata.LEFT_ANKLE->first)->setTransform(transform);
             //--------------LEFTankle circumference/>-------------
             std::cout<<"LEFTankle"<<std::endl;
+
+
+
 			/*MatrixXd pts;
 			std::shared_ptr<VectorXd> ABC=std::make_shared<VectorXd>();
 			std::shared_ptr<MatrixXd> ptsP=std::make_shared<MatrixXd>();

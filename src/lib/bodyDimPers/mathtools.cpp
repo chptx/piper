@@ -14,7 +14,7 @@ void leastSquarePlane(Ref<MatrixXd> pts, std::shared_ptr<VectorXd> ABC, double& 
 	*ptsP = pts - ((pts * (*ABC) ).rowwise()+(VectorXd::Ones((*ABC).cols())*D).transpose())*ABC->transpose();
 }
 
-unsigned int fittCircle(Ref<MatrixXd> pts, std::shared_ptr<VectorXd > center, double& radius,  unsigned int maxIterations, double epsilon)
+unsigned int fitCircle(Ref<MatrixXd> pts, std::shared_ptr<VectorXd > center, double& radius,  unsigned int maxIterations, double epsilon)
 {
     // Compute the average of the data points.
     VectorXd average = pts.colwise().mean();

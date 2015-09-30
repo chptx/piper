@@ -213,13 +213,15 @@ namespace BodyDimPers {
                 for(unsigned int i=93; i<95 ; ++i ) { (*RIGHT_ARMPIT).second.push_back(i);}
                 for(unsigned int i=95; i<99 ; ++i ) { (*RIGHT_BICEPS).second.push_back(i);}
                 for(unsigned int i=99; i<103 ; ++i ) { (*RIGHT_ELBOW).second.push_back(i);} //revoir l'origine de elbow / et si c'est un child ou orphan child + si origine fait partie des points de arm ou pas ? notamment parceque elbow tip et radiale landmark sont le meme .. ? et que radiale est bien l'origine de forearm
-                for(unsigned int i=103; i<108 ; ++i ) { (*RIGHT_FOREARM).second.push_back(i);}
+                for(unsigned int i=106; i<108 ; ++i ) { (*RIGHT_FOREARM).second.push_back(i);}
+                for(unsigned int i=103; i<107 ; ++i ) { (*RIGHT_FOREARM_CIRCUMFERENCE).second.push_back(i);}
                 for(unsigned int i=108; i<111 ; ++i ) { (*RIGHT_WRIST).second.push_back(i);}
                 for(unsigned int i=111; i<113 ; ++i ) { (*LEFT_HAND).second.push_back(i);}
                 for(unsigned int i=113; i<115 ; ++i ) { (*LEFT_ARMPIT).second.push_back(i);}
                 for(unsigned int i=115; i<119 ; ++i ) { (*LEFT_BICEPS).second.push_back(i);}
                 for(unsigned int i=119; i<123 ; ++i ) { (*LEFT_ELBOW).second.push_back(i);}
-                for(unsigned int i=123; i<128 ; ++i ) { (*LEFT_FOREARM).second.push_back(i);}
+                for(unsigned int i=126; i<128 ; ++i ) { (*LEFT_FOREARM).second.push_back(i);}
+                for(unsigned int i=123; i<127 ; ++i ) { (*LEFT_FOREARM_CIRCUMFERENCE).second.push_back(i);}
                 for(unsigned int i=128; i<131 ; ++i ) { (*LEFT_WRIST).second.push_back(i);}
                 (*TRUNK).second.push_back(131); //TRUNK ORIGIN
                 for(unsigned int i=131; i<133 ; ++i ) { (*SPINE).second.push_back(i);}
@@ -243,7 +245,6 @@ namespace BodyDimPers {
                 for(unsigned int i=170; i<173 ; ++i ) { (*LEFT_THIGH_CIRCUMFERENCE).second.push_back(i);}
                 for(unsigned int i=173; i<174 ; ++i ) { (*TRUNK).second.push_back(i);}//legs origin redimensionne par trunk (a reverifier si ce n'est pas un raccourci de fabien et qu'il n'y avait pas une autre maniere de faire que je me serait note qqpart ?) (il faudrait probablement les redimensionner aussi par pelvis)
                 for(unsigned int i=174; i<178 ; ++i ) { (*RIGHT_UPPER_LEG).second.push_back(i);}
-                for(unsigned int i=178; i<180 ; ++i ) { (*RIGHT_THIGH_CIRCUMFERENCE).second.push_back(i);}
                 for(unsigned int i=178; i<181 ; ++i ) { (*RIGHT_THIGH_CIRCUMFERENCE).second.push_back(i);}
                 for(unsigned int i=181; i<182 ; ++i ) { (*RIGHT_CALF).second.push_back(i);}
                 for(unsigned int i=182; i<183 ; ++i ) { (*RIGHT_ANKLE).second.push_back(i);}

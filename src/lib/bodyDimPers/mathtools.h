@@ -20,6 +20,6 @@ namespace piper {
          * \see Theory from http://www.geometrictools.com/Documentation/LeastSquaresFitting.pdf
          * @return the effective number of iteration of the fixed-point algorithm.
          */
-        unsigned int fittCircle(Ref<MatrixXd> points, std::shared_ptr<VectorXd > center, double& radius,  unsigned int maxIterations=1000, double epsilon=Eigen::NumTraits<double>::dummy_precision());
+        unsigned int fitCircle(Ref<MatrixXd> points, std::shared_ptr<VectorXd > center, double& radius,  unsigned int maxIterations=1000, double epsilon=Eigen::NumTraits<double>::dummy_precision());
     }
 }
