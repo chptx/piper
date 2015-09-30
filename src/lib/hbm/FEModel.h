@@ -201,6 +201,8 @@ namespace piper {
 			// ------------- Utilities: Frames -------------
 			int getNbFrames() const {return m_frames.size();}
 			const Frames& getFrames() const {return m_frames;}
+			void normalizedFrame( std::string const& unit);
+			void restoreFrame();
 			// ------------- Utilities: Parameters -------------
 			int getNbParameters() const {return m_parameters.size();}
 			const FEModelParameters& getParameters() const {return m_parameters;}
@@ -312,7 +314,11 @@ namespace piper {
 			*
 			*/
 			void fillMetadata( parser::ParserModelFile* p, Metadata& metadata);
-		};
+
+
+			private:
+				VId freenodes() const;	
+	};
 
         template< > HBM_EXPORT void FEModel::set<Node>( Node* node);
         template< > HBM_EXPORT void FEModel::set<Node>( std::vector<Node*>& nodeVec);

@@ -199,3 +199,66 @@ TEST(getEntityEnvelop, HumanBodyModel_test) {
     EXPECT_EQ( 18, entity.getEnvelopNodesToIndexMap(hbm.fem()).size());
     EXPECT_EQ( 7, entity.getEnvelopNodesToIndexMap(hbm.fem()).at(15));
 }
+
+TEST(HumanBodyModel_test, updated_model)
+{
+	HumanBodyModel hbm;
+    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml", "data/model_01_description_LSDyna.xml", "data/model_01.dyn", "mm");
+
+	//read ls-dyna
+	unsigned int nbNode = hbm.fem().getNbNode();
+	double coordX = hbm.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordX();
+	double coordY = hbm.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordY();
+	double coordZ = hbm.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordZ();
+	// check freenode used in frame
+
+	//
+	unsigned int nbElement1D = hbm.fem().getNbElement1D();
+	unsigned int nbElement2D = hbm.fem().getNbElement2D();
+	unsigned int nbElement3D = hbm.fem().getNbElement3D();
+	unsigned int nbGroupNode = hbm.fem().getNbGroupNode();
+	unsigned int SizecontentGroupNode1 = hbm.fem().get<GroupNode>( GroupNode::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1999990)))->size();
+	unsigned int SizecontentGroupNode2 = hbm.fem().get<GroupNode>( GroupNode::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1)))->size();
+	unsigned int nbGroupElement1D = hbm.fem().getNbGroupElements1D();
+	unsigned int SizecontentGroupE1d = hbm.fem().get<GroupElements1D>( GroupElements1D::getIdfromIdFormat( IdFormat("*SET_BEAM_TITLE",10)))->size();
+	unsigned int nbGroupElement2D = hbm.fem().getNbGroupElements2D();
+	unsigned int SizecontentGroupE2d = hbm.fem().get<GroupElements2D>( GroupElements2D::getIdfromIdFormat( IdFormat("*SET_SHELL_LIST_TITLE",11)))->size();
+	unsigned int nbGroupElement3D = hbm.fem().getNbGroupElements3D();
+	unsigned int SizecontentGroupE3d = hbm.fem().get<GroupElements3D>( GroupElements3D::getIdfromIdFormat( IdFormat("*SET_SOLID_TITLE",1)))->size();
+	unsigned int nbGroupGroup = hbm.fem().getNbGroupGroups();
+	unsigned int SizecontentGroupG = hbm.fem().get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size();
+	unsigned int SizeFEJoint = hbm.fem().getNbJoints();
+	unsigned int SizeFrame = hbm.fem().getNbFrames();
+
+	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
+	hbm.exportModel(tmp.string());
+	hbm.clear();
+
+	HumanBodyModel hbm2;
+	tmp /= "model_01.dyn";
+	hbm2.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml", "data/model_01_description_LSDyna.xml", tmp.string(), "mm");
+
+
+
+	EXPECT_EQ(nbNode, hbm2.fem().getNbNode());
+	EXPECT_TRUE(Node::isRegisteredIdFormat( IdFormat("*NODE",7020563)));
+	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordX() - coordX));
+	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordY() - coordY));
+	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( Node::getIdfromIdFormat( IdFormat("*NODE",7020563)))->getCoordZ() - coordZ));
+	EXPECT_EQ(nbElement1D, hbm2.fem().getNbElement1D());
+	EXPECT_EQ(nbElement2D, hbm2.fem().getNbElement2D());
+	EXPECT_EQ(nbElement3D, hbm2.fem().getNbElement3D());
+	EXPECT_EQ(nbGroupNode, hbm2.fem().getNbGroupNode());
+	EXPECT_EQ(SizecontentGroupNode1, hbm2.fem().get<GroupNode>( GroupNode::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1999990)))->size());
+	EXPECT_EQ(SizecontentGroupNode2, hbm2.fem().get<GroupNode>( GroupNode::getIdfromIdFormat( IdFormat("*SET_NODE_LIST_TITLE",1)))->size());
+	EXPECT_EQ(nbGroupElement1D, hbm2.fem().getNbGroupElements1D());
+	EXPECT_EQ(SizecontentGroupE1d, hbm2.fem().get<GroupElements1D>( GroupElements1D::getIdfromIdFormat( IdFormat("*SET_BEAM_TITLE",10)))->size());
+	EXPECT_EQ(nbGroupElement2D, hbm2.fem().getNbGroupElements2D());
+	EXPECT_EQ(SizecontentGroupE2d, hbm2.fem().get<GroupElements2D>( GroupElements2D::getIdfromIdFormat( IdFormat("*SET_SHELL_LIST_TITLE",11)))->size());
+	EXPECT_EQ(nbGroupElement3D, hbm2.fem().getNbGroupElements3D());
+	EXPECT_EQ(SizecontentGroupE3d, hbm2.fem().get<GroupElements3D>( GroupElements3D::getIdfromIdFormat( IdFormat("*SET_SOLID_TITLE",1)))->size());
+	EXPECT_EQ(nbGroupGroup, hbm2.fem().getNbGroupGroups());
+	EXPECT_EQ(SizecontentGroupG, hbm2.fem().get<GroupGroups>( GroupGroups::getIdfromIdFormat( IdFormat("*SET_PART_LIST_TITLE",1)))->size());
+	EXPECT_EQ(SizeFEJoint, hbm2.fem().getNbJoints());
+	EXPECT_EQ(SizeFrame, hbm2.fem().getNbFrames());
+}

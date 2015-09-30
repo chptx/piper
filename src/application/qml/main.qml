@@ -8,6 +8,7 @@ import Qt.labs.settings 1.0
 import piper.Kriging 1.0
 
 import SofaBasics 1.0
+import SofaApplication 1.0
 
 ApplicationWindow {
     id: applicationWindow
@@ -24,7 +25,7 @@ ApplicationWindow {
             background: null
         }
 
-    property var sofaScene: SofaApplication.scene
+    property var sofaScene: Scene { }
 
 //    Connections {
 //        target: context

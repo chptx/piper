@@ -34,9 +34,6 @@ if (OPENMP_FOUND)
     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
 endif()
 
-# sofa
-include(cmake/sofa.cmake)
-
 # RPATH for unix, used at install time to set rpath of executable
 if(UNIX)
     # use, i.e. don't skip the full RPATH for the build tree

@@ -7,6 +7,7 @@ import SofaBasics 1.0
 import SofaTools 1.0
 import SofaWidgets 1.0
 import Scene 1.0
+import SofaApplication 1.0
 
 Item {
 

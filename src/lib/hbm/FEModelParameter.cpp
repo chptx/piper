@@ -60,28 +60,41 @@ namespace piper {
 				stringstream names(elementparam->FirstChildElement("name")->GetText());
 				vector<double> values;
 				parseValue(values, elementparam->FirstChildElement("values"));
-				if (names >> name)
-					m_def[name] = values;
+				if (names >> name) {
+					string lowervaluename( name);
+					std::transform(lowervaluename.begin(), lowervaluename.end(), lowervaluename.begin(), ::tolower);
+					m_def[lowervaluename] = values;
+				}
 				elementparam=elementparam->NextSiblingElement("Parameter");
 			}
 		}
 
-		map<string, SId> FEModelParameters::getListParameters() const {
-			map<string, SId> map_nameparameter;
-			for (FEModelParameters::const_iterator it=begin(); it!=end(); ++it) {
-				set<string> curdef=this->curDef( it)->getListParameterNames();
-				for (set<string>::const_iterator itt=curdef.begin(); itt!=curdef.end(); ++itt) {
-					if (map_nameparameter.find( *itt) == map_nameparameter.end()) {
-						SId sid;
-						sid.insert( curId( it));
-						map_nameparameter.insert( pair<string, SId>( *itt, sid));
-					}
-					else {
-						map_nameparameter[ *itt].insert( curId( it));
-					}
+
+		
+		void FEModelParameters::setEntity( FEModelParameter* param) {
+			MeshComponentContainer< FEModelParameter>::setEntity( param);
+			updateListParameters( param->getId());
+		}		
+		
+		void FEModelParameters::updateListParameters( const Id& id) {
+			set<string> curdef=this->getEntity( id)->getListParameterNames();
+			for (set<string>::const_iterator itt=curdef.begin(); itt!=curdef.end(); ++itt) {
+				if (m_listparam.find( *itt) == m_listparam.end()) {
+					SId sid;
+					sid.insert( id);
+					m_listparam.insert( pair<string, SId>( *itt, sid));
+				}
+				else {
+					m_listparam[ *itt].insert( id);
 				}
 			}
-			return map_nameparameter;
+		}
+
+		void FEModelParameters::setValue( const Id& id, const std::string& valuename, const std::vector<double>& value) {
+			string lowervaluename( valuename);
+			std::transform(lowervaluename.begin(), lowervaluename.end(), lowervaluename.begin(), ::tolower);
+			this->getEntity( id)->setValue( lowervaluename, value);
+			updateListParameters( id);
 		}
 
 	}

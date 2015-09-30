@@ -113,7 +113,7 @@ void Check::check()
             << " |" << endl;
 		}
 		if (fem.getNbParameters() > 0) {
-			std::map<std::string, SId> listparam = fem.getParameters().getListParameters();
+			const std::map<std::string, SId> listparam = fem.getParameters().getListParameters();
 			out << INFO << "Model Parameters: ";
 			for(auto it = listparam.begin() ; it != listparam.end() ; ++it) {
 				out << QString::fromStdString(it->first) << "(" << it->second.size() << "), ";

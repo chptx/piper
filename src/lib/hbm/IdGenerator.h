@@ -43,6 +43,8 @@ namespace piper {
 			}
 			int m_id() const {return id;};
 			std::string m_idstr() const {return idstr;};
+			std::string IdVendorstring() const;
+
 		protected:
 			std::string idstr;
 			int id;
@@ -57,7 +59,7 @@ namespace piper {
 		};
 
 
-    class IdFormat {
+		class HBM_EXPORT IdFormat {
 		public:
             IdFormat() {}
 			IdFormat (const std::string& k, const unsigned int& idv): k(k), id(IdVendor(idv))  {}
@@ -78,6 +80,9 @@ namespace piper {
 			}
 			std::string m_k() const {return k;};
 			const IdVendor& m_id() const {return id;};
+
+			std::string IdFormatstring() const;
+
 		protected:
 			std::string k;
 			IdVendor id;

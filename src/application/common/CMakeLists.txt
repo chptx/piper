@@ -24,13 +24,16 @@ set(SWIG_FILES
     common.i
 )
 
+find_package(SofaSimulation REQUIRED)
+
 # RPATH for unix, used at install time to set rpath of executable
 if(UNIX)
     set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN")
 endif(UNIX)
 
 add_library(pipercommon SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
-target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Concurrent ${SOFA_LIBRARIES} hbm)
+target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Concurrent SofaSimulationCommon SofaSimulationGraph hbm)
+
 
 if(${SOFA_USE_EXTERNAL})
     add_dependencies(pipercommon sofa-update)

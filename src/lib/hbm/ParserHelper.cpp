@@ -482,7 +482,7 @@ namespace piper {
 				}
 				unsigned int n=0;
 				while (n<pp.m_repeat) {
-					ss << setw( pp.m_length) << coord[n];
+					ss << setprecision( pp.m_length-2) << setw( pp.m_length) << coord[n];
 					str.erase(0, pp.m_length);
 					//ss << str.substr(0, pp.m_length);
 					if (pp.m_offrepeat > 0) {
@@ -509,7 +509,7 @@ namespace piper {
 				}
 				unsigned int n=0;
 				while (n<pp.m_repeat) {
-					ss << coord[n] <<  pp.m_sep;
+					ss << setprecision( 10) << coord[n] <<  pp.m_sep;
 					tokens.erase( tokens.begin());
 					if (pp.m_offrepeat > 1) {
 						for (int n=0; n<pp.m_offrepeat; n++) {
