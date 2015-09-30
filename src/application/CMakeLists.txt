@@ -12,10 +12,6 @@ include_directories(${PYTHON_INCLUDE_PATH})
 
 add_subdirectory(common)
 
-# sofa
-link_directories(${SOFA_LIBRARY_DIRS})
-include_directories(${SOFA_INCLUDE_DIRS})
-
 set(HEADER_FILES
     module/check/Check.h
     module/sofaDisplay/SofaDisplay.h
