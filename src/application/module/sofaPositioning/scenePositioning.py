@@ -48,6 +48,7 @@ def createScene(rootNode):
     global scene
     scene = Anatomy.sml.SceneSimu(rootNode, model, tmpDir)
 
+    scene.param.loadShapeFunction=True
     scene.param.showRigid=False
     scene.param.showRigidScale=0.05
     scene.param.showOffset=False
