@@ -27,12 +27,13 @@ endif(UNIX)
 
 set(ANATOMYDB_FILE "${piper-app_BINARY_DIR}/anatomyDB.sqlite")
 
-add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
+add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES} ${ANATOMYDB_FILE})
 target_link_libraries(${PROJECT_NAME} Qt5::Core Qt5::Sql)
 
 ## generate the database sqlite file at compile time
+# TARGET ${PROJECT_NAME} PRE_BUILD
 add_custom_command(
-    TARGET ${PROJECT_NAME} PRE_BUILD
+    OUTPUT ${ANATOMYDB_FILE}
     DEPENDS ${DATA_CSV_FILES}
     COMMAND ${CMAKE_COMMAND} -E remove ${ANATOMYDB_FILE}
     COMMAND sqlite3 ${ANATOMYDB_FILE} < create.sql
