@@ -26,6 +26,7 @@ class HBM_EXPORT EnvironmentModels {
 public:
 
 	EnvironmentModels() {};
+	~EnvironmentModels();
 
 	void clear();
 	void deleteEnvirnomentModel( std::string const& name);
