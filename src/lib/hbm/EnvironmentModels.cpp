@@ -52,6 +52,9 @@ boost::filesystem::path relativePath( const boost::filesystem::path &path, const
 namespace piper { 
 	namespace hbm {
 
+		EnvironmentModels::~EnvironmentModels() {
+			clear();
+		}
 
 		void EnvironmentModels::clear() {
 			for (MapEnvironmentModel::iterator it=m_models.begin(); it!=m_models.end(); ++it) {

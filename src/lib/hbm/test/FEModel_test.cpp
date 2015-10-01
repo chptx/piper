@@ -233,7 +233,6 @@ protected:
 		EXPECT_EQ(0, femodel.getParameters().listId()[0]);
 		EXPECT_TRUE( FEModelParameter::checkMapSize());
 		EXPECT_EQ(femodel.getNbParameters(), FEModelParameter::getMapSize());
-		std::cout << TestWithParam<const char*>::GetParam() << std::endl;
 		if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) || 
 			(strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0)) {
 				EXPECT_EQ(0, femodel.getParameters().listId()[0]);
