@@ -91,8 +91,7 @@ def createScene(rootNode):
     allNodesMO = modelNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
     modelNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position", src="@"+SofaPython.Tools.getObjectPath(scene.labelImage.branchingImage), labels=SofaPython.Tools.listToStr(scene.skinLabels))
     Flexible.API.insertLinearMapping(modelNode,
-        dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
-        position=allNodesMO, cell="@cell.cell" )
+        dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"], cell="@cell.cell" ) # position=allNodesMO,
     modelNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportFullModel", positions="@allNodes.position", positionsId="@loader.positionId")
 
     # export entities nodes
@@ -108,8 +107,7 @@ def createScene(rootNode):
             src="@"+SofaPython.Tools.getObjectPath(scene.labelImage.branchingImage),
             labels=SofaPython.Tools.listToStr(scene.entitiesProp.entities[solid.id].allLabels()) )
         Flexible.API.insertLinearMapping(boneNode,
-            dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
-            position=allNodesMO, cell="@cell.cell" )
+            dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"], cell="@cell.cell" ) # position=allNodesMO,
         boneNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
 
     # get landmarks
