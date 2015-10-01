@@ -39,10 +39,11 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationVersion(QString("%1.%2").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR));
 
     QApplication app(argc, argv);
-    app.addLibraryPath(QCoreApplication::applicationDirPath() + "/../lib");
-//    app.addLibraryPath("/local2/usr/sofa-buildsystem/lib");
-    app.addLibraryPath(QString(SOFA_ROOT)+"/lib");
-    qDebug() << "SOFA_ROOT: " << SOFA_ROOT;
+#ifdef WIN32
+    app.addLibraryPath(QString::fromStdString(sofa::helper::Utils::getSofaPathPrefix()+"/bin");
+#else
+    app.addLibraryPath(QString::fromStdString(sofa::helper::Utils::getSofaPathPrefix()+"/lib"));
+#endif
 
     // python initialization //ThomasD : why?
     Py_SetProgramName(argv[0]);
@@ -88,8 +89,6 @@ int main(int argc, char *argv[])
 #else
         QString pluginPath("SofaQtQuickGUI");
         pluginPath.append(SOFA_BUILD_SUFFIX);
-//        pluginPath.append(".so.0.1");
-//        pluginPath = "/local2/usr/sofa-buildsystem/lib/libSofaQtQuickGUI.so";
         QPluginLoader pluginLoader(pluginPath);
 #endif
 
