@@ -6,6 +6,8 @@ ENDIF(WIN32)
 
 project(Piper)
 
+set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+
 # versioning
 set(Piper_VERSION_MAJOR 0)
 set(Piper_VERSION_MINOR 5)
@@ -129,7 +131,11 @@ include_directories(lib)
 add_subdirectory(lib/hbm)
 add_subdirectory(lib/sofaTools)
 add_subdirectory(lib/kriging)
+add_subdirectory(lib/anatomyDB)
+
 include_directories(lib/kriging)
+
+
 
 add_subdirectory(application)
 
