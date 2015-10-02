@@ -32,7 +32,7 @@ void init(std::string const& databaseFile)
 bool isBone(std::string const& entity)
 {
     QSqlQuery query;
-    query.prepare("SELECT name, subClassOf FROM entity WHERE name=:entity AND subClassOf = 'Bone'");
+    query.prepare("SELECT name FROM entity,subclassOf WHERE entity.name=:entity AND entity.name=subClassOf.entity AND subClassOf.subClassOf = 'Bone'");
     query.bindValue(":entity", QString::fromStdString(entity));
     query.exec();
     return query.next();
