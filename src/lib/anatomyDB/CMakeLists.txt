@@ -34,7 +34,7 @@ target_link_libraries(${PROJECT_NAME} Qt5::Core Qt5::Sql)
 # TARGET ${PROJECT_NAME} PRE_BUILD
 add_custom_command(
     OUTPUT ${ANATOMYDB_FILE}
-    DEPENDS ${DATA_CSV_FILES}
+    DEPENDS ${DATA_CSV_FILES} "data/create.sql"
     COMMAND ${CMAKE_COMMAND} -E remove ${ANATOMYDB_FILE}
     COMMAND sqlite3 ${ANATOMYDB_FILE} < create.sql
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/data"
