@@ -63,7 +63,7 @@ namespace piper {
 			m_models.clear();
 		}
 
-		void EnvironmentModels::deleteEnvirnomentModel( std::string const& name) {
+		void EnvironmentModels::deleteEnvironmentModel( std::string const& name) {
 			if (isExistingName( name)) {
 				MapEnvironmentModel::iterator it=m_models.find( name);
 				it->second->clear();

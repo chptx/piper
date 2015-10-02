@@ -294,10 +294,10 @@ void Context::exportModel(const QUrl& modelDirectory)
                                            &m_model, &HumanBodyModel::exportModel, modelDirectory.toLocalFile().toStdString(), msgversion ) );
 }
 
-void Context::addenvModel( const QUrl& envmodelFile) {
+void Context::addenvModel( const QString& name, const QUrl& envmodelFile) {
 	Context::log() << START << "Open enviroment model: " << envmodelFile.path() << lendl;
 	if (!m_model.metadata().sourceFormat().empty()) {
-		addenvModel( envmodelFile.toLocalFile().toStdString());
+		addenvModel( name.toStdString(), envmodelFile.toLocalFile().toStdString());
 	}
 	else {
 		Context::log() << ERRORMSG << " No model already imported"  << lendl;
@@ -305,9 +305,9 @@ void Context::addenvModel( const QUrl& envmodelFile) {
 	}
 }
 
-void Context::addenvModel( std::string const& envmodelFile) {
-	int nb = environment().getNumberenvironment();
-	std::string name = "env_" + std::to_string(nb+1);
+void Context::addenvModel( std::string const& name, std::string const& envmodelFile) {
+	//int nb = environment().getNumberenvironment();
+	//std::string name = "env_" + std::to_string(nb+1);
 	if (BatchEngine::instance().isBatchMode())
 		environment().addModel(name,envmodelFile, model().metadata().sourceFormat(), model().metadata().rulePath());
 	else {

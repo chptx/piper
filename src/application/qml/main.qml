@@ -539,6 +539,15 @@ ApplicationWindow {
         }
     }
 
+
+	ImportEnvModelDialog {
+        id: importEnvModelDialog
+    //    onAccepted: {
+    //        context.modelchanged()
+    //   }
+    }
+
+
 //    FileDialog {
 //        id: newModelDialog
 //        title: qsTr("Select source model...")
@@ -623,14 +632,14 @@ onAccepted: {
         }
     }
 
-    FileDialog {
-        id: importEnvModelDialog
-        title: qsTr("Import Environment model...")
-        nameFilters: ["LS-Dyna (*.dyn *.k *.key)", "Pamcrash (*.pc *.inc)", "*.*"]
-        onAccepted: {
-            context.addenvModel( importEnvModelDialog.fileUrl)
-        }
-    }
+    //FileDialog {
+    //   id: importEnvModelDialog
+    //    title: qsTr("Import Environment model...")
+    //    nameFilters: ["LS-Dyna (*.dyn *.k *.key)", "Pamcrash (*.pc *.inc)", "*.*"]
+    //    onAccepted: {
+    //        context.addenvModel( importEnvModelDialog.fileUrl)
+    //    }
+    //}
 	
 	FileDialog {
         id: exportDialog
