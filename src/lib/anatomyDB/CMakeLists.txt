@@ -11,8 +11,8 @@ set(SOURCE_FILES
     query.cpp
 )
 
-set(SWIG_FILES
-#     anatomyDB.i
+set(SWIG_FILE
+     anatomyDB.i
 )
 
 set(DATA_CSV_FILES
@@ -41,8 +41,39 @@ add_custom_command(
     COMMENT "Building database from csv files"
 )
 
+if(WIN32)
+    install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
+else()
+    install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib)
+endif()
 install(FILES ${HEADER_FILES} DESTINATION include/piper/anatomyDB)
 install(FILES ${ANATOMYDB_FILE} DESTINATION bin)
+
+find_package(SWIG)
+IF(NOT PYTHONLIBS_FOUND)
+    find_package(PythonLibs)
+endif()
+if(SWIG_FOUND AND PYTHONLIBS_FOUND)
+    message(STATUS "Add piper.anatomyDB python package generation using SWIG")
+    include_directories(${PYTHON_INCLUDE_PATH})
+    include(${SWIG_USE_FILE})
+
+    set_source_files_properties(${SWIG_FILE} PROPERTIES CPLUSPLUS ON)
+    set_source_files_properties(${SWIG_FILE} PROPERTIES SWIG_FLAGS "-includeall")
+    swig_add_module(${PROJECT_NAME} python ${SWIG_FILE})
+    swig_link_libraries(${PROJECT_NAME} ${PYTHON_LIBRARIES} ${PROJECT_NAME})
+    set_target_properties(${SWIG_MODULE_anatomyDB_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
+    install(TARGETS ${SWIG_MODULE_anatomyDB_REAL_NAME} DESTINATION lib/python/dist-packages/piper)
+    if(MSVC)
+        install(FILES ${CMAKE_SWIG_OUTDIR}/anatomyDB.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
+    else(MSVC)
+        install(FILES ${CMAKE_SWIG_OUTDIR}/anatomyDB.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
+    endif(MSVC)
+    IF(UNIX)
+        set_target_properties(${SWIG_MODULE_anatomyDB_REAL_NAME} PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")
+        set_target_properties(${SWIG_MODULE_anatomyDB_REAL_NAME} PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
+    ENDIF(UNIX)
+endif()
 
 add_subdirectory(test)
 
