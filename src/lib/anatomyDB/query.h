@@ -1,5 +1,4 @@
 #include <string>
-#include <QSqlDatabase>
 
 namespace piper {
 namespace anatomydb {
