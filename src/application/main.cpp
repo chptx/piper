@@ -24,6 +24,7 @@
 #include <module/kriging/Kriging.h>
 #include <module/scalingParameter/ScalingParameter.h>
 #include <module/sofaDisplay/SofaDisplay.h>
+#include <module/EnvManager/EnvManager.h>
 #include "pathHelper.h"
 
 using namespace piper;
@@ -122,6 +123,8 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
+        qmlRegisterType<piper::envmanager::EnvManager>("piper.EnvManager",1,0,"EnvManager");
+		qRegisterMetaType<piper::envmanager::TableEnvModel*>("TableEnvModel*");
 
 		engine.rootContext()->setContextProperty("context", &Context::instance());
 

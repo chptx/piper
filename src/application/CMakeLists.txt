@@ -21,6 +21,7 @@ set(HEADER_FILES
     module/sofaDisplay/SofaDisplay.h
 	module/kriging/Kriging.h
 	module/scalingParameter/ScalingParameter.h
+	module/EnvManager/EnvManager.h
 )
 
 set(SOURCE_FILES
@@ -29,6 +30,7 @@ set(SOURCE_FILES
     module/sofaDisplay/SofaDisplay.cpp
     module/kriging/Kriging.cpp
 	module/scalingParameter/ScalingParameter.cpp
+	module/EnvManager/EnvManager.cpp
 )
 
 set(QML_FILES
@@ -45,6 +47,7 @@ set(QML_FILES
     module/sofaPositioning/FrameController.qml
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
+    qml/ImportEnvModelDialog.qml
 )
 
 set(SOFA_SCENES

@@ -29,7 +29,7 @@ public:
 	~EnvironmentModels();
 
 	void clear();
-	void deleteEnvirnomentModel( std::string const& name);
+	void deleteEnvironmentModel( std::string const& name);
 	bool isExistingName( std::string const& name) const;
 	int getNumberenvironment() const {return m_models.size()-1;};
 	std::vector<std::string> getListNames() const;

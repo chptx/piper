@@ -1,0 +1,87 @@
+#include <QObject>
+#include <QString>
+#include <QUrl>
+#include <QtCore>
+#include <QtWidgets>
+
+#include "common/Context.h"
+
+
+namespace piper {
+namespace envmanager {
+
+
+
+
+struct ModelParameterItem {
+    ModelParameterItem(QString const& name, QUrl const& file): m_name(name), m_file(file) {}
+    QString m_name;
+    QUrl m_file;
+};
+
+class TableEnvModel : public QAbstractListModel 
+{
+    Q_OBJECT
+public:
+	TableEnvModel( QObject *parent = 0): QAbstractListModel (parent) {}
+    TableEnvModel( const std::map<std::string, std::string>& mapvalues, QObject *parent = 0);
+	//implement abstract method of QAbstractTableModel
+	QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
+	Q_INVOKABLE QVariantMap get(int idx) const;
+	int rowCount(const QModelIndex &parent) const;
+	int columnCount(const QModelIndex &parent) const;
+	QHash<int, QByteArray> roleNames() const;
+	enum Roles {
+        NameRole = Qt::UserRole + 1,
+        ValueRole
+	};
+	bool setData(const QModelIndex &index, const QVariant &value, int role);
+	Q_INVOKABLE bool setData(int row, int column, const QVariant value)
+	{
+		int role = Qt::UserRole + 1 + column;
+		return setData(index(row,0), value, role);
+	}
+	Qt::ItemFlags flags(const QModelIndex &index) const;
+
+
+	void construct( const std::map<std::string, std::string>& mapvalues);
+	void clear();
+    QList<ModelParameterItem*> items;
+};
+
+
+
+class EnvManager : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(QString info READ info NOTIFY infoChanged)
+	Q_PROPERTY(TableEnvModel* m_tablemodel READ getModel)
+public:
+    EnvManager();
+	Q_INVOKABLE TableEnvModel* getModel( ) ;
+
+    QString info() const;
+
+	Q_INVOKABLE void addEnvModel( const QString& name, const QUrl& envmodelFile); 
+	Q_INVOKABLE void delEnvModel( const QString& name); 
+
+public slots:
+	void update();
+
+signals:
+    void infoChanged();
+    void modelChanged();
+	void datachanged();
+
+private:
+    QString m_info;
+
+	std::map<std::string,std::string> m_mapfile;
+	TableEnvModel* m_tablemodel;
+
+};
+
+}
+}
+
+Q_DECLARE_METATYPE(piper::envmanager::TableEnvModel*)

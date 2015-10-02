@@ -62,7 +62,7 @@ public:
     void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
     void openModel(std::string const& modelFile);
     void saveModel(std::string const& modelFile);
-	void addenvModel( std::string const& envmodelFile);
+	void addenvModel( std::string const& name, std::string const& envmodelFile);
 
     QString const& logMessage() const {return m_logMessage;}
 
@@ -111,9 +111,10 @@ public slots:
     void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
     void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
     void exportModel(const QUrl& modelDirectory);
-	void addenvModel( const QUrl& envmodelFile);
+	void addenvModel( const QString& name, const QUrl& envmodelFile);
 
-    void clearLog();
+	
+	void clearLog();
     void log(QString const& message);
     void logSuccess(QString const& message);
     void logInfo(QString const& message);
