@@ -29,11 +29,11 @@ void init(std::string const& databaseFile)
 }
 
 
-bool isBone(std::string const& entity)
+bool isBone(std::string const& name)
 {
     QSqlQuery query;
-    query.prepare("SELECT entity FROM subclassOf WHERE subClassOf.entity=:entity AND subClassOf.subClassOf = 'Bone'");
-    query.bindValue(":entity", QString::fromStdString(entity));
+    query.prepare("SELECT * FROM subClassOf,synonym WHERE (subClassOf.entity=synonym.entity AND synonym.synonym=:name AND subClassOf.subClassOf = 'Bone') OR (subClassOf.entity=:name AND subClassOf.subClassOf = 'Bone')");
+    query.bindValue(":name", QString::fromStdString(name));
     query.exec();
     return query.next();
 }

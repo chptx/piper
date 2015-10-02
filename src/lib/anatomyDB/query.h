@@ -5,7 +5,7 @@ namespace piper {
 namespace anatomydb {
 
 void init(std::string const& databaseFile="");
-bool isBone(std::string const& entity);
+bool isBone(std::string const& name);
 
 
 } // anatomydb
