@@ -76,5 +76,17 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     ENDIF(UNIX)
 endif()
 
+find_package(Octave)
+if(SWIG_FOUND AND OCTAVE_FOUND)
+    message(STATUS "Add anatomyDB octave package generation using SWIG")
+    include_directories(${OCTAVE_INCLUDE_DIRS})
+    include(${SWIG_USE_FILE})
+
+# TODO
+#    install(TARGETS ${SWIG_MODULE_anatomyDB_octave_REAL_NAME} DESTINATION lib/octave/package)
+#    install(FILES ${CMAKE_SWIG_OUTDIR}/anatomyDB.py DESTINATION lib/octave/package)
+
+endif()
+
 add_subdirectory(test)
 
