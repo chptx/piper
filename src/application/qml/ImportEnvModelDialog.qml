@@ -83,6 +83,7 @@ Dialog {
 
 		EnvManager {
 			id: myEnvManager
+			onDefaultNameChanged: envNameTest.text=myEnvManager.defaultName()
 		}
 	
 		// name and file of the current selection
@@ -99,7 +100,7 @@ Dialog {
 		}
         TextField {
             id: envNameTest
-			//text: "env. name"
+			text: myEnvManager.defaultName()
             //Layout.fillWidth: true
             placeholderText: qsTr("name env.")
         }
@@ -134,7 +135,6 @@ Dialog {
 		    text: qsTr("add environment model file")
 		    onTriggered: {
 				myEnvManager.addEnvModel( envNameTest.text, envFilePath)
-				envNameTest.text=""
 				envFileText.text=""
 			}
 		}

@@ -17,6 +17,7 @@
 #include "hbm/IdGenerator.h"
 
 #include <fstream>
+#include <sstream>
 
 namespace piper {
     namespace envmanager {
@@ -73,7 +74,7 @@ bool TableEnvModel::setData(const QModelIndex &index, const QVariant &value, int
 void TableEnvModel::construct( const std::map<std::string, std::string>& mapvalues) {
 	items.clear();
 	for (auto it=mapvalues.begin(); it!=mapvalues.end(); ++it) {
-		std::cout << it->first << " - " << it->second << std::endl;
+		//std::cout << it->first << " - " << it->second << std::endl;
 		items.append( new ModelParameterItem(QString::fromStdString(it->first), QUrl( QString::fromStdString( it->second))));
 	}
 	this->beginResetModel();
@@ -94,31 +95,48 @@ void TableEnvModel::clear() {
 }
 
 
-EnvManager::EnvManager(): m_tablemodel( new TableEnvModel( ))
+EnvManager::EnvManager(): m_tablemodel( new TableEnvModel( )), m_count(0), m_defaultname("Env_0")
 {
     connect(&Context::instance(), &Context::modelChanged, this, &EnvManager::update);
     update(); 
 }
 
-QString EnvManager::info() const
-{
-    return m_info;
+
+void EnvManager::updateDefaultName() {
+	std::ostringstream convert;   
+	convert << m_count;
+	std::string defaultname="Env_" + convert.str();
+	m_defaultname=QString::fromStdString(defaultname);
 }
 
 void EnvManager::update()
 {
-	m_info.clear();
 	m_tablemodel->clear();
 	m_mapfile.clear();
 	EnvironmentModels& env=Context::instance().environment();
 	std::vector<std::string> list = env.getListNames();
 	for(std::vector<std::string>::const_iterator it=list.begin(); it!=list.end(); ++it) {
 		m_mapfile[*it]=env.getEnvironmentModel( *it).file();
+		if (it->size()>4 && it->size()<6) {
+			std::string cur=*it;
+			if (cur.substr(0, 4) == "Env_") {
+				int numb;
+				std::istringstream ( cur.substr(4, cur.size()-4) ) >> numb;
+				if (numb>=m_count) {
+					m_count=numb+1;
+					updateDefaultName();
+					emit defaultNameChanged( );
+				}	
+			}
+		}
 	}
 
 	m_tablemodel->construct( m_mapfile);
-    emit infoChanged();
 
+}
+
+QString EnvManager::defaultName( ) const {
+	return m_defaultname;
 }
 
 void EnvManager::addEnvModel( const QString& name, const QUrl& envmodelFile) {

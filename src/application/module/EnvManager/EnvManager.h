@@ -54,22 +54,23 @@ public:
 class EnvManager : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(QString info READ info NOTIFY infoChanged)
 	Q_PROPERTY(TableEnvModel* m_tablemodel READ getModel)
+
 public:
     EnvManager();
 	Q_INVOKABLE TableEnvModel* getModel( ) ;
 
-    QString info() const;
+	Q_INVOKABLE QString defaultName( ) const ; 
 
 	Q_INVOKABLE void addEnvModel( const QString& name, const QUrl& envmodelFile); 
 	Q_INVOKABLE void delEnvModel( const QString& name); 
+
 
 public slots:
 	void update();
 
 signals:
-    void infoChanged();
+    void defaultNameChanged();
     void modelChanged();
 	void datachanged();
 
@@ -78,6 +79,9 @@ private:
 
 	std::map<std::string,std::string> m_mapfile;
 	TableEnvModel* m_tablemodel;
+	int m_count;
+	QString m_defaultname;
+	void updateDefaultName();
 
 };
 
