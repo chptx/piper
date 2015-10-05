@@ -16,9 +16,10 @@ set(SWIG_FILE
 )
 
 set(DATA_CSV_FILES
+    data/class.csv
     data/entity_mycf_doNotEdit.csv
     data/synonym.csv
-    data/class.csv
+    data/landmark.csv
 )
 
 # RPATH for unix, used at install time to set rpath of executable
