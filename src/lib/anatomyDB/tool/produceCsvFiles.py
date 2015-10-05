@@ -45,6 +45,8 @@ entityDict["Right_radius"].partOf="Skeleton_of_right_forearm"
 entityDict["Left_hip_bone"].partOf="Pelvic_skeleton"
 entityDict["Right_hip_bone"].partOf="Pelvic_skeleton"
 
+
+#TODO: ask beafore delete / merge !!
 ## write entity_bone.csv
 print "Write data/entity_bone.csv..."
 with open('../data/entity_mycf.csv', 'wb') as csvfile:
