@@ -45,11 +45,9 @@ entityDict["Right_radius"].partOf="Skeleton_of_right_forearm"
 entityDict["Left_hip_bone"].partOf="Pelvic_skeleton"
 entityDict["Right_hip_bone"].partOf="Pelvic_skeleton"
 
-
-#TODO: ask beafore delete / merge !!
 ## write entity_bone.csv
-print "Write data/entity_bone.csv..."
-with open('../data/entity_mycf.csv', 'wb') as csvfile:
+print "Write data/entity_mycf_doNotEdit.csv..."
+with open('../data/entity_mycf_doNotEdit.csv', 'wb') as csvfile:
     csvWriter = csv.writer(csvfile, delimiter=',', quotechar='"', quoting=csv.QUOTE_ALL)
     csvWriter.writerow(["name", "description", "synonym", "subClassOf", "partOf"])
     for e in entityDict.itervalues():

@@ -1,6 +1,6 @@
 .mode csv
 .import synonym.csv synonym_tmp
-.import entity_mycf.csv entity_mycf
+.import entity_mycf_doNotEdit.csv entity_mycf
 .import class.csv class
 
 -- create primary and foreign key
