@@ -17,6 +17,7 @@ set(SWIG_FILE
 
 set(DATA_CSV_FILES
     data/entity_mycf_doNotEdit.csv
+    data/synonym.csv
     data/class.csv
 )
 
