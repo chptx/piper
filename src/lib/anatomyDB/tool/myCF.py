@@ -62,20 +62,10 @@ def searchBoneEntity(arg):
     """.format(arg) )
 
 def listBone():
-    return processQuery(
-    """
-    select distinct ?s ?o
-    where {{
-    ?s rdfs:subClassOf mcf:Bone}}
-    """)
+    return listSubClassOf("Bone")
 
 def listSetOfBone():
-    return processQuery(
-    """
-    select distinct ?s ?o
-    where {{
-    ?s rdfs:subClassOf mcf:Set_of_bone_organ}}
-    """)
+    return listSubClassOf("Set_of_bone_organ")
     
 def listPartOf(entity):
     return processQuery(
