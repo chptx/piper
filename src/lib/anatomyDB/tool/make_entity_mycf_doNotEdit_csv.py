@@ -9,6 +9,7 @@ os.mkdir("data")
 print "Query..."
 boneList=myCF.listBone()
 setOfBoneList=myCF.listSetOfBone()
+jointList=myCF.listSubClassOf("Synovial_joint")
 
 ## FIX ##
 boneList+=["Skeleton_of_left_hand", "Skeleton_of_right_hand", "Skeleton_of_left_forearm", "Skeleton_of_right_forearm", "Skeleton_of_rib_cage"]
@@ -27,6 +28,9 @@ for e in boneList:
 for e in setOfBoneList:
     entityDict[e]=Entity(e)
     entityDict[e].subClassOf="Bone"
+for e in jointList:
+    entityDict[e]=Entity(e)
+    entityDict[e].subClassOf="Joint"
 
 for setOfBone in setOfBoneList:
     for bone in myCF.listBonePartOf(setOfBone):
@@ -44,6 +48,8 @@ entityDict["Right_ulna"].partOf="Skeleton_of_right_forearm"
 entityDict["Right_radius"].partOf="Skeleton_of_right_forearm"
 entityDict["Left_hip_bone"].partOf="Pelvic_skeleton"
 entityDict["Right_hip_bone"].partOf="Pelvic_skeleton"
+entityDict["Right_knee_joints"].name = "Right_knee_joint"
+entityDict["Left_knee_joints"].name = "Left_knee_joint"
 
 ## write entity_bone.csv
 print "Write data/entity_mycf_doNotEdit.csv..."
@@ -52,3 +58,6 @@ with open('../data/entity_mycf_doNotEdit.csv', 'wb') as csvfile:
     csvWriter.writerow(["name", "description", "synonym", "subClassOf", "partOf"])
     for e in entityDict.itervalues():
         csvWriter.writerow([e.name,"","",e.subClassOf,e.partOf])
+
+        
+        
