@@ -26,7 +26,8 @@ PRIMARY KEY (entity, partOf)
 CREATE TABLE synonym (
 entity TEXT NOT NULL,
 synonym TEXT NOT NULL,
-FOREIGN KEY(entity) REFERENCES entity(name)
+FOREIGN KEY(entity) REFERENCES entity(name),
+PRIMARY KEY (entity, synonym)
 );
 
 CREATE TABLE subClassOf (
@@ -41,26 +42,25 @@ PRIMARY KEY (entity, subClassOf)
 .explain
 .bail ON
 
--- populate tables - class.csv
+-- populate database - class.csv
 .import class.csv class_tmp
 INSERT INTO class(name,description) SELECT name,description FROM class_tmp;
 DROP TABLE class_tmp;
 
--- populate tables - entity_mycf_doNotEdit.csv
+-- populate database - entity_mycf_doNotEdit.csv
 .import entity_mycf_doNotEdit.csv entity_mycf
 INSERT INTO entity(name,description) SELECT name,description FROM entity_mycf;
 INSERT INTO synonym(entity,synonym) SELECT name,synonym FROM entity_mycf WHERE NOT synonym="";
 INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM entity_mycf  WHERE NOT subClassOf="";
 INSERT INTO partOf(entity,partOf) SELECT name,partOf FROM entity_mycf WHERE NOT partOf="";
-
 DROP TABLE entity_mycf;
 
--- populate tables - synonym.csv
+-- populate database - synonym.csv
 .import synonym.csv synonym_tmp
 INSERT INTO synonym(entity,synonym) SELECT entity,synonym FROM synonym_tmp WHERE NOT synonym="";
 DROP TABLE synonym_tmp;
 
--- populate tables - landmark.csv
+-- populate database - landmark.csv
 .import landmark.csv landmark
 INSERT INTO entity(name,description) SELECT name,description FROM landmark WHERE NOT name="";
 INSERT INTO synonym(entity,synonym) SELECT name,synonym_01 FROM landmark WHERE NOT name="" AND NOT synonym_01="";
@@ -68,6 +68,13 @@ INSERT INTO synonym(entity,synonym) SELECT name,synonym_02 FROM landmark WHERE N
 INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM landmark WHERE NOT name="" AND NOT subClassOf="";
 INSERT INTO partOf(entity,partOf) SELECT name,partOf FROM landmark WHERE NOT name="" AND NOT partOf="";
 DROP TABLE landmark;
+
+-- populate database - partOfJoint.csv
+.import partOfJoint.csv partOfJoint
+INSERT INTO partOf(entity,partof) SELECT partOfJoint_01, joint FROM partOfJoint WHERE NOT partOfJoint_01="";
+INSERT INTO partOf(entity,partof) SELECT partOfJoint_02, joint FROM partOfJoint WHERE NOT partOfJoint_02="";
+INSERT INTO partOf(entity,partof) SELECT partOfJoint_03, joint FROM partOfJoint WHERE NOT partOfJoint_03="";
+DROP TABLE partOfJoint;
 
 .tables
 .schema
