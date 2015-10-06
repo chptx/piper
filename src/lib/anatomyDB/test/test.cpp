@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "gtest/gtest.h"
 
 #include "anatomyDB/query.h"
@@ -28,4 +29,17 @@ TEST(AnatomyDB_test, getLandmarkEntityList) {
     EXPECT_EQ(2, entityList.size());
     EXPECT_EQ("Right_hip_bone", entityList[0]);
     EXPECT_EQ("Pelvic_skeleton", entityList[1]);
+}
+
+TEST(AnatomyDB_test, getJointList) {
+    std::vector<std::string> jointList;
+    anatomydb::getJointList(jointList);
+    EXPECT_NE(0, jointList.size());
+}
+
+TEST(AnatomyDB_test, getBoneListPartOfJoint){
+    std::vector<std::string> boneList = anatomydb::getBoneListPartOfJoint("Left_hip_joint");
+    EXPECT_EQ(2, boneList.size());
+    EXPECT_TRUE( std::find(boneList.begin(), boneList.end(), "Left_hip_bone")!=boneList.end() );
+    EXPECT_TRUE( std::find(boneList.begin(), boneList.end(), "Left_femur")!=boneList.end() );
 }

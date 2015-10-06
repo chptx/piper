@@ -56,7 +56,7 @@ std::vector<std::string> getLandmarkEntityList(std::string const& name)
     query.prepare("SELECT partOf.partOf FROM entity,partOf,subClassOf "
                   "WHERE entity.name=:name "
                   "AND subClassOf.entity=entity.name AND subClassOf.subClassOf='Landmark' "
-                  "AND partOf.entity=entity.name;");
+                  "AND partOf.entity=entity.name");
     query.bindValue(":name", QString::fromStdString(name));
     query.exec();
     while (query.next()) {
@@ -67,6 +67,28 @@ std::vector<std::string> getLandmarkEntityList(std::string const& name)
     }
 
     return entityList;
+}
+
+void getJointList(std::vector<std::string> &jointList)
+{
+    QSqlQuery query;
+    query.prepare("SELECT subClassOf.entity FROM subClassOf WHERE subClassOf.subClassOf='Joint'");
+    query.exec();
+    while (query.next())
+        jointList.push_back(query.value(0).toString().toStdString());
+}
+
+std::vector<std::string> getBoneListPartOfJoint(std::string const& joint)
+{
+    std::vector<std::string> boneList;
+    QSqlQuery query;
+    query.prepare("SELECT partOf.entity FROM partOf,subClassOf "
+                  "WHERE partOf.entity = subClassOf.entity AND subClassOf.subClassOf='Bone' AND partOf.partOf=:joint");
+    query.bindValue(":joint", QString::fromStdString(joint));
+    query.exec();
+    while (query.next())
+        boneList.push_back(query.value(0).toString().toStdString());
+    return boneList;
 }
 
 } // anatomydb

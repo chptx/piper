@@ -22,8 +22,16 @@ bool isEntityOrSynonymSubClassOf(std::string const& name, std::string const& ent
 bool isBone(std::string const& name);
 /// Is \a name a landmark ? search for synonyms too
 bool isLandmark(std::string const& name);
-/// @return the list of entities to which landmark \a name belongs (partOf relation)
+/** @return the list of entities to which landmark \a name belongs (partOf relation)
+ *  @todo get synonyms too ?
+ */
 std::vector<std::string> getLandmarkEntityList(std::string const& name);
+/// Fill \a jointList the list of joints
+void getJointList(std::vector<std::string> &jointList);
+/** @return the list of bones that are part of a joint
+ *  @todo get synonyms too ?
+ */
+std::vector<std::string> getBoneListPartOfJoint(std::string const& joint);
 
 /*! @} */
 
