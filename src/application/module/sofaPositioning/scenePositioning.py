@@ -157,11 +157,7 @@ class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
 
     def setBoneFixed(self, boneId, isFixed):
         global scene
-        isFixedConstraintCreated = scene.rigids[boneId].fixedConstraint is None and isFixed
         scene.rigids[boneId].setFixed(isFixed)
-        if isFixedConstraintCreated:
-            scene.rigids[boneId].fixedConstraint.init()
-            scene.rigids[boneId].dofs.velocity=[0,0,0,0,0,0]
 
 class JointControllersQmlInteractor(Sofa.PythonScriptController) :
 
