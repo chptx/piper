@@ -3,12 +3,6 @@
 PRAGMA foreign_keys = ON;
 
 -- create all tables
-CREATE TABLE class (
-name TEXT NOT NULL,
-description TEXT,
-PRIMARY KEY (name)
-);
-
 CREATE TABLE entity (
 name TEXT NOT NULL,
 description TEXT,
@@ -34,7 +28,7 @@ CREATE TABLE subClassOf (
 entity TEXT NOT NULL,
 subClassOf TEXT NOT NULL,
 FOREIGN KEY(entity) REFERENCES entity(name),
-FOREIGN KEY(subClassOf) REFERENCES class(name),
+FOREIGN KEY(subClassOf) REFERENCES entity(name),
 PRIMARY KEY (entity, subClassOf)
 );
 
@@ -44,7 +38,7 @@ PRIMARY KEY (entity, subClassOf)
 
 -- populate database - class.csv
 .import class.csv class_tmp
-INSERT INTO class(name,description) SELECT name,description FROM class_tmp;
+INSERT INTO entity(name,description) SELECT name,description FROM class_tmp;
 DROP TABLE class_tmp;
 
 -- populate database - entity_mycf_doNotEdit.csv
