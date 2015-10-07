@@ -17,6 +17,21 @@ include_directories(${PROJECT_BINARY_DIR})
 
 # common cmake options
 
+if(WIN32)
+    # on windows help cmake to find all dependencies included in the pre-compiled package
+    set(PIPER_PACKAGE_DIR "" CACHE PATH "Directory containing the pre-compiled Piper dependencies, leave it empty if you wish to manually specify which libraries to use")
+	if(PIPER_PACKAGE_DIR STREQUAL "")
+	    message("To use pre-compiled libraries from the piper package, set the PIPER_PACKAGE_DIR")
+    else()
+	    message(STATUS "Using pre-compiled libraries from ${PIPER_PACKAGE_DIR}")
+	    set(BOOST_ROOT "${PIPER_PACKAGE_DIR}/boost")
+	    set(BOOST_LIBRARYDIR "${PIPER_PACKAGE_DIR}/boost/vc12_64/lib")
+	    set(PYTHON_LIBRARY "${PIPER_PACKAGE_DIR}/Python27/libs/python27.lib")
+	    set(PYTHON_INCLUDE_DIR "${PIPER_PACKAGE_DIR}/Python27/include")
+	    set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.4/msvc2013_64_opengl/lib/cmake/Qt5")
+	endif()
+endif()
+
 # Enable the organisation in folders for generators that support
 # it. (E.g. some versions of Visual Studio have 'solution folders')
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
