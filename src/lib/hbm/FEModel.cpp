@@ -164,25 +164,31 @@ namespace piper {
 				norm=0.0001; 
 			// find frame defined by freenodes
 			for (Frames::const_iterator it=m_frames.begin(); it!=m_frames.end(); ++it) {
-				Id id=it->second->getFirstDirectionId();
-				if ( std::find(freenodevid.begin(), freenodevid.end(), id)!=freenodevid.end() ) {
-					Coord org = m_nodes.getEntity( it->second->getOriginId())->get();
-					Coord coord = m_nodes.getEntity( id)->get();
-					Coord newcoord = m_frames.curDef( it)->normFirstDirection( org, coord, norm);
-					m_nodes.getEntity( id)->setCoord( newcoord);
-					//std::cout << "Frame id: " << m_frames.curId( it) << " free node : " << id << "in 1 direction:" <<
-					//	coord[0] << "," << coord[1] << "," <<coord[2] << " - " << newcoord[0] << "," << newcoord[1] << "," <<newcoord[2] <<std::endl;
+				if (it->second->isCompletelyDefined()) {
+					Id id=it->second->getFirstDirectionId();
+					//Id curid=it->first;
+					//IdFormat idf=Frame::getIdFormat( curid);
+					//std::cout << "Frame  : " << curid << " - " << idf.m_id().m_id() << std::endl;
+					if ( std::find(freenodevid.begin(), freenodevid.end(), id)!=freenodevid.end() ) {
+						Coord org = m_nodes.getEntity( it->second->getOriginId())->get();
+						Coord coord = m_nodes.getEntity( id)->get();
+						Coord newcoord = m_frames.curDef( it)->normFirstDirection( org, coord, norm);
+						m_nodes.getEntity( id)->setCoord( newcoord);
+						//debug cout
+						//std::cout << " free node : " << Node::getIdFormat( id).m_id().m_id() << " in 1 direction" <<std::endl;
+						//coord[0] << "," << coord[1] << "," <<coord[2] << " - " << newcoord[0] << "," << newcoord[1] << "," <<newcoord[2] <<std::endl;
+					}
+					id=it->second->getPlaneId();
+					if ( std::find(freenodevid.begin(), freenodevid.end(), id)!=freenodevid.end() ) {
+						Coord org = m_nodes.getEntity( it->second->getOriginId())->get();
+						Coord coord = m_nodes.getEntity( id)->get();
+						Coord newcoord = m_frames.curDef( it)->normSecondDirection( org, coord, norm);
+						m_nodes.getEntity( id)->setCoord( newcoord);
+						//debug cout
+						//std::cout << " free node : " << Node::getIdFormat( id).m_id().m_id() << " in 2 direction" <<std::endl;
+						//coord[0] << "," << coord[1] << "," <<coord[2] << " - " << newcoord[0] << "," << newcoord[1] << "," <<newcoord[2] <<std::endl;
+					}	
 				}
-				id=it->second->getPlaneId();
-				if ( std::find(freenodevid.begin(), freenodevid.end(), id)!=freenodevid.end() ) {
-					Coord org = m_nodes.getEntity( it->second->getOriginId())->get();
-					Coord coord = m_nodes.getEntity( id)->get();
-					Coord newcoord = m_frames.curDef( it)->normSecondDirection( org, coord, norm);
-					m_nodes.getEntity( id)->setCoord( newcoord);
-					//std::cout << "Frame id: " << m_frames.curId( it) << " free node : " << id << "in 2 direction" <<
-					//	coord[0] << "," << coord[1] << "," <<coord[2] << " - " << newcoord[0] << "," << newcoord[1] << "," <<newcoord[2] <<std::endl;
-
-				}		
 			}
 		}
 
