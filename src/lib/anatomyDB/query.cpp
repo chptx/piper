@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <QDebug>
 #include <QFileInfo>
+#include <QDir>
 #include <QCoreApplication>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -17,7 +18,7 @@ void init(std::string const& databaseFile)
 
     QString _databaseFile;
     if (databaseFile.empty())
-        _databaseFile = QCoreApplication::applicationDirPath()+"anatomyDB.sqlite";
+        _databaseFile = QDir(QCoreApplication::applicationDirPath()).filePath("anatomyDB.sqlite");
     else
         _databaseFile = QString::fromStdString(databaseFile);
 
