@@ -64,8 +64,12 @@ print "Write data/entity_mycf_doNotEdit.csv..."
 with open('../data/entity_mycf_doNotEdit.csv', 'wb') as csvfile:
     csvWriter = csv.writer(csvfile, delimiter=',', quotechar='"', quoting=csv.QUOTE_ALL)
     csvWriter.writerow(["name", "description", "synonym", "subClassOf_01", "subClassOf_02", "partOf"])
-    for e in entityDict.itervalues():
-        writeCsvLine(csvWriter, e)
+    entityList = entityDict.keys()
+    entityList.sort()
+    for name in entityList:
+        if "Bone" in entityDict[name].subClassOf: writeCsvLine(csvWriter, entityDict[name])
+    for name in entityList:
+        if "Joint" in entityDict[name].subClassOf: writeCsvLine(csvWriter, entityDict[name])
 
         
         
