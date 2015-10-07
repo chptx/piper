@@ -54,15 +54,18 @@ entityDict["Right_hip_bone"].partOf="Pelvic_skeleton"
 entityDict["Right_knee_joints"].name = "Right_knee_joint"
 entityDict["Left_knee_joints"].name = "Left_knee_joint"
 
+def writeCsvLine(csvWriter, e):
+    csvWriter.writerow([e.name,"","",e.subClassOf[0] if len(e.subClassOf) > 0 else "",e.subClassOf[1] if len(e.subClassOf) > 1 else "",e.partOf])
+    if len(e.subClassOf)>2:
+            print "[WARNING] ignored extra subClassOf for entity", e.name
+    
 ## write entity_bone.csv
 print "Write data/entity_mycf_doNotEdit.csv..."
 with open('../data/entity_mycf_doNotEdit.csv', 'wb') as csvfile:
     csvWriter = csv.writer(csvfile, delimiter=',', quotechar='"', quoting=csv.QUOTE_ALL)
     csvWriter.writerow(["name", "description", "synonym", "subClassOf_01", "subClassOf_02", "partOf"])
     for e in entityDict.itervalues():
-        csvWriter.writerow([e.name,"","",e.subClassOf[0] if len(e.subClassOf) > 0 else "",e.subClassOf[1] if len(e.subClassOf) > 1 else "",e.partOf])
-        if len(e.subClassOf)>2:
-            print "[WARNING] ignored extra subClassOf for entity", e.name
+        writeCsvLine(csvWriter, e)
 
         
         
