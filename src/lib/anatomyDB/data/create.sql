@@ -51,7 +51,8 @@ DROP TABLE class_tmp;
 .import entity_mycf_doNotEdit.csv entity_mycf
 INSERT INTO entity(name,description) SELECT name,description FROM entity_mycf;
 INSERT INTO synonym(entity,synonym) SELECT name,synonym FROM entity_mycf WHERE NOT synonym="";
-INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM entity_mycf  WHERE NOT subClassOf="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf_01 FROM entity_mycf  WHERE NOT subClassOf_01="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf_02 FROM entity_mycf  WHERE NOT subClassOf_02="";
 INSERT INTO partOf(entity,partOf) SELECT name,partOf FROM entity_mycf WHERE NOT partOf="";
 DROP TABLE entity_mycf;
 

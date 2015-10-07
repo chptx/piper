@@ -17,20 +17,23 @@ boneList+=["Skeleton_of_left_hand", "Skeleton_of_right_hand", "Skeleton_of_left_
 class Entity:
     def __init__(self, name):
         self.name=name
-        self.subClassOf=""
+        self.subClassOf=list()
         self.partOf=""
 
 entityDict = dict()
 
 for e in boneList:
     entityDict[e]=Entity(e)
-    entityDict[e].subClassOf="Bone"
+    entityDict[e].subClassOf.append("Bone")
+    entityDict[e].subClassOf.append("Anatomical_entity")
 for e in setOfBoneList:
     entityDict[e]=Entity(e)
-    entityDict[e].subClassOf="Bone"
+    entityDict[e].subClassOf.append("Bone")
+    entityDict[e].subClassOf.append("Anatomical_entity")
 for e in jointList:
     entityDict[e]=Entity(e)
-    entityDict[e].subClassOf="Joint"
+    entityDict[e].subClassOf.append("Joint")
+    entityDict[e].subClassOf.append("Anatomical_entity")
 
 for setOfBone in setOfBoneList:
     for bone in myCF.listBonePartOf(setOfBone):
@@ -55,9 +58,11 @@ entityDict["Left_knee_joints"].name = "Left_knee_joint"
 print "Write data/entity_mycf_doNotEdit.csv..."
 with open('../data/entity_mycf_doNotEdit.csv', 'wb') as csvfile:
     csvWriter = csv.writer(csvfile, delimiter=',', quotechar='"', quoting=csv.QUOTE_ALL)
-    csvWriter.writerow(["name", "description", "synonym", "subClassOf", "partOf"])
+    csvWriter.writerow(["name", "description", "synonym", "subClassOf_01", "subClassOf_02", "partOf"])
     for e in entityDict.itervalues():
-        csvWriter.writerow([e.name,"","",e.subClassOf,e.partOf])
+        csvWriter.writerow([e.name,"","",e.subClassOf[0] if len(e.subClassOf) > 0 else "",e.subClassOf[1] if len(e.subClassOf) > 1 else "",e.partOf])
+        if len(e.subClassOf)>2:
+            print "[WARNING] ignored extra subClassOf for entity", e.name
 
         
         
