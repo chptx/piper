@@ -39,6 +39,11 @@ bool isEntityOrSynonymSubClassOf(std::string const& name, std::string const& ent
     return query.next();
 }
 
+bool isAnatomicalEntity(std::string const& name)
+{
+    return isEntityOrSynonymSubClassOf(name,"Anatomical_entity");
+}
+
 bool isBone(std::string const& name)
 {
     return isEntityOrSynonymSubClassOf(name,"Bone");

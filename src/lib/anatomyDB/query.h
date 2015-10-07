@@ -18,6 +18,8 @@ void init(std::string const& databaseFile="");
 
 bool isEntityOrSynonymSubClassOf(std::string const& name, std::string const& entityClass);
 
+/// Is \a name an anatomical entity ? search for synonyms too
+bool isAnatomicalEntity(std::string const& name);
 /// Is \a name a bone ? search for synonyms too
 bool isBone(std::string const& name);
 /// Is \a name a landmark ? search for synonyms too

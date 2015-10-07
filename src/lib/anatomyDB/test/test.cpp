@@ -9,6 +9,12 @@ TEST(AnatomyDB_test, init) {
     anatomydb::init("anatomyDB.sqlite");
 }
 
+TEST(AnatomyDB_test, isAnatomicalEntity) {
+    EXPECT_TRUE( anatomydb::isAnatomicalEntity("Left_femur") );
+    EXPECT_TRUE( anatomydb::isAnatomicalEntity("C5") );
+    EXPECT_FALSE( anatomydb::isAnatomicalEntity("Right_anterior_superior_iliac_spine") );
+}
+
 TEST(AnatomyDB_test, isBone) {
     EXPECT_TRUE( anatomydb::isBone("Left_femur") );
     EXPECT_TRUE( anatomydb::isBone("Skull") );
