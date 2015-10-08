@@ -57,7 +57,7 @@ namespace piper {
 				void eval( ParserContext* p);
 				Term* Clone() const {return new include(*this);};
 			private:
-				std::string m_include;
+				std::set<std::string> m_include;
 			};
 
 			class separator: public Term {

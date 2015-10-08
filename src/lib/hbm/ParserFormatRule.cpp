@@ -60,7 +60,7 @@ namespace piper {
 			}
 
 			bool include::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
-				m_include=element->GetText();
+				parseNames(m_include, element);
 				return true;
 			}
 

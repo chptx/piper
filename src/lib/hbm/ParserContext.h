@@ -28,10 +28,10 @@ namespace piper {
 			class ParserContext {
 			private:
 				struct formatinfo {
-					formatinfo() : format("undefined"), inckw("none"), separator("none") {}
+					formatinfo() : format("undefined"), separator("none") {}
 					std::string format;
 					std::vector<std::string> commcar;
-					std::string inckw;
+					std::set<std::string> inckw;
 					std::string separator;
 				};
 
