@@ -163,7 +163,7 @@ namespace piper {
 			void ParserContext::checkKwList() {
 				// check if al required rules a re described
 				m_keywordlist.clear();
-				m_keywordlist.insert( m_format.inckw);
+				m_keywordlist.insert(m_format.inckw.begin(), m_format.inckw.end());
 
 				m_keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
 				m_keywordlist.insert(meshcomp[MESHCOMP::componentElement1D].begin(), meshcomp[MESHCOMP::componentElement1D].end()); 
@@ -196,7 +196,7 @@ namespace piper {
 			void ParserContext::defineKwList() {
 				// get keyword to parser regarding option
 				m_keywordlist.clear();
-				m_keywordlist.insert( m_format.inckw);
+				m_keywordlist.insert(m_format.inckw.begin(), m_format.inckw.end());
 				if (m_option==OPTION::MESH_ONLY) {
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentElement1D].begin(), meshcomp[MESHCOMP::componentElement1D].end()); 
