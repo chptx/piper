@@ -27,12 +27,5 @@ TEST(Environment_test, setEnv) {
 		EXPECT_EQ(0, env.getEnvironmentModel("Env0").envmodel().getNbElement1D());
 		EXPECT_EQ(4, env.getEnvironmentModel("Env0").envmodel().getNbElement2D());
 		EXPECT_EQ(3, env.getEnvironmentModel("Env0").envmodel().getNbElement3D());
-		std::string str=Node::infoIds();
-		std::cout << "Node : " << Node::getcount() << " - " << Node::getlastId() << std::endl << str << std::endl;
-
 	}
-	std::string str=Node::infoIds();
-	std::cout << "Node : " << Node::getcount() << " - " << Node::getlastId() << std::endl << str << std::endl;
-
-
 }
