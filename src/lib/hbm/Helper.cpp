@@ -100,9 +100,9 @@ FileParts fileparts(const string& directory, const string& filename)
 
 		bool getline_skipcomments(ifstream &file, string &line, vector<string>& comment, unsigned int& count) {
 			if (comment.size()==0)
-				return getline (file,line);
+                return !getline(file,line).eof();
 			else {
-				while (getline (file,line)) {
+                while (!getline(file,line).eof()) {
 					count++;
 					if (!isComment( line, comment)) {
 						line.erase(line.find_last_not_of(" \r\t")+1);
