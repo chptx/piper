@@ -24,7 +24,7 @@ using namespace hbm;
 void wrap_HumanBodyModel_setSource(hbm::HumanBodyModel *model, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit) {
     try {
         model->setSource(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
-        Context::log() << DONE << lendl;
+		Context::log() << DONE << lendl;
     }
     catch (std::exception const& e) {
         model->clear();
@@ -32,6 +32,7 @@ void wrap_HumanBodyModel_setSource(hbm::HumanBodyModel *model, std::string const
     }
 }
 
+<<<<<<< HEAD
 #ifdef WIN32
 void wrap_HumanBodyModel_read(hbm::HumanBodyModel *model, std::string const& filename, hbm::EnvironmentModels *modelenv) {
 	try {
@@ -65,6 +66,9 @@ void wrap_HumanBodyModel_exportModel(hbm::HumanBodyModel *model, std::string con
         Context::log() << ERRORMSG << e.what() << lendl;
     }
 }
+=======
+
+>>>>>>> [hbm] fix merge issue
 
 void wrap_EnvironementModel_add(hbm::EnvironmentModels *model, std::string const& name, std::string const& filename,
 								std::string const& formatrulefile, std::string const& modelrulefile) {
@@ -77,6 +81,7 @@ void wrap_EnvironementModel_add(hbm::EnvironmentModels *model, std::string const
         Context::log() << ERRORMSG << e.what() << lendl;
     }
 }
+<<<<<<< HEAD
 //void wrap_EnvironementModel_writemetadata(hbm::EnvironmentModels *model, std::string const& filename, Metadata const& metadata) {
 //									
 //	try {
@@ -88,6 +93,31 @@ void wrap_EnvironementModel_add(hbm::EnvironmentModels *model, std::string const
 //    }
 //}
 #endif
+=======
+
+void wrap_HumanBodyModel_read(hbm::HumanBodyModel *model, std::string const& filename, hbm::EnvironmentModels *modelenv) {
+	try {
+		model->read(filename);
+		modelenv->read(filename, model->metadata());
+		Context::log() << DONE << lendl;
+	}
+	catch (std::exception const& e) {
+		model->clear();
+		Context::log() << ERRORMSG << e.what() << lendl;
+	}
+}
+
+void wrap_HumanBodyModel_write(hbm::HumanBodyModel *model, std::string const& filename, hbm::EnvironmentModels *modelenv) {
+	try {
+		model->write(filename);
+		modelenv->writeEnvironmentModelMetadata(filename, model->metadata());
+		Context::log() << DONE << lendl;
+	}
+	catch (std::exception const& e) {
+		Context::log() << ERRORMSG << e.what() << lendl;
+	}
+}
+>>>>>>> [hbm] fix merge issue
 
 Context& Context::instance() {
     static Context context;
@@ -240,6 +270,7 @@ void Context::openModel(std::string const& modelFile)
 	}
     else {
 
+<<<<<<< HEAD
         void (*readWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const&)
                 = &wrapClassMethodCall<HumanBodyModel, void (HumanBodyModel::*)(std::string const&), std::string const&>;
         m_modelOperationWatcher.setFuture( QtConcurrent::run(
@@ -247,6 +278,14 @@ void Context::openModel(std::string const& modelFile)
                                                &m_model, &HumanBodyModel::read, modelFile ) );
 
 // 		m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model, modelFile, &m_env  ) );
+=======
+        //void (*readWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const&)
+        //        = &wrapClassMethodCall<HumanBodyModel, void (HumanBodyModel::*)(std::string const&), std::string const&>;
+        //m_modelOperationWatcher.setFuture( QtConcurrent::run(
+        //                                       readWrapperPtr,
+        //                                       &m_model, &HumanBodyModel::read, modelFile ) );
+		m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model, modelFile, &m_env));
+>>>>>>> [hbm] fix merge issue
     }
 }
 
@@ -272,6 +311,7 @@ void Context::saveModel(std::string const& modelFile)
                                                &m_model, &HumanBodyModel::write, modelFile ) );
 
 // 		m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_HumanBodyModel_write, &m_model, modelFile, &m_env ) );
+
     }
 }
 
@@ -305,23 +345,13 @@ void Context::addenvModel( const QString& name, const QUrl& envmodelFile) {
 	}
 }
 
-void Context::addenvModel( std::string const& name, std::string const& envmodelFile) {
-	//int nb = environment().getNumberenvironment();
-	//std::string name = "env_" + std::to_string(nb+1);
+void Context::addenvModel(std::string const& name, std::string const& envmodelFile) {
 	if (BatchEngine::instance().isBatchMode())
-		environment().addModel(name,envmodelFile, model().metadata().sourceFormat(), model().metadata().rulePath());
+		environment().addModel(name, envmodelFile, model().metadata().sourceFormat(), model().metadata().rulePath());
 	else {
-#ifndef WIN32
-        void (*readWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const&)
-                = &wrapClassMethodCall<HumanBodyModel, void (HumanBodyModel::*)(std::string const&), std::string const&>;
-        m_modelOperationWatcher.setFuture( QtConcurrent::run(
-                                               readWrapperPtr,
-                                               &m_model, &HumanBodyModel::read, modelFile ) );
-#else
 		m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_EnvironementModel_add, &m_env, name, 
 			envmodelFile, model().metadata().sourceFormat(), model().metadata().rulePath() ) );
-#endif
-    }
+	}
 }
 
 QUrl Context::modelFile() const
