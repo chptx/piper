@@ -9,7 +9,7 @@
 
 	<meshComponent>
 		<componentNode>NODE</componentNode>
-		<componentElement1D>BEAM SPRING</componentElement1D>
+		<componentElement1D>BEAM SPRING/</componentElement1D>
 		<componentElement2D>SHELL</componentElement2D>
 		<componentElement3D>SOLID</componentElement3D>
 		<componentGNode>GROUP</componentGNode>
@@ -181,7 +181,7 @@
 	</rule>
 
 
-	<rule keyword="SPRING"> 
+	<rule keyword="SPRING/"> 
 		<doWhile>
 			<condition>
 				<find value="SPRING"><curLine/></find>
@@ -436,7 +436,7 @@
 						</forEach>
 						<objectGroup type="Group">
 							<setId><variable name="GroupName"/></setId>
-							<sourceId>BEAM SPRING SHELL SOLID</sourceId>
+							<sourceId>BEAM SPRING/ SHELL SOLID</sourceId>
 							<addInGroup><variable name="ContentToAdd"/></addInGroup>
 						</objectGroup>
 					</body>

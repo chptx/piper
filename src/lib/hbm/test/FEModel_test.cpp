@@ -81,7 +81,7 @@ protected:
 			kwe3d.push_back("SOLID");
 			kwe2d.push_back("SHELL");
 			kwe1d.push_back("BEAM");
-			kwe1d.push_back("SPRING");
+			kwe1d.push_back("SPRING/");
 			kwgn.push_back("GROUP");
 			nbgn=5;
 			kwge1d.push_back("GROUP");
@@ -293,7 +293,7 @@ TEST_P(FEModel_test, vtufile)
 	EXPECT_EQ(nbnode, femodel.getNbNode());
 	EXPECT_EQ(nbe3d, femodel.getNbElement3D());
 	EXPECT_EQ(nbe2d, femodel.getNbElement2D());
-	EXPECT_EQ(nbe3d, femodel.getNbElement1D());
+	EXPECT_EQ(nbe1d, femodel.getNbElement1D());
 }
 
 
