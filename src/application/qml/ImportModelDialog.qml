@@ -11,7 +11,7 @@ Dialog {
     property url modelFilePath
     property alias formatRulesFilePath : formatRulesChooser.filePath
     property url modelRulesFilePath
-    property alias modelLengthUnit : lengthUnitCombo.currentText
+    property alias modelLengthUnit : lengthUnitChooser.currentText
 
     Component.onCompleted: {width=500;}
 
@@ -63,17 +63,9 @@ Dialog {
             Layout.alignment: Qt.AlignRight
             text: "Model units:"
         }
-        ComboBox {
-            id: lengthUnitCombo
-            currentIndex: 3
-            model: ListModel {
-                ListElement {text: "m"}
-                ListElement {text: "dm"}
-                ListElement {text: "cm"}
-                ListElement {text: "mm"}
-            }
-        }
-
+		LengthUnitChooser {
+			id: lengthUnitChooser
+		}
     }
 
     FileDialog {
