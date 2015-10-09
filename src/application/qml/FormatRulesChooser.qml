@@ -16,11 +16,14 @@ ComboBox {
         ListElement {text: "Other..."}
     }
 
-    Component.onCompleted: {setLocalFormatRulesPath();}
+    Component.onCompleted: {setFilePath();}
 
-    function setLocalFormatRulesPath() {
-        filePath = "file:" + context.applicationDirPath + "/" + currentText;
-//        console.log(filePath);
+    function setFilePath() {
+        if (currentText.substr(0,7) === "file://") // user defined absolute path
+            filePath = currentText
+        else // format rules provided with the piper application
+            filePath = "file://" + context.applicationDirPath + "/" + currentText;
+        console.log(filePath);
     }
 
     function addRulesFilePath(path) {
@@ -31,7 +34,7 @@ ComboBox {
         if (currentIndex==model.count-1)
             selectFormatRulesDialog.open();
         else
-            setLocalFormatRulesPath();
+            setFilePath();
     }
 
     FileDialog {
