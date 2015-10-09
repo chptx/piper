@@ -22,5 +22,6 @@
         <file>icon/module_check.png</file>
         <file>icon/module_smoothing.png</file>
         <file>qml/ImportModelDialog.qml</file>
+        <file>qml/FormatRulesChooser.qml</file>
     </qresource>
 </RCC>
