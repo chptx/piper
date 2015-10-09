@@ -9,7 +9,7 @@ find_package(Boost REQUIRED)
 include_directories(${Boost_INCLUDE_DIRS})
 
 # application/common header need QtCore
-find_package(Qt5 COMPONENTS Core REQUIRED)
+find_package(Qt5 COMPONENTS Core Concurrent REQUIRED)
 
 set(HEADER_FILES
     MeshPiper.h
