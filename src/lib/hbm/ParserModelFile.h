@@ -40,6 +40,13 @@ namespace piper {
 				*  \brief Construct ParserModelFile with formatrules file (xml file) and model description file (xml)
 				*
 				*  \param formatrulesFile: xml file with general format information and rules to parse keyword FE format
+				*
+				*/
+				ParserModelFile(std::string const& formatrulesFile);
+				/*!
+				*  \brief Construct ParserModelFile with formatrules file (xml file) and model description file (xml)
+				*
+				*  \param formatrulesFile: xml file with general format information and rules to parse keyword FE format
 				*  \param modelrulesFile:  xml file with association to generate hbm metadata
 				*
 				*/

@@ -62,7 +62,7 @@ public:
 
 	Q_INVOKABLE QString defaultName( ) const ; 
 
-	Q_INVOKABLE void addEnvModel( const QString& name, const QUrl& envmodelFile); 
+	Q_INVOKABLE void addEnvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRuleFile, const QString& lengthUnit);
 	Q_INVOKABLE void delEnvModel( const QString& name); 
 
 
