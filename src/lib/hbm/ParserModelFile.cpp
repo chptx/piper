@@ -12,7 +12,12 @@ namespace piper {
 	namespace hbm {
 		namespace parser {
 
-			ParserModelFile::ParserModelFile( string const& formatrulesFile, string const& modelrulesFile) {
+			ParserModelFile::ParserModelFile(string const& formatrulesFile) {
+				m_context.init();
+				m_formatrules = ParserFormatRule(formatrulesFile, m_context);
+			}
+
+			ParserModelFile::ParserModelFile(string const& formatrulesFile, string const& modelrulesFile) {
 				m_context.init();
 				m_formatrules = ParserFormatRule( formatrulesFile, m_context);
 				m_modeldescription = ParserModelDescription( modelrulesFile, m_context);

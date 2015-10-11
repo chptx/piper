@@ -11,6 +11,8 @@ Dialog {
     visible: false
 
     property url envFilePath
+	property alias formatRulesFilePath : formatRulesChooser.filePath
+    property alias modelEnvLengthUnit : lengthUnitChooser.currentText
 
 
     Component.onCompleted: {width=500;}
@@ -123,6 +125,22 @@ Dialog {
     			envFileText.text = selectEnvModelDialog.fileUrl
     		}
     	}
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: "Format rules file:"
+        }
+		FormatRulesChooser {
+            id: formatRulesChooser
+            Layout.fillWidth: true
+            Layout.columnSpan: 2
+        }
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: "Model units:"
+        }
+		LengthUnitChooser {
+			id: lengthUnitChooser
+		}
 		// add current env model selection
         Button {
 			id: addbutton
@@ -134,7 +152,7 @@ Dialog {
 		    id: addEnvModelAction
 		    text: qsTr("add environment model file")
 		    onTriggered: {
-				myEnvManager.addEnvModel( envNameTest.text, envFilePath)
+				myEnvManager.addEnvModel( envNameTest.text, envFilePath, formatRulesFilePath, modelEnvLengthUnit)
 				envFileText.text=""
 			}
 		}

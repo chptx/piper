@@ -63,6 +63,7 @@ public:
     void openModel(std::string const& modelFile);
     void saveModel(std::string const& modelFile);
 	void addenvModel( std::string const& name, std::string const& envmodelFile);
+	void addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatrulesFile, std::string const& lengthUnit);
 
     QString const& logMessage() const {return m_logMessage;}
 
@@ -109,7 +110,7 @@ public slots:
     void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
     void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
     void exportModel(const QUrl& modelDirectory);
-	void addenvModel( const QString& name, const QUrl& envmodelFile);
+	void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit);
 
 	
 	void clearLog();
@@ -133,6 +134,9 @@ private:
     Context();
     Context(Context const&) { }
 //    Context& operator=(Context const&) { } //must return a value
+
+	//xmlvalidation
+	bool validxml(std::string const& file, std::string const& dtd, std::string const& msg);
 
     QFutureWatcher<void> m_modelOperationWatcher;
 

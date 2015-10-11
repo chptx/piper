@@ -125,8 +125,8 @@ void EnvManager::update()
 				if (numb>=m_count) {
 					m_count=numb+1;
 					updateDefaultName();
-					emit defaultNameChanged( );
-				}	
+					emit defaultNameChanged();
+				}
 			}
 		}
 	}
@@ -139,10 +139,11 @@ QString EnvManager::defaultName( ) const {
 	return m_defaultname;
 }
 
-void EnvManager::addEnvModel( const QString& name, const QUrl& envmodelFile) {
+void EnvManager::addEnvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRuleFile, const QString& lengthUnit) {
 	if (!name.isEmpty() && !envmodelFile.isEmpty()) {
-		Context::instance().addenvModel( name, envmodelFile);
+		Context::instance().addenvModel(name, envmodelFile, formatRuleFile, lengthUnit);
 		update();
+		emit defaultNameChanged();
 	}
 }
 

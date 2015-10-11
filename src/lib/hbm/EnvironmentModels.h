@@ -33,12 +33,13 @@ public:
 	bool isExistingName( std::string const& name) const;
 	int getNumberenvironment() const {return m_models.size()-1;};
 	std::vector<std::string> getListNames() const;
-	bool addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, std::string const& modelrulesFile);
+	bool addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, std::string const& lengthUnit);
+	bool addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, std::string const& lengthUnit, std::string const& lengthUnithbm);
 
 	EnvironmentModel const& getEnvironmentModel( std::string const& name) const;
 
-	void writeEnvironmentModelMetadata(const std::string& filemetadata, Metadata const& metadata);
-	void read( const std::string& filemetadata, Metadata const& metadata);
+	void writeEnvironmentModelMetadata(const std::string& filemetadata, std::string const& modelpath);
+	void read( const std::string& filemetadata, std::string const& modelpath);
 
 private:
 	MapEnvironmentModel m_models;
