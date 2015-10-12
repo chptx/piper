@@ -26,7 +26,7 @@ namespace piper {
 
 		void EnvironmentModel::scaleLength(std::string const& targetunit) {
 			if (targetunit != m_lengthUnit) {
-				int raptarget, rapenv;
+				double raptarget, rapenv;
 				if (targetunit == "mm")
 					raptarget = 1;
 				else if (targetunit == "cm")
@@ -43,7 +43,7 @@ namespace piper {
 					rapenv = 100;
 				else if (m_lengthUnit == "m")
 					rapenv = 1000;
-				double rap = raptarget / rapenv;
+				double rap = rapenv / raptarget;
 				VId::iterator itn;
 				VId vid = m_envmodel.getNodes().listId();
 				for (itn = vid.begin(); itn != vid.end(); ++itn) {

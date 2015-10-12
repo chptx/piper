@@ -15,18 +15,17 @@ class Environment_test : public ::testing::Test {
 protected:
 
 	virtual void SetUp() {
-		env.addModel("Env_test", "data/env.dyn", "../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml", "mm");
+		env.addModel("Env_test", "data/env.dyn", "../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml", "cm");
 	}
 	EnvironmentModels env;
 
 	void check() {
 		EXPECT_TRUE(env.isExistingName("Env_test"));
-		EXPECT_EQ("mm", env.getEnvironmentModel("Env_test").lengthUnit());
+		EXPECT_EQ("cm", env.getEnvironmentModel("Env_test").lengthUnit());
 		EXPECT_EQ(30, env.getEnvironmentModel("Env_test").envmodel().getNbNode());
 		EXPECT_EQ(0, env.getEnvironmentModel("Env_test").envmodel().getNbElement1D());
 		EXPECT_EQ(4, env.getEnvironmentModel("Env_test").envmodel().getNbElement2D());
 		EXPECT_EQ(3, env.getEnvironmentModel("Env_test").envmodel().getNbElement3D());
-		EXPECT_EQ("mm", env.getEnvironmentModel("Env_test").lengthUnit());
 	}
 
 };
@@ -61,4 +60,16 @@ TEST_F(Environment_test, write) {
 	env.read(tmp.string(), metadata.modelPath());
 	check();
 	env.clear();
+}
+
+TEST_F(Environment_test, scaleLength) {
+	VId vid = env.getEnvironmentModel("Env_test").envmodel().getNodes().listId();
+	Id id = vid[10];
+	Coord coord = env.getEnvironmentModel("Env_test").envmodel().getNode(id).get();
+	env.getEnvironmentModel("Env_test").scaleLength("mm");
+	Coord coordupdate = env.getEnvironmentModel("Env_test").envmodel().getNode(id).get();
+	EXPECT_EQ(10, coordupdate[0] / coord[0]);
+	EXPECT_EQ(10, coordupdate[1] / coord[1]);
+	EXPECT_EQ(10, coordupdate[2] / coord[2]);
+
 }

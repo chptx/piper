@@ -36,7 +36,7 @@ public:
 	bool addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, std::string const& lengthUnit);
 	bool addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, std::string const& lengthUnit, std::string const& lengthUnithbm);
 
-	EnvironmentModel const& getEnvironmentModel( std::string const& name) const;
+	EnvironmentModel& getEnvironmentModel( std::string const& name) const;
 
 	void writeEnvironmentModelMetadata(const std::string& filemetadata, std::string const& modelpath);
 	void read( const std::string& filemetadata, std::string const& modelpath);

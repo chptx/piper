@@ -9,6 +9,6 @@
     <EnvironmentModel name="Env_test">
         <format_rules>..\..\..\..\..\..\piper-build\application\Release\Formatrules_LSDyna_Fixed.xml</format_rules>
         <file>env.dyn</file>
-        <units length="mm"/>
+        <units length="cm"/>
     </EnvironmentModel>
 </piper>
