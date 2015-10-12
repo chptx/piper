@@ -16,18 +16,18 @@ protected:
 
 TEST(HumanBodyModel_test, read) {
 	HumanBodyModel hbm;
-	hbm.read("data/model_01.xml");
+	hbm.read("data/model_01.pmd");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 }
 TEST(HumanBodyModel_test, doubleread) {
 	HumanBodyModel hbm;
-	hbm.read("data/model_01.xml");
+	hbm.read("data/model_01.pmd");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 	EXPECT_EQ(2, hbm.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm.metadata().joints().size());
-	hbm.read("data/model_01.xml");
+	hbm.read("data/model_01.pmd");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 	EXPECT_EQ(2, hbm.metadata().landmarks().size());
@@ -105,9 +105,9 @@ TEST(HumanBodyModel_test, new_model_parse) {
 
 
 TEST(HumanBodyModel_test, write) {
-	HumanBodyModel hbm01("data/model_01.xml");
+	HumanBodyModel hbm01("data/model_01.pmd");
 	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
-	tmp /= "piper_hbm_test_HumanBodyModel.xml";
+	tmp /= "piper_hbm_test_HumanBodyModel.pmd";
 	hbm01.write(tmp.string());
 	hbm01.clear();
 
@@ -146,7 +146,7 @@ TEST(HumanBodyModel_test, new_write_read)
 	unsigned int SizeFrame = hbm.fem().getNbFrames();
 
 	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
-	tmp /= "model_new_write_read.xml";
+	tmp /= "model_new_write_read.pmd";
 	hbm.write(tmp.string());
 	hbm.clear();
 
@@ -180,7 +180,7 @@ TEST(HumanBodyModel_test, new_write_read)
 
 TEST(getEntityEnvelop, HumanBodyModel_test) {
 	HumanBodyModel hbm;
-	hbm.read("data/model_01.xml");
+	hbm.read("data/model_01.pmd");
 	Entity const& entity = hbm.metadata().entity("Entity_4_Auto");
 
 	std::vector<ElemDef> v3d, v2d;
