@@ -20,7 +20,7 @@ protected:
     void checkSource() {
         EXPECT_TRUE(boost::filesystem::equivalent("data/model_01.dyn", metadata.sourcePath()));
         EXPECT_TRUE(boost::filesystem::equivalent("data/model_01_description_LSDyna.xml", metadata.rulePath()));
-		boost::filesystem::path full_path_check = boost::filesystem::system_complete("../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml");
+		boost::filesystem::path full_path_check = boost::filesystem::system_complete("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr");
         EXPECT_TRUE(boost::filesystem::equivalent( full_path_check, metadata.sourceFormat()));
     }
 
