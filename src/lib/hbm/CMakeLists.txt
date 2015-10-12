@@ -45,6 +45,7 @@ set(HEADER_FILES
 	EntityJoint.h
     EntityContact.h
 	EnvironmentModels.h
+    target.h
 	EnvironmentModel.h
 )
 
@@ -74,6 +75,7 @@ set(SOURCE_FILES
 	EntityJoint.cpp
     EntityContact.cpp
 	EnvironmentModels.cpp
+    target.cpp
 	EnvironmentModel.cpp
 )
 

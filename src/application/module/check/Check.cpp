@@ -22,6 +22,7 @@ using namespace hbm;
 Check::Check()
 {
     connect(&Context::instance(), &Context::modelChanged, this, &Check::check);
+    connect(&Context::instance(), &Context::targetChanged, this, &Check::check);
     check();
 }
 
@@ -32,8 +33,6 @@ QString Check::info() const
 
 void Check::check()
 {
-    if (Context::instance().model().empty() && Context::instance().modelFile().isEmpty())
-        return;
     Context::log() << START << QStringLiteral("Checking model...") << lendl;
     m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
@@ -135,6 +134,17 @@ void Check::check()
 	}
     else
         out << INFO << "No model" << endl;
+
+    // Target
+    if (!Context::instance().target().empty()) {
+        out << INFO << "Targets :" << endl;
+        TargetList const& target = Context::instance().target();
+        for (auto it = target.anthropometricLength.begin(); it != target.anthropometricLength.end(); ++it)
+            out << QString::fromStdString(it->name()) << "(" << it->value() << "), ";
+        out << endl;
+    }
+    else
+        out << INFO << "No target" << endl;
 
     emit infoChanged();
     Context::log() << DONE << QStringLiteral("Model checked") << lendl;

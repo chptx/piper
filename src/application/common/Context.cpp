@@ -82,9 +82,13 @@ Context::Context()
     , m_logStream(&m_logMessage, QIODevice::Append)
 {
     connect(&m_modelOperationWatcher, SIGNAL(started()),
-            SLOT(onModelOperationStarted()));
+            SLOT(onOperationStarted()));
     connect(&m_modelOperationWatcher, SIGNAL(finished()),
             SLOT(onModelOperationFinished()));
+    connect(&m_targetOperationWatcher, SIGNAL(started()),
+            SLOT(onOperationStarted()));
+    connect(&m_targetOperationWatcher, SIGNAL(finished()),
+            SLOT(onTargetOperationFinished()));
 }
 
 void Context::setBusy(bool busy)
@@ -284,7 +288,7 @@ hbm::EnvironmentModels& Context::environment() {
 }
 
 
-void Context::onModelOperationStarted()
+void Context::onOperationStarted()
 {
     timing.start();
     setBusy(true);
@@ -295,6 +299,61 @@ void Context::onModelOperationFinished()
     setBusy(false);
     Context::log() << DONE << TIMING(timing.elapsed()) << lendl;
     modelChanged();
+}
+
+TargetList& Context::target()
+{
+    return m_target;
+}
+
+void Context::loadTarget(std::string const& targetFile)
+{
+    Context::log() << START << "Load target: " << QString::fromStdString(targetFile) << lendl;
+    m_target.clear();
+
+    // validity check
+    XMLValidationProcess xmllint(QString::fromStdString(targetFile), "target.dtd");
+    if (!xmllint.canBeStarted()) {
+        Context::log() << WARNING << "Target file validity cannot be started" << lendl;
+    }
+    else if (!xmllint.isValid()) {
+        Context::log() << ERRORMSG << "Target file is not valid" << lendl;
+        Context::log() << xmllint.readAllStandardOutput() << lendl;
+        emit modelChanged();
+        return;
+    }
+
+#ifndef WIN32
+    void (*readWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&), std::string const&)
+            = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&), std::string const&>;
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(
+                                           readWrapperPtr,
+                                           &m_target, &TargetList::read, targetFile ) );
+#else
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_TargetList_read, &m_target, targetFile ) ); // TODO: implement wrap_TargetList_read
+#endif
+
+}
+
+void Context::saveTarget(std::string const& targetFile)
+{
+    Context::log() << START << "Save target: " << QString::fromStdString(targetFile) << lendl;
+
+#ifndef WIN32
+    void (*writeWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&) const, std::string const&)
+            = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&) const, std::string const&>;
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(
+                                           writeWrapperPtr,
+                                           &m_target, &TargetList::write, targetFile ) );
+#else
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_TargetList_write, &m_target, targetFile ) ); // TODO: implement wrap_TargetList_write
+#endif
+}
+
+void Context::onTargetOperationFinished()
+{
+    setBusy(false);
+    targetChanged();
 }
 
 }
