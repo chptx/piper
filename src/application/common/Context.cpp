@@ -216,8 +216,8 @@ void Context::openModel(std::string const& modelFile)
 void Context::saveModel(std::string const& modelFile)
 {
     std::string _modelFile(modelFile);
-    if (QFileInfo(QString::fromStdString(_modelFile)).suffix() != "xml")
-        _modelFile += ".xml";
+    if (QFileInfo(QString::fromStdString(_modelFile)).suffix() != "pmd")
+        _modelFile += ".pmd";
 
     m_modelFile=QUrl::fromLocalFile(QString::fromStdString(_modelFile));
     modelFileChanged();

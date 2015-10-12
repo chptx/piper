@@ -14,7 +14,7 @@ class Metadata_test : public ::testing::Test {
 protected:
 
     virtual void SetUp() {
-        metadata.read("data/model_01.xml");
+        metadata.read("data/model_01.pmd");
     }
 
     void checkSource() {
@@ -131,7 +131,7 @@ TEST_F(Metadata_test, landmarks) {
 
 TEST_F(Metadata_test, landmarkPoint) {
     Metadata metadata;
-    metadata.read("data/model_landmarkPosition.xml");
+    metadata.read("data/model_landmarkPosition.pmd");
     FEModel fem;
     fem.readModel("data/model_landmarkPosition.vtu");
     Coord p; p << 1. , 2. , 3. ;
@@ -140,7 +140,7 @@ TEST_F(Metadata_test, landmarkPoint) {
 
 TEST_F(Metadata_test, landmarkBarycenter) {
     Metadata metadata;
-    metadata.read("data/model_landmarkPosition.xml");
+    metadata.read("data/model_landmarkPosition.pmd");
     FEModel fem;
     fem.readModel("data/model_landmarkPosition.vtu");
     Coord p; p << 3. , 1. , 5. ;
@@ -149,7 +149,7 @@ TEST_F(Metadata_test, landmarkBarycenter) {
 
 TEST_F(Metadata_test, landmarkSphere) {
     Metadata metadata;
-    metadata.read("data/model_landmarkPosition.xml");
+    metadata.read("data/model_landmarkPosition.pmd");
     FEModel fem;
     fem.readModel("data/model_landmarkPosition.vtu");
     Coord p; p << 2. , 2. , -2. ;
@@ -167,7 +167,7 @@ TEST_F(Metadata_test, contacts) {
 TEST_F(Metadata_test, write) {
     // write current model to tmp
     boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
-    tmp /= "piper_hbm_test_metadata.xml";
+    tmp /= "piper_hbm_test_metadata.pmd";
     metadata.write(tmp.string());
 
     // read it

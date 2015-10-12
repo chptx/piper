@@ -58,7 +58,7 @@ TEST(Kriging_test, applyDeformationKrigingSystem){
 }
 
 TEST(Kriging_test, applyDeformationKrigingSystemWithDuplicatedCtrlPt){
-    std::string modelFile="data/model_01-withCtrlPtDuplication.xml";
+    std::string modelFile="data/model_01-withCtrlPtDuplication.pmd";
     HumanBodyModel hbm(modelFile);
  
     KrigingPiperInterface kriging;
@@ -77,7 +77,7 @@ TEST(Kriging_test, applyDeformationKrigingSystemWithDuplicatedCtrlPt){
 
 
 int main(int argc, char **argv) {
-  std::string modelFile="data/model_01.xml";
+  std::string modelFile="data/model_01.pmd";
   hbm_ptr = std::unique_ptr<HumanBodyModel>(new HumanBodyModel(modelFile));
   
   ::testing::InitGoogleTest(&argc, argv);
