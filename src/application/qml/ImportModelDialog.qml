@@ -71,7 +71,7 @@ Dialog {
     FileDialog {
         id: selectModelRulesDialog
         title: qsTr("Select model description...")
-        nameFilters: ["xml (*.xml)"]
+        nameFilters: ["pmr (*.pmr)"]
         onAccepted: {
             modelRulesFilePath = selectModelRulesDialog.fileUrl
             modelRulesFileText.text = selectModelRulesDialog.fileUrl
