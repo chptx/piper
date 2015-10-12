@@ -22,7 +22,7 @@ protected:
 		if (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0) {
 			modelfile="data/model_01.dyn";
 			rulefile = "../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr";
-			modeldescrfile = "data/model_01_description_LSDyna.xml";
+			modeldescrfile = "data/model_01_description_LSDyna.pmr";
 			//Node
 			kwnode = "*NODE";
 			nbnode=36;
@@ -48,7 +48,7 @@ protected:
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) {
 			modelfile="data/model_01_separator.dyn";
 			rulefile = "../../../../share/formatrules/Formatrules_LSDyna_Separator.pfr";
-			modeldescrfile = "data/model_01_description_LSDyna.xml";
+			modeldescrfile = "data/model_01_description_LSDyna.pmr";
 			//Node
 			kwnode = "*NODE";
 			nbnode=36;
@@ -74,7 +74,7 @@ protected:
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 			modelfile="data/model_01.pc";
 			rulefile = "../../../../share/formatrules/Formatrules_PamCrash.pfr";
-			modeldescrfile = "data/model_01_description_PamCrash.xml";
+			modeldescrfile = "data/model_01_description_PamCrash.pmr";
 			//Node
 			kwnode = "NODE";
 			nbnode=35;

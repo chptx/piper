@@ -5,7 +5,7 @@
    <!-- <source format="lsdyna" >model_01.dyn</source> -->
    <source>model_01.dyn</source>
 <mesh format="vtk" >model_01.vtu</mesh>
-<model_rules>model_01_description_LSDyna.xml</model_rules>
+<model_rules>model_01_description_LSDyna.pmr</model_rules>
 <format_rules  format="LSDyna" >../../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
 <units length="mm" />
     <controlPoint id="0" role="source"><!-- source -->

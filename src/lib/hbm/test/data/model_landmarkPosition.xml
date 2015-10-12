@@ -3,7 +3,7 @@
 <piper version="0.1">
     <source>model_01.dyn</source>
     <mesh>model_01.vtu</mesh>
-    <model_rules>model_01_description_LSDyna.xml</model_rules>
+    <model_rules>model_01_description_LSDyna.pmr</model_rules>
     <format_rules format="LSDyna">../../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
     <units length="cm" />
     <landmark type="point">
