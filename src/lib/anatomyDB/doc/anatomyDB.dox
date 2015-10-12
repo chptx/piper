@@ -1,0 +1,20 @@
+/*! \defgroup anatomyDB Anatomy Data Base
+
+\brief The anatomyDB library contains knowledge on the human body anatomy.
+
+\section secAnatomyDBData How the data is managed
+
+The following picture presents how the data is organized in the library :
+  -# The MyCF database is query to get the basis of the database (anatomical entities such as bones, group of bones, joints,...). This process is done by the \c make_entity_mycf.py script. The obtain data is stored in the \c entity_mycf_doNotEdit.csv file.
+  -# A set of editable \c .csv files contains information that cannot be retrieved from MyCF. This includes synonyms for entity names, anatomical landmarks, anatomical frames,...
+  -# The \c create.sql script is used at compile time to produce the sqlite database file.
+
+\image html anatomyDB/doc/dataflow.png "AnatomyDB dataflow"
+  
+\section secAnatomyDBQuery How to query the database
+
+The core of the anatomyDB library is a set of functions which wrap SQL queries. In addition to the standard C++ library, several wrappers for other target languages are provided.
+
+\image html anatomyDB/doc/usage.png "AnatomyDB usage"
+
+*/
