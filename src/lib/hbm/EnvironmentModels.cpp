@@ -97,7 +97,7 @@ namespace piper {
 		}
 
 
-		EnvironmentModel const& EnvironmentModels::getEnvironmentModel(std::string const& name) const {
+		EnvironmentModel& EnvironmentModels::getEnvironmentModel(std::string const& name) const {
 			if (isExistingName( name))
 				return *(m_models.at(name));
 		}
