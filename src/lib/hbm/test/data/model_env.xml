@@ -4,10 +4,10 @@
     <source>model_01.dyn</source>
     <mesh>model.vtu</mesh>
     <model_rules>model_01_description_LSDyna.xml</model_rules>
-    <format_rules format="LSDyna">..\..\..\..\..\..\piper-build\application\Release\Formatrules_LSDyna_Fixed.xml</format_rules>
+    <format_rules format="LSDyna">..\..\..\..\..\..\piper-build\application\Release\Formatrules_LSDyna_Fixed.pfr</format_rules>
     <units length="mm"/>
     <EnvironmentModel name="Env_test">
-        <format_rules>..\..\..\..\..\..\piper-build\application\Release\Formatrules_LSDyna_Fixed.xml</format_rules>
+        <format_rules>..\..\..\..\..\..\piper-build\application\Release\Formatrules_LSDyna_Fixed.pfr</format_rules>
         <file>env.dyn</file>
         <units length="cm"/>
     </EnvironmentModel>

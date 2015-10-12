@@ -92,7 +92,7 @@ file(GLOB PIPER_DTD_PATH
         "${CMAKE_SOURCE_DIR}/../share/*.dtd")
 get_filename_component(PIPER_DTD_PATH "${PIPER_DTD_PATH}" ABSOLUTE)
 file(GLOB FORMAT_RULES_PATH
-        "${CMAKE_SOURCE_DIR}/../share/formatrules/*.xml") 
+        "${CMAKE_SOURCE_DIR}/../share/formatrules/*.pfr") 
 get_filename_component(FORMAT_RULES_PATH "${FORMAT_RULES_PATH}" ABSOLUTE)
 set(SOFA_SCENES_FULLPATH)
 foreach(sofa_scenes_i ${SOFA_SCENES})

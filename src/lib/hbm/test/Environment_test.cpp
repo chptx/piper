@@ -15,7 +15,7 @@ class Environment_test : public ::testing::Test {
 protected:
 
 	virtual void SetUp() {
-		env.addModel("Env_test", "data/env.dyn", "../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml", "cm");
+		env.addModel("Env_test", "data/env.dyn", "../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "cm");
 	}
 	EnvironmentModels env;
 
