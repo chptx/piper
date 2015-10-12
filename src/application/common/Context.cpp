@@ -77,19 +77,6 @@ void wrap_EnvironementModel_add(hbm::EnvironmentModels *model, std::string const
         Context::log() << ERRORMSG << e.what() << lendl;
     }
 }
-<<<<<<< HEAD
-//void wrap_EnvironementModel_writemetadata(hbm::EnvironmentModels *model, std::string const& filename, Metadata const& metadata) {
-//									
-//	try {
-//		model->writeEnvironmentModelMetadata( filename, metadata);
-//        Context::log() << DONE << lendl;
-//    }
-//    catch (std::exception const& e) {
-//        Context::log() << ERRORMSG << e.what() << lendl;
-//    }
-//}
-#endif
-=======
 
 void wrap_HumanBodyModel_read(hbm::HumanBodyModel *model, std::string const& filename, hbm::EnvironmentModels *modelenv) {
 	try {
@@ -113,7 +100,7 @@ void wrap_HumanBodyModel_write(hbm::HumanBodyModel *model, std::string const& fi
 		Context::log() << ERRORMSG << e.what() << lendl;
 	}
 }
->>>>>>> [hbm] fix merge issue
+#endif
 
 Context& Context::instance() {
     static Context context;
@@ -259,26 +246,14 @@ void Context::openModel(std::string const& modelFile)
 		environment().read(modelFile, model().metadata().modelPath());
 	}
     else {
-<<<<<<< HEAD
-
-<<<<<<< HEAD
         void (*readWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const&)
                 = &wrapClassMethodCall<HumanBodyModel, void (HumanBodyModel::*)(std::string const&), std::string const&>;
         m_modelOperationWatcher.setFuture( QtConcurrent::run(
                                                readWrapperPtr,
                                                &m_model, &HumanBodyModel::read, modelFile ) );
 
+        // m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model, modelFile, &m_env));
 // 		m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model, modelFile, &m_env  ) );
-=======
-        //void (*readWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const&)
-        //        = &wrapClassMethodCall<HumanBodyModel, void (HumanBodyModel::*)(std::string const&), std::string const&>;
-        //m_modelOperationWatcher.setFuture( QtConcurrent::run(
-        //                                       readWrapperPtr,
-        //                                       &m_model, &HumanBodyModel::read, modelFile ) );
-=======
->>>>>>> [hbm] environment model have its own FE format and length unit
-		m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model, modelFile, &m_env));
->>>>>>> [hbm] fix merge issue
     }
 }
 
@@ -383,17 +358,12 @@ void Context::loadTarget(std::string const& targetFile)
     Context::log() << START << "Load target: " << QString::fromStdString(targetFile) << lendl;
     m_target.clear();
 
-    // validity check
-    XMLValidationProcess xmllint(QString::fromStdString(targetFile), "target.dtd");
-    if (!xmllint.canBeStarted()) {
-        Context::log() << WARNING << "Target file validity cannot be started" << lendl;
-    }
-    else if (!xmllint.isValid()) {
-        Context::log() << ERRORMSG << "Target file is not valid" << lendl;
-        Context::log() << xmllint.readAllStandardOutput() << lendl;
-        emit modelChanged();
-        return;
-    }
+	// validity check
+	if (!validxml(targetFile, "target.dtd", "Target"))
+		return;
+
+
+    //m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_TargetList_read, &m_target, targetFile ) ); // TODO: implement wrap_TargetList_read
 
     void (*readWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&), std::string const&)
             = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&), std::string const&>;
@@ -411,6 +381,8 @@ void Context::saveTarget(std::string const& targetFile)
     m_modelOperationWatcher.setFuture( QtConcurrent::run(
                                            writeWrapperPtr,
                                            &m_target, &TargetList::write, targetFile ) );
+    //m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_TargetList_write, &m_target, targetFile ) ); // TODO: implement wrap_TargetList_write
+
 }
 
 void Context::onTargetOperationFinished()
