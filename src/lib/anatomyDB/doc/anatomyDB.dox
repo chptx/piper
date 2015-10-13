@@ -2,6 +2,8 @@
 
 \brief The anatomyDB library contains knowledge on the human body anatomy.
 
+\author Thomas Lemaire, Christophe Lecomte \date 2015
+
 \section secAnatomyDBData How the data is managed
 
 The following picture presents how the data is organized in the library :
