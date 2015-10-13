@@ -1,6 +1,16 @@
 #ifndef PIPER_ANATOMYDB_CHECK_H
 #define PIPER_ANATOMYDB_CHECK_H
 
+#ifdef WIN32
+#	ifdef anatomyDB_EXPORTS
+#		define ANATOMYDB_EXPORT __declspec( dllexport )
+#	else
+#		define ANATOMYDB_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define ANATOMYDB_EXPORT
+#endif
+
 #include <string>
 #include <vector>
 
@@ -11,7 +21,7 @@ namespace anatomydb {
  * There is no database lowlevel constraint mechanism to enforce the unicity of {enttity.name, synonym.synonym}
  * \todo Would it be possible to enforce such constraint using the CHECK clause in the synonym CREATE TABLE ?
  */
-bool checkSynonymUnicity();
+ANATOMYDB_EXPORT bool checkSynonymUnicity();
 
 } // anatomydb
 } // piper
