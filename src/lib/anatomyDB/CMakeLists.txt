@@ -5,10 +5,12 @@ find_package(Qt5 COMPONENTS Core Sql)
 
 set(HEADER_FILES
     query.h
+    check.h
 )
 
 set(SOURCE_FILES
     query.cpp
+    check.cpp
 )
 
 set(SWIG_FILE

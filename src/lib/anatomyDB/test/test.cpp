@@ -2,11 +2,16 @@
 #include "gtest/gtest.h"
 
 #include "anatomyDB/query.h"
+#include "anatomyDB/check.h"
 
 using namespace piper;
 
 TEST(AnatomyDB_test, init) {
     anatomydb::init("anatomyDB.sqlite");
+}
+
+TEST(AnatomyDB_test, synonymUnicity) {
+    EXPECT_TRUE( anatomydb::checkSynonymUnicity() );
 }
 
 TEST(AnatomyDB_test, isAnatomicalEntity) {
