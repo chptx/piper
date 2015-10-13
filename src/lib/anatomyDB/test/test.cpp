@@ -15,6 +15,7 @@ TEST(AnatomyDB_test, synonymUnicity) {
 }
 
 TEST(AnatomyDB_test, isAnatomicalEntity) {
+    EXPECT_TRUE( anatomydb::isAnatomicalEntity("Skin") );
     EXPECT_TRUE( anatomydb::isAnatomicalEntity("Left_femur") );
     EXPECT_TRUE( anatomydb::isAnatomicalEntity("C5") );
     EXPECT_FALSE( anatomydb::isAnatomicalEntity("Right_anterior_superior_iliac_spine") );
