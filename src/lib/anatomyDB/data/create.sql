@@ -33,7 +33,6 @@ PRIMARY KEY (entity, subClassOf)
 );
 
 .mode csv
-.explain
 .bail ON
 
 -- populate database - class.csv
