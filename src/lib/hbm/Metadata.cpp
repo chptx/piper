@@ -111,9 +111,7 @@ std::string Metadata::meshPath() const
 }
 
 void Metadata::setLengthUnit(std::string const& unit) {
-    //static std::set<std::string> validLengthUnits = {"m","dm","cm","mm"};
-	static std::string init[] = {"m","dm","cm","mm"};
-	static std::set<std::string> validLengthUnits( init, init + sizeof(init) / sizeof(init[0]) );
+    static std::set<std::string> validLengthUnits = {"m","dm","cm","mm"};
     if (validLengthUnits.find(unit) == validLengthUnits.end())
         throw std::runtime_error("Invalid unit");
     m_lengthUnit = unit;
