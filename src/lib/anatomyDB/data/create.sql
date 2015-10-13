@@ -19,7 +19,7 @@ PRIMARY KEY (entity, partOf)
 
 CREATE TABLE synonym (
 entity TEXT NOT NULL,
-synonym TEXT NOT NULL,
+synonym TEXT NOT NULL UNIQUE,
 FOREIGN KEY(entity) REFERENCES entity(name),
 PRIMARY KEY (entity, synonym)
 );
