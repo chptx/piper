@@ -35,12 +35,17 @@ add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES}
 target_link_libraries(${PROJECT_NAME} Qt5::Core Qt5::Sql)
 
 ## generate the database sqlite file at compile time
-# TARGET ${PROJECT_NAME} PRE_BUILD
+find_program(SQLITE3_PROGRAM sqlite3 PATHS ENV PATH)
+if(SQLITE3_PROGRAM STREQUAL "SQLITE3_PROGRAM-NOTFOUND")
+    message(FATAL_ERROR "sqlite3 program was not found")
+endif()
+message(STATUS "Found sqlite3 in ${SQLITE3_PROGRAM}")
+
 add_custom_command(
     OUTPUT ${ANATOMYDB_FILE}
     DEPENDS ${DATA_CSV_FILES} "data/create.sql"
     COMMAND ${CMAKE_COMMAND} -E remove ${ANATOMYDB_FILE}
-    COMMAND sqlite3 ${ANATOMYDB_FILE} < create.sql
+    COMMAND ${SQLITE3_PROGRAM} ${ANATOMYDB_FILE} < create.sql
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/data"
     COMMENT "Building database from csv files"
 )
