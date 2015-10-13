@@ -35,7 +35,11 @@ add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES}
 target_link_libraries(${PROJECT_NAME} Qt5::Core Qt5::Sql)
 
 ## generate the database sqlite file at compile time
-find_program(SQLITE3_PROGRAM sqlite3 PATHS ENV PATH)
+if(WIN32)
+    find_program(SQLITE3_PROGRAM sqlite3 PATHS "${Piper_SOURCE_DIR}/../extsoft/sqlite-shell-win32-x86-3081101/")
+else()
+    find_program(SQLITE3_PROGRAM sqlite3 PATHS ENV PATH)
+endif()
 if(SQLITE3_PROGRAM STREQUAL "SQLITE3_PROGRAM-NOTFOUND")
     message(FATAL_ERROR "sqlite3 program was not found")
 endif()
