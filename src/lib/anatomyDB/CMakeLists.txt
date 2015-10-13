@@ -31,6 +31,12 @@ endif(UNIX)
 
 set(ANATOMYDB_FILE "${piper-app_BINARY_DIR}/anatomyDB.sqlite")
 
+if(MSVC)
+foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
+    file(COPY "${ANATOMYDB_FILE}" DESTINATION "${piper-app_BINARY_DIR}/${CONFIGURATION}")
+endforeach()
+endif()
+
 add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES} ${ANATOMYDB_FILE})
 target_link_libraries(${PROJECT_NAME} Qt5::Core Qt5::Sql)
 
