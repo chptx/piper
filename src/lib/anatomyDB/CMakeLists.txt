@@ -24,11 +24,6 @@ set(DATA_CSV_FILES
     data/landmark.csv
 )
 
-# RPATH for unix, used at install time to set rpath of executable
-if(UNIX)
-    set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN")
-endif(UNIX)
-
 set(ANATOMYDB_FILE "${piper-app_BINARY_DIR}/anatomyDB.sqlite")
 
 if(MSVC)
