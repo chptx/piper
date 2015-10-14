@@ -25,7 +25,7 @@ set(SWIG_FILES
 )
 
 add_library(pipercommon SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
-target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Concurrent ${SOFA_LIBRARIES} hbm)
+target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Qml Qt5::Quick Qt5::Concurrent ${SOFA_LIBRARIES} hbm)
 
 if(${SOFA_USE_EXTERNAL})
     add_dependencies(pipercommon sofa-update)

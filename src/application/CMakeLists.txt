@@ -10,6 +10,9 @@ link_directories(${Boost_LIBRARY_DIRS}) # should not be required ${Boost_LIBRARY
 find_package(PythonLibs REQUIRED)
 include_directories(${PYTHON_INCLUDE_PATH})
 
+find_package(VTK REQUIRED)
+include(${VTK_USE_FILE})
+
 add_subdirectory(common)
 
 # sofa
@@ -21,6 +24,8 @@ set(HEADER_FILES
     module/sofaDisplay/SofaDisplay.h
 	module/kriging/Kriging.h
 	module/scalingParameter/ScalingParameter.h
+    module/vtkDisplay/QVTKFramebufferObjectItem.h
+    module/vtkDisplay/VtkDisplay.h
 )
 
 set(SOURCE_FILES
@@ -29,6 +34,8 @@ set(SOURCE_FILES
     module/sofaDisplay/SofaDisplay.cpp
     module/kriging/Kriging.cpp
 	module/scalingParameter/ScalingParameter.cpp
+    module/vtkDisplay/QVTKFramebufferObjectItem.cpp
+    module/vtkDisplay/VtkDisplay.cpp
 )
 
 set(QML_FILES
@@ -41,6 +48,7 @@ set(QML_FILES
     module/sofaDisplay/DisplayOptionsTab.qml
     module/sofaDisplay/DisplayToolsTab.qml
     module/sofaDisplay/QualityOptionsTab.qml
+    module/vtkDisplay/vtkDisplay.qml
     module/sofaSmoothing/sofaSmoothing.qml
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/JointController.qml
@@ -65,7 +73,7 @@ set(QRC_FILES
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick ${SOFA_LIBRARIES} hbm pipercommon KrigingDeformation anatomyDB)
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick ${VTK_LIBRARIES} ${SOFA_LIBRARIES} hbm pipercommon KrigingDeformation anatomyDB)
 
 if(${SOFA_USE_EXTERNAL})
     add_dependencies(piper sofa-update)

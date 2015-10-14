@@ -264,6 +264,18 @@ ApplicationWindow {
             }
         }
         Action {
+            id: vtkDisplayAction
+            checkable: true
+            text: qsTr("3D Display")
+            iconSource: "qrc:///icon/module_display.png"
+            tooltip: qsTr("3D Display")
+            onToggled: {
+                if (checked){
+                    moduleLoader.setSource("qrc:///module/vtkDisplay/vtkDisplay.qml")
+                }
+            }
+        }
+        Action {
             id: sofaSmoothingAction
             checkable: true
             text: qsTr("Sofa Smoothing")
@@ -377,6 +389,19 @@ ApplicationWindow {
                         Button {
                             id: sofaDisplayButton
                             action: sofaDisplayAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
+                        }
+                        Button {
+                            id: vtkDisplayButton
+                            action: vtkDisplayAction
                             text: ""
                             style: ButtonStyle {
                                 padding {
