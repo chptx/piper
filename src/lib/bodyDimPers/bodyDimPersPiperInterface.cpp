@@ -191,11 +191,11 @@ void BodyDimPersPiperInterface::createGraph(){
     BodyGraphNode& n_rightarm = _bodyGraph.addNode(n_shoulder,_metadata.RIGHT_ARM->first,"RIGHT_ACROMIALE_LANDMARK",true);
     BodyGraphNode& n_leftarm = _bodyGraph.addNode(n_shoulder,_metadata.LEFT_ARM->first,"LEFT_ACROMIALE_LANDMARK",true);
 
-    BodyGraphNode& n_rightbiceps = _bodyGraph.addNode(n_rightarm,_metadata.RIGHT_BICEPS->first,"RIGHT_BICEPS_LANDMARK",false);
-    BodyGraphNode& n_leftbiceps = _bodyGraph.addNode(n_leftarm,_metadata.LEFT_BICEPS->first,"LEFT_BICEPS_LANDMARK",false);
+    BodyGraphNode& n_rightbiceps = _bodyGraph.addNode(n_rightarm,_metadata.RIGHT_BICEPS->first,"RIGHT_BICEPS_LANDMARK",true);
+    BodyGraphNode& n_leftbiceps = _bodyGraph.addNode(n_leftarm,_metadata.LEFT_BICEPS->first,"LEFT_BICEPS_LANDMARK",true);
 
-    BodyGraphNode& n_rightelbow = _bodyGraph.addNode(n_rightarm,_metadata.RIGHT_ELBOW->first,"RIGHT_ELBOW_TIP",false);
-    BodyGraphNode& n_leftelbow = _bodyGraph.addNode(n_leftarm,_metadata.LEFT_ELBOW->first,"LEFT_ELBOW_TIP",false);
+    BodyGraphNode& n_rightelbow = _bodyGraph.addNode(n_rightarm,_metadata.RIGHT_ELBOW->first,"RIGHT_ELBOW_TIP",true);
+    BodyGraphNode& n_leftelbow = _bodyGraph.addNode(n_leftarm,_metadata.LEFT_ELBOW->first,"LEFT_ELBOW_TIP",true);
 
     BodyGraphNode& n_rightarmpit = _bodyGraph.addNode(n_shoulder,_metadata.RIGHT_ARMPIT->first,"RIGHT_ACROMIALE_LANDMARK",true); //encore : l'origine de la transformation est certainement plutot le barycentre de la circonference 
     BodyGraphNode& n_leftarmpit = _bodyGraph.addNode(n_shoulder,_metadata.LEFT_ARMPIT->first,"LEFT_ACROMIALE_LANDMARK",true);//encore : l'origine de la transformation est certainement plutot le barycentre de la circonference 
@@ -205,14 +205,14 @@ void BodyDimPersPiperInterface::createGraph(){
     BodyGraphNode& n_rightforearm = _bodyGraph.addNode(n_rightelbow,_metadata.RIGHT_FOREARM->first,"RIGHT_RADIALE_LANDMARK",true); //reverifier si cette dimension anatomique existe et si on est capable de calculer ca ??
     BodyGraphNode& n_leftforearm = _bodyGraph.addNode(n_leftelbow,_metadata.LEFT_FOREARM->first,"LEFT_RADIALE_LANDMARK",true);
 
-    BodyGraphNode& n_rightforearmcircumference = _bodyGraph.addNode(n_rightforearm,_metadata.RIGHT_FOREARM_CIRCUMFERENCE->first,"RIGHT_FOREARM_LANDMARK",false); //encore : l'origine de la transformation est certainement plutot le barycentre de la circonference 
-    BodyGraphNode& n_leftforearmcircumference = _bodyGraph.addNode(n_leftforearm,_metadata.LEFT_FOREARM_CIRCUMFERENCE->first,"LEFT_FOREARM_LANDMARK",false); //encore : l'origine de la transformation est certainement plutot le barycentre de la circonference 
+    BodyGraphNode& n_rightforearmcircumference = _bodyGraph.addNode(n_rightforearm,_metadata.RIGHT_FOREARM_CIRCUMFERENCE->first,"RIGHT_FOREARM_LANDMARK",true); //encore : l'origine de la transformation est certainement plutot le barycentre de la circonference 
+    BodyGraphNode& n_leftforearmcircumference = _bodyGraph.addNode(n_leftforearm,_metadata.LEFT_FOREARM_CIRCUMFERENCE->first,"LEFT_FOREARM_LANDMARK",true); //encore : l'origine de la transformation est certainement plutot le barycentre de la circonference 
 
     BodyGraphNode& n_righthand = _bodyGraph.addNode(n_rightforearm,_metadata.RIGHT_HAND->first,"RIGHT_WRIST_LANDMARK",true);
     BodyGraphNode& n_lefthand = _bodyGraph.addNode(n_leftforearm,_metadata.LEFT_HAND->first,"LEFT_WRIST_LANDMARK",true);
 
-    BodyGraphNode& n_rightwrist = _bodyGraph.addNode(n_rightforearm,_metadata.RIGHT_WRIST->first,"RIGHT_STYLION_LANDMARK",false);
-    BodyGraphNode& n_leftwrist = _bodyGraph.addNode(n_leftforearm,_metadata.LEFT_WRIST->first,"LEFT_STYLION_LANDMARK",false);
+    BodyGraphNode& n_rightwrist = _bodyGraph.addNode(n_rightforearm,_metadata.RIGHT_WRIST->first,"RIGHT_STYLION_LANDMARK",true);
+    BodyGraphNode& n_leftwrist = _bodyGraph.addNode(n_leftforearm,_metadata.LEFT_WRIST->first,"LEFT_STYLION_LANDMARK",true);
 }
 
 void BodyDimPersPiperInterface::queryDB(std::string subjectType, bool use_percentile, bool isTransformAbsolute, std::string equationName, std::vector<std::pair<std::string,double > >& valuesVect, std::vector<std::pair<std::string,double > >& initialValuesVect  ){
@@ -619,7 +619,109 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             //--------------LEFTankle circumference/>-------------
             std::cout<<"LEFTankle"<<std::endl;
 
+            //---------------<right arm-------------
+            VectorXd vec = (coords->at(landmark.at("RIGHT_ACROMIALE_LANDMARK")) - coords->at(landmark.at("RIGHT_RADIALE_LANDMARK")));
+            MatrixXd frameMat(4,4);
+			scale_factor = _lastTargetDimensionResult->at("SHOULDER_TO_ELBOW_LENGTH") / vec.topRows(3).norm();
 
+            Eigen::Transform<double,3,TransformTraits::Projective> t1(Eigen::AngleAxis<double>(atan(vec.y()/vec.x()),Vector3d(0,0,1)));
+            Eigen::Transform<double,3,TransformTraits::Projective> t2(Eigen::AngleAxis<double>(atan(-(t1.matrix().inverse()*vec).z()/(t1.matrix().inverse()*vec).x()),Vector3d(0,1,0)));
+
+            frameMat=(t1*t2).matrix();
+
+            _bodyGraph.getNode(_metadata.RIGHT_ARM->first)->setFrame(frameMat.topLeftCorner(3,3));
+            _bodyGraph.getNode(_metadata.RIGHT_ARM->first)->recomputeMatricesNPointsLocalCoord();
+
+            transform = MatrixXd::Identity(4,4);
+
+            transform.diagonal().topRows(3)<<scale_factor,1,1;
+            
+
+            _bodyGraph.getNode(_metadata.RIGHT_ARM->first)->setTransform(transform);
+            //--------------right arm/>-------------
+
+            //---------------<LEFT arm-------------
+            vec = (coords->at(landmark.at("LEFT_ACROMIALE_LANDMARK")) - coords->at(landmark.at("LEFT_RADIALE_LANDMARK")));
+            
+			scale_factor = _lastTargetDimensionResult->at("SHOULDER_TO_ELBOW_LENGTH") / vec.topRows(3).norm();
+
+            t1=Eigen::AngleAxis<double>(atan(vec.y()/vec.x()),Vector3d(0,0,1));
+            t2=Eigen::AngleAxis<double>(atan(-(t1.matrix().inverse()*vec).z()/(t1.matrix().inverse()*vec).x()),Vector3d(0,1,0));
+
+            frameMat=(t1*t2).matrix();
+
+            _bodyGraph.getNode(_metadata.LEFT_ARM->first)->setFrame(frameMat.topLeftCorner(3,3));
+            _bodyGraph.getNode(_metadata.LEFT_ARM->first)->recomputeMatricesNPointsLocalCoord();
+
+            transform = MatrixXd::Identity(4,4);
+
+            transform.diagonal().topRows(3)<<scale_factor,1,1;
+
+            _bodyGraph.getNode(_metadata.LEFT_ARM->first)->setTransform(transform);
+            //--------------left arm/>-------------
+            
+            //---------------<right forearm-------------
+            vec = (coords->at(landmark.at("RIGHT_RADIALE_LANDMARK")) - coords->at(landmark.at("RIGHT_STYLION_LANDMARK")));
+            VectorXd vec2 = (coords->at(landmark.at("RIGHT_WRIST_LANDMARK")) - coords->at(landmark.at("RIGHT_DACTYLION")));
+            vec.row(3)<<1; vec2.row(3)<<1;
+            
+            length = vec.topRows(3).norm()+vec2.topRows(3).norm();
+            scale_factor = _lastTargetDimensionResult->at("FOREARM-HAND_LENGTH") / length;
+
+            t1=Eigen::AngleAxis<double>(atan(vec.y()/vec.x()),Vector3d(0,0,1));
+            t2=Eigen::AngleAxis<double>(atan(-(t1.matrix().inverse()*vec).z()/(t1.matrix().inverse()*vec).x()),Vector3d(0,1,0));
+
+            frameMat=(t1*t2).matrix();
+            _bodyGraph.getNode(_metadata.RIGHT_FOREARM->first)->setFrame(frameMat.topLeftCorner(3,3));
+            _bodyGraph.getNode(_metadata.RIGHT_FOREARM->first)->recomputeMatricesNPointsLocalCoord();
+
+            transform = MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<scale_factor,1,1;
+            _bodyGraph.getNode(_metadata.RIGHT_FOREARM->first)->setTransform(transform);
+
+            t1=Eigen::AngleAxis<double>(atan(vec2.y()/vec2.x()),Vector3d(0,0,1));
+            t2=Eigen::AngleAxis<double>(atan(-(t1.matrix().inverse()*vec2).z()/(t1.matrix().inverse()*vec2).x()),Vector3d(0,1,0));
+
+            frameMat=(t1*t2).matrix();
+            _bodyGraph.getNode(_metadata.RIGHT_HAND->first)->setFrame(frameMat.topLeftCorner(3,3));
+            _bodyGraph.getNode(_metadata.RIGHT_HAND->first)->recomputeMatricesNPointsLocalCoord();
+
+            transform = MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<scale_factor,1,1;
+            _bodyGraph.getNode(_metadata.RIGHT_HAND->first)->setTransform(transform);
+            //--------------right forearm/>-------------
+            
+
+            //---------------<left forearm-------------
+            vec = (coords->at(landmark.at("LEFT_RADIALE_LANDMARK")) - coords->at(landmark.at("LEFT_STYLION_LANDMARK")));
+            vec2 = (coords->at(landmark.at("LEFT_WRIST_LANDMARK")) - coords->at(landmark.at("LEFT_DACTYLION")));
+            vec.row(3)<<1; vec2.row(3)<<1;
+            
+            length = vec.topRows(3).norm()+vec2.topRows(3).norm();
+            scale_factor = _lastTargetDimensionResult->at("FOREARM-HAND_LENGTH") / length;
+
+            t1=Eigen::AngleAxis<double>(atan(vec.y()/vec.x()),Vector3d(0,0,1));
+            t2=Eigen::AngleAxis<double>(atan(-(t1.matrix().inverse()*vec).z()/(t1.matrix().inverse()*vec).x()),Vector3d(0,1,0));
+
+            frameMat=(t1*t2).matrix();
+            _bodyGraph.getNode(_metadata.LEFT_FOREARM->first)->setFrame(frameMat.topLeftCorner(3,3));
+            _bodyGraph.getNode(_metadata.LEFT_FOREARM->first)->recomputeMatricesNPointsLocalCoord();
+
+            transform = MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<scale_factor,1,1;
+            _bodyGraph.getNode(_metadata.LEFT_FOREARM->first)->setTransform(transform);
+
+            t1=Eigen::AngleAxis<double>(atan(vec2.y()/vec2.x()),Vector3d(0,0,1));
+            t2=Eigen::AngleAxis<double>(atan(-(t1.matrix().inverse()*vec2).z()/(t1.matrix().inverse()*vec2).x()),Vector3d(0,1,0));
+
+            frameMat=(t1*t2).matrix();
+            _bodyGraph.getNode(_metadata.LEFT_HAND->first)->setFrame(frameMat.topLeftCorner(3,3));
+            _bodyGraph.getNode(_metadata.LEFT_HAND->first)->recomputeMatricesNPointsLocalCoord();
+
+            transform = MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<scale_factor,1,1;
+            _bodyGraph.getNode(_metadata.LEFT_HAND->first)->setTransform(transform);
+            //--------------left forearm/>-------------
 
 			/*MatrixXd pts;
 			std::shared_ptr<VectorXd> ABC=std::make_shared<VectorXd>();

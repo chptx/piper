@@ -30,6 +30,7 @@ namespace BodyDimPers {
                 m_landmarkNameIds.insert(std::make_pair("NECK_LANDMARK_MEDIASAGITAL_ANTERIOR",88));
                 m_landmarkNameIds.insert(std::make_pair("NECK_LANDMARK_FRONTAL_LEFT",89));
                 m_landmarkNameIds.insert(std::make_pair("NECK_LANDMARK_MEDIASAGITAL_POSTERIOR",90));
+                m_landmarkNameIds.insert(std::make_pair("RIGHT_DACTYLION",91));
                 m_landmarkNameIds.insert(std::make_pair("RIGHT_POSTERIOR_SCYE_LANDMARK",93));
                 m_landmarkNameIds.insert(std::make_pair("RIGHT_ANTERIOR_SCYE_LANDMARK",94));
                 m_landmarkNameIds.insert(std::make_pair("RIGHT_BICEPS_CIRCUMFERENCE1",95));
@@ -50,6 +51,7 @@ namespace BodyDimPers {
                 m_landmarkNameIds.insert(std::make_pair("RIGHT_WRIST_CIRCUMFERENCE1",108));
                 m_landmarkNameIds.insert(std::make_pair("RIGHT_WRIST_CIRCUMFERENCE2",109));
                 m_landmarkNameIds.insert(std::make_pair("RIGHT_WRIST_CIRCUMFERENCE3",110));
+                m_landmarkNameIds.insert(std::make_pair("LEFT_DACTYLION",111));
                 m_landmarkNameIds.insert(std::make_pair("LEFT_POSTERIOR_SCYE_LANDMARK",113));
                 m_landmarkNameIds.insert(std::make_pair("LEFT_ANTERIOR_SCYE_LANDMARK",114));
                 m_landmarkNameIds.insert(std::make_pair("LEFT_BICEPS_CIRCUMFERENCE1",115));
@@ -212,14 +214,16 @@ namespace BodyDimPers {
                 for(unsigned int i=91; i<93 ; ++i ) { (*RIGHT_HAND).second.push_back(i);}
                 for(unsigned int i=93; i<95 ; ++i ) { (*RIGHT_ARMPIT).second.push_back(i);}
                 for(unsigned int i=95; i<99 ; ++i ) { (*RIGHT_BICEPS).second.push_back(i);}
-                for(unsigned int i=99; i<103 ; ++i ) { (*RIGHT_ELBOW).second.push_back(i);} //revoir l'origine de elbow / et si c'est un child ou orphan child + si origine fait partie des points de arm ou pas ? notamment parceque elbow tip et radiale landmark sont le meme .. ? et que radiale est bien l'origine de forearm
+                for(unsigned int i=99; i<101 ; ++i ) { (*RIGHT_ELBOW).second.push_back(i);} //revoir l'origine de elbow / et si c'est un child ou orphan child + si origine fait partie des points de arm ou pas ? notamment parceque elbow tip et radiale landmark sont le meme .. ? et que radiale est bien l'origine de forearm
+                (*RIGHT_ELBOW).second.push_back(102);
                 for(unsigned int i=106; i<108 ; ++i ) { (*RIGHT_FOREARM).second.push_back(i);}
                 for(unsigned int i=103; i<107 ; ++i ) { (*RIGHT_FOREARM_CIRCUMFERENCE).second.push_back(i);}
                 for(unsigned int i=108; i<111 ; ++i ) { (*RIGHT_WRIST).second.push_back(i);}
                 for(unsigned int i=111; i<113 ; ++i ) { (*LEFT_HAND).second.push_back(i);}
                 for(unsigned int i=113; i<115 ; ++i ) { (*LEFT_ARMPIT).second.push_back(i);}
                 for(unsigned int i=115; i<119 ; ++i ) { (*LEFT_BICEPS).second.push_back(i);}
-                for(unsigned int i=119; i<123 ; ++i ) { (*LEFT_ELBOW).second.push_back(i);}
+                for(unsigned int i=119; i<121 ; ++i ) { (*LEFT_ELBOW).second.push_back(i);}
+                (*LEFT_ELBOW).second.push_back(122);
                 for(unsigned int i=126; i<128 ; ++i ) { (*LEFT_FOREARM).second.push_back(i);}
                 for(unsigned int i=123; i<127 ; ++i ) { (*LEFT_FOREARM_CIRCUMFERENCE).second.push_back(i);}
                 for(unsigned int i=128; i<131 ; ++i ) { (*LEFT_WRIST).second.push_back(i);}
@@ -268,6 +272,13 @@ namespace BodyDimPers {
                 (*LEFT_ELBOW).second.push_back(199);
                 (*LEFT_BICEPS).second.push_back(200);
                 (*LEFT_ARMPIT).second.push_back(201);
+                
+                (*RIGHT_ARM).second.push_back(98);
+                (*RIGHT_ARM).second.push_back(101);
+                (*LEFT_ARM).second.push_back(118);
+                (*LEFT_ARM).second.push_back(121);
+
+          
     }
 
 }
