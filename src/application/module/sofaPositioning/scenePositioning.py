@@ -1,3 +1,4 @@
+import sys
 import tempfile
 import os.path
 import math
@@ -73,9 +74,9 @@ def createScene(rootNode):
 
     rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1)
 #    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=50)
-    rootNode.createObject('LDLTSolver', name='numsolver', regularization=1e-16)
+#    rootNode.createObject('LDLTSolver', name='numsolver', regularization=1e-16)
 #    rootNode.createObject('MinresSolver', name='numsolver', iterations=250, precision=1e-14)
-#    rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
+    rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
     rootNode.createObject('LDLTResponse', name='response')
     rootNode.findData('gravity').value='0 0 0'
 
@@ -201,18 +202,25 @@ class frameControllersQmlInteractor(Sofa.PythonScriptController) :
     def addController(self, name, frame1, frame2, mask):
         global controllableFrames
         global frameControllers
-        frameControllers[name] = Anatomy.Constraint.RigidTransformation(name, controllableFrames[frame1], controllableFrames[frame2], mask, compliance=1e-6, isCompliance=True)
-        frameControllers[name].progressiveTarget.step = 1
-        frameControllers[name].progressiveTarget.tolerance = 1e-1
-#        if int(mask[0])==1:
-#            frameControllers[name].progressiveTarget.step = 1
-#            frameControllers[name].progressiveTarget.tolerance = 1e-1
-#        else:
-#            frameControllers[name].progressiveTarget.step = math.radians(2)
-#            frameControllers[name].progressiveTarget.tolerance = math.radians(0.5)
+        print "addController:", name, mask
+        # translation, a Constraint.RigidTransformation is used
+        if 1 in mask[0:3]:
+            print "add a Constraint.RigidTransformation", name
+            frameControllers[name] = Anatomy.Constraint.RigidTransformation(name, controllableFrames[frame1], controllableFrames[frame2], mask, compliance=1e-6, isCompliance=True)
+            frameControllers[name].progressiveTarget.step = SofaPython.units.length_from_SI(0.01)
+            frameControllers[name].progressiveTarget.tolerance = SofaPython.units.length_from_SI(0.001)
+        elif 1 in mask[3:6]:
+            print "add a Constraint.RigidRigidRelativeRotation", name
+            frameControllers[name] = Anatomy.Constraint.RigidRigidRelativeRotation(name, controllableFrames[frame1], controllableFrames[frame2], mask, compliance=0, isCompliance=True) # TODO compliance should be s.t. like 1e-6
+            frameControllers[name].progressiveTarget.step = math.radians(1)
+            frameControllers[name].progressiveTarget.tolerance = math.radians(5)
+        else:
+            print "ERROR: controller: {0} - trying to control both translation and rotation in the same , mask: {1}".format(name, mask)
+        sys.stdout.flush()
 
     def getCurrentPosition(self, name):
         global frameControllers
+        print "frameControllers:", frameControllers
         return frameControllers[name].dofs.position[0]
 
     def setTarget(self, name, index, value):

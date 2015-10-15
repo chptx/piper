@@ -79,6 +79,42 @@ CollapsibleGroupBox {
         sofaScene.pythonInteractor.call("frameControllerInteractor", "setTarget", controllerName, index, value)
     }
 
+    function updateEnabled() {
+        // TODO: prevent from adding twice the same controller
+
+        // enable/disable add button
+        if (frameListModel.count>0
+                && frame1Combo.currentIndex>=0 && frame2Combo.currentIndex>=0
+                && frame1Combo.currentIndex!==frame2Combo.currentIndex
+                && (dofXCheckBox.checked || dofYCheckBox.checked || dofZCheckBox.checked
+                  || dofRxCheckBox.checked || dofRyCheckBox.checked || dofRzCheckBox.checked ) )
+            addControllerButton.enabled=true;
+        else
+            addControllerButton.enabled=false;
+
+        // translation and rotation cannot be controlled by the same controler
+        if (dofXCheckBox.checked || dofYCheckBox.checked || dofZCheckBox.checked) {
+            dofRxCheckBox.enabled = false;
+            dofRyCheckBox.enabled = false;
+            dofRzCheckBox.enabled = false;
+        }
+        else {
+            dofRxCheckBox.enabled = true;
+            dofRyCheckBox.enabled = true;
+            dofRzCheckBox.enabled = true;
+        }
+        if (dofRxCheckBox.checked || dofRyCheckBox.checked || dofRzCheckBox.checked) {
+            dofXCheckBox.enabled = false;
+            dofYCheckBox.enabled = false;
+            dofZCheckBox.enabled = false;
+        }
+        else {
+            dofXCheckBox.enabled = true;
+            dofYCheckBox.enabled = true;
+            dofZCheckBox.enabled = true;
+        }
+    }
+
     ListModel {
         id: frameListModel
     }
@@ -89,11 +125,11 @@ CollapsibleGroupBox {
             if (sofaScene.status === Scene.Ready && !sofaPositioning.scenePreparation) {
                 frameListModel.clear();
                 var frameNames = sofaScene.pythonInteractor.call("frameControllerInteractor", "getFrameNames");
-                console.log("FrameController "+frameNames);
+//                console.log("FrameController "+frameNames);
                 for (var i=0; i < frameNames.length; i++) {
                     frameListModel.append({text: frameNames[i]});
                 }
-                addControllerButton.updateEnabled();
+                root.updateEnabled();
             }
         }
     }
@@ -113,14 +149,14 @@ CollapsibleGroupBox {
                     Layout.fillWidth: true
                     //                tooltip: "Select frame1"
                     model: frameListModel
-                    onCurrentIndexChanged : addControllerButton.updateEnabled()
+                    onCurrentIndexChanged : root.updateEnabled()
                 }
                 ComboBox {
                     id: frame2Combo
                     Layout.fillWidth: true
                     //                tooltip: "Select frame2"
                     model: frameListModel
-                    onCurrentIndexChanged : addControllerButton.updateEnabled()
+                    onCurrentIndexChanged : root.updateEnabled()
                 }
                 Button {
                     id: addControllerButton
@@ -156,17 +192,6 @@ CollapsibleGroupBox {
                                 k++;
                             }
                         }
-                    }
-                    function updateEnabled() {
-                        // TODO: prevent from adding twice the same controller
-                        if (frameListModel.count>0
-                                && frame1Combo.currentIndex>=0 && frame2Combo.currentIndex>=0
-                                && frame1Combo.currentIndex!==frame2Combo.currentIndex
-                                && (dofXCheckBox.checked || dofYCheckBox.checked || dofZCheckBox.checked
-                                  ||dofRxCheckBox.checked || dofRyCheckBox.checked || dofRzCheckBox.checked ) )
-                            enabled=true;
-                        else
-                            enabled=false;
                     }
                 }
             }
