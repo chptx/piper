@@ -56,7 +56,7 @@ def createSceneAndController(rootNode):
 
     scene.param.samplingMethod='global'
 #    scene.param.samplingAdditionalPosition = [[115, 69, 220]]
-    scene.param.biasAffineSamplingWithJoints = True
+    scene.param.biasAffineSamplingWithJoints = False # not ready yet...
     scene.param.showRigid=True
     scene.param.showRigidScale=0.05
 
