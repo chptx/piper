@@ -72,7 +72,7 @@ public:
 	*  \param originpath: path of the piper model
 	*
 	*/
-	std::string const& file(std::string const& originpath) const;
+	std::string const file(std::string const& originpath) const;
 	/*!
 	*  \brief
 	*
