@@ -85,12 +85,11 @@ int main(int argc, char *argv[])
         QString pluginPath("SofaQtQuickGUI_");
         pluginPath.append(SOFA_VERSION_NUM);
         pluginPath.append(SOFA_BUILD_SUFFIX);
-        QPluginLoader pluginLoader(pluginPath);
 #else
         QString pluginPath("SofaQtQuickGUI");
         pluginPath.append(SOFA_BUILD_SUFFIX);
-        QPluginLoader pluginLoader(pluginPath);
 #endif
+        QPluginLoader pluginLoader(pluginPath);
 
         // first call to instance() initializes the plugin
         if(0 == pluginLoader.instance())
