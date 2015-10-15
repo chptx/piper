@@ -53,7 +53,7 @@ namespace piper {
 
 		}
 
-		std::string EnvironmentModel::file(std::string const& originpath) const {
+		std::string const EnvironmentModel::file(std::string const& originpath) const {
 			return absolutePath(m_file, originpath);
 		}
 
