@@ -1,5 +1,6 @@
 import QtQuick 2.0
 import QtQuick.Controls 1.2
+import QtQuick.Controls.Styles 1.3
 import QtQuick.Layouts 1.0
 import SofaBasics 1.0
 import Scene 1.0
@@ -198,33 +199,64 @@ CollapsibleGroupBox {
             RowLayout {
                 CheckBox {
                     id: dofXCheckBox
-                    text: "x"
-                    onCheckedChanged: addControllerButton.updateEnabled()
+                    onCheckedChanged: root.updateEnabled()
+                    style: CheckBoxStyle {
+                        label: Label {
+                            text: "x"
+                            color: dofLabelColor[0]
+                        }
+                    }
                 }
                 CheckBox {
                     id: dofYCheckBox
-                    text: "y"
-                    onCheckedChanged: addControllerButton.updateEnabled()
+                    onCheckedChanged: root.updateEnabled()
+                    style: CheckBoxStyle {
+                        label: Label {
+                            text: "y"
+                            color: dofLabelColor[1]
+                        }
+                    }
                 }
                 CheckBox {
                     id: dofZCheckBox
                     text: "z"
-                    onCheckedChanged: addControllerButton.updateEnabled()
+                    onCheckedChanged: root.updateEnabled()
+                    style: CheckBoxStyle {
+                        label: Label {
+                            text: "z"
+                            color: dofLabelColor[2]
+                        }
+                    }
                 }
                 CheckBox {
                     id: dofRxCheckBox
-                    text: "rx"
-                    onCheckedChanged: addControllerButton.updateEnabled()
+                    onCheckedChanged: root.updateEnabled()
+                    style: CheckBoxStyle {
+                        label: Label {
+                            text: "rx"
+                            color: dofLabelColor[3]
+                        }
+                    }
                 }
                 CheckBox {
                     id: dofRyCheckBox
-                    text: "ry"
-                    onCheckedChanged: addControllerButton.updateEnabled()
+                    onCheckedChanged: root.updateEnabled()
+                    style: CheckBoxStyle {
+                        label: Label {
+                            text: "ry"
+                            color: dofLabelColor[4]
+                        }
+                    }
                 }
                 CheckBox {
                     id: dofRzCheckBox
-                    text: "rz"
-                    onCheckedChanged: addControllerButton.updateEnabled()
+                    onCheckedChanged: root.updateEnabled()
+                    style: CheckBoxStyle {
+                        label: Label {
+                            text: "rz"
+                            color: dofLabelColor[5]
+                        }
+                    }
                 }
             }
         }
