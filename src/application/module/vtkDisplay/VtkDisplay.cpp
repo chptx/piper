@@ -44,6 +44,8 @@ void VtkDisplay::display()
     vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
     actor->SetMapper(mapper);
     renderer->AddActor(actor);
+    renderer->ResetCamera();
+
 }
 
 }
