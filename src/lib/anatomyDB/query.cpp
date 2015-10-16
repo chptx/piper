@@ -55,19 +55,21 @@ bool isLandmark(std::string const& name)
     return isEntityOrSynonymSubClassOf(name,"Landmark");
 }
 
-std::vector<std::string> getLandmarkEntityList(std::string const& name)
+std::vector<std::string> getLandmarkBoneList(std::string const& name)
 {
     std::vector<std::string> entityList;
     QSqlQuery query;
-    query.prepare("SELECT partOf.partOf FROM entity,partOf,subClassOf "
-                  "WHERE entity.name=:name "
+    query.prepare("SELECT partOf.partOf FROM entity,synonym,partOf,subClassOf "
+                  "WHERE (entity.name=:name OR (synonym.synonym=:name AND entity.name=synonym.entity) )"
                   "AND subClassOf.entity=entity.name AND subClassOf.subClassOf='Landmark' "
                   "AND partOf.entity=entity.name");
     query.bindValue(":name", QString::fromStdString(name));
     query.exec();
     while (query.next()) {
         entityList.push_back(query.value(0).toString().toStdString());
-        query.prepare("SELECT partOf.partOf FROM partOf WHERE partOf.entity=:entity");
+        query.prepare("SELECT partOf.partOf FROM partOf,subClassOf "
+                      "WHERE partOf.entity=:entity "
+                      "AND subClassOf.entity=partOf.partOf AND subClassOf.subClassOf='Bone'");
         query.bindValue(":entity", QString::fromStdString(entityList.back()));
         query.exec();
     }
