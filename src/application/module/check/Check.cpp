@@ -81,7 +81,6 @@ void Check::check()
                 std::vector<std::string> entityVec = anatomydb::getLandmarkBoneList(it->second.name());
                 bool hasEntity = false;
                 for (std::string entity : entityVec) {
-                    std::cerr << entity << " ";
                     if (Context::instance().model().metadata().hasEntity(entity)) {
                         hasEntity=true;
                         break;
