@@ -63,19 +63,48 @@ void Check::check()
         out << endl;
         if (!unknownEntityList.empty()) {
             out << WARNING << "Unknown anatomical entities: ";
-            for (auto it : unknownEntityList )
-                out << QString::fromStdString(it) << ", ";
+            for (std::string entity : unknownEntityList )
+                out << QString::fromStdString(entity) << ", ";
             out << endl;
         }
 
         // landmarks
         out << INFO << "Landmarks ("<< Context::instance().model().metadata().landmarks().size() << "): ";
+        std::list<std::string> unknownLandmarkList;
+        std::list<std::string> landmarkWithNoEntity;
         Metadata::LandmarkCont const& landmarks = Context::instance().model().metadata().landmarks();
         for(Metadata::LandmarkCont::const_iterator it = landmarks.begin() ; it != landmarks.end() ; ++it) {
             out << QString::fromStdString(it->second.name()) << ", ";
+            if (!anatomydb::isLandmark(it->second.name()))
+                unknownLandmarkList.push_back(it->second.name());
+            else {
+                std::vector<std::string> entityVec = anatomydb::getLandmarkBoneList(it->second.name());
+                bool hasEntity = false;
+                for (std::string entity : entityVec) {
+                    std::cerr << entity << " ";
+                    if (Context::instance().model().metadata().hasEntity(entity)) {
+                        hasEntity=true;
+                        break;
+                    }
+                }
+                if (!hasEntity)
+                    landmarkWithNoEntity.push_back(it->second.name());
+            }
+        }
+        out << endl;
+        if (!unknownLandmarkList.empty()) {
+            out << WARNING << "Unknown landmarks: ";
+            for (std::string landmark : unknownLandmarkList)
+                out << QString::fromStdString(landmark) << ", ";
+            out << endl;
+        }
+        if (!landmarkWithNoEntity.empty()) {
+            out << WARNING << "Model has no entity defined for landmarks: ";
+            for (std::string landmark : landmarkWithNoEntity)
+                out << QString::fromStdString(landmark) << ", ";
+            out << endl;
         }
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists
-        out << endl;
 
 		// joints
 		out << INFO << "Joints (" << Context::instance().model().metadata().joints().size() << "): ";
