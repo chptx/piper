@@ -26,6 +26,8 @@
 #include <module/sofaDisplay/SofaDisplay.h>
 #include "pathHelper.h"
 
+#include <anatomyDB/query.h>
+
 using namespace piper;
 
 int main(int argc, char *argv[])
@@ -44,6 +46,9 @@ int main(int argc, char *argv[])
 #else
     app.addLibraryPath(QString::fromStdString(sofa::helper::Utils::getSofaPathPrefix()+"/lib"));
 #endif
+
+    // anatomyDB initialization
+    anatomydb::init();
 
     // python initialization //ThomasD : why?
     Py_SetProgramName(argv[0]);

@@ -1,0 +1,81 @@
+import os
+import shutil
+import csv
+import myCF
+        
+shutil.rmtree("data", ignore_errors=True)
+os.mkdir("data")
+
+print "Query..."
+boneList=myCF.listBone()
+setOfBoneList=myCF.listSetOfBone()
+jointList=myCF.listSubClassOf("Synovial_joint")
+
+## FIX ##
+boneList+=["Skeleton_of_left_hand", "Skeleton_of_right_hand", "Skeleton_of_left_forearm", "Skeleton_of_right_forearm", "Skeleton_of_rib_cage"]
+
+class Entity:
+    def __init__(self, name):
+        self.name=name
+        self.subClassOf=list()
+        self.partOf=""
+
+entityDict = dict()
+
+for e in boneList:
+    entityDict[e]=Entity(e)
+    entityDict[e].subClassOf.append("Bone")
+    entityDict[e].subClassOf.append("Anatomical_entity")
+for e in setOfBoneList:
+    entityDict[e]=Entity(e)
+    entityDict[e].subClassOf.append("Bone")
+    entityDict[e].subClassOf.append("Anatomical_entity")
+for e in jointList:
+    entityDict[e]=Entity(e)
+    entityDict[e].subClassOf.append("Joint")
+    entityDict[e].subClassOf.append("Anatomical_entity")
+
+for setOfBone in setOfBoneList:
+    for bone in myCF.listBonePartOf(setOfBone):
+        entityDict[bone].partOf = setOfBone
+
+# Skin
+entityDict["Skin"]=Entity("Skin")
+entityDict["Skin"].subClassOf.append("Anatomical_entity")
+
+## FIX ##
+for vertebra in myCF.listSubClassOf("Vertebra"):
+    entityDict[vertebra].partOf="Vertebral_column"
+for rib in myCF.listSubClassOf("Rib"):
+    entityDict[rib].partOf="Skeleton_of_rib_cage"
+entityDict["Sternum"].partOf="Skeleton_of_rib_cage"
+entityDict["Left_ulna"].partOf="Skeleton_of_left_forearm"
+entityDict["Left_radius"].partOf="Skeleton_of_left_forearm"
+entityDict["Right_ulna"].partOf="Skeleton_of_right_forearm"
+entityDict["Right_radius"].partOf="Skeleton_of_right_forearm"
+entityDict["Left_hip_bone"].partOf="Pelvic_skeleton"
+entityDict["Right_hip_bone"].partOf="Pelvic_skeleton"
+entityDict["Right_knee_joints"].name = "Right_knee_joint"
+entityDict["Left_knee_joints"].name = "Left_knee_joint"
+
+def writeCsvLine(csvWriter, e):
+    csvWriter.writerow([e.name,"","",e.subClassOf[0] if len(e.subClassOf) > 0 else "",e.subClassOf[1] if len(e.subClassOf) > 1 else "",e.partOf])
+    if len(e.subClassOf)>2:
+            print "[WARNING] ignored extra subClassOf for entity", e.name
+    
+## write .csv
+print "Write data/entity_mycf_doNotEdit.csv..."
+with open('../data/entity_mycf_doNotEdit.csv', 'wb') as csvfile:
+    csvWriter = csv.writer(csvfile, delimiter=',', quotechar='"', quoting=csv.QUOTE_ALL)
+    csvWriter.writerow(["name", "description", "synonym", "subClassOf_01", "subClassOf_02", "partOf"])
+    writeCsvLine(csvWriter, entityDict["Skin"])
+    entityList = entityDict.keys()
+    entityList.sort()
+    for name in entityList:
+        if "Bone" in entityDict[name].subClassOf: writeCsvLine(csvWriter, entityDict[name])
+    for name in entityList:
+        if "Joint" in entityDict[name].subClassOf: writeCsvLine(csvWriter, entityDict[name])
+    
+
+        
+        

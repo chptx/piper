@@ -1,0 +1,57 @@
+#include <algorithm>
+#include "gtest/gtest.h"
+
+#include "anatomyDB/query.h"
+#include "anatomyDB/check.h"
+
+using namespace piper;
+
+TEST(AnatomyDB_test, init) {
+    anatomydb::init("anatomyDB.sqlite");
+}
+
+TEST(AnatomyDB_test, synonymUnicity) {
+    EXPECT_TRUE( anatomydb::checkSynonymUnicity() );
+}
+
+TEST(AnatomyDB_test, isAnatomicalEntity) {
+    EXPECT_TRUE( anatomydb::isAnatomicalEntity("Skin") );
+    EXPECT_TRUE( anatomydb::isAnatomicalEntity("Left_femur") );
+    EXPECT_TRUE( anatomydb::isAnatomicalEntity("C5") );
+    EXPECT_FALSE( anatomydb::isAnatomicalEntity("Right_anterior_superior_iliac_spine") );
+}
+
+TEST(AnatomyDB_test, isBone) {
+    EXPECT_TRUE( anatomydb::isBone("Left_femur") );
+    EXPECT_TRUE( anatomydb::isBone("Skull") );
+    EXPECT_TRUE( anatomydb::isBone("Skeleton_of_rib_cage") );
+    EXPECT_TRUE( anatomydb::isBone("Left_third_rib") );
+    EXPECT_TRUE( anatomydb::isBone("Fifth_cervical_vertebra") );
+    EXPECT_TRUE( anatomydb::isBone("C5") );
+    EXPECT_FALSE( anatomydb::isBone("Skin") );
+}
+
+TEST(AnatomyDB_test, isLAndmark) {
+    EXPECT_FALSE( anatomydb::isLandmark("Left_femur") );
+    EXPECT_TRUE( anatomydb::isLandmark("Right_anterior_superior_iliac_spine") );
+}
+
+TEST(AnatomyDB_test, getLandmarkEntityList) {
+    std::vector<std::string> entityList = anatomydb::getLandmarkEntityList("LMK_RASIS");
+    EXPECT_EQ(2, entityList.size());
+    EXPECT_EQ("Right_hip_bone", entityList[0]);
+    EXPECT_EQ("Pelvic_skeleton", entityList[1]);
+}
+
+TEST(AnatomyDB_test, getJointList) {
+    std::vector<std::string> jointList;
+    anatomydb::getJointList(jointList);
+    EXPECT_NE(0, jointList.size());
+}
+
+TEST(AnatomyDB_test, getBoneListPartOfJoint){
+    std::vector<std::string> boneList = anatomydb::getBoneListPartOfJoint("Left_hip_joint");
+    EXPECT_EQ(2, boneList.size());
+    EXPECT_TRUE( std::find(boneList.begin(), boneList.end(), "Left_hip_bone")!=boneList.end() );
+    EXPECT_TRUE( std::find(boneList.begin(), boneList.end(), "Left_femur")!=boneList.end() );
+}

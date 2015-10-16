@@ -18,11 +18,6 @@ if (OPENMP_FOUND)
     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
 endif()
 
-# RPATH for unix, used at install time to set rpath of executable
-if(UNIX)
-    set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN")
-endif(UNIX)
-
 add_library(KrigingDeformation ${HEADER_FILES} ${SOURCE_FILES})
 
 INSTALL (TARGETS KrigingDeformation DESTINATION lib)

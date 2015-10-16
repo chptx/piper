@@ -15,6 +15,8 @@
 
 //#include "hbm/Joint.h"
 
+#include "anatomyDB/query.h"
+
 namespace piper {
 
 using namespace hbm;
@@ -52,10 +54,19 @@ void Check::check()
         // entities
         out << INFO << "Entities (" << Context::instance().model().metadata().entities().size() << "): ";
         Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+        std::list<std::string> unknownEntityList;
         for(Metadata::EntityCont::const_iterator it = entities.begin() ; it != entities.end() ; ++it) {
             out << QString::fromStdString(it->second.name()) << ", ";
+            if (!anatomydb::isAnatomicalEntity(it->second.name()))
+                unknownEntityList.push_back(it->second.name());
         }
         out << endl;
+        if (!unknownEntityList.empty()) {
+            out << WARNING << "Unknown anatomical entities: ";
+            for (auto it : unknownEntityList )
+                out << QString::fromStdString(it) << ", ";
+            out << endl;
+        }
 
         // landmarks
         out << INFO << "Landmarks ("<< Context::instance().model().metadata().landmarks().size() << "): ";

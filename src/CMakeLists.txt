@@ -6,6 +6,8 @@ ENDIF(WIN32)
 
 project(Piper)
 
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+
 # versioning
 set(Piper_VERSION_MAJOR 0)
 set(Piper_VERSION_MINOR 5)
@@ -16,6 +18,21 @@ configure_file (
 include_directories(${PROJECT_BINARY_DIR})
 
 # common cmake options
+
+if(WIN32)
+    # on windows help cmake to find all dependencies included in the pre-compiled package
+    set(PIPER_PACKAGE_DIR "" CACHE PATH "Directory containing the pre-compiled Piper dependencies, leave it empty if you wish to manually specify which libraries to use")
+	if(PIPER_PACKAGE_DIR STREQUAL "")
+	    message("To use pre-compiled libraries from the piper package, set the PIPER_PACKAGE_DIR")
+    else()
+	    message(STATUS "Using pre-compiled libraries from ${PIPER_PACKAGE_DIR}")
+	    set(BOOST_ROOT "${PIPER_PACKAGE_DIR}/boost")
+	    set(BOOST_LIBRARYDIR "${PIPER_PACKAGE_DIR}/boost/vc12_64/lib")
+	    set(PYTHON_LIBRARY "${PIPER_PACKAGE_DIR}/Python27/libs/python27.lib")
+	    set(PYTHON_INCLUDE_DIR "${PIPER_PACKAGE_DIR}/Python27/include")
+	    set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.4/msvc2013_64_opengl/lib/cmake/Qt5")
+	endif()
+endif()
 
 # Enable the organisation in folders for generators that support
 # it. (E.g. some versions of Visual Studio have 'solution folders')
@@ -43,7 +60,7 @@ if(UNIX)
     # (but later on when installing)
     SET(CMAKE_BUILD_WITH_INSTALL_RPATH FALSE)
 
-    SET(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
+    SET(CMAKE_INSTALL_RPATH "\$ORIGIN/../lib")
 
     # add the automatically determined parts of the RPATH
     # which point to directories outside the build tree to the install RPATH
@@ -54,7 +71,6 @@ if(UNIX)
 #    LIST(FIND CMAKE_PLATFORM_IMPLICIT_LINK_DIRECTORIES "${CMAKE_INSTALL_PREFIX}/lib" isSystemDir)
 #    IF("${isSystemDir}" STREQUAL "-1")
 #       SET(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
-
 #    ENDIF("${isSystemDir}" STREQUAL "-1")
 
 endif(UNIX)
@@ -126,12 +142,22 @@ include_directories(lib)
 add_subdirectory(lib/hbm)
 add_subdirectory(lib/sofaTools)
 add_subdirectory(lib/kriging)
+add_subdirectory(lib/anatomyDB)
+
 include_directories(lib/kriging)
+
 
 add_subdirectory(application)
 
 find_package(Doxygen)
 if(DOXYGEN_FOUND)
+    message(STATUS "Doxygen ${DOXYGEN_VERSION} in ${DOXYGEN_EXECUTABLE}")
+    if(DOXYGEN_DOT_FOUND)
+        message(STATUS "Dot in ${DOXYGEN_DOT_EXECUTABLE}")
+    else()
+        message(WARNING "Dot not found, Doxygen will not use it to generate graph")
+    endif()
+
 # full documentation, user manual and API
     set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
     set(DOXYGEN_OUTPUT_DIRECTORY "doc/")
@@ -174,5 +200,6 @@ if(DOXYGEN_FOUND)
         COMMAND rsync -rl --delete ${CMAKE_CURRENT_BINARY_DIR}/userManual/latex/refman.pdf piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc/.
         COMMENT "copy pdf user manual to gforge web server"
     )
-    
-endif(DOXYGEN_FOUND)
+else()
+    message(WARNING "Doxygen not found, documentation generation is not available")
+endif()
