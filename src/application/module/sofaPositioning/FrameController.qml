@@ -219,7 +219,6 @@ CollapsibleGroupBox {
                 }
                 CheckBox {
                     id: dofZCheckBox
-                    text: "z"
                     onCheckedChanged: root.updateEnabled()
                     style: CheckBoxStyle {
                         label: Label {
