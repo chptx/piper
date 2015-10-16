@@ -73,7 +73,6 @@ def createScene(rootNode):
     rootNode.createObject('RequiredPlugin', name='Anatomy')
 
     rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1)
-#    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=50)
 #    rootNode.createObject('LDLTSolver', name='numsolver', regularization=1e-16)
 #    rootNode.createObject('MinresSolver', name='numsolver', iterations=250, precision=1e-14)
     rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
