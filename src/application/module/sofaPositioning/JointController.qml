@@ -11,6 +11,8 @@ CollapsibleGroupBox {
     Layout.fillWidth: true
     
     title: "Joint controller"
+
+    property var controlledJointList:[]
     
     function jointControllerDofId(jointName,i) {
         var id = "joint"+jointName+String(i)+"Input";
@@ -62,6 +64,7 @@ CollapsibleGroupBox {
         widget+='    onClicked: {\n';
         widget+='        sofaScene.pythonInteractor.call("jointControllerInteractor", "removeJointController", "'+jointName+'");\n';
         widget+='        jc'+jointName+'.destroy();\n';
+        widget+='        controlledJointList.splice(controlledJointList.indexOf(jointName),1);\n';
         widget+='    }\n'
         widget+='}\n';
         widget+='}}';
@@ -113,13 +116,12 @@ CollapsibleGroupBox {
                         var mask = sofaScene.pythonInteractor.call("jointControllerInteractor", "getJointMask", jointName);
                         var currentPosition = sofaScene.pythonInteractor.call("jointControllerInteractor", "getJointCurrentPosition", jointName);
                         Qt.createQmlObject(jointControllerWidget(jointName, mask, currentPosition), jointsControllerParent, jointName+"_ControllerWidget");
-                        jointsListModel.remove(jointsCombo.currentIndex);
-                        jointsCombo.currentIndex=-1;
-                        jointsCombo.editText="";
+                        controlledJointList.push(jointsCombo.currentText);
+                        updateEnabled();
                     }
                 }
                 function updateEnabled() {
-                    if (jointsListModel.count>0 && jointsCombo.currentIndex>=0)
+                    if (jointsListModel.count>0 && jointsCombo.currentIndex>=0 && controlledJointList.indexOf(jointsCombo.currentText) ==-1)
                         enabled = true;
                     else
                         enabled = false;
