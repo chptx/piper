@@ -37,7 +37,7 @@ ANATOMYDB_EXPORT bool isLandmark(std::string const& name);
 /** @return the list of entities to which landmark \a name belongs (partOf relation)
  *  @todo get synonyms too ?
  */
-ANATOMYDB_EXPORT std::vector<std::string> getLandmarkEntityList(std::string const& name);
+ANATOMYDB_EXPORT std::vector<std::string> getLandmarkBoneList(std::string const& name);
 /// Fill \a jointList the list of joints
 ANATOMYDB_EXPORT void getJointList(std::vector<std::string> &jointList);
 /** @return the list of bones that are part of a joint

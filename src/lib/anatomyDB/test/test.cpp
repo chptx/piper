@@ -37,10 +37,18 @@ TEST(AnatomyDB_test, isLAndmark) {
 }
 
 TEST(AnatomyDB_test, getLandmarkEntityList) {
-    std::vector<std::string> entityList = anatomydb::getLandmarkEntityList("LMK_RASIS");
-    EXPECT_EQ(2, entityList.size());
+    std::vector<std::string> entityList;
+    entityList = anatomydb::getLandmarkBoneList("LMK_RASIS");
+    ASSERT_EQ(2, entityList.size());
     EXPECT_EQ("Right_hip_bone", entityList[0]);
     EXPECT_EQ("Pelvic_skeleton", entityList[1]);
+
+    entityList = anatomydb::getLandmarkBoneList("Cotyle_L");
+    ASSERT_EQ(2, entityList.size());
+    EXPECT_EQ("Left_hip_bone", entityList[0]);
+    EXPECT_EQ("Pelvic_skeleton", entityList[1]);
+
+
 }
 
 TEST(AnatomyDB_test, getJointList) {
