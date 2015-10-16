@@ -12,12 +12,12 @@ import SofaPiper.tools
 import Anatomy.sml
 import Anatomy.Constraint
 import Anatomy.boneFrameISB
-import SofaPiper.catalog
 import Flexible.API
 import Compliant.StructuralAPI
 
 import piper.common
 import piper.hbm
+import piper.anatomyDB
 
 SofaPython.Tools.meshLoader = SofaPiper.tools.meshLoader
 Anatomy.Tools.getFirstVertex = SofaPiper.tools.getFirstVertex
@@ -126,11 +126,20 @@ def createScene(rootNode):
         if framePosition is None:
             piper.common.logWarning("Missing landmarks {0} - Anatomical frame ignored: {1}".format(str(missingLandmarks),frame))
         else:
-            # to which bone belongs this landmark ? # TODO more checks...
-            if not Anatomy.boneFrameISB.frameLandmarks(frame)[0] in SofaPiper.catalog.landmarkToEntity:
-                print "ERROR: missing landmark in landmarkToEntity", Anatomy.boneFrameISB.frameLandmarks(frame)[0]
+            # to which bone belongs this landmark ?
+            if not piper.anatomyDB.isLandmark(Anatomy.boneFrameISB.frameLandmarks(frame)[0]):
+                print "ERROR: unknown landmark:", Anatomy.boneFrameISB.frameLandmarks(frame)[0]
                 continue
-            rigid = scene.rigids[SofaPiper.catalog.landmarkToEntity[Anatomy.boneFrameISB.frameLandmarks(frame)[0]]]
+#            rigid = scene.rigids[SofaPiper.catalog.landmarkToEntity[Anatomy.boneFrameISB.frameLandmarks(frame)[0]]]
+            rigid = None
+            dbEntityList = piper.anatomyDB.getLandmarkBoneList(Anatomy.boneFrameISB.frameLandmarks(frame)[0])
+            for dbEntity in dbEntityList:
+                if dbEntity in scene.rigids:
+                    rigid = scene.rigids[dbEntity]
+                    break
+            if rigid is None:
+                print "ERROR: no entity for landmark:", Anatomy.boneFrameISB.frameLandmarks(frame)[0]
+                continue
             frameUIName = "A_"+frame
             controllableFrames[frameUIName] = rigid.addAbsoluteOffset(frame, framePosition)
             controllableFrames[frameUIName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
