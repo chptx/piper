@@ -26,6 +26,7 @@ CollapsibleGroupBox {
         widget+='import QtQuick.Controls 1.2\n';
         widget+='import QtQuick.Layouts 1.0\n';
         widget+='GroupBox {\n';
+        widget+='    id : jc' + jointName + '\n';
         widget+='    title :"' + jointName + '"\n';
         widget+='RowLayout {\n';
         var k = 0 // index of the target value
@@ -55,8 +56,16 @@ CollapsibleGroupBox {
                 k++;
             }
         }
+        widget+='Button {\n';
+        widget+='    text:"remove"\n';
+        widget+='    tooltip: "Remove this controller"\n'
+        widget+='    onClicked: {\n';
+        widget+='        sofaScene.pythonInteractor.call("jointControllerInteractor", "removeJointController", "'+jointName+'");\n';
+        widget+='        jc'+jointName+'.destroy();\n';
+        widget+='    }\n'
+        widget+='}\n';
         widget+='}}';
-//         console.log("jointControllerWidget: "+widget);
+//        console.log("jointControllerWidget: "+widget);
         return widget;
     }
     

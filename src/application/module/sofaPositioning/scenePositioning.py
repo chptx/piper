@@ -129,7 +129,6 @@ def createScene(rootNode):
             if not piper.anatomyDB.isLandmark(Anatomy.boneFrameISB.frameLandmarks(frame)[0]):
                 print "ERROR: unknown landmark:", Anatomy.boneFrameISB.frameLandmarks(frame)[0]
                 continue
-#            rigid = scene.rigids[SofaPiper.catalog.landmarkToEntity[Anatomy.boneFrameISB.frameLandmarks(frame)[0]]]
             rigid = None
             dbEntityList = piper.anatomyDB.getLandmarkBoneList(Anatomy.boneFrameISB.frameLandmarks(frame)[0])
             for dbEntity in dbEntityList:
@@ -190,10 +189,18 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
         global scene
         global jointControllers
         if jointName in jointControllers:
-            print "Joints {0} already controlled".format(jointName)
+            print "Joint {0} already controlled".format(jointName)
             return False
         jointControllers[jointName]=scene.joints[jointName].addGenericPositionController()
         return True
+
+    def removeJointController(self, jointName):
+        global jointControllers
+        if not jointName in jointControllers:
+            print "Joint {0} not controlled".format(jointName)
+            return False
+        jointControllers[jointName].node.detachFromGraph()
+        del jointControllers[jointName]
 
     def setJointTarget(self, jointName, index, value):
         global jointControllers
@@ -213,21 +220,26 @@ class frameControllersQmlInteractor(Sofa.PythonScriptController) :
     def addController(self, name, frame1, frame2, mask):
         global controllableFrames
         global frameControllers
-        print "addController:", name, mask
         # translation, a Constraint.RigidTransformation is used
         if 1 in mask[0:3]:
-            print "add a Constraint.RigidTransformation", name
             frameControllers[name] = Anatomy.Constraint.RigidTransformation(name, controllableFrames[frame1], controllableFrames[frame2], mask, compliance=1e-6, isCompliance=True)
             frameControllers[name].progressiveTarget.step = SofaPython.units.length_from_SI(0.01)
             frameControllers[name].progressiveTarget.tolerance = SofaPython.units.length_from_SI(0.001)
         elif 1 in mask[3:6]:
-            print "add a Constraint.RigidRigidRelativeRotation", name
             frameControllers[name] = Anatomy.Constraint.RigidRigidRelativeRotation(name, controllableFrames[frame1], controllableFrames[frame2], mask, compliance=0, isCompliance=True) # TODO compliance should be s.t. like 1e-6
             frameControllers[name].progressiveTarget.step = math.radians(1)
             frameControllers[name].progressiveTarget.tolerance = math.radians(5)
         else:
             print "ERROR: controller: {0} - trying to control both translation and rotation in the same , mask: {1}".format(name, mask)
         sys.stdout.flush()
+
+    def removeController(self, name):
+        global frameControllers
+        if not name in frameControllers:
+            print "Frame {0} not controlled".format(name)
+            return False
+        frameControllers[name].detachFromGraph() # TODO should be doable in the __del__ of Constraint.RigidTransformation
+        del frameControllers[name]
 
     def getCurrentPosition(self, name):
         global frameControllers
