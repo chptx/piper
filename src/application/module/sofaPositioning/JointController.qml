@@ -64,7 +64,8 @@ CollapsibleGroupBox {
         widget+='    onClicked: {\n';
         widget+='        sofaScene.pythonInteractor.call("jointControllerInteractor", "removeJointController", "'+jointName+'");\n';
         widget+='        jc'+jointName+'.destroy();\n';
-        widget+='        controlledJointList.splice(controlledJointList.indexOf(jointName),1);\n';
+        widget+='        controlledJointList.splice(controlledJointList.indexOf("'+jointName+'"),1);\n';
+        widget+='        addControllerButton.updateEnabled()\n';
         widget+='    }\n'
         widget+='}\n';
         widget+='}}';
