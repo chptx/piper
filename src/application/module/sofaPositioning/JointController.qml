@@ -59,8 +59,8 @@ CollapsibleGroupBox {
             }
         }
         widget+='Button {\n';
-        widget+='    text:"remove"\n';
-        widget+='    tooltip: "Remove this controller"\n'
+        widget+='    iconSource: "qrc:///icon/list-remove.png"\n';
+        widget+='    tooltip: "Remove this controller"\n';
         widget+='    onClicked: {\n';
         widget+='        sofaScene.pythonInteractor.call("jointControllerInteractor", "removeJointController", "'+jointName+'");\n';
         widget+='        jc'+jointName+'.destroy();\n';
@@ -106,7 +106,7 @@ CollapsibleGroupBox {
             }
             Button {
                 id: addControllerButton
-                text: "add"
+                iconSource: "qrc:///icon/list-add.png"
                 tooltip:"Add a controller for the joint"
                 enabled: false
                 onClicked: {

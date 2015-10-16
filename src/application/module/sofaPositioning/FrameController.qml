@@ -73,8 +73,9 @@ CollapsibleGroupBox {
             }
         }
         widget+='Button {\n';
-        widget+='    text:"remove"\n';
-        widget+='    tooltip: "Remove this controller"\n'
+//        widget+='    text:"remove"\n';
+        widget+='    iconSource: "qrc:///icon/list-remove.png"\n';
+        widget+='    tooltip: "Remove this controller"\n';
         widget+='    onClicked: {';
         widget+='        sofaScene.pythonInteractor.call("frameControllerInteractor", "removeController", "'+controllerName+'");\n';
         widget+='        fc'+controllerName+'.destroy();\n';
@@ -170,7 +171,8 @@ CollapsibleGroupBox {
                 }
                 Button {
                     id: addControllerButton
-                    text: "add"
+//                    text: "add"
+                    iconSource: "qrc:///icon/list-add.png"
                     tooltip:"Add controller for frame1 to frame2 rotation"
                     enabled: false
                     onClicked: {

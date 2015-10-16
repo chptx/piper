@@ -24,5 +24,7 @@
         <file>qml/ImportModelDialog.qml</file>
         <file>qml/FormatRulesChooser.qml</file>
         <file>qml/LengthUnitChooser.qml</file>
+        <file>icon/list-add.png</file>
+        <file>icon/list-remove.png</file>
     </qresource>
 </RCC>
