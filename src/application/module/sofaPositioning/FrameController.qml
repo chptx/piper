@@ -73,7 +73,6 @@ CollapsibleGroupBox {
             }
         }
         widget+='Button {\n';
-//        widget+='    text:"remove"\n';
         widget+='    iconSource: "qrc:///icon/list-remove.png"\n';
         widget+='    tooltip: "Remove this controller"\n';
         widget+='    onClicked: {';
@@ -171,7 +170,6 @@ CollapsibleGroupBox {
                 }
                 Button {
                     id: addControllerButton
-//                    text: "add"
                     iconSource: "qrc:///icon/list-add.png"
                     tooltip:"Add controller for frame1 to frame2 rotation"
                     enabled: false
@@ -186,7 +184,6 @@ CollapsibleGroupBox {
                         mask = mask.concat([dofRxCheckBox.checked?1:0]);
                         mask = mask.concat([dofRyCheckBox.checked?1:0]);
                         mask = mask.concat([dofRzCheckBox.checked?1:0]);
-//                        mask = mask.concat([0,0,0]);
 
                         for (var k=0; k< mask.length; ++k) {
                             controllerName += mask[k]===1?"_"+dofLabel[k]:"";
