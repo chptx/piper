@@ -84,6 +84,9 @@ def createScene(rootNode):
     for slidingContact in scene.slidingContacts.values():
         slidingContact.node.createObject('VisualStyle', name="visualStyle", displayFlags="hideMapping")
 
+    scene.nodes["dofRigid"].createObject('UniformVelocityDampingForceField', template="Rigid3", name="damping", dampingCoefficient=SofaPython.units.damping_from_SI(10))
+    scene.nodes["dofAffine"].createObject('UniformVelocityDampingForceField', template="Affine", name="damping", dampingCoefficient=SofaPython.units.damping_from_SI(10))
+
     # all model nodes, to be exported
     global allNodes
     allNodes = scene.nodes["dof"].createChild("allNodes")
