@@ -15,6 +15,7 @@
 
 
 #include "MeshComponentContainer.h"
+#include "types.h"
 
 namespace piper {
 	namespace hbm {
@@ -30,10 +31,9 @@ namespace piper {
 		class Node : public MeshComponent< Coord, Node> {
 			friend class ModelReader;
 		public:
-			//Node();
-			explicit Node( const std::string& key, bool registration=true);
-			explicit Node( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
-			explicit Node( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true);
+			HBM_EXPORT Node();
+			HBM_EXPORT ~Node(){};
+
 
 			// ------------- interface --------------
 			HBM_EXPORT virtual void convId( std::map<Id,Id>& map_id);

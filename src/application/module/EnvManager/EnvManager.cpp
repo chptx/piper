@@ -14,7 +14,7 @@
 #include "common/message.h"
 #include "common/XMLValidationProcess.h"
 
-#include "hbm/IdGenerator.h"
+//#include "hbm/IdGenerator.h"
 
 #include <fstream>
 #include <sstream>

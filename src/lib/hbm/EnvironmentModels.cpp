@@ -131,7 +131,7 @@ namespace piper {
 
 				//file
 				tinyxml2::XMLElement* xmlFile = model.NewElement("file");
-				boost::filesystem::path sourceEnv(getEnvironmentModel(*it).file());
+				boost::filesystem::path sourceEnv(getEnvironmentModel(*it).file(modelpath));
 				std::string relativesourcepath = relativePath(sourceEnv, modelpath).string();
 				xmlFile->SetText(relativesourcepath.c_str());
 				element->InsertEndChild(xmlFile);

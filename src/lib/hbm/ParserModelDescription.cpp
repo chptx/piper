@@ -327,9 +327,10 @@ namespace piper {
 						throw std::runtime_error(str.str().c_str());
 					}
 					// add global frame in the femodel
-					Frame* frglobal = new Frame( "CreatedFrame", name);
+					Frame* frglobal = new Frame();
+					//Frame* frglobal = new Frame( "CreatedFrame", name);
 					frglobal->setOrigin( femodel->get<Node>( idFrameA.m_k(), idFrameA.m_id().m_id(), idFrameA.m_id().m_idstr())->getId());
-					femodel->set<Frame>( frglobal);
+					femodel->registerComponent(frglobal, "CreatedFrame", name);
 					newJoint.setEntity1FrameId( frglobal->getId());
 				}
 				//
@@ -351,9 +352,10 @@ namespace piper {
 					}
 					if (idFrameB!=idFrameA) {
 						// add global frame in the femodel
-						Frame* frglobal = new Frame( "CreatedFrame", name+"_slave");
+						Frame* frglobal = new Frame();
+						//Frame* frglobal = new Frame( "CreatedFrame", name+"_slave");
 						frglobal->setOrigin( femodel->get<Node>( idFrameB.m_k(), idFrameB.m_id().m_id(), idFrameB.m_id().m_idstr())->getId());
-						femodel->set<Frame>( frglobal);
+						femodel->registerComponent(frglobal, "CreatedFrame", name + "_slave");
 						newJoint.setEntity2FrameId( frglobal->getId());
 					}
 					else {
@@ -416,7 +418,7 @@ namespace piper {
 				}
 				if (idtodelete.size() > 0) {
 					for (VId::const_iterator it = idtodelete.begin(); it!=idtodelete.end(); ++it) {
-						femodel->getParameters().delEntity( *it);
+						femodel->deleteComponent<FEModelParameter>(*it);
 					}
 				}
 			}

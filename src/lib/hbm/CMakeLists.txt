@@ -40,6 +40,8 @@ set(HEADER_FILES
 	Frame.h
 	IdGenerator.h
 	IdGenerator.inl
+	IdRegistrator.h
+	IdRegistrator.inl
     types.h
 	FEModelParameter.h
 	EntityJoint.h
@@ -71,7 +73,7 @@ set(SOURCE_FILES
 	ParserFormatRule.cpp
 	Frame.cpp
 	FEModelParameter.cpp
-	IdGenerator.cpp
+	IdRegistrator.cpp
 	EntityJoint.cpp
     EntityContact.cpp
 	EnvironmentModels.cpp
