@@ -73,6 +73,7 @@ public:
 	*
 	*/
 	std::string const file(std::string const& originpath) const;
+	std::string const file() const { return m_file; }
 	/*!
 	*  \brief
 	*
