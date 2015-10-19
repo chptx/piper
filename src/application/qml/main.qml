@@ -81,6 +81,20 @@ ApplicationWindow {
         onTriggered: recentModels.clear()
     }
 
+    Action {
+        id: loadTargetAction
+        text: qsTr("Load targets")
+        tooltip: qsTr("Load targets from file")
+//        iconSource: "qrc:///icon/document-open.png"
+        onTriggered: loadTargetDialog.open()
+    }
+    Action {
+        id: saveTargetAction
+        text: qsTr("Save targets")
+        tooltip: qsTr("Save targets to file")
+        onTriggered: saveTargetDialog.open()
+    }
+
 //    Action {
 //        id: debugAction
 //        text: qsTr("Debug")
@@ -318,6 +332,13 @@ ApplicationWindow {
             MenuItem { action: quitAction }
         }
         Menu {
+            id: menuTarget
+            enabled: !context.isBusy
+            title: qsTr("Target")
+            MenuItem { action: loadTargetAction; text:"Load" }
+            MenuItem { action: saveTargetAction; text:"Save" }
+        }
+        Menu {
             id: menuKriging
             enabled: !context.isBusy
             title: qsTr("Kriging")
@@ -528,7 +549,25 @@ ApplicationWindow {
         }
     }
 
-     FileDialog {
+    FileDialog {
+        id: loadTargetDialog
+        title: qsTr("Open Target...")
+        nameFilters: ["Target files (*.xml)"]
+        onAccepted: {
+            context.loadTarget(loadTargetDialog.fileUrl)
+        }
+    }
+
+    FileDialog {
+        id: saveTargetDialog
+        title: qsTr("Save Target...")
+        nameFilters: ["Target files (*.xml)"]
+        onAccepted: {
+            context.saveTarget(saveTargetDialog.fileUrl)
+        }
+    }
+
+    FileDialog {
         id: openCtrlPtSrc
         title: qsTr("Open source control point...")
         nameFilters: ["Model files (*.*)"]

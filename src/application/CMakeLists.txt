@@ -10,6 +10,8 @@ link_directories(${Boost_LIBRARY_DIRS}) # should not be required ${Boost_LIBRARY
 find_package(PythonLibs REQUIRED)
 include_directories(${PYTHON_INCLUDE_PATH})
 
+include_directories(.)
+
 add_subdirectory(common)
 
 set(HEADER_FILES

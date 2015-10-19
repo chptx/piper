@@ -1,0 +1,137 @@
+#ifndef PIPER_HBM_TARGET_H
+#define PIPER_HBM_TARGET_H
+
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
+
+#include <string>
+#include <list>
+
+#include <tinyxml/tinyxml2.h>
+
+#include <Eigen/Geometry>
+
+#include "hbm/types.h"
+
+namespace piper {
+namespace hbm {
+
+/** Base class for classes which represent targets.
+ *
+ * A target classe should define
+ * - a static std::string type(); to return a string representation of their type.
+ * It is used to write/read the target to/from an xml file.
+ * - a value() method to return the value of the target.
+ */
+class AbstractTarget {
+public:
+
+    AbstractTarget() {}
+
+    void setName(std::string const& name) {m_name=name;}
+    std::string const& name() const {return m_name;}
+
+    /// parse this target from \a element
+    virtual void parseXml(tinyxml2::XMLElement* element);
+
+    /// add xml representation of this target to \a element
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+    /// The norm of the current error
+//    virtual double errorNorm(HumanBodyModel) const = 0;
+
+    /// factory method to create targets from their type
+    static AbstractTarget* createTarget(std::string const& type);
+
+protected:
+    /// a target has a name
+    std::string m_name;
+
+};
+
+/** A class to represent an anthropometric length target. It is defined by two landmarks.
+ */
+class HBM_EXPORT AnthropometricLengthTarget : public AbstractTarget {
+public:
+    std::string landmarkA, landmarkB;
+
+    /// @return a string representation of the target type
+    static std::string type() {return "AnthropometricLength";}
+
+    double value() const {return m_value;}
+    void setValue(double value);
+
+    void parseXml(tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+protected:
+    /// the length
+    double m_value;
+};
+
+/** A class to represent a landmark position target.
+ */
+class HBM_EXPORT LandmarkTarget : public AbstractTarget {
+public:
+    std::string landmark;
+
+    /// @return a string representation of the target type
+    static std::string type() {return "Landmark";}
+
+    Coord const& value() const {return m_value;}
+    void setValue(Coord const& value) {m_value=value;}
+
+    void parseXml(tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+protected:
+    /// the coordinate
+    Coord m_value;
+};
+
+
+/** A list of targets.
+ */
+class HBM_EXPORT TargetList {
+public:
+    TargetList() {}
+
+    /// @return true if all target lists are empty
+    bool empty() const;
+
+    /// clear all target lists
+    void clear();
+
+    /// create a new target of the given \a type and add it to the corresponding list
+    AbstractTarget& addTarget(std::string type);
+
+    /// the list of anthropometric length targets
+    std::list<AnthropometricLengthTarget> anthropometricLength;
+    /// the list of landmark targets
+    std::list<LandmarkTarget> landmark;
+
+    void read(std::string const& filename);
+    void write(std::string const& filename) const;
+
+private:
+    template<class TargetType>
+    void targetSerializeXml(TargetType const& target, tinyxml2::XMLElement* xmlTargetList) const
+    {
+        tinyxml2::XMLElement* xmlTarget = xmlTargetList->GetDocument()->NewElement("target");
+        xmlTarget->SetAttribute("type", target.type().c_str());
+        target.serializeXml(xmlTarget);
+        xmlTargetList->InsertEndChild(xmlTarget);
+    }
+};
+
+} // namespace hbm
+} // namespace piper
+
+#endif // PIPER_HBM_TARGET_H

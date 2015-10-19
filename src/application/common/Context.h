@@ -24,6 +24,7 @@
 #include <sofa/simulation/common/Simulation.h>
 
 #include <hbm/HumanBodyModel.h>
+#include "hbm/target.h"
 
 #include "message.h"
 
@@ -55,11 +56,17 @@ public:
     QStringList availableSourceFormat() const;
     QUrl modelFile() const;
 
+    /// @return the current hbm::HumanBodyModel
     hbm::HumanBodyModel& model();
 
     void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
     void openModel(std::string const& modelFile);
     void saveModel(std::string const& modelFile);
+
+    /// @return the current TargetList
+    hbm::TargetList& target();
+    void loadTarget(std::string const& targetFile);
+    void saveTarget(std::string const& targetFile);
 
     QString const& logMessage() const {return m_logMessage;}
 
@@ -107,6 +114,8 @@ public slots:
     void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
     void exportModel(const QUrl& modelDirectory);
 
+    void loadTarget(const QUrl& targetFile) {loadTarget(targetFile.toLocalFile().toStdString());}
+
     void clearLog();
     void log(QString const& message);
     void logSuccess(QString const& message);
@@ -121,6 +130,7 @@ signals:
     void isBusyChanged();
     void modelFileChanged();
     void modelChanged();
+    void targetChanged();
     void logMessageChanged();
 
 private:
@@ -130,18 +140,22 @@ private:
 //    Context& operator=(Context const&) { } //must return a value
 
     QFutureWatcher<void> m_modelOperationWatcher;
+    QFutureWatcher<void> m_targetOperationWatcher;
 
     bool m_isBusy; ///< Is the application busy ? to notify the GUI
     QUrl m_modelFile; ///< current model
     hbm::HumanBodyModel m_model;
+
+    hbm::TargetList m_target;
 
     QString m_logMessage;
     QTextStream m_logStream;
 
 private slots:
 
-    void onModelOperationStarted();
+    void onOperationStarted();
     void onModelOperationFinished();
+    void onTargetOperationFinished();
 
 };
 
