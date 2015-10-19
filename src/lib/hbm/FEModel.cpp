@@ -557,6 +557,62 @@ namespace piper {
 		}
 
 		template<>
+		std::string FEModel::infoId<Node>(const Id& id) const{
+			return m_registorNode.infoId(id);
+		};
+
+		template< >
+		std::string FEModel::infoId<Element1D>(const Id& id) const{
+			return m_registorElement1D.infoId(id);
+		}
+
+		template< >
+		std::string FEModel::infoId<Element2D>(const Id& id) const{
+			return m_registorElement2D.infoId(id);
+		}
+
+		template< >
+		std::string FEModel::infoId<Element3D>(const Id& id) const{
+			return m_registorElement3D.infoId(id);
+		}
+
+		template< >
+		std::string FEModel::infoId<Frame>(const Id& id) const{
+			return m_registorFrame.infoId(id);
+		}
+
+
+		template< >
+		std::string FEModel::infoId<GroupNode>(const Id& id) const{
+			return m_registorGroup.infoId(id);
+		}
+
+		template< >
+		std::string FEModel::infoId<GroupElements1D>(const Id& id) const{
+			return m_registorGroup.infoId(id);
+		}
+
+		template< >
+		std::string FEModel::infoId<GroupElements2D>(const Id& id) const{
+			return m_registorGroup.infoId(id);
+		}
+
+		template< >
+		std::string FEModel::infoId<GroupElements3D>(const Id& id) const{
+			return m_registorGroup.infoId(id);
+		}
+
+		template< >
+		std::string FEModel::infoId<GroupGroups>(const Id& id) const{
+			return m_registorGroup.infoId(id);
+		}
+
+		template< >
+		std::string FEModel::infoId<FEModelParameter>(const Id& id) const{
+			return m_registorModelparameter.infoId(id);
+		}
+
+		template<>
 		void FEModel::deleteComponent<Node>(const Id& id) {
 			m_nodes.delEntity(id);
 			m_registorNode.unregisteredId(id);

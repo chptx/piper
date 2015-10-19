@@ -114,7 +114,7 @@ namespace piper {
 		}
 
 		template <typename T>
-		bool IdRegistrator<T>::isValidId(const int& id) {
+		bool IdRegistrator<T>::isValidId(const int& id) const {
 			return m_map_id_idf.find(id) != m_map_id_idf.end();
 		}
 
@@ -374,7 +374,7 @@ namespace piper {
 		}
 
 		template <typename T>
-		std::string IdRegistrator<T>::infoIds() {
+		std::string IdRegistrator<T>::infoIds() const{
 			std::string str;
 			std::map<int, detail::IdFormat>::const_iterator it;
 			for (it = m_map_id_idf.begin(); it != m_map_id_idf.end(); ++it) {
@@ -387,13 +387,13 @@ namespace piper {
 
 
 		template <typename T>
-		std::string IdRegistrator<T>::infoId(Id const& id) {
+		std::string IdRegistrator<T>::infoId(Id const& id) const {
 			std::string str;
 			if (isValidId(id)) {
 				std::ostringstream oss;
 				oss << id << " - ";
 				str = oss.str();
-				str += m_map_id_idf[id].infoId();
+				str += m_map_id_idf.at(id).infoId();
 			}
 			return str;
 		}

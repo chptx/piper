@@ -309,7 +309,7 @@ void Context::addenvModel(const QString& name, const QUrl& envmodelFile, const Q
 
 void Context::addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatrulesFile, std::string const& lengthUnit) {
 	if (BatchEngine::instance().isBatchMode())
-		environment().addModel(name, envmodelFile, formatrulesFile, lengthUnit, model().metadata().lengthUnit());
+		environment().addModel(name, envmodelFile, formatrulesFile, lengthUnit);
 	else {
 		//        void (*setSourceWrapperPtr)(piper::hbm::HumanBodyModel*, void (HumanBodyModel::*)(std::string const&, std::string const&, std::string const&, std::string const&), std::string const&, std::string const&, std::string const&, std::string const& );
 		//        m_modelOperationWatcher.setFuture( QtConcurrent::run(

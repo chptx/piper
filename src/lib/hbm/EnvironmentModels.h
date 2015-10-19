@@ -83,21 +83,13 @@ public:
 	/*!
 	*  \brief add of environement mode
 	*
-	*  return vector of names
-	*
-	*/
-	bool addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, std::string const& lengthUnit);
-	/*!
-	*  \brief list of environement model name
-	*
-	* return true is model is added	
+	* return true is model is added
 	*
 	*  \param name: name of the environment
 	*  \param file: FE main file of the environemen model
-	*  \param formatrulesFile: format rule file to parse the environement model
-	*  \param lengthUnit: unit for length {'mm','cm','dm','m'}	*
+	*  \param formatrulesFile: format rule file to parse the environement model	*
 	*/
-	bool addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, std::string const& lengthUnit, std::string const& lengthUnithbm);
+	bool addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, std::string const& lengthUnit);
 
 	/*!
 	*  \brief get of environment model identified by its name

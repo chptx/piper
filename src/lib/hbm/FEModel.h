@@ -147,6 +147,11 @@ namespace piper {
 			bool idExist(const std::set<std::string>& key, const Id& id, const std::string& idstr = "none") const;
 			template< typename T>
 			bool idExist(const std::set<std::string>& key, const std::string& idstr, const Id& id = -1) const;
+			// ------------- InfoId -------------
+			//
+			template< typename T>
+			std::string infoId(const Id& id) const { assert(sizeof(T) == 0); };
+
 			// ------------- Set -------------
 			template< typename T>
 			void set(T* component) {assert(sizeof(T) == 0);};
@@ -461,6 +466,18 @@ namespace piper {
 		template< >	HBM_EXPORT bool FEModel::idExist<GroupElements3D>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<GroupGroups>( const Id& id) const;
 		template< >	HBM_EXPORT bool FEModel::idExist<FEModelParameter>( const Id& id) const;
+
+		template< >	HBM_EXPORT std::string FEModel::infoId<Node>(const Id& id) const;
+		template< >	HBM_EXPORT std::string FEModel::infoId<Element1D>(const Id& id) const;
+		template< >	HBM_EXPORT std::string FEModel::infoId<Element2D>(const Id& id) const;
+		template< >	HBM_EXPORT std::string FEModel::infoId<Element3D>(const Id& id) const;
+		template< >	HBM_EXPORT std::string FEModel::infoId<Frame>(const Id& id) const;
+		template< >	HBM_EXPORT std::string FEModel::infoId<GroupNode>(const Id& id) const;
+		template< >	HBM_EXPORT std::string FEModel::infoId<GroupElements1D>(const Id& id) const;
+		template< >	HBM_EXPORT std::string FEModel::infoId<GroupElements2D>(const Id& id) const;
+		template< >	HBM_EXPORT std::string FEModel::infoId<GroupElements3D>(const Id& id) const;
+		template< >	HBM_EXPORT std::string FEModel::infoId<GroupGroups>(const Id& id) const;
+		template< >	HBM_EXPORT std::string FEModel::infoId<FEModelParameter>(const Id& id) const;
 
 		template< >	HBM_EXPORT void FEModel::deleteComponent<Node>(const Id& id);
 		template< >	HBM_EXPORT void FEModel::deleteComponent<Element1D>(const Id& id);

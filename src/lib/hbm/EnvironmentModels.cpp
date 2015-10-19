@@ -89,13 +89,6 @@ namespace piper {
 			else return false;
 		}
 
-		bool EnvironmentModels::addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, std::string const& lengthUnit, std::string const& lengthUnithbm) {
-			bool spy=addModel(name, file, formatrulesFile, lengthUnit);
-			if (spy)
-				m_models.at(name)->scaleLength( lengthUnithbm);
-			return spy;
-		}
-
 
 		EnvironmentModel& EnvironmentModels::getEnvironmentModel(std::string const& name) const {
 			if (isExistingName( name))

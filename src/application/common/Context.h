@@ -64,7 +64,6 @@ public:
     void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
     void openModel(std::string const& modelFile);
     void saveModel(std::string const& modelFile);
-	void addenvModel( std::string const& name, std::string const& envmodelFile);
 	void addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatrulesFile, std::string const& lengthUnit);
 
     /// @return the current TargetList
