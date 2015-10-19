@@ -21,6 +21,12 @@
 namespace piper {
 	namespace hbm {
 		namespace detail {
+			/**
+			* @brief The IdVendor defines an id by  pair <int,string> from FE format
+			*
+			* @author Erwan Jolivet @date 2015
+			* \ingroup libhbm
+			*/
 			class IdVendor {
 
 			public:
@@ -42,7 +48,13 @@ namespace piper {
 
 			};
 
-			class HBM_EXPORT IdFormat {
+			/**
+			* @brief The IdFormat associate and IdVendor with a keyword
+			*
+			* @author Erwan Jolivet @date 2015
+			* \ingroup libhbm
+			*/
+			class IdFormat {
 
 
 			public:
@@ -78,6 +90,12 @@ namespace piper {
 
 		}
 
+		/**
+		* @brief The IdRegistrator register a piper Id with an IdFormat
+		*
+		* @author Erwan Jolivet @date 2015
+		* \ingroup libhbm
+		*/
 		template <typename T>
 		class HBM_EXPORT IdRegistrator {
 
@@ -90,30 +108,18 @@ namespace piper {
 			~IdRegistrator() {};
 			void clear();
 
-			bool searchId(Id& idpiper, const detail::IdFormat& idf);
-			bool searchId(Id& idpiper, const std::string& key, const int& id, const std::string& idstr = "none");
-			bool searchId(Id& idpiper, const std::string& key, const std::string& idstr, const Id& id = -1);
-			bool searchId(Id& idpiper, const std::string& key, const std::string& idstr, const int& id);
 
 
-			bool searchId(Id& idpiper, const std::set<std::string>& key, const int& id, const std::string& idstr = "none");
-			bool searchId(Id& idpiper, const std::set<std::string>& key, const std::string& idstr, const Id& id = -1);
-			bool searchId(Id& idpiper, const std::set<std::string>& key, const std::string& idstr, const int& id);
 
-
-			size_t getMapSize();
-			bool checkMapSize();
+		protected:
+			std::string infoIds() const;
+			std::string infoId(Id const& id) const;
 
 			/// serialize register id
 			void serializeIdXml(tinyxml2::XMLElement* element);
 			/// serialize  register only ids in vid
 			void serializeIdXml(tinyxml2::XMLElement* element, VId const& vid);
 			void parseIdXml(tinyxml2::XMLElement* element);
-
-			std::string infoIds() const;
-
-		protected:
-			std::string infoId(Id const& id) const;
 
 			/// register a id component associated with Key (can be a module, a FE keyword...)
 			void registerId(const Id& idcomp, const std::string& key);
@@ -132,10 +138,6 @@ namespace piper {
 			Id getIdfromIdFormat(const detail::IdFormat& idf) const;
 			Id getIdfromIdFormat(const std::string& key, const int& id, const std::string& idstr = "none") const;
 			Id getIdfromIdFormat(const std::string& key, const std::string& idstr, const Id& id = -1) const;
-
-			//bool isRegisteredIdFormat(const detail::IdFormat& idf);
-			//bool isRegisteredIdFormat(const std::string& key, const int& id, const std::string& idstr = "none");
-			//bool isRegisteredIdFormat(const std::string& key, const std::string& idstr, const Id& id = -1);
 
 			bool isRegisteredIdFormat(const detail::IdFormat& idf) const;
 			bool isRegisteredIdFormat(const std::string& key, const int& id, const std::string& idstr = "none") const;

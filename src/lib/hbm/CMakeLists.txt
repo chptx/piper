@@ -39,7 +39,6 @@ set(HEADER_FILES
 	ParserFormatRule.h
 	Frame.h
 	IdGenerator.h
-	IdGenerator.inl
 	IdRegistrator.h
 	IdRegistrator.inl
     types.h
