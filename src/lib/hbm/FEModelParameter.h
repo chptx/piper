@@ -12,6 +12,7 @@
 #endif
 
 #include "MeshComponentContainer.h"
+#include "tinyxml\tinyxml2.h"
 
 #include <string>
 #include <set>
@@ -31,10 +32,6 @@ namespace piper {
 		class HBM_EXPORT FEModelParameter: public MeshComponent< map_parameter, FEModelParameter> {
 		public:
 			FEModelParameter();
-			explicit FEModelParameter( const std::string& key, bool registration=true);
-			explicit FEModelParameter( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
-			explicit FEModelParameter( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true);
-
 			explicit FEModelParameter(tinyxml2::XMLElement* element);
 	
 

@@ -13,16 +13,7 @@ namespace piper {
 		// **********************************************************
 		// Nodes
 		// **********************************************************
-		//Node::Node(): MeshComponent< Coord, Node>( ) {};
-
-		Node::Node( const std::string& key, bool registration):
-			MeshComponent< Coord, Node>( key,registration) {};
-
-		Node::Node( const std::string& key, const Id& id, const std::string& idstr, bool registration): 
-			MeshComponent< Coord, Node>( key, id, idstr, registration) {};
-
-		Node::Node( const std::string& key, const std::string& idstr, const Id& id, bool registration): 
-			MeshComponent< Coord, Node>( key, id, idstr,registration) {};
+		Node::Node(): MeshComponent< Coord, Node>( ) {};
 
 		Node::Node(const Id& nid): MeshComponent< Coord, Node>( nid) {};
 

@@ -14,15 +14,6 @@ namespace piper {
 		Frame::Frame(): MeshComponentIdName< VId, Frame>( ), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
 			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {};
 
-		Frame::Frame( const std::string& key, bool registration): MeshComponentIdName< VId, Frame>( key,registration), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
-			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {};
-
-		Frame::Frame( const std::string& key, const Id& id, const std::string& idstr, bool registration): MeshComponentIdName< VId, Frame>( key, id, idstr, registration), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
-			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {};
-
-		Frame::Frame( const std::string& key, const std::string& idstr, const Id& id, bool registration): MeshComponentIdName< VId, Frame>( key, id, idstr,registration), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
-			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {};
-
 		Frame::Frame(const Id& nid): MeshComponentIdName< VId, Frame>( nid) {};
 
 		void Frame::convId( std::map<Id,Id>& map_id) {

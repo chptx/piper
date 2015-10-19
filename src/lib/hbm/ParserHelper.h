@@ -12,7 +12,7 @@
 #	define HBM_EXPORT
 #endif
 
-#include "IdGenerator.h"
+//#include "IdGenerator.h"
 #include "Metadata.h"
 
 #include "tinyxml/tinyxml2.h"

@@ -1,5 +1,7 @@
 #include "FEModelParameter.h"
 
+#include "xmlTools.h"""
+
 #include <sstream>
 #include <algorithm>
 
@@ -7,15 +9,6 @@ using namespace std;
 namespace piper { 
 	namespace hbm {
 		FEModelParameter::FEModelParameter(): MeshComponent< map_parameter, FEModelParameter>( ) {};
-
-		FEModelParameter::FEModelParameter( const std::string& key, bool registration): 
-			MeshComponent< map_parameter, FEModelParameter>( key,registration) {};
-
-		FEModelParameter::FEModelParameter( const std::string& key, const Id& id, const std::string& idstr, bool registration): 
-			MeshComponent< map_parameter, FEModelParameter>( key, id, idstr, registration) {};
-
-		FEModelParameter::FEModelParameter( const std::string& key, const std::string& idstr, const Id& id, bool registration):
-			MeshComponent< map_parameter, FEModelParameter>( key, id, idstr,registration) {};
 
 		FEModelParameter::FEModelParameter(tinyxml2::XMLElement* element):
 			MeshComponent< map_parameter, FEModelParameter>( true) {

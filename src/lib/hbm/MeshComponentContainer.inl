@@ -29,7 +29,6 @@ namespace piper {
 
 		template< typename Tcomponent>
 		MeshComponentContainer< Tcomponent>::MeshComponentContainer( const MeshComponentContainer< Tcomponent>& other ) {
-			m_registration = false;
 			for(MeshComponentContainer< Tcomponent>::const_iterator it=other.begin(); it!=other.end(); ++it) {
 				setEntity( it->second);
 			}
@@ -39,7 +38,6 @@ namespace piper {
 		MeshComponentContainer< Tcomponent>& MeshComponentContainer< Tcomponent>::operator=(const MeshComponentContainer< Tcomponent>& other) {
 			if (this != &other) {
 				clear();
-				m_registration = false;
 				for(MeshComponentContainer< Tcomponent>::const_iterator it=other.begin(); it!=other.end(); ++it) {
 					setEntity( it->second);
 				}
@@ -50,10 +48,7 @@ namespace piper {
 
 		template< typename Tcomponent>
 		MeshComponentContainer< Tcomponent>::~MeshComponentContainer() {
-			if (m_registration)
-				clear();
-			else
-				std::cout << " killing container without registration" << std::endl;
+			clear();
 		}
 
 		//template< typename Tcomponent>
@@ -175,9 +170,9 @@ namespace piper {
 			const_iterator it;
 			it=container.find( id);
 			if (it==container.end())
-				return true;
+				return false;
 			else 
-				return false;	
+				return true;
 		}
 
 		template< typename Tcomponent>
