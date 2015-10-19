@@ -5,52 +5,12 @@
 namespace piper {
 	namespace hbm {
 
-		//template <typename T>
-		//std::map<detail::IdFormat, int, IdFormatCompare > IdRegistrator<T>::m_map_idf_id;
-		//template <typename T>
-		//std::map<int, detail::IdFormat> IdRegistrator<T>::m_map_id_idf;
-
 		template< typename T>
 		void IdRegistrator<T>::clear() {
 			m_map_idf_id.clear();
 			m_map_id_idf.clear();
 		}
 
-		template< typename T>
-		bool IdRegistrator<T>::searchId(Id& idpiper, const detail::IdFormat& idf) {
-			if (isRegisteredIdFormat(idf)) {
-				idpiper = getIdfromIdFormat(idf);
-				return true;
-			}
-			return false;
-		}
-
-		template< typename T>
-		bool IdRegistrator<T>::searchId(Id& idpiper, const std::string& key, const int& id, const std::string& idstr = "none") {
-			detail::IdFormat idf(key, id, idstr);
-			return searchId(idpiper, idf);
-		}
-
-		template< typename T>
-		bool IdRegistrator<T>::searchId(Id& idpiper, const std::string& key, const std::string& idstr, const Id& id = -1) {
-			return searchId(idpiper, key, id, idstr);
-		}
-
-
-		template< typename T>
-		bool IdRegistrator<T>::searchId(Id& idpiper, const std::set<std::string>& key, const int& id, const std::string& idstr = "none") {
-			for (std::set<std::string>::const_iterator it = key.begin(); it != key.end(); ++it) {
-				detail::IdFormat idf(*it, id, idstr);
-				if (searchId(idpiper, idf))
-					return true;
-			}
-			return false;
-		}
-
-		template< typename T>
-		bool IdRegistrator<T>::searchId(Id& idpiper, const std::set<std::string>& key, const std::string& idstr, const Id& id = -1) {
-			return searchId(idpiper, key, id, idstr);
-		}
 
 
 		template <typename T>
@@ -83,30 +43,16 @@ namespace piper {
 			return getIdfromIdFormat(detail::IdFormat(key, id, idstr));
 		}
 
-		//template <typename T>
-		//bool IdRegistrator<T>::isRegisteredIdFormat(const detail::IdFormat& idf) {
-		//	return m_map_idf_id.find(idf) != m_map_idf_id.end();
-		//}
-
 		template <typename T>
 		bool IdRegistrator<T>::isRegisteredIdFormat(const detail::IdFormat& idf) const{
 			return m_map_idf_id.find(idf) != m_map_idf_id.end();
 		}
 
-		//template <typename T>
-		//bool IdRegistrator<T>::isRegisteredIdFormat(const std::string& key, const int& id, const std::string& idstr) {
-		//	return IdRegistrator<T>::isRegisteredIdFormat(detail::IdFormat(key, id, idstr));
-		//}
 
 		template <typename T>
 		bool IdRegistrator<T>::isRegisteredIdFormat(const std::string& key, const int& id, const std::string& idstr) const{
 			return IdRegistrator<T>::isRegisteredIdFormat(detail::IdFormat(key, id, idstr));
 		}
-
-		//template <typename T>
-		//bool IdRegistrator<T>::isRegisteredIdFormat(const std::string& key, const std::string& idstr, const Id& id) {
-		//	return IdRegistrator<T>::isRegisteredIdFormat(detail::IdFormat(key, id, idstr));
-		//}
 
 		template <typename T>
 		bool IdRegistrator<T>::isRegisteredIdFormat(const std::string& key, const std::string& idstr, const Id& id) const{
@@ -169,16 +115,6 @@ namespace piper {
 			std::vector<Id> vvid;
 			vvid.push_back(vid);
 			IdRegistrator<T>::unregisteredId(vvid);
-		}
-
-		template <typename T>
-		size_t IdRegistrator<T>::getMapSize()  {
-			return m_map_idf_id.size();
-		}
-
-		template <typename T>
-		bool IdRegistrator<T>::checkMapSize()  {
-			return (m_map_idf_id.size() == m_map_id_idf.size());
 		}
 
 		template <typename T>
@@ -353,12 +289,6 @@ namespace piper {
 				vidstrvendor.insert(vidstrvendor.end(), tmp.begin(), tmp.end());
 				etlparse = etlparse->NextSiblingElement("NameFormat");
 			}
-
-
-			//parseIds(vidpiper, element->FirstChildElement("idPiper"));
-			//parseIds(vidvendor, element->FirstChildElement("idFormat"));
-			//parseNames(vkey, element->FirstChildElement("key"));
-			//parseNames(vidstrvendor, element->FirstChildElement("NameFormat"));
 			//
 			VId::const_iterator itvidpiper;
 			VId::const_iterator itvidvendor = vidvendor.begin();

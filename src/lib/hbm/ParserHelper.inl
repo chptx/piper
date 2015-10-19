@@ -465,23 +465,23 @@ namespace piper {
 
 			template<typename T>
 			void apply_setFrame<T>::Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
-				std::vector<IdVendor> addvendorid;
-				vb[0]->convertIdVendor( addvendorid);
-				Id idframe;
-				if (IdGenerator<Frame>::searchId(idframe, kwsource, addvendorid[0])) {
-					Eigen::Quaternion<double> quat=femodel->getFrameOrientation( idframe);
-					Eigen::Matrix3d orient =  quat.toRotationMatrix();
-					Coord org=femodel->getFrameOrigin( idframe);
-					std::vector<double> coord;
-					coord.push_back(org[0]+orient(0,0));
-					coord.push_back(org[1]+orient(0,1));
-					coord.push_back(org[2]+orient(0,2));					
-					//Id idaxe=Node::getIdfromIdFormat( detail::IdFormat("NodeCreateforJoint",femodel->getNodes().getMaxId()+1));
-					Node* nd=new Node( "NodeCreateforJoint");
-					nd->setCoord( coord[0], coord[1], coord[2]);
-					femodel->set( nd);
-					//femodel->get<T>( id)->addNodeDef( idaxe);
-				}
+				//std::vector<IdVendor> addvendorid;
+				//vb[0]->convertIdVendor( addvendorid);
+				//Id idframe;
+				//if (IdGenerator<Frame>::searchId(idframe, kwsource, addvendorid[0])) {
+				//	Eigen::Quaternion<double> quat=femodel->getFrameOrientation( idframe);
+				//	Eigen::Matrix3d orient =  quat.toRotationMatrix();
+				//	Coord org=femodel->getFrameOrigin( idframe);
+				//	std::vector<double> coord;
+				//	coord.push_back(org[0]+orient(0,0));
+				//	coord.push_back(org[1]+orient(0,1));
+				//	coord.push_back(org[2]+orient(0,2));					
+				//	//Id idaxe=Node::getIdfromIdFormat( detail::IdFormat("NodeCreateforJoint",femodel->getNodes().getMaxId()+1));
+				//	Node* nd=new Node( "NodeCreateforJoint");
+				//	nd->setCoord( coord[0], coord[1], coord[2]);
+				//	femodel->set( nd);
+				//	//femodel->get<T>( id)->addNodeDef( idaxe);
+				//}
 			}
 
 			template<typename T>
