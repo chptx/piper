@@ -740,25 +740,25 @@ namespace piper {
 			return *m_frames.getEntity(id);
 		}
 
-		Frame& FEModel::getFrame(const Id& id) {
-			return *m_frames.getEntity(id);
-		}
+		//Frame& FEModel::getFrame(const Id& id) {
+		//	return *m_frames.getEntity(id);
+		//}
 
 		GroupNode const& FEModel::getGroupNode(const Id& id) const {
 			return *m_gnodes.getEntity(id);
 		}
 
-		GroupNode& FEModel::getGroupNode(const Id& id) {
-			return *m_gnodes.getEntity(id);
-		}
+		//GroupNode& FEModel::getGroupNode(const Id& id) {
+		//	return *m_gnodes.getEntity(id);
+		//}
 
 		GroupElements1D const& FEModel::getGroupElements1D(const Id& id) const {
 			return *m_gelem1d.getEntity(id);
 		}
 
-		GroupElements1D& FEModel::getGroupElements1D(const Id& id) {
-			return *m_gelem1d.getEntity(id);
-		}
+		//GroupElements1D& FEModel::getGroupElements1D(const Id& id) {
+		//	return *m_gelem1d.getEntity(id);
+		//}
 
 		GroupElements2D const& FEModel::getGroupElements2D(const Id& id) const {
 			return *m_gelem2d.getEntity(id);
@@ -772,17 +772,17 @@ namespace piper {
 			return *m_gelem3d.getEntity(id);
 		}
 
-		GroupElements3D& FEModel::getGroupElements3D(const Id& id) {
-			return *m_gelem3d.getEntity(id);
-		}
+		//GroupElements3D& FEModel::getGroupElements3D(const Id& id) {
+		//	return *m_gelem3d.getEntity(id);
+		//}
 
 		GroupGroups const& FEModel::getGroupGroups(const Id& id) const {
 			return *m_ggroup.getEntity(id);
 		}
 
-		GroupGroups& FEModel::getGroupGroups(const Id& id) {
-			return *m_ggroup.getEntity(id);
-		}
+		//GroupGroups& FEModel::getGroupGroups(const Id& id) {
+		//	return *m_ggroup.getEntity(id);
+		//}
 
 		void FEModel::setParametersValue(const Id& id, std::string const& name, std::vector<double>const& value) {
 			m_parameters.setValue(id, name, value);
