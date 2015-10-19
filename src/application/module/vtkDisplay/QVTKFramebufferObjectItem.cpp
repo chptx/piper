@@ -7,12 +7,15 @@
 
 #include <QQuickFramebufferObject>
 #include <QOpenGLFramebufferObject>
+#include <QVTKInteractor.h>
+#include <QVTKInteractorAdapter.h>
 
 #include <vtkGenericOpenGLRenderWindow.h>
 #include <vtkObjectFactory.h>
 
 #include <vtkRendererCollection.h>
 #include <vtkCamera.h>
+#include <vtkInteractorStyleTrackballCamera.h>
 
 class QVTKFramebufferObjectRenderer;
 
@@ -173,12 +176,33 @@ void vtkInternalOpenGLRenderWindow::SetFramebufferObject(QOpenGLFramebufferObjec
 
 QVTKFrameBufferObjectItem::QVTKFrameBufferObjectItem()
 {
-   m_win = vtkInternalOpenGLRenderWindow::New();
+    setAcceptedMouseButtons(Qt::AllButtons);
+    m_win = vtkInternalOpenGLRenderWindow::New();
+
+    {
+        // create a default interactor
+        QVTKInteractor* iren = QVTKInteractor::New();
+        m_win->SetInteractor(iren);
+        iren->Initialize();
+
+        // now set the default style
+        vtkInteractorStyle* s = vtkInteractorStyleTrackballCamera::New();
+        iren->SetInteractorStyle(s);
+
+        iren->Delete();
+        s->Delete();
+    }
+
+    // tell the interactor the size of this window
+    m_win->GetInteractor()->SetSize(this->width(), this->height());
+
+    m_irenAdapter = new QVTKInteractorAdapter(this);
 }
 
 QVTKFrameBufferObjectItem::~QVTKFrameBufferObjectItem()
 {
    m_win->Delete();
+   delete m_irenAdapter;
 }
 
 QQuickFramebufferObject::Renderer *QVTKFrameBufferObjectItem::createRenderer() const
@@ -194,4 +218,47 @@ vtkGenericOpenGLRenderWindow *QVTKFrameBufferObjectItem::GetRenderWindow() const
 void QVTKFrameBufferObjectItem::init()
 {
    qDebug("QVTKFrameBufferObjectItem::init");
+}
+
+void QVTKFrameBufferObjectItem::mouseMoveEvent(QMouseEvent * event)
+{
+    m_win->GetInteractor()->SetSize(this->width(), this->height());
+    m_irenAdapter->ProcessEvent(event, this->m_win->GetInteractor());
+}
+
+void QVTKFrameBufferObjectItem::mousePressEvent(QMouseEvent * event)
+{
+    m_win->GetInteractor()->SetSize(this->width(), this->height());
+    m_irenAdapter->ProcessEvent(event, this->m_win->GetInteractor());
+}
+
+void QVTKFrameBufferObjectItem::mouseReleaseEvent(QMouseEvent * event)
+{
+    m_win->GetInteractor()->SetSize(this->width(), this->height());
+    m_irenAdapter->ProcessEvent(event, this->m_win->GetInteractor());
+}
+
+void QVTKFrameBufferObjectItem::wheelEvent(QWheelEvent *event)
+{
+    m_irenAdapter->ProcessEvent(event, this->m_win->GetInteractor());
+}
+
+
+void QVTKFrameBufferObjectItem::keyPressEvent(QKeyEvent* event)
+{
+    m_irenAdapter->ProcessEvent(event, this->m_win->GetInteractor());
+}
+
+void QVTKFrameBufferObjectItem::keyReleaseEvent(QKeyEvent* event)
+{
+    m_irenAdapter->ProcessEvent(event, this->m_win->GetInteractor());
+}
+void QVTKFrameBufferObjectItem::focusInEvent(QFocusEvent * event)
+{
+    m_irenAdapter->ProcessEvent(event, this->m_win->GetInteractor());
+}
+
+void QVTKFrameBufferObjectItem::focusOutEvent(QFocusEvent * event)
+{
+    m_irenAdapter->ProcessEvent(event, this->m_win->GetInteractor());
 }
