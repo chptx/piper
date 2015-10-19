@@ -87,7 +87,6 @@ namespace piper {
 			for (int n=0; n<nbpoints; ++n) {
 				nc=3*n;
 				Node* curnode=new Node(vnid[n]);
-				curnode->m_registration = true;
 				curnode->setCoord( vcoord[nc],vcoord[nc+1],vcoord[nc+2]);
 				femodel->set( curnode);
 			}
@@ -214,21 +213,18 @@ namespace piper {
 				switch(dim){
                     case 1 : {
 					    Element1D* elem=new Element1D(veid.at(n)) ;
-						elem->m_registration = true;
 						elem->setElemDef( elemcur);
 					    femodel->set( elem);
                         break;
 				    }
                     case 2 : {
 					    Element2D* elem=new Element2D(veid.at(n)) ;
-						elem->m_registration = true;
 						elem->setElemDef( elemcur);
 					    femodel->set( elem);
                         break;
 				    }
                     case 3: {
 					    Element3D* elem=new Element3D(veid.at(n)) ;
-						elem->m_registration = true;
 						elem->setElemDef( elemcur);
 					    femodel->set( elem);
                         break;

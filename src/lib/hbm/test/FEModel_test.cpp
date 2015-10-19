@@ -100,7 +100,7 @@ protected:
 		//~FEModel_test() {
 		//	delete p;
 		//}
-
+		femodel.clear();
 		p = new parser::ParserModelFile( rulefile, modeldescrfile);
 		femodel.parse( p, modelfile, true);
 		// expected values
@@ -128,10 +128,10 @@ protected:
 	void checkNode() {
 		EXPECT_EQ(nbnode, femodel.getNbNode());
 		EXPECT_EQ(0, femodel.getNodes().listId()[0]);
-		EXPECT_TRUE( Node::checkMapSize());
-		EXPECT_EQ(femodel.getNbNode(), Node::getMapSize());
-		Id id;
-		EXPECT_TRUE(Node::searchId( id, kwnode,nodeid));
+		//EXPECT_TRUE( Node::checkMapSize());
+		//EXPECT_EQ(femodel.getNbNode(), Node::getMapSize());
+		Id idcheck;
+		EXPECT_TRUE(femodel.getCorrespondingId<Node>(idcheck, kwnode, nodeid));
 		EXPECT_GE(1e-5,std::abs(femodel.get<Node>(  kwnode,nodeid)->getCoordX() - coordx));
 		EXPECT_GE(1e-5,std::abs(femodel.get<Node>(  kwnode,nodeid)->getCoordY() - coordy));
 		EXPECT_GE(1e-5,std::abs(femodel.get<Node>(  kwnode,nodeid)->getCoordZ() - coordz));
@@ -141,12 +141,13 @@ protected:
 		//e1d
 		EXPECT_EQ(nbe1d, femodel.getNbElement1D());
 		EXPECT_EQ(0, femodel.getElements1D().listId()[0]);
-		EXPECT_TRUE( Element1D::checkMapSize());
-		EXPECT_EQ(femodel.getNbElement1D(), Element1D::getMapSize());
+		//EXPECT_TRUE( Element1D::checkMapSize());
+		//EXPECT_EQ(femodel.getNbElement1D(), Element1D::getMapSize());
 		for(size_t n=0; n<kwe1d.size(); n++) {
 			Id id;
-			EXPECT_TRUE(Element1D::searchId( id, kwe1d[n],e1did[n]));
-			VId elem=femodel.get<Element1D>( kwe1d[n],e1did[n])->get();
+			EXPECT_TRUE(femodel.getCorrespondingId<Element1D>(id, kwe1d[n], e1did[n]));
+			//EXPECT_TRUE(Element1D::searchId(id, kwe1d[n], e1did[n]));
+			VId elem=femodel.get<Element1D>( id)->get();
 			EXPECT_TRUE(elem1d[n].size() == elem.size());
 			VId elemcheck;
 			for(size_t nn=0; nn<elem1d[n].size(); nn++) {
@@ -157,14 +158,14 @@ protected:
 		//e2d
 		EXPECT_EQ(nbe2d, femodel.getNbElement2D());
 		EXPECT_EQ(0, femodel.getElements2D().listId()[0]);
-		EXPECT_TRUE( Element2D::checkMapSize());
-		EXPECT_EQ(femodel.getNbElement2D(), Element2D::getMapSize());
+		//EXPECT_TRUE( Element2D::checkMapSize());
+		//EXPECT_EQ(femodel.getNbElement2D(), Element2D::getMapSize());
 		// to complete
 		//e3d
 		EXPECT_EQ(nbe3d, femodel.getNbElement3D());
 		EXPECT_EQ(0, femodel.getElements3D().listId()[0]);
-		EXPECT_TRUE( Element3D::checkMapSize());
-		EXPECT_EQ(femodel.getNbElement3D(), Element3D::getMapSize());
+		//EXPECT_TRUE( Element3D::checkMapSize());
+		//EXPECT_EQ(femodel.getNbElement3D(), Element3D::getMapSize());
 		//to complete
 	}
 
@@ -174,8 +175,8 @@ protected:
 		EXPECT_EQ(nbg2d, femodel.getNbGroupElements2D());
 		EXPECT_EQ(nbg3d, femodel.getNbGroupElements3D());
 		EXPECT_EQ(nbgg, femodel.getNbGroupGroups());
-		EXPECT_TRUE( GroupGroups::checkMapSize());
-		EXPECT_EQ(nbgn+nbg1d+nbg2d+nbg3d+nbgg, GroupGroups::getMapSize());
+		//EXPECT_TRUE( GroupGroups::checkMapSize());
+		//EXPECT_EQ(nbgn+nbg1d+nbg2d+nbg3d+nbgg, GroupGroups::getMapSize());
 		VId vid, vid_gn,vid_ge1d,vid_ge2d,vid_ge3d,vid_gg;
 		vid_gn=femodel.getGroupNodes().listId();
 		vid.insert(vid.end(), vid_gn.begin(), vid_gn.end());
@@ -217,10 +218,11 @@ protected:
 	void checkFrame()  {
 		EXPECT_EQ(nbfr, femodel.getNbFrames());
 		EXPECT_EQ(0, femodel.getFrames().listId()[0]);
-		EXPECT_TRUE( Frame::checkMapSize());
-		EXPECT_EQ(femodel.getNbFrames(), Frame::getMapSize());
+		//EXPECT_TRUE( Frame::checkMapSize());
+		//EXPECT_EQ(femodel.getNbFrames(), Frame::getMapSize());
 		Id id;
-		EXPECT_TRUE(Frame::searchId( id, kwframe[0], frameid[0]));
+		EXPECT_TRUE(femodel.getCorrespondingId<Frame>(id, kwframe[0], frameid[0]));
+		//EXPECT_TRUE(Frame::searchId(id, kwframe[0], frameid[0]));
 		Frame* fr=femodel.get<Frame>( kwframe[0], frameid[0]);
 		EXPECT_EQ( femodel.get<Node>( kwnode, 6000011)->getId(), fr->getOriginId());
 		EXPECT_EQ(AxisName::X, fr->getFirstDirection());
@@ -231,8 +233,8 @@ protected:
 
 	void checkParameter() {
 		EXPECT_EQ(0, femodel.getParameters().listId()[0]);
-		EXPECT_TRUE( FEModelParameter::checkMapSize());
-		EXPECT_EQ(femodel.getNbParameters(), FEModelParameter::getMapSize());
+		//EXPECT_TRUE( FEModelParameter::checkMapSize());
+		//EXPECT_EQ(femodel.getNbParameters(), FEModelParameter::getMapSize());
 		if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) || 
 			(strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0)) {
 				EXPECT_EQ(0, femodel.getParameters().listId()[0]);

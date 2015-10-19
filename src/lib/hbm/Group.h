@@ -26,11 +26,8 @@ namespace piper {
 		class Group: public MeshComponentIdName<SId, Tid> {
 		public:
 			Group(): MeshComponentIdName<SId, Tid>() {}
-			explicit Group(tinyxml2::XMLElement* element): MeshComponentIdName<SId, Tid>( true) {parseXml( element);}
-			explicit Group( const std::string& key, bool registration=true): MeshComponentIdName<SId, Tid>( key,registration) {};
-			explicit Group( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true): MeshComponentIdName<SId, Tid>( key, id, idstr, registration) {};
-			explicit Group( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true): MeshComponentIdName<SId, Tid>( key, id, idstr,registration) {};
-
+			explicit Group(tinyxml2::XMLElement* element): MeshComponentIdName<SId, Tid>( ) {parseXml( element);}
+			~Group(){};
 			// ------------- Utilities -------------
 			void addInGroup( const Id& id) {
 				m_def.insert( id);
@@ -91,9 +88,7 @@ namespace piper {
 		public:
 			GroupNode();
 			explicit GroupNode(tinyxml2::XMLElement* element);
-			explicit GroupNode( const std::string& key, bool registration=true);;
-			explicit GroupNode( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
-			explicit GroupNode( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true);
+			~GroupNode(){};
 
 		protected:
 			explicit GroupNode(const Id& nid);
@@ -103,9 +98,7 @@ namespace piper {
 		public:
 			GroupElements1D();
 			explicit GroupElements1D(tinyxml2::XMLElement* element);
-			explicit GroupElements1D( const std::string& key, bool registration=true);
-			explicit GroupElements1D( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
-			explicit GroupElements1D( const std::string& key, const std::string& idstr, const Id& id=-1,bool registration=true);
+			~GroupElements1D(){};
 
 		protected:
 			explicit GroupElements1D(const Id& nid);
@@ -116,9 +109,7 @@ namespace piper {
 		public:
 			GroupElements2D();
 			explicit GroupElements2D(tinyxml2::XMLElement* element);
-			explicit GroupElements2D( const std::string& key, bool registration=true);
-			explicit GroupElements2D( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
-			explicit GroupElements2D( const std::string& key, const std::string& idstr, const Id& id=-1,bool registration=true);
+			~GroupElements2D(){};
 
 		protected:
 			explicit GroupElements2D(const Id& nid);		};
@@ -129,9 +120,7 @@ namespace piper {
 		public:
 			GroupElements3D();
 			explicit GroupElements3D(tinyxml2::XMLElement* element);
-			explicit GroupElements3D( const std::string& key, bool registration=true);
-			explicit GroupElements3D( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
-			explicit GroupElements3D( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true);
+			~GroupElements3D(){};
 
 		protected:
 			explicit GroupElements3D(const Id& nid);
@@ -142,9 +131,7 @@ namespace piper {
 		public:
 			GroupGroups();
 			explicit GroupGroups(tinyxml2::XMLElement* element);
-			explicit GroupGroups( const std::string& key, bool registration=true);
-			explicit GroupGroups( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
-			explicit GroupGroups( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true);
+			~GroupGroups(){};
 
 			void addInGroup( const Id& id) {
 				m_def.insert( id);

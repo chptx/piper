@@ -17,6 +17,8 @@
 #include "types.h"
 #include "IdGenerator.h"
 
+#include <map>
+
 namespace piper { 
 	namespace hbm {
 
@@ -53,17 +55,11 @@ namespace piper {
 		protected:
 			Id m_id;
 			Tdef m_def;
-			bool m_registration;
 
 			// ------------- constructor --------------
-			explicit MeshComponent( bool registration=false);
+			MeshComponent( );
 			explicit MeshComponent(const Id id);
-			/// construct a mesh component associated with Key (can be a module, a FE keyword...)
-			MeshComponent( const std::string& key, bool registration=true);
-			/// construct a mesh component associated with Key (can be a module, a FE keyword...) and a integer Id
-			MeshComponent( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
-			/// construct a mesh component associated with Key (can be a module, a FE keyword...) and a string name
-			MeshComponent( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true);
+
 		};
 
 

@@ -20,8 +20,8 @@ namespace piper {
 
 		public:
 			// ------------- constructor --------------
-			MeshComponentContainer(): m_registration(true) {};
-			MeshComponentContainer( const std::string& type): m_type(type), m_registration(true) {};
+			MeshComponentContainer() {};
+			MeshComponentContainer( const std::string& type): m_type(type) {};
 			// ------------- copy-constructor --------------
 			MeshComponentContainer( const MeshComponentContainer& other );
 			// ------------- Assignment operator --------------
@@ -70,8 +70,6 @@ namespace piper {
 		protected:
 			Map_container container;
 			const std::string m_type;
-			bool m_registration;
-
 
 			void update();
 

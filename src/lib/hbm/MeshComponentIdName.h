@@ -20,14 +20,8 @@ namespace piper {
 		protected:
 			std::string m_name;
 			// ------------- constructor --------------
-			explicit MeshComponentIdName( bool registration=false): MeshComponent< Tdef, Tid>( registration), m_name("Undefined") {};
+			explicit MeshComponentIdName( ): MeshComponent< Tdef, Tid>( ), m_name("Undefined") {};
 			explicit MeshComponentIdName(const Id id): MeshComponent< Tdef, Tid>( id), m_name("Undefined") {};
-			/// construct a mesh component associated with Key (can be a module, a FE keyword...)
-			MeshComponentIdName( const std::string& key, bool registration=true): MeshComponent< Tdef, Tid>( key, registration), m_name("Undefined") {};
-			/// construct a mesh component associated with Key (can be a module, a FE keyword...) and a integer Id
-			MeshComponentIdName( const std::string& key, const unsigned int& id, const std::string& idstr="none", bool registration=true): MeshComponent< Tdef, Tid>( key, id, idstr, registration), m_name("Undefined") {};
-			/// construct a mesh component associated with Key (can be a module, a FE keyword...) and a string name
-			MeshComponentIdName( const std::string& key, const std::string& idstr, const int& id=-1, bool registration=true): MeshComponent< Tdef, Tid>( key, id, idstr, registration), m_name("Undefined") {};
 		};
 
 	}

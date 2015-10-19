@@ -157,7 +157,8 @@ TEST(HumanBodyModel_test, new_write_read)
 
 	EXPECT_EQ(nbNode, hbm2.fem().getNbNode());
 	Id id;
-	EXPECT_TRUE(Node::searchId( id, "*NODE",7020563));
+	EXPECT_TRUE(hbm2.fem().getCorrespondingId<Node>(id, "*NODE", 7020563));
+	//EXPECT_TRUE(Node::searchId(id, "*NODE", 7020563));
 	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( "*NODE",7020563)->getCoordX() - coordX));
 	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( "*NODE",7020563)->getCoordY() - coordY));
 	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( "*NODE",7020563)->getCoordZ() - coordZ));
@@ -240,7 +241,8 @@ TEST(HumanBodyModel_test, updated_model)
 
 	EXPECT_EQ(nbNode, hbm2.fem().getNbNode());
 	Id id;
-	EXPECT_TRUE(Node::searchId( id, "*NODE",7020563));
+	EXPECT_TRUE(hbm2.fem().getCorrespondingId<Node>(id, "*NODE", 7020563));
+	//EXPECT_TRUE(Node::searchId(id, "*NODE", 7020563));
 	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( "*NODE",7020563)->getCoordX() - coordX));
 	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( "*NODE",7020563)->getCoordY() - coordY));
 	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( "*NODE",7020563)->getCoordZ() - coordZ));

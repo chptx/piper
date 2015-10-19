@@ -30,6 +30,7 @@ public:
 
     HumanBodyModel();
     HumanBodyModel(std::string const& file);
+	~HumanBodyModel() { clear(); };
 
     /// clear the model, metadata and fem
     void clear();

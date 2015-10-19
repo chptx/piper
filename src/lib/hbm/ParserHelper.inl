@@ -169,8 +169,8 @@ namespace piper {
 					std::vector<detail::IdVendor> idv;
 					(*itv)->convertIdVendor( idv);
 					if (!femodel->idExist<T>( kw, idv[0].m_id(), idv[0].m_idstr())) {	
-						curobj=new T( kw, idv[0].m_id(), idv[0].m_idstr());
-						femodel->set( curobj);
+						curobj=new T();
+						femodel->registerComponent<T>(curobj, kw, idv[0].m_id(), idv[0].m_idstr());
 					}
 					vidpiper.push_back( femodel->get<T>( kw, idv[0].m_id(), idv[0].m_idstr())->getId());
 				}
@@ -260,13 +260,15 @@ namespace piper {
 				std::vector<Id> elemdef; //nid piper for eleme def
 				for (std::vector<Id>::const_iterator iti=elemVendor.begin(); iti!=elemVendor.end(); ++iti) {
 					Id idpiperadd;
-					if(IdGenerator<Node>::searchId(idpiperadd, kwsource, *iti))
+					if (femodel->getCorrespondingId<Node>(idpiperadd, kwsource, *iti))
 						elemdef.push_back( idpiperadd);
 					else {
 						// register new node id
-						Id curid= *iti;
-						Node* nd=new Node( *kwsource.begin(), *iti);
-						femodel->set<Node>( nd);
+						Node* nd = new Node();
+						femodel->registerComponent(nd, *kwsource.begin(), *iti);
+						//Id curid= *iti;
+						//Node* nd=new Node( *kwsource.begin(), *iti);
+						//femodel->set<Node>( nd);
 						elemdef.push_back( nd->getId());
 					}
 				}
@@ -283,30 +285,38 @@ namespace piper {
 				std::string type =  vb[1]->get<std::string>( 0);
 				// get idf for origin
 				if (type == "nodeid") {
-					Id idVendor = vb[0]->get<Id>( 0);  //get node id  that  defines origin
+					Id idVendor = vb[0]->get<Id>(0);  //get node id  that  defines origin
 					Id idpiperadd;
-					if(IdGenerator<Node>::searchId(idpiperadd, kwsource, idVendor))
-						femodel->get<T>( id)->setOrigin( idpiperadd);
+					if (femodel->getCorrespondingId<Node>(idpiperadd, kwsource, idVendor))
+						femodel->get<T>(id)->setOrigin(idpiperadd);
 				}
 				else if (type == "coord") {
 					std::vector<double> coord = vb[0]->get<double>( );  //get coord  that  defines origin
 					//add node for origin
 					std::ostringstream oss;
 					oss << "NodeCreateforOrg_frame_" << id;
-					Node* ndorg=new Node(oss.str() );
-					ndorg->setCoord( coord[0],coord[1],coord[2]);
-					femodel->set( ndorg);
+					Node* ndorg = new Node();
+					ndorg->setCoord(coord[0], coord[1], coord[2]);
+					femodel->registerComponent(ndorg, oss.str());
+					//Node* ndorg=new Node(oss.str() );
+					//ndorg->setCoord( coord[0],coord[1],coord[2]);
+					//femodel->set( ndorg);
 					femodel->get<T>( id)->setOrigin( ndorg->getId());
 				}
 				else if (type == "vector") {
 					//add node for origin
+					std::ostringstream oss;
+					oss << "NodeCreateforFrame_" << id;
 					std::vector<double> coord;
 					coord.push_back(0.0);
 					coord.push_back(0.0);
 					coord.push_back(0.0);
-					Node* ndorg=new Node("NodeCreateforFrame");
-					ndorg->setCoord( coord[0],coord[1],coord[2]);
-					femodel->set( ndorg);
+					Node* ndorg = new Node();
+					ndorg->setCoord(coord[0], coord[1], coord[2]);
+					femodel->registerComponent(ndorg, oss.str());
+					//Node* ndorg=new Node("NodeCreateforFrame");
+					//ndorg->setCoord( coord[0],coord[1],coord[2]);
+					//femodel->set( ndorg);
 					femodel->get<T>( id)->setOrigin( ndorg->getId());
 				}
 			}
@@ -318,7 +328,7 @@ namespace piper {
 				if (type == "nodeid") {
 					Id idVendor = vb[0]->get<Id>( 0);  //get node id  that  defines origin
 					Id idpiperadd;
-					if(IdGenerator<Node>::searchId(idpiperadd, kwsource, idVendor))
+					if (femodel->getCorrespondingId<Node>(idpiperadd, kwsource, idVendor))
 						femodel->get<T>( id)->setFirstDirection( idpiperadd);
 				}
 				else if (type == "coord") {
@@ -326,9 +336,12 @@ namespace piper {
 					//add node for FirstAxis
 					std::ostringstream oss;
 					oss << "NodeCreateforFirstA_frame_" << id;
-					Node* ndfa=new Node(oss.str());
-					ndfa->setCoord( coord[0],coord[1],coord[2]);
-					femodel->set( ndfa);
+					Node* ndfa = new Node();
+					ndfa->setCoord(coord[0], coord[1], coord[2]);
+					femodel->registerComponent(ndfa, oss.str());
+					//Node* ndfa=new Node(oss.str());
+					//ndfa->setCoord( coord[0],coord[1],coord[2]);
+					//femodel->set( ndfa);
 					femodel->get<T>( id)->setFirstDirection( ndfa->getId());
 				}
 				else if (type == "vector") {
@@ -345,13 +358,18 @@ namespace piper {
 					Id idfa=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
 
 					//add node for FirstAxis
+					std::ostringstream oss;
+					oss << "NodeCreateforFirstA_frame_" << id;
 					std::vector<double> coord;
 					coord.push_back(orgx+vect[0]);
 					coord.push_back(orgy+vect[1]);
 					coord.push_back(orgz+vect[2]);
-					Node* ndfa=new Node("NodeCreateforFrame");
-					ndfa->setCoord( coord[0],coord[1],coord[2]);
-					femodel->set( ndfa);
+					Node* ndfa = new Node();
+					ndfa->setCoord(coord[0], coord[1], coord[2]);
+					femodel->registerComponent(ndfa, oss.str());
+					//Node* ndfa = new Node("NodeCreateforFrame");
+					//ndfa->setCoord( coord[0],coord[1],coord[2]);
+					//femodel->set( ndfa);
 					femodel->get<T>( id)->setFirstDirection( ndfa->getId());
 				}
 			}
@@ -362,7 +380,7 @@ namespace piper {
 				if (type == "nodeid") {
 					Id idVendor = vb[0]->get<Id>( 0);  //get node id  that  defines plane
 					Id idpiperadd;
-					if(IdGenerator<Node>::searchId(idpiperadd, kwsource, idVendor))
+					if (femodel->getCorrespondingId<Node>(idpiperadd, kwsource, idVendor))
 						femodel->get<T>( id)->setSecondDirection( idpiperadd);
 				}
 				else if (type == "coord") {
@@ -371,9 +389,13 @@ namespace piper {
 					//add node for plane
 					std::ostringstream oss;
 					oss << "NodeCreateforSecondA_frame_" << id;
-					Node* ndpl=new Node(oss.str());
-					ndpl->setCoord( coord[0],coord[1],coord[2]);
-					femodel->set( ndpl);
+					Node* ndpl = new Node();
+					ndpl->setCoord(coord[0], coord[1], coord[2]);
+					femodel->registerComponent(ndpl, oss.str());
+
+					//Node* ndpl=new Node(oss.str());
+					//ndpl->setCoord( coord[0],coord[1],coord[2]);
+					//femodel->set( ndpl);
 					femodel->get<T>( id)->setSecondDirection( ndpl->getId());
 				}
 				else if (type == "vector") {
@@ -390,13 +412,18 @@ namespace piper {
 					Id idpl=Node::getIdfromIdFormat( IdFormat("NodeCreateforFrame",femodel->getNodes().getMaxId()+1));
 
 					//add node for plane
+					std::ostringstream oss;
+					oss << "NodeCreateforSecondA_frame_" << id;
 					std::vector<double> coord;
 					coord.push_back(orgx+vect[0]);
 					coord.push_back(orgy+vect[1]);
 					coord.push_back(orgz+vect[2]);
-					Node* ndpl=new Node("NodeCreateforFrame");
-					ndpl->setCoord( coord[0],coord[1],coord[2]);
-					femodel->set( ndpl);
+					Node* ndpl = new Node();
+					ndpl->setCoord(coord[0], coord[1], coord[2]);
+					femodel->registerComponent(ndpl, oss.str());
+					//Node* ndpl = new Node("NodeCreateforFrame");
+					//ndpl->setCoord( coord[0],coord[1],coord[2]);
+					//femodel->set( ndpl);
 					femodel->get<T>( id)->setFirstDirection( ndpl->getId());
 				}
 			}
@@ -437,7 +464,7 @@ namespace piper {
 				vb[0]->convertIdVendor( addvendorid);
 				for (std::vector<detail::IdVendor>::const_iterator iti=addvendorid.begin(); iti!=addvendorid.end(); ++iti) {
 					Id idpiperadd;
-					if(IdGenerator<Tadd>::searchId(idpiperadd, kwsource, iti->m_id(), iti->m_idstr()))
+					if (femodel->getCorrespondingId<Tadd>(idpiperadd, kwsource, iti->m_id(), iti->m_idstr()))
 						femodel->get<T>( id)->addInGroup( idpiperadd);
 				}
 			}
@@ -468,7 +495,7 @@ namespace piper {
 				std::string paramname =  vb[1]->get<std::string>( 0);
 				std::vector<double> value =  vb[0]->get<double>( );
 				//femodel->get<T>( id)->setValue( paramname, value);
-				femodel->getParameters().setValue( id, paramname, value);
+				femodel->setParametersValue(id, paramname, value);
 			}
 
 			template<typename T>

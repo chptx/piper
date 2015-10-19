@@ -12,14 +12,6 @@ namespace piper {
 
 		Element3D::Element3D(): Element<Element3D>( ) {};
 
-		Element3D::Element3D( const std::string& key, bool registration): Element<Element3D>( key,registration) {};
-
-		Element3D::Element3D( const std::string& key, const Id& id, const std::string& idstr, bool registration): 
-			Element<Element3D>( key, id, idstr, registration) {};
-
-		Element3D::Element3D( const std::string& key, const std::string& idstr, const Id& id, bool registration):
-			Element<Element3D>( key, id, idstr,registration) {};
-
 		Element3D::Element3D(const Id& nid): Element<Element3D>( nid) {};
 
 
@@ -174,14 +166,6 @@ namespace piper {
 
 		Element2D::Element2D(): Element<Element2D>( ) {};
 
-		Element2D::Element2D( const std::string& key, bool registration): Element<Element2D>( key,registration) {};
-
-		Element2D::Element2D( const std::string& key, const Id& id, const std::string& idstr, bool registration): 
-			Element<Element2D>( key, id, idstr, registration) {};
-
-		Element2D::Element2D( const std::string& key, const std::string& idstr, const Id& id, bool registration):
-			Element<Element2D>( key, id, idstr,registration) {};
-
 		Element2D::Element2D(const Id& nid): Element<Element2D>( nid) {};
 
 
@@ -261,14 +245,6 @@ namespace piper {
 
 
 		Element1D::Element1D(): Element<Element1D>( ) {};
-
-		Element1D::Element1D( const std::string& key, bool registration): Element<Element1D>( key,registration) {};
-
-		Element1D::Element1D( const std::string& key, const Id& id, const std::string& idstr, bool registration): 
-			Element<Element1D>( key, id, idstr, registration) {};
-
-		Element1D::Element1D( const std::string& key, const std::string& idstr, const Id& id, bool registration):
-			Element<Element1D>( key, id, idstr,registration) {};
 
 		Element1D::Element1D(const Id& nid): Element<Element1D>( nid) {};
 

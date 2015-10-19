@@ -29,7 +29,7 @@ namespace piper {
 		public:
 
 
-			Element(const ElementType& type, const Id& eid, const ElemDef& elemdef);
+			//Element(const ElementType& type, const Id& eid, const ElemDef& elemdef);
 			// ------------- interface --------------
 			virtual void convId( std::map<Id,Id>& map_id);
 
@@ -46,13 +46,8 @@ namespace piper {
 			virtual void setElemDef( const ElemDef& elemdef);
 
 			Element(): MeshComponent< ElemDef, T>( ) {};
-			explicit Element(const Id& nid): MeshComponent< ElemDef, T>( nid) {};
-			explicit Element( const std::string& key, bool registration=true): MeshComponent< ElemDef, T>( key,registration), m_type(ElementType::ELT_UNDEFINED) {};
-			explicit Element( const std::string& key, const unsigned int& id, const std::string& idstr="none", bool registration=true): MeshComponent< ElemDef, T>( key, id, idstr, registration), m_type(ElementType::ELT_UNDEFINED) {};
-			explicit Element( const std::string& key, const std::string& idstr, const int& id=-1, bool registration=true): MeshComponent< ElemDef, T>( key, id, idstr, registration), m_type(ElementType::ELT_UNDEFINED) {};
-			//Element( const std::string& key, const unsigned int& id, const std::string& idstr, bool registration=true): MeshComponent< ElemDef, T>( key, id, idstr,registration), m_type(ElementType::ELT_UNDEFINED) {};
-			//Element( const std::string& key, const IdVendor& idv, bool registration=true): MeshComponent< ElemDef, T>( key, idv,registration), m_type(ElementType::ELT_UNDEFINED) {};
-
+			explicit Element(const Id& nid) : MeshComponent< ElemDef, T>(nid) {};
+		
 		private:
 			struct Order {
 				Order(): hasOrder(false) {}
@@ -77,9 +72,7 @@ namespace piper {
 			friend class ModelReader;
 		public:
 			Element3D();
-			explicit Element3D( const std::string& key, bool registration=true);
-			explicit Element3D( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
-			explicit Element3D( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true);
+			~Element3D() {};
 
 			static std::vector<ElemDef> extractElement2DfromElement3Ddefinition( std::vector<ElemDef>& elem3d);
 
@@ -94,10 +87,7 @@ namespace piper {
 			friend class ModelReader;
 		public:
 			Element2D();
-			explicit Element2D( const std::string& key, bool registration=true);
-			explicit Element2D( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
-			explicit Element2D( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true);
-
+			~Element2D() {};
 
 			static bool checkFreeEdge( std::vector<ElemDef>& elem2d);
 			void setElemDef( const ElemDef& elemdef);
@@ -114,9 +104,7 @@ namespace piper {
 			friend class ModelReader;
 		public:
 			Element1D();
-			explicit Element1D( const std::string& key, bool registration=true);
-			explicit Element1D( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
-			explicit Element1D( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true);
+			~Element1D() {};
 
 			void setElemDef( const ElemDef& elemdef);
 			void set( const ElemDef& elemdef) {setElemDef( elemdef);};

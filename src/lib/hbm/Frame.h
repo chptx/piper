@@ -20,6 +20,7 @@
 
 #include "MeshComponentIdName.h"
 #include "Node.h"
+#include "tinyxml\tinyxml2.h"
 
 namespace piper {
 	namespace hbm {
@@ -51,9 +52,9 @@ namespace piper {
 			*/
 			explicit Frame(tinyxml2::XMLElement* element);
 			Frame();
-			explicit Frame( const std::string& key, bool registration=true);
-			explicit Frame( const std::string& key, const Id& id, const std::string& idstr="none", bool registration=true);
-			explicit Frame( const std::string& key, const std::string& idstr, const Id& id=-1, bool registration=true);
+
+			~Frame() {};
+
 			/*!
 			*  \brief set origin of the frame
 			*
