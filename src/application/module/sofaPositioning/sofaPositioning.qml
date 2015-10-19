@@ -309,32 +309,6 @@ Item {
                         }
                     }
                 }
-//                CollapsibleGroupBox {
-//                    Layout.fillWidth: true
-//                    title: "Update Model"
-//                    RowLayout {
-//                        CheckBox {
-//                            text: "Compute all nodes"
-//                            checked: true
-//                            onClicked: {
-//                                sofaScene.setDataValue("@/piper/dofAffine/dof/allNodes.activated", checked); // TODO get the path from scene.nodes["dof"]
-//                                if (!sofaScene.playing)
-//                                    sofaScene.step(); // needed to update nodes positions
-//                                updateModelButton.enabled = checked;
-//                            }
-//                        }
-//                        Button {
-//                            id: updateModelButton
-//                            text: "Update Model"
-//                            enabled: true
-//                            onClicked: {
-//                                sofaScene.sendGUIEvent("","exportFullModel","");
-//                                sofaScene.sendGUIEvent("","exportEntities","");
-//                                context.logDone("Model updated");
-//                            }
-//                        }
-//                    }
-//                }
             }
         }
     }
