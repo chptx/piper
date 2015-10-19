@@ -30,6 +30,7 @@ CollapsibleGroupBox {
         widget+='GroupBox {\n';
         widget+='    id : fc' + controllerName + '\n';
         widget+='    title :"' + controllerName + '"\n';
+        widget+='    Layout.fillWidth: true\n';
         widget+='RowLayout {\n';
         var k = 0; // index of the target value
 //        console.log("mask: "+mask);
