@@ -35,6 +35,23 @@ protected:
         EXPECT_TRUE(target.value().isApprox(p));
     }
 
+    void checkJointTarget()
+    {
+        EXPECT_EQ(1, targetList.joint.size());
+        JointTarget const& target = targetList.joint.front();
+        EXPECT_EQ("Left_hip", target.name());
+        EXPECT_EQ("Left_hip_joint", target.joint);
+        EXPECT_TRUE(target.value().find(0)==target.value().end());
+        EXPECT_TRUE(target.value().find(1)==target.value().end());
+        EXPECT_TRUE(target.value().find(2)==target.value().end());
+        ASSERT_TRUE(target.value().find(3)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0., target.value().at(3));
+        ASSERT_TRUE(target.value().find(4)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0.78, target.value().at(4));
+        ASSERT_TRUE(target.value().find(5)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0., target.value().at(5));
+    }
+
     TargetList targetList;
 };
 
@@ -57,4 +74,5 @@ TEST_F(target_test, write) {
     targetList.read(tmp.string());
     checkAnthropometricLengthTarget();
     checkLandmarkTarget();
+    checkJointTarget();
 }

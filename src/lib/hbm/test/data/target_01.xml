@@ -12,4 +12,11 @@
         <value>50 0. 150</value>
         <landmark>Tip_of_the_nose</landmark>
     </target>
+    <target type="Joint">
+        <name>Left_hip</name>
+        <joint>Left_hip_joint</joint>
+        <dofValue dof="rx">0</dofValue>
+        <dofValue dof="ry">0.78</dofValue>
+        <dofValue dof="rz">0</dofValue>
+    </target>
 </targetList>

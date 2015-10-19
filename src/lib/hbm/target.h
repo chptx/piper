@@ -13,6 +13,7 @@
 
 #include <string>
 #include <list>
+#include <map>
 
 #include <tinyxml/tinyxml2.h>
 
@@ -80,6 +81,7 @@ protected:
  */
 class HBM_EXPORT LandmarkTarget : public AbstractTarget {
 public:
+
     std::string landmark;
 
     /// @return a string representation of the target type
@@ -94,6 +96,29 @@ public:
 protected:
     /// the coordinate
     Coord m_value;
+};
+
+/** A class to represent the position of a joint.
+ */
+class HBM_EXPORT JointTarget : public AbstractTarget {
+public:
+
+    typedef std::map<unsigned int, double> ValueType;
+
+    std::string joint;
+
+    /// @return a string representation of the target type
+    static std::string type() {return "Joint";}
+
+    ValueType const& value() const {return m_value;}
+    void setValue(ValueType const& value);
+
+    void parseXml(tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+protected:
+    /// target values for each degrees of freedom of the joint.
+    ValueType m_value;
 };
 
 
@@ -116,6 +141,9 @@ public:
     std::list<AnthropometricLengthTarget> anthropometricLength;
     /// the list of landmark targets
     std::list<LandmarkTarget> landmark;
+    /// the list of joint targets
+    std::list<JointTarget> joint;
+
 
     void read(std::string const& filename);
     void write(std::string const& filename) const;

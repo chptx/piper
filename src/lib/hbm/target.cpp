@@ -8,6 +8,9 @@
 namespace piper {
 namespace hbm {
 
+static std::map<std::string, unsigned int> frameDofToIndex = {{"x",0},{"y",1},{"z",2},{"rx",3},{"ry",4},{"rz",5}};
+static std::map<unsigned int, std::string> indexToframeDof = {{0,"x"},{1,"y"},{2,"z"},{3,"rx"},{4,"ry"},{5,"rz"}};
+
 /*
  * AbstractTarget
  */
@@ -99,19 +102,66 @@ void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
 }
 
 /*
+ * Joint
+ */
+
+void JointTarget::setValue(const ValueType &value)
+{
+    for (auto const& v : value)
+        if (v.first>5)
+            throw std::runtime_error("Invalid JointTarget value, index out of bound [0,5]");
+    m_value = value;
+}
+
+void JointTarget::parseXml(tinyxml2::XMLElement* element)
+{
+    AbstractTarget::parseXml(element);
+
+    joint = element->FirstChildElement("joint")->GetText();
+
+    ValueType value;
+    tinyxml2::XMLElement* elDofValue = element->FirstChildElement("dofValue");
+    while (elDofValue != nullptr) {
+        std::stringstream ss(elDofValue->GetText());
+        ss >> value[frameDofToIndex.at(elDofValue->Attribute("dof"))];
+        elDofValue = elDofValue->NextSiblingElement("dofValue");
+    }
+    setValue(value);
+}
+
+void JointTarget::serializeXml(tinyxml2::XMLElement* element) const
+{
+    AbstractTarget::serializeXml(element);
+
+    tinyxml2::XMLElement* xmlJoint = element->GetDocument()->NewElement("joint");
+    xmlJoint->SetText(joint.c_str());
+    element->InsertEndChild(xmlJoint);
+
+    for (auto const& v : value()) {
+        tinyxml2::XMLElement* xmlDofValue = element->GetDocument()->NewElement("dofValue");
+        xmlDofValue->SetAttribute("dof", indexToframeDof.at(v.first).c_str());
+        std::stringstream ss; ss << v.second;
+        xmlDofValue->SetText(ss.str().c_str());
+        element->InsertEndChild(xmlDofValue);
+    }
+}
+
+/*
  * TargetList
  */
 
 bool TargetList::empty() const
 {
     return  anthropometricLength.empty() &&
-            landmark.empty();
+            landmark.empty() &&
+            joint.empty();
 }
 
 void TargetList::clear()
 {
     anthropometricLength.clear();
     landmark.clear();
+    joint.clear();
 }
 
 AbstractTarget& TargetList::addTarget(std::string type)
@@ -123,6 +173,10 @@ AbstractTarget& TargetList::addTarget(std::string type)
     else if (0==type.compare(LandmarkTarget::type())) {
         landmark.push_back(LandmarkTarget());
         return landmark.back();
+    }
+    else if (0==type.compare(JointTarget::type())) {
+        joint.push_back(JointTarget());
+        return joint.back();
     }
     else
         throw std::runtime_error("TargetList::addTarget: unknown target type: "+type);
@@ -174,6 +228,10 @@ void TargetList::write(std::string const& filename) const
     // landmark
     for (LandmarkTarget const& target : landmark)
         targetSerializeXml(target, xmlTargetList);
+    // joint
+    for (JointTarget const& target : joint)
+        targetSerializeXml(target, xmlTargetList);
+
 
     // write tinyxml document
     xmlDocument.SaveFile(filename.c_str());
