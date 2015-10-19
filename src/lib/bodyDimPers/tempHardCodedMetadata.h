@@ -22,8 +22,8 @@ namespace BodyDimPers {
         std::pair<const std::string, std::vector<unsigned int > >* WAIST ;
         std::pair<const std::string, std::vector<unsigned int > >* PELVIS ;
         std::pair<const std::string, std::vector<unsigned int > >* SHOULDER ;
-        std::pair<const std::string, std::vector<unsigned int > >* RIGHT_LEG ;
-        std::pair<const std::string, std::vector<unsigned int > >* LEFT_LEG ;
+        std::pair<const std::string, std::vector<unsigned int > >* RIGHT_UPPER_LEG ;
+        std::pair<const std::string, std::vector<unsigned int > >* LEFT_UPPER_LEG ;
         std::pair<const std::string, std::vector<unsigned int > >* RIGHT_THIGH;
         std::pair<const std::string, std::vector<unsigned int > >* LEFT_THIGH ;
         std::pair<const std::string, std::vector<unsigned int > >* RIGHT_THIGH_CIRCUMFERENCE;
@@ -32,8 +32,8 @@ namespace BodyDimPers {
         std::pair<const std::string, std::vector<unsigned int > >* LEFT_KNEE ;
         std::pair<const std::string, std::vector<unsigned int > >* RIGHT_KNEE_HEIGHT ;
         std::pair<const std::string, std::vector<unsigned int > >* LEFT_KNEE_HEIGHT ;
-        std::pair<const std::string, std::vector<unsigned int > >* RIGHT_UPPER_LEG ;
-        std::pair<const std::string, std::vector<unsigned int > >* LEFT_UPPER_LEG ;
+        std::pair<const std::string, std::vector<unsigned int > >* RIGHT_UPPER_LEG_CIRCUMFERENCE ;
+        std::pair<const std::string, std::vector<unsigned int > >* LEFT_UPPER_LEG_CIRCUMFERENCE ;
         std::pair<const std::string, std::vector<unsigned int > >* RIGHT_CALF ;
         std::pair<const std::string, std::vector<unsigned int > >* LEFT_CALF ;
         std::pair<const std::string, std::vector<unsigned int > >* RIGHT_ANKLE;

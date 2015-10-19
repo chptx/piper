@@ -162,8 +162,8 @@ namespace BodyDimPers {
                  WAIST = &(* m_entitiesCtrlPtIds.insert(std::make_pair("WAIST",std::vector<unsigned int>())).first);
                  PELVIS = &(* m_entitiesCtrlPtIds.insert(std::make_pair("PELVIS",std::vector<unsigned int>())).first);
                  SHOULDER = &(* m_entitiesCtrlPtIds.insert(std::make_pair("SHOULDER",std::vector<unsigned int>())).first);
-                 RIGHT_LEG = &(* m_entitiesCtrlPtIds.insert(std::make_pair("RIGHT_LEG",std::vector<unsigned int>())).first);
-                 LEFT_LEG = &(* m_entitiesCtrlPtIds.insert(std::make_pair("LEFT_LEG",std::vector<unsigned int>())).first);
+                 RIGHT_UPPER_LEG = &(* m_entitiesCtrlPtIds.insert(std::make_pair("RIGHT_UPPER_LEG",std::vector<unsigned int>())).first);
+                 LEFT_UPPER_LEG = &(* m_entitiesCtrlPtIds.insert(std::make_pair("LEFT_UPPER_LEG",std::vector<unsigned int>())).first);
                  RIGHT_THIGH = &(* m_entitiesCtrlPtIds.insert(std::make_pair("RIGHT_THIGH",std::vector<unsigned int>())).first);
                  LEFT_THIGH = &(* m_entitiesCtrlPtIds.insert(std::make_pair("LEFT_THIGH",std::vector<unsigned int>())).first);
                  RIGHT_THIGH_CIRCUMFERENCE = &(* m_entitiesCtrlPtIds.insert(std::make_pair("RIGHT_THIGH_CIRCUMFERENCE",std::vector<unsigned int>())).first); //verifier l'interet de cette entite si c'est la meme origine
@@ -172,8 +172,8 @@ namespace BodyDimPers {
                  LEFT_KNEE = &(* m_entitiesCtrlPtIds.insert(std::make_pair("LEFT_KNEE",std::vector<unsigned int>())).first);
                  RIGHT_KNEE_HEIGHT = &(* m_entitiesCtrlPtIds.insert(std::make_pair("RIGHT_KNEE_HEIGHT",std::vector<unsigned int>())).first); //TODOThomas D : verifier l'interet de cette entite si c'est la meme origine ??
                  LEFT_KNEE_HEIGHT = &(* m_entitiesCtrlPtIds.insert(std::make_pair("LEFT_KNEE_HEIGHT",std::vector<unsigned int>())).first);
-                 RIGHT_UPPER_LEG = &(* m_entitiesCtrlPtIds.insert(std::make_pair("RIGHT_UPPER_LEG",std::vector<unsigned int>())).first);
-                 LEFT_UPPER_LEG = &(* m_entitiesCtrlPtIds.insert(std::make_pair("LEFT_UPPER_LEG",std::vector<unsigned int>())).first);
+                 RIGHT_UPPER_LEG_CIRCUMFERENCE = &(* m_entitiesCtrlPtIds.insert(std::make_pair("RIGHT_UPPER_LEG_CIRCUMFERENCE",std::vector<unsigned int>())).first);
+                 LEFT_UPPER_LEG_CIRCUMFERENCE = &(* m_entitiesCtrlPtIds.insert(std::make_pair("LEFT_UPPER_LEG_CIRCUMFERENCE",std::vector<unsigned int>())).first);
                  RIGHT_CALF = &(* m_entitiesCtrlPtIds.insert(std::make_pair("RIGHT_CALF",std::vector<unsigned int>())).first);
                  LEFT_CALF = &(* m_entitiesCtrlPtIds.insert(std::make_pair("LEFT_CALF",std::vector<unsigned int>())).first);
                  RIGHT_ANKLE = &(* m_entitiesCtrlPtIds.insert(std::make_pair("RIGHT_ANKLE",std::vector<unsigned int>())).first);
@@ -245,18 +245,18 @@ namespace BodyDimPers {
                 for(unsigned int i=163; i<164 ; ++i ) { (*RIGHT_THIGH).second.push_back(i);} //supra / mid patella qui doit etre modifiee par longueur de tigh
                 for(unsigned int i=164; i<165 ; ++i ) { (*RIGHT_KNEE).second.push_back(i);} 
                 for(unsigned int i=165; i<166 ; ++i ) { (*TRUNK).second.push_back(i);} //legs origin redimensionne par trunk (a reverifier si ce n'est pas un raccourci de fabien et qu'il n'y avait pas une autre maniere de faire que je me serait note qqpart ?) (il faudrait probablement les redimensionner aussi par pelvis)
-                for(unsigned int i=166; i<170 ; ++i ) { (*LEFT_UPPER_LEG).second.push_back(i);}
+                for(unsigned int i=166; i<170 ; ++i ) { (*LEFT_UPPER_LEG_CIRCUMFERENCE).second.push_back(i);}
                 for(unsigned int i=170; i<173 ; ++i ) { (*LEFT_THIGH_CIRCUMFERENCE).second.push_back(i);}
                 for(unsigned int i=173; i<174 ; ++i ) { (*TRUNK).second.push_back(i);}//legs origin redimensionne par trunk (a reverifier si ce n'est pas un raccourci de fabien et qu'il n'y avait pas une autre maniere de faire que je me serait note qqpart ?) (il faudrait probablement les redimensionner aussi par pelvis)
-                for(unsigned int i=174; i<178 ; ++i ) { (*RIGHT_UPPER_LEG).second.push_back(i);}
+                for(unsigned int i=174; i<178 ; ++i ) { (*RIGHT_UPPER_LEG_CIRCUMFERENCE).second.push_back(i);}
                 for(unsigned int i=178; i<181 ; ++i ) { (*RIGHT_THIGH_CIRCUMFERENCE).second.push_back(i);}
                 for(unsigned int i=181; i<182 ; ++i ) { (*RIGHT_CALF).second.push_back(i);}
                 for(unsigned int i=182; i<183 ; ++i ) { (*RIGHT_ANKLE).second.push_back(i);}
                 for(unsigned int i=183; i<184 ; ++i ) { (*RIGHT_KNEE).second.push_back(i);}
-                for(unsigned int i=184; i<185 ; ++i ) { (*RIGHT_UPPER_LEG).second.push_back(i);}
+                for(unsigned int i=184; i<185 ; ++i ) { (*RIGHT_UPPER_LEG_CIRCUMFERENCE).second.push_back(i);}
                 (*RIGHT_THIGH_CIRCUMFERENCE).second.push_back(185);
                 (*LEFT_THIGH_CIRCUMFERENCE).second.push_back(186);
-                (*LEFT_UPPER_LEG).second.push_back(187);
+                (*LEFT_UPPER_LEG_CIRCUMFERENCE).second.push_back(187);
                 (*LEFT_KNEE).second.push_back(188);
                 (*LEFT_ANKLE).second.push_back(189);
                 (*LEFT_CALF).second.push_back(190);

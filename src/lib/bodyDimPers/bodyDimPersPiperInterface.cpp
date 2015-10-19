@@ -160,8 +160,8 @@ void BodyDimPersPiperInterface::createGraph(){
     BodyGraphNode& n_waist = _bodyGraph.addNode(n_trunk,_metadata.WAIST->first,"WAIST_DEPTH_POSTERIOR",true);
     BodyGraphNode& n_pelvis = _bodyGraph.addNode(n_trunk,_metadata.PELVIS->first,"BUTTOCK_DEPTH_POSTERIOR",true);
     BodyGraphNode& n_shoulder = _bodyGraph.addNode(n_trunk,_metadata.SHOULDER->first,"SHOULDER_ORIGIN",true); //ajouter un shoulder_height entitydim qui serait orphan child
-    BodyGraphNode& n_rightleg = _bodyGraph.addNode(n_trunk,_metadata.RIGHT_LEG->first,"RIGHT_LEG_ORIGIN",true); // revoir ce que fait fabien avec les legs et le rapport entre buttock depth et knee height ?? et surtout voir si la hauteur et la profondeur de positionnement de ce point de leg  origin ne devrait pas etre dependant du scale sur le pelvis 
-    BodyGraphNode& n_leftleg = _bodyGraph.addNode(n_trunk,_metadata.LEFT_LEG->first,"LEFT_LEG_ORIGIN",true); // revoir ce que fait fabien avec les legs et le rapport entre buttock depth et knee height ?? et surtout voir si la hauteur et la profondeur de positionnement de ce point de leg  origin ne devrait pas etre dependant du scale sur le pelvis 
+    BodyGraphNode& n_rightleg = _bodyGraph.addNode(n_trunk,_metadata.RIGHT_UPPER_LEG->first,"RIGHT_LEG_ORIGIN",true); // revoir ce que fait fabien avec les legs et le rapport entre buttock depth et knee height ?? et surtout voir si la hauteur et la profondeur de positionnement de ce point de leg  origin ne devrait pas etre dependant du scale sur le pelvis 
+    BodyGraphNode& n_leftleg = _bodyGraph.addNode(n_trunk,_metadata.LEFT_UPPER_LEG->first,"LEFT_LEG_ORIGIN",true); // revoir ce que fait fabien avec les legs et le rapport entre buttock depth et knee height ?? et surtout voir si la hauteur et la profondeur de positionnement de ce point de leg  origin ne devrait pas etre dependant du scale sur le pelvis 
                 
     // il faudra revoir la transformation de cette entitedim, notamment verifier que ce ne serait pas plutot un truc du type standing height - sitting height - knee height = tigh length
     BodyGraphNode& n_righttigh = _bodyGraph.addNode(n_rightleg,_metadata.RIGHT_THIGH->first,"RIGHT_LEG_ORIGIN",false); //reverifier si la longueur de la tigh n'existe pas qqpart ? et si ce n'est pas le parent de tight circumference
@@ -176,8 +176,8 @@ void BodyDimPersPiperInterface::createGraph(){
     BodyGraphNode& n_rightkneeheight = _bodyGraph.addNode(n_righttigh,_metadata.RIGHT_KNEE_HEIGHT->first,"RIGHT_MIDPATELLA_LANDMARK",true);
     BodyGraphNode& n_leftkneeheight = _bodyGraph.addNode(n_lefttigh,_metadata.LEFT_KNEE_HEIGHT->first,"LEFT_MIDPATELLA_LANDMARK",true);
                             
-    BodyGraphNode& n_rightupperleg = _bodyGraph.addNode(n_righttigh,_metadata.RIGHT_UPPER_LEG->first,"RIGHT_UPPER_LEG_CIRCUMFERENCE_ORIGIN",false); //verifier que cette origine ne serait pas plutot le centre de gravite des point de la circonference plutot que ce point a l'exterieur ?
-    BodyGraphNode& n_leftupperleg = _bodyGraph.addNode(n_lefttigh,_metadata.LEFT_UPPER_LEG->first,"LEFT_UPPER_LEG_CIRCUMFERENCE_ORIGIN",false); //verifier que cette origine ne serait pas plutot le centre de gravite des point de la circonference plutot que ce point a l'exterieur ?
+    BodyGraphNode& n_rightupperleg = _bodyGraph.addNode(n_righttigh,_metadata.RIGHT_UPPER_LEG_CIRCUMFERENCE->first,"RIGHT_UPPER_LEG_CIRCUMFERENCE_ORIGIN",false); //verifier que cette origine ne serait pas plutot le centre de gravite des point de la circonference plutot que ce point a l'exterieur ?
+    BodyGraphNode& n_leftupperleg = _bodyGraph.addNode(n_lefttigh,_metadata.LEFT_UPPER_LEG_CIRCUMFERENCE->first,"LEFT_UPPER_LEG_CIRCUMFERENCE_ORIGIN",false); //verifier que cette origine ne serait pas plutot le centre de gravite des point de la circonference plutot que ce point a l'exterieur ?
 
     BodyGraphNode& n_rightcalf = _bodyGraph.addNode(n_rightkneeheight,_metadata.RIGHT_CALF->first,"RIGHT_CALF_LANDMARK",false); //verifier si on ne peut pas plutot prendre une meilleure origine = centre du barycentre de la circonfrerence
     BodyGraphNode& n_leftcalf = _bodyGraph.addNode(n_leftkneeheight,_metadata.LEFT_CALF->first,"LEFT_CALF_LANDMARK",false); //verifier si on ne peut pas plutot prendre une meilleure origine = centre du barycentre de la circonfrerence
@@ -487,12 +487,12 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
             base<<v1,v2.normalized(),v3.normalized();
-            _bodyGraph.getNode(_metadata.RIGHT_UPPER_LEG->first)->setFrame(base);
-            _bodyGraph.getNode(_metadata.RIGHT_UPPER_LEG->first)->recomputeMatricesNPointsLocalCoord();
+            _bodyGraph.getNode(_metadata.RIGHT_UPPER_LEG_CIRCUMFERENCE->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.RIGHT_UPPER_LEG_CIRCUMFERENCE->first)->recomputeMatricesNPointsLocalCoord();
             scale_factor = _lastTargetDimensionResult->at("UPPER_LEG_CIRCUMFERENCE") / ( 2*M_PI*radius );
             transform=MatrixXd::Identity(4,4);
             transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
-            _bodyGraph.getNode(_metadata.RIGHT_UPPER_LEG->first)->setTransform(transform);
+            _bodyGraph.getNode(_metadata.RIGHT_UPPER_LEG_CIRCUMFERENCE->first)->setTransform(transform);
             //--------------rightupperleg circumference/>-------------
             std::cout<<"rightupperleg"<<std::endl;
             //---------------<leftupperleg circumference-------------
@@ -504,12 +504,12 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
             base<<v1,v2.normalized(),v3.normalized();
-            _bodyGraph.getNode(_metadata.LEFT_UPPER_LEG->first)->setFrame(base);
-            _bodyGraph.getNode(_metadata.LEFT_UPPER_LEG->first)->recomputeMatricesNPointsLocalCoord();
+            _bodyGraph.getNode(_metadata.LEFT_UPPER_LEG_CIRCUMFERENCE->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.LEFT_UPPER_LEG_CIRCUMFERENCE->first)->recomputeMatricesNPointsLocalCoord();
             scale_factor = _lastTargetDimensionResult->at("UPPER_LEG_CIRCUMFERENCE") / ( 2*M_PI*radius );
             transform=MatrixXd::Identity(4,4);
             transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
-            _bodyGraph.getNode(_metadata.LEFT_UPPER_LEG->first)->setTransform(transform);
+            _bodyGraph.getNode(_metadata.LEFT_UPPER_LEG_CIRCUMFERENCE->first)->setTransform(transform);
             //--------------leftupperleg circumference/>-------------
             std::cout<<"leftupperleg"<<std::endl;
 
@@ -722,6 +722,8 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             transform.diagonal().topRows(3)<<scale_factor,1,1;
             _bodyGraph.getNode(_metadata.LEFT_HAND->first)->setTransform(transform);
             //--------------left forearm/>-------------
+
+
 
 			/*MatrixXd pts;
 			std::shared_ptr<VectorXd> ABC=std::make_shared<VectorXd>();
