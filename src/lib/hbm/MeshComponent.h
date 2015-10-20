@@ -44,7 +44,6 @@ namespace piper {
 			const Id& getId() const {return m_id;};
 			Id& getId() {return m_id;};
 			void setId( const Id& id) {m_id=id;};
-			std::string infoId( ) const;
 			// ------------- utilities --------------
 			// ------------- uitilities Def --------------
 			Tdef& get() {return m_def;};
