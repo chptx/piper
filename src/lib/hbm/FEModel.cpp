@@ -128,8 +128,8 @@ namespace piper {
             delete p;
 		}
 
-		void FEModel::parse(parser::ParserModelFile* p, const std::string filename, bool whole, std::string const& name) {
-			p->doParsing( this, filename, whole, name);
+		void FEModel::parse(parser::ParserModelFile* p, const std::string filename, bool whole) {
+			p->doParsing( this, filename, whole);
 		}
 
 		void FEModel::update( const Metadata& metadata, const std::string& targetdirectory) {

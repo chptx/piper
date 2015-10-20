@@ -23,9 +23,9 @@ namespace piper {
 				m_modeldescription = ParserModelDescription( modelrulesFile, m_context);
 			}
 
-			void ParserModelFile::doParsing( FEModel* femodel, string const& modelfile, bool whole, std::string trame) {
+			void ParserModelFile::doParsing( FEModel* femodel, string const& modelfile, bool whole) {
 				m_context.femodel = femodel;
-				m_context.setParsgingMode_Mesh( trame);
+				m_context.setParsgingMode_Mesh( );
 				stack<string> incfile;
 				vector<string> incfilecur;
 				//this->parse( filename);

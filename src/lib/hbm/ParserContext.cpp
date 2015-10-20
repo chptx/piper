@@ -315,13 +315,14 @@ namespace piper {
 
 			ParserContext::keywordcont ParserContext::getKeywords( MESHCOMP meshcomponent) const {
 				keywordcont kwsource = meshcomp.at(meshcomponent);
-				if (isParsingEnv()) {
-					keywordcont kwsourceaddtrame;
-					for (set<string>::iterator it=kwsource.begin(); it!=kwsource.end(); ++ it)
-						kwsourceaddtrame.insert( getTrame() + *it);
-					return kwsourceaddtrame;
-				}
-				else return kwsource;
+				//if (isParsingEnv()) {
+				//	keywordcont kwsourceaddtrame;
+				//	for (set<string>::iterator it=kwsource.begin(); it!=kwsource.end(); ++ it)
+				//		kwsourceaddtrame.insert( getTrame() + *it);
+				//	return kwsourceaddtrame;
+				//}
+				//else return kwsource;
+				return kwsource;
 			}
 
 			void ParserContext::setKeywords( std::string const& str, ParserContext::keywordcont const setkw) {

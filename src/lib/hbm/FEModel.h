@@ -329,7 +329,7 @@ namespace piper {
 			*  \param whole:  false->only mesh component (nodes and elements), true->all declared component in rule file
 			*
 			*/
-			void parse( parser::ParserModelFile* p, const std::string filename, bool whole=true, std::string const& name="");
+			void parse( parser::ParserModelFile* p, const std::string filename, bool whole=true);
 
 			/*!
 			*  \brief update hbm files using information in metdata

@@ -101,19 +101,21 @@ namespace piper {
 
 			friend class FEModel;
 
+			
 			std::map<detail::IdFormat, int, detail::IdFormatCompare> m_map_idf_id;
 			std::map<int, detail::IdFormat> m_map_id_idf;
 		public:
 			IdRegistrator() {};
 			~IdRegistrator() {};
-			void clear();
 
 
 
 
-		protected:
+		private:
 			std::string infoIds() const;
 			std::string infoId(Id const& id) const;
+
+			void clear();
 
 			/// serialize register id
 			void serializeIdXml(tinyxml2::XMLElement* element);

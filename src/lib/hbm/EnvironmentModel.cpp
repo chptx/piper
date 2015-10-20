@@ -13,7 +13,7 @@ namespace piper {
 				parser::ParserModelFile* p = new parser::ParserModelFile( formatrulesFile);
 				m_file=file;
 				m_name = name;
-				m_envmodel.parse( p, file, false, name);
+				m_envmodel.parse( p, file, false);
 				m_lengthUnit = lengthUnit;
 				m_sourceFormat = formatrulesFile;
 		}
