@@ -166,6 +166,7 @@ namespace piper {
 					body = p->facTerm.Create( element->Name());
 					body->parseXml( element, p);
 				}
+				else return false;
 			}
 
 

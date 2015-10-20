@@ -229,6 +229,7 @@ namespace piper {
 					    femodel->set( elem);
                         break;
 							}
+					default: break;
 				}
 
 				pos=curoff;
