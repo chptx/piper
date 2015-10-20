@@ -115,6 +115,7 @@ public slots:
     void exportModel(const QUrl& modelDirectory);
 
     void loadTarget(const QUrl& targetFile) {loadTarget(targetFile.toLocalFile().toStdString());}
+    void saveTarget(const QUrl& targetFile) {saveTarget(targetFile.toLocalFile().toStdString());}
 
     void clearLog();
     void log(QString const& message);

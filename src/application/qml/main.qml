@@ -561,6 +561,7 @@ ApplicationWindow {
     FileDialog {
         id: saveTargetDialog
         title: qsTr("Save Target...")
+        selectExisting: false
         nameFilters: ["Target files (*.xml)"]
         onAccepted: {
             context.saveTarget(saveTargetDialog.fileUrl)
