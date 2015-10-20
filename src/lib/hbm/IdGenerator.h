@@ -16,6 +16,12 @@
 namespace piper { 
 	namespace hbm {
 
+		/**
+		* @brief The IdGenerator class count mesh components of type T and provides an unique id
+		*
+		* @author Erwan Jolivet @date 2015
+		* \ingroup libhbm
+		*/
 		template <typename T>
 		class IdGenerator {
 
@@ -35,7 +41,9 @@ namespace piper {
 			}
 
 		protected:
+			/// last id generate to contrust a mesh component of type T
 			static int lastId;
+			// counter of mesh component of type T
 			static unsigned int counter;
 		};
 		template <typename T>

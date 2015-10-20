@@ -58,10 +58,9 @@ namespace piper {
 				*  \param femodel: pointer to FEModel instance
 				*  \param modelfile:  file path to FE model file
 				*  \param whole:  true: parse all keywords defined in format rules; false: parse only nodes and element (for environment model)
-				*  \param trame:  trame: string to append to keyword, to avoid conflict between FE hbm model and environment model.
 				*
 				*/
-				void doParsing( FEModel* femodel, std::string const& modelfile, bool whole=true, std::string trame="");
+				void doParsing( FEModel* femodel, std::string const& modelfile, bool whole=true);
 
 
 				/*!

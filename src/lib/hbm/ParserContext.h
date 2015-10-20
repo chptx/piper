@@ -130,10 +130,10 @@ namespace piper {
 				/// go to next line with registered keywords in keywrds list nd copy non parser keywrods to ouputstream file
 				bool copykeyword( );
 				/// set parsing mode: parse only keyword related to nodes and elements
-				void setParsgingMode_Mesh( std::string const& trame) {
+				void setParsgingMode_Mesh( ) {
 					m_actionType = ActionType::PARSE;
 					m_option=OPTION::MESH_ONLY;
-					m_trame=trame;
+					//m_trame=trame;
 					checkKwList();
 					defineKwList();
 				}
@@ -155,18 +155,13 @@ namespace piper {
 				bool isParsing() const{ return m_actionType == ActionType::PARSE;}
 				/// return true if updating
 				bool isUpdating() const{ return m_actionType == ActionType::UPDATE;	}
-				/// return true if parse environement model
-				bool isParsingEnv() const { return (m_option == OPTION::MESH_ONLY && m_trame.length() > 0);}
-				std::string getTrame() const {return m_trame;};
+				///// return true if parse environement model
+				//bool isParsingEnv() const { return (m_option == OPTION::MESH_ONLY && m_trame.length() > 0);}
+				//std::string getTrame() const {return m_trame;};
 				/// return current line counter
 				unsigned int getCountLine() const { return m_countline;};
 				/// return current kw
-				Kw getCurKw() const {
-					if (isParsingEnv())
-						return (getTrame() + curkw);
-					else
-						return curkw;
-				}
+				Kw getCurKw() const {return curkw;}
 				/// return set of kw associated with a component
 				keywordcont getKeywords( MESHCOMP meshcomponent) const;
 				/// return current parsed keyword
@@ -177,7 +172,7 @@ namespace piper {
 			private:				
 				ActionType m_actionType;
 				OPTION m_option;
-				std::string m_trame;
+				//std::string m_trame;
 				///line counter
 				unsigned int m_countline;
 				/// container of registered keyword
