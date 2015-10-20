@@ -10,6 +10,7 @@ namespace piper {
 		namespace parser {
 
 
+
 			template< typename T>
 			map<string,T*> Factory<T>::m_map = map<string,T*>();
 

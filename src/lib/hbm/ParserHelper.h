@@ -39,6 +39,11 @@ namespace piper {
 			enum Type{UNDEF, UIpos, UI, F, C};
 
 
+			template< typename T>
+			bool searchId(const FEModel* fem, Id& idcomp, const std::set<std::string>& key, const Id& id, const std::string& idstr = "none");
+			template< typename T>
+			bool searchId(const FEModel* fem, Id& idcomp, const std::set<std::string>& key, const std::string& idstr, const Id& id = -1);
+
 			template <class T> class Prototype
 			{
 			public:

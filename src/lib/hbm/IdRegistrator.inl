@@ -104,9 +104,11 @@ namespace piper {
 		void IdRegistrator<T>::unregisteredId(const std::vector<Id>& vid) {
 			for (std::vector<Id>::const_iterator it = vid.begin(); it != vid.end(); ++it) {
 				detail::IdFormat idf;
-				idf = m_map_id_idf[*it];
-				m_map_id_idf.erase(*it);
-				m_map_idf_id.erase(idf);
+				if (m_map_id_idf.find(*it) != m_map_id_idf.end()) {
+					idf = m_map_id_idf[*it];
+					m_map_id_idf.erase(*it);
+					m_map_idf_id.erase(idf);
+				}
 			}
 		}
 

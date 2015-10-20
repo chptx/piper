@@ -12,6 +12,18 @@ namespace piper {
 		namespace parser {
 
 
+			template< typename T>
+			bool searchId<T>(const FEModel* fem, Id& idcomp, const std::set<std::string>& key, const Id& id, const std::string& idstr) {
+				for (std::set<std::string>::const_iterator it = key.begin(); it != key.end(); ++it) {
+					if (fem->getCorrespondingId<T>(idcomp, *it, id, idstr))
+						return true;
+				}
+				return false;
+			}
+			template< typename T>
+			bool searchId<T>(const FEModel* fem, Id& idcomp, const std::set<std::string>& key, const std::string& idstr, const Id& id) {
+				return searchId<T>(fem, idomp, key, id, idstr);
+			}
 
 			template< typename T>
 			void Factory<T>::Register(const std::string& key,T* obj)
@@ -259,7 +271,8 @@ namespace piper {
 				std::vector<Id> elemdef; //nid piper for eleme def
 				for (std::vector<Id>::const_iterator iti=elemVendor.begin(); iti!=elemVendor.end(); ++iti) {
 					Id idpiperadd;
-					if (femodel->getCorrespondingId<Node>(idpiperadd, kwsource, *iti))
+					if (searchId<Node>(femodel, idpiperadd, kwsource, *iti))
+					//if (femodel->getCorrespondingId<Node>(idpiperadd, kwsource, *iti))
 						elemdef.push_back( idpiperadd);
 					else {
 						// register new node id
@@ -286,7 +299,8 @@ namespace piper {
 				if (type == "nodeid") {
 					Id idVendor = vb[0]->get<Id>(0);  //get node id  that  defines origin
 					Id idpiperadd;
-					if (femodel->getCorrespondingId<Node>(idpiperadd, kwsource, idVendor))
+					if (searchId<Node>(femodel, idpiperadd, kwsource, idVendor))
+					//if (femodel->getCorrespondingId<Node>(idpiperadd, kwsource, idVendor))
 						femodel->get<T>(id)->setOrigin(idpiperadd);
 				}
 				else if (type == "coord") {
@@ -327,7 +341,8 @@ namespace piper {
 				if (type == "nodeid") {
 					Id idVendor = vb[0]->get<Id>( 0);  //get node id  that  defines origin
 					Id idpiperadd;
-					if (femodel->getCorrespondingId<Node>(idpiperadd, kwsource, idVendor))
+					if (searchId<Node>(femodel, idpiperadd, kwsource, idVendor))
+					//if (femodel->getCorrespondingId<Node>(idpiperadd, kwsource, idVendor))
 						femodel->get<T>( id)->setFirstDirection( idpiperadd);
 				}
 				else if (type == "coord") {
@@ -376,7 +391,8 @@ namespace piper {
 				if (type == "nodeid") {
 					Id idVendor = vb[0]->get<Id>( 0);  //get node id  that  defines plane
 					Id idpiperadd;
-					if (femodel->getCorrespondingId<Node>(idpiperadd, kwsource, idVendor))
+					if (searchId<Node>(femodel, idpiperadd, kwsource, idVendor))
+					//if (femodel->getCorrespondingId<Node>(idpiperadd, kwsource, idVendor))
 						femodel->get<T>( id)->setSecondDirection( idpiperadd);
 				}
 				else if (type == "coord") {
@@ -457,7 +473,8 @@ namespace piper {
 				vb[0]->convertIdVendor( addvendorid);
 				for (std::vector<detail::IdVendor>::const_iterator iti=addvendorid.begin(); iti!=addvendorid.end(); ++iti) {
 					Id idpiperadd;
-					if (femodel->getCorrespondingId<Tadd>(idpiperadd, kwsource, iti->m_id(), iti->m_idstr()))
+					if (searchId<Tadd>(femodel, idpiperadd, kwsource, iti->m_id(), iti->m_idstr()))
+					//if (femodel->getCorrespondingId<Tadd>(idpiperadd, kwsource, iti->m_id(), iti->m_idstr()))
 						femodel->get<T>( id)->addInGroup( idpiperadd);
 				}
 			}
