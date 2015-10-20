@@ -70,6 +70,7 @@ def createScene(rootNode):
     rootNode.createObject('PythonScriptController', name="jointControllerInteractor", filename=__file__, classname="JointControllersQmlInteractor")
     rootNode.createObject('PythonScriptController', name="frameControllerInteractor", filename=__file__, classname="frameControllersQmlInteractor")
     rootNode.createObject('PythonScriptController', name="displayInteractor", filename=__file__, classname="DisplayQmlInteractor")
+    rootNode.createObject('PythonScriptController', name="targetInteractor", filename=__file__, classname="TargetQmlInteractor")
     rootNode.createObject('RequiredPlugin', name='Anatomy')
 
     rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1)
@@ -303,3 +304,36 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
         global scene
         for slidingContact in scene.slidingContacts.values():
             slidingContact.node.getObject("visualStyle").displayFlags="showMapping" if show else "hideMapping"
+
+class TargetQmlInteractor(Sofa.PythonScriptController) :
+    def save(self, targetJointsAll=False, targetJointsControlled=False):
+        global model
+        global scene
+        global jointControllers
+
+        nbSavedTargets = 0
+
+#        if targetJointsControlled:
+#            for joint,controller in jointControllers.iteritems():
+#                print "joint",joint
+#                target = piper.hbm.JointTarget()
+#                target.setName(joint)
+#                target.joint=joint
+#                dofValue = dict()
+#                print model.genericJoints[joint].dofs, controller.dofs.position, controller.progressiveTarget.target
+#                piper.common.Context.instance().target().joint.append(target)
+        if targetJointsAll:
+            for name, joint in scene.joints.iteritems():
+                target = piper.hbm.JointTarget()
+                target.setName(name)
+                target.joint=name
+                dofValue = dict()
+                for index,dof in enumerate(joint.mask):
+                    if not dof:
+                        dofValue[index]=joint.dofs.position[0][index]
+                target.setValue(piper.hbm.JointTargetValueCont(dofValue))
+                piper.common.Context.instance().target().joint.append(target)
+                nbSavedTargets += 1
+        piper.common.logInfo("Saved {0} targets".format(nbSavedTargets))
+
+

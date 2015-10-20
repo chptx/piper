@@ -291,6 +291,34 @@ Item {
                         }
                     }
                 }
+                CollapsibleGroupBox {
+                    id: targetLoadSave
+                    implicitWidth: 0
+                    Layout.fillWidth: true
+
+                    title: "Load/Save target"
+                    ColumnLayout {
+                        width: parent.width
+                        GridLayout {
+                            columns: 2
+                            CheckBox {
+                                id: targetJointsAll
+                                text: "All joints"
+                                checked: false
+                            }
+//                            CheckBox {
+//                                id: targetJointsControlled
+//                                text: "Controlled joints"
+//                                checked: false
+//                            }
+                        }
+                        Button {
+                            text: "Save target list"
+                            onClicked: sofaScene.pythonInteractor.call("targetInteractor", "save", targetJointsAll.checked)
+                        }
+                    }
+
+                }
             }
         }
     }
