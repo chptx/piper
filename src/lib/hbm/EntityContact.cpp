@@ -42,7 +42,6 @@ void EntityContact::serializeXml(tinyxml2::XMLElement* element) const
     tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
     xmlName->SetText(name().c_str());
     element->InsertEndChild(xmlName);
-    tinyxml2::XMLElement* xmlIds;
 	tinyxml2::XMLElement* xmlType;
 	xmlType = element->GetDocument()->NewElement("type");
 	std::string typstr  =  EntityContactType_str[(unsigned int) type()] ;

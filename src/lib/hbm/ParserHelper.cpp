@@ -497,7 +497,7 @@ namespace piper {
 				else
 					boost::split(tokens, str, boost::is_any_of(pp.m_sep));
 				// offset
-				for (int n=0; n<pp.m_offset; n++) {
+				for (unsigned int n=0; n<pp.m_offset; n++) {
 					ss << tokens[0] << pp.m_sep;
 					tokens.erase( tokens.begin());
 				}
@@ -506,7 +506,7 @@ namespace piper {
 					ss << coord[n] <<  pp.m_sep;
 					tokens.erase( tokens.begin());
 					if (pp.m_offrepeat > 1) {
-						for (int n=0; n<pp.m_offrepeat; n++) {
+						for (unsigned int n=0; n<pp.m_offrepeat; n++) {
 							ss << tokens[0] << pp.m_sep;
 							tokens.erase( tokens.begin());
 						}

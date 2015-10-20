@@ -141,7 +141,6 @@ namespace piper {
 				std::vector<VarBase*> loc = localvar.getVar( methodinfo.method_input[0]);
 
 				for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
-					Id id;
 					std::vector<detail::IdVendor> idv;
 					(*itv)->convertIdVendor( idv);
 					if (femodel->idExist<T>(  kw, idv[0].m_id(), idv[0].m_idstr())) {	
