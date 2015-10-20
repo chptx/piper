@@ -233,11 +233,6 @@ namespace piper {
 			m_meshdefstate->setNode(this, vnode);
 		};
 
-		//template<>
-		//void FEModel::set<Node>(std::vector<Node*>& nodeVec) {
-		//	m_meshdefstate->setNode(this, nodeVec);
-		//};
-
 		template< >
 		void FEModel::set<Element1D>( Element1D* element) {
 			setComponent( &m_elem1D, element);
@@ -261,37 +256,31 @@ namespace piper {
 
 		template< >
 		void FEModel::set<GroupNode>( GroupNode* gnode) {
-			//if (m_gnodes.isValidId( gnode->getId())) //if this not already declared
 			setComponent( &m_gnodes, gnode);
 		}
 
 		template< >
 		void FEModel::set<GroupElements1D>( GroupElements1D* gelem) {
-			//if (m_gelem1d.isValidId( gelem->getId())) //if this not already declared
 			setComponent( &m_gelem1d, gelem);
 		}
 
 		template< >
 		void FEModel::set<GroupElements2D>( GroupElements2D* gelem) {
-			//if (m_gelem2d.isValidId( gelem->getId())) //if this not already declared
 			setComponent( &m_gelem2d, gelem);
 		}
 
 		template< >
 		void FEModel::set<GroupElements3D>( GroupElements3D* gelem) {
-			//if (m_gelem3d.isValidId( gelem->getId())) //if this not already declared
 			setComponent( &m_gelem3d, gelem);
 		}
 
 		template< >
 		void FEModel::set<GroupGroups>( GroupGroups* ggroup) {
-			//if (m_gelem3d.isValidId( gelem->getId())) //if this not already declared
 			setComponent( &m_ggroup, ggroup);
 		}
 
 		template< >
 		void FEModel::set<FEModelParameter>( FEModelParameter* param) {
-			//if (m_gelem3d.isValidId( gelem->getId())) //if this not already declared
 			setComponent( &m_parameters, param);
 		}
 
@@ -430,77 +419,6 @@ namespace piper {
 
 
 		template<>
-		bool FEModel::idExist<Node>(const std::string& key, const Id& id, const std::string& idstr) const{
-			return m_registorNode.isRegisteredIdFormat(key, id, idstr);
-		};
-
-		template< >
-		bool FEModel::idExist<Element1D>(const std::string& key, const Id& id, const std::string& idstr) const{
-			return m_registorElement1D.isRegisteredIdFormat(key, id, idstr);
-		}
-
-		template< >
-		bool FEModel::idExist<Element2D>(const std::string& key, const Id& id, const std::string& idstr) const{
-			return m_registorElement2D.isRegisteredIdFormat(key, id, idstr);
-		}
-
-		template< >
-		bool FEModel::idExist<Element3D>(const std::string& key, const Id& id, const std::string& idstr) const{
-			return m_registorElement3D.isRegisteredIdFormat(key, id, idstr);
-		}
-
-		template< >
-		bool FEModel::idExist<Frame>(const std::string& key, const Id& id, const std::string& idstr) const{
-			return m_registorFrame.isRegisteredIdFormat(key, id, idstr);
-		}
-
-
-		template< >
-		bool FEModel::idExist<GroupNode>(const std::string& key, const Id& id, const std::string& idstr) const{
-			Id idcomp;
-			if (getCorrespondingId<GroupNode>(idcomp, key, id, idstr))
-				return idExist<GroupNode>(idcomp);
-			else return false;
-		}
-
-		template< >
-		bool FEModel::idExist<GroupElements1D>(const std::string& key, const Id& id, const std::string& idstr) const{
-			Id idcomp;
-			if (getCorrespondingId<GroupElements1D>(idcomp, key, id, idstr))
-				return idExist<GroupElements1D>(idcomp);
-			else return false;
-		}
-
-		template< >
-		bool FEModel::idExist<GroupElements2D>(const std::string& key, const Id& id, const std::string& idstr) const{
-			Id idcomp;
-			if (getCorrespondingId<GroupElements2D>(idcomp, key, id, idstr))
-				return idExist<GroupElements2D>(idcomp);
-			else return false;
-		}
-
-		template< >
-		bool FEModel::idExist<GroupElements3D>(const std::string& key, const Id& id, const std::string& idstr) const{
-			Id idcomp;
-			if (getCorrespondingId<GroupElements3D>(idcomp, key, id, idstr))
-				return idExist<GroupElements3D>(idcomp);
-			else return false;
-		}
-
-		template< >
-		bool FEModel::idExist<GroupGroups>(const std::string& key, const Id& id, const std::string& idstr) const{
-			Id idcomp;
-			if (getCorrespondingId<GroupGroups>(idcomp, key, id, idstr))
-				return idExist<GroupGroups>(idcomp);
-			else return false;
-		}
-
-		template< >
-		bool FEModel::idExist<FEModelParameter>(const std::string& key, const Id& id, const std::string& idstr) const{
-			return m_registorModelparameter.isRegisteredIdFormat(key, id, idstr);
-		}
-
-		template<>
 		bool FEModel::idExist<Node>(const Id& id) const{
 			return m_registorNode.isRegisteredId(id);
 		};
@@ -614,7 +532,7 @@ namespace piper {
 
 		template<>
 		void FEModel::deleteComponent<Node>(const Id& id) {
-			m_nodes.delEntity(id);
+			delNode(id);
 			m_registorNode.unregisteredId(id);
 		};
 
@@ -792,25 +710,13 @@ namespace piper {
 			return *m_frames.getEntity(id);
 		}
 
-		//Frame& FEModel::getFrame(const Id& id) {
-		//	return *m_frames.getEntity(id);
-		//}
-
 		GroupNode const& FEModel::getGroupNode(const Id& id) const {
 			return *m_gnodes.getEntity(id);
 		}
 
-		//GroupNode& FEModel::getGroupNode(const Id& id) {
-		//	return *m_gnodes.getEntity(id);
-		//}
-
 		GroupElements1D const& FEModel::getGroupElements1D(const Id& id) const {
 			return *m_gelem1d.getEntity(id);
 		}
-
-		//GroupElements1D& FEModel::getGroupElements1D(const Id& id) {
-		//	return *m_gelem1d.getEntity(id);
-		//}
 
 		GroupElements2D const& FEModel::getGroupElements2D(const Id& id) const {
 			return *m_gelem2d.getEntity(id);
@@ -824,17 +730,9 @@ namespace piper {
 			return *m_gelem3d.getEntity(id);
 		}
 
-		//GroupElements3D& FEModel::getGroupElements3D(const Id& id) {
-		//	return *m_gelem3d.getEntity(id);
-		//}
-
 		GroupGroups const& FEModel::getGroupGroups(const Id& id) const {
 			return *m_ggroup.getEntity(id);
 		}
-
-		//GroupGroups& FEModel::getGroupGroups(const Id& id) {
-		//	return *m_ggroup.getEntity(id);
-		//}
 
 		void FEModel::setParametersValue(const Id& id, std::string const& name, std::vector<double>const& value) {
 			m_parameters.setValue(id, name, value);
@@ -844,11 +742,6 @@ namespace piper {
 		FEModelParameter const& FEModel::getFEModelParameter(const Id& id) const {
 			return *m_parameters.getEntity(id);
 		}
-
-		//FEModelParameter& FEModel::getFEModelParameter(const Id& id) {
-		//	return *m_parameters.getEntity(id);
-		//}
-
 
 		Node const& FEModel::getNode(const Id& id) const {
 			return *m_nodes.getEntity(id);
@@ -997,201 +890,6 @@ namespace piper {
 		const FEModelParameter* FEModel::get<FEModelParameter>( const Id& id) const {
 			return m_parameters.getEntity( id);
 		}
-
-
-		//template< >
-		//GroupNode* FEModel::get<GroupNode>( const std::string& key, const Id& id, const std::string& idstr) {
-		//	if (idExist<GroupNode>( key, id, idstr)) {
-		//		Id idcur = m_registorGroup.getIdfromIdFormat( key, id, idstr);
-		//		return get<GroupNode>( idcur);
-		//	}
-		//	else return nullptr;	
-		//}
-
-		//template< >
-		//const GroupNode* FEModel::get<GroupNode>( const std::string& key, const Id& id, const std::string& idstr) const {
-		//	if (idExist<GroupNode>( key, id, idstr)) {
-		//		Id idcur = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-		//		return get<GroupNode>( idcur);
-		//	}
-		//	else return nullptr;	
-		//}
-
-		//template< >
-		//GroupElements1D* FEModel::get<GroupElements1D>( const std::string& key, const Id& id, const std::string& idstr) {
-		//	if (idExist<GroupElements1D>( key, id, idstr)) {
-		//		Id idcur = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-		//		return get<GroupElements1D>( idcur);
-		//	}
-		//	else return nullptr;	
-		//}
-
-		//template< >
-		//const GroupElements1D* FEModel::get<GroupElements1D>( const std::string& key, const Id& id, const std::string& idstr) const {
-		//	if (idExist<GroupElements1D>( key, id, idstr)) {
-		//		Id idcur = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-		//		return get<GroupElements1D>( idcur);
-		//	}
-		//	else return nullptr;	
-		//}
-
-		//template< >
-		//GroupElements2D* FEModel::get<GroupElements2D>( const std::string& key, const Id& id, const std::string& idstr) {
-		//	if (idExist<GroupElements2D>( key, id, idstr)) {
-		//		Id idcur = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-		//		return get<GroupElements2D>( idcur);
-		//	}
-		//	else return nullptr;	
-		//}
-
-		//template< >
-		//const GroupElements2D* FEModel::get<GroupElements2D>( const std::string& key, const Id& id, const std::string& idstr) const {
-		//	if (idExist<GroupElements2D>( key, id, idstr)) {
-		//		Id idcur = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-		//		return get<GroupElements2D>( idcur);
-		//	}
-		//	else return nullptr;	
-		//}
-
-
-		//template< >
-		//GroupElements3D* FEModel::get<GroupElements3D>( const std::string& key, const Id& id, const std::string& idstr) {
-		//	if (idExist<GroupElements3D>( key, id, idstr)) {
-		//		Id idcur = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-		//		return get<GroupElements3D>( idcur);
-		//	}
-		//	else return nullptr;	
-		//}
-
-		//template< >
-		//const GroupElements3D* FEModel::get<GroupElements3D>( const std::string& key, const Id& id, const std::string& idstr) const {
-		//	if (idExist<GroupElements3D>( key, id, idstr)) {
-		//		Id idcur = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-		//		return get<GroupElements3D>( idcur);
-		//	}
-		//	else return nullptr;	
-		//}
-
-		//template< >
-		//GroupGroups* FEModel::get<GroupGroups>( const std::string& key, const Id& id, const std::string& idstr) {
-		//	if (idExist<GroupGroups>( key, id, idstr)) {
-		//		Id idcur = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-		//		return get<GroupGroups>( idcur);
-		//	}
-		//	else return nullptr;	
-		//}
-
-		//template< >
-		//const GroupGroups* FEModel::get<GroupGroups>( const std::string& key, const Id& id, const std::string& idstr) const {
-		//	if (idExist<GroupGroups>( key, id, idstr)) {
-		//		Id idcur = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-		//		return get<GroupGroups>( idcur);
-		//	}
-		//	else return nullptr;	
-		//}
-
-		//template< >
-		//bool FEModel::idExist<Node>( const Id& id) const {
-		//	return !m_nodes.isValidId( id);
-		//}
-
-		//template< >
-		//bool FEModel::idExist<Element1D>( const Id& id) const {
-		//	return !m_elem1D.isValidId( id);
-		//}
-
-		//template< >
-		//bool FEModel::idExist<Element2D>( const Id& id) const {
-		//	return !m_elem2D.isValidId( id);
-		//}
-
-		//template< >
-		//bool FEModel::idExist<Element3D>( const Id& id) const {
-		//	return !m_elem3D.isValidId( id);
-		//}
-
-		//template< >
-		//bool FEModel::idExist<Frame>( const Id& id) const {
-		//	return !m_frames.isValidId( id);
-		//}
-
-
-		//template< >
-		//bool FEModel::idExist<GroupNode>( const Id& id) const {
-		//	return !m_gnodes.isValidId( id);
-		//}
-
-		//template< >
-		//bool FEModel::idExist<GroupElements1D>( const Id& id) const {
-		//	return !m_gelem1d.isValidId( id);
-		//}
-
-		//template< >
-		//bool FEModel::idExist<GroupElements2D>( const Id& id) const {
-		//	return !m_gelem2d.isValidId( id);
-		//}
-
-		//template< >
-		//bool FEModel::idExist<GroupElements3D>( const Id& id) const {
-		//	return !m_gelem3d.isValidId( id);
-		//}
-
-		//template< >
-		//bool FEModel::idExist<GroupGroups>( const Id& id) const {
-		//	return !m_ggroup.isValidId( id);
-		//}
-
-		//template< >
-		//bool FEModel::idExist<FEModelParameter>( const Id& id) const {
-		//	return !m_parameters.isValidId( id);
-		//}
-
-
-		//template< >
-		//bool FEModel::idExist<GroupNode>( const std::string& key, const Id& id, const std::string& idstr) const {
-		//	if (m_registorGroup.isRegisteredIdFormat( key, id, idstr)) {
-		//		Id idcur = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-		//		return idExist<GroupNode>( idcur);
-		//	}
-		//	else return false;
-		//}
-
-		//template< >
-		//bool FEModel::idExist<GroupElements1D>( const std::string& key, const Id& id, const std::string& idstr) const {
-		//	if (m_registorGroup.isRegisteredIdFormat(key, id, idstr)) {
-		//		Id idcur = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-		//		return idExist<GroupElements1D>( idcur);
-		//	}
-		//	else return false;
-		//}
-
-		//template< >
-		//bool FEModel::idExist<GroupElements2D>( const std::string& key, const Id& id, const std::string& idstr) const {
-		//	if (m_registorGroup.isRegisteredIdFormat(key, id, idstr)) {
-		//		Id idcur = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-		//		return idExist<GroupElements2D>( idcur);
-		//	}
-		//	else return false;
-		//}
-
-		//template< >
-		//bool FEModel::idExist<GroupElements3D>( const std::string& key, const Id& id, const std::string& idstr) const {
-		//	if (m_registorGroup.isRegisteredIdFormat(key, id, idstr)) {
-		//		Id idcur = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-		//		return idExist<GroupElements3D>( idcur);
-		//	}
-		//	else return false;
-		//}
-
-		//template< >
-		//bool FEModel::idExist<GroupGroups>( const std::string& key, const Id& id, const std::string& idstr) const {
-		//	if (m_registorGroup.isRegisteredIdFormat(key, id, idstr)) {
-		//		Id idcur = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-		//		return idExist<GroupGroups>( idcur);
-		//	}
-		//	else return false;
-		//}
-
 
 		void FEModel::writeModel(const std::string& filemesh) {
 			// write mesh
@@ -1395,43 +1093,6 @@ namespace piper {
 			if(element!=nullptr)
 				m_registorModelparameter.parseIdXml(element);
 		}
-
-		template< >
-		GroupGroups FEModel::getGroups<GroupNode>( const SId& id) const {
-			GroupGroups gg;
-			for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
-				gg.addInGroup( *it);
-			}
-			return gg;
-		}
-
-		template< >
-		GroupGroups FEModel::getGroups<GroupElements1D>( const SId& id) const {
-			GroupGroups gg;
-			for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
-				gg.addInGroup( *it);
-			}
-			return gg;
-		}
-
-		template< >
-		GroupGroups FEModel::getGroups<GroupElements2D>( const SId& id) const {
-			GroupGroups gg;
-			for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
-				gg.addInGroup( *it);
-			}
-			return gg;
-		}
-
-		template< >
-		GroupGroups FEModel::getGroups<GroupElements3D>( const SId& id) const {
-			GroupGroups gg;
-			for(SId::const_iterator it=id.begin(); it!=id.end(); ++it) {
-				gg.addInGroup( *it);
-			}
-			return gg;
-		}
-
 
 		Eigen::Quaternion<double> FEModel::getFrameOrientation( const Id& id) const {
 			Eigen::Quaternion<double> q(1.0, 0.0, 0.0, 0.0);
