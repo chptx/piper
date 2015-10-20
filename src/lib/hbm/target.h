@@ -48,9 +48,6 @@ public:
     /// The norm of the current error
 //    virtual double errorNorm(HumanBodyModel) const = 0;
 
-    /// factory method to create targets from their type
-    static AbstractTarget* createTarget(std::string const& type);
-
 protected:
     /// a target has a name
     std::string m_name;
