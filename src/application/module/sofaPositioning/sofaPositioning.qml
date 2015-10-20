@@ -231,16 +231,12 @@ Item {
                                 CheckBox {
                                     text: "Bones"
                                     checked: true
-                                    onClicked: {
-                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowBones", checked)
-                                    }
+                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowBones", checked)
                                 }
                                 CheckBox {
                                     text: "Skin"
                                     checked: true
-                                    onClicked: {
-                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowSkin", checked)
-                                    }
+                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowSkin", checked)
                                 }
                             }
                         }
@@ -252,23 +248,17 @@ Item {
                                 CheckBox {
                                     text: "Anatomical frames"
                                     checked: false
-                                    onClicked: {
-                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowAnatomicalFrames", checked)
-                                    }
+                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowAnatomicalFrames", checked)
                                 }
                                 CheckBox {
                                     text: "Joint frames"
                                     checked: false
-                                    onClicked: {
-                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowJointsOffset", checked)
-                                    }
+                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowJointsOffset", checked)
                                 }
                                 CheckBox {
                                     text: "World frames"
                                     checked: false
-                                    onClicked: {
-                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowWorldFrames", checked)
-                                    }
+                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowWorldFrames", checked)
                                 }
                             }
                         }
@@ -280,30 +270,22 @@ Item {
                                 CheckBox {
                                     text: "Bone frames"
                                     checked: false
-                                    onClicked: {
-                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowBonesRigids", checked)
-                                    }
+                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowBonesRigids", checked)
                                 }
                                 CheckBox {
                                     text: "Soft tissue affines"
                                     checked: false
-                                    onClicked: {
-                                        sofaScene.setDataValue("@/piper/dofAffine/dofs.showObject", checked);
-                                    }
+                                    onClicked: sofaScene.setDataValue("@/piper/dofAffine/dofs.showObject", checked);
                                 }
                                 CheckBox {
                                     text: "Sliding contacts"
                                     checked: false
-                                    onClicked: {
-                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
-                                    }
+                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
                                 }
                                 CheckBox {
                                     text: "Integration points"
                                     checked: false
-                                    onClicked: {
-                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowGaussPoint", checked)
-                                    }
+                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowGaussPoint", checked)
                                 }
                             }
                         }
