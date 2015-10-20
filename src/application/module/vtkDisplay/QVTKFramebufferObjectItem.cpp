@@ -13,6 +13,7 @@
 #include <vtkGenericOpenGLRenderWindow.h>
 #include <vtkObjectFactory.h>
 
+#include <vtkSmartPointer.h>
 #include <vtkRendererCollection.h>
 #include <vtkCamera.h>
 #include <vtkInteractorStyleTrackballCamera.h>
@@ -181,16 +182,15 @@ QVTKFrameBufferObjectItem::QVTKFrameBufferObjectItem()
 
     {
         // create a default interactor
-        QVTKInteractor* iren = QVTKInteractor::New();
+        vtkSmartPointer<QVTKInteractor> iren = QVTKInteractor::New();
         m_win->SetInteractor(iren);
         iren->Initialize();
 
         // now set the default style
-        vtkInteractorStyle* s = vtkInteractorStyleTrackballCamera::New();
-        iren->SetInteractorStyle(s);
+        vtkSmartPointer<vtkInteractorStyleTrackballCamera> style =
+            vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New(); //like paraview
 
-        iren->Delete();
-        s->Delete();
+        iren->SetInteractorStyle(style);
     }
 
     // tell the interactor the size of this window
