@@ -10,7 +10,7 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*,EnvironmentModel
 
 <!ELEMENT model_rules (#PCDATA)>
 <!ELEMENT format_rules (#PCDATA)>
-<!ATTLIST format_rules format CDATA #REQUIRED>
+<!ATTLIST format_rules format CDATA #IMPLIED>
 
 <!ELEMENT units EMPTY>
 <!ATTLIST units length (m|dm|cm|mm) #IMPLIED>
@@ -95,5 +95,6 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*,EnvironmentModel
 <!ELEMENT conversionIdJoints 		((idPiper,idFormat,NameFormat,key)*)>
 <!ELEMENT conversionIdFrames		((idPiper,idFormat,NameFormat,key)*)>
 
-<!ELEMENT EnvironmentModel (#PCDATA)>
+<!ELEMENT EnvironmentModel (format_rules,file,units)>
 <!ATTLIST EnvironmentModel name CDATA #REQUIRED>
+<!ELEMENT file (#PCDATA)>
