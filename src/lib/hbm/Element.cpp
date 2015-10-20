@@ -135,6 +135,7 @@ namespace piper {
 				}
 			}
 			// 
+			vector<ElemDef> freeface;
 			if (vface.size()>0) {
 				sort(vface.begin(), vface.end(), CompElem());
 				map< ElemDef, unsigned int, CompElem> elemocurence;
@@ -145,13 +146,12 @@ namespace piper {
 						elemocurence[ *it]++;
 				}
 				// keep only face that appear once
-				vector<ElemDef> freeface;
 				for (map< ElemDef, unsigned int, CompElem>::const_iterator it=elemocurence.begin(); it!=elemocurence.end(); ++it) {
 					if (it->second == 1)
 						freeface.push_back( it->first);
 				}
-				return freeface;
 			}
+			return freeface;
 		}
 
 		ElementType Element3D::getTypeFromN( const int& n) {
