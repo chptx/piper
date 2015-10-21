@@ -1,9 +1,5 @@
 project(sofaTools)
 
-# sofa
-link_directories(${SOFA_LIBRARY_DIRS})
-include_directories(${SOFA_INCLUDE_DIRS})
-
 # some sofa header need boost
 find_package(Boost REQUIRED)
 include_directories(${Boost_INCLUDE_DIRS})
@@ -27,6 +23,7 @@ set(SWIG_FILES
     sofaTools.i
 )
 
+message("CMAKE_MODULE_PATH: ${CMAKE_MODULE_PATH}")
 find_package(SofaSimulation REQUIRED)
 
 # RPATH for unix, used at install time to set rpath of executable
