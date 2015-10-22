@@ -26,12 +26,6 @@ set(DATA_CSV_FILES
 
 set(ANATOMYDB_FILE "${piper-app_BINARY_DIR}/anatomyDB.sqlite")
 
-if(MSVC)
-foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
-    file(COPY "${ANATOMYDB_FILE}" DESTINATION "${piper-app_BINARY_DIR}/${CONFIGURATION}")
-endforeach()
-endif()
-
 add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES} ${ANATOMYDB_FILE})
 target_link_libraries(${PROJECT_NAME} Qt5::Core Qt5::Sql)
 
@@ -54,6 +48,16 @@ add_custom_command(
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/data"
     COMMENT "Building database from csv files"
 )
+
+if(MSVC)
+foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
+    add_custom_target("copyAnatomyDb_${CONFIGURATION}" 
+                      COMMAND ${CMAKE_COMMAND} -E copy "${ANATOMYDB_FILE}" "${piper-app_BINARY_DIR}/${CONFIGURATION}"
+					  DEPENDS ${ANATOMYDB_FILE}
+					  COMMENT "Copy anatomyDB.sqlite for configuration ${CONFIGURATION}"
+	)
+endforeach()
+endif()
 
 if(WIN32)
     install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
