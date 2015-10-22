@@ -98,21 +98,28 @@ public:
 	*
 	*/
 	EnvironmentModel& getEnvironmentModel( std::string const& name) const;
-
 	/*!
 	*  \brief write environement model
 	*
-	*  write environement model
+	*  write environement model in XML element
+	*
+	*/
+	void write(const std::string& file) const;
+
+	/*!
+	*  \brief serialize environement model
+	*
+	*  write environement model in XML element
 	*
 	*/
 	void serializeXml(tinyxml2::XMLElement* element, std::string const& modelpath) const;
-	///*!
-	//*  \brief read environement model
-	//*
-	//*  read environement model
-	//*
-	//*/
-	//void read(const std::string& filemetadata, std::string const& modelpath);
+	/*!
+	*  \brief read environement model
+	*
+	*  read environement model
+	*
+	*/
+	void read(const std::string& file);
 
 private:
 	MapEnvironmentModel m_models;

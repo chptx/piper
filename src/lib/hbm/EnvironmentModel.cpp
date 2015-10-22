@@ -11,9 +11,10 @@ namespace piper {
 		EnvironmentModel::EnvironmentModel( std::string const& name, std::string const& file, 
 			std::string const& formatrulesFile, std::string const& lengthUnit) {
 				parser::ParserModelFile* p = new parser::ParserModelFile( formatrulesFile);
-				m_file=file;
-				m_name = name;
 				m_envmodel.parse( p, file, false);
+
+				m_file=file;
+				m_name = name;		
 				m_lengthUnit = lengthUnit;
 				m_sourceFormat = formatrulesFile;
 		}
@@ -53,24 +54,18 @@ namespace piper {
 
 		}
 
-		std::string const EnvironmentModel::file(std::string const& originpath) const {
-			return absolutePath(m_file, originpath);
+		//std::string const EnvironmentModel::file(std::string const& originpath) const {
+		//	return absolutePath(m_file, originpath);
+		//}
+
+		//std::string EnvironmentModel::sourceFormat(std::string const& originpath) const {
+		//	return absolutePath(m_sourceFormat, originpath);
+		//}
+
+		std::string EnvironmentModel::sourceFormat() const {
+			return m_sourceFormat;
 		}
 
-		std::string EnvironmentModel::sourceFormat(std::string const& originpath) const {
-			return absolutePath(m_sourceFormat, originpath);
-		}
-
-		std::string EnvironmentModel::absolutePath(std::string const& inputpath, std::string const& originpath) {
-			boost::filesystem::path path(inputpath);
-			if (path.is_absolute())
-				return inputpath;
-			else {
-				boost::filesystem::path absolutePath(originpath);
-				absolutePath /= inputpath;
-				return  absolutePath.string();
-			}
-		}
 
 	}
 }

@@ -358,19 +358,19 @@ void Metadata::read(std::string file)
 
 void Metadata::write(const std::string &file)
 {
- 	updateModelPath(file);
    // compute new source and mesh, update modelPath
     boost::filesystem::path filePath(file);
     boost::filesystem::path sourcePath(this->sourcePath());
 	boost::filesystem::path rulePath(this->rulePath());
 	boost::filesystem::path formatrulePath(this->sourceFormat());
-	boost::filesystem::path modelPath(this->modelPath());
     m_mesh = filePath.stem().string()+".vtu";
-    m_source = relativePath(sourcePath, modelPath).string();
-	m_rules = relativePath(rulePath, modelPath).string();
-	m_sourceFormat = relativePath(formatrulePath, modelPath).string();
+	m_source = relativePath(sourcePath, filePath.parent_path()).string();
+	m_rules = relativePath(rulePath, filePath.parent_path()).string();
+	m_sourceFormat = relativePath(formatrulePath, filePath.parent_path()).string();
 
-    // build tinyxml document
+	updateModelPath(file);
+	
+	// build tinyxml document
     tinyxml2::XMLDocument model;
     tinyxml2::XMLElement* element;
 

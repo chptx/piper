@@ -12,6 +12,17 @@ using namespace std;
 namespace piper { 
 	namespace hbm {
 
+		std::string absolutePath(std::string const& inputpath, std::string const& originpath) {
+			boost::filesystem::path path(inputpath);
+			if (path.is_absolute())
+				return inputpath;
+			else {
+				boost::filesystem::path absolutePath(originpath);
+				absolutePath /= inputpath;
+				return  absolutePath.string();
+			}
+		}
+
 		// boost::filesystem doesn't have this functionnality !
 		boost::filesystem::path relativePath(const boost::filesystem::path &path, const boost::filesystem::path &relative_to)
 		{
