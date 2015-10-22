@@ -50,7 +50,6 @@ namespace piper {
 				for (itn = vid.begin(); itn != vid.end(); ++itn) {
 					m_envmodel.get<Node>(*itn)->get() *= rap;
 				}
-				m_lengthUnit = targetunit;
 			}
 
 		}
