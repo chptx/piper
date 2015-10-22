@@ -20,23 +20,7 @@ namespace piper {
 
 		std::string space2underscore(std::string const& text);
 
-		// **********************************************************
-		// FilePart utility
-		// **********************************************************
-		struct FileParts
-		{
-			std::string path;
-			std::string name;
-			std::string ext;
-			std::string fullname() const {	return path+name+ext;}
-			//void print() const {
-			//	std::cout << "file directory : " << path << std::endl;
-			//	std::cout << "file           : " <<  name << ext << std::endl<<std::endl;
-			//}
-		};
-		// utility
-		FileParts fileparts(const std::string& filename);
-		FileParts fileparts(const std::string& directory, const std::string& filename);
+
 		std::vector<std::string> split(const std::string &s, char delim);
 		bool dirExists(const char *path);
 		bool fileExists(const char *file);

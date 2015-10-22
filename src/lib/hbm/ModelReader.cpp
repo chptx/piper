@@ -16,16 +16,16 @@ namespace piper {
 				cout << filename << endl;
 			}
 			stringstream ss;
-			readVTK( fileparts( filename), femodel, ss);
+			readVTK( filename, femodel, ss);
 		}
 
 
-		bool ModelReader::readVTK(const FileParts filename, FEModel *femodel, std::stringstream& ss) {
+		bool ModelReader::readVTK(const string& filename, FEModel *femodel, std::stringstream& ss) {
 			tinyxml2::XMLDocument model;
-			model.LoadFile(filename.fullname().c_str());
+			model.LoadFile(filename.c_str());
 			if (model.Error()) {
 				stringstream str;
-				str << "[FAILED] Load model file: " << filename.fullname().c_str() << endl;
+				str << "[FAILED] Load model file: " << filename.c_str() << endl;
 				if(model.ErrorName())	    str << model.ErrorName() << std::endl;
 				if(model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
 				if(model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
