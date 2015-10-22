@@ -51,6 +51,11 @@ if (OPENMP_FOUND)
     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
 endif()
 
+# Sofa
+set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
+list(APPEND CMAKE_PREFIX_PATH "${SOFA_ROOT}/lib/cmake")
+message("CMAKE_PREFIX_PATH: ${CMAKE_PREFIX_PATH}")
+
 # RPATH for unix, used at install time to set rpath of executable
 if(UNIX)
     # use, i.e. don't skip the full RPATH for the build tree
