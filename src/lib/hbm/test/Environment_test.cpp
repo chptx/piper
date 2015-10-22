@@ -38,26 +38,21 @@ TEST_F(Environment_test, addModel) {
 
 TEST_F(Environment_test, read) {
 	env.clear();
-	Metadata metadata;
-	metadata.read("data/model_env.pmd");
-	env.read("data/model_env.pmd", metadata.modelPath());
+	env.read("data/project_withEnv.piper");
 	check();
 	env.clear();
 }
 
 TEST_F(Environment_test, write) {
 	env.clear();
-	Metadata metadata;
-	metadata.read("data/model_env.pmd");
-	env.read("data/model_env.pmd", metadata.modelPath());
+	env.read("data/project_withEnv.piper");
 	// write current model to tmp
 	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
-	tmp /= "piper_hbm_test_EnvModel.pmd";
-	metadata.write(tmp.string());
-	env.writeEnvironmentModelMetadata(tmp.string(), metadata.modelPath());
+	tmp /= "piper_hbm_test_EnvModel.piper";
+	env.write(tmp.string());
 	env.clear();
 	// read it
-	env.read(tmp.string(), metadata.modelPath());
+	env.read(tmp.string());
 	check();
 	env.clear();
 }

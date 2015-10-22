@@ -18,10 +18,20 @@
 /** \ingroup libhbm
  * @{
  */
-
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
 
 namespace piper {
 	namespace hbm {
+
+		HBM_EXPORT std::string absolutePath(std::string const& path, std::string const& originpath);
 
 		boost::filesystem::path relativePath(const boost::filesystem::path &path, const boost::filesystem::path &relative_to);
 

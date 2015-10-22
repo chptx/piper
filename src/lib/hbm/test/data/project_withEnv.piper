@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE piper SYSTEM "piper.dtd">
 <piper version="0.5">
-    <source>model_01.dyn</source>
-    <mesh>model_01.vtu</mesh>
-    <model_rules>model_01_description_LSDyna.pmr</model_rules>
-    <format_rules format="LSDyna">../../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
-    <units length="cm" />
     <EnvironmentModel name="Env_test">
         <format_rules>../../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
         <file>env.dyn</file>

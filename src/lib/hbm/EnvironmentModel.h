@@ -72,7 +72,7 @@ public:
 	*  \param originpath: path of the piper model
 	*
 	*/
-	std::string const file(std::string const& originpath) const;
+	//std::string const file(std::string const& originpath) const;
 	std::string const file() const { return m_file; }
 	/*!
 	*  \brief
@@ -98,18 +98,11 @@ public:
 	*  \param originpath: path of the piper model
 	*
 	*/
-	std::string sourceFormat(std::string const& originpath) const;
+	//std::string sourceFormat(std::string const& originpath) const;
+	std::string sourceFormat() const;
 
 	void clear();
-	/*!
-	*  \brief
-	*
-	*  define absolute path from relative path 
-	*
-	*  \param originpath: path of the piper model
-	*
-	*/
-	static  std::string absolutePath(std::string const& path, std::string const& originpath);
+
 
 private:
 	FEModel m_envmodel;
