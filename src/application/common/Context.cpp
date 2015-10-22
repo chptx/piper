@@ -20,6 +20,7 @@
 #include <boost/filesystem.hpp>
 
 #include "version.h"
+#include "hbm/Helper.h"
 
 
 namespace piper {
@@ -85,8 +86,6 @@ Context& Context::instance() {
 Context::Context()
 	: m_isBusy(false)
 	, m_projectFile()
-	, m_projectName()
-	, m_projectPath()
 	, m_model()
     , m_logMessage()
     , m_logStream(&m_logMessage, QIODevice::Append)
@@ -422,7 +421,10 @@ void Context::clear()
 
 void Context::readProject(std::string const& file)
 {
-	updateProjectPathandName(file);
+	boost::filesystem::path filePath(file);
+	std::string filepathabs = boost::filesystem::absolute(filePath).parent_path().string();
+
+	m_projectFile = QUrl(QString::fromStdString(file));
 
 	tinyxml2::XMLDocument project;
 	project.LoadFile(file.c_str());
@@ -452,7 +454,7 @@ void Context::readProject(std::string const& file)
 	element = project.FirstChildElement("piper")->FirstChildElement("hbm");
 	if (element != nullptr) {
 		if (element->GetText() != nullptr)
-		openModel(absolutePath(element->GetText()));
+			openModel(piper::hbm::absolutePath(element->GetText(), filepathabs));
 	}
 	else
 		Context::log() << WARNING << "No Human Body Model in project  " << m_projectFile.path() << lendl;
@@ -461,8 +463,8 @@ void Context::readProject(std::string const& file)
 	element = project.FirstChildElement("piper")->FirstChildElement("EnvironmentModel");
 	while (element != nullptr) {
 		std::string name = element->Attribute("name");
-		std::string sourceformat = absolutePath(element->FirstChildElement("format_rules")->GetText());
-		std::string file = absolutePath(element->FirstChildElement("file")->GetText());
+		std::string sourceformat = piper::hbm::absolutePath(element->FirstChildElement("format_rules")->GetText(), filepathabs);
+		std::string file = piper::hbm::absolutePath(element->FirstChildElement("file")->GetText(), filepathabs);
 		std::string unit = element->FirstChildElement("units")->Attribute("length");
 		addenvModel(name, file, sourceformat, unit);
 		element = element->NextSiblingElement("EnvironmentModel");
@@ -472,7 +474,9 @@ void Context::readProject(std::string const& file)
 
 void Context::writeProject(std::string const& file)
 {
-	updateProjectPathandName(file);
+	boost::filesystem::path filePath(file);
+	std::string filepathabs = boost::filesystem::absolute(filePath).parent_path().string();
+	m_projectFile = QUrl(QString::fromStdString(file));
 
 	// build tinyxml document
 	tinyxml2::XMLDocument project;
@@ -488,13 +492,13 @@ void Context::writeProject(std::string const& file)
 	project.InsertEndChild(xmlPiper);
 
 	// model file
-	std::string modelFile = m_projectName + ".pmd";
+	std::string modelFile = filePath.stem().string() + ".pmd";
 	element = project.NewElement("hbm");
 	element->SetText(modelFile.c_str());
 	xmlPiper->InsertEndChild(element);
 
 	// environment models
-	m_env.serializeXml(xmlPiper, m_projectPath);
+	m_env.serializeXml(xmlPiper, filepathabs);
 
 	// write tinyxml document
 	project.SaveFile(file.c_str());
@@ -506,30 +510,11 @@ void Context::writeProject(std::string const& file)
 	}
 
 	// write hbm
-	boost::filesystem::path modelFilePath = boost::filesystem::path(m_projectPath) / boost::filesystem::path(modelFile);
+	boost::filesystem::path modelFilePath = boost::filesystem::path(filepathabs) / boost::filesystem::path(modelFile);
 	saveModel(modelFilePath.string());
 
 }
 
 
-void Context::updateProjectPathandName(std::string const& file)
-{
-	boost::filesystem::path filePath(file);
-	m_projectPath = boost::filesystem::absolute(filePath.parent_path()).string();
-	m_projectName = filePath.stem().string();
-}
 
-std::string Context::absolutePath(std::string const& p) const
-{
-	if (p.empty())
-		return p;
-	boost::filesystem::path path(p);
-	if (path.is_absolute())
-		return p;
-	else {
-		boost::filesystem::path absolutePath(m_projectPath);
-		absolutePath /= path;
-		return  absolutePath.string();
-	}
-}
 }

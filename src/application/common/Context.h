@@ -168,8 +168,6 @@ private:
 	// write a project file
 	void writeProject(std::string const& file);
 
-	void updateProjectPathandName(std::string const& file);
-	std::string absolutePath(std::string const& path) const;
 
 	QFutureWatcher<void> m_projectOperationWatcher;
 	QFutureWatcher<void> m_modelOperationWatcher;
@@ -178,8 +176,8 @@ private:
 
     bool m_isBusy; ///< Is the application busy ? to notify the GUI
 	QUrl m_projectFile; ///< current project file
-	std::string m_projectPath;
-	std::string m_projectName;
+	//std::string m_projectPath;
+	//std::string m_projectName;
 	//QUrl m_modelFile; ///< current model
     hbm::HumanBodyModel m_model;
 	hbm::EnvironmentModels m_env;
