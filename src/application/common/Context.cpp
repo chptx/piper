@@ -81,7 +81,7 @@ void wrap_EnvironementModel_add(hbm::EnvironmentModels *model, std::string const
 void wrap_HumanBodyModel_read(hbm::HumanBodyModel *model, std::string const& filename, hbm::EnvironmentModels *modelenv) {
 	try {
 		model->read(filename);
-		modelenv->read(filename, model->metadata().modelPath());
+		//modelenv->read(filename, model->metadata().modelPath());
 		Context::log() << DONE << lendl;
 	}
 	catch (std::exception const& e) {
@@ -92,8 +92,9 @@ void wrap_HumanBodyModel_read(hbm::HumanBodyModel *model, std::string const& fil
 
 void wrap_HumanBodyModel_write(hbm::HumanBodyModel *model, std::string const& filename, hbm::EnvironmentModels *modelenv) {
 	try {
+		//std::cout << filename << std::endl;
 		model->write(filename);
-		modelenv->writeEnvironmentModelMetadata(filename, model->metadata().modelPath());
+		//modelenv->writeEnvironmentModelMetadata(filename, model->metadata().modelPath());
 		Context::log() << DONE << lendl;
 	}
 	catch (std::exception const& e) {
@@ -122,6 +123,14 @@ Context::Context()
             SLOT(onOperationStarted()));
     connect(&m_targetOperationWatcher, SIGNAL(finished()),
             SLOT(onTargetOperationFinished()));
+	connect(&m_projectOperationWatcher, SIGNAL(started()),
+		SLOT(onOperationStarted()));
+	connect(&m_projectOperationWatcher, SIGNAL(finished()),
+		SLOT(onProjectOperationFinished()));
+	connect(&m_envOperationWatcher, SIGNAL(started()),
+		SLOT(onOperationStarted()));
+	connect(&m_envOperationWatcher, SIGNAL(finished()),
+		SLOT(onEnvOperationFinished()));
 }
 
 void Context::setBusy(bool busy)
@@ -194,6 +203,14 @@ bool Context::validxml(std::string const& file, std::string const& dtd, std::str
 	return true;
 }
 
+void Context::newEmptyProject()
+{
+	clearLog();
+	Context::log() << START << "New Empty Project" << lendl;
+	clear();
+	Context::log() << DONE << lendl;
+	onProjectOperationFinished();
+}
 
 void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
 {
@@ -243,7 +260,6 @@ void Context::openModel(std::string const& modelFile)
 
     if (BatchEngine::instance().isBatchMode()) {
         model().read(modelFile);
-		environment().read(modelFile, model().metadata().modelPath());
 	}
     else {
         void (*readWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const&)
@@ -268,8 +284,8 @@ void Context::saveModel(std::string const& modelFile)
     Context::log() << START << "Save model: " << m_modelFile.path() << " (+.vtu)" << lendl;
     // TODO: save the model does not change the model, this we do emit modelChanged
     if (BatchEngine::instance().isBatchMode()) {
-        model().write(_modelFile);
-		environment().writeEnvironmentModelMetadata( _modelFile, model().metadata().modelPath());
+		model().write(modelFile);
+		//environment().serializeXml(modelFile, model().metadata().modelPath());
 	}
     else {
         void (*writeWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const&)
@@ -311,11 +327,7 @@ void Context::addenvModel(std::string const& name, std::string const& envmodelFi
 	if (BatchEngine::instance().isBatchMode())
 		environment().addModel(name, envmodelFile, formatrulesFile, lengthUnit);
 	else {
-		//        void (*setSourceWrapperPtr)(piper::hbm::HumanBodyModel*, void (HumanBodyModel::*)(std::string const&, std::string const&, std::string const&, std::string const&), std::string const&, std::string const&, std::string const&, std::string const& );
-		//        m_modelOperationWatcher.setFuture( QtConcurrent::run(
-		//                                               setSourceWrapperPtr,
-		//                                               &m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&, std::string const&, std::string const&)) &HumanBodyModel::setSource, formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit ) );
-		m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_EnvironementModel_add, &m_env, name,
+		m_envOperationWatcher.setFuture(QtConcurrent::run(&wrap_EnvironementModel_add, &m_env, name,
 			envmodelFile, formatrulesFile, lengthUnit));
 	}
 }
@@ -346,6 +358,20 @@ void Context::onModelOperationFinished()
     setBusy(false);
     Context::log() << DONE << TIMING(timing.elapsed()) << lendl;
     modelChanged();
+}
+
+void Context::onProjectOperationFinished()
+{
+	setBusy(false);
+	//Context::log() << DONE << "project " << TIMING(timing.elapsed()) << lendl;
+	projectChanged();
+}
+
+void Context::onEnvOperationFinished()
+{
+	setBusy(false);
+	//Context::log() << DONE << "project " << TIMING(timing.elapsed()) << lendl;
+	envChanged();
 }
 
 TargetList& Context::target()
@@ -391,4 +417,124 @@ void Context::onTargetOperationFinished()
     targetChanged();
 }
 
+void Context::clear()
+{
+	m_projectFile.clear();
+	m_model.clear();
+	m_env.clear();
+	m_target.clear();
+}
+
+void Context::readProject(std::string const& file)
+{
+	updateProjectPathandName(file);
+
+	tinyxml2::XMLDocument project;
+	project.LoadFile(file.c_str());
+	if (project.Error()) {
+		clear();
+		std::stringstream str;
+		str << "[FAILED] Load project file: " << file << std::endl;
+		if (project.ErrorName())	    str << project.ErrorName() << std::endl;
+		if (project.GetErrorStr1())	str << project.GetErrorStr1() << std::endl;
+		if (project.GetErrorStr2())	str << project.GetErrorStr2() << std::endl;
+		throw std::runtime_error(str.str().c_str());
+	}
+
+	tinyxml2::XMLElement* element;
+
+	// piper app version  which was used to write this file
+	std::string version = project.FirstChildElement("piper")->Attribute("version");
+	std::vector<std::string> tokens;
+	boost::split(tokens, version, boost::is_any_of("."));
+
+	// to be used internally, in parseXml() methods, if necessary
+	unsigned int fileVersionMajor, fileVersionMinor;
+	std::istringstream(tokens[0]) >> fileVersionMajor;
+	std::istringstream(tokens[1]) >> fileVersionMinor;
+
+	// hbm
+	element = project.FirstChildElement("piper")->FirstChildElement("hbm");
+	if (element != nullptr) {
+		if (element->GetText() != nullptr)
+		openModel(absolutePath(element->GetText()));
+	}
+	else
+		Context::log() << WARNING << "No Human Body Model in project  " << m_projectFile.path() << lendl;
+
+	// environment models
+	element = project.FirstChildElement("piper")->FirstChildElement("EnvironmentModel");
+	while (element != nullptr) {
+		std::string name = element->Attribute("name");
+		std::string sourceformat = absolutePath(element->FirstChildElement("format_rules")->GetText());
+		std::string file = absolutePath(element->FirstChildElement("file")->GetText());
+		std::string unit = element->FirstChildElement("units")->Attribute("length");
+		addenvModel(name, file, sourceformat, unit);
+		element = element->NextSiblingElement("EnvironmentModel");
+	}
+
+}
+
+void Context::writeProject(std::string const& file)
+{
+	updateProjectPathandName(file);
+
+	// build tinyxml document
+	tinyxml2::XMLDocument project;
+	tinyxml2::XMLElement* element;
+
+	project.InsertEndChild(project.NewDeclaration());
+	project.InsertEndChild(project.NewUnknown("DOCTYPE piper SYSTEM \"piper.dtd\""));
+
+	tinyxml2::XMLElement* xmlPiper = project.NewElement("piper");
+	std::ostringstream version;
+	version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR;
+	xmlPiper->SetAttribute("version", version.str().c_str());
+	project.InsertEndChild(xmlPiper);
+
+	// model file
+	std::string modelFile = m_projectName + ".pmd";
+	element = project.NewElement("hbm");
+	element->SetText(modelFile.c_str());
+	xmlPiper->InsertEndChild(element);
+
+	// environment models
+	m_env.serializeXml(xmlPiper, m_projectPath);
+
+	// write tinyxml document
+	project.SaveFile(file.c_str());
+	if (project.Error()) {
+		std::cerr << "[FAILED] Save model file: " << file << std::endl;
+		if (project.ErrorName())    std::cerr << project.ErrorName() << std::endl;
+		if (project.GetErrorStr1()) std::cerr << project.GetErrorStr1() << std::endl;
+		if (project.GetErrorStr2()) std::cerr << project.GetErrorStr2() << std::endl;
+	}
+
+	// write hbm
+	boost::filesystem::path modelFilePath = boost::filesystem::path(m_projectPath) / boost::filesystem::path(modelFile);
+	saveModel(modelFilePath.string());
+
+}
+
+
+void Context::updateProjectPathandName(std::string const& file)
+{
+	boost::filesystem::path filePath(file);
+	m_projectPath = boost::filesystem::absolute(filePath.parent_path()).string();
+	m_projectName = filePath.stem().string();
+}
+
+std::string Context::absolutePath(std::string const& p) const
+{
+	if (p.empty())
+		return p;
+	boost::filesystem::path path(p);
+	if (path.is_absolute())
+		return p;
+	else {
+		boost::filesystem::path absolutePath(m_projectPath);
+		absolutePath /= path;
+		return  absolutePath.string();
+	}
+}
 }

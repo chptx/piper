@@ -59,68 +59,65 @@ namespace piper {
 			return list;
 		}
 
-		void EnvironmentModels::writeEnvironmentModelMetadata(const std::string& filemetadata, std::string const& modelpath) {
+		void EnvironmentModels::serializeXml(tinyxml2::XMLElement* element, std::string const& modelpath) const{
 
-			tinyxml2::XMLDocument model;
-			model.LoadFile(filemetadata.c_str());
-			tinyxml2::XMLElement* xmlPiper = model.FirstChildElement("piper");
-			tinyxml2::XMLElement* element;
 
 			std::vector<std::string> vlist=getListNames();
 			for (std::vector<std::string>::const_iterator it=vlist.begin(); it!=vlist.end(); ++it) {
-				element = model.NewElement("EnvironmentModel");
-				element->SetAttribute( "name", getEnvironmentModel( *it).name().c_str());
+				tinyxml2::XMLElement* elementadd;
+				elementadd = element->GetDocument()->NewElement("EnvironmentModel");
+				elementadd->SetAttribute("name", getEnvironmentModel(*it).name().c_str());
+				element->InsertEndChild(elementadd);
 
 				//formatrules
-				tinyxml2::XMLElement* xmlFormat = model.NewElement("format_rules");
+				tinyxml2::XMLElement* xmlFormat = element->GetDocument()->NewElement("format_rules");
 				boost::filesystem::path sourceFormatt(getEnvironmentModel(*it).sourceFormat(modelpath));
 				std::string relativesourceFormatpath = relativePath(sourceFormatt, modelpath).string();
 				xmlFormat->SetText(relativesourceFormatpath.c_str());
-				element->InsertEndChild(xmlFormat);
+				elementadd->InsertEndChild(xmlFormat);
 
 				//file
-				tinyxml2::XMLElement* xmlFile = model.NewElement("file");
+				tinyxml2::XMLElement* xmlFile = element->GetDocument()->NewElement("file");
 				boost::filesystem::path sourceEnv(getEnvironmentModel(*it).file(modelpath));
 				std::string relativesourcepath = relativePath(sourceEnv, modelpath).string();
 				xmlFile->SetText(relativesourcepath.c_str());
-				element->InsertEndChild(xmlFile);
+				elementadd->InsertEndChild(xmlFile);
 
 				// units
-				tinyxml2::XMLElement* xmlUnit = model.NewElement("units");
+				tinyxml2::XMLElement* xmlUnit = element->GetDocument()->NewElement("units");
 				xmlUnit->SetAttribute("length", getEnvironmentModel(*it).lengthUnit().c_str());
-				element->InsertEndChild(xmlUnit);
+				elementadd->InsertEndChild(xmlUnit);
 
-				xmlPiper->InsertEndChild(element);
+				//element->InsertEndChild(elementadd);
 			}
-			model.SaveFile(filemetadata.c_str());
 
 		}
 
-		void EnvironmentModels::read(const std::string& filemetadata, std::string const& modelpath) {
-			tinyxml2::XMLDocument model;
-			model.LoadFile(filemetadata.c_str());
-			if (model.Error()) {
-				std::cerr << "[FAILED] Load model file: " << filemetadata << std::endl;
-				if(model.ErrorName())    std::cerr << model.ErrorName() << std::endl;
-				if(model.GetErrorStr1()) std::cerr << model.GetErrorStr1() << std::endl;
-				if(model.GetErrorStr2()) std::cerr << model.GetErrorStr2() << std::endl;
-				return;
-			}
+		//void EnvironmentModels::read(const std::string& filemetadata, std::string const& modelpath) {
+		//	tinyxml2::XMLDocument model;
+		//	model.LoadFile(filemetadata.c_str());
+		//	if (model.Error()) {
+		//		std::cerr << "[FAILED] Load model file: " << filemetadata << std::endl;
+		//		if(model.ErrorName())    std::cerr << model.ErrorName() << std::endl;
+		//		if(model.GetErrorStr1()) std::cerr << model.GetErrorStr1() << std::endl;
+		//		if(model.GetErrorStr2()) std::cerr << model.GetErrorStr2() << std::endl;
+		//		return;
+		//	}
 
-			clear();
-			tinyxml2::XMLElement* element;
+		//	clear();
+		//	tinyxml2::XMLElement* element;
 
-			//
-			element = model.FirstChildElement("piper")->FirstChildElement("EnvironmentModel");
-			while(element!=nullptr) {
-				std::string name=element->Attribute("name");
-				std::string sourceformat = element->FirstChildElement("format_rules")->GetText();
-				std::string file = element->FirstChildElement("file")->GetText();
-				std::string unit = element->FirstChildElement("units")->Attribute("length");
-				addModel(name, EnvironmentModel::absolutePath(file, modelpath), EnvironmentModel::absolutePath(sourceformat, modelpath), unit);
-				element = element->NextSiblingElement("EnvironmentModel");
-			}
-		}
+		//	//
+		//	element = model.FirstChildElement("piper")->FirstChildElement("EnvironmentModel");
+		//	while(element!=nullptr) {
+		//		std::string name=element->Attribute("name");
+		//		std::string sourceformat = element->FirstChildElement("format_rules")->GetText();
+		//		std::string file = element->FirstChildElement("file")->GetText();
+		//		std::string unit = element->FirstChildElement("units")->Attribute("length");
+		//		addModel(name, EnvironmentModel::absolutePath(file, modelpath), EnvironmentModel::absolutePath(sourceformat, modelpath), unit);
+		//		element = element->NextSiblingElement("EnvironmentModel");
+		//	}
+		//}
 
 
 	}

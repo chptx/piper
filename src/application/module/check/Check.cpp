@@ -25,7 +25,8 @@ Check::Check()
 {
     connect(&Context::instance(), &Context::modelChanged, this, &Check::check);
     connect(&Context::instance(), &Context::targetChanged, this, &Check::check);
-    check();
+	connect(&Context::instance(), &Context::envChanged, this, &Check::check);
+	check();
 }
 
 QString Check::info() const

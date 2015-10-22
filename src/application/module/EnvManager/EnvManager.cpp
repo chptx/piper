@@ -97,7 +97,7 @@ void TableEnvModel::clear() {
 
 EnvManager::EnvManager(): m_tablemodel( new TableEnvModel( )), m_count(0), m_defaultname("Env_0")
 {
-    connect(&Context::instance(), &Context::modelChanged, this, &EnvManager::update);
+    connect(&Context::instance(), &Context::envChanged, this, &EnvManager::update);
     update(); 
 }
 
@@ -117,6 +117,7 @@ void EnvManager::update()
 	std::vector<std::string> list = env.getListNames();
 	for(std::vector<std::string>::const_iterator it=list.begin(); it!=list.end(); ++it) {
 		m_mapfile[*it]=env.getEnvironmentModel( *it).file();
+		//std::cout << env.getEnvironmentModel(*it).name() << std::endl;
 		if (it->size()>4 && it->size()<6) {
 			std::string cur=*it;
 			if (cur.substr(0, 4) == "Env_") {
@@ -148,7 +149,7 @@ void EnvManager::addEnvModel(const QString& name, const QUrl& envmodelFile, cons
 }
 
 void EnvManager::delEnvModel( const QString& name) {
-	std::cout << "delete : " << name.toStdString() << std::endl;
+	//std::cout << "delete : " << name.toStdString() << std::endl;
 	if (!name.isEmpty()) {
 		Context::instance().environment().deleteEnvironmentModel( name.toStdString());
 		update();
