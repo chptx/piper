@@ -31,7 +31,7 @@ namespace hbm {
  * It is used to write/read the target to/from an xml file.
  * - a value() method to return the value of the target.
  */
-class AbstractTarget {
+class HBM_EXPORT AbstractTarget {
 public:
 
     AbstractTarget() {}
