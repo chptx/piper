@@ -11,12 +11,19 @@
 
 #include "types.h"
 
+#define BOOST_FILESYSTEM_NO_DEPRECATED
+#include <boost/filesystem.hpp>
+#include <boost/algorithm/string.hpp>
 
 /** \ingroup libhbm
  * @{
  */
+
+
 namespace piper {
 	namespace hbm {
+
+		boost::filesystem::path relativePath(const boost::filesystem::path &path, const boost::filesystem::path &relative_to);
 
 		std::string space2underscore(std::string const& text);
 
