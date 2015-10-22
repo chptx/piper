@@ -26,6 +26,7 @@ set(DATA_CSV_FILES
 
 set(ANATOMYDB_FILE "${piper-app_BINARY_DIR}/anatomyDB.sqlite")
 
+
 add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE} ${ANATOMYDB_FILE})
 target_link_libraries(${PROJECT_NAME} Qt5::Core Qt5::Sql)
 
