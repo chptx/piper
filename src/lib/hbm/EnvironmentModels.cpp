@@ -45,7 +45,16 @@ namespace piper {
 			else return false;
 		}
 
-
+		bool EnvironmentModels::addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, std::string const& lengthUnit, std::string const& targetlenghtunit) {
+			std::string nameok = space2underscore(name);
+			EnvironmentModel* env = new EnvironmentModel(nameok, file, formatrulesFile, lengthUnit);
+			env->scaleLength(targetlenghtunit);
+			if (!isExistingName(nameok)) {
+				m_models[nameok] = env;
+				return true;
+			}
+			else return false;
+		}
 		EnvironmentModel& EnvironmentModels::getEnvironmentModel(std::string const& name) const {
 			if (isExistingName( name))
 				return *(m_models.at(name));
