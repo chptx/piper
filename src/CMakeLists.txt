@@ -54,7 +54,10 @@ endif()
 # Sofa
 set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
 list(APPEND CMAKE_PREFIX_PATH "${SOFA_ROOT}/lib/cmake")
-message("CMAKE_PREFIX_PATH: ${CMAKE_PREFIX_PATH}")
+
+if(WIN32)
+    list(APPEND CMAKE_PREFIX_PATH "${SOFA_ROOT}") # to find zlib, libpng, glew, glut
+endif()
 
 # RPATH for unix, used at install time to set rpath of executable
 if(UNIX)
