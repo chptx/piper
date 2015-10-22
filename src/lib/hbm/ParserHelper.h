@@ -14,6 +14,7 @@
 
 //#include "IdGenerator.h"
 #include "Metadata.h"
+#include "Helper.h"
 
 #include "tinyxml/tinyxml2.h"
 

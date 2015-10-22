@@ -1,6 +1,6 @@
 #include "ModelWriter.h"
 
-
+#include "Helper.h"
 
 #include <sstream>
 #include <numeric>
@@ -15,10 +15,10 @@ namespace piper {
 				cout << "----------------- " << endl;
 				cout << filename << endl;
 			}
-			writeVTK( fileparts( filename), femodel);
+			writeVTK( filename, femodel);
 		}
 
-		bool ModelWriter::writeVTK(const FileParts filename, const FEModel *femodel) {	
+		bool ModelWriter::writeVTK(const string& filename, const FEModel *femodel) {
 
 			//
 			stringstream s;
@@ -312,7 +312,7 @@ namespace piper {
 				dataArrayEltNid->InsertEndChild(eidtext);
 			}
 
-			if (tinyxml2::XML_NO_ERROR  == vtudoc.SaveFile( filename.fullname().c_str() ))
+			if (tinyxml2::XML_NO_ERROR  == vtudoc.SaveFile( filename.c_str() ))
 				return true;
 			else
 				return false;

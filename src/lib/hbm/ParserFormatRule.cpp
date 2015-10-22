@@ -8,6 +8,9 @@
 #include <string>
 #include <algorithm>
 
+#define BOOST_FILESYSTEM_NO_DEPRECATED
+#include <boost/filesystem.hpp>
+
 using namespace std;
 namespace piper {
 	namespace hbm {
@@ -408,8 +411,8 @@ namespace piper {
 				catch(std::exception e) {
 					std::stringstream str;
 					str << e.what() << endl;
-					FileParts fp=fileparts(p->curfile);
-					str << "file :" << fp.name << fp.ext << " at line number " << p->getCountLine()  << endl;
+					boost::filesystem::path curfilePath(p->curfile);
+					str << "file :" << curfilePath.filename() << " at line number " << p->getCountLine() << endl;
 					throw std::runtime_error(str.str().c_str());
 					return ;
 				}

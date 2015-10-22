@@ -24,7 +24,7 @@
 #include "Group.h"
 #include "Frame.h"
 #include "FEModelParameter.h"
-#include "Helper.h"
+//#include "Helper.h"
 #include "IdRegistrator.h"
 #include "types.h"
 

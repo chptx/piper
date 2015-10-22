@@ -22,48 +22,6 @@ namespace piper {
 			return textreturn;
 		}
 
-FileParts fileparts(const string& directory, const string& filename)
-		{
-
-			const string os_pathsep("/");
-
-			int idx0 = directory.rfind(os_pathsep);
-			int idx1 = filename.rfind(".");
-
-			FileParts fp;
-			if (directory.length()==0) fp.path.clear() ;
-			else {
-				if (idx0 == directory.npos) fp.path = directory;
-				else fp.path = directory + os_pathsep;
-			}
-
-			//if (idx0 == directory.npos && directory.length()>0) fp.path = directory;
-			//else if (idx0 == directory.npos && directory.length()==0) fp.path.clear() ;
-			//else if (idx0 != directory.npos && directory.length()>0) fp.path = directory + os_pathsep;;
-			//else fp.path = directory.substr(0,idx0+1);
-			//else fp.path = directory + os_pathsep;
-			fp.name = filename.substr(0,idx1);
-			fp.ext  = filename.substr(idx1);
-
-			return fp;
-		}
-
-		FileParts fileparts(const string& filename)
-		{
-
-			const string os_pathsep("/");
-
-			int idx0 = filename.rfind(os_pathsep);
-			int idx1 = filename.rfind(".");
-
-			FileParts fp;
-			if (idx0 == filename.npos) fp.path.clear() ;
-			else fp.path = filename.substr(0,idx0+1);
-			fp.name = filename.substr(idx0+1,idx1-idx0-1);
-			fp.ext  = filename.substr(idx1);
-
-			return fp;
-		}
 
 		std::vector<std::string> split(const std::string &s, char delim) {
 			std::vector<std::string> elems;

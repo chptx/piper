@@ -1,6 +1,7 @@
 #include "ParserModelFile.h"
 
 #include "FEModel.h"
+#include "Helper.h"
 
 
 #include <stack>
