@@ -212,7 +212,8 @@ ApplicationWindow {
 
     Action {
         id: importenvAction
-        text: qsTr("Manage Environment models")
+		enabled: context.hasModel
+		text: qsTr("Manage Environment models")
         tooltip: qsTr("Manage finite element environment models")
         onTriggered: importEnvModelDialog.open()
     }
