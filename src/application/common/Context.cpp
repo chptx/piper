@@ -43,11 +43,10 @@ void wrap_HumanBodyModel_setSource(hbm::HumanBodyModel *model, std::string const
 
 
 void wrap_EnvironementModel_add(hbm::EnvironmentModels *model, std::string const& name, std::string const& filename,
-	std::string const& formatrulefile, std::string const& lengthUnit) {
-									
+	std::string const& formatrulefile, std::string const& lengthUnit, std::string const& targetunit) {
 	try {
-		model->addModel(name, filename, formatrulefile, lengthUnit);
-        Context::log() << DONE << lendl;
+		model->addModel(name, filename, formatrulefile, lengthUnit, targetunit);
+		Context::log() << DONE << lendl;
     }
     catch (std::exception const& e) {
         Context::log() << ERRORMSG << e.what() << lendl;
@@ -323,10 +322,10 @@ void Context::addenvModel(const QString& name, const QUrl& envmodelFile, const Q
 
 void Context::addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatrulesFile, std::string const& lengthUnit) {
 	if (BatchEngine::instance().isBatchMode())
-		environment().addModel(name, envmodelFile, formatrulesFile, lengthUnit);
+		environment().addModel(name, envmodelFile, formatrulesFile, lengthUnit, model().metadata().lengthUnit());
 	else {
-		m_envOperationWatcher.setFuture(QtConcurrent::run(&wrap_EnvironementModel_add, &m_env, name,
-			envmodelFile, formatrulesFile, lengthUnit));
+		m_envOperationWatcher.setFuture(QtConcurrent::run(std::bind(&wrap_EnvironementModel_add, &m_env, name,
+			envmodelFile, formatrulesFile, lengthUnit, model().metadata().lengthUnit())));
 	}
 }
 
