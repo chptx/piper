@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE piper SYSTEM "piper.dtd">
-<piper version="0.1">
+<piper version="0.5">
     <source>model_01.dyn</source>
     <mesh>model_01.vtu</mesh>
     <model_rules>model_01_description_LSDyna.pmr</model_rules>

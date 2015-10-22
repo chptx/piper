@@ -21,7 +21,8 @@ using namespace hbm;
 
 Check::Check()
 {
-    connect(&Context::instance(), &Context::modelChanged, this, &Check::check);
+	connect(&Context::instance(), &Context::projectChanged, this, &Check::check);
+	connect(&Context::instance(), &Context::modelChanged, this, &Check::check);
     connect(&Context::instance(), &Context::targetChanged, this, &Check::check);
     check();
 }
@@ -124,7 +125,7 @@ void Check::check()
 		out << INFO << "Environment model: " <<  endl;
 		std::vector<std::string> list_envmodels = Context::instance().environment().getListNames();
 		for (std::vector<std::string>::const_iterator it=list_envmodels.begin(); it!=list_envmodels.end(); ++it) {
-			out << INFO << QString::fromStdString(Context::instance().environment().getEnvironmentModel( *it).name()) << " "
+			out << QString::fromStdString(Context::instance().environment().getEnvironmentModel( *it).name()) << " "
 				<< QString::fromStdString(Context::instance().environment().getEnvironmentModel( *it).file()) << " " ;
 			FEModel const& env=Context::instance().environment().getEnvironmentModel( *it).envmodel();
 			out << "(Nb nodes: " << env.getNbNode()

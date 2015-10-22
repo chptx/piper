@@ -25,7 +25,7 @@ using namespace hbm;
 
 Kriging::Kriging()
 {
-    connect(&Context::instance(), &Context::modelFileChanged, this, &Kriging::kriging);
+    connect(&Context::instance(), &Context::modelChanged, this, &Kriging::kriging);
     kriging();
 }
 

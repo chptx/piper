@@ -39,9 +39,11 @@ class PIPERCOMMON_EXPORT Context : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(bool isBusy READ isBusy NOTIFY isBusyChanged)
-    Q_PROPERTY(QStringList availableSourceFormat READ availableSourceFormat)
-    Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
-    Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
+	Q_PROPERTY(bool hasModel READ hasModel NOTIFY modelChanged)
+    //Q_PROPERTY(QStringList availableSourceFormat READ availableSourceFormat)
+    //Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
+	Q_PROPERTY(QUrl projectFile READ projectFile NOTIFY projectFileChanged)
+	Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
     Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
 
 public:
@@ -54,14 +56,20 @@ public:
     void setBusy(bool busy);
     bool isBusy() const {return m_isBusy;}
 
-    QStringList availableSourceFormat() const;
+	bool hasModel() { return !m_model.empty(); }
+	
+	//QStringList availableSourceFormat() const;
     QUrl modelFile() const;
+	QUrl projectFile() const;
 
     /// @return the current hbm::HumanBodyModel
     hbm::HumanBodyModel& model();
     hbm::EnvironmentModels& environment();
 
-    void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
+	void openProject(std::string const& projectFile);
+	void saveProject(std::string const& projectFile);
+
+	void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
     void openModel(std::string const& modelFile);
     void saveModel(std::string const& modelFile);
 	void addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatrulesFile, std::string const& lengthUnit);
@@ -112,9 +120,13 @@ public:
     }
 
 public slots:
+	void newEmptyProject();
+	void openProject(const QUrl& projectFile) { openProject(projectFile.toLocalFile().toStdString()); }
+	void saveProject(const QUrl& projectFile) { saveProject(projectFile.toLocalFile().toStdString()); }
+
     void newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit);
-    void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
-    void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
+    //void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
+    //void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
     void exportModel(const QUrl& modelDirectory);
 	void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit);
 
@@ -133,9 +145,11 @@ public slots:
 
 signals:
     void isBusyChanged();
-    void modelFileChanged();
-    void modelChanged();
-    void targetChanged();
+	//void modelFileChanged();
+	void projectFileChanged();
+	void modelChanged();
+	void projectChanged();
+	void targetChanged();
     void logMessageChanged();
 
 private:
@@ -143,15 +157,28 @@ private:
     Context();
     Context(Context const&) { }
 //    Context& operator=(Context const&) { } //must return a value
+	void clear();
 
 	//xmlvalidation
 	bool validxml(std::string const& file, std::string const& dtd, std::string const& msg);
 
-    QFutureWatcher<void> m_modelOperationWatcher;
+	// read a project file
+	void readProject(std::string const& file);
+	// write a project file
+	void writeProject(std::string const& file);
+
+	void updateProjectPathandName(std::string const& file);
+	std::string absolutePath(std::string const& path) const;
+
+	QFutureWatcher<void> m_projectOperationWatcher;
+	QFutureWatcher<void> m_modelOperationWatcher;
     QFutureWatcher<void> m_targetOperationWatcher;
 
     bool m_isBusy; ///< Is the application busy ? to notify the GUI
-    QUrl m_modelFile; ///< current model
+	QUrl m_projectFile; ///< current project file
+	std::string m_projectPath;
+	std::string m_projectName;
+	//QUrl m_modelFile; ///< current model
     hbm::HumanBodyModel m_model;
 	hbm::EnvironmentModels m_env;
 
@@ -164,7 +191,8 @@ private slots:
 
     void onOperationStarted();
     void onModelOperationFinished();
-    void onTargetOperationFinished();
+	void onProjectOperationFinished();
+	void onTargetOperationFinished();
 
 };
 
