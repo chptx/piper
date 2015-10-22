@@ -71,19 +71,9 @@ qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
 target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPython hbm pipercommon KrigingDeformation anatomyDB)
 
-if(${SOFA_USE_EXTERNAL})
-    add_dependencies(piper sofa-update)
-endif(${SOFA_USE_EXTERNAL})
-
 install(TARGETS piper
     RUNTIME DESTINATION bin) # BUNDLE DESTINATION . COMPONENT Runtime - I think it is ony for macosx bundle
 
-#set(APPS "${CMAKE_INSTALL_PREFIX}/bin/piper")
-#SET(DIRS "${QT_LIBRARY_DIRS} ${Boost_LIBRARY_DIRS} ${SOFA_LIBRARY_DIRS}")
-#install(CODE "
-#   include(BundleUtilities)
-#   fixup_bundle(\"${APPS}\"   \"\"   \"${DIRS}\")
-#   " COMPONENT Runtime)
 
 file(GLOB PIPER_DTD_PATH
         "${CMAKE_SOURCE_DIR}/../share/*.dtd")
@@ -131,7 +121,7 @@ endif(WIN32)
 
 #copying DTD and SOFA SCENES + DLLS to VS directory to ease debugging
 if(MSVC_IDE)
-    SET(FILES_TOCOPY ${PIPER_DTD_PATH} ${SOFA_PLUGINS_FULLPATH} ${FORMAT_RULES_PATH})
+    SET(FILES_TOCOPY ${PIPER_DTD_PATH} ${FORMAT_RULES_PATH})
     foreach( FILES_TOCOPY_i ${FILES_TOCOPY})
         ADD_CUSTOM_COMMAND(
             TARGET piper
