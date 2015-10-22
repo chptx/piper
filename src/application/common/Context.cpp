@@ -274,31 +274,22 @@ void Context::loadTarget(std::string const& targetFile)
         return;
     }
 
-#ifndef WIN32
     void (*readWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&), std::string const&)
             = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&), std::string const&>;
     m_modelOperationWatcher.setFuture( QtConcurrent::run(
                                            readWrapperPtr,
                                            &m_target, &TargetList::read, targetFile ) );
-#else
-    m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_TargetList_read, &m_target, targetFile ) ); // TODO: implement wrap_TargetList_read
-#endif
-
 }
 
 void Context::saveTarget(std::string const& targetFile)
 {
     Context::log() << START << "Save target: " << QString::fromStdString(targetFile) << lendl;
 
-#ifndef WIN32
     void (*writeWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&) const, std::string const&)
             = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&) const, std::string const&>;
     m_modelOperationWatcher.setFuture( QtConcurrent::run(
                                            writeWrapperPtr,
                                            &m_target, &TargetList::write, targetFile ) );
-#else
-    m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_TargetList_write, &m_target, targetFile ) ); // TODO: implement wrap_TargetList_write
-#endif
 }
 
 void Context::onTargetOperationFinished()
