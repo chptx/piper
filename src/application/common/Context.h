@@ -151,6 +151,7 @@ signals:
 	void projectChanged();
 	void targetChanged();
     void logMessageChanged();
+	void envChanged();
 
 private:
     // singleton design pattern
@@ -173,6 +174,7 @@ private:
 	QFutureWatcher<void> m_projectOperationWatcher;
 	QFutureWatcher<void> m_modelOperationWatcher;
     QFutureWatcher<void> m_targetOperationWatcher;
+	QFutureWatcher<void> m_envOperationWatcher;
 
     bool m_isBusy; ///< Is the application busy ? to notify the GUI
 	QUrl m_projectFile; ///< current project file
@@ -193,6 +195,7 @@ private slots:
     void onModelOperationFinished();
 	void onProjectOperationFinished();
 	void onTargetOperationFinished();
+	void onEnvOperationFinished();
 
 };
 

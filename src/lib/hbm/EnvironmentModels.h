@@ -72,7 +72,7 @@ public:
 	*  return the number of environement models in the container
 	*
 	*/
-	int getNumberenvironment() const { return m_models.size() - 1; };
+	int getNumberenvironment() const { return m_models.size(); };
 	/*!
 	*  \brief list of environement model name
 	*
@@ -105,14 +105,14 @@ public:
 	*  write environement model
 	*
 	*/
-	void writeEnvironmentModelMetadata(const std::string& filemetadata, std::string const& modelpath);
-	/*!
-	*  \brief read environement model
-	*
-	*  read environement model
-	*
-	*/
-	void read(const std::string& filemetadata, std::string const& modelpath);
+	void serializeXml(tinyxml2::XMLElement* element, std::string const& modelpath) const;
+	///*!
+	//*  \brief read environement model
+	//*
+	//*  read environement model
+	//*
+	//*/
+	//void read(const std::string& filemetadata, std::string const& modelpath);
 
 private:
 	MapEnvironmentModel m_models;

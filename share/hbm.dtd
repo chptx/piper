@@ -1,6 +1,6 @@
 <!ELEMENT piper (source,mesh,model_rules,format_rules,units,entity*,joint*,contact*,nodes?,landmark*,controlPoint*,GroupNode*,GroupElements3D*,GroupElements2D*,
 GroupElements1D*,GroupGroups*,ModelParameters*,Frames*,FEJoints*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,conversionIdGroup*,
-conversionIdParameters*,conversionIdFrames*,conversionIdJoints*,EnvironmentModel*)>
+conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ATTLIST piper version CDATA #REQUIRED>
 
 <!ELEMENT source (#PCDATA)>
@@ -95,6 +95,4 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*,EnvironmentModel
 <!ELEMENT conversionIdJoints 		((idPiper,idFormat,NameFormat,key)*)>
 <!ELEMENT conversionIdFrames		((idPiper,idFormat,NameFormat,key)*)>
 
-<!ELEMENT EnvironmentModel (format_rules,file,units)>
-<!ATTLIST EnvironmentModel name CDATA #REQUIRED>
-<!ELEMENT file (#PCDATA)>
+

@@ -1,4 +1,15 @@
-<!ELEMENT piper (hbm?)>
+<!ELEMENT piper (hbm?,EnvironmentModel*)>
 <!ATTLIST piper version CDATA #REQUIRED>
 
 <!ELEMENT hbm (#PCDATA)>
+
+
+<!ELEMENT units EMPTY>
+<!ATTLIST units length (m|dm|cm|mm) #IMPLIED>
+
+<!ELEMENT format_rules (#PCDATA)>
+<!ATTLIST format_rules format CDATA #IMPLIED>
+
+<!ELEMENT EnvironmentModel (format_rules,file,units)>
+<!ATTLIST EnvironmentModel name CDATA #REQUIRED>
+<!ELEMENT file (#PCDATA)>
