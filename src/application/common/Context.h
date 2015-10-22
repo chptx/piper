@@ -149,12 +149,22 @@ private:
 	//xmlvalidation
 	bool validxml(std::string const& file, std::string const& dtd, std::string const& msg);
 
-    QFutureWatcher<void> m_modelOperationWatcher;
+	// read a project file
+	void readProject(std::string const& file);
+	// write a project file
+	void writeProject(std::string const& file);
+
+
+	QFutureWatcher<void> m_projectOperationWatcher;
+	QFutureWatcher<void> m_modelOperationWatcher;
     QFutureWatcher<void> m_targetOperationWatcher;
 	QFutureWatcher<void> m_envOperationWatcher;
 
     bool m_isBusy; ///< Is the application busy ? to notify the GUI
-    QUrl m_modelFile; ///< current model
+	QUrl m_projectFile; ///< current project file
+	//std::string m_projectPath;
+	//std::string m_projectName;
+	//QUrl m_modelFile; ///< current model
     hbm::HumanBodyModel m_model;
 	hbm::EnvironmentModels m_env;
 
