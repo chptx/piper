@@ -69,12 +69,8 @@ set(QRC_FILES
 
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
-if(UNIX)
-    set(CMAKE_INSTALL_RPATH "\$ORIGIN/../lib")
-endif(UNIX)
-
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick ${SOFA_LIBRARIES} hbm pipercommon KrigingDeformation)
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick ${SOFA_LIBRARIES} hbm pipercommon KrigingDeformation anatomyDB)
 
 if(${SOFA_USE_EXTERNAL})
     add_dependencies(piper sofa-update)
@@ -171,7 +167,7 @@ endif(MSVC_IDE)
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
 if(WIN32)
 IF(MSVC_IDE)
-    SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_EXTLIBS_LIB_DIR};${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${sofaTools_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};
+    SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_EXTLIBS_LIB_DIR};${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${sofaTools_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};
 QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
 QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
 QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
@@ -181,7 +177,7 @@ QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/")
     SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
     CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
 else(MSVC_IDE)
-SET(USERFILE_ENVIRONMENT "SET PATH=%PATH%;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_EXTLIBS_LIB_DIR};${tinyxml2_BINARY_DIR}/;${sofaTools_BINARY_DIR};${hbm_BINARY_DIR}/;${piper-common_BINARY_DIR}/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR}; 
+SET(USERFILE_ENVIRONMENT "SET PATH=%PATH%;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_EXTLIBS_LIB_DIR};${tinyxml2_BINARY_DIR}/;${sofaTools_BINARY_DIR};${hbm_BINARY_DIR}/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR}; 
 SET QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
 SET QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
 SET QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 

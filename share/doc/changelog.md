@@ -4,10 +4,10 @@ Change Log     {#pageChangelog}
 v0.4 - 09/2015
 --------------
 
-[physics-posi] positioning of the frames, more display options
-[physics-posi] support contact
-[libhbm] support contact
-[libhbm] split parser files in a format specific file and a model specific file
+- [physics-posi] positioning of the frames, more display options
+- [physics-posi] support contact
+- [libhbm] support contact
+- [libhbm] split parser files in a format specific file and a model specific file
 
 v0.3 - 07/2015
 --------------

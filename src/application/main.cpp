@@ -27,6 +27,8 @@
 #include <module/EnvManager/EnvManager.h>
 #include "pathHelper.h"
 
+#include <anatomyDB/query.h>
+
 using namespace piper;
 
 int main(int argc, char *argv[])
@@ -41,6 +43,9 @@ int main(int argc, char *argv[])
 
     QApplication app(argc, argv);
     app.addLibraryPath(QCoreApplication::applicationDirPath() + "/../lib/");
+
+    // anatomyDB initialization
+    anatomydb::init();
 
     // python initialization //ThomasD : why?
     Py_SetProgramName(argv[0]);

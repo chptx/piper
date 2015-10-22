@@ -6,6 +6,8 @@ ENDIF(WIN32)
 
 project(Piper)
 
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+
 # versioning
 set(Piper_VERSION_MAJOR 0)
 set(Piper_VERSION_MINOR 5)
@@ -61,7 +63,7 @@ if(UNIX)
     # (but later on when installing)
     SET(CMAKE_BUILD_WITH_INSTALL_RPATH FALSE)
 
-    SET(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
+    SET(CMAKE_INSTALL_RPATH "\$ORIGIN/../lib")
 
     # add the automatically determined parts of the RPATH
     # which point to directories outside the build tree to the install RPATH
@@ -72,7 +74,6 @@ if(UNIX)
 #    LIST(FIND CMAKE_PLATFORM_IMPLICIT_LINK_DIRECTORIES "${CMAKE_INSTALL_PREFIX}/lib" isSystemDir)
 #    IF("${isSystemDir}" STREQUAL "-1")
 #       SET(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
-
 #    ENDIF("${isSystemDir}" STREQUAL "-1")
 
 endif(UNIX)
@@ -144,12 +145,22 @@ include_directories(lib)
 add_subdirectory(lib/hbm)
 add_subdirectory(lib/sofaTools)
 add_subdirectory(lib/kriging)
+add_subdirectory(lib/anatomyDB)
+
 include_directories(lib/kriging)
+
 
 add_subdirectory(application)
 
 find_package(Doxygen)
 if(DOXYGEN_FOUND)
+    message(STATUS "Doxygen ${DOXYGEN_VERSION} in ${DOXYGEN_EXECUTABLE}")
+    if(DOXYGEN_DOT_FOUND)
+        message(STATUS "Dot in ${DOXYGEN_DOT_EXECUTABLE}")
+    else()
+        message(WARNING "Dot not found, Doxygen will not use it to generate graph")
+    endif()
+
 # full documentation, user manual and API
     set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
     set(DOXYGEN_OUTPUT_DIRECTORY "doc/")
@@ -192,5 +203,6 @@ if(DOXYGEN_FOUND)
         COMMAND rsync -rl --delete ${CMAKE_CURRENT_BINARY_DIR}/userManual/latex/refman.pdf piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc/.
         COMMENT "copy pdf user manual to gforge web server"
     )
-    
-endif(DOXYGEN_FOUND)
+else()
+    message(WARNING "Doxygen not found, documentation generation is not available")
+endif()
