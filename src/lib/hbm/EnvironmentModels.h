@@ -87,9 +87,21 @@ public:
 	*
 	*  \param name: name of the environment
 	*  \param file: FE main file of the environemen model
-	*  \param formatrulesFile: format rule file to parse the environement model	*
+	*  \param formatrulesFile: format rule file to parse the environement model	
+	*
 	*/
 	bool addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, std::string const& lengthUnit);
+	/*!
+	*  \brief add of environement model and scale node coordinates to a target length unit
+	*
+	* return true is model is added
+	*
+	*  \param name: name of the environment
+	*  \param file: FE main file of the environemen model
+	*  \param formatrulesFile: format rule file to parse the environement model	*
+	*  \param targetlenghtunit: format rule file to parse the environement model	*
+	*/
+	bool addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, std::string const& lengthUnit, std::string const& targetlenghtunit);
 
 	/*!
 	*  \brief get of environment model identified by its name
