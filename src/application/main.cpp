@@ -42,7 +42,7 @@ int main(int argc, char *argv[])
 
     QApplication app(argc, argv);
 #ifdef WIN32
-    app.addLibraryPath(QString::fromStdString(sofa::helper::Utils::getSofaPathPrefix()+"/bin");
+    app.addLibraryPath(QString::fromStdString(sofa::helper::Utils::getSofaPathPrefix()+"/bin"));
 #else
     app.addLibraryPath(QString::fromStdString(sofa::helper::Utils::getSofaPathPrefix()+"/lib"));
 #endif
