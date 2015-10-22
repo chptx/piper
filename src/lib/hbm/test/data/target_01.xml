@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--<!DOCTYPE piper SYSTEM "piper.dtd">-->
+<targetList version="0.5">
+    <target type="AnthropometricLength">
+        <name>Left_femur_length</name>
+        <value>300</value>
+        <landmarkA>Left_femur_head</landmarkA>
+        <landmarkB>Left_femur_medial_epicondyle</landmarkB>
+    </target>
+    <target type="Landmark">
+        <name>Tip_of_the_nose</name>
+        <value>50 0. 150</value>
+        <landmark>Tip_of_the_nose</landmark>
+    </target>
+    <target type="Joint">
+        <name>Left_hip</name>
+        <joint>Left_hip_joint</joint>
+        <dofValue dof="rx">0</dofValue>
+        <dofValue dof="ry">0.78</dofValue>
+        <dofValue dof="rz">0</dofValue>
+    </target>
+</targetList>

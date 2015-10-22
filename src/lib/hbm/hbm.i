@@ -1,6 +1,7 @@
 %module hbm
 
 %include "std_string.i"
+%include "std_list.i"
 %include "std_vector.i"
 // %include "std_array.i" // not yet available in swig
 %include "std_set.i"
@@ -17,6 +18,7 @@
 #include "EntityJoint.h"
 #include "EntityContact.h"
 #include "Landmark.h"
+#include "target.h"
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
 %}
@@ -31,6 +33,8 @@ namespace std {
 %template(InteractionControlPointCont) std::map<unsigned int, piper::hbm::InteractionControlPoint>;
 %template(InteractionControlPointCont) std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint>;
 %template(LandmarkCont) std::map<std::string,  piper::hbm::Landmark>;
+%template(JointTargetCont) std::list<piper::hbm::JointTarget>;
+%template(JointTargetValueCont) std::map<unsigned int, double>;
 }
 
 namespace piper {
@@ -186,6 +190,30 @@ ContactCont const& contacts() const;
 InteractionControlPointCont & interactionControlPoints();
 
 LandmarkCont const& landmarks() const;
+
+};
+
+class AbstractTarget {
+public:
+
+    void setName(std::string const& name) {m_name=name;}
+    std::string const& name() const {return m_name;}
+
+};
+
+class JointTarget : public AbstractTarget {
+public:
+    typedef std::map<unsigned int, double> ValueType;
+
+    std::string joint;
+    ValueType const& value() const;
+    void setValue(ValueType const& value);
+
+};
+
+class TargetList {
+public:
+    std::list<piper::hbm::JointTarget> joint;
 
 };
 

@@ -1,0 +1,20 @@
+<!ELEMENT targetList (target*)>
+<!ATTLIST targetList version CDATA #REQUIRED>
+
+<!ELEMENT target (name,value,(
+        (landmarkA,landmarkB) |
+        (landmark)
+        ))>
+
+<!ATTLIST target type (AnthropometricLength|Landmark) #IMPLIED>
+
+<!-- common to all target types -->
+<!ELEMENT name (#PCDATA)>
+<!ELEMENT value (#PCDATA)>
+
+<!-- target type AnthropometricLength -->
+<!ELEMENT landmarkA (#PCDATA)>
+<!ELEMENT landmarkB (#PCDATA)>
+
+<!-- target type Landmark -->
+<!ELEMENT landmark (#PCDATA)>

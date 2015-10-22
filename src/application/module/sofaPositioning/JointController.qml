@@ -30,6 +30,7 @@ CollapsibleGroupBox {
         widget+='GroupBox {\n';
         widget+='    id : jc' + jointName + '\n';
         widget+='    title :"' + jointName + '"\n';
+        widget+='    Layout.fillWidth: true\n';
         widget+='RowLayout {\n';
         var k = 0 // index of the target value
         for (var i=0 ; i < mask.length ; i++) {
