@@ -48,6 +48,7 @@ ANATOMYDB_EXPORT std::vector<std::string> getSynonymList(std::string const& name
  */
 ANATOMYDB_EXPORT std::vector<std::string> getLandmarkBoneList(std::string const& name);
 
+ANATOMYDB_EXPORT void getSubClassOfList(std::string className, std::vector<std::string> &entityList);
 
 ANATOMYDB_EXPORT void getAnatomicalEntityList(std::vector<std::string> &entityList);
 
