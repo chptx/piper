@@ -42,6 +42,11 @@ TEST(AnatomyDB_test, getParentClassList) {
     EXPECT_TRUE( std::find(parentClassList.begin(), parentClassList.end(), "Anatomical_entity")!=parentClassList.end() );
 }
 
+TEST(AnatomyDB_test, getPartOfList) {
+    std::vector<std::string> partOfList = anatomydb::getPartOfList("Right_hip_bone");
+    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Pelvic_skeleton")!=partOfList.end() );
+}
+
 TEST(AnatomyDB_test, getSynonymList) {
     std::vector<std::string> synonymList = anatomydb::getSynonymList("Fourth_cervical_vertebra");
     EXPECT_TRUE( std::find(synonymList.begin(), synonymList.end(), "C4")!=synonymList.end() );
