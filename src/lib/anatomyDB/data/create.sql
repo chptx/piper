@@ -32,6 +32,14 @@ FOREIGN KEY(subClassOf) REFERENCES entity(name),
 PRIMARY KEY (entity, subClassOf)
 );
 
+CREATE TABLE fromBibliography (
+entity TEXT NOT NULL,
+fromBibliography TEXT NOT NULL,
+FOREIGN KEY(entity) REFERENCES entity(name),
+FOREIGN KEY(fromBibliography) REFERENCES entity(name),
+PRIMARY KEY (entity, fromBibliography)
+);
+
 .mode csv
 .bail ON
 
@@ -39,6 +47,12 @@ PRIMARY KEY (entity, subClassOf)
 .import class.csv class_tmp
 INSERT INTO entity(name,description) SELECT name,description FROM class_tmp;
 DROP TABLE class_tmp;
+
+-- populate database - bibliography.csv
+.import bibliography.csv bibliography_tmp
+INSERT INTO entity(name,description) SELECT name,description FROM bibliography_tmp;
+INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM bibliography_tmp;
+DROP TABLE bibliography_tmp;
 
 -- populate database - entity_mycf_doNotEdit.csv
 .import entity_mycf_doNotEdit.csv entity_mycf
@@ -55,13 +69,16 @@ INSERT INTO synonym(entity,synonym) SELECT entity,synonym FROM synonym_tmp WHERE
 DROP TABLE synonym_tmp;
 
 -- populate database - landmark.csv
-.import landmark.csv landmark
-INSERT INTO entity(name,description) SELECT name,description FROM landmark WHERE NOT name="";
-INSERT INTO synonym(entity,synonym) SELECT name,synonym_01 FROM landmark WHERE NOT name="" AND NOT synonym_01="";
-INSERT INTO synonym(entity,synonym) SELECT name,synonym_02 FROM landmark WHERE NOT name="" AND NOT synonym_02="";
-INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM landmark WHERE NOT name="" AND NOT subClassOf="";
-INSERT INTO partOf(entity,partOf) SELECT name,partOf FROM landmark WHERE NOT name="" AND NOT partOf="";
-DROP TABLE landmark;
+.import landmark.csv landmark_tmp
+INSERT INTO entity(name,description) SELECT name,description FROM landmark_tmp WHERE NOT name="";
+INSERT INTO synonym(entity,synonym) SELECT name,synonym_01 FROM landmark_tmp WHERE NOT name="" AND NOT synonym_01="";
+INSERT INTO synonym(entity,synonym) SELECT name,synonym_02 FROM landmark_tmp WHERE NOT name="" AND NOT synonym_02="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM landmark_tmp WHERE NOT name="" AND NOT subClassOf="";
+INSERT INTO partOf(entity,partOf) SELECT name,partOf FROM landmark_tmp WHERE NOT name="" AND NOT partOf="";
+INSERT INTO fromBibliography(entity, fromBibliography) SELECT name, bibliography_01 FROM landmark_tmp WHERE NOT name="" AND NOT bibliography_01="";
+INSERT INTO fromBibliography(entity, fromBibliography) SELECT name, bibliography_02 FROM landmark_tmp WHERE NOT name="" AND NOT bibliography_02="";
+
+DROP TABLE landmark_tmp;
 
 -- populate database - partOfJoint.csv
 .import partOfJoint.csv partOfJoint
