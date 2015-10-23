@@ -170,6 +170,7 @@ void Check::check()
 			FEModel const& env=Context::instance().environment().getEnvironmentModel( *it).envmodel();
 			out << "(Nb nodes: " << env.getNbNode()
 				<< " | elements: " << env.getNbElement1D() + env.getNbElement2D() + env.getNbElement3D()
+				<< " | Unit length: " << QString::fromStdString(Context::instance().environment().getEnvironmentModel(*it).lengthUnit())
 				<< " )" << endl;
 		}
 	}
