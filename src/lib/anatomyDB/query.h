@@ -30,16 +30,26 @@ ANATOMYDB_EXPORT bool isEntityOrSynonymSubClassOf(std::string const& name, std::
 
 /// Is \a name an anatomical entity ? search for synonyms too
 ANATOMYDB_EXPORT bool isAnatomicalEntity(std::string const& name);
+
 /// Is \a name a bone ? search for synonyms too
 ANATOMYDB_EXPORT bool isBone(std::string const& name);
+
 /// Is \a name a landmark ? search for synonyms too
 ANATOMYDB_EXPORT bool isLandmark(std::string const& name);
+
+ANATOMYDB_EXPORT std::vector<std::string> getSynonymList(std::string const& name);
+
 /** @return the list of entities to which landmark \a name belongs (partOf relation)
  *  @todo get synonyms too ?
  */
 ANATOMYDB_EXPORT std::vector<std::string> getLandmarkBoneList(std::string const& name);
+
+
+ANATOMYDB_EXPORT void getAnatomicalEntityList(std::vector<std::string> &entityList);
+
 /// Fill \a jointList the list of joints
 ANATOMYDB_EXPORT void getJointList(std::vector<std::string> &jointList);
+
 /** @return the list of bones that are part of a joint
  *  @todo get synonyms too ?
  */
