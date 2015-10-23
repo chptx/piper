@@ -13,6 +13,7 @@
 
 #include <string>
 #include <map>
+#include <vector>
 
 #include "EnvironmentModel.h"
 #include "Metadata.h"
@@ -126,15 +127,26 @@ public:
 	*/
 	void serializeXml(tinyxml2::XMLElement* element, std::string const& modelpath) const;
 	/*!
-	*  \brief read environement model
+	*  \brief read environement model information in xml file
 	*
-	*  read environement model
+	*  read environement model information
 	*
 	*/
-	void read(const std::string& file);
+	std::vector<std::vector<std::string>> read(const std::string& file);
+	/*!
+	*  \brief read and import environment models from xml file
+	*
+	*  read and import environment models from xml file
+	*
+	*/
+	void readandImport(const std::string& file, std::string const& targetlenghtunit="mm");
 
 private:
 	MapEnvironmentModel m_models;
+
+	void addModel(const std::vector<std::vector<std::string>>& info, std::string const& targetlenghtunit);
+	void addModel(const std::vector<std::string>& info, std::string const& targetlenghtunit);
+
 };
 
 }
