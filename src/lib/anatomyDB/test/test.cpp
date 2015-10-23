@@ -70,13 +70,14 @@ TEST(AnatomyDB_test, getLandmarkEntityList) {
 TEST(AnatomyDB_test, getAnatomicalEntityList) {
     std::vector<std::string> entityList;
     anatomydb::getAnatomicalEntityList(entityList);
-    EXPECT_NE(0, entityList.size());
+    EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "Left_femur")!=entityList.end() );
 }
 
 TEST(AnatomyDB_test, getJointList) {
     std::vector<std::string> jointList;
     anatomydb::getJointList(jointList);
-    EXPECT_NE(0, jointList.size());
+    EXPECT_TRUE( std::find(jointList.begin(), jointList.end(), "Left_hip_joint")!=jointList.end() );
+}
 }
 
 TEST(AnatomyDB_test, getBoneListPartOfJoint){
