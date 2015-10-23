@@ -15,8 +15,14 @@ with open(os.path.join(genDocDir,"appendix_anatomyDB.md"), 'w') as file:
     file.write("Appendix: List of entities     {#pageAppendixEntity}\n")
     file.write("==========\n")
     
-    file.write("| Reference name | Synonyms |\n")
-    file.write("|----------------|----------|\n")
+    file.write("| Reference name | Synonyms | Classes |\n")
+    file.write("|----------------|----------|---------|\n")
     for entity in entityList:
-        file.write("| {0} | {1} |\n".format(entity, ", ".join(piper.anatomyDB.getSynonymList(entity))))
+        entityClasses = [subClass for subClass in piper.anatomyDB.getParentClassList(entity)]
+        if "Joint" in entityClasses: # for now, skip joints
+            continue
+        entityClasses.remove("Anatomical_entity") # do not print "Anatomical_entity" for each entity
+        file.write("| {0} | {1} | {2} |\n".format(entity, 
+                                                  ", ".join(piper.anatomyDB.getSynonymList(entity)),
+                                                  ", ".join(entityClasses) ))
         
