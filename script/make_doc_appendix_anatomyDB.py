@@ -5,6 +5,7 @@ import piper.anatomyDB
 piper.anatomyDB.init("anatomyDB.sqlite")
 
 entityList = [entity for entity in piper.anatomyDB.getAnatomicalEntityList()]
+entityList.sort()
 
 genDocDir = "../generatedDoc"
 if not os.path.exists(genDocDir):
