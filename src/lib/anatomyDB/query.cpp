@@ -30,6 +30,17 @@ void init(std::string const& databaseFile)
         throw std::runtime_error(db.lastError().text().toStdString());
 }
 
+std::string getEntityDescription(std::string const& name)
+{
+    QSqlQuery query;
+    query.prepare("SELECT entity.description FROM entity WHERE entity.name=:name");
+    query.bindValue(":name", QString::fromStdString(name));
+    query.exec();
+    if (query.next())
+        return query.value(0).toString().toStdString();
+    return "";
+}
+
 bool isEntityOrSynonymSubClassOf(std::string const& name, std::string const& entityClass)
 {
     QSqlQuery query;
