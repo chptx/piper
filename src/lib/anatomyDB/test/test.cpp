@@ -52,6 +52,13 @@ TEST(AnatomyDB_test, getSynonymList) {
     EXPECT_TRUE( std::find(synonymList.begin(), synonymList.end(), "C4")!=synonymList.end() );
 }
 
+TEST(AnatomyDB_test, getEntityBibliographyList) {
+    std::vector<std::string> bibliographyList = anatomydb::getEntityBibliographyList("RASIS");
+    ASSERT_GE(bibliographyList.size(), 2);
+    EXPECT_TRUE( std::find(bibliographyList.begin(), bibliographyList.end(), "FMA")!=bibliographyList.end() );
+    EXPECT_TRUE( std::find(bibliographyList.begin(), bibliographyList.end(), "Kepple1997")!=bibliographyList.end() );
+}
+
 TEST(AnatomyDB_test, getLandmarkEntityList) {
     std::vector<std::string> entityList;
     entityList = anatomydb::getLandmarkBoneList("RASIS");

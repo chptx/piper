@@ -108,6 +108,19 @@ std::vector<std::string> getSynonymList(std::string const& name)
     return synonymList;
 }
 
+std::vector<std::string> getEntityBibliographyList(std::string const& name)
+{
+    std::vector<std::string> bibliographyList;
+    QSqlQuery query;
+    query.prepare("SELECT fromBibliography FROM fromBibliography WHERE fromBibliography.entity=:name");
+    query.bindValue(":name", QString::fromStdString(name));
+    query.exec();
+    while (query.next())
+        bibliographyList.push_back(query.value(0).toString().toStdString());
+
+    return bibliographyList;
+}
+
 std::vector<std::string> getLandmarkBoneList(std::string const& name)
 {
     std::vector<std::string> entityList;
