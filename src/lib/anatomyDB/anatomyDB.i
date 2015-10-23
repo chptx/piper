@@ -23,6 +23,7 @@ namespace anatomydb {
 
 void init(std::string const& databaseFile="");
 
+std::string getEntityDescription(std::string const& name);
 bool isBone(std::string const& name);
 bool isLandmark(std::string const& name);
 
