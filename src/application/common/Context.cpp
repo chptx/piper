@@ -405,23 +405,29 @@ void Context::onModelOperationFinished()
 {
     setBusyModel(false);
 	//Context::log() << DONE << "model " << TIMING(timing.elapsed()) << lendl;
-    modelChanged();
+	if (!isBusy())
+		checkRequired();
+	modelChanged();
 }
 
 void Context::onProjectOperationFinished()
 {
 	setBusyProject(false);
 	//Context::log() << DONE << "project " << TIMING(timing.elapsed()) << lendl;
-	//modelChanged();
+	if (!isBusy())
+		checkRequired();
 	projectFileChanged();
-	//envChanged();
-	//targetChanged();
+	modelChanged();
+	envChanged();
+	targetChanged();
 }
 
 void Context::onEnvOperationFinished()
 {
 	setBusyEnv(false);
 	//Context::log() << DONE << "project " << TIMING(timing.elapsed()) << lendl;
+	if (!isBusy())
+		checkRequired();
 	envChanged();
 }
 
@@ -456,7 +462,9 @@ void Context::saveTarget(std::string const& targetFile)
 void Context::onTargetOperationFinished()
 {
     setBusyTarget(false);
-    targetChanged();
+	if (!isBusy())
+		checkRequired();
+	targetChanged();
 }
 
 void Context::clear()
