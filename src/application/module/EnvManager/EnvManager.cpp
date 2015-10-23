@@ -151,7 +151,7 @@ void EnvManager::addEnvModel(const QString& name, const QUrl& envmodelFile, cons
 void EnvManager::delEnvModel( const QString& name) {
 	//std::cout << "delete : " << name.toStdString() << std::endl;
 	if (!name.isEmpty()) {
-		Context::instance().deleteEnvModel(name.toStdString());
+		Context::instance().deleteEnvModel(name);
 		update();
 		emit Context::instance().modelChanged();
 	}

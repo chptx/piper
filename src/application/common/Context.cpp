@@ -368,6 +368,11 @@ void Context::addenvModel(std::string const& name, std::string const& envmodelFi
 	}
 }
 
+void Context::deleteEnvModel(const QString& name) {
+	Context::log() << START << "Delete enviroment model: " << name << lendl;
+	deleteEnvModel(name.toStdString());
+}
+
 void Context::deleteEnvModel(std::string const& name) {
 	if (BatchEngine::instance().isBatchMode())
 		environment().deleteEnvironmentModel(name);
