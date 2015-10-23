@@ -54,7 +54,7 @@ TEST(AnatomyDB_test, getSynonymList) {
 
 TEST(AnatomyDB_test, getLandmarkEntityList) {
     std::vector<std::string> entityList;
-    entityList = anatomydb::getLandmarkBoneList("LMK_RASIS");
+    entityList = anatomydb::getLandmarkBoneList("RASIS");
     ASSERT_EQ(2, entityList.size());
     EXPECT_EQ("Right_hip_bone", entityList[0]);
     EXPECT_EQ("Pelvic_skeleton", entityList[1]);
