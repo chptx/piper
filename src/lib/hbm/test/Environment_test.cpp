@@ -38,21 +38,21 @@ TEST_F(Environment_test, addModel) {
 
 TEST_F(Environment_test, read) {
 	env.clear();
-	env.read("data/project_withEnv.ppj");
+	env.readandImport("data/project_withEnv.ppj");
 	check();
 	env.clear();
 }
 
 TEST_F(Environment_test, write) {
 	env.clear();
-	env.read("data/project_withEnv.ppj");
+	env.readandImport("data/project_withEnv.ppj");
 	// write current model to tmp
 	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
 	tmp /= "piper_hbm_test_EnvModel.ppj";
 	env.write(tmp.string());
 	env.clear();
 	// read it
-	env.read(tmp.string());
+	env.readandImport(tmp.string());
 	check();
 	env.clear();
 }
