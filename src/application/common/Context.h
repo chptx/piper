@@ -38,10 +38,13 @@ namespace piper {
 class PIPERCOMMON_EXPORT Context : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(bool isBusy READ isBusy NOTIFY isBusyChanged)
-    Q_PROPERTY(QStringList availableSourceFormat READ availableSourceFormat)
-    Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
-    Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
+	Q_PROPERTY(bool checkRequired NOTIFY checkRequired)
+	Q_PROPERTY(bool isBusy READ isBusy NOTIFY isBusyChanged)
+	Q_PROPERTY(bool hasModel READ hasModel NOTIFY modelChanged)
+    //Q_PROPERTY(QStringList availableSourceFormat READ availableSourceFormat)
+    //Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
+	Q_PROPERTY(QUrl projectFile READ projectFile NOTIFY projectFileChanged)
+	Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
     Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
 
 public:
@@ -144,6 +147,7 @@ signals:
 	void targetChanged();
     void logMessageChanged();
 	void envChanged();
+	void checkRequired();
 
 private:
     // singleton design pattern

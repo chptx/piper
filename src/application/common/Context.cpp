@@ -154,15 +154,6 @@ void Context::setBusyProject(bool busy)
 	}
 }
 
-<<<<<<< HEAD
-QStringList Context::availableSourceFormat() const
-{
-    QStringList formats;
-    for (size_t i=1; i<(size_t)hbm::FE_FORMAT::SIZE; ++i) // remove UNDEFINED
-        formats << QString::fromStdString(hbm::FE_FORMAT_str[i]);
-    return formats;
-}
-=======
 void Context::setBusyModel(bool busy)
 {
 	if (m_isBusyModel != busy) {
@@ -186,15 +177,6 @@ void Context::setBusyEnv(bool busy)
 		emit isBusyChanged();
 	}
 }
-//QStringList Context::availableSourceFormat() const
-//{
-//    QStringList formats;
-//    for (size_t i=1; i<(size_t)hbm::FE_FORMAT::SIZE; ++i) // remove UNDEFINED
-//        formats << QString::fromStdString(hbm::FE_FORMAT_str[i]);
-//    return formats;
-//}
->>>>>>> [app] remove projectChanged signal and add busy indicator for each watcher
-
 
 void Context::clearLog()
 {
@@ -392,11 +374,7 @@ hbm::EnvironmentModels& Context::environment() {
 }
 
 
-<<<<<<< HEAD
-void Context::onModelOperationStarted()
-=======
 void Context::onEnvOperationStarted()
->>>>>>> [app] remove projectChanged signal and add busy indicator for each watcher
 {
     timing.start();
     setBusyEnv(true);
@@ -422,30 +400,31 @@ void Context::onTargetOperationStarted()
 
 void Context::onModelOperationFinished()
 {
-<<<<<<< HEAD
-    setBusy(false);
-    Context::log() << DONE << TIMING(timing.elapsed()) << lendl;
-=======
     setBusyModel(false);
 	//Context::log() << DONE << "model " << TIMING(timing.elapsed()) << lendl;
->>>>>>> [app] remove projectChanged signal and add busy indicator for each watcher
-    modelChanged();
+	if (!isBusy())
+		checkRequired();
+	modelChanged();
 }
 
 void Context::onProjectOperationFinished()
 {
 	setBusyProject(false);
 	//Context::log() << DONE << "project " << TIMING(timing.elapsed()) << lendl;
-	//modelChanged();
+	if (!isBusy())
+		checkRequired();
 	projectFileChanged();
-	//envChanged();
-	//targetChanged();
+	modelChanged();
+	envChanged();
+	targetChanged();
 }
 
 void Context::onEnvOperationFinished()
 {
 	setBusyEnv(false);
 	//Context::log() << DONE << "project " << TIMING(timing.elapsed()) << lendl;
+	if (!isBusy())
+		checkRequired();
 	envChanged();
 }
 
@@ -489,7 +468,9 @@ void Context::saveTarget(std::string const& targetFile)
 void Context::onTargetOperationFinished()
 {
     setBusyTarget(false);
-    targetChanged();
+	if (!isBusy())
+		checkRequired();
+	targetChanged();
 }
 
 void Context::clear()
