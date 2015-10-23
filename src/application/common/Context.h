@@ -53,8 +53,11 @@ public:
     /// Use it to measure duration of operations
     QTime timing;
 
-    void setBusy(bool busy);
-    bool isBusy() const {return m_isBusy;}
+    void setBusyProject(bool busy);
+	void setBusyModel(bool busy);
+	void setBusyTarget(bool busy);
+	void setBusyEnv(bool busy);
+	bool isBusy() const;
 
 	bool hasModel() { return !m_model.empty(); }
 	
@@ -148,7 +151,7 @@ signals:
 	//void modelFileChanged();
 	void projectFileChanged();
 	void modelChanged();
-	void projectChanged();
+	//void projectChanged();
 	void targetChanged();
     void logMessageChanged();
 	void envChanged();
@@ -174,7 +177,7 @@ private:
     QFutureWatcher<void> m_targetOperationWatcher;
 	QFutureWatcher<void> m_envOperationWatcher;
 
-    bool m_isBusy; ///< Is the application busy ? to notify the GUI
+	bool m_isBusyProject, m_isBusyModel, m_isBusyTarget, m_isBusyEnv; ///< Is the application busy related to a specific watcher? to notify the GUI
 	QUrl m_projectFile; ///< current project file
 	//std::string m_projectPath;
 	//std::string m_projectName;
@@ -189,7 +192,10 @@ private:
 
 private slots:
 
-    void onOperationStarted();
+	void onModelOperationStarted();
+	void onProjectOperationStarted();
+	void onTargetOperationStarted();
+	void onEnvOperationStarted();
     void onModelOperationFinished();
 	void onProjectOperationFinished();
 	void onTargetOperationFinished();
