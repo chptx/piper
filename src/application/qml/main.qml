@@ -561,8 +561,8 @@ ApplicationWindow {
 
     FileDialog {
         id: openDialog
-        title: qsTr("Open Model...")
-        nameFilters: ["Model files (*.pmd)"]
+        title: qsTr("Open Project...")
+        nameFilters: ["Project files (*.ppj)"]
         onAccepted: {
             context.openModel(openDialog.fileUrl)
         }
@@ -627,7 +627,7 @@ onAccepted: {
         id: saveAsDialog
         title: qsTr("Save model as...")
         selectExisting: false
-        nameFilters: ["Model files (*.pmd)"]
+        nameFilters: ["Project files (*.ppj)"]
         onAccepted: {
             context.saveModel(saveAsDialog.fileUrl)
         }
