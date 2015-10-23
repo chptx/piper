@@ -77,6 +77,7 @@ public:
     void openModel(std::string const& modelFile);
     void saveModel(std::string const& modelFile);
 	void addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatrulesFile, std::string const& lengthUnit);
+	void deleteEnvModel(std::string const& name);
 
     /// @return the current TargetList
     hbm::TargetList& target();

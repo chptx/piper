@@ -53,6 +53,15 @@ void wrap_EnvironementModel_add(hbm::EnvironmentModels *model, std::string const
     }
 }
 
+void wrap_EnvironementModel_del(hbm::EnvironmentModels *model, std::string const& name) {
+	try {
+		model->deleteEnvironmentModel(name);
+		Context::log() << DONE << lendl;
+	}
+	catch (std::exception const& e) {
+		Context::log() << ERRORMSG << e.what() << lendl;
+	}
+}
 void wrap_HumanBodyModel_read(hbm::HumanBodyModel *model, std::string const& filename) {
 	try {
 		model->read(filename);
@@ -356,6 +365,16 @@ void Context::addenvModel(std::string const& name, std::string const& envmodelFi
 			envmodelFile, formatrulesFile, lengthUnit, model().metadata().lengthUnit())));
 	}
 }
+
+void Context::deleteEnvModel(std::string const& name) {
+	if (BatchEngine::instance().isBatchMode())
+		environment().deleteEnvironmentModel(name);
+	else {
+		m_envOperationWatcher.setFuture(QtConcurrent::run(&wrap_EnvironementModel_del, &m_env, name));
+	}
+}
+
+
 
 //QUrl Context::modelFile() const
 //{
