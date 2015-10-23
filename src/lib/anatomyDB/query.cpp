@@ -119,23 +119,25 @@ std::vector<std::string> getLandmarkBoneList(std::string const& name)
     return entityList;
 }
 
-void getAnatomicalEntityList(std::vector<std::string> &entityList)
+void getSubClassOfList(std::string className, std::vector<std::string> &entityList)
 {
     entityList.clear();
     QSqlQuery query;
-    query.prepare("SELECT subClassOf.entity FROM subClassOf WHERE subClassOf.subClassOf='Anatomical_entity'");
+    query.prepare("SELECT subClassOf.entity FROM subClassOf WHERE subClassOf.subClassOf=:className");
+    query.bindValue(":className", QString::fromStdString(className));
     query.exec();
     while (query.next())
         entityList.push_back(query.value(0).toString().toStdString());
 }
 
+void getAnatomicalEntityList(std::vector<std::string> &entityList)
+{
+    getSubClassOfList("Anatomical_entity", entityList);
+}
+
 void getJointList(std::vector<std::string> &jointList)
 {
-    QSqlQuery query;
-    query.prepare("SELECT subClassOf.entity FROM subClassOf WHERE subClassOf.subClassOf='Joint'");
-    query.exec();
-    while (query.next())
-        jointList.push_back(query.value(0).toString().toStdString());
+    getSubClassOfList("Joint", jointList);
 }
 
 std::vector<std::string> getBoneListPartOfJoint(std::string const& joint)
