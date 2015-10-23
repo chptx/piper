@@ -572,7 +572,7 @@ ApplicationWindow {
     FileDialog {
         id: openDialog
         title: qsTr("Open Project...")
-        nameFilters: ["Project files (*.piper)"]
+        nameFilters: ["Project files (*.ppj)"]
         onAccepted: {
             context.openProject(openDialog.fileUrl)
         }
@@ -636,7 +636,7 @@ onAccepted: {
         id: saveAsDialog
         title: qsTr("Save project as...")
         selectExisting: false
-        nameFilters: ["Project files (*.piper)"]
+        nameFilters: ["Project files (*.ppj)"]
         onAccepted: {
             context.saveProject(saveAsDialog.fileUrl)
         }
