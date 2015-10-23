@@ -78,6 +78,11 @@ TEST(AnatomyDB_test, getJointList) {
     anatomydb::getJointList(jointList);
     EXPECT_TRUE( std::find(jointList.begin(), jointList.end(), "Left_hip_joint")!=jointList.end() );
 }
+
+TEST(AnatomyDB_test, getLandmarkList) {
+    std::vector<std::string> landmarkList;
+    anatomydb::getLandmarkList(landmarkList);
+    EXPECT_TRUE( std::find(landmarkList.begin(), landmarkList.end(), "RASIS")!=landmarkList.end() );
 }
 
 TEST(AnatomyDB_test, getBoneListPartOfJoint){

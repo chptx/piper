@@ -55,6 +55,9 @@ ANATOMYDB_EXPORT void getAnatomicalEntityList(std::vector<std::string> &entityLi
 /// Fill \a jointList the list of joints
 ANATOMYDB_EXPORT void getJointList(std::vector<std::string> &jointList);
 
+/// Fill \a landmarkList the list of landmarks
+ANATOMYDB_EXPORT void getLandmarkList(std::vector<std::string> &landmarkList);
+
 /** @return the list of bones that are part of a joint
  *  @todo get synonyms too ?
  */

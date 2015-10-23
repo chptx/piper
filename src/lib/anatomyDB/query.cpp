@@ -135,6 +135,11 @@ void getAnatomicalEntityList(std::vector<std::string> &entityList)
     getSubClassOfList("Anatomical_entity", entityList);
 }
 
+void getLandmarkList(std::vector<std::string> &landmarkList)
+{
+    getSubClassOfList("Landmark", landmarkList);
+}
+
 void getJointList(std::vector<std::string> &jointList)
 {
     getSubClassOfList("Joint", jointList);

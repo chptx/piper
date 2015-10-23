@@ -34,4 +34,9 @@ std::vector<std::string> getAnatomicalEntityList() {
     piper::anatomydb::getAnatomicalEntityList(entityList);
     return entityList;
 }
+std::vector<std::string> getLandmarkList() {
+    std::vector<std::string> landmarkList;
+    piper::anatomydb::getLandmarkList(landmarkList);
+    return landmarkList;
+}
 %}
