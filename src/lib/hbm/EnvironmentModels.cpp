@@ -123,7 +123,8 @@ namespace piper {
 
 		}
 
-		void EnvironmentModels::read(const std::string& file) {
+		std::vector<std::vector<std::string>> EnvironmentModels::read(const std::string& file) {
+			std::vector<std::vector<std::string>> voutput;
 			tinyxml2::XMLDocument model;
 			model.LoadFile(file.c_str());
 			if (model.Error()) {
@@ -131,7 +132,7 @@ namespace piper {
 				if(model.ErrorName())    std::cerr << model.ErrorName() << std::endl;
 				if(model.GetErrorStr1()) std::cerr << model.GetErrorStr1() << std::endl;
 				if(model.GetErrorStr2()) std::cerr << model.GetErrorStr2() << std::endl;
-				return;
+				return voutput;
 			}
 
 			clear();
@@ -143,13 +144,34 @@ namespace piper {
 
 			element = model.FirstChildElement("piper")->FirstChildElement("EnvironmentModel");
 			while(element!=nullptr) {
-				std::string name=element->Attribute("name");
-				std::string sourceformat = absolutePath(element->FirstChildElement("format_rules")->GetText(), filepath);
+				std::vector<std::string> vtmp;
+				std::string name = element->Attribute("name");
+				vtmp.push_back(name);
 				std::string fileenv = absolutePath(element->FirstChildElement("file")->GetText(), filepath);
+				vtmp.push_back(fileenv);
+				std::string sourceformat = absolutePath(element->FirstChildElement("format_rules")->GetText(), filepath);
+				vtmp.push_back(sourceformat);
 				std::string unit = element->FirstChildElement("units")->Attribute("length");
-				addModel(name, fileenv, sourceformat, unit);
+				vtmp.push_back(unit);
+				//addModel(name, fileenv, sourceformat, unit);
+				voutput.push_back(vtmp);
 				element = element->NextSiblingElement("EnvironmentModel");
 			}
+			return voutput;
+		}
+
+		void EnvironmentModels::addModel(const std::vector<std::vector<std::string>>& info, std::string const& targetlenghtunit) {
+			for (std::vector<std::vector<std::string>>::const_iterator it = info.begin(); it != info.end(); ++it)
+				addModel(*it, targetlenghtunit);				
+		}
+
+		void EnvironmentModels::addModel(const std::vector<std::string>& info, std::string const& targetlenghtunit) {
+			addModel(info[0], info[1], info[2], info[3], targetlenghtunit);
+		}
+
+		void EnvironmentModels::readandImport(const std::string& file, std::string const& targetlenghtunit) {
+			std::vector<std::vector<std::string>> info = read(file);
+			addModel(info, targetlenghtunit);
 		}
 
 

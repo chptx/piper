@@ -15,9 +15,9 @@
 
 #include <tinyxml/tinyxml2.h>
 
-#define BOOST_FILESYSTEM_NO_DEPRECATED
-#include <boost/algorithm/string.hpp>
-#include <boost/filesystem.hpp>
+//#define BOOST_FILESYSTEM_NO_DEPRECATED
+//#include <boost/algorithm/string.hpp>
+//#include <boost/filesystem.hpp>
 
 #include "version.h"
 #include "hbm/Helper.h"
@@ -458,16 +458,10 @@ void Context::readProject(std::string const& file)
 	else
 		Context::log() << WARNING << "No Human Body Model in project  " << m_projectFile.path() << lendl;
 
-	// environment models
-	element = project.FirstChildElement("piper")->FirstChildElement("EnvironmentModel");
-	while (element != nullptr) {
-		std::string name = element->Attribute("name");
-		std::string sourceformat = piper::hbm::absolutePath(element->FirstChildElement("format_rules")->GetText(), filepathabs);
-		std::string file = piper::hbm::absolutePath(element->FirstChildElement("file")->GetText(), filepathabs);
-		std::string unit = element->FirstChildElement("units")->Attribute("length");
-		addenvModel(name, file, sourceformat, unit);
-		element = element->NextSiblingElement("EnvironmentModel");
-	}
+
+	std::vector<std::vector<std::string>> v_env = m_env.read(file);
+	for (std::vector<std::vector<std::string>>::const_iterator it = v_env.begin(); it != v_env.end(); ++it)
+		addenvModel((*it)[0], (*it)[1], (*it)[2], (*it)[3]);
 
 }
 
