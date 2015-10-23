@@ -162,7 +162,7 @@ if(DOXYGEN_FOUND)
     endif()
 
 # full documentation, user manual and API
-    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
+    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
     set(DOXYGEN_OUTPUT_DIRECTORY "doc/")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile @ONLY)
     add_custom_target(doc
@@ -172,7 +172,7 @@ if(DOXYGEN_FOUND)
     VERBATIM)
 
 # user manual only
-    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/.")
+    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/.")
     set(DOXYGEN_OUTPUT_DIRECTORY "userManual/")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_userManual @ONLY)
     add_custom_target(user-manual
@@ -187,6 +187,19 @@ if(DOXYGEN_FOUND)
             COMMENT "Generating user manual pdf with LaTeX")
         install(FILES ${CMAKE_BINARY_DIR}/userManual/latex/refman.pdf DESTINATION share/doc/piper)
     endif(UNIX)
+
+    set(Python_ADDITIONAL_VERSIONS "2.7")
+    find_package(PythonInterp)
+    if (PYTHONINTERP_FOUND)
+        add_custom_command(TARGET doc PRE_BUILD
+                           COMMAND "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
+                           WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
+                           COMMENT "Generating documentation appendix from anatomyDB")
+        add_custom_command(TARGET user-manual PRE_BUILD
+                           COMMAND "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
+                           WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
+                           COMMENT "Generating documentation appendix from anatomyDB")
+    endif()
 
     if(UNIX)
         install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION share/doc/piper)
