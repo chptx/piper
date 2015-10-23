@@ -69,6 +69,20 @@ std::vector<std::string> getParentClassList(std::string const& name)
     return parentClassList;
 }
 
+std::vector<std::string> getPartOfList(std::string const& name)
+{
+    std::vector<std::string> partOfList;
+
+    QSqlQuery query;
+    query.prepare("SELECT partOf.partOf FROM partOf WHERE partOf.entity=:name");
+    query.bindValue(":name", QString::fromStdString(name));
+    query.exec();
+    while (query.next())
+        partOfList.push_back(query.value(0).toString().toStdString());
+
+    return partOfList;
+}
+
 std::vector<std::string> getSynonymList(std::string const& name)
 {
     std::vector<std::string> synonymList;

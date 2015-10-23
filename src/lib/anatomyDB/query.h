@@ -39,6 +39,8 @@ ANATOMYDB_EXPORT bool isLandmark(std::string const& name);
 
 ANATOMYDB_EXPORT std::vector<std::string> getParentClassList(std::string const& name);
 
+ANATOMYDB_EXPORT std::vector<std::string> getPartOfList(std::string const& name);
+
 ANATOMYDB_EXPORT std::vector<std::string> getSynonymList(std::string const& name);
 
 /** @return the list of entities to which landmark \a name belongs (partOf relation)
