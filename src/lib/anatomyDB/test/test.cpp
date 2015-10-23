@@ -36,6 +36,11 @@ TEST(AnatomyDB_test, isLAndmark) {
     EXPECT_TRUE( anatomydb::isLandmark("Right_anterior_superior_iliac_spine") );
 }
 
+TEST(AnatomyDB_test, getSynonymList) {
+    std::vector<std::string> synonymList = anatomydb::getSynonymList("Fourth_cervical_vertebra");
+    EXPECT_TRUE( std::find(synonymList.begin(), synonymList.end(), "C4")!=synonymList.end() );
+}
+
 TEST(AnatomyDB_test, getLandmarkEntityList) {
     std::vector<std::string> entityList;
     entityList = anatomydb::getLandmarkBoneList("LMK_RASIS");
@@ -49,6 +54,12 @@ TEST(AnatomyDB_test, getLandmarkEntityList) {
     EXPECT_EQ("Pelvic_skeleton", entityList[1]);
 
 
+}
+
+TEST(AnatomyDB_test, getAnatomicalEntityList) {
+    std::vector<std::string> entityList;
+    anatomydb::getAnatomicalEntityList(entityList);
+    EXPECT_NE(0, entityList.size());
 }
 
 TEST(AnatomyDB_test, getJointList) {

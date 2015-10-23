@@ -55,6 +55,20 @@ bool isLandmark(std::string const& name)
     return isEntityOrSynonymSubClassOf(name,"Landmark");
 }
 
+std::vector<std::string> getSynonymList(std::string const& name)
+{
+    std::vector<std::string> synonymList;
+
+    QSqlQuery query;
+    query.prepare("SELECT synonym.synonym FROM synonym WHERE synonym.entity=:name");
+    query.bindValue(":name", QString::fromStdString(name));
+    query.exec();
+    while (query.next())
+        synonymList.push_back(query.value(0).toString().toStdString());
+
+    return synonymList;
+}
+
 std::vector<std::string> getLandmarkBoneList(std::string const& name)
 {
     std::vector<std::string> entityList;
@@ -75,6 +89,16 @@ std::vector<std::string> getLandmarkBoneList(std::string const& name)
     }
 
     return entityList;
+}
+
+void getAnatomicalEntityList(std::vector<std::string> &entityList)
+{
+    entityList.clear();
+    QSqlQuery query;
+    query.prepare("SELECT subClassOf.entity FROM subClassOf WHERE subClassOf.subClassOf='Anatomical_entity'");
+    query.exec();
+    while (query.next())
+        entityList.push_back(query.value(0).toString().toStdString());
 }
 
 void getJointList(std::vector<std::string> &jointList)

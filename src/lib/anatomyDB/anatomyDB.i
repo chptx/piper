@@ -22,10 +22,20 @@ namespace piper {
 namespace anatomydb {
 
 void init(std::string const& databaseFile="");
+
 bool isBone(std::string const& name);
 bool isLandmark(std::string const& name);
-std::vector<std::string> getLandmarkBoneList(std::string const& name);
 
+std::vector<std::string> getSynonymList(std::string const& name);
+std::vector<std::string> getLandmarkBoneList(std::string const& name);
 
 } // anatomydb
 } // piper
+
+%inline %{
+std::vector<std::string> getAnatomicalEntityList() {
+    std::vector<std::string> entityList;
+    piper::anatomydb::getAnatomicalEntityList(entityList);
+    return entityList;
+}
+%}
