@@ -115,38 +115,46 @@ Context& Context::instance() {
 }
 
 Context::Context()
-	: m_isBusy(false)
+	: m_isBusyProject(false)
+	, m_isBusyModel(false)
+	, m_isBusyTarget(false)
+	, m_isBusyEnv(false)
 	, m_projectFile()
 	, m_model()
     , m_logMessage()
     , m_logStream(&m_logMessage, QIODevice::Append)
 {
     connect(&m_modelOperationWatcher, SIGNAL(started()),
-            SLOT(onOperationStarted()));
+		SLOT(onModelOperationStarted()));
     connect(&m_modelOperationWatcher, SIGNAL(finished()),
             SLOT(onModelOperationFinished()));
     connect(&m_targetOperationWatcher, SIGNAL(started()),
-            SLOT(onOperationStarted()));
+		SLOT(onTargetOperationStarted()));
     connect(&m_targetOperationWatcher, SIGNAL(finished()),
             SLOT(onTargetOperationFinished()));
 	connect(&m_projectOperationWatcher, SIGNAL(started()),
-		SLOT(onOperationStarted()));
+		SLOT(onProjectOperationStarted()));
 	connect(&m_projectOperationWatcher, SIGNAL(finished()),
 		SLOT(onProjectOperationFinished()));
 	connect(&m_envOperationWatcher, SIGNAL(started()),
-		SLOT(onOperationStarted()));
+		SLOT(onEnvOperationStarted()));
 	connect(&m_envOperationWatcher, SIGNAL(finished()),
 		SLOT(onEnvOperationFinished()));
 }
 
-void Context::setBusy(bool busy)
-{
-    if (m_isBusy!=busy) {
-        m_isBusy=busy;
-        emit isBusyChanged();
-    }
+bool Context::isBusy() const {
+	return (m_isBusyProject | m_isBusyModel | m_isBusyTarget | m_isBusyEnv);
 }
 
+void Context::setBusyProject(bool busy)
+{
+	if (m_isBusyProject != busy) {
+		m_isBusyProject = busy;
+		emit isBusyChanged();
+	}
+}
+
+<<<<<<< HEAD
 QStringList Context::availableSourceFormat() const
 {
     QStringList formats;
@@ -154,6 +162,38 @@ QStringList Context::availableSourceFormat() const
         formats << QString::fromStdString(hbm::FE_FORMAT_str[i]);
     return formats;
 }
+=======
+void Context::setBusyModel(bool busy)
+{
+	if (m_isBusyModel != busy) {
+		m_isBusyModel = busy;
+		emit isBusyChanged();
+	}
+}
+
+void Context::setBusyTarget(bool busy)
+{
+	if (m_isBusyTarget != busy) {
+		m_isBusyTarget = busy;
+		emit isBusyChanged();
+	}
+}
+
+void Context::setBusyEnv(bool busy)
+{
+	if (m_isBusyEnv != busy) {
+		m_isBusyEnv = busy;
+		emit isBusyChanged();
+	}
+}
+//QStringList Context::availableSourceFormat() const
+//{
+//    QStringList formats;
+//    for (size_t i=1; i<(size_t)hbm::FE_FORMAT::SIZE; ++i) // remove UNDEFINED
+//        formats << QString::fromStdString(hbm::FE_FORMAT_str[i]);
+//    return formats;
+//}
+>>>>>>> [app] remove projectChanged signal and add busy indicator for each watcher
 
 
 void Context::clearLog()
@@ -215,7 +255,6 @@ void Context::newEmptyProject()
 	Context::log() << START << "New Empty Project" << lendl;
 	clear();
 	Context::log() << DONE << lendl;
-	onProjectOperationFinished();
 }
 
 void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
@@ -353,29 +392,59 @@ hbm::EnvironmentModels& Context::environment() {
 }
 
 
+<<<<<<< HEAD
 void Context::onModelOperationStarted()
+=======
+void Context::onEnvOperationStarted()
+>>>>>>> [app] remove projectChanged signal and add busy indicator for each watcher
 {
     timing.start();
-    setBusy(true);
+    setBusyEnv(true);
+}
+
+void Context::onModelOperationStarted()
+{
+	timing.start();
+	setBusyModel(true);
+}
+
+void Context::onProjectOperationStarted()
+{
+	timing.start();
+	setBusyProject(true);
+}
+
+void Context::onTargetOperationStarted()
+{
+	timing.start();
+	setBusyTarget(true);
 }
 
 void Context::onModelOperationFinished()
 {
+<<<<<<< HEAD
     setBusy(false);
     Context::log() << DONE << TIMING(timing.elapsed()) << lendl;
+=======
+    setBusyModel(false);
+	//Context::log() << DONE << "model " << TIMING(timing.elapsed()) << lendl;
+>>>>>>> [app] remove projectChanged signal and add busy indicator for each watcher
     modelChanged();
 }
 
 void Context::onProjectOperationFinished()
 {
-	setBusy(false);
+	setBusyProject(false);
 	//Context::log() << DONE << "project " << TIMING(timing.elapsed()) << lendl;
-	projectChanged();
+	//modelChanged();
+	projectFileChanged();
+	//envChanged();
+	//targetChanged();
 }
 
 void Context::onEnvOperationFinished()
 {
-	setBusy(false);
+	setBusyEnv(false);
 	//Context::log() << DONE << "project " << TIMING(timing.elapsed()) << lendl;
 	envChanged();
 }
@@ -419,7 +488,7 @@ void Context::saveTarget(std::string const& targetFile)
 
 void Context::onTargetOperationFinished()
 {
-    setBusy(false);
+    setBusyTarget(false);
     targetChanged();
 }
 
@@ -429,14 +498,19 @@ void Context::clear()
 	m_model.clear();
 	m_env.clear();
 	m_target.clear();
+	emit modelChanged();
+	//projectFileChanged();
+	//envChanged();
+	//targetChanged();
 }
 
 void Context::readProject(std::string const& file)
 {
+	//m_projectFile = QUrl(QString::fromStdString(file));
+
 	boost::filesystem::path filePath(file);
 	std::string filepathabs = boost::filesystem::absolute(filePath).parent_path().string();
 
-	m_projectFile = QUrl(QString::fromStdString(file));
 
 	tinyxml2::XMLDocument project;
 	project.LoadFile(file.c_str());
@@ -482,7 +556,6 @@ void Context::writeProject(std::string const& file)
 {
 	boost::filesystem::path filePath(file);
 	std::string filepathabs = boost::filesystem::absolute(filePath).parent_path().string();
-	m_projectFile = QUrl(QString::fromStdString(file));
 
 	// build tinyxml document
 	tinyxml2::XMLDocument project;
