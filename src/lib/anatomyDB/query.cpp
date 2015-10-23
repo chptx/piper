@@ -55,6 +55,20 @@ bool isLandmark(std::string const& name)
     return isEntityOrSynonymSubClassOf(name,"Landmark");
 }
 
+std::vector<std::string> getParentClassList(std::string const& name)
+{
+    std::vector<std::string> parentClassList;
+
+    QSqlQuery query;
+    query.prepare("SELECT subClassOf.subClassOf FROM subClassOf WHERE subClassOf.entity=:name");
+    query.bindValue(":name", QString::fromStdString(name));
+    query.exec();
+    while (query.next())
+        parentClassList.push_back(query.value(0).toString().toStdString());
+
+    return parentClassList;
+}
+
 std::vector<std::string> getSynonymList(std::string const& name)
 {
     std::vector<std::string> synonymList;
