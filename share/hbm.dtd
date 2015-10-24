@@ -1,0 +1,98 @@
+<!ELEMENT piper (source,mesh,model_rules,format_rules,units,entity*,joint*,contact*,nodes?,landmark*,controlPoint*,GroupNode*,GroupElements3D*,GroupElements2D*,
+GroupElements1D*,GroupGroups*,ModelParameters*,Frames*,FEJoints*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,conversionIdGroup*,
+conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
+<!ATTLIST piper version CDATA #REQUIRED>
+
+<!ELEMENT source (#PCDATA)>
+
+<!ELEMENT mesh (#PCDATA)>
+<!ATTLIST mesh format (vtk) #IMPLIED>
+
+<!ELEMENT model_rules (#PCDATA)>
+<!ELEMENT format_rules (#PCDATA)>
+<!ATTLIST format_rules format CDATA #IMPLIED>
+
+<!ELEMENT units EMPTY>
+<!ATTLIST units length (m|dm|cm|mm) #IMPLIED>
+
+<!ELEMENT entity (name,groupNode?,groupElement1D?,groupElement2D?,groupElement3D?,groupGroup?)>
+<!ELEMENT node (#PCDATA)>
+<!ELEMENT groupNode (#PCDATA)>
+<!ELEMENT groupElement1D (#PCDATA)>
+<!ELEMENT groupElement2D (#PCDATA)>
+<!ELEMENT groupElement3D (#PCDATA)>
+<!ELEMENT groupGroup (#PCDATA)>
+
+<!ELEMENT landmark (name,node?,groupNode?)>
+<!ATTLIST landmark type (point|sphere|barycenter) #IMPLIED>
+
+<!ELEMENT controlPoint (weight*,((nodeId+)|(point3d+)))>
+<!ATTLIST controlPoint role (source|target) #IMPLIED>
+<!ATTLIST controlPoint id CDATA #REQUIRED>
+<!ELEMENT weight (#PCDATA)>
+
+
+
+<!ELEMENT joint (name,jointEntity,jointEntity,Dof)>
+<!ELEMENT jointEntity (name, FrameId)>
+
+<!ELEMENT Dof (#PCDATA)>
+
+
+<!ELEMENT contact (name,type,entity1,entity2,groupId1,groupId2,keepThickness,thickness?)> <!-- TODO ! -->
+<!ELEMENT type (#PCDATA)>
+<!ELEMENT entity1 (#PCDATA)>
+<!ELEMENT entity2 (#PCDATA)>
+<!ELEMENT groupId1 (#PCDATA)>
+<!ELEMENT groupId2 (#PCDATA)>
+<!ELEMENT keepThickness (#PCDATA)>
+<!ELEMENT thickness (#PCDATA)>
+
+
+
+<!ELEMENT name (#PCDATA)>
+<!ELEMENT partId (#PCDATA)> <!-- list ? -->
+<!ELEMENT nodeId (#PCDATA)> <!-- list of nodeId, separated by space -->
+<!ELEMENT point3d (#PCDATA)>
+ 
+<!ELEMENT GroupNode (name,Id,Content+)>
+<!ELEMENT Id (#PCDATA)>
+<!ELEMENT Content (#PCDATA)>
+<!ELEMENT GroupElements3D (name,Id,Content+)>
+<!ELEMENT GroupElements2D (name,Id,Content+)>
+<!ELEMENT GroupElements1D (name,Id,Content+)>
+<!ELEMENT GroupGroups (name,Id,Content+)>
+
+<!ELEMENT Frames (Id,OriginId?,(FirstDirectionId,FirstDirectionNorm,FirstDirectionAxis)?,(PlaneId,SecondDirectionNorm,PlaneAxis)?)>
+<!ELEMENT OriginId (#PCDATA)>
+<!ELEMENT FirstDirectionId (#PCDATA)>
+<!ELEMENT FirstDirectionNorm (#PCDATA)>
+<!ATTLIST FirstDirectionNorm normalized CDATA #REQUIRED>
+<!ELEMENT FirstDirectionAxis (#PCDATA)>
+<!ELEMENT PlaneId (#PCDATA)>
+<!ELEMENT SecondDirectionNorm (#PCDATA)>
+<!ATTLIST SecondDirectionNorm normalized CDATA #REQUIRED>
+<!ELEMENT PlaneAxis (#PCDATA)>
+
+<!ELEMENT FEJoints (name,Id,Type,FrameId,Dof)>
+<!ELEMENT Type (#PCDATA)>
+<!ELEMENT FrameId (#PCDATA)>
+
+<!ELEMENT ModelParameters (Id,Parameter+)>
+<!ELEMENT Parameter (name,values)>
+<!ELEMENT values (#PCDATA)>
+
+<!ELEMENT conversionIdNode ((idPiper,idFormat,NameFormat,key)*)>
+<!ELEMENT idPiper (#PCDATA)>
+<!ELEMENT idFormat (#PCDATA)>
+<!ELEMENT NameFormat (#PCDATA)>
+<!ELEMENT key (#PCDATA)>
+<!ELEMENT conversionIdElement3D 	((idPiper,idFormat,NameFormat,key)*)>
+<!ELEMENT conversionIdElement2D 	((idPiper,idFormat,NameFormat,key)*)>
+<!ELEMENT conversionIdElement1D		((idPiper,idFormat,NameFormat,key)*)>
+<!ELEMENT conversionIdGroup 		((idPiper,idFormat,NameFormat,key)*)>
+<!ELEMENT conversionIdParameters 	((idPiper,idFormat,NameFormat,key)*)>
+<!ELEMENT conversionIdJoints 		((idPiper,idFormat,NameFormat,key)*)>
+<!ELEMENT conversionIdFrames		((idPiper,idFormat,NameFormat,key)*)>
+
+

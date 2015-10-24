@@ -13,6 +13,10 @@ namespace piper {
 		// **********************************************************
 		// Nodes
 		// **********************************************************
+		Node::Node(): MeshComponent< Coord, Node>( ) {};
+
+		Node::Node(const Id& nid): MeshComponent< Coord, Node>( nid) {};
+
 
 		void Node::convId( std::map<Id,Id>& map_id) {
 			m_id = map_id[m_id];
@@ -41,7 +45,7 @@ namespace piper {
 		}
 
 		void Node::setCoord( const Coord& def) {
-			MeshComponent<Coord>::set( def);
+			MeshComponent<Coord, Node>::set( def);
 		}
 		void Node::setCoord(double& x, double& y, double& z) {
 			set( Coord(x,y,z));

@@ -16,16 +16,16 @@ namespace piper {
 				cout << filename << endl;
 			}
 			stringstream ss;
-			readVTK( fileparts( filename), femodel, ss);
+			readVTK( filename, femodel, ss);
 		}
 
 
-		bool ModelReader::readVTK(const FileParts filename, FEModel *femodel, std::stringstream& ss) {
+		bool ModelReader::readVTK(const string& filename, FEModel *femodel, std::stringstream& ss) {
 			tinyxml2::XMLDocument model;
-			model.LoadFile(filename.fullname().c_str());
+			model.LoadFile(filename.c_str());
 			if (model.Error()) {
 				stringstream str;
-				str << "[FAILED] Load model file: " << filename.fullname().c_str() << endl;
+				str << "[FAILED] Load model file: " << filename.c_str() << endl;
 				if(model.ErrorName())	    str << model.ErrorName() << std::endl;
 				if(model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
 				if(model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
@@ -86,7 +86,8 @@ namespace piper {
 			int nc=0;
 			for (int n=0; n<nbpoints; ++n) {
 				nc=3*n;
-				Node* curnode=new Node(vnid[n], vcoord[nc],vcoord[nc+1],vcoord[nc+2]);
+				Node* curnode=new Node(vnid[n]);
+				curnode->setCoord( vcoord[nc],vcoord[nc+1],vcoord[nc+2]);
 				femodel->set( curnode);
 			}
 
@@ -211,20 +212,24 @@ namespace piper {
 				}
 				switch(dim){
                     case 1 : {
-					    Element1D* elem=new Element1D(veid.at(n), elemcur) ;
+					    Element1D* elem=new Element1D(veid.at(n)) ;
+						elem->setElemDef( elemcur);
 					    femodel->set( elem);
                         break;
 				    }
                     case 2 : {
-					    Element2D* elem=new Element2D(veid.at(n), elemcur) ;
+					    Element2D* elem=new Element2D(veid.at(n)) ;
+						elem->setElemDef( elemcur);
 					    femodel->set( elem);
                         break;
 				    }
                     case 3: {
-					    Element3D* elem=new Element3D(veid.at(n), elemcur) ;
+					    Element3D* elem=new Element3D(veid.at(n)) ;
+						elem->setElemDef( elemcur);
 					    femodel->set( elem);
                         break;
 							}
+					default: break;
 				}
 
 				pos=curoff;

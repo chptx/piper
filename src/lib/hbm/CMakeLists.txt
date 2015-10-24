@@ -16,11 +16,13 @@ set(HEADER_FILES
     Metadata.h
     HumanBodyModel.h
 	Element.h
+	Element.inl
     FEModel.h
     FEModel.inl
 	Group.h
 	Helper.h
 	MeshComponent.h
+	MeshComponent.inl
 	MeshComponentContainer.h
 	MeshComponentContainer.inl
 	MeshComponentIdName.h
@@ -36,13 +38,16 @@ set(HEADER_FILES
 	ParserModelFile.h
 	ParserFormatRule.h
 	Frame.h
-	FEJoint.h
 	IdGenerator.h
-	IdGenerator.inl
+	IdRegistrator.h
+	IdRegistrator.inl
     types.h
 	FEModelParameter.h
 	EntityJoint.h
     EntityContact.h
+	EnvironmentModels.h
+    target.h
+	EnvironmentModel.h
 )
 
 set(SOURCE_FILES
@@ -66,11 +71,13 @@ set(SOURCE_FILES
 	ParserModelFile.cpp
 	ParserFormatRule.cpp
 	Frame.cpp
-	FEJoint.cpp
 	FEModelParameter.cpp
-	IdGenerator.cpp
+	IdRegistrator.cpp
 	EntityJoint.cpp
     EntityContact.cpp
+	EnvironmentModels.cpp
+    target.cpp
+	EnvironmentModel.cpp
 )
 
 set(SWIG_FILES

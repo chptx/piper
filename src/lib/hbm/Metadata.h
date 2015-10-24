@@ -21,6 +21,9 @@
 #include "EntityJoint.h"
 #include "EntityContact.h"
 
+
+
+
 namespace piper {
 namespace hbm {
 
@@ -49,6 +52,9 @@ public:
 
     /// clear the metadata and set the new source
     void setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile);
+
+	/// set source for environment model
+    void setSourceEnv(std::string const& envfile);
 
 	/// set format name
 	void setNameFormat( const std::string& name);
@@ -107,14 +113,14 @@ public:
     EntityJoint const& joint( const std::string& jointname) const;
 	bool hasJoint( const std::string& jointname) const;
     bool addJoint(EntityJoint const& joint);
-
-private:
-
-    void updateModelPath(std::string const& file);
     /**
      * @return @param path if @param path is absolute, or compose modelPath() with @param path if it is relative
      */
     std::string absolutePath(std::string const& path) const;
+private:
+
+    void updateModelPath(std::string const& file);
+
 
     std::string m_modelPath;
     std::string m_source;

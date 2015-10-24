@@ -10,6 +10,8 @@ link_directories(${Boost_LIBRARY_DIRS}) # should not be required ${Boost_LIBRARY
 find_package(PythonLibs REQUIRED)
 include_directories(${PYTHON_INCLUDE_PATH})
 
+include_directories(.)
+
 add_subdirectory(common)
 
 # sofa
@@ -21,6 +23,7 @@ set(HEADER_FILES
     module/sofaDisplay/SofaDisplay.h
 	module/kriging/Kriging.h
 	module/scalingParameter/ScalingParameter.h
+	module/EnvManager/EnvManager.h
 )
 
 set(SOURCE_FILES
@@ -29,6 +32,7 @@ set(SOURCE_FILES
     module/sofaDisplay/SofaDisplay.cpp
     module/kriging/Kriging.cpp
 	module/scalingParameter/ScalingParameter.cpp
+	module/EnvManager/EnvManager.cpp
 )
 
 set(QML_FILES
@@ -47,6 +51,7 @@ set(QML_FILES
     module/sofaPositioning/FrameController.qml
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
+    qml/ImportEnvModelDialog.qml
 )
 
 set(SOFA_SCENES
@@ -85,7 +90,7 @@ file(GLOB PIPER_DTD_PATH
         "${CMAKE_SOURCE_DIR}/../share/*.dtd")
 get_filename_component(PIPER_DTD_PATH "${PIPER_DTD_PATH}" ABSOLUTE)
 file(GLOB FORMAT_RULES_PATH
-        "${CMAKE_SOURCE_DIR}/../share/formatrules/*.xml") 
+        "${CMAKE_SOURCE_DIR}/../share/formatrules/*.pfr") 
 get_filename_component(FORMAT_RULES_PATH "${FORMAT_RULES_PATH}" ABSOLUTE)
 set(SOFA_SCENES_FULLPATH)
 foreach(sofa_scenes_i ${SOFA_SCENES})
@@ -207,6 +212,7 @@ IF(WIN32 AND PIPER_BUNDLEINSTALL)
     INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/QtQuick" DESTINATION bin COMPONENT Runtime)
     INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/Qt" DESTINATION bin COMPONENT Runtime)
 	INSTALL(DIRECTORY "${_qt5Core_install_prefix}/qml/QtGraphicalEffects" DESTINATION bin COMPONENT Runtime)
+    INSTALL(DIRECTORY "${_qt5Core_install_prefix}/plugins/sqldrivers" DESTINATION bin COMPONENT Runtime)
 	
 	IF(EXISTS ${systemRoot}/System32/python27.dll)
 		INSTALL(PROGRAMS ${systemRoot}/System32/python27.dll DESTINATION bin COMPONENT Runtime)

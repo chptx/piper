@@ -163,7 +163,7 @@ namespace piper {
 			void ParserContext::checkKwList() {
 				// check if al required rules a re described
 				m_keywordlist.clear();
-				m_keywordlist.insert( m_format.inckw);
+				m_keywordlist.insert(m_format.inckw.begin(), m_format.inckw.end());
 
 				m_keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
 				m_keywordlist.insert(meshcomp[MESHCOMP::componentElement1D].begin(), meshcomp[MESHCOMP::componentElement1D].end()); 
@@ -196,7 +196,7 @@ namespace piper {
 			void ParserContext::defineKwList() {
 				// get keyword to parser regarding option
 				m_keywordlist.clear();
-				m_keywordlist.insert( m_format.inckw);
+				m_keywordlist.insert(m_format.inckw.begin(), m_format.inckw.end());
 				if (m_option==OPTION::MESH_ONLY) {
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentElement1D].begin(), meshcomp[MESHCOMP::componentElement1D].end()); 
@@ -267,18 +267,26 @@ namespace piper {
 
 
 			bool ParserContext::isRequestedkeyword( string& testline) {
+				//get first words
+				std::stringstream  streamline(testline);
+				std::string firstw;
+				streamline >> firstw;
 				curkw.clear();
 				bool spy=false;
 				keywordcont::const_iterator itk;
 				map<size_t, string> score;
 				for (itk=m_keywordlist.begin(); itk!=m_keywordlist.end(); ++itk) {
-					if ( testline.find( *itk) == 0 ) {
-						score[itk->length()]=*itk;
+					if (*itk == firstw) {
+						curkw = *itk;
+						spy = true;
 					}
-				}
-				if (score.size()>0) {
-					curkw = score.rbegin()->second;
-					spy=true;
+				//	if ( testline.find( *itk) == 0 ) {
+				//		score[itk->length()]=*itk;
+				//	}
+				//}
+				//if (score.size()>0) {
+				//	curkw = score.rbegin()->second;
+				//	spy=true;
 				}
 				return spy;
 			}
@@ -304,6 +312,23 @@ namespace piper {
 			MESHCOMP ParserContext::getMeshCompfromString( const string& str) {
 				return m_mapCompstr[ str];
 			}
+
+			ParserContext::keywordcont ParserContext::getKeywords( MESHCOMP meshcomponent) const {
+				keywordcont kwsource = meshcomp.at(meshcomponent);
+				//if (isParsingEnv()) {
+				//	keywordcont kwsourceaddtrame;
+				//	for (set<string>::iterator it=kwsource.begin(); it!=kwsource.end(); ++ it)
+				//		kwsourceaddtrame.insert( getTrame() + *it);
+				//	return kwsourceaddtrame;
+				//}
+				//else return kwsource;
+				return kwsource;
+			}
+
+			void ParserContext::setKeywords( std::string const& str, ParserContext::keywordcont const setkw) {
+				meshcomp[getMeshCompfromString( str)] = setkw;
+			}
+
 		}
 	}
 }

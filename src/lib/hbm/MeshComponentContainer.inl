@@ -15,12 +15,10 @@ namespace piper {
 
 		template< typename Tcomponent>
 		void MeshComponentContainer< Tcomponent>::clear() {
-			VId vid = listId() ;
-			for(iterator it=begin(); it!=end(); ++it) {
+			for (iterator it = begin(); it != end(); ++it) {
 				delete it->second;
 			}
 			container.clear();
-			Tcomponent::unregisteredId( vid);
 		}
 
 		template< typename Tcomponent>
@@ -44,33 +42,16 @@ namespace piper {
 
 		template< typename Tcomponent>
 		MeshComponentContainer< Tcomponent>::~MeshComponentContainer() {
-			//clear();
+			clear();
 		}
-
-		//template< typename Tcomponent>
-		//void MeshComponentContainer< Tcomponent>::print() const {
-		//	for(const_iterator it=container.begin(); it!=container.end(); ++it) {
-		//		it->second->print();
-		//	}
-		//}
 
 		template< typename Tcomponent>
 		void MeshComponentContainer< Tcomponent>::setEntity( Tcomponent* entity) {
-			MeshComponentContainer< Tcomponent>::const_iterator it = container.find(entity->getId()) ;
+			MeshComponentContainer< Tcomponent>::const_iterator it = container.find(entity->getId());
 			if (it != container.end() ) 
 				delete container[entity->getId()];
 			container[entity->getId()] = entity;
 		}
-
-		//template< typename Tcomponent>
-		//void MeshComponentContainer< Tcomponent>::setEntity( const Tcomponent* entity) {
-		//	MeshComponentContainer< Tcomponent>::const_iterator it = container.find(entity->getId()) ;
-		//	if (it != container.end() ) 
-		//		delete container[entity->getId()];
-		//	std::pair<Id        , const Tcomponent*> pp(entity->getId(), entity);
-		//	container.insert( pp );
-		//	//container[entity->getId()] = entity;
-		//}
 
 		template< typename Tcomponent>
 		void MeshComponentContainer< Tcomponent>::delEntity( const Id id) {
@@ -119,15 +100,6 @@ namespace piper {
 				return NULL;
 		}
 
-		//template< typename Tcomponent>
-		//void MeshComponentContainer< Tcomponent>::printInfo() const {
-		//	std::cout << m_type << " -  " << size() << std::endl;
-		//	if (!container.empty()) {
-		//		std::cout << "min id             : " << getMinId() << std::endl;
-		//		std::cout << "max id             : " << getMaxId() << std::endl;
-		//	}
-		//}
-
 		template< typename Tcomponent>
 		size_t MeshComponentContainer< Tcomponent>::size() const {
 			return container.size();
@@ -165,9 +137,9 @@ namespace piper {
 			const_iterator it;
 			it=container.find( id);
 			if (it==container.end())
-				return true;
+				return false;
 			else 
-				return false;	
+				return true;
 		}
 
 		template< typename Tcomponent>

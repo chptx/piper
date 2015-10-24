@@ -2,7 +2,6 @@
 #define GROUP_H
 
 
-#include "IdGenerator.h"
 #include "MeshComponentIdName.h"
 #include "MeshComponentContainer.h"
 #include "xmlTools.h"
@@ -23,11 +22,12 @@ namespace piper {
 		class Element3D;
 
 		
-		template<typename T>
-		class Group: public MeshComponentIdName<SId> {
+		template<typename T, typename Tid>
+		class Group: public MeshComponentIdName<SId, Tid> {
 		public:
-			Group() {}
-			Group( const Id id): MeshComponentIdName< SId>( id) {};
+			Group(): MeshComponentIdName<SId, Tid>() {}
+			explicit Group(tinyxml2::XMLElement* element): MeshComponentIdName<SId, Tid>( ) {parseXml( element);}
+			~Group(){};
 			// ------------- Utilities -------------
 			void addInGroup( const Id& id) {
 				m_def.insert( id);
@@ -62,6 +62,7 @@ namespace piper {
 				}
 			}
 
+		private:
 			void parseXml(tinyxml2::XMLElement* element) {
 				//parseIds(m_def, element->FirstChildElement("Content"));				
 				std::stringstream ids(element->FirstChildElement("Id")->GetText());
@@ -76,48 +77,71 @@ namespace piper {
 				}
 			}
 
+		protected:
+			explicit Group(const Id& nid): MeshComponentIdName<SId, Tid>( nid) {};
+
 		};
 
-		class GroupId {};
+		class GroupId: public MeshComponentIdName<SId, GroupId>	{};
 
-		class GroupNode: public Group<Node>, public IdGenerator<GroupId> {
+		class GroupNode: public Group<Node, GroupId> {
 		public:
-			GroupNode() {}
-			GroupNode( const Id id): Group<Node>( id) {}
+			GroupNode();
+			explicit GroupNode(tinyxml2::XMLElement* element);
+			~GroupNode(){};
+
+		protected:
+			explicit GroupNode(const Id& nid);
 		};
 
-		class GroupElements1D: public Group<Element1D>, public IdGenerator<GroupId> {
+		class GroupElements1D: public Group<Element1D, GroupId> {
 		public:
-			GroupElements1D() {}
-			GroupElements1D( const Id& id): Group<Element1D>( id) {}
+			GroupElements1D();
+			explicit GroupElements1D(tinyxml2::XMLElement* element);
+			~GroupElements1D(){};
 
+		protected:
+			explicit GroupElements1D(const Id& nid);
 		};
 
 
-		class GroupElements2D: public Group<Element2D>, public IdGenerator<GroupId> {
+		class GroupElements2D: public Group<Element2D,GroupId> {
 		public:
-			GroupElements2D() {}
-			GroupElements2D( const Id& id): Group<Element2D>( id) {}
-		};
+			GroupElements2D();
+			explicit GroupElements2D(tinyxml2::XMLElement* element);
+			~GroupElements2D(){};
+
+		protected:
+			explicit GroupElements2D(const Id& nid);		};
 
 
 		
-		class GroupElements3D: public Group<Element3D>, public IdGenerator<GroupId> {
+		class GroupElements3D: public Group<Element3D,GroupId> {
 		public:
-			GroupElements3D() {}
-			GroupElements3D( const Id& id): Group<Element3D>( id) {}
+			GroupElements3D();
+			explicit GroupElements3D(tinyxml2::XMLElement* element);
+			~GroupElements3D(){};
+
+		protected:
+			explicit GroupElements3D(const Id& nid);
 		};
 
 
-		class GroupGroups: public MeshComponentIdName<SId> , public IdGenerator<GroupId> {
+		class GroupGroups: public MeshComponentIdName<SId, GroupId> {
 		public:
-			GroupGroups() {}
-			GroupGroups( const Id& id): MeshComponentIdName<SId>( id) {}
-			// ------------- Utilities -------------
+			GroupGroups();
+			explicit GroupGroups(tinyxml2::XMLElement* element);
+			~GroupGroups(){};
+
 			void addInGroup( const Id& id) {
 				m_def.insert( id);
 			}
 			void serializeXml(tinyxml2::XMLElement* element) const; 
+
+		protected:
+			explicit GroupGroups(const Id& nid);
+
+		private:
 			virtual void parseXml(tinyxml2::XMLElement* element);
 		};
 

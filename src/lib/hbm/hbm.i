@@ -115,6 +115,10 @@ public:
     Id const& getOriginId() const;
 };
 
+
+%nodefaultctor Node;
+%nodefaultdtor Node;
+
 class Node {
 public:
     double const& getCoordX() const;

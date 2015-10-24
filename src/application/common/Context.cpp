@@ -13,23 +13,77 @@
 #include "BatchEngine.h"
 #include "XMLValidationProcess.h"
 
+#include <tinyxml/tinyxml2.h>
+
+//#define BOOST_FILESYSTEM_NO_DEPRECATED
+//#include <boost/algorithm/string.hpp>
+//#include <boost/filesystem.hpp>
+
 #include "version.h"
+#include "hbm/Helper.h"
 
 
 namespace piper {
 
 using namespace hbm;
 
+
 // explicit wrapping for HumanBodyModel::setSource because QtConcurrent::run does not support more than 5 parameters (6 required with the generic wrapClassMethodCall solution)
 void wrap_HumanBodyModel_setSource(hbm::HumanBodyModel *model, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit) {
     try {
         model->setSource(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
-        Context::log() << DONE << lendl;
+		Context::log() << DONE << lendl;
     }
     catch (std::exception const& e) {
         model->clear();
         Context::log() << ERRORMSG << e.what() << lendl;
     }
+}
+
+
+
+void wrap_EnvironementModel_add(hbm::EnvironmentModels *model, std::string const& name, std::string const& filename,
+	std::string const& formatrulefile, std::string const& lengthUnit, std::string const& targetunit) {
+	try {
+		model->addModel(name, filename, formatrulefile, lengthUnit, targetunit);
+		Context::log() << DONE << lendl;
+    }
+    catch (std::exception const& e) {
+        Context::log() << ERRORMSG << e.what() << lendl;
+    }
+}
+
+void wrap_EnvironementModel_del(hbm::EnvironmentModels *model, std::string const& name) {
+	try {
+		model->deleteEnvironmentModel(name);
+		Context::log() << DONE << lendl;
+	}
+	catch (std::exception const& e) {
+		Context::log() << ERRORMSG << e.what() << lendl;
+	}
+}
+void wrap_HumanBodyModel_read(hbm::HumanBodyModel *model, std::string const& filename) {
+	try {
+		model->read(filename);
+		//modelenv->read(filename, model->metadata().modelPath());
+		Context::log() << DONE << lendl;
+	}
+	catch (std::exception const& e) {
+		model->clear();
+		Context::log() << ERRORMSG << e.what() << lendl;
+	}
+}
+
+void wrap_HumanBodyModel_write(hbm::HumanBodyModel *model, std::string const& filename) {
+	try {
+		//std::cout << filename << std::endl;
+		model->write(filename);
+		//modelenv->writeEnvironmentModelMetadata(filename, model->metadata().modelPath());
+		Context::log() << DONE << lendl;
+	}
+	catch (std::exception const& e) {
+		Context::log() << ERRORMSG << e.what() << lendl;
+	}
 }
 
 Context& Context::instance() {
@@ -38,33 +92,75 @@ Context& Context::instance() {
 }
 
 Context::Context()
-    : m_isBusy(false)
-    , m_modelFile()
-    , m_model()
+	: m_isBusyProject(false)
+	, m_isBusyModel(false)
+	, m_isBusyTarget(false)
+	, m_isBusyEnv(false)
+	, m_projectFile()
+	, m_model()
     , m_logMessage()
     , m_logStream(&m_logMessage, QIODevice::Append)
 {
     connect(&m_modelOperationWatcher, SIGNAL(started()),
-            SLOT(onModelOperationStarted()));
+		SLOT(onModelOperationStarted()));
     connect(&m_modelOperationWatcher, SIGNAL(finished()),
             SLOT(onModelOperationFinished()));
+    connect(&m_targetOperationWatcher, SIGNAL(started()),
+		SLOT(onTargetOperationStarted()));
+    connect(&m_targetOperationWatcher, SIGNAL(finished()),
+            SLOT(onTargetOperationFinished()));
+	connect(&m_projectOperationWatcher, SIGNAL(started()),
+		SLOT(onProjectOperationStarted()));
+	connect(&m_projectOperationWatcher, SIGNAL(finished()),
+		SLOT(onProjectOperationFinished()));
+	connect(&m_envOperationWatcher, SIGNAL(started()),
+		SLOT(onEnvOperationStarted()));
+	connect(&m_envOperationWatcher, SIGNAL(finished()),
+		SLOT(onEnvOperationFinished()));
 }
 
-void Context::setBusy(bool busy)
-{
-    if (m_isBusy!=busy) {
-        m_isBusy=busy;
-        emit isBusyChanged();
-    }
+bool Context::isBusy() const {
+	return (m_isBusyProject | m_isBusyModel | m_isBusyTarget | m_isBusyEnv);
 }
 
-QStringList Context::availableSourceFormat() const
+void Context::setBusyProject(bool busy)
 {
-    QStringList formats;
-    for (size_t i=1; i<(size_t)hbm::FE_FORMAT::SIZE; ++i) // remove UNDEFINED
-        formats << QString::fromStdString(hbm::FE_FORMAT_str[i]);
-    return formats;
+	if (m_isBusyProject != busy) {
+		m_isBusyProject = busy;
+		emit isBusyChanged();
+	}
 }
+
+void Context::setBusyModel(bool busy)
+{
+	if (m_isBusyModel != busy) {
+		m_isBusyModel = busy;
+		emit isBusyChanged();
+	}
+}
+
+void Context::setBusyTarget(bool busy)
+{
+	if (m_isBusyTarget != busy) {
+		m_isBusyTarget = busy;
+		emit isBusyChanged();
+	}
+}
+
+void Context::setBusyEnv(bool busy)
+{
+	if (m_isBusyEnv != busy) {
+		m_isBusyEnv = busy;
+		emit isBusyChanged();
+	}
+}
+//QStringList Context::availableSourceFormat() const
+//{
+//    QStringList formats;
+//    for (size_t i=1; i<(size_t)hbm::FE_FORMAT::SIZE; ++i) // remove UNDEFINED
+//        formats << QString::fromStdString(hbm::FE_FORMAT_str[i]);
+//    return formats;
+//}
 
 
 void Context::clearLog()
@@ -104,43 +200,53 @@ void Context::logFailed(QString const& message) {
     log(message);
 }
 
+bool Context::validxml(std::string const& file, std::string const& dtd, std::string const& msg) {
+	// validity check of the format rules file
+	XMLValidationProcess xmllint(QString::fromStdString(file), QString::fromStdString(dtd));
+	if (!xmllint.canBeStarted()) {
+		Context::log() << WARNING << QString::fromStdString(msg) << " file validity cannot be started" << lendl;
+		return false;
+	}
+	else if (!xmllint.isValid()) {
+		Context::log() << ERRORMSG << QString::fromStdString(msg) << " file is not valid" << lendl;
+		Context::log() << xmllint.readAllStandardOutput() << lendl;
+		emit modelChanged();
+		return false;
+	}
+	return true;
+}
+
+void Context::newEmptyProject()
+{
+	clearLog();
+	Context::log() << START << "New Empty Project" << lendl;
+	clear();
+	Context::log() << DONE << lendl;
+}
+
+
 void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
 {
     newModel(formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), lengthUnit.toStdString());
 }
 
+
 void Context::newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit)
 {
-    m_modelFile = "";
-    emit modelFileChanged();
+    //m_modelFile = "";
+    //emit modelFileChanged();
 
 	Context::log() << START << "New model | format rules: " << QString::fromStdString(formatrulesFile) <<
         " | model description: " << QString::fromStdString(modelrulesFile) <<
 		" | source: " << QString::fromStdString(sourceModelFile) << lendl;
 
 	// validity check of the format rules file
-	XMLValidationProcess xmllint(QString::fromStdString(formatrulesFile), "FormatRules.dtd");
-	if (!xmllint.canBeStarted()) {
-		Context::log() << WARNING << "Format rule file validity cannot be started" << lendl;
-	}
-	else if (!xmllint.isValid()) {
-		Context::log() << ERRORMSG << "Format rule file is not valid" << lendl;
-		Context::log() << xmllint.readAllStandardOutput() << lendl;
-		emit modelChanged();
+	if (!validxml(formatrulesFile, "FormatRules.dtd", "Format rule"))
 		return;
-	}
 
 	// validity check of the model rules file
-	XMLValidationProcess xmllintmodel(QString::fromStdString(modelrulesFile), "ModelRules.dtd");
-	if (!xmllintmodel.canBeStarted()) {
-		Context::log() << WARNING << "Model description file validity cannot be started" << lendl;
-	}
-	else if (!xmllintmodel.isValid()) {
-		Context::log() << ERRORMSG << "Model description file is not valid" << lendl;
-		Context::log() << xmllintmodel.readAllStandardOutput() << lendl;
-		emit modelChanged();
-		return;
-	}
+	if (!validxml(modelrulesFile, "ModelRules.dtd", "Model description"))
+		return;	
 	
     if (BatchEngine::instance().isBatchMode()) {
         model().setSource(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
@@ -155,55 +261,76 @@ void Context::newModel(std::string const& formatrulesFile, std::string const& mo
     }
 }
 
+void Context::openProject(std::string const& projectFile) {
+	clear();
+	m_projectFile = QUrl::fromLocalFile(QString::fromStdString(projectFile));
+	Context::log() << START << "Open project: " << m_projectFile.path() << lendl;
+	// validity check
+	if (!validxml(projectFile, "piper.dtd", "Project"))
+		return;
+	emit projectFileChanged();
+
+	if (BatchEngine::instance().isBatchMode()) {
+		readProject(projectFile);
+	}
+	else {
+		m_projectOperationWatcher.setFuture(QtConcurrent::run(this, &Context::readProject, projectFile));
+	}
+}
+
+void Context::saveProject(std::string const& projectFile)
+{
+	std::string _projectFile(projectFile);
+	if (QFileInfo(QString::fromStdString(_projectFile)).suffix() != "piper")
+		_projectFile += ".pmd";
+
+	m_projectFile = QUrl::fromLocalFile(QString::fromStdString(projectFile));
+	projectFileChanged();
+	Context::log() << START << "Save project: " << m_projectFile.path() << lendl;
+	//emit projectFileChanged();
+
+	if (BatchEngine::instance().isBatchMode()) {
+		writeProject(projectFile);
+	}
+	else {
+		m_projectOperationWatcher.setFuture(QtConcurrent::run(this, &Context::writeProject, projectFile));
+	}
+}
+
 void Context::openModel(std::string const& modelFile)
 {
-    m_modelFile=QUrl::fromLocalFile(QString::fromStdString(modelFile));
-    emit modelFileChanged();
-    Context::log() << START << "Open model: " << m_modelFile.path() << lendl;
+    QUrl _modelFile=QUrl::fromLocalFile(QString::fromStdString(modelFile));
+    //emit modelFileChanged();
+	Context::log() << INFO << "Open model: " << _modelFile.path() << lendl;
     // validity check
-    XMLValidationProcess xmllint(m_modelFile.toLocalFile());
-    if (!xmllint.canBeStarted()) {
-        Context::log() << WARNING << "Model file validity cannot be started" << lendl;
-    }
-    else if (!xmllint.isValid()) {
-        Context::log() << ERRORMSG << "Model file is not valid" << lendl;
-        Context::log() << xmllint.readAllStandardOutput() << lendl;
-        emit modelChanged();
-        return;
-    }
+	if (!validxml(modelFile, "hbm.dtd", "Model"))
+		return;
 
-    if (BatchEngine::instance().isBatchMode())
+
+    if (BatchEngine::instance().isBatchMode()) {
         model().read(modelFile);
+	}
     else {
-
-        void (*readWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const&)
-                = &wrapClassMethodCall<HumanBodyModel, void (HumanBodyModel::*)(std::string const&), std::string const&>;
-        m_modelOperationWatcher.setFuture( QtConcurrent::run(
-                                               readWrapperPtr,
-                                               &m_model, &HumanBodyModel::read, modelFile ) );
-
+		m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model, modelFile));
     }
 }
 
 void Context::saveModel(std::string const& modelFile)
 {
-    std::string _modelFile(modelFile);
-    if (QFileInfo(QString::fromStdString(_modelFile)).suffix() != "xml")
-        _modelFile += ".xml";
-
-    m_modelFile=QUrl::fromLocalFile(QString::fromStdString(_modelFile));
-    modelFileChanged();
-    Context::log() << START << "Save model: " << m_modelFile.path() << " (+.vtu)" << lendl;
+ //   std::string _modelFile(modelFile);
+ //   if (QFileInfo(QString::fromStdString(_modelFile)).suffix() != "pmd")
+ //       _modelFile += ".pmd";
+	//m_modelFile = QUrl::fromLocalFile(QString::fromStdString(_modelFile));
+	//modelFileChanged();
+	Context::log() << START << "Save model: " << QUrl::fromLocalFile(QString::fromStdString(modelFile)).path() << " (+.vtu)" << lendl;
     // TODO: save the model does not change the model, this we do emit modelChanged
-    if (BatchEngine::instance().isBatchMode())
-        model().write(_modelFile);
+    if (BatchEngine::instance().isBatchMode()) {
+		model().write(modelFile);
+		//environment().serializeXml(modelFile, model().metadata().modelPath());
+	}
     else {
-        void (*writeWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const&)
-                = &wrapClassMethodCall<HumanBodyModel, void (HumanBodyModel::*)(std::string const&), std::string const&>;
-        m_modelOperationWatcher.setFuture( QtConcurrent::run(
-                                               writeWrapperPtr,
-                                               &m_model, &HumanBodyModel::write, modelFile ) );
-    }
+		m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_write, &m_model, modelFile));
+	}
 }
 
 sofa::simulation::Simulation* Context::sofaSimulation()
@@ -225,9 +352,43 @@ void Context::exportModel(const QUrl& modelDirectory)
                                            &m_model, &HumanBodyModel::exportModel, modelDirectory.toLocalFile().toStdString(), msgversion ) );
 }
 
-QUrl Context::modelFile() const
+void Context::addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit) {
+	Context::log() << START << "Open enviroment model: " << envmodelFile.path() << lendl;
+	addenvModel(name.toStdString(), envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), lengthUnit.toStdString());
+}
+
+void Context::addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatrulesFile, std::string const& lengthUnit) {
+	if (BatchEngine::instance().isBatchMode())
+		environment().addModel(name, envmodelFile, formatrulesFile, lengthUnit, model().metadata().lengthUnit());
+	else {
+		m_envOperationWatcher.setFuture(QtConcurrent::run(std::bind(&wrap_EnvironementModel_add, &m_env, name,
+			envmodelFile, formatrulesFile, lengthUnit, model().metadata().lengthUnit())));
+	}
+}
+
+void Context::deleteEnvModel(const QString& name) {
+	Context::log() << START << "Delete enviroment model: " << name << lendl;
+	deleteEnvModel(name.toStdString());
+}
+
+void Context::deleteEnvModel(std::string const& name) {
+	if (BatchEngine::instance().isBatchMode())
+		environment().deleteEnvironmentModel(name);
+	else {
+		m_envOperationWatcher.setFuture(QtConcurrent::run(&wrap_EnvironementModel_del, &m_env, name));
+	}
+}
+
+
+
+//QUrl Context::modelFile() const
+//{
+//    return m_modelFile;
+//}
+
+QUrl Context::projectFile() const
 {
-    return m_modelFile;
+	return m_projectFile;
 }
 
 hbm::HumanBodyModel& Context::model()
@@ -235,17 +396,203 @@ hbm::HumanBodyModel& Context::model()
     return m_model;
 }
 
-void Context::onModelOperationStarted()
+hbm::EnvironmentModels& Context::environment() {
+	return m_env;
+}
+
+
+void Context::onEnvOperationStarted()
 {
     timing.start();
-    setBusy(true);
+    setBusyEnv(true);
+}
+
+void Context::onModelOperationStarted()
+{
+	timing.start();
+	setBusyModel(true);
+}
+
+void Context::onProjectOperationStarted()
+{
+	timing.start();
+	setBusyProject(true);
+}
+
+void Context::onTargetOperationStarted()
+{
+	timing.start();
+	setBusyTarget(true);
 }
 
 void Context::onModelOperationFinished()
 {
-    setBusy(false);
-    Context::log() << DONE << TIMING(timing.elapsed()) << lendl;
-    modelChanged();
+    setBusyModel(false);
+	//Context::log() << DONE << "model " << TIMING(timing.elapsed()) << lendl;
+	if (!isBusy())
+		checkRequired();
+	modelChanged();
 }
+
+void Context::onProjectOperationFinished()
+{
+	setBusyProject(false);
+	//Context::log() << DONE << "project " << TIMING(timing.elapsed()) << lendl;
+	if (!isBusy())
+		checkRequired();
+	projectFileChanged();
+	modelChanged();
+	envChanged();
+	targetChanged();
+}
+
+void Context::onEnvOperationFinished()
+{
+	setBusyEnv(false);
+	//Context::log() << DONE << "project " << TIMING(timing.elapsed()) << lendl;
+	if (!isBusy())
+		checkRequired();
+	envChanged();
+}
+
+TargetList& Context::target()
+{
+    return m_target;
+}
+
+void Context::loadTarget(std::string const& targetFile)
+{
+    Context::log() << START << "Load target: " << QString::fromStdString(targetFile) << lendl;
+    m_target.clear();
+
+	// validity check
+	if (!validxml(targetFile, "target.dtd", "Target"))
+		return;
+
+
+    //m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_TargetList_read, &m_target, targetFile ) ); // TODO: implement wrap_TargetList_read
+
+
+}
+
+void Context::saveTarget(std::string const& targetFile)
+{
+    Context::log() << START << "Save target: " << QString::fromStdString(targetFile) << lendl;
+
+    //m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_TargetList_write, &m_target, targetFile ) ); // TODO: implement wrap_TargetList_write
+
+}
+
+void Context::onTargetOperationFinished()
+{
+    setBusyTarget(false);
+	if (!isBusy())
+		checkRequired();
+	targetChanged();
+}
+
+void Context::clear()
+{
+	m_projectFile.clear();
+	m_model.clear();
+	m_env.clear();
+	m_target.clear();
+	emit modelChanged();
+	//projectFileChanged();
+	//envChanged();
+	//targetChanged();
+}
+
+void Context::readProject(std::string const& file)
+{
+	//m_projectFile = QUrl(QString::fromStdString(file));
+
+	boost::filesystem::path filePath(file);
+	std::string filepathabs = boost::filesystem::absolute(filePath).parent_path().string();
+
+
+	tinyxml2::XMLDocument project;
+	project.LoadFile(file.c_str());
+	if (project.Error()) {
+		clear();
+		std::stringstream str;
+		str << "[FAILED] Load project file: " << file << std::endl;
+		if (project.ErrorName())	    str << project.ErrorName() << std::endl;
+		if (project.GetErrorStr1())	str << project.GetErrorStr1() << std::endl;
+		if (project.GetErrorStr2())	str << project.GetErrorStr2() << std::endl;
+		throw std::runtime_error(str.str().c_str());
+	}
+
+	tinyxml2::XMLElement* element;
+
+	// piper app version  which was used to write this file
+	std::string version = project.FirstChildElement("piper")->Attribute("version");
+	std::vector<std::string> tokens;
+	boost::split(tokens, version, boost::is_any_of("."));
+
+	// to be used internally, in parseXml() methods, if necessary
+	unsigned int fileVersionMajor, fileVersionMinor;
+	std::istringstream(tokens[0]) >> fileVersionMajor;
+	std::istringstream(tokens[1]) >> fileVersionMinor;
+
+	// hbm
+	element = project.FirstChildElement("piper")->FirstChildElement("hbm");
+	if (element != nullptr) {
+		if (element->GetText() != nullptr)
+			openModel(piper::hbm::absolutePath(element->GetText(), filepathabs));
+	}
+	else
+		Context::log() << WARNING << "No Human Body Model in project  " << m_projectFile.path() << lendl;
+
+
+	std::vector<std::vector<std::string>> v_env = m_env.read(file);
+	for (std::vector<std::vector<std::string>>::const_iterator it = v_env.begin(); it != v_env.end(); ++it)
+		addenvModel((*it)[0], (*it)[1], (*it)[2], (*it)[3]);
+
+}
+
+void Context::writeProject(std::string const& file)
+{
+	boost::filesystem::path filePath(file);
+	std::string filepathabs = boost::filesystem::absolute(filePath).parent_path().string();
+
+	// build tinyxml document
+	tinyxml2::XMLDocument project;
+	tinyxml2::XMLElement* element;
+
+	project.InsertEndChild(project.NewDeclaration());
+	project.InsertEndChild(project.NewUnknown("DOCTYPE piper SYSTEM \"piper.dtd\""));
+
+	tinyxml2::XMLElement* xmlPiper = project.NewElement("piper");
+	std::ostringstream version;
+	version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR;
+	xmlPiper->SetAttribute("version", version.str().c_str());
+	project.InsertEndChild(xmlPiper);
+
+	// model file
+	std::string modelFile = filePath.stem().string() + ".pmd";
+	element = project.NewElement("hbm");
+	element->SetText(modelFile.c_str());
+	xmlPiper->InsertEndChild(element);
+
+	// environment models
+	m_env.serializeXml(xmlPiper, filepathabs);
+
+	// write tinyxml document
+	project.SaveFile(file.c_str());
+	if (project.Error()) {
+		std::cerr << "[FAILED] Save model file: " << file << std::endl;
+		if (project.ErrorName())    std::cerr << project.ErrorName() << std::endl;
+		if (project.GetErrorStr1()) std::cerr << project.GetErrorStr1() << std::endl;
+		if (project.GetErrorStr2()) std::cerr << project.GetErrorStr2() << std::endl;
+	}
+
+	// write hbm
+	boost::filesystem::path modelFilePath = boost::filesystem::path(filepathabs) / boost::filesystem::path(modelFile);
+	saveModel(modelFilePath.string());
+
+}
+
+
 
 }

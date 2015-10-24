@@ -3,14 +3,14 @@
 <format_description>
 	<formatInformation format="LSDyna">
 		<comment>$</comment>
-		<include>*INCLUDE</include>
+		<include>*INCLUDE *INCLUDE_TRANSFORM</include>
 	</formatInformation>
 
 
 	<meshComponent>
 		<componentNode>*NODE</componentNode>
 		<componentElement1D>*ELEMENT_BEAM *ELEMENT_DISCRETE</componentElement1D>
-		<componentElement2D>*ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS</componentElement2D>
+		<componentElement2D>*ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA</componentElement2D>
 		<componentElement3D>*ELEMENT_SOLID</componentElement3D>
 		<componentGNode>*SET_NODE_LIST_TITLE</componentGNode>
 		<componentGElement1D>*SET_BEAM_TITLE</componentGElement1D>
@@ -18,7 +18,7 @@
 		<componentGElement3D>*SET_SOLID_TITLE</componentGElement3D>
 		<componentGGroup>*SET_PART_LIST_TITLE</componentGGroup>
 		<componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
-		<componentModelParameter>*MAT_ELASTIC_TITLE *MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS</componentModelParameter>
+		<componentModelParameter>*MAT_ELASTIC_TITLE *MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA</componentModelParameter>
 		<elementOrdering>
 			<penta>1 2 5 4 3 6</penta>
 		</elementOrdering>	
@@ -27,7 +27,7 @@
 	
 	
 	
-	<rule keyword="*INCLUDE"> 
+	<rule keyword="*INCLUDE_TRANSFORM"> 
 		<nextLine/>
 		<parseRule>	
 			<curLine/>		
@@ -39,6 +39,18 @@
 		</objectModelFile>
 	</rule>
 
+	<rule keyword="*INCLUDE"> 
+		<nextLine/>
+		<parseRule>	
+			<curLine/>		
+			<parse format="C" length="80" offset="0" repeat="1" separator="none"><variableAssign name="HBMfile"/></parse>
+		</parseRule>
+		<nextLine/>
+		<objectModelFile>
+			<setFile><variable name="HBMfile"/></setFile>
+		</objectModelFile>
+	</rule>
+	
 	<rule keyword="*NODE"> 
 		<nextLine/>
 		<doWhile>
@@ -156,7 +168,46 @@
 		</objectParameter>
 	</rule>
 
-
+	<rule keyword="*ELEMENT_SHELL_BETA"> 
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*">
+					<curLine/>
+				</notfind>
+			</condition>
+			<body>
+				<parseRule>	
+					<curLine/>		
+					<parse format="UIpos" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
+					<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+					<parse format="UIpos" length="8" offset="16" repeat="4" separator="none"><variableAssign name="ElemDef"/></parse>
+				</parseRule>
+				<nextLine/>
+				<parseRule>	
+					<curLine/>		
+					<parse format="F" length="16" offset="0" repeat="4" separator="none"><variableAssign name="Thick"/></parse> 
+				</parseRule>
+				<nextLine/>
+			</body>
+		</doWhile>		
+		<objectElement2D>
+			<setId><variable name="ElemId"/></setId>
+			<setElemDef><variable name="ElemDef"/></setElemDef>
+		</objectElement2D>
+		<objectGroup type="Element2D"> 
+			<setId><variable name="GroupId"/></setId>
+			<addInGroup><variable name="ElemId"/></addInGroup>		
+		</objectGroup> 
+		<objectParameter>
+			<setId><variable name="ElemId"/></setId>
+			<setValue>
+				<type>Thickness</type>
+				<value><variable name="Thick"/></value>
+			</setValue>
+		</objectParameter>
+	</rule>
+	
 	<rule keyword="*ELEMENT_BEAM"> 
 		<nextLine/>
 		<doWhile>

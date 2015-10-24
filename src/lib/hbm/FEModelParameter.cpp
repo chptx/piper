@@ -1,11 +1,22 @@
 #include "FEModelParameter.h"
 
+#include "xmlTools.h"
+
 #include <sstream>
 #include <algorithm>
 
 using namespace std;
 namespace piper { 
 	namespace hbm {
+		FEModelParameter::FEModelParameter(): MeshComponent< map_parameter, FEModelParameter>( ) {};
+
+		FEModelParameter::FEModelParameter(tinyxml2::XMLElement* element):
+			MeshComponent< map_parameter, FEModelParameter>( true) {
+				parseXml( element);
+		}
+
+		FEModelParameter::FEModelParameter(const Id& nid): MeshComponent< map_parameter, FEModelParameter>( nid) {};
+
 		void FEModelParameter::setValue( const std::string& valuename, const std::vector<double>& value) {
 			string lowervaluename( valuename);
 			std::transform(lowervaluename.begin(), lowervaluename.end(), lowervaluename.begin(), ::tolower);

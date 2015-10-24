@@ -44,7 +44,7 @@ namespace piper {
 				bool isAuto() {return m_auto;}
 			protected:
 				bool m_auto; //for auto association with a dictionnaire
-				std::vector<IdFormat> entity_idf;
+				std::vector<detail::IdFormat> entity_idf;
 			};
 
 
@@ -59,7 +59,7 @@ namespace piper {
 			protected:
 				bool m_auto; //for auto association with a dictionnaire
 				Landmark::Type m_typelandmark;
-				std::vector<IdFormat> entity_idf;
+				std::vector<detail::IdFormat> entity_idf;
 			};
 
 			class AssociationControlPoint: public TermDescription {
@@ -71,7 +71,7 @@ namespace piper {
 			protected:
 				std::string _ctrlPtRole;
 				hbm::Id _id;
-				std::vector<IdFormat> entity_idf;
+				std::vector<detail::IdFormat> entity_idf;
 				//nugget ? TODO
 
 			};
@@ -85,8 +85,8 @@ namespace piper {
 			protected:
 				std::string entityA;
 				std::string entityB;
-				IdFormat idFrameA;
-				IdFormat idFrameB;
+				detail::IdFormat idFrameA;
+				detail::IdFormat idFrameB;
 				std::string typeFrameA;
 				std::string typeFrameB;
 				std::vector<bool> dof;
@@ -98,7 +98,7 @@ namespace piper {
 				TermDescription* Clone() const {return new Associationparameter(*this);};
 				void fillmetadata( FEModel* femodel, Metadata& metadata);
 			protected:
-				std::vector<IdFormat> parameterdescr; 
+				std::vector<detail::IdFormat> parameterdescr; 
 			};
 
 			class AssociationContact: public TermDescription {	
@@ -112,7 +112,7 @@ namespace piper {
 				double thickness;
 				std::string entity1, entity2;
 				std::string type;
-				IdFormat group1, group2;
+				detail::IdFormat group1, group2;
 			};
 		}
 	}

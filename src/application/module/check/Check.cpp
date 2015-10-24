@@ -23,8 +23,11 @@ using namespace hbm;
 
 Check::Check()
 {
-    connect(&Context::instance(), &Context::modelChanged, this, &Check::check);
-    check();
+	//connect(&Context::instance(), &Context::modelChanged, this, &Check::check);
+ //   connect(&Context::instance(), &Context::targetChanged, this, &Check::check);
+	//connect(&Context::instance(), &Context::envChanged, this, &Check::check);
+	connect(&Context::instance(), &Context::checkRequired, this, &Check::check);
+	check();
 }
 
 QString Check::info() const
@@ -34,8 +37,6 @@ QString Check::info() const
 
 void Check::check()
 {
-    if (Context::instance().model().empty() && Context::instance().modelFile().isEmpty())
-        return;
     Context::log() << START << QStringLiteral("Checking model...") << lendl;
     m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
@@ -160,9 +161,33 @@ void Check::check()
 			}
 			out << endl;
 		}
-    }
+
+		// Envirronement
+		out << INFO << "Environment model: " <<  endl;
+		std::vector<std::string> list_envmodels = Context::instance().environment().getListNames();
+		for (std::vector<std::string>::const_iterator it=list_envmodels.begin(); it!=list_envmodels.end(); ++it) {
+			out << QString::fromStdString(Context::instance().environment().getEnvironmentModel( *it).name()) << " "
+				<< QString::fromStdString(Context::instance().environment().getEnvironmentModel( *it).file()) << " " ;
+			FEModel const& env=Context::instance().environment().getEnvironmentModel( *it).envmodel();
+			out << "(Nb nodes: " << env.getNbNode()
+				<< " | elements: " << env.getNbElement1D() + env.getNbElement2D() + env.getNbElement3D()
+				<< " | Unit length: " << QString::fromStdString(Context::instance().environment().getEnvironmentModel(*it).lengthUnit())
+				<< " )" << endl;
+		}
+	}
     else
         out << INFO << "No model" << endl;
+
+    // Target
+    if (!Context::instance().target().empty()) {
+        out << INFO << "Targets :" << endl;
+        TargetList const& target = Context::instance().target();
+        for (auto it = target.anthropometricLength.begin(); it != target.anthropometricLength.end(); ++it)
+            out << QString::fromStdString(it->name()) << "(" << it->value() << "), ";
+        out << endl;
+    }
+    else
+        out << INFO << "No target" << endl;
 
     emit infoChanged();
     Context::log() << DONE << QStringLiteral("Model checked") << lendl;

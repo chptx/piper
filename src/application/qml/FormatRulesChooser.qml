@@ -10,9 +10,9 @@ ComboBox {
 
     currentIndex: 0
     model: ListModel { // TODO: get the available format rules using Qt.labs.folderlistmodel in Qt5.5
-        ListElement {text: "Formatrules_LSDyna_Fixed.xml"}
-        ListElement {text: "Formatrules_LSDyna_Separator.xml"}
-        ListElement {text: "Formatrules_PamCrash.xml"}
+        ListElement {text: "Formatrules_LSDyna_Fixed.pfr"}
+        ListElement {text: "Formatrules_LSDyna_Separator.pfr"}
+        ListElement {text: "Formatrules_PamCrash.pfr"}
         ListElement {text: "Other..."}
     }
 
@@ -23,7 +23,7 @@ ComboBox {
             filePath = currentText
         else // format rules provided with the piper application
             filePath = "file:" + context.applicationDirPath + "/" + currentText;
-        console.log(filePath);
+        //console.log(filePath);
     }
 
     function addRulesFilePath(path) {
@@ -39,8 +39,8 @@ ComboBox {
 
     FileDialog {
         id: selectFormatRulesDialog
-        title: qsTr("Select format parser...")
-        nameFilters: ["xml (*.xml)"]
+        title: qsTr("Select piper format parser...")
+        nameFilters: ["pfr (*.pfr)"]
         onAccepted: {
             filePath = selectFormatRulesDialog.fileUrl
             root.addRulesFilePath(selectFormatRulesDialog.fileUrl);

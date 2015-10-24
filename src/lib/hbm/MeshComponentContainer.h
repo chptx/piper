@@ -34,9 +34,6 @@ namespace piper {
 			virtual void clear();
 			// ------------- utilities --------------
 
-
-
-			//void setEntity( const Tcomponent* entity);
 			void setEntity( Tcomponent* entity);
 			void concatenate(MeshComponentContainer<Tcomponent>& other);
 			Tcomponent* getEntity(const Id& id);
@@ -44,7 +41,6 @@ namespace piper {
 			void delEntity(const Id id);
 			void delEmpty();
 			void delEmpty( std::vector<Id>& vid);
-			//Tcomponent_ptr getEntity( const Id& id) const;
 			size_t size() const;
 			Id getMinId() const;
 			Id getMaxId() const;
@@ -72,8 +68,6 @@ namespace piper {
 		protected:
 			Map_container container;
 			const std::string m_type;
-
-
 
 			void update();
 
