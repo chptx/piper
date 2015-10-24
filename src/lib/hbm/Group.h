@@ -30,20 +30,20 @@ namespace piper {
 			~Group(){};
 			// ------------- Utilities -------------
 			void addInGroup( const Id& id) {
-				m_def.insert( id);
+				this->m_def.insert(id);
 			}
 			void serializeXml(tinyxml2::XMLElement* element) const {
 				tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
-				xmlName->SetText(m_name.c_str());
+				xmlName->SetText(this->m_name.c_str());
 				element->InsertEndChild(xmlName);
 				tinyxml2::XMLElement* xmlGroupId;
 				xmlGroupId = element->GetDocument()->NewElement("Id");
-				xmlGroupId->SetText( m_id);
+				xmlGroupId->SetText(this->m_id);
 				element->InsertEndChild(xmlGroupId);
 				tinyxml2::XMLElement* xmlIds;
 				int count=0;
 				SId cursid;
-				for(SId::const_iterator it=m_def.begin(); it!=m_def.end(); ++it) {
+				for (SId::const_iterator it = this->m_def.begin(); it != this->m_def.end(); ++it) {
 					cursid.insert( *it);
 					count++;
 					if (count==NB_MAX_ELEMENT_PER_LINE) {
@@ -66,13 +66,13 @@ namespace piper {
 			void parseXml(tinyxml2::XMLElement* element) {
 				//parseIds(m_def, element->FirstChildElement("Content"));				
 				std::stringstream ids(element->FirstChildElement("Id")->GetText());
-				ids >> m_id;
-				m_name = element->FirstChildElement("name")->GetText();
+				ids >> this->m_id;
+				this->m_name = element->FirstChildElement("name")->GetText();
 				tinyxml2::XMLElement* elt = element->FirstChildElement("Content");
 				while ( elt != nullptr) {
 					SId cursid;
 					parseIds(cursid, elt);
-					m_def.insert(cursid.begin(), cursid.end());
+					this->m_def.insert(cursid.begin(), cursid.end());
 					elt = elt->NextSiblingElement("Content");
 				}
 			}
