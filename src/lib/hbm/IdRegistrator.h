@@ -82,7 +82,7 @@ namespace piper {
 
 
 			struct IdFormatCompare {
-				bool operator() (const IdFormat& first, const IdFormat& second){
+				bool operator() (const IdFormat& first, const IdFormat& second) const{
 					if (first < second) return true;
 					else return false;
 				}
