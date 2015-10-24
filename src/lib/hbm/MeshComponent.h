@@ -34,7 +34,7 @@ namespace piper {
 			// ------------- copy-constructor --------------
 			MeshComponent(const MeshComponent& other);
 			// ------------- assignement-operator --------------
-			MeshComponent<Tdef, Tid>& MeshComponent<Tdef, Tid>::operator=( const MeshComponent<Tdef, Tid>& other );
+			MeshComponent<Tdef, Tid>& operator=( const MeshComponent<Tdef, Tid>& other );
 			// ------------- destructor --------------
 			~MeshComponent();
 

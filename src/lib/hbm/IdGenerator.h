@@ -45,6 +45,8 @@ namespace piper {
 			static int lastId;
 			// counter of mesh component of type T
 			static unsigned int counter;
+
+			void setLastId(int const& value) { lastId = value; }
 		};
 		template <typename T>
 		int IdGenerator<T>::lastId = -1;
