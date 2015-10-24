@@ -13,7 +13,7 @@ namespace piper {
 
 
 			template< typename T>
-			bool searchId<T>(const FEModel* fem, Id& idcomp, const std::set<std::string>& key, const Id& id, const std::string& idstr) {
+			bool searchId(const FEModel* fem, Id& idcomp, const std::set<std::string>& key, const Id& id, const std::string& idstr) {
 				for (std::set<std::string>::const_iterator it = key.begin(); it != key.end(); ++it) {
 					if (fem->getCorrespondingId<T>(idcomp, *it, id, idstr))
 						return true;
@@ -21,8 +21,8 @@ namespace piper {
 				return false;
 			}
 			template< typename T>
-			bool searchId<T>(const FEModel* fem, Id& idcomp, const std::set<std::string>& key, const std::string& idstr, const Id& id) {
-				return searchId<T>(fem, idomp, key, id, idstr);
+			bool searchId(const FEModel* fem, Id& idcomp, const std::set<std::string>& key, const std::string& idstr, const Id& id) {
+				return searchId<T>(fem, idcomp, key, id, idstr);
 			}
 
 			template< typename T>
@@ -522,7 +522,7 @@ namespace piper {
 
 				for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
 					Id id;
-					std::vector<IdVendor> idv;
+					std::vector<piper::hbm::detail::IdVendor> idv;
 					(*itv)->convertIdVendor( idv);
 					id = femodel->get<T>( kw, idv[0].m_id(), idv[0].m_idstr())->getId() ;
 					vidpiper.push_back( id);
