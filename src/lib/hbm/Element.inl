@@ -39,7 +39,7 @@ namespace piper {
 		template< typename T>
 		void Element<T>::convId( std::map<Id,Id>& map_id) {
 			for (size_t n=0; n<this->size(); n++) {
-				this->m_def[n] = map_id[m_def[n]];
+				this->m_def[n] = map_id[this->m_def[n]];
 			}
 		}
 
