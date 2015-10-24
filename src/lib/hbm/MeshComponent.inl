@@ -9,7 +9,7 @@ namespace piper {
 
 		template< typename Tdef, typename Tid>
 		MeshComponent<Tdef, Tid>::MeshComponent(const Id id): m_id(id) {
-			setLastId(m_id);
+			this->setLastId(m_id);
 		}
 
 		template< typename Tdef, typename Tid>
