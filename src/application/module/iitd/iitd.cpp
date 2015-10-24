@@ -132,6 +132,11 @@ namespace iit {
 		modelDisplayGLWidget->frameLineLength = length;
 		modelDisplayGLWidget->update();
 	}
+
+	void iitd::repositioning(){
+		modelDisplayGLWidget->repositioning();
+		modelDisplayGLWidget->update();
+	}
 }
 
 }

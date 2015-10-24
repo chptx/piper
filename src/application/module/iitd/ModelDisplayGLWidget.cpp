@@ -8,7 +8,7 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/glm.hpp>
-
+#include"hbm/action.h"
 namespace piper {
 namespace iit {
 	using namespace hbm;
@@ -2064,22 +2064,33 @@ void ModelDisplayGLWidget::sectionView(int axis , int side){
 
 void ModelDisplayGLWidget::readContourFile(){
 	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
-
-	std::vector<Node*> vec_node;
-	std::vector<Node*> vec_node_new;
-	std::vector<Node*> vec_spline_new;
-	std::map<int, Plane*> contour_plane;
-	std::map<int, Plane*> contour_plane_new;
-	std::map<int, Contour*> contour_map;
-	std::vector<Contour*> vec_circle_cont;
-	std::vector<Contour*> vec_spline_cont;
-	std::vector<Contour*> vec_poly_cont;
-
-
-
 	Context::log() << QStringLiteral("Checking model...") << endl;
 	m_meta.read_contour("Contour_Input.txt", &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours);
 }
+
+void ModelDisplayGLWidget::repositioning(){
+	std::cout << "Repos started \n";
+
+	FEModel const& fem = Context::instance().model().fem(); //shortcut
+	FEModel& fem1 = Context::instance().model().fem(); //shortcut
+
+
+
+	/* Repositioning */
+
+	float angle = 58.44;
+
+	Entity const& entity = Context::instance().model().metadata().entity("hip_set");
+	std::set<Id> sidnodes; //stores node ids in a set
+	sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
+
+//	Entity const& entity2 = Context::instance().model().metadata().entity("lower_leg");
+//	std::set<Id> tempselector;
+//	tempselector = repo.getnodesbypart(entity2, tempselector, fem);
+
+	act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, fem, fem1);
+}
+
 
 void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 	Metadata& m_meta = Context::instance().model().metadata(); //shortcut

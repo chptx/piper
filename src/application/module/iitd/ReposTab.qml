@@ -122,10 +122,10 @@ ScrollView {
                 RowLayout{
                     Button {
                         id: repos
-                        text: "Clip"
-                        tooltip: "Clip"
+                        text: "Apply"
+                        tooltip: "Apply"
                         onClicked: {
-                            myIitd.clipPlane();
+                            myIitd.repositioning();
                         }
                     }
                 }

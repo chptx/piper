@@ -10,6 +10,9 @@
 #include <qvector3d.h>
 #include "common\Context.h"
 #include <Eigen/Dense>
+#include"hbm/action.h"
+#include"hbm/repositioning.h"
+
 
 #define FEATURE_COORD_FRAMES
 #define FEATURE_MOUSE_PICKING
@@ -52,6 +55,19 @@ public:
 
 	void entityModelDisplay(std::string entity_name = "ALL");
 	
+	std::vector<piper::hbm::Node*> vec_node;
+	std::vector<piper::hbm::Node*> vec_node_new;
+	std::vector<piper::hbm::Node*> vec_spline_new;
+	std::map<int, piper::hbm::Plane*> contour_plane;
+	std::map<int, piper::hbm::Plane*> contour_plane_new;
+	std::map<int, piper::hbm::Contour*> contour_map;
+	std::vector<piper::hbm::Contour*> vec_circle_cont;
+	std::vector<piper::hbm::Contour*> vec_spline_cont;
+	std::vector<piper::hbm::Contour*> vec_poly_cont;
+
+	void repositioning();
+	piper::hbm::action act;
+	piper::hbm::repositioning repo;
 //DEFAULT ==============================================================================================
 
 	void prepare_buffers_elements1D();

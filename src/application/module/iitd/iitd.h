@@ -45,6 +45,8 @@ public:
 	int bodyRegionNumb, prevBodyRegionNumb, contourNumb;
 	Q_INVOKABLE void singleContourDisplay(int contour_no);
 
+	Q_INVOKABLE void repositioning();
+
 public slots:
 
 	void sync();

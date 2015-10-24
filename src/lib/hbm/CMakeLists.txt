@@ -46,6 +46,9 @@ set(HEADER_FILES
 	Plane.h
 	PlanePoint.h
 	Contour.h
+action.h
+repositioning.h
+vectors.h
 )
 
 set(SOURCE_FILES
