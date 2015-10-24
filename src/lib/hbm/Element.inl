@@ -38,8 +38,8 @@ namespace piper {
 
 		template< typename T>
 		void Element<T>::convId( std::map<Id,Id>& map_id) {
-			for (size_t n=0; n<size(); n++) {
-				m_def[n] = map_id[m_def[n]];
+			for (size_t n=0; n<this->size(); n++) {
+				this->m_def[n] = map_id[m_def[n]];
 			}
 		}
 
@@ -54,10 +54,10 @@ namespace piper {
 			if (m_order[m_type].hasOrder) {
 				ElemDef newdef;
 				VId order= m_order[m_type].order;
-				for (size_t n=0; n<get().size(); n++) {
-					newdef.push_back( get().at(order.at(n)-1));
+				for (size_t n = 0; n<this->get().size(); n++) {
+					newdef.push_back(this->get().at(order.at(n) - 1));
 				}
-				set( newdef);
+				this->set(newdef);
 			}
 		}
 
