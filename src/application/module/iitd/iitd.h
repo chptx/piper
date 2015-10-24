@@ -1,0 +1,62 @@
+#ifndef _IITD_H_
+#define _IITD_H_
+
+#include <QQuickItem>
+#include "common\Context.h"
+#include "ModelDisplayGLWidget.h"
+
+namespace piper {
+namespace iit {
+
+class iitd : public QQuickItem
+{
+    Q_OBJECT
+
+private:
+	piper::hbm::HumanBodyModel* m_humanBodyModel;
+	piper::hbm::FEModel* m_fem;
+	piper::Context& context;
+	QSize m_viewportSize;
+	ModelDisplayGLWidget *modelDisplayGLWidget;
+	
+
+public:
+	iitd();
+	~iitd();
+	//-----
+	Q_INVOKABLE void setElementTypeActivated(const QString& elemType, const QString& state);
+	piper::hbm::Metadata* m_meta;
+	
+
+	int clipAxis, clipSide;
+	Q_INVOKABLE void displayContour();
+	Q_INVOKABLE void setClipAxis(int axis);
+	Q_INVOKABLE void setClipSide(int side);
+	Q_INVOKABLE void clipPlane();
+
+	Q_INVOKABLE void updateLine(int thick , int length);
+
+	Q_INVOKABLE void entityModelDisplay();
+	Q_INVOKABLE void selectiveEntityDisplay(int item);
+
+	Q_INVOKABLE void setFrameActivated(int const & item,QVariant const & state);
+
+	Q_INVOKABLE void contourDisplay(int body_region);
+	int bodyRegionNumb, prevBodyRegionNumb, contourNumb;
+	Q_INVOKABLE void singleContourDisplay(int contour_no);
+
+public slots:
+
+	void sync();
+	void paint();
+	void cleanup();
+
+private slots:
+
+	void handleWindowChanged(QQuickWindow*);
+};
+
+}
+}
+
+#endif

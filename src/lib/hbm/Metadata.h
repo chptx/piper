@@ -21,6 +21,10 @@
 #include "EntityJoint.h"
 #include "EntityContact.h"
 
+#include "Plane.h"
+//#include "PlanePoint.h"
+#include "Contour.h"
+
 namespace piper {
 namespace hbm {
 
@@ -108,6 +112,11 @@ public:
 	bool hasJoint( const std::string& jointname) const;
     bool addJoint(EntityJoint const& joint);
 
+	
+	
+	HBM_contours m_hbm_contours;
+	void read_contour(std::string filename , std::vector<Node*>* , std::map<int,Plane*>* , std::vector<Node*>* , std::map<int,Contour*>* , HBM_contours*);
+	
 private:
 
     void updateModelPath(std::string const& file);

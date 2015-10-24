@@ -24,6 +24,10 @@
 #include <module/kriging/Kriging.h>
 #include <module/scalingParameter/ScalingParameter.h>
 #include <module/sofaDisplay/SofaDisplay.h>
+#include <module/iitd/iitd.h>
+#include <module/iitd/FrameDisplay.h>
+#include <module/iitd/EntityDisplay.h>
+#include <module/iitd/ContourDisplay.h>
 #include "pathHelper.h"
 
 using namespace piper;
@@ -122,6 +126,13 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
+		qmlRegisterType<piper::iit::iitd>("piper.iitd",1,0,"Iitd");
+		qmlRegisterType<piper::Webbed::FrameDisplay>("piper.Webbed",1,0,"Webbed");
+		qRegisterMetaType<piper::Webbed::TableFrameDisplayModel*>("TableFrameDisplayModel*");
+		qmlRegisterType<piper::Web::EntityDisplay>("piper.Web",1,0,"Web");
+		qRegisterMetaType<piper::Web::TableEntityDisplayModel*>("TableEntityDisplayModel*");
+		qmlRegisterType<piper::Contour::ContourDisplay>("piper.Contour",1,0,"Contour");
+		qRegisterMetaType<piper::Contour::ContourDisplay*>("TableContourDisplayModel*");
 
 		engine.rootContext()->setContextProperty("context", &Context::instance());
 

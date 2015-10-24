@@ -43,6 +43,9 @@ set(HEADER_FILES
 	FEModelParameter.h
 	EntityJoint.h
     EntityContact.h
+	Plane.h
+	PlanePoint.h
+	Contour.h
 )
 
 set(SOURCE_FILES
@@ -71,6 +74,8 @@ set(SOURCE_FILES
 	IdGenerator.cpp
 	EntityJoint.cpp
     EntityContact.cpp
+	Plane.cpp
+	Contour.cpp
 )
 
 set(SWIG_FILES

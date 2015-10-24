@@ -1,0 +1,179 @@
+#include <sstream>
+#include <fstream>
+#include <string>
+#include "Plane.h"
+
+namespace piper {
+	namespace hbm {
+
+		
+       			/**********************        Aditya         ******************/
+
+		
+		Plane::Plane(const Id pid ,Node * pp1, Node * pp2, Node * pp3) : p1(pp1), p2(pp2), p3(pp3)
+		{
+			//std::cout << "rap" << std::endl;
+			double x1 = pp1->getCoordX(); double x2 = pp2->getCoordX(); double x3 = pp3->getCoordX();
+			//std::cout << "rap1" << std::endl;
+			double y1 = pp1->getCoordY(); double y2 = pp2->getCoordY(); double y3 = pp3->getCoordY();
+			double z1 = pp1->getCoordZ(); double z2 = pp2->getCoordZ(); double z3 = pp3->getCoordZ();
+		    //std::cout << "rap2" << std::endl;
+			a = (y2 * z3 - y3 * z2) - (y1 * z3 - y3 * z1) + (y1 * z2 - y2 * z1);
+			b = - ( (x2 * z3 - x3 * z2) - (x1 * z3 - x3 * z1) + (x1 * z2 - x2 * z1) );
+			c = (x2 * y3 - x3 * y2) - (x1 * y3 - x3 * y1) + (x1 * y2 - x2 * y1);
+			d = - ( x1 * ( y2 * z3 - y3 * z2 ) - x2 * ( y1 * z3 - y3 * z1 ) + x3 * ( y1 * z2 - y2 * z1 ) );
+			//std::cout << "rap3" << std::endl;
+			PlanePoint pp(a,b,c,d);
+		    //set(pp);
+			m_id = pid;
+		
+		}
+/*
+void Plane::read_plane(std::string filename)
+{
+	const int MAXLEN = 512;
+	char line[MAXLEN];
+	std::ifstream k_file(filename);
+	std::ofstream data("Debug.txt");
+	std::ofstream yahoo("yerrrr.txt");
+	std::ofstream idexist("exists.txt");
+	enum parser_state_t { INIT, READPOINT, READPLANE, READCOORD, READCIRCLE, READPOLY, READCUBIC };
+	enum parser_state_t parser_state = INIT;
+	int i=0,j=0,k=0;
+	std::map<int,Node*> hash_point;
+	std::map<int,Plane*> contour_plane;
+	std::vector<Node*> p_vec;
+	std::streampos pos;
+	bool poly = false;
+	while(!k_file.eof())
+	{
+		if(poly)
+		{
+			k_file.seekg(pos);
+			p_vec.clear();
+		}
+		k_file.getline(line, MAXLEN, '\n');
+		
+		if (line[0] == '*') {				// state change (new section)
+			poly = false;
+			if (!strcmp(line+1, "POINT"))
+			{
+				parser_state = READPOINT;
+			}
+			else if (!strcmp(line+1, "PLANE"))
+			{
+				parser_state = READPLANE;
+			}
+				else
+			{
+					std::ofstream initt("init.txt");
+			}
+
+		} 
+		else if (line[0] == '$')
+		{	
+
+		} 
+		else {							// read data
+
+			switch (parser_state)
+			{
+			case READPOINT:
+				{
+				int point_id;
+				double x, y, z;
+				std::istringstream iss_line(line);
+				iss_line >> point_id >> x >> y >> z;
+				Id newid = Node::getIdfromIdFormat( IdFormat( "Contour_Nodes", point_id));
+				std::ofstream node_piperid("piperid.txt");
+				node_piperid << newid  << "endl" << point_id ;
+				node_piperid.close();
+				Node* newnode = new Node(newid,x,y,z);
+				std::ofstream aditya("node.txt");
+				aditya << "X:" << newnode->getCoordX() << "  Y:" << newnode->getCoordY() << "  Z:" << newnode->getCoordZ()  << x << " " << y << " " << z  ;
+				aditya.close();
+								
+				hash_point.insert(std::pair<int,Node*>(point_id,newnode));
+				data << line <<  std::endl;
+				break;
+				}
+
+			case READPLANE:
+				{
+				int pid, p1, p2, p3;
+				std::istringstream iss_line1(line);
+				iss_line1 >> pid >> p1 >> p2 >> p3;
+				Node* a = hash_point[p1];
+				Node* b = hash_point[p2];
+				Node* c = hash_point[p3];
+				std::ofstream planeess("planes.txt");
+				planeess << a->getCoordX() << " " << a->getCoordY() << " " << a->getCoordZ() ;
+				planeess.close();
+				Id newid = Plane::getIdfromIdFormat( IdFormat( "Contours_Planes", pid));
+				yahoo << pid << " " << newid << IdGenerator<Plane>::count() << std::endl;  
+				Plane* newplane = new Plane(newid , a, b, c);
+/*				try {
+					Plane* newplane = new Plane(newid , a, b, c);
+					double y2 = b->getCoordY();
+					double z3 = c->getCoordZ();
+					double y3 = c->getCoordY();
+					double z2 = b->getCoordZ();
+					double y1 = a->getCoordY();
+					double z1 = a->getCoordZ();
+
+					double A = (y2 * z3 - y3 * z2) - (y1 * z3 - y3 * z1) + (y1 * z2 - y2 * z1);
+					if(newplane->getPontA() == A)
+							throw "error";			
+				}catch(const char *e){
+					std::ofstream error_p("plane_const.txt");
+					error_p << "your constructor is wrong";
+				} comment_close
+
+				contour_plane[newid] = newplane;
+				//m_planes.setEntity(newplane);
+				//plane->set_max_id(pid);
+				data << line << std::endl;
+				std::ofstream size_p("plane_size.txt");
+				size_p << "your plane size is" << contour_plane.size();
+				size_p.close();
+
+				break;
+				}
+			}
+
+		}	
+	}
+	std::ofstream last("last.txt");
+	last << "I reached till here";
+	last.close();
+
+	yahoo.close();
+	idexist.close();
+	//distribute_contours_to_body_region();
+	//m_hbm_contours.sort_all();
+	data.close();
+
+
+	//Context::log() << QStringLiteral("Checking model...") << endl;
+
+	
+}
+
+
+*/
+
+
+		double& Plane::getPontA() {
+			return m_def.getA();
+		}
+
+
+         			/**********************        Aditya         ******************/
+		
+
+
+
+			
+
+	}
+}
