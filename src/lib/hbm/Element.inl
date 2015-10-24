@@ -8,10 +8,10 @@ namespace piper {
 				ElemDef elemdeforder;
 				for (size_t n=0; n<elemdef.size(); n++)
 					elemdeforder.push_back( elemdef[ m_order[m_type].order[n]-1]);
-				set( elemdeforder);
+				this->set( elemdeforder);
 			}
 			else
-				set( elemdef);
+				this->set(elemdef);
 		}
 
 		template< typename T>
