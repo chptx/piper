@@ -2084,11 +2084,11 @@ void ModelDisplayGLWidget::repositioning(){
 	std::set<Id> sidnodes; //stores node ids in a set
 	sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
 
-//	Entity const& entity2 = Context::instance().model().metadata().entity("lower_leg");
-//	std::set<Id> tempselector;
-//	tempselector = repo.getnodesbypart(entity2, tempselector, fem);
+	Entity const& entity2 = Context::instance().model().metadata().entity("lower_leg");
+	std::set<Id> tempselector;
+	tempselector = repo.getnodesbypart(entity2, tempselector, fem);
 
-	act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, fem, fem1);
+	act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1);
 }
 
 

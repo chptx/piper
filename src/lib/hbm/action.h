@@ -32,8 +32,8 @@ namespace piper {
 		public:
 			repositioning repo;
 			//Hip Repositioning
-//		void OnFlexionLeftHip(double angle,std::vector<Node*> vec_spline_new, set<Id> sidnodes , set<Id> tempselector , FEModel const& fem , FEModel& fem1 ){
-			void OnFlexionLeftHip(double angle, std::vector<Node*> vec_spline_new, set<Id> sidnodes, FEModel const& fem, FEModel& fem1){
+		void OnFlexionLeftHip(double angle,std::vector<Node*> vec_spline_new, set<Id> sidnodes , set<Id> tempselector , FEModel const& fem , FEModel& fem1 ){
+//			void OnFlexionLeftHip(double angle, std::vector<Node*> vec_spline_new, set<Id> sidnodes, FEModel const& fem, FEModel& fem1){
 
 		float ratio=0;
 		Node* mid;              // point on spline 
@@ -59,7 +59,6 @@ namespace piper {
 
 
 
-	/*
 
 	
 	
@@ -255,7 +254,7 @@ namespace piper {
 
 		
 
-		*/
+		
 
 		
 
