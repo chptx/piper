@@ -12,7 +12,7 @@
 #endif
 
 #include "MeshComponentContainer.h"
-#include "tinyxml\tinyxml2.h"
+#include "tinyxml/tinyxml2.h"
 
 #include <string>
 #include <set>

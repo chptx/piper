@@ -20,7 +20,7 @@
 
 #include "MeshComponentIdName.h"
 #include "Node.h"
-#include "tinyxml\tinyxml2.h"
+#include "tinyxml/tinyxml2.h"
 
 namespace piper {
 	namespace hbm {
