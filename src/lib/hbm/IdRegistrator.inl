@@ -345,13 +345,13 @@ namespace piper {
 		}
 
 		template <typename T>
-		void IdRegistrator<T>::registerId(const Id& idcomp, const std::string& key, const int& id, const std::string& idstr = "none") {
+		void IdRegistrator<T>::registerId(const Id& idcomp, const std::string& key, const int& id, const std::string& idstr) {
 			detail::IdFormat idf = detail::IdFormat(key, id, idstr);
 			return registerId(idcomp, idf);
 		}
 
 		template <typename T>
-		void IdRegistrator<T>::registerId(const Id& idcomp, const std::string& key, const std::string& idstr, const Id& id = -1) {
+		void IdRegistrator<T>::registerId(const Id& idcomp, const std::string& key, const std::string& idstr, const Id& id) {
 			detail::IdFormat idf = detail::IdFormat(key, id, idstr);
 			return registerId(idcomp, idf);
 		}
