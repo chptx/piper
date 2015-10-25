@@ -12,10 +12,9 @@
 #	define HBM_EXPORT
 #endif
 
-//#include "IdGenerator.h"
-#include "Metadata.h"
-#include "Helper.h"
 
+#include "Helper.h"
+#include "IdRegistrator.h"
 #include "tinyxml/tinyxml2.h"
 
 #include <vector>
@@ -26,6 +25,7 @@
 namespace piper {
 	namespace hbm {
 		class FEModel;
+		class Metadata;
 		namespace parser {
 
 			/// enum of piper component type

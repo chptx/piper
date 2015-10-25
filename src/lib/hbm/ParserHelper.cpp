@@ -1,6 +1,8 @@
 #include "ParserHelper.h"
 
 #include "ParserContext.h"
+#include "FEModel.h"
+#include "Metadata.h"
 
 #include <iostream>
 

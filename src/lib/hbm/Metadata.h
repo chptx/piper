@@ -17,7 +17,6 @@
 #include "Landmark.h"
 #include "ControlPoint.h"
 #include "Entity.h"
-#include "FEModel.h"
 #include "EntityJoint.h"
 #include "EntityContact.h"
 #include "HbmParameter.h"
