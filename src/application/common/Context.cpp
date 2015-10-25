@@ -244,8 +244,12 @@ void Context::newEmptyProject()
 {
 	clearLog();
 	Context::log() << START << "New Empty Project" << lendl;
-	clear();
-	Context::log() << DONE << lendl;
+	if (BatchEngine::instance().isBatchMode()) {
+		clear();
+	}
+	else {
+		m_projectOperationWatcher.setFuture(QtConcurrent::run(this, &Context::clear));
+	}
 }
 
 void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
@@ -508,10 +512,10 @@ void Context::clear()
 	m_model.clear();
 	m_env.clear();
 	m_target.clear();
-	emit modelChanged();
-	//projectFileChanged();
-	//envChanged();
-	//targetChanged();
+//	modelChanged();
+//	projectFileChanged();
+//	envChanged();
+//	targetChanged();
 }
 
 void Context::readProject(std::string const& file)
