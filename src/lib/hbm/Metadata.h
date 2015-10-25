@@ -20,6 +20,7 @@
 #include "FEModel.h"
 #include "EntityJoint.h"
 #include "EntityContact.h"
+#include "HbmParameter.h"
 
 
 
@@ -43,6 +44,7 @@ public:
     typedef std::map<std::string, Entity> EntityCont; ///< Container type for entities
     typedef std::map<std::string, EntityJoint> JointCont; ///< Container type for joints
     typedef std::map<std::string, EntityContact> ContactCont; ///< Container type for contacts
+	typedef std::map<std::string, HbmParameter> HbmParameterCont; ///< Container type for HbmParameter
 
     /// Construct empty metadata
     Metadata();
@@ -113,7 +115,15 @@ public:
     EntityJoint const& joint( const std::string& jointname) const;
 	bool hasJoint( const std::string& jointname) const;
     bool addJoint(EntityJoint const& joint);
-    /**
+
+	
+	HbmParameterCont const& hbmParameters() const { return m_hbmparameters; }
+	HbmParameter const& hbmParameter(const std::string& parametername) const;
+	bool hasHbmParameter(const std::string& parametername) const;
+	bool addHbmparameter(HbmParameter const& parameter);
+
+
+	/**
      * @return @param path if @param path is absolute, or compose modelPath() with @param path if it is relative
      */
     std::string absolutePath(std::string const& path) const;
@@ -134,7 +144,7 @@ private:
     EntityCont m_entities;
 	JointCont m_joints;
 	ContactCont m_contacts;
-
+	HbmParameterCont m_hbmparameters;
 };
 
 }

@@ -114,6 +114,30 @@
         <weight>2 54</weight>
         <nodeId>7048792 7048793 7513573 </nodeId>
     </controlPoint>
+   <hbmParameter>
+        <name>density_1</name>
+        <source>density</source>
+        <scalefactor>1 </scalefactor>
+        <feparameter>5 </feparameter>
+    </hbmParameter>
+    <hbmParameter>
+        <name>density_2</name>
+        <source>density</source>
+        <scalefactor>1 </scalefactor>
+        <feparameter>4 6 </feparameter>
+    </hbmParameter>
+    <hbmParameter>
+        <name>thickness_1</name>
+        <source>thickness</source>
+        <scalefactor>1 </scalefactor>
+        <feparameter>0 1 2 3 </feparameter>
+    </hbmParameter>
+    <hbmParameter>
+        <name>youngmodulus_1</name>
+        <source>youngmodulus</source>
+        <scalefactor>1 </scalefactor>
+        <feparameter>5 6 </feparameter>
+    </hbmParameter>
 	<GroupNode>
         <name>FBM_All-Nodes_NodeSet</name>
         <Id>7</Id>
@@ -202,50 +226,61 @@
     <ModelParameters>
         <Id>0</Id>
         <Parameter>
-            <name>Thickness</name>
+            <name>thickness</name>
             <values>0.723118 0.876819 0.754338 0.604845 </values>
         </Parameter>
     </ModelParameters>
     <ModelParameters>
         <Id>1</Id>
         <Parameter>
-            <name>Thickness</name>
+            <name>thickness</name>
             <values>0.801332 0.723118 0.604845 0.716657 </values>
         </Parameter>
     </ModelParameters>
     <ModelParameters>
         <Id>2</Id>
         <Parameter>
-            <name>Thickness</name>
+            <name>thickness</name>
             <values>0.674551 0.801332 0.716657 0.701641 </values>
         </Parameter>
     </ModelParameters>
     <ModelParameters>
         <Id>3</Id>
         <Parameter>
-            <name>Thickness</name>
+            <name>thickness</name>
             <values>0.723118 0.876819 0.754338 0.604845 </values>
+        </Parameter>
+    </ModelParameters>
+    <ModelParameters>
+        <Id>4</Id>
+        <Parameter>
+            <name>density</name>
+            <values>1.1e-006 </values>
+        </Parameter>
+        <Parameter>
+            <name>youngmodulus</name>
+            <values>0.7 </values>
         </Parameter>
     </ModelParameters>
     <ModelParameters>
         <Id>5</Id>
         <Parameter>
-            <name>Density</name>
+            <name>density</name>
             <values>2e-006 </values>
         </Parameter>
         <Parameter>
-            <name>YoungModulus</name>
+            <name>youngmodulus</name>
             <values>20 </values>
         </Parameter>
     </ModelParameters>
     <ModelParameters>
         <Id>6</Id>
         <Parameter>
-            <name>Density</name>
+            <name>density</name>
             <values>1.1e-006 </values>
         </Parameter>
         <Parameter>
-            <name>YoungModulus</name>
+            <name>youngmodulus</name>
             <values>0.6 </values>
         </Parameter>
     </ModelParameters>

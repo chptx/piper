@@ -12,23 +12,22 @@
 	</entity>
 
 
-	<parameter name="Density">
+	<hbm_parameter name="Density_1" source="Density">
 		<keyword kw="MATER">
 			<id>101</id>
 		</keyword>
-	</parameter>
-
-	<parameter name="ModuleG">
+	</hbm_parameter>
+	<hbm_parameter name="ModuleG_1" source="ModuleG">
 		<keyword kw="MATER">
 			<id>101</id>
 		</keyword>
-	</parameter>
-
-	<parameter name="Thickness">
+	</hbm_parameter>
+	<hbm_parameter name="Thickness_1" source="ModuleG">
 		<keyword kw="PART">
 			<id>7000000</id>
 		</keyword>
-	</parameter>		
+	</hbm_parameter>
+	
 
 
 </model_description>

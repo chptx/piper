@@ -1,4 +1,4 @@
-<!ELEMENT keyword				(id|name)>
+<!ELEMENT keyword				(id|name)?>
 <!ATTLIST keyword
 		  kw					CDATA			#REQUIRED
 >
@@ -61,9 +61,12 @@
 <!-- ************************************* -->
 <!-- ASSOCIATION PARAMETER-->
 <!-- ************************************* -->
-<!ELEMENT parameter				(keyword*)>
-<!ATTLIST parameter
+<!ELEMENT hbm_parameter				(keyword*)>
+<!ATTLIST hbm_parameter
 		  name					CDATA			#REQUIRED
+>
+<!ATTLIST hbm_parameter
+		  source				CDATA			#REQUIRED
 >
 
 <!-- ************************************* -->

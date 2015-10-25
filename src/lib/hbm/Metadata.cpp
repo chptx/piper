@@ -354,6 +354,17 @@ void Metadata::read(std::string file)
             std::cerr << "[WARNING] Duplicated contact ignored: " << ct.name() << std::endl;
         element = element->NextSiblingElement("contact");
     }
+
+	// contacts
+	m_hbmparameters.clear();
+	element = model.FirstChildElement("piper")->FirstChildElement("hbmParameter");
+	while (element != nullptr) {
+		HbmParameter param(element);
+		if (!addHbmparameter(param))
+			std::cerr << "[WARNING] Duplicated parameter ignored: " << param.name() << std::endl;
+		element = element->NextSiblingElement("hbmParameter");
+	}
+
 }
 
 void Metadata::write(const std::string &file)
@@ -445,7 +456,15 @@ void Metadata::write(const std::string &file)
         xmlPiper->InsertEndChild(element);
     }
 
-    // write tinyxml document
+	// hbmparameter
+	for (HbmParameterCont::const_iterator it = m_hbmparameters.begin(); it != m_hbmparameters.end(); ++it) {
+		element = model.NewElement("hbmParameter");
+		it->second.serializeXml(element);
+		xmlPiper->InsertEndChild(element);
+	}
+	
+	
+	// write tinyxml document
     model.SaveFile(file.c_str());
     if (model.Error()) {
         std::cerr << "[FAILED] Save model file: " << file << std::endl;
@@ -453,6 +472,20 @@ void Metadata::write(const std::string &file)
         if(model.GetErrorStr1()) std::cerr << model.GetErrorStr1() << std::endl;
         if(model.GetErrorStr2()) std::cerr << model.GetErrorStr2() << std::endl;
     }
+}
+
+
+HbmParameter const& Metadata::hbmParameter(const std::string& parametername) const {
+	return m_hbmparameters.at(parametername);
+}
+
+bool Metadata::hasHbmParameter(const std::string& parametername) const {
+	return (m_hbmparameters.find(parametername) != m_hbmparameters.end());
+}
+
+bool Metadata::addHbmparameter(HbmParameter const& parameter) {
+	std::pair<HbmParameterCont::iterator, bool> ret = m_hbmparameters.insert(std::make_pair(parameter.name(), parameter));
+	return ret.second;
 }
 
 }

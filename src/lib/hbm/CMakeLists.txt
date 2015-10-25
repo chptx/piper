@@ -48,6 +48,7 @@ set(HEADER_FILES
 	EnvironmentModels.h
     target.h
 	EnvironmentModel.h
+	HbmParameter.h
 )
 
 set(SOURCE_FILES
@@ -78,6 +79,7 @@ set(SOURCE_FILES
 	EnvironmentModels.cpp
     target.cpp
 	EnvironmentModel.cpp
+	HbmParameter.cpp
 )
 
 set(SWIG_FILES

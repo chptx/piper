@@ -98,6 +98,7 @@ namespace piper {
 				TermDescription* Clone() const {return new Associationparameter(*this);};
 				void fillmetadata( FEModel* femodel, Metadata& metadata);
 			protected:
+				std::string source;
 				std::vector<detail::IdFormat> parameterdescr; 
 			};
 
