@@ -37,6 +37,14 @@ namespace piper {
 			return m_source;
 		}
 
+		void HbmParameter::setScaleFactor(const double& scale) {
+			m_scalefactor = scale;
+		}
+
+		double const& HbmParameter::scaleFactor() const {
+			return m_scalefactor;
+		}
+
 		void HbmParameter::serializeXml(tinyxml2::XMLElement* element) const
 		{
 			tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
