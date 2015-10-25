@@ -81,8 +81,32 @@
 			</setFrame>
 		</entity_slave>
 		<setDof>0 0 0 1 0 1</setDof>
-	</joint>			
-	<parameter name="Density">
+	</joint>	
+	<hbm_parameter name="Density_1" source="Density">
+		<keyword kw="*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE">
+			<id>7000014</id>
+		</keyword>
+	</hbm_parameter>
+	<hbm_parameter name="Density_2" source="Density">
+		<keyword kw="*MAT_PLASTIC_KINEMATIC_TITLE">
+			<id>7000015 7000011</id>
+		</keyword>
+	</hbm_parameter>
+	<hbm_parameter name="YoungModulus_1" source="YoungModulus">
+		<keyword kw="*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE">
+			<id>7000014</id>
+		</keyword>
+		<keyword kw="*MAT_PLASTIC_KINEMATIC_TITLE">
+			<id>7000015</id>
+		</keyword>	
+	</hbm_parameter>
+	<hbm_parameter name="Thickness_1" source="Thickness">
+		<keyword kw="*ELEMENT_SHELL_THICKNESS" />
+		<keyword kw="*ELEMENT_SHELL_BETA" />
+	</hbm_parameter>
+
+
+<!-- 	<parameter name="Density">
 		<keyword kw="*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE">
 			<id>7000014</id>
 		</keyword>
@@ -95,7 +119,7 @@
 			<id>7000015</id>
 		</keyword>	
 	</parameter>
-	<parameter name="Thickness" />
+	<parameter name="Thickness" /> -->
 
 	<contact name="contact_1" type="sliding">
 		<thickness keep="true" />

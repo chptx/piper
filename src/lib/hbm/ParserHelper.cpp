@@ -537,13 +537,17 @@ namespace piper {
 							vidf.push_back( idf);
 						}
 					}
-					if (element->FirstChildElement("name")) {
+					else if (element->FirstChildElement("name")) {
 						vector<string> vname;
 						parseNames( vname, element->FirstChildElement("name"));
 						for (vector<string>::const_iterator it=vname.begin(); it!=vname.end(); ++it) {
 							detail::IdFormat idf(kw, *it);
 							vidf.push_back( idf);
 						}
+					}
+					else {
+						detail::IdFormat idf(kw, -1, "none");
+						vidf.push_back(idf);
 					}
 					element = element->NextSiblingElement("keyword");
 				}

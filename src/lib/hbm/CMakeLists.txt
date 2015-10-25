@@ -48,6 +48,7 @@ set(HEADER_FILES
     target.h
 	EnvironmentModels.h
 	EnvironmentModel.h
+	HbmParameter.h
 )
 
 set(SOURCE_FILES
@@ -75,12 +76,10 @@ set(SOURCE_FILES
 	IdRegistrator.cpp
 	EntityJoint.cpp
     EntityContact.cpp
-<<<<<<< HEAD
     target.cpp
-=======
 	EnvironmentModels.cpp
 	EnvironmentModel.cpp
->>>>>>> [hbm][refactoring] first try for a more clear design
+	HbmParameter.cpp
 )
 
 set(SWIG_FILES

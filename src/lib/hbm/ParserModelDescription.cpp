@@ -377,7 +377,9 @@ namespace piper {
 			bool Associationparameter::parseXml( tinyxml2::XMLElement* element) {
 				// fill context to keep this information 
 				name = element->Attribute("name");
+				source = element->Attribute("source");
 				std::transform(name.begin(), name.end(), name.begin(), ::tolower);
+				std::transform(source.begin(), source.end(), source.begin(), ::tolower);
 				if (element->FirstChildElement("keyword")) {
 					element = element->FirstChildElement("keyword");
 					parameterdescr = keywordParseXml( element);
@@ -390,37 +392,55 @@ namespace piper {
 			}
 
 			void Associationparameter::fillmetadata( FEModel* femodel, Metadata& metadata) {
-				std::map<std::string, VId> parameterRequired;
-				VId vid;
-				for (vector<detail::IdFormat>::const_iterator itt=parameterdescr.begin(); itt!=parameterdescr.end(); ++itt) {
-					if( femodel->idExist<FEModelParameter>(  itt->m_k(), itt->m_id().m_id(), itt->m_id().m_idstr()))
-						vid.push_back( femodel->get<FEModelParameter>(  itt->m_k(), itt->m_id().m_id(), itt->m_id().m_idstr())->getId());
-				}
-				parameterRequired[name] = vid;
-				//
-				VId paramid=femodel->getParameters().listId();
-				VId idtodelete;
-				for (VId::const_iterator it=paramid.begin(); it!=paramid.end(); ++it) {
-					FEModelParameter* paramcur= femodel->get<FEModelParameter>( *it);
-					Id curid=*it;
-					set<string> names = paramcur->getListParameterNames();
-					for (set<string>::const_iterator itt=names.begin(); itt!=names.end(); ++itt) {
-						string curname=*itt;
-						// check if this param is required for this id
-						if (parameterRequired.find( curname) != parameterRequired.end())
-							if ((parameterRequired[curname].size() != 0) && 
-								( std::find(parameterRequired[curname].begin(), parameterRequired[curname].end(), curid) ==  parameterRequired[curname].end())) {
-									paramcur->deleteParam( curname);
-							}
-					}
-					if (paramcur->size() == 0)
-						idtodelete.push_back( curid);
-				}
-				if (idtodelete.size() > 0) {
-					for (VId::const_iterator it = idtodelete.begin(); it!=idtodelete.end(); ++it) {
-						femodel->deleteComponent<FEModelParameter>(*it);
+				std::map<std::string, SId> parameterRequired;
+				SId sid;
+				if (!parameterdescr.empty()) {
+					for (vector<detail::IdFormat>::const_iterator itt = parameterdescr.begin(); itt != parameterdescr.end(); ++itt) {
+						if (femodel->idExist<FEModelParameter>(itt->m_k(), itt->m_id().m_id(), itt->m_id().m_idstr()))
+							sid.insert(femodel->get<FEModelParameter>(itt->m_k(), itt->m_id().m_id(), itt->m_id().m_idstr())->getId());
+						else if (itt->m_id().m_id()==-1 && itt->m_id().m_idstr() =="none") {
+							VId vtmp = femodel->m_registorModelparameter.getIdfromIdFormat(itt->m_k());
+							sid.insert(vtmp.begin(), vtmp.end());
+						}
+						else {
+							stringstream str;
+							str << "[FAILED] For parameter: " << name << endl;
+							str << " Parameter " << source << " is not defined in keyword " << itt->infoId() << endl;
+							throw std::runtime_error(str.str().c_str());
+						}
 					}
 				}
+				HbmParameter newParam(name);
+				newParam.setSource(source);
+				newParam.FEparameters = sid;
+				metadata.addHbmparameter(newParam);
+
+
+				//parameterRequired[name] = sid;
+				////
+				//VId paramid=femodel->getParameters().listId();
+				//VId idtodelete;
+				//for (VId::const_iterator it=paramid.begin(); it!=paramid.end(); ++it) {
+				//	FEModelParameter* paramcur= femodel->get<FEModelParameter>( *it);
+				//	Id curid=*it;
+				//	set<string> names = paramcur->getListParameterNames();
+				//	for (set<string>::const_iterator itt=names.begin(); itt!=names.end(); ++itt) {
+				//		string curname=*itt;
+				//		// check if this param is required for this id
+				//		if (parameterRequired.find( curname) != parameterRequired.end())
+				//			if ((parameterRequired[curname].size() != 0) && 
+				//				( std::find(parameterRequired[curname].begin(), parameterRequired[curname].end(), curid) ==  parameterRequired[curname].end())) {
+				//					paramcur->deleteParam( curname);
+				//			}
+				//	}
+				//	if (paramcur->size() == 0)
+				//		idtodelete.push_back( curid);
+				//}
+				//if (idtodelete.size() > 0) {
+				//	for (VId::const_iterator it = idtodelete.begin(); it!=idtodelete.end(); ++it) {
+				//		femodel->deleteComponent<FEModelParameter>(*it);
+				//	}
+				//}
 			}
 
 			AssociationContact::AssociationContact(): keepthickness(false), thickness(0.0) {}

@@ -33,6 +33,7 @@ namespace piper {
 	namespace hbm {
 		namespace parser {
 			class ParserModelFile;
+			class Associationparameter;
 		}
 		class ModelWriter;
 		class ModelReader;
@@ -55,7 +56,7 @@ namespace piper {
 			friend class MeshDefINDEX;
 			friend class ModelReader;
 			friend class ModelWriter;
-
+			friend class parser::Associationparameter; //\todo erwan: bad design....
 
 
 

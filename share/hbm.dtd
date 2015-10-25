@@ -1,4 +1,4 @@
-<!ELEMENT piper (source,mesh,model_rules,format_rules,units,entity*,joint*,contact*,nodes?,landmark*,controlPoint*,GroupNode*,GroupElements3D*,GroupElements2D*,
+<!ELEMENT piper (source,mesh,model_rules,format_rules,units,entity*,joint*,contact*,nodes?,landmark*,controlPoint*,hbmParameter*,GroupNode*,GroupElements3D*,GroupElements2D*,
 GroupElements1D*,GroupGroups*,ModelParameters*,Frames*,FEJoints*,conversionIdNode*,conversionIdElement3D*,conversionIdElement2D*,conversionIdElement1D*,conversionIdGroup*,
 conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ATTLIST piper version CDATA #REQUIRED>
@@ -81,6 +81,13 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ELEMENT ModelParameters (Id,Parameter+)>
 <!ELEMENT Parameter (name,values)>
 <!ELEMENT values (#PCDATA)>
+
+
+<!ELEMENT hbmParameter (name,source,scalefactor,feparameter)>
+<!ELEMENT source (#PCDATA)>
+<!ELEMENT scalefactor (#PCDATA)>
+<!ELEMENT feparameter (#PCDATA)>
+
 
 <!ELEMENT conversionIdNode ((idPiper,idFormat,NameFormat,key)*)>
 <!ELEMENT idPiper (#PCDATA)>

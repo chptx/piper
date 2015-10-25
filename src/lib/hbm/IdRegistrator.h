@@ -96,10 +96,14 @@ namespace piper {
 		* @author Erwan Jolivet @date 2015
 		* \ingroup libhbm
 		*/
+		namespace parser {
+			class Associationparameter;
+		}
 		template <typename T>
 		class HBM_EXPORT IdRegistrator {
 
 			friend class FEModel;
+			friend class piper::hbm::parser::Associationparameter; //\todo erwan: bad design....
 
 			
 			std::map<detail::IdFormat, int, detail::IdFormatCompare> m_map_idf_id;
