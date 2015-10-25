@@ -318,25 +318,6 @@ namespace piper {
 			void update( const Metadata& metadata, const std::string& targetdirectory);
 
 			/*!
-			*  \brief update hbm files (only nodes coordinates are updated)
-			*
-			*  \param p:  model file parser
-			*  \param filename:  string of hbm model file location
-			*  \param targetdirectory:  patho to target directory to write updated model files
-			*  \param msg:  string to add at the top of the file as comment
-			*
-			*/
-			void update( parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory, std::vector<std::string> const& msg);
-			/*!
-			*  \brief update hbm files (only nodes coordinates are updated)
-			*
-			*  \param p:  model file parser
-			*  \param filename:  string of hbm model file location
-			*  \param targetdirectory:  patho to target directory to write updated model files
-			*
-			*/
-			void update( parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory);
-			/*!
 			*  \brief fill medata using information in parser rule (waiting medata module)
 			*
 			*  \param p:  model file parser
@@ -399,6 +380,30 @@ namespace piper {
 			IdRegistrator<GroupId> m_registorGroup;
 			IdRegistrator<Frame> m_registorFrame;
 			IdRegistrator<FEModelParameter> m_registorModelparameter;
+
+
+			/*!
+			*  \brief update hbm files (only nodes coordinates are updated)
+			*
+			*  \param p:  model file parser
+			*  \param filename:  string of hbm model file location
+			*  \param targetdirectory:  patho to target directory to write updated model files
+			*  \param msg:  string to add at the top of the file as comment
+			*
+			*/
+			void update(parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory, std::vector<std::string> const& msg);
+			/*!
+			*  \brief update hbm files (only nodes coordinates are updated)
+			*
+			*  \param p:  model file parser
+			*  \param filename:  string of hbm model file location
+			*  \param targetdirectory:  patho to target directory to write updated model files
+			*
+			*/
+			void update(parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory);
+
+			void updateFEModelParameters(Metadata::HbmParameterCont& hbmparameter);
+
 
 	};
 
