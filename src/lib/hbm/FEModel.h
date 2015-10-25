@@ -402,7 +402,7 @@ namespace piper {
 			*/
 			void update(parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory);
 
-			void updateFEModelParameters(Metadata::HbmParameterCont& hbmparameter);
+			void updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
 
 
 	};

@@ -1165,8 +1165,8 @@ namespace piper {
 			return freenodevid;
 		}
 
-		void FEModel::updateFEModelParameters(Metadata::HbmParameterCont& hbmparameter) {
-			for (Metadata::HbmParameterCont::iterator it = hbmparameter.begin(); it != hbmparameter.end(); ++it) {
+		void FEModel::updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter) {
+			for (Metadata::HbmParameterCont::const_iterator it = hbmparameter.begin(); it != hbmparameter.end(); ++it) {
 				double factor = it->second.scaleFactor();
 				if (factor != 1.0) {
 					std::string cursource = it->second.source();
