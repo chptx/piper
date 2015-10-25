@@ -12,11 +12,9 @@
 #endif
 
 
-#include "MeshComponent.h"
-#include "IdGenerator.h"
+
 #include "MeshComponentContainer.h"
 #include "Node.h"
-#include "PlanePoint.h"
 #include "Frame.h"
 #include <vector>
 
@@ -28,23 +26,13 @@ namespace piper {
 
 
 
-		class Plane : public MeshComponent< PlanePoint >, public IdGenerator<Plane> {		
+		class Plane  {		
 		public:
 
-			Plane(): MeshComponent<PlanePoint>() {};
-			Plane( const Id& pid): MeshComponent<PlanePoint>( pid ) {};
-			Plane(const Id& pid, double& a, double& b, double& c, double& d) {
-				PlanePoint pp(a,b,c,d);
-				set(pp);
-				m_id = pid;
-			};
-            
-			Plane(const Id& pid, const PlanePoint& pp){
-                set(pp);
-                m_id = pid;
-            }
-		    Plane(const Id pid, Node* n1, Node* n2, Node* n3);
-
+			Plane() {};
+			Plane( int pid) {};
+	            
+		    Plane(const int pid, Node* n1, Node* n2, Node* n3);
 			Plane(std::string const& name);
 			
 
@@ -61,8 +49,7 @@ namespace piper {
 
 
 
-
-			Id& getId() {return m_id;};
+			int plane_id;
 			void read_plane(std::string file );
 			static int max_id;
 
@@ -84,15 +71,19 @@ namespace piper {
 
 			//void set_base_cs(const coord_system_t&);
 
+			std::vector<Node*> get_3points(){
+					std::vector<Node*> points;
+					points.push_back(p1);
+					points.push_back(p2);
+					points.push_back(p3);
+
+					return points;
+				}
 				
 			
 		};
 
-		class Planes : public MeshComponentContainer< Plane> {
 
-		public:
-			Planes(): MeshComponentContainer< Plane>( "Planes")  {};
-		};
 	}
 }
 #endif

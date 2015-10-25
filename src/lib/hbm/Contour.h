@@ -14,111 +14,190 @@
 
 
 #include "Node.h"
-//#include "MathHelper.h"
+#include "Frame.h"
 #include <vector>
 
 namespace piper {
 	namespace hbm {
 
 		
-		/**********************        Aditya         ******************/
-
-
-		class Contour  {	
-
-			
-
-			
-		public:
-			int contid;		// ID of contour
-
-//	static int max_id;
 	
-	int sequence_no;		// Index in a particular set of vector<Contour*>.
+	
+/*		Contours : set of points
+		can vbe made through :
+		1) Polyline : contours made up of a set of points so here the points are already known and we don't have to compute them 
+		2) Splinec : points on a spline , the u ratio and the no of desired points
+		3) Circle : points on a circle , just need to know the radius1 , radius 2 and no of desired points and you can generate the contour points.
 
-	int body_region;       // No to identify to which body region contour belongs
+*/
+
+
+
+
+
+
+/*
+	class Plane_r {
+		//private:
+public:
+	static int max_id;
+
+	mutable int id;
+
+	double a, b, c, d;		// coefficients of plane equation "ax + by + cz + d = 0"
+	Node p1, p2, p3, p4;
+
+	//coord_system_t cs_base;
+
+
+
+public:
+
+	Plane_r();
+
+	Plane_r(double a, double b, double c, double d);		// construct plane_t with specified coefficients
+
+	Plane_r(double x1, double y1, double z1,
+			double x2, double y2, double z2,
+			double x3, double y3, double z3);						// construct plane_t passing through specified 3 points
+
+	Plane_r(const Node& p1, Node& p2, const Node& p3);		// construct plane_t passing through specified 3 points
+	//plane_t(const point& p1, const point& p2, const point& p3, const point& p4);		// construct plane_t passing through specified 4 points
+
+	Plane_r(double px, double py, double pz,				// construct plane_t passing through specified point p
+			double nx, double ny, double nz);				// and with specified normal vector n
+
+	static int get_next_id();
+
+	void set_id(int) const;
+
+	//void set_base_cs(const coord_system_t&);
+
+	void translate(double, double, double);
+
+//	void translate(double, double, double, const coord_system_t&);
+
+	void rotateX(double);
+	void rotateY(double);
+	void rotateZ(double);
+
+//	void rotateX(double, const coord_system_t&);
+//	void rotateY(double, const coord_system_t&);
+//	void rotateZ(double, const coord_system_t&);
+
+	void transform(const double*);		// apply to this plane_t the 3D transformation
+										// specified by 4x4 (homogenous) matrix in argument buffer (row-major)
 	
-	int planeid;			// plane on which contour is defined
+//	double distance(const point&) const;
+//	point projection(const point&) const;
+	bool on_positive_side(double, double, double) const;
+
+//	point_t ray_intersection(const point_t& P1, const point_t& P2) const;		// compute point of intersection of ray (P2 - P1)
+																				// and plane and return
+//	void generate_disp_quad();	// generate a 4-point quad for visual representation of plane from 3 plane points
+//	void oglDraw(const COpenGLControl*) const;
+
+//	operator CString() const;			// get a descriptive CString to be used e.g. populating corresponding entry in CToolboxDialog
+
+	vector<Node> Plane_r::get_3points(); // Get the three points (p1, p2 and p3)
+	};
+
 	
-	int lcsid;		// Local Co-ordinate system
+	*/
+	
+	class Contour  {	
+
+			public:
+
+				//Constructor
+				Contour(){};       // constructor
+				Contour(int , int , int , int , int  , std::vector<Node*> *   );     // constructor1
+				Contour(int , int , int , int , int  , std::vector<Node*> * , std::vector<double>* , int  );  //constructor2
+				Contour(int , int , int , Node* , int  , double , double , int   );  //constructor3
+				//Constructor
+
+				//Basic member variables
+				int contid;		// ID of contour
+
+				int sequence_no;		// Index in a particular set of vector<Contour*>.
+
+				int body_region;       // No to identify to which body region contour belongs
+	
+				int planeid;			// plane on which contour is defined
+	
+				int lcsid;		// Local Co-ordinate system
 		
-	std::vector<Node*> contour_points;   // vector of all contour points
+				std::vector<Node*> contour_points;   // vector of all contour points
+				
+				std::vector<Node> contour_points_d;   // vector of all contour points
 	
-	std::vector<Node*> modified_contour_points;
+				std::vector<Node*> modified_contour_points;   // vector of modified contour points
 
-    std::vector<Node*> spline_points;
+				std::vector<Node*> spline_points;           // vectorn of contour points from spline
 
-	std::vector<double> spline_u;
+				std::vector<double> spline_u;                   // vector of four u points while reading the contour_input.txt
 
-	int no_of_desired_points; 
+				int no_of_desired_points;                     // total desired points we want on the contours
 
-	enum contour_type_t { CIRCLE_CONTOUR, POLYLINE_CONTOUR, CUBIC_INTERP_SPLINE_CONTOUR, PIECEWISE_CUBIC_SPLINE_CONTOUR };
+				enum contour_type_t { CIRCLE_CONTOUR, POLYLINE_CONTOUR, CUBIC_INTERP_SPLINE_CONTOUR, PIECEWISE_CUBIC_SPLINE_CONTOUR };  // enum type to tell which type of contour is this
 
-	enum contour_type_t contour_type;
+				enum contour_type_t contour_type;       
 
-	double raduis1;
+				double raduis1;       // radius for circle contour
 
-	double radius2;
+				double radius2;         // radius for circle contour
 
-	Node* centre;
-
-	Contour(){};
+				Node* centre;            // centre for circle contour 
+								
+				// Basic member functions
+				void generate_contour(const std::vector<Node*>&);
 	
-	Contour(int , int , int , int , int  , std::vector<Node*> *   );
-	Contour(int , int , int , int , int  , std::vector<Node*> * , std::vector<double>* , int  );
-	Contour(int , int , int , Node* , int  , double , double , int   );
+				int get_id(){ return contid; };	  // get the unique contour id
 
-	
-	void generate_contour(const std::vector<Node*>&);
-	
-	int get_id(){ return contid; };	
+				//int get_max_id(){ return max_id; };
 
-	//int get_max_id(){ return max_id; };
+				int get_sequence_no(){ return sequence_no; };		// get the sequence no of contour in the body region
 
-	int get_sequence_no(){ return sequence_no; };		
-
-	int& get_body_region(){ return body_region; };       
+				int& get_body_region(){ return body_region; };       // thye body region to which the contour belongs
 	
-	int get_planeid(){ return planeid; };			
+				int get_planeid(){ return planeid; };			// get the plane id 
 	
-	int get_lcsid(){ return lcsid; };		
+				int get_lcsid(){ return lcsid; };		// get the local coordinate system id
 		
-	std::vector<Node*> get_contour_points(){ return contour_points; };  
+				std::vector<Node*> get_contour_points(){ return contour_points; };         // get the vector points
 	
-	std::vector<Node*> get_modified_contour_points(){ return modified_contour_points; };
+				std::vector<Node*> get_modified_contour_points(){ return modified_contour_points; };   // get the modified contour points
 
 	
-	int get_no_of_desired_points(){ return no_of_desired_points; }; 
+				int get_no_of_desired_points(){ return no_of_desired_points; };     // get the no of desired points for a given contour
 
-	enum contour_type_t get_contour_type(){ return contour_type; };
+				enum contour_type_t get_contour_type(){ return contour_type; };   // get the contour type
 
-	void set_body_region(int region){ body_region = region; };
+				void set_body_region(int region){ body_region = region; };    // set the body region
 
-	//void set_max_id(int id){ if(max_id<id){ max_id = id;}; };
+				void set_planeid(const int pid){ planeid = pid; };
 
-	void set_planeid(const int pid){ planeid = pid; };
+				void set_lcs(const int lid){ lcsid = lid;};
 
-	void set_lcs(const int lid){ lcsid = lid;};
+				void set_sequence_no(int num){ sequence_no = num; };
 
-	void set_sequence_no(int num){ sequence_no = num; };
-
-
-
-	void set_no_of_desired_points(int num){ no_of_desired_points = num; };
-	
-
-
-
+				void set_no_of_desired_points(int num){ no_of_desired_points = num; };
 			
+				std::vector<Node> get_contour_points_d(){ return contour_points_d; };         // get the vector points
 
 		};
 
 
-
+// A Class which will help store contours in respective body region so that we can select the contours on the basis of body region
 class HBM_contours
 {
 
 public:
+	std::vector<Contour*> right_hand_palm, left_hand_palm, left_elbow_back, right_elbow_back;
+	std::vector<Contour*> right_hand_arm, right_elbow_front, right_hand_forearm, right_thorax_lower, right_hand_arm_upper, right_thorax_upper;
+	std::vector<Contour*> left_hand_arm, left_elbow_front, left_hand_forearm, left_thorax_lower, left_hand_arm_upper, left_thorax_upper;
+	std::vector<Contour*> left_leg_femur, left_leg_knee, left_leg_tibia, right_leg_femur, right_leg_knee, right_leg_tibia;
+
 	std::vector<Contour*>	Right_Foot;                   // body_region = 1
 	std::vector<Contour*>	Left_Foot;					  // body_region = 2
 	std::vector<Contour*>	Right_Ankle_to_Calf;		  // body_region = 3
@@ -154,12 +233,14 @@ public:
 	std::vector<Contour*>	Right_Thorax;   			  // body_region = 33
 	std::vector<Contour*>	Left_Thorax;   				  // body_region = 34
 		
-	std::vector<std::vector<Contour*>> full_body;
+	std::vector<std::vector<Contour*>> full_body;         // Vector of all contour points in the Full Body 
 
+	// For doing the sequencing of the contours in a body region
 	static bool sequencing(Contour* a, Contour* b){
 		return (a->get_sequence_no() < b->get_sequence_no());
 	};
 	
+	// by sort_all all the contours in each body region we be sorted according to their body region
 	void HBM_contours::sort_all()
 		{
 			
@@ -235,6 +316,7 @@ public:
 				
 		}
 
+		// It will clear all the body region vectors which contain the contours  
 		void HBM_contours::clear()
 		{
 			full_body.clear();

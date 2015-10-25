@@ -135,6 +135,7 @@ namespace iit {
 
 	void iitd::repositioning(){
 		modelDisplayGLWidget->repositioning();
+		modelDisplayGLWidget->prepare_buffers();
 		modelDisplayGLWidget->update();
 	}
 }

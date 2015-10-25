@@ -565,13 +565,12 @@ void Metadata::read_contour(std::string filename , std::vector<Node*>* noddie, s
 				Node* b = hash_point[p2];
 				Node* c = hash_point[p3];
 				//std::cout << a->getCoordX();
-				Id newid = Plane::getIdfromIdFormat( IdFormat( "Contours_Planes", pid));
 				//std::cout << "helloidformatkebhadd";
 				
-				Plane* newplane = new Plane(newid , a, b, c);
+				Plane* newplane = new Plane(pid , a, b, c);
 				//std::cout << "hello123";
 
-				contour_plane[newid] = newplane;
+				contour_plane[pid] = newplane;
 				//std::ofstream size_p("plane_size.txt");
 				//size_p << "your plane size is" << contour_plane.size();
 				//size_p.close();
