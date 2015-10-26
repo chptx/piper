@@ -111,7 +111,7 @@ void ModelDisplayGLWidget::paintGL()
 
 	render_model_buffers();
 	RenderCoordFrames();
-	
+	renderContours();
 }
 
 void ModelDisplayGLWidget::resizeGL(int w, int h)
@@ -1728,13 +1728,6 @@ void ModelDisplayGLWidget::render_model_buffers()
 		std::vector<float>::size_type numLineVertices = vlines.size() / 3;
 		glDrawArrays(GL_LINES, 0, numLineVertices);
 
-		glLineWidth(3.0);
-		//render contour points
-		m_program->setAttributeArray(m_posAttr, GL_FLOAT, vpoints.data(), 3);
-		m_program->setAttributeArray(m_colAttr, GL_FLOAT, cpoints.data(), 3);
-		std::vector<float>::size_type numLineVerticess = vpoints.size()/3;
-		glDrawArrays(GL_LINE_STRIP, 0, numLineVerticess);
-
 		// render GL_TRIANGLES
 		m_program->enableAttributeArray(m_barycentric);
 		m_program->setAttributeArray(m_posAttr, GL_FLOAT, vtriangles.data(), 3);
@@ -2091,6 +2084,18 @@ void ModelDisplayGLWidget::repositioning(){
 	act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1);
 }
 
+void ModelDisplayGLWidget::renderContours(){
+	m_program->enableAttributeArray(m_posAttr);
+	m_program->enableAttributeArray(m_colAttr);
+
+	//Change line width
+	glLineWidth(contourLineWidth);
+	//render contour points
+	m_program->setAttributeArray(m_posAttr, GL_FLOAT, vpoints.data(), 3);
+	m_program->setAttributeArray(m_colAttr, GL_FLOAT, cpoints.data(), 3);
+	std::vector<float>::size_type numLineVerticess = vpoints.size() / 3;
+	glDrawArrays(GL_LINE_STRIP, 0, numLineVerticess);
+}
 
 void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
@@ -2170,6 +2175,8 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 					}
 					i++;
 				}
+				renderContours();
+				//vpoints.clear();
 			}
 			else{
 				int j = 0;
@@ -2193,10 +2200,12 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 						flag++;
 						j++;
 					}
+					renderContours();
 				}
 				else{
 					Context::log() << "Empty" << endl;
 				}
+				//vpoints.clear();
 			}
 		}
    }

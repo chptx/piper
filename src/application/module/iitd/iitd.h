@@ -35,6 +35,7 @@ public:
 	Q_INVOKABLE void clipPlane();
 
 	Q_INVOKABLE void updateLine(int thick , int length);
+	Q_INVOKABLE void updateContourLine(int thick);
 
 	Q_INVOKABLE void entityModelDisplay();
 	Q_INVOKABLE void selectiveEntityDisplay(int item);

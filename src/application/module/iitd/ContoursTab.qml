@@ -35,8 +35,8 @@ ScrollView {
                         width:childrenRect.width
                         Button {
                             id: displayContour
-                            text: "Contours"
-                            tooltip: "Contours"
+                            text: "Read Contours"
+                            tooltip: "Read Contours"
                             onClicked: {
                                 myIitd.displayContour()
                             }
@@ -192,7 +192,72 @@ ScrollView {
                     } // TableViewColumn
 					onClicked:myIitd.singleContourDisplay(row+1)
                 } //
+                GroupBox{
+                    title:"Clipping"
+                    ColumnLayout{
+                        RowLayout {
+                            ExclusiveGroup { id: radioAxes }
+                            RadioButton {id: clipXY; text: "XY"; exclusiveGroup: radioAxes ; checked: true ;property int a: 1;
+                                onClicked:{
+                                    myIitd.setClipAxis(a);
+                                }
+                            }
+                            RadioButton {id: clipYZ; text: "YZ"; exclusiveGroup: radioAxes;property int a: 2;
+                                onClicked:{
+                                    myIitd.setClipAxis(a);
+                                }
+                            }
+                            RadioButton {id: clipZX; text: "ZX"; exclusiveGroup: radioAxes;property int a: 3;
+                                onClicked:{
+                                    myIitd.setClipAxis(a);
+                                }
+                            }
+                        }
+                        RowLayout {
+                            ExclusiveGroup { id: radioSides }
+                            RadioButton {id: clipPos; text: "+ve"; exclusiveGroup: radioSides ; checked: true ;property int a: 0;
+                                onClicked:{
+                                    myIitd.setClipSide(a);
+                                }
+                            }
+                            RadioButton {id: clipNeg; text: "-ve"; exclusiveGroup: radioSides;property int a: 1;
+                                onClicked:{
+                                    myIitd.setClipSide(a);
+                                }
+                            }
+                        }
+                        RowLayout{
+                            Button {
+                                id: clipPlane
+                                text: "Clip"
+                                tooltip: "Clip"
+                                onClicked: {
+                                    myIitd.clipPlane();
+                                }
+                            }
+                        }
+                    }
+                }
+                GroupBox{
+                    title:"Contour Line Options"
+                    RowLayout{
+                        Label{ text:"Width"}
+                    SpinBox { id: lineWidth;
+                        decimals: 2
+                        minimumValue: 0
+                        maximumValue: 999
+                        stepSize: 1
+                        value: 3.00
+                        onValueChanged: {
+                            updateLine()
+                        }
+                    }
+                }
+                }
             }
         }
+    }
+    function updateLine(){
+        myIitd.updateContourLine(lineWidth.value)
     }
 }

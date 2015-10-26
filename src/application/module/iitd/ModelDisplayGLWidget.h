@@ -35,6 +35,7 @@ public:
 #ifdef FEATURE_COORD_FRAMES
 	float frameLineWidth = 3.0;
 	float frameLineLength = 0.5;
+	float contourLineWidth = 3.0;
 
 	double f1[3], f2[3], f3[3], f0[3];
 	Vector3d frame1 , frame2 , frame3;
@@ -50,8 +51,10 @@ public:
 	GLuint m_colAttr;
 	int flag;
 
-	void contourDisplay(int body_region,int contour_no = NULL);
+	std::vector<piper::hbm::Contour*> bodyRegion;
 	void readContourFile();
+	void contourDisplay(int body_region, int contour_no = NULL);
+	void renderContours();
 
 	void entityModelDisplay(std::string entity_name = "ALL");
 	

@@ -133,6 +133,11 @@ namespace iit {
 		modelDisplayGLWidget->update();
 	}
 
+	void iitd::updateContourLine(int thick){
+		modelDisplayGLWidget->contourLineWidth = thick;
+		modelDisplayGLWidget->update();
+	}
+
 	void iitd::repositioning(){
 		modelDisplayGLWidget->repositioning();
 		modelDisplayGLWidget->prepare_buffers();

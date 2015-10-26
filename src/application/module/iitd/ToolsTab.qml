@@ -37,30 +37,30 @@ ScrollView {
 							id: loadbutton
 							action: loadFrameParameter
 						} // Button
-                        Button {
-                            text: "Axes"
-                            tooltip: "clear selection"
-                        }
-                        Button {
-                            text: "Planes"
-                            tooltip: "clear selection"
-                        }
-                        Button {
-                            text: "Landmark"
-                            tooltip: "clear selection"
-                        }
-                        Button {
-                            text: "Points"
-                            tooltip: "clear selection"
-                        }
-                        Button {
-                            text: "Point Sets"
-                            tooltip: "clear selection"
-                        }
-                        Button {
-                            text: "Element Sets"
-                            tooltip: "clear selection"
-                        }
+//                        Button {
+//                            text: "Axes"
+//                            tooltip: "clear selection"
+//                        }
+//                        Button {
+//                            text: "Planes"
+//                            tooltip: "clear selection"
+//                        }
+//                        Button {
+//                            text: "Landmark"
+//                            tooltip: "clear selection"
+//                        }
+//                        Button {
+//                            text: "Points"
+//                            tooltip: "clear selection"
+//                        }
+//                        Button {
+//                            text: "Point Sets"
+//                            tooltip: "clear selection"
+//                        }
+//                        Button {
+//                            text: "Element Sets"
+//                            tooltip: "clear selection"
+//                        }
                     }
                 }
    
