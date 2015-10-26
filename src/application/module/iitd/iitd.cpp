@@ -98,6 +98,11 @@ namespace iit {
 		Context::log() << INFO << "Clipping via " << clipAxis << lendl;
 	}
 
+	void iitd::updateContours(){
+		modelDisplayGLWidget->updateContours();
+		modelDisplayGLWidget->update();
+	}
+
 	void iitd::contourDisplay(int body_region){
 		modelDisplayGLWidget->contourDisplay(body_region);
 		bodyRegionNumb = body_region;

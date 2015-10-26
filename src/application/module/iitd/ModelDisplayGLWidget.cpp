@@ -2097,6 +2097,12 @@ void ModelDisplayGLWidget::renderContours(){
 	glDrawArrays(GL_LINE_STRIP, 0, numLineVerticess);
 }
 
+void ModelDisplayGLWidget::updateContours(){
+	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
+	m_meta.update_contours(&contour_map, &m_meta.m_hbm_contours);
+	vpoints.clear();
+}
+
 void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
 

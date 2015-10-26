@@ -51,11 +51,14 @@ public:
 	GLuint m_colAttr;
 	int flag;
 
+//CONTOURS ==============================================================================================
 	std::vector<piper::hbm::Contour*> bodyRegion;
 	void readContourFile();
 	void contourDisplay(int body_region, int contour_no = NULL);
 	void renderContours();
-
+	void updateContours();
+//CONTOURS ==============================================================================================
+	
 	void entityModelDisplay(std::string entity_name = "ALL");
 	
 	std::vector<piper::hbm::Node*> vec_node;

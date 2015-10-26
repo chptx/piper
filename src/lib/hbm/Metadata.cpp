@@ -876,5 +876,195 @@ void Metadata::read_contour(std::string filename , std::vector<Node*>* noddie, s
 
 }
 
+void Metadata::update_contours(std::map<int, Contour*>* contour_map, HBM_contours* m_hbm_cont){
+
+	HBM_contours m_hbm_contours;
+
+	int region = 0;
+	m_hbm_contours.clear();
+
+	typedef std::map<int, Contour*>::iterator it_type;
+	for (it_type iterator = contour_map->begin(); iterator != contour_map->end(); iterator++)
+	{
+		region = iterator->second->get_body_region();
+		switch (region)
+		{
+		case 1:
+		{
+			m_hbm_contours.Right_Foot.push_back(iterator->second);
+			break;
+		}
+		case 2:
+		{
+			m_hbm_contours.Left_Foot.push_back(iterator->second);
+			break;
+		}
+		case 3:
+		{
+			m_hbm_contours.Right_Ankle_to_Calf.push_back(iterator->second);
+			break;
+		}
+		case 4:
+		{
+			m_hbm_contours.Left_Ankle_to_Calf.push_back(iterator->second);
+			break;
+		}
+		case 5:
+		{
+			m_hbm_contours.Right_Knee_lower.push_back(iterator->second);
+			break;
+		}
+		case 6:
+		{
+			m_hbm_contours.Left_Knee_lower.push_back(iterator->second);
+			break;
+		}
+		case 7:
+		{
+			m_hbm_contours.Right_Knee_upper.push_back(iterator->second);
+			break;
+		}
+		case 8:
+		{
+			m_hbm_contours.Left_Knee_upper.push_back(iterator->second);
+			break;
+		}
+		case 9:
+		{
+			m_hbm_contours.Right_Thigh.push_back(iterator->second);
+			break;
+		}
+		case 10:
+		{
+			m_hbm_contours.Left_Thigh.push_back(iterator->second);
+			break;
+		}
+		case 11:
+		{
+			m_hbm_contours.Hip.push_back(iterator->second);
+			break;
+		}
+		case 12:
+		{
+			m_hbm_contours.Abdomen.push_back(iterator->second);
+			break;
+		}
+		case 13:
+		{
+			m_hbm_contours.Thorax.push_back(iterator->second);
+			break;
+		}
+		case 14:
+		{
+			m_hbm_contours.Neck.push_back(iterator->second);
+			break;
+		}
+		case 15:
+		{
+			m_hbm_contours.Head.push_back(iterator->second);
+			break;
+		}
+		case 16:
+		{
+			m_hbm_contours.Right_Palm.push_back(iterator->second);
+			break;
+		}
+		case 17:
+		{
+			m_hbm_contours.Left_Palm.push_back(iterator->second);
+			break;
+		}
+		case 18:
+		{
+			m_hbm_contours.Right_Forearm.push_back(iterator->second);
+			break;
+		}
+		case 19:
+		{
+			m_hbm_contours.Left_Forearm.push_back(iterator->second);
+			break;
+		}
+		case 20:
+		{
+			m_hbm_contours.Right_Elbow_lower.push_back(iterator->second);
+			break;
+		}
+		case 21:
+		{
+			m_hbm_contours.Left_Elbow_lower.push_back(iterator->second);
+			break;
+		}
+		case 22:
+		{
+			m_hbm_contours.Right_Elbow_upper.push_back(iterator->second);
+			break;
+		}
+		case 23:
+		{
+			m_hbm_contours.Left_Elbow_upper.push_back(iterator->second);
+			break;
+		}
+		case 24:
+		{
+			m_hbm_contours.Right_Biceps.push_back(iterator->second);
+			break;
+		}
+		case 25:
+		{
+			m_hbm_contours.Left_Biceps.push_back(iterator->second);
+			break;
+		}
+		case 26:
+		{
+			m_hbm_contours.Right_biceps_to_shoulder.push_back(iterator->second);
+			break;
+		}
+		case 27:
+		{
+			m_hbm_contours.Left_biceps_to_shoulder.push_back(iterator->second);
+			break;
+		}
+		case 28:
+		{
+			m_hbm_contours.Hip_right.push_back(iterator->second);
+			break;
+		}
+		case 29:
+		{
+			m_hbm_contours.Hip_left.push_back(iterator->second);
+			break;
+		}
+		case 30:
+		{
+			m_hbm_contours.Keypoints.push_back(iterator->second);
+			break;
+		}
+		case 31:
+		{
+			m_hbm_contours.Right_Abdomen.push_back(iterator->second);
+			break;
+		}
+		case 32:
+		{
+			m_hbm_contours.Left_Abdomen.push_back(iterator->second);
+			break;
+		}
+		case 33:
+		{
+			m_hbm_contours.Right_Thorax.push_back(iterator->second);
+			break;
+		}
+		case 34:
+		{
+			m_hbm_contours.Left_Thorax.push_back(iterator->second);
+			break;
+		}
+
+		}
+	}
+
+	*m_hbm_cont = m_hbm_contours;
+}
+
 }
 }

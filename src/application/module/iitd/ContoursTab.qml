@@ -41,6 +41,14 @@ ScrollView {
                                 myIitd.displayContour()
                             }
                         }
+                        Button {
+                            id: updateContour
+                            text: "Update Contours"
+                            tooltip: "Update Contours"
+                            onClicked: {
+                                myIitd.updateContours()
+                            }
+                        }
                     }
                 }
 

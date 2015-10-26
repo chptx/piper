@@ -45,6 +45,7 @@ public:
 	Q_INVOKABLE void contourDisplay(int body_region);
 	int bodyRegionNumb, prevBodyRegionNumb, contourNumb;
 	Q_INVOKABLE void singleContourDisplay(int contour_no);
+	Q_INVOKABLE void updateContours();
 
 	Q_INVOKABLE void repositioning();
 
