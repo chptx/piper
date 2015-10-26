@@ -403,6 +403,7 @@ namespace piper {
 
 
 			void updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
+			void restoreFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
 
 
 	};
