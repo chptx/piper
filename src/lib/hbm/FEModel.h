@@ -326,7 +326,25 @@ namespace piper {
 			*/
 			void fillMetadata(parser::ParserModelFile* p, Metadata& metadata);
 
-
+			/*!
+			*  \brief update hbm files (only nodes coordinates are updated)
+			*
+			*  \param p:  model file parser
+			*  \param filename:  string of hbm model file location
+			*  \param targetdirectory:  patho to target directory to write updated model files
+			*  \param msg:  string to add at the top of the file as comment
+			*
+			*/
+			void update(parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory, std::vector<std::string> const& msg);
+			/*!
+			*  \brief update hbm files (only nodes coordinates are updated)
+			*
+			*  \param p:  model file parser
+			*  \param filename:  string of hbm model file location
+			*  \param targetdirectory:  patho to target directory to write updated model files
+			*
+			*/
+			void update(parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory);
 		private:
 			VId freenodes() const;
 			void setMeshDef_NID();
@@ -382,25 +400,7 @@ namespace piper {
 			IdRegistrator<FEModelParameter> m_registorModelparameter;
 
 
-			/*!
-			*  \brief update hbm files (only nodes coordinates are updated)
-			*
-			*  \param p:  model file parser
-			*  \param filename:  string of hbm model file location
-			*  \param targetdirectory:  patho to target directory to write updated model files
-			*  \param msg:  string to add at the top of the file as comment
-			*
-			*/
-			void update(parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory, std::vector<std::string> const& msg);
-			/*!
-			*  \brief update hbm files (only nodes coordinates are updated)
-			*
-			*  \param p:  model file parser
-			*  \param filename:  string of hbm model file location
-			*  \param targetdirectory:  patho to target directory to write updated model files
-			*
-			*/
-			void update(parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory);
+
 
 			void updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
 
