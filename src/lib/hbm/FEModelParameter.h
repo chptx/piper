@@ -57,13 +57,13 @@ namespace piper {
 			FEModelParameters(): MeshComponentContainer< FEModelParameter>( "FEModelParameter")  {};
 			void setEntity( FEModelParameter* param);
 
-			const std::map<std::string, SId>& getListParameters() const {return m_listparam;};
+			//const std::map<std::string, SId>& getListParameters() const {return m_listparam;};
 			void setValue( const Id& id, const std::string& valuename, const std::vector<double>& value); 
 
 
 		private:
-			void updateListParameters( const Id& id);
-			std::map<std::string, SId> m_listparam;
+			//void updateListParameters( const Id& id);
+			//std::map<std::string, SId> m_listparam;
 		};
 
 

@@ -84,28 +84,28 @@ namespace piper {
 		
 		void FEModelParameters::setEntity( FEModelParameter* param) {
 			MeshComponentContainer< FEModelParameter>::setEntity( param);
-			updateListParameters( param->getId());
+			/*updateListParameters( param->getId());*/
 		}		
 		
-		void FEModelParameters::updateListParameters( const Id& id) {
-			set<string> curdef=this->getEntity( id)->getListParameterNames();
-			for (set<string>::const_iterator itt=curdef.begin(); itt!=curdef.end(); ++itt) {
-				if (m_listparam.find( *itt) == m_listparam.end()) {
-					SId sid;
-					sid.insert( id);
-					m_listparam.insert( pair<string, SId>( *itt, sid));
-				}
-				else {
-					m_listparam[ *itt].insert( id);
-				}
-			}
-		}
+		//void FEModelParameters::updateListParameters( const Id& id) {
+		//	set<string> curdef=this->getEntity( id)->getListParameterNames();
+		//	for (set<string>::const_iterator itt=curdef.begin(); itt!=curdef.end(); ++itt) {
+		//		if (m_listparam.find( *itt) == m_listparam.end()) {
+		//			SId sid;
+		//			sid.insert( id);
+		//			m_listparam.insert( pair<string, SId>( *itt, sid));
+		//		}
+		//		else {
+		//			m_listparam[ *itt].insert( id);
+		//		}
+		//	}
+		//}
 
 		void FEModelParameters::setValue( const Id& id, const std::string& valuename, const std::vector<double>& value) {
 			string lowervaluename( valuename);
 			std::transform(lowervaluename.begin(), lowervaluename.end(), lowervaluename.begin(), ::tolower);
 			this->getEntity( id)->setValue( lowervaluename, value);
-			updateListParameters( id);
+			//updateListParameters( id);
 		}
 
 	}
