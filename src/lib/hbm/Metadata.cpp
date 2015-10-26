@@ -1,6 +1,7 @@
 #include "Metadata.h"
 
 #include <iostream>
+#include <fstream>
 #include <sstream>
 #include <utility>
 #include <set>
