@@ -23,7 +23,7 @@ namespace piper {
 using namespace hbm;
 
 
-TableParameterModel::TableParameterModel( std::set<std::string> listnames, QObject *parent): QAbstractListModel (parent) {
+TableParameterModel::TableParameterModel(std::map<std::string, double>& listnames, QObject *parent) : QAbstractListModel(parent) {
 	construct( listnames);
 }
 
@@ -61,25 +61,28 @@ bool TableParameterModel::setData(const QModelIndex &index, const QVariant &valu
     return true;
 }
 
-void TableParameterModel::construct( const std::set<std::string>& listnames) {
-	items.clear();
-	for (auto it=listnames.begin(); it!=listnames.end(); ++it) {
-		items.append( new ModelParameterItem(QString::fromStdString(*it), 1.0));
-	}
-	this->beginResetModel();
-	this->endResetModel();
-}
+//void TableParameterModel::construct( const std::set<std::string>& listnames) {
+//	items.clear();
+//	for (auto it=listnames.begin(); it!=listnames.end(); ++it) {
+//		items.append( new ModelParameterItem(QString::fromStdString(*it), 1.0));
+//	}
+//	this->beginResetModel();
+//	this->endResetModel();
+//}
 
 void TableParameterModel::construct( std::map<std::string, double> mapvalues) {
+	items.clear();
 	for (auto it=mapvalues.begin(); it!=mapvalues.end(); ++it) {
-		QString curnam = QString::fromStdString(it->first);
-		// change value for this name
-		for (auto itt = this->items.begin() ; itt != this->items.end() ; ++itt ) {
-			if ((*itt)->m_name == curnam) {
-				//std::cout << curnam.toStdString() << " - " << it->second << std::endl;
-				(*itt)->m_scalefactor = it->second;
-			}
-		}
+		items.append(new ModelParameterItem(QString::fromStdString(it->first), it->second));
+
+		//QString curnam = QString::fromStdString(it->first);
+		//// change value for this name
+		//for (auto itt = this->items.begin() ; itt != this->items.end() ; ++itt ) {
+		//	//if ((*itt)->m_name == curnam) {
+		//		//std::cout << curnam.toStdString() << " - " << it->second << std::endl;
+		//		(*itt)->m_scalefactor = it->second;
+		//	//}
+		//}
 	}
 	this->beginResetModel();
 	this->endResetModel();
@@ -114,22 +117,32 @@ void ScalingParameter::scaling()
 {
 	m_info.clear();
 	m_tablemodel->clear();
-	QTextStream out(&m_info, QIODevice::WriteOnly);
-	HumanBodyModel& hbmref=Context::instance().model();
-	std::map<std::string, SId> listparam = hbmref.fem().getParameters().getListParameters();
-	m_listparamnames.clear();
+	m_scalefactor.clear();
 
-	out << INFO << " Parameter defined in the model:" << endl;
-	if (listparam.size()>0) {
-		for (auto it = listparam.begin() ; it != listparam.end() ; ++it ) {
-			out << QString::fromStdString(it->first) << "(" << it->second.size() << "), ";
-			m_listparamnames.insert( it->first);
-		}
-		out << endl;
+	QTextStream out(&m_info, QIODevice::WriteOnly);
+
+	const Metadata::HbmParameterCont& hbmparam = Context::instance().model().metadata().hbmParameters();
+	for (Metadata::HbmParameterCont::const_iterator it = hbmparam.begin(); it != hbmparam.end(); ++it) {
+		m_scalefactor[it->first] = it->second.scaleFactor();
+		std::cout << it->first << " - " << it->second.scaleFactor() << std::endl;
+
 	}
-	else
-		out<< "No parameter is defined."<<endl;
-	m_tablemodel->construct( m_listparamnames);
+
+	//HumanBodyModel& hbmref=Context::instance().model();
+	//std::map<std::string, SId> listparam = hbmref.fem().getParameters().getListParameters();
+	//m_listparamnames.clear();
+
+	//out << INFO << " Parameter defined in the model:" << endl;
+	//if (listparam.size()>0) {
+	//	for (auto it = listparam.begin() ; it != listparam.end() ; ++it ) {
+	//		out << QString::fromStdString(it->first) << "(" << it->second.size() << "), ";
+	//		m_listparamnames.insert( it->first);
+	//	}
+	//	out << endl;
+	//}
+	//else
+	//	out<< "No parameter is defined."<<endl;
+	m_tablemodel->construct(m_scalefactor);
     emit infoChanged();
 
 }
@@ -143,32 +156,32 @@ void ScalingParameter::doScaling(){
     QTextStream out(&m_info, QIODevice::WriteOnly);
 	Context::log() << START << QStringLiteral("Apply Scaling values to parameters...") << lendl;
 
+	out << START << " Apply Scaling values to parameters..." << lendl;
 
-	std::map<std::string, double> m_scalingvalues;
 	for (auto it = m_tablemodel->items.begin() ; it != m_tablemodel->items.end() ; ++it ) {
-		m_scalingvalues[(*it)->m_name.toStdString()] = (*it)->m_scalefactor;
+		m_scalefactor[(*it)->m_name.toStdString()] = (*it)->m_scalefactor;
 		//std::cout << (*it)->m_name.toStdString() << " - " << (*it)->m_scalefactor << std::endl;
 	}
 
-	HumanBodyModel& hbmref=Context::instance().model();
-	std::map<std::string, SId> listparam = hbmref.fem().getParameters().getListParameters();
-
-
-
-	out << START << " Apply Scaling values to parameters..." <<  lendl;
-	if (m_scalingvalues.size()>0) {
-		for (auto it = m_scalingvalues.begin() ; it != m_scalingvalues.end() ; ++it ) {
-			std::string curname=it->first;
-			std::transform(curname.begin(), curname.end(), curname.begin(), ::tolower);
-			if ((listparam.find( curname) != listparam.end()) && (m_scalingvalues[it->first]!=1)) {
-				applyscaling( hbmref, curname, listparam[curname], m_scalingvalues[it->first]);
-			}
-			else if (listparam.find( curname) == listparam.end())
-				out << WARNING << " Parameter " <<  QString::fromStdString(curname) << " is not defined in the model!" << lendl;
-		}
+	Metadata::HbmParameterCont& hbmparam = Context::instance().model().metadata().hbmParameters();
+	for (Metadata::HbmParameterCont::iterator it = hbmparam.begin(); it != hbmparam.end(); ++it) {
+		it->second.setScaleFactor(m_scalefactor[it->first]);
 	}
 
-
+	//HumanBodyModel& hbmref=Context::instance().model();
+	//std::map<std::string, SId> listparam = hbmref.fem().getParameters().getListParameters();
+	//out << START << " Apply Scaling values to parameters..." <<  lendl;
+	//if (m_scalingvalues.size()>0) {
+	//	for (auto it = m_scalingvalues.begin() ; it != m_scalingvalues.end() ; ++it ) {
+	//		std::string curname=it->first;
+	//		std::transform(curname.begin(), curname.end(), curname.begin(), ::tolower);
+	//		if ((listparam.find( curname) != listparam.end()) && (m_scalingvalues[it->first]!=1)) {
+	//			applyscaling( hbmref, curname, listparam[curname], m_scalingvalues[it->first]);
+	//		}
+	//		else if (listparam.find( curname) == listparam.end())
+	//			out << WARNING << " Parameter " <<  QString::fromStdString(curname) << " is not defined in the model!" << lendl;
+	//	}
+	//}
 	out << DONE << " Apply Scaling values to parameters..." <<  lendl;
 
     emit infoChanged();
@@ -226,20 +239,20 @@ void ScalingParameter::loadScaling( QUrl filename) {
     return;
 }
 
-void ScalingParameter::applyscaling( HumanBodyModel& hbm, std::string& name, SId& sid, double scalefactor) {
-    QTextStream out(&m_info, QIODevice::WriteOnly);
-	QString qname = QString::fromStdString( name);
-	FEModelParameters const& param = hbm.fem().getParameters();
-	for (auto it=sid.begin(); it!=sid.end(); ++it) {
-		out << INFO << "Apply Scaling factor for " << qname << ": " << QString::fromStdString(hbm.fem().infoId<FEModelParameter>(*it)) << lendl;
-		FEModelParameter* curparam = hbm.fem().get<FEModelParameter>( *it);
-		std::vector<double> curvalues = curparam->get( name);
-		for (std::vector<double>::iterator itv=curvalues.begin(); itv!=curvalues.end(); ++itv) {
-			*itv *= scalefactor;
-		}
-		curparam->setValue( name, curvalues);
-	}
-}
+//void ScalingParameter::applyscaling( HumanBodyModel& hbm, std::string& name, SId& sid, double scalefactor) {
+//    QTextStream out(&m_info, QIODevice::WriteOnly);
+//	QString qname = QString::fromStdString( name);
+//	FEModelParameters const& param = hbm.fem().getParameters();
+//	for (auto it=sid.begin(); it!=sid.end(); ++it) {
+//		out << INFO << "Apply Scaling factor for " << qname << ": " << QString::fromStdString(hbm.fem().infoId<FEModelParameter>(*it)) << lendl;
+//		FEModelParameter* curparam = hbm.fem().get<FEModelParameter>( *it);
+//		std::vector<double> curvalues = curparam->get( name);
+//		for (std::vector<double>::iterator itv=curvalues.begin(); itv!=curvalues.end(); ++itv) {
+//			*itv *= scalefactor;
+//		}
+//		curparam->setValue( name, curvalues);
+//	}
+//}
 
 
 }
