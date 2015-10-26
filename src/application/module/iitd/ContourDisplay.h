@@ -5,7 +5,7 @@
 #include <QtWidgets>
 #include "common/Context.h"
 
-#include "hbm\Metadata.h"
+#include "hbm/Metadata.h"
 #include "hbm/Plane.h"
 #include "hbm/PlanePoint.h"
 #include "hbm/Node.h"
