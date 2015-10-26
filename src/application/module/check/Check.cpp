@@ -135,6 +135,14 @@ void Check::check()
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists
         out << endl;
 
+		//hbm paremters
+		out << INFO << "HBM Parameters (" << Context::instance().model().metadata().hbmParameters().size() << "): ";
+		const Metadata::HbmParameterCont& params = Context::instance().model().metadata().hbmParameters();
+		for (Metadata::HbmParameterCont::const_iterator it = params.begin(); it != params.end(); ++it) {
+			out << QString::fromStdString(it->second.name()) << ", ";
+		}
+		out << endl;
+
         // FE model
         out << INFO << "FE model: " << endl;
         FEModel const& fem = Context::instance().model().fem(); //shortcut
@@ -153,14 +161,8 @@ void Check::check()
 			out << "Nb of  frames: " << fem.getNbFrames()
             << " |" << endl;
 		}
-		if (fem.getNbParameters() > 0) {
-			const std::map<std::string, SId> listparam = fem.getParameters().getListParameters();
-			out << INFO << "Model Parameters: ";
-			for(auto it = listparam.begin() ; it != listparam.end() ; ++it) {
-				out << QString::fromStdString(it->first) << "(" << it->second.size() << "), ";
-			}
-			out << endl;
-		}
+
+
 
 		// Envirronement
 		out << INFO << "Environment model: " <<  endl;
