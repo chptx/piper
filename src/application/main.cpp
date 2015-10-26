@@ -80,8 +80,6 @@ int main(int argc, char *argv[])
 
     argumentParser.process(app);
 
-	return 0;
-
     if (argumentParser.isSet(batchOption)) {
         // batch mode
 
@@ -95,7 +93,7 @@ int main(int argc, char *argv[])
 
         // plugin initialization
 #ifdef WIN32
-        QString pluginPath("SofaQtQuickGUI_");
+        QString pluginPath("SofaQtQuickGUI");
         pluginPath.append(SOFA_VERSION_NUM);
         pluginPath.append(SOFA_BUILD_SUFFIX);
 #else
@@ -104,16 +102,12 @@ int main(int argc, char *argv[])
 #endif
         QPluginLoader pluginLoader(pluginPath);
 
-		return app.exec();
-
         // first call to instance() initializes the plugin
         if(0 == pluginLoader.instance())
             qCritical() << "plugin " << pluginPath << " has not been found: " << pluginLoader.errorString();
 
-		return app.exec();
-
 #ifdef WIN32
-        const std::string pluginDir = "";
+        const std::string pluginDir = "/bin";
 #else
         const std::string pluginDir = "/lib";
 #endif
