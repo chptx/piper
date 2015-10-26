@@ -479,6 +479,10 @@ HbmParameter const& Metadata::hbmParameter(const std::string& parametername) con
 	return m_hbmparameters.at(parametername);
 }
 
+HbmParameter& Metadata::hbmParameter(const std::string& parametername) {
+	return m_hbmparameters.at(parametername);
+}
+
 bool Metadata::hasHbmParameter(const std::string& parametername) const {
 	return (m_hbmparameters.find(parametername) != m_hbmparameters.end());
 }

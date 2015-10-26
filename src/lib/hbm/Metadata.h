@@ -118,6 +118,8 @@ public:
 	
 	HbmParameterCont const& hbmParameters() const { return m_hbmparameters; }
 	HbmParameter const& hbmParameter(const std::string& parametername) const;
+	HbmParameterCont& hbmParameters() { return m_hbmparameters; }
+	HbmParameter& hbmParameter(const std::string& parametername);
 	bool hasHbmParameter(const std::string& parametername) const;
 	bool addHbmparameter(HbmParameter const& parameter);
 

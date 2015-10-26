@@ -24,7 +24,7 @@ class TableParameterModel : public QAbstractListModel
     Q_OBJECT
 public:
 	TableParameterModel( QObject *parent = 0): QAbstractListModel (parent) {}
-    TableParameterModel( std::set<std::string> listnames, QObject *parent = 0);
+	TableParameterModel(std::map<std::string, double>& listnames, QObject *parent = 0);
 	//implement abstract method of QAbstractTableModel
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
     int rowCount(const QModelIndex &parent) const;
@@ -43,7 +43,7 @@ public:
 	Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-	void construct( const std::set<std::string>& listnames);
+	//void construct( const std::set<std::string>& listnames);
 	void construct( std::map<std::string, double> mapvalues);
 	void clear();
 	//private:
@@ -72,15 +72,15 @@ public slots:
 signals:
     void infoChanged();
     void modelChanged();
-	void datachanged();
+	//void datachanged();
 
 private:
     QString m_info;
-
-	std::set<std::string> m_listparamnames;
+	std::map<std::string, double> m_scalefactor;
+	//std::set<std::string> m_listparamnames;
 	TableParameterModel* m_tablemodel;
 
-	void applyscaling( piper::hbm::HumanBodyModel& hbm, std::string& name, piper::hbm::SId& sid, double scalefactor);
+	//void applyscaling( piper::hbm::HumanBodyModel& hbm, std::string& name, piper::hbm::SId& sid, double scalefactor);
 
 };
 
