@@ -53,7 +53,7 @@ ModelDisplayGLWidget::ModelDisplayGLWidget() : m_humanBodyModel(0), m_fem(0), co
 {
 		m_humanBodyModel = &context.model();
 		m_fem = &(m_humanBodyModel->fem());
-		frame_state_updated = FALSE;
+        frame_state_updated = false;
 }
 
 ModelDisplayGLWidget::~ModelDisplayGLWidget()
@@ -1796,7 +1796,7 @@ void ModelDisplayGLWidget::PushSelectedCoordFrame(unsigned int frame_id,bool fra
 				if(id == frame_id )
 				{
 
-					if(frame_state == TRUE)
+                    if(frame_state == true)
 					{
 						const Frame* pFrame = coordframes.curDef(it);
    
@@ -1922,7 +1922,7 @@ void ModelDisplayGLWidget::PushSelectedCoordFrame(unsigned int frame_id,bool fra
 					
 					}
 
-					if(frame_state == FALSE)
+                    if(frame_state == false)
 					{
 						//TODO: Improve frame clearing
 						//frame_begin = pcoordframebuffer->begin() + frame_id*18;

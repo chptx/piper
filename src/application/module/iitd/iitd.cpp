@@ -66,7 +66,7 @@ namespace iit {
 		unsigned int frame_id;
 		bool frame_state;
 		std::cout <<"At line : "<< __LINE__ << "And func : " << __FUNCTION__ << "\r\n";
-		modelDisplayGLWidget->frame_state_updated = TRUE;
+        modelDisplayGLWidget->frame_state_updated = true;
 	    if (!Context::instance().model().empty()) {
 				frame_id = item;
 				frame_state = state.toBool();
