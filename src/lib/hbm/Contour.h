@@ -241,7 +241,7 @@ public:
 	};
 	
 	// by sort_all all the contours in each body region we be sorted according to their body region
-	void HBM_contours::sort_all()
+    void sort_all()
 		{
 			
 			sort (Right_Foot.begin(), Right_Foot.end(), sequencing);           
@@ -317,7 +317,7 @@ public:
 		}
 
 		// It will clear all the body region vectors which contain the contours  
-		void HBM_contours::clear()
+        void clear()
 		{
 			full_body.clear();
 			Right_Foot.clear();                 
