@@ -1,4 +1,10 @@
+#if defined(_MSC_VER) && defined(_DEBUG)
+#undef _DEBUG
 #include <Python.h>
+#define _DEBUG
+#else
+#include <Python.h>
+#endif
 
 #include <QString>
 #include <QApplication>
@@ -74,6 +80,8 @@ int main(int argc, char *argv[])
 
     argumentParser.process(app);
 
+	return 0;
+
     if (argumentParser.isSet(batchOption)) {
         // batch mode
 
@@ -96,9 +104,13 @@ int main(int argc, char *argv[])
 #endif
         QPluginLoader pluginLoader(pluginPath);
 
+		return app.exec();
+
         // first call to instance() initializes the plugin
         if(0 == pluginLoader.instance())
             qCritical() << "plugin " << pluginPath << " has not been found: " << pluginLoader.errorString();
+
+		return app.exec();
 
 #ifdef WIN32
         const std::string pluginDir = "";
