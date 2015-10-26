@@ -76,6 +76,7 @@ void Metadata::clear()
     m_entities.clear();
     m_joints.clear();
     m_contacts.clear();
+	m_hbmparameters.clear();
 }
 
 void Metadata::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile)
