@@ -395,13 +395,13 @@ namespace piper {
 									if (p->updatecontext.map_count_var[count].find(p->methodcontext.method_input[0])!= 
 										p->updatecontext.map_count_var[count].end()) {
 											set<string> listparam = p->femodel->get<FEModelParameter>(  *itvid)->getListParameterNames();
-											if (listparam.find( paramname) != listparam.end()) {
+											//if (listparam.find( paramname) != listparam.end()) {
 												stringstream ss;
 												vector<double> paramvalue=p->femodel->get<FEModelParameter>(  *itvid)->get( paramname);
 												//
 												updateValueCoord( *itstr, ss, paramvalue, pp);
 												*itstr= std::string(ss.str());
-											}
+											//}
 											//
 											++itvid;
 											++itstr;
