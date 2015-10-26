@@ -73,6 +73,7 @@ namespace piper {
 			parseIds(this->FEparameters, element->FirstChildElement("feparameter"));
 			std::vector<double> value;
 			parseValue(value, element->FirstChildElement("scalefactor"));
+			m_scalefactor = value[0];
 		}
 
 
