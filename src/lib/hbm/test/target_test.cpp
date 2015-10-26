@@ -63,6 +63,10 @@ TEST_F(target_test, LandmarkTarget) {
     checkLandmarkTarget();
 }
 
+TEST_F(target_test, JointTarget) {
+    checkJointTarget();
+}
+
 TEST_F(target_test, write) {
     // write current target to tmp
     boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
