@@ -172,6 +172,8 @@ void Check::check()
             out << QString::fromStdString(target.name()) << ", ";
         for (hbm::JointTarget const& target : targetList.joint)
             out << QString::fromStdString(target.name()) << ", ";
+        for (hbm::FrameToFrameTarget const& target : targetList.frameToFrame)
+            out << QString::fromStdString(target.name()) << ", ";
         out << endl;
     }
     else
