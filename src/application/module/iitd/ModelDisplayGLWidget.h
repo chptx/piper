@@ -2,7 +2,7 @@
 #define _MODELDISPLAYGLWIDGET_H_
 
 #include <qopenglwidget.h>
-#include <qopenglfunctions.h>
+#include <qopenglfunctions_4_3_compatibility.h>
 #include <qopenglshaderprogram.h>
 #include <QMouseEvent>
 #include <QWheelEvent>
@@ -15,12 +15,13 @@
 
 
 #define FEATURE_COORD_FRAMES
-#define FEATURE_MOUSE_PICKING
+//#define FEATURE_MOUSE_PICKING
+#define FEATURE_MOUSE_SELECTION
 
 namespace piper {
 namespace iit {
 	using namespace Eigen;
-class ModelDisplayGLWidget : public QOpenGLWidget, public QOpenGLFunctions
+class ModelDisplayGLWidget : public QOpenGLWidget, protected QOpenGLFunctions_4_3_Compatibility
 {
 public:
 
@@ -43,6 +44,7 @@ public:
 
 	void RenderCoordFrames();
 	void PushSelectedCoordFrame(unsigned int frame_id,bool frame_state);
+	void EnableEntityDisplay(bool entityDisplayState);
 #endif
 	bool frame_state_updated;
 
@@ -55,6 +57,8 @@ public:
 
 	void entityModelDisplay(std::string entity_name = "ALL");
 	
+	void UpdateEntityDisplayBuffers(unsigned int entity_id, bool entity_state);
+
 	std::vector<piper::hbm::Node*> vec_node;
 	std::vector<piper::hbm::Node*> vec_node_new;
 	std::vector<piper::hbm::Node*> vec_spline_new;
@@ -108,9 +112,22 @@ protected:
 	void render_model();
 
 	void clear_buffers();
+	void clear_entity_color_buffers();
 
 	void render_model_buffers();
 
+	void prepare_entity_buffers();
+	void prepare_entity_color_buffers(unsigned int entity_id, bool entity_selected_state);
+	void initializeEntityattributes();
+	void render_entity_buffers();
+
+	void addElement(piper::hbm::Element1D const& elem);
+	void addElement(piper::hbm::Element2D const& elem);
+	void addElement(piper::hbm::Element3D const& elem);
+
+	void addColorForElement(piper::hbm::Element1D const& elem);
+	void addColorForElement(piper::hbm::Element2D const& elem);
+	void addColorForElement(piper::hbm::Element3D const& elem);
 
 private:
 	
@@ -127,6 +144,14 @@ private:
 	GLuint m_barycentric;
 	GLuint m_matProjUniform, m_matMvUniform;
 
+	GLuint m_ispicking;
+	GLuint m_IsEntityDisplayEnabled;
+	GLuint m_PickingMatrixID;
+	GLuint m_EntitycolAttr;
+	GLuint m_PickingquadTri;
+	GLuint m_EntityposAttr;
+	GLuint m_Pickingbarycentric;
+	std::map< int,std::string> PickingIDCont;
 	QMatrix4x4 mat_modelview, mat_proj;
 	QMatrix4x4 mat_zRot;
 	
@@ -139,19 +164,26 @@ private:
 	int xlast, ylast;
 	static const int R = 0, G = 255, B = 0;
 	float colorR, colorG, colorB;
+	float pickingcolorR, pickingcolorG, pickingcolorB;
+	bool IsPickingEnabled;
+	bool IsEntityDisplayEnabled;
 
 	// vertex buffers
 	std::vector<float> vlines, vtriangles, vquadtriangles;
 	std::vector<float> bctriangles, bcquadtriangles;
 
+	// vertex buffers for entty based selection
+	std::vector<float> entity_vlines, entity_vtriangles, entity_vquadtriangles;
+	std::vector<float> entity_bctriangles, entity_bcquadtriangles;
 #ifdef FEATURE_COORD_FRAMES
 	std::vector<float> vaxis;
 	std::vector<float> caxis;
 #endif
+	 GLuint pickingColorID ;
 
 	// color buffers
 	std::vector<float> clines, ctriangles, cquadtriangles;
-
+	std::vector<float> entity_clines, entity_ctriangles, entity_cquadtriangles;
 };
 
 }

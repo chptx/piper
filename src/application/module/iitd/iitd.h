@@ -37,8 +37,8 @@ public:
 	Q_INVOKABLE void updateLine(int thick , int length);
 
 	Q_INVOKABLE void entityModelDisplay();
-	Q_INVOKABLE void selectiveEntityDisplay(int item);
-
+	Q_INVOKABLE void selectiveEntityDisplay(int const & item, QVariant const & state);
+	Q_INVOKABLE void setEntityDisplayActivated(QVariant const & state);
 	Q_INVOKABLE void setFrameActivated(int const & item,QVariant const & state);
 
 	Q_INVOKABLE void contourDisplay(int body_region);

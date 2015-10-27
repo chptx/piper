@@ -39,12 +39,14 @@ ScrollView {
 
                         RadioButton {id: entitiesBtn; text: "Entities"; exclusiveGroup: radioGroup ;
                             onClicked:{
-                                myIitd.entityModelDisplay()
+                                //myIitd.entityModelDisplay()
+				myIitd.setEntityDisplayActivated(true)
                             }
                         }
                         RadioButton {id: fullModelBtn; text: "FullModel"; exclusiveGroup: radioGroup; checked: true ;
                             onClicked:{
-                                myIitd.setEntitiesActivated(sofaScene,false)
+                                //myIitd.setEntitiesActivated(sofaScene,false)
+				myIitd.setEntityDisplayActivated(false)
                                 myIitd.setFullModelActivated(sofaScene,true)
                                 listView.enabled = false
                                 entitiesButtonsColumn.enabled = false
@@ -111,10 +113,14 @@ ScrollView {
                     selectionMode:SelectionMode.MultiSelection
                     model: myWebDisplay.getModel()
 
-                    function processClickedItem(index) {
-                        myIitd.selectiveEntityDisplay(listparamnames.model[index])
-                    }
-
+					function processClickedItem(index) {
+						if(listparamnames.selection.contains(index)) {
+							myIitd.selectiveEntityDisplay(index,true)
+						}
+						else {
+							myIitd.selectiveEntityDisplay(index,false)
+						}
+					}
 
 					TableViewColumn {
 						id: valueColumn

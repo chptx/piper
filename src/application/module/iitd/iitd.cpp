@@ -18,7 +18,7 @@ namespace iit {
 		m_fem = &(m_humanBodyModel->fem());
 
 		 modelDisplayGLWidget = new ModelDisplayGLWidget;
-		 modelDisplayGLWidget->setWindowFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
+		 modelDisplayGLWidget->setWindowFlags(Qt::WindowStaysOnTopHint);
 		 modelDisplayGLWidget->move(130,280);
 		 //modelDisplayGLWidget->adjustSize();
 		 modelDisplayGLWidget->resize(1000, 565);
@@ -76,6 +76,18 @@ namespace iit {
 	        }
 	}
 
+	void iitd::selectiveEntityDisplay(int const & item, QVariant const & state){
+		unsigned int entity_id;
+		bool entity_state;
+		if (!Context::instance().model().empty()) {
+			entity_id = item;
+			entity_state = state.toBool();
+			std::cout << entity_id << entity_state << "\n";
+			modelDisplayGLWidget->UpdateEntityDisplayBuffers(entity_id, entity_state);
+		}
+		modelDisplayGLWidget->update();
+	}
+
 	void iitd::displayContour(){
 		modelDisplayGLWidget->readContourFile();
 		//modelDisplayGLWidget->read_contour_file();
@@ -115,16 +127,20 @@ namespace iit {
 		modelDisplayGLWidget->update();
 	}
 
+void iitd::setEntityDisplayActivated(QVariant const & state){
+
+	bool entity_display_state;
+    if (!Context::instance().model().empty()) {
+			entity_display_state = state.toBool();
+			modelDisplayGLWidget->EnableEntityDisplay(entity_display_state);
+			
+			//Forcibly call paintGL, this will render the HBM in entity display MODE
+			modelDisplayGLWidget->update();
+        }
+}
 	void iitd::entityModelDisplay(){
 		modelDisplayGLWidget->entityModelDisplay();
 		modelDisplayGLWidget->update();
-	}
-
-	void iitd::selectiveEntityDisplay(int item){
-		//std::string entity_name = item;
-		std::cout << item << "\n";
-		//modelDisplayGLWidget->entityModelDisplay(entity_name);
-		//modelDisplayGLWidget->update();
 	}
 
 	void iitd::updateLine(int thick, int length){
