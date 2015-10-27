@@ -9,7 +9,7 @@ class QVTKInteractorAdapter;
 
 class QVTKFrameBufferObjectItem : public QQuickFramebufferObject
 {
-   Q_OBJECT
+    Q_OBJECT
 
 public:
     QVTKFrameBufferObjectItem();
@@ -18,9 +18,9 @@ public:
     vtkGenericOpenGLRenderWindow* GetRenderWindow() const;
 
 protected:
-   // Called once before the FBO is created for the first time. This method is
-   // called from render thread while the GUI thread is blocked.
-   virtual void init();
+    // Called once before the FBO is created for the first time. This method is
+    // called from render thread while the GUI thread is blocked.
+    virtual void init();
 
     virtual void mouseMoveEvent(QMouseEvent * event);
     virtual void mousePressEvent(QMouseEvent * event);
@@ -31,10 +31,10 @@ protected:
     virtual void focusInEvent(QFocusEvent * event);
     virtual void focusOutEvent(QFocusEvent * event);
 
-   vtkGenericOpenGLRenderWindow *m_win;
-   QVTKInteractorAdapter* m_irenAdapter;
+    vtkGenericOpenGLRenderWindow *m_win;
+    QVTKInteractorAdapter* m_irenAdapter;
 
-   friend class QVTKFramebufferObjectRenderer;
+    friend class QVTKFramebufferObjectRenderer;
 };
 
 #endif
