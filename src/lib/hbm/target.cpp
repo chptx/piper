@@ -98,6 +98,31 @@ void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
     element->InsertEndChild(xmlValue);
 }
 
+void ScalingParameterTarget::parseXml(tinyxml2::XMLElement* element)
+{
+	AbstractTarget::parseXml(element);
+
+
+	hbmparameter = element->FirstChildElement("hbmparameter")->GetText();
+
+	std::stringstream ss(element->FirstChildElement("value")->GetText());
+	ss >> m_value;
+}
+
+void ScalingParameterTarget::serializeXml(tinyxml2::XMLElement* element) const
+{
+	AbstractTarget::serializeXml(element);
+
+	tinyxml2::XMLElement* xmlScalingParameter = element->GetDocument()->NewElement("hbmparameter");
+	xmlScalingParameter->SetText(hbmparameter.c_str());
+	element->InsertEndChild(xmlScalingParameter);
+
+	tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
+	std::stringstream ss;
+	ss << m_value;
+	xmlValue->SetText(ss.str().c_str());
+	element->InsertEndChild(xmlValue);
+}
 /*
  * TargetList
  */
@@ -124,7 +149,11 @@ AbstractTarget& TargetList::addTarget(std::string type)
         landmark.push_back(LandmarkTarget());
         return landmark.back();
     }
-    else
+	else if (0 == type.compare(ScalingParameterTarget::type())) {
+		scalingparameter.push_back(ScalingParameterTarget());
+		return scalingparameter.back();
+	}
+	else
         throw std::runtime_error("TargetList::addTarget: unknown target type: "+type);
 }
 

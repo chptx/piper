@@ -35,15 +35,30 @@ protected:
         EXPECT_TRUE(target.value().isApprox(p));
     }
 
-    TargetList targetList;
+	void checkScalingParameterTarget()
+	{
+		EXPECT_EQ(1, targetList.scalingparameter.size());
+		ScalingParameterTarget const& target = targetList.scalingparameter.front();
+		EXPECT_EQ("YoungModulusMaterialtarget", target.name());
+		EXPECT_EQ("YoungModulusMaterial", target.hbmparameter);
+		double checkvalue = 0.52;
+		EXPECT_EQ(checkvalue, target.value());
+	}
+	
+	TargetList targetList;
 };
 
 TEST_F(target_test, AnthropometricLengthTarget) {
     checkAnthropometricLengthTarget();
 }
 
+TEST_F(target_test, ScalingParameterTarget) {
+	checkScalingParameterTarget();
+}
+
+
 TEST_F(target_test, LandmarkTarget) {
-    checkLandmarkTarget();
+	checkLandmarkTarget();
 }
 
 TEST_F(target_test, write) {
@@ -57,4 +72,5 @@ TEST_F(target_test, write) {
     targetList.read(tmp.string());
     checkAnthropometricLengthTarget();
     checkLandmarkTarget();
+	checkScalingParameterTarget();
 }

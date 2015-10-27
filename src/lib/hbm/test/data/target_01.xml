@@ -12,4 +12,9 @@
         <value>50 0. 150</value>
         <landmark>Tip_of_the_nose</landmark>
     </target>
+    <target type="ScalingParameter">
+        <name>YoungModulusMaterialtarget</name>
+        <value>0.52</value>
+        <hbmparameter>YoungModulusMaterial</hbmparameter>
+    </target>
 </targetList>
