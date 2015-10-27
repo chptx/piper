@@ -82,6 +82,8 @@ namespace iit {
 		modelDisplayGLWidget->update();
 	}
 
+//SECTION VIEW ==============================================================================================
+
 	void iitd::setClipAxis(int axis){
 		clipAxis = axis;
 		Context::log() << INFO << clipAxis << lendl;
@@ -97,6 +99,28 @@ namespace iit {
 		modelDisplayGLWidget->update();
 		Context::log() << INFO << "Clipping via " << clipAxis << lendl;
 	}
+
+//SECTION VIEW ==============================================================================================
+
+//SLICE VIEW ================================================================================================
+
+	void iitd::setSliceAxis(int axis){
+		sliceAxis = axis;
+		Context::log() << INFO << sliceAxis << lendl;
+	}
+
+	void iitd::setSliceDistance(int distance){
+		sliceDistance = distance;
+		Context::log() << INFO << sliceDistance << lendl;
+	}
+
+	void iitd::slicePlane(){
+		modelDisplayGLWidget->sliceView(sliceAxis, sliceDistance);
+		modelDisplayGLWidget->update();
+		Context::log() << INFO << "Slicing via " << sliceAxis << lendl;
+	}
+
+//SLICE VIEW ================================================================================================
 
 	void iitd::updateContours(){
 		modelDisplayGLWidget->updateContours();

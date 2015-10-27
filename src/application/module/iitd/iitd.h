@@ -29,10 +29,15 @@ public:
 	
 
 	int clipAxis, clipSide;
+	int sliceAxis; double sliceDistance;
 	Q_INVOKABLE void displayContour();
 	Q_INVOKABLE void setClipAxis(int axis);
 	Q_INVOKABLE void setClipSide(int side);
 	Q_INVOKABLE void clipPlane();
+
+	Q_INVOKABLE void setSliceAxis(int axis);
+	Q_INVOKABLE void setSliceDistance(int distance);
+	Q_INVOKABLE void slicePlane();
 
 	Q_INVOKABLE void updateLine(int thick , int length);
 	Q_INVOKABLE void updateContourLine(int thick);

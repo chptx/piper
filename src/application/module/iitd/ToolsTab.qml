@@ -110,7 +110,7 @@ ScrollView {
 		}
 		
         GroupBox{
-            title:"Clipping"
+            title:"Section View"
             ColumnLayout{
                 RowLayout {
                     ExclusiveGroup { id: radioAxes }
@@ -146,10 +146,57 @@ ScrollView {
                 RowLayout{
                     Button {
                         id: clipPlane
-                        text: "Clip"
-                        tooltip: "Clip"
+                        text: "Disect"
+                        tooltip: "Disect"
                         onClicked: {
                             myIitd.clipPlane();
+                        }
+                    }
+                }
+            }
+        }
+        GroupBox{
+            title:"Slice View"
+            ColumnLayout{
+                RowLayout {
+                    ExclusiveGroup { id: radioAxes2 }
+                    RadioButton {id: sliceXY; text: "XY"; exclusiveGroup: radioAxes2 ; checked: true ;property int a: 1;
+                        onClicked:{
+                            myIitd.setSliceAxis(a);
+                        }
+                    }
+                    RadioButton {id: sliceYZ; text: "YZ"; exclusiveGroup: radioAxes2;property int a: 2;
+                        onClicked:{
+                            myIitd.setSliceAxis(a);
+                        }
+                    }
+                    RadioButton {id: sliceZX; text: "ZX"; exclusiveGroup: radioAxes2;property int a: 3;
+                        onClicked:{
+                            myIitd.setSliceAxis(a);
+                        }
+                    }
+                }
+                RowLayout{
+                    Label{ text:"Slice Tickness"}
+                    SpinBox { id: sliceDistance;
+                        decimals: 2
+                        minimumValue: 0
+                        maximumValue: 999
+                        stepSize: 1
+                        value: 3.00
+                        onValueChanged: {
+                            myIitd.setSliceDistance(sliceDistance.value);
+                        }
+                    }
+                }
+
+                RowLayout{
+                    Button {
+                        id: slicePlane
+                        text: "Slice"
+                        tooltip: "Slice"
+                        onClicked: {
+                            myIitd.slicePlane();
                         }
                     }
                 }

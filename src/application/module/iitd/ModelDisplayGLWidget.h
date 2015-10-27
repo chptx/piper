@@ -101,6 +101,18 @@ public:
 
 //SECTION VIEW =========================================================================================
 
+//SLICE VIEW =========================================================================================
+
+void prepare_buffers_elements1D(Vector3d normal, double distance, double origin[3]);
+void prepare_buffers_elements2D(Vector3d normal, double distance, double origin[3]);
+void prepare_buffers_elements3D(Vector3d normal, double distance, double origin[3]);
+void prepare_buffers(Vector3d normal, double distance, double origin[3]);
+
+double plane_parallel(Vector3d normal, double distance, double origin[3], double point[3], bool side);
+void sliceView(int axis, int distance);
+
+//SLICE VIEW =========================================================================================
+
 protected:
 
 	void initializeGL();
