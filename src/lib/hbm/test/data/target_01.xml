@@ -19,4 +19,11 @@
         <dofValue dof="ry">0.78</dofValue>
         <dofValue dof="rz">0</dofValue>
     </target>
+    <target type="FrameToFrame">
+        <name>Head_position</name>
+        <frame1>W_origin</frame1>
+        <frame2>B_skull</frame2>
+        <dofValue dof="x">0.15</dofValue>
+        <dofValue dof="rx">0.2</dofValue>
+    </target>
 </targetList>

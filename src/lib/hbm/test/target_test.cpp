@@ -52,6 +52,24 @@ protected:
         EXPECT_DOUBLE_EQ(0., target.value().at(5));
     }
 
+    void checkFrameToFrameTarget()
+    {
+        EXPECT_EQ(1, targetList.frameToFrame.size());
+        FrameToFrameTarget const& target = targetList.frameToFrame.front();
+        EXPECT_EQ("Head_position", target.name());
+        EXPECT_EQ("W_origin", target.frame1);
+        EXPECT_EQ("B_skull", target.frame2);
+
+        ASSERT_TRUE(target.value().find(0)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0.15, target.value().at(0));
+        EXPECT_TRUE(target.value().find(1)==target.value().end());
+        EXPECT_TRUE(target.value().find(2)==target.value().end());
+        ASSERT_TRUE(target.value().find(3)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0.2, target.value().at(3));
+        EXPECT_TRUE(target.value().find(4)==target.value().end());
+        EXPECT_TRUE(target.value().find(5)==target.value().end());
+    }
+
     TargetList targetList;
 };
 
@@ -67,6 +85,10 @@ TEST_F(target_test, JointTarget) {
     checkJointTarget();
 }
 
+TEST_F(target_test, FrameToFrameTarget) {
+    checkFrameToFrameTarget();
+}
+
 TEST_F(target_test, write) {
     // write current target to tmp
     boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
@@ -79,4 +101,5 @@ TEST_F(target_test, write) {
     checkAnthropometricLengthTarget();
     checkLandmarkTarget();
     checkJointTarget();
+    checkFrameToFrameTarget();
 }

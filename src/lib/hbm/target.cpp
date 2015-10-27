@@ -102,22 +102,21 @@ void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
 }
 
 /*
- * Joint
+ * AbstractRigidTransformationTarget
  */
 
-void JointTarget::setValue(const ValueType &value)
+void AbstractRigidTransformationTarget::setValue(const ValueType &value)
 {
+    // check for index
     for (auto const& v : value)
         if (v.first>5)
             throw std::runtime_error("Invalid JointTarget value, index out of bound [0,5]");
     m_value = value;
 }
 
-void JointTarget::parseXml(tinyxml2::XMLElement* element)
+void AbstractRigidTransformationTarget::parseXml(tinyxml2::XMLElement* element)
 {
     AbstractTarget::parseXml(element);
-
-    joint = element->FirstChildElement("joint")->GetText();
 
     ValueType value;
     tinyxml2::XMLElement* elDofValue = element->FirstChildElement("dofValue");
@@ -129,13 +128,9 @@ void JointTarget::parseXml(tinyxml2::XMLElement* element)
     setValue(value);
 }
 
-void JointTarget::serializeXml(tinyxml2::XMLElement* element) const
+void AbstractRigidTransformationTarget::serializeXml(tinyxml2::XMLElement* element) const
 {
     AbstractTarget::serializeXml(element);
-
-    tinyxml2::XMLElement* xmlJoint = element->GetDocument()->NewElement("joint");
-    xmlJoint->SetText(joint.c_str());
-    element->InsertEndChild(xmlJoint);
 
     for (auto const& v : value()) {
         tinyxml2::XMLElement* xmlDofValue = element->GetDocument()->NewElement("dofValue");
@@ -145,6 +140,51 @@ void JointTarget::serializeXml(tinyxml2::XMLElement* element) const
         element->InsertEndChild(xmlDofValue);
     }
 }
+
+/*
+ * Joint
+ */
+
+void JointTarget::parseXml(tinyxml2::XMLElement* element)
+{
+    AbstractRigidTransformationTarget::parseXml(element);
+
+    joint = element->FirstChildElement("joint")->GetText();
+}
+
+void JointTarget::serializeXml(tinyxml2::XMLElement* element) const
+{
+    AbstractRigidTransformationTarget::serializeXml(element);
+
+    tinyxml2::XMLElement* xmlJoint = element->GetDocument()->NewElement("joint");
+    xmlJoint->SetText(joint.c_str());
+    element->InsertEndChild(xmlJoint);
+}
+
+/*
+ * FrameToFrame
+ */
+
+void FrameToFrameTarget::parseXml(tinyxml2::XMLElement* element)
+{
+    AbstractRigidTransformationTarget::parseXml(element);
+
+    frame1 = element->FirstChildElement("frame1")->GetText();
+    frame2 = element->FirstChildElement("frame2")->GetText();
+}
+
+void FrameToFrameTarget::serializeXml(tinyxml2::XMLElement* element) const
+{
+    AbstractRigidTransformationTarget::serializeXml(element);
+
+    tinyxml2::XMLElement* xmlFrame1 = element->GetDocument()->NewElement("frame1");
+    xmlFrame1->SetText(frame1.c_str());
+    element->InsertEndChild(xmlFrame1);
+    tinyxml2::XMLElement* xmlFrame2 = element->GetDocument()->NewElement("frame2");
+    xmlFrame2->SetText(frame2.c_str());
+    element->InsertEndChild(xmlFrame2);
+}
+
 
 /*
  * TargetList
@@ -162,6 +202,7 @@ void TargetList::clear()
     anthropometricLength.clear();
     landmark.clear();
     joint.clear();
+    frameToFrame.clear();
 }
 
 AbstractTarget& TargetList::addTarget(std::string type)
@@ -177,6 +218,10 @@ AbstractTarget& TargetList::addTarget(std::string type)
     else if (0==type.compare(JointTarget::type())) {
         joint.push_back(JointTarget());
         return joint.back();
+    }
+    else if (0==type.compare(FrameToFrameTarget::type())) {
+        frameToFrame.push_back(FrameToFrameTarget());
+        return frameToFrame.back();
     }
     else
         throw std::runtime_error("TargetList::addTarget: unknown target type: "+type);
@@ -231,7 +276,9 @@ void TargetList::write(std::string const& filename) const
     // joint
     for (JointTarget const& target : joint)
         targetSerializeXml(target, xmlTargetList);
-
+    // frameToFrame
+    for (FrameToFrameTarget const& target : frameToFrame)
+        targetSerializeXml(target, xmlTargetList);
 
     // write tinyxml document
     xmlDocument.SaveFile(filename.c_str());

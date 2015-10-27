@@ -95,17 +95,17 @@ protected:
     Coord m_value;
 };
 
-/** A class to represent the position of a joint.
+/** A generic class to represent a transformation target.
  */
-class HBM_EXPORT JointTarget : public AbstractTarget {
+class HBM_EXPORT AbstractRigidTransformationTarget : public AbstractTarget {
 public:
 
+    /** the key of the map is the coordinate index, it must be in [0,5]
+     * {0:"x"},{1:"y"},{2:"z"},{3:"rx"},{4:"ry"},{5:"rz"}
+     * the value is the target value, angles in radian
+     * \todo: translation should be in m (SI unit)
+     */
     typedef std::map<unsigned int, double> ValueType;
-
-    std::string joint;
-
-    /// @return a string representation of the target type
-    static std::string type() {return "Joint";}
 
     ValueType const& value() const {return m_value;}
     void setValue(ValueType const& value);
@@ -117,6 +117,37 @@ protected:
     /// target values for each degrees of freedom of the joint.
     ValueType m_value;
 };
+
+/** A class to represent the position of a joint.
+ */
+class HBM_EXPORT JointTarget : public AbstractRigidTransformationTarget {
+public:
+    std::string joint;
+
+    /// @return a string representation of the target type
+    static std::string type() {return "Joint";}
+
+    void parseXml(tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+};
+
+/** A class to represent the transformation between two frames.
+ */
+class HBM_EXPORT FrameToFrameTarget : public AbstractRigidTransformationTarget {
+public:
+
+    std::string frame1, frame2;
+
+    /// @return a string representation of the target type
+    static std::string type() {return "FrameToFrame";}
+
+    void parseXml(tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+};
+
+
 
 
 /** A list of targets.
@@ -140,7 +171,8 @@ public:
     std::list<LandmarkTarget> landmark;
     /// the list of joint targets
     std::list<JointTarget> joint;
-
+    /// the list of frame transformation targets
+    std::list<FrameToFrameTarget> frameToFrame;
 
     void read(std::string const& filename);
     void write(std::string const& filename) const;

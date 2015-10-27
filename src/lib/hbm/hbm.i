@@ -201,14 +201,21 @@ public:
 
 };
 
-class JointTarget : public AbstractTarget {
+class AbstractRigidTransformationTarget : public AbstractTarget {
 public:
     typedef std::map<unsigned int, double> ValueType;
-
-    std::string joint;
     ValueType const& value() const;
     void setValue(ValueType const& value);
+};
 
+class JointTarget : public AbstractRigidTransformationTarget {
+public:
+    std::string joint;
+};
+
+class FrameToFrameTarget : public AbstractRigidTransformationTarget {
+public:
+    std::string frame1, frame2;
 };
 
 class TargetList {
