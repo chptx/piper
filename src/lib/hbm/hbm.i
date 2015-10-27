@@ -33,8 +33,12 @@ namespace std {
 %template(InteractionControlPointCont) std::map<unsigned int, piper::hbm::InteractionControlPoint>;
 %template(InteractionControlPointCont) std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint>;
 %template(LandmarkCont) std::map<std::string,  piper::hbm::Landmark>;
+
+// target
+%template(RigidTransformationTargetValueCont) std::map<unsigned int, double>;
 %template(JointTargetCont) std::list<piper::hbm::JointTarget>;
-%template(JointTargetValueCont) std::map<unsigned int, double>;
+%template(FrameToFrameTargetCont) std::list<piper::hbm::FrameToFrameTarget>;
+
 }
 
 namespace piper {
@@ -220,8 +224,8 @@ public:
 
 class TargetList {
 public:
-    std::list<piper::hbm::JointTarget> joint;
-
+    std::list<JointTarget> joint;
+    std::list<FrameToFrameTarget> frameToFrame;
 };
 
 }
