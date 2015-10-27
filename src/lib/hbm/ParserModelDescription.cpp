@@ -412,7 +412,7 @@ namespace piper {
 				}
 				HbmParameter newParam(name);
 				newParam.setSource(source);
-				newParam.FEparameters = sid;
+				std::copy(sid.begin(), sid.end(), std::back_inserter(newParam.FEparameters));
 				metadata.addHbmparameter(newParam);
 
 

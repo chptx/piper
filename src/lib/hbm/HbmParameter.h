@@ -43,7 +43,7 @@ namespace piper {
 			void setScaleFactor(const double& source);
 			double const& scaleFactor() const;
 
-			SId FEparameters;
+			VId FEparameters;
 
 		private:
 			void parseXml(tinyxml2::XMLElement* element);
