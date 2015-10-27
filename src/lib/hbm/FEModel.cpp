@@ -1170,8 +1170,8 @@ namespace piper {
 				double factor = it->second.scaleFactor();
 				if (factor != 1.0) {
 					std::string cursource = it->second.source();
-					SId curFEparam = it->second.FEparameters;
-					for (SId::const_iterator itt = curFEparam.begin(); itt != curFEparam.end(); ++itt) {
+					VId curFEparam = it->second.FEparameters;
+					for (VId::const_iterator itt = curFEparam.begin(); itt != curFEparam.end(); ++itt) {
 						std::vector<double> values = m_parameters.getEntity(*itt)->get(cursource);
 						for (std::vector<double>::iterator itv = values.begin(); itv != values.end(); ++itv) {
 							*itv *= factor;
@@ -1187,8 +1187,8 @@ namespace piper {
 				double factor = it->second.scaleFactor();
 				if (factor != 1.0) {
 					std::string cursource = it->second.source();
-					SId curFEparam = it->second.FEparameters;
-					for (SId::const_iterator itt = curFEparam.begin(); itt != curFEparam.end(); ++itt) {
+					VId curFEparam = it->second.FEparameters;
+					for (VId::const_iterator itt = curFEparam.begin(); itt != curFEparam.end(); ++itt) {
 						std::vector<double> values = m_parameters.getEntity(*itt)->get(cursource);
 						for (std::vector<double>::iterator itv = values.begin(); itv != values.end(); ++itv) {
 							*itv /= factor;
