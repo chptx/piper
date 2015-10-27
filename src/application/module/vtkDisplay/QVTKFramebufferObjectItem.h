@@ -7,6 +7,9 @@ class vtkGenericOpenGLRenderWindow;
 class QVTKFramebufferObjectRenderer;
 class QVTKInteractorAdapter;
 
+/**
+ * \todo mouseWheelEvent also needs a convertion from openGL to native event position
+ */
 class QVTKFrameBufferObjectItem : public QQuickFramebufferObject
 {
     Q_OBJECT
@@ -21,6 +24,9 @@ protected:
     // Called once before the FBO is created for the first time. This method is
     // called from render thread while the GUI thread is blocked.
     virtual void init();
+
+    // Convert the position of the event from openGL coordinate to native coordinate
+    QMouseEvent openGLToNative(QMouseEvent const& event);
 
     virtual void mouseMoveEvent(QMouseEvent * event);
     virtual void mousePressEvent(QMouseEvent * event);
