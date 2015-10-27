@@ -20,8 +20,8 @@ protected:
         EXPECT_EQ(1, targetList.anthropometricLength.size());
         AnthropometricLengthTarget const& target = targetList.anthropometricLength.front();
         EXPECT_EQ("Left_femur_length", target.name());
-        EXPECT_EQ("Left_femur_head", target.landmarkA);
-        EXPECT_EQ("Left_femur_medial_epicondyle", target.landmarkB);
+        EXPECT_EQ("Left_femur_head", target.landmarkSource);
+        EXPECT_EQ("Left_femur_medial_epicondyle", target.landmarkTarget);
         EXPECT_EQ(300., target.value());
     }
 
@@ -57,8 +57,8 @@ protected:
         EXPECT_EQ(1, targetList.frameToFrame.size());
         FrameToFrameTarget const& target = targetList.frameToFrame.front();
         EXPECT_EQ("Head_position", target.name());
-        EXPECT_EQ("W_origin", target.frame1);
-        EXPECT_EQ("B_skull", target.frame2);
+        EXPECT_EQ("W_origin", target.frameSource);
+        EXPECT_EQ("B_skull", target.frameTarget);
 
         ASSERT_TRUE(target.value().find(0)!=target.value().end());
         EXPECT_DOUBLE_EQ(0.15, target.value().at(0));

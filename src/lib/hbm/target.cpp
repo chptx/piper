@@ -43,8 +43,8 @@ void AnthropometricLengthTarget::parseXml(tinyxml2::XMLElement* element)
     AbstractTarget::parseXml(element);
 
 
-    landmarkA = element->FirstChildElement("landmarkA")->GetText();
-    landmarkB = element->FirstChildElement("landmarkB")->GetText();
+    landmarkSource = element->FirstChildElement("landmarkSource")->GetText();
+    landmarkTarget = element->FirstChildElement("landmarkTarget")->GetText();
 
     double value;
     std::stringstream ss(element->FirstChildElement("value")->GetText());
@@ -56,13 +56,13 @@ void AnthropometricLengthTarget::serializeXml(tinyxml2::XMLElement* element) con
 {
     AbstractTarget::serializeXml(element);
 
-    tinyxml2::XMLElement* xmlLandmarkA = element->GetDocument()->NewElement("landmarkA");
-    xmlLandmarkA->SetText(landmarkA.c_str());
-    element->InsertEndChild(xmlLandmarkA);
+    tinyxml2::XMLElement* xmlLandmarkSource = element->GetDocument()->NewElement("landmarkSource");
+    xmlLandmarkSource->SetText(landmarkSource.c_str());
+    element->InsertEndChild(xmlLandmarkSource);
 
-    tinyxml2::XMLElement* xmlLandmarkB = element->GetDocument()->NewElement("landmarkB");
-    xmlLandmarkB->SetText(landmarkB.c_str());
-    element->InsertEndChild(xmlLandmarkB);
+    tinyxml2::XMLElement* xmlLandmarkTarget = element->GetDocument()->NewElement("landmarkTarget");
+    xmlLandmarkTarget->SetText(landmarkTarget.c_str());
+    element->InsertEndChild(xmlLandmarkTarget);
 
     tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
     std::stringstream ss;
@@ -119,11 +119,11 @@ void AbstractRigidTransformationTarget::parseXml(tinyxml2::XMLElement* element)
     AbstractTarget::parseXml(element);
 
     ValueType value;
-    tinyxml2::XMLElement* elDofValue = element->FirstChildElement("dofValue");
-    while (elDofValue != nullptr) {
-        std::stringstream ss(elDofValue->GetText());
-        ss >> value[frameDofToIndex.at(elDofValue->Attribute("dof"))];
-        elDofValue = elDofValue->NextSiblingElement("dofValue");
+    tinyxml2::XMLElement* elValue = element->FirstChildElement("value");
+    while (elValue != nullptr) {
+        std::stringstream ss(elValue->GetText());
+        ss >> value[frameDofToIndex.at(elValue->Attribute("dof"))];
+        elValue = elValue->NextSiblingElement("value");
     }
     setValue(value);
 }
@@ -133,11 +133,11 @@ void AbstractRigidTransformationTarget::serializeXml(tinyxml2::XMLElement* eleme
     AbstractTarget::serializeXml(element);
 
     for (auto const& v : value()) {
-        tinyxml2::XMLElement* xmlDofValue = element->GetDocument()->NewElement("dofValue");
-        xmlDofValue->SetAttribute("dof", indexToframeDof.at(v.first).c_str());
+        tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
+        xmlValue->SetAttribute("dof", indexToframeDof.at(v.first).c_str());
         std::stringstream ss; ss << v.second;
-        xmlDofValue->SetText(ss.str().c_str());
-        element->InsertEndChild(xmlDofValue);
+        xmlValue->SetText(ss.str().c_str());
+        element->InsertEndChild(xmlValue);
     }
 }
 
@@ -169,20 +169,20 @@ void FrameToFrameTarget::parseXml(tinyxml2::XMLElement* element)
 {
     AbstractRigidTransformationTarget::parseXml(element);
 
-    frame1 = element->FirstChildElement("frame1")->GetText();
-    frame2 = element->FirstChildElement("frame2")->GetText();
+    frameSource = element->FirstChildElement("frameSource")->GetText();
+    frameTarget = element->FirstChildElement("frameTarget")->GetText();
 }
 
 void FrameToFrameTarget::serializeXml(tinyxml2::XMLElement* element) const
 {
     AbstractRigidTransformationTarget::serializeXml(element);
 
-    tinyxml2::XMLElement* xmlFrame1 = element->GetDocument()->NewElement("frame1");
-    xmlFrame1->SetText(frame1.c_str());
-    element->InsertEndChild(xmlFrame1);
-    tinyxml2::XMLElement* xmlFrame2 = element->GetDocument()->NewElement("frame2");
-    xmlFrame2->SetText(frame2.c_str());
-    element->InsertEndChild(xmlFrame2);
+    tinyxml2::XMLElement* xmlFrameSource = element->GetDocument()->NewElement("frameSource");
+    xmlFrameSource->SetText(frameSource.c_str());
+    element->InsertEndChild(xmlFrameSource);
+    tinyxml2::XMLElement* xmlFrameTarget = element->GetDocument()->NewElement("frameTarget");
+    xmlFrameTarget->SetText(frameTarget.c_str());
+    element->InsertEndChild(xmlFrameTarget);
 }
 
 

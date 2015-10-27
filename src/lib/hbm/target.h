@@ -58,7 +58,7 @@ protected:
  */
 class HBM_EXPORT AnthropometricLengthTarget : public AbstractTarget {
 public:
-    std::string landmarkA, landmarkB;
+    std::string landmarkSource, landmarkTarget;
 
     /// @return a string representation of the target type
     static std::string type() {return "AnthropometricLength";}
@@ -137,7 +137,7 @@ public:
 class HBM_EXPORT FrameToFrameTarget : public AbstractRigidTransformationTarget {
 public:
 
-    std::string frame1, frame2;
+    std::string frameSource, frameTarget;
 
     /// @return a string representation of the target type
     static std::string type() {return "FrameToFrame";}

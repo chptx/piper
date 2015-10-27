@@ -313,6 +313,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
         global scene
         global jointControllers
 
+        piper.common.Context.instance().target().clear()
         nbSavedTargets = 0
 
         if targetUserDefined:
@@ -336,13 +337,11 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
                 print "frameToFrame", frameToFrameName
                 target = piper.hbm.FrameToFrameTarget()
                 target.setName(frameToFrameName)
-                target.frame1 = controller.frame1Name
-                target.frame2 = controller.frame2Name
+                target.frameSource = controller.frame1Name
+                target.frameTarget = controller.frame2Name
                 dofValue = dict()
                 maskIndex=0
-                print controller.mask, controller.progressiveTarget.target
                 for dofIndex,dof in enumerate(controller.mask):
-                    print dofIndex,maskIndex,dof
                     if dof:
                         dofValue[dofIndex]=controller.progressiveTarget.target[maskIndex][0]
                         maskIndex+=1

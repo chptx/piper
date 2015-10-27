@@ -219,11 +219,12 @@ public:
 
 class FrameToFrameTarget : public AbstractRigidTransformationTarget {
 public:
-    std::string frame1, frame2;
+    std::string frameSource, frameTarget;
 };
 
 class TargetList {
 public:
+    void clear();
     std::list<JointTarget> joint;
     std::list<FrameToFrameTarget> frameToFrame;
 };

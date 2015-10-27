@@ -4,8 +4,8 @@
     <target type="AnthropometricLength">
         <name>Left_femur_length</name>
         <value>300</value>
-        <landmarkA>Left_femur_head</landmarkA>
-        <landmarkB>Left_femur_medial_epicondyle</landmarkB>
+        <landmarkSource>Left_femur_head</landmarkSource>
+        <landmarkTarget>Left_femur_medial_epicondyle</landmarkTarget>
     </target>
     <target type="Landmark">
         <name>Tip_of_the_nose</name>
@@ -15,15 +15,15 @@
     <target type="Joint">
         <name>Left_hip</name>
         <joint>Left_hip_joint</joint>
-        <dofValue dof="rx">0</dofValue>
-        <dofValue dof="ry">0.78</dofValue>
-        <dofValue dof="rz">0</dofValue>
+        <value dof="rx">0</value>
+        <value dof="ry">0.78</value>
+        <value dof="rz">0</value>
     </target>
     <target type="FrameToFrame">
         <name>Head_position</name>
-        <frame1>W_origin</frame1>
-        <frame2>B_skull</frame2>
-        <dofValue dof="x">0.15</dofValue>
-        <dofValue dof="rx">0.2</dofValue>
+        <frameSource>W_origin</frameSource>
+        <frameTarget>B_skull</frameTarget>
+        <value dof="x">0.15</value>
+        <value dof="rx">0.2</value>
     </target>
 </targetList>
