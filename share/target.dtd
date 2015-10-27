@@ -1,20 +1,28 @@
 <!ELEMENT targetList (target*)>
 <!ATTLIST targetList version CDATA #REQUIRED>
 
-<!ELEMENT target (name,value,(
-        (landmarkA,landmarkB) |
-        (landmark)
+<!ELEMENT target (name,value+,(
+        (landmarkSource,landmarkTarget) |
+        (landmark) |
+        (joint) |
+        (frameSource,frameTarget)
         ))>
 
-<!ATTLIST target type (AnthropometricLength|Landmark) #IMPLIED>
+<!ATTLIST target type (AnthropometricLength|Landmark|Joint|FrameToFrame) #IMPLIED>
 
 <!-- common to all target types -->
 <!ELEMENT name (#PCDATA)>
 <!ELEMENT value (#PCDATA)>
+<!ATTLIST value dof (x|y|z|rx|ry|rz) #IMPLIED>
 
 <!-- target type AnthropometricLength -->
-<!ELEMENT landmarkA (#PCDATA)>
-<!ELEMENT landmarkB (#PCDATA)>
+<!ELEMENT landmarkSource (#PCDATA)>
+<!ELEMENT landmarkTarget (#PCDATA)>
 
 <!-- target type Landmark -->
 <!ELEMENT landmark (#PCDATA)>
+
+<!ELEMENT joint (#PCDATA)>
+
+<!ELEMENT frameSource (#PCDATA)>
+<!ELEMENT frameTarget (#PCDATA)>
