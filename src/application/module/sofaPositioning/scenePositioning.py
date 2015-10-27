@@ -232,6 +232,8 @@ class frameControllersQmlInteractor(Sofa.PythonScriptController) :
             frameControllers[name].progressiveTarget.tolerance = math.radians(5)
         else:
             print "ERROR: controller: {0} - trying to control both translation and rotation in the same , mask: {1}".format(name, mask)
+        frameControllers[name].frame1Name = frame1
+        frameControllers[name].frame2Name = frame2
         sys.stdout.flush()
 
     def removeController(self, name):
@@ -306,22 +308,47 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
             slidingContact.node.getObject("visualStyle").displayFlags="showMapping" if show else "hideMapping"
 
 class TargetQmlInteractor(Sofa.PythonScriptController) :
-    def save(self, targetJointsAll=False, targetJointsControlled=False):
+    def save(self, targetJointsAll=False, targetUserDefined=False):
         global model
         global scene
         global jointControllers
 
         nbSavedTargets = 0
 
-#        if targetJointsControlled:
-#            for joint,controller in jointControllers.iteritems():
-#                print "joint",joint
-#                target = piper.hbm.JointTarget()
-#                target.setName(joint)
-#                target.joint=joint
-#                dofValue = dict()
-#                print model.genericJoints[joint].dofs, controller.dofs.position, controller.progressiveTarget.target
-#                piper.common.Context.instance().target().joint.append(target)
+        if targetUserDefined:
+            # joints
+            for jointName,controller in jointControllers.iteritems():
+                print "joint",jointName
+                target = piper.hbm.JointTarget()
+                target.setName(jointName)
+                target.joint=jointName
+                dofValue = dict()
+                maskIndex=0
+                for dofIndex,dof in enumerate(scene.joints[jointName].mask):
+                    if not dof:
+                        dofValue[dofIndex]=controller.progressiveTarget.target[maskIndex][0]
+                        maskIndex+=1
+                target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
+                piper.common.Context.instance().target().joint.append(target)
+                nbSavedTargets += 1
+            # frames
+            for frameToFrameName,controller in frameControllers.iteritems():
+                print "frameToFrame", frameToFrameName
+                target = piper.hbm.FrameToFrameTarget()
+                target.setName(frameToFrameName)
+                target.frame1 = controller.frame1Name
+                target.frame2 = controller.frame2Name
+                dofValue = dict()
+                maskIndex=0
+                print controller.mask, controller.progressiveTarget.target
+                for dofIndex,dof in enumerate(controller.mask):
+                    print dofIndex,maskIndex,dof
+                    if dof:
+                        dofValue[dofIndex]=controller.progressiveTarget.target[maskIndex][0]
+                        maskIndex+=1
+                target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
+                piper.common.Context.instance().target().frameToFrame.append(target)
+                nbSavedTargets += 1
         if targetJointsAll:
             for name, joint in scene.joints.iteritems():
                 target = piper.hbm.JointTarget()

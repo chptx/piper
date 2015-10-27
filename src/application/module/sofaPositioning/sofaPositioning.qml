@@ -302,19 +302,19 @@ Item {
                         GridLayout {
                             columns: 2
                             CheckBox {
+                                id: targetUserDefined
+                                text: "User defined targets"
+                                checked: false
+                            }
+                            CheckBox {
                                 id: targetJointsAll
                                 text: "All joints"
                                 checked: false
                             }
-//                            CheckBox {
-//                                id: targetJointsControlled
-//                                text: "Controlled joints"
-//                                checked: false
-//                            }
                         }
                         Button {
                             text: "Save target list"
-                            onClicked: sofaScene.pythonInteractor.call("targetInteractor", "save", targetJointsAll.checked)
+                            onClicked: sofaScene.pythonInteractor.call("targetInteractor", "save", targetJointsAll.checked, targetUserDefined.checked)
                         }
                     }
 
