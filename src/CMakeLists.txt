@@ -32,6 +32,9 @@ if(WIN32)
 	    set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.4/msvc2013_64_opengl/lib/cmake/Qt5")
 		set(SOFA_ROOT "${PIPER_PACKAGE_DIR}/sofa" CACHE PATH "Directory containing a Sofa install")
 	endif()
+
+	# trick to have dynamic linking of boost on windows
+	add_definitions(-DBOOST_ALL_DYN_LINK)
 else()
     set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
 endif()
