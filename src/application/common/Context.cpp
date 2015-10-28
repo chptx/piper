@@ -285,19 +285,20 @@ void Context::openProject(std::string const& projectFile) {
 void Context::saveProject(std::string const& projectFile)
 {
 	std::string _projectFile(projectFile);
-	if (QFileInfo(QString::fromStdString(_projectFile)).suffix() != "piper")
-		_projectFile += ".pmd";
+	if (QFileInfo(QString::fromStdString(_projectFile)).suffix() != "ppj")
+		_projectFile += ".ppj";
 
-	m_projectFile = QUrl::fromLocalFile(QString::fromStdString(projectFile));
+	m_projectFile = QUrl::fromLocalFile(QString::fromStdString(_projectFile));
 	projectFileChanged();
 	Context::log() << START << "Save project: " << m_projectFile.path() << lendl;
 	//emit projectFileChanged();
+	std::cout << _projectFile << std::endl;
 
 	if (BatchEngine::instance().isBatchMode()) {
-		writeProject(projectFile);
+		writeProject(_projectFile);
 	}
 	else {
-		m_projectOperationWatcher.setFuture(QtConcurrent::run(this, &Context::writeProject, projectFile));
+		m_projectOperationWatcher.setFuture(QtConcurrent::run(this, &Context::writeProject, _projectFile));
 	}
 }
 
