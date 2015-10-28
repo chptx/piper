@@ -17,13 +17,12 @@ configure_file (
 )
 include_directories(${PROJECT_BINARY_DIR})
 
-# common cmake options
-
 if(WIN32)
     # on windows help cmake to find all dependencies included in the pre-compiled package
     set(PIPER_PACKAGE_DIR "" CACHE PATH "Directory containing the pre-compiled Piper dependencies, leave it empty if you wish to manually specify which libraries to use")
 	if(PIPER_PACKAGE_DIR STREQUAL "")
 	    message("To use pre-compiled libraries from the piper package, set the PIPER_PACKAGE_DIR")
+		set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
     else()
 	    message(STATUS "Using pre-compiled libraries from ${PIPER_PACKAGE_DIR}")
 	    set(BOOST_ROOT "${PIPER_PACKAGE_DIR}/boost")
@@ -31,8 +30,14 @@ if(WIN32)
 	    set(PYTHON_LIBRARY "${PIPER_PACKAGE_DIR}/Python27/libs/python27.lib")
 	    set(PYTHON_INCLUDE_DIR "${PIPER_PACKAGE_DIR}/Python27/include")
 	    set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.4/msvc2013_64_opengl/lib/cmake/Qt5")
+		set(SOFA_ROOT "${PIPER_PACKAGE_DIR}/sofa" CACHE PATH "Directory containing a Sofa install")
 	endif()
+else()
+    set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
 endif()
+
+# Sofa cmake
+list(APPEND CMAKE_PREFIX_PATH "${SOFA_ROOT}/lib/cmake")
 
 # Enable the organisation in folders for generators that support
 # it. (E.g. some versions of Visual Studio have 'solution folders')
@@ -50,10 +55,6 @@ if (OPENMP_FOUND)
     set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
 endif()
-
-# Sofa
-set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
-list(APPEND CMAKE_PREFIX_PATH "${SOFA_ROOT}/lib/cmake")
 
 if(WIN32)
     list(APPEND CMAKE_PREFIX_PATH "${SOFA_ROOT}") # to find zlib, libpng, glew, glut
