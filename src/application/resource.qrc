@@ -21,7 +21,7 @@
         <file>icon/module_positioning_physics.png</file>
         <file>icon/module_check.png</file>
         <file>icon/module_smoothing.png</file>
-        <file>qml/ImportModelDialog.qml</file>
+        <file>qml/ImportFEModelDialog.qml</file>
         <file>qml/FormatRulesChooser.qml</file>
         <file>qml/ImportEnvModelDialog.qml</file>
         <file>qml/LengthUnitChooser.qml</file>

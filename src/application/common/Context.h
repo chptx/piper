@@ -130,8 +130,8 @@ public slots:
 	void saveProject(const QUrl& projectFile) { saveProject(projectFile.toLocalFile().toStdString()); }
 
     void newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit);
-    //void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
-    //void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
+    void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
+    void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
     void exportModel(const QUrl& modelDirectory);
 	void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit);
 	void deleteEnvModel(const QString& name);

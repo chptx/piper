@@ -285,19 +285,19 @@ void Context::openProject(std::string const& projectFile) {
 void Context::saveProject(std::string const& projectFile)
 {
 	std::string _projectFile(projectFile);
-	if (QFileInfo(QString::fromStdString(_projectFile)).suffix() != "piper")
-		_projectFile += ".pmd";
+	if (QFileInfo(QString::fromStdString(_projectFile)).suffix() != "ppj")
+		_projectFile += ".ppj";
 
-	m_projectFile = QUrl::fromLocalFile(QString::fromStdString(projectFile));
+	m_projectFile = QUrl::fromLocalFile(QString::fromStdString(_projectFile));
 	projectFileChanged();
 	Context::log() << START << "Save project: " << m_projectFile.path() << lendl;
 	//emit projectFileChanged();
 
 	if (BatchEngine::instance().isBatchMode()) {
-		writeProject(projectFile);
+		writeProject(_projectFile);
 	}
 	else {
-		m_projectOperationWatcher.setFuture(QtConcurrent::run(this, &Context::writeProject, projectFile));
+		m_projectOperationWatcher.setFuture(QtConcurrent::run(this, &Context::writeProject, _projectFile));
 	}
 }
 
@@ -321,19 +321,19 @@ void Context::openModel(std::string const& modelFile)
 
 void Context::saveModel(std::string const& modelFile)
 {
- //   std::string _modelFile(modelFile);
- //   if (QFileInfo(QString::fromStdString(_modelFile)).suffix() != "pmd")
- //       _modelFile += ".pmd";
-	//m_modelFile = QUrl::fromLocalFile(QString::fromStdString(_modelFile));
+    std::string _modelFile(modelFile);
+    if (QFileInfo(QString::fromStdString(_modelFile)).suffix() != "pmd")
+        _modelFile += ".pmd";
+
 	//modelFileChanged();
-	Context::log() << START << "Save model: " << QUrl::fromLocalFile(QString::fromStdString(modelFile)).path() << " (+.vtu)" << lendl;
+	Context::log() << START << "Save model: " << QUrl::fromLocalFile(QString::fromStdString(_modelFile)).path() << " (+.vtu)" << lendl;
     // TODO: save the model does not change the model, this we do emit modelChanged
     if (BatchEngine::instance().isBatchMode()) {
-		model().write(modelFile);
+		model().write(_modelFile);
 		//environment().serializeXml(modelFile, model().metadata().modelPath());
 	}
     else {
-		m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_write, &m_model, modelFile));
+		m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_write, &m_model, _modelFile));
 	}
 }
 
