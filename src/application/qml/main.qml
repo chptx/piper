@@ -497,7 +497,7 @@ ApplicationWindow {
             Layout.fillHeight: true
             Layout.fillWidth: true
             orientation: Qt.Vertical
-            Loader {
+			Loader {
                 id: moduleLoader
                 Layout.fillHeight: true
                 Layout.fillWidth: true
@@ -519,7 +519,8 @@ ApplicationWindow {
 					return;
 					}
 				Component.onCompleted: {
-						context.logMessageChanged.connect(logMessage.scroll_to_bottom);
+					context.logMessageChanged.connect(logMessage.scroll_to_bottom);
+					onHeightChanged.connect(logMessage.scroll_to_bottom);
 				}
 				Button {
                     text: "clear"
