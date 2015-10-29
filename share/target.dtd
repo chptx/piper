@@ -3,10 +3,11 @@
 
 <!ELEMENT target (name,value,(
         (landmarkA,landmarkB) |
-        (landmark)
+        (landmark) |
+		(hbmparameter)
         ))>
 
-<!ATTLIST target type (AnthropometricLength|Landmark) #IMPLIED>
+<!ATTLIST target type (AnthropometricLength|Landmark|ScalingParameter) #IMPLIED>
 
 <!-- common to all target types -->
 <!ELEMENT name (#PCDATA)>
@@ -18,3 +19,6 @@
 
 <!-- target type Landmark -->
 <!ELEMENT landmark (#PCDATA)>
+
+<!-- target type ScalingParameter -->
+<!ELEMENT hbmparameter (#PCDATA)>
