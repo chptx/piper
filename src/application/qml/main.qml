@@ -514,7 +514,15 @@ ApplicationWindow {
                 frameVisible: true
                 readOnly: true
                 text: context.logMessage
-                Button {
+				function scroll_to_bottom() {
+					console.log("i am here")
+					logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
+					return;
+					}
+				Component.onCompleted: {
+						context.logMessageChanged.connect(logMessage.scroll_to_bottom);
+				}
+				Button {
                     text: "clear"
                     anchors.top: parent.top
                     anchors.topMargin: itemMargin
