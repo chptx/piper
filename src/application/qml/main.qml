@@ -515,7 +515,6 @@ ApplicationWindow {
                 readOnly: true
                 text: context.logMessage
 				function scroll_to_bottom() {
-					console.log("i am here")
 					logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
 					return;
 					}
