@@ -2351,7 +2351,7 @@ void ModelDisplayGLWidget::PushSelectedCoordFrame(unsigned int frame_id,bool fra
 
 		if (m_fem->getNbFrames() > 0) {
 
-			std::cout << "Nb of  frames: " << m_fem->getNbFrames() << "\r\n";
+			//std::cout << "Nb of  frames: " << m_fem->getNbFrames() << "\r\n";
 			pcoordframebuffer = &vaxis;
 			pcb = &caxis;  
 
@@ -2580,7 +2580,7 @@ void ModelDisplayGLWidget::read_contour_file()
 					double x, y, z; //
 					std::istringstream iss_line(line); //
 					iss_line >> point_id >> x >> y >> z; //
-					std::cout << x << y << z << "\r\n";
+					//std::cout << x << y << z << "\r\n";
 					pcoordcontourbuffer->push_back(-x);
 					pcoordcontourbuffer->push_back(-y);
 					pcoordcontourbuffer->push_back(-z);
@@ -2615,7 +2615,7 @@ void ModelDisplayGLWidget::readContourFile(){
 }
 
 void ModelDisplayGLWidget::repositioning(){
-	std::cout << "Repos started \n";
+	//std::cout << "Repos started \n";
 
 	FEModel const& fem = Context::instance().model().fem(); //shortcut
 	FEModel& fem1 = Context::instance().model().fem(); //shortcut
@@ -2738,9 +2738,9 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 				//vpoints.clear();
 			}
 			else{
-				int j = 0;
 				if (bodyRegion.at(contour_no)->contour_points.size()){
 					int flag = 0;
+					int j = 0;
 					for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(contour_no)->contour_points.begin(); itt != bodyRegion.at(contour_no)->contour_points.end(); ++itt){
 						x = bodyRegion.at(contour_no)->contour_points.at(j)->getCoordX();
 						y = bodyRegion.at(contour_no)->contour_points.at(j)->getCoordY();
@@ -2748,18 +2748,19 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 						pcoordcontourbuffer->push_back(-x);
 						pcoordcontourbuffer->push_back(-y);
 						pcoordcontourbuffer->push_back(-z);
-						if (flag != 0){
-							pcoordcontourbuffer->push_back(-x);
-							pcoordcontourbuffer->push_back(-y);
-							pcoordcontourbuffer->push_back(-z);
+						if (j < 9){
+							contourPoints[j] = -x;
+							contourPoints[j + 1] = -y;
+							contourPoints[j + 2] = -z;
+							j = j + 3;
 						}
 						ccoordcontourbuffer->push_back(1);
 						ccoordcontourbuffer->push_back(0);
 						ccoordcontourbuffer->push_back(0);
 						flag++;
-						j++;
 					}
 					renderContours();
+					contourFrames(contourPoints);
 				}
 				else{
 					Context::log() << "Empty" << endl;
@@ -3043,10 +3044,10 @@ void ModelDisplayGLWidget::entityModelDisplay(std::string entity_name){
 						{
 							if (i < 4)
 							{
-								iquad[0] = i;
-								iquad[1] = (i + 1) % 4;
-								iquad[2] = ((i + 1) % 4) + 4;
-								iquad[3] = i + 4;
+iquad[0] = i;
+iquad[1] = (i + 1) % 4;
+iquad[2] = ((i + 1) % 4) + 4;
+iquad[3] = i + 4;
 							}
 							else if (i == 4) {
 								iquad[0] = 1;
@@ -3120,5 +3121,34 @@ void ModelDisplayGLWidget::entityModelDisplay(std::string entity_name){
 		}
 	}
 }
+
+void ModelDisplayGLWidget::contourFrames(double contourPoints[9])
+{
+	Vector3d First((contourPoints[3] - contourPoints[0]), (contourPoints[4] - contourPoints[1]), (contourPoints[5] - contourPoints[2]));
+	Vector3d Second((contourPoints[6] - contourPoints[0]), (contourPoints[7] - contourPoints[1]), (contourPoints[8] - contourPoints[2]));
+
+	//Get Third Direction
+	Vector3d Third = First.cross(Second);
+
+	//Get Second Dir
+	Second = Third.cross(First);
+
+	// CLIPPING ===========================================
+
+	f0[0] = contourPoints[0];		f0[1] = contourPoints[1];		f0[2] = contourPoints[2];
+	f1[0] = contourPoints[3];		f1[1] = contourPoints[4];		f1[2] = contourPoints[5];
+	f2[0] = contourPoints[6];		f2[1] = contourPoints[7];		f2[2] = contourPoints[8];
+	f3[0] = Third.x();				f3[1] = Third.y();				f3[2] = Third.z();
+
+	frame1 = First;		frame2 = Second;	frame3 = Third;
+
+	// CLIPPING ===========================================
+
+	for (int i = 0; i < 9; i++){
+		std::cout << i << " :: " << contourPoints[i] << "\n";
+	}
+
+}
+
 }
 }

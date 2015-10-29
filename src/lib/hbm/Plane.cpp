@@ -12,17 +12,13 @@ namespace piper {
 		
 		Plane::Plane(const int pid ,Node * pp1, Node * pp2, Node * pp3) : p1(pp1), p2(pp2), p3(pp3)
 		{
-			std::cout << "rap" << std::endl;
 			double x1 = pp1->getCoordX(); double x2 = pp2->getCoordX(); double x3 = pp3->getCoordX();
-			std::cout << "rap1" << std::endl;
 			double y1 = pp1->getCoordY(); double y2 = pp2->getCoordY(); double y3 = pp3->getCoordY();
 			double z1 = pp1->getCoordZ(); double z2 = pp2->getCoordZ(); double z3 = pp3->getCoordZ();
-		    std::cout << "rap2" << std::endl;
 			a = (y2 * z3 - y3 * z2) - (y1 * z3 - y3 * z1) + (y1 * z2 - y2 * z1);
 			b = - ( (x2 * z3 - x3 * z2) - (x1 * z3 - x3 * z1) + (x1 * z2 - x2 * z1) );
 			c = (x2 * y3 - x3 * y2) - (x1 * y3 - x3 * y1) + (x1 * y2 - x2 * y1);
 			d = - ( x1 * ( y2 * z3 - y3 * z2 ) - x2 * ( y1 * z3 - y3 * z1 ) + x3 * ( y1 * z2 - y2 * z1 ) );
-			std::cout << "rap3" << std::endl;
 		    //set(pp);
 			plane_id = pid;
 		

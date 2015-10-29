@@ -28,8 +28,8 @@ public:
 	piper::hbm::Metadata* m_meta;
 	
 
-	int clipAxis, clipSide;
-	int sliceAxis; double sliceDistance;
+	int clipAxis = 1, clipSide = 0;
+	int sliceAxis = 1; double sliceDistance = 3;
 	Q_INVOKABLE void displayContour();
 	Q_INVOKABLE void setClipAxis(int axis);
 	Q_INVOKABLE void setClipSide(int side);

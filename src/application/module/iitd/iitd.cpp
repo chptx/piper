@@ -65,7 +65,6 @@ namespace iit {
 	void iitd::setFrameActivated(int const & item,QVariant const & state){
 		unsigned int frame_id;
 		bool frame_state;
-		std::cout <<"At line : "<< __LINE__ << "And func : " << __FUNCTION__ << "\r\n";
         modelDisplayGLWidget->frame_state_updated = true;
 	    if (!Context::instance().model().empty()) {
 				frame_id = item;
@@ -150,10 +149,6 @@ namespace iit {
 	}
 
 	void iitd::selectiveEntityDisplay(int item){
-		//std::string entity_name = item;
-		std::cout << item << "\n";
-		//modelDisplayGLWidget->entityModelDisplay(entity_name);
-		//modelDisplayGLWidget->update();
 	}
 
 	void iitd::updateLine(int thick, int length){

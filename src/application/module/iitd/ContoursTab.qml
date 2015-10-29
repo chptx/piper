@@ -201,26 +201,8 @@ ScrollView {
 					onClicked:myIitd.singleContourDisplay(row+1)
                 } //
                 GroupBox{
-                    title:"Clipping"
+                    title:"Section View"
                     ColumnLayout{
-                        RowLayout {
-                            ExclusiveGroup { id: radioAxes }
-                            RadioButton {id: clipXY; text: "XY"; exclusiveGroup: radioAxes ; checked: true ;property int a: 1;
-                                onClicked:{
-                                    myIitd.setClipAxis(a);
-                                }
-                            }
-                            RadioButton {id: clipYZ; text: "YZ"; exclusiveGroup: radioAxes;property int a: 2;
-                                onClicked:{
-                                    myIitd.setClipAxis(a);
-                                }
-                            }
-                            RadioButton {id: clipZX; text: "ZX"; exclusiveGroup: radioAxes;property int a: 3;
-                                onClicked:{
-                                    myIitd.setClipAxis(a);
-                                }
-                            }
-                        }
                         RowLayout {
                             ExclusiveGroup { id: radioSides }
                             RadioButton {id: clipPos; text: "+ve"; exclusiveGroup: radioSides ; checked: true ;property int a: 0;
@@ -237,10 +219,39 @@ ScrollView {
                         RowLayout{
                             Button {
                                 id: clipPlane
-                                text: "Clip"
-                                tooltip: "Clip"
+                                text: "Disect"
+                                tooltip: "Disect"
                                 onClicked: {
-                                    myIitd.clipPlane();
+                                   clipping()
+                                }
+                            }
+                        }
+                    }
+                }
+                GroupBox{
+                    title:"Slice View"
+                    ColumnLayout{
+                        RowLayout{
+                            Label{ text:"Slice Tickness"}
+                            SpinBox { id: sliceDistance;
+                                decimals: 2
+                                minimumValue: 0
+                                maximumValue: 999
+                                stepSize: 1
+                                value: 3.00
+                                onValueChanged: {
+                                    myIitd.setSliceDistance(sliceDistance.value);
+                                }
+                            }
+                        }
+
+                        RowLayout{
+                            Button {
+                                id: slicePlane
+                                text: "Slice"
+                                tooltip: "Slice"
+                                onClicked: {
+                                    slicing()
                                 }
                             }
                         }
@@ -265,6 +276,16 @@ ScrollView {
             }
         }
     }
+    function clipping(){
+        myIitd.setClipAxis(3);
+        myIitd.clipPlane();
+    }
+
+    function slicing(){
+        myIitd.setSliceAxis(3);
+        myIitd.slicePlane();
+    }
+
     function updateLine(){
         myIitd.updateContourLine(lineWidth.value)
     }
