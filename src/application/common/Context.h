@@ -74,8 +74,8 @@ public:
 	void saveProject(std::string const& projectFile);
 
 	void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
-    void openModel(std::string const& modelFile);
-    void saveModel(std::string const& modelFile);
+	void openModel(std::string const& modelFile, const bool projectAction = true);
+	void saveModel(std::string const& modelFile, const bool projectAction = true);
 	void addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatrulesFile, std::string const& lengthUnit);
 	void deleteEnvModel(std::string const& name);
 
@@ -130,8 +130,8 @@ public slots:
 	void saveProject(const QUrl& projectFile) { saveProject(projectFile.toLocalFile().toStdString()); }
 
     void newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit);
-    void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
-    void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
+	void openModel(const QUrl& modelFile, const bool projectAction = true) { openModel(modelFile.toLocalFile().toStdString(), projectAction); }
+	void saveModel(const QUrl& modelFile, const bool projectAction = true) { saveModel(modelFile.toLocalFile().toStdString(), projectAction); }
     void exportModel(const QUrl& modelDirectory);
 	void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit);
 	void deleteEnvModel(const QString& name);

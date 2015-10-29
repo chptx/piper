@@ -62,11 +62,12 @@ void wrap_EnvironementModel_del(hbm::EnvironmentModels *model, std::string const
 		Context::log() << ERRORMSG << e.what() << lendl;
 	}
 }
-void wrap_HumanBodyModel_read(hbm::HumanBodyModel *model, std::string const& filename) {
+void wrap_HumanBodyModel_read(hbm::HumanBodyModel *model, std::string const& filename, const bool projectAction) {
 	try {
 		model->read(filename);
 		//modelenv->read(filename, model->metadata().modelPath());
-		Context::log() << DONE << lendl;
+		if (!projectAction)
+			Context::log() << DONE << lendl;
 	}
 	catch (std::exception const& e) {
 		model->clear();
@@ -74,12 +75,13 @@ void wrap_HumanBodyModel_read(hbm::HumanBodyModel *model, std::string const& fil
 	}
 }
 
-void wrap_HumanBodyModel_write(hbm::HumanBodyModel *model, std::string const& filename) {
+void wrap_HumanBodyModel_write(hbm::HumanBodyModel *model, std::string const& filename, bool const saveasProject) {
 	try {
 		//std::cout << filename << std::endl;
 		model->write(filename);
 		//modelenv->writeEnvironmentModelMetadata(filename, model->metadata().modelPath());
-		Context::log() << DONE << lendl;
+		if (!saveasProject)
+			Context::log() << DONE << lendl;
 	}
 	catch (std::exception const& e) {
 		Context::log() << ERRORMSG << e.what() << lendl;
@@ -301,11 +303,15 @@ void Context::saveProject(std::string const& projectFile)
 	}
 }
 
-void Context::openModel(std::string const& modelFile)
+void Context::openModel(std::string const& modelFile, const bool projectAction)
 {
     QUrl _modelFile=QUrl::fromLocalFile(QString::fromStdString(modelFile));
     //emit modelFileChanged();
-	Context::log() << INFO << "Open model: " << _modelFile.path() << lendl;
+	if (projectAction)
+		Context::log() << INFO << "Open model: " << _modelFile.path() << lendl;
+	else
+		Context::log() << START << "Open model: " << _modelFile.path() << lendl;
+
     // validity check
 	if (!validxml(modelFile, "hbm.dtd", "Model"))
 		return;
@@ -315,25 +321,29 @@ void Context::openModel(std::string const& modelFile)
         model().read(modelFile);
 	}
     else {
-		m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model, modelFile));
+		m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model, modelFile, projectAction));
     }
 }
 
-void Context::saveModel(std::string const& modelFile)
+void Context::saveModel(std::string const& modelFile, const bool projectAction)
 {
     std::string _modelFile(modelFile);
     if (QFileInfo(QString::fromStdString(_modelFile)).suffix() != "pmd")
         _modelFile += ".pmd";
 
 	//modelFileChanged();
-	Context::log() << START << "Save model: " << QUrl::fromLocalFile(QString::fromStdString(_modelFile)).path() << " (+.vtu)" << lendl;
+	if (projectAction)
+		Context::log() << INFO << "Save model: " << QUrl::fromLocalFile(QString::fromStdString(_modelFile)).path() << " (+.vtu)" << lendl;
+	else
+		Context::log() << START << "Save model: " << QUrl::fromLocalFile(QString::fromStdString(_modelFile)).path() << " (+.vtu)" << lendl;
+
     // TODO: save the model does not change the model, this we do emit modelChanged
     if (BatchEngine::instance().isBatchMode()) {
 		model().write(_modelFile);
 		//environment().serializeXml(modelFile, model().metadata().modelPath());
 	}
     else {
-		m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_write, &m_model, _modelFile));
+		m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_write, &m_model, _modelFile, projectAction));
 	}
 }
 
@@ -441,7 +451,7 @@ void Context::onModelOperationFinished()
 void Context::onProjectOperationFinished()
 {
 	setBusyProject(false);
-	//Context::log() << DONE << "project " << TIMING(timing.elapsed()) << lendl;
+	Context::log() << DONE << TIMING(timing.elapsed()) << lendl;
 	if (!isBusy())
 		checkRequired();
 	projectFileChanged();
