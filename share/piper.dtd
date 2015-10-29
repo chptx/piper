@@ -1,15 +1,24 @@
-<!ELEMENT piper (hbm?,EnvironmentModel*)>
-<!ATTLIST piper version CDATA #REQUIRED>
+<!ELEMENT targetList (target*)>
+<!ATTLIST targetList version CDATA #REQUIRED>
 
-<!ELEMENT hbm (#PCDATA)>
+<!ELEMENT target (name,value,(
+        (landmarkA,landmarkB) |
+        (landmark) |
+		(hbmparameter)
+        ))>
 
+<!ATTLIST target type (AnthropometricLength|Landmark|ScalingParameter) #IMPLIED>
 
-<!ELEMENT units EMPTY>
-<!ATTLIST units length (m|dm|cm|mm) #IMPLIED>
+<!-- common to all target types -->
+<!ELEMENT name (#PCDATA)>
+<!ELEMENT value (#PCDATA)>
 
-<!ELEMENT format_rules (#PCDATA)>
-<!ATTLIST format_rules format CDATA #IMPLIED>
+<!-- target type AnthropometricLength -->
+<!ELEMENT landmarkA (#PCDATA)>
+<!ELEMENT landmarkB (#PCDATA)>
 
-<!ELEMENT EnvironmentModel (format_rules,file,units)>
-<!ATTLIST EnvironmentModel name CDATA #REQUIRED>
-<!ELEMENT file (#PCDATA)>
+<!-- target type Landmark -->
+<!ELEMENT landmark (#PCDATA)>
+
+<!-- target type ScalingParameter -->
+<!ELEMENT hbmparameter (#PCDATA)>
