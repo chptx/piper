@@ -15,12 +15,14 @@ namespace BodyDimPers {
         void mapPtIdsToEntities(std::map<std::string, std::vector<unsigned int > >& m_entitiesCtrlPtIds);
 
         std::pair<const std::string, std::vector<unsigned int > >* HEAD;
+        std::pair<const std::string, std::vector<unsigned int > >* HEAD_HEIGHT;
         std::pair<const std::string, std::vector<unsigned int > >* TRUNK ;
         std::pair<const std::string, std::vector<unsigned int > >* SPINE ;
         std::pair<const std::string, std::vector<unsigned int > >* NECK ;
         std::pair<const std::string, std::vector<unsigned int > >* THORAX;
         std::pair<const std::string, std::vector<unsigned int > >* WAIST ;
         std::pair<const std::string, std::vector<unsigned int > >* PELVIS ;
+        std::pair<const std::string, std::vector<unsigned int > >* SHOULDER_HEIGHT ;
         std::pair<const std::string, std::vector<unsigned int > >* SHOULDER ;
         std::pair<const std::string, std::vector<unsigned int > >* RIGHT_UPPER_LEG ;
         std::pair<const std::string, std::vector<unsigned int > >* LEFT_UPPER_LEG ;
@@ -56,6 +58,7 @@ namespace BodyDimPers {
         std::pair<const std::string, std::vector<unsigned int > >* LEFT_HAND;
         std::pair<const std::string, std::vector<unsigned int > >* RIGHT_WRIST;
         std::pair<const std::string, std::vector<unsigned int > >* LEFT_WRIST;
+        std::pair<const std::string, std::vector<unsigned int > >* SPINE_CENTROIDS;
     };
 }
 }

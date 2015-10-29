@@ -19,6 +19,8 @@ public:
     
     void setFrame(const Ref<const MatrixXd > frame);
     void setTransform(const Ref<const MatrixXd > transform);
+    void setOrigin( unsigned int originId);
+    void setOrigin( const Ref<const VectorXd > origin);
 
     void addPoint(unsigned int id); //add a global coords point to this bodygraphnode, => stores it as a local point
     void recomputeMatricesNPointsLocalCoord(); //if Origin or frame was changed after inserting points into the graphnode, calling this method would recompute local coordinates of the points for the new frame being set
@@ -34,9 +36,9 @@ protected:
 
 private:
     void init(const Ref<const MatrixXd > frame, const Ref<const MatrixXd > transform);
-    void setOrigin( unsigned int originId);
-    void setOrigin( const Ref<const VectorXd > origin);
+
     void computeLocalGlobalMatrices();
+    void computeChildrenLocalGlobalMatrices();
 
 private:
     unsigned int _originCoordId; /// origin node id when the the origin is a landmark, (if current bodygraphnode is an orphan)

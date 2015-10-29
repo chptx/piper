@@ -4,7 +4,8 @@
 //#include <Eigen/Sparse>
 #include <iostream>
 using namespace Eigen;
-
+#include <vector>
+#include <map>
 #include <memory>
 
 namespace piper {
@@ -21,5 +22,10 @@ namespace piper {
          * @return the effective number of iteration of the fixed-point algorithm.
          */
         unsigned int fitCircle(Ref<MatrixXd> points, std::shared_ptr<VectorXd > center, double& radius,  unsigned int maxIterations=1000, double epsilon=Eigen::NumTraits<double>::dummy_precision());
+
+        void distancePointsSetToPlane(std::vector<unsigned int>& pointsSet, std::shared_ptr<std::vector<VectorXd> > coords,  std::shared_ptr<VectorXd> planeNormal, double D, std::map<double,unsigned int>& distanceMap);        
+
+        bool getClosestOpposingSidePointsToPlane(std::map<double,unsigned int>& distanceMap,std::shared_ptr<std::vector<VectorXd> > coords,  std::shared_ptr<VectorXd> planeNormal, double D, unsigned int& o_pointA, unsigned int& o_pointB );
+        void computeLinePlaneIntersection(unsigned int pointA, unsigned int pointB, std::shared_ptr<std::vector<VectorXd> > coords, std::shared_ptr<VectorXd> planeNormal, double D, std::shared_ptr<VectorXd> intersectionPt);
     }
 }

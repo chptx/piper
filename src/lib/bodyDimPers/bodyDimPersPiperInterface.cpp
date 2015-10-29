@@ -151,7 +151,9 @@ void BodyDimPersPiperInterface::createGraph(){
     BodyGraphNode& n_trunk = _bodyGraph.addNode(*_bodyGraph._root,_metadata.TRUNK->first,"SITTING_SURFACE_ORIGIN",false);
     //entitydim child of trunk
     BodyGraphNode& n_spine = _bodyGraph.addNode(n_trunk,_metadata.SPINE->first,"SITTING_SURFACE_ORIGIN",false);
-    BodyGraphNode& n_head = _bodyGraph.addNode(n_trunk,_metadata.HEAD->first,"HEAD_TOP",true);
+    BodyGraphNode& n_spinecentroids = _bodyGraph.addNode(n_trunk,_metadata.SPINE_CENTROIDS->first,"SITTING_SURFACE_ORIGIN",false);
+    BodyGraphNode& n_headheight = _bodyGraph.addNode(n_trunk,_metadata.HEAD_HEIGHT->first,"HEAD_ORIGIN",true);
+    BodyGraphNode& n_head = _bodyGraph.addNode(n_headheight,_metadata.HEAD->first,"HEAD_ORIGIN",false);
 
     // au final fabien applique un scale sur toutes les dim pour trunk et ne l'applique pas sur les child du trunk (sauf les jambes ??), donc on fait pareil au moins dans un premier temps
     // et donc les elements deviennent orphan child
@@ -159,7 +161,8 @@ void BodyDimPersPiperInterface::createGraph(){
     BodyGraphNode& n_thorax = _bodyGraph.addNode(n_trunk,_metadata.THORAX->first,"CHEST_DEPTH_POSTERIOR",true); //revoir le centre de ces points transformation car il faut en faire faire comme fabien et utiliser une projection d'un point de la colone dans le plan afin de centrer la transformation sur la colone ? d'ailleurs pas sur que ce soit vrai ??
     BodyGraphNode& n_waist = _bodyGraph.addNode(n_trunk,_metadata.WAIST->first,"WAIST_DEPTH_POSTERIOR",true);
     BodyGraphNode& n_pelvis = _bodyGraph.addNode(n_trunk,_metadata.PELVIS->first,"BUTTOCK_DEPTH_POSTERIOR",true);
-    BodyGraphNode& n_shoulder = _bodyGraph.addNode(n_trunk,_metadata.SHOULDER->first,"SHOULDER_ORIGIN",true); //ajouter un shoulder_height entitydim qui serait orphan child
+    BodyGraphNode& n_shoulderheight = _bodyGraph.addNode(n_trunk,_metadata.SHOULDER_HEIGHT->first,"SITTING_SURFACE_ORIGIN",true); 
+    BodyGraphNode& n_shoulder = _bodyGraph.addNode(n_shoulderheight,_metadata.SHOULDER->first,"SHOULDER_ORIGIN",false); 
     BodyGraphNode& n_rightupperleg = _bodyGraph.addNode(n_trunk,_metadata.RIGHT_UPPER_LEG->first,"RIGHT_LEG_ORIGIN",true); // revoir ce que fait fabien avec les legs et le rapport entre buttock depth et knee height ?? et surtout voir si la hauteur et la profondeur de positionnement de ce point de leg  origin ne devrait pas etre dependant du scale sur le pelvis 
     BodyGraphNode& n_leftupperleg = _bodyGraph.addNode(n_trunk,_metadata.LEFT_UPPER_LEG->first,"LEFT_LEG_ORIGIN",true); // revoir ce que fait fabien avec les legs et le rapport entre buttock depth et knee height ?? et surtout voir si la hauteur et la profondeur de positionnement de ce point de leg  origin ne devrait pas etre dependant du scale sur le pelvis 
                 
@@ -273,27 +276,109 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             // TODOThomas : Absolument calculer la transformation dans le repere local lie au bassin et plus dans le repere global sur xyz ? voir si c'est pertinent quand on scale toutes les dimensions..
             // EN FAIT NON => (c'est juste necessaire si on calcule la projection de la longueur sur le vecteur normal au plan hz (sittingplane) mais pas necessaire ici puisqu'on calcule la distance entre 2 pt et qu'on resize toutes les dim
 
-            //------------------<seated height-------------------
-            MatrixXd transform = MatrixXd::Identity(4,4);
-            double length = (coords->at(landmark.at("HEAD_TOP")) - coords->at(landmark.at("SITTING_SURFACE_ORIGIN"))).norm();
-            double scale_factor =  _lastTargetDimensionResult->at("SEATED_HEIGHT") / length;
-            //_bodyGraph.getNode(_metadata.TRUNK->first)->setFrame();
-            transform.diagonal().topRows(3)<<scale_factor,scale_factor,scale_factor;
-            _bodyGraph.getNode(_metadata.TRUNK->first)->setTransform(transform);
-			//------------------seated height/>--------------------
-            
-            //---------------<rightbiceps circumference----------------
+
+            //------------------<seated height
+            MatrixXd points4(4,3);
+            MatrixXd base(3,3);
+            Vector3d v1(3),v2(3),v3(3);
             std::shared_ptr<VectorXd> planeNormal = std::make_shared<VectorXd>(VectorXd::Zero(3));
             std::shared_ptr<VectorXd> circleCenter = std::make_shared<VectorXd>(VectorXd::Zero(3));
             std::shared_ptr<MatrixXd> projectedPoints = std::make_shared<MatrixXd>(5,3);
+            std::shared_ptr<MatrixXd> projectedPoints4 = std::make_shared<MatrixXd>(4,3);
             MatrixXd points(5,3);
+            double D;
+            double R;
+            double radius;
+
+            points4<<coords->at(landmark.at("SITTING_PLANE_RIGHT")).topRows(3).transpose(),coords->at(landmark.at("SITTING_PLANE_ANTERIOR")).topRows(3).transpose(),
+                coords->at(landmark.at("SITTING_PLANE_LEFT")).topRows(3).transpose(),coords->at(landmark.at("SITTING_PLANE_POSTERIOR")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points4,planeNormal,D,R,projectedPoints4);
+
+            VectorXd vec =  coords->at(landmark.at("HEAD_ORIGIN"))-coords->at(landmark.at("SITTING_SURFACE_ORIGIN"));
+            vec.row(3)<<1;
+
+            double length = planeNormal->dot(vec.topRows(3)) / planeNormal->norm();
+
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints4->row(0) - projectedPoints4->row(2)).transpose();
+            v3 = v1.cross(v2);
+
+            base<<v1,v2.normalized(),v3.normalized();
+             _bodyGraph.getNode(_metadata.TRUNK->first)->setFrame(base);
+             _bodyGraph.getNode(_metadata.TRUNK->first)->recomputeMatricesNPointsLocalCoord();
+            MatrixXd transform = MatrixXd::Identity(4,4);
+            //ratio coming from Fabien's script with no more explanation.
+            double scale_factor = (_lastTargetDimensionResult->at("SEATED_HEIGHT") - 0.7605 * _lastTargetDimensionResult->at("HEAD_TO_CHIN_HEIGHT")) / length;
+
+            transform.diagonal().topRows(3)<<scale_factor,scale_factor,scale_factor; 
+            
+            _bodyGraph.getNode(_metadata.TRUNK->first)->setTransform(transform);
+            //-----------------seated height/>
+
+            //--------------<headheight--------------
+            points4<<coords->at(landmark.at("FRANKFORT_PLANE_RIGHT")).topRows(3).transpose(),coords->at(landmark.at("FRANKFORT_PLANE_POSTERIOR")).topRows(3).transpose(),
+                coords->at(landmark.at("FRANKFORT_PLANE_LEFT")).topRows(3).transpose(),coords->at(landmark.at("FRANKFORT_PLANE_ANTERIOR")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points4,planeNormal,D,R,projectedPoints4);
+
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints4->row(0) - projectedPoints4->row(2)).transpose();
+            v3 = v1.cross(v2);
+                                                                        
+            base<<v1,v2.normalized(),v3.normalized();
+             _bodyGraph.getNode(_metadata.HEAD_HEIGHT->first)->setFrame(base);
+             _bodyGraph.getNode(_metadata.HEAD_HEIGHT->first)->recomputeMatricesNPointsLocalCoord();
+            transform=MatrixXd::Identity(4,4);
+
+            vec =  coords->at(landmark.at("HEAD_TOP"))-coords->at(landmark.at("HEAD_MENTON_LANDMARK"));
+            vec.row(3)<<1;
+            length = planeNormal->dot(vec.topRows(3)) / planeNormal->norm();
+
+
+            scale_factor = _lastTargetDimensionResult->at("HEAD_TO_CHIN_HEIGHT") / length;
+            transform.diagonal().row(0)<<scale_factor; 
+             _bodyGraph.getNode(_metadata.HEAD_HEIGHT->first)->setTransform(transform);
+            //--------------headheight />-------------
+
+            //--------------<head--------------
+            points4<<coords->at(landmark.at("HEAD_MAXIMUM_HZ_BREADTH_ABOVE_EAR_RIGHT")).topRows(3).transpose(),coords->at(landmark.at("HEAD_OCCIPUT")).topRows(3).transpose(),
+                coords->at(landmark.at("HEAD_MAXIMUM_HZ_BREADTH_ABOVE_EAR_LEFT")).topRows(3).transpose(),coords->at(landmark.at("HEAD_GLABELLA_LANDMARK")).topRows(3).transpose();
+            //utiliser les projections des occiput / glabella / breadth right left dans le plan et pas la projection de frankfort plane pour etre indep de ce second jeux de point
+            piper::BodyDimPers::leastSquarePlane(points4,planeNormal,D,R,projectedPoints4);
+
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints4->row(0) - projectedPoints4->row(2)).transpose();
+            v3 = v1.cross(v2);
+                                                                        
+            base<<v1,v2.normalized(),v3.normalized();
+             _bodyGraph.getNode(_metadata.HEAD->first)->setFrame(base);
+             _bodyGraph.getNode(_metadata.HEAD->first)->recomputeMatricesNPointsLocalCoord();
+            transform=MatrixXd::Identity(4,4);
+
+            vec.topRows(3) =  projectedPoints4->row(0) - projectedPoints4->row(2);
+            vec.row(3)<<1;
+            length = vec.topRows(3).norm();
+
+
+            scale_factor = _lastTargetDimensionResult->at("HEAD_BREADTH") / length;
+            transform.diagonal().row(1)<<scale_factor; 
+
+            vec.topRows(3) =  projectedPoints4->row(3) - projectedPoints4->row(1);
+            vec.row(3)<<1;
+            length = v3.dot(vec.topRows(3))/v3.norm();
+
+
+            scale_factor = _lastTargetDimensionResult->at("HEAD_LENGTH") / length;
+            transform.diagonal().row(2)<<scale_factor; 
+                                    
+
+             _bodyGraph.getNode(_metadata.HEAD->first)->setTransform(transform);
+            //--------------head />-------------
+            
+            //---------------<rightbiceps circumference----------------
             points<<coords->at(landmark.at("RIGHT_BICEPS_CIRCUMFERENCE1")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_BICEPS_CIRCUMFERENCE2")).topRows(3).transpose(),
                 coords->at(landmark.at("RIGHT_BICEPS_CIRCUMFERENCE3")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_BICEPS_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_BICEPS_CENTER")).topRows(3).transpose();
-            double D,R,radius;
             piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
             fitCircle(projectedPoints->topRows(4),circleCenter,radius);
-            MatrixXd base(3,3);
-            Vector3d v1,v2(3),v3(3);
             v1 = planeNormal->normalized();
             v2 = (projectedPoints->row(0) - projectedPoints->bottomRows(1)).transpose();
             v3 = v1.cross(v2);
@@ -620,7 +705,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             std::cout<<"LEFTankle"<<std::endl;
 
             //---------------<right arm-------------
-            VectorXd vec = (coords->at(landmark.at("RIGHT_ACROMIALE_LANDMARK")) - coords->at(landmark.at("RIGHT_RADIALE_LANDMARK")));
+            vec = (coords->at(landmark.at("RIGHT_ACROMIALE_LANDMARK")) - coords->at(landmark.at("RIGHT_RADIALE_LANDMARK")));
             MatrixXd frameMat(4,4);
 			scale_factor = _lastTargetDimensionResult->at("SHOULDER_TO_ELBOW_LENGTH") / vec.topRows(3).norm();
 
@@ -818,8 +903,6 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
 
             std::cout<<std::endl<<std::endl<<"rightfoot"<<std::endl;
             //---------------<rightfoot-------------
-            MatrixXd points4(4,3);
-            std::shared_ptr<MatrixXd> projectedPoints4 = std::make_shared<MatrixXd>(4,3);
             points4<<coords->at(landmark.at("RIGHT_FOOT_MEDIAL_METATARSALJOINT")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_FOOT_LATERAL_METATARSALJOINT")).topRows(3).transpose(),
                 coords->at(landmark.at("RIGHT_TIP_BIG_TOE")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_EEL")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points4,planeNormal,D,R,projectedPoints4);
@@ -851,8 +934,6 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
 
             std::cout<<std::endl<<std::endl<<"leftfoot"<<std::endl;
             //---------------<leftfoot-------------
-            MatrixXd points4(4,3);
-            std::shared_ptr<MatrixXd> projectedPoints4 = std::make_shared<MatrixXd>(4,3);
             points4<<coords->at(landmark.at("LEFT_FOOT_MEDIAL_METATARSALJOINT")).topRows(3).transpose(),coords->at(landmark.at("LEFT_FOOT_LATERAL_METATARSALJOINT")).topRows(3).transpose(),
                 coords->at(landmark.at("LEFT_TIP_BIG_TOE")).topRows(3).transpose(),coords->at(landmark.at("LEFT_EEL")).topRows(3).transpose();
             piper::BodyDimPers::leastSquarePlane(points4,planeNormal,D,R,projectedPoints4);
@@ -881,6 +962,227 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
 
             _bodyGraph.getNode(_metadata.LEFT_FOOT->first)->setTransform(transform);
             //--------------leftfoot/>-------------
+
+           //--------------<pelvis--------------
+            points4<<coords->at(landmark.at("HIP_BREADTH_STANDING_RIGHT")).topRows(3).transpose(),coords->at(landmark.at("BUTTOCK_DEPTH_ANTERIOR")).topRows(3).transpose(),
+                coords->at(landmark.at("HIP_BREADTH_STANDING_LEFT")).topRows(3).transpose(),coords->at(landmark.at("BUTTOCK_DEPTH_POSTERIOR")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points4,planeNormal,D,R,projectedPoints4);
+
+            //compute distance of points from the set to plane (here spine to pelvic plane)
+            std::map<double,unsigned int> distanceToPlaneMap;
+            unsigned int pointA,pointB; 
+            std::shared_ptr<VectorXd> pointC = std::make_shared<VectorXd>(VectorXd::Zero(3));
+            piper::BodyDimPers::distancePointsSetToPlane(_metadata.SPINE_CENTROIDS->second, coords,  planeNormal,  D, distanceToPlaneMap);        
+            if(piper::BodyDimPers::getClosestOpposingSidePointsToPlane(distanceToPlaneMap, coords,  planeNormal, D, pointA, pointB )){
+                 piper::BodyDimPers::computeLinePlaneIntersection(pointA,pointB, coords, planeNormal, D, pointC);
+            }
+            _bodyGraph.getNode(_metadata.PELVIS->first)->setOrigin(*pointC);
+
+            vec.topRows(3) =  projectedPoints4->row(0) -  projectedPoints4->row(2);
+            vec.row(3)<<1;
+            length = vec.topRows(3).norm();
+
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints4->row(0) - projectedPoints4->row(2)).transpose();
+            v3 = v1.cross(v2);
+
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.PELVIS->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.PELVIS->first)->recomputeMatricesNPointsLocalCoord();
+            transform=MatrixXd::Identity(4,4);
+
+            scale_factor = _lastTargetDimensionResult->at("HIP_BREADTH_STANDING") / length;
+            transform.diagonal().row(1)<<scale_factor; 
+
+            vec2.topRows(3)=  projectedPoints4->row(1) -  projectedPoints4->row(3);
+            vec2.row(3)<<1;
+            length = vec2.topRows(3).norm();
+            scale_factor = _lastTargetDimensionResult->at("BUTTOCK_DEPTH") / length;
+            transform.diagonal().row(2)<<scale_factor; 
+
+            _bodyGraph.getNode(_metadata.PELVIS->first)->setTransform(transform);
+            //--------------pelvis />-------------
+
+            //--------------<WAIST--------------
+            points4<<coords->at(landmark.at("WAIST_BREADTH_RIGHT")).topRows(3).transpose(),coords->at(landmark.at("WAIST_DEPTH_ANTERIOR")).topRows(3).transpose(),
+                coords->at(landmark.at("WAIST_BREADTH_LEFT")).topRows(3).transpose(),coords->at(landmark.at("WAIST_DEPTH_POSTERIOR")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points4,planeNormal,D,R,projectedPoints4);
+
+            //compute distance of points from the set to plane (here spine to pelvic plane)
+            //std::map<double,unsigned int> distanceToPlaneMap;
+            //unsigned int pointA,pointB; 
+            //std::shared_ptr<VectorXd> pointC = std::make_shared<VectorXd>(VectorXd::Zero(3));
+            distancePointsSetToPlane(_metadata.SPINE_CENTROIDS->second, coords,  planeNormal,  D, distanceToPlaneMap);        
+            if(getClosestOpposingSidePointsToPlane(distanceToPlaneMap, coords,  planeNormal, D, pointA, pointB )){
+                 computeLinePlaneIntersection(pointA,pointB, coords, planeNormal, D, pointC);
+            }
+            _bodyGraph.getNode(_metadata.WAIST->first)->setOrigin(*pointC);
+
+            vec.topRows(3) =  projectedPoints4->row(0) -  projectedPoints4->row(2);
+            vec.row(3)<<1;
+            length = vec.topRows(3).norm();
+
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints4->row(0) - projectedPoints4->row(2)).transpose();
+            v3 = v1.cross(v2);
+
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.WAIST->first)->setFrame(base);
+             _bodyGraph.getNode(_metadata.WAIST->first)->recomputeMatricesNPointsLocalCoord();
+            transform=MatrixXd::Identity(4,4);
+
+            scale_factor = _lastTargetDimensionResult->at("WAIST_BREADTH") / length;
+            transform.diagonal().row(1)<<scale_factor; 
+
+            vec2.topRows(3)=  projectedPoints4->row(1) -  projectedPoints4->row(3);
+            vec2.row(3)<<1;
+            length = vec2.topRows(3).norm();
+            scale_factor = _lastTargetDimensionResult->at("WAIST_DEPTH") / length;
+            transform.diagonal().row(2)<<scale_factor; 
+
+            _bodyGraph.getNode(_metadata.WAIST->first)->setTransform(transform);
+            //--------------WAIST />-------------
+
+            //--------------<THORAX--------------
+            points4<<coords->at(landmark.at("CHEST_BREADTH_RIGHT")).topRows(3).transpose(),coords->at(landmark.at("CHEST_DEPTH_ANTERIOR")).topRows(3).transpose(),
+                coords->at(landmark.at("CHEST_BREADTH_LEFT")).topRows(3).transpose(),coords->at(landmark.at("CHEST_DEPTH_POSTERIOR")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points4,planeNormal,D,R,projectedPoints4);
+
+            //compute distance of points from the set to plane (here spine to pelvic plane)
+          //  std::map<double,unsigned int> distanceToPlaneMap;
+           // unsigned int pointA,pointB; 
+           // std::shared_ptr<VectorXd> pointC = std::make_shared<VectorXd>(VectorXd::Zero(3));
+            distancePointsSetToPlane(_metadata.SPINE_CENTROIDS->second, coords,  planeNormal,  D, distanceToPlaneMap);        
+            if(getClosestOpposingSidePointsToPlane(distanceToPlaneMap, coords,  planeNormal, D, pointA, pointB )){
+                 computeLinePlaneIntersection(pointA,pointB, coords, planeNormal, D, pointC);
+            }
+            _bodyGraph.getNode(_metadata.THORAX->first)->setOrigin(*pointC);
+
+            vec.topRows(3) =  projectedPoints4->row(0) -  projectedPoints4->row(2);
+            vec.row(3)<<1;
+            length = vec.topRows(3).norm();
+
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints4->row(0) - projectedPoints4->row(2)).transpose();
+            v3 = v1.cross(v2);
+
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.THORAX->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.THORAX->first)->recomputeMatricesNPointsLocalCoord();
+            transform=MatrixXd::Identity(4,4);
+
+            scale_factor = _lastTargetDimensionResult->at("CHEST_BREADTH") / length;
+            transform.diagonal().row(1)<<scale_factor; 
+
+            vec2.topRows(3)=  projectedPoints4->row(1) -  projectedPoints4->row(3);
+            vec2.row(3)<<1;
+            length = vec2.topRows(3).norm();
+            scale_factor = _lastTargetDimensionResult->at("CHEST_DEPTH") / length;
+            transform.diagonal().row(2)<<scale_factor; 
+
+            _bodyGraph.getNode(_metadata.THORAX->first)->setTransform(transform);
+            //--------------THORAX />-------------
+
+            //--------------<shoulderbreadth--------------
+            points4<<coords->at(landmark.at("RIGHT_ACROMIALE_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("SHOULDER_DEPTH_ANTERIOR")).topRows(3).transpose(),
+                coords->at(landmark.at("LEFT_ACROMIALE_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("SHOULDER_DEPTH_POSTERIOR")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points4,planeNormal,D,R,projectedPoints4);
+
+            //compute distance of points from the set to plane (here spine to pelvic plane)
+          //  std::map<double,unsigned int> distanceToPlaneMap;
+           // unsigned int pointA,pointB; 
+            //std::shared_ptr<VectorXd> pointC = std::make_shared<VectorXd>(VectorXd::Zero(3));
+            distancePointsSetToPlane(_metadata.SPINE_CENTROIDS->second, coords,  planeNormal,  D, distanceToPlaneMap);        
+            if(getClosestOpposingSidePointsToPlane(distanceToPlaneMap, coords,  planeNormal, D, pointA, pointB )){
+                 computeLinePlaneIntersection(pointA,pointB, coords, planeNormal, D, pointC);
+            }
+            _bodyGraph.getNode(_metadata.SHOULDER->first)->setOrigin(*pointC);
+
+            vec.topRows(3) =  projectedPoints4->row(0) -  projectedPoints4->row(2);
+            vec.row(3)<<1;
+            length = vec.topRows(3).norm();
+
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints4->row(0) - projectedPoints4->row(2)).transpose();
+            v3 = v1.cross(v2);
+
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.SHOULDER->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.SHOULDER->first)->recomputeMatricesNPointsLocalCoord();
+            transform=MatrixXd::Identity(4,4);
+
+            scale_factor = _lastTargetDimensionResult->at("SHOULDER_BREADTH") / length;
+            transform.diagonal().row(1)<<scale_factor; 
+            
+            //using the same scale factor to resize shoulder depth since the dimension is not provided by gebod ?
+            transform.diagonal().row(2)<<scale_factor; 
+
+            _bodyGraph.getNode(_metadata.SHOULDER->first)->setTransform(transform);
+
+            //--------------shoulderbreadth />-------------
+
+            //--------------<shoulderheight--------------
+            points4<<coords->at(landmark.at("SITTING_PLANE_RIGHT")).topRows(3).transpose(),coords->at(landmark.at("SITTING_PLANE_ANTERIOR")).topRows(3).transpose(),
+                coords->at(landmark.at("SITTING_PLANE_LEFT")).topRows(3).transpose(),coords->at(landmark.at("SITTING_PLANE_POSTERIOR")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points4,planeNormal,D,R,projectedPoints4);
+
+            vec = coords->at(landmark.at("RIGHT_ACROMIALE_LANDMARK"))-coords->at(landmark.at("SITTING_SURFACE_ORIGIN"));
+            vec.row(3)<<1;
+
+            length = planeNormal->dot(vec.topRows(3)) / planeNormal->norm();
+
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints4->row(0) - projectedPoints4->row(2)).transpose();
+            v3 = v1.cross(v2);
+
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.SHOULDER_HEIGHT->first)->setFrame(base);
+             _bodyGraph.getNode(_metadata.SHOULDER_HEIGHT->first)->recomputeMatricesNPointsLocalCoord();
+            transform=MatrixXd::Identity(4,4);
+
+            scale_factor = (_lastTargetDimensionResult->at("SEATED_HEIGHT")+_lastTargetDimensionResult->at("SHOULDER_HEIGHT")-_lastTargetDimensionResult->at("STANDING_HEIGHT")) / length;
+            transform.diagonal().row(0)<<scale_factor; 
+
+            _bodyGraph.getNode(_metadata.SHOULDER_HEIGHT->first)->setTransform(transform);
+            //--------------shoulderheight />-------------
+
+            
+            //--------------<rightArmpit------------------
+            points4<<coords->at(landmark.at("RIGHT_ANTERIOR_SCYE_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_POSTERIOR_SCYE_LANDMARK")).topRows(3).transpose(),
+                coords->at(landmark.at("RIGHT_ACROMIALE_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("ARMPIT_RIGHT_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points4,planeNormal,D,R,projectedPoints4);
+            fitCircle(projectedPoints4->topRows(3),circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints4->row(3) - projectedPoints4->row(2)).transpose();
+            v3 = v1.cross(v2);
+            double initShoulderHeight=length;
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.RIGHT_ARMPIT->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.RIGHT_ARMPIT->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = (_lastTargetDimensionResult->at("SHOULDER_HEIGHT")-_lastTargetDimensionResult->at("ARMPIT_HEIGHT")) / ( 2*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.RIGHT_ARMPIT->first)->setTransform(transform);
+            //--------------rightArmpit/>-----------------
+            
+            //--------------<leftArmpit------------------
+            points4<<coords->at(landmark.at("LEFT_ANTERIOR_SCYE_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("LEFT_POSTERIOR_SCYE_LANDMARK")).topRows(3).transpose(),
+                coords->at(landmark.at("LEFT_ACROMIALE_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("ARMPIT_LEFT_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points4,planeNormal,D,R,projectedPoints4);
+            fitCircle(projectedPoints4->topRows(3),circleCenter,radius);
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints4->row(3) - projectedPoints4->row(2)).transpose();
+            v3 = v1.cross(v2);
+
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.LEFT_ARMPIT->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.LEFT_ARMPIT->first)->recomputeMatricesNPointsLocalCoord();
+            scale_factor = (_lastTargetDimensionResult->at("SHOULDER_HEIGHT")-_lastTargetDimensionResult->at("ARMPIT_HEIGHT")) / ( 2*radius );
+            transform=MatrixXd::Identity(4,4);
+            transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
+            _bodyGraph.getNode(_metadata.LEFT_ARMPIT->first)->setTransform(transform);
+            //--------------leftArmpit/>-----------------
+
 
 			/*MatrixXd pts;
 			std::shared_ptr<VectorXd> ABC=std::make_shared<VectorXd>();
@@ -1086,7 +1388,7 @@ void BodyDimPersPiperInterface::reCompute()
 
 }
 */
-
+/*
 void leastSquarePlane(Ref<MatrixXd> pts, std::shared_ptr<VectorXd> ABC, double& D, double& R, std::shared_ptr<MatrixXd > ptsP ){
 	MatrixXd centroid = pts.rowwise() - pts.colwise().mean();
 	JacobiSVD<MatrixXd> svd(centroid, ComputeThinU | ComputeThinV);
@@ -1097,4 +1399,6 @@ void leastSquarePlane(Ref<MatrixXd> pts, std::shared_ptr<VectorXd> ABC, double& 
 	R=(svd.matrixU().col(minIndex)*minSingularValue).norm();
 	*ptsP = pts - ((pts * (*ABC) ).rowwise()+(VectorXd::Ones((*ABC).cols())*D).transpose())*ABC->transpose();
 }
+
+*/
 

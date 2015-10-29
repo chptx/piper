@@ -4,11 +4,15 @@ namespace BodyDimPers {
 
     void tempHardCodedMetadata::mapPtIdsToLandmarks(std::map<std::string, unsigned int >& m_landmarkNameIds){
                 m_landmarkNameIds.insert(std::make_pair("HEAD_MAXIMUM_HZ_BREADTH_ABOVE_EAR_RIGHT",0));
+                m_landmarkNameIds.insert(std::make_pair("FRANKFORT_PLANE_RIGHT",0));
                 m_landmarkNameIds.insert(std::make_pair("HEAD_MENTON_LANDMARK",1));
                 m_landmarkNameIds.insert(std::make_pair("HEAD_TOP",2));
                 m_landmarkNameIds.insert(std::make_pair("HEAD_OCCIPUT",3));
+                m_landmarkNameIds.insert(std::make_pair("FRANKFORT_PLANE_POSTERIOR",3));
                 m_landmarkNameIds.insert(std::make_pair("HEAD_GLABELLA_LANDMARK",4));
+                m_landmarkNameIds.insert(std::make_pair("FRANKFORT_PLANE_ANTERIOR",4));
                 m_landmarkNameIds.insert(std::make_pair("HEAD_MAXIMUM_HZ_BREADTH_ABOVE_EAR_LEFT",5));                
+                m_landmarkNameIds.insert(std::make_pair("FRANKFORT_PLANE_LEFT",5));                
                 m_landmarkNameIds.insert(std::make_pair("HEAD_ORIGIN",58));
                 m_landmarkNameIds.insert(std::make_pair("CHEST_DEPTH_ANTERIOR",59));
                 m_landmarkNameIds.insert(std::make_pair("WAIST_DEPTH_ANTERIOR",60));
@@ -20,11 +24,17 @@ namespace BodyDimPers {
                 m_landmarkNameIds.insert(std::make_pair("CHEST_BREADTH_LEFT",66));
                 m_landmarkNameIds.insert(std::make_pair("PELVIS_TOP",78));
                 m_landmarkNameIds.insert(std::make_pair("HIP_BREADTH_STANDING_RIGHT",79));
+                m_landmarkNameIds.insert(std::make_pair("SITTING_PLANE_RIGHT",79));
                 m_landmarkNameIds.insert(std::make_pair("BUTTOCK_DEPTH_ANTERIOR",80));
+                m_landmarkNameIds.insert(std::make_pair("SITTING_PLANE_ANTERIOR",80));
                 m_landmarkNameIds.insert(std::make_pair("HIP_BREADTH_STANDING_LEFT",81));
+                m_landmarkNameIds.insert(std::make_pair("SITTING_PLANE_LEFT",81));
                 m_landmarkNameIds.insert(std::make_pair("BUTTOCK_DEPTH_POSTERIOR",82));
+                m_landmarkNameIds.insert(std::make_pair("SITTING_PLANE_POSTERIOR",82));
                 m_landmarkNameIds.insert(std::make_pair("RIGHT_ACROMIALE_LANDMARK",83));
+                m_landmarkNameIds.insert(std::make_pair("SHOULDER_DEPTH_ANTERIOR",84));
                 m_landmarkNameIds.insert(std::make_pair("LEFT_ACROMIALE_LANDMARK",85));
+                m_landmarkNameIds.insert(std::make_pair("SHOULDER_DEPTH_POSTERIOR",86));
                 m_landmarkNameIds.insert(std::make_pair("SHOULDER_ORIGIN",86));
                 m_landmarkNameIds.insert(std::make_pair("NECK_LANDMARK_FRONTAL_RIGHT",87));
                 m_landmarkNameIds.insert(std::make_pair("NECK_LANDMARK_MEDIASAGITAL_ANTERIOR",88));
@@ -155,12 +165,14 @@ namespace BodyDimPers {
     void tempHardCodedMetadata::mapPtIdsToEntities(std::map<std::string, std::vector<unsigned int > >& m_entitiesCtrlPtIds){
 
                  HEAD = &(*m_entitiesCtrlPtIds.insert(std::make_pair("HEAD",std::vector<unsigned int>())).first);
+                 HEAD_HEIGHT = &(*m_entitiesCtrlPtIds.insert(std::make_pair("HEAD_HEIGHT",std::vector<unsigned int>())).first);
                  TRUNK = &(* m_entitiesCtrlPtIds.insert(std::make_pair("TRUNK",std::vector<unsigned int>())).first);
                  SPINE = &(* m_entitiesCtrlPtIds.insert(std::make_pair("SPINE",std::vector<unsigned int>())).first);
                  NECK = &(* m_entitiesCtrlPtIds.insert(std::make_pair("NECK",std::vector<unsigned int>())).first);
                  THORAX = &(* m_entitiesCtrlPtIds.insert(std::make_pair("THORAX",std::vector<unsigned int>())).first);
                  WAIST = &(* m_entitiesCtrlPtIds.insert(std::make_pair("WAIST",std::vector<unsigned int>())).first);
                  PELVIS = &(* m_entitiesCtrlPtIds.insert(std::make_pair("PELVIS",std::vector<unsigned int>())).first);
+                 SHOULDER_HEIGHT = &(* m_entitiesCtrlPtIds.insert(std::make_pair("SHOULDER_HEIGHT",std::vector<unsigned int>())).first);
                  SHOULDER = &(* m_entitiesCtrlPtIds.insert(std::make_pair("SHOULDER",std::vector<unsigned int>())).first);
                  RIGHT_UPPER_LEG = &(* m_entitiesCtrlPtIds.insert(std::make_pair("RIGHT_UPPER_LEG",std::vector<unsigned int>())).first);
                  LEFT_UPPER_LEG = &(* m_entitiesCtrlPtIds.insert(std::make_pair("LEFT_UPPER_LEG",std::vector<unsigned int>())).first);
@@ -196,20 +208,20 @@ namespace BodyDimPers {
                  LEFT_HAND = &(* m_entitiesCtrlPtIds.insert(std::make_pair("LEFT_HAND",std::vector<unsigned int>())).first);
                  RIGHT_WRIST = &(* m_entitiesCtrlPtIds.insert(std::make_pair("RIGHT_WRIST",std::vector<unsigned int>())).first);
                  LEFT_WRIST = &(* m_entitiesCtrlPtIds.insert(std::make_pair("LEFT_WRIST",std::vector<unsigned int>())).first);
+                 SPINE_CENTROIDS = &(* m_entitiesCtrlPtIds.insert(std::make_pair("SPINE_CENTROIDS",std::vector<unsigned int>())).first);
 
                 for(unsigned int i=0; i<6 ; ++i ) { (*HEAD).second.push_back(i);}
-                (*TRUNK).second.push_back(2); //HEAD ORIGIN transformed by TRUNK
                 for(unsigned int i=6; i<59 ; ++i ) { (*SPINE).second.push_back(i);} // toujours la question des appartenances ; head origin est il head ou trunk, et la relation entre les entite/dimension est elle child ou orphan_child ?
                 for(unsigned int i=59; i<60 ; ++i ) { (*THORAX).second.push_back(i);} //bon exemple : les points sont ils des points transformes par thorax ? ou par trunk ? => ils sont transforme pour thorax, waist, pelvis(a reverifier) neck, par leur entite/dimension ainsi que par trunk car c'est des children
                 for(unsigned int i=60; i<64 ; ++i ) { (*WAIST).second.push_back(i);}
                 (*TRUNK).second.push_back(62); //origine de waist redimensionne par trunk
                 for(unsigned int i=64; i<67 ; ++i ) { (*THORAX).second.push_back(i);}
                 (*TRUNK).second.push_back(65); //origine de thorax redimensionne par trunk
-                for(unsigned int i=67; i<79 ; ++i ) { (*SPINE).second.push_back(i);}
+                for(unsigned int i=67; i<79 ; ++i ) { (*SPINE_CENTROIDS).second.push_back(i);}
                 for(unsigned int i=79; i<83 ; ++i ) { (*PELVIS).second.push_back(i);}
                 (*TRUNK).second.push_back(82); //origine de pelvis redimensionne par trunk
                 for(unsigned int i=83; i<87 ; ++i ) { (*SHOULDER).second.push_back(i);} // qttention il faudra creer une autre entite/dimension pour shoulder height et l'entite shoulder height sera le parent de shoulder breatdh ? et probablement orphan child de trunk
-                (*TRUNK).second.push_back(86); //origine de shoulder redimensionne par trunk
+                (*SHOULDER_HEIGHT).second.push_back(86); //origine de shoulder redimensionne par shoulderheight // pas necessaire car redimensionne aussi par shoulder, et comme shoulder est child de shoulderheight, la valeur est ecrase par celle de shoulder
                 for(unsigned int i=87; i<91 ; ++i ) { (*NECK).second.push_back(i);}
                 for(unsigned int i=91; i<93 ; ++i ) { (*RIGHT_HAND).second.push_back(i);}
                 for(unsigned int i=93; i<95 ; ++i ) { (*RIGHT_ARMPIT).second.push_back(i);}
@@ -228,7 +240,7 @@ namespace BodyDimPers {
                 for(unsigned int i=123; i<127 ; ++i ) { (*LEFT_FOREARM_CIRCUMFERENCE).second.push_back(i);}
                 for(unsigned int i=128; i<131 ; ++i ) { (*LEFT_WRIST).second.push_back(i);}
                 (*TRUNK).second.push_back(131); //TRUNK ORIGIN
-                for(unsigned int i=131; i<133 ; ++i ) { (*SPINE).second.push_back(i);}
+                for(unsigned int i=131; i<133 ; ++i ) { (*SPINE_CENTROIDS).second.push_back(i);}
                 for(unsigned int i=133; i<137 ; ++i ) { (*RIGHT_ANKLE).second.push_back(i);}
                 for(unsigned int i=137; i<140 ; ++i ) { (*RIGHT_FOOT).second.push_back(i);}
                 for(unsigned int i=140; i<141 ; ++i ) { (*RIGHT_KNEE_HEIGHT).second.push_back(i);} //heel = foot origin

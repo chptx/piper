@@ -110,11 +110,25 @@ bool BodyGraphNode::isOriginAnId(){
 
 void BodyGraphNode::setOrigin( unsigned int originId){
     _originCoordId = originId;
+    _isOriginAnId = true;
 }
 
 void BodyGraphNode::setOrigin( const Ref<const VectorXd > origin){
-    _origin = origin;
+  if(origin.rows()==4)
+        _origin = origin;
+    else if(origin.rows()==3)
+    {
+        _origin = VectorXd::Zero(4);
+        _origin << origin,1;
+    }
+    else{
+        _origin = VectorXd::Zero(4);
+        _origin(3)=1;
+    }
+
+    _isOriginAnId = false;
 }
+
 
 Ref<const MatrixXd> BodyGraphNode::getLocalToAbsoluteMatrix(){
     if(isOrphan()){
@@ -136,7 +150,18 @@ void BodyGraphNode::recomputeMatricesNPointsLocalCoord(){
     {
         (*it).second=_parentToLocalMat*oldLocalToParentMat*(*it).second;
     }
+
+    computeChildrenLocalGlobalMatrices();
 }
+
+void BodyGraphNode::computeChildrenLocalGlobalMatrices(){
+    computeLocalGlobalMatrices();
+        for(auto it=_children.begin(); it!=_children.end();++it){
+        (*it)->computeChildrenLocalGlobalMatrices();
+    }
+}
+
+
 
 void BodyGraphNode::computeLocalGlobalMatrices(){
     MatrixXd tempAbsoluteMatrix = MatrixXd::Identity(4,4);
