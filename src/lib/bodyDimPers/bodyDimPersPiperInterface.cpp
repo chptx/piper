@@ -160,30 +160,30 @@ void BodyDimPersPiperInterface::createGraph(){
     BodyGraphNode& n_waist = _bodyGraph.addNode(n_trunk,_metadata.WAIST->first,"WAIST_DEPTH_POSTERIOR",true);
     BodyGraphNode& n_pelvis = _bodyGraph.addNode(n_trunk,_metadata.PELVIS->first,"BUTTOCK_DEPTH_POSTERIOR",true);
     BodyGraphNode& n_shoulder = _bodyGraph.addNode(n_trunk,_metadata.SHOULDER->first,"SHOULDER_ORIGIN",true); //ajouter un shoulder_height entitydim qui serait orphan child
-    BodyGraphNode& n_rightleg = _bodyGraph.addNode(n_trunk,_metadata.RIGHT_UPPER_LEG->first,"RIGHT_LEG_ORIGIN",true); // revoir ce que fait fabien avec les legs et le rapport entre buttock depth et knee height ?? et surtout voir si la hauteur et la profondeur de positionnement de ce point de leg  origin ne devrait pas etre dependant du scale sur le pelvis 
-    BodyGraphNode& n_leftleg = _bodyGraph.addNode(n_trunk,_metadata.LEFT_UPPER_LEG->first,"LEFT_LEG_ORIGIN",true); // revoir ce que fait fabien avec les legs et le rapport entre buttock depth et knee height ?? et surtout voir si la hauteur et la profondeur de positionnement de ce point de leg  origin ne devrait pas etre dependant du scale sur le pelvis 
+    BodyGraphNode& n_rightupperleg = _bodyGraph.addNode(n_trunk,_metadata.RIGHT_UPPER_LEG->first,"RIGHT_LEG_ORIGIN",true); // revoir ce que fait fabien avec les legs et le rapport entre buttock depth et knee height ?? et surtout voir si la hauteur et la profondeur de positionnement de ce point de leg  origin ne devrait pas etre dependant du scale sur le pelvis 
+    BodyGraphNode& n_leftupperleg = _bodyGraph.addNode(n_trunk,_metadata.LEFT_UPPER_LEG->first,"LEFT_LEG_ORIGIN",true); // revoir ce que fait fabien avec les legs et le rapport entre buttock depth et knee height ?? et surtout voir si la hauteur et la profondeur de positionnement de ce point de leg  origin ne devrait pas etre dependant du scale sur le pelvis 
                 
     // il faudra revoir la transformation de cette entitedim, notamment verifier que ce ne serait pas plutot un truc du type standing height - sitting height - knee height = tigh length
-    BodyGraphNode& n_righttigh = _bodyGraph.addNode(n_rightleg,_metadata.RIGHT_THIGH->first,"RIGHT_LEG_ORIGIN",false); //reverifier si la longueur de la tigh n'existe pas qqpart ? et si ce n'est pas le parent de tight circumference
-    BodyGraphNode& n_lefttigh = _bodyGraph.addNode(n_leftleg,_metadata.LEFT_THIGH->first,"LEFT_LEG_ORIGIN",false); //attention, le centre du scale devrait plutot etre barycentre des points de circumference : => faut il utiliser une autre origine ou un autre graphnode pour positionner la transfo de tigh correctement ?
+    BodyGraphNode& n_righttigh = _bodyGraph.addNode(n_rightupperleg,_metadata.RIGHT_THIGH->first,"RIGHT_LEG_ORIGIN",true); //reverifier si la longueur de la tigh n'existe pas qqpart ? et si ce n'est pas le parent de tight circumference
+    BodyGraphNode& n_lefttigh = _bodyGraph.addNode(n_leftupperleg,_metadata.LEFT_THIGH->first,"LEFT_LEG_ORIGIN",true); //attention, le centre du scale devrait plutot etre barycentre des points de circumference : => faut il utiliser une autre origine ou un autre graphnode pour positionner la transfo de tigh correctement ?
                 
     BodyGraphNode& n_righttighcircum = _bodyGraph.addNode(n_righttigh,_metadata.RIGHT_THIGH_CIRCUMFERENCE->first,"RIGHT_LEG_ORIGIN",false); //reverifier si la longueur de la tigh n'existe pas qqpart ? et si ce n'est pas le parent de tight circumference
     BodyGraphNode& n_lefttighcircum = _bodyGraph.addNode(n_lefttigh,_metadata.LEFT_THIGH_CIRCUMFERENCE->first,"LEFT_LEG_ORIGIN",false); //attention, le centre du scale devrait plutot etre barycentre des points de circumference : => faut il utiliser une autre origine ou un autre graphnode pour positionner la transfo de tigh correctement ?
 
-    BodyGraphNode& n_righknee = _bodyGraph.addNode(n_righttigh,_metadata.RIGHT_KNEE->first,"RIGHT_MIDPATELLA_LANDMARK",false);
-    BodyGraphNode& n_leftknee = _bodyGraph.addNode(n_lefttigh,_metadata.LEFT_KNEE->first,"LEFT_MIDPATELLA_LANDMARK",false);
+    BodyGraphNode& n_righknee = _bodyGraph.addNode(n_rightupperleg,_metadata.RIGHT_KNEE->first,"RIGHT_MIDPATELLA_LANDMARK",true);
+    BodyGraphNode& n_leftknee = _bodyGraph.addNode(n_rightupperleg,_metadata.LEFT_KNEE->first,"LEFT_MIDPATELLA_LANDMARK",true);
 
-    BodyGraphNode& n_rightkneeheight = _bodyGraph.addNode(n_righttigh,_metadata.RIGHT_KNEE_HEIGHT->first,"RIGHT_MIDPATELLA_LANDMARK",true);
-    BodyGraphNode& n_leftkneeheight = _bodyGraph.addNode(n_lefttigh,_metadata.LEFT_KNEE_HEIGHT->first,"LEFT_MIDPATELLA_LANDMARK",true);
+    BodyGraphNode& n_rightkneeheight = _bodyGraph.addNode(n_rightupperleg,_metadata.RIGHT_KNEE_HEIGHT->first,"RIGHT_MIDPATELLA_LANDMARK",true);
+    BodyGraphNode& n_leftkneeheight = _bodyGraph.addNode(n_rightupperleg,_metadata.LEFT_KNEE_HEIGHT->first,"LEFT_MIDPATELLA_LANDMARK",true);
                             
-    BodyGraphNode& n_rightupperleg = _bodyGraph.addNode(n_righttigh,_metadata.RIGHT_UPPER_LEG_CIRCUMFERENCE->first,"RIGHT_UPPER_LEG_CIRCUMFERENCE_ORIGIN",false); //verifier que cette origine ne serait pas plutot le centre de gravite des point de la circonference plutot que ce point a l'exterieur ?
-    BodyGraphNode& n_leftupperleg = _bodyGraph.addNode(n_lefttigh,_metadata.LEFT_UPPER_LEG_CIRCUMFERENCE->first,"LEFT_UPPER_LEG_CIRCUMFERENCE_ORIGIN",false); //verifier que cette origine ne serait pas plutot le centre de gravite des point de la circonference plutot que ce point a l'exterieur ?
+    BodyGraphNode& n_rightupperlegcircumference = _bodyGraph.addNode(n_righttigh,_metadata.RIGHT_UPPER_LEG_CIRCUMFERENCE->first,"RIGHT_UPPER_LEG_CIRCUMFERENCE_ORIGIN",false); //verifier que cette origine ne serait pas plutot le centre de gravite des point de la circonference plutot que ce point a l'exterieur ?
+    BodyGraphNode& n_leftupperlegcircumference = _bodyGraph.addNode(n_lefttigh,_metadata.LEFT_UPPER_LEG_CIRCUMFERENCE->first,"LEFT_UPPER_LEG_CIRCUMFERENCE_ORIGIN",false); //verifier que cette origine ne serait pas plutot le centre de gravite des point de la circonference plutot que ce point a l'exterieur ?
 
-    BodyGraphNode& n_rightcalf = _bodyGraph.addNode(n_rightkneeheight,_metadata.RIGHT_CALF->first,"RIGHT_CALF_LANDMARK",false); //verifier si on ne peut pas plutot prendre une meilleure origine = centre du barycentre de la circonfrerence
-    BodyGraphNode& n_leftcalf = _bodyGraph.addNode(n_leftkneeheight,_metadata.LEFT_CALF->first,"LEFT_CALF_LANDMARK",false); //verifier si on ne peut pas plutot prendre une meilleure origine = centre du barycentre de la circonfrerence
+    BodyGraphNode& n_rightcalf = _bodyGraph.addNode(n_rightkneeheight,_metadata.RIGHT_CALF->first,"RIGHT_CALF_LANDMARK",true); //verifier si on ne peut pas plutot prendre une meilleure origine = centre du barycentre de la circonfrerence
+    BodyGraphNode& n_leftcalf = _bodyGraph.addNode(n_leftkneeheight,_metadata.LEFT_CALF->first,"LEFT_CALF_LANDMARK",true); //verifier si on ne peut pas plutot prendre une meilleure origine = centre du barycentre de la circonfrerence
 
-    BodyGraphNode& n_rightankle = _bodyGraph.addNode(n_rightkneeheight,_metadata.RIGHT_ANKLE->first,"RIGHT_ANKLE_LANDMARK",false); //verifier si on ne peut pas plutot prendre une meilleure origine = centre du barycentre de la circonfrerence
-    BodyGraphNode& n_leftankle = _bodyGraph.addNode(n_leftkneeheight,_metadata.LEFT_ANKLE->first,"LEFT_ANKLE_LANDMARK",false); //verifier si on ne peut pas plutot prendre une meilleure origine = centre du barycentre de la circonfrerence
+    BodyGraphNode& n_rightankle = _bodyGraph.addNode(n_rightkneeheight,_metadata.RIGHT_ANKLE->first,"RIGHT_ANKLE_LANDMARK",true); //verifier si on ne peut pas plutot prendre une meilleure origine = centre du barycentre de la circonfrerence
+    BodyGraphNode& n_leftankle = _bodyGraph.addNode(n_leftkneeheight,_metadata.LEFT_ANKLE->first,"LEFT_ANKLE_LANDMARK",true); //verifier si on ne peut pas plutot prendre une meilleure origine = centre du barycentre de la circonfrerence
 
     BodyGraphNode& n_rightfoot = _bodyGraph.addNode(n_rightkneeheight,_metadata.RIGHT_FOOT->first,"RIGHT_EEL",true); //verifier si on ne peut pas plutot prendre une meilleure origine = centre du barycentre de la circonfrerence
     BodyGraphNode& n_leftfoot = _bodyGraph.addNode(n_leftkneeheight,_metadata.LEFT_FOOT->first,"LEFT_EEL",true); //verifier si on ne peut pas plutot prendre une meilleure origine = centre du barycentre de la circonfrerence
@@ -723,7 +723,164 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             _bodyGraph.getNode(_metadata.LEFT_HAND->first)->setTransform(transform);
             //--------------left forearm/>-------------
 
+            //---------------<right upperleg-------------
+           vec = ( coords->at(landmark.at("RIGHT_SUPRAPATELLA_LANDMARK")) - coords->at(landmark.at("RIGHT_LEG_ORIGIN")));
+           vec.row(3)<<1; vec2.row(3)<<1; 
+        
+            length = vec.topRows(3).norm();
+			scale_factor = (_lastTargetDimensionResult->at("STANDING_HEIGHT")-_lastTargetDimensionResult->at("SEATED_HEIGHT")+_lastTargetDimensionResult->at("BUTTOCK_DEPTH")/2-_lastTargetDimensionResult->at("BUTTOCK_DEPTH")/2-_lastTargetDimensionResult->at("KNEE_HEIGHT_SEATED")) / length;
+           
+           t1=Eigen::AngleAxis<double>(atan(vec.y()/vec.x()),Vector3d(0,0,1));
+           t2=Eigen::AngleAxis<double>(atan(-(t1.matrix().inverse()*vec).z()/(t1.matrix().inverse()*vec).x()),Vector3d(0,1,0));
 
+           frameMat=(t1*t2).matrix();
+
+           _bodyGraph.getNode(_metadata.RIGHT_UPPER_LEG->first)->setFrame(frameMat.topLeftCorner(3,3));
+
+            _bodyGraph.getNode(_metadata.RIGHT_UPPER_LEG->first)->recomputeMatricesNPointsLocalCoord();
+
+            transform = MatrixXd::Identity(4,4);
+
+            transform.diagonal().topRows(3)<<scale_factor,1,1;
+            _bodyGraph.getNode(_metadata.RIGHT_UPPER_LEG->first)->setTransform(transform);
+            //--------------right upperleg/>-------------
+
+
+            //---------------<left upperleg-------------
+            vec = ( coords->at(landmark.at("LEFT_SUPRAPATELLA_LANDMARK")) - coords->at(landmark.at("LEFT_LEG_ORIGIN")));
+            vec.row(3)<<1; vec2.row(3)<<1; 
+            
+        
+            length = vec.topRows(3).norm();
+			scale_factor = (_lastTargetDimensionResult->at("STANDING_HEIGHT")-_lastTargetDimensionResult->at("SEATED_HEIGHT")+_lastTargetDimensionResult->at("BUTTOCK_DEPTH")/2-_lastTargetDimensionResult->at("BUTTOCK_DEPTH")/2-_lastTargetDimensionResult->at("KNEE_HEIGHT_SEATED")) / length;
+           
+            t1=Eigen::AngleAxis<double>(atan(vec.y()/vec.x()),Vector3d(0,0,1));
+            t2=Eigen::AngleAxis<double>(atan(-(t1.matrix().inverse()*vec).z()/(t1.matrix().inverse()*vec).x()),Vector3d(0,1,0));
+
+            frameMat=(t1*t2).matrix();
+
+            _bodyGraph.getNode(_metadata.LEFT_UPPER_LEG->first)->setFrame(frameMat.topLeftCorner(3,3));
+
+            _bodyGraph.getNode(_metadata.LEFT_UPPER_LEG->first)->recomputeMatricesNPointsLocalCoord();
+
+            transform = MatrixXd::Identity(4,4);
+
+            transform.diagonal().topRows(3)<<scale_factor,1,1;
+            _bodyGraph.getNode(_metadata.LEFT_UPPER_LEG->first)->setTransform(transform);
+            //--------------left upperleg/>-------------
+
+            //---------------<right lowerleg-------------
+           vec = ( coords->at(landmark.at("RIGHT_EEL")) -  coords->at(landmark.at("RIGHT_SUPRAPATELLA_LANDMARK")));
+           vec.row(3)<<1; vec2.row(3)<<1; 
+            
+        
+            length = vec.topRows(3).norm();
+			scale_factor = (_lastTargetDimensionResult->at("KNEE_HEIGHT_SEATED")) / length;
+           
+           t1=Eigen::AngleAxis<double>(atan(vec.y()/vec.x()),Vector3d(0,0,1));
+           t2=Eigen::AngleAxis<double>(atan(-(t1.matrix().inverse()*vec).z()/(t1.matrix().inverse()*vec).x()),Vector3d(0,1,0));
+
+           frameMat=(t1*t2).matrix();
+
+           _bodyGraph.getNode(_metadata.RIGHT_KNEE_HEIGHT->first)->setFrame(frameMat.topLeftCorner(3,3));
+
+           _bodyGraph.getNode(_metadata.RIGHT_KNEE_HEIGHT->first)->recomputeMatricesNPointsLocalCoord();
+
+            transform = MatrixXd::Identity(4,4);
+
+            transform.diagonal().topRows(3)<<scale_factor,1,1;
+            _bodyGraph.getNode(_metadata.RIGHT_KNEE_HEIGHT->first)->setTransform(transform);
+            //--------------right lowerleg/>-------------
+
+            //---------------<left lowerleg-------------
+           vec = ( coords->at(landmark.at("LEFT_EEL")) -  coords->at(landmark.at("LEFT_SUPRAPATELLA_LANDMARK")));
+           vec.row(3)<<1; vec2.row(3)<<1; 
+            
+        
+            length = vec.topRows(3).norm();
+			scale_factor = (_lastTargetDimensionResult->at("KNEE_HEIGHT_SEATED")) / length;
+           
+           t1=Eigen::AngleAxis<double>(atan(vec.y()/vec.x()),Vector3d(0,0,1));
+           t2=Eigen::AngleAxis<double>(atan(-(t1.matrix().inverse()*vec).z()/(t1.matrix().inverse()*vec).x()),Vector3d(0,1,0));
+
+           frameMat=(t1*t2).matrix();
+
+           _bodyGraph.getNode(_metadata.LEFT_KNEE_HEIGHT->first)->setFrame(frameMat.topLeftCorner(3,3));
+
+            _bodyGraph.getNode(_metadata.LEFT_KNEE_HEIGHT->first)->recomputeMatricesNPointsLocalCoord();
+
+            transform = MatrixXd::Identity(4,4);
+
+            transform.diagonal().topRows(3)<<scale_factor,1,1;
+            _bodyGraph.getNode(_metadata.LEFT_KNEE_HEIGHT->first)->setTransform(transform);
+            //--------------left lowerleg/>-------------
+
+
+            std::cout<<std::endl<<std::endl<<"rightfoot"<<std::endl;
+            //---------------<rightfoot-------------
+            MatrixXd points4(4,3);
+            std::shared_ptr<MatrixXd> projectedPoints4 = std::make_shared<MatrixXd>(4,3);
+            points4<<coords->at(landmark.at("RIGHT_FOOT_MEDIAL_METATARSALJOINT")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_FOOT_LATERAL_METATARSALJOINT")).topRows(3).transpose(),
+                coords->at(landmark.at("RIGHT_TIP_BIG_TOE")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_EEL")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points4,planeNormal,D,R,projectedPoints4);
+
+            vec.topRows(3) =  projectedPoints4->row(2) -  projectedPoints4->row(3);
+            vec.row(3)<<1;
+            length = vec.topRows(3).norm();
+
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints4->row(2) - projectedPoints4->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.RIGHT_FOOT->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.RIGHT_FOOT->first)->recomputeMatricesNPointsLocalCoord();
+            transform=MatrixXd::Identity(4,4);
+
+            scale_factor = _lastTargetDimensionResult->at("FOOT_LENGTH") / length;
+            transform.diagonal().row(1)<<scale_factor; 
+
+            vec2.topRows(3)=  projectedPoints4->row(0) -  projectedPoints4->row(1);
+            vec2.row(3)<<1;
+            length = vec2.topRows(3).norm();
+            scale_factor = _lastTargetDimensionResult->at("FOOT_BREADTH") / length;
+            transform.diagonal().row(2)<<scale_factor; 
+
+            _bodyGraph.getNode(_metadata.RIGHT_FOOT->first)->setTransform(transform);
+            //--------------rightfoot/>-------------
+
+            std::cout<<std::endl<<std::endl<<"leftfoot"<<std::endl;
+            //---------------<leftfoot-------------
+            MatrixXd points4(4,3);
+            std::shared_ptr<MatrixXd> projectedPoints4 = std::make_shared<MatrixXd>(4,3);
+            points4<<coords->at(landmark.at("LEFT_FOOT_MEDIAL_METATARSALJOINT")).topRows(3).transpose(),coords->at(landmark.at("LEFT_FOOT_LATERAL_METATARSALJOINT")).topRows(3).transpose(),
+                coords->at(landmark.at("LEFT_TIP_BIG_TOE")).topRows(3).transpose(),coords->at(landmark.at("LEFT_EEL")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points4,planeNormal,D,R,projectedPoints4);
+
+            vec.topRows(3) =  projectedPoints4->row(2) -  projectedPoints4->row(3);
+            vec.row(3)<<1;
+            length = vec.topRows(3).norm();
+
+            v1 = planeNormal->normalized();
+            v2 = (projectedPoints4->row(2) - projectedPoints4->bottomRows(1)).transpose();
+            v3 = v1.cross(v2);
+
+            base<<v1,v2.normalized(),v3.normalized();
+            _bodyGraph.getNode(_metadata.LEFT_FOOT->first)->setFrame(base);
+            _bodyGraph.getNode(_metadata.LEFT_FOOT->first)->recomputeMatricesNPointsLocalCoord();
+            transform=MatrixXd::Identity(4,4);
+
+            scale_factor = _lastTargetDimensionResult->at("FOOT_LENGTH") / length;
+            transform.diagonal().row(1)<<scale_factor; 
+
+            vec2.topRows(3)=  projectedPoints4->row(0) -  projectedPoints4->row(1);
+            vec2.row(3)<<1;
+            length = vec2.topRows(3).norm();
+            scale_factor = _lastTargetDimensionResult->at("FOOT_BREADTH") / length;
+            transform.diagonal().row(2)<<scale_factor; 
+
+            _bodyGraph.getNode(_metadata.LEFT_FOOT->first)->setTransform(transform);
+            //--------------leftfoot/>-------------
 
 			/*MatrixXd pts;
 			std::shared_ptr<VectorXd> ABC=std::make_shared<VectorXd>();

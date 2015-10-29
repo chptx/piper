@@ -149,7 +149,7 @@ namespace BodyDimPers {
                 m_landmarkNameIds.insert(std::make_pair("LEFT_FOREARM_CIRCUMFERENCE_CENTER",198));
                 m_landmarkNameIds.insert(std::make_pair("LEFT_ELBOW_CENTER",199));
                 m_landmarkNameIds.insert(std::make_pair("LEFT_BICEPS_CENTER",200));
-                m_landmarkNameIds.insert(std::make_pair("ARMPIT_LEFT_CENTER?",201));
+                m_landmarkNameIds.insert(std::make_pair("ARMPIT_LEFT_CENTER",201));
     }
 
     void tempHardCodedMetadata::mapPtIdsToEntities(std::map<std::string, std::vector<unsigned int > >& m_entitiesCtrlPtIds){
@@ -239,10 +239,10 @@ namespace BodyDimPers {
                 for(unsigned int i=150; i<153 ; ++i ) { (*RIGHT_CALF).second.push_back(i);}
                 for(unsigned int i=153; i<157 ; ++i ) { (*LEFT_CALF).second.push_back(i);}
                 for(unsigned int i=157; i<159 ; ++i ) { (*LEFT_KNEE).second.push_back(i);}
-                for(unsigned int i=159; i<160 ; ++i ) { (*LEFT_THIGH).second.push_back(i);} //supra / mid patella qui doit etre modifiee par longueur de tigh
+                for(unsigned int i=159; i<160 ; ++i ) { (*LEFT_UPPER_LEG).second.push_back(i);} //supra / mid patella qui doit etre modifiee par longueur de tigh
                 for(unsigned int i=160; i<161 ; ++i ) { (*LEFT_KNEE).second.push_back(i);} 
                 for(unsigned int i=161; i<163 ; ++i ) { (*RIGHT_KNEE).second.push_back(i);} 
-                for(unsigned int i=163; i<164 ; ++i ) { (*RIGHT_THIGH).second.push_back(i);} //supra / mid patella qui doit etre modifiee par longueur de tigh
+                for(unsigned int i=163; i<164 ; ++i ) { (*RIGHT_UPPER_LEG).second.push_back(i);} //supra / mid patella qui doit etre modifiee par longueur de tigh
                 for(unsigned int i=164; i<165 ; ++i ) { (*RIGHT_KNEE).second.push_back(i);} 
                 for(unsigned int i=165; i<166 ; ++i ) { (*TRUNK).second.push_back(i);} //legs origin redimensionne par trunk (a reverifier si ce n'est pas un raccourci de fabien et qu'il n'y avait pas une autre maniere de faire que je me serait note qqpart ?) (il faudrait probablement les redimensionner aussi par pelvis)
                 for(unsigned int i=166; i<170 ; ++i ) { (*LEFT_UPPER_LEG_CIRCUMFERENCE).second.push_back(i);}
