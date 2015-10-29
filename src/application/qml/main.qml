@@ -215,29 +215,13 @@ ApplicationWindow {
     }
 
     Action {
-        id: importFEmodelAction
-        text: qsTr("Import FE HBM")
+        id: importAction
+        text: qsTr("Import...")
         tooltip: qsTr("Import human body finite element model")
-        onTriggered: importFEModelDialog.open()
-    }
-
-     Action {
-        id: importModelAction
- 		enabled: true
-		text: qsTr("Import Model")
-        tooltip: qsTr("Import piper model")
         onTriggered: importModelDialog.open()
     }
-	
-     Action {
-        id: importTargetAction
-		enabled: false
-        text: qsTr("Import Targets")
-        tooltip: qsTr("Import target files (not implemented)")
-        //onTriggered: 
-    }
-	
-	Action {
+
+    Action {
         id: importenvAction
 		enabled: context.hasModel
 		text: qsTr("Manage Environment models")
@@ -246,27 +230,11 @@ ApplicationWindow {
     }
 	
 	Action {
-        id: exportFEmodelAction
+        id: exportAction
 		enabled: context.hasModel
-        text: qsTr("Export FE HBM")
+        text: qsTr("Export...")
         tooltip: qsTr("Export human body finite element model")
         onTriggered: exportDialog.open();
-    }
-	
-	Action {
-        id: exportModelAction
-		enabled: context.hasModel
-        text: qsTr("Export Model")
-        tooltip: qsTr("Export piper model")
-        onTriggered: exportModelDialog.open();
-    }
-	
-	Action {
-        id: exportTargetAction
-		enabled: false // context.hasModel
-        text: qsTr("Export Targets")
-        tooltip: qsTr("Export targets in a file")
-        //onTriggered: exportDialog.open();
     }
 	
 	Action {
@@ -364,8 +332,7 @@ ApplicationWindow {
         }
     }
 
-			
-	menuBar: MenuBar {
+    menuBar: MenuBar {
         Menu {
             enabled: !context.isBusy
             title: qsTr("&Project")
@@ -380,22 +347,8 @@ ApplicationWindow {
             MenuItem { action: saveAction }
             MenuItem { action: saveAsAction }
             MenuSeparator { }
-			Menu {
-				id: menuImport
-                title: qsTr("Import...")
-				MenuItem { action: importFEmodelAction }
-				MenuItem { action: importModelAction }
-				MenuItem { action: importTargetAction }
-			}
-            //MenuItem { action: importFEmodelAction }
- 			Menu {
-				id: menuExport
-                title: qsTr("Export...")
-				MenuItem { action: exportFEmodelAction }
-				MenuItem { action: exportModelAction }
-				MenuItem { action: exportTargetAction }
-			}
-			//MenuItem { action: exportFEmodelAction }
+            MenuItem { action: importAction }
+            MenuItem { action: exportAction }
             MenuSeparator { }
             MenuItem { action: importenvAction }
 			MenuSeparator { }
@@ -561,15 +514,7 @@ ApplicationWindow {
                 frameVisible: true
                 readOnly: true
                 text: context.logMessage
-				function scroll_to_bottom() {
-					console.log("i am here")
-					logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
-					return;
-					}
-				Component.onCompleted: {
-						context.logMessageChanged.connect(logMessage.scroll_to_bottom);
-				}
-				Button {
+                Button {
                     text: "clear"
                     anchors.top: parent.top
                     anchors.topMargin: itemMargin
@@ -601,10 +546,10 @@ ApplicationWindow {
         }
     }
 
-    ImportFEModelDialog {
-        id: importFEModelDialog
+    ImportModelDialog {
+        id: importModelDialog
         onAccepted: {
-            context.newModel(importFEModelDialog.formatRulesFilePath, importFEModelDialog.modelRulesFilePath, importFEModelDialog.modelFilePath, importFEModelDialog.modelLengthUnit)
+            context.newModel(importModelDialog.formatRulesFilePath, importModelDialog.modelRulesFilePath, importModelDialog.modelFilePath, importModelDialog.modelLengthUnit)
         }
     }
 
@@ -634,15 +579,6 @@ ApplicationWindow {
     }
 
     FileDialog {
-        id: importModelDialog
-        title: qsTr("Open PIPER model...")
-        nameFilters: ["PIPER model files (*.pmd)"]
-        onAccepted: {
-	        context.openModel(importModelDialog.fileUrl, false)
-        }
-    }
-	
-	FileDialog {
         id: loadTargetDialog
         title: qsTr("Open Target...")
         nameFilters: ["Target files (*.xml)"]
@@ -706,19 +642,9 @@ onAccepted: {
         }
     }
 	
-    FileDialog {
-        id: exportModelDialog
-        title: qsTr("save model as...")
-        selectExisting: false
-        nameFilters: ["Project files (*.pmd)"]
-        onAccepted: {
-            context.saveModel(exportModelDialog.fileUrl, false)
-        }
-    }
-	
 	FileDialog {
         id: exportDialog
-        title: qsTr("Export FE model - Select the destination folder")
+        title: qsTr("Export model - Select the destination folder")
 		selectMultiple: true
         selectExisting: true
 		selectFolder: true
