@@ -804,10 +804,6 @@ namespace piper {
 			return m_elem3D.getEntity( id);
 		}
 
-		Element1D const& FEModel::getElement1D(const Id& id) const {
-			return *m_elem1D.getEntity(id);
-		}
-
 		template< >
 		const Element3D* FEModel::get<Element3D>( const Id& id) const {
 			return m_elem3D.getEntity( id);
@@ -1181,21 +1177,21 @@ namespace piper {
 			}
 		}
 
-		void FEModel::restoreFEModelParameters(Metadata::HbmParameterCont const& hbmparameter) {
-			for (Metadata::HbmParameterCont::const_iterator it = hbmparameter.begin(); it != hbmparameter.end(); ++it) {
-				double factor = it->second.scaleFactor();
-				if (factor != 1.0) {
-					std::string cursource = it->second.source();
-					VId curFEparam = it->second.FEparameters;
-					for (VId::const_iterator itt = curFEparam.begin(); itt != curFEparam.end(); ++itt) {
-						std::vector<double> values = m_parameters.getEntity(*itt)->get(cursource);
-						for (std::vector<double>::iterator itv = values.begin(); itv != values.end(); ++itv) {
-							*itv /= factor;
-						}
-						m_parameters.getEntity(*itt)->setValue(cursource, values);
-					}
-				}
-			}
-		}
+        void FEModel::restoreFEModelParameters(Metadata::HbmParameterCont const& hbmparameter) {
+            for (Metadata::HbmParameterCont::const_iterator it = hbmparameter.begin(); it != hbmparameter.end(); ++it) {
+                double factor = it->second.scaleFactor();
+                if (factor != 1.0) {
+                    std::string cursource = it->second.source();
+                    VId curFEparam = it->second.FEparameters;
+                    for (VId::const_iterator itt = curFEparam.begin(); itt != curFEparam.end(); ++itt) {
+                        std::vector<double> values = m_parameters.getEntity(*itt)->get(cursource);
+                        for (std::vector<double>::iterator itv = values.begin(); itv != values.end(); ++itv) {
+                            *itv /= factor;
+                        }
+                        m_parameters.getEntity(*itt)->setValue(cursource, values);
+                    }
+                }
+            }
+        }
 	}
 }

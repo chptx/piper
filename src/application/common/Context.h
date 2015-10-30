@@ -60,12 +60,18 @@ public:
 	void setBusyEnv(bool busy);
 	bool isBusy() const;
 
-    QStringList availableSourceFormat() const;
+    bool hasModel() { return !m_model.empty(); }
+
+//    QStringList availableSourceFormat() const;
     QUrl modelFile() const;
+    QUrl projectFile() const;
 
     /// @return the current hbm::HumanBodyModel
     hbm::HumanBodyModel& model();
     hbm::EnvironmentModels& environment();
+
+    void openProject(std::string const& projectFile);
+    void saveProject(std::string const& projectFile);
 
     void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
     void openModel(std::string const& modelFile);
@@ -119,9 +125,13 @@ public:
     }
 
 public slots:
+    void newEmptyProject();
+    void openProject(const QUrl& projectFile) { openProject(projectFile.toLocalFile().toStdString()); }
+    void saveProject(const QUrl& projectFile) { saveProject(projectFile.toLocalFile().toStdString()); }
+
     void newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit);
-    void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
-    void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
+//    void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
+//    void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
     void exportModel(const QUrl& modelDirectory);
 	void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit);
 	void deleteEnvModel(const QString& name);
@@ -156,6 +166,7 @@ private:
     Context();
     Context(Context const&) { }
 //    Context& operator=(Context const&) { } //must return a value
+    void clear();
 
 	//xmlvalidation
 	bool validxml(std::string const& file, std::string const& dtd, std::string const& msg);

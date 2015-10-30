@@ -27,6 +27,5 @@
         <file>qml/LengthUnitChooser.qml</file>
         <file>icon/list-add.png</file>
         <file>icon/list-remove.png</file>
-        <file>qml/ImportEnvModelDialog.qml</file>
     </qresource>
 </RCC>
