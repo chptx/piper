@@ -34,8 +34,8 @@ ApplicationWindow {
 
     Component.onCompleted: {
         SofaApplication.defaultInteractorName= "MoveCamera";
-        context.modelFileChanged.connect(recentModels.onModelOpened);
-        checkAction.trigger();
+                context.projectFileChanged.connect(recentProjects.onProjectOpened);
+                checkAction.trigger();
     }
 
     Component.onDestruction: {
@@ -59,6 +59,18 @@ ApplicationWindow {
     }
 
     Action {
+        id: newAction
+        text: qsTr("New Empty Project")
+        tooltip: qsTr("New Empty Project")
+        shortcut: StandardKey.New
+        onTriggered: {
+            busyIndicator:true
+            context.newEmptyProject()
+            busyIndicator:false
+        }
+    }
+
+    Action {
         id: openAction
         text: qsTr("Open")
         tooltip: qsTr("Open model")
@@ -75,10 +87,10 @@ ApplicationWindow {
     }
 
     Action {
-        id: clearRecentModelsAction
+        id: clearRecentProjectsAction
         text: qsTr("Clear recent")
         tooltip: qsTr("Clear recent models")
-        onTriggered: recentModels.clear()
+        onTriggered: recentProjects.clear()
     }
 
     Action {
@@ -107,7 +119,7 @@ ApplicationWindow {
     Settings {
         id: settings
         category: "application"
-        property alias recentFiles: recentModels.models
+        property alias recentProjects: recentProjects.projects
     }
 
     Action {
@@ -131,54 +143,54 @@ ApplicationWindow {
     }
 
     QtObject {
-        id: recentModels
-        property int maxRecentModels: 5
-        property string models: ""
+        id: recentProjects
+        property int maxRecentProjects: 5
+        property string projects: ""
 
-        function onModelOpened() {
-            if (context.modelFile.toString()==="")
+        function onProjectOpened() {
+            if (context.projectFile.toString()==="")
                 return
-            var modelsList = models.split(";")
-            if (modelsList.length===1 && modelsList[0].length===0)
-                modelsList=[]
-            var modelString = Qt.resolvedUrl(context.modelFile)
-            var i=modelsList.indexOf(modelString)
+            var projectsList = projects.split(";")
+            if (projectsList.length===1 && projectsList[0].length===0)
+                projectsList=[]
+            var projectString = Qt.resolvedUrl(context.projectFile)
+            var i=projectsList.indexOf(projectString)
             if (i!==-1) {
-                modelsList.splice(i,1)
+                projectsList.splice(i,1)
             }
-            modelsList.unshift(modelString)
-            modelsList=modelsList.slice(0,maxRecentModels)
-            models=modelsList.join(";")
+            projectsList.unshift(projectString)
+            projectsList=projectsList.slice(0,maxRecentProjects)
+            projects=projectsList.join(";")
         }
 
         function clear() {
-            models = ""
+            projects = ""
         }
 
-        onModelsChanged: {
-            updateRecentModelsMenu()
+        onProjectsChanged: {
+            updateRecentProjectsMenu()
         }
 
-        function updateRecentModelsMenu() {
-            var modelsList = models.split(";")
-            menuRecentModels.clear()
+        function updateRecentProjectsMenu() {
+            var projectsList = projects.split(";")
+            menuRecentProjects.clear()
 
-            for (var i=0; i<modelsList.length; i++) {
-                if (modelsList[i].length === 0)
+            for (var i=0; i<projectsList.length; i++) {
+                if (projectsList[i].length === 0)
                     continue;
-                var item = menuRecentModels.addItem(modelsList[i])
+                var item = menuRecentProjects.addItem(projectsList[i])
                 item.action=openRecentAction
             }
-            menuRecentModels.addSeparator()
-            menuRecentModels.addItem( "clear" ).action=clearRecentModelsAction
+            menuRecentProjects.addSeparator()
+            menuRecentProjects.addItem( "clear" ).action=clearRecentProjectsAction
         }
 
         Component.onCompleted:  {
-            updateRecentModelsMenu();
+            updateRecentProjectsMenu();
         }
 
         Component.onDestruction: {
-            settings.recentFiles=models
+            settings.recentProjects=projects
         }
 
     }
@@ -189,10 +201,10 @@ ApplicationWindow {
         shortcut: StandardKey.Save
         iconSource: "qrc:///icon/document-save.png"
         onTriggered: {
-            if (context.modelFile.toString()==="")
+            if (context.projectFile.toString()==="")
                 saveAsAction.trigger()
             else
-                context.saveModel(context.modelFile.toString())
+                context.saveProject(context.projectFile.toString())
         }
     }
 
@@ -323,13 +335,13 @@ ApplicationWindow {
     menuBar: MenuBar {
         Menu {
             enabled: !context.isBusy
-            title: qsTr("&Model")
+            title: qsTr("&Project")
+            MenuItem { action: newAction }
             MenuItem { action: openAction }
 
-
             Menu {
-                id: menuRecentModels
-                title: qsTr("Recent models...")
+                id: menuRecentProjects
+                title: qsTr("Recent projects...")
             }
             MenuItem { action: saveAction }
             MenuItem { action: saveAsAction }
@@ -525,10 +537,10 @@ ApplicationWindow {
 
     statusBar: StatusBar {
         RowLayout {
-            Label { text: "Model:" }
+            Label { text: "Project:" }
             Label {
-                id: modelStatus
-                text: context.modelFile
+                id: projectStatus
+                text: context.projectFile
             }
         }
     }
@@ -629,7 +641,7 @@ onAccepted: {
         selectExisting: false
         nameFilters: ["Project files (*.ppj)"]
         onAccepted: {
-            context.saveModel(saveAsDialog.fileUrl)
+            context.saveProject(saveAsDialog.fileUrl)
         }
     }
 
