@@ -131,7 +131,7 @@ protected:
 		//EXPECT_TRUE( Node::checkMapSize());
 		//EXPECT_EQ(femodel.getNbNode(), Node::getMapSize());
 		Id idcheck;
-		EXPECT_TRUE(femodel.getCorrespondingId<Node>(idcheck, kwnode, nodeid, "none"));
+		EXPECT_TRUE(femodel.getCorrespondingId<Node>(idcheck, kwnode, nodeid));
 		EXPECT_GE(1e-5,std::abs(femodel.get<Node>(  kwnode,nodeid)->getCoordX() - coordx));
 		EXPECT_GE(1e-5,std::abs(femodel.get<Node>(  kwnode,nodeid)->getCoordY() - coordy));
 		EXPECT_GE(1e-5,std::abs(femodel.get<Node>(  kwnode,nodeid)->getCoordZ() - coordz));
