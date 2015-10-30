@@ -5,10 +5,11 @@
         (landmarkSource,landmarkTarget) |
         (landmark) |
         (joint) |
-        (frameSource,frameTarget)
+        (frameSource,frameTarget) |
+        (hbmparameter)
         ))>
 
-<!ATTLIST target type (AnthropometricLength|Landmark|Joint|FrameToFrame) #IMPLIED>
+<!ATTLIST target type (AnthropometricLength|Landmark|Joint|FrameToFrame|ScalingParameter) #IMPLIED>
 
 <!-- common to all target types -->
 <!ELEMENT name (#PCDATA)>
@@ -26,3 +27,7 @@
 
 <!ELEMENT frameSource (#PCDATA)>
 <!ELEMENT frameTarget (#PCDATA)>
+
+<!-- target type ScalingParameter -->
+<!ELEMENT hbmparameter (#PCDATA)>
+

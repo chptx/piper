@@ -26,4 +26,9 @@
         <value dof="x">0.15</value>
         <value dof="rx">0.2</value>
     </target>
+    <target type="ScalingParameter">
+        <name>YoungModulusMaterialtarget</name>
+        <value>0.52</value>
+        <hbmparameter>YoungModulusMaterial</hbmparameter>
+    </target>
 </targetList>

@@ -27,11 +27,12 @@ namespace piper {
 
 using namespace hbm;
 
+
 // explicit wrapping for HumanBodyModel::setSource because QtConcurrent::run does not support more than 5 parameters (6 required with the generic wrapClassMethodCall solution)
 void wrap_HumanBodyModel_setSource(hbm::HumanBodyModel *model, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit) {
     try {
         model->setSource(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
-        Context::log() << DONE << lendl;
+		Context::log() << DONE << lendl;
     }
     catch (std::exception const& e) {
         model->clear();
@@ -42,10 +43,10 @@ void wrap_HumanBodyModel_setSource(hbm::HumanBodyModel *model, std::string const
 
 
 void wrap_EnvironementModel_add(hbm::EnvironmentModels *model, std::string const& name, std::string const& filename,
-    std::string const& formatrulefile, std::string const& lengthUnit, std::string const& targetunit) {
-    try {
-        model->addModel(name, filename, formatrulefile, lengthUnit, targetunit);
-        Context::log() << DONE << lendl;
+	std::string const& formatrulefile, std::string const& lengthUnit, std::string const& targetunit) {
+	try {
+		model->addModel(name, filename, formatrulefile, lengthUnit, targetunit);
+		Context::log() << DONE << lendl;
     }
     catch (std::exception const& e) {
         Context::log() << ERRORMSG << e.what() << lendl;
@@ -53,36 +54,36 @@ void wrap_EnvironementModel_add(hbm::EnvironmentModels *model, std::string const
 }
 
 void wrap_EnvironementModel_del(hbm::EnvironmentModels *model, std::string const& name) {
-    try {
-        model->deleteEnvironmentModel(name);
-        Context::log() << DONE << lendl;
-    }
-    catch (std::exception const& e) {
-        Context::log() << ERRORMSG << e.what() << lendl;
-    }
+	try {
+		model->deleteEnvironmentModel(name);
+		Context::log() << DONE << lendl;
+	}
+	catch (std::exception const& e) {
+		Context::log() << ERRORMSG << e.what() << lendl;
+	}
 }
 void wrap_HumanBodyModel_read(hbm::HumanBodyModel *model, std::string const& filename) {
-    try {
-        model->read(filename);
-        //modelenv->read(filename, model->metadata().modelPath());
-        Context::log() << DONE << lendl;
-    }
-    catch (std::exception const& e) {
-        model->clear();
-        Context::log() << ERRORMSG << e.what() << lendl;
-    }
+	try {
+		model->read(filename);
+		//modelenv->read(filename, model->metadata().modelPath());
+		Context::log() << DONE << lendl;
+	}
+	catch (std::exception const& e) {
+		model->clear();
+		Context::log() << ERRORMSG << e.what() << lendl;
+	}
 }
 
 void wrap_HumanBodyModel_write(hbm::HumanBodyModel *model, std::string const& filename) {
-    try {
-        //std::cout << filename << std::endl;
-        model->write(filename);
-        //modelenv->writeEnvironmentModelMetadata(filename, model->metadata().modelPath());
-        Context::log() << DONE << lendl;
-    }
-    catch (std::exception const& e) {
-        Context::log() << ERRORMSG << e.what() << lendl;
-    }
+	try {
+		//std::cout << filename << std::endl;
+		model->write(filename);
+		//modelenv->writeEnvironmentModelMetadata(filename, model->metadata().modelPath());
+		Context::log() << DONE << lendl;
+	}
+	catch (std::exception const& e) {
+		Context::log() << ERRORMSG << e.what() << lendl;
+	}
 }
 
 Context& Context::instance() {
@@ -153,6 +154,14 @@ void Context::setBusyEnv(bool busy)
 		emit isBusyChanged();
 	}
 }
+
+//QStringList Context::availableSourceFormat() const
+//{
+//    QStringList formats;
+//    for (size_t i=1; i<(size_t)hbm::FE_FORMAT::SIZE; ++i) // remove UNDEFINED
+//        formats << QString::fromStdString(hbm::FE_FORMAT_str[i]);
+//    return formats;
+//}
 
 void Context::clearLog()
 {
@@ -227,8 +236,8 @@ void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, 
 
 void Context::newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit)
 {
-//    m_modelFile = "";
-//    emit modelFileChanged();
+    //m_modelFile = "";
+    //emit modelFileChanged();
 
 	Context::log() << START << "New model | format rules: " << QString::fromStdString(formatrulesFile) <<
         " | model description: " << QString::fromStdString(modelrulesFile) <<
@@ -256,57 +265,57 @@ void Context::newModel(std::string const& formatrulesFile, std::string const& mo
 }
 
 void Context::openProject(std::string const& projectFile) {
-    clear();
-    m_projectFile = QUrl::fromLocalFile(QString::fromStdString(projectFile));
-    Context::log() << START << "Open project: " << m_projectFile.path() << lendl;
-    // validity check
-    if (!validxml(projectFile, "piper.dtd", "Project"))
-        return;
-    emit projectFileChanged();
+	clear();
+	m_projectFile = QUrl::fromLocalFile(QString::fromStdString(projectFile));
+	Context::log() << START << "Open project: " << m_projectFile.path() << lendl;
+	// validity check
+	if (!validxml(projectFile, "piper.dtd", "Project"))
+		return;
+	emit projectFileChanged();
 
-    if (BatchEngine::instance().isBatchMode()) {
-        readProject(projectFile);
-    }
-    else {
-        m_projectOperationWatcher.setFuture(QtConcurrent::run(this, &Context::readProject, projectFile));
-    }
+	if (BatchEngine::instance().isBatchMode()) {
+		readProject(projectFile);
+	}
+	else {
+		m_projectOperationWatcher.setFuture(QtConcurrent::run(this, &Context::readProject, projectFile));
+	}
 }
 
 void Context::saveProject(std::string const& projectFile)
 {
-    std::string _projectFile(projectFile);
-    if (QFileInfo(QString::fromStdString(_projectFile)).suffix() != "ppj")
-        _projectFile += ".ppj";
+	std::string _projectFile(projectFile);
+	if (QFileInfo(QString::fromStdString(_projectFile)).suffix() != "ppj")
+		_projectFile += ".ppj";
 
-    m_projectFile = QUrl::fromLocalFile(QString::fromStdString(_projectFile));
-    projectFileChanged();
-    Context::log() << START << "Save project: " << m_projectFile.path() << lendl;
-    //emit projectFileChanged();
-    std::cout << _projectFile << std::endl;
+	m_projectFile = QUrl::fromLocalFile(QString::fromStdString(_projectFile));
+	projectFileChanged();
+	Context::log() << START << "Save project: " << m_projectFile.path() << lendl;
+	//emit projectFileChanged();
+	std::cout << _projectFile << std::endl;
 
-    if (BatchEngine::instance().isBatchMode()) {
-        writeProject(_projectFile);
-    }
-    else {
-        m_projectOperationWatcher.setFuture(QtConcurrent::run(this, &Context::writeProject, _projectFile));
-    }
+	if (BatchEngine::instance().isBatchMode()) {
+		writeProject(_projectFile);
+	}
+	else {
+		m_projectOperationWatcher.setFuture(QtConcurrent::run(this, &Context::writeProject, _projectFile));
+	}
 }
 
 void Context::openModel(std::string const& modelFile)
 {
     QUrl _modelFile=QUrl::fromLocalFile(QString::fromStdString(modelFile));
     //emit modelFileChanged();
-    Context::log() << INFO << "Open model: " << _modelFile.path() << lendl;
+	Context::log() << INFO << "Open model: " << _modelFile.path() << lendl;
     // validity check
-    if (!validxml(modelFile, "hbm.dtd", "Model"))
-        return;
+	if (!validxml(modelFile, "hbm.dtd", "Model"))
+		return;
 
 
     if (BatchEngine::instance().isBatchMode()) {
         model().read(modelFile);
-    }
+	}
     else {
-        m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model, modelFile));
+		m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model, modelFile));
     }
 }
 
@@ -383,7 +392,7 @@ void Context::deleteEnvModel(std::string const& name) {
 
 QUrl Context::projectFile() const
 {
-    return m_projectFile;
+	return m_projectFile;
 }
 
 hbm::HumanBodyModel& Context::model()
@@ -464,9 +473,6 @@ void Context::loadTarget(std::string const& targetFile)
 	if (!validxml(targetFile, "target.dtd", "Target"))
 		return;
 
-
-    //m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_TargetList_read, &m_target, targetFile ) ); // TODO: implement wrap_TargetList_read
-
     void (*readWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&), std::string const&)
             = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&), std::string const&>;
     m_modelOperationWatcher.setFuture( QtConcurrent::run(
@@ -483,8 +489,6 @@ void Context::saveTarget(std::string const& targetFile)
     m_modelOperationWatcher.setFuture( QtConcurrent::run(
                                            writeWrapperPtr,
                                            &m_target, &TargetList::write, targetFile ) );
-    //m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_TargetList_write, &m_target, targetFile ) ); // TODO: implement wrap_TargetList_write
-
 }
 
 void Context::onTargetOperationFinished()

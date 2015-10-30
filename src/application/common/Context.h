@@ -24,6 +24,7 @@
 #include <sofa/simulation/common/Simulation.h>
 
 #include <hbm/HumanBodyModel.h>
+#include <hbm/EnvironmentModels.h>
 #include "hbm/target.h"
 #include <hbm/EnvironmentModels.h>
 
@@ -60,20 +61,20 @@ public:
 	void setBusyEnv(bool busy);
 	bool isBusy() const;
 
-    bool hasModel() { return !m_model.empty(); }
-
-//    QStringList availableSourceFormat() const;
+	bool hasModel() { return !m_model.empty(); }
+	
+	//QStringList availableSourceFormat() const;
     QUrl modelFile() const;
-    QUrl projectFile() const;
+	QUrl projectFile() const;
 
     /// @return the current hbm::HumanBodyModel
     hbm::HumanBodyModel& model();
     hbm::EnvironmentModels& environment();
 
-    void openProject(std::string const& projectFile);
-    void saveProject(std::string const& projectFile);
+	void openProject(std::string const& projectFile);
+	void saveProject(std::string const& projectFile);
 
-    void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
+	void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
     void openModel(std::string const& modelFile);
     void saveModel(std::string const& modelFile);
 	void addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatrulesFile, std::string const& lengthUnit);
@@ -125,21 +126,22 @@ public:
     }
 
 public slots:
-    void newEmptyProject();
-    void openProject(const QUrl& projectFile) { openProject(projectFile.toLocalFile().toStdString()); }
-    void saveProject(const QUrl& projectFile) { saveProject(projectFile.toLocalFile().toStdString()); }
+	void newEmptyProject();
+	void openProject(const QUrl& projectFile) { openProject(projectFile.toLocalFile().toStdString()); }
+	void saveProject(const QUrl& projectFile) { saveProject(projectFile.toLocalFile().toStdString()); }
 
     void newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit);
-//    void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
-//    void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
+    //void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
+    //void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
     void exportModel(const QUrl& modelDirectory);
 	void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit);
 	void deleteEnvModel(const QString& name);
 
+	
     void loadTarget(const QUrl& targetFile) {loadTarget(targetFile.toLocalFile().toStdString());}
     void saveTarget(const QUrl& targetFile) {saveTarget(targetFile.toLocalFile().toStdString());}
 
-    void clearLog();
+	void clearLog();
 
     void log(QString const& message);
     void logSuccess(QString const& message);
@@ -166,7 +168,7 @@ private:
     Context();
     Context(Context const&) { }
 //    Context& operator=(Context const&) { } //must return a value
-    void clear();
+	void clear();
 
 	//xmlvalidation
 	bool validxml(std::string const& file, std::string const& dtd, std::string const& msg);

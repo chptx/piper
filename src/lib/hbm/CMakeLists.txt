@@ -45,8 +45,8 @@ set(HEADER_FILES
 	FEModelParameter.h
 	EntityJoint.h
     EntityContact.h
-    target.h
 	EnvironmentModels.h
+    target.h
 	EnvironmentModel.h
 	HbmParameter.h
 )
@@ -76,8 +76,8 @@ set(SOURCE_FILES
 	IdRegistrator.cpp
 	EntityJoint.cpp
     EntityContact.cpp
-    target.cpp
 	EnvironmentModels.cpp
+    target.cpp
 	EnvironmentModel.cpp
 	HbmParameter.cpp
 )

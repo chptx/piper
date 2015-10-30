@@ -833,10 +833,13 @@ namespace piper {
 			return m_gnodes.getEntity( id);
 		}
 
+
+
 		template< >
 		const GroupNode* FEModel::get<GroupNode>( const Id& id) const {
 			return m_gnodes.getEntity( id);
 		}
+
 
 		template< >
 		GroupElements1D* FEModel::get<GroupElements1D>( const Id& id) {
@@ -873,6 +876,7 @@ namespace piper {
 		GroupGroups* FEModel::get<GroupGroups>( const Id& id) {
 			return m_ggroup.getEntity( id);
 		}
+
 
 		template< >
 		const GroupGroups* FEModel::get<GroupGroups>( const Id& id) const {
@@ -1092,6 +1096,7 @@ namespace piper {
 				m_registorModelparameter.parseIdXml(element);
 		}
 
+
 		Eigen::Quaternion<double> FEModel::getFrameOrientation( const Id& id) const {
 			Eigen::Quaternion<double> q(1.0, 0.0, 0.0, 0.0);
 			const Frame& fr= getFrame( id);
@@ -1177,21 +1182,21 @@ namespace piper {
 			}
 		}
 
-        void FEModel::restoreFEModelParameters(Metadata::HbmParameterCont const& hbmparameter) {
-            for (Metadata::HbmParameterCont::const_iterator it = hbmparameter.begin(); it != hbmparameter.end(); ++it) {
-                double factor = it->second.scaleFactor();
-                if (factor != 1.0) {
-                    std::string cursource = it->second.source();
-                    VId curFEparam = it->second.FEparameters;
-                    for (VId::const_iterator itt = curFEparam.begin(); itt != curFEparam.end(); ++itt) {
-                        std::vector<double> values = m_parameters.getEntity(*itt)->get(cursource);
-                        for (std::vector<double>::iterator itv = values.begin(); itv != values.end(); ++itv) {
-                            *itv /= factor;
-                        }
-                        m_parameters.getEntity(*itt)->setValue(cursource, values);
-                    }
-                }
-            }
-        }
+		void FEModel::restoreFEModelParameters(Metadata::HbmParameterCont const& hbmparameter) {
+			for (Metadata::HbmParameterCont::const_iterator it = hbmparameter.begin(); it != hbmparameter.end(); ++it) {
+				double factor = it->second.scaleFactor();
+				if (factor != 1.0) {
+					std::string cursource = it->second.source();
+					VId curFEparam = it->second.FEparameters;
+					for (VId::const_iterator itt = curFEparam.begin(); itt != curFEparam.end(); ++itt) {
+						std::vector<double> values = m_parameters.getEntity(*itt)->get(cursource);
+						for (std::vector<double>::iterator itv = values.begin(); itv != values.end(); ++itv) {
+							*itv /= factor;
+						}
+						m_parameters.getEntity(*itt)->setValue(cursource, values);
+					}
+				}
+			}
+		}
 	}
 }

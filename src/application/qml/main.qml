@@ -34,8 +34,8 @@ ApplicationWindow {
 
     Component.onCompleted: {
         SofaApplication.defaultInteractorName= "MoveCamera";
-                context.projectFileChanged.connect(recentProjects.onProjectOpened);
-                checkAction.trigger();
+        context.projectFileChanged.connect(recentProjects.onProjectOpened);
+        checkAction.trigger();
     }
 
     Component.onDestruction: {
@@ -64,16 +64,16 @@ ApplicationWindow {
         tooltip: qsTr("New Empty Project")
         shortcut: StandardKey.New
         onTriggered: {
-            busyIndicator:true
-            context.newEmptyProject()
-            busyIndicator:false
-        }
-    }
-
-    Action {
+			busyIndicator:true
+			context.newEmptyProject()
+			busyIndicator:false
+			}
+		}
+	
+	Action {
         id: openAction
         text: qsTr("Open")
-        tooltip: qsTr("Open model")
+        tooltip: qsTr("Open Project")
         iconSource: "qrc:///icon/document-open.png"
         shortcut: StandardKey.Open
         onTriggered: openDialog.open()
@@ -82,14 +82,14 @@ ApplicationWindow {
     Action {
         id: openRecentAction
         onTriggered: {
-            context.openModel(source.text.toString())
+            context.openProject(source.text.toString())
         }
     }
 
     Action {
         id: clearRecentProjectsAction
         text: qsTr("Clear recent")
-        tooltip: qsTr("Clear recent models")
+        tooltip: qsTr("Clear recent projects")
         onTriggered: recentProjects.clear()
     }
 
@@ -111,8 +111,8 @@ ApplicationWindow {
 //        id: debugAction
 //        text: qsTr("Debug")
 //        onTriggered: {
-//            console.log("settings: "+settings.recentModels+settings.recentModels.length)
-//            console.log("recentModels: "+recentModels.models+recentModels.models.length)
+//            console.log("settings: "+settings.recentProjects+settings.recentProjects.length)
+//            console.log("recentProjects: "+recentProjects.models+recentProjects.models.length)
 //        }
 //    }
 
@@ -218,7 +218,7 @@ ApplicationWindow {
     Action {
         id: importAction
         text: qsTr("Import...")
-        tooltip: qsTr("Import finite element model")
+        tooltip: qsTr("Import human body finite element model")
         onTriggered: importModelDialog.open()
     }
 
@@ -232,8 +232,9 @@ ApplicationWindow {
 	
 	Action {
         id: exportAction
+		enabled: context.hasModel
         text: qsTr("Export...")
-        tooltip: qsTr("Export finite element model")
+        tooltip: qsTr("Export human body finite element model")
         onTriggered: exportDialog.open();
     }
 	
@@ -496,7 +497,7 @@ ApplicationWindow {
             Layout.fillHeight: true
             Layout.fillWidth: true
             orientation: Qt.Vertical
-            Loader {
+			Loader {
                 id: moduleLoader
                 Layout.fillHeight: true
                 Layout.fillWidth: true
@@ -513,7 +514,15 @@ ApplicationWindow {
                 frameVisible: true
                 readOnly: true
                 text: context.logMessage
-                Button {
+				function scroll_to_bottom() {
+					logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
+					return;
+					}
+				Component.onCompleted: {
+					context.logMessageChanged.connect(logMessage.scroll_to_bottom);
+					onHeightChanged.connect(logMessage.scroll_to_bottom);
+				}
+				Button {
                     text: "clear"
                     anchors.top: parent.top
                     anchors.topMargin: itemMargin
@@ -539,7 +548,7 @@ ApplicationWindow {
         RowLayout {
             Label { text: "Project:" }
             Label {
-                id: projectStatus
+                id:projectStatus
                 text: context.projectFile
             }
         }
@@ -555,9 +564,6 @@ ApplicationWindow {
 
 	ImportEnvModelDialog {
         id: importEnvModelDialog
-    //    onAccepted: {
-    //        context.modelchanged()
-    //   }
     }
 
 
@@ -576,7 +582,7 @@ ApplicationWindow {
         title: qsTr("Open Project...")
         nameFilters: ["Project files (*.ppj)"]
         onAccepted: {
-            context.openModel(openDialog.fileUrl)
+            context.openProject(openDialog.fileUrl)
         }
     }
 
@@ -637,22 +643,13 @@ onAccepted: {
 
     FileDialog {
         id: saveAsDialog
-        title: qsTr("Save model as...")
+        title: qsTr("Save project as...")
         selectExisting: false
         nameFilters: ["Project files (*.ppj)"]
         onAccepted: {
             context.saveProject(saveAsDialog.fileUrl)
         }
     }
-
-    //FileDialog {
-    //   id: importEnvModelDialog
-    //    title: qsTr("Import Environment model...")
-    //    nameFilters: ["LS-Dyna (*.dyn *.k *.key)", "Pamcrash (*.pc *.inc)", "*.*"]
-    //    onAccepted: {
-    //        context.addenvModel( importEnvModelDialog.fileUrl)
-    //    }
-    //}
 	
 	FileDialog {
         id: exportDialog

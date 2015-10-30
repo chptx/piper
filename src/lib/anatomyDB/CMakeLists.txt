@@ -26,14 +26,6 @@ set(DATA_CSV_FILES
 
 set(ANATOMYDB_FILE "${piper-app_BINARY_DIR}/anatomyDB.sqlite")
 
-if(MSVC) # TODO: has been fixed in an other way, check...
-	if(EXISTS "${ANATOMYDB_FILE}")
-		foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
-			file(COPY "${ANATOMYDB_FILE}" DESTINATION "${piper-app_BINARY_DIR}/${CONFIGURATION}")
-		endforeach()
-	endif()
-endif()
-
 add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE} ${ANATOMYDB_FILE})
 target_link_libraries(${PROJECT_NAME} Qt5::Core Qt5::Sql)
 

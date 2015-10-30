@@ -365,7 +365,6 @@ namespace piper {
 						femodel->get<T>( id)->setOrigin( femodel->getNodes().getMaxId());
 					}
 					Id idorgpiper = femodel->get<T>( id)->getOriginId();
-
 					double orgx = femodel->getNode( idorgpiper).getCoordX();
 					double orgy = femodel->getNode( idorgpiper).getCoordY();
 					double orgz = femodel->getNode( idorgpiper).getCoordZ();
@@ -418,11 +417,9 @@ namespace piper {
 						femodel->get<T>( id)->setOrigin( femodel->getNodes().getMaxId());
 					}
 					Id idorgpiper = femodel->get<T>( id)->getOriginId();
-
 					double orgx = femodel->getNode( idorgpiper).getCoordX();
 					double orgy = femodel->getNode( idorgpiper).getCoordY();
 					double orgz = femodel->getNode( idorgpiper).getCoordZ();
-
 					//add node for plane
 					std::ostringstream oss;
 					oss << "NodeCreateforSecondA_frame_" << id;
