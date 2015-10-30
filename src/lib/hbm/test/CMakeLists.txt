@@ -14,7 +14,7 @@ set(SOURCE_FILES
     Metadata_test.cpp
     HumanBodyModel_test.cpp
     target_test.cpp
-	Environment_test.cpp
+    Environment_test.cpp
 )
 
 if (MSVC AND MSVC_VERSION EQUAL 1700)
