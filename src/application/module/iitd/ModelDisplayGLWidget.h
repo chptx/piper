@@ -58,6 +58,10 @@ public:
 	void entityModelDisplay(std::string entity_name = "ALL");
 	
 	void UpdateEntityDisplayBuffers(unsigned int entity_id, bool entity_state);
+	void InvertEntityDisplayState();
+	void ResetEntityDisplayState();
+	void ClearEntityDisplayState();
+	void UpdateTable(int row);
 
 	std::vector<piper::hbm::Node*> vec_node;
 	std::vector<piper::hbm::Node*> vec_node_new;
@@ -113,10 +117,11 @@ protected:
 
 	void clear_buffers();
 	void clear_entity_color_buffers();
-
+	void clear_entity_buffers();
 	void render_model_buffers();
 
 	void prepare_entity_buffers();
+	void update_entity_buffers();
 	void prepare_entity_color_buffers(unsigned int entity_id, bool entity_selected_state);
 	void initializeEntityattributes();
 	void render_entity_buffers();
@@ -151,7 +156,8 @@ private:
 	GLuint m_PickingquadTri;
 	GLuint m_EntityposAttr;
 	GLuint m_Pickingbarycentric;
-	std::map< int,std::string> PickingIDCont;
+	std::map< int, int> PickingIDCont;
+	std::map< int, bool> EntityDisplayState;
 	QMatrix4x4 mat_modelview, mat_proj;
 	QMatrix4x4 mat_zRot;
 	

@@ -40,15 +40,17 @@ ScrollView {
                         RadioButton {id: entitiesBtn; text: "Entities"; exclusiveGroup: radioGroup ;
                             onClicked:{
                                 //myIitd.entityModelDisplay()
-				myIitd.setEntityDisplayActivated(true)
+								myIitd.setEntityDisplayActivated(true)
+                                listparamnames.enabled = true
+                                entitiesButtonsColumn.enabled = true
                             }
                         }
                         RadioButton {id: fullModelBtn; text: "FullModel"; exclusiveGroup: radioGroup; checked: true ;
                             onClicked:{
                                 //myIitd.setEntitiesActivated(sofaScene,false)
-				myIitd.setEntityDisplayActivated(false)
+								myIitd.setEntityDisplayActivated(false)
                                 myIitd.setFullModelActivated(sofaScene,true)
-                                listView.enabled = false
+                                listparamnames.enabled = false
                                 entitiesButtonsColumn.enabled = false
                             }
                         }
@@ -71,22 +73,22 @@ ScrollView {
                         Button {
                             id: clearSelectionBtn
                             text: "none"
-                            tooltip: "clear selection"
+                            tooltip: "select all"
 
                             onClicked: {
-                                listView.selection.clear()
-                                myIitd.setEntitiesActivated(sofaScene,false)
+								listparamnames.selection.selectAll()
+								myIitd.ClearAllEntityDisplay()
                             }
                         }
 
                         Button {
                             id: selectAllBtn
                             text: "all"
-                            tooltip: "select all"
+                            tooltip: "clear selection"
 
                             onClicked: {
-                                listView.selection.selectAll()
-                                myIitd.setEntitiesActivated(sofaScene,true)
+                                listparamnames.selection.clear()
+								myIitd.ShowAllEntityDisplay()
                             }
                         }
 
@@ -94,15 +96,16 @@ ScrollView {
                             id: invertSelectionBtn
                             text: "invert"
                             tooltip: "invert selection"
-
                             onClicked: {
-                                invertNSetSelectedEntitiesActivated()
-                            }
+								console.log("Calling invert")
+								myIitd.ToggleEntityDisplay()
+							}
                         }
                     }
 
                 }
 				TableView {
+					objectName: "entitytable"
 					id: listparamnames
 					Layout.minimumHeight: 100
                     Layout.fillHeight: true
@@ -121,6 +124,12 @@ ScrollView {
 							myIitd.selectiveEntityDisplay(index,false)
 						}
 					}
+
+					function test(row_index) {
+						console.log("Inside test:", row_index)
+						listparamnames.selection.select(row_index);
+					}
+					
 
 					TableViewColumn {
 						id: valueColumn
@@ -222,6 +231,12 @@ ScrollView {
     }
 
 
+	function highlightTablerow(row_index){
+		console.log("Got message:", row_index)
+		//listparamnames.selection.select(row_index);
+		listparamnames.test(row_index)
+		return "some return value"
+	}
 
 
 

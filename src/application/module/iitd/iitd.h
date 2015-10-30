@@ -38,6 +38,9 @@ public:
 
 	Q_INVOKABLE void entityModelDisplay();
 	Q_INVOKABLE void selectiveEntityDisplay(int const & item, QVariant const & state);
+	Q_INVOKABLE void  ToggleEntityDisplay();
+	Q_INVOKABLE void  ShowAllEntityDisplay();
+	Q_INVOKABLE void  ClearAllEntityDisplay();
 	Q_INVOKABLE void setEntityDisplayActivated(QVariant const & state);
 	Q_INVOKABLE void setFrameActivated(int const & item,QVariant const & state);
 

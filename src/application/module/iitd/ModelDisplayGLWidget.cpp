@@ -9,6 +9,10 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/glm.hpp>
 #include"hbm/action.h"
+
+#include <QQuickView>
+#include<QQuickItem>
+
 namespace piper {
 namespace iit {
 	using namespace hbm;
@@ -196,7 +200,7 @@ void ModelDisplayGLWidget::mousePressEvent(QMouseEvent* event)
 void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 {
 
-	glm::vec3 screenPos;
+	GLfloat winX, winY, z;
 	glm::vec3 ModelCoords;
 	glm::mat4 modelviewMatrix;
 	glm::mat4 projectionMatrix;
@@ -206,15 +210,29 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 	
 	if ( event->button() == Qt::LeftButton )
     {
-		screenPos.x = event->x();
-		screenPos.y = event->y();
-		screenPos.z = 0;
+		winX = event->x();
+		
+		//QT to OpenGL convention
+		winY = size().height() - event->y();
+
+		//Read the depth component from frame buffer.
+		glReadPixels(winX, winY, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &z);
+		glm::vec3 screen = glm::vec3(winX, winY, z);
+		std::cout << "Screen x" << screen.x << " Screen y: " << screen.y << "Depth z: " << screen.z << "\r\n";
+
+		//Viewport
 		viewport = glm::vec4(0.0f, 0.0f, size().width(), size().height());
+		
+		//Model view matrix
 		mat_modelview.copyDataTo(modelview);
-		mat_proj.copyDataTo(projection);
 		modelviewMatrix = glm::make_mat4(modelview);
+
+		//projection matrix
+		mat_proj.copyDataTo(projection);
 		projectionMatrix =  glm::make_mat4(projection);
-		ModelCoords = glm::unProject(screenPos, modelviewMatrix, projectionMatrix, viewport); 
+
+		//Unproject
+		ModelCoords = glm::unProject(screen, modelviewMatrix, projectionMatrix, viewport);
 		std::cout<< "x"<< ModelCoords.x <<"y: "<< ModelCoords.y << "z:" << ModelCoords.z << "\r\n";
 
 	}        
@@ -268,10 +286,24 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 		if (pickedID == 0x00ffffff){ // Full white, must be the background !
 			std::cout<< "Background" << "\r\n";
 		}else{
-			std::map<int , std::string>:: iterator low;
+			std::map<int , int>:: iterator low;
 			std::cout << "mesh " << pickedID << "\r\n";
 			low = PickingIDCont.lower_bound(pickedID); 
-			std::cout <<"Picked ID " << low->first << "||"<< "Entity Name: "<< low->second << "\r\n";
+			std::cout <<"Picked ID " << low->first << "||"<< "Entity ID: "<< low->second << "\r\n";
+			
+			//Update the display state of entity
+			std::map<int, bool>::iterator it = EntityDisplayState.find(low->second);
+			if (it != EntityDisplayState.end())
+			{
+				std::cout << "Toggle picked entity " << "\r\n";
+				it->second = !it->second;
+			}
+
+			clear_entity_buffers();
+			update_entity_buffers();
+
+			//Higlight the selected entity row
+			UpdateTable(low->second);
 		}
 
 		doneCurrent();
@@ -282,6 +314,7 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 	}
 
 }
+
 
 
 void ModelDisplayGLWidget::addColorForElement(Element1D const& elem)
@@ -783,7 +816,7 @@ void ModelDisplayGLWidget::prepare_entity_color_buffers(unsigned int entity_id, 
 	for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
 		++i;
 		j = i*(0x00FFFFFF / entity_count);
-		PickingIDCont.insert(std::pair<int, std::string>(j, it->second.name()));
+		PickingIDCont.insert(std::pair<int, int>(j, i-1));
 		SId const& groupElement1D = it->second.groupElement1D;
 		SId const& groupElement2D = it->second.groupElement2D;
 		SId const& groupElement3D = it->second.groupElement3D;
@@ -844,11 +877,139 @@ void ModelDisplayGLWidget::prepare_entity_color_buffers(unsigned int entity_id, 
 void ModelDisplayGLWidget::UpdateEntityDisplayBuffers(unsigned int entity_id,bool entity_state)
 {
 	std::cout << __LINE__ << "\r\n";
-	clear_entity_color_buffers();
+	//clear_entity_color_buffers();
+	clear_entity_buffers();
 	std::cout << __LINE__ << "\r\n";
-	prepare_entity_color_buffers(entity_id, entity_state);
+	//prepare_entity_color_buffers(entity_id, entity_state);
+
+	//Update the display state of entity
+	std::map<int, bool>::iterator it = EntityDisplayState.find(entity_id);
+	if (it != EntityDisplayState.end())
+		it->second = entity_state;
+	update_entity_buffers();
 	std::cout << __LINE__ << "\r\n";
 }
+
+
+
+
+void ModelDisplayGLWidget::InvertEntityDisplayState()
+{
+	clear_entity_buffers();
+
+	//Invert the display state of entity
+	for (std::map<int, bool>::iterator it = EntityDisplayState.begin(); it != EntityDisplayState.end(); ++it) {
+		it->second = !it->second;
+	}
+
+	update_entity_buffers();
+}
+
+
+
+
+void ModelDisplayGLWidget::ResetEntityDisplayState()
+{
+	clear_entity_buffers();
+
+	//Invert the display state of entity
+	for (std::map<int, bool>::iterator it = EntityDisplayState.begin(); it != EntityDisplayState.end(); ++it) {
+		it->second = false;
+	}
+
+	update_entity_buffers();
+}
+
+void ModelDisplayGLWidget::ClearEntityDisplayState()
+{
+	clear_entity_buffers();
+}
+
+
+
+
+
+void ModelDisplayGLWidget::update_entity_buffers()
+{
+	Metadata::EntityCont const& entities = m_humanBodyModel->metadata().entities();
+
+	int element1dcount = 0;
+	int element2dcount = 0;
+	int element3dcount = 0;
+
+
+	int entity_count = entities.size();
+	std::cout << "entity_count " << entity_count << "\r\n";
+
+	//For each entitiy call this 
+	unsigned int i = 0;
+	unsigned int j = 0;
+	for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {	
+		++i;
+		j = i*(0x00FFFFFF / entity_count);
+
+		//do not push an entity if hide selected from UI
+		std::map<int, bool>::iterator State_it = EntityDisplayState.find(i-1);
+		//std::cout << "i-1 = " << i-1 << "\r\n";
+		//std::cout << "State_it->second = " << State_it->second << "\r\n";
+		if (State_it->second == true)
+			continue;
+		PickingIDCont.insert(std::pair<int, int>(j, i-1));
+		SId const& groupElement1D = it->second.groupElement1D;
+		SId const& groupElement2D = it->second.groupElement2D;
+		SId const& groupElement3D = it->second.groupElement3D;
+
+
+		glm::vec3 colorID = getColorID(j);
+
+		pickingcolorR = colorID.r;
+		pickingcolorG = colorID.g;
+		pickingcolorB = colorID.b;
+
+
+		//Push 2D elements for a particular entity
+		for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
+			SId sid = m_fem->getGroupElements2D().getEntity(*it)->get();
+			for (auto it = sid.begin(); it != sid.end(); ++it) {
+				Element2D const& elem = m_fem->getElement2D(*it);
+				element2dcount++;
+				addElement(elem);
+			}
+		}
+
+		//Push 3D elements for a particular entity
+		for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
+			SId sid = m_fem->getGroupElements3D().getEntity(*it)->get();
+			for (auto it = sid.begin(); it != sid.end(); ++it) {
+				Element3D const& elem = *(m_fem->get<Element3D>(*it));
+				element3dcount++;
+				addElement(elem);
+			}
+		}
+
+		//Push 1D elements for a particular entity
+		for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
+			SId sid = m_fem->getGroupElements1D().getEntity(*it)->get();
+			for (auto it = sid.begin(); it != sid.end(); ++it) {
+				Element1D const& elem = *(m_fem->get<Element1D>(*it));
+				element1dcount++;
+				addElement(elem);
+			}
+		}
+
+
+	}
+
+
+}
+
+
+
+
+
+
+
+
 
 
 void ModelDisplayGLWidget::prepare_entity_buffers()
@@ -869,9 +1030,11 @@ void ModelDisplayGLWidget::prepare_entity_buffers()
 	 unsigned int i = 0;
 	 unsigned int j = 0;
 	 for(Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it ) {
+		 //false implies it has to be displayed
+		 EntityDisplayState.insert(std::pair<int, bool>(i, false));
 		 ++i; 
 		 j = i*( 0x00FFFFFF/entity_count );
-		 PickingIDCont.insert( std::pair<int,std::string>(j,it->second.name()));
+		 PickingIDCont.insert(std::pair<int, int>(j,i-1));
 		 SId const& groupElement1D =  it->second.groupElement1D;
 		 SId const& groupElement2D =  it->second.groupElement2D;
 		 SId const& groupElement3D =  it->second.groupElement3D;
@@ -1037,6 +1200,19 @@ void ModelDisplayGLWidget::clear_entity_color_buffers()
 	entity_cquadtriangles.clear();
 }
 
+void ModelDisplayGLWidget::clear_entity_buffers()
+{
+	entity_vlines.clear();
+	entity_vtriangles.clear();
+	entity_vquadtriangles.clear();
+
+	entity_bctriangles.clear();
+	entity_bcquadtriangles.clear();
+
+	entity_clines.clear();
+	entity_ctriangles.clear();
+	entity_cquadtriangles.clear();
+}
 
 
 //DEFAULT ==============================================================================================
@@ -1095,6 +1271,49 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D()
 			}
 		}
 }
+
+
+//This functionality is not working properly as of now
+void ModelDisplayGLWidget::UpdateTable(int row)
+{
+
+#if 0	
+	// Using QQuickView
+	QQuickView view;
+	view.setSource(QUrl::fromLocalFile("../../piper/src/application/module/iitd/DisplayTab.qml"));
+	QObject *object = view.rootObject();
+
+	
+
+	QObject *table = object->findChild<QObject*>("entitytable");
+
+	if (table != NULL)
+		std::cout << "Okay" << "\r\n";
+	else
+		std::cout << "Not Okay" << "\r\n";
+
+	table->setProperty("selection", row);
+	//QVariant higlighter = table->property("selection");
+
+	
+
+
+
+	QVariant returnedValue;
+	QMetaObject::invokeMethod(object, "highlightTablerow",
+		Q_RETURN_ARG(QVariant, returnedValue),
+		Q_ARG(QVariant, row));
+
+	qDebug() << "QML function returned:" << returnedValue.toString();
+
+	delete object;
+	
+#endif
+
+	
+}
+
+
 
 void ModelDisplayGLWidget::EnableEntityDisplay(bool entityDisplayState)
 {

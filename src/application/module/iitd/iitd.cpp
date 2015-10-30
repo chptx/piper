@@ -88,6 +88,34 @@ namespace iit {
 		modelDisplayGLWidget->update();
 	}
 
+	void iitd::ToggleEntityDisplay()
+	{
+		if (!Context::instance().model().empty()) {
+	
+			modelDisplayGLWidget->InvertEntityDisplayState();
+		}
+		modelDisplayGLWidget->update();
+	}
+
+	void iitd::ShowAllEntityDisplay()
+	{
+		if (!Context::instance().model().empty()) {
+
+			modelDisplayGLWidget->ResetEntityDisplayState();
+		}
+		modelDisplayGLWidget->update();
+	}
+
+
+	void iitd::ClearAllEntityDisplay()
+	{
+		if (!Context::instance().model().empty()) {
+
+			modelDisplayGLWidget->ClearEntityDisplayState();
+		}
+		modelDisplayGLWidget->update();
+	}
+
 	void iitd::displayContour(){
 		modelDisplayGLWidget->readContourFile();
 		//modelDisplayGLWidget->read_contour_file();
