@@ -35,10 +35,18 @@ ScrollView {
                         width:childrenRect.width
                         Button {
                             id: displayContour
-                            text: "Contours"
-                            tooltip: "Contours"
+                            text: "Read Contours"
+                            tooltip: "Read Contours"
                             onClicked: {
                                 myIitd.displayContour()
+                            }
+                        }
+                        Button {
+                            id: updateContour
+                            text: "Update Contours"
+                            tooltip: "Update Contours"
+                            onClicked: {
+                                myIitd.updateContours()
                             }
                         }
                     }
@@ -192,7 +200,93 @@ ScrollView {
                     } // TableViewColumn
 					onClicked:myIitd.singleContourDisplay(row+1)
                 } //
+                GroupBox{
+                    title:"Section View"
+                    ColumnLayout{
+                        RowLayout {
+                            ExclusiveGroup { id: radioSides }
+                            RadioButton {id: clipPos; text: "+ve"; exclusiveGroup: radioSides ; checked: true ;property int a: 0;
+                                onClicked:{
+                                    myIitd.setClipSide(a);
+                                }
+                            }
+                            RadioButton {id: clipNeg; text: "-ve"; exclusiveGroup: radioSides;property int a: 1;
+                                onClicked:{
+                                    myIitd.setClipSide(a);
+                                }
+                            }
+                        }
+                        RowLayout{
+                            Button {
+                                id: clipPlane
+                                text: "Disect"
+                                tooltip: "Disect"
+                                onClicked: {
+                                   clipping()
+                                }
+                            }
+                        }
+                    }
+                }
+                GroupBox{
+                    title:"Slice View"
+                    ColumnLayout{
+                        RowLayout{
+                            Label{ text:"Slice Tickness"}
+                            SpinBox { id: sliceDistance;
+                                decimals: 2
+                                minimumValue: 0
+                                maximumValue: 999
+                                stepSize: 1
+                                value: 3.00
+                                onValueChanged: {
+                                    myIitd.setSliceDistance(sliceDistance.value);
+                                }
+                            }
+                        }
+
+                        RowLayout{
+                            Button {
+                                id: slicePlane
+                                text: "Slice"
+                                tooltip: "Slice"
+                                onClicked: {
+                                    slicing()
+                                }
+                            }
+                        }
+                    }
+                }
+                GroupBox{
+                    title:"Contour Line Options"
+                    RowLayout{
+                        Label{ text:"Width"}
+                    SpinBox { id: lineWidth;
+                        decimals: 2
+                        minimumValue: 0
+                        maximumValue: 999
+                        stepSize: 1
+                        value: 3.00
+                        onValueChanged: {
+                            updateLine()
+                        }
+                    }
+                }
+                }
             }
         }
+    }
+    function clipping(){
+        myIitd.setClipAxis(3);
+        myIitd.clipPlane();
+    }
+
+    function slicing(){
+        myIitd.setSliceAxis(3);
+        myIitd.slicePlane();
+    }
+
+    function updateLine(){
+        myIitd.updateContourLine(lineWidth.value)
     }
 }

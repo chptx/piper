@@ -59,13 +59,13 @@ Item {
                         id: myReposTab
                     }
                 }
-                Tab {
-                    title: "Personalization"
-                    Layout.fillWidth: true
-                    PersonalizeTab {
-                        id: myPersonalizeTab
-                    }
-                }
+//                Tab {
+//                    title: "Personalization"
+//                    Layout.fillWidth: true
+//                    PersonalizeTab {
+//                        id: myPersonalizeTab
+//                    }
+//                }
             }
         }
         Rectangle {

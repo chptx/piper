@@ -49,6 +49,8 @@ set(HEADER_FILES
 action.h
 repositioning.h
 vectors.h
+ModCoord.h
+repoconst.h
 )
 
 set(SOURCE_FILES

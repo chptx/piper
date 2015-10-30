@@ -8,7 +8,7 @@
 #include <QWheelEvent>
 #include <qmatrix4x4.h>
 #include <qvector3d.h>
-#include "common\Context.h"
+#include "common/Context.h"
 #include <Eigen/Dense>
 #include"hbm/action.h"
 #include"hbm/repositioning.h"
@@ -37,11 +37,6 @@ public:
 	float frameLineWidth = 3.0;
 	float frameLineLength = 0.5;
 
-	double f1[3], f2[3], f3[3], f0[3];
-	Vector3d frame1 , frame2 , frame3;
-	double plane_equation(Vector3d normal , double origin[3] , double point[3]);
-	void sectionView(int axis , int side);
-
 	void RenderCoordFrames();
 	void PushSelectedCoordFrame(unsigned int frame_id,bool frame_state);
 	void EnableEntityDisplay(bool entityDisplayState);
@@ -52,9 +47,17 @@ public:
 	GLuint m_colAttr;
 	int flag;
 
-	void contourDisplay(int body_region,int contour_no = NULL);
+//CONTOURS ==============================================================================================
+	float contourLineWidth = 3.0;
+	std::vector<piper::hbm::Contour*> bodyRegion;
 	void readContourFile();
-
+	void contourDisplay(int body_region, int contour_no = NULL);
+	void renderContours();
+	void updateContours();
+	double contourPoints[9];
+	void contourFrames(double contourPoints[9]);
+//CONTOURS ==============================================================================================
+	
 	void entityModelDisplay(std::string entity_name = "ALL");
 	
 	void UpdateEntityDisplayBuffers(unsigned int entity_id, bool entity_state);
@@ -76,6 +79,7 @@ public:
 	void repositioning();
 	piper::hbm::action act;
 	piper::hbm::repositioning repo;
+
 //DEFAULT ==============================================================================================
 
 	void prepare_buffers_elements1D();
@@ -101,7 +105,23 @@ public:
 	void prepare_buffers_elements3D(Vector3d normal , double origin[3] , int clipSide);
 	void prepare_buffers(Vector3d normal , double origin[3], int clipSide);
 
+	double f1[3], f2[3], f3[3], f0[3];
+	Vector3d frame1, frame2, frame3;
+	double plane_equation(Vector3d normal, double origin[3], double point[3]);
+	void sectionView(int axis = 1, int side = 0);
 //SECTION VIEW =========================================================================================
+
+//SLICE VIEW =========================================================================================
+
+void prepare_buffers_elements1D(Vector3d normal, double distance, double origin[3]);
+void prepare_buffers_elements2D(Vector3d normal, double distance, double origin[3]);
+void prepare_buffers_elements3D(Vector3d normal, double distance, double origin[3]);
+void prepare_buffers(Vector3d normal, double distance, double origin[3]);
+
+double plane_parallel(Vector3d normal, double distance, double origin[3], double point[3], bool side);
+void sliceView(int axis = 1, int distance = 3);
+
+//SLICE VIEW =========================================================================================
 
 protected:
 

@@ -65,8 +65,7 @@ namespace iit {
 	void iitd::setFrameActivated(int const & item,QVariant const & state){
 		unsigned int frame_id;
 		bool frame_state;
-		std::cout <<"At line : "<< __LINE__ << "And func : " << __FUNCTION__ << "\r\n";
-		modelDisplayGLWidget->frame_state_updated = TRUE;
+        modelDisplayGLWidget->frame_state_updated = true;
 	    if (!Context::instance().model().empty()) {
 				frame_id = item;
 				frame_state = state.toBool();
@@ -122,6 +121,8 @@ namespace iit {
 		modelDisplayGLWidget->update();
 	}
 
+//SECTION VIEW ==============================================================================================
+
 	void iitd::setClipAxis(int axis){
 		clipAxis = axis;
 		Context::log() << INFO << clipAxis << lendl;
@@ -136,6 +137,33 @@ namespace iit {
 		modelDisplayGLWidget->sectionView(clipAxis,clipSide);
 		modelDisplayGLWidget->update();
 		Context::log() << INFO << "Clipping via " << clipAxis << lendl;
+	}
+
+//SECTION VIEW ==============================================================================================
+
+//SLICE VIEW ================================================================================================
+
+	void iitd::setSliceAxis(int axis){
+		sliceAxis = axis;
+		Context::log() << INFO << sliceAxis << lendl;
+	}
+
+	void iitd::setSliceDistance(int distance){
+		sliceDistance = distance;
+		Context::log() << INFO << sliceDistance << lendl;
+	}
+
+	void iitd::slicePlane(){
+		modelDisplayGLWidget->sliceView(sliceAxis, sliceDistance);
+		modelDisplayGLWidget->update();
+		Context::log() << INFO << "Slicing via " << sliceAxis << lendl;
+	}
+
+//SLICE VIEW ================================================================================================
+
+	void iitd::updateContours(){
+		modelDisplayGLWidget->updateContours();
+		modelDisplayGLWidget->update();
 	}
 
 	void iitd::contourDisplay(int body_region){
@@ -171,14 +199,21 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 		modelDisplayGLWidget->update();
 	}
 
+
 	void iitd::updateLine(int thick, int length){
 		modelDisplayGLWidget->frameLineWidth = thick;
 		modelDisplayGLWidget->frameLineLength = length;
 		modelDisplayGLWidget->update();
 	}
 
+	void iitd::updateContourLine(int thick){
+		modelDisplayGLWidget->contourLineWidth = thick;
+		modelDisplayGLWidget->update();
+	}
+
 	void iitd::repositioning(){
 		modelDisplayGLWidget->repositioning();
+		modelDisplayGLWidget->prepare_buffers();
 		modelDisplayGLWidget->update();
 	}
 }

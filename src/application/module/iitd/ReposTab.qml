@@ -131,11 +131,39 @@ ScrollView {
                 }
             }
         }
+        GroupBox{
+            title:"Views"
+            ColumnLayout{
+                RowLayout {
+                    ExclusiveGroup { id: radioView }
+                    RadioButton {id: viewOrg; text: "Original Model"; exclusiveGroup: radioView ; checked: true ;property int a: 0;
+                        onClicked:{
+                            //myIitd.setClipSide(a);
+                        }
+                    }
+                }
+                RowLayout {
+                    RadioButton {id: viewMod; text: "Modified Model"; exclusiveGroup: radioView;property int a: 1;
+                        onClicked:{
+                            //myIitd.setClipSide(a);
+                        }
+                    }
+                }
+                RowLayout{
+                    Button {
+                        id: reposApply
+                        text: "Apply"
+                        tooltip: "Apply"
+                        onClicked: {
+                            //myIitd.repositioning();
+                        }
+                    }
+                }
+            }
+        }
 
         }
     }
-  
-  
   }
 	
 }
