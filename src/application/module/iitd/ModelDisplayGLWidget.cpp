@@ -137,9 +137,9 @@ void ModelDisplayGLWidget::initializeGL()
 void ModelDisplayGLWidget::initializeEntityattributes()
 {
 	//Set picking to false state initially 
-	IsPickingEnabled = FALSE;
+	IsPickingEnabled = false;
 
-	IsEntityDisplayEnabled = FALSE;
+	IsEntityDisplayEnabled = false;
 
 	//Entity based positions
 	m_EntityposAttr = m_program->attributeLocation("entity_posAttr");
@@ -168,7 +168,7 @@ void ModelDisplayGLWidget::paintGL()
 
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-	if(IsEntityDisplayEnabled == TRUE)
+	if(IsEntityDisplayEnabled == true)
 	{
 		render_entity_buffers();
 	}
@@ -252,7 +252,7 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 
 	if (IsEntityDisplayEnabled) 
 	{
-		IsPickingEnabled = TRUE;
+		IsPickingEnabled = true;
 
 		makeCurrent();
 
@@ -314,6 +314,50 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 		glFinish();
 
 	}
+	else{
+		//Its full model display
+		IsPickingEnabled = true;
+
+		makeCurrent();
+
+		m_program->setUniformValue(m_matProjUniform, mat_proj);
+		m_program->setUniformValue(m_matMvUniform, mat_modelview);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+		render_model_buffers();
+
+		glm::vec3 screenPos;
+		screenPos.x = event->x();
+		screenPos.y = event->y();
+		screenPos.z = 0;
+
+		//Read only back buffer
+		glReadBuffer(GL_BACK);
+
+		glFlush();
+		glFinish();
+
+		glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
+		unsigned char data[4];
+		glReadPixels(screenPos.x, size().height() - screenPos.y, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, data);
+
+		// Convert the color back to an integer ID
+		int pickedID = data[0] +
+			data[1] * 256 +
+			data[2] * 256 * 256;
+		
+		std::cout << "Picked Node ID " << pickedID << "\r\n";
+
+		doneCurrent();
+		update();
+		glFlush();
+		glFinish();
+
+		IsPickingEnabled = false;
+
+	}
+
 
 }
 
@@ -1214,7 +1258,6 @@ void ModelDisplayGLWidget::clear_entity_buffers()
 	entity_cquadtriangles.clear();
 }
 
-
 //DEFAULT ==============================================================================================
 
 void ModelDisplayGLWidget::prepare_buffers_elements1D()
@@ -1227,6 +1270,8 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D()
 
 		std::vector<float>* pvb = NULL;
 		std::vector<float>* pcb = NULL;
+		std::vector<float>* pnodeIDcb = NULL;
+
 
 		for (Elements1D::const_iterator it = elements1D.begin(); it != elements1D.end(); ++it)
 		{
@@ -1240,6 +1285,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D()
 			{
 				pvb = &vlines;
 				pcb = &clines;
+				pnodeIDcb = &nodeID_clines;
 			}
 
 			if (!pvb || !pcb)
@@ -1266,6 +1312,13 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D()
 					pcb->push_back(colorR);
 					pcb->push_back(colorG);
 					pcb->push_back(colorB);
+
+					//Push Node IDs as colors
+					glm::vec3 colorID = getColorID(pNode->getId());
+					pnodeIDcb->push_back(colorID.r);
+					pnodeIDcb->push_back(colorID.g);
+					pnodeIDcb->push_back(colorID.b);
+
 				}
 				++i;
 			}
@@ -1321,13 +1374,13 @@ void ModelDisplayGLWidget::EnableEntityDisplay(bool entityDisplayState)
 
 	//Enable picking in Entity display mode by default
 	//TODO: this code can be optimised !!
-	if( entityDisplayState == TRUE)
+	if (entityDisplayState == true)
 	{
-		IsEntityDisplayEnabled = TRUE;
+		IsEntityDisplayEnabled = true;
 		m_program->setUniformValue(m_IsEntityDisplayEnabled, 1);
 		std::cout << "Enabling entity display" << "\r\n";
 	} else {
-		IsEntityDisplayEnabled = FALSE;
+		IsEntityDisplayEnabled = false;
 		m_program->setUniformValue(m_IsEntityDisplayEnabled, 0);
 		std::cout << "Disabling Entity Dsiaplay " << "\r\n";
 	}
@@ -1342,7 +1395,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D()
 		const Elements2D& elements2D = m_fem->getElements2D();
 
 		float vbElem[4*3];
-		float vbElem2[4*3];
+		float cbElem[4*3];
 
 		int numElementsTriThick = 0, numElementsQuadThick = 0;
 
@@ -1368,6 +1421,12 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D()
 					vbElem[3*i + 0] = pNode->getCoordX();
 					vbElem[3*i + 1] = pNode->getCoordY();
 					vbElem[3*i + 2] = pNode->getCoordZ();
+
+					//Init Node IDs as colors
+					glm::vec3 colorID = getColorID(pNode->getId());
+					cbElem[3 * i + 0] = colorID.r;
+					cbElem[3 * i + 1] = colorID.g;
+					cbElem[3 * i + 2] = colorID.b;
 				}
 				
 				++i;
@@ -1385,6 +1444,12 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D()
 					ctriangles.push_back(colorR);
 					ctriangles.push_back(colorG);
 					ctriangles.push_back(colorB);
+
+					//Push Node IDs as color
+					nodeID_ctriangles.push_back(cbElem[3 * i + 0]);
+					nodeID_ctriangles.push_back(cbElem[3 * i + 1]);
+					nodeID_ctriangles.push_back(cbElem[3 * i + 2]);
+
 
 					// push barycentric coords into bctriangles
 					QVector3D p(vbElem[3*( (i+0) % 3 ) + 0], vbElem[3*( (i+0) % 3 ) + 1], vbElem[3*( (i+0) % 3 ) + 2]);
@@ -1426,6 +1491,13 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D()
 						cquadtriangles.push_back(colorG);
 						cquadtriangles.push_back(colorB);
 
+
+						//Push Node IDs as color
+						nodeID_cquadtriangles.push_back(cbElem[3 * ii[i] + 0]);
+						nodeID_cquadtriangles.push_back(cbElem[3 * ii[i] + 1]);
+						nodeID_cquadtriangles.push_back(cbElem[3 * ii[i] + 2]);
+
+
 						// push barycentric coords into bcquadtriangles
 						QVector3D p(vbElem[3*( ii[(i+0) % 3] ) + 0], vbElem[3*( ii[(i+0) % 3] ) + 1], vbElem[3*( ii[(i+0) % 3] ) + 2]);
 						QVector3D v1(vbElem[3*( ii[(i+1) % 3] ) + 0], vbElem[3*( ii[(i+1) % 3] ) + 1], vbElem[3*( ii[(i+1) % 3] ) + 2]);
@@ -1465,7 +1537,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 		const Elements3D& elements3D = m_fem->getElements3D();
 
 		float vertices[8*3];
-		//float colors[8*3];
+		float colors[8*3];
 		for (Elements3D::const_iterator it = elements3D.begin(); it != elements3D.end(); ++it)
 		{
 			const Id& id = elements3D.curId(it);
@@ -1488,6 +1560,14 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 					vertices[3*i + 0] = pNode->getCoordX();
 					vertices[3*i + 1] = pNode->getCoordY();
 					vertices[3*i + 2] = pNode->getCoordZ();
+
+					//Init Node IDs as colors
+					glm::vec3 colorID = getColorID(pNode->getId());
+					colors[3 * i + 0] = colorID.r;
+					colors[3 * i + 1] = colorID.g;
+					colors[3 * i + 2] = colorID.b;
+
+
 				}
 				
 				++i;
@@ -1503,6 +1583,12 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 						vtriangles.push_back(vertices[ ((i+j) % 4) * 3 + 0 ]);
 						vtriangles.push_back(vertices[ ((i+j) % 4) * 3 + 1 ]);
 						vtriangles.push_back(vertices[ ((i+j) % 4) * 3 + 2 ]);
+
+						// push color IDs of vertex j of triangle i into vtriangles
+						nodeID_ctriangles.push_back(colors[((i + j) % 4) * 3 + 0]);
+						nodeID_ctriangles.push_back(colors[((i + j) % 4) * 3 + 1]);
+						nodeID_ctriangles.push_back(colors[((i + j) % 4) * 3 + 2]);
+
 
 						// push barycentric coords into bctriangles
 						QVector3D p(vertices[3*( (i+0) % 4 ) + 0], vertices[3*( (i+0) % 4 ) + 1], vertices[3*( (i+0) % 4 ) + 2]);
@@ -1545,6 +1631,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 						vtriangles.push_back(vertices[ 3 * itri[j] + 0 ]);
 						vtriangles.push_back(vertices[ 3 * itri[j] + 1 ]);
 						vtriangles.push_back(vertices[ 3 * itri[j] + 2 ]);
+
+						// push coords of vertex j of triangle i into vtriangles
+						nodeID_ctriangles.push_back(colors[3 * itri[j] + 0]);
+						nodeID_ctriangles.push_back(colors[3 * itri[j] + 1]);
+						nodeID_ctriangles.push_back(colors[3 * itri[j] + 2]);
 
 						// push barycentric coords into bctriangles
 						QVector3D p(vertices[3*( itri[(j+0) % 3] ) + 0], vertices[3*( itri[(j+0) % 3] ) + 1], vertices[3*( itri[(j+0) % 3] ) + 2]);
@@ -1592,6 +1683,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 							vquadtriangles.push_back(vertices[3*itri[i] + 0]);
 							vquadtriangles.push_back(vertices[3*itri[i] + 1]);
 							vquadtriangles.push_back(vertices[3*itri[i] + 2]);
+
+							// push node id as colors into vquadtriangles
+							nodeID_cquadtriangles.push_back(colors[3 * itri[i] + 0]);
+							nodeID_cquadtriangles.push_back(colors[3 * itri[i] + 1]);
+							nodeID_cquadtriangles.push_back(colors[3 * itri[i] + 2]);
 
 							// push color rgb into cquadtriangles
 							cquadtriangles.push_back(colorR);
@@ -1665,6 +1761,10 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 							vquadtriangles.push_back(vertices[3*itri[i] + 0]);
 							vquadtriangles.push_back(vertices[3*itri[i] + 1]);
 							vquadtriangles.push_back(vertices[3*itri[i] + 2]);
+
+							nodeID_cquadtriangles.push_back(colors[3 * itri[i] + 0]);
+							nodeID_cquadtriangles.push_back(colors[3 * itri[i] + 1]);
+							nodeID_cquadtriangles.push_back(colors[3 * itri[i] + 2]);
 
 							// push color rgb into cquadtriangles
 							cquadtriangles.push_back(colorR);
@@ -3299,8 +3399,16 @@ void ModelDisplayGLWidget::sliceView(int axis, int distance){
 
 void ModelDisplayGLWidget::render_model_buffers()
 {
+		if (IsPickingEnabled) {
+			m_program->setUniformValue(m_ispicking, 1);
+		}
+		else {
+			m_program->setUniformValue(m_ispicking, 0);			
+		}
+
 		m_program->setUniformValue(m_IsEntityDisplayEnabled, 0);
 		m_program->enableAttributeArray(m_posAttr);
+
 		m_program->enableAttributeArray(m_colAttr);
 
 		m_program->setUniformValue(m_quadTri, 0);
@@ -3308,7 +3416,15 @@ void ModelDisplayGLWidget::render_model_buffers()
 		// render GL_LINES
 
 		m_program->setAttributeArray(m_posAttr, GL_FLOAT, vlines.data(), 3);
-		m_program->setAttributeArray(m_colAttr, GL_FLOAT, clines.data(), 3);
+
+		if (IsPickingEnabled) {
+			m_program->setAttributeArray(m_colAttr, GL_FLOAT,nodeID_clines.data(), 3);
+		}
+		else {
+
+			m_program->setAttributeArray(m_colAttr, GL_FLOAT, clines.data(), 3);
+		}
+		
 
 		std::vector<float>::size_type numLineVertices = vlines.size() / 3;
 		glDrawArrays(GL_LINES, 0, numLineVertices);
@@ -3316,7 +3432,14 @@ void ModelDisplayGLWidget::render_model_buffers()
 		// render GL_TRIANGLES
 		m_program->enableAttributeArray(m_barycentric);
 		m_program->setAttributeArray(m_posAttr, GL_FLOAT, vtriangles.data(), 3);
-		m_program->setAttributeArray(m_colAttr, GL_FLOAT, ctriangles.data(), 3);
+
+		if (IsPickingEnabled) {
+			m_program->setAttributeArray(m_colAttr, GL_FLOAT, nodeID_ctriangles.data(), 3);
+		}
+		else {
+			m_program->setAttributeArray(m_colAttr, GL_FLOAT, ctriangles.data(), 3);
+		}
+		
 		m_program->setAttributeArray(m_barycentric, GL_FLOAT, bctriangles.data(), 3);
 
 		std::vector<float>::size_type numTriangleVertices = vtriangles.size() / 3;
@@ -3328,7 +3451,13 @@ void ModelDisplayGLWidget::render_model_buffers()
 
 		m_program->enableAttributeArray(m_barycentric);
 		m_program->setAttributeArray(m_posAttr, GL_FLOAT, vquadtriangles.data(), 3);
-		m_program->setAttributeArray(m_colAttr, GL_FLOAT, cquadtriangles.data(), 3);
+
+		if (IsPickingEnabled) {
+			m_program->setAttributeArray(m_colAttr, GL_FLOAT, nodeID_cquadtriangles.data(), 3);
+		}
+		else {
+			m_program->setAttributeArray(m_colAttr, GL_FLOAT, cquadtriangles.data(), 3);
+		}
 		m_program->setAttributeArray(m_barycentric, GL_FLOAT, bcquadtriangles.data(), 3);
 		m_program->setUniformValue(m_quadTri, 1);
 
@@ -3353,7 +3482,7 @@ void ModelDisplayGLWidget::render_entity_buffers()
 	{
 		m_program->setUniformValue(m_ispicking, 1);
 		//Turn it off for the next mouse double click
-		IsPickingEnabled = FALSE;
+		IsPickingEnabled = false;
 	}else {
 
 		m_program->setUniformValue(m_ispicking, 0);

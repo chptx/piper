@@ -209,6 +209,8 @@ private:
 
 	// color buffers
 	std::vector<float> clines, ctriangles, cquadtriangles;
+	std::vector<float> nodeID_clines, nodeID_ctriangles, nodeID_cquadtriangles;
+
 	std::vector<float> entity_clines, entity_ctriangles, entity_cquadtriangles;
 };
 
