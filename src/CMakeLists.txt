@@ -37,6 +37,11 @@ if(WIN32)
 	add_definitions(-DBOOST_ALL_DYN_LINK)
 else()
     set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
+    # update sofa package on jenkins linux compilation slave
+    add_custom_target(sofa-upload-ci
+        COMMAND rsync -ravz --progress ${SOFA_ROOT} root@piper-linux64.ci:/local/usr/.
+        COMMENT "copy sofa binary package to jenkins linux slave"
+    )
 endif()
 
 # Sofa cmake
