@@ -155,14 +155,6 @@ void Context::setBusyEnv(bool busy)
 	}
 }
 
-//QStringList Context::availableSourceFormat() const
-//{
-//    QStringList formats;
-//    for (size_t i=1; i<(size_t)hbm::FE_FORMAT::SIZE; ++i) // remove UNDEFINED
-//        formats << QString::fromStdString(hbm::FE_FORMAT_str[i]);
-//    return formats;
-//}
-
 void Context::clearLog()
 {
     m_logMessage.clear();
