@@ -26,7 +26,6 @@
 #include <hbm/HumanBodyModel.h>
 #include <hbm/EnvironmentModels.h>
 #include "hbm/target.h"
-#include <hbm/EnvironmentModels.h>
 
 #include "message.h"
 
