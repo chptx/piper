@@ -12,6 +12,7 @@
 #include "Context.h"
 #include "message.h"
 #include <hbm/HumanBodyModel.h>
+#include <hbm/EnvironmentModels.h>
 #include <hbm/target.h>
 %}
 
@@ -27,6 +28,7 @@ public:
     static Context& instance();
 
     piper::hbm::HumanBodyModel& model();
+    piper::hbm::EnvironmentModels& environment();
     piper::hbm::TargetList& target();
 
     void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
