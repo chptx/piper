@@ -154,6 +154,13 @@ def createScene(rootNode):
     controllableFrames["W_Origin"].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
     controllableFrames["W_Origin"].setFixed()
 
+    # display environment
+    envNode = rootNode.createChild("environment")
+    for envName in piper.common.Context.instance().environment().getListNames():
+        myEnvNode = envNode.createChild("envName")
+        myEnvNode.createObject("PiperMeshLoader", name="loader", environmentName=envName)
+        myEnvNode.createObject("OglModel", name="visual", src="@loader")
+
     return rootNode
 
 #def bwdInitGraph(node):
