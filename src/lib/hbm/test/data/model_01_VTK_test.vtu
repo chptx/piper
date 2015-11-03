@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<VTKFile type="UnstructuredGrid" version="0.1" byte_order="LittleEndian" header_type="UInt32" compressor="vtkZLibDataCompressor">
+  <UnstructuredGrid>
+    <Piece NumberOfPoints="36"                   NumberOfCells="10"                  >
+      <PointData>
+      </PointData>
+      <CellData>
+      </CellData>
+      <Points>
+        <DataArray type="Float32" Name="Points" NumberOfComponents="3" format="appended" RangeMin="3.7416573868"         RangeMax="747556731.21"         offset="0"                   />
+      </Points>
+      <Cells>
+        <DataArray type="Int64" Name="connectivity" format="appended" RangeMin=""                     RangeMax=""                     offset="612"                 />
+        <DataArray type="Int64" Name="offsets" format="appended" RangeMin=""                     RangeMax=""                     offset="752"                 />
+        <DataArray type="UInt8" Name="types" format="appended" RangeMin=""                     RangeMax=""                     offset="824"                 />
+      </Cells>
+    </Piece>
+  </UnstructuredGrid>
+  <AppendedData encoding="base64">
+   _AQAAAACAAACwAQAAtwEAAA==eJw7exYBPFvi9l8w3nkodIaAY9V/bnvxyt2HStxSHNe/LnX4dGnPoZyKYMfeJFUHj8Rdh5av43cMNejbv8ph86GJoUKOjD6Vdny5Ww/JieU67q5Ldgi4s+2Q640YR7ZGSYdtKlsOmfNJOvIInXWunS99uND22aEFWWed3whKHxaIeHxowa1zzk4HpA7f3vn4kOGOc87r3KUPq7YB1fw67Zw1R/JwivXzQyL7zjiX75M4nBH45NCmt2edlxRIHHbhfnLIy+es8+FQycMflj8/5LXmrDOPksRhSZbHhyI0zzl75UgdVjR4dMia/6zzMmnGw9cfvzk0o+6s878ShsN7trw4tILtnDPbwX+HTie+O1Roe9Z5BRvT4S0dHw6Zyp1zfifDcLh3+sdDKavPOu/bDxL/fKg+65zzmj0Mh9vDvhziSj/nrP7x76F/Ia8PbX29w3nVS7HDggufHDKwPuQ4g4/l8JRvBw6e6NE6dLSs3GLafgEXZPZGJt1DE5PKLBR7BVzkDXQPaXJPt93WL+DC+Wu3c3i82OF83/eHGBga7BkYGByAyGGGbZL9+RZrB6N1mg4A4gHVIA==AQAAAACAAABQAQAAVgAAAA==eJxdz0cOgDAMRFF6h5DQ6/2PyYLvzWTzpHHGkq/ofzc++KKT+YQzLrjK3PINd/ln+SH7TunHmGCKGeZYYIkV1thgix32OKDdO6KX3PpBerb/AxieAq0=AQAAAACAAABQAAAAIwAAAA==eJxjYoAAFijNBqU5oTQvlBaE0iJQWgZKq0BpLSgNABNQALI=AQAAAACAAAAKAAAAEgAAAA==eJxjZmZm5eRk5eHhBQABPgBL
+  </AppendedData>
+</VTKFile>
