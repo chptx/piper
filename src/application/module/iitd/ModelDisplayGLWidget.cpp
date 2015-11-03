@@ -3843,12 +3843,6 @@ void ModelDisplayGLWidget::renderContours(){
 	glDrawArrays(GL_LINE_STRIP, 0, numLineVerticess);
 }
 
-void ModelDisplayGLWidget::updateContours(){
-	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
-	m_meta.update_contours(&contour_map, &m_meta.m_hbm_contours);
-	vpoints.clear();
-}
-
 void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
 
@@ -4341,6 +4335,256 @@ void ModelDisplayGLWidget::contourFrames(double contourPoints[9])
 		std::cout << i << " :: " << contourPoints[i] << "\n";
 	}
 
+}
+
+void ModelDisplayGLWidget::writeXML(){
+	
+	//DECLARATION --------------------------------
+
+	// build tinyxml document
+	tinyxml2::XMLDocument model;
+	tinyxml2::XMLElement* element;
+
+	model.InsertEndChild(model.NewDeclaration());
+	tinyxml2::XMLElement* xmlPiper = model.NewElement("iitd_contour");
+	std::ostringstream version;
+	version << "0.1";
+	xmlPiper->SetAttribute("version", version.str().c_str());
+	model.InsertEndChild(xmlPiper);
+
+	// source
+	element = model.NewElement("source");
+	element->SetText("hello");
+	xmlPiper->InsertEndChild(element);
+
+	
+
+	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
+
+	if (!Context::instance().model().empty()) {
+
+		Metadata& m_meta = Context::instance().model().metadata();
+		m_meta.m_hbm_contours.sort_all();
+		int i = 0,j=0;
+		float x, y, z, nodeId;
+
+		std::vector<float>* pcoordcontourbuffer = NULL;
+		std::vector<float>* ccoordcontourbuffer = NULL;
+		pcoordcontourbuffer = &vpoints;
+		ccoordcontourbuffer = &cpoints;
+
+		std::vector<piper::hbm::Contour*> bodyRegion;
+
+		for (int body_region = 1; body_region <= 34; body_region++){
+			i = body_region;
+			std::cout << body_region << "\n";
+			switch (body_region){
+				case 1:		bodyRegion = m_meta.m_hbm_contours.Right_Foot;	break;
+				case 2:		bodyRegion = m_meta.m_hbm_contours.Left_Foot;	break;
+				case 3:		bodyRegion = m_meta.m_hbm_contours.Right_Ankle_to_Calf;	break;
+				case 4:		bodyRegion = m_meta.m_hbm_contours.Left_Ankle_to_Calf;	break;
+				case 5:		bodyRegion = m_meta.m_hbm_contours.Right_Knee_lower;	break;
+				case 6:		bodyRegion = m_meta.m_hbm_contours.Left_Knee_lower;	break;
+				case 7:		bodyRegion = m_meta.m_hbm_contours.Right_Knee_upper;	break;
+				case 8:		bodyRegion = m_meta.m_hbm_contours.Left_Knee_upper;	break;
+				case 9:		bodyRegion = m_meta.m_hbm_contours.Right_Thigh;	break;
+				case 10:	bodyRegion = m_meta.m_hbm_contours.Left_Thigh;	break;
+				case 11:	bodyRegion = m_meta.m_hbm_contours.Hip;	break;
+				case 12:	bodyRegion = m_meta.m_hbm_contours.Abdomen;	break;
+				case 13:	bodyRegion = m_meta.m_hbm_contours.Thorax;	break;
+				case 14:	bodyRegion = m_meta.m_hbm_contours.Neck;	break;
+				case 15:	bodyRegion = m_meta.m_hbm_contours.Head;	break;
+				case 16:	bodyRegion = m_meta.m_hbm_contours.Right_Palm;	break;
+				case 17:	bodyRegion = m_meta.m_hbm_contours.Left_Palm;	break;
+				case 18:	bodyRegion = m_meta.m_hbm_contours.Right_Forearm;	break;
+				case 19:	bodyRegion = m_meta.m_hbm_contours.Left_Forearm;	break;
+				case 20:	bodyRegion = m_meta.m_hbm_contours.Right_Elbow_lower;	break;
+				case 21:	bodyRegion = m_meta.m_hbm_contours.Left_Elbow_lower;	break;
+				case 22:	bodyRegion = m_meta.m_hbm_contours.Right_Elbow_upper;	break;
+				case 23:	bodyRegion = m_meta.m_hbm_contours.Left_Elbow_upper;	break;
+				case 24:	bodyRegion = m_meta.m_hbm_contours.Right_Biceps;	break;
+				case 25:	bodyRegion = m_meta.m_hbm_contours.Left_Biceps;	break;
+				case 26:	bodyRegion = m_meta.m_hbm_contours.Right_biceps_to_shoulder;	break;
+				case 27:	bodyRegion = m_meta.m_hbm_contours.Left_biceps_to_shoulder;	break;
+				case 28:	bodyRegion = m_meta.m_hbm_contours.Hip_right;	break;
+				case 29:	bodyRegion = m_meta.m_hbm_contours.Hip_left;	break;
+				case 30:	bodyRegion = m_meta.m_hbm_contours.Keypoints;	break;
+				case 31:	bodyRegion = m_meta.m_hbm_contours.Right_Abdomen;	break;
+				case 32:	bodyRegion = m_meta.m_hbm_contours.Left_Abdomen;	break;
+				case 33:	bodyRegion = m_meta.m_hbm_contours.Right_Thorax;	break;
+				case 34:	bodyRegion = m_meta.m_hbm_contours.Left_Thorax;	break;
+			}
+			if (bodyRegion.size()){
+
+				tinyxml2::XMLElement* bodyR = model.NewElement("bodyRegion");
+				std::ostringstream name;
+				name << i;
+				bodyR->SetAttribute("name", name.str().c_str());
+				model.InsertEndChild(bodyR);
+
+				for (int contour_no = 0; contour_no < bodyRegion.size(); contour_no++){
+					tinyxml2::XMLElement* contourR = model.NewElement("contour");
+					std::ostringstream cntrNo,sqNo,cId,planeId,lcsId,NoDp,cntrType;
+					cntrNo << contour_no;
+					contourR->SetAttribute("no", cntrNo.str().c_str());
+					sqNo << bodyRegion.at(contour_no)->get_sequence_no();
+					contourR->SetAttribute("seq_no", sqNo.str().c_str());
+					cId << bodyRegion.at(contour_no)->get_id();
+					contourR->SetAttribute("id", cId.str().c_str());
+					bodyR->InsertEndChild(contourR);
+					planeId << bodyRegion.at(contour_no)->get_planeid();
+					contourR->SetAttribute("planeid", planeId.str().c_str());
+					bodyR->InsertEndChild(contourR);
+					lcsId << bodyRegion.at(contour_no)->get_lcsid();
+					contourR->SetAttribute("lcsid", lcsId.str().c_str());
+					bodyR->InsertEndChild(contourR);
+					NoDp << bodyRegion.at(contour_no)->get_no_of_desired_points();
+					contourR->SetAttribute("no_of_desired_points", NoDp.str().c_str());
+					bodyR->InsertEndChild(contourR);
+					cntrType << bodyRegion.at(contour_no)->get_contour_type();
+					contourR->SetAttribute("contour_type", cntrType.str().c_str());
+					bodyR->InsertEndChild(contourR);
+
+					//circle data
+					if (bodyRegion.at(contour_no)->radius1 && bodyRegion.at(contour_no)->radius2 && bodyRegion.at(contour_no)->centre){
+						tinyxml2::XMLElement* circle = model.NewElement("circle");
+						contourR->InsertEndChild(circle);
+						tinyxml2::XMLElement* radius1 = model.NewElement("radius1");
+						radius1->SetText(bodyRegion.at(contour_no)->radius1);
+						circle->InsertEndChild(radius1);
+						tinyxml2::XMLElement* radius2 = model.NewElement("radius2");
+						radius2->SetText(bodyRegion.at(contour_no)->radius2);
+						circle->InsertEndChild(radius2);
+						if (bodyRegion.at(contour_no)->centre->getId() != NULL){
+							nodeId = bodyRegion.at(contour_no)->centre->getId();
+							tinyxml2::XMLElement* centre = model.NewElement("centre");
+							std::ostringstream node_id;
+							node_id << nodeId;
+							centre->SetAttribute("id", node_id.str().c_str());
+							circle->InsertEndChild(centre);
+							x = bodyRegion.at(contour_no)->centre->getCoordX();
+							y = bodyRegion.at(contour_no)->centre->getCoordY();
+							z = bodyRegion.at(contour_no)->centre->getCoordZ();
+							tinyxml2::XMLElement* ptX = model.NewElement("x");
+							ptX->SetText(x);
+							centre->InsertEndChild(ptX);
+							tinyxml2::XMLElement* ptY = model.NewElement("y");
+							ptY->SetText(y);
+							centre->InsertEndChild(ptY);
+							tinyxml2::XMLElement* ptZ = model.NewElement("z");
+							ptZ->SetText(z);
+							centre->InsertEndChild(ptZ);
+						}
+					}
+
+					//contour_points
+					if (bodyRegion.at(contour_no)->contour_points.size()){
+						int j = 0;
+						for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(contour_no)->contour_points.begin(); itt != bodyRegion.at(contour_no)->contour_points.end(); ++itt){
+							nodeId = bodyRegion.at(contour_no)->contour_points.at(j)->getId();
+							x = bodyRegion.at(contour_no)->contour_points.at(j)->getCoordX();
+							y = bodyRegion.at(contour_no)->contour_points.at(j)->getCoordY();
+							z = bodyRegion.at(contour_no)->contour_points.at(j)->getCoordZ();
+
+							tinyxml2::XMLElement* nodeR = model.NewElement("node");
+							std::ostringstream node_id;
+							node_id << nodeId;
+							nodeR->SetAttribute("id", node_id.str().c_str());
+							contourR->InsertEndChild(nodeR);
+
+							tinyxml2::XMLElement* ptX = model.NewElement("x");
+							ptX->SetText(x);
+							nodeR->InsertEndChild(ptX);
+
+							tinyxml2::XMLElement* ptY = model.NewElement("y");
+							ptY->SetText(y);
+							nodeR->InsertEndChild(ptY);
+
+							tinyxml2::XMLElement* ptZ = model.NewElement("z");
+							ptZ->SetText(z);
+							nodeR->InsertEndChild(ptZ);
+
+							j++;
+						}
+					}
+					else{
+						Context::log() << "Contours Empty" << endl;
+					}
+
+					//spline_points
+					if (bodyRegion.at(contour_no)->spline_points.size()){
+						int j = 0;
+						for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(contour_no)->spline_points.begin(); itt != bodyRegion.at(contour_no)->spline_points.end(); ++itt){
+							nodeId = bodyRegion.at(contour_no)->spline_points.at(j)->getId();
+							x = bodyRegion.at(contour_no)->spline_points.at(j)->getCoordX();
+							y = bodyRegion.at(contour_no)->spline_points.at(j)->getCoordY();
+							z = bodyRegion.at(contour_no)->spline_points.at(j)->getCoordZ();
+
+							tinyxml2::XMLElement* nodeR = model.NewElement("node");
+							std::ostringstream node_id;
+							node_id << nodeId;
+							nodeR->SetAttribute("id", node_id.str().c_str());
+							contourR->InsertEndChild(nodeR);
+
+							tinyxml2::XMLElement* ptX = model.NewElement("x");
+							ptX->SetText(x);
+							nodeR->InsertEndChild(ptX);
+
+							tinyxml2::XMLElement* ptY = model.NewElement("y");
+							ptY->SetText(y);
+							nodeR->InsertEndChild(ptY);
+
+							tinyxml2::XMLElement* ptZ = model.NewElement("z");
+							ptZ->SetText(z);
+							nodeR->InsertEndChild(ptZ);
+
+							j++;
+						}
+					}
+					else{
+						Context::log() << "Splines Empty" << endl;
+					}
+
+					//spline_u
+					if (bodyRegion.at(contour_no)->spline_u.size()){
+						int j = 0;
+						tinyxml2::XMLElement* ptU = model.NewElement("spline_u");
+						for (std::vector<double>::iterator itt = bodyRegion.at(contour_no)->spline_u.begin(); itt != bodyRegion.at(contour_no)->spline_u.end(); ++itt){
+							double uPt;
+							uPt = bodyRegion.at(contour_no)->spline_u.at(j);
+							const char* uu;
+							switch (j){
+								case 0 :
+									uu = "u1";
+									break;
+								case 1:
+									uu = "u2";
+									break;
+								case 2:
+									uu = "u3";
+									break;
+								case 3:
+									uu = "u4";
+									break;
+							}
+							tinyxml2::XMLElement* ptU = model.NewElement(uu);
+							ptU->SetText(uPt);
+							contourR->InsertEndChild(ptU);
+							j++;
+						}
+					}
+					else{
+						Context::log() << "Splines Empty" << endl;
+					}
+				}
+			}
+			else{
+				std::cout << "Body Region " << i << " is empty" << "\n";
+			}
+		}
+		// write tinyxml document
+		model.SaveFile("test.xml");
+	}
 }
 
 }

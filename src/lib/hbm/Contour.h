@@ -143,7 +143,7 @@ public:
 
 				enum contour_type_t contour_type;       
 
-				double raduis1;       // radius for circle contour
+				double radius1;       // radius for circle contour
 
 				double radius2;         // radius for circle contour
 

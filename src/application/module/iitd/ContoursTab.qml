@@ -42,11 +42,11 @@ ScrollView {
                             }
                         }
                         Button {
-                            id: updateContour
-                            text: "Update Contours"
-                            tooltip: "Update Contours"
+                            id: test
+                            text: "Write XML"
+                            tooltip: "Write XML"
                             onClicked: {
-                                myIitd.updateContours()
+                                myIitd.writeXML()
                             }
                         }
                     }

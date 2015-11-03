@@ -42,7 +42,7 @@ namespace piper {
 			body_region = region;
 			centre = cent;
 			planeid = pid;
-			raduis1 =  r1;
+			radius1 = r1;
 			radius2 = r2;
 			no_of_desired_points = no;
             contour_type = CIRCLE_CONTOUR;

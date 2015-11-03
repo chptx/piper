@@ -53,7 +53,6 @@ public:
 	void readContourFile();
 	void contourDisplay(int body_region, int contour_no = NULL);
 	void renderContours();
-	void updateContours();
 	double contourPoints[9];
 	void contourFrames(double contourPoints[9]);
 //CONTOURS ==============================================================================================
@@ -122,6 +121,8 @@ double plane_parallel(Vector3d normal, double distance, double origin[3], double
 void sliceView(int axis = 1, int distance = 3);
 
 //SLICE VIEW =========================================================================================
+
+void writeXML();
 
 protected:
 

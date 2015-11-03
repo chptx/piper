@@ -2,7 +2,7 @@
 #include <qquickitem.h>
 #include "iitd.h"
 #include "ModelDisplayGLWidget.h"
-
+#include <tinyxml/tinyxml2.h>
 #include "common/message.h"
 
 namespace piper {
@@ -161,11 +161,6 @@ namespace iit {
 
 //SLICE VIEW ================================================================================================
 
-	void iitd::updateContours(){
-		modelDisplayGLWidget->updateContours();
-		modelDisplayGLWidget->update();
-	}
-
 	void iitd::contourDisplay(int body_region){
 		modelDisplayGLWidget->contourDisplay(body_region);
 		bodyRegionNumb = body_region;
@@ -215,6 +210,10 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 		modelDisplayGLWidget->repositioning();
 		modelDisplayGLWidget->prepare_buffers();
 		modelDisplayGLWidget->update();
+	}
+
+	void iitd::writeXML(){
+		modelDisplayGLWidget->writeXML();
 	}
 }
 
