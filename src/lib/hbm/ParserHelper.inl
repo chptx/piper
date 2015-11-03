@@ -277,7 +277,7 @@ namespace piper {
 					else {
 						// register new node id
 						Node* nd = new Node();
-						femodel->registerComponent(nd, *kwsource.begin(), *iti);
+						femodel->registerComponent(nd, *kwsource.begin(), *iti, "none");
 						//Id curid= *iti;
 						//Node* nd=new Node( *kwsource.begin(), *iti);
 						//femodel->set<Node>( nd);

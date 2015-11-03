@@ -63,7 +63,8 @@ namespace piper {
 
 	}
 }
-#include "Element.inl"
+
+#include "Element.inl" // [TL] TODO: do not include .inl in .h - this is the opposite
 
 namespace piper {
 	namespace hbm {

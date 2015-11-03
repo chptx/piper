@@ -8,6 +8,9 @@
 namespace piper {
 namespace hbm {
 
+static std::map<std::string, unsigned int> frameDofToIndex = {{"x",0},{"y",1},{"z",2},{"rx",3},{"ry",4},{"rz",5}};
+static std::map<unsigned int, std::string> indexToframeDof = {{0,"x"},{1,"y"},{2,"z"},{3,"rx"},{4,"ry"},{5,"rz"}};
+
 /*
  * AbstractTarget
  */
@@ -40,8 +43,8 @@ void AnthropometricLengthTarget::parseXml(tinyxml2::XMLElement* element)
     AbstractTarget::parseXml(element);
 
 
-    landmarkA = element->FirstChildElement("landmarkA")->GetText();
-    landmarkB = element->FirstChildElement("landmarkB")->GetText();
+    landmarkSource = element->FirstChildElement("landmarkSource")->GetText();
+    landmarkTarget = element->FirstChildElement("landmarkTarget")->GetText();
 
     double value;
     std::stringstream ss(element->FirstChildElement("value")->GetText());
@@ -53,13 +56,13 @@ void AnthropometricLengthTarget::serializeXml(tinyxml2::XMLElement* element) con
 {
     AbstractTarget::serializeXml(element);
 
-    tinyxml2::XMLElement* xmlLandmarkA = element->GetDocument()->NewElement("landmarkA");
-    xmlLandmarkA->SetText(landmarkA.c_str());
-    element->InsertEndChild(xmlLandmarkA);
+    tinyxml2::XMLElement* xmlLandmarkSource = element->GetDocument()->NewElement("landmarkSource");
+    xmlLandmarkSource->SetText(landmarkSource.c_str());
+    element->InsertEndChild(xmlLandmarkSource);
 
-    tinyxml2::XMLElement* xmlLandmarkB = element->GetDocument()->NewElement("landmarkB");
-    xmlLandmarkB->SetText(landmarkB.c_str());
-    element->InsertEndChild(xmlLandmarkB);
+    tinyxml2::XMLElement* xmlLandmarkTarget = element->GetDocument()->NewElement("landmarkTarget");
+    xmlLandmarkTarget->SetText(landmarkTarget.c_str());
+    element->InsertEndChild(xmlLandmarkTarget);
 
     tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
     std::stringstream ss;
@@ -124,19 +127,107 @@ void ScalingParameterTarget::serializeXml(tinyxml2::XMLElement* element) const
 	element->InsertEndChild(xmlValue);
 }
 /*
+ * AbstractRigidTransformationTarget
+ */
+
+void AbstractRigidTransformationTarget::setValue(const ValueType &value)
+{
+    // check for index
+    for (auto const& v : value)
+        if (v.first>5)
+            throw std::runtime_error("Invalid JointTarget value, index out of bound [0,5]");
+    m_value = value;
+}
+
+void AbstractRigidTransformationTarget::parseXml(tinyxml2::XMLElement* element)
+{
+    AbstractTarget::parseXml(element);
+
+    ValueType value;
+    tinyxml2::XMLElement* elValue = element->FirstChildElement("value");
+    while (elValue != nullptr) {
+        std::stringstream ss(elValue->GetText());
+        ss >> value[frameDofToIndex.at(elValue->Attribute("dof"))];
+        elValue = elValue->NextSiblingElement("value");
+    }
+    setValue(value);
+}
+
+void AbstractRigidTransformationTarget::serializeXml(tinyxml2::XMLElement* element) const
+{
+    AbstractTarget::serializeXml(element);
+
+    for (auto const& v : value()) {
+        tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
+        xmlValue->SetAttribute("dof", indexToframeDof.at(v.first).c_str());
+        std::stringstream ss; ss << v.second;
+        xmlValue->SetText(ss.str().c_str());
+        element->InsertEndChild(xmlValue);
+    }
+}
+
+/*
+ * Joint
+ */
+
+void JointTarget::parseXml(tinyxml2::XMLElement* element)
+{
+    AbstractRigidTransformationTarget::parseXml(element);
+
+    joint = element->FirstChildElement("joint")->GetText();
+}
+
+void JointTarget::serializeXml(tinyxml2::XMLElement* element) const
+{
+    AbstractRigidTransformationTarget::serializeXml(element);
+
+    tinyxml2::XMLElement* xmlJoint = element->GetDocument()->NewElement("joint");
+    xmlJoint->SetText(joint.c_str());
+    element->InsertEndChild(xmlJoint);
+}
+
+/*
+ * FrameToFrame
+ */
+
+void FrameToFrameTarget::parseXml(tinyxml2::XMLElement* element)
+{
+    AbstractRigidTransformationTarget::parseXml(element);
+
+    frameSource = element->FirstChildElement("frameSource")->GetText();
+    frameTarget = element->FirstChildElement("frameTarget")->GetText();
+}
+
+void FrameToFrameTarget::serializeXml(tinyxml2::XMLElement* element) const
+{
+    AbstractRigidTransformationTarget::serializeXml(element);
+
+    tinyxml2::XMLElement* xmlFrameSource = element->GetDocument()->NewElement("frameSource");
+    xmlFrameSource->SetText(frameSource.c_str());
+    element->InsertEndChild(xmlFrameSource);
+    tinyxml2::XMLElement* xmlFrameTarget = element->GetDocument()->NewElement("frameTarget");
+    xmlFrameTarget->SetText(frameTarget.c_str());
+    element->InsertEndChild(xmlFrameTarget);
+}
+
+
+/*
  * TargetList
  */
 
 bool TargetList::empty() const
 {
     return  anthropometricLength.empty() &&
-            landmark.empty();
+            landmark.empty() &&
+            joint.empty();
 }
 
 void TargetList::clear()
 {
     anthropometricLength.clear();
     landmark.clear();
+    joint.clear();
+    frameToFrame.clear();
 }
 
 AbstractTarget& TargetList::addTarget(std::string type)
@@ -148,6 +239,14 @@ AbstractTarget& TargetList::addTarget(std::string type)
     else if (0==type.compare(LandmarkTarget::type())) {
         landmark.push_back(LandmarkTarget());
         return landmark.back();
+    }
+    else if (0==type.compare(JointTarget::type())) {
+        joint.push_back(JointTarget());
+        return joint.back();
+    }
+    else if (0==type.compare(FrameToFrameTarget::type())) {
+        frameToFrame.push_back(FrameToFrameTarget());
+        return frameToFrame.back();
     }
 	else if (0 == type.compare(ScalingParameterTarget::type())) {
 		scalingparameter.push_back(ScalingParameterTarget());
@@ -202,6 +301,12 @@ void TargetList::write(std::string const& filename) const
         targetSerializeXml(target, xmlTargetList);
     // landmark
     for (LandmarkTarget const& target : landmark)
+        targetSerializeXml(target, xmlTargetList);
+    // joint
+    for (JointTarget const& target : joint)
+        targetSerializeXml(target, xmlTargetList);
+    // frameToFrame
+    for (FrameToFrameTarget const& target : frameToFrame)
         targetSerializeXml(target, xmlTargetList);
 
     // write tinyxml document

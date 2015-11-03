@@ -131,7 +131,7 @@ protected:
 		//EXPECT_TRUE( Node::checkMapSize());
 		//EXPECT_EQ(femodel.getNbNode(), Node::getMapSize());
 		Id idcheck;
-		EXPECT_TRUE(femodel.getCorrespondingId<Node>(idcheck, kwnode, nodeid));
+		EXPECT_TRUE(femodel.getCorrespondingId<Node>(idcheck, kwnode, nodeid, "none"));
 		EXPECT_GE(1e-5,std::abs(femodel.get<Node>(  kwnode,nodeid)->getCoordX() - coordx));
 		EXPECT_GE(1e-5,std::abs(femodel.get<Node>(  kwnode,nodeid)->getCoordY() - coordy));
 		EXPECT_GE(1e-5,std::abs(femodel.get<Node>(  kwnode,nodeid)->getCoordZ() - coordz));
@@ -145,7 +145,7 @@ protected:
 		//EXPECT_EQ(femodel.getNbElement1D(), Element1D::getMapSize());
 		for(size_t n=0; n<kwe1d.size(); n++) {
 			Id id;
-			EXPECT_TRUE(femodel.getCorrespondingId<Element1D>(id, kwe1d[n], e1did[n]));
+			EXPECT_TRUE(femodel.getCorrespondingId<Element1D>(id, kwe1d[n], e1did[n],"none"));
 			//EXPECT_TRUE(Element1D::searchId(id, kwe1d[n], e1did[n]));
 			VId elem=femodel.get<Element1D>( id)->get();
 			EXPECT_TRUE(elem1d[n].size() == elem.size());
@@ -221,7 +221,7 @@ protected:
 		//EXPECT_TRUE( Frame::checkMapSize());
 		//EXPECT_EQ(femodel.getNbFrames(), Frame::getMapSize());
 		Id id;
-		EXPECT_TRUE(femodel.getCorrespondingId<Frame>(id, kwframe[0], frameid[0]));
+		EXPECT_TRUE(femodel.getCorrespondingId<Frame>(id, kwframe[0], frameid[0], "none"));
 		//EXPECT_TRUE(Frame::searchId(id, kwframe[0], frameid[0]));
 		Frame* fr=femodel.get<Frame>( kwframe[0], frameid[0]);
 		EXPECT_EQ( femodel.get<Node>( kwnode, 6000011)->getId(), fr->getOriginId());

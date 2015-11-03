@@ -1,11 +1,18 @@
 %module common
 
+%begin %{
+#ifdef _MSC_VER
+#define SWIG_PYTHON_INTERPRETER_NO_DEBUG
+#endif
+%}
+
 %include "std_string.i"
 
 %{
 #include "Context.h"
 #include "message.h"
 #include <hbm/HumanBodyModel.h>
+#include <hbm/target.h>
 %}
 
 namespace piper {
@@ -20,6 +27,7 @@ public:
     static Context& instance();
 
     piper::hbm::HumanBodyModel& model();
+    piper::hbm::TargetList& target();
 
     void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
     void openModel(std::string const& modelFile);

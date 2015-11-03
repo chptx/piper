@@ -479,7 +479,7 @@ namespace piper {
 				}
 				unsigned int n=0;
 				while (n<pp.m_repeat) {
-					ss << setw( pp.m_length) << coord[n];
+					ss << setprecision( pp.m_length-2) << setw( pp.m_length) << coord[n];
 					str.erase(0, pp.m_length);
 					//ss << str.substr(0, pp.m_length);
 					if (pp.m_offrepeat > 0) {

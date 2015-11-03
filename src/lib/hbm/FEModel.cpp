@@ -214,8 +214,6 @@ namespace piper {
 					v1.normalize();
 					Coord newcoord = org + v1*normd;
 					m_nodes.getEntity( it->second->getFirstDirectionId())->setCoord( newcoord);
-					//std::cout << " restore Frame id: " << m_frames.curId( it) << " free node : " << it->second->getFirstDirectionId() << "in 1 direction" <<
-					//	coord[0] << "," << coord[1] << "," <<coord[2] << " - " << newcoord[0] << "," << newcoord[1] << "," <<newcoord[2] <<std::endl;
 				}
 				if (it->second->isNormalizedSecondDirection()) {
 					Coord org = m_nodes.getEntity( it->second->getOriginId())->get();
@@ -225,8 +223,6 @@ namespace piper {
 					v1.normalize();
 					Coord newcoord = org + v1*normd;
 					m_nodes.getEntity( it->second->getPlaneId())->setCoord( newcoord);
-					//std::cout << " restore Frame id: " << m_frames.curId( it) << " free node : " << it->second->getPlaneId() << "in 2 direction" <<
-					//	coord[0] << "," << coord[1] << "," <<coord[2] << " - " << newcoord[0] << "," << newcoord[1] << "," <<newcoord[2] <<std::endl;
 				}
 			}
 		}
@@ -837,10 +833,13 @@ namespace piper {
 			return m_gnodes.getEntity( id);
 		}
 
+
+
 		template< >
 		const GroupNode* FEModel::get<GroupNode>( const Id& id) const {
 			return m_gnodes.getEntity( id);
 		}
+
 
 		template< >
 		GroupElements1D* FEModel::get<GroupElements1D>( const Id& id) {
@@ -877,6 +876,7 @@ namespace piper {
 		GroupGroups* FEModel::get<GroupGroups>( const Id& id) {
 			return m_ggroup.getEntity( id);
 		}
+
 
 		template< >
 		const GroupGroups* FEModel::get<GroupGroups>( const Id& id) const {

@@ -28,7 +28,7 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
 
     if(controlPointId.size()){
         std::stringstream stringStream;
-        stringStream << *(controlPointId.begin());
+        stringStream << *(controlPointId.begin()); 
         element->SetAttribute("id",stringStream.str().c_str());
     }
 
@@ -98,7 +98,7 @@ void GenericControlPoint::move3DPointsToFEModel(piper::hbm::FEModel& femodel){
 	for (auto it = point3dCont.begin(); it != point3dCont.end(); ++it){
 		Node* nd = new Node();
 		nd->setCoord(*it);
-		femodel.registerComponent(nd, "NodeCreateforControlPoint", count);
+		femodel.registerComponent(nd, "NodeCreateforControlPoint", count, "none");
 		groupNodeId.insert(count);
 		count++;
 		//Node* nd = new Node("NodeCreateforControlPoint",++maxFEModelId);

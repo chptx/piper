@@ -13,6 +13,7 @@
 
 #include <string>
 #include <list>
+#include <map>
 
 #include <tinyxml/tinyxml2.h>
 
@@ -30,7 +31,7 @@ namespace hbm {
  * It is used to write/read the target to/from an xml file.
  * - a value() method to return the value of the target.
  */
-class AbstractTarget {
+class HBM_EXPORT AbstractTarget {
 public:
 
     AbstractTarget() {}
@@ -47,9 +48,6 @@ public:
     /// The norm of the current error
 //    virtual double errorNorm(HumanBodyModel) const = 0;
 
-    /// factory method to create targets from their type
-    static AbstractTarget* createTarget(std::string const& type);
-
 protected:
     /// a target has a name
     std::string m_name;
@@ -60,7 +58,7 @@ protected:
  */
 class HBM_EXPORT AnthropometricLengthTarget : public AbstractTarget {
 public:
-    std::string landmarkA, landmarkB;
+    std::string landmarkSource, landmarkTarget;
 
     /// @return a string representation of the target type
     static std::string type() {return "AnthropometricLength";}
@@ -80,6 +78,7 @@ protected:
  */
 class HBM_EXPORT LandmarkTarget : public AbstractTarget {
 public:
+
     std::string landmark;
 
     /// @return a string representation of the target type
@@ -94,6 +93,58 @@ public:
 protected:
     /// the coordinate
     Coord m_value;
+};
+
+/** A generic class to represent a transformation target.
+ */
+class HBM_EXPORT AbstractRigidTransformationTarget : public AbstractTarget {
+public:
+
+    /** the key of the map is the coordinate index, it must be in [0,5]
+     * {0:"x"},{1:"y"},{2:"z"},{3:"rx"},{4:"ry"},{5:"rz"}
+     * the value is the target value, angles in radian
+     * \todo: translation should be in m (SI unit)
+     */
+    typedef std::map<unsigned int, double> ValueType;
+
+    ValueType const& value() const {return m_value;}
+    void setValue(ValueType const& value);
+
+    void parseXml(tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+protected:
+    /// target values for each degrees of freedom of the joint.
+    ValueType m_value;
+};
+
+/** A class to represent the position of a joint.
+ */
+class HBM_EXPORT JointTarget : public AbstractRigidTransformationTarget {
+public:
+    std::string joint;
+
+    /// @return a string representation of the target type
+    static std::string type() {return "Joint";}
+
+    void parseXml(tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+};
+
+/** A class to represent the transformation between two frames.
+ */
+class HBM_EXPORT FrameToFrameTarget : public AbstractRigidTransformationTarget {
+public:
+
+    std::string frameSource, frameTarget;
+
+    /// @return a string representation of the target type
+    static std::string type() {return "FrameToFrame";}
+
+    void parseXml(tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
 };
 
 /** A class to represent a landmark position target.
@@ -135,6 +186,10 @@ public:
     std::list<AnthropometricLengthTarget> anthropometricLength;
     /// the list of landmark targets
     std::list<LandmarkTarget> landmark;
+    /// the list of joint targets
+    std::list<JointTarget> joint;
+    /// the list of frame transformation targets
+    std::list<FrameToFrameTarget> frameToFrame;
 	/// the list of landmark targets
 	std::list<ScalingParameterTarget> scalingparameter;
 

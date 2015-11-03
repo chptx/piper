@@ -8,6 +8,7 @@ import Qt.labs.settings 1.0
 import piper.Kriging 1.0
 
 import SofaBasics 1.0
+import SofaApplication 1.0
 
 ApplicationWindow {
     id: applicationWindow
@@ -24,7 +25,7 @@ ApplicationWindow {
             background: null
         }
 
-    property var sofaScene: SofaApplication.scene
+    property var sofaScene: Scene { }
 
 //    Connections {
 //        target: context
@@ -372,7 +373,6 @@ ApplicationWindow {
             MenuItem { action: newAction }
             MenuItem { action: openAction }
 
-
             Menu {
                 id: menuRecentProjects
                 title: qsTr("Recent projects...")
@@ -544,7 +544,7 @@ ApplicationWindow {
             Layout.fillHeight: true
             Layout.fillWidth: true
             orientation: Qt.Vertical
-            Loader {
+			Loader {
                 id: moduleLoader
                 Layout.fillHeight: true
                 Layout.fillWidth: true
@@ -561,7 +561,15 @@ ApplicationWindow {
                 frameVisible: true
                 readOnly: true
                 text: context.logMessage
-                Button {
+				function scroll_to_bottom() {
+					logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
+					return;
+					}
+				Component.onCompleted: {
+					context.logMessageChanged.connect(logMessage.scroll_to_bottom);
+					onHeightChanged.connect(logMessage.scroll_to_bottom);
+				}
+				Button {
                     text: "clear"
                     anchors.top: parent.top
                     anchors.topMargin: itemMargin
@@ -646,6 +654,7 @@ ApplicationWindow {
     FileDialog {
         id: saveTargetDialog
         title: qsTr("Save Target...")
+        selectExisting: false
         nameFilters: ["Target files (*.xml)"]
         onAccepted: {
             context.saveTarget(saveTargetDialog.fileUrl)

@@ -7,6 +7,7 @@ import SofaBasics 1.0
 import SofaTools 1.0
 import SofaWidgets 1.0
 import Scene 1.0
+import SofaApplication 1.0
 
 Item {
 
@@ -230,16 +231,12 @@ Item {
                                 CheckBox {
                                     text: "Bones"
                                     checked: true
-                                    onClicked: {
-                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowBones", checked)
-                                    }
+                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowBones", checked)
                                 }
                                 CheckBox {
                                     text: "Skin"
                                     checked: true
-                                    onClicked: {
-                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowSkin", checked)
-                                    }
+                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowSkin", checked)
                                 }
                             }
                         }
@@ -251,23 +248,17 @@ Item {
                                 CheckBox {
                                     text: "Anatomical frames"
                                     checked: false
-                                    onClicked: {
-                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowAnatomicalFrames", checked)
-                                    }
+                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowAnatomicalFrames", checked)
                                 }
                                 CheckBox {
                                     text: "Joint frames"
                                     checked: false
-                                    onClicked: {
-                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowJointsOffset", checked)
-                                    }
+                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowJointsOffset", checked)
                                 }
                                 CheckBox {
                                     text: "World frames"
                                     checked: false
-                                    onClicked: {
-                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowWorldFrames", checked)
-                                    }
+                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowWorldFrames", checked)
                                 }
                             }
                         }
@@ -279,61 +270,55 @@ Item {
                                 CheckBox {
                                     text: "Bone frames"
                                     checked: false
-                                    onClicked: {
-                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowBonesRigids", checked)
-                                    }
+                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowBonesRigids", checked)
                                 }
                                 CheckBox {
                                     text: "Soft tissue affines"
                                     checked: false
-                                    onClicked: {
-                                        sofaScene.setDataValue("@/piper/dofAffine/dofs.showObject", checked);
-                                    }
+                                    onClicked: sofaScene.setDataValue("@/piper/dofAffine/dofs.showObject", checked);
                                 }
                                 CheckBox {
                                     text: "Sliding contacts"
                                     checked: false
-                                    onClicked: {
-                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
-                                    }
+                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
                                 }
                                 CheckBox {
                                     text: "Integration points"
                                     checked: false
-                                    onClicked: {
-                                        sofaScene.pythonInteractor.call("displayInteractor", "setShowGaussPoint", checked)
-                                    }
+                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowGaussPoint", checked)
                                 }
                             }
                         }
                     }
                 }
-//                CollapsibleGroupBox {
-//                    Layout.fillWidth: true
-//                    title: "Update Model"
-//                    RowLayout {
-//                        CheckBox {
-//                            text: "Compute all nodes"
-//                            checked: true
-//                            onClicked: {
-//                                sofaScene.setDataValue("@/piper/dofAffine/dof/allNodes.activated", checked); // TODO get the path from scene.nodes["dof"]
-//                                if (!sofaScene.playing)
-//                                    sofaScene.step(); // needed to update nodes positions
-//                                updateModelButton.enabled = checked;
-//                            }
-//                        }
-//                        Button {
-//                            id: updateModelButton
-//                            text: "Update Model"
-//                            enabled: true
-//                            onClicked: {
-//                                sofaScene.sendGUIEvent("","exportFullModel","");
-//                                sofaScene.sendGUIEvent("","exportEntities","");
-//                                context.logDone("Model updated");
-//                            }
-//                        }
-//                    }
-//                }
+                CollapsibleGroupBox {
+                    id: targetLoadSave
+                    implicitWidth: 0
+                    Layout.fillWidth: true
+
+                    title: "Load/Save target"
+                    ColumnLayout {
+                        width: parent.width
+                        GridLayout {
+                            columns: 2
+                            CheckBox {
+                                id: targetUserDefined
+                                text: "User defined targets"
+                                checked: false
+                            }
+                            CheckBox {
+                                id: targetJointsAll
+                                text: "All joints"
+                                checked: false
+                            }
+                        }
+                        Button {
+                            text: "Save target list"
+                            onClicked: sofaScene.pythonInteractor.call("targetInteractor", "save", targetJointsAll.checked, targetUserDefined.checked)
+                        }
+                    }
+
+                }
             }
         }
     }

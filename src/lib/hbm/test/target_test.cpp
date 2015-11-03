@@ -20,8 +20,8 @@ protected:
         EXPECT_EQ(1, targetList.anthropometricLength.size());
         AnthropometricLengthTarget const& target = targetList.anthropometricLength.front();
         EXPECT_EQ("Left_femur_length", target.name());
-        EXPECT_EQ("Left_femur_head", target.landmarkA);
-        EXPECT_EQ("Left_femur_medial_epicondyle", target.landmarkB);
+        EXPECT_EQ("Left_femur_head", target.landmarkSource);
+        EXPECT_EQ("Left_femur_medial_epicondyle", target.landmarkTarget);
         EXPECT_EQ(300., target.value());
     }
 
@@ -33,6 +33,41 @@ protected:
         EXPECT_EQ("Tip_of_the_nose", target.landmark);
         Coord p; p << 50, 0, 150;
         EXPECT_TRUE(target.value().isApprox(p));
+    }
+
+    void checkJointTarget()
+    {
+        EXPECT_EQ(1, targetList.joint.size());
+        JointTarget const& target = targetList.joint.front();
+        EXPECT_EQ("Left_hip", target.name());
+        EXPECT_EQ("Left_hip_joint", target.joint);
+        EXPECT_TRUE(target.value().find(0)==target.value().end());
+        EXPECT_TRUE(target.value().find(1)==target.value().end());
+        EXPECT_TRUE(target.value().find(2)==target.value().end());
+        ASSERT_TRUE(target.value().find(3)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0., target.value().at(3));
+        ASSERT_TRUE(target.value().find(4)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0.78, target.value().at(4));
+        ASSERT_TRUE(target.value().find(5)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0., target.value().at(5));
+    }
+
+    void checkFrameToFrameTarget()
+    {
+        EXPECT_EQ(1, targetList.frameToFrame.size());
+        FrameToFrameTarget const& target = targetList.frameToFrame.front();
+        EXPECT_EQ("Head_position", target.name());
+        EXPECT_EQ("W_origin", target.frameSource);
+        EXPECT_EQ("B_skull", target.frameTarget);
+
+        ASSERT_TRUE(target.value().find(0)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0.15, target.value().at(0));
+        EXPECT_TRUE(target.value().find(1)==target.value().end());
+        EXPECT_TRUE(target.value().find(2)==target.value().end());
+        ASSERT_TRUE(target.value().find(3)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0.2, target.value().at(3));
+        EXPECT_TRUE(target.value().find(4)==target.value().end());
+        EXPECT_TRUE(target.value().find(5)==target.value().end());
     }
 
 	void checkScalingParameterTarget()
@@ -61,6 +96,14 @@ TEST_F(target_test, LandmarkTarget) {
 	checkLandmarkTarget();
 }
 
+TEST_F(target_test, JointTarget) {
+    checkJointTarget();
+}
+
+TEST_F(target_test, FrameToFrameTarget) {
+    checkFrameToFrameTarget();
+}
+
 TEST_F(target_test, write) {
     // write current target to tmp
     boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
@@ -72,5 +115,7 @@ TEST_F(target_test, write) {
     targetList.read(tmp.string());
     checkAnthropometricLengthTarget();
     checkLandmarkTarget();
+    checkJointTarget();
+    checkFrameToFrameTarget();
 	checkScalingParameterTarget();
 }

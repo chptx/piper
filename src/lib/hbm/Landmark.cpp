@@ -9,8 +9,8 @@
 namespace piper {
 namespace hbm {
 
-Landmark::Landmark()
-{}
+
+Landmark::Landmark() {}
 
 Landmark::Landmark(std::string const& name, Type type)
     : m_name(name), m_type(type)

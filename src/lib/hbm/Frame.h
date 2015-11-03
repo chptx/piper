@@ -181,6 +181,7 @@ namespace piper {
 
 			bool m_normalizedFirstdirection, m_normalizedSeconddirection;
 			double m_normFirstdirection, m_normSeconddirection;
+
 			void parseXml(tinyxml2::XMLElement* element);
 
 			explicit Frame(const Id& nid);

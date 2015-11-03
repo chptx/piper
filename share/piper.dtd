@@ -1,8 +1,7 @@
-<!ELEMENT piper (hbm?,EnvironmentModel*)>
+<!ELEMENT piper (hbm?,EnvironmentModel*,targetList*)>
 <!ATTLIST piper version CDATA #REQUIRED>
 
 <!ELEMENT hbm (#PCDATA)>
-
 
 <!ELEMENT units EMPTY>
 <!ATTLIST units length (m|dm|cm|mm) #IMPLIED>
@@ -13,3 +12,6 @@
 <!ELEMENT EnvironmentModel (format_rules,file,units)>
 <!ATTLIST EnvironmentModel name CDATA #REQUIRED>
 <!ELEMENT file (#PCDATA)>
+
+<!ENTITY % target SYSTEM "./target.dtd">
+%target;

@@ -156,14 +156,6 @@ void Context::setBusyEnv(bool busy)
 		emit isBusyChanged();
 	}
 }
-//QStringList Context::availableSourceFormat() const
-//{
-//    QStringList formats;
-//    for (size_t i=1; i<(size_t)hbm::FE_FORMAT::SIZE; ++i) // remove UNDEFINED
-//        formats << QString::fromStdString(hbm::FE_FORMAT_str[i]);
-//    return formats;
-//}
-
 
 void Context::clearLog()
 {
@@ -230,7 +222,6 @@ void Context::newEmptyProject()
 	}
 }
 
-
 void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
 {
     newModel(formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), lengthUnit.toStdString());
@@ -294,6 +285,7 @@ void Context::saveProject(std::string const& projectFile)
 	projectFileChanged();
 	Context::log() << START << "Save project: " << m_projectFile.path() << lendl;
 	//emit projectFileChanged();
+	std::cout << _projectFile << std::endl;
 
 	if (BatchEngine::instance().isBatchMode()) {
 		writeProject(_projectFile);
@@ -331,20 +323,20 @@ void Context::saveModel(std::string const& modelFile, const bool projectAction)
     if (QFileInfo(QString::fromStdString(_modelFile)).suffix() != "pmd")
         _modelFile += ".pmd";
 
-	//modelFileChanged();
+       //modelFileChanged();
 	if (projectAction)
 		Context::log() << INFO << "Save model: " << QUrl::fromLocalFile(QString::fromStdString(_modelFile)).path() << " (+.vtu)" << lendl;
 	else
 		Context::log() << START << "Save model: " << QUrl::fromLocalFile(QString::fromStdString(_modelFile)).path() << " (+.vtu)" << lendl;
 
-    // TODO: save the model does not change the model, this we do emit modelChanged
-    if (BatchEngine::instance().isBatchMode()) {
+       // TODO: save the model does not change the model, this we do emit modelChanged
+       if (BatchEngine::instance().isBatchMode()) {
 		model().write(_modelFile);
-		//environment().serializeXml(modelFile, model().metadata().modelPath());
-	}
-    else {
+           //environment().serializeXml(modelFile, model().metadata().modelPath());
+       }
+       else {
 		m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_write, &m_model, _modelFile, projectAction));
-	}
+       }
 }
 
 sofa::simulation::Simulation* Context::sofaSimulation()
@@ -483,18 +475,22 @@ void Context::loadTarget(std::string const& targetFile)
 	if (!validxml(targetFile, "target.dtd", "Target"))
 		return;
 
-
-    //m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_TargetList_read, &m_target, targetFile ) ); // TODO: implement wrap_TargetList_read
-
-
+    void (*readWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&), std::string const&)
+            = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&), std::string const&>;
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(
+                                           readWrapperPtr,
+                                           &m_target, &TargetList::read, targetFile ) );
 }
 
 void Context::saveTarget(std::string const& targetFile)
 {
     Context::log() << START << "Save target: " << QString::fromStdString(targetFile) << lendl;
 
-    //m_modelOperationWatcher.setFuture( QtConcurrent::run(&wrap_TargetList_write, &m_target, targetFile ) ); // TODO: implement wrap_TargetList_write
-
+    void (*writeWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&) const, std::string const&)
+            = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&) const, std::string const&>;
+    m_modelOperationWatcher.setFuture( QtConcurrent::run(
+                                           writeWrapperPtr,
+                                           &m_target, &TargetList::write, targetFile ) );
 }
 
 void Context::onTargetOperationFinished()

@@ -1,8 +1,14 @@
+#if defined(_MSC_VER) && defined(_DEBUG)
+#undef _DEBUG
+#include <Python.h>
+#define _DEBUG
+#else
+#include <Python.h>
+#endif
+
 #include "BatchEngine.h"
 
 #include <cstdio>
-
-#include <Python.h>
 
 namespace piper {
 

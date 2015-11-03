@@ -183,9 +183,15 @@ void Check::check()
     // Target
     if (!Context::instance().target().empty()) {
         out << INFO << "Targets :" << endl;
-        TargetList const& target = Context::instance().target();
-        for (auto it = target.anthropometricLength.begin(); it != target.anthropometricLength.end(); ++it)
-            out << QString::fromStdString(it->name()) << "(" << it->value() << "), ";
+        TargetList const& targetList = Context::instance().target();
+        for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
+            out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
+        for (hbm::LandmarkTarget const& target : targetList.landmark)
+            out << QString::fromStdString(target.name()) << ", ";
+        for (hbm::JointTarget const& target : targetList.joint)
+            out << QString::fromStdString(target.name()) << ", ";
+        for (hbm::FrameToFrameTarget const& target : targetList.frameToFrame)
+            out << QString::fromStdString(target.name()) << ", ";
         out << endl;
     }
     else
