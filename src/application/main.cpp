@@ -95,8 +95,8 @@ int main(int argc, char *argv[])
         // plugin initialization
 #ifdef WIN32
         QString pluginPath("SofaQtQuickGUI");
-        pluginPath.append(SOFA_VERSION_NUM);
-        pluginPath.append(SOFA_BUILD_SUFFIX);
+        //pluginPath.append(SOFA_VERSION_NUM);
+        //pluginPath.append(SOFA_BUILD_SUFFIX);
 #else
         QString pluginPath("SofaQtQuickGUI");
         pluginPath.append(SOFA_BUILD_SUFFIX);
