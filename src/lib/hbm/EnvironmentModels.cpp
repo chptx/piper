@@ -174,6 +174,12 @@ namespace piper {
 			addModel(info, targetlenghtunit);
 		}
 
+        void EnvironmentModels::scaleEnvModels(std::string const& targetlenghtunit) {
+            for (MapEnvironmentModel::const_iterator it = m_models.begin(); it != m_models.end(); ++it) {
+                it->second->scaleLength(targetlenghtunit);
+            }
+        }
+
 
 	}
 }

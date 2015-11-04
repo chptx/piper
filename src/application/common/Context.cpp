@@ -653,6 +653,12 @@ namespace piper {
             else
                 Context::log() << DONE << TIMING(timingProjectAction.elapsed()) << lendl;
             checkRequired();
+
+            // scale envirronment model
+            if (m_env.getNumberenvironment() > 0){
+                m_env.scaleEnvModels(model().metadata().lengthUnit());
+            }
+
         }
 
     }
