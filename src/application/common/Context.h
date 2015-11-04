@@ -51,7 +51,7 @@ public:
     static Context& instance();
 
     /// Use it to measure duration of operations
-    QTime timing;
+    QTime timingProjectAction, timing;
 
     void setBusyProject(bool busy);
 	void setBusyModel(bool busy);
@@ -60,7 +60,7 @@ public:
 	bool isBusy() const;
 
 	bool hasModel() { return !m_model.empty(); }
-	
+
 	//QStringList availableSourceFormat() const;
     QUrl modelFile() const;
 	QUrl projectFile() const;
@@ -183,7 +183,8 @@ private:
 	QFutureWatcher<void> m_envOperationWatcher;
 
 	bool m_isBusyProject, m_isBusyModel, m_isBusyTarget, m_isBusyEnv; ///< Is the application busy related to a specific watcher? to notify the GUI
-	QUrl m_projectFile; ///< current project file
+    bool m_projectAction;
+    QUrl m_projectFile; ///< current project file
 	//std::string m_projectPath;
 	//std::string m_projectName;
 	//QUrl m_modelFile; ///< current model

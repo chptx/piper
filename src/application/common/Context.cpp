@@ -32,7 +32,6 @@ using namespace hbm;
 void wrap_HumanBodyModel_setSource(hbm::HumanBodyModel *model, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit) {
     try {
         model->setSource(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
-		Context::log() << DONE << lendl;
     }
     catch (std::exception const& e) {
         model->clear();
@@ -42,11 +41,20 @@ void wrap_HumanBodyModel_setSource(hbm::HumanBodyModel *model, std::string const
 
 
 
-void wrap_EnvironementModel_add(hbm::EnvironmentModels *model, std::string const& name, std::string const& filename,
+void wrap_EnvironementModel_addandScale(hbm::EnvironmentModels *model, std::string const& name, std::string const& filename,
 	std::string const& formatrulefile, std::string const& lengthUnit, std::string const& targetunit) {
 	try {
 		model->addModel(name, filename, formatrulefile, lengthUnit, targetunit);
-		Context::log() << DONE << lendl;
+    }
+    catch (std::exception const& e) {
+        Context::log() << ERRORMSG << e.what() << lendl;
+    }
+}
+
+void wrap_EnvironementModel_add(hbm::EnvironmentModels *model, std::string const& name, std::string const& filename,
+    std::string const& formatrulefile, std::string const& lengthUnit) {
+    try {
+        model->addModel(name, filename, formatrulefile, lengthUnit);
     }
     catch (std::exception const& e) {
         Context::log() << ERRORMSG << e.what() << lendl;
@@ -56,18 +64,14 @@ void wrap_EnvironementModel_add(hbm::EnvironmentModels *model, std::string const
 void wrap_EnvironementModel_del(hbm::EnvironmentModels *model, std::string const& name) {
 	try {
 		model->deleteEnvironmentModel(name);
-		Context::log() << DONE << lendl;
 	}
 	catch (std::exception const& e) {
 		Context::log() << ERRORMSG << e.what() << lendl;
 	}
 }
-void wrap_HumanBodyModel_read(hbm::HumanBodyModel *model, std::string const& filename, const bool projectAction) {
+void wrap_HumanBodyModel_read(hbm::HumanBodyModel *model, std::string const& filename) {
 	try {
 		model->read(filename);
-		//modelenv->read(filename, model->metadata().modelPath());
-		if (!projectAction)
-			Context::log() << DONE << lendl;
 	}
 	catch (std::exception const& e) {
 		model->clear();
@@ -75,13 +79,10 @@ void wrap_HumanBodyModel_read(hbm::HumanBodyModel *model, std::string const& fil
 	}
 }
 
-void wrap_HumanBodyModel_write(hbm::HumanBodyModel *model, std::string const& filename, bool const saveasProject) {
+void wrap_HumanBodyModel_write(hbm::HumanBodyModel *model, std::string const& filename) {
 	try {
 		//std::cout << filename << std::endl;
 		model->write(filename);
-		//modelenv->writeEnvironmentModelMetadata(filename, model->metadata().modelPath());
-		if (!saveasProject)
-			Context::log() << DONE << lendl;
 	}
 	catch (std::exception const& e) {
 		Context::log() << ERRORMSG << e.what() << lendl;
@@ -99,6 +100,7 @@ Context::Context()
 	, m_isBusyTarget(false)
 	, m_isBusyEnv(false)
 	, m_projectFile()
+    , m_projectAction(true)
 	, m_model()
     , m_logMessage()
     , m_logStream(&m_logMessage, QIODevice::Append)
@@ -232,7 +234,7 @@ void Context::newModel(std::string const& formatrulesFile, std::string const& mo
 {
     //m_modelFile = "";
     //emit modelFileChanged();
-
+    m_projectAction = false;
 	Context::log() << START << "New model | format rules: " << QString::fromStdString(formatrulesFile) <<
         " | model description: " << QString::fromStdString(modelrulesFile) <<
 		" | source: " << QString::fromStdString(sourceModelFile) << lendl;
@@ -259,6 +261,7 @@ void Context::newModel(std::string const& formatrulesFile, std::string const& mo
 }
 
 void Context::openProject(std::string const& projectFile) {
+    m_projectAction = true;
 	clear();
 	m_projectFile = QUrl::fromLocalFile(QString::fromStdString(projectFile));
 	Context::log() << START << "Open project: " << m_projectFile.path() << lendl;
@@ -277,6 +280,7 @@ void Context::openProject(std::string const& projectFile) {
 
 void Context::saveProject(std::string const& projectFile)
 {
+    m_projectAction = true;
 	std::string _projectFile(projectFile);
 	if (QFileInfo(QString::fromStdString(_projectFile)).suffix() != "ppj")
 		_projectFile += ".ppj";
@@ -297,6 +301,7 @@ void Context::saveProject(std::string const& projectFile)
 
 void Context::openModel(std::string const& modelFile, const bool projectAction)
 {
+    m_projectAction = projectAction;
     QUrl _modelFile=QUrl::fromLocalFile(QString::fromStdString(modelFile));
     //emit modelFileChanged();
 	if (projectAction)
@@ -313,12 +318,13 @@ void Context::openModel(std::string const& modelFile, const bool projectAction)
         model().read(modelFile);
 	}
     else {
-		m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model, modelFile, projectAction));
+		m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model, modelFile));
     }
 }
 
 void Context::saveModel(std::string const& modelFile, const bool projectAction)
 {
+    m_projectAction = projectAction;
     std::string _modelFile(modelFile);
     if (QFileInfo(QString::fromStdString(_modelFile)).suffix() != "pmd")
         _modelFile += ".pmd";
@@ -335,7 +341,7 @@ void Context::saveModel(std::string const& modelFile, const bool projectAction)
            //environment().serializeXml(modelFile, model().metadata().modelPath());
        }
        else {
-		m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_write, &m_model, _modelFile, projectAction));
+		m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_write, &m_model, _modelFile));
        }
 }
 
@@ -346,6 +352,7 @@ sofa::simulation::Simulation* Context::sofaSimulation()
 
 void Context::exportModel(const QUrl& modelDirectory)
 {
+    m_projectAction = false;
 	//string message with piper version to add as comment in FE files
 	std::vector<std::string> msgversion;
 	msgversion.push_back(" This file was generated by:");
@@ -364,12 +371,22 @@ void Context::addenvModel(const QString& name, const QUrl& envmodelFile, const Q
 }
 
 void Context::addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatrulesFile, std::string const& lengthUnit) {
-	if (BatchEngine::instance().isBatchMode())
-		environment().addModel(name, envmodelFile, formatrulesFile, lengthUnit, model().metadata().lengthUnit());
-	else {
-		m_envOperationWatcher.setFuture(QtConcurrent::run(std::bind(&wrap_EnvironementModel_add, &m_env, name,
-			envmodelFile, formatrulesFile, lengthUnit, model().metadata().lengthUnit())));
-	}
+    if (m_projectAction) {
+        if (BatchEngine::instance().isBatchMode())
+            environment().addModel(name, envmodelFile, formatrulesFile, lengthUnit, model().metadata().lengthUnit());
+        else {
+            m_envOperationWatcher.setFuture(QtConcurrent::run(std::bind(&wrap_EnvironementModel_addandScale, &m_env, name,
+                envmodelFile, formatrulesFile, lengthUnit, model().metadata().lengthUnit())));
+        }
+    }
+    else {
+        if (BatchEngine::instance().isBatchMode())
+            environment().addModel(name, envmodelFile, formatrulesFile, lengthUnit);
+        else {
+            m_envOperationWatcher.setFuture(QtConcurrent::run(std::bind(&wrap_EnvironementModel_add, &m_env, name,
+                envmodelFile, formatrulesFile, lengthUnit)));
+        }
+    }
 }
 
 void Context::deleteEnvModel(const QString& name) {
@@ -409,43 +426,61 @@ hbm::EnvironmentModels& Context::environment() {
 
 void Context::onEnvOperationStarted()
 {
-    timing.start();
+    if (m_projectAction)
+        timingProjectAction.start();
+    else
+        timing.start();
     setBusyEnv(true);
 }
 
 void Context::onModelOperationStarted()
 {
-	timing.start();
-	setBusyModel(true);
+    if (m_projectAction)
+        timingProjectAction.start();
+    else
+        timing.start();
+    setBusyModel(true);
 }
 
 void Context::onProjectOperationStarted()
 {
-	timing.start();
-	setBusyProject(true);
+    timingProjectAction.start();
+    setBusyProject(true);
 }
 
 void Context::onTargetOperationStarted()
 {
-	timing.start();
-	setBusyTarget(true);
+    if (m_projectAction)
+        timingProjectAction.start();
+    else
+        timing.start();
+    setBusyTarget(true);
 }
 
 void Context::onModelOperationFinished()
 {
     setBusyModel(false);
-	//Context::log() << DONE << "model " << TIMING(timing.elapsed()) << lendl;
-	if (!isBusy())
-		checkRequired();
+    if (!isBusy()) {
+        if (!m_projectAction)
+            Context::log() << DONE << "not project" << TIMING(timing.elapsed()) << lendl;     
+        else
+            Context::log() << DONE << "project" << TIMING(timingProjectAction.elapsed()) << lendl;
+        checkRequired();
+    }
 	modelChanged();
 }
 
 void Context::onProjectOperationFinished()
 {
 	setBusyProject(false);
-	Context::log() << DONE << TIMING(timing.elapsed()) << lendl;
-	if (!isBusy())
-		checkRequired();
+
+    if (!isBusy()) {
+        if (!m_projectAction)
+            Context::log() << DONE << "not project" << TIMING(timing.elapsed()) << lendl;
+        else
+            Context::log() << DONE << "project" << TIMING(timingProjectAction.elapsed()) << lendl;
+        checkRequired();
+    }
 	projectFileChanged();
 	modelChanged();
 	envChanged();
@@ -455,9 +490,13 @@ void Context::onProjectOperationFinished()
 void Context::onEnvOperationFinished()
 {
 	setBusyEnv(false);
-	//Context::log() << DONE << "project " << TIMING(timing.elapsed()) << lendl;
-	if (!isBusy())
-		checkRequired();
+    if (!isBusy()) {
+        if (!m_projectAction)
+            Context::log() << DONE << "not project" << TIMING(timing.elapsed()) << lendl;
+        else
+            Context::log() << DONE << "project" << TIMING(timingProjectAction.elapsed()) << lendl;
+        checkRequired();
+    }
 	envChanged();
 }
 
@@ -496,8 +535,13 @@ void Context::saveTarget(std::string const& targetFile)
 void Context::onTargetOperationFinished()
 {
     setBusyTarget(false);
-	if (!isBusy())
-		checkRequired();
+    if (!isBusy()) {
+        if (!m_projectAction)
+            Context::log() << DONE << "not project" << TIMING(timing.elapsed()) << lendl;
+        else
+            Context::log() << DONE << "project" << TIMING(timingProjectAction.elapsed()) << lendl;
+        checkRequired();
+    }
 	targetChanged();
 }
 
@@ -556,8 +600,9 @@ void Context::readProject(std::string const& file)
 
 
 	std::vector<std::vector<std::string>> v_env = m_env.read(file);
-	for (std::vector<std::vector<std::string>>::const_iterator it = v_env.begin(); it != v_env.end(); ++it)
-		addenvModel((*it)[0], (*it)[1], (*it)[2], (*it)[3]);
+    for (std::vector<std::vector<std::string>>::const_iterator it = v_env.begin(); it != v_env.end(); ++it) {
+        addenvModel((*it)[0], (*it)[1], (*it)[2], (*it)[3]);
+    }
 
 }
 
