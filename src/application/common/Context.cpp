@@ -649,9 +649,9 @@ namespace piper {
     void Context::operationAfterOperationsFinished() {
         if (!isBusy()) {
             if (!m_projectAction)
-                Context::log() << DONE << "not project" << TIMING(timing.elapsed()) << lendl;
+                Context::log() << DONE << TIMING(timing.elapsed()) << lendl;
             else
-                Context::log() << DONE << "project" << TIMING(timingProjectAction.elapsed()) << lendl;
+                Context::log() << DONE << TIMING(timingProjectAction.elapsed()) << lendl;
             checkRequired();
         }
 
