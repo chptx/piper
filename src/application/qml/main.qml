@@ -638,7 +638,7 @@ ApplicationWindow {
         title: qsTr("Open PIPER model...")
         nameFilters: ["PIPER model files (*.pmd)"]
         onAccepted: {
-	        context.openModel(importModelDialog.fileUrl, false)
+	        context.openModel(importModelDialog.fileUrl)
         }
     }
 	
@@ -713,7 +713,7 @@ onAccepted: {
         selectExisting: false
         nameFilters: ["Project files (*.pmd)"]
         onAccepted: {
-            context.saveModel(exportModelDialog.fileUrl, false)
+            context.saveModel(exportModelDialog.fileUrl)
         }
     }
 	
