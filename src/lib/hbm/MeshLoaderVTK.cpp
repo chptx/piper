@@ -9,6 +9,8 @@
 namespace piper {
     namespace hbm {
         vtkUnstructuredGridPIPER::vtkUnstructuredGridPIPER(FEModel& femodel) : m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()) {
+            m_mesh->Allocate();
+
             femodel.setMeshDef_INDEX();
 
             // insert Points coordinates
@@ -46,47 +48,33 @@ namespace piper {
             listcells->SetNumberOfValues(count);
 
             int nbelem = femodel.getNbElement1D() + femodel.getNbElement2D() + femodel.getNbElement3D();
-            //vtkIdType *list = listcells->GetPointer(0);
-            int *types = new int[nbelem];
-            int elemcount = 0;
-            listcells->SetDebug(true);
 
             vtkIdType list[8];
-            m_mesh->Allocate();
             // insert elements 1D
-           // const Elements1D& elem1D = femodel.getElements1D();
             for (Elements1D::const_iterator ite = elem1D.begin(); ite != elem1D.end(); ++ite) {
                 ElemDef curelem = elem1D.curDef(ite)->get();
-                //*list++ = curelem.size();
-                for (auto n = 0; n < curelem.size(); ++n) {
+                for (auto n = 0; n < curelem.size(); ++n)
                     list[n] = curelem[n];
-
-                }
                 m_mesh->InsertNextCell(VTK_LINE, 2, list);
             }
 
 
             // insert elements 2D
-            //const Elements2D& elem2D = femodel.getElements2D();
             for (Elements2D::const_iterator ite = elem2D.begin(); ite != elem2D.end(); ++ite) {
                 ElemDef curelem = elem2D.curDef(ite)->get();
-                for (auto n = 0; n<curelem.size(); ++n) {
+                for (auto n = 0; n<curelem.size(); ++n)
                     list[n] = curelem[n];
-                }
-                if ((elem2D.curDef(ite)->getType() == ELT_TRI) || (elem2D.curDef(ite)->getType() == ELT_TRI_THICK)) {
+                if ((elem2D.curDef(ite)->getType() == ELT_TRI) || (elem2D.curDef(ite)->getType() == ELT_TRI_THICK))
                     m_mesh->InsertNextCell(VTK_TRIANGLE, 3, list);
-                }
                 else
                     m_mesh->InsertNextCell(VTK_QUAD, curelem.size(), list);
             }
 
             // insert elements 3D
-            //const Elements3D& elem3D = femodel.getElements3D();
             for (Elements3D::const_iterator ite = elem3D.begin(); ite != elem3D.end(); ++ite) {
                 ElemDef curelem = elem3D.curDef(ite)->get();
-                for (auto n = 0; n<curelem.size(); ++n) {
+                for (auto n = 0; n<curelem.size(); ++n)
                     list[n] = curelem[n];
-                }
                 if (elem3D.curDef(ite)->getType() == ELT_HEXA)
                     m_mesh->InsertNextCell(VTK_HEXAHEDRON, curelem.size(), list);
                 else if (elem3D.curDef(ite)->getType() == ELT_PENTA)
@@ -95,31 +83,8 @@ namespace piper {
                     m_mesh->InsertNextCell(VTK_TETRA, curelem.size(), list);
                 else if (elem3D.curDef(ite)->getType() == ELT_PYRA)
                     m_mesh->InsertNextCell(VTK_PYRAMID, curelem.size(), list);
-                elemcount++;
             }
-
-
-            // this array contains a list of NumberOfCells tuples
-            // each tuple is 1 integer, i.e. the number of indices following it (N)
-            // followed by these N integers
-
-            //listcells->Print(std::cout);
-
-
-            //vtkCellArray *cells = vtkCellArray::New();
-            //cells->SetCells(femodel.getNbElement1D() + femodel.getNbElement2D() + femodel.getNbElement3D(), listcells);
-            //listcells->Delete();
-            ////std::cout << listcells->GetNumberOfTuples() << std::endl;
-            ////std::cout << types[9] << std::endl;
-            ////std::cout << types[10] << std::endl;
-
-            //m_mesh->SetCells(types, cells);
-            //cells->Delete();
-            //delete[] types;
-
-            std::cout << m_mesh->GetNumberOfPoints() << std::endl;
-            std::cout << m_mesh->GetNumberOfCells() << std::endl;
-            int a = 1;
+            femodel.setMeshDef_NID();
         }
 
 

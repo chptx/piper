@@ -29,11 +29,6 @@ namespace piper {
 
         private:
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
-
-            //vtkUnstructuredGridPIPER() {
-            //    m_mesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
-            //};
-            //~vtkUnstructuredGridPIPER() {};
         };
 
     }
