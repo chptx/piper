@@ -160,6 +160,7 @@ add_subdirectory(lib/hbm)
 add_subdirectory(lib/sofaTools)
 add_subdirectory(lib/kriging)
 add_subdirectory(lib/anatomyDB)
+add_subdirectory(lib/meshoptimizer)
 
 include_directories(lib/kriging)
 

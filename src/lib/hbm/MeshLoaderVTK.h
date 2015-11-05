@@ -28,6 +28,7 @@ namespace piper {
                 return m_mesh;
             };
 
+            void setMesh(FEModel& femodel);
             void read(std::string const& filename);
             void write(std::string const& filename) const;
 
