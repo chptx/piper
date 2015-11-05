@@ -24,7 +24,7 @@ if (MSVC AND MSVC_VERSION EQUAL 1700)
 endif()
 
 add_executable(test_hbm ${HEADER_FILES} ${SOURCE_FILES})
-target_link_libraries(test_hbm hbm gtest_main)
+target_link_libraries(test_hbm hbm gtest_main ${VTK_LIBRARIES})
 
 if(MSVC_IDE)
 foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})

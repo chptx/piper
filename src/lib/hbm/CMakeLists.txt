@@ -28,8 +28,6 @@ set(HEADER_FILES
 	MeshComponentIdName.h
 	MeshDefState.h
 	Node.h
-	ModelWriter.h
-	ModelReader.h
     xmlTools.h
 	ParserHelper.h
 	ParserHelper.inl
@@ -64,8 +62,6 @@ set(SOURCE_FILES
 	Helper.cpp
 	MeshDefState.cpp
 	Node.cpp
-	ModelWriter.cpp
-	ModelReader.cpp
     xmlTools.cpp
 	ParserHelper.cpp
 	ParserContext.cpp

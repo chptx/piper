@@ -21,11 +21,18 @@ namespace piper {
 
         class HBM_EXPORT vtkUnstructuredGridPIPER  {
         public:
+            vtkUnstructuredGridPIPER();
             vtkUnstructuredGridPIPER(FEModel& femodel);
 
             vtkUnstructuredGrid* getVTKMesh() {
                 return m_mesh;
             };
+
+            void read(std::string const& filename);
+            void write(std::string const& filename) const;
+
+            void updateFEmodelNode(FEModel& femodel);
+            void updateFEmodelElement(FEModel& femodel);
 
         private:
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;

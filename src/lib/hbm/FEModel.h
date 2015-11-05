@@ -34,8 +34,8 @@ namespace piper {
 			class ParserModelFile;
 			class Associationparameter;
 		}
-		class ModelWriter;
-		class ModelReader;
+		//class ModelWriter;
+		//class ModelReader;
         class vtkUnstructuredGridPIPER;
         enum class FE_FORMAT{ UNDEFINED = 0, LS_DYNA, SIZE }; // SIZE must be the last element
 
@@ -53,8 +53,8 @@ namespace piper {
 
 			friend class MeshDefNID;
 			friend class MeshDefINDEX;
-			friend class ModelReader;
-			friend class ModelWriter;
+			//friend class ModelReader;
+			//friend class ModelWriter;
 			friend class parser::Associationparameter; //\todo erwan: bad design....
             friend vtkUnstructuredGridPIPER;
 
@@ -389,8 +389,8 @@ namespace piper {
 			FEModelParameters m_parameters;
 
 			/// pointer to ModelWriter and ModelReader
-			ModelWriter* modelwriter;
-			ModelReader* modelreader;
+			//ModelWriter* modelwriter;
+			//ModelReader* modelreader;
 
 			IdRegistrator<Node> m_registorNode;
 			IdRegistrator<Element1D> m_registorElement1D;
