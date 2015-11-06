@@ -31,6 +31,8 @@ if(WIN32)
 	    set(PYTHON_INCLUDE_DIR "${PIPER_PACKAGE_DIR}/Python27/include")
 	    set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.4/msvc2013_64_opengl/lib/cmake/Qt5")
 		set(SOFA_ROOT "${PIPER_PACKAGE_DIR}/sofa" CACHE PATH "Directory containing a Sofa install")
+		set(VTK_DIR "${PIPER_PACKAGE_DIR}/vtk_6.3.0_msvc2013_64/lib/cmake/vtk-6.3")
+		set(VTK_INSTALL_PREFIX "${PIPER_PACKAGE_DIR}/vtk_6.3.0_msvc2013_64")
 	endif()
 
 	# trick to have dynamic linking of boost on windows

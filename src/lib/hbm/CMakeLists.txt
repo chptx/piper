@@ -84,7 +84,7 @@ set(SWIG_FILES
     hbm.i
 )
 
-find_package(VTK REQUIRED)
+find_package(VTK 6.3.0 EXACT REQUIRED)
 include(${VTK_USE_FILE})
 
 add_library(hbm SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})

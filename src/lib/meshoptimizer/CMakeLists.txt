@@ -18,11 +18,12 @@ SET(SOURCE_FILES meshOptimizerInterface.cpp
 	meshQuality.cpp
 )
 
-find_package(VTK REQUIRED)
+find_package(VTK 6.3.0 EXACT REQUIRED)
 include(${VTK_USE_FILE})
 
 add_library(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES})
 target_link_libraries(${PROJECT_NAME}  hbm ${VTK_LIBRARIES})
+
 
 install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
 
