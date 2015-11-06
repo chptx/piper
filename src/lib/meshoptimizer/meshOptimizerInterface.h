@@ -12,8 +12,8 @@ namespace piper {
             ~meshOptimizerInterface();
 
             void initialize(piper::hbm::HumanBodyModel& hbm);
-            void computeMeshQuality() {};
-            void optimizeMeshQuality() {};
+            void computeMeshQuality();
+            void optimizeMeshQuality(double const& threshold);
 
         private:
             piper::hbm::HumanBodyModel m_hbm;

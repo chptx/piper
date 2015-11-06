@@ -25,6 +25,7 @@ namespace piper {
             void writeQualityResults(std::string const& filename);
             bool getQualityMetrics_2D(QualityMetrics metric, hbm::Id& id, double& metricvalue) const;
             bool getQualityMetrics_3D(QualityMetrics metric, hbm::Id& id, double& metricvalue) const;
+            hbm::VId findmetricsbelow_3D(QualityMetrics metric, double const& threshold);
 
         private:
             std::map<QualityMetrics,int> m_metrics;
