@@ -27,9 +27,10 @@ namespace piper {
 		// **********************************************************
 
 		
-		class ModelReader;
+		//class ModelReader;
 		class Node : public MeshComponent< Coord, Node> {
-			friend class ModelReader;
+			//friend class ModelReader;
+            friend class vtkUnstructuredGridPIPER;
 		public:
 			HBM_EXPORT Node();
 			HBM_EXPORT ~Node(){};

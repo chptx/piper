@@ -1,11 +1,12 @@
 #include "FEModel.h"
 
 
-#include "ModelWriter.h"
-#include "ModelReader.h"
+//#include "ModelWriter.h"
+//#include "ModelReader.h"
 #include "Metadata.h"
 #include "ParserModelFile.h"
 #include "types.h"
+#include "MeshLoaderVTK.h"
 
 #include <stack>
 #include <algorithm>
@@ -895,9 +896,12 @@ namespace piper {
 
 		void FEModel::writeModel(const std::string& filemesh) {
 			// write mesh
-			setMeshDef_INDEX();
-			modelwriter->write( filemesh, this);
-			setMeshDef_NID();
+			//setMeshDef_INDEX();
+			//modelwriter->write( filemesh, this);
+			//setMeshDef_NID();
+            vtkUnstructuredGridPIPER vtkMesh(*this);
+            vtkMesh.write(filemesh);
+
 		}
 
 		void FEModel::writeModelMetadata(const std::string& filemetadata) {
@@ -992,7 +996,11 @@ namespace piper {
 		void FEModel::readModel(const std::string& file) {
 			// clear data structure before reading
 			//clear();
-			modelreader->read( file, this);
+			//modelreader->read( file, this);
+            vtkUnstructuredGridPIPER vtkMesh(*this);
+            vtkMesh.read(file);
+            vtkMesh.updateFEmodelNode(*this);
+            vtkMesh.updateFEmodelElement(*this);
 		}
 
 		void FEModel::readModelMetadata(const std::string& filemetadata) {

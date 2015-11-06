@@ -28,8 +28,6 @@ set(HEADER_FILES
 	MeshComponentIdName.h
 	MeshDefState.h
 	Node.h
-	ModelWriter.h
-	ModelReader.h
     xmlTools.h
 	ParserHelper.h
 	ParserHelper.inl
@@ -49,6 +47,7 @@ set(HEADER_FILES
     target.h
 	EnvironmentModel.h
 	HbmParameter.h
+	MeshLoaderVTK.h
 )
 
 set(SOURCE_FILES
@@ -63,8 +62,6 @@ set(SOURCE_FILES
 	Helper.cpp
 	MeshDefState.cpp
 	Node.cpp
-	ModelWriter.cpp
-	ModelReader.cpp
     xmlTools.cpp
 	ParserHelper.cpp
 	ParserContext.cpp
@@ -80,20 +77,27 @@ set(SOURCE_FILES
     target.cpp
 	EnvironmentModel.cpp
 	HbmParameter.cpp
+	MeshLoaderVTK.cpp
 )
 
 set(SWIG_FILES
     hbm.i
 )
 
+find_package(VTK 6.3.0 EXACT REQUIRED)
+include(${VTK_USE_FILE})
+
 add_library(hbm SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
-target_link_libraries(hbm tinyxml2 ${Boost_LIBRARIES})
+target_link_libraries(hbm tinyxml2 ${Boost_LIBRARIES} ${VTK_LIBRARIES})
 if(WIN32)
 	install(TARGETS hbm LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
 else()
 	install(TARGETS hbm LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib)
 endif()
 install(FILES ${HEADER_FILES} DESTINATION include/piper/hbm)
+
+
+
 
 find_package(SWIG)
 IF(NOT PYTHONLIBS_FOUND)
