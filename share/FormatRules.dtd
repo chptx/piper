@@ -62,13 +62,11 @@
 <!ELEMENT objectElement3D 	(setId,setElemDef)>
 
 <!-- OBJECT Group -->
-<!ELEMENT objectGroup 		(setId,setName?,sourceId?,addInGroup?)>
+<!ELEMENT objectGroup 		(setId,setPart?,setName?,sourceId?,addInGroup?)>
 <!ATTLIST objectGroup
 		  type				(Node|Element1D|Element2D|Element3D|Group)		#REQUIRED
 >	
-<!ATTLIST objectGroup
-		  part				(true|false)					#IMPLIED
->
+<!ELEMENT setPart 			(#PCDATA)>
 <!ELEMENT setName 			(#PCDATA|variable)*>
 <!ELEMENT addInGroup 		(#PCDATA|sourceId|variable)*>
 <!ELEMENT sourceId 			(#PCDATA)>

@@ -25,7 +25,7 @@ namespace piper {
 		template<typename T, typename Tid>
 		class Group: public MeshComponentIdName<SId, Tid> {
 		public:
-			Group(): MeshComponentIdName<SId, Tid>() {}
+            Group() : MeshComponentIdName<SId, Tid>(), m_partflag(false) {}
 			explicit Group(tinyxml2::XMLElement* element): MeshComponentIdName<SId, Tid>( ) {parseXml( element);}
 			~Group(){};
 			// ------------- Utilities -------------
@@ -61,7 +61,8 @@ namespace piper {
 					cursid.clear();
 				}
 			}
-
+            void setPart(bool const& flag) { m_partflag = flag; }
+            bool isPart() const { return m_partflag; }
 		private:
 			void parseXml(tinyxml2::XMLElement* element) {
 				//parseIds(m_def, element->FirstChildElement("Content"));				
@@ -76,6 +77,8 @@ namespace piper {
 					elt = elt->NextSiblingElement("Content");
 				}
 			}
+
+            bool m_partflag;
 
 		protected:
 			explicit Group(const Id& nid): MeshComponentIdName<SId, Tid>( nid) {};

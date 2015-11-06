@@ -124,8 +124,9 @@
 			<setId><variable name="ElemId"/></setId>
 			<setElemDef><variable name="ElemDef"/></setElemDef>
 		</objectElement3D>
-		<objectGroup type="Element3D" part="true"> 
+		<objectGroup type="Element3D"> 
 			<setId><variable name="GroupId"/></setId>
+			<setPart>true</setPart>
 			<addInGroup><variable name="ElemId"/></addInGroup>		
 		</objectGroup> 		
 	</rule>
@@ -149,8 +150,9 @@
 			<setId><variable name="ElemId"/></setId>
 			<setElemDef><variable name="ElemDef"/></setElemDef>
 		</objectElement2D>
-		<objectGroup type="Element2D" part="true"> 
+		<objectGroup type="Element2D"> 
 			<setId><variable name="GroupId"/></setId>
+			<setPart>true</setPart>
 			<addInGroup><variable name="ElemId"/></addInGroup>		
 		</objectGroup> 		
 	</rule>
@@ -174,8 +176,9 @@
 			<setId><variable name="ElemId"/></setId>
 			<setElemDef><variable name="ElemDef"/></setElemDef>
 		</objectElement1D>
-		<objectGroup type="Element1D" part="true"> 
+		<objectGroup type="Element1D"> 
 			<setId><variable name="GroupId"/></setId>
+			<setPart>true</setPart>
 			<addInGroup><variable name="ElemId"/></addInGroup>		
 		</objectGroup> 		
 	</rule>
@@ -200,8 +203,9 @@
 			<setId><variable name="ElemId"/></setId>
 			<setElemDef><variable name="ElemDef"/></setElemDef>
 		</objectElement1D>
-		<objectGroup type="Element1D" part="true"> 
+		<objectGroup type="Element1D"> 
 			<setId><variable name="GroupId"/></setId>
+			<setPart>true</setPart>
 			<addInGroup><variable name="ElemId"/></addInGroup>		
 		</objectGroup> 		
 	</rule>

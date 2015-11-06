@@ -263,7 +263,12 @@ namespace piper {
 				static void  Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
 
-			template<typename T>
+            template<typename T>
+            struct apply_setPartFlag {
+                static void  Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
+            };
+            
+            template<typename T>
 			struct apply_setCoord {
 				static void  Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};

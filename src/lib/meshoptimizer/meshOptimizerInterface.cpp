@@ -27,11 +27,13 @@ namespace piper {
             hbm::VId vidgpe;
             hbm::SId intersect;
             for (hbm::ContGroupElements3D::const_iterator itg = g3d.begin(); itg != g3d.end(); ++itg){
-                hbm::SId curid = g3d.curDef(itg)->get();
-                std::set_intersection(vid.begin(), vid.end(), curid.begin(), curid.end(), std::inserter(intersect, intersect.begin()));
-                if (intersect.size() > 0) {
-                    vidgpe.push_back(g3d.curId(itg));
-                    intersect.clear();
+                if (g3d.curDef(itg)->isPart()) {
+                    hbm::SId curid = g3d.curDef(itg)->get();
+                    std::set_intersection(vid.begin(), vid.end(), curid.begin(), curid.end(), std::inserter(intersect, intersect.begin()));
+                    if (intersect.size() > 0) {
+                        vidgpe.push_back(g3d.curId(itg));
+                        intersect.clear();
+                    }
                 }
             }
         }

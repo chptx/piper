@@ -110,7 +110,8 @@ namespace piper {
 				Factory<Term>::Register("setId", new setId) ;				
 				Factory<Term>::Register("setType", new setType) ;
 				Factory<Term>::Register("setName", new setName) ;
-				Factory<Term>::Register("setCoord", new setCoord) ;
+                Factory<Term>::Register("setPart", new setPart);
+                Factory<Term>::Register("setCoord", new setCoord);
 				Factory<Term>::Register("setElemDef", new setElemDef) ;
 				Factory<Term>::Register("addInGroup", new addInGroup) ;
 				Factory<Term>::Register("sourceId", new sourceId) ;
