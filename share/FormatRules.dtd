@@ -66,6 +66,9 @@
 <!ATTLIST objectGroup
 		  type				(Node|Element1D|Element2D|Element3D|Group)		#REQUIRED
 >	
+<!ATTLIST objectGroup
+		  part				(true|false)					#IMPLIED
+>
 <!ELEMENT setName 			(#PCDATA|variable)*>
 <!ELEMENT addInGroup 		(#PCDATA|sourceId|variable)*>
 <!ELEMENT sourceId 			(#PCDATA)>

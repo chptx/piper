@@ -94,7 +94,7 @@
 			<setId><variable name="ElemId"/></setId>
 			<setElemDef><variable name="ElemDef"/></setElemDef>
 		</objectElement3D>
-		<objectGroup type="Element3D"> 
+		<objectGroup type="Element3D" part="true"> 
 			<setId><variable name="GroupId"/></setId>
 			<addInGroup><variable name="ElemId"/></addInGroup>		
 		</objectGroup> 		
@@ -122,7 +122,7 @@
 			<setId><variable name="ElemId"/></setId>
 			<setElemDef><variable name="ElemDef"/></setElemDef>
 		</objectElement2D>
-		<objectGroup type="Element2D"> 
+		<objectGroup type="Element2D" part="true"> 
 			<setId><variable name="GroupId"/></setId>
 			<addInGroup><variable name="ElemId"/></addInGroup>		
 		</objectGroup> 
@@ -155,7 +155,7 @@
 			<setId><variable name="ElemId"/></setId>
 			<setElemDef><variable name="ElemDef"/></setElemDef>
 		</objectElement2D>
-		<objectGroup type="Element2D"> 
+		<objectGroup type="Element2D" part="true"> 
 			<setId><variable name="GroupId"/></setId>
 			<addInGroup><variable name="ElemId"/></addInGroup>		
 		</objectGroup> 
@@ -195,7 +195,7 @@
 			<setId><variable name="ElemId"/></setId>
 			<setElemDef><variable name="ElemDef"/></setElemDef>
 		</objectElement2D>
-		<objectGroup type="Element2D"> 
+		<objectGroup type="Element2D" part="true"> 
 			<setId><variable name="GroupId"/></setId>
 			<addInGroup><variable name="ElemId"/></addInGroup>		
 		</objectGroup> 
@@ -231,7 +231,7 @@
 			<setId><variable name="ElemId"/></setId>
 			<setElemDef><variable name="ElemDef"/></setElemDef>
 		</objectElement1D>
-		<objectGroup type="Element1D"> 
+		<objectGroup type="Element1D" part="true"> 
 			<setId><variable name="GroupId"/></setId>
 			<addInGroup><variable name="ElemId"/></addInGroup>		
 		</objectGroup> 
@@ -259,7 +259,7 @@
 			<setId><variable name="ElemId"/></setId>
 			<setElemDef><variable name="ElemDef"/></setElemDef>
 		</objectElement1D>
-		<objectGroup type="Element1D"> 
+		<objectGroup type="Element1D" part="true"> 
 			<setId><variable name="GroupId"/></setId>
 			<addInGroup><variable name="ElemId"/></addInGroup>		
 		</objectGroup> 
