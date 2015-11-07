@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<VTKFile type="UnstructuredGrid" version="0.1" byte_order="LittleEndian" header_type="UInt32" compressor="vtkZLibDataCompressor">
+  <UnstructuredGrid>
+    <Piece NumberOfPoints="27"                   NumberOfCells="8"                   >
+      <PointData Scalars="nid">
+        <DataArray type="Int32" Name="nid" format="appended" RangeMin="0"                    RangeMax="26"                   offset="0"                   />
+      </PointData>
+      <CellData Scalars="eid">
+        <DataArray type="Int32" Name="eid" format="appended" RangeMin="0"                    RangeMax="7"                    offset="96"                  />
+      </CellData>
+      <Points>
+        <DataArray type="Float32" Name="Points" NumberOfComponents="3" format="appended" RangeMin="0"                    RangeMax="15"                   offset="160"                 />
+      </Points>
+      <Cells>
+        <DataArray type="Int64" Name="connectivity" format="appended" RangeMin=""                     RangeMax=""                     offset="292"                 />
+        <DataArray type="Int64" Name="offsets" format="appended" RangeMin=""                     RangeMax=""                     offset="456"                 />
+        <DataArray type="UInt8" Name="types" format="appended" RangeMin=""                     RangeMax=""                     offset="520"                 />
+      </Cells>
+    </Piece>
+  </UnstructuredGrid>
+  <AppendedData encoding="base64">
+   _AQAAAACAAABsAAAANAAAAA==eJwNw4UNgEAQALDDncdt/0Fpk0ZEZOYWllbWNrZ29g6OTs4mF1c3dw9PL28fXz9/M5wBYA==AQAAAACAAAAgAAAAHQAAAA==eJxjYGBgYARiJiBmBmIWIGYFYjYgZgdiAAFwAB0=AQAAAACAAABEAQAATwAAAA==eJx9kIEJADEIAx0lo+Q3ddTHgvVooQGpJIdoI9KxqlSvvthiT2ZxHl4eXuCaYRWT4K+5R947tC+PL/AJnzed2rOR957MX/8h+OkfLksh0w==AQAAAACAAAAAAgAAZwAAAA==eJyNzzcSgFAMQ8FPzjlz/4NS8FTgBrvZwjO2FMI7EcaYYIoZ5lg49yVWWGMTvtNiZ/Lofo+D+fe31/8RJ5NnNjnUe8HV/FGvzbnfTQ71PlC9Ncpzonrpvv5dzr1667/y3PgAKV4CvQ==AQAAAACAAABAAAAAHgAAAA==eJzjYIAAASgtAaUVoLQGlDaA0hZQ2gFKAwAeQAEhAQAAAACAAAAIAAAACwAAAA==eJzj4YEAAAG4AGE=
+  </AppendedData>
+</VTKFile>

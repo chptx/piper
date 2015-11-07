@@ -6,10 +6,12 @@ if(MSVC)
 endif()
 
 set(HEADER_FILES
+	TestHelper.h
 )
 
 set(SOURCE_FILES
 	meshQuality_test.cpp
+	meshOptimizer_test.cpp
 )
 
 if (MSVC AND MSVC_VERSION EQUAL 1700)
@@ -22,7 +24,7 @@ target_link_libraries(test_meshoptimizer meshOptimizer gtest_main)
 
 if(MSVC_IDE)
 foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
-    add_test(NAME test_meshoptimizer${CONFIGURATION} WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_meshoptimizer CONFIGURATIONS ${CONFIGURATION})
+    add_test(NAME test_meshoptimizer_${CONFIGURATION} WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_meshoptimizer CONFIGURATIONS ${CONFIGURATION})
 endforeach()
 else()
     add_test(NAME test_meshoptimizer WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_meshoptimizer --gtest_output=${GTEST_OUTPUT})
@@ -49,6 +51,6 @@ IF(WIN32)
 	  STRING(REPLACE ";" "\\;" NEWPATH "${NEWPATH}")
       foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
         set (NEWPATH "${tinyxml2_BINARY_DIR}/${CONFIGURATION}/\;${hbm_BINARY_DIR}/${CONFIGURATION}/\;${piper-common_BINARY_DIR}/${CONFIGURATION}/\;${Boost_LIBRARY_DIRS}\;${NEWPATH}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
-        set_tests_properties(test_meshoptimizer${CONFIGURATION} PROPERTIES ENVIRONMENT  "PATH=${NEWPATH}")
+        set_tests_properties(test_meshoptimizer_${CONFIGURATION} PROPERTIES ENVIRONMENT  "PATH=${NEWPATH}")
       endforeach()
 ENDIF(WIN32)

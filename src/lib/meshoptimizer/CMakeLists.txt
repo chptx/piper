@@ -27,7 +27,7 @@ include(${Mesquite_DIR}/MesquiteTargets.cmake)
 include_directories(${Mesquite_INCLUDE})
 
 add_library(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES})
-target_link_libraries(${PROJECT_NAME}  hbm ${VTK_LIBRARIES})
+target_link_libraries(${PROJECT_NAME}  hbm ${Mesquite_LIBRARY})
 
 
 install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
