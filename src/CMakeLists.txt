@@ -35,7 +35,8 @@ if(WIN32)
 		set(VTK_INSTALL_PREFIX "${PIPER_PACKAGE_DIR}/vtk_6.3.0_msvc2013_64")
 		set(Mesquite_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib/cmake/Mesquite")
 		set(Mesquite_INCLUDE "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/include")
-		#set(MESQUITE_LIBRARY "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib")
+		set(Mesquite_BIN "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/bin")
+		set(Mesquite_LIBRARY "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib/mesquite.lib")
 	endif()
 
 	# trick to have dynamic linking of boost on windows
