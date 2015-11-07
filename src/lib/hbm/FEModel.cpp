@@ -51,7 +51,7 @@ namespace piper {
 				map< Id, Id> vmapnid;
 				// define map new value->old value
 				m_map_restorenid.clear();
-				int count=1;
+				int count=0;
 				vector< Id>::const_iterator it;
 				for (it=vnid.begin(); it!=vnid.end(); ++it) {
 					vmapnid.insert( pair<Id, Id>(*it, count) );
