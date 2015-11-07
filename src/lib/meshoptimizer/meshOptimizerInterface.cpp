@@ -22,7 +22,7 @@ namespace piper {
             //first find elements 3D with value o scaled jacobian < threshold
             hbm::VId vid = m_quality.findmetricsbelow_3D(meshoptimizer::QualityMetrics::SCALED_JACOBIAN, threshold);
             std::sort(vid.begin(), vid.end());
-            // list of part groups 3D with poor quality elements
+            // list of groups 3D with poor quality elements
             hbm::ContGroupElements3D const& g3d = m_hbm.fem().getGroupElements3D();
             hbm::VId vidgpe;
             hbm::SId intersect;
@@ -35,23 +35,6 @@ namespace piper {
                         intersect.clear();
                     }
                 }
-            }
-
-            //for each of these group, launch optim
-            for (hbm::VId::const_iterator it = vidgpe.begin(); it != vidgpe.end(); ++it){
-                hbm::FEModel femoptim;
-                hbm::SId cur = m_hbm.fem().get<hbm::GroupElements3D>(*it)->get();
-                hbm::VId nid;
-                for (hbm::SId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
-                    hbm::ElemDef elem = m_hbm.fem().get<hbm::Element3D>(*ite)->get();
-                    nid.insert(nid.end(), elem.begin(), elem.end());
-                    femoptim.set<hbm::Element3D>(m_hbm.fem().get<hbm::Element3D>(*ite));
-                }
-                for (hbm::VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
-                    femoptim.set<hbm::Node>(m_hbm.fem().get<hbm::Node>(*itn));
-                }
-                int a = 1;
-
             }
         }
 

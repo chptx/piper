@@ -346,12 +346,10 @@ namespace piper {
 			*
 			*/
 			void update(parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory);
-            void setMeshDef_NID();
-            void setMeshDef_INDEX();
-        
-        private:
+		private:
 			VId freenodes() const;
-
+			void setMeshDef_NID();
+			void setMeshDef_INDEX();
 			void setMeshDef_type(const MeshDefType meshdeftype);
 			template<class contT, class T>
 			static void setComponent(contT* container, T* component);
