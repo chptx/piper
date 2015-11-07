@@ -12,14 +12,19 @@ endif()
 
 SET(HEADER_FILES meshOptimizerInterface.h
 	meshQuality.h
-)
+	meshOptimizer.h)
 
 SET(SOURCE_FILES meshOptimizerInterface.cpp 
 	meshQuality.cpp
-)
+	meshOptimizer.cpp)
 
 find_package(VTK 6.3.0 EXACT REQUIRED)
 include(${VTK_USE_FILE})
+
+
+find_package(Mesquite)
+include(${Mesquite_DIR}/MesquiteTargets.cmake)
+include_directories(${Mesquite_INCLUDE})
 
 add_library(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES})
 target_link_libraries(${PROJECT_NAME}  hbm ${VTK_LIBRARIES})
