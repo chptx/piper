@@ -14,12 +14,15 @@ protected:
 
     virtual void SetUp()
     {
+        hbm::Node nd;
         //hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/data_test_optim.pmr", "data/data_test_optim.dyn", "mm");
         //hbm.fem().writeModel("data/data_test_optim.vtu");
         //myOptimizer.setMesh(hbm.fem());
+        //hbm.fem().setMeshDef_INDEX();
         //myOptimizer.optmizeMesh();
         femodel.readModel("data/data_test_optim.vtu");
         myOptimizer.setMesh(femodel);
+        femodel.setMeshDef_INDEX();
     }
 
     void checkMeshOperation() {
@@ -32,32 +35,42 @@ protected:
             EXPECT_EQ((hbm::Id)elemhandle[i], elemhandleCheck[i]);
         std::vector<Mesquite2::Mesh::ElementHandle> verticeshandle;
         myOptimizer.get_all_vertices(verticeshandle, err);
-        for (int i = 0; i < 27; i++)
+        for (int i = 0; i < myOptimizer.max_vertex_index(); i++)
             EXPECT_EQ((hbm::Id)verticeshandle[i], i);
     }
 
     void checkMeshVertex() {
         Mesquite2::MsqError err;
-        hbm::Id vert_array[1];
-        vert_array[0] = 0;
-        double *coordinates = new double[3];
-        myOptimizer.vertices_get_coordinates((const Mesquite2::Mesh::VertexHandle*)vert_array,
-            (Mesquite2::MsqVertex*) coordinates, 1, err);
-        EXPECT_EQ(femodel.getNode(0).getCoordX(), coordinates[0]);
-        EXPECT_EQ(femodel.getNode(0).getCoordY(), coordinates[1]);
-        EXPECT_EQ(femodel.getNode(0).getCoordZ(), coordinates[2]);
+        Mesquite2::MsqVertex coordinates;
+        const Mesquite2::Mesh::VertexHandle vert_array[1] = { (Mesquite2::Mesh::VertexHandle)(10) };
+        myOptimizer.vertices_get_coordinates(vert_array,
+            &coordinates, 1, err);
+        EXPECT_EQ(femodel.getNode(10).getCoordX(), coordinates.x());
+        EXPECT_EQ(femodel.getNode(10).getCoordY(), coordinates.y());
+        EXPECT_EQ(femodel.getNode(10).getCoordZ(), coordinates.z());
 
-        Mesquite2::Vector3D vv;
-        vv.set(coordinates);
-        coordinates[0] += 1.0;
-        coordinates[1] += 2.0;
-        coordinates[2] += 3.0;
-        vv.set(coordinates);
+        coordinates.set(coordinates.x() + 1, coordinates.y() + 2, coordinates.z() + 3);
         myOptimizer.vertex_set_coordinates((Mesquite2::Mesh::VertexHandle)vert_array[0],
-            vv, err);
-        EXPECT_EQ(femodel.getNode(0).getCoordX(), coordinates[0]);
-        EXPECT_EQ(femodel.getNode(0).getCoordY(), coordinates[1]);
-        EXPECT_EQ(femodel.getNode(0).getCoordZ(), coordinates[2]);
+            coordinates, err);
+        EXPECT_EQ(femodel.getNode(10).getCoordX(), coordinates.x());
+        EXPECT_EQ(femodel.getNode(10).getCoordY(), coordinates.y());
+        EXPECT_EQ(femodel.getNode(10).getCoordZ(), coordinates.z());
+    }
+
+    void checkFixSkin() {
+        Mesquite2::MsqError err;
+        myOptimizer.set_skin_flags(true, err);
+        std::vector<bool> fixed_flag_array;
+        std::cout << myOptimizer.max_vertex_index() << std::endl;
+        for (int i = 2; i < myOptimizer.max_vertex_index(); i++) {
+            fixed_flag_array.clear();
+            const Mesquite2::Mesh::VertexHandle vert_array[1] = { (Mesquite2::Mesh::VertexHandle)(i) };
+            myOptimizer.vertices_get_fixed_flag(vert_array, fixed_flag_array, 1, err);
+            if (i!=27)
+                EXPECT_TRUE(fixed_flag_array[0]);
+            else
+                EXPECT_FALSE(fixed_flag_array[0]);
+        }
     }
 
     //void checkMeshVertexTopology() {
@@ -81,6 +94,11 @@ TEST_F(meshoptimizer_test, checkMeshOperation) {
 
 TEST_F(meshoptimizer_test, checkMeshVertex) {
     checkMeshVertex();
+}
+
+
+TEST_F(meshoptimizer_test, checkFixSkin) {
+    checkFixSkin();
 }
 //
 //TEST_F(meshquality_test, checkScaledJacobian3D) {

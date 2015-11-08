@@ -292,6 +292,35 @@ namespace piper {
             };
 
 
+
+
+
+
+            /**\brief Set the value returned by vertices_get_fixed_flag for all vertices */
+            void set_all_fixed_flags(bool value, Mesquite2::MsqError& err);
+
+            /**\brief Set values for vertices_get_fixed_flag and vertices_get_slaved_flag
+            * on skin vertices
+            *
+            * Set flag values for vertices on the skin (i.e. boundary) of the mesh.
+            * Does not modify flags on iterior vertices.  Call \c set_all_fixed _flags
+            * and \c set_all_slaved_flags *before* calling this function to set values
+            * on interior vertices.
+            *\param corner_fixed_flag  Value for vertices_get_fixed_flag for vertices at element corners
+            */
+            void set_skin_flags(bool corner_fixed_flag,
+                Mesquite2::MsqError& err);
+
+            /**\brief Find the vertices in the skin (i.e bounary) of the mesh and
+            * mark them as 'fixed'.
+            *\param clear_existing  If true only skin vertices are marked as fixed.
+            *                       If false, skin vertices will be marked as fixed
+            *                       in addition to any other vertices already marked
+            *                       as fixed.
+            */
+            void mark_skin_fixed(Mesquite2::MsqError& err, bool clear_existing = true);
+
+
             /** Check if passed vertex index is valid */
             inline bool is_vertex_valid(size_t index) const
             {
@@ -302,10 +331,24 @@ namespace piper {
             {
                 return index < elements.size();
             }
+            size_t max_vertex_index() const { return vid.size(); }
+            size_t max_element_index() const { return eid.size(); }
+
+            /** Get element topology */
+            const Mesquite2::EntityTopology get_element_topology(size_t index, Mesquite2::MsqError& err);
+ 
+            /** Get element connectivity list, including mid-nodes */
+            const std::vector<size_t>& element_connectivity(size_t index, Mesquite2::MsqError& err) const;
+
+            /** Get vertex adjacency list */
+            const std::vector<size_t>& vertex_adjacencies(size_t index, Mesquite2::MsqError& err) const;
+
+            /** Set vertex fixed flag */
+            void fix_vertex(size_t index, bool flag, Mesquite2::MsqError& err);
         private:
             int num_vertices, num_elements;
             // elements
-            std::vector<hbm::ElemDef*> elements;
+            std::vector<std::vector<size_t>> elements;
             //hbm::Id *eid;
             std::vector<ElementHandle> eid;
             std::vector<Mesquite2::EntityTopology> element_topology;
@@ -316,7 +359,7 @@ namespace piper {
             std::vector<VertexHandle> vid;
             std::vector<bool> flag_fixed_vertices;
             std::vector<unsigned char> vertices_bytes;
-            std::vector<std::vector<hbm::Id>> adjacencies;
+            std::vector<std::vector<size_t>> adjacencies;
 
             //tag
             //Mesquite2::MeshImplTags* myTags;

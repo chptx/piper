@@ -5,6 +5,8 @@
 namespace piper {
     namespace meshoptimizer {
 
+        const std::vector<size_t> dummy_list;
+
         template <typename T> struct cast_handle : public std::unary_function<size_t, T>
         {
             T operator()(size_t idx) const
@@ -15,6 +17,61 @@ namespace piper {
         };
 
         const char* MESQUITE_FIELD_TAG = "MesquiteTags";
+
+        /**\brief Helper function for MeshImpl::mark_skin_fixed */
+        static bool is_side_boundary(meshOptimizer* myMesh,
+            size_t elem,
+            unsigned side_dim,
+            unsigned side_num,
+            Mesquite2::MsqError& err)
+        {
+            // Get the vertices of the side as indices into the above 'verts' list.
+            const Mesquite2::EntityTopology type = myMesh->get_element_topology(elem, err);
+            MSQ_ERRZERO(err);
+            unsigned n; // number of vertices 
+            const unsigned* conn = Mesquite2::TopologyInfo::side_vertices(type, side_dim, side_num, n, err);
+            MSQ_ERRZERO(err);
+
+            // start with the assumption that the side is on the bounary
+            bool boundary = true;
+
+            // get vertices in element connectivity
+            const std::vector<size_t>& verts = myMesh->element_connectivity(elem, err);
+            MSQ_ERRZERO(err);
+
+            // Choose one vertex in face, and get adjacent elements to that vertex
+            const std::vector<size_t>& elems = myMesh->vertex_adjacencies(verts[conn[0]], err);
+            MSQ_ERRZERO(err);
+
+            // For each adjacent element
+            for (unsigned i = 0; i < elems.size(); ++i) {
+                // we want *other* adjacent elements
+                if (elems[i] == elem)
+                    continue;
+
+                // skip elements of smaller dimension
+                Mesquite2::EntityTopology type2 = myMesh->get_element_topology(elems[i], err);
+                if (Mesquite2::TopologyInfo::dimension(type2) <= side_dim)
+                    continue;
+
+                // get number of 'sides' of the appropriate dimension.
+                const std::vector<size_t>& verts2 = myMesh->element_connectivity(elems[i], err);
+                MSQ_ERRZERO(err);
+                int sides2 = Mesquite2::TopologyInfo::adjacent(type2, side_dim);
+                for (int j = 0; j < sides2; ++j) {
+                    if (Mesquite2::TopologyInfo::compare_sides((const size_t*)Mesquite2::arrptr(verts), type, side_num,
+                        (const size_t*)Mesquite2::arrptr(verts2), type2, j,
+                        side_dim, err))
+                        boundary = false;
+                    MSQ_ERRZERO(err);
+                }
+            }
+
+            return boundary;
+        }
+
+
+
         meshOptimizer::meshOptimizer(hbm::FEModel& femodel) {
             setMesh(femodel);
         }
@@ -26,6 +83,7 @@ namespace piper {
             vid.clear();
             eid.clear();
 
+            hbm::Nodes const& node = femodel.getNodes();
             hbm::Elements3D const& elem3D = femodel.getElements3D();
             hbm::VId nid;
             int count = 0;
@@ -47,20 +105,21 @@ namespace piper {
             //    count++;
             //}
             for (hbm::Elements3D::const_iterator it = elem3D.begin(); it != elem3D.end(); ++it) {
-                hbm::ElemDef* elem = &elem3D.curDef(it)->get();
-                elements.push_back(elem);
-                if (elem->size() == 4)
+                hbm::ElemDef elem = elem3D.curDef(it)->get();
+                std::vector<size_t> elemconv(elem.begin(), elem.end());
+                elements.push_back(elemconv);
+                if (elem.size() == 4)
                     element_topology.push_back(Mesquite2::EntityTopology::TETRAHEDRON);
-                else if (elem->size() == 5)
+                else if (elem.size() == 5)
                     element_topology.push_back(Mesquite2::EntityTopology::PYRAMID);
-                else if (elem->size() == 6)
+                else if (elem.size() == 6)
                     element_topology.push_back(Mesquite2::EntityTopology::PRISM);
-                else if (elem->size() == 8)
+                else if (elem.size() == 8)
                     element_topology.push_back(Mesquite2::EntityTopology::HEXAHEDRON);
-                nid.insert(nid.end(), elem->begin(), elem->end());
+                nid.insert(nid.end(), elem.begin(), elem.end());
                 eid.push_back((ElementHandle)count);
                 //
-                for (hbm::ElemDef::const_iterator itn = elem->begin(); itn != elem->end(); ++itn) {
+                for (hbm::ElemDef::const_iterator itn = elem.begin(); itn != elem.end(); ++itn) {
                     if ((*itn + 1) > adjacencies.size())
                         adjacencies.resize((*itn + 1));
                     adjacencies[*itn].push_back(count);
@@ -70,14 +129,12 @@ namespace piper {
             hbm::VId::iterator it;
             it = std::unique(nid.begin(), nid.end());
             nid.resize(std::distance(nid.begin(), it));
-            for (hbm::VId::const_iterator it = nid.begin(); it != nid.end(); ++it) {
-                vid.push_back((VertexHandle)(*it));
-                double *coordarray = &femodel.get<hbm::Node>(*it)->get()[0];
-                Eigen::Map<Eigen::Vector3d> mapvector(coordarray, femodel.get<hbm::Node>(*it)->get().size());
+            for (hbm::Nodes::const_iterator it = node.begin(); it != node.end(); ++it) {
+                //for (hbm::VId::const_iterator it = nid.begin(); it != nid.end(); ++it) {
+                vid.push_back((VertexHandle)node.curId(it));
+                double *coordarray = &(it->second->get()[0]);
+                Eigen::Map<Eigen::Vector3d> mapvector(coordarray, femodel.get<hbm::Node>(node.curId(it))->get().size());
                 coord.push_back(&coordarray[0]);
-                coord.push_back(&coordarray[1]);
-                coord.push_back(&coordarray[2]);
-                //std::cout << coordarray << " -" << coordarray[0] << " -" << coordarray[0] << std::endl;
                 flag_fixed_vertices.push_back(false);
                 vertices_bytes.push_back('\0');
             }
@@ -105,7 +162,10 @@ namespace piper {
             std::vector<bool>& fixed_flag_array,
             size_t num_vtx,
             Mesquite2::MsqError &err) {
-            fixed_flag_array = flag_fixed_vertices;
+            for (size_t i = 0; i < num_vtx; ++i) {
+                fixed_flag_array.push_back(flag_fixed_vertices.at((size_t)vert_array[i]));
+                MSQ_ERRRTN(err);
+            }
         }
 
         void meshOptimizer::vertices_get_coordinates(const VertexHandle vert_array[],
@@ -113,9 +173,10 @@ namespace piper {
             size_t num_vtx,
             Mesquite2::MsqError &err) {
             for (size_t i = 0; i < num_vtx; ++i) {
-                for (int c = 0; c < 3; ++c) 
-                    coordinates[i * 3 + c] = coord[i * 3 + c];
-                MSQ_ERRRTN(err);
+                if (!is_vertex_valid((size_t)vert_array[i])) {
+                    MSQ_SETERR(err)("Invalid vertex handle", Mesquite2::MsqError::INVALID_ARG);
+                }
+                coordinates[i].set(coord[(size_t)vert_array[i]]);
             }
         }
 
@@ -126,9 +187,9 @@ namespace piper {
                 MSQ_SETERR(err)("Invalid vertex handle", Mesquite2::MsqError::INVALID_ARG);
                 return;
             }
-            coord.at((size_t)vertex)[0] = coordinates[0];
-            coord.at((size_t)vertex)[1] = coordinates[1];
-            coord.at((size_t)vertex)[2] = coordinates[2];
+            coord.at((size_t)vertex)[0] = coordinates.x();
+            coord.at((size_t)vertex)[1] = coordinates.y();
+            coord.at((size_t)vertex)[2] = coordinates.z();
         }
 
         void meshOptimizer::vertex_set_byte(VertexHandle vertex,
@@ -193,7 +254,7 @@ namespace piper {
                     MSQ_SETERR(err)("Invalid vertex handle", Mesquite2::MsqError::INVALID_ARG);
                     return;
                 }
-                const std::vector<hbm::Id>& adj = adjacencies[(size_t)*vertex_array];
+                const std::vector<size_t>& adj = adjacencies[(size_t)*vertex_array];
 
                 prev_offset = prev_offset + adj.size();
                 offsets.push_back(prev_offset);
@@ -220,7 +281,7 @@ namespace piper {
                     MSQ_SETERR(err)("Invalid element handle", Mesquite2::MsqError::INVALID_ARG);
                     return;
                 }
-                const std::vector<hbm::Id>& conn = *elements[(size_t)*elementsh];
+                const std::vector<size_t>& conn = elements[(size_t)*elementsh];
 
                 prev_offset = prev_offset + conn.size();
                 offsets.push_back(prev_offset);
@@ -389,23 +450,8 @@ namespace piper {
             //// get some global mesh properties
             //Mesquite2::SimpleStats edge_len, lambda;
             //std::auto_ptr<Mesquite2::MeshUtil> tool(new Mesquite2::MeshUtil(this, settings));
-            //if (err) {
-            //    std::cout << err << std::endl;
-            //    system("PAUSE");
-            //    return;
-            //}
             //tool->edge_length_distribution(edge_len, err);
-            //if (err) {
-            //    std::cout << err << std::endl;
-            //    system("PAUSE");
-            //    return;
-            //}
             //tool->lambda_distribution(lambda, err);
-            //if (err) {
-            //    std::cout << err << std::endl;
-            //    system("PAUSE");
-            //    return;
-            //}
             //tool.reset(0);
 
             //// get target metrics from user perferences
@@ -476,6 +522,132 @@ namespace piper {
             ////q.run_common(mesh_and_domain, nullptr, settings, err); MSQ_ERRRTN(err);
             //q.run_instructions(this, err);
         }
+
+        void meshOptimizer::set_all_fixed_flags(bool value, Mesquite2::MsqError& err) {
+            for (size_t i = 0; i < max_vertex_index(); ++i) {
+                if (is_vertex_valid(i)) {
+                    flag_fixed_vertices[i]=value; MSQ_ERRRTN(err);
+                }
+            }
+        }
+
+        const Mesquite2::EntityTopology meshOptimizer::get_element_topology(size_t index, Mesquite2::MsqError& err) {
+            if (!is_element_valid(index)) {
+                MSQ_SETERR(err)("Invalid element handle", Mesquite2::MsqError::INVALID_ARG);
+                return Mesquite2::EntityTopology::MIXED;
+            }
+            return element_topology[index];
+        }
+
+        const std::vector<size_t>& meshOptimizer::element_connectivity(size_t index, Mesquite2::MsqError& err) const {
+            if (!is_element_valid(index))
+            {
+                MSQ_SETERR(err)("Invalid element handle", Mesquite2::MsqError::INVALID_ARG);
+                return dummy_list;
+            }
+
+            return elements[index];
+        }
+
+        const std::vector<size_t>& meshOptimizer::vertex_adjacencies(size_t index, Mesquite2::MsqError& err) const {
+            if (!is_vertex_valid(index))
+            {
+                MSQ_SETERR(err)("Invalid vertex handle", Mesquite2::MsqError::INVALID_ARG);
+                return dummy_list;
+            }
+
+            return adjacencies[index];
+        }
+        
+        void meshOptimizer::fix_vertex(size_t index, bool flag, Mesquite2::MsqError& err) {
+            if (!is_vertex_valid(index))
+            {
+                MSQ_SETERR(err)("Invalid vertex handle", Mesquite2::MsqError::INVALID_ARG);
+                return;
+            }
+
+            flag_fixed_vertices[index] = flag;
+        }
+
+        void meshOptimizer::set_skin_flags(bool corner_fixed_flag, Mesquite2::MsqError& err) {
+            // For each element, for each side of that element, check for
+            // an adjacent element.
+            for (size_t i = 0; i < max_element_index(); ++i) {
+                if (!is_element_valid(i))
+                    continue;
+
+                // Get element connectivity
+                const std::vector<size_t>& verts = elements[i];
+
+                // Get element properties
+                Mesquite2::EntityTopology type = element_topology[i];
+                unsigned dim = Mesquite2::TopologyInfo::dimension(type);
+                int sides = Mesquite2::TopologyInfo::adjacent(type, dim - 1);
+                bool midedge, midface, midvol;
+                Mesquite2::TopologyInfo::higher_order(type, verts.size(), midedge, midface, midvol, err);
+                MSQ_ERRRTN(err);
+                const bool midside = (dim == 2 && midedge) || (dim == 3 && midface);
+                const bool midsubside = dim == 3 && midedge;
+
+                // For each side of the element (each edge for surface elems, 
+                // each face for volume elements)..
+                for (int j = 0; j < sides; ++j) {
+                    // Get the vertices of the side as indices into the above 'verts' list.
+                    unsigned n; // number of vertices 
+                    const unsigned* conn = Mesquite2::TopologyInfo::side_vertices(type, dim - 1, j, n, err);
+                    MSQ_ERRRTN(err);
+
+                    // if side is on boundary, mark side vertices appropriately
+                    bool boundary = piper::meshoptimizer::is_side_boundary(this, i, dim - 1, j, err);
+                    MSQ_ERRRTN(err);
+                    if (boundary) {
+                        // mark corner vertices as fixed
+                        for (unsigned k = 0; k < n; ++k) {
+                            this->fix_vertex(verts[conn[k]], corner_fixed_flag, err);
+                            MSQ_ERRRTN(err);
+                        }
+
+                        //// mark higher-order node in center of side as fixed
+                        //if (midside) {
+                        //    unsigned idx = Mesquite2::TopologyInfo::higher_order_from_side(type, verts.size(), dim - 1, j, err);
+                        //    MSQ_ERRRTN(err);
+                        //    myMesh->fix_vertex(verts[idx], midnode_fixed_flag, err);
+                        //    MSQ_ERRRTN(err);
+                        //    myMesh->slave_vertex(verts[idx], midnode_slaved_flag, err);
+                        //    MSQ_ERRRTN(err);
+                        //}
+
+                        //// if side is a face, mark nodes on edges of face as fixed
+                        //if (midsubside) {
+                        //    for (unsigned k = 0; k < n; ++k) {
+                        //        unsigned edge[2] = { conn[k], conn[(k + 1) % n] };
+                        //        bool r;
+                        //        unsigned edge_num = TopologyInfo::find_edge(type, edge, r, err);
+                        //        MSQ_ERRRTN(err);
+
+                        //        unsigned idx = TopologyInfo::higher_order_from_side(type, verts.size(), 1, edge_num, err);
+                        //        MSQ_ERRRTN(err);
+                        //        myMesh->fix_vertex(verts[idx], midnode_fixed_flag, err);
+                        //        MSQ_ERRRTN(err);
+                        //        myMesh->slave_vertex(verts[idx], midnode_slaved_flag, err);
+                        //        MSQ_ERRRTN(err);
+                        //    }
+                        }
+                    }
+                } // for (j in sides)
+            } // for (i in elems)
+        //}
+
+        void meshOptimizer::mark_skin_fixed(Mesquite2::MsqError& err, bool clear_existing) {
+            if (clear_existing) {
+                set_all_fixed_flags(false, err); MSQ_ERRRTN(err);
+            }
+
+            set_skin_flags(true, err); MSQ_ERRRTN(err);
+        }
+
+
+
 
     }
 }
