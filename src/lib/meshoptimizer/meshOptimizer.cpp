@@ -138,7 +138,7 @@ namespace piper {
                 flag_fixed_vertices.push_back(false);
                 vertices_bytes.push_back('\0');
             }
-            // vertices adjacents
+
 
             femodel.setMeshDef_NID();
 
@@ -294,7 +294,6 @@ namespace piper {
             Mesquite2::EntityTopology *element_topologies,
             size_t num_elements,
             Mesquite2::MsqError& err) {
-            mark_skin_fixed(err);
             for (size_t i = 0; i < num_elements; i++) {
                 if (!is_element_valid((size_t)element_handle_array[i])) {
                     MSQ_SETERR(err)("Invalid element handle", Mesquite2::MsqError::INVALID_ARG);
@@ -418,6 +417,9 @@ namespace piper {
         //}
 
         void meshOptimizer::optmizeMesh() {
+            Mesquite2::MsqError err;
+            // fix skin
+            mark_skin_fixed(err); 
             Mesquite2::UntangleWrapper myUntangle;
             myUntangle.set_untangle_metric(Mesquite2::UntangleWrapper::UntangleMetric::SHAPESIZE);
             //
@@ -425,7 +427,6 @@ namespace piper {
             //Mesquite2::Settings* settings = new Mesquite2::Settings();
             //Mesquite2::QualityAssessor* qa = new Mesquite2::QualityAssessor();
             //
-            Mesquite2::MsqError err;
             myUntangle.run_instructions(this, err);
         }
 
