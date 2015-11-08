@@ -1,5 +1,6 @@
 #include "meshOptimizer.h"
 
+#include <Eigen/Dense>
 
 namespace piper {
     namespace meshoptimizer {
@@ -24,31 +25,30 @@ namespace piper {
             coord.clear();
             vid.clear();
             eid.clear();
-            //hbm::Nodes const& nodes = femodel.getNodes();
-            hbm::Elements2D const& elem2D = femodel.getElements2D();
+
             hbm::Elements3D const& elem3D = femodel.getElements3D();
             hbm::VId nid;
             int count = 0;
-            for (hbm::Elements2D::const_iterator it = elem2D.begin(); it != elem2D.end(); ++it) {
-                hbm::ElemDef* elem = &elem2D.curDef(it)->get();
-                elements.push_back(*elem);
-                if (elem->size() == 3)
-                    element_topology.push_back(Mesquite2::EntityTopology::TRIANGLE);
-                else if (elem->size() == 4)
-                    element_topology.push_back(Mesquite2::EntityTopology::QUADRILATERAL);
-                nid.insert(nid.end(), elem->begin(), elem->end());
-                eid.push_back((ElementHandle)count);
-                //
-                for (hbm::ElemDef::const_iterator itn = elem->begin(); itn != elem->end(); ++itn) {
-                    if ((*itn + 1) > adjacencies.size())
-                        adjacencies.resize((*itn + 1));
-                    adjacencies[*itn].push_back(count);
-                }
-                count++;
-            }
+            //for (hbm::Elements2D::const_iterator it = elem2D.begin(); it != elem2D.end(); ++it) {
+            //    hbm::ElemDef* elem = &elem2D.curDef(it)->get();
+            //    elements.push_back(*elem);
+            //    if (elem->size() == 3)
+            //        element_topology.push_back(Mesquite2::EntityTopology::TRIANGLE);
+            //    else if (elem->size() == 4)
+            //        element_topology.push_back(Mesquite2::EntityTopology::QUADRILATERAL);
+            //    nid.insert(nid.end(), elem->begin(), elem->end());
+            //    eid.push_back((ElementHandle)count);
+            //    //
+            //    for (hbm::ElemDef::const_iterator itn = elem->begin(); itn != elem->end(); ++itn) {
+            //        if ((*itn + 1) > adjacencies.size())
+            //            adjacencies.resize((*itn + 1));
+            //        adjacencies[*itn].push_back(count);
+            //    }
+            //    count++;
+            //}
             for (hbm::Elements3D::const_iterator it = elem3D.begin(); it != elem3D.end(); ++it) {
                 hbm::ElemDef* elem = &elem3D.curDef(it)->get();
-                elements.push_back(*elem);
+                elements.push_back(elem);
                 if (elem->size() == 4)
                     element_topology.push_back(Mesquite2::EntityTopology::TETRAHEDRON);
                 else if (elem->size() == 5)
@@ -61,7 +61,7 @@ namespace piper {
                 eid.push_back((ElementHandle)count);
                 //
                 for (hbm::ElemDef::const_iterator itn = elem->begin(); itn != elem->end(); ++itn) {
-                    if ((*itn+1) > adjacencies.size())
+                    if ((*itn + 1) > adjacencies.size())
                         adjacencies.resize((*itn + 1));
                     adjacencies[*itn].push_back(count);
                 }                count++;
@@ -71,8 +71,13 @@ namespace piper {
             it = std::unique(nid.begin(), nid.end());
             nid.resize(std::distance(nid.begin(), it));
             for (hbm::VId::const_iterator it = nid.begin(); it != nid.end(); ++it) {
-                vid.push_back((ElementHandle)(*it));
-                coord.push_back(&(femodel.get<hbm::Node>(*it)->get()[0]));
+                vid.push_back((VertexHandle)(*it));
+                double *coordarray = &femodel.get<hbm::Node>(*it)->get()[0];
+                Eigen::Map<Eigen::Vector3d> mapvector(coordarray, femodel.get<hbm::Node>(*it)->get().size());
+                coord.push_back(&coordarray[0]);
+                coord.push_back(&coordarray[1]);
+                coord.push_back(&coordarray[2]);
+                //std::cout << coordarray << " -" << coordarray[0] << " -" << coordarray[0] << std::endl;
                 flag_fixed_vertices.push_back(false);
                 vertices_bytes.push_back('\0');
             }
@@ -107,8 +112,9 @@ namespace piper {
             Mesquite2::MsqVertex* coordinates,
             size_t num_vtx,
             Mesquite2::MsqError &err) {
-            for (size_t i = 0; i<num_vtx; ++i) {
-                coordinates[i] = coord[i];
+            for (size_t i = 0; i < num_vtx; ++i) {
+                for (int c = 0; c < 3; ++c) 
+                    coordinates[i * 3 + c] = coord[i * 3 + c];
                 MSQ_ERRRTN(err);
             }
         }
@@ -116,11 +122,13 @@ namespace piper {
         void meshOptimizer::vertex_set_coordinates(VertexHandle vertex,
             const Mesquite2::Vector3D &coordinates,
             Mesquite2::MsqError &err) {
-            if (!is_vertex_valid( (size_t)vertex)) {
+            if (!is_vertex_valid((size_t)vertex)) {
                 MSQ_SETERR(err)("Invalid vertex handle", Mesquite2::MsqError::INVALID_ARG);
                 return;
             }
-            coord[(size_t)vertex].set(coordinates);
+            coord.at((size_t)vertex)[0] = coordinates[0];
+            coord.at((size_t)vertex)[1] = coordinates[1];
+            coord.at((size_t)vertex)[2] = coordinates[2];
         }
 
         void meshOptimizer::vertex_set_byte(VertexHandle vertex,
@@ -212,8 +220,8 @@ namespace piper {
                     MSQ_SETERR(err)("Invalid element handle", Mesquite2::MsqError::INVALID_ARG);
                     return;
                 }
-                const std::vector<hbm::Id>& conn = elements[(size_t)*elementsh];
- 
+                const std::vector<hbm::Id>& conn = *elements[(size_t)*elementsh];
+
                 prev_offset = prev_offset + conn.size();
                 offsets.push_back(prev_offset);
 
@@ -348,6 +356,126 @@ namespace piper {
         //        err);  MSQ_CHKERR(err);
         //}
 
+        void meshOptimizer::optmizeMesh() {
+            Mesquite2::MsqError err;
+            ///************************/
+            //// UNTANGLE
+            ///************************/
+            ///**\brief Which quality metric to use */
+            //enum UntangleMetric {
+            //    BETA, //!< Use TMP UntangleBeta metric
+            //    SIZE, //!< Use UntangleMu(TargetSize}
+            //    SHAPESIZE //!< Use UntangleMu(TargetShapeSize}
+            //};
+            //const int NUM_INNER_ITERATIONS = 1;
+            //const double DEFAULT_MOVEMENT_FACTOR = 0.001;
+            //const bool CULLING_DEFAULT = true;
+            //const bool JACOBI_DEFAULT = false;
+
+            ////MeshDomain* my_domain = process_domain_args( &my_mesh);
+            ////MeshDomainAssoc* mesh_and_domain = new MeshDomainAssoc(&my_mesh, my_domain);
+            ////Mesh* mesh = mesh_and_domain->get_mesh();
+            //Mesquite2::Settings* settings = new Mesquite2::Settings();
+            //UntangleMetric qualityMetric;
+            //double maxTime = -1;
+            //double movementFactor = DEFAULT_MOVEMENT_FACTOR;
+            //double metricConstant = -1;
+            //int maxIterations = -1;
+            //bool doCulling = CULLING_DEFAULT;
+            //bool doJacobi = JACOBI_DEFAULT;
+            //Mesquite2::QualityAssessor* qa = new Mesquite2::QualityAssessor();
+
+            //qualityMetric = UntangleMetric::SHAPESIZE;
+            //// get some global mesh properties
+            //Mesquite2::SimpleStats edge_len, lambda;
+            //std::auto_ptr<Mesquite2::MeshUtil> tool(new Mesquite2::MeshUtil(this, settings));
+            //if (err) {
+            //    std::cout << err << std::endl;
+            //    system("PAUSE");
+            //    return;
+            //}
+            //tool->edge_length_distribution(edge_len, err);
+            //if (err) {
+            //    std::cout << err << std::endl;
+            //    system("PAUSE");
+            //    return;
+            //}
+            //tool->lambda_distribution(lambda, err);
+            //if (err) {
+            //    std::cout << err << std::endl;
+            //    system("PAUSE");
+            //    return;
+            //}
+            //tool.reset(0);
+
+            //// get target metrics from user perferences
+            //Mesquite2::TSizeNB1 mu_size;
+            //Mesquite2::TShapeSize2DNB1 mu_shape_2d;
+            //Mesquite2::TShapeSize3DNB1 mu_shape_3d;
+            //Mesquite2::TMixed mu_shape(&mu_shape_2d, &mu_shape_3d);
+            ////TShapeSize2DNB1 mu_shape;
+            //std::auto_ptr<Mesquite2::TMetric> mu;
+            //if (qualityMetric == BETA) {
+            //    double beta = metricConstant;
+            //    if (beta < 0)
+            //        beta = (lambda.average()*lambda.average()) / 20;
+            //    //std::cout << "beta= " << beta << std::endl;
+            //    mu.reset(new Mesquite2::TUntangleBeta(beta));
+            //}
+            //else {
+            //    Mesquite2::TMetric* sub = 0;
+            //    if (qualityMetric == SIZE)
+            //        sub = &mu_size;
+            //    else
+            //        sub = &mu_shape;
+            //    if (metricConstant >= 0)
+            //        mu.reset(new Mesquite2::TUntangleMu(sub, metricConstant));
+            //    else
+            //        mu.reset(new Mesquite2::TUntangleMu(sub));
+            //}
+
+            //// define objective function
+            //Mesquite2::IdealShapeTarget base_target;
+            //Mesquite2::LambdaConstant target(lambda.average(), &base_target);
+            //Mesquite2::TQualityMetric metric_0(&target, mu.get());
+            //Mesquite2::ElementPMeanP metric(1.0, &metric_0);
+            //Mesquite2::PMeanPTemplate objfunc(1.0, &metric);
+
+            //// define termination criterion
+            //double eps = movementFactor * (edge_len.average() - edge_len.standard_deviation());
+            //std::cout << "eps = " << eps << std::endl;
+            //Mesquite2::TerminationCriterion inner("<type:untangle_inner>", Mesquite2::TerminationCriterion::TYPE_INNER),
+            //    outer("<type:untangle_outer>", Mesquite2::TerminationCriterion::TYPE_OUTER);
+            //outer.add_untangled_mesh();
+            //if (doCulling)
+            //    inner.cull_on_absolute_vertex_movement(eps);
+            //else
+            //    outer.add_absolute_vertex_movement(eps);
+            //if (maxTime > 0.0)
+            //    outer.add_cpu_time(maxTime);
+            //inner.add_iteration_limit(NUM_INNER_ITERATIONS);
+            //if (maxIterations > 0)
+            //    outer.add_iteration_limit(maxIterations);
+
+            //// construct solver
+            //Mesquite2::SteepestDescent solver(&objfunc);
+            //solver.use_element_on_vertex_patch();
+            //solver.set_inner_termination_criterion(&inner);
+            //solver.set_outer_termination_criterion(&outer);
+            //if (doJacobi)
+            //    solver.do_jacobi_optimization();
+            //else
+            //    solver.do_gauss_optimization();
+
+            //// Run 
+            //qa->add_quality_assessment(&metric);
+            //Mesquite2::InstructionQueue q;
+            //q.add_quality_assessor(qa, err); MSQ_ERRRTN(err);
+            //q.set_master_quality_improver(&solver, err); MSQ_ERRRTN(err);
+            //q.add_quality_assessor(qa, err); MSQ_ERRRTN(err);
+            ////q.run_common(mesh_and_domain, nullptr, settings, err); MSQ_ERRRTN(err);
+            //q.run_instructions(this, err);
+        }
 
     }
 }

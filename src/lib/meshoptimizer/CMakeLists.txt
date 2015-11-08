@@ -27,13 +27,12 @@ include(${Mesquite_DIR}/MesquiteTargets.cmake)
 include_directories(${Mesquite_INCLUDE})
 
 add_library(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES})
-target_link_libraries(${PROJECT_NAME}  hbm ${Mesquite_LIBRARY})
-
-
-install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
-
-INSTALL (TARGETS ${PROJECT_NAME} DESTINATION lib)
-
+target_link_libraries(${PROJECT_NAME}  hbm ${Mesquite_LIBRARY} ${MesquiteUtils_LIBRARY})
+if(WIN32)
+	install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
+else()
+	install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib)
+endif()
 install(FILES ${HEADER_FILES} DESTINATION include/piper/meshOptimizer)
 
 add_subdirectory(test)

@@ -8,11 +8,14 @@
 //using namespace Mesquite2;
 namespace piper {
     namespace meshoptimizer {
+
         class meshOptimizer : public Mesquite2::Mesh{
         public:
             meshOptimizer(){};
             meshOptimizer(hbm::FEModel& femodel);
             void setMesh(hbm::FEModel& femodel);
+
+            void optmizeMesh();
             //implemente interface for Mesquite
             //************ Operations on entire mesh ****************
             //! Returns whether this mesh lies in a 2D or 3D coordinate system.
@@ -277,7 +280,16 @@ namespace piper {
             //! is using it.
             void release() {}
 
-            virtual ~meshOptimizer() {}
+            virtual ~meshOptimizer() {
+                elements.clear();
+                eid.clear();
+                element_topology.clear();
+                coord.clear();
+                vid.clear();
+                flag_fixed_vertices.clear();
+                vertices_bytes.clear();
+                adjacencies.clear();
+            };
 
 
             /** Check if passed vertex index is valid */
@@ -291,21 +303,23 @@ namespace piper {
                 return index < elements.size();
             }
         private:
+            int num_vertices, num_elements;
             // elements
-            std::vector<hbm::ElemDef> elements;
+            std::vector<hbm::ElemDef*> elements;
+            //hbm::Id *eid;
             std::vector<ElementHandle> eid;
             std::vector<Mesquite2::EntityTopology> element_topology;
 
 
             //vertices
-            std::vector<Mesquite2::Vector3D> coord;
+            std::vector<double *> coord;
             std::vector<VertexHandle> vid;
             std::vector<bool> flag_fixed_vertices;
             std::vector<unsigned char> vertices_bytes;
             std::vector<std::vector<hbm::Id>> adjacencies;
 
             //tag
-            Mesquite2::MeshImplTags* myTags;
+            //Mesquite2::MeshImplTags* myTags;
 
         };
 

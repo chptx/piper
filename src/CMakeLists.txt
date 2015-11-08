@@ -37,6 +37,7 @@ if(WIN32)
 		set(Mesquite_INCLUDE "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/include")
 		set(Mesquite_BIN "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/bin")
 		set(Mesquite_LIBRARY "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib/mesquite.lib")
+		set(MesquiteUtils_LIBRARY "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib/msqutil.lib")
 	endif()
 
 	# trick to have dynamic linking of boost on windows
