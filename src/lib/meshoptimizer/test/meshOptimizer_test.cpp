@@ -59,17 +59,16 @@ protected:
 
     void checkFixSkin() {
         Mesquite2::MsqError err;
-        myOptimizer.set_skin_flags(true, err);
+        myOptimizer.mark_skin_fixed(err);
         std::vector<bool> fixed_flag_array;
-        std::cout << myOptimizer.max_vertex_index() << std::endl;
         for (int i = 2; i < myOptimizer.max_vertex_index(); i++) {
             fixed_flag_array.clear();
             const Mesquite2::Mesh::VertexHandle vert_array[1] = { (Mesquite2::Mesh::VertexHandle)(i) };
             myOptimizer.vertices_get_fixed_flag(vert_array, fixed_flag_array, 1, err);
-            if (i!=27)
-                EXPECT_TRUE(fixed_flag_array[0]);
+            if ((i<27) || (i==37))
+                EXPECT_TRUE(fixed_flag_array[0]==true);
             else
-                EXPECT_FALSE(fixed_flag_array[0]);
+                EXPECT_TRUE(fixed_flag_array[0] == false);
         }
     }
 
