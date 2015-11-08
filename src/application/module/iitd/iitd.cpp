@@ -56,11 +56,6 @@ namespace iit {
 		modelDisplayGLWidget->prepare_buffers(elemType , state);
 		modelDisplayGLWidget->update();
 	}
-	/*
-	void iitd::read_contour(){
-		modelDisplayGLWidget->read_contour_file();
-	}
-	*/
 	
 	void iitd::setFrameActivated(int const & item,QVariant const & state){
 		unsigned int frame_id;
@@ -115,9 +110,8 @@ namespace iit {
 		modelDisplayGLWidget->update();
 	}
 
-	void iitd::displayContour(){
+	void iitd::readContours(){
 		modelDisplayGLWidget->readContourFile();
-		//modelDisplayGLWidget->read_contour_file();
 		modelDisplayGLWidget->update();
 	}
 

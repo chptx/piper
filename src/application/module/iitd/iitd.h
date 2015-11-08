@@ -30,7 +30,6 @@ public:
 
 	int clipAxis = 1, clipSide = 0;
 	int sliceAxis = 1; double sliceDistance = 3;
-	Q_INVOKABLE void displayContour();
 	Q_INVOKABLE void setClipAxis(int axis);
 	Q_INVOKABLE void setClipSide(int side);
 	Q_INVOKABLE void clipPlane();
@@ -50,6 +49,7 @@ public:
 	Q_INVOKABLE void setEntityDisplayActivated(QVariant const & state);
 	Q_INVOKABLE void setFrameActivated(int const & item,QVariant const & state);
 
+	Q_INVOKABLE void readContours();
 	Q_INVOKABLE void contourDisplay(int body_region);
 	int bodyRegionNumb, prevBodyRegionNumb, contourNumb;
 	Q_INVOKABLE void singleContourDisplay(int contour_no);

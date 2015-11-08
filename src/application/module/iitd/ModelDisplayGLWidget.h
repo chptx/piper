@@ -50,6 +50,7 @@ public:
 //CONTOURS ==============================================================================================
 	float contourLineWidth = 3.0;
 	std::vector<piper::hbm::Contour*> bodyRegion;
+	std::vector<piper::hbm::Contour*> getBodyRegion(piper::hbm::Metadata& m_meta, int body_region);
 	void readContourFile();
 	void contourDisplay(int body_region, int contour_no = NULL);
 	void renderContours();
@@ -122,6 +123,7 @@ void sliceView(int axis = 1, int distance = 3);
 
 //SLICE VIEW =========================================================================================
 
+void serializePoints(tinyxml2::XMLElement* ele, double x, double y, double z);
 void writeXML();
 
 protected:

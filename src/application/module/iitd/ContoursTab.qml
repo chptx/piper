@@ -34,11 +34,11 @@ ScrollView {
                         enabled:true
                         width:childrenRect.width
                         Button {
-                            id: displayContour
+                            id: readContours
                             text: "Read Contours"
                             tooltip: "Read Contours"
                             onClicked: {
-                                myIitd.displayContour()
+                                myIitd.readContours()
                             }
                         }
                         Button {

@@ -3393,6 +3393,12 @@ void ModelDisplayGLWidget::sliceView(int axis, int distance){
 		prepare_buffers(frame3, distance, f0);
 		break;
 	}
+	/*
+	int i = 0;
+	for (std::vector<float>::iterator it = proj_points.begin(); it != proj_points.end(); ++it){
+		std::cout << proj_points.at(i) << "\n";
+		i++;
+	}*/
 }
 
 //SLICE VIEW =========================================================================================
@@ -3803,8 +3809,14 @@ void ModelDisplayGLWidget::read_contour_file()
 
 void ModelDisplayGLWidget::readContourFile(){
 	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
-	Context::log() << QStringLiteral("Checking model...") << endl;
+	Context::log() << START << QStringLiteral("Contour reading started !") << endl;
+	std::cout << "Contour reading started !" << "\n";
 	m_meta.read_contour("Contour_Input.txt", &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours);
+	if (!Context::instance().model().empty()) {
+		Context::log() << INFO << QStringLiteral("Contour reading complete !") << endl;
+		std::cout << "Contour reading complete !" << "\n";
+	}
+	m_meta.m_hbm_contours.sort_all();
 }
 
 void ModelDisplayGLWidget::repositioning(){
@@ -3843,6 +3855,49 @@ void ModelDisplayGLWidget::renderContours(){
 	glDrawArrays(GL_LINE_STRIP, 0, numLineVerticess);
 }
 
+std::vector<piper::hbm::Contour*> ModelDisplayGLWidget::getBodyRegion(piper::hbm::Metadata& m_meta, int body_region){
+	if (!Context::instance().model().empty()) {
+		std::vector<piper::hbm::Contour*> bodyRegion;
+		switch (body_region){
+		case 1:		bodyRegion = m_meta.m_hbm_contours.Right_Foot;	break;
+		case 2:		bodyRegion = m_meta.m_hbm_contours.Left_Foot;	break;
+		case 3:		bodyRegion = m_meta.m_hbm_contours.Right_Ankle_to_Calf;	break;
+		case 4:		bodyRegion = m_meta.m_hbm_contours.Left_Ankle_to_Calf;	break;
+		case 5:		bodyRegion = m_meta.m_hbm_contours.Right_Knee_lower;	break;
+		case 6:		bodyRegion = m_meta.m_hbm_contours.Left_Knee_lower;	break;
+		case 7:		bodyRegion = m_meta.m_hbm_contours.Right_Knee_upper;	break;
+		case 8:		bodyRegion = m_meta.m_hbm_contours.Left_Knee_upper;	break;
+		case 9:		bodyRegion = m_meta.m_hbm_contours.Right_Thigh;	break;
+		case 10:	bodyRegion = m_meta.m_hbm_contours.Left_Thigh;	break;
+		case 11:	bodyRegion = m_meta.m_hbm_contours.Hip;	break;
+		case 12:	bodyRegion = m_meta.m_hbm_contours.Abdomen;	break;
+		case 13:	bodyRegion = m_meta.m_hbm_contours.Thorax;	break;
+		case 14:	bodyRegion = m_meta.m_hbm_contours.Neck;	break;
+		case 15:	bodyRegion = m_meta.m_hbm_contours.Head;	break;
+		case 16:	bodyRegion = m_meta.m_hbm_contours.Right_Palm;	break;
+		case 17:	bodyRegion = m_meta.m_hbm_contours.Left_Palm;	break;
+		case 18:	bodyRegion = m_meta.m_hbm_contours.Right_Forearm;	break;
+		case 19:	bodyRegion = m_meta.m_hbm_contours.Left_Forearm;	break;
+		case 20:	bodyRegion = m_meta.m_hbm_contours.Right_Elbow_lower;	break;
+		case 21:	bodyRegion = m_meta.m_hbm_contours.Left_Elbow_lower;	break;
+		case 22:	bodyRegion = m_meta.m_hbm_contours.Right_Elbow_upper;	break;
+		case 23:	bodyRegion = m_meta.m_hbm_contours.Left_Elbow_upper;	break;
+		case 24:	bodyRegion = m_meta.m_hbm_contours.Right_Biceps;	break;
+		case 25:	bodyRegion = m_meta.m_hbm_contours.Left_Biceps;	break;
+		case 26:	bodyRegion = m_meta.m_hbm_contours.Right_biceps_to_shoulder;	break;
+		case 27:	bodyRegion = m_meta.m_hbm_contours.Left_biceps_to_shoulder;	break;
+		case 28:	bodyRegion = m_meta.m_hbm_contours.Hip_right;	break;
+		case 29:	bodyRegion = m_meta.m_hbm_contours.Hip_left;	break;
+		case 30:	bodyRegion = m_meta.m_hbm_contours.Keypoints;	break;
+		case 31:	bodyRegion = m_meta.m_hbm_contours.Right_Abdomen;	break;
+		case 32:	bodyRegion = m_meta.m_hbm_contours.Left_Abdomen;	break;
+		case 33:	bodyRegion = m_meta.m_hbm_contours.Right_Thorax;	break;
+		case 34:	bodyRegion = m_meta.m_hbm_contours.Left_Thorax;	break;
+		}
+		return bodyRegion;
+	}
+}
+
 void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
 
@@ -3857,43 +3912,7 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 		pcoordcontourbuffer = &vpoints;
 		ccoordcontourbuffer = &cpoints;
 
-		std::vector<piper::hbm::Contour*> bodyRegion;
-		switch(body_region){
-			case 1:		bodyRegion = m_meta.m_hbm_contours.Right_Foot;	break;
-			case 2:		bodyRegion = m_meta.m_hbm_contours.Left_Foot;	break;
-			case 3:		bodyRegion = m_meta.m_hbm_contours.Right_Ankle_to_Calf;	break;
-			case 4:		bodyRegion = m_meta.m_hbm_contours.Left_Ankle_to_Calf;	break;
-			case 5:		bodyRegion = m_meta.m_hbm_contours.Right_Knee_lower;	break;
-			case 6:		bodyRegion = m_meta.m_hbm_contours.Left_Knee_lower;	break;
-			case 7:		bodyRegion = m_meta.m_hbm_contours.Right_Knee_upper;	break;
-			case 8:		bodyRegion = m_meta.m_hbm_contours.Left_Knee_upper;	break;
-			case 9:		bodyRegion = m_meta.m_hbm_contours.Right_Thigh;	break;
-			case 10:	bodyRegion = m_meta.m_hbm_contours.Left_Thigh;	break;
-			case 11:	bodyRegion = m_meta.m_hbm_contours.Hip;	break;
-			case 12:	bodyRegion = m_meta.m_hbm_contours.Abdomen;	break;
-			case 13:	bodyRegion = m_meta.m_hbm_contours.Thorax;	break;
-			case 14:	bodyRegion = m_meta.m_hbm_contours.Neck;	break;
-			case 15:	bodyRegion = m_meta.m_hbm_contours.Head;	break;
-			case 16:	bodyRegion = m_meta.m_hbm_contours.Right_Palm;	break;
-			case 17:	bodyRegion = m_meta.m_hbm_contours.Left_Palm;	break;
-			case 18:	bodyRegion = m_meta.m_hbm_contours.Right_Forearm;	break;
-			case 19:	bodyRegion = m_meta.m_hbm_contours.Left_Forearm;	break;
-			case 20:	bodyRegion = m_meta.m_hbm_contours.Right_Elbow_lower;	break;
-			case 21:	bodyRegion = m_meta.m_hbm_contours.Left_Elbow_lower;	break;
-			case 22:	bodyRegion = m_meta.m_hbm_contours.Right_Elbow_upper;	break;
-			case 23:	bodyRegion = m_meta.m_hbm_contours.Left_Elbow_upper;	break;
-			case 24:	bodyRegion = m_meta.m_hbm_contours.Right_Biceps;	break;
-			case 25:	bodyRegion = m_meta.m_hbm_contours.Left_Biceps;	break;
-			case 26:	bodyRegion = m_meta.m_hbm_contours.Right_biceps_to_shoulder;	break;
-			case 27:	bodyRegion = m_meta.m_hbm_contours.Left_biceps_to_shoulder;	break;
-			case 28:	bodyRegion = m_meta.m_hbm_contours.Hip_right;	break;
-			case 29:	bodyRegion = m_meta.m_hbm_contours.Hip_left;	break;
-			case 30:	bodyRegion = m_meta.m_hbm_contours.Keypoints;	break;
-			case 31:	bodyRegion = m_meta.m_hbm_contours.Right_Abdomen;	break;
-			case 32:	bodyRegion = m_meta.m_hbm_contours.Left_Abdomen;	break;
-			case 33:	bodyRegion = m_meta.m_hbm_contours.Right_Thorax;	break;
-			case 34:	bodyRegion = m_meta.m_hbm_contours.Left_Thorax;	break;
-		}
+		std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
 		if(bodyRegion.size()){
 			float x , y , z;
 			if (contour_no == NULL){
@@ -4337,6 +4356,12 @@ void ModelDisplayGLWidget::contourFrames(double contourPoints[9])
 
 }
 
+void ModelDisplayGLWidget::serializePoints(tinyxml2::XMLElement* ele, double x, double y, double z){
+	std::stringstream values;
+	values << x << " " << y << " " << z;
+	ele->SetText(values.str().c_str());
+}
+
 void ModelDisplayGLWidget::writeXML(){
 	
 	//DECLARATION --------------------------------
@@ -4373,55 +4398,16 @@ void ModelDisplayGLWidget::writeXML(){
 		pcoordcontourbuffer = &vpoints;
 		ccoordcontourbuffer = &cpoints;
 
-		std::vector<piper::hbm::Contour*> bodyRegion;
-
 		for (int body_region = 1; body_region <= 34; body_region++){
 			i = body_region;
 			std::cout << body_region << "\n";
-			switch (body_region){
-				case 1:		bodyRegion = m_meta.m_hbm_contours.Right_Foot;	break;
-				case 2:		bodyRegion = m_meta.m_hbm_contours.Left_Foot;	break;
-				case 3:		bodyRegion = m_meta.m_hbm_contours.Right_Ankle_to_Calf;	break;
-				case 4:		bodyRegion = m_meta.m_hbm_contours.Left_Ankle_to_Calf;	break;
-				case 5:		bodyRegion = m_meta.m_hbm_contours.Right_Knee_lower;	break;
-				case 6:		bodyRegion = m_meta.m_hbm_contours.Left_Knee_lower;	break;
-				case 7:		bodyRegion = m_meta.m_hbm_contours.Right_Knee_upper;	break;
-				case 8:		bodyRegion = m_meta.m_hbm_contours.Left_Knee_upper;	break;
-				case 9:		bodyRegion = m_meta.m_hbm_contours.Right_Thigh;	break;
-				case 10:	bodyRegion = m_meta.m_hbm_contours.Left_Thigh;	break;
-				case 11:	bodyRegion = m_meta.m_hbm_contours.Hip;	break;
-				case 12:	bodyRegion = m_meta.m_hbm_contours.Abdomen;	break;
-				case 13:	bodyRegion = m_meta.m_hbm_contours.Thorax;	break;
-				case 14:	bodyRegion = m_meta.m_hbm_contours.Neck;	break;
-				case 15:	bodyRegion = m_meta.m_hbm_contours.Head;	break;
-				case 16:	bodyRegion = m_meta.m_hbm_contours.Right_Palm;	break;
-				case 17:	bodyRegion = m_meta.m_hbm_contours.Left_Palm;	break;
-				case 18:	bodyRegion = m_meta.m_hbm_contours.Right_Forearm;	break;
-				case 19:	bodyRegion = m_meta.m_hbm_contours.Left_Forearm;	break;
-				case 20:	bodyRegion = m_meta.m_hbm_contours.Right_Elbow_lower;	break;
-				case 21:	bodyRegion = m_meta.m_hbm_contours.Left_Elbow_lower;	break;
-				case 22:	bodyRegion = m_meta.m_hbm_contours.Right_Elbow_upper;	break;
-				case 23:	bodyRegion = m_meta.m_hbm_contours.Left_Elbow_upper;	break;
-				case 24:	bodyRegion = m_meta.m_hbm_contours.Right_Biceps;	break;
-				case 25:	bodyRegion = m_meta.m_hbm_contours.Left_Biceps;	break;
-				case 26:	bodyRegion = m_meta.m_hbm_contours.Right_biceps_to_shoulder;	break;
-				case 27:	bodyRegion = m_meta.m_hbm_contours.Left_biceps_to_shoulder;	break;
-				case 28:	bodyRegion = m_meta.m_hbm_contours.Hip_right;	break;
-				case 29:	bodyRegion = m_meta.m_hbm_contours.Hip_left;	break;
-				case 30:	bodyRegion = m_meta.m_hbm_contours.Keypoints;	break;
-				case 31:	bodyRegion = m_meta.m_hbm_contours.Right_Abdomen;	break;
-				case 32:	bodyRegion = m_meta.m_hbm_contours.Left_Abdomen;	break;
-				case 33:	bodyRegion = m_meta.m_hbm_contours.Right_Thorax;	break;
-				case 34:	bodyRegion = m_meta.m_hbm_contours.Left_Thorax;	break;
-			}
+			std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
 			if (bodyRegion.size()){
-
 				tinyxml2::XMLElement* bodyR = model.NewElement("bodyRegion");
 				std::ostringstream name;
 				name << i;
 				bodyR->SetAttribute("name", name.str().c_str());
 				model.InsertEndChild(bodyR);
-
 				for (int contour_no = 0; contour_no < bodyRegion.size(); contour_no++){
 					tinyxml2::XMLElement* contourR = model.NewElement("contour");
 					std::ostringstream cntrNo,sqNo,cId,planeId,lcsId,NoDp,cntrType;
@@ -4446,7 +4432,7 @@ void ModelDisplayGLWidget::writeXML(){
 					bodyR->InsertEndChild(contourR);
 
 					//circle data
-					if (bodyRegion.at(contour_no)->radius1 && bodyRegion.at(contour_no)->radius2 && bodyRegion.at(contour_no)->centre){
+					if (bodyRegion.at(contour_no)->radius1 != NULL && bodyRegion.at(contour_no)->radius2 != NULL && bodyRegion.at(contour_no)->centre){
 						tinyxml2::XMLElement* circle = model.NewElement("circle");
 						contourR->InsertEndChild(circle);
 						tinyxml2::XMLElement* radius1 = model.NewElement("radius1");
@@ -4461,19 +4447,8 @@ void ModelDisplayGLWidget::writeXML(){
 							std::ostringstream node_id;
 							node_id << nodeId;
 							centre->SetAttribute("id", node_id.str().c_str());
-							circle->InsertEndChild(centre);
-							x = bodyRegion.at(contour_no)->centre->getCoordX();
-							y = bodyRegion.at(contour_no)->centre->getCoordY();
-							z = bodyRegion.at(contour_no)->centre->getCoordZ();
-							tinyxml2::XMLElement* ptX = model.NewElement("x");
-							ptX->SetText(x);
-							centre->InsertEndChild(ptX);
-							tinyxml2::XMLElement* ptY = model.NewElement("y");
-							ptY->SetText(y);
-							centre->InsertEndChild(ptY);
-							tinyxml2::XMLElement* ptZ = model.NewElement("z");
-							ptZ->SetText(z);
-							centre->InsertEndChild(ptZ);
+							circle->InsertEndChild(centre);							
+							serializePoints(centre, bodyRegion.at(contour_no)->centre->getCoordX(), bodyRegion.at(contour_no)->centre->getCoordY(), bodyRegion.at(contour_no)->centre->getCoordZ());
 						}
 					}
 
@@ -4492,23 +4467,13 @@ void ModelDisplayGLWidget::writeXML(){
 							nodeR->SetAttribute("id", node_id.str().c_str());
 							contourR->InsertEndChild(nodeR);
 
-							tinyxml2::XMLElement* ptX = model.NewElement("x");
-							ptX->SetText(x);
-							nodeR->InsertEndChild(ptX);
-
-							tinyxml2::XMLElement* ptY = model.NewElement("y");
-							ptY->SetText(y);
-							nodeR->InsertEndChild(ptY);
-
-							tinyxml2::XMLElement* ptZ = model.NewElement("z");
-							ptZ->SetText(z);
-							nodeR->InsertEndChild(ptZ);
+							serializePoints(nodeR, bodyRegion.at(contour_no)->contour_points.at(j)->getCoordX(), bodyRegion.at(contour_no)->contour_points.at(j)->getCoordY(), bodyRegion.at(contour_no)->contour_points.at(j)->getCoordZ());
 
 							j++;
 						}
 					}
 					else{
-						Context::log() << "Contours Empty" << endl;
+						Context::log() << "Body Region :: " << body_region << " :: Contours Empty" << endl;
 					}
 
 					//spline_points
@@ -4516,33 +4481,19 @@ void ModelDisplayGLWidget::writeXML(){
 						int j = 0;
 						for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(contour_no)->spline_points.begin(); itt != bodyRegion.at(contour_no)->spline_points.end(); ++itt){
 							nodeId = bodyRegion.at(contour_no)->spline_points.at(j)->getId();
-							x = bodyRegion.at(contour_no)->spline_points.at(j)->getCoordX();
-							y = bodyRegion.at(contour_no)->spline_points.at(j)->getCoordY();
-							z = bodyRegion.at(contour_no)->spline_points.at(j)->getCoordZ();
-
 							tinyxml2::XMLElement* nodeR = model.NewElement("node");
 							std::ostringstream node_id;
 							node_id << nodeId;
 							nodeR->SetAttribute("id", node_id.str().c_str());
 							contourR->InsertEndChild(nodeR);
 
-							tinyxml2::XMLElement* ptX = model.NewElement("x");
-							ptX->SetText(x);
-							nodeR->InsertEndChild(ptX);
-
-							tinyxml2::XMLElement* ptY = model.NewElement("y");
-							ptY->SetText(y);
-							nodeR->InsertEndChild(ptY);
-
-							tinyxml2::XMLElement* ptZ = model.NewElement("z");
-							ptZ->SetText(z);
-							nodeR->InsertEndChild(ptZ);
+							serializePoints(nodeR, bodyRegion.at(contour_no)->spline_points.at(j)->getCoordX(), bodyRegion.at(contour_no)->spline_points.at(j)->getCoordY(), bodyRegion.at(contour_no)->spline_points.at(j)->getCoordZ());
 
 							j++;
 						}
 					}
 					else{
-						Context::log() << "Splines Empty" << endl;
+						Context::log() << "Body Region :: " << body_region << " :: Splines Empty" << endl;
 					}
 
 					//spline_u
@@ -4574,12 +4525,12 @@ void ModelDisplayGLWidget::writeXML(){
 						}
 					}
 					else{
-						Context::log() << "Splines Empty" << endl;
+						Context::log() << "Body Region :: " << body_region << " :: Splines U Empty" << endl;
 					}
 				}
 			}
 			else{
-				std::cout << "Body Region " << i << " is empty" << "\n";
+				Context::log() << "Body Region :: " << i << " :: is empty" << endl;
 			}
 		}
 		// write tinyxml document
