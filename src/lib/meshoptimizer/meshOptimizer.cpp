@@ -294,7 +294,7 @@ namespace piper {
             Mesquite2::EntityTopology *element_topologies,
             size_t num_elements,
             Mesquite2::MsqError& err) {
-
+            mark_skin_fixed(err);
             for (size_t i = 0; i < num_elements; i++) {
                 if (!is_element_valid((size_t)element_handle_array[i])) {
                     MSQ_SETERR(err)("Invalid element handle", Mesquite2::MsqError::INVALID_ARG);
@@ -418,109 +418,15 @@ namespace piper {
         //}
 
         void meshOptimizer::optmizeMesh() {
-            Mesquite2::MsqError err;
-            ///************************/
-            //// UNTANGLE
-            ///************************/
-            ///**\brief Which quality metric to use */
-            //enum UntangleMetric {
-            //    BETA, //!< Use TMP UntangleBeta metric
-            //    SIZE, //!< Use UntangleMu(TargetSize}
-            //    SHAPESIZE //!< Use UntangleMu(TargetShapeSize}
-            //};
-            //const int NUM_INNER_ITERATIONS = 1;
-            //const double DEFAULT_MOVEMENT_FACTOR = 0.001;
-            //const bool CULLING_DEFAULT = true;
-            //const bool JACOBI_DEFAULT = false;
-
-            ////MeshDomain* my_domain = process_domain_args( &my_mesh);
-            ////MeshDomainAssoc* mesh_and_domain = new MeshDomainAssoc(&my_mesh, my_domain);
-            ////Mesh* mesh = mesh_and_domain->get_mesh();
+            Mesquite2::UntangleWrapper myUntangle;
+            myUntangle.set_untangle_metric(Mesquite2::UntangleWrapper::UntangleMetric::SHAPESIZE);
+            //
+            //Mesquite2::MeshDomainAssoc myMeshandDomain(this, nullptr, false, false, false);
             //Mesquite2::Settings* settings = new Mesquite2::Settings();
-            //UntangleMetric qualityMetric;
-            //double maxTime = -1;
-            //double movementFactor = DEFAULT_MOVEMENT_FACTOR;
-            //double metricConstant = -1;
-            //int maxIterations = -1;
-            //bool doCulling = CULLING_DEFAULT;
-            //bool doJacobi = JACOBI_DEFAULT;
             //Mesquite2::QualityAssessor* qa = new Mesquite2::QualityAssessor();
-
-            //qualityMetric = UntangleMetric::SHAPESIZE;
-            //// get some global mesh properties
-            //Mesquite2::SimpleStats edge_len, lambda;
-            //std::auto_ptr<Mesquite2::MeshUtil> tool(new Mesquite2::MeshUtil(this, settings));
-            //tool->edge_length_distribution(edge_len, err);
-            //tool->lambda_distribution(lambda, err);
-            //tool.reset(0);
-
-            //// get target metrics from user perferences
-            //Mesquite2::TSizeNB1 mu_size;
-            //Mesquite2::TShapeSize2DNB1 mu_shape_2d;
-            //Mesquite2::TShapeSize3DNB1 mu_shape_3d;
-            //Mesquite2::TMixed mu_shape(&mu_shape_2d, &mu_shape_3d);
-            ////TShapeSize2DNB1 mu_shape;
-            //std::auto_ptr<Mesquite2::TMetric> mu;
-            //if (qualityMetric == BETA) {
-            //    double beta = metricConstant;
-            //    if (beta < 0)
-            //        beta = (lambda.average()*lambda.average()) / 20;
-            //    //std::cout << "beta= " << beta << std::endl;
-            //    mu.reset(new Mesquite2::TUntangleBeta(beta));
-            //}
-            //else {
-            //    Mesquite2::TMetric* sub = 0;
-            //    if (qualityMetric == SIZE)
-            //        sub = &mu_size;
-            //    else
-            //        sub = &mu_shape;
-            //    if (metricConstant >= 0)
-            //        mu.reset(new Mesquite2::TUntangleMu(sub, metricConstant));
-            //    else
-            //        mu.reset(new Mesquite2::TUntangleMu(sub));
-            //}
-
-            //// define objective function
-            //Mesquite2::IdealShapeTarget base_target;
-            //Mesquite2::LambdaConstant target(lambda.average(), &base_target);
-            //Mesquite2::TQualityMetric metric_0(&target, mu.get());
-            //Mesquite2::ElementPMeanP metric(1.0, &metric_0);
-            //Mesquite2::PMeanPTemplate objfunc(1.0, &metric);
-
-            //// define termination criterion
-            //double eps = movementFactor * (edge_len.average() - edge_len.standard_deviation());
-            //std::cout << "eps = " << eps << std::endl;
-            //Mesquite2::TerminationCriterion inner("<type:untangle_inner>", Mesquite2::TerminationCriterion::TYPE_INNER),
-            //    outer("<type:untangle_outer>", Mesquite2::TerminationCriterion::TYPE_OUTER);
-            //outer.add_untangled_mesh();
-            //if (doCulling)
-            //    inner.cull_on_absolute_vertex_movement(eps);
-            //else
-            //    outer.add_absolute_vertex_movement(eps);
-            //if (maxTime > 0.0)
-            //    outer.add_cpu_time(maxTime);
-            //inner.add_iteration_limit(NUM_INNER_ITERATIONS);
-            //if (maxIterations > 0)
-            //    outer.add_iteration_limit(maxIterations);
-
-            //// construct solver
-            //Mesquite2::SteepestDescent solver(&objfunc);
-            //solver.use_element_on_vertex_patch();
-            //solver.set_inner_termination_criterion(&inner);
-            //solver.set_outer_termination_criterion(&outer);
-            //if (doJacobi)
-            //    solver.do_jacobi_optimization();
-            //else
-            //    solver.do_gauss_optimization();
-
-            //// Run 
-            //qa->add_quality_assessment(&metric);
-            //Mesquite2::InstructionQueue q;
-            //q.add_quality_assessor(qa, err); MSQ_ERRRTN(err);
-            //q.set_master_quality_improver(&solver, err); MSQ_ERRRTN(err);
-            //q.add_quality_assessor(qa, err); MSQ_ERRRTN(err);
-            ////q.run_common(mesh_and_domain, nullptr, settings, err); MSQ_ERRRTN(err);
-            //q.run_instructions(this, err);
+            //
+            Mesquite2::MsqError err;
+            myUntangle.run_instructions(this, err);
         }
 
         void meshOptimizer::set_all_fixed_flags(bool value, Mesquite2::MsqError& err) {
@@ -646,8 +552,72 @@ namespace piper {
             set_skin_flags(true, err); MSQ_ERRRTN(err);
         }
 
+        Mesquite2::VertexIterator* meshOptimizer::vertex_iterator(Mesquite2::MsqError &err) {
+            return new meshOptimizerVertIter(this);
+        }
+
+        Mesquite2::ElementIterator* meshOptimizer::element_iterator(Mesquite2::MsqError &err) {
+            return new meshOptimizerElemIter(this);
+        }
 
 
+        meshOptimizerVertIter::~meshOptimizerVertIter()
+        {}
+
+        void meshOptimizerVertIter::restart()
+        {
+            index = 0;
+            if (!mesh->is_vertex_valid(index))
+                operator++();
+        }
+
+        void meshOptimizerVertIter::operator++()
+        {
+            ++index;
+            while (index < mesh->max_vertex_index() &&
+                (!mesh->is_vertex_valid(index) ||
+                !mesh->is_corner_node(index)))
+                ++index;
+        }
+
+        Mesquite2::Mesh::VertexHandle meshOptimizerVertIter::operator*() const
+        {
+            return reinterpret_cast<Mesquite2::Mesh::VertexHandle>(index);
+        }
+
+        bool meshOptimizerVertIter::is_at_end() const
+        {
+            return index >= mesh->max_vertex_index();
+        }
+
+
+
+        meshOptimizerElemIter::~meshOptimizerElemIter()
+        {}
+
+        void meshOptimizerElemIter::restart()
+        {
+            index = 0;
+            if (!mesh->is_element_valid(index))
+                operator++();
+        }
+
+        void meshOptimizerElemIter::operator++()
+        {
+            ++index;
+            while (index < mesh->max_element_index() && !mesh->is_element_valid(index))
+                ++index;
+        }
+
+        Mesquite2::Mesh::ElementHandle meshOptimizerElemIter::operator*() const
+        {
+            return reinterpret_cast<Mesquite2::Mesh::ElementHandle>(index);
+        }
+
+        bool meshOptimizerElemIter::is_at_end() const
+        {
+            return index >= mesh->max_element_index();
+        }
 
     }
 }

@@ -35,6 +35,21 @@ namespace piper {
             void get_all_vertices(std::vector<VertexHandle>& vertices,
                 Mesquite2::MsqError& err);
 
+            // Returns a pointer to an iterator that iterates over the
+            // set of all vertices in this mesh.  The calling code should
+            // delete the returned iterator when it is finished with it.
+            // If vertices are added or removed from the Mesh after obtaining
+            // an iterator, the behavior of that iterator is undefined.
+            virtual Mesquite2::VertexIterator* vertex_iterator(Mesquite2::MsqError &err);
+
+            // Returns a pointer to an iterator that iterates over the
+            // set of all top-level elements in this mesh.  The calling code should
+            // delete the returned iterator when it is finished with it.
+            // If elements are added or removed from the Mesh after obtaining
+            // an iterator, the behavior of that iterator is undefined.
+            virtual Mesquite2::ElementIterator* element_iterator(Mesquite2::MsqError &err);
+
+
             //************ Vertex Properties ********************
             //! Returns true or false, indicating whether the vertex
             //! is allowed to be repositioned.  True indicates that the vertex
@@ -345,7 +360,13 @@ namespace piper {
 
             /** Set vertex fixed flag */
             void fix_vertex(size_t index, bool flag, Mesquite2::MsqError& err);
-        private:
+ 
+            /** Check if the specified node is used as a corner vertex on any element */
+            bool is_corner_node(size_t index) const {
+                return true;
+            };
+
+       private:
             int num_vertices, num_elements;
             // elements
             std::vector<std::vector<size_t>> elements;
@@ -367,6 +388,64 @@ namespace piper {
         };
 
 
+        /**\brief VertexIterator for meshOptimizer
+        *
+        * Iterate over valid vertex indices
+        */
+        class meshOptimizerVertIter : public Mesquite2::VertexIterator
+        {
+        private:
+            meshOptimizer* mesh;
+            size_t index;
+
+        public:
+
+            meshOptimizerVertIter(meshOptimizer* data)
+                : mesh(data) {
+                restart();
+            }
+
+            virtual ~meshOptimizerVertIter();
+
+            virtual void restart();
+
+            virtual void operator++();
+
+            virtual Mesquite2::Mesh::VertexHandle operator*() const;
+
+            virtual bool is_at_end() const;
+
+        };
+
+
+        /**\brief ElementIterator for meshOptimizer
+        *
+        * Iterate over valid element indices
+        */
+        class meshOptimizerElemIter : public Mesquite2::ElementIterator
+        {
+        private:
+            meshOptimizer* mesh;
+            size_t index;
+
+        public:
+
+            meshOptimizerElemIter(meshOptimizer* data)
+                : mesh(data) {
+                restart();
+            }
+
+            virtual ~meshOptimizerElemIter();
+
+            virtual void restart();
+
+            virtual void operator++();
+
+            virtual Mesquite2::Mesh::ElementHandle operator*() const;
+
+            virtual bool is_at_end() const;
+
+        };
 
     }//meshoptimizer
 }//piper
