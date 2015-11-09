@@ -30,7 +30,7 @@
 #include <module/kriging/Kriging.h>
 #include <module/scalingParameter/ScalingParameter.h>
 #include <module/sofaDisplay/SofaDisplay.h>
-#include <module/EnvManager/EnvManager.h>
+#include "EnvManager.h"
 #include "pathHelper.h"
 
 #include <anatomyDB/query.h>
