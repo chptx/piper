@@ -416,12 +416,13 @@ namespace piper {
         //        err);  MSQ_CHKERR(err);
         //}
 
-        void meshOptimizer::optmizeMesh() {
+        void meshOptimizer::optmizeMesh_Untangle() {
             Mesquite2::MsqError err;
             // fix skin
             mark_skin_fixed(err); 
             Mesquite2::UntangleWrapper myUntangle;
             myUntangle.set_untangle_metric(Mesquite2::UntangleWrapper::UntangleMetric::SHAPESIZE);
+            myUntangle.quality_assessor().disable_printing_results();
             //
             //Mesquite2::MeshDomainAssoc myMeshandDomain(this, nullptr, false, false, false);
             //Mesquite2::Settings* settings = new Mesquite2::Settings();

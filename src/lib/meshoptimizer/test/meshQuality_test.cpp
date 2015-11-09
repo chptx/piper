@@ -1,36 +1,3 @@
-//
-//#include <string>
-//#include <iostream>     // std::cout, std::skipws, std::noskipws
-//#include <vld.h>
-//
-//#include "hbm/humanbodymodel.h"
-//#include "hbm/environmentmodels.h"
-//#include "hbm/meshloadervtk.h"
-//#include "meshoptimizer/meshquality.h"
-//
-//using namespace piper;
-//void main() {
-//
-//    std::string filerule = "f:/users/wan/devcpp/01-piper/piper/piper/share/formatrules/formatrules_lsdyna_fixed.pfr";
-//    std::string filemodeldescr = "f:/users/wan/devcpp/01-piper/piper/piper/src/lib/hbm/test/data/model_01_description_lsdyna.pmr";
-//    std::string filemodel = "f:/users/wan/devcpp/01-piper/piper/piper/src/lib/hbm/test/data/model_01.dyn";
-//    std::string vtktestfile = "f:/users/wan/devcpp/01-piper/piper/piper/src/lib/hbm/test/data/model_01_vtk_test.vtu";
-//    hbm::HumanBodyModel hbm;
-//    hbm.setSource(filerule, filemodeldescr, filemodel, "mm");
-//    hbm.fem().writeModel(vtktestfile);
-//
-//    hbm::FEModel fem2;
-//    fem2.readModel(vtktestfile);
-//
-//
-//    meshoptimizer::meshQuality myquality;
-//    myquality.setMesh(hbm.fem());
-//    myquality.computeQuality();
-//    myquality.writeQualityResults("f:/users/wan/devcpp/01-piper/piper/piper/src/lib/hbm/test/data/qualityresults.csv");
-//    int aa = 1;
-//}
-
-
 #include <boost/filesystem.hpp>
 
 #include "gtest/gtest.h"

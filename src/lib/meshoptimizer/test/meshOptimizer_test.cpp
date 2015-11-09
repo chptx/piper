@@ -5,6 +5,7 @@
 
 #include "meshoptimizer/meshOptimizer.h"
 #include "hbm/HumanBodyModel.h"
+#include "meshoptimizer/meshQuality.h"
 
 using namespace piper;
 
@@ -14,15 +15,24 @@ protected:
 
     virtual void SetUp()
     {
-        hbm::Node nd;
         //hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/data_test_optim.pmr", "data/data_test_optim.dyn", "mm");
         //hbm.fem().writeModel("data/data_test_optim.vtu");
         //myOptimizer.setMesh(hbm.fem());
         //hbm.fem().setMeshDef_INDEX();
-        //myOptimizer.optmizeMesh();
+
         femodel.readModel("data/data_test_optim.vtu");
         myOptimizer.setMesh(femodel);
         femodel.setMeshDef_INDEX();
+        // compute quality of initiale mesh
+        myQuality.setMesh(femodel);
+        myQuality.computeQuality();
+        hbm::VId vid = femodel.getElements3D().listId();
+        double valuecur;
+        for (size_t i = 0; i < vid.size(); i++) {
+            myQuality.getQualityMetrics_3D(meshoptimizer::QualityMetrics::SCALED_JACOBIAN, vid[i], valuecur);
+            myJacobian3D.push_back(valuecur);
+        }
+
     }
 
     void checkMeshOperation() {
@@ -61,17 +71,35 @@ protected:
         Mesquite2::MsqError err;
         myOptimizer.mark_skin_fixed(err);
         std::vector<bool> fixed_flag_array;
-        for (int i = 2; i < myOptimizer.max_vertex_index(); i++) {
+        for (int i = 0; i < 40 /*myOptimizer.max_vertex_index()*/; i++) {
             fixed_flag_array.clear();
             const Mesquite2::Mesh::VertexHandle vert_array[1] = { (Mesquite2::Mesh::VertexHandle)(i) };
             myOptimizer.vertices_get_fixed_flag(vert_array, fixed_flag_array, 1, err);
-            if ((i<27) || (i==37))
-                EXPECT_TRUE(fixed_flag_array[0]==true);
+            if ((i<4) || 
+                ((i>28) && (i<38)) ||
+                ((i>38)))
+                EXPECT_TRUE(fixed_flag_array[0]==false);
             else
-                EXPECT_TRUE(fixed_flag_array[0] == false);
+                EXPECT_TRUE(fixed_flag_array[0] == true);
+            //std::cout << fixed_flag_array[0] << std::endl;
         }
+
     }
 
+    void checkUntangle() {
+        myOptimizer.optmizeMesh_Untangle();
+        // compute quality of improved mes mesh
+        myQuality.setMesh(femodel);
+        myQuality.computeQuality();
+        hbm::VId vid = femodel.getElements3D().listId();
+        double myJacobian3DImproved;
+        for (size_t i = 0; i < vid.size(); i++) {
+            myQuality.getQualityMetrics_3D(meshoptimizer::QualityMetrics::SCALED_JACOBIAN, vid[i], myJacobian3DImproved);
+            EXPECT_TRUE(myJacobian3DImproved >= myJacobian3D[i]);
+        }
+        int a = 1;
+    }
+    
     //void checkMeshVertexTopology() {
 
     //}
@@ -83,6 +111,8 @@ protected:
     hbm::HumanBodyModel hbm;
     hbm::FEModel femodel;
     meshoptimizer::meshOptimizer myOptimizer;
+    meshoptimizer::meshQuality myQuality;
+    std::vector<double> myJacobian3D;
 
 };
 
@@ -99,6 +129,12 @@ TEST_F(meshoptimizer_test, checkMeshVertex) {
 TEST_F(meshoptimizer_test, checkFixSkin) {
     checkFixSkin();
 }
+
+TEST_F(meshoptimizer_test, checkUntangle) {
+    checkUntangle();
+}
+
+
 //
 //TEST_F(meshquality_test, checkScaledJacobian3D) {
 //    checkScaledJacobian2D();

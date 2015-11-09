@@ -11,6 +11,9 @@ namespace piper {
 
         class meshOptimizer : public Mesquite2::Mesh{
         public:
+            void optmizeMesh_Untangle();
+
+        public:
             meshOptimizer(){};
             meshOptimizer(hbm::FEModel& femodel);
             void setMesh(hbm::FEModel& femodel);
