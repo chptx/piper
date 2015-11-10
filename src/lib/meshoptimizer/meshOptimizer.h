@@ -12,6 +12,7 @@ namespace piper {
         class meshOptimizer : public Mesquite2::Mesh{
         public:
             void optmizeMesh_Untangle();
+            void optmizeMesh_ShapeSizeImprover();
 
         public:
             meshOptimizer(){};

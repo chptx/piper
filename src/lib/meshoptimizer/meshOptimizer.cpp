@@ -416,10 +416,20 @@ namespace piper {
         //        err);  MSQ_CHKERR(err);
         //}
 
+        void meshOptimizer::optmizeMesh_ShapeSizeImprover() {
+            Mesquite2::MsqError err;
+            // fix skin
+            mark_skin_fixed(err);
+            Mesquite2::ShapeImprovementWrapper myShapeImprover;
+            myShapeImprover.quality_assessor().disable_printing_results();
+            myShapeImprover.run_instructions(this, err);
+        }
+
+
         void meshOptimizer::optmizeMesh_Untangle() {
             Mesquite2::MsqError err;
             // fix skin
-            mark_skin_fixed(err); 
+            mark_skin_fixed(err);
             Mesquite2::UntangleWrapper myUntangle;
             myUntangle.set_untangle_metric(Mesquite2::UntangleWrapper::UntangleMetric::SHAPESIZE);
             myUntangle.quality_assessor().disable_printing_results();
@@ -434,7 +444,7 @@ namespace piper {
         void meshOptimizer::set_all_fixed_flags(bool value, Mesquite2::MsqError& err) {
             for (size_t i = 0; i < max_vertex_index(); ++i) {
                 if (is_vertex_valid(i)) {
-                    flag_fixed_vertices[i]=value; MSQ_ERRRTN(err);
+                    flag_fixed_vertices[i] = value; MSQ_ERRRTN(err);
                 }
             }
         }
@@ -466,7 +476,7 @@ namespace piper {
 
             return adjacencies[index];
         }
-        
+
         void meshOptimizer::fix_vertex(size_t index, bool flag, Mesquite2::MsqError& err) {
             if (!is_vertex_valid(index))
             {
@@ -540,10 +550,10 @@ namespace piper {
                         //        myMesh->slave_vertex(verts[idx], midnode_slaved_flag, err);
                         //        MSQ_ERRRTN(err);
                         //    }
-                        }
                     }
-                } // for (j in sides)
-            } // for (i in elems)
+                }
+            } // for (j in sides)
+        } // for (i in elems)
         //}
 
         void meshOptimizer::mark_skin_fixed(Mesquite2::MsqError& err, bool clear_existing) {

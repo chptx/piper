@@ -31,6 +31,8 @@ protected:
         for (size_t i = 0; i < vid.size(); i++) {
             myQuality.getQualityMetrics_3D(meshoptimizer::QualityMetrics::SCALED_JACOBIAN, vid[i], valuecur);
             myJacobian3D.push_back(valuecur);
+            myQuality.getQualityMetrics_3D(meshoptimizer::QualityMetrics::SIZE_SHAPE, vid[i], valuecur);
+            myShapeMetrics3D.push_back(valuecur);
         }
 
     }
@@ -97,7 +99,19 @@ protected:
             myQuality.getQualityMetrics_3D(meshoptimizer::QualityMetrics::SCALED_JACOBIAN, vid[i], myJacobian3DImproved);
             EXPECT_TRUE(myJacobian3DImproved >= myJacobian3D[i]);
         }
-        int a = 1;
+    }
+
+    void checkShapeImprover() {
+        myOptimizer.optmizeMesh_ShapeSizeImprover();
+        // compute quality of improved mes mesh
+        myQuality.setMesh(femodel);
+        myQuality.computeQuality();
+        hbm::VId vid = femodel.getElements3D().listId();
+        double myShapeMetrics3DImproved;
+        for (size_t i = 0; i < vid.size(); i++) {
+            myQuality.getQualityMetrics_3D(meshoptimizer::QualityMetrics::SCALED_JACOBIAN, vid[i], myShapeMetrics3DImproved);
+            EXPECT_TRUE(myShapeMetrics3DImproved >= myShapeMetrics3D[i]);
+        }
     }
     
     //void checkMeshVertexTopology() {
@@ -113,6 +127,7 @@ protected:
     meshoptimizer::meshOptimizer myOptimizer;
     meshoptimizer::meshQuality myQuality;
     std::vector<double> myJacobian3D;
+    std::vector<double> myShapeMetrics3D;
 
 };
 
@@ -134,7 +149,9 @@ TEST_F(meshoptimizer_test, checkUntangle) {
     checkUntangle();
 }
 
-
+TEST_F(meshoptimizer_test, checkShapeImprover) {
+    checkShapeImprover();
+}
 //
 //TEST_F(meshquality_test, checkScaledJacobian3D) {
 //    checkScaledJacobian2D();
