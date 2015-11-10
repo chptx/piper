@@ -1,4 +1,4 @@
-.trace "create.log"
+-- .trace "create.log"
 
 PRAGMA foreign_keys = ON;
 
