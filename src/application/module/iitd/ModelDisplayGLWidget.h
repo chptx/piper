@@ -123,6 +123,34 @@ void sliceView(int axis = 1, int distance = 3);
 
 //SLICE VIEW =========================================================================================
 
+typedef double coord_t;         // coordinate type
+typedef double coord2_t;  // must be big enough to hold 2*max(|coordinate|)^2
+
+struct Point {
+	coord_t x, y;
+
+	bool operator <(const Point &p) const {
+		return x < p.x || (x == p.x && y < p.y);
+	}
+};
+
+coord2_t cross(const ModelDisplayGLWidget::Point &O, const ModelDisplayGLWidget::Point &A, const ModelDisplayGLWidget::Point &B);
+
+void pointGenerator(int axis);
+vector<ModelDisplayGLWidget::Point> convex_hull(vector<ModelDisplayGLWidget::Point> P);
+std::vector<float> vproj_pts;
+std::vector<float> vproj_cpts;
+std::vector<float> contour_cpts;
+std::vector<float> contour_pts;
+void renderNewContour();
+void renderProjPoints();
+std::vector<double> projection(Vector3d normal, double origin[3], double point[3]);
+
+int bodyRegionActive;
+void addContour();
+
+
+
 void serializePoints(tinyxml2::XMLElement* ele, double x, double y, double z);
 void writeXML();
 

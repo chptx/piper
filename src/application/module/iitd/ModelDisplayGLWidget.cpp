@@ -18,6 +18,7 @@ namespace piper {
 namespace iit {
 	using namespace hbm;
 	using namespace Eigen;
+	using namespace std;
 
 	static const char *vertexShaderSource =
 		"#version 330 core\n"
@@ -117,7 +118,7 @@ void ModelDisplayGLWidget::initializeGL()
 
 	std::cout << "Result of binding m_program" << result << "\r\n";
 
-	glClearColor(0.25, 0.25, 0.25, 1.0);
+	glClearColor(0.6, 0.9, 1, 1.0);
 
 	setMouseTracking(false);
 
@@ -176,6 +177,8 @@ void ModelDisplayGLWidget::paintGL()
 		render_model_buffers();
 		RenderCoordFrames();
 		renderContours();
+		renderNewContour();
+		renderProjPoints();
 	}
 	
 }
@@ -184,7 +187,7 @@ void ModelDisplayGLWidget::resizeGL(int w, int h)
 {
 	mat_proj.setToIdentity();
 	int ratio = w / h;
-	mat_proj.ortho(-w*ratio, w*ratio, h, -h, -5000, 5000);
+	mat_proj.ortho(-w*ratio, w*ratio, -h, h, -5000, 5000);
 
 	glViewport(0, 0, w, h);
 }
@@ -1235,6 +1238,12 @@ void ModelDisplayGLWidget::clear_buffers()
 	ctriangles.clear();
 	cquadtriangles.clear();
 	caxis.clear();
+
+	contour_pts.clear();
+	contour_cpts.clear();
+
+	vproj_pts.clear();
+	vproj_cpts.clear();
 }
 
 void ModelDisplayGLWidget::clear_entity_color_buffers()
@@ -2899,6 +2908,15 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D(Vector3d normal, double di
 					pcb->push_back(colorR);
 					pcb->push_back(colorG);
 					pcb->push_back(colorB);
+
+					double point[3] = { pNode->getCoordX(), pNode->getCoordY(), pNode->getCoordZ() };
+					std::vector<double> proj_pt = projection(normal, origin, point);
+					vproj_pts.push_back(point[0]);
+					vproj_pts.push_back(point[1]);
+					vproj_pts.push_back(point[2]);
+					vproj_cpts.push_back(colorR);
+					vproj_cpts.push_back(colorG);
+					vproj_cpts.push_back(colorB);
 				}
 			}
 			++i;
@@ -2971,6 +2989,16 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal, double di
 					ctriangles.push_back(colorG);
 					ctriangles.push_back(colorB);
 
+					double point[3] = { vbElem[3 * i + 0], vbElem[3 * i + 1], vbElem[3 * i + 2] };
+					std::vector<double> proj_pt = projection(normal, origin, point);
+					vproj_pts.push_back(point[0]);
+					vproj_pts.push_back(point[1]);
+					vproj_pts.push_back(point[2]);
+
+					vproj_cpts.push_back(colorR);
+					vproj_cpts.push_back(colorG);
+					vproj_cpts.push_back(colorB);
+
 					// push barycentric coords into bctriangles
 					QVector3D p(vbElem[3 * ((i + 0) % 3) + 0], vbElem[3 * ((i + 0) % 3) + 1], vbElem[3 * ((i + 0) % 3) + 2]);
 					QVector3D v1(vbElem[3 * ((i + 1) % 3) + 0], vbElem[3 * ((i + 1) % 3) + 1], vbElem[3 * ((i + 1) % 3) + 2]);
@@ -3024,6 +3052,16 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal, double di
 						cquadtriangles.push_back(colorR);
 						cquadtriangles.push_back(colorG);
 						cquadtriangles.push_back(colorB);
+
+						double point[3] = { vbElem[3 * ii[i] + 0], vbElem[3 * ii[i] + 1], vbElem[3 * ii[i] + 2] };
+						std::vector<double> proj_pt = projection(normal, origin, point);
+						vproj_pts.push_back(point[0]);
+						vproj_pts.push_back(point[1]);
+						vproj_pts.push_back(point[2]);
+
+						vproj_cpts.push_back(colorR);
+						vproj_cpts.push_back(colorG);
+						vproj_cpts.push_back(colorB);
 
 						// push barycentric coords into bcquadtriangles
 						QVector3D p(vbElem[3 * (ii[(i + 0) % 3]) + 0], vbElem[3 * (ii[(i + 0) % 3]) + 1], vbElem[3 * (ii[(i + 0) % 3]) + 2]);
@@ -3116,6 +3154,16 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 						vtriangles.push_back(vertices[((i + j) % 4) * 3 + 1]);
 						vtriangles.push_back(vertices[((i + j) % 4) * 3 + 2]);
 
+						double point[3] = { vertices[((i + j) % 4) * 3 + 0], vertices[((i + j) % 4) * 3 + 1], vertices[((i + j) % 4) * 3 + 2] };
+						std::vector<double> proj_pt = projection(normal, origin, point);
+						vproj_pts.push_back(point[0]);
+						vproj_pts.push_back(point[1]);
+						vproj_pts.push_back(point[2]);
+
+						vproj_cpts.push_back(colorR);
+						vproj_cpts.push_back(colorG);
+						vproj_cpts.push_back(colorB);
+
 						// push barycentric coords into bctriangles
 						QVector3D p(vertices[3 * ((i + 0) % 4) + 0], vertices[3 * ((i + 0) % 4) + 1], vertices[3 * ((i + 0) % 4) + 2]);
 						QVector3D v1(vertices[3 * ((i + 1) % 4) + 0], vertices[3 * ((i + 1) % 4) + 1], vertices[3 * ((i + 1) % 4) + 2]);
@@ -3171,6 +3219,16 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 						vtriangles.push_back(vertices[3 * itri[j] + 0]);
 						vtriangles.push_back(vertices[3 * itri[j] + 1]);
 						vtriangles.push_back(vertices[3 * itri[j] + 2]);
+
+						double point[3] = { vertices[3 * itri[j] + 0], vertices[3 * itri[j] + 1], vertices[3 * itri[j] + 2] };
+						std::vector<double> proj_pt = projection(normal, origin, point);
+						vproj_pts.push_back(point[0]);
+						vproj_pts.push_back(point[1]);
+						vproj_pts.push_back(point[2]);
+
+						vproj_cpts.push_back(colorR);
+						vproj_cpts.push_back(colorG);
+						vproj_cpts.push_back(colorB);
 
 						// push barycentric coords into bctriangles
 						QVector3D p(vertices[3 * (itri[(j + 0) % 3]) + 0], vertices[3 * (itri[(j + 0) % 3]) + 1], vertices[3 * (itri[(j + 0) % 3]) + 2]);
@@ -3234,6 +3292,16 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 							vquadtriangles.push_back(vertices[3 * itri[i] + 0]);
 							vquadtriangles.push_back(vertices[3 * itri[i] + 1]);
 							vquadtriangles.push_back(vertices[3 * itri[i] + 2]);
+
+							double point[3] = { vertices[3 * itri[i] + 0], vertices[3 * itri[i] + 1], vertices[3 * itri[i] + 2] };
+							std::vector<double> proj_pt = projection(normal, origin, point);
+							vproj_pts.push_back(point[0]);
+							vproj_pts.push_back(point[1]);
+							vproj_pts.push_back(point[2]);
+
+							vproj_cpts.push_back(colorR);
+							vproj_cpts.push_back(colorG);
+							vproj_cpts.push_back(colorB);
 
 							// push color rgb into cquadtriangles
 							cquadtriangles.push_back(colorR);
@@ -3328,6 +3396,16 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 							vquadtriangles.push_back(vertices[3 * itri[i] + 1]);
 							vquadtriangles.push_back(vertices[3 * itri[i] + 2]);
 
+							double point[3] = { vertices[3 * itri[i] + 0], vertices[3 * itri[i] + 1], vertices[3 * itri[i] + 2] };
+							std::vector<double> proj_pt = projection(normal, origin, point);
+							vproj_pts.push_back(point[0]);
+							vproj_pts.push_back(point[1]);
+							vproj_pts.push_back(point[2]);
+
+							vproj_cpts.push_back(colorR);
+							vproj_cpts.push_back(colorG);
+							vproj_cpts.push_back(colorB);
+
 							// push color rgb into cquadtriangles
 							cquadtriangles.push_back(colorR);
 							cquadtriangles.push_back(colorG);
@@ -3393,12 +3471,6 @@ void ModelDisplayGLWidget::sliceView(int axis, int distance){
 		prepare_buffers(frame3, distance, f0);
 		break;
 	}
-	/*
-	int i = 0;
-	for (std::vector<float>::iterator it = proj_points.begin(); it != proj_points.end(); ++it){
-		std::cout << proj_points.at(i) << "\n";
-		i++;
-	}*/
 }
 
 //SLICE VIEW =========================================================================================
@@ -3478,8 +3550,6 @@ void ModelDisplayGLWidget::render_model_buffers()
 		m_program->disableAttributeArray(m_colAttr);
 		m_program->disableAttributeArray(m_posAttr);
 }
-
-
 
 void ModelDisplayGLWidget::render_entity_buffers()
 {
@@ -3852,7 +3922,7 @@ void ModelDisplayGLWidget::renderContours(){
 	m_program->setAttributeArray(m_posAttr, GL_FLOAT, vpoints.data(), 3);
 	m_program->setAttributeArray(m_colAttr, GL_FLOAT, cpoints.data(), 3);
 	std::vector<float>::size_type numLineVerticess = vpoints.size() / 3;
-	glDrawArrays(GL_LINE_STRIP, 0, numLineVerticess);
+	glDrawArrays(GL_LINE_LOOP, 0, numLineVerticess);
 }
 
 std::vector<piper::hbm::Contour*> ModelDisplayGLWidget::getBodyRegion(piper::hbm::Metadata& m_meta, int body_region){
@@ -3954,15 +4024,11 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 						pcoordcontourbuffer->push_back(-x);
 						pcoordcontourbuffer->push_back(-y);
 						pcoordcontourbuffer->push_back(-z);
-						if (j < 9){
-							contourPoints[j] = -x;
-							contourPoints[j + 1] = -y;
-							contourPoints[j + 2] = -z;
-							j = j + 3;
-						}
+
 						ccoordcontourbuffer->push_back(1);
 						ccoordcontourbuffer->push_back(0);
 						ccoordcontourbuffer->push_back(0);
+						j++;
 						flag++;
 					}
 					renderContours();
@@ -4536,6 +4602,161 @@ void ModelDisplayGLWidget::writeXML(){
 		// write tinyxml document
 		model.SaveFile("test.xml");
 	}
+}
+
+
+std::vector<double> ModelDisplayGLWidget::projection(Vector3d normal, double origin[3], double point[3]){
+	normal.normalize();
+	Vector3d v((point[0] - origin[0]), (point[1] - origin[1]), (point[2] - origin[2]));
+	double d = (v[0] * normal[0]) + (v[1] * normal[1]) + (v[2] * normal[2]);
+
+	std::vector<double> projt_pt;
+
+	projt_pt.push_back(point[0] - (d*normal[0]));
+	projt_pt.push_back(point[1] - (d*normal[1]));
+	projt_pt.push_back(point[2] - (d*normal[2]));
+
+	return projt_pt;
+}
+
+void ModelDisplayGLWidget::pointGenerator(int axis){
+	ModelDisplayGLWidget::Point pt;
+	vector<ModelDisplayGLWidget::Point> pts;
+	int i = 0,j=0;
+	switch (axis){
+	case 1:
+		while (i < vproj_pts.size()){
+			pt.x = vproj_pts.at(i);
+			i++;
+			pt.y = vproj_pts.at(i);
+			i++; i++;
+			pts.push_back(pt);
+		}
+		pts = convex_hull(pts);
+		while (j < pts.size()){
+			contour_pts.push_back(pts.at(j).x);
+			contour_pts.push_back(pts.at(j).y);
+			contour_pts.push_back(vproj_pts.at(2));
+
+			contour_cpts.push_back(colorR);
+			contour_cpts.push_back(colorG);
+			contour_cpts.push_back(colorB);
+			j++;
+		}
+		break;
+	case 2:
+		while (i < vproj_pts.size()){
+			i++;
+			pt.x = vproj_pts.at(i);
+			i++;
+			pt.y = vproj_pts.at(i);
+			i++;
+			pts.push_back(pt);
+		}
+		pts = convex_hull(pts);
+		while (j < pts.size()){
+			contour_pts.push_back(vproj_pts.at(0));
+			contour_pts.push_back(pts.at(j).x);
+			contour_pts.push_back(pts.at(j).y);
+
+			contour_cpts.push_back(colorR);
+			contour_cpts.push_back(colorG);
+			contour_cpts.push_back(colorB);
+			j++;
+		}
+		break;
+	case 3:
+		while (i < vproj_pts.size()){
+			pt.x = vproj_pts.at(i);
+			i++; i++;
+			pt.y = vproj_pts.at(i);
+			i++;
+			pts.push_back(pt);
+		}
+		pts = convex_hull(pts);
+		while (j < pts.size()){
+			contour_pts.push_back(pts.at(j).x);
+			contour_pts.push_back(vproj_pts.at(1));
+			contour_pts.push_back(pts.at(j).y);
+
+			contour_cpts.push_back(colorR);
+			contour_cpts.push_back(colorG);
+			contour_cpts.push_back(colorB);
+			j++;
+		}
+		break;
+	}
+}
+
+// 2D cross product of OA and OB vectors, i.e. z-component of their 3D cross product.
+// Returns a positive value, if OAB makes a counter-clockwise turn,
+// negative for clockwise turn, and zero if the points are collinear.
+ModelDisplayGLWidget::coord2_t ModelDisplayGLWidget::cross(const ModelDisplayGLWidget::Point &O, const ModelDisplayGLWidget::Point &A, const ModelDisplayGLWidget::Point &B)
+{
+	return (long)(A.x - O.x) * (B.y - O.y) - (long)(A.y - O.y) * (B.x - O.x);
+}
+
+// Returns a list of points on the convex hull in counter-clockwise order.
+// Note: the last point in the returned list is the same as the first one.
+vector<ModelDisplayGLWidget::Point> ModelDisplayGLWidget::convex_hull(vector<ModelDisplayGLWidget::Point> P)
+{
+	int n = P.size(), k = 0;
+	vector<Point> H(2 * n);
+
+	// Sort points lexicographically
+	sort(P.begin(), P.end());
+
+	// Build lower hull
+	for (int i = 0; i < n; ++i) {
+		while (k >= 2 && cross(H[k - 2], H[k - 1], P[i]) <= 0) k--;
+		H[k++] = P[i];
+	}
+
+	// Build upper hull
+	for (int i = n - 2, t = k + 1; i >= 0; i--) {
+		while (k >= t && cross(H[k - 2], H[k - 1], P[i]) <= 0) k--;
+		H[k++] = P[i];
+	}
+	H.resize(k);
+	return H;
+}
+
+void ModelDisplayGLWidget::renderProjPoints()
+{
+	m_program->enableAttributeArray(m_posAttr);
+	m_program->enableAttributeArray(m_colAttr);
+
+	//Change point size
+	glPointSize(3.0f);
+	m_program->setAttributeArray(m_posAttr, GL_FLOAT, vproj_pts.data(), 3);
+	m_program->setAttributeArray(m_colAttr, GL_FLOAT, vproj_cpts.data(), 3);
+	std::vector<float>::size_type numLineVertices2 = vproj_pts.size() / 3;
+	glDrawArrays(GL_POINTS, 0, numLineVertices2);
+
+	m_program->enableAttributeArray(m_posAttr);
+	m_program->enableAttributeArray(m_colAttr);
+}
+
+void ModelDisplayGLWidget::renderNewContour()
+{
+	m_program->enableAttributeArray(m_posAttr);
+	m_program->enableAttributeArray(m_colAttr);
+
+	//Change point size
+	glPointSize(3.0f);
+	//Change line width
+	glLineWidth(frameLineWidth);
+	m_program->setAttributeArray(m_posAttr, GL_FLOAT, contour_pts.data(), 3);
+	m_program->setAttributeArray(m_colAttr, GL_FLOAT, contour_cpts.data(), 3);
+	std::vector<float>::size_type numLineVertices2 = contour_pts.size() / 3;
+	glDrawArrays(GL_LINE_LOOP, 0, numLineVertices2);
+
+	m_program->enableAttributeArray(m_posAttr);
+	m_program->enableAttributeArray(m_colAttr);
+}
+
+void ModelDisplayGLWidget::addContour(){
+	Metadata& m_meta = Context::instance().model().metadata();
 }
 
 }

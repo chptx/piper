@@ -58,6 +58,11 @@ public:
 
 	Q_INVOKABLE void writeXML();
 
+	Q_INVOKABLE void projectPoints();
+	Q_INVOKABLE void makeContour();
+	Q_INVOKABLE void setBodyRegion(int bodyRegion);
+	Q_INVOKABLE void addContour();
+
 public slots:
 
 	void sync();

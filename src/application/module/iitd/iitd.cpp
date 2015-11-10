@@ -209,6 +209,27 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 	void iitd::writeXML(){
 		modelDisplayGLWidget->writeXML();
 	}
+	//NEW CONTOUR ================================================================================================
+	void iitd::projectPoints(){
+		modelDisplayGLWidget->vproj_pts.clear();
+		modelDisplayGLWidget->vproj_cpts.clear();
+		modelDisplayGLWidget->update();
+	}
+
+	void iitd::makeContour(){
+		modelDisplayGLWidget->pointGenerator(sliceAxis);
+		modelDisplayGLWidget->update();
+	}
+
+	void iitd::setBodyRegion(int bodyRegion){
+		modelDisplayGLWidget->bodyRegionActive = bodyRegion;
+		Context::log() << INFO << "Set Body region " << modelDisplayGLWidget->bodyRegionActive << lendl;
+	}
+
+	void iitd::addContour(){
+		modelDisplayGLWidget->addContour();
+	}
+	//NEW CONTOUR ================================================================================================
 }
 
 }
