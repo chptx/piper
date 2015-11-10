@@ -418,8 +418,6 @@ namespace piper {
 
         void meshOptimizer::optmizeMesh_ShapeSizeImprover() {
             Mesquite2::MsqError err;
-            // fix skin
-            mark_skin_fixed(err);
             Mesquite2::ShapeImprovementWrapper myShapeImprover;
             myShapeImprover.quality_assessor().disable_printing_results();
             myShapeImprover.run_instructions(this, err);
@@ -428,8 +426,6 @@ namespace piper {
 
         void meshOptimizer::optmizeMesh_Untangle() {
             Mesquite2::MsqError err;
-            // fix skin
-            mark_skin_fixed(err);
             Mesquite2::UntangleWrapper myUntangle;
             myUntangle.set_untangle_metric(Mesquite2::UntangleWrapper::UntangleMetric::SHAPESIZE);
             myUntangle.quality_assessor().disable_printing_results();
