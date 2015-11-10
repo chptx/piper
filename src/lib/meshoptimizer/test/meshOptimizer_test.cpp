@@ -70,6 +70,7 @@ protected:
     }
 
     void checkFixSkin() {
+
         Mesquite2::MsqError err;
         myOptimizer.mark_skin_fixed(err);
         std::vector<bool> fixed_flag_array;
@@ -89,6 +90,8 @@ protected:
     }
 
     void checkUntangle() {
+        Mesquite2::MsqError err;
+        myOptimizer.mark_skin_fixed(err);
         myOptimizer.optmizeMesh_Untangle();
         // compute quality of improved mes mesh
         myQuality.setMesh(femodel);
@@ -102,6 +105,8 @@ protected:
     }
 
     void checkShapeImprover() {
+        Mesquite2::MsqError err;
+        myOptimizer.mark_skin_fixed(err);
         myOptimizer.optmizeMesh_ShapeSizeImprover();
         // compute quality of improved mes mesh
         myQuality.setMesh(femodel);
