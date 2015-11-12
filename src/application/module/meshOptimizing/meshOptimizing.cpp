@@ -123,7 +123,7 @@ void MeshOptimizing::init()
     meshoptimizer::meshOptimizerInterface myoptimizer;
     myoptimizer.initialize(Context::instance().model());
     myoptimizer.computeMeshQuality();
-    myoptimizer.identifyLowQualityGroup(0, m_vid, m_vnum);
+    myoptimizer.identifyLowQualityGroup(0.2, m_vid, m_vnum);
 
     hbm::FEModel const& fem = Context::instance().model().fem();
     hbm::Id curid;
@@ -133,7 +133,7 @@ void MeshOptimizing::init()
         for (hbm::VId::const_iterator it = m_vid.begin(); it != m_vid.end(); ++it) {
             fem.getInfoId<hbm::GroupElements3D>(*it, curkeyword, curid, curname);
             m_vpartid.push_back(curid);
-            m_vpartname.push_back(curname);
+            m_vpartname.push_back(fem.get<hbm::GroupElements3D>(*it)->getName());
             m_vpartkeywords.push_back(curkeyword);
         }
     }
