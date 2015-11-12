@@ -149,7 +149,7 @@ namespace piper {
             hbm::VId vid;
             for (int i = 0; i < m_meshquality3D.rows(); ++i) {
                 if (m_meshquality3D(i, m_metrics.at(metric)) < threshold) {
-                    vid.push_back(m_meshquality3D(i, m_metrics.at(metric)));
+                    vid.push_back(m_meshquality3D(i, 1));
                 }
             }
             return vid;

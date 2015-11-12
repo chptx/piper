@@ -34,7 +34,8 @@ namespace piper {
             for (hbm::ContGroupElements3D::const_iterator itg = g3d.begin(); itg != g3d.end(); ++itg){
                 if (g3d.curDef(itg)->isPart()) {
                     hbm::SId curid = g3d.curDef(itg)->get();
-                    std::set_intersection(vididentified.begin(), vididentified.end(), curid.begin(), curid.end(), std::inserter(intersect, intersect.begin()));
+                    std::set_intersection(curid.begin(), curid.end(), vididentified.begin(), vididentified.end(), std::inserter(intersect, intersect.begin()));
+                    std::cout << intersect.size() << std::endl;
                     if (intersect.size() > 0) {
                         numbelem.push_back(intersect.size());
                         Vid.push_back(g3d.curId(itg));
