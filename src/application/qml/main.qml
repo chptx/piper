@@ -219,7 +219,7 @@ ApplicationWindow {
         id: importTargetAction
         text: qsTr("Import Targets")
         tooltip: qsTr("Import targets from file")
-        onTriggered: loadTargetDialog.open()
+        onTriggered: importTargetDialog.open()
     }
 	
 	Action {
@@ -250,7 +250,7 @@ ApplicationWindow {
         id: exportTargetAction
         text: qsTr("Export Targets")
         tooltip: qsTr("Export targets to file")
-        onTriggered: saveTargetDialog.open()
+        onTriggered: exportTargetDialog.open()
     }
 	
 	Action {
@@ -619,21 +619,21 @@ ApplicationWindow {
     }
 	
 	FileDialog {
-        id: loadTargetDialog
-        title: qsTr("Open Target...")
+        id: importTargetDialog
+        title: qsTr("Import Target...")
         nameFilters: ["Target files (*.ptt)"]
         onAccepted: {
-            context.loadTarget(loadTargetDialog.fileUrl)
+            context.loadTarget(importTargetDialog.fileUrl)
         }
     }
 
     FileDialog {
-        id: saveTargetDialog
-        title: qsTr("Save Target...")
+        id: exportTargetDialog
+        title: qsTr("Export Target...")
         selectExisting: false
         nameFilters: ["Target files (*.ptt)"]
         onAccepted: {
-            context.saveTarget(saveTargetDialog.fileUrl)
+            context.saveTarget(exportTargetDialog.fileUrl)
         }
     }
 
