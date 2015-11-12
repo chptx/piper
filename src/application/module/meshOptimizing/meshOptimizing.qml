@@ -54,7 +54,7 @@ Item {
 				resizable: true
 			} // TableViewColumn
 			TableViewColumn {
-				id: numbefore
+				id: numafter
 				role: "Number of elements after Optimization"
 				title: "Number of elements after Optimization"
 				movable: false
