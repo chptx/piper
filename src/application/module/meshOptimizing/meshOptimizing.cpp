@@ -113,6 +113,10 @@ void MeshOptimizing::init()
 	m_info.clear();
 	m_tablemodel->clear();
 	m_scalefactor.clear();
+    m_vid.clear();
+    m_vnum.clear();
+    m_vpartid.clear();
+    m_vpartname.clear();
 
 	QTextStream out(&m_info, QIODevice::WriteOnly);
 
@@ -125,11 +129,13 @@ void MeshOptimizing::init()
     hbm::Id curid;
     std::string curname;
     std::string curkeyword;
-    for (hbm::VId::const_iterator it = m_vid.begin(); it != m_vid.end(); ++it) {
-        fem.getInfoId<hbm::GroupElements3D>(*it, curkeyword, curid, curname);
-        m_vpartid.push_back(curid);
-        m_vpartname.push_back(curname);
-        m_vpartkeywords.push_back(curkeyword);
+    if (m_vid.size() > 0) {
+        for (hbm::VId::const_iterator it = m_vid.begin(); it != m_vid.end(); ++it) {
+            fem.getInfoId<hbm::GroupElements3D>(*it, curkeyword, curid, curname);
+            m_vpartid.push_back(curid);
+            m_vpartname.push_back(curname);
+            m_vpartkeywords.push_back(curkeyword);
+        }
     }
 
 

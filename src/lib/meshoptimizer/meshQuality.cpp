@@ -27,6 +27,10 @@ namespace piper {
             m_metrics.insert(std::pair<QualityMetrics, int>(QualityMetrics::SIZE_SHAPE, 3));
         };
 
+        void meshQuality::reset() {
+            m_meshquality2D.resize(0, 0);
+            m_meshquality3D.resize(0, 0);
+        }
 
         void meshQuality::setMesh(piper::hbm::FEModel& fem) {
             m_mesh.setMesh(fem);

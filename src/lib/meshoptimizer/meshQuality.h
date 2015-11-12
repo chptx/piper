@@ -30,6 +30,7 @@ namespace piper {
             meshQuality();
             ~meshQuality() {};
 
+            void reset();
             void setMesh(hbm::FEModel& fem);
             void computeQuality();
             void writeQualityResults(std::string const& filename);

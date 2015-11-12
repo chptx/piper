@@ -29,7 +29,7 @@ namespace piper {
             bool isOptimized() {return m_isOptimized; };
 
         private:
-            piper::hbm::HumanBodyModel m_hbm;
+            piper::hbm::HumanBodyModel* m_hbm;
             meshQuality m_quality;
             bool m_isOptimized;
             hbm::VId m_groupToOptimize;
