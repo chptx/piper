@@ -645,7 +645,7 @@ ApplicationWindow {
 	FileDialog {
         id: loadTargetDialog
         title: qsTr("Open Target...")
-        nameFilters: ["Target files (*.xml)"]
+        nameFilters: ["Target files (*.ptt)"]
         onAccepted: {
             context.loadTarget(loadTargetDialog.fileUrl)
         }
@@ -655,7 +655,7 @@ ApplicationWindow {
         id: saveTargetDialog
         title: qsTr("Save Target...")
         selectExisting: false
-        nameFilters: ["Target files (*.xml)"]
+        nameFilters: ["Target files (*.ptt)"]
         onAccepted: {
             context.saveTarget(saveTargetDialog.fileUrl)
         }
