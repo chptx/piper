@@ -331,17 +331,17 @@ ApplicationWindow {
                 }
             }
         }
-        Action {
-            id: sofaSmoothingAction
-            checkable: true
-            text: qsTr("Sofa Smoothing")
-            iconSource: "qrc:///icon/module_smoothing.png"
-            tooltip: qsTr("Sofa Smoothing")
-            onToggled: {
-                if (checked)
-                    moduleLoader.setSource("qrc:///module/sofaSmoothing/sofaSmoothing.qml")
-            }
-        }
+//        Action {
+//            id: sofaSmoothingAction
+//            checkable: true
+//            text: qsTr("Sofa Smoothing")
+//            iconSource: "qrc:///icon/module_smoothing.png"
+//            tooltip: qsTr("Sofa Smoothing")
+//            onToggled: {
+//                if (checked)
+//                    moduleLoader.setSource("qrc:///module/sofaSmoothing/sofaSmoothing.qml")
+//            }
+//        }
         Action {
             id: sofaPositioningAction
             checkable: true
@@ -492,19 +492,19 @@ ApplicationWindow {
                                 }
                             }
 						}
-                        Button {
-                            id: sofaSmoothingButton
-                            action: sofaSmoothingAction
-                            text: ""
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
+//                        Button {
+//                            id: sofaSmoothingButton
+//                            action: sofaSmoothingAction
+//                            text: ""
+//                            style: ButtonStyle {
+//                                padding {
+//                                    left: 5
+//                                    right: 5
+//                                    top: 5
+//                                    bottom: 5
+//                                }
+//                            }
+//                        }
 						Button {
 							id: sofaPositioningButton
                             action: sofaPositioningAction
