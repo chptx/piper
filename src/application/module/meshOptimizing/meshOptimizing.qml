@@ -44,14 +44,21 @@ Item {
 				role: "Part Name"
 				title: "Part Name"
 				movable: false
-				resizable: false
+				resizable: true
 			} // TableViewColumn
 			TableViewColumn {
 				id: numbefore
 				role: "Number of elements before Optimization"
 				title: "Number of elements before Optimization"
 				movable: false
-				resizable: false
+				resizable: true
+			} // TableViewColumn
+			TableViewColumn {
+				id: numbefore
+				role: "Number of elements after Optimization"
+				title: "Number of elements after Optimization"
+				movable: false
+				resizable: true
 			} // TableViewColumn
 		} // TableView
 	
