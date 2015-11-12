@@ -173,7 +173,6 @@ namespace piper {
 			}
 
 			void applyObjectMethod(  ParserContext* p) {
-                std::cout << p->curobjtype << std::endl;
                 if (p->curobjtype == "ObjectGroup") {
                     if (p->methodcontext.method_name == "setId") {
                         // the group exist already
