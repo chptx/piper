@@ -194,7 +194,7 @@ ScrollView {
                     TableViewColumn {
                         id: valueColumn
                         role: "ValueRole"
-                        title: "Entities"
+                        title: "Contour"
                         movable: false
                         resizable: false
                     } // TableViewColumn

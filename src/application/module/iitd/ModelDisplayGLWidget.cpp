@@ -179,6 +179,8 @@ void ModelDisplayGLWidget::paintGL()
 		renderContours();
 		renderNewContour();
 		renderProjPoints();
+		renderLine();
+		renderPoint();
 	}
 	
 }
@@ -249,7 +251,7 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 
 #ifdef FEATURE_MOUSE_SELECTION
 
-
+/*
 void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 {
 
@@ -363,7 +365,7 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 
 
 }
-
+*/
 
 
 void ModelDisplayGLWidget::addColorForElement(Element1D const& elem)
@@ -2837,21 +2839,6 @@ double ModelDisplayGLWidget::plane_equation(Vector3d normal, double origin[3], d
 	return ((normal[0] * point[0]) + (normal[1] * point[1]) + (normal[2] * point[2]) - d);
 }
 
-void ModelDisplayGLWidget::sectionView(int axis, int side){
-	clear_buffers();
-	switch (axis){
-	case 1:
-		prepare_buffers(frame1, f0, side);
-		break;
-	case 2:
-		prepare_buffers(frame2, f0, side);
-		break;
-	case 3:
-		prepare_buffers(frame3, f0, side);
-		break;
-	}
-}
-
 //SECTION VIEW =========================================================================================
 
 //SLICE VIEW =========================================================================================
@@ -3458,21 +3445,6 @@ double ModelDisplayGLWidget::plane_parallel(Vector3d normal, double distance, do
 	return (normal[0] * (point[0] - p[0]) + normal[1] * (point[1] - p[1]) + normal[2] * (point[2] - p[2]));
 }
 
-void ModelDisplayGLWidget::sliceView(int axis, int distance){
-	clear_buffers();
-	switch (axis){
-	case 1:
-		prepare_buffers(frame1, distance, f0);
-		break;
-	case 2:
-		prepare_buffers(frame2, distance, f0);
-		break;
-	case 3:
-		prepare_buffers(frame3, distance, f0);
-		break;
-	}
-}
-
 //SLICE VIEW =========================================================================================
 
 void ModelDisplayGLWidget::render_model_buffers()
@@ -3726,7 +3698,20 @@ void ModelDisplayGLWidget::PushSelectedCoordFrame(unsigned int frame_id,bool fra
 						pcb->push_back(1.0); 
 				
 						// CLIPPING ===========================================
+						if (f0[0] == NULL){
+							f0[0] = nodeorigin.getCoordX();		f0[1] = nodeorigin.getCoordY();		f0[2] = nodeorigin.getCoordZ();
+							f0_old[0] = nodeorigin.getCoordX();		f0_old[1] = nodeorigin.getCoordY();		f0_old[2] = nodeorigin.getCoordZ();
 
+							f1[0] = nodefirstdir.getCoordX();		f1[1] = nodefirstdir.getCoordY();		f1[2] = nodefirstdir.getCoordZ();
+							f1_old[0] = nodefirstdir.getCoordX();		f1_old[1] = nodefirstdir.getCoordY();		f1_old[2] = nodefirstdir.getCoordZ();
+						}
+						else{
+							f0_old[0] = f0[0];					f0_old[1] = f0[1];					f0_old[2] = f0[2];
+							f0[0] = nodeorigin.getCoordX();		f0[1] = nodeorigin.getCoordY();		f0[2] = nodeorigin.getCoordZ();
+
+							f1_old[0] = f1[0];					f1_old[1] = f1[1];					f1_old[2] = f1[2];
+							f1[0] = nodeorigin.getCoordX();		f1[1] = nodeorigin.getCoordY();		f1[2] = nodeorigin.getCoordZ();
+						}
 						f0[0] =  nodeorigin.getCoordX();		f0[1] =  nodeorigin.getCoordY();		f0[2] =  nodeorigin.getCoordZ();
 						f1[0] =  nodefirstdir.getCoordX();		f1[1] =  nodefirstdir.getCoordY();		f1[2] =  nodefirstdir.getCoordZ();
 						f2[0] =  nodeseconddir.getCoordX();		f2[1] =  nodeseconddir.getCoordY();		f2[2] =  nodeseconddir.getCoordZ();
@@ -3775,7 +3760,7 @@ void ModelDisplayGLWidget::PushSelectedCoordFrame(unsigned int frame_id,bool fra
 
  }
 
- void ModelDisplayGLWidget::RenderCoordFrames()
+void ModelDisplayGLWidget::RenderCoordFrames()
 {
 		m_program->enableAttributeArray(m_posAttr);
 		m_program->enableAttributeArray(m_colAttr);
@@ -3794,6 +3779,8 @@ void ModelDisplayGLWidget::PushSelectedCoordFrame(unsigned int frame_id,bool fra
 		//m_program->disableAttributeArray(m_colAttr);
 		//m_program->disableAttributeArray(m_posAttr);
 }
+
+
 
 #endif
 
@@ -4757,6 +4744,150 @@ void ModelDisplayGLWidget::renderNewContour()
 
 void ModelDisplayGLWidget::addContour(){
 	Metadata& m_meta = Context::instance().model().metadata();
+}
+
+
+
+void ModelDisplayGLWidget::lineBetween(double o1[3], double o2[3]){
+	vline.push_back(o1[0]);		vline.push_back(o1[1]);		vline.push_back(o1[2]);
+	vline.push_back(o2[0]);		vline.push_back(o2[1]);		vline.push_back(o2[2]);
+
+	cline.push_back(colorR);		cline.push_back(colorG);		cline.push_back(colorB);
+	cline.push_back(colorR);		cline.push_back(colorG);		cline.push_back(colorB);
+
+}
+
+void ModelDisplayGLWidget::renderLine(){
+	m_program->enableAttributeArray(m_posAttr);
+	m_program->enableAttributeArray(m_colAttr);
+
+	//Change line width
+	glLineWidth(frameLineWidth);
+	m_program->setAttributeArray(m_posAttr, GL_FLOAT, vline.data(), 3);
+	m_program->setAttributeArray(m_colAttr, GL_FLOAT, cline.data(), 3);
+	std::vector<float>::size_type numLineVertices = vline.size() / 3;
+	glDrawArrays(GL_LINES, 0, numLineVertices);
+	Context::log() << INFO << "Line Size :: " << vline.size() << lendl;
+	m_program->enableAttributeArray(m_posAttr);
+	m_program->enableAttributeArray(m_colAttr);
+}
+
+void ModelDisplayGLWidget::pointBetween(double o1[3]){
+	vpoint.push_back(o1[0]);		vpoint.push_back(o1[1]);		vpoint.push_back(o1[2]);
+
+	cpoint.push_back(colorR);		cpoint.push_back(colorG);		cpoint.push_back(colorB);
+
+}
+
+void ModelDisplayGLWidget::renderPoint(){
+	m_program->enableAttributeArray(m_posAttr);
+	m_program->enableAttributeArray(m_colAttr);
+
+	//Change point size
+	glPointSize(3.0f);
+	m_program->setAttributeArray(m_posAttr, GL_FLOAT, vpoint.data(), 3);
+	m_program->setAttributeArray(m_colAttr, GL_FLOAT, cpoint.data(), 3);
+	std::vector<float>::size_type numLineVertices2 = vpoint.size() / 3;
+	glDrawArrays(GL_POINTS, 0, numLineVertices2);
+
+	m_program->enableAttributeArray(m_posAttr);
+	m_program->enableAttributeArray(m_colAttr);
+}
+
+void ModelDisplayGLWidget::drawPlane(double o1[3], double o1_far[3], double o2[3], double o2_far[3]){
+	vline.clear();
+	cline.clear();
+
+	lineBetween(o1, o2);
+	lineBetween(o2, o2_far);
+	lineBetween(o2_far, o1_far);
+	lineBetween(o1_far, o1);
+}
+
+void ModelDisplayGLWidget::sectionBetween(double o1[3], double o2[3], int side){
+
+	double o1_far[3] = { o1[0], o1[1], -o1[2] };
+	double o2_far[3] = { o2[0], o2[1], -o2[2] };
+
+	Vector3d First((o1_far[0] - o1[0]), (o1_far[1] - o1[1]), (o1_far[2] - o1[2]));
+	Vector3d Second((o2[0] - o1[0]), (o2[1] - o1[1]), (o2[2] - o1[2]));
+	Vector3d normal = First.cross(Second);
+	normal.normalize();
+	prepare_buffers(normal, o1, side);
+
+	drawPlane(o1, o1_far, o2, o2_far);
+}
+
+void ModelDisplayGLWidget::sliceBetween(double o1[3], double o2[3], int thickness){
+
+	double o1_far[3] = { o1[0], o1[1], -o1[2] };
+	double o2_far[3] = { o2[0], o2[1], -o2[2] };
+
+	Vector3d First((o1_far[0] - o1[0]), (o1_far[1] - o1[1]), (o1_far[2] - o1[2]));
+	Vector3d Second((o2[0] - o1[0]), (o2[1] - o1[1]), (o2[2] - o1[2]));
+	Vector3d normal = First.cross(Second);
+	normal.normalize();
+	prepare_buffers(normal, 3.0, o1);
+
+	drawPlane(o1, o1_far, o2, o2_far);
+}
+
+
+
+void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
+{
+
+	GLfloat winX, winY, z;
+	glm::vec3 NearPlaneCoords, FarPlaneCoords;
+	glm::mat4 modelviewMatrix;
+	glm::mat4 projectionMatrix;
+	glm::vec4 viewport;
+	float modelview[16];
+	float projection[16];
+
+	if (event->button() == Qt::LeftButton)
+	{
+
+		//QT to OpenGL convention
+		winY = size().height() - event->y() - 1;
+		winX = event->x();
+
+		//Viewport
+		viewport = glm::vec4(0.0f, 0.0f, size().width(), size().height());
+
+		//Model view matrix
+		mat_modelview.copyDataTo(modelview);
+		modelviewMatrix = glm::make_mat4(modelview);
+
+		//projection matrix
+		mat_proj.copyDataTo(projection);
+		projectionMatrix = glm::make_mat4(projection);
+
+
+		//For near plane
+		glm::vec3 near_screen = glm::vec3(winX, winY, 0);
+		//Unproject
+		NearPlaneCoords = glm::unProject(near_screen, modelviewMatrix, projectionMatrix, viewport);
+		std::cout << "NearPlaneCoords x: " << NearPlaneCoords.x << "NearPlaneCoords y: " << NearPlaneCoords.y << "NearPlaneCoords z:" << NearPlaneCoords.z << "\r\n";
+
+
+		//For far plane
+		glm::vec3 far_screen = glm::vec3(winX, winY, 1);
+		//Unproject
+		FarPlaneCoords = glm::unProject(far_screen, modelviewMatrix, projectionMatrix, viewport);
+		std::cout << "FarPlaneCoords x : " << FarPlaneCoords.x << "FarPlaneCoords y : " << FarPlaneCoords.y << "FarPlaneCoords z: " << FarPlaneCoords.z << "\r\n";
+
+		if (f0[0] == NULL){
+			f0[0] = NearPlaneCoords.x;		f0[1] = NearPlaneCoords.y;		f0[2] = NearPlaneCoords.z;
+			f0_old[0] = NearPlaneCoords.x;		f0_old[1] = NearPlaneCoords.y;		f0_old[2] = NearPlaneCoords.z;
+		}
+		else{
+			f0_old[0] = f0[0];					f0_old[1] = f0[1];					f0_old[2] = f0[2];
+			f0[0] = NearPlaneCoords.x;		f0[1] = NearPlaneCoords.y;		f0[2] = NearPlaneCoords.z;
+		}
+
+	}
+
 }
 
 }

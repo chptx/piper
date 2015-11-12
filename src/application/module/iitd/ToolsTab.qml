@@ -153,6 +153,14 @@ ScrollView {
                         }
                     }
                 }
+                Button {
+                    id: sectionBetween
+                    text: "Section Between"
+                    tooltip: "Section Between"
+                    onClicked: {
+                        myIitd.sectionBetween();
+                    }
+                }
             }
         }
         GroupBox{
@@ -213,6 +221,14 @@ ScrollView {
                         tooltip: "Make Contour"
                         onClicked: {
                             myIitd.makeContour();
+                        }
+                    }
+                    Button {
+                        id: sliceBetween
+                        text: "Slice Between"
+                        tooltip: "Slice Between"
+                        onClicked: {
+                            myIitd.sliceBetween();
                         }
                     }
                 }

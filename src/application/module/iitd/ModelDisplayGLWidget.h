@@ -105,10 +105,9 @@ public:
 	void prepare_buffers_elements3D(Vector3d normal , double origin[3] , int clipSide);
 	void prepare_buffers(Vector3d normal , double origin[3], int clipSide);
 
-	double f1[3], f2[3], f3[3], f0[3];
+	double f1[3], f2[3], f3[3], f0[3], f0_old[3], f1_old[3];
 	Vector3d frame1, frame2, frame3;
 	double plane_equation(Vector3d normal, double origin[3], double point[3]);
-	void sectionView(int axis = 1, int side = 0);
 //SECTION VIEW =========================================================================================
 
 //SLICE VIEW =========================================================================================
@@ -119,7 +118,6 @@ void prepare_buffers_elements3D(Vector3d normal, double distance, double origin[
 void prepare_buffers(Vector3d normal, double distance, double origin[3]);
 
 double plane_parallel(Vector3d normal, double distance, double origin[3], double point[3], bool side);
-void sliceView(int axis = 1, int distance = 3);
 
 //SLICE VIEW =========================================================================================
 
@@ -149,7 +147,14 @@ std::vector<double> projection(Vector3d normal, double origin[3], double point[3
 int bodyRegionActive;
 void addContour();
 
-
+std::vector<float> vline, cline, vpoint, cpoint;
+void pointBetween(double o1[3]);
+void lineBetween(double o1[3], double o2[3]);
+void renderLine();
+void renderPoint();
+void drawPlane(double o1[3], double o1_far[3], double o2[3], double o2_far[3]);
+void sectionBetween(double o1[3], double o2[3], int side);
+void sliceBetween(double o1[3], double o2[3], int thickness = 3.0);
 
 void serializePoints(tinyxml2::XMLElement* ele, double x, double y, double z);
 void writeXML();

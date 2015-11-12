@@ -63,6 +63,9 @@ public:
 	Q_INVOKABLE void setBodyRegion(int bodyRegion);
 	Q_INVOKABLE void addContour();
 
+	Q_INVOKABLE void sectionBetween();
+	Q_INVOKABLE void sliceBetween();
+
 public slots:
 
 	void sync();

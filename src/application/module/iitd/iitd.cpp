@@ -128,7 +128,25 @@ namespace iit {
 	}
 
 	void iitd::clipPlane(){
-		modelDisplayGLWidget->sectionView(clipAxis,clipSide);
+		if (clipAxis == NULL){
+			clipAxis = 1;
+		}
+		if (clipSide == NULL){
+			clipSide = 0;
+		}
+
+		switch (clipAxis){
+		case 1:
+			modelDisplayGLWidget->prepare_buffers(modelDisplayGLWidget->frame1, modelDisplayGLWidget->f0, clipSide);
+			break;
+		case 2:
+			modelDisplayGLWidget->prepare_buffers(modelDisplayGLWidget->frame2, modelDisplayGLWidget->f0, clipSide);
+			break;
+		case 3:
+			modelDisplayGLWidget->prepare_buffers(modelDisplayGLWidget->frame3, modelDisplayGLWidget->f0, clipSide);
+			break;
+		}
+
 		modelDisplayGLWidget->update();
 		Context::log() << INFO << "Clipping via " << clipAxis << lendl;
 	}
@@ -148,7 +166,17 @@ namespace iit {
 	}
 
 	void iitd::slicePlane(){
-		modelDisplayGLWidget->sliceView(sliceAxis, sliceDistance);
+		switch (sliceAxis){
+		case 1:
+			modelDisplayGLWidget->prepare_buffers(modelDisplayGLWidget->frame1, sliceDistance, modelDisplayGLWidget->f0);
+			break;
+		case 2:
+			modelDisplayGLWidget->prepare_buffers(modelDisplayGLWidget->frame2, sliceDistance, modelDisplayGLWidget->f0);
+			break;
+		case 3:
+			modelDisplayGLWidget->prepare_buffers(modelDisplayGLWidget->frame3, sliceDistance, modelDisplayGLWidget->f0);
+			break;
+		}
 		modelDisplayGLWidget->update();
 		Context::log() << INFO << "Slicing via " << sliceAxis << lendl;
 	}
@@ -228,6 +256,19 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 
 	void iitd::addContour(){
 		modelDisplayGLWidget->addContour();
+	}
+
+	void iitd::sectionBetween(){
+		if (clipSide == NULL){
+			clipSide = 0;
+		}
+		modelDisplayGLWidget->sectionBetween(modelDisplayGLWidget->f0_old, modelDisplayGLWidget->f0, clipSide);
+		modelDisplayGLWidget->update();
+	}
+
+	void iitd::sliceBetween(){
+		modelDisplayGLWidget->sliceBetween(modelDisplayGLWidget->f0_old, modelDisplayGLWidget->f0, sliceDistance);
+		modelDisplayGLWidget->update();
 	}
 	//NEW CONTOUR ================================================================================================
 }
