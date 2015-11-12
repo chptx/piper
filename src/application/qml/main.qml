@@ -92,21 +92,6 @@ ApplicationWindow {
         tooltip: qsTr("Clear recent projects")
         onTriggered: recentProjects.clear()
     }
-
-    Action {
-        id: loadTargetAction
-        text: qsTr("Load targets")
-        tooltip: qsTr("Load targets from file")
-//        iconSource: "qrc:///icon/document-open.png"
-        onTriggered: loadTargetDialog.open()
-    }
-    Action {
-        id: saveTargetAction
-        text: qsTr("Save targets")
-        tooltip: qsTr("Save targets to file")
-        onTriggered: saveTargetDialog.open()
-    }
-
 //    Action {
 //        id: debugAction
 //        text: qsTr("Debug")
@@ -232,10 +217,9 @@ ApplicationWindow {
 	
      Action {
         id: importTargetAction
-		enabled: false
         text: qsTr("Import Targets")
-        tooltip: qsTr("Import target files (not implemented)")
-        //onTriggered: 
+        tooltip: qsTr("Import targets from file")
+        onTriggered: loadTargetDialog.open()
     }
 	
 	Action {
@@ -264,10 +248,9 @@ ApplicationWindow {
 	
 	Action {
         id: exportTargetAction
-		enabled: false // context.hasModel
         text: qsTr("Export Targets")
-        tooltip: qsTr("Export targets in a file")
-        //onTriggered: exportDialog.open();
+        tooltip: qsTr("Export targets to file")
+        onTriggered: saveTargetDialog.open()
     }
 	
 	Action {
@@ -400,13 +383,6 @@ ApplicationWindow {
             MenuItem { action: importenvAction }
 			MenuSeparator { }
             MenuItem { action: quitAction }
-        }
-        Menu {
-            id: menuTarget
-            enabled: !context.isBusy
-            title: qsTr("Target")
-            MenuItem { action: loadTargetAction; text:"Load" }
-            MenuItem { action: saveTargetAction; text:"Save" }
         }
         Menu {
             id: menuKriging
