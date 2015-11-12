@@ -239,11 +239,16 @@ namespace piper {
 
 
 			template<typename T>
-			static void apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
+			static bool apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
 
-			template<typename T>
+            template<typename T>
+            static bool apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::set<std::string>& kw);
+                
+            template<typename T>
 			static std::vector<Id> apply_setId( const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel, const std::string& kw);
 
+            template<typename T>
+            static std::vector<Id> apply_setId(const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel, const std::set<std::string>& kwsource);
 
 			template<typename PoliticMethod>
 			static void applyMethod( const std::vector<Id>& id, const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel);

@@ -173,7 +173,38 @@ namespace piper {
 			}
 
 			void applyObjectMethod(  ParserContext* p) {
-				if (p->curobjtype == "Parameter") {	
+                std::cout << p->curobjtype << std::endl;
+                if (p->curobjtype == "ObjectGroup") {
+                    if (p->methodcontext.method_name == "setId") {
+                        // the group exist already
+                        VId id;
+                        std::set<std::string> kwsource = p->vsourceId;
+                        if (apply_getId<GroupNode>(id, p->methodcontext, p->localvar, p->femodel, kwsource))
+                            p->curobjidpiper = id;
+                        else if (apply_getId<GroupElements1D>(id, p->methodcontext, p->localvar, p->femodel, kwsource))
+                            p->curobjidpiper = id;
+                        else if (apply_getId<GroupElements2D>(id, p->methodcontext, p->localvar, p->femodel, kwsource))
+                            p->curobjidpiper = id;
+                        else if (apply_getId<GroupElements3D>(id, p->methodcontext, p->localvar, p->femodel, kwsource))
+                            p->curobjidpiper = id;
+                        else if (apply_getId<GroupGroups>(id, p->methodcontext, p->localvar, p->femodel, kwsource))
+                            p->curobjidpiper = id;
+                    }
+                    if (p->methodcontext.method_name == "setName") {
+                        if (p->femodel->idExist<GroupNode>(p->curobjidpiper[0]))
+                            applyMethod< apply_setName<GroupNode>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
+                        else if (p->femodel->idExist<GroupElements1D>(p->curobjidpiper[0]))
+                            applyMethod< apply_setName<GroupElements1D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
+                        else if (p->femodel->idExist<GroupElements2D>(p->curobjidpiper[0]))
+                            applyMethod< apply_setName<GroupElements2D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
+                        else if (p->femodel->idExist<GroupElements3D>(p->curobjidpiper[0]))
+                            applyMethod< apply_setName<GroupElements3D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
+                        else if (p->femodel->idExist<GroupGroups>(p->curobjidpiper[0]))
+                            applyMethod< apply_setName<GroupGroups>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
+                    }
+
+                }
+				else if (p->curobjtype == "Parameter") {	
 					if (p->methodcontext.method_name == "setId") {
 						p->curobjidpiper = apply_setId<FEModelParameter>(p->methodcontext, p->localvar, p->femodel, p->getCurKw());
 					}
@@ -182,7 +213,7 @@ namespace piper {
 					}
 				}
 
-				if (p->curobjtype == "Node") {	
+				else if (p->curobjtype == "Node") {	
 					if (p->methodcontext.method_name == "setId") {
 						p->curobjidpiper = apply_setId<Node>(p->methodcontext, p->localvar, p->femodel, p->getCurKw());
 					}
@@ -567,7 +598,6 @@ namespace piper {
 				}
 				return vidf;
 			}
-
 
 
 

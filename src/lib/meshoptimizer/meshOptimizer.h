@@ -5,11 +5,21 @@
 
 #include "Mesquite_all_headers.hpp"
 
+#ifdef WIN32
+#	ifdef meshoptimizer_EXPORTS
+#		define MESHOPTIMIZER_EXPORT __declspec( dllexport )
+#	else
+#		define MESHOPTIMIZER_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define MESHOPTIMIZER_EXPORT
+#endif
+
 //using namespace Mesquite2;
 namespace piper {
     namespace meshoptimizer {
 
-        class meshOptimizer : public Mesquite2::Mesh{
+        class MESHOPTIMIZER_EXPORT meshOptimizer : public Mesquite2::Mesh{
         public:
             void optmizeMesh_Untangle();
             void optmizeMesh_ShapeSizeImprover();

@@ -131,13 +131,19 @@ namespace piper {
 			*/
 			template< typename T>
 			bool idExist(const std::string& key, const std::string& idstr, const Id& id=-1) const;
-			/** @brief defines a string withh all id information for a model component of type T
+			/** @brief defines a FE Id information for a component of type T identifed by its id 
 			*
 			*  \return string with id information
 			*/
 			template< typename T>
-			std::string infoId(const Id& id) const { assert(sizeof(T) == 0); };
-			/** @brief set a model component of type T without registration
+            void getInfoId(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const { assert(sizeof(T) == 0); };
+            /** @brief defines a string withh all id information for a model component of type T
+            *
+            *  \return string with id information
+            */
+            template< typename T>
+            std::string infoId(const Id& id) const { assert(sizeof(T) == 0); };
+            /** @brief set a model component of type T without registration
 			*
 			*/
 			template< typename T>
@@ -497,7 +503,22 @@ namespace piper {
 		template< >	HBM_EXPORT std::string FEModel::infoId<GroupGroups>(const Id& id) const;
 		template< >	HBM_EXPORT std::string FEModel::infoId<FEModelParameter>(const Id& id) const;
 
-		template< >	HBM_EXPORT void FEModel::deleteComponent<Node>(const Id& id);
+
+        template< >	HBM_EXPORT void FEModel::getInfoId<Node>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<Element1D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<Element2D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<Element3D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<Frame>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<GroupNode>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<GroupElements1D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<GroupElements2D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<GroupElements3D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<GroupGroups>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<FEModelParameter>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+
+        
+        
+        template< >	HBM_EXPORT void FEModel::deleteComponent<Node>(const Id& id);
 		template< >	HBM_EXPORT void FEModel::deleteComponent<Element1D>(const Id& id);
 		template< >	HBM_EXPORT void FEModel::deleteComponent<Element2D>(const Id& id);
 		template< >	HBM_EXPORT void FEModel::deleteComponent<Element3D>(const Id& id);

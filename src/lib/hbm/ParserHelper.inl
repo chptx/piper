@@ -100,6 +100,7 @@ namespace piper {
 				else
 					catchParameterValueinLineSeparatorFormat( ss, var, pp);
 				if (var->size() == 0) {
+                    catchParameterValueinLineFixeFormat(ss, var, pp);
 					std::stringstream str;
 					str << "[FAILED] Variable: " << varname << ": exptected size (" << pp.m_repeat << ") is not respected - current size("<< var->size() << ")" << std::endl;
 					throw std::runtime_error(str.str().c_str());
@@ -147,32 +148,47 @@ namespace piper {
 
 
 			template<typename T>
-			void apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
+			bool apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
 				std::vector<Id> vidpiper;
 				T* curobj=nullptr;
 				std::vector<VarBase*> loc = localvar.getVar( methodinfo.method_input[0]);
-
+                bool spy = false;
 				for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
 					std::vector<detail::IdVendor> idv;
 					(*itv)->convertIdVendor( idv);
 					if (femodel->idExist<T>(  kw, idv[0].m_id(), idv[0].m_idstr())) {	
 						vid.push_back( femodel->get<T>(  kw, idv[0].m_id(), idv[0].m_idstr())->getId());
-					}
+                        spy = true;
+                    }
 				}
-			}
+                return spy;
+            }
 
-			template<typename T>
+            template<typename T>
+            bool apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::set<std::string>& kw) {
+                std::vector<Id> vidpiper;
+                T* curobj = nullptr;
+                std::vector<VarBase*> loc = localvar.getVar(methodinfo.method_input[0]);
+                bool spy = false;
+                for (std::vector<VarBase*>::const_iterator itv = loc.begin(); itv != loc.end(); ++itv) {
+                    std::vector<detail::IdVendor> idv;
+                    (*itv)->convertIdVendor(idv);
+                    Id idsearch;
+                    if (searchId<T>(femodel, idsearch, kw, idv[0].m_id(), idv[0].m_idstr())) {
+                        vid.push_back(idsearch);
+                        spy= true;
+                    }
+                }
+                return spy;
+            }
+            
+            template<typename T>
 			std::vector<Id> apply_setId( const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
 				std::vector<std::vector<VarBase*>> locvar = methodinfo.getInput( localvar);
 				std::vector<VarBase*> loc=locvar[0];
 				std::string srcekw;
-				//if (locvar.size() == 1) {
-				//	srcekw = kw;
-				//}
-				//else {
-				//	std::vector<VarBase*> loc=locvar[1];
-				//	srcekw = loc[0]->get<std::string>(0);
-				//}				
+
+
 				std::vector<Id> vidpiper;
 				T* curobj=nullptr;
 				

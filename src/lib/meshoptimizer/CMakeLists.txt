@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 2.8.12)
-project(meshOptimizer)
+project(meshoptimizer)
 
 find_package(Boost COMPONENTS system filesystem REQUIRED)
 include_directories(${Boost_INCLUDE_DIR})
@@ -23,11 +23,11 @@ include(${VTK_USE_FILE})
 
 
 find_package(Mesquite)
-include(${Mesquite_DIR}/MesquiteTargets.cmake)
-include_directories(${Mesquite_INCLUDE})
+include_directories(${Mesquite_INCLUDE_DIRS})
+link_directories(${Mesquite_LIBRARY_DIRS})
 
-add_library(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES})
-target_link_libraries(${PROJECT_NAME}  hbm ${Mesquite_LIBRARY} ${MesquiteUtils_LIBRARY})
+add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES})
+target_link_libraries(${PROJECT_NAME}  hbm ${Mesquite_LIBRARIES} ${VTK_LIBRARIES})
 if(WIN32)
 	install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
 else()

@@ -31,6 +31,8 @@
 #include <module/scalingParameter/ScalingParameter.h>
 #include <module/sofaDisplay/SofaDisplay.h>
 #include <module/EnvManager/EnvManager.h>
+#include <module/meshOptimizing/meshOptimizing.h>
+
 #include "pathHelper.h"
 
 #include <anatomyDB/query.h>
@@ -131,6 +133,8 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
         qmlRegisterType<piper::envmanager::EnvManager>("piper.EnvManager",1,0,"EnvManager");
 		qRegisterMetaType<piper::envmanager::TableEnvModel*>("TableEnvModel*");
+        qmlRegisterType<piper::meshoptimizing::MeshOptimizing>("piper.meshOptimizing", 1, 0, "MeshOptimizing");
+        qRegisterMetaType<piper::meshoptimizing::TableQualityModel*>("TableQualityModel*");
 
 		engine.rootContext()->setContextProperty("context", &Context::instance());
 

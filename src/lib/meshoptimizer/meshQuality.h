@@ -7,6 +7,16 @@
 #include <Eigen/Dense>
 #include <Eigen/Sparse>
 
+#ifdef WIN32
+#	ifdef meshoptimizer_EXPORTS
+#		define MESHOPTIMIZER_EXPORT __declspec( dllexport )
+#	else
+#		define MESHOPTIMIZER_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
+
 using namespace Eigen;
 namespace piper {
     namespace meshoptimizer {
@@ -15,7 +25,7 @@ namespace piper {
             SIZE_SHAPE, 
         };
 
-        class meshQuality {
+        class MESHOPTIMIZER_EXPORT meshQuality {
         public:
             meshQuality();
             ~meshQuality() {};

@@ -5,10 +5,10 @@
 #include "meshQuality.h"
 
 #ifdef WIN32
-#	ifdef hbm_EXPORTS
-#		define HBM_EXPORT __declspec( dllexport )
+#	ifdef meshoptimizer_EXPORTS
+#		define MESHOPTIMIZER_EXPORT __declspec( dllexport )
 #	else
-#		define HBM_EXPORT __declspec( dllimport )
+#		define MESHOPTIMIZER_EXPORT __declspec( dllimport )
 #	endif
 #else
 #	define HBM_EXPORT
@@ -16,14 +16,15 @@
 
 namespace piper {
     namespace meshoptimizer {
-        class HBM_EXPORT meshOptimizerInterface {
+        class MESHOPTIMIZER_EXPORT meshOptimizerInterface {
         public:
             meshOptimizerInterface();
             ~meshOptimizerInterface();
 
             void initialize(piper::hbm::HumanBodyModel& hbm);
             void computeMeshQuality();
-            void optimizeMeshQuality(double const& threshold);
+            void identifyLowQualityGroup(double const& threshold, std::vector<hbm::Id>& Vid, std::vector<int>& numbelem);
+            void optimizeMeshQuality();
 
             bool isOptimized() {return m_isOptimized; };
 
@@ -31,7 +32,7 @@ namespace piper {
             piper::hbm::HumanBodyModel m_hbm;
             meshQuality m_quality;
             bool m_isOptimized;
-
+            hbm::VId m_groupToOptimize;
         };
 
     }//meshoptimizer
