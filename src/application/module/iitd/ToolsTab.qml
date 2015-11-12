@@ -319,6 +319,32 @@ ScrollView {
                 }
             }
         }
+        GroupBox{
+            title:"Tools"
+            ColumnLayout{
+                ExclusiveGroup { id: radioTools }
+                RadioButton {id: noneTool; text: "None"; exclusiveGroup: radioTools ; checked: true ;property int a: 0;
+                    onClicked:{
+                        myIitd.setTool(a);
+                    }
+                }
+                RadioButton {id: plotPointTool; text: "Plot Point"; exclusiveGroup: radioTools ; checked: flase ;property int a: 1;
+                    onClicked:{
+                        myIitd.setTool(a);
+                    }
+                }
+                RadioButton {id: plotLineTool; text: "Plot Line"; exclusiveGroup: radioTools ; checked: flase ;property int a: 2;
+                    onClicked:{
+                        myIitd.setTool(a);
+                    }
+                }
+                RadioButton {id: plotPlaneTool; text: "Plot Plane"; exclusiveGroup: radioTools ; checked: flase ;property int a: 3;
+                    onClicked:{
+                        myIitd.setTool(a);
+                    }
+                }
+            }
+        }
 
         }
     }

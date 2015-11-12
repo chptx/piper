@@ -262,15 +262,33 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 		if (clipSide == NULL){
 			clipSide = 0;
 		}
-		modelDisplayGLWidget->sectionBetween(modelDisplayGLWidget->f0_old, modelDisplayGLWidget->f0, clipSide);
+		modelDisplayGLWidget->sectionBetween(modelDisplayGLWidget->draw_plane_pt1, modelDisplayGLWidget->draw_plane_pt1_far, modelDisplayGLWidget->draw_plane_pt2, modelDisplayGLWidget->draw_plane_pt2_far, clipSide);
 		modelDisplayGLWidget->update();
 	}
 
 	void iitd::sliceBetween(){
-		modelDisplayGLWidget->sliceBetween(modelDisplayGLWidget->f0_old, modelDisplayGLWidget->f0, sliceDistance);
+		modelDisplayGLWidget->sliceBetween(modelDisplayGLWidget->draw_plane_pt1, modelDisplayGLWidget->draw_plane_pt1_far, modelDisplayGLWidget->draw_plane_pt2, modelDisplayGLWidget->draw_plane_pt2_far, sliceDistance);
 		modelDisplayGLWidget->update();
 	}
 	//NEW CONTOUR ================================================================================================
+
+	void iitd::setTool(int tool_id){
+		modelDisplayGLWidget->setTool(tool_id);
+		switch (tool_id){
+			case 0:
+				std::cout << "Activating NONE Tool \n";
+				break;
+			case 1:
+				std::cout << "Activating PLOT POINT Tool \n";
+				break;
+			case 2:
+				std::cout << "Activating PLOT LINE Tool \n";
+				break;
+			case 3:
+				std::cout << "Activating PLOT PLANE Tool \n";
+				break;
+		}
+	}
 }
 
 }

@@ -148,16 +148,25 @@ int bodyRegionActive;
 void addContour();
 
 std::vector<float> vline, cline, vpoint, cpoint;
-void pointBetween(double o1[3]);
-void lineBetween(double o1[3], double o2[3]);
+double plane_pt1[3], plane_pt2[3], plane_pt3[3];
 void renderLine();
 void renderPoint();
-void drawPlane(double o1[3], double o1_far[3], double o2[3], double o2_far[3]);
-void sectionBetween(double o1[3], double o2[3], int side);
-void sliceBetween(double o1[3], double o2[3], int thickness = 3.0);
+void sectionBetween(double o1[3], double o1_far[3], double o2[3], double o2_far[3], int side = 0);
+void sliceBetween(double o1[3], double o1_far[3], double o2[3], double o2_far[3], int thickness = 3.0);
+
+std::vector<double> ModelDisplayGLWidget::ray_intersection(double La[3], double Lb[3], double p1[3], double p2[3], double p3[3]);
 
 void serializePoints(tinyxml2::XMLElement* ele, double x, double y, double z);
 void writeXML();
+
+void setTool(int tool_id = 0);
+int ACTIVE_TOOL = 0;
+
+void plotPoint(double o1[3]);
+void plotLine(double o1[3], double o2[3]);
+void plotPlane(double o1[3], double o1_far[3], double o2[3], double o2_far[3]);
+
+double draw_plane_pt1[3], draw_plane_pt1_far[3], draw_plane_pt2[3], draw_plane_pt2_far[3];
 
 protected:
 

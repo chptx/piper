@@ -66,6 +66,8 @@ public:
 	Q_INVOKABLE void sectionBetween();
 	Q_INVOKABLE void sliceBetween();
 
+	Q_INVOKABLE void setTool(int tool_id);
+
 public slots:
 
 	void sync();

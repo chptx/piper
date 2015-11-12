@@ -4012,6 +4012,18 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 						pcoordcontourbuffer->push_back(-y);
 						pcoordcontourbuffer->push_back(-z);
 
+						switch (j){
+							case 0:
+								plane_pt1[0] = -x;		plane_pt1[1] = -y;		plane_pt1[2] = -z;
+								break;
+							case 1:
+								plane_pt2[0] = -x;		plane_pt2[1] = -y;		plane_pt2[2] = -z;
+								break;
+							case 2:
+								plane_pt3[0] = -x;		plane_pt3[1] = -y;		plane_pt3[2] = -z;
+								break;
+						}
+
 						ccoordcontourbuffer->push_back(1);
 						ccoordcontourbuffer->push_back(0);
 						ccoordcontourbuffer->push_back(0);
@@ -4746,17 +4758,6 @@ void ModelDisplayGLWidget::addContour(){
 	Metadata& m_meta = Context::instance().model().metadata();
 }
 
-
-
-void ModelDisplayGLWidget::lineBetween(double o1[3], double o2[3]){
-	vline.push_back(o1[0]);		vline.push_back(o1[1]);		vline.push_back(o1[2]);
-	vline.push_back(o2[0]);		vline.push_back(o2[1]);		vline.push_back(o2[2]);
-
-	cline.push_back(colorR);		cline.push_back(colorG);		cline.push_back(colorB);
-	cline.push_back(colorR);		cline.push_back(colorG);		cline.push_back(colorB);
-
-}
-
 void ModelDisplayGLWidget::renderLine(){
 	m_program->enableAttributeArray(m_posAttr);
 	m_program->enableAttributeArray(m_colAttr);
@@ -4770,13 +4771,6 @@ void ModelDisplayGLWidget::renderLine(){
 	Context::log() << INFO << "Line Size :: " << vline.size() << lendl;
 	m_program->enableAttributeArray(m_posAttr);
 	m_program->enableAttributeArray(m_colAttr);
-}
-
-void ModelDisplayGLWidget::pointBetween(double o1[3]){
-	vpoint.push_back(o1[0]);		vpoint.push_back(o1[1]);		vpoint.push_back(o1[2]);
-
-	cpoint.push_back(colorR);		cpoint.push_back(colorG);		cpoint.push_back(colorB);
-
 }
 
 void ModelDisplayGLWidget::renderPoint(){
@@ -4794,42 +4788,65 @@ void ModelDisplayGLWidget::renderPoint(){
 	m_program->enableAttributeArray(m_colAttr);
 }
 
-void ModelDisplayGLWidget::drawPlane(double o1[3], double o1_far[3], double o2[3], double o2_far[3]){
-	vline.clear();
-	cline.clear();
+void ModelDisplayGLWidget::plotPoint(double o1[3]){
+	if (ACTIVE_TOOL == 1){
+		vpoint.push_back(o1[0]);		vpoint.push_back(o1[1]);		vpoint.push_back(o1[2]);
+		cpoint.push_back(colorR);		cpoint.push_back(colorG);		cpoint.push_back(colorB);
 
-	lineBetween(o1, o2);
-	lineBetween(o2, o2_far);
-	lineBetween(o2_far, o1_far);
-	lineBetween(o1_far, o1);
+		update();
+	}
 }
 
-void ModelDisplayGLWidget::sectionBetween(double o1[3], double o2[3], int side){
+void ModelDisplayGLWidget::plotLine(double o1[3], double o2[3]){
+	if (ACTIVE_TOOL == 2){
+		vline.clear();
+		cline.clear();
+	}
 
-	double o1_far[3] = { o1[0], o1[1], -o1[2] };
-	double o2_far[3] = { o2[0], o2[1], -o2[2] };
+	if (ACTIVE_TOOL == 2 || ACTIVE_TOOL == 3){
+		std::cout << "Plotting Line \n";
+
+		vline.push_back(o1[0]);		vline.push_back(o1[1]);		vline.push_back(o1[2]);
+		vline.push_back(o2[0]);		vline.push_back(o2[1]);		vline.push_back(o2[2]);
+
+		cline.push_back(colorR);		cline.push_back(colorG);		cline.push_back(colorB);
+		cline.push_back(colorR);		cline.push_back(colorG);		cline.push_back(colorB);
+
+		update();
+	}
+}
+
+void ModelDisplayGLWidget::plotPlane(double o1[3], double o1_far[3], double o2[3], double o2_far[3]){
+	if (ACTIVE_TOOL == 3){
+		std::cout << "Plotting Plane \n";
+		vline.clear();
+		cline.clear();
+
+		plotLine(o1, o2);
+		plotLine(o2, o2_far);
+		plotLine(o2_far, o1_far);
+		plotLine(o1_far, o1);
+
+		update();
+	}
+}
+
+void ModelDisplayGLWidget::sectionBetween(double o1[3], double o1_far[3], double o2[3], double o2_far[3], int side){
 
 	Vector3d First((o1_far[0] - o1[0]), (o1_far[1] - o1[1]), (o1_far[2] - o1[2]));
 	Vector3d Second((o2[0] - o1[0]), (o2[1] - o1[1]), (o2[2] - o1[2]));
 	Vector3d normal = First.cross(Second);
 	normal.normalize();
 	prepare_buffers(normal, o1, side);
-
-	drawPlane(o1, o1_far, o2, o2_far);
 }
 
-void ModelDisplayGLWidget::sliceBetween(double o1[3], double o2[3], int thickness){
-
-	double o1_far[3] = { o1[0], o1[1], -o1[2] };
-	double o2_far[3] = { o2[0], o2[1], -o2[2] };
+void ModelDisplayGLWidget::sliceBetween(double o1[3], double o1_far[3], double o2[3], double o2_far[3], int thickness){
 
 	Vector3d First((o1_far[0] - o1[0]), (o1_far[1] - o1[1]), (o1_far[2] - o1[2]));
 	Vector3d Second((o2[0] - o1[0]), (o2[1] - o1[1]), (o2[2] - o1[2]));
 	Vector3d normal = First.cross(Second);
 	normal.normalize();
 	prepare_buffers(normal, 3.0, o1);
-
-	drawPlane(o1, o1_far, o2, o2_far);
 }
 
 
@@ -4868,26 +4885,109 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 		glm::vec3 near_screen = glm::vec3(winX, winY, 0);
 		//Unproject
 		NearPlaneCoords = glm::unProject(near_screen, modelviewMatrix, projectionMatrix, viewport);
-		std::cout << "NearPlaneCoords x: " << NearPlaneCoords.x << "NearPlaneCoords y: " << NearPlaneCoords.y << "NearPlaneCoords z:" << NearPlaneCoords.z << "\r\n";
+		std::cout << "NearPlaneCoords x: " << NearPlaneCoords.x << " NearPlaneCoords y: " << NearPlaneCoords.y << " NearPlaneCoords z:" << NearPlaneCoords.z << "\r\n";
 
 
 		//For far plane
 		glm::vec3 far_screen = glm::vec3(winX, winY, 1);
 		//Unproject
 		FarPlaneCoords = glm::unProject(far_screen, modelviewMatrix, projectionMatrix, viewport);
-		std::cout << "FarPlaneCoords x : " << FarPlaneCoords.x << "FarPlaneCoords y : " << FarPlaneCoords.y << "FarPlaneCoords z: " << FarPlaneCoords.z << "\r\n";
+		std::cout << "FarPlaneCoords x : " << FarPlaneCoords.x << " FarPlaneCoords y : " << FarPlaneCoords.y << " FarPlaneCoords z: " << FarPlaneCoords.z << "\r\n";
 
-		if (f0[0] == NULL){
-			f0[0] = NearPlaneCoords.x;		f0[1] = NearPlaneCoords.y;		f0[2] = NearPlaneCoords.z;
-			f0_old[0] = NearPlaneCoords.x;		f0_old[1] = NearPlaneCoords.y;		f0_old[2] = NearPlaneCoords.z;
+		if (draw_plane_pt1[0] == NULL){
+			draw_plane_pt1[0] = NearPlaneCoords.x;			draw_plane_pt1[1] = NearPlaneCoords.y;			draw_plane_pt1[2] = NearPlaneCoords.z;
+			draw_plane_pt2[0] = NearPlaneCoords.x;			draw_plane_pt2[1] = NearPlaneCoords.y;			draw_plane_pt2[2] = NearPlaneCoords.z;
+
+			draw_plane_pt1_far[0] = FarPlaneCoords.x;		draw_plane_pt1_far[1] = FarPlaneCoords.y;		draw_plane_pt1_far[2] = FarPlaneCoords.z;
+			draw_plane_pt2_far[0] = FarPlaneCoords.x;		draw_plane_pt2_far[1] = FarPlaneCoords.y;		draw_plane_pt2_far[2] = FarPlaneCoords.z;
 		}
 		else{
-			f0_old[0] = f0[0];					f0_old[1] = f0[1];					f0_old[2] = f0[2];
-			f0[0] = NearPlaneCoords.x;		f0[1] = NearPlaneCoords.y;		f0[2] = NearPlaneCoords.z;
+			draw_plane_pt1[0] = draw_plane_pt2[0];			draw_plane_pt1[1] = draw_plane_pt2[1];			draw_plane_pt1[2] = draw_plane_pt2[2];
+			draw_plane_pt2[0] = NearPlaneCoords.x;			draw_plane_pt2[1] = NearPlaneCoords.y;			draw_plane_pt2[2] = NearPlaneCoords.z;
+
+			draw_plane_pt1_far[0] = draw_plane_pt2_far[0];	draw_plane_pt2_far[1] = draw_plane_pt2_far[1];	draw_plane_pt1_far[2] = draw_plane_pt2_far[2];
+			draw_plane_pt2_far[0] = FarPlaneCoords.x;		draw_plane_pt2_far[1] = FarPlaneCoords.y;		draw_plane_pt2_far[2] = FarPlaneCoords.z;
+
+			if (ACTIVE_TOOL == 2){
+				plotLine(draw_plane_pt1, draw_plane_pt2);
+			}
+			else if (ACTIVE_TOOL == 3){
+				plotPlane(draw_plane_pt1, draw_plane_pt1_far, draw_plane_pt2, draw_plane_pt2_far);
+			}
+		}
+
+		if (plane_pt1 != NULL && plane_pt2 != NULL && plane_pt3 != NULL && ACTIVE_TOOL == 2){
+			double near_point[3] = { NearPlaneCoords.x, NearPlaneCoords.y, NearPlaneCoords.z };
+			double far_point[3] = { FarPlaneCoords.x, FarPlaneCoords.y, FarPlaneCoords.z };
+			std::vector<double> pt = ray_intersection(near_point, far_point, plane_pt1, plane_pt2, plane_pt3);
+
+			double point[3] = { pt.at(0), pt.at(1), pt.at(2) };
+
+			plotPoint(point);
 		}
 
 	}
 
+}
+
+//Compute ray intersection here.
+std::vector<double> ModelDisplayGLWidget::ray_intersection(double La[3], double Lb[3], double p1[3], double p2[3], double p3[3])
+{
+	// consider parametric form of general point on line through 2 points La and Lb:		( La + (Lb - La)t )
+	// consider parametric form of general point on plane through 3 points p1, p2, p3:		( p1 + (p2-p1)u + (p3-p1)v )
+
+	// to determine point of intersection, solve following (vector form) simultaneous equation for t:-
+	//			La + (Lb - La)t = p1 + (p2-p1)u + (p3-p1)v
+	//		=>	La - p1 = (La-Lb)t + (p2-p1)u + (p3-p1)v
+
+	double xa = La[0];	double ya = La[1];	double za = La[2];
+	double xb = Lb[0];	double yb = Lb[1];	double zb = Lb[2];
+
+	// 3 points on plane
+	double x0 = p1[0];	double y0 = p1[1];	double z0 = p1[2];
+	double x1 = p2[0];	double y1 = p2[1];	double z1 = p2[2];
+	double x2 = p3[0];	double y2 = p3[1];	double z2 = p3[2];
+
+	// coefficient matrix
+	double mat[9] = { (xa - xb), (x1 - x0), (x2 - x0),
+		(ya - yb), (y1 - y0), (y2 - y0),
+		(za - zb), (z1 - z0), (z2 - z0) };	// row-major
+
+
+	glm::dmat3 dmat3_mat = glm::make_mat3(mat);
+	dmat3_mat = glm::transpose(dmat3_mat);
+
+	// solve simultaneous equations
+	glm::dmat3 dmat3_mat_inv = glm::inverse(dmat3_mat);
+
+	glm::dvec3 dvec3_vec = glm::dvec3((xa - x0), (ya - y0), (za - z0));
+
+	glm::dvec3 dvec3_sol = dmat3_mat_inv * dvec3_vec;
+
+	double t = dvec3_sol.x;
+	double u = dvec3_sol.y;
+	double v = dvec3_sol.z;
+
+	std::vector<double> point_t;
+
+	point_t.push_back(xa + (xb - xa) * t);
+	point_t.push_back(ya + (yb - ya) * t);
+	point_t.push_back(za + (zb - za) * t);
+
+	std::cout << " Point : " << point_t.at(0) << " :: " << point_t.at(1) << " :: " << point_t.at(2) << "\n";
+	return point_t;
+}
+
+void ModelDisplayGLWidget::setTool(int tool_id){
+	ACTIVE_TOOL = tool_id;
+	switch (tool_id){
+		case 0:
+			Context::log() << INFO << "NONE tool activated" << endl;
+			break;
+		case 1:
+			Context::log() << INFO << "DISPLAY PLANE tool activated" << endl;
+			break;
+	}
 }
 
 }
