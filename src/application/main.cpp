@@ -30,7 +30,7 @@
 #include <module/kriging/Kriging.h>
 #include <module/scalingParameter/ScalingParameter.h>
 #include <module/sofaDisplay/SofaDisplay.h>
-#include <module/EnvManager/EnvManager.h>
+#include "EnvManager.h"
 #include "pathHelper.h"
 
 #include <anatomyDB/query.h>
@@ -95,8 +95,8 @@ int main(int argc, char *argv[])
         // plugin initialization
 #ifdef WIN32
         QString pluginPath("SofaQtQuickGUI");
-        pluginPath.append(SOFA_VERSION_NUM);
-        pluginPath.append(SOFA_BUILD_SUFFIX);
+        //pluginPath.append(SOFA_VERSION_NUM);
+        //pluginPath.append(SOFA_BUILD_SUFFIX);
 #else
         QString pluginPath("SofaQtQuickGUI");
         pluginPath.append(SOFA_BUILD_SUFFIX);

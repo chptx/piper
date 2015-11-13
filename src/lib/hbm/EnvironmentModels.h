@@ -140,7 +140,13 @@ public:
 	*
 	*/
 	void readandImport(const std::string& file, std::string const& targetlenghtunit="mm");
-
+    /*!
+    *  \brief scale all envirronments models according to a target unit
+    *
+    *  read and import environment models from xml file
+    *
+    */
+    void scaleEnvModels( std::string const& targetlenghtunit = "mm");
 private:
 	MapEnvironmentModel m_models;
 

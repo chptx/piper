@@ -12,7 +12,7 @@ protected:
 
     virtual void SetUp()
     {
-        targetList.read("data/target_01.xml");
+        targetList.read("data/target_01.ptt");
     }
 
     void checkAnthropometricLengthTarget()
