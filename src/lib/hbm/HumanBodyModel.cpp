@@ -51,6 +51,8 @@ void HumanBodyModel::write(std::string const& file)
 void HumanBodyModel::exportModel(std::string const& directory, std::vector<std::string> const& msg) {
 	m_fem.restoreFrame();
 	m_fem.update( m_metadata, directory, msg);
+    m_fem.normalizedFrame(m_metadata.lengthUnit());
+
 }
 
 }
