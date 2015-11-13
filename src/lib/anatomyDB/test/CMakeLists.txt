@@ -35,7 +35,6 @@ IF(WIN32)
 		set (NEWPATH $ENV{PATH})
 	    STRING(REPLACE ";" "\\;" NEWPATH "${NEWPATH}")
         set (NEWPATH "${piper-app_BINARY_DIR}/${CONFIGURATION}/\;${tinyxml2_BINARY_DIR}/${CONFIGURATION}/\;${anatomyDB_BINARY_DIR}/${CONFIGURATION}/\;${piper-common_BINARY_DIR}/${CONFIGURATION}/\;${Boost_LIBRARY_DIRS}\;${NEWPATH}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
-        message(${NEWPATH})
 		set_tests_properties(test_anatomyDB_${CONFIGURATION} PROPERTIES ENVIRONMENT  "PATH=${NEWPATH}")
       endforeach()
 ENDIF(WIN32)
