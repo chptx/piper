@@ -21,22 +21,28 @@ namespace piper {
     namespace meshoptimizer {
         using namespace hbm;
 
-        meshQuality::meshQuality() {
+        meshQuality::meshQuality() : m_mesh(new vtkUnstructuredGridPIPER()){
 
             m_metrics.insert(std::pair<QualityMetrics, int>(QualityMetrics::SCALED_JACOBIAN, 2));
             m_metrics.insert(std::pair<QualityMetrics, int>(QualityMetrics::SIZE_SHAPE, 3));
         };
 
+        meshQuality::~meshQuality() {
+            //delete m_mesh;
+        }
+        
         void meshQuality::reset() {
+            delete m_mesh;
+            m_mesh = new vtkUnstructuredGridPIPER();
             m_meshquality2D.resize(0, 0);
             m_meshquality3D.resize(0, 0);
         }
 
         void meshQuality::setMesh(piper::hbm::FEModel& fem) {
-            m_mesh.setMesh(fem);
+            m_mesh->setMesh(fem);
             //cell iterator
-            vtkCellIterator *iter = m_mesh.getVTKMesh()->vtkDataSet::NewCellIterator();
-            iter = m_mesh.getVTKMesh()->vtkUnstructuredGrid::NewCellIterator();
+            vtkCellIterator *iter = m_mesh->getVTKMesh()->vtkDataSet::NewCellIterator();
+            iter = m_mesh->getVTKMesh()->vtkUnstructuredGrid::NewCellIterator();
             iter->InitTraversal();
             vtkIdType cellId = 0;
             vtkSmartPointer<vtkIdList> cellId_2D = vtkSmartPointer<vtkIdList>::New();
@@ -46,11 +52,11 @@ namespace piper {
                 if (iter->GetCellType() != VTK_LINE) {// no quality metrocs for 1 elements
                     if ((iter->GetCellType() == VTK_TRIANGLE) || (iter->GetCellType() == VTK_QUAD)) {
                         cellId_2D->InsertNextId(cellId);
-                        vid2D.push_back(m_mesh.getVTKMesh()->GetCellData()->GetArray("eid")->GetComponent(cellId, 0));
+                        vid2D.push_back(m_mesh->getVTKMesh()->GetCellData()->GetArray("eid")->GetComponent(cellId, 0));
                     }
                     else if ((iter->GetCellType() == VTK_HEXAHEDRON) || (iter->GetCellType() == VTK_TETRA)) {
                         cellId_3D->InsertNextId(cellId);
-                        vid3D.push_back(m_mesh.getVTKMesh()->GetCellData()->GetArray("eid")->GetComponent(cellId, 0));
+                        vid3D.push_back(m_mesh->getVTKMesh()->GetCellData()->GetArray("eid")->GetComponent(cellId, 0));
                     }
                 }
                 iter->GoToNextCell();
@@ -77,7 +83,7 @@ namespace piper {
 
         void meshQuality::computeQuality() {
             vtkSmartPointer<vtkMeshQuality> qualityFilter = vtkSmartPointer<vtkMeshQuality>::New();
-            qualityFilter->SetInputData(m_mesh.getVTKMesh());
+            qualityFilter->SetInputData(m_mesh->getVTKMesh());
             // ScaledJacobian
             qualityFilter->SetTriangleQualityMeasureToScaledJacobian();
             qualityFilter->SetQuadQualityMeasureToScaledJacobian();

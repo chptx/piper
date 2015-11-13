@@ -28,7 +28,7 @@ namespace piper {
         class MESHOPTIMIZER_EXPORT meshQuality {
         public:
             meshQuality();
-            ~meshQuality() {};
+            ~meshQuality();
 
             void reset();
             void setMesh(hbm::FEModel& fem);
@@ -42,7 +42,7 @@ namespace piper {
             std::map<QualityMetrics,int> m_metrics;
             MatrixXd m_meshquality2D;
             MatrixXd m_meshquality3D;
-            piper::hbm::vtkUnstructuredGridPIPER m_mesh;
+            piper::hbm::vtkUnstructuredGridPIPER* m_mesh;
         };
 
 

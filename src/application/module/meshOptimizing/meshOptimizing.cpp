@@ -23,13 +23,11 @@ namespace piper {
 using namespace hbm;
 using namespace piper::meshoptimizer;
 
-TableQualityModel::TableQualityModel(std::map<std::string, double>& listnames, QObject *parent) : QAbstractListModel(parent) {
-	//construct( listnames);
-}
+
 
 int TableQualityModel::columnCount(const QModelIndex &parent) const {
     Q_UNUSED(parent);
-    return 3;
+    return 4;
 }
 
 int TableQualityModel::rowCount(const QModelIndex &parent) const {
@@ -42,6 +40,7 @@ QVariant TableQualityModel::data(const QModelIndex &index, int role) const {
     case PartId: return items[index.row()]->m_partid;
     case PartName: return items[index.row()]->m_partname;
     case NumBefore: return items[index.row()]->m_critbefore;
+    case NumAfter: return items[index.row()]->m_critafter;
     }
 }
 
@@ -50,6 +49,7 @@ QHash<int, QByteArray> TableQualityModel::roleNames() const {
     roles[PartId] = "Part Id";
     roles[PartName] = "Part Name";
     roles[NumBefore] = "Number of elements before Optimization";
+    roles[NumAfter] = "Number of elements after Optimization";
 
     return roles;
 }
@@ -59,6 +59,11 @@ bool TableQualityModel::setData(const QModelIndex &index, const QVariant &value,
     case PartId: items[index.row()]->m_partid = value.toInt(); break;
     case PartName: items[index.row()]->m_partname = value.toString(); break;
     case NumBefore: items[index.row()]->m_critbefore = value.toInt(); break;
+    case NumAfter: {
+        //if (value.toInt() >= 0)
+        items[index.row()]->m_critafter = value.toInt();
+        break;
+        }
     }
     emit dataChanged(index, index);
     return true;
@@ -97,7 +102,7 @@ void TableQualityModel::clear() {
 }
 
 
-MeshOptimizing::MeshOptimizing(): m_tablemodel( new TableQualityModel( ))
+MeshOptimizing::MeshOptimizing() : m_tablemodel(new TableQualityModel()), m_threshold(0.2)
 {
     connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::init);
     init();
@@ -112,7 +117,6 @@ void MeshOptimizing::init()
 {
 	m_info.clear();
 	m_tablemodel->clear();
-	m_scalefactor.clear();
     m_vid.clear();
     m_vnum.clear();
     m_vpartid.clear();
@@ -120,10 +124,10 @@ void MeshOptimizing::init()
 
 	QTextStream out(&m_info, QIODevice::WriteOnly);
 
-    meshoptimizer::meshOptimizerInterface myoptimizer;
+    myoptimizer.reset();
     myoptimizer.initialize(Context::instance().model());
     myoptimizer.computeMeshQuality();
-    myoptimizer.identifyLowQualityGroup(0.2, m_vid, m_vnum);
+    myoptimizer.identifyLowQualityGroup(m_threshold, m_vid, m_vnum);
 
     hbm::FEModel const& fem = Context::instance().model().fem();
     hbm::Id curid;
@@ -150,27 +154,41 @@ TableQualityModel* MeshOptimizing::getModel(  )  {
 }
 
 void MeshOptimizing::doMeshOptim(){
+    Context::log() << START << QStringLiteral("Apply mesh optimization...") << lendl;
+   
      QTextStream out(&m_info, QIODevice::WriteOnly);
-	//Context::log() << START << QStringLiteral("Apply Scaling values to parameters...") << lendl;
+     hbm::Id curid;
+     std::string curname;
+     std::string curkeyword;
+     hbm::FEModel const& fem = Context::instance().model().fem();
+     for (size_t n = 0; n < m_vid.size(); n++) {
+         fem.getInfoId<hbm::GroupElements3D>(m_vid[n], curkeyword, curid, curname);
+         out << INFO << " Apply mesh optimization to " << QString::fromStdString(fem.get<hbm::GroupElements3D>(m_vid[n])->getName()) <<
+             " -" << curid << lendl;
+         emit infoChanged();
+         myoptimizer.optimizeMeshQuality(m_vid[n]);
+     }
+     myoptimizer.computeMeshQuality();
+     myoptimizer.identifyLowQualityGroup(m_threshold, m_vidafter, m_vnumafter);
 
-	//out << START << " Apply Scaling values to parameters..." << lendl;
 
-	//for (auto it = m_tablemodel->items.begin() ; it != m_tablemodel->items.end() ; ++it ) {
-	//	m_scalefactor[(*it)->m_name.toStdString()] = (*it)->m_scalefactor;
-	//	//std::cout << (*it)->m_name.toStdString() << " - " << (*it)->m_scalefactor << std::endl;
-	//}
+     hbm::VId::const_iterator itv;
+     for (size_t n = 0; n < m_vid.size(); ++n) {
+         itv = std::find(m_vidafter.begin(), m_vidafter.end(), m_vid[n]);
+         if (itv != m_vidafter.end()) {
+             size_t nn = itv - m_vidafter.begin();
+             m_tablemodel->setData(n, 3, m_vnumafter[nn]);
+         }
+         else
+             m_tablemodel->setData(n, 3, 0);
+     }
 
-	//Metadata::HbmParameterCont& hbmparam = Context::instance().model().metadata().hbmParameters();
-	//for (Metadata::HbmParameterCont::iterator it = hbmparam.begin(); it != hbmparam.end(); ++it) {
-	//	it->second.setScaleFactor(m_scalefactor[it->first]);
-	//}
 
+	//out << DONE << " Apply Scaling values to parameters..." <<  lendl;
 
-	out << DONE << " Apply Scaling values to parameters..." <<  lendl;
+    //emit infoChanged();
 
-    emit infoChanged();
-
-	Context::log() << DONE << QStringLiteral("Apply Scaling values to parameters...") << lendl;
+	Context::log() << DONE << QStringLiteral("Apply mesh optimization...") << lendl;
     return;
 }
 

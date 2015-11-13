@@ -21,16 +21,18 @@ namespace piper {
             meshOptimizerInterface();
             ~meshOptimizerInterface();
 
+            void reset();
             void initialize(piper::hbm::HumanBodyModel& hbm);
             void computeMeshQuality();
             void identifyLowQualityGroup(double const& threshold, std::vector<hbm::Id>& Vid, std::vector<int>& numbelem);
             void optimizeMeshQuality();
+            void optimizeMeshQuality(hbm::Id const id);
 
             bool isOptimized() {return m_isOptimized; };
 
         private:
             piper::hbm::HumanBodyModel* m_hbm;
-            meshQuality m_quality;
+            meshQuality* m_quality;
             bool m_isOptimized;
             hbm::VId m_groupToOptimize;
         };

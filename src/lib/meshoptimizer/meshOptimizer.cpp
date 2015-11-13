@@ -105,7 +105,7 @@ namespace piper {
             //    count++;
             //}
             for (hbm::Elements3D::const_iterator it = elem3D.begin(); it != elem3D.end(); ++it) {
-                hbm::ElemDef elem = elem3D.curDef(it)->get();
+                hbm::ElemDef& elem = elem3D.curDef(it)->get();
                 std::vector<size_t> elemconv(elem.begin(), elem.end());
                 elements.push_back(elemconv);
                 if (elem.size() == 4)
@@ -138,10 +138,7 @@ namespace piper {
                 flag_fixed_vertices.push_back(false);
                 vertices_bytes.push_back('\0');
             }
-
-
             femodel.setMeshDef_NID();
-
         }
 
 

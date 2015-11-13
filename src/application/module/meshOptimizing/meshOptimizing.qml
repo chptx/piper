@@ -59,6 +59,7 @@ Item {
 				title: "Number of elements after Optimization"
 				movable: false
 				resizable: true
+				visible: true
 			} // TableViewColumn
 		} // TableView
 	
@@ -74,10 +75,10 @@ Item {
 			Layout.fillWidth: true
 		    Button {
 			   id: applyMeshOptim
-		       anchors.top: loadbutton.bottom
-		       anchors.topMargin: margin
-		       anchors.left: loadbutton.left
-		       anchors.rightMargin: margin
+		       anchors.top: parent.top
+		       anchors.topMargin: 30
+		       anchors.right: parent.right
+		       anchors.rightMargin: 30
 		       action: applyMeshOptimAction
 		    } // Button
 		} // TextArea

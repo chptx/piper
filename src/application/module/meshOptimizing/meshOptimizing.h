@@ -18,7 +18,7 @@ struct TableQualityItem {
     TableQualityItem(hbm::Id artid, QString partname, int critbefore, int critafter) :
         m_partid(artid), m_partname(partname), m_critbefore(critbefore), m_critafter(critafter){}
     TableQualityItem(hbm::Id artid, QString partname, int critbefore) :
-        m_partid(artid), m_partname(partname), m_critbefore(critbefore){}
+        m_partid(artid), m_partname(partname), m_critbefore(critbefore), m_critafter(-1){}
     qint32 m_partid;
     QString m_partname;
     qint32 m_critbefore;
@@ -30,7 +30,6 @@ class TableQualityModel : public QAbstractListModel
     Q_OBJECT
 public:
 	TableQualityModel( QObject *parent = 0): QAbstractListModel (parent) {}
-	TableQualityModel(std::map<std::string, double>& listnames, QObject *parent = 0);
 	//implement abstract method of QAbstractTableModel
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
     int rowCount(const QModelIndex &parent) const;
@@ -39,7 +38,8 @@ public:
 	enum Roles {
         PartId = Qt::UserRole + 1,
         PartName,
-        NumBefore
+        NumBefore,
+        NumAfter
 	};
 	bool setData(const QModelIndex &index, const QVariant &value, int role);
 	bool setData(int row, int column, const QVariant value)
@@ -82,16 +82,16 @@ signals:
 
 private:
     QString m_info;
-	std::map<std::string, double> m_scalefactor;
 	//std::set<std::string> m_listparamnames;
 	TableQualityModel* m_tablemodel;
-
+    meshoptimizer::meshOptimizerInterface myoptimizer;
 	//void applyscaling( piper::hbm::HumanBodyModel& hbm, std::string& name, piper::hbm::SId& sid, double scalefactor);
-    hbm::VId m_vid; //id of group elem3E with poor quality
-    std::vector<int> m_vnum; //number of element in each group with poor quality
+    hbm::VId m_vid, m_vidafter; //id of group elem3E with poor quality
+    std::vector<int> m_vnum, m_vnumafter; //number of element in each group with poor quality
     std::vector<hbm::Id> m_vpartid;
     std::vector<std::string> m_vpartname;
     std::vector<std::string> m_vpartkeywords;
+    double m_threshold;
 
 };
 
