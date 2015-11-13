@@ -115,6 +115,7 @@ QString MeshOptimizing::info() const
 
 void MeshOptimizing::init()
 {
+
 	m_info.clear();
 	m_tablemodel->clear();
     m_vid.clear();
@@ -125,8 +126,15 @@ void MeshOptimizing::init()
 	QTextStream out(&m_info, QIODevice::WriteOnly);
 
     myoptimizer.reset();
+    out << START << " Init mesh optimization to " << lendl;
+    emit infoChanged();
     myoptimizer.initialize(Context::instance().model());
+    out << DONE << " Init mesh optimization to " << lendl;
+    out << START << " Compute mesh quality " << lendl;
+    emit infoChanged();
     myoptimizer.computeMeshQuality();
+    out << DONE << " Compute mesh quality " << lendl;
+    emit infoChanged();
     myoptimizer.identifyLowQualityGroup(m_threshold, m_vid, m_vnum);
 
     hbm::FEModel const& fem = Context::instance().model().fem();
