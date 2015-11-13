@@ -11,15 +11,15 @@
 	<meshComponent>
 		<componentNode>*NODE</componentNode>
 		<componentElement1D>*ELEMENT_BEAM *ELEMENT_DISCRETE</componentElement1D>
-		<componentElement2D>*ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS</componentElement2D>
+		<componentElement2D>*ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA</componentElement2D>
 		<componentElement3D>*ELEMENT_SOLID</componentElement3D>
-		<componentGNode>*SET_NODE_LIST_TITLE</componentGNode>
-		<componentGElement1D>*SET_BEAM_TITLE</componentGElement1D>
-		<componentGElement2D>*SET_SHELL_LIST_TITLE</componentGElement2D>
-		<componentGElement3D>*SET_SOLID_TITLE</componentGElement3D>
-		<componentGGroup>*SET_PART_LIST_TITLE</componentGGroup>
+		<componentGNode>*SET_NODE_LIST_TITLE *PART</componentGNode>
+		<componentGElement1D>*SET_BEAM_TITLE *PART</componentGElement1D>
+		<componentGElement2D>*SET_SHELL_LIST_TITLE *PART</componentGElement2D>
+		<componentGElement3D>*SET_SOLID_TITLE *PART</componentGElement3D>
+		<componentGGroup>*SET_PART_LIST_TITLE *PART</componentGGroup>
 		<componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
-		<componentModelParameter>*MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS</componentModelParameter>
+		<componentModelParameter>*MAT_ELASTIC_TITLE *MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA</componentModelParameter>
 		<elementOrdering>
 			<penta>1 2 5 4 3 6</penta>
 		</elementOrdering>	
@@ -27,6 +27,27 @@
 
 
 	
+	<rule keyword="*PART"> 
+		<nextLine/>
+		<parseRule>	
+			<curLine/>		
+			<parse format="C" length="0" offset="0" repeat="1" separator="none"><variableAssign name="partname"/></parse>
+		</parseRule>
+		<nextLine/>
+		<parseRule>	
+			<curLine/>		
+			<parse format="UIpos" length="0" offset="1" repeat="1" separator="none"><variableAssign name="PartId"/></parse> 
+		</parseRule>
+		<nextLine/>
+		<objectGroup type="Id">
+			<setId>
+				<sourceId>*ELEMENT_BEAM *ELEMENT_DISCRETE *ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS *ELEMENT_SOLID</sourceId>
+				<variable name="PartId"/>			
+			</setId>
+			<setName><variable name="partname"/></setName>
+		</objectGroup>
+	</rule>
+
 	<rule keyword="*INCLUDE"> 
 		<nextLine/>
 		<parseRule>	
@@ -119,6 +140,47 @@
 	</rule>
 
 	<rule keyword="*ELEMENT_SHELL_THICKNESS"> 
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*">
+					<curLine/>
+				</notfind>
+			</condition>
+			<body>
+				<parseRule>	
+					<curLine/>		
+					<parse format="UIpos" length="0" offset="0" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
+					<parse format="UIpos" length="0" offset="1" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+					<parse format="UIpos" length="0" offset="2" repeat="4" separator="none" offsetrepeat="1"><variableAssign name="ElemDef"/></parse>
+				</parseRule>
+				<nextLine/>
+				<parseRule>	
+					<curLine/>		
+					<parse format="F" length="0" offset="0" repeat="4" separator="none" offsetrepeat="1"><variableAssign name="Thick"/></parse> 
+				</parseRule>
+				<nextLine/>
+			</body>
+		</doWhile>		
+		<objectElement2D>
+			<setId><variable name="ElemId"/></setId>
+			<setElemDef><variable name="ElemDef"/></setElemDef>
+		</objectElement2D>
+		<objectGroup type="Element2D"> 
+			<setId><variable name="GroupId"/></setId>
+			<setPart>true</setPart>
+			<addInGroup><variable name="ElemId"/></addInGroup>		
+		</objectGroup> 
+		<objectParameter>
+			<setId><variable name="ElemId"/></setId>
+			<setValue>
+				<type>Thickness</type>
+				<value><variable name="Thick"/></value>
+			</setValue>
+		</objectParameter>	
+	</rule>
+
+	<rule keyword="*ELEMENT_SHELL_BETA"> 
 		<nextLine/>
 		<doWhile>
 			<condition>
