@@ -47,6 +47,11 @@ TEST(AnatomyDB_test, getPartOfList) {
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Pelvic_skeleton")!=partOfList.end() );
 }
 
+TEST(AnatomyDB_test, getSubPartOfList) {
+    std::vector<std::string> subPartOfList = anatomydb::getSubPartOfList("Pelvic_skeleton");
+    EXPECT_TRUE( std::find(subPartOfList.begin(), subPartOfList.end(), "Right_hip_bone")!=subPartOfList.end() );
+}
+
 TEST(AnatomyDB_test, getSynonymList) {
     std::vector<std::string> synonymList = anatomydb::getSynonymList("Fourth_cervical_vertebra");
     EXPECT_TRUE( std::find(synonymList.begin(), synonymList.end(), "C4")!=synonymList.end() );

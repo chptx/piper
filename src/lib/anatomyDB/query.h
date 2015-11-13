@@ -43,6 +43,8 @@ ANATOMYDB_EXPORT std::vector<std::string> getParentClassList(std::string const& 
 
 ANATOMYDB_EXPORT std::vector<std::string> getPartOfList(std::string const& name);
 
+ANATOMYDB_EXPORT std::vector<std::string> getSubPartOfList(std::string const& name);
+
 ANATOMYDB_EXPORT std::vector<std::string> getSynonymList(std::string const& name);
 
 ANATOMYDB_EXPORT std::vector<std::string> getEntityBibliographyList(std::string const& name);

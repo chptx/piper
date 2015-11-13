@@ -94,6 +94,20 @@ std::vector<std::string> getPartOfList(std::string const& name)
     return partOfList;
 }
 
+std::vector<std::string> getSubPartOfList(std::string const& name)
+{
+    std::vector<std::string> subPartOfList;
+
+    QSqlQuery query;
+    query.prepare("SELECT partOf.entity FROM partOf WHERE partOf.partOf=:name");
+    query.bindValue(":name", QString::fromStdString(name));
+    query.exec();
+    while (query.next())
+        subPartOfList.push_back(query.value(0).toString().toStdString());
+
+    return subPartOfList;
+}
+
 std::vector<std::string> getSynonymList(std::string const& name)
 {
     std::vector<std::string> synonymList;
