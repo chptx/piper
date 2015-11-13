@@ -443,6 +443,11 @@ namespace piper {
 						p->curobjidpiper= id;
 					}
 					else if (p->methodcontext.method_name == "setCoord") {
+                        Id id;
+                        p->femodel->getCorrespondingId<hbm::Node>(id, "*NODE", 1609114);
+                        if (std::find(p->curobjidpiper.begin(), p->curobjidpiper.end(), id) != p->curobjidpiper.end())
+                            std::cout << p->femodel->get<Node>(id)->get() << std::endl;
+
 						VId::const_iterator itvid=p->curobjidpiper.begin();
 						vector<string>::iterator itstr=p->updatecontext.updatelinekw.begin();
 						vector<bool>::const_iterator itbool;
@@ -491,7 +496,7 @@ namespace piper {
 				}
 				unsigned int n=0;
 				while (n<pp.m_repeat) {
-					ss << setprecision( pp.m_length-2) << setw( pp.m_length) << coord[n];
+                    ss << setw(pp.m_length) << coord[n];
 					str.erase(0, pp.m_length);
 					//ss << str.substr(0, pp.m_length);
 					if (pp.m_offrepeat > 0) {
