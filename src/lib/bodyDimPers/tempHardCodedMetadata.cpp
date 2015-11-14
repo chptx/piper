@@ -241,15 +241,22 @@ namespace BodyDimPers {
                 for(unsigned int i=128; i<131 ; ++i ) { (*LEFT_WRIST).second.push_back(i);}
                 (*TRUNK).second.push_back(131); //TRUNK ORIGIN
                 for(unsigned int i=131; i<133 ; ++i ) { (*SPINE_CENTROIDS).second.push_back(i);}
-                for(unsigned int i=133; i<137 ; ++i ) { (*RIGHT_ANKLE).second.push_back(i);}
+                for(unsigned int i=133; i<135 ; ++i ) { (*RIGHT_ANKLE).second.push_back(i);}
+				(*RIGHT_KNEE_HEIGHT).second.push_back(135); //right ankle origin
+				for(unsigned int i=136; i<137 ; ++i ) { (*RIGHT_ANKLE).second.push_back(i);}
                 for(unsigned int i=137; i<140 ; ++i ) { (*RIGHT_FOOT).second.push_back(i);}
                 for(unsigned int i=140; i<141 ; ++i ) { (*RIGHT_KNEE_HEIGHT).second.push_back(i);} //heel = foot origin
                 for(unsigned int i=141; i<142 ; ++i ) { (*RIGHT_CALF).second.push_back(i);}
-                for(unsigned int i=142; i<146 ; ++i ) { (*LEFT_ANKLE).second.push_back(i);}
+                for(unsigned int i=142; i<144 ; ++i ) { (*LEFT_ANKLE).second.push_back(i);}
+				(*LEFT_KNEE_HEIGHT).second.push_back(144); //left ankle origin
+				for(unsigned int i=145; i<146 ; ++i ) { (*LEFT_ANKLE).second.push_back(i);}
                 for(unsigned int i=146; i<149 ; ++i ) { (*LEFT_FOOT).second.push_back(i);}
                 for(unsigned int i=149; i<150 ; ++i ) { (*LEFT_KNEE_HEIGHT).second.push_back(i);} //heel = foot origin
-                for(unsigned int i=150; i<153 ; ++i ) { (*RIGHT_CALF).second.push_back(i);}
-                for(unsigned int i=153; i<157 ; ++i ) { (*LEFT_CALF).second.push_back(i);}
+				(*RIGHT_KNEE_HEIGHT).second.push_back(150); // right calf origin
+                for(unsigned int i=151; i<153 ; ++i ) { (*RIGHT_CALF).second.push_back(i);}
+                for(unsigned int i=153; i<154 ; ++i ) { (*LEFT_CALF).second.push_back(i);}
+				(*LEFT_KNEE_HEIGHT).second.push_back(154); //left calf origin
+				for(unsigned int i=155; i<157 ; ++i ) { (*LEFT_CALF).second.push_back(i);}
                 for(unsigned int i=157; i<159 ; ++i ) { (*LEFT_KNEE).second.push_back(i);}
                 for(unsigned int i=159; i<160 ; ++i ) { (*LEFT_UPPER_LEG).second.push_back(i);} //supra / mid patella qui doit etre modifiee par longueur de tigh
                 for(unsigned int i=160; i<161 ; ++i ) { (*LEFT_KNEE).second.push_back(i);} 

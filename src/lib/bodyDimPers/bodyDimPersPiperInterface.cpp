@@ -174,10 +174,10 @@ void BodyDimPersPiperInterface::createGraph(){
     BodyGraphNode& n_lefttighcircum = _bodyGraph.addNode(n_lefttigh,_metadata.LEFT_THIGH_CIRCUMFERENCE->first,"LEFT_LEG_ORIGIN",false); //attention, le centre du scale devrait plutot etre barycentre des points de circumference : => faut il utiliser une autre origine ou un autre graphnode pour positionner la transfo de tigh correctement ?
 
     BodyGraphNode& n_righknee = _bodyGraph.addNode(n_rightupperleg,_metadata.RIGHT_KNEE->first,"RIGHT_MIDPATELLA_LANDMARK",true);
-    BodyGraphNode& n_leftknee = _bodyGraph.addNode(n_rightupperleg,_metadata.LEFT_KNEE->first,"LEFT_MIDPATELLA_LANDMARK",true);
+    BodyGraphNode& n_leftknee = _bodyGraph.addNode(n_leftupperleg,_metadata.LEFT_KNEE->first,"LEFT_MIDPATELLA_LANDMARK",true);
 
     BodyGraphNode& n_rightkneeheight = _bodyGraph.addNode(n_rightupperleg,_metadata.RIGHT_KNEE_HEIGHT->first,"RIGHT_MIDPATELLA_LANDMARK",true);
-    BodyGraphNode& n_leftkneeheight = _bodyGraph.addNode(n_rightupperleg,_metadata.LEFT_KNEE_HEIGHT->first,"LEFT_MIDPATELLA_LANDMARK",true);
+    BodyGraphNode& n_leftkneeheight = _bodyGraph.addNode(n_leftupperleg,_metadata.LEFT_KNEE_HEIGHT->first,"LEFT_MIDPATELLA_LANDMARK",true);
                             
     BodyGraphNode& n_rightupperlegcircumference = _bodyGraph.addNode(n_righttigh,_metadata.RIGHT_UPPER_LEG_CIRCUMFERENCE->first,"RIGHT_UPPER_LEG_CIRCUMFERENCE_ORIGIN",false); //verifier que cette origine ne serait pas plutot le centre de gravite des point de la circonference plutot que ce point a l'exterieur ?
     BodyGraphNode& n_leftupperlegcircumference = _bodyGraph.addNode(n_lefttigh,_metadata.LEFT_UPPER_LEG_CIRCUMFERENCE->first,"LEFT_UPPER_LEG_CIRCUMFERENCE_ORIGIN",false); //verifier que cette origine ne serait pas plutot le centre de gravite des point de la circonference plutot que ce point a l'exterieur ?
@@ -471,7 +471,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             base<<v1,v2.normalized(),v3.normalized();
             _bodyGraph.getNode(_metadata.RIGHT_FOREARM_CIRCUMFERENCE->first)->setFrame(base);
             _bodyGraph.getNode(_metadata.RIGHT_FOREARM_CIRCUMFERENCE->first)->recomputeMatricesNPointsLocalCoord();
-            scale_factor = _lastTargetDimensionResult->at("FOREARM_CIRCUMFERENCE") / ( 2*M_PI*radius );
+            scale_factor = _lastTargetDimensionResult->at("FOREARM_CIRCUMFERENCE")  / ( 2*M_PI*radius );
             transform=MatrixXd::Identity(4,4);
             transform.diagonal().topRows(3)<<1,scale_factor,scale_factor; 
             _bodyGraph.getNode(_metadata.RIGHT_FOREARM_CIRCUMFERENCE->first)->setTransform(transform);
@@ -707,7 +707,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             //---------------<right arm-------------
             vec = (coords->at(landmark.at("RIGHT_ACROMIALE_LANDMARK")) - coords->at(landmark.at("RIGHT_RADIALE_LANDMARK")));
             MatrixXd frameMat(4,4);
-			scale_factor = _lastTargetDimensionResult->at("SHOULDER_TO_ELBOW_LENGTH") / vec.topRows(3).norm();
+			scale_factor = (_lastTargetDimensionResult->at("SHOULDER_TO_ELBOW_LENGTH") -  _lastTargetDimensionResult->at("ELBOW_CIRCUMFERENCE") / ( 2*M_PI )) / vec.topRows(3).norm();
 
             Eigen::Transform<double,3,TransformTraits::Projective> t1(Eigen::AngleAxis<double>(atan(vec.y()/vec.x()),Vector3d(0,0,1)));
             Eigen::Transform<double,3,TransformTraits::Projective> t2(Eigen::AngleAxis<double>(atan(-(t1.matrix().inverse()*vec).z()/(t1.matrix().inverse()*vec).x()),Vector3d(0,1,0)));
@@ -728,7 +728,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             //---------------<LEFT arm-------------
             vec = (coords->at(landmark.at("LEFT_ACROMIALE_LANDMARK")) - coords->at(landmark.at("LEFT_RADIALE_LANDMARK")));
             
-			scale_factor = _lastTargetDimensionResult->at("SHOULDER_TO_ELBOW_LENGTH") / vec.topRows(3).norm();
+			scale_factor = (_lastTargetDimensionResult->at("SHOULDER_TO_ELBOW_LENGTH")-  _lastTargetDimensionResult->at("ELBOW_CIRCUMFERENCE") / ( 2*M_PI )) / vec.topRows(3).norm();
 
             t1=Eigen::AngleAxis<double>(atan(vec.y()/vec.x()),Vector3d(0,0,1));
             t2=Eigen::AngleAxis<double>(atan(-(t1.matrix().inverse()*vec).z()/(t1.matrix().inverse()*vec).x()),Vector3d(0,1,0));
@@ -751,7 +751,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             vec.row(3)<<1; vec2.row(3)<<1;
             
             length = vec.topRows(3).norm()+vec2.topRows(3).norm();
-            scale_factor = _lastTargetDimensionResult->at("FOREARM-HAND_LENGTH") / length;
+            scale_factor = (_lastTargetDimensionResult->at("FOREARM-HAND_LENGTH")-  _lastTargetDimensionResult->at("ELBOW_CIRCUMFERENCE") / ( 2*M_PI ))  / length;
 
             t1=Eigen::AngleAxis<double>(atan(vec.y()/vec.x()),Vector3d(0,0,1));
             t2=Eigen::AngleAxis<double>(atan(-(t1.matrix().inverse()*vec).z()/(t1.matrix().inverse()*vec).x()),Vector3d(0,1,0));
@@ -783,7 +783,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             vec.row(3)<<1; vec2.row(3)<<1;
             
             length = vec.topRows(3).norm()+vec2.topRows(3).norm();
-            scale_factor = _lastTargetDimensionResult->at("FOREARM-HAND_LENGTH") / length;
+            scale_factor =( _lastTargetDimensionResult->at("FOREARM-HAND_LENGTH")-  _lastTargetDimensionResult->at("ELBOW_CIRCUMFERENCE") / ( 2*M_PI ))  / length;
 
             t1=Eigen::AngleAxis<double>(atan(vec.y()/vec.x()),Vector3d(0,0,1));
             t2=Eigen::AngleAxis<double>(atan(-(t1.matrix().inverse()*vec).z()/(t1.matrix().inverse()*vec).x()),Vector3d(0,1,0));
