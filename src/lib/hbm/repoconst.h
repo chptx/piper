@@ -53,18 +53,31 @@ static vectors tibia_anatomical_axis_b=vectors(-423.08,-138.72,51.689);//changed
 static vectors calf_contours_twist_axis_a=vectors(-658.259,-120.988,-212.789);//changed
 static vectors calf_contours_twist_axis_b=vectors(-451.628,-136.33,22.6629);//changed */
 
+		/*
+		femur_flexion_axis_a   22893        -409.632        -166.804         58.5272
+		femur_flexion_axis_b   22894        -420.939        -86.7701         67.3747
+		*/
 
-static vectors femur_flexion_axis_a=vectors(409.63199,	-166.80400,	-58.527199);//changed   (node number: 7029659, lateral side) by Gangadhar
-static vectors femur_flexion_axis_b=vectors(420.93900,	-86.770103,	-67.374702);//changed   (node number: 7031488, medial side)
+static vectors femur_flexion_axis_a = vectors(409.63199, -166.80400, -58.527199);//changed   (node number: 7029659, lateral side) by Gangadhar
+static vectors femur_flexion_axis_b = vectors(420.93900, -86.770103, -67.374702);//changed   (node number: 7031488, medial side)
 
-static vectors femur_twist_axis_a=vectors(434.65955,	-109.00997,	-57.960609);//changed   (node number: 7917721)
-static vectors femur_twist_axis_b=vectors(-22.387600,	-78.236198,	-1.277960);//changed  (node number: 7020724)
 
-static vectors patella_flexion_axis_a=femur_flexion_axis_a;
-static vectors patella_flexion_axis_b=femur_flexion_axis_b;
 
-static vectors patella_twist_axis_a=vectors(423.68701,	-138.61800,	-105.62600);//changed
-static vectors patella_twist_axis_b=vectors(429.36801,	-142.23500,	-124.73100);//changed
+static vectors femur_twist_axis_a = vectors(434.65955, -109.00997, -57.960609);//changed   (node number: 7917721)
+static vectors femur_twist_axis_b = vectors(-22.387600, -78.236198, -1.277960);//changed  (node number: 7020724)
+
+static vectors patella_flexion_axis_a = femur_flexion_axis_a;
+static vectors patella_flexion_axis_b = femur_flexion_axis_b;
+
+static vectors patella_twist_axis_a = vectors(423.68701, -138.61800, -105.62600);//changed
+static vectors patella_twist_axis_b = vectors(429.36801, -142.23500, -124.73100);//changed
+
+
+/*
+correct patella twist axis
+patella_twist_axis_a        -423.687        -138.618         105.626
+patella_twist_axis_b        -429.368        -142.235         124.731
+*/
 
 static vectors patella_inward_movement_axis_a=patella_twist_axis_a;
 static vectors patella_inward_movement_axis_b=patella_twist_axis_b;
@@ -78,11 +91,15 @@ static vectors tibia_anatomical_axis_b=vectors(423.07999,	-138.72031,	-51.689079
 static vectors calf_contours_twist_axis_a=vectors(658.25879,	-120.98758,	212.78880);//changed
 static vectors calf_contours_twist_axis_b=vectors(451.62830,	-136.33018,	-22.662910);//changed
 
+static vectors contours_parallel_axis_a;
+static vectors contours_parallel_axis_b;
 
 //--------------------------For Full GHBMC Knee Flexion Right-------------------------------
 
-static vectors femur_flexion_axis_a_right=vectors(-409.632,166.804,58.5272);//changed   (node number: 7029659, lateral side) by Gangadhar
-static vectors femur_flexion_axis_b_right=vectors(-420.939,86.7701,67.3747);//changed   (node number: 7031488, medial side)
+
+
+static vectors femur_flexion_axis_a_right=vectors(-409.632,166.804,-58.5272);//changed   (node number: 7029659, lateral side) by Gangadhar
+static vectors femur_flexion_axis_b_right=vectors(-420.939,86.7701,-67.3747);//changed   (node number: 7031488, medial side)
 
 static vectors femur_twist_axis_a_right=vectors(-434.66,109.01,57.9606);//changed   (node number: 7917721)
 static vectors femur_twist_axis_b_right=vectors(22.3876,78.2362,1.27796);//changed  (node number: 7020724)
@@ -104,6 +121,66 @@ static vectors tibia_anatomical_axis_b_right=vectors(-423.08,138.72,51.689);//ch
 
 static vectors calf_contours_twist_axis_a_right=vectors(-658.259,120.988,-212.789);//changed
 static vectors calf_contours_twist_axis_b_right=vectors(-451.628,136.33,22.6629);//changed
+
+
+
+
+
+
+
+/********************** Knee Contour Reference Axis ***************************************/
+
+// Add one more contour at the begining to avoid the skip nodes during the delaunay process
+/*nouse*/
+//				vectors femur_contours_ref_axis, forearm_contours_ref_axis_unit;
+/*nouse*/
+//femur_contours_ref_axis = femur_anatomical_axis_a - femur_anatomical_axis_b;
+//forearm_contours_ref_axis_unit = femur_contours_ref_axis.unit();
+//point p;
+
+
+// Knee contour reference axes
+static vectors Knee_C1_axis_a = vectors(-393.898, -123.776, -58.449);
+static vectors Knee_C1_axis_b = vectors(-443.283, -131.509, -59.609);
+
+static vectors Knee_C2_axis_a = vectors(-405.114, -128.65, -55.5105);
+static vectors Knee_C2_axis_b = vectors(-355.79, -121.68, -59.8214);
+
+static vectors Knee_C3_axis_a = vectors(-417.886, -133.647, -50.3376);
+static vectors Knee_C3_axis_b = vectors(-369.532, -128.112, -61.7972);
+
+static vectors Knee_C4_axis_a = vectors(-429.382, -132.411, -41.3301);
+static vectors Knee_C4_axis_b = vectors(-382.791, -128.337, -59.0152);
+
+static vectors Knee_C5_axis_a = vectors(-437.471, -135.845, -26.2288);
+static vectors Knee_C5_axis_b = vectors(-481.096, -137.789, -1.875);
+
+/********************** Knee Contour Reference Axis ***************************************/
+
+
+
+
+// new femur anatomical axis , contour flexion axis , thigh contour twist axis
+static vectors new_femur_anatomical_axis_a;
+static vectors new_femur_anatomical_axis_b;
+
+static vectors contours_flexion_axis_a;
+static vectors contours_flexion_axis_b;
+
+static vectors thigh_contours_twist_axis_a;
+static vectors thigh_contours_twist_axis_b;
+
+// new femur anatomical axis , contour flexion axis , thigh contour twist axis
+
+
+
+
+
+
+
+
+
+
 
 // Forearm reference axis (left) for initial contours generation only
 static vectors forearm_contours_ref_axis_a=vectors(53.9914,241.465,-221.6965);

@@ -6,6 +6,7 @@
 #include <utility>
 #include <set>
 
+
 #include <tinyxml/tinyxml2.h>
 
 #define BOOST_FILESYSTEM_NO_DEPRECATED
@@ -13,6 +14,7 @@
 #include <boost/algorithm/string.hpp>
 
 #include "version.h"
+#define PI 3.1415926535897932384626433832795
 
 namespace {
 
@@ -449,11 +451,16 @@ void Metadata::write(const std::string &file)
     }
 }
 
-void Metadata::read_contour(std::string filename , std::vector<Node*>* noddie, std::map<int,Plane*>* plannie , std::vector<Node*>* splinnie , std::map<int,Contour*>* contour_map , HBM_contours* m_hbm_cont)
+void Metadata::read_contour(std::string filename, std::vector<Node*>* noddie, std::map<int, Plane*>* plannie, std::vector<Node*>* splinnie, std::map<int, Contour*>* contour_map, HBM_contours* m_hbm_cont, std::vector<Contour*>* vec_circle_cont)
 {
     const int MAXLEN = 512;
 	char line[MAXLEN];
 	std::ifstream k_file(filename);
+	std::ofstream keyword_file("keyword_file.k");
+	keyword_file << "*NODE";
+
+	std::ofstream knee_contour_oids("knee_contour_oids.txt");
+	std::ofstream contour_data("contour_data.txt");
 	enum parser_state_t { INIT, READPOINT, READPLANE, READSPLINE, READCOORD, READCIRCLE, READPOLY, READCUBIC };
 	enum parser_state_t parser_state = INIT;
 	std::map<int,Node*> hash_point;
@@ -461,10 +468,12 @@ void Metadata::read_contour(std::string filename , std::vector<Node*>* noddie, s
 	std::map<int,Contour*> poly_cont;
 	std::map<int,Contour*> spline_cont;
 	std::map<int,Contour*> circle_cont;
+	//std::ofstream poly_id("poly_id.txt");
 	std::vector<Node*> p_vec;
 	std::vector<Plane*> plane_vec;
 	std::vector<Node*> node_vec;
 	std::vector<Node*> spline_vec;
+	std::vector<Contour*> circle_contour;
 	std::streampos pos;
 	bool poly = false;
 	while(!k_file.eof())
@@ -513,21 +522,39 @@ void Metadata::read_contour(std::string filename , std::vector<Node*>* noddie, s
 			}
 
 		} 
-		else if (line[0] == '$'){} 
-		else {
+		else if (line[0] == '$')
+		{		// comments (ignore)
+
+
+		} 
+		else {							// read data
 			switch (parser_state)
 			{
 			case READPOINT:
 				{
+				//std::cout<<28 << std::endl;
 				int point_id;
 				double x, y, z;
+				//std::cout<<30 << std::endl;
 				std::istringstream iss_line(line);
 		
 				iss_line >> point_id >> x >> y >> z;
 				Id newid = Node::getIdfromIdFormat( IdFormat( "Contour_Nodes", point_id));
+				
+				contour_data << point_id << "  " << newid << std::endl;
+				x = -x;
+				z = -z;
+
 				Node* newnode = new Node(newid,x,y,z);
 				node_vec.push_back(newnode);
 				hash_point.insert(std::pair<int,Node*>(point_id,newnode));
+
+				keyword_file << std::endl << std::setw(8) << point_id << std::setw(16) << x << std::setw(16) << y << std::setw(16) << z;
+
+
+
+
+				knee_contour_oids << "piperid: " << newid << "nodeid: " << point_id << std::endl;
 				break;
 				}
 				case READSPLINE:
@@ -547,11 +574,22 @@ void Metadata::read_contour(std::string filename , std::vector<Node*>* noddie, s
 
 				std::istringstream iss_line(line);
 				iss_line >> pid >> p1 >> p2 >> p3;
+				//std::cout<<40 << std::endl;
 				Node* a = hash_point[p1];
+				//std::cout << "hello";
 				Node* b = hash_point[p2];
 				Node* c = hash_point[p3];
+				//std::cout << a->getCoordX();
+				//std::cout << "helloidformatkebhadd";
+				
 				Plane* newplane = new Plane(pid , a, b, c);
+				//std::cout << "hello123";
+
 				contour_plane[pid] = newplane;
+				//std::ofstream size_p("plane_size.txt");
+				//size_p << "your plane size is" << contour_plane.size();
+				//size_p.close();
+	
 				break;
 				}
 				case READCIRCLE:
@@ -565,6 +603,8 @@ void Metadata::read_contour(std::string filename , std::vector<Node*>* noddie, s
 				int n =50;
 				Contour* circle_cont = new Contour( cid , s_no , region , a , plane_id , R1 , R2 ,	n  );
 				poly_cont[cid] = circle_cont;
+
+				circle_contour.push_back(circle_cont);
 
 				break;
 				}
@@ -593,7 +633,6 @@ void Metadata::read_contour(std::string filename , std::vector<Node*>* noddie, s
 						std::istringstream iss_line5(line);
 						for(int k=0; k<=7; k++)
 						{
-
 							iss_line5 >> p1;
 							if((p1!=0) & (p1<=99999999))
 							{
@@ -601,13 +640,45 @@ void Metadata::read_contour(std::string filename , std::vector<Node*>* noddie, s
 			
 								Node* a = hash_point[p1];
 								p_vec.push_back(a);
-								
+//								pq << p1 << "     " << a->getId() << std::endl;
 							}
 						}
-						  Contour* poly_contour = new Contour( cid , s_no , region , plane_id , lcs_id , &p_vec );
-						  poly_cont[cid] = poly_contour;
-						  						
+//						pq << "endline" << std::endl;
+/*						if (region == 4){
+							std::cout << "hey" << p_vec.size() << "piperid" << p_vec.at(0)->getId();
+							int j = 0;
+							std::vector<Node*> temp;
+							for (j = 11; j > 0; j = j - 1){
+								std::cout << "lao" << p_vec.at(j) << std::endl;
+								temp.push_back(p_vec.at(j));
+								std::cout << temp.at(j)->getCoordX() << std::endl;
+							}
+							int l;
+							for (l = 0; l < 11; l = l+1){
+								std::cout << "yahoo";
+								p_vec.at(l) = temp.at(l);
+								std::cout << p_vec.at(l)->getCoordX() << std::endl;
+								std::cout << temp.at(l)->getCoordX() << std::endl;
+							}
+
 						}
+*/
+
+						Contour* poly_contour = new Contour( cid , s_no , region , plane_id , lcs_id , &p_vec );
+						  poly_cont[cid] = poly_contour;
+
+
+
+						  /************************** contour sequencing testing*********************/
+
+
+						  
+						  
+						  /************************** contour sequencing testing*********************/
+
+
+
+					}
 					
 
 				}
@@ -617,7 +688,6 @@ void Metadata::read_contour(std::string filename , std::vector<Node*>* noddie, s
 				case READCUBIC:
 				{
 				int cid, s_no, region, plane_id, lcs_id, num;
-				double U1, U2, U3, U4;
 
 				std::istringstream iss_line3(line);
 				iss_line3 >> cid >> s_no >> region >> plane_id >> lcs_id >> num;
@@ -681,12 +751,135 @@ void Metadata::read_contour(std::string filename , std::vector<Node*>* noddie, s
 
 		}
 	}
+
+
+
+
+
+
+
+
+
+
+
+	keyword_file << std::endl << "*END";
+
+	//poly_id.close();
+	//std::cout<<50 << std::endl;
+	//contour_data.close();
 	*contour_map = poly_cont;
 	*noddie = node_vec;
 	*plannie = contour_plane;
 	*splinnie = spline_vec;
+	*vec_circle_cont = circle_contour;
 
-	HBM_contours m_hbm_contours;
+
+
+
+	/********************generating circle contour ***************************************/
+
+
+
+	std::ofstream circle_contours("circle_contours.k");
+	circle_contours << "*NODE";
+
+
+	for (int l = 0; l < circle_contour.size(); l++){
+
+		double  A1, B1, C1, x1, y1, z1, magN, magU;
+		Node* centroid;
+		Node*  n1;
+		Node*  n2;
+		Node*  n3;
+		centroid = circle_contour.at(l)->centre;
+
+		int pid = circle_contour.at(l)->planeid;
+		Plane* plane_t = contour_plane[pid];
+		std::vector<Node*> plane_temp;
+		plane_temp = plane_t->get_3points();
+
+		n1 = plane_temp.at(0);
+		n2 = plane_temp.at(1);
+		n3 = plane_temp.at(2);
+
+		std::vector<double> plane_coeff;
+		plane_coeff = plane_t->generate_abcd(n1, n2, n3);
+		A1 = plane_coeff.at(0);
+		B1 = plane_coeff.at(1);
+		C1 = plane_coeff.at(2);
+
+		x1 = (n1->getCoordX() + n2->getCoordX()) / 2;
+		y1 = (n1->getCoordY() + n2->getCoordY()) / 2;
+		z1 = (n1->getCoordZ() + n2->getCoordZ()) / 2;
+
+		x1 = x1 - centroid->getCoordX();
+		y1 = y1 - centroid->getCoordY();
+		z1 = z1 - centroid->getCoordZ();
+
+		magN = sqrt(A1*A1 + B1*B1 + C1*C1);
+		A1 = A1 / magN;
+		B1 = B1 / magN;
+		C1 = C1 / magN;
+		magU = sqrt(x1*x1 + y1*y1 + z1*z1);
+		x1 = x1 / magU;
+		y1 = y1 / magU;
+		z1 = z1 / magU;
+
+		double R1 = circle_contour.at(l)->radius1, R2 = circle_contour.at(l)->radius2, x, y, z;
+
+		for (int i = 0; i < 360;)
+		{
+			x = B1*z1 - C1*y1;
+			y = C1*x1 - A1*z1;
+			z = A1*y1 - B1*x1;
+			Node* n = new Node();
+			double nx, ny, nz;
+
+			nx = (R1*cos(i*PI / 180)*x1) + (R2*sin(i*PI / 180)*x) + centroid->getCoordX();
+			ny = (R1*cos(i*PI / 180)*y1) + (R2*sin(i*PI / 180)*y) + centroid->getCoordY();
+			nz = (R1*cos(i*PI / 180)*z1) + (R2*sin(i*PI / 180)*z) + centroid->getCoordZ();
+
+			n->setCoord(nx, ny, nz);
+			circle_contour.at(l)->contour_points.push_back(n);
+
+			i = i + 3;
+		}
+
+
+	}
+	int	m = 0;
+	for (int l = 0; l < circle_contour.size(); l++){
+		for (int j = 0; j < circle_contour.at(l)->contour_points.size(); j++){
+			m = m + 1;
+			circle_contours << std::endl << std::setw(8) << m << std::setw(16) << circle_contour.at(l)->contour_points.at(j)->getCoordX() << std::setw(16) << circle_contour.at(l)->contour_points.at(j)->getCoordY() << std::setw(16) << circle_contour.at(l)->contour_points.at(j)->getCoordZ();
+		}
+	}
+
+
+	circle_contours << std::endl << "*END";
+
+
+
+
+	/********************generating circle contour ***************************************/
+
+
+	int u234 = 0;
+	std::ofstream centroid("contour_centroid.k");
+	centroid << "*NODE";
+	Contour* jx;
+	typedef std::map<int, Contour*>::iterator it_type;
+	for (it_type iterator = contour_map->begin(); iterator != contour_map->end(); iterator++){
+		jx = iterator->second;
+
+		for (int j = 0; j < jx->contour_points.size(); j++){
+			jx->centroid = jx->centroid_calculation();
+			centroid << std::endl << std::setw(8) << u234 << std::setw(16) << jx->centroid.getCoordX() << std::setw(16) << jx->centroid.getCoordY() << std::setw(16) << jx->centroid.getCoordZ();
+			u234++;
+		}
+	}
+	centroid << std::endl << "*END";
+
 
 	int region = 0;
 	m_hbm_contours.clear();
@@ -872,8 +1065,238 @@ void Metadata::read_contour(std::string filename , std::vector<Node*>* noddie, s
 		}
 	}
 
+
+
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Palm);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Palm);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Foot);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Thigh);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Foot);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Ankle_to_Calf);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Ankle_to_Calf);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Knee_lower);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Knee_lower);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Knee_upper);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Knee_upper);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Thigh);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Hip);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Abdomen);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Thorax);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Neck);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Head);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Forearm);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Forearm);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Elbow_lower);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Elbow_lower);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Elbow_upper);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Elbow_upper);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Biceps);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Biceps);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Right_biceps_to_shoulder);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Left_biceps_to_shoulder);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Hip_right);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Hip_left);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Keypoints);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Abdomen);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Abdomen);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Thorax);
+	m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Thorax);
+
+
+
 	*m_hbm_cont = m_hbm_contours;
 
 }
+
+void Metadata::update_contours(std::map<int, Contour*>* contour_map, HBM_contours* m_hbm_cont){
+
+	HBM_contours m_hbm_contours;
+
+	int region = 0;
+	m_hbm_contours.clear();
+
+	typedef std::map<int, Contour*>::iterator it_type;
+	for (it_type iterator = contour_map->begin(); iterator != contour_map->end(); iterator++)
+	{
+		region = iterator->second->get_body_region();
+		switch (region)
+		{
+		case 1:
+		{
+			m_hbm_contours.Right_Foot.push_back(iterator->second);
+			break;
+		}
+		case 2:
+		{
+			m_hbm_contours.Left_Foot.push_back(iterator->second);
+			break;
+		}
+		case 3:
+		{
+			m_hbm_contours.Right_Ankle_to_Calf.push_back(iterator->second);
+			break;
+		}
+		case 4:
+		{
+			m_hbm_contours.Left_Ankle_to_Calf.push_back(iterator->second);
+			break;
+		}
+		case 5:
+		{
+			m_hbm_contours.Right_Knee_lower.push_back(iterator->second);
+			break;
+		}
+		case 6:
+		{
+			m_hbm_contours.Left_Knee_lower.push_back(iterator->second);
+			break;
+		}
+		case 7:
+		{
+			m_hbm_contours.Right_Knee_upper.push_back(iterator->second);
+			break;
+		}
+		case 8:
+		{
+			m_hbm_contours.Left_Knee_upper.push_back(iterator->second);
+			break;
+		}
+		case 9:
+		{
+			m_hbm_contours.Right_Thigh.push_back(iterator->second);
+			break;
+		}
+		case 10:
+		{
+			m_hbm_contours.Left_Thigh.push_back(iterator->second);
+			break;
+		}
+		case 11:
+		{
+			m_hbm_contours.Hip.push_back(iterator->second);
+			break;
+		}
+		case 12:
+		{
+			m_hbm_contours.Abdomen.push_back(iterator->second);
+			break;
+		}
+		case 13:
+		{
+			m_hbm_contours.Thorax.push_back(iterator->second);
+			break;
+		}
+		case 14:
+		{
+			m_hbm_contours.Neck.push_back(iterator->second);
+			break;
+		}
+		case 15:
+		{
+			m_hbm_contours.Head.push_back(iterator->second);
+			break;
+		}
+		case 16:
+		{
+			m_hbm_contours.Right_Palm.push_back(iterator->second);
+			break;
+		}
+		case 17:
+		{
+			m_hbm_contours.Left_Palm.push_back(iterator->second);
+			break;
+		}
+		case 18:
+		{
+			m_hbm_contours.Right_Forearm.push_back(iterator->second);
+			break;
+		}
+		case 19:
+		{
+			m_hbm_contours.Left_Forearm.push_back(iterator->second);
+			break;
+		}
+		case 20:
+		{
+			m_hbm_contours.Right_Elbow_lower.push_back(iterator->second);
+			break;
+		}
+		case 21:
+		{
+			m_hbm_contours.Left_Elbow_lower.push_back(iterator->second);
+			break;
+		}
+		case 22:
+		{
+			m_hbm_contours.Right_Elbow_upper.push_back(iterator->second);
+			break;
+		}
+		case 23:
+		{
+			m_hbm_contours.Left_Elbow_upper.push_back(iterator->second);
+			break;
+		}
+		case 24:
+		{
+			m_hbm_contours.Right_Biceps.push_back(iterator->second);
+			break;
+		}
+		case 25:
+		{
+			m_hbm_contours.Left_Biceps.push_back(iterator->second);
+			break;
+		}
+		case 26:
+		{
+			m_hbm_contours.Right_biceps_to_shoulder.push_back(iterator->second);
+			break;
+		}
+		case 27:
+		{
+			m_hbm_contours.Left_biceps_to_shoulder.push_back(iterator->second);
+			break;
+		}
+		case 28:
+		{
+			m_hbm_contours.Hip_right.push_back(iterator->second);
+			break;
+		}
+		case 29:
+		{
+			m_hbm_contours.Hip_left.push_back(iterator->second);
+			break;
+		}
+		case 30:
+		{
+			m_hbm_contours.Keypoints.push_back(iterator->second);
+			break;
+		}
+		case 31:
+		{
+			m_hbm_contours.Right_Abdomen.push_back(iterator->second);
+			break;
+		}
+		case 32:
+		{
+			m_hbm_contours.Left_Abdomen.push_back(iterator->second);
+			break;
+		}
+		case 33:
+		{
+			m_hbm_contours.Right_Thorax.push_back(iterator->second);
+			break;
+		}
+		case 34:
+		{
+			m_hbm_contours.Left_Thorax.push_back(iterator->second);
+			break;
+		}
+
+		}
+	}
+
+	*m_hbm_cont = m_hbm_contours;
+}
+
 }
 }

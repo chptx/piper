@@ -18,6 +18,7 @@
 #include "FEModel.h"
 #include "vectors.h"
 #include "Metadata.h"
+#include "structures_del.h"
 #define PI 3.1415926535897932384626433832795
 
 
@@ -130,12 +131,8 @@ Node* perform_rotation(Node* p, double theta, vectors A,vectors B)
 	u3=(z1*(u*u+v*v)+w*(-x1*u-y1*v+u*x+v*y+w*z)+(-z1*(u*u+v*v)+w*(x1*u+y1*v-u*x-v*y)+(u*u+v*v)*z)*cos(t)+sqrt(u*u+v*v+w*w)*(-y1*u+x1*v-v*x+u*y)*sin(t))/(u*u+v*v+w*w);
 	p->setCoord(u1, u2, u3);
 	return p;
-
+	
 }
-
-
-
-
 
 
 
@@ -169,6 +166,102 @@ set<Id> getnodesbypart(const Entity& entity , set<Id> sidnodes, FEModel const& f
 		return sidnodes;
 }
 	
+
+
+
+
+
+
+
+// Personalization
+
+double distance(Node a, Node b)
+{
+	double dist;
+	dist = sqrt((a.getCoordX() - b.getCoordX())*(a.getCoordX() - b.getCoordX()) + (a.getCoordY() - b.getCoordY())*(a.getCoordY() - b.getCoordY()) + (a.getCoordZ() - b.getCoordZ())*(a.getCoordZ() - b.getCoordZ()));
+	return dist;
+}
+
+
+Node translate(Node c, Node a, Node b, double translate_distance)
+{
+	double dist = distance(a, b), ratio;
+	double x, y, z;
+
+	ratio = translate_distance / dist;
+
+	x = (b.getCoordX() - a.getCoordX()) * ratio + c.getCoordX();
+	y = (b.getCoordY() - a.getCoordY()) * ratio + c.getCoordY();
+	z = (b.getCoordZ() - a.getCoordZ()) * ratio + c.getCoordZ();
+
+	Node d;
+	d.setCoord(x, y, z);
+	return d;
+}
+
+void translate2(Node& c, Node a, Node b, double translate_distance)
+{
+	double dist = distance(a, b), ratio;
+	double x, y, z;
+
+	ratio = translate_distance / dist;
+
+	x = (b.getCoordX() - a.getCoordX()) * ratio + c.getCoordX();
+	y = (b.getCoordY() - a.getCoordY()) * ratio + c.getCoordY();
+	z = (b.getCoordZ() - a.getCoordZ()) * ratio + c.getCoordZ();
+
+	c.setCoord(x, y, z);
+}
+
+
+void translate1(Node* c, Node a, Node b, double translate_distance)
+{
+	double dist = distance(a, b), ratio;
+	double x, y, z, cx,cy,cz;
+	ratio = translate_distance / dist;
+	cx = c->getCoordX();
+	cy = c->getCoordY();
+	cz = c->getCoordZ();
+
+	x = (b.getCoordX() - a.getCoordX()) * ratio + cx;
+	y = (b.getCoordY() - a.getCoordY()) * ratio + cy;
+	z = (b.getCoordZ() - a.getCoordZ()) * ratio + cz;
+
+	c->setCoord(x, y, z);
+}
+
+
+
+
+void translate_contour(std::map<int, Contour*> cont_map, int cont_id, double distance, Node a, Node b){
+	
+	std::map<int, Contour*> cmap = cont_map;
+	int total_points = cmap[cont_id]->contour_points.size();
+
+	if (cmap[cont_id]->body_region == 9){
+		std::cout << "a  " << a.getCoordX() << "  "; 
+	}
+
+
+	for (int i = 0; i < total_points; i++){
+		Node* t = cmap[cont_id]->contour_points.at(i);
+		translate1(t, a, b, distance);
+	}
+
+	
+
+}
+
+
+
+
+
+// Personalization
+
+
+
+
+
 
 
 // Knee Repositioning
@@ -227,12 +320,16 @@ void rotate_points1(vector<Node*>* selectedPoints,double theta, vectors A, vecto
 
 vector<Node*> rotate_points(vector<Node*> selectedPoints,double theta, vectors A, vectors B)
 {
+
 	vector<Node*> initial,final; initial.clear(); final.clear();
 	initial=selectedPoints;
-	for(unsigned int i=0;i<initial.size();i++)
-		final.push_back(perform_rotation(initial[i],theta, A, B));
-	initial.clear();
-	return final;
+	for (unsigned int i = 0; i < initial.size(); i++){
+		final.push_back(perform_rotation(initial[i], theta, A, B));
+	}
+
+
+		initial.clear();
+		return final;
 }
 
 
@@ -245,36 +342,467 @@ vectors circumcentre(vectors A, vectors B)
 }
 
 
-vector<Node*> rotate_this_contour(vector<Node*> v, double theta, vectors A, vectors B)
+std::vector<Node*> rotate_this_contour(std::vector<Node*>* v, double theta, vectors A, vectors B)
 {
-	vector<Node*> res;res.clear();
+	std::vector<Node*> res;
+	res.clear();
 	
-	for(unsigned int i=0;i<v.size();i++)
+	for(unsigned int i=0;i<v->size();i++)
 	{
-	res.push_back(perform_rotation(v[i],theta, A, B));
+	res.push_back(perform_rotation(v->at(i),theta, A, B));
 	}
-	return res;
-	
+	return res;	
 }
 
-void rotate_contours(vector<vector<Node*>>::iterator FIRST,vector<vector<Node*>>::iterator LAST, double theta, vectors A, vectors B)
+void rotate_contours(std::vector<std::vector<Node*>>::iterator FIRST,std::vector<std::vector<Node*>>::iterator LAST, double theta, vectors A, vectors B)
 {
-	for(vector<vector<Node*>>::iterator iter=FIRST;iter<=LAST;iter++)
+
+	for(std::vector<vector<Node*>>::iterator iter=FIRST;iter<=LAST;iter++)
 	{
-		*iter=rotate_this_contour(*iter,theta, A, B);
+		std::vector<Node*> a;
+		a = *iter;
+		*iter=rotate_this_contour(&a,theta, A, B);
 	}
+
 }
 
 
 vectors line_plane_intersect(vector<Node*> PLANE, vectors A, vectors B)
 {
-	vectors normal=vectors(PLANE[0],PLANE[1]).cross(vectors(PLANE[0],PLANE[1]));
+	vectors normal=vectors(PLANE.at(0),PLANE.at(1)).cross(vectors(PLANE.at(1),PLANE.at(2)));
+	cout << "plane0 x " << PLANE.at(0)->getCoordX() << " normal x " << normal.a[0] << std::endl;
 	normal=normal.unit();
-	Node* a = new Node();
-	double lambda = (normal.dot(vectors(PLANE[0],a)-A)) / (normal.dot(B-A));
+	cout << "normal x " << normal.a[0] << "normal y " << normal.a[1] << "normal z " << normal.a[2] << std::endl;
+	double x = 0;
+	double y = 0;
+	double z = 0;
+	Id newid = Node::getIdfromIdFormat(IdFormat("Contour_Nodes", 43));
+
+	//contour_data << point_id << "  " << newid << std::endl;
+
+	Node* a = new Node(newid, x, y, z);
+
+	double lambda = (normal.dot(vectors(PLANE.at(0),a)-A)) / (normal.dot(B-A));
 
 	return A+(B-A).unit().mult(lambda*(B-A).mod());
 }
+
+void write_delaunay_input_file(string filename,  bool k_file,  bool modify, HBM_contours* m_hbm_contours)
+{
+	char fname[512];
+	strcpy(fname, filename.c_str());
+	char *pch;
+	pch = strtok(fname, ".");
+	string delaunay_file = string(pch) + ".node";
+	string key_file = string(pch) + ".k";
+
+
+	int num = 0;
+	vector<Node*> c_point;
+	std::vector<Contour*> cont_vec;
+	if (modify){
+		for (int i = 0; i < m_hbm_contours->full_body.size(); i++){
+			for (int j = 0; j < m_hbm_contours->full_body.at(i).size(); j++){
+				if (m_hbm_contours->full_body.at(i).size() == 0){
+					for (int k = 0; k < m_hbm_contours->full_body.at(i).at(j)->contour_points.size(); k++){
+						c_point.push_back(m_hbm_contours->full_body.at(i).at(j)->contour_points.at(k));
+					}
+				}
+				else{
+					for (int k = 0; k < m_hbm_contours->full_body.at(i).at(j)->modified_contour_points.size(); k++){
+						c_point.push_back(m_hbm_contours->full_body.at(i).at(j)->modified_contour_points.at(k));
+					}
+				}
+			}
+		}
+	}
+	else{
+		for (int i = 0; i < m_hbm_contours->full_body.size(); i++){
+			for (int j = 0; j < m_hbm_contours->full_body.at(i).size(); j++){
+				for (int k = 0; k < m_hbm_contours->full_body.at(i).at(j)->contour_points.size(); k++){
+					c_point.push_back(m_hbm_contours->full_body.at(i).at(j)->contour_points.at(k));
+				}
+			}
+		}
+	}
+
+
+	if (c_point.size() != 0)
+	{
+		ofstream output_file(delaunay_file);
+		output_file.precision(12);
+		ofstream keyword_file;
+		int knum = 1;;
+		if (k_file)
+		{
+			keyword_file.open(key_file);
+			keyword_file << "*NODE";
+		}
+
+		output_file << c_point.size();
+		for (int j = 0; j<c_point.size(); j++)
+		{
+			output_file << std::endl << num++ << " " << c_point.at(j)->getCoordX() << " " << c_point.at(j)->getCoordY() << " " << c_point.at(j)->getCoordZ();
+			keyword_file << std::endl << setw(8) << knum++ << setw(16) << c_point.at(j)->getCoordX() << setw(16) << c_point.at(j)->getCoordY() << setw(16) << c_point.at(j)->getCoordZ();
+		}
+		output_file.close();
+		if (k_file)
+		{
+			keyword_file << std::endl << "*END";
+			keyword_file.close();
+		}
+
+		c_point.clear();
+
+
+
+	}
+
+
+}
+
+
+void write_delaunay_input_file_3(string filename, bool k_file, std::vector<Node> all_cont)
+{
+	char fname[512];
+	strcpy(fname, filename.c_str());
+	char *pch;
+	pch = strtok(fname, ".");
+	string delaunay_file = string(pch) + ".node";
+	string key_file = string(pch) + ".k";
+
+
+	int num = 0;
+	vector<Node> c_point;
+	std::vector<Contour*> cont_vec;
+	for (int k = 0; k < all_cont.size(); k++){
+		c_point.push_back(all_cont.at(k));
+	}
+
+	if (c_point.size() != 0)
+	{
+		ofstream output_file(delaunay_file);
+		output_file.precision(12);
+		ofstream keyword_file;
+		int knum = 1;;
+		if (k_file)
+		{
+			keyword_file.open(key_file);
+			keyword_file << "*NODE";
+		}
+
+		output_file << c_point.size();
+		for (int j = 0; j<c_point.size(); j++)
+		{
+			output_file << std::endl << num++ << " " << c_point.at(j).getCoordX() << " " << c_point.at(j).getCoordY() << " " << c_point.at(j).getCoordZ();
+			keyword_file << std::endl << setw(8) << knum++ << setw(16) << c_point.at(j).getCoordX() << setw(16) << c_point.at(j).getCoordY() << setw(16) << c_point.at(j).getCoordZ();
+		}
+		output_file.close();
+		if (k_file)
+		{
+			keyword_file << std::endl << "*END";
+			keyword_file.close();
+		}
+
+		//		c_point.clear();
+
+		ifstream data(delaunay_file);
+		const int MAXLEN = 512;
+		char line[MAXLEN];
+		data.getline(line, MAXLEN, '\n');
+		int nid;
+		double x, y, z;
+		/*		while (!data.eof())
+		{
+		data.getline(line, MAXLEN, '\n');
+		istringstream iss_line(line);
+		Id node_id;
+		iss_line >> node_id >> x >> y >> z;
+		Node* a = fem.get<Node>(nid);
+		point a(x, y, z, nid);
+		c_point.push_back(a);
+		}
+		data.close();
+		*/
+		for (int i = 0; i<c_point.size(); i++)
+		{
+			for (int j = i + 1; j<c_point.size(); j++)
+			{
+				if (c_point[i].getCoordX() == c_point[j].getCoordX())
+				{
+					if (c_point[i].getCoordY() == c_point[j].getCoordY())
+					{
+						if (c_point[i].getCoordZ() == c_point[j].getCoordZ())
+						{
+							c_point.erase(c_point.begin() + i);
+							i--;
+							j--;
+							break;
+						}
+					}
+				}
+			}
+		}
+		num = 0;
+		ofstream data1(delaunay_file);
+		data1.precision(12);
+		data1 << c_point.size();
+		for (int i = 0; i<c_point.size(); i++)
+		{
+			Node a = c_point.at(i);
+			data1 << std::endl << num++ << " " << a.getCoordX() << " " << a.getCoordY() << " " << a.getCoordZ();
+		}
+		data1.close();
+
+
+	}
+
+
+}
+
+
+
+void write_delaunay_input_file_2(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours, std::vector<Node> all_bones)
+{
+	char fname[512];
+	strcpy(fname, filename.c_str());
+	char *pch;
+	pch = strtok(fname, ".");
+	string delaunay_file = string(pch) + ".node";
+	string key_file = string(pch) + ".k";
+
+
+	int num = 0;
+	vector<Node> c_point;
+	std::vector<Contour*> cont_vec;
+	if (modify){
+		for (int i = 0; i < m_hbm_contours->full_body.size(); i++){
+			for (int j = 0; j < m_hbm_contours->full_body.at(i).size(); j++){
+				for (int k = 0; k < m_hbm_contours->full_body.at(i).at(j)->final_contour_points.size(); k++){
+					c_point.push_back(m_hbm_contours->full_body.at(i).at(j)->final_contour_points.at(k));
+				}
+			}
+		}
+	}
+	else{
+		for (int i = 0; i < m_hbm_contours->full_body.size(); i++){
+			for (int j = 0; j < m_hbm_contours->full_body.at(i).size(); j++){
+				for (int k = 0; k < m_hbm_contours->full_body.at(i).at(j)->initial_contour_points.size(); k++){
+					c_point.push_back(m_hbm_contours->full_body.at(i).at(j)->initial_contour_points.at(k));
+				}
+			}
+		}
+	}
+
+	for (std::vector<Node>::iterator it = all_bones.begin(); it != all_bones.end(); ++it) {
+		c_point.push_back(*it);
+	}
+
+	if (c_point.size() != 0)
+	{
+		ofstream output_file(delaunay_file);
+		output_file.precision(12);
+		ofstream keyword_file;
+		int knum = 1;;
+		if (k_file)
+		{
+			keyword_file.open(key_file);
+			keyword_file << "*NODE";
+		}
+
+		output_file << c_point.size();
+		for (int j = 0; j<c_point.size(); j++)
+		{
+			output_file << std::endl << num++ << " " << c_point.at(j).getCoordX() << " " << c_point.at(j).getCoordY() << " " << c_point.at(j).getCoordZ();
+			keyword_file << std::endl << setw(8) << knum++ << setw(16) << c_point.at(j).getCoordX() << setw(16) << c_point.at(j).getCoordY() << setw(16) << c_point.at(j).getCoordZ();
+		}
+		output_file.close();
+		if (k_file)
+		{
+			keyword_file << std::endl << "*END";
+			keyword_file.close();
+		}
+
+		//		c_point.clear();
+
+		ifstream data(delaunay_file);
+		const int MAXLEN = 512;
+		char line[MAXLEN];
+		data.getline(line, MAXLEN, '\n');
+		int nid;
+		double x, y, z;
+		/*		while (!data.eof())
+		{
+		data.getline(line, MAXLEN, '\n');
+		istringstream iss_line(line);
+		Id node_id;
+		iss_line >> node_id >> x >> y >> z;
+		Node* a = fem.get<Node>(nid);
+		point a(x, y, z, nid);
+		c_point.push_back(a);
+		}
+		data.close();
+		*/
+		for (int i = 0; i<c_point.size(); i++)
+		{
+			for (int j = i + 1; j<c_point.size(); j++)
+			{
+				if (c_point[i].getCoordX() == c_point[j].getCoordX())
+				{
+					if (c_point[i].getCoordY() == c_point[j].getCoordY())
+					{
+						if (c_point[i].getCoordZ() == c_point[j].getCoordZ())
+						{
+							c_point.erase(c_point.begin() + i);
+							i--;
+							j--;
+							break;
+						}
+					}
+				}
+			}
+		}
+		num = 0;
+		ofstream data1(delaunay_file);
+		data1.precision(12);
+		data1 << c_point.size();
+		for (int i = 0; i<c_point.size(); i++)
+		{
+			Node a = c_point.at(i);
+			data1 << std::endl << num++ << " " << a.getCoordX() << " " << a.getCoordY() << " " << a.getCoordZ();
+		}
+		data1.close();
+
+
+	}
+
+
+}
+
+void write_delaunay_input_file_1(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours, std::vector<Node*> all_bones)
+{
+	char fname[512];
+	strcpy(fname, filename.c_str());
+	char *pch;
+	pch = strtok(fname, ".");
+	string delaunay_file = string(pch) + ".node";
+	string key_file = string(pch) + ".k";
+
+
+	int num = 0;
+	vector<Node*> c_point;
+	std::vector<Contour*> cont_vec;
+	if (modify){
+		for (int i = 0; i < m_hbm_contours->full_body.size(); i++){
+			for (int j = 0; j < m_hbm_contours->full_body.at(i).size(); j++){
+				if (m_hbm_contours->full_body.at(i).size() == 0){
+					for (int k = 0; k < m_hbm_contours->full_body.at(i).at(j)->contour_points.size(); k++){
+						c_point.push_back(m_hbm_contours->full_body.at(i).at(j)->contour_points.at(k));
+					}
+				}
+				else{
+					for (int k = 0; k < m_hbm_contours->full_body.at(i).at(j)->modified_contour_points.size(); k++){
+						c_point.push_back(m_hbm_contours->full_body.at(i).at(j)->modified_contour_points.at(k));
+					}
+				}
+			}
+		}
+	}
+	else{
+		for (int i = 0; i < m_hbm_contours->full_body.size(); i++){
+			for (int j = 0; j < m_hbm_contours->full_body.at(i).size(); j++){
+				for (int k = 0; k < m_hbm_contours->full_body.at(i).at(j)->contour_points.size(); k++){
+					c_point.push_back(m_hbm_contours->full_body.at(i).at(j)->contour_points.at(k));
+				}
+			}
+		}
+	}
+
+	for (std::vector<Node*>::iterator it = all_bones.begin(); it != all_bones.end(); ++it) {
+		c_point.push_back(*it);
+	}
+
+	if (c_point.size() != 0)
+	{
+		ofstream output_file(delaunay_file);
+		output_file.precision(12);
+		ofstream keyword_file;
+		int knum = 1;;
+		if (k_file)
+		{
+			keyword_file.open(key_file);
+			keyword_file << "*NODE";
+		}
+
+		output_file << c_point.size();
+		for (int j = 0; j<c_point.size(); j++)
+		{
+			output_file << std::endl << num++ << " " << c_point.at(j)->getCoordX() << " " << c_point.at(j)->getCoordY() << " " << c_point.at(j)->getCoordZ();
+			keyword_file << std::endl << setw(8) << knum++ << setw(16) << c_point.at(j)->getCoordX() << setw(16) << c_point.at(j)->getCoordY() << setw(16) << c_point.at(j)->getCoordZ();
+		}
+		output_file.close();
+		if (k_file)
+		{
+			keyword_file << std::endl << "*END";
+			keyword_file.close();
+		}
+
+//		c_point.clear();
+
+		ifstream data(delaunay_file);
+		const int MAXLEN = 512;
+		char line[MAXLEN];
+		data.getline(line, MAXLEN, '\n');
+		int nid;
+		double x, y, z;
+/*		while (!data.eof())
+		{
+			data.getline(line, MAXLEN, '\n');
+			istringstream iss_line(line);
+			Id node_id;
+			iss_line >> node_id >> x >> y >> z;
+			Node* a = fem.get<Node>(nid);
+			point a(x, y, z, nid);
+			c_point.push_back(a);
+		}
+		data.close();
+*/
+		for (int i = 0; i<c_point.size(); i++)
+		{
+			for (int j = i + 1; j<c_point.size(); j++)
+			{
+				if (c_point[i]->getCoordX() == c_point[j]->getCoordX())
+				{
+					if (c_point[i]->getCoordY() == c_point[j]->getCoordY())
+					{
+						if (c_point[i]->getCoordZ() == c_point[j]->getCoordZ())
+						{
+							c_point.erase(c_point.begin() + i);
+							i--;
+							j--;
+							break;
+						}
+					}
+				}
+			}
+		}
+		num = 0;
+		ofstream data1(delaunay_file);
+		data1.precision(12);
+		data1 << c_point.size();
+		for (int i = 0; i<c_point.size(); i++)
+		{
+			Node* a = c_point.at(i);
+			data1 << std::endl << num++ << " " << a->getCoordX() << " " << a->getCoordY() << " " << a->getCoordZ();
+		}
+		data1.close();
+
+
+	}
+
+
+}
+
 /*
 void write_delaunay_input_file(string filename, vector<int> regions, bool k_file, bool modify)
 {
@@ -406,6 +934,107 @@ void write_delaunay_input_file(string filename, vector<int> regions, bool k_file
 }
 
 */
+void delaunayTetGen(string fileName)
+{
+	string command("TetGen.exe ");
+	command += fileName;
+	ofstream data("Command.txt");
+	data << command << endl;
+	data.close();
+	system(command.c_str());
+}
+
+void readTetNodeListFile(string node_fileName, std::map<Id, int>* hash_tet_node, std::vector<Node*>* tet_node_list){
+	const int MAXLEN = 512;
+	char line[MAXLEN];
+	ifstream node_file(node_fileName);
+	//ofstream data("tet_nodes.txt");
+	node_file.getline(line, MAXLEN, '\n');
+	int number_of_nodes;
+	istringstream iss_line(line);
+	iss_line >> number_of_nodes;
+
+	int nodeid;
+	Id newid;
+	double x, y, z;
+	std::vector<Node*> tnl;
+	std::map<Id, int> htn;
+	for (int i = 0; i<number_of_nodes; i++)
+	{
+		node_file.getline(line, MAXLEN, '\n');
+		istringstream iss_line(line);
+
+		iss_line >> nodeid >> x >> y >> z;
+		//data << node_id << "\t" << x << "\t" << y << "\t" << z << endl;
+		newid = Node::getIdfromIdFormat(IdFormat("delaunay_mapping", nodeid));
+		Node* newnode = new Node(newid, x, y, z);
+		tnl.push_back(newnode);
+		htn.insert((pair<Id, int>(newid, i)));
+	}
+	std::cout << "tet_node_list" << tet_node_list->size() << std::endl;
+	std::cout << "hash_tet_node" << hash_tet_node->size() << std::endl;
+	std::cout << "tnl" << tnl.size() << std::endl;
+	std::cout << "htn" << htn.size() << std::endl;
+
+	*tet_node_list = tnl;
+	*hash_tet_node = htn;
+
+	node_file.close();
+	//data.close();
+}
+
+
+void readTetListFile(string fileName, std::vector<tet_element>* tet_list, std::map<Id, int>* hash_tet, std::vector<Node*>* tet_node_list, std::map<Id, int>* hash_tet_node , int calc_volume = 0){
+	const int MAXLEN = 512;
+	char line[MAXLEN];
+	cout << "1";
+	std::ifstream input_file(fileName);
+	//ofstream data("volume.txt");
+	cout << "2";
+	input_file.getline(line, MAXLEN, '\n');
+	cout << "3";
+	int number_of_tets;
+	cout << "4";
+	istringstream iss_line(line);
+	cout << "5";
+	iss_line >> number_of_tets;
+//	std::map<int, int> ht;
+	cout << "6";
+	int tet_id, a, b, c, d;
+	std::vector<int> vertices;
+	cout << "7";
+//	std::vector<tet_element> tl;
+	for (int i = 0; i<number_of_tets; i++)
+	{
+		cout << "8";
+		input_file.getline(line, MAXLEN, '\n');
+		std::istringstream iss_line(line);
+		cout << "9";
+		iss_line >> tet_id >> a >> b >> c >> d;
+		cout << "1";
+		vertices.push_back(a);
+		vertices.push_back(b);
+		vertices.push_back(c);
+		vertices.push_back(d);
+		cout << "12";
+		tet_element new_tet(tet_id, vertices);
+		vertices.clear();
+		cout << "13";
+		tet_list->push_back(new_tet);
+		//data << new_tet.volume << endl;
+		cout << "15";
+		hash_tet->insert(pair<int, int>(tet_list->at(i).id_label, i));
+		cout << "16";
+	}
+//	*hash_tet = ht;
+	cout << "17";
+	input_file.close();
+	//data.close();
+}
+
+
+
+
 };
 
 	

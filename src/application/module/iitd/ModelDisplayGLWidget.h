@@ -10,8 +10,13 @@
 #include <qvector3d.h>
 #include "common/Context.h"
 #include <Eigen/Dense>
-#include"hbm/action.h"
-#include"hbm/repositioning.h"
+#include "hbm/action.h"
+#include "hbm/repositioning.h"
+#include "hbm/ModCoord.h"
+#include "hbm/Contour.h"
+#include "hbm/Metadata.h"
+#include "hbm/Plane.h"
+#include "hbm/vectors.h"
 
 
 #define FEATURE_COORD_FRAMES
@@ -75,10 +80,20 @@ public:
 	std::vector<piper::hbm::Contour*> vec_circle_cont;
 	std::vector<piper::hbm::Contour*> vec_spline_cont;
 	std::vector<piper::hbm::Contour*> vec_poly_cont;
+	std::map<piper::hbm::Id, piper::hbm::ModCoord> map_mod_coord;
 
+	std::vector<piper::hbm::Contour*> contour_poly;
+	std::set<piper::hbm::Id> sidnode;
 	void repositioning();
 	piper::hbm::action act;
 	piper::hbm::repositioning repo;
+	piper::hbm::HBM_contours m_hbm_contours;
+	piper::hbm::contour_detail cont_det;
+
+	piper::hbm::Metadata* m_meta;
+	piper::hbm::Plane* m_plane;
+
+	void displayPoints();
 
 //DEFAULT ==============================================================================================
 

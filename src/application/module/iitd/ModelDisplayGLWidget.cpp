@@ -10,9 +10,7 @@
 #include <glm/glm.hpp>
 #include <math.h>
 #include"hbm/action.h"
-
-#include <QQuickView>
-#include<QQuickItem>
+#define PI 3.1415926535897932384626433832795
 
 namespace piper {
 namespace iit {
@@ -3863,27 +3861,221 @@ void ModelDisplayGLWidget::read_contour_file()
 
 void ModelDisplayGLWidget::readContourFile(){
 	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
-	Context::log() << START << QStringLiteral("Contour reading started !") << endl;
-	std::cout << "Contour reading started !" << "\n";
-	m_meta.read_contour("Contour_Input.txt", &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours);
-	if (!Context::instance().model().empty()) {
-		Context::log() << INFO << QStringLiteral("Contour reading complete !") << endl;
-		std::cout << "Contour reading complete !" << "\n";
+	Context::log() << QStringLiteral("Checking model...") << endl;
+	m_meta.read_contour("Contour_Input.txt", &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont);
+	m_meta.cont_det.contour_map = contour_map;
+
+	/*
+	std::ofstream contmap("contmap.k");
+	std::ofstream cont_keyword("contkeyword.k");
+	cont_keyword << "*NODE";
+	for (std::map<int, piper::hbm::Contour*>::iterator it = m_meta.cont_det.contour_map.begin(); it != m_meta.cont_det.contour_map.end(); ++it){
+		contmap << it->first << std::endl;
+		Contour* sd = it->second;
+		for (int j = 0; j < sd->contour_points.size(); j++){
+			cont_keyword << std::endl << std::setw(8) << sd->contid << std::setw(16) << sd->contour_points.at(j)->getCoordX() << std::setw(16) << sd->contour_points.at(j)->getCoordY() << std::setw(16) << sd->contour_points.at(j)->getCoordZ();
+		}
 	}
+	cont_keyword << std::endl << "*END";
+	*/
+
+
+
+	cout << "Nb of planes: " << contour_map.size() << std::endl
+		<< " | No of contour nodes: " << vec_node_new.size() << std::endl
+		<< " | Number of contours by using polyline: " << vec_poly_cont.size() << std::endl
+		<< " | Number of contours by using spline:" << vec_spline_cont.size() << std::endl
+		<< " | Number of contours by using circle: " << vec_circle_cont.size() << std::endl
+		<< " | size of Right_Foot: " << m_meta.m_hbm_contours.Right_Foot.size() << std::endl
+		<< " | size of Left_Foot: " << m_meta.m_hbm_contours.Left_Foot.size() << std::endl
+		<< " | size of Right_Ankle_to_Calf: " << m_meta.m_hbm_contours.Right_Ankle_to_Calf.size() << std::endl
+		<< " | size of Left_Ankle_to_Calf: " << m_meta.m_hbm_contours.Left_Ankle_to_Calf.size() << std::endl
+		<< " | size of Right_Knee_lower: " << m_meta.m_hbm_contours.Right_Knee_lower.size() << std::endl
+		<< " | size of Left_Knee_lower: " << m_meta.m_hbm_contours.Left_Knee_lower.size() << std::endl
+		<< " | size of Right_Knee_upper: " << m_meta.m_hbm_contours.Right_Knee_upper.size() << std::endl
+		<< " | size of Left_Knee_upper: " << m_meta.m_hbm_contours.Left_Knee_upper.size() << std::endl
+		<< " | size of Right_Thigh: " << m_meta.m_hbm_contours.Right_Thigh.size() << std::endl
+		<< " | size of Left_Thigh: " << m_meta.m_hbm_contours.Left_Thigh.size() << std::endl
+		<< " | size of Hip: " << m_meta.m_hbm_contours.Hip.size() << std::endl
+		<< " | size of Abdomen: " << m_meta.m_hbm_contours.Abdomen.size() << std::endl
+		<< " | size of Thorax: " << m_meta.m_hbm_contours.Thorax.size() << std::endl
+		<< " | size of Neck: " << m_meta.m_hbm_contours.Neck.size() << std::endl
+		<< " | size of Head: " << m_meta.m_hbm_contours.Head.size() << std::endl
+		<< " | size of Right_Palm: " << m_meta.m_hbm_contours.Right_Palm.size() << std::endl
+		<< " | size of Left_Palm: " << m_meta.m_hbm_contours.Left_Palm.size() << std::endl
+		<< " | size of Right_Forearm: " << m_meta.m_hbm_contours.Right_Forearm.size() << std::endl
+		<< " | size of Left_Forearm: " << m_meta.m_hbm_contours.Left_Forearm.size() << std::endl
+		<< " | size of Right_Elbow_lower: " << m_meta.m_hbm_contours.Right_Elbow_lower.size() << std::endl
+		<< " | size of Left_Elbow_upper: " << m_meta.m_hbm_contours.Left_Elbow_upper.size() << std::endl
+		<< " | size of Right_Biceps: " << m_meta.m_hbm_contours.Right_Biceps.size() << std::endl
+		<< " | size of Left_Biceps: " << m_meta.m_hbm_contours.Left_Biceps.size() << std::endl
+		<< " | size of Right_biceps_to_shoulder: " << m_meta.m_hbm_contours.Right_biceps_to_shoulder.size() << std::endl
+		<< " | size of Left_biceps_to_shoulder: " << m_meta.m_hbm_contours.Left_biceps_to_shoulder.size() << std::endl
+		<< " | size of Hip_right: " << m_meta.m_hbm_contours.Hip_right.size() << std::endl
+		<< " | size of Hip_left: " << m_meta.m_hbm_contours.Hip_left.size() << std::endl
+		<< " | size of Keypoints: " << m_meta.m_hbm_contours.Keypoints.size() << std::endl
+		<< " | size of Right_Abdomen: " << m_meta.m_hbm_contours.Right_Abdomen.size() << std::endl
+		<< " | size of Left_Abdomen: " << m_meta.m_hbm_contours.Left_Abdomen.size() << std::endl
+		<< " | size of Right_Thorax: " << m_meta.m_hbm_contours.Right_Thorax.size() << std::endl
+		<< " | size of Left_Thorax: " << m_meta.m_hbm_contours.Left_Thorax.size() << std::endl
+		<< " |" << std::endl; 
+
+
+	std::ofstream knee_contours1("knee_contours1.txt");
+	std::ofstream knee_contours2("knee_contours2.txt");
+
+
+	cout << "Knee sequencing before sorting" << std::endl;
+	for(int i = 0; i < m_meta.m_hbm_contours.Left_Knee_lower.size(); i++){
+		knee_contours1 << "sequence no" << i << std::endl;
+		for(int j =0; j < m_meta.m_hbm_contours.Left_Knee_lower.at(i)->contour_points.size(); j++)
+			knee_contours1 << m_meta.m_hbm_contours.Left_Knee_lower.at(i)->contour_points.at(j)->getId() << std::endl;
+		
+	}
+
+
+
+
 	m_meta.m_hbm_contours.sort_all();
+	
+	cout << "Knee sequencing after sorting" << std::endl;
+	for (int i = 0; i < m_meta.m_hbm_contours.Left_Knee_lower.size(); i++){
+		knee_contours2 << "sequence no" << i << std::endl;
+		for (int j = 0; j < m_meta.m_hbm_contours.Left_Knee_lower.at(i)->contour_points.size(); j++)
+			knee_contours2 << m_meta.m_hbm_contours.Left_Knee_lower.at(i)->contour_points.at(j)->getId() << std::endl;
+
+	}
+
+	/*
+	std::ofstream circle_contours("circle_contours.k");
+	circle_contours << "*NODE";
+
+
+		for(int l = 0; l < vec_circle_cont.size(); l++){
+
+			double  A1,B1,C1,x1, y1, z1, magN, magU;
+			Node* centroid;
+			Node*  n1;
+			Node*  n2;
+			Node*  n3;
+			centroid = vec_circle_cont.at(l)->centre;
+			
+			int pid = vec_circle_cont.at(l)->planeid;
+			Plane* plane_t = contour_plane_new[pid];
+			vector<Node*> plane_temp;
+			plane_temp = plane_t->get_3points();
+
+			n1 = plane_temp.at(0);
+			n2 = plane_temp.at(1);
+			n3 = plane_temp.at(2);
+
+			std::vector<double> plane_coeff;
+			plane_coeff = plane_t->generate_abcd(n1, n2, n3);
+			A1 = plane_coeff.at(0);
+			B1 = plane_coeff.at(1);
+			C1 = plane_coeff.at(2);
+
+			x1 = (n1->getCoordX() + n2->getCoordX()) / 2;
+			y1 = (n1->getCoordY() + n2->getCoordY()) / 2;
+			z1 = (n1->getCoordZ() + n2->getCoordZ()) / 2;
+
+			x1 = x1 - centroid->getCoordX();
+			y1 = y1 - centroid->getCoordY();
+			z1 = z1 - centroid->getCoordZ();
+
+			magN = sqrt(A1*A1 + B1*B1 + C1*C1);
+			A1 = A1 / magN;
+			B1 = B1 / magN;
+			C1 = C1 / magN;
+			magU = sqrt(x1*x1 + y1*y1 + z1*z1);
+			x1 = x1 / magU;
+			y1 = y1 / magU;
+			z1 = z1 / magU;
+
+			double R1 = vec_circle_cont.at(l)->raduis1, R2 = vec_circle_cont.at(l)->radius2, x, y, z;
+
+			for (int i = 0; i < 360;)
+			{
+				x = B1*z1 - C1*y1;
+				y = C1*x1 - A1*z1;
+				z = A1*y1 - B1*x1;
+				Node* n = new Node();
+				double nx, ny, nz;
+
+				nx = (R1*cos(i*PI / 180)*x1) + (R2*sin(i*PI / 180)*x) + centroid->getCoordX();
+				ny = (R1*cos(i*PI / 180)*y1) + (R2*sin(i*PI / 180)*y) + centroid->getCoordY();
+				nz = (R1*cos(i*PI / 180)*z1) + (R2*sin(i*PI / 180)*z) + centroid->getCoordZ();
+				
+				n->setCoord(nx, ny, nz);
+				vec_circle_cont.at(l)->contour_points.push_back(n);
+
+				i = i + 3;
+			}
+
+		}
+		int	m = 0;
+		for (int l = 0; l < vec_circle_cont.size(); l++){
+			for (int j = 0; j < vec_circle_cont.at(l)->contour_points.size(); j++){
+				m = m+1;
+				circle_contours << std::endl << std::setw(8) << m << std::setw(16) << vec_circle_cont.at(l)->contour_points.at(j)->getCoordX() << std::setw(16) << vec_circle_cont.at(l)->contour_points.at(j)->getCoordY() << std::setw(16) << vec_circle_cont.at(l)->contour_points.at(j)->getCoordZ();
+			}
+		}
+
+
+		circle_contours << std::endl << "*END";
+
+		*/
+
 }
 
 void ModelDisplayGLWidget::repositioning(){
-	//std::cout << "Repos started \n";
+	std::cout << "Repos started \n";
 
 	FEModel const& fem = Context::instance().model().fem(); //shortcut
 	FEModel& fem1 = Context::instance().model().fem(); //shortcut
 
+	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
+	double flexion_angle = 30;
 
 
+//@	act.Delaunay_Personalization(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord, m_meta.cont_det);
+
+//@	act.Personalization(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord, m_meta.cont_det);
+	act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
+
+//@	act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
+//	act.OnFlexionLeftTibia(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
+
+//	act.OnFlexionLeftTibia_1(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
+
+	
+
+
+	/*
+	std::set<Id> totnodes;
+	Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+	for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
+		Entity const& entity = Context::instance().model().metadata().entity(it->second.name());
+		std::set<Id> sidnodes; //stores node ids in a set
+		sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
+			totnodes.insert(sidnodes.begin(),sidnodes.end());
+		}
+	cout << totnodes.size() << std::endl;
+	*/
+
+
+	//act.delaunnay_test("Left_knee_contour.node");
+	//	act.OnFlexionLeftKneeMy(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
+//	act.OnFlexionLeftKneeNew(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
+//	act.OnFlexionRightKneetibia(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
+//	act.delaunnay_test2();
+
+//	act.OnFlexionLeftKneetibia(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
+
+	
 	/* Repositioning */
 
-	float angle = 58.44;
+/*	float angle = 58.44;
 
 	Entity const& entity = Context::instance().model().metadata().entity("hip_set");
 	std::set<Id> sidnodes; //stores node ids in a set
@@ -3894,6 +4086,7 @@ void ModelDisplayGLWidget::repositioning(){
 	tempselector = repo.getnodesbypart(entity2, tempselector, fem);
 
 	act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1);
+	*/
 }
 
 void ModelDisplayGLWidget::renderContours(){

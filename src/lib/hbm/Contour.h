@@ -128,7 +128,9 @@ public:
 				int lcsid;		// Local Co-ordinate system
 		
 				std::vector<Node*> contour_points;   // vector of all contour points
-				
+				std::vector<Node> initial_contour_points;   // vector of all contour points
+				std::vector<Node> final_contour_points;   // vector of all contour points
+
 				std::vector<Node> contour_points_d;   // vector of all contour points
 	
 				std::vector<Node*> modified_contour_points;   // vector of modified contour points
@@ -149,9 +151,50 @@ public:
 
 				Node* centre;            // centre for circle contour 
 								
+				Node centroid;
+
+				Node modified_centroid;
 				// Basic member functions
 				void generate_contour(const std::vector<Node*>&);
-	
+
+				Node centroid_calculation(){
+
+					double x = 0;
+					double y = 0;
+					double z = 0;
+					centroid.setCoord(x, y, z);
+
+					for (int i = 0; i<contour_points.size(); i++)
+					{
+						x = centroid.getCoordX() + contour_points.at(i)->getCoordX();
+						y = centroid.getCoordY() + contour_points.at(i)->getCoordY();
+						z = centroid.getCoordZ() + contour_points.at(i)->getCoordZ();
+						centroid.setCoord(x, y, z);
+					}
+					x = centroid.getCoordX() / contour_points.size();
+					y = centroid.getCoordY() / contour_points.size();
+					z = centroid.getCoordZ() / contour_points.size();
+					centroid.setCoord(x, y, z);
+					modified_centroid = centroid;
+					return centroid;
+				}
+
+				
+				std::vector<Node*> enlarge_contour(std::vector<Node*> con_pts, double del)
+				{
+					double x, y, z;
+					for (int i = 0; i<con_pts.size(); i++)
+					{
+							x = (con_pts.at(i)->getCoordX() - centroid.getCoordX())*del + centroid.getCoordX();
+							y = (con_pts.at(i)->getCoordY() - centroid.getCoordY())*del + centroid.getCoordY();
+							z = (con_pts.at(i)->getCoordZ() - centroid.getCoordZ())*del + centroid.getCoordZ();
+							con_pts.at(i)->setCoord(x, y, z);
+					}
+					return con_pts;
+				}
+
+
+
 				int get_id(){ return contid; };	  // get the unique contour id
 
 				//int get_max_id(){ return max_id; };
@@ -182,7 +225,7 @@ public:
 				void set_sequence_no(int num){ sequence_no = num; };
 
 				void set_no_of_desired_points(int num){ no_of_desired_points = num; };
-			
+
 				std::vector<Node> get_contour_points_d(){ return contour_points_d; };         // get the vector points
 
 		};
@@ -356,6 +399,15 @@ public:
 			Left_Thorax.clear();   				
 		}
 	
+};
+
+
+class contour_detail
+{
+
+public:
+	std::map<int, Contour*> contour_map;
+
 };
 
 	}
