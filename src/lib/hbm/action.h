@@ -1078,9 +1078,92 @@ namespace piper {
 
 
 
-
+				/******************************************Head*********************************/
 
 				
+				//--------------------------Head-------------------------
+
+				division = 70;
+
+				del1 = 0, del2 = 0, sum1 = 0, sum2 = 0;
+
+				del1 = (ratios[6] - ratios[9]) / (division);
+
+				del2 = (ratios[7] - ratios[9]) / (division);
+
+				sum1 = ratios[9];
+
+				sum2 = ratios[9];
+
+				a = m_hbm_contours->Neck[m_hbm_contours->Neck.size() - 1]->centroid;
+				
+				b = m_hbm_contours->Neck[m_hbm_contours->Neck.size() - 1]->centroid_calculation();
+				m_hbm_contours->Neck[m_hbm_contours->Neck.size() - 1]->modified_centroid = b;
+
+				c = m_hbm_contours->Head[0]->centroid;
+				
+				dist1 = repo.distance(a, b);
+
+				dist = repo.distance(a, c);
+				c_dist1 = dist;
+				centroid_distance1.push_back(dist);
+				cumulative_distance1.push_back(c_dist1);
+
+
+				for (int i = 1; i<m_hbm_contours->Head.size(); i++)
+				{
+					dist = repo.distance(m_hbm_contours->Head[i - 1]->centroid, m_hbm_contours->Head[i]->centroid);
+					c_dist1 = c_dist1 + dist;
+					centroid_distance1.push_back(dist);
+					cumulative_distance1.push_back(c_dist1);
+				}
+
+				ratio = (gebod_value[8]) / (body_value[8]);
+
+				for (int i = 0; i<m_hbm_contours->Head.size(); i++)
+				{
+
+
+					for (int w = 0; w < m_hbm_contours->Head.at(i)->contour_points.size(); w++){
+						all_contours_initial.push_back(*m_hbm_contours->Head.at(i)->contour_points.at(w));
+					}
+
+
+					int idhead = m_hbm_contours->Head[i]->contid;
+
+					repo.translate_contour(contm,idhead, dist1, a, b);
+
+					dist3 = cumulative_distance1[i] * (ratio)-cumulative_distance1[i];
+					if (i != 0)
+						repo.translate_contour(contm,idhead, dist3, m_hbm_contours->Head[i - 1]->centroid, m_hbm_contours->Head[i]->centroid);
+					else
+						repo.translate_contour(contm,idhead, dist3, a, c);
+					if (i < division)
+					{
+						sum1 = sum1 + del1;
+						sum2 = sum2 + del2;
+					}
+					/*
+					dynamic_pointer_cast<circle_contour>(hbm_contours.Head[i])->c_modified.R1 = dynamic_pointer_cast<circle_contour>(hbm_contours.Head[i])->c_modified.R1 * sum1;
+					dynamic_pointer_cast<circle_contour>(hbm_contours.Head[i])->c_modified.R2 = dynamic_pointer_cast<circle_contour>(hbm_contours.Head[i])->c_modified.R2 * sum2;
+					dynamic_pointer_cast<circle_contour>(hbm_contours.Head[i])->generate_circle(true);
+					*/
+
+					for (int w = 0; w < m_hbm_contours->Head.at(i)->contour_points.size(); w++){
+						all_contours_final.push_back(*m_hbm_contours->Head.at(i)->contour_points.at(w));
+					}
+
+
+
+				}
+
+				dist1 = 0; dist2 = 0;
+				dist = 0;
+				c_dist1 = 0;
+				centroid_distance1.clear();
+				cumulative_distance1.clear();
+
+
 				
 				
 				
