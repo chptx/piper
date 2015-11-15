@@ -135,8 +135,8 @@ void BodyDimPersPiperInterface::init(piper::hbm::HumanBodyModel const& model, st
     _bodyGraph._ctrlPtTargetCoordsVecPtr = _destCtrlPt;
    
     //TEMP BIG DEMO HACK
-    if(_srcCtrlPt->size()!=202){
-        throw std::runtime_error("[ERROR] The module is for now only designed to work with the 202  ctrl points set provided along with the model.");
+    if(_srcCtrlPt->size()!=204){
+        throw std::runtime_error("[ERROR] The module is for now only designed to work with the 204  ctrl points set provided along with the model.");
     }
    
     _metadata.mapPtIdsToLandmarks(_bodyGraph.m_landmarkNameIds);
@@ -275,7 +275,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             //computing initial distance = distance from the source control point
             // TODOThomas : Absolument calculer la transformation dans le repere local lie au bassin et plus dans le repere global sur xyz ? voir si c'est pertinent quand on scale toutes les dimensions..
             // EN FAIT NON => (c'est juste necessaire si on calcule la projection de la longueur sur le vecteur normal au plan hz (sittingplane) mais pas necessaire ici puisqu'on calcule la distance entre 2 pt et qu'on resize toutes les dim
-
+			
 
             //------------------<seated height
             MatrixXd points4(4,3);
@@ -297,11 +297,13 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             VectorXd vec =  coords->at(landmark.at("HEAD_ORIGIN"))-coords->at(landmark.at("SITTING_SURFACE_ORIGIN"));
             vec.row(3)<<1;
 
-            double length = planeNormal->dot(vec.topRows(3)) / planeNormal->norm();
-
-            v1 = planeNormal->normalized();
+            double length = abs(planeNormal->dot(vec.topRows(3)) / planeNormal->norm());
+			std::cout<<"length : "<<length<<std::endl;
+			std::cout<<"planenormal : "<<std::endl<<(*planeNormal)<<std::endl;
+            v1 = (planeNormal->normalized());
+			std::cout<<"v1 : "<<std::endl<<v1<<std::endl;
             v2 = (projectedPoints4->row(0) - projectedPoints4->row(2)).transpose();
-            v3 = v1.cross(v2);
+            v3 = (v1).cross(v2);
 
             base<<v1,v2.normalized(),v3.normalized();
              _bodyGraph.getNode(_metadata.TRUNK->first)->setFrame(base);
@@ -314,7 +316,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             
             _bodyGraph.getNode(_metadata.TRUNK->first)->setTransform(transform);
             //-----------------seated height/>
-
+			
             //--------------<headheight--------------
             points4<<coords->at(landmark.at("FRANKFORT_PLANE_RIGHT")).topRows(3).transpose(),coords->at(landmark.at("FRANKFORT_PLANE_POSTERIOR")).topRows(3).transpose(),
                 coords->at(landmark.at("FRANKFORT_PLANE_LEFT")).topRows(3).transpose(),coords->at(landmark.at("FRANKFORT_PLANE_ANTERIOR")).topRows(3).transpose();
@@ -331,7 +333,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
 
             vec =  coords->at(landmark.at("HEAD_TOP"))-coords->at(landmark.at("HEAD_MENTON_LANDMARK"));
             vec.row(3)<<1;
-            length = planeNormal->dot(vec.topRows(3)) / planeNormal->norm();
+            length = abs(planeNormal->dot(vec.topRows(3)) / planeNormal->norm());
 
 
             scale_factor = _lastTargetDimensionResult->at("HEAD_TO_CHIN_HEIGHT") / length;
@@ -364,7 +366,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
 
             vec.topRows(3) =  projectedPoints4->row(3) - projectedPoints4->row(1);
             vec.row(3)<<1;
-            length = v3.dot(vec.topRows(3))/v3.norm();
+            length = abs(v3.dot(vec.topRows(3))/v3.norm());
 
 
             scale_factor = _lastTargetDimensionResult->at("HEAD_LENGTH") / length;
@@ -997,7 +999,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             vec2.topRows(3)=  projectedPoints4->row(1) -  projectedPoints4->row(3);
             vec2.row(3)<<1;
             length = vec2.topRows(3).norm();
-            scale_factor = _lastTargetDimensionResult->at("BUTTOCK_DEPTH") / length;
+            scale_factor = _lastTargetDimensionResult->at("BUTTOCK_DEPTH") *0.9 / length;
             transform.diagonal().row(2)<<scale_factor; 
 
             _bodyGraph.getNode(_metadata.PELVIS->first)->setTransform(transform);
@@ -1120,7 +1122,8 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             _bodyGraph.getNode(_metadata.SHOULDER->first)->setTransform(transform);
 
             //--------------shoulderbreadth />-------------
-
+			
+				
             //--------------<shoulderheight--------------
             points4<<coords->at(landmark.at("SITTING_PLANE_RIGHT")).topRows(3).transpose(),coords->at(landmark.at("SITTING_PLANE_ANTERIOR")).topRows(3).transpose(),
                 coords->at(landmark.at("SITTING_PLANE_LEFT")).topRows(3).transpose(),coords->at(landmark.at("SITTING_PLANE_POSTERIOR")).topRows(3).transpose();
@@ -1129,11 +1132,14 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             vec = coords->at(landmark.at("RIGHT_ACROMIALE_LANDMARK"))-coords->at(landmark.at("SITTING_SURFACE_ORIGIN"));
             vec.row(3)<<1;
 
-            length = planeNormal->dot(vec.topRows(3)) / planeNormal->norm();
+            length = abs(planeNormal->dot(vec.topRows(3)) / planeNormal->norm());
+			std::cout<<"length : "<<length<<std::endl;
+			std::cout<<"planenormal : "<<std::endl<<(*planeNormal)<<std::endl;
 
-            v1 = planeNormal->normalized();
+            v1 = ((length>0)?1:-1)*(planeNormal->normalized());
+				std::cout<<"v1 : "<<std::endl<<v1<<std::endl;
             v2 = (projectedPoints4->row(0) - projectedPoints4->row(2)).transpose();
-            v3 = v1.cross(v2);
+            v3 = (((length>0)?1:-1)*v1).cross(v2);
 
             base<<v1,v2.normalized(),v3.normalized();
             _bodyGraph.getNode(_metadata.SHOULDER_HEIGHT->first)->setFrame(base);
@@ -1145,15 +1151,15 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
 
             _bodyGraph.getNode(_metadata.SHOULDER_HEIGHT->first)->setTransform(transform);
             //--------------shoulderheight />-------------
-
+			
             
             //--------------<rightArmpit------------------
-            points4<<coords->at(landmark.at("RIGHT_ANTERIOR_SCYE_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_POSTERIOR_SCYE_LANDMARK")).topRows(3).transpose(),
-                coords->at(landmark.at("RIGHT_ACROMIALE_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("ARMPIT_RIGHT_CENTER")).topRows(3).transpose();
-            piper::BodyDimPers::leastSquarePlane(points4,planeNormal,D,R,projectedPoints4);
-            fitCircle(projectedPoints4->topRows(3),circleCenter,radius);
+            points<<coords->at(landmark.at("RIGHT_ANTERIOR_SCYE_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("RIGHT_POSTERIOR_SCYE_LANDMARK")).topRows(3).transpose(),
+                coords->at(landmark.at("RIGHT_ACROMIALE_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("ARMPIT_RIGHT_CIRCUMFERENCE_4")).topRows(3).transpose(),coords->at(landmark.at("ARMPIT_RIGHT_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
-            v2 = (projectedPoints4->row(3) - projectedPoints4->row(2)).transpose();
+            v2 = (projectedPoints->row(4) - projectedPoints->row(2)).transpose();
             v3 = v1.cross(v2);
             double initShoulderHeight=length;
             base<<v1,v2.normalized(),v3.normalized();
@@ -1166,12 +1172,12 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             //--------------rightArmpit/>-----------------
             
             //--------------<leftArmpit------------------
-            points4<<coords->at(landmark.at("LEFT_ANTERIOR_SCYE_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("LEFT_POSTERIOR_SCYE_LANDMARK")).topRows(3).transpose(),
-                coords->at(landmark.at("LEFT_ACROMIALE_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("ARMPIT_LEFT_CENTER")).topRows(3).transpose();
-            piper::BodyDimPers::leastSquarePlane(points4,planeNormal,D,R,projectedPoints4);
-            fitCircle(projectedPoints4->topRows(3),circleCenter,radius);
+            points<<coords->at(landmark.at("LEFT_ANTERIOR_SCYE_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("LEFT_POSTERIOR_SCYE_LANDMARK")).topRows(3).transpose(),
+                coords->at(landmark.at("LEFT_ACROMIALE_LANDMARK")).topRows(3).transpose(),coords->at(landmark.at("ARMPIT_LEFT_CIRCUMFERENCE_4")).topRows(3).transpose(),coords->at(landmark.at("ARMPIT_LEFT_CENTER")).topRows(3).transpose();
+            piper::BodyDimPers::leastSquarePlane(points,planeNormal,D,R,projectedPoints);
+            fitCircle(projectedPoints->topRows(4),circleCenter,radius);
             v1 = planeNormal->normalized();
-            v2 = (projectedPoints4->row(3) - projectedPoints4->row(2)).transpose();
+            v2 = (projectedPoints->row(4) - projectedPoints->row(2)).transpose();
             v3 = v1.cross(v2);
 
             base<<v1,v2.normalized(),v3.normalized();
@@ -1183,7 +1189,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             _bodyGraph.getNode(_metadata.LEFT_ARMPIT->first)->setTransform(transform);
             //--------------leftArmpit/>-----------------
 
-
+			
 			/*MatrixXd pts;
 			std::shared_ptr<VectorXd> ABC=std::make_shared<VectorXd>();
 			std::shared_ptr<MatrixXd> ptsP=std::make_shared<MatrixXd>();

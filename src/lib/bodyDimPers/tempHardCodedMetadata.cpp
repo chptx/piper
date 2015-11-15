@@ -160,6 +160,8 @@ namespace BodyDimPers {
                 m_landmarkNameIds.insert(std::make_pair("LEFT_ELBOW_CENTER",199));
                 m_landmarkNameIds.insert(std::make_pair("LEFT_BICEPS_CENTER",200));
                 m_landmarkNameIds.insert(std::make_pair("ARMPIT_LEFT_CENTER",201));
+				m_landmarkNameIds.insert(std::make_pair("ARMPIT_RIGHT_CIRCUMFERENCE_4",202));
+				m_landmarkNameIds.insert(std::make_pair("ARMPIT_LEFT_CIRCUMFERENCE_4",203));
     }
 
     void tempHardCodedMetadata::mapPtIdsToEntities(std::map<std::string, std::vector<unsigned int > >& m_entitiesCtrlPtIds){
@@ -291,6 +293,8 @@ namespace BodyDimPers {
                 (*LEFT_ELBOW).second.push_back(199);
                 (*LEFT_BICEPS).second.push_back(200);
                 (*LEFT_ARMPIT).second.push_back(201);
+				(*RIGHT_ARMPIT).second.push_back(202);                
+				(*LEFT_ARMPIT).second.push_back(203);
                 
                 (*RIGHT_ARM).second.push_back(98);
                 (*RIGHT_ARM).second.push_back(101);
