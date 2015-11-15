@@ -60,6 +60,15 @@ namespace piper {
             m_groupToOptimize = Vid;
         }
 
+        void meshOptimizerInterface::optimizeMeshQuality(std::vector<hbm::ElemDef>& elemdef, hbm::Nodes& nd) {
+            meshOptimizer myoptimizer;
+            myoptimizer.setMesh(elemdef, nd);
+            Mesquite2::MsqError err;
+            myoptimizer.mark_skin_fixed(err);
+            myoptimizer.optmizeMesh_Untangle();
+            myoptimizer.optmizeMesh_ShapeSizeImprover();
+        }
+        
         void meshOptimizerInterface::optimizeMeshQuality(hbm::Id const id) {
             //if (!isOptimized()) {
                 meshOptimizer myoptimizer;
@@ -76,9 +85,9 @@ namespace piper {
                 it = std::unique(nid.begin(), nid.end());
                 nid.resize(std::distance(nid.begin(), it));
                 for (hbm::VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
-                    if (!femoptim.idExist<hbm::Node>(*itn)) {
+                    //if (!femoptim.idExist<hbm::Node>(*itn)) {
                         femoptim.set<hbm::Node>(m_hbm->fem().get<hbm::Node>(*itn));
-                    }
+                    //}
                 }
                 myoptimizer.setMesh(femoptim);
                 Mesquite2::MsqError err;

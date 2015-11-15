@@ -27,6 +27,7 @@ namespace piper {
             void identifyLowQualityGroup(double const& threshold, std::vector<hbm::Id>& Vid, std::vector<int>& numbelem);
             void optimizeMeshQuality();
             void optimizeMeshQuality(hbm::Id const id);
+            void optimizeMeshQuality(std::vector<hbm::ElemDef>& elemdef, hbm::Nodes& nd);
 
             bool isOptimized() {return m_isOptimized; };
 

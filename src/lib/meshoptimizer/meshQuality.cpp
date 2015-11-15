@@ -40,6 +40,7 @@ namespace piper {
 
         void meshQuality::setMesh(piper::hbm::FEModel& fem) {
             m_mesh->setMesh(fem);
+            //std::cout << "VTK mesh :" << m_mesh->getVTKMesh()->GetNumberOfPoints() << " - " << m_mesh->getVTKMesh()->GetNumberOfCells() << std::endl;
             //cell iterator
             vtkCellIterator *iter = m_mesh->getVTKMesh()->vtkDataSet::NewCellIterator();
             iter = m_mesh->getVTKMesh()->vtkUnstructuredGrid::NewCellIterator();

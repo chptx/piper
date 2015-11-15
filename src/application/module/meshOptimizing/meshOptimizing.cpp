@@ -8,6 +8,8 @@
 #include <QCoreApplication>
 #include <QtQuick>
 #include <utility>
+#include <QFuture>
+#include <QtConcurrent/QtConcurrent>
 
 #include <tinyxml/tinyxml2.h>
 
@@ -102,58 +104,94 @@ void TableQualityModel::clear() {
 }
 
 
-MeshOptimizing::MeshOptimizing() : m_tablemodel(new TableQualityModel()), m_threshold(0.2)
+MeshOptimizing::MeshOptimizing() : m_tablemodel(new TableQualityModel()), m_threshold(0.05), m_busy(false), 
+m_outMessage(), m_outStream(&m_outMessage, QIODevice::Append)
 {
-    connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::init);
-    init();
+    connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
+    connect(this, &MeshOptimizing::modelChanged, this->m_tablemodel, &TableQualityModel::resetData);
+
+    //connect(&Context::instance(), &Context::isBusyChanged, this, &MeshOptimizing::isBusyChanged);
+    connect(&m_optimWatcher, SIGNAL(started()),
+        SLOT(onOptimStarted()));
+    connect(&m_optimWatcher, SIGNAL(finished()),
+        SLOT(onOptimFinished()));
+
 }
 
-QString MeshOptimizing::info() const
-{
-    return m_info;
+
+bool MeshOptimizing::isBusy() const {
+    return m_busy;
 }
 
-void MeshOptimizing::init()
-{
+void MeshOptimizing::setBusy(bool busy) {
+    if (m_busy != busy) {
+        m_busy = busy;
+        Context::instance().setBusyModel(m_busy);
+        emit isBusyChanged();
+    }
+}
 
-	m_info.clear();
+void MeshOptimizing::clearLog()
+{
+    m_outMessage.clear();
+    emit optimMessageChanged();
+}
+
+void MeshOptimizing::onOptimStarted() {
+    setBusy(true);
+}
+void MeshOptimizing::onOptimFinished() {
+    setBusy(false);
+    LogStream() << DONE << lendl;
+    emit modelChanged();
+    emit optimMessageChanged();
+}
+
+void MeshOptimizing::reset() {
+    clearLog();
+    LogStream() << START << QStringLiteral("Init mesh optimization...") << lendl;
+    emit optimMessageChanged();
+    m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::init, &Context::instance().model()));
+}
+
+void MeshOptimizing::init(hbm::HumanBodyModel* hbm)
+{
+    //Context::instance().setBusyProject(true);
+    //emit Context::instance().isBusyChanged();
 	m_tablemodel->clear();
     m_vid.clear();
     m_vnum.clear();
     m_vpartid.clear();
     m_vpartname.clear();
 
-	QTextStream out(&m_info, QIODevice::WriteOnly);
 
     myoptimizer.reset();
-    out << START << " Init mesh optimization to " << lendl;
-    emit infoChanged();
-    myoptimizer.initialize(Context::instance().model());
-    out << DONE << " Init mesh optimization to " << lendl;
-    out << START << " Compute mesh quality " << lendl;
-    emit infoChanged();
+    //emit infooptimChanged();
+    myoptimizer.initialize(*hbm);
+    //std::cout << " Compute mesh quality " << std::endl;
+    //emit infooptimChanged();
     myoptimizer.computeMeshQuality();
-    out << DONE << " Compute mesh quality " << lendl;
-    emit infoChanged();
+    //std::cout << " Compute mesh quality done " << std::endl;
+    //emit infooptimChanged();
     myoptimizer.identifyLowQualityGroup(m_threshold, m_vid, m_vnum);
 
-    hbm::FEModel const& fem = Context::instance().model().fem();
+    //hbm::FEModel const& fem = Context::instance().model().fem();
     hbm::Id curid;
     std::string curname;
     std::string curkeyword;
+    std::cout << m_vid.size() << std::endl;
     if (m_vid.size() > 0) {
         for (hbm::VId::const_iterator it = m_vid.begin(); it != m_vid.end(); ++it) {
-            fem.getInfoId<hbm::GroupElements3D>(*it, curkeyword, curid, curname);
+            hbm->fem().getInfoId<hbm::GroupElements3D>(*it, curkeyword, curid, curname);
             m_vpartid.push_back(curid);
-            m_vpartname.push_back(fem.get<hbm::GroupElements3D>(*it)->getName());
+            m_vpartname.push_back(hbm->fem().get<hbm::GroupElements3D>(*it)->getName());
             m_vpartkeywords.push_back(curkeyword);
         }
     }
 
-
+    //Context::instance().setBusyProject(false);
+    //emit Context::instance().isBusyChanged();
     m_tablemodel->construct(m_vpartid, m_vpartname, m_vnum);
-    emit infoChanged();
-
 }
 
 
@@ -161,20 +199,47 @@ TableQualityModel* MeshOptimizing::getModel(  )  {
 	return m_tablemodel;
 }
 
-void MeshOptimizing::doMeshOptim(){
-    Context::log() << START << QStringLiteral("Apply mesh optimization...") << lendl;
-   
-     QTextStream out(&m_info, QIODevice::WriteOnly);
+void MeshOptimizing::doingMeshOptim(){
+    LogStream() << START << QStringLiteral("Apply mesh optimization...") << lendl;
+    m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doMeshOptim, &Context::instance().model()));
+
+}
+
+void MeshOptimizing::doMeshOptim(hbm::HumanBodyModel* hbm){
      hbm::Id curid;
      std::string curname;
      std::string curkeyword;
-     hbm::FEModel const& fem = Context::instance().model().fem();
      for (size_t n = 0; n < m_vid.size(); n++) {
-         fem.getInfoId<hbm::GroupElements3D>(m_vid[n], curkeyword, curid, curname);
-         out << INFO << " Apply mesh optimization to " << QString::fromStdString(fem.get<hbm::GroupElements3D>(m_vid[n])->getName()) <<
-             " -" << curid << lendl;
-         emit infoChanged();
-         myoptimizer.optimizeMeshQuality(m_vid[n]);
+         hbm->fem().getInfoId<hbm::GroupElements3D>(m_vid[n], curkeyword, curid, curname);
+         std::cout << " Apply mesh optimization to " << hbm->fem().get<hbm::GroupElements3D>(m_vid[n])->getName() <<
+             " -" << m_vid[n] << std::endl;
+         //out << INFO << " Apply mesh optimization to " << QString::fromStdString(fem.get<hbm::GroupElements3D>(m_vid[n])->getName()) <<
+         //    " -" << m_vid[n] << lendl;
+         //emit infooptimChanged();
+         //
+         hbm::FEModel femoptim;
+         hbm::SId cur = hbm->fem().get<hbm::GroupElements3D>(m_vid[n])->get();
+         hbm::VId nid;
+         for (hbm::SId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
+             hbm::ElemDef& elem = hbm->fem().get<hbm::Element3D>(*ite)->get();
+             nid.insert(nid.end(), elem.begin(), elem.end());
+             femoptim.set<hbm::Element3D>(hbm->fem().get<hbm::Element3D>(*ite));
+         }
+         std::sort(nid.begin(), nid.end());
+         hbm::VId::iterator it;
+         it = std::unique(nid.begin(), nid.end());
+         nid.resize(std::distance(nid.begin(), it));
+         for (hbm::VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
+             femoptim.set<hbm::Node>(hbm->fem().get<hbm::Node>(*itn));
+         }
+         femoptim.setMeshDef_INDEX();
+         std::vector<ElemDef> elemedef;
+         hbm::Elements3D const& elem3d = femoptim.getElements3D();
+         for (hbm::Elements3D::const_iterator ite = elem3d.begin(); ite != elem3d.end(); ++ite)
+             elemedef.push_back(elem3d.curDef(ite)->get());
+         myoptimizer.optimizeMeshQuality(elemedef, femoptim.getNodes());
+         femoptim.setMeshDef_NID();
+
      }
      myoptimizer.computeMeshQuality();
      myoptimizer.identifyLowQualityGroup(m_threshold, m_vidafter, m_vnumafter);
@@ -190,13 +255,6 @@ void MeshOptimizing::doMeshOptim(){
          else
              m_tablemodel->setData(n, 3, 0);
      }
-
-
-	//out << DONE << " Apply Scaling values to parameters..." <<  lendl;
-
-    //emit infoChanged();
-
-	Context::log() << DONE << QStringLiteral("Apply mesh optimization...") << lendl;
     return;
 }
 

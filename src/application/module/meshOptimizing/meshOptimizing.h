@@ -55,6 +55,12 @@ public:
 	void clear();
 	//private:
     QList<TableQualityItem*> items;
+
+    public slots:
+    void resetData() {
+        this->beginResetModel();
+        this->endResetModel();
+    }
 };
 
 
@@ -62,26 +68,34 @@ public:
 class MeshOptimizing : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(QString info READ info NOTIFY infoChanged)
-	Q_PROPERTY(TableQualityModel* m_tablemodel READ getModel)
+    Q_PROPERTY(QString optimMessage READ optimMessage NOTIFY optimMessageChanged)
+    Q_PROPERTY(bool isBusy READ isBusy NOTIFY isBusyChanged)
+    Q_PROPERTY(TableQualityModel* m_tablemodel READ getModel)
 public:
     MeshOptimizing();
 	Q_INVOKABLE TableQualityModel* getModel( ) ;
 
-    QString info() const;
-    
-    Q_INVOKABLE void doMeshOptim();
+    QString infooptim() const;
+    bool isBusy() const;
+    void setBusy(bool busy);
+    void init(hbm::HumanBodyModel* fem);
+
+    void doMeshOptim(hbm::HumanBodyModel* fem);
+    QString const& optimMessage() const { return m_outMessage; }
 
 public slots:
-    void init();
+    void reset();
+    void onOptimStarted();
+    void onOptimFinished();
+    void doingMeshOptim();
 
 signals:
-    void infoChanged();
+    void optimMessageChanged();
     void modelChanged();
-	//void datachanged();
+    void isBusyChanged();
 
 private:
-    QString m_info;
+    bool m_busy; //true=busy
 	//std::set<std::string> m_listparamnames;
 	TableQualityModel* m_tablemodel;
     meshoptimizer::meshOptimizerInterface myoptimizer;
@@ -93,9 +107,17 @@ private:
     std::vector<std::string> m_vpartkeywords;
     double m_threshold;
 
+
+    QFutureWatcher<void> m_optimWatcher;
+    QString m_outMessage;
+    QTextStream m_outStream;
+    QTextStream& LogStream() { return m_outStream; }
+    void clearLog();
+
 };
 
 }
 }
 
 Q_DECLARE_METATYPE(piper::meshoptimizing::TableQualityModel*)
+Q_DECLARE_METATYPE(piper::meshoptimizing::MeshOptimizing*)

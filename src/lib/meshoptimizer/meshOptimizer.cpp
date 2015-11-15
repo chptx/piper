@@ -76,6 +76,46 @@ namespace piper {
             setMesh(femodel);
         }
 
+        void meshOptimizer::setMesh(std::vector<hbm::ElemDef>& elemdef, hbm::Nodes& nd) {
+            //hbm::VId listnid = nd.listId();
+            //std::cout << nd.size() << " -" << listnid[0] << " - " << listnid[listnid.size() - 1] << std::endl;
+            elements.clear();
+            coord.clear();
+            vid.clear();
+            eid.clear();
+            int count = 0;
+            adjacencies.resize(nd.size());
+            for (std::vector<hbm::ElemDef>::iterator it = elemdef.begin(); it != elemdef.end(); ++it) {
+                std::vector<size_t> elemconv(it->begin(), it->end());
+                elements.push_back(elemconv);
+                if (elemconv.size() == 4)
+                    element_topology.push_back(Mesquite2::EntityTopology::TETRAHEDRON);
+                else if (elemconv.size() == 5)
+                    element_topology.push_back(Mesquite2::EntityTopology::PYRAMID);
+                else if (elemconv.size() == 6)
+                    element_topology.push_back(Mesquite2::EntityTopology::PRISM);
+                else if (elemconv.size() == 8)
+                    element_topology.push_back(Mesquite2::EntityTopology::HEXAHEDRON);
+                eid.push_back((ElementHandle)count);
+                //
+                for (std::vector<size_t>::const_iterator itn = elemconv.begin(); itn != elemconv.end(); ++itn) {
+                    adjacencies[*itn].push_back(count);
+                }
+                count++;
+            }
+            for (hbm::Nodes::const_iterator it = nd.begin(); it != nd.end(); ++it) {
+                //for (hbm::VId::const_iterator it = nid.begin(); it != nid.end(); ++it) {
+                vid.push_back((VertexHandle)nd.curId(it));
+                double *coordarray = &(it->second->get()[0]);
+                Eigen::Map<Eigen::Vector3d> mapvector(coordarray, 3);
+                coord.push_back(&coordarray[0]);
+                flag_fixed_vertices.push_back(false);
+                vertices_bytes.push_back('\0');
+            }
+
+
+        }
+
         void meshOptimizer::setMesh(hbm::FEModel& femodel) {
             femodel.setMeshDef_INDEX();
             elements.clear();
@@ -123,7 +163,8 @@ namespace piper {
                     if ((*itn + 1) > adjacencies.size())
                         adjacencies.resize((*itn + 1));
                     adjacencies[*itn].push_back(count);
-                }                count++;
+                }            
+                count++;
             }
             std::sort(nid.begin(), nid.end());
             hbm::VId::iterator it;
@@ -141,6 +182,13 @@ namespace piper {
             femodel.setMeshDef_NID();
         }
 
+        int meshOptimizer::get_NumberNoFixedNodes() {
+            int count = 0;
+            for (size_t i = 0; i < getNumberVertices(); ++i) {
+                if (!flag_fixed_vertices.at(i))
+                    count++;
+            }
+        }
 
         int meshOptimizer::get_geometric_dimension(Mesquite2::MsqError &err) {
             return 3;
@@ -425,13 +473,31 @@ namespace piper {
             Mesquite2::MsqError err;
             Mesquite2::UntangleWrapper myUntangle;
             myUntangle.set_untangle_metric(Mesquite2::UntangleWrapper::UntangleMetric::SHAPESIZE);
+            //myUntangle.do_jacobi_optimization();
+            //myUntangle.enable_culling(false);
             myUntangle.quality_assessor().disable_printing_results();
+            int nbinverted, nbundef;
+ 
+            Mesquite2::QualityAssessor quality = myUntangle.quality_asssessor();
+            Mesquite2::InstructionQueue qualityQueue;
+
+            qualityQueue.add_quality_assessor(&quality,err);
+            qualityQueue.run_instructions(this, err);
+
+            if (quality.get_inverted_element_count(nbinverted, nbundef, err)) {
+                if (nbinverted > 0) {
+                    std::cout << "inverted = " << nbinverted << std::endl;
+                    //myUntangle.set_cpu_time_limit(60);
+                    myUntangle.run_instructions(this, err);
+                    int nbinverted2, nbundef2;
+                    Mesquite2::QualityAssessor quality2 = myUntangle.quality_asssessor();
+                    if (quality2.get_inverted_element_count(nbinverted2, nbundef2, err))
+                        std::cout << "inverted after = " << nbinverted2 << std::endl;
+
+                }
+            }
             //
-            //Mesquite2::MeshDomainAssoc myMeshandDomain(this, nullptr, false, false, false);
-            //Mesquite2::Settings* settings = new Mesquite2::Settings();
-            //Mesquite2::QualityAssessor* qa = new Mesquite2::QualityAssessor();
-            //
-            myUntangle.run_instructions(this, err);
+
         }
 
         void meshOptimizer::set_all_fixed_flags(bool value, Mesquite2::MsqError& err) {

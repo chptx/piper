@@ -13,18 +13,21 @@ Item {
 
     Component.onCompleted: {
         visible = true;
+		myMeshoptimizing.reset();
     }
 
     property int margin: 10
 	
 
 	SplitView {
+		enabled:!myMeshoptimizing.isBusy
 	    Layout.fillHeight: true
 	    Layout.fillWidth: true
 		Layout.minimumHeight: 100
 		anchors.fill: parent
 	    orientation: Qt.Vertical
 		TableView {
+			enabled:!myMeshoptimizing.isBusy
 			id: listparamnames
 			Layout.minimumHeight: 100
 			Layout.fillWidth: true
@@ -66,10 +69,11 @@ Item {
 
 
 		TextArea {
-		    id: display
+			enabled:!myMeshoptimizing.isBusy
+		    id: optimMessage
 		    textFormat: TextEdit.RichText
 		    readOnly: true
-		    text:myMeshoptimizing.info
+		    text:myMeshoptimizing.optimMessage
 			height: 250
 			Layout.minimumHeight: 100
 			Layout.fillWidth: true
@@ -88,6 +92,14 @@ Item {
         id: applyMeshOptimAction
         text: qsTr("Apply Mesh Optimization")
         shortcut: StandardKey.Refresh
-        onTriggered: myMeshoptimizing.doMeshOptim()
+        onTriggered: myMeshoptimizing.doingMeshOptim()
     }
+
+	//BusyIndicator {
+    //    id: busyIndicatorOptim
+    //    anchors.centerIn: parent
+    //    width: 100
+    //    height: width
+    //    running: myMeshoptimizing.isBusy
+    //}
 }

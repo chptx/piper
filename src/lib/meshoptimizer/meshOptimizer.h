@@ -28,7 +28,10 @@ namespace piper {
             meshOptimizer(){};
             meshOptimizer(hbm::FEModel& femodel);
             void setMesh(hbm::FEModel& femodel);
-
+            void setMesh(std::vector<hbm::ElemDef>& elemdef, hbm::Nodes& nd);
+            int get_NumberNoFixedNodes();
+            int getNumberVertices() const { return coord.size(); };
+            int getNumberElements() const { return elements.size(); };
             void optmizeMesh();
             //implemente interface for Mesquite
             //************ Operations on entire mesh ****************
@@ -381,7 +384,6 @@ namespace piper {
             };
 
        private:
-            int num_vertices, num_elements;
             // elements
             std::vector<std::vector<size_t>> elements;
             //hbm::Id *eid;
