@@ -712,10 +712,123 @@ namespace piper {
 				
 				/***********************************Hip*********************************/
 				
+				//---------------Hip----------------------
+				Node mid1;
+				double mid1x, mid1y, mid1z;
+				mid1x = (m_hbm_contours->Right_Thigh[m_hbm_contours->Right_Thigh.size() - 1]->centroid.getCoordX() + m_hbm_contours->Left_Thigh[m_hbm_contours->Left_Thigh.size() - 1]->centroid.getCoordX()) / 2;
+//				yhip = (m_hbm_contours->Right_Thigh[m_hbm_contours->Right_Thigh.size() - 1]->centroid.getCoordY() + m_hbm_contours->Left_Thigh[m_hbm_contours->Left_Thigh.size() - 1]->centroid.getCoordY()) / 2;
+				mid1y = 0;
+				mid1z = (m_hbm_contours->Right_Thigh[m_hbm_contours->Right_Thigh.size() - 1]->centroid.getCoordZ() + m_hbm_contours->Left_Thigh[m_hbm_contours->Left_Thigh.size() - 1]->centroid.getCoordZ()) / 2;
+				mid1.setCoord(mid1x, mid1y, mid1z);
 				
+
+				Node mid2;
+				double mid2x, mid2y, mid2z;
+
+				Node rtmodc = m_hbm_contours->Right_Thigh[m_hbm_contours->Right_Thigh.size() - 1]->centroid_calculation();
+				Node ltmodc = m_hbm_contours->Left_Thigh[m_hbm_contours->Left_Thigh.size() - 1]->centroid_calculation();
+				mid2x = (rtmodc.getCoordX() + ltmodc.getCoordX() ) / 2;
+				mid2y = (rtmodc.getCoordY() + ltmodc.getCoordY()) / 2;
+				mid2z = (rtmodc.getCoordZ() + ltmodc.getCoordZ()) / 2;
+				mid2.setCoord(mid2x, mid2y, mid2z);
+
+				dist1 = repo.distance(mid1, mid2);
+				del1 = 0, del2 = 0, sum1 = 0, sum2 = 0;
+
+				division = m_hbm_contours->Hip.size() - 18;
+
+				del1 = (ratios[13] - ratios[15]) / (division);
+
+				del2 = (ratios[14] - ratios[16]) / (division);
+
+				sum1 = ratios[15];
+
+				sum2 = ratios[16];
+
+				a = m_hbm_contours->Hip[0]->centroid;
+
+				dist = repo.distance(mid1, a);
+				c_dist1 = dist;
+				centroid_distance1.push_back(dist);
+				cumulative_distance1.push_back(c_dist1);
+
 				
-				
-				
+
+
+
+				for (int i = 1; i<m_hbm_contours->Hip.size(); i++)
+				{
+					dist = repo.distance(m_hbm_contours->Hip[i - 1]->centroid, m_hbm_contours->Hip[i]->centroid);
+					c_dist1 = c_dist1 + dist;
+					centroid_distance1.push_back(dist);
+					cumulative_distance1.push_back(c_dist1);
+				}
+
+				for (int i = 0; i<m_hbm_contours->Hip.size(); i++)
+				{
+
+
+					for (int w = 0; w < m_hbm_contours->Hip.at(i)->contour_points.size(); w++){
+						all_contours_initial.push_back(*m_hbm_contours->Hip.at(i)->contour_points.at(w));
+					}
+
+
+
+
+
+
+					int idhip = m_hbm_contours->Hip[i]->contid;
+
+					repo.translate_contour(contm, idhip, dist1, mid1, mid2);
+
+					dist3 = cumulative_distance1[i] * (gebod_value[4] - gebod_value[23]) / (body_value[4] - body_value[23]) - cumulative_distance1[i];
+					
+					if (i != 0)
+						repo.translate_contour(contm, idhip , dist3, m_hbm_contours->Hip[i - 1]->centroid, m_hbm_contours->Hip[i]->centroid);
+					else
+						repo.translate_contour(contm, idhip, dist3, mid1, a);
+
+	/*				if (i<18)
+					{
+						dynamic_pointer_cast<circle_contour>(hbm_contours.Hip[i])->c_modified.R1 = dynamic_pointer_cast<circle_contour>(hbm_contours.Hip[i])->c_modified.R1 * sum1;
+						dynamic_pointer_cast<circle_contour>(hbm_contours.Hip[i])->c_modified.R2 = dynamic_pointer_cast<circle_contour>(hbm_contours.Hip[i])->c_modified.R2 * sum2;
+						dynamic_pointer_cast<circle_contour>(hbm_contours.Hip[i])->generate_circle(true);
+					}
+					else
+					{
+						sum1 = sum1 + del1;
+						dynamic_pointer_cast<circle_contour>(hbm_contours.Hip[i])->c_modified.R1 = dynamic_pointer_cast<circle_contour>(hbm_contours.Hip[i])->c_modified.R1 * sum1;
+
+						sum2 = sum2 + del2;
+						dynamic_pointer_cast<circle_contour>(hbm_contours.Hip[i])->c_modified.R2 = dynamic_pointer_cast<circle_contour>(hbm_contours.Hip[i])->c_modified.R2 * sum2;
+						dynamic_pointer_cast<circle_contour>(hbm_contours.Hip[i])->generate_circle(true);
+					}
+					*/
+
+
+					for (int w = 0; w < m_hbm_contours->Hip.at(i)->contour_points.size(); w++){
+						all_contours_final.push_back(*m_hbm_contours->Hip.at(i)->contour_points.at(w));
+					}
+
+
+				}
+
+				dist1 = 0; dist2 = 0;
+				dist = 0;
+				c_dist1 = 0;
+				centroid_distance1.clear();
+				cumulative_distance1.clear();
+
+
+
+
+
+
+
+
+
+
+
 				
 				/***********************************Hip*********************************/
 
