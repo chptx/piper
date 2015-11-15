@@ -364,7 +364,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
                 for index,dof in enumerate(joint.mask):
                     if not dof:
                         dofValue[index]=joint.dofs.position[0][index]
-                target.setValue(piper.hbm.JointTargetValueCont(dofValue))
+                target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
                 piper.common.Context.instance().target().joint.append(target)
                 nbSavedTargets += 1
         piper.common.logInfo("Saved {0} targets".format(nbSavedTargets))
