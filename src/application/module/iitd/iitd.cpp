@@ -273,7 +273,7 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 	//NEW CONTOUR ================================================================================================
 
 	void iitd::setTool(int tool_id){
-		modelDisplayGLWidget->setTool(tool_id);
+		modelDisplayGLWidget->ACTIVE_TOOL = tool_id;
 		switch (tool_id){
 			case 0:
 				std::cout << "Activating NONE Tool \n";
@@ -289,6 +289,15 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 				break;
 		}
 	}
+
+	void iitd::makeFrames(int n){
+		modelDisplayGLWidget->makeFrames(n);
+	}
+
+	void iitd::makeFrameContour(int n, int fn){
+		modelDisplayGLWidget->makeFrameContour(n, fn);
+	}
+
 }
 
 }

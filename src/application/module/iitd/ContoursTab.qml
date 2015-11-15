@@ -42,11 +42,19 @@ ScrollView {
                             }
                         }
                         Button {
-                            id: test
+                            id: writeContoursXML
                             text: "Write XML"
                             tooltip: "Write XML"
                             onClicked: {
                                 myIitd.writeXML()
+                            }
+                        }
+                        Button {
+                            id: readContoursXML
+                            text: "Read XML"
+                            tooltip: "Read XML"
+                            onClicked: {
+                                myIitd.readContours()
                             }
                         }
                     }
@@ -272,6 +280,32 @@ ScrollView {
                         }
                     }
                 }
+                }
+                GroupBox{
+                    title:"Contour Editing"
+                    ColumnLayout{
+                        ExclusiveGroup { id: radioContourTools }
+                        RadioButton {id: noneTool; text: "None"; exclusiveGroup: radioContourTools ; checked: true ;property int a: 0;
+                            onClicked:{
+                                //myIitd.setTool(a);
+                            }
+                        }
+                        RadioButton {id: addContourTool; text: "Add Contour"; exclusiveGroup: radioContourTools ; checked: flase ;property int a: 1;
+                            onClicked:{
+                                //myIitd.setTool(a);
+                            }
+                        }
+                        RadioButton {id: delContourTool; text: "Delete Contour"; exclusiveGroup: radioContourTools ; checked: flase ;property int a: 2;
+                            onClicked:{
+                                //myIitd.setTool(a);
+                            }
+                        }
+                        RadioButton {id: editContourTool; text: "Edit Contour"; exclusiveGroup: radioContourTools ; checked: flase ;property int a: 3;
+                            onClicked:{
+                                //myIitd.setTool(a);
+                            }
+                        }
+                    }
                 }
             }
         }

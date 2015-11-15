@@ -105,7 +105,7 @@ public:
 	void prepare_buffers_elements3D(Vector3d normal , double origin[3] , int clipSide);
 	void prepare_buffers(Vector3d normal , double origin[3], int clipSide);
 
-	double f1[3], f2[3], f3[3], f0[3], f0_old[3], f1_old[3];
+	double f0[3], f1[3], f2[3], f3[3], f0_old[3], f1_old[3], f2_old[3], f3_old[3];
 	Vector3d frame1, frame2, frame3;
 	double plane_equation(Vector3d normal, double origin[3], double point[3]);
 //SECTION VIEW =========================================================================================
@@ -159,7 +159,8 @@ std::vector<double> ModelDisplayGLWidget::ray_intersection(double La[3], double 
 void serializePoints(tinyxml2::XMLElement* ele, double x, double y, double z);
 void writeXML();
 
-void setTool(int tool_id = 0);
+void makeFrames(int n = 1);
+void makeFrameContour(int n = 1, int fn=1);
 int ACTIVE_TOOL = 0;
 
 void plotPoint(double o1[3]);

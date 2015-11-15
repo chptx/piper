@@ -68,6 +68,9 @@ public:
 
 	Q_INVOKABLE void setTool(int tool_id);
 
+	Q_INVOKABLE void makeFrames(int n);
+	Q_INVOKABLE void makeFrameContour(int n, int fn);
+
 public slots:
 
 	void sync();

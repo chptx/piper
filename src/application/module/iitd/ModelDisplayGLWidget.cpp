@@ -3699,25 +3699,22 @@ void ModelDisplayGLWidget::PushSelectedCoordFrame(unsigned int frame_id,bool fra
 				
 						// CLIPPING ===========================================
 						if (f0[0] == NULL){
-							f0[0] = nodeorigin.getCoordX();		f0[1] = nodeorigin.getCoordY();		f0[2] = nodeorigin.getCoordZ();
 							f0_old[0] = nodeorigin.getCoordX();		f0_old[1] = nodeorigin.getCoordY();		f0_old[2] = nodeorigin.getCoordZ();
-
-							f1[0] = nodefirstdir.getCoordX();		f1[1] = nodefirstdir.getCoordY();		f1[2] = nodefirstdir.getCoordZ();
-							f1_old[0] = nodefirstdir.getCoordX();		f1_old[1] = nodefirstdir.getCoordY();		f1_old[2] = nodefirstdir.getCoordZ();
+							f1_old[0] = nodefirstdir.getCoordX();	f1_old[1] = nodefirstdir.getCoordY();	f1_old[2] = nodefirstdir.getCoordZ();
+							f2_old[0] = nodefirstdir.getCoordX();	f2_old[1] = nodefirstdir.getCoordY();	f2_old[2] = nodefirstdir.getCoordZ();
+							f3_old[0] = nodefirstdir.getCoordX();	f3_old[1] = nodefirstdir.getCoordY();	f3_old[2] = nodefirstdir.getCoordZ();
 						}
 						else{
 							f0_old[0] = f0[0];					f0_old[1] = f0[1];					f0_old[2] = f0[2];
-							f0[0] = nodeorigin.getCoordX();		f0[1] = nodeorigin.getCoordY();		f0[2] = nodeorigin.getCoordZ();
-
 							f1_old[0] = f1[0];					f1_old[1] = f1[1];					f1_old[2] = f1[2];
-							f1[0] = nodeorigin.getCoordX();		f1[1] = nodeorigin.getCoordY();		f1[2] = nodeorigin.getCoordZ();
+							f2_old[0] = f2[0];					f2_old[1] = f2[1];					f2_old[2] = f2[2];
+							f3_old[0] = f3[0];					f3_old[1] = f3[1];					f3_old[2] = f3[2];
 						}
-						f0[0] =  nodeorigin.getCoordX();		f0[1] =  nodeorigin.getCoordY();		f0[2] =  nodeorigin.getCoordZ();
-						f1[0] =  nodefirstdir.getCoordX();		f1[1] =  nodefirstdir.getCoordY();		f1[2] =  nodefirstdir.getCoordZ();
-						f2[0] =  nodeseconddir.getCoordX();		f2[1] =  nodeseconddir.getCoordY();		f2[2] =  nodeseconddir.getCoordZ();
-						f3[0] =  Third.x();						f3[1] =  Third.y();						f3[2] =  Third.z();
 
-
+						f0[0] = nodeorigin.getCoordX();			f0[1] = nodeorigin.getCoordY();			f0[2] = nodeorigin.getCoordZ();
+						f1[0] = nodefirstdir.getCoordX();		f1[1] = nodefirstdir.getCoordY();		f1[2] = nodefirstdir.getCoordZ();
+						f2[0] = nodeseconddir.getCoordX();		f2[1] = nodeseconddir.getCoordY();		f2[2] = nodeseconddir.getCoordZ();
+						f3[0] = Third.x();						f3[1] = Third.y();						f3[2] = Third.z();
 
 						frame1 = First;		frame2 = Second;	frame3 = Third;
 
@@ -4978,16 +4975,116 @@ std::vector<double> ModelDisplayGLWidget::ray_intersection(double La[3], double 
 	return point_t;
 }
 
-void ModelDisplayGLWidget::setTool(int tool_id){
-	ACTIVE_TOOL = tool_id;
-	switch (tool_id){
-		case 0:
-			Context::log() << INFO << "NONE tool activated" << endl;
-			break;
-		case 1:
-			Context::log() << INFO << "DISPLAY PLANE tool activated" << endl;
-			break;
+void ModelDisplayGLWidget::makeFrames(int n){
+	n = n + 1;
+	std::vector<float>* pcoordframebuffer = NULL;
+	std::vector<float>* pcb = NULL;
+	pcoordframebuffer = &vaxis;
+	pcb = &caxis;
+	double origin[3], point1[3], point2[3], point3[3], frac;
+	for (int i = 1; i < n; i++){
+		frac = (double)i / n;
+		origin[0] = f0_old[0] + (f0[0] - f0_old[0]) * frac;		origin[1] = f0_old[1] + (f0[1] - f0_old[1]) * frac;		origin[2] = f0_old[2] + (f0[2] - f0_old[2]) * frac;
+		point1[0] = f1_old[0] + (f1[0] - f1_old[0]) * frac;		point1[1] = f1_old[1] + (f1[1] - f1_old[1]) * frac;		point1[2] = f1_old[2] + (f1[2] - f1_old[2]) * frac;
+		point2[0] = f2_old[0] + (f2[0] - f2_old[0]) * frac;		point2[1] = f2_old[1] + (f2[1] - f2_old[1]) * frac;		point1[2] = f2_old[2] + (f2[2] - f2_old[2]) * frac;
+		point3[0] = f3_old[0] + (f3[0] - f3_old[0]) * frac;		point3[1] = f3_old[1] + (f3[1] - f3_old[1]) * frac;		point1[2] = f3_old[2] + (f3[2] - f3_old[2]) * frac;
+
+		Vector3d First((point1[0] - origin[0]), (point1[1] - origin[1]), (point1[2] - origin[2]));
+		Vector3d Second((point2[0] - origin[0]), (point2[1] - origin[1]), (point2[2] - origin[2]));
+
+		//Get Third Direction
+		Vector3d Third = First.cross(Second);
+
+		//Get Second Dir
+		Second = Third.cross(First);
+
+		//Scale according to widget window
+		int widget_width = size().width();
+		First.normalize();
+		Second.normalize();
+		Third.normalize();
+
+		First *= (widget_width*frameLineLength);
+		Second *= (widget_width*frameLineLength);
+		Third *= (widget_width*frameLineLength);
+
+		//Push Origin -1
+		pcoordframebuffer->push_back(origin[0]);
+		pcoordframebuffer->push_back(origin[1]);
+		pcoordframebuffer->push_back(origin[2]);
+
+		// Push R
+		pcb->push_back(1.0);
+		pcb->push_back(0);
+		pcb->push_back(0);
+
+		//Push First Direction
+		pcoordframebuffer->push_back(origin[0] + First.x());
+		pcoordframebuffer->push_back(origin[1] + First.y());
+		pcoordframebuffer->push_back(origin[2] + First.z());
+
+		pcb->push_back(1.0);
+		pcb->push_back(0);
+		pcb->push_back(0);
+
+
+		//Push Origin - 2
+		pcoordframebuffer->push_back(origin[0]);
+		pcoordframebuffer->push_back(origin[1]);
+		pcoordframebuffer->push_back(origin[2]);
+
+		//Push G
+		pcb->push_back(0);
+		pcb->push_back(1.0);
+		pcb->push_back(0);
+
+		//Push Second Direction
+		pcoordframebuffer->push_back(origin[0] + Second.x());
+		pcoordframebuffer->push_back(origin[1] + Second.y());
+		pcoordframebuffer->push_back(origin[2] + Second.z());
+
+		pcb->push_back(0);
+		pcb->push_back(1.0);
+		pcb->push_back(0);
+
+		//Push Origin - 3
+		pcoordframebuffer->push_back(origin[0]);
+		pcoordframebuffer->push_back(origin[1]);
+		pcoordframebuffer->push_back(origin[2]);
+
+		//Push B
+		pcb->push_back(0);
+		pcb->push_back(0);
+		pcb->push_back(1.0);
+
+		//Push third Direction
+		pcoordframebuffer->push_back(origin[0] + Third.x());
+		pcoordframebuffer->push_back(origin[1] + Third.y());
+		pcoordframebuffer->push_back(origin[2] + Third.z());
+
+		pcb->push_back(0);
+		pcb->push_back(0);
+		pcb->push_back(1.0);
 	}
+
+	update();
+}
+
+void ModelDisplayGLWidget::makeFrameContour(int n, int fn){
+	vaxis.clear();
+	caxis.clear();
+
+	double origin[3], point1[3], frac;
+
+	frac = (double)fn / n;
+
+	origin[0] = f0_old[0] + (f0[0] - f0_old[0]) * frac;		origin[1] = f0_old[1] + (f0[1] - f0_old[1]) * frac;		origin[2] = f0_old[2] + (f0[2] - f0_old[2]) * frac;
+	point1[0] = f1_old[0] + (f1[0] - f1_old[0]) * frac;		point1[1] = f1_old[1] + (f1[1] - f1_old[1]) * frac;		point1[2] = f1_old[2] + (f1[2] - f1_old[2]) * frac;
+
+	Vector3d First((point1[0] - origin[0]), (point1[1] - origin[1]), (point1[2] - origin[2]));
+
+	prepare_buffers(First, 3.0, origin);
+	update();
 }
 
 }
