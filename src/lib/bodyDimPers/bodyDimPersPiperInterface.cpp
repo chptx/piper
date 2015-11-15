@@ -1136,10 +1136,10 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
 			std::cout<<"length : "<<length<<std::endl;
 			std::cout<<"planenormal : "<<std::endl<<(*planeNormal)<<std::endl;
 
-            v1 = ((length>0)?1:-1)*(planeNormal->normalized());
+            v1 = (planeNormal->normalized());
 				std::cout<<"v1 : "<<std::endl<<v1<<std::endl;
             v2 = (projectedPoints4->row(0) - projectedPoints4->row(2)).transpose();
-            v3 = (((length>0)?1:-1)*v1).cross(v2);
+            v3 = (v1).cross(v2);
 
             base<<v1,v2.normalized(),v3.normalized();
             _bodyGraph.getNode(_metadata.SHOULDER_HEIGHT->first)->setFrame(base);
