@@ -910,6 +910,80 @@ namespace piper {
 
 
 
+				//---------------------Thorax------------------
+
+				del1 = 0, del2 = 0, sum1 = 0, sum2 = 0;
+
+				division = m_hbm_contours->Thorax.size();
+
+				del2 = (ratios[10] - ratios[12]) / (division);
+
+				sum1 = ratios[11];
+
+				sum2 = ratios[12];
+
+				a = m_hbm_contours->Abdomen[m_hbm_contours->Abdomen.size() - 1]->centroid;
+				
+				b = m_hbm_contours->Abdomen[m_hbm_contours->Abdomen.size() - 1]->centroid_calculation();
+				m_hbm_contours->Abdomen[m_hbm_contours->Abdomen.size() - 1]->modified_centroid = b;
+
+				c = m_hbm_contours->Thorax[0]->centroid;
+				
+				dist1 = repo.distance(a, b);
+
+				dist = repo.distance(a, c);
+				c_dist1 = dist;
+				centroid_distance1.push_back(dist);
+				cumulative_distance1.push_back(c_dist1);
+
+
+				for (int i = 1; i<m_hbm_contours->Thorax.size(); i++)
+				{
+					dist = repo.distance(m_hbm_contours->Thorax[i - 1]->centroid, m_hbm_contours->Thorax[i]->centroid);
+					c_dist1 = c_dist1 + dist;
+					centroid_distance1.push_back(dist);
+					cumulative_distance1.push_back(c_dist1);
+				}
+
+				for (int i = 0; i<m_hbm_contours->Thorax.size(); i++)
+				{
+
+
+					for (int w = 0; w < m_hbm_contours->Thorax.at(i)->contour_points.size(); w++){
+						all_contours_initial.push_back(*m_hbm_contours->Thorax.at(i)->contour_points.at(w));
+					}
+
+
+					int idthorax = m_hbm_contours->Thorax[i]->contid;
+
+					repo.translate_contour(contm,idthorax, dist1, a, b);
+
+					dist3 = cumulative_distance1[i] * (gebod_value[2] - gebod_value[4]) / (body_value[2] - body_value[4]) - cumulative_distance1[i];
+					if (i != 0)
+						repo.translate_contour(contm,idthorax, dist3, m_hbm_contours->Thorax[i - 1]->centroid, m_hbm_contours->Thorax[i]->centroid);
+					else
+						repo.translate_contour(contm,idthorax, dist3, a, c);
+
+					/*dynamic_pointer_cast<circle_contour>(hbm_contours.Thorax[i])->c_modified.R1 = dynamic_pointer_cast<circle_contour>(hbm_contours.Thorax[i])->c_modified.R1 * sum1;
+
+					sum2 = sum2 + del2;
+					dynamic_pointer_cast<circle_contour>(hbm_contours.Thorax[i])->c_modified.R2 = dynamic_pointer_cast<circle_contour>(hbm_contours.Thorax[i])->c_modified.R2 * sum2;
+					dynamic_pointer_cast<circle_contour>(hbm_contours.Thorax[i])->generate_circle(true);
+					*/
+				
+					for (int w = 0; w < m_hbm_contours->Thorax.at(i)->contour_points.size(); w++){
+						all_contours_final.push_back(*m_hbm_contours->Thorax.at(i)->contour_points.at(w));
+					}
+
+
+
+				}
+
+				dist1 = 0; dist2 = 0;
+				dist = 0;
+				c_dist1 = 0;
+				centroid_distance1.clear();
+				cumulative_distance1.clear();
 
 
 
