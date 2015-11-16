@@ -4136,6 +4136,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 	act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1);
 	*/
+	MODIFIED_STATE = 1;
 }
 
 void ModelDisplayGLWidget::renderContours(){
@@ -4603,10 +4604,10 @@ void ModelDisplayGLWidget::entityModelDisplay(std::string entity_name){
 						{
 							if (i < 4)
 							{
-iquad[0] = i;
-iquad[1] = (i + 1) % 4;
-iquad[2] = ((i + 1) % 4) + 4;
-iquad[3] = i + 4;
+								iquad[0] = i;
+								iquad[1] = (i + 1) % 4;
+								iquad[2] = ((i + 1) % 4) + 4;
+								iquad[3] = i + 4;
 							}
 							else if (i == 4) {
 								iquad[0] = 1;
