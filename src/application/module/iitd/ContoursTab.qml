@@ -54,7 +54,7 @@ ScrollView {
                             text: "Read XML"
                             tooltip: "Read XML"
                             onClicked: {
-                                myIitd.readContours()
+                                myIitd.readContours2()
                             }
                         }
                     }

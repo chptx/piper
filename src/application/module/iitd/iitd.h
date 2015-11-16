@@ -50,6 +50,7 @@ public:
 	Q_INVOKABLE void setFrameActivated(int const & item,QVariant const & state);
 
 	Q_INVOKABLE void readContours();
+	Q_INVOKABLE void readContours2();
 	Q_INVOKABLE void contourDisplay(int body_region);
 	int bodyRegionNumb, prevBodyRegionNumb, contourNumb;
 	Q_INVOKABLE void singleContourDisplay(int contour_no);

@@ -3779,84 +3779,16 @@ void ModelDisplayGLWidget::RenderCoordFrames()
 
 #endif
 
-void ModelDisplayGLWidget::read_contour_file()
-{
-	std::string filename = "Contour_Input.txt";
-	FEModel* femodel;
-	const int MAXLEN = 512;//
-	char line[MAXLEN];//
-	std::vector<float>* pcoordcontourbuffer = NULL;
-	std::vector<float>* ccoordcontourbuffer = NULL;
-	pcoordcontourbuffer = &vpoints;
-	ccoordcontourbuffer = &cpoints;
-	std::ifstream k_file(filename);//
-	enum parser_state_t { INIT, READPOINT, READPLANE, READCOORD, READCIRCLE, READPOLY, READCUBIC };
-	enum parser_state_t parser_state = INIT;
-	int i=0,j=0,k=0;
-	std::map<int,Node*> hash_point; //
-	//map<int,Plane*> contour_plane;
-	std::vector<Node*> p_vec;
-	std::streampos pos;
-	bool poly = false;
-	int iii =0;
-	while(!k_file.eof()) //
-	{
-		if(poly)
-		{
-			k_file.seekg(pos);
-			p_vec.clear();
-		}
-		k_file.getline(line, MAXLEN, '\n');
-		
-		if (line[0] == '*') {				// state change (new section)
-			poly = false;
-			if (!strcmp(line+1, "POINT"))
-			{
-				parser_state = READPOINT;
-			}
-			else
-			{
-				std::ofstream initt("init.txt");
-			}
-		} 
-		else if (line[0] == '$')
-		{		// comments (ignore)
-		} 
-		else {// read data
-			switch (parser_state)
-			{
-			case READPOINT:
-				{
-					int point_id; //
-					double x, y, z; //
-					std::istringstream iss_line(line); //
-					iss_line >> point_id >> x >> y >> z; //
-					//std::cout << x << y << z << "\r\n";
-					pcoordcontourbuffer->push_back(-x);
-					pcoordcontourbuffer->push_back(-y);
-					pcoordcontourbuffer->push_back(-z);
-					ccoordcontourbuffer->push_back(1);
-					ccoordcontourbuffer->push_back(0);
-					ccoordcontourbuffer->push_back(0);
-					iii++;
-					Id newid = Node::getIdfromIdFormat( IdFormat( "Contour_Nodes", point_id));
-					std::ofstream node_piperid("piperid.txt");
-					node_piperid << newid  << "endl" << point_id ;
-					node_piperid.close();
-					Node* newnode = new Node(newid,x,y,z);
-					try{
-						throw "error";
-					femodel->set<Node> (newnode);
-					}catch(const char *e){
-						std::ofstream error_t("hello.txt");
-						error_t << "aay error";
-					}
-					hash_point.insert(std::pair<int,Node*>(point_id,newnode)); //
-					break;
-				}
-			}
-		}
+void ModelDisplayGLWidget::readContourFile2(){
+	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
+	Context::log() << START << QStringLiteral("Contour reading started !") << endl;
+	std::cout << "Contour reading started !" << "\n";
+	m_meta.read_contour2("Contour_Input.txt", &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours);
+	if (!Context::instance().model().empty()) {
+		Context::log() << INFO << QStringLiteral("Contour reading complete !") << endl;
+		std::cout << "Contour reading complete !" << "\n";
 	}
+	m_meta.m_hbm_contours.sort_all();
 }
 
 void ModelDisplayGLWidget::readContourFile(){
@@ -4110,7 +4042,7 @@ void ModelDisplayGLWidget::renderContours(){
 	m_program->setAttributeArray(m_posAttr, GL_FLOAT, vpoints.data(), 3);
 	m_program->setAttributeArray(m_colAttr, GL_FLOAT, cpoints.data(), 3);
 	std::vector<float>::size_type numLineVerticess = vpoints.size() / 3;
-	glDrawArrays(GL_LINE_LOOP, 0, numLineVerticess);
+	glDrawArrays(GL_LINES, 0, numLineVerticess);
 }
 
 std::vector<piper::hbm::Contour*> ModelDisplayGLWidget::getBodyRegion(piper::hbm::Metadata& m_meta, int body_region){
@@ -4172,7 +4104,7 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 
 		std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
 		if(bodyRegion.size()){
-			float x , y , z;
+			float x , y , z, xi, yi, zi;
 			if (contour_no == NULL){
 				for (std::vector<piper::hbm::Contour*>::iterator it = bodyRegion.begin(); it != bodyRegion.end(); ++it){
 					int j = 0;
@@ -4183,12 +4115,36 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 							x = bodyRegion.at(i)->contour_points.at(j)->getCoordX();
 							y = bodyRegion.at(i)->contour_points.at(j)->getCoordY();
 							z = bodyRegion.at(i)->contour_points.at(j)->getCoordZ();
-							pcoordcontourbuffer->push_back(-x);
-							pcoordcontourbuffer->push_back(-y);
-							pcoordcontourbuffer->push_back(-z);
+							pcoordcontourbuffer->push_back(x);
+							pcoordcontourbuffer->push_back(y);
+							pcoordcontourbuffer->push_back(z);
 							ccoordcontourbuffer->push_back(1);
 							ccoordcontourbuffer->push_back(0);
 							ccoordcontourbuffer->push_back(0);
+
+							if (flag == 0){
+								xi = x;
+								yi = y;
+								zi = z;
+							}
+							else{
+								pcoordcontourbuffer->push_back(x);
+								pcoordcontourbuffer->push_back(y);
+								pcoordcontourbuffer->push_back(z);
+								ccoordcontourbuffer->push_back(1);
+								ccoordcontourbuffer->push_back(0);
+								ccoordcontourbuffer->push_back(0);
+							}
+
+							if (flag == bodyRegion.at(i)->contour_points.size() - 1){
+								pcoordcontourbuffer->push_back(xi);
+								pcoordcontourbuffer->push_back(yi);
+								pcoordcontourbuffer->push_back(zi);
+								ccoordcontourbuffer->push_back(1);
+								ccoordcontourbuffer->push_back(0);
+								ccoordcontourbuffer->push_back(0);
+							}
+
 							flag++;
 							j++;
 						}
@@ -4209,25 +4165,50 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 						x = bodyRegion.at(contour_no)->contour_points.at(j)->getCoordX();
 						y = bodyRegion.at(contour_no)->contour_points.at(j)->getCoordY();
 						z = bodyRegion.at(contour_no)->contour_points.at(j)->getCoordZ();
-						pcoordcontourbuffer->push_back(-x);
-						pcoordcontourbuffer->push_back(-y);
-						pcoordcontourbuffer->push_back(-z);
-
-						switch (j){
-							case 0:
-								plane_pt1[0] = -x;		plane_pt1[1] = -y;		plane_pt1[2] = -z;
-								break;
-							case 1:
-								plane_pt2[0] = -x;		plane_pt2[1] = -y;		plane_pt2[2] = -z;
-								break;
-							case 2:
-								plane_pt3[0] = -x;		plane_pt3[1] = -y;		plane_pt3[2] = -z;
-								break;
-						}
+						pcoordcontourbuffer->push_back(x);
+						pcoordcontourbuffer->push_back(y);
+						pcoordcontourbuffer->push_back(z);
 
 						ccoordcontourbuffer->push_back(1);
 						ccoordcontourbuffer->push_back(0);
 						ccoordcontourbuffer->push_back(0);
+
+						if (flag == 0){
+							xi = x;
+							yi = y;
+							zi = z;
+						}
+						else{
+							pcoordcontourbuffer->push_back(x);
+							pcoordcontourbuffer->push_back(y);
+							pcoordcontourbuffer->push_back(z);
+							ccoordcontourbuffer->push_back(1);
+							ccoordcontourbuffer->push_back(0);
+							ccoordcontourbuffer->push_back(0);
+						}
+
+						if (flag == bodyRegion.at(i)->contour_points.size() - 1){
+							pcoordcontourbuffer->push_back(xi);
+							pcoordcontourbuffer->push_back(yi);
+							pcoordcontourbuffer->push_back(zi);
+							ccoordcontourbuffer->push_back(1);
+							ccoordcontourbuffer->push_back(0);
+							ccoordcontourbuffer->push_back(0);
+						}
+
+						switch (j){
+							case 0:
+								plane_pt1[0] = x;		plane_pt1[1] = y;		plane_pt1[2] = z;
+								break;
+							case 1:
+								plane_pt2[0] = x;		plane_pt2[1] = y;		plane_pt2[2] = z;
+								break;
+							case 2:
+								plane_pt3[0] = x;		plane_pt3[1] = y;		plane_pt3[2] = z;
+								break;
+						}
+
+						
 						j++;
 						flag++;
 					}

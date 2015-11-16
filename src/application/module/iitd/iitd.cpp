@@ -115,6 +115,11 @@ namespace iit {
 		modelDisplayGLWidget->update();
 	}
 
+	void iitd::readContours2(){
+		modelDisplayGLWidget->readContourFile2();
+		modelDisplayGLWidget->update();
+	}
+
 //SECTION VIEW ==============================================================================================
 
 	void iitd::setClipAxis(int axis){
