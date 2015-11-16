@@ -1588,6 +1588,108 @@ namespace piper {
 
 
 
+				/****************************Biceps to shoulder*******************************/
+
+
+
+
+
+
+
+
+
+
+				//--------------------------Biceps to Shoulder---------------------------
+
+				a = m_hbm_contours->Right_Biceps[m_hbm_contours->Right_Biceps.size() - 1]->centroid;
+				b = m_hbm_contours->Right_Biceps[m_hbm_contours->Right_Biceps.size() - 1]->centroid_calculation();
+				c = m_hbm_contours->Left_Biceps[m_hbm_contours->Left_Biceps.size() - 1]->centroid;
+				d = m_hbm_contours->Left_Biceps[m_hbm_contours->Left_Biceps.size() - 1]->centroid_calculation();
+				e = m_hbm_contours->Right_biceps_to_shoulder[0]->centroid;
+				f = m_hbm_contours->Left_biceps_to_shoulder[0]->centroid;
+
+				dist = repo.distance(a, e);
+				c_dist1 = dist;
+				centroid_distance1.push_back(dist);
+				cumulative_distance1.push_back(c_dist1);
+				dist = repo.distance(c, f);
+				c_dist2 = dist;
+				centroid_distance2.push_back(dist);
+				cumulative_distance2.push_back(c_dist2);
+
+				for (int i = 1; i<m_hbm_contours->Right_biceps_to_shoulder.size(); i++)
+				{
+					dist = repo.distance(m_hbm_contours->Right_biceps_to_shoulder[i - 1]->centroid, m_hbm_contours->Right_biceps_to_shoulder[i]->centroid);
+					c_dist1 = c_dist1 + dist;
+					centroid_distance1.push_back(dist);
+					cumulative_distance1.push_back(c_dist1);
+					dist = repo.distance(m_hbm_contours->Left_biceps_to_shoulder[i - 1]->centroid, m_hbm_contours->Left_biceps_to_shoulder[i]->centroid);
+					c_dist2 = c_dist2 + dist;
+					centroid_distance2.push_back(dist);
+					cumulative_distance2.push_back(c_dist2);
+				}
+
+				dist1 = repo.distance(a, b);
+				dist2 = repo.distance(c, d);
+
+				for (int i = 0; i<m_hbm_contours->Right_biceps_to_shoulder.size(); i++)
+				{
+
+
+					for (int w = 0; w < m_hbm_contours->Right_biceps_to_shoulder.at(i)->contour_points.size(); w++){
+						all_contours_initial.push_back(*m_hbm_contours->Right_biceps_to_shoulder.at(i)->contour_points.at(w));
+					}
+					for (int w = 0; w < m_hbm_contours->Left_biceps_to_shoulder.at(i)->contour_points.size(); w++){
+						all_contours_initial.push_back(*m_hbm_contours->Left_biceps_to_shoulder.at(i)->contour_points.at(w));
+					}
+
+
+					int rbtsid = m_hbm_contours->Right_biceps_to_shoulder[i]->contid;
+					repo.translate_contour(contm,rbtsid, dist1, a, b);
+
+					dist3 = cumulative_distance1[i] * (ratio)-cumulative_distance1[i];
+					if (i != 0)
+						repo.translate_contour(contm,rbtsid, dist3, m_hbm_contours->Right_biceps_to_shoulder[i - 1]->centroid, m_hbm_contours->Right_biceps_to_shoulder[i]->centroid);
+					else
+						repo.translate_contour(contm,rbtsid, dist3, a, e);
+
+
+					int lbtsid = m_hbm_contours->Left_biceps_to_shoulder[i]->contid;
+					repo.translate_contour(contm,lbtsid, dist2, c, d);
+
+					dist4 = cumulative_distance2[i] * (ratio)-cumulative_distance2[i];
+					if (i != 0)
+						repo.translate_contour(contm,lbtsid, dist4, m_hbm_contours->Left_biceps_to_shoulder[i - 1]->centroid, m_hbm_contours->Left_biceps_to_shoulder[i]->centroid);
+					else
+						repo.translate_contour(contm,lbtsid, dist4, c, f);
+
+
+
+
+
+					for (int w = 0; w < m_hbm_contours->Right_biceps_to_shoulder.at(i)->contour_points.size(); w++){
+						all_contours_final.push_back(*m_hbm_contours->Right_biceps_to_shoulder.at(i)->contour_points.at(w));
+					}
+					for (int w = 0; w < m_hbm_contours->Left_biceps_to_shoulder.at(i)->contour_points.size(); w++){
+						all_contours_final.push_back(*m_hbm_contours->Left_biceps_to_shoulder.at(i)->contour_points.at(w));
+					}
+
+
+
+
+
+
+
+				}
+
+				dist1 = 0; dist2 = 0;
+				dist = 0;
+				c_dist1 = c_dist2 = 0;
+				centroid_distance1.clear();
+				cumulative_distance1.clear();
+				centroid_distance2.clear();
+				cumulative_distance2.clear();
+
 
 
 
