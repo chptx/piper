@@ -5184,67 +5184,135 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 	if (event->button() == Qt::LeftButton)
 	{
 
-		//QT to OpenGL convention
-		winY = size().height() - event->y() - 1;
-		winX = event->x();
+		if (IsEntityDisplayEnabled)
+		{
+			IsPickingEnabled = true;
 
-		//Viewport
-		viewport = glm::vec4(0.0f, 0.0f, size().width(), size().height());
+			makeCurrent();
 
-		//Model view matrix
-		mat_modelview.copyDataTo(modelview);
-		modelviewMatrix = glm::make_mat4(modelview);
+			m_program->setUniformValue(m_matProjUniform, mat_proj);
+			m_program->setUniformValue(m_matMvUniform, mat_modelview);
+			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-		//projection matrix
-		mat_proj.copyDataTo(projection);
-		projectionMatrix = glm::make_mat4(projection);
+			//update();
+			render_entity_buffers();
 
+			glm::vec3 screenPos;
 
-		//For near plane
-		glm::vec3 near_screen = glm::vec3(winX, winY, 0);
-		//Unproject
-		NearPlaneCoords = glm::unProject(near_screen, modelviewMatrix, projectionMatrix, viewport);
-		std::cout << "NearPlaneCoords x: " << NearPlaneCoords.x << " NearPlaneCoords y: " << NearPlaneCoords.y << " NearPlaneCoords z:" << NearPlaneCoords.z << "\r\n";
+			screenPos.x = event->x();
+			screenPos.y = event->y();
+			screenPos.z = 0;
 
+			//Read only back buffer
+			glReadBuffer(GL_BACK);
 
-		//For far plane
-		glm::vec3 far_screen = glm::vec3(winX, winY, 1);
-		//Unproject
-		FarPlaneCoords = glm::unProject(far_screen, modelviewMatrix, projectionMatrix, viewport);
-		std::cout << "FarPlaneCoords x : " << FarPlaneCoords.x << " FarPlaneCoords y : " << FarPlaneCoords.y << " FarPlaneCoords z: " << FarPlaneCoords.z << "\r\n";
+			glFlush();
+			glFinish();
 
-		if (draw_plane_pt1[0] == NULL){
-			draw_plane_pt1[0] = NearPlaneCoords.x;			draw_plane_pt1[1] = NearPlaneCoords.y;			draw_plane_pt1[2] = NearPlaneCoords.z;
-			draw_plane_pt2[0] = NearPlaneCoords.x;			draw_plane_pt2[1] = NearPlaneCoords.y;			draw_plane_pt2[2] = NearPlaneCoords.z;
+			glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
-			draw_plane_pt1_far[0] = FarPlaneCoords.x;		draw_plane_pt1_far[1] = FarPlaneCoords.y;		draw_plane_pt1_far[2] = FarPlaneCoords.z;
-			draw_plane_pt2_far[0] = FarPlaneCoords.x;		draw_plane_pt2_far[1] = FarPlaneCoords.y;		draw_plane_pt2_far[2] = FarPlaneCoords.z;
+			unsigned char data[4];
+			glReadPixels(screenPos.x, size().height() - screenPos.y, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, data);
+
+			// Convert the color back to an integer ID
+			int pickedID = data[0] +
+				data[1] * 256 +
+				data[2] * 256 * 256;
+
+			if (pickedID == 0x00ffffff){ // Full white, must be the background !
+				std::cout << "Background" << "\r\n";
+			}
+			else{
+				std::map<int, int>::iterator low;
+				std::cout << "mesh " << pickedID << "\r\n";
+				low = PickingIDCont.lower_bound(pickedID);
+				std::cout << "Picked ID " << low->first << "||" << "Entity ID: " << low->second << "\r\n";
+
+				//Update the display state of entity
+				std::map<int, bool>::iterator it = EntityDisplayState.find(low->second);
+				if (it != EntityDisplayState.end())
+				{
+					std::cout << "Toggle picked entity " << "\r\n";
+					it->second = !it->second;
+				}
+
+				clear_entity_buffers();
+				update_entity_buffers();
+
+				//Higlight the selected entity row
+				UpdateTable(low->second);
+			}
+
+			doneCurrent();
+			update();
+			glFlush();
+			glFinish();
+
 		}
 		else{
-			draw_plane_pt1[0] = draw_plane_pt2[0];			draw_plane_pt1[1] = draw_plane_pt2[1];			draw_plane_pt1[2] = draw_plane_pt2[2];
-			draw_plane_pt2[0] = NearPlaneCoords.x;			draw_plane_pt2[1] = NearPlaneCoords.y;			draw_plane_pt2[2] = NearPlaneCoords.z;
 
-			draw_plane_pt1_far[0] = draw_plane_pt2_far[0];	draw_plane_pt2_far[1] = draw_plane_pt2_far[1];	draw_plane_pt1_far[2] = draw_plane_pt2_far[2];
-			draw_plane_pt2_far[0] = FarPlaneCoords.x;		draw_plane_pt2_far[1] = FarPlaneCoords.y;		draw_plane_pt2_far[2] = FarPlaneCoords.z;
+			//QT to OpenGL convention
+			winY = size().height() - event->y() - 1;
+			winX = event->x();
 
-			if (ACTIVE_TOOL == 2){
-				plotLine(draw_plane_pt1, draw_plane_pt2);
+			//Viewport
+			viewport = glm::vec4(0.0f, 0.0f, size().width(), size().height());
+
+			//Model view matrix
+			mat_modelview.copyDataTo(modelview);
+			modelviewMatrix = glm::make_mat4(modelview);
+
+			//projection matrix
+			mat_proj.copyDataTo(projection);
+			projectionMatrix = glm::make_mat4(projection);
+
+
+			//For near plane
+			glm::vec3 near_screen = glm::vec3(winX, winY, 0);
+			//Unproject
+			NearPlaneCoords = glm::unProject(near_screen, modelviewMatrix, projectionMatrix, viewport);
+			std::cout << "NearPlaneCoords x: " << NearPlaneCoords.x << " NearPlaneCoords y: " << NearPlaneCoords.y << " NearPlaneCoords z:" << NearPlaneCoords.z << "\r\n";
+
+
+			//For far plane
+			glm::vec3 far_screen = glm::vec3(winX, winY, 1);
+			//Unproject
+			FarPlaneCoords = glm::unProject(far_screen, modelviewMatrix, projectionMatrix, viewport);
+			std::cout << "FarPlaneCoords x : " << FarPlaneCoords.x << " FarPlaneCoords y : " << FarPlaneCoords.y << " FarPlaneCoords z: " << FarPlaneCoords.z << "\r\n";
+
+			if (draw_plane_pt1[0] == NULL){
+				draw_plane_pt1[0] = NearPlaneCoords.x;			draw_plane_pt1[1] = NearPlaneCoords.y;			draw_plane_pt1[2] = NearPlaneCoords.z;
+				draw_plane_pt2[0] = NearPlaneCoords.x;			draw_plane_pt2[1] = NearPlaneCoords.y;			draw_plane_pt2[2] = NearPlaneCoords.z;
+
+				draw_plane_pt1_far[0] = FarPlaneCoords.x;		draw_plane_pt1_far[1] = FarPlaneCoords.y;		draw_plane_pt1_far[2] = FarPlaneCoords.z;
+				draw_plane_pt2_far[0] = FarPlaneCoords.x;		draw_plane_pt2_far[1] = FarPlaneCoords.y;		draw_plane_pt2_far[2] = FarPlaneCoords.z;
 			}
-			else if (ACTIVE_TOOL == 3){
-				plotPlane(draw_plane_pt1, draw_plane_pt1_far, draw_plane_pt2, draw_plane_pt2_far);
+			else{
+				draw_plane_pt1[0] = draw_plane_pt2[0];			draw_plane_pt1[1] = draw_plane_pt2[1];			draw_plane_pt1[2] = draw_plane_pt2[2];
+				draw_plane_pt2[0] = NearPlaneCoords.x;			draw_plane_pt2[1] = NearPlaneCoords.y;			draw_plane_pt2[2] = NearPlaneCoords.z;
+
+				draw_plane_pt1_far[0] = draw_plane_pt2_far[0];	draw_plane_pt2_far[1] = draw_plane_pt2_far[1];	draw_plane_pt1_far[2] = draw_plane_pt2_far[2];
+				draw_plane_pt2_far[0] = FarPlaneCoords.x;		draw_plane_pt2_far[1] = FarPlaneCoords.y;		draw_plane_pt2_far[2] = FarPlaneCoords.z;
+
+				if (ACTIVE_TOOL == 2){
+					plotLine(draw_plane_pt1, draw_plane_pt2);
+				}
+				else if (ACTIVE_TOOL == 3){
+					plotPlane(draw_plane_pt1, draw_plane_pt1_far, draw_plane_pt2, draw_plane_pt2_far);
+				}
 			}
+
+			if (plane_pt1 != NULL && plane_pt2 != NULL && plane_pt3 != NULL && ACTIVE_TOOL == 2){
+				double near_point[3] = { NearPlaneCoords.x, NearPlaneCoords.y, NearPlaneCoords.z };
+				double far_point[3] = { FarPlaneCoords.x, FarPlaneCoords.y, FarPlaneCoords.z };
+				std::vector<double> pt = ray_intersection(near_point, far_point, plane_pt1, plane_pt2, plane_pt3);
+
+				double point[3] = { pt.at(0), pt.at(1), pt.at(2) };
+
+				plotPoint(point);
+			}
+
 		}
-
-		if (plane_pt1 != NULL && plane_pt2 != NULL && plane_pt3 != NULL && ACTIVE_TOOL == 2){
-			double near_point[3] = { NearPlaneCoords.x, NearPlaneCoords.y, NearPlaneCoords.z };
-			double far_point[3] = { FarPlaneCoords.x, FarPlaneCoords.y, FarPlaneCoords.z };
-			std::vector<double> pt = ray_intersection(near_point, far_point, plane_pt1, plane_pt2, plane_pt3);
-
-			double point[3] = { pt.at(0), pt.at(1), pt.at(2) };
-
-			plotPoint(point);
-		}
-
 	}
 
 }
