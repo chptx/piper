@@ -4072,6 +4072,36 @@ void ModelDisplayGLWidget::readContourFile(){
 }
 
 void ModelDisplayGLWidget::repositioning(){
+
+	switch (reposFunc){
+		//   Angle Variable : reposAngle
+		case 1:{
+			//Knee
+
+			break;
+		}
+		case 2:{
+			//Hip
+			break;
+		}
+		case 3:{
+			//Upper
+			break;
+		}
+		case 4:{
+			//Elbow
+			break;
+		}
+		case 5:{
+			//Shoulder
+			break;
+		}
+		case 6:{
+			//Neck
+			break;
+		}
+	}
+
 	std::cout << "Repos started \n";
 
 	FEModel const& fem = Context::instance().model().fem(); //shortcut

@@ -58,8 +58,7 @@ ScrollView {
                     focus: false
 
                     function processClickedItem(index) {
-                        myContourDisplay.setBodyRegion(index)
-                        myIitd.contourDisplay(index)
+                        myIitd.setReposFunc(index);
                     }
 
                     TableViewColumn {
@@ -79,30 +78,30 @@ ScrollView {
                     ExclusiveGroup { id: radioType }
                     RadioButton {id: clipFlex; text: "Flexion"; exclusiveGroup: radioType ; checked: true ;property int a: 0;
                         onClicked:{
-                            myIitd.setClipSide(a);
+                            myIitd.setReposType(a)
                         }
                     }
                     RadioButton {id: clipAbd; text: "Abduction"; exclusiveGroup: radioType;property int a: 1;
                         onClicked:{
-                            myIitd.setClipSide(a);
+                            myIitd.setReposType(a)
                         }
                     }
                     RadioButton {id: clipTwist; text: "Twisting"; exclusiveGroup: radioType;property int a: 2;
                         onClicked:{
-                            myIitd.setClipSide(a);
+                            myIitd.setReposType(a)
                         }
                     }
                 }
                 RowLayout {
                     ExclusiveGroup { id: radioSides }
-                    RadioButton {id: clipLeft; text: "Left"; exclusiveGroup: radioSides ; checked: true ;property int a: 0;
+                    RadioButton {id: reposLeft; text: "Left"; exclusiveGroup: radioSides ; checked: true ;property int a: 0;
                         onClicked:{
-                            myIitd.setClipSide(a);
+                            myIitd.setReposSide(a);
                         }
                     }
-                    RadioButton {id: clipRight; text: "Right"; exclusiveGroup: radioSides;property int a: 1;
+                    RadioButton {id: reposRight; text: "Right"; exclusiveGroup: radioSides;property int a: 1;
                         onClicked:{
-                            myIitd.setClipSide(a);
+                            myIitd.setReposSide(a);
                         }
                     }
                 }
@@ -115,7 +114,7 @@ ScrollView {
                         stepSize: 1
                         value: 0
                         onValueChanged: {
-                            //updateSofa()
+                            myIitd.setReposAngle(angle.value);
                         }
                     }
                 }

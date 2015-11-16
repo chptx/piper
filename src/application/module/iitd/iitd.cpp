@@ -308,6 +308,19 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 		modelDisplayGLWidget->makeFrameContour(n, fn);
 	}
 
+	void iitd::setReposFunc(int n){
+		modelDisplayGLWidget->reposFunc = n;
+	}
+	void iitd::setReposType(int n){
+		modelDisplayGLWidget->reposType = n;
+	}
+	void iitd::setReposSide(int n){
+		modelDisplayGLWidget->reposSide = n;
+	}
+	void iitd::setReposAngle(double n){
+		modelDisplayGLWidget->reposAngle = n;
+	}
+
 }
 
 }

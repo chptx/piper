@@ -74,6 +74,12 @@ public:
 
 	Q_INVOKABLE void setModifiedState(int n);
 
+
+	Q_INVOKABLE void setReposFunc(int n);
+	Q_INVOKABLE void setReposType(int n);
+	Q_INVOKABLE void setReposSide(int n);
+	Q_INVOKABLE void setReposAngle(double n);
+
 public slots:
 
 	void sync();

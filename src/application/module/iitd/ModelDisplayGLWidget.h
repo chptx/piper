@@ -87,7 +87,11 @@ public:
 
 	std::vector<piper::hbm::Contour*> contour_poly;
 	std::set<piper::hbm::Id> sidnode;
+
+	int reposFunc = 1, reposType = 0, reposSide = 0;
+	double reposAngle = 30.00;
 	void repositioning();
+
 	piper::hbm::action act;
 	piper::hbm::repositioning repo;
 	piper::hbm::HBM_contours m_hbm_contours;
