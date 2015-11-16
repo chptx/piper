@@ -1363,6 +1363,231 @@ namespace piper {
 
 
 
+				/*****************************************Biceps***************************************/
+
+
+
+
+
+
+
+
+
+
+				//--------------------------Hand Biceps---------------------
+
+				del1 = 0, del2 = 0, sum1 = 0, sum2 = 0;
+				division = m_hbm_contours->Right_Elbow_upper.size() + 347;
+
+				del1 = (ratios[19] - ratios[20]) / (division);
+
+				sum1 = ratios[22] + del1;
+
+				ratio = (gebod_value[16]) / (body_value[16]);
+
+				a = m_hbm_contours->Right_Elbow_lower[m_hbm_contours->Right_Elbow_lower.size() - 1]->centroid;
+				b = m_hbm_contours->Right_Elbow_lower[m_hbm_contours->Right_Elbow_lower.size() - 1]->centroid_calculation();
+				c = m_hbm_contours->Left_Elbow_lower[m_hbm_contours->Left_Elbow_lower.size() - 1]->centroid;
+				d = m_hbm_contours->Left_Elbow_lower[m_hbm_contours->Left_Elbow_lower.size() - 1]->centroid_calculation();
+				e = m_hbm_contours->Right_Elbow_upper[0]->centroid;
+				f = m_hbm_contours->Left_Elbow_upper[0]->centroid;
+				g = m_hbm_contours->Right_Biceps[0]->centroid;
+				h = m_hbm_contours->Left_Biceps[0]->centroid;
+
+
+				dist = repo.distance(a, e);
+				c_dist1 = dist;
+				centroid_distance1.push_back(dist);
+				cumulative_distance1.push_back(c_dist1);
+				dist = repo.distance(c, f);
+				c_dist2 = dist;
+				centroid_distance2.push_back(dist);
+				cumulative_distance2.push_back(c_dist2);
+
+				for (int i = 1; i<m_hbm_contours->Right_Elbow_upper.size(); i++)
+				{
+					dist = repo.distance(m_hbm_contours->Right_Elbow_upper[i - 1]->centroid, m_hbm_contours->Right_Elbow_upper[i]->centroid);
+					c_dist1 = c_dist1 + dist;
+					centroid_distance1.push_back(dist);
+					cumulative_distance1.push_back(c_dist1);
+					dist = repo.distance(m_hbm_contours->Left_Elbow_upper[i - 1]->centroid, m_hbm_contours->Left_Elbow_upper[i]->centroid);
+					c_dist2 = c_dist2 + dist;
+					centroid_distance2.push_back(dist);
+					cumulative_distance2.push_back(c_dist2);
+				}
+
+				l = m_hbm_contours->Right_Forearm[m_hbm_contours->Right_Forearm.size() - 1]->centroid;
+				m = m_hbm_contours->Left_Forearm[m_hbm_contours->Left_Forearm.size() - 1]->centroid;
+
+				dist = repo.distance(l, g);
+				c_dist1 = dist;
+				centroid_distance1.push_back(dist);
+				cumulative_distance1.push_back(c_dist1);
+				dist = repo.distance(m, h);
+				c_dist2 = dist;
+				centroid_distance2.push_back(dist);
+				cumulative_distance2.push_back(c_dist2);
+
+				for (int i = 1; i<m_hbm_contours->Right_Biceps.size(); i++)
+				{
+					dist = repo.distance(m_hbm_contours->Right_Biceps[i - 1]->centroid, m_hbm_contours->Right_Biceps[i]->centroid);
+					c_dist1 = c_dist1 + dist;
+					centroid_distance1.push_back(dist);
+					cumulative_distance1.push_back(c_dist1);
+					dist = repo.distance(m_hbm_contours->Left_Biceps[i - 1]->centroid, m_hbm_contours->Left_Biceps[i]->centroid);
+					c_dist2 = c_dist2 + dist;
+					centroid_distance2.push_back(dist);
+					cumulative_distance2.push_back(c_dist2);
+				}
+
+				dist1 = repo.distance(a, b);
+				dist2 = repo.distance(c, d);
+
+				for (int i = 0; i<m_hbm_contours->Right_Elbow_upper.size(); i++)
+				{
+
+
+
+					for (int w = 0; w < m_hbm_contours->Right_Elbow_upper.at(i)->contour_points.size(); w++){
+						all_contours_initial.push_back(*m_hbm_contours->Right_Elbow_upper.at(i)->contour_points.at(w));
+					}
+					for (int w = 0; w < m_hbm_contours->Left_Elbow_upper.at(i)->contour_points.size(); w++){
+						all_contours_initial.push_back(*m_hbm_contours->Left_Elbow_upper.at(i)->contour_points.at(w));
+					}
+
+
+
+					std::vector<Node*> conptsreu = m_hbm_contours->Right_Elbow_upper[i]->contour_points;
+					m_hbm_contours->Right_Elbow_upper[i]->contour_points = m_hbm_contours->Right_Elbow_upper[i]->enlarge_contour(conptsreu, sum1);
+
+					std::vector<Node*> conptsleu = m_hbm_contours->Left_Elbow_upper[i]->contour_points;
+					m_hbm_contours->Left_Elbow_upper[i]->contour_points = m_hbm_contours->Left_Elbow_upper[i]->enlarge_contour(conptsleu, sum1);
+
+					sum1 = sum1 + del1;
+
+					int idreu = m_hbm_contours->Right_Elbow_upper[i]->contid;
+					repo.translate_contour(contm,idreu, dist1, a, b);
+
+					dist3 = cumulative_distance1[i] * (ratio)-cumulative_distance1[i];
+					if (i != 0)
+						repo.translate_contour(contm,idreu, dist3, m_hbm_contours->Right_Elbow_upper[i - 1]->centroid, m_hbm_contours->Right_Elbow_upper[i]->centroid);
+					else
+						repo.translate_contour(contm,idreu, dist3, a, e);
+
+
+					int idleu = m_hbm_contours->Left_Elbow_upper[i]->contid;
+					repo.translate_contour(contm,idleu, dist2, c, d);
+
+					dist4 = cumulative_distance2[i] * (ratio)-cumulative_distance2[i];
+					if (i != 0)
+						repo.translate_contour(contm,idleu, dist4, m_hbm_contours->Left_Elbow_upper[i - 1]->centroid, m_hbm_contours->Left_Elbow_upper[i]->centroid);
+					else
+						repo.translate_contour(contm,idleu, dist4, c, f);
+
+					next = i;
+
+
+
+
+
+
+					for (int w = 0; w < m_hbm_contours->Right_Elbow_upper.at(i)->contour_points.size(); w++){
+						all_contours_final.push_back(*m_hbm_contours->Right_Elbow_upper.at(i)->contour_points.at(w));
+					}
+					for (int w = 0; w < m_hbm_contours->Left_Elbow_upper.at(i)->contour_points.size(); w++){
+						all_contours_final.push_back(*m_hbm_contours->Left_Elbow_upper.at(i)->contour_points.at(w));
+					}
+
+
+
+
+				}
+
+				for (int i = 0; i<m_hbm_contours->Right_Biceps.size(); i++)
+				{
+
+
+
+					for (int w = 0; w < m_hbm_contours->Right_Biceps.at(i)->contour_points.size(); w++){
+						all_contours_initial.push_back(*m_hbm_contours->Right_Biceps.at(i)->contour_points.at(w));
+					}
+					for (int w = 0; w < m_hbm_contours->Left_Biceps.at(i)->contour_points.size(); w++){
+						all_contours_initial.push_back(*m_hbm_contours->Left_Biceps.at(i)->contour_points.at(w));
+					}
+
+
+
+					if (i < 347)
+					{
+
+						std::vector<Node*> conptsrb = m_hbm_contours->Right_Biceps.at(i)->contour_points;
+						m_hbm_contours->Right_Biceps.at(i)->contour_points = m_hbm_contours->Right_Biceps[i]->enlarge_contour(conptsrb, sum1);
+
+						std::vector<Node*> conptslb = m_hbm_contours->Left_Biceps.at(i)->contour_points;
+						m_hbm_contours->Left_Biceps.at(i)->contour_points = m_hbm_contours->Left_Biceps[i]->enlarge_contour(conptslb, sum1);
+
+
+						sum1 = sum1 + del1;
+					}
+					else
+					{
+
+
+						std::vector<Node*> conptsrb = m_hbm_contours->Right_Biceps.at(i)->contour_points;
+						m_hbm_contours->Right_Biceps.at(i)->contour_points = m_hbm_contours->Right_Biceps[i]->enlarge_contour(conptsrb, sum1);
+
+						std::vector<Node*> conptslb = m_hbm_contours->Left_Biceps.at(i)->contour_points;
+						m_hbm_contours->Left_Biceps.at(i)->contour_points = m_hbm_contours->Left_Biceps[i]->enlarge_contour(conptslb, sum1);
+
+					}
+
+					int rbid = m_hbm_contours->Right_Biceps[i]->contid;
+
+					repo.translate_contour(contm,rbid, dist1, a, b);
+
+					dist3 = cumulative_distance1[next] * (ratio)-cumulative_distance1[next];
+					if (i != 0)
+						repo.translate_contour(contm,rbid, dist3, m_hbm_contours->Right_Biceps[i - 1]->centroid, m_hbm_contours->Right_Biceps[i]->centroid);
+					else
+						repo.translate_contour(contm,rbid, dist3, l, g);
+
+					int lbid = m_hbm_contours->Left_Biceps[i]->contid;
+					
+					repo.translate_contour(contm,lbid, dist2, c, d);
+
+					dist4 = cumulative_distance2[next] * (ratio)-cumulative_distance2[next];
+					if (i != 0)
+						repo.translate_contour(contm,lbid, dist4, m_hbm_contours->Left_Biceps[i - 1]->centroid, m_hbm_contours->Left_Biceps[i]->centroid);
+					else
+						repo.translate_contour(contm,lbid, dist4, m, h);
+
+
+
+
+
+					for (int w = 0; w < m_hbm_contours->Right_Biceps.at(i)->contour_points.size(); w++){
+						all_contours_final.push_back(*m_hbm_contours->Right_Biceps.at(i)->contour_points.at(w));
+					}
+					for (int w = 0; w < m_hbm_contours->Left_Biceps.at(i)->contour_points.size(); w++){
+						all_contours_final.push_back(*m_hbm_contours->Left_Biceps.at(i)->contour_points.at(w));
+					}
+
+
+
+				}
+
+				dist1 = 0; dist2 = 0;
+				dist = 0;
+				c_dist1 = c_dist2 = 0;
+				centroid_distance1.clear();
+				cumulative_distance1.clear();
+				centroid_distance2.clear();
+				cumulative_distance2.clear();
+
+
+
+
+
 
 
 
