@@ -125,6 +125,7 @@ ScrollView {
                         text: "Apply"
                         tooltip: "Apply"
                         onClicked: {
+							viewMod.checked = true;
                             myIitd.repositioning();
                         }
                     }
@@ -138,14 +139,14 @@ ScrollView {
                     ExclusiveGroup { id: radioView }
                     RadioButton {id: viewOrg; text: "Original Model"; exclusiveGroup: radioView ; checked: true ;property int a: 0;
                         onClicked:{
-                            //myIitd.setClipSide(a);
+                            myIitd.setModifiedState(a);
                         }
                     }
                 }
                 RowLayout {
                     RadioButton {id: viewMod; text: "Modified Model"; exclusiveGroup: radioView;property int a: 1;
                         onClicked:{
-                            //myIitd.setClipSide(a);
+                            myIitd.setModifiedState(a);
                         }
                     }
                 }

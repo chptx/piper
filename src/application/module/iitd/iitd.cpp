@@ -120,6 +120,11 @@ namespace iit {
 		modelDisplayGLWidget->update();
 	}
 
+	void iitd::setModifiedState(int n){
+		modelDisplayGLWidget->MODIFIED_STATE = n;
+		modelDisplayGLWidget->update();
+	}
+
 //SECTION VIEW ==============================================================================================
 
 	void iitd::setClipAxis(int axis){

@@ -34,6 +34,8 @@ public:
 	~ModelDisplayGLWidget();
 	void cleanup();
 
+	bool MODIFIED_STATE = 0;
+
 	std::vector<float> vpoints;
 	std::vector<float> cpoints;
 	void read_contour_file();
@@ -258,6 +260,7 @@ private:
 
 	// vertex buffers
 	std::vector<float> vlines, vtriangles, vquadtriangles;
+	std::vector<float> mod_vlines, mod_vtriangles, mod_vquadtriangles;
 	std::vector<float> bctriangles, bcquadtriangles;
 
 	// vertex buffers for entty based selection

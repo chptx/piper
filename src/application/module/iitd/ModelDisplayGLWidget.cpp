@@ -1231,6 +1231,10 @@ void ModelDisplayGLWidget::clear_buffers()
 	vtriangles.clear();
 	vquadtriangles.clear();
 
+	mod_vlines.clear();
+	mod_vtriangles.clear();
+	mod_vquadtriangles.clear();
+
 	bctriangles.clear();
 	bcquadtriangles.clear();
 
@@ -1267,6 +1271,67 @@ void ModelDisplayGLWidget::clear_entity_buffers()
 	entity_cquadtriangles.clear();
 }
 
+//This functionality is not working properly as of now
+void ModelDisplayGLWidget::UpdateTable(int row)
+{
+
+#if 0	
+	// Using QQuickView
+	QQuickView view;
+	view.setSource(QUrl::fromLocalFile("../../piper/src/application/module/iitd/DisplayTab.qml"));
+	QObject *object = view.rootObject();
+
+
+
+	QObject *table = object->findChild<QObject*>("entitytable");
+
+	if (table != NULL)
+		std::cout << "Okay" << "\r\n";
+	else
+		std::cout << "Not Okay" << "\r\n";
+
+	table->setProperty("selection", row);
+	//QVariant higlighter = table->property("selection");
+
+
+
+
+
+	QVariant returnedValue;
+	QMetaObject::invokeMethod(object, "highlightTablerow",
+		Q_RETURN_ARG(QVariant, returnedValue),
+		Q_ARG(QVariant, row));
+
+	qDebug() << "QML function returned:" << returnedValue.toString();
+
+	delete object;
+
+#endif
+
+
+}
+
+void ModelDisplayGLWidget::EnableEntityDisplay(bool entityDisplayState)
+{
+	prepare_entity_buffers();
+
+	//Enable picking in Entity display mode by default
+	//TODO: this code can be optimised !!
+	if (entityDisplayState == true)
+	{
+		IsEntityDisplayEnabled = true;
+		m_program->setUniformValue(m_IsEntityDisplayEnabled, 1);
+		std::cout << "Enabling entity display" << "\r\n";
+	}
+	else {
+		IsEntityDisplayEnabled = false;
+		m_program->setUniformValue(m_IsEntityDisplayEnabled, 0);
+		std::cout << "Disabling Entity Dsiaplay " << "\r\n";
+	}
+
+
+}
+
 //DEFAULT ==============================================================================================
 
 void ModelDisplayGLWidget::prepare_buffers_elements1D()
@@ -1292,8 +1357,14 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D()
 
 			if (pElement1D->getType() == ElementType::ELT_BAR)
 			{
-				pvb = &vlines;
-				pcb = &clines;
+				if (MODIFIED_STATE == 0){
+					pvb = &vlines;
+					pcb = &clines;
+				}
+				else{
+					pvb = &mod_vlines;
+					pcb = &clines;
+				}
 				pnodeIDcb = &nodeID_clines;
 			}
 
@@ -1334,68 +1405,6 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D()
 		}
 }
 
-
-//This functionality is not working properly as of now
-void ModelDisplayGLWidget::UpdateTable(int row)
-{
-
-#if 0	
-	// Using QQuickView
-	QQuickView view;
-	view.setSource(QUrl::fromLocalFile("../../piper/src/application/module/iitd/DisplayTab.qml"));
-	QObject *object = view.rootObject();
-
-	
-
-	QObject *table = object->findChild<QObject*>("entitytable");
-
-	if (table != NULL)
-		std::cout << "Okay" << "\r\n";
-	else
-		std::cout << "Not Okay" << "\r\n";
-
-	table->setProperty("selection", row);
-	//QVariant higlighter = table->property("selection");
-
-	
-
-
-
-	QVariant returnedValue;
-	QMetaObject::invokeMethod(object, "highlightTablerow",
-		Q_RETURN_ARG(QVariant, returnedValue),
-		Q_ARG(QVariant, row));
-
-	qDebug() << "QML function returned:" << returnedValue.toString();
-
-	delete object;
-	
-#endif
-
-	
-}
-
-
-
-void ModelDisplayGLWidget::EnableEntityDisplay(bool entityDisplayState)
-{
-	prepare_entity_buffers();
-
-	//Enable picking in Entity display mode by default
-	//TODO: this code can be optimised !!
-	if (entityDisplayState == true)
-	{
-		IsEntityDisplayEnabled = true;
-		m_program->setUniformValue(m_IsEntityDisplayEnabled, 1);
-		std::cout << "Enabling entity display" << "\r\n";
-	} else {
-		IsEntityDisplayEnabled = false;
-		m_program->setUniformValue(m_IsEntityDisplayEnabled, 0);
-		std::cout << "Disabling Entity Dsiaplay " << "\r\n";
-	}
-
-
-}
 void ModelDisplayGLWidget::prepare_buffers_elements2D()
 {
 		using namespace piper::hbm;
@@ -1444,11 +1453,17 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D()
 			{
 				for (int i = 0; i < 3; ++i)
 				{
-					// push vertex coords into vtriangles
-					vtriangles.push_back(vbElem[3*i + 0]);
-					vtriangles.push_back(vbElem[3*i + 1]);
-					vtriangles.push_back(vbElem[3*i + 2]);
-
+					if (MODIFIED_STATE == 0){
+						// push vertex coords into vtriangles
+						vtriangles.push_back(vbElem[3 * i + 0]);
+						vtriangles.push_back(vbElem[3 * i + 1]);
+						vtriangles.push_back(vbElem[3 * i + 2]);
+					}
+					else{
+						mod_vtriangles.push_back(vbElem[3 * i + 0]);
+						mod_vtriangles.push_back(vbElem[3 * i + 1]);
+						mod_vtriangles.push_back(vbElem[3 * i + 2]);
+					}
 					// push color rgb into ctriangles
 					ctriangles.push_back(colorR);
 					ctriangles.push_back(colorG);
@@ -1490,11 +1505,18 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D()
 				{
 					for (int i = 0; i < 3; ++i)
 					{
-						// push vertex coords into vquadtriangles
-						vquadtriangles.push_back(vbElem[3*ii[i] + 0]);
-						vquadtriangles.push_back(vbElem[3*ii[i] + 1]);
-						vquadtriangles.push_back(vbElem[3*ii[i] + 2]);
-
+						if (MODIFIED_STATE == 0){
+							// push vertex coords into vquadtriangles
+							vquadtriangles.push_back(vbElem[3 * ii[i] + 0]);
+							vquadtriangles.push_back(vbElem[3 * ii[i] + 1]);
+							vquadtriangles.push_back(vbElem[3 * ii[i] + 2]);
+						}
+						else{
+							// push vertex coords into vquadtriangles
+							mod_vquadtriangles.push_back(vbElem[3 * ii[i] + 0]);
+							mod_vquadtriangles.push_back(vbElem[3 * ii[i] + 1]);
+							mod_vquadtriangles.push_back(vbElem[3 * ii[i] + 2]);
+						}
 						// push color rgb into cquadtriangles
 						cquadtriangles.push_back(colorR);
 						cquadtriangles.push_back(colorG);
@@ -1588,10 +1610,18 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 				{
 					for (int j = 0; j < 3; ++j)
 					{
-						// push coords of vertex j of triangle i into vtriangles
-						vtriangles.push_back(vertices[ ((i+j) % 4) * 3 + 0 ]);
-						vtriangles.push_back(vertices[ ((i+j) % 4) * 3 + 1 ]);
-						vtriangles.push_back(vertices[ ((i+j) % 4) * 3 + 2 ]);
+						if (MODIFIED_STATE == 0){
+							// push coords of vertex j of triangle i into vtriangles
+							vtriangles.push_back(vertices[((i + j) % 4) * 3 + 0]);
+							vtriangles.push_back(vertices[((i + j) % 4) * 3 + 1]);
+							vtriangles.push_back(vertices[((i + j) % 4) * 3 + 2]);
+						}
+						else{
+							// push coords of vertex j of triangle i into vtriangles
+							mod_vtriangles.push_back(vertices[((i + j) % 4) * 3 + 0]);
+							mod_vtriangles.push_back(vertices[((i + j) % 4) * 3 + 1]);
+							mod_vtriangles.push_back(vertices[((i + j) % 4) * 3 + 2]);
+						}
 
 						// push color IDs of vertex j of triangle i into vtriangles
 						nodeID_ctriangles.push_back(colors[((i + j) % 4) * 3 + 0]);
@@ -1636,11 +1666,18 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 
 					for (int j = 0; j < 3; ++j)
 					{
-						// push coords of vertex j of triangle i into vtriangles
-						vtriangles.push_back(vertices[ 3 * itri[j] + 0 ]);
-						vtriangles.push_back(vertices[ 3 * itri[j] + 1 ]);
-						vtriangles.push_back(vertices[ 3 * itri[j] + 2 ]);
-
+						if (MODIFIED_STATE == 0){
+							// push coords of vertex j of triangle i into vtriangles
+							vtriangles.push_back(vertices[3 * itri[j] + 0]);
+							vtriangles.push_back(vertices[3 * itri[j] + 1]);
+							vtriangles.push_back(vertices[3 * itri[j] + 2]);
+						}
+						else{
+							// push coords of vertex j of triangle i into vtriangles
+							mod_vtriangles.push_back(vertices[3 * itri[j] + 0]);
+							mod_vtriangles.push_back(vertices[3 * itri[j] + 1]);
+							mod_vtriangles.push_back(vertices[3 * itri[j] + 2]);
+						}
 						// push coords of vertex j of triangle i into vtriangles
 						nodeID_ctriangles.push_back(colors[3 * itri[j] + 0]);
 						nodeID_ctriangles.push_back(colors[3 * itri[j] + 1]);
@@ -1688,11 +1725,17 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 						
 						for (int i = 0; i < 3; ++i)
 						{
-							// push vertex coords into vquadtriangles
-							vquadtriangles.push_back(vertices[3*itri[i] + 0]);
-							vquadtriangles.push_back(vertices[3*itri[i] + 1]);
-							vquadtriangles.push_back(vertices[3*itri[i] + 2]);
-
+							if (MODIFIED_STATE == 0){
+								// push vertex coords into vquadtriangles
+								vquadtriangles.push_back(vertices[3 * itri[i] + 0]);
+								vquadtriangles.push_back(vertices[3 * itri[i] + 1]);
+								vquadtriangles.push_back(vertices[3 * itri[i] + 2]);
+							}
+							else{
+								mod_vquadtriangles.push_back(vertices[3 * itri[i] + 0]);
+								mod_vquadtriangles.push_back(vertices[3 * itri[i] + 1]);
+								mod_vquadtriangles.push_back(vertices[3 * itri[i] + 2]);
+							}
 							// push node id as colors into vquadtriangles
 							nodeID_cquadtriangles.push_back(colors[3 * itri[i] + 0]);
 							nodeID_cquadtriangles.push_back(colors[3 * itri[i] + 1]);
@@ -1766,10 +1809,17 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 						
 						for (int i = 0; i < 3; ++i)
 						{
-							// push vertex coords into vquadtriangles
-							vquadtriangles.push_back(vertices[3*itri[i] + 0]);
-							vquadtriangles.push_back(vertices[3*itri[i] + 1]);
-							vquadtriangles.push_back(vertices[3*itri[i] + 2]);
+							if (MODIFIED_STATE == 0){
+								// push vertex coords into vquadtriangles
+								vquadtriangles.push_back(vertices[3 * itri[i] + 0]);
+								vquadtriangles.push_back(vertices[3 * itri[i] + 1]);
+								vquadtriangles.push_back(vertices[3 * itri[i] + 2]);
+							}
+							else{
+								mod_vquadtriangles.push_back(vertices[3 * itri[i] + 0]);
+								mod_vquadtriangles.push_back(vertices[3 * itri[i] + 1]);
+								mod_vquadtriangles.push_back(vertices[3 * itri[i] + 2]);
+							}
 
 							nodeID_cquadtriangles.push_back(colors[3 * itri[i] + 0]);
 							nodeID_cquadtriangles.push_back(colors[3 * itri[i] + 1]);
@@ -3461,58 +3511,114 @@ void ModelDisplayGLWidget::render_model_buffers()
 
 		m_program->setUniformValue(m_quadTri, 0);
 
-		// render GL_LINES
+		if (MODIFIED_STATE == 0){
+			// render GL_LINES
 
-		m_program->setAttributeArray(m_posAttr, GL_FLOAT, vlines.data(), 3);
+			m_program->setAttributeArray(m_posAttr, GL_FLOAT, vlines.data(), 3);
 
-		if (IsPickingEnabled) {
-			m_program->setAttributeArray(m_colAttr, GL_FLOAT,nodeID_clines.data(), 3);
+			if (IsPickingEnabled) {
+				m_program->setAttributeArray(m_colAttr, GL_FLOAT, nodeID_clines.data(), 3);
+			}
+			else {
+
+				m_program->setAttributeArray(m_colAttr, GL_FLOAT, clines.data(), 3);
+			}
+
+
+			std::vector<float>::size_type numLineVertices = vlines.size() / 3;
+			glDrawArrays(GL_LINES, 0, numLineVertices);
+
+			// render GL_TRIANGLES
+			m_program->enableAttributeArray(m_barycentric);
+			m_program->setAttributeArray(m_posAttr, GL_FLOAT, vtriangles.data(), 3);
+
+			if (IsPickingEnabled) {
+				m_program->setAttributeArray(m_colAttr, GL_FLOAT, nodeID_ctriangles.data(), 3);
+			}
+			else {
+				m_program->setAttributeArray(m_colAttr, GL_FLOAT, ctriangles.data(), 3);
+			}
+
+			m_program->setAttributeArray(m_barycentric, GL_FLOAT, bctriangles.data(), 3);
+
+			std::vector<float>::size_type numTriangleVertices = vtriangles.size() / 3;
+			glDrawArrays(GL_TRIANGLES, 0, numTriangleVertices);
+
+			m_program->disableAttributeArray(m_barycentric);
+
+			// render GL_TRIANGLES for quads
+
+			m_program->enableAttributeArray(m_barycentric);
+			m_program->setAttributeArray(m_posAttr, GL_FLOAT, vquadtriangles.data(), 3);
+
+			if (IsPickingEnabled) {
+				m_program->setAttributeArray(m_colAttr, GL_FLOAT, nodeID_cquadtriangles.data(), 3);
+			}
+			else {
+				m_program->setAttributeArray(m_colAttr, GL_FLOAT, cquadtriangles.data(), 3);
+			}
+			m_program->setAttributeArray(m_barycentric, GL_FLOAT, bcquadtriangles.data(), 3);
+			m_program->setUniformValue(m_quadTri, 1);
+
+			std::vector<float>::size_type numQuadTriangleVertices = vquadtriangles.size() / 3;
+			glDrawArrays(GL_TRIANGLES, 0, numQuadTriangleVertices);
+
+			m_program->disableAttributeArray(m_barycentric);
 		}
-		else {
+		else{
+			// render GL_LINES
 
-			m_program->setAttributeArray(m_colAttr, GL_FLOAT, clines.data(), 3);
+			m_program->setAttributeArray(m_posAttr, GL_FLOAT, mod_vlines.data(), 3);
+
+			if (IsPickingEnabled) {
+				m_program->setAttributeArray(m_colAttr, GL_FLOAT, nodeID_clines.data(), 3);
+			}
+			else {
+
+				m_program->setAttributeArray(m_colAttr, GL_FLOAT, clines.data(), 3);
+			}
+
+
+			std::vector<float>::size_type numLineVertices = mod_vlines.size() / 3;
+			glDrawArrays(GL_LINES, 0, numLineVertices);
+
+			// render GL_TRIANGLES
+			m_program->enableAttributeArray(m_barycentric);
+			m_program->setAttributeArray(m_posAttr, GL_FLOAT, mod_vtriangles.data(), 3);
+
+			if (IsPickingEnabled) {
+				m_program->setAttributeArray(m_colAttr, GL_FLOAT, nodeID_ctriangles.data(), 3);
+			}
+			else {
+				m_program->setAttributeArray(m_colAttr, GL_FLOAT, ctriangles.data(), 3);
+			}
+
+			m_program->setAttributeArray(m_barycentric, GL_FLOAT, bctriangles.data(), 3);
+
+			std::vector<float>::size_type numTriangleVertices = mod_vtriangles.size() / 3;
+			glDrawArrays(GL_TRIANGLES, 0, numTriangleVertices);
+
+			m_program->disableAttributeArray(m_barycentric);
+
+			// render GL_TRIANGLES for quads
+
+			m_program->enableAttributeArray(m_barycentric);
+			m_program->setAttributeArray(m_posAttr, GL_FLOAT, mod_vquadtriangles.data(), 3);
+
+			if (IsPickingEnabled) {
+				m_program->setAttributeArray(m_colAttr, GL_FLOAT, nodeID_cquadtriangles.data(), 3);
+			}
+			else {
+				m_program->setAttributeArray(m_colAttr, GL_FLOAT, cquadtriangles.data(), 3);
+			}
+			m_program->setAttributeArray(m_barycentric, GL_FLOAT, bcquadtriangles.data(), 3);
+			m_program->setUniformValue(m_quadTri, 1);
+
+			std::vector<float>::size_type numQuadTriangleVertices = mod_vquadtriangles.size() / 3;
+			glDrawArrays(GL_TRIANGLES, 0, numQuadTriangleVertices);
+
+			m_program->disableAttributeArray(m_barycentric);
 		}
-		
-
-		std::vector<float>::size_type numLineVertices = vlines.size() / 3;
-		glDrawArrays(GL_LINES, 0, numLineVertices);
-
-		// render GL_TRIANGLES
-		m_program->enableAttributeArray(m_barycentric);
-		m_program->setAttributeArray(m_posAttr, GL_FLOAT, vtriangles.data(), 3);
-
-		if (IsPickingEnabled) {
-			m_program->setAttributeArray(m_colAttr, GL_FLOAT, nodeID_ctriangles.data(), 3);
-		}
-		else {
-			m_program->setAttributeArray(m_colAttr, GL_FLOAT, ctriangles.data(), 3);
-		}
-		
-		m_program->setAttributeArray(m_barycentric, GL_FLOAT, bctriangles.data(), 3);
-
-		std::vector<float>::size_type numTriangleVertices = vtriangles.size() / 3;
-		glDrawArrays(GL_TRIANGLES, 0, numTriangleVertices);
-
-		m_program->disableAttributeArray(m_barycentric);
-		
-		// render GL_TRIANGLES for quads
-
-		m_program->enableAttributeArray(m_barycentric);
-		m_program->setAttributeArray(m_posAttr, GL_FLOAT, vquadtriangles.data(), 3);
-
-		if (IsPickingEnabled) {
-			m_program->setAttributeArray(m_colAttr, GL_FLOAT, nodeID_cquadtriangles.data(), 3);
-		}
-		else {
-			m_program->setAttributeArray(m_colAttr, GL_FLOAT, cquadtriangles.data(), 3);
-		}
-		m_program->setAttributeArray(m_barycentric, GL_FLOAT, bcquadtriangles.data(), 3);
-		m_program->setUniformValue(m_quadTri, 1);
-
-		std::vector<float>::size_type numQuadTriangleVertices = vquadtriangles.size() / 3;
-		glDrawArrays(GL_TRIANGLES, 0, numQuadTriangleVertices);
-
-		m_program->disableAttributeArray(m_barycentric);
 
 
 

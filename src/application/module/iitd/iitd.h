@@ -72,6 +72,8 @@ public:
 	Q_INVOKABLE void makeFrames(int n);
 	Q_INVOKABLE void makeFrameContour(int n, int fn);
 
+	Q_INVOKABLE void setModifiedState(int n);
+
 public slots:
 
 	void sync();
