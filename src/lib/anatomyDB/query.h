@@ -45,8 +45,13 @@ ANATOMYDB_EXPORT std::vector<std::string> getPartOfList(std::string const& name)
 
 ANATOMYDB_EXPORT std::vector<std::string> getSubPartOfList(std::string const& name);
 
+/// @return all the synonyms for entity \a name
 ANATOMYDB_EXPORT std::vector<std::string> getSynonymList(std::string const& name);
 
+// TODO
+// ANATOMYDB_EXPORT std::vector<std::string> getReferenceName(std::string const& name);
+
+/// @return bibliography entries for entity \a name
 ANATOMYDB_EXPORT std::vector<std::string> getEntityBibliographyList(std::string const& name);
 
 /** @return the list of entities to which landmark \a name belongs (partOf relation)
