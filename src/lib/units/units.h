@@ -13,6 +13,7 @@ namespace internal {
 std::map<Length, double> lengthUSI = { { Length::m, 1.0 }, { Length::dm, 0.1 }, { Length::cm, 0.01 }, { Length::mm, 0.001 } };
 }
 
+/// @return \a value converted from \a sourceUnit to \a targetUnit
 template <typename DataType>
 DataType convert(DataType const& value, Length sourceUnit, Length targetUnit)
 {
@@ -21,6 +22,7 @@ DataType convert(DataType const& value, Length sourceUnit, Length targetUnit)
     return result;
 }
 
+/// convert \a value from \a sourceUnit to \a targetUnit (inplace convertion)
 template <typename DataType>
 void convert(Length sourceUnit, Length targetUnit, DataType& value)
 {
@@ -32,7 +34,6 @@ DataType convert(DataType const& value, std::string const& sourceUnit, std::stri
 {
     return convert(value, strToLength.at(sourceUnit), strToLength.at(targetUnit));
 }
-
 
 template <typename DataType>
 void convert(std::string const& sourceUnit, std::string const& targetUnit, DataType& value)
