@@ -28,6 +28,24 @@ void AbstractTarget::serializeXml(tinyxml2::XMLElement* element) const
 }
 
 /*
+ * TargetUnit
+ */
+
+void TargetUnit::parseXml(tinyxml2::XMLElement* element)
+{
+    if (element->FirstChildElement("units") != nullptr)
+        lengthUnit = units::strToLength.at(element->FirstChildElement("units")->Attribute("length"));
+}
+
+void TargetUnit::serializeXml(tinyxml2::XMLElement* element) const
+{
+    tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("units");
+    xmlName->SetAttribute("length", units::lengthToStr.at(lengthUnit).c_str());
+    element->InsertEndChild(xmlName);
+}
+
+
+/*
  * AnthropometricLengthTarget
  */
 
@@ -41,6 +59,7 @@ void AnthropometricLengthTarget::setValue(double value)
 void AnthropometricLengthTarget::parseXml(tinyxml2::XMLElement* element)
 {
     AbstractTarget::parseXml(element);
+    TargetUnit::parseXml(element);
 
 
     landmarkSource = element->FirstChildElement("landmarkSource")->GetText();
@@ -55,6 +74,7 @@ void AnthropometricLengthTarget::parseXml(tinyxml2::XMLElement* element)
 void AnthropometricLengthTarget::serializeXml(tinyxml2::XMLElement* element) const
 {
     AbstractTarget::serializeXml(element);
+    TargetUnit::serializeXml(element);
 
     tinyxml2::XMLElement* xmlLandmarkSource = element->GetDocument()->NewElement("landmarkSource");
     xmlLandmarkSource->SetText(landmarkSource.c_str());
@@ -78,6 +98,7 @@ void AnthropometricLengthTarget::serializeXml(tinyxml2::XMLElement* element) con
 void LandmarkTarget::parseXml(tinyxml2::XMLElement* element)
 {
     AbstractTarget::parseXml(element);
+    TargetUnit::parseXml(element);
 
 
     landmark = element->FirstChildElement("landmark")->GetText();
@@ -89,6 +110,7 @@ void LandmarkTarget::parseXml(tinyxml2::XMLElement* element)
 void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
 {
     AbstractTarget::serializeXml(element);
+    TargetUnit::serializeXml(element);
 
     tinyxml2::XMLElement* xmlLandmark = element->GetDocument()->NewElement("landmark");
     xmlLandmark->SetText(landmark.c_str());
@@ -100,6 +122,10 @@ void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
     xmlValue->SetText(ss.str().c_str());
     element->InsertEndChild(xmlValue);
 }
+
+/*
+ * ScalingParameterTarget
+ */
 
 void ScalingParameterTarget::parseXml(tinyxml2::XMLElement* element)
 {
@@ -142,6 +168,7 @@ void AbstractRigidTransformationTarget::setValue(const ValueType &value)
 void AbstractRigidTransformationTarget::parseXml(tinyxml2::XMLElement* element)
 {
     AbstractTarget::parseXml(element);
+    TargetUnit::parseXml(element);
 
     ValueType value;
     tinyxml2::XMLElement* elValue = element->FirstChildElement("value");
@@ -156,6 +183,7 @@ void AbstractRigidTransformationTarget::parseXml(tinyxml2::XMLElement* element)
 void AbstractRigidTransformationTarget::serializeXml(tinyxml2::XMLElement* element) const
 {
     AbstractTarget::serializeXml(element);
+    TargetUnit::serializeXml(element);
 
     for (auto const& v : value()) {
         tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");

@@ -3,6 +3,7 @@
 <targetList version="0.5">
     <target type="AnthropometricLength">
         <name>Left_femur_length</name>
+        <units length="m" />
         <value>300</value>
         <landmarkSource>Left_femur_head</landmarkSource>
         <landmarkTarget>Left_femur_medial_epicondyle</landmarkTarget>
@@ -14,6 +15,7 @@
     </target>
     <target type="Joint">
         <name>Left_hip</name>
+        <units length="cm" />
         <joint>Left_hip_joint</joint>
         <value dof="rx">0</value>
         <value dof="ry">0.78</value>
@@ -21,6 +23,7 @@
     </target>
     <target type="FrameToFrame">
         <name>Head_position</name>
+        <units length="mm" />
         <frameSource>W_origin</frameSource>
         <frameTarget>B_skull</frameTarget>
         <value dof="x">0.15</value>

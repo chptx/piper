@@ -19,6 +19,7 @@
 
 #include <Eigen/Geometry>
 
+#include "units/units.h"
 #include "hbm/types.h"
 
 namespace piper {
@@ -54,9 +55,24 @@ protected:
 
 };
 
+/** A generic class to represent target units.
+ */
+class HBM_EXPORT TargetUnit {
+public:
+    TargetUnit() : lengthUnit(units::Length::m) {}
+
+    /// parse target unit from \a element
+    virtual void parseXml(tinyxml2::XMLElement* element);
+
+    /// add xml representation of this target unit to \a element
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+    units::Length lengthUnit; ///< length unit of the target
+};
+
 /** A class to represent an anthropometric length target. It is defined by two landmarks.
  */
-class HBM_EXPORT AnthropometricLengthTarget : public AbstractTarget {
+class HBM_EXPORT AnthropometricLengthTarget : public AbstractTarget, public TargetUnit {
 public:
     std::string landmarkSource, landmarkTarget;
 
@@ -76,7 +92,7 @@ protected:
 
 /** A class to represent a landmark position target.
  */
-class HBM_EXPORT LandmarkTarget : public AbstractTarget {
+class HBM_EXPORT LandmarkTarget : public AbstractTarget, public TargetUnit {
 public:
 
     std::string landmark;
@@ -97,7 +113,7 @@ protected:
 
 /** A generic class to represent a transformation target.
  */
-class HBM_EXPORT AbstractRigidTransformationTarget : public AbstractTarget {
+class HBM_EXPORT AbstractRigidTransformationTarget : public AbstractTarget, public TargetUnit {
 public:
 
     /** the key of the map is the coordinate index, it must be in [0,5]

@@ -1,7 +1,7 @@
 <!ELEMENT targetList (target*)>
 <!ATTLIST targetList version CDATA #REQUIRED>
 
-<!ELEMENT target (name,value+,(
+<!ELEMENT target (name,units?,value+,(
         (landmarkSource,landmarkTarget) |
         (landmark) |
         (joint) |
@@ -13,6 +13,8 @@
 
 <!-- common to all target types -->
 <!ELEMENT name (#PCDATA)>
+<!ELEMENT units>
+<!ATTLIST units length CDATA #REQUIRED>
 <!ELEMENT value (#PCDATA)>
 <!ATTLIST value dof (x|y|z|rx|ry|rz) #IMPLIED>
 

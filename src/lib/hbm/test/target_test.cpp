@@ -2,8 +2,10 @@
 
 #include "gtest/gtest.h"
 
+#include "units/units.h"
 #include "hbm/target.h"
 
+using namespace piper;
 using namespace piper::hbm;
 
 class target_test : public ::testing::Test {
@@ -20,6 +22,7 @@ protected:
         EXPECT_EQ(1, targetList.anthropometricLength.size());
         AnthropometricLengthTarget const& target = targetList.anthropometricLength.front();
         EXPECT_EQ("Left_femur_length", target.name());
+        EXPECT_EQ(units::Length::m, target.lengthUnit);
         EXPECT_EQ("Left_femur_head", target.landmarkSource);
         EXPECT_EQ("Left_femur_medial_epicondyle", target.landmarkTarget);
         EXPECT_EQ(300., target.value());
@@ -30,6 +33,7 @@ protected:
         EXPECT_EQ(1, targetList.landmark.size());
         LandmarkTarget const& target = targetList.landmark.front();
         EXPECT_EQ("Tip_of_the_nose", target.name());
+        EXPECT_EQ(units::Length::m, target.lengthUnit);
         EXPECT_EQ("Tip_of_the_nose", target.landmark);
         Coord p; p << 50, 0, 150;
         EXPECT_TRUE(target.value().isApprox(p));
@@ -40,6 +44,7 @@ protected:
         EXPECT_EQ(1, targetList.joint.size());
         JointTarget const& target = targetList.joint.front();
         EXPECT_EQ("Left_hip", target.name());
+        EXPECT_EQ(units::Length::cm, target.lengthUnit);
         EXPECT_EQ("Left_hip_joint", target.joint);
         EXPECT_TRUE(target.value().find(0)==target.value().end());
         EXPECT_TRUE(target.value().find(1)==target.value().end());
@@ -57,6 +62,7 @@ protected:
         EXPECT_EQ(1, targetList.frameToFrame.size());
         FrameToFrameTarget const& target = targetList.frameToFrame.front();
         EXPECT_EQ("Head_position", target.name());
+        EXPECT_EQ(units::Length::mm, target.lengthUnit);
         EXPECT_EQ("W_origin", target.frameSource);
         EXPECT_EQ("B_skull", target.frameTarget);
 
