@@ -46,6 +46,14 @@ void TargetUnit::serializeXml(tinyxml2::XMLElement* element) const
     element->InsertEndChild(xmlName);
 }
 
+void TargetUnit::convertToUnit(units::Length targetLengthUnit)
+{
+    if (lengthUnit==targetLengthUnit)
+        return;
+    doConvertToUnit(targetLengthUnit);
+    lengthUnit = targetLengthUnit;
+}
+
 
 /*
  * AnthropometricLengthTarget
@@ -93,6 +101,11 @@ void AnthropometricLengthTarget::serializeXml(tinyxml2::XMLElement* element) con
     element->InsertEndChild(xmlValue);
 }
 
+void AnthropometricLengthTarget::doConvertToUnit(units::Length targetLengthUnit)
+{
+    units::convert(lengthUnit, targetLengthUnit, m_value);
+}
+
 /*
  * Landmark
  */
@@ -123,6 +136,11 @@ void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
     ss << m_value[0] << " " << m_value[1] << " " << m_value[2];
     xmlValue->SetText(ss.str().c_str());
     element->InsertEndChild(xmlValue);
+}
+
+void LandmarkTarget::doConvertToUnit(units::Length targetLengthUnit)
+{
+    units::convert(lengthUnit, targetLengthUnit, m_value);
 }
 
 /*
@@ -194,6 +212,13 @@ void AbstractRigidTransformationTarget::serializeXml(tinyxml2::XMLElement* eleme
         xmlValue->SetText(ss.str().c_str());
         element->InsertEndChild(xmlValue);
     }
+}
+
+void AbstractRigidTransformationTarget::doConvertToUnit(units::Length targetLengthUnit)
+{
+    for(auto & val : m_value )
+        if (val.first < 3)
+            units::convert(lengthUnit, targetLengthUnit, val.second);
 }
 
 /*
@@ -354,6 +379,21 @@ void TargetList::write(std::string const& filename) const
         throw std::runtime_error(ss.str());
     }
 
+}
+
+void TargetList::convertToUnit(units::Length targetLengthUnit)
+{
+    for (AnthropometricLengthTarget & target : anthropometricLength)
+        target.convertToUnit(targetLengthUnit);
+    // landmark
+    for (LandmarkTarget & target : landmark)
+        target.convertToUnit(targetLengthUnit);
+    // joint
+    for (JointTarget & target : joint)
+        target.convertToUnit(targetLengthUnit);
+    // frameToFrame
+    for (FrameToFrameTarget & target : frameToFrame)
+        target.convertToUnit(targetLengthUnit);
 }
 
 } // namespace hbm

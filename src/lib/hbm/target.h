@@ -69,7 +69,15 @@ public:
     /// add xml representation of this target unit to \a element
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
 
+    /// convert the target to \a lengthUnit
+    virtual void convertToUnit(units::Length targetLengthUnit);
+
     units::Length lengthUnit; ///< length unit of the target
+
+protected:
+    /// do the actual convertion job
+    virtual void doConvertToUnit(units::Length targetLengthUnit) = 0;
+
 };
 
 /** A class to represent an anthropometric length target. It is defined by two landmarks.
@@ -90,6 +98,7 @@ public:
 protected:
     /// the length
     double m_value;
+    virtual void doConvertToUnit(units::Length targetLengthUnit);
 };
 
 /** A class to represent a landmark position target.
@@ -111,6 +120,7 @@ public:
 protected:
     /// the coordinate
     Coord m_value;
+    virtual void doConvertToUnit(units::Length targetLengthUnit);
 };
 
 /** A generic class to represent a transformation target.
@@ -134,6 +144,7 @@ public:
 protected:
     /// target values for each degrees of freedom of the joint.
     ValueType m_value;
+    virtual void doConvertToUnit(units::Length targetLengthUnit);
 };
 
 /** A class to represent the position of a joint.
@@ -165,7 +176,7 @@ public:
 
 };
 
-/** A class to represent a landmark position target.
+/** A class to represent a ScalingParameter target.
 */
 class HBM_EXPORT ScalingParameterTarget : public AbstractTarget {
 public:
@@ -208,11 +219,13 @@ public:
     std::list<JointTarget> joint;
     /// the list of frame transformation targets
     std::list<FrameToFrameTarget> frameToFrame;
-	/// the list of landmark targets
+    /// the list of scalingParameter targets
 	std::list<ScalingParameterTarget> scalingparameter;
 
     void read(std::string const& filename);
     void write(std::string const& filename) const;
+
+    void convertToUnit(units::Length targetLengthUnit);
 
 private:
     template<class TargetType>
