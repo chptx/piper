@@ -258,6 +258,7 @@ void TargetList::clear()
     landmark.clear();
     joint.clear();
     frameToFrame.clear();
+    scalingparameter.clear();
 }
 
 AbstractTarget& TargetList::addTarget(std::string type)
@@ -337,6 +338,9 @@ void TargetList::write(std::string const& filename) const
         targetSerializeXml(target, xmlTargetList);
     // frameToFrame
     for (FrameToFrameTarget const& target : frameToFrame)
+        targetSerializeXml(target, xmlTargetList);
+    // scalingParameter
+    for (ScalingParameterTarget const& target : scalingparameter)
         targetSerializeXml(target, xmlTargetList);
 
     // write tinyxml document
