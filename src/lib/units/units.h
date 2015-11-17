@@ -4,9 +4,13 @@
 namespace piper {
 namespace units {
 
+/// length units
 enum class Length {m, dm, cm, mm};
-std::map<std::string, Length> strToLength = { { "m", Length::m } };
-std::map<Length, std::string> lengthToStr = { { Length::m, "m" } };
+
+/// string representation to length unit map
+std::map<std::string, Length> strToLength = { { "m", Length::m }, { "dm", Length::dm }, { "cm", Length::cm }, { "mm", Length::mm } };
+/// length unit to string representation map
+std::map<Length, std::string> lengthToStr = { { Length::m, "m" }, { Length::dm, "dm" }, { Length::cm, "cm" }, { Length::mm, "mm" } };
 
 namespace internal {
 // internal datastructure to convert length
