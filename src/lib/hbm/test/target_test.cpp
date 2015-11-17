@@ -21,6 +21,7 @@ protected:
     {
         EXPECT_EQ(1, targetList.anthropometricLength.size());
         AnthropometricLengthTarget const& target = targetList.anthropometricLength.front();
+        EXPECT_TRUE(target.activated);
         EXPECT_EQ("Left_femur_length", target.name());
         EXPECT_EQ(units::Length::m, target.lengthUnit);
         EXPECT_EQ("Left_femur_head", target.landmarkSource);
@@ -32,6 +33,7 @@ protected:
     {
         EXPECT_EQ(1, targetList.landmark.size());
         LandmarkTarget const& target = targetList.landmark.front();
+        EXPECT_FALSE(target.activated);
         EXPECT_EQ("Tip_of_the_nose", target.name());
         EXPECT_EQ(units::Length::m, target.lengthUnit);
         EXPECT_EQ("Tip_of_the_nose", target.landmark);
@@ -43,6 +45,7 @@ protected:
     {
         EXPECT_EQ(1, targetList.joint.size());
         JointTarget const& target = targetList.joint.front();
+        EXPECT_TRUE(target.activated);
         EXPECT_EQ("Left_hip", target.name());
         EXPECT_EQ(units::Length::cm, target.lengthUnit);
         EXPECT_EQ("Left_hip_joint", target.joint);
@@ -61,6 +64,7 @@ protected:
     {
         EXPECT_EQ(1, targetList.frameToFrame.size());
         FrameToFrameTarget const& target = targetList.frameToFrame.front();
+        EXPECT_TRUE(target.activated);
         EXPECT_EQ("Head_position", target.name());
         EXPECT_EQ(units::Length::mm, target.lengthUnit);
         EXPECT_EQ("W_origin", target.frameSource);
@@ -80,6 +84,7 @@ protected:
 	{
 		EXPECT_EQ(1, targetList.scalingparameter.size());
 		ScalingParameterTarget const& target = targetList.scalingparameter.front();
+        EXPECT_FALSE(target.activated);
 		EXPECT_EQ("YoungModulusMaterialtarget", target.name());
 		EXPECT_EQ("YoungModulusMaterial", target.hbmparameter);
 		double checkvalue = 0.52;
