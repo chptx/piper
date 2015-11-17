@@ -1,3 +1,6 @@
+#ifndef UNITS_UNITS_H
+#define UNITS_UNITS_H
+
 #include <map>
 #include <string>
 
@@ -47,3 +50,5 @@ void convert(std::string const& sourceUnit, std::string const& targetUnit, DataT
 
 }
 }
+
+#endif
