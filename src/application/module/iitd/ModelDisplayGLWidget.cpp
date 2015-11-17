@@ -4082,6 +4082,20 @@ void ModelDisplayGLWidget::repositioning(){
 		}
 		case 2:{
 			//Hip
+	
+			float angle = 58.44;
+
+			Entity const& entity = Context::instance().model().metadata().entity("hip_set");
+			std::set<Id> sidnodes; //stores node ids in a set
+			sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
+
+			Entity const& entity2 = Context::instance().model().metadata().entity("lower_leg");
+			std::set<Id> tempselector;
+			tempselector = repo.getnodesbypart(entity2, tempselector, fem);
+
+			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1);
+
+			
 			break;
 		}
 		case 3:{
@@ -4114,7 +4128,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 //@per_cont.txt
 
-	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord, m_meta.cont_det);
+//	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord, m_meta.cont_det);
 //@per_cont.txt
 
 //@	act.Delaunay_Personalization(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord, m_meta.cont_det);
