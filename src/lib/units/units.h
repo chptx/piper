@@ -2,7 +2,6 @@
 #include <string>
 
 namespace piper {
-namespace hbm {
 namespace units {
 
 enum class Length {m, dm, cm, mm};
@@ -41,6 +40,5 @@ void convert(std::string const& sourceUnit, std::string const& targetUnit, DataT
     return convert(strToLength.at(sourceUnit), strToLength.at(targetUnit), value);
 }
 
-}
 }
 }
