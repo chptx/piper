@@ -4073,10 +4073,28 @@ void ModelDisplayGLWidget::readContourFile(){
 
 void ModelDisplayGLWidget::repositioning(){
 
+
+	std::cout << "Repos started \n";
+
+	FEModel const& fem = Context::instance().model().fem(); //shortcut
+	FEModel& fem1 = Context::instance().model().fem(); //shortcut
+
+	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
+	double flexion_angle = 30;
+
+
+
 	switch (reposFunc){
 		//   Angle Variable : reposAngle
 		case 1:{
 			//Knee
+
+
+			act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
+
+			act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
+
+
 
 			break;
 		}
@@ -4115,14 +4133,6 @@ void ModelDisplayGLWidget::repositioning(){
 			break;
 		}
 	}
-
-	std::cout << "Repos started \n";
-
-	FEModel const& fem = Context::instance().model().fem(); //shortcut
-	FEModel& fem1 = Context::instance().model().fem(); //shortcut
-
-	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
-	double flexion_angle = 30;
 
 
 
