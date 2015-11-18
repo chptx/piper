@@ -536,6 +536,7 @@ namespace piper {
 
     void Context::onTargetOperationFinished()
     {
+        m_target.convertToUnit(units::strToLength.at(m_model.metadata().lengthUnit()));
         setBusyTarget(false);
         operationAfterOperationsFinished();
         targetChanged();
