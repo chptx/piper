@@ -50,12 +50,12 @@ protected:
         EXPECT_EQ(units::Length::cm, target.lengthUnit);
         EXPECT_EQ("Left_hip_joint", target.joint);
         EXPECT_TRUE(target.value().find(0)==target.value().end());
-        EXPECT_TRUE(target.value().find(1)==target.value().end());
+        ASSERT_TRUE(target.value().find(1)!=target.value().end());
+        EXPECT_DOUBLE_EQ(45., target.value().at(1));
         EXPECT_TRUE(target.value().find(2)==target.value().end());
         ASSERT_TRUE(target.value().find(3)!=target.value().end());
-        EXPECT_DOUBLE_EQ(0., target.value().at(3));
-        ASSERT_TRUE(target.value().find(4)!=target.value().end());
-        EXPECT_DOUBLE_EQ(0.78, target.value().at(4));
+        EXPECT_DOUBLE_EQ(0.5, target.value().at(3));
+        EXPECT_TRUE(target.value().find(4)==target.value().end());
         ASSERT_TRUE(target.value().find(5)!=target.value().end());
         EXPECT_DOUBLE_EQ(0., target.value().at(5));
     }

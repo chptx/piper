@@ -17,8 +17,8 @@
         <name>Left_hip</name>
         <units length="cm" />
         <joint>Left_hip_joint</joint>
-        <value dof="rx">0</value>
-        <value dof="ry">0.78</value>
+        <value dof="y">45</value>
+        <value dof="rx">0.5</value>
         <value dof="rz">0</value>
     </target>
     <target type="FrameToFrame" activated="true">
