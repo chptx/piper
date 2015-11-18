@@ -86,6 +86,12 @@ void AnthropometricLengthTarget::serializeXml(tinyxml2::XMLElement* element) con
     AbstractTarget::serializeXml(element);
     TargetUnit::serializeXml(element);
 
+    tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
+    std::stringstream ss;
+    ss << value();
+    xmlValue->SetText(ss.str().c_str());
+    element->InsertEndChild(xmlValue);
+
     tinyxml2::XMLElement* xmlLandmarkSource = element->GetDocument()->NewElement("landmarkSource");
     xmlLandmarkSource->SetText(landmarkSource.c_str());
     element->InsertEndChild(xmlLandmarkSource);
@@ -93,12 +99,6 @@ void AnthropometricLengthTarget::serializeXml(tinyxml2::XMLElement* element) con
     tinyxml2::XMLElement* xmlLandmarkTarget = element->GetDocument()->NewElement("landmarkTarget");
     xmlLandmarkTarget->SetText(landmarkTarget.c_str());
     element->InsertEndChild(xmlLandmarkTarget);
-
-    tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
-    std::stringstream ss;
-    ss << value();
-    xmlValue->SetText(ss.str().c_str());
-    element->InsertEndChild(xmlValue);
 }
 
 void AnthropometricLengthTarget::doConvertToUnit(units::Length targetLengthUnit)
@@ -127,15 +127,15 @@ void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
     AbstractTarget::serializeXml(element);
     TargetUnit::serializeXml(element);
 
-    tinyxml2::XMLElement* xmlLandmark = element->GetDocument()->NewElement("landmark");
-    xmlLandmark->SetText(landmark.c_str());
-    element->InsertEndChild(xmlLandmark);
-
     tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
     std::stringstream ss;
     ss << m_value[0] << " " << m_value[1] << " " << m_value[2];
     xmlValue->SetText(ss.str().c_str());
     element->InsertEndChild(xmlValue);
+
+    tinyxml2::XMLElement* xmlLandmark = element->GetDocument()->NewElement("landmark");
+    xmlLandmark->SetText(landmark.c_str());
+    element->InsertEndChild(xmlLandmark);
 }
 
 void LandmarkTarget::doConvertToUnit(units::Length targetLengthUnit)
@@ -162,15 +162,15 @@ void ScalingParameterTarget::serializeXml(tinyxml2::XMLElement* element) const
 {
 	AbstractTarget::serializeXml(element);
 
+    tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
+    std::stringstream ss;
+    ss << m_value;
+    xmlValue->SetText(ss.str().c_str());
+    element->InsertEndChild(xmlValue);
+
 	tinyxml2::XMLElement* xmlScalingParameter = element->GetDocument()->NewElement("hbmparameter");
 	xmlScalingParameter->SetText(hbmparameter.c_str());
 	element->InsertEndChild(xmlScalingParameter);
-
-	tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
-	std::stringstream ss;
-	ss << m_value;
-	xmlValue->SetText(ss.str().c_str());
-	element->InsertEndChild(xmlValue);
 }
 /*
  * AbstractRigidTransformationTarget
