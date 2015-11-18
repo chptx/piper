@@ -192,6 +192,8 @@ void Check::check()
             out << QString::fromStdString(target.name()) << ", ";
         for (hbm::FrameToFrameTarget const& target : targetList.frameToFrame)
             out << QString::fromStdString(target.name()) << ", ";
+        for (hbm::ScalingParameterTarget const& target : targetList.scalingparameter)
+            out << QString::fromStdString(target.name()) << ", ";
         out << endl;
     }
     else
