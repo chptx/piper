@@ -29,6 +29,8 @@ frameControllers = dict()
 landmarks = dict() # landmarkName -> position as a numpy vector (1D array)
 controllableFrames = dict() # frameName -> Compliant.Frame.Frame or Compliant.StructuralAPI.RigidBody
 
+Compliant.StructuralAPI.geometric_stiffness = 2
+
 def createScene(rootNode):
 
     jointControllers.clear()
@@ -73,7 +75,8 @@ def createScene(rootNode):
     rootNode.createObject('PythonScriptController', name="targetInteractor", filename=__file__, classname="TargetQmlInteractor")
     rootNode.createObject('RequiredPlugin', name='Anatomy')
 
-    rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1)
+    rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1, neglecting_compliance_forces_in_geometric_stiffness=False)
+#    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1)
 #    rootNode.createObject('LDLTSolver', name='numsolver', regularization=1e-16)
 #    rootNode.createObject('MinresSolver', name='numsolver', iterations=250, precision=1e-14)
     rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
