@@ -13,7 +13,7 @@
 
 <!-- common to all target types -->
 <!ELEMENT name (#PCDATA)>
-<!ELEMENT units>
+<!ELEMENT units (EMPTY)>
 <!ATTLIST units length CDATA #REQUIRED>
 <!ELEMENT value (#PCDATA)>
 <!ATTLIST value dof (x|y|z|rx|ry|rz) #IMPLIED>
