@@ -130,3 +130,45 @@ TEST_F(target_test, write) {
     checkFrameToFrameTarget();
 	checkScalingParameterTarget();
 }
+
+TEST_F(target_test, convertToUnit) {
+    targetList.convertToUnit(units::Length::mm);
+    {
+        AnthropometricLengthTarget const& target = targetList.anthropometricLength.front();
+        EXPECT_EQ(units::Length::mm, target.lengthUnit);
+        EXPECT_DOUBLE_EQ(300000.,target.value());
+    }
+    {
+        LandmarkTarget const& target = targetList.landmark.front();
+        EXPECT_EQ(units::Length::mm, target.lengthUnit);
+        Coord p; p << 50000, 0, 150000;
+        EXPECT_TRUE(target.value().isApprox(p));
+    }
+    {
+        JointTarget const& target = targetList.joint.front();
+        EXPECT_EQ(units::Length::mm, target.lengthUnit);
+        EXPECT_TRUE(target.value().find(0)==target.value().end());
+        ASSERT_TRUE(target.value().find(1)!=target.value().end());
+        EXPECT_DOUBLE_EQ(450., target.value().at(1));
+        EXPECT_TRUE(target.value().find(2)==target.value().end());
+        ASSERT_TRUE(target.value().find(3)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0.5, target.value().at(3));
+        EXPECT_TRUE(target.value().find(4)==target.value().end());
+        ASSERT_TRUE(target.value().find(5)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0., target.value().at(5));
+    }
+    {
+        FrameToFrameTarget const& target = targetList.frameToFrame.front();
+        EXPECT_EQ(units::Length::mm, target.lengthUnit);
+        ASSERT_TRUE(target.value().find(0)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0.15, target.value().at(0));
+        EXPECT_TRUE(target.value().find(1)==target.value().end());
+        EXPECT_TRUE(target.value().find(2)==target.value().end());
+        ASSERT_TRUE(target.value().find(3)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0.2, target.value().at(3));
+        EXPECT_TRUE(target.value().find(4)==target.value().end());
+        EXPECT_TRUE(target.value().find(5)==target.value().end());
+    }
+
+}
+
