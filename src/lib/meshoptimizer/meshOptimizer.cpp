@@ -123,25 +123,26 @@ namespace piper {
             // create tag for nid et eid
             Mesquite2::MsqError err;
             tag_create("nid", Mesquite2::Mesh::TagType::INT, 1, NULL, err);
-            if (dim != DIM::only3D)
-                tag_create("eid", Mesquite2::Mesh::TagType::INT, 1, NULL, err);
-            else if (dim != DIM::only2D)
-                tag_create("eid", Mesquite2::Mesh::TagType::INT, 1, NULL, err);
-            else if (dim != DIM::ALL)
-                tag_create("eid", Mesquite2::Mesh::TagType::INT, 1, NULL, err);
+            tag_create("eid", Mesquite2::Mesh::TagType::INT, 1, NULL, err);
 
-            if (dim != DIM::only3D)
+            hbm::VId veid;
+            if (dim != DIM::only3D) {
+                veid = femodel.getElements2D().listId();
                 setMesh2D(femodel.getElements2D());
-            if (dim != DIM::only2D)
+            }
+            if (dim != DIM::only2D) {
                 setMesh3D(femodel.getElements3D());
+                if (dim == DIM::ALL) {
+                    hbm::VId tmp = femodel.getElements3D().listId();
+                    veid.insert(veid.end(), tmp.begin(), tmp.end());
+                }
+                else veid = femodel.getElements3D().listId();
+            }
 
             femodel.setMeshDef_NID();
             setNodes(femodel.getNodes());
 
             Mesquite2::TagHandle tag_eid = tag_get("eid", err);
-            hbm::VId veid = femodel.getElements2D().listId();
-            hbm::VId tmp = femodel.getElements3D().listId();
-            veid.insert(veid.end(), tmp.begin(), tmp.end());
             tag_set_element_data(tag_eid, veid.size(), &eid[0], &veid[0], err);
         }
 
@@ -171,7 +172,6 @@ namespace piper {
         void meshOptimizer::setMesh3D(hbm::Elements3D const& elem3D) {
 
             int count = eid.size();
-            int start3D = eid.size() - 1;
             for (hbm::Elements3D::const_iterator it = elem3D.begin(); it != elem3D.end(); ++it) {
                 hbm::ElemDef& elem = elem3D.curDef(it)->get();
                 std::vector<size_t> elemconv(elem.begin(), elem.end());
@@ -396,28 +396,6 @@ namespace piper {
             myUntangle.set_untangle_metric(Mesquite2::UntangleWrapper::UntangleMetric::SHAPESIZE);
             myUntangle.quality_assessor().disable_printing_results();
             myUntangle.run_instructions(this, err);
-            //int nbinverted, nbundef;
-
-            //Mesquite2::QualityAssessor quality = myUntangle.quality_asssessor();
-            //Mesquite2::InstructionQueue qualityQueue;
-
-            //qualityQueue.add_quality_assessor(&quality, err);
-            //qualityQueue.run_instructions(this, err);
-
-            //if (quality.get_inverted_element_count(nbinverted, nbundef, err)) {
-            //    if (nbinverted > 0) {
-            //        std::cout << "inverted = " << nbinverted << std::endl;
-            //        //myUntangle.set_cpu_time_limit(60);
-            //        myUntangle.run_instructions(this, err);
-            //        int nbinverted2, nbundef2;
-            //        Mesquite2::QualityAssessor quality2 = myUntangle.quality_asssessor();
-            //        if (quality2.get_inverted_element_count(nbinverted2, nbundef2, err))
-            //            std::cout << "inverted after = " << nbinverted2 << std::endl;
-
-            //    }
-            //}
-            //
-
         }
 
         void meshOptimizer::set_all_fixed_flags(bool value, Mesquite2::MsqError& err) {
@@ -711,7 +689,15 @@ namespace piper {
             else return false;
         }
 
-
+        bool meshOptimizer::getElementHandle(Mesquite2::Mesh::VertexHandle& handle, hbm::Id& id, Mesquite2::MsqError &err) {
+            Mesquite2::TagHandle tag_nid = tag_get("eid", err);
+            size_t index;
+            if (myTags->find_element_data(index, (size_t)tag_nid, getNumberElements(), &id, err)) {
+                handle = vid[index];
+                return true;
+            }
+            else return false;
+        }
 
     }
 }

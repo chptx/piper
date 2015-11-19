@@ -18,7 +18,7 @@ protected:
     virtual void SetUp()
     {
         hbm::Node(); //to force offset id
-        hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/data_test_optim.pmr", "data/data_test_optim.dyn", "mm");
+        hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/description_empty_model.pmr", "data/data_test_optim.dyn", "mm");
         //hbm.fem().writeModel("data/data_test_optim.vtu");
         //myOptimizer.setMesh(hbm.fem());
         //hbm.fem().setMeshDef_INDEX();
@@ -26,9 +26,9 @@ protected:
 
         //femodel.readModel("data/data_test_optim.vtu");
         femodel = hbm.fem();
-        femodel.setMeshDef_INDEX();
+        //femodel.setMeshDef_INDEX();
         myOptimizer.setMesh(femodel);
-        femodel.setMeshDef_NID();
+        //femodel.setMeshDef_NID();
 
         //if (strncmp(TestWithParam<const char*>::GetParam(), "VTK", 3) == 0) {
         //    femodel.setMeshDef_INDEX();
@@ -222,7 +222,7 @@ protected:
 
     void checkUntangle() {
         Mesquite2::MsqError err;
-        myOptimizer.mark_skin_fixed(err);
+        //myOptimizer.mark_skin_fixed(err);
         myOptimizer.optmizeMesh_Untangle();
         // compute quality of improved mes mesh
         //myQuality.setMesh(femodel);

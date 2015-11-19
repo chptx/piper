@@ -3,6 +3,7 @@
 
 #include "hbm/HumanBodyModel.h"
 #include "hbm/MeshLoaderVTK.h"
+#include "meshoptimizer/meshOptimizer.h"
 
 #ifdef WIN32
 #	ifdef meshoptimizer_EXPORTS
@@ -16,21 +17,38 @@
 
 namespace piper {
     namespace meshoptimizer {
-
-        enum class QualityMetrics;
+        enum class QualityMetrics {
+            VTK_SCALED_JACOBIAN,
+            VTK_SIZE_SHAPE,
+            MESQUITE_UntangleBeta,
+            MESQUITE_InverseMeanRatio,
+            MESQUITE_ConditionNumber,
+            MESQUITE_Inverted,
+        };
         class MESHOPTIMIZER_EXPORT meshQualityAbstract {
         public:
-            meshQualityAbstract() {};
-            virtual ~meshQualityAbstract() {};
 
-            virtual void reset()=0;
-            virtual void setMesh(hbm::FEModel& fem)=0;
+            meshQualityAbstract() : m_dim(DIM::ALL), m_fem(nullptr) {};
+            meshQualityAbstract(DIM dim) : m_dim(dim) {};
+            virtual ~meshQualityAbstract() {
+                int a = 1;
+
+            };
+
+            virtual void setDim(DIM dim) { m_dim = dim; };
+            virtual void reset() = 0;
+            virtual void setMesh(hbm::FEModel& fem) {
+                m_fem = &fem;
+            };
             virtual void computeQuality()=0;
             virtual void writeQualityResults(std::string const& filename)=0;
-            virtual bool getQualityMetrics_2D(QualityMetrics metric, hbm::Id& id, double& metricvalue) const=0;
-            virtual bool getQualityMetrics_3D(QualityMetrics metric, hbm::Id& id, double& metricvalue) const=0;
+            virtual bool getQualityMetrics_2D(QualityMetrics const metric, hbm::Id& id, double& metricvalue) const=0;
+            virtual bool getQualityMetrics_3D(QualityMetrics const metric, hbm::Id& id, double& metricvalue) const = 0;
             virtual hbm::VId findmetricsbelow_3D(QualityMetrics metric, double const& threshold)=0;
 
+        protected:
+            DIM m_dim;
+            hbm::FEModel* m_fem;
         };
 
 

@@ -21,12 +21,13 @@ namespace piper {
     namespace meshoptimizer {
         using namespace hbm;
 
-        meshQualityVTK::meshQualityVTK() : m_mesh(new vtkUnstructuredGridPIPER()) {
-            m_metrics.insert(std::pair<QualityMetrics, int>(QualityMetrics::SCALED_JACOBIAN, 2));
-            m_metrics.insert(std::pair<QualityMetrics, int>(QualityMetrics::SIZE_SHAPE, 3));
+        meshQualityVTK::meshQualityVTK() : meshQualityAbstract(),  m_mesh(new vtkUnstructuredGridPIPER()) {
+            m_metrics.insert(std::pair<QualityMetrics, int>(QualityMetrics::VTK_SCALED_JACOBIAN, 2));
+            m_metrics.insert(std::pair<QualityMetrics, int>(QualityMetrics::VTK_SIZE_SHAPE, 3));
         }
 
         meshQualityVTK::~meshQualityVTK() {
+            int a = 1;
             //delete m_mesh;
         }
 
@@ -40,10 +41,11 @@ namespace piper {
         }
 
         void meshQualityVTK::setMesh(piper::hbm::FEModel& fem) {
+            meshQualityAbstract::setMesh(fem);
             // piper id elements
             VId vid2D, vid3D;
             m_mesh->setMesh(fem);
-            std::cout << "VTK mesh :" << m_mesh->getVTKMesh()->GetNumberOfPoints() << " - " << m_mesh->getVTKMesh()->GetNumberOfCells() << std::endl;
+            //std::cout << "VTK mesh :" << m_mesh->getVTKMesh()->GetNumberOfPoints() << " - " << m_mesh->getVTKMesh()->GetNumberOfCells() << std::endl;
             //cell iterator
             vtkCellIterator *iter = m_mesh->getVTKMesh()->vtkDataSet::NewCellIterator();
             iter = m_mesh->getVTKMesh()->vtkUnstructuredGrid::NewCellIterator();
@@ -97,10 +99,10 @@ namespace piper {
             vtkSmartPointer<vtkDoubleArray> scaledJacobian = vtkDoubleArray::SafeDownCast(qualityFilter->GetOutput()->GetCellData()->GetArray("Quality"));
             // fill  m_meshquality2D with ScaledJacobian alues
             for (int i = 0; i < m_meshquality2D.rows(); ++i)
-                m_meshquality2D(i, m_metrics[QualityMetrics::SCALED_JACOBIAN]) = scaledJacobian->GetValue(m_meshquality2D(i, 0));
+                m_meshquality2D(i, m_metrics[QualityMetrics::VTK_SCALED_JACOBIAN]) = scaledJacobian->GetValue(m_meshquality2D(i, 0));
             // fill  m_meshquality3D with ScaledJacobian alues
             for (int i = 0; i < m_meshquality3D.rows(); ++i)
-                m_meshquality3D(i, m_metrics[QualityMetrics::SCALED_JACOBIAN]) = scaledJacobian->GetValue(m_meshquality3D(i, 0));
+                m_meshquality3D(i, m_metrics[QualityMetrics::VTK_SCALED_JACOBIAN]) = scaledJacobian->GetValue(m_meshquality3D(i, 0));
 
             // ScaledJacobian
             qualityFilter->SetTriangleQualityMeasureToShapeAndSize();
@@ -112,10 +114,10 @@ namespace piper {
             vtkSmartPointer<vtkDoubleArray> ShapeSize = vtkDoubleArray::SafeDownCast(qualityFilter->GetOutput()->GetCellData()->GetArray("Quality"));
             // fill  m_meshquality2D with ScaledJacobian alues
             for (int i = 0; i < m_meshquality2D.rows(); ++i)
-                m_meshquality2D(i, m_metrics[QualityMetrics::SIZE_SHAPE]) = ShapeSize->GetValue(m_meshquality2D(i, 0));
+                m_meshquality2D(i, m_metrics[QualityMetrics::VTK_SIZE_SHAPE]) = ShapeSize->GetValue(m_meshquality2D(i, 0));
             // fill  m_meshquality3D with ScaledJacobian alues
             for (int i = 0; i < m_meshquality3D.rows(); ++i)
-                m_meshquality3D(i, m_metrics[QualityMetrics::SIZE_SHAPE]) = ShapeSize->GetValue(m_meshquality3D(i, 0));
+                m_meshquality3D(i, m_metrics[QualityMetrics::VTK_SIZE_SHAPE]) = ShapeSize->GetValue(m_meshquality3D(i, 0));
         }
 
         void meshQualityVTK::writeQualityResults(std::string const& filename) {
@@ -124,17 +126,17 @@ namespace piper {
             if (file.is_open()) {
                 file << "dim ; eid ; scaledJacobian ; Shape&Size " << std::endl;
                 for (int i = 0; i < m_meshquality2D.rows(); ++i)
-                    file << "2D ; " << m_meshquality2D(i, 1) << "; " << m_meshquality2D(i, m_metrics[QualityMetrics::SCALED_JACOBIAN]) << "; " <<
-                    m_meshquality2D(i, m_metrics[QualityMetrics::SIZE_SHAPE]) << std::endl;
+                    file << "2D ; " << m_meshquality2D(i, 1) << "; " << m_meshquality2D(i, m_metrics[QualityMetrics::VTK_SCALED_JACOBIAN]) << "; " <<
+                    m_meshquality2D(i, m_metrics[QualityMetrics::VTK_SIZE_SHAPE]) << std::endl;
                 for (int i = 0; i < m_meshquality3D.rows(); ++i)
-                    file << "3D ; " << m_meshquality3D(i, 1) << ";" << m_meshquality3D(i, m_metrics[QualityMetrics::SCALED_JACOBIAN]) << ";" <<
-                    m_meshquality3D(i, m_metrics[QualityMetrics::SIZE_SHAPE]) << std::endl;
+                    file << "3D ; " << m_meshquality3D(i, 1) << ";" << m_meshquality3D(i, m_metrics[QualityMetrics::VTK_SCALED_JACOBIAN]) << ";" <<
+                    m_meshquality3D(i, m_metrics[QualityMetrics::VTK_SIZE_SHAPE]) << std::endl;
                 file.close();
             }
         }
 
 
-        bool meshQualityVTK::getQualityMetrics_2D(QualityMetrics metric, Id& id, double& metricvalue) const {
+        bool meshQualityVTK::getQualityMetrics_2D(QualityMetrics const metric, Id& id, double& metricvalue) const {
             for (int i = 0; i < m_meshquality2D.rows(); ++i) {
                 if (m_meshquality2D(i, 1) == id) {
                     metricvalue = m_meshquality2D(i, m_metrics.at(metric));
@@ -144,7 +146,7 @@ namespace piper {
             return false;
         }
 
-        bool meshQualityVTK::getQualityMetrics_3D(QualityMetrics metric, Id& id, double& metricvalue) const {
+        bool meshQualityVTK::getQualityMetrics_3D(QualityMetrics const metric, Id& id, double& metricvalue) const {
             for (int i = 0; i < m_meshquality3D.rows(); ++i) {
                 if (m_meshquality3D(i, 1) == id) {
                     metricvalue = m_meshquality3D(i, m_metrics.at(metric));

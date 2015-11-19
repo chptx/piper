@@ -3,6 +3,8 @@
 #include "gtest/gtest.h"
 
 #include "meshoptimizer/meshQualityVTK.h"
+#include "meshoptimizer/meshQualityMesquite.h"
+
 #include "hbm/HumanBodyModel.h"
 
 using namespace piper;
@@ -13,41 +15,146 @@ protected:
 
     virtual void SetUp()
     {
-        model.readModel("data/model_quality.vtu");
+        //model.readModel("data/data_test_optim.vtu");
         if (strncmp(TestWithParam<const char*>::GetParam(), "VTK", 3) == 0) {
+            model.readModel("data/model_quality.vtu");
             myQuality = new meshoptimizer::meshQualityVTK();
             myQuality->setMesh(model);
+            valueCheck_VTK_SizeShape2D.clear();
+            valueCheck_VTK_Jacobian2D.clear();
 
-            valueCheck_SizeShape2D.push_back(0.716267);
-            valueCheck_SizeShape2D.push_back(0.915382);
-            valueCheck_SizeShape2D.push_back(0.880698);
-            valueCheck_SizeShape2D.push_back(0.582712);
+            valueCheck_VTK_SizeShape2D.push_back(0.716267);
+            valueCheck_VTK_SizeShape2D.push_back(0.915382);
+            valueCheck_VTK_SizeShape2D.push_back(0.880698);
+            valueCheck_VTK_SizeShape2D.push_back(0.582712);
 
-            valueCheck_Jacobian2D.push_back(0.829662);
-            valueCheck_Jacobian2D.push_back(0.99558);
-            valueCheck_Jacobian2D.push_back(0.981637);
-            valueCheck_Jacobian2D.push_back(0.627562);
+            valueCheck_VTK_Jacobian2D.push_back(0.829662);
+            valueCheck_VTK_Jacobian2D.push_back(0.99558);
+            valueCheck_VTK_Jacobian2D.push_back(0.981637);
+            valueCheck_VTK_Jacobian2D.push_back(0.627562);
 
-            valueCheck_Jacobian3D.push_back(0.904865);
-            valueCheck_Jacobian3D.push_back(0.579457);
+            valueCheck_VTK_SizeShape3D.clear();
+            valueCheck_VTK_Jacobian3D.clear();
 
-            valueCheck_SizeShape3D.push_back(0.291221);
-            valueCheck_SizeShape3D.push_back(0.0732833);
+            valueCheck_VTK_Jacobian3D.push_back(0.904865);
+            valueCheck_VTK_Jacobian3D.push_back(0.579457);
+
+            valueCheck_VTK_SizeShape3D.push_back(0.291221);
+            valueCheck_VTK_SizeShape3D.push_back(0.0732833);
         }
 
-        else if (strncmp(TestWithParam<const char*>::GetParam(), "MES", 3) == 0) {
-            //myQuality->setLib(meshoptimizer::QualityMetricsLib::MESQUITE);
-            //myQuality->setMesh(model);
-        }      
+        else if (strncmp(TestWithParam<const char*>::GetParam(), "MES1", 4) == 0) {
+            model.readModel("data/data_test_quality_1.vtu");
+            myQuality = new meshoptimizer::meshQualityMesquite();
+            myQuality->setMesh(model);
+
+            valueCheck_MES_Inverted.clear();
+            valueCheck_MES_Inverted.resize(16);
+            std::fill(valueCheck_MES_Inverted.begin(), valueCheck_MES_Inverted.end(), 0);
+            
+            valueCheck_MES_UntangleBeta.clear();
+            valueCheck_MES_UntangleBeta.resize(16);
+            std::fill(valueCheck_MES_UntangleBeta.begin(), valueCheck_MES_UntangleBeta.end(), 0);
+
+            valueCheck_MES_InverseMeanRatio.clear();
+            valueCheck_MES_InverseMeanRatio.resize(16);
+            std::fill(valueCheck_MES_InverseMeanRatio.begin(), valueCheck_MES_InverseMeanRatio.end(), 1.19055);
+            valueCheck_MES_InverseMeanRatio[0]=1.26236;
+            valueCheck_MES_InverseMeanRatio[1] = 1.17567;
+            valueCheck_MES_InverseMeanRatio[2] = 1.26232;
+            valueCheck_MES_InverseMeanRatio[3] = 1.20103;
+            valueCheck_MES_InverseMeanRatio[4] = 1.26232;
+            valueCheck_MES_InverseMeanRatio[5] = 1.20103;
+            valueCheck_MES_InverseMeanRatio[6] = 1.27677;
+            valueCheck_MES_InverseMeanRatio[7] = 1.22452;
+
+            valueCheck_MES_ConditionNumber.clear();
+            valueCheck_MES_ConditionNumber.resize(16);
+            std::fill(valueCheck_MES_ConditionNumber.begin(), valueCheck_MES_ConditionNumber.end(), 1.22474);
+            valueCheck_MES_ConditionNumber[0] = 1.31242;
+            valueCheck_MES_ConditionNumber[1] = 1.19718;
+            valueCheck_MES_ConditionNumber[2] = 1.3081;
+            valueCheck_MES_ConditionNumber[3] = 1.22667;
+            valueCheck_MES_ConditionNumber[4] = 1.3081;
+            valueCheck_MES_ConditionNumber[5] = 1.22667;
+            valueCheck_MES_ConditionNumber[6] = 1.32777;
+            valueCheck_MES_ConditionNumber[7] = 1.25717;
+
+        }
+
+        else if (strncmp(TestWithParam<const char*>::GetParam(), "MES2", 4) == 0) {
+            model.readModel("data/data_test_quality_2.vtu");
+            myQuality = new meshoptimizer::meshQualityMesquite();
+            myQuality->setMesh(model);
+
+            valueCheck_MES_Inverted.clear();
+            valueCheck_MES_Inverted.resize(16);
+            std::fill(valueCheck_MES_Inverted.begin(), valueCheck_MES_Inverted.end(), 0);
+            valueCheck_MES_Inverted[4] = 1;
+            valueCheck_MES_Inverted[5] = 1;
+
+
+            valueCheck_MES_UntangleBeta.clear();
+            valueCheck_MES_UntangleBeta.resize(16);
+            std::fill(valueCheck_MES_UntangleBeta.begin(), valueCheck_MES_UntangleBeta.end(), 0);
+            valueCheck_MES_UntangleBeta[4] = 81.3173;
+            valueCheck_MES_UntangleBeta[5] = 7.07107e-009;
+
+            valueCheck_MES_InverseMeanRatio.clear();
+            valueCheck_MES_InverseMeanRatio.resize(16);
+            std::fill(valueCheck_MES_InverseMeanRatio.begin(), valueCheck_MES_InverseMeanRatio.end(), 1.19055);
+            valueCheck_MES_InverseMeanRatio[0] = 6.41018;
+            valueCheck_MES_InverseMeanRatio[1] = 2.79075;
+            valueCheck_MES_InverseMeanRatio[2] = 2.98217;
+            valueCheck_MES_InverseMeanRatio[3] = 1.66799;
+            valueCheck_MES_InverseMeanRatio[4] = 0;
+            valueCheck_MES_InverseMeanRatio[5] = 0;
+            valueCheck_MES_InverseMeanRatio[6] = 6.41018;
+            valueCheck_MES_InverseMeanRatio[7] = 2.79075;
+
+            valueCheck_MES_ConditionNumber.clear();
+            valueCheck_MES_ConditionNumber.resize(16);
+            std::fill(valueCheck_MES_ConditionNumber.begin(), valueCheck_MES_ConditionNumber.end(), 1.22474);
+            valueCheck_MES_ConditionNumber[0] = 13.0017;
+            valueCheck_MES_ConditionNumber[1] = 4.06383;
+            valueCheck_MES_ConditionNumber[2] = 5.04707;
+            valueCheck_MES_ConditionNumber[3] = 1.61842;
+            valueCheck_MES_ConditionNumber[4] = 1e+006;
+            valueCheck_MES_ConditionNumber[5] = 1e+006;
+            valueCheck_MES_ConditionNumber[6] = 13.0017;
+            valueCheck_MES_ConditionNumber[7] = 4.06383;
+        }
+
         myQuality->computeQuality();
+        myQuality->writeQualityResults("data/model_quality.res");
+    }
+
+    void TearDown() {
+        delete myQuality;
+        model.clear();
+    }
+
+    void checkQualityResults() {
+        if (strncmp(TestWithParam<const char*>::GetParam(), "VTK", 3) == 0) {
+            checkScaledJacobian2D();
+            checkShapeSize2D();
+            checkScaledJacobian3D();
+            checkShapeSize3D();
+        }
+        else {
+            checkMES_Inverted();
+            checkMES_UntangleBeta();
+            checkMES_InverseMeanRatio();
+            checkMES_ConditionNumber();
+        }
     }
 
     void checkScaledJacobian2D() {
         hbm::VId& vid = model.getElements2D().listId();
         double value;
         for (size_t i = 0; i < vid.size(); i++) {
-            EXPECT_TRUE(myQuality->getQualityMetrics_2D(meshoptimizer::QualityMetrics::SCALED_JACOBIAN, vid[i], value));
-            EXPECT_NEAR(value, valueCheck_Jacobian2D[i], 1e-5);
+            EXPECT_TRUE(myQuality->getQualityMetrics_2D(meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN, vid[i], value));
+            EXPECT_NEAR(value, valueCheck_VTK_Jacobian2D[i], precision);
         }
     }
 
@@ -55,62 +162,88 @@ protected:
         hbm::VId& vid = model.getElements2D().listId();
         double value;
         for (size_t i = 0; i < vid.size(); i++) {
-            EXPECT_TRUE(myQuality->getQualityMetrics_2D(meshoptimizer::QualityMetrics::SIZE_SHAPE, vid[i], value));
-            EXPECT_NEAR(value, valueCheck_SizeShape2D[i], 1e-5);
+            EXPECT_TRUE(myQuality->getQualityMetrics_2D(meshoptimizer::QualityMetrics::VTK_SIZE_SHAPE, vid[i], value));
+            EXPECT_NEAR(value, valueCheck_VTK_SizeShape2D[i], precision);
         }
     }
 
     void checkScaledJacobian3D() {
         hbm::VId& vid = model.getElements3D().listId();
         double value;
-        for (size_t i = 0; i < vid.size(); i++) {
-            EXPECT_TRUE(myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::SCALED_JACOBIAN, vid[i], value));
-            EXPECT_NEAR(value, valueCheck_Jacobian3D[i], 1e-5);
+        for (size_t i = 0; i < 2; i++) {
+            EXPECT_TRUE(myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN, vid[i], value));
+            EXPECT_NEAR(value, valueCheck_VTK_Jacobian3D[i], precision);
         }
     }
 
     void checkShapeSize3D() {
         hbm::VId& vid = model.getElements3D().listId();
         double value;
+        for (size_t i = 0; i < 2; i++) {
+            EXPECT_TRUE(myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::VTK_SIZE_SHAPE, vid[i], value));
+            EXPECT_NEAR(value, valueCheck_VTK_SizeShape3D[i], precision);
+        }
+    }
+
+    void checkMES_Inverted() {
+        hbm::VId& vid = model.getElements3D().listId();
+        double value;
         for (size_t i = 0; i < vid.size(); i++) {
-                EXPECT_TRUE(myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::SIZE_SHAPE, vid[i], value));
-                EXPECT_NEAR(value, valueCheck_SizeShape3D[i], 1e-5);
+            EXPECT_TRUE(myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::MESQUITE_Inverted, vid[i], value));
+            EXPECT_NEAR(value, valueCheck_MES_Inverted[i], precision);
+        }
+    }
+
+    void checkMES_UntangleBeta() {
+        hbm::VId& vid = model.getElements3D().listId();
+        double value;
+        for (size_t i = 0; i < vid.size(); i++) {
+            EXPECT_TRUE(myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::MESQUITE_UntangleBeta, vid[i], value));
+            EXPECT_NEAR(value, valueCheck_MES_UntangleBeta[i], precision);
+        }
+    }
+
+    void checkMES_InverseMeanRatio() {
+        hbm::VId& vid = model.getElements3D().listId();
+        double value;
+        for (size_t i = 0; i < vid.size(); i++) {
+            EXPECT_TRUE(myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio, vid[i], value));
+            (value, valueCheck_MES_InverseMeanRatio[i], precision);
+        }
+    }
+
+    void checkMES_ConditionNumber() {
+        hbm::VId& vid = model.getElements3D().listId();
+        double value;
+        for (size_t i = 0; i < vid.size(); i++) {
+            EXPECT_TRUE(myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::MESQUITE_ConditionNumber, vid[i], value));
+            EXPECT_NEAR(value, valueCheck_MES_ConditionNumber[i], precision);
         }
     }
 
     hbm::FEModel model;
 
-    hbm::VId vid3D_chekc;
     meshoptimizer::meshQualityAbstract* myQuality;
 
-    std::vector<double> valueCheck_Jacobian2D;
-    std::vector<double> valueCheck_Jacobian3D;
-    std::vector<double> valueCheck_SizeShape2D;
-    std::vector<double> valueCheck_SizeShape3D;
+    std::vector<double> valueCheck_VTK_Jacobian2D;
+    std::vector<double> valueCheck_VTK_Jacobian3D;
+    std::vector<double> valueCheck_VTK_SizeShape2D;
+    std::vector<double> valueCheck_VTK_SizeShape3D;
+
+    std::vector<double> valueCheck_MES_Inverted;
+    std::vector<double> valueCheck_MES_UntangleBeta;
+    std::vector<double> valueCheck_MES_InverseMeanRatio;
+    std::vector<double> valueCheck_MES_ConditionNumber;
     //
+    const double precision = 1e-4;
 };
 
 
-TEST_P(meshquality_test, checkScaledJacobian2D) {
-    checkScaledJacobian2D();
+TEST_P(meshquality_test, checkQualityResults) {
+    checkQualityResults();
 }
 
-TEST_P(meshquality_test, checkShapeSize2D) {
-    checkShapeSize2D();
-}
-
-TEST_P(meshquality_test, checkScaledJacobian3D) {
-    checkScaledJacobian2D();
-}
-
-TEST_P(meshquality_test, checkShapeSize3D) {
-    checkShapeSize2D();
-}
-
-//INSTANTIATE_TEST_CASE_P(InstantiationName,
-//    meshquality_test,
-//    ::testing::Values("VTK", "MES"));
 
 INSTANTIATE_TEST_CASE_P(InstantiationName,
     meshquality_test,
-    ::testing::Values("VTK"));
+    ::testing::Values("VTK","MES1","MES2"));

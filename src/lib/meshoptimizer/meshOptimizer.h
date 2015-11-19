@@ -38,6 +38,7 @@ namespace piper {
             int getNumberElements() const { return elements.size(); };
             void optmizeMesh();
             bool getVertexHandle(Mesquite2::Mesh::VertexHandle& handle, hbm::Id& id, Mesquite2::MsqError &err);
+            bool getElementHandle(Mesquite2::Mesh::VertexHandle& handle, hbm::Id& id, Mesquite2::MsqError &err);
 
 
 

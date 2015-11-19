@@ -364,6 +364,36 @@ namespace piper {
             return false;
         }
         
+        bool MeshMesquiteTag::find_element_data(size_t& index,
+            size_t tag_index,
+            size_t num_indices,
+            void* values,
+            Mesquite2::MsqError& err) const {
+            --tag_index;
+            if (tag_index >= tagList.size() || !tagList[tag_index])
+            {
+                MSQ_SETERR(err)("Invalid tag handle", MsqError::INVALID_ARG);
+                return false;
+            }
+
+            TagData* tag = tagList[tag_index];
+
+            char* iter = (char*)values;
+            const char* data = (const char*)tag->elementData;
+
+            for (size_t i = 0; i < num_indices; ++i)
+            {
+                const void* ptr;
+                ptr = data + i * tag->desc.size;
+                if (strcmp((char*)ptr, iter) == 0) {
+                    index = i;
+                    return true;
+                }
+            }
+            return false;
+        }
+        
+        
         bool MeshMesquiteTag::tag_has_vertex_data(size_t tag_index, MsqError& err)
         {
             --tag_index;

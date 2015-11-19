@@ -166,6 +166,13 @@ namespace piper {
                 void* tag_data,
                 Mesquite2::MsqError& err) const;
 
+            /**\brief find handle of value in tag data on elements */
+            bool find_element_data(size_t& element_handle,
+                size_t tag_handle,
+                size_t num_indices,
+                void* tag_data,
+                Mesquite2::MsqError& err) const;
+
             /**\class TagIterator
             *
             * Iterate over list of valid tag handles

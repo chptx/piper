@@ -19,16 +19,13 @@
 using namespace Eigen;
 namespace piper {
     namespace meshoptimizer {
-        class meshOptimizer;
 
 
-        enum class QualityMetrics {
-            SCALED_JACOBIAN,
-            SIZE_SHAPE,
-        };
 
         class MESHOPTIMIZER_EXPORT meshQualityVTK: public meshQualityAbstract {
         public:
+
+
             meshQualityVTK();
             ~meshQualityVTK();
 
@@ -36,8 +33,8 @@ namespace piper {
             void setMesh(hbm::FEModel& fem);
             void computeQuality();
             void writeQualityResults(std::string const& filename);
-            bool getQualityMetrics_2D(QualityMetrics metric, hbm::Id& id, double& metricvalue) const;
-            bool getQualityMetrics_3D(QualityMetrics metric, hbm::Id& id, double& metricvalue) const;
+            bool getQualityMetrics_2D(QualityMetrics const metric, hbm::Id& id, double& metricvalue) const;
+            bool getQualityMetrics_3D(QualityMetrics const metric, hbm::Id& id, double& metricvalue) const;
             hbm::VId findmetricsbelow_3D(QualityMetrics metric, double const& threshold);
 
 
