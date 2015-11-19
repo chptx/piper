@@ -7,6 +7,8 @@
 #include "hbm/HumanBodyModel.h"
 #include "meshoptimizer/meshQuality.h"
 
+#include <algorithm>
+
 using namespace piper;
 
 class meshoptimizer_test : public ::testing::Test {
@@ -15,78 +17,207 @@ protected:
 
     virtual void SetUp()
     {
-        //hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/data_test_optim.pmr", "data/data_test_optim.dyn", "mm");
+        hbm::Node(); //to force offset id
+        hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/data_test_optim.pmr", "data/data_test_optim.dyn", "mm");
         //hbm.fem().writeModel("data/data_test_optim.vtu");
         //myOptimizer.setMesh(hbm.fem());
         //hbm.fem().setMeshDef_INDEX();
+        //myOptimizer.setMesh(femodel);
 
-        femodel.readModel("data/data_test_optim.vtu");
-        myOptimizer.setMesh(femodel);
+        //femodel.readModel("data/data_test_optim.vtu");
+        femodel = hbm.fem();
         femodel.setMeshDef_INDEX();
-        // compute quality of initiale mesh
-        myQuality.setMesh(femodel);
-        myQuality.computeQuality();
-        hbm::VId vid = femodel.getElements3D().listId();
-        double valuecur;
-        for (size_t i = 0; i < vid.size(); i++) {
-            myQuality.getQualityMetrics_3D(meshoptimizer::QualityMetrics::SCALED_JACOBIAN, vid[i], valuecur);
-            myJacobian3D.push_back(valuecur);
-            myQuality.getQualityMetrics_3D(meshoptimizer::QualityMetrics::SIZE_SHAPE, vid[i], valuecur);
-            myShapeMetrics3D.push_back(valuecur);
-        }
+        myOptimizer.setMesh(femodel);
+        femodel.setMeshDef_NID();
+
+        //if (strncmp(TestWithParam<const char*>::GetParam(), "VTK", 3) == 0) {
+        //    femodel.setMeshDef_INDEX();
+        //    // compute quality of initiale mesh
+        //    myQuality.setMesh(femodel);
+        //    myQuality.computeQuality();
+        //    hbm::VId vid = femodel.getElements3D().listId();
+        //    double valuecur;
+        //    for (size_t i = 0; i < vid.size(); i++) {
+        //        myQuality.getQualityMetrics_3D(meshoptimizer::QualityMetrics::SCALED_JACOBIAN, vid[i], valuecur);
+        //        myJacobian3D.push_back(valuecur);
+        //        myQuality.getQualityMetrics_3D(meshoptimizer::QualityMetrics::SIZE_SHAPE, vid[i], valuecur);
+        //        myShapeMetrics3D.push_back(valuecur);
+        //    }
+        //}
+        //else if (strncmp(TestWithParam<const char*>::GetParam(), "MES", 3) == 0) {
+        //    int a = 1;
+        //}
 
     }
 
-    void checkMeshOperation() {
-        EXPECT_TRUE(3,myOptimizer.get_geometric_dimension());
-        std::vector<hbm::Id> elemhandleCheck = { 0, 1, 2, 3, 4, 5, 6, 7};
-        std::vector<Mesquite2::Mesh::ElementHandle> elemhandle;
-        Mesquite2::MsqError err;
-        myOptimizer.get_all_elements(elemhandle, err);
-        for (int i = 0; i < 8; i++)
-            EXPECT_EQ((hbm::Id)elemhandle[i], elemhandleCheck[i]);
-        std::vector<Mesquite2::Mesh::ElementHandle> verticeshandle;
-        myOptimizer.get_all_vertices(verticeshandle, err);
-        for (int i = 0; i < myOptimizer.max_vertex_index(); i++)
-            EXPECT_EQ((hbm::Id)verticeshandle[i], i);
+    void check() {
+        Mesquite::MsqError err;
+        EXPECT_EQ(femodel.getNbNode(), myOptimizer.getNumberVertices());
+        EXPECT_EQ(femodel.getNbElement2D() + femodel.getNbElement3D(), myOptimizer.getNumberElements());
+        EXPECT_EQ(3, myOptimizer.get_geometric_dimension(err));
+        EXPECT_EQ(myOptimizer.max_vertex_index(), myOptimizer.getNumberVertices());
+        EXPECT_EQ(myOptimizer.max_element_index(), myOptimizer.getNumberElements());
+        hbm::VId tt2 = femodel.getElements3D().listId();
+    }
+
+    void checkMeshElement() {
+        Mesquite::MsqError err;
+        std::vector<Mesquite2::EntityTopology> topologies;
+        topologies.resize(myOptimizer.getNumberElements());
+        Mesquite2::EntityTopology  topology;
+        const int size(myOptimizer.getNumberElements());
+        std::vector<Mesquite2::Mesh::ElementHandle> velth;
+        myOptimizer.get_all_elements(velth, err);
+        EXPECT_EQ(velth.size(), femodel.getNbElement2D() + femodel.getNbElement3D());
+        myOptimizer.elements_get_topologies(&velth[0], &topologies[0], myOptimizer.getNumberElements(), err);
+        std::vector<Mesquite2::Mesh::VertexHandle> vertices;
+        std::vector<size_t> offsets;
+        myOptimizer.elements_get_attached_vertices(&velth[0], myOptimizer.getNumberElements(), vertices, offsets, err);
+        //get tag eid
+        std::vector<int> tageid;
+        tageid.resize(myOptimizer.getNumberElements());
+        Mesquite2::TagHandle tag_eid = myOptimizer.tag_get("eid", err);
+        myOptimizer.tag_get_element_data(tag_eid, myOptimizer.getNumberElements(), &velth[0], &tageid[0], err);
+        hbm::VId eid_fe, eid2D_fe, eid3D_fe;
+        eid_fe = femodel.getElements2D().listId();
+        eid3D_fe = femodel.getElements3D().listId();
+        eid_fe.insert(eid_fe.end(), eid3D_fe.begin(), eid3D_fe.end());
+        hbm::ElemDef curelem;
+        for (int e = 0; e < myOptimizer.getNumberElements(); ++e) {
+            // access by index
+            std::vector<size_t> curelt = myOptimizer.element_connectivity(e, err);
+            topology = myOptimizer.get_element_topology(e, err);
+            //
+            EXPECT_TRUE(topology == topologies[e]);
+            for (size_t n = 0; n < curelt.size(); n++) {
+                size_t tmp = (size_t)vertices[offsets[e]+ n];
+                EXPECT_EQ(curelt[n], tmp);
+            }
+            EXPECT_EQ(tageid[e], eid_fe[e]);
+            if (e < femodel.getNbElement2D())
+                curelem = femodel.get<hbm::Element2D>(tageid[e])->get();
+            else
+                curelem = femodel.get<hbm::Element3D>(tageid[e])->get();
+            // check size
+            EXPECT_EQ(curelem.size(), curelt.size());
+            //check topo
+            if (e < femodel.getNbElement2D()) {
+                if (curelem.size() == 3)
+                    EXPECT_TRUE(topology == Mesquite2::EntityTopology::TRIANGLE);
+                else if (curelem.size() == 4)
+                    EXPECT_TRUE(topology == Mesquite2::EntityTopology::QUADRILATERAL);
+            }
+            else {
+                if (curelem.size() == 4)
+                    EXPECT_TRUE(topology == Mesquite2::EntityTopology::TETRAHEDRON);
+                else if (curelem.size() == 5)
+                    EXPECT_TRUE(topology == Mesquite2::EntityTopology::PYRAMID);
+                else if (curelem.size() == 6)
+                    EXPECT_TRUE(topology == Mesquite2::EntityTopology::PRISM);
+                else if (curelem.size() == 8)
+                    EXPECT_TRUE(topology == Mesquite2::EntityTopology::HEXAHEDRON);
+            }
+            // check elemdef
+            hbm::ElemDef cureltdef(curelt.begin(), curelt.end());
+            EXPECT_TRUE(VectorMatch(curelem, cureltdef));
+        }
     }
 
     void checkMeshVertex() {
-        Mesquite2::MsqError err;
-        Mesquite2::MsqVertex coordinates;
-        const Mesquite2::Mesh::VertexHandle vert_array[1] = { (Mesquite2::Mesh::VertexHandle)(10) };
-        myOptimizer.vertices_get_coordinates(vert_array,
-            &coordinates, 1, err);
-        EXPECT_EQ(femodel.getNode(10).getCoordX(), coordinates.x());
-        EXPECT_EQ(femodel.getNode(10).getCoordY(), coordinates.y());
-        EXPECT_EQ(femodel.getNode(10).getCoordZ(), coordinates.z());
+        Mesquite::MsqError err;
+        std::vector<Mesquite2::Mesh::VertexHandle> vverth;
+        myOptimizer.get_all_vertices(vverth, err);
+        EXPECT_EQ(vverth.size(), femodel.getNbNode());
+        EXPECT_EQ((int)vverth[0], 0);
+        EXPECT_EQ((int)vverth[vverth.size() - 1], myOptimizer.getNumberVertices()-1);
+        //
+        std::vector<Mesquite2::MsqVertex> coordinates;
+        coordinates.resize(myOptimizer.getNumberVertices());
+        myOptimizer.vertices_get_coordinates(&vverth[0], &coordinates[0], myOptimizer.getNumberVertices(), err);
 
-        coordinates.set(coordinates.x() + 1, coordinates.y() + 2, coordinates.z() + 3);
-        myOptimizer.vertex_set_coordinates((Mesquite2::Mesh::VertexHandle)vert_array[0],
-            coordinates, err);
-        EXPECT_EQ(femodel.getNode(10).getCoordX(), coordinates.x());
-        EXPECT_EQ(femodel.getNode(10).getCoordY(), coordinates.y());
-        EXPECT_EQ(femodel.getNode(10).getCoordZ(), coordinates.z());
+        //get tag nid
+        std::vector<int> tagnid;
+        Mesquite2::TagHandle tag_nid = myOptimizer.tag_get("nid", err);
+        tagnid.resize(myOptimizer.getNumberVertices());
+        myOptimizer.tag_get_vertex_data(tag_nid, myOptimizer.getNumberVertices(), &vverth[0], &tagnid[0], err);
+        hbm::VId nid_fe = femodel.getNodes().listId();
+
+        for (int e = 0; e < myOptimizer.getNumberVertices(); ++e) {
+            EXPECT_TRUE(nid_fe[e] == tagnid[e]);
+            // compare to fem
+            double coord[3];
+            coordinates[e].get_coordinates(coord);
+            EXPECT_EQ(coord[0], femodel.get<hbm::Node>(tagnid[e])->getCoordX());
+            EXPECT_EQ(coord[1], femodel.get<hbm::Node>(tagnid[e])->getCoordY());
+            EXPECT_EQ(coord[2], femodel.get<hbm::Node>(tagnid[e])->getCoordZ());
+
+            if (e == 10) {
+                double* coordold = coord;
+                double coordnew[3] = { 1.2, 1.3, 1.4 };
+                coordinates[e].set(coordnew);
+                myOptimizer.vertex_set_coordinates(vverth[e], coordinates[e], err);
+                myOptimizer.vertices_get_coordinates(&vverth[e], &coordinates[e], 1, err);
+                coordinates[e].get_coordinates(coord);
+                EXPECT_EQ(coord[0], coordnew[0]);
+                EXPECT_EQ(coord[1], coordnew[1]);
+                EXPECT_EQ(coord[2], coordnew[2]);
+                EXPECT_EQ(coord[0], femodel.get<hbm::Node>(tagnid[e])->getCoordX());
+                EXPECT_EQ(coord[1], femodel.get<hbm::Node>(tagnid[e])->getCoordY());
+                EXPECT_EQ(coord[2], femodel.get<hbm::Node>(tagnid[e])->getCoordZ());
+                //
+                coordinates[e].set(coordold);
+                myOptimizer.vertex_set_coordinates(vverth[e], coordinates[e], err);
+                EXPECT_EQ(coordold[0], femodel.get<hbm::Node>(tagnid[e])->getCoordX());
+                EXPECT_EQ(coordold[1], femodel.get<hbm::Node>(tagnid[e])->getCoordY());
+                EXPECT_EQ(coordold[2], femodel.get<hbm::Node>(tagnid[e])->getCoordZ());
+            }
+        }
+        //check elements attached to node id 33
+        hbm::Id feidnode;
+        femodel.getCorrespondingId<hbm::Node>(feidnode, "*NODE", 33);
+        Mesquite2::Mesh::VertexHandle vh;
+        EXPECT_TRUE(myOptimizer.getVertexHandle(vh, feidnode, err));
+        EXPECT_EQ(26, (size_t)vh);
+        std::vector<Mesquite2::Mesh::ElementHandle> elementsattached;
+        std::vector<size_t> offsets;
+        myOptimizer.vertices_get_attached_elements(&vh, 1, elementsattached, offsets, err);
+        EXPECT_TRUE(elementsattached.size() == 4);
+        //
+        std::vector<Mesquite2::Mesh::ElementHandle> velth;
+        myOptimizer.get_all_elements(velth, err);
+        std::vector<int> tageid;
+        tageid.resize(myOptimizer.getNumberElements());
+        Mesquite2::TagHandle tag_eid = myOptimizer.tag_get("eid", err);
+        myOptimizer.tag_get_element_data(tag_eid, myOptimizer.getNumberElements(), &velth[0], &tageid[0], err);
+        //
+        hbm::Id feidelt;
+        femodel.getCorrespondingId<hbm::Element3D>(feidelt, "*ELEMENT_SOLID", 5);
+        EXPECT_EQ(feidelt, tageid[(int)elementsattached[0]]);
+        femodel.getCorrespondingId<hbm::Element3D>(feidelt, "*ELEMENT_SOLID", 6);
+        EXPECT_EQ(feidelt, tageid[(int)elementsattached[1]]);
+        femodel.getCorrespondingId<hbm::Element3D>(feidelt, "*ELEMENT_SOLID", 7);
+        EXPECT_EQ(feidelt, tageid[(int)elementsattached[2]]);
+        femodel.getCorrespondingId<hbm::Element3D>(feidelt, "*ELEMENT_SOLID", 8);
+        EXPECT_EQ(feidelt, tageid[(int)elementsattached[3]]);
+
     }
 
     void checkFixSkin() {
 
         Mesquite2::MsqError err;
+        std::vector<Mesquite2::Mesh::VertexHandle> vverth;
+        myOptimizer.get_all_vertices(vverth, err);
         myOptimizer.mark_skin_fixed(err);
         std::vector<bool> fixed_flag_array;
-        for (int i = 0; i < 40 /*myOptimizer.max_vertex_index()*/; i++) {
-            fixed_flag_array.clear();
-            const Mesquite2::Mesh::VertexHandle vert_array[1] = { (Mesquite2::Mesh::VertexHandle)(i) };
-            myOptimizer.vertices_get_fixed_flag(vert_array, fixed_flag_array, 1, err);
-            if ((i<4) || 
-                ((i>28) && (i<38)) ||
-                ((i>38)))
-                EXPECT_TRUE(fixed_flag_array[0]==false);
-            else
-                EXPECT_TRUE(fixed_flag_array[0] == true);
-            //std::cout << fixed_flag_array[0] << std::endl;
+        myOptimizer.vertices_get_fixed_flag(&vverth[0], fixed_flag_array, myOptimizer.getNumberVertices(), err);
+        int nbtrue = 0;
+        int nbfalse=0;
+        for (size_t n = 0; n < myOptimizer.getNumberVertices(); n++) {
+            if (fixed_flag_array[n]) nbtrue++;
+            else nbfalse++;
         }
-
+        EXPECT_TRUE(nbtrue==60);
+        EXPECT_TRUE(nbfalse == 7);
     }
 
     void checkUntangle() {
@@ -94,30 +225,30 @@ protected:
         myOptimizer.mark_skin_fixed(err);
         myOptimizer.optmizeMesh_Untangle();
         // compute quality of improved mes mesh
-        myQuality.setMesh(femodel);
-        myQuality.computeQuality();
-        hbm::VId vid = femodel.getElements3D().listId();
-        double myJacobian3DImproved;
-        for (size_t i = 0; i < vid.size(); i++) {
-            myQuality.getQualityMetrics_3D(meshoptimizer::QualityMetrics::SCALED_JACOBIAN, vid[i], myJacobian3DImproved);
-            EXPECT_TRUE(myJacobian3DImproved >= myJacobian3D[i]);
-        }
+        //myQuality.setMesh(femodel);
+        //myQuality.computeQuality();
+        //hbm::VId vid = femodel.getElements3D().listId();
+        //double myJacobian3DImproved;
+        //for (size_t i = 0; i < vid.size(); i++) {
+        //    myQuality.getQualityMetrics_3D(meshoptimizer::QualityMetrics::SCALED_JACOBIAN, vid[i], myJacobian3DImproved);
+        //    EXPECT_TRUE(myJacobian3DImproved >= myJacobian3D[i]);
+        //}
     }
 
-    void checkShapeImprover() {
-        Mesquite2::MsqError err;
-        myOptimizer.mark_skin_fixed(err);
-        myOptimizer.optmizeMesh_ShapeSizeImprover();
-        // compute quality of improved mes mesh
-        myQuality.setMesh(femodel);
-        myQuality.computeQuality();
-        hbm::VId vid = femodel.getElements3D().listId();
-        double myShapeMetrics3DImproved;
-        for (size_t i = 0; i < vid.size(); i++) {
-            myQuality.getQualityMetrics_3D(meshoptimizer::QualityMetrics::SCALED_JACOBIAN, vid[i], myShapeMetrics3DImproved);
-            EXPECT_TRUE(myShapeMetrics3DImproved >= myShapeMetrics3D[i]);
-        }
-    }
+    //void checkShapeImprover() {
+    //    Mesquite2::MsqError err;
+    //    myOptimizer.mark_skin_fixed(err);
+    //    myOptimizer.optmizeMesh_ShapeSizeImprover();
+    //    // compute quality of improved mes mesh
+    //    myQuality.setMesh(femodel);
+    //    myQuality.computeQuality();
+    //    hbm::VId vid = femodel.getElements3D().listId();
+    //    double myShapeMetrics3DImproved;
+    //    for (size_t i = 0; i < vid.size(); i++) {
+    //        myQuality.getQualityMetrics_3D(meshoptimizer::QualityMetrics::SCALED_JACOBIAN, vid[i], myShapeMetrics3DImproved);
+    //        EXPECT_TRUE(myShapeMetrics3DImproved >= myShapeMetrics3D[i]);
+    //    }
+    //}
     
     //void checkMeshVertexTopology() {
 
@@ -130,33 +261,28 @@ protected:
     hbm::HumanBodyModel hbm;
     hbm::FEModel femodel;
     meshoptimizer::meshOptimizer myOptimizer;
-    meshoptimizer::meshQuality myQuality;
-    std::vector<double> myJacobian3D;
-    std::vector<double> myShapeMetrics3D;
+    //meshoptimizer::meshQuality myQuality;
+    //std::vector<double> myJacobian3D;
+    //std::vector<double> myShapeMetrics3D;
 
 };
 
 
-TEST_F(meshoptimizer_test, checkMeshOperation) {
-    checkMeshOperation();
-}
-
-TEST_F(meshoptimizer_test, checkMeshVertex) {
+TEST_F(meshoptimizer_test, test_meshmesquite) {
+    check();
+    checkMeshElement();
     checkMeshVertex();
-}
-
-
-TEST_F(meshoptimizer_test, checkFixSkin) {
     checkFixSkin();
 }
+
 
 TEST_F(meshoptimizer_test, checkUntangle) {
     checkUntangle();
 }
 
-TEST_F(meshoptimizer_test, checkShapeImprover) {
-    checkShapeImprover();
-}
+//TEST_F(meshoptimizer_test, checkShapeImprover) {
+//    checkShapeImprover();
+//}
 //
 //TEST_F(meshquality_test, checkScaledJacobian3D) {
 //    checkScaledJacobian2D();

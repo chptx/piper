@@ -124,6 +124,9 @@ protected:
 
 	}
 
+    void TearDown() {
+        femodel.clear();
+    }
 
 	void checkNode() {
 		EXPECT_EQ(nbnode, femodel.getNbNode());
@@ -388,6 +391,7 @@ TEST(FEModel_test, doubleRead)
 	model.clear();
 	model.readModel("data/model_01.vtu");
 	EXPECT_EQ(36, model.getNbNode());
+    model.clear();
 }
 
 TEST(FEModel_test, readWritePreserveModelIntegrity)
@@ -446,6 +450,8 @@ TEST(FEModel_test, readWritePreserveModelIntegrity)
 		EXPECT_GE(1e-6,indexMaxError);
 		EXPECT_GE(1e-6,referenceCoordMaxRelError);
 		EXPECT_GE(1e-6,indexProofMaxError);
+        modelRead.clear();
+        modelWrote.clear();
 	}
 }
 

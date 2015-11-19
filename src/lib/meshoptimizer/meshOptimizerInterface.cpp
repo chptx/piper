@@ -7,7 +7,14 @@
 
 namespace piper {
     namespace meshoptimizer {
-        meshOptimizerInterface::meshOptimizerInterface() : m_isOptimized(false), m_hbm(nullptr), m_quality(new meshQuality()){}
+        meshOptimizerInterface::meshOptimizerInterface() :
+            m_isOptimized(false), 
+            m_hbm(nullptr), 
+            my_qualitylib(QualityMetricsLib::VTK),
+            m_quality(new meshQuality(my_qualitylib))  {}
+
+        meshOptimizerInterface::meshOptimizerInterface(QualityMetricsLib qualitylib) :
+            m_isOptimized(false), m_hbm(nullptr), m_quality(new meshQuality(qualitylib)){}
 
         meshOptimizerInterface::~meshOptimizerInterface() {
             if (m_quality != nullptr)
@@ -20,7 +27,7 @@ namespace piper {
             m_isOptimized = false;
             if (m_quality != nullptr)
                 delete m_quality;
-            m_quality = new meshQuality();
+            m_quality = new meshQuality(my_qualitylib);
             //m_quality->setMesh(m_hbm->fem());
         }
 

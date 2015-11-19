@@ -2,7 +2,7 @@
 #define MESHOPTIMIZER_PIPER_H
 
 #include "hbm/FEModel.h"
-
+#include "MeshMesquiteTag.h"
 #include "Mesquite_all_headers.hpp"
 
 #ifdef WIN32
@@ -18,21 +18,35 @@
 //using namespace Mesquite2;
 namespace piper {
     namespace meshoptimizer {
-
+        enum class DIM {
+            only2D,
+            only3D,
+            ALL,
+        };
         class MESHOPTIMIZER_EXPORT meshOptimizer : public Mesquite2::Mesh{
         public:
             void optmizeMesh_Untangle();
             void optmizeMesh_ShapeSizeImprover();
 
         public:
-            meshOptimizer(){};
-            meshOptimizer(hbm::FEModel& femodel);
-            void setMesh(hbm::FEModel& femodel);
+            meshOptimizer() : myTags(new MeshMesquiteTag){};
+            //meshOptimizer(hbm::FEModel& femodel, hbm::VId eidordering);
+            void setMesh(hbm::FEModel& femodel, DIM dim=DIM::ALL);
             void setMesh(std::vector<hbm::ElemDef>& elemdef, hbm::Nodes& nd);
             int get_NumberNoFixedNodes();
             int getNumberVertices() const { return coord.size(); };
             int getNumberElements() const { return elements.size(); };
             void optmizeMesh();
+            bool getVertexHandle(Mesquite2::Mesh::VertexHandle& handle, hbm::Id& id, Mesquite2::MsqError &err);
+
+
+
+        private:
+            void setMesh2D(hbm::Elements2D const& elem2D);
+            void setMesh3D(hbm::Elements3D const& elem3D);
+            void setNodes(hbm::Nodes& nodes);
+
+        public:
             //implemente interface for Mesquite
             //************ Operations on entire mesh ****************
             //! Returns whether this mesh lies in a 2D or 3D coordinate system.
@@ -167,7 +181,7 @@ namespace piper {
             void elements_get_attached_vertices(
                 const ElementHandle *elementsh,
                 size_t num_elems,
-                std::vector<VertexHandle>& vertices,
+                std::vector<VertexHandle>& vert_handles,
                 std::vector<size_t>& offsets,
                 Mesquite2::MsqError &err);
 
@@ -196,15 +210,13 @@ namespace piper {
             Mesquite2::TagHandle tag_create(const std::string& tag_name,
                 TagType type, unsigned length,
                 const void* default_value,
-                Mesquite2::MsqError &err) {
-                return 0;
-            }
+                Mesquite2::MsqError &err);
 
             /** \brief Remove a tag and all corresponding data
             *
             * Delete a tag.
             */
-            void tag_delete(Mesquite2::TagHandle handle, Mesquite2::MsqError& err) {}
+            void tag_delete(Mesquite2::TagHandle handle, Mesquite2::MsqError& err);
 
 
             /** \brief Get handle for existing tag, by name.
@@ -215,9 +227,7 @@ namespace piper {
             * flagging an error.
             */
             Mesquite2::TagHandle tag_get(const std::string& name,
-                Mesquite2::MsqError& err) {
-                return 0;
-            }
+                Mesquite2::MsqError& err);
 
             /** \brief Get properites of tag
             *
@@ -231,7 +241,7 @@ namespace piper {
                 std::string& name_out,
                 TagType& type_out,
                 unsigned& length_out,
-                Mesquite2::MsqError& err) {}
+                Mesquite2::MsqError& err);
 
             /** \brief Set tag values on elements
             *
@@ -247,7 +257,7 @@ namespace piper {
                 size_t num_elems,
                 const ElementHandle* elem_array,
                 const void* tag_data,
-                Mesquite2::MsqError& err) {}
+                Mesquite2::MsqError& err);
 
             /** \brief Set tag values on vertices
             *
@@ -263,7 +273,7 @@ namespace piper {
                 size_t num_elems,
                 const VertexHandle* node_array,
                 const void* tag_data,
-                Mesquite2::MsqError& err) {}
+                Mesquite2::MsqError& err);
 
 
             /** \brief Get tag values on elements
@@ -280,7 +290,7 @@ namespace piper {
                 size_t num_elems,
                 const ElementHandle* elem_array,
                 void* tag_data,
-                Mesquite2::MsqError& err) {}
+                Mesquite2::MsqError& err);
 
             /** \brief Get tag values on vertices.
             *
@@ -296,7 +306,7 @@ namespace piper {
                 size_t num_elems,
                 const VertexHandle* node_array,
                 void* tag_data,
-                Mesquite2::MsqError& err) {}
+                Mesquite2::MsqError& err);
 
             //**************** Memory Management ****************
             //! Tells the mesh that the client is finished with a given
@@ -363,8 +373,8 @@ namespace piper {
             {
                 return index < elements.size();
             }
-            size_t max_vertex_index() const { return vid.size(); }
-            size_t max_element_index() const { return eid.size(); }
+            size_t max_vertex_index() const { return coord.size(); }
+            size_t max_element_index() const { return elements.size(); }
 
             /** Get element topology */
             const Mesquite2::EntityTopology get_element_topology(size_t index, Mesquite2::MsqError& err);
@@ -399,7 +409,7 @@ namespace piper {
             std::vector<std::vector<size_t>> adjacencies;
 
             //tag
-            //Mesquite2::MeshImplTags* myTags;
+            MeshMesquiteTag* myTags;
 
         };
 

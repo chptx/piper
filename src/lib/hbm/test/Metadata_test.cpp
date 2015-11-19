@@ -176,6 +176,7 @@ TEST_F(Metadata_test, landmarkPoint) {
     fem.readModel("data/model_landmarkPosition.vtu");
     Coord p; p << 1. , 2. , 3. ;
     EXPECT_TRUE(metadata.landmark("testPoint").position(fem).isApprox(p));
+    fem.clear();
 }
 
 TEST_F(Metadata_test, landmarkBarycenter) {
@@ -185,6 +186,7 @@ TEST_F(Metadata_test, landmarkBarycenter) {
     fem.readModel("data/model_landmarkPosition.vtu");
     Coord p; p << 3. , 1. , 5. ;
     EXPECT_TRUE(metadata.landmark("testBarycenter").position(fem).isApprox(p));
+    fem.clear();
 }
 
 TEST_F(Metadata_test, landmarkSphere) {
@@ -194,6 +196,7 @@ TEST_F(Metadata_test, landmarkSphere) {
     fem.readModel("data/model_landmarkPosition.vtu");
     Coord p; p << 2. , 2. , -2. ;
     EXPECT_TRUE(metadata.landmark("testSphere").position(fem).isApprox(p));
+    fem.clear();
 }
 
 TEST_F(Metadata_test, joints) {

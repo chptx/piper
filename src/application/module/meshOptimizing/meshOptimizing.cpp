@@ -104,7 +104,7 @@ namespace piper {
         }
 
 
-        MeshOptimizing::MeshOptimizing() : m_tablemodel(new TableQualityModel()), m_threshold(0.05), m_busy(false),
+        MeshOptimizing::MeshOptimizing() : m_tablemodel(new TableQualityModel()), m_threshold(0.15), m_busy(false),
             m_outMessage(), m_outStream(&m_outMessage, QIODevice::Append)
         {
             connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);

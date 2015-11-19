@@ -355,8 +355,8 @@ namespace piper {
             void setMeshDef_NID();
             void setMeshDef_INDEX();
         
+            VId freenodes() const;
         private:
-			VId freenodes() const;
 
 			void setMeshDef_type(const MeshDefType meshdeftype);
 			template<class contT, class T>

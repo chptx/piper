@@ -20,15 +20,27 @@
 using namespace Eigen;
 namespace piper {
     namespace meshoptimizer {
+        class meshOptimizer;
+
+
         enum class QualityMetrics {
             SCALED_JACOBIAN,
             SIZE_SHAPE, 
         };
 
+        enum class QualityMetricsLib {
+            VTK,
+            MESQUITE,
+        };
+
+        
         class MESHOPTIMIZER_EXPORT meshQuality {
         public:
             meshQuality();
+            meshQuality(QualityMetricsLib qualitylib);
             ~meshQuality();
+
+            void setLib(QualityMetricsLib qualitylib);
 
             void reset();
             void setMesh(hbm::FEModel& fem);
@@ -38,11 +50,14 @@ namespace piper {
             bool getQualityMetrics_3D(QualityMetrics metric, hbm::Id& id, double& metricvalue) const;
             hbm::VId findmetricsbelow_3D(QualityMetrics metric, double const& threshold);
 
+
         private:
             std::map<QualityMetrics,int> m_metrics;
             MatrixXd m_meshquality2D;
             MatrixXd m_meshquality3D;
-            piper::hbm::vtkUnstructuredGridPIPER* m_mesh;
+            piper::hbm::vtkUnstructuredGridPIPER* m_meshVTK;
+            meshOptimizer* m_meshMesquite;
+            QualityMetricsLib m_qualitylib;
         };
 
 

@@ -16,9 +16,15 @@
 
 namespace piper {
     namespace meshoptimizer {
+
+
+        class meshOptimizer;
+        class meshQuality;
+
         class MESHOPTIMIZER_EXPORT meshOptimizerInterface {
         public:
             meshOptimizerInterface();
+            meshOptimizerInterface(QualityMetricsLib qualitylib);
             ~meshOptimizerInterface();
 
             void reset();
@@ -36,6 +42,8 @@ namespace piper {
             meshQuality* m_quality;
             bool m_isOptimized;
             hbm::VId m_groupToOptimize;
+
+            QualityMetricsLib my_qualitylib;
         };
 
     }//meshoptimizer
