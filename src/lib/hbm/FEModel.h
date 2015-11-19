@@ -63,7 +63,7 @@ namespace piper {
 
 		public:
 			// ------------- Constructor --------------
-            FEModel(): m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid) {};
+            FEModel() : m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid), m_isFEmodel(false) {};
 			// ------------- Copy-constructor --------------
 
 			// ------------- Assignment operator --------------
@@ -174,6 +174,10 @@ namespace piper {
             *
             */
             MeshDefType getMeshDefType();
+            /** @brief : returns true is FEmodel is generated after parseing of FE files
+            *
+            */  
+            bool isFEmodel() const { return m_isFEmodel; }
 			// ------------- Utilities: Nodes -------------
 			std::vector< Id> getListNid() const;
 			void delNode(const std::vector<Id>& vnid);
@@ -368,7 +372,7 @@ namespace piper {
 			MeshDefINDEX m_meshdefindex;
 			MeshDefState* m_meshdefstate;
 
-
+            bool m_isFEmodel; // flag: true = femodel generated from FE file parsing
 
 			std::map< Id, Id> m_map_restorenid;
 
