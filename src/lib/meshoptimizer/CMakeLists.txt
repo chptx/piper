@@ -18,7 +18,7 @@ SET(SOURCE_FILES meshOptimizerInterface.cpp
 	meshQuality.cpp
 )
 
-find_package(VTK 6.3.0 EXACT REQUIRED)
+find_package(VTK 6.2 REQUIRED)
 include(${VTK_USE_FILE})
 
 add_library(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES})

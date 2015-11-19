@@ -1,32 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--<!DOCTYPE piper SYSTEM "piper.dtd">-->
 <targetList version="0.5">
-    <target type="AnthropometricLength">
+    <target type="AnthropometricLength" activated="true">
         <name>Left_femur_length</name>
+        <units length="m" />
         <value>300</value>
         <landmarkSource>Left_femur_head</landmarkSource>
         <landmarkTarget>Left_femur_medial_epicondyle</landmarkTarget>
     </target>
-    <target type="Landmark">
+    <target type="Landmark" activated="false">
         <name>Tip_of_the_nose</name>
         <value>50 0. 150</value>
         <landmark>Tip_of_the_nose</landmark>
     </target>
     <target type="Joint">
         <name>Left_hip</name>
-        <joint>Left_hip_joint</joint>
-        <value dof="rx">0</value>
-        <value dof="ry">0.78</value>
+        <units length="cm" />
+        <value dof="y">45</value>
+        <value dof="rx">0.5</value>
         <value dof="rz">0</value>
+        <joint>Left_hip_joint</joint>
     </target>
-    <target type="FrameToFrame">
+    <target type="FrameToFrame" activated="true">
         <name>Head_position</name>
-        <frameSource>W_origin</frameSource>
-        <frameTarget>B_skull</frameTarget>
+        <units length="mm" />
         <value dof="x">0.15</value>
         <value dof="rx">0.2</value>
+        <frameSource>W_origin</frameSource>
+        <frameTarget>B_skull</frameTarget>
     </target>
-    <target type="ScalingParameter">
+    <target type="ScalingParameter" activated="false">
         <name>YoungModulusMaterialtarget</name>
         <value>0.52</value>
         <hbmparameter>YoungModulusMaterial</hbmparameter>

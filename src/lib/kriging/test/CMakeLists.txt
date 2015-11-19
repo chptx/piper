@@ -14,7 +14,7 @@ if (MSVC AND MSVC_VERSION EQUAL 1700)
 endif()
 
 add_executable(test_kriging ${SOURCE_FILES})
-target_link_libraries(test_kriging hbm KrigingDeformation gtest_main)
+target_link_libraries(test_kriging ${Boost_LIBRARIES} hbm KrigingDeformation gtest_main)
 
 if(MSVC)
 foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
