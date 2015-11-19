@@ -1056,6 +1056,7 @@ namespace piper {
 		}
 
 		void FEModel::readModelMetadata(const std::string& filemetadata) {
+            m_isFEmodel = true;
 			tinyxml2::XMLDocument model;
 			model.LoadFile(filemetadata.c_str());
 			if (model.Error()) {
