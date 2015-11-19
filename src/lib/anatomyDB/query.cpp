@@ -1,5 +1,7 @@
 #include "query.h"
 
+#include <iostream>
+
 #include <stdexcept>
 #include <QDebug>
 #include <QFileInfo>
@@ -73,11 +75,11 @@ std::string getEntityDescription(std::string const& name)
     return "";
 }
 
-bool isEntitySubClassOf(std::string const& name, std::string const& entityClass)
+bool isEntitySubClassOf(std::string const& name, std::string const& className)
 {
     QSqlQuery query;
     query.prepare("SELECT * FROM subClassOf WHERE subClassOf.entity=:name AND subClassOf.subClassOf = :class");
-    query.bindValue(":class", QString::fromStdString(entityClass));
+    query.bindValue(":class", QString::fromStdString(className));
     query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
     query.exec();
     return query.next();
@@ -98,7 +100,7 @@ bool isLandmark(std::string const& name)
     return isEntitySubClassOf(name,"Landmark");
 }
 
-std::vector<std::string> getParentClassList(std::string const& name)
+std::vector<std::string> getSubClassOfList(std::string const& name)
 {
     std::vector<std::string> parentClassList;
 
@@ -144,7 +146,7 @@ std::vector<std::string> getEntityBibliographyList(std::string const& name)
 {
     std::vector<std::string> bibliographyList;
     QSqlQuery query;
-    query.prepare("SELECT fromBibliography FROM fromBibliography WHERE fromBibliography.entity=:name");
+    query.prepare("SELECT partOf FROM partOf,subClassOf WHERE partOf.entity=:name AND subClassOf.entity=partOf.partOf AND subClassOf.subClassOf='Bibliography'");
     query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
     query.exec();
     while (query.next())
@@ -157,21 +159,16 @@ std::vector<std::string> getLandmarkBoneList(std::string const& name)
 {
     std::vector<std::string> entityList;
     QSqlQuery query;
-    query.prepare("SELECT partOf.partOf FROM entity,synonym,partOf,subClassOf "
-                  "WHERE (entity.name=:name OR (synonym.synonym=:name AND entity.name=synonym.entity) )"
-                  "AND subClassOf.entity=entity.name AND subClassOf.subClassOf='Landmark' "
-                  "AND partOf.entity=entity.name");
+    query.prepare("SELECT partOf.partOf FROM partOf,subClassOf "
+                  "WHERE partOf.entity=:name "
+                  "AND subClassOf.entity=partOf.partOf AND subClassOf.subClassOf='Bone'" );
     query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
     query.exec();
     while (query.next()) {
         entityList.push_back(query.value(0).toString().toStdString());
-        query.prepare("SELECT partOf.partOf FROM partOf,subClassOf "
-                      "WHERE partOf.entity=:entity "
-                      "AND subClassOf.entity=partOf.partOf AND subClassOf.subClassOf='Bone'");
-        query.bindValue(":entity", QString::fromStdString(entityList.back()));
+        query.bindValue(":name", QString::fromStdString(entityList.back()));
         query.exec();
     }
-
     return entityList;
 }
 

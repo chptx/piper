@@ -32,14 +32,6 @@ FOREIGN KEY(subClassOf) REFERENCES entity(name),
 PRIMARY KEY (entity, subClassOf)
 );
 
-CREATE TABLE fromBibliography (
-entity TEXT NOT NULL,
-fromBibliography TEXT NOT NULL,
-FOREIGN KEY(entity) REFERENCES entity(name),
-FOREIGN KEY(fromBibliography) REFERENCES entity(name),
-PRIMARY KEY (entity, fromBibliography)
-);
-
 .mode csv
 .bail ON
 
@@ -76,8 +68,8 @@ INSERT INTO synonym(entity,synonym) SELECT name,synonym_02 FROM landmark_tmp WHE
 INSERT INTO synonym(entity,synonym) SELECT name,synonym_03 FROM landmark_tmp WHERE NOT name="" AND NOT synonym_03="";
 INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM landmark_tmp WHERE NOT name="" AND NOT subClassOf="";
 INSERT INTO partOf(entity,partOf) SELECT name,partOf FROM landmark_tmp WHERE NOT name="" AND NOT partOf="";
-INSERT INTO fromBibliography(entity, fromBibliography) SELECT name, bibliography_01 FROM landmark_tmp WHERE NOT name="" AND NOT bibliography_01="";
-INSERT INTO fromBibliography(entity, fromBibliography) SELECT name, bibliography_02 FROM landmark_tmp WHERE NOT name="" AND NOT bibliography_02="";
+INSERT INTO partOf(entity, partOf) SELECT name, bibliography_01 FROM landmark_tmp WHERE NOT name="" AND NOT bibliography_01="";
+INSERT INTO partOf(entity, partOf) SELECT name, bibliography_02 FROM landmark_tmp WHERE NOT name="" AND NOT bibliography_02="";
 
 DROP TABLE landmark_tmp;
 

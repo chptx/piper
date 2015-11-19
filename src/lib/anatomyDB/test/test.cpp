@@ -42,7 +42,7 @@ TEST(AnatomyDB_test, isLAndmark) {
 }
 
 TEST(AnatomyDB_test, getParentClassList) {
-    std::vector<std::string> parentClassList = anatomydb::getParentClassList("Left_hip_bone");
+    std::vector<std::string> parentClassList = anatomydb::getSubClassOfList("Left_hip_bone");
     EXPECT_TRUE( std::find(parentClassList.begin(), parentClassList.end(), "Bone")!=parentClassList.end() );
     EXPECT_TRUE( std::find(parentClassList.begin(), parentClassList.end(), "Anatomical_entity")!=parentClassList.end() );
 }
@@ -69,7 +69,7 @@ TEST(AnatomyDB_test, getEntityBibliographyList) {
     EXPECT_TRUE( std::find(bibliographyList.begin(), bibliographyList.end(), "Kepple1997")!=bibliographyList.end() );
 }
 
-TEST(AnatomyDB_test, getLandmarkEntityList) {
+TEST(AnatomyDB_test, getLandmarkBoneList) {
     std::vector<std::string> entityList;
     entityList = anatomydb::getLandmarkBoneList("RASIS");
     ASSERT_EQ(2, entityList.size());

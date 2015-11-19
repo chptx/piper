@@ -32,6 +32,7 @@ ANATOMYDB_EXPORT std::string getReferenceName(std::string const& name);
 /// @return synonyms and reference name for \a name, \a name is searched in synonyms too, reference name is returned first
 ANATOMYDB_EXPORT std::vector<std::string> getSynonymList(std::string const& name);
 
+/// @returns description for \a name
 ANATOMYDB_EXPORT std::string getEntityDescription(std::string const& name);
 
 /// Is \a name subclass of \a className ?
@@ -46,12 +47,11 @@ ANATOMYDB_EXPORT bool isBone(std::string const& name);
 /// Is \a name a landmark ? search for synonyms too
 ANATOMYDB_EXPORT bool isLandmark(std::string const& name);
 
-ANATOMYDB_EXPORT std::vector<std::string> getParentClassList(std::string const& name);
+ANATOMYDB_EXPORT std::vector<std::string> getSubClassOfList(std::string const& name);
 
 ANATOMYDB_EXPORT std::vector<std::string> getPartOfList(std::string const& name);
 
 ANATOMYDB_EXPORT std::vector<std::string> getSubPartOfList(std::string const& name);
-
 
 // TODO
 // ANATOMYDB_EXPORT std::vector<std::string> getReferenceName(std::string const& name);
