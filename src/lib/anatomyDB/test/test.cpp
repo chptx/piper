@@ -14,6 +14,11 @@ TEST(AnatomyDB_test, synonymUnicity) {
     EXPECT_TRUE( anatomydb::checkSynonymUnicity() );
 }
 
+TEST(AnatomyDB_test, getReferenceName) {
+    EXPECT_EQ("Left_femur", anatomydb::getReferenceName("Left_femur"));
+    EXPECT_EQ("First_thoracic_vertebra", anatomydb::getReferenceName("T1"));
+}
+
 TEST(AnatomyDB_test, isAnatomicalEntity) {
     EXPECT_TRUE( anatomydb::isAnatomicalEntity("Skin") );
     EXPECT_TRUE( anatomydb::isAnatomicalEntity("Left_femur") );

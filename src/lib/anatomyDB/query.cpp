@@ -47,40 +47,55 @@ std::string getReferenceName(std::string const& name)
     return query.value(0).toString().toStdString();
 }
 
+std::vector<std::string> getSynonymList(std::string const& name)
+{
+    std::vector<std::string> synonymList;
+    synonymList.push_back(getReferenceName(name));
+
+    QSqlQuery query;
+    query.prepare("SELECT synonym.synonym FROM synonym WHERE synonym.entity=:name");
+    query.bindValue(":name", QString::fromStdString(synonymList.front()));
+    query.exec();
+    while (query.next())
+        synonymList.push_back(query.value(0).toString().toStdString());
+
+    return synonymList;
+}
+
 std::string getEntityDescription(std::string const& name)
 {
     QSqlQuery query;
     query.prepare("SELECT entity.description FROM entity WHERE entity.name=:name");
-    query.bindValue(":name", QString::fromStdString(name));
+    query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
     query.exec();
     if (query.next())
         return query.value(0).toString().toStdString();
     return "";
 }
 
-bool isEntityOrSynonymSubClassOf(std::string const& name, std::string const& entityClass)
+bool isEntitySubClassOf(std::string const& name, std::string const& entityClass)
 {
     QSqlQuery query;
-    query.prepare("SELECT * FROM subClassOf,synonym WHERE (subClassOf.entity=synonym.entity AND synonym.synonym=:name AND subClassOf.subClassOf = :class) OR (subClassOf.entity=:name AND subClassOf.subClassOf = :class)");
+    query.prepare("SELECT * FROM subClassOf WHERE subClassOf.entity=:name AND subClassOf.subClassOf = :class");
     query.bindValue(":class", QString::fromStdString(entityClass));
-    query.bindValue(":name", QString::fromStdString(name));
+    query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
     query.exec();
     return query.next();
 }
 
 bool isAnatomicalEntity(std::string const& name)
 {
-    return isEntityOrSynonymSubClassOf(name,"Anatomical_entity");
+    return isEntitySubClassOf(name,"Anatomical_entity");
 }
 
 bool isBone(std::string const& name)
 {
-    return isEntityOrSynonymSubClassOf(name,"Bone");
+    return isEntitySubClassOf(name,"Bone");
 }
 
 bool isLandmark(std::string const& name)
 {
-    return isEntityOrSynonymSubClassOf(name,"Landmark");
+    return isEntitySubClassOf(name,"Landmark");
 }
 
 std::vector<std::string> getParentClassList(std::string const& name)
@@ -89,7 +104,7 @@ std::vector<std::string> getParentClassList(std::string const& name)
 
     QSqlQuery query;
     query.prepare("SELECT subClassOf.subClassOf FROM subClassOf WHERE subClassOf.entity=:name");
-    query.bindValue(":name", QString::fromStdString(name));
+    query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
     query.exec();
     while (query.next())
         parentClassList.push_back(query.value(0).toString().toStdString());
@@ -103,7 +118,7 @@ std::vector<std::string> getPartOfList(std::string const& name)
 
     QSqlQuery query;
     query.prepare("SELECT partOf.partOf FROM partOf WHERE partOf.entity=:name");
-    query.bindValue(":name", QString::fromStdString(name));
+    query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
     query.exec();
     while (query.next())
         partOfList.push_back(query.value(0).toString().toStdString());
@@ -117,7 +132,7 @@ std::vector<std::string> getSubPartOfList(std::string const& name)
 
     QSqlQuery query;
     query.prepare("SELECT partOf.entity FROM partOf WHERE partOf.partOf=:name");
-    query.bindValue(":name", QString::fromStdString(name));
+    query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
     query.exec();
     while (query.next())
         subPartOfList.push_back(query.value(0).toString().toStdString());
@@ -125,26 +140,12 @@ std::vector<std::string> getSubPartOfList(std::string const& name)
     return subPartOfList;
 }
 
-std::vector<std::string> getSynonymList(std::string const& name)
-{
-    std::vector<std::string> synonymList;
-
-    QSqlQuery query;
-    query.prepare("SELECT synonym.synonym FROM synonym WHERE synonym.entity=:name");
-    query.bindValue(":name", QString::fromStdString(name));
-    query.exec();
-    while (query.next())
-        synonymList.push_back(query.value(0).toString().toStdString());
-
-    return synonymList;
-}
-
 std::vector<std::string> getEntityBibliographyList(std::string const& name)
 {
     std::vector<std::string> bibliographyList;
     QSqlQuery query;
     query.prepare("SELECT fromBibliography FROM fromBibliography WHERE fromBibliography.entity=:name");
-    query.bindValue(":name", QString::fromStdString(name));
+    query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
     query.exec();
     while (query.next())
         bibliographyList.push_back(query.value(0).toString().toStdString());
@@ -160,7 +161,7 @@ std::vector<std::string> getLandmarkBoneList(std::string const& name)
                   "WHERE (entity.name=:name OR (synonym.synonym=:name AND entity.name=synonym.entity) )"
                   "AND subClassOf.entity=entity.name AND subClassOf.subClassOf='Landmark' "
                   "AND partOf.entity=entity.name");
-    query.bindValue(":name", QString::fromStdString(name));
+    query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
     query.exec();
     while (query.next()) {
         entityList.push_back(query.value(0).toString().toStdString());
@@ -200,13 +201,13 @@ void getJointList(std::vector<std::string> &jointList)
     getSubClassOfList("Joint", jointList);
 }
 
-std::vector<std::string> getBoneListPartOfJoint(std::string const& joint)
+std::vector<std::string> getBoneListPartOfJoint(std::string const& name)
 {
     std::vector<std::string> boneList;
     QSqlQuery query;
     query.prepare("SELECT partOf.entity FROM partOf,subClassOf "
                   "WHERE partOf.entity = subClassOf.entity AND subClassOf.subClassOf='Bone' AND partOf.partOf=:joint");
-    query.bindValue(":joint", QString::fromStdString(joint));
+    query.bindValue(":joint", QString::fromStdString(getReferenceName(name)));
     query.exec();
     while (query.next())
         boneList.push_back(query.value(0).toString().toStdString());

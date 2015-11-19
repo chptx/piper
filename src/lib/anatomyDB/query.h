@@ -26,11 +26,16 @@ namespace anatomydb {
  */
 ANATOMYDB_EXPORT void init(std::string const& databaseFile = "");
 
+/// @return get the reference name for \a name
 ANATOMYDB_EXPORT std::string getReferenceName(std::string const& name);
+
+/// @return synonyms and reference name for \a name, \a name is searched in synonyms too, reference name is returned first
+ANATOMYDB_EXPORT std::vector<std::string> getSynonymList(std::string const& name);
 
 ANATOMYDB_EXPORT std::string getEntityDescription(std::string const& name);
 
-ANATOMYDB_EXPORT bool isEntityOrSynonymSubClassOf(std::string const& name, std::string const& entityClass);
+/// Is \a name subclass of \a className ?
+ANATOMYDB_EXPORT bool isEntitySubClassOf(std::string const& name, std::string const& className);
 
 /// Is \a name an anatomical entity ? search for synonyms too
 ANATOMYDB_EXPORT bool isAnatomicalEntity(std::string const& name);
@@ -47,8 +52,6 @@ ANATOMYDB_EXPORT std::vector<std::string> getPartOfList(std::string const& name)
 
 ANATOMYDB_EXPORT std::vector<std::string> getSubPartOfList(std::string const& name);
 
-/// @return all the synonyms for entity \a name
-ANATOMYDB_EXPORT std::vector<std::string> getSynonymList(std::string const& name);
 
 // TODO
 // ANATOMYDB_EXPORT std::vector<std::string> getReferenceName(std::string const& name);
@@ -72,9 +75,8 @@ ANATOMYDB_EXPORT void getJointList(std::vector<std::string> &jointList);
 ANATOMYDB_EXPORT void getLandmarkList(std::vector<std::string> &landmarkList);
 
 /** @return the list of bones that are part of a joint
- *  @todo get synonyms too ?
  */
-ANATOMYDB_EXPORT std::vector<std::string> getBoneListPartOfJoint(std::string const& joint);
+ANATOMYDB_EXPORT std::vector<std::string> getBoneListPartOfJoint(std::string const& name);
 
 /*! @} */
 
