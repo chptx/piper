@@ -11,7 +11,6 @@ if(MSVC)
 endif()
 
 SET(HEADER_FILES meshOptimizerInterface.h
-	meshQuality.h
 	meshOptimizer.h
 	MeshMesquiteTag.h
 	meshQualityAbstract.h
@@ -19,7 +18,6 @@ SET(HEADER_FILES meshOptimizerInterface.h
 	meshQualityMesquite.h)
 
 SET(SOURCE_FILES meshOptimizerInterface.cpp 
-	meshQuality.cpp
 	meshOptimizer.cpp
 	MeshMesquiteTag.cpp
 	meshQualityVTK.cpp

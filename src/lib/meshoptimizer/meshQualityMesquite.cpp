@@ -36,66 +36,7 @@ namespace piper {
 
         void meshQualityMesquite::setMesh(piper::hbm::FEModel& fem) {
             meshQualityAbstract::setMesh(fem);
-            // piper id elements
-            VId vid2D, vid3D;
             m_mesh->setMesh(fem, m_dim);
-            Mesquite2::MsqError err;
-            //get element handle
-            std::vector<Mesquite2::Mesh::ElementHandle> velth;
-            m_mesh->get_all_elements(velth, err);
-            // get eid tag
-            std::vector<int> videlemorder;
-            videlemorder.resize(m_mesh->getNumberElements());
-            Mesquite2::TagHandle tag_eid = m_mesh->tag_get("eid", err);
-            m_mesh->tag_get_element_data(tag_eid, m_mesh->getNumberElements(), &velth[0], &videlemorder[0], err);
-            //
-            //boost::filesystem::path filePath("F:/Users/Wan/DevCpp/01-PIPER/piper/piper/src/lib/meshoptimizer/test/data/verif.txt");
-            //ofstream file(filePath.string(), ios::out | ios::trunc);
-            //if (file.is_open()) {
-            //    file << "nid size :" << fem.getNbNode() - fem.freenodes().size() << " - " << m_mesh->getNumberVertices() << std::endl;
-            //    file << "elts 2D size :" << fem.getNbElement2D() << " - " << vid2D.size() << std::endl;
-            //    file << "elts 3D size :" << fem.getNbElement3D() << " - " << vid3D.size() << std::endl;
-            //    file << "elts size :" << fem.getNbElement3D() + fem.getNbElement2D() << " - " << m_mesh->getNumberElements() << std::endl;
-            //    for (int e = 0; e < m_mesh->getNumberElements(); ++e) {
-            //        std::vector<size_t> curelt = m_mesh->element_connectivity(e, err);
-            //        hbm::ElemDef curelem;
-            //        if (e < vid2D.size())
-            //            curelem = fem.get<Element2D>(videlemorder[e])->get();
-            //        else
-            //            curelem = fem.get<Element3D>(videlemorder[e])->get();
-            //        if (curelt.size() != curelem.size())
-            //            file << "ERROR ELEMENT" << std::endl;
-            //        for (size_t n = 0; n < curelem.size(); n++)
-            //            file << curelem[n] << ",";
-            //        file << " - ";
-            //        for (size_t n = 0; n < curelt.size(); n++)
-            //            file << curelt[n] << ",";
-            //        file << std::endl;
-            //    }
-            //    file.close();
-            //}
-            //
-
-            // resize matrics for quality results
-            //2D
-            //int count = 0;
-            //if (fem.getNbElement2D() > 0) {
-            //    m_meshquality2D.resize(vid2D.size(), 2 + m_metrics.size());
-            //    for (size_t i = 0; i < vid2D.size(); ++i) {
-            //        m_meshquality2D(i, 0) = count;
-            //        m_meshquality2D(i, 1) = vid2D[i];
-            //    }
-            //    count++;
-            //}
-            ////3D
-            //if (fem.getNbElement3D() > 0) {
-            //    m_meshquality3D.resize(vid3D.size(), 2 + m_metrics.size());
-            //    for (size_t i = 0; i < vid3D.size(); ++i) {
-            //        m_meshquality3D(i, 0) = count;
-            //        m_meshquality3D(i, 1) = vid3D[i];
-            //    }
-            //    count++;
-            //}
         }
 
         void meshQualityMesquite::computeQuality() {

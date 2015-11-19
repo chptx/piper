@@ -5,7 +5,6 @@
 
 #include "meshoptimizer/meshOptimizer.h"
 #include "hbm/HumanBodyModel.h"
-#include "meshoptimizer/meshQuality.h"
 
 #include <algorithm>
 
