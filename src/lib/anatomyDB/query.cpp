@@ -100,7 +100,7 @@ bool isLandmark(std::string const& name)
     return isEntitySubClassOf(name,"Landmark");
 }
 
-std::vector<std::string> getSubClassOfList(std::string const& name)
+std::vector<std::string> getParentClassList(std::string const& name)
 {
     std::vector<std::string> parentClassList;
 
@@ -114,13 +114,15 @@ std::vector<std::string> getSubClassOfList(std::string const& name)
     return parentClassList;
 }
 
-std::vector<std::string> getPartOfList(std::string const& name)
+std::vector<std::string> getPartOfList(std::string const& name, const std::string &className)
 {
     std::vector<std::string> partOfList;
 
     QSqlQuery query;
-    query.prepare("SELECT partOf.partOf FROM partOf WHERE partOf.entity=:name");
+    query.prepare("SELECT partOf.partOf FROM partOf,subClassOf WHERE partOf.entity=:name "
+                  "AND subClassOf.entity=partOf.partOf AND subClassOf.subClassOf=:class");
     query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
+    query.bindValue(":class", QString::fromStdString(className));
     query.exec();
     while (query.next())
         partOfList.push_back(query.value(0).toString().toStdString());
@@ -128,13 +130,15 @@ std::vector<std::string> getPartOfList(std::string const& name)
     return partOfList;
 }
 
-std::vector<std::string> getSubPartOfList(std::string const& name)
+std::vector<std::string> getSubPartOfList(std::string const& name, const std::string &className)
 {
     std::vector<std::string> subPartOfList;
 
     QSqlQuery query;
-    query.prepare("SELECT partOf.entity FROM partOf WHERE partOf.partOf=:name");
+    query.prepare("SELECT partOf.entity FROM partOf,subClassOf WHERE partOf.partOf=:name "
+                  "AND subClassOf.entity=partOf.entity AND subClassOf.subClassOf=:class");
     query.bindValue(":name", QString::fromStdString(getReferenceName(name)));
+    query.bindValue(":class", QString::fromStdString(className));
     query.exec();
     while (query.next())
         subPartOfList.push_back(query.value(0).toString().toStdString());

@@ -42,19 +42,24 @@ TEST(AnatomyDB_test, isLAndmark) {
 }
 
 TEST(AnatomyDB_test, getParentClassList) {
-    std::vector<std::string> parentClassList = anatomydb::getSubClassOfList("Left_hip_bone");
+    std::vector<std::string> parentClassList = anatomydb::getParentClassList("Left_hip_bone");
     EXPECT_TRUE( std::find(parentClassList.begin(), parentClassList.end(), "Bone")!=parentClassList.end() );
     EXPECT_TRUE( std::find(parentClassList.begin(), parentClassList.end(), "Anatomical_entity")!=parentClassList.end() );
 }
 
 TEST(AnatomyDB_test, getPartOfList) {
-    std::vector<std::string> partOfList = anatomydb::getPartOfList("Right_hip_bone");
+    std::vector<std::string> partOfList = anatomydb::getPartOfList("Right_hip_bone", "Bone");
+    EXPECT_EQ(1, partOfList.size());
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Pelvic_skeleton")!=partOfList.end() );
 }
 
 TEST(AnatomyDB_test, getSubPartOfList) {
-    std::vector<std::string> subPartOfList = anatomydb::getSubPartOfList("Pelvic_skeleton");
+    std::vector<std::string> subPartOfList = anatomydb::getSubPartOfList("Pelvic_skeleton", "Bone");
+    EXPECT_EQ(4, subPartOfList.size());
     EXPECT_TRUE( std::find(subPartOfList.begin(), subPartOfList.end(), "Right_hip_bone")!=subPartOfList.end() );
+    EXPECT_TRUE( std::find(subPartOfList.begin(), subPartOfList.end(), "Left_hip_bone")!=subPartOfList.end() );
+    EXPECT_TRUE( std::find(subPartOfList.begin(), subPartOfList.end(), "Sacrum")!=subPartOfList.end() );
+    EXPECT_TRUE( std::find(subPartOfList.begin(), subPartOfList.end(), "Coccyx")!=subPartOfList.end() );
 }
 
 TEST(AnatomyDB_test, getSynonymList) {
