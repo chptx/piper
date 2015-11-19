@@ -26,6 +26,8 @@ namespace anatomydb {
  */
 ANATOMYDB_EXPORT void init(std::string const& databaseFile = "");
 
+ANATOMYDB_EXPORT std::string getReferenceName(std::string const& name);
+
 ANATOMYDB_EXPORT std::string getEntityDescription(std::string const& name);
 
 ANATOMYDB_EXPORT bool isEntityOrSynonymSubClassOf(std::string const& name, std::string const& entityClass);

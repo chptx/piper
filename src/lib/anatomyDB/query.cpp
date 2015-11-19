@@ -30,6 +30,23 @@ void init(std::string const& databaseFile)
         throw std::runtime_error(db.lastError().text().toStdString());
 }
 
+std::string getReferenceName(std::string const& name)
+{
+    QSqlQuery query;
+    query.prepare("SELECT name FROM entity WHERE entity.name=:name");
+    query.bindValue(":name", QString::fromStdString(name));
+    query.exec();
+    if (query.next())
+        return name;
+
+    query.prepare("SELECT entity FROM synonym WHERE synonym=:name");
+    query.bindValue(":name", QString::fromStdString(name));
+    query.exec();
+    if (!query.next())
+        throw std::runtime_error("anatomyDB: unknown name "+name);
+    return query.value(0).toString().toStdString();
+}
+
 std::string getEntityDescription(std::string const& name)
 {
     QSqlQuery query;
