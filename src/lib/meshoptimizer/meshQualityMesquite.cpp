@@ -1,5 +1,7 @@
 #include "meshQualityMesquite.h"
 
+#include "hbm/FEModel.h"
+#include "meshoptimizer/meshOptimizer.h"
 
 #define BOOST_FILESYSTEM_NO_DEPRECATED
 #include <boost/filesystem.hpp>
@@ -84,7 +86,7 @@ namespace piper {
             m_mesh->tag_get_element_data(tag_inverted, m_mesh->getNumberElements(), &velth[0], &inverted[0], err);
 
             boost::filesystem::path filePath(filename);
-            ofstream file(filePath.string(), ios::out | ios::trunc);
+            std::ofstream file(filePath.string(), std::ios::out | std::ios::trunc);
 
             if (m_fem->isFEmodel()) {
                 if (file.is_open()) {

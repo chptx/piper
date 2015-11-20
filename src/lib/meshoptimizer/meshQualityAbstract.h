@@ -1,9 +1,8 @@
 #ifndef MESHQUALITYABSTRACT_PIPER_H
 #define MESHQUALITYABSTRACT_PIPER_H
 
-#include "hbm/HumanBodyModel.h"
-#include "hbm/MeshLoaderVTK.h"
-#include "meshoptimizer/meshOptimizer.h"
+#include "hbm/types.h"
+//#include "meshOptimizer.h"
 
 #ifdef WIN32
 #	ifdef meshoptimizer_EXPORTS
@@ -16,6 +15,9 @@
 #endif
 
 namespace piper {
+    namespace hbm {
+        class FEModel;
+    }
     namespace meshoptimizer {
         enum class QualityMetrics {
             VTK_SCALED_JACOBIAN,
@@ -25,10 +27,11 @@ namespace piper {
             MESQUITE_ConditionNumber,
             MESQUITE_Inverted,
         };
+        enum class DIM;
         class MESHOPTIMIZER_EXPORT meshQualityAbstract {
         public:
 
-            meshQualityAbstract() : m_dim(DIM::ALL), m_fem(nullptr) {};
+            meshQualityAbstract();
             meshQualityAbstract(DIM dim) : m_dim(dim) {};
             virtual ~meshQualityAbstract() {
                 int a = 1;

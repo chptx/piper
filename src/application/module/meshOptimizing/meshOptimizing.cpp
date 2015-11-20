@@ -170,7 +170,7 @@ namespace piper {
 
             myoptimizer.reset();
             //emit infooptimChanged();
-            myoptimizer.initialize(*hbm);
+            myoptimizer.initialize(hbm->fem());
             //std::cout << " Compute mesh quality " << std::endl;
             //emit infooptimChanged();
             myoptimizer.computeMeshQuality();
@@ -209,56 +209,56 @@ namespace piper {
         }
 
         void MeshOptimizing::doMeshOptim(hbm::HumanBodyModel* hbm){
-            hbm::Id curid;
-            std::string curname;
-            std::string curkeyword;
-            for (size_t n = 0; n < m_vid.size(); n++) {
-                hbm->fem().getInfoId<hbm::GroupElements3D>(m_vid[n], curkeyword, curid, curname);
-                std::cout << " Apply mesh optimization to " << hbm->fem().get<hbm::GroupElements3D>(m_vid[n])->getName() <<
-                    " -" << m_vid[n] << std::endl;
-                //out << INFO << " Apply mesh optimization to " << QString::fromStdString(fem.get<hbm::GroupElements3D>(m_vid[n])->getName()) <<
-                //    " -" << m_vid[n] << lendl;
-                //emit infooptimChanged();
-                //
-                hbm::FEModel femoptim;
-                hbm::SId cur = hbm->fem().get<hbm::GroupElements3D>(m_vid[n])->get();
-                hbm::VId nid;
-                for (hbm::SId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
-                    hbm::ElemDef& elem = hbm->fem().get<hbm::Element3D>(*ite)->get();
-                    nid.insert(nid.end(), elem.begin(), elem.end());
-                    femoptim.set<hbm::Element3D>(hbm->fem().get<hbm::Element3D>(*ite));
-                }
-                std::sort(nid.begin(), nid.end());
-                hbm::VId::iterator it;
-                it = std::unique(nid.begin(), nid.end());
-                nid.resize(std::distance(nid.begin(), it));
-                for (hbm::VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
-                    femoptim.set<hbm::Node>(hbm->fem().get<hbm::Node>(*itn));
-                }
-                femoptim.setMeshDef_INDEX();
-                std::vector<ElemDef> elemedef;
-                hbm::Elements3D const& elem3d = femoptim.getElements3D();
-                for (hbm::Elements3D::const_iterator ite = elem3d.begin(); ite != elem3d.end(); ++ite)
-                    elemedef.push_back(elem3d.curDef(ite)->get());
-                myoptimizer.optimizeMeshQuality(elemedef, femoptim.getNodes());
-                femoptim.setMeshDef_NID();
+            //hbm::Id curid;
+            //std::string curname;
+            //std::string curkeyword;
+            //for (size_t n = 0; n < m_vid.size(); n++) {
+            //    hbm->fem().getInfoId<hbm::GroupElements3D>(m_vid[n], curkeyword, curid, curname);
+            //    std::cout << " Apply mesh optimization to " << hbm->fem().get<hbm::GroupElements3D>(m_vid[n])->getName() <<
+            //        " -" << m_vid[n] << std::endl;
+            //    //out << INFO << " Apply mesh optimization to " << QString::fromStdString(fem.get<hbm::GroupElements3D>(m_vid[n])->getName()) <<
+            //    //    " -" << m_vid[n] << lendl;
+            //    //emit infooptimChanged();
+            //    //
+            //    hbm::FEModel femoptim;
+            //    hbm::SId cur = hbm->fem().get<hbm::GroupElements3D>(m_vid[n])->get();
+            //    hbm::VId nid;
+            //    for (hbm::SId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
+            //        hbm::ElemDef& elem = hbm->fem().get<hbm::Element3D>(*ite)->get();
+            //        nid.insert(nid.end(), elem.begin(), elem.end());
+            //        femoptim.set<hbm::Element3D>(hbm->fem().get<hbm::Element3D>(*ite));
+            //    }
+            //    std::sort(nid.begin(), nid.end());
+            //    hbm::VId::iterator it;
+            //    it = std::unique(nid.begin(), nid.end());
+            //    nid.resize(std::distance(nid.begin(), it));
+            //    for (hbm::VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
+            //        femoptim.set<hbm::Node>(hbm->fem().get<hbm::Node>(*itn));
+            //    }
+            //    femoptim.setMeshDef_INDEX();
+            //    std::vector<ElemDef> elemedef;
+            //    hbm::Elements3D const& elem3d = femoptim.getElements3D();
+            //    for (hbm::Elements3D::const_iterator ite = elem3d.begin(); ite != elem3d.end(); ++ite)
+            //        elemedef.push_back(elem3d.curDef(ite)->get());
+            //    myoptimizer.optimizeMeshQuality(elemedef, femoptim.getNodes());
+            //    femoptim.setMeshDef_NID();
 
-            }
-            myoptimizer.computeMeshQuality();
-            myoptimizer.identifyLowQualityGroup(m_threshold, m_vidafter, m_vnumafter);
+            //}
+            //myoptimizer.computeMeshQuality();
+            //myoptimizer.identifyLowQualityGroup(m_threshold, m_vidafter, m_vnumafter);
 
 
-            hbm::VId::const_iterator itv;
-            for (size_t n = 0; n < m_vid.size(); ++n) {
-                itv = std::find(m_vidafter.begin(), m_vidafter.end(), m_vid[n]);
-                if (itv != m_vidafter.end()) {
-                    size_t nn = itv - m_vidafter.begin();
-                    m_tablemodel->setData(n, 3, m_vnumafter[nn]);
-                }
-                else
-                    m_tablemodel->setData(n, 3, 0);
-            }
-            return;
+            //hbm::VId::const_iterator itv;
+            //for (size_t n = 0; n < m_vid.size(); ++n) {
+            //    itv = std::find(m_vidafter.begin(), m_vidafter.end(), m_vid[n]);
+            //    if (itv != m_vidafter.end()) {
+            //        size_t nn = itv - m_vidafter.begin();
+            //        m_tablemodel->setData(n, 3, m_vnumafter[nn]);
+            //    }
+            //    else
+            //        m_tablemodel->setData(n, 3, 0);
+            //}
+            //return;
         }
 
 

@@ -1,7 +1,7 @@
 #ifndef MESHOPTIMIZER_PIPER_INTERFACE_H
 #define MESHOPTIMIZER_PIPER_INTERFACE_H
 
-#include "hbm/HumanBodyModel.h"
+#include "hbm/FEModel.h"
 #include "meshQualityAbstract.h"
 
 #ifdef WIN32

@@ -1,7 +1,6 @@
 #ifndef MESHMESQUITETAG_PIPER_H
 #define MESHMESQUITETAG_PIPER_H
 
-#include "hbm/FEModel.h"
 #include "Mesquite_all_headers.hpp"
 
 

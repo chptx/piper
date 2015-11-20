@@ -71,45 +71,45 @@ namespace piper {
         }
 
 
-        void meshOptimizer::setMesh(std::vector<hbm::ElemDef>& elemdef, hbm::Nodes& nd) {
-            //hbm::VId listnid = nd.listId();
-            //std::cout << nd.size() << " -" << listnid[0] << " - " << listnid[listnid.size() - 1] << std::endl;
-            elements.clear();
-            coord.clear();
-            vid.clear();
-            eid.clear();
-            int count = 0;
-            adjacencies.resize(nd.size());
-            for (std::vector<hbm::ElemDef>::iterator it = elemdef.begin(); it != elemdef.end(); ++it) {
-                std::vector<size_t> elemconv(it->begin(), it->end());
-                elements.push_back(elemconv);
-                if (elemconv.size() == 4)
-                    element_topology.push_back(Mesquite2::EntityTopology::TETRAHEDRON);
-                else if (elemconv.size() == 5)
-                    element_topology.push_back(Mesquite2::EntityTopology::PYRAMID);
-                else if (elemconv.size() == 6)
-                    element_topology.push_back(Mesquite2::EntityTopology::PRISM);
-                else if (elemconv.size() == 8)
-                    element_topology.push_back(Mesquite2::EntityTopology::HEXAHEDRON);
-                eid.push_back((ElementHandle)count);
-                //
-                for (std::vector<size_t>::const_iterator itn = elemconv.begin(); itn != elemconv.end(); ++itn) {
-                    adjacencies[*itn].push_back(count);
-                }
-                count++;
-            }
-            for (hbm::Nodes::const_iterator it = nd.begin(); it != nd.end(); ++it) {
-                //for (hbm::VId::const_iterator it = nid.begin(); it != nid.end(); ++it) {
-                vid.push_back((VertexHandle)nd.curId(it));
-                double *coordarray = &(it->second->get()[0]);
-                Eigen::Map<Eigen::Vector3d> mapvector(coordarray, 3);
-                coord.push_back(&coordarray[0]);
-                flag_fixed_vertices.push_back(false);
-                vertices_bytes.push_back('\0');
-            }
+        //void meshOptimizer::setMesh(std::vector<hbm::ElemDef>& elemdef, hbm::Nodes& nd) {
+        //    //hbm::VId listnid = nd.listId();
+        //    //std::cout << nd.size() << " -" << listnid[0] << " - " << listnid[listnid.size() - 1] << std::endl;
+        //    elements.clear();
+        //    coord.clear();
+        //    vid.clear();
+        //    eid.clear();
+        //    int count = 0;
+        //    adjacencies.resize(nd.size());
+        //    for (std::vector<hbm::ElemDef>::iterator it = elemdef.begin(); it != elemdef.end(); ++it) {
+        //        std::vector<size_t> elemconv(it->begin(), it->end());
+        //        elements.push_back(elemconv);
+        //        if (elemconv.size() == 4)
+        //            element_topology.push_back(Mesquite2::EntityTopology::TETRAHEDRON);
+        //        else if (elemconv.size() == 5)
+        //            element_topology.push_back(Mesquite2::EntityTopology::PYRAMID);
+        //        else if (elemconv.size() == 6)
+        //            element_topology.push_back(Mesquite2::EntityTopology::PRISM);
+        //        else if (elemconv.size() == 8)
+        //            element_topology.push_back(Mesquite2::EntityTopology::HEXAHEDRON);
+        //        eid.push_back((ElementHandle)count);
+        //        //
+        //        for (std::vector<size_t>::const_iterator itn = elemconv.begin(); itn != elemconv.end(); ++itn) {
+        //            adjacencies[*itn].push_back(count);
+        //        }
+        //        count++;
+        //    }
+        //    for (hbm::Nodes::const_iterator it = nd.begin(); it != nd.end(); ++it) {
+        //        //for (hbm::VId::const_iterator it = nid.begin(); it != nid.end(); ++it) {
+        //        vid.push_back((VertexHandle)nd.curId(it));
+        //        double *coordarray = &(it->second->get()[0]);
+        //        Eigen::Map<Eigen::Vector3d> mapvector(coordarray, 3);
+        //        coord.push_back(&coordarray[0]);
+        //        flag_fixed_vertices.push_back(false);
+        //        vertices_bytes.push_back('\0');
+        //    }
 
 
-        }
+        //}
 
         void meshOptimizer::setMesh(hbm::FEModel& femodel, DIM dim) {
             femodel.setMeshDef_INDEX();

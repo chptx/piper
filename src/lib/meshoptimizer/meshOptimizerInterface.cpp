@@ -2,6 +2,7 @@
 
 #include "meshQualityMesquite.h"
 #include "meshQualityVTK.h"
+#include "meshOptimizer.h"
 
 #include <algorithm>
 #include <set>

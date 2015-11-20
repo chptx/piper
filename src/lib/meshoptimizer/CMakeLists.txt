@@ -20,6 +20,7 @@ SET(HEADER_FILES meshOptimizerInterface.h
 SET(SOURCE_FILES meshOptimizerInterface.cpp 
 	meshOptimizer.cpp
 	MeshMesquiteTag.cpp
+    meshQualityAbstract.cpp
 	meshQualityVTK.cpp
 	meshQualityMesquite.cpp)
 

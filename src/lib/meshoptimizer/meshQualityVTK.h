@@ -17,7 +17,11 @@
 #endif
 
 using namespace Eigen;
+
 namespace piper {
+    namespace hbm {
+        class vtkUnstructuredGridPIPER;
+    }
     namespace meshoptimizer {
 
 

@@ -3,7 +3,6 @@
 
 #include "hbm/FEModel.h"
 #include "MeshMesquiteTag.h"
-#include "Mesquite_all_headers.hpp"
 
 #ifdef WIN32
 #	ifdef meshoptimizer_EXPORTS
@@ -32,7 +31,7 @@ namespace piper {
             meshOptimizer() : myTags(new MeshMesquiteTag){};
             //meshOptimizer(hbm::FEModel& femodel, hbm::VId eidordering);
             void setMesh(hbm::FEModel& femodel, DIM dim=DIM::ALL);
-            void setMesh(std::vector<hbm::ElemDef>& elemdef, hbm::Nodes& nd);
+            //void setMesh(std::vector<hbm::ElemDef>& elemdef, hbm::Nodes& nd);
             int get_NumberNoFixedNodes();
             int getNumberVertices() const { return coord.size(); };
             int getNumberElements() const { return elements.size(); };

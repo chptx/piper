@@ -1,5 +1,6 @@
 #include "meshQualityVTK.h"
 
+#include "hbm/MeshLoaderVTK.h"
 #include "vtkSmartPointer.h"
 #include "vtkMeshQuality.h"
 #include "vtkDoubleArray.h"

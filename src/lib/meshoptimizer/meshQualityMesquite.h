@@ -2,7 +2,9 @@
 #define MESHQUALITYMESQUITE_PIPER_H
 
 #include "meshQualityAbstract.h"
-#include "meshOptimizer.h"
+
+#include <map>
+#include <string>
 
 #ifdef WIN32
 #	ifdef meshoptimizer_EXPORTS
@@ -14,7 +16,6 @@
 #	define HBM_EXPORT
 #endif
 
-using namespace Eigen;
 namespace piper {
     namespace meshoptimizer {
         class meshOptimizer;
