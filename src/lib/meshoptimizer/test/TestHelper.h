@@ -20,5 +20,18 @@ template<typename T>
 										   return ::testing::AssertionSuccess();
 }
 
+template<typename T>
+::testing::AssertionResult VectorMatchNear(const std::vector<T>& expected,
+    const std::vector<T>&  actual,double const& precision) {
+    size_t size = expected.size();
+    for (size_t i(0); i < size; ++i){
+        if (std::abs(expected[i] - actual[i])>precision){
+            return ::testing::AssertionFailure() << "actual[" << i
+                << "] (" << actual[i] << ") != expected[" << i
+                << "] (" << expected[i] << ")";
+        }
+    }
 
+    return ::testing::AssertionSuccess();
+}
 #endif

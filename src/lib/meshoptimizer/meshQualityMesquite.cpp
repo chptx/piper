@@ -30,8 +30,6 @@ namespace piper {
         void meshQualityMesquite::reset() {
             delete m_mesh;
             m_mesh = new meshOptimizer();
-            m_meshquality2D.resize(0, 0);
-            m_meshquality3D.resize(0, 0);
         }
 
         void meshQualityMesquite::setMesh(piper::hbm::FEModel& fem) {
@@ -152,10 +150,44 @@ namespace piper {
             if (!MSQ_CHKERR(err))
                 return true;
             else return false;
+        }
 
+        bool meshQualityMesquite::getQualityMetrics_3D(QualityMetrics const metric, hbm::VId& id, std::vector<double>& metricvalue) const {
+            // 
+            if ((metric != QualityMetrics::MESQUITE_ConditionNumber) &&
+                (metric != QualityMetrics::MESQUITE_InverseMeanRatio) &&
+                (metric != QualityMetrics::MESQUITE_UntangleBeta) &&
+                (metric != QualityMetrics::MESQUITE_Inverted))
+                return false; 
+            metricvalue.clear();
+            // get element handle for id
+            Mesquite2::MsqError err;
+            Mesquite2::TagHandle tag_eid = m_mesh->tag_get("eid", err);
+            std::vector<Mesquite2::Mesh::ElementHandle> elementH;
+            for (hbm::VId::iterator it = id.begin(); it != id.end(); ++it) {
+                Mesquite2::Mesh::ElementHandle tmpH;
+                if (!m_mesh->getElementHandle(tmpH, *it, err))
+                    return false;
+                elementH.push_back(tmpH);
+            }
 
+            // get tag handle
+            Mesquite2::TagHandle tag_metric = m_mesh->tag_get(m_metrics.at(metric), err);
+            // get value metric
+            if (metric == QualityMetrics::MESQUITE_Inverted) {
+                std::vector<int> value;
+                value.resize(elementH.size());
+                m_mesh->tag_get_element_data(tag_metric, 1, &elementH[0], &value[0], err);
+                metricvalue.insert(metricvalue.end(), value.begin(), value.end());
+            }
+            else {
+                metricvalue.resize(elementH.size());
+                m_mesh->tag_get_element_data(tag_metric, 1, &elementH[0], &metricvalue[0], err);
+            }
 
- 
+            if (!MSQ_CHKERR(err))
+                return true;
+            else return false;
         }
 
         hbm::VId meshQualityMesquite::findmetricsbelow_3D(QualityMetrics metric, double const& threshold) {

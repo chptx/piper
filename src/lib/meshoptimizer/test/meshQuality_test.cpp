@@ -1,6 +1,7 @@
 #include <boost/filesystem.hpp>
 
 #include "gtest/gtest.h"
+#include "TestHelper.h"
 
 #include "meshoptimizer/meshQualityVTK.h"
 #include "meshoptimizer/meshQualityMesquite.h"
@@ -156,6 +157,10 @@ protected:
             EXPECT_TRUE(myQuality->getQualityMetrics_2D(meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN, vid[i], value));
             EXPECT_NEAR(value, valueCheck_VTK_Jacobian2D[i], precision);
         }
+        std::vector<double> vvalue;
+        myQuality->getQualityMetrics_2D(meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN, vid, vvalue);
+        EXPECT_TRUE(VectorMatchNear(valueCheck_VTK_Jacobian2D, vvalue, precision));
+
     }
 
     void checkShapeSize2D() {
@@ -165,24 +170,35 @@ protected:
             EXPECT_TRUE(myQuality->getQualityMetrics_2D(meshoptimizer::QualityMetrics::VTK_SIZE_SHAPE, vid[i], value));
             EXPECT_NEAR(value, valueCheck_VTK_SizeShape2D[i], precision);
         }
+        std::vector<double> vvalue;
+        myQuality->getQualityMetrics_2D(meshoptimizer::QualityMetrics::VTK_SIZE_SHAPE, vid, vvalue);
+        EXPECT_TRUE(VectorMatchNear(valueCheck_VTK_SizeShape2D, vvalue, precision));
     }
 
     void checkScaledJacobian3D() {
         hbm::VId& vid = model.getElements3D().listId();
+        vid.resize(2);
         double value;
         for (size_t i = 0; i < 2; i++) {
             EXPECT_TRUE(myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN, vid[i], value));
             EXPECT_NEAR(value, valueCheck_VTK_Jacobian3D[i], precision);
         }
+        std::vector<double> vvalue;
+        myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN, vid, vvalue);
+        EXPECT_TRUE(VectorMatchNear(valueCheck_VTK_Jacobian3D, vvalue, precision));
     }
 
     void checkShapeSize3D() {
         hbm::VId& vid = model.getElements3D().listId();
+        vid.resize(2);
         double value;
         for (size_t i = 0; i < 2; i++) {
             EXPECT_TRUE(myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::VTK_SIZE_SHAPE, vid[i], value));
             EXPECT_NEAR(value, valueCheck_VTK_SizeShape3D[i], precision);
         }
+        std::vector<double> vvalue;
+        myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::VTK_SIZE_SHAPE, vid, vvalue);
+        EXPECT_TRUE(VectorMatchNear(valueCheck_VTK_SizeShape3D, vvalue, precision));
     }
 
     void checkMES_Inverted() {
@@ -192,6 +208,9 @@ protected:
             EXPECT_TRUE(myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::MESQUITE_Inverted, vid[i], value));
             EXPECT_NEAR(value, valueCheck_MES_Inverted[i], precision);
         }
+        std::vector<double> vvalue;
+        myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::MESQUITE_Inverted, vid, vvalue);
+        EXPECT_TRUE(VectorMatchNear(valueCheck_MES_Inverted, vvalue, precision));
     }
 
     void checkMES_UntangleBeta() {
@@ -201,6 +220,9 @@ protected:
             EXPECT_TRUE(myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::MESQUITE_UntangleBeta, vid[i], value));
             EXPECT_NEAR(value, valueCheck_MES_UntangleBeta[i], precision);
         }
+        std::vector<double> vvalue;
+        myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::MESQUITE_UntangleBeta, vid, vvalue);
+        EXPECT_TRUE(VectorMatchNear(valueCheck_MES_UntangleBeta, vvalue, precision));
     }
 
     void checkMES_InverseMeanRatio() {
@@ -210,6 +232,9 @@ protected:
             EXPECT_TRUE(myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio, vid[i], value));
             (value, valueCheck_MES_InverseMeanRatio[i], precision);
         }
+        std::vector<double> vvalue;
+        myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio, vid, vvalue);
+        EXPECT_TRUE(VectorMatchNear(valueCheck_MES_InverseMeanRatio, vvalue, precision));
     }
 
     void checkMES_ConditionNumber() {
@@ -219,6 +244,9 @@ protected:
             EXPECT_TRUE(myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::MESQUITE_ConditionNumber, vid[i], value));
             EXPECT_NEAR(value, valueCheck_MES_ConditionNumber[i], precision);
         }
+        std::vector<double> vvalue;
+        myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::MESQUITE_ConditionNumber, vid, vvalue);
+        EXPECT_TRUE(VectorMatchNear(valueCheck_MES_ConditionNumber, vvalue, precision));
     }
 
     hbm::FEModel model;

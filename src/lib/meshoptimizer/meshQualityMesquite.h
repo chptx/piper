@@ -34,13 +34,13 @@ namespace piper {
             void writeQualityResults(std::string const& filename);
             bool getQualityMetrics_2D(QualityMetrics const metric, hbm::Id& id, double& metricvalue) const { return false; };
             bool getQualityMetrics_3D(QualityMetrics const metric, hbm::Id& id, double& metricvalue) const;
+            bool getQualityMetrics_2D(QualityMetrics const metric, hbm::VId& id, std::vector<double>& metricvalue) const { return false; };
+            bool getQualityMetrics_3D(QualityMetrics const metric, hbm::VId& id, std::vector<double>& metricvalue) const;
             hbm::VId findmetricsbelow_3D(QualityMetrics metric, double const& threshold);
 
 
         private:
             std::map<QualityMetrics, std::string> m_metrics;
-            MatrixXd m_meshquality2D;
-            MatrixXd m_meshquality3D;
             meshOptimizer* m_mesh;
         };
 
