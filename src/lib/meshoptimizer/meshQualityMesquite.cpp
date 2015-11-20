@@ -177,12 +177,12 @@ namespace piper {
             if (metric == QualityMetrics::MESQUITE_Inverted) {
                 std::vector<int> value;
                 value.resize(elementH.size());
-                m_mesh->tag_get_element_data(tag_metric, 1, &elementH[0], &value[0], err);
+                m_mesh->tag_get_element_data(tag_metric, elementH.size(), &elementH[0], &value[0], err);
                 metricvalue.insert(metricvalue.end(), value.begin(), value.end());
             }
             else {
                 metricvalue.resize(elementH.size());
-                m_mesh->tag_get_element_data(tag_metric, 1, &elementH[0], &metricvalue[0], err);
+                m_mesh->tag_get_element_data(tag_metric, elementH.size(), &elementH[0], &metricvalue[0], err);
             }
 
             if (!MSQ_CHKERR(err))
