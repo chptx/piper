@@ -393,7 +393,7 @@ namespace piper {
         void meshOptimizer::optmizeMesh_Untangle() {
             Mesquite2::MsqError err;
             Mesquite2::UntangleWrapper myUntangle;
-            myUntangle.set_untangle_metric(Mesquite2::UntangleWrapper::UntangleMetric::SHAPESIZE);
+            myUntangle.set_untangle_metric(Mesquite2::UntangleWrapper::UntangleMetric::BETA);
             myUntangle.quality_assessor().disable_printing_results();
             myUntangle.run_instructions(this, err);
         }
