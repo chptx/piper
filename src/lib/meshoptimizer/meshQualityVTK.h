@@ -37,7 +37,8 @@ namespace piper {
             bool getQualityMetrics_3D(QualityMetrics const metric, hbm::Id& id, double& metricvalue) const;
             bool getQualityMetrics_2D(QualityMetrics const metric, hbm::VId& id, std::vector<double>& metricvalue) const;
             bool getQualityMetrics_3D(QualityMetrics const metric, hbm::VId& id, std::vector<double>& metricvalue) const;
-            hbm::VId findmetricsbelow_3D(QualityMetrics metric, double const& threshold);
+            hbm::VId findmetricsbelow_3D(QualityMetrics metric, double const& threshold) const;
+            hbm::VId findmetricsabove_3D(QualityMetrics metric, double const& threshold) const;
 
 
         private:

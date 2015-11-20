@@ -190,16 +190,67 @@ namespace piper {
             else return false;
         }
 
-        hbm::VId meshQualityMesquite::findmetricsbelow_3D(QualityMetrics metric, double const& threshold) {
+        hbm::VId meshQualityMesquite::findmetricsbelow_3D(QualityMetrics metric, double const& threshold)  const{
+            // 
             hbm::VId vid;
-            //for (int i = 0; i < m_meshquality3D.rows(); ++i) {
-            //    if (m_meshquality3D(i, m_metrics.at(metric)) < threshold) {
-            //        vid.push_back(m_meshquality3D(i, 1));
-            //    }
-            //}
+            if ((metric != QualityMetrics::MESQUITE_ConditionNumber) &&
+                (metric != QualityMetrics::MESQUITE_InverseMeanRatio) &&
+                (metric != QualityMetrics::MESQUITE_UntangleBeta) &&
+                (metric != QualityMetrics::MESQUITE_Inverted))
+                return vid;
+            Mesquite2::MsqError err;
+            // get all element handle
+            std::vector<Mesquite2::Mesh::ElementHandle> elementH;
+            m_mesh->get_all_elements(elementH, err);
+            // get eid tag data
+            VId eid;
+            eid.resize(m_mesh->getNumberElements());
+            Mesquite2::TagHandle tag_eid = m_mesh->tag_get("eid", err);
+            m_mesh->tag_get_element_data(tag_eid, m_mesh->getNumberElements(), &elementH[0], &eid[0], err);
+            // get metric values
+            std::vector<double> metricvalues;
+            getQualityMetrics_3D(metric, eid, metricvalues);
+            //
+            int count = 0;
+            VId::const_iterator iteid = eid.begin();
+            for (std::vector<double>::const_iterator it = metricvalues.begin(); it != metricvalues.end(); ++it) {
+                if (*it < threshold)
+                    vid.push_back(*iteid);
+                iteid++;
+            }
             return vid;
         }
 
+        hbm::VId meshQualityMesquite::findmetricsabove_3D(QualityMetrics metric, double const& threshold)  const{
+            // 
+            hbm::VId vid;
+            if ((metric != QualityMetrics::MESQUITE_ConditionNumber) &&
+                (metric != QualityMetrics::MESQUITE_InverseMeanRatio) &&
+                (metric != QualityMetrics::MESQUITE_UntangleBeta) &&
+                (metric != QualityMetrics::MESQUITE_Inverted))
+                return vid;
+            Mesquite2::MsqError err;
+            // get all element handle
+            std::vector<Mesquite2::Mesh::ElementHandle> elementH;
+            m_mesh->get_all_elements(elementH, err);
+            // get eid tag data
+            VId eid;
+            eid.resize(m_mesh->getNumberElements());
+            Mesquite2::TagHandle tag_eid = m_mesh->tag_get("eid", err);
+            m_mesh->tag_get_element_data(tag_eid, m_mesh->getNumberElements(), &elementH[0], &eid[0], err);
+            // get metric values
+            std::vector<double> metricvalues;
+            getQualityMetrics_3D(metric, eid, metricvalues);
+            //
+            int count = 0;
+            VId::const_iterator iteid = eid.begin();
+            for (std::vector<double>::const_iterator it = metricvalues.begin(); it != metricvalues.end(); ++it) {
+                if (*it > threshold)
+                    vid.push_back(*iteid);
+                iteid++;
+            }
+            return vid;
+        }
 
     }//meshoptimizer
 }//piper

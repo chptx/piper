@@ -196,7 +196,7 @@ namespace piper {
             return true;
         }
         
-        hbm::VId meshQualityVTK::findmetricsbelow_3D(QualityMetrics metric, double const& threshold) {
+        hbm::VId meshQualityVTK::findmetricsbelow_3D(QualityMetrics metric, double const& threshold) const {
             hbm::VId vid;
             for (int i = 0; i < m_meshquality3D.rows(); ++i) {
                 if (m_meshquality3D(i, m_metrics.at(metric)) < threshold) {
@@ -206,6 +206,14 @@ namespace piper {
             return vid;
         }
 
-
+        hbm::VId meshQualityVTK::findmetricsabove_3D(QualityMetrics metric, double const& threshold) const {
+            hbm::VId vid;
+            for (int i = 0; i < m_meshquality3D.rows(); ++i) {
+                if (m_meshquality3D(i, m_metrics.at(metric)) > threshold) {
+                    vid.push_back(m_meshquality3D(i, 1));
+                }
+            }
+            return vid;
+        }
     }//meshoptimizer
 }//piper
