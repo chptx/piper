@@ -5203,6 +5203,8 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 	glm::vec3 NearPlaneCoords, FarPlaneCoords;
 	glm::mat4 modelviewMatrix;
 	glm::mat4 projectionMatrix;
+	glm::mat4 modelviewMatrix_temp;
+	glm::mat4 projectionMatrix_temp;
 	glm::vec4 viewport;
 	float modelview[16];
 	float projection[16];
@@ -5286,12 +5288,13 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 
 			//Model view matrix
 			mat_modelview.copyDataTo(modelview);
-			modelviewMatrix = glm::make_mat4(modelview);
+			modelviewMatrix_temp = glm::make_mat4(modelview);
+			modelviewMatrix = glm::transpose(modelviewMatrix_temp);
 
 			//projection matrix
 			mat_proj.copyDataTo(projection);
-			projectionMatrix = glm::make_mat4(projection);
-
+			projectionMatrix_temp = glm::make_mat4(projection);
+			projectionMatrix = glm::transpose(projectionMatrix_temp);
 
 			//For near plane
 			glm::vec3 near_screen = glm::vec3(winX, winY, 0);
