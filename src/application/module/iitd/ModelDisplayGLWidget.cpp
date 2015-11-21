@@ -3652,6 +3652,7 @@ void ModelDisplayGLWidget::render_entity_buffers()
 	std::vector<float>::size_type numLineVertices = entity_vlines.size() / 3;
 	glDrawArrays(GL_LINES, 0, numLineVertices);
 	std::cout << __FUNCTION__ << " numLineVertices " << numLineVertices << "\r\n";
+	m_program->disableAttributeArray(m_Pickingbarycentric);
 
 	// render GL_TRIANGLES
 	m_program->enableAttributeArray(m_Pickingbarycentric);
@@ -3872,13 +3873,11 @@ void ModelDisplayGLWidget::RenderCoordFrames()
 		m_program->setAttributeArray(m_colAttr, GL_FLOAT, caxis.data(), 3);
 		std::vector<float>::size_type numLineVertices2 = vaxis.size() / 3;
 		glDrawArrays(GL_LINES, 0, numLineVertices2);  
-		
 		//Reset line width
 		//glLineWidth(1.f);
 		
-		// render wireframes in black -- not sure about the two statements below.
-		//m_program->disableAttributeArray(m_colAttr);
-		//m_program->disableAttributeArray(m_posAttr);
+		m_program->disableAttributeArray(m_colAttr);
+		m_program->disableAttributeArray(m_posAttr);
 }
 
 
@@ -4204,6 +4203,9 @@ void ModelDisplayGLWidget::renderContours(){
 	m_program->setAttributeArray(m_colAttr, GL_FLOAT, cpoints.data(), 3);
 	std::vector<float>::size_type numLineVerticess = vpoints.size() / 3;
 	glDrawArrays(GL_LINES, 0, numLineVerticess);
+
+	m_program->disableAttributeArray(m_posAttr);
+	m_program->disableAttributeArray(m_colAttr);
 }
 
 std::vector<piper::hbm::Contour*> ModelDisplayGLWidget::getBodyRegion(piper::hbm::Metadata& m_meta, int body_region){
@@ -5075,8 +5077,8 @@ void ModelDisplayGLWidget::renderProjPoints()
 	std::vector<float>::size_type numLineVertices2 = vproj_pts.size() / 3;
 	glDrawArrays(GL_POINTS, 0, numLineVertices2);
 
-	m_program->enableAttributeArray(m_posAttr);
-	m_program->enableAttributeArray(m_colAttr);
+	m_program->disableAttributeArray(m_posAttr);
+	m_program->disableAttributeArray(m_colAttr);
 }
 
 void ModelDisplayGLWidget::renderNewContour()
@@ -5093,8 +5095,8 @@ void ModelDisplayGLWidget::renderNewContour()
 	std::vector<float>::size_type numLineVertices2 = contour_pts.size() / 3;
 	glDrawArrays(GL_LINE_LOOP, 0, numLineVertices2);
 
-	m_program->enableAttributeArray(m_posAttr);
-	m_program->enableAttributeArray(m_colAttr);
+	m_program->disableAttributeArray(m_posAttr);
+	m_program->disableAttributeArray(m_colAttr);
 }
 
 void ModelDisplayGLWidget::addContour(){
@@ -5112,8 +5114,8 @@ void ModelDisplayGLWidget::renderLine(){
 	std::vector<float>::size_type numLineVertices = vline.size() / 3;
 	glDrawArrays(GL_LINES, 0, numLineVertices);
 	Context::log() << INFO << "Line Size :: " << vline.size() << lendl;
-	m_program->enableAttributeArray(m_posAttr);
-	m_program->enableAttributeArray(m_colAttr);
+	m_program->disableAttributeArray(m_posAttr);
+	m_program->disableAttributeArray(m_colAttr);
 }
 
 void ModelDisplayGLWidget::renderPoint(){
@@ -5127,8 +5129,8 @@ void ModelDisplayGLWidget::renderPoint(){
 	std::vector<float>::size_type numLineVertices2 = vpoint.size() / 3;
 	glDrawArrays(GL_POINTS, 0, numLineVertices2);
 
-	m_program->enableAttributeArray(m_posAttr);
-	m_program->enableAttributeArray(m_colAttr);
+	m_program->disableAttributeArray(m_posAttr);
+	m_program->disableAttributeArray(m_colAttr);
 }
 
 void ModelDisplayGLWidget::plotPoint(double o1[3]){
