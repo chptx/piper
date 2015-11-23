@@ -50,13 +50,11 @@ add_custom_command(
 )
 
 if(MSVC)
-foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
-    add_custom_target("copyAnatomyDb_${CONFIGURATION}" 
-                      COMMAND ${CMAKE_COMMAND} -E copy "${ANATOMYDB_FILE}" "${piper-app_BINARY_DIR}/${CONFIGURATION}"
+    add_custom_target("copyAnatomyDb" 
+                      COMMAND ${CMAKE_COMMAND} -E copy "${ANATOMYDB_FILE}" "${piper-app_BINARY_DIR}/$<CONFIGURATION>"
 					  DEPENDS ${ANATOMYDB_FILE}
-					  COMMENT "Copy anatomyDB.sqlite for configuration ${CONFIGURATION}"
+					  COMMENT "Copy anatomyDB.sqlite"
 	)
-endforeach()
 endif()
 
 if(WIN32)
