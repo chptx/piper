@@ -8,6 +8,11 @@ project(Piper)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
+# Set the output directories globally
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/libs)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/libs)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+
 # versioning
 set(Piper_VERSION_MAJOR 0)
 set(Piper_VERSION_MINOR 5)
@@ -30,7 +35,7 @@ if(WIN32)
 	    set(PYTHON_LIBRARY "${PIPER_PACKAGE_DIR}/Python27/libs/python27.lib")
 	    set(PYTHON_INCLUDE_DIR "${PIPER_PACKAGE_DIR}/Python27/include")
 	    set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.4/msvc2013_64_opengl/lib/cmake/Qt5")
-		set(SOFA_ROOT "${PIPER_PACKAGE_DIR}/sofa" CACHE PATH "Directory containing a Sofa install")
+	    set(SOFA_ROOT "${PIPER_PACKAGE_DIR}/sofa") # CACHE PATH "Directory containing a Sofa install")
 	endif()
 
 	# trick to have dynamic linking of boost on windows

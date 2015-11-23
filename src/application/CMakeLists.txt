@@ -108,8 +108,8 @@ foreach(SCENE ${SOFA_SCENES})
     add_dependencies(piper copy_${TARGET_NAME})
 endforeach(SCENE ${SOFA_SCENES})
 # sofa scene: install
-file(COPY ${PIPER_DTD_PATH} DESTINATION .)
-file(COPY ${FORMAT_RULES_PATH} DESTINATION .)
+file(COPY ${PIPER_DTD_PATH} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+file(COPY ${FORMAT_RULES_PATH} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 endif(NOT MSVC_IDE)
 
 install(FILES ${SOFA_SCENES} DESTINATION bin)
@@ -130,7 +130,7 @@ if(MSVC_IDE)
             POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
             ${FILES_TOCOPY_i}
-            "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIGURATION>/"
+            "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIGURATION>/"
             )
     endforeach(FILES_TOCOPY_i)
     ADD_CUSTOM_COMMAND(
@@ -146,7 +146,7 @@ if(MSVC_IDE)
     foreach(SCENE ${SOFA_SCENES_FULLPATH})
 		get_filename_component(TARGET_NAME ${SCENE} NAME)
 		add_custom_target(copy_${TARGET_NAME}
-			COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIGURATION>/"
+			COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIGURATION>/"
 			WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 			SOURCES ${SCENE}
 			COMMENT "Copy sofa scene: ${SCENE}"
@@ -157,8 +157,9 @@ endif(MSVC_IDE)
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
 if(WIN32)
+file(COPY "${XMLLINT_DIR}/xmllint.exe" DESTINATION "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/Release/") # TODO Loop over different configurations
 IF(MSVC_IDE)
-    SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${sofaTools_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};
+    SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${Boost_LIBRARY_DIRS};${SOFA_ROOT}/bin;${XMLLINT_DIR};${_qt5Core_install_prefix}/bin;
 QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
 QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
 QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
@@ -169,7 +170,7 @@ SOFA_ROOT=${SOFA_ROOT}")
     SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
     CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
 else(MSVC_IDE)
-SET(USERFILE_ENVIRONMENT "SET PATH=%PATH%;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/;${sofaTools_BINARY_DIR};${hbm_BINARY_DIR}/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR}; 
+SET(USERFILE_ENVIRONMENT "SET PATH=%PATH%;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR}; 
 SET QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
 SET QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
 SET QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
