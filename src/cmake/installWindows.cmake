@@ -1,0 +1,4 @@
+# sofa
+install(DIRECTORY "${SOFA_ROOT}/bin" DESTINATION .)
+install(DIRECTORY "${SOFA_ROOT}/lib" DESTINATION .)
+install(DIRECTORY "${SOFA_ROOT}/etc" DESTINATION .)

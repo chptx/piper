@@ -36,6 +36,10 @@ foreach(qt_qml_module_i ${PIPER_QT_QML_MODULES})
     install(DIRECTORY ${PIPER_QT_INSTALL_PREFIX}/qml/${qt_qml_module_i} DESTINATION bin)
 endforeach()
 
+# sofa
+install(DIRECTORY "${SOFA_ROOT}/lib" DESTINATION .)
+install(DIRECTORY "${SOFA_ROOT}/etc" DESTINATION .)
+
 # install system dependencies along with the piper application
 if(${PIPER_INSTALL_SYSTEM_DEPENDENCIES})
     # python

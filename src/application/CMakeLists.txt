@@ -181,6 +181,7 @@ endif()
 # dependencies installation
 
 if(WIN32)
+    include(${CMAKE_SOURCE_DIR}/cmake/installWindows.cmake)
     OPTION(PIPER_BUNDLEINSTALL "Use bundle install to resolve dll dependencies when installing PiperAPP" ON)
 
 #copying required external dlls as side-by-side for the application in the install package
