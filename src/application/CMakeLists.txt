@@ -66,6 +66,9 @@ set(QRC_FILES
 find_package(SofaSimulation REQUIRED)
 find_package(SofaPython REQUIRED)
 
+set(SOFA_BUILD_SUFFIX CACHE string "suffix of sofa libraries (empty in release, _d in debug,...)")
+add_definitions(-DSOFA_BUILD_SUFFIX="${SOFA_BUILD_SUFFIX}")
+
 get_filename_component(SOFA_INSTALL_PREFIX "${SofaSimulation_DIR}/../../.." ABSOLUTE)
 message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
 

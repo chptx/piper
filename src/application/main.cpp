@@ -31,7 +31,6 @@
 #include <module/scalingParameter/ScalingParameter.h>
 #include <module/sofaDisplay/SofaDisplay.h>
 #include "EnvManager.h"
-#include "pathHelper.h"
 
 #include <anatomyDB/query.h>
 
@@ -93,16 +92,9 @@ int main(int argc, char *argv[])
         // interactive mode
 
         // plugin initialization
-#ifdef WIN32
-        QString pluginPath("SofaQtQuickGUI");
-        //pluginPath.append(SOFA_VERSION_NUM);
-        //pluginPath.append(SOFA_BUILD_SUFFIX);
-#else
         QString pluginPath("SofaQtQuickGUI");
         pluginPath.append(SOFA_BUILD_SUFFIX);
-#endif
         QPluginLoader pluginLoader(pluginPath);
-
         // first call to instance() initializes the plugin
         if(0 == pluginLoader.instance())
             qCritical() << "plugin " << pluginPath << " has not been found: " << pluginLoader.errorString();
