@@ -100,12 +100,10 @@ int main(int argc, char *argv[])
             qCritical() << "plugin " << pluginPath << " has not been found: " << pluginLoader.errorString();
 
 #ifdef WIN32
-        const std::string pluginDir = "/bin";
+        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/bin");
 #else
-        const std::string pluginDir = "/lib";
+        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/lib");
 #endif
-
-        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+pluginDir);
 
         sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
 
@@ -113,7 +111,6 @@ int main(int argc, char *argv[])
 
         QQmlApplicationEngine engine;
         engine.addImportPath("qrc:/");
-//        engine.addImportPath(QCoreApplication::applicationDirPath() + "/../lib/sofa/qml");
 
         // register modules
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
