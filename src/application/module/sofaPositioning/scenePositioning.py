@@ -75,8 +75,8 @@ def createScene(rootNode):
     rootNode.createObject('PythonScriptController', name="targetInteractor", filename=__file__, classname="TargetQmlInteractor")
     rootNode.createObject('RequiredPlugin', name='Anatomy')
 
-    rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1, neglecting_compliance_forces_in_geometric_stiffness=False)
-#    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1)
+#    rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1, neglecting_compliance_forces_in_geometric_stiffness=False)
+    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1)
 #    rootNode.createObject('LDLTSolver', name='numsolver', regularization=1e-16)
 #    rootNode.createObject('MinresSolver', name='numsolver', iterations=250, precision=1e-14)
     rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
