@@ -13,7 +13,8 @@ namespace piper {
             m_isOptimized(false),
             m_fem(nullptr),
             m_metricType(METRIC_TYPE::MESQUITE),
-            m_quality(nullptr)  {}
+            m_quality(nullptr),
+            m_isQualityComputed(false) {}
 
         meshOptimizerInterface::~meshOptimizerInterface() {
             if (m_quality != nullptr)
@@ -24,6 +25,7 @@ namespace piper {
             m_fem = nullptr;
             m_groupToOptimize.clear();
             m_isOptimized = false;
+            m_isQualityComputed = false;
             if (m_quality != nullptr)
                 delete m_quality;
             if (m_metricType == METRIC_TYPE::MESQUITE)
@@ -34,7 +36,8 @@ namespace piper {
 
         void meshOptimizerInterface::setMetric(METRIC_TYPE metric) {
             m_metricType = metric;
-            initialize(*m_fem);
+            if (m_fem!=nullptr)
+                initialize(*m_fem);
         }
 
         void meshOptimizerInterface::initialize(piper::hbm::FEModel& fem) {
@@ -47,31 +50,48 @@ namespace piper {
 
         void meshOptimizerInterface::computeMeshQuality() {
             m_quality->computeQuality();
+            m_isQualityComputed = true;
         }
 
-        void meshOptimizerInterface::identifyLowQualityGroup(double const& threshold, std::vector<hbm::Id>& Vid, std::vector<int>& numbelem) {
+        void meshOptimizerInterface::identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem) {
             hbm::VId vididentified;
-            if (m_metricType == METRIC_TYPE::VTK) {
-                //first find elements 3D with value o scaled jacobian < threshold
-                vididentified = m_quality->findmetricsbelow_3D(meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN, threshold);
-            }
-            else {
-                vididentified = m_quality->findmetricsabove_3D(meshoptimizer::QualityMetrics::MESQUITE_Inverted, threshold);
-            }
-            std::sort(vididentified.begin(), vididentified.end());
-            // list of part groups 3D with poor quality elements
-            hbm::ContGroupElements3D const& g3d = m_fem->getGroupElements3D();
-            hbm::SId intersect;
-            for (hbm::ContGroupElements3D::const_iterator itg = g3d.begin(); itg != g3d.end(); ++itg){
-                if (g3d.curDef(itg)->isPart()) {
-                    hbm::SId curid = g3d.curDef(itg)->get();
-                    std::set_intersection(curid.begin(), curid.end(), vididentified.begin(), vididentified.end(), std::inserter(intersect, intersect.begin()));
-                    if (intersect.size() > 0) {
-                        numbelem.push_back(intersect.size());
-                        Vid.push_back(g3d.curId(itg));
-                        intersect.clear();
+            std::map<hbm::Id,std::vector<int>> vgroupeId;
+            std::map<meshoptimizer::QualityMetrics, double>::const_iterator it;
+            int count = 0;
+            for (it = threshold.begin(); it != threshold.end(); ++it) {
+                hbm::VId vididentified;
+                if (it->first != QualityMetrics::MESQUITE_Inverted)
+                    vididentified = m_quality->findmetricsbelow_3D(it->first, it->second);
+                else
+                    vididentified = m_quality->findmetricsequal_3D(it->first, it->second);
+                //
+                std::sort(vididentified.begin(), vididentified.end());
+                // list of part groups 3D with poor quality elements
+                hbm::ContGroupElements3D const& g3d = m_fem->getGroupElements3D();
+                hbm::SId intersect;
+                for (hbm::ContGroupElements3D::const_iterator itg = g3d.begin(); itg != g3d.end(); ++itg){
+                    if (g3d.curDef(itg)->isPart()) {
+                        hbm::SId curid = g3d.curDef(itg)->get();
+                        std::set_intersection(curid.begin(), curid.end(), vididentified.begin(), vididentified.end(), std::inserter(intersect, intersect.begin()));
+                        if (intersect.size() > 0) {
+                            hbm::Id curid = g3d.curId(itg);
+                            // check if already groupid exist
+                            if (vgroupeId.find(curid) == vgroupeId.end()) {
+                                std::vector<int> newv(threshold.size(), 0);
+                                vgroupeId[curid] = newv;
+                            }
+                            vgroupeId[curid][count] = intersect.size();
+                            //numbelem.push_back(intersect.size());
+                            //Vid.push_back(g3d.curId(itg));
+                            intersect.clear();
+                        }
                     }
                 }
+                count++;
+            }
+            for (std::map<hbm::Id, std::vector<int>>::const_iterator it = vgroupeId.begin(); it != vgroupeId.end(); ++it) {
+                Vid.push_back(it->first);
+                numbelem.push_back(it->second);
             }
             m_groupToOptimize = Vid;
         }
@@ -119,6 +139,13 @@ namespace piper {
             }
         }
 
+        double meshOptimizerInterface::getMaxValueMetric3D(meshoptimizer::QualityMetrics const& metric) const{
+            return m_quality->getMaxValueMetric3D(metric);
+        }
+
+        double meshOptimizerInterface::getMinValueMetric3D(meshoptimizer::QualityMetrics const& metric) const{
+            return m_quality->getMinValueMetric3D(metric);
+        }
 
 
     }//meshoptimizer

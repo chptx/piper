@@ -4,89 +4,319 @@ import QtQuick.Layouts 1.0
 import QtQuick.Dialogs 1.0
 import piper.meshOptimizing 1.0
 
+
+
 Item {
-
-
     MeshOptimizing {
         id: myMeshoptimizing
     }
 
     Component.onCompleted: {
         visible = true;
-		myMeshoptimizing.reset();
     }
 
     property int margin: 10
-	
-
-	SplitView {
-		enabled:!myMeshoptimizing.isBusy
-	    Layout.fillHeight: true
-	    Layout.fillWidth: true
-		Layout.minimumHeight: 100
-		anchors.fill: parent
-	    orientation: Qt.Vertical
-		TableView {
-			enabled:!myMeshoptimizing.isBusy
-			id: listparamnames
-			Layout.minimumHeight: 100
-			Layout.fillWidth: true
-			height: 150
-			selectionMode:SelectionMode.SingleSelection
-			model: myMeshoptimizing.getModel()
-			//itemDelegate: editableDelegate
-			TableViewColumn {
-				id: partid
-			    role: "Part Id"
-			    title: "Part Id"
-				movable: false
-				resizable: true
-			} // TableViewColumn
-			TableViewColumn {
-				id: partname
-				role: "Part Name"
-				title: "Part Name"
-				movable: false
-				resizable: true
-			} // TableViewColumn
-			TableViewColumn {
-				id: numbefore
-				role: "Number of elements before Optimization"
-				title: "Number of elements before Optimization"
-				movable: false
-				resizable: true
-			} // TableViewColumn
-			TableViewColumn {
-				id: numafter
-				role: "Number of elements after Optimization"
-				title: "Number of elements after Optimization"
-				movable: false
-				resizable: true
-				visible: true
-			} // TableViewColumn
-		} // TableView
-	
 
 
-		TextArea {
-			enabled:!myMeshoptimizing.isBusy
-		    id: optimMessage
-		    textFormat: TextEdit.RichText
-		    readOnly: true
-		    text:myMeshoptimizing.optimMessage
-			height: 250
-			Layout.minimumHeight: 100
-			Layout.fillWidth: true
-		    Button {
-			   id: applyMeshOptim
-		       anchors.top: parent.top
-		       anchors.topMargin: 30
-		       anchors.right: parent.right
-		       anchors.rightMargin: 30
-		       action: applyMeshOptimAction
-		    } // Button
-		} // TextArea
-	} // SplitViewVertical
+    SplitView {
+        enabled:!context.isBusy
+        anchors.fill: parent
+        orientation: Qt.Horizontal
+        Rectangle {
+            Layout.minimumWidth: 400
+            Layout.fillHeight: true
+            Layout.fillWidth: true
+            id:rect
+            //width: parent.width
+            //height: parent.height
+            TableView {
+                enabled:!context.isBusy
+                id: tablevtk
+                Layout.minimumWidth: rect.width
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+                //height: rect.height
+                //width: rect.width
+                anchors.fill: rect
+                //anchors.top: rect.top
+                //anchors.left: rect.left
+                selectionMode:SelectionMode.NoSelection
+                model: myMeshoptimizing.getModel()
+                visible: true
+                //itemDelegate: editableDelegate
+                TableViewColumn {
+                    id: partid
+                    role: "Part Id"
+                    title: "Part Id"
+                    movable: false
+                    resizable: true
+                } // TableViewColumn
+                TableViewColumn {
+                    id: partname
+                    role: "Part Name"
+                    title: "Part Name"
+                    movable: false
+                    resizable: true
+                } // TableViewColumn
+                TableViewColumn {
+                    id: numbefore
+                    role: "Nb Elements before Optimization"
+                    title: "Nb Elements before"
+                    movable: false
+                    resizable: false
+                } // TableViewColumn
+                TableViewColumn {
+                    id: numafter
+                    role: "Nb Elements after Optimization"
+                    title: "Nb Elements after"
+                    movable: false
+                    resizable: false
+                    visible: true
+                } // TableViewColumn
+            } // TableView VTK
+            TableView {
+                enabled:!context.isBusy
+                id: tablemesquite
+                Layout.minimumWidth: rect.width
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+                //height: rect.height
+                //width: rect.width
+                anchors.fill: rect
+                //anchors.top: rect.top
+                //anchors.left: rect.left
+                selectionMode:SelectionMode.NoSelection
+                model: myMeshoptimizing.getModel()
+                visible: false
+                //itemDelegate: editableDelegate
+                TableViewColumn {
+                    id: partidmes
+                    role: "Part Id"
+                    title: "Part Id"
+                    movable: false
+                    resizable: true
+                } // TableViewColumn
+                TableViewColumn {
+                    id: partnamemes
+                    role: "Part Name"
+                    title: "Part Name"
+                    movable: false
+                    resizable: true
+                } // TableViewColumn
+                TableViewColumn {
+                    id: invbefore
+                    role: "Nb Elements Inverted before Optimization"
+                    title: "Nb ElementsInverted before"
+                    movable: false
+                    resizable: false
+                } // TableViewColumn
+                TableViewColumn {
+                    id: meanrationbefore
+                    role: "MeanRatio before Optimization"
+                    title: "MeanRatio before"
+                    movable: false
+                    resizable: false
+                } // TableViewColumn
+                TableViewColumn {
+                    id: invafter
+                    role: "Nb Elements Inverted after Optimization"
+                    title: "Nb Elements Inverted after"
+                    movable: false
+                    resizable: false
+                    visible: true
+                } // TableViewColumn
+                TableViewColumn {
+                    id: meanrationafter
+                    role: "MeanRatio after Optimization"
+                    title: "MeanRatio after"
+                    movable: false
+                    resizable: false
+                    visible: true
+                } // TableViewColumn
+            } // TableView Mesquite
+
+        }//Rectangle
+
+
+        Rectangle {
+            enabled:!context.isBusy
+            id: optimGUI
+            width: 300
+            color: "#aaa2a2"
+            //border.color: "black"
+            //Layout.maximumWidth: 300
+            Layout.minimumWidth: 300
+            Layout.fillHeight: true
+            //Layout.fillWidth: true
+            anchors.top: parent.top
+            anchors.right: parent.right
+            //Layout.fillWidth: true
+            function reset() {
+                rectVTK.visible=false
+                rectMES.visible=false
+            }
+            Component.onCompleted: {
+                context.modelChanged.connect(optimGUI.reset);
+            }
+
+
+            Button {
+                id: applyMeshOptim
+                anchors.top: parent.top
+                anchors.topMargin: 30
+                anchors.right: parent.right
+                anchors.rightMargin: 30
+                action: applyMeshOptimAction
+                visible: false
+            } // Button
+            ComboBox {
+                id: selectMetric
+                model: [ "VTK", "Mesquite" ]
+                //currentIndex: 0
+                anchors.top: optimGUI.top
+                anchors.topMargin: 10
+                anchors.right: optimGUI.right
+                anchors.rightMargin: 10
+                anchors.left: optimGUI.left
+                anchors.leftMargin: 10
+
+                onCurrentIndexChanged: {
+                    if (currentIndex===0) {
+                        //console.info("active vtk " + currentText)
+                        myMeshoptimizing.setMetric( model[currentIndex])
+                        tablevtk.model=myMeshoptimizing.getModel()
+                        if (myMeshoptimizing.isQualityComputed())
+                            rectVTK.visible=true
+                        else
+                            rectVTK.visible=false
+                        rectMES.visible=false
+                        tablemesquite.visible=false
+                        tablevtk.visible=true
+                        tablevtk.width=tablemesquite.width
+                        //tablevtk.model=myMeshoptimizing.getModel()
+                    }
+                    else if (currentIndex===1) {
+                        //console.info("active mesquite")
+                        myMeshoptimizing.setMetric( model[currentIndex])
+                        tablemesquite.model=myMeshoptimizing.getModel()
+                        rectVTK.visible=false
+                        if (myMeshoptimizing.isQualityComputed())
+                            rectMES.visible=true
+                        else
+                            rectMES.visible=false
+                        tablemesquite.visible=true
+                        tablevtk.visible=false
+                        tablemesquite.width=tablevtk.width
+                    }
+                }
+            } // Button
+            Button {
+                id: computeQuality
+                anchors.top: selectMetric.bottom
+                anchors.topMargin: 10
+                anchors.right: optimGUI.right
+                anchors.rightMargin: 10
+                anchors.left: optimGUI.left
+                anchors.leftMargin: 10
+                action: computeQualityAction
+            } // Button
+            Rectangle {
+                id: rectVTK
+                visible: false
+                border.color: "black"
+                anchors.top: computeQuality.bottom
+                anchors.topMargin: 10
+                anchors.bottom: optimGUI.bottom
+                anchors.bottomMargin: 10
+                anchors.right: optimGUI.right
+                anchors.rightMargin: 5
+                anchors.left: optimGUI.left
+                anchors.leftMargin: 5
+                Text {
+                    id: thresholdjaco
+                    text:"Scaled Jacobian Threshold: " + vtkjacobian.value.toPrecision(5)
+                    font.pointSize: 9
+                    width: parent.width
+                    anchors.top: rectVTK.top
+                    anchors.topMargin: 10
+                    anchors.right: rectVTK.right
+                    anchors.rightMargin: 10
+                    anchors.left: rectVTK.left
+                    anchors.leftMargin: 10
+                    horizontalAlignment: Text.AlignHCenter
+                }
+                Slider {
+                    id: vtkjacobian
+                    stepSize: 0
+                    //tickmarksEnabled: true
+                    anchors.top: rectVTK.top
+                    anchors.topMargin: 50
+                    anchors.right: rectVTK.right
+                    anchors.rightMargin: 10
+                    anchors.left: rectVTK.left
+                    anchors.leftMargin: 10
+                    maximumValue: 1.0
+                    minimumValue: 0.0
+                    //value: 0.15
+                    updateValueWhileDragging: true
+                    onPressedChanged: {
+                        if (pressed==false) {
+                            myMeshoptimizing.setThreshold(qsTr("scaledjacobian"),value)
+                            myMeshoptimizing.computeQuality()
+                        }
+                    }
+                }
+            }//rectVTK
+            Rectangle {
+                id: rectMES
+                visible: false
+                border.color: "black"
+                anchors.top: computeQuality.bottom
+                anchors.topMargin: 10
+                anchors.bottom: optimGUI.bottom
+                anchors.bottomMargin: 10
+                anchors.right: optimGUI.right
+                anchors.rightMargin: 5
+                anchors.left: optimGUI.left
+                anchors.leftMargin: 5
+                Text {
+                    id: thresholdmeanratio
+                    text:"Mean Ratio Threshold: " + mesmeanratio.value.toPrecision(5)
+                    font.pointSize: 9
+                    width: parent.width
+                    anchors.top: rectMES.top
+                    anchors.topMargin: 10
+                    anchors.right: rectMES.right
+                    anchors.rightMargin: 10
+                    anchors.left: rectMES.left
+                    anchors.leftMargin: 10
+                    horizontalAlignment: Text.AlignHCenter
+                }
+                Slider {
+                    id: mesmeanratio
+                    stepSize: 0
+                    //tickmarksEnabled: true
+                    anchors.top: rectMES.top
+                    anchors.topMargin: 50
+                    anchors.right: rectMES.right
+                    anchors.rightMargin: 10
+                    anchors.left: rectMES.left
+                    anchors.leftMargin: 10
+                    maximumValue: 1.0
+                    minimumValue: 0.0
+                    //value: 0.15
+                    updateValueWhileDragging: true
+                    onPressedChanged: {
+                        if (pressed==false) {
+                            myMeshoptimizing.setThreshold(qsTr("meanratio"),value)
+                            myMeshoptimizing.computeQuality()
+                        }
+                    }
+                }
+            }//rectMES
+        } // Rectangle
+
+    } // SplitViewVertical
 
     Action {
         id: applyMeshOptimAction
@@ -95,11 +325,27 @@ Item {
         onTriggered: myMeshoptimizing.doingMeshOptim()
     }
 
-	//BusyIndicator {
-    //    id: busyIndicatorOptim
-    //    anchors.centerIn: parent
-    //    width: 100
-    //    height: width
-    //    running: myMeshoptimizing.isBusy
-    //}
+    Action {
+        id: computeQualityAction
+        text: qsTr("Compute Quality")
+        shortcut: StandardKey.Refresh
+        onTriggered: {
+            if (myMeshoptimizing.computeQuality()===true) {
+                if (selectMetric.currentIndex===0) {
+                    rectVTK.visible=true
+                    rectMES.visible=false
+                    vtkjacobian.maximumValue=myMeshoptimizing.getMaxMetricValue(qsTr("scaledjacobian"))
+                    vtkjacobian.minimumValue=myMeshoptimizing.getMinMetricValue(qsTr("scaledjacobian"))
+                    vtkjacobian.value=myMeshoptimizing.getThreshold(qsTr("scaledjacobian"))
+                }
+                else if (selectMetric.currentIndex===1) {
+                    rectVTK.visible=false
+                    rectMES.visible=true
+                    mesmeanratio.maximumValue=myMeshoptimizing.getMaxMetricValue(qsTr("meanratio"))
+                    mesmeanratio.minimumValue=myMeshoptimizing.getMinMetricValue(qsTr("meanratio"))
+                    mesmeanratio.value=myMeshoptimizing.getThreshold(qsTr("meanratio"))
+                }
+            }
+        }
+    }
 }

@@ -30,15 +30,19 @@ namespace piper {
             void setMetric(METRIC_TYPE metric);
             void initialize(piper::hbm::FEModel& hbm);
             void computeMeshQuality();
-            void identifyLowQualityGroup(double const& threshold, std::vector<hbm::Id>& Vid, std::vector<int>& numbelem);
+            void identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem);
             void optimizeMeshQuality();
+            double getMaxValueMetric3D(meshoptimizer::QualityMetrics const& metric) const;
+            double getMinValueMetric3D(meshoptimizer::QualityMetrics const& metric) const;
 
-            bool isOptimized() {return m_isOptimized; };
+            bool isOptimized() const {return m_isOptimized; };
+            bool isQualityComputed() const { return m_isQualityComputed; };
 
         private:
             piper::hbm::FEModel* m_fem;
             meshQualityAbstract* m_quality;
             bool m_isOptimized;
+            bool m_isQualityComputed;
             hbm::VId m_groupToOptimize;
             METRIC_TYPE m_metricType;
 

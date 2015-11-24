@@ -184,6 +184,7 @@ namespace piper {
             if ((metric != QualityMetrics::VTK_SCALED_JACOBIAN) &&
                 (metric != QualityMetrics::VTK_SIZE_SHAPE))
                 return false;
+
             for (size_t n = 0; n < id.size(); n++) {
                 Eigen::VectorXd vv = (m_meshquality3D.col(1).array() - id[n]).matrix().cwiseAbs();
                 Eigen::MatrixXd::Index row;
@@ -197,10 +198,36 @@ namespace piper {
             return true;
         }
         
+        bool meshQualityVTK::getQualityMetrics_2D(QualityMetrics const metric, std::vector<double>& metricvalue) const {
+            if ((metric != QualityMetrics::VTK_SCALED_JACOBIAN) &&
+                (metric != QualityMetrics::VTK_SIZE_SHAPE))
+                return false;
+            metricvalue.clear();
+            metricvalue.resize(m_meshquality2D.rows());
+            VectorXd::Map(&metricvalue[0], m_meshquality2D.rows()) = m_meshquality3D.col(m_metrics.at(metric));
+            //for (size_t n = 0; n < m_meshquality2D.rows(); n++) {
+            //    metricvalue.push_back(m_meshquality2D(n, m_metrics.at(metric)));
+            //}
+            return true;
+        }
+
+        bool meshQualityVTK::getQualityMetrics_3D(QualityMetrics const metric, std::vector<double>& metricvalue) const {
+            if ((metric != QualityMetrics::VTK_SCALED_JACOBIAN) &&
+                (metric != QualityMetrics::VTK_SIZE_SHAPE))
+                return false;
+            metricvalue.clear();
+            metricvalue.resize(m_meshquality3D.rows());
+            VectorXd::Map(&metricvalue[0], m_meshquality3D.rows()) = m_meshquality3D.col(m_metrics.at(metric));
+            //for (size_t n = 0; n < m_meshquality3D.rows(); n++) {
+            //    metricvalue.push_back(m_meshquality3D(n, m_metrics.at(metric)));
+            //}
+            return true;
+        }
+        
         hbm::VId meshQualityVTK::findmetricsbelow_3D(QualityMetrics metric, double const& threshold) const {
             hbm::VId vid;
             for (int i = 0; i < m_meshquality3D.rows(); ++i) {
-                if (m_meshquality3D(i, m_metrics.at(metric)) < threshold) {
+                if (m_meshquality3D(i, m_metrics.at(metric)) <= threshold) {
                     vid.push_back(m_meshquality3D(i, 1));
                 }
             }
@@ -210,11 +237,29 @@ namespace piper {
         hbm::VId meshQualityVTK::findmetricsabove_3D(QualityMetrics metric, double const& threshold) const {
             hbm::VId vid;
             for (int i = 0; i < m_meshquality3D.rows(); ++i) {
-                if (m_meshquality3D(i, m_metrics.at(metric)) > threshold) {
+                if (m_meshquality3D(i, m_metrics.at(metric)) >= threshold) {
                     vid.push_back(m_meshquality3D(i, 1));
                 }
             }
             return vid;
+        }
+
+        hbm::VId meshQualityVTK::findmetricsequal_3D(QualityMetrics metric, double const& threshold) const {
+            hbm::VId vid;
+            for (int i = 0; i < m_meshquality3D.rows(); ++i) {
+                if (m_meshquality3D(i, m_metrics.at(metric)) == threshold) {
+                    vid.push_back(m_meshquality3D(i, 1));
+                }
+            }
+            return vid;
+        }
+
+        double meshQualityVTK::getMaxValueMetric3D(meshoptimizer::QualityMetrics const& metric) const {
+            return m_meshquality3D.col(m_metrics.at(metric)).maxCoeff();
+        }
+
+        double meshQualityVTK::getMinValueMetric3D(meshoptimizer::QualityMetrics const& metric) const {
+            return m_meshquality3D.col(m_metrics.at(metric)).minCoeff();
         }
     }//meshoptimizer
 }//piper

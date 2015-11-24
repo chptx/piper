@@ -25,19 +25,32 @@ namespace piper {
         using namespace hbm;
         using namespace piper::meshoptimizer;
 
+        TableQualityModel::TableQualityModel(QObject *parent): QAbstractListModel(parent), m_iscomputed(false) {}
+
+        void TableQualityModel::setIsComputed(bool truefalse) {
+            m_iscomputed = truefalse;
+        }
+
+        bool TableQualityModel::isComputed() const {
+            return m_iscomputed;
+        }
 
 
-        int TableQualityModel::columnCount(const QModelIndex &parent) const {
+        TableQualityModelVTK::TableQualityModelVTK(QObject *parent) : TableQualityModel(parent) {
+            m_threshold[meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN] = 0.15;
+        }
+
+        int TableQualityModelVTK::columnCount(const QModelIndex &parent) const {
             Q_UNUSED(parent);
             return 4;
         }
 
-        int TableQualityModel::rowCount(const QModelIndex &parent) const {
+        int TableQualityModelVTK::rowCount(const QModelIndex &parent) const {
             Q_UNUSED(parent);
             return items.count();
         }
 
-        QVariant TableQualityModel::data(const QModelIndex &index, int role) const {
+        QVariant TableQualityModelVTK::data(const QModelIndex &index, int role) const {
             switch (role) {
             case PartId: return items[index.row()]->m_partid;
             case PartName: return items[index.row()]->m_partname;
@@ -46,17 +59,17 @@ namespace piper {
             }
         }
 
-        QHash<int, QByteArray> TableQualityModel::roleNames() const {
+        QHash<int, QByteArray> TableQualityModelVTK::roleNames() const {
             QHash<int, QByteArray> roles;
             roles[PartId] = "Part Id";
             roles[PartName] = "Part Name";
-            roles[NumBefore] = "Number of elements before Optimization";
-            roles[NumAfter] = "Number of elements after Optimization";
+            roles[NumBefore] = "Nb Elements before Optimization";
+            roles[NumAfter] = "Nb Elements after Optimization";
 
             return roles;
         }
 
-        bool TableQualityModel::setData(const QModelIndex &index, const QVariant &value, int role) {
+        bool TableQualityModelVTK::setData(const QModelIndex &index, const QVariant &value, int role) {
             switch (role) {
             case PartId: items[index.row()]->m_partid = value.toInt(); break;
             case PartName: items[index.row()]->m_partname = value.toString(); break;
@@ -71,53 +84,176 @@ namespace piper {
             return true;
         }
 
-        //void TableQualityModel::construct( const std::set<std::string>& listnames) {
-        //	items.clear();
-        //	for (auto it=listnames.begin(); it!=listnames.end(); ++it) {
-        //		items.append( new TableQualityItem(QString::fromStdString(*it), 1.0));
-        //	}
-        //	this->beginResetModel();
-        //	this->endResetModel();
-        //}
-
-        void TableQualityModel::construct(hbm::VId& vid, std::vector<std::string>& vname, std::vector<int>& vnum) {
-            items.clear();
-            for (size_t n = 0; n < vid.size(); n++) {
-                items.append(new TableQualityItem(vid[n], QString::fromStdString(vname[n]), vnum[n]));
-
-            }
-            this->beginResetModel();
-            this->endResetModel();
-        }
-
-        Qt::ItemFlags TableQualityModel::flags(const QModelIndex &index) const {
+        Qt::ItemFlags TableQualityModelVTK::flags(const QModelIndex &index) const {
             Qt::ItemFlags flags = QAbstractItemModel::flags(index);
             if (index.column() > 0)
                 flags |= Qt::ItemIsEditable;
             return flags;
         }
 
-        void TableQualityModel::clear() {
+        void TableQualityModelVTK::clear() {
+            qDeleteAll(items);
             items.clear();
-            this->beginResetModel();
-            this->endResetModel();
         }
 
+        void TableQualityModelVTK::construct(hbm::VId& vid, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum) {
+            clear();
+            for (size_t n = 0; n < vid.size(); n++) {
+                items.append(new TableQualityItemVTK(vid[n], QString::fromStdString(vname[n]), vnum[n]));
+            }
 
-        MeshOptimizing::MeshOptimizing() : m_tablemodel(new TableQualityModel()), m_threshold(0.15), m_busy(false),
+        }
+
+        void TableQualityModelVTK::setThreshold(QString& metric, const QVariant &value) {
+            std::string metriclower(metric.toStdString());
+            std::transform(metriclower.begin(), metriclower.end(), metriclower.begin(), ::tolower);
+            if (!metriclower.compare("scaledjacobian")){
+                m_threshold[meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN] = value.toDouble();
+            }
+        }
+        
+        double TableQualityModelVTK::getThreshold(QString& metric) const {
+            std::string metriclower(metric.toStdString());
+            std::transform(metriclower.begin(), metriclower.end(), metriclower.begin(), ::tolower);
+            if (!metriclower.compare("scaledjacobian")){
+                return m_threshold.at(meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN);
+            }
+        }
+
+        void TableQualityModelVTK::resetThreshold() {
+            m_threshold.clear();
+            m_threshold[meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN] = 0.15;
+        }
+
+        TableQualityModelMES::TableQualityModelMES(QObject *parent) : TableQualityModel(parent) {
+            m_threshold[meshoptimizer::QualityMetrics::MESQUITE_Inverted] = 1;
+            m_threshold[meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio] = 0.15;
+        }
+
+        int TableQualityModelMES::columnCount(const QModelIndex &parent) const {
+            Q_UNUSED(parent);
+            return 6;
+        }
+
+        int TableQualityModelMES::rowCount(const QModelIndex &parent) const {
+            Q_UNUSED(parent);
+            return items.count();
+        }
+
+        QVariant TableQualityModelMES::data(const QModelIndex &index, int role) const {
+            switch (role) {
+            case PartId: return items[index.row()]->m_partid;
+            case PartName: return items[index.row()]->m_partname;
+            case InvBefore: return items[index.row()]->m_invbefore;
+            case MeanrationBefore: return items[index.row()]->m_meanratiobefore;
+            case InvAfter: return items[index.row()]->m_invafter;
+            case Meanrationafter: return items[index.row()]->m_meanratioafter;
+            }
+        }
+
+        QHash<int, QByteArray> TableQualityModelMES::roleNames() const {
+            QHash<int, QByteArray> roles;
+            roles[PartId] = "Part Id";
+            roles[PartName] = "Part Name";
+            roles[InvBefore] = "Nb Elements Inverted before Optimization";
+            roles[MeanrationBefore] = "MeanRatio before Optimization";
+            roles[InvAfter] = "Nb Elements Inverted after Optimization";
+            roles[Meanrationafter] = "MeanRatio after Optimization";
+
+            return roles;
+        }
+
+        bool TableQualityModelMES::setData(const QModelIndex &index, const QVariant &value, int role) {
+            switch (role) {
+            case PartId: items[index.row()]->m_partid = value.toInt(); break;
+            case PartName: items[index.row()]->m_partname = value.toString(); break;
+            case InvBefore: items[index.row()]->m_invbefore = value.toInt(); break;
+            case MeanrationBefore: items[index.row()]->m_meanratiobefore = value.toDouble(); break;
+            case InvAfter: items[index.row()]->m_invafter = value.toInt(); break;
+            case Meanrationafter: items[index.row()]->m_meanratioafter = value.toDouble(); break;
+            }
+            emit dataChanged(index, index);
+            return true;
+        }
+
+        void TableQualityModelMES::construct(hbm::VId& vid, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum) {
+            clear();
+            for (size_t n = 0; n < vid.size(); n++) {
+                items.append(new TableQualityItemMES(vid[n], QString::fromStdString(vname[n]), vnum[n]));
+            }
+        }
+
+        Qt::ItemFlags TableQualityModelMES::flags(const QModelIndex &index) const {
+            Qt::ItemFlags flags = QAbstractItemModel::flags(index);
+            if (index.column() > 0)
+                flags |= Qt::ItemIsEditable;
+            return flags;
+        }
+
+        void TableQualityModelMES::clear() {
+                qDeleteAll(items);
+                items.clear();
+        }
+
+        void TableQualityModelMES::setThreshold(QString& metric, const QVariant &value) {
+            std::string metriclower(metric.toStdString());
+            std::transform(metriclower.begin(), metriclower.end(), metriclower.begin(), ::tolower);
+            if (!metriclower.compare("meanratio")){
+                m_threshold[meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio] = value.toDouble();
+            }
+        }
+
+        double TableQualityModelMES::getThreshold(QString& metric) const {
+            std::string metriclower(metric.toStdString());
+            std::transform(metriclower.begin(), metriclower.end(), metriclower.begin(), ::tolower);
+            if (!metriclower.compare("meanratio")){
+                return m_threshold.at(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
+            }
+        }
+
+        void TableQualityModelMES::resetThreshold() {
+            m_threshold.clear();
+            m_threshold[meshoptimizer::QualityMetrics::MESQUITE_Inverted] = 1;
+            m_threshold[meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio] = 0.15;
+        }
+        
+        
+        MeshOptimizing::MeshOptimizing() : m_tablemodel(new TableQualityModelVTK()), m_metric(METRIC_TYPE::VTK),
+            m_busy(false),
             m_outMessage(), m_outStream(&m_outMessage, QIODevice::Append)
         {
             connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
-            connect(this, &MeshOptimizing::modelChanged, this->m_tablemodel, &TableQualityModel::resetData);
-
+            //connect(this, &MeshOptimizing::isBusyChanged, &Context::instance(), &Context::isBusy);
             //connect(&Context::instance(), &Context::isBusyChanged, this, &MeshOptimizing::isBusyChanged);
-            connect(&m_optimWatcher, SIGNAL(started()),
-                SLOT(onOptimStarted()));
-            connect(&m_optimWatcher, SIGNAL(finished()),
-                SLOT(onOptimFinished()));
 
+            //connect(&m_optimWatcher, SIGNAL(started()),
+            //    SLOT(onOptimStarted()));
+            //connect(&m_optimWatcher, SIGNAL(finished()),
+            //    SLOT(onOptimFinished()));
+            Context::log() << START << "Initialize Mesh Optimizer module (" << lendl;
+            m_tablemanager.set(m_metric, m_tablemodel);
+            Context::log() << DONE << lendl;
+            //setOptimizer();
+            //doComputeQuality(&Context::instance().model());
         }
 
+        MeshOptimizing::~MeshOptimizing() { }
+
+        void MeshOptimizing::setMetric(QString metric){
+            std::string metriclower(metric.toStdString());
+            std::transform(metriclower.begin(), metriclower.end(), metriclower.begin(), ::tolower);
+            METRIC_TYPE newmetric;
+            if (!metriclower.compare("vtk")){
+                newmetric = METRIC_TYPE::VTK;
+            }
+            else if (!metriclower.compare("mesquite")){
+                newmetric = METRIC_TYPE::MESQUITE;
+            }
+            if (m_metric != newmetric) {
+                m_metric = newmetric;
+            }
+            setOptimizer();
+        }
 
         bool MeshOptimizing::isBusy() const {
             return m_busy;
@@ -140,71 +276,32 @@ namespace piper {
         void MeshOptimizing::onOptimStarted() {
             setBusy(true);
         }
+
         void MeshOptimizing::onOptimFinished() {
             setBusy(false);
-            LogStream() << DONE << lendl;
+            Context::log() << DONE << lendl;
+            m_tablemodel->layoutAboutToBeChanged();
             emit modelChanged();
             emit optimMessageChanged();
         }
 
-        void MeshOptimizing::reset() {
-            clearLog();
-            LogStream() << START << QStringLiteral("Init mesh optimization...") << lendl;
-            emit optimMessageChanged();
-            LogStream() << INFO << QString::fromStdString("Compute quality and detect part with scaled Jacobian inferior to ") <<
-                QString::number(0.05) << lendl;
-            emit optimMessageChanged();
-            m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::init, &Context::instance().model()));
-        }
-
-        void MeshOptimizing::init(hbm::HumanBodyModel* hbm)
-        {
-            //Context::instance().setBusyProject(true);
-            //emit Context::instance().isBusyChanged();
-            m_tablemodel->clear();
-            m_vid.clear();
-            m_vnum.clear();
-            m_vpartid.clear();
-            m_vpartname.clear();
-
-
+        void MeshOptimizing::setOptimizer() {
             myoptimizer.reset();
-            //emit infooptimChanged();
-            myoptimizer.initialize(hbm->fem());
-            //std::cout << " Compute mesh quality " << std::endl;
-            //emit infooptimChanged();
-            myoptimizer.computeMeshQuality();
-            //std::cout << " Compute mesh quality done " << std::endl;
-            //emit infooptimChanged();
-            myoptimizer.identifyLowQualityGroup(m_threshold, m_vid, m_vnum);
-
-            //hbm::FEModel const& fem = Context::instance().model().fem();
-            hbm::Id curid;
-            std::string curname;
-            std::string curkeyword;
-            std::cout << m_vid.size() << std::endl;
-            if (m_vid.size() > 0) {
-                for (hbm::VId::const_iterator it = m_vid.begin(); it != m_vid.end(); ++it) {
-                    hbm->fem().getInfoId<hbm::GroupElements3D>(*it, curkeyword, curid, curname);
-                    m_vpartid.push_back(curid);
-                    m_vpartname.push_back(hbm->fem().get<hbm::GroupElements3D>(*it)->getName());
-                    m_vpartkeywords.push_back(curkeyword);
-                }
-            }
-
-            //Context::instance().setBusyProject(false);
-            //emit Context::instance().isBusyChanged();
-            m_tablemodel->construct(m_vpartid, m_vpartname, m_vnum);
+            myoptimizer.setMetric(m_metric);
+            m_tablemodel = m_tablemanager.getTableQuality(m_metric);
+            connect(this, &MeshOptimizing::modelChanged, m_tablemodel, &TableQualityModel::update);
         }
+
 
 
         TableQualityModel* MeshOptimizing::getModel()  {
             return m_tablemodel;
         }
 
+        
         void MeshOptimizing::doingMeshOptim(){
-            LogStream() << START << QStringLiteral("Apply mesh optimization...") << lendl;
-            m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doMeshOptim, &Context::instance().model()));
+            Context::log() << START << QStringLiteral("Apply mesh optimization...") << lendl;
+            //m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doMeshOptim, &Context::instance().model()));
 
         }
 
@@ -261,6 +358,135 @@ namespace piper {
             //return;
         }
 
+        bool MeshOptimizing::computeQuality() {
+            // clear the table and update view
+            m_tablemodel->clear();
+            modelChanged();
+            //
+            // clear internal variable to generate data model
+            m_vid.clear();
+            m_vnum.clear();
+            m_vpartid.clear();
+            m_vpartname.clear();
+
+            Context::log() << START << "Compute quality..." << lendl;
+            setBusy(true);
+            bool ret=doComputeQuality(&Context::instance().model());
+            setBusy(false);
+            Context::log() << DONE << lendl;
+            m_tablemodel->layoutAboutToBeChanged();
+            emit modelChanged();
+            return ret;
+            //m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality, &Context::instance().model()));
+        }
+
+        bool MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
+            if (hbm->fem().getNbElement3D()>0) {
+                if (!myoptimizer.isQualityComputed()) {
+                    myoptimizer.initialize(hbm->fem());
+                    myoptimizer.computeMeshQuality();
+                }
+                myoptimizer.identifyLowQualityGroup(m_tablemodel->getThreshold(), m_vid, m_vnum);
+                hbm::FEModel const& fem = hbm->fem();
+                hbm::Id curid;
+                std::string curname;
+                std::string curkeyword;
+                if (m_vid.size() > 0) {
+                    Context::log() << INFO << "Identify parts according to threshold value..." << lendl;
+                    for (hbm::VId::const_iterator it = m_vid.begin(); it != m_vid.end(); ++it) {
+                        fem.getInfoId<hbm::GroupElements3D>(*it, curkeyword, curid, curname);
+                        m_vpartid.push_back(curid);
+                        m_vpartname.push_back(fem.get<hbm::GroupElements3D>(*it)->getName());
+                        m_vpartkeywords.push_back(curkeyword);
+                    }
+                }
+                m_tablemodel->construct(m_vpartid, m_vpartname, m_vnum);
+                m_tablemodel->setIsComputed(true);
+                return true;
+            }
+            return false;
+        }
+
+        bool MeshOptimizing::isQualityComputed() const {
+            return m_tablemodel->isComputed();
+        }
+
+        void MeshOptimizing::reset() {
+            m_tablemanager.reset();
+            setOptimizer();
+            modelChanged();
+        }
+
+        double MeshOptimizing::getMaxMetricValue(QString const& metric) const{
+            std::string metriclower(metric.toStdString());
+            std::transform(metriclower.begin(), metriclower.end(), metriclower.begin(), ::tolower);
+            if (!metriclower.compare("scaledjacobian"))
+                return myoptimizer.getMaxValueMetric3D(meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN);
+            else if (!metriclower.compare("meanratio"))
+                return myoptimizer.getMaxValueMetric3D(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
+            else return -1;
+        }
+
+        double MeshOptimizing::getMinMetricValue(QString const& metric) const{
+            std::string metriclower(metric.toStdString());
+            std::transform(metriclower.begin(), metriclower.end(), metriclower.begin(), ::tolower);
+            if (!metriclower.compare("scaledjacobian"))
+                return myoptimizer.getMinValueMetric3D(meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN);
+            else if (!metriclower.compare("meanratio"))
+                return myoptimizer.getMinValueMetric3D(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
+            else return -1;
+        }
+
+        double MeshOptimizing::getThreshold(QString metric) const {
+            return m_tablemodel->getThreshold(metric);
+        }
+
+        void MeshOptimizing::setThreshold(QString metric, const QVariant &value) {
+            m_tablemodel->setThreshold(metric, value);
+        }
+
+        tableQualityManager::tableQualityManager() : m_mes(nullptr), m_vtk(nullptr) {};
+
+        tableQualityManager::~tableQualityManager() {
+            if (m_mes != nullptr)
+                delete m_mes;
+            if (m_vtk != nullptr)
+                delete m_vtk;
+        }
+
+        TableQualityModel* tableQualityManager::getTableQuality(METRIC_TYPE metric) {
+            if (metric == METRIC_TYPE::VTK) {
+                if (m_vtk == nullptr) 
+                    m_vtk = new TableQualityModelVTK();
+                return m_vtk;
+            }
+            else if (metric == METRIC_TYPE::MESQUITE) {
+                if (m_mes == nullptr)
+                    m_mes = new TableQualityModelMES();
+                return m_mes;
+            }
+            else return nullptr;
+        }
+
+        void tableQualityManager::set(meshoptimizer::METRIC_TYPE metric, TableQualityModel* table) {
+            if (metric == METRIC_TYPE::VTK) {
+                m_vtk = table;
+            }
+            else if (metric == METRIC_TYPE::MESQUITE) {
+                m_mes = table;
+            }
+        }
+
+        void tableQualityManager::reset() {
+            if (m_mes != nullptr) {
+                m_mes->clear();
+                m_mes->resetThreshold();
+            }
+            if (m_vtk != nullptr) {
+                m_vtk->clear();
+                m_vtk->resetThreshold();
+            }
+        }
 
     }
 }

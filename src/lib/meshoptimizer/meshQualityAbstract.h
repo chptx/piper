@@ -49,8 +49,13 @@ namespace piper {
             virtual bool getQualityMetrics_3D(QualityMetrics const metric, hbm::Id& id, double& metricvalue) const = 0;
             virtual bool getQualityMetrics_2D(QualityMetrics const metric, hbm::VId& id, std::vector<double>& metricvalue) const = 0;
             virtual bool getQualityMetrics_3D(QualityMetrics const metric, hbm::VId& id, std::vector<double>& metricvalue) const = 0;
+            virtual bool getQualityMetrics_2D(QualityMetrics const metric, std::vector<double>& metricvalue) const = 0;
+            virtual bool getQualityMetrics_3D(QualityMetrics const metric, std::vector<double>& metricvalue) const = 0;
             virtual hbm::VId findmetricsbelow_3D(QualityMetrics metric, double const& threshold) const = 0;
             virtual hbm::VId findmetricsabove_3D(QualityMetrics metric, double const& threshold) const = 0;
+            virtual hbm::VId findmetricsequal_3D(QualityMetrics metric, double const& threshold) const = 0;
+            virtual double getMaxValueMetric3D(meshoptimizer::QualityMetrics const& metric) const = 0;
+            virtual double getMinValueMetric3D(meshoptimizer::QualityMetrics const& metric) const = 0;
 
         protected:
             DIM m_dim;
