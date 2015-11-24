@@ -66,6 +66,9 @@ set(QRC_FILES
 find_package(SofaSimulation REQUIRED)
 find_package(SofaPython REQUIRED)
 
+set(SOFA_BUILD_SUFFIX CACHE string "suffix of sofa libraries (empty in release, _d in debug,...)")
+add_definitions(-DSOFA_BUILD_SUFFIX="${SOFA_BUILD_SUFFIX}")
+
 get_filename_component(SOFA_INSTALL_PREFIX "${SofaSimulation_DIR}/../../.." ABSOLUTE)
 message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
 
@@ -89,11 +92,6 @@ foreach(sofa_scenes_i ${SOFA_SCENES})
 		LIST(APPEND SOFA_SCENES_FULLPATH ${CMAKE_CURRENT_SOURCE_DIR}/${sofa_scenes_i})
 	endif()
 endforeach()
-
-
-CONFIGURE_FILE(pathHelper.h.in ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h @ONLY)
-LIST(APPEND HEADER_FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h DESTINATION include)
 
 if(NOT MSVC_IDE)
 # sofa scene: copy to build tree
@@ -181,6 +179,7 @@ endif()
 # dependencies installation
 
 if(WIN32)
+    include(${CMAKE_SOURCE_DIR}/cmake/installWindows.cmake)
     OPTION(PIPER_BUNDLEINSTALL "Use bundle install to resolve dll dependencies when installing PiperAPP" ON)
 
 #copying required external dlls as side-by-side for the application in the install package

@@ -7,3 +7,5 @@ set(HEADER_FILES
 
 add_subdirectory(test)
 #add_library(${PROJECT_NAME} ${HEADER_FILES})
+
+install(FILES ${HEADER_FILES} DESTINATION include/piper/units)

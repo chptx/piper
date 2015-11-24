@@ -443,10 +443,10 @@ namespace piper {
 						p->curobjidpiper= id;
 					}
 					else if (p->methodcontext.method_name == "setCoord") {
-                        Id id;
-                        p->femodel->getCorrespondingId<hbm::Node>(id, "*NODE", 1609114);
-                        if (std::find(p->curobjidpiper.begin(), p->curobjidpiper.end(), id) != p->curobjidpiper.end())
-                            std::cout << p->femodel->get<Node>(id)->get() << std::endl;
+                      //  Id id;
+                      //  p->femodel->getCorrespondingId<hbm::Node>(id, "*NODE", 1609114, "none");
+                      //  if (std::find(p->curobjidpiper.begin(), p->curobjidpiper.end(), id) != p->curobjidpiper.end())
+                      //      std::cout << p->femodel->get<Node>(id)->get() << std::endl;
 
 						VId::const_iterator itvid=p->curobjidpiper.begin();
 						vector<string>::iterator itstr=p->updatecontext.updatelinekw.begin();
