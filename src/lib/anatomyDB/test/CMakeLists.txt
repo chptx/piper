@@ -8,7 +8,7 @@ target_link_libraries(test_anatomyDB anatomyDB gtest_main)
 
 if(MSVC)
 foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
-    add_test(NAME test_anatomyDB_${CONFIGURATION} WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY} COMMAND test_anatomyDB --gtest_output=${GTEST_OUTPUT} CONFIGURATIONS ${CONFIGURATION})
+    add_test(NAME test_anatomyDB_${CONFIGURATION} WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CONFIGURATION} COMMAND test_anatomyDB --gtest_output=${GTEST_OUTPUT} CONFIGURATIONS ${CONFIGURATION})
 endforeach()
 else()
     add_test(NAME test_anatomyDB WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY} COMMAND test_anatomyDB --gtest_output=${GTEST_OUTPUT})
