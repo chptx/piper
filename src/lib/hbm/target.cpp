@@ -312,6 +312,17 @@ AbstractTarget& TargetList::addTarget(std::string type)
         throw std::runtime_error("TargetList::addTarget: unknown target type: "+type);
 }
 
+void TargetList::parseXml(tinyxml2::XMLDocument const& xmlDocument)
+{
+    const tinyxml2::XMLElement* xmlTarget = xmlDocument.FirstChildElement("targetList")->FirstChildElement("target");
+    while(xmlTarget!=nullptr) {
+        std::string type = xmlTarget->Attribute("type");
+        AbstractTarget& target = addTarget(type);
+        target.parseXml(xmlTarget);
+        xmlTarget = xmlTarget->NextSiblingElement("target");
+    }
+}
+
 void TargetList::read(std::string const& filename)
 {
     clear();
@@ -327,23 +338,11 @@ void TargetList::read(std::string const& filename)
         throw std::runtime_error(str.str().c_str());
     }
 
-    const tinyxml2::XMLElement* xmlTarget = xmlTargetList.FirstChildElement("targetList")->FirstChildElement("target");
-    while(xmlTarget!=nullptr) {
-        std::string type = xmlTarget->Attribute("type");
-        AbstractTarget& target = addTarget(type);
-        target.parseXml(xmlTarget);
-        xmlTarget = xmlTarget->NextSiblingElement("target");
-    }
+    parseXml(xmlTargetList);
 }
 
-void TargetList::write(std::string const& filename) const
+void TargetList::serializeXml(tinyxml2::XMLDocument& xmlDocument) const
 {
-    // build tinyxml document
-    tinyxml2::XMLDocument xmlDocument;
-
-    xmlDocument.InsertEndChild(xmlDocument.NewDeclaration());
-//    model.InsertEndChild(model.NewUnknown("DOCTYPE piper SYSTEM \"target.dtd\""));
-
     tinyxml2::XMLElement* xmlTargetList = xmlDocument.NewElement("targetList");
     std::ostringstream version;
     version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR;
@@ -367,6 +366,17 @@ void TargetList::write(std::string const& filename) const
     // scalingParameter
     for (ScalingParameterTarget const& target : scalingparameter)
         targetSerializeXml(target, xmlTargetList);
+}
+
+void TargetList::write(std::string const& filename) const
+{
+    // build tinyxml document
+    tinyxml2::XMLDocument xmlDocument;
+
+    xmlDocument.InsertEndChild(xmlDocument.NewDeclaration());
+//    model.InsertEndChild(model.NewUnknown("DOCTYPE piper SYSTEM \"target.dtd\""));
+
+    serializeXml(xmlDocument);
 
     // write tinyxml document
     xmlDocument.SaveFile(filename.c_str());
