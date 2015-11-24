@@ -41,7 +41,7 @@ public:
     std::string const& name() const {return m_name;}
 
     /// parse this target from \a element
-    virtual void parseXml(tinyxml2::XMLElement* element);
+    virtual void parseXml(const tinyxml2::XMLElement* element);
 
     /// add xml representation of this target to \a element
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
@@ -64,7 +64,7 @@ public:
     TargetUnit() : lengthUnit(units::Length::m) {}
 
     /// parse target unit from \a element
-    virtual void parseXml(tinyxml2::XMLElement* element);
+    virtual void parseXml(const tinyxml2::XMLElement* element);
 
     /// add xml representation of this target unit to \a element
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
@@ -92,7 +92,7 @@ public:
     double value() const {return m_value;}
     void setValue(double value);
 
-    void parseXml(tinyxml2::XMLElement* element);
+    void parseXml(const tinyxml2::XMLElement* element);
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
 
 protected:
@@ -114,7 +114,7 @@ public:
     Coord const& value() const {return m_value;}
     void setValue(Coord const& value) {m_value=value;}
 
-    void parseXml(tinyxml2::XMLElement* element);
+    void parseXml(const tinyxml2::XMLElement* element);
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
 
 protected:
@@ -138,7 +138,7 @@ public:
     ValueType const& value() const {return m_value;}
     void setValue(ValueType const& value);
 
-    void parseXml(tinyxml2::XMLElement* element);
+    void parseXml(const tinyxml2::XMLElement* element);
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
 
 protected:
@@ -156,7 +156,7 @@ public:
     /// @return a string representation of the target type
     static std::string type() {return "Joint";}
 
-    void parseXml(tinyxml2::XMLElement* element);
+    void parseXml(const tinyxml2::XMLElement* element);
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
 
 };
@@ -171,7 +171,7 @@ public:
     /// @return a string representation of the target type
     static std::string type() {return "FrameToFrame";}
 
-    void parseXml(tinyxml2::XMLElement* element);
+    void parseXml(const tinyxml2::XMLElement* element);
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
 
 };
@@ -188,7 +188,7 @@ public:
 	double const& value() const { return m_value; }
 	void setValue(double const& value) { m_value = value; }
 
-	void parseXml(tinyxml2::XMLElement* element);
+    void parseXml(const tinyxml2::XMLElement* element);
 	virtual void serializeXml(tinyxml2::XMLElement* element) const;
 
 protected:

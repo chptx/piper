@@ -15,7 +15,7 @@ static std::map<unsigned int, std::string> indexToframeDof = {{0,"x"},{1,"y"},{2
  * AbstractTarget
  */
 
-void AbstractTarget::parseXml(tinyxml2::XMLElement* element)
+void AbstractTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     element->QueryBoolAttribute("activated", &activated);
     m_name = element->FirstChildElement("name")->GetText();
@@ -33,7 +33,7 @@ void AbstractTarget::serializeXml(tinyxml2::XMLElement* element) const
  * TargetUnit
  */
 
-void TargetUnit::parseXml(tinyxml2::XMLElement* element)
+void TargetUnit::parseXml(const tinyxml2::XMLElement* element)
 {
     if (element->FirstChildElement("units") != nullptr)
         lengthUnit = units::strToLength.at(element->FirstChildElement("units")->Attribute("length"));
@@ -66,7 +66,7 @@ void AnthropometricLengthTarget::setValue(double value)
     m_value=value;
 }
 
-void AnthropometricLengthTarget::parseXml(tinyxml2::XMLElement* element)
+void AnthropometricLengthTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractTarget::parseXml(element);
     TargetUnit::parseXml(element);
@@ -110,7 +110,7 @@ void AnthropometricLengthTarget::doConvertToUnit(units::Length targetLengthUnit)
  * Landmark
  */
 
-void LandmarkTarget::parseXml(tinyxml2::XMLElement* element)
+void LandmarkTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractTarget::parseXml(element);
     TargetUnit::parseXml(element);
@@ -147,7 +147,7 @@ void LandmarkTarget::doConvertToUnit(units::Length targetLengthUnit)
  * ScalingParameterTarget
  */
 
-void ScalingParameterTarget::parseXml(tinyxml2::XMLElement* element)
+void ScalingParameterTarget::parseXml(const tinyxml2::XMLElement* element)
 {
 	AbstractTarget::parseXml(element);
 
@@ -185,13 +185,13 @@ void AbstractRigidTransformationTarget::setValue(const ValueType &value)
     m_value = value;
 }
 
-void AbstractRigidTransformationTarget::parseXml(tinyxml2::XMLElement* element)
+void AbstractRigidTransformationTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractTarget::parseXml(element);
     TargetUnit::parseXml(element);
 
     ValueType value;
-    tinyxml2::XMLElement* elValue = element->FirstChildElement("value");
+    const tinyxml2::XMLElement* elValue = element->FirstChildElement("value");
     while (elValue != nullptr) {
         std::stringstream ss(elValue->GetText());
         ss >> value[frameDofToIndex.at(elValue->Attribute("dof"))];
@@ -225,7 +225,7 @@ void AbstractRigidTransformationTarget::doConvertToUnit(units::Length targetLeng
  * Joint
  */
 
-void JointTarget::parseXml(tinyxml2::XMLElement* element)
+void JointTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractRigidTransformationTarget::parseXml(element);
 
@@ -245,7 +245,7 @@ void JointTarget::serializeXml(tinyxml2::XMLElement* element) const
  * FrameToFrame
  */
 
-void FrameToFrameTarget::parseXml(tinyxml2::XMLElement* element)
+void FrameToFrameTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractRigidTransformationTarget::parseXml(element);
 
@@ -327,7 +327,7 @@ void TargetList::read(std::string const& filename)
         throw std::runtime_error(str.str().c_str());
     }
 
-    tinyxml2::XMLElement* xmlTarget = xmlTargetList.FirstChildElement("targetList")->FirstChildElement("target");
+    const tinyxml2::XMLElement* xmlTarget = xmlTargetList.FirstChildElement("targetList")->FirstChildElement("target");
     while(xmlTarget!=nullptr) {
         std::string type = xmlTarget->Attribute("type");
         AbstractTarget& target = addTarget(type);
