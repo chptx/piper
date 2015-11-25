@@ -29,11 +29,6 @@ find_package(SofaSimulation REQUIRED)
 add_library(pipercommon SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
 target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Concurrent SofaSimulationCommon SofaSimulationGraph hbm)
 
-
-if(${SOFA_USE_EXTERNAL})
-    add_dependencies(pipercommon sofa-update)
-endif(${SOFA_USE_EXTERNAL})
-
 if(WIN32)
 	install(TARGETS pipercommon LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
 elseif(UNIX)
