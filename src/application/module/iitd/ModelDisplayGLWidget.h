@@ -2,7 +2,7 @@
 #define _MODELDISPLAYGLWIDGET_H_
 
 #include <qopenglwidget.h>
-#include <qopenglfunctions_4_3_compatibility.h>
+#include <qopenglfunctions_4_3_core.h>
 #include <qopenglshaderprogram.h>
 #include <QMouseEvent>
 #include <QWheelEvent>
@@ -26,7 +26,7 @@
 namespace piper {
 namespace iit {
 	using namespace Eigen;
-class ModelDisplayGLWidget : public QOpenGLWidget, protected QOpenGLFunctions_4_3_Compatibility
+class ModelDisplayGLWidget : public QOpenGLWidget, protected QOpenGLFunctions_4_3_Core
 {
 public:
 
@@ -261,6 +261,7 @@ private:
 	float pickingcolorR, pickingcolorG, pickingcolorB;
 	bool IsPickingEnabled;
 	bool IsEntityDisplayEnabled;
+	bool IsEntityBufferPrepared;
 
 	// vertex buffers
 	std::vector<float> vlines, vtriangles, vquadtriangles;

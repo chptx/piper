@@ -1,5 +1,5 @@
 #include <qopenglwidget.h>
-#include <qopenglfunctions_4_3_compatibility.h>
+#include <qopenglfunctions_4_3_core.h>
 #include <qopenglshaderprogram.h>
 #include <QWheelEvent>
 #include <Eigen/Dense>
@@ -19,7 +19,7 @@ namespace iit {
 	using namespace std;
 
 	static const char *vertexShaderSource =
-		"#version 330 core\n"
+		"#version 430 core\n"
 		"uniform int IsEntityDisplayEnabled;\n"
 		"uniform int IsPickingEnabled;\n"
 		"in highp vec4 posAttr;\n"
@@ -49,7 +49,7 @@ namespace iit {
 		"}\n";
 
 	static const char *fragmentShaderSource =
-		"#version 330 core\n"
+		"#version 430 core\n"
 		"#extension GL_OES_standard_derivatives : enable\n"
 		"uniform int IsEntityDisplayEnabled;\n"
 		"uniform int IsPickingEnabled;\n"
@@ -139,6 +139,8 @@ void ModelDisplayGLWidget::initializeEntityattributes()
 	IsPickingEnabled = false;
 
 	IsEntityDisplayEnabled = false;
+
+	IsEntityBufferPrepared = false;
 
 	//Entity based positions
 	m_EntityposAttr = m_program->attributeLocation("entity_posAttr");
@@ -856,7 +858,6 @@ void ModelDisplayGLWidget::prepare_entity_color_buffers(unsigned int entity_id, 
 	int entity_count = entities.size();
 	std::cout << "entity_count " << entity_count << "\r\n";
 
-	//m_program->setUniformValue(m_IsEntityDisplayEnabled, 0);
 
 	//For each entitiy call this 
 	unsigned int i = 0;
@@ -1052,13 +1053,6 @@ void ModelDisplayGLWidget::update_entity_buffers()
 
 
 
-
-
-
-
-
-
-
 void ModelDisplayGLWidget::prepare_entity_buffers()
 {
 	Metadata::EntityCont const& entities = m_humanBodyModel->metadata().entities();
@@ -1068,10 +1062,9 @@ void ModelDisplayGLWidget::prepare_entity_buffers()
 	int element3dcount = 0;
 	
 
+	IsEntityBufferPrepared = true;
 	int entity_count = entities.size();
 	std::cout << "entity_count "<< entity_count << "\r\n";
-	
-	m_program->setUniformValue(m_IsEntityDisplayEnabled, 0);
 
 	//For each entitiy call this 
 	 unsigned int i = 0;
@@ -1269,6 +1262,8 @@ void ModelDisplayGLWidget::clear_entity_buffers()
 	entity_clines.clear();
 	entity_ctriangles.clear();
 	entity_cquadtriangles.clear();
+
+	IsEntityBufferPrepared = false;
 }
 
 //This functionality is not working properly as of now
@@ -1313,21 +1308,11 @@ void ModelDisplayGLWidget::UpdateTable(int row)
 
 void ModelDisplayGLWidget::EnableEntityDisplay(bool entityDisplayState)
 {
+	if (!IsEntityBufferPrepared)
 	prepare_entity_buffers();
 
-	//Enable picking in Entity display mode by default
-	//TODO: this code can be optimised !!
-	if (entityDisplayState == true)
-	{
-		IsEntityDisplayEnabled = true;
-		m_program->setUniformValue(m_IsEntityDisplayEnabled, 1);
-		std::cout << "Enabling entity display" << "\r\n";
-	}
-	else {
-		IsEntityDisplayEnabled = false;
-		m_program->setUniformValue(m_IsEntityDisplayEnabled, 0);
-		std::cout << "Disabling Entity Dsiaplay " << "\r\n";
-	}
+	//Set state of entity display
+	IsEntityDisplayEnabled = entityDisplayState;
 
 
 }
