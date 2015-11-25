@@ -316,6 +316,8 @@ AbstractTarget& TargetList::addTarget(std::string type)
 
 void TargetList::parseXml(const tinyxml2::XMLElement *parentElement)
 {
+    if (parentElement->FirstChildElement("targetList")==nullptr)
+        return;
     const tinyxml2::XMLElement* xmlTarget = parentElement->FirstChildElement("targetList")->FirstChildElement("target");
     while(xmlTarget!=nullptr) {
         std::string type = xmlTarget->Attribute("type");
