@@ -163,7 +163,10 @@ QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
 QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
 QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
 QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
-SOFA_ROOT=${SOFA_ROOT}")
+SOFA_ROOT=${SOFA_ROOT}
+PYTHONPATH=${PYTHON_DIR}/
+PYTHONHOME=${PYTHON_DIR}/
+PYTHONUSERBASE=${PYTHON_DIR}/")
     # Configure the template file
     SET(USER_FILE piper.vcxproj.user)
     SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
@@ -173,7 +176,10 @@ SET(USERFILE_ENVIRONMENT "SET PATH=%PATH%;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SO
 SET QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
 SET QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
 SET QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
-SET QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/")
+SET QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
+SET PYTHONPATH=${PYTHON_DIR}/
+SET PYTHONHOME=${PYTHON_DIR}/
+SET PYTHONUSERBASE=${PYTHON_DIR}/")
 CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/setenv.bat.in ${CMAKE_BINARY_DIR}/setenv.bat @ONLY)
 ENDIF(MSVC_IDE)
 endif()
