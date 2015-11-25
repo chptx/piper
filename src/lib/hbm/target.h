@@ -224,13 +224,13 @@ public:
 
     /** Parse targetList from \a xmlDocument
      */
-    void parseXml(tinyxml2::XMLDocument const& xmlDocument);
+    void parseXml(const tinyxml2::XMLElement* parentElement);
     /** Read targetList from file \a filename
      */
     void read(std::string const& filename);
-    /** Serialize targetList to \a xmlDocument
+    /** Serialize targetList to \a element
      */
-    void serializeXml(tinyxml2::XMLDocument& xmlDocument) const;
+    void serializeXml(tinyxml2::XMLElement* parentElement) const;
     /** Write targetList to file \a filename
      */
     void write(std::string const& filename) const;

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--<!DOCTYPE piper SYSTEM "piper.dtd">-->
-<targetList version="0.5">
+<!--<!DOCTYPE piper SYSTEM "piper-target.dtd">-->
+<piper-target version="0.5">
+<targetList>
     <target type="AnthropometricLength" activated="true">
         <name>Left_femur_length</name>
         <units length="m" />
@@ -35,3 +36,4 @@
         <hbmparameter>YoungModulusMaterial</hbmparameter>
     </target>
 </targetList>
+</piper-target>
