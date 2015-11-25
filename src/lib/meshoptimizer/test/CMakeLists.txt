@@ -35,7 +35,10 @@ IF(MSVC_IDE)
 QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
 QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
 QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
-QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/")
+QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
+PYTHONPATH=${PYTHON_DIR}/
+PYTHONHOME=${PYTHON_DIR}/
+PYTHONUSERBASE=${PYTHON_DIR}/")
 
 	SET(USERFILE_WORKINGDIR "${CMAKE_CURRENT_SOURCE_DIR}")
     # Configure the template file
