@@ -38,13 +38,6 @@ endif()
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
 IF(MSVC_IDE)
         SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${Boost_LIBRARY_DIR};")
-QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
-QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
-PYTHONPATH=${PYTHON_DIR}/
-PYTHONHOME=${PYTHON_DIR}/
-PYTHONUSERBASE=${PYTHON_DIR}/")
 
 	SET(USERFILE_WORKINGDIR "${CMAKE_CURRENT_SOURCE_DIR}")
     # Configure the template file
