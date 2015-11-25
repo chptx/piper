@@ -80,7 +80,7 @@ void Check::check()
             try{
                 resIsLandmark = anatomydb::isLandmark(it->second.name());
             }
-            catch (std::runtime_error e){ out <<endl<< WARNING << e.what(); }
+            catch (std::runtime_error e){ out <<endl<< WARNING << e.what()<<endl; }
             if (!resIsLandmark)
                 unknownLandmarkList.push_back(it->second.name());
             else {
