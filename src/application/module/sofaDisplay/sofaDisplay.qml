@@ -120,7 +120,6 @@ Item {
 
      function resetScene(){
          if(sofaScene && sofaScene.status === 1){
-            sofaScene.initGraphics(); //otherwise the following desactivated nodes would not (used not to ? might have been fixed in sofa) be inited by sofa visitor and would lead to segfault in visualmodel 
             mySofaDisplay.setWriteToFileActivated(sofaScene,false)
             mySofaDisplay.setEntitiesActivated(sofaScene,false)
             mySofaDisplay.setFullModelActivated(sofaScene,true)
