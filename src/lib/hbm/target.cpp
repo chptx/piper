@@ -272,9 +272,11 @@ void FrameToFrameTarget::serializeXml(tinyxml2::XMLElement* element) const
 
 bool TargetList::empty() const
 {
-    return  anthropometricLength.empty() &&
-            landmark.empty() &&
-            joint.empty();
+    return anthropometricLength.empty()
+            && landmark.empty()
+            && joint.empty()
+            && frameToFrame.empty()
+            && scalingparameter.empty();
 }
 
 void TargetList::clear()
