@@ -60,3 +60,4 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
 
 endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
 
+#add_subdirectory(test)
