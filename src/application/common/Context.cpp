@@ -216,13 +216,8 @@ namespace piper {
     {
         m_projectAction = true;
         clearLog();
-        Context::log() << START << "New Empty Project" << lendl;
-        if (BatchEngine::instance().isBatchMode()) {
-            clear();
-        }
-        else {
-            m_projectOperationWatcher.setFuture(QtConcurrent::run(this, &Context::clear));
-        }
+        Context::log() << INFO << "New Empty Project" << lendl;
+        clear();
     }
 
     void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
@@ -405,12 +400,8 @@ namespace piper {
 
     void Context::deleteEnvModel(std::string const& name) {
         m_projectAction = false;
-        Context::log() << START << "Delete envirnoment model: " << QString::fromStdString(name) << lendl;
-        if (BatchEngine::instance().isBatchMode())
-            environment().deleteEnvironmentModel(name);
-        else {
-            m_envOperationWatcher.setFuture(QtConcurrent::run(&wrap_EnvironementModel_del, &m_env, name));
-        }
+        Context::log() << START << "Delete environment model: " << QString::fromStdString(name) << lendl;
+        environment().deleteEnvironmentModel(name);
     }
 
 
@@ -569,7 +560,7 @@ namespace piper {
             clear();
             std::stringstream str;
             str << "[FAILED] Load project file: " << file << std::endl;
-            if (project.ErrorName())	    str << project.ErrorName() << std::endl;
+            if (project.ErrorName())    str << project.ErrorName() << std::endl;
             if (project.GetErrorStr1())	str << project.GetErrorStr1() << std::endl;
             if (project.GetErrorStr2())	str << project.GetErrorStr2() << std::endl;
             throw std::runtime_error(str.str().c_str());
@@ -578,7 +569,7 @@ namespace piper {
         tinyxml2::XMLElement* element;
 
         // piper app version  which was used to write this file
-        std::string version = project.FirstChildElement("piper")->Attribute("version");
+        std::string version = project.RootElement()->Attribute("version");
         std::vector<std::string> tokens;
         boost::split(tokens, version, boost::is_any_of("."));
 
@@ -588,7 +579,7 @@ namespace piper {
         std::istringstream(tokens[1]) >> fileVersionMinor;
 
         // hbm
-        element = project.FirstChildElement("piper")->FirstChildElement("hbm");
+        element = project.RootElement()->FirstChildElement("hbm");
         if (element != nullptr) {
             if (element->GetText() != nullptr)
                 openModel(piper::hbm::absolutePath(element->GetText(), filepathabs), m_projectAction);
@@ -597,11 +588,15 @@ namespace piper {
             Context::log() << WARNING << "No Human Body Model in project  " << m_projectFile.path() << lendl;
 
 
+        // todo: take care of format_rules delivered with piper app
         std::vector<std::vector<std::string>> v_env = m_env.read(file);
         for (std::vector<std::vector<std::string>>::const_iterator it = v_env.begin(); it != v_env.end(); ++it) {
             addenvModel((*it)[0], (*it)[1], (*it)[2], (*it)[3], m_projectAction);
         }
 
+        // target
+        m_target.parseXml(project.RootElement());
+        m_target.convertToUnit(units::strToLength.at(model().metadata().lengthUnit()));
     }
 
     void Context::writeProject(std::string const& file)
@@ -617,7 +612,7 @@ namespace piper {
         project.InsertEndChild(project.NewDeclaration());
         project.InsertEndChild(project.NewUnknown("DOCTYPE piper SYSTEM \"piper.dtd\""));
 
-        tinyxml2::XMLElement* xmlPiper = project.NewElement("piper");
+        tinyxml2::XMLElement* xmlPiper = project.NewElement("piper-project");
         std::ostringstream version;
         version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR;
         xmlPiper->SetAttribute("version", version.str().c_str());
@@ -630,7 +625,11 @@ namespace piper {
         xmlPiper->InsertEndChild(element);
 
         // environment models
+        // todo: take care of format_rules delivered with piper app
         m_env.serializeXml(xmlPiper, filepathabs);
+
+        // targetList
+        m_target.serializeXml(project.RootElement());
 
         // write tinyxml document
         project.SaveFile(file.c_str());

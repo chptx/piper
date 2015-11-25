@@ -15,7 +15,7 @@ static std::map<unsigned int, std::string> indexToframeDof = {{0,"x"},{1,"y"},{2
  * AbstractTarget
  */
 
-void AbstractTarget::parseXml(tinyxml2::XMLElement* element)
+void AbstractTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     element->QueryBoolAttribute("activated", &activated);
     m_name = element->FirstChildElement("name")->GetText();
@@ -33,7 +33,7 @@ void AbstractTarget::serializeXml(tinyxml2::XMLElement* element) const
  * TargetUnit
  */
 
-void TargetUnit::parseXml(tinyxml2::XMLElement* element)
+void TargetUnit::parseXml(const tinyxml2::XMLElement* element)
 {
     if (element->FirstChildElement("units") != nullptr)
         lengthUnit = units::strToLength.at(element->FirstChildElement("units")->Attribute("length"));
@@ -66,7 +66,7 @@ void AnthropometricLengthTarget::setValue(double value)
     m_value=value;
 }
 
-void AnthropometricLengthTarget::parseXml(tinyxml2::XMLElement* element)
+void AnthropometricLengthTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractTarget::parseXml(element);
     TargetUnit::parseXml(element);
@@ -110,7 +110,7 @@ void AnthropometricLengthTarget::doConvertToUnit(units::Length targetLengthUnit)
  * Landmark
  */
 
-void LandmarkTarget::parseXml(tinyxml2::XMLElement* element)
+void LandmarkTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractTarget::parseXml(element);
     TargetUnit::parseXml(element);
@@ -147,7 +147,7 @@ void LandmarkTarget::doConvertToUnit(units::Length targetLengthUnit)
  * ScalingParameterTarget
  */
 
-void ScalingParameterTarget::parseXml(tinyxml2::XMLElement* element)
+void ScalingParameterTarget::parseXml(const tinyxml2::XMLElement* element)
 {
 	AbstractTarget::parseXml(element);
 
@@ -185,13 +185,13 @@ void AbstractRigidTransformationTarget::setValue(const ValueType &value)
     m_value = value;
 }
 
-void AbstractRigidTransformationTarget::parseXml(tinyxml2::XMLElement* element)
+void AbstractRigidTransformationTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractTarget::parseXml(element);
     TargetUnit::parseXml(element);
 
     ValueType value;
-    tinyxml2::XMLElement* elValue = element->FirstChildElement("value");
+    const tinyxml2::XMLElement* elValue = element->FirstChildElement("value");
     while (elValue != nullptr) {
         std::stringstream ss(elValue->GetText());
         ss >> value[frameDofToIndex.at(elValue->Attribute("dof"))];
@@ -225,7 +225,7 @@ void AbstractRigidTransformationTarget::doConvertToUnit(units::Length targetLeng
  * Joint
  */
 
-void JointTarget::parseXml(tinyxml2::XMLElement* element)
+void JointTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractRigidTransformationTarget::parseXml(element);
 
@@ -245,7 +245,7 @@ void JointTarget::serializeXml(tinyxml2::XMLElement* element) const
  * FrameToFrame
  */
 
-void FrameToFrameTarget::parseXml(tinyxml2::XMLElement* element)
+void FrameToFrameTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractRigidTransformationTarget::parseXml(element);
 
@@ -272,9 +272,11 @@ void FrameToFrameTarget::serializeXml(tinyxml2::XMLElement* element) const
 
 bool TargetList::empty() const
 {
-    return  anthropometricLength.empty() &&
-            landmark.empty() &&
-            joint.empty();
+    return anthropometricLength.empty()
+            && landmark.empty()
+            && joint.empty()
+            && frameToFrame.empty()
+            && scalingparameter.empty();
 }
 
 void TargetList::clear()
@@ -312,22 +314,9 @@ AbstractTarget& TargetList::addTarget(std::string type)
         throw std::runtime_error("TargetList::addTarget: unknown target type: "+type);
 }
 
-void TargetList::read(std::string const& filename)
+void TargetList::parseXml(const tinyxml2::XMLElement *parentElement)
 {
-    clear();
-    tinyxml2::XMLDocument xmlTargetList;
-    xmlTargetList.LoadFile(filename.c_str());
-    if (xmlTargetList.Error()) {
-        clear();
-        std::stringstream str;
-        str << "Error while loading target file: " << filename << std::endl;
-        if(xmlTargetList.ErrorName())	    str << xmlTargetList.ErrorName() << std::endl;
-        if(xmlTargetList.GetErrorStr1())	str << xmlTargetList.GetErrorStr1() << std::endl;
-        if(xmlTargetList.GetErrorStr2())	str << xmlTargetList.GetErrorStr2() << std::endl;
-        throw std::runtime_error(str.str().c_str());
-    }
-
-    tinyxml2::XMLElement* xmlTarget = xmlTargetList.FirstChildElement("targetList")->FirstChildElement("target");
+    const tinyxml2::XMLElement* xmlTarget = parentElement->FirstChildElement("targetList")->FirstChildElement("target");
     while(xmlTarget!=nullptr) {
         std::string type = xmlTarget->Attribute("type");
         AbstractTarget& target = addTarget(type);
@@ -336,21 +325,28 @@ void TargetList::read(std::string const& filename)
     }
 }
 
-void TargetList::write(std::string const& filename) const
+void TargetList::read(std::string const& filename)
 {
-    // build tinyxml document
-    tinyxml2::XMLDocument xmlDocument;
+    clear();
+    tinyxml2::XMLDocument xmlTarget;
+    xmlTarget.LoadFile(filename.c_str());
+    if (xmlTarget.Error()) {
+        clear();
+        std::stringstream str;
+        str << "Error while loading target file: " << filename << std::endl;
+        if(xmlTarget.ErrorName())	    str << xmlTarget.ErrorName() << std::endl;
+        if(xmlTarget.GetErrorStr1())	str << xmlTarget.GetErrorStr1() << std::endl;
+        if(xmlTarget.GetErrorStr2())	str << xmlTarget.GetErrorStr2() << std::endl;
+        throw std::runtime_error(str.str().c_str());
+    }
 
-    xmlDocument.InsertEndChild(xmlDocument.NewDeclaration());
-//    model.InsertEndChild(model.NewUnknown("DOCTYPE piper SYSTEM \"target.dtd\""));
+    parseXml(xmlTarget.RootElement());
+}
 
-    tinyxml2::XMLElement* xmlTargetList = xmlDocument.NewElement("targetList");
-    std::ostringstream version;
-    version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR;
-    xmlTargetList->SetAttribute("version", version.str().c_str());
-    xmlDocument.InsertEndChild(xmlTargetList);
-
-    tinyxml2::XMLElement* xmlTarget;
+void TargetList::serializeXml(tinyxml2::XMLElement* parentElement) const
+{
+    tinyxml2::XMLElement* xmlTargetList = parentElement->GetDocument()->NewElement("targetList");
+    parentElement->InsertEndChild(xmlTargetList);
 
     // anthropometricLength
     for (AnthropometricLengthTarget const& target : anthropometricLength)
@@ -367,6 +363,23 @@ void TargetList::write(std::string const& filename) const
     // scalingParameter
     for (ScalingParameterTarget const& target : scalingparameter)
         targetSerializeXml(target, xmlTargetList);
+}
+
+void TargetList::write(std::string const& filename) const
+{
+    // build tinyxml document
+    tinyxml2::XMLDocument xmlDocument;
+
+    xmlDocument.InsertEndChild(xmlDocument.NewDeclaration());
+//    model.InsertEndChild(model.NewUnknown("DOCTYPE piper SYSTEM \"target.dtd\""));
+
+    tinyxml2::XMLElement* xmlTarget = xmlDocument.NewElement("piper-target");
+    std::ostringstream version;
+    version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR;
+    xmlTarget->SetAttribute("version", version.str().c_str());
+    xmlDocument.InsertEndChild(xmlTarget);
+
+    serializeXml(xmlDocument.RootElement());
 
     // write tinyxml document
     xmlDocument.SaveFile(filename.c_str());
@@ -378,7 +391,6 @@ void TargetList::write(std::string const& filename) const
         if(xmlDocument.GetErrorStr2()) ss << xmlDocument.GetErrorStr2() << std::endl;
         throw std::runtime_error(ss.str());
     }
-
 }
 
 void TargetList::convertToUnit(units::Length targetLengthUnit)

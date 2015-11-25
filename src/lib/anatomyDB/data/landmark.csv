@@ -239,3 +239,6 @@ LFTGRFLHA,center of groove for Flexor Hallucis on posterior medial surface of ta
 LFCC duplicate,center of posterior calcaneal surface (repeat of #1),,,LMK_LFCC duplicate,Landmark,Skeleton_of_left_foot,Kepple1997,,left FCC [VanSint2007],muscle insertion,"Gastrocnemius medial head, Gastrocnemius lateral head, Plantaris",
 LFTT,center of the trochlear (superior) surface of talus.,,,LMK_LFTT,Landmark,Skeleton_of_left_foot,Kepple1997,,,joint center,,
 LINFLATCOND duplicate,most inferior point on lateral condyle,,,LMK_LINFLATCOND duplicate,Landmark,Left_femur,Kepple1997,,,anthropometric,,
+femoral_head_center_L,barycenter of femoral head,,,,Landmark,Left_femur,,,,,,
+lateral_femoral_epicondyles_L,lateral femoral epicondyles Left,,,,Landmark,Left_femur,,,,,,
+medial_femoral_epicondyles_L,medial femoral epicondyles Left,,,,Landmark,Left_femur,,,,,,

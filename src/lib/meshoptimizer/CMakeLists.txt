@@ -31,4 +31,4 @@ INSTALL (TARGETS ${PROJECT_NAME} DESTINATION lib)
 
 install(FILES ${HEADER_FILES} DESTINATION include/piper/meshOptimizer)
 
-add_subdirectory(test)
+#add_subdirectory(test)

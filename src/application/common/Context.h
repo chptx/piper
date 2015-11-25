@@ -21,6 +21,8 @@
 
 #include <QFutureWatcher>
 
+#include "gtest/gtest.h"
+
 #include <sofa/simulation/common/Simulation.h>
 
 #include <hbm/HumanBodyModel.h>
@@ -162,6 +164,7 @@ signals:
 	void checkRequired();
 
 private:
+    FRIEND_TEST(common_test, read);
     // singleton design pattern
     Context();
     Context(Context const&) { }

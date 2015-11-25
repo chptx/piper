@@ -58,7 +58,7 @@ void Check::check()
         std::list<std::string> unknownEntityList;
         for(Metadata::EntityCont::const_iterator it = entities.begin() ; it != entities.end() ; ++it) {
             out << QString::fromStdString(it->second.name()) << ", ";
-            if (!anatomydb::isAnatomicalEntity(it->second.name()))
+            if (!anatomydb::exists(it->second.name()) || !anatomydb::isAnatomicalEntity(it->second.name()))
                 unknownEntityList.push_back(it->second.name());
         }
         out << endl;
@@ -76,7 +76,7 @@ void Check::check()
         Metadata::LandmarkCont const& landmarks = Context::instance().model().metadata().landmarks();
         for(Metadata::LandmarkCont::const_iterator it = landmarks.begin() ; it != landmarks.end() ; ++it) {
             out << QString::fromStdString(it->second.name()) << ", ";
-            if (!anatomydb::isLandmark(it->second.name()))
+            if (!anatomydb::exists(it->second.name()) || !anatomydb::isLandmark(it->second.name()))
                 unknownLandmarkList.push_back(it->second.name());
             else {
                 std::vector<std::string> entityVec = anatomydb::getLandmarkBoneList(it->second.name());
