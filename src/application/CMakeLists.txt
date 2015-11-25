@@ -110,6 +110,8 @@ file(COPY ${PIPER_DTD_PATH} DESTINATION .)
 file(COPY ${FORMAT_RULES_PATH} DESTINATION .)
 endif(NOT MSVC_IDE)
 
+    add_dependencies(piper copyAnatomyDb)
+
 install(FILES ${SOFA_SCENES} DESTINATION bin)
 install(FILES ${PIPER_DTD_PATH} DESTINATION bin)
 install(FILES ${FORMAT_RULES_PATH} DESTINATION bin)
