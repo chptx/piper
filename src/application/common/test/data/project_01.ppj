@@ -3,6 +3,12 @@
 
     <hbm>model_01.pmd</hbm>
     
+    <EnvironmentModel name="Env_test">
+        <format_rules>Formatrules_LSDyna_Fixed.pfr</format_rules>
+        <file>env.dyn</file>
+        <units length="cm"/>
+    </EnvironmentModel>
+    
     <targetList>
         <target type="FrameToFrame" activated="1">
             <name>W_Origin_to_B_Skull_x</name>
