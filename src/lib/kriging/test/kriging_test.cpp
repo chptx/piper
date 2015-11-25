@@ -1,5 +1,6 @@
 #include "hbm/HumanBodyModel.h"
 #include "kriging/KrigingPiperInterface.h"
+
 #include <memory>
 #include <boost/filesystem.hpp>
 
@@ -46,10 +47,10 @@ TEST(Kriging_test, applyDeformationKrigingSystem){
     kriging.applyDeformation(hbm_ptr->fem().getNodes(),&hbm_ptr->fem().getNodes());
 
     boost::filesystem::path tmp02 = boost::filesystem::temp_directory_path();
-    tmp02 /= "model_02.vtu";
-    //std::string tmp02 = "data/model_02.vtu";
+    tmp02 /= "piper_kriging_test_applyDeformationKrigingSystem.vtu";
+
     piper::hbm::FEModel m;
-	hbm_ptr->fem().writeModel(tmp02.string());
+    hbm_ptr->fem().writeModel(tmp02.string());
     m.readModel(tmp02.string());
     EXPECT_GE(1e-6,kriging.getRelativeError(m.getNodes()));
     piper::hbm::FEModel m2;

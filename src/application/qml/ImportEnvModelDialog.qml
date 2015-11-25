@@ -7,7 +7,7 @@ import piper.EnvManager 1.0
 Dialog {
 	id: importEnvModelDialog
     title: "Import Environment models"
-    standardButtons: StandardButton.Ok
+    standardButtons: StandardButton.Close
     visible: false
 
     property url envFilePath

@@ -154,6 +154,13 @@ def createScene(rootNode):
     controllableFrames["W_Origin"].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
     controllableFrames["W_Origin"].setFixed()
 
+    # display environment
+    envNode = rootNode.createChild("environment")
+    for envName in piper.common.Context.instance().environment().getListNames():
+        myEnvNode = envNode.createChild("envName")
+        myEnvNode.createObject("PiperMeshLoader", name="loader", environmentName=envName)
+        myEnvNode.createObject("OglModel", name="visual", src="@loader")
+
     return rootNode
 
 #def bwdInitGraph(node):
@@ -357,7 +364,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
                 for index,dof in enumerate(joint.mask):
                     if not dof:
                         dofValue[index]=joint.dofs.position[0][index]
-                target.setValue(piper.hbm.JointTargetValueCont(dofValue))
+                target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
                 piper.common.Context.instance().target().joint.append(target)
                 nbSavedTargets += 1
         piper.common.logInfo("Saved {0} targets".format(nbSavedTargets))

@@ -1,18 +1,21 @@
 <!ELEMENT targetList (target*)>
 <!ATTLIST targetList version CDATA #REQUIRED>
 
-<!ELEMENT target (name,value+,(
-        (landmarkSource,landmarkTarget) |
+<!ELEMENT target (name,units?,value+,
+       ((landmarkSource,landmarkTarget) |
         (landmark) |
         (joint) |
         (frameSource,frameTarget) |
-        (hbmparameter)
-        ))>
+        (hbmparameter))
+        )>
 
-<!ATTLIST target type (AnthropometricLength|Landmark|Joint|FrameToFrame|ScalingParameter) #IMPLIED>
+<!ATTLIST target type (AnthropometricLength|Landmark|Joint|FrameToFrame|ScalingParameter) #REQUIRED>
+<!ATTLIST target activated (true|1|false|0) #IMPLIED>
 
 <!-- common to all target types -->
 <!ELEMENT name (#PCDATA)>
+<!ELEMENT units EMPTY>
+<!ATTLIST units length (m|dm|cm|mm) #REQUIRED>
 <!ELEMENT value (#PCDATA)>
 <!ATTLIST value dof (x|y|z|rx|ry|rz) #IMPLIED>
 

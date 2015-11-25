@@ -30,10 +30,9 @@
 #include <module/kriging/Kriging.h>
 #include <module/scalingParameter/ScalingParameter.h>
 #include <module/sofaDisplay/SofaDisplay.h>
-#include <module/EnvManager/EnvManager.h>
+#include "EnvManager.h"
 #include <module/meshOptimizing/meshOptimizing.h>
 
-#include "pathHelper.h"
 
 #include <anatomyDB/query.h>
 
@@ -95,27 +94,18 @@ int main(int argc, char *argv[])
         // interactive mode
 
         // plugin initialization
-#ifdef WIN32
-        QString pluginPath("SofaQtQuickGUI");
-        //pluginPath.append(SOFA_VERSION_NUM);
-        //pluginPath.append(SOFA_BUILD_SUFFIX);
-#else
         QString pluginPath("SofaQtQuickGUI");
         pluginPath.append(SOFA_BUILD_SUFFIX);
-#endif
         QPluginLoader pluginLoader(pluginPath);
-
         // first call to instance() initializes the plugin
         if(0 == pluginLoader.instance())
             qCritical() << "plugin " << pluginPath << " has not been found: " << pluginLoader.errorString();
 
 #ifdef WIN32
-        const std::string pluginDir = "/bin";
+        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/bin");
 #else
-        const std::string pluginDir = "/lib";
+        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/lib");
 #endif
-
-        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+pluginDir);
 
         sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
 
@@ -123,7 +113,6 @@ int main(int argc, char *argv[])
 
         QQmlApplicationEngine engine;
         engine.addImportPath("qrc:/");
-//        engine.addImportPath(QCoreApplication::applicationDirPath() + "/../lib/sofa/qml");
 
         // register modules
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");

@@ -19,7 +19,7 @@ set(HEADER_FILES
     module/sofaDisplay/SofaDisplay.h
 	module/kriging/Kriging.h
 	module/scalingParameter/ScalingParameter.h
-	module/EnvManager/EnvManager.h
+    EnvManager.h
 	module/meshOptimizing/meshOptimizing.h
 )
 
@@ -29,7 +29,7 @@ set(SOURCE_FILES
     module/sofaDisplay/SofaDisplay.cpp
     module/kriging/Kriging.cpp
 	module/scalingParameter/ScalingParameter.cpp
-	module/EnvManager/EnvManager.cpp
+    EnvManager.cpp
 	module/meshOptimizing/meshOptimizing.cpp
 )
 
@@ -71,6 +71,8 @@ find_package(SofaPython REQUIRED)
 
 find_package(VTK 6.3.0 EXACT REQUIRED)
 include(${VTK_USE_FILE})
+set(SOFA_BUILD_SUFFIX CACHE string "suffix of sofa libraries (empty in release, _d in debug,...)")
+add_definitions(-DSOFA_BUILD_SUFFIX="${SOFA_BUILD_SUFFIX}")
 
 get_filename_component(SOFA_INSTALL_PREFIX "${SofaSimulation_DIR}/../../.." ABSOLUTE)
 message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
@@ -96,11 +98,6 @@ foreach(sofa_scenes_i ${SOFA_SCENES})
 	endif()
 endforeach()
 
-
-CONFIGURE_FILE(pathHelper.h.in ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h @ONLY)
-LIST(APPEND HEADER_FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h DESTINATION include)
-
 if(NOT MSVC_IDE)
 # sofa scene: copy to build tree
 foreach(SCENE ${SOFA_SCENES})
@@ -117,6 +114,8 @@ endforeach(SCENE ${SOFA_SCENES})
 file(COPY ${PIPER_DTD_PATH} DESTINATION .)
 file(COPY ${FORMAT_RULES_PATH} DESTINATION .)
 endif(NOT MSVC_IDE)
+
+    add_dependencies(piper copyAnatomyDb)
 
 install(FILES ${SOFA_SCENES} DESTINATION bin)
 install(FILES ${PIPER_DTD_PATH} DESTINATION bin)
@@ -187,6 +186,7 @@ endif()
 # dependencies installation
 
 if(WIN32)
+    include(${CMAKE_SOURCE_DIR}/cmake/installWindows.cmake)
     OPTION(PIPER_BUNDLEINSTALL "Use bundle install to resolve dll dependencies when installing PiperAPP" ON)
 
 #copying required external dlls as side-by-side for the application in the install package

@@ -24,7 +24,7 @@ SET(SOURCE_FILES meshOptimizerInterface.cpp
 	meshQualityVTK.cpp
 	meshQualityMesquite.cpp)
 
-find_package(VTK 6.3.0 EXACT REQUIRED)
+find_package(VTK 6.2 REQUIRED)
 include(${VTK_USE_FILE})
 
 

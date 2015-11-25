@@ -76,7 +76,12 @@ void Check::check()
         Metadata::LandmarkCont const& landmarks = Context::instance().model().metadata().landmarks();
         for(Metadata::LandmarkCont::const_iterator it = landmarks.begin() ; it != landmarks.end() ; ++it) {
             out << QString::fromStdString(it->second.name()) << ", ";
-            if (!anatomydb::isLandmark(it->second.name()))
+            bool resIsLandmark=false;
+            try{
+                resIsLandmark = anatomydb::isLandmark(it->second.name());
+            }
+            catch (std::runtime_error e){ out <<endl<< WARNING << e.what()<<endl; }
+            if (!resIsLandmark)
                 unknownLandmarkList.push_back(it->second.name());
             else {
                 std::vector<std::string> entityVec = anatomydb::getLandmarkBoneList(it->second.name());
@@ -191,6 +196,8 @@ void Check::check()
         for (hbm::JointTarget const& target : targetList.joint)
             out << QString::fromStdString(target.name()) << ", ";
         for (hbm::FrameToFrameTarget const& target : targetList.frameToFrame)
+            out << QString::fromStdString(target.name()) << ", ";
+        for (hbm::ScalingParameterTarget const& target : targetList.scalingparameter)
             out << QString::fromStdString(target.name()) << ", ";
         out << endl;
     }

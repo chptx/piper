@@ -92,21 +92,6 @@ ApplicationWindow {
         tooltip: qsTr("Clear recent projects")
         onTriggered: recentProjects.clear()
     }
-
-    Action {
-        id: loadTargetAction
-        text: qsTr("Load targets")
-        tooltip: qsTr("Load targets from file")
-//        iconSource: "qrc:///icon/document-open.png"
-        onTriggered: loadTargetDialog.open()
-    }
-    Action {
-        id: saveTargetAction
-        text: qsTr("Save targets")
-        tooltip: qsTr("Save targets to file")
-        onTriggered: saveTargetDialog.open()
-    }
-
 //    Action {
 //        id: debugAction
 //        text: qsTr("Debug")
@@ -232,10 +217,10 @@ ApplicationWindow {
 	
      Action {
         id: importTargetAction
-		enabled: false
+        enabled: context.hasModel
         text: qsTr("Import Targets")
-        tooltip: qsTr("Import target files (not implemented)")
-        //onTriggered: 
+        tooltip: qsTr("Import targets from file")
+        onTriggered: importTargetDialog.open()
     }
 	
 	Action {
@@ -264,10 +249,9 @@ ApplicationWindow {
 	
 	Action {
         id: exportTargetAction
-		enabled: false // context.hasModel
         text: qsTr("Export Targets")
-        tooltip: qsTr("Export targets in a file")
-        //onTriggered: exportDialog.open();
+        tooltip: qsTr("Export targets to file")
+        onTriggered: exportTargetDialog.open()
     }
 	
 	Action {
@@ -331,17 +315,17 @@ ApplicationWindow {
                 }
             }
         }
-        Action {
-            id: sofaSmoothingAction
-            checkable: true
-            text: qsTr("Sofa Smoothing")
-            iconSource: "qrc:///icon/module_smoothing.png"
-            tooltip: qsTr("Sofa Smoothing")
-            onToggled: {
-                if (checked)
-                    moduleLoader.setSource("qrc:///module/sofaSmoothing/sofaSmoothing.qml")
-            }
-        }
+//        Action {
+//            id: sofaSmoothingAction
+//            checkable: true
+//            text: qsTr("Sofa Smoothing")
+//            iconSource: "qrc:///icon/module_smoothing.png"
+//            tooltip: qsTr("Sofa Smoothing")
+//            onToggled: {
+//                if (checked)
+//                    moduleLoader.setSource("qrc:///module/sofaSmoothing/sofaSmoothing.qml")
+//            }
+//        }
         Action {
             id: sofaPositioningAction
             checkable: true
@@ -410,13 +394,6 @@ ApplicationWindow {
             MenuItem { action: importenvAction }
 			MenuSeparator { }
             MenuItem { action: quitAction }
-        }
-        Menu {
-            id: menuTarget
-            enabled: !context.isBusy
-            title: qsTr("Target")
-            MenuItem { action: loadTargetAction; text:"Load" }
-            MenuItem { action: saveTargetAction; text:"Save" }
         }
         Menu {
             id: menuKriging
@@ -502,19 +479,19 @@ ApplicationWindow {
                                 }
                             }
 						}
-                        Button {
-                            id: sofaSmoothingButton
-                            action: sofaSmoothingAction
-                            text: ""
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
+//                        Button {
+//                            id: sofaSmoothingButton
+//                            action: sofaSmoothingAction
+//                            text: ""
+//                            style: ButtonStyle {
+//                                padding {
+//                                    left: 5
+//                                    right: 5
+//                                    top: 5
+//                                    bottom: 5
+//                                }
+//                            }
+//                        }
 						Button {
 							id: sofaPositioningButton
                             action: sofaPositioningAction
@@ -666,21 +643,21 @@ ApplicationWindow {
     }
 	
 	FileDialog {
-        id: loadTargetDialog
-        title: qsTr("Open Target...")
-        nameFilters: ["Target files (*.xml)"]
+        id: importTargetDialog
+        title: qsTr("Import Target...")
+        nameFilters: ["Target files (*.ptt)"]
         onAccepted: {
-            context.loadTarget(loadTargetDialog.fileUrl)
+            context.loadTarget(importTargetDialog.fileUrl)
         }
     }
 
     FileDialog {
-        id: saveTargetDialog
-        title: qsTr("Save Target...")
+        id: exportTargetDialog
+        title: qsTr("Export Target...")
         selectExisting: false
-        nameFilters: ["Target files (*.xml)"]
+        nameFilters: ["Target files (*.ptt)"]
         onAccepted: {
-            context.saveTarget(saveTargetDialog.fileUrl)
+            context.saveTarget(exportTargetDialog.fileUrl)
         }
     }
 

@@ -238,6 +238,11 @@ Item {
                                     checked: true
                                     onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowSkin", checked)
                                 }
+                                CheckBox {
+                                    text: "Environment"
+                                    checked: true
+                                    onClicked: sofaScene.setDataValue("@/environment.activated", checked);
+                                }
                             }
                         }
                         GroupBox {

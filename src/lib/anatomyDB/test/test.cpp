@@ -14,6 +14,11 @@ TEST(AnatomyDB_test, synonymUnicity) {
     EXPECT_TRUE( anatomydb::checkSynonymUnicity() );
 }
 
+TEST(AnatomyDB_test, getReferenceName) {
+    EXPECT_EQ("Left_femur", anatomydb::getReferenceName("Left_femur"));
+    EXPECT_EQ("First_thoracic_vertebra", anatomydb::getReferenceName("T1"));
+}
+
 TEST(AnatomyDB_test, isAnatomicalEntity) {
     EXPECT_TRUE( anatomydb::isAnatomicalEntity("Skin") );
     EXPECT_TRUE( anatomydb::isAnatomicalEntity("Left_femur") );
@@ -43,8 +48,18 @@ TEST(AnatomyDB_test, getParentClassList) {
 }
 
 TEST(AnatomyDB_test, getPartOfList) {
-    std::vector<std::string> partOfList = anatomydb::getPartOfList("Right_hip_bone");
+    std::vector<std::string> partOfList = anatomydb::getPartOfList("Right_hip_bone", "Bone");
+    EXPECT_EQ(1, partOfList.size());
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Pelvic_skeleton")!=partOfList.end() );
+}
+
+TEST(AnatomyDB_test, getSubPartOfList) {
+    std::vector<std::string> subPartOfList = anatomydb::getSubPartOfList("Pelvic_skeleton", "Bone");
+    EXPECT_EQ(4, subPartOfList.size());
+    EXPECT_TRUE( std::find(subPartOfList.begin(), subPartOfList.end(), "Right_hip_bone")!=subPartOfList.end() );
+    EXPECT_TRUE( std::find(subPartOfList.begin(), subPartOfList.end(), "Left_hip_bone")!=subPartOfList.end() );
+    EXPECT_TRUE( std::find(subPartOfList.begin(), subPartOfList.end(), "Sacrum")!=subPartOfList.end() );
+    EXPECT_TRUE( std::find(subPartOfList.begin(), subPartOfList.end(), "Coccyx")!=subPartOfList.end() );
 }
 
 TEST(AnatomyDB_test, getSynonymList) {
@@ -59,7 +74,7 @@ TEST(AnatomyDB_test, getEntityBibliographyList) {
     EXPECT_TRUE( std::find(bibliographyList.begin(), bibliographyList.end(), "Kepple1997")!=bibliographyList.end() );
 }
 
-TEST(AnatomyDB_test, getLandmarkEntityList) {
+TEST(AnatomyDB_test, getLandmarkBoneList) {
     std::vector<std::string> entityList;
     entityList = anatomydb::getLandmarkBoneList("RASIS");
     ASSERT_EQ(2, entityList.size());

@@ -1,6 +1,14 @@
 Change Log     {#pageChangelog}
 ==========
 
+v0.5 - 12/2015
+--------------
+- [physics-posi] control over frame orientation, ability to remove controllers
+- [physics-posi] save some targets
+- [framework] target data structure as an input/output for modules, can be saved/loaded to/from an xml file
+- [framework] environment can be loaded from FE code files
+- [framework] piper application save/load project files which contain the FEModel, targets and environment.
+
 v0.4 - 09/2015
 --------------
 
