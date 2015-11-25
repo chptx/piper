@@ -81,7 +81,7 @@ install(TARGETS piper
     RUNTIME DESTINATION bin) # BUNDLE DESTINATION . COMPONENT Runtime - I think it is ony for macosx bundle
 
 file(GLOB PIPER_DTD_PATH
-        "${CMAKE_SOURCE_DIR}/../share/*.dtd")
+        "${CMAKE_SOURCE_DIR}/../share/*.dtd" "${CMAKE_SOURCE_DIR}/../share/*.ent")
 get_filename_component(PIPER_DTD_PATH "${PIPER_DTD_PATH}" ABSOLUTE)
 file(GLOB FORMAT_RULES_PATH
         "${CMAKE_SOURCE_DIR}/../share/formatrules/*.pfr") 
