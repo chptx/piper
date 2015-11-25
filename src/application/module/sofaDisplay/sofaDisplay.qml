@@ -119,7 +119,7 @@ Item {
     }
 
      function resetScene(){
-         if(sofaScene && sofaScene.status == 1){
+         if(sofaScene && sofaScene.status === 1){
             sofaScene.initGraphics(); //otherwise the following desactivated nodes would not (used not to ? might have been fixed in sofa) be inited by sofa visitor and would lead to segfault in visualmodel 
             mySofaDisplay.setWriteToFileActivated(sofaScene,false)
             mySofaDisplay.setEntitiesActivated(sofaScene,false)
@@ -131,7 +131,7 @@ Item {
             //TODO sofaViewer.culling=false
             //  mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayElement/visual","cullFace",0)
             //   sofaScene.reset();
-            busyIndicator:false
+            busyIndicator=false
         }
 
      }
