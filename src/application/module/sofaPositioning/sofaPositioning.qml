@@ -17,7 +17,6 @@ Item {
     property var viewers: SofaApplication.viewers // TODO: Move this somewhere else ?
 
     Component.onCompleted: {
-        sofaScene.asynchronous = true;
         var sceneFile = "file:scenePreparePositioning.py"
         if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
             sofaScene.reload()
@@ -36,12 +35,10 @@ Item {
             if (sofaScene.status === Scene.Ready) {
                 if (sofaPositioning.scenePreparation) {
                     sofaPositioning.scenePreparation = false;
-                    sofaScene.asynchronous = false;
                     sofaScene.source = "file:scenePositioning.py";
                 }
                 else {
                     // back to the default value
-                    sofaScene.asynchronous = true;
                     sofaPositioning.scenePreparation = true;
                     var boneIds = sofaScene.pythonInteractor.call("fixedBonesInteractor", "getBoneIds");
                     fixedBonesListModel.clear();

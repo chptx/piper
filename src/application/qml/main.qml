@@ -21,10 +21,6 @@ ApplicationWindow {
 
     property int itemMargin: 10
 
-    style: ApplicationWindowStyle {
-            background: null
-        }
-
     property var sofaScene: Scene { }
 
 //    Connections {
