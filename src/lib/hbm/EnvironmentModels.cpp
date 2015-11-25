@@ -142,7 +142,7 @@ namespace piper {
 			boost::filesystem::path filePath(file);
 			std::string filepath = boost::filesystem::absolute(filePath).parent_path().string();
 
-			element = model.FirstChildElement("piper")->FirstChildElement("EnvironmentModel");
+            element = model.RootElement()->FirstChildElement("EnvironmentModel");
 			while(element!=nullptr) {
 				std::vector<std::string> vtmp;
 				std::string name = element->Attribute("name");
