@@ -216,13 +216,8 @@ namespace piper {
     {
         m_projectAction = true;
         clearLog();
-        Context::log() << START << "New Empty Project" << lendl;
-        if (BatchEngine::instance().isBatchMode()) {
-            clear();
-        }
-        else {
-            m_projectOperationWatcher.setFuture(QtConcurrent::run(this, &Context::clear));
-        }
+        Context::log() << INFO << "New Empty Project" << lendl;
+        clear();
     }
 
     void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
