@@ -140,20 +140,20 @@ static vectors calf_contours_twist_axis_b_right=vectors(-451.628,136.33,22.6629)
 
 
 // Knee contour reference axes
-static vectors Knee_C1_axis_a = vectors(-393.898, -123.776, -58.449);
-static vectors Knee_C1_axis_b = vectors(-443.283, -131.509, -59.609);
+static vectors Knee_C1_axis_a = vectors(393.898, -123.776, -58.449);
+static vectors Knee_C1_axis_b = vectors(443.283, -131.509, -59.609);
 
-static vectors Knee_C2_axis_a = vectors(-405.114, -128.65, -55.5105);
-static vectors Knee_C2_axis_b = vectors(-355.79, -121.68, -59.8214);
+static vectors Knee_C2_axis_a = vectors(405.114, -128.65, -55.5105);
+static vectors Knee_C2_axis_b = vectors(355.79, -121.68, -59.8214);
 
-static vectors Knee_C3_axis_a = vectors(-417.886, -133.647, -50.3376);
-static vectors Knee_C3_axis_b = vectors(-369.532, -128.112, -61.7972);
+static vectors Knee_C3_axis_a = vectors(417.886, -133.647, -50.3376);
+static vectors Knee_C3_axis_b = vectors(369.532, -128.112, -61.7972);
 
-static vectors Knee_C4_axis_a = vectors(-429.382, -132.411, -41.3301);
-static vectors Knee_C4_axis_b = vectors(-382.791, -128.337, -59.0152);
+static vectors Knee_C4_axis_a = vectors(429.382, -132.411, -41.3301);
+static vectors Knee_C4_axis_b = vectors(382.791, -128.337, -59.0152);
 
-static vectors Knee_C5_axis_a = vectors(-437.471, -135.845, -26.2288);
-static vectors Knee_C5_axis_b = vectors(-481.096, -137.789, -1.875);
+static vectors Knee_C5_axis_a = vectors(437.471, -135.845, -26.2288);
+static vectors Knee_C5_axis_b = vectors(481.096, -137.789, -1.875);
 
 /********************** Knee Contour Reference Axis ***************************************/
 

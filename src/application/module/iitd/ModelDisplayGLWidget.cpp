@@ -4088,10 +4088,13 @@ void ModelDisplayGLWidget::repositioning(){
 		case 1:{
 			//Knee
 
+			
 
-			act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
+//@@			act.OnFlexionLeftLegKnee_2_parallel(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
 
-			act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
+//@			act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
+	
+//@			act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
 
 
 
@@ -4100,7 +4103,7 @@ void ModelDisplayGLWidget::repositioning(){
 		case 2:{
 			//Hip
 	
-			float angle = 58.44;
+/*			float angle = 58.44;
 
 			Entity const& entity = Context::instance().model().metadata().entity("hip_set");
 			std::set<Id> sidnodes; //stores node ids in a set
@@ -4111,7 +4114,7 @@ void ModelDisplayGLWidget::repositioning(){
 			tempselector = repo.getnodesbypart(entity2, tempselector, fem);
 
 			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1);
-
+			*/
 			
 			break;
 		}
@@ -4133,6 +4136,10 @@ void ModelDisplayGLWidget::repositioning(){
 		}
 	}
 
+
+
+
+	act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
 
 
 //@per_cont.txt
