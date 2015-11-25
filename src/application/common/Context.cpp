@@ -400,12 +400,8 @@ namespace piper {
 
     void Context::deleteEnvModel(std::string const& name) {
         m_projectAction = false;
-        Context::log() << START << "Delete envirnoment model: " << QString::fromStdString(name) << lendl;
-        if (BatchEngine::instance().isBatchMode())
-            environment().deleteEnvironmentModel(name);
-        else {
-            m_envOperationWatcher.setFuture(QtConcurrent::run(&wrap_EnvironementModel_del, &m_env, name));
-        }
+        Context::log() << START << "Delete environment model: " << QString::fromStdString(name) << lendl;
+        environment().deleteEnvironmentModel(name);
     }
 
 
