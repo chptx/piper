@@ -3,7 +3,7 @@
 
     <hbm>model_01.pmd</hbm>
     
-    <targetList version="0.5">
+    <targetList>
         <target type="FrameToFrame" activated="1">
             <name>W_Origin_to_B_Skull_x</name>
             <units length="m"/>
