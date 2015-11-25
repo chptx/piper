@@ -12,35 +12,40 @@ namespace piper {
 namespace meshoptimizing {
 
 
-
-
-struct TableQualityItemVTK {
-    TableQualityItemVTK(hbm::Id artid, QString partname, std::vector<int> critbefore, std::vector<int> critafter) :
-        m_partid(artid), m_partname(partname), m_critbefore(critbefore[0]), m_critafter(critafter[0]){}
-    TableQualityItemVTK(hbm::Id artid, QString partname, std::vector<int> critbefore) :
-        m_partid(artid), m_partname(partname), m_critbefore(critbefore[0]), m_critafter(-1){}
+struct TableQualityItem {
+    TableQualityItem(int n) {
+        m_critafter.resize(n);
+        std::fill(m_critafter.begin(), m_critafter.end(), -1);
+        m_critbefore.resize(n);
+        std::fill(m_critbefore.begin(), m_critbefore.end(), -1);
+    }
+    TableQualityItem(hbm::Id id, hbm::Id partid, QString partname, std::vector<int> critbefore, int n) :
+        m_id(id), m_partid(partid), m_partname(partname), m_critbefore(critbefore) {
+        m_critafter.resize(n);
+        std::fill(m_critafter.begin(), m_critafter.end(), -1);
+    }
+    qint32 m_id;
     qint32 m_partid;
     QString m_partname;
-    qint32 m_critbefore;
-    qint32 m_critafter;
+    std::vector<qint32> m_critbefore;
+    std::vector<qint32> m_critafter;
+
+    void setAfter(std::vector<int> critafter) {
+        m_critafter = critafter;
+    }
+    };
+
+struct TableQualityItemVTK : public TableQualityItem {
+    TableQualityItemVTK() : TableQualityItem(1) {}
+    TableQualityItemVTK(hbm::Id id, hbm::Id partid, QString partname, std::vector<int> critbefore) :
+        TableQualityItem(id, partid, partname, critbefore, 1) {}
 };
 
-struct TableQualityItemMES {
-    TableQualityItemMES(hbm::Id artid, QString partname, std::vector<int> critbefore, std::vector<int> critafter) :
-        m_partid(artid), m_partname(partname), m_invbefore(critbefore[1]), m_meanratiobefore(critbefore[0]),
-        m_invafter(critafter[1]), m_meanratioafter(critafter[0]){}
-    TableQualityItemMES(hbm::Id artid, QString partname, std::vector<int> critbefore) :
-        m_partid(artid), m_partname(partname), m_invbefore(critbefore[1]), m_meanratiobefore(critbefore[0]),
-        m_invafter(-1), m_meanratioafter(-1){}   
-    //TableQualityItemMES(hbm::Id artid, QString partname, int invbefore) :
-    //    m_partid(artid), m_partname(partname), m_invbefore(invbefore), m_meanratiobefore(-1),
-    //    m_invafter(-1), m_meanratioafter(-1){}   
-    qint32 m_partid;
-    QString m_partname;
-    qint32 m_invbefore;
-    double m_meanratiobefore;
-    qint32 m_invafter;
-    double m_meanratioafter;
+struct TableQualityItemMES : public TableQualityItem  {
+    TableQualityItemMES() : TableQualityItem(2) {}
+    TableQualityItemMES(hbm::Id id, hbm::Id partid, QString partname, std::vector<int> critbefore) :
+        TableQualityItem(id, partid, partname, critbefore, 2) {}
+
 };
 
 class TableQualityModel : public QAbstractListModel {
@@ -52,10 +57,12 @@ public:
     bool isComputed() const;
     virtual void clear() = 0;
     virtual void resetThreshold() = 0;
-    virtual void construct(hbm::VId& vid, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum)=0;
+    virtual void construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum) = 0;
     virtual void setThreshold(QString& metric, const QVariant &value) = 0;
     virtual double getThreshold(QString& metric) const = 0;
     virtual std::map<meshoptimizer::QualityMetrics, double>& getThreshold() { return m_threshold; };
+    QList<TableQualityItem*> items;
+
 protected:
     std::map<meshoptimizer::QualityMetrics, double> m_threshold;
     bool m_iscomputed;
@@ -91,13 +98,13 @@ public:
 		return setData(index(row,0), value, role);
 	}
 	Qt::ItemFlags flags(const QModelIndex &index) const;
-    void construct(hbm::VId& vid, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum);
+    void construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum);
 	void clear();
     void setThreshold(QString& metric, const QVariant &value);
     double getThreshold(QString& metric) const;
     void resetThreshold();
-	//private:
-    QList<TableQualityItemVTK*> items;
+    //const for default value of threshold
+    const double defautScaledJacobian = 0.15;
 };
 
 class TableQualityModelMES : public TableQualityModel
@@ -126,13 +133,13 @@ public:
         return setData(index(row, 0), value, role);
     }
     Qt::ItemFlags flags(const QModelIndex &index) const;
-    void construct(hbm::VId& vid, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum);
+    void construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum);
     void clear();
     void setThreshold(QString& metric, const QVariant &value);
     double getThreshold(QString& metric) const;
     void resetThreshold();
-    //private:
-    QList<TableQualityItemMES*> items;
+    //const for default value of threshold
+    const double defautMeanRatio = 300;
 };
 
 
@@ -156,7 +163,6 @@ private:
 class MeshOptimizing : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(QString optimMessage READ optimMessage NOTIFY optimMessageChanged)
     Q_PROPERTY(bool isBusy READ isBusy NOTIFY isBusyChanged)
     Q_PROPERTY(TableQualityModel* m_tablemodel READ getModel() NOTIFY modelChanged)
 
@@ -176,16 +182,18 @@ public:
     void setBusy(bool busy);
     void setOptimizer();
 
-    void doMeshOptim(hbm::HumanBodyModel* fem);
-    QString const& optimMessage() const { return m_outMessage; }
+    void doOptimMesh(hbm::HumanBodyModel* fem);
+    bool doComputeQuality(hbm::HumanBodyModel* fem);
 
 public slots:
     void reset();
     void onOptimStarted();
     void onOptimFinished();
-    void doingMeshOptim();
+    void optimMesh();
     bool computeQuality();
-    
+    void setoptionInverted(const QVariant &value);
+    void setoptionMeanRatio(const QVariant &value);
+
 signals:
     void optimMessageChanged();
     void modelChanged();
@@ -198,20 +206,17 @@ private:
     tableQualityManager m_tablemanager;
     meshoptimizer::meshOptimizerInterface myoptimizer;
 	//void applyscaling( piper::hbm::HumanBodyModel& hbm, std::string& name, piper::hbm::SId& sid, double scalefactor);
-    hbm::VId m_vid, m_vidafter; //id of group elem3E with poor quality
-    std::vector<std::vector<int>> m_vnum, m_vnumafter; //number of element in each group with poor quality
-    std::vector<hbm::Id> m_vpartid;
-    std::vector<std::string> m_vpartname;
-    std::vector<std::string> m_vpartkeywords;
+    std::map<std::string, bool> m_option;
 
     meshoptimizer::METRIC_TYPE m_metric;
-    QFutureWatcher<void> m_optimWatcher;
-    QString m_outMessage;
-    QTextStream m_outStream;
-    QTextStream& LogStream() { return m_outStream; }
-    void clearLog();
+    //QFutureWatcher<void> m_optimWatcher;
 
-    bool doComputeQuality(hbm::HumanBodyModel* fem);
+    //option for mesh optimization to select groups to be optimized
+    bool ElementInverted;
+    bool ElementMeaRation;
+
+
+
 
 ;
 };

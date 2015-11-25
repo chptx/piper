@@ -40,6 +40,11 @@ namespace piper {
                 initialize(*m_fem);
         }
 
+        METRIC_TYPE meshOptimizerInterface::getMetric() const {
+            return m_metricType;
+        }
+
+
         void meshOptimizerInterface::initialize(piper::hbm::FEModel& fem) {
             reset();
             m_fem = &fem;
@@ -60,10 +65,11 @@ namespace piper {
             int count = 0;
             for (it = threshold.begin(); it != threshold.end(); ++it) {
                 hbm::VId vididentified;
-                if (it->first != QualityMetrics::MESQUITE_Inverted)
-                    vididentified = m_quality->findmetricsbelow_3D(it->first, it->second);
-                else
+                if (it->first == QualityMetrics::MESQUITE_Inverted)
                     vididentified = m_quality->findmetricsequal_3D(it->first, it->second);
+                else
+                    vididentified = m_quality->findmetricsbelow_3D(it->first, it->second);
+
                 //
                 std::sort(vididentified.begin(), vididentified.end());
                 // list of part groups 3D with poor quality elements
@@ -98,7 +104,7 @@ namespace piper {
 
         //void meshOptimizerInterface::optimizeMeshQuality(std::vector<hbm::ElemDef>& elemdef, hbm::Nodes& nd) {
         //    meshOptimizer myoptimizer;
-        //    myoptimizer.setMesh(elemdef, nd);
+        //    //myoptimizer.setMesh(elemdef, nd);
         //    Mesquite2::MsqError err;
         //    myoptimizer.mark_skin_fixed(err);
         //    myoptimizer.optmizeMesh_Untangle();

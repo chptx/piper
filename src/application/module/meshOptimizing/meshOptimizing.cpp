@@ -37,7 +37,7 @@ namespace piper {
 
 
         TableQualityModelVTK::TableQualityModelVTK(QObject *parent) : TableQualityModel(parent) {
-            m_threshold[meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN] = 0.15;
+            m_threshold[meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN] = defautScaledJacobian;
         }
 
         int TableQualityModelVTK::columnCount(const QModelIndex &parent) const {
@@ -54,8 +54,8 @@ namespace piper {
             switch (role) {
             case PartId: return items[index.row()]->m_partid;
             case PartName: return items[index.row()]->m_partname;
-            case NumBefore: return items[index.row()]->m_critbefore;
-            case NumAfter: return items[index.row()]->m_critafter;
+            case NumBefore: return items[index.row()]->m_critbefore[0];
+            case NumAfter: return items[index.row()]->m_critafter[0];
             }
         }
 
@@ -73,10 +73,9 @@ namespace piper {
             switch (role) {
             case PartId: items[index.row()]->m_partid = value.toInt(); break;
             case PartName: items[index.row()]->m_partname = value.toString(); break;
-            case NumBefore: items[index.row()]->m_critbefore = value.toInt(); break;
+            case NumBefore: items[index.row()]->m_critbefore[0] = value.toInt(); break;
             case NumAfter: {
-                //if (value.toInt() >= 0)
-                items[index.row()]->m_critafter = value.toInt();
+                items[index.row()]->m_critafter[0] = value.toInt();
                 break;
             }
             }
@@ -96,10 +95,10 @@ namespace piper {
             items.clear();
         }
 
-        void TableQualityModelVTK::construct(hbm::VId& vid, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum) {
+        void TableQualityModelVTK::construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum) {
             clear();
             for (size_t n = 0; n < vid.size(); n++) {
-                items.append(new TableQualityItemVTK(vid[n], QString::fromStdString(vname[n]), vnum[n]));
+                items.append(new TableQualityItemVTK(vid[n], vidpart[n], QString::fromStdString(vname[n]), vnum[n]));
             }
 
         }
@@ -122,12 +121,12 @@ namespace piper {
 
         void TableQualityModelVTK::resetThreshold() {
             m_threshold.clear();
-            m_threshold[meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN] = 0.15;
+            m_threshold[meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN] = defautScaledJacobian;
         }
 
         TableQualityModelMES::TableQualityModelMES(QObject *parent) : TableQualityModel(parent) {
             m_threshold[meshoptimizer::QualityMetrics::MESQUITE_Inverted] = 1;
-            m_threshold[meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio] = 0.15;
+            m_threshold[meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio] = defautMeanRatio;
         }
 
         int TableQualityModelMES::columnCount(const QModelIndex &parent) const {
@@ -144,10 +143,10 @@ namespace piper {
             switch (role) {
             case PartId: return items[index.row()]->m_partid;
             case PartName: return items[index.row()]->m_partname;
-            case InvBefore: return items[index.row()]->m_invbefore;
-            case MeanrationBefore: return items[index.row()]->m_meanratiobefore;
-            case InvAfter: return items[index.row()]->m_invafter;
-            case Meanrationafter: return items[index.row()]->m_meanratioafter;
+            case InvBefore: return items[index.row()]->m_critbefore[1];
+            case MeanrationBefore: return items[index.row()]->m_critbefore[0];
+            case InvAfter: return items[index.row()]->m_critafter[1];
+            case Meanrationafter: return items[index.row()]->m_critafter[0];
             }
         }
 
@@ -167,19 +166,19 @@ namespace piper {
             switch (role) {
             case PartId: items[index.row()]->m_partid = value.toInt(); break;
             case PartName: items[index.row()]->m_partname = value.toString(); break;
-            case InvBefore: items[index.row()]->m_invbefore = value.toInt(); break;
-            case MeanrationBefore: items[index.row()]->m_meanratiobefore = value.toDouble(); break;
-            case InvAfter: items[index.row()]->m_invafter = value.toInt(); break;
-            case Meanrationafter: items[index.row()]->m_meanratioafter = value.toDouble(); break;
+            case InvBefore: items[index.row()]->m_critbefore[1] = value.toInt(); break;
+            case MeanrationBefore: items[index.row()]->m_critbefore[0] = value.toDouble(); break;
+            case InvAfter: items[index.row()]->m_critafter[1] = value.toInt(); break;
+            case Meanrationafter: items[index.row()]->m_critafter[0] = value.toDouble(); break;
             }
             emit dataChanged(index, index);
             return true;
         }
 
-        void TableQualityModelMES::construct(hbm::VId& vid, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum) {
+        void TableQualityModelMES::construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum) {
             clear();
             for (size_t n = 0; n < vid.size(); n++) {
-                items.append(new TableQualityItemMES(vid[n], QString::fromStdString(vname[n]), vnum[n]));
+                items.append(new TableQualityItemMES(vid[n], vidpart[n], QString::fromStdString(vname[n]), vnum[n]));
             }
         }
 
@@ -214,14 +213,16 @@ namespace piper {
         void TableQualityModelMES::resetThreshold() {
             m_threshold.clear();
             m_threshold[meshoptimizer::QualityMetrics::MESQUITE_Inverted] = 1;
-            m_threshold[meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio] = 0.15;
+            m_threshold[meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio] = defautMeanRatio;
         }
         
         
         MeshOptimizing::MeshOptimizing() : m_tablemodel(new TableQualityModelVTK()), m_metric(METRIC_TYPE::VTK),
-            m_busy(false),
-            m_outMessage(), m_outStream(&m_outMessage, QIODevice::Append)
+            m_busy(false), ElementInverted(false), ElementMeaRation(false)
         {
+            m_option["mes_inverted"] = true;
+            m_option["mes_mean_ration"] = true;
+
             connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
             //connect(this, &MeshOptimizing::isBusyChanged, &Context::instance(), &Context::isBusy);
             //connect(&Context::instance(), &Context::isBusyChanged, this, &MeshOptimizing::isBusyChanged);
@@ -267,12 +268,6 @@ namespace piper {
             }
         }
 
-        void MeshOptimizing::clearLog()
-        {
-            m_outMessage.clear();
-            emit optimMessageChanged();
-        }
-
         void MeshOptimizing::onOptimStarted() {
             setBusy(true);
         }
@@ -299,63 +294,78 @@ namespace piper {
         }
 
         
-        void MeshOptimizing::doingMeshOptim(){
+        void MeshOptimizing::optimMesh(){
             Context::log() << START << QStringLiteral("Apply mesh optimization...") << lendl;
+            doOptimMesh(&Context::instance().model());
             //m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doMeshOptim, &Context::instance().model()));
 
         }
 
-        void MeshOptimizing::doMeshOptim(hbm::HumanBodyModel* hbm){
+        void MeshOptimizing::doOptimMesh(hbm::HumanBodyModel* hbm){
             //hbm::Id curid;
             //std::string curname;
             //std::string curkeyword;
-            //for (size_t n = 0; n < m_vid.size(); n++) {
-            //    hbm->fem().getInfoId<hbm::GroupElements3D>(m_vid[n], curkeyword, curid, curname);
-            //    std::cout << " Apply mesh optimization to " << hbm->fem().get<hbm::GroupElements3D>(m_vid[n])->getName() <<
-            //        " -" << m_vid[n] << std::endl;
-            //    //out << INFO << " Apply mesh optimization to " << QString::fromStdString(fem.get<hbm::GroupElements3D>(m_vid[n])->getName()) <<
-            //    //    " -" << m_vid[n] << lendl;
-            //    //emit infooptimChanged();
-            //    //
-            //    hbm::FEModel femoptim;
-            //    hbm::SId cur = hbm->fem().get<hbm::GroupElements3D>(m_vid[n])->get();
-            //    hbm::VId nid;
-            //    for (hbm::SId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
-            //        hbm::ElemDef& elem = hbm->fem().get<hbm::Element3D>(*ite)->get();
-            //        nid.insert(nid.end(), elem.begin(), elem.end());
-            //        femoptim.set<hbm::Element3D>(hbm->fem().get<hbm::Element3D>(*ite));
-            //    }
-            //    std::sort(nid.begin(), nid.end());
-            //    hbm::VId::iterator it;
-            //    it = std::unique(nid.begin(), nid.end());
-            //    nid.resize(std::distance(nid.begin(), it));
-            //    for (hbm::VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
-            //        femoptim.set<hbm::Node>(hbm->fem().get<hbm::Node>(*itn));
-            //    }
-            //    femoptim.setMeshDef_INDEX();
-            //    std::vector<ElemDef> elemedef;
-            //    hbm::Elements3D const& elem3d = femoptim.getElements3D();
-            //    for (hbm::Elements3D::const_iterator ite = elem3d.begin(); ite != elem3d.end(); ++ite)
-            //        elemedef.push_back(elem3d.curDef(ite)->get());
-            //    myoptimizer.optimizeMeshQuality(elemedef, femoptim.getNodes());
-            //    femoptim.setMeshDef_NID();
+            if (!myoptimizer.isOptimized()) {
+                VId vid;
+                for (QList<TableQualityItem*>::iterator it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
+                    vid.push_back((*it)->m_id);
+                    //hbm->fem().getInfoId<hbm::GroupElements3D>((*it)->m_id, curkeyword, curid, curname);
+                    //std::cout << " Apply mesh optimization to " << hbm->fem().get<hbm::GroupElements3D>((*it)->m_id)->getName() <<
+                    //    " -" << (*it)->m_id << std::endl;
+                    // check option
+                    bool spy;
+                    if ((ElementInverted) && ((*it)->m_critbefore[1] > 0))
+                        spy = true;
+                    if ((ElementMeaRation) && ((*it)->m_critbefore[0] > 0))
+                        spy = true;
+                    if (spy) {
+                        myoptimizer.optimizeMeshQuality((*it)->m_id);
 
-            //}
-            //myoptimizer.computeMeshQuality();
-            //myoptimizer.identifyLowQualityGroup(m_threshold, m_vidafter, m_vnumafter);
+                        //hbm::FEModel femoptim;
+                        //hbm::SId cur = hbm->fem().get<hbm::GroupElements3D>((*it)->m_id)->get();
+                        //hbm::VId nid;
+                        //for (hbm::SId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
+                        //    hbm::ElemDef& elem = hbm->fem().get<hbm::Element3D>(*ite)->get();
+                        //    nid.insert(nid.end(), elem.begin(), elem.end());
+                        //    femoptim.set<hbm::Element3D>(hbm->fem().get<hbm::Element3D>(*ite));
+                        //}
+                        //std::sort(nid.begin(), nid.end());
+                        //hbm::VId::iterator it;
+                        //it = std::unique(nid.begin(), nid.end());
+                        //nid.resize(std::distance(nid.begin(), it));
+                        //for (hbm::VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
+                        //    femoptim.set<hbm::Node>(hbm->fem().get<hbm::Node>(*itn));
+                        //}
+                        //femoptim.setMeshDef_INDEX();
+                        //std::vector<ElemDef> elemedef;
+                        //hbm::Elements3D const& elem3d = femoptim.getElements3D();
+                        //for (hbm::Elements3D::const_iterator ite = elem3d.begin(); ite != elem3d.end(); ++ite)
+                        //    elemedef.push_back(elem3d.curDef(ite)->get());
+                        //meshOptimizerInterface myoptimizerGroup;
+                        //myoptimizerGroup.setMetric(myoptimizer.getMetric());
+                        //myoptimizer.optimizeMeshQuality(elemedef, femoptim.getNodes());
+                        ////femoptim.setMeshDef_NID();
+                    }
+                }
+                hbm::VId vidafter;
+                std::vector<std::vector<int>> vnumafter;
+                myoptimizer.computeMeshQuality();
+                myoptimizer.identifyLowQualityGroup(m_tablemodel->getThreshold(), vidafter, vnumafter);
 
-
-            //hbm::VId::const_iterator itv;
-            //for (size_t n = 0; n < m_vid.size(); ++n) {
-            //    itv = std::find(m_vidafter.begin(), m_vidafter.end(), m_vid[n]);
-            //    if (itv != m_vidafter.end()) {
-            //        size_t nn = itv - m_vidafter.begin();
-            //        m_tablemodel->setData(n, 3, m_vnumafter[nn]);
-            //    }
-            //    else
-            //        m_tablemodel->setData(n, 3, 0);
-            //}
-            //return;
+                hbm::VId::const_iterator itv;
+                for (QList<TableQualityItem*>::iterator it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
+                    itv = std::find(vidafter.begin(), vidafter.end(), (*it)->m_id);
+                    if (itv != vidafter.end()) {
+                        size_t nn = itv - vidafter.begin();
+                        (*it)->setAfter(vnumafter[nn]);
+                    }
+                    else {
+                        std::vector<int> tmpafter(2, 0);
+                        (*it)->setAfter(tmpafter);
+                    }
+                }
+                emit modelChanged();
+            }
         }
 
         bool MeshOptimizing::computeQuality() {
@@ -364,10 +374,6 @@ namespace piper {
             modelChanged();
             //
             // clear internal variable to generate data model
-            m_vid.clear();
-            m_vnum.clear();
-            m_vpartid.clear();
-            m_vpartname.clear();
 
             Context::log() << START << "Compute quality..." << lendl;
             setBusy(true);
@@ -386,21 +392,27 @@ namespace piper {
                     myoptimizer.initialize(hbm->fem());
                     myoptimizer.computeMeshQuality();
                 }
-                myoptimizer.identifyLowQualityGroup(m_tablemodel->getThreshold(), m_vid, m_vnum);
+                std::vector<std::vector<int>> vnum;
+                hbm::VId vid;
+                myoptimizer.identifyLowQualityGroup(m_tablemodel->getThreshold(), vid, vnum);
+                
                 hbm::FEModel const& fem = hbm->fem();
                 hbm::Id curid;
                 std::string curname;
                 std::string curkeyword;
-                if (m_vid.size() > 0) {
+                hbm::VId vpartid;
+                std::vector<std::string> vpartname;
+                std::vector<std::string> vpartkeywords;
+                if (vid.size() > 0) {
                     Context::log() << INFO << "Identify parts according to threshold value..." << lendl;
-                    for (hbm::VId::const_iterator it = m_vid.begin(); it != m_vid.end(); ++it) {
+                    for (hbm::VId::const_iterator it = vid.begin(); it != vid.end(); ++it) {
                         fem.getInfoId<hbm::GroupElements3D>(*it, curkeyword, curid, curname);
-                        m_vpartid.push_back(curid);
-                        m_vpartname.push_back(fem.get<hbm::GroupElements3D>(*it)->getName());
-                        m_vpartkeywords.push_back(curkeyword);
+                        vpartid.push_back(curid);
+                        vpartname.push_back(fem.get<hbm::GroupElements3D>(*it)->getName());
+                        vpartkeywords.push_back(curkeyword);
                     }
                 }
-                m_tablemodel->construct(m_vpartid, m_vpartname, m_vnum);
+                m_tablemodel->construct(vid, vpartid, vpartname, vnum);
                 m_tablemodel->setIsComputed(true);
                 return true;
             }
@@ -444,6 +456,15 @@ namespace piper {
         void MeshOptimizing::setThreshold(QString metric, const QVariant &value) {
             m_tablemodel->setThreshold(metric, value);
         }
+
+        void MeshOptimizing::setoptionInverted(const QVariant &value) {
+            ElementInverted = value.toBool();
+        }
+
+        void MeshOptimizing::setoptionMeanRatio(const QVariant &value) {
+            ElementMeaRation = value.toBool();
+        }
+
 
         tableQualityManager::tableQualityManager() : m_mes(nullptr), m_vtk(nullptr) {};
 

@@ -71,7 +71,7 @@ Item {
                     title: "Nb Elements after"
                     movable: false
                     resizable: false
-                    visible: true
+                    visible: false
                 } // TableViewColumn
             } // TableView VTK
             TableView {
@@ -123,7 +123,7 @@ Item {
                     title: "Nb Elements Inverted after"
                     movable: false
                     resizable: false
-                    visible: true
+                    visible: false
                 } // TableViewColumn
                 TableViewColumn {
                     id: meanrationafter
@@ -131,11 +131,12 @@ Item {
                     title: "MeanRatio after"
                     movable: false
                     resizable: false
-                    visible: true
+                    visible: false
                 } // TableViewColumn
             } // TableView Mesquite
 
         }//Rectangle
+
 
 
         Rectangle {
@@ -157,18 +158,9 @@ Item {
             }
             Component.onCompleted: {
                 context.modelChanged.connect(optimGUI.reset);
+                optioninverted.setoptionInverted.connect(myMeshoptimizing.setoptionInverted)
             }
 
-
-            Button {
-                id: applyMeshOptim
-                anchors.top: parent.top
-                anchors.topMargin: 30
-                anchors.right: parent.right
-                anchors.rightMargin: 30
-                action: applyMeshOptimAction
-                visible: false
-            } // Button
             ComboBox {
                 id: selectMetric
                 model: [ "VTK", "Mesquite" ]
@@ -193,7 +185,7 @@ Item {
                         tablemesquite.visible=false
                         tablevtk.visible=true
                         tablevtk.width=tablemesquite.width
-                        //tablevtk.model=myMeshoptimizing.getModel()
+                        applyMeshOptim.visible=false;
                     }
                     else if (currentIndex===1) {
                         //console.info("active mesquite")
@@ -207,6 +199,7 @@ Item {
                         tablemesquite.visible=true
                         tablevtk.visible=false
                         tablemesquite.width=tablevtk.width
+                        applyMeshOptim.visible=true;
                     }
                 }
             } // Button
@@ -218,7 +211,18 @@ Item {
                 anchors.rightMargin: 10
                 anchors.left: optimGUI.left
                 anchors.leftMargin: 10
-                action: computeQualityAction
+                action:  computeQualityAction
+            } // Button
+            Button {
+                id: applyMeshOptim
+                anchors.top: rectVTK.bottom
+                anchors.topMargin: 10
+                anchors.right: optimGUI.right
+                anchors.rightMargin: 10
+                anchors.left: optimGUI.left
+                anchors.leftMargin: 10
+                action: applyMeshOptimAction
+                visible: false
             } // Button
             Rectangle {
                 id: rectVTK
@@ -227,7 +231,7 @@ Item {
                 anchors.top: computeQuality.bottom
                 anchors.topMargin: 10
                 anchors.bottom: optimGUI.bottom
-                anchors.bottomMargin: 10
+                anchors.bottomMargin: 40
                 anchors.right: optimGUI.right
                 anchors.rightMargin: 5
                 anchors.left: optimGUI.left
@@ -274,7 +278,7 @@ Item {
                 anchors.top: computeQuality.bottom
                 anchors.topMargin: 10
                 anchors.bottom: optimGUI.bottom
-                anchors.bottomMargin: 10
+                anchors.bottomMargin: 40
                 anchors.right: optimGUI.right
                 anchors.rightMargin: 5
                 anchors.left: optimGUI.left
@@ -313,17 +317,34 @@ Item {
                         }
                     }
                 }
+                Column {
+                    anchors.top: mesmeanratio.bottom
+                    anchors.topMargin: 10
+                    anchors.left: rectMES.left
+                    anchors.leftMargin: 5
+                    id: mesoptionoptim
+                    CheckBox {
+                        id: optioninverted
+                        text: qsTr("Remove inverted elements")
+                        checked: true
+                        signal setoptionInverted(bool value)
+                        onClicked: {
+                            optioninverted.setoptionInverted(optioninverted.checked)
+                        }
+                    }
+                    CheckBox {
+                        id: optionmeanratio
+                        text: qsTr("Improve mean ratio")
+                        checked: true
+                        signal setoptionMeanRatio(bool value)
+                        onClicked: {
+                            optionmeanratio.setoptionMeanRatio(optionmeanratio.checked)
+                        }
+                    }
+                }
             }//rectMES
         } // Rectangle
-
     } // SplitViewVertical
-
-    Action {
-        id: applyMeshOptimAction
-        text: qsTr("Apply Mesh Optimization")
-        shortcut: StandardKey.Refresh
-        onTriggered: myMeshoptimizing.doingMeshOptim()
-    }
 
     Action {
         id: computeQualityAction
@@ -345,6 +366,19 @@ Item {
                     mesmeanratio.minimumValue=myMeshoptimizing.getMinMetricValue(qsTr("meanratio"))
                     mesmeanratio.value=myMeshoptimizing.getThreshold(qsTr("meanratio"))
                 }
+            }
+        }
+    }
+
+    Action {
+        id: applyMeshOptimAction
+        text: qsTr("Apply Mesh Optimization")
+        shortcut: StandardKey.Refresh
+        onTriggered: {
+            myMeshoptimizing.optimMesh()
+            if (selectMetric.currentIndex===1) {
+                meanrationafter.visible=true
+                invafter.visible=true
             }
         }
     }

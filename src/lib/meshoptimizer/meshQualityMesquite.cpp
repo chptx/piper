@@ -55,7 +55,7 @@ namespace piper {
             Mesquite2::QualityAssessor qa(&untangle_metric, 0, 0.0, false, m_metrics[QualityMetrics::MESQUITE_UntangleBeta].c_str(), true, m_metrics[QualityMetrics::MESQUITE_Inverted].c_str());
             qa.add_quality_assessment(&inverse_mean_ratio, 0, 0, m_metrics[QualityMetrics::MESQUITE_InverseMeanRatio].c_str(), 0);
             qa.add_quality_assessment(&conditionnumber, 0, 0, m_metrics[QualityMetrics::MESQUITE_ConditionNumber].c_str(), 0);
-            qa.disable_printing_results();
+            //qa.disable_printing_results();
             qa.loop_over_mesh(&mesh_domain, &setting, err);
             //qa.print_summary(std::cout);
             //
@@ -330,6 +330,21 @@ namespace piper {
         double meshQualityMesquite::getMaxValueMetric3D(meshoptimizer::QualityMetrics const& metric) const {
             std::vector<double> values;
             getQualityMetrics_3D(metric, values);
+            //
+            Mesquite2::MsqError err;
+            // get all element handle
+            std::vector<Mesquite2::Mesh::ElementHandle> elementH;
+            m_mesh->get_all_elements(elementH, err);
+            // get eid tag data
+            VId eid;
+            eid.resize(m_mesh->getNumberElements());
+            Mesquite2::TagHandle tag_eid = m_mesh->tag_get("eid", err);
+            std::vector<double>::const_iterator itt=std::max_element(values.begin(), values.end());
+            size_t index = itt - values.begin();
+            std::string key, idstr;
+            hbm::Id id;
+            m_fem->getInfoId<hbm::Element3D>(eid[index], key, id, idstr);
+            std::cout << index << " - " << eid[index] << " - " << key << " - " << id << " - " << *std::max_element(values.begin(), values.end()) << std::endl;
             //
             return *std::max_element(values.begin(), values.end());
         }
