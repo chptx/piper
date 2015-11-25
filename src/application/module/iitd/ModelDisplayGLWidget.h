@@ -102,6 +102,10 @@ public:
 
 	void displayPoints();
 
+
+	void pushElement(const piper::hbm::ElementType& ElementType, double x = 0, double y = 0, double z = 0, double vbElem[4 * 3] = 0, double vertices[8 * 3] = 0, int i = 0);
+
+
 //DEFAULT ==============================================================================================
 
 	void prepare_buffers_elements1D();
@@ -264,8 +268,8 @@ private:
 	bool IsEntityBufferPrepared;
 
 	// vertex buffers
-	std::vector<float> vlines, vtriangles, vquadtriangles;
-	std::vector<float> mod_vlines, mod_vtriangles, mod_vquadtriangles;
+	std::vector<float> elt_bar, vtriangles, vquadtriangles;
+	std::vector<float> mod_elt_bar, mod_vtriangles, mod_vquadtriangles;
 	std::vector<float> bctriangles, bcquadtriangles;
 
 	// vertex buffers for entty based selection
@@ -278,7 +282,7 @@ private:
 	 GLuint pickingColorID ;
 
 	// color buffers
-	std::vector<float> clines, ctriangles, cquadtriangles;
+	std::vector<float> elt_bar_c, ctriangles, cquadtriangles;
 	std::vector<float> nodeID_clines, nodeID_ctriangles, nodeID_cquadtriangles;
 
 	std::vector<float> entity_clines, entity_ctriangles, entity_cquadtriangles;
