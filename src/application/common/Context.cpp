@@ -597,6 +597,7 @@ namespace piper {
             Context::log() << WARNING << "No Human Body Model in project  " << m_projectFile.path() << lendl;
 
 
+        // todo: take care of format_rules delivered with piper app
         std::vector<std::vector<std::string>> v_env = m_env.read(file);
         for (std::vector<std::vector<std::string>>::const_iterator it = v_env.begin(); it != v_env.end(); ++it) {
             addenvModel((*it)[0], (*it)[1], (*it)[2], (*it)[3], m_projectAction);
@@ -630,6 +631,7 @@ namespace piper {
         xmlPiper->InsertEndChild(element);
 
         // environment models
+        // todo: take care of format_rules delivered with piper app
         m_env.serializeXml(xmlPiper, filepathabs);
 
         // write tinyxml document

@@ -4,7 +4,7 @@
     <hbm>model_01.pmd</hbm>
     
     <EnvironmentModel name="Env_test">
-        <format_rules>Formatrules_LSDyna_Fixed.pfr</format_rules>
+        <format_rules>../../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
         <file>env.dyn</file>
         <units length="cm"/>
     </EnvironmentModel>
