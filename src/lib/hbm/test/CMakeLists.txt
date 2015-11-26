@@ -37,7 +37,7 @@ endif()
     
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
 IF(MSVC_IDE)
-        SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${Boost_LIBRARY_DIR};")
+        SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin")
 
 	SET(USERFILE_WORKINGDIR "${CMAKE_CURRENT_SOURCE_DIR}")
     # Configure the template file
@@ -50,7 +50,7 @@ IF(WIN32)
       foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
 		set (NEWPATH $ENV{PATH})
 	    STRING(REPLACE ";" "\\;" NEWPATH "${NEWPATH}")
-		set (NEWPATH "${tinyxml2_BINARY_DIR}/${CONFIGURATION}/\;${hbm_BINARY_DIR}/${CONFIGURATION}/\;${Boost_LIBRARY_DIR}\;${NEWPATH}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
+		set (NEWPATH "${tinyxml2_BINARY_DIR}/${CONFIGURATION}/\;${hbm_BINARY_DIR}/${CONFIGURATION}/\;${Boost_LIBRARY_DIR}\;${VTK_INSTALL_PREFIX}/bin\;${NEWPATH}") #escape semicolon in the string, otherwise only the first path from the semicolon separated list would be taken into account
         set_tests_properties(test_hbm_${CONFIGURATION} PROPERTIES ENVIRONMENT  "PATH=${NEWPATH}")
       endforeach()
 ENDIF(WIN32)
