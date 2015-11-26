@@ -1,36 +1,6 @@
-<!ELEMENT targetList (target*)>
-<!ATTLIST targetList version CDATA #REQUIRED>
+<!ENTITY % target SYSTEM "./target.ent">
 
-<!ELEMENT target (name,units?,value+,
-       ((landmarkSource,landmarkTarget) |
-        (landmark) |
-        (joint) |
-        (frameSource,frameTarget) |
-        (hbmparameter))
-        )>
+<!ELEMENT piper-target (targetList*)>
+<!ATTLIST piper-target version CDATA #REQUIRED>
 
-<!ATTLIST target type (AnthropometricLength|Landmark|Joint|FrameToFrame|ScalingParameter) #REQUIRED>
-<!ATTLIST target activated (true|1|false|0) #IMPLIED>
-
-<!-- common to all target types -->
-<!ELEMENT name (#PCDATA)>
-<!ELEMENT units EMPTY>
-<!ATTLIST units length (m|dm|cm|mm) #REQUIRED>
-<!ELEMENT value (#PCDATA)>
-<!ATTLIST value dof (x|y|z|rx|ry|rz) #IMPLIED>
-
-<!-- target type AnthropometricLength -->
-<!ELEMENT landmarkSource (#PCDATA)>
-<!ELEMENT landmarkTarget (#PCDATA)>
-
-<!-- target type Landmark -->
-<!ELEMENT landmark (#PCDATA)>
-
-<!ELEMENT joint (#PCDATA)>
-
-<!ELEMENT frameSource (#PCDATA)>
-<!ELEMENT frameTarget (#PCDATA)>
-
-<!-- target type ScalingParameter -->
-<!ELEMENT hbmparameter (#PCDATA)>
-
+%target;

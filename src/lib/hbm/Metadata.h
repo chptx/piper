@@ -32,6 +32,8 @@ namespace hbm {
  *
  * metadata are stored in xml format, tinyxml2 is used for reading and writing.
  *
+ * \todo use length unit enum
+ *
  * @author Thomas Lemaire @date 2015
  * \ingroup libhbm
  */

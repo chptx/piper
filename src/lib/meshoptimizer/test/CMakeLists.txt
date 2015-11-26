@@ -34,7 +34,11 @@ endif()
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
 IF(MSVC_IDE)
-        SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${Boost_LIBRARY_DIR};")
+        SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${Boost_LIBRARY_DIR};
+QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
+PYTHONPATH=${PYTHON_DIR}/
+PYTHONHOME=${PYTHON_DIR}/
+PYTHONUSERBASE=${PYTHON_DIR}/")
 
 	SET(USERFILE_WORKINGDIR "${CMAKE_CURRENT_SOURCE_DIR}")
     # Configure the template file

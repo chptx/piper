@@ -32,6 +32,20 @@ void init(std::string const& databaseFile)
         throw std::runtime_error(db.lastError().text().toStdString());
 }
 
+bool exists(std::string const& name)
+{
+    QSqlQuery query;
+    query.prepare("SELECT name FROM entity WHERE entity.name=:name");
+    query.bindValue(":name", QString::fromStdString(name));
+    query.exec();
+    if (query.next())
+        return true;
+    query.prepare("SELECT entity FROM synonym WHERE synonym=:name");
+    query.bindValue(":name", QString::fromStdString(name));
+    query.exec();
+    return query.next();
+}
+
 std::string getReferenceName(std::string const& name)
 {
     QSqlQuery query;

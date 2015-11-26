@@ -29,6 +29,9 @@ namespace anatomydb {
  */
 ANATOMYDB_EXPORT void init(std::string const& databaseFile = "");
 
+/// @return true if \a name exists in the database (either as a reference name or a synonym)
+ANATOMYDB_EXPORT bool exists(std::string const& name);
+
 /// @return get the reference name for \a name
 ANATOMYDB_EXPORT std::string getReferenceName(std::string const& name);
 
