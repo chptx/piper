@@ -55,7 +55,7 @@ namespace piper {
             Mesquite2::QualityAssessor qa(&untangle_metric, 0, 0.0, false, m_metrics[QualityMetrics::MESQUITE_UntangleBeta].c_str(), true, m_metrics[QualityMetrics::MESQUITE_Inverted].c_str());
             qa.add_quality_assessment(&inverse_mean_ratio, 0, 0, m_metrics[QualityMetrics::MESQUITE_InverseMeanRatio].c_str(), 0);
             qa.add_quality_assessment(&conditionnumber, 0, 0, m_metrics[QualityMetrics::MESQUITE_ConditionNumber].c_str(), 0);
-            //qa.disable_printing_results();
+            qa.disable_printing_results();
             qa.loop_over_mesh(&mesh_domain, &setting, err);
             //qa.print_summary(std::cout);
             //
