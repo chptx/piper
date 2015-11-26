@@ -12,6 +12,7 @@ set(HEADER_FILES
 set(SOURCE_FILES
 	meshQuality_test.cpp
 	meshOptimizer_test.cpp
+	meshOptimizerInterface_test
 )
 
 if (MSVC AND MSVC_VERSION EQUAL 1700)

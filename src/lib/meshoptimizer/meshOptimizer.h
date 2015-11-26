@@ -39,6 +39,7 @@ namespace piper {
             bool getVertexHandle(Mesquite2::Mesh::VertexHandle& handle, hbm::Id& id, Mesquite2::MsqError &err);
             bool getElementHandle(Mesquite2::Mesh::VertexHandle& handle, hbm::Id& id, Mesquite2::MsqError &err);
 
+            void release_skin_fixed(hbm::VId& idskin);
 
 
         private:

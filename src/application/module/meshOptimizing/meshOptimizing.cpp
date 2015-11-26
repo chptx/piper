@@ -302,6 +302,9 @@ namespace piper {
         }
 
         void MeshOptimizing::doOptimMesh(hbm::HumanBodyModel* hbm){
+            // determine node id of the skin
+            hbm::VId vidSkin = hbm->metadata().entity("Skin").getEntityNodesIds(hbm->fem());
+
             //hbm::Id curid;
             //std::string curname;
             //std::string curkeyword;
@@ -319,32 +322,7 @@ namespace piper {
                     if ((ElementMeaRation) && ((*it)->m_critbefore[0] > 0))
                         spy = true;
                     if (spy) {
-                        myoptimizer.optimizeMeshQuality((*it)->m_id);
-
-                        //hbm::FEModel femoptim;
-                        //hbm::SId cur = hbm->fem().get<hbm::GroupElements3D>((*it)->m_id)->get();
-                        //hbm::VId nid;
-                        //for (hbm::SId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
-                        //    hbm::ElemDef& elem = hbm->fem().get<hbm::Element3D>(*ite)->get();
-                        //    nid.insert(nid.end(), elem.begin(), elem.end());
-                        //    femoptim.set<hbm::Element3D>(hbm->fem().get<hbm::Element3D>(*ite));
-                        //}
-                        //std::sort(nid.begin(), nid.end());
-                        //hbm::VId::iterator it;
-                        //it = std::unique(nid.begin(), nid.end());
-                        //nid.resize(std::distance(nid.begin(), it));
-                        //for (hbm::VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
-                        //    femoptim.set<hbm::Node>(hbm->fem().get<hbm::Node>(*itn));
-                        //}
-                        //femoptim.setMeshDef_INDEX();
-                        //std::vector<ElemDef> elemedef;
-                        //hbm::Elements3D const& elem3d = femoptim.getElements3D();
-                        //for (hbm::Elements3D::const_iterator ite = elem3d.begin(); ite != elem3d.end(); ++ite)
-                        //    elemedef.push_back(elem3d.curDef(ite)->get());
-                        //meshOptimizerInterface myoptimizerGroup;
-                        //myoptimizerGroup.setMetric(myoptimizer.getMetric());
-                        //myoptimizer.optimizeMeshQuality(elemedef, femoptim.getNodes());
-                        ////femoptim.setMeshDef_NID();
+                        myoptimizer.optimizeMeshQuality((*it)->m_id, vidSkin);
                     }
                 }
                 hbm::VId vidafter;

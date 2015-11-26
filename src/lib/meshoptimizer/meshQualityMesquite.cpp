@@ -164,7 +164,6 @@ namespace piper {
             metricvalue.clear();
             // get element handle for id
             Mesquite2::MsqError err;
-            Mesquite2::TagHandle tag_eid = m_mesh->tag_get("eid", err);
             std::vector<Mesquite2::Mesh::ElementHandle> elementH;
             for (hbm::VId::iterator it = id.begin(); it != id.end(); ++it) {
                 Mesquite2::Mesh::ElementHandle tmpH;
@@ -339,12 +338,12 @@ namespace piper {
             VId eid;
             eid.resize(m_mesh->getNumberElements());
             Mesquite2::TagHandle tag_eid = m_mesh->tag_get("eid", err);
-            std::vector<double>::const_iterator itt=std::max_element(values.begin(), values.end());
-            size_t index = itt - values.begin();
-            std::string key, idstr;
-            hbm::Id id;
-            m_fem->getInfoId<hbm::Element3D>(eid[index], key, id, idstr);
-            std::cout << index << " - " << eid[index] << " - " << key << " - " << id << " - " << *std::max_element(values.begin(), values.end()) << std::endl;
+            //std::vector<double>::const_iterator itt=std::max_element(values.begin(), values.end());
+            //size_t index = itt - values.begin();
+            //std::string key, idstr;
+            //hbm::Id id;
+            //m_fem->getInfoId<hbm::Element3D>(eid[index], key, id, idstr);
+            //std::cout << index << " - " << eid[index] << " - " << key << " - " << id << " - " << *std::max_element(values.begin(), values.end()) << std::endl;
             //
             return *std::max_element(values.begin(), values.end());
         }

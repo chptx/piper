@@ -699,5 +699,19 @@ namespace piper {
             else return false;
         }
 
-    }
-}
+        void meshOptimizer::release_skin_fixed(hbm::VId& idskin) {
+            Mesquite2::MsqError err;
+            // get vexterx handle for node skin id
+            Mesquite2::TagHandle tag_nid = tag_get("nid", err);
+            std::vector<Mesquite2::Mesh::VertexHandle> vertexH;
+            for (hbm::VId::iterator it = idskin.begin(); it != idskin.end(); ++it) {
+                Mesquite2::Mesh::VertexHandle tmpH;
+                getVertexHandle(tmpH, *it, err);
+                vertexH.push_back(tmpH);
+                fix_vertex((size_t)tmpH, false, err);
+            }
+ 
+        }
+
+    }//meshoptimizer
+}//piper

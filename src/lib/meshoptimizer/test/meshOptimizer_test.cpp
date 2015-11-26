@@ -260,9 +260,6 @@ protected:
     hbm::HumanBodyModel hbm;
     hbm::FEModel femodel;
     meshoptimizer::meshOptimizer myOptimizer;
-    //meshoptimizer::meshQuality myQuality;
-    //std::vector<double> myJacobian3D;
-    //std::vector<double> myShapeMetrics3D;
 
 };
 
