@@ -8,8 +8,6 @@ Dialog {
     standardButtons: StandardButton.Ok | StandardButton.Cancel
     visible: false
 
-    property alias modelLengthUnit : lengthUnitCombo.currentText
-
     Component.onCompleted: {width=500;
     context.modelChanged.connect(resetPropertyWindow);}
 

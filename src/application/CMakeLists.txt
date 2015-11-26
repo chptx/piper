@@ -19,6 +19,7 @@ set(HEADER_FILES
     module/sofaDisplay/SofaDisplay.h
 	module/kriging/Kriging.h
 	module/scalingParameter/ScalingParameter.h
+    module/bodyDimPers/BodyDimPers.h
     EnvManager.h
 )
 
@@ -28,6 +29,7 @@ set(SOURCE_FILES
     module/sofaDisplay/SofaDisplay.cpp
     module/kriging/Kriging.cpp
 	module/scalingParameter/ScalingParameter.cpp
+    module/bodyDimPers/BodyDimPers.cpp
     EnvManager.cpp
 )
 
@@ -48,6 +50,7 @@ set(QML_FILES
     module/sofaPositioning/FrameController.qml
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
+    module/bodyDimPers/BodyDimPers.qml
     qml/ImportEnvModelDialog.qml
 )
 
