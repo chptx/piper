@@ -4090,11 +4090,11 @@ void ModelDisplayGLWidget::repositioning(){
 
 			
 
-//@@			act.OnFlexionLeftLegKnee_2_parallel(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
+//@			act.OnFlexionLeftLegKnee_2_parallel(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
 
-//@			act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
-	
-//@			act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
+//@		act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
+
+//@		act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
 
 
 
@@ -4136,10 +4136,12 @@ void ModelDisplayGLWidget::repositioning(){
 		}
 	}
 
-
-
-
 	act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
+
+
+
+//	act.OnrotationFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
+
 
 
 //@per_cont.txt
