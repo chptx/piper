@@ -69,6 +69,14 @@ ApplicationWindow {
 			busyIndicator:false
 			}
 		}
+
+	Action {
+        id: modelPropertiesAction
+        text: qsTr("Properties")
+        tooltip: qsTr("Model Properties")
+        //shortcut: StandardKey.New
+        onTriggered: modelPropertiesDialog.open()
+    }
 	
 	Action {
         id: openAction
@@ -125,6 +133,12 @@ ApplicationWindow {
         text: qsTr("Load CtrlPtWeight")
         tooltip: qsTr("Load Control Point Weight")
         onTriggered: openCtrlPtWeight.open()
+    }
+    Action {
+        id: loadDBAction
+        text: qsTr("Load DataBase")
+        tooltip: qsTr("Load anthropometric DataBase")
+        onTriggered: openDataBase.open()
     }
 
     QtObject {
@@ -361,6 +375,8 @@ ApplicationWindow {
                 id: menuRecentProjects
                 title: qsTr("Recent projects...")
             }
+			MenuItem { action: modelPropertiesAction }
+            MenuSeparator { }
             MenuItem { action: saveAction }
             MenuItem { action: saveAsAction }
             MenuSeparator { }
@@ -392,6 +408,7 @@ ApplicationWindow {
             MenuItem { action: loadCtrlPtSrcAction }
             MenuItem { action: loadCtrlPtDestAction }
             MenuItem { action: loadCtrlPtWeightAction }
+            MenuItem { action: loadDBAction }
         }
 
         Menu {
@@ -585,6 +602,12 @@ ApplicationWindow {
         }
     }
 
+    ModelPropertiesDialog {
+        id: modelPropertiesDialog
+        onAccepted: {
+            context.setModelProperties(modelPropertiesDialog.modelLengthUnit)
+        }
+    }
 
 	ImportEnvModelDialog {
         id: importEnvModelDialog
@@ -670,6 +693,18 @@ onAccepted: {
                         busyIndicator:true
         console.log("Open control point weights.")
         myKrigingCtrlPtLoader.loadCtrlPtNugget(openCtrlPtWeight.fileUrl)
+                            busyIndicator:false
+        }
+    }
+
+    FileDialog {
+        id: openDataBase
+        title: qsTr("Open anthropometric database")
+        nameFilters: ["Model files (*.xml)"]
+onAccepted: {
+            busyIndicator:true
+        console.log("Open anthropometric database.")
+        myBodyDimPers.loadDB(openDataBase.fileUrl)
                             busyIndicator:false
         }
     }

@@ -36,6 +36,7 @@ set(QML_FILES
     qml/ImportFEModelDialog.qml
     qml/FormatRulesChooser.qml
     qml/LengthUnitChooser.qml
+    qml/ModelPropertiesDialog.qml
     module/check/Check.qml
     module/sofaDisplay/sofaDisplay.qml
     module/sofaDisplay/DisplayOptionsTab.qml

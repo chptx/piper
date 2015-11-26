@@ -172,6 +172,7 @@ public:
 
  bool hasId();
  piper::hbm::Id id();
+ int getControlPointRole();
 };
 
 class Landmark {

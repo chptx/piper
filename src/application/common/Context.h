@@ -72,6 +72,7 @@ public:
     hbm::EnvironmentModels& environment();
 
 	void openProject(std::string const& projectFile);
+	void setModelProperties(std::string const& lengthUnit);
 	void saveProject(std::string const& projectFile);
 
 	void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
@@ -134,6 +135,8 @@ public slots:
 	void openModel(const QUrl& modelFile, const bool projectAction = false) { openModel(modelFile.toLocalFile().toStdString(), projectAction); }
     void saveModel(const QUrl& modelFile, const bool projectAction = false) { saveModel(modelFile.toLocalFile().toStdString(), projectAction); }
     void exportModel(const QUrl& modelDirectory);
+	void setModelProperties(QString lengthUnit) {setModelProperties(lengthUnit.toStdString());}
+    
     void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit, const bool projectAction = false);
     void deleteEnvModel(const QString& name);
 

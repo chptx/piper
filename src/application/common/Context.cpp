@@ -276,6 +276,10 @@ namespace piper {
         }
     }
 
+void Context::setModelProperties(std::string const& lengthUnit)
+{
+	model().metadata().setLengthUnit(lengthUnit);
+}
     void Context::saveProject(std::string const& projectFile)
     {
         m_projectAction = true;
