@@ -86,6 +86,7 @@ namespace piper {
                 //get group
                 std::list<hbm::SId*>::iterator itc = groupcontent.begin();
                 hbm::SId intersect;
+                
                 for (std::list<hbm::Id>::iterator itg = vid3D.begin(); itg != vid3D.end(); ++itg){
                     std::set_intersection((*itc)->begin(), (*itc)->end(), vididentified.begin(), vididentified.end(), std::inserter(intersect, intersect.begin()));
                     //
@@ -93,10 +94,16 @@ namespace piper {
                         // check if already groupid exist
                         if (vgroupeId.find(*itg) == vgroupeId.end()) {
                             std::vector<int> newv(threshold.size(), 0);
+                            //hbm::VId vv;
+                            //std::vector<hbm::VId> newvv(threshold.size(), vv);
                             vgroupeId[*itg] = newv;
+                            //m_lowQualityElements[*itg] = newvv;
                         }
                         vgroupeId[*itg][count] = intersect.size();
-                        m_lowQualityElements[*itg].insert(m_lowQualityElements[*itg].end(), intersect.begin(), intersect.end());
+                        hbm::VId vintersect(intersect.begin(), intersect.end());
+                        m_lowQualityElements[*itg][it->first] = vintersect;
+                        //m_lowQualityElements[*itg][count].insert(m_lowQualityElements[*itg][count].end(), intersect.begin(), intersect.end());
+                        //m_lowQualityElements[*itg].insert(m_lowQualityElements[*itg].end(), intersect.begin(), intersect.end());
                         intersect.clear();
                     }
                     itc++;
@@ -186,13 +193,16 @@ namespace piper {
             myoptimizer.optmizeMesh_ShapeSizeImprover();
         }
 
-        void meshOptimizerInterface::optimizeMeshQuality(hbm::Id const id, hbm::VId const& vidSkin) {
+        void meshOptimizerInterface::optimizeMeshQuality(hbm::Id const id, hbm::VId const& vidSkin, std::vector<meshoptimizer::QualityMetrics> const& metrics) {
             //get nodes of elemets with poor quality
-            hbm::VId videlemets = m_lowQualityElements[id];
             hbm::VId vidn;
-            for (auto it = videlemets.begin(); it!=videlemets.end(); ++it) {
-                vidn.insert(vidn.end(), m_fem->get<hbm::Element3D>(*it)->get().begin(), m_fem->get<hbm::Element3D>(*it)->get().end());
+            for (auto it = metrics.begin(); it != metrics.end(); ++it) {
+                hbm::VId videlemets = m_lowQualityElements[id][*it];
+                for (auto it = videlemets.begin(); it != videlemets.end(); ++it) {
+                    vidn.insert(vidn.end(), m_fem->get<hbm::Element3D>(*it)->get().begin(), m_fem->get<hbm::Element3D>(*it)->get().end());
+                }
             }
+            std::cout << "vidn size : " << vidn.size() <<std::endl;
             std::sort(vidn.begin(), vidn.end());
             hbm::VId::iterator itt;
             itt = std::unique(vidn.begin(), vidn.end());
@@ -201,10 +211,6 @@ namespace piper {
             hbm::SId intersect;
             std::set_intersection(vidSkin.begin(), vidSkin.end(), vidn.begin(), vidn.end(), std::inserter(intersect, intersect.begin()));
             //
-
-
-
-
             meshOptimizer myoptimizer;
             hbm::FEModel femoptim;
             hbm::SId cur = m_fem->get<hbm::GroupElements3D>(id)->get();

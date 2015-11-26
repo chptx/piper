@@ -218,7 +218,7 @@ namespace piper {
         
         
         MeshOptimizing::MeshOptimizing() : m_tablemodel(new TableQualityModelVTK()), m_metric(METRIC_TYPE::VTK),
-            m_busy(false), ElementInverted(false), ElementMeaRation(false)
+            m_busy(false), ElementInverted(true), ElementMeaRation(true)
         {
             m_option["mes_inverted"] = true;
             m_option["mes_mean_ration"] = true;
@@ -313,16 +313,22 @@ namespace piper {
                 for (QList<TableQualityItem*>::iterator it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
                     vid.push_back((*it)->m_id);
                     //hbm->fem().getInfoId<hbm::GroupElements3D>((*it)->m_id, curkeyword, curid, curname);
-                    //std::cout << " Apply mesh optimization to " << hbm->fem().get<hbm::GroupElements3D>((*it)->m_id)->getName() <<
-                    //    " -" << (*it)->m_id << std::endl;
+                    //std::cout << " Apply mesh optimization to " << hbm->fem().get<hbm::GroupElements3D>((*it)->m_id)->getName() << " - " <<
+                    //    " -" << (*it)->m_id << " - " << ElementInverted << " - " << ElementMeaRation << 
+                    //    (*it)->m_critbefore[1] << " - " << (*it)->m_critbefore[0] << std::endl;
                     // check option
-                    bool spy;
-                    if ((ElementInverted) && ((*it)->m_critbefore[1] > 0))
+                    std::vector<meshoptimizer::QualityMetrics> vmetric;
+                    bool spy=false;
+                    if ((ElementInverted) && ((*it)->m_critbefore[1] > 0)) {
                         spy = true;
-                    if ((ElementMeaRation) && ((*it)->m_critbefore[0] > 0))
+                        vmetric.push_back(meshoptimizer::QualityMetrics::MESQUITE_Inverted);
+                    }
+                    if ((ElementMeaRation) && ((*it)->m_critbefore[0] > 0)) {
                         spy = true;
+                        vmetric.push_back(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
+                    }
                     if (spy) {
-                        myoptimizer.optimizeMeshQuality((*it)->m_id, vidSkin);
+                        myoptimizer.optimizeMeshQuality((*it)->m_id, vidSkin, vmetric);
                     }
                 }
                 hbm::VId vidafter;
@@ -402,6 +408,8 @@ namespace piper {
         }
 
         void MeshOptimizing::reset() {
+            ElementInverted = true;
+            ElementMeaRation = true;
             m_tablemanager.reset();
             setOptimizer();
             modelChanged();

@@ -37,7 +37,7 @@ namespace piper {
             void optimizeMeshQuality();
             //void optimizeMeshQuality(std::vector<hbm::ElemDef>& elemdef, hbm::Nodes& nd);
             void optimizeMeshQuality(hbm::Id const id);
-            void optimizeMeshQuality(hbm::Id const id, hbm::VId const& vidSkin);
+            void optimizeMeshQuality(hbm::Id const id, hbm::VId const& vidSkin, std::vector<meshoptimizer::QualityMetrics> const& metrics);
 
             double getMaxValueMetric3D(meshoptimizer::QualityMetrics const& metric) const;
             double getMinValueMetric3D(meshoptimizer::QualityMetrics const& metric) const;
@@ -52,7 +52,7 @@ namespace piper {
             bool m_isQualityComputed;
             hbm::VId m_groupToOptimize;
             METRIC_TYPE m_metricType;
-            std::map<hbm::Id, hbm::VId> m_lowQualityElements;
+            std::map<hbm::Id, std::map<meshoptimizer::QualityMetrics,hbm::VId>> m_lowQualityElements;
             hbm::VId m_skinnodeid;
         };
 

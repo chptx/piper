@@ -159,6 +159,7 @@ Item {
             Component.onCompleted: {
                 context.modelChanged.connect(optimGUI.reset);
                 optioninverted.setoptionInverted.connect(myMeshoptimizing.setoptionInverted)
+                optionmeanratio.setoptionMeanRatio.connect(myMeshoptimizing.setoptionMeanRatio)
             }
 
             ComboBox {

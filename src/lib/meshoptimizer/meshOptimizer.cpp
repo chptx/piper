@@ -393,7 +393,7 @@ namespace piper {
         void meshOptimizer::optmizeMesh_Untangle() {
             Mesquite2::MsqError err;
             Mesquite2::UntangleWrapper myUntangle;
-            myUntangle.set_untangle_metric(Mesquite2::UntangleWrapper::UntangleMetric::BETA);
+            myUntangle.set_untangle_metric(Mesquite2::UntangleWrapper::UntangleMetric::SHAPESIZE);
             myUntangle.quality_assessor().disable_printing_results();
             myUntangle.run_instructions(this, err);
         }
@@ -701,7 +701,20 @@ namespace piper {
 
         void meshOptimizer::release_skin_fixed(hbm::VId& idskin) {
             Mesquite2::MsqError err;
+
+            //std::vector<Mesquite2::Mesh::VertexHandle> vverth;
+            //std::vector<bool> fixed_flag_array;
+            //get_all_vertices(vverth, err);
+            //vertices_get_fixed_flag(&vverth[0], fixed_flag_array, getNumberVertices(), err);
+            //int count1 = 0;
+            //for (auto it = fixed_flag_array.begin(); it != fixed_flag_array.end(); ++it) {
+            //    if (*it)
+            //        count1++;
+            //}
+            //std::cout << "nb fixed nodes : " << count1 << std::endl;
+
             // get vexterx handle for node skin id
+            int count = 0;
             Mesquite2::TagHandle tag_nid = tag_get("nid", err);
             std::vector<Mesquite2::Mesh::VertexHandle> vertexH;
             for (hbm::VId::iterator it = idskin.begin(); it != idskin.end(); ++it) {
@@ -709,8 +722,39 @@ namespace piper {
                 getVertexHandle(tmpH, *it, err);
                 vertexH.push_back(tmpH);
                 fix_vertex((size_t)tmpH, false, err);
+                count++;
+                std::vector<size_t> adv;
+                std::vector<size_t> adj = vertex_adjacencies((size_t)tmpH, err);
+                for (auto ita = adj.begin(); ita != adj.end(); ++ita) {
+                    std::vector<size_t> conn = element_connectivity(*ita, err);
+                    for (auto itc = conn.begin(); itc != conn.end(); ++itc) {
+                        std::vector<Mesquite2::Mesh::VertexHandle>::const_iterator itv;
+                        itv = std::find(vertexH.begin(), vertexH.end(), (Mesquite2::Mesh::VertexHandle)*itc);
+                        if (itv != vertexH.end()) {
+                            fix_vertex(*itc, false, err);
+                            adv.push_back(*itc);
+                            //count++;
+                        }
+                    }
+                }
+                //for (auto itv = adv.begin(); itv != adv.end(); ++itv) {
+                //    std::vector<size_t> adj = vertex_adjacencies(*itv, err);
+                //    for (auto ita = adj.begin(); ita != adj.end(); ++ita) {
+                //        std::vector<size_t> conn = element_connectivity(*ita, err);
+                //        for (auto itc = conn.begin(); itc != conn.end(); ++itc) {
+                //            std::vector<Mesquite2::Mesh::VertexHandle>::const_iterator itv;
+                //            itv = std::find(vertexH.begin(), vertexH.end(), (Mesquite2::Mesh::VertexHandle)*itc);
+                //            if (itv != vertexH.end()) {
+                //                fix_vertex(*itc, false, err);
+                //                adv.push_back(*itc);
+                //                count++;
+                //            }
+                //        }
+                //    }
+                //}
             }
- 
+            //std::cout << "nb release nodes : " << count << std::endl;
+
         }
 
     }//meshoptimizer

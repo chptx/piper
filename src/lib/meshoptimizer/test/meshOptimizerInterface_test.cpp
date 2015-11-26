@@ -50,7 +50,9 @@ protected:
         hbm::Id idnodecoord;
         hbm.fem().getCorrespondingId<hbm::Node>(idnodecoord, "*NODE", 71);
         hbm::Coord coordbefore = hbm.fem().get<hbm::Node>(idnodecoord)->get();
-        myInterface.optimizeMeshQuality(idgcheck, vidSkin);
+        std::vector<meshoptimizer::QualityMetrics> metrics;
+        metrics.push_back(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
+        myInterface.optimizeMeshQuality(idgcheck, vidSkin, metrics);
         hbm::Coord coordafter = hbm.fem().get<hbm::Node>(idnodecoord)->get();
 
         EXPECT_FALSE(coordbefore[0] == coordafter[0]);
