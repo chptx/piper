@@ -3,6 +3,7 @@ import SofaPython.Tools
 
 import SofaPython.Tools
 import Flexible.API
+import Compliant.StructuralAPI
 import Anatomy.sml
 import SofaPiper.tools
 
@@ -10,7 +11,7 @@ import piper.common
 
 import sceneCommon
 
-#Compliant.StructuralAPI.geometric_stiffness = 2
+Compliant.StructuralAPI.geometric_stiffness = 2
 
 def createScene(rootNode):
     piper.common.logStart("Loading physics based positioning (FEM)...")
@@ -22,16 +23,14 @@ def createScene(rootNode):
 
     sceneCommon.scene = Anatomy.sml.SceneFEM(rootNode, sceneCommon.model)
 
-    sceneCommon.scene.param.voxelSize=20E-3
+    sceneCommon.scene.param.voxelSize=50E-3
     sceneCommon.scene.param.coarseningFactor=2
-    sceneCommon.scene.param.showHexa =False
+    sceneCommon.scene.param.showHexa =True
     sceneCommon.scene.param.behaviorLaw = 'hooke'
     sceneCommon.scene.param.gridType='branching'
 #    sceneCommon.scene.param.contactCompliance=1E-5
 
     sceneCommon.scene.param.GPType = "332"
-
-    sceneCommon.scene.material.data["fat"]["youngModulus"]=50e3
 
     sceneCommon.scene.createScene()
 
