@@ -753,6 +753,9 @@ namespace piper {
 			return *m_nodes.getEntity(id);
 		}
 
+        bool FEModel::hasNode(const Id& id) const{
+            return (m_nodes.getEntity(id) != NULL);
+        }
 
 
 		Element1D const& FEModel::getElement1D(const Id& id) const {
