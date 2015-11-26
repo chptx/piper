@@ -10,7 +10,10 @@ Dialog {
 
     property alias modelLengthUnit : lengthUnitCombo.currentText
 
-    Component.onCompleted: {width=500;}
+    Component.onCompleted: {width=500;
+    context.modelChanged.connect(resetPropertyWindow);}
+
+
 
     GridLayout {
         anchors.left: parent.left
@@ -19,7 +22,7 @@ Dialog {
    
         Label {
             Layout.alignment: Qt.AlignRight
-            text: "Model units:"
+            text: "Model units: "
         }
         ComboBox {
             id: lengthUnitCombo
@@ -34,5 +37,26 @@ Dialog {
 
     }
 
- 
+      function setLengthUnitComboIndex(){
+        switch(context.modelLengthUnit){
+            case "m":
+            lengthUnitCombo.currentIndex = 0;
+            break;
+            case "dm":
+            lengthUnitCombo.currentIndex = 1;
+            break;
+            case "cm":
+            lengthUnitCombo.currentIndex = 2;
+            break;
+            case "mm":
+            lengthUnitCombo.currentIndex = 3;
+            break;
+        }
+            
+      }
+
+    function resetPropertyWindow(){
+       setLengthUnitComboIndex();
+     }
+
 }

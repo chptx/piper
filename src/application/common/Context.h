@@ -47,6 +47,7 @@ class PIPERCOMMON_EXPORT Context : public QObject
 	Q_PROPERTY(QUrl projectFile READ projectFile NOTIFY projectFileChanged)
 	Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
     Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
+    Q_PROPERTY(QString modelLengthUnit READ modelLengthUnit)
 
 public:
     /// @return the unique context
@@ -89,6 +90,8 @@ public:
     QString const& logMessage() const {return m_logMessage;}
 
     QString applicationDirPath() const {return QCoreApplication::applicationDirPath();}
+
+    QString modelLengthUnit();
 
     /** Return the logging stream of the application.
      * The log messages are sent to a dedicated log panel in the GUI.

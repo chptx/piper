@@ -276,6 +276,10 @@ namespace piper {
         }
     }
 
+QString Context::modelLengthUnit()  {
+   return QString::fromStdString(model().metadata().lengthUnit());
+}
+
 void Context::setModelProperties(std::string const& lengthUnit)
 {
 	model().metadata().setLengthUnit(lengthUnit);
