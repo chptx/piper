@@ -62,7 +62,7 @@
 <!ELEMENT objectElement3D 	(setId,setElemDef)>
 
 <!-- OBJECT Group -->
-<!ELEMENT objectGroup 		(setId,setPart?,setName?,sourceId?,addInGroup?)>
+<!ELEMENT objectGroup 		(setId,setName?,sourceId?,addInGroup?,setPart?)>
 <!ATTLIST objectGroup
 		  type				(Node|Element1D|Element2D|Element3D|Group|Id)		#REQUIRED
 >	

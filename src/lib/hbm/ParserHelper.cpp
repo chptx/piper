@@ -201,7 +201,14 @@ namespace piper {
                         else if (p->femodel->idExist<GroupGroups>(p->curobjidpiper[0]))
                             applyMethod< apply_setName<GroupGroups>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
                     }
-
+                    if (p->methodcontext.method_name == "setPart") {
+                        if (p->femodel->idExist<GroupElements1D>(p->curobjidpiper[0]))
+                            applyMethod< apply_setPartFlag<GroupElements1D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
+                        else if (p->femodel->idExist<GroupElements2D>(p->curobjidpiper[0]))
+                            applyMethod< apply_setPartFlag<GroupElements2D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
+                        else if (p->femodel->idExist<GroupElements3D>(p->curobjidpiper[0]))
+                            applyMethod< apply_setPartFlag<GroupElements3D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
+                    }
                 }
 				else if (p->curobjtype == "Parameter") {	
 					if (p->methodcontext.method_name == "setId") {
@@ -256,9 +263,6 @@ namespace piper {
 					else if (p->methodcontext.method_name == "setName") {
 						applyMethod< apply_setName<GroupNode>>(p->curobjidpiper, p->methodcontext, p->localvar,  p->femodel);
 					}
-                    else if (p->methodcontext.method_name == "setPart") {
-                        applyMethod< apply_setPartFlag<GroupNode>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                    }
                     else if (p->methodcontext.method_name == "addInGroup") {
 						ParserContext::keywordcont kwsource = p->getKeywords(MESHCOMP::componentNode);
 						applyMethod< apply_addInGroup<GroupNode, Node>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
@@ -304,9 +308,6 @@ namespace piper {
 					else if (p->methodcontext.method_name == "setName") {
 						applyMethod< apply_setName<GroupElements1D>>(p->curobjidpiper, p->methodcontext, p->localvar,  p->femodel);
 					}
-                    else if (p->methodcontext.method_name == "setPart") {
-                        applyMethod< apply_setPartFlag<GroupElements1D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                    }
                     else if (p->methodcontext.method_name == "addInGroup") {
 						ParserContext::keywordcont kwsource;
 						if (p->vsourceId.size()==0)
@@ -324,9 +325,6 @@ namespace piper {
 					else if (p->methodcontext.method_name == "setName") {
 						applyMethod< apply_setName<GroupElements2D>>(p->curobjidpiper, p->methodcontext, p->localvar,  p->femodel);
 					}
-                    else if (p->methodcontext.method_name == "setPart") {
-                        applyMethod< apply_setPartFlag<GroupElements2D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                    }
                     else if (p->methodcontext.method_name == "addInGroup") {
 						ParserContext::keywordcont kwsource;
 						if (p->vsourceId.size()==0)
@@ -344,9 +342,6 @@ namespace piper {
 					else if (p->methodcontext.method_name == "setName") {
 						applyMethod< apply_setName<GroupElements3D>>(p->curobjidpiper, p->methodcontext, p->localvar,  p->femodel);
 					}
-                    else if (p->methodcontext.method_name == "setPart") {
-                        applyMethod< apply_setPartFlag<GroupElements3D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                    }
                     else if (p->methodcontext.method_name == "addInGroup") {
 						ParserContext::keywordcont kwsource;
 						if (p->vsourceId.size()==0)
