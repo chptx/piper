@@ -202,7 +202,7 @@ namespace piper {
                     vidn.insert(vidn.end(), m_fem->get<hbm::Element3D>(*it)->get().begin(), m_fem->get<hbm::Element3D>(*it)->get().end());
                 }
             }
-            std::cout << "vidn size : " << vidn.size() <<std::endl;
+            //std::cout << "vidn size : " << vidn.size() <<std::endl;
             std::sort(vidn.begin(), vidn.end());
             hbm::VId::iterator itt;
             itt = std::unique(vidn.begin(), vidn.end());
@@ -237,7 +237,7 @@ namespace piper {
                 myoptimizer.release_skin_fixed(vintersect);
             }
             myoptimizer.optmizeMesh_Untangle();
-            myoptimizer.optmizeMesh_ShapeSizeImprover();
+            //myoptimizer.optmizeMesh_ShapeSizeImprover();
         }
 
         void meshOptimizerInterface::optimizeMeshQuality() {

@@ -394,6 +394,7 @@ namespace piper {
             Mesquite2::MsqError err;
             Mesquite2::UntangleWrapper myUntangle;
             myUntangle.set_untangle_metric(Mesquite2::UntangleWrapper::UntangleMetric::SHAPESIZE);
+            myUntangle.set_cpu_time_limit(600);
             myUntangle.quality_assessor().disable_printing_results();
             myUntangle.run_instructions(this, err);
         }
@@ -702,16 +703,16 @@ namespace piper {
         void meshOptimizer::release_skin_fixed(hbm::VId& idskin) {
             Mesquite2::MsqError err;
 
-            //std::vector<Mesquite2::Mesh::VertexHandle> vverth;
-            //std::vector<bool> fixed_flag_array;
-            //get_all_vertices(vverth, err);
-            //vertices_get_fixed_flag(&vverth[0], fixed_flag_array, getNumberVertices(), err);
-            //int count1 = 0;
-            //for (auto it = fixed_flag_array.begin(); it != fixed_flag_array.end(); ++it) {
-            //    if (*it)
-            //        count1++;
-            //}
-            //std::cout << "nb fixed nodes : " << count1 << std::endl;
+            std::vector<Mesquite2::Mesh::VertexHandle> vverth;
+            std::vector<bool> fixed_flag_array;
+            get_all_vertices(vverth, err);
+            vertices_get_fixed_flag(&vverth[0], fixed_flag_array, getNumberVertices(), err);
+            int count1 = 0;
+            for (auto it = fixed_flag_array.begin(); it != fixed_flag_array.end(); ++it) {
+                if (*it)
+                    count1++;
+            }
+            std::cout << "nb fixed nodes : " << count1 << std::endl;
 
             // get vexterx handle for node skin id
             int count = 0;
@@ -733,7 +734,7 @@ namespace piper {
                         if (itv != vertexH.end()) {
                             fix_vertex(*itc, false, err);
                             adv.push_back(*itc);
-                            //count++;
+                            count++;
                         }
                     }
                 }
@@ -742,9 +743,9 @@ namespace piper {
                 //    for (auto ita = adj.begin(); ita != adj.end(); ++ita) {
                 //        std::vector<size_t> conn = element_connectivity(*ita, err);
                 //        for (auto itc = conn.begin(); itc != conn.end(); ++itc) {
-                //            std::vector<Mesquite2::Mesh::VertexHandle>::const_iterator itv;
-                //            itv = std::find(vertexH.begin(), vertexH.end(), (Mesquite2::Mesh::VertexHandle)*itc);
-                //            if (itv != vertexH.end()) {
+                //            std::vector<Mesquite2::Mesh::VertexHandle>::const_iterator itvv;
+                //            itvv = std::find(vertexH.begin(), vertexH.end(), (Mesquite2::Mesh::VertexHandle)*itc);
+                //            if (itvv != vertexH.end()) {
                 //                fix_vertex(*itc, false, err);
                 //                adv.push_back(*itc);
                 //                count++;
@@ -753,7 +754,7 @@ namespace piper {
                 //    }
                 //}
             }
-            //std::cout << "nb release nodes : " << count << std::endl;
+            std::cout << "nb release nodes : " << count << std::endl;
 
         }
 
