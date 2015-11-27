@@ -468,7 +468,6 @@ namespace piper {
         }
 
         void MeshOptimizing::setoptioncomputeBoneQuality(const QVariant &value) {
-            std::cout << "set evaluatedBone : " << value.toBool() << std::endl;
             m_option[QUALITY_OPT::evaluatedBone] = value.toBool();
             m_tablemanager.reset();
             setOptimizer();
