@@ -77,7 +77,6 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         del sceneCommon.frameControllers[name]
 
     def getCurrentPosition(self, name):
-        print "frameControllers:", sceneCommon.frameControllers
         return sceneCommon.frameControllers[name].dofs.position[0]
 
     def setTarget(self, name, index, value):
