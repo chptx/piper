@@ -77,6 +77,7 @@ int main(int argc, char *argv[])
                                    QCoreApplication::translate("main", "Start in batch mode"),
                                    QCoreApplication::translate("main", "script"));
     argumentParser.addOption(batchOption);
+    argumentParser.addPositionalArgument("file", "Project file to open","[path]");
 
     argumentParser.process(app);
 
@@ -127,6 +128,9 @@ int main(int argc, char *argv[])
         Context::log() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started" << lendl;
 
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
+
+        if (!argumentParser.positionalArguments().empty())
+            Context::instance().openProject(argumentParser.positionalArguments().first().toStdString());
 
         return app.exec();
     }

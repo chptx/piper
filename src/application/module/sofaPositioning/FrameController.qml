@@ -130,19 +130,14 @@ CollapsibleGroupBox {
         id: frameListModel
     }
 
-    Connections {
-        target: sofaScene
-        onStatusChanged: {
-            if (sofaScene.status === Scene.Ready && !sofaPositioning.scenePreparation) {
-                frameListModel.clear();
-                var frameNames = sofaScene.pythonInteractor.call("frameControllerInteractor", "getFrameNames");
+    function init() {
+        frameListModel.clear();
+        var frameNames = sofaScene.pythonInteractor.call("frameControllerInteractor", "getFrameNames");
 //                console.log("FrameController "+frameNames);
-                for (var i=0; i < frameNames.length; i++) {
-                    frameListModel.append({text: frameNames[i]});
-                }
-                root.updateEnabled();
-            }
+        for (var i=0; i < frameNames.length; i++) {
+            frameListModel.append({text: frameNames[i]});
         }
+        root.updateEnabled();
     }
 
     ColumnLayout {

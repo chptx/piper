@@ -43,6 +43,7 @@ set(QML_FILES
     module/sofaDisplay/QualityOptionsTab.qml
     module/sofaSmoothing/sofaSmoothing.qml
     module/sofaPositioning/sofaPositioning.qml
+    module/sofaPositioning/sofaPositioningFEM.qml
     module/sofaPositioning/JointController.qml
     module/sofaPositioning/FrameController.qml
     module/kriging/Kriging.qml
@@ -56,6 +57,9 @@ set(SOFA_SCENES
     module/sofaSmoothing/sceneSmoothing.py
     module/sofaPositioning/scenePreparePositioning.py
     module/sofaPositioning/scenePositioning.py
+    module/sofaPositioning/scenePositioningFEM.py
+    module/sofaPositioning/interactors.py
+    module/sofaPositioning/sceneCommon.py
     module/sofaDisplay/DisplayTools.py
     module/empty.scn
 )

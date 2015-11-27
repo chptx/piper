@@ -28,5 +28,6 @@
         <file>icon/list-add.png</file>
         <file>icon/list-remove.png</file>
         <file>qml/ModuleParameter.qml</file>
+        <file>module/sofaPositioning/sofaPositioningFEM.qml</file>
     </qresource>
 </RCC>

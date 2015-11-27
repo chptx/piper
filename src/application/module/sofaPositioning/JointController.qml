@@ -78,18 +78,13 @@ CollapsibleGroupBox {
         sofaScene.pythonInteractor.call("jointControllerInteractor", "setJointTarget", jointName, index, value)
     }
     
-    Connections {
-        target: sofaScene
-        onStatusChanged: {
-            if (sofaScene.status === Scene.Ready && !sofaPositioning.scenePreparation) {
-                jointsListModel.clear();
-                var jointNames = sofaScene.pythonInteractor.call("jointControllerInteractor", "getJointIds");
-                for (var i=0; i < jointNames.length; i++) {
-                    jointsListModel.append({text: jointNames[i]})
-                }
-                addControllerButton.updateEnabled();
-            }
+    function init() {
+        jointsListModel.clear();
+        var jointNames = sofaScene.pythonInteractor.call("jointControllerInteractor", "getJointIds");
+        for (var i=0; i < jointNames.length; i++) {
+            jointsListModel.append({text: jointNames[i]})
         }
+        addControllerButton.updateEnabled();
     }
 
     ColumnLayout {
