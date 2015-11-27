@@ -14,10 +14,7 @@ import Anatomy.sml
 import piper.common
 import piper.hbm
 
-SofaPython.Tools.meshLoader = SofaPiper.tools.meshLoader
-Anatomy.Tools.getFirstVertex = SofaPiper.tools.getFirstVertex
-SofaPython.mass.RigidMassInfo.setFromMesh = SofaPiper.tools.RigidMassInfo_setFromMesh
-
+import sceneCommon
 
 def createSceneAndController(rootNode):
     piper.common.logStart("Loading physics based positioning...")
@@ -32,44 +29,40 @@ def createSceneAndController(rootNode):
     # print "CHECK Left_femur", "Left_femur" in hbmModel.metadata().entities(), CHECK.name(), len(CHECK.groupElement2D)
     # CHECK.printInfo()
     
-    SofaPython.units.setLocalUnits(length=piper.common.Context.instance().model().metadata().lengthUnit())
+    sceneCommon.init()
 
-    global model
-    model = SofaPiper.sml.Model()
+    sceneCommon.model = SofaPiper.sml.Model()
     
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
 
     tmpDir = os.path.join(tempfile.gettempdir(),"piper")
     shutil.rmtree(tmpDir, ignore_errors=True)
     
-    global scene
-    scene = Anatomy.sml.ScenePrepare(rootNode, model, tmpDir)
+    sceneCommon.scene = Anatomy.sml.ScenePrepare(rootNode, sceneCommon.model, tmpDir) # the prepare scene is just a local variable
 
 #   lazy parameters
-    scene.param.voxelSize=5E-3
-    scene.param.coarseningFactor = 2
-#    scene.param.voxelSize=2E-3
-#    scene.param.coarseningFactor = 5
-    scene.param.nodeDensity = piper.common.Context.instance().moduleParameter().getUInt("PhysPosiInter","affineDensity") # m^-3
+    sceneCommon.scene.param.voxelSize=5E-3
+    sceneCommon.scene.param.coarseningFactor = 2
+    sceneCommon.scene.param.nodeDensity = piper.common.Context.instance().moduleParameter().getUInt("PhysPosiInter","affineDensity") # m^-3
 
-    scene.param.GPDensity = 1
-    scene.param.GPType = "332"
+    sceneCommon.scene.param.GPDensity = 1
+    sceneCommon.scene.param.GPType = "332"
 
-    scene.param.samplingMethod='global'
+    sceneCommon.scene.param.samplingMethod='global'
 #    scene.param.samplingAdditionalPosition = [[115, 69, 220]]
-    scene.param.biasAffineSamplingWithJoints = False # not ready yet...
-    scene.param.showRigid=True
-    scene.param.showRigidScale=0.05
+    sceneCommon.scene.param.biasAffineSamplingWithJoints = False # not ready yet...
+    sceneCommon.scene.param.showRigid=True
+    sceneCommon.scene.param.showRigidScale=0.05
 
-    scene.param.showAffine=True
-    scene.param.showAffineScale=0.02
+    sceneCommon.scene.param.showAffine=True
+    sceneCommon.scene.param.showAffineScale=0.02
 
-    scene.param.showRigidVertex = True
+    sceneCommon.scene.param.showRigidVertex = True
 
-    scene.createScene()
+    sceneCommon.scene.createScene()
 
     return rootNode
     
 def bwdInitGraph(node):
-    scene.export()
+    sceneCommon.scene.export()
     return node

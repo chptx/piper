@@ -1,7 +1,10 @@
+import numpy as np
+
 import Sofa
 import SofaPython.units
 import Compliant.StructuralAPI
 import Anatomy.Constraint
+import Anatomy.boneFrameISB
 
 import SofaPiper.sml
 import SofaPiper.tools
@@ -45,3 +48,35 @@ def addControllableFrameWorld():
     controllableFrames["W_Origin"].setManually([0,0,0,0,0,0,1])
     controllableFrames["W_Origin"].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
     controllableFrames["W_Origin"].setFixed()
+
+def addAnatomicalFrames():
+    """add anatomical frames to the scene"""
+    landmarks = dict()
+    # get landmarks
+    for landmark in piper.common.Context.instance().model().metadata().landmarks().values():
+        landmarks[landmark.name()] = np.array(landmark.position(piper.common.Context.instance().model().fem())).reshape(3)
+
+    # create anatomical bone frames
+    for frame in Anatomy.boneFrameISB.list():
+        missingLandmarks=list()
+        framePosition = Anatomy.boneFrameISB.compute(frame, landmarks, missingLandmarks)
+        if framePosition is None:
+            piper.common.logWarning("Missing landmarks {0} - Anatomical frame ignored: {1}".format(str(missingLandmarks),frame))
+        else:
+            # to which bone belongs this landmark ?
+            if not piper.anatomyDB.isLandmark(Anatomy.boneFrameISB.frameLandmarks(frame)[0]):
+                print "ERROR: unknown landmark:", Anatomy.boneFrameISB.frameLandmarks(frame)[0]
+                continue
+            rigid = None
+            dbEntityList = piper.anatomyDB.getLandmarkBoneList(Anatomy.boneFrameISB.frameLandmarks(frame)[0])
+            for dbEntity in dbEntityList:
+                if dbEntity in scene.rigids:
+                    rigid = scene.rigids[dbEntity]
+                    break
+            if rigid is None:
+                print "ERROR: no entity for landmark:", Anatomy.boneFrameISB.frameLandmarks(frame)[0]
+                continue
+            frameUIName = "A_"+frame
+            sceneCommon.controllableFrames[frameUIName] = rigid.addAbsoluteOffset(frame, framePosition)
+            sceneCommon.controllableFrames[frameUIName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
+            piper.common.logInfo("Anatomical frame added: {0}".format(frame))
