@@ -4,7 +4,7 @@ namespace piper {
 
 ModuleParameter::ModuleParameter()
 {
-    add("PhysPosiInt","affineDensity", 600);
+    add("PhysPosiInter","affineDensity", 600);
 }
 
 unsigned int ModuleParameter::getUInt(std::string const& moduleName, std::string const& settingName)

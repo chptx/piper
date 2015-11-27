@@ -34,8 +34,8 @@ public:
      */
     ModuleParameter();
 
-    ModuleParameterType const& setting() const { return m_parameter; }
-    ModuleParameterType & setting() { return m_parameter; }
+    ModuleParameterType const& parameter() const { return m_parameter; }
+    ModuleParameterType & parameter() { return m_parameter; }
 
     unsigned int getUInt(std::string const& moduleName, std::string const& settingName);
 
