@@ -211,9 +211,25 @@ Item {
                     id: jointController
                     width: parent.width
                 }
+                Connections {
+                    target: sofaScene
+                    onStatusChanged: {
+                        if (sofaScene.status === Scene.Ready && !scenePreparation) {
+                            jointController.init();
+                        }
+                    }
+                }
                 FrameController {
                     id: frameController
                     width: parent.width
+                }
+                Connections {
+                    target: sofaScene
+                    onStatusChanged: {
+                        if (sofaScene.status === Scene.Ready && !scenePreparation) {
+                            frameController.init();
+                        }
+                    }
                 }
                 CollapsibleGroupBox {
                     Layout.fillWidth: true
