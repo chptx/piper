@@ -24,7 +24,7 @@ def createScene(rootNode):
     sceneCommon.scene = Anatomy.sml.SceneFEM(rootNode, sceneCommon.model)
 
     sceneCommon.scene.param.voxelSize=20E-3
-    sceneCommon.scene.param.coarseningFactor=2
+    sceneCommon.scene.param.coarseningFactor=1
     sceneCommon.scene.param.showHexa =True
     sceneCommon.scene.param.behaviorLaw = 'hooke'
     sceneCommon.scene.param.gridType='branching'
