@@ -222,10 +222,6 @@ protected:
 	void addElement(piper::hbm::Element2D const& elem);
 	void addElement(piper::hbm::Element3D const& elem);
 
-	void addColorForElement(piper::hbm::Element1D const& elem);
-	void addColorForElement(piper::hbm::Element2D const& elem);
-	void addColorForElement(piper::hbm::Element3D const& elem);
-
 private:
 	
 	piper::hbm::HumanBodyModel* m_humanBodyModel;

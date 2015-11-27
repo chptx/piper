@@ -202,8 +202,6 @@ void ModelDisplayGLWidget::mousePressEvent(QMouseEvent* event)
 
 #ifdef FEATURE_MOUSE_PICKING
 
-
-
 void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 {
 
@@ -366,128 +364,6 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 
 }
 */
-
-
-void ModelDisplayGLWidget::addColorForElement(Element1D const& elem)
-{
-	std::vector<float>* pcb = NULL;
-	ElemDef const& elemDef = elem.get();
-
-	if (elem.getType() == ElementType::ELT_BAR) {
-
-		pcb = &entity_clines;
-
-		for (auto it = elemDef.begin(); it != elemDef.end(); ++it) {
-			pcb->push_back(pickingcolorR);
-			pcb->push_back(pickingcolorG);
-			pcb->push_back(pickingcolorB);
-		}
-
-	}
-}
-
-
-
-void ModelDisplayGLWidget::addColorForElement(Element2D const& elem)
-{
-	ElemDef const& elemDef = elem.get();
-
-	if (elem.getType() == ElementType::ELT_TRI)
-	{
-		for (int i = 0; i < 3; ++i)
-		{
-			// push color rgb into ctriangles
-			entity_ctriangles.push_back(pickingcolorR);
-			entity_ctriangles.push_back(pickingcolorG);
-			entity_ctriangles.push_back(pickingcolorB);
-		}
-	}
-	else if (elem.getType() == ElementType::ELT_QUAD)
-	{
-		for (int tri = 0; tri < 2; ++tri)
-		{
-			for (int i = 0; i < 3; ++i)
-			{
-				// push color rgb into cquadtriangles
-				entity_cquadtriangles.push_back(pickingcolorR);
-				entity_cquadtriangles.push_back(pickingcolorG);
-				entity_cquadtriangles.push_back(pickingcolorB);
-
-			}
-		}
-	}
-
-}
-
-void ModelDisplayGLWidget::addColorForElement(Element3D const& elem)
-{
-	ElemDef const& elemDef = elem.get();
-
-	if (elem.getType() == ElementType::ELT_TETRA)
-	{
-		for (int i = 0; i < 4; ++i)
-		{
-			for (int j = 0; j < 3; ++j)
-			{
-				// push color rgb of vertex j of triangle i into ctriangles
-				entity_ctriangles.push_back(pickingcolorR);
-				entity_ctriangles.push_back(pickingcolorG);
-				entity_ctriangles.push_back(pickingcolorB);
-			}
-
-		}
-	}
-	else if (elem.getType() == ElementType::ELT_PENTA)
-	{
-		for (int i = 0; i < 2; ++i)
-		{
-			for (int j = 0; j < 3; ++j)
-			{
-				// push color rgb of vertex j of triangle i into ctriangles
-				entity_ctriangles.push_back(pickingcolorR);
-				entity_ctriangles.push_back(pickingcolorG);
-				entity_ctriangles.push_back(pickingcolorB);
-			}
-		}
-
-		for (int i = 0; i < 3; ++i)
-		{
-			for (int j = 0; j < 2; ++j)
-			{
-				for (int i = 0; i < 3; ++i)
-				{	
-					// push color rgb into cquadtriangles
-					entity_cquadtriangles.push_back(pickingcolorR);
-					entity_cquadtriangles.push_back(pickingcolorG);
-					entity_cquadtriangles.push_back(pickingcolorB);
-	
-				}
-
-			}
-		}
-
-	}
-	else if (elem.getType() == ElementType::ELT_HEXA)
-	{
-		for (int i = 0; i < 6; ++i)
-		{
-			for (int j = 0; j < 2; ++j)
-			{
-				for (int i = 0; i < 3; ++i)
-				{
-					// push color rgb into cquadtriangles
-					entity_cquadtriangles.push_back(pickingcolorR);
-					entity_cquadtriangles.push_back(pickingcolorG);
-					entity_cquadtriangles.push_back(pickingcolorB);
-					
-				}
-
-			}
-		}
-
-	}
-
-}
 
 
 void ModelDisplayGLWidget::addElement(Element1D const& elem)
@@ -843,93 +719,11 @@ glm::vec3 getColorID(unsigned int colID )
 
 
 
-
-//Prepare color buffers for selective entity display.
-//The entity not be displayed is given background color.
-void ModelDisplayGLWidget::prepare_entity_color_buffers(unsigned int entity_id, bool entity_selected_state)
-{
-	Metadata::EntityCont const& entities = m_humanBodyModel->metadata().entities();
-
-	int element1dcount = 0;
-	int element2dcount = 0;
-	int element3dcount = 0;
-
-
-	int entity_count = entities.size();
-	std::cout << "entity_count " << entity_count << "\r\n";
-
-
-	//For each entitiy call this 
-	unsigned int i = 0;
-	unsigned int j = 0;
-	for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
-		++i;
-		j = i*(0x00FFFFFF / entity_count);
-		PickingIDCont.insert(std::pair<int, int>(j, i-1));
-		SId const& groupElement1D = it->second.groupElement1D;
-		SId const& groupElement2D = it->second.groupElement2D;
-		SId const& groupElement3D = it->second.groupElement3D;
-
-		glm::vec3 colorID = getColorID(j);
-
-		//set background color if selected, selected implies not to show
-		if (i == entity_id + 1 && entity_selected_state == true)
-		{
-			pickingcolorR = 0.25;
-			pickingcolorG = 0.25;
-			pickingcolorB = 0.25;
-
-		}
-		else {
-			pickingcolorR = colorID.r;
-			pickingcolorG = colorID.g;
-			pickingcolorB = colorID.b;
-
-		}
-
-		//Push 2D elements for a particular entity
-		for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
-			SId sid = m_fem->getGroupElements2D().getEntity(*it)->get();
-			for (auto it = sid.begin(); it != sid.end(); ++it) {
-				Element2D const& elem = m_fem->getElement2D(*it);
-				element2dcount++;
-				addColorForElement(elem);
-			}
-		}
-
-		//Push 3D elements for a particular entity
-		for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
-			SId sid = m_fem->getGroupElements3D().getEntity(*it)->get();
-			for (auto it = sid.begin(); it != sid.end(); ++it) {
-				Element3D const& elem = *(m_fem->get<Element3D>(*it));
-				element3dcount++;
-				addColorForElement(elem);
-			}
-		}
-
-		//Push 1D elements for a particular entity
-		for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
-			SId sid = m_fem->getGroupElements1D().getEntity(*it)->get();
-			for (auto it = sid.begin(); it != sid.end(); ++it) {
-				Element1D const& elem = *(m_fem->get<Element1D>(*it));
-				element1dcount++;
-				addColorForElement(elem);
-			}
-		}
-
-
-	}
-
-}
-
-
 void ModelDisplayGLWidget::UpdateEntityDisplayBuffers(unsigned int entity_id,bool entity_state)
 {
 	std::cout << __LINE__ << "\r\n";
 	//clear_entity_color_buffers();
 	clear_entity_buffers();
-	std::cout << __LINE__ << "\r\n";
-	//prepare_entity_color_buffers(entity_id, entity_state);
 
 	//Update the display state of entity
 	std::map<int, bool>::iterator it = EntityDisplayState.find(entity_id);
@@ -2949,7 +2743,6 @@ void ModelDisplayGLWidget::render_entity_buffers()
 
 	std::vector<float>::size_type numLineVertices = entity_vlines.size() / 3;
 	glDrawArrays(GL_LINES, 0, numLineVertices);
-	std::cout << __FUNCTION__ << " numLineVertices " << numLineVertices << "\r\n";
 	m_program->disableAttributeArray(m_Pickingbarycentric);
 
 	// render GL_TRIANGLES
@@ -2995,7 +2788,6 @@ void ModelDisplayGLWidget::PushSelectedCoordFrame(unsigned int frame_id,bool fra
 
 		if (m_fem->getNbFrames() > 0) {
 
-			//std::cout << "Nb of  frames: " << m_fem->getNbFrames() << "\r\n";
 			pcoordframebuffer = &vaxis;
 			pcb = &caxis;  
 
