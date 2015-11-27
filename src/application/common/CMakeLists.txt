@@ -11,7 +11,7 @@ set(HEADER_FILES
     Context.h
     BatchEngine.h
     XMLValidationProcess.h
-    ModuleSetting.h
+    ModuleParameter.h
 )
 
 set(SOURCE_FILES
@@ -19,7 +19,7 @@ set(SOURCE_FILES
     Context.cpp
     BatchEngine.cpp
     XMLValidationProcess.cpp
-    ModuleSetting.cpp
+    ModuleParameter.cpp
 )
 
 set(SWIG_FILES

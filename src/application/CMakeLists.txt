@@ -48,7 +48,7 @@ set(QML_FILES
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
     qml/ImportEnvModelDialog.qml
-    qml/ModuleSetting.qml
+    qml/ModuleParameter.qml
 )
 
 set(SOFA_SCENES

@@ -1,5 +1,5 @@
-#ifndef PIPER_MODULESETTING_H
-#define PIPER_MODULESETTING_H
+#ifndef PIPER_MODULEPARAMETER_H
+#define PIPER_MODULEPARAMETER_H
 
 #ifdef WIN32
 #	ifdef pipercommon_EXPORTS
@@ -24,23 +24,23 @@ namespace piper {
  *
  * @author Thomas Lemaire @date 2015
  */
-class PIPERCOMMON_EXPORT ModuleSetting
+class PIPERCOMMON_EXPORT ModuleParameter
 {
 public:
 
-    typedef QQmlPropertyMap ModuleSettingType;
+    typedef QQmlPropertyMap ModuleParameterType;
 
     /** Constructor, set default values.
      */
-    ModuleSetting();
+    ModuleParameter();
 
-    ModuleSettingType const& setting() const { return m_setting; }
-    ModuleSettingType & setting() { return m_setting; }
+    ModuleParameterType const& setting() const { return m_parameter; }
+    ModuleParameterType & setting() { return m_parameter; }
 
     unsigned int getUInt(std::string const& moduleName, std::string const& settingName);
 
 private:
-    ModuleSettingType m_setting; ///< modules settings stored as m_setting["MyModule_myParameter"]
+    ModuleParameterType m_parameter; ///< modules parameters stored as m_setting["MyModule_myParameter"]
     QString key(std::string const& moduleName, std::string const& settingName);
     QString checkKey(std::string const& moduleName, std::string const& settingName);
     void add(std::string const& moduleName, std::string const& settingName, QVariant value);
@@ -49,4 +49,4 @@ private:
 
 } // namespace piper
 
-#endif // PIPER_MODULESETTING_H
+#endif // PIPER_MODULEPARAMETER_H

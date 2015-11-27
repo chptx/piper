@@ -258,10 +258,10 @@ ApplicationWindow {
     }
 
     Action {
-        id: moduleSettingAction
-        text: "Modules setting"
-        tooltip: "Edit application modules setting"
-        onTriggered: moduleSettingDialog.open()
+        id: moduleParameterAction
+        text: "Modules Parameters"
+        tooltip: "Edit application modules parameters"
+        onTriggered: moduleParameterDialog.open()
     }
 
     Action {
@@ -385,7 +385,7 @@ ApplicationWindow {
 			//MenuItem { action: exportFEmodelAction }
             MenuSeparator { }
             MenuItem { action: importenvAction }
-            MenuItem { action: moduleSettingAction }
+            MenuItem { action: moduleParameterAction }
 			MenuSeparator { }
             MenuItem { action: quitAction }
         }
@@ -595,8 +595,8 @@ ApplicationWindow {
     }
 
 
-    ModuleSetting {
-        id: moduleSettingDialog
+    ModuleParameter {
+        id: moduleParameterDialog
     }
 
     FileDialog {

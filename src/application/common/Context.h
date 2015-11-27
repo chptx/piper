@@ -30,7 +30,7 @@
 #include "hbm/target.h"
 
 #include "message.h"
-#include "ModuleSetting.h"
+#include "ModuleParameter.h"
 
 namespace piper {
 
@@ -98,7 +98,7 @@ public:
      */
     QTextStream& logStream() {return m_logStream;}
 
-    ModuleSetting & moduleSetting() { return m_moduleSetting;}
+    ModuleParameter & moduleParameter() { return m_moduleParameter;}
 
     sofa::simulation::Simulation* sofaSimulation();
 
@@ -204,7 +204,7 @@ private:
     QString m_logMessage;
     QTextStream m_logStream;
 
-    ModuleSetting m_moduleSetting;
+    ModuleParameter m_moduleParameter;
 
 private slots:
 

@@ -1,7 +1,7 @@
 
 set(SOURCE_FILES
 #    Context_test.cpp
-    ModuleSetting_test.cpp
+    ModuleParameter_test.cpp
 )
 
 add_executable(test_common ${SOURCE_FILES})

@@ -5,7 +5,7 @@ import QtQuick.Dialogs 1.2
 
 Dialog {
     id: root
-    title: "Modules Settings"
+    title: "Modules Parameters"
     standardButtons: StandardButton.Close
     visible: false
     width: 400
@@ -21,7 +21,7 @@ Dialog {
                 id: affine_density
                 minimumValue: 0
                 maximumValue: 10000
-                value: moduleSetting.PhysPosi_affine_density
+                value: moduleParameter.PhysPosiInter_affineDensity
             }
         }
     }
