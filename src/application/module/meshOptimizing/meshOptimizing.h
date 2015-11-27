@@ -193,6 +193,7 @@ public slots:
     bool computeQuality();
     void setoptionInverted(const QVariant &value);
     void setoptionMeanRatio(const QVariant &value);
+    void setoptioncomputeBoneQuality(const QVariant &value);
 
 signals:
     void optimMessageChanged();
@@ -205,19 +206,19 @@ private:
     TableQualityModel* m_tablemodel;
     tableQualityManager m_tablemanager;
     meshoptimizer::meshOptimizerInterface myoptimizer;
-	//void applyscaling( piper::hbm::HumanBodyModel& hbm, std::string& name, piper::hbm::SId& sid, double scalefactor);
-    std::map<std::string, bool> m_option;
+	//options
+    enum class QUALITY_OPT {
+        ElementInverted,
+        ElementMeaRation,
+        evaluatedBone,
+    };
+    std::map<QUALITY_OPT, bool> m_option;
 
     meshoptimizer::METRIC_TYPE m_metric;
     //QFutureWatcher<void> m_optimWatcher;
 
-    //option for mesh optimization to select groups to be optimized
-    bool ElementInverted;
-    bool ElementMeaRation;
 
-
-
-
+   
 ;
 };
 

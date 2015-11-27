@@ -14,9 +14,8 @@
 #include <tinyxml/tinyxml2.h>
 
 #include "common/message.h"
-#include "common/XMLValidationProcess.h"
 
-
+#include "anatomyDB/query.h"
 
 #include <fstream>
 
@@ -218,10 +217,11 @@ namespace piper {
         
         
         MeshOptimizing::MeshOptimizing() : m_tablemodel(new TableQualityModelVTK()), m_metric(METRIC_TYPE::VTK),
-            m_busy(false), ElementInverted(true), ElementMeaRation(true)
+            m_busy(false)
         {
-            m_option["mes_inverted"] = true;
-            m_option["mes_mean_ration"] = true;
+            m_option[QUALITY_OPT::ElementInverted] = true;
+            m_option[QUALITY_OPT::ElementMeaRation] = true;
+            m_option[QUALITY_OPT::evaluatedBone] = true;
 
             connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
             //connect(this, &MeshOptimizing::isBusyChanged, &Context::instance(), &Context::isBusy);
@@ -319,11 +319,11 @@ namespace piper {
                     // check option
                     std::vector<meshoptimizer::QualityMetrics> vmetric;
                     bool spy=false;
-                    if ((ElementInverted) && ((*it)->m_critbefore[1] > 0)) {
+                    if ((m_option[QUALITY_OPT::ElementInverted]) && ((*it)->m_critbefore[1] > 0)) {
                         spy = true;
                         vmetric.push_back(meshoptimizer::QualityMetrics::MESQUITE_Inverted);
                     }
-                    if ((ElementMeaRation) && ((*it)->m_critbefore[0] > 0)) {
+                    if ((m_option[QUALITY_OPT::ElementMeaRation]) && ((*it)->m_critbefore[0] > 0)) {
                         spy = true;
                         vmetric.push_back(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
                     }
@@ -371,14 +371,29 @@ namespace piper {
         }
 
         bool MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
+
+
             if (hbm->fem().getNbElement3D()>0) {
                 if (!myoptimizer.isQualityComputed()) {
                     myoptimizer.initialize(hbm->fem());
                     myoptimizer.computeMeshQuality();
                 }
+
+                hbm::VId vid_ignore;
+                if (!m_option[QUALITY_OPT::evaluatedBone]) {
+                    // ignore skeleton
+                    hbm::Metadata::EntityCont entities = hbm->metadata().entities();
+                    for (auto it = entities.begin(); it != entities.end(); ++it) {
+                        //std::cout << it->first << "isBones : " << anatomydb::isBone(it->first)  << std::endl;
+                        if (anatomydb::isBone(it->first))
+                            vid_ignore.insert(vid_ignore.end(), it->second.groupElement3D.begin(), it->second.groupElement3D.end());
+                    }
+                }
+                //std::cout << "vid_ignore size : " << vid_ignore.size() << std::endl;
+
                 std::vector<std::vector<int>> vnum;
                 hbm::VId vid;
-                myoptimizer.identifyLowQualityGroup(m_tablemodel->getThreshold(), vid, vnum);
+                myoptimizer.identifyLowQualityGroup(m_tablemodel->getThreshold(), vid, vnum, vid_ignore);
                 
                 hbm::FEModel const& fem = hbm->fem();
                 hbm::Id curid;
@@ -408,8 +423,9 @@ namespace piper {
         }
 
         void MeshOptimizing::reset() {
-            ElementInverted = true;
-            ElementMeaRation = true;
+            m_option[QUALITY_OPT::ElementInverted] = true;
+            m_option[QUALITY_OPT::ElementMeaRation] = true;
+            m_option[QUALITY_OPT::evaluatedBone] = true;
             m_tablemanager.reset();
             setOptimizer();
             modelChanged();
@@ -444,13 +460,20 @@ namespace piper {
         }
 
         void MeshOptimizing::setoptionInverted(const QVariant &value) {
-            ElementInverted = value.toBool();
+            m_option[QUALITY_OPT::ElementInverted] = value.toBool();
         }
 
         void MeshOptimizing::setoptionMeanRatio(const QVariant &value) {
-            ElementMeaRation = value.toBool();
+            m_option[QUALITY_OPT::ElementMeaRation] = value.toBool();
         }
 
+        void MeshOptimizing::setoptioncomputeBoneQuality(const QVariant &value) {
+            std::cout << "set evaluatedBone : " << value.toBool() << std::endl;
+            m_option[QUALITY_OPT::evaluatedBone] = value.toBool();
+            m_tablemanager.reset();
+            setOptimizer();
+            modelChanged();
+        }
 
         tableQualityManager::tableQualityManager() : m_mes(nullptr), m_vtk(nullptr) {};
 

@@ -148,10 +148,8 @@ Item {
             //Layout.maximumWidth: 300
             Layout.minimumWidth: 300
             Layout.fillHeight: true
-            //Layout.fillWidth: true
             anchors.top: parent.top
             anchors.right: parent.right
-            //Layout.fillWidth: true
             function reset() {
                 rectVTK.visible=false
                 rectMES.visible=false
@@ -160,7 +158,9 @@ Item {
                 context.modelChanged.connect(optimGUI.reset);
                 optioninverted.setoptionInverted.connect(myMeshoptimizing.setoptionInverted)
                 optionmeanratio.setoptionMeanRatio.connect(myMeshoptimizing.setoptionMeanRatio)
+                optionbones.setoptionBones.connect(myMeshoptimizing.setoptioncomputeBoneQuality)
             }
+
 
             ComboBox {
                 id: selectMetric
@@ -204,9 +204,28 @@ Item {
                     }
                 }
             } // Button
-            Button {
-                id: computeQuality
+
+            CheckBox {
+                id: optionbones
                 anchors.top: selectMetric.bottom
+                anchors.topMargin: 10
+                anchors.right: optimGUI.right
+                anchors.rightMargin: 10
+                anchors.left: optimGUI.left
+                anchors.leftMargin: 10
+				text: qsTr("Compute Quality for Skeleton")
+                checked: true
+                signal setoptionBones(bool value)
+                onClicked: {
+                    optimGUI.reset()
+                    optionbones.setoptionBones(optionbones.checked)
+                }
+            }
+			
+			
+			Button {
+                id: computeQuality
+                anchors.top: optionbones.bottom
                 anchors.topMargin: 10
                 anchors.right: optimGUI.right
                 anchors.rightMargin: 10

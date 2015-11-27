@@ -32,8 +32,8 @@ namespace piper {
 
             void initialize(piper::hbm::FEModel& hbm);
             void computeMeshQuality();
-            void identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem);
-            
+            void identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem, hbm::VId const& vid_ignore = hbm::VId());
+
             void optimizeMeshQuality();
             //void optimizeMeshQuality(std::vector<hbm::ElemDef>& elemdef, hbm::Nodes& nd);
             void optimizeMeshQuality(hbm::Id const id);
