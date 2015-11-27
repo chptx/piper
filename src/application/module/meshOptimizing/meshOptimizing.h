@@ -55,13 +55,13 @@ public:
     
     void setIsComputed(bool truefalse);
     bool isComputed() const;
-    virtual void clear() = 0;
     virtual void resetThreshold() = 0;
     virtual void construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum) = 0;
     virtual void setThreshold(QString& metric, const QVariant &value) = 0;
     virtual double getThreshold(QString& metric) const = 0;
     virtual std::map<meshoptimizer::QualityMetrics, double>& getThreshold() { return m_threshold; };
     QList<TableQualityItem*> items;
+    void clear();
 
 protected:
     std::map<meshoptimizer::QualityMetrics, double> m_threshold;
@@ -99,7 +99,6 @@ public:
 	}
 	Qt::ItemFlags flags(const QModelIndex &index) const;
     void construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum);
-	void clear();
     void setThreshold(QString& metric, const QVariant &value);
     double getThreshold(QString& metric) const;
     void resetThreshold();
@@ -134,7 +133,6 @@ public:
     }
     Qt::ItemFlags flags(const QModelIndex &index) const;
     void construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum);
-    void clear();
     void setThreshold(QString& metric, const QVariant &value);
     double getThreshold(QString& metric) const;
     void resetThreshold();

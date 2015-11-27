@@ -34,6 +34,11 @@ namespace piper {
             return m_iscomputed;
         }
 
+        void TableQualityModel::clear() {
+            qDeleteAll(items);
+            items.clear();
+            m_iscomputed = false;
+        }
 
         TableQualityModelVTK::TableQualityModelVTK(QObject *parent) : TableQualityModel(parent) {
             m_threshold[meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN] = defautScaledJacobian;
@@ -87,11 +92,6 @@ namespace piper {
             if (index.column() > 0)
                 flags |= Qt::ItemIsEditable;
             return flags;
-        }
-
-        void TableQualityModelVTK::clear() {
-            qDeleteAll(items);
-            items.clear();
         }
 
         void TableQualityModelVTK::construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum) {
@@ -186,11 +186,6 @@ namespace piper {
             if (index.column() > 0)
                 flags |= Qt::ItemIsEditable;
             return flags;
-        }
-
-        void TableQualityModelMES::clear() {
-                qDeleteAll(items);
-                items.clear();
         }
 
         void TableQualityModelMES::setThreshold(QString& metric, const QVariant &value) {
