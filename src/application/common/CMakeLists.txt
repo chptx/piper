@@ -11,6 +11,7 @@ set(HEADER_FILES
     Context.h
     BatchEngine.h
     XMLValidationProcess.h
+    ModuleSetting.h
 )
 
 set(SOURCE_FILES
@@ -18,6 +19,7 @@ set(SOURCE_FILES
     Context.cpp
     BatchEngine.cpp
     XMLValidationProcess.cpp
+    ModuleSetting.cpp
 )
 
 set(SWIG_FILES
@@ -27,7 +29,7 @@ set(SWIG_FILES
 find_package(SofaSimulation REQUIRED)
 
 add_library(pipercommon SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
-target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Concurrent SofaSimulationCommon SofaSimulationGraph hbm)
+target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Concurrent Qt5::Qml SofaSimulationCommon SofaSimulationGraph hbm)
 
 if(WIN32)
 	install(TARGETS pipercommon LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
@@ -60,4 +62,4 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
 
 endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
 
-#add_subdirectory(test)
+add_subdirectory(test)

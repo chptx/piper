@@ -122,6 +122,7 @@ int main(int argc, char *argv[])
 		qRegisterMetaType<piper::envmanager::TableEnvModel*>("TableEnvModel*");
 
 		engine.rootContext()->setContextProperty("context", &Context::instance());
+        engine.rootContext()->setContextProperty("moduleSetting", &Context::instance().moduleSetting().setting());
 
         Context::log() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started" << lendl;
 

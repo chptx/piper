@@ -258,6 +258,13 @@ ApplicationWindow {
     }
 
     Action {
+        id: moduleSettingAction
+        text: "Modules setting"
+        tooltip: "Edit application modules setting"
+        onTriggered: moduleSettingDialog.open()
+    }
+
+    Action {
         id: aboutAction
         text: qsTr("About")
         onTriggered: aboutDialog.open()
@@ -378,6 +385,7 @@ ApplicationWindow {
 			//MenuItem { action: exportFEmodelAction }
             MenuSeparator { }
             MenuItem { action: importenvAction }
+            MenuItem { action: moduleSettingAction }
 			MenuSeparator { }
             MenuItem { action: quitAction }
         }
@@ -587,15 +595,9 @@ ApplicationWindow {
     }
 
 
-//    FileDialog {
-//        id: newModelDialog
-//        title: qsTr("Select source model...")
-//        nameFilters: ["*.*","LS-Dyna (*.dyn *.k *.key *.xml)"]
-//        selectMultiple: true
-//        onAccepted: {
-//            context.newModel(newModelDialog.fileUrls)
-//        }
-//    }
+    ModuleSetting {
+        id: moduleSettingDialog
+    }
 
     FileDialog {
         id: openDialog

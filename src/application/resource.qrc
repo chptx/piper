@@ -27,5 +27,6 @@
         <file>qml/LengthUnitChooser.qml</file>
         <file>icon/list-add.png</file>
         <file>icon/list-remove.png</file>
+        <file>qml/ModuleSetting.qml</file>
     </qresource>
 </RCC>
