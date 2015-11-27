@@ -87,6 +87,17 @@ CollapsibleGroupBox {
         addControllerButton.updateEnabled();
     }
 
+    function addController(jointName) {
+        var controllerCreated = sofaScene.pythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
+        if (controllerCreated) {
+            var mask = sofaScene.pythonInteractor.call("jointControllerInteractor", "getJointMask", jointName);
+            var currentPosition = sofaScene.pythonInteractor.call("jointControllerInteractor", "getJointCurrentPosition", jointName);
+            Qt.createQmlObject(jointControllerWidget(jointName, mask, currentPosition), jointsControllerParent, jointName+"_ControllerWidget");
+            controlledJointList.push(jointsCombo.currentText);
+            updateEnabled();
+        }
+    }
+
     ColumnLayout {
         width: parent.width
         ColumnLayout {
@@ -107,15 +118,7 @@ CollapsibleGroupBox {
                 tooltip:"Add a controller for the joint"
                 enabled: false
                 onClicked: {
-                    var jointName = jointsCombo.currentText;
-                    var controllerCreated = sofaScene.pythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
-                    if (controllerCreated) {
-                        var mask = sofaScene.pythonInteractor.call("jointControllerInteractor", "getJointMask", jointName);
-                        var currentPosition = sofaScene.pythonInteractor.call("jointControllerInteractor", "getJointCurrentPosition", jointName);
-                        Qt.createQmlObject(jointControllerWidget(jointName, mask, currentPosition), jointsControllerParent, jointName+"_ControllerWidget");
-                        controlledJointList.push(jointsCombo.currentText);
-                        updateEnabled();
-                    }
+                    addController(jointsCombo.currentText)
                 }
                 function updateEnabled() {
                     if (jointsListModel.count>0 && jointsCombo.currentIndex>=0 && controlledJointList.indexOf(jointsCombo.currentText) ==-1)
