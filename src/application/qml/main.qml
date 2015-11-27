@@ -333,6 +333,17 @@ ApplicationWindow {
                     moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
             }
         }
+        Action {
+            id: sofaPositioningFEMAction
+            checkable: true
+            text: qsTr("Deformation")
+            tooltip: qsTr("Physics based Deformation")
+            iconSource: "qrc:///icon/module_positioning_physics.png"
+            onToggled: {
+                if (checked)
+                    moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioningFEM.qml")
+            }
+        }
          Action {
             id: scalingParameterAction
             checkable: true
@@ -481,6 +492,19 @@ ApplicationWindow {
 						Button {
 							id: sofaPositioningButton
                             action: sofaPositioningAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
+                        }
+                        Button {
+                            id: sofaPositioningFEMButton
+                            action: sofaPositioningFEMAction
                             text: ""
                             style: ButtonStyle {
                                 padding {
