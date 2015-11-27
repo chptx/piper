@@ -46,7 +46,7 @@ def createScene(rootNode):
     SofaPython.units.setLocalUnits(length=piper.common.Context.instance().model().metadata().lengthUnit())
 
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
-    rootNode.createObject("VisualStyle", displayFlags="hideCollisionModels")
+    rootNode.createObject("VisualStyle", displayFlags="showVisualModels hideCollisionModels showBehaviorModels")
 
     global scene
     scene = Anatomy.sml.SceneSimu(rootNode, model, tmpDir)
