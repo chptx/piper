@@ -186,6 +186,7 @@ namespace piper {
 			int getNbNode() const {return m_nodes.size();}
 			const Nodes& getNodes() const {return m_nodes;}
 			Nodes& getNodes() {return m_nodes;}
+			bool hasNode(const Id& id) const;
             Node const& getNode(const Id& id) const;
             Node& getNode(const Id& id);
             /** @brief : returns the max node id (piper or vendor) currently used in FEModel. 
