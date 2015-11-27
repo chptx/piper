@@ -53,6 +53,7 @@ namespace iit {
 		"#extension GL_OES_standard_derivatives : enable\n"
 		"uniform int IsEntityDisplayEnabled;\n"
 		"uniform int IsPickingEnabled;\n"
+		"uniform int noColorMixing;\n"
 		"uniform int quadTri;\n"
 		"out vec4 FragColor;\n"
 		"in vec3 vBC;\n"
@@ -70,7 +71,11 @@ namespace iit {
 		"void main() {\n"
 		"	if (IsPickingEnabled == 0)\n"
 		"	{\n"
-		"		FragColor.rgb = mix(vec3(0.0), col, edgeFactor());\n"
+		"		if (noColorMixing == 0) {\n"
+		"			FragColor.rgb = mix(vec3(0.0), col, edgeFactor());\n"
+		"		} else {\n"
+		"			FragColor.rgb = col;\n"
+		"		}\n"
 		"		FragColor.a = 1.0;\n"
 		"	} else if (IsPickingEnabled == 1) {\n"
 		"		FragColor = vec4(col, 1.0);\n"
@@ -106,6 +111,7 @@ void ModelDisplayGLWidget::initializeGL()
 	m_posAttr = m_program->attributeLocation("posAttr");
 	m_colAttr = m_program->attributeLocation("colAttr");
 	m_barycentric = m_program->attributeLocation("barycentric");
+	m_nocolormixing = m_program->uniformLocation("noColorMixing");
 
 	m_matProjUniform = m_program->uniformLocation("mat_proj");
 	m_matMvUniform = m_program->uniformLocation("mat_mv");
@@ -4203,6 +4209,7 @@ void ModelDisplayGLWidget::addContour(){
 void ModelDisplayGLWidget::renderLine(){
 	m_program->enableAttributeArray(m_posAttr);
 	m_program->enableAttributeArray(m_colAttr);
+	m_program->setUniformValue(m_nocolormixing, 1);
 
 	//Change line width
 	glLineWidth(frameLineWidth);
@@ -4211,6 +4218,8 @@ void ModelDisplayGLWidget::renderLine(){
 	std::vector<float>::size_type numLineVertices = vline.size() / 3;
 	glDrawArrays(GL_LINES, 0, numLineVertices);
 	Context::log() << INFO << "Line Size :: " << vline.size() << lendl;
+
+	m_program->setUniformValue(m_nocolormixing, 0);
 	m_program->disableAttributeArray(m_posAttr);
 	m_program->disableAttributeArray(m_colAttr);
 }

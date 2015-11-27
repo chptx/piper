@@ -233,6 +233,7 @@ private:
 	
 	GLuint m_quadTri;
 	GLuint m_posAttr;
+	GLuint m_nocolormixing;
 	
 	GLuint m_barycentric;
 	GLuint m_matProjUniform, m_matMvUniform;
