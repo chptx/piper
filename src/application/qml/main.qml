@@ -333,7 +333,7 @@ ApplicationWindow {
             id: sofaPositioningAction
             checkable: true
             text: qsTr("Positioning")
-            tooltip: qsTr("Physics based Positioning")
+            tooltip: qsTr("Physics based Interactive Positioning")
             iconSource: "qrc:///icon/module_positioning_physics.png"
             onToggled: {
                 if (checked)
