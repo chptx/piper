@@ -5,7 +5,7 @@ import QtQuick.Dialogs 1.2
 import piper.EnvManager 1.0
 
 Dialog {
-	id: importEnvModelDialog
+    id: root
     title: "Import Environment models"
     standardButtons: StandardButton.Close
     visible: false
