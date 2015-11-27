@@ -4,15 +4,25 @@ namespace piper {
 
 ModuleSetting::ModuleSetting()
 {
-    m_setting.insert("PhysPosi_affine_density", 600);
+    add("PhysPosi","affine_density", 600);
 }
 
-QString ModuleSetting::getKey(std::string const& moduleName, std::string const& settingName)
+QString ModuleSetting::key(std::string const& moduleName, std::string const& settingName)
 {
-    QString key = QString::fromStdString(moduleName)+"_"+QString::fromStdString(settingName);
-    if (!m_setting.contains(key))
+    return QString::fromStdString(moduleName)+"_"+QString::fromStdString(settingName);
+}
+
+QString ModuleSetting::checkKey(std::string const& moduleName, std::string const& settingName)
+{
+    QString k = key(moduleName, settingName);
+    if (!m_setting.contains(k))
         throw std::runtime_error("ModuleSetting: unknown setting module: "+moduleName+" setting: "+settingName);
-    return key;
+    return k;
+}
+
+void ModuleSetting::add(std::string const& moduleName, std::string const& settingName, QVariant value)
+{
+    m_setting.insert(key(moduleName, settingName), value);
 }
 
 }
