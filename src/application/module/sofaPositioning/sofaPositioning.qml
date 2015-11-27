@@ -156,6 +156,12 @@ Item {
                                 }
                             }
                         }
+                        Button {
+                            text: "Deformation"
+                            onClicked: {
+                                sofaPositioningFEMAction.trigger();
+                            }
+                        }
                     }
                 }
 
