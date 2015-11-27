@@ -31,6 +31,7 @@
 #include <module/scalingParameter/ScalingParameter.h>
 #include <module/sofaDisplay/SofaDisplay.h>
 #include "EnvManager.h"
+#include "QTargetLoader.h"
 
 #include <anatomyDB/query.h>
 
@@ -114,6 +115,7 @@ int main(int argc, char *argv[])
         engine.addImportPath("qrc:/");
 
         // register modules
+        qmlRegisterType<piper::QTargetLoader>("piper.QTargetLoader",1,0,"QTargetLoader");
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
         qmlRegisterType<piper::SofaDisplay>("piper.SofaDisplay",1,0,"SofaDisplay");
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
@@ -121,6 +123,7 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
         qmlRegisterType<piper::envmanager::EnvManager>("piper.EnvManager",1,0,"EnvManager");
 		qRegisterMetaType<piper::envmanager::TableEnvModel*>("TableEnvModel*");
+
 
 		engine.rootContext()->setContextProperty("context", &Context::instance());
         engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().moduleParameter().parameter());

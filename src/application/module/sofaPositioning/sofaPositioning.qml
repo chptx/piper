@@ -9,6 +9,8 @@ import SofaWidgets 1.0
 import Scene 1.0
 import SofaApplication 1.0
 
+import piper.QTargetLoader 1.0
+
 Item {
 
     id: sofaPositioning
@@ -26,6 +28,10 @@ Item {
     }
     Component.onDestruction: {
         sofaScene.source = "file:empty.scn";
+    }
+
+    QTargetLoader {
+        id: targetLoader
     }
 
     Connections {
