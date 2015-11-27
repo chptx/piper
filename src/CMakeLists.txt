@@ -212,7 +212,7 @@ if(DOXYGEN_FOUND)
     set(Python_ADDITIONAL_VERSIONS "2.7")
     find_package(PythonInterp)
     if (PYTHONINTERP_FOUND)
-	if (UNIX)
+		if (UNIX)
 			add_custom_target(doc-appendix-anatomyDB
 							  COMMAND "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
 							  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
@@ -235,7 +235,7 @@ if(DOXYGEN_FOUND)
 							  COMMENT "Generating documentation appendix from anatomyDB")
 			add_dependencies(user-manual user-manual-appendix-anatomyDB)
 
-		endif(WIN32)
+		endif(UNIX)
     endif()
 
     if(UNIX)
