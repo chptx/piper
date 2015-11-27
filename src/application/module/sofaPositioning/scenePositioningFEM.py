@@ -23,7 +23,7 @@ def createScene(rootNode):
 
     sceneCommon.scene = Anatomy.sml.SceneFEM(rootNode, sceneCommon.model)
 
-    sceneCommon.scene.param.voxelSize=50E-3
+    sceneCommon.scene.param.voxelSize=20E-3
     sceneCommon.scene.param.coarseningFactor=2
     sceneCommon.scene.param.showHexa =True
     sceneCommon.scene.param.behaviorLaw = 'hooke'
@@ -36,8 +36,8 @@ def createScene(rootNode):
 
     rootNode.findData('gravity').value='0 0 0'
 
-    rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1, neglecting_compliance_forces_in_geometric_stiffness=False)
-#    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1)
+#    rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1, neglecting_compliance_forces_in_geometric_stiffness=False)
+    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1)
     rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
     rootNode.createObject('LDLTResponse', name='response')
 
