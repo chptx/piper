@@ -20,6 +20,7 @@ namespace piper {
 /** Settings for the piper modules.
  *
  * \todo: serialization to project xml file
+ * \todo: add help text for each parameter to be displayed in the GUI
  *
  * @author Thomas Lemaire @date 2015
  */
@@ -36,16 +37,10 @@ public:
     ModuleSettingType const& setting() const { return m_setting; }
     ModuleSettingType & setting() { return m_setting; }
 
-    unsigned int getUInt(std::string const& moduleName, std::string const& settingName)
-    {
-        QVariant value = m_setting.value(checkKey(moduleName, settingName));
-        if (!value.canConvert(QMetaType::UInt))
-            throw std::runtime_error("ModuleSetting: cannot get setting as unsigned int module: "+moduleName+" setting: "+settingName);
-        return value.toUInt();
-    }
+    unsigned int getUInt(std::string const& moduleName, std::string const& settingName);
 
 private:
-    ModuleSettingType m_setting; ///< modules settings stored as m_setting["myModule_mySetting"]
+    ModuleSettingType m_setting; ///< modules settings stored as m_setting["MyModule_myParameter"]
     QString key(std::string const& moduleName, std::string const& settingName);
     QString checkKey(std::string const& moduleName, std::string const& settingName);
     void add(std::string const& moduleName, std::string const& settingName, QVariant value);

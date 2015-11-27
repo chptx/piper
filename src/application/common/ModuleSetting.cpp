@@ -4,7 +4,15 @@ namespace piper {
 
 ModuleSetting::ModuleSetting()
 {
-    add("PhysPosi","affine_density", 600);
+    add("PhysPosiInt","affineDensity", 600);
+}
+
+unsigned int ModuleSetting::getUInt(std::string const& moduleName, std::string const& settingName)
+{
+    QVariant value = m_setting.value(checkKey(moduleName, settingName));
+    if (!value.canConvert(QMetaType::UInt))
+        throw std::runtime_error("ModuleSetting: cannot get setting as unsigned int module: "+moduleName+" setting: "+settingName);
+    return value.toUInt();
 }
 
 QString ModuleSetting::key(std::string const& moduleName, std::string const& settingName)
