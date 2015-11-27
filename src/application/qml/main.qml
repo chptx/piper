@@ -344,7 +344,7 @@ ApplicationWindow {
             id: sofaPositioningFEMAction
             checkable: true
             text: qsTr("Deformation")
-            tooltip: qsTr("Physics based Deformation")
+            tooltip: qsTr("Physics based Positioning Deformation")
             iconSource: "qrc:///icon/module_positioning_physics.png"
             onToggled: {
                 if (checked)
