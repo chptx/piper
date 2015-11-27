@@ -193,14 +193,18 @@ Item {
                         myMeshoptimizing.setMetric( model[currentIndex])
                         tablemesquite.model=myMeshoptimizing.getModel()
                         rectVTK.visible=false
-                        if (myMeshoptimizing.isQualityComputed())
+                        if (myMeshoptimizing.isQualityComputed()) {
                             rectMES.visible=true
-                        else
-                            rectMES.visible=false
+                            applyMeshOptim.visible=true
+                        }
+                        else {
+                            retMES.visible=false
+                            applyMeshOptim.visible=false
+                        }
                         tablemesquite.visible=true
                         tablevtk.visible=false
                         tablemesquite.width=tablevtk.width
-                        applyMeshOptim.visible=true;
+                        applyMeshOptim.visible=false;
                     }
                 }
             } // Button
@@ -235,7 +239,7 @@ Item {
             } // Button
             Button {
                 id: applyMeshOptim
-                anchors.top: rectVTK.bottom
+                anchors.top: applySaveQuality.bottom
                 anchors.topMargin: 10
                 anchors.right: optimGUI.right
                 anchors.rightMargin: 10
@@ -244,6 +248,17 @@ Item {
                 action: applyMeshOptimAction
                 visible: false
             } // Button
+            Button {
+                id: applySaveQuality
+                anchors.top: rectVTK.bottom
+                anchors.topMargin: 10
+                anchors.right: optimGUI.right
+                anchors.rightMargin: 10
+                anchors.left: optimGUI.left
+                anchors.leftMargin: 10
+                action: applySaveQualityAction
+                visible: true
+            } // Button
             Rectangle {
                 id: rectVTK
                 visible: false
@@ -251,7 +266,7 @@ Item {
                 anchors.top: computeQuality.bottom
                 anchors.topMargin: 10
                 anchors.bottom: optimGUI.bottom
-                anchors.bottomMargin: 40
+                anchors.bottomMargin: 80
                 anchors.right: optimGUI.right
                 anchors.rightMargin: 5
                 anchors.left: optimGUI.left
@@ -298,7 +313,7 @@ Item {
                 anchors.top: computeQuality.bottom
                 anchors.topMargin: 10
                 anchors.bottom: optimGUI.bottom
-                anchors.bottomMargin: 40
+                anchors.bottomMargin: 80
                 anchors.right: optimGUI.right
                 anchors.rightMargin: 5
                 anchors.left: optimGUI.left
@@ -385,6 +400,7 @@ Item {
                     mesmeanratio.maximumValue=myMeshoptimizing.getMaxMetricValue(qsTr("meanratio"))
                     mesmeanratio.minimumValue=myMeshoptimizing.getMinMetricValue(qsTr("meanratio"))
                     mesmeanratio.value=myMeshoptimizing.getThreshold(qsTr("meanratio"))
+                    applyMeshOptim.visible=true
                 }
             }
         }
@@ -401,5 +417,12 @@ Item {
                 invafter.visible=true
             }
         }
+    }
+
+    Action {
+        id: applySaveQualityAction
+        text: qsTr("Save Quality")
+        shortcut: StandardKey.Refresh
+        //onTriggered: {          }
     }
 }
