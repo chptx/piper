@@ -20,6 +20,7 @@ set(HEADER_FILES
 	module/kriging/Kriging.h
 	module/scalingParameter/ScalingParameter.h
     EnvManager.h
+    QTargetLoader.h
 )
 
 set(SOURCE_FILES
@@ -29,6 +30,7 @@ set(SOURCE_FILES
     module/kriging/Kriging.cpp
 	module/scalingParameter/ScalingParameter.cpp
     EnvManager.cpp
+    QTargetLoader.cpp
 )
 
 set(QML_FILES
