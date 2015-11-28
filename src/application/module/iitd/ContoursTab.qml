@@ -5,6 +5,7 @@ import QtQuick.Controls 1.2
 import QtQuick.Dialogs 1.1
 
 import piper.Contour 1.0
+import piper.ContourPoints 1.0
 
 ScrollView {
     id: myContoursTab
@@ -14,6 +15,9 @@ ScrollView {
     Rectangle {
         Contour {
            id: myContourDisplay
+        }
+        ContourPoints {
+           id: myContourPointsDisplay
         }
         Layout.fillWidth: true
         height:childrenRect.height
@@ -199,6 +203,12 @@ ScrollView {
                     headerVisible:true
                     selectionMode:SelectionMode.MultiSelection
                     model: myContourDisplay.getModel()
+
+                    function processClickedItem2(index) {
+                        myContourPointsDisplay.listContourPoints(listView.currentRow + 1,index)
+                        myIitd.singleContourDisplay(index)
+                    }
+
                     TableViewColumn {
                         id: valueColumn
                         role: "ValueRole"
@@ -206,8 +216,53 @@ ScrollView {
                         movable: false
                         resizable: false
                     } // TableViewColumn
-					onClicked:myIitd.singleContourDisplay(row+1)
-                } //
+                    onClicked:processClickedItem2(row+1)
+                }
+                TableView {
+                    id: listView3
+                    Layout.minimumHeight: 100
+                    Layout.fillHeight: true
+                    Layout.fillWidth: true
+                    clip: true
+                    focus: false
+                    headerVisible:true
+                    selectionMode:SelectionMode.MultiSelection
+                    model: myContourPointsDisplay.getModel()
+
+                    function processClickedItem3(index) {
+                        myIitd.singleContourPointDisplay(listView.currentRow + 1,listView2.currentRow + 1,index)
+                    }
+
+                    TableViewColumn {
+                        id: valueColumn3
+                        role: "ValueRole"
+                        title: "Contour Points"
+                        movable: false
+                        resizable: false
+                    } // TableViewColumn
+                    onClicked:processClickedItem3(row+1)
+                }
+                GroupBox{
+                    title:"Contour Editing"
+                    ColumnLayout{
+                        Button {
+                            id: addCntrPt
+                            text: "Add Point"
+                            tooltip: "Add Point"
+                            onClicked: {
+                               myIitd.addContourPoint();
+                            }
+                        }
+                        Button {
+                            id: removeCntrPt
+                            text: "Delete Point"
+                            tooltip: "Delete Point"
+                            onClicked: {
+                               myIitd.removeContourPoint();
+                            }
+                        }
+                    }
+                }
                 GroupBox{
                     title:"Section View"
                     ColumnLayout{

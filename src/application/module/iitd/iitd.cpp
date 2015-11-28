@@ -210,6 +210,18 @@ namespace iit {
 		modelDisplayGLWidget->update();
 	}
 
+	void iitd::removeContourPoint(){
+		modelDisplayGLWidget->removeContourPoint();
+	}
+
+	void iitd::addContourPoint(){
+		modelDisplayGLWidget->addContourPoint();
+	}
+
+	void iitd::singleContourPointDisplay(int bodyRegion, int contourNo, int pointNo){
+		modelDisplayGLWidget->singleContourPointDisplay(bodyRegion, contourNo, pointNo);
+	}
+
 void iitd::setEntityDisplayActivated(QVariant const & state){
 
 	bool entity_display_state;
@@ -262,10 +274,6 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 	void iitd::setBodyRegion(int bodyRegion){
 		modelDisplayGLWidget->bodyRegionActive = bodyRegion;
 		Context::log() << INFO << "Set Body region " << modelDisplayGLWidget->bodyRegionActive << lendl;
-	}
-
-	void iitd::addContour(){
-		modelDisplayGLWidget->addContour();
 	}
 
 	void iitd::sectionBetween(){

@@ -64,6 +64,12 @@ public:
 	void renderContours();
 	double contourPoints[9];
 	void contourFrames(double contourPoints[9]);
+	//CONTOUR EDITING ================
+	double plottedPoint[3];
+	int selectedBodyRegionNo = 0, selectedContourNo = 0, selectedContourPtNo = 0;
+	void singleContourPointDisplay(int bodyRegion, int contourNo, int pointNo);
+	void addContourPoint();
+	void removeContourPoint();
 //CONTOURS ==============================================================================================
 	
 	void entityModelDisplay(std::string entity_name = "ALL");
@@ -171,7 +177,6 @@ void renderProjPoints();
 std::vector<double> projection(Vector3d normal, double origin[3], double point[3]);
 
 int bodyRegionActive;
-void addContour();
 
 std::vector<float> vline, cline, vpoint, cpoint;
 double plane_pt1[3], plane_pt2[3], plane_pt3[3];

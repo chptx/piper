@@ -3355,8 +3355,6 @@ std::vector<piper::hbm::Contour*> ModelDisplayGLWidget::getBodyRegion(piper::hbm
 }
 
 void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
-	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
-
 	 if(!Context::instance().model().empty()) {		 
 		
 		Metadata& m_meta = Context::instance().model().metadata();
@@ -3895,10 +3893,6 @@ void ModelDisplayGLWidget::writeXML(){
 	element->SetText("hello");
 	xmlPiper->InsertEndChild(element);
 
-	
-
-	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
-
 	if (!Context::instance().model().empty()) {
 
 		Metadata& m_meta = Context::instance().model().metadata();
@@ -4048,6 +4042,85 @@ void ModelDisplayGLWidget::writeXML(){
 		}
 		// write tinyxml document
 		model.SaveFile("test.xml");
+	}
+}
+
+void ModelDisplayGLWidget::singleContourPointDisplay(int body_region, int contourNo, int pointNo){
+	selectedBodyRegionNo = body_region;
+	selectedContourNo = contourNo;
+	selectedContourPtNo = pointNo;
+	std::cout << "in" << "\n";
+	if (!Context::instance().model().empty()) {
+		Metadata& m_meta = Context::instance().model().metadata();
+		m_meta.m_hbm_contours.sort_all();
+		double pt[3];
+		std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
+		if (bodyRegion.size()){
+			if (contourNo != NULL){
+				if (bodyRegion.at(contourNo)->contour_points.size()){
+					pt[0] = bodyRegion.at(contourNo)->contour_points.at(pointNo)->getCoordX();
+					pt[1] = bodyRegion.at(contourNo)->contour_points.at(pointNo)->getCoordY();
+					pt[2] = bodyRegion.at(contourNo)->contour_points.at(pointNo)->getCoordZ();
+
+					ACTIVE_TOOL = 1;
+
+					plotPoint(pt);
+				}
+			}
+		}
+	}
+}
+
+void ModelDisplayGLWidget::addContourPoint(){
+	if (!Context::instance().model().empty()) {
+		Metadata& m_meta = Context::instance().model().metadata();
+		m_meta.m_hbm_contours.sort_all();
+		std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, selectedBodyRegionNo);
+		if (bodyRegion.size()){
+			if (selectedContourNo != NULL){
+				if (bodyRegion.at(selectedContourNo)->contour_points.size()){
+					int i = 0;
+					for (auto it = bodyRegion.at(selectedContourNo)->contour_points.begin(); it != bodyRegion.at(selectedContourNo)->contour_points.end();it++){
+						if (i == selectedContourPtNo + 1){
+							piper::hbm::Id newid = piper::hbm::Node::getIdfromIdFormat(piper::hbm::IdFormat("Contour_Nodes", rand()));
+							piper::hbm::Node* newnode = new Node(newid, plottedPoint[0], plottedPoint[1], plottedPoint[2]);
+							bodyRegion.at(selectedContourNo)->contour_points.insert(it, newnode);
+							std::cout << "1\n";
+							contourDisplay(selectedBodyRegionNo, selectedContourNo);
+							std::cout << "2\n";
+							break;
+						}
+						i++;
+					}
+				}
+			}
+		}
+	}
+	std::cout << "end\n";
+}
+
+void ModelDisplayGLWidget::removeContourPoint(){
+	if (!Context::instance().model().empty()) {
+		Metadata& m_meta = Context::instance().model().metadata();
+		m_meta.m_hbm_contours.sort_all();
+		std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, selectedBodyRegionNo);
+		if (bodyRegion.size()){
+			if (selectedContourNo != NULL){
+				if (bodyRegion.at(selectedContourNo)->contour_points.size()){
+					int i = 0;
+					for (auto it = bodyRegion.at(selectedContourNo)->contour_points.begin(); it != bodyRegion.at(selectedContourNo)->contour_points.end(); it++){
+						if (i == selectedContourPtNo){
+							bodyRegion.at(selectedContourNo)->contour_points.erase(it);
+							vpoints.clear();
+							cpoints.clear();
+							contourDisplay(selectedBodyRegionNo, selectedContourNo);
+							break;
+						}
+						i++;
+					}
+				}
+			}
+		}
 	}
 }
 
@@ -4202,10 +4275,6 @@ void ModelDisplayGLWidget::renderNewContour()
 	m_program->disableAttributeArray(m_colAttr);
 }
 
-void ModelDisplayGLWidget::addContour(){
-	Metadata& m_meta = Context::instance().model().metadata();
-}
-
 void ModelDisplayGLWidget::renderLine(){
 	m_program->enableAttributeArray(m_posAttr);
 	m_program->enableAttributeArray(m_colAttr);
@@ -4229,7 +4298,7 @@ void ModelDisplayGLWidget::renderPoint(){
 	m_program->enableAttributeArray(m_colAttr);
 
 	//Change point size
-	glPointSize(3.0f);
+	glPointSize(10.0f);
 	m_program->setAttributeArray(m_posAttr, GL_FLOAT, vpoint.data(), 3);
 	m_program->setAttributeArray(m_colAttr, GL_FLOAT, cpoint.data(), 3);
 	std::vector<float>::size_type numLineVertices2 = vpoint.size() / 3;
@@ -4243,6 +4312,8 @@ void ModelDisplayGLWidget::plotPoint(double o1[3]){
 	if (ACTIVE_TOOL == 1){
 		vpoint.push_back(o1[0]);		vpoint.push_back(o1[1]);		vpoint.push_back(o1[2]);
 		cpoint.push_back(colorR);		cpoint.push_back(colorG);		cpoint.push_back(colorB);
+
+		plottedPoint[0] = o1[0];		plottedPoint[1] = o1[1];		plottedPoint[2] = o1[2];
 
 		update();
 	}
