@@ -573,7 +573,7 @@ void write_delaunay_input_file_2(string filename, bool k_file, bool modify, HBM_
 
 
 	int num = 0;
-	vector<Node> c_point;
+	std::vector<Node> c_point;
 	std::vector<Contour*> cont_vec;
 	if (modify){
 		for (int i = 0; i < m_hbm_contours->full_body.size(); i++){
@@ -672,11 +672,15 @@ void write_delaunay_input_file_2(string filename, bool k_file, bool modify, HBM_
 			data1 << std::endl << num++ << " " << a.getCoordX() << " " << a.getCoordY() << " " << a.getCoordZ();
 		}
 		data1.close();
+		output_file.close();
+		keyword_file.close();
 
 
 	}
 
 
+	cont_vec.clear();
+	c_point.clear();
 }
 
 void write_delaunay_input_file_1(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours, std::vector<Node*> all_bones)

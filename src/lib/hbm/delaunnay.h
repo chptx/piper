@@ -181,7 +181,7 @@ namespace piper {
 				string command("TetGen.exe ");
 				command += fileName;
 				ofstream data("Command.txt");
-				data << command << endl;
+				data << command << std::endl;
 				data.close();
 				system(command.c_str());
 
@@ -211,7 +211,7 @@ namespace piper {
 					istringstream iss_line(line);
 
 					iss_line >> nodeid >> x >> y >> z;
-					//data << node_id << "\t" << x << "\t" << y << "\t" << z << endl;
+					//data << node_id << "\t" << x << "\t" << y << "\t" << z << std::endl;
 					//					newid = Node::getIdfromIdFormat(IdFormat("delaunay_mapping", nodeid));
 					//					Node* newnode = new Node(newid, x, y, z);
 					point newpoint(nodeid, x, y, z);
@@ -571,7 +571,7 @@ namespace piper {
 								skipped_nodes.push_back(p.point_id);
 								ostringstream iss;
 								iss << "zmin [" << tetzmin[k].second << "] of next tet ID [" << sorted_tet_list[k].id_label << "] exceeds node z [" << p.p_z << "]";
-								skipped_nodes_file << p.point_id << "\t" << iss.str() << endl;
+								skipped_nodes_file << p.point_id << "\t" << iss.str() << std::endl;
 								break;
 
 							}
@@ -634,10 +634,10 @@ namespace piper {
 						if (k == sorted_tet_list.size())
 						{
 							skipped_nodes.push_back(p.point_id);
-							skipped_nodes_file << p.point_id << endl;
+							skipped_nodes_file << p.point_id << std::endl;
 							ostringstream iss;
 							iss << "cannot map node into any tet in tet list";
-							skipped_nodes_file << p.point_id << "\t" << iss.str() << endl;
+							skipped_nodes_file << p.point_id << "\t" << iss.str() << std::endl;
 						}
 					}
 
@@ -661,7 +661,7 @@ namespace piper {
 				double v1, v2, v3, v4, X, Y, Z;
 				std::vector<double> x, y, z;
 				string A;
-				data << "*NODE" << endl;
+				data << "*NODE" << std::endl;
 				while (!node_file.eof())
 				{
 					node_file.getline(line, MAXLEN, '\n');
@@ -689,7 +689,7 @@ namespace piper {
 						Z = z[0] * v1 + z[1] * v2 + z[2] * v3 + z[3] * v4;
 						vec_pt.push_back(point(node_id, X, Y, Z));
 //						node_list.push_back(point(node_id, X, Y, Z));
-						data << setw(8) << node_id << setw(16) << X << setw(16) << Y << setw(16) << Z << endl;
+						data << setw(8) << node_id << setw(16) << X << setw(16) << Y << setw(16) << Z << std::endl;
 						x.clear(); X = 0;
 						y.clear(); Y = 0;
 						z.clear(); Z = 0;
@@ -792,11 +792,39 @@ namespace piper {
 				std::cout << "\n""Repositiining nodes...";
 				mappingNodesToTxTets(mapNode2TetOutputFileName);
 				std::cout << "\n""Repositiining Done";
-
+				clear_all();
 				return vec_pt;
 				
 			}
 
+			std::vector<point> call_delaunay_2(string tetGen_file, string final_tet_file, vector<Node*>& mapping_nodes){
+
+				char fname[512];
+				const char * c = tetGen_file.c_str();
+				strcpy(fname, c);
+				char *pch;
+				pch = strtok(fname, ".");
+
+				tetNodeListInputFileName = string(pch) + ".1." + "node";
+				tetListInputFileName = string(pch) + ".1." + "ele";
+				mapNode2TetOutputFileName = string(pch) + ".map." + "node";
+				keywordFileName = string(pch) + "_transformed.k";
+
+				txTetNodeListInputFileName = final_tet_file;
+				std::cout << "\n""Reading tet node file""\n";
+				readTetNodeListFile(txTetNodeListInputFileName);
+				std::cout << "\n""Reading Done""\n";
+				std::cout << "\n""Now reading tetListfile ";
+				std::cout << tetListInputFileName;
+				readTetListFile(tetListInputFileName, 1);
+				std::cout << "\n\n""Reading Done""\n";
+				std::cout << "\n""Repositiining nodes...";
+				mappingNodesToTxTets(mapNode2TetOutputFileName);
+				std::cout << "\n""Repositiining Done";
+				clear_all();
+				return vec_pt;
+
+			}
 
 
 

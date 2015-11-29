@@ -20,6 +20,7 @@
 #include "FEModel.h"
 #include "EntityJoint.h"
 #include "EntityContact.h"
+#include "ModCoord.h"""
 
 #include "Plane.h"
 //#include "PlanePoint.h"
@@ -116,6 +117,8 @@ public:
 	
 	HBM_contours m_hbm_contours;
 	contour_detail cont_det;
+	std::map<Id, ModCoord> modifiedcord;
+
 	void read_contour2(std::string filename, std::vector<Node*>* noddie, std::map<int, Plane*>* plannie, std::vector<Node*>* splinnie, std::map<int, Contour*>* contour_map, HBM_contours* m_hbm_cont);
 	void read_contour(std::string filename, std::vector<Node*>*, std::map<int, Plane*>*, std::vector<Node*>*, std::map<int, Contour*>*, HBM_contours*, std::vector<Contour*>*);
 	void update_contours(std::map<int, Contour*>*, HBM_contours*);
