@@ -39,10 +39,18 @@ ScrollView {
                         width:childrenRect.width
                         Button {
                             id: readContours
+                            text: "Read"
+                            tooltip: "Read"
+                            onClicked: {
+                                myIitd.readContours()
+                            }
+                        }
+						Button {
+                            id: readContours2
                             text: "Read Contours"
                             tooltip: "Read Contours"
                             onClicked: {
-                                myIitd.readContours()
+                                myIitd.readContours2()
                             }
                         }
                         Button {
@@ -53,12 +61,12 @@ ScrollView {
                                 myIitd.writeXML()
                             }
                         }
-                        Button {
+						Button {
                             id: readContoursXML
                             text: "Read XML"
                             tooltip: "Read XML"
                             onClicked: {
-                                myIitd.readContours2()
+                                myIitd.readXML()
                             }
                         }
                     }
@@ -261,6 +269,14 @@ ScrollView {
                                myIitd.removeContourPoint();
                             }
                         }
+						Button {
+                            id: modifyCntrPt
+                            text: "Modify Point"
+                            tooltip: "Modify Point"
+                            onClicked: {
+                               myIitd.modifyContourPoint();
+                            }
+                        }
                     }
                 }
                 GroupBox{
@@ -335,32 +351,6 @@ ScrollView {
                         }
                     }
                 }
-                }
-                GroupBox{
-                    title:"Contour Editing"
-                    ColumnLayout{
-                        ExclusiveGroup { id: radioContourTools }
-                        RadioButton {id: noneTool; text: "None"; exclusiveGroup: radioContourTools ; checked: true ;property int a: 0;
-                            onClicked:{
-                                //myIitd.setTool(a);
-                            }
-                        }
-                        RadioButton {id: addContourTool; text: "Add Contour"; exclusiveGroup: radioContourTools ; checked: flase ;property int a: 1;
-                            onClicked:{
-                                //myIitd.setTool(a);
-                            }
-                        }
-                        RadioButton {id: delContourTool; text: "Delete Contour"; exclusiveGroup: radioContourTools ; checked: flase ;property int a: 2;
-                            onClicked:{
-                                //myIitd.setTool(a);
-                            }
-                        }
-                        RadioButton {id: editContourTool; text: "Edit Contour"; exclusiveGroup: radioContourTools ; checked: flase ;property int a: 3;
-                            onClicked:{
-                                //myIitd.setTool(a);
-                            }
-                        }
-                    }
                 }
             }
         }

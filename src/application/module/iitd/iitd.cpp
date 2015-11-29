@@ -259,6 +259,9 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 	void iitd::writeXML(){
 		modelDisplayGLWidget->writeXML();
 	}
+	void iitd::readXML(){
+		modelDisplayGLWidget->readXML();
+	}
 	//NEW CONTOUR ================================================================================================
 	void iitd::projectPoints(){
 		modelDisplayGLWidget->vproj_pts.clear();

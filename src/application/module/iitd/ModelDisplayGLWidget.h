@@ -189,6 +189,7 @@ std::vector<double> ModelDisplayGLWidget::ray_intersection(double La[3], double 
 
 void serializePoints(tinyxml2::XMLElement* ele, double x, double y, double z);
 void writeXML();
+void readXML();
 
 void makeFrames(int n = 1);
 void makeFrameContour(int n = 1, int fn=1);

@@ -61,6 +61,7 @@ public:
 	Q_INVOKABLE void repositioning();
 
 	Q_INVOKABLE void writeXML();
+	Q_INVOKABLE void readXML();
 
 	Q_INVOKABLE void projectPoints();
 	Q_INVOKABLE void makeContour();

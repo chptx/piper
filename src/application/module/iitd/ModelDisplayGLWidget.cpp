@@ -10,6 +10,7 @@
 #include <glm/glm.hpp>
 #include <math.h>
 #include"hbm/action.h"
+#include "ContourDisplay.h"
 #define PI 3.1415926535897932384626433832795
 
 namespace piper {
@@ -3888,11 +3889,6 @@ void ModelDisplayGLWidget::writeXML(){
 	xmlPiper->SetAttribute("version", version.str().c_str());
 	model.InsertEndChild(xmlPiper);
 
-	// source
-	element = model.NewElement("source");
-	element->SetText("hello");
-	xmlPiper->InsertEndChild(element);
-
 	if (!Context::instance().model().empty()) {
 
 		Metadata& m_meta = Context::instance().model().metadata();
@@ -3900,14 +3896,8 @@ void ModelDisplayGLWidget::writeXML(){
 		int i = 0,j=0;
 		float x, y, z, nodeId;
 
-		std::vector<float>* pcoordcontourbuffer = NULL;
-		std::vector<float>* ccoordcontourbuffer = NULL;
-		pcoordcontourbuffer = &vpoints;
-		ccoordcontourbuffer = &cpoints;
-
 		for (int body_region = 1; body_region <= 34; body_region++){
 			i = body_region;
-			std::cout << body_region << "\n";
 			std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
 			if (bodyRegion.size()){
 				tinyxml2::XMLElement* bodyR = model.NewElement("bodyRegion");
@@ -4045,6 +4035,16 @@ void ModelDisplayGLWidget::writeXML(){
 	}
 }
 
+void ModelDisplayGLWidget::readXML(){
+	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
+	m_meta.readXML("test.xml", &vec_node_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont);
+	if (!Context::instance().model().empty()) {
+		Context::log() << INFO << QStringLiteral("Contour reading complete !") << endl;
+		std::cout << "Contour reading complete !" << "\n";
+	}
+	m_meta.m_hbm_contours.sort_all();
+}
+
 void ModelDisplayGLWidget::singleContourPointDisplay(int body_region, int contourNo, int pointNo){
 	selectedBodyRegionNo = body_region;
 	selectedContourNo = contourNo;
@@ -4085,18 +4085,17 @@ void ModelDisplayGLWidget::addContourPoint(){
 							piper::hbm::Id newid = piper::hbm::Node::getIdfromIdFormat(piper::hbm::IdFormat("Contour_Nodes", rand()));
 							piper::hbm::Node* newnode = new Node(newid, plottedPoint[0], plottedPoint[1], plottedPoint[2]);
 							bodyRegion.at(selectedContourNo)->contour_points.insert(it, newnode);
-							std::cout << "1\n";
 							contourDisplay(selectedBodyRegionNo, selectedContourNo);
-							std::cout << "2\n";
 							break;
 						}
 						i++;
 					}
+					update();
+					piper::Contour::ContourPointsDisplay::ContourPointsDisplay();
 				}
 			}
 		}
 	}
-	std::cout << "end\n";
 }
 
 void ModelDisplayGLWidget::removeContourPoint(){
@@ -4118,6 +4117,8 @@ void ModelDisplayGLWidget::removeContourPoint(){
 						}
 						i++;
 					}
+					update();
+					piper::Contour::ContourPointsDisplay::ContourPointsDisplay();
 				}
 			}
 		}
