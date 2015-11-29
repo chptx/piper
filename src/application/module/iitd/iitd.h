@@ -18,7 +18,7 @@ private:
 	piper::Context& context;
 	QSize m_viewportSize;
 	ModelDisplayGLWidget *modelDisplayGLWidget;
-	
+	QUrl m_contourFile; ///< current contour file
 
 public:
 	iitd();
@@ -49,7 +49,6 @@ public:
 	Q_INVOKABLE void setEntityDisplayActivated(QVariant const & state);
 	Q_INVOKABLE void setFrameActivated(int const & item,QVariant const & state);
 
-	Q_INVOKABLE void readContours();
 	Q_INVOKABLE void readContours2();
 	Q_INVOKABLE void contourDisplay(int body_region);
 	int bodyRegionNumb, prevBodyRegionNumb, contourNumb;
@@ -83,6 +82,8 @@ public:
 	Q_INVOKABLE void setReposSide(int n);
 	Q_INVOKABLE void setReposAngle(double n);
 
+	void openContour(std::string const& modelFile);
+
 public slots:
 
 	void sync();
@@ -92,6 +93,7 @@ public slots:
 private slots:
 
 	void handleWindowChanged(QQuickWindow*);
+	void openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
 };
 
 }

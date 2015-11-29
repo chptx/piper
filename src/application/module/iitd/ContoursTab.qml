@@ -37,12 +37,21 @@ ScrollView {
                         id: entitiesButtonsColumn
                         enabled:true
                         width:childrenRect.width
-                        Button {
-                            id: readContours
-                            text: "Read"
-                            tooltip: "Read"
-                            onClicked: {
-                                myIitd.readContours()
+                        Action {
+                            id: openContourAction
+                            text: qsTr("Open")
+                            tooltip: qsTr("Open contour file")
+                            iconSource: "qrc:///icon/document-open.png"
+                            shortcut: StandardKey.Open
+                            onTriggered: openContourDialog.open()
+                        }
+                        ToolButton { action: openContourAction }
+                        FileDialog {
+                            id: openContourDialog
+                            title: qsTr("Open Contour File...")
+                            nameFilters: ["Contour files (*.txt)"]
+                            onAccepted: {
+                                myIitd.readContours(openContourDialog.fileUrl)
                             }
                         }
 						Button {

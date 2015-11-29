@@ -2993,12 +2993,12 @@ void ModelDisplayGLWidget::readContourFile2(){
 	m_meta.m_hbm_contours.sort_all();
 }
 
-void ModelDisplayGLWidget::readContourFile(){
+void ModelDisplayGLWidget::readContourFile(std::string const& file){
 	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
 	Context::log() << QStringLiteral("Checking model...") << endl;
 
 
-	m_meta.read_contour("Contour_Input.txt", &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont);
+	m_meta.read_contour(file, &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont);
 
 //r	m_meta.read_contour("Personalization_Contours.txt", &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont);
 

@@ -58,7 +58,7 @@ public:
 	float contourLineWidth = 3.0;
 	std::vector<piper::hbm::Contour*> bodyRegion;
 	std::vector<piper::hbm::Contour*> getBodyRegion(piper::hbm::Metadata& m_meta, int body_region);
-	void readContourFile();
+	void readContourFile(std::string const& file);
 	void readContourFile2();
 	void contourDisplay(int body_region, int contour_no = NULL);
 	void renderContours();
