@@ -1801,7 +1801,7 @@ namespace piper {
 				std::vector<point> vec_point;
 				vec_point.clear();
 
-				vec_point = dmp.call_delaunay("Left_knee_contour.node", "Left_knee_contour_final_run.node", Left_dev_lower_leg_ini);
+				vec_point = dmp.call_delaunay_2("Left_knee_contour.node", "Left_knee_contour_final_run.node", Left_dev_lower_leg_ini);
 
 				for (int i = 0; i < vec_point.size(); i++){
 					Node* p = fem1.get<Node>(vec_point.at(i).point_id);

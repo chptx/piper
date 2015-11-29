@@ -643,9 +643,10 @@ void write_delaunay_input_file_2(string filename, bool k_file, bool modify, HBM_
 
 	if (c_point.size() != 0)
 	{
-		ofstream output_file(delaunay_file);
+		
+		std::ofstream output_file(delaunay_file);
 		output_file.precision(12);
-		ofstream keyword_file;
+		std::ofstream keyword_file;
 		int knum = 1;;
 		if (k_file)
 		{
@@ -706,7 +707,7 @@ void write_delaunay_input_file_2(string filename, bool k_file, bool modify, HBM_
 			}
 		}
 		num = 0;
-		ofstream data1(delaunay_file);
+		std::ofstream data1(delaunay_file);
 		data1.precision(12);
 		data1 << c_point.size();
 		for (int i = 0; i<c_point.size(); i++)
