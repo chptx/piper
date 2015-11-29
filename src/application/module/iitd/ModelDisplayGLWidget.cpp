@@ -2854,7 +2854,7 @@ void ModelDisplayGLWidget::PushSelectedCoordFrame(unsigned int frame_id,bool fra
 						cout << "First Direction coordx " << First.getCoordZ() << "\r\n";
 
 						cout << "Second Direction coordy " << Second.getCoordX() << "\r\n";
-						cout << "Second Direction coordz " << Second.getCoordY() << "\r\n";  
+						cout << "Second Direction coordz " << Second.getCoordY() << "\r\n";  r
 						cout << "Second Direction coordx " << Second.getCoordZ() << "\r\n";
 
 						cout << "Third Direction coordy " << Third.getCoordX() << "\r\n";
@@ -2929,6 +2929,8 @@ void ModelDisplayGLWidget::repositioning(){
 		act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
 
 		std::cout << "knee repositioning ends at angle " << flexion_angle << std::endl;
+		m_meta.setids.clear();
+		m_meta.setids = sidnode;
 
 		break;
 	}
@@ -2976,6 +2978,8 @@ void ModelDisplayGLWidget::repositioning(){
 		std::cout << "entering the flexion of hip" << std::endl;
 		act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord);
 		std::cout << "hip repositioning ends" << std::endl;
+		m_meta.setids.clear();
+		m_meta.setids = hip_test;
 		break;
 	}
 	case 3:{
@@ -3014,6 +3018,7 @@ void ModelDisplayGLWidget::applyState(){
 
 	double cordiX, cordiY, cordiZ;
 
+	sidnode = m_meta.setids;
 	std::ofstream modification("modification.txt");
 	std::ofstream modification1("modification1.txt");
 	std::cout << sidnode.size() << "size" << std::endl;
@@ -3099,6 +3104,8 @@ void ModelDisplayGLWidget::personalize(std::vector<double> vals){
 
 
 	act.delaunaypersona(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
+	m_meta.setids.clear();
+	m_meta.setids = totnodes;
 
 	MODIFIED_STATE = true;
 }
@@ -3712,6 +3719,7 @@ void ModelDisplayGLWidget::readContourFile(string const& file){
 	int i = 0;
 	for (auto it = frames.begin(); it != frames.end(); it++){
 		cout << "Frame Id :: " << frames.at(i) << "\n";
+
 		i++;
 	}
 }

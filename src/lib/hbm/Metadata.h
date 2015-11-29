@@ -118,6 +118,7 @@ public:
 	HBM_contours m_hbm_contours;
 	contour_detail cont_det;
 	std::map<Id, ModCoord> map_mod_coord;
+	std::set<Id> setids;
 
 	Id m_origin;
 	void read_contour(std::string filename, std::vector<Node*>*, std::map<int, Plane*>*, std::vector<Node*>*, std::map<int, Contour*>*, HBM_contours*, std::vector<Contour*>*, std::vector<unsigned int>*);

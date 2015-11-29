@@ -1708,7 +1708,7 @@ namespace piper {
 
 			}
 
-			void delaunaypersona(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords){
+			void delaunaypersona(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, bool mapping){
 
 
 
@@ -1716,7 +1716,7 @@ namespace piper {
 				vector<Node*> list_foot_ini;
 				list_foot_ini.clear();
 
-				
+
 
 				for (auto it = sidnodes->begin(); it != sidnodes->end(); it++)
 				{
@@ -1731,7 +1731,12 @@ namespace piper {
 
 				/*******************************************Flesh Nodes*************************************************************************/
 				std::vector<point> vec_point;
-				vec_point = dmp.call_delaunay("foot_initial_contours.node", "foot_final_contours.node", list_foot_ini);
+				if (mapping == true){
+					vec_point = dmp.call_delaunay("foot_initial_contours.node", "foot_final_contours.node", list_foot_ini);
+				}
+				else{
+					vec_point = dmp.call_delaunay_2("foot_initial_contours.node", "foot_final_contours.node", list_foot_ini);
+				}
 				for (int i = 0; i < vec_point.size(); i++){
 					Node* p = fem1.get<Node>(vec_point.at(i).point_id);
 					double x = vec_point.at(i).p_x;
@@ -1752,7 +1757,7 @@ namespace piper {
 
 			}
 
-			void OnFlexionLeftLegKneeFoot(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords){
+			void OnFlexionLeftLegKneeFoot(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, bool del_map){
 
 
 				/*******************************************Flesh Nodes*************************************************************************/
@@ -1788,7 +1793,13 @@ namespace piper {
 				std::vector<point> vec_point;
 				vec_point.clear();
 
-				vec_point = dmp.call_delaunay_2("Left_knee_contour.node", "Left_knee_contour_final_run.node", Left_dev_lower_leg_ini);
+
+				if (del_map == true){
+					vec_point = dmp.call_delaunay("Left_knee_contour.node", "Left_knee_contour_final_run.node", Left_dev_lower_leg_ini);
+				}
+				else{
+					vec_point = dmp.call_delaunay_2("Left_knee_contour.node", "Left_knee_contour_final_run.node", Left_dev_lower_leg_ini);
+				}
 
 				for (int i = 0; i < vec_point.size(); i++){
 					Node* p = fem1.get<Node>(vec_point.at(i).point_id);
