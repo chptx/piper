@@ -89,11 +89,12 @@ public slots:
 	void sync();
 	void paint();
 	void cleanup();
+	void openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
 
 private slots:
 
 	void handleWindowChanged(QQuickWindow*);
-	void openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
+	
 };
 
 }
