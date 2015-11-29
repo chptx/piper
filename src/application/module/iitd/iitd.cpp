@@ -4,6 +4,7 @@
 #include "ModelDisplayGLWidget.h"
 #include <tinyxml/tinyxml2.h>
 #include "common/message.h"
+#include "common/XMLValidationProcess.h"
 
 namespace piper {
 namespace iit {
@@ -110,8 +111,22 @@ namespace iit {
 		modelDisplayGLWidget->update();
 	}
 
-	void iitd::readContours(){
-		modelDisplayGLWidget->readContourFile();
+	void iitd::openContour(std::string const& contourFile){
+		m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
+
+		Context::log() << START << "Open contour: " << m_contourFile.path() << lendl;
+		// validity check
+		XMLValidationProcess xmllint(m_contourFile.toLocalFile());
+		if (!xmllint.canBeStarted()) {
+			Context::log() << WARNING << "Contour file validity cannot be started" << lendl;
+		}
+		else if (!xmllint.isValid()) {
+			Context::log() << ERRORMSG << "Contour file is not valid" << lendl;
+			Context::log() << xmllint.readAllStandardOutput() << lendl;
+			return;
+		}
+
+		modelDisplayGLWidget->readContourFile(contourFile);
 		modelDisplayGLWidget->update();
 	}
 
