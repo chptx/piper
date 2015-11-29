@@ -9,11 +9,6 @@ ScrollView {
     horizontalScrollBarPolicy: Qt.ScrollBarAlwaysOff
     Layout.fillWidth: true
 
-    Component.onCompleted: {
-        sofaScene.statusChanged.connect(resetQualityMenus)
-        sofaScene.statusChanged.connect(updateSofa)
-    }
-
     Rectangle {
       //  anchors.fill: parent
         Layout.fillWidth: true
@@ -424,45 +419,69 @@ ScrollView {
 		Layout.alignment: Qt.AlignTop
 			GroupBox{
             title:"Options"
-            ColumnLayout{
-				ExclusiveGroup { id: radioSides }
-                RadioButton {id: five; text: "5th Percentile"; exclusiveGroup: radioSides ;property int a: 0;
-                    onClicked:{
-                        myIitd.setClipSide(a);
-                    }
-                }
-                RadioButton {id: fifty; text: "50th Percentile"; exclusiveGroup: radioSides;property int a: 1;
-                    onClicked:{
-                        myIitd.setClipSide(a);
-                    }
-                }
-				RadioButton {id: seventyfive; text: "75th Percentile"; exclusiveGroup: radioSides;property int a: 1;
-                    onClicked:{
-                        myIitd.setClipSide(a);
-                    }
-                }
-				RadioButton {id: nintyfive; text: "95th Percentile"; exclusiveGroup: radioSides;property int a: 1;
-                    onClicked:{
-                        a1.text = "853";	a2.text = "1.875";	a3.text = "1.543";	a4.text = "1.384";	a5.text = "1.137";	a6.text = "0.9731";
-						a7.text = "0.2014";	a8.text = "0.1572";	a9.text = "0.2325";	a10.text = "0.3901";	a11.text = "0.4193";	a12.text = "0.2515";
-						a13.text = "0.33669";	a14.text = "0.2283";	a15.text = "0.3208";	a16.text = "0.2468";	a17.text = "0.3655";	a18.text = "0.3499";
+                ColumnLayout{
+                    ExclusiveGroup { id: persVals }
+                    RadioButton {id: five; text: "5th Percentile"; exclusiveGroup: persVals ;property int a: 0;
+                        onClicked:{
+                            a1.text = "691.2";	a2.text = "1.671";	a3.text = "1.361";	a4.text = "1.212";	a5.text = "0.9929";	a6.text = "0.8907";
+                            a7.text = "0.196";	a8.text = "0.1548";	a9.text = "0.223";	a10.text = "0.3768";	a11.text = "0.3953";	a12.text = "0.239";
+                            a13.text = "0.3188";	a14.text = "0.2178";	a15.text = "0.2983";	a16.text = "0.2326";	a17.text = "0.3398";	a18.text = "0.3095";
 
-						b1.text = "0.521";	b2.text = "0.3212";	b3.text = "0.3233";	b4.text = "0.2884";	b5.text = "0.1811";	b6.text = "0.5939";
-						b7.text = "0.6047";	b8.text = "0.5034";	b9.text = "0.4012";	b10.text = "0.3809";	b11.text = "0.2308";	b12.text = "0.1461";
-						b13.text = "0.1012";	b14.text = "0.2836";	b15.text = "0.0917";	b16.text = "0.1998";	b17.text = "0.0283";
+                            b1.text = "0.467";	b2.text = "0.309";	b3.text = "0.3016";	b4.text = "0.2746";	b5.text = "0.1706";	b6.text = "0.5213";
+                            b7.text = "0.5718";	b8.text = "0.4726";	b9.text = "0.3725";	b10.text = "0.3629";	b11.text = "0.2174";	b12.text = "0.1283";
+                            b13.text = "0.0942";	b14.text = "0.2569";	b15.text = "0.0861";	b16.text = "0.1822";	b17.text = "0.0269";
+                        }
                     }
-                }
-				Button {
-				id: applyButton
-				text: "Apply"
-				tooltip: "Apply"
-				onClicked: {
-					//clipping()
-				}
-			}
+                    RadioButton {id: fifty; text: "50th Percentile"; exclusiveGroup: persVals;property int a: 1;
+                        onClicked:{
+                            a1.text = "772.1";	a2.text = "1.773";	a3.text = "1.452";	a4.text = "1.298";	a5.text = "1.065";	a6.text = "0.9319";
+                            a7.text = "0.1987";	a8.text = "0.156";	a9.text = "0.2277";	a10.text = "0.3835";	a11.text = "0.4073";	a12.text = "0.2452";
+                            a13.text = "0.3278";	a14.text = "0.2231";	a15.text = "0.3096";	a16.text = "0.2397";	a17.text = "0.3526";	a18.text = "0.3297";
+
+                            b1.text = "0.494";	b2.text = "0.3151";	b3.text = "0.3125";	b4.text = "0.2815";	b5.text = "0.1759";	b6.text = "0.5576";
+                            b7.text = "0.5882";	b8.text = "0.488";	b9.text = "0.3869";	b10.text = "0.3719";	b11.text = "0.2241";	b12.text = "0.1372";
+                            b13.text = "0.0977";	b14.text = "0.2703";	b15.text = "0.0889";	b16.text = "0.191";	b17.text = "0.0276";
+                        }
+                    }
+                    RadioButton {id: seventyfive; text: "75th Percentile"; exclusiveGroup: persVals;property int a: 2;
+                        onClicked:{
+                            a1.text = "805.2";	a2.text = "1.815";	a3.text = "1.489";	a4.text = "1.333";	a5.text = "1.094";	a6.text = "0.9488";
+                            a7.text = "0.1998";	a8.text = "0.1565";	a9.text = "0.2297";	a10.text = "0.3862";	a11.text = "0.4122";	a12.text = "0.2478";
+                            a13.text = "0.3315";	a14.text = "0.2252";	a15.text = "0.3142";	a16.text = "0.2426";	a17.text = "0.3579";	a18.text = "0.338";
+
+                            b1.text = "0.505";	b2.text = "0.3176";	b3.text = "0.3169";	b4.text = "0.2844";	b5.text = "0.178";	b6.text = "0.5725";
+                            b7.text = "0.595";	b8.text = "0.4943";	b9.text = "0.3927";	b10.text = "0.3756";	b11.text = "0.2269";	b12.text = "0.1408";
+                            b13.text = "0.0991";	b14.text = "0.2758";	b15.text = "0.0901";	b16.text = "0.1946";	b17.text = "0.0279";
+                        }
+                    }
+                    RadioButton {id: nintyfive; text: "95th Percentile"; exclusiveGroup: persVals;property int a: 3;
+                        onClicked:{
+                            a1.text = "853";	a2.text = "1.875";	a3.text = "1.543";	a4.text = "1.384";	a5.text = "1.137";	a6.text = "0.9731";
+                            a7.text = "0.2014";	a8.text = "0.1572";	a9.text = "0.2325";	a10.text = "0.3901";	a11.text = "0.4193";	a12.text = "0.2515";
+                            a13.text = "0.33669";	a14.text = "0.2283";	a15.text = "0.3208";	a16.text = "0.2468";	a17.text = "0.3655";	a18.text = "0.3499";
+
+                            b1.text = "0.521";	b2.text = "0.3212";	b3.text = "0.3233";	b4.text = "0.2884";	b5.text = "0.1811";	b6.text = "0.5939";
+                            b7.text = "0.6047";	b8.text = "0.5034";	b9.text = "0.4012";	b10.text = "0.3809";	b11.text = "0.2308";	b12.text = "0.1461";
+                            b13.text = "0.1012";	b14.text = "0.2836";	b15.text = "0.0917";	b16.text = "0.1998";	b17.text = "0.0283";
+                        }
+                    }
+
+                    Button {
+                        id: applyButton
+                        text: "Apply"
+                        tooltip: "Apply"
+                        onClicked: myIitd.personalize(a1.text,	a2.text,	a3.text,	a4.text,	a5.text,	a6.text,
+                                                      a7.text,	a8.text,	a9.text,	a10.text,	a11.text,	a12.text,
+                                                      a13.text, a14.text,	a15.text,	a16.text,	a17.text,	a18.text,
+
+                                                      b1.text,	b2.text,	b3.text,	b4.text,	b5.text,	b6.text,
+                                                      b7.text,	b8.text,	b9.text,	b10.text,	b11.text,	b12.text,
+                                                      b13.text,	b14.text,	b15.text,	b16.text,	b17.text
+                                                      );
+                    }
+            }
 		}
-		}
-		}
-		}
+    }
+    }
 }
 }

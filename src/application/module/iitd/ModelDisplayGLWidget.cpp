@@ -121,7 +121,7 @@ void ModelDisplayGLWidget::initializeGL()
 
 	result = m_program->bind();
 
-	std::cout << "Result of binding m_program" << result << "\r\n";
+	cout << "Result of binding m_program" << result << "\r\n";
 
 	glClearColor(0.6, 0.9, 1, 1.0);
 
@@ -230,7 +230,7 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 		//Read the depth component from frame buffer.
 		glReadPixels(winX, winY, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &z);
 		glm::vec3 screen = glm::vec3(winX, winY, z);
-		std::cout << "Screen x" << screen.x << " Screen y: " << screen.y << "Depth z: " << screen.z << "\r\n";
+		cout << "Screen x" << screen.x << " Screen y: " << screen.y << "Depth z: " << screen.z << "\r\n";
 
 		//Viewport
 		viewport = glm::vec4(0.0f, 0.0f, size().width(), size().height());
@@ -245,7 +245,7 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 
 		//Unproject
 		ModelCoords = glm::unProject(screen, modelviewMatrix, projectionMatrix, viewport);
-		std::cout<< "x"<< ModelCoords.x <<"y: "<< ModelCoords.y << "z:" << ModelCoords.z << "\r\n";
+		cout<< "x"<< ModelCoords.x <<"y: "<< ModelCoords.y << "z:" << ModelCoords.z << "\r\n";
 
 	}        
 
@@ -296,18 +296,18 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 					data[2] * 256*256;
 	
 		if (pickedID == 0x00ffffff){ // Full white, must be the background !
-			std::cout<< "Background" << "\r\n";
+			cout<< "Background" << "\r\n";
 		}else{
-			std::map<int , int>:: iterator low;
-			std::cout << "mesh " << pickedID << "\r\n";
+			map<int , int>:: iterator low;
+			cout << "mesh " << pickedID << "\r\n";
 			low = PickingIDCont.lower_bound(pickedID); 
-			std::cout <<"Picked ID " << low->first << "||"<< "Entity ID: "<< low->second << "\r\n";
+			cout <<"Picked ID " << low->first << "||"<< "Entity ID: "<< low->second << "\r\n";
 			
 			//Update the display state of entity
-			std::map<int, bool>::iterator it = EntityDisplayState.find(low->second);
+			map<int, bool>::iterator it = EntityDisplayState.find(low->second);
 			if (it != EntityDisplayState.end())
 			{
-				std::cout << "Toggle picked entity " << "\r\n";
+				cout << "Toggle picked entity " << "\r\n";
 				it->second = !it->second;
 			}
 
@@ -357,7 +357,7 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 			data[1] * 256 +
 			data[2] * 256 * 256;
 		
-		std::cout << "Picked Node ID " << pickedID << "\r\n";
+		cout << "Picked Node ID " << pickedID << "\r\n";
 
 		doneCurrent();
 		update();
@@ -375,8 +375,8 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 
 void ModelDisplayGLWidget::addElement(Element1D const& elem)
 {	
-	std::vector<float>* pvb = NULL;
-	std::vector<float>* pcb = NULL;
+	vector<float>* pvb = NULL;
+	vector<float>* pcb = NULL;
 	ElemDef const& elemDef = elem.get();
 	
     // add element nodes
@@ -728,16 +728,16 @@ glm::vec3 getColorID(unsigned int colID )
 
 void ModelDisplayGLWidget::UpdateEntityDisplayBuffers(unsigned int entity_id,bool entity_state)
 {
-	std::cout << __LINE__ << "\r\n";
+	cout << __LINE__ << "\r\n";
 	//clear_entity_color_buffers();
 	clear_entity_buffers();
 
 	//Update the display state of entity
-	std::map<int, bool>::iterator it = EntityDisplayState.find(entity_id);
+	map<int, bool>::iterator it = EntityDisplayState.find(entity_id);
 	if (it != EntityDisplayState.end())
 		it->second = entity_state;
 	update_entity_buffers();
-	std::cout << __LINE__ << "\r\n";
+	cout << __LINE__ << "\r\n";
 }
 
 
@@ -746,7 +746,7 @@ void ModelDisplayGLWidget::InvertEntityDisplayState()
 	clear_entity_buffers();
 
 	//Invert the display state of entity
-	for (std::map<int, bool>::iterator it = EntityDisplayState.begin(); it != EntityDisplayState.end(); ++it) {
+	for (map<int, bool>::iterator it = EntityDisplayState.begin(); it != EntityDisplayState.end(); ++it) {
 		it->second = !it->second;
 	}
 
@@ -762,7 +762,7 @@ void ModelDisplayGLWidget::ResetEntityDisplayState()
 	clear_entity_buffers();
 
 	//Invert the display state of entity
-	for (std::map<int, bool>::iterator it = EntityDisplayState.begin(); it != EntityDisplayState.end(); ++it) {
+	for (map<int, bool>::iterator it = EntityDisplayState.begin(); it != EntityDisplayState.end(); ++it) {
 		it->second = false;
 	}
 
@@ -788,7 +788,7 @@ void ModelDisplayGLWidget::update_entity_buffers()
 
 
 	int entity_count = entities.size();
-	std::cout << "entity_count " << entity_count << "\r\n";
+	cout << "entity_count " << entity_count << "\r\n";
 
 	//For each entitiy call this 
 	unsigned int i = 0;
@@ -798,12 +798,12 @@ void ModelDisplayGLWidget::update_entity_buffers()
 		j = i*(0x00FFFFFF / entity_count);
 
 		//do not push an entity if hide selected from UI
-		std::map<int, bool>::iterator State_it = EntityDisplayState.find(i-1);
-		//std::cout << "i-1 = " << i-1 << "\r\n";
-		//std::cout << "State_it->second = " << State_it->second << "\r\n";
+		map<int, bool>::iterator State_it = EntityDisplayState.find(i-1);
+		//cout << "i-1 = " << i-1 << "\r\n";
+		//cout << "State_it->second = " << State_it->second << "\r\n";
 		if (State_it->second == true)
 			continue;
-		PickingIDCont.insert(std::pair<int, int>(j, i-1));
+		PickingIDCont.insert(pair<int, int>(j, i-1));
 		SId const& groupElement1D = it->second.groupElement1D;
 		SId const& groupElement2D = it->second.groupElement2D;
 		SId const& groupElement3D = it->second.groupElement3D;
@@ -865,17 +865,17 @@ void ModelDisplayGLWidget::prepare_entity_buffers()
 
 	IsEntityBufferPrepared = true;
 	int entity_count = entities.size();
-	std::cout << "entity_count "<< entity_count << "\r\n";
+	cout << "entity_count "<< entity_count << "\r\n";
 
 	//For each entitiy call this 
 	 unsigned int i = 0;
 	 unsigned int j = 0;
 	 for(Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it ) {
 		 //false implies it has to be displayed
-		 EntityDisplayState.insert(std::pair<int, bool>(i, false));
+		 EntityDisplayState.insert(pair<int, bool>(i, false));
 		 ++i; 
 		 j = i*( 0x00FFFFFF/entity_count );
-		 PickingIDCont.insert(std::pair<int, int>(j,i-1));
+		 PickingIDCont.insert(pair<int, int>(j,i-1));
 		 SId const& groupElement1D =  it->second.groupElement1D;
 		 SId const& groupElement2D =  it->second.groupElement2D;
 		 SId const& groupElement3D =  it->second.groupElement3D;
@@ -1082,9 +1082,9 @@ void ModelDisplayGLWidget::UpdateTable(int row)
 	QObject *table = object->findChild<QObject*>("entitytable");
 
 	if (table != NULL)
-		std::cout << "Okay" << "\r\n";
+		cout << "Okay" << "\r\n";
 	else
-		std::cout << "Not Okay" << "\r\n";
+		cout << "Not Okay" << "\r\n";
 
 	table->setProperty("selection", row);
 	//QVariant higlighter = table->property("selection");
@@ -1120,9 +1120,15 @@ void ModelDisplayGLWidget::EnableEntityDisplay(bool entityDisplayState)
 
 void ModelDisplayGLWidget::pushElement(const piper::hbm::ElementType& ElementType, double x, double y, double z, double vbElem[4 * 3], double vertices[8 * 3], int i){
 	if (ElementType == ElementType::ELT_BAR){
-		elt_bar.push_back(x);
-		elt_bar.push_back(y);
-		elt_bar.push_back(z);
+		if (MODIFIED_STATE == 1){
+			mod_elt_bar.push_back(x);
+			mod_elt_bar.push_back(y);
+			mod_elt_bar.push_back(z);
+		}else{
+			elt_bar.push_back(x);
+			elt_bar.push_back(y);
+			elt_bar.push_back(z);
+		}
 
 		elt_bar_c.push_back(colorR);
 		elt_bar_c.push_back(colorG);
@@ -1131,10 +1137,18 @@ void ModelDisplayGLWidget::pushElement(const piper::hbm::ElementType& ElementTyp
 	else if (ElementType == ElementType::ELT_TRI){
 		for (int i = 0; i < 3; ++i)
 		{
-			// push vertex coords into vtriangles
-			vtriangles.push_back(vbElem[3 * i + 0]);
-			vtriangles.push_back(vbElem[3 * i + 1]);
-			vtriangles.push_back(vbElem[3 * i + 2]);
+			if (MODIFIED_STATE == 1){
+				// push vertex coords into vtriangles
+				mod_vtriangles.push_back(vbElem[3 * i + 0]);
+				mod_vtriangles.push_back(vbElem[3 * i + 1]);
+				mod_vtriangles.push_back(vbElem[3 * i + 2]);
+			}
+			else{
+				// push vertex coords into vtriangles
+				vtriangles.push_back(vbElem[3 * i + 0]);
+				vtriangles.push_back(vbElem[3 * i + 1]);
+				vtriangles.push_back(vbElem[3 * i + 2]);
+			}
 
 			// push color rgb into ctriangles
 			ctriangles.push_back(colorR);
@@ -1163,10 +1177,18 @@ void ModelDisplayGLWidget::pushElement(const piper::hbm::ElementType& ElementTyp
 		int ii[3] = { 0, 1, 2 };
 		for (int i = 0; i < 3; ++i)
 		{
-			// push vertex coords into vquadtriangles
-			vquadtriangles.push_back(vbElem[3 * ii[i] + 0]);
-			vquadtriangles.push_back(vbElem[3 * ii[i] + 1]);
-			vquadtriangles.push_back(vbElem[3 * ii[i] + 2]);
+			if (MODIFIED_STATE == 1){
+				// push vertex coords into vquadtriangles
+				mod_vquadtriangles.push_back(vbElem[3 * ii[i] + 0]);
+				mod_vquadtriangles.push_back(vbElem[3 * ii[i] + 1]);
+				mod_vquadtriangles.push_back(vbElem[3 * ii[i] + 2]);
+			}
+			else{
+				// push vertex coords into vquadtriangles
+				mod_vquadtriangles.push_back(vbElem[3 * ii[i] + 0]);
+				mod_vquadtriangles.push_back(vbElem[3 * ii[i] + 1]);
+				mod_vquadtriangles.push_back(vbElem[3 * ii[i] + 2]);
+			}
 
 			// push color rgb into cquadtriangles
 			cquadtriangles.push_back(colorR);
@@ -1194,11 +1216,19 @@ void ModelDisplayGLWidget::pushElement(const piper::hbm::ElementType& ElementTyp
 	else if (ElementType == ElementType::ELT_TETRA){
 		for (int j = 0; j < 3; ++j)
 		{
-			// push coords of vertex j of triangle i into vtriangles
-			vtriangles.push_back(vertices[((i + j) % 4) * 3 + 0]);
-			vtriangles.push_back(vertices[((i + j) % 4) * 3 + 1]);
-			vtriangles.push_back(vertices[((i + j) % 4) * 3 + 2]);
-
+			if (MODIFIED_STATE == 1){
+				// push coords of vertex j of triangle i into vtriangles
+				mod_vtriangles.push_back(vertices[((i + j) % 4) * 3 + 0]);
+				mod_vtriangles.push_back(vertices[((i + j) % 4) * 3 + 1]);
+				mod_vtriangles.push_back(vertices[((i + j) % 4) * 3 + 2]);
+			}
+			else{
+				// push coords of vertex j of triangle i into vtriangles
+				vtriangles.push_back(vertices[((i + j) % 4) * 3 + 0]);
+				vtriangles.push_back(vertices[((i + j) % 4) * 3 + 1]);
+				vtriangles.push_back(vertices[((i + j) % 4) * 3 + 2]);
+			}
+			
 			// push barycentric coords into bctriangles
 			QVector3D p(vertices[3 * ((i + 0) % 4) + 0], vertices[3 * ((i + 0) % 4) + 1], vertices[3 * ((i + 0) % 4) + 2]);
 			QVector3D v1(vertices[3 * ((i + 1) % 4) + 0], vertices[3 * ((i + 1) % 4) + 1], vertices[3 * ((i + 1) % 4) + 2]);
@@ -1226,11 +1256,19 @@ void ModelDisplayGLWidget::pushElement(const piper::hbm::ElementType& ElementTyp
 		int itri[3] = { x, y, z };
 		for (int j = 0; j < 3; ++j)
 		{
-			// push coords of vertex j of triangle i into vtriangles
-			vtriangles.push_back(vertices[3 * itri[j] + 0]);
-			vtriangles.push_back(vertices[3 * itri[j] + 1]);
-			vtriangles.push_back(vertices[3 * itri[j] + 2]);
-
+			if (MODIFIED_STATE == 1){
+				// push coords of vertex j of triangle i into vtriangles
+				mod_vtriangles.push_back(vertices[3 * itri[j] + 0]);
+				mod_vtriangles.push_back(vertices[3 * itri[j] + 1]);
+				mod_vtriangles.push_back(vertices[3 * itri[j] + 2]);
+			}
+			else{
+				// push coords of vertex j of triangle i into vtriangles
+				vtriangles.push_back(vertices[3 * itri[j] + 0]);
+				vtriangles.push_back(vertices[3 * itri[j] + 1]);
+				vtriangles.push_back(vertices[3 * itri[j] + 2]);
+			}
+			
 			// push barycentric coords into bctriangles
 			QVector3D p(vertices[3 * (itri[(j + 0) % 3]) + 0], vertices[3 * (itri[(j + 0) % 3]) + 1], vertices[3 * (itri[(j + 0) % 3]) + 2]);
 			QVector3D v1(vertices[3 * (itri[(j + 1) % 3]) + 0], vertices[3 * (itri[(j + 1) % 3]) + 1], vertices[3 * (itri[(j + 1) % 3]) + 2]);
@@ -1257,10 +1295,18 @@ void ModelDisplayGLWidget::pushElement(const piper::hbm::ElementType& ElementTyp
 
 		for (int i = 0; i < 3; ++i)
 		{
-			// push vertex coords into vquadtriangles
-			vquadtriangles.push_back(vertices[3 * itri[i] + 0]);
-			vquadtriangles.push_back(vertices[3 * itri[i] + 1]);
-			vquadtriangles.push_back(vertices[3 * itri[i] + 2]);
+			if (MODIFIED_STATE == 1){
+				// push vertex coords into vquadtriangles
+				mod_vquadtriangles.push_back(vertices[3 * itri[i] + 0]);
+				mod_vquadtriangles.push_back(vertices[3 * itri[i] + 1]);
+				mod_vquadtriangles.push_back(vertices[3 * itri[i] + 2]);
+			}
+			else{
+				// push vertex coords into vquadtriangles
+				vquadtriangles.push_back(vertices[3 * itri[i] + 0]);
+				vquadtriangles.push_back(vertices[3 * itri[i] + 1]);
+				vquadtriangles.push_back(vertices[3 * itri[i] + 2]);
+			}
 
 			// push color rgb into cquadtriangles
 			cquadtriangles.push_back(colorR);
@@ -1290,11 +1336,19 @@ void ModelDisplayGLWidget::pushElement(const piper::hbm::ElementType& ElementTyp
 		int itri[3] = { x, y, z };
 		for (int i = 0; i < 3; ++i)
 		{
-			// push vertex coords into vquadtriangles
-			vquadtriangles.push_back(vertices[3 * itri[i] + 0]);
-			vquadtriangles.push_back(vertices[3 * itri[i] + 1]);
-			vquadtriangles.push_back(vertices[3 * itri[i] + 2]);
-
+			if (MODIFIED_STATE == 1){
+				// push vertex coords into vquadtriangles
+				mod_vquadtriangles.push_back(vertices[3 * itri[i] + 0]);
+				mod_vquadtriangles.push_back(vertices[3 * itri[i] + 1]);
+				mod_vquadtriangles.push_back(vertices[3 * itri[i] + 2]);
+			}
+			else{
+				// push vertex coords into vquadtriangles
+				mod_vquadtriangles.push_back(vertices[3 * itri[i] + 0]);
+				mod_vquadtriangles.push_back(vertices[3 * itri[i] + 1]);
+				mod_vquadtriangles.push_back(vertices[3 * itri[i] + 2]);
+			}
+			
 			// push color rgb into cquadtriangles
 			cquadtriangles.push_back(colorR);
 			cquadtriangles.push_back(colorG);
@@ -1330,9 +1384,9 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D()
 
 		const Elements1D& elements1D = m_fem->getElements1D();
 
-		std::vector<float>* pvb = NULL;
-		std::vector<float>* pcb = NULL;
-		std::vector<float>* pnodeIDcb = NULL;
+		vector<float>* pvb = NULL;
+		vector<float>* pcb = NULL;
+		vector<float>* pnodeIDcb = NULL;
 
 
 		for (Elements1D::const_iterator it = elements1D.begin(); it != elements1D.end(); ++it)
@@ -2274,7 +2328,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D(Vector3d normal, double di
 						pushElement(ElementType::ELT_BAR, p[0], p[1], p[2]);
 
 						double point[3] = { pNode->getCoordX(), pNode->getCoordY(), pNode->getCoordZ() };
-						std::vector<double> proj_pt = projection(normal, origin, point);
+						vector<double> proj_pt = projection(normal, origin, point);
 						vproj_pts.push_back(point[0]);
 						vproj_pts.push_back(point[1]);
 						vproj_pts.push_back(point[2]);
@@ -2610,7 +2664,7 @@ void ModelDisplayGLWidget::render_model_buffers()
 
 		m_program->setUniformValue(m_quadTri, 0);
 
-		if (MODIFIED_STATE == 0){
+		if (MODIFIED_STATE == false){
 			// render GL_LINES
 
 			m_program->setAttributeArray(m_posAttr, GL_FLOAT, elt_bar.data(), 3);
@@ -2624,7 +2678,7 @@ void ModelDisplayGLWidget::render_model_buffers()
 			}
 
 
-			std::vector<float>::size_type numLineVertices = elt_bar.size() / 3;
+			vector<float>::size_type numLineVertices = elt_bar.size() / 3;
 			glDrawArrays(GL_LINES, 0, numLineVertices);
 
 			// render GL_TRIANGLES
@@ -2640,7 +2694,7 @@ void ModelDisplayGLWidget::render_model_buffers()
 
 			m_program->setAttributeArray(m_barycentric, GL_FLOAT, bctriangles.data(), 3);
 
-			std::vector<float>::size_type numTriangleVertices = vtriangles.size() / 3;
+			vector<float>::size_type numTriangleVertices = vtriangles.size() / 3;
 			glDrawArrays(GL_TRIANGLES, 0, numTriangleVertices);
 
 			m_program->disableAttributeArray(m_barycentric);
@@ -2659,7 +2713,7 @@ void ModelDisplayGLWidget::render_model_buffers()
 			m_program->setAttributeArray(m_barycentric, GL_FLOAT, bcquadtriangles.data(), 3);
 			m_program->setUniformValue(m_quadTri, 1);
 
-			std::vector<float>::size_type numQuadTriangleVertices = vquadtriangles.size() / 3;
+			vector<float>::size_type numQuadTriangleVertices = vquadtriangles.size() / 3;
 			glDrawArrays(GL_TRIANGLES, 0, numQuadTriangleVertices);
 
 			m_program->disableAttributeArray(m_barycentric);
@@ -2678,7 +2732,7 @@ void ModelDisplayGLWidget::render_model_buffers()
 			}
 
 
-			std::vector<float>::size_type numLineVertices = mod_elt_bar.size() / 3;
+			vector<float>::size_type numLineVertices = mod_elt_bar.size() / 3;
 			glDrawArrays(GL_LINES, 0, numLineVertices);
 
 			// render GL_TRIANGLES
@@ -2694,7 +2748,7 @@ void ModelDisplayGLWidget::render_model_buffers()
 
 			m_program->setAttributeArray(m_barycentric, GL_FLOAT, bctriangles.data(), 3);
 
-			std::vector<float>::size_type numTriangleVertices = mod_vtriangles.size() / 3;
+			vector<float>::size_type numTriangleVertices = mod_vtriangles.size() / 3;
 			glDrawArrays(GL_TRIANGLES, 0, numTriangleVertices);
 
 			m_program->disableAttributeArray(m_barycentric);
@@ -2713,7 +2767,7 @@ void ModelDisplayGLWidget::render_model_buffers()
 			m_program->setAttributeArray(m_barycentric, GL_FLOAT, bcquadtriangles.data(), 3);
 			m_program->setUniformValue(m_quadTri, 1);
 
-			std::vector<float>::size_type numQuadTriangleVertices = mod_vquadtriangles.size() / 3;
+			vector<float>::size_type numQuadTriangleVertices = mod_vquadtriangles.size() / 3;
 			glDrawArrays(GL_TRIANGLES, 0, numQuadTriangleVertices);
 
 			m_program->disableAttributeArray(m_barycentric);
@@ -2748,7 +2802,7 @@ void ModelDisplayGLWidget::render_entity_buffers()
 	m_program->setAttributeArray(m_EntityposAttr, GL_FLOAT, entity_vlines.data(), 3);
 	m_program->setAttributeArray(m_EntitycolAttr, GL_FLOAT, entity_clines.data(), 3);
 
-	std::vector<float>::size_type numLineVertices = entity_vlines.size() / 3;
+	vector<float>::size_type numLineVertices = entity_vlines.size() / 3;
 	glDrawArrays(GL_LINES, 0, numLineVertices);
 	m_program->disableAttributeArray(m_Pickingbarycentric);
 
@@ -2758,7 +2812,7 @@ void ModelDisplayGLWidget::render_entity_buffers()
 	m_program->setAttributeArray(m_EntitycolAttr, GL_FLOAT, entity_ctriangles.data(), 3);
 	m_program->setAttributeArray(m_Pickingbarycentric, GL_FLOAT, entity_bctriangles.data(), 3);
 
-	std::vector<float>::size_type numTriangleVertices = entity_vtriangles.size() / 3;
+	vector<float>::size_type numTriangleVertices = entity_vtriangles.size() / 3;
 	glDrawArrays(GL_TRIANGLES, 0, numTriangleVertices);
 	
 	// render GL_TRIANGLES for quads
@@ -2768,7 +2822,7 @@ void ModelDisplayGLWidget::render_entity_buffers()
 	m_program->setAttributeArray(m_Pickingbarycentric, GL_FLOAT, entity_bcquadtriangles.data(), 3);
 	m_program->setUniformValue(m_PickingquadTri, 1);
 	
-	std::vector<float>::size_type numQuadTriangleVertices = entity_vquadtriangles.size() / 3;
+	vector<float>::size_type numQuadTriangleVertices = entity_vquadtriangles.size() / 3;
 	glDrawArrays(GL_TRIANGLES, 0, numQuadTriangleVertices);
 
 	
@@ -2788,8 +2842,8 @@ void ModelDisplayGLWidget::cleanup()
 
 void ModelDisplayGLWidget::PushSelectedCoordFrame(unsigned int frame_id,bool frame_state)
 {
-		std::vector<float>* pcoordframebuffer = NULL;
-		std::vector<float>* pcb = NULL;
+		vector<float>* pcoordframebuffer = NULL;
+		vector<float>* pcb = NULL;
 		unsigned int frame_begin, frame_end;
 		
 
@@ -2923,21 +2977,21 @@ void ModelDisplayGLWidget::PushSelectedCoordFrame(unsigned int frame_id,bool fra
 						// CLIPPING ===========================================
 
 #ifdef DEBUG_COORDFRAMES
-						std::cout << "Origin coordx " << nodeorigin.getCoordX() << "\r\n";
-						std::cout << "Origin coordy " << nodeorigin.getCoordX() << "\r\n";
-						std::cout << "Origin coordz " << nodeorigin.getCoordX() << "\r\n";  
+						cout << "Origin coordx " << nodeorigin.getCoordX() << "\r\n";
+						cout << "Origin coordy " << nodeorigin.getCoordX() << "\r\n";
+						cout << "Origin coordz " << nodeorigin.getCoordX() << "\r\n";  
 				
-						std::cout << "First Direction coordx " << First.getCoordX() << "\r\n";
-						std::cout << "First Direction coordy " << First.getCoordY() << "\r\n";  
-						std::cout << "First Direction coordx " << First.getCoordZ() << "\r\n";
+						cout << "First Direction coordx " << First.getCoordX() << "\r\n";
+						cout << "First Direction coordy " << First.getCoordY() << "\r\n";  
+						cout << "First Direction coordx " << First.getCoordZ() << "\r\n";
 
-						std::cout << "Second Direction coordy " << Second.getCoordX() << "\r\n";
-						std::cout << "Second Direction coordz " << Second.getCoordY() << "\r\n";  
-						std::cout << "Second Direction coordx " << Second.getCoordZ() << "\r\n";
+						cout << "Second Direction coordy " << Second.getCoordX() << "\r\n";
+						cout << "Second Direction coordz " << Second.getCoordY() << "\r\n";  
+						cout << "Second Direction coordx " << Second.getCoordZ() << "\r\n";
 
-						std::cout << "Third Direction coordy " << Third.getCoordX() << "\r\n";
-						std::cout << "Third Direction coordz " << Third.getCoordY() << "\r\n"; 
-						std::cout << "Third Direction coordz " << Third.getCoordZ() << "\r\n";  
+						cout << "Third Direction coordy " << Third.getCoordX() << "\r\n";
+						cout << "Third Direction coordz " << Third.getCoordY() << "\r\n"; 
+						cout << "Third Direction coordz " << Third.getCoordZ() << "\r\n";  
 #endif
 					
 					}
@@ -2963,16 +3017,18 @@ void ModelDisplayGLWidget::RenderCoordFrames()
 {
 		m_program->enableAttributeArray(m_posAttr);
 		m_program->enableAttributeArray(m_colAttr);
-		
+		m_program->setUniformValue(m_nocolormixing, 1);
+
 		//Change line width
 		glLineWidth(frameLineWidth);
 		m_program->setAttributeArray(m_posAttr, GL_FLOAT, vaxis.data(), 3);
 		m_program->setAttributeArray(m_colAttr, GL_FLOAT, caxis.data(), 3);
-		std::vector<float>::size_type numLineVertices2 = vaxis.size() / 3;
+		vector<float>::size_type numLineVertices2 = vaxis.size() / 3;
 		glDrawArrays(GL_LINES, 0, numLineVertices2);  
 		//Reset line width
 		//glLineWidth(1.f);
 		
+		m_program->setUniformValue(m_nocolormixing, 0);
 		m_program->disableAttributeArray(m_colAttr);
 		m_program->disableAttributeArray(m_posAttr);
 }
@@ -2980,98 +3036,6 @@ void ModelDisplayGLWidget::RenderCoordFrames()
 
 
 #endif
-
-void ModelDisplayGLWidget::readContourFile2(){
-	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
-	Context::log() << START << QStringLiteral("Contour reading started !") << endl;
-	std::cout << "Contour reading started !" << "\n";
-	m_meta.read_contour2("Contour_Input.txt", &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours);
-	if (!Context::instance().model().empty()) {
-		Context::log() << INFO << QStringLiteral("Contour reading complete !") << endl;
-		std::cout << "Contour reading complete !" << "\n";
-	}
-	m_meta.m_hbm_contours.sort_all();
-}
-
-void ModelDisplayGLWidget::readContourFile(std::string const& file){
-	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
-	Context::log() << QStringLiteral("Checking contour...") << endl;
-
-
-	m_meta.read_contour(file, &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont);
-
-//r	m_meta.read_contour("Personalization_Contours.txt", &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont);
-	if (!Context::instance().model().empty()) {
-		Context::log() << INFO << QStringLiteral("Contour reading complete !") << endl;
-		std::cout << "Contour reading complete !" << "\n";
-	}
-	m_meta.cont_det.contour_map = contour_map;
-
-	/*
-	std::ofstream contmap("contmap.k");
-	std::ofstream cont_keyword("contkeyword.k");
-	cont_keyword << "*NODE";
-	for (std::map<int, piper::hbm::Contour*>::iterator it = m_meta.cont_det.contour_map.begin(); it != m_meta.cont_det.contour_map.end(); ++it){
-		contmap << it->first << std::endl;
-		Contour* sd = it->second;
-		for (int j = 0; j < sd->contour_points.size(); j++){
-			cont_keyword << std::endl << std::setw(8) << sd->contid << std::setw(16) << sd->contour_points.at(j)->getCoordX() << std::setw(16) << sd->contour_points.at(j)->getCoordY() << std::setw(16) << sd->contour_points.at(j)->getCoordZ();
-		}
-	}
-	cont_keyword << std::endl << "*END";
-	*/
-
-
-
-	cout << "Nb of planes: " << contour_map.size() << std::endl
-		<< " | No of contour nodes: " << vec_node_new.size() << std::endl
-		<< " | Number of contours by using polyline: " << vec_poly_cont.size() << std::endl
-		<< " | Number of contours by using spline:" << vec_spline_cont.size() << std::endl
-		<< " | Number of contours by using circle: " << vec_circle_cont.size() << std::endl
-		<< " | size of Right_Foot: " << m_meta.m_hbm_contours.Right_Foot.size() << std::endl
-		<< " | size of Left_Foot: " << m_meta.m_hbm_contours.Left_Foot.size() << std::endl
-		<< " | size of Right_Ankle_to_Calf: " << m_meta.m_hbm_contours.Right_Ankle_to_Calf.size() << std::endl
-		<< " | size of Left_Ankle_to_Calf: " << m_meta.m_hbm_contours.Left_Ankle_to_Calf.size() << std::endl
-		<< " | size of Right_Knee_lower: " << m_meta.m_hbm_contours.Right_Knee_lower.size() << std::endl
-		<< " | size of Left_Knee_lower: " << m_meta.m_hbm_contours.Left_Knee_lower.size() << std::endl
-		<< " | size of Right_Knee_upper: " << m_meta.m_hbm_contours.Right_Knee_upper.size() << std::endl
-		<< " | size of Left_Knee_upper: " << m_meta.m_hbm_contours.Left_Knee_upper.size() << std::endl
-		<< " | size of Right_Thigh: " << m_meta.m_hbm_contours.Right_Thigh.size() << std::endl
-		<< " | size of Left_Thigh: " << m_meta.m_hbm_contours.Left_Thigh.size() << std::endl
-		<< " | size of Hip: " << m_meta.m_hbm_contours.Hip.size() << std::endl
-		<< " | size of Abdomen: " << m_meta.m_hbm_contours.Abdomen.size() << std::endl
-		<< " | size of Thorax: " << m_meta.m_hbm_contours.Thorax.size() << std::endl
-		<< " | size of Neck: " << m_meta.m_hbm_contours.Neck.size() << std::endl
-		<< " | size of Head: " << m_meta.m_hbm_contours.Head.size() << std::endl
-		<< " | size of Right_Palm: " << m_meta.m_hbm_contours.Right_Palm.size() << std::endl
-		<< " | size of Left_Palm: " << m_meta.m_hbm_contours.Left_Palm.size() << std::endl
-		<< " | size of Right_Forearm: " << m_meta.m_hbm_contours.Right_Forearm.size() << std::endl
-		<< " | size of Left_Forearm: " << m_meta.m_hbm_contours.Left_Forearm.size() << std::endl
-		<< " | size of Right_Elbow_lower: " << m_meta.m_hbm_contours.Right_Elbow_lower.size() << std::endl
-		<< " | size of Left_Elbow_upper: " << m_meta.m_hbm_contours.Left_Elbow_upper.size() << std::endl
-		<< " | size of Right_Biceps: " << m_meta.m_hbm_contours.Right_Biceps.size() << std::endl
-		<< " | size of Left_Biceps: " << m_meta.m_hbm_contours.Left_Biceps.size() << std::endl
-		<< " | size of Right_biceps_to_shoulder: " << m_meta.m_hbm_contours.Right_biceps_to_shoulder.size() << std::endl
-		<< " | size of Left_biceps_to_shoulder: " << m_meta.m_hbm_contours.Left_biceps_to_shoulder.size() << std::endl
-		<< " | size of Hip_right: " << m_meta.m_hbm_contours.Hip_right.size() << std::endl
-		<< " | size of Hip_left: " << m_meta.m_hbm_contours.Hip_left.size() << std::endl
-		<< " | size of Keypoints: " << m_meta.m_hbm_contours.Keypoints.size() << std::endl
-		<< " | size of Right_Abdomen: " << m_meta.m_hbm_contours.Right_Abdomen.size() << std::endl
-		<< " | size of Left_Abdomen: " << m_meta.m_hbm_contours.Left_Abdomen.size() << std::endl
-		<< " | size of Right_Thorax: " << m_meta.m_hbm_contours.Right_Thorax.size() << std::endl
-		<< " | size of Left_Thorax: " << m_meta.m_hbm_contours.Left_Thorax.size() << std::endl
-		<< " |" << std::endl; 
-
-
-
-
-
-
-	m_meta.m_hbm_contours.sort_all();
-	
-
-
-}
 
 void ModelDisplayGLWidget::repositioning(){
 
@@ -3088,324 +3052,82 @@ void ModelDisplayGLWidget::repositioning(){
 
 	switch (reposFunc){
 		//   Angle Variable : reposAngle
-		case 1:{
-			//Knee
-
-			
+	case 1:{
+		//Knee
 		std::cout << "knee repositioning starts at an angle" << flexion_angle << std::endl;
 
 		act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
 
-		std::cout << "knee repositioning delaunay starts at an angle" << flexion_angle <<  std::endl;
+		std::cout << "knee repositioning delaunay starts at an angle" << flexion_angle << std::endl;
 
 		act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
 
 		std::cout << "knee repositioning ends at angle " << flexion_angle << std::endl;
 
+		break;
+	}
+	case 2:{
+		//Hip
 
+		std::cout << "hip repositioning starts" << std::endl;
+		std::ofstream hip_t("hip_testing.txt");
+		float angle = 30;
 
+		std::cout << "checking for entity hip_set" << std::endl;
+		//hip_set
+		Entity const& entity = Context::instance().model().metadata().entity("hip_part_set");
+		std::set<Id> sidnodes; //stores node ids in a set
+		sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
 
-		
+		hip_t << sidnodes.size() << "hip set" << std::endl;
+		std::cout << "checking for entity lower_leg" << std::endl;
+		Entity const& entity2 = Context::instance().model().metadata().entity("lower_full_leg_hip");
+		// lower_leg
+		std::set<Id> tempselector;
+		tempselector = repo.getnodesbypart(entity2, tempselector, fem);
+		hip_t << tempselector.size() << "lower leg " << std::endl;
 
+		std::set<Id> hip_test;
+		hip_test.insert(tempselector.begin(), tempselector.end());
+		hip_test.insert(sidnodes.begin(), sidnodes.end());
 
+		hip_t << "final size" << hip_test.size() << std::endl;
 
-
-		/* Backup Concept*/
-
-
-
-
-
-			
-
-
-		bool modify = false;
-		double cordiX, cordiY, cordiZ;
-
-		std::ofstream modification("modification.txt");
-		std::ofstream modification1("modification1.txt");
-		std::cout << sidnode.size() << "size" << std::endl;
-		for (auto iter = sidnode.begin(); iter != sidnode.end(); iter++){
-			cordiX = fem1.get<Node>(*iter)->getCoordX();
-			cordiY = fem1.get<Node>(*iter)->getCoordY();
-			cordiZ = fem1.get<Node>(*iter)->getCoordZ();
-
-			double u1 = m_meta.map_mod_coord[*iter].modx;
-			double u2 = m_meta.map_mod_coord[*iter].mody;
-			double u3 = m_meta.map_mod_coord[*iter].modz;
-			double a1, a2, a3;
-			modification << "modx: " << u1 << "mody: " << u2 << "modz: " << u3 << "     x: " << fem1.get<Node>(*iter)->getCoordX() << "y: " << fem1.get<Node>(*iter)->getCoordY() << "z: " << fem1.get<Node>(*iter)->getCoordZ() << std::endl;
-			cout << "a: modified" << m_meta.map_mod_coord[*iter].modified << std::endl;
-			cout << "modify" << modify << std::endl;
-			if (modify == true){
-				if (m_meta.map_mod_coord[*iter].modified == true){
-					Node* newnodem = new Node();
-					Id idm = newnodem->getId(); //piper id attributed to the new node
-					newnodem->setCoord(u1, u2, u3);
-
-					m_meta.map_mod_coord[*iter].modx = fem1.get<Node>(*iter)->getCoordX();
-					m_meta.map_mod_coord[*iter].mody = fem1.get<Node>(*iter)->getCoordY();
-					m_meta.map_mod_coord[*iter].modz = fem1.get<Node>(*iter)->getCoordZ();
-
-					a1 = newnodem->getCoordX();
-					a2 = newnodem->getCoordY();
-					a3 = newnodem->getCoordZ();
-
-					fem1.get<Node>(*iter)->setCoord(a1, a2, a3);
-
-				}
-			}
-			else{
-				if (m_meta.map_mod_coord[*iter].modified == false){
-
-					Node* newnodem = new Node();
-					Id idm = newnodem->getId(); //piper id attributed to the new node
-					newnodem->setCoord(u1, u2, u3);
-
-					m_meta.map_mod_coord[*iter].modx = fem1.get<Node>(*iter)->getCoordX();
-					m_meta.map_mod_coord[*iter].mody = fem1.get<Node>(*iter)->getCoordY();
-					m_meta.map_mod_coord[*iter].modz = fem1.get<Node>(*iter)->getCoordZ();
-
-					a1 = newnodem->getCoordX();
-					a2 = newnodem->getCoordY();
-					a3 = newnodem->getCoordZ();
-
-					fem1.get<Node>(*iter)->setCoord(a1, a2, a3);
-
-					modification1 << "modx: " << m_meta.map_mod_coord[*iter].modx << "mody: " << m_meta.map_mod_coord[*iter].mody << "modz: " << m_meta.map_mod_coord[*iter].modz << "     x: " << fem1.get<Node>(*iter)->getCoordX() << "y: " << fem1.get<Node>(*iter)->getCoordY() << "z: " << fem1.get<Node>(*iter)->getCoordZ() << std::endl;
-
-				}
-			}
-
-
-			m_meta.map_mod_coord[*iter].modified = !m_meta.map_mod_coord[*iter].modified;
+		/* backup_concept*/
+		std::vector<Node*> hip_node_set;
+		for (auto it = hip_test.begin(); it != hip_test.end(); it++)
+		{
+			hip_node_set.push_back(fem1.get<Node>(*it));
+			double cordiZ = fem.get<Node>(*it)->getCoordZ();
+			double cordiX = fem.get<Node>(*it)->getCoordX();
+			double cordiY = fem.get<Node>(*it)->getCoordY();
+			ModCoord modcord(cordiX, cordiY, cordiZ, *it);
+			m_meta.map_mod_coord[*it] = modcord;
 		}
 
-
-
-
-
-
-
-
-
-		
-
-
-
-
-
-		/* Backup Concept*/
-
-
-
-
-
-
-			break;
-
-
-
-
-
-
-
-
-
-
-
-
-
-		}
-		case 2:{
-			//Hip
-			
-			std::cout << "hip repositioning starts" << std::endl;
-			std::ofstream hip_t("hip_testing.txt");
-			float angle = 30;
-
-			std::cout << "checking for entity hip_set" << std::endl;
-			//hip_set
-			Entity const& entity = Context::instance().model().metadata().entity("hip_part_set");
-			std::set<Id> sidnodes; //stores node ids in a set
-			sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
-
-			hip_t << sidnodes.size() << "hip set" << std::endl;
-			std::cout << "checking for entity lower_leg" << std::endl;
-			Entity const& entity2 = Context::instance().model().metadata().entity("lower_full_leg_hip");
-			// lower_leg
-			std::set<Id> tempselector;
-			tempselector = repo.getnodesbypart(entity2, tempselector, fem);
-			hip_t << tempselector.size() << "lower leg " << std::endl;
-
-			std::set<Id> hip_test;
-			hip_test.insert(tempselector.begin(), tempselector.end());
-			hip_test.insert(sidnodes.begin(), sidnodes.end());
-
-			hip_t << "final size" << hip_test.size() << std::endl;
-
-
-
-
-
-			/* backup_concept*/
-			std::vector<Node*> hip_node_set;
-			for (auto it = hip_test.begin(); it != hip_test.end(); it++)
-			{
-				hip_node_set.push_back(fem1.get<Node>(*it));
-				double cordiZ = fem.get<Node>(*it)->getCoordZ();
-				double cordiX = fem.get<Node>(*it)->getCoordX();
-				double cordiY = fem.get<Node>(*it)->getCoordY();
-				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
-				m_meta.map_mod_coord[*it] = modcord;
-			}
-
-			/*backup_concept*/
-
-
-			std::cout << "entering the flexion of hip" << std::endl;
-			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord);
-			std::cout << "hip repositioning ends" << std::endl;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-			/* Backup Concept*/
-
-
-
-
-
-			
-
-
-			bool modify = false;
-			double cordiX, cordiY, cordiZ;
-
-			std::ofstream modification("modification.txt");
-			std::ofstream modification1("modification1.txt");
-			std::cout << sidnode.size() << "size" << std::endl;
-			for (auto iter = sidnode.begin(); iter != sidnode.end(); iter++){
-			cordiX = fem1.get<Node>(*iter)->getCoordX();
-			cordiY = fem1.get<Node>(*iter)->getCoordY();
-			cordiZ = fem1.get<Node>(*iter)->getCoordZ();
-
-			double u1 = m_meta.map_mod_coord[*iter].modx;
-			double u2 = m_meta.map_mod_coord[*iter].mody;
-			double u3 = m_meta.map_mod_coord[*iter].modz;
-			double a1, a2, a3;
-			modification << "modx: " << u1 << "mody: " << u2 << "modz: " << u3 << "     x: " << fem1.get<Node>(*iter)->getCoordX() << "y: " << fem1.get<Node>(*iter)->getCoordY() << "z: " << fem1.get<Node>(*iter)->getCoordZ() << std::endl;
-			cout << "a: modified" << m_meta.map_mod_coord[*iter].modified << std::endl;
-			cout << "modify" << modify << std::endl;
-			if (modify == true){
-			if (m_meta.map_mod_coord[*iter].modified == true){
-			Node* newnodem = new Node();
-			Id idm = newnodem->getId(); //piper id attributed to the new node
-			newnodem->setCoord(u1, u2, u3);
-
-			m_meta.map_mod_coord[*iter].modx = fem1.get<Node>(*iter)->getCoordX();
-			m_meta.map_mod_coord[*iter].mody = fem1.get<Node>(*iter)->getCoordY();
-			m_meta.map_mod_coord[*iter].modz = fem1.get<Node>(*iter)->getCoordZ();
-
-			a1 = newnodem->getCoordX();
-			a2 = newnodem->getCoordY();
-			a3 = newnodem->getCoordZ();
-
-			fem1.get<Node>(*iter)->setCoord(a1, a2, a3);
-
-			}
-			}
-			else{
-			if (m_meta.map_mod_coord[*iter].modified == false){
-
-			Node* newnodem = new Node();
-			Id idm = newnodem->getId(); //piper id attributed to the new node
-			newnodem->setCoord(u1, u2, u3);
-
-			m_meta.map_mod_coord[*iter].modx = fem1.get<Node>(*iter)->getCoordX();
-			m_meta.map_mod_coord[*iter].mody = fem1.get<Node>(*iter)->getCoordY();
-			m_meta.map_mod_coord[*iter].modz = fem1.get<Node>(*iter)->getCoordZ();
-
-			a1 = newnodem->getCoordX();
-			a2 = newnodem->getCoordY();
-			a3 = newnodem->getCoordZ();
-
-			fem1.get<Node>(*iter)->setCoord(a1, a2, a3);
-
-			modification1 << "modx: " << m_meta.map_mod_coord[*iter].modx << "mody: " << m_meta.map_mod_coord[*iter].mody << "modz: " << m_meta.map_mod_coord[*iter].modz << "     x: " << fem1.get<Node>(*iter)->getCoordX() << "y: " << fem1.get<Node>(*iter)->getCoordY() << "z: " << fem1.get<Node>(*iter)->getCoordZ() << std::endl;
-
-			}
-			}
-
-
-			m_meta.map_mod_coord[*iter].modified = !m_meta.map_mod_coord[*iter].modified;
-			}
-
-
-
-
-
-
-
-
-
-			
-
-
-
-
-
-			/* Backup Concept*/
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-			
-			break;
-		}
-		case 3:{
-			//Upper
-			break;
-		}
-		case 4:{
-			//Elbow
-			break;
-		}
-		case 5:{
-			//Shoulder
-			break;
-		}
-		case 6:{
-			//Neck
-			break;
-		}
+		/*backup_concept*/
+
+		std::cout << "entering the flexion of hip" << std::endl;
+		act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord);
+		std::cout << "hip repositioning ends" << std::endl;
+		break;
+	}
+	case 3:{
+		//Upper
+		break;
+	}
+	case 4:{
+		//Elbow
+		break;
+	}
+	case 5:{
+		//Shoulder
+		break;
+	}
+	case 6:{
+		//Neck
+		break;
+	}
 	}
 
 
@@ -3413,60 +3135,129 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 	std::cout << "nothing starts" << std::endl;
-//@per_cont.txt
-
-//	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det);
-//@per_cont.txt
-
 	
+	MODIFIED_STATE = true;
+}
 
-	/*
+void ModelDisplayGLWidget::applyState(){
+
+	FEModel const& fem = Context::instance().model().fem(); //shortcut
+	FEModel& fem1 = Context::instance().model().fem(); //shortcut
+
+	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
+
+	double cordiX, cordiY, cordiZ;
+
+	std::ofstream modification("modification.txt");
+	std::ofstream modification1("modification1.txt");
+	std::cout << sidnode.size() << "size" << std::endl;
+	for (auto iter = sidnode.begin(); iter != sidnode.end(); iter++){
+		cordiX = fem1.get<Node>(*iter)->getCoordX();
+		cordiY = fem1.get<Node>(*iter)->getCoordY();
+		cordiZ = fem1.get<Node>(*iter)->getCoordZ();
+
+		double u1 = m_meta.map_mod_coord[*iter].modx;
+		double u2 = m_meta.map_mod_coord[*iter].mody;
+		double u3 = m_meta.map_mod_coord[*iter].modz;
+		double a1, a2, a3;
+		modification << "modx: " << u1 << "mody: " << u2 << "modz: " << u3 << "     x: " << fem1.get<Node>(*iter)->getCoordX() << "y: " << fem1.get<Node>(*iter)->getCoordY() << "z: " << fem1.get<Node>(*iter)->getCoordZ() << std::endl;
+		cout << "a: modified" << m_meta.map_mod_coord[*iter].modified << std::endl;
+		cout << "MODIFIED_STATE" << MODIFIED_STATE << std::endl;
+		if (MODIFIED_STATE == true){
+			if (m_meta.map_mod_coord[*iter].modified == true){
+				Node* newnodem = new Node();
+				Id idm = newnodem->getId(); //piper id attributed to the new node
+				newnodem->setCoord(u1, u2, u3);
+
+				m_meta.map_mod_coord[*iter].modx = fem1.get<Node>(*iter)->getCoordX();
+				m_meta.map_mod_coord[*iter].mody = fem1.get<Node>(*iter)->getCoordY();
+				m_meta.map_mod_coord[*iter].modz = fem1.get<Node>(*iter)->getCoordZ();
+
+				a1 = newnodem->getCoordX();
+				a2 = newnodem->getCoordY();
+				a3 = newnodem->getCoordZ();
+
+				fem1.get<Node>(*iter)->setCoord(a1, a2, a3);
+
+			}
+		}
+		else{
+			if (m_meta.map_mod_coord[*iter].modified == false){
+
+				Node* newnodem = new Node();
+				Id idm = newnodem->getId(); //piper id attributed to the new node
+				newnodem->setCoord(u1, u2, u3);
+
+				m_meta.map_mod_coord[*iter].modx = fem1.get<Node>(*iter)->getCoordX();
+				m_meta.map_mod_coord[*iter].mody = fem1.get<Node>(*iter)->getCoordY();
+				m_meta.map_mod_coord[*iter].modz = fem1.get<Node>(*iter)->getCoordZ();
+
+				a1 = newnodem->getCoordX();
+				a2 = newnodem->getCoordY();
+				a3 = newnodem->getCoordZ();
+
+				fem1.get<Node>(*iter)->setCoord(a1, a2, a3);
+
+				modification1 << "modx: " << m_meta.map_mod_coord[*iter].modx << "mody: " << m_meta.map_mod_coord[*iter].mody << "modz: " << m_meta.map_mod_coord[*iter].modz << "     x: " << fem1.get<Node>(*iter)->getCoordX() << "y: " << fem1.get<Node>(*iter)->getCoordY() << "z: " << fem1.get<Node>(*iter)->getCoordZ() << std::endl;
+
+			}
+		}
+
+
+		m_meta.map_mod_coord[*iter].modified = !m_meta.map_mod_coord[*iter].modified;
+	}
+	m_meta.map_mod_coord.clear();
+}
+
+void ModelDisplayGLWidget::personalize(std::vector<double> vals){
+
+	FEModel const& fem = Context::instance().model().fem(); //shortcut
+	FEModel& fem1 = Context::instance().model().fem(); //shortcut
+
+	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
+	double flexion_angle = reposAngle;
 	
+	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det, vals);
+
 	std::set<Id> totnodes;
 	Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
 	for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
-		Entity const& entity = Context::instance().model().metadata().entity(it->second.name());
-		std::set<Id> sidnodes; //stores node ids in a set
-		sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
-			totnodes.insert(sidnodes.begin(),sidnodes.end());
-		}
+	Entity const& entity = Context::instance().model().metadata().entity(it->second.name());
+	std::set<Id> sidnodes; //stores node ids in a set
+	sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
+	totnodes.insert(sidnodes.begin(),sidnodes.end());
+	}
 	cout << totnodes.size() << std::endl;
-	
+
 	sidnode = totnodes;
-	
-	
+
+
 	act.delaunaypersona(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
-	
-	*/
 
-
-	
-
-
-
-
-	MODIFIED_STATE = 1;
+	MODIFIED_STATE = true;
 }
 
 void ModelDisplayGLWidget::renderContours(){
 	m_program->enableAttributeArray(m_posAttr);
 	m_program->enableAttributeArray(m_colAttr);
+	m_program->setUniformValue(m_nocolormixing, 1);
 
 	//Change line width
 	glLineWidth(contourLineWidth);
 	//render contour points
 	m_program->setAttributeArray(m_posAttr, GL_FLOAT, vpoints.data(), 3);
 	m_program->setAttributeArray(m_colAttr, GL_FLOAT, cpoints.data(), 3);
-	std::vector<float>::size_type numLineVerticess = vpoints.size() / 3;
+	vector<float>::size_type numLineVerticess = vpoints.size() / 3;
 	glDrawArrays(GL_LINES, 0, numLineVerticess);
 
+	m_program->setUniformValue(m_nocolormixing, 0);
 	m_program->disableAttributeArray(m_posAttr);
 	m_program->disableAttributeArray(m_colAttr);
 }
 
-std::vector<piper::hbm::Contour*> ModelDisplayGLWidget::getBodyRegion(piper::hbm::Metadata& m_meta, int body_region){
+vector<piper::hbm::Contour*> ModelDisplayGLWidget::getBodyRegion(piper::hbm::Metadata& m_meta, int body_region){
 	if (!Context::instance().model().empty()) {
-		std::vector<piper::hbm::Contour*> bodyRegion;
+		vector<piper::hbm::Contour*> bodyRegion;
 		switch (body_region){
 		case 1:		bodyRegion = m_meta.m_hbm_contours.Right_Foot;	break;
 		case 2:		bodyRegion = m_meta.m_hbm_contours.Left_Foot;	break;
@@ -3514,21 +3305,21 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 		m_meta.m_hbm_contours.sort_all();
 		int i = 0;
 
-		std::vector<float>* pcoordcontourbuffer = NULL;
-		std::vector<float>* ccoordcontourbuffer = NULL;
+		vector<float>* pcoordcontourbuffer = NULL;
+		vector<float>* ccoordcontourbuffer = NULL;
 		pcoordcontourbuffer = &vpoints;
 		ccoordcontourbuffer = &cpoints;
 
-		std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
+		vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
 		if(bodyRegion.size()){
 			float x , y , z, xi, yi, zi;
 			if (contour_no == NULL){
-				for (std::vector<piper::hbm::Contour*>::iterator it = bodyRegion.begin(); it != bodyRegion.end(); ++it){
+				for (vector<piper::hbm::Contour*>::iterator it = bodyRegion.begin(); it != bodyRegion.end(); ++it){
 					int j = 0;
 					int contouroriginstr = bodyRegion.at(i)->contid;
 					if (bodyRegion.at(i)->contour_points.size()){
 						int flag = 0; 
-						for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
+						for (vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(i)->contour_points.begin(); itt != bodyRegion.at(i)->contour_points.end(); ++itt){
 							x = bodyRegion.at(i)->contour_points.at(j)->getCoordX();
 							y = bodyRegion.at(i)->contour_points.at(j)->getCoordY();
 							z = bodyRegion.at(i)->contour_points.at(j)->getCoordZ();
@@ -3578,7 +3369,7 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 				if (bodyRegion.at(contour_no)->contour_points.size()){
 					int flag = 0;
 					int j = 0;
-					for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(contour_no)->contour_points.begin(); itt != bodyRegion.at(contour_no)->contour_points.end(); ++itt){
+					for (vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(contour_no)->contour_points.begin(); itt != bodyRegion.at(contour_no)->contour_points.end(); ++itt){
 						x = bodyRegion.at(contour_no)->contour_points.at(j)->getCoordX();
 						y = bodyRegion.at(contour_no)->contour_points.at(j)->getCoordY();
 						z = bodyRegion.at(contour_no)->contour_points.at(j)->getCoordZ();
@@ -3641,7 +3432,7 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
    }
 }
 
-void ModelDisplayGLWidget::entityModelDisplay(std::string entity_name){
+void ModelDisplayGLWidget::entityModelDisplay(string entity_name){
 	using namespace piper::hbm;
 
 	clear_buffers();
@@ -4015,19 +3806,68 @@ void ModelDisplayGLWidget::contourFrames(double contourPoints[9])
 	// CLIPPING ===========================================
 
 	for (int i = 0; i < 9; i++){
-		std::cout << i << " :: " << contourPoints[i] << "\n";
+		cout << i << " :: " << contourPoints[i] << "\n";
 	}
 
 }
 
 void ModelDisplayGLWidget::serializePoints(tinyxml2::XMLElement* ele, double x, double y, double z){
-	std::stringstream values;
+	stringstream values;
 	values << x << " " << y << " " << z;
 	ele->SetText(values.str().c_str());
 }
 
+string::size_type ModelDisplayGLWidget::FindNth(const string& str, char c, unsigned n){
+	string::size_type pos = 0;
+	for (unsigned i = 0; i < n; ++i)
+		pos = str.find(c, pos + 1);
+	return pos;
+}
+
+string ModelDisplayGLWidget::FindExtension(const string& uri) {
+	auto path = FindNth(uri, '/', 3);
+	if (path == string::npos)
+		return "";
+	auto query = uri.find('?', path);
+	auto dot = uri.rfind('.', query);
+	if (dot == string::npos || dot < path)
+		return "";
+	return uri.substr(dot, query - dot);
+}
+
+void ModelDisplayGLWidget::readContourFile(string const& file){
+
+	Metadata& m_meta = Context::instance().model().metadata();
+
+	string fileType = FindExtension(file);
+
+	if (fileType == ".xml"){
+		m_meta.readXML(file, &vec_node_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont);
+	}
+	else if (fileType == ".txt"){
+		m_meta.read_contour(file, &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont, &frames);
+	}
+	else{
+		Context::log() << ERRORMSG << QStringLiteral("Invalid Input File") << endl;
+		return;
+	}
+	Context::log() << QStringLiteral("Checking contour...") << endl;
+	if (!Context::instance().model().empty()) {
+		Context::log() << INFO << QStringLiteral("Contour reading complete !") << endl;
+		cout << "Contour reading complete !" << "\n";
+	}
+
+	m_meta.cont_det.contour_map = contour_map;
+	m_meta.m_hbm_contours.sort_all();
+	int i = 0;
+	for (auto it = frames.begin(); it != frames.end(); it++){
+		cout << "Frame Id :: " << frames.at(i) << "\n";
+		i++;
+	}
+}
+
 void ModelDisplayGLWidget::writeXML(){
-	
+
 	//DECLARATION --------------------------------
 
 	// build tinyxml document
@@ -4036,7 +3876,7 @@ void ModelDisplayGLWidget::writeXML(){
 
 	model.InsertEndChild(model.NewDeclaration());
 	tinyxml2::XMLElement* xmlPiper = model.NewElement("iitd_contour");
-	std::ostringstream version;
+	ostringstream version;
 	version << "0.1";
 	xmlPiper->SetAttribute("version", version.str().c_str());
 	model.InsertEndChild(xmlPiper);
@@ -4045,21 +3885,21 @@ void ModelDisplayGLWidget::writeXML(){
 
 		Metadata& m_meta = Context::instance().model().metadata();
 		m_meta.m_hbm_contours.sort_all();
-		int i = 0,j=0;
+		int i = 0, j = 0;
 		float x, y, z, nodeId;
 
 		for (int body_region = 1; body_region <= 34; body_region++){
 			i = body_region;
-			std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
+			vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
 			if (bodyRegion.size()){
 				tinyxml2::XMLElement* bodyR = model.NewElement("bodyRegion");
-				std::ostringstream name;
+				ostringstream name;
 				name << i;
 				bodyR->SetAttribute("name", name.str().c_str());
 				model.InsertEndChild(bodyR);
 				for (int contour_no = 0; contour_no < bodyRegion.size(); contour_no++){
 					tinyxml2::XMLElement* contourR = model.NewElement("contour");
-					std::ostringstream cntrNo,sqNo,cId,planeId,lcsId,NoDp,cntrType;
+					ostringstream cntrNo, sqNo, cId, planeId, lcsId, NoDp, cntrType;
 					cntrNo << contour_no;
 					contourR->SetAttribute("no", cntrNo.str().c_str());
 					sqNo << bodyRegion.at(contour_no)->get_sequence_no();
@@ -4093,10 +3933,10 @@ void ModelDisplayGLWidget::writeXML(){
 						if (bodyRegion.at(contour_no)->centre->getId() != NULL){
 							nodeId = bodyRegion.at(contour_no)->centre->getId();
 							tinyxml2::XMLElement* centre = model.NewElement("centre");
-							std::ostringstream node_id;
+							ostringstream node_id;
 							node_id << nodeId;
 							centre->SetAttribute("id", node_id.str().c_str());
-							circle->InsertEndChild(centre);							
+							circle->InsertEndChild(centre);
 							serializePoints(centre, bodyRegion.at(contour_no)->centre->getCoordX(), bodyRegion.at(contour_no)->centre->getCoordY(), bodyRegion.at(contour_no)->centre->getCoordZ());
 						}
 					}
@@ -4104,14 +3944,14 @@ void ModelDisplayGLWidget::writeXML(){
 					//contour_points
 					if (bodyRegion.at(contour_no)->contour_points.size()){
 						int j = 0;
-						for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(contour_no)->contour_points.begin(); itt != bodyRegion.at(contour_no)->contour_points.end(); ++itt){
+						for (vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(contour_no)->contour_points.begin(); itt != bodyRegion.at(contour_no)->contour_points.end(); ++itt){
 							nodeId = bodyRegion.at(contour_no)->contour_points.at(j)->getId();
 							x = bodyRegion.at(contour_no)->contour_points.at(j)->getCoordX();
 							y = bodyRegion.at(contour_no)->contour_points.at(j)->getCoordY();
 							z = bodyRegion.at(contour_no)->contour_points.at(j)->getCoordZ();
 
 							tinyxml2::XMLElement* nodeR = model.NewElement("node");
-							std::ostringstream node_id;
+							ostringstream node_id;
 							node_id << nodeId;
 							nodeR->SetAttribute("id", node_id.str().c_str());
 							contourR->InsertEndChild(nodeR);
@@ -4128,10 +3968,10 @@ void ModelDisplayGLWidget::writeXML(){
 					//spline_points
 					if (bodyRegion.at(contour_no)->spline_points.size()){
 						int j = 0;
-						for (std::vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(contour_no)->spline_points.begin(); itt != bodyRegion.at(contour_no)->spline_points.end(); ++itt){
+						for (vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(contour_no)->spline_points.begin(); itt != bodyRegion.at(contour_no)->spline_points.end(); ++itt){
 							nodeId = bodyRegion.at(contour_no)->spline_points.at(j)->getId();
 							tinyxml2::XMLElement* nodeR = model.NewElement("node");
-							std::ostringstream node_id;
+							ostringstream node_id;
 							node_id << nodeId;
 							nodeR->SetAttribute("id", node_id.str().c_str());
 							contourR->InsertEndChild(nodeR);
@@ -4149,23 +3989,23 @@ void ModelDisplayGLWidget::writeXML(){
 					if (bodyRegion.at(contour_no)->spline_u.size()){
 						int j = 0;
 						tinyxml2::XMLElement* ptU = model.NewElement("spline_u");
-						for (std::vector<double>::iterator itt = bodyRegion.at(contour_no)->spline_u.begin(); itt != bodyRegion.at(contour_no)->spline_u.end(); ++itt){
+						for (vector<double>::iterator itt = bodyRegion.at(contour_no)->spline_u.begin(); itt != bodyRegion.at(contour_no)->spline_u.end(); ++itt){
 							double uPt;
 							uPt = bodyRegion.at(contour_no)->spline_u.at(j);
 							const char* uu;
 							switch (j){
-								case 0 :
-									uu = "u1";
-									break;
-								case 1:
-									uu = "u2";
-									break;
-								case 2:
-									uu = "u3";
-									break;
-								case 3:
-									uu = "u4";
-									break;
+							case 0:
+								uu = "u1";
+								break;
+							case 1:
+								uu = "u2";
+								break;
+							case 2:
+								uu = "u3";
+								break;
+							case 3:
+								uu = "u4";
+								break;
 							}
 							tinyxml2::XMLElement* ptU = model.NewElement(uu);
 							ptU->SetText(uPt);
@@ -4187,26 +4027,16 @@ void ModelDisplayGLWidget::writeXML(){
 	}
 }
 
-void ModelDisplayGLWidget::readXML(){
-	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
-	m_meta.readXML("test.xml", &vec_node_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont);
-	if (!Context::instance().model().empty()) {
-		Context::log() << INFO << QStringLiteral("Contour reading complete !") << endl;
-		std::cout << "Contour reading complete !" << "\n";
-	}
-	m_meta.m_hbm_contours.sort_all();
-}
-
 void ModelDisplayGLWidget::singleContourPointDisplay(int body_region, int contourNo, int pointNo){
 	selectedBodyRegionNo = body_region;
 	selectedContourNo = contourNo;
 	selectedContourPtNo = pointNo;
-	std::cout << "in" << "\n";
+	cout << "in" << "\n";
 	if (!Context::instance().model().empty()) {
 		Metadata& m_meta = Context::instance().model().metadata();
 		m_meta.m_hbm_contours.sort_all();
 		double pt[3];
-		std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
+		vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
 		if (bodyRegion.size()){
 			if (contourNo != NULL){
 				if (bodyRegion.at(contourNo)->contour_points.size()){
@@ -4227,7 +4057,7 @@ void ModelDisplayGLWidget::addContourPoint(){
 	if (!Context::instance().model().empty()) {
 		Metadata& m_meta = Context::instance().model().metadata();
 		m_meta.m_hbm_contours.sort_all();
-		std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, selectedBodyRegionNo);
+		vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, selectedBodyRegionNo);
 		if (bodyRegion.size()){
 			if (selectedContourNo != NULL){
 				if (bodyRegion.at(selectedContourNo)->contour_points.size()){
@@ -4254,7 +4084,7 @@ void ModelDisplayGLWidget::removeContourPoint(){
 	if (!Context::instance().model().empty()) {
 		Metadata& m_meta = Context::instance().model().metadata();
 		m_meta.m_hbm_contours.sort_all();
-		std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, selectedBodyRegionNo);
+		vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, selectedBodyRegionNo);
 		if (bodyRegion.size()){
 			if (selectedContourNo != NULL){
 				if (bodyRegion.at(selectedContourNo)->contour_points.size()){
@@ -4278,12 +4108,12 @@ void ModelDisplayGLWidget::removeContourPoint(){
 }
 
 
-std::vector<double> ModelDisplayGLWidget::projection(Vector3d normal, double origin[3], double point[3]){
+vector<double> ModelDisplayGLWidget::projection(Vector3d normal, double origin[3], double point[3]){
 	normal.normalize();
 	Vector3d v((point[0] - origin[0]), (point[1] - origin[1]), (point[2] - origin[2]));
 	double d = (v[0] * normal[0]) + (v[1] * normal[1]) + (v[2] * normal[2]);
 
-	std::vector<double> projt_pt;
+	vector<double> projt_pt;
 
 	projt_pt.push_back(point[0] - (d*normal[0]));
 	projt_pt.push_back(point[1] - (d*normal[1]));
@@ -4403,7 +4233,7 @@ void ModelDisplayGLWidget::renderProjPoints()
 	glPointSize(3.0f);
 	m_program->setAttributeArray(m_posAttr, GL_FLOAT, vproj_pts.data(), 3);
 	m_program->setAttributeArray(m_colAttr, GL_FLOAT, vproj_cpts.data(), 3);
-	std::vector<float>::size_type numLineVertices2 = vproj_pts.size() / 3;
+	vector<float>::size_type numLineVertices2 = vproj_pts.size() / 3;
 	glDrawArrays(GL_POINTS, 0, numLineVertices2);
 
 	m_program->disableAttributeArray(m_posAttr);
@@ -4421,7 +4251,7 @@ void ModelDisplayGLWidget::renderNewContour()
 	glLineWidth(frameLineWidth);
 	m_program->setAttributeArray(m_posAttr, GL_FLOAT, contour_pts.data(), 3);
 	m_program->setAttributeArray(m_colAttr, GL_FLOAT, contour_cpts.data(), 3);
-	std::vector<float>::size_type numLineVertices2 = contour_pts.size() / 3;
+	vector<float>::size_type numLineVertices2 = contour_pts.size() / 3;
 	glDrawArrays(GL_LINE_LOOP, 0, numLineVertices2);
 
 	m_program->disableAttributeArray(m_posAttr);
@@ -4431,13 +4261,13 @@ void ModelDisplayGLWidget::renderNewContour()
 void ModelDisplayGLWidget::renderLine(){
 	m_program->enableAttributeArray(m_posAttr);
 	m_program->enableAttributeArray(m_colAttr);
-	m_program->setUniformValue(m_nocolormixing, 1);
+	m_program->setUniformValue(m_nocolormixing, 0);
 
 	//Change line width
 	glLineWidth(frameLineWidth);
 	m_program->setAttributeArray(m_posAttr, GL_FLOAT, vline.data(), 3);
 	m_program->setAttributeArray(m_colAttr, GL_FLOAT, cline.data(), 3);
-	std::vector<float>::size_type numLineVertices = vline.size() / 3;
+	vector<float>::size_type numLineVertices = vline.size() / 3;
 	glDrawArrays(GL_LINES, 0, numLineVertices);
 	Context::log() << INFO << "Line Size :: " << vline.size() << lendl;
 
@@ -4454,7 +4284,7 @@ void ModelDisplayGLWidget::renderPoint(){
 	glPointSize(10.0f);
 	m_program->setAttributeArray(m_posAttr, GL_FLOAT, vpoint.data(), 3);
 	m_program->setAttributeArray(m_colAttr, GL_FLOAT, cpoint.data(), 3);
-	std::vector<float>::size_type numLineVertices2 = vpoint.size() / 3;
+	vector<float>::size_type numLineVertices2 = vpoint.size() / 3;
 	glDrawArrays(GL_POINTS, 0, numLineVertices2);
 
 	m_program->disableAttributeArray(m_posAttr);
@@ -4479,7 +4309,7 @@ void ModelDisplayGLWidget::plotLine(double o1[3], double o2[3]){
 	}
 
 	if (ACTIVE_TOOL == 2 || ACTIVE_TOOL == 3){
-		std::cout << "Plotting Line \n";
+		cout << "Plotting Line \n";
 
 		vline.push_back(o1[0]);		vline.push_back(o1[1]);		vline.push_back(o1[2]);
 		vline.push_back(o2[0]);		vline.push_back(o2[1]);		vline.push_back(o2[2]);
@@ -4493,7 +4323,7 @@ void ModelDisplayGLWidget::plotLine(double o1[3], double o2[3]){
 
 void ModelDisplayGLWidget::plotPlane(double o1[3], double o1_far[3], double o2[3], double o2_far[3]){
 	if (ACTIVE_TOOL == 3){
-		std::cout << "Plotting Plane \n";
+		cout << "Plotting Plane \n";
 		vline.clear();
 		cline.clear();
 
@@ -4578,19 +4408,19 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 				data[2] * 256 * 256;
 
 			if (pickedID == 0x00ffffff){ // Full white, must be the background !
-				std::cout << "Background" << "\r\n";
+				cout << "Background" << "\r\n";
 			}
 			else{
-				std::map<int, int>::iterator low;
-				std::cout << "mesh " << pickedID << "\r\n";
+				map<int, int>::iterator low;
+				cout << "mesh " << pickedID << "\r\n";
 				low = PickingIDCont.lower_bound(pickedID);
-				std::cout << "Picked ID " << low->first << "||" << "Entity ID: " << low->second << "\r\n";
+				cout << "Picked ID " << low->first << "||" << "Entity ID: " << low->second << "\r\n";
 
 				//Update the display state of entity
-				std::map<int, bool>::iterator it = EntityDisplayState.find(low->second);
+				map<int, bool>::iterator it = EntityDisplayState.find(low->second);
 				if (it != EntityDisplayState.end())
 				{
-					std::cout << "Toggle picked entity " << "\r\n";
+					cout << "Toggle picked entity " << "\r\n";
 					it->second = !it->second;
 				}
 
@@ -4630,14 +4460,14 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 			glm::vec3 near_screen = glm::vec3(winX, winY, 0);
 			//Unproject
 			NearPlaneCoords = glm::unProject(near_screen, modelviewMatrix, projectionMatrix, viewport);
-			std::cout << "NearPlaneCoords x: " << NearPlaneCoords.x << " NearPlaneCoords y: " << NearPlaneCoords.y << " NearPlaneCoords z:" << NearPlaneCoords.z << "\r\n";
+			cout << "NearPlaneCoords x: " << NearPlaneCoords.x << " NearPlaneCoords y: " << NearPlaneCoords.y << " NearPlaneCoords z:" << NearPlaneCoords.z << "\r\n";
 
 
 			//For far plane
 			glm::vec3 far_screen = glm::vec3(winX, winY, 1);
 			//Unproject
 			FarPlaneCoords = glm::unProject(far_screen, modelviewMatrix, projectionMatrix, viewport);
-			std::cout << "FarPlaneCoords x : " << FarPlaneCoords.x << " FarPlaneCoords y : " << FarPlaneCoords.y << " FarPlaneCoords z: " << FarPlaneCoords.z << "\r\n";
+			cout << "FarPlaneCoords x : " << FarPlaneCoords.x << " FarPlaneCoords y : " << FarPlaneCoords.y << " FarPlaneCoords z: " << FarPlaneCoords.z << "\r\n";
 
 			if (draw_plane_pt1[0] == NULL){
 				draw_plane_pt1[0] = NearPlaneCoords.x;			draw_plane_pt1[1] = NearPlaneCoords.y;			draw_plane_pt1[2] = NearPlaneCoords.z;
@@ -4664,7 +4494,7 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 		if (plane_pt1 != NULL && plane_pt2 != NULL && plane_pt3 != NULL && ACTIVE_TOOL == 1){
 			double near_point[3] = { NearPlaneCoords.x, NearPlaneCoords.y, NearPlaneCoords.z };
 			double far_point[3] = { FarPlaneCoords.x, FarPlaneCoords.y, FarPlaneCoords.z };
-			std::vector<double> pt = ray_intersection(near_point, far_point, plane_pt1, plane_pt2, plane_pt3);
+			vector<double> pt = ray_intersection(near_point, far_point, plane_pt1, plane_pt2, plane_pt3);
 
 				double point[3] = { pt.at(0), pt.at(1), pt.at(2) };
 
@@ -4677,7 +4507,7 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 }
 
 //Compute ray intersection here.
-std::vector<double> ModelDisplayGLWidget::ray_intersection(double La[3], double Lb[3], double p1[3], double p2[3], double p3[3])
+vector<double> ModelDisplayGLWidget::ray_intersection(double La[3], double Lb[3], double p1[3], double p2[3], double p3[3])
 {
 	// consider parametric form of general point on line through 2 points La and Lb:		( La + (Lb - La)t )
 	// consider parametric form of general point on plane through 3 points p1, p2, p3:		( p1 + (p2-p1)u + (p3-p1)v )
@@ -4714,20 +4544,20 @@ std::vector<double> ModelDisplayGLWidget::ray_intersection(double La[3], double 
 	double u = dvec3_sol.y;
 	double v = dvec3_sol.z;
 
-	std::vector<double> point_t;
+	vector<double> point_t;
 
 	point_t.push_back(xa + (xb - xa) * t);
 	point_t.push_back(ya + (yb - ya) * t);
 	point_t.push_back(za + (zb - za) * t);
 
-	std::cout << " Point : " << point_t.at(0) << " :: " << point_t.at(1) << " :: " << point_t.at(2) << "\n";
+	cout << " Point : " << point_t.at(0) << " :: " << point_t.at(1) << " :: " << point_t.at(2) << "\n";
 	return point_t;
 }
 
 void ModelDisplayGLWidget::makeFrames(int n){
 	n = n + 1;
-	std::vector<float>* pcoordframebuffer = NULL;
-	std::vector<float>* pcb = NULL;
+	vector<float>* pcoordframebuffer = NULL;
+	vector<float>* pcb = NULL;
 	pcoordframebuffer = &vaxis;
 	pcb = &caxis;
 	double origin[3], point1[3], point2[3], point3[3], frac;

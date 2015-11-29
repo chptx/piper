@@ -42,26 +42,25 @@ ScrollView {
                             text: qsTr("Open")
                             tooltip: qsTr("Open contour file")
                             iconSource: "qrc:///icon/document-open.png"
-                            shortcut: StandardKey.Open
                             onTriggered: openContourDialog.open()
                         }
                         ToolButton { action: openContourAction }
                         FileDialog {
                             id: openContourDialog
                             title: qsTr("Open Contour File...")
-                            nameFilters: ["Contour files (*.txt)"]
+                            nameFilters: ["Contour files (*.txt *.xml)"]
                             onAccepted: {
-                                myIitd.openContour(openContourDialog.fileUrl)
+                                myIitd.openContour(openContourDialog.fileUrl);
+                                contourTools.enabled = true;
                             }
                         }
-						Button {
-                            id: readContours2
-                            text: "Read Contours"
-                            tooltip: "Read Contours"
-                            onClicked: {
-                                myIitd.readContours2()
-                            }
+                        Action {
+                            id: saveConotourAction
+                            text: qsTr("Save as")
+                            iconSource: "qrc:///icon/document-save.png"
+                            onTriggered: saveAsDialog.open()
                         }
+                        ToolButton { action: openContourAction }
                         Button {
                             id: writeContoursXML
                             text: "Write XML"
@@ -70,17 +69,11 @@ ScrollView {
                                 myIitd.writeXML()
                             }
                         }
-						Button {
-                            id: readContoursXML
-                            text: "Read XML"
-                            tooltip: "Read XML"
-                            onClicked: {
-                                myIitd.readXML()
-                            }
-                        }
                     }
                 }
-
+                RowLayout{
+                    id: contourTools
+                    enabled: false;
                 ListModel {
                     id: model1
                     ListElement {
@@ -359,6 +352,7 @@ ScrollView {
                             updateLine()
                         }
                     }
+                }
                 }
                 }
             }

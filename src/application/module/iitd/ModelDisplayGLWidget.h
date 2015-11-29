@@ -34,7 +34,7 @@ public:
 	~ModelDisplayGLWidget();
 	void cleanup();
 
-	bool MODIFIED_STATE = 0;
+	bool MODIFIED_STATE = false;
 
 	std::vector<float> vpoints;
 	std::vector<float> cpoints;
@@ -58,8 +58,11 @@ public:
 	float contourLineWidth = 3.0;
 	std::vector<piper::hbm::Contour*> bodyRegion;
 	std::vector<piper::hbm::Contour*> getBodyRegion(piper::hbm::Metadata& m_meta, int body_region);
+	
+	std::string::size_type FindNth(const std::string& str, char c, unsigned n);
+	std::string FindExtension(const std::string& uri);
+	
 	void readContourFile(std::string const& file);
-	void readContourFile2();
 	void contourDisplay(int body_region, int contour_no = NULL);
 	void renderContours();
 	double contourPoints[9];
@@ -89,6 +92,7 @@ public:
 	std::vector<piper::hbm::Contour*> vec_circle_cont;
 	std::vector<piper::hbm::Contour*> vec_spline_cont;
 	std::vector<piper::hbm::Contour*> vec_poly_cont;
+	std::vector<unsigned int> frames;
 	std::map<piper::hbm::Id, piper::hbm::ModCoord> map_mod_coord;
 
 	std::vector<piper::hbm::Contour*> contour_poly;
@@ -97,6 +101,8 @@ public:
 	int reposFunc = 1, reposType = 0, reposSide = 0;
 	double reposAngle = 30.00;
 	void repositioning();
+	void personalize(std::vector<double> vals);
+	void applyState();
 
 	piper::hbm::action act;
 	piper::hbm::repositioning repo;
@@ -189,7 +195,6 @@ std::vector<double> ModelDisplayGLWidget::ray_intersection(double La[3], double 
 
 void serializePoints(tinyxml2::XMLElement* ele, double x, double y, double z);
 void writeXML();
-void readXML();
 
 void makeFrames(int n = 1);
 void makeFrameContour(int n = 1, int fn=1);

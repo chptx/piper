@@ -45,7 +45,7 @@ namespace piper {
 
 
 
-			void Personalization2(set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, contour_detail cont_detail){
+			void Personalization2(set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, contour_detail cont_detail, std::vector<double> gebod_value){
 
 
 
@@ -54,7 +54,7 @@ namespace piper {
 				const int MAXLEN = 512;
 				char line[MAXLEN];
 				double value;
-				vector<double> body_value, gebod_value, ratios;
+				vector<double> body_value, ratios;
 				int ankle_id = 4;
 				int calf_id = 144;
 
@@ -70,19 +70,6 @@ namespace piper {
 					istringstream iss_line(line);
 					iss_line >> value;
 					body_value.push_back(value);
-				}
-				body_data.close();
-
-
-				body_data.open("GEBOD_Dimensions.txt");
-
-				body_data.getline(line, MAXLEN, '\n');
-				while (!body_data.eof())
-				{
-					body_data.getline(line, MAXLEN, '\n');
-					istringstream iss_line(line);
-					iss_line >> value;
-					gebod_value.push_back(value);
 				}
 				body_data.close();
 

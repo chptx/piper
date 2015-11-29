@@ -113,17 +113,7 @@ void ContourDisplay::ContourDisplayContours(void){
 	body_region = bodyRegion;
 	m_info.clear();
 	m_tablemodel->clear();
-	if (!Context::instance().model().empty()) {		 
-
-        std::vector<Node*> vec_node;
-		std::vector<Node*> vec_node_new;
-		std::vector<Node*> vec_spline_new;
-        std::map<int,Plane*> contour_plane;
-		std::map<int,Plane*> contour_plane_new;
-		std::map<int,piper::hbm::Contour*> contour_map;
-		std::vector<piper::hbm::Contour*> vec_circle_cont;
-		std::vector<piper::hbm::Contour*> vec_spline_cont;
-		std::vector<piper::hbm::Contour*> vec_poly_cont;
+	if (!Context::instance().model().empty()) {
 		
 		Metadata& m_meta = Context::instance().model().metadata();
 		m_meta.m_hbm_contours.sort_all();
@@ -167,9 +157,8 @@ void ContourDisplay::ContourDisplayContours(void){
 			case 33:	bodyRegion = m_meta.m_hbm_contours.Right_Thorax;	break;
 			case 34:	bodyRegion = m_meta.m_hbm_contours.Left_Thorax;	break;
 		}
-		for(std::vector<piper::hbm::Contour*>::iterator it =bodyRegion.begin(); it!=bodyRegion.end();++it){
+		for(std::vector<piper::hbm::Contour*>::iterator it =bodyRegion.begin(); it!=bodyRegion.end();it++){
 			int contouroriginstr = bodyRegion.at(i)->contid;
-			Context::log() << INFO << bodyRegion.at(i)->contour_points.size() << lendl;
 			m_listparamnames.insert(contouroriginstr);
 			i++;
 		}
@@ -177,7 +166,6 @@ void ContourDisplay::ContourDisplayContours(void){
 
 	m_tablemodel->construct( m_listparamnames);
     emit infoChanged();
-	Context::log() << INFO << bodyRegion << lendl;
  }
 
 TableContourDisplayModel* ContourDisplay::getModel()  {

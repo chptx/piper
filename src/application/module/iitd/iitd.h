@@ -49,7 +49,6 @@ public:
 	Q_INVOKABLE void setEntityDisplayActivated(QVariant const & state);
 	Q_INVOKABLE void setFrameActivated(int const & item,QVariant const & state);
 
-	Q_INVOKABLE void readContours2();
 	Q_INVOKABLE void contourDisplay(int body_region);
 	int bodyRegionNumb, prevBodyRegionNumb, contourNumb;
 	Q_INVOKABLE void singleContourDisplay(int contour_no);
@@ -60,7 +59,6 @@ public:
 	Q_INVOKABLE void repositioning();
 
 	Q_INVOKABLE void writeXML();
-	Q_INVOKABLE void readXML();
 
 	Q_INVOKABLE void projectPoints();
 	Q_INVOKABLE void makeContour();
@@ -81,6 +79,14 @@ public:
 	Q_INVOKABLE void setReposType(int n);
 	Q_INVOKABLE void setReposSide(int n);
 	Q_INVOKABLE void setReposAngle(double n);
+
+	Q_INVOKABLE void personalize(double a1,  double a2,  double a3,  double a4,  double a5,  double a6,  double
+		a7,  double a8,  double a9,  double a10,  double a11,  double a12,  double
+		a13,  double a14,  double a15,  double a16,  double a17,  double a18,  double
+
+		b1,  double b2,  double b3,  double b4,  double b5,  double b6,  double
+		b7,  double b8,  double b9,  double b10,  double b11,  double b12,  double
+		b13,  double b14,  double b15,  double b16,  double b17);
 
 	void openContour(std::string const& modelFile);
 

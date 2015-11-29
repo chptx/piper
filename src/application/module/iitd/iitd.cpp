@@ -112,20 +112,18 @@ namespace iit {
 
 	void iitd::openContour(std::string const& contourFile){
 		m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
-
 		Context::log() << START << "Open contour: " << m_contourFile.path() << lendl;
-
 		modelDisplayGLWidget->readContourFile(contourFile);
 		modelDisplayGLWidget->update();
 	}
 
-	void iitd::readContours2(){
-		modelDisplayGLWidget->readContourFile2();
-		modelDisplayGLWidget->update();
-	}
-
 	void iitd::setModifiedState(int n){
-		modelDisplayGLWidget->MODIFIED_STATE = n;
+		if (n == 1){
+			modelDisplayGLWidget->MODIFIED_STATE = true;
+		}
+		else{
+			modelDisplayGLWidget->MODIFIED_STATE = false;
+		}
 		modelDisplayGLWidget->update();
 	}
 
@@ -263,9 +261,6 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 	void iitd::writeXML(){
 		modelDisplayGLWidget->writeXML();
 	}
-	void iitd::readXML(){
-		modelDisplayGLWidget->readXML();
-	}
 	//NEW CONTOUR ================================================================================================
 	void iitd::projectPoints(){
 		modelDisplayGLWidget->vproj_pts.clear();
@@ -334,6 +329,28 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 	}
 	void iitd::setReposAngle(double n){
 		modelDisplayGLWidget->reposAngle = n;
+	}
+	void iitd::personalize(double a1, double a2, double a3, double a4, double a5, double a6, 
+		double a7, double a8, double a9, double a10, double a11, double a12, 
+		double a13, double a14, double a15, double a16, double a17, double a18,
+
+		double b1, double b2, double b3, double b4, double b5, double b6,
+		double b7, double b8, double b9, double b10, double b11, double b12,
+		double b13, double b14, double b15, double b16, double b17)
+	{
+
+		std::vector<double> vals;
+
+		vals.push_back(a1); vals.push_back(a2); vals.push_back(a3); vals.push_back(a4); vals.push_back(a5); vals.push_back(a6);
+		vals.push_back(a7); vals.push_back(a8); vals.push_back(a9); vals.push_back(a10); vals.push_back(a11); vals.push_back(a12);
+		vals.push_back(a13); vals.push_back(a14); vals.push_back(a15); vals.push_back(a16); vals.push_back(a17); vals.push_back(a18);
+
+		vals.push_back(b1); vals.push_back(b2); vals.push_back(b3); vals.push_back(b4); vals.push_back(b5); vals.push_back(b6);
+		vals.push_back(b7); vals.push_back(b8); vals.push_back(b9); vals.push_back(b10); vals.push_back(b11); vals.push_back(b12);
+		vals.push_back(b13); vals.push_back(b14); vals.push_back(b15); vals.push_back(b16); vals.push_back(b17);
+
+		modelDisplayGLWidget->personalize(vals);
+
 	}
 
 }
