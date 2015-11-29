@@ -51,7 +51,7 @@ ScrollView {
                             title: qsTr("Open Contour File...")
                             nameFilters: ["Contour files (*.txt)"]
                             onAccepted: {
-                                myIitd.readContours(openContourDialog.fileUrl)
+                                myIitd.openContour(openContourDialog.fileUrl)
                             }
                         }
 						Button {
