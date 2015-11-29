@@ -55,12 +55,13 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ELEMENT nodeId (#PCDATA)> <!-- list of nodeId, separated by space -->
 <!ELEMENT point3d (#PCDATA)>
  
-<!ELEMENT GroupNode (name,Id,Content+)>
+<!ELEMENT GroupNode (name,Id,PartFlag,Content+)>
 <!ELEMENT Id (#PCDATA)>
 <!ELEMENT Content (#PCDATA)>
-<!ELEMENT GroupElements3D (name,Id,Content+)>
-<!ELEMENT GroupElements2D (name,Id,Content+)>
-<!ELEMENT GroupElements1D (name,Id,Content+)>
+<!ELEMENT PartFlag (#PCDATA)>
+<!ELEMENT GroupElements3D (name,Id,PartFlag,Content+)>
+<!ELEMENT GroupElements2D (name,Id,PartFlag,Content+)>
+<!ELEMENT GroupElements1D (name,Id,PartFlag,Content+)>
 <!ELEMENT GroupGroups (name,Id,Content+)>
 
 <!ELEMENT Frames (Id,OriginId?,(FirstDirectionId,FirstDirectionNorm,FirstDirectionAxis)?,(PlaneId,SecondDirectionNorm,PlaneAxis)?)>

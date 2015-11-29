@@ -177,6 +177,9 @@ TEST(HumanBodyModel_test, new_write_read)
 	EXPECT_EQ(nbGroupGroup, hbm2.fem().getNbGroupGroups());
 	EXPECT_EQ(SizecontentGroupG, hbm2.fem().get<GroupGroups>( "*SET_PART_LIST_TITLE",1)->size());
 	EXPECT_EQ(SizeFrame, hbm2.fem().getNbFrames());
+
+    EXPECT_TRUE(hbm2.fem().get<GroupElements3D>("*ELEMENT_SOLID", 7000005)->isPart());
+
 }
 
 TEST(getEntityEnvelop, HumanBodyModel_test) {
