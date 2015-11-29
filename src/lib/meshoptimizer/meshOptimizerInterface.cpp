@@ -85,9 +85,9 @@ namespace piper {
                 //identify element with poor quality
                 hbm::VId vididentified;
                 if (it->first == QualityMetrics::MESQUITE_Inverted)
-                    vididentified = m_quality->findmetricsequal_3D(it->first, it->second);
+                    m_quality->findmetricsequal_3D(it->first, it->second, vididentified);
                 else
-                    vididentified = m_quality->findmetricsbelow_3D(it->first, it->second);
+                    m_quality->findmetricsbelow_3D(it->first, it->second, vididentified);
 
                 std::sort(vididentified.begin(), vididentified.end());
                 //get group
@@ -218,6 +218,9 @@ namespace piper {
             return m_quality->getMinValueMetric3D(metric);
         }
 
+        void meshOptimizerInterface::exportQuality(std::string const& filename) const {
+            m_quality->writeQualityResults(filename);
+        }
 
     }//meshoptimizer
 }//piper

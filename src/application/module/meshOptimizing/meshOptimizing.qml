@@ -178,10 +178,14 @@ Item {
                         //console.info("active vtk " + currentText)
                         myMeshoptimizing.setMetric( model[currentIndex])
                         tablevtk.model=myMeshoptimizing.getModel()
-                        if (myMeshoptimizing.isQualityComputed())
+                        if (myMeshoptimizing.isQualityComputed()) {
                             rectVTK.visible=true
-                        else
+                           applySaveQuality.visible=true
+                        }
+                        else {
                             rectVTK.visible=false
+                            applySaveQuality.visible=false
+                        }
                         rectMES.visible=false
                         tablemesquite.visible=false
                         tablevtk.visible=true
@@ -196,10 +200,12 @@ Item {
                         if (myMeshoptimizing.isQualityComputed()) {
                             rectMES.visible=true
                             applyMeshOptim.visible=true
+                            applySaveQuality.visible=true
                         }
                         else {
-                            retMES.visible=false
+                            rectMES.visible=false
                             applyMeshOptim.visible=false
+                            applySaveQuality.visible=false
                         }
                         tablemesquite.visible=true
                         tablevtk.visible=false
@@ -423,6 +429,18 @@ Item {
         id: applySaveQualityAction
         text: qsTr("Save Quality")
         shortcut: StandardKey.Refresh
-        //onTriggered: {          }
+        onTriggered: {
+            saveQualityDialog.open()
+        }
+    }
+
+    FileDialog {
+        id: saveQualityDialog
+        title: qsTr("Save quality as...")
+        selectExisting: false
+        nameFilters: ["Quality files (*.csv)"]
+        onAccepted: {
+            myMeshoptimizing.exportQuality(saveQualityDialog.fileUrl)
+        }
     }
 }

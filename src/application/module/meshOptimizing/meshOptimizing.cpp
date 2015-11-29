@@ -226,7 +226,7 @@ namespace piper {
             //    SLOT(onOptimStarted()));
             //connect(&m_optimWatcher, SIGNAL(finished()),
             //    SLOT(onOptimFinished()));
-            Context::log() << START << "Initialize Mesh Optimizer module (" << lendl;
+            Context::log() << START << "Initialize Mesh Optimizer module " << lendl;
             m_tablemanager.set(m_metric, m_tablemodel);
             Context::log() << DONE << lendl;
             //setOptimizer();
@@ -293,24 +293,23 @@ namespace piper {
             Context::log() << START << QStringLiteral("Apply mesh optimization...") << lendl;
             doOptimMesh(&Context::instance().model());
             //m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doMeshOptim, &Context::instance().model()));
-
+            Context::log() << DONE << lendl;
         }
 
         void MeshOptimizing::doOptimMesh(hbm::HumanBodyModel* hbm){
             // determine node id of the skin
             hbm::VId vidSkin = hbm->metadata().entity("Skin").getEntityNodesIds(hbm->fem());
 
-            //hbm::Id curid;
-            //std::string curname;
-            //std::string curkeyword;
+            hbm::Id curid;
+            std::string curname;
+            std::string curkeyword;
             if (!myoptimizer.isOptimized()) {
                 VId vid;
                 for (QList<TableQualityItem*>::iterator it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
                     vid.push_back((*it)->m_id);
-                    //hbm->fem().getInfoId<hbm::GroupElements3D>((*it)->m_id, curkeyword, curid, curname);
-                    //std::cout << " Apply mesh optimization to " << hbm->fem().get<hbm::GroupElements3D>((*it)->m_id)->getName() << " - " <<
-                    //    " -" << (*it)->m_id << " - " << ElementInverted << " - " << ElementMeaRation << 
-                    //    (*it)->m_critbefore[1] << " - " << (*it)->m_critbefore[0] << std::endl;
+                    hbm->fem().getInfoId<hbm::GroupElements3D>((*it)->m_id, curkeyword, curid, curname);
+                    Context::log() << INFO << " Apply mesh optimization to " << QString::fromStdString(hbm->fem().get<hbm::GroupElements3D>((*it)->m_id)->getName()) << " - " <<
+                        " -" << (*it)->m_id << lendl;
                     // check option
                     std::vector<meshoptimizer::QualityMetrics> vmetric;
                     bool spy=false;
@@ -468,6 +467,18 @@ namespace piper {
             setOptimizer();
             modelChanged();
         }
+
+        void MeshOptimizing::exportQuality(std::string const& file) const {
+            myoptimizer.exportQuality(file);
+        }
+
+
+        void MeshOptimizing::exportQuality(const QUrl& file) const {
+            Context::log() << START << "Save Quality in file: " << file.path() << lendl;
+            exportQuality(file.toLocalFile().toStdString());
+            Context::log() << DONE << lendl;
+        }
+
 
         tableQualityManager::tableQualityManager() : m_mes(nullptr), m_vtk(nullptr) {};
 

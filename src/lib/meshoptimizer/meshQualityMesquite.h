@@ -33,21 +33,21 @@ namespace piper {
             void setMesh(hbm::FEModel& fem);
             void computeQuality();
             void writeQualityResults(std::string const& filename);
-            bool getQualityMetrics_2D(QualityMetrics const metric, hbm::Id& id, double& metricvalue) const { return false; };
-            bool getQualityMetrics_3D(QualityMetrics const metric, hbm::Id& id, double& metricvalue) const;
-            bool getQualityMetrics_2D(QualityMetrics const metric, hbm::VId& id, std::vector<double>& metricvalue) const { return false; };
-            bool getQualityMetrics_3D(QualityMetrics const metric, hbm::VId& id, std::vector<double>& metricvalue) const;
-            hbm::VId findmetricsbelow_3D(QualityMetrics metric, double const& threshold) const;
-            bool getQualityMetrics_2D(QualityMetrics const metric, std::vector<double>& metricvalue) const { return false; };
-            bool getQualityMetrics_3D(QualityMetrics const metric, std::vector<double>& metricvalue) const;
+            bool getQualityMetrics_2D(QualityMetrics const& metric, hbm::Id& id, double& metricvalue) const { return false; };
+            bool getQualityMetrics_3D(QualityMetrics const& metric, hbm::Id& id, double& metricvalue) const;
+            bool getQualityMetrics_2D(QualityMetrics const& metric, hbm::VId& id, std::vector<double>& metricvalue) const { return false; };
+            bool getQualityMetrics_3D(QualityMetrics const& metric, hbm::VId& id, std::vector<double>& metricvalue) const;
+            bool findmetricsbelow_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) const;
+            bool getQualityMetrics_2D(QualityMetrics const& metric, std::vector<double>& metricvalue) const { return false; };
+            bool getQualityMetrics_3D(QualityMetrics const& metric, std::vector<double>& metricvalue) const;
 
-            hbm::VId findmetricsequal_3D(QualityMetrics metric, double const& threshold) const;
-            hbm::VId findmetricsabove_3D(QualityMetrics metric, double const& threshold) const;
-            double getMaxValueMetric3D(meshoptimizer::QualityMetrics const& metric) const;
-            double getMinValueMetric3D(meshoptimizer::QualityMetrics const& metric) const;
+            bool findmetricsequal_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) const;
+            bool findmetricsabove_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) const;
+            double getMaxValueMetric3D(QualityMetrics const& metric) const;
+            double getMinValueMetric3D(QualityMetrics const& metric) const;
 
         private:
-            std::map<QualityMetrics, std::string> m_metrics;
+            //std::map<QualityMetrics, std::string> m_metrics;
             meshOptimizer* m_mesh;
         };
 

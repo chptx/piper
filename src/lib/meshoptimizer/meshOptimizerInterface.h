@@ -45,6 +45,8 @@ namespace piper {
             bool isOptimized() const {return m_isOptimized; };
             bool isQualityComputed() const { return m_isQualityComputed; };
 
+            void exportQuality(std::string const& filename) const;
+
         private:
             piper::hbm::FEModel* m_fem;
             meshQualityAbstract* m_quality;

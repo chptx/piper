@@ -182,6 +182,7 @@ public:
 
     void doOptimMesh(hbm::HumanBodyModel* fem);
     bool doComputeQuality(hbm::HumanBodyModel* fem);
+    void exportQuality(std::string const& file) const;
 
 public slots:
     void reset();
@@ -192,6 +193,7 @@ public slots:
     void setoptionInverted(const QVariant &value);
     void setoptionMeanRatio(const QVariant &value);
     void setoptioncomputeBoneQuality(const QVariant &value);
+    void exportQuality(const QUrl& file) const;
 
 signals:
     void optimMessageChanged();

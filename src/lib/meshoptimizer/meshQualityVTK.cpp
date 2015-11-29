@@ -25,6 +25,8 @@ namespace piper {
         meshQualityVTK::meshQualityVTK() : meshQualityAbstract(),  m_mesh(new vtkUnstructuredGridPIPER()) {
             m_metrics.insert(std::pair<QualityMetrics, int>(QualityMetrics::VTK_SCALED_JACOBIAN, 2));
             m_metrics.insert(std::pair<QualityMetrics, int>(QualityMetrics::VTK_SIZE_SHAPE, 3));
+            m_validmetrics.insert(QualityMetrics::VTK_SCALED_JACOBIAN);
+            m_validmetrics.insert(QualityMetrics::VTK_SIZE_SHAPE);
         }
 
         meshQualityVTK::~meshQualityVTK() {
@@ -122,25 +124,65 @@ namespace piper {
         }
 
         void meshQualityVTK::writeQualityResults(std::string const& filename) {
+
+            //
+            std::vector<std::string> title;
+            title.push_back("\"dim\"");
+            title.push_back("\"Elements PIPER Id\"");
+            if (m_fem->isFEmodel()) {
+                title.push_back("\"FE Keywords\"");
+                title.push_back("\"FE Id\"");
+            }
+            for (std::set<QualityMetrics>::const_iterator it = m_validmetrics.begin(); it != m_validmetrics.end(); ++it) {
+                title.push_back(std::string("\"" + QualityMetrics_str[(unsigned int)*it] + "\""));
+            }
+            //
             boost::filesystem::path filePath(filename);
             ofstream file(filePath.string(), ios::out | ios::trunc);
             if (file.is_open()) {
-                file << "dim ; eid ; scaledJacobian ; Shape&Size " << std::endl;
-                for (int i = 0; i < m_meshquality2D.rows(); ++i)
-                    file << "2D ; " << m_meshquality2D(i, 1) << "; " << m_meshquality2D(i, m_metrics[QualityMetrics::VTK_SCALED_JACOBIAN]) << "; " <<
+                for (int i = 0; i < title.size(); ++i) {
+                    if (i == title.size() - 1)
+                        file << title[i] << std::endl;
+                    else
+                        file << title[i] << ",";
+                }
+                for (int i = 0; i < m_meshquality2D.rows(); ++i) {
+                    if (m_fem->isFEmodel()) {
+                        std::string key, idstr;
+                        hbm::Id idfe;
+                        m_fem->getInfoId<hbm::Element2D>(m_meshquality2D(i, 1), key, idfe, idstr);
+                        file << "\"2D\" , " << m_meshquality2D(i, 1) << "," << key << ",";
+                        if (idstr == "none")
+                            file << idfe << ",";
+                        else
+                            file << idstr << ",";
+                    }
+                    file << m_meshquality2D(i, m_metrics[QualityMetrics::VTK_SCALED_JACOBIAN]) << ", " <<
                     m_meshquality2D(i, m_metrics[QualityMetrics::VTK_SIZE_SHAPE]) << std::endl;
-                for (int i = 0; i < m_meshquality3D.rows(); ++i)
-                    file << "3D ; " << m_meshquality3D(i, 1) << ";" << m_meshquality3D(i, m_metrics[QualityMetrics::VTK_SCALED_JACOBIAN]) << ";" <<
-                    m_meshquality3D(i, m_metrics[QualityMetrics::VTK_SIZE_SHAPE]) << std::endl;
+                }
+                for (int i = 0; i < m_meshquality3D.rows(); ++i) {
+                    if (m_fem->isFEmodel()) {
+                        std::string key, idstr;
+                        hbm::Id idfe;
+                        m_fem->getInfoId<hbm::Element3D>(m_meshquality3D(i, 1), key, idfe, idstr);
+                        file << "\"3D\" , " << m_meshquality3D(i, 1) << "," << key << ",";
+                        if (idstr == "none")
+                            file << idfe << ",";
+                        else
+                            file << idstr << ",";
+                    }
+                    file << m_meshquality3D(i, m_metrics[QualityMetrics::VTK_SCALED_JACOBIAN]) << "," <<
+                        m_meshquality3D(i, m_metrics[QualityMetrics::VTK_SIZE_SHAPE]) << std::endl;
+                }
                 file.close();
             }
         }
 
 
-        bool meshQualityVTK::getQualityMetrics_2D(QualityMetrics const metric, Id& id, double& metricvalue) const {
-            if ((metric != QualityMetrics::VTK_SCALED_JACOBIAN) &&
-                (metric != QualityMetrics::VTK_SIZE_SHAPE))
-                return false; 
+        bool meshQualityVTK::getQualityMetrics_2D(QualityMetrics const& metric, Id& id, double& metricvalue) const {
+            // 
+            if (!isValidMetrics(metric))
+                return false;
             for (int i = 0; i < m_meshquality2D.rows(); ++i) {
                 if (m_meshquality2D(i, 1) == id) {
                     metricvalue = m_meshquality2D(i, m_metrics.at(metric));
@@ -150,10 +192,9 @@ namespace piper {
             return false;
         }
 
-        bool meshQualityVTK::getQualityMetrics_3D(QualityMetrics const metric, Id& id, double& metricvalue) const {
-            if ((metric != QualityMetrics::VTK_SCALED_JACOBIAN) &&
-                (metric != QualityMetrics::VTK_SIZE_SHAPE))
-                return false; 
+        bool meshQualityVTK::getQualityMetrics_3D(QualityMetrics const& metric, Id& id, double& metricvalue) const {
+            if (!isValidMetrics(metric))
+                return false;
             for (int i = 0; i < m_meshquality3D.rows(); ++i) {
                 if (m_meshquality3D(i, 1) == id) {
                     metricvalue = m_meshquality3D(i, m_metrics.at(metric));
@@ -163,9 +204,8 @@ namespace piper {
             return false;
         }
 
-        bool meshQualityVTK::getQualityMetrics_2D(QualityMetrics const metric, hbm::VId& id, std::vector<double>& metricvalue) const {
-            if ((metric != QualityMetrics::VTK_SCALED_JACOBIAN) &&
-                (metric != QualityMetrics::VTK_SIZE_SHAPE))
+        bool meshQualityVTK::getQualityMetrics_2D(QualityMetrics const& metric, hbm::VId& id, std::vector<double>& metricvalue) const {
+            if (!isValidMetrics(metric))
                 return false;
             for (size_t n = 0; n < id.size(); n++) {
                 Eigen::VectorXd vv = (m_meshquality2D.col(1).array() - id[n]).matrix().cwiseAbs();
@@ -180,9 +220,8 @@ namespace piper {
             return true;
         }
 
-        bool meshQualityVTK::getQualityMetrics_3D(QualityMetrics const metric, hbm::VId& id, std::vector<double>& metricvalue) const {
-            if ((metric != QualityMetrics::VTK_SCALED_JACOBIAN) &&
-                (metric != QualityMetrics::VTK_SIZE_SHAPE))
+        bool meshQualityVTK::getQualityMetrics_3D(QualityMetrics const& metric, hbm::VId& id, std::vector<double>& metricvalue) const {
+            if (!isValidMetrics(metric))
                 return false;
 
             for (size_t n = 0; n < id.size(); n++) {
@@ -198,9 +237,8 @@ namespace piper {
             return true;
         }
         
-        bool meshQualityVTK::getQualityMetrics_2D(QualityMetrics const metric, std::vector<double>& metricvalue) const {
-            if ((metric != QualityMetrics::VTK_SCALED_JACOBIAN) &&
-                (metric != QualityMetrics::VTK_SIZE_SHAPE))
+        bool meshQualityVTK::getQualityMetrics_2D(QualityMetrics const& metric, std::vector<double>& metricvalue) const {
+            if (!isValidMetrics(metric))
                 return false;
             metricvalue.clear();
             metricvalue.resize(m_meshquality2D.rows());
@@ -211,9 +249,8 @@ namespace piper {
             return true;
         }
 
-        bool meshQualityVTK::getQualityMetrics_3D(QualityMetrics const metric, std::vector<double>& metricvalue) const {
-            if ((metric != QualityMetrics::VTK_SCALED_JACOBIAN) &&
-                (metric != QualityMetrics::VTK_SIZE_SHAPE))
+        bool meshQualityVTK::getQualityMetrics_3D(QualityMetrics const& metric, std::vector<double>& metricvalue) const {
+            if (!isValidMetrics(metric))
                 return false;
             metricvalue.clear();
             metricvalue.resize(m_meshquality3D.rows());
@@ -224,42 +261,45 @@ namespace piper {
             return true;
         }
         
-        hbm::VId meshQualityVTK::findmetricsbelow_3D(QualityMetrics metric, double const& threshold) const {
-            hbm::VId vid;
+        bool meshQualityVTK::findmetricsbelow_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) const {
+            if (!isValidMetrics(metric))
+                return false;
             for (int i = 0; i < m_meshquality3D.rows(); ++i) {
                 if (m_meshquality3D(i, m_metrics.at(metric)) <= threshold) {
                     vid.push_back(m_meshquality3D(i, 1));
                 }
             }
-            return vid;
+            return true;
         }
 
-        hbm::VId meshQualityVTK::findmetricsabove_3D(QualityMetrics metric, double const& threshold) const {
-            hbm::VId vid;
+        bool meshQualityVTK::findmetricsabove_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) const {
+            if (!isValidMetrics(metric))
+                return false;
             for (int i = 0; i < m_meshquality3D.rows(); ++i) {
                 if (m_meshquality3D(i, m_metrics.at(metric)) >= threshold) {
                     vid.push_back(m_meshquality3D(i, 1));
                 }
             }
-            return vid;
+            return true;
         }
 
-        hbm::VId meshQualityVTK::findmetricsequal_3D(QualityMetrics metric, double const& threshold) const {
-            hbm::VId vid;
+        bool meshQualityVTK::findmetricsequal_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) const {
+            if (!isValidMetrics(metric))
+                return false;
             for (int i = 0; i < m_meshquality3D.rows(); ++i) {
                 if (m_meshquality3D(i, m_metrics.at(metric)) == threshold) {
                     vid.push_back(m_meshquality3D(i, 1));
                 }
             }
-            return vid;
+            return true;
         }
 
-        double meshQualityVTK::getMaxValueMetric3D(meshoptimizer::QualityMetrics const& metric) const {
+        double meshQualityVTK::getMaxValueMetric3D(QualityMetrics const& metric) const {
             return m_meshquality3D.col(m_metrics.at(metric)).maxCoeff();
         }
 
-        double meshQualityVTK::getMinValueMetric3D(meshoptimizer::QualityMetrics const& metric) const {
-            return m_meshquality3D.col(m_metrics.at(metric)).minCoeff();
+        double meshQualityVTK::getMinValueMetric3D(QualityMetrics const& metric) const {
+           return m_meshquality3D.col(m_metrics.at(metric)).minCoeff();
         }
     }//meshoptimizer
 }//piper

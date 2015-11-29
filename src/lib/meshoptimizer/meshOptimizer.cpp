@@ -712,7 +712,7 @@ namespace piper {
                 if (*it)
                     count1++;
             }
-            std::cout << "nb fixed nodes : " << count1 << std::endl;
+            //std::cout << "nb fixed nodes : " << count1 << std::endl;
 
             // get vexterx handle for node skin id
             int count = 0;
@@ -754,7 +754,7 @@ namespace piper {
                 //    }
                 //}
             }
-            std::cout << "nb release nodes : " << count << std::endl;
+            //std::cout << "nb release nodes : " << count << std::endl;
 
         }
 
