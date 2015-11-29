@@ -1535,194 +1535,352 @@ void Metadata::read_contour(std::string filename, std::vector<Node*>* noddie, st
 
 }
 
-void Metadata::update_contours(std::map<int, Contour*>* contour_map, HBM_contours* m_hbm_cont){
+void Metadata::readXML(std::string filename, std::vector<Node*>* noddie, std::map<int, Contour*>* contour_map, HBM_contours* m_hbm_cont, std::vector<Contour*>* vec_circle_cont)
+{
+		std::cout << "Start\n";
 
-	HBM_contours m_hbm_contours;
+		std::map<int, piper::hbm::Node*> hash_point;
+		std::map<int, piper::hbm::Contour*> poly_cont;
+		std::vector<piper::hbm::Node*> node_vec;
+		std::vector<Contour*> circle_contour;
 
-	int region = 0;
-	m_hbm_contours.clear();
+		const std::string &file = filename;
+		tinyxml2::XMLDocument model;
+		model.LoadFile(file.c_str());
 
-	typedef std::map<int, Contour*>::iterator it_type;
-	for (it_type iterator = contour_map->begin(); iterator != contour_map->end(); iterator++)
-	{
-		region = iterator->second->get_body_region();
-		switch (region)
-		{
-		case 1:
-		{
-			m_hbm_contours.Right_Foot.push_back(iterator->second);
-			break;
-		}
-		case 2:
-		{
-			m_hbm_contours.Left_Foot.push_back(iterator->second);
-			break;
-		}
-		case 3:
-		{
-			m_hbm_contours.Right_Ankle_to_Calf.push_back(iterator->second);
-			break;
-		}
-		case 4:
-		{
-			m_hbm_contours.Left_Ankle_to_Calf.push_back(iterator->second);
-			break;
-		}
-		case 5:
-		{
-			m_hbm_contours.Right_Knee_lower.push_back(iterator->second);
-			break;
-		}
-		case 6:
-		{
-			m_hbm_contours.Left_Knee_lower.push_back(iterator->second);
-			break;
-		}
-		case 7:
-		{
-			m_hbm_contours.Right_Knee_upper.push_back(iterator->second);
-			break;
-		}
-		case 8:
-		{
-			m_hbm_contours.Left_Knee_upper.push_back(iterator->second);
-			break;
-		}
-		case 9:
-		{
-			m_hbm_contours.Right_Thigh.push_back(iterator->second);
-			break;
-		}
-		case 10:
-		{
-			m_hbm_contours.Left_Thigh.push_back(iterator->second);
-			break;
-		}
-		case 11:
-		{
-			m_hbm_contours.Hip.push_back(iterator->second);
-			break;
-		}
-		case 12:
-		{
-			m_hbm_contours.Abdomen.push_back(iterator->second);
-			break;
-		}
-		case 13:
-		{
-			m_hbm_contours.Thorax.push_back(iterator->second);
-			break;
-		}
-		case 14:
-		{
-			m_hbm_contours.Neck.push_back(iterator->second);
-			break;
-		}
-		case 15:
-		{
-			m_hbm_contours.Head.push_back(iterator->second);
-			break;
-		}
-		case 16:
-		{
-			m_hbm_contours.Right_Palm.push_back(iterator->second);
-			break;
-		}
-		case 17:
-		{
-			m_hbm_contours.Left_Palm.push_back(iterator->second);
-			break;
-		}
-		case 18:
-		{
-			m_hbm_contours.Right_Forearm.push_back(iterator->second);
-			break;
-		}
-		case 19:
-		{
-			m_hbm_contours.Left_Forearm.push_back(iterator->second);
-			break;
-		}
-		case 20:
-		{
-			m_hbm_contours.Right_Elbow_lower.push_back(iterator->second);
-			break;
-		}
-		case 21:
-		{
-			m_hbm_contours.Left_Elbow_lower.push_back(iterator->second);
-			break;
-		}
-		case 22:
-		{
-			m_hbm_contours.Right_Elbow_upper.push_back(iterator->second);
-			break;
-		}
-		case 23:
-		{
-			m_hbm_contours.Left_Elbow_upper.push_back(iterator->second);
-			break;
-		}
-		case 24:
-		{
-			m_hbm_contours.Right_Biceps.push_back(iterator->second);
-			break;
-		}
-		case 25:
-		{
-			m_hbm_contours.Left_Biceps.push_back(iterator->second);
-			break;
-		}
-		case 26:
-		{
-			m_hbm_contours.Right_biceps_to_shoulder.push_back(iterator->second);
-			break;
-		}
-		case 27:
-		{
-			m_hbm_contours.Left_biceps_to_shoulder.push_back(iterator->second);
-			break;
-		}
-		case 28:
-		{
-			m_hbm_contours.Hip_right.push_back(iterator->second);
-			break;
-		}
-		case 29:
-		{
-			m_hbm_contours.Hip_left.push_back(iterator->second);
-			break;
-		}
-		case 30:
-		{
-			m_hbm_contours.Keypoints.push_back(iterator->second);
-			break;
-		}
-		case 31:
-		{
-			m_hbm_contours.Right_Abdomen.push_back(iterator->second);
-			break;
-		}
-		case 32:
-		{
-			m_hbm_contours.Left_Abdomen.push_back(iterator->second);
-			break;
-		}
-		case 33:
-		{
-			m_hbm_contours.Right_Thorax.push_back(iterator->second);
-			break;
-		}
-		case 34:
-		{
-			m_hbm_contours.Left_Thorax.push_back(iterator->second);
-			break;
+		if (model.Error()) {
+			std::stringstream str;
+			str << "[FAILED] Load model file: " << file << std::endl;
+			if (model.ErrorName())	    str << model.ErrorName() << std::endl;
+			if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
+			if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+			throw std::runtime_error(str.str().c_str());
 		}
 
-		}
-	}
+		tinyxml2::XMLElement* element;
+		std::string::size_type sz;
+		// Body Region
+		tinyxml2::XMLElement* bodyRegion = model.FirstChildElement("bodyRegion");
+		while (bodyRegion != nullptr) {
+			int body_region = std::stoi(bodyRegion->Attribute("name"), &sz);
+			// Contour
+			tinyxml2::XMLElement* contour = bodyRegion->FirstChildElement("contour");
+			while (contour != nullptr) {
 
-	*m_hbm_cont = m_hbm_contours;
+				std::vector<piper::hbm::Node*> p_vec;
+
+				bool polycheck = 0;
+				int no = std::stoi(contour->Attribute("no"), &sz);
+				int seq_no = std::stoi(contour->Attribute("seq_no"), &sz);
+				int id = std::stoi(contour->Attribute("id"), &sz);
+				int planeid = std::stoi(contour->Attribute("planeid"), &sz);
+				int lcsid = std::stoi(contour->Attribute("lcsid"), &sz);
+				int no_of_desired_points = std::stoi(contour->Attribute("no_of_desired_points"), &sz);
+				int contour_type = std::stoi(contour->Attribute("contour_type"), &sz);
+
+				// Circle
+				tinyxml2::XMLElement* circle = contour->FirstChildElement("circle");
+				while (circle != nullptr) {
+					double radius1 = std::stod(circle->FirstChildElement("radius1")->GetText(), &sz);
+					double radius2 = std::stod(circle->FirstChildElement("radius2")->GetText(), &sz);
+
+					unsigned int centre_id = std::stoi(contour->Attribute("id"), &sz);
+					std::string centre = circle->FirstChildElement("centre")->GetText();
+					std::vector<std::string> centre_coords;
+					boost::split(centre_coords, centre, boost::is_any_of(" "));
+					double centre_coordis[3];
+					std::istringstream(centre_coords[0]) >> centre_coordis[0];
+					std::istringstream(centre_coords[1]) >> centre_coordis[1];
+					std::istringstream(centre_coords[2]) >> centre_coordis[2];
+
+					piper::hbm::Node* a = hash_point[centre_id];
+					int n = 50;
+					piper::hbm::Contour* circle_cont = new piper::hbm::Contour(id, seq_no, body_region, a, planeid, radius1, radius2, n);
+					poly_cont[id] = circle_cont;
+
+					circle_contour.push_back(circle_cont);
+
+					circle = circle->NextSiblingElement("circle");
+				}
+
+				// Node
+				tinyxml2::XMLElement* node = contour->FirstChildElement("node");
+				while (node != nullptr) {
+					polycheck = 1;
+					unsigned int node_id = std::stol(node->Attribute("id"), &sz);
+
+					std::string node_pt = node->GetText();
+					std::vector<std::string> node_coords;
+					boost::split(node_coords, node_pt, boost::is_any_of(" "));
+					double node_coordis[3];
+					std::istringstream(node_coords[0]) >> node_coordis[0];
+					std::istringstream(node_coords[1]) >> node_coordis[1];
+					std::istringstream(node_coords[2]) >> node_coordis[2];
+
+					Id newid = Node::getIdfromIdFormat(IdFormat("Contour_Nodes", node_id));
+					Node* newnode = new Node(newid, node_coordis[0], node_coordis[1], node_coordis[2]);
+					p_vec.push_back(newnode);
+					node_vec.push_back(newnode);
+					hash_point.insert(std::pair<int, Node*>(node_id, newnode));
+
+
+					node = node->NextSiblingElement("node");
+				}
+				if (polycheck){
+					piper::hbm::Contour* poly_contour = new piper::hbm::Contour(id, seq_no, body_region, planeid, lcsid, &p_vec);
+					poly_cont[id] = poly_contour;
+				}
+
+				contour = contour->NextSiblingElement("contour");
+			}
+
+
+			//FRAME or PLANE
+			tinyxml2::XMLElement* frame = bodyRegion->FirstChildElement("frame");
+			while (frame != nullptr) {
+				Frame* p = new Frame();
+				p->parseXml(frame);
+				m_frames.setEntity(p);
+
+
+				element = element->NextSiblingElement("Frames");
+			}
+
+			bodyRegion = bodyRegion->NextSiblingElement("bodyRegion");
+		}
+
+		*contour_map = poly_cont;
+		*noddie = node_vec;
+
+
+		// ]============================================================================
+
+		int region = 0;
+		m_hbm_contours.clear();
+
+
+		typedef std::map<int, Contour*>::iterator it_type;
+		for (it_type iterator = contour_map->begin(); iterator != contour_map->end(); iterator++)
+		{
+			region = iterator->second->get_body_region();
+			switch (region)
+			{
+			case 1:
+			{
+				m_hbm_contours.Right_Foot.push_back(iterator->second);
+				break;
+			}
+			case 2:
+			{
+				m_hbm_contours.Left_Foot.push_back(iterator->second);
+				break;
+			}
+			case 3:
+			{
+				m_hbm_contours.Right_Ankle_to_Calf.push_back(iterator->second);
+				break;
+			}
+			case 4:
+			{
+				m_hbm_contours.Left_Ankle_to_Calf.push_back(iterator->second);
+				break;
+			}
+			case 5:
+			{
+				m_hbm_contours.Right_Knee_lower.push_back(iterator->second);
+				break;
+			}
+			case 6:
+			{
+				m_hbm_contours.Left_Knee_lower.push_back(iterator->second);
+				break;
+			}
+			case 7:
+			{
+				m_hbm_contours.Right_Knee_upper.push_back(iterator->second);
+				break;
+			}
+			case 8:
+			{
+				m_hbm_contours.Left_Knee_upper.push_back(iterator->second);
+				break;
+			}
+			case 9:
+			{
+				m_hbm_contours.Right_Thigh.push_back(iterator->second);
+				break;
+			}
+			case 10:
+			{
+				m_hbm_contours.Left_Thigh.push_back(iterator->second);
+				break;
+			}
+			case 11:
+			{
+				m_hbm_contours.Hip.push_back(iterator->second);
+				break;
+			}
+			case 12:
+			{
+				m_hbm_contours.Abdomen.push_back(iterator->second);
+				break;
+			}
+			case 13:
+			{
+				m_hbm_contours.Thorax.push_back(iterator->second);
+				break;
+			}
+			case 14:
+			{
+				m_hbm_contours.Neck.push_back(iterator->second);
+				break;
+			}
+			case 15:
+			{
+				m_hbm_contours.Head.push_back(iterator->second);
+				break;
+			}
+			case 16:
+			{
+				m_hbm_contours.Right_Palm.push_back(iterator->second);
+				break;
+			}
+			case 17:
+			{
+				m_hbm_contours.Left_Palm.push_back(iterator->second);
+				break;
+			}
+			case 18:
+			{
+				m_hbm_contours.Right_Forearm.push_back(iterator->second);
+				break;
+			}
+			case 19:
+			{
+				m_hbm_contours.Left_Forearm.push_back(iterator->second);
+				break;
+			}
+			case 20:
+			{
+				m_hbm_contours.Right_Elbow_lower.push_back(iterator->second);
+				break;
+			}
+			case 21:
+			{
+				m_hbm_contours.Left_Elbow_lower.push_back(iterator->second);
+				break;
+			}
+			case 22:
+			{
+				m_hbm_contours.Right_Elbow_upper.push_back(iterator->second);
+				break;
+			}
+			case 23:
+			{
+				m_hbm_contours.Left_Elbow_upper.push_back(iterator->second);
+				break;
+			}
+			case 24:
+			{
+				m_hbm_contours.Right_Biceps.push_back(iterator->second);
+				break;
+			}
+			case 25:
+			{
+				m_hbm_contours.Left_Biceps.push_back(iterator->second);
+				break;
+			}
+			case 26:
+			{
+				m_hbm_contours.Right_biceps_to_shoulder.push_back(iterator->second);
+				break;
+			}
+			case 27:
+			{
+				m_hbm_contours.Left_biceps_to_shoulder.push_back(iterator->second);
+				break;
+			}
+			case 28:
+			{
+				m_hbm_contours.Hip_right.push_back(iterator->second);
+				break;
+			}
+			case 29:
+			{
+				m_hbm_contours.Hip_left.push_back(iterator->second);
+				break;
+			}
+			case 30:
+			{
+				m_hbm_contours.Keypoints.push_back(iterator->second);
+				break;
+			}
+			case 31:
+			{
+				m_hbm_contours.Right_Abdomen.push_back(iterator->second);
+				break;
+			}
+			case 32:
+			{
+				m_hbm_contours.Left_Abdomen.push_back(iterator->second);
+				break;
+			}
+			case 33:
+			{
+				m_hbm_contours.Right_Thorax.push_back(iterator->second);
+				break;
+			}
+			case 34:
+			{
+				m_hbm_contours.Left_Thorax.push_back(iterator->second);
+				break;
+			}
+
+			}
+		}
+
+
+
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Palm);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Palm);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Foot);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Thigh);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Foot);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Ankle_to_Calf);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Ankle_to_Calf);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Knee_lower);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Knee_lower);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Knee_upper);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Knee_upper);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Thigh);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Hip);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Abdomen);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Thorax);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Neck);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Head);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Forearm);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Forearm);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Elbow_lower);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Elbow_lower);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Elbow_upper);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Elbow_upper);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Biceps);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Biceps);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Right_biceps_to_shoulder);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Left_biceps_to_shoulder);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Hip_right);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Hip_left);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Keypoints);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Abdomen);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Abdomen);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Right_Thorax);
+		m_hbm_contours.full_body.push_back(m_hbm_contours.Left_Thorax);
+
+
+
+		*m_hbm_cont = m_hbm_contours;
+
+	std::cout << "End\n";
 }
 
 }

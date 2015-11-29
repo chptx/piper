@@ -49,7 +49,6 @@ ScrollView {
                             onClicked:{
                                 //myIitd.setEntitiesActivated(sofaScene,false)
 								myIitd.setEntityDisplayActivated(false)
-                                myIitd.setFullModelActivated(sofaScene,true)
                                 listparamnames.enabled = false
                                 entitiesButtonsColumn.enabled = false
                             }

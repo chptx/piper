@@ -114,13 +114,14 @@ public:
     bool addJoint(EntityJoint const& joint);
 
 	
-	
+	Frames m_frames;
 	HBM_contours m_hbm_contours;
 	contour_detail cont_det;
 	std::map<Id, ModCoord> map_mod_coord;
 
 	void read_contour2(std::string filename, std::vector<Node*>* noddie, std::map<int, Plane*>* plannie, std::vector<Node*>* splinnie, std::map<int, Contour*>* contour_map, HBM_contours* m_hbm_cont);
 	void read_contour(std::string filename, std::vector<Node*>*, std::map<int, Plane*>*, std::vector<Node*>*, std::map<int, Contour*>*, HBM_contours*, std::vector<Contour*>*);
+	void readXML(std::string filename, std::vector<Node*>* noddie, std::map<int, Contour*>* contour_map, HBM_contours* m_hbm_cont, std::vector<Contour*>* vec_circle_cont);
 	void update_contours(std::map<int, Contour*>*, HBM_contours*);
 	
 private:

@@ -133,6 +133,8 @@ int main(int argc, char *argv[])
 		qRegisterMetaType<piper::Web::TableEntityDisplayModel*>("TableEntityDisplayModel*");
 		qmlRegisterType<piper::Contour::ContourDisplay>("piper.Contour",1,0,"Contour");
 		qRegisterMetaType<piper::Contour::ContourDisplay*>("TableContourDisplayModel*");
+		qmlRegisterType<piper::Contour::ContourPointsDisplay>("piper.ContourPoints", 1, 0, "ContourPoints");
+		qRegisterMetaType<piper::Contour::ContourPointsDisplay*>("TableContourPointsDisplayModel*");
 
 		engine.rootContext()->setContextProperty("context", &Context::instance());
 

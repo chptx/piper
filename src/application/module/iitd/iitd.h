@@ -54,15 +54,18 @@ public:
 	Q_INVOKABLE void contourDisplay(int body_region);
 	int bodyRegionNumb, prevBodyRegionNumb, contourNumb;
 	Q_INVOKABLE void singleContourDisplay(int contour_no);
+	Q_INVOKABLE void singleContourPointDisplay(int bodyRegion, int contourNo, int pointNo);
+	Q_INVOKABLE void removeContourPoint();
+	Q_INVOKABLE void addContourPoint();
 
 	Q_INVOKABLE void repositioning();
 
 	Q_INVOKABLE void writeXML();
+	Q_INVOKABLE void readXML();
 
 	Q_INVOKABLE void projectPoints();
 	Q_INVOKABLE void makeContour();
 	Q_INVOKABLE void setBodyRegion(int bodyRegion);
-	Q_INVOKABLE void addContour();
 
 	Q_INVOKABLE void sectionBetween();
 	Q_INVOKABLE void sliceBetween();

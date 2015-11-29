@@ -2,7 +2,7 @@
 #define _MODELDISPLAYGLWIDGET_H_
 
 #include <qopenglwidget.h>
-#include <qopenglfunctions_4_3_compatibility.h>
+#include <qopenglfunctions_4_3_core.h>
 #include <qopenglshaderprogram.h>
 #include <QMouseEvent>
 #include <QWheelEvent>
@@ -26,7 +26,7 @@
 namespace piper {
 namespace iit {
 	using namespace Eigen;
-class ModelDisplayGLWidget : public QOpenGLWidget, protected QOpenGLFunctions_4_3_Compatibility
+class ModelDisplayGLWidget : public QOpenGLWidget, protected QOpenGLFunctions_4_3_Core
 {
 public:
 
@@ -64,6 +64,12 @@ public:
 	void renderContours();
 	double contourPoints[9];
 	void contourFrames(double contourPoints[9]);
+	//CONTOUR EDITING ================
+	double plottedPoint[3];
+	int selectedBodyRegionNo = 0, selectedContourNo = 0, selectedContourPtNo = 0;
+	void singleContourPointDisplay(int bodyRegion, int contourNo, int pointNo);
+	void addContourPoint();
+	void removeContourPoint();
 //CONTOURS ==============================================================================================
 	
 	void entityModelDisplay(std::string entity_name = "ALL");
@@ -101,6 +107,10 @@ public:
 	piper::hbm::Plane* m_plane;
 
 	void displayPoints();
+
+
+	void pushElement(const piper::hbm::ElementType& ElementType, double x = 0, double y = 0, double z = 0, double vbElem[4 * 3] = 0, double vertices[8 * 3] = 0, int i = 0);
+
 
 //DEFAULT ==============================================================================================
 
@@ -167,7 +177,6 @@ void renderProjPoints();
 std::vector<double> projection(Vector3d normal, double origin[3], double point[3]);
 
 int bodyRegionActive;
-void addContour();
 
 std::vector<float> vline, cline, vpoint, cpoint;
 double plane_pt1[3], plane_pt2[3], plane_pt3[3];
@@ -180,6 +189,7 @@ std::vector<double> ModelDisplayGLWidget::ray_intersection(double La[3], double 
 
 void serializePoints(tinyxml2::XMLElement* ele, double x, double y, double z);
 void writeXML();
+void readXML();
 
 void makeFrames(int n = 1);
 void makeFrameContour(int n = 1, int fn=1);
@@ -218,10 +228,6 @@ protected:
 	void addElement(piper::hbm::Element2D const& elem);
 	void addElement(piper::hbm::Element3D const& elem);
 
-	void addColorForElement(piper::hbm::Element1D const& elem);
-	void addColorForElement(piper::hbm::Element2D const& elem);
-	void addColorForElement(piper::hbm::Element3D const& elem);
-
 private:
 	
 	piper::hbm::HumanBodyModel* m_humanBodyModel;
@@ -233,6 +239,7 @@ private:
 	
 	GLuint m_quadTri;
 	GLuint m_posAttr;
+	GLuint m_nocolormixing;
 	
 	GLuint m_barycentric;
 	GLuint m_matProjUniform, m_matMvUniform;
@@ -261,10 +268,11 @@ private:
 	float pickingcolorR, pickingcolorG, pickingcolorB;
 	bool IsPickingEnabled;
 	bool IsEntityDisplayEnabled;
+	bool IsEntityBufferPrepared;
 
 	// vertex buffers
-	std::vector<float> vlines, vtriangles, vquadtriangles;
-	std::vector<float> mod_vlines, mod_vtriangles, mod_vquadtriangles;
+	std::vector<float> elt_bar, vtriangles, vquadtriangles;
+	std::vector<float> mod_elt_bar, mod_vtriangles, mod_vquadtriangles;
 	std::vector<float> bctriangles, bcquadtriangles;
 
 	// vertex buffers for entty based selection
@@ -277,7 +285,7 @@ private:
 	 GLuint pickingColorID ;
 
 	// color buffers
-	std::vector<float> clines, ctriangles, cquadtriangles;
+	std::vector<float> elt_bar_c, ctriangles, cquadtriangles;
 	std::vector<float> nodeID_clines, nodeID_ctriangles, nodeID_cquadtriangles;
 
 	std::vector<float> entity_clines, entity_ctriangles, entity_cquadtriangles;
