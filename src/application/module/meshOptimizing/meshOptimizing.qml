@@ -265,6 +265,9 @@ Item {
                 action: applySaveQualityAction
                 visible: true
             } // Button
+
+
+            property double valueSlider : 50
             Rectangle {
                 id: rectVTK
                 visible: false
@@ -278,17 +281,29 @@ Item {
                 anchors.left: optimGUI.left
                 anchors.leftMargin: 5
                 Text {
-                    id: thresholdjaco
-                    text:"Scaled Jacobian Threshold: " + vtkjacobian.value.toPrecision(5)
+                    id: thresholdmetric
+                    text:"Scaled Jacobian Threshold: "
                     font.pointSize: 9
-                    width: parent.width
+                    horizontalAlignment: Text.AlignLeft
+                    width: 2*parent.width/3
+                    anchors.top: rectVTK.top
+                    anchors.topMargin: 10
+                    anchors.left: rectVTK.left
+                    anchors.leftMargin: 10
+                }
+
+                TextInput {
+                    id: thresholdjaco
+                    text:vtkjacobian.value.toPrecision(5)
+                    font.pointSize: 9
+                    //width: parent.width/3
                     anchors.top: rectVTK.top
                     anchors.topMargin: 10
                     anchors.right: rectVTK.right
                     anchors.rightMargin: 10
-                    anchors.left: rectVTK.left
+                    anchors.left: thresholdmetric.right
                     anchors.leftMargin: 10
-                    horizontalAlignment: Text.AlignHCenter
+                    horizontalAlignment: Text.AlignLeft
                 }
                 Slider {
                     id: vtkjacobian
@@ -325,15 +340,26 @@ Item {
                 anchors.left: optimGUI.left
                 anchors.leftMargin: 5
                 Text {
+                    id: thresholdmetricMes
+                    text: qsTr("Mean Ratio Threshold: ")
+                    font.pointSize: 9
+                    horizontalAlignment: Text.AlignLeft
+                    width: 2*parent.width/3
+                    anchors.top: rectMES.top
+                    anchors.topMargin: 10
+                    anchors.left: rectMES.left
+                    anchors.leftMargin: 10
+                }
+                TextInput {
                     id: thresholdmeanratio
-                    text:"Mean Ratio Threshold: " + mesmeanratio.value.toPrecision(5)
+                    text:mesmeanratio.value.toPrecision(5)
                     font.pointSize: 9
                     width: parent.width
                     anchors.top: rectMES.top
                     anchors.topMargin: 10
                     anchors.right: rectMES.right
                     anchors.rightMargin: 10
-                    anchors.left: rectMES.left
+                    anchors.left: thresholdmetricMes.right
                     anchors.leftMargin: 10
                     horizontalAlignment: Text.AlignHCenter
                 }
