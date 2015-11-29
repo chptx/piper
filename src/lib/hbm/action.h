@@ -2577,7 +2577,7 @@ namespace piper {
 
 			}
 
-			void OnFlexionLeftHip(double angle,std::vector<Node*> vec_spline_new, set<Id> sidnodes , set<Id> tempselector , FEModel const& fem , FEModel& fem1 ){
+			void OnFlexionLeftHip(double angle, std::vector<Node*> vec_spline_new, set<Id> sidnodes, set<Id> tempselector, FEModel const& fem, FEModel& fem1, std::map<Id, ModCoord>* modcords){
 //			void OnFlexionLeftHip(double angle, std::vector<Node*> vec_spline_new, set<Id> sidnodes, FEModel const& fem, FEModel& fem1){
 		std::cout << vec_spline_new.size() << std::endl;
 		std::cout << vec_spline_new.at(0)->getCoordX() << std::endl;
