@@ -69,7 +69,7 @@ namespace piper {
                 if (g3d.curDef(itg)->isPart()) {
                     // check if this group has to be ignore
                     hbm::VId::const_iterator itig;
-                    std::find(vid_ignore.begin(), vid_ignore.end(), g3d.curId(itg));
+                    itig = std::find(vid_ignore.begin(), vid_ignore.end(), g3d.curId(itg));
                     if (itig == vid_ignore.end()) {
                         vid3D.push_back(g3d.curId(itg));
                         groupcontent.push_back(&(g3d.curDef(itg)->get()));
