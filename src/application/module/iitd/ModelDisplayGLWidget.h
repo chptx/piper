@@ -179,7 +179,6 @@ std::vector<float> vproj_cpts;
 std::vector<float> contour_cpts;
 std::vector<float> contour_pts;
 void renderNewContour();
-void renderProjPoints();
 std::vector<double> projection(Vector3d normal, double origin[3], double point[3]);
 
 int bodyRegionActive;
@@ -188,13 +187,11 @@ std::vector<float> vline, cline, vpoint, cpoint;
 double plane_pt1[3], plane_pt2[3], plane_pt3[3];
 void renderLine();
 void renderPoint();
-void sectionBetween(double o1[3], double o1_far[3], double o2[3], double o2_far[3], int side = 0);
-void sliceBetween(double o1[3], double o1_far[3], double o2[3], double o2_far[3], int thickness = 3.0);
 
 std::vector<double> ModelDisplayGLWidget::ray_intersection(double La[3], double Lb[3], double p1[3], double p2[3], double p3[3]);
 
 void serializePoints(tinyxml2::XMLElement* ele, double x, double y, double z);
-void writeXML();
+void writeXML(string const& file);
 
 void makeFrames(int n = 1);
 void makeFrameContour(int n = 1, int fn=1);

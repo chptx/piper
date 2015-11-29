@@ -28,13 +28,12 @@ public:
 	piper::hbm::Metadata* m_meta;
 	
 
-	int clipAxis = 1, clipSide = 0;
-	int sliceAxis = 1; double sliceDistance = 3;
+	int clipAxis = 3, clipSide = 0;
+	double sliceDistance = 3;
 	Q_INVOKABLE void setClipAxis(int axis);
 	Q_INVOKABLE void setClipSide(int side);
 	Q_INVOKABLE void clipPlane();
 
-	Q_INVOKABLE void setSliceAxis(int axis);
 	Q_INVOKABLE void setSliceDistance(int distance);
 	Q_INVOKABLE void slicePlane();
 
@@ -58,14 +57,8 @@ public:
 
 	Q_INVOKABLE void repositioning();
 
-	Q_INVOKABLE void writeXML();
-
-	Q_INVOKABLE void projectPoints();
 	Q_INVOKABLE void makeContour();
 	Q_INVOKABLE void setBodyRegion(int bodyRegion);
-
-	Q_INVOKABLE void sectionBetween();
-	Q_INVOKABLE void sliceBetween();
 
 	Q_INVOKABLE void setTool(int tool_id);
 
@@ -89,6 +82,7 @@ public:
 		b13,  double b14,  double b15,  double b16,  double b17);
 
 	void openContour(std::string const& modelFile);
+	void saveContour(std::string const& modelFile);
 
 public slots:
 
@@ -96,6 +90,7 @@ public slots:
 	void paint();
 	void cleanup();
 	void openContour(const QUrl& modelFile) { openContour(modelFile.toLocalFile().toStdString()); }
+	void saveContour(const QUrl& modelFile) { saveContour(modelFile.toLocalFile().toStdString()); }
 
 private slots:
 

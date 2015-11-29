@@ -117,6 +117,12 @@ namespace iit {
 		modelDisplayGLWidget->update();
 	}
 
+	void iitd::saveContour(std::string const& contourFile){
+		m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
+		Context::log() << START << "Saving contour: " << m_contourFile.path() << lendl;
+		modelDisplayGLWidget->writeXML(contourFile);
+	}
+
 	void iitd::setModifiedState(int n){
 		if (n == 1){
 			modelDisplayGLWidget->MODIFIED_STATE = true;
@@ -167,18 +173,13 @@ namespace iit {
 
 //SLICE VIEW ================================================================================================
 
-	void iitd::setSliceAxis(int axis){
-		sliceAxis = axis;
-		Context::log() << INFO << sliceAxis << lendl;
-	}
-
 	void iitd::setSliceDistance(int distance){
 		sliceDistance = distance;
 		Context::log() << INFO << sliceDistance << lendl;
 	}
 
 	void iitd::slicePlane(){
-		switch (sliceAxis){
+		switch (clipAxis){
 		case 1:
 			modelDisplayGLWidget->prepare_buffers(modelDisplayGLWidget->frame1, sliceDistance, modelDisplayGLWidget->f0);
 			break;
@@ -190,7 +191,7 @@ namespace iit {
 			break;
 		}
 		modelDisplayGLWidget->update();
-		Context::log() << INFO << "Slicing via " << sliceAxis << lendl;
+		Context::log() << INFO << "Slicing via " << clipAxis << lendl;
 	}
 
 //SLICE VIEW ================================================================================================
@@ -258,37 +259,16 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 		modelDisplayGLWidget->update();
 	}
 
-	void iitd::writeXML(){
-		modelDisplayGLWidget->writeXML();
-	}
 	//NEW CONTOUR ================================================================================================
-	void iitd::projectPoints(){
-		modelDisplayGLWidget->vproj_pts.clear();
-		modelDisplayGLWidget->vproj_cpts.clear();
-		modelDisplayGLWidget->update();
-	}
 
 	void iitd::makeContour(){
-		modelDisplayGLWidget->pointGenerator(sliceAxis);
+		modelDisplayGLWidget->pointGenerator(clipAxis);
 		modelDisplayGLWidget->update();
 	}
 
 	void iitd::setBodyRegion(int bodyRegion){
 		modelDisplayGLWidget->bodyRegionActive = bodyRegion;
 		Context::log() << INFO << "Set Body region " << modelDisplayGLWidget->bodyRegionActive << lendl;
-	}
-
-	void iitd::sectionBetween(){
-		if (clipSide == NULL){
-			clipSide = 0;
-		}
-		modelDisplayGLWidget->sectionBetween(modelDisplayGLWidget->draw_plane_pt1, modelDisplayGLWidget->draw_plane_pt1_far, modelDisplayGLWidget->draw_plane_pt2, modelDisplayGLWidget->draw_plane_pt2_far, clipSide);
-		modelDisplayGLWidget->update();
-	}
-
-	void iitd::sliceBetween(){
-		modelDisplayGLWidget->sliceBetween(modelDisplayGLWidget->draw_plane_pt1, modelDisplayGLWidget->draw_plane_pt1_far, modelDisplayGLWidget->draw_plane_pt2, modelDisplayGLWidget->draw_plane_pt2_far, sliceDistance);
-		modelDisplayGLWidget->update();
 	}
 	//NEW CONTOUR ================================================================================================
 
