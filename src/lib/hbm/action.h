@@ -1777,6 +1777,7 @@ namespace piper {
 				std::set<Id> Left_dev_lower_leg_ids;
 				std::map<Id, ModCoord> modcordin;
 				Entity const& entity2 = meta_ent.entity("full_left_leg_flesh");
+				std::map<Id, ModCoord> modify_cord;
 
 				std::set<Id> sidnodes_Left_dev_lower_leg; //stores node ids in a set
 				Left_dev_lower_leg_ids = repo.getnodesbypart(entity2, sidnodes_Left_dev_lower_leg, fem);
@@ -1788,8 +1789,11 @@ namespace piper {
 					double cordiX = fem.get<Node>(*it)->getCoordX();
 					double cordiY = fem.get<Node>(*it)->getCoordY();
 					ModCoord modcord(cordiX, cordiY, cordiZ, *it);
+					modify_cord[*it] = modcord;
 				}
-//				meta_ent.modifiedcord = &modcordin;
+
+				*modcords = modify_cord;
+//				meta_ent.modifiedcord = modify_cord;
 
 				/*******************************************Flesh Nodes*************************************************************************/
 				
@@ -2575,20 +2579,20 @@ namespace piper {
 
 			void OnFlexionLeftHip(double angle,std::vector<Node*> vec_spline_new, set<Id> sidnodes , set<Id> tempselector , FEModel const& fem , FEModel& fem1 ){
 //			void OnFlexionLeftHip(double angle, std::vector<Node*> vec_spline_new, set<Id> sidnodes, FEModel const& fem, FEModel& fem1){
-		std::ofstream aditya("aditya.txt");
-		std::ofstream aditya1("aditya1.txt");
-		std::ofstream aditya2("aditya2.txt");
-		std::ofstream aditya3("aditya3.txt");
-		std::ofstream aditya4("aditya4.txt");
+		std::cout << vec_spline_new.size() << std::endl;
+		std::cout << vec_spline_new.at(0)->getCoordX() << std::endl;
+		std::cout << vec_spline_new.at(1)->getCoordX() << std::endl;
 
-		aditya << "I entered into the function" << std::endl;
+		std::cout << vec_spline_new.at(2)->getCoordX() << std::endl;
+
+		std::cout << vec_spline_new.at(3)->getCoordX() << std::endl;
+
 		float ratio=0;
 		Node* mid;              // point on spline 
 		Node* diff_mid;         // tangent on that spline
 
 
 	    double max_y=0;
-		aditya << "I am calculating the max y" << std::endl;
 	// calculate the max_y
 	typedef std::set<Id>::iterator it;
 	it iter;
@@ -2605,51 +2609,90 @@ namespace piper {
 
 
 
-		aditya << "Lower leg repositioning starts" << std::endl;
 
 	
 
 	
 		std::vector<Node> pleft,pright;
 
-		Node leg_node;
 		
-		double totallast = 0;
+
+
 		
-		leg_node.getCoordX() = -68.576805 ;
-		leg_node.getCoordY() = -121.11000;
-		leg_node.getCoordZ() = 113.40199;
-		pleft.push_back(leg_node);
+		double totallast = 0 ,xa ,ya ,za;
+		
+		xa = -68.576805 ;
+		ya = -121.11000;
+		za = 113.40199;
 
-		leg_node.getCoordX() = -132.28099;
-		leg_node.getCoordY() = -82.867203;
-		leg_node.getCoordZ() = -85.281319;
-		pleft.push_back(leg_node);
+		Node* newnode = new Node();
+		Id id = newnode->getId(); //piper id attributed to the new node
+		newnode->setCoord(xa, ya, za);
+		Node legnode = *newnode;
+		pleft.push_back(legnode);
+		newnode = NULL;
+		delete newnode;
 
-		leg_node.getCoordX() = -113.95000;
-		leg_node.getCoordY() = -12.376300;
-		leg_node.getCoordZ() = 45.900688;
-		pleft.push_back(leg_node);
+		xa = -132.28099;
+		ya = -82.867203;
+		za = -85.281319;
+		newnode = new Node();
+		id = newnode->getId(); //piper id attributed to the new node
+		newnode->setCoord(xa, ya, za);
+		legnode = *newnode;
+		pleft.push_back(legnode);
+		newnode = NULL;
+		delete newnode;
+
+		xa = -113.95000;
+		ya = -12.376300;
+		za = 45.900688;
+		newnode = new Node();
+		id = newnode->getId(); //piper id attributed to the new node
+		newnode->setCoord(xa, ya, za);
+		legnode = *newnode;
+		pleft.push_back(legnode);
+		newnode = NULL;
+		delete newnode;
 
 
 
-		leg_node.getCoordX() = -95.561104;
-		leg_node.getCoordY() = 31.687700;
-		leg_node.getCoordZ() = 94.370689;
-		pright.push_back(leg_node);
+		xa = -95.561104;
+		ya = 31.687700;
+		za = 94.370689;
+		newnode = new Node();
+		id = newnode->getId(); //piper id attributed to the new node
+		newnode->setCoord(xa, ya, za);
+		legnode = *newnode;
+		pright.push_back(legnode);
+		newnode = NULL;
+		delete newnode;
 
-		leg_node.getCoordX() = -129.58899;
-		leg_node.getCoordY() = 95.573700;
-		leg_node.getCoordZ() = -84.057014;
-		pright.push_back(leg_node);
+		xa = -129.58899;
+		ya = 95.573700;
+		za = -84.057014;
+		newnode = new Node();
+		id = newnode->getId(); //piper id attributed to the new node
+		newnode->setCoord(xa, ya, za);
+		legnode = *newnode;
+		pright.push_back(legnode);
+		newnode = NULL;
+		delete newnode;
 
-		leg_node.getCoordX() = -67.230209;
-		leg_node.getCoordY() = 159.22900;
-		leg_node.getCoordZ() = 95.372795;
-		pright.push_back(leg_node);
+		xa = -67.230209;
+		ya = 159.22900;
+		za = 95.372795;
+		newnode = new Node();
+		id = newnode->getId(); //piper id attributed to the new node
+		newnode->setCoord(xa, ya, za);
+		legnode = *newnode;
+		pright.push_back(legnode);
+		newnode = NULL;
+		delete newnode;
 
 
-			
+
+
 
 
 		// tempselector collection of nodeids
@@ -2662,6 +2705,10 @@ namespace piper {
 			else 
 				rselector.push_back(fem1.get<Node>(*it));
 		}
+
+
+
+
 		std::vector<int> maprd,mapld;
 		for(auto it=lselector.begin(); it!=lselector.end(); it++)
 		{
@@ -2669,11 +2716,18 @@ namespace piper {
 			//mapld.push_back()   vector operation
 			
 		};
+
+
+
 		for(auto it=rselector.begin(); it!=rselector.end(); it++)
 		{
  			maprd.push_back(abs((vectors(*it).operator-(vectors(&pright[0]))).dot((  (vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0])) ).unit())));
 
 		};
+
+
+
+
 	double rmin=100000000,rmax=-100000,lmin=100000000,lmax=-100000;
 	for(int i=0;i< rselector.size();i++)
 	{
@@ -2685,7 +2739,11 @@ namespace piper {
 		if(mapld[i]<lmin) lmin= mapld[i];
 		if(mapld[i]>lmax) lmax= mapld[i];
 	}
+
+	float final;
+
 	set<Id> sidnodes2 = sidnodes;
+	std::cout << "lselkector size" << lselector.size() << std::endl;
 		for(int i =0;i<lselector.size();i++)
 		{
 			double xcord,ycord,zcord;
@@ -2712,11 +2770,14 @@ namespace piper {
 			
 			ycord = 0;
 			ratio = 0;
-			mid = repo.tpointOnCubicBezier(vec_spline_new,ratio,1);
-			diff_mid = repo.diff_PointOnCubicBezier(vec_spline_new,ratio,1);
-			float theta = -1*std::atan((zcord-mid->getCoordZ())/(xcord-mid->getCoordX())) + std::atan(diff_mid->getCoordZ()/diff_mid->getCoordX());
-			ratio = 0.000625;
-			float final = 0;
+
+			/* just experimenting*/
+//			mid = repo.tpointOnCubicBezier(vec_spline_new,ratio,1);
+//			diff_mid = repo.diff_PointOnCubicBezier(vec_spline_new,ratio,1);
+//			float theta = -1*std::atan((zcord-mid->getCoordZ())/(xcord-mid->getCoordX())) + std::atan(diff_mid->getCoordZ()/diff_mid->getCoordX());
+//			ratio = 0.000625;
+//			float final = 0;
+			/* just experimenting*/
 
 
 /*			while(ratio<1)
@@ -2740,10 +2801,10 @@ namespace piper {
 			lselector[i] = repo.perform_rotation(lselector[i],(angle/3)*(1-(mapld[i]-lmin)/(lmax-mapld[0]))*final*(1+lselector[i]->getCoordY()/185)*(1+lselector[i]->getCoordY()/185)*(1+lselector[i]->getCoordY()/185), vectors(25.86021,-87.9648,-23.32712),vectors(25.8602,87.9648,-23.32712));
 		}
 
+		std::cout << "rselkector size" << rselector.size() << std::endl;
 
 		for(int i =0;i<rselector.size();i++)
 		{
-			aditya4 << "ratio " << std::endl;
 			double dis = 1000000000000000;
 			double xcord,ycord,zcord;
 			for(auto iter = sidnodes2.begin() ; iter != sidnodes2.end() ; iter++)
@@ -2767,12 +2828,15 @@ namespace piper {
 			}
 			ycord = 0;
 			ratio = 0;
-			mid = repo.tpointOnCubicBezier(vec_spline_new,ratio,1);
-			diff_mid = repo.diff_PointOnCubicBezier(vec_spline_new,ratio,1);
-			float theta = -1*std::atan((zcord-mid->getCoordZ())/(xcord-mid->getCoordX())) + std::atan(diff_mid->getCoordZ()/diff_mid->getCoordX());
-			ratio = 0.000625;
-			float final = 0;
-			
+
+			/*just experimenting*/
+//			mid = repo.tpointOnCubicBezier(vec_spline_new,ratio,1);
+//			diff_mid = repo.diff_PointOnCubicBezier(vec_spline_new,ratio,1);
+//			float theta = -1*std::atan((zcord-mid->getCoordZ())/(xcord-mid->getCoordX())) + std::atan(diff_mid->getCoordZ()/diff_mid->getCoordX());
+//			ratio = 0.000625;
+//			float final = 0;
+			/*just experimenting*/
+
 
 /*			while(ratio<1)
 			{
@@ -2809,14 +2873,18 @@ namespace piper {
 		cout << "entered hip repo" << std::endl;
 	// hip rotation
 	for(iter = sidnodes.begin() ; iter != sidnodes.end() ; iter++){
-		mid = repo.tpointOnCubicBezier(vec_spline_new,ratio,f);
-		diff_mid = repo.diff_PointOnCubicBezier(vec_spline_new,ratio,k);
-		double cordiZ = fem.get<Node>(*iter)->getCoordZ();
-		double cordiX = fem.get<Node>(*iter)->getCoordX();
-		double cordiY = fem.get<Node>(*iter)->getCoordY();
 
-		float theta=-atan((cordiZ-mid->getCoordZ())/(cordiX-mid->getCoordX()))+atan(diff_mid->getCoordZ()/diff_mid->getCoordX());
-	    
+
+		/* just experimenting*/
+//		mid = repo.tpointOnCubicBezier(vec_spline_new,ratio,f);
+//		diff_mid = repo.diff_PointOnCubicBezier(vec_spline_new,ratio,k);
+//		double cordiZ = fem.get<Node>(*iter)->getCoordZ();
+//		double cordiX = fem.get<Node>(*iter)->getCoordX();
+//		double cordiY = fem.get<Node>(*iter)->getCoordY();
+
+//		float theta=-atan((cordiZ-mid->getCoordZ())/(cordiX-mid->getCoordX()))+atan(diff_mid->getCoordZ()/diff_mid->getCoordX());
+		/* just experimenting*/
+
 		
 
 //		ratio=0.000625;
@@ -2839,8 +2907,7 @@ namespace piper {
 		        
 		}  
 */
-		aditya << "x : " << fem1.get<Node>(*iter)->getCoordX() << "y : " << fem1.get<Node>(*iter)->getCoordY() << "z : " << fem1.get<Node>(*iter)->getCoordZ() << std::endl;
-		ratio = 1;
+			ratio = 1;
 		final = ratio;
 		Node* a = fem1.get<Node>(*iter);
 
@@ -2851,14 +2918,12 @@ namespace piper {
 								a =  repo.perform_rotation(a,(angle)*final/3,vectors(25.86021,87.9648,-23.32712),vectors(25.8602,-87.9648,-23.32712));
 		
 						a = repo.perform_rotation(a,(angle/3)*final*(1-a->getCoordY()/max_y)*(1-a->getCoordY()/max_y)*(1-a->getCoordY()/max_y),  vectors(25.8602,87.9648,-23.32712),vectors(25.86021,-87.9648,-23.32712));
-						aditya1 << "x : " << fem1.get<Node>(*iter)->getCoordX() << "y : " << fem1.get<Node>(*iter)->getCoordY() << "z : " << fem1.get<Node>(*iter)->getCoordZ() << std::endl;
 
 				}
 				else{
 					cout << "hi";
 							a = repo.perform_rotation(a,(angle)*final,vectors(25.86021,87.9648,-23.32712),vectors(25.8602,-87.9648,-23.32712));
 							a  = repo.perform_rotation(a,(angle/3)*final*(1+a->getCoordY()/max_y)*(1+a->getCoordY()/max_y)*(1+a->getCoordY()/max_y), vectors(25.86021,-87.9648,-23.32712),vectors(25.8602,87.9648,-23.32712));
-							aditya1 << "x : " << fem1.get<Node>(*iter)->getCoordX() << "y : " << fem1.get<Node>(*iter)->getCoordY() << "z : " << fem1.get<Node>(*iter)->getCoordZ() << std::endl;
 
 				}
 
@@ -2900,7 +2965,6 @@ namespace piper {
 	}	
 
 
-	cout << "repo over";
 	}
 		
 		};

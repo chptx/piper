@@ -3994,15 +3994,13 @@ void ModelDisplayGLWidget::repositioning(){
 			
 		std::cout << "knee repositioning starts at an angle" << flexion_angle << std::endl;
 
-		act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
+		act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
 
 		std::cout << "knee repositioning delaunay starts at an angle" << flexion_angle <<  std::endl;
 
 		act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &map_mod_coord);
 
 		std::cout << "knee repositioning ends at angle " << flexion_angle << std::endl;
-
-		render_model_buffers();
 			break;
 		}
 		case 2:{
@@ -4012,14 +4010,17 @@ void ModelDisplayGLWidget::repositioning(){
 
 			float angle = 58.44;
 
+			std::cout << "checking for entity hip_set" << std::endl;
 			Entity const& entity = Context::instance().model().metadata().entity("hip_set");
 			std::set<Id> sidnodes; //stores node ids in a set
 			sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
 
+			std::cout << "checking for entity lower_leg" << std::endl;
 			Entity const& entity2 = Context::instance().model().metadata().entity("lower_leg");
 			std::set<Id> tempselector;
 			tempselector = repo.getnodesbypart(entity2, tempselector, fem);
 
+			std::cout << "entering the flexion of hip" << std::endl;
 			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1);
 			
 			std::cout << "hip repositioning ends" << std::endl;

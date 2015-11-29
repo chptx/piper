@@ -40,33 +40,48 @@ public:
 // Hip Repositioning 
 Node* tpointOnCubicBezier(std::vector<Node*> spline_nodess , float t , int f){
 	    
-	    float   ax, bx, cx;
+	    
+		float   ax, bx, cx;
 		float   az, bz, cz;
 		float   tSquared, tCubed;
 		double x1,y1,z1;
 		/* calculate the polynomial coefficients */
-		Node* n0 = spline_nodess.at(0);
-		Node* n1 = spline_nodess.at(1);
-		Node* n2 = spline_nodess.at(2);
-		Node* n3 = spline_nodess.at(3);
+		
 
-		cx = 3.0 * (n1->getCoordX() - n0->getCoordX());
-		bx = 3.0 * (n2->getCoordX() - n1->getCoordX()) - cx;
-		ax = n3->getCoordX() - n0->getCoordX() - cx - bx;
+
+
+
+		cx = 3.0 * (spline_nodess.at(1)->getCoordX() - spline_nodess.at(0)->getCoordX());
+		bx = 3.0 * (spline_nodess.at(2)->getCoordX() - spline_nodess.at(1)->getCoordX()) - cx;
+		ax = spline_nodess.at(3)->getCoordX() - spline_nodess.at(0)->getCoordX() - cx - bx;
 	
-		cz = 3.0 * (n1->getCoordZ() - n0->getCoordZ());
-		bz = 3.0 * (n2->getCoordZ() - n1->getCoordZ()) - cz;
-		az = n3->getCoordZ() - n0->getCoordZ() - cz - bz;
+		cz = 3.0 * (spline_nodess.at(1)->getCoordZ() - spline_nodess.at(0)->getCoordZ());
+		bz = 3.0 * (spline_nodess.at(2)->getCoordZ() - spline_nodess.at(1)->getCoordZ()) - cz;
+		az = spline_nodess.at(3)->getCoordZ() - spline_nodess.at(0)->getCoordZ() - cz - bz;
 	   /* calculate the curve point at parameter value t */
-	
+
 		tSquared = t * t;
 		tCubed = tSquared * t;
-		x1 = (ax * tCubed) + (bx * tSquared) + (cx * t) + n0->getCoordX();
-		z1 = (az * tCubed) + (bz * tSquared) + (cz * t) + n0->getCoordZ();
+		x1 = (ax * tCubed) + (bx * tSquared) + (cx * t) + spline_nodess.at(0)->getCoordX();
+		z1 = (az * tCubed) + (bz * tSquared) + (cz * t) + spline_nodess.at(0)->getCoordZ();
 		y1=0;
 
-		Id newid = Node::getIdfromIdFormat( IdFormat( "temp_Nodes",f));
-		Node* result = new Node(newid,x1,y1,z1);
+
+
+		Node* newnode = new Node();
+		Id id = newnode->getId(); //piper id attributed to the new node
+		newnode->setCoord(x1, y1, z1);
+		Node* result = newnode;
+
+//		Node legnode = *newnode;
+//		pleft.push_back(legnode);
+//		newnode = NULL;
+//		delete newnode;
+
+
+//		Id newid = Node::getIdfromIdFormat( IdFormat( "temp_Nodes",f));
+//		Node* result = new Node(newid,x1,y1,z1);
+		std::cout << result->getCoordX() << std::endl;
 		return result;
 
 }
@@ -74,6 +89,7 @@ Node* tpointOnCubicBezier(std::vector<Node*> spline_nodess , float t , int f){
 
 Node* diff_PointOnCubicBezier(std::vector<Node*> spline_nodess , float t,int k){
 
+			
 			float   ax, bx, cx;
 			float   az, bz, cz;
 			float   tSquared, tCubed;
@@ -88,16 +104,16 @@ Node* diff_PointOnCubicBezier(std::vector<Node*> spline_nodess , float t,int k){
 		Node* n3 = spline_nodess.at(3);
 
 
-	cx = 3.0 * (n1->getCoordX() - n0->getCoordX());
-    bx = 3.0 * (n2->getCoordX() - n1->getCoordX()) - cx;
-    ax = n3->getCoordX() - n0->getCoordX() - cx - bx;
+		cx = 3.0 * (spline_nodess.at(1)->getCoordX() - spline_nodess.at(0)->getCoordX());
+		bx = 3.0 * (spline_nodess.at(2)->getCoordX() - spline_nodess.at(1)->getCoordX()) - cx;
+		ax = spline_nodess.at(3)->getCoordX() - spline_nodess.at(0)->getCoordX() - cx - bx;
 	
-    cz = 3.0 * (n1->getCoordZ() - n0->getCoordZ());
-    bz = 3.0 * (n2->getCoordZ() - n1->getCoordZ()) - cz;
-    az = n3->getCoordZ() - n0->getCoordZ() - cz - bz;
+		cz = 3.0 * (spline_nodess.at(1)->getCoordZ() - spline_nodess.at(0)->getCoordZ());
+		bz = 3.0 * (spline_nodess.at(2)->getCoordZ() - spline_nodess.at(1)->getCoordZ()) - cz;
+		az = spline_nodess.at(3)->getCoordZ() - spline_nodess.at(0)->getCoordZ() - cz - bz;
 	
     /* calculate the curve point at parameter value t */
-	
+
     tSquared = t * t;
     tCubed = tSquared * t;
 	
@@ -105,11 +121,38 @@ Node* diff_PointOnCubicBezier(std::vector<Node*> spline_nodess , float t,int k){
 	z1 = (az * tSquared)*3 + (bz * t)*2 + (cz);
 	y1=0;
 	
-	Id newid = Node::getIdfromIdFormat( IdFormat( "temp_Nodess",k));
-	Node* result = new Node(newid,x1,y1,z1);
+
+
+
+	Node* newnode = new Node();
+	Id id = newnode->getId(); //piper id attributed to the new node
+	newnode->setCoord(x1, y1, z1);
+	Node* result = newnode;
+
+	//		Node legnode = *newnode;
+	//		pleft.push_back(legnode);
+//	newnode = NULL;
+//	delete newnode;
+
+
+	//		Id newid = Node::getIdfromIdFormat( IdFormat( "temp_Nodes",f));
+	//		Node* result = new Node(newid,x1,y1,z1);
+	std::cout << result->getCoordX() << std::endl;
+	return result;
+
+
+
+
+
+
+
+
+
+//	Id newid = Node::getIdfromIdFormat( IdFormat( "temp_Nodess",k));
+//	Node* result = new Node(newid,x1,y1,z1);
 
 	
-    return result;	
+//    return result;	
 
 }
 
