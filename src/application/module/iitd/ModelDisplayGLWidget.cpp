@@ -3105,7 +3105,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 
-
+		
 
 
 
@@ -3116,7 +3116,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 
-
+			
 
 
 		bool modify = false;
@@ -3189,7 +3189,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 
-
+		
 
 
 
@@ -3221,23 +3221,172 @@ void ModelDisplayGLWidget::repositioning(){
 			//Hip
 			
 			std::cout << "hip repositioning starts" << std::endl;
-
-			float angle = 58.44;
+			std::ofstream hip_t("hip_testing.txt");
+			float angle = 30;
 
 			std::cout << "checking for entity hip_set" << std::endl;
-			Entity const& entity = Context::instance().model().metadata().entity("hip_set");
+			//hip_set
+			Entity const& entity = Context::instance().model().metadata().entity("hip_part_set");
 			std::set<Id> sidnodes; //stores node ids in a set
 			sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
 
+			hip_t << sidnodes.size() << "hip set" << std::endl;
 			std::cout << "checking for entity lower_leg" << std::endl;
-			Entity const& entity2 = Context::instance().model().metadata().entity("lower_leg");
+			Entity const& entity2 = Context::instance().model().metadata().entity("lower_full_leg_hip");
+			// lower_leg
 			std::set<Id> tempselector;
 			tempselector = repo.getnodesbypart(entity2, tempselector, fem);
+			hip_t << tempselector.size() << "lower leg " << std::endl;
+
+			std::set<Id> hip_test;
+			hip_test.insert(tempselector.begin(), tempselector.end());
+			hip_test.insert(sidnodes.begin(), sidnodes.end());
+
+			hip_t << "final size" << hip_test.size() << std::endl;
+
+
+
+
+
+			/* backup_concept*/
+			std::vector<Node*> hip_node_set;
+			for (auto it = hip_test.begin(); it != hip_test.end(); it++)
+			{
+				hip_node_set.push_back(fem1.get<Node>(*it));
+				double cordiZ = fem.get<Node>(*it)->getCoordZ();
+				double cordiX = fem.get<Node>(*it)->getCoordX();
+				double cordiY = fem.get<Node>(*it)->getCoordY();
+				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
+				m_meta.map_mod_coord[*it] = modcord;
+			}
+
+			/*backup_concept*/
+
 
 			std::cout << "entering the flexion of hip" << std::endl;
 			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord);
-			
 			std::cout << "hip repositioning ends" << std::endl;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+			/* Backup Concept*/
+
+
+
+
+
+			
+
+
+			bool modify = false;
+			double cordiX, cordiY, cordiZ;
+
+			std::ofstream modification("modification.txt");
+			std::ofstream modification1("modification1.txt");
+			std::cout << sidnode.size() << "size" << std::endl;
+			for (auto iter = sidnode.begin(); iter != sidnode.end(); iter++){
+			cordiX = fem1.get<Node>(*iter)->getCoordX();
+			cordiY = fem1.get<Node>(*iter)->getCoordY();
+			cordiZ = fem1.get<Node>(*iter)->getCoordZ();
+
+			double u1 = m_meta.map_mod_coord[*iter].modx;
+			double u2 = m_meta.map_mod_coord[*iter].mody;
+			double u3 = m_meta.map_mod_coord[*iter].modz;
+			double a1, a2, a3;
+			modification << "modx: " << u1 << "mody: " << u2 << "modz: " << u3 << "     x: " << fem1.get<Node>(*iter)->getCoordX() << "y: " << fem1.get<Node>(*iter)->getCoordY() << "z: " << fem1.get<Node>(*iter)->getCoordZ() << std::endl;
+			cout << "a: modified" << m_meta.map_mod_coord[*iter].modified << std::endl;
+			cout << "modify" << modify << std::endl;
+			if (modify == true){
+			if (m_meta.map_mod_coord[*iter].modified == true){
+			Node* newnodem = new Node();
+			Id idm = newnodem->getId(); //piper id attributed to the new node
+			newnodem->setCoord(u1, u2, u3);
+
+			m_meta.map_mod_coord[*iter].modx = fem1.get<Node>(*iter)->getCoordX();
+			m_meta.map_mod_coord[*iter].mody = fem1.get<Node>(*iter)->getCoordY();
+			m_meta.map_mod_coord[*iter].modz = fem1.get<Node>(*iter)->getCoordZ();
+
+			a1 = newnodem->getCoordX();
+			a2 = newnodem->getCoordY();
+			a3 = newnodem->getCoordZ();
+
+			fem1.get<Node>(*iter)->setCoord(a1, a2, a3);
+
+			}
+			}
+			else{
+			if (m_meta.map_mod_coord[*iter].modified == false){
+
+			Node* newnodem = new Node();
+			Id idm = newnodem->getId(); //piper id attributed to the new node
+			newnodem->setCoord(u1, u2, u3);
+
+			m_meta.map_mod_coord[*iter].modx = fem1.get<Node>(*iter)->getCoordX();
+			m_meta.map_mod_coord[*iter].mody = fem1.get<Node>(*iter)->getCoordY();
+			m_meta.map_mod_coord[*iter].modz = fem1.get<Node>(*iter)->getCoordZ();
+
+			a1 = newnodem->getCoordX();
+			a2 = newnodem->getCoordY();
+			a3 = newnodem->getCoordZ();
+
+			fem1.get<Node>(*iter)->setCoord(a1, a2, a3);
+
+			modification1 << "modx: " << m_meta.map_mod_coord[*iter].modx << "mody: " << m_meta.map_mod_coord[*iter].mody << "modz: " << m_meta.map_mod_coord[*iter].modz << "     x: " << fem1.get<Node>(*iter)->getCoordX() << "y: " << fem1.get<Node>(*iter)->getCoordY() << "z: " << fem1.get<Node>(*iter)->getCoordZ() << std::endl;
+
+			}
+			}
+
+
+			m_meta.map_mod_coord[*iter].modified = !m_meta.map_mod_coord[*iter].modified;
+			}
+
+
+
+
+
+
+
+
+
+			
+
+
+
+
+
+			/* Backup Concept*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 			
 			break;
 		}
@@ -3264,15 +3413,14 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 	std::cout << "nothing starts" << std::endl;
-	/*
 //@per_cont.txt
 
-	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det);
+//	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det);
 //@per_cont.txt
 
 	
 
-
+	/*
 	
 	std::set<Id> totnodes;
 	Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
@@ -3285,13 +3433,14 @@ void ModelDisplayGLWidget::repositioning(){
 	cout << totnodes.size() << std::endl;
 	
 	sidnode = totnodes;
-
+	
+	
 	act.delaunaypersona(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
+	
 	*/
 
 
-
-
+	
 
 
 
