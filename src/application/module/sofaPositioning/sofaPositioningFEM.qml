@@ -313,6 +313,10 @@ Item {
                             QTargetLoader {
                                 id: targetLoader
                                 property int nbLoadedTargets: 0
+                                onFixedBone: {
+                                    sofaScene.pythonInteractor.call("fixedBonesInteractor", "setBoneFixed", boneName, true);
+                                    nbLoadedTargets+=1;
+                                }
                                 onNewJointTarget : {
                                     //                                        console.log("targetLoader: onNewJointTarget: "+jointName);
                                     var controllerCreated = sofaScene.pythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
