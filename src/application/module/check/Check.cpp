@@ -186,6 +186,8 @@ void Check::check()
         TargetList const& targetList = Context::instance().target();
         for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
             out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
+        for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
+            out << QString::fromStdString(target.name()) << "(" << QString::fromStdString(target.bone) << "), ";
         for (hbm::LandmarkTarget const& target : targetList.landmark)
             out << QString::fromStdString(target.name()) << ", ";
         for (hbm::JointTarget const& target : targetList.joint)
