@@ -48,9 +48,6 @@ Node* tpointOnCubicBezier(std::vector<Node*> spline_nodess , float t , int f){
 		/* calculate the polynomial coefficients */
 		
 
-
-
-
 		cx = 3.0 * (spline_nodess.at(1)->getCoordX() - spline_nodess.at(0)->getCoordX());
 		bx = 3.0 * (spline_nodess.at(2)->getCoordX() - spline_nodess.at(1)->getCoordX()) - cx;
 		ax = spline_nodess.at(3)->getCoordX() - spline_nodess.at(0)->getCoordX() - cx - bx;
@@ -66,21 +63,13 @@ Node* tpointOnCubicBezier(std::vector<Node*> spline_nodess , float t , int f){
 		z1 = (az * tCubed) + (bz * tSquared) + (cz * t) + spline_nodess.at(0)->getCoordZ();
 		y1=0;
 
-
-
 		Node* newnode = new Node();
 		Id id = newnode->getId(); //piper id attributed to the new node
 		newnode->setCoord(x1, y1, z1);
 		Node* result = newnode;
 
-//		Node legnode = *newnode;
-//		pleft.push_back(legnode);
-//		newnode = NULL;
-//		delete newnode;
 
 
-//		Id newid = Node::getIdfromIdFormat( IdFormat( "temp_Nodes",f));
-//		Node* result = new Node(newid,x1,y1,z1);
 		std::cout << result->getCoordX() << std::endl;
 		return result;
 
@@ -129,30 +118,9 @@ Node* diff_PointOnCubicBezier(std::vector<Node*> spline_nodess , float t,int k){
 	newnode->setCoord(x1, y1, z1);
 	Node* result = newnode;
 
-	//		Node legnode = *newnode;
-	//		pleft.push_back(legnode);
-//	newnode = NULL;
-//	delete newnode;
-
-
-	//		Id newid = Node::getIdfromIdFormat( IdFormat( "temp_Nodes",f));
-	//		Node* result = new Node(newid,x1,y1,z1);
 	std::cout << result->getCoordX() << std::endl;
 	return result;
 
-
-
-
-
-
-
-
-
-//	Id newid = Node::getIdfromIdFormat( IdFormat( "temp_Nodess",k));
-//	Node* result = new Node(newid,x1,y1,z1);
-
-	
-//    return result;	
 
 }
 
@@ -282,7 +250,6 @@ void translate_contour(std::map<int, Contour*> cont_map, int cont_id, double dis
 	int total_points = cmap[cont_id]->contour_points.size();
 
 	if (cmap[cont_id]->body_region == 9){
-		std::cout << "a  " << a.getCoordX() << "  "; 
 	}
 
 
@@ -413,9 +380,7 @@ void rotate_contours(std::vector<std::vector<Node*>>::iterator FIRST,std::vector
 vectors line_plane_intersect(vector<Node*> PLANE, vectors A, vectors B)
 {
 	vectors normal=vectors(PLANE.at(0),PLANE.at(1)).cross(vectors(PLANE.at(1),PLANE.at(2)));
-	cout << "plane0 x " << PLANE.at(0)->getCoordX() << " normal x " << normal.a[0] << std::endl;
 	normal=normal.unit();
-	cout << "normal x " << normal.a[0] << "normal y " << normal.a[1] << "normal z " << normal.a[2] << std::endl;
 	double x = 0;
 	double y = 0;
 	double z = 0;
@@ -555,18 +520,7 @@ void write_delaunay_input_file_3(string filename, bool k_file, std::vector<Node>
 		data.getline(line, MAXLEN, '\n');
 		int nid;
 		double x, y, z;
-		/*		while (!data.eof())
-		{
-		data.getline(line, MAXLEN, '\n');
-		istringstream iss_line(line);
-		Id node_id;
-		iss_line >> node_id >> x >> y >> z;
-		Node* a = fem.get<Node>(nid);
-		point a(x, y, z, nid);
-		c_point.push_back(a);
-		}
-		data.close();
-		*/
+
 		for (int i = 0; i<c_point.size(); i++)
 		{
 			for (int j = i + 1; j<c_point.size(); j++)
@@ -586,6 +540,7 @@ void write_delaunay_input_file_3(string filename, bool k_file, std::vector<Node>
 				}
 			}
 		}
+
 		num = 0;
 		ofstream data1(delaunay_file);
 		data1.precision(12);
@@ -675,18 +630,7 @@ void write_delaunay_input_file_2(string filename, bool k_file, bool modify, HBM_
 		data.getline(line, MAXLEN, '\n');
 		int nid;
 		double x, y, z;
-		/*		while (!data.eof())
-		{
-		data.getline(line, MAXLEN, '\n');
-		istringstream iss_line(line);
-		Id node_id;
-		iss_line >> node_id >> x >> y >> z;
-		Node* a = fem.get<Node>(nid);
-		point a(x, y, z, nid);
-		c_point.push_back(a);
-		}
-		data.close();
-		*/
+
 		for (int i = 0; i<c_point.size(); i++)
 		{
 			for (int j = i + 1; j<c_point.size(); j++)
@@ -851,137 +795,7 @@ void write_delaunay_input_file_1(string filename, bool k_file, bool modify, HBM_
 
 }
 
-/*
-void write_delaunay_input_file(string filename, vector<int> regions, bool k_file, bool modify)
-{
-	char fname[512];
-	strcpy(fname, filename.c_str());
-	char *pch;
-	pch = strtok(fname,".");
-	string delaunay_file = string(pch)+".node";
-	string key_file = string(pch)+".k";
 
-	
-	int num=0;
-	vector<Node*> c_point;
-	for(int i=0; i<contour_vec.size(); i++)
-	{
-		if(std::find(regions.begin(), regions.end(), contour_vec[i]->body_region) != regions.end())
-		{
-			if(modify)
-			{
-				if(contour_vec[i]->modified_contour_points.size()==0)
-				{
-					if(contour_vec[i]->contour_type==1)
-					{
-						if(dynamic_pointer_cast<polyline_contour>(contour_vec[i])->p_modified.Pi.size()!=0)
-							dynamic_pointer_cast<polyline_contour>(contour_vec[i])->modified_contour_points = dynamic_pointer_cast<polyline_contour>(contour_vec[i])->p_modified.Pi;
-						else
-							contour_vec[i]->modified_contour_points = contour_vec[i]->contour_points;
-					}
-					else if(contour_vec[i]->contour_type==2)
-					{
-						if(dynamic_pointer_cast<cubic_interp_spline_contour>(contour_vec[i])->s_modified.Si.size()!=0)
-							dynamic_pointer_cast<cubic_interp_spline_contour>(contour_vec[i])->modified_contour_points = dynamic_pointer_cast<cubic_interp_spline_contour>(contour_vec[i])->s_modified.Si;
-						else
-							contour_vec[i]->modified_contour_points = contour_vec[i]->contour_points;
-					}
-					else
-						contour_vec[i]->modified_contour_points = contour_vec[i]->contour_points;
-				}
-				for(int j=0; j<contour_vec[i]->contour_points.size(); j++)
-				{
-					c_point.push_back(contour_vec[i]->modified_contour_points[j]);
-				}
-			}
-			else
-			{
-				for(int j=0; j<contour_vec[i]->contour_points.size(); j++)
-				{
-					c_point.push_back(contour_vec[i]->contour_points[j]);
-				}
-			}
-		}
-	}
-	if(c_point.size()!=0)
-	{
-		ofstream output_file(delaunay_file);
-		output_file.precision(12);
-		ofstream keyword_file;
-		int knum=1;;
-		if(k_file)
-		{
-			keyword_file.open(key_file);
-			keyword_file << "*NODE";
-		}
-
-		output_file << c_point.size();
-		for(int j=0; j<c_point.size(); j++)
-		{
-			point a = c_point[j];
-			output_file << endl << num++ << " " << a.x << " " << a.y << " " << a.z;
-			keyword_file << endl << setw(8) << knum++ << setw(16) << a.x << setw(16) << a.y << setw(16) << a.z;
-		}
-		output_file.close();
-		if(k_file)
-		{
-			keyword_file << endl << "*END";
-			keyword_file.close();
-		}
-
-		c_point.clear();
-		ifstream data(delaunay_file);
-		const int MAXLEN = 512;
-		char line[MAXLEN];
-		data.getline(line, MAXLEN, '\n');
-		int nid;
-		double x,y,z;
-		while(!data.eof())
-		{
-			data.getline(line, MAXLEN, '\n');
-			istringstream iss_line(line);
-			iss_line >> nid >> x >> y >> z;
-			point a(x,y,z,nid);
-			c_point.push_back(a);
-		}
-		data.close();
-
-		for(int i=0; i<c_point.size(); i++)
-		{
-			for(int j=i+1; j<c_point.size(); j++)
-			{
-				if(c_point[i].x == c_point[j].x)
-				{
-					if(c_point[i].y == c_point[j].y)
-					{
-						if(c_point[i].z == c_point[j].z)
-						{
-							c_point.erase(c_point.begin()+i);
-							i--;
-							j--;
-							break;
-						}
-					}
-				}
-			}
-		}
-		num=0;
-		ofstream data1(delaunay_file);
-		data1.precision(12);
-		data1 << c_point.size();
-		for(int i=0; i<c_point.size(); i++)
-		{
-			point a = c_point[i];
-			data1 << endl << num++ << " " << a.x << " " << a.y << " " << a.z;
-		}
-		data1.close();
-
-	}
-	
-
-}
-
-*/
 void delaunayTetGen(string fileName)
 {
 	string command("TetGen.exe ");
@@ -1019,11 +833,6 @@ void readTetNodeListFile(string node_fileName, std::map<Id, int>* hash_tet_node,
 		tnl.push_back(newnode);
 		htn.insert((pair<Id, int>(newid, i)));
 	}
-	std::cout << "tet_node_list" << tet_node_list->size() << std::endl;
-	std::cout << "hash_tet_node" << hash_tet_node->size() << std::endl;
-	std::cout << "tnl" << tnl.size() << std::endl;
-	std::cout << "htn" << htn.size() << std::endl;
-
 	*tet_node_list = tnl;
 	*hash_tet_node = htn;
 
@@ -1035,47 +844,32 @@ void readTetNodeListFile(string node_fileName, std::map<Id, int>* hash_tet_node,
 void readTetListFile(string fileName, std::vector<tet_element>* tet_list, std::map<Id, int>* hash_tet, std::vector<Node*>* tet_node_list, std::map<Id, int>* hash_tet_node , int calc_volume = 0){
 	const int MAXLEN = 512;
 	char line[MAXLEN];
-	cout << "1";
 	std::ifstream input_file(fileName);
 	//ofstream data("volume.txt");
-	cout << "2";
 	input_file.getline(line, MAXLEN, '\n');
-	cout << "3";
 	int number_of_tets;
-	cout << "4";
 	istringstream iss_line(line);
-	cout << "5";
 	iss_line >> number_of_tets;
 //	std::map<int, int> ht;
-	cout << "6";
 	int tet_id, a, b, c, d;
 	std::vector<int> vertices;
-	cout << "7";
 //	std::vector<tet_element> tl;
 	for (int i = 0; i<number_of_tets; i++)
 	{
-		cout << "8";
 		input_file.getline(line, MAXLEN, '\n');
 		std::istringstream iss_line(line);
-		cout << "9";
 		iss_line >> tet_id >> a >> b >> c >> d;
-		cout << "1";
 		vertices.push_back(a);
 		vertices.push_back(b);
 		vertices.push_back(c);
 		vertices.push_back(d);
-		cout << "12";
 		tet_element new_tet(tet_id, vertices);
 		vertices.clear();
-		cout << "13";
 		tet_list->push_back(new_tet);
 		//data << new_tet.volume << endl;
-		cout << "15";
 		hash_tet->insert(pair<int, int>(tet_list->at(i).id_label, i));
-		cout << "16";
 	}
 //	*hash_tet = ht;
-	cout << "17";
 	input_file.close();
 	//data.close();
 }

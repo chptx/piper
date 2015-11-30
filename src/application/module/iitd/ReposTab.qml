@@ -127,17 +127,20 @@ ScrollView {
                 RowLayout{
                     Button {
                         id: repos
-                        text: "Apply"
-                        tooltip: "Apply"
+                        text: "Start"
+                        tooltip: "Start"
                         onClicked: {
 							viewMod.checked = true;
                             myIitd.repositioning();
+							modelViews.enabled = true;
                         }
                     }
                 }
             }
         }
         GroupBox{
+			id: modelViews
+			enabled: false
             title:"Views"
             ColumnLayout{
                 RowLayout {
@@ -161,7 +164,9 @@ ScrollView {
                         text: "Apply"
                         tooltip: "Apply"
                         onClicked: {
-                            //myIitd.repositioning();
+                            myIitd.applyState();
+							viewOrg.checked = true;
+							modelViews.enabled = false;
                         }
                     }
                 }

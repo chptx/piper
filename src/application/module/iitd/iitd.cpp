@@ -259,6 +259,10 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 		modelDisplayGLWidget->update();
 	}
 
+	void iitd::applyState(){
+		modelDisplayGLWidget->applyState();
+	}
+
 	//NEW CONTOUR ================================================================================================
 
 	void iitd::makeContour(){

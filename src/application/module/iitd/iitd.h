@@ -67,7 +67,7 @@ public:
 
 	Q_INVOKABLE void setModifiedState(int n);
 
-
+	Q_INVOKABLE void applyState();
 	Q_INVOKABLE void setReposFunc(int n);
 	Q_INVOKABLE void setReposType(int n);
 	Q_INVOKABLE void setReposSide(int n);
