@@ -166,7 +166,7 @@ void ScalingParameter::doScaling(){
 
 	for (auto it = m_tablemodel->items.begin() ; it != m_tablemodel->items.end() ; ++it ) {
 		m_scalefactor[(*it)->m_name.toStdString()] = (*it)->m_scalefactor;
-		//std::cout << (*it)->m_name.toStdString() << " - " << (*it)->m_scalefactor << std::endl;
+		std::cout << (*it)->m_name.toStdString() << " - " << (*it)->m_scalefactor << std::endl;
 	}
     // update targets
 	std::list<ScalingParameterTarget>& hbmparamtarget = Context::instance().target().scalingparameter;
@@ -189,52 +189,52 @@ void ScalingParameter::doScaling(){
 }
 
 void ScalingParameter::loadScaling( QUrl filename) {
- //  // m_info.clear();
- //   QTextStream out(&m_info, QIODevice::WriteOnly);
- //
+   // m_info.clear();
+    QTextStream out(&m_info, QIODevice::WriteOnly);
+ 
 
-	//std::ifstream myFile;
- //   myFile.open(filename.toLocalFile().toStdString());
- //   if(!myFile.is_open()){
- //       std::cerr<<" unable to open "<<filename.toLocalFile().toStdString()<<std::endl;
- //       return;
- //   }
- //   //std::cerr<<" open "<<filename.toLocalFile().toStdString()<<std::endl;
- // 
-	//std::map<std::string, double> scalingvalues;
-	//std::string name;
- //   double value;
- //   std::string myString;
- //   while(!myFile.eof())
- //   {
- //       getline(myFile, myString);
- //       std::stringstream elem(myString.c_str());
- //       if (elem >> name >> value){
-	//		std::transform(name.begin(), name.end(), name.begin(), ::tolower);
-	//		scalingvalues[name] = value;
- //       }
- //   }
+	std::ifstream myFile;
+    myFile.open(filename.toLocalFile().toStdString());
+    if(!myFile.is_open()){
+        std::cerr<<" unable to open "<<filename.toLocalFile().toStdString()<<std::endl;
+        return;
+    }
+    //std::cerr<<" open "<<filename.toLocalFile().toStdString()<<std::endl;
+  
+	std::map<std::string, double> scalingvalues;
+	std::string name;
+    double value;
+    std::string myString;
+    while(!myFile.eof())
+    {
+        getline(myFile, myString);
+        std::stringstream elem(myString.c_str());
+        if (elem >> name >> value){
+			std::transform(name.begin(), name.end(), name.begin(), ::tolower);
+			scalingvalues[name] = value;
+        }
+    }
 
-	//myFile.close();
+	myFile.close();
 
-	//out << INFO << " Scaling values file : " << filename.fileName() << endl;
-	//out << INFO << " Defined Scaling values : "  << endl;
-	//if (scalingvalues.size()!=0) {
-	//	for (auto it = scalingvalues.begin() ; it != scalingvalues.end() ; ++it ) {
-	//		std::string curname=it->first;
-	//		out << QString::fromStdString(curname) << " = " << it->second << " " << endl;
-	//	}
-	//}
-	//else
-	//	out<< "No scaling value is defined in the file."<<endl;
-
-
-	//m_tablemodel->construct( scalingvalues);
-
- //   emit infoChanged();
+	out << INFO << " Scaling values file : " << filename.fileName() << endl;
+	out << INFO << " Defined Scaling values : "  << endl;
+	if (scalingvalues.size()!=0) {
+		for (auto it = scalingvalues.begin() ; it != scalingvalues.end() ; ++it ) {
+			std::string curname=it->first;
+			out << QString::fromStdString(curname) << " = " << it->second << " " << endl;
+		}
+	}
+	else
+		out<< "No scaling value is defined in the file."<<endl;
 
 
- //   return;
+	m_tablemodel->construct( scalingvalues);
+
+    emit infoChanged();
+
+
+    return;
 }
 
 //void ScalingParameter::applyscaling( HumanBodyModel& hbm, std::string& name, SId& sid, double scalefactor) {
