@@ -27,6 +27,10 @@ namespace piper {
 		boost::filesystem::path relativePath(const boost::filesystem::path &path, const boost::filesystem::path &relative_to)
 		{
 			namespace fs = boost::filesystem;
+
+            if (path.empty())
+                return path;
+
 			// create absolute paths
 			fs::path p = fs::absolute(path);
 			fs::path r = fs::absolute(relative_to);

@@ -1,3 +1,4 @@
+project(BodyDimDB)
 SET(HEADER_FILES 
                  BodyDimDB.h
                  )
@@ -5,6 +6,10 @@ SET(HEADER_FILES
 SET(SOURCE_FILES 
                  BodyDimDB.cpp
                  )
+                 
+SET(DATA_DB_FILES
+                Data/gebod_dimdata.xml
+                )
 
 IF(MSVC)
     ADD_DEFINITIONS(/arch:SSE2)
@@ -23,10 +28,20 @@ if(UNIX)
     set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN")
 endif(UNIX)
 
-add_library(BodyDimDB ${HEADER_FILES} ${SOURCE_FILES})
-target_link_libraries(BodyDimDB tinyxml2)
-INSTALL (TARGETS BodyDimDB DESTINATION lib)
+add_library(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES})
+target_link_libraries(${PROJECT_NAME} tinyxml2)
+
+if(MSVC)
+    add_custom_target("copyBodyDimDB" 
+                      COMMAND ${CMAKE_COMMAND} -E copy "${PROJECT_SOURCE_DIR}/${DATA_DB_FILES}" "${piper-app_BINARY_DIR}/$<CONFIGURATION>"
+					  COMMENT "Copy BodyDimDB"
+	)
+
+endif(MSVC)
+
+INSTALL (TARGETS ${PROJECT_NAME} DESTINATION lib)
 INSTALL (FILES BodyDimDB.h DESTINATION include)
+INSTALL (FILES ${PROJECT_SOURCE_DIR}/${DATA_DB_FILES} DESTINATION bin)
 
 
 #add_subdirectory(test)

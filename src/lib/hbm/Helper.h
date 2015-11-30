@@ -31,9 +31,15 @@
 namespace piper {
 	namespace hbm {
 
+        /** Brief returns a string of the absolute path of the file pointed by the parameter path. This is done by adding the prefix path pointed by the parameter originpath.
+        * In case the parameter path is already absolute, it is returned as is.
+        */
 		HBM_EXPORT std::string absolutePath(std::string const& path, std::string const& originpath);
 
-		boost::filesystem::path relativePath(const boost::filesystem::path &path, const boost::filesystem::path &relative_to);
+
+        /** Brief returns a string of the relative path of the file pointed by the parameter path. The returned path is relative to the path pointed by the parameter relative_to.
+        */
+        HBM_EXPORT boost::filesystem::path relativePath(const boost::filesystem::path &path, const boost::filesystem::path &relative_to);
 
 		std::string space2underscore(std::string const& text);
 

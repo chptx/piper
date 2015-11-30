@@ -281,6 +281,13 @@ QString Context::modelLengthUnit()  {
    return QString::fromStdString(model().metadata().lengthUnit());
 }
 
+QString Context::bodyDimDBFileName(){
+    return QString::fromStdString(_bodyDimDBFileName);
+}
+void Context::setBodyDimDBFileName(std::string filename){
+    _bodyDimDBFileName = filename;
+}
+
 void Context::setModelProperties(std::string const& lengthUnit)
 {
 	model().metadata().setLengthUnit(lengthUnit);
@@ -603,6 +610,14 @@ void Context::setModelProperties(std::string const& lengthUnit)
             addenvModel((*it)[0], (*it)[1], (*it)[2], (*it)[3], m_projectAction);
         }
 
+        //BodyDimDB 
+        element = project.RootElement()->FirstChildElement("BodyDimDB");
+        if (element != nullptr) {
+            if (element->GetText() != nullptr)
+                _bodyDimDBFileName = piper::hbm::absolutePath(element->GetText(), filepathabs);
+        }
+        
+
         // target
         m_target.parseXml(project.RootElement());
         m_target.convertToUnit(units::strToLength.at(model().metadata().lengthUnit()));
@@ -639,6 +654,12 @@ void Context::setModelProperties(std::string const& lengthUnit)
 
         // targetList
         m_target.serializeXml(project.RootElement());
+
+        // body dimension database
+        element = project.NewElement("BodyDimDB");
+        element->SetText( piper::hbm::relativePath(_bodyDimDBFileName, filepathabs).generic_string().c_str());
+        xmlPiper->InsertEndChild(element);
+
 
         // write tinyxml document
         project.SaveFile(file.c_str());

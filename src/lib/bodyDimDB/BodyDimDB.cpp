@@ -23,6 +23,8 @@ bool DataBaseReader::read(std::string filename, BodyDimDB& db){
 		return false;
 	}
 
+    
+
 	tinyxml2::XMLElement* db_root;
 
     db_root=dbfile.FirstChildElement("dimdatabase");
@@ -39,6 +41,8 @@ bool DataBaseReader::read(std::string filename, BodyDimDB& db){
                
         subjectElem=subjectElem->NextSiblingElement("subject");
     }
+
+    dbFileName = filename;
 	_isDBLoaded=true;
     return true;
 }

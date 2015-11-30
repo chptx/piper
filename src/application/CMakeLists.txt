@@ -50,7 +50,7 @@ set(QML_FILES
     module/sofaPositioning/FrameController.qml
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
-    module/bodyDimTargetGen/BodyDimTargetGen.qml
+    module/bodyDimTargetGen/BodyDimTargetGenDialog.qml
     qml/ImportEnvModelDialog.qml
 )
 
@@ -114,7 +114,8 @@ file(COPY ${PIPER_DTD_PATH} DESTINATION .)
 file(COPY ${FORMAT_RULES_PATH} DESTINATION .)
 endif(NOT MSVC_IDE)
 
-    add_dependencies(piper copyAnatomyDb)
+add_dependencies(piper copyAnatomyDb)
+add_dependencies(piper copyBodyDimDB)
 
 install(FILES ${SOFA_SCENES} DESTINATION bin)
 install(FILES ${PIPER_DTD_PATH} DESTINATION bin)

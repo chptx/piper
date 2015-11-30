@@ -27,7 +27,8 @@ using namespace hbm;
 
 BodyDimTargetGen::BodyDimTargetGen()
 {
-   // connect(&Context::instance(), &Context::modelFileChanged, this, &BodyDimTargetGen::bodyDimPers);
+    //connect(&Context::instance(), &Context::modelChanged, this, &BodyDimTargetGen::bodyDimTargetGen);
+    connect(&Context::instance(), &Context::projectFileChanged, this, &BodyDimTargetGen::bodyDimTargetGen);
     bodyDimTargetGen();
 }
 
@@ -39,6 +40,14 @@ QString BodyDimTargetGen::info() const
 void BodyDimTargetGen::bodyDimTargetGen()
 {
     _bodyDb = std::make_shared<BodyDimDB::BodyDimDB>();
+    if (!Context::instance().bodyDimDBFileName().toStdString().empty()){
+        loadDB(QUrl::fromLocalFile(Context::instance().bodyDimDBFileName()));
+    }
+    else
+    {
+        loadDB(QUrl::fromLocalFile(QCoreApplication::applicationDirPath() + "/" + "gebod_dimdata.xml"));
+        Context::instance().setBodyDimDBFileName(std::string(""));  //avoid storing database filename in piperproject as the one used is the default one in the application directory, therefore not relative to the project
+    }
 }
 
 void BodyDimTargetGen::doBodyDimTargetGen(QString const& subjectType, QVariant const & use_percentile, QVariant const & isTransformAbsolute, QVariant const & isPosSeated, QString const& equationName, QStringList const& valuesNameVect, QVariant const& valuesQList, QVariant const& initialValuesQList ){
@@ -197,6 +206,10 @@ void BodyDimTargetGen::loadDB(QUrl filename){
         return;
     }
 
+        if (_reader.isDbLoaded()){
+            Context::instance().setBodyDimDBFileName(filename.toLocalFile().toStdString());
+            Context::log() << SUCCESS << " BodyDimDB : " + filename.toLocalFile() + " successfully loaded" << lendl;
+        }
 }
 
 }

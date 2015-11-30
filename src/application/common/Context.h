@@ -48,6 +48,7 @@ class PIPERCOMMON_EXPORT Context : public QObject
 	Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
     Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
     Q_PROPERTY(QString modelLengthUnit READ modelLengthUnit)
+    Q_PROPERTY(QString bodyDimDBFileName READ bodyDimDBFileName WRITE setBodyDimDBFileName)
 
 public:
     /// @return the unique context
@@ -81,6 +82,8 @@ public:
 	void saveModel(std::string const& modelFile, const bool projectAction = false);
     void addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatrulesFile, std::string const& lengthUnit, const bool projectAction = false);
     void deleteEnvModel(std::string const& name);
+    
+    void setBodyDimDBFileName(std::string filename);
 
     /// @return the current TargetList
     hbm::TargetList& target();
@@ -92,6 +95,8 @@ public:
     QString applicationDirPath() const {return QCoreApplication::applicationDirPath();}
 
     QString modelLengthUnit();
+
+    QString bodyDimDBFileName();
 
     /** Return the logging stream of the application.
      * The log messages are sent to a dedicated log panel in the GUI.
@@ -143,6 +148,7 @@ public slots:
     void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit, const bool projectAction = false);
     void deleteEnvModel(const QString& name);
 
+    void setBodyDimDBFileName(QString filename){ setBodyDimDBFileName(filename.toStdString()); }
 	
     void loadTarget(const QUrl& targetFile, const bool projectAction = false) { loadTarget(targetFile.toLocalFile().toStdString(), projectAction); }
     void saveTarget(const QUrl& targetFile, const bool projectAction = false) { saveTarget(targetFile.toLocalFile().toStdString(), projectAction); }
@@ -206,6 +212,8 @@ private:
 
     QString m_logMessage;
     QTextStream m_logStream;
+
+    std::string _bodyDimDBFileName;
 
 private slots:
 

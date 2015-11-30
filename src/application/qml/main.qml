@@ -6,7 +6,7 @@ import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 import piper.Kriging 1.0
-//import piper.BodyDimTargetGen 1.0
+import piper.BodyDimTargetGen 1.0
 
 import SofaBasics 1.0
 import SofaApplication 1.0
@@ -52,9 +52,9 @@ ApplicationWindow {
             id: myKrigingCtrlPtLoader
         }
 
- //    BodyDimTargetGen {
- //        id: myBodyDimTargetGen
- //    }
+     BodyDimTargetGen {
+         id: myBodyDimTargetGen
+     }
 
 
     Settings {
@@ -331,7 +331,7 @@ ApplicationWindow {
             text: qsTr("BodyDimTargetGen")
             //iconSource: "qrc:///icon/module_personalizing_kriging.png"
 			tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
-            onTriggered: bodyDimTargetGenDialog.open()
+            onTriggered: myBodyDimTargetGenDialog.open()
 		}
         Action {
             id: sofaDisplayAction
@@ -626,8 +626,8 @@ ApplicationWindow {
         }
     }
 
-     BodyDimTargetGen {
-        id: bodyDimTargetGenDialog
+     BodyDimTargetGenDialog {
+        id: myBodyDimTargetGenDialog
      //   onAccepted: {
      //       context.setModelProperties(modelPropertiesDialog.modelLengthUnit)
       //  }

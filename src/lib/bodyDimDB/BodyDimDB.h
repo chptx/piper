@@ -134,6 +134,7 @@ private:
     bool parseCoeff(tinyxml2::XMLElement* coeffElem,  BodyDimDB::Coeff& coeff);
     
 	bool _isDBLoaded;
+    std::string dbFileName;
 };
 
 }
