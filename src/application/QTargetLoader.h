@@ -28,6 +28,7 @@ public:
     void process(hbm::TargetList const& targetList);
 
 signals:
+    void fixedBone(QString boneName);
     void newJointTarget(QString jointName);
     void jointTargetValue(QString jointName, unsigned int dofIndex, double value);
     void finished();
