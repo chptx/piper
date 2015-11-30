@@ -1708,7 +1708,7 @@ namespace piper {
 
 			}
 
-			void delaunaypersona(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, bool mapping){
+			void delaunaypersona(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, bool del_map){
 
 
 
@@ -1731,7 +1731,7 @@ namespace piper {
 
 				/*******************************************Flesh Nodes*************************************************************************/
 				std::vector<point> vec_point;
-				if (mapping == true){
+				if (del_map == true){
 					vec_point = dmp.call_delaunay("foot_initial_contours.node", "foot_final_contours.node", list_foot_ini);
 				}
 				else{

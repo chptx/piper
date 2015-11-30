@@ -185,7 +185,6 @@ void ModelDisplayGLWidget::paintGL()
 		RenderCoordFrames();
 		renderContours();
 		renderNewContour();
-		renderProjPoints();
 		renderLine();
 		renderPoint();
 	}
@@ -207,171 +206,7 @@ void ModelDisplayGLWidget::mousePressEvent(QMouseEvent* event)
 	ylast = event->y();
 }
 
-#ifdef FEATURE_MOUSE_PICKING
-
-void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
-{
-
-	GLfloat winX, winY, z;
-	glm::vec3 ModelCoords;
-	glm::mat4 modelviewMatrix;
-	glm::mat4 projectionMatrix;
-	glm::vec4 viewport;
-	float modelview[16];
-	float projection[16];
-	
-	if ( event->button() == Qt::LeftButton )
-    {
-		winX = event->x();
-		
-		//QT to OpenGL convention
-		winY = size().height() - event->y();
-
-		//Read the depth component from frame buffer.
-		glReadPixels(winX, winY, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &z);
-		glm::vec3 screen = glm::vec3(winX, winY, z);
-		cout << "Screen x" << screen.x << " Screen y: " << screen.y << "Depth z: " << screen.z << "\r\n";
-
-		//Viewport
-		viewport = glm::vec4(0.0f, 0.0f, size().width(), size().height());
-		
-		//Model view matrix
-		mat_modelview.copyDataTo(modelview);
-		modelviewMatrix = glm::make_mat4(modelview);
-
-		//projection matrix
-		mat_proj.copyDataTo(projection);
-		projectionMatrix =  glm::make_mat4(projection);
-
-		//Unproject
-		ModelCoords = glm::unProject(screen, modelviewMatrix, projectionMatrix, viewport);
-		cout<< "x"<< ModelCoords.x <<"y: "<< ModelCoords.y << "z:" << ModelCoords.z << "\r\n";
-
-	}        
-
-}
-
-#endif
-
-
 #ifdef FEATURE_MOUSE_SELECTION
-
-/*
-void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
-{
-
-	if (IsEntityDisplayEnabled) 
-	{
-		IsPickingEnabled = true;
-
-		makeCurrent();
-
-		m_program->setUniformValue(m_matProjUniform, mat_proj);
-		m_program->setUniformValue(m_matMvUniform, mat_modelview);
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-		//update();
-		render_entity_buffers();
-
-		glm::vec3 screenPos;
-		
-		screenPos.x = event->x();
-		screenPos.y = event->y();
-		screenPos.z = 0;
-
-		//Read only back buffer
-		glReadBuffer(GL_BACK);
-
-		glFlush();
-		glFinish();
-
-		glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-
-		unsigned char data[4];
-		glReadPixels(screenPos.x, size().height() - screenPos.y,1,1, GL_RGBA, GL_UNSIGNED_BYTE, data);
-
-		// Convert the color back to an integer ID
-		int pickedID = data[0] + 
-					data[1] * 256 +
-					data[2] * 256*256;
-	
-		if (pickedID == 0x00ffffff){ // Full white, must be the background !
-			cout<< "Background" << "\r\n";
-		}else{
-			map<int , int>:: iterator low;
-			cout << "mesh " << pickedID << "\r\n";
-			low = PickingIDCont.lower_bound(pickedID); 
-			cout <<"Picked ID " << low->first << "||"<< "Entity ID: "<< low->second << "\r\n";
-			
-			//Update the display state of entity
-			map<int, bool>::iterator it = EntityDisplayState.find(low->second);
-			if (it != EntityDisplayState.end())
-			{
-				cout << "Toggle picked entity " << "\r\n";
-				it->second = !it->second;
-			}
-
-			clear_entity_buffers();
-			update_entity_buffers();
-
-			//Higlight the selected entity row
-			UpdateTable(low->second);
-		}
-
-		doneCurrent();
-		update();
-		glFlush();
-		glFinish();
-
-	}
-	else{
-		//Its full model display
-		IsPickingEnabled = true;
-
-		makeCurrent();
-
-		m_program->setUniformValue(m_matProjUniform, mat_proj);
-		m_program->setUniformValue(m_matMvUniform, mat_modelview);
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-		render_model_buffers();
-
-		glm::vec3 screenPos;
-		screenPos.x = event->x();
-		screenPos.y = event->y();
-		screenPos.z = 0;
-
-		//Read only back buffer
-		glReadBuffer(GL_BACK);
-
-		glFlush();
-		glFinish();
-
-		glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-
-		unsigned char data[4];
-		glReadPixels(screenPos.x, size().height() - screenPos.y, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, data);
-
-		// Convert the color back to an integer ID
-		int pickedID = data[0] +
-			data[1] * 256 +
-			data[2] * 256 * 256;
-		
-		cout << "Picked Node ID " << pickedID << "\r\n";
-
-		doneCurrent();
-		update();
-		glFlush();
-		glFinish();
-
-		IsPickingEnabled = false;
-
-	}
-
-
-}
-*/
-
 
 void ModelDisplayGLWidget::addElement(Element1D const& elem)
 {	
@@ -401,8 +236,6 @@ void ModelDisplayGLWidget::addElement(Element1D const& elem)
 
 
 }
-
-
 
 void ModelDisplayGLWidget::addElement(Element2D const& elem)
 {
@@ -713,8 +546,6 @@ void ModelDisplayGLWidget::addElement(Element3D const& elem)
 			}
 }
 
-
-
 glm::vec3 getColorID(unsigned int colID )
 {
 	int r = (colID & 0x000000FF) >>  0;
@@ -723,8 +554,6 @@ glm::vec3 getColorID(unsigned int colID )
 	
 	return glm::vec3( r / 255.0f, g / 255.0f, b / 255.0f );
 }
-
-
 
 void ModelDisplayGLWidget::UpdateEntityDisplayBuffers(unsigned int entity_id,bool entity_state)
 {
@@ -740,7 +569,6 @@ void ModelDisplayGLWidget::UpdateEntityDisplayBuffers(unsigned int entity_id,boo
 	cout << __LINE__ << "\r\n";
 }
 
-
 void ModelDisplayGLWidget::InvertEntityDisplayState()
 {
 	clear_entity_buffers();
@@ -753,9 +581,6 @@ void ModelDisplayGLWidget::InvertEntityDisplayState()
 	update_entity_buffers();
 	
 }
-
-
-
 
 void ModelDisplayGLWidget::ResetEntityDisplayState()
 {
@@ -773,10 +598,6 @@ void ModelDisplayGLWidget::ClearEntityDisplayState()
 {
 	clear_entity_buffers();
 }
-
-
-
-
 
 void ModelDisplayGLWidget::update_entity_buffers()
 {
@@ -852,8 +673,6 @@ void ModelDisplayGLWidget::update_entity_buffers()
 
 }
 
-
-
 void ModelDisplayGLWidget::prepare_entity_buffers()
 {
 	Metadata::EntityCont const& entities = m_humanBodyModel->metadata().entities();
@@ -924,13 +743,7 @@ void ModelDisplayGLWidget::prepare_entity_buffers()
 
 }
 
-
-
-
 #endif 
-
-
-
 
 void ModelDisplayGLWidget::mouseMoveEvent(QMouseEvent* event)
 {
@@ -1115,12 +928,11 @@ void ModelDisplayGLWidget::EnableEntityDisplay(bool entityDisplayState)
 	//Set state of entity display
 	IsEntityDisplayEnabled = entityDisplayState;
 
-
 }
 
 void ModelDisplayGLWidget::pushElement(const piper::hbm::ElementType& ElementType, double x, double y, double z, double vbElem[4 * 3], double vertices[8 * 3], int i){
 	if (ElementType == ElementType::ELT_BAR){
-		if (MODIFIED_STATE == 1){
+		if (MODIFIED_STATE == true){
 			mod_elt_bar.push_back(x);
 			mod_elt_bar.push_back(y);
 			mod_elt_bar.push_back(z);
@@ -1137,7 +949,7 @@ void ModelDisplayGLWidget::pushElement(const piper::hbm::ElementType& ElementTyp
 	else if (ElementType == ElementType::ELT_TRI){
 		for (int i = 0; i < 3; ++i)
 		{
-			if (MODIFIED_STATE == 1){
+			if (MODIFIED_STATE == true){
 				// push vertex coords into vtriangles
 				mod_vtriangles.push_back(vbElem[3 * i + 0]);
 				mod_vtriangles.push_back(vbElem[3 * i + 1]);
@@ -1177,7 +989,7 @@ void ModelDisplayGLWidget::pushElement(const piper::hbm::ElementType& ElementTyp
 		int ii[3] = { 0, 1, 2 };
 		for (int i = 0; i < 3; ++i)
 		{
-			if (MODIFIED_STATE == 1){
+			if (MODIFIED_STATE == true){
 				// push vertex coords into vquadtriangles
 				mod_vquadtriangles.push_back(vbElem[3 * ii[i] + 0]);
 				mod_vquadtriangles.push_back(vbElem[3 * ii[i] + 1]);
@@ -1185,9 +997,9 @@ void ModelDisplayGLWidget::pushElement(const piper::hbm::ElementType& ElementTyp
 			}
 			else{
 				// push vertex coords into vquadtriangles
-				mod_vquadtriangles.push_back(vbElem[3 * ii[i] + 0]);
-				mod_vquadtriangles.push_back(vbElem[3 * ii[i] + 1]);
-				mod_vquadtriangles.push_back(vbElem[3 * ii[i] + 2]);
+				vquadtriangles.push_back(vbElem[3 * ii[i] + 0]);
+				vquadtriangles.push_back(vbElem[3 * ii[i] + 1]);
+				vquadtriangles.push_back(vbElem[3 * ii[i] + 2]);
 			}
 
 			// push color rgb into cquadtriangles
@@ -1216,7 +1028,7 @@ void ModelDisplayGLWidget::pushElement(const piper::hbm::ElementType& ElementTyp
 	else if (ElementType == ElementType::ELT_TETRA){
 		for (int j = 0; j < 3; ++j)
 		{
-			if (MODIFIED_STATE == 1){
+			if (MODIFIED_STATE == true){
 				// push coords of vertex j of triangle i into vtriangles
 				mod_vtriangles.push_back(vertices[((i + j) % 4) * 3 + 0]);
 				mod_vtriangles.push_back(vertices[((i + j) % 4) * 3 + 1]);
@@ -1256,7 +1068,7 @@ void ModelDisplayGLWidget::pushElement(const piper::hbm::ElementType& ElementTyp
 		int itri[3] = { x, y, z };
 		for (int j = 0; j < 3; ++j)
 		{
-			if (MODIFIED_STATE == 1){
+			if (MODIFIED_STATE == true){
 				// push coords of vertex j of triangle i into vtriangles
 				mod_vtriangles.push_back(vertices[3 * itri[j] + 0]);
 				mod_vtriangles.push_back(vertices[3 * itri[j] + 1]);
@@ -1295,7 +1107,7 @@ void ModelDisplayGLWidget::pushElement(const piper::hbm::ElementType& ElementTyp
 
 		for (int i = 0; i < 3; ++i)
 		{
-			if (MODIFIED_STATE == 1){
+			if (MODIFIED_STATE == true){
 				// push vertex coords into vquadtriangles
 				mod_vquadtriangles.push_back(vertices[3 * itri[i] + 0]);
 				mod_vquadtriangles.push_back(vertices[3 * itri[i] + 1]);
@@ -1336,7 +1148,7 @@ void ModelDisplayGLWidget::pushElement(const piper::hbm::ElementType& ElementTyp
 		int itri[3] = { x, y, z };
 		for (int i = 0; i < 3; ++i)
 		{
-			if (MODIFIED_STATE == 1){
+			if (MODIFIED_STATE == true){
 				// push vertex coords into vquadtriangles
 				mod_vquadtriangles.push_back(vertices[3 * itri[i] + 0]);
 				mod_vquadtriangles.push_back(vertices[3 * itri[i] + 1]);
@@ -1344,9 +1156,9 @@ void ModelDisplayGLWidget::pushElement(const piper::hbm::ElementType& ElementTyp
 			}
 			else{
 				// push vertex coords into vquadtriangles
-				mod_vquadtriangles.push_back(vertices[3 * itri[i] + 0]);
-				mod_vquadtriangles.push_back(vertices[3 * itri[i] + 1]);
-				mod_vquadtriangles.push_back(vertices[3 * itri[i] + 2]);
+				vquadtriangles.push_back(vertices[3 * itri[i] + 0]);
+				vquadtriangles.push_back(vertices[3 * itri[i] + 1]);
+				vquadtriangles.push_back(vertices[3 * itri[i] + 2]);
 			}
 			
 			// push color rgb into cquadtriangles
@@ -2327,11 +2139,10 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D(Vector3d normal, double di
 					if (d <= 0 && d2 >= 0){
 						pushElement(ElementType::ELT_BAR, p[0], p[1], p[2]);
 
-						double point[3] = { pNode->getCoordX(), pNode->getCoordY(), pNode->getCoordZ() };
-						vector<double> proj_pt = projection(normal, origin, point);
-						vproj_pts.push_back(point[0]);
-						vproj_pts.push_back(point[1]);
-						vproj_pts.push_back(point[2]);
+						vector<double> proj_pt = projection(normal, origin, p);
+						vproj_pts.push_back(proj_pt[0]);
+						vproj_pts.push_back(proj_pt[1]);
+						vproj_pts.push_back(proj_pt[2]);
 						vproj_cpts.push_back(colorR);
 						vproj_cpts.push_back(colorG);
 						vproj_cpts.push_back(colorB);
@@ -2383,8 +2194,9 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal, double di
 		if (pElement2D->getType() == ElementType::ELT_TRI)
 		{
 			int checker = 0;
+			double p[3];
 			for (int i = 0; i < 3; ++i){
-				double p[] = { vbElem[3 * i + 0], vbElem[3 * i + 1], vbElem[3 * i + 2] };
+				p[0] = vbElem[3 * i + 0]; p[1] = vbElem[3 * i + 1]; p[2] = vbElem[3 * i + 2];
 				double d = plane_parallel(normal, distance, origin, p, 1);
 				if (d >= 0){
 					checker++;
@@ -2396,6 +2208,14 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal, double di
 			}
 			if (checker == 0){
 				pushElement(ElementType::ELT_TRI, 0, 0, 0, vbElem);
+
+				vector<double> proj_pt = projection(normal, origin, p);
+				vproj_pts.push_back(proj_pt[0]);
+				vproj_pts.push_back(proj_pt[1]);
+				vproj_pts.push_back(proj_pt[2]);
+				vproj_cpts.push_back(colorR);
+				vproj_cpts.push_back(colorG);
+				vproj_cpts.push_back(colorB);
 			}
 		}
 		else if (pElement2D->getType() == ElementType::ELT_TRI_THICK)
@@ -2409,8 +2229,9 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal, double di
 			for (int tri = 0; tri < 2; ++tri)
 			{
 				int checker = 0;
+				double p[3];
 				for (int i = 0; i < 3; ++i){
-					double p[] = { vbElem[3 * ii[i] + 0], vbElem[3 * ii[i] + 1], vbElem[3 * ii[i] + 2] };
+					p[0] = vbElem[3 * ii[i] + 0]; p[1] = vbElem[3 * ii[i] + 1]; p[2] = vbElem[3 * ii[i] + 2];
 					double d = plane_parallel(normal, distance, origin, p, 1);
 					if (d >= 0){
 						checker++;
@@ -2422,6 +2243,14 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal, double di
 				}
 				if (checker == 0){
 					pushElement(ElementType::ELT_QUAD, 0, 0, 0, vbElem);
+
+					vector<double> proj_pt = projection(normal, origin, p);
+					vproj_pts.push_back(proj_pt[0]);
+					vproj_pts.push_back(proj_pt[1]);
+					vproj_pts.push_back(proj_pt[2]);
+					vproj_cpts.push_back(colorR);
+					vproj_cpts.push_back(colorG);
+					vproj_cpts.push_back(colorB);
 				}
 			}
 			ii[0] = 2;
@@ -2477,8 +2306,10 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 			for (int i = 0; i < 4; ++i)
 			{
 				int checker = 0;
+				double p[3];
 				for (int j = 0; j < 3; ++j){
-					double p[] = { vertices[((i + j) % 4) * 3 + 0], vertices[((i + j) % 4) * 3 + 1], vertices[((i + j) % 4) * 3 + 2] };
+					p[0] = vertices[((i + j) % 4) * 3 + 0]; p[1] = vertices[((i + j) % 4) * 3 + 1]; p[2] = vertices[((i + j) % 4) * 3 + 2];
+
 					double d = plane_parallel(normal, distance, origin, p, 1);
 					if (d >= 0){
 						checker++;
@@ -2490,6 +2321,14 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 				}
 				if (checker == 0){
 					pushElement(ElementType::ELT_TETRA, 0, 0, 0, 0, vertices, i);
+
+					vector<double> proj_pt = projection(normal, origin, p);
+					vproj_pts.push_back(proj_pt[0]);
+					vproj_pts.push_back(proj_pt[1]);
+					vproj_pts.push_back(proj_pt[2]);
+					vproj_cpts.push_back(colorR);
+					vproj_cpts.push_back(colorG);
+					vproj_cpts.push_back(colorB);
 				}
 			}
 		}
@@ -2504,8 +2343,9 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 				itri[2] = i * 3 + 2;
 
 				int checker = 0;
+				double p[3];
 				for (int j = 0; j < 3; ++j){
-					double p[] = { vertices[3 * itri[j] + 0], vertices[3 * itri[j] + 1], vertices[3 * itri[j] + 2] };
+					p[0] = vertices[3 * itri[j] + 0]; p[1] = vertices[3 * itri[j] + 1];p[2] = vertices[3 * itri[j] + 2];
 					double d = plane_parallel(normal, distance, origin, p, 1);
 					if (d >= 0){
 						checker++;
@@ -2518,6 +2358,14 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 
 				if (checker == 0){
 					pushElement(ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
+
+					vector<double> proj_pt = projection(normal, origin, p);
+					vproj_pts.push_back(proj_pt[0]);
+					vproj_pts.push_back(proj_pt[1]);
+					vproj_pts.push_back(proj_pt[2]);
+					vproj_cpts.push_back(colorR);
+					vproj_cpts.push_back(colorG);
+					vproj_cpts.push_back(colorB);
 				}
 
 			}
@@ -2538,8 +2386,9 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 					itri[2] = iquad[(2 * j + 2) % 4];
 
 					int checker = 0;
+					double p[3];
 					for (int i = 0; i < 3; ++i){
-						double p[] = { vertices[3 * itri[i] + 0], vertices[3 * itri[i] + 0], vertices[3 * itri[i] + 0] };
+						p[0] = vertices[3 * itri[i] + 0]; p[1] = vertices[3 * itri[i] + 0]; p[2] = vertices[3 * itri[i] + 0];
 						double d = plane_parallel(normal, distance, origin, p, 1);
 						if (d >= 0){
 							checker++;
@@ -2552,6 +2401,14 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 
 					if (checker == 0){
 						pushElement(ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
+
+						vector<double> proj_pt = projection(normal, origin, p);
+						vproj_pts.push_back(proj_pt[0]);
+						vproj_pts.push_back(proj_pt[1]);
+						vproj_pts.push_back(proj_pt[2]);
+						vproj_cpts.push_back(colorR);
+						vproj_cpts.push_back(colorG);
+						vproj_cpts.push_back(colorB);
 					}
 				}
 			}
@@ -2602,8 +2459,9 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 
 
 					int checker = 0;
+					double p[3];
 					for (int i = 0; i < 3; ++i){
-						double p[] = { vertices[3 * itri[i] + 0], vertices[3 * itri[i] + 1], vertices[3 * itri[i] + 2] };
+						p[0] = vertices[3 * itri[i] + 0];p[1] = vertices[3 * itri[i] + 1];p[2] = vertices[3 * itri[i] + 2];
 						double d = plane_parallel(normal, distance, origin, p, 1);
 						if (d >= 0){
 							checker++;
@@ -2616,6 +2474,14 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 
 					if (checker == 0){
 						pushElement(ElementType::ELT_HEXA, itri[0], itri[1], itri[2], 0, vertices);
+
+						vector<double> proj_pt = projection(normal, origin, p);
+						vproj_pts.push_back(proj_pt[0]);
+						vproj_pts.push_back(proj_pt[1]);
+						vproj_pts.push_back(proj_pt[2]);
+						vproj_cpts.push_back(colorR);
+						vproj_cpts.push_back(colorG);
+						vproj_cpts.push_back(colorB);
 					}
 
 				}
@@ -2664,61 +2530,7 @@ void ModelDisplayGLWidget::render_model_buffers()
 
 		m_program->setUniformValue(m_quadTri, 0);
 
-		if (MODIFIED_STATE == false){
-			// render GL_LINES
-
-			m_program->setAttributeArray(m_posAttr, GL_FLOAT, elt_bar.data(), 3);
-
-			if (IsPickingEnabled) {
-				m_program->setAttributeArray(m_colAttr, GL_FLOAT, nodeID_clines.data(), 3);
-			}
-			else {
-
-				m_program->setAttributeArray(m_colAttr, GL_FLOAT, elt_bar_c.data(), 3);
-			}
-
-
-			vector<float>::size_type numLineVertices = elt_bar.size() / 3;
-			glDrawArrays(GL_LINES, 0, numLineVertices);
-
-			// render GL_TRIANGLES
-			m_program->enableAttributeArray(m_barycentric);
-			m_program->setAttributeArray(m_posAttr, GL_FLOAT, vtriangles.data(), 3);
-
-			if (IsPickingEnabled) {
-				m_program->setAttributeArray(m_colAttr, GL_FLOAT, nodeID_ctriangles.data(), 3);
-			}
-			else {
-				m_program->setAttributeArray(m_colAttr, GL_FLOAT, ctriangles.data(), 3);
-			}
-
-			m_program->setAttributeArray(m_barycentric, GL_FLOAT, bctriangles.data(), 3);
-
-			vector<float>::size_type numTriangleVertices = vtriangles.size() / 3;
-			glDrawArrays(GL_TRIANGLES, 0, numTriangleVertices);
-
-			m_program->disableAttributeArray(m_barycentric);
-
-			// render GL_TRIANGLES for quads
-
-			m_program->enableAttributeArray(m_barycentric);
-			m_program->setAttributeArray(m_posAttr, GL_FLOAT, vquadtriangles.data(), 3);
-
-			if (IsPickingEnabled) {
-				m_program->setAttributeArray(m_colAttr, GL_FLOAT, nodeID_cquadtriangles.data(), 3);
-			}
-			else {
-				m_program->setAttributeArray(m_colAttr, GL_FLOAT, cquadtriangles.data(), 3);
-			}
-			m_program->setAttributeArray(m_barycentric, GL_FLOAT, bcquadtriangles.data(), 3);
-			m_program->setUniformValue(m_quadTri, 1);
-
-			vector<float>::size_type numQuadTriangleVertices = vquadtriangles.size() / 3;
-			glDrawArrays(GL_TRIANGLES, 0, numQuadTriangleVertices);
-
-			m_program->disableAttributeArray(m_barycentric);
-		}
-		else{
+		if (MODIFIED_STATE == true){
 			// render GL_LINES
 
 			m_program->setAttributeArray(m_posAttr, GL_FLOAT, mod_elt_bar.data(), 3);
@@ -2771,6 +2583,62 @@ void ModelDisplayGLWidget::render_model_buffers()
 			glDrawArrays(GL_TRIANGLES, 0, numQuadTriangleVertices);
 
 			m_program->disableAttributeArray(m_barycentric);
+		}
+		else{
+
+			// render GL_LINES
+
+			m_program->setAttributeArray(m_posAttr, GL_FLOAT, elt_bar.data(), 3);
+
+			if (IsPickingEnabled) {
+				m_program->setAttributeArray(m_colAttr, GL_FLOAT, nodeID_clines.data(), 3);
+			}
+			else {
+
+				m_program->setAttributeArray(m_colAttr, GL_FLOAT, elt_bar_c.data(), 3);
+			}
+
+
+			vector<float>::size_type numLineVertices = elt_bar.size() / 3;
+			glDrawArrays(GL_LINES, 0, numLineVertices);
+
+			// render GL_TRIANGLES
+			m_program->enableAttributeArray(m_barycentric);
+			m_program->setAttributeArray(m_posAttr, GL_FLOAT, vtriangles.data(), 3);
+
+			if (IsPickingEnabled) {
+				m_program->setAttributeArray(m_colAttr, GL_FLOAT, nodeID_ctriangles.data(), 3);
+			}
+			else {
+				m_program->setAttributeArray(m_colAttr, GL_FLOAT, ctriangles.data(), 3);
+			}
+
+			m_program->setAttributeArray(m_barycentric, GL_FLOAT, bctriangles.data(), 3);
+
+			vector<float>::size_type numTriangleVertices = vtriangles.size() / 3;
+			glDrawArrays(GL_TRIANGLES, 0, numTriangleVertices);
+
+			m_program->disableAttributeArray(m_barycentric);
+
+			// render GL_TRIANGLES for quads
+
+			m_program->enableAttributeArray(m_barycentric);
+			m_program->setAttributeArray(m_posAttr, GL_FLOAT, vquadtriangles.data(), 3);
+
+			if (IsPickingEnabled) {
+				m_program->setAttributeArray(m_colAttr, GL_FLOAT, nodeID_cquadtriangles.data(), 3);
+			}
+			else {
+				m_program->setAttributeArray(m_colAttr, GL_FLOAT, cquadtriangles.data(), 3);
+			}
+			m_program->setAttributeArray(m_barycentric, GL_FLOAT, bcquadtriangles.data(), 3);
+			m_program->setUniformValue(m_quadTri, 1);
+
+			vector<float>::size_type numQuadTriangleVertices = vquadtriangles.size() / 3;
+			glDrawArrays(GL_TRIANGLES, 0, numQuadTriangleVertices);
+
+			m_program->disableAttributeArray(m_barycentric);
+			
 		}
 
 
@@ -3032,8 +2900,6 @@ void ModelDisplayGLWidget::RenderCoordFrames()
 		m_program->disableAttributeArray(m_colAttr);
 		m_program->disableAttributeArray(m_posAttr);
 }
-
-
 
 #endif
 
@@ -3415,21 +3281,33 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 						switch (j){
 							case 0:
 								plane_pt1[0] = x;		plane_pt1[1] = y;		plane_pt1[2] = z;
+								f0[0] = x;				f0[1] = y;				f0[2] = z;
 								break;
 							case 1:
 								plane_pt2[0] = x;		plane_pt2[1] = y;		plane_pt2[2] = z;
+								f1[0] = x;				f1[1] = y;				f1[2] = z;
 								break;
 							case 2:
 								plane_pt3[0] = x;		plane_pt3[1] = y;		plane_pt3[2] = z;
+								f2[0] = x;				f2[1] = y;				f2[2] = z;
 								break;
 						}
-
-						
 						j++;
 						flag++;
 					}
 					renderContours();
-					contourFrames(contourPoints);
+
+					Vector3d First((f1[0] - f0[0]), (f1[1] - f0[1]), (f1[2] - f0[2]));
+					Vector3d Second((f2[0] - f0[0]), (f2[1] - f0[1]), (f2[2] - f0[2]));
+
+					//Get Third Direction
+					Vector3d Third = First.cross(Second);
+
+					// CLIPPING ===========================================
+
+					f3[0] = Third.x();				f3[1] = Third.y();				f3[2] = Third.z();
+
+					frame1 = First;		frame2 = Second;	frame3 = Third;
 				}
 				else{
 					Context::log() << "Empty" << endl;
@@ -3791,34 +3669,6 @@ void ModelDisplayGLWidget::entityModelDisplay(string entity_name){
 	}
 }
 
-void ModelDisplayGLWidget::contourFrames(double contourPoints[9])
-{
-	Vector3d First((contourPoints[3] - contourPoints[0]), (contourPoints[4] - contourPoints[1]), (contourPoints[5] - contourPoints[2]));
-	Vector3d Second((contourPoints[6] - contourPoints[0]), (contourPoints[7] - contourPoints[1]), (contourPoints[8] - contourPoints[2]));
-
-	//Get Third Direction
-	Vector3d Third = First.cross(Second);
-
-	//Get Second Dir
-	Second = Third.cross(First);
-
-	// CLIPPING ===========================================
-
-	f0[0] = contourPoints[0];		f0[1] = contourPoints[1];		f0[2] = contourPoints[2];
-	f1[0] = contourPoints[3];		f1[1] = contourPoints[4];		f1[2] = contourPoints[5];
-	f2[0] = contourPoints[6];		f2[1] = contourPoints[7];		f2[2] = contourPoints[8];
-	f3[0] = Third.x();				f3[1] = Third.y();				f3[2] = Third.z();
-
-	frame1 = First;		frame2 = Second;	frame3 = Third;
-
-	// CLIPPING ===========================================
-
-	for (int i = 0; i < 9; i++){
-		cout << i << " :: " << contourPoints[i] << "\n";
-	}
-
-}
-
 void ModelDisplayGLWidget::serializePoints(tinyxml2::XMLElement* ele, double x, double y, double z){
 	stringstream values;
 	values << x << " " << y << " " << z;
@@ -3875,7 +3725,7 @@ void ModelDisplayGLWidget::readContourFile(string const& file){
 	}
 }
 
-void ModelDisplayGLWidget::writeXML(){
+void ModelDisplayGLWidget::writeXML(string const& file){
 
 	//DECLARATION --------------------------------
 
@@ -4032,7 +3882,15 @@ void ModelDisplayGLWidget::writeXML(){
 			}
 		}
 		// write tinyxml document
-		model.SaveFile("test.xml");
+
+		std::string _modelFile(file);
+		if (QFileInfo(QString::fromStdString(_modelFile)).suffix() != "xml")
+			_modelFile += ".xml";
+
+		char *cstr = new char[_modelFile.length() + 1];
+		strcpy(cstr, _modelFile.c_str());
+		
+		model.SaveFile(cstr);
 	}
 }
 
@@ -4115,7 +3973,6 @@ void ModelDisplayGLWidget::removeContourPoint(){
 		}
 	}
 }
-
 
 vector<double> ModelDisplayGLWidget::projection(Vector3d normal, double origin[3], double point[3]){
 	normal.normalize();
@@ -4233,22 +4090,6 @@ vector<ModelDisplayGLWidget::Point> ModelDisplayGLWidget::convex_hull(vector<Mod
 	return H;
 }
 
-void ModelDisplayGLWidget::renderProjPoints()
-{
-	m_program->enableAttributeArray(m_posAttr);
-	m_program->enableAttributeArray(m_colAttr);
-
-	//Change point size
-	glPointSize(3.0f);
-	m_program->setAttributeArray(m_posAttr, GL_FLOAT, vproj_pts.data(), 3);
-	m_program->setAttributeArray(m_colAttr, GL_FLOAT, vproj_cpts.data(), 3);
-	vector<float>::size_type numLineVertices2 = vproj_pts.size() / 3;
-	glDrawArrays(GL_POINTS, 0, numLineVertices2);
-
-	m_program->disableAttributeArray(m_posAttr);
-	m_program->disableAttributeArray(m_colAttr);
-}
-
 void ModelDisplayGLWidget::renderNewContour()
 {
 	m_program->enableAttributeArray(m_posAttr);
@@ -4342,28 +4183,17 @@ void ModelDisplayGLWidget::plotPlane(double o1[3], double o1_far[3], double o2[3
 		plotLine(o1_far, o1);
 
 		update();
+
+		Vector3d First((o1_far[0] - o1[0]), (o1_far[1] - o1[1]), (o1_far[2] - o1[2]));
+		Vector3d Second((o2[0] - o1[0]), (o2[1] - o1[1]), (o2[2] - o1[2]));
+		Vector3d normal = First.cross(Second);
+
+		f0[0] = o1[0];	f0[1] = o1[1];	f0[2] = o1[2];
+
+		frame1 = First;		frame2 = Second;	frame3 = normal;
+
 	}
 }
-
-void ModelDisplayGLWidget::sectionBetween(double o1[3], double o1_far[3], double o2[3], double o2_far[3], int side){
-
-	Vector3d First((o1_far[0] - o1[0]), (o1_far[1] - o1[1]), (o1_far[2] - o1[2]));
-	Vector3d Second((o2[0] - o1[0]), (o2[1] - o1[1]), (o2[2] - o1[2]));
-	Vector3d normal = First.cross(Second);
-	normal.normalize();
-	prepare_buffers(normal, o1, side);
-}
-
-void ModelDisplayGLWidget::sliceBetween(double o1[3], double o1_far[3], double o2[3], double o2_far[3], int thickness){
-
-	Vector3d First((o1_far[0] - o1[0]), (o1_far[1] - o1[1]), (o1_far[2] - o1[2]));
-	Vector3d Second((o2[0] - o1[0]), (o2[1] - o1[1]), (o2[2] - o1[2]));
-	Vector3d normal = First.cross(Second);
-	normal.normalize();
-	prepare_buffers(normal, 3.0, o1);
-}
-
-
 
 void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 {

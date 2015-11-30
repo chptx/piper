@@ -39,7 +39,7 @@ ScrollView {
                         width:childrenRect.width
                         Action {
                             id: openContourAction
-                            text: qsTr("Open")
+                            text: qsTr("Open Contour file")
                             tooltip: qsTr("Open contour file")
                             iconSource: "qrc:///icon/document-open.png"
                             onTriggered: openContourDialog.open()
@@ -56,17 +56,18 @@ ScrollView {
                         }
                         Action {
                             id: saveConotourAction
-                            text: qsTr("Save as")
+                            text: qsTr("Save Contour as")
                             iconSource: "qrc:///icon/document-save.png"
                             onTriggered: saveAsDialog.open()
                         }
-                        ToolButton { action: openContourAction }
-                        Button {
-                            id: writeContoursXML
-                            text: "Write XML"
-                            tooltip: "Write XML"
-                            onClicked: {
-                                myIitd.writeXML()
+                        ToolButton { action: saveConotourAction }
+                        FileDialog {
+                            id: saveAsDialog
+                            title: qsTr("Save contour as...")
+                            selectExisting: false
+                            nameFilters: ["Contour files (*.xml)"]
+                            onAccepted: {
+                                myIitd.saveContour(saveAsDialog.fileUrl)
                             }
                         }
                     }
@@ -215,6 +216,7 @@ ScrollView {
                     model: myContourDisplay.getModel()
 
                     function processClickedItem2(index) {
+                        myIitd.setClipAxis(3);
                         myContourPointsDisplay.listContourPoints(listView.currentRow + 1,index)
                         myIitd.singleContourDisplay(index)
                     }
@@ -277,63 +279,6 @@ ScrollView {
                             tooltip: "Modify Point"
                             onClicked: {
                                myIitd.modifyContourPoint();
-                            }
-                        }
-                    }
-                }
-                GroupBox{
-                    title:"Section View"
-                    ColumnLayout{
-                        RowLayout {
-                            ExclusiveGroup { id: radioSides }
-                            RadioButton {id: clipPos; text: "+ve"; exclusiveGroup: radioSides ; checked: true ;property int a: 0;
-                                onClicked:{
-                                    myIitd.setClipSide(a);
-                                }
-                            }
-                            RadioButton {id: clipNeg; text: "-ve"; exclusiveGroup: radioSides;property int a: 1;
-                                onClicked:{
-                                    myIitd.setClipSide(a);
-                                }
-                            }
-                        }
-                        RowLayout{
-                            Button {
-                                id: clipPlane
-                                text: "Disect"
-                                tooltip: "Disect"
-                                onClicked: {
-                                   clipping()
-                                }
-                            }
-                        }
-                    }
-                }
-                GroupBox{
-                    title:"Slice View"
-                    ColumnLayout{
-                        RowLayout{
-                            Label{ text:"Slice Tickness"}
-                            SpinBox { id: sliceDistance;
-                                decimals: 2
-                                minimumValue: 0
-                                maximumValue: 999
-                                stepSize: 1
-                                value: 3.00
-                                onValueChanged: {
-                                    myIitd.setSliceDistance(sliceDistance.value);
-                                }
-                            }
-                        }
-
-                        RowLayout{
-                            Button {
-                                id: slicePlane
-                                text: "Slice"
-                                tooltip: "Slice"
-                                onClicked: {
-                                    slicing()
-                                }
                             }
                         }
                     }
