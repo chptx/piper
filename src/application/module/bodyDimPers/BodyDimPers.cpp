@@ -13,7 +13,7 @@
 #include "common/Context.h"
 #include "common/XMLValidationProcess.h"
 
-#include "bodyDimPers/bodyDimPersPiperInterface.h"
+//#include "bodyDimPers/bodyDimPersPiperInterface.h"
 
 #include "kriging/KrigingPiperInterface.h"
 #include "kriging/CtrlPtLoader.h"
@@ -43,7 +43,7 @@ void BodyDimPers::bodyDimPers()
 
 void BodyDimPers::doBodyDimPers(QString const& subjectType, QVariant const & use_percentile, QVariant const & isTransformAbsolute, QVariant const & isPosSeated, QString const& equationName, QStringList const& valuesNameVect, QVariant const& valuesQList, QVariant const& initialValuesQList ){
    // m_info.clear();
-  
+    /*
 
     QTextStream out(&m_info, QIODevice::WriteOnly);
     out << INFO << "test bodydimpers"<<endl;
@@ -178,7 +178,7 @@ void BodyDimPers::doBodyDimPers(QString const& subjectType, QVariant const & use
         Context::log() << FAILEDMSG << QStringLiteral("Error while Generating target control points from anthropometric dimensions : ")<<  e.what() << lendl ;
         emit infoChanged();
         return;
-    }
+    }*/
     return;
 }
 

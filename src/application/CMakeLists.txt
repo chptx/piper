@@ -50,7 +50,7 @@ set(QML_FILES
     module/sofaPositioning/FrameController.qml
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
-    module/bodyDimPers/BodyDimPers.qml
+    qml/BodyDimPers.qml
     qml/ImportEnvModelDialog.qml
 )
 
@@ -79,7 +79,7 @@ message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPython hbm pipercommon KrigingDeformation anatomyDB)
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPython hbm pipercommon KrigingDeformation anatomyDB BodyDimPersonalizing)
 
 install(TARGETS piper
     RUNTIME DESTINATION bin) # BUNDLE DESTINATION . COMPONENT Runtime - I think it is ony for macosx bundle

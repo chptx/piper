@@ -2,19 +2,22 @@ import QtQuick 2.3
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
 import piper.BodyDimPers 1.0
-import piper.Kriging 1.0
+//import piper.Kriging 1.0
 
 
-import Qt.labs.settings 1.0
+//import Qt.labs.settings 1.0
 
-import SofaBasics 1.0
-import SofaTools 1.0
-import SofaWidgets 1.0
+//import SofaBasics 1.0
+//import SofaTools 1.0
+//import SofaWidgets 1.0
 
 
-import piper.SofaDisplay 1.0
+//import piper.SofaDisplay 1.0
 
-Item {
+Dialog {
+    title: "Body Dimensions Target Generator"
+    standardButtons: StandardButton.Close | StandardButton.Cancel | StandardButton.Apply | StandardButton.Reset
+    visible: false
 
 	 property string subject:"child"
 	 property string equation:"age"
@@ -22,25 +25,15 @@ Item {
 	 property var valuesName:[]
 	 property var initialValues:[]
 
- SofaDisplay {
-		id: mySofaDisplay
-	}
- Kriging {
-        id: myKriging
-    }
- 	Component.onCompleted: {
-        sofaScene.asynchronous = true;
 
-        if (Qt.resolvedUrl(sofaScene.source) === "file:BodyDimDisplay.py")
-			sofaScene.reload()
-        else
-			sofaScene.source = "file:BodyDimDisplay.py";
-		visible = true;
-        sofaScene.statusChanged.connect(resetScene)
-        context.modelChanged.connect(resetSofa)
+ 	Component.onCompleted: {
+        width=500;
+    //    context.modelChanged.connect(resetPropertyWindow);
+
 	}
+
     Component.onDestruction: {
-        sofaScene.source = "";
+        
     }
 
 
@@ -288,21 +281,19 @@ onClicked:{
 							   }
 
 						   }
-		RowLayout{	
-			anchors.bottom: parent.bottom
-			 Button {
-					id : applyBtn
-					text: "apply"
-                
-                    action: applyBodyDimPers
-                }
-			Button {
-					id : krigingBtn
-					text: "kriging"
-                   
-                    action: applyKriging
-                }
-			}
+		//RowLayout{	
+		//	anchors.bottom: parent.bottom
+			// Button {
+			//		id : applyBtn
+			//		text: "apply"
+            //        action: applyBodyDimPers
+            //    }
+			//Button {
+			//		id : krigingBtn
+			//		text: "kriging"
+            //        action: applyKriging
+            //    }
+		//	}
 		}
     }
 }
@@ -321,108 +312,70 @@ onClicked:{
                
     //        }
 		//}
-		RowLayout {
-		    DynamicSplitView {
-			    id: dynamicSplitView
-			    anchors.fill: parent
-			    uiId: 1
-			    sourceComponent: Component {
-				    DynamicContent {
-					    defaultContentName: "Viewer"
-					    sourceDir: "qrc:/SofaWidgets"
-                        properties: {"scene": sofaScene, "culling": false, "defaultCameraOrthographic": true}
-				    }
-			    }
-		    }
-	    }
 	  
 }
 
 
- Action {
-        id: applyKriging
-        text: qsTr("ApplyKriging")
-        shortcut: StandardKey.Refresh
-onTriggered: {
-                myKriging.doKriging()
-                mySofaDisplay.setItemProperty(sofaScene,"fullModel/loader","reloadCoords",true)
-                mySofaDisplay.reinitItem(sofaScene,"fullModel/loader")
-                mySofaDisplay.reinitItem(sofaScene,"fullModel/displayModel/visual")
-                sofaScene.step()
-            }
-    }
+// Action {
+ //       id: applyKriging
+  //      text: qsTr("ApplyKriging")
+   //     shortcut: StandardKey.Refresh
+//onTriggered: {
+ //               myKriging.doKriging()
+  //              mySofaDisplay.setItemProperty(sofaScene,"fullModel/loader","reloadCoords",true)
+   //             mySofaDisplay.reinitItem(sofaScene,"fullModel/loader")
+    //            mySofaDisplay.reinitItem(sofaScene,"fullModel/displayModel/visual")
+     //           sofaScene.step()
+      //      }
+    //}
 
-    Action {
-        id: applyBodyDimPers
-        text: qsTr("applyBodyDimPers")
-        shortcut: StandardKey.Refresh
-onTriggered: {
+//    Action {
+ //       id: applyBodyDimPers
+  //      text: qsTr("applyBodyDimPers")
+   //     shortcut: StandardKey.Refresh
+//onTriggered: {
 
 
-		if(allVarsChkbx.checked){
-			if(subjectChildBtn.checked){
-				equation="ageweightheight";
-				valuesName=["age","weight","height"];
-				values=[varAgeSlider.value,varWeightSlider.value,varHeightSlider.value];
-				initialValues=[];
-			}
-			else{
-				equation="weightheight";
-				valuesName=["weight","height"];
-				values=[varWeightSlider.value,varHeightSlider.value];
-			initialValues=[];}
-		}
-		else{
-			if(varAge.enabled){
-				equation="age";
-				valuesName=["age"];
-				values=[varAgeSlider.value];
-			initialValues=[];}
-			else if(varWeight.enabled){
-				equation="weight";
-				valuesName=["weight"];
-				values=[varWeightSlider.value];
-			initialValues=[];}
-			else{
-				equation="height";
-				valuesName=["height"];
-				values=[varHeightSlider.value];
-			initialValues=[];}
-		}
+	//	if(allVarsChkbx.checked){
+	//		if(subjectChildBtn.checked){
+	//			equation="ageweightheight";
+	//			valuesName=["age","weight","height"];
+	//			values=[varAgeSlider.value,varWeightSlider.value,varHeightSlider.value];
+	//			initialValues=[];
+	//		}
+	//		else{
+	//			equation="weightheight";
+	//			valuesName=["weight","height"];
+	//			values=[varWeightSlider.value,varHeightSlider.value];
+	//		initialValues=[];}
+	//	}
+	//	else{
+	//		if(varAge.enabled){
+	//			equation="age";
+	//			valuesName=["age"];
+	//			values=[varAgeSlider.value];
+	//		initialValues=[];}
+	//		else if(varWeight.enabled){
+	//			equation="weight";
+	//			valuesName=["weight"];
+	//			values=[varWeightSlider.value];
+	//		initialValues=[];}
+	//		else{
+	//			equation="height";
+	//			valuesName=["height"];
+	//			values=[varHeightSlider.value];
+	//		initialValues=[];}
+	//	}
 	
 
 
-			myBodyDimPers.doBodyDimPers(subject,percentileChkbx.checked, !relativeChkbx.checked,seatedChkbx.checked,equation,valuesName,values, initialValues )
+	//		myBodyDimPers.doBodyDimPers(subject,percentileChkbx.checked, !relativeChkbx.checked,seatedChkbx.checked,equation,valuesName,values, initialValues )
 
-            mySofaDisplay.setCtrlPtItemProperty(sofaScene,"loader","reloadCtrlPtCoords",true)
-            mySofaDisplay.reinitCtrlPtItem(sofaScene,"loader")
+    //        mySofaDisplay.setCtrlPtItemProperty(sofaScene,"loader","reloadCtrlPtCoords",true)
+     //       mySofaDisplay.reinitCtrlPtItem(sofaScene,"loader")
 
           //  sofaScene.step()
-		}
-	}
-
-	function resetScene(){
-         if(sofaScene && sofaScene.status == 1){
-            sofaScene.initGraphics(); //otherwise the following desactivated nodes would not (used not to ? might have been fixed in sofa) be inited by sofa visitor and would lead to segfault in visualmodel 
-       //     mySofaDisplay.setWriteToFileActivated(sofaScene,false)
-        //    mySofaDisplay.setEntitiesActivated(sofaScene,false)
-         //   mySofaDisplay.setFullModelActivated(sofaScene,true)
-          ///  mySofaDisplay.setQualityActivated(sofaScene,false)
-         //   mySofaDisplay.setElementDisplayActivated(sofaScene,true)
-          //  mySofaDisplay.setEdgesActivated(sofaScene,true)
-           // mySofaDisplay.setQualityLightActivated(sofaScene,false)
-            //TODO sofaViewer.culling=false
-            //  mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayElement/visual","cullFace",0)
-            //   sofaScene.reset();
-            busyIndicator:false
-        
-		 }
-	}
-
-	function resetSofa(){
-       
-        if (sofaScene && Qt.resolvedUrl(sofaScene.source) === "file:BodyDimDisplay.py"){
-            sofaScene.reload()}
-     }
+//		}
+//	}
 
 }

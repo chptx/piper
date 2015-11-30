@@ -6,7 +6,7 @@ import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 import piper.Kriging 1.0
-import piper.BodyDimPers 1.0
+//import piper.BodyDimPers 1.0
 
 import SofaBasics 1.0
 import SofaApplication 1.0
@@ -50,9 +50,9 @@ ApplicationWindow {
             id: myKrigingCtrlPtLoader
         }
 
-     BodyDimPers {
-         id: myBodyDimPers
-     }
+ //    BodyDimPers {
+ //        id: myBodyDimPers
+ //    }
 
 
     Settings {
@@ -325,14 +325,11 @@ ApplicationWindow {
 		}
         Action {
             id: bodyDimPersAction
-            checkable: true
+            //checkable: true
             text: qsTr("BodyDimPers")
-            iconSource: "qrc:///icon/module_personalizing_kriging.png"
+            //iconSource: "qrc:///icon/module_personalizing_kriging.png"
 			tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
-            onTriggered: {
-                console.log("BodyDimensionPersonalizing module")
-                moduleLoader.setSource("qrc:///module/bodyDimPers/BodyDimPers.qml")
-            }
+            onTriggered: bodyDimPersDialog.open()
 		}
         Action {
             id: sofaDisplayAction
@@ -421,7 +418,8 @@ ApplicationWindow {
         Menu {
             id: menuKriging
             enabled: !context.isBusy
-            title: qsTr("Kriging")
+            title: qsTr("Personalization")
+            MenuItem { action: bodyDimPersAction}
             MenuItem { action: loadCtrlPtSrcAction }
             MenuItem { action: loadCtrlPtDestAction }
             MenuItem { action: loadCtrlPtWeightAction }
@@ -624,6 +622,13 @@ ApplicationWindow {
         onAccepted: {
             context.setModelProperties(modelPropertiesDialog.modelLengthUnit)
         }
+    }
+
+     BodyDimPers {
+        id: bodyDimPersDialog
+     //   onAccepted: {
+     //       context.setModelProperties(modelPropertiesDialog.modelLengthUnit)
+      //  }
     }
 
 	ImportEnvModelDialog {
