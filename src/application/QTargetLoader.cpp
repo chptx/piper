@@ -18,6 +18,7 @@ void QTargetLoader::process(hbm::TargetList const& targetList)
         for (auto const& value : target.value())
             jointTargetValue(QString::fromStdString(target.joint), value.first, value.second);
     }
+    finished();
 }
 
 }

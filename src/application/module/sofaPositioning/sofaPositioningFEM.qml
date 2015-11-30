@@ -9,6 +9,8 @@ import SofaWidgets 1.0
 import Scene 1.0
 import SofaApplication 1.0
 
+import piper.QTargetLoader 1.0
+
 Item {
 
     id: sofaPositioningFEM
@@ -227,70 +229,70 @@ Item {
                     title: "Visualisation"
                     ColumnLayout {
                         width: parent.width
-                        GroupBox {
-                            Layout.fillWidth: true
-                            title: "Entity"
-                            GridLayout {
-                                columns: 2
-                                CheckBox {
-                                    text: "Bones"
-                                    checked: true
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowBones", checked)
-                                }
-                                CheckBox {
-                                    text: "Skin"
-                                    checked: true
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowSkin", checked)
-                                }
-                                CheckBox {
-                                    text: "Environment"
-                                    checked: true
-                                    onClicked: sofaScene.setDataValue("@/environment.activated", checked);
-                                }
-                            }
-                        }
-                        GroupBox {
-                            Layout.fillWidth: true
-                            title: "Model"
-                            GridLayout {
-                                columns: 2
-                                CheckBox {
-                                    text: "Anatomical frames"
-                                    checked: false
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowAnatomicalFrames", checked)
-                                }
-                                CheckBox {
-                                    text: "Joint frames"
-                                    checked: false
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowJointsOffset", checked)
-                                }
-                                CheckBox {
-                                    text: "World frames"
-                                    checked: false
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowWorldFrames", checked)
-                                }
-                            }
-                        }
+//                        GroupBox {
+//                            Layout.fillWidth: true
+//                            title: "Entity"
+//                            GridLayout {
+//                                columns: 2
+//                                CheckBox {
+//                                    text: "Bones"
+//                                    checked: true
+//                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowBones", checked)
+//                                }
+//                                CheckBox {
+//                                    text: "Skin"
+//                                    checked: true
+//                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowSkin", checked)
+//                                }
+//                                CheckBox {
+//                                    text: "Environment"
+//                                    checked: true
+//                                    onClicked: sofaScene.setDataValue("@/environment.activated", checked);
+//                                }
+//                            }
+//                        }
+//                        GroupBox {
+//                            Layout.fillWidth: true
+//                            title: "Model"
+//                            GridLayout {
+//                                columns: 2
+//                                CheckBox {
+//                                    text: "Anatomical frames"
+//                                    checked: false
+//                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowAnatomicalFrames", checked)
+//                                }
+//                                CheckBox {
+//                                    text: "Joint frames"
+//                                    checked: false
+//                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowJointsOffset", checked)
+//                                }
+//                                CheckBox {
+//                                    text: "World frames"
+//                                    checked: false
+//                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowWorldFrames", checked)
+//                                }
+//                            }
+//                        }
                         GroupBox {
                             Layout.fillWidth: true
                             title: "Simulation"
                             GridLayout {
                                 columns: 2
-                                CheckBox {
-                                    text: "Bone frames"
-                                    checked: false
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowBonesRigids", checked)
-                                }
+//                                CheckBox {
+//                                    text: "Bone frames"
+//                                    checked: false
+//                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowBonesRigids", checked)
+//                                }
                                 CheckBox {
                                     text: "Hexa"
                                     checked: true
                                     onClicked: sofaScene.setDataValue("@/piper/image/merge/label/dof/FEM/VisuHexa.activated", checked);
                                 }
-                                CheckBox {
-                                    text: "Sliding contacts"
-                                    checked: false
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
-                                }
+//                                CheckBox {
+//                                    text: "Sliding contacts"
+//                                    checked: false
+//                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
+//                                }
                             }
                         }
                     }
@@ -300,25 +302,34 @@ Item {
                     implicitWidth: 0
                     Layout.fillWidth: true
 
-                    title: "Load/Save target"
-                    ColumnLayout {
-                        width: parent.width
-                        GridLayout {
-                            columns: 2
-                            CheckBox {
-                                id: targetUserDefined
-                                text: "User defined targets"
-                                checked: false
-                            }
-                            CheckBox {
-                                id: targetJointsAll
-                                text: "All joints"
-                                checked: false
-                            }
-                        }
+                    title: "Target"
+                    RowLayout {
                         Button {
-                            text: "Save target list"
-                            onClicked: sofaScene.pythonInteractor.call("targetInteractor", "save", targetJointsAll.checked, targetUserDefined.checked)
+                            text: "Load target list"
+                            onClicked: {
+                                targetLoader.nbLoadedTargets=0;
+                                targetLoader.process("Default") // TODO: selection of a target list by name
+                            }
+                            QTargetLoader {
+                                id: targetLoader
+                                property int nbLoadedTargets: 0
+                                onNewJointTarget : {
+                                    //                                        console.log("targetLoader: onNewJointTarget: "+jointName);
+                                    var controllerCreated = sofaScene.pythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
+                                    nbLoadedTargets+=1;
+                                    //                                        if (controllerCreated)
+                                    //                                            jointController.addController(jointName);
+                                }
+                                onJointTargetValue : {
+                                    //                                        console.log("targetLoader: onJointTargetValue: "+jointName+" "+dofIndex+" "+value);
+                                    sofaScene.pythonInteractor.call("jointControllerInteractor", "setJointTarget", jointName, dofIndex, value);
+                                    //                                        jointController.setTargetValue(jointName, dofIndex, value);
+                                }
+                                onFinished : {
+                                    context.logInfo("Loaded "+nbLoadedTargets+" targets");
+                                }
+                            }
+
                         }
                     }
                 }

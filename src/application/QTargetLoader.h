@@ -30,6 +30,7 @@ public:
 signals:
     void newJointTarget(QString jointName);
     void jointTargetValue(QString jointName, unsigned int dofIndex, double value);
+    void finished();
 
 };
 
