@@ -1,4 +1,4 @@
-#include "BodyDimPers.h"
+#include "BodyDimTargetGen.h"
 
 #include <QDebug>
 #include <QTextStream>
@@ -22,26 +22,26 @@
 
 
 namespace piper {
-    namespace BodyDimPers {
+    namespace BodyDimTargetGen {
 using namespace hbm;
 
-BodyDimPers::BodyDimPers()
+BodyDimTargetGen::BodyDimTargetGen()
 {
-   // connect(&Context::instance(), &Context::modelFileChanged, this, &BodyDimPers::bodyDimPers);
-    bodyDimPers();
+   // connect(&Context::instance(), &Context::modelFileChanged, this, &BodyDimTargetGen::bodyDimPers);
+    bodyDimTargetGen();
 }
 
-QString BodyDimPers::info() const
+QString BodyDimTargetGen::info() const
 {
     return m_info;
 }
 
-void BodyDimPers::bodyDimPers()
+void BodyDimTargetGen::bodyDimTargetGen()
 {
-    _bodyDb = std::make_shared<BodyDimensionDataBase>();
+    _bodyDb = std::make_shared<BodyDimDB::BodyDimDB>();
 }
 
-void BodyDimPers::doBodyDimPers(QString const& subjectType, QVariant const & use_percentile, QVariant const & isTransformAbsolute, QVariant const & isPosSeated, QString const& equationName, QStringList const& valuesNameVect, QVariant const& valuesQList, QVariant const& initialValuesQList ){
+void BodyDimTargetGen::doBodyDimTargetGen(QString const& subjectType, QVariant const & use_percentile, QVariant const & isTransformAbsolute, QVariant const & isPosSeated, QString const& equationName, QStringList const& valuesNameVect, QVariant const& valuesQList, QVariant const& initialValuesQList ){
    // m_info.clear();
     /*
 
@@ -53,7 +53,7 @@ void BodyDimPers::doBodyDimPers(QString const& subjectType, QVariant const & use
 
 	if(!_reader.isDbLoaded()){
 		out << INFO << "No DataBase - make sure that a DataBase is successfuly loaded."<<endl;
-        Context::log() << ERRORMSG << QStringLiteral("while trying to apply BodyDimPersonalization : no DataBase.") << lendl;
+        Context::log() << ERRORMSG << QStringLiteral("while trying to apply BodyDimTargetGenonalization : no DataBase.") << lendl;
         emit infoChanged();
         return;
 	}
@@ -182,7 +182,7 @@ void BodyDimPers::doBodyDimPers(QString const& subjectType, QVariant const & use
     return;
 }
 
-void BodyDimPers::loadDB(QUrl filename){
+void BodyDimTargetGen::loadDB(QUrl filename){
       //m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
   

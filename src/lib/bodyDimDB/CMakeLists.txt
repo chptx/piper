@@ -1,9 +1,9 @@
-SET(HEADER_FILES BodyDimensionPersonalizing.h 
-                 BodyDimensionDataBase.h
+SET(HEADER_FILES 
+                 BodyDimDB.h
                  )
 
-SET(SOURCE_FILES BodyDimensionPersonalizing.cpp
-                 BodyDimensionDataBase.cpp
+SET(SOURCE_FILES 
+                 BodyDimDB.cpp
                  )
 
 IF(MSVC)
@@ -23,10 +23,10 @@ if(UNIX)
     set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN")
 endif(UNIX)
 
-add_library(BodyDimPersonalizing ${HEADER_FILES} ${SOURCE_FILES})
-target_link_libraries(BodyDimPersonalizing tinyxml2)
-INSTALL (TARGETS BodyDimPersonalizing DESTINATION lib)
-INSTALL (FILES BodyDimensionPersonalizing.h DESTINATION include)
+add_library(BodyDimDB ${HEADER_FILES} ${SOURCE_FILES})
+target_link_libraries(BodyDimDB tinyxml2)
+INSTALL (TARGETS BodyDimDB DESTINATION lib)
+INSTALL (FILES BodyDimDB.h DESTINATION include)
 
 
 #add_subdirectory(test)

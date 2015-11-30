@@ -8,7 +8,7 @@
 #include <vector>
 
 namespace piper {
-namespace BodyDimPers {
+namespace BodyDimDB {
 
 class UnitConverter {
     public:
@@ -37,7 +37,7 @@ class UnitConverter {
         double convertWithOutputUnit(std::string dbUnit, double data, bool toOutput);
     };
 
-class BodyDimensionDataBase{
+class BodyDimDB{
 public :
     typedef struct {
         unsigned int _order;
@@ -104,7 +104,7 @@ public :
     };
 
 public:
-    BodyDimensionDataBase();
+    BodyDimDB();
 
     std::map<std::string,Subject> m_subjects;
 
@@ -122,16 +122,16 @@ public :
 
 	bool isDbLoaded();
 
-    bool read(std::string filename, BodyDimensionDataBase& db);
+    bool read(std::string filename, BodyDimDB& db);
 
 private:
 
-    bool parseSubject(tinyxml2::XMLElement* subjectElem,  BodyDimensionDataBase::Subject& subject);
-    bool parseEquation(tinyxml2::XMLElement* equationElem,  BodyDimensionDataBase::Equation& equation);
-    bool parseVariable(tinyxml2::XMLElement* variableElem,  BodyDimensionDataBase::Variable& variable);
-    bool parseRange(tinyxml2::XMLElement* rangeElem,  BodyDimensionDataBase::Variable& variable);
-    bool parseDimension(tinyxml2::XMLElement* dimensionElem,  BodyDimensionDataBase::Dimension& dim);
-    bool parseCoeff(tinyxml2::XMLElement* coeffElem,  BodyDimensionDataBase::Coeff& coeff);
+    bool parseSubject(tinyxml2::XMLElement* subjectElem,  BodyDimDB::Subject& subject);
+    bool parseEquation(tinyxml2::XMLElement* equationElem,  BodyDimDB::Equation& equation);
+    bool parseVariable(tinyxml2::XMLElement* variableElem,  BodyDimDB::Variable& variable);
+    bool parseRange(tinyxml2::XMLElement* rangeElem,  BodyDimDB::Variable& variable);
+    bool parseDimension(tinyxml2::XMLElement* dimensionElem,  BodyDimDB::Dimension& dim);
+    bool parseCoeff(tinyxml2::XMLElement* coeffElem,  BodyDimDB::Coeff& coeff);
     
 	bool _isDBLoaded;
 };

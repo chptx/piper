@@ -6,12 +6,12 @@ import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 import piper.Kriging 1.0
-//import piper.BodyDimPers 1.0
+//import piper.BodyDimTargetGen 1.0
 
 import SofaBasics 1.0
 import SofaApplication 1.0
 
-import "qrc:///module//bodyDimPers" 1.0
+import "qrc:///module//bodyDimTargetGen" 1.0
 
 ApplicationWindow {
     id: applicationWindow
@@ -52,8 +52,8 @@ ApplicationWindow {
             id: myKrigingCtrlPtLoader
         }
 
- //    BodyDimPers {
- //        id: myBodyDimPers
+ //    BodyDimTargetGen {
+ //        id: myBodyDimTargetGen
  //    }
 
 
@@ -326,12 +326,12 @@ ApplicationWindow {
             }
 		}
         Action {
-            id: bodyDimPersAction
+            id: bodyDimTargetGenAction
             //checkable: true
-            text: qsTr("BodyDimPers")
+            text: qsTr("BodyDimTargetGen")
             //iconSource: "qrc:///icon/module_personalizing_kriging.png"
 			tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
-            onTriggered: bodyDimPersDialog.open()
+            onTriggered: bodyDimTargetGenDialog.open()
 		}
         Action {
             id: sofaDisplayAction
@@ -421,7 +421,7 @@ ApplicationWindow {
             id: menuKriging
             enabled: !context.isBusy
             title: qsTr("Personalization")
-            MenuItem { action: bodyDimPersAction}
+            MenuItem { action: bodyDimTargetGenAction}
             MenuItem { action: loadCtrlPtSrcAction }
             MenuItem { action: loadCtrlPtDestAction }
             MenuItem { action: loadCtrlPtWeightAction }
@@ -626,8 +626,8 @@ ApplicationWindow {
         }
     }
 
-     BodyDimPers {
-        id: bodyDimPersDialog
+     BodyDimTargetGen {
+        id: bodyDimTargetGenDialog
      //   onAccepted: {
      //       context.setModelProperties(modelPropertiesDialog.modelLengthUnit)
       //  }
@@ -728,7 +728,7 @@ onAccepted: {
 onAccepted: {
             busyIndicator:true
         console.log("Open anthropometric database.")
-        myBodyDimPers.loadDB(openDataBase.fileUrl)
+        myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
                             busyIndicator:false
         }
     }

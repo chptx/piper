@@ -1,14 +1,14 @@
-#include "BodyDimensionDataBase.h"
+#include "BodyDimDB.h"
 #include <iostream>
 
 namespace piper {
-namespace BodyDimPers {
+namespace BodyDimDB {
 
 bool DataBaseReader::isDbLoaded(){
 	return _isDBLoaded;
 }
 
-bool DataBaseReader::read(std::string filename, BodyDimensionDataBase& db){
+bool DataBaseReader::read(std::string filename, BodyDimDB& db){
     
     tinyxml2::XMLDocument dbfile;
 	dbfile.LoadFile(filename.c_str());
@@ -30,12 +30,12 @@ bool DataBaseReader::read(std::string filename, BodyDimensionDataBase& db){
     tinyxml2::XMLElement* subjectElem=db_root->FirstChildElement("subject");
 
     while(subjectElem!=NULL){
-        BodyDimensionDataBase::Subject subject(&db._conv);
+        BodyDimDB::Subject subject(&db._conv);
 
         parseSubject(subjectElem,subject);
         auto res = db.m_subjects.insert(std::make_pair(subject._type,subject));
         if(!res.second)
-            std::cout<<"[Warning] BodyDimensionDataBase : second definition of "<<subject._type<<" ignored"<<std::endl;
+            std::cout<<"[Warning] BodyDimDB : second definition of "<<subject._type<<" ignored"<<std::endl;
                
         subjectElem=subjectElem->NextSiblingElement("subject");
     }
@@ -43,18 +43,18 @@ bool DataBaseReader::read(std::string filename, BodyDimensionDataBase& db){
     return true;
 }
 
-bool DataBaseReader::parseSubject(tinyxml2::XMLElement* subjectElem,  BodyDimensionDataBase::Subject& subject){
+bool DataBaseReader::parseSubject(tinyxml2::XMLElement* subjectElem,  BodyDimDB::Subject& subject){
     if( subjectElem != nullptr){
         subject._type = subjectElem->Attribute("type");
 
         tinyxml2::XMLElement* equationElem = subjectElem->FirstChildElement("equation");
 
         while(equationElem != nullptr){
-            BodyDimensionDataBase::Equation equation(subject._conv);  
+            BodyDimDB::Equation equation(subject._conv);  
             if(parseEquation(equationElem, equation)){
                 auto res = subject.m_equations.insert(std::make_pair(equation._name,equation));
                 if(!res.second)
-                    std::cout<<"[Warning] BodyDimensionDataBase : second definition of "<<subject._type<<" : "<<equation._name<<" ignored"<<std::endl;
+                    std::cout<<"[Warning] BodyDimDB : second definition of "<<subject._type<<" : "<<equation._name<<" ignored"<<std::endl;
             }
             equationElem = equationElem->NextSiblingElement("equation");
         }
@@ -62,7 +62,7 @@ bool DataBaseReader::parseSubject(tinyxml2::XMLElement* subjectElem,  BodyDimens
     }
     return false;
 }
-bool DataBaseReader::parseEquation(tinyxml2::XMLElement* equationElem,  BodyDimensionDataBase::Equation& equation){
+bool DataBaseReader::parseEquation(tinyxml2::XMLElement* equationElem,  BodyDimDB::Equation& equation){
     if( equationElem != nullptr){
         equation._name = equationElem->Attribute("name");
         equation._nbVariables = std::stoi(equationElem->Attribute("nbVariables"));
@@ -70,11 +70,11 @@ bool DataBaseReader::parseEquation(tinyxml2::XMLElement* equationElem,  BodyDime
         tinyxml2::XMLElement* variableElem = equationElem->FirstChildElement("variable");
 
         while(variableElem != nullptr){
-            BodyDimensionDataBase::Variable variable;
+            BodyDimDB::Variable variable;
             if(parseVariable(variableElem, variable)){
                 auto res = equation.m_variables.insert(std::make_pair(variable._name,variable));
                 if(!res.second)
-                    std::cout<<"[Warning] BodyDimensionDataBase : second definition of "<<equation._name<<" : "<<variable._name<<" ignored"<<std::endl;
+                    std::cout<<"[Warning] BodyDimDB : second definition of "<<equation._name<<" : "<<variable._name<<" ignored"<<std::endl;
             }
             variableElem = variableElem->NextSiblingElement("variable");
         }
@@ -83,7 +83,7 @@ bool DataBaseReader::parseEquation(tinyxml2::XMLElement* equationElem,  BodyDime
     return false;
 }
 
-bool DataBaseReader::parseVariable(tinyxml2::XMLElement* variableElem,  BodyDimensionDataBase::Variable& variable){
+bool DataBaseReader::parseVariable(tinyxml2::XMLElement* variableElem,  BodyDimDB::Variable& variable){
     if (variableElem != nullptr){
         variable._id = std::stoi(variableElem->Attribute("id"));
         variable._name = variableElem->Attribute("name");
@@ -93,11 +93,11 @@ bool DataBaseReader::parseVariable(tinyxml2::XMLElement* variableElem,  BodyDime
         tinyxml2::XMLElement* dimensionElem = variableElem->FirstChildElement("dimension");
 
         while(dimensionElem != nullptr){
-            BodyDimensionDataBase::Dimension dim;
+            BodyDimDB::Dimension dim;
             if(parseDimension(dimensionElem,dim)){
                 auto res = variable.m_dimensions.insert(std::make_pair(dim._name,dim));
                 if(!res.second)
-                    std::cout<<"[Warning] BodyDimensionDataBase : second definition of "<<variable._name<<" : "<<dim._name<<" ignored"<<std::endl;
+                    std::cout<<"[Warning] BodyDimDB : second definition of "<<variable._name<<" : "<<dim._name<<" ignored"<<std::endl;
             }
             dimensionElem = dimensionElem->NextSiblingElement("dimension");
         }
@@ -105,7 +105,7 @@ bool DataBaseReader::parseVariable(tinyxml2::XMLElement* variableElem,  BodyDime
     }
     return false;
 }
-bool DataBaseReader::parseRange(tinyxml2::XMLElement* rangeElem,  BodyDimensionDataBase::Variable& variable){
+bool DataBaseReader::parseRange(tinyxml2::XMLElement* rangeElem,  BodyDimDB::Variable& variable){
     if (rangeElem != nullptr ) {
         variable._range._min = std::stod(rangeElem->Attribute("min")); //TODOThomasD :verifier locale pour les histoire de separateur de decimale virgules ou point
         variable._range._max = std::stod(rangeElem->Attribute("max"));
@@ -113,7 +113,7 @@ bool DataBaseReader::parseRange(tinyxml2::XMLElement* rangeElem,  BodyDimensionD
     }
     return false;
 }
-bool DataBaseReader::parseDimension(tinyxml2::XMLElement* dimensionElem,  BodyDimensionDataBase::Dimension& dim){
+bool DataBaseReader::parseDimension(tinyxml2::XMLElement* dimensionElem,  BodyDimDB::Dimension& dim){
     if(dimensionElem != nullptr){
         dim._name = dimensionElem->Attribute("name");
 		dim._unit = dimensionElem->Attribute("unit");
@@ -121,7 +121,7 @@ bool DataBaseReader::parseDimension(tinyxml2::XMLElement* dimensionElem,  BodyDi
         tinyxml2::XMLElement* coeffElem = dimensionElem->FirstChildElement("coeff");
 
         while(coeffElem != nullptr){
-            dim._coeffVec.push_back(BodyDimensionDataBase::Coeff());
+            dim._coeffVec.push_back(BodyDimDB::Coeff());
             parseCoeff(coeffElem,dim._coeffVec.back());
             coeffElem = coeffElem->NextSiblingElement("coeff");
         }
@@ -130,7 +130,7 @@ bool DataBaseReader::parseDimension(tinyxml2::XMLElement* dimensionElem,  BodyDi
     return false;
 }
 
-bool DataBaseReader::parseCoeff(tinyxml2::XMLElement* coeffElem,  BodyDimensionDataBase::Coeff& coeff){
+bool DataBaseReader::parseCoeff(tinyxml2::XMLElement* coeffElem,  BodyDimDB::Coeff& coeff){
     if(coeffElem != nullptr){
         coeff._order = std::stoi(coeffElem->Attribute("order"));
         coeff._value = std::stod(coeffElem->GetText());
@@ -139,7 +139,7 @@ bool DataBaseReader::parseCoeff(tinyxml2::XMLElement* coeffElem,  BodyDimensionD
     return false;
 }
 
- double BodyDimensionDataBase::Dimension::solve(double variableValue){
+ double BodyDimDB::Dimension::solve(double variableValue){
      double result=0;
      for(auto coeffIt=_coeffVec.begin(); coeffIt!=_coeffVec.end(); ++coeffIt){
          if((*coeffIt)._order==0){
@@ -158,21 +158,21 @@ bool DataBaseReader::parseCoeff(tinyxml2::XMLElement* coeffElem,  BodyDimensionD
      return result;
  }
 
-void BodyDimensionDataBase::Equation::computeDimensions(std::vector<std::pair<std::string,double > >& variablesValue, std::map<std::string,double>& m_dimensionResult){
+void BodyDimDB::Equation::computeDimensions(std::vector<std::pair<std::string,double > >& variablesValue, std::map<std::string,double>& m_dimensionResult){
     m_dimensionResult.clear();
 
     if(variablesValue.size() != _nbVariables)
-        throw std::runtime_error("[BodyDimensionDataBase] : wrong number of provided variables.");
+        throw std::runtime_error("[BodyDimDB] : wrong number of provided variables.");
     
     for(auto itProvidedVariable = variablesValue.begin(); itProvidedVariable!= variablesValue.end() ; ++itProvidedVariable){
         if(m_variables.find((*itProvidedVariable).first)==m_variables.end())
-            throw std::runtime_error("[BodyDimensionDataBase] : wrong variable name provided");
+            throw std::runtime_error("[BodyDimDB] : wrong variable name provided");
 
-        BodyDimensionDataBase::Variable &variableEq = m_variables.at((*itProvidedVariable).first);
+        BodyDimDB::Variable &variableEq = m_variables.at((*itProvidedVariable).first);
 
         if((*itProvidedVariable).second < _conv->toOutputUnit(variableEq._unit,variableEq._range._min)
             || (*itProvidedVariable).second > _conv->toOutputUnit(variableEq._unit,variableEq._range._max))
-            throw std::runtime_error("[BodyDimensionDataBase] : value provided is out of bound");
+            throw std::runtime_error("[BodyDimDB] : value provided is out of bound");
 
         for(auto itDimension = variableEq.m_dimensions.begin() ; itDimension != variableEq.m_dimensions.end(); ++itDimension){
             double resultValue = (*itDimension).second.solve(_conv->fromOutputUnit(variableEq._unit,(*itProvidedVariable).second));
@@ -185,14 +185,14 @@ void BodyDimensionDataBase::Equation::computeDimensions(std::vector<std::pair<st
 
 }
 
-void BodyDimensionDataBase::Equation::computeDimensions(std::vector<std::pair<std::string,double > >& variablesValue){
+void BodyDimDB::Equation::computeDimensions(std::vector<std::pair<std::string,double > >& variablesValue){
     m_dimensionSourceResult.clear();
     m_dimensionTargetResult.clear();
     
     computeDimensions(variablesValue,m_dimensionTargetResult);
 }
 
-void BodyDimensionDataBase::Equation::computeDimensions(std::vector<std::pair<std::string,double > >& variablesSourceValue, std::vector<std::pair<std::string,double > >& variablesTargetValue){
+void BodyDimDB::Equation::computeDimensions(std::vector<std::pair<std::string,double > >& variablesSourceValue, std::vector<std::pair<std::string,double > >& variablesTargetValue){
     m_dimensionSourceResult.clear();
     m_dimensionTargetResult.clear();
     
@@ -200,7 +200,7 @@ void BodyDimensionDataBase::Equation::computeDimensions(std::vector<std::pair<st
     computeDimensions(variablesTargetValue,m_dimensionTargetResult);
 }
 
-BodyDimensionDataBase::BodyDimensionDataBase(){
+BodyDimDB::BodyDimDB(){
     _conv.outputWeightUnit=std::string("kg");
     _conv.outputLengthUnit=std::string("mm");
 	_conv.outputAgeUnit=std::string("month");
@@ -377,10 +377,10 @@ double UnitConverter::convertWithOutputUnit(std::string dbUnit, double data, boo
 }
 
 /*
-BodyDimensionDataBase::Subject::Subject(){
+BodyDimDB::Subject::Subject(){
 }
 
-BodyDimensionDataBase::Equation::Equation(){
+BodyDimDB::Equation::Equation(){
 }*/
 
 }
