@@ -4,6 +4,7 @@
 #include <string>
 
 #include <QObject>
+#include <QString>
 
 #include <hbm/target.h>
 
@@ -19,10 +20,16 @@ class QTargetLoader : public QObject
     Q_OBJECT
 public:
 
+    /// \todo get the correct targetList by name
+    void process(std::string const& targetListName);
+
+    Q_INVOKABLE void process(QString targetListName) {process(targetListName.toStdString());}
+
     void process(hbm::TargetList const& targetList);
 
 signals:
-    void joint(std::string const& name, std::string const& joint);
+    void newJointTarget(QString jointName);
+    void jointTargetValue(QString jointName, unsigned int dofIndex, double value);
 
 };
 
