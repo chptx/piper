@@ -2926,7 +2926,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 		std::cout << "knee repositioning delaunay starts at an angle" << flexion_angle << std::endl;
 
-		act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
+		act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, 1);
 
 		std::cout << "knee repositioning ends at angle " << flexion_angle << std::endl;
 		m_meta.setids.clear();
@@ -3103,7 +3103,7 @@ void ModelDisplayGLWidget::personalize(std::vector<double> vals){
 	sidnode = totnodes;
 
 
-	act.delaunaypersona(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
+	act.delaunaypersona(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, 1);
 	m_meta.setids.clear();
 	m_meta.setids = totnodes;
 

@@ -116,33 +116,6 @@ ScrollView {
                 }
 
                 GroupBox{
-                    title:"Frame Line Options"
-                    RowLayout{
-                        Label{ text:"Width"}
-                        SpinBox { id: lineWidth;
-                            decimals: 2
-                            minimumValue: 0
-                            maximumValue: 999
-                            stepSize: 1
-                            value: 3.00
-                            onValueChanged: {
-                                updateLine()
-                            }
-                        }
-                        Label{ text:"Length"}
-                        SpinBox { id: lineLength;
-                            decimals: 2
-                            minimumValue: 0
-                            maximumValue: 999
-                            stepSize: 1
-                            value: 0.50
-                            onValueChanged: {
-                                updateLine()
-                            }
-                        }
-                    }
-                }
-                GroupBox{
                     title:"Add Contour"
                     ColumnLayout{
                         RowLayout{
@@ -200,6 +173,24 @@ ScrollView {
                         }
                     }
                 }
+
+                GroupBox{
+                    title:"Frame Line Options"
+                    RowLayout{
+                        Label{ text:"Width"}
+                        SpinBox { id: lineWidth;
+                            decimals: 2
+                            minimumValue: 0
+                            maximumValue: 999
+                            stepSize: 1
+                            value: 3.00
+                            onValueChanged: {
+                                updateLine()
+                            }
+                        }
+                    }
+                }
+
             }
         }
     }
