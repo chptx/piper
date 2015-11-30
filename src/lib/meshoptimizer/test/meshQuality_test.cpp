@@ -69,17 +69,17 @@ protected:
             valueCheck_MES_InverseMeanRatio[6] = 1.27677;
             valueCheck_MES_InverseMeanRatio[7] = 1.22452;
 
-            valueCheck_MES_ConditionNumber.clear();
-            valueCheck_MES_ConditionNumber.resize(16);
-            std::fill(valueCheck_MES_ConditionNumber.begin(), valueCheck_MES_ConditionNumber.end(), 1.22474);
-            valueCheck_MES_ConditionNumber[0] = 1.31242;
-            valueCheck_MES_ConditionNumber[1] = 1.19718;
-            valueCheck_MES_ConditionNumber[2] = 1.3081;
-            valueCheck_MES_ConditionNumber[3] = 1.22667;
-            valueCheck_MES_ConditionNumber[4] = 1.3081;
-            valueCheck_MES_ConditionNumber[5] = 1.22667;
-            valueCheck_MES_ConditionNumber[6] = 1.32777;
-            valueCheck_MES_ConditionNumber[7] = 1.25717;
+            //valueCheck_MES_ConditionNumber.clear();
+            //valueCheck_MES_ConditionNumber.resize(16);
+            //std::fill(valueCheck_MES_ConditionNumber.begin(), valueCheck_MES_ConditionNumber.end(), 1.22474);
+            //valueCheck_MES_ConditionNumber[0] = 1.31242;
+            //valueCheck_MES_ConditionNumber[1] = 1.19718;
+            //valueCheck_MES_ConditionNumber[2] = 1.3081;
+            //valueCheck_MES_ConditionNumber[3] = 1.22667;
+            //valueCheck_MES_ConditionNumber[4] = 1.3081;
+            //valueCheck_MES_ConditionNumber[5] = 1.22667;
+            //valueCheck_MES_ConditionNumber[6] = 1.32777;
+            //valueCheck_MES_ConditionNumber[7] = 1.25717;
 
         }
 
@@ -113,17 +113,17 @@ protected:
             valueCheck_MES_InverseMeanRatio[6] = 6.41018;
             valueCheck_MES_InverseMeanRatio[7] = 2.79075;
 
-            valueCheck_MES_ConditionNumber.clear();
-            valueCheck_MES_ConditionNumber.resize(16);
-            std::fill(valueCheck_MES_ConditionNumber.begin(), valueCheck_MES_ConditionNumber.end(), 1.22474);
-            valueCheck_MES_ConditionNumber[0] = 13.0017;
-            valueCheck_MES_ConditionNumber[1] = 4.06383;
-            valueCheck_MES_ConditionNumber[2] = 5.04707;
-            valueCheck_MES_ConditionNumber[3] = 1.61842;
-            valueCheck_MES_ConditionNumber[4] = 1e+006;
-            valueCheck_MES_ConditionNumber[5] = 1e+006;
-            valueCheck_MES_ConditionNumber[6] = 13.0017;
-            valueCheck_MES_ConditionNumber[7] = 4.06383;
+            //valueCheck_MES_ConditionNumber.clear();
+            //valueCheck_MES_ConditionNumber.resize(16);
+            //std::fill(valueCheck_MES_ConditionNumber.begin(), valueCheck_MES_ConditionNumber.end(), 1.22474);
+            //valueCheck_MES_ConditionNumber[0] = 13.0017;
+            //valueCheck_MES_ConditionNumber[1] = 4.06383;
+            //valueCheck_MES_ConditionNumber[2] = 5.04707;
+            //valueCheck_MES_ConditionNumber[3] = 1.61842;
+            //valueCheck_MES_ConditionNumber[4] = 1e+006;
+            //valueCheck_MES_ConditionNumber[5] = 1e+006;
+            //valueCheck_MES_ConditionNumber[6] = 13.0017;
+            //valueCheck_MES_ConditionNumber[7] = 4.06383;
         }
 
         myQuality->computeQuality();
@@ -146,7 +146,7 @@ protected:
             checkMES_Inverted();
             checkMES_UntangleBeta();
             checkMES_InverseMeanRatio();
-            checkMES_ConditionNumber();
+            //checkMES_ConditionNumber();
         }
     }
 
