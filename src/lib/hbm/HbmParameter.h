@@ -40,7 +40,7 @@ namespace piper {
 			void setSource(const std::string& source);
 			std::string const& source() const;
 
-			SId FEparameters;
+			VId FEparameters;
 
 		private:
 			void parseXml(tinyxml2::XMLElement* element);
