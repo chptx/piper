@@ -2794,10 +2794,10 @@ namespace piper {
 			 } 
 
 */
-			final = 1;
+			final = 0.9375;
 		lselector[i] = repo.perform_rotation(lselector[i],angle*final,vectors(25.86021,87.9648,-23.32712),vectors(25.8602,-87.9648,-23.32712));
-			lselector[i] = repo.perform_rotation(lselector[i],(angle/3)*(1-(mapld[i]-lmin)/(lmax-mapld[0]))*final*(1+lselector[i]->getCoordY()/185)*(1+lselector[i]->getCoordY()/185)*(1+lselector[i]->getCoordY()/185), vectors(25.86021,-87.9648,-23.32712),vectors(25.8602,87.9648,-23.32712));
-		}
+			lselector[i] = repo.perform_rotation(lselector[i],(angle/3)*(1-(mapld[i]-lmin)/(lmax-mapld[0]))*final*(1+lselector[i]->getCoordY()/185)*(1+lselector[i]->getCoordY()/max_y)*(1+lselector[i]->getCoordY()/max_y), vectors(25.86021,-87.9648,-23.32712),vectors(25.8602,87.9648,-23.32712));
+		}// replaced 185 by max_y
 
 		std::cout << "rselkector size" << rselector.size() << std::endl;
 
@@ -2852,11 +2852,11 @@ namespace piper {
 				ratio = ratio + 0.000625;
 			}
 */
-			final = 1;
+			final = 0.9375;
 		
 			rselector[i] = repo.perform_rotation(rselector[i],angle*final/3,vectors(25.86021,87.9648,-23.32712),vectors(25.8602,-87.9648,-23.32712));
-			rselector[i] = repo.perform_rotation(rselector[i],(angle/3)*(1-(maprd[i]-rmin)/(rmax-maprd[0]))*final*(1-rselector[i]->getCoordY()/185)*(1-rselector[i]->getCoordY()/185)*(1-rselector[i]->getCoordY()/185), vectors(25.8602,87.9648,-23.32712),vectors(25.86021,-87.9648,-23.32712));
-		}
+			rselector[i] = repo.perform_rotation(rselector[i],(angle/3)*(1-(maprd[i]-rmin)/(rmax-maprd[0]))*final*(1-rselector[i]->getCoordY()/max_y)*(1-rselector[i]->getCoordY()/max_y)*(1-rselector[i]->getCoordY()/185), vectors(25.8602,87.9648,-23.32712),vectors(25.86021,-87.9648,-23.32712));
+		}// replaced 185 by max_y 
 
 
 

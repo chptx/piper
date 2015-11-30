@@ -3047,7 +3047,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
 	double flexion_angle = reposAngle;
-
+	bool call_delaunay = false;
 
 
 	switch (reposFunc){
@@ -3060,7 +3060,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 		std::cout << "knee repositioning delaunay starts at an angle" << flexion_angle << std::endl;
 
-		act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
+		act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, call_delaunay);
 
 		std::cout << "knee repositioning ends at angle " << flexion_angle << std::endl;
 		m_meta.setids.clear();
@@ -3076,15 +3076,15 @@ void ModelDisplayGLWidget::repositioning(){
 		float angle = 30;
 
 		std::cout << "checking for entity hip_set" << std::endl;
-		//hip_set
-		Entity const& entity = Context::instance().model().metadata().entity("hip_part_set");
+		// hip_part_set
+		Entity const& entity = Context::instance().model().metadata().entity("hip_set");
 		std::set<Id> sidnodes; //stores node ids in a set
 		sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
 
 		hip_t << sidnodes.size() << "hip set" << std::endl;
 		std::cout << "checking for entity lower_leg" << std::endl;
-		Entity const& entity2 = Context::instance().model().metadata().entity("lower_full_leg_hip");
-		// lower_leg
+		Entity const& entity2 = Context::instance().model().metadata().entity("lower_leg");
+		//  lower_full_leg_hip
 		std::set<Id> tempselector;
 		tempselector = repo.getnodesbypart(entity2, tempselector, fem);
 		hip_t << tempselector.size() << "lower leg " << std::endl;
@@ -3221,7 +3221,8 @@ void ModelDisplayGLWidget::personalize(std::vector<double> vals){
 
 	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
 	double flexion_angle = reposAngle;
-	
+	bool call_del = false;
+
 	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det, vals);
 
 	std::set<Id> totnodes;
@@ -3237,7 +3238,7 @@ void ModelDisplayGLWidget::personalize(std::vector<double> vals){
 	sidnode = totnodes;
 
 
-	act.delaunaypersona(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
+	act.delaunaypersona(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord,  call_del);
 	m_meta.setids.clear();
 	m_meta.setids = totnodes;
 
