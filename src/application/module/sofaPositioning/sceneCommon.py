@@ -25,6 +25,22 @@ controllableFrames = dict() # frameName -> Compliant.Frame.Frame or Compliant.St
 
 allNodes = None # sofa node which contains all nodes from model
 
+def dofToTargetIndex(dofIndex, mask, doInvertMask=False):
+    """from a dofIndex and the mask, get the target index
+     ex: dofIndex=4, mask=[0,0,0,1,1,1]
+     targetIndex is 1              ^
+    """
+    if doInvertMask:
+        _mask=[int(not m) for m in mask]
+    else:
+        _mask=mask
+    if not _mask[dofIndex]: return None
+    targetIndex=-1
+    for dofCurrentIndex, dofMask in enumerate(_mask):
+        if dofMask: targetIndex+=1
+        if dofCurrentIndex==dofIndex: return targetIndex
+    return None
+
 def init() :
     jointControllers.clear()
     frameControllers.clear()
