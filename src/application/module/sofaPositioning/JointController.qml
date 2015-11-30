@@ -94,7 +94,7 @@ CollapsibleGroupBox {
             var currentPosition = sofaScene.pythonInteractor.call("jointControllerInteractor", "getJointCurrentPosition", jointName);
             Qt.createQmlObject(jointControllerWidget(jointName, mask, currentPosition), jointsControllerParent, jointName+"_ControllerWidget");
             controlledJointList.push(jointsCombo.currentText);
-            updateEnabled();
+            addControllerButton.updateEnabled();
         }
     }
 
