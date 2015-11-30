@@ -127,7 +127,7 @@ protected:
         }
 
         myQuality->computeQuality();
-        myQuality->writeQualityResults("data/model_quality.res");
+        //myQuality->writeQualityResults("data/model_quality.res");
     }
 
     void TearDown() {
