@@ -32,7 +32,6 @@ CollapsibleGroupBox {
         widget+='    title :"' + jointName + '"\n';
         widget+='    Layout.fillWidth: true\n';
         widget+='RowLayout {\n';
-        var k = 0 // index of the target value
         for (var i=0 ; i < mask.length ; i++) {
             if (mask[i]===0) {
                 if (i<3) {
@@ -53,10 +52,9 @@ CollapsibleGroupBox {
                     widget+='    stepSize: 5.\n'
                     widget+='    decimals: 1\n'
                     widget+='    value:'+Math.round(currentPosition[i]*180/Math.PI)+'\n'
-                    widget+='    onValueChanged:onJointControllerTargetChanged("'+jointName+'",'+k+',value*Math.PI/180)\n';
+//                    widget+='    Component.onCompleted: {controlledValue["'+jointControllerDofId(jointName,i)+'"]='+jointControllerDofId(jointName,i)+'}\n';
                     widget+='}\n';
                 }
-                k++;
             }
         }
         widget+='Button {\n';

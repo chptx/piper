@@ -170,11 +170,11 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
                 target.setName(jointName)
                 target.joint=jointName
                 dofValue = dict()
-                maskIndex=0
+                targetIndex=0
                 for dofIndex,dof in enumerate(sceneCommon.scene.joints[jointName].mask):
                     if not dof:
-                        dofValue[dofIndex]=controller.progressiveTarget.target[maskIndex][0]
-                        maskIndex+=1
+                        dofValue[dofIndex]=controller.progressiveTarget.target[targetIndex][0]
+                        targetIndex+=1
                 target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
                 piper.common.Context.instance().target().joint.append(target)
                 nbSavedTargets += 1
@@ -186,11 +186,11 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
                 target.frameSource = controller.frame1Name
                 target.frameTarget = controller.frame2Name
                 dofValue = dict()
-                maskIndex=0
+                targetIndex=0
                 for dofIndex,dof in enumerate(controller.mask):
                     if dof:
-                        dofValue[dofIndex]=controller.progressiveTarget.target[maskIndex][0]
-                        maskIndex+=1
+                        dofValue[dofIndex]=controller.progressiveTarget.target[targetIndex][0]
+                        targetIndex+=1
                 target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
                 piper.common.Context.instance().target().frameToFrame.append(target)
                 nbSavedTargets += 1

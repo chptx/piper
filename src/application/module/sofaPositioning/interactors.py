@@ -39,12 +39,12 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
         sceneCommon.jointControllers[jointName].node.detachFromGraph()
         del sceneCommon.jointControllers[jointName]
 
-    def setJointTarget(self, jointName, index, value):
+    def setJointTarget(self, jointName, dofIndex, value):
         targetOrig=sceneCommon.jointControllers[jointName].progressiveTarget.target
         target=list()
         for t in targetOrig:
             target+=t
-        target[index]=value
+        target[sceneCommon.dofToTargetIndex(dofIndex, self.getJointMask(jointName), doInvertMask=True)]=value
         sceneCommon.jointControllers[jointName].setTarget(target)
 
 class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
