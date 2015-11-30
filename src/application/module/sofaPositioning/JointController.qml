@@ -53,7 +53,7 @@ CollapsibleGroupBox {
                     widget+='    decimals: 1\n'
                     widget+='    value:'+Math.round(currentPosition[i]*180/Math.PI)+'\n'
 //                    widget+='    Component.onCompleted: {controlledValue["'+jointControllerDofId(jointName,i)+'"]='+jointControllerDofId(jointName,i)+'}\n';
-                    widget+='    onValueChanged: sofaScene.pythonInteractor.call("jointControllerInteractor", "setJointTarget",'+jointName+','+i+' ,value*Math.PI/180)\n';
+                    widget+='    onValueChanged: sofaScene.pythonInteractor.call("jointControllerInteractor", "setJointTarget","'+jointName+'",'+i+' ,value*Math.PI/180)\n';
                     widget+='}\n';
                 }
             }
