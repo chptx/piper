@@ -198,30 +198,30 @@ Item {
                         }
                     }
                 }
-                JointController {
-                    id: jointController
-                    width: parent.width
-                }
-                Connections {
-                    target: sofaScene
-                    onStatusChanged: {
-                        if (sofaScene.status === Scene.Ready) {
-                            jointController.init();
-                        }
-                    }
-                }
-                FrameController {
-                    id: frameController
-                    width: parent.width
-                }
-                Connections {
-                    target: sofaScene
-                    onStatusChanged: {
-                        if (sofaScene.status === Scene.Ready) {
-                            frameController.init();
-                        }
-                    }
-                }
+//                JointController {
+//                    id: jointController
+//                    width: parent.width
+//                }
+//                Connections {
+//                    target: sofaScene
+//                    onStatusChanged: {
+//                        if (sofaScene.status === Scene.Ready) {
+//                            jointController.init();
+//                        }
+//                    }
+//                }
+//                FrameController {
+//                    id: frameController
+//                    width: parent.width
+//                }
+//                Connections {
+//                    target: sofaScene
+//                    onStatusChanged: {
+//                        if (sofaScene.status === Scene.Ready) {
+//                            frameController.init();
+//                        }
+//                    }
+//                }
                 CollapsibleGroupBox {
                     Layout.fillWidth: true
                     title: "Visualisation"
