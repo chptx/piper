@@ -1,4 +1,4 @@
-.trace "create.log"
+-- .trace "create.log"
 
 PRAGMA foreign_keys = ON;
 
@@ -30,14 +30,6 @@ subClassOf TEXT NOT NULL,
 FOREIGN KEY(entity) REFERENCES entity(name),
 FOREIGN KEY(subClassOf) REFERENCES entity(name),
 PRIMARY KEY (entity, subClassOf)
-);
-
-CREATE TABLE fromBibliography (
-entity TEXT NOT NULL,
-fromBibliography TEXT NOT NULL,
-FOREIGN KEY(entity) REFERENCES entity(name),
-FOREIGN KEY(fromBibliography) REFERENCES entity(name),
-PRIMARY KEY (entity, fromBibliography)
 );
 
 .mode csv
@@ -73,10 +65,11 @@ DROP TABLE synonym_tmp;
 INSERT INTO entity(name,description) SELECT name,description FROM landmark_tmp WHERE NOT name="";
 INSERT INTO synonym(entity,synonym) SELECT name,synonym_01 FROM landmark_tmp WHERE NOT name="" AND NOT synonym_01="";
 INSERT INTO synonym(entity,synonym) SELECT name,synonym_02 FROM landmark_tmp WHERE NOT name="" AND NOT synonym_02="";
+INSERT INTO synonym(entity,synonym) SELECT name,synonym_03 FROM landmark_tmp WHERE NOT name="" AND NOT synonym_03="";
 INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM landmark_tmp WHERE NOT name="" AND NOT subClassOf="";
 INSERT INTO partOf(entity,partOf) SELECT name,partOf FROM landmark_tmp WHERE NOT name="" AND NOT partOf="";
-INSERT INTO fromBibliography(entity, fromBibliography) SELECT name, bibliography_01 FROM landmark_tmp WHERE NOT name="" AND NOT bibliography_01="";
-INSERT INTO fromBibliography(entity, fromBibliography) SELECT name, bibliography_02 FROM landmark_tmp WHERE NOT name="" AND NOT bibliography_02="";
+INSERT INTO partOf(entity, partOf) SELECT name, bibliography_01 FROM landmark_tmp WHERE NOT name="" AND NOT bibliography_01="";
+INSERT INTO partOf(entity, partOf) SELECT name, bibliography_02 FROM landmark_tmp WHERE NOT name="" AND NOT bibliography_02="";
 
 DROP TABLE landmark_tmp;
 

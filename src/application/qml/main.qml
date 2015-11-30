@@ -8,6 +8,7 @@ import Qt.labs.settings 1.0
 import piper.Kriging 1.0
 
 import SofaBasics 1.0
+import SofaApplication 1.0
 
 ApplicationWindow {
     id: applicationWindow
@@ -24,7 +25,7 @@ ApplicationWindow {
             background: null
         }
 
-    property var sofaScene: SofaApplication.scene
+    property var sofaScene: Scene { }
 
 //    Connections {
 //        target: context
@@ -91,21 +92,6 @@ ApplicationWindow {
         tooltip: qsTr("Clear recent projects")
         onTriggered: recentProjects.clear()
     }
-
-    Action {
-        id: loadTargetAction
-        text: qsTr("Load targets")
-        tooltip: qsTr("Load targets from file")
-//        iconSource: "qrc:///icon/document-open.png"
-        onTriggered: loadTargetDialog.open()
-    }
-    Action {
-        id: saveTargetAction
-        text: qsTr("Save targets")
-        tooltip: qsTr("Save targets to file")
-        onTriggered: saveTargetDialog.open()
-    }
-
 //    Action {
 //        id: debugAction
 //        text: qsTr("Debug")
@@ -215,13 +201,29 @@ ApplicationWindow {
     }
 
     Action {
-        id: importAction
-        text: qsTr("Import...")
+        id: importFEmodelAction
+        text: qsTr("Import FE HBM")
         tooltip: qsTr("Import human body finite element model")
-        onTriggered: importModelDialog.open()
+        onTriggered: importFEModelDialog.open()
     }
 
-    Action {
+     Action {
+        id: importModelAction
+ 		enabled: true
+		text: qsTr("Import Model")
+        tooltip: qsTr("Import piper model")
+        onTriggered: importModelDialog.open()
+    }
+	
+     Action {
+        id: importTargetAction
+        enabled: context.hasModel
+        text: qsTr("Import Targets")
+        tooltip: qsTr("Import targets from file")
+        onTriggered: importTargetDialog.open()
+    }
+	
+	Action {
         id: importenvAction
 		enabled: context.hasModel
 		text: qsTr("Manage Environment models")
@@ -230,11 +232,26 @@ ApplicationWindow {
     }
 	
 	Action {
-        id: exportAction
+        id: exportFEmodelAction
 		enabled: context.hasModel
-        text: qsTr("Export...")
+        text: qsTr("Export FE HBM")
         tooltip: qsTr("Export human body finite element model")
         onTriggered: exportDialog.open();
+    }
+	
+	Action {
+        id: exportModelAction
+		enabled: context.hasModel
+        text: qsTr("Export Model")
+        tooltip: qsTr("Export piper model")
+        onTriggered: exportModelDialog.open();
+    }
+	
+	Action {
+        id: exportTargetAction
+        text: qsTr("Export Targets")
+        tooltip: qsTr("Export targets to file")
+        onTriggered: exportTargetDialog.open()
     }
 	
 	Action {
@@ -298,17 +315,17 @@ ApplicationWindow {
                 }
             }
         }
-        Action {
-            id: sofaSmoothingAction
-            checkable: true
-            text: qsTr("Sofa Smoothing")
-            iconSource: "qrc:///icon/module_smoothing.png"
-            tooltip: qsTr("Sofa Smoothing")
-            onToggled: {
-                if (checked)
-                    moduleLoader.setSource("qrc:///module/sofaSmoothing/sofaSmoothing.qml")
-            }
-        }
+//        Action {
+//            id: sofaSmoothingAction
+//            checkable: true
+//            text: qsTr("Sofa Smoothing")
+//            iconSource: "qrc:///icon/module_smoothing.png"
+//            tooltip: qsTr("Sofa Smoothing")
+//            onToggled: {
+//                if (checked)
+//                    moduleLoader.setSource("qrc:///module/sofaSmoothing/sofaSmoothing.qml")
+//            }
+//        }
         Action {
             id: sofaPositioningAction
             checkable: true
@@ -332,13 +349,13 @@ ApplicationWindow {
         }
     }
 
-    menuBar: MenuBar {
+			
+	menuBar: MenuBar {
         Menu {
             enabled: !context.isBusy
             title: qsTr("&Project")
             MenuItem { action: newAction }
             MenuItem { action: openAction }
-
 
             Menu {
                 id: menuRecentProjects
@@ -347,19 +364,26 @@ ApplicationWindow {
             MenuItem { action: saveAction }
             MenuItem { action: saveAsAction }
             MenuSeparator { }
-            MenuItem { action: importAction }
-            MenuItem { action: exportAction }
+			Menu {
+				id: menuImport
+                title: qsTr("Import...")
+				MenuItem { action: importFEmodelAction }
+				MenuItem { action: importModelAction }
+				MenuItem { action: importTargetAction }
+			}
+            //MenuItem { action: importFEmodelAction }
+ 			Menu {
+				id: menuExport
+                title: qsTr("Export...")
+				MenuItem { action: exportFEmodelAction }
+				MenuItem { action: exportModelAction }
+				MenuItem { action: exportTargetAction }
+			}
+			//MenuItem { action: exportFEmodelAction }
             MenuSeparator { }
             MenuItem { action: importenvAction }
 			MenuSeparator { }
             MenuItem { action: quitAction }
-        }
-        Menu {
-            id: menuTarget
-            enabled: !context.isBusy
-            title: qsTr("Target")
-            MenuItem { action: loadTargetAction; text:"Load" }
-            MenuItem { action: saveTargetAction; text:"Save" }
         }
         Menu {
             id: menuKriging
@@ -445,19 +469,19 @@ ApplicationWindow {
                                 }
                             }
 						}
-                        Button {
-                            id: sofaSmoothingButton
-                            action: sofaSmoothingAction
-                            text: ""
-                            style: ButtonStyle {
-                                padding {
-                                    left: 5
-                                    right: 5
-                                    top: 5
-                                    bottom: 5
-                                }
-                            }
-                        }
+//                        Button {
+//                            id: sofaSmoothingButton
+//                            action: sofaSmoothingAction
+//                            text: ""
+//                            style: ButtonStyle {
+//                                padding {
+//                                    left: 5
+//                                    right: 5
+//                                    top: 5
+//                                    bottom: 5
+//                                }
+//                            }
+//                        }
 						Button {
 							id: sofaPositioningButton
                             action: sofaPositioningAction
@@ -497,7 +521,7 @@ ApplicationWindow {
             Layout.fillHeight: true
             Layout.fillWidth: true
             orientation: Qt.Vertical
-            Loader {
+			Loader {
                 id: moduleLoader
                 Layout.fillHeight: true
                 Layout.fillWidth: true
@@ -514,7 +538,15 @@ ApplicationWindow {
                 frameVisible: true
                 readOnly: true
                 text: context.logMessage
-                Button {
+				function scroll_to_bottom() {
+					logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
+					return;
+					}
+				Component.onCompleted: {
+					context.logMessageChanged.connect(logMessage.scroll_to_bottom);
+					onHeightChanged.connect(logMessage.scroll_to_bottom);
+				}
+				Button {
                     text: "clear"
                     anchors.top: parent.top
                     anchors.topMargin: itemMargin
@@ -546,10 +578,10 @@ ApplicationWindow {
         }
     }
 
-    ImportModelDialog {
-        id: importModelDialog
+    ImportFEModelDialog {
+        id: importFEModelDialog
         onAccepted: {
-            context.newModel(importModelDialog.formatRulesFilePath, importModelDialog.modelRulesFilePath, importModelDialog.modelFilePath, importModelDialog.modelLengthUnit)
+            context.newModel(importFEModelDialog.formatRulesFilePath, importFEModelDialog.modelRulesFilePath, importFEModelDialog.modelFilePath, importFEModelDialog.modelLengthUnit)
         }
     }
 
@@ -579,20 +611,30 @@ ApplicationWindow {
     }
 
     FileDialog {
-        id: loadTargetDialog
-        title: qsTr("Open Target...")
-        nameFilters: ["Target files (*.xml)"]
+        id: importModelDialog
+        title: qsTr("Open PIPER model...")
+        nameFilters: ["PIPER model files (*.pmd)"]
         onAccepted: {
-            context.loadTarget(loadTargetDialog.fileUrl)
+	        context.openModel(importModelDialog.fileUrl)
+        }
+    }
+	
+	FileDialog {
+        id: importTargetDialog
+        title: qsTr("Import Target...")
+        nameFilters: ["Target files (*.ptt)"]
+        onAccepted: {
+            context.loadTarget(importTargetDialog.fileUrl)
         }
     }
 
     FileDialog {
-        id: saveTargetDialog
-        title: qsTr("Save Target...")
-        nameFilters: ["Target files (*.xml)"]
+        id: exportTargetDialog
+        title: qsTr("Export Target...")
+        selectExisting: false
+        nameFilters: ["Target files (*.ptt)"]
         onAccepted: {
-            context.saveTarget(saveTargetDialog.fileUrl)
+            context.saveTarget(exportTargetDialog.fileUrl)
         }
     }
 
@@ -642,9 +684,19 @@ onAccepted: {
         }
     }
 	
+    FileDialog {
+        id: exportModelDialog
+        title: qsTr("save model as...")
+        selectExisting: false
+        nameFilters: ["Project files (*.pmd)"]
+        onAccepted: {
+            context.saveModel(exportModelDialog.fileUrl)
+        }
+    }
+	
 	FileDialog {
         id: exportDialog
-        title: qsTr("Export model - Select the destination folder")
+        title: qsTr("Export FE model - Select the destination folder")
 		selectMultiple: true
         selectExisting: true
 		selectFolder: true

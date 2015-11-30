@@ -21,6 +21,8 @@
 
 #include <QFutureWatcher>
 
+//#include "gtest/gtest.h"
+
 #include <sofa/simulation/common/Simulation.h>
 
 #include <hbm/HumanBodyModel.h>
@@ -41,7 +43,6 @@ class PIPERCOMMON_EXPORT Context : public QObject
 	Q_PROPERTY(bool checkRequired NOTIFY checkRequired)
 	Q_PROPERTY(bool isBusy READ isBusy NOTIFY isBusyChanged)
 	Q_PROPERTY(bool hasModel READ hasModel NOTIFY modelChanged)
-    //Q_PROPERTY(QStringList availableSourceFormat READ availableSourceFormat)
     //Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
 	Q_PROPERTY(QUrl projectFile READ projectFile NOTIFY projectFileChanged)
 	Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
@@ -52,7 +53,7 @@ public:
     static Context& instance();
 
     /// Use it to measure duration of operations
-    QTime timing;
+    QTime timingProjectAction, timing;
 
     void setBusyProject(bool busy);
 	void setBusyModel(bool busy);
@@ -61,7 +62,7 @@ public:
 	bool isBusy() const;
 
 	bool hasModel() { return !m_model.empty(); }
-	
+
 	//QStringList availableSourceFormat() const;
     QUrl modelFile() const;
 	QUrl projectFile() const;
@@ -74,15 +75,15 @@ public:
 	void saveProject(std::string const& projectFile);
 
 	void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
-    void openModel(std::string const& modelFile);
-    void saveModel(std::string const& modelFile);
-	void addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatrulesFile, std::string const& lengthUnit);
-	void deleteEnvModel(std::string const& name);
+	void openModel(std::string const& modelFile, const bool projectAction = false);
+	void saveModel(std::string const& modelFile, const bool projectAction = false);
+    void addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatrulesFile, std::string const& lengthUnit, const bool projectAction = false);
+    void deleteEnvModel(std::string const& name);
 
     /// @return the current TargetList
     hbm::TargetList& target();
-    void loadTarget(std::string const& targetFile);
-    void saveTarget(std::string const& targetFile);
+    void loadTarget(std::string const& targetFile, const bool projectAction = false);
+    void saveTarget(std::string const& targetFile, const bool projectAction = false);
 
     QString const& logMessage() const {return m_logMessage;}
 
@@ -130,16 +131,18 @@ public slots:
 	void saveProject(const QUrl& projectFile) { saveProject(projectFile.toLocalFile().toStdString()); }
 
     void newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit);
-    //void openModel(const QUrl& modelFile) {openModel(modelFile.toLocalFile().toStdString());}
-    //void saveModel(const QUrl& modelFile) {saveModel(modelFile.toLocalFile().toStdString());}
+	void openModel(const QUrl& modelFile, const bool projectAction = false) { openModel(modelFile.toLocalFile().toStdString(), projectAction); }
+    void saveModel(const QUrl& modelFile, const bool projectAction = false) { saveModel(modelFile.toLocalFile().toStdString(), projectAction); }
     void exportModel(const QUrl& modelDirectory);
-	void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit);
-	void deleteEnvModel(const QString& name);
+    void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit, const bool projectAction = false);
+    void deleteEnvModel(const QString& name);
 
 	
-    void loadTarget(const QUrl& targetFile) {loadTarget(targetFile.toLocalFile().toStdString());}
+    void loadTarget(const QUrl& targetFile, const bool projectAction = false) { loadTarget(targetFile.toLocalFile().toStdString(), projectAction); }
+    void saveTarget(const QUrl& targetFile, const bool projectAction = false) { saveTarget(targetFile.toLocalFile().toStdString(), projectAction); }
 
 	void clearLog();
+
     void log(QString const& message);
     void logSuccess(QString const& message);
     void logInfo(QString const& message);
@@ -161,6 +164,7 @@ signals:
 	void checkRequired();
 
 private:
+//    FRIEND_TEST(common_test, read);
     // singleton design pattern
     Context();
     Context(Context const&) { }
@@ -175,6 +179,7 @@ private:
 	// write a project file
 	void writeProject(std::string const& file);
 
+    void operationAfterOperationsFinished();
 
 	QFutureWatcher<void> m_projectOperationWatcher;
 	QFutureWatcher<void> m_modelOperationWatcher;
@@ -182,7 +187,9 @@ private:
 	QFutureWatcher<void> m_envOperationWatcher;
 
 	bool m_isBusyProject, m_isBusyModel, m_isBusyTarget, m_isBusyEnv; ///< Is the application busy related to a specific watcher? to notify the GUI
-	QUrl m_projectFile; ///< current project file
+    // boolean: true if current operation are related to open/save project operations
+    bool m_projectAction;
+    QUrl m_projectFile; ///< current project file
 	//std::string m_projectPath;
 	//std::string m_projectName;
 	//QUrl m_modelFile; ///< current model

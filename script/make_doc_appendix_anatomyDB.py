@@ -28,7 +28,7 @@ with open(os.path.join(genDocDir,"appendix_anatomyDB_entity.md"), 'w') as file:
             entity, 
             ", ".join(piper.anatomyDB.getSynonymList(entity)),
             ", ".join(entityClasses),
-            ", ".join(piper.anatomyDB.getPartOfList(entity)) ))
+            ", ".join(piper.anatomyDB.getPartOfList(entity,"Bone")) ))
 
 # appendix_anatomyDB_landmark.md
 landmarkList = [entity for entity in piper.anatomyDB.getLandmarkList()]
@@ -44,6 +44,6 @@ with open(os.path.join(genDocDir,"appendix_anatomyDB_landmark.md"), 'w') as file
         file.write("| {0} | {1} | {2} | {3} |\n".format(
             landmark,
             piper.anatomyDB.getEntityDescription(landmark),
-            ", ".join(piper.anatomyDB.getPartOfList(landmark)),
+            ", ".join(piper.anatomyDB.getPartOfList(landmark,"Bone")),
             ", ".join(piper.anatomyDB.getEntityBibliographyList(landmark)) ))
         

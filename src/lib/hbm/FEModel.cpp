@@ -1,11 +1,12 @@
 #include "FEModel.h"
 
 
-#include "ModelWriter.h"
-#include "ModelReader.h"
+//#include "ModelWriter.h"
+//#include "ModelReader.h"
 #include "Metadata.h"
 #include "ParserModelFile.h"
 #include "types.h"
+#include "MeshLoaderVTK.h"
 
 #include <stack>
 #include <algorithm>
@@ -212,8 +213,6 @@ namespace piper {
 					v1.normalize();
 					Coord newcoord = org + v1*normd;
 					m_nodes.getEntity( it->second->getFirstDirectionId())->setCoord( newcoord);
-					//std::cout << " restore Frame id: " << m_frames.curId( it) << " free node : " << it->second->getFirstDirectionId() << "in 1 direction" <<
-					//	coord[0] << "," << coord[1] << "," <<coord[2] << " - " << newcoord[0] << "," << newcoord[1] << "," <<newcoord[2] <<std::endl;
 				}
 				if (it->second->isNormalizedSecondDirection()) {
 					Coord org = m_nodes.getEntity( it->second->getOriginId())->get();
@@ -223,8 +222,6 @@ namespace piper {
 					v1.normalize();
 					Coord newcoord = org + v1*normd;
 					m_nodes.getEntity( it->second->getPlaneId())->setCoord( newcoord);
-					//std::cout << " restore Frame id: " << m_frames.curId( it) << " free node : " << it->second->getPlaneId() << "in 2 direction" <<
-					//	coord[0] << "," << coord[1] << "," <<coord[2] << " - " << newcoord[0] << "," << newcoord[1] << "," <<newcoord[2] <<std::endl;
 				}
 			}
 		}
@@ -754,6 +751,9 @@ namespace piper {
 			return *m_nodes.getEntity(id);
 		}
 
+        bool FEModel::hasNode(const Id& id) const{
+            return (m_nodes.getEntity(id) != NULL);
+        }
 
 
 		Element1D const& FEModel::getElement1D(const Id& id) const {
@@ -835,10 +835,13 @@ namespace piper {
 			return m_gnodes.getEntity( id);
 		}
 
+
+
 		template< >
 		const GroupNode* FEModel::get<GroupNode>( const Id& id) const {
 			return m_gnodes.getEntity( id);
 		}
+
 
 		template< >
 		GroupElements1D* FEModel::get<GroupElements1D>( const Id& id) {
@@ -876,6 +879,7 @@ namespace piper {
 			return m_ggroup.getEntity( id);
 		}
 
+
 		template< >
 		const GroupGroups* FEModel::get<GroupGroups>( const Id& id) const {
 			return m_ggroup.getEntity( id);
@@ -893,9 +897,12 @@ namespace piper {
 
 		void FEModel::writeModel(const std::string& filemesh) {
 			// write mesh
-			setMeshDef_INDEX();
-			modelwriter->write( filemesh, this);
-			setMeshDef_NID();
+			//setMeshDef_INDEX();
+			//modelwriter->write( filemesh, this);
+			//setMeshDef_NID();
+            vtkUnstructuredGridPIPER vtkMesh(*this);
+            vtkMesh.write(filemesh);
+
 		}
 
 		void FEModel::writeModelMetadata(const std::string& filemetadata) {
@@ -949,26 +956,21 @@ namespace piper {
 				xmlPiper->InsertEndChild(element);
 			}
 
-			// vector of id without env model
-			VId vid=getListNid();
 			// id conversion node
 			element = model.NewElement("conversionIdNode");
-			m_registorNode.serializeIdXml( element, vid);
+			m_registorNode.serializeIdXml( element);
 			xmlPiper->InsertEndChild(element);
 			// id conversion e3D
-			vid = m_elem3D.listId();
-			element = model.NewElement("conversionIdElement3D");
-			m_registorElement3D.serializeIdXml(element, vid);
+	    	element = model.NewElement("conversionIdElement3D");
+			m_registorElement3D.serializeIdXml(element);
 			xmlPiper->InsertEndChild(element);
 			// id conversion e2D
-			vid = m_elem2D.listId();
 			element = model.NewElement("conversionIdElement2D");
-			m_registorElement2D.serializeIdXml(element, vid);
+			m_registorElement2D.serializeIdXml(element);
 			xmlPiper->InsertEndChild(element);
 			// id conversion e1D
-			vid = m_elem1D.listId();
 			element = model.NewElement("conversionIdElement1D");
-			m_registorElement1D.serializeIdXml(element, vid);
+			m_registorElement1D.serializeIdXml(element);
 			xmlPiper->InsertEndChild(element);
 			// id conversion group
 			element = model.NewElement("conversionIdGroup");
@@ -990,7 +992,11 @@ namespace piper {
 		void FEModel::readModel(const std::string& file) {
 			// clear data structure before reading
 			//clear();
-			modelreader->read( file, this);
+			//modelreader->read( file, this);
+            vtkUnstructuredGridPIPER vtkMesh(*this);
+            vtkMesh.read(file);
+            vtkMesh.updateFEmodelNode(*this);
+            vtkMesh.updateFEmodelElement(*this);
 		}
 
 		void FEModel::readModelMetadata(const std::string& filemetadata) {
@@ -1163,16 +1169,15 @@ namespace piper {
 			return freenodevid;
 		}
 
-		void FEModel::updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter, std::list<ScalingParameterTarget> const& target) {
-			for (std::list<ScalingParameterTarget>::const_iterator it = target.begin(); it != target.end(); ++it) {
-				if (it->value() != 1.0) {
-					const HbmParameter& current = hbmparameter.at(it->hbmparameter);
-					std::string cursource = current.source();
-					SId curFEparam = it->second.FEparameters;
-					for (SId::const_iterator itt = curFEparam.begin(); itt != curFEparam.end(); ++itt) {
+		void FEModel::updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter) {
+            for (Metadata::HbmParameterCont::const_iterator it = hbmparameter.begin(); it != hbmparameter.end(); ++it) {
+                if (it->second.scaleFactor() != 1.0) {
+					std::string cursource = it->second.source();
+                    VId curFEparam = it->second.FEparameters;
+					for (VId::const_iterator itt = curFEparam.begin(); itt != curFEparam.end(); ++itt) {
 						std::vector<double> values = m_parameters.getEntity(*itt)->get(cursource);
 						for (std::vector<double>::iterator itv = values.begin(); itv != values.end(); ++itv) {
-							*itv *= it->value();
+                            *itv *= it->second.scaleFactor();
 						}
 						m_parameters.getEntity(*itt)->setValue(cursource, values);
 					}
@@ -1180,24 +1185,21 @@ namespace piper {
 			}
 		}
 
-		void FEModel::restoreFEModelParameters(Metadata::HbmParameterCont const& hbmparameter, std::list<ScalingParameterTarget> const& target) {
-			for (std::list<ScalingParameterTarget>::const_iterator it = target.begin(); it != target.end(); ++it) {
-				if (it->value() != 1.0) {
-					const HbmParameter& current = hbmparameter.at(it->hbmparameter);
-					std::string cursource = current.source();
-					SId curFEparam = it->second.FEparameters;
-					for (SId::const_iterator itt = curFEparam.begin(); itt != curFEparam.end(); ++itt) {
-						std::vector<double> values = m_parameters.getEntity(*itt)->get(cursource);
-						for (std::vector<double>::iterator itv = values.begin(); itv != values.end(); ++itv) {
-							*itv *= it->value();
-						}
-						m_parameters.getEntity(*itt)->setValue(cursource, values);
-					}
-				}
-			}
-
-
-		}
+		void FEModel::restoreFEModelParameters(Metadata::HbmParameterCont const& hbmparameter) {
+            for (Metadata::HbmParameterCont::const_iterator it = hbmparameter.begin(); it != hbmparameter.end(); ++it) {
+                if (it->second.scaleFactor() != 1.0) {
+                    std::string cursource = it->second.source();
+                    VId curFEparam = it->second.FEparameters;
+                    for (VId::const_iterator itt = curFEparam.begin(); itt != curFEparam.end(); ++itt) {
+                        std::vector<double> values = m_parameters.getEntity(*itt)->get(cursource);
+                        for (std::vector<double>::iterator itv = values.begin(); itv != values.end(); ++itv) {
+                            *itv /= it->second.scaleFactor();
+                        }
+                        m_parameters.getEntity(*itt)->setValue(cursource, values);
+                    }
+                }
+            }
+        }
 
 
 

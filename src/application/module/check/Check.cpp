@@ -58,7 +58,7 @@ void Check::check()
         std::list<std::string> unknownEntityList;
         for(Metadata::EntityCont::const_iterator it = entities.begin() ; it != entities.end() ; ++it) {
             out << QString::fromStdString(it->second.name()) << ", ";
-            if (!anatomydb::isAnatomicalEntity(it->second.name()))
+            if (!anatomydb::exists(it->second.name()) || !anatomydb::isAnatomicalEntity(it->second.name()))
                 unknownEntityList.push_back(it->second.name());
         }
         out << endl;
@@ -76,7 +76,7 @@ void Check::check()
         Metadata::LandmarkCont const& landmarks = Context::instance().model().metadata().landmarks();
         for(Metadata::LandmarkCont::const_iterator it = landmarks.begin() ; it != landmarks.end() ; ++it) {
             out << QString::fromStdString(it->second.name()) << ", ";
-            if (!anatomydb::isLandmark(it->second.name()))
+            if (!anatomydb::exists(it->second.name()) || !anatomydb::isLandmark(it->second.name()))
                 unknownLandmarkList.push_back(it->second.name());
             else {
                 std::vector<std::string> entityVec = anatomydb::getLandmarkBoneList(it->second.name());
@@ -183,9 +183,17 @@ void Check::check()
     // Target
     if (!Context::instance().target().empty()) {
         out << INFO << "Targets :" << endl;
-        TargetList const& target = Context::instance().target();
-        for (auto it = target.anthropometricLength.begin(); it != target.anthropometricLength.end(); ++it)
-            out << QString::fromStdString(it->name()) << "(" << it->value() << "), ";
+        TargetList const& targetList = Context::instance().target();
+        for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
+            out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
+        for (hbm::LandmarkTarget const& target : targetList.landmark)
+            out << QString::fromStdString(target.name()) << ", ";
+        for (hbm::JointTarget const& target : targetList.joint)
+            out << QString::fromStdString(target.name()) << ", ";
+        for (hbm::FrameToFrameTarget const& target : targetList.frameToFrame)
+            out << QString::fromStdString(target.name()) << ", ";
+        for (hbm::ScalingParameterTarget const& target : targetList.scalingparameter)
+            out << QString::fromStdString(target.name()) << ", ";
         out << endl;
     }
     else

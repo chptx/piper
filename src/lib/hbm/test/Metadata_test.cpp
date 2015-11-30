@@ -8,6 +8,7 @@
 #include "TestHelper.h"
 
 #include "gtest/gtest.h"
+#include "TestHelper.h"
 
 using namespace piper::hbm;
 
@@ -94,40 +95,44 @@ protected:
 		EXPECT_TRUE( metadata.contact( "contact_2").keepThickness());
 	}
 
-    void checkHbmParameters() {
-        EXPECT_EQ(4, metadata.hbmParameters().size());
+	void checkHbmParameters() {
+		EXPECT_EQ(4, metadata.hbmParameters().size());
+		
+		EXPECT_TRUE(metadata.hasHbmParameter("density_1"));
+		EXPECT_EQ("density", metadata.hbmParameter("density_1").source());
+		EXPECT_EQ(1.0, metadata.hbmParameter("density_1").scaleFactor());
+		VId vcheck;
+		vcheck.push_back(5);
+		EXPECT_TRUE(VectorMatch(vcheck, metadata.hbmParameter("density_1").FEparameters));
+		
+		EXPECT_TRUE(metadata.hasHbmParameter("density_2"));
+		EXPECT_EQ("density", metadata.hbmParameter("density_2").source());
+		EXPECT_EQ(1.0, metadata.hbmParameter("density_2").scaleFactor());
+		vcheck.clear();
+		vcheck.push_back(4);
+		vcheck.push_back(6);
+		EXPECT_TRUE(VectorMatch(vcheck, metadata.hbmParameter("density_2").FEparameters));
+		
+		EXPECT_TRUE(metadata.hasHbmParameter("youngmodulus_1"));
+		EXPECT_EQ("youngmodulus", metadata.hbmParameter("youngmodulus_1").source());
+		EXPECT_EQ(1.0, metadata.hbmParameter("youngmodulus_1").scaleFactor());
+		vcheck.clear();
+		vcheck.push_back(5);
+		vcheck.push_back(6);
+		EXPECT_TRUE(VectorMatch(vcheck, metadata.hbmParameter("youngmodulus_1").FEparameters));
+		
+		EXPECT_TRUE(metadata.hasHbmParameter("thickness_1"));
+		EXPECT_EQ("thickness", metadata.hbmParameter("thickness_1").source());
+		EXPECT_EQ(1.0, metadata.hbmParameter("thickness_1").scaleFactor());
+		vcheck.clear();
+		vcheck.push_back(0);
+		vcheck.push_back(1);
+		vcheck.push_back(2);
+		vcheck.push_back(3);
+		EXPECT_TRUE(VectorMatch(vcheck, metadata.hbmParameter("thickness_1").FEparameters));
 
-        EXPECT_TRUE(metadata.hasHbmParameter("density_1"));
-        EXPECT_EQ("density", metadata.hbmParameter("density_1").source());
-        VId vcheck;
-        vcheck.push_back(5);
-        EXPECT_TRUE(VectorMatch(vcheck, metadata.hbmParameter("density_1").FEparameters));
-
-        EXPECT_TRUE(metadata.hasHbmParameter("density_2"));
-        EXPECT_EQ("density", metadata.hbmParameter("density_2").source());
-        vcheck.clear();
-        vcheck.push_back(4);
-        vcheck.push_back(6);
-        EXPECT_TRUE(VectorMatch(vcheck, metadata.hbmParameter("density_2").FEparameters));
-
-        EXPECT_TRUE(metadata.hasHbmParameter("youngmodulus_1"));
-        EXPECT_EQ("youngmodulus", metadata.hbmParameter("youngmodulus_1").source());
-        vcheck.clear();
-        vcheck.push_back(5);
-        vcheck.push_back(6);
-        EXPECT_TRUE(VectorMatch(vcheck, metadata.hbmParameter("youngmodulus_1").FEparameters));
-
-        EXPECT_TRUE(metadata.hasHbmParameter("thickness_1"));
-        EXPECT_EQ("thickness", metadata.hbmParameter("thickness_1").source());
-        vcheck.clear();
-        vcheck.push_back(0);
-        vcheck.push_back(1);
-        vcheck.push_back(2);
-        vcheck.push_back(3);
-        EXPECT_TRUE(VectorMatch(vcheck, metadata.hbmParameter("thickness_1").FEparameters));
-
-    }
-    
+	}
+	
     Metadata metadata;
 
 };
@@ -202,6 +207,10 @@ TEST_F(Metadata_test, joints) {
 
 TEST_F(Metadata_test, contacts) {
 	checkContacts();
+}
+
+TEST_F(Metadata_test, parameters) {
+	checkHbmParameters();
 }
 
 TEST_F(Metadata_test, write) {

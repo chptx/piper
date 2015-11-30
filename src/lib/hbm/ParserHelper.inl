@@ -251,6 +251,12 @@ namespace piper {
 				femodel->get<T>( id)->setType( type);
 			}
 
+            template<typename T>
+            void  apply_setPartFlag<T>::Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel) {
+                std::string partflag = vb[0]->get<std::string>(0); 
+                if (partflag == "true")
+                    femodel->get<T>(id)->setPart(true);
+            }
 
 			template<typename T>
 			void apply_setCoord<T>::Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel) {
@@ -277,7 +283,7 @@ namespace piper {
 					else {
 						// register new node id
 						Node* nd = new Node();
-						femodel->registerComponent(nd, *kwsource.begin(), *iti);
+						femodel->registerComponent(nd, *kwsource.begin(), *iti, "none");
 						//Id curid= *iti;
 						//Node* nd=new Node( *kwsource.begin(), *iti);
 						//femodel->set<Node>( nd);

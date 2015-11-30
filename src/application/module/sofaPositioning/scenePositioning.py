@@ -1,3 +1,4 @@
+import sys
 import tempfile
 import os.path
 import math
@@ -11,12 +12,12 @@ import SofaPiper.tools
 import Anatomy.sml
 import Anatomy.Constraint
 import Anatomy.boneFrameISB
-import SofaPiper.catalog
 import Flexible.API
 import Compliant.StructuralAPI
 
 import piper.common
 import piper.hbm
+import piper.anatomyDB
 
 SofaPython.Tools.meshLoader = SofaPiper.tools.meshLoader
 Anatomy.Tools.getFirstVertex = SofaPiper.tools.getFirstVertex
@@ -29,7 +30,6 @@ landmarks = dict() # landmarkName -> position as a numpy vector (1D array)
 controllableFrames = dict() # frameName -> Compliant.Frame.Frame or Compliant.StructuralAPI.RigidBody
 
 def createScene(rootNode):
-    piper.common.logInfo("Positioning")
 
     jointControllers.clear()
     frameControllers.clear()
@@ -49,6 +49,7 @@ def createScene(rootNode):
     global scene
     scene = Anatomy.sml.SceneSimu(rootNode, model, tmpDir)
 
+    scene.param.loadShapeFunction=True
     scene.param.showRigid=False
     scene.param.showRigidScale=0.05
     scene.param.showOffset=False
@@ -69,18 +70,22 @@ def createScene(rootNode):
     rootNode.createObject('PythonScriptController', name="jointControllerInteractor", filename=__file__, classname="JointControllersQmlInteractor")
     rootNode.createObject('PythonScriptController', name="frameControllerInteractor", filename=__file__, classname="frameControllersQmlInteractor")
     rootNode.createObject('PythonScriptController', name="displayInteractor", filename=__file__, classname="DisplayQmlInteractor")
+    rootNode.createObject('PythonScriptController', name="targetInteractor", filename=__file__, classname="TargetQmlInteractor")
     rootNode.createObject('RequiredPlugin', name='Anatomy')
 
     rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1)
-#    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=50)
-#    rootNode.createObject('LDLTSolver', name='numsolver')
+#    rootNode.createObject('LDLTSolver', name='numsolver', regularization=1e-16)
 #    rootNode.createObject('MinresSolver', name='numsolver', iterations=250, precision=1e-14)
-    rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14)
+    rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
+    rootNode.createObject('LDLTResponse', name='response')
     rootNode.findData('gravity').value='0 0 0'
 
     # display of sliding contacts via DistanceToMeshMultiMapping
     for slidingContact in scene.slidingContacts.values():
         slidingContact.node.createObject('VisualStyle', name="visualStyle", displayFlags="hideMapping")
+
+    scene.nodes["dofRigid"].createObject('UniformVelocityDampingForceField', template="Rigid3", name="damping", dampingCoefficient=SofaPython.units.damping_from_SI(1))
+    scene.nodes["dofAffine"].createObject('UniformVelocityDampingForceField', template="Affine", name="damping", dampingCoefficient=SofaPython.units.damping_from_SI(1))
 
     # all model nodes, to be exported
     global allNodes
@@ -91,8 +96,7 @@ def createScene(rootNode):
     allNodesMO = modelNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
     modelNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position", src="@"+SofaPython.Tools.getObjectPath(scene.labelImage.branchingImage), labels=SofaPython.Tools.listToStr(scene.skinLabels))
     Flexible.API.insertLinearMapping(modelNode,
-        dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
-        position=allNodesMO, cell="@cell.cell" )
+        dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"], cell="@cell.cell" ) # position=allNodesMO,
     modelNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportFullModel", positions="@allNodes.position", positionsId="@loader.positionId")
 
     # export entities nodes
@@ -108,8 +112,7 @@ def createScene(rootNode):
             src="@"+SofaPython.Tools.getObjectPath(scene.labelImage.branchingImage),
             labels=SofaPython.Tools.listToStr(scene.entitiesProp.entities[solid.id].allLabels()) )
         Flexible.API.insertLinearMapping(boneNode,
-            dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"],
-            position=allNodesMO, cell="@cell.cell" )
+            dofRigidNode=scene.nodes["dofRigid"], dofAffineNode=scene.nodes["dofAffine"], cell="@cell.cell" ) # position=allNodesMO,
         boneNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
 
     # get landmarks
@@ -123,11 +126,19 @@ def createScene(rootNode):
         if framePosition is None:
             piper.common.logWarning("Missing landmarks {0} - Anatomical frame ignored: {1}".format(str(missingLandmarks),frame))
         else:
-            # to which bone belongs this landmark ? # TODO more checks...
-            if not Anatomy.boneFrameISB.frameLandmarks(frame)[0] in SofaPiper.catalog.landmarkToEntity:
-                print "ERROR: missing landmark in landmarkToEntity", Anatomy.boneFrameISB.frameLandmarks(frame)[0]
+            # to which bone belongs this landmark ?
+            if not piper.anatomyDB.isLandmark(Anatomy.boneFrameISB.frameLandmarks(frame)[0]):
+                print "ERROR: unknown landmark:", Anatomy.boneFrameISB.frameLandmarks(frame)[0]
                 continue
-            rigid = scene.rigids[SofaPiper.catalog.landmarkToEntity[Anatomy.boneFrameISB.frameLandmarks(frame)[0]]]
+            rigid = None
+            dbEntityList = piper.anatomyDB.getLandmarkBoneList(Anatomy.boneFrameISB.frameLandmarks(frame)[0])
+            for dbEntity in dbEntityList:
+                if dbEntity in scene.rigids:
+                    rigid = scene.rigids[dbEntity]
+                    break
+            if rigid is None:
+                print "ERROR: no entity for landmark:", Anatomy.boneFrameISB.frameLandmarks(frame)[0]
+                continue
             frameUIName = "A_"+frame
             controllableFrames[frameUIName] = rigid.addAbsoluteOffset(frame, framePosition)
             controllableFrames[frameUIName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
@@ -143,7 +154,17 @@ def createScene(rootNode):
     controllableFrames["W_Origin"].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
     controllableFrames["W_Origin"].setFixed()
 
+    # display environment
+    envNode = rootNode.createChild("environment")
+    for envName in piper.common.Context.instance().environment().getListNames():
+        myEnvNode = envNode.createChild("envName")
+        myEnvNode.createObject("PiperMeshLoader", name="loader", environmentName=envName)
+        myEnvNode.createObject("OglModel", name="visual", src="@loader")
+
     return rootNode
+
+#def bwdInitGraph(node):
+#    piper.common.logDone("")
 
 class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
 
@@ -156,11 +177,7 @@ class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
 
     def setBoneFixed(self, boneId, isFixed):
         global scene
-        isFixedConstraintCreated = scene.rigids[boneId].fixedConstraint is None and isFixed
         scene.rigids[boneId].setFixed(isFixed)
-        if isFixedConstraintCreated:
-            scene.rigids[boneId].fixedConstraint.init()
-            scene.rigids[boneId].dofs.velocity=[0,0,0,0,0,0]
 
 class JointControllersQmlInteractor(Sofa.PythonScriptController) :
 
@@ -180,10 +197,18 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
         global scene
         global jointControllers
         if jointName in jointControllers:
-            print "Joints {0} already controlled".format(jointName)
+            print "Joint {0} already controlled".format(jointName)
             return False
         jointControllers[jointName]=scene.joints[jointName].addGenericPositionController()
         return True
+
+    def removeJointController(self, jointName):
+        global jointControllers
+        if not jointName in jointControllers:
+            print "Joint {0} not controlled".format(jointName)
+            return False
+        jointControllers[jointName].node.detachFromGraph()
+        del jointControllers[jointName]
 
     def setJointTarget(self, jointName, index, value):
         global jointControllers
@@ -203,18 +228,32 @@ class frameControllersQmlInteractor(Sofa.PythonScriptController) :
     def addController(self, name, frame1, frame2, mask):
         global controllableFrames
         global frameControllers
-        frameControllers[name] = Anatomy.Constraint.RigidTransformation(name, controllableFrames[frame1], controllableFrames[frame2], mask, compliance=1e-6, isCompliance=True)
-        frameControllers[name].progressiveTarget.step = 1
-        frameControllers[name].progressiveTarget.tolerance = 1e-1
-#        if int(mask[0])==1:
-#            frameControllers[name].progressiveTarget.step = 1
-#            frameControllers[name].progressiveTarget.tolerance = 1e-1
-#        else:
-#            frameControllers[name].progressiveTarget.step = math.radians(2)
-#            frameControllers[name].progressiveTarget.tolerance = math.radians(0.5)
+        # translation, a Constraint.RigidTransformation is used
+        if 1 in mask[0:3]:
+            frameControllers[name] = Anatomy.Constraint.RigidTransformation(name, controllableFrames[frame1], controllableFrames[frame2], mask, compliance=1e-6, isCompliance=True)
+            frameControllers[name].progressiveTarget.step = SofaPython.units.length_from_SI(0.01)
+            frameControllers[name].progressiveTarget.tolerance = SofaPython.units.length_from_SI(0.001)
+        elif 1 in mask[3:6]:
+            frameControllers[name] = Anatomy.Constraint.RigidRigidRelativeRotation(name, controllableFrames[frame1], controllableFrames[frame2], mask, compliance=0, isCompliance=True) # TODO compliance should be s.t. like 1e-6
+            frameControllers[name].progressiveTarget.step = math.radians(1)
+            frameControllers[name].progressiveTarget.tolerance = math.radians(5)
+        else:
+            print "ERROR: controller: {0} - trying to control both translation and rotation in the same , mask: {1}".format(name, mask)
+        frameControllers[name].frame1Name = frame1
+        frameControllers[name].frame2Name = frame2
+        sys.stdout.flush()
+
+    def removeController(self, name):
+        global frameControllers
+        if not name in frameControllers:
+            print "Frame {0} not controlled".format(name)
+            return False
+        frameControllers[name].detachFromGraph() # TODO should be doable in the __del__ of Constraint.RigidTransformation
+        del frameControllers[name]
 
     def getCurrentPosition(self, name):
         global frameControllers
+        print "frameControllers:", frameControllers
         return frameControllers[name].dofs.position[0]
 
     def setTarget(self, name, index, value):
@@ -274,3 +313,60 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
         global scene
         for slidingContact in scene.slidingContacts.values():
             slidingContact.node.getObject("visualStyle").displayFlags="showMapping" if show else "hideMapping"
+
+class TargetQmlInteractor(Sofa.PythonScriptController) :
+    def save(self, targetJointsAll=False, targetUserDefined=False):
+        global model
+        global scene
+        global jointControllers
+
+        piper.common.Context.instance().target().clear()
+        nbSavedTargets = 0
+
+        if targetUserDefined:
+            # joints
+            for jointName,controller in jointControllers.iteritems():
+                print "joint",jointName
+                target = piper.hbm.JointTarget()
+                target.setName(jointName)
+                target.joint=jointName
+                dofValue = dict()
+                maskIndex=0
+                for dofIndex,dof in enumerate(scene.joints[jointName].mask):
+                    if not dof:
+                        dofValue[dofIndex]=controller.progressiveTarget.target[maskIndex][0]
+                        maskIndex+=1
+                target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
+                piper.common.Context.instance().target().joint.append(target)
+                nbSavedTargets += 1
+            # frames
+            for frameToFrameName,controller in frameControllers.iteritems():
+                print "frameToFrame", frameToFrameName
+                target = piper.hbm.FrameToFrameTarget()
+                target.setName(frameToFrameName)
+                target.frameSource = controller.frame1Name
+                target.frameTarget = controller.frame2Name
+                dofValue = dict()
+                maskIndex=0
+                for dofIndex,dof in enumerate(controller.mask):
+                    if dof:
+                        dofValue[dofIndex]=controller.progressiveTarget.target[maskIndex][0]
+                        maskIndex+=1
+                target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
+                piper.common.Context.instance().target().frameToFrame.append(target)
+                nbSavedTargets += 1
+        if targetJointsAll:
+            for name, joint in scene.joints.iteritems():
+                target = piper.hbm.JointTarget()
+                target.setName(name)
+                target.joint=name
+                dofValue = dict()
+                for index,dof in enumerate(joint.mask):
+                    if not dof:
+                        dofValue[index]=joint.dofs.position[0][index]
+                target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
+                piper.common.Context.instance().target().joint.append(target)
+                nbSavedTargets += 1
+        piper.common.logInfo("Saved {0} targets".format(nbSavedTargets))
+
+

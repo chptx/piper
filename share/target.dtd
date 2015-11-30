@@ -1,20 +1,6 @@
-<!ELEMENT targetList (target*)>
-<!ATTLIST targetList version CDATA #REQUIRED>
+<!ENTITY % target SYSTEM "./target.ent">
 
-<!ELEMENT target (name,value,(
-        (landmarkA,landmarkB) |
-        (landmark)
-        ))>
+<!ELEMENT piper-target (targetList*)>
+<!ATTLIST piper-target version CDATA #REQUIRED>
 
-<!ATTLIST target type (AnthropometricLength|Landmark) #IMPLIED>
-
-<!-- common to all target types -->
-<!ELEMENT name (#PCDATA)>
-<!ELEMENT value (#PCDATA)>
-
-<!-- target type AnthropometricLength -->
-<!ELEMENT landmarkA (#PCDATA)>
-<!ELEMENT landmarkB (#PCDATA)>
-
-<!-- target type Landmark -->
-<!ELEMENT landmark (#PCDATA)>
+%target;

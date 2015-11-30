@@ -26,7 +26,7 @@ set(DATA_CSV_FILES
 
 set(ANATOMYDB_FILE "${piper-app_BINARY_DIR}/anatomyDB.sqlite")
 
-add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES} ${ANATOMYDB_FILE})
+add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE} ${ANATOMYDB_FILE})
 target_link_libraries(${PROJECT_NAME} Qt5::Core Qt5::Sql)
 
 ## generate the database sqlite file at compile time
@@ -50,13 +50,21 @@ add_custom_command(
 )
 
 if(MSVC)
-foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
-    add_custom_target("copyAnatomyDb_${CONFIGURATION}" 
-                      COMMAND ${CMAKE_COMMAND} -E copy "${ANATOMYDB_FILE}" "${piper-app_BINARY_DIR}/${CONFIGURATION}"
+    add_custom_target("copyAnatomyDb" 
+                      COMMAND ${CMAKE_COMMAND} -E copy "${ANATOMYDB_FILE}" "${piper-app_BINARY_DIR}/$<CONFIGURATION>"
 					  DEPENDS ${ANATOMYDB_FILE}
-					  COMMENT "Copy anatomyDB.sqlite for configuration ${CONFIGURATION}"
+					  COMMENT "Copy anatomyDB.sqlite"
 	)
-endforeach()
+      ADD_CUSTOM_COMMAND(
+            TARGET copyAnatomyDb
+            POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${ANATOMYDB_FILE}" "${test_anatomyDB_BINARY_DIR}/$<CONFIGURATION>"
+            ) #if test is executed individually for debuging inside Visual studio environment for instance, db is needed in this specific directory
+    ADD_CUSTOM_COMMAND(
+            TARGET copyAnatomyDb
+            POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${ANATOMYDB_FILE}" "${test_anatomyDB_BINARY_DIR}/"
+            )
 endif()
 
 if(WIN32)
@@ -106,4 +114,8 @@ endif()
 # endif()
 
 add_subdirectory(test)
+
+
+add_dependencies(test_anatomyDB copyAnatomyDb)
+
 

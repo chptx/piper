@@ -35,9 +35,10 @@ namespace piper {
 			class ParserModelFile;
 			class Associationparameter;
 		}
-		class ModelWriter;
-		class ModelReader;
-        enum class FE_FORMAT{UNDEFINED=0,LS_DYNA,SIZE}; // SIZE must be the last element
+		//class ModelWriter;
+		//class ModelReader;
+        class vtkUnstructuredGridPIPER;
+        enum class FE_FORMAT{ UNDEFINED = 0, LS_DYNA, SIZE }; // SIZE must be the last element
 
         const std::array<std::string,2> FE_FORMAT_str={"undefined", "lsdyna"};
 
@@ -53,10 +54,10 @@ namespace piper {
 
 			friend class MeshDefNID;
 			friend class MeshDefINDEX;
-			friend class ModelReader;
-			friend class ModelWriter;
+			//friend class ModelReader;
+			//friend class ModelWriter;
 			friend class parser::Associationparameter; //\todo erwan: bad design....
-
+            friend vtkUnstructuredGridPIPER;
 
 
 
@@ -176,6 +177,7 @@ namespace piper {
 			int getNbNode() const {return m_nodes.size();}
 			const Nodes& getNodes() const {return m_nodes;}
 			Nodes& getNodes() {return m_nodes;}
+			bool hasNode(const Id& id) const;
             Node const& getNode(const Id& id) const;
             Node& getNode(const Id& id);
             /** @brief : returns the max node id (piper or vendor) currently used in FEModel. 
@@ -347,8 +349,8 @@ namespace piper {
 			*/
 			void update(parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory);
 
-			void updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter, std::list<ScalingParameterTarget> const& target);
-			void restoreFEModelParameters(Metadata::HbmParameterCont const& hbmparameter, std::list<ScalingParameterTarget> const& target);
+			void updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
+			void restoreFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
 
 		private:
 			VId freenodes() const;
@@ -393,8 +395,8 @@ namespace piper {
 			FEModelParameters m_parameters;
 
 			/// pointer to ModelWriter and ModelReader
-			ModelWriter* modelwriter;
-			ModelReader* modelreader;
+			//ModelWriter* modelwriter;
+			//ModelReader* modelreader;
 
 			IdRegistrator<Node> m_registorNode;
 			IdRegistrator<Element1D> m_registorElement1D;

@@ -1,6 +1,13 @@
 %module hbm
 
+%begin %{
+#ifdef _MSC_VER
+#define SWIG_PYTHON_INTERPRETER_NO_DEBUG
+#endif
+%}
+
 %include "std_string.i"
+%include "std_list.i"
 %include "std_vector.i"
 // %include "std_array.i" // not yet available in swig
 %include "std_set.i"
@@ -17,6 +24,8 @@
 #include "EntityJoint.h"
 #include "EntityContact.h"
 #include "Landmark.h"
+#include "EnvironmentModels.h"
+#include "target.h"
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
 %}
@@ -28,9 +37,16 @@ namespace std {
 %template(SId) std::set<unsigned int>;
 %template(Vecd) std::vector<double>;
 %template(Vecb) std::vector<bool>;
+%template(Vecstr) std::vector<std::string>;
 %template(InteractionControlPointCont) std::map<unsigned int, piper::hbm::InteractionControlPoint>;
 %template(InteractionControlPointCont) std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint>;
 %template(LandmarkCont) std::map<std::string,  piper::hbm::Landmark>;
+
+// target
+%template(RigidTransformationTargetValueCont) std::map<unsigned int, double>;
+%template(JointTargetCont) std::list<piper::hbm::JointTarget>;
+%template(FrameToFrameTargetCont) std::list<piper::hbm::FrameToFrameTarget>;
+
 }
 
 namespace piper {
@@ -191,6 +207,43 @@ InteractionControlPointCont & interactionControlPoints();
 
 LandmarkCont const& landmarks() const;
 
+};
+
+class EnvironmentModels {
+public:
+    std::vector<std::string> getListNames() const;
+};
+
+class AbstractTarget {
+public:
+
+    void setName(std::string const& name) {m_name=name;}
+    std::string const& name() const {return m_name;}
+
+};
+
+class AbstractRigidTransformationTarget : public AbstractTarget {
+public:
+    typedef std::map<unsigned int, double> ValueType;
+    ValueType const& value() const;
+    void setValue(ValueType const& value);
+};
+
+class JointTarget : public AbstractRigidTransformationTarget {
+public:
+    std::string joint;
+};
+
+class FrameToFrameTarget : public AbstractRigidTransformationTarget {
+public:
+    std::string frameSource, frameTarget;
+};
+
+class TargetList {
+public:
+    void clear();
+    std::list<JointTarget> joint;
+    std::list<FrameToFrameTarget> frameToFrame;
 };
 
 }

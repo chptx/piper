@@ -387,7 +387,7 @@ void Metadata::write(const std::string &file)
     tinyxml2::XMLElement* element;
 
     model.InsertEndChild(model.NewDeclaration());
-    model.InsertEndChild(model.NewUnknown("DOCTYPE piper SYSTEM \"piper.dtd\""));
+    model.InsertEndChild(model.NewUnknown("DOCTYPE piper SYSTEM \"hbm.dtd\""));
 
     tinyxml2::XMLElement* xmlPiper = model.NewElement("piper");
     std::ostringstream version;

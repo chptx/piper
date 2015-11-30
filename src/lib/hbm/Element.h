@@ -14,7 +14,7 @@
 namespace piper {
 	namespace hbm {
 		class FEModel;
-		class Reader;
+		//class Reader;
 
 		// **********************************************************
 		// Element
@@ -63,14 +63,16 @@ namespace piper {
 
 	}
 }
-#include "Element.inl"
+
+#include "Element.inl" // [TL] TODO: do not include .inl in .h - this is the opposite
 
 namespace piper {
 	namespace hbm {
 
 		class HBM_EXPORT Element3D: public Element<Element3D> {
-			friend class ModelReader;
-		public:
+			//friend class ModelReader;
+            friend class vtkUnstructuredGridPIPER;
+        public:
 			Element3D();
 			~Element3D() {};
 
@@ -84,8 +86,9 @@ namespace piper {
 		};
 
 		class HBM_EXPORT Element2D: public Element<Element2D> {
-			friend class ModelReader;
-		public:
+			//friend class ModelReader;
+            friend class vtkUnstructuredGridPIPER;
+        public:
 			Element2D();
 			~Element2D() {};
 
@@ -101,8 +104,9 @@ namespace piper {
 		};
 
 		class HBM_EXPORT Element1D: public Element<Element1D> {
-			friend class ModelReader;
-		public:
+			//friend class ModelReader;
+            friend class vtkUnstructuredGridPIPER;
+        public:
 			Element1D();
 			~Element1D() {};
 
