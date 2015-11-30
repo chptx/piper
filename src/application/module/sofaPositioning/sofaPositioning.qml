@@ -30,10 +30,6 @@ Item {
         sofaScene.source = "file:empty.scn";
     }
 
-    QTargetLoader {
-        id: targetLoader
-    }
-
     Connections {
         target: sofaScene
         onStatusChanged: {
@@ -326,26 +322,47 @@ Item {
                     implicitWidth: 0
                     Layout.fillWidth: true
 
-                    title: "Load/Save target"
+                    title: "Target"
                     ColumnLayout {
                         width: parent.width
-                        GridLayout {
-                            columns: 2
-                            CheckBox {
-                                id: targetUserDefined
-                                text: "User defined targets"
-                                checked: false
+                        GroupBox {
+                            Layout.fillWidth: true
+                            title: "Save"
+                            GridLayout {
+                                width: parent.width
+                                columns: 2
+                                CheckBox {
+                                    id: targetUserDefined
+                                    text: "User defined targets"
+                                    checked: true
+                                }
+//                                CheckBox {
+//                                    id: targetJointsAll
+//                                    text: "All joints"
+//                                    checked: false
+//                                }
+                                Button {
+                                    text: "Save target list"
+                                    onClicked: sofaScene.pythonInteractor.call("targetInteractor", "save", false, targetUserDefined.checked)
+                                }
                             }
-                            CheckBox {
-                                id: targetJointsAll
-                                text: "All joints"
-                                checked: false
-                            }
+
                         }
-                        Button {
-                            text: "Save target list"
-                            onClicked: sofaScene.pythonInteractor.call("targetInteractor", "save", targetJointsAll.checked, targetUserDefined.checked)
-                        }
+//                        GroupBox {
+//                            Layout.fillWidth: true
+//                            title: "Load"
+//                            Button {
+//                                text: "Load target list"
+//                                onClicked: targetLoader.process("Default") // TODO: selection of a target list by name
+//                                QTargetLoader {
+//                                    id: targetLoader
+//                                    onNewJointTarget : {
+//                                        console.log("targetLoader: onJoint: "+jointName)
+//                                        jointController.addController(jointName);
+//                                    }
+//                                }
+//                            }
+//                        }
                     }
 
                 }
