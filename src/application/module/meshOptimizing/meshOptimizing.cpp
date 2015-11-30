@@ -372,6 +372,7 @@ namespace piper {
                     myoptimizer.initialize(hbm->fem());
                     myoptimizer.computeMeshQuality();
                 }
+                hbm::FEModel const& fem = hbm->fem();
 
                 hbm::VId vid_ignore;
                 if (!m_option[QUALITY_OPT::evaluatedBone]) {
@@ -379,17 +380,20 @@ namespace piper {
                     hbm::Metadata::EntityCont entities = hbm->metadata().entities();
                     for (auto it = entities.begin(); it != entities.end(); ++it) {
                         //std::cout << it->first << "isBones : " << anatomydb::isBone(it->first)  << std::endl;
-                        if (anatomydb::isBone(it->first))
-                            vid_ignore.insert(vid_ignore.end(), it->second.groupElement3D.begin(), it->second.groupElement3D.end());
+                        if (anatomydb::isBone(it->first)) {
+                            for (auto itt = it->second.groupElement3D.begin(); itt != it->second.groupElement3D.end(); ++itt) {
+                                hbm::SId vidcur = fem.get<hbm::GroupElements3D>(*itt)->get();
+                                vid_ignore.insert(vid_ignore.end(), vidcur.begin(), vidcur.end());
+                            }
+                        }
                     }
                 }
-                //std::cout << "vid_ignore size : " << vid_ignore.size() << std::endl;
+                std::cout << "vid_ignore size : " << vid_ignore.size() << std::endl;
 
                 std::vector<std::vector<int>> vnum;
                 hbm::VId vid;
                 myoptimizer.identifyLowQualityGroup(m_tablemodel->getThreshold(), vid, vnum, vid_ignore);
                 
-                hbm::FEModel const& fem = hbm->fem();
                 hbm::Id curid;
                 std::string curname;
                 std::string curkeyword;
