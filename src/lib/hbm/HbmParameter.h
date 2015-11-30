@@ -40,15 +40,11 @@ namespace piper {
 			void setSource(const std::string& source);
 			std::string const& source() const;
 
-			void setScaleFactor(const double& source);
-			double const& scaleFactor() const;
-
 			SId FEparameters;
 
 		private:
 			void parseXml(tinyxml2::XMLElement* element);
 
-			double m_scalefactor;
 			std::string m_name;
 			std::string m_source;
 

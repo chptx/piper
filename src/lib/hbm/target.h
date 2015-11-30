@@ -96,6 +96,25 @@ protected:
     Coord m_value;
 };
 
+/** A class to represent a scaling parameter target.
+*/
+class HBM_EXPORT ScalingParameterTarget : public AbstractTarget {
+public:
+	std::string hbmparameter;
+
+	/// @return a string representation of the target type
+	static std::string type() { return "ScalingParameter"; }
+
+	double const& value() const { return m_value; }
+	void setValue(double const& value) { m_value = value; }
+
+	void parseXml(tinyxml2::XMLElement* element);
+	virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+protected:
+	/// the coordinate
+	double m_value;
+};
 
 /** A list of targets.
  */

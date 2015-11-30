@@ -6,10 +6,10 @@
 namespace piper {
 	namespace hbm {
 
-		HbmParameter::HbmParameter(): m_scalefactor(1.0) {}
+		HbmParameter::HbmParameter() {}
 
 		HbmParameter::HbmParameter(std::string const& name)
-			: m_name(name), m_scalefactor(1.0)
+			: m_name(name)
 		{}
 
 		HbmParameter::HbmParameter(tinyxml2::XMLElement* element)
@@ -37,14 +37,6 @@ namespace piper {
 			return m_source;
 		}
 
-		void HbmParameter::setScaleFactor(const double& scale) {
-			m_scalefactor = scale;
-		}
-
-		double const& HbmParameter::scaleFactor() const {
-			return m_scalefactor;
-		}
-
 		void HbmParameter::serializeXml(tinyxml2::XMLElement* element) const
 		{
 			tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
@@ -54,11 +46,6 @@ namespace piper {
 			xmlSource->SetText(source().c_str());
 			element->InsertEndChild(xmlSource);
 			tinyxml2::XMLElement* xmlIds;
-			tinyxml2::XMLElement* xmlfactor = element->GetDocument()->NewElement("scalefactor");
-			std::vector<double> value;
-			value.push_back(m_scalefactor);
-			serializeValue(xmlfactor, value);
-			element->InsertEndChild(xmlfactor);
 			xmlIds = element->GetDocument()->NewElement("feparameter");
 			if (!this->FEparameters.empty()) {
 				serializeIds(xmlIds, this->FEparameters);
@@ -72,8 +59,6 @@ namespace piper {
 			m_source = element->FirstChildElement("source")->GetText();
 			parseIds(this->FEparameters, element->FirstChildElement("feparameter"));
 			std::vector<double> value;
-			parseValue(value, element->FirstChildElement("scalefactor"));
-			m_scalefactor = value[0];
 		}
 
 

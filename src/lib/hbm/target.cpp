@@ -112,6 +112,7 @@ void TargetList::clear()
 {
     anthropometricLength.clear();
     landmark.clear();
+	scalingparameter.clear();
 }
 
 AbstractTarget& TargetList::addTarget(std::string type)
