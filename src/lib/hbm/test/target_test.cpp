@@ -29,6 +29,15 @@ protected:
         EXPECT_EQ(300., target.value());
     }
 
+    void checkFixedBone()
+    {
+        EXPECT_EQ(1, targetList.fixedBone.size());
+        FixedBoneTarget const& target = targetList.fixedBone.front();
+        EXPECT_TRUE(target.activated);
+        EXPECT_EQ("Fixed_pelvis", target.name());
+        EXPECT_EQ("Pelvic_bone", target.bone);
+    }
+
     void checkLandmarkTarget()
     {
         EXPECT_EQ(1, targetList.landmark.size());
@@ -98,6 +107,10 @@ TEST_F(target_test, AnthropometricLengthTarget) {
     checkAnthropometricLengthTarget();
 }
 
+TEST_F(target_test, FixedBoneTarget) {
+    checkFixedBone();
+}
+
 TEST_F(target_test, ScalingParameterTarget) {
 	checkScalingParameterTarget();
 }
@@ -125,6 +138,7 @@ TEST_F(target_test, write) {
     targetList.clear();
     targetList.read(tmp.string());
     checkAnthropometricLengthTarget();
+    checkFixedBone();
     checkLandmarkTarget();
     checkJointTarget();
     checkFrameToFrameTarget();
