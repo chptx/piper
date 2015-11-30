@@ -276,20 +276,26 @@ void Metadata::read(std::string file)
 
     // source
     element = model.FirstChildElement("piper")->FirstChildElement("source");
-    m_source = element->GetText();
+    if (element != nullptr && element->GetText()!=NULL)
+        m_source = element->GetText();
 
     // mesh
     element = model.FirstChildElement("piper")->FirstChildElement("mesh");
-    m_mesh = element->GetText();
+    if (element != nullptr && element->GetText() != NULL)
+        m_mesh = element->GetText();
 
 	//model rules
     element = model.FirstChildElement("piper")->FirstChildElement("model_rules");
-    m_rules = element->GetText();
+    if (element != nullptr && element->GetText() != NULL)
+        m_rules = element->GetText();
 
 	//format rules
     element = model.FirstChildElement("piper")->FirstChildElement("format_rules");
-	m_nameFormat = element->Attribute("format");
-    m_sourceFormat = element->GetText();
+    if (element != nullptr){
+        m_nameFormat = element->Attribute("format");
+        if (element != nullptr && element->GetText() != NULL)
+            m_sourceFormat = element->GetText();
+    }
 
 
 	// units
