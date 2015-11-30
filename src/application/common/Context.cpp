@@ -218,6 +218,7 @@ namespace piper {
         clearLog();
         Context::log() << INFO << "New Empty Project" << lendl;
         clear();
+        emit checkRequired();
     }
 
     void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
