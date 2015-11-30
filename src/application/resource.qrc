@@ -16,7 +16,7 @@
         <file>module/scalingParameter/scalingParameter.qml</file>
         <file>module/sofaPositioning/FrameController.qml</file>
         <file>module/sofaPositioning/JointController.qml</file>
-        <file>qml/BodyDimPers.qml</file>
+        <file>module/bodyDimPers/BodyDimPers.qml</file>
         <file>icon/module_personalizing_kriging.png</file>
         <file>icon/module_display.png</file>
         <file>icon/module_parameter.png</file>

@@ -3,6 +3,7 @@ import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
 import piper.BodyDimPers 1.0
 //import piper.Kriging 1.0
+import QtQuick.Dialogs 1.2
 
 
 //import Qt.labs.settings 1.0
@@ -43,16 +44,11 @@ Dialog {
 
     property int margin: 10
 
-    	SplitView {
-		id: splitViewBodyDim
-		anchors.fill: parent
-		orientation: Qt.Vertical
-
         Rectangle {
 
             Layout.fillWidth: true
 			height:250
-	   ColumnLayout{
+	   ColumnLayout {
             GroupBox {
                 Layout.fillWidth: true
                 RowLayout {
@@ -313,7 +309,6 @@ onClicked:{
     //        }
 		//}
 	  
-}
 
 
 // Action {

@@ -11,6 +11,8 @@ import piper.Kriging 1.0
 import SofaBasics 1.0
 import SofaApplication 1.0
 
+import "qrc:///module//bodyDimPers" 1.0
+
 ApplicationWindow {
     id: applicationWindow
     title: "Piper"

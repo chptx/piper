@@ -50,7 +50,7 @@ set(QML_FILES
     module/sofaPositioning/FrameController.qml
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
-    qml/BodyDimPers.qml
+    module/bodyDimPers/BodyDimPers.qml
     qml/ImportEnvModelDialog.qml
 )
 
