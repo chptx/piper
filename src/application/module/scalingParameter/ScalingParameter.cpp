@@ -116,9 +116,6 @@ void ScalingParameter::scaling()
 
 	Metadata::HbmParameterCont& hbmparam = Context::instance().model().metadata().hbmParameters();
 	std::list<ScalingParameterTarget>& hbmparamtarget = Context::instance().target().scalingparameter;
-    std::cout << "hbmparam.size() : " << hbmparam.size() << std::endl;
-    std::cout << "hbmparamtarget.size() : " << hbmparamtarget.size() << std::endl;
-
     for (Metadata::HbmParameterCont::iterator it = hbmparam.begin(); it != hbmparam.end(); ++it) {
         std::list<ScalingParameterTarget>::iterator itt = hbmparamtarget.begin();
         bool spy = false;
@@ -141,8 +138,6 @@ void ScalingParameter::scaling()
         }
 
     }
-    std::cout << "hbmparamtarget.size() : " << hbmparamtarget.size() << std::endl;
-
 	//for (std::list<ScalingParameterTarget>::const_iterator it = hbmparamtarget.begin(); it != hbmparamtarget.end(); ++it) {
 	//	m_scalefactor[it->hbmparameter] = it->value();
 	//	//std::cout << it->hbmparameter << " - " << it->value() << std::endl;
@@ -166,7 +161,7 @@ void ScalingParameter::doScaling(){
 
 	for (auto it = m_tablemodel->items.begin() ; it != m_tablemodel->items.end() ; ++it ) {
 		m_scalefactor[(*it)->m_name.toStdString()] = (*it)->m_scalefactor;
-		std::cout << (*it)->m_name.toStdString() << " - " << (*it)->m_scalefactor << std::endl;
+		//std::cout << (*it)->m_name.toStdString() << " - " << (*it)->m_scalefactor << std::endl;
 	}
     // update targets
 	std::list<ScalingParameterTarget>& hbmparamtarget = Context::instance().target().scalingparameter;
