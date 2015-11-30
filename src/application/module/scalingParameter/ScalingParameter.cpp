@@ -206,8 +206,12 @@ void ScalingParameter::loadScaling( QUrl filename) {
         std::stringstream elem(myString.c_str());
         if (elem >> name >> value){
 			std::transform(name.begin(), name.end(), name.begin(), ::tolower);
-			scalingvalues[name] = value;
+            if (scalingvalues.find(name) != scalingvalues.end())
+                scalingvalues[name] = value;
+            else
+                out << WARNING << " Parameter ( " << QString::fromStdString(name) << " ) is not defined in metadata of the model!" << endl;
         }
+
     }
 
 	myFile.close();
