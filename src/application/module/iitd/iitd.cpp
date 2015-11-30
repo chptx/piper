@@ -310,6 +310,12 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 	void iitd::setReposAngle(double n){
 		modelDisplayGLWidget->reposAngle = n;
 	}
+	void iitd::setReposMap(bool mapping){
+		modelDisplayGLWidget->MAPPING_REPOSITIONING = mapping;
+	}
+	void iitd::setPersMap(bool mapping){
+		modelDisplayGLWidget->MAPPING_PERSONALIZATION = mapping;
+	}
 	void iitd::personalize(double a1, double a2, double a3, double a4, double a5, double a6, 
 		double a7, double a8, double a9, double a10, double a11, double a12, 
 		double a13, double a14, double a15, double a16, double a17, double a18,

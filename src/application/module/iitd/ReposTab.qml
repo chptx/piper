@@ -118,6 +118,12 @@ ScrollView {
                         }
                     }
                 }
+                CheckBox {id: reposMap;  text: "Mapping"; checked: false;
+                    onClicked:
+                    {
+                        myIitd.setReposMap(checked)
+                    }
+                }
                 RowLayout{
                     Button {
                         id: repos

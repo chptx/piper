@@ -99,6 +99,7 @@ public:
 	std::set<piper::hbm::Id> sidnode;
 
 	int reposFunc = 1, reposType = 0, reposSide = 0;
+	bool MAPPING_REPOSITIONING = false, MAPPING_PERSONALIZATION = false;
 	double reposAngle = 30.00;
 	void repositioning();
 	void personalize(std::vector<double> vals);

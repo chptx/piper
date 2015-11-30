@@ -73,6 +73,9 @@ public:
 	Q_INVOKABLE void setReposSide(int n);
 	Q_INVOKABLE void setReposAngle(double n);
 
+	Q_INVOKABLE void setReposMap(bool mapping);
+	Q_INVOKABLE void setPersMap(bool mapping);
+
 	Q_INVOKABLE void personalize(double a1,  double a2,  double a3,  double a4,  double a5,  double a6,  double
 		a7,  double a8,  double a9,  double a10,  double a11,  double a12,  double
 		a13,  double a14,  double a15,  double a16,  double a17,  double a18,  double
