@@ -120,71 +120,58 @@ def createScene(rootNode):
 class DisplayQmlInteractor(Sofa.PythonScriptController) :
 
     def setShowBonesRigids(self, show):
-        global scene
-        for bone in scene.rigids.values():
+        for bone in sceneCommon.scene.rigids.values():
             bone.dofs.showObject = show
 
     def setShowAnatomicalFrames(self, show):
-        global controllableFrames
-        for name,frame in controllableFrames.items():
+        for name,frame in sceneCommon.controllableFrames.items():
             if "A_" in name:
                 frame.dofs.showObject = show
 
     def setShowWorldFrames(self, show):
-        global controllableFrames
-        for name,frame in controllableFrames.items():
+        for name,frame in sceneCommon.controllableFrames.items():
             if "W_" in name:
                 frame.dofs.showObject = show
 
     def setShowJointsOffset(self, show):
-        global scene
-        for joint in scene.joints.values():
+        for joint in sceneCommon.scene.joints.values():
             joint.node.getParents()[0].getObject("dofs").showObject = show
             joint.node.getParents()[1].getObject("dofs").showObject = show
 
 
     def setShowGaussPoint(self, show):
-        global scene
-        for behavior in scene.behaviors.values():
+        for behavior in sceneCommon.scene.behaviors.values():
             behavior.sampler.showSamples = show
 
     def setShowBones(self, show):
-        global scene
-        for bone in scene.rigids.values():
+        for bone in sceneCommon.scene.rigids.values():
             for visual in bone.visuals.values():
                 visual.node.activated = show
 
     def setShowSkin(self, show):
-        global scene
-        global model
-        for solid in model.solidsByTag["skin"]:
-            for visual in scene.visuals[solid.id].values():
+        for solid in sceneCommon.model.solidsByTag["skin"]:
+            for visual in sceneCommon.scene.visuals[solid.id].values():
                 visual.node.activated = show
 
     def setShowSlidingContact(self, show):
-        global scene
-        for slidingContact in scene.slidingContacts.values():
+        for slidingContact in sceneCommon.scene.slidingContacts.values():
             slidingContact.node.getObject("visualStyle").displayFlags="showMapping" if show else "hideMapping"
 
 class TargetQmlInteractor(Sofa.PythonScriptController) :
     def save(self, targetJointsAll=False, targetUserDefined=False):
-        global model
-        global scene
-        global jointControllers
-
         piper.common.Context.instance().target().clear()
         nbSavedTargets = 0
 
         if targetUserDefined:
             # joints
-            for jointName,controller in jointControllers.iteritems():
+            for jointName,controller in sceneCommon.jointControllers.iteritems():
                 print "joint",jointName
                 target = piper.hbm.JointTarget()
                 target.setName(jointName)
                 target.joint=jointName
                 dofValue = dict()
                 maskIndex=0
-                for dofIndex,dof in enumerate(scene.joints[jointName].mask):
+                for dofIndex,dof in enumerate(sceneCommon.scene.joints[jointName].mask):
                     if not dof:
                         dofValue[dofIndex]=controller.progressiveTarget.target[maskIndex][0]
                         maskIndex+=1
@@ -192,7 +179,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
                 piper.common.Context.instance().target().joint.append(target)
                 nbSavedTargets += 1
             # frames
-            for frameToFrameName,controller in frameControllers.iteritems():
+            for frameToFrameName,controller in sceneCommon.frameControllers.iteritems():
                 print "frameToFrame", frameToFrameName
                 target = piper.hbm.FrameToFrameTarget()
                 target.setName(frameToFrameName)
@@ -208,7 +195,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
                 piper.common.Context.instance().target().frameToFrame.append(target)
                 nbSavedTargets += 1
         if targetJointsAll:
-            for name, joint in scene.joints.iteritems():
+            for name, joint in sceneCommon.scene.joints.iteritems():
                 target = piper.hbm.JointTarget()
                 target.setName(name)
                 target.joint=name
