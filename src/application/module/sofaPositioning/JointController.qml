@@ -13,13 +13,42 @@ CollapsibleGroupBox {
     title: "Joint controller"
 
     property var controlledJointList:[]
+
+    property var controlledValue:[]
     
     function jointControllerDofId(jointName,i) {
         var id = "joint"+jointName+String(i)+"Input";
         id = id.replace('-','_'); //a qml id cannot contain a '-'
         return id;
     }
+
+//    Component {
+//        id: jointControllerAbstractComponent
+
+//        JointControllerAbstract {
+//            property string axis: ""
+
+//            Component {
+//                id: jointControllerTranslationComponent
+
+//                JointControllerTranslation {
+
+//                }
+//            }
+
+//            Component {
+//                JointControllerRotation {
+
+//                }
+//            }
+
+//            Loader {
+//                sourceComponent: jointControllerTranslationComponent
+//            }
+//        }
+//    }
     
+    // TODO: jointControllerRotationComponent.createObject(parent, {"axis": "x"})
     function jointControllerWidget(jointName, mask, currentPosition) {
         var jointDofLabel = ["x","y","z","rx","ry","rz"];
         var jointDofLabelColor = ["red","green","blue","red","green","blue"];
