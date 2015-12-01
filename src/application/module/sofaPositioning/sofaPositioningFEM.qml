@@ -33,11 +33,15 @@ Item {
         target: sofaScene
         onStatusChanged: {
             if (sofaScene.status === Scene.Ready) {
-                var boneIds = sofaScene.pythonInteractor.call("fixedBonesInteractor", "getBoneIds");
-                fixedBonesListModel.clear();
-                for (var i=0; i<boneIds.length; i++)
-                    fixedBonesListModel.append({"id":boneIds[i]});
-                fixedBonesTableView.resizeColumnsToContents();
+//                var boneIds = sofaScene.pythonInteractor.call("fixedBonesInteractor", "getBoneIds");
+//                fixedBonesListModel.clear();
+//                for (var i=0; i<boneIds.length; i++)
+//                    fixedBonesListModel.append({"id":boneIds[i]});
+//                fixedBonesTableView.resizeColumnsToContents();
+                if (physPosiDeformAutoLoadTarget) {
+                    loadTargetListAction.trigger();
+                    physPosiDeformAutoLoadTarget=false;
+                }
             }
         }
     }
@@ -152,54 +156,54 @@ Item {
                     }
                 }
 
-                CollapsibleGroupBox {
-                    Layout.fillWidth: true
-                    title: "Fixed bones"
-                    ColumnLayout {
-                        width: parent.width
-                        RowLayout {
-                            Button {
-                                text: "All"
-                                tooltip: "Select all bones"
-                                onClicked: {
-                                    fixedBonesTableView.selection.selectAll();
-                                }
-                            }
-                            Button {
-                                text: "None"
-                                tooltip: "Deselect all bones"
-                                onClicked: {
-                                    fixedBonesTableView.selection.clear();
-                                }
-                            }
-                        }
-                        TableView {
-                            id: fixedBonesTableView
-                            Layout.fillWidth: true
-                            Layout.minimumHeight: 150
-                            selectionMode: SelectionMode.MultiSelection
-                            headerVisible: false
-                            model: ListModel {
-                                id: fixedBonesListModel
-                            }
-                            TableViewColumn {
-                                title: "Bone"
-                                role: "id"
-                                width: fixedBonesTableView.viewport.width
-                                resizable: false
-                            }
-                            Connections {
-                                target: fixedBonesTableView.selection
-                                onSelectionChanged: {
-                                    for (var i=0; i<fixedBonesListModel.count; i++) {
-//                                        console.log(i+" "+fixedBonesListModel.get(i)["id"]+" "+fixedBonesTableView.selection.contains(i))
-                                        sofaScene.pythonInteractor.call("fixedBonesInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesTableView.selection.contains(i));
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+//                CollapsibleGroupBox {
+//                    Layout.fillWidth: true
+//                    title: "Fixed bones"
+//                    ColumnLayout {
+//                        width: parent.width
+//                        RowLayout {
+//                            Button {
+//                                text: "All"
+//                                tooltip: "Select all bones"
+//                                onClicked: {
+//                                    fixedBonesTableView.selection.selectAll();
+//                                }
+//                            }
+//                            Button {
+//                                text: "None"
+//                                tooltip: "Deselect all bones"
+//                                onClicked: {
+//                                    fixedBonesTableView.selection.clear();
+//                                }
+//                            }
+//                        }
+//                        TableView {
+//                            id: fixedBonesTableView
+//                            Layout.fillWidth: true
+//                            Layout.minimumHeight: 150
+//                            selectionMode: SelectionMode.MultiSelection
+//                            headerVisible: false
+//                            model: ListModel {
+//                                id: fixedBonesListModel
+//                            }
+//                            TableViewColumn {
+//                                title: "Bone"
+//                                role: "id"
+//                                width: fixedBonesTableView.viewport.width
+//                                resizable: false
+//                            }
+//                            Connections {
+//                                target: fixedBonesTableView.selection
+//                                onSelectionChanged: {
+//                                    for (var i=0; i<fixedBonesListModel.count; i++) {
+////                                        console.log(i+" "+fixedBonesListModel.get(i)["id"]+" "+fixedBonesTableView.selection.contains(i))
+//                                        sofaScene.pythonInteractor.call("fixedBonesInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesTableView.selection.contains(i));
+//                                    }
+//                                }
+//                            }
+//                        }
+//                    }
+//                }
 //                JointController {
 //                    id: jointController
 //                    width: parent.width
