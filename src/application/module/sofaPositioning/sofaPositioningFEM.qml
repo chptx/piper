@@ -55,6 +55,15 @@ Item {
             sofaScene.pythonInteractor.call("jointControllerInteractor", "setJointTarget", jointName, dofIndex, value);
             //                                        jointController.setTargetValue(jointName, dofIndex, value);
         }
+        onNewFrameToFrameTarget : {
+//            console.log("targetLoader: onNewFrameToFrameTarget: "+targetName+" "+frameSource+" "+frameTarget+" "+mask);
+            sofaScene.pythonInteractor.call("frameControllerInteractor", "addController", targetName, frameSource, frameTarget, mask);
+            nbLoadedTargets+=1;
+        }
+        onFrameToFrameTargetValue : {
+            sofaScene.pythonInteractor.call("frameControllerInteractor", "setTarget", targetName, dofIndex, value);
+        }
+
         onFinished : {
             context.logInfo("Loaded "+nbLoadedTargets+" targets");
         }
