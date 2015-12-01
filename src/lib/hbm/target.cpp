@@ -203,6 +203,15 @@ void AbstractRigidTransformationTarget::setValue(const ValueType &value)
     m_value = value;
 }
 
+AbstractRigidTransformationTarget::MaskType AbstractRigidTransformationTarget::mask() const
+{
+    MaskType mask={false,false,false,false,false,false};
+    for (auto const& v : value()) {
+        mask[v.first]=true;
+    }
+    return mask;
+}
+
 void AbstractRigidTransformationTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractTarget::parseXml(element);

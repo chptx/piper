@@ -67,6 +67,7 @@ protected:
         EXPECT_TRUE(target.value().find(4)==target.value().end());
         ASSERT_TRUE(target.value().find(5)!=target.value().end());
         EXPECT_DOUBLE_EQ(0., target.value().at(5));
+        EXPECT_EQ(JointTarget::MaskType({false,true,false,true,false,true}),target.mask());
     }
 
     void checkFrameToFrameTarget()
@@ -87,6 +88,7 @@ protected:
         EXPECT_DOUBLE_EQ(0.2, target.value().at(3));
         EXPECT_TRUE(target.value().find(4)==target.value().end());
         EXPECT_TRUE(target.value().find(5)==target.value().end());
+        EXPECT_EQ(JointTarget::MaskType({true,false,false,true,false,false}),target.mask());
     }
 
 	void checkScalingParameterTarget()

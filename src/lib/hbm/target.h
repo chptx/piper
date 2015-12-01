@@ -14,6 +14,7 @@
 #include <string>
 #include <list>
 #include <map>
+#include <array>
 
 #include <tinyxml/tinyxml2.h>
 
@@ -149,8 +150,13 @@ public:
      */
     typedef std::map<unsigned int, double> ValueType;
 
+    /// true: this dof is controlled by the target, false: it is not
+    typedef std::array<bool, 6> MaskType;
+
     ValueType const& value() const {return m_value;}
     void setValue(ValueType const& value);
+
+    MaskType mask() const;
 
     void parseXml(const tinyxml2::XMLElement* element);
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
