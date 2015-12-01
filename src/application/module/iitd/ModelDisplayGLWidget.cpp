@@ -3888,8 +3888,9 @@ void ModelDisplayGLWidget::addContourPoint(){
 					int i = 0;
 					for (auto it = bodyRegion.at(selectedContourNo)->contour_points.begin(); it != bodyRegion.at(selectedContourNo)->contour_points.end();it++){
 						if (i == selectedContourPtNo + 1){
-							piper::hbm::Id newid = piper::hbm::Node::getIdfromIdFormat(piper::hbm::IdFormat("Contour_Nodes", rand()));
-							piper::hbm::Node* newnode = new Node(newid, plottedPoint[0], plottedPoint[1], plottedPoint[2]);
+							//piper::hbm::Id newid = piper::hbm::Node::getIdfromIdFormat(piper::hbm::IdFormat("Contour_Nodes", rand()));
+                            piper::hbm::Node* newnode = new Node();
+                            newnode->setCoord(plottedPoint[0], plottedPoint[1], plottedPoint[2]);
 							bodyRegion.at(selectedContourNo)->contour_points.insert(it, newnode);
 							contourDisplay(selectedBodyRegionNo, selectedContourNo);
 							break;

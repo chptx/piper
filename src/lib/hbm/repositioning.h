@@ -12,6 +12,7 @@
 #endif
 
 #include <iostream>
+#include <iomanip>
 #include <unordered_map>
 #include <vector>
 #include "Node.h"
@@ -152,7 +153,7 @@ set<Id> getnodesbypart(const Entity& entity , set<Id> sidnodes, FEModel const& f
 	for (auto it = entity.groupElement2D.begin(); it != entity.groupElement2D.end(); ++it) {
 			SId sid = fem.getGroupElements2D(*it).get();
 			for(auto it=sid.begin(); it!=sid.end(); ++it) {
-				Element const& elem = fem.getElement2D(*it);
+				Element2D const& elem = fem.getElement2D(*it);
 				std::vector<Id>node_elem = fem.getElement2D(*it).get();
 				for(auto itt = node_elem.begin(); itt!=node_elem.end(); ++itt){
 					sidnodes.insert(*itt);
@@ -166,7 +167,7 @@ set<Id> getnodesbypart(const Entity& entity , set<Id> sidnodes, FEModel const& f
 		for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
         SId sid = fem.getGroupElements3D(*it).get();
         for(auto it=sid.begin(); it!=sid.end(); ++it) {
-            Element const& elem = fem.getElement3D(*it);
+            Element3D const& elem = fem.getElement3D(*it);
 			std::vector<Id>node_elem = fem.getElement3D(*it).get();
             for(auto itt = node_elem.begin(); itt!=node_elem.end(); ++itt){
 				sidnodes.insert(*itt);
@@ -384,11 +385,11 @@ vectors line_plane_intersect(vector<Node*> PLANE, vectors A, vectors B)
 	double x = 0;
 	double y = 0;
 	double z = 0;
-	Id newid = Node::getIdfromIdFormat(IdFormat("Contour_Nodes", 43));
+	//Id newid = Node::getIdfromIdFormat(IdFormat("Contour_Nodes", 43));
 
 	//contour_data << point_id << "  " << newid << std::endl;
-
-	Node* a = new Node(newid, x, y, z);
+    Node* a = new Node();
+	a->setCoord( x, y, z);
 
 	double lambda = (normal.dot(vectors(PLANE.at(0),a)-A)) / (normal.dot(B-A));
 
@@ -451,7 +452,7 @@ void write_delaunay_input_file(string filename,  bool k_file,  bool modify, HBM_
 		for (int j = 0; j<c_point.size(); j++)
 		{
 			output_file << std::endl << num++ << " " << c_point.at(j)->getCoordX() << " " << c_point.at(j)->getCoordY() << " " << c_point.at(j)->getCoordZ();
-			keyword_file << std::endl << setw(8) << knum++ << setw(16) << c_point.at(j)->getCoordX() << setw(16) << c_point.at(j)->getCoordY() << setw(16) << c_point.at(j)->getCoordZ();
+            keyword_file << std::endl << std::setw(8) << knum++ << std::setw(16) << c_point.at(j)->getCoordX() << std::setw(16) << c_point.at(j)->getCoordY() << std::setw(16) << c_point.at(j)->getCoordZ();
 		}
 		output_file.close();
 		if (k_file)
@@ -828,10 +829,12 @@ void readTetNodeListFile(string node_fileName, std::map<Id, int>* hash_tet_node,
 
 		iss_line >> nodeid >> x >> y >> z;
 		//data << node_id << "\t" << x << "\t" << y << "\t" << z << endl;
-		newid = Node::getIdfromIdFormat(IdFormat("delaunay_mapping", nodeid));
-		Node* newnode = new Node(newid, x, y, z);
+        Node* newnode = new Node();
+        newnode->setCoord(x, y, z);
+        //newid = Node::getIdfromIdFormat(IdFormat("delaunay_mapping", nodeid));
+		//Node* newnode = new Node(newid, x, y, z);
 		tnl.push_back(newnode);
-		htn.insert((pair<Id, int>(newid, i)));
+        htn.insert((pair<Id, int>(newnode->getId(), i)));
 	}
 	*tet_node_list = tnl;
 	*hash_tet_node = htn;
