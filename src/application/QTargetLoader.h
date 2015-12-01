@@ -5,6 +5,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QVariantList>
 
 #include <hbm/target.h>
 
@@ -29,8 +30,10 @@ public:
 
 signals:
     void fixedBone(QString boneName);
-    void newJointTarget(QString jointName);
+    void newJointTarget(QString targetName, QString jointName);
     void jointTargetValue(QString jointName, unsigned int dofIndex, double value);
+    void newFrameToFrameTarget(QString targetName, QString frameSource, QString frameTarget, QVariantList mask);
+    void frameToFrameTargetValue(QString targetName, unsigned int dofIndex, double value);
     void finished();
 
 };
