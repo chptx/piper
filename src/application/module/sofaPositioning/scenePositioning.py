@@ -164,6 +164,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
 
         if targetUserDefined:
             # fixed bones
+            piper.common.Context.instance().target().clear()
             for boneName, bone in sceneCommon.scene.rigids.iteritems():
                 if not bone.fixedConstraint is None:
                     print "fixed bone",boneName
@@ -173,6 +174,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
                     piper.common.Context.instance().target().fixedBone.append(target)
                     nbSavedTargets += 1
             # joints
+            piper.common.Context.instance().target().joint.clear()
             for jointName,controller in sceneCommon.jointControllers.iteritems():
                 print "joint",jointName
                 target = piper.hbm.JointTarget()
@@ -188,6 +190,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
                 piper.common.Context.instance().target().joint.append(target)
                 nbSavedTargets += 1
             # frames
+            piper.common.Context.instance().target().frameToFrame.clear()
             for frameToFrameName,controller in sceneCommon.frameControllers.iteritems():
                 print "frameToFrame", frameToFrameName
                 target = piper.hbm.FrameToFrameTarget()
