@@ -19,16 +19,16 @@
 #include "Entity.h"
 #include "EntityJoint.h"
 #include "EntityContact.h"
-#include "ModCoord.h"""
+#include "ModCoord.h"
 #include "HbmParameter.h"
 
 #include "Plane.h"
-//#include "PlanePoint.h"
 #include "Contour.h"
 
 namespace piper {
 namespace hbm {
-
+    //class Contour;
+    //class HBM_contours;
 /**
  * @brief The Metadata class encapsulates reading/writing of the metadata model file.
  *

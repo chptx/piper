@@ -1,5 +1,8 @@
 #include "Metadata.h"
 
+
+#include "Contour.h"
+
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -498,8 +501,8 @@ bool Metadata::hasHbmParameter(const std::string& parametername) const {
 }
 
 bool Metadata::addHbmparameter(HbmParameter const& parameter) {
-	std::pair<HbmParameterCont::iterator, bool> ret = m_hbmparameters.insert(std::make_pair(parameter.name(), parameter));	return ret.second;
-	eturn ret.second;
+	std::pair<HbmParameterCont::iterator, bool> ret = m_hbmparameters.insert(std::make_pair(parameter.name(), parameter));	
+    return ret.second;
 	}
 	
 void Metadata::read_contour(std::string filename, std::vector<Node*>* noddie, std::map<int, Plane*>* plannie, std::vector<Node*>* splinnie, std::map<int, Contour*>* contour_map, HBM_contours* m_hbm_cont, std::vector<Contour*>* vec_circle_cont, std::vector<unsigned int>* frames)
@@ -595,22 +598,24 @@ void Metadata::read_contour(std::string filename, std::vector<Node*>* noddie, st
 				std::istringstream iss_line(line);
 		
 				iss_line >> point_id >> x >> y >> z;
-				Id newid = Node::getIdfromIdFormat( IdFormat( "Contour_Nodes", point_id));
+                Node* newnode = new Node();
+				//Id newid = Node::getIdfromIdFormat( IdFormat( "Contour_Nodes", point_id));
 				
-				contour_data << point_id << "  " << newid << std::endl;
+                contour_data << point_id << "  " << newnode->getId() << std::endl;
 				x = -x;
 				z = -z;
 
-				Node* newnode = new Node(newid,x,y,z);
+				//Node* newnode = new Node(newid,x,y,z);
+                newnode->setCoord(x, y, z);
 				node_vec.push_back(newnode);
-				hash_point.insert(std::pair<int,Node*>(point_id,newnode));
+                hash_point.insert(std::pair<int, Node*>(newnode->getId(), newnode));
 
 				keyword_file << std::endl << std::setw(8) << point_id << std::setw(16) << x << std::setw(16) << y << std::setw(16) << z;
 
 
 
 
-				knee_contour_oids << "piperid: " << newid << "nodeid: " << point_id << std::endl;
+                knee_contour_oids << "piperid: " << newnode->getId() << "nodeid: " << newnode->getId() << std::endl;
 				break;
 				}
 				case READSPLINE:
@@ -619,9 +624,11 @@ void Metadata::read_contour(std::string filename, std::vector<Node*>* noddie, st
 				double x, y, z;
 				std::istringstream iss_line(line);
 				iss_line >> point_id >> x >> y >> z;
-				Id newid = Node::getIdfromIdFormat( IdFormat( "Spline_Nodes", point_id));
-				Node* newnode = new Node(newid,x,y,z);
-				spline_vec.push_back(newnode);
+                Node* newnode = new Node();
+				//Id newid = Node::getIdfromIdFormat( IdFormat( "Spline_Nodes", point_id));
+				//Node* newnode = new Node(newid,x,y,z);
+                newnode->setCoord(x, y, z); 
+                spline_vec.push_back(newnode);
 				break;
 				}
 				case READPLANE:
@@ -1266,11 +1273,13 @@ void Metadata::readXML(std::string filename, std::vector<Node*>* noddie, std::ma
 					std::istringstream(node_coords[1]) >> node_coordis[1];
 					std::istringstream(node_coords[2]) >> node_coordis[2];
 
-					Id newid = Node::getIdfromIdFormat(IdFormat("Contour_Nodes", node_id));
-					Node* newnode = new Node(newid, node_coordis[0], node_coordis[1], node_coordis[2]);
+                    Node* newnode = new Node(); 
+                    //Id newid = Node::getIdfromIdFormat(IdFormat("Contour_Nodes", node_id));
+                    newnode->setCoord(node_coordis[0], node_coordis[1], node_coordis[2]);
+                    //Node* newnode = new Node(newid, node_coordis[0], node_coordis[1], node_coordis[2]);
 					p_vec.push_back(newnode);
 					node_vec.push_back(newnode);
-					hash_point.insert(std::pair<int, Node*>(node_id, newnode));
+                    hash_point.insert(std::pair<int, Node*>(newnode->getId(), newnode));
 
 
 					node = node->NextSiblingElement("node");
@@ -1287,8 +1296,8 @@ void Metadata::readXML(std::string filename, std::vector<Node*>* noddie, std::ma
 			//FRAME or PLANE
 			tinyxml2::XMLElement* frame = bodyRegion->FirstChildElement("frame");
 			while (frame != nullptr) {
-				Frame* p = new Frame();
-				p->parseXml(frame);
+                Frame* p = new Frame(frame);
+				//p->parseXml(frame);
 				m_frames.setEntity(p);
 
 
