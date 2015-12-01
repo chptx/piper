@@ -28,6 +28,37 @@ Item {
     Component.onDestruction: {
         sofaScene.source = "file:empty.scn";
     }
+    Action {
+        id: loadTargetListAction
+        text: "Load target list"
+        onTriggered: {
+            targetLoader.nbLoadedTargets=0;
+            targetLoader.process("Default") // TODO: selection of a target list by name
+        }
+    }
+    QTargetLoader {
+        id: targetLoader
+        property int nbLoadedTargets: 0
+        onFixedBone: {
+            sofaScene.pythonInteractor.call("fixedBonesInteractor", "setBoneFixed", boneName, true);
+            nbLoadedTargets+=1;
+        }
+        onNewJointTarget : {
+            //                                        console.log("targetLoader: onNewJointTarget: "+jointName);
+            var controllerCreated = sofaScene.pythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
+            nbLoadedTargets+=1;
+            //                                        if (controllerCreated)
+            //                                            jointController.addController(jointName);
+        }
+        onJointTargetValue : {
+            //                                        console.log("targetLoader: onJointTargetValue: "+jointName+" "+dofIndex+" "+value);
+            sofaScene.pythonInteractor.call("jointControllerInteractor", "setJointTarget", jointName, dofIndex, value);
+            //                                        jointController.setTargetValue(jointName, dofIndex, value);
+        }
+        onFinished : {
+            context.logInfo("Loaded "+nbLoadedTargets+" targets");
+        }
+    }
 
     Connections {
         target: sofaScene
@@ -309,35 +340,7 @@ Item {
                     title: "Target"
                     RowLayout {
                         Button {
-                            text: "Load target list"
-                            onClicked: {
-                                targetLoader.nbLoadedTargets=0;
-                                targetLoader.process("Default") // TODO: selection of a target list by name
-                            }
-                            QTargetLoader {
-                                id: targetLoader
-                                property int nbLoadedTargets: 0
-                                onFixedBone: {
-                                    sofaScene.pythonInteractor.call("fixedBonesInteractor", "setBoneFixed", boneName, true);
-                                    nbLoadedTargets+=1;
-                                }
-                                onNewJointTarget : {
-                                    //                                        console.log("targetLoader: onNewJointTarget: "+jointName);
-                                    var controllerCreated = sofaScene.pythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
-                                    nbLoadedTargets+=1;
-                                    //                                        if (controllerCreated)
-                                    //                                            jointController.addController(jointName);
-                                }
-                                onJointTargetValue : {
-                                    //                                        console.log("targetLoader: onJointTargetValue: "+jointName+" "+dofIndex+" "+value);
-                                    sofaScene.pythonInteractor.call("jointControllerInteractor", "setJointTarget", jointName, dofIndex, value);
-                                    //                                        jointController.setTargetValue(jointName, dofIndex, value);
-                                }
-                                onFinished : {
-                                    context.logInfo("Loaded "+nbLoadedTargets+" targets");
-                                }
-                            }
-
+                            action: loadTargetListAction
                         }
                     }
                 }

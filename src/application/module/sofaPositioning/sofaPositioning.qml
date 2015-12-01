@@ -161,6 +161,8 @@ Item {
                         Button {
                             text: "Deformation"
                             onClicked: {
+                                sofaScene.pythonInteractor.call("targetInteractor", "save", false, true)
+                                physPosiDeformAutoLoadTarget=true;
                                 sofaPositioningFEMAction.trigger();
                             }
                         }
