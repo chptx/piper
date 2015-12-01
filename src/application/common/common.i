@@ -26,6 +26,7 @@ class ModuleParameter {
 public:
 
 unsigned int getUInt(std::string const& moduleName, std::string const& settingName);
+float getFloat(std::string const& moduleName, std::string const& settingName);
 
 };
 

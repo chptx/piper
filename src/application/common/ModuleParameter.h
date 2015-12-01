@@ -17,7 +17,7 @@
 
 namespace piper {
 
-/** Settings for the piper modules.
+/** Parameters for the piper modules.
  *
  * \todo: serialization to project xml file
  * \todo: add help text for each parameter to be displayed in the GUI
@@ -37,13 +37,15 @@ public:
     ModuleParameterType const& parameter() const { return m_parameter; }
     ModuleParameterType & parameter() { return m_parameter; }
 
-    unsigned int getUInt(std::string const& moduleName, std::string const& settingName);
+    unsigned int getUInt(std::string const& moduleName, std::string const& parameterName);
+    float getFloat(std::string const& moduleName, std::string const& parameterName);
+
 
 private:
-    ModuleParameterType m_parameter; ///< modules parameters stored as m_setting["MyModule_myParameter"]
-    QString key(std::string const& moduleName, std::string const& settingName);
-    QString checkKey(std::string const& moduleName, std::string const& settingName);
-    void add(std::string const& moduleName, std::string const& settingName, QVariant value);
+    ModuleParameterType m_parameter; ///< modules parameters stored as m_parameter["MyModule_myParameter"]
+    QString key(std::string const& moduleName, std::string const& parameterName);
+    QString checkKey(std::string const& moduleName, std::string const& parameterName);
+    void add(std::string const& moduleName, std::string const& parameterName, QVariant value);
 
 };
 

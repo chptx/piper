@@ -5,32 +5,41 @@ namespace piper {
 ModuleParameter::ModuleParameter()
 {
     add("PhysPosiInter","affineDensity", 600);
+    add("PhysPosiDefo","voxelSize", 20e-3);
 }
 
-unsigned int ModuleParameter::getUInt(std::string const& moduleName, std::string const& settingName)
+unsigned int ModuleParameter::getUInt(std::string const& moduleName, std::string const& parameterName)
 {
-    QVariant value = m_parameter.value(checkKey(moduleName, settingName));
+    QVariant value = m_parameter.value(checkKey(moduleName, parameterName));
     if (!value.canConvert(QMetaType::UInt))
-        throw std::runtime_error("ModuleSetting: cannot get setting as unsigned int module: "+moduleName+" setting: "+settingName);
+        throw std::runtime_error("ModuleParameter: cannot get parameter as unsigned int module: "+moduleName+" parameter: "+parameterName);
     return value.toUInt();
 }
 
-QString ModuleParameter::key(std::string const& moduleName, std::string const& settingName)
+float ModuleParameter::getFloat(std::string const& moduleName, std::string const& parameterName)
 {
-    return QString::fromStdString(moduleName)+"_"+QString::fromStdString(settingName);
+    QVariant value = m_parameter.value(checkKey(moduleName, parameterName));
+    if (!value.canConvert(QMetaType::Float))
+        throw std::runtime_error("ModuleParameter: cannot get parameter as float module: "+moduleName+" parameter: "+parameterName);
+    return value.toFloat();
 }
 
-QString ModuleParameter::checkKey(std::string const& moduleName, std::string const& settingName)
+QString ModuleParameter::key(std::string const& moduleName, std::string const& parameterName)
 {
-    QString k = key(moduleName, settingName);
+    return QString::fromStdString(moduleName)+"_"+QString::fromStdString(parameterName);
+}
+
+QString ModuleParameter::checkKey(std::string const& moduleName, std::string const& parameterName)
+{
+    QString k = key(moduleName, parameterName);
     if (!m_parameter.contains(k))
-        throw std::runtime_error("ModuleSetting: unknown setting module: "+moduleName+" setting: "+settingName);
+        throw std::runtime_error("ModuleParameter: unknown parameter module: "+moduleName+" parameter: "+parameterName);
     return k;
 }
 
-void ModuleParameter::add(std::string const& moduleName, std::string const& settingName, QVariant value)
+void ModuleParameter::add(std::string const& moduleName, std::string const& parameterName, QVariant value)
 {
-    m_parameter.insert(key(moduleName, settingName), value);
+    m_parameter.insert(key(moduleName, parameterName), value);
 }
 
 }
