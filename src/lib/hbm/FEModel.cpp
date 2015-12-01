@@ -133,16 +133,14 @@ namespace piper {
 			p->doParsing( this, filename, whole);
 		}
 
-		void FEModel::update( const Metadata& metadata, const std::string& targetdirectory) {
+		void FEModel::update(const Metadata& metadata, const std::string& targetdirectory) {
 			std::vector<std::string> msg;
 			update( metadata, targetdirectory, msg);
 		}
 
-		void FEModel::update( const Metadata& metadata, const std::string& targetdirectory, vector<string> const& msg) {
+		void FEModel::update(const Metadata& metadata, const std::string& targetdirectory, vector<string> const& msg) {
 			// read rule file to get info for updating model files
 			parser::ParserModelFile* p = new parser::ParserModelFile( metadata.sourceFormat(), metadata.rulePath());
-			// update FEModel parameter
-			updateFEModelParameters(metadata.hbmParameters());
 			// update model files
 			update( p, metadata.sourcePath(), targetdirectory, msg);
 			delete p;
@@ -1230,15 +1228,14 @@ namespace piper {
 		}
 
 		void FEModel::updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter) {
-			for (Metadata::HbmParameterCont::const_iterator it = hbmparameter.begin(); it != hbmparameter.end(); ++it) {
-				double factor = it->second.scaleFactor();
-				if (factor != 1.0) {
+            for (Metadata::HbmParameterCont::const_iterator it = hbmparameter.begin(); it != hbmparameter.end(); ++it) {
+                if (it->second.scaleFactor() != 1.0) {
 					std::string cursource = it->second.source();
-					VId curFEparam = it->second.FEparameters;
+                    VId curFEparam = it->second.FEparameters;
 					for (VId::const_iterator itt = curFEparam.begin(); itt != curFEparam.end(); ++itt) {
 						std::vector<double> values = m_parameters.getEntity(*itt)->get(cursource);
 						for (std::vector<double>::iterator itv = values.begin(); itv != values.end(); ++itv) {
-							*itv *= factor;
+                            *itv *= it->second.scaleFactor();
 						}
 						m_parameters.getEntity(*itt)->setValue(cursource, values);
 					}
@@ -1247,20 +1244,22 @@ namespace piper {
 		}
 
 		void FEModel::restoreFEModelParameters(Metadata::HbmParameterCont const& hbmparameter) {
-			for (Metadata::HbmParameterCont::const_iterator it = hbmparameter.begin(); it != hbmparameter.end(); ++it) {
-				double factor = it->second.scaleFactor();
-				if (factor != 1.0) {
-					std::string cursource = it->second.source();
-					VId curFEparam = it->second.FEparameters;
-					for (VId::const_iterator itt = curFEparam.begin(); itt != curFEparam.end(); ++itt) {
-						std::vector<double> values = m_parameters.getEntity(*itt)->get(cursource);
-						for (std::vector<double>::iterator itv = values.begin(); itv != values.end(); ++itv) {
-							*itv /= factor;
-						}
-						m_parameters.getEntity(*itt)->setValue(cursource, values);
-					}
-				}
-			}
-		}
+            for (Metadata::HbmParameterCont::const_iterator it = hbmparameter.begin(); it != hbmparameter.end(); ++it) {
+                if (it->second.scaleFactor() != 1.0) {
+                    std::string cursource = it->second.source();
+                    VId curFEparam = it->second.FEparameters;
+                    for (VId::const_iterator itt = curFEparam.begin(); itt != curFEparam.end(); ++itt) {
+                        std::vector<double> values = m_parameters.getEntity(*itt)->get(cursource);
+                        for (std::vector<double>::iterator itv = values.begin(); itv != values.end(); ++itv) {
+                            *itv /= it->second.scaleFactor();
+                        }
+                        m_parameters.getEntity(*itt)->setValue(cursource, values);
+                    }
+                }
+            }
+        }
+
+
+
 	}
 }

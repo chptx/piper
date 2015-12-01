@@ -5,6 +5,7 @@
 #include "version.h"
 #include "hbm/Metadata.h"
 #include "hbm/FEModel.h"
+#include "TestHelper.h"
 
 #include "gtest/gtest.h"
 #include "TestHelper.h"
@@ -132,12 +133,16 @@ protected:
 
 	}
 	
-	Metadata metadata;
+    Metadata metadata;
 
 };
 
 TEST_F(Metadata_test, version) {
     // for now nothing to test
+}
+
+TEST_F(Metadata_test, parameter) {
+    checkHbmParameters();
 }
 
 TEST_F(Metadata_test, source) {

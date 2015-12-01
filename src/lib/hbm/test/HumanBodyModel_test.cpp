@@ -203,6 +203,14 @@ TEST(getEntityEnvelop, HumanBodyModel_test) {
     EXPECT_EQ( 7, entity.getEnvelopNodesToIndexMap(hbm.fem()).at(15));
 }
 
+TEST(getEntityNodesIds, HumanBodyModel_test) {
+    HumanBodyModel hbm;
+    hbm.read("data/model_01.pmd");
+    Entity const& entity = hbm.metadata().entity("Entity_4_Auto");
+    VId vid = entity.getEntityNodesIds(hbm.fem());
+    EXPECT_TRUE(vid.size()==20);
+}
+
 TEST(HumanBodyModel_test, updated_model)
 {
 	HumanBodyModel hbm;
