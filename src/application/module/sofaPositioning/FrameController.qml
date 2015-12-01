@@ -87,7 +87,7 @@ CollapsibleGroupBox {
     }
 
     function onTargetChanged(controllerName, index, value) {
-        sofaScene.pythonInteractor.call("frameControllerInteractor", "setTarget", controllerName, index, value)
+        sofaScene.pythonInteractor.call("frameControllerInteractor", "setTarget", controllerName, index, value);
     }
 
     function updateEnabled() {
