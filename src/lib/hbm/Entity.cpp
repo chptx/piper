@@ -138,7 +138,7 @@ std::vector<ElemDef> const& Entity::getEnvelopElements(const FEModel& femodel) c
 //    }
 //    // add node in fementity
 //    for(auto it=nid.begin(); it!=nid.end(); ++it) {
-//        femenv.set<Node>( new Node( *it, femodel.get<Node>( (*it)-offsetidnode)->get()));
+//        femenv.set<Node>( new Node( *it, femodel.getNode( (*it)-offsetidnode)->get()));
 //    }
 //}
 
@@ -156,7 +156,6 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
         for (auto it1 = groupElement2D.begin(); it1 != groupElement2D.end(); ++it1) {
             SId sid = femodel.getGroupElements2D(*it1).get();
             for(auto it2=sid.begin(); it2!=sid.end(); ++it2) {
-//                ElemDef curelem=femodel.get<Element2D>(*it2)->get();
                 v2d.push_back( femodel.getElement2D(*it2).get());
             }
         }
@@ -204,6 +203,35 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
 
     m_isEnvelopComputed = true;
 }
+
+VId Entity::getEntityNodesIds(const FEModel& femodel) const{
+    VId nodeids;
+    std::vector<const ElemDef*> vdelemdef;
+    for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
+        SId sid = femodel.getGroupElements3D(*it).get();
+        for (auto it = sid.begin(); it != sid.end(); ++it) {
+            nodeids.insert(nodeids.end(), femodel.getElement3D(*it).get().begin(), femodel.getElement3D(*it).get().end());
+        }
+    }
+    for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
+        SId sid = femodel.getGroupElements2D(*it).get();
+        for (auto it = sid.begin(); it != sid.end(); ++it) {
+            nodeids.insert(nodeids.end(), femodel.getElement2D(*it).get().begin(), femodel.getElement2D(*it).get().end());
+        }
+    }
+    for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
+        SId sid = femodel.getGroupElements1D(*it).get();
+        for (auto it = sid.begin(); it != sid.end(); ++it) {
+            nodeids.insert(nodeids.end(), femodel.getElement1D(*it).get().begin(), femodel.getElement1D(*it).get().end());
+        }
+    }
+    std::sort(nodeids.begin(), nodeids.end());
+    VId::iterator it;
+    it = std::unique(nodeids.begin(), nodeids.end());
+    nodeids.resize(std::distance(nodeids.begin(), it));
+    return nodeids;
+}
+
 
 }
 }

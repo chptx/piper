@@ -37,12 +37,17 @@ static const std::array<std::string,4> JointType_str={{"NOTYPE","SPHERICAL", "RE
 *
 * @author Erwan Jolivet @date 2015
 */
-class HBM_EXPORT FEJoint : public MeshComponentIdName< SId>, public IdGenerator<FEJoint> {
+class HBM_EXPORT FEJoint : public MeshComponentIdName< SId, FEJoint> {
 public :
 
 	FEJoint( );
-	explicit FEJoint( JointType type): m_type( type) {};
-	explicit FEJoint( const Id id);
+	explicit FEJoint(tinyxml2::XMLElement* element) {parseXml( element);}
+	FEJoint( const std::string& key, const unsigned int& id): MeshComponentIdName< SId, FEJoint>( key, id), m_type(JointType::NOTYPE) {};
+	FEJoint( const std::string& key, const std::string& idstr): MeshComponentIdName< SId, FEJoint>( key, idstr), m_type(JointType::NOTYPE) {};
+	FEJoint( const std::string& key, const unsigned int& id, const std::string& idstr): MeshComponentIdName< SId, FEJoint>( key, id, idstr), m_type(JointType::NOTYPE) {};
+	FEJoint( const std::string& key, const IdVendor& idv): MeshComponentIdName< SId, FEJoint>( key, idv), m_type(JointType::NOTYPE) {};
+	//explicit FEJoint( JointType type): m_type( type) {};
+	//explicit FEJoint( const Id id);
 
     /// set joint type
     void setType( const std::string& type);
@@ -57,13 +62,15 @@ public :
 	void setDoF( std::array<bool,6> dof) {m_dof=dof;};
 
 	void serializeXml(tinyxml2::XMLElement* element) const; 
-	void parseXml(tinyxml2::XMLElement* element);
 
 
 protected:
     JointType m_type;
     /// TX, TY, TZ, RX, RY, RZ
 	 std::array<bool,6> m_dof;
+
+	 void parseXml(tinyxml2::XMLElement* element);
+
 };
 
 

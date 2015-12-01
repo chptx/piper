@@ -1,3 +1,12 @@
+find_package(Boost COMPONENTS system filesystem REQUIRED)
+include_directories(${Boost_INCLUDE_DIR})
+ link_directories(${Boost_LIBRARY_DIR})
+if(MSVC)
+    if(Boost_FOUND)
+        link_directories(${Boost_LIBRARY_DIRS} ${Boost_LIBRARY_DIR}) #somehow compulsory on windows VS to link with hbm
+    endif()
+endif()
+
 SET(HEADER_FILES krigingdeformation.h 
 		KrigingPiperInterface.h
 		CtrlPtLoader.h)
@@ -17,11 +26,6 @@ if (OPENMP_FOUND)
     set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
 endif()
-
-# RPATH for unix, used at install time to set rpath of executable
-if(UNIX)
-    set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN")
-endif(UNIX)
 
 add_library(KrigingDeformation ${HEADER_FILES} ${SOURCE_FILES})
 

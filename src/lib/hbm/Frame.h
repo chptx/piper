@@ -19,8 +19,8 @@
 #include <Eigen/Geometry>
 
 #include "MeshComponentIdName.h"
-#include "MeshComponentContainer.h"
 #include "Node.h"
+#include "tinyxml/tinyxml2.h"
 
 namespace piper {
 	namespace hbm {
@@ -34,7 +34,7 @@ namespace piper {
 		*
 		* @author Erwan Jolivet @date 2015
 		*/
-		class Frame : public MeshComponentIdName< VId>, public IdGenerator<Frame> {
+		class HBM_EXPORT Frame : public MeshComponentIdName< VId, Frame> {
 		public :
 
 
@@ -50,10 +50,10 @@ namespace piper {
 			*  Constructor of Frame
 			*
 			*/
-			HBM_EXPORT Frame();
-			Frame( const Id id);
+			explicit Frame(tinyxml2::XMLElement* element);
+			Frame();
 
-
+			~Frame() {};
 
 			/*!
 			*  \brief set origin of the frame
@@ -133,7 +133,7 @@ namespace piper {
 			*  \param SecondDirection: description of the plane
 			*  \param orient: array of 9 double, define vectors of orientation in row-major format
 			*/
-		HBM_EXPORT	static void getMatOrientation( const Coord& org, const Coord& cfirst, const Coord& cplane,
+		static void getMatOrientation( const Coord& org, const Coord& cfirst, const Coord& cplane,
 				AxisName firstdirection,
 				AxisName SecondDirection,
 				Eigen::Matrix3d& orient);
@@ -160,7 +160,7 @@ namespace piper {
 			double getNormSecondDirection() const {return m_normSeconddirection;};
 
 			void serializeXml(tinyxml2::XMLElement* element) const; 
-			void parseXml(tinyxml2::XMLElement* element);
+
 
 			// ------------- interface --------------
 			void convId( std::map<Id,Id>& map_id);
@@ -181,6 +181,10 @@ namespace piper {
 
 			bool m_normalizedFirstdirection, m_normalizedSeconddirection;
 			double m_normFirstdirection, m_normSeconddirection;
+
+			void parseXml(tinyxml2::XMLElement* element);
+
+			explicit Frame(const Id& nid);
 
 		};
 

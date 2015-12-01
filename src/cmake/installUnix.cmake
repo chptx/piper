@@ -36,6 +36,15 @@ foreach(qt_qml_module_i ${PIPER_QT_QML_MODULES})
     install(DIRECTORY ${PIPER_QT_INSTALL_PREFIX}/qml/${qt_qml_module_i} DESTINATION bin)
 endforeach()
 
+# vtk
+find_package(VTK 6.2 REQUIRED)
+include(${VTK_USE_FILE})
+install(DIRECTORY "${VTK_DIR}/lib" DESTINATION .)
+
+# sofa
+install(DIRECTORY "${SOFA_ROOT}/lib" DESTINATION .)
+install(DIRECTORY "${SOFA_ROOT}/etc" DESTINATION .)
+
 # install system dependencies along with the piper application
 if(${PIPER_INSTALL_SYSTEM_DEPENDENCIES})
     # python

@@ -1,6 +1,8 @@
 #include "hbm/HumanBodyModel.h"
 #include "kriging/KrigingPiperInterface.h"
+
 #include <memory>
+#include <boost/filesystem.hpp>
 
 #include "gtest/gtest.h"
 
@@ -44,10 +46,12 @@ TEST(Kriging_test, applyDeformationKrigingSystem){
     kriging.clearSystemMatrix();
     kriging.applyDeformation(hbm_ptr->fem().getNodes(),&hbm_ptr->fem().getNodes());
 
-    std::string tmp02 = "data/model_02.vtu";
+    boost::filesystem::path tmp02 = boost::filesystem::temp_directory_path();
+    tmp02 /= "piper_kriging_test_applyDeformationKrigingSystem.vtu";
+
     piper::hbm::FEModel m;
-	hbm_ptr->fem().writeModel(tmp02);
-    m.readModel(tmp02);
+    hbm_ptr->fem().writeModel(tmp02.string());
+    m.readModel(tmp02.string());
     EXPECT_GE(1e-6,kriging.getRelativeError(m.getNodes()));
     piper::hbm::FEModel m2;
     std::string cmprModel = "data/model_01_transformed_linear_DK.vtu";
@@ -58,7 +62,7 @@ TEST(Kriging_test, applyDeformationKrigingSystem){
 }
 
 TEST(Kriging_test, applyDeformationKrigingSystemWithDuplicatedCtrlPt){
-    std::string modelFile="data/model_01-withCtrlPtDuplication.xml";
+    std::string modelFile="data/model_01-withCtrlPtDuplication.pmd";
     HumanBodyModel hbm(modelFile);
  
     KrigingPiperInterface kriging;
@@ -77,7 +81,7 @@ TEST(Kriging_test, applyDeformationKrigingSystemWithDuplicatedCtrlPt){
 
 
 int main(int argc, char **argv) {
-  std::string modelFile="data/model_01.xml";
+  std::string modelFile="data/model_01.pmd";
   hbm_ptr = std::unique_ptr<HumanBodyModel>(new HumanBodyModel(modelFile));
   
   ::testing::InitGoogleTest(&argc, argv);

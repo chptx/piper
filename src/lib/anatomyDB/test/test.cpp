@@ -1,0 +1,120 @@
+#include <algorithm>
+#include "gtest/gtest.h"
+
+#include "anatomyDB/query.h"
+#include "anatomyDB/check.h"
+
+using namespace piper;
+
+TEST(AnatomyDB_test, init) {
+    anatomydb::init("anatomyDB.sqlite");
+}
+
+TEST(AnatomyDB_test, synonymUnicity) {
+    EXPECT_TRUE( anatomydb::checkSynonymUnicity() );
+}
+TEST(AnatomyDB_test, exists) {
+    EXPECT_TRUE( anatomydb::exists("Left_femur") );
+    EXPECT_TRUE( anatomydb::exists("C5") );
+    EXPECT_FALSE( anatomydb::exists("blablabla") );
+}
+
+TEST(AnatomyDB_test, getReferenceName) {
+    EXPECT_EQ("Left_femur", anatomydb::getReferenceName("Left_femur"));
+    EXPECT_EQ("First_thoracic_vertebra", anatomydb::getReferenceName("T1"));
+}
+
+TEST(AnatomyDB_test, isAnatomicalEntity) {
+    EXPECT_TRUE( anatomydb::isAnatomicalEntity("Skin") );
+    EXPECT_TRUE( anatomydb::isAnatomicalEntity("Left_femur") );
+    EXPECT_TRUE( anatomydb::isAnatomicalEntity("C5") );
+    EXPECT_FALSE( anatomydb::isAnatomicalEntity("Right_anterior_superior_iliac_spine") );
+}
+
+TEST(AnatomyDB_test, isBone) {
+    EXPECT_TRUE( anatomydb::isBone("Left_femur") );
+    EXPECT_TRUE( anatomydb::isBone("Skull") );
+    EXPECT_TRUE( anatomydb::isBone("Skeleton_of_rib_cage") );
+    EXPECT_TRUE( anatomydb::isBone("Left_third_rib") );
+    EXPECT_TRUE( anatomydb::isBone("Fifth_cervical_vertebra") );
+    EXPECT_TRUE( anatomydb::isBone("C5") );
+    EXPECT_FALSE( anatomydb::isBone("Skin") );
+}
+
+TEST(AnatomyDB_test, isLAndmark) {
+    EXPECT_FALSE( anatomydb::isLandmark("Left_femur") );
+    EXPECT_TRUE( anatomydb::isLandmark("Right_anterior_superior_iliac_spine") );
+}
+
+TEST(AnatomyDB_test, getParentClassList) {
+    std::vector<std::string> parentClassList = anatomydb::getParentClassList("Left_hip_bone");
+    EXPECT_TRUE( std::find(parentClassList.begin(), parentClassList.end(), "Bone")!=parentClassList.end() );
+    EXPECT_TRUE( std::find(parentClassList.begin(), parentClassList.end(), "Anatomical_entity")!=parentClassList.end() );
+}
+
+TEST(AnatomyDB_test, getPartOfList) {
+    std::vector<std::string> partOfList = anatomydb::getPartOfList("Right_hip_bone", "Bone");
+    EXPECT_EQ(1, partOfList.size());
+    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Pelvic_skeleton")!=partOfList.end() );
+}
+
+TEST(AnatomyDB_test, getSubPartOfList) {
+    std::vector<std::string> subPartOfList = anatomydb::getSubPartOfList("Pelvic_skeleton", "Bone");
+    EXPECT_EQ(4, subPartOfList.size());
+    EXPECT_TRUE( std::find(subPartOfList.begin(), subPartOfList.end(), "Right_hip_bone")!=subPartOfList.end() );
+    EXPECT_TRUE( std::find(subPartOfList.begin(), subPartOfList.end(), "Left_hip_bone")!=subPartOfList.end() );
+    EXPECT_TRUE( std::find(subPartOfList.begin(), subPartOfList.end(), "Sacrum")!=subPartOfList.end() );
+    EXPECT_TRUE( std::find(subPartOfList.begin(), subPartOfList.end(), "Coccyx")!=subPartOfList.end() );
+}
+
+TEST(AnatomyDB_test, getSynonymList) {
+    std::vector<std::string> synonymList = anatomydb::getSynonymList("Fourth_cervical_vertebra");
+    EXPECT_TRUE( std::find(synonymList.begin(), synonymList.end(), "C4")!=synonymList.end() );
+}
+
+TEST(AnatomyDB_test, getEntityBibliographyList) {
+    std::vector<std::string> bibliographyList = anatomydb::getEntityBibliographyList("RASIS");
+    ASSERT_GE(bibliographyList.size(), 2);
+    EXPECT_TRUE( std::find(bibliographyList.begin(), bibliographyList.end(), "FMA")!=bibliographyList.end() );
+    EXPECT_TRUE( std::find(bibliographyList.begin(), bibliographyList.end(), "Kepple1997")!=bibliographyList.end() );
+}
+
+TEST(AnatomyDB_test, getLandmarkBoneList) {
+    std::vector<std::string> entityList;
+    entityList = anatomydb::getLandmarkBoneList("RASIS");
+    ASSERT_EQ(2, entityList.size());
+    EXPECT_EQ("Right_hip_bone", entityList[0]);
+    EXPECT_EQ("Pelvic_skeleton", entityList[1]);
+
+    entityList = anatomydb::getLandmarkBoneList("Cotyle_L");
+    ASSERT_EQ(2, entityList.size());
+    EXPECT_EQ("Left_hip_bone", entityList[0]);
+    EXPECT_EQ("Pelvic_skeleton", entityList[1]);
+
+
+}
+
+TEST(AnatomyDB_test, getAnatomicalEntityList) {
+    std::vector<std::string> entityList;
+    anatomydb::getAnatomicalEntityList(entityList);
+    EXPECT_TRUE( std::find(entityList.begin(), entityList.end(), "Left_femur")!=entityList.end() );
+}
+
+TEST(AnatomyDB_test, getJointList) {
+    std::vector<std::string> jointList;
+    anatomydb::getJointList(jointList);
+    EXPECT_TRUE( std::find(jointList.begin(), jointList.end(), "Left_hip_joint")!=jointList.end() );
+}
+
+TEST(AnatomyDB_test, getLandmarkList) {
+    std::vector<std::string> landmarkList;
+    anatomydb::getLandmarkList(landmarkList);
+    EXPECT_TRUE( std::find(landmarkList.begin(), landmarkList.end(), "RASIS")!=landmarkList.end() );
+}
+
+TEST(AnatomyDB_test, getBoneListPartOfJoint){
+    std::vector<std::string> boneList = anatomydb::getBoneListPartOfJoint("Left_hip_joint");
+    EXPECT_EQ(2, boneList.size());
+    EXPECT_TRUE( std::find(boneList.begin(), boneList.end(), "Left_hip_bone")!=boneList.end() );
+    EXPECT_TRUE( std::find(boneList.begin(), boneList.end(), "Left_femur")!=boneList.end() );
+}

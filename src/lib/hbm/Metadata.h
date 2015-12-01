@@ -17,10 +17,10 @@
 #include "Landmark.h"
 #include "ControlPoint.h"
 #include "Entity.h"
-#include "FEModel.h"
 #include "EntityJoint.h"
 #include "EntityContact.h"
 #include "ModCoord.h"""
+#include "HbmParameter.h"
 
 #include "Plane.h"
 //#include "PlanePoint.h"
@@ -34,6 +34,8 @@ namespace hbm {
  *
  * metadata are stored in xml format, tinyxml2 is used for reading and writing.
  *
+ * \todo use length unit enum
+ *
  * @author Thomas Lemaire @date 2015
  * \ingroup libhbm
  */
@@ -45,6 +47,7 @@ public:
     typedef std::map<std::string, Entity> EntityCont; ///< Container type for entities
     typedef std::map<std::string, EntityJoint> JointCont; ///< Container type for joints
     typedef std::map<std::string, EntityContact> ContactCont; ///< Container type for contacts
+	typedef std::map<std::string, HbmParameter> HbmParameterCont; ///< Container type for HbmParameter
 
     /// Construct empty metadata
     Metadata();
@@ -54,6 +57,9 @@ public:
 
     /// clear the metadata and set the new source
     void setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile);
+
+	/// set source for environment model
+    void setSourceEnv(std::string const& envfile);
 
 	/// set format name
 	void setNameFormat( const std::string& name);
@@ -125,13 +131,23 @@ public:
 	void readXML(std::string filename, std::vector<Node*>* noddie, std::map<int, Contour*>* contour_map, HBM_contours* m_hbm_cont, std::vector<Contour*>* vec_circle_cont);
 	void update_contours(std::map<int, Contour*>*, HBM_contours*);
 	
-private:
+	
+	HbmParameterCont const& hbmParameters() const { return m_hbmparameters; }
+	HbmParameter const& hbmParameter(const std::string& parametername) const;
+	HbmParameterCont& hbmParameters() { return m_hbmparameters; }
+	HbmParameter& hbmParameter(const std::string& parametername);
+	bool hasHbmParameter(const std::string& parametername) const;
+	bool addHbmparameter(HbmParameter const& parameter);
 
-    void updateModelPath(std::string const& file);
-    /**
+
+	/**
      * @return @param path if @param path is absolute, or compose modelPath() with @param path if it is relative
      */
     std::string absolutePath(std::string const& path) const;
+private:
+
+    void updateModelPath(std::string const& file);
+
 
     std::string m_modelPath;
     std::string m_source;
@@ -145,7 +161,7 @@ private:
     EntityCont m_entities;
 	JointCont m_joints;
 	ContactCont m_contacts;
-
+	HbmParameterCont m_hbmparameters;
 };
 
 }

@@ -9,53 +9,54 @@
 
 #include <tinyxml/tinyxml2.h>
 
-#define BOOST_FILESYSTEM_NO_DEPRECATED
-#include <boost/filesystem.hpp>
-#include <boost/algorithm/string.hpp>
+//#define BOOST_FILESYSTEM_NO_DEPRECATED
+//#include <boost/filesystem.hpp>
+//#include <boost/algorithm/string.hpp>
 
 #include "version.h"
 #define PI 3.1415926535897932384626433832795
+#include "Helper.h"
 
-namespace {
+//namespace {
 
-// boost::filesystem doesn't have this functionnality !
-boost::filesystem::path relativePath( const boost::filesystem::path &path, const boost::filesystem::path &relative_to )
-{
-    namespace fs=boost::filesystem;
-    // create absolute paths
-    fs::path p = fs::absolute(path);
-    fs::path r = fs::absolute(relative_to);
-
-    // if root paths are different, return absolute path
-    if( p.root_path() != r.root_path() )
-        return p;
-
-    // initialize relative path
-    fs::path result;
-
-    // find out where the two paths diverge
-    fs::path::const_iterator it_path = p.begin();
-    fs::path::const_iterator it_relative_to = r.begin();
-    while( *it_path == *it_relative_to && it_path != p.end() && it_relative_to != r.end() ) {
-        ++it_path;
-        ++it_relative_to;
-    }
-
-    // add "../" for each remaining token in relative_to
-    while( it_relative_to != r.end() ) {
-        result /= "..";
-        ++it_relative_to;
-    }
-
-    // add remaining path
-    while( it_path != p.end() ) {
-        result /= *it_path;
-        ++it_path;
-    }
-
-    return result;
-}
-}
+//// boost::filesystem doesn't have this functionnality !
+//boost::filesystem::path relativePath( const boost::filesystem::path &path, const boost::filesystem::path &relative_to )
+//{
+//    namespace fs=boost::filesystem;
+//    // create absolute paths
+//    fs::path p = fs::absolute(path);
+//    fs::path r = fs::absolute(relative_to);
+//
+//    // if root paths are different, return absolute path
+//    if( p.root_path() != r.root_path() )
+//        return p;
+//
+//    // initialize relative path
+//    fs::path result;
+//
+//    // find out where the two paths diverge
+//    fs::path::const_iterator it_path = p.begin();
+//    fs::path::const_iterator it_relative_to = r.begin();
+//    while( *it_path == *it_relative_to && it_path != p.end() && it_relative_to != r.end() ) {
+//        ++it_path;
+//        ++it_relative_to;
+//    }
+//
+//    // add "../" for each remaining token in relative_to
+//    while( it_relative_to != r.end() ) {
+//        result /= "..";
+//        ++it_relative_to;
+//    }
+//
+//    // add remaining path
+//    while( it_path != p.end() ) {
+//        result /= *it_path;
+//        ++it_path;
+//    }
+//
+//    return result;
+//}
+//}
 
 namespace piper {
 namespace hbm {
@@ -78,6 +79,7 @@ void Metadata::clear()
     m_entities.clear();
     m_joints.clear();
     m_contacts.clear();
+	m_hbmparameters.clear();
 }
 
 void Metadata::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile)
@@ -88,6 +90,8 @@ void Metadata::setSource(std::string const& formatrulesFile, std::string const& 
     m_source = sourceModelFile;
 }
 
+
+
 std::string const& Metadata::modelPath() const
 {
     return m_modelPath;
@@ -97,6 +101,8 @@ std::string Metadata::sourcePath() const
 {
     return absolutePath(m_source);
 }
+
+
 
 std::string Metadata::rulePath() const
 {
@@ -273,22 +279,29 @@ void Metadata::read(std::string file)
 
     // source
     element = model.FirstChildElement("piper")->FirstChildElement("source");
-    m_source = element->GetText();
+    if (element != nullptr && element->GetText()!=NULL)
+        m_source = element->GetText();
 
     // mesh
     element = model.FirstChildElement("piper")->FirstChildElement("mesh");
-    m_mesh = element->GetText();
+    if (element != nullptr && element->GetText() != NULL)
+        m_mesh = element->GetText();
 
 	//model rules
     element = model.FirstChildElement("piper")->FirstChildElement("model_rules");
-    m_rules = element->GetText();
+    if (element != nullptr && element->GetText() != NULL)
+        m_rules = element->GetText();
 
 	//format rules
     element = model.FirstChildElement("piper")->FirstChildElement("format_rules");
-	m_nameFormat = element->Attribute("format");
-    m_sourceFormat = element->GetText();
+    if (element != nullptr){
+        m_nameFormat = element->Attribute("format");
+        if (element != nullptr && element->GetText() != NULL)
+            m_sourceFormat = element->GetText();
+    }
 
-    // units
+
+	// units
     element = model.FirstChildElement("piper")->FirstChildElement("units");
     setLengthUnit(element->Attribute("length"));
 
@@ -351,27 +364,39 @@ void Metadata::read(std::string file)
             std::cerr << "[WARNING] Duplicated contact ignored: " << ct.name() << std::endl;
         element = element->NextSiblingElement("contact");
     }
+
+	// contacts
+	m_hbmparameters.clear();
+	element = model.FirstChildElement("piper")->FirstChildElement("hbmParameter");
+	while (element != nullptr) {
+		HbmParameter param(element);
+		if (!addHbmparameter(param))
+			std::cerr << "[WARNING] Duplicated parameter ignored: " << param.name() << std::endl;
+		element = element->NextSiblingElement("hbmParameter");
+	}
+
 }
 
 void Metadata::write(const std::string &file)
 {
-    // compute new source and mesh, update modelPath
+   // compute new source and mesh, update modelPath
     boost::filesystem::path filePath(file);
     boost::filesystem::path sourcePath(this->sourcePath());
 	boost::filesystem::path rulePath(this->rulePath());
 	boost::filesystem::path formatrulePath(this->sourceFormat());
-    updateModelPath(file);
     m_mesh = filePath.stem().string()+".vtu";
-    m_source = relativePath(sourcePath, modelPath()).string();
-	m_rules = relativePath(rulePath, modelPath()).string();
-	m_sourceFormat = relativePath(formatrulePath, modelPath()).string();
+	m_source = relativePath(sourcePath, filePath.parent_path()).string();
+	m_rules = relativePath(rulePath, filePath.parent_path()).string();
+	m_sourceFormat = relativePath(formatrulePath, filePath.parent_path()).string();
 
-    // build tinyxml document
+	updateModelPath(file);
+	
+	// build tinyxml document
     tinyxml2::XMLDocument model;
     tinyxml2::XMLElement* element;
 
     model.InsertEndChild(model.NewDeclaration());
-    model.InsertEndChild(model.NewUnknown("DOCTYPE piper SYSTEM \"piper.dtd\""));
+    model.InsertEndChild(model.NewUnknown("DOCTYPE piper SYSTEM \"hbm.dtd\""));
 
     tinyxml2::XMLElement* xmlPiper = model.NewElement("piper");
     std::ostringstream version;
@@ -441,7 +466,15 @@ void Metadata::write(const std::string &file)
         xmlPiper->InsertEndChild(element);
     }
 
-    // write tinyxml document
+	// hbmparameter
+	for (HbmParameterCont::const_iterator it = m_hbmparameters.begin(); it != m_hbmparameters.end(); ++it) {
+		element = model.NewElement("hbmParameter");
+		it->second.serializeXml(element);
+		xmlPiper->InsertEndChild(element);
+	}
+	
+	
+	// write tinyxml document
     model.SaveFile(file.c_str());
     if (model.Error()) {
         std::cerr << "[FAILED] Save model file: " << file << std::endl;
@@ -451,6 +484,24 @@ void Metadata::write(const std::string &file)
     }
 }
 
+
+HbmParameter const& Metadata::hbmParameter(const std::string& parametername) const {
+	return m_hbmparameters.at(parametername);
+}
+
+HbmParameter& Metadata::hbmParameter(const std::string& parametername) {
+	return m_hbmparameters.at(parametername);
+}
+
+bool Metadata::hasHbmParameter(const std::string& parametername) const {
+	return (m_hbmparameters.find(parametername) != m_hbmparameters.end());
+}
+
+bool Metadata::addHbmparameter(HbmParameter const& parameter) {
+	std::pair<HbmParameterCont::iterator, bool> ret = m_hbmparameters.insert(std::make_pair(parameter.name(), parameter));	return ret.second;
+	eturn ret.second;
+	}
+	
 void Metadata::read_contour(std::string filename, std::vector<Node*>* noddie, std::map<int, Plane*>* plannie, std::vector<Node*>* splinnie, std::map<int, Contour*>* contour_map, HBM_contours* m_hbm_cont, std::vector<Contour*>* vec_circle_cont, std::vector<unsigned int>* frames)
 {
     const int MAXLEN = 512;

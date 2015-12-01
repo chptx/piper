@@ -30,6 +30,7 @@ public:
 
     HumanBodyModel();
     HumanBodyModel(std::string const& file);
+	~HumanBodyModel() { clear(); };
 
     /// clear the model, metadata and fem
     void clear();
@@ -43,6 +44,9 @@ public:
 
     /// read model from @param file
     void read(std::string const& file);
+
+
+
 
     Metadata& metadata() {return m_metadata;}
     Metadata const& metadata() const {return m_metadata;}
@@ -60,7 +64,6 @@ private:
 
     Metadata m_metadata;
     FEModel m_fem;
-
 };
 
 }

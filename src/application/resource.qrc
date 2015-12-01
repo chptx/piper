@@ -21,12 +21,17 @@
         <file>icon/module_positioning_physics.png</file>
         <file>icon/module_check.png</file>
         <file>icon/module_smoothing.png</file>
-        <file>qml/ImportModelDialog.qml</file>
+        <file>qml/ImportFEModelDialog.qml</file>
 	<file>module/iitd/iitd.qml</file>
         <file>module/iitd/ToolsTab.qml</file>
         <file>module/iitd/DisplayTab.qml</file>
         <file>module/iitd/ContoursTab.qml</file>
 	<file>module/iitd/ReposTab.qml</file>
+        <file>qml/FormatRulesChooser.qml</file>
+        <file>qml/ImportEnvModelDialog.qml</file>
+        <file>qml/LengthUnitChooser.qml</file>
+        <file>icon/list-add.png</file>
+        <file>icon/list-remove.png</file>
 	<file>module/iitd/PersonalizeTab.qml</file>
 	<file>icon/module_iitd.png</file>
     </qresource>

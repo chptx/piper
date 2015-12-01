@@ -1,0 +1,84 @@
+-- .trace "create.log"
+
+PRAGMA foreign_keys = ON;
+
+-- create all tables
+CREATE TABLE entity (
+name TEXT NOT NULL,
+description TEXT,
+PRIMARY KEY (name)
+);
+
+CREATE TABLE partOf (
+entity TEXT NOT NULL,
+partOf TEXT NOT NULL,
+FOREIGN KEY(entity) REFERENCES entity(name),
+FOREIGN KEY(partOf) REFERENCES entity(name),
+PRIMARY KEY (entity, partOf)
+);
+
+CREATE TABLE synonym (
+entity TEXT NOT NULL,
+synonym TEXT NOT NULL UNIQUE,
+FOREIGN KEY(entity) REFERENCES entity(name),
+PRIMARY KEY (entity, synonym)
+);
+
+CREATE TABLE subClassOf (
+entity TEXT NOT NULL,
+subClassOf TEXT NOT NULL,
+FOREIGN KEY(entity) REFERENCES entity(name),
+FOREIGN KEY(subClassOf) REFERENCES entity(name),
+PRIMARY KEY (entity, subClassOf)
+);
+
+.mode csv
+.bail ON
+
+-- populate database - class.csv
+.import class.csv class_tmp
+INSERT INTO entity(name,description) SELECT name,description FROM class_tmp;
+DROP TABLE class_tmp;
+
+-- populate database - bibliography.csv
+.import bibliography.csv bibliography_tmp
+INSERT INTO entity(name,description) SELECT name,description FROM bibliography_tmp;
+INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM bibliography_tmp;
+DROP TABLE bibliography_tmp;
+
+-- populate database - entity_mycf_doNotEdit.csv
+.import entity_mycf_doNotEdit.csv entity_mycf
+INSERT INTO entity(name,description) SELECT name,description FROM entity_mycf;
+INSERT INTO synonym(entity,synonym) SELECT name,synonym FROM entity_mycf WHERE NOT synonym="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf_01 FROM entity_mycf  WHERE NOT subClassOf_01="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf_02 FROM entity_mycf  WHERE NOT subClassOf_02="";
+INSERT INTO partOf(entity,partOf) SELECT name,partOf FROM entity_mycf WHERE NOT partOf="";
+DROP TABLE entity_mycf;
+
+-- populate database - synonym.csv
+.import synonym.csv synonym_tmp
+INSERT INTO synonym(entity,synonym) SELECT entity,synonym FROM synonym_tmp WHERE NOT synonym="";
+DROP TABLE synonym_tmp;
+
+-- populate database - landmark.csv
+.import landmark.csv landmark_tmp
+INSERT INTO entity(name,description) SELECT name,description FROM landmark_tmp WHERE NOT name="";
+INSERT INTO synonym(entity,synonym) SELECT name,synonym_01 FROM landmark_tmp WHERE NOT name="" AND NOT synonym_01="";
+INSERT INTO synonym(entity,synonym) SELECT name,synonym_02 FROM landmark_tmp WHERE NOT name="" AND NOT synonym_02="";
+INSERT INTO synonym(entity,synonym) SELECT name,synonym_03 FROM landmark_tmp WHERE NOT name="" AND NOT synonym_03="";
+INSERT INTO subClassOf(entity,subClassOf) SELECT name,subClassOf FROM landmark_tmp WHERE NOT name="" AND NOT subClassOf="";
+INSERT INTO partOf(entity,partOf) SELECT name,partOf FROM landmark_tmp WHERE NOT name="" AND NOT partOf="";
+INSERT INTO partOf(entity, partOf) SELECT name, bibliography_01 FROM landmark_tmp WHERE NOT name="" AND NOT bibliography_01="";
+INSERT INTO partOf(entity, partOf) SELECT name, bibliography_02 FROM landmark_tmp WHERE NOT name="" AND NOT bibliography_02="";
+
+DROP TABLE landmark_tmp;
+
+-- populate database - partOfJoint.csv
+.import partOfJoint.csv partOfJoint
+INSERT INTO partOf(entity,partof) SELECT partOfJoint_01, joint FROM partOfJoint WHERE NOT partOfJoint_01="";
+INSERT INTO partOf(entity,partof) SELECT partOfJoint_02, joint FROM partOfJoint WHERE NOT partOfJoint_02="";
+INSERT INTO partOf(entity,partof) SELECT partOfJoint_03, joint FROM partOfJoint WHERE NOT partOfJoint_03="";
+DROP TABLE partOfJoint;
+
+.tables
+.schema

@@ -57,7 +57,7 @@ namespace piper {
 				void eval( ParserContext* p);
 				Term* Clone() const {return new include(*this);};
 			private:
-				std::string m_include;
+				std::set<std::string> m_include;
 			};
 
 			class separator: public Term {
@@ -381,7 +381,12 @@ namespace piper {
 				Term* Clone() const {return new setName(*this);};
 			};
 
-			class setType: public Method {
+            class setPart : public Method {
+            public:
+                Term* Clone() const { return new setPart(*this); };
+            };
+            
+            class setType : public Method {
 			public:
 				Term* Clone() const {return new setType(*this);};
 			};

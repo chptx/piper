@@ -11,6 +11,8 @@ CollapsibleGroupBox {
     Layout.fillWidth: true
     
     title: "Joint controller"
+
+    property var controlledJointList:[]
     
     function jointControllerDofId(jointName,i) {
         var id = "joint"+jointName+String(i)+"Input";
@@ -26,7 +28,9 @@ CollapsibleGroupBox {
         widget+='import QtQuick.Controls 1.2\n';
         widget+='import QtQuick.Layouts 1.0\n';
         widget+='GroupBox {\n';
+        widget+='    id : jc' + jointName + '\n';
         widget+='    title :"' + jointName + '"\n';
+        widget+='    Layout.fillWidth: true\n';
         widget+='RowLayout {\n';
         var k = 0 // index of the target value
         for (var i=0 ; i < mask.length ; i++) {
@@ -55,8 +59,18 @@ CollapsibleGroupBox {
                 k++;
             }
         }
+        widget+='Button {\n';
+        widget+='    iconSource: "qrc:///icon/list-remove.png"\n';
+        widget+='    tooltip: "Remove this controller"\n';
+        widget+='    onClicked: {\n';
+        widget+='        sofaScene.pythonInteractor.call("jointControllerInteractor", "removeJointController", "'+jointName+'");\n';
+        widget+='        jc'+jointName+'.destroy();\n';
+        widget+='        controlledJointList.splice(controlledJointList.indexOf("'+jointName+'"),1);\n';
+        widget+='        addControllerButton.updateEnabled()\n';
+        widget+='    }\n'
+        widget+='}\n';
         widget+='}}';
-//         console.log("jointControllerWidget: "+widget);
+//        console.log("jointControllerWidget: "+widget);
         return widget;
     }
     
@@ -94,7 +108,7 @@ CollapsibleGroupBox {
             }
             Button {
                 id: addControllerButton
-                text: "add"
+                iconSource: "qrc:///icon/list-add.png"
                 tooltip:"Add a controller for the joint"
                 enabled: false
                 onClicked: {
@@ -104,13 +118,12 @@ CollapsibleGroupBox {
                         var mask = sofaScene.pythonInteractor.call("jointControllerInteractor", "getJointMask", jointName);
                         var currentPosition = sofaScene.pythonInteractor.call("jointControllerInteractor", "getJointCurrentPosition", jointName);
                         Qt.createQmlObject(jointControllerWidget(jointName, mask, currentPosition), jointsControllerParent, jointName+"_ControllerWidget");
-                        jointsListModel.remove(jointsCombo.currentIndex);
-                        jointsCombo.currentIndex=-1;
-                        jointsCombo.editText="";
+                        controlledJointList.push(jointsCombo.currentText);
+                        updateEnabled();
                     }
                 }
                 function updateEnabled() {
-                    if (jointsListModel.count>0 && jointsCombo.currentIndex>=0)
+                    if (jointsListModel.count>0 && jointsCombo.currentIndex>=0 && controlledJointList.indexOf(jointsCombo.currentText) ==-1)
                         enabled = true;
                     else
                         enabled = false;

@@ -1,4 +1,5 @@
 #include "Frame.h"
+
 #include "xmlTools.h"
 #include <sstream>
 #include <string>
@@ -7,11 +8,13 @@
 namespace piper {
 	namespace hbm {
 
-		Frame::Frame(): m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
-			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {}
+		Frame::Frame(tinyxml2::XMLElement* element):MeshComponentIdName< VId, Frame>( true), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
+			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {parseXml( element);}
 
-		Frame::Frame( const Id id): m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
-			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false), MeshComponentIdName< VId>( id) {};
+		Frame::Frame(): MeshComponentIdName< VId, Frame>( ), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
+			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {};
+
+		Frame::Frame(const Id& nid): MeshComponentIdName< VId, Frame>( nid) {};
 
 		void Frame::convId( std::map<Id,Id>& map_id) {
 			for (size_t n=0; n<size(); n++) {

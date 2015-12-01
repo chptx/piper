@@ -16,7 +16,7 @@ namespace piper {
 			void write(const std::string& filename, const FEModel *femodel, bool verbose=false);
 
 		private:
-			bool writeVTK(const FileParts filename, const FEModel *femodel);
+			bool writeVTK(const std::string& filename, const FEModel *femodel);
 			void writeGroupInPiece( tinyxml2::XMLDocument& vtudoc, tinyxml2::XMLElement* VTKFileElt, const std::string& name, SId& sid);
 		};
 	}

@@ -1,11 +1,22 @@
 #include "FEModelParameter.h"
 
+#include "xmlTools.h"
+
 #include <sstream>
 #include <algorithm>
 
 using namespace std;
 namespace piper { 
 	namespace hbm {
+		FEModelParameter::FEModelParameter(): MeshComponent< map_parameter, FEModelParameter>( ) {};
+
+		FEModelParameter::FEModelParameter(tinyxml2::XMLElement* element):
+			MeshComponent< map_parameter, FEModelParameter>( true) {
+				parseXml( element);
+		}
+
+		FEModelParameter::FEModelParameter(const Id& nid): MeshComponent< map_parameter, FEModelParameter>( nid) {};
+
 		void FEModelParameter::setValue( const std::string& valuename, const std::vector<double>& value) {
 			string lowervaluename( valuename);
 			std::transform(lowervaluename.begin(), lowervaluename.end(), lowervaluename.begin(), ::tolower);
@@ -73,29 +84,32 @@ namespace piper {
 		
 		void FEModelParameters::setEntity( FEModelParameter* param) {
 			MeshComponentContainer< FEModelParameter>::setEntity( param);
-			updateListParameters( param->getId());
+			/*updateListParameters( param->getId());*/
 		}		
 		
-		void FEModelParameters::updateListParameters( const Id& id) {
-			set<string> curdef=this->getEntity( id)->getListParameterNames();
-			for (set<string>::const_iterator itt=curdef.begin(); itt!=curdef.end(); ++itt) {
-				if (m_listparam.find( *itt) == m_listparam.end()) {
-					SId sid;
-					sid.insert( id);
-					m_listparam.insert( pair<string, SId>( *itt, sid));
-				}
-				else {
-					m_listparam[ *itt].insert( id);
-				}
-			}
-		}
+		//void FEModelParameters::updateListParameters( const Id& id) {
+		//	set<string> curdef=this->getEntity( id)->getListParameterNames();
+		//	for (set<string>::const_iterator itt=curdef.begin(); itt!=curdef.end(); ++itt) {
+		//		if (m_listparam.find( *itt) == m_listparam.end()) {
+		//			SId sid;
+		//			sid.insert( id);
+		//			m_listparam.insert( pair<string, SId>( *itt, sid));
+		//		}
+		//		else {
+		//			m_listparam[ *itt].insert( id);
+		//		}
+		//	}
+		//}
 
 		void FEModelParameters::setValue( const Id& id, const std::string& valuename, const std::vector<double>& value) {
 			string lowervaluename( valuename);
 			std::transform(lowervaluename.begin(), lowervaluename.end(), lowervaluename.begin(), ::tolower);
 			this->getEntity( id)->setValue( lowervaluename, value);
-			updateListParameters( id);
+			//updateListParameters( id);
 		}
+
+
+
 
 	}
 }

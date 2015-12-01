@@ -1,0 +1,6 @@
+<!ENTITY % target SYSTEM "./target.ent">
+
+<!ELEMENT piper-target (targetList*)>
+<!ATTLIST piper-target version CDATA #REQUIRED>
+
+%target;

@@ -1,5 +1,6 @@
 #include "ModelWriter.h"
 
+#include "Helper.h"
 
 
 #include <sstream>
@@ -15,10 +16,10 @@ namespace piper {
 				cout << "----------------- " << endl;
 				cout << filename << endl;
 			}
-			writeVTK( fileparts( filename), femodel);
+			writeVTK( filename, femodel);
 		}
 
-		bool ModelWriter::writeVTK(const FileParts filename, const FEModel *femodel) {	
+		bool ModelWriter::writeVTK(const string& filename, const FEModel *femodel) {
 
 			//
 			stringstream s;
@@ -70,9 +71,9 @@ namespace piper {
 			//if (type.compare("Float32")==0)
 			s.setf(ios_base::scientific, ios_base::floatfield);
 			for (int n=1; n<=nbnodes; n++) {
-				 s << femodel->get<Node>( n)->getCoordX() << " ";
-				 s << femodel->get<Node>( n)->getCoordY() << " ";
-				 s << femodel->get<Node>( n)->getCoordZ() << " ";
+				 s << femodel->getNode( n).getCoordX() << " ";
+				 s << femodel->getNode( n).getCoordY() << " ";
+				 s << femodel->getNode( n).getCoordZ() << " ";
 			}
 			//for(vector<double>::const_iterator itt=coord.begin(); itt<coord.end(); ++itt) s << *itt<< " ";
 			const std::string& tmpcoord = s.str();
@@ -122,7 +123,7 @@ namespace piper {
 				s.str(std::string());
 				s.clear();
 				// Element2D
-				const Elements1D elem1D=femodel->getElements1D();
+				const Elements1D& elem1D=femodel->getElements1D();
 				for (Elements1D::const_iterator ite=elem1D.begin(); ite!=elem1D.end(); ++ite) {
 					celleid.push_back( ite->first);
 					const Element1D* curelem= ite->second;
@@ -136,7 +137,7 @@ namespace piper {
 				}
 
 				// Element2D
-				const Elements2D elem2D=femodel->getElements2D();
+				const Elements2D& elem2D=femodel->getElements2D();
 				for (Elements2D::const_iterator ite=elem2D.begin(); ite!=elem2D.end(); ++ite) {
 					celleid.push_back( ite->first);
 					const Element2D* curelem= ite->second;
@@ -157,7 +158,7 @@ namespace piper {
 				}
 
 				// Element3D
-				const Elements3D elem3D=femodel->getElements3D();
+				const Elements3D& elem3D=femodel->getElements3D();
 				for (Elements3D::const_iterator ite=elem3D.begin(); ite!=elem3D.end(); ++ite) {
 					celleid.push_back( ite->first);
 					const Element3D* curelem= ite->second;
@@ -312,7 +313,7 @@ namespace piper {
 				dataArrayEltNid->InsertEndChild(eidtext);
 			}
 
-			if (tinyxml2::XML_NO_ERROR  == vtudoc.SaveFile( filename.fullname().c_str() ))
+			if (tinyxml2::XML_NO_ERROR  == vtudoc.SaveFile( filename.c_str() ))
 				return true;
 			else
 				return false;

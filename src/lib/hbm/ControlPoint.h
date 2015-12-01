@@ -16,12 +16,13 @@
 
 #include <tinyxml/tinyxml2.h>
 #include "types.h"
-#include "MeshComponent.h"
+//#include "MeshComponent.h"
 #include "Node.h"
-#include "FEModel.h"
+//#include "FEModel.h"
 
 namespace piper {
 namespace hbm {
+	class FEModel;
 
 /**
  * @brief A ControlPoint.

@@ -1,0 +1,49 @@
+import os
+import os.path
+import shutil
+import piper.anatomyDB
+
+piper.anatomyDB.init("anatomyDB.sqlite")
+
+genDocDir = "../generatedDoc"
+shutil.rmtree(genDocDir, ignore_errors=True)
+os.mkdir(genDocDir)
+
+# appendix_anatomyDB_entity.md
+entityList = [entity for entity in piper.anatomyDB.getAnatomicalEntityList()]
+entityList.sort()
+
+with open(os.path.join(genDocDir,"appendix_anatomyDB_entity.md"), 'w') as file:
+    file.write("Appendix: List of entities     {#pageAppendixEntity}\n")
+    file.write("==========\n")
+    
+    file.write("| Entity name | Synonyms | Classes | PartOf |\n")
+    file.write("|-------------|----------|---------|--------|\n")
+    for entity in entityList:
+        entityClasses = [subClass for subClass in piper.anatomyDB.getParentClassList(entity)]
+        if "Joint" in entityClasses: # for now, skip joints
+            continue
+        entityClasses.remove("Anatomical_entity") # do not print "Anatomical_entity" for each entity
+        file.write("| {0} | {1} | {2} | {3} |\n".format(
+            entity, 
+            ", ".join(piper.anatomyDB.getSynonymList(entity)),
+            ", ".join(entityClasses),
+            ", ".join(piper.anatomyDB.getPartOfList(entity,"Bone")) ))
+
+# appendix_anatomyDB_landmark.md
+landmarkList = [entity for entity in piper.anatomyDB.getLandmarkList()]
+landmarkList.sort()
+
+with open(os.path.join(genDocDir,"appendix_anatomyDB_landmark.md"), 'w') as file:
+    file.write("Appendix: List of landmarks     {#pageAppendixLandmark}\n")
+    file.write("==========\n")
+    
+    file.write("| Landmark name | Description | PartOf | Bibliography |\n")
+    file.write("|---------------|-------------|--------|--------------|\n")
+    for landmark in landmarkList:
+        file.write("| {0} | {1} | {2} | {3} |\n".format(
+            landmark,
+            piper.anatomyDB.getEntityDescription(landmark),
+            ", ".join(piper.anatomyDB.getPartOfList(landmark,"Bone")),
+            ", ".join(piper.anatomyDB.getEntityBibliographyList(landmark)) ))
+        

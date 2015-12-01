@@ -16,18 +16,18 @@ set(HEADER_FILES
     Metadata.h
     HumanBodyModel.h
 	Element.h
+	Element.inl
     FEModel.h
     FEModel.inl
 	Group.h
 	Helper.h
 	MeshComponent.h
+	MeshComponent.inl
 	MeshComponentContainer.h
 	MeshComponentContainer.inl
 	MeshComponentIdName.h
 	MeshDefState.h
 	Node.h
-	ModelWriter.h
-	ModelReader.h
     xmlTools.h
 	ParserHelper.h
 	ParserHelper.inl
@@ -36,9 +36,9 @@ set(HEADER_FILES
 	ParserModelFile.h
 	ParserFormatRule.h
 	Frame.h
-	FEJoint.h
 	IdGenerator.h
-	IdGenerator.inl
+	IdRegistrator.h
+	IdRegistrator.inl
     types.h
 	FEModelParameter.h
 	EntityJoint.h
@@ -48,6 +48,11 @@ set(HEADER_FILES
 	Contour.h
 action.h
 repositioning.h
+	EnvironmentModels.h
+    target.h
+	EnvironmentModel.h
+	HbmParameter.h
+	MeshLoaderVTK.h
 vectors.h
 ModCoord.h
 repoconst.h
@@ -68,8 +73,6 @@ set(SOURCE_FILES
 	Helper.cpp
 	MeshDefState.cpp
 	Node.cpp
-	ModelWriter.cpp
-	ModelReader.cpp
     xmlTools.cpp
 	ParserHelper.cpp
 	ParserContext.cpp
@@ -77,32 +80,37 @@ set(SOURCE_FILES
 	ParserModelFile.cpp
 	ParserFormatRule.cpp
 	Frame.cpp
-	FEJoint.cpp
 	FEModelParameter.cpp
-	IdGenerator.cpp
+	IdRegistrator.cpp
 	EntityJoint.cpp
     EntityContact.cpp
 	Plane.cpp
 	Contour.cpp
+	EnvironmentModels.cpp
+    target.cpp
+	EnvironmentModel.cpp
+	HbmParameter.cpp
+	MeshLoaderVTK.cpp
 )
 
 set(SWIG_FILES
     hbm.i
 )
 
-# RPATH for unix, used at install time to set rpath of executable
-if(UNIX)
-    set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN")
-endif(UNIX)
+find_package(VTK 6.2 REQUIRED)
+include(${VTK_USE_FILE})
 
 add_library(hbm SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
-target_link_libraries(hbm tinyxml2 ${Boost_LIBRARIES})
+target_link_libraries(hbm tinyxml2 ${Boost_LIBRARIES} ${VTK_LIBRARIES})
 if(WIN32)
 	install(TARGETS hbm LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
 else()
 	install(TARGETS hbm LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib)
 endif()
 install(FILES ${HEADER_FILES} DESTINATION include/piper/hbm)
+
+
+
 
 find_package(SWIG)
 IF(NOT PYTHONLIBS_FOUND)

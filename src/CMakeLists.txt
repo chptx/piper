@@ -6,6 +6,8 @@ ENDIF(WIN32)
 
 project(Piper)
 
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+
 # versioning
 set(Piper_VERSION_MAJOR 0)
 set(Piper_VERSION_MINOR 5)
@@ -15,13 +17,12 @@ configure_file (
 )
 include_directories(${PROJECT_BINARY_DIR})
 
-# common cmake options
-
 if(WIN32)
     # on windows help cmake to find all dependencies included in the pre-compiled package
     set(PIPER_PACKAGE_DIR "" CACHE PATH "Directory containing the pre-compiled Piper dependencies, leave it empty if you wish to manually specify which libraries to use")
 	if(PIPER_PACKAGE_DIR STREQUAL "")
 	    message("To use pre-compiled libraries from the piper package, set the PIPER_PACKAGE_DIR")
+		set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
     else()
 	    message(STATUS "Using pre-compiled libraries from ${PIPER_PACKAGE_DIR}")
 	    set(BOOST_ROOT "${PIPER_PACKAGE_DIR}/boost")
@@ -29,8 +30,24 @@ if(WIN32)
 	    set(PYTHON_LIBRARY "${PIPER_PACKAGE_DIR}/Python27/libs/python27.lib")
 	    set(PYTHON_INCLUDE_DIR "${PIPER_PACKAGE_DIR}/Python27/include")
 	    set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.4/msvc2013_64_opengl/lib/cmake/Qt5")
+		set(SOFA_ROOT "${PIPER_PACKAGE_DIR}/sofa" CACHE PATH "Directory containing a Sofa install")
+		set(VTK_DIR "${PIPER_PACKAGE_DIR}/vtk_6.3.0_msvc2013_64/lib/cmake/vtk-6.3")
+		set(VTK_INSTALL_PREFIX "${PIPER_PACKAGE_DIR}/vtk_6.3.0_msvc2013_64")
 	endif()
+
+	# trick to have dynamic linking of boost on windows
+	add_definitions(-DBOOST_ALL_DYN_LINK)
+else()
+    set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
+    # update sofa package on jenkins linux compilation slave
+    add_custom_target(sofa-upload-ci
+        COMMAND rsync -ravz --progress ${SOFA_ROOT} root@piper-linux64.ci:/local/usr/.
+        COMMENT "copy sofa binary package to jenkins linux slave"
+    )
 endif()
+
+# Sofa cmake
+list(APPEND CMAKE_PREFIX_PATH "${SOFA_ROOT}/lib/cmake")
 
 # Enable the organisation in folders for generators that support
 # it. (E.g. some versions of Visual Studio have 'solution folders')
@@ -49,8 +66,9 @@ if (OPENMP_FOUND)
     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
 endif()
 
-# sofa
-include(cmake/sofa.cmake)
+if(WIN32)
+    list(APPEND CMAKE_PREFIX_PATH "${SOFA_ROOT}") # to find zlib, libpng, glew, glut
+endif()
 
 # RPATH for unix, used at install time to set rpath of executable
 if(UNIX)
@@ -61,7 +79,7 @@ if(UNIX)
     # (but later on when installing)
     SET(CMAKE_BUILD_WITH_INSTALL_RPATH FALSE)
 
-    SET(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
+    SET(CMAKE_INSTALL_RPATH "\$ORIGIN/../lib")
 
     # add the automatically determined parts of the RPATH
     # which point to directories outside the build tree to the install RPATH
@@ -72,7 +90,6 @@ if(UNIX)
 #    LIST(FIND CMAKE_PLATFORM_IMPLICIT_LINK_DIRECTORIES "${CMAKE_INSTALL_PREFIX}/lib" isSystemDir)
 #    IF("${isSystemDir}" STREQUAL "-1")
 #       SET(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
-
 #    ENDIF("${isSystemDir}" STREQUAL "-1")
 
 endif(UNIX)
@@ -145,14 +162,26 @@ include_directories(lib)
 add_subdirectory(lib/hbm)
 add_subdirectory(lib/sofaTools)
 add_subdirectory(lib/kriging)
+add_subdirectory(lib/anatomyDB)
+add_subdirectory(lib/meshoptimizer)
+add_subdirectory(lib/units)
+
 include_directories(lib/kriging)
+
 
 add_subdirectory(application)
 
 find_package(Doxygen)
 if(DOXYGEN_FOUND)
+    message(STATUS "Doxygen ${DOXYGEN_VERSION} in ${DOXYGEN_EXECUTABLE}")
+    if(DOXYGEN_DOT_FOUND)
+        message(STATUS "Dot in ${DOXYGEN_DOT_EXECUTABLE}")
+    else()
+        message(WARNING "Dot not found, Doxygen will not use it to generate graph")
+    endif()
+
 # full documentation, user manual and API
-    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
+    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
     set(DOXYGEN_OUTPUT_DIRECTORY "doc/")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile @ONLY)
     add_custom_target(doc
@@ -162,7 +191,7 @@ if(DOXYGEN_FOUND)
     VERBATIM)
 
 # user manual only
-    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/.")
+    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/.")
     set(DOXYGEN_OUTPUT_DIRECTORY "userManual/")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_userManual @ONLY)
     add_custom_target(user-manual
@@ -177,6 +206,35 @@ if(DOXYGEN_FOUND)
             COMMENT "Generating user manual pdf with LaTeX")
         install(FILES ${CMAKE_BINARY_DIR}/userManual/latex/refman.pdf DESTINATION share/doc/piper)
     endif(UNIX)
+
+    set(Python_ADDITIONAL_VERSIONS "2.7")
+    find_package(PythonInterp)
+    if (PYTHONINTERP_FOUND)
+		if (UNIX)
+			add_custom_target(doc-appendix-anatomyDB
+							  COMMAND "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
+							  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
+							  COMMENT "Generating documentation appendix from anatomyDB")
+			add_dependencies(doc doc-appendix-anatomyDB)
+			add_custom_target(user-manual-appendix-anatomyDB
+							  COMMAND "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
+							  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
+							  COMMENT "Generating documentation appendix from anatomyDB")
+			add_dependencies(user-manual user-manual-appendix-anatomyDB)
+		elseif(WIN32)
+			add_custom_target(doc-appendix-anatomyDB
+							  COMMAND set "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
+							  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
+							  COMMENT "Generating documentation appendix from anatomyDB")
+			add_dependencies(doc doc-appendix-anatomyDB)
+			add_custom_target(user-manual-appendix-anatomyDB
+							  COMMAND set "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
+							  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
+							  COMMENT "Generating documentation appendix from anatomyDB")
+			add_dependencies(user-manual user-manual-appendix-anatomyDB)
+
+		endif(UNIX)
+    endif()
 
     if(UNIX)
         install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION share/doc/piper)
@@ -193,5 +251,6 @@ if(DOXYGEN_FOUND)
         COMMAND rsync -rl --delete ${CMAKE_CURRENT_BINARY_DIR}/userManual/latex/refman.pdf piper-jenkins@scm.gforge.inria.fr:/home/groups/piper/htdocs/doc/.
         COMMENT "copy pdf user manual to gforge web server"
     )
-    
-endif(DOXYGEN_FOUND)
+else()
+    message(WARNING "Doxygen not found, documentation generation is not available")
+endif()

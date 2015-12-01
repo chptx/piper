@@ -1,4 +1,10 @@
+#if defined(_MSC_VER) && defined(_DEBUG)
+#undef _DEBUG
 #include <Python.h>
+#define _DEBUG
+#else
+#include <Python.h>
+#endif
 
 #include <QString>
 #include <QApplication>
@@ -7,10 +13,10 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 
-
+#include <sofa/helper/Utils.h>
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/PluginManager.h>
-#include <sofa/include/applications/plugins/SofaPython/PythonEnvironment.h>
+#include <SofaPython/PythonEnvironment.h>
 #include <sofa/gui/BaseGUI.h>
 //#include <SofaQtQuickGUI/Tools.h>
 
@@ -27,8 +33,10 @@
 #include <module/iitd/iitd.h>
 #include <module/iitd/FrameDisplay.h>
 #include <module/iitd/EntityDisplay.h>
+#include "EnvManager.h"
+
+#include <anatomyDB/query.h>
 #include <module/iitd/ContourDisplay.h>
-#include "pathHelper.h"
 
 using namespace piper;
 
@@ -43,7 +51,14 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationVersion(QString("%1.%2").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR));
 
     QApplication app(argc, argv);
-    app.addLibraryPath(QCoreApplication::applicationDirPath() + "/../lib/");
+#ifdef WIN32
+    app.addLibraryPath(QString::fromStdString(sofa::helper::Utils::getSofaPathPrefix()+"/bin"));
+#else
+    app.addLibraryPath(QString::fromStdString(sofa::helper::Utils::getSofaPathPrefix()+"/lib"));
+#endif
+
+    // anatomyDB initialization
+    anatomydb::init();
 
     // python initialization //ThomasD : why?
     Py_SetProgramName(argv[0]);
@@ -81,44 +96,25 @@ int main(int argc, char *argv[])
         // interactive mode
 
         // plugin initialization
-#ifdef WIN32
-        QString pluginPath("SofaQtQuickGUI_");
-        pluginPath.append(SOFA_VERSION_NUM);
+        QString pluginPath("SofaQtQuickGUI");
         pluginPath.append(SOFA_BUILD_SUFFIX);
         QPluginLoader pluginLoader(pluginPath);
-#else
-       	QString pluginPath("SofaQtQuickGUI");
-        pluginPath.append(SOFA_BUILD_SUFFIX);
-        QPluginLoader pluginLoader(pluginPath);
-#endif
-
-        // first call to instance() initialize the plugin
+        // first call to instance() initializes the plugin
         if(0 == pluginLoader.instance())
-            qCritical() << "SofaQtQuickGUI plugin has not been found! "<<pluginLoader.errorString();
+            qCritical() << "plugin " << pluginPath << " has not been found: " << pluginLoader.errorString();
 
 #ifdef WIN32
-        const std::string pluginDir = "./";
-        const std::string pythonDir = "../lib/python/dist-packages/sofa/";
+        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/bin");
 #else
-        const std::string pluginDir = "../lib";
-        const std::string pythonDir = "../lib/python/dist-packages/sofa/";
+        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/lib");
 #endif
-        sofa::simulation::PythonEnvironment::addPythonModulePathsForPlugins(QCoreApplication::applicationDirPath().toStdString() + "/" + pythonDir+"/applications/plugins");
-        sofa::simulation::PythonEnvironment::addPythonModulePathsForPlugins(QCoreApplication::applicationDirPath().toStdString() + "/" + pythonDir+"/applications-dev/plugins");
-        sofa::simulation::PythonEnvironment::addPythonModulePath(QCoreApplication::applicationDirPath().toStdString() + "/" + pythonDir+"../piper");
-        sofa::simulation::PythonEnvironment::addPythonModulePath(QCoreApplication::applicationDirPath().toStdString() + "/" + pluginDir);
 
-        sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString() + "/" + pluginDir);
-        sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString() + "/" + pythonDir);
-
-        sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()); // really necessary ?
         sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
 
         sofa::helper::system::PluginManager::s_gui_postfix = "qtquickgui";
 
         QQmlApplicationEngine engine;
         engine.addImportPath("qrc:/");
-//        engine.addImportPath(QCoreApplication::applicationDirPath() + "/../lib/sofa/qml");
 
         // register modules
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
@@ -128,6 +124,8 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
 		qmlRegisterType<piper::iit::iitd>("piper.iitd",1,0,"Iitd");
 		qmlRegisterType<piper::Webbed::FrameDisplay>("piper.Webbed",1,0,"Webbed");
+        qmlRegisterType<piper::envmanager::EnvManager>("piper.EnvManager",1,0,"EnvManager");
+		qRegisterMetaType<piper::envmanager::TableEnvModel*>("TableEnvModel*");
 		qRegisterMetaType<piper::Webbed::TableFrameDisplayModel*>("TableFrameDisplayModel*");
 		qmlRegisterType<piper::Web::EntityDisplay>("piper.Web",1,0,"Web");
 		qRegisterMetaType<piper::Web::TableEntityDisplayModel*>("TableEntityDisplayModel*");

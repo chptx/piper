@@ -13,9 +13,9 @@
 #endif
 
 
-#include "MeshComponent.h"
-#include "IdGenerator.h"
+
 #include "MeshComponentContainer.h"
+#include "types.h"
 
 namespace piper {
 	namespace hbm {
@@ -27,20 +27,15 @@ namespace piper {
 		// **********************************************************
 
 		
-
-		class Node : public MeshComponent< Coord>, public IdGenerator<Node> {
+		//class ModelReader;
+		class Node : public MeshComponent< Coord, Node> {
+			//friend class ModelReader;
+            friend class vtkUnstructuredGridPIPER;
 		public:
-			Node(): MeshComponent< Coord>() {};
-			Node( const Id& nid): MeshComponent< Coord>( nid) {};
-			Node(const Id& nid, double& x, double& y, double& z) {
-				Coord nc(x, y ,z);
-				set( nc);
-				m_id = nid;
-			};
-            Node(const Id& nid, const Coord& nc){
-                set(nc);
-                m_id = nid;
-            }
+			HBM_EXPORT Node();
+			HBM_EXPORT ~Node(){};
+
+
 			// ------------- interface --------------
 			HBM_EXPORT virtual void convId( std::map<Id,Id>& map_id);
 			// ------------- utlities --------------
@@ -52,6 +47,9 @@ namespace piper {
 			HBM_EXPORT const double& getCoordZ() const;
 			HBM_EXPORT void setCoord(double& x, double& y, double& z);
 			void setCoord( const Coord& def);
+
+		protected:
+			explicit Node(const Id& nid);
 		};
 
 		class Nodes : public MeshComponentContainer< Node> {
