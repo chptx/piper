@@ -78,6 +78,9 @@ Item {
 //                for (var i=0; i<boneIds.length; i++)
 //                    fixedBonesListModel.append({"id":boneIds[i]});
 //                fixedBonesTableView.resizeColumnsToContents();
+                // hide all nodes at startup
+                sofaScene.setDataValue("@/piper/image/merge/label/dof/FEM/allNodes.activated", false);
+                updateModelButton.enabled = false;
                 if (physPosiDeformAutoLoadTarget) {
                     loadTargetListAction.trigger();
                     physPosiDeformAutoLoadTarget=false;
@@ -173,7 +176,7 @@ Item {
                         RowLayout {
                             CheckBox {
                                 text: "Compute all nodes"
-                                checked: true
+                                checked: false
                                 onClicked: {
                                     sofaScene.setDataValue("@/piper/image/merge/label/dof/FEM/allNodes.activated", checked);
 //                                    sofaScene.setDataValue("@/piper/dofAffine/dof/allNodes.activated", checked); // TODO get the path from scene.nodes["dof"]
