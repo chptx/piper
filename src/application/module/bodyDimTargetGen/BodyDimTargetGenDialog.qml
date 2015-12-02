@@ -1,21 +1,17 @@
 import QtQuick 2.3
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
-import piper.BodyDimTargetGen 1.0
-//import piper.Kriging 1.0
+//import piper.BodyDimTargetGen 1.0
 import QtQuick.Dialogs 1.2
 
 
 //import Qt.labs.settings 1.0
 
-//import SofaBasics 1.0
-//import SofaTools 1.0
-//import SofaWidgets 1.0
-
-
-//import piper.SofaDisplay 1.0
 
 Dialog {
+    // BodyDimPers {
+    //    id: myBodyDimPers
+    // }
     title: "Body Dimensions Target Generator"
     standardButtons: StandardButton.Close | StandardButton.Cancel | StandardButton.Apply | StandardButton.Reset
     visible: false
@@ -37,12 +33,11 @@ Dialog {
         
     }
 
+    onApply: {
+        generateTarget();
+    }
 
-   // BodyDimPers {
-    //    id: myBodyDimPers
-   // }
-
-    property int margin: 10
+        property int margin: 10
 
         Rectangle {
 
@@ -331,36 +326,7 @@ onClicked:{
 //onTriggered: {
 
 
-	//	if(allVarsChkbx.checked){
-	//		if(subjectChildBtn.checked){
-	//			equation="ageweightheight";
-	//			valuesName=["age","weight","height"];
-	//			values=[varAgeSlider.value,varWeightSlider.value,varHeightSlider.value];
-	//			initialValues=[];
-	//		}
-	//		else{
-	//			equation="weightheight";
-	//			valuesName=["weight","height"];
-	//			values=[varWeightSlider.value,varHeightSlider.value];
-	//		initialValues=[];}
-	//	}
-	//	else{
-	//		if(varAge.enabled){
-	//			equation="age";
-	//			valuesName=["age"];
-	//			values=[varAgeSlider.value];
-	//		initialValues=[];}
-	//		else if(varWeight.enabled){
-	//			equation="weight";
-	//			valuesName=["weight"];
-	//			values=[varWeightSlider.value];
-	//		initialValues=[];}
-	//		else{
-	//			equation="height";
-	//			valuesName=["height"];
-	//			values=[varHeightSlider.value];
-	//		initialValues=[];}
-	//	}
+	
 	
 
 
@@ -372,5 +338,37 @@ onClicked:{
           //  sofaScene.step()
 //		}
 //	}
-
+        function generateTarget(){
+            	if(allVarsChkbx.checked){
+            		if(subjectChildBtn.checked){
+            			equation="ageweightheight";
+            			valuesName=["age","weight","height"];
+            			values=[varAgeSlider.value,varWeightSlider.value,varHeightSlider.value];
+            			initialValues=[];
+            		}
+            		else{
+            			equation="weightheight";
+            			valuesName=["weight","height"];
+            			values=[varWeightSlider.value,varHeightSlider.value];
+            		initialValues=[];}
+            	}
+            	else{
+            		if(varAge.enabled){
+            			equation="age";
+            			valuesName=["age"];
+            			values=[varAgeSlider.value];
+            		initialValues=[];}
+            		else if(varWeight.enabled){
+            			equation="weight";
+            			valuesName=["weight"];
+            			values=[varWeightSlider.value];
+            		initialValues=[];}
+            		else{
+            			equation="height";
+            			valuesName=["height"];
+            			values=[varHeightSlider.value];
+            		initialValues=[];}
+            	}
+            myBodyDimTargetGen.generateTarget(subject,percentileChkbx.checked, !relativeChkbx.checked,seatedChkbx.checked,equation,valuesName,values, initialValues )
+        }
 }

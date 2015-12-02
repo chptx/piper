@@ -9,8 +9,9 @@ Dialog {
     visible: false
 
     Component.onCompleted: {width=500;
-    context.modelChanged.connect(resetPropertyWindow);}
+        context.modelChanged.connect(resetPropertyWindow);}
 
+    property alias modelLengthUnit : lengthUnitCombo.currentText
 
 
     GridLayout {

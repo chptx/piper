@@ -628,9 +628,6 @@ ApplicationWindow {
 
      BodyDimTargetGenDialog {
         id: myBodyDimTargetGenDialog
-     //   onAccepted: {
-     //       context.setModelProperties(modelPropertiesDialog.modelLengthUnit)
-      //  }
     }
 
 	ImportEnvModelDialog {

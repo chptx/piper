@@ -50,115 +50,19 @@ void BodyDimTargetGen::bodyDimTargetGen()
     }
 }
 
-void BodyDimTargetGen::doBodyDimTargetGen(QString const& subjectType, QVariant const & use_percentile, QVariant const & isTransformAbsolute, QVariant const & isPosSeated, QString const& equationName, QStringList const& valuesNameVect, QVariant const& valuesQList, QVariant const& initialValuesQList ){
-   // m_info.clear();
-    /*
+void BodyDimTargetGen::generateTarget(QString const& subjectType, QVariant const & use_percentile, QVariant const & isTransformAbsolute, QVariant const & isPosSeated, QString const& equationName, QStringList const& valuesNameVect, QVariant const& valuesQList, QVariant const& initialValuesQList ){
 
-    QTextStream out(&m_info, QIODevice::WriteOnly);
-    out << INFO << "test bodydimpers"<<endl;
-    Context::log() << ERRORMSG << QStringLiteral("body dimension personalizing module") << lendl;
+    m_info.clear();
+    Context::log() << START << QStringLiteral("Generating dimensions ") << lendl;
 
     emit infoChanged();
 
 	if(!_reader.isDbLoaded()){
-		out << INFO << "No DataBase - make sure that a DataBase is successfuly loaded."<<endl;
-        Context::log() << ERRORMSG << QStringLiteral("while trying to apply BodyDimTargetGenonalization : no DataBase.") << lendl;
+        Context::log() << ERRORMSG << "[BodyDimTargetGen] - No DataBase - make sure that a DataBase is successfuly loaded." << endl;
         emit infoChanged();
         return;
 	}
     
-   
-    HumanBodyModel& hbmref=Context::instance().model();
-    Metadata::InteractionControlPointCont  & ctrlPtCont = hbmref.metadata().interactionControlPoints();
-    
-    InteractionControlPoint  * ctrlPtSrc;
-    InteractionControlPoint  * ctrlPtTarget;
-   
-    auto itFirstCtrlPt = ctrlPtCont.begin();
-    auto itSecondCtrlPt = ctrlPtCont.begin();
-    if(ctrlPtCont.size()>1)
-        ++itSecondCtrlPt;
-    else
-        itSecondCtrlPt=ctrlPtCont.end();
-
-    if((itFirstCtrlPt==ctrlPtCont.end() && itSecondCtrlPt==ctrlPtCont.end())
-        ||(itFirstCtrlPt!=ctrlPtCont.end() && itSecondCtrlPt!=ctrlPtCont.end() && 
-        ((*itFirstCtrlPt).second.getNbControlPt()==0 && (*itSecondCtrlPt).second.getNbControlPt()==0))
-        ||((itFirstCtrlPt!=ctrlPtCont.end() && (*itFirstCtrlPt).second.getNbControlPt()==0))
-        ){
-        out << FAILEDMSG << "The model provided does not contain ControlPoints."<<endl;
-        Context::log() << ERRORMSG << QStringLiteral("while trying to apply kriging BodyDimPersonalization : no control points.") << lendl;
-        emit infoChanged();
-        return;
-    }
-
-    //create + insert a second control point set in hbm
-    if (itSecondCtrlPt==ctrlPtCont.end() && (*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE){
-        ctrlPtSrc=&(*itFirstCtrlPt).second;
-        
-        InteractionControlPoint tempCtrlPtTarget = *ctrlPtSrc;
-        //make sure we create new nodes in hbm for the new control points :
-        tempCtrlPtTarget.duplicateCtrlPtFromFEModel(hbmref.fem());
-
-
-        tempCtrlPtTarget.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET);
-        Id id;
-        auto idIt=ctrlPtSrc->getContrPtId().begin();
-        if (idIt!=ctrlPtSrc->getContrPtId().end()){
-            if(*idIt==1)
-                id=0;
-            else
-                id=1;
-        }
-        tempCtrlPtTarget.reSetControlPtId(id);
-        auto ret =  ctrlPtCont.insert(std::make_pair(id,tempCtrlPtTarget));
-        if (!ret.second)
-            std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
-        ctrlPtTarget = &(*ret.first).second;
-        emit modelChanged();
-    }
-    else if(itFirstCtrlPt!=ctrlPtCont.end() && itSecondCtrlPt!=ctrlPtCont.end() 
-        && (*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE 
-        && (*itSecondCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET){
-        ctrlPtSrc=&(*itFirstCtrlPt).second;
-        ctrlPtTarget=&(*itSecondCtrlPt).second;
-    }
-    else if(itFirstCtrlPt!=ctrlPtCont.end() && itSecondCtrlPt!=ctrlPtCont.end() 
-        && (*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET 
-        && (*itSecondCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE){
-        ctrlPtSrc=&(*itSecondCtrlPt).second;
-        ctrlPtTarget=&(*itFirstCtrlPt).second;
-    }
-    else{
-        out << FAILEDMSG << "The model provided does not properly specify source controlpoints sets."<<endl;
-        Context::log() << ERRORMSG << QStringLiteral("while trying to apply kriging deformation : no source control points set.") << lendl;
-        emit infoChanged();
-        return;
-    }
-
-	if(ctrlPtSrc->getGroupNodeId().size()!=0 && ctrlPtTarget->getGroupNodeId().size()!= ctrlPtSrc->getGroupNodeId().size()){
-		ctrlPtTarget->clearCtrlPtFromFEModel(hbmref.fem());
-		ctrlPtTarget->getControlPt3dCont().resize(ctrlPtSrc->getGroupNodeId().size());
-		ctrlPtTarget->move3DPointsToFEModel(hbmref.fem());
-	}
-	else if(ctrlPtSrc->getControlPt3dCont().size()!=0 && ctrlPtTarget->getControlPt3dCont().size()!= ctrlPtSrc->getControlPt3dCont().size()){
-		ctrlPtTarget->getControlPt3dCont().resize(ctrlPtSrc->getControlPt3dCont().size());
-	}
-
-
-     Context::log() << SUCCESS << "Loaded DataBase and control points."<<endl;
-    emit infoChanged();
-    
-    //ICI
-	//revoir la maniere d'ajouter les control point a l'objet bodydimpers : 
-    try{
-    BodyDimPersPiperInterface bodyDimPers;
-       if(ctrlPtSrc->getControlPt3dCont().size()>0 )
-            bodyDimPers.setControlPoints(ctrlPtSrc->getControlPt3dCont());//,ctrlPtTarget->getControlPt3dCont());
-        else if (ctrlPtSrc->getGroupNodeId().size()>0 )
-            bodyDimPers.setControlPoints(piper::Context::instance().model().fem(),ctrlPtSrc->getGroupNodeId());//,ctrlPtTarget->getGroupNodeId());
-
-
        std::vector<std::pair<std::string, double > > valuesVect;
        std::vector<std::pair<std::string, double > > initialValuesVect;
 		
@@ -167,27 +71,57 @@ void BodyDimTargetGen::doBodyDimTargetGen(QString const& subjectType, QVariant c
 				valuesVect.push_back(std::make_pair(valuesNameVect.at(i).toStdString(),valuesQList.toList().at(i).toDouble()));
 	   	   if(i<valuesNameVect.size() && i<initialValuesQList.toList().size())
 				initialValuesVect.push_back(std::make_pair(valuesNameVect.at(i).toStdString(),initialValuesQList.toList().at(i).toDouble()));
-
 	   }
 
+       _bodyDb->_conv.outputLengthUnit = Context::instance().model().metadata().lengthUnit(); 
+       _bodyDb->_conv.outputWeightUnit = std::string("kg"); //TODOThomasD : ajouter ces unit au modele HBM
+       _bodyDb->_conv.outputAgeUnit = std::string("month"); //TODOThomasD : ajouter ces unit au modele HBM
+            
+       _lastTargetDimensionResult = nullptr;
+       //subject type exists in db
+       if (_bodyDb->m_subjects.find(subjectType.toStdString()) != _bodyDb->m_subjects.end()){ //TODOThomasD : use tolower when creating db and here
+           BodyDimDB::BodyDimDB::Subject &subject = _bodyDb->m_subjects.at(subjectType.toStdString());
+           if (use_percentile.toBool()){
+               //TODOThomasD : compute values out of percentile - see how gebod does
+               //and replace the values vec with it ?
+           }
+           else{
+               //maybe do nothing ?
+           }
+           //equation exists in database
+           if (subject.m_equations.find(equationName.toStdString()) != subject.m_equations.end()){
+               //TODOThomasD : make smthg easier for multiple variables
+               BodyDimDB::BodyDimDB::Equation &equation = subject.m_equations.at(equationName.toStdString());
+
+               if (isTransformAbsolute.toBool()){
+                   equation.computeDimensions(valuesVect);
+               }
+               else
+               {
+                   equation.computeDimensions(initialValuesVect, valuesVect);
+               }
+               _lastTargetDimensionResult = &equation.m_dimensionTargetResult;
+           }
+           else
+               Context::log() << ERRORMSG << "[BodyDimTargetGen] BodyDimension DataBase does not contain input equation " + equationName << endl;
+       }
+       else
+           Context::log() << ERRORMSG << "[BodyDimTargetGen] BodyDimension DataBase does not contain input subject " + subjectType<<endl;
 
 
-	bodyDimPers.init(piper::Context::instance().model(),_bodyDb); //passer la db en param
-	bodyDimPers.queryDB(subjectType.toStdString(),use_percentile.toBool(),isTransformAbsolute.toBool(),equationName.toStdString(),valuesVect,initialValuesVect);
-	bodyDimPers.generateTransformations(subjectType.toStdString(),isTransformAbsolute.toBool(),isPosSeated.toBool());
-	bodyDimPers.updateTargetControlPoints();
-    bodyDimPers.exportTargetControlPoints(hbmref.fem(),ctrlPtTarget->getGroupNodeId());
-    	
-	out << SUCCESS << "Generated target control points from anthropometric dimensions. ("<<hbmref.fem().getNodes().size()<<" control points)"<<endl;
+       Context::instance().target().anthropometricLength.clear();
+       for (auto itDim = _lastTargetDimensionResult->begin(); itDim != _lastTargetDimensionResult->end(); ++itDim){
+           AnthropometricLengthTarget* target = dynamic_cast<AnthropometricLengthTarget*>(&Context::instance().target().addTarget("AnthropometricLength"));
+           target->setName((*itDim).first);
+           target->setValue((*itDim).second);
+           target->lengthUnit = piper::units::strToLength.at(_bodyDb->_conv.outputLengthUnit);
+
+       }
+	
+
+       Context::log() << DONE << "Generated target dimensions. " << endl;
     emit infoChanged();
-    Context::log() << DONE << QStringLiteral("Generated target control points from anthropometric dimensions.") << lendl;
-    }
-    catch(std::exception e){
-        out << FAILEDMSG << e.what() <<endl;
-        Context::log() << FAILEDMSG << QStringLiteral("Error while Generating target control points from anthropometric dimensions : ")<<  e.what() << lendl ;
-        emit infoChanged();
-        return;
-    }*/
+
     return;
 }
 

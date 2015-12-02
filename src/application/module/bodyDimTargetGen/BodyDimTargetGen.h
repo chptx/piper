@@ -20,7 +20,7 @@ public:
 
     QString info() const;
     
-	Q_INVOKABLE void doBodyDimTargetGen(QString const& subjectType, QVariant const & use_percentile, QVariant const & isTransformAbsolute, QVariant const & isPosSeated, QString const& equationName, QStringList const& valuesNameVect, QVariant const& valuesQList, QVariant const& initialValuesQList );
+	Q_INVOKABLE void generateTarget(QString const& subjectType, QVariant const & use_percentile, QVariant const & isTransformAbsolute, QVariant const & isPosSeated, QString const& equationName, QStringList const& valuesNameVect, QVariant const& valuesQList, QVariant const& initialValuesQList );
     Q_INVOKABLE void loadDB(QUrl filename);
   /*  Q_INVOKABLE void loadCtrlPtDest(QUrl filename);
     Q_INVOKABLE void loadCtrlPtNugget(QUrl filename);
@@ -37,6 +37,7 @@ private:
     QString m_info;
     std::shared_ptr<BodyDimDB::BodyDimDB > _bodyDb;
     BodyDimDB::DataBaseReader _reader;
+    std::map<std::string, double>* _lastTargetDimensionResult;
 
 };
 
