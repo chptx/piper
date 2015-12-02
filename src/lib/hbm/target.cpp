@@ -283,7 +283,6 @@ void TargetList::clear()
 {
     anthropometricLength.clear();
     landmark.clear();
-	scalingparameter.clear();
     joint.clear();
     frameToFrame.clear();
     scalingparameter.clear();
