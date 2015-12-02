@@ -127,8 +127,8 @@ protected:
         std::vector<Mesquite2::Mesh::VertexHandle> vverth;
         myOptimizer.get_all_vertices(vverth, err);
         EXPECT_EQ(vverth.size(), femodel.getNbNode());
-        EXPECT_EQ((int)vverth[0], 0);
-        EXPECT_EQ((int)vverth[vverth.size() - 1], myOptimizer.getNumberVertices()-1);
+        EXPECT_EQ((Mesquite2::Mesh::VertexHandle)0, vverth[0]);
+        EXPECT_EQ(vverth[vverth.size() - 1], (Mesquite2::Mesh::VertexHandle)(myOptimizer.getNumberVertices()-1));
         //
         std::vector<Mesquite2::MsqVertex> coordinates;
         coordinates.resize(myOptimizer.getNumberVertices());
@@ -191,13 +191,13 @@ protected:
         //
         hbm::Id feidelt;
         femodel.getCorrespondingId<hbm::Element3D>(feidelt, "*ELEMENT_SOLID", 5);
-        EXPECT_EQ(feidelt, tageid[(int)elementsattached[0]]);
+        EXPECT_EQ(feidelt, tageid[(size_t)elementsattached[0]]);
         femodel.getCorrespondingId<hbm::Element3D>(feidelt, "*ELEMENT_SOLID", 6);
-        EXPECT_EQ(feidelt, tageid[(int)elementsattached[1]]);
+        EXPECT_EQ(feidelt, tageid[(size_t)elementsattached[1]]);
         femodel.getCorrespondingId<hbm::Element3D>(feidelt, "*ELEMENT_SOLID", 7);
-        EXPECT_EQ(feidelt, tageid[(int)elementsattached[2]]);
+        EXPECT_EQ(feidelt, tageid[(size_t)elementsattached[2]]);
         femodel.getCorrespondingId<hbm::Element3D>(feidelt, "*ELEMENT_SOLID", 8);
-        EXPECT_EQ(feidelt, tageid[(int)elementsattached[3]]);
+        EXPECT_EQ(feidelt, tageid[(size_t)elementsattached[3]]);
 
     }
 
