@@ -106,7 +106,7 @@ Item {
                 TableViewColumn {
                     id: invbefore
                     role: "Nb Elements Inverted before Optimization"
-                    title: "Nb ElementsInverted before"
+                    title: "Nb Elements Inverted before"
                     movable: false
                     resizable: false
                 } // TableViewColumn
