@@ -473,9 +473,10 @@ ScrollView {
                     }
                     Button {
                         id: applyButton
-                        text: "Apply"
-                        tooltip: "Apply"
-                        onClicked: myIitd.personalize(a1.text,	a2.text,	a3.text,	a4.text,	a5.text,	a6.text,
+                        text: "Start"
+                        tooltip: "Start"
+                        onClicked: {
+								myIitd.personalize(a1.text,	a2.text,	a3.text,	a4.text,	a5.text,	a6.text,
                                                       a7.text,	a8.text,	a9.text,	a10.text,	a11.text,	a12.text,
                                                       a13.text, a14.text,	a15.text,	a16.text,	a17.text,	a18.text,
 
@@ -483,7 +484,44 @@ ScrollView {
                                                       b7.text,	b8.text,	b9.text,	b10.text,	b11.text,	b12.text,
                                                       b13.text,	b14.text,	b15.text,	b16.text,	b17.text
                                                       );
+								modelViews.enabled = true;
+								viewMod.checked = true;
+						}
                     }
+					GroupBox{
+						id: modelViews
+						enabled: false
+						title:"Views"
+						ColumnLayout{
+							RowLayout {
+								ExclusiveGroup { id: radioView }
+								RadioButton {id: viewOrg; text: "Original Model"; exclusiveGroup: radioView ; checked: true ;property int a: 0;
+									onClicked:{
+										myIitd.setModifiedState(a);
+									}
+								}
+							}
+							RowLayout {
+								RadioButton {id: viewMod; text: "Modified Model"; exclusiveGroup: radioView;property int a: 1;
+									onClicked:{
+										myIitd.setModifiedState(a);
+									}
+								}
+							}
+							RowLayout{
+								Button {
+									id: persApply
+									text: "Apply"
+									tooltip: "Apply"
+									onClicked: {
+										myIitd.applyState();
+										viewOrg.checked = true;
+										modelViews.enabled = false;
+									}
+								}
+							}
+						}
+					}
             }
 		}
     }

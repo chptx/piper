@@ -71,7 +71,6 @@ Node* tpointOnCubicBezier(std::vector<Node*> spline_nodess , float t , int f){
 
 
 
-		std::cout << result->getCoordX() << std::endl;
 		return result;
 
 }
@@ -119,7 +118,6 @@ Node* diff_PointOnCubicBezier(std::vector<Node*> spline_nodess , float t,int k){
 	newnode->setCoord(x1, y1, z1);
 	Node* result = newnode;
 
-	std::cout << result->getCoordX() << std::endl;
 	return result;
 
 

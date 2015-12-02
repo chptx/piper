@@ -2934,10 +2934,10 @@ void ModelDisplayGLWidget::repositioning(){
 		std::cout << "hip repositioning starts" << std::endl;
 		float angle = 30;
 		// hip_part_set
-		Entity const& entity = Context::instance().model().metadata().entity("hip_set");
+		Entity const& entity = Context::instance().model().metadata().entity("hip_part_set");
 		std::set<Id> sidnodes; //stores node ids in a set
 		sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
-		Entity const& entity2 = Context::instance().model().metadata().entity("lower_leg");
+		Entity const& entity2 = Context::instance().model().metadata().entity("lower_full_leg_hip");
 		//  lower_full_leg_hip
 		std::set<Id> tempselector;
 		tempselector = repo.getnodesbypart(entity2, tempselector, fem);
@@ -3045,7 +3045,7 @@ void ModelDisplayGLWidget::personalize(std::vector<double> vals){
 
 	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
 	double flexion_angle = reposAngle;
-
+	std::cout << "personalization starts";
 	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det, vals);
 
 	std::set<Id> totnodes;
