@@ -4,8 +4,12 @@ namespace piper {
 
 ModuleParameter::ModuleParameter()
 {
+    // Physics based interactive positioning module
     add("PhysPosiInter","affineDensity", 600);
-    add("PhysPosiDefo","voxelSize", 20e-3);
+    add("PhysPosiInter","voxelSize", 10E-3);
+
+    // Physics based positioning module deformation
+    add("PhysPosiDefo","voxelSize", 50e-3);
 }
 
 unsigned int ModuleParameter::getUInt(std::string const& moduleName, std::string const& parameterName)

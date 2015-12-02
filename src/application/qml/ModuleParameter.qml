@@ -9,21 +9,65 @@ Dialog {
     standardButtons: StandardButton.Close
     visible: false
     width: 400
-
-    GroupBox {
-        title: "Physics based Interactive Positioning"
-        GridLayout {
-            columns: 2
-            Label {
-                text: "affine_density: "
+    // TODO: present data to the user in a more convenient unit
+    // TODO: document each parameter in the GUI
+    ColumnLayout {
+        GroupBox {
+            Layout.fillWidth: true
+            title: "Physics based Interactive Positioning"
+            GridLayout {
+                columns: 2
+                Label {
+                    text: "voxel size: "
+                }
+                SpinBox {
+                    minimumValue: 0
+                    maximumValue: 0.1
+                    decimals: 3
+                    stepSize: 0.001 // 1 mm
+                    suffix: "m"
+                    value: moduleParameter.PhysPosiInter_voxelSize
+                    onValueChanged: {
+                        moduleParameter.PhysPosiInter_voxelSize=value;
+                    }
+                }
+                Label {
+                    text: "affine density: "
+                }
+                SpinBox {
+                    minimumValue: 0
+                    maximumValue: 10000
+                    suffix: "/m3"
+                    value: moduleParameter.PhysPosiInter_affineDensity
+                    onValueChanged: {
+                        moduleParameter.PhysPosiInter_affineDensity=value;
+                    }
+                }
             }
-            SpinBox {
-                id: affine_density
-                minimumValue: 0
-                maximumValue: 10000
-                value: moduleParameter.PhysPosiInter_affineDensity
+        }
+
+        GroupBox {
+            Layout.fillWidth: true
+            title: "Physics based Positioning Deformation"
+            GridLayout {
+                columns: 2
+                Label {
+                    text: "voxel size: "
+                }
+                SpinBox {
+                    minimumValue: 0
+                    maximumValue: 0.1
+                    decimals: 3
+                    stepSize: 0.001 // 1 mm
+                    suffix: "m"
+                    value: moduleParameter.PhysPosiDefo_voxelSize
+                    onValueChanged: {
+                        moduleParameter.PhysPosiDefo_voxelSize=value;
+                    }
+                }
             }
         }
     }
+
 
 }

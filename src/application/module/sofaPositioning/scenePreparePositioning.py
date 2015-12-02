@@ -41,8 +41,8 @@ def createSceneAndController(rootNode):
     sceneCommon.scene = Anatomy.sml.ScenePrepare(rootNode, sceneCommon.model, tmpDir) # the prepare scene is just a local variable
 
 #   lazy parameters
-    sceneCommon.scene.param.voxelSize=5E-3
-    sceneCommon.scene.param.coarseningFactor = 2
+    sceneCommon.scene.param.voxelSize=piper.common.Context.instance().moduleParameter().getFloat("PhysPosiInter","voxelSize") # m
+    sceneCommon.scene.param.coarseningFactor = 1
     sceneCommon.scene.param.nodeDensity = piper.common.Context.instance().moduleParameter().getUInt("PhysPosiInter","affineDensity") # m^-3
 
     sceneCommon.scene.param.GPDensity = 1
