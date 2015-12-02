@@ -377,7 +377,7 @@ namespace piper {
 
                 hbm::VId vid_ignore;
                 if (!m_option[QUALITY_OPT::evaluatedBone]) {
-                    // ignore skeleton
+                    // ignore bones entities: define ids of elements of boens entities to be ignored when part with pooor quality are identified
                     hbm::Metadata::EntityCont entities = hbm->metadata().entities();
                     for (auto it = entities.begin(); it != entities.end(); ++it) {
                         //std::cout << it->first << "isBones : " << anatomydb::isBone(it->first)  << std::endl;
@@ -389,7 +389,6 @@ namespace piper {
                         }
                     }
                 }
-                std::cout << "vid_ignore size : " << vid_ignore.size() << std::endl;
 
                 std::vector<std::vector<int>> vnum;
                 hbm::VId vid;

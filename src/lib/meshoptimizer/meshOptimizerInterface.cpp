@@ -67,18 +67,13 @@ namespace piper {
             hbm::ContGroupElements3D const& g3d = m_fem->getGroupElements3D();
             for (hbm::ContGroupElements3D::const_iterator itg = g3d.begin(); itg != g3d.end(); ++itg){
                 if (g3d.curDef(itg)->isPart()) {
-                    //// check if this group has to be ignore
-                    //hbm::VId::const_iterator itig;
-                    //itig = std::find(vid_ignore.begin(), vid_ignore.end(), g3d.curId(itg));
-                    //if (itig == vid_ignore.end()) {
-                        vid3D.push_back(g3d.curId(itg));
-                        groupcontent.push_back(&(g3d.curDef(itg)->get()));
-                    //}
+                    // check if this group has to be ignore
+                    vid3D.push_back(g3d.curId(itg));
+                    groupcontent.push_back(&(g3d.curDef(itg)->get()));
                 }
             }
-            std::cout << "groupcontent size : " << groupcontent.size() << std::endl;
-            std::cout << "vid3D size : " << vid3D.size() << std::endl;
             //
+            // identified id of elements with quality does not respect threshold for each quality metrics
             hbm::VId vididentified;
             std::map<hbm::Id,std::vector<int>> vgroupeId;
             std::map<meshoptimizer::QualityMetrics, double>::const_iterator it;
@@ -91,23 +86,15 @@ namespace piper {
                 else
                     m_quality->findmetricsbelow_3D(it->first, it->second, vididentified);
 
-                std::cout << "vididentified size : " << vididentified.size() << std::endl;
                 std::sort(vididentified.begin(), vididentified.end());
                 // remove elements from bones etities (vid_ignore)
-                //hbm::VId vidkeep;
                 if (vid_ignore.size() > 0) {
                     hbm::VId::iterator it_diff;
                     it_diff = std::set_difference(vididentified.begin(), vididentified.end(),
                         vid_ignore.begin(), vid_ignore.end(), vididentified.begin());
                     vididentified.resize(it_diff - vididentified.begin());
-                    std::cout << "vididentified size1 : " << vididentified.size() << std::endl;
-
                 }
-                //else {
-                //    vidkeep = vididentified;
-                //    vididentified.clear();
-                //}
-                std::cout << "vididentified size2 : " << vididentified.size() << std::endl;
+
 
                 //get group
                 std::list<hbm::SId*>::iterator itc = groupcontent.begin();
