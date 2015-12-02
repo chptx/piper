@@ -162,7 +162,7 @@ signals:
 	void targetChanged();
     void logMessageChanged();
 	void envChanged();
-	void checkRequired();
+    void checkRequired(); // TODO: this breaks the logic/semantic of signals/slots !
 
 private:
 //    FRIEND_TEST(common_test, read);
