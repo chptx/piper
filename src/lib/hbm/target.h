@@ -208,6 +208,9 @@ public:
     /// clear all target lists
     void clear();
 
+    /// @return the numbe of targets in this target list
+    size_t size();
+
     /// create a new target of the given \a type and add it to the corresponding list
     AbstractTarget& addTarget(std::string type);
 

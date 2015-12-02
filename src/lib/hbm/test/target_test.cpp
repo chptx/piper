@@ -17,6 +17,11 @@ protected:
         targetList.read("data/target_01.ptt");
     }
 
+    void checkSize()
+    {
+        EXPECT_EQ(5,targetList.size());
+    }
+
     void checkAnthropometricLengthTarget()
     {
         EXPECT_EQ(1, targetList.anthropometricLength.size());
@@ -94,6 +99,9 @@ protected:
 	TargetList targetList;
 };
 
+TEST_F(target_test, size) {
+    checkSize();
+}
 TEST_F(target_test, AnthropometricLengthTarget) {
     checkAnthropometricLengthTarget();
 }
@@ -124,6 +132,7 @@ TEST_F(target_test, write) {
     // read it
     targetList.clear();
     targetList.read(tmp.string());
+    checkSize();
     checkAnthropometricLengthTarget();
     checkLandmarkTarget();
     checkJointTarget();
