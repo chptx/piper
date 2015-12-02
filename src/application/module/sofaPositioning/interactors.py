@@ -1,3 +1,5 @@
+import math
+
 import Sofa
 import Anatomy.Constraint
 
