@@ -87,17 +87,17 @@ Item {
     }
 
     // TODO: Move this somewhere else ?
-    Connections {
-        target: sofaScene
-        onStepEnd: {
-            for (var i = 0; i < viewers.length; i++) {
-                if(viewers[i].saveVideo) {
-                    var folder = viewers[i].folderToSaveVideo;
-                    viewers[i].saveVideoInFile(folder,i);
-                }
-            }
-        }
-    }
+//    Connections {
+//        target: sofaScene
+//        onStepEnd: {
+//            for (var i = 0; i < viewers.length; i++) {
+//                if(viewers[i].saveVideo) {
+//                    var folder = viewers[i].folderToSaveVideo;
+//                    viewers[i].saveVideoInFile(folder,i);
+//                }
+//            }
+//        }
+//    }
 
     SplitView {
         anchors.fill: parent
