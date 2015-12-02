@@ -143,6 +143,7 @@ public slots:
 	
     void loadTarget(const QUrl& targetFile, const bool projectAction = false) { loadTarget(targetFile.toLocalFile().toStdString(), projectAction); }
     void saveTarget(const QUrl& targetFile, const bool projectAction = false) { saveTarget(targetFile.toLocalFile().toStdString(), projectAction); }
+    void clearTarget();
 
 	void clearLog();
 
@@ -164,7 +165,7 @@ signals:
 	void targetChanged();
     void logMessageChanged();
 	void envChanged();
-	void checkRequired();
+    void checkRequired(); // TODO: this breaks the logic/semantic of signals/slots !
 
 private:
 //    FRIEND_TEST(common_test, read);

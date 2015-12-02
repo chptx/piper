@@ -219,7 +219,13 @@ ApplicationWindow {
         tooltip: qsTr("Import targets from file")
         onTriggered: importTargetDialog.open()
     }
-	
+    Action {
+        id: clearTargetAction
+        text: "&Clear target"
+        tooltip: "Remove all targets from the application target list"
+        onTriggered: context.clearTarget()
+    }
+
 	Action {
         id: importenvAction
 		enabled: context.hasModel
@@ -382,7 +388,6 @@ ApplicationWindow {
                 title: qsTr("Import...")
 				MenuItem { action: importFEmodelAction }
 				MenuItem { action: importModelAction }
-				MenuItem { action: importTargetAction }
 			}
             //MenuItem { action: importFEmodelAction }
  			Menu {
@@ -390,7 +395,6 @@ ApplicationWindow {
                 title: qsTr("Export...")
 				MenuItem { action: exportFEmodelAction }
 				MenuItem { action: exportModelAction }
-				MenuItem { action: exportTargetAction }
 			}
 			//MenuItem { action: exportFEmodelAction }
             MenuSeparator { }
@@ -398,6 +402,13 @@ ApplicationWindow {
             MenuItem { action: moduleParameterAction }
 			MenuSeparator { }
             MenuItem { action: quitAction }
+        }
+        Menu {
+            enabled: !context.isBusy
+            title: "Target"
+            MenuItem { action: clearTargetAction }
+            MenuItem { action: importTargetAction }
+            MenuItem { action: exportTargetAction }
         }
         Menu {
             id: menuKriging

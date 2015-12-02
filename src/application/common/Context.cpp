@@ -218,6 +218,7 @@ namespace piper {
         clearLog();
         Context::log() << INFO << "New Empty Project" << lendl;
         clear();
+        emit checkRequired();
     }
 
     void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
@@ -523,6 +524,15 @@ namespace piper {
         m_modelOperationWatcher.setFuture(QtConcurrent::run(
             writeWrapperPtr,
             &m_target, &TargetList::write, targetFile));
+    }
+
+    void Context::clearTarget()
+    {
+        size_t s = m_target.size();
+        m_target.clear();
+        Context::log() << INFO << "Clear " << s << " target(s)" << lendl;
+        targetChanged();
+        checkRequired();
     }
 
     void Context::onTargetOperationFinished()

@@ -209,16 +209,30 @@ if(DOXYGEN_FOUND)
     set(Python_ADDITIONAL_VERSIONS "2.7")
     find_package(PythonInterp)
     if (PYTHONINTERP_FOUND)
-        add_custom_target(doc-appendix-anatomyDB
-                          COMMAND "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
-                          WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
-                          COMMENT "Generating documentation appendix from anatomyDB")
-        add_dependencies(doc doc-appendix-anatomyDB)
-        add_custom_target(user-manual-appendix-anatomyDB
-                          COMMAND "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
-                          WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
-                          COMMENT "Generating documentation appendix from anatomyDB")
-        add_dependencies(user-manual user-manual-appendix-anatomyDB)
+		if (UNIX)
+			add_custom_target(doc-appendix-anatomyDB
+							  COMMAND "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
+							  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
+							  COMMENT "Generating documentation appendix from anatomyDB")
+			add_dependencies(doc doc-appendix-anatomyDB)
+			add_custom_target(user-manual-appendix-anatomyDB
+							  COMMAND "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
+							  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
+							  COMMENT "Generating documentation appendix from anatomyDB")
+			add_dependencies(user-manual user-manual-appendix-anatomyDB)
+		elseif(WIN32)
+			add_custom_target(doc-appendix-anatomyDB
+							  COMMAND set "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
+							  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
+							  COMMENT "Generating documentation appendix from anatomyDB")
+			add_dependencies(doc doc-appendix-anatomyDB)
+			add_custom_target(user-manual-appendix-anatomyDB
+							  COMMAND set "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
+							  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
+							  COMMENT "Generating documentation appendix from anatomyDB")
+			add_dependencies(user-manual user-manual-appendix-anatomyDB)
+
+		endif(UNIX)
     endif()
 
     if(UNIX)

@@ -27,6 +27,7 @@
 #include "IdRegistrator.h"
 #include "types.h"
 #include "Metadata.h"
+#include "target.h"
 
 namespace piper {
 	namespace hbm {
@@ -176,6 +177,7 @@ namespace piper {
 			int getNbNode() const {return m_nodes.size();}
 			const Nodes& getNodes() const {return m_nodes;}
 			Nodes& getNodes() {return m_nodes;}
+			bool hasNode(const Id& id) const;
             Node const& getNode(const Id& id) const;
             Node& getNode(const Id& id);
             /** @brief : returns the max node id (piper or vendor) currently used in FEModel. 
@@ -307,7 +309,7 @@ namespace piper {
 			*  \param msg:  string to add at the top of the file as comment
 			*
 			*/
-			void update( const Metadata& metadata , const std::string& targetdirectory, std::vector<std::string> const& msg);
+			void update(const Metadata& metadata, const std::string& targetdirectory, std::vector<std::string> const& msg);
 
 			/*!
 			*  \brief update hbm files using information in metdata
@@ -316,7 +318,7 @@ namespace piper {
 			*  \param targetdirectory:  patho to target directory to write updated model files
 			*
 			*/
-			void update( const Metadata& metadata, const std::string& targetdirectory);
+			void update(const Metadata& metadata, const std::string& targetdirectory);
 
 			/*!
 			*  \brief fill medata using information in parser rule (waiting medata module)
@@ -346,6 +348,10 @@ namespace piper {
 			*
 			*/
 			void update(parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory);
+
+			void updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
+			void restoreFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
+
 		private:
 			VId freenodes() const;
 			void setMeshDef_NID();
@@ -399,13 +405,6 @@ namespace piper {
 			IdRegistrator<GroupId> m_registorGroup;
 			IdRegistrator<Frame> m_registorFrame;
 			IdRegistrator<FEModelParameter> m_registorModelparameter;
-
-
-
-
-			void updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
-			void restoreFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
-
 
 	};
 

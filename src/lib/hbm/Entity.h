@@ -54,6 +54,8 @@ public:
     std::map<Id, unsigned int> const& getEnvelopNodesToIndexMap(FEModel const& femodel) const;
     /// @return the ids of the 2D elements which make up the envelop of the entity
     std::vector<ElemDef> const& getEnvelopElements(FEModel const& femodel) const;
+    // get nodes ids that composed the entity
+    VId getEntityNodesIds(const FEModel& femodel) const;
 
     SId groupNode;
     SId groupElement1D;
