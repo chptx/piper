@@ -283,10 +283,18 @@ void TargetList::clear()
 {
     anthropometricLength.clear();
     landmark.clear();
-	scalingparameter.clear();
     joint.clear();
     frameToFrame.clear();
     scalingparameter.clear();
+}
+
+size_t TargetList::size()
+{
+    return anthropometricLength.size() +
+            landmark.size() +
+            joint.size() +
+            frameToFrame.size() +
+            scalingparameter.size();
 }
 
 AbstractTarget& TargetList::addTarget(std::string type)

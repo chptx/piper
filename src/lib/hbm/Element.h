@@ -13,7 +13,7 @@
 
 namespace piper {
 	namespace hbm {
-		//class FEModel;
+		class FEModel;
 		//class Reader;
 
 		// **********************************************************
