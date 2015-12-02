@@ -93,6 +93,6 @@ def addAnatomicalFrames():
                 print "ERROR: no entity for landmark:", Anatomy.boneFrameISB.frameLandmarks(frame)[0]
                 continue
             frameUIName = "A_"+frame
-            sceneCommon.controllableFrames[frameUIName] = rigid.addAbsoluteOffset(frame, framePosition)
-            sceneCommon.controllableFrames[frameUIName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
+            controllableFrames[frameUIName] = rigid.addAbsoluteOffset(frame, framePosition)
+            controllableFrames[frameUIName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
             piper.common.logInfo("Anatomical frame added: {0}".format(frame))
