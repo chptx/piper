@@ -67,7 +67,7 @@ def createScene(rootNode):
 
     # display of sliding contacts via DistanceToMeshMultiMapping
     for slidingContact in sceneCommon.scene.slidingContacts.values():
-        sceneCommon.slidingContact.node.createObject('VisualStyle', name="visualStyle", displayFlags="hideMapping")
+        slidingContact.node.createObject('VisualStyle', name="visualStyle", displayFlags="hideMapping")
 
     sceneCommon.scene.nodes["dofRigid"].createObject('UniformVelocityDampingForceField', template="Rigid3", name="damping", dampingCoefficient=SofaPython.units.damping_from_SI(1))
     sceneCommon.scene.nodes["dofAffine"].createObject('UniformVelocityDampingForceField', template="Affine", name="damping", dampingCoefficient=SofaPython.units.damping_from_SI(1))
