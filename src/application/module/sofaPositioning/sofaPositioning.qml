@@ -47,6 +47,8 @@ Item {
                     for (var i=0; i<boneIds.length; i++)
                         fixedBonesListModel.append({"id":boneIds[i]});
                     fixedBonesTableView.resizeColumnsToContents();
+                    sofaScene.setDataValue("@/piper/dofAffine/dof/allNodes.activated", false);
+                    updateModelButton.enabled = false;
                 }
             }
         }
@@ -139,7 +141,7 @@ Item {
                         RowLayout {
                             CheckBox {
                                 text: "Compute all nodes"
-                                checked: true
+                                checked: false
                                 onClicked: {
                                     sofaScene.setDataValue("@/piper/dofAffine/dof/allNodes.activated", checked); // TODO get the path from scene.nodes["dof"]
                                     if (!sofaScene.playing)
