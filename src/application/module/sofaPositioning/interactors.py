@@ -58,7 +58,7 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
     def addController(self, name, frame1, frame2, mask):
         # translation, a Constraint.RigidTransformation is used
         if 1 in mask[0:3]:
-            sceneCommon.frameControllers[name] = Anatomy.Constraint.RigidTransformation(name, sceneCommon.controllableFrames[frame1], sceneCommon.controllableFrames[frame2], mask, compliance=0, isCompliance=True)  # TODO compliance should be s.t. like 1e-6
+            sceneCommon.frameControllers[name] = Anatomy.Constraint.RigidTransformation(name, sceneCommon.controllableFrames[frame1], sceneCommon.controllableFrames[frame2], mask, compliance=1e-6, isCompliance=True)  # TODO compliance should be s.t. like 1e-6
             sceneCommon.frameControllers[name].progressiveTarget.step = SofaPython.units.length_from_SI(0.01)
             sceneCommon.frameControllers[name].progressiveTarget.tolerance = SofaPython.units.length_from_SI(0.001)
         elif 1 in mask[3:6]:
@@ -81,10 +81,10 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
     def getCurrentPosition(self, name):
         return sceneCommon.frameControllers[name].dofs.position[0]
 
-    def setTarget(self, name, index, value):
+    def setTarget(self, name, dofIndex, value):
         targetOrig=sceneCommon.frameControllers[name].progressiveTarget.target
         target=list()
         for t in targetOrig:
             target+=t
-        target[int(index)]=value
+        target[sceneCommon.dofToTargetIndex(dofIndex, sceneCommon.frameControllers[name].mask)]=value
         sceneCommon.frameControllers[name].setTarget(target)

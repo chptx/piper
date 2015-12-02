@@ -32,7 +32,6 @@ CollapsibleGroupBox {
         widget+='    title :"' + controllerName + '"\n';
         widget+='    Layout.fillWidth: true\n';
         widget+='RowLayout {\n';
-        var k = 0; // index of the target value
 //        console.log("mask: "+mask);
         for (var i=0 ; i < mask.length ; i++) {
             if (mask[i]===1) {
@@ -50,7 +49,7 @@ CollapsibleGroupBox {
                     widget+='    stepSize: 5.\n'
                     widget+='    decimals: 1\n'
                     widget+='    value:'+currentPosition[i]+'\n'
-                    widget+='    onValueChanged:onTargetChanged("'+controllerName+'",'+k+',value)\n';
+                    widget+='    onValueChanged:onTargetChanged("'+controllerName+'",'+i+',value)\n';
                     widget+='}\n';
                 }
                 else {
@@ -67,10 +66,9 @@ CollapsibleGroupBox {
                     widget+='    stepSize: 5.\n'
                     widget+='    decimals: 0\n'
                     widget+='    value:'+Math.round(currentPosition[i]*180/Math.PI)+'\n'
-                    widget+='    onValueChanged:onTargetChanged("'+controllerName+'",'+k+',value*Math.PI/180)\n';
+                    widget+='    onValueChanged:onTargetChanged("'+controllerName+'",'+i+',value*Math.PI/180)\n';
                     widget+='}\n';
                 }
-                k++;
             }
         }
         widget+='Button {\n';
