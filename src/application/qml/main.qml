@@ -222,7 +222,13 @@ ApplicationWindow {
         tooltip: qsTr("Import targets from file")
         onTriggered: importTargetDialog.open()
     }
-	
+    Action {
+        id: clearTargetAction
+        text: "&Clear target"
+        tooltip: "Remove all targets from the application target list"
+        onTriggered: context.clearTarget()
+    }
+
 	Action {
         id: importenvAction
 		enabled: context.hasModel
@@ -386,6 +392,7 @@ ApplicationWindow {
         Menu {
             enabled: !context.isBusy
             title: "Target"
+            MenuItem { action: clearTargetAction }
             MenuItem { action: importTargetAction }
             MenuItem { action: exportTargetAction }
         }

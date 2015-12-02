@@ -526,6 +526,15 @@ namespace piper {
             &m_target, &TargetList::write, targetFile));
     }
 
+    void Context::clearTarget()
+    {
+        size_t s = m_target.size();
+        m_target.clear();
+        Context::log() << INFO << "Clear " << s << " target(s)" << lendl;
+        targetChanged();
+        checkRequired();
+    }
+
     void Context::onTargetOperationFinished()
     {
         m_target.convertToUnit(units::strToLength.at(m_model.metadata().lengthUnit()));
