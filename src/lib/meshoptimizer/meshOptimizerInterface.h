@@ -11,7 +11,7 @@
 #		define MESHOPTIMIZER_EXPORT __declspec( dllimport )
 #	endif
 #else
-#	define HBM_EXPORT
+#	define MESHOPTIMIZER_EXPORT
 #endif
 
 namespace piper {
@@ -32,7 +32,7 @@ namespace piper {
 
             void initialize(piper::hbm::FEModel& hbm);
             void computeMeshQuality();
-            void identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem, hbm::VId& vid_ignore = hbm::VId());
+            void identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem, hbm::VId & vid_ignore);
 
             void optimizeMeshQuality();
             //void optimizeMeshQuality(std::vector<hbm::ElemDef>& elemdef, hbm::Nodes& nd);

@@ -58,7 +58,7 @@ namespace piper {
             m_isQualityComputed = true;
         }
 
-        void meshOptimizerInterface::identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem, hbm::VId& vid_ignore) {
+        void meshOptimizerInterface::identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem, hbm::VId & vid_ignore) {
             // 
             std::sort(vid_ignore.begin(), vid_ignore.end());
             //list of for part of 3D elements

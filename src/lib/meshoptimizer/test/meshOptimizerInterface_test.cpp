@@ -30,8 +30,9 @@ protected:
 
     void checkLowQualityGroup() {
         hbm::VId vidg;
+        hbm::VId vidignore;
         std::vector<std::vector<int>> numbelem; 
-        myInterface.identifyLowQualityGroup(m_threshold, vidg, numbelem);
+        myInterface.identifyLowQualityGroup(m_threshold, vidg, numbelem, vidignore);
         EXPECT_EQ(idgcheck, vidg[0]);
     }
 

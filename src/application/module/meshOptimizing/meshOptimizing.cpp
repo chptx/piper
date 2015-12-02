@@ -327,8 +327,9 @@ namespace piper {
                 }
                 hbm::VId vidafter;
                 std::vector<std::vector<int>> vnumafter;
+                hbm::VId vidignore;
                 myoptimizer.computeMeshQuality();
-                myoptimizer.identifyLowQualityGroup(m_tablemodel->getThreshold(), vidafter, vnumafter);
+                myoptimizer.identifyLowQualityGroup(m_tablemodel->getThreshold(), vidafter, vnumafter, vidignore);
 
                 hbm::VId::const_iterator itv;
                 for (QList<TableQualityItem*>::iterator it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
