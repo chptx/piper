@@ -292,7 +292,6 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_check.png"
             tooltip: qsTr("Check the current model")
             onTriggered: {
-                console.log("module check")
                 moduleLoader.setSource("qrc:///module/check/Check.qml")
             }
         }
@@ -303,7 +302,6 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_personalizing_kriging.png"
 			tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
             onTriggered: {
-                console.log("Kriging module")
                 moduleLoader.setSource("qrc:///module/kriging/Kriging.qml")
             }
 		}
