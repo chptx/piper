@@ -102,6 +102,13 @@ protected:
 TEST_F(target_test, size) {
     checkSize();
 }
+
+TEST_F(target_test, clear) {
+    checkSize();
+    targetList.clear();
+    EXPECT_EQ(0,targetList.size());
+}
+
 TEST_F(target_test, AnthropometricLengthTarget) {
     checkAnthropometricLengthTarget();
 }
