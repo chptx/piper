@@ -12,7 +12,7 @@
 #		define MESHOPTIMIZER_EXPORT __declspec( dllimport )
 #	endif
 #else
-#	define HBM_EXPORT
+#	define MESHOPTIMIZER_EXPORT
 #endif
 
 namespace piper {
