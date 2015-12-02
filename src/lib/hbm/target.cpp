@@ -320,6 +320,7 @@ void TargetList::clear()
 size_t TargetList::size()
 {
     return anthropometricLength.size() +
+            fixedBone.size() +
             landmark.size() +
             joint.size() +
             frameToFrame.size() +
