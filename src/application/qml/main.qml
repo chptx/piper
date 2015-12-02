@@ -369,7 +369,6 @@ ApplicationWindow {
                 title: qsTr("Import...")
 				MenuItem { action: importFEmodelAction }
 				MenuItem { action: importModelAction }
-				MenuItem { action: importTargetAction }
 			}
             //MenuItem { action: importFEmodelAction }
  			Menu {
@@ -377,13 +376,18 @@ ApplicationWindow {
                 title: qsTr("Export...")
 				MenuItem { action: exportFEmodelAction }
 				MenuItem { action: exportModelAction }
-				MenuItem { action: exportTargetAction }
 			}
 			//MenuItem { action: exportFEmodelAction }
             MenuSeparator { }
             MenuItem { action: importenvAction }
 			MenuSeparator { }
             MenuItem { action: quitAction }
+        }
+        Menu {
+            enabled: !context.isBusy
+            title: "Target"
+            MenuItem { action: importTargetAction }
+            MenuItem { action: exportTargetAction }
         }
         Menu {
             id: menuKriging
