@@ -151,7 +151,7 @@ protected:
     }
 
     void checkScaledJacobian2D() {
-        hbm::VId& vid = model.getElements2D().listId();
+        hbm::VId vid = model.getElements2D().listId();
         double value;
         for (size_t i = 0; i < vid.size(); i++) {
             EXPECT_TRUE(myQuality->getQualityMetrics_2D(meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN, vid[i], value));
@@ -164,7 +164,7 @@ protected:
     }
 
     void checkShapeSize2D() {
-        hbm::VId& vid = model.getElements2D().listId();
+        hbm::VId vid = model.getElements2D().listId();
         double value;
         for (size_t i = 0; i < vid.size(); i++) {
             EXPECT_TRUE(myQuality->getQualityMetrics_2D(meshoptimizer::QualityMetrics::VTK_SIZE_SHAPE, vid[i], value));
@@ -176,7 +176,7 @@ protected:
     }
 
     void checkScaledJacobian3D() {
-        hbm::VId& vid = model.getElements3D().listId();
+        hbm::VId vid = model.getElements3D().listId();
         vid.resize(2);
         double value;
         for (size_t i = 0; i < 2; i++) {
@@ -189,7 +189,7 @@ protected:
     }
 
     void checkShapeSize3D() {
-        hbm::VId& vid = model.getElements3D().listId();
+        hbm::VId vid = model.getElements3D().listId();
         vid.resize(2);
         double value;
         for (size_t i = 0; i < 2; i++) {
@@ -202,7 +202,7 @@ protected:
     }
 
     void checkMES_Inverted() {
-        hbm::VId& vid = model.getElements3D().listId();
+        hbm::VId vid = model.getElements3D().listId();
         double value;
         for (size_t i = 0; i < vid.size(); i++) {
             EXPECT_TRUE(myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::MESQUITE_Inverted, vid[i], value));
@@ -214,7 +214,7 @@ protected:
     }
 
     void checkMES_UntangleBeta() {
-        hbm::VId& vid = model.getElements3D().listId();
+        hbm::VId vid = model.getElements3D().listId();
         double value;
         for (size_t i = 0; i < vid.size(); i++) {
             EXPECT_TRUE(myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::MESQUITE_UntangleBeta, vid[i], value));
@@ -226,7 +226,7 @@ protected:
     }
 
     void checkMES_InverseMeanRatio() {
-        hbm::VId& vid = model.getElements3D().listId();
+        hbm::VId vid = model.getElements3D().listId();
         double value;
         for (size_t i = 0; i < vid.size(); i++) {
             EXPECT_TRUE(myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio, vid[i], value));
@@ -238,7 +238,7 @@ protected:
     }
 
     void checkMES_ConditionNumber() {
-        hbm::VId& vid = model.getElements3D().listId();
+        hbm::VId vid = model.getElements3D().listId();
         double value;
         for (size_t i = 0; i < vid.size(); i++) {
             EXPECT_TRUE(myQuality->getQualityMetrics_3D(meshoptimizer::QualityMetrics::MESQUITE_ConditionNumber, vid[i], value));
