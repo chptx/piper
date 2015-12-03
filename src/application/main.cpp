@@ -30,9 +30,13 @@
 #include <module/kriging/Kriging.h>
 #include <module/scalingParameter/ScalingParameter.h>
 #include <module/sofaDisplay/SofaDisplay.h>
+#include <module/iitd/iitd.h>
+#include <module/iitd/FrameDisplay.h>
+#include <module/iitd/EntityDisplay.h>
 #include "EnvManager.h"
 
 #include <anatomyDB/query.h>
+#include <module/iitd/ContourDisplay.h>
 
 using namespace piper;
 
@@ -118,8 +122,17 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
+		qmlRegisterType<piper::iit::iitd>("piper.iitd",1,0,"Iitd");
+		qmlRegisterType<piper::Webbed::FrameDisplay>("piper.Webbed",1,0,"Webbed");
         qmlRegisterType<piper::envmanager::EnvManager>("piper.EnvManager",1,0,"EnvManager");
 		qRegisterMetaType<piper::envmanager::TableEnvModel*>("TableEnvModel*");
+		qRegisterMetaType<piper::Webbed::TableFrameDisplayModel*>("TableFrameDisplayModel*");
+		qmlRegisterType<piper::Web::EntityDisplay>("piper.Web",1,0,"Web");
+		qRegisterMetaType<piper::Web::TableEntityDisplayModel*>("TableEntityDisplayModel*");
+		qmlRegisterType<piper::Contour::ContourDisplay>("piper.Contour",1,0,"Contour");
+		qRegisterMetaType<piper::Contour::ContourDisplay*>("TableContourDisplayModel*");
+		qmlRegisterType<piper::Contour::ContourPointsDisplay>("piper.ContourPoints", 1, 0, "ContourPoints");
+		qRegisterMetaType<piper::Contour::ContourPointsDisplay*>("TableContourPointsDisplayModel*");
 
 		engine.rootContext()->setContextProperty("context", &Context::instance());
 

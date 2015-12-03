@@ -146,6 +146,7 @@ add_subdirectory(extlibs/tinyxml)
 add_subdirectory(extlibs/gtest)
 
 include_directories(extlibs/eigen-3.2.3)
+include_directories(extlibs/glm)
 include_directories(extlibs)
 
 # testing

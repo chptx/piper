@@ -161,7 +161,6 @@ void ScalingParameter::doScaling(){
 
 	for (auto it = m_tablemodel->items.begin() ; it != m_tablemodel->items.end() ; ++it ) {
 		m_scalefactor[(*it)->m_name.toStdString()] = (*it)->m_scalefactor;
-		//std::cout << (*it)->m_name.toStdString() << " - " << (*it)->m_scalefactor << std::endl;
 	}
     // update targets
 	std::list<ScalingParameterTarget>& hbmparamtarget = Context::instance().target().scalingparameter;

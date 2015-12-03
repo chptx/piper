@@ -43,11 +43,22 @@ set(HEADER_FILES
 	FEModelParameter.h
 	EntityJoint.h
     EntityContact.h
+	Plane.h
+	PlanePoint.h
+	Contour.h
+action.h
+repositioning.h
 	EnvironmentModels.h
     target.h
 	EnvironmentModel.h
 	HbmParameter.h
 	MeshLoaderVTK.h
+vectors.h
+ModCoord.h
+repoconst.h
+write_delaunay.h
+structures_del.h
+delaunnay.h
 )
 
 set(SOURCE_FILES
@@ -73,6 +84,8 @@ set(SOURCE_FILES
 	IdRegistrator.cpp
 	EntityJoint.cpp
     EntityContact.cpp
+	Plane.cpp
+	Contour.cpp
 	EnvironmentModels.cpp
     target.cpp
 	EnvironmentModel.cpp

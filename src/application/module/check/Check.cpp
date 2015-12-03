@@ -12,6 +12,8 @@
 #include "common/message.h"
 #include "common/Context.h"
 #include "common/XMLValidationProcess.h"
+#include "hbm/Contour.h"
+
 
 //#include "hbm/Joint.h"
 
@@ -146,6 +148,8 @@ void Check::check()
         // FE model
         out << INFO << "FE model: " << endl;
         FEModel const& fem = Context::instance().model().fem(); //shortcut
+		FEModel& fem1 = Context::instance().model().fem(); //shortcut
+
         out << "Nb nodes: " << fem.getNbNode()
             << " | elements1D: " << fem.getNbElement1D()
             << " | elements2D: " << fem.getNbElement2D()

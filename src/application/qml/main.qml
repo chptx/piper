@@ -353,6 +353,16 @@ ApplicationWindow {
                 moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml")
             }
         }
+         Action {
+            id: iitModuleAction
+            checkable: true
+            text: qsTr("IITD Module")
+            tooltip: qsTr("IITD Module")
+            iconSource: "qrc:///icon/module_iitd.png"
+            onTriggered: {
+                moduleLoader.setSource("qrc:///module/iitd/iitd.qml")
+            }
+        }
     }
 
 			
@@ -509,6 +519,19 @@ ApplicationWindow {
                         Button {
                             id: scalingparameterButton
                             action: scalingParameterAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
+                        }
+                        Button {
+                            id: iitModuleButton
+                            action: iitModuleAction
                             text: ""
                             style: ButtonStyle {
                                 padding {

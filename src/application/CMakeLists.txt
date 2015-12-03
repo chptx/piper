@@ -17,9 +17,14 @@ add_subdirectory(common)
 set(HEADER_FILES
     module/check/Check.h
     module/sofaDisplay/SofaDisplay.h
-	module/kriging/Kriging.h
-	module/scalingParameter/ScalingParameter.h
+    module/kriging/Kriging.h
+    module/scalingParameter/ScalingParameter.h
     EnvManager.h
+	module/iitd/iitd.h
+	module/iitd/ModelDisplayGLWidget.h
+	module/iitd/FrameDisplay.h
+	module/iitd/EntityDisplay.h
+	module/iitd/ContourDisplay.h
 )
 
 set(SOURCE_FILES
@@ -27,8 +32,13 @@ set(SOURCE_FILES
     module/check/Check.cpp
     module/sofaDisplay/SofaDisplay.cpp
     module/kriging/Kriging.cpp
-	module/scalingParameter/ScalingParameter.cpp
+    module/scalingParameter/ScalingParameter.cpp
+	module/iitd/iitd.cpp
     EnvManager.cpp
+	module/iitd/ModelDisplayGLWidget.cpp
+	module/iitd/FrameDisplay.cpp
+	module/iitd/EntityDisplay.cpp
+	module/iitd/ContourDisplay.cpp
 )
 
 set(QML_FILES
@@ -47,7 +57,13 @@ set(QML_FILES
     module/sofaPositioning/FrameController.qml
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
+	module/iitd/iitd.qml
     qml/ImportEnvModelDialog.qml
+	module/iitd/DisplayTab.qml
+	module/iitd/ToolsTab.qml
+	module/iitd/ContoursTab.qml
+	module/iitd/ReposTab.qml
+	module/iitd/PersonalizeTab.qml
 )
 
 set(SOFA_SCENES
