@@ -358,7 +358,7 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Mesh Optimization")
             tooltip: qsTr("Mesh Optimization")
-            //iconSource: "qrc:///icon/module_parameter.png"
+            iconSource: "qrc:///icon/module_smoothing.png"
             onTriggered: {
                 moduleLoader.setSource("qrc:///module/meshOptimizing/meshOptimizing.qml")
             }
