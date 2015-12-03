@@ -268,6 +268,7 @@ ApplicationWindow {
         id: moduleParameterAction
         text: "Modules Parameters"
         tooltip: "Edit application modules parameters"
+        iconSource: "qrc:///icon/configure.png"
         onTriggered: moduleParameterDialog.open()
     }
 
@@ -442,9 +443,11 @@ ApplicationWindow {
                 GridLayout {
                     id: iconGrid
                     Layout.alignment: Qt.AlignTop
-                    columns: 4
+                    columnSpacing: 0
+                    columns: 3
                     ToolButton { action: openAction }
                     ToolButton { action: saveAction }
+                    ToolButton { action: moduleParameterAction }
                 }
                 GroupBox {
                     width: parent.width
