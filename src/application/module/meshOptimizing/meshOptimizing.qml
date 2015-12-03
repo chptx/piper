@@ -153,6 +153,7 @@ Item {
             function reset() {
                 rectVTK.visible=false
                 rectMES.visible=false
+                applySaveQuality.visible=false
             }
             Component.onCompleted: {
                 context.modelChanged.connect(optimGUI.reset);
