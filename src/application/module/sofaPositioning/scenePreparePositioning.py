@@ -40,7 +40,7 @@ def createSceneAndController(rootNode):
 
 #   lazy parameters
     sceneCommon.scene.param.voxelSize=piper.common.Context.instance().moduleParameter().getFloat("PhysPosiInter","voxelSize") # m
-    sceneCommon.scene.param.coarseningFactor = 1
+    sceneCommon.scene.param.coarseningFactor = 2
     sceneCommon.scene.param.nodeDensity = piper.common.Context.instance().moduleParameter().getUInt("PhysPosiInter","affineDensity") # m^-3
 
     sceneCommon.scene.param.GPDensity = 1
