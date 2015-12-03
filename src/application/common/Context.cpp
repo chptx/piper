@@ -643,7 +643,7 @@ namespace piper {
 
         // write tinyxml document
         project.SaveFile(file.c_str());
-        if (project.Error()) {
+        if (project.Error()) { // TODO: print error to log
             std::cerr << "[FAILED] Save model file: " << file << std::endl;
             if (project.ErrorName())    std::cerr << project.ErrorName() << std::endl;
             if (project.GetErrorStr1()) std::cerr << project.GetErrorStr1() << std::endl;
