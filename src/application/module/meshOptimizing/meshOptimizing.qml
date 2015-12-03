@@ -434,6 +434,7 @@ Item {
                     mesmeanratio.value=myMeshoptimizing.getThreshold(qsTr("meanratio"))
                     applyMeshOptim.visible=true
                 }
+                applySaveQuality.visible=true
             }
         }
     }
