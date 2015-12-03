@@ -38,7 +38,7 @@ Item {
     }
     QTargetLoader {
         id: targetLoader
-        property int nbLoadedTargets: 0
+        property int nbLoadedTargets: 0 // TODO: move this to the c++ class
         onFixedBone: {
             sofaScene.pythonInteractor.call("fixedBonesInteractor", "setBoneFixed", boneName, true);
             nbLoadedTargets+=1;
