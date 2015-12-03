@@ -52,7 +52,7 @@ Dialog {
             GridLayout {
                 columns: 2
                 Label {
-                    text: "voxel size: "
+                    text: "Hexahedron size: "
                 }
                 SpinBox {
                     minimumValue: 0
@@ -60,9 +60,9 @@ Dialog {
                     decimals: 3
                     stepSize: 0.001 // 1 mm
                     suffix: "m"
-                    value: moduleParameter.PhysPosiDefo_voxelSize
+                    value: moduleParameter.PhysPosiDefo_hexahedronSize
                     onValueChanged: {
-                        moduleParameter.PhysPosiDefo_voxelSize=value;
+                        moduleParameter.PhysPosiDefo_hexahedronSize=value;
                     }
                 }
             }

@@ -23,7 +23,7 @@ def createScene(rootNode):
 
     sceneCommon.scene = Anatomy.sml.SceneFEM(rootNode, sceneCommon.model)
 
-    sceneCommon.scene.param.voxelSize= piper.common.Context.instance().moduleParameter().getFloat("PhysPosiDefo","voxelSize") # m
+    sceneCommon.scene.param.voxelSize= piper.common.Context.instance().moduleParameter().getFloat("PhysPosiDefo","hexahedronSize") # m
 
     sceneCommon.scene.param.coarseningFactor=1
     sceneCommon.scene.param.showHexa =True
