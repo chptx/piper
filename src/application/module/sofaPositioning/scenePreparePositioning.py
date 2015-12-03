@@ -30,8 +30,6 @@ def createSceneAndController(rootNode):
     # CHECK.printInfo()
     
     sceneCommon.init()
-
-    sceneCommon.model = SofaPiper.sml.Model()
     
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
 
