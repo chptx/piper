@@ -307,9 +307,6 @@ namespace piper {
                 VId vid;
                 for (QList<TableQualityItem*>::iterator it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
                     vid.push_back((*it)->m_id);
-                    hbm->fem().getInfoId<hbm::GroupElements3D>((*it)->m_id, curkeyword, curid, curname);
-                    Context::log() << INFO << " Apply mesh optimization to " << QString::fromStdString(hbm->fem().get<hbm::GroupElements3D>((*it)->m_id)->getName()) << " - " <<
-                        " -" << (*it)->m_id << lendl;
                     // check option
                     std::vector<meshoptimizer::QualityMetrics> vmetric;
                     bool spy=false;
@@ -322,6 +319,9 @@ namespace piper {
                         vmetric.push_back(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
                     }
                     if (spy) {
+                        hbm->fem().getInfoId<hbm::GroupElements3D>((*it)->m_id, curkeyword, curid, curname);
+                        Context::log() << INFO << " Apply mesh optimization to " << QString::fromStdString(hbm->fem().get<hbm::GroupElements3D>((*it)->m_id)->getName()) << 
+                            " - " << curid << lendl;
                         myoptimizer.optimizeMeshQuality((*it)->m_id, vidSkin, vmetric);
                     }
                 }
