@@ -162,11 +162,13 @@ Item {
 //                            }
 //                        }
                         Button {
+                            Layout.alignment: Qt.AlignRight
                             text: "Deformation"
+                            iconSource: "qrc:///icon/arrow-right.png"
                             onClicked: {
                                 sofaScene.pythonInteractor.call("targetInteractor", "save", false, true)
                                 physPosiDeformAutoLoadTarget=true;
-                                sofaPositioningFEMAction.trigger();
+                                physPositioningDeformationAction.trigger();
                             }
                         }
                     }
