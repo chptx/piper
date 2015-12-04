@@ -48,7 +48,7 @@ Item {
                         fixedBonesListModel.append({"id":boneIds[i]});
                     fixedBonesTableView.resizeColumnsToContents();
                     sofaScene.pythonInteractor.call("displayInteractor", "setShowAllNodes", false)
-                    updateModelButton.enabled = false;
+//                    updateModelButton.enabled = false;
                 }
             }
         }
