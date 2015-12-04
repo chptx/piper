@@ -21,7 +21,7 @@ Action:\n
 Creates a new PIPER model from a finite element human body model. It Requires to select:
 <ol> 
 <li> xml file with rule to parse the format (\ref genstruct)
-<li> xml file with model description (\ref asso)
+<li> xml file with model description (\ref modeldescr)
 <li> FE model file
 </ol>
 
