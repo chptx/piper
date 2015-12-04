@@ -47,7 +47,7 @@ Item {
                     for (var i=0; i<boneIds.length; i++)
                         fixedBonesListModel.append({"id":boneIds[i]});
                     fixedBonesTableView.resizeColumnsToContents();
-                    sofaScene.setDataValue("@/piper/dofAffine/dof/allNodes.activated", false);
+                    sofaScene.pythonInteractor.call("displayInteractor", "setShowAllNodes", false)
                     updateModelButton.enabled = false;
                 }
             }
@@ -143,7 +143,7 @@ Item {
                                 text: "Compute all nodes"
                                 checked: false
                                 onClicked: {
-                                    sofaScene.setDataValue("@/piper/dofAffine/dof/allNodes.activated", checked); // TODO get the path from scene.nodes["dof"]
+                                    sofaScene.pythonInteractor.call("displayInteractor", "setShowAllNodes", checked)
                                     if (!sofaScene.playing)
                                         sofaScene.step(); // needed to update nodes positions
                                     updateModelButton.enabled = checked;
