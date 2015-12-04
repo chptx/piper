@@ -220,12 +220,12 @@ namespace piper {
 
             connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
             //connect(this, &MeshOptimizing::isBusy, &Context::instance(), &Context::isBusyChanged);
-            //connect(&Context::instance(), &Context::isBusyChanged, this, &MeshOptimizing::isBusyChanged);
+            //connect(&Context::instance(), &Context::isBusy, this, &MeshOptimizing::isBusy);
 
-            //connect(&m_optimWatcher, SIGNAL(started()),
-            //    SLOT(onOptimStarted()));
-            //connect(&m_optimWatcher, SIGNAL(finished()),
-            //    SLOT(onOptimFinished()));
+            connect(&m_optimWatcher, SIGNAL(started()),
+                SLOT(onOptimStarted()));
+            connect(&m_optimWatcher, SIGNAL(finished()),
+                SLOT(onOptimFinished()));
             Context::log() << START << "Initialize Mesh Optimizer module " << lendl;
             m_tablemanager.set(m_metric, m_tablemodel);
             Context::log() << DONE << lendl;
@@ -258,12 +258,25 @@ namespace piper {
         void MeshOptimizing::setBusy(bool busy) {
             if (m_busy != busy) {
                 m_busy = busy;
-                Context::instance().setBusyModel(m_busy);
-                Context::instance().isBusyChanged();
                 isBusyChanged();
             }
         }
 
+        void MeshOptimizing::onOptimStarted() {
+            setBusy(true);
+            Context::instance().setBusyModel(true);
+            Context::instance().isBusyChanged();
+        }
+
+        void MeshOptimizing::onOptimFinished() {
+            Context::instance().setBusyModel(false);
+            Context::instance().isBusyChanged();
+            setBusy(false);
+            Context::log() << DONE << lendl;
+            //m_tablemodel->layoutAboutToBeChanged();
+            emit modelChanged();
+        }
+        
         void MeshOptimizing::setOptimizer() {
             myoptimizer.reset();
             myoptimizer.setMetric(m_metric);
@@ -280,9 +293,9 @@ namespace piper {
         
         void MeshOptimizing::optimMesh(){
             Context::log() << START << QStringLiteral("Apply mesh optimization...") << lendl;
-            doOptimMesh(&Context::instance().model());
-            //m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doMeshOptim, &Context::instance().model()));
-            Context::log() << DONE << lendl;
+            //doOptimMesh(&Context::instance().model());
+            m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doOptimMesh, &Context::instance().model()));
+            //Context::log() << DONE << lendl;
         }
 
         void MeshOptimizing::doOptimMesh(hbm::HumanBodyModel* hbm){
@@ -336,26 +349,22 @@ namespace piper {
             }
         }
 
-        bool MeshOptimizing::computeQuality() {
+        void MeshOptimizing::computeQuality() {
             // clear the table and update view
             m_tablemodel->clear();
             modelChanged();
             //
-            // clear internal variable to generate data model
-
             Context::log() << START << "Compute quality..." << lendl;
-            setBusy(true);
-            bool ret=doComputeQuality(&Context::instance().model());
-            setBusy(false);
-            Context::log() << DONE << lendl;
-            m_tablemodel->layoutAboutToBeChanged();
-            emit modelChanged();
-            return ret;
-            //m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality, &Context::instance().model()));
+            //setBusy(true);
+            //bool ret=doComputeQuality(&Context::instance().model());
+            //setBusy(false);
+            //Context::log() << DONE << lendl;
+            m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality, &Context::instance().model()));
+            //m_tablemodel->layoutAboutToBeChanged();
+            //emit modelChanged();
         }
 
-        bool MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
-
+        void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
 
             if (hbm->fem().getNbElement3D()>0) {
                 if (!myoptimizer.isQualityComputed()) {
@@ -382,7 +391,7 @@ namespace piper {
                 std::vector<std::vector<int>> vnum;
                 hbm::VId vid;
                 myoptimizer.identifyLowQualityGroup(m_tablemodel->getThreshold(), vid, vnum, vid_ignore);
-                
+
                 hbm::Id curid;
                 std::string curname;
                 std::string curkeyword;
@@ -400,9 +409,8 @@ namespace piper {
                 }
                 m_tablemodel->construct(vid, vpartid, vpartname, vnum);
                 m_tablemodel->setIsComputed(true);
-                return true;
+                computeQualityDone();
             }
-            return false;
         }
 
         bool MeshOptimizing::isQualityComputed() const {

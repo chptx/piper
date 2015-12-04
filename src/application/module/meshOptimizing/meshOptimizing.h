@@ -181,13 +181,15 @@ public:
     void setOptimizer();
 
     void doOptimMesh(hbm::HumanBodyModel* fem);
-    bool doComputeQuality(hbm::HumanBodyModel* fem);
+    void doComputeQuality(hbm::HumanBodyModel* fem);
     void exportQuality(std::string const& file) const;
 
 public slots:
     void reset();
     void optimMesh();
-    bool computeQuality();
+    void computeQuality();
+    void onOptimStarted();
+    void onOptimFinished();
     void setoptionInverted(const QVariant &value);
     void setoptionMeanRatio(const QVariant &value);
     void setoptioncomputeBoneQuality(const QVariant &value);
@@ -196,6 +198,7 @@ public slots:
 signals:
     void modelChanged();
     void isBusyChanged();
+    void computeQualityDone();
 
 private:
     bool m_busy; //true=busy
@@ -212,7 +215,7 @@ private:
     std::map<QUALITY_OPT, bool> m_option;
 
     meshoptimizer::METRIC_TYPE m_metric;
-    //QFutureWatcher<void> m_optimWatcher;
+    QFutureWatcher<void> m_optimWatcher;
 
 
    

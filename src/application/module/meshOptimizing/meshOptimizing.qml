@@ -155,12 +155,32 @@ Item {
                 rectMES.visible=false
                 applySaveQuality.visible=false
             }
+            function update() {
+                if (selectMetric.currentIndex===0) {
+                    rectVTK.visible=true
+                    rectMES.visible=false
+                    vtkjacobian.maximumValue=myMeshoptimizing.getMaxMetricValue(qsTr("scaledjacobian"))
+                    vtkjacobian.minimumValue=myMeshoptimizing.getMinMetricValue(qsTr("scaledjacobian"))
+                    vtkjacobian.value=myMeshoptimizing.getThreshold(qsTr("scaledjacobian"))
+                }
+                else if (selectMetric.currentIndex===1) {
+                    rectVTK.visible=false
+                    rectMES.visible=true
+                    mesmeanratio.maximumValue=myMeshoptimizing.getMaxMetricValue(qsTr("meanratio"))
+                    mesmeanratio.minimumValue=myMeshoptimizing.getMinMetricValue(qsTr("meanratio"))
+                    mesmeanratio.value=myMeshoptimizing.getThreshold(qsTr("meanratio"))
+                    applyMeshOptim.visible=true
+                }
+                applySaveQuality.visible=true
+            }
             Component.onCompleted: {
                 context.modelChanged.connect(optimGUI.reset);
                 optioninverted.setoptionInverted.connect(myMeshoptimizing.setoptionInverted)
                 optionmeanratio.setoptionMeanRatio.connect(myMeshoptimizing.setoptionMeanRatio)
                 optionbones.setoptionBones.connect(myMeshoptimizing.setoptioncomputeBoneQuality)
+                myMeshoptimizing.computeQualityDone.connect(optimGUI.update)
             }
+
 
 
             ComboBox {
@@ -380,6 +400,8 @@ Item {
                     updateValueWhileDragging: true
                     onPressedChanged: {
                         if (pressed==false) {
+                            meanrationafter.visible=false
+                            invafter.visible=false
                             myMeshoptimizing.setThreshold(qsTr("meanratio"),value)
                             myMeshoptimizing.computeQuality()
                         }
@@ -419,25 +441,11 @@ Item {
         text: qsTr("Compute Quality")
         shortcut: StandardKey.Refresh
         onTriggered: {
-            if (myMeshoptimizing.computeQuality()===true) {
-                if (selectMetric.currentIndex===0) {
-                    rectVTK.visible=true
-                    rectMES.visible=false
-                    vtkjacobian.maximumValue=myMeshoptimizing.getMaxMetricValue(qsTr("scaledjacobian"))
-                    vtkjacobian.minimumValue=myMeshoptimizing.getMinMetricValue(qsTr("scaledjacobian"))
-                    vtkjacobian.value=myMeshoptimizing.getThreshold(qsTr("scaledjacobian"))
-                }
-                else if (selectMetric.currentIndex===1) {
-                    rectVTK.visible=false
-                    rectMES.visible=true
-                    mesmeanratio.maximumValue=myMeshoptimizing.getMaxMetricValue(qsTr("meanratio"))
-                    mesmeanratio.minimumValue=myMeshoptimizing.getMinMetricValue(qsTr("meanratio"))
-                    mesmeanratio.value=myMeshoptimizing.getThreshold(qsTr("meanratio"))
-                    applyMeshOptim.visible=true
-                }
-                applySaveQuality.visible=true
+            myMeshoptimizing.computeQuality()
+            //if (myMeshoptimizing.computeQuality()===true) {
+
             }
-        }
+        //}
     }
 
     Action {
