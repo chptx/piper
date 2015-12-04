@@ -46,7 +46,7 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
         target=list()
         for t in targetOrig:
             target+=t
-        target[sceneCommon.dofToTargetIndex(dofIndex, self.getJointMask(jointName), doInvertMask=True)]=value
+        target[sceneCommon.dofToTargetIndex(int(dofIndex), self.getJointMask(jointName), doInvertMask=True)]=value # int(dofIndex) workaround for dofIndew beeing a float
         sceneCommon.jointControllers[jointName].setTarget(target)
 
 class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
@@ -86,5 +86,5 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         target=list()
         for t in targetOrig:
             target+=t
-        target[sceneCommon.dofToTargetIndex(dofIndex, sceneCommon.frameControllers[name].mask)]=value
+        target[sceneCommon.dofToTargetIndex(int(dofIndex), sceneCommon.frameControllers[name].mask)]=value # int(dofIndex) workaround for dofIndew beeing a float
         sceneCommon.frameControllers[name].setTarget(target)
