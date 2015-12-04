@@ -20,7 +20,7 @@ import sceneCommon
 
 Compliant.StructuralAPI.geometric_stiffness = 2
 
-def createScene(rootNode):
+def createSceneAndController(rootNode):
 
     tmpDir = os.path.join(tempfile.gettempdir(),"piper")
     if not os.path.exists(tmpDir):
@@ -115,8 +115,9 @@ def createScene(rootNode):
 
     return rootNode
 
-#def bwdInitGraph(node):
-#    piper.common.logDone("")
+def bwdInitGraph(node):
+    piper.common.logDone("")
+    return node
 
 
 class DisplayQmlInteractor(Sofa.PythonScriptController) :
