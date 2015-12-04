@@ -180,6 +180,7 @@ ApplicationWindow {
     Action {
         id: saveAction
         text: qsTr("Save")
+        tooltip: "Save project"
         shortcut: StandardKey.Save
         iconSource: "qrc:///icon/document-save.png"
         onTriggered: {
@@ -267,7 +268,7 @@ ApplicationWindow {
     Action {
         id: moduleParameterAction
         text: "Modules Parameters"
-        tooltip: "Edit application modules parameters"
+        tooltip: "Edit modules parameters"
         iconSource: "qrc:///icon/configure.png"
         onTriggered: moduleParameterDialog.open()
     }
