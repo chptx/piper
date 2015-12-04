@@ -11,6 +11,7 @@ Dialog {
     width: 400
     // TODO: present data to the user in a more convenient unit
     // TODO: document each parameter in the GUI
+    // TODO: add a "default value" action
     ColumnLayout {
         GroupBox {
             Layout.fillWidth: true
