@@ -201,7 +201,7 @@ void Check::check()
         out << INFO << "No target" << endl;
 
     emit infoChanged();
-    Context::log() << DONE << QStringLiteral("Model checked") << lendl;
+    Context::log() << DONE << lendl;
 }
 
 }
