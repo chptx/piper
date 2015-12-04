@@ -31,7 +31,7 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
         if jointName in sceneCommon.jointControllers:
             print "Joint {0} already controlled".format(jointName)
             return False
-        sceneCommon.jointControllers[jointName]=sceneCommon.scene.joints[jointName].addGenericPositionController()
+        sceneCommon.jointControllers[jointName]=sceneCommon.scene.joints[jointName].addGenericPositionController(compliance=0, isCompliance=True)
         return True
 
     def removeJointController(self, jointName):
@@ -52,17 +52,15 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
 class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def getFrameNames(self):
-        print "getFrameNames:", sorted(sceneCommon.controllableFrames.keys())
         return sorted(sceneCommon.controllableFrames.keys())
 
     def addController(self, name, frame1, frame2, mask):
-        # translation, a Constraint.RigidTransformation is used
-        if 1 in mask[0:3]:
-            sceneCommon.frameControllers[name] = Anatomy.Constraint.RigidTransformation(name, sceneCommon.controllableFrames[frame1], sceneCommon.controllableFrames[frame2], mask, compliance=1e-6, isCompliance=True)  # TODO compliance should be s.t. like 1e-6
+        if 1 in mask[0:3] and not 1 in mask[3:6]: # translation
+            sceneCommon.frameControllers[name] = Anatomy.Constraint.RigidTransformation(name, sceneCommon.controllableFrames[frame1], sceneCommon.controllableFrames[frame2], mask, compliance=1e-10, isCompliance=True)
             sceneCommon.frameControllers[name].progressiveTarget.step = SofaPython.units.length_from_SI(0.01)
             sceneCommon.frameControllers[name].progressiveTarget.tolerance = SofaPython.units.length_from_SI(0.001)
-        elif 1 in mask[3:6]:
-            sceneCommon.frameControllers[name] = Anatomy.Constraint.RigidRigidRelativeRotation(name, sceneCommon.controllableFrames[frame1], sceneCommon.controllableFrames[frame2], mask, compliance=0, isCompliance=True) # TODO compliance should be s.t. like 1e-6
+        elif 1 in mask[3:6] and not 1 in mask[0:3]: # rotation
+            sceneCommon.frameControllers[name] = Anatomy.Constraint.RigidRigidRelativeRotation(name, sceneCommon.controllableFrames[frame1], sceneCommon.controllableFrames[frame2], mask, compliance=1e-10, isCompliance=True)
             sceneCommon.frameControllers[name].progressiveTarget.step = math.radians(1)
             sceneCommon.frameControllers[name].progressiveTarget.tolerance = math.radians(5)
         else:
