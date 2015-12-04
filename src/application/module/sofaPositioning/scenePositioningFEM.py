@@ -13,7 +13,7 @@ import sceneCommon
 
 Compliant.StructuralAPI.geometric_stiffness = 2
 
-def createScene(rootNode):
+def createSceneAndController(rootNode):
     piper.common.logStart("Loading physics based positioning (FEM)...")
 
     sceneCommon.init()
@@ -33,6 +33,8 @@ def createScene(rootNode):
 
     sceneCommon.scene.param.GPType = "332"
 
+#    sceneCommon.scene.param.jointCompliance=1e-10
+
     sceneCommon.scene.createScene()
 
     rootNode.findData('gravity').value='0 0 0'
@@ -46,6 +48,11 @@ def createScene(rootNode):
     rootNode.createObject('PythonScriptController', name="jointControllerInteractor", filename="interactors.py", classname="JointControllersQmlInteractor")
     rootNode.createObject('PythonScriptController', name="frameControllerInteractor", filename="interactors.py", classname="FrameControllersQmlInteractor")
 
+    sceneCommon.addAnatomicalFrames()
+    sceneCommon.addControllableFrameBones()
+    sceneCommon.addControllableFrameWorld()
+
+    return rootNode
 
     # all model nodes, to be exported
     sceneCommon.allNodes = sceneCommon.scene.nodes["FEM"].createChild("allNodes")
@@ -74,7 +81,25 @@ def createScene(rootNode):
             dofAffineNode=sceneCommon.scene.nodes["FEM"], cell="@cell.cell" ) # position=allNodesMO,
         boneNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
 
+    sceneCommon.addAnatomicalFrames()
     sceneCommon.addControllableFrameBones()
     sceneCommon.addControllableFrameWorld()
 
     return rootNode
+
+def bwdInitGraph(node):
+    boneNoHexaVertex=list()
+    for solid in sceneCommon.model.solidsByTag["bone"]:
+        if not solid.id in sceneCommon.scene.rigids:
+            print "[scenePositioningFEM] WARNING: "+solid.name+" is not a bone"
+            continue
+        print solid.name, len(sceneCommon.scene.rigids[solid.id].dofsHexa.findData('position').value)
+        if not len(sceneCommon.scene.rigids[solid.id].dofsHexa.findData('position').value):
+            boneNoHexaVertex.append(solid.name)
+    if len(boneNoHexaVertex):
+        piper.common.logWarning("The following bones does not have any hexehedron vertex")
+        piper.common.logWarning(", ".join(boneNoHexaVertex))
+        piper.common.logWarning("Try to reduce the 'hexahedron size' in Module Parameters")
+    piper.common.logDone("")
+    sys.stdout.flush()
+    return node
