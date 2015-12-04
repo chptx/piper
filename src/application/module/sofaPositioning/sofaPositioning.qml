@@ -16,7 +16,7 @@ Item {
     id: sofaPositioning
 
     property bool scenePreparation: true
-    property var viewers: SofaApplication.viewers // TODO: Move this somewhere else ?
+//    property var viewers: SofaApplication.viewers // TODO: Move this somewhere else ?
 
     Component.onCompleted: {
         var sceneFile = "file:scenePreparePositioning.py"
@@ -55,17 +55,17 @@ Item {
     }
 
     // TODO: Move this somewhere else ?
-    Connections {
-        target: sofaScene
-        onStepEnd: {
-            for (var i = 0; i < viewers.length; i++) {
-                if(viewers[i].saveVideo) {
-                    var folder = viewers[i].folderToSaveVideo;
-                    viewers[i].saveVideoInFile(folder,i);
-                }
-            }
-        }
-    }
+//    Connections {
+//        target: sofaScene
+//        onStepEnd: {
+//            for (var i = 0; i < viewers.length; i++) {
+//                if(viewers[i].saveVideo) {
+//                    var folder = viewers[i].folderToSaveVideo;
+//                    viewers[i].saveVideoInFile(folder,i);
+//                }
+//            }
+//        }
+//    }
 
     SplitView {
         anchors.fill: parent
