@@ -172,7 +172,7 @@ Example of \p meshComponent element for LS-Dyna format.\n
 \subsection rule "rule" element
 
 The "rule" element is used to define all operations to be performed when a previously registered \p keyword is found. For each keyword registered  in \ref meshcomponent,
- parsing actions are defined and parsed data are stored in variables (\ref varmanip). These variables are used to create and manipulate \ref pipercomp(s) of the model with \ref pipercompop.
+ parsing actions are defined and parsed data are stored in variables (\ref varmanip). These variables are used to create and manipulate \ref pipercomp of the model with \ref pipercompop.
 
 \code{.xml}					
 <rule keyword="kw">
@@ -654,13 +654,13 @@ Example of "objectParameter" element usage:
 \li \ref rulepamchrash
 
 \subsection rulelsdynafixed Example of file for LS Dyna format (fixed size)
-\include Formatrules_LSDyna_Fixed.xml
+\include Formatrules_LSDyna_Fixed.pfr
 
 \subsection rulelsdynacomma  Example of file for LS Dyna format (comma separated value)
-\include Formatrules_LSDyna_Separator.xml
+\include Formatrules_LSDyna_Separator.pfr
 
 \subsection rulepamchrash Example of file for PamCrash format
-\include Formatrules_PamCrash.xml
+\include Formatrules_PamCrash.pfr
 
 
 
@@ -837,10 +837,10 @@ The "parameter" element allows to defined keyword(s) where \ref pipermodelparam 
 \li \ref pamchrash
 
 \subsection lsdyna Example of file for LS Dyna format (fixed size)
-\include model_01_description_LSDyna.xml
+\include model_01_description_LSDyna.pmr
 
 \subsection pamchrash Example of file for PamCrash format
-\include model_01_description_PamCrash.xml
+\include model_01_description_PamCrash.pmr
 
 
 */
