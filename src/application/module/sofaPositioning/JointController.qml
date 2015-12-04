@@ -114,14 +114,14 @@ CollapsibleGroupBox {
     function addController(jointName) {
         var mask = sofaScene.pythonInteractor.call("jointControllerInteractor", "getJointMask", jointName);
         var currentPosition = sofaScene.pythonInteractor.call("jointControllerInteractor", "getJointCurrentPosition", jointName);
-        console.log("JointController.addController: "+jointName+" "+mask+" "+currentPosition);
+//        console.log("JointController.addController: "+jointName+" "+mask+" "+currentPosition);
         Qt.createQmlObject(jointControllerWidget(jointName, mask, currentPosition), jointsControllerParent, jointName+"_ControllerWidget");
         controlledJointList.push(jointsCombo.currentText);
         addControllerButton.updateEnabled();
     }
 
     function setTargetValue(jointName, index, value) {
-        console.log("setTargetValue "+index+" "+value);
+//        console.log("setTargetValue "+index+" "+value);
         var _value;
         if (index > 2)
              _value = Math.round(value*180/Math.PI);
