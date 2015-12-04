@@ -28,7 +28,6 @@ namespace piper {
 		class Element : public MeshComponent< ElemDef, T>  {
 		public:
 
-
 			//Element(const ElementType& type, const Id& eid, const ElemDef& elemdef);
 			// ------------- interface --------------
 			virtual void convId( std::map<Id,Id>& map_id);
@@ -74,7 +73,7 @@ namespace piper {
             friend class vtkUnstructuredGridPIPER;
         public:
 			Element3D();
-			~Element3D() {};
+            virtual ~Element3D() {}
 
 			static std::vector<ElemDef> extractElement2DfromElement3Ddefinition( std::vector<ElemDef>& elem3d);
 
@@ -90,7 +89,7 @@ namespace piper {
             friend class vtkUnstructuredGridPIPER;
         public:
 			Element2D();
-			~Element2D() {};
+            virtual ~Element2D() {}
 
 			static bool checkFreeEdge( std::vector<ElemDef>& elem2d);
 			void setElemDef( const ElemDef& elemdef);
@@ -108,7 +107,7 @@ namespace piper {
             friend class vtkUnstructuredGridPIPER;
         public:
 			Element1D();
-			~Element1D() {};
+            virtual ~Element1D() {}
 
 			void setElemDef( const ElemDef& elemdef);
 			void set( const ElemDef& elemdef) {setElemDef( elemdef);};
