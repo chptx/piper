@@ -40,23 +40,24 @@ Item {
         id: targetLoader
         property int nbLoadedTargets: 0 // TODO: move this to the c++ class
         onFixedBone: {
+            console.log("targetLoader: onFixedBone", boneName);
             sofaScene.pythonInteractor.call("fixedBonesInteractor", "setBoneFixed", boneName, true);
             nbLoadedTargets+=1;
         }
         onNewJointTarget : {
-            //                                        console.log("targetLoader: onNewJointTarget: "+jointName);
+            console.log("targetLoader: onNewJointTarget: "+jointName);
             var controllerCreated = sofaScene.pythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
             nbLoadedTargets+=1;
             //                                        if (controllerCreated)
             //                                            jointController.addController(jointName);
         }
         onJointTargetValue : {
-            //                                        console.log("targetLoader: onJointTargetValue: "+jointName+" "+dofIndex+" "+value);
+//            console.log("targetLoader: onJointTargetValue: "+jointName+" "+dofIndex+" "+value);
             sofaScene.pythonInteractor.call("jointControllerInteractor", "setJointTarget", jointName, dofIndex, value);
             //                                        jointController.setTargetValue(jointName, dofIndex, value);
         }
         onNewFrameToFrameTarget : {
-//            console.log("targetLoader: onNewFrameToFrameTarget: "+targetName+" "+frameSource+" "+frameTarget+" "+mask);
+            console.log("targetLoader: onNewFrameToFrameTarget: "+targetName+" "+frameSource+" "+frameTarget);
             sofaScene.pythonInteractor.call("frameControllerInteractor", "addController", targetName, frameSource, frameTarget, mask);
             nbLoadedTargets+=1;
         }
@@ -331,7 +332,7 @@ Item {
 //                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowBonesRigids", checked)
 //                                }
                                 CheckBox {
-                                    text: "Hexa"
+                                    text: "Embedding hexahedra"
                                     checked: true
                                     onClicked: sofaScene.setDataValue("@/piper/image/merge/label/dof/FEM/VisuHexa.activated", checked);
                                 }
