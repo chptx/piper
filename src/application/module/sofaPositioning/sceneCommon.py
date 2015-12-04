@@ -50,6 +50,8 @@ def init() :
     model = SofaPiper.sml.Model()
     global scene
     scene = None
+    global allNodes
+    allNodes = None
     SofaPython.units.setLocalUnits(length=piper.common.Context.instance().model().metadata().lengthUnit())
 
 def addControllableFrameBones():
