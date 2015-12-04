@@ -188,10 +188,9 @@ CollapsibleGroupBox {
 //                            console.log("currentPosition "+currentPosition)
                         Qt.createQmlObject(frameControllerWidget(controllerName, mask, currentPosition), frameControllerParent, controllerName+"_ControllerWidget");
 
-                        var k=0;
                         for (var i=0; i<mask.length; ++i) {
                             if (mask[i]===1) {
-                                onTargetChanged(controllerName, k, currentPosition[i]);
+                                onTargetChanged(controllerName, i, currentPosition[i]);
                                 k++;
                             }
                         }
