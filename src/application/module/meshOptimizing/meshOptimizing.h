@@ -196,7 +196,6 @@ public slots:
     void exportQuality(const QUrl& file) const;
 
 signals:
-    void optimMessageChanged();
     void modelChanged();
     void isBusyChanged();
 
