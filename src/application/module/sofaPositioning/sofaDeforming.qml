@@ -180,7 +180,7 @@ Item {
                                 onClicked: {
                                     sofaScene.sendGUIEvent("","exportFullModel","");
                                     sofaScene.sendGUIEvent("","exportEntities","");
-                                    context.logDone("Model updated");
+                                    context.logInfo("Model updated");
                                 }
                             }
                         }
