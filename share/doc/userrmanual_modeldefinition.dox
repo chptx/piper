@@ -22,7 +22,7 @@ The following components are defined to describe the mesh and the structure of t
 \li node components: correspond to nodes in the Finite Element Model.
 \li element components: correspond to elements in the Finite Element Model with distinction between one-dimensional, two-dimensional and three-dimensional element type.
 \li group components: correspond to groups of nodes, groups of elements by type or groups of groups.
-\li \ref structcomp: correspond to components used to describe anatomical structure of the model. 
+\li \ref structcomp : correspond to components used to describe anatomical structure of the model. 
 
 \subsection structcomp Piper structural component
 

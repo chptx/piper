@@ -42,7 +42,7 @@ namespace piper {
 
 		template< typename Tcomponent>
 		MeshComponentContainer< Tcomponent>::~MeshComponentContainer() {
-			clear();
+			//clear();
 		}
 
 		template< typename Tcomponent>

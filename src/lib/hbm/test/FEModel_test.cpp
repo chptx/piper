@@ -124,6 +124,9 @@ protected:
 
 	}
 
+    void TearDown() {
+        femodel.clear();
+    }
 
 	void checkNode() {
 		EXPECT_EQ(nbnode, femodel.getNbNode());
@@ -200,7 +203,10 @@ protected:
 				EXPECT_EQ(2, femodel.get<GroupElements2D>( "*SET_SHELL_LIST_TITLE",11)->size());
 				EXPECT_EQ(1, femodel.get<GroupElements3D>( "*SET_SOLID_TITLE",1)->size());
 				EXPECT_EQ(3, femodel.get<GroupGroups>( "*SET_PART_LIST_TITLE",1)->size());
-		}
+                EXPECT_EQ(3, femodel.get<GroupGroups>("*SET_PART_LIST_TITLE", 1)->size());
+                EXPECT_TRUE(femodel.get<GroupElements3D>("*ELEMENT_SOLID", 7000005)->isPart());
+                EXPECT_TRUE(femodel.get<GroupElements3D>("*ELEMENT_SOLID", 7000033)->isPart());
+        }
 		else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 			EXPECT_EQ(1, femodel.getGroupElements3D( femodel.getGroupElements3D().listId()[0]).size());
 			EXPECT_EQ(2, femodel.getGroupElements3D( femodel.getGroupElements3D().listId()[1]).size());
@@ -212,7 +218,9 @@ protected:
 			EXPECT_EQ(3, femodel.getGroupGroups( femodel.getGroupGroups().listId()[1]).size());
 			EXPECT_EQ(9, femodel.getGroupNode( femodel.getGroupNodes().listId()[0]).size());
 			EXPECT_EQ(8, femodel.getGroupNode( femodel.getGroupNodes().listId()[3]).size());
-		}
+            EXPECT_TRUE(femodel.get<GroupElements3D>("SOLID", 7000005)->isPart());
+            EXPECT_TRUE(femodel.get<GroupElements3D>("SOLID", 7000033)->isPart());
+        }
 	}
 
 	void checkFrame()  {
@@ -388,6 +396,7 @@ TEST(FEModel_test, doubleRead)
 	model.clear();
 	model.readModel("data/model_01.vtu");
 	EXPECT_EQ(36, model.getNbNode());
+    model.clear();
 }
 
 TEST(FEModel_test, readWritePreserveModelIntegrity)
@@ -446,6 +455,8 @@ TEST(FEModel_test, readWritePreserveModelIntegrity)
 		EXPECT_GE(1e-6,indexMaxError);
 		EXPECT_GE(1e-6,referenceCoordMaxRelError);
 		EXPECT_GE(1e-6,indexProofMaxError);
+        modelRead.clear();
+        modelWrote.clear();
 	}
 }
 

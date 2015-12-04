@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 2.8.12)
-project(meshOptimizer)
+project(meshoptimizer)
 
 find_package(Boost COMPONENTS system filesystem REQUIRED)
 include_directories(${Boost_INCLUDE_DIR})
@@ -11,24 +11,36 @@ if(MSVC)
 endif()
 
 SET(HEADER_FILES meshOptimizerInterface.h
-	meshQuality.h
-)
+	meshOptimizer.h
+	MeshMesquiteTag.h
+	meshQualityAbstract.h
+	meshQualityVTK.h
+	meshQualityMesquite.h)
 
 SET(SOURCE_FILES meshOptimizerInterface.cpp 
-	meshQuality.cpp
-)
+	meshOptimizer.cpp
+	MeshMesquiteTag.cpp
+    meshQualityAbstract.cpp
+	meshQualityVTK.cpp
+	meshQualityMesquite.cpp)
 
 find_package(VTK 6.2 REQUIRED)
 include(${VTK_USE_FILE})
 
-add_library(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES})
-target_link_libraries(${PROJECT_NAME}  hbm ${VTK_LIBRARIES})
 
+find_package(Mesquite)
+include_directories(${Mesquite_INCLUDE_DIRS})
+link_directories(${Mesquite_LIBRARY_DIRS})
 
-install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
-
-INSTALL (TARGETS ${PROJECT_NAME} DESTINATION lib)
-
+add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES})
+target_link_libraries(${PROJECT_NAME}  hbm ${Mesquite_LIBRARIES} ${VTK_LIBRARIES} anatomyDB)
+if(WIN32)
+	install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
+else()
+	install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib)
+endif()
 install(FILES ${HEADER_FILES} DESTINATION include/piper/meshOptimizer)
 
-#add_subdirectory(test)
+add_subdirectory(test)
+add_dependencies(${PROJECT_NAME} anatomyDB)
+add_dependencies(${PROJECT_NAME} copyAnatomyDb)

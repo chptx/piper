@@ -362,7 +362,8 @@ namespace piper {
 			class setId: public Method {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new setId(*this);};
+                void eval(ParserContext* p);
+                Term* Clone() const { return new setId(*this); };
 			};
 
 

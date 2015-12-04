@@ -368,7 +368,17 @@ ApplicationWindow {
                 moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml")
             }
         }
-    }
+         Action {
+            id: meshoptimizingAction
+            checkable: true
+            text: qsTr("Mesh Optimization")
+            tooltip: qsTr("Mesh Optimization")
+            iconSource: "qrc:///icon/module_smoothing.png"
+            onTriggered: {
+                moduleLoader.setSource("qrc:///module/meshOptimizing/meshOptimizing.qml")
+            }
+        }
+	}
 
 			
 	menuBar: MenuBar {
@@ -548,7 +558,20 @@ ApplicationWindow {
                                 }
                             }
                         }
-                    }
+                        Button {
+                            id: meshoptimizingButton
+                            action: meshoptimizingAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
+                        }
+					}
                 }
                 Button {
                     anchors.bottom: leftPanel.bottom

@@ -9,7 +9,12 @@ A dedicated XML-based language is used to define the rules needed
 to parse the Finite Element Model file format and to define the structure of the HBM according to PIPER description.
 The approach can be used with multiple formats and codes and has been successfully tested against LS-dyna and Pamcrash models. 
 It was selected because it allows the user to implement additional rules for other codes or numerical features without recompiling the software.
-Further evolution will make the syntax more homogeneous of the XML-based language and extend error detection.
+
+To parse a finite element human body model,
+
+\li \ref genstruct : in this file (xml based with extension .pfr), general information and rule to parse the finite element format are defined.
+ This rule format file are available for LS dyna (for both fixed sized and comma separated format) and Pamcrash format. It is possible to define a Format rule file for others finite element format and use it in the PIPER application.
+\li \ref modeldescr : in this file (xml based with extension .pmr),association between some Finite element components (see \ref pageHbmPreparation) and metadata can be defined (see \ref pagemodeldefinition)
 
 Links to obtain information regarding xml format: [W3SCHOOLS (http://www.w3schools.com/xml/)]
 
@@ -18,9 +23,9 @@ Links to obtain information regarding xml format: [W3SCHOOLS (http://www.w3schoo
 
 \n
 <hr>
-\section genstruct Format rule File
+\section genstruct Format rule file
 
-The format rule file define rule to parse keywords for a specific FE format.
+The format rule file define rule to parse keywords for a specific Finite Element format.
 The xml file is organized under the root element "format_description" as follows:
 \li \ref formatinformation
 \li \ref meshcomponent
@@ -172,7 +177,7 @@ Example of \p meshComponent element for LS-Dyna format.\n
 \subsection rule "rule" element
 
 The "rule" element is used to define all operations to be performed when a previously registered \p keyword is found. For each keyword registered  in \ref meshcomponent,
- parsing actions are defined and parsed data are stored in variables (\ref varmanip). These variables are used to create and manipulate \ref pipercomp(s) of the model with \ref pipercompop.
+ parsing actions are defined and parsed data are stored in variables (\ref varmanip). These variables are used to create and manipulate \ref pipercomp of the model with \ref pipercompop.
 
 \code{.xml}					
 <rule keyword="kw">
@@ -647,20 +652,20 @@ Example of "objectParameter" element usage:
 
 
 
-\section examplesrulefiles Examples of format tules files
+\section examplesrulefiles Examples of format rules files
 
 \li \ref rulelsdynafixed
 \li \ref rulelsdynacomma
 \li \ref rulepamchrash
 
 \subsection rulelsdynafixed Example of file for LS Dyna format (fixed size)
-\include Formatrules_LSDyna_Fixed.xml
+\include Formatrules_LSDyna_Fixed.pfr
 
 \subsection rulelsdynacomma  Example of file for LS Dyna format (comma separated value)
-\include Formatrules_LSDyna_Separator.xml
+\include Formatrules_LSDyna_Separator.pfr
 
 \subsection rulepamchrash Example of file for PamCrash format
-\include Formatrules_PamCrash.xml
+\include Formatrules_PamCrash.pfr
 
 
 
@@ -678,9 +683,9 @@ Example of "objectParameter" element usage:
 
 \n
 <hr>
-\section asso Model description file
+\section modeldescr Model description file
 
-The Model description file (xml format) is defined to describe the structure of the Human Body Model according to the description of the \ref pipercomp.\n
+The Model description file (xml based format with extension .pmr) is defined to describe the structure of the Human Body Model according to the description of the \ref pipercomp.\n
 Following PIPER components can be describe:
 \li \ref piperentity
 \li \ref piperentityjoint
@@ -837,10 +842,10 @@ The "parameter" element allows to defined keyword(s) where \ref pipermodelparam 
 \li \ref pamchrash
 
 \subsection lsdyna Example of file for LS Dyna format (fixed size)
-\include model_01_description_LSDyna.xml
+\include model_01_description_LSDyna.pmr
 
 \subsection pamchrash Example of file for PamCrash format
-\include model_01_description_PamCrash.xml
+\include model_01_description_PamCrash.pmr
 
 
 */

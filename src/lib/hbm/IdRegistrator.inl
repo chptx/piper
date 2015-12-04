@@ -43,7 +43,25 @@ namespace piper {
 			return getIdfromIdFormat(detail::IdFormat(key, id, idstr));
 		}
 
-		template <typename T>
+        template <typename T>
+        void IdRegistrator<T>::getId_FE(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const {
+            detail::IdFormat idf = m_map_id_idf.at(idpiper);
+            key = idf.m_k();
+            id = idf.m_id().m_id();
+            if (idf.m_id().m_idstr() != "none")
+                idstr = "";
+            else
+                idstr = idf.m_id().m_idstr();
+        }
+
+        template <typename T>
+        void IdRegistrator<T>::getId_FE(const Id& idpiper, std::string& key, std::string& idstr, Id& id) const {
+            getId_FE(idpiper, key, idstr, id);
+        }
+        
+        
+        
+        template <typename T>
 		bool IdRegistrator<T>::isRegisteredIdFormat(const detail::IdFormat& idf) const{
 			return m_map_idf_id.find(idf) != m_map_idf_id.end();
 		}
