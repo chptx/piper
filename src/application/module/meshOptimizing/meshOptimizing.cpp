@@ -219,7 +219,7 @@ namespace piper {
             m_option[QUALITY_OPT::evaluatedBone] = true;
 
             connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
-            connect(this, &MeshOptimizing::isBusyChanged, &Context::instance(), &Context::isBusy);
+            //connect(this, &MeshOptimizing::isBusy, &Context::instance(), &Context::isBusyChanged);
             //connect(&Context::instance(), &Context::isBusyChanged, this, &MeshOptimizing::isBusyChanged);
 
             //connect(&m_optimWatcher, SIGNAL(started()),
@@ -259,19 +259,9 @@ namespace piper {
             if (m_busy != busy) {
                 m_busy = busy;
                 Context::instance().setBusyModel(m_busy);
-                emit isBusyChanged();
+                Context::instance().isBusyChanged();
+                isBusyChanged();
             }
-        }
-
-        void MeshOptimizing::onOptimStarted() {
-            setBusy(true);
-        }
-
-        void MeshOptimizing::onOptimFinished() {
-            setBusy(false);
-            Context::log() << DONE << lendl;
-            m_tablemodel->layoutAboutToBeChanged();
-            emit modelChanged();
         }
 
         void MeshOptimizing::setOptimizer() {

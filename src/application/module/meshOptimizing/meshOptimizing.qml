@@ -19,7 +19,7 @@ Item {
 
 
     SplitView {
-        enabled:!context.isBusy
+        enabled:!myMeshoptimizing.isBusy
         anchors.fill: parent
         orientation: Qt.Horizontal
         Rectangle {
@@ -30,7 +30,7 @@ Item {
             //width: parent.width
             //height: parent.height
             TableView {
-                enabled:!context.isBusy
+                enabled:!myMeshoptimizing.isBusy
                 id: tablevtk
                 Layout.minimumWidth: rect.width
                 Layout.fillHeight: true
@@ -75,7 +75,7 @@ Item {
                 } // TableViewColumn
             } // TableView VTK
             TableView {
-                enabled:!context.isBusy
+                enabled:!myMeshoptimizing.isBusy
                 id: tablemesquite
                 Layout.minimumWidth: rect.width
                 Layout.fillHeight: true
@@ -140,7 +140,7 @@ Item {
 
 
         Rectangle {
-            enabled:!context.isBusy
+            enabled:!myMeshoptimizing.isBusy
             id: optimGUI
             width: 300
             color: "#aaa2a2"

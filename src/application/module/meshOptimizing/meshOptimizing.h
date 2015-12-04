@@ -186,8 +186,6 @@ public:
 
 public slots:
     void reset();
-    void onOptimStarted();
-    void onOptimFinished();
     void optimMesh();
     bool computeQuality();
     void setoptionInverted(const QVariant &value);
