@@ -45,7 +45,7 @@ def createScene(rootNode):
 
     sceneCommon.scene.param.GPType = "332"
 
-    sceneCommon.scene.material.data["fat"]["youngModulus"]=50e3
+#    sceneCommon.scene.material.data["fat"]["youngModulus"]=50e3
 
     sceneCommon.scene.createScene()
 
