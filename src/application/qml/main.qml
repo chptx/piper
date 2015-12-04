@@ -337,7 +337,7 @@ ApplicationWindow {
 //            }
 //        }
         Action {
-            id: sofaPositioningAction
+            id: physPositioningInteractiveAction
             checkable: true
             text: qsTr("Positioning")
             tooltip: qsTr("Physics based Interactive Positioning")
@@ -348,14 +348,14 @@ ApplicationWindow {
             }
         }
         Action {
-            id: sofaPositioningFEMAction
+            id: physPositioningDeformationAction
             checkable: true
             text: qsTr("Deformation")
             tooltip: qsTr("Physics based Positioning Deformation")
             iconSource: "qrc:///icon/module_positioning_physics.png"
             onToggled: {
                 if (checked)
-                    moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioningFEM.qml")
+                    moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml")
             }
         }
          Action {
@@ -512,8 +512,7 @@ ApplicationWindow {
 //                            }
 //                        }
 						Button {
-							id: sofaPositioningButton
-                            action: sofaPositioningAction
+                            action: physPositioningInteractiveAction
                             text: ""
                             style: ButtonStyle {
                                 padding {
@@ -525,8 +524,7 @@ ApplicationWindow {
                             }
                         }
                         Button {
-                            id: sofaPositioningFEMButton
-                            action: sofaPositioningFEMAction
+                            action: physPositioningDeformationAction
                             text: ""
                             style: ButtonStyle {
                                 padding {

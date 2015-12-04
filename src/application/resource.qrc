@@ -30,5 +30,8 @@
         <file>qml/ModuleParameter.qml</file>
         <file>module/sofaPositioning/sofaPositioningFEM.qml</file>
         <file>icon/configure.png</file>
+        <file>module/sofaPositioning/sofaDeforming.qml</file>
+        <file>icon/arrow-right.png</file>
+        <file>icon/arrow-left.png</file>
     </qresource>
 </RCC>

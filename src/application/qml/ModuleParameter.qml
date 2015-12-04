@@ -53,7 +53,7 @@ Dialog {
             GridLayout {
                 columns: 2
                 Label {
-                    text: "Hexahedron size: "
+                    text: "voxel size: "
                 }
                 SpinBox {
                     minimumValue: 0
@@ -61,9 +61,21 @@ Dialog {
                     decimals: 3
                     stepSize: 0.001 // 1 mm
                     suffix: "m"
-                    value: moduleParameter.PhysPosiDefo_hexahedronSize
+                    value: moduleParameter.PhysPosiDefo_voxelSize
                     onValueChanged: {
-                        moduleParameter.PhysPosiDefo_hexahedronSize=value;
+                        moduleParameter.PhysPosiDefo_voxelSize=value;
+                    }
+                }
+                Label {
+                    text: "affine density: "
+                }
+                SpinBox {
+                    minimumValue: 0
+                    maximumValue: 10000
+                    suffix: "/m3"
+                    value: moduleParameter.PhysPosiDefo_affineDensity
+                    onValueChanged: {
+                        moduleParameter.PhysPosiDefo_affineDensity=value;
                     }
                 }
             }
