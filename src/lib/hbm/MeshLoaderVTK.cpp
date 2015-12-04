@@ -109,12 +109,12 @@ namespace piper {
             coords->SetNumberOfComponents(3);
             coords->SetNumberOfTuples(femodel.getNbNode());
 
-            for (auto i = 1; i <= femodel.getNbNode(); i++) {
+            for (auto i = 0; i < femodel.getNbNode(); i++) {
                 double coord[3];
                 coord[0] = femodel.getNode(i).getCoordX();
                 coord[1] = femodel.getNode(i).getCoordY();
                 coord[2] = femodel.getNode(i).getCoordZ();
-                coords->SetTuple(i-1, coord);
+                coords->SetTuple(i, coord);
             }
             vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
             points->SetData(coords);
@@ -129,7 +129,7 @@ namespace piper {
                 ElemDef curelem = elem1D.curDef(ite)->get();
                 veid.push_back(elem1D.curId(ite));
                 for (auto n = 0; n < curelem.size(); ++n)
-                    list[n] = curelem[n]-1;
+                    list[n] = curelem[n];
                 m_mesh->InsertNextCell(VTK_LINE, 2, list);
             }
 
@@ -139,7 +139,7 @@ namespace piper {
                 ElemDef curelem = elem2D.curDef(ite)->get();
                 veid.push_back(elem2D.curId(ite));
                 for (auto n = 0; n<curelem.size(); ++n)
-                    list[n] = curelem[n]-1;
+                    list[n] = curelem[n];
                 if ((elem2D.curDef(ite)->getType() == ELT_TRI) || (elem2D.curDef(ite)->getType() == ELT_TRI_THICK))
                     m_mesh->InsertNextCell(VTK_TRIANGLE, 3, list);
                 else
@@ -152,7 +152,7 @@ namespace piper {
                 ElemDef curelem = elem3D.curDef(ite)->get();
                 veid.push_back(elem3D.curId(ite));
                 for (auto n = 0; n<curelem.size(); ++n)
-                    list[n] = curelem[n]-1;
+                    list[n] = curelem[n];
                 if (elem3D.curDef(ite)->getType() == ELT_HEXA)
                     m_mesh->InsertNextCell(VTK_HEXAHEDRON, curelem.size(), list);
                 else if (elem3D.curDef(ite)->getType() == ELT_PENTA)

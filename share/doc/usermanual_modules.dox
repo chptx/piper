@@ -10,4 +10,5 @@ Here describe the help for the following modules:
 - \subpage moduleSofaPositioning
 - \subpage modulesofasmoothing
 - \subpage modulescalingparameter
+- \subpage modulemeshoptim
 */
