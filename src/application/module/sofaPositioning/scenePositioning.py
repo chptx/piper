@@ -56,7 +56,7 @@ def createSceneAndController(rootNode):
     rootNode.createObject('RequiredPlugin', name='Anatomy')
 
 #    rootNode.createObject('CompliantImplicitSolver', name='odesolver', stabilization=1, neglecting_compliance_forces_in_geometric_stiffness=False)
-    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1)
+    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1, neglecting_compliance_forces_in_geometric_stiffness=False)
 #    rootNode.createObject('LDLTSolver', name='numsolver', regularization=1e-16)
 #    rootNode.createObject('MinresSolver', name='numsolver', iterations=250, precision=1e-14)
     rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
@@ -67,10 +67,10 @@ def createSceneAndController(rootNode):
     for slidingContact in sceneCommon.scene.slidingContacts.values():
         slidingContact.node.createObject('VisualStyle', name="visualStyle", displayFlags="hideMapping")
 
-    if not sceneCommon.scene.nodes["dofRigid"] is None:
-        sceneCommon.scene.nodes["dofRigid"].createObject('UniformVelocityDampingForceField', template="Rigid3", name="damping", dampingCoefficient=SofaPython.units.damping_from_SI(1))
-    if not sceneCommon.scene.nodes["dofAffine"] is None:
-        sceneCommon.scene.nodes["dofAffine"].createObject('UniformVelocityDampingForceField', template="Affine", name="damping", dampingCoefficient=SofaPython.units.damping_from_SI(1))
+#    if not sceneCommon.scene.nodes["dofRigid"] is None:
+#        sceneCommon.scene.nodes["dofRigid"].createObject('UniformVelocityDampingForceField', template="Rigid3", name="damping", dampingCoefficient=SofaPython.units.damping_from_SI(1))
+#    if not sceneCommon.scene.nodes["dofAffine"] is None:
+#        sceneCommon.scene.nodes["dofAffine"].createObject('UniformVelocityDampingForceField', template="Affine", name="damping", dampingCoefficient=SofaPython.units.damping_from_SI(1))
 
     # all model nodes, to be exported
     global allNodes
