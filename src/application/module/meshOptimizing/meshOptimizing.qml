@@ -19,7 +19,6 @@ Item {
 
 
     SplitView {
-        enabled:!myMeshoptimizing.isBusy
         anchors.fill: parent
         orientation: Qt.Horizontal
         Rectangle {
@@ -27,19 +26,12 @@ Item {
             Layout.fillHeight: true
             Layout.fillWidth: true
             id:rect
-            //width: parent.width
-            //height: parent.height
             TableView {
-                enabled:!myMeshoptimizing.isBusy
                 id: tablevtk
                 Layout.minimumWidth: rect.width
                 Layout.fillHeight: true
                 Layout.fillWidth: true
-                //height: rect.height
-                //width: rect.width
                 anchors.fill: rect
-                //anchors.top: rect.top
-                //anchors.left: rect.left
                 selectionMode:SelectionMode.NoSelection
                 model: myMeshoptimizing.getModel()
                 visible: true
@@ -75,16 +67,11 @@ Item {
                 } // TableViewColumn
             } // TableView VTK
             TableView {
-                enabled:!myMeshoptimizing.isBusy
                 id: tablemesquite
                 Layout.minimumWidth: rect.width
                 Layout.fillHeight: true
                 Layout.fillWidth: true
-                //height: rect.height
-                //width: rect.width
                 anchors.fill: rect
-                //anchors.top: rect.top
-                //anchors.left: rect.left
                 selectionMode:SelectionMode.NoSelection
                 model: myMeshoptimizing.getModel()
                 visible: false
@@ -140,98 +127,52 @@ Item {
 
 
         Rectangle {
-            enabled:!myMeshoptimizing.isBusy
             id: optimGUI
             width: 300
             color: "#aaa2a2"
-            //border.color: "black"
-            //Layout.maximumWidth: 300
             Layout.minimumWidth: 300
             Layout.fillHeight: true
             anchors.top: parent.top
             anchors.right: parent.right
-            function reset() {
-                rectVTK.visible=false
-                rectMES.visible=false
-                applySaveQuality.visible=false
-            }
-            function update() {
-                if (selectMetric.currentIndex===0) {
-                    rectVTK.visible=true
-                    rectMES.visible=false
-                    vtkjacobian.maximumValue=myMeshoptimizing.getMaxMetricValue(qsTr("scaledjacobian"))
-                    vtkjacobian.minimumValue=myMeshoptimizing.getMinMetricValue(qsTr("scaledjacobian"))
-                    vtkjacobian.value=myMeshoptimizing.getThreshold(qsTr("scaledjacobian"))
-                }
-                else if (selectMetric.currentIndex===1) {
-                    rectVTK.visible=false
-                    rectMES.visible=true
-                    mesmeanratio.maximumValue=myMeshoptimizing.getMaxMetricValue(qsTr("meanratio"))
-                    mesmeanratio.minimumValue=myMeshoptimizing.getMinMetricValue(qsTr("meanratio"))
-                    mesmeanratio.value=myMeshoptimizing.getThreshold(qsTr("meanratio"))
-                    applyMeshOptim.visible=true
-                }
-                applySaveQuality.visible=true
-            }
-            Component.onCompleted: {
-                context.modelChanged.connect(optimGUI.reset);
-                optioninverted.setoptionInverted.connect(myMeshoptimizing.setoptionInverted)
-                optionmeanratio.setoptionMeanRatio.connect(myMeshoptimizing.setoptionMeanRatio)
-                optionbones.setoptionBones.connect(myMeshoptimizing.setoptioncomputeBoneQuality)
-                myMeshoptimizing.computeQualityDone.connect(optimGUI.update)
-            }
-
-
 
             ComboBox {
                 id: selectMetric
                 model: [ "VTK", "Mesquite" ]
-                //currentIndex: 0
                 anchors.top: optimGUI.top
                 anchors.topMargin: 10
                 anchors.right: optimGUI.right
                 anchors.rightMargin: 10
                 anchors.left: optimGUI.left
                 anchors.leftMargin: 10
-
+                Component.onCompleted: {
+                    //console.info(myMeshoptimizing.metric)
+                    if(myMeshoptimizing.metric==="VTK")
+                        selectMetric.currentIndex=0
+                    else if (myMeshoptimizing.metric==="Mesquite")
+                        selectMetric.currentIndex=1
+                }
+                Connections {
+                    target: myMeshoptimizing
+                    onMetricChanged: {
+                        if(myMeshoptimizing.metric==="VTK")
+                            selectMetric.currentIndex=0
+                        else if (myMeshoptimizing.metric==="Mesquite")
+                            selectMetric.currentIndex=1
+                    }
+                }
                 onCurrentIndexChanged: {
+                    myMeshoptimizing.metric = model[currentIndex]
                     if (currentIndex===0) {
-                        //console.info("active vtk " + currentText)
-                        myMeshoptimizing.setMetric( model[currentIndex])
                         tablevtk.model=myMeshoptimizing.getModel()
-                        if (myMeshoptimizing.isQualityComputed()) {
-                            rectVTK.visible=true
-                           applySaveQuality.visible=true
-                        }
-                        else {
-                            rectVTK.visible=false
-                            applySaveQuality.visible=false
-                        }
-                        rectMES.visible=false
                         tablemesquite.visible=false
                         tablevtk.visible=true
                         tablevtk.width=tablemesquite.width
-                        applyMeshOptim.visible=false;
                     }
                     else if (currentIndex===1) {
-                        //console.info("active mesquite")
-                        myMeshoptimizing.setMetric( model[currentIndex])
                         tablemesquite.model=myMeshoptimizing.getModel()
-                        rectVTK.visible=false
-                        if (myMeshoptimizing.isQualityComputed()) {
-                            rectMES.visible=true
-                            applyMeshOptim.visible=true
-                            applySaveQuality.visible=true
-                        }
-                        else {
-                            rectMES.visible=false
-                            applyMeshOptim.visible=false
-                            applySaveQuality.visible=false
-                        }
                         tablemesquite.visible=true
                         tablevtk.visible=false
                         tablemesquite.width=tablevtk.width
-                        applyMeshOptim.visible=false;
                     }
                 }
             } // Button
@@ -244,17 +185,17 @@ Item {
                 anchors.rightMargin: 10
                 anchors.left: optimGUI.left
                 anchors.leftMargin: 10
-				text: qsTr("Compute Quality for Skeleton")
-                checked: true
-                signal setoptionBones(bool value)
-                onClicked: {
-                    optimGUI.reset()
-                    optionbones.setoptionBones(optionbones.checked)
+                text: qsTr("Compute Quality for Skeleton")
+                onClicked: myMeshoptimizing.optionBone=checked
+                Component.onCompleted: checked = myMeshoptimizing.optionBone
+                Connections {
+                    target: myMeshoptimizing
+                    onOptionBoneChanged: optionbones.checked = myMeshoptimizing.optionBone
                 }
             }
-			
-			
-			Button {
+
+
+            Button {
                 id: computeQuality
                 anchors.top: optionbones.bottom
                 anchors.topMargin: 10
@@ -273,7 +214,16 @@ Item {
                 anchors.left: optimGUI.left
                 anchors.leftMargin: 10
                 action: applyMeshOptimAction
-                visible: false
+                Component.onCompleted: visible = myMeshoptimizing.qualityStatus
+                Connections {
+                    target: myMeshoptimizing
+                    onQualityStatusChanged: {
+                        if (myMeshoptimizing.metric===qsTr("Mesquite"))
+                            applyMeshOptim.visible = myMeshoptimizing.qualityStatus
+                        else
+                            applyMeshOptim.visible = false
+                    }
+                }
             } // Button
             Button {
                 id: applySaveQuality
@@ -284,14 +234,17 @@ Item {
                 anchors.left: optimGUI.left
                 anchors.leftMargin: 10
                 action: applySaveQualityAction
-                visible: true
+                Component.onCompleted: visible = myMeshoptimizing.qualityStatus
+                Connections {
+                    target: myMeshoptimizing
+                    onQualityStatusChanged: applySaveQuality.visible = myMeshoptimizing.qualityStatus
+                }
             } // Button
 
 
             property double valueSlider : 50
             Rectangle {
                 id: rectVTK
-                visible: false
                 border.color: "black"
                 anchors.top: computeQuality.bottom
                 anchors.topMargin: 10
@@ -301,12 +254,29 @@ Item {
                 anchors.rightMargin: 5
                 anchors.left: optimGUI.left
                 anchors.leftMargin: 5
+                Component.onCompleted: visible = myMeshoptimizing.qualityStatus
+                Connections {
+                    target: myMeshoptimizing
+                    onQualityStatusChanged: {
+                        //console.log(" qualityStatus : " + myMeshoptimizing.qualityStatus)
+                        if (myMeshoptimizing.metric===qsTr("VTK")) {
+                            rectVTK.visible = myMeshoptimizing.qualityStatus
+                            if (myMeshoptimizing.qualityStatus) {
+                                vtkjacobian.maximumValue=myMeshoptimizing.getMaxMetricValue(qsTr("scaledjacobian"))
+                                vtkjacobian.minimumValue=myMeshoptimizing.getMinMetricValue(qsTr("scaledjacobian"))
+                                vtkjacobian.value=myMeshoptimizing.getThreshold(qsTr("scaledjacobian"))
+                            }
+                        }
+                        else
+                            rectVTK.visible = false
+                    }
+                }
                 Text {
                     id: thresholdmetric
                     text:"Scaled Jacobian Threshold: "
                     font.pointSize: 9
                     horizontalAlignment: Text.AlignLeft
-                    width: 2*parent.width/3
+                    width: 2*rectVTK.width/3
                     anchors.top: rectVTK.top
                     anchors.topMargin: 10
                     anchors.left: rectVTK.left
@@ -329,7 +299,6 @@ Item {
                 Slider {
                     id: vtkjacobian
                     stepSize: 0
-                    //tickmarksEnabled: true
                     anchors.top: rectVTK.top
                     anchors.topMargin: 50
                     anchors.right: rectVTK.right
@@ -347,10 +316,9 @@ Item {
                         }
                     }
                 }
-            }//rectVTK
+            }//rectMES
             Rectangle {
                 id: rectMES
-                visible: false
                 border.color: "black"
                 anchors.top: computeQuality.bottom
                 anchors.topMargin: 10
@@ -360,12 +328,38 @@ Item {
                 anchors.rightMargin: 5
                 anchors.left: optimGUI.left
                 anchors.leftMargin: 5
+                Component.onCompleted: visible = myMeshoptimizing.qualityStatus
+                Connections {
+                    target: myMeshoptimizing
+                    onQualityStatusChanged: {
+                        if (myMeshoptimizing.metric===qsTr("Mesquite")) {
+                            rectMES.visible = myMeshoptimizing.qualityStatus
+                            if (myMeshoptimizing.qualityStatus) {
+                                mesmeanratio.maximumValue=myMeshoptimizing.getMaxMetricValue(qsTr("meanratio"))
+                                mesmeanratio.minimumValue=myMeshoptimizing.getMinMetricValue(qsTr("meanratio"))
+                                mesmeanratio.value=myMeshoptimizing.getThreshold(qsTr("meanratio"))
+                            }
+                            meanrationafter.visible = myMeshoptimizing.optimStatus
+                            invafter.visible = myMeshoptimizing.optimStatus
+                        }
+                        else {
+                            rectMES.visible = false
+                        }
+                    }
+                }
+                Connections {
+                    target: myMeshoptimizing
+                    onOptimStatusChanged: {
+                        meanrationafter.visible = myMeshoptimizing.optimStatus
+                        invafter.visible = myMeshoptimizing.optimStatus
+                    }
+                }
                 Text {
                     id: thresholdmetricMes
                     text: qsTr("Mean Ratio Threshold: ")
                     font.pointSize: 9
                     horizontalAlignment: Text.AlignLeft
-                    width: 2*parent.width/3
+                    width: 2*rectMES.width/3
                     anchors.top: rectMES.top
                     anchors.topMargin: 10
                     anchors.left: rectMES.left
@@ -400,8 +394,6 @@ Item {
                     updateValueWhileDragging: true
                     onPressedChanged: {
                         if (pressed==false) {
-                            meanrationafter.visible=false
-                            invafter.visible=false
                             myMeshoptimizing.setThreshold(qsTr("meanratio"),value)
                             myMeshoptimizing.computeQuality()
                         }
@@ -416,19 +408,21 @@ Item {
                     CheckBox {
                         id: optioninverted
                         text: qsTr("Remove inverted elements")
-                        checked: true
-                        signal setoptionInverted(bool value)
-                        onClicked: {
-                            optioninverted.setoptionInverted(optioninverted.checked)
+                        onClicked: myMeshoptimizing.optionElementInv=checked
+                        Component.onCompleted: checked = myMeshoptimizing.optionElementInv
+                        Connections {
+                            target: myMeshoptimizing
+                            onOptionElementInvChanged: optioninverted.checked = myMeshoptimizing.optionElementInv
                         }
                     }
                     CheckBox {
                         id: optionmeanratio
                         text: qsTr("Improve mean ratio")
-                        checked: true
-                        signal setoptionMeanRatio(bool value)
-                        onClicked: {
-                            optionmeanratio.setoptionMeanRatio(optionmeanratio.checked)
+                        onClicked: myMeshoptimizing.optionElementMeanRatio=checked
+                        Component.onCompleted: checked = myMeshoptimizing.optionElementMeanRatio
+                        Connections {
+                            target: myMeshoptimizing
+                            onOptionElementMeanRatioChanged: optionmeanratio.checked = myMeshoptimizing.optionElementMeanRatio
                         }
                     }
                 }
@@ -440,34 +434,21 @@ Item {
         id: computeQualityAction
         text: qsTr("Compute Quality")
         shortcut: StandardKey.Refresh
-        onTriggered: {
-            myMeshoptimizing.computeQuality()
-            //if (myMeshoptimizing.computeQuality()===true) {
-
-            }
-        //}
+        onTriggered: myMeshoptimizing.computeQuality()
     }
 
     Action {
         id: applyMeshOptimAction
         text: qsTr("Apply Mesh Optimization")
         shortcut: StandardKey.Refresh
-        onTriggered: {
-            myMeshoptimizing.optimMesh()
-            if (selectMetric.currentIndex===1) {
-                meanrationafter.visible=true
-                invafter.visible=true
-            }
-        }
+        onTriggered: myMeshoptimizing.optimMesh()
     }
 
     Action {
         id: applySaveQualityAction
         text: qsTr("Save Quality")
         shortcut: StandardKey.Refresh
-        onTriggered: {
-            saveQualityDialog.open()
-        }
+        onTriggered: saveQualityDialog.open()
     }
 
     FileDialog {
@@ -475,8 +456,6 @@ Item {
         title: qsTr("Save quality as...")
         selectExisting: false
         nameFilters: ["Quality files (*.csv)"]
-        onAccepted: {
-            myMeshoptimizing.exportQuality(saveQualityDialog.fileUrl)
-        }
+        onAccepted: myMeshoptimizing.exportQuality(saveQualityDialog.fileUrl)
     }
 }
