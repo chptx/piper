@@ -1,4 +1,3 @@
-import tempfile
 import os.path
 
 import Sofa
@@ -22,7 +21,7 @@ Compliant.StructuralAPI.geometric_stiffness = 2
 
 def createSceneAndController(rootNode):
 
-    tmpDir = os.path.join(tempfile.gettempdir(),"piper")
+    tmpDir = os.path.join(piper.common.Context.instance().tempDirectoryPath(),"piper")
     if not os.path.exists(tmpDir):
         print "[sofaPositionning] ERROR: run prepare first"
         return
