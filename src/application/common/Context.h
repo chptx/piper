@@ -11,6 +11,8 @@
 #	define PIPERCOMMON_EXPORT
 #endif
 
+#include <boost/filesystem.hpp>
+
 #include <QObject>
 #include <QList>
 #include <QUrl>
@@ -61,6 +63,11 @@ public:
 	void setBusyTarget(bool busy);
 	void setBusyEnv(bool busy);
 	bool isBusy() const;
+
+    /** @return a safe temporary dir to be used in the piper application
+     * @todo make it process dependent to avoid clashes when several application run at the same time.
+     */
+    std::string tempDirectoryPath() const {return (boost::filesystem::temp_directory_path() / "piper").string();}
 
 	bool hasModel() { return !m_model.empty(); }
 

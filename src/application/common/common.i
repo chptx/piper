@@ -41,6 +41,8 @@ public:
     piper::hbm::TargetList& target();
     piper::ModuleParameter& moduleParameter();
 
+    std::string tempDirectoryPath() const;
+
     void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
     void openModel(std::string const& modelFile);
     void saveModel(std::string const& modelFile);
