@@ -19,7 +19,6 @@
         <file>icon/module_personalizing_kriging.png</file>
         <file>icon/module_display.png</file>
         <file>icon/module_parameter.png</file>
-        <file>icon/module_positioning_physics.png</file>
         <file>icon/module_check.png</file>
         <file>icon/module_smoothing.png</file>
         <file>qml/ImportFEModelDialog.qml</file>
@@ -34,5 +33,7 @@
         <file>module/sofaPositioning/sofaDeforming.qml</file>
         <file>icon/arrow-right.png</file>
         <file>icon/arrow-left.png</file>
+        <file>icon/module_physics_positioning_deformation.png</file>
+        <file>icon/module_physics_positioning_interactive.png</file>
     </qresource>
 </RCC>

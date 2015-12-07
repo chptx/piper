@@ -341,7 +341,7 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Positioning")
             tooltip: qsTr("Physics based Interactive Positioning")
-            iconSource: "qrc:///icon/module_positioning_physics.png"
+            iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
             onToggled: {
                 if (checked)
                     moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
@@ -352,7 +352,7 @@ ApplicationWindow {
             checkable: true
             text: qsTr("Deformation")
             tooltip: qsTr("Physics based Positioning Deformation")
-            iconSource: "qrc:///icon/module_positioning_physics.png"
+            iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
             onToggled: {
                 if (checked)
                     moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml")
