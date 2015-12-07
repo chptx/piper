@@ -86,6 +86,7 @@ def addAnatomicalFrames():
                 print "ERROR: unknown landmark:", Anatomy.boneFrameISB.frameLandmarks(frame)[0]
                 continue
             rigid = None
+            # look for the correct bone to attach the anatomical frame to
             dbEntityList = piper.anatomyDB.getLandmarkBoneList(Anatomy.boneFrameISB.frameLandmarks(frame)[0])
             for dbEntity in dbEntityList:
                 if dbEntity in scene.rigids:
