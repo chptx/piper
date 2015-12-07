@@ -184,7 +184,7 @@ namespace piper {
 			void delNode(const std::vector<Id>& vnid);
 			void delNode(const Id nid);
 			// ------------- Utilities: Node -------------
-			int getNbNode() const {return m_nodes.size();}
+			std::size_t getNbNode() const {return m_nodes.size();}
 			const Nodes& getNodes() const {return m_nodes;}
 			Nodes& getNodes() {return m_nodes;}
 			bool hasNode(const Id& id) const;
@@ -196,48 +196,48 @@ namespace piper {
             */
             Id getMaxNodeId();
 			// ------------- Utilities: Elements3D -------------
-			int getNbElement3D() const {return m_elem3D.size();}
+			std::size_t getNbElement3D() const {return m_elem3D.size();}
 			const Elements3D& getElements3D() const {return m_elem3D;}
             Element3D const& getElement3D(const Id& id) const;
 			// ------------- Utilities: Elements2D -------------
-			int getNbElement2D() const {return m_elem2D.size();}
+			std::size_t getNbElement2D() const { return m_elem2D.size(); }
 			const Elements2D& getElements2D() const {return m_elem2D;}
             Element2D const& getElement2D(const Id& id) const;
 			// ------------- Utilities: Elements1D -------------
-			int getNbElement1D() const {return m_elem1D.size();}
+			std::size_t getNbElement1D() const { return m_elem1D.size(); }
 			const Elements1D& getElements1D() const {return m_elem1D;}
             Element1D const& getElement1D(const Id& id) const;
 			// ------------- Utilities: Groups -------------
 			void cleanEmptyGroups();
 			// ------------- Utilities: GroupElements3D -------------
-			int getNbGroupElements3D() const {return m_gelem3d.size();}
+			std::size_t getNbGroupElements3D() const { return m_gelem3d.size(); }
 			const ContGroupElements3D& getGroupElements3D() const {return m_gelem3d;}
 			GroupElements3D const& getGroupElements3D(const Id& id) const;
 			// ------------- Utilities: GroupElements2D -------------
-			int getNbGroupElements2D() const {return m_gelem2d.size();}
+			std::size_t getNbGroupElements2D() const { return m_gelem2d.size(); }
 			const ContGroupElements2D& getGroupElements2D() const {return m_gelem2d;}
 			GroupElements2D const& getGroupElements2D(const Id& id) const;
 			GroupElements2D& getGroupElements2D(const Id& id);
 			// ------------- Utilities: GroupElements1D -------------
-			int getNbGroupElements1D() const {return m_gelem1d.size();}
+			std::size_t getNbGroupElements1D() const { return m_gelem1d.size(); }
 			const ContGroupElements1D& getGroupElements1D() const {return m_gelem1d;}
 			GroupElements1D const& getGroupElements1D(const Id& id) const;
 			// ------------- Utilities: GroupGroups -------------
-			int getNbGroupGroups() const {return m_ggroup.size();}
+			std::size_t getNbGroupGroups() const { return m_ggroup.size(); }
 			const ContGroupGroups& getGroupGroups() const {return m_ggroup;}
 			GroupGroups const& getGroupGroups(const Id& id) const;
 			// ------------- Utilities: GroupNode -------------
-			int getNbGroupNode() const {return m_gnodes.size();}
+			std::size_t getNbGroupNode() const { return m_gnodes.size(); }
 			const ContGroupNodes& getGroupNodes() const {return m_gnodes;}
 			GroupNode const& getGroupNode(const Id& id) const;
 			// ------------- Utilities: Frames -------------
-			int getNbFrames() const {return m_frames.size();}
+			std::size_t getNbFrames() const { return m_frames.size(); }
 			const Frames& getFrames() const {return m_frames;}
 			Frame const& getFrame(const Id& id) const;
 			void normalizedFrame( std::string const& unit);
 			void restoreFrame();
 			// ------------- Utilities: Parameters -------------
-			int getNbParameters() const {return m_parameters.size();}
+			std::size_t getNbParameters() const { return m_parameters.size(); }
 			const FEModelParameters& getParameters() const {return m_parameters;}
 			FEModelParameter const& getFEModelParameter(const Id& id) const;
 			void setParametersValue( const Id& id, std::string const& name, std::vector<double>const& value);
