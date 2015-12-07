@@ -2921,7 +2921,10 @@ void ModelDisplayGLWidget::repositioning(){
 		//Knee
 		std::cout << "knee repositioning starts at an angle " << flexion_angle << std::endl;
 		act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
+//		act.FlexionLeftKneeContours(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
 		act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+
+
 		std::cout << "knee repositioning ends at angle " << flexion_angle << std::endl;
 		m_meta.setids.clear();
 		m_meta.setids = sidnode;
