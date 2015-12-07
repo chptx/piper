@@ -82,7 +82,7 @@ def addAnatomicalFrames():
 #            piper.common.logWarning("Missing landmarks {0} - Anatomical frame ignored: {1}".format(str(missingLandmarks),frame))
         if not framePosition is None:
             # to which bone belongs this landmark ?
-            if not piper.anatomyDB.isLandmark(Anatomy.boneFrameISB.frameLandmarks(frame)[0]):
+            if not piper.anatomyDB.exists(Anatomy.boneFrameISB.frameLandmarks(frame)[0]) or not piper.anatomyDB.isLandmark(Anatomy.boneFrameISB.frameLandmarks(frame)[0]):
                 print "ERROR: unknown landmark:", Anatomy.boneFrameISB.frameLandmarks(frame)[0]
                 continue
             rigid = None
