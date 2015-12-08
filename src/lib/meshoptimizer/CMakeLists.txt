@@ -28,7 +28,7 @@ find_package(VTK 6.2 REQUIRED)
 include(${VTK_USE_FILE})
 
 
-find_package(Mesquite)
+find_package(Mesquite REQUIRED)
 include_directories(${Mesquite_INCLUDE_DIRS})
 link_directories(${Mesquite_LIBRARY_DIRS})
 
