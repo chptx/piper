@@ -386,17 +386,23 @@ namespace piper {
             Mesquite2::MsqError err;
             Mesquite2::ShapeImprovementWrapper myShapeImprover;
             myShapeImprover.quality_assessor().disable_printing_results();
+            myShapeImprover.set_fixed_vertex_mode(Mesquite2::Settings::FixedVertexMode::FIXED_FLAG);
             myShapeImprover.run_instructions(this, err);
         }
 
 
-        void meshOptimizer::optmizeMesh_Untangle() {
+        int meshOptimizer::optmizeMesh_Untangle() {
             Mesquite2::MsqError err;
             Mesquite2::UntangleWrapper myUntangle;
             myUntangle.set_untangle_metric(Mesquite2::UntangleWrapper::UntangleMetric::SHAPESIZE);
             myUntangle.set_cpu_time_limit(600);
             myUntangle.quality_assessor().disable_printing_results();
             myUntangle.run_instructions(this, err);
+            int nbinverted, tmp;
+            nbinverted = 0;
+            tmp = 0;
+            myUntangle.quality_assessor().get_inverted_element_count(nbinverted, tmp, err);
+            return (nbinverted + tmp);
         }
 
         void meshOptimizer::set_all_fixed_flags(bool value, Mesquite2::MsqError& err) {

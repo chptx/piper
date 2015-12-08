@@ -24,7 +24,7 @@ namespace piper {
         };
         class MESHOPTIMIZER_EXPORT meshOptimizer : public Mesquite2::Mesh{
         public:
-            void optmizeMesh_Untangle();
+            int optmizeMesh_Untangle();
             void optmizeMesh_ShapeSizeImprover();
 
         public:
@@ -33,8 +33,8 @@ namespace piper {
             void setMesh(hbm::FEModel& femodel, DIM dim=DIM::ALL);
             //void setMesh(std::vector<hbm::ElemDef>& elemdef, hbm::Nodes& nd);
             int get_NumberNoFixedNodes();
-            int getNumberVertices() const { return coord.size(); };
-            int getNumberElements() const { return elements.size(); };
+            std::size_t getNumberVertices() const { return coord.size(); };
+            std::size_t getNumberElements() const { return elements.size(); };
             void optmizeMesh();
             bool getVertexHandle(Mesquite2::Mesh::VertexHandle& handle, hbm::Id& id, Mesquite2::MsqError &err);
             bool getElementHandle(Mesquite2::Mesh::VertexHandle& handle, hbm::Id& id, Mesquite2::MsqError &err);
