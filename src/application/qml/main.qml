@@ -627,7 +627,7 @@ ApplicationWindow {
     }
 
      BodyDimTargetGenDialog {
-        id: myBodyDimTargetGenDialog
+         id: myBodyDimTargetGenDialog
     }
 
 	ImportEnvModelDialog {
@@ -727,7 +727,8 @@ onAccepted: {
         console.log("Open anthropometric database.")
         myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
                             busyIndicator:false
-        }
+}
+
     }
 
     FileDialog {

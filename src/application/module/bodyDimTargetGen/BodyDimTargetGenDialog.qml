@@ -21,12 +21,17 @@ Dialog {
 	 property var values:[]
 	 property var valuesName:[]
 	 property var initialValues:[]
+	 property var subjectsName:[]
+	 property var subjectsWidget:[]
+	 property var variablesName:[]
+	 property var variablesWidget:[]
+	 property var mywidget;
 
 
  	Component.onCompleted: {
         width=500;
-    //    context.modelChanged.connect(resetPropertyWindow);
-
+        context.modelChanged.connect(resetProperties);  //TODOThomasD : create signal  bodyDbChange
+        createGUI();
 	}
 
     Component.onDestruction: {
@@ -39,24 +44,32 @@ Dialog {
 
         property int margin: 10
 
-        Rectangle {
+    Rectangle {
 
-            Layout.fillWidth: true
-			height:250
-	   ColumnLayout {
-            GroupBox {
+        Layout.fillWidth: true
+        height:250
+        ColumnLayout {
+            id:widgetLayout
+        }
+    }
+  /*          GroupBox {
                 Layout.fillWidth: true
                 RowLayout {
                        anchors.fill: parent
-                    ExclusiveGroup { id: radioGroup }
-                    RadioButton {id: subjectChildBtn; text: "child"; exclusiveGroup: radioGroup ; checked:true;
-onClicked:{
-					subject="child"
-						
-									varAge.enabled=true;
-									varWeight.enabled=false;
-									varHeight.enabled=false;
-									allVarsChkbx.checked=false;
+                       ExclusiveGroup { id: radioGroup }
+*/
+             /*          RowLayout{
+                           id: subjectLayout
+
+                      }*/
+//                    RadioButton {id: subjectChildBtn; text: "child"; exclusiveGroup: radioGroup ; checked:true;
+//onClicked:{
+//					subject="child"
+//						
+//									varAge.enabled=true;
+//									varWeight.enabled=false;
+//									varHeight.enabled=false;
+/*									allVarsChkbx.checked=false;
 									varAgeBtn.enabled=true;
 									varAgeBtn.checked=true;
 									varAgeSlider.value=120;
@@ -103,8 +116,8 @@ onClicked:{
 
 									
                             }
-                    }
-					CheckBox {id: percentileChkbx; text: "percentile"; checked: false; 
+                    }*/
+			/*		CheckBox {id: percentileChkbx; text: "percentile"; checked: false; 
                             onClicked:
                             {
                             } 
@@ -124,11 +137,14 @@ onClicked:{
                         }
 
                 }
-            }
-			           GroupBox {
+            }*/
+	/*		           GroupBox {
 						   ExclusiveGroup { id: activeVariable }
 						   ColumnLayout{
-							   RowLayout{
+						       ColumnLayout{
+						           id:variableSliderLayout
+						       }*/
+							/*   RowLayout{
 								   GroupBox{ id:varAge
 										RowLayout{
 								   Label{
@@ -251,8 +267,8 @@ onClicked:{
 										
 										}
 									}
-							   }
-								RowLayout{
+							   }*/
+		/*						RowLayout{
 								   anchors.right: parent.right
 								CheckBox {id: allVarsChkbx; text: "all"; checked: false; 
 								anchors.right: parent.right
@@ -264,14 +280,11 @@ onClicked:{
 											varAgeBtn.enabled=!allVarsChkbx.checked
 											varWeightBtn.enabled=!allVarsChkbx.checked
 											varHeightBtn.enabled=!allVarsChkbx.checked
-
-											
-
 										} 
 									}
 							   }
-
-						   }
+                               */
+				//		   }
 		//RowLayout{	
 		//	anchors.bottom: parent.bottom
 			// Button {
@@ -285,9 +298,9 @@ onClicked:{
             //        action: applyKriging
             //    }
 		//	}
-		}
-    }
-}
+//		}
+ //   }
+//}
 
 	//    RowLayout {
 //         //   anchors.fill: parent
@@ -337,7 +350,137 @@ onClicked:{
 
           //  sofaScene.step()
 //		}
-//	}
+    //	}
+
+        function subjectRadioBtnWidget(index,name)
+        {
+            var widget = "";
+            widget+='        RadioButton {id: subjectBtn'+String(index)+'\n';
+            widget+='           text: "'+name+'"\n';
+            widget+='           exclusiveGroup: radioGroup \n';
+            if(index==0){
+                widget+='           checked:true\n';
+            }
+            widget+='           onClicked:{\n';
+            widget+='               subject="'+name+'"\n';
+            var equationsName = myBodyDimTargetGen.equationsName(name);
+            var setVarChecked = false;
+            for(var i=0;i<variablesName.length;i++){
+                if(myBodyDimTargetGen.subjectHasVariable(name,variablesName[i])){
+                    widget+='               varLayout'+String(i)+'.enabled=true\n';
+                    if(!setVarChecked){
+                        for(var k=0 ; k<variablesName.length;k++){
+                            widget+='               varBtn'+String(k)+'.enabled=true\n';
+                            if(k!=i)
+                                widget+='                   varBox'+String(k)+'.enabled=false\n';
+                            else
+                                widget+='                   varBox'+String(k)+'.enabled=true\n';
+                        }
+                        
+                        widget+='               varBtn'+String(i)+'.checked=true\n';
+                        setVarChecked=true;
+                    }
+                }
+                else{
+                    widget+='               varLayout'+String(i)+'.enabled=false\n';
+                }
+            }    						
+            widget+='               allVarsChkbx.checked=false\n';
+            
+
+            for(var j=0;j<equationsName.length;j++){
+                for(var i=0;i<variablesName.length;i++){
+                    if(myBodyDimTargetGen.equationHasVariable(name,equationsName[j],variablesName[i]) && myBodyDimTargetGen.equationNBVariables(name,equationsName[j])==1) {
+                        var range = myBodyDimTargetGen.variableRange(name,equationsName[j],variablesName[i]);
+                        widget+='               varSlider'+String(i)+'.value='+String((range[1]+range[0])/2)+'\n';
+                        widget+='               varSlider'+String(i)+'.minimumValue='+String(range[0])+'\n';
+                        widget+='               varSlider'+String(i)+'.maximumValue='+String(range[1])+'\n';
+                        var unitLabel = myBodyDimTargetGen.variableUnit(name,equationsName[j],variablesName[i]);
+                        widget+='               varUnitLabel'+String(i)+'.text="'+unitLabel+'"\n';
+                        widget+='               varNameLabel'+String(i)+'.text="'+equationsName[j]+'"\n';
+                    }
+                }
+            }
+            widget+='           }\n';
+            widget+='       }\n';
+            return widget;
+        }
+
+        function variableSliderWidget(index,name){
+            var widget = "";
+            widget+='       RowLayout{\n';
+            widget+='           id:varLayout'+String(index)+'\n';
+            widget+='           GroupBox{ id:varBox'+String(index)+'\n';
+            if(index==0){
+                widget+='           enabled:true\n';
+            }
+            else
+                widget+='               enabled:false\n';
+            widget+='               RowLayout{\n';
+            widget+='                   Label{\n';
+            widget+='                       id:varNameLabel'+String(index)+'\n';
+            widget+='                       text:"'+name+'"\n';
+            widget+='                   }\n';
+            widget+='                   Slider {\n';
+            widget+='                       id: varSlider'+String(index)+'\n';
+
+
+            widget+='                       width:150\n';
+ 
+            var equationsName = myBodyDimTargetGen.equationsName(myBodyDimTargetGen.SubjectsName()[0]);
+            var unitLabel;
+            for(var j=0;j<equationsName.length;j++){
+                if(myBodyDimTargetGen.equationHasVariable(myBodyDimTargetGen.SubjectsName()[0],equationsName[j],variablesName[index]) && myBodyDimTargetGen.equationNBVariables(myBodyDimTargetGen.SubjectsName()[0],equationsName[j])==1) {
+                    var range = myBodyDimTargetGen.variableRange(myBodyDimTargetGen.SubjectsName()[0],equationsName[j],variablesName[index]);
+                    widget+='                       value:'+String((range[1]+range[0])/2)+'\n';
+                    widget+='                       minimumValue:'+String(range[0])+'\n';
+                    widget+='                       maximumValue:'+String(range[1])+'\n';
+                    unitLabel = myBodyDimTargetGen.variableUnit(myBodyDimTargetGen.SubjectsName()[0],equationsName[j],variablesName[index]);
+                }
+            }
+
+
+
+            widget+='                       stepSize: 1.0\n';
+            widget+='                       updateValueWhileDragging :true\n';
+            widget+='                       onValueChanged:{\n';
+            widget+='                           if(varTxtField'+String(index)+' != null){\n';
+            widget+='                               varTxtField'+String(index)+'.text=varSlider'+String(index)+'.value}\n';
+            widget+='                           }\n';
+            widget+='                       }\n';
+            widget+='                       TextField{\n';
+            widget+='                           id: varTxtField'+String(index)+'\n';
+            //displayText :
+            widget+='                           maximumLength :6\n';
+            widget+='                           readOnly : true\n';
+            widget+='                           selectByMouse :false\n';
+            widget+='                           width:30\n';
+            widget+='                           text:varSlider'+String(index)+'.value\n';
+            widget+='                       }\n';
+
+
+            widget+='                       Label{id: varUnitLabel'+String(index)+' ; text:"'+unitLabel+'"}\n';
+
+
+            widget+='                   }\n';								
+            widget+='               }\n';
+            widget+='               RadioButton {id: varBtn'+String(index)+'; text: ""; exclusiveGroup: activeVariable ;\n';
+            if(index==0){
+                widget+='                   checked:true\n';
+            }
+            widget+='                   onClicked:{\n';
+            for(var i=0 ; i<variablesName.length;i++){
+                if(i!=index)
+                    widget+='                       varBox'+String(i)+'.enabled=false\n';
+                else
+                    widget+='                       varBox'+String(i)+'.enabled=true\n';
+            }
+            widget+='                   }\n';
+            widget+='               }\n';
+            widget+='           }\n';
+            return widget;
+        }
+
         function generateTarget(){
             	if(allVarsChkbx.checked){
             		if(subjectChildBtn.checked){
@@ -370,5 +513,94 @@ onClicked:{
             		initialValues=[];}
             	}
             myBodyDimTargetGen.generateTarget(subject,percentileChkbx.checked, !relativeChkbx.checked,seatedChkbx.checked,equation,valuesName,values, initialValues )
+        }
+
+        function createGUIWidget(){
+            var widget=""
+
+            subjectsName = myBodyDimTargetGen.SubjectsName();
+            variablesName = myBodyDimTargetGen.variablesName();
+
+            widget+='import QtQuick 2.0\n';
+            widget+='import QtQuick.Controls 1.2\n';
+            widget+='import QtQuick.Layouts 1.0\n';
+
+            widget+='ColumnLayout {\n';
+            widget+='GroupBox {\n';
+            widget+='    Layout.fillWidth: true\n';
+            widget+='    RowLayout {\n';
+            widget+='        anchors.fill: parent\n';
+            widget+='        ExclusiveGroup { id: radioGroup }\n';
+
+            for(var i=0;i<subjectsName.length;i++){
+                widget+=subjectRadioBtnWidget(i, subjectsName[i])
+            }
+            
+            widget+='               CheckBox {id: percentileChkbx; text: "percentile"; checked: false; \n';
+            widget+='                   onClicked:\n';
+            widget+='                       {\n';
+            widget+='                       } \n';
+            widget+='                   enabled:false\n';
+            widget+='               }\n';
+            widget+='               CheckBox {id: seatedChkbx; text: "seated posture"; checked: true; \n';
+            widget+='                   onClicked:\n';
+            widget+='                       {\n';
+            widget+='                       }\n';
+            widget+='                   enabled:false\n';
+            widget+='               }\n';
+            widget+='               CheckBox {id: relativeChkbx; text: "relative scale"; checked: false; \n';
+            widget+='                   onClicked:\n';
+            widget+='                       {\n';
+            widget+='                   } \n';
+            widget+='               enabled:false\n';
+            widget+='           }\n';
+
+            widget+='    }\n';
+            widget+='}\n';
+            widget+='GroupBox {\n';
+            widget+='    ExclusiveGroup { id: activeVariable }\n';
+            widget+='    ColumnLayout{\n';
+            
+            for(var i=0;i<variablesName.length;i++){
+                widget+=variableSliderWidget(i, variablesName[i])
+            }
+                       
+            widget+='RowLayout{\n';
+            widget+='    anchors.right: parent.right\n';
+            widget+='    CheckBox {id: allVarsChkbx; text: "all"; checked: false; \n';
+            widget+='        anchors.right: parent.right\n';
+            widget+='        onClicked:\n';
+            widget+='            {\n';
+
+            for(var i=0;i<variablesName.length;i++){
+                widget+='    if(myBodyDimTargetGen.subjectHasVariable(subject,"'+variablesName[i]+'")){\n';
+                widget+='varBox'+String(i)+'.enabled=allVarsChkbx.checked\n';
+                widget+='varBtn'+String(i)+'.enabled=!allVarsChkbx.checked\n';
+                widget+='            } \n';
+            }
+            widget+='    }\n';
+            widget+='    }\n';
+            widget+='}\n';
+
+            widget+='       }\n';
+            widget+='       }\n';
+            widget+='       }\n';
+            console.log(widget);
+            return widget
+        }
+
+        function createGUI()
+        {
+           mywidget=Qt.createQmlObject(createGUIWidget(), widgetLayout, "mywidget");
+        }
+
+        function clearGUI()
+        {
+            mywidget.destroy();
+        } 
+
+        function resetProperties(){
+            clearGUI();
+            createGUI();
         }
 }

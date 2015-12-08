@@ -1,5 +1,6 @@
 #include <QObject>
 #include <QString>
+#include <qstringlist.h>
 #include <QUrl>
 #include <bodyDimDB\BodyDimDB.h>
 #include <memory>
@@ -13,10 +14,22 @@ namespace BodyDimTargetGen {
 class BodyDimTargetGen : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(QString info READ info NOTIFY infoChanged)
 
 public:
     BodyDimTargetGen();
+
+    Q_PROPERTY(QString info READ info NOTIFY infoChanged)
+    Q_INVOKABLE QStringList SubjectsName();
+    Q_INVOKABLE QStringList variablesName();
+    Q_INVOKABLE QVariant subjectHasVariable(QString subject, QString variable);
+    Q_INVOKABLE QStringList equationsName(QString subject);
+    Q_INVOKABLE int equationNBVariables(QString subject, QString equation);
+    Q_INVOKABLE QVariant equationHasVariable(QString subject, QString equation, QString variable);
+    Q_INVOKABLE QList<double > variableRange(QString subject, QString equation, QString variable);
+    Q_INVOKABLE QString variableUnit(QString subject, QString equation, QString variable);
+
+
+    
 
     QString info() const;
     
@@ -38,7 +51,9 @@ private:
     std::shared_ptr<BodyDimDB::BodyDimDB > _bodyDb;
     BodyDimDB::DataBaseReader _reader;
     std::map<std::string, double>* _lastTargetDimensionResult;
-
+    QStringList _subjectsName;
+    QStringList _variablesName;
+    QStringList _equationsName;
 };
 
 }

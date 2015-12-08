@@ -18,6 +18,7 @@ class UnitConverter {
 
       double toOutputUnit(std::string dbUnit, double data);
       double fromOutputUnit(std::string dbUnit, double data);
+      std::string getCorrespondingOutputUnit(std::string dbUnit);
 
     protected: 
          double dbConvertionWeightUnit; // from dbUnit to KG
@@ -35,6 +36,10 @@ class UnitConverter {
 
     private :
         double convertWithOutputUnit(std::string dbUnit, double data, bool toOutput);
+        void evaluateDbUnit(std::string dbUnit);
+
+        enum class unitType { length, weight, age };
+        unitType _unitType;
     };
 
 class BodyDimDB{

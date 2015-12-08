@@ -218,79 +218,95 @@ double UnitConverter::fromOutputUnit(std::string dbUnit, double data){
     return convertWithOutputUnit(dbUnit,data,false);
 }
 
-double UnitConverter::convertWithOutputUnit(std::string dbUnit, double data, bool toOutput){
-	enum class unitType {length, weight, age} ;
-	unitType _unitType;
+std::string UnitConverter::getCorrespondingOutputUnit(std::string dbUnit) {
+    evaluateDbUnit(dbUnit);
+    if (_unitType == unitType::length){
+        return outputLengthUnit;
+    }
+    else if (_unitType == unitType::weight){
+        return outputWeightUnit;
+    }
+    else if (_unitType == unitType::age){
+        return outputAgeUnit;
+    }
+}
 
-    if(lastDbLengthUnit.compare(dbUnit)==0)
-		_unitType=unitType::length;
-    else if (lastDbWeightUnit.compare(dbUnit)==0)
-        _unitType=unitType::weight;
-	else if (lastDbAgeUnit.compare(dbUnit)==0)
-		_unitType=unitType::age;
+void UnitConverter::evaluateDbUnit(std::string dbUnit){
+    if (lastDbLengthUnit.compare(dbUnit) == 0)
+        _unitType = unitType::length;
+    else if (lastDbWeightUnit.compare(dbUnit) == 0)
+        _unitType = unitType::weight;
+    else if (lastDbAgeUnit.compare(dbUnit) == 0)
+        _unitType = unitType::age;
     else
     {
-        if(dbUnit.compare("in")==0||dbUnit.compare("inch")==0){ //todo use tolower
+        if (dbUnit.compare("in") == 0 || dbUnit.compare("inch") == 0){ //todo use tolower
             dbConvertionLengthUnit = 0.0254;
-            lastDbLengthUnit=dbUnit;
-            _unitType=unitType::length;
+            lastDbLengthUnit = dbUnit;
+            _unitType = unitType::length;
         }
-        else if (dbUnit.compare("lb")==0||dbUnit.compare("pound")==0||dbUnit.compare("poundmass")==0){
+        else if (dbUnit.compare("lb") == 0 || dbUnit.compare("pound") == 0 || dbUnit.compare("poundmass") == 0){
             dbConvertionWeightUnit = 0.45359237;
-            lastDbWeightUnit=dbUnit;
-            _unitType=unitType::weight;
+            lastDbWeightUnit = dbUnit;
+            _unitType = unitType::weight;
         }
-		else if (dbUnit.compare("month")==0){
+        else if (dbUnit.compare("month") == 0){
             dbConversionAgeUnit = 1;
-            lastDbAgeUnit=dbUnit;
-            _unitType=unitType::age;
+            lastDbAgeUnit = dbUnit;
+            _unitType = unitType::age;
         }
-		else if (dbUnit.compare("year")==0){
-            dbConversionAgeUnit = 1/12;
-            lastDbAgeUnit=dbUnit;
-            _unitType=unitType::age;
+        else if (dbUnit.compare("year") == 0){
+            dbConversionAgeUnit = 1 / 12;
+            lastDbAgeUnit = dbUnit;
+            _unitType = unitType::age;
         }
-        else if (dbUnit.compare("ft")==0||dbUnit.compare("foot")==0){
+        else if (dbUnit.compare("ft") == 0 || dbUnit.compare("foot") == 0){
             dbConvertionLengthUnit = 0.3048;
-            lastDbLengthUnit=dbUnit;
-            _unitType=unitType::length;
-        }
-        else if (dbUnit.compare("mm")==0 ||dbUnit.compare("millimeter")==0 ||dbUnit.compare("millimetre")==0 ){
-            dbConvertionLengthUnit=0.001;
             lastDbLengthUnit = dbUnit;
-            _unitType=unitType::length;
+            _unitType = unitType::length;
         }
-        else if(dbUnit.compare("m")==0 ||dbUnit.compare("meter")==0 ||dbUnit.compare("metre")==0 ){
-            dbConvertionLengthUnit=1;
+        else if (dbUnit.compare("mm") == 0 || dbUnit.compare("millimeter") == 0 || dbUnit.compare("millimetre") == 0){
+            dbConvertionLengthUnit = 0.001;
             lastDbLengthUnit = dbUnit;
-            _unitType=unitType::length;
+            _unitType = unitType::length;
         }
-        else if (dbUnit.compare("g")==0 ||dbUnit.compare("gram")==0 ){
-            dbConvertionWeightUnit=0.001;
-            lastDbWeightUnit=dbUnit;
-           _unitType=unitType::weight;
-        }
-        else if(dbUnit.compare("kg")==0 ||dbUnit.compare("kilogram")==0 ){
-            dbConvertionWeightUnit=1;
-            lastDbWeightUnit=dbUnit;
-            _unitType=unitType::weight;
-        }
-        else if (dbUnit.compare("cm")==0 ||dbUnit.compare("centimeter")==0 ||dbUnit.compare("centimetre")==0 ){
-            dbConvertionLengthUnit=0.01;
+        else if (dbUnit.compare("m") == 0 || dbUnit.compare("meter") == 0 || dbUnit.compare("metre") == 0){
+            dbConvertionLengthUnit = 1;
             lastDbLengthUnit = dbUnit;
-           _unitType=unitType::length;
+            _unitType = unitType::length;
         }
-        else if (dbUnit.compare("dm")==0 ||dbUnit.compare("decimeter")==0 ||dbUnit.compare("decimetre")==0 ){
-            dbConvertionLengthUnit=0.1;
+        else if (dbUnit.compare("g") == 0 || dbUnit.compare("gram") == 0){
+            dbConvertionWeightUnit = 0.001;
+            lastDbWeightUnit = dbUnit;
+            _unitType = unitType::weight;
+        }
+        else if (dbUnit.compare("kg") == 0 || dbUnit.compare("kilogram") == 0){
+            dbConvertionWeightUnit = 1;
+            lastDbWeightUnit = dbUnit;
+            _unitType = unitType::weight;
+        }
+        else if (dbUnit.compare("cm") == 0 || dbUnit.compare("centimeter") == 0 || dbUnit.compare("centimetre") == 0){
+            dbConvertionLengthUnit = 0.01;
             lastDbLengthUnit = dbUnit;
-            _unitType=unitType::length;
+            _unitType = unitType::length;
+        }
+        else if (dbUnit.compare("dm") == 0 || dbUnit.compare("decimeter") == 0 || dbUnit.compare("decimetre") == 0){
+            dbConvertionLengthUnit = 0.1;
+            lastDbLengthUnit = dbUnit;
+            _unitType = unitType::length;
         }
         else
         {
             throw std::runtime_error("[BodyDimensionDB] unitconversion toOutputUnit : wrong db unit name.");
-            return 0;
         }
     }
+}
+
+double UnitConverter::convertWithOutputUnit(std::string dbUnit, double data, bool toOutput){
+//	enum class unitType {length, weight, age} ;
+//	unitType _unitType;
+
+    evaluateDbUnit(dbUnit);
 
     if (_unitType==unitType::length){
         if(lastOutputLengthUnit.compare(outputLengthUnit)!=0){
