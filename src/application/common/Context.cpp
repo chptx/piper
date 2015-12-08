@@ -261,6 +261,7 @@ namespace piper {
     }
 
     void Context::openProject(std::string const& projectFile) {
+        // TODO: check file existence
         m_projectAction = true;
         clear();
         m_projectFile = QUrl::fromLocalFile(QString::fromStdString(projectFile));
