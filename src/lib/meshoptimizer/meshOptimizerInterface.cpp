@@ -40,6 +40,11 @@ namespace piper {
                 initialize(*m_fem);
         }
 
+        void meshOptimizerInterface::setOtimized(bool trueflase) {
+            m_isOptimized = trueflase;
+        }
+        
+        
         METRIC_TYPE meshOptimizerInterface::getMetric() const {
             return m_metricType;
         }
@@ -204,6 +209,8 @@ namespace piper {
             }
             myoptimizer.optmizeMesh_Untangle();
             //myoptimizer.optmizeMesh_ShapeSizeImprover();
+            m_isOptimized = true;
+
         }
 
         void meshOptimizerInterface::optimizeMeshQuality() {

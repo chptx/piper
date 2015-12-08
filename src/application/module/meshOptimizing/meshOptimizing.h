@@ -53,8 +53,8 @@ class TableQualityModel : public QAbstractListModel {
 public:
     TableQualityModel(QObject *parent = 0);
     
-    void setIsComputed(bool truefalse);
-    bool isComputed() const;
+    //void setIsComputed(bool truefalse);
+    //bool isComputed() const;
     virtual void resetThreshold() = 0;
     virtual void construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum) = 0;
     virtual void setThreshold(QString& metric, const QVariant &value) = 0;
@@ -65,7 +65,7 @@ public:
 
 protected:
     std::map<meshoptimizer::QualityMetrics, double> m_threshold;
-    bool m_iscomputed;
+    //bool m_iscomputed;
 
 public slots:
 virtual void update() {
@@ -156,56 +156,82 @@ private:
     TableQualityModel* m_vtk;
 };
 
+class OptimizerManager {
+public:
+    OptimizerManager();
+    ~OptimizerManager();
+
+    meshoptimizer::meshOptimizerInterface* getOptimizer(meshoptimizer::METRIC_TYPE metric);
+    void reset();
+
+private:
+    std::map<meshoptimizer::METRIC_TYPE, meshoptimizer::meshOptimizerInterface*> m_mapoptimizer;
+};
+
+static const std::array<std::string, 4> METRIC_TYPEName_str = { { "VTK", "Mesquite" } };
 
 
 class MeshOptimizing : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(bool isBusy READ isBusy NOTIFY isBusyChanged)
-    Q_PROPERTY(TableQualityModel* m_tablemodel READ getModel() NOTIFY modelChanged)
+    Q_PROPERTY(TableQualityModel* m_tablemodel READ getModel NOTIFY modelChanged)
+    Q_PROPERTY(bool optionBone READ optionBone WRITE setOptionBone NOTIFY optionBoneChanged)
+    Q_PROPERTY(bool optionElementInv READ optionElementInv WRITE setOptionElementInv NOTIFY optionElementInvChanged)
+    Q_PROPERTY(bool optionElementMeanRatio READ optionElementMeanRatio WRITE setOptionElementMeanRatio NOTIFY optionElementMeanRatioChanged)
+    Q_PROPERTY(QString metric READ metric WRITE setMetric NOTIFY metricChanged)
+    Q_PROPERTY(bool qualityStatus READ qualityStatus NOTIFY qualityStatusChanged)
+    Q_PROPERTY(bool optimStatus READ optimStatus NOTIFY optimStatusChanged)
 
 public:
     MeshOptimizing();
     ~MeshOptimizing();
     Q_INVOKABLE TableQualityModel* getModel();
-    Q_INVOKABLE void setMetric(QString metric);
     Q_INVOKABLE double getMaxMetricValue(QString const& metric) const;
     Q_INVOKABLE double getMinMetricValue(QString const& metric) const;
     Q_INVOKABLE double getThreshold(QString metric) const; 
     Q_INVOKABLE void setThreshold(QString metric, const QVariant &value);
-    Q_INVOKABLE bool isQualityComputed() const;
 
-    QString infooptim() const;
-    bool isBusy() const;
-    void setBusy(bool busy);
-    void setOptimizer();
 
     void doOptimMesh(hbm::HumanBodyModel* fem);
-    bool doComputeQuality(hbm::HumanBodyModel* fem);
-    void exportQuality(std::string const& file) const;
+    void doComputeQuality(hbm::HumanBodyModel* fem);
+    void exportQualityfile(std::string const& file) const;
+
+    void setMetric(meshoptimizer::METRIC_TYPE metric);
+    void setMetric(QString metric);
+    void setOptionBone(const QVariant &value);
+    void setOptionElementInv(const QVariant &value);
+    void setOptionElementMeanRatio(const QVariant &value);
 
 public slots:
     void reset();
+    void optimMesh();
+    void computeQuality();
     void onOptimStarted();
     void onOptimFinished();
-    void optimMesh();
-    bool computeQuality();
-    void setoptionInverted(const QVariant &value);
-    void setoptionMeanRatio(const QVariant &value);
-    void setoptioncomputeBoneQuality(const QVariant &value);
-    void exportQuality(const QUrl& file) const;
+
+    void exportQuality(const QUrl& file);
+
+    bool optionBone() const;
+    bool optionElementInv() const;
+    bool optionElementMeanRatio() const;
+    QString metric() const;
+    bool qualityStatus() const;
+    bool optimStatus() const;
 
 signals:
-    void optimMessageChanged();
     void modelChanged();
-    void isBusyChanged();
+    void metricChanged();
+    void optionBoneChanged();
+    void optionElementInvChanged();
+    void optionElementMeanRatioChanged();
+    void qualityStatusChanged();
+    void optimStatusChanged();
 
 private:
-    bool m_busy; //true=busy
-	//std::set<std::string> m_listparamnames;
     TableQualityModel* m_tablemodel;
     tableQualityManager m_tablemanager;
-    meshoptimizer::meshOptimizerInterface myoptimizer;
+    meshoptimizer::meshOptimizerInterface* myoptimizer;
+    OptimizerManager m_optimizerManager;
 	//options
     enum class QUALITY_OPT {
         ElementInverted,
@@ -215,7 +241,7 @@ private:
     std::map<QUALITY_OPT, bool> m_option;
 
     meshoptimizer::METRIC_TYPE m_metric;
-    //QFutureWatcher<void> m_optimWatcher;
+    QFutureWatcher<void> m_optimWatcher;
 
 
    

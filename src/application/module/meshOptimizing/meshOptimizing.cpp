@@ -24,20 +24,20 @@ namespace piper {
         using namespace hbm;
         using namespace piper::meshoptimizer;
 
-        TableQualityModel::TableQualityModel(QObject *parent): QAbstractListModel(parent), m_iscomputed(false) {}
+        TableQualityModel::TableQualityModel(QObject *parent): QAbstractListModel(parent) {}
 
-        void TableQualityModel::setIsComputed(bool truefalse) {
-            m_iscomputed = truefalse;
-        }
+        //void TableQualityModel::setIsComputed(bool truefalse) {
+        //    m_iscomputed = truefalse;
+        //}
 
-        bool TableQualityModel::isComputed() const {
-            return m_iscomputed;
-        }
+        //bool TableQualityModel::isComputed() const {
+        //    return m_iscomputed;
+        //}
 
         void TableQualityModel::clear() {
             qDeleteAll(items);
             items.clear();
-            m_iscomputed = false;
+            //m_iscomputed = false;
         }
 
         TableQualityModelVTK::TableQualityModelVTK(QObject *parent) : TableQualityModel(parent) {
@@ -211,30 +211,39 @@ namespace piper {
         }
         
         
-        MeshOptimizing::MeshOptimizing() : m_tablemodel(new TableQualityModelVTK()), m_metric(METRIC_TYPE::VTK),
-            m_busy(false)
+        MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), m_metric(METRIC_TYPE::VTK)
         {
+
             m_option[QUALITY_OPT::ElementInverted] = true;
             m_option[QUALITY_OPT::ElementMeaRation] = true;
             m_option[QUALITY_OPT::evaluatedBone] = true;
-
+            reset();
+            //setMetric(METRIC_TYPE::VTK);
             connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
-            //connect(this, &MeshOptimizing::isBusyChanged, &Context::instance(), &Context::isBusy);
-            //connect(&Context::instance(), &Context::isBusyChanged, this, &MeshOptimizing::isBusyChanged);
 
-            //connect(&m_optimWatcher, SIGNAL(started()),
-            //    SLOT(onOptimStarted()));
-            //connect(&m_optimWatcher, SIGNAL(finished()),
-            //    SLOT(onOptimFinished()));
+            connect(&m_optimWatcher, SIGNAL(started()),
+                SLOT(onOptimStarted()));
+            connect(&m_optimWatcher, SIGNAL(finished()),
+                SLOT(onOptimFinished()));
             Context::log() << START << "Initialize Mesh Optimizer module " << lendl;
-            m_tablemanager.set(m_metric, m_tablemodel);
             Context::log() << DONE << lendl;
-            //setOptimizer();
-            //doComputeQuality(&Context::instance().model());
         }
 
         MeshOptimizing::~MeshOptimizing() { }
 
+
+        void MeshOptimizing::setMetric(meshoptimizer::METRIC_TYPE metric) {
+            m_metric = metric;
+            myoptimizer = m_optimizerManager.getOptimizer(m_metric);
+            m_tablemodel = m_tablemanager.getTableQuality(m_metric);
+            connect(this, &MeshOptimizing::modelChanged, m_tablemodel, &TableQualityModel::update);
+            emit metricChanged();
+            emit qualityStatusChanged();
+            emit modelChanged();
+            emit optimStatusChanged();
+        }
+        
+        
         void MeshOptimizing::setMetric(QString metric){
             std::string metriclower(metric.toStdString());
             std::transform(metriclower.begin(), metriclower.end(), metriclower.begin(), ::tolower);
@@ -246,44 +255,24 @@ namespace piper {
                 newmetric = METRIC_TYPE::MESQUITE;
             }
             if (m_metric != newmetric) {
-                m_metric = newmetric;
-            }
-            setOptimizer();
-        }
-
-        bool MeshOptimizing::isBusy() const {
-            return m_busy;
-        }
-
-        void MeshOptimizing::setBusy(bool busy) {
-            if (m_busy != busy) {
-                m_busy = busy;
-                Context::instance().setBusyModel(m_busy);
-                emit isBusyChanged();
+                setMetric(newmetric);  
             }
         }
 
         void MeshOptimizing::onOptimStarted() {
-            setBusy(true);
+            Context::instance().setBusyModel(true);
+            Context::instance().isBusyChanged();
         }
 
         void MeshOptimizing::onOptimFinished() {
-            setBusy(false);
+            Context::instance().setBusyModel(false);
+            Context::instance().isBusyChanged();
             Context::log() << DONE << lendl;
-            m_tablemodel->layoutAboutToBeChanged();
+            emit qualityStatusChanged();
             emit modelChanged();
-            emit optimMessageChanged();
+            emit optimStatusChanged();
         }
-
-        void MeshOptimizing::setOptimizer() {
-            myoptimizer.reset();
-            myoptimizer.setMetric(m_metric);
-            m_tablemodel = m_tablemanager.getTableQuality(m_metric);
-            connect(this, &MeshOptimizing::modelChanged, m_tablemodel, &TableQualityModel::update);
-        }
-
-
-
+        
         TableQualityModel* MeshOptimizing::getModel()  {
             return m_tablemodel;
         }
@@ -291,10 +280,8 @@ namespace piper {
         
         void MeshOptimizing::optimMesh(){
             Context::log() << START << QStringLiteral("Apply mesh optimization...") << lendl;
-            doOptimMesh(&Context::instance().model());
-            //m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doMeshOptim, &Context::instance().model()));
-            Context::log() << DONE << lendl;
-        }
+            m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doOptimMesh, &Context::instance().model()));
+       }
 
         void MeshOptimizing::doOptimMesh(hbm::HumanBodyModel* hbm){
             // determine node id of the skin
@@ -303,7 +290,7 @@ namespace piper {
             hbm::Id curid;
             std::string curname;
             std::string curkeyword;
-            if (!myoptimizer.isOptimized()) {
+            if (!myoptimizer->isOptimized()) {
                 VId vid;
                 for (QList<TableQualityItem*>::iterator it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
                     vid.push_back((*it)->m_id);
@@ -322,14 +309,14 @@ namespace piper {
                         hbm->fem().getInfoId<hbm::GroupElements3D>((*it)->m_id, curkeyword, curid, curname);
                         Context::log() << INFO << " Apply mesh optimization to " << QString::fromStdString(hbm->fem().get<hbm::GroupElements3D>((*it)->m_id)->getName()) << 
                             " - " << curid << lendl;
-                        myoptimizer.optimizeMeshQuality((*it)->m_id, vidSkin, vmetric);
+                        myoptimizer->optimizeMeshQuality((*it)->m_id, vidSkin, vmetric);
                     }
                 }
                 hbm::VId vidafter;
                 std::vector<std::vector<int>> vnumafter;
                 hbm::VId vidignore;
-                myoptimizer.computeMeshQuality();
-                myoptimizer.identifyLowQualityGroup(m_tablemodel->getThreshold(), vidafter, vnumafter, vidignore);
+                myoptimizer->computeMeshQuality();
+                myoptimizer->identifyLowQualityGroup(m_tablemodel->getThreshold(), vidafter, vnumafter, vidignore);
 
                 hbm::VId::const_iterator itv;
                 for (QList<TableQualityItem*>::iterator it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
@@ -343,36 +330,28 @@ namespace piper {
                         (*it)->setAfter(tmpafter);
                     }
                 }
-                emit modelChanged();
             }
         }
 
-        bool MeshOptimizing::computeQuality() {
+        void MeshOptimizing::computeQuality() {
             // clear the table and update view
             m_tablemodel->clear();
             modelChanged();
             //
-            // clear internal variable to generate data model
-
             Context::log() << START << "Compute quality..." << lendl;
-            setBusy(true);
-            bool ret=doComputeQuality(&Context::instance().model());
-            setBusy(false);
-            Context::log() << DONE << lendl;
-            m_tablemodel->layoutAboutToBeChanged();
-            emit modelChanged();
-            return ret;
-            //m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality, &Context::instance().model()));
+            m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality, &Context::instance().model()));
         }
 
-        bool MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
-
+        void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
 
             if (hbm->fem().getNbElement3D()>0) {
-                if (!myoptimizer.isQualityComputed()) {
-                    myoptimizer.initialize(hbm->fem());
-                    myoptimizer.computeMeshQuality();
+                if (!myoptimizer->isQualityComputed()) {
+                    myoptimizer->initialize(hbm->fem());
+                    myoptimizer->computeMeshQuality();
+                    //emit qualityStatusChanged();
                 }
+                if (myoptimizer->isOptimized())
+                    myoptimizer->setOtimized(false);
                 hbm::FEModel const& fem = hbm->fem();
 
                 hbm::VId vid_ignore;
@@ -392,8 +371,8 @@ namespace piper {
 
                 std::vector<std::vector<int>> vnum;
                 hbm::VId vid;
-                myoptimizer.identifyLowQualityGroup(m_tablemodel->getThreshold(), vid, vnum, vid_ignore);
-                
+                myoptimizer->identifyLowQualityGroup(m_tablemodel->getThreshold(), vid, vnum, vid_ignore);
+
                 hbm::Id curid;
                 std::string curname;
                 std::string curkeyword;
@@ -410,32 +389,25 @@ namespace piper {
                     }
                 }
                 m_tablemodel->construct(vid, vpartid, vpartname, vnum);
-                m_tablemodel->setIsComputed(true);
-                return true;
             }
-            return false;
-        }
-
-        bool MeshOptimizing::isQualityComputed() const {
-            return m_tablemodel->isComputed();
         }
 
         void MeshOptimizing::reset() {
-            m_option[QUALITY_OPT::ElementInverted] = true;
-            m_option[QUALITY_OPT::ElementMeaRation] = true;
-            m_option[QUALITY_OPT::evaluatedBone] = true;
+            //setOptionBone(true);
+            setOptionElementInv(true);
+            setOptionElementMeanRatio(true);
             m_tablemanager.reset();
-            setOptimizer();
-            modelChanged();
+            m_optimizerManager.reset();
+            setMetric(m_metric);
         }
 
         double MeshOptimizing::getMaxMetricValue(QString const& metric) const{
             std::string metriclower(metric.toStdString());
             std::transform(metriclower.begin(), metriclower.end(), metriclower.begin(), ::tolower);
             if (!metriclower.compare("scaledjacobian"))
-                return myoptimizer.getMaxValueMetric3D(meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN);
+                return myoptimizer->getMaxValueMetric3D(meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN);
             else if (!metriclower.compare("meanratio"))
-                return myoptimizer.getMaxValueMetric3D(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
+                return myoptimizer->getMaxValueMetric3D(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
             else return -1;
         }
 
@@ -443,9 +415,9 @@ namespace piper {
             std::string metriclower(metric.toStdString());
             std::transform(metriclower.begin(), metriclower.end(), metriclower.begin(), ::tolower);
             if (!metriclower.compare("scaledjacobian"))
-                return myoptimizer.getMinValueMetric3D(meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN);
+                return myoptimizer->getMinValueMetric3D(meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN);
             else if (!metriclower.compare("meanratio"))
-                return myoptimizer.getMinValueMetric3D(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
+                return myoptimizer->getMinValueMetric3D(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
             else return -1;
         }
 
@@ -457,34 +429,57 @@ namespace piper {
             m_tablemodel->setThreshold(metric, value);
         }
 
-        void MeshOptimizing::setoptionInverted(const QVariant &value) {
-            m_option[QUALITY_OPT::ElementInverted] = value.toBool();
-        }
-
-        void MeshOptimizing::setoptionMeanRatio(const QVariant &value) {
-            m_option[QUALITY_OPT::ElementMeaRation] = value.toBool();
-        }
-
-        void MeshOptimizing::setoptioncomputeBoneQuality(const QVariant &value) {
+        void MeshOptimizing::setOptionBone(const QVariant &value) {
             m_option[QUALITY_OPT::evaluatedBone] = value.toBool();
-            m_tablemanager.reset();
-            setOptimizer();
-            modelChanged();
+            reset();
         }
 
-        void MeshOptimizing::exportQuality(std::string const& file) const {
-            myoptimizer.exportQuality(file);
+        void MeshOptimizing::setOptionElementInv(const QVariant &value) {
+            m_option[QUALITY_OPT::ElementInverted] = value.toBool();
+            emit optionElementInv();
+        }
+
+        void MeshOptimizing::setOptionElementMeanRatio(const QVariant &value) {
+            m_option[QUALITY_OPT::ElementMeaRation] = value.toBool();
+            emit optionElementMeanRatioChanged();
         }
 
 
-        void MeshOptimizing::exportQuality(const QUrl& file) const {
+        void MeshOptimizing::exportQualityfile(std::string const& file) const {
+            myoptimizer->exportQuality(file);
+        }
+
+
+        void MeshOptimizing::exportQuality(const QUrl& file) {
             Context::log() << START << "Save Quality in file: " << file.path() << lendl;
-            exportQuality(file.toLocalFile().toStdString());
-            Context::log() << DONE << lendl;
+            m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::exportQualityfile, file.toLocalFile().toStdString()));
         }
 
+        bool MeshOptimizing::optionBone() const {
+            return m_option.at(QUALITY_OPT::evaluatedBone);
+        }
 
-        tableQualityManager::tableQualityManager() : m_mes(nullptr), m_vtk(nullptr) {};
+        bool MeshOptimizing::optionElementInv() const {
+            return m_option.at(QUALITY_OPT::ElementInverted);
+        }
+
+        bool MeshOptimizing::optionElementMeanRatio() const {
+            return m_option.at(QUALITY_OPT::ElementMeaRation);
+        }
+
+        QString MeshOptimizing::metric() const {
+            return QString::fromStdString(METRIC_TYPEName_str[(unsigned int)m_metric]);
+        }
+
+        bool MeshOptimizing::qualityStatus() const {
+            return myoptimizer->isQualityComputed();
+        }
+        
+        bool MeshOptimizing::optimStatus() const {
+            return myoptimizer->isOptimized();
+        }
+
+        tableQualityManager::tableQualityManager() : m_mes(new TableQualityModelMES()), m_vtk(new TableQualityModelVTK()) {};
 
         tableQualityManager::~tableQualityManager() {
             if (m_mes != nullptr)
@@ -525,6 +520,29 @@ namespace piper {
                 m_vtk->clear();
                 m_vtk->resetThreshold();
             }
+        }
+
+
+        OptimizerManager::OptimizerManager(){
+            m_mapoptimizer[METRIC_TYPE::VTK] = new meshoptimizer::meshOptimizerInterface();
+            m_mapoptimizer[METRIC_TYPE::VTK]->setMetric(METRIC_TYPE::VTK);
+            m_mapoptimizer[METRIC_TYPE::MESQUITE] = new meshoptimizer::meshOptimizerInterface();
+            m_mapoptimizer[METRIC_TYPE::MESQUITE]->setMetric(METRIC_TYPE::MESQUITE);
+        }
+
+        OptimizerManager::~OptimizerManager() {
+            for (auto it = m_mapoptimizer.begin(); it != m_mapoptimizer.end(); ++it)
+                delete it->second;
+            m_mapoptimizer.clear();
+        }
+
+        meshoptimizer::meshOptimizerInterface* OptimizerManager::getOptimizer(METRIC_TYPE metric) {
+            return m_mapoptimizer[metric];
+        }
+
+        void OptimizerManager::reset() {
+            for (auto it = m_mapoptimizer.begin(); it != m_mapoptimizer.end(); ++it)
+                it->second->reset();
         }
 
     }

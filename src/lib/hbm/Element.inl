@@ -4,13 +4,13 @@ namespace piper {
 
 		template< typename T>
 		void Element<T>::setElemDef( const ElemDef& elemdef)  {
-			if (m_order[m_type].hasOrder) {
-				ElemDef elemdeforder;
-				for (size_t n=0; n<elemdef.size(); n++)
-					elemdeforder.push_back( elemdef[ m_order[m_type].order[n]-1]);
-				this->set( elemdeforder);
-			}
-			else
+			//if (m_order[m_type].hasOrder) {
+			//	ElemDef elemdeforder;
+			//	for (size_t n=0; n<elemdef.size(); n++)
+			//		elemdeforder.push_back( elemdef[ m_order[m_type].order[n]-1]);
+			//	this->set( elemdeforder);
+			//}
+			//else
 				this->set(elemdef);
 		}
 

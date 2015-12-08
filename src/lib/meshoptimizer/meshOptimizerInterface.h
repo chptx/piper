@@ -17,8 +17,9 @@
 namespace piper {
     namespace meshoptimizer {
         enum class METRIC_TYPE {
-            VTK,
+            VTK=0,
             MESQUITE,
+            SIZE,
         };
 
         class MESHOPTIMIZER_EXPORT meshOptimizerInterface {
@@ -28,6 +29,7 @@ namespace piper {
 
             void reset();
             void setMetric(METRIC_TYPE metric);
+            void setOtimized(bool trueflase);
             METRIC_TYPE getMetric() const;
 
             void initialize(piper::hbm::FEModel& hbm);
