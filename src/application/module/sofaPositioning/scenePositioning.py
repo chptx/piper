@@ -21,7 +21,7 @@ Compliant.StructuralAPI.geometric_stiffness = 2
 
 def createSceneAndController(rootNode):
 
-    tmpDir = os.path.join(piper.common.Context.instance().tempDirectoryPath(),"piper")
+    tmpDir = piper.common.Context.instance().tempDirectoryPath()
     if not os.path.exists(tmpDir):
         print "[sofaPositionning] ERROR: run prepare first"
         return
@@ -30,6 +30,8 @@ def createSceneAndController(rootNode):
     rootNode.createObject("VisualStyle", displayFlags="showVisualModels hideCollisionModels showBehaviorModels")
 
     sceneCommon.scene = Anatomy.sml.SceneSimu(rootNode, sceneCommon.model, tmpDir)
+
+    sceneCommon.scene.param.contactCompliance = 1e-6
 
     sceneCommon.scene.param.loadShapeFunction=True
     sceneCommon.scene.param.showRigid=False

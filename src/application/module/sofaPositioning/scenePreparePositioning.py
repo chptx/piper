@@ -32,7 +32,7 @@ def createSceneAndController(rootNode):
     
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
 
-    tmpDir = os.path.join(piper.common.Context.instance().tempDirectoryPath(),"piper")
+    tmpDir = piper.common.Context.instance().tempDirectoryPath()
     shutil.rmtree(tmpDir, ignore_errors=True)
     
     sceneCommon.scene = Anatomy.sml.ScenePrepare(rootNode, sceneCommon.model, tmpDir) # the prepare scene is just a local variable
