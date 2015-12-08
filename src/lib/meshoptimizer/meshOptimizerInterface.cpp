@@ -168,47 +168,60 @@ namespace piper {
             //get nodes of elemets with poor quality
             hbm::VId vidn;
             for (auto it = metrics.begin(); it != metrics.end(); ++it) {
+                vidn.clear();
                 hbm::VId videlemets = m_lowQualityElements[id][*it];
-                for (auto it = videlemets.begin(); it != videlemets.end(); ++it) {
-                    vidn.insert(vidn.end(), m_fem->get<hbm::Element3D>(*it)->get().begin(), m_fem->get<hbm::Element3D>(*it)->get().end());
+                for (auto itt = videlemets.begin(); itt != videlemets.end(); ++itt) {
+                    vidn.insert(vidn.end(), m_fem->get<hbm::Element3D>(*itt)->get().begin(), m_fem->get<hbm::Element3D>(*itt)->get().end());
+                }
+
+                //std::cout << "vidn size : " << vidn.size() <<std::endl;
+                std::sort(vidn.begin(), vidn.end());
+                hbm::VId::iterator itt;
+                itt = std::unique(vidn.begin(), vidn.end());
+                vidn.resize(std::distance(vidn.begin(), itt));
+                // 
+                //
+                meshOptimizer myoptimizer;
+                hbm::FEModel femoptim;
+                hbm::SId cur = m_fem->get<hbm::GroupElements3D>(id)->get();
+                hbm::VId nid;
+                for (hbm::SId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
+                    hbm::ElemDef& elem = m_fem->get<hbm::Element3D>(*ite)->get();
+                    nid.insert(nid.end(), elem.begin(), elem.end());
+                    femoptim.set<hbm::Element3D>(m_fem->get<hbm::Element3D>(*ite));
+                }
+                std::sort(nid.begin(), nid.end());
+                hbm::VId::iterator itn;
+                itn = std::unique(nid.begin(), nid.end());
+                nid.resize(std::distance(nid.begin(), itn));
+                for (hbm::VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
+                    femoptim.set<hbm::Node>(m_fem->get<hbm::Node>(*itn));
+                }
+                myoptimizer.setMesh(femoptim);
+                //
+                Mesquite2::MsqError err;
+                // apply untangle ir required
+                int nbinverted = 0;
+                if (*it == meshoptimizer::QualityMetrics::MESQUITE_Inverted) {
+                    //std::cout << "apply untangler" << std::endl;
+                    myoptimizer.mark_skin_fixed(err);
+                    hbm::SId intersect;
+                    std::set_intersection(vidSkin.begin(), vidSkin.end(), vidn.begin(), vidn.end(), std::inserter(intersect, intersect.begin()));
+                    // add ddl for nodes on skin for inverted elements
+                    if (intersect.size() > 0) {
+                        hbm::VId vintersect(intersect.begin(), intersect.end());
+                        myoptimizer.release_skin_fixed(vintersect);
+                    }
+                    nbinverted = myoptimizer.optmizeMesh_Untangle();
+                }
+                if ((*it == meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio) && (nbinverted<=0)) {
+                    //std::cout << "apply shape improver" << std::endl;
+                    // fix all nodes at mesh boundaries
+                    myoptimizer.set_all_fixed_flags(false, err);
+                    myoptimizer.mark_skin_fixed(err);
+                    //myoptimizer.optmizeMesh_ShapeSizeImprover();
                 }
             }
-            //std::cout << "vidn size : " << vidn.size() <<std::endl;
-            std::sort(vidn.begin(), vidn.end());
-            hbm::VId::iterator itt;
-            itt = std::unique(vidn.begin(), vidn.end());
-            vidn.resize(std::distance(vidn.begin(), itt));
-            // 
-            hbm::SId intersect;
-            std::set_intersection(vidSkin.begin(), vidSkin.end(), vidn.begin(), vidn.end(), std::inserter(intersect, intersect.begin()));
-            //
-            meshOptimizer myoptimizer;
-            hbm::FEModel femoptim;
-            hbm::SId cur = m_fem->get<hbm::GroupElements3D>(id)->get();
-            hbm::VId nid;
-            for (hbm::SId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
-                hbm::ElemDef& elem = m_fem->get<hbm::Element3D>(*ite)->get();
-                nid.insert(nid.end(), elem.begin(), elem.end());
-                femoptim.set<hbm::Element3D>(m_fem->get<hbm::Element3D>(*ite));
-            }
-            std::sort(nid.begin(), nid.end());
-            hbm::VId::iterator it;
-            it = std::unique(nid.begin(), nid.end());
-            nid.resize(std::distance(nid.begin(), it));
-            for (hbm::VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
-                femoptim.set<hbm::Node>(m_fem->get<hbm::Node>(*itn));
-            }
-            myoptimizer.setMesh(femoptim);
-            Mesquite2::MsqError err;
-            myoptimizer.mark_skin_fixed(err);
-
-            // release skn fixed tag for node of elements with a face on the skin
-            if (intersect.size() > 0) {
-                hbm::VId vintersect(intersect.begin(), intersect.end());
-                myoptimizer.release_skin_fixed(vintersect);
-            }
-            myoptimizer.optmizeMesh_Untangle();
-            //myoptimizer.optmizeMesh_ShapeSizeImprover();
             m_isOptimized = true;
 
         }
