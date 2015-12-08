@@ -55,9 +55,6 @@ protected:
         metrics.push_back(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
         myInterface.optimizeMeshQuality(idgcheck, vidSkin, metrics);
         hbm::Coord coordafter = hbm.fem().get<hbm::Node>(idnodecoord)->get();
-        std::cout << coordbefore << std::endl;
-        std::cout << coordafter << std::endl;
-
         EXPECT_NEAR(coordbefore[0], coordafter[0],1e-6);
         EXPECT_NEAR(coordbefore[1], coordafter[1], 1e-6);
         EXPECT_NEAR(coordbefore[2], coordafter[2], 1e-6);
