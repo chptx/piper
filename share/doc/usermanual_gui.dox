@@ -41,12 +41,13 @@ Available modules integrated in the PIPER application can be selected in the mod
 
 \subsection display3DContext 3D Display Context
 
-The interactive navigation is performed using the mouse to :
-\li \b rotate (yaw+pitch) : using right click "press&hold"
-\li \b pan : using middle click "press&hold"
-\li \b zoom : using the scroll wheel
-\li \b rotate (roll) : using right click "press&hold" while "press&holding" the "Ctrl" key
-\li \b center \b view : using double right click on a displayed object
+The interactive navigation is performed using the mouse :
+\li \b rotate (yaw+pitch) : right click "press&hold"
+\li \b pan : middle click "press&hold"
+\li \b zoom : the scroll wheel
+\li \b rotate (roll) : left click "press&hold" while "holding" the "Ctrl" key
+\li <b>center view</b> : double left click on a displayed object
+\li <b>align view on closest axis</b> : double right click any where on the view
 
 \subsubsection secDisplay3dMultiview MultiView
 
