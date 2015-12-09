@@ -159,7 +159,7 @@ namespace piper {
 				//bool isParsingEnv() const { return (m_option == OPTION::MESH_ONLY && m_trame.length() > 0);}
 				//std::string getTrame() const {return m_trame;};
 				/// return current line counter
-				unsigned int getCountLine() const { return m_countline;};
+                unsigned int getCountLine() const { return m_countline;}
 				/// return current kw
 				Kw getCurKw() const {return curkw;}
 				/// return set of kw associated with a component

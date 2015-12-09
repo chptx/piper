@@ -27,7 +27,7 @@ namespace piper {
 
 			class ParserFormatRule: public Term {
 			public:
-				ParserFormatRule() {};
+                ParserFormatRule() {}
 				ParserFormatRule(const std::string& file, ParserContext& context);
 
 			};
@@ -37,7 +37,7 @@ namespace piper {
 			public:
 				virtual bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
 				void eval( ParserContext* p);
-				Term* Clone() const {return new formatInformation(*this);};
+                Term* Clone() const {return new formatInformation(*this);}
 			private:
 				std::string m_format;
 			};
@@ -46,7 +46,7 @@ namespace piper {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
 				void eval( ParserContext* p);
-				Term* Clone() const {return new comment(*this);};
+                Term* Clone() const {return new comment(*this);}
 			private:
 				std::vector<std::string> m_comment;	
 			};
@@ -55,7 +55,7 @@ namespace piper {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
 				void eval( ParserContext* p);
-				Term* Clone() const {return new include(*this);};
+                Term* Clone() const {return new include(*this);}
 			private:
 				std::set<std::string> m_include;
 			};
@@ -64,7 +64,7 @@ namespace piper {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
 				void eval( ParserContext* p);
-				Term* Clone() const {return new separator(*this);};
+                Term* Clone() const {return new separator(*this);}
 			private:
 				std::string m_sep;
 			};
@@ -72,8 +72,8 @@ namespace piper {
 			class meshComponent: public Term {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				void eval( ParserContext* p){};
-				Term* Clone() const {return new meshComponent(*this);};
+                void eval( ParserContext* p){}
+                Term* Clone() const {return new meshComponent(*this);}
 			};
 
 
@@ -81,20 +81,20 @@ namespace piper {
 			class elementOrdering: public Term {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				void eval( ParserContext* p){};
-				Term* Clone() const {return new elementOrdering(*this);};
+                void eval( ParserContext* p){}
+                Term* Clone() const {return new elementOrdering(*this);}
 			};
 
 			class rule: public Term {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new rule(*this);};
+                Term* Clone() const {return new rule(*this);}
 				void eval( ParserContext* p);
 			};
 
 			class Condition: public Term {
 			public:
-				Term* Clone() const {return new Condition(*this);};
+                Term* Clone() const {return new Condition(*this);}
 				bool getConditionValue(  ParserContext* p);
 			private:
 			};
@@ -102,7 +102,7 @@ namespace piper {
 
 			class body: public Term {
 			public:
-				Term* Clone() const {return new body(*this);};
+                Term* Clone() const {return new body(*this);}
 			};
 
 			class TermWithCondition: public Term {
@@ -121,7 +121,7 @@ namespace piper {
 			public:
 				notfind();
 				void eval( ParserContext* p);
-				Term* Clone() const {return new notfind(*this);};
+                Term* Clone() const {return new notfind(*this);}
 				virtual bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
 			private:
 				std::string m_val;
@@ -132,7 +132,7 @@ namespace piper {
 			public:
 				find();
 				void eval( ParserContext* p);
-				Term* Clone() const {return new find(*this);};
+                Term* Clone() const {return new find(*this);}
 				virtual bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
 			private:
 				std::string m_val;
@@ -142,7 +142,7 @@ namespace piper {
 			class equal: public Condition {
 			public:
 				void eval( ParserContext* p);
-				Term* Clone() const {return new equal(*this);};
+                Term* Clone() const {return new equal(*this);}
 				virtual bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
 			private:
 				std::string m_val;
@@ -154,14 +154,14 @@ namespace piper {
 
 			class doWhile: public TermWithCondition {
 			public:
-				Term* Clone() const {return new doWhile(*this);};
+                Term* Clone() const {return new doWhile(*this);}
 				void eval( ParserContext* p);
 			};
 
 
 			class doIf: public TermWithCondition {
 			public:
-				Term* Clone() const {return new doIf(*this);};
+                Term* Clone() const {return new doIf(*this);}
 				void eval( ParserContext* p);
 			};
 
@@ -170,7 +170,7 @@ namespace piper {
 			public:
 				forEach(): body(nullptr)  {}
 				~forEach();
-				Term* Clone() const {return new forEach(*this);};
+                Term* Clone() const {return new forEach(*this);}
 				void eval( ParserContext* p);
 				virtual bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
 			protected:
@@ -182,7 +182,7 @@ namespace piper {
 			class nextLine: public Term {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new nextLine(*this);};
+                Term* Clone() const {return new nextLine(*this);}
 				void eval( ParserContext* p);
 			};
 
@@ -190,14 +190,14 @@ namespace piper {
 			class curLine: public Term {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new curLine(*this);};
+                Term* Clone() const {return new curLine(*this);}
 				void eval( ParserContext* p);
 			};
 
 			class parse: public Term {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new parse(*this);};
+                Term* Clone() const {return new parse(*this);}
 				void eval( ParserContext* p);
 			private:
 				Type m_type;
@@ -209,20 +209,20 @@ namespace piper {
 
 			class parseRule: public Term {
 			public:
-				Term* Clone() const {return new parseRule(*this);};
+                Term* Clone() const {return new parseRule(*this);}
 			};
 
 			class variableAssign: public Term {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new variableAssign(*this);};
+                Term* Clone() const {return new variableAssign(*this);}
 				void eval( ParserContext* p);
 			};
 
 			class variable: public Term {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new variable(*this);};
+                Term* Clone() const {return new variable(*this);}
 				void eval( ParserContext* p);
 			private:
 				std::string m_var;
@@ -232,7 +232,7 @@ namespace piper {
 			class generateId: public Term {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new generateId(*this);};
+                Term* Clone() const {return new generateId(*this);}
 				void eval( ParserContext* p);
 			protected:
 				std::string m_start;
@@ -243,7 +243,7 @@ namespace piper {
 			class append: public Term {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new append(*this);};
+                Term* Clone() const {return new append(*this);}
 				void eval( ParserContext* p);
 			protected:
 				std::string m_value;
@@ -254,7 +254,7 @@ namespace piper {
 			class clearVar: public Term {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new clearVar(*this);};
+                Term* Clone() const {return new clearVar(*this);}
 				void eval( ParserContext* p);
 			protected:
 				std::vector<std::string> m_var;
@@ -263,7 +263,7 @@ namespace piper {
 			class assign: public Term {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new assign(*this);};
+                Term* Clone() const {return new assign(*this);}
 				void eval( ParserContext* p);
 			protected:
 				std::string m_varassign;
@@ -276,7 +276,7 @@ namespace piper {
 			public:
 				object() {}
 				object( const std::string type):m_type(type) {}
-				Term* Clone() const {return new object(*this);};
+                Term* Clone() const {return new object(*this);}
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
 				void eval( ParserContext* p);
 			protected:
@@ -286,58 +286,58 @@ namespace piper {
 			class objectModelFile: public object {
 			public:
 				objectModelFile(): object("Model") {}
-				Term* Clone() const {return new objectModelFile(*this);};
+                Term* Clone() const {return new objectModelFile(*this);}
 			};
 
 			class objectNode: public object {
 			public:
 				objectNode(): object("Node") {}
-				Term* Clone() const {return new objectNode(*this);};
+                Term* Clone() const {return new objectNode(*this);}
 			};
 
 
 			class objectElement3D: public object {
 			public:
 				objectElement3D(): object("Element3D") {}
-				Term* Clone() const {return new objectElement3D(*this);};
+                Term* Clone() const {return new objectElement3D(*this);}
 			};
 
 
 			class objectElement2D: public object {
 			public:
 				objectElement2D(): object("Element2D") {}
-				Term* Clone() const {return new objectElement2D(*this);};
+                Term* Clone() const {return new objectElement2D(*this);}
 			};
 
 			class objectElement1D: public object {
 			public:
 				objectElement1D(): object("Element1D") {}
-				Term* Clone() const {return new objectElement1D(*this);};
+                Term* Clone() const {return new objectElement1D(*this);}
 			};
 
 			class objectGroup: public object {
 			public:
 				virtual bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new objectGroup(*this);};
+                Term* Clone() const {return new objectGroup(*this);}
 			};
 
 			class objectFrame: public object {
 			public:
 				objectFrame(): object("Frame") {}
-				Term* Clone() const {return new objectFrame(*this);};
+                Term* Clone() const {return new objectFrame(*this);}
 			};
 
 			class objectJoint: public object {
 			public:
 				objectJoint(): object("Joint") {}
-				Term* Clone() const {return new objectJoint(*this);};
+                Term* Clone() const {return new objectJoint(*this);}
 			};
 
 
 			class objectParameter: public object {
 			public:
 				objectParameter(): object("Parameter") {}
-				Term* Clone() const {return new objectParameter(*this);};
+                Term* Clone() const {return new objectParameter(*this);}
 			};
 
 
@@ -354,7 +354,7 @@ namespace piper {
 
 			class setFile: public Method {
 			public:
-				Term* Clone() const {return new setFile(*this);};
+                Term* Clone() const {return new setFile(*this);}
 				void eval( ParserContext* p);
 			};
 
@@ -363,50 +363,50 @@ namespace piper {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
                 void eval(ParserContext* p);
-                Term* Clone() const { return new setId(*this); };
+                Term* Clone() const { return new setId(*this); }
 			};
 
 
 			class setCenter: public Method {
 			public:
-				Term* Clone() const {return new setCenter(*this);};
+                Term* Clone() const {return new setCenter(*this);}
 			};
 
 			class setAxis: public Method {
 			public:
-				Term* Clone() const {return new setAxis(*this);};
+                Term* Clone() const {return new setAxis(*this);}
 			};
 
 			class setName: public Method {
 			public:
-				Term* Clone() const {return new setName(*this);};
+                Term* Clone() const {return new setName(*this);}
 			};
 
             class setPart : public Method {
             public:
-                Term* Clone() const { return new setPart(*this); };
+                Term* Clone() const { return new setPart(*this); }
             };
             
             class setType : public Method {
 			public:
-				Term* Clone() const {return new setType(*this);};
+                Term* Clone() const {return new setType(*this);}
 			};
 
 			class setCoord: public Method {
 			public:
-				Term* Clone() const {return new setCoord(*this);};
+                Term* Clone() const {return new setCoord(*this);}
 			};
 
 
 			class setElemDef: public Method {
 			public:
-				Term* Clone() const {return new setElemDef(*this);};
+                Term* Clone() const {return new setElemDef(*this);}
 			};
 
 			class addInGroup: public Method {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new addInGroup(*this);};
+                Term* Clone() const {return new addInGroup(*this);}
 				void eval( ParserContext* p);
 			};
 
@@ -414,7 +414,7 @@ namespace piper {
 			class sourceId: public Term {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new sourceId(*this);};
+                Term* Clone() const {return new sourceId(*this);}
 				void eval( ParserContext* p);
 			private:
 				std::set<std::string> m_source;
@@ -423,46 +423,46 @@ namespace piper {
 			class setOrigin: public Method {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new setOrigin(*this);};
+                Term* Clone() const {return new setOrigin(*this);}
 			};
 
 			class setFirstAxis: public Method {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new setFirstAxis(*this);};
+                Term* Clone() const {return new setFirstAxis(*this);}
 			};
 
 			class setPlane: public Method {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new setPlane(*this);};
+                Term* Clone() const {return new setPlane(*this);}
 			};
 
 			class setFirstDirection: public Method {
 			public:
-				Term* Clone() const {return new setFirstDirection(*this);};
+                Term* Clone() const {return new setFirstDirection(*this);}
 			};
 
 
 			class setSecondDirection: public Method {
 			public:
-				Term* Clone() const {return new setSecondDirection(*this);};
+                Term* Clone() const {return new setSecondDirection(*this);}
 			};
 
 			class addNode: public Method {
 			public:
-				Term* Clone() const {return new addNode(*this);};
+                Term* Clone() const {return new addNode(*this);}
 			};
 
 			class setFrame: public Method {
 			public:
-				Term* Clone() const {return new setFrame(*this);};
+                Term* Clone() const {return new setFrame(*this);}
 			};
 
 			class setDof: public Method {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new setDof(*this);};
+                Term* Clone() const {return new setDof(*this);}
 			private:
 				std::vector<bool> dof;
 			};
@@ -470,7 +470,7 @@ namespace piper {
 			class setValue: public Method {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				Term* Clone() const {return new setValue(*this);};
+                Term* Clone() const {return new setValue(*this);}
 			};
 
 

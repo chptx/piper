@@ -44,8 +44,8 @@ namespace piper {
 
 			virtual void setElemDef( const ElemDef& elemdef);
 
-			Element(): MeshComponent< ElemDef, T>( ) {};
-			explicit Element(const Id& nid) : MeshComponent< ElemDef, T>(nid) {};
+            Element(): MeshComponent< ElemDef, T>( ) {}
+            explicit Element(const Id& nid) : MeshComponent< ElemDef, T>(nid) {}
 		
 		private:
 			struct Order {
@@ -78,7 +78,7 @@ namespace piper {
 			static std::vector<ElemDef> extractElement2DfromElement3Ddefinition( std::vector<ElemDef>& elem3d);
 
 			void setElemDef( const ElemDef& elemdef);
-			void set( const ElemDef& elemdef) {setElemDef( elemdef);};
+            void set( const ElemDef& elemdef) {setElemDef( elemdef);}
 		protected:
 			static ElementType getTypeFromN( const int& n);
 			explicit Element3D(const Id& nid);
@@ -93,7 +93,7 @@ namespace piper {
 
 			static bool checkFreeEdge( std::vector<ElemDef>& elem2d);
 			void setElemDef( const ElemDef& elemdef);
-			void set( const ElemDef& elemdef) {setElemDef( elemdef);};
+            void set( const ElemDef& elemdef) {setElemDef( elemdef);}
 
 		protected:
 			static ElementType getTypeFromN( const int& n);
@@ -110,7 +110,7 @@ namespace piper {
             virtual ~Element1D() {}
 
 			void setElemDef( const ElemDef& elemdef);
-			void set( const ElemDef& elemdef) {setElemDef( elemdef);};
+            void set( const ElemDef& elemdef) {setElemDef( elemdef);}
 
 		protected:
 			static ElementType getTypeFromN( const int& n);
@@ -126,19 +126,19 @@ namespace piper {
 		class Elements3D : public MeshComponentContainer< Element3D> {
 
 		public:
-			Elements3D(): MeshComponentContainer< Element3D>( "ELEMENTS3D")  {};
+            Elements3D(): MeshComponentContainer< Element3D>( "ELEMENTS3D")  {}
 		};
 
 		class Elements2D : public MeshComponentContainer< Element2D> {
 
 		public:
-			Elements2D(): MeshComponentContainer< Element2D>( "ELEMENTS2D")  {};
+            Elements2D(): MeshComponentContainer< Element2D>( "ELEMENTS2D")  {}
 		};
 
 		class Elements1D : public MeshComponentContainer< Element1D> {
 
 		public:
-			Elements1D(): MeshComponentContainer< Element1D>( "ELEMENTS1D")  {};
+            Elements1D(): MeshComponentContainer< Element1D>( "ELEMENTS1D")  {}
 		};
 
 		struct CompElem

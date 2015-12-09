@@ -29,8 +29,8 @@ namespace piper {
 
 	class MeshDefState {
 	public:
-		MeshDefState(const MeshDefType meshdfetype): m_meshdeftype(meshdfetype) {};
-		MeshDefType getMeshDefState() {return m_meshdeftype;};
+        MeshDefState(const MeshDefType meshdfetype): m_meshdeftype(meshdfetype) {}
+        MeshDefType getMeshDefState() {return m_meshdeftype;}
 		virtual ~MeshDefState() {};
 		// ------------- Utilities: Nodes -------------
 		//virtual void printNodes(const FEModel* mesh) const =0;
@@ -49,7 +49,7 @@ namespace piper {
      */
 	class MeshDefNID : public MeshDefState {
 	public:
-		MeshDefNID(): MeshDefState(MeshDefType::NID) {};
+        MeshDefNID(): MeshDefState(MeshDefType::NID) {}
 
 		//void printNodes(const FEModel* mesh) const;
 		VId getListNid(const FEModel* mesh);
@@ -62,7 +62,7 @@ namespace piper {
      */
 	class MeshDefINDEX : public MeshDefState {
 	public:
-		MeshDefINDEX(): MeshDefState(MeshDefType::INDEX) {};
+        MeshDefINDEX(): MeshDefState(MeshDefType::INDEX) {}
 
 		//void printNodes(const FEModel* mesh) const;
 		VId getListNid(const FEModel* mesh);

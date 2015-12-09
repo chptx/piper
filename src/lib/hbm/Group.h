@@ -95,7 +95,7 @@ namespace piper {
             bool m_partflag;
 
 		protected:
-			explicit Group(const Id& nid): MeshComponentIdName<SId, Tid>( nid) {};
+            explicit Group(const Id& nid): MeshComponentIdName<SId, Tid>( nid) {}
 
 		};
 
@@ -173,26 +173,26 @@ namespace piper {
 		class ContGroupElements1D : public MeshComponentContainer< GroupElements1D> {
 
 		public:
-			ContGroupElements1D(): MeshComponentContainer< GroupElements1D>( "GroupElements1D")  {};
+            ContGroupElements1D(): MeshComponentContainer< GroupElements1D>( "GroupElements1D")  {}
 		};
 
 		class ContGroupElements2D : public MeshComponentContainer< GroupElements2D> {
 
 		public:
-			ContGroupElements2D(): MeshComponentContainer< GroupElements2D>( "GroupElements2D")  {};
+            ContGroupElements2D(): MeshComponentContainer< GroupElements2D>( "GroupElements2D")  {}
 		};
 
 		class ContGroupElements3D : public MeshComponentContainer< GroupElements3D> {
 
 		public:
-			ContGroupElements3D(): MeshComponentContainer< GroupElements3D>( "GroupElements3D")  {};
+            ContGroupElements3D(): MeshComponentContainer< GroupElements3D>( "GroupElements3D")  {}
 		};
 
 
 		class ContGroupGroups : public MeshComponentContainer< GroupGroups> {
 
 		public:
-			ContGroupGroups(): MeshComponentContainer< GroupGroups>( "GroupGroups")  {};
+            ContGroupGroups(): MeshComponentContainer< GroupGroups>( "GroupGroups")  {}
 		};
 	}
 }

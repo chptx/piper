@@ -64,7 +64,7 @@ namespace piper {
 
 		public:
 			// ------------- Constructor --------------
-            FEModel() : m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid), m_isFEmodel(false) {};
+            FEModel() : m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid), m_isFEmodel(false) {}
 			// ------------- Copy-constructor --------------
 
 			// ------------- Assignment operator --------------
@@ -76,7 +76,7 @@ namespace piper {
 			*
 			*/
 			template< typename T>
-			T* get(const Id& id) {assert(sizeof(T) == 0);};
+            T* get(const Id& id) {assert(sizeof(T) == 0);}
 			/** @brief get a pointer to a model component of type T identified by a string key, and int id and string id (optional)
 			*
 			*/
@@ -91,7 +91,7 @@ namespace piper {
 			*
 			*/
 			template< typename T>
-			const T* get(const Id& id) const {assert(sizeof(T) == 0);};
+            const T* get(const Id& id) const {assert(sizeof(T) == 0);}
 			/** @brief get a const pointer to a model component of type T identified by a string key, and int id and string id (optional)
 			*
 			*/
@@ -119,7 +119,7 @@ namespace piper {
 			*  \return true if exists
 			*/
 			template< typename T>
-			bool idExist(const Id& id) const {assert(sizeof(T) == 0);};
+            bool idExist(const Id& id) const {assert(sizeof(T) == 0);}
 			/** @brief check if a model component of type T identified by a string key, and int id and string id (optional)
 			*
 			*  \return true if exists
@@ -137,13 +137,13 @@ namespace piper {
 			*  \return string with id information
 			*/
 			template< typename T>
-            void getInfoId(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const { assert(sizeof(T) == 0); };
+            void getInfoId(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const { assert(sizeof(T) == 0); }
             /** @brief defines a string withh all id information for a model component of type T
             *
             *  \return string with id information
             */
             template< typename T>
-            std::string infoId(const Id& id) const { assert(sizeof(T) == 0); };
+            std::string infoId(const Id& id) const { assert(sizeof(T) == 0); }
             /** @brief set a model component of type T without registration
 			*
 			*/
@@ -153,12 +153,12 @@ namespace piper {
 			*
 			*/
 			template< typename T>
-			void registerComponent(T* component, const std::string& key) { assert(sizeof(T) == 0); };
+            void registerComponent(T* component, const std::string& key) { assert(sizeof(T) == 0); }
 			/** @brief set a model component of type T with registration using a key and int id and string id (optional)
 			*
 			*/
 			template< typename T>
-			void registerComponent(T* component, const std::string& key, const int& id, const std::string& idstr = "none") { assert(sizeof(T) == 0); };
+            void registerComponent(T* component, const std::string& key, const int& id, const std::string& idstr = "none") { assert(sizeof(T) == 0); }
 			/** @brief set a model component of type T with registration using a key and string id and int id (optional)
 			*
 			*/
@@ -170,7 +170,7 @@ namespace piper {
 			*
 			*/
 			template< typename T>
-			void deleteComponent( const Id& id) { assert(sizeof(T) == 0); };
+            void deleteComponent( const Id& id) { assert(sizeof(T) == 0); }
             /** @brief returning the current meshdef type used by FEModel
             *
             */
@@ -471,7 +471,7 @@ namespace piper {
 
 
 		template< >	HBM_EXPORT const Node* FEModel::get<Node>( const Id& id) const;
-		template< >	HBM_EXPORT const Element1D* FEModel::get<Element1D>( const Id& id) const;;
+        template< >	HBM_EXPORT const Element1D* FEModel::get<Element1D>( const Id& id) const;
 		template< >	HBM_EXPORT const Element2D* FEModel::get<Element2D>( const Id& id) const;
 		template< >	HBM_EXPORT const Element3D* FEModel::get<Element3D>( const Id& id) const;
 		template< >	HBM_EXPORT const Frame* FEModel::get<Frame>( const Id& id) const;
