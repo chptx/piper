@@ -457,34 +457,21 @@ void Context::setModelProperties(std::string const& lengthUnit)
 
     void Context::onEnvOperationStarted()
     {
-        if (m_projectAction)
-            timingProjectAction.start();
-        else
-            timing.start();
         setBusyEnv(true);
     }
 
     void Context::onModelOperationStarted()
     {
-        if (m_projectAction)
-            timingProjectAction.start();
-        else
-            timing.start();
         setBusyModel(true);
     }
 
     void Context::onProjectOperationStarted()
     {
-        timingProjectAction.start();
         setBusyProject(true);
     }
 
     void Context::onTargetOperationStarted()
     {
-        if (m_projectAction)
-            timingProjectAction.start();
-        else
-            timing.start();
         setBusyTarget(true);
     }
 
@@ -517,14 +504,10 @@ void Context::setModelProperties(std::string const& lengthUnit)
         return m_target;
     }
 
-    void Context::loadTarget(std::string const& targetFile, const bool projectAction)
+    void Context::loadTarget(std::string const& targetFile)
     {
-        m_projectAction = projectAction;
         QUrl _targetFile = QUrl::fromLocalFile(QString::fromStdString(targetFile));
-        if (m_projectAction)
-            Context::log() << INFO << "Load target: " << _targetFile.path() << lendl;
-        else
-            Context::log() << START << "Load target: " << _targetFile.path() << lendl;
+        Context::log() << START << "Load target: " << _targetFile.path() << lendl;
         m_target.clear();
 
         // validity check
@@ -538,14 +521,10 @@ void Context::setModelProperties(std::string const& lengthUnit)
             &m_target, &TargetList::read, targetFile));
     }
 
-    void Context::saveTarget(std::string const& targetFile, const bool projectAction)
+    void Context::saveTarget(std::string const& targetFile)
     {
-        m_projectAction = projectAction;
         QUrl _targetFile = QUrl::fromLocalFile(QString::fromStdString(targetFile));
-        if (m_projectAction)
-            Context::log() << INFO << "Save target: " << _targetFile.path() << lendl;
-        else
-            Context::log() << START << "Save target: " << _targetFile.path() << lendl;
+        Context::log() << START << "Save target: " << _targetFile.path() << lendl;
 
         void(*writeWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&) const, std::string const&)
             = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&) const, std::string const&>;
@@ -700,10 +679,7 @@ void Context::setModelProperties(std::string const& lengthUnit)
 
     void Context::operationAfterOperationsFinished() {
         if (!isBusy()) {
-            if (!m_projectAction)
-                Context::log() << DONE << TIMING(timing.elapsed()) << lendl;
-            else
-                Context::log() << DONE << TIMING(timingProjectAction.elapsed()) << lendl;
+            Context::log() << DONE << lendl;
             checkRequired();
 
             // scale envirronment model

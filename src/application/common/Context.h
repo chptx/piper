@@ -19,7 +19,6 @@
 #include <QStringList>
 #include <QTextStream>
 #include <QCoreApplication>
-#include <QTime>
 
 #include <QFutureWatcher>
 
@@ -43,7 +42,7 @@ namespace piper {
 class PIPERCOMMON_EXPORT Context : public QObject
 {
     Q_OBJECT
-	Q_PROPERTY(bool checkRequired NOTIFY checkRequired)
+    Q_PROPERTY(bool checkRequired NOTIFY checkRequired) // TODO this property / signal should not exist
 	Q_PROPERTY(bool isBusy READ isBusy NOTIFY isBusyChanged)
 	Q_PROPERTY(bool hasModel READ hasModel NOTIFY modelChanged)
     //Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
@@ -56,9 +55,6 @@ class PIPERCOMMON_EXPORT Context : public QObject
 public:
     /// @return the unique context
     static Context& instance();
-
-    /// Use it to measure duration of operations
-    QTime timingProjectAction, timing;
 
     void setBusyProject(bool busy);
 	void setBusyModel(bool busy);
@@ -95,8 +91,8 @@ public:
 
     /// @return the current TargetList
     hbm::TargetList& target();
-    void loadTarget(std::string const& targetFile, const bool projectAction = false);
-    void saveTarget(std::string const& targetFile, const bool projectAction = false);
+    void loadTarget(std::string const& targetFile);
+    void saveTarget(std::string const& targetFile);
 
     QString const& logMessage() const {return m_logMessage;}
 
@@ -160,8 +156,8 @@ public slots:
 
     void setBodyDimDBFileName(QString filename){ setBodyDimDBFileName(filename.toStdString()); }
 	
-    void loadTarget(const QUrl& targetFile, const bool projectAction = false) { loadTarget(targetFile.toLocalFile().toStdString(), projectAction); }
-    void saveTarget(const QUrl& targetFile, const bool projectAction = false) { saveTarget(targetFile.toLocalFile().toStdString(), projectAction); }
+    void loadTarget(const QUrl& targetFile) { loadTarget(targetFile.toLocalFile().toStdString()); }
+    void saveTarget(const QUrl& targetFile) { saveTarget(targetFile.toLocalFile().toStdString()); }
     void clearTarget();
 
 	void clearLog();
