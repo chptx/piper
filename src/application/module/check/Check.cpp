@@ -115,14 +115,18 @@ void Check::check()
 		out << endl;
 
 		// contacts
-		out << INFO << "Contacts (" << Context::instance().model().metadata().contacts().size() << "): ";
-		const Metadata::ContactCont& contacts = Context::instance().model().metadata().contacts();
-        for (Metadata::ContactCont::const_iterator it = contacts.begin() ; it != contacts.end() ; ++it) {
-            out << QString::fromStdString( it->second.name()) <<"(" << QString::fromStdString(hbm::EntityContactType_str[(unsigned int)it->second.type()]) << ":" << 
-				QString::fromStdString(it->second.entity1()) << " - " <<
-				QString::fromStdString(it->second.entity2()) << "), ";
-		}
-		out << endl;
+        if (Context::instance().model().metadata().contacts().size() > 0) {
+            out << INFO << "Contacts (" << Context::instance().model().metadata().contacts().size() << "): ";
+            const Metadata::ContactCont& contacts = Context::instance().model().metadata().contacts();
+            for (Metadata::ContactCont::const_iterator it = contacts.begin() ; it != contacts.end() ; ++it) {
+                out << QString::fromStdString( it->second.name()) <<"(" << QString::fromStdString(hbm::EntityContactType_str[(unsigned int)it->second.type()]) << ":" <<
+                    QString::fromStdString(it->second.entity1()) << " - " <<
+                    QString::fromStdString(it->second.entity2()) << "), ";
+            }
+        }
+        else
+            out << INFO << "No contact";
+        out << endl;
 
         // Control points
         out << INFO << "ControlPoints: ";
@@ -163,18 +167,22 @@ void Check::check()
 
 
 
-		// Envirronement
-		out << INFO << "Environment model: " <<  endl;
-		std::vector<std::string> list_envmodels = Context::instance().environment().getListNames();
-		for (std::vector<std::string>::const_iterator it=list_envmodels.begin(); it!=list_envmodels.end(); ++it) {
-			out << QString::fromStdString(Context::instance().environment().getEnvironmentModel( *it).name()) << " "
-				<< QString::fromStdString(Context::instance().environment().getEnvironmentModel( *it).file()) << " " ;
-			FEModel const& env=Context::instance().environment().getEnvironmentModel( *it).envmodel();
-			out << "(Nb nodes: " << env.getNbNode()
-				<< " | elements: " << env.getNbElement1D() + env.getNbElement2D() + env.getNbElement3D()
-				<< " | Unit length: " << QString::fromStdString(Context::instance().environment().getEnvironmentModel(*it).lengthUnit())
-				<< " )" << endl;
-		}
+        // Environement
+        std::vector<std::string> list_envmodels = Context::instance().environment().getListNames();
+        if (list_envmodels.size() > 0) {
+            out << INFO << "Environment models: " <<  endl;
+            for (std::vector<std::string>::const_iterator it=list_envmodels.begin(); it!=list_envmodels.end(); ++it) {
+                out << QString::fromStdString(Context::instance().environment().getEnvironmentModel( *it).name()) << " "
+                    << QString::fromStdString(Context::instance().environment().getEnvironmentModel( *it).file()) << " " ;
+                FEModel const& env=Context::instance().environment().getEnvironmentModel( *it).envmodel();
+                out << "(Nb nodes: " << env.getNbNode()
+                    << " | elements: " << env.getNbElement1D() + env.getNbElement2D() + env.getNbElement3D()
+                    << " | Unit length: " << QString::fromStdString(Context::instance().environment().getEnvironmentModel(*it).lengthUnit())
+                    << " )" << endl;
+            }
+        }
+        else
+            out << INFO << "No environment"  << endl;
 	}
     else
         out << INFO << "No model" << endl;
