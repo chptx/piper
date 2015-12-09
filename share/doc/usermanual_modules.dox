@@ -8,7 +8,6 @@ Here describe the help for the following modules:
 - \subpage module3ddisplay
 - \subpage modulekriging
 - \subpage moduleSofaPositioning
-- \subpage modulesofasmoothing
 - \subpage modulescalingparameter
 - \subpage modulemeshoptim
 */
