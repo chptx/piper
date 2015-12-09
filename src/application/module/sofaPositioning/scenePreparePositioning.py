@@ -29,6 +29,7 @@ def createSceneAndController(rootNode):
     # CHECK.printInfo()
     
     sceneCommon.init()
+    sceneCommon.currentModule = "physPosiInter"
     
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
 
