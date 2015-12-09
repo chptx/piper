@@ -548,7 +548,9 @@ namespace piper {
 					m_type = "GroupElements1D";
 				else if (contentype=="Group")
 					m_type = "GroupGroups";
-				object::parseXml( element, p); 
+                else 
+                    m_type = "ObjectGroup";
+                object::parseXml(element, p);
 				return true;
 			}
 
@@ -597,14 +599,20 @@ namespace piper {
 				}
 			}
 
-			bool setId::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+            void setId::eval(ParserContext* p) {
+                Term::eval(p);
+                Method::eval(p);
+            }
+            
+            bool setId::parseXml(tinyxml2::XMLElement* element, ParserContext* p) {
 				m_methodname = element->Name();
 				m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
 				m_inputType.push_back( methodContext::MethodInputType::Parsed);
-				if (element->Attribute("source")) {
-					m_input.push_back( element->Attribute("source"));
-					m_inputType.push_back( methodContext::MethodInputType::User);
-				}
+                if (element->FirstChildElement("sourceId")) {
+                    Term* newterm = p->facTerm.Create("sourceId");
+                    newterm->parseXml(element->FirstChildElement("sourceId"), p);
+                    addTerm(newterm);
+                }
 				return true;
 			}
 

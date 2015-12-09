@@ -110,6 +110,24 @@ void AnthropometricLengthTarget::doConvertToUnit(units::Length targetLengthUnit)
 }
 
 /*
+ * FixedBoneTarget
+ */
+
+void FixedBoneTarget::parseXml(const tinyxml2::XMLElement* element)
+{
+    AbstractTarget::parseXml(element);
+    bone = element->FirstChildElement("bone")->GetText();
+}
+
+void FixedBoneTarget::serializeXml(tinyxml2::XMLElement* element) const
+{
+    AbstractTarget::serializeXml(element);
+    tinyxml2::XMLElement* xmlBone = element->GetDocument()->NewElement("bone");
+    xmlBone->SetText(bone.c_str());
+    element->InsertEndChild(xmlBone);
+}
+
+/*
  * Landmark
  */
 
@@ -186,6 +204,15 @@ void AbstractRigidTransformationTarget::setValue(const ValueType &value)
         if (v.first>5)
             throw std::runtime_error("Invalid JointTarget value, index out of bound [0,5]");
     m_value = value;
+}
+
+AbstractRigidTransformationTarget::MaskType AbstractRigidTransformationTarget::mask() const
+{
+    MaskType mask={false,false,false,false,false,false};
+    for (auto const& v : value()) {
+        mask[v.first]=true;
+    }
+    return mask;
 }
 
 void AbstractRigidTransformationTarget::parseXml(const tinyxml2::XMLElement* element)
@@ -276,6 +303,7 @@ void FrameToFrameTarget::serializeXml(tinyxml2::XMLElement* element) const
 bool TargetList::empty() const
 {
     return anthropometricLength.empty()
+            && fixedBone.empty()
             && landmark.empty()
             && joint.empty()
             && frameToFrame.empty()
@@ -285,11 +313,21 @@ bool TargetList::empty() const
 void TargetList::clear()
 {
     anthropometricLength.clear();
+    fixedBone.clear();
     landmark.clear();
-	scalingparameter.clear();
     joint.clear();
     frameToFrame.clear();
     scalingparameter.clear();
+}
+
+size_t TargetList::size()
+{
+    return anthropometricLength.size() +
+            fixedBone.size() +
+            landmark.size() +
+            joint.size() +
+            frameToFrame.size() +
+            scalingparameter.size();
 }
 
 AbstractTarget& TargetList::addTarget(std::string type)
@@ -297,6 +335,10 @@ AbstractTarget& TargetList::addTarget(std::string type)
     if (0==type.compare(AnthropometricLengthTarget::type())) {
         anthropometricLength.push_back(AnthropometricLengthTarget());
         return anthropometricLength.back();
+    }
+    else if (0==type.compare(FixedBoneTarget::type())) {
+        fixedBone.push_back(FixedBoneTarget());
+        return fixedBone.back();
     }
     else if (0==type.compare(LandmarkTarget::type())) {
         landmark.push_back(LandmarkTarget());
@@ -356,6 +398,8 @@ void TargetList::serializeXml(tinyxml2::XMLElement* parentElement) const
 
     // anthropometricLength
     for (AnthropometricLengthTarget const& target : anthropometricLength)
+        targetSerializeXml(target, xmlTargetList);
+    for (FixedBoneTarget const& target : fixedBone)
         targetSerializeXml(target, xmlTargetList);
     // landmark
     for (LandmarkTarget const& target : landmark)

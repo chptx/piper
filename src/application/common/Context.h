@@ -11,6 +11,8 @@
 #	define PIPERCOMMON_EXPORT
 #endif
 
+#include <boost/filesystem.hpp>
+
 #include <QObject>
 #include <QList>
 #include <QUrl>
@@ -30,6 +32,7 @@
 #include "hbm/target.h"
 
 #include "message.h"
+#include "ModuleParameter.h"
 
 namespace piper {
 
@@ -62,6 +65,11 @@ public:
 	void setBusyTarget(bool busy);
 	void setBusyEnv(bool busy);
 	bool isBusy() const;
+
+    /** @return a safe temporary dir to be used in the piper application
+     * @todo make it process dependent to avoid clashes when several application run at the same time.
+     */
+    std::string tempDirectoryPath() const {return (boost::filesystem::temp_directory_path() / "piper").string();}
 
 	bool hasModel() { return !m_model.empty(); }
 
@@ -105,6 +113,8 @@ public:
      * @see piper::lendl
      */
     QTextStream& logStream() {return m_logStream;}
+
+    ModuleParameter & moduleParameter() { return m_moduleParameter;}
 
     sofa::simulation::Simulation* sofaSimulation();
 
@@ -152,6 +162,7 @@ public slots:
 	
     void loadTarget(const QUrl& targetFile, const bool projectAction = false) { loadTarget(targetFile.toLocalFile().toStdString(), projectAction); }
     void saveTarget(const QUrl& targetFile, const bool projectAction = false) { saveTarget(targetFile.toLocalFile().toStdString(), projectAction); }
+    void clearTarget();
 
 	void clearLog();
 
@@ -173,7 +184,7 @@ signals:
 	void targetChanged();
     void logMessageChanged();
 	void envChanged();
-	void checkRequired();
+    void checkRequired(); // TODO: this breaks the logic/semantic of signals/slots !
 
 private:
 //    FRIEND_TEST(common_test, read);
@@ -212,6 +223,8 @@ private:
 
     QString m_logMessage;
     QTextStream m_logStream;
+
+    ModuleParameter m_moduleParameter;
 
     std::string _bodyDimDBFileName;
 

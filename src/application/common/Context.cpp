@@ -219,6 +219,7 @@ namespace piper {
         Context::log() << INFO << "New Empty Project" << lendl;
         clear();
         emit checkRequired();
+        emit modelChanged();
     }
 
     void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
@@ -260,6 +261,7 @@ namespace piper {
     }
 
     void Context::openProject(std::string const& projectFile) {
+        // TODO: check file existence
         m_projectAction = true;
         clear();
         m_projectFile = QUrl::fromLocalFile(QString::fromStdString(projectFile));
@@ -552,6 +554,15 @@ void Context::setModelProperties(std::string const& lengthUnit)
             &m_target, &TargetList::write, targetFile));
     }
 
+    void Context::clearTarget()
+    {
+        size_t s = m_target.size();
+        m_target.clear();
+        Context::log() << INFO << "Clear " << s << " target(s)" << lendl;
+        targetChanged();
+        checkRequired();
+    }
+
     void Context::onTargetOperationFinished()
     {
         m_target.convertToUnit(units::strToLength.at(m_model.metadata().lengthUnit()));
@@ -674,7 +685,7 @@ void Context::setModelProperties(std::string const& lengthUnit)
 
         // write tinyxml document
         project.SaveFile(file.c_str());
-        if (project.Error()) {
+        if (project.Error()) { // TODO: print error to log
             std::cerr << "[FAILED] Save model file: " << file << std::endl;
             if (project.ErrorName())    std::cerr << project.ErrorName() << std::endl;
             if (project.GetErrorStr1()) std::cerr << project.GetErrorStr1() << std::endl;

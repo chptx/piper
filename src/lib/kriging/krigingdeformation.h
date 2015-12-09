@@ -32,7 +32,7 @@ private:
     
     std::set<unsigned int> _identicalCtrlPtId;
     //enum class kernel
-    int _nbCtrlPt, _nbDim, _nbHomogeneousDim;
+    std::size_t _nbCtrlPt, _nbDim, _nbHomogeneousDim;
     enum class InitState{ notInit,
                     ctrlPtInit,
                     systemInit,

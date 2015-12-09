@@ -46,7 +46,7 @@ add_custom_command(
     COMMAND ${CMAKE_COMMAND} -E remove ${ANATOMYDB_FILE}
     COMMAND ${SQLITE3_PROGRAM} ${ANATOMYDB_FILE} < create.sql
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/data"
-    COMMENT "Building database from csv files"
+    COMMENT "Building database to ${ANATOMYDB_FILE}"
 )
 
 if(MSVC)

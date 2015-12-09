@@ -29,10 +29,13 @@ if(WIN32)
 	    set(BOOST_LIBRARYDIR "${PIPER_PACKAGE_DIR}/boost/vc12_64/lib")
 	    set(PYTHON_LIBRARY "${PIPER_PACKAGE_DIR}/Python27/libs/python27.lib")
 	    set(PYTHON_INCLUDE_DIR "${PIPER_PACKAGE_DIR}/Python27/include")
-	    set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.4/msvc2013_64_opengl/lib/cmake/Qt5")
+	    set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.5/msvc2013_64/lib/cmake/Qt5")
 		set(SOFA_ROOT "${PIPER_PACKAGE_DIR}/sofa" CACHE PATH "Directory containing a Sofa install")
 		set(VTK_DIR "${PIPER_PACKAGE_DIR}/vtk_6.3.0_msvc2013_64/lib/cmake/vtk-6.3")
 		set(VTK_INSTALL_PREFIX "${PIPER_PACKAGE_DIR}/vtk_6.3.0_msvc2013_64")
+		set(Mesquite_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib/cmake/Mesquite")
+		set(Mesquite_BINARY_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/bin")
+		set(Mesquite_LIBRARY_DIRS_ABS "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib")
 	endif()
 
 	# trick to have dynamic linking of boost on windows
@@ -199,13 +202,14 @@ if(DOXYGEN_FOUND)
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
     COMMENT "Generating user manual with Doxygen"
     VERBATIM)
-    if(UNIX)
-        add_custom_command(TARGET user-manual POST_BUILD
+    find_package(LATEX)
+    if(PDFLATEX_COMPILER)
+        add_custom_target(user-manual-pdf
             COMMAND make pdf
             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/userManual/latex
             COMMENT "Generating user manual pdf with LaTeX")
         install(FILES ${CMAKE_BINARY_DIR}/userManual/latex/refman.pdf DESTINATION share/doc/piper)
-    endif(UNIX)
+    endif()
 
     set(Python_ADDITIONAL_VERSIONS "2.7")
     find_package(PythonInterp)

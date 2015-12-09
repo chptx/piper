@@ -55,7 +55,7 @@ namespace piper {
 		class Nodes : public MeshComponentContainer< Node> {
 
 		public:
-			Nodes(): MeshComponentContainer< Node>( "NODES")  {};
+            Nodes(): MeshComponentContainer< Node>( "NODES")  {}
 		};
 
 	}

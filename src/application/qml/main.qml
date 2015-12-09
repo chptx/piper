@@ -24,11 +24,8 @@ ApplicationWindow {
 
     property int itemMargin: 10
 
-    style: ApplicationWindowStyle {
-            background: null
-        }
-
     property var sofaScene: Scene { }
+    property bool physPosiDeformAutoLoadTarget: false
 
 //    Connections {
 //        target: context
@@ -205,6 +202,7 @@ ApplicationWindow {
     Action {
         id: saveAction
         text: qsTr("Save")
+        tooltip: "Save project"
         shortcut: StandardKey.Save
         iconSource: "qrc:///icon/document-save.png"
         onTriggered: {
@@ -244,7 +242,13 @@ ApplicationWindow {
         tooltip: qsTr("Import targets from file")
         onTriggered: importTargetDialog.open()
     }
-	
+    Action {
+        id: clearTargetAction
+        text: "&Clear target"
+        tooltip: "Remove all targets from the application target list"
+        onTriggered: context.clearTarget()
+    }
+
 	Action {
         id: importenvAction
 		enabled: context.hasModel
@@ -284,6 +288,14 @@ ApplicationWindow {
     }
 
     Action {
+        id: moduleParameterAction
+        text: "Modules Parameters"
+        tooltip: "Edit modules parameters"
+        iconSource: "qrc:///icon/configure.png"
+        onTriggered: moduleParameterDialog.open()
+    }
+
+    Action {
         id: aboutAction
         text: qsTr("About")
         onTriggered: aboutDialog.open()
@@ -310,7 +322,6 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_check.png"
             tooltip: qsTr("Check the current model")
             onTriggered: {
-                console.log("module check")
                 moduleLoader.setSource("qrc:///module/check/Check.qml")
             }
         }
@@ -321,7 +332,6 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_personalizing_kriging.png"
 			tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
             onTriggered: {
-                console.log("Kriging module")
                 moduleLoader.setSource("qrc:///module/kriging/Kriging.qml")
             }
 		}
@@ -357,14 +367,25 @@ ApplicationWindow {
 //            }
 //        }
         Action {
-            id: sofaPositioningAction
+            id: physPositioningInteractiveAction
             checkable: true
             text: qsTr("Positioning")
-            tooltip: qsTr("Physics based Positioning")
-            iconSource: "qrc:///icon/module_positioning_physics.png"
+            tooltip: qsTr("Physics based Interactive Positioning")
+            iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
             onToggled: {
                 if (checked)
                     moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
+            }
+        }
+        Action {
+            id: physPositioningDeformationAction
+            checkable: true
+            text: qsTr("Deformation")
+            tooltip: qsTr("Physics based Positioning Deformation")
+            iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
+            onToggled: {
+                if (checked)
+                    moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml")
             }
         }
          Action {
@@ -377,7 +398,17 @@ ApplicationWindow {
                 moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml")
             }
         }
-    }
+         Action {
+            id: meshoptimizingAction
+            checkable: true
+            text: qsTr("Mesh Optimization")
+            tooltip: qsTr("Mesh Optimization")
+            iconSource: "qrc:///icon/module_smoothing.png"
+            onTriggered: {
+                moduleLoader.setSource("qrc:///module/meshOptimizing/meshOptimizing.qml")
+            }
+        }
+	}
 
 			
 	menuBar: MenuBar {
@@ -401,7 +432,6 @@ ApplicationWindow {
                 title: qsTr("Import...")
 				MenuItem { action: importFEmodelAction }
 				MenuItem { action: importModelAction }
-				MenuItem { action: importTargetAction }
 			}
             //MenuItem { action: importFEmodelAction }
  			Menu {
@@ -409,13 +439,20 @@ ApplicationWindow {
                 title: qsTr("Export...")
 				MenuItem { action: exportFEmodelAction }
 				MenuItem { action: exportModelAction }
-				MenuItem { action: exportTargetAction }
 			}
 			//MenuItem { action: exportFEmodelAction }
             MenuSeparator { }
             MenuItem { action: importenvAction }
+            MenuItem { action: moduleParameterAction }
 			MenuSeparator { }
             MenuItem { action: quitAction }
+        }
+        Menu {
+            enabled: !context.isBusy
+            title: "Target"
+            MenuItem { action: clearTargetAction }
+            MenuItem { action: importTargetAction }
+            MenuItem { action: exportTargetAction }
         }
         Menu {
             id: menuKriging
@@ -451,9 +488,11 @@ ApplicationWindow {
                 GridLayout {
                     id: iconGrid
                     Layout.alignment: Qt.AlignTop
-                    columns: 4
+                    columnSpacing: 0
+                    columns: 3
                     ToolButton { action: openAction }
                     ToolButton { action: saveAction }
+                    ToolButton { action: moduleParameterAction }
                 }
                 GroupBox {
                     width: parent.width
@@ -517,8 +556,19 @@ ApplicationWindow {
 //                            }
 //                        }
 						Button {
-							id: sofaPositioningButton
-                            action: sofaPositioningAction
+                            action: physPositioningInteractiveAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
+                        }
+                        Button {
+                            action: physPositioningDeformationAction
                             text: ""
                             style: ButtonStyle {
                                 padding {
@@ -542,7 +592,20 @@ ApplicationWindow {
                                 }
                             }
                         }
-                    }
+                        Button {
+                            id: meshoptimizingButton
+                            action: meshoptimizingAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
+                        }
+					}
                 }
                 Button {
                     anchors.bottom: leftPanel.bottom
@@ -635,15 +698,9 @@ ApplicationWindow {
     }
 
 
-//    FileDialog {
-//        id: newModelDialog
-//        title: qsTr("Select source model...")
-//        nameFilters: ["*.*","LS-Dyna (*.dyn *.k *.key *.xml)"]
-//        selectMultiple: true
-//        onAccepted: {
-//            context.newModel(newModelDialog.fileUrls)
-//        }
-//    }
+    ModuleParameter {
+        id: moduleParameterDialog
+    }
 
     FileDialog {
         id: openDialog

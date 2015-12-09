@@ -44,6 +44,7 @@ namespace std {
 
 // target
 %template(RigidTransformationTargetValueCont) std::map<unsigned int, double>;
+%template(FixedBoneTargetCont) std::list<piper::hbm::FixedBoneTarget>;
 %template(JointTargetCont) std::list<piper::hbm::JointTarget>;
 %template(FrameToFrameTargetCont) std::list<piper::hbm::FrameToFrameTarget>;
 
@@ -223,6 +224,11 @@ public:
 
 };
 
+class FixedBoneTarget : public AbstractTarget {
+public:
+    std::string bone;
+};
+
 class AbstractRigidTransformationTarget : public AbstractTarget {
 public:
     typedef std::map<unsigned int, double> ValueType;
@@ -243,6 +249,7 @@ public:
 class TargetList {
 public:
     void clear();
+    std::list<FixedBoneTarget> fixedBone;
     std::list<JointTarget> joint;
     std::list<FrameToFrameTarget> frameToFrame;
 };

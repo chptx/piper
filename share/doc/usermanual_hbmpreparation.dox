@@ -10,7 +10,7 @@ In order to load the Finite Element Model in the PIPER application, the model ne
  This can be achieved by defining association rules between groups defined in the Finite Element Model and \ref pipercomp. 
 This approach was selected such that the users can define groups (in the FE model sense) in their favorite model pre-processor.
 In most cases, groups should also be able to be carried with the model without affecting the computation. 
-Once the groups are defined, the associations (\ref asso) are stored in a XML file called the Parser File (\ref genstruct).
+Once the groups are defined, the associations (\ref modeldescr) are stored in a XML file called the Parser File (\ref genstruct).
 
 \subsection prepareentity Entities
 

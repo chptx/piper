@@ -98,7 +98,7 @@ namespace piper {
 			*  \return id: node id for origin
 			*/
 			const Id& getOriginId() const {return m_origin;}
-			bool hasOrigin() const {return m_hasorigin;};
+            bool hasOrigin() const {return m_hasorigin;}
 			/*!
 			*  \brief get node id of first direction
 			*
@@ -154,10 +154,10 @@ namespace piper {
 
 			bool isCompletelyDefined() const;
 			bool hasOnlyOrigin() const;
-			bool isNormalizedFirstDirection() const {return m_normalizedFirstdirection;};
-			bool isNormalizedSecondDirection() const {return m_normalizedSeconddirection;};
-			double getNormFirstDirection() const {return m_normFirstdirection;};
-			double getNormSecondDirection() const {return m_normSeconddirection;};
+            bool isNormalizedFirstDirection() const {return m_normalizedFirstdirection;}
+            bool isNormalizedSecondDirection() const {return m_normalizedSeconddirection;}
+            double getNormFirstDirection() const {return m_normFirstdirection;}
+            double getNormSecondDirection() const {return m_normSeconddirection;}
 
 			void serializeXml(tinyxml2::XMLElement* element) const; 
 
@@ -192,7 +192,7 @@ namespace piper {
 		class Frames : public MeshComponentContainer< Frame> {
 
 		public:
-			Frames(): MeshComponentContainer< Frame>( "FRAMES")  {};
+            Frames(): MeshComponentContainer< Frame>( "FRAMES")  {}
 		};
 
 	}

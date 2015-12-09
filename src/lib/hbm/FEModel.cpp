@@ -51,7 +51,7 @@ namespace piper {
 				map< Id, Id> vmapnid;
 				// define map new value->old value
 				m_map_restorenid.clear();
-				int count=1;
+				int count=0;
 				vector< Id>::const_iterator it;
 				for (it=vnid.begin(); it!=vnid.end(); ++it) {
 					vmapnid.insert( pair<Id, Id>(*it, count) );
@@ -531,7 +531,64 @@ namespace piper {
 			return m_registorModelparameter.infoId(id);
 		}
 
-		template<>
+        template<>
+        void FEModel::getInfoId<Node>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
+            m_registorNode.getId_FE(idpiper, key, id, idstr);
+        };
+
+        template< >
+        void FEModel::getInfoId<Element1D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
+            return m_registorElement1D.getId_FE(idpiper, key, id, idstr);
+        }
+
+        template< >
+        void FEModel::getInfoId<Element2D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
+            return m_registorElement2D.getId_FE(idpiper, key, id, idstr);
+        }
+
+        template< >
+        void FEModel::getInfoId<Element3D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
+            return m_registorElement3D.getId_FE(idpiper, key, id, idstr);
+        }
+
+        template< >
+        void FEModel::getInfoId<Frame>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
+            m_registorFrame.getId_FE(idpiper, key, id, idstr);
+        }
+
+
+        template< >
+        void FEModel::getInfoId<GroupNode>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
+            m_registorGroup.getId_FE(idpiper, key, id, idstr);
+        }
+
+        template< >
+        void FEModel::getInfoId<GroupElements1D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
+            m_registorGroup.getId_FE(idpiper, key, id, idstr);
+        }
+
+        template< >
+        void FEModel::getInfoId<GroupElements2D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
+            m_registorGroup.getId_FE(idpiper, key, id, idstr);
+        }
+
+        template< >
+        void FEModel::getInfoId<GroupElements3D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
+            m_registorGroup.getId_FE(idpiper, key, id, idstr);
+        }
+
+        template< >
+        void FEModel::getInfoId<GroupGroups>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
+            m_registorGroup.getId_FE(idpiper, key, id, idstr);
+        }
+
+        template< >
+        void FEModel::getInfoId<FEModelParameter>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const{
+            m_registorModelparameter.getId_FE(idpiper, key, id, idstr);
+        }
+        
+        
+        template<>
 		void FEModel::deleteComponent<Node>(const Id& id) {
 			delNode(id);
 			m_registorNode.unregisteredId(id);
@@ -1000,6 +1057,7 @@ namespace piper {
 		}
 
 		void FEModel::readModelMetadata(const std::string& filemetadata) {
+            m_isFEmodel = true;
 			tinyxml2::XMLDocument model;
 			model.LoadFile(filemetadata.c_str());
 			if (model.Error()) {
