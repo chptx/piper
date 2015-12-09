@@ -42,7 +42,7 @@ namespace piper {
 class PIPERCOMMON_EXPORT Context : public QObject
 {
     Q_OBJECT
-	Q_PROPERTY(bool checkRequired NOTIFY checkRequired)
+    Q_PROPERTY(bool checkRequired NOTIFY checkRequired) // TODO this property / signal should not exist
 	Q_PROPERTY(bool isBusy READ isBusy NOTIFY isBusyChanged)
 	Q_PROPERTY(bool hasModel READ hasModel NOTIFY modelChanged)
     //Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
