@@ -13,7 +13,7 @@ Dialog {
     //    id: myBodyDimPers
     // }
     title: "Body Dimensions Target Generator"
-    standardButtons:  StandardButton.Cancel | StandardButton.Apply 
+    standardButtons:  StandardButton.Cancel | StandardButton.Ok | StandardButton.Apply 
     visible: false
 
 	 property string subject:"child"
@@ -40,6 +40,10 @@ Dialog {
     }
 
     onApply: {
+        mywidget.generateTarget();
+    }
+
+    onAccepted:{
         mywidget.generateTarget();
     }
 
