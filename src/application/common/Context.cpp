@@ -295,10 +295,14 @@ void Context::setModelProperties(std::string const& lengthUnit)
     }
     catch (std::exception e){
         Context::log() << FAILEDMSG << "Cannot change length unit to " << QString::fromStdString(lengthUnit) <<" :  "<<e.what()<< lendl;
+        return;
     }
     emit modelChanged();
+    m_target.convertToUnit(units::strToLength.at(m_model.metadata().lengthUnit()));
+    emit targetChanged();
     Context::log() << INFO << "Changed lengthunit to " << QString::fromStdString(lengthUnit) << lendl;
 }
+
     void Context::saveProject(std::string const& projectFile)
     {
         m_projectAction = true;

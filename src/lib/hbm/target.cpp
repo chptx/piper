@@ -71,14 +71,17 @@ void AnthropometricLengthTarget::parseXml(const tinyxml2::XMLElement* element)
     AbstractTarget::parseXml(element);
     TargetUnit::parseXml(element);
 
-
-    landmarkSource = element->FirstChildElement("landmarkSource")->GetText();
-    landmarkTarget = element->FirstChildElement("landmarkTarget")->GetText();
+    if (element->FirstChildElement("landmarkSource") != nullptr && element->FirstChildElement("landmarkSource")->GetText()!=nullptr)
+        landmarkSource = element->FirstChildElement("landmarkSource")->GetText();
+    if (element->FirstChildElement("landmarkSource") != nullptr && element->FirstChildElement("landmarkSource")->GetText()!=nullptr)
+        landmarkTarget = element->FirstChildElement("landmarkSource")->GetText();
 
     double value;
-    std::stringstream ss(element->FirstChildElement("value")->GetText());
-    ss >> value;
-    setValue(value);
+    if (element->FirstChildElement("value") != nullptr && element->FirstChildElement("value")->GetText()!=nullptr){
+        std::stringstream ss(element->FirstChildElement("value")->GetText());
+        ss >> value;
+        setValue(value);
+    }
 }
 
 void AnthropometricLengthTarget::serializeXml(tinyxml2::XMLElement* element) const
