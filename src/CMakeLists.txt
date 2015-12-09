@@ -236,14 +236,10 @@ if(DOXYGEN_FOUND)
 							  COMMENT "Generating documentation appendix from anatomyDB")
 			add_dependencies(user-manual user-manual-appendix-anatomyDB)
 
-		endif(UNIX)
+        endif()
     endif()
 
-    if(UNIX)
-        install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION share/doc/piper)
-    elseif(WIN32)
-        install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION doc) #TODO set the standard windows doc folder
-    endif(UNIX)
+    install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION share/doc/piper)
 
 # upload targets (usefull en jenkins slaves)
     add_custom_target(doc-upload-gforge
