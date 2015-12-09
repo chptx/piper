@@ -431,34 +431,21 @@ namespace piper {
 
     void Context::onEnvOperationStarted()
     {
-        if (m_projectAction)
-            timingProjectAction.start();
-        else
-            timing.start();
         setBusyEnv(true);
     }
 
     void Context::onModelOperationStarted()
     {
-        if (m_projectAction)
-            timingProjectAction.start();
-        else
-            timing.start();
         setBusyModel(true);
     }
 
     void Context::onProjectOperationStarted()
     {
-        timingProjectAction.start();
         setBusyProject(true);
     }
 
     void Context::onTargetOperationStarted()
     {
-        if (m_projectAction)
-            timingProjectAction.start();
-        else
-            timing.start();
         setBusyTarget(true);
     }
 
@@ -660,10 +647,7 @@ namespace piper {
 
     void Context::operationAfterOperationsFinished() {
         if (!isBusy()) {
-            if (!m_projectAction)
-                Context::log() << DONE << TIMING(timing.elapsed()) << lendl;
-            else
-                Context::log() << DONE << TIMING(timingProjectAction.elapsed()) << lendl;
+            Context::log() << DONE << lendl;
             checkRequired();
 
             // scale envirronment model

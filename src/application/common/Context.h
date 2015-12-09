@@ -19,7 +19,6 @@
 #include <QStringList>
 #include <QTextStream>
 #include <QCoreApplication>
-#include <QTime>
 
 #include <QFutureWatcher>
 
@@ -54,9 +53,6 @@ class PIPERCOMMON_EXPORT Context : public QObject
 public:
     /// @return the unique context
     static Context& instance();
-
-    /// Use it to measure duration of operations
-    QTime timingProjectAction, timing;
 
     void setBusyProject(bool busy);
 	void setBusyModel(bool busy);

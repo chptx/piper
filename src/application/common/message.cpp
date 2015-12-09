@@ -1,12 +1,17 @@
 #include "message.h"
 
+#include <QTime>
+
 #include "Context.h"
 
 namespace piper {
 
+// Used to measure duration between a START and a DONE
+static QTime timing;
+
 QTextStream& SUCCESS(QTextStream& out)
 {
-    return out << "<font color=\"green\">[SUCCESS]</font> ";
+    return out << "<b><font color=\"green\">[SUCCESS]</font></b> ";
 }
 
 QTextStream& INFO(QTextStream& out)
@@ -16,12 +21,13 @@ QTextStream& INFO(QTextStream& out)
 
 QTextStream& START(QTextStream& out)
 {
+    timing.start();
     return out << "<font color=\"green\">[START]</font> ";
 }
 
 QTextStream& DONE(QTextStream& out)
 {
-    return out << "<font color=\"blue\">[DONE]</font> ";
+    return out << "<font color=\"blue\">[DONE]</font> " << TIMING(timing.elapsed()) << " ";
 }
 
 QTextStream& WARNING(QTextStream& out)
