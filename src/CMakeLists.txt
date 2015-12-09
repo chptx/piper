@@ -202,7 +202,7 @@ if(DOXYGEN_FOUND)
     COMMENT "Generating user manual with Doxygen"
     VERBATIM)
     if(UNIX)
-        add_custom_command(TARGET user-manual POST_BUILD
+        add_custom_target(user-manual-pdf
             COMMAND make pdf
             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/userManual/latex
             COMMENT "Generating user manual pdf with LaTeX")
