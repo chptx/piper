@@ -14,7 +14,7 @@
 		<componentElement3D>*ELEMENT_SOLID</componentElement3D>
 		<componentGNode>*SET_NODE_LIST_TITLE *PART</componentGNode>
 		<componentGElement1D>*SET_BEAM_TITLE *PART</componentGElement1D>
-		<componentGElement2D>*SET_SHELL_LIST_TITLE *PART</componentGElement2D>
+		<componentGElement2D>*SET_SHELL_LIST_TITLE *PART *SET_SHELL_LIST</componentGElement2D>
 		<componentGElement3D>*SET_SOLID_TITLE *PART</componentGElement3D>
 		<componentGGroup>*SET_PART_LIST_TITLE *PART</componentGGroup>
 		<componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
@@ -444,6 +444,34 @@
 		<objectGroup type="Element2D">
 			<setId><variable name="GroupId"/></setId>		
 			<setName><variable name="GroupName"/></setName>		
+		</objectGroup>	
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*"><curLine/></notfind>
+			</condition>
+			<body>
+				<parseRule>
+					<curLine/>	
+					<parse format="UIpos" length="10" offset="0" repeat="8" separator="none"><variableAssign name="Eid"/></parse>
+				</parseRule>
+				<nextLine/>	
+			</body>
+		</doWhile>
+		<objectGroup type="Element2D">
+			<setId><variable name="GroupId"/></setId>		
+			<addInGroup><variable name="Eid"/></addInGroup>	
+		</objectGroup>
+	</rule>
+
+	<rule keyword="*SET_SHELL_LIST"> 
+		<nextLine/>	
+		<parseRule>
+			<curLine/>	
+			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+		</parseRule>
+		<objectGroup type="Element2D">
+			<setId><variable name="GroupId"/></setId>		
 		</objectGroup>	
 		<nextLine/>
 		<doWhile>
