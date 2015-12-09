@@ -176,8 +176,8 @@ PYTHONUSERBASE=${PYTHON_DIR}/")
     SET(USER_FILE piper.vcxproj.user)
     SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
     CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
-else(MSVC_IDE)
-SET(USERFILE_ENVIRONMENT "SET PATH=%PATH%;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/;${sofaTools_BINARY_DIR};${hbm_BINARY_DIR}/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;
+
+SET(USERFILE_ENVIRONMENT "SET PATH=%PATH%;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/RelWithDebInfo;${sofaTools_BINARY_DIR}/RelWithDebInfo;${hbm_BINARY_DIR}//RelWithDebInfo;${anatomyDB_BINARY_DIR}/RelWithDebInfo/;${piper-common_BINARY_DIR}/RelWithDebInfo;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;
 SET QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
 SET QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
 SET QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 

@@ -39,7 +39,7 @@ Dialog {
     }
 
     onApply: {
-        generateTarget();
+        mywidget.generateTarget();
     }
 
         property int margin: 10
@@ -395,6 +395,7 @@ onClicked:{
                         widget+='               varSlider'+String(i)+'.value='+String((range[1]+range[0])/2)+'\n';
                         widget+='               varSlider'+String(i)+'.minimumValue='+String(range[0])+'\n';
                         widget+='               varSlider'+String(i)+'.maximumValue='+String(range[1])+'\n';
+                        widget+='               varSlider'+String(i)+'.stepSize='+String(((range[1]-range[0])/1000).toExponential(0))+'\n';
                         var unitLabel = myBodyDimTargetGen.variableUnit(name,equationsName[j],variablesName[i]);
                         widget+='               varUnitLabel'+String(i)+'.text="'+unitLabel+'"\n';
                         widget+='               varNameLabel'+String(i)+'.text="'+equationsName[j]+'"\n';
@@ -436,12 +437,13 @@ onClicked:{
                     widget+='                       minimumValue:'+String(range[0])+'\n';
                     widget+='                       maximumValue:'+String(range[1])+'\n';
                     unitLabel = myBodyDimTargetGen.variableUnit(myBodyDimTargetGen.SubjectsName()[0],equationsName[j],variablesName[index]);
+                    widget+='                       stepSize: '+String(((range[1]-range[0])/1000).toExponential(0))+'\n';
                 }
             }
 
 
 
-            widget+='                       stepSize: 1.0\n';
+            
             widget+='                       updateValueWhileDragging :true\n';
             widget+='                       onValueChanged:{\n';
             widget+='                           if(varTxtField'+String(index)+' != null){\n';
@@ -478,41 +480,8 @@ onClicked:{
             widget+='                   }\n';
             widget+='               }\n';
             widget+='           }\n';
+           
             return widget;
-        }
-
-        function generateTarget(){
-            	if(allVarsChkbx.checked){
-            		if(subjectChildBtn.checked){
-            			equation="ageweightheight";
-            			valuesName=["age","weight","height"];
-            			values=[varAgeSlider.value,varWeightSlider.value,varHeightSlider.value];
-            			initialValues=[];
-            		}
-            		else{
-            			equation="weightheight";
-            			valuesName=["weight","height"];
-            			values=[varWeightSlider.value,varHeightSlider.value];
-            		initialValues=[];}
-            	}
-            	else{
-            		if(varAge.enabled){
-            			equation="age";
-            			valuesName=["age"];
-            			values=[varAgeSlider.value];
-            		initialValues=[];}
-            		else if(varWeight.enabled){
-            			equation="weight";
-            			valuesName=["weight"];
-            			values=[varWeightSlider.value];
-            		initialValues=[];}
-            		else{
-            			equation="height";
-            			valuesName=["height"];
-            			values=[varHeightSlider.value];
-            		initialValues=[];}
-            	}
-            myBodyDimTargetGen.generateTarget(subject,percentileChkbx.checked, !relativeChkbx.checked,seatedChkbx.checked,equation,valuesName,values, initialValues )
         }
 
         function createGUIWidget(){
@@ -584,6 +553,58 @@ onClicked:{
 
             widget+='       }\n';
             widget+='       }\n';
+            widget+='function generateTarget(){\n';
+            widget+='   if(allVarsChkbx.checked){\n';
+            
+            for(var j=0;j<subjectsName.length;j++){
+                var equationsName = myBodyDimTargetGen.equationsName(subjectsName[j]);
+                widget+='       if(subjectBtn'+String(j)+'.checked){\n';
+
+                    for(var k=0;k<equationsName.length;k++){
+                        if(myBodyDimTargetGen.equationNBVariables(subjectsName[j],equationsName[k])>1) {
+                            widget+='           equation = "'+equationsName[k]+'";\n';
+                            widget+='           valuesName=[];\n';
+                            widget+='           values=[];\n';
+                            for(var i=0;i<variablesName.length;i++){
+
+                                if(myBodyDimTargetGen.equationHasVariable(subjectsName[j],equationsName[k],variablesName[i])){
+                                    widget+='           valuesName.push("'+variablesName[i]+'");\n';
+                                    widget+='           values.push(varSlider'+String(i)+'.value);\n';
+                                }
+                            }
+                            widget+='           initialValues=[];\n';
+                        }
+                    }
+                    widget+='       }\n';// subjectBtn
+                }
+            widget+='   }\n';// allVarsChkbx
+            
+
+            
+            widget+='   else{\n';// allVarsChkbx
+            for(var j=0;j<subjectsName.length;j++){
+                var equationsName = myBodyDimTargetGen.equationsName(subjectsName[j]);
+                widget+='       if(subjectBtn'+String(j)+'.checked){\n';
+                for(var i=0;i<variablesName.length;i++){
+                    widget+='           if(varBox'+String(i)+'.enabled){\n';
+            
+                    for(var k=0;k<equationsName.length;k++){
+                        if(myBodyDimTargetGen.equationHasVariable(subjectsName[j],equationsName[k],variablesName[i]) && myBodyDimTargetGen.equationNBVariables(subjectsName[j],equationsName[k])==1) {
+                            widget+='               equation = "'+equationsName[k]+'";\n';
+                            widget+='               valuesName = ["'+variablesName[i]+'"];\n';
+                            widget+='               values = [varSlider'+String(i)+'.value];\n';
+                            widget+='               initialValues=[];\n';
+                        }
+                    }
+                    widget+='           }\n'; //varBox
+                }
+                widget+='       }\n';//subjectBtn
+            }
+
+            widget+='   }\n';// allVarsChkbx
+                             
+            widget+='myBodyDimTargetGen.generateTarget(subject,percentileChkbx.checked, !relativeChkbx.checked,seatedChkbx.checked,equation,valuesName,values, initialValues );\n';
+            widget+='}\n';
             widget+='       }\n';
             console.log(widget);
             return widget
