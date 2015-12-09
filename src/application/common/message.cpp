@@ -11,7 +11,7 @@ static QTime timing;
 
 QTextStream& SUCCESS(QTextStream& out)
 {
-    return out << "<b><font color=\"green\">[SUCCESS]</font></b> ";
+    return out << "<font color=\"green\">[SUCCESS]</font> ";
 }
 
 QTextStream& INFO(QTextStream& out)
@@ -27,7 +27,7 @@ QTextStream& START(QTextStream& out)
 
 QTextStream& DONE(QTextStream& out)
 {
-    return out << "<font color=\"blue\">[DONE]</font> " << TIMING(timing.elapsed()) << " ";
+    return out << "<font color=\"green\">[DONE]</font> " << TIMING(timing.elapsed()) << " ";
 }
 
 QTextStream& WARNING(QTextStream& out)
