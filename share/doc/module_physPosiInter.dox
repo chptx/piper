@@ -41,7 +41,7 @@ The current user defined targets can be saved in the application target list.
 \image html modulePhysPosi_targetController.png
 
 \section secModulePhysPosiInterParam Parameters
-- <b>voxel size</b>: the input hbm geometry is rasterized in a 3d grid to prepare the simulation model. This parameter controls the size of the voxels of this grid. This value can be decreased if you encounter <em>topological</em> problems in the interactive model (such as close parts being attached one to each other).
+- <b>voxel size</b>: the input hbm geometry is rasterized in a 3d grid to prepare the simulation model. This parameter controls the size of the voxels of this grid. This value can be decreased if you encounter <em>topological</em> problems in the interactive model (such as close parts being attached one to each other). This value can be decreased to make the module loading faster.
 - <b>affine density</b>: this parameter controls the density of affine degrees of freedom in the flesh volume. For this Interactive module it can be kept to 0.
 
 */
