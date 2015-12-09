@@ -31,10 +31,12 @@ The bones which remains fixed during the positioning can be selected, at least a
 The cinematic joints defined in the HBM can be controlled (according to their degrees of freedom)
 \image html modulePhysPosi_jointController.png
 
-Any pair of frames can be selected to control their relative translation or rotation. The available frames are:
+Any pair of frames can be selected and their relative translation or rotation controlled. The available frames are:
 - the bone inertia frames (automatically created), prefixed by \c B_
 - the anatomical frames defined by landmarks (automatically created when landmarks are defined on the ), prefixed by \c A_
-- the worl origin frame, prefixed by \c W_
+- the world origin frame, prefixed by \c W_
+\warning Translation and rotation parameters cannot be controlled \b both in the same controller, but two controllers can be created.
+
 \image html modulePhysPosi_frameController.png
 
 The current user defined targets can be saved in the application target list.
