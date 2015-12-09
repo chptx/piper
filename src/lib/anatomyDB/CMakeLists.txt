@@ -51,14 +51,14 @@ add_custom_command(
 
 if(MSVC)
     add_custom_target("copyAnatomyDb" 
-                      COMMAND ${CMAKE_COMMAND} -E copy "${ANATOMYDB_FILE}" "${piper-app_BINARY_DIR}/$<CONFIGURATION>"
+                      COMMAND ${CMAKE_COMMAND} -E copy "${ANATOMYDB_FILE}" "${piper-app_BINARY_DIR}/$<CONFIGURATION>/"
 					  DEPENDS ${ANATOMYDB_FILE}
 					  COMMENT "Copy anatomyDB.sqlite"
 	)
       ADD_CUSTOM_COMMAND(
             TARGET copyAnatomyDb
             POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${ANATOMYDB_FILE}" "${test_anatomyDB_BINARY_DIR}/$<CONFIGURATION>"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${ANATOMYDB_FILE}" "${test_anatomyDB_BINARY_DIR}/$<CONFIGURATION>/"
             ) #if test is executed individually for debuging inside Visual studio environment for instance, db is needed in this specific directory
     ADD_CUSTOM_COMMAND(
             TARGET copyAnatomyDb
