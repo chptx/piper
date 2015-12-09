@@ -201,13 +201,14 @@ if(DOXYGEN_FOUND)
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
     COMMENT "Generating user manual with Doxygen"
     VERBATIM)
-    if(UNIX)
+    find_package(LATEX)
+    if(PDFLATEX_COMPILER)
         add_custom_target(user-manual-pdf
             COMMAND make pdf
             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/userManual/latex
             COMMENT "Generating user manual pdf with LaTeX")
         install(FILES ${CMAKE_BINARY_DIR}/userManual/latex/refman.pdf DESTINATION share/doc/piper)
-    endif(UNIX)
+    endif()
 
     set(Python_ADDITIONAL_VERSIONS "2.7")
     find_package(PythonInterp)
