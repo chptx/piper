@@ -188,7 +188,7 @@ Item {
                 }
                 CollapsibleGroupBox {
                     Layout.fillWidth: true
-                    title: "Visualisation"
+                    title: "Visualization"
                     ColumnLayout {
                         width: parent.width
                         GroupBox {

@@ -25,6 +25,8 @@ controllableFrames = dict() # frameName -> Compliant.Frame.Frame or Compliant.St
 
 allNodes = None # sofa node which contains all nodes from model
 
+currentModule = None # physPosiInter or physPosiDeform
+
 def dofToTargetIndex(dofIndex, mask, doInvertMask=False):
     """from a dofIndex and the mask, get the target index
      ex: dofIndex=4, mask=[0,0,0,1,1,1]
