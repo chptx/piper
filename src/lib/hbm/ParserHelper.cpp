@@ -121,7 +121,7 @@ namespace piper {
 					v= map_var.at(varname);
 				else {
 					stringstream str;
-					str << "[FAILED] using undefined variable: " << varname<< endl;
+                    str << "using undefined variable: " << varname<< endl;
 					throw std::runtime_error(str.str().c_str());
 				}
 				return v;
