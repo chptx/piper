@@ -33,7 +33,7 @@ target_link_libraries(${PROJECT_NAME} tinyxml2)
 
 if(MSVC)
     add_custom_target("copyBodyDimDB" 
-                      COMMAND ${CMAKE_COMMAND} -E copy "${PROJECT_SOURCE_DIR}/${DATA_DB_FILES}" "${piper-app_BINARY_DIR}/$<CONFIGURATION>"
+                      COMMAND ${CMAKE_COMMAND} -E copy "${PROJECT_SOURCE_DIR}/${DATA_DB_FILES}" "${piper-app_BINARY_DIR}/$<CONFIGURATION>/"
 					  COMMENT "Copy BodyDimDB"
 	)
 
