@@ -13,7 +13,7 @@ Dialog {
     //    id: myBodyDimPers
     // }
     title: "Body Dimensions Target Generator"
-    standardButtons: StandardButton.Close | StandardButton.Cancel | StandardButton.Apply | StandardButton.Reset
+    standardButtons:  StandardButton.Cancel | StandardButton.Apply 
     visible: false
 
 	 property string subject:"child"
@@ -30,7 +30,8 @@ Dialog {
 
  	Component.onCompleted: {
         width=500;
-        context.modelChanged.connect(resetProperties);  //TODOThomasD : create signal  bodyDbChange
+        context.modelChanged.connect(resetProperties);  
+        myBodyDimTargetGen.bodyDimDBChanged.connect(resetProperties)
         createGUI();
 	}
 
@@ -160,6 +161,7 @@ Dialog {
             widget+='                           selectByMouse :true\n';
             widget+='                           width:30\n';
             widget+='                           text:varSlider'+String(index)+'.value\n';
+            widget+='                           activeFocusOnPress:true\n';
             widget+='                           onEditingFinished:{\n';
             widget+='                               varSlider'+String(index)+'.value=varTxtField'+String(index)+'.text\n';
             widget+='                           }\n';
@@ -311,13 +313,13 @@ Dialog {
             widget+='myBodyDimTargetGen.generateTarget(subject,percentileChkbx.checked, !relativeChkbx.checked,seatedChkbx.checked,equation,valuesName,values, initialValues );\n';
             widget+='}\n';
             widget+='       }\n';
-            console.log(widget);
+            //console.log(widget);
             return widget
         }
 
         function createGUI()
         {
-           mywidget=Qt.createQmlObject(createGUIWidget(), widgetLayout, "mywidget");
+            mywidget=Qt.createQmlObject(createGUIWidget(), widgetLayout, "mywidget");
         }
 
         function clearGUI()

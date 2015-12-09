@@ -58,7 +58,7 @@ namespace piper {
             emit infoChanged();
 
             if (!_reader.isDbLoaded()){
-                Context::log() << ERRORMSG << "[BodyDimTargetGen] - No DataBase - make sure that a DataBase is successfuly loaded." << endl;
+                Context::log() << ERRORMSG << "[BodyDimTargetGen] - No DataBase - make sure that a DataBase is successfuly loaded." << lendl;
                 emit infoChanged();
                 return;
             }
@@ -103,23 +103,32 @@ namespace piper {
                     _lastTargetDimensionResult = &equation.m_dimensionTargetResult;
                 }
                 else
-                    Context::log() << ERRORMSG << "[BodyDimTargetGen] BodyDimension DataBase does not contain input equation " + equationName << endl;
+                    Context::log() << ERRORMSG << "[BodyDimTargetGen] BodyDimension DataBase does not contain input equation " + equationName << lendl;
             }
             else
-                Context::log() << ERRORMSG << "[BodyDimTargetGen] BodyDimension DataBase does not contain input subject " + subjectType << endl;
+                Context::log() << ERRORMSG << "[BodyDimTargetGen] BodyDimension DataBase does not contain input subject " + subjectType << lendl;
 
 
             Context::instance().target().anthropometricLength.clear();
             for (auto itDim = _lastTargetDimensionResult->begin(); itDim != _lastTargetDimensionResult->end(); ++itDim){
-                AnthropometricLengthTarget* target = dynamic_cast<AnthropometricLengthTarget*>(&Context::instance().target().addTarget("AnthropometricLength"));
-                target->setName((*itDim).first);
-                target->setValue((*itDim).second);
-                target->lengthUnit = piper::units::strToLength.at(_bodyDb->_conv.outputLengthUnit);
+              
+                    AnthropometricLengthTarget* target = dynamic_cast<AnthropometricLengthTarget*>(&Context::instance().target().addTarget("AnthropometricLength"));
+                    target->setName((*itDim).first);
+                try{
+                    target->setValue((*itDim).second);
+                    target->lengthUnit = piper::units::strToLength.at(_bodyDb->_conv.outputLengthUnit);
+                }
+                catch (std::exception e){
+                    Context::instance().target().anthropometricLength.pop_back();
+                    Context::log() << WARNING << QString::fromStdString("Cannot add dimension " + (*itDim).first + " with value " + std::to_string((*itDim).second) + ", error : ") << e.what() << lendl;
+                    emit infoChanged();
+
+                }
 
             }
 
 
-            Context::log() << DONE << "Generated target dimensions. " << endl;
+            Context::log() << DONE << QStringLiteral("Generated target dimensions. ") << lendl;
             emit infoChanged();
 
             return;
@@ -129,6 +138,7 @@ namespace piper {
             //m_info.clear();
             QTextStream out(&m_info, QIODevice::WriteOnly);
 
+            _bodyDb->clear();
 
             try{
                 _reader.read(filename.toLocalFile().toStdString(), *_bodyDb);
@@ -143,7 +153,9 @@ namespace piper {
             if (_reader.isDbLoaded()){
                 Context::instance().setBodyDimDBFileName(filename.toLocalFile().toStdString());
                 Context::log() << SUCCESS << " BodyDimDB : " + filename.toLocalFile() + " successfully loaded" << lendl;
+                emit infoChanged();
             }
+            emit bodyDimDBChanged();
         }
 
         QStringList  BodyDimTargetGen::SubjectsName(){

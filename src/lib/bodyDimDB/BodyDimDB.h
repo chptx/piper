@@ -110,6 +110,7 @@ public :
 
 public:
     BodyDimDB();
+    void clear();
 
     std::map<std::string,Subject> m_subjects;
 

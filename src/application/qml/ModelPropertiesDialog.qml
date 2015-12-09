@@ -9,6 +9,7 @@ Dialog {
     visible: false
 
     Component.onCompleted: {width=500;
+        resetPropertyWindow();
         context.modelChanged.connect(resetPropertyWindow);}
 
     property alias modelLengthUnit : lengthUnitCombo.currentText

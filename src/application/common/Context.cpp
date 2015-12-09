@@ -290,7 +290,14 @@ void Context::setBodyDimDBFileName(std::string filename){
 
 void Context::setModelProperties(std::string const& lengthUnit)
 {
-	model().metadata().setLengthUnit(lengthUnit);
+    try{
+        model().metadata().setLengthUnit(lengthUnit);
+    }
+    catch (std::exception e){
+        Context::log() << FAILEDMSG << "Cannot change length unit to " << QString::fromStdString(lengthUnit) <<" :  "<<e.what()<< lendl;
+    }
+    emit modelChanged();
+    Context::log() << INFO << "Changed lengthunit to " << QString::fromStdString(lengthUnit) << lendl;
 }
     void Context::saveProject(std::string const& projectFile)
     {

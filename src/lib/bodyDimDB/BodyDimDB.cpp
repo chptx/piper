@@ -210,6 +210,11 @@ BodyDimDB::BodyDimDB(){
 	_conv.outputAgeUnit=std::string("month");
 }
 
+void BodyDimDB::clear(){
+    m_subjects.clear();
+}
+
+
 double UnitConverter::toOutputUnit(std::string dbUnit, double data){
     return convertWithOutputUnit(dbUnit,data,true);
 }

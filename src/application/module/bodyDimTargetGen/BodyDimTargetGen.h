@@ -44,6 +44,7 @@ public slots:
 signals:
     void infoChanged();
     void modelChanged();
+    void bodyDimDBChanged();
 
 
 private:
