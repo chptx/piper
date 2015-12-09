@@ -86,8 +86,8 @@ public:
 
     /// @return the current TargetList
     hbm::TargetList& target();
-    void loadTarget(std::string const& targetFile, const bool projectAction = false);
-    void saveTarget(std::string const& targetFile, const bool projectAction = false);
+    void loadTarget(std::string const& targetFile);
+    void saveTarget(std::string const& targetFile);
 
     QString const& logMessage() const {return m_logMessage;}
 
@@ -144,8 +144,8 @@ public slots:
     void deleteEnvModel(const QString& name);
 
 	
-    void loadTarget(const QUrl& targetFile, const bool projectAction = false) { loadTarget(targetFile.toLocalFile().toStdString(), projectAction); }
-    void saveTarget(const QUrl& targetFile, const bool projectAction = false) { saveTarget(targetFile.toLocalFile().toStdString(), projectAction); }
+    void loadTarget(const QUrl& targetFile) { loadTarget(targetFile.toLocalFile().toStdString()); }
+    void saveTarget(const QUrl& targetFile) { saveTarget(targetFile.toLocalFile().toStdString()); }
     void clearTarget();
 
 	void clearLog();

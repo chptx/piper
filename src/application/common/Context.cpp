@@ -478,14 +478,10 @@ namespace piper {
         return m_target;
     }
 
-    void Context::loadTarget(std::string const& targetFile, const bool projectAction)
+    void Context::loadTarget(std::string const& targetFile)
     {
-        m_projectAction = projectAction;
         QUrl _targetFile = QUrl::fromLocalFile(QString::fromStdString(targetFile));
-        if (m_projectAction)
-            Context::log() << INFO << "Load target: " << _targetFile.path() << lendl;
-        else
-            Context::log() << START << "Load target: " << _targetFile.path() << lendl;
+        Context::log() << START << "Load target: " << _targetFile.path() << lendl;
         m_target.clear();
 
         // validity check
@@ -499,14 +495,10 @@ namespace piper {
             &m_target, &TargetList::read, targetFile));
     }
 
-    void Context::saveTarget(std::string const& targetFile, const bool projectAction)
+    void Context::saveTarget(std::string const& targetFile)
     {
-        m_projectAction = projectAction;
         QUrl _targetFile = QUrl::fromLocalFile(QString::fromStdString(targetFile));
-        if (m_projectAction)
-            Context::log() << INFO << "Save target: " << _targetFile.path() << lendl;
-        else
-            Context::log() << START << "Save target: " << _targetFile.path() << lendl;
+        Context::log() << START << "Save target: " << _targetFile.path() << lendl;
 
         void(*writeWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&) const, std::string const&)
             = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&) const, std::string const&>;
