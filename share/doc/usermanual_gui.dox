@@ -25,8 +25,8 @@ Creates a new PIPER model from a finite element human body model. It Requires to
 <li> FE model file
 </ol>
 
-\image html app_importFEModel.png "create a New model" 
-\image latex app_importFEModel.png "create a New model" width=0.8\textwidth
+\image html app_importFEModel.png "Import a FE model from vendor files" 
+\image latex app_importFEModel.png "Import a FE model from vendor files" width=0.8\textwidth
 
 <b>Model -> Open:</b>
 Opens a PIPER model (the user has to Select the XML file of the PIPER model).\n
@@ -37,7 +37,14 @@ Exports the model (transformed by PIPER application) in  a new directory. It Gen
 
 \subsection modulselect Module Selection
 
-Available modules integrated in the PIPER application can be selected in the module selection panel. For each module, see the help module section.
+Available modules integrated in the PIPER application can be selected in the module selection panel, see \ref pageModules page for documentation on each module.
+
+\subsection secGuimoduleParam Module parameters
+
+Some modules have parameters which can be set in the <em>Module Parameters</em> dialog accessible in the Project menu and a tool icon. The meaning of these parameters are described in respective module documentation pages.
+
+\image html app_moduleParameter.png "Set modules parameters"
+\image latex app_moduleParameter.png "Set modules parameters" width=0.5\textwidth
 
 \subsection display3DContext 3D Display Context
 
