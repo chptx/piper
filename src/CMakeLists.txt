@@ -207,6 +207,7 @@ if(DOXYGEN_FOUND)
             COMMAND make pdf
             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/userManual/latex
             COMMENT "Generating user manual pdf with LaTeX")
+        add_dependencies(user-manual-pdf user-manual)
         install(FILES ${CMAKE_BINARY_DIR}/userManual/latex/refman.pdf DESTINATION share/doc/piper)
     endif()
 
@@ -219,22 +220,14 @@ if(DOXYGEN_FOUND)
 							  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
 							  COMMENT "Generating documentation appendix from anatomyDB")
 			add_dependencies(doc doc-appendix-anatomyDB)
-			add_custom_target(user-manual-appendix-anatomyDB
-							  COMMAND "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
-							  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
-							  COMMENT "Generating documentation appendix from anatomyDB")
-			add_dependencies(user-manual user-manual-appendix-anatomyDB)
+            add_dependencies(user-manual doc-appendix-anatomyDB)
 		elseif(WIN32)
 			add_custom_target(doc-appendix-anatomyDB
 							  COMMAND set "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
 							  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
 							  COMMENT "Generating documentation appendix from anatomyDB")
 			add_dependencies(doc doc-appendix-anatomyDB)
-			add_custom_target(user-manual-appendix-anatomyDB
-							  COMMAND set "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
-							  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
-							  COMMENT "Generating documentation appendix from anatomyDB")
-			add_dependencies(user-manual user-manual-appendix-anatomyDB)
+            add_dependencies(user-manual doc-appendix-anatomyDB)
 
         endif()
     endif()
