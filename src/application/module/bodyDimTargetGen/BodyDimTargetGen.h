@@ -2,7 +2,7 @@
 #include <QString>
 #include <qstringlist.h>
 #include <QUrl>
-#include <bodyDimDB\BodyDimDB.h>
+#include <bodyDimDB/BodyDimDB.h>
 #include <memory>
 
 namespace piper {

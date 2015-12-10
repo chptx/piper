@@ -20,7 +20,7 @@ set(HEADER_FILES
     module/kriging/Kriging.h
     module/scalingParameter/ScalingParameter.h
     module/meshOptimizing/meshOptimizing.h
-    module/bodyDimTargetGen/bodyDimTargetGen.h
+    module/bodyDimTargetGen/BodyDimTargetGen.h
     EnvManager.h
     QTargetLoader.h
 )
@@ -32,7 +32,7 @@ set(SOURCE_FILES
     module/kriging/Kriging.cpp
     module/scalingParameter/ScalingParameter.cpp
     module/meshOptimizing/meshOptimizing.cpp
-    module/bodyDimTargetGen/bodyDimTargetGen.cpp
+    module/bodyDimTargetGen/BodyDimTargetGen.cpp
     EnvManager.cpp
     QTargetLoader.cpp
 )
