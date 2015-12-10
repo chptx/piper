@@ -48,13 +48,13 @@ def init() :
     frameControllers.clear()
     landmarks.clear()
     controllableFrames.clear()
+    SofaPython.units.setLocalUnits(length=piper.common.Context.instance().model().metadata().lengthUnit())
     global model
     model = SofaPiper.sml.Model()
     global scene
     scene = None
     global allNodes
     allNodes = None
-    SofaPython.units.setLocalUnits(length=piper.common.Context.instance().model().metadata().lengthUnit())
 
 def addControllableFrameBones():
     """ add bones inertia frame as controllableFrames """
