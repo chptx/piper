@@ -22,6 +22,7 @@ ScrollView {
         Layout.fillWidth: true
         height:childrenRect.height
         GroupBox {
+            title: " "
             Layout.fillWidth: true
             // anchors.fill: parent
             ColumnLayout{
@@ -58,6 +59,7 @@ ScrollView {
             Layout.fillWidth: true
             height:childrenRect.height
             GroupBox {
+                title: " "
                 Layout.fillWidth: true
                 // anchors.fill: parent
                 RowLayout {

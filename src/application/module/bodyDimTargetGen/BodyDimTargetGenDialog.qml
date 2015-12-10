@@ -118,7 +118,7 @@ Dialog {
             var widget = "";
             widget+='       RowLayout{\n';
             widget+='           id:varLayout'+String(index)+'\n';
-            widget+='           GroupBox{ id:varBox'+String(index)+'\n';
+            widget+='           GroupBox{ title:" "\n id:varBox'+String(index)+'\n';
             if(index==0){
                 widget+='           enabled:true\n';
             }
@@ -206,7 +206,7 @@ Dialog {
             widget+='import QtQuick.Layouts 1.0\n';
 
             widget+='ColumnLayout {\n';
-            widget+='GroupBox {\n';
+            widget+='GroupBox {title: " "\n';
             widget+='    Layout.fillWidth: true\n';
             widget+='    RowLayout {\n';
             widget+='        anchors.fill: parent\n';
@@ -237,7 +237,7 @@ Dialog {
 
             widget+='    }\n';
             widget+='}\n';
-            widget+='GroupBox {\n';
+            widget+='GroupBox {title: " "\n';
             widget+='    ExclusiveGroup { id: activeVariable }\n';
             widget+='    ColumnLayout{\n';
             

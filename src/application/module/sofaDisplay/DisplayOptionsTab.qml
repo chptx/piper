@@ -28,6 +28,7 @@ ScrollView {
                 height:childrenRect.height
                        
                 GroupBox {
+                    title: " "
                     Layout.fillWidth: true
                     // anchors.fill: parent
                     RowLayout {
