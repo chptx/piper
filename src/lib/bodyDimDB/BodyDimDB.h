@@ -76,7 +76,7 @@ public :
 
     class Equation {
     public:
-        Equation(UnitConverter* conv):_conv(conv){};
+        Equation(UnitConverter* conv):_conv(conv){}
 
         std::string _name;
         unsigned int _nbVariables;
@@ -98,7 +98,7 @@ public :
 
     class Subject{
     public:
-        Subject(UnitConverter* conv):_conv(conv){};
+        Subject(UnitConverter* conv):_conv(conv){}
 
         std::map<std::string, Equation> m_equations;
 
@@ -124,7 +124,7 @@ public:
 class DataBaseReader{
 
 public :
-	DataBaseReader():_isDBLoaded(false){};
+    DataBaseReader():_isDBLoaded(false){}
 
 	bool isDbLoaded();
 
