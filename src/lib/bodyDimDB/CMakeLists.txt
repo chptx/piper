@@ -36,8 +36,12 @@ if(MSVC)
                       COMMAND ${CMAKE_COMMAND} -E copy "${PROJECT_SOURCE_DIR}/${DATA_DB_FILES}" "${piper-app_BINARY_DIR}/$<CONFIGURATION>/"
 					  COMMENT "Copy BodyDimDB"
 	)
-
-endif(MSVC)
+else()
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+                       COMMAND ${CMAKE_COMMAND} -E copy "${PROJECT_SOURCE_DIR}/${DATA_DB_FILES}" "${piper-app_BINARY_DIR}"
+                       COMMENT "Copy BodyDimDB"
+    )
+endif()
 
 INSTALL (TARGETS ${PROJECT_NAME} DESTINATION lib)
 INSTALL (FILES BodyDimDB.h DESTINATION include)
