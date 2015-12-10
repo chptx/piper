@@ -30,8 +30,10 @@ namespace piper {
                 delete m_quality;
             if (m_metricType == METRIC_TYPE::MESQUITE)
                 m_quality = new meshQualityMesquite();
-            else
+			else if (m_metricType == METRIC_TYPE::VTK)
                 m_quality = new meshQualityVTK();
+			else if (m_metricType == METRIC_TYPE::SURFSMOOTH)
+				m_quality = new meshQualityMesquite();
         }
 
         void meshOptimizerInterface::setMetric(METRIC_TYPE metric) {
@@ -139,6 +141,36 @@ namespace piper {
         //    myoptimizer.optmizeMesh_Untangle();
         //    myoptimizer.optmizeMesh_ShapeSizeImprover();
         //}
+
+
+		/// <summary>
+		/// Smoothes the mesh surface.
+		/// </summary>
+		/// <param name="id">The id of the eni.</param>
+		/// <param name="vidSkin">The entity id of skin.</param>
+		void meshOptimizerInterface::smoothMeshSurface(hbm::Id const id, hbm::VId const& vidSkin) {
+			meshOptimizer myoptimizer;
+			hbm::FEModel femoptim;
+			hbm::SId cur = m_fem->get<hbm::GroupElements3D>(id)->get();
+			hbm::VId nid;
+			for (hbm::SId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
+				hbm::ElemDef& elem = m_fem->get<hbm::Element3D>(*ite)->get();
+				nid.insert(nid.end(), elem.begin(), elem.end());
+				femoptim.set<hbm::Element3D>(m_fem->get<hbm::Element3D>(*ite));
+			}
+			std::sort(nid.begin(), nid.end());
+			hbm::VId::iterator it;
+			it = std::unique(nid.begin(), nid.end());
+			nid.resize(std::distance(nid.begin(), it));
+			for (hbm::VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
+				femoptim.set<hbm::Node>(m_fem->get<hbm::Node>(*itn));
+			}
+			myoptimizer.setMesh(femoptim);
+			Mesquite2::MsqError err;
+			myoptimizer.mark_skin_fixed(err);
+			myoptimizer.optmizeMesh_Untangle();
+			myoptimizer.optmizeMesh_ShapeSizeImprover();
+		}
 
         void meshOptimizerInterface::optimizeMeshQuality(hbm::Id const id) {
             meshOptimizer myoptimizer;

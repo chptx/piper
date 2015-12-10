@@ -1,4 +1,4 @@
-#include "meshOptimizer.h"
+﻿#include "meshOptimizer.h"
 
 #include <Eigen/Dense>
 
@@ -151,7 +151,7 @@ namespace piper {
 
             int count = eid.size();
             for (hbm::Elements2D::const_iterator it = elem2D.begin(); it != elem2D.end(); ++it) {
-                hbm::ElemDef& elem = elem2D.curDef(it)->get();
+                hbm::ElemDef& elem = elem2D.curDef(it)->get(); //elem = vertex IDs
                 std::vector<size_t> elemconv(elem.begin(), elem.end());
                 elements.push_back(elemconv);
                 if (elem.size() == 3)
@@ -404,6 +404,42 @@ namespace piper {
             myUntangle.quality_assessor().get_inverted_element_count(nbinverted, tmp, err);
             return (nbinverted + tmp);
         }
+
+
+		/// <summary>
+		/// Smoothes the mesh surface using Laplace smoothing.
+		/// </summary>
+		/// <returns>Error indicator. False in case of a success, true in case of a failure.</returns>
+		bool meshOptimizer::optimizeMesh_SurfaceLaplace()
+		{
+			Mesquite2::MsqPrintError err(std::cout);
+			Mesquite2::InstructionQueue queue1;
+			Mesquite2::ConditionNumberQualityMetric shape_metric;
+			Mesquite2::EdgeLengthQualityMetric lapl_met;
+
+			lapl_met.set_averaging_method(Mesquite2::QualityMetric::RMS);
+			// creates the laplacian smoother procedures
+			Mesquite2::LaplacianSmoother lapl1;
+			Mesquite2::QualityAssessor stop_qa = Mesquite2::QualityAssessor(&shape_metric);
+			stop_qa.add_quality_assessment(&lapl_met);
+			// Set stopping criterion
+			Mesquite2::TerminationCriterion sc2;
+			sc2.add_iteration_limit(10);
+			if(err) return true;
+			lapl1.set_outer_termination_criterion(&sc2);
+			queue1.add_quality_assessor(&stop_qa, err);
+			if (err) return true;
+			queue1.set_master_quality_improver(&lapl1, err);
+			if (err) return true;
+			queue1.add_quality_assessor(&stop_qa, err);
+			if (err) return true;
+			Mesquite2::PlanarDomain plane(Mesquite2::Vector3D(0, 0, 1), Mesquite2::Vector3D(0, 0, 5));
+			// launches optimization on mesh
+			Mesquite2::MeshDomainAssoc mesh_and_domain = Mesquite2::MeshDomainAssoc(this, &plane);
+			queue1.run_instructions(&mesh_and_domain, err);
+
+			return err;
+		}
 
         void meshOptimizer::set_all_fixed_flags(bool value, Mesquite2::MsqError& err) {
             for (size_t i = 0; i < max_vertex_index(); ++i) {

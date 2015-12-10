@@ -121,12 +121,34 @@ Item {
                     visible: false
                 } // TableViewColumn
             } // TableView Mesquite
-
+			TableView {
+				id: tablesurfsmooth
+				Layout.minimumWidth : rect.width
+				Layout.fillHeight : true
+				Layout.fillWidth : true
+				anchors.fill : rect
+				selectionMode : SelectionMode.NoSelection
+				model : myMeshoptimizing.getModel()
+				visible : false
+				  //itemDelegate: editableDelegate
+				 TableViewColumn{
+					id: partidsurfsmooth
+					role: "Part Id"
+					title: "Part Id"
+					movable: false
+					resizable: true
+				} // TableViewColumn
+				TableViewColumn{
+					id: partnamesurfsmooth
+					role : "Part Name"
+					title : "Part Name"
+					movable : false
+					resizable : true
+				} // TableViewColumn
+			} // TableView surfsmooth
         }//Rectangle
 
-
-
-        Rectangle {
+		Rectangle {
             id: optimGUI
             width: 300
             color: "#aaa2a2"
@@ -137,7 +159,7 @@ Item {
 
             ComboBox {
                 id: selectMetric
-                model: [ "VTK", "Mesquite" ]
+                model: [ "VTK", "Mesquite", "Surface smoothing" ]
                 anchors.top: optimGUI.top
                 anchors.topMargin: 10
                 anchors.right: optimGUI.right
@@ -149,7 +171,9 @@ Item {
                     if(myMeshoptimizing.metric==="VTK")
                         selectMetric.currentIndex=0
                     else if (myMeshoptimizing.metric==="Mesquite")
-                        selectMetric.currentIndex=1
+						selectMetric.currentIndex=1
+					else if (myMeshoptimizing.metric==="Surface smoothing")
+						selectMetric.currentIndex=2
                 }
                 Connections {
                     target: myMeshoptimizing
@@ -158,6 +182,8 @@ Item {
                             selectMetric.currentIndex=0
                         else if (myMeshoptimizing.metric==="Mesquite")
                             selectMetric.currentIndex=1
+						else if (myMeshoptimizing.metric==="Surface smoothing")
+							selectMetric.currentIndex=2
                     }
                 }
                 onCurrentIndexChanged: {
@@ -165,6 +191,7 @@ Item {
                     if (currentIndex===0) {
                         tablevtk.model=myMeshoptimizing.getModel()
                         tablemesquite.visible=false
+						tablesurfsmooth.visible = false
                         tablevtk.visible=true
                         tablevtk.width=tablemesquite.width
                     }
@@ -172,8 +199,16 @@ Item {
                         tablemesquite.model=myMeshoptimizing.getModel()
                         tablemesquite.visible=true
                         tablevtk.visible=false
+						tablesurfsmooth.visible=false
                         tablemesquite.width=tablevtk.width
                     }
+					else if (currentIndex===2) {
+						tablesurfsmooth.model=myMeshoptimizing.getModel()
+						tablesurfsmooth.visible=true
+						tablemesquite.visible=false
+						tablevtk.visible=false
+						tablemesquite.width=tablevtk.width
+					}
                 }
             } // Button
 
@@ -225,6 +260,26 @@ Item {
                     }
                 }
             } // Button
+			Button{
+				id: smoothMesh
+				anchors.top : applySaveQuality.bottom
+				anchors.topMargin : 10
+				anchors.right : optimGUI.right
+				anchors.rightMargin : 10
+				anchors.left : optimGUI.left
+				anchors.leftMargin : 10
+				action : applyMeshOptimAction
+				Component.onCompleted : visible = myMeshoptimizing.qualityStatus
+				Connections{
+					target: myMeshoptimizing
+					onQualityStatusChanged : {
+					if (myMeshoptimizing.metric===qsTr("Surface smoothing"))
+						applyMeshOptim.visible=myMeshoptimizing.qualityStatus
+					else
+						applyMeshOptim.visible=false
+					}
+				}
+			} // Button
             Button {
                 id: applySaveQuality
                 anchors.top: rectVTK.bottom
@@ -427,6 +482,68 @@ Item {
                     }
                 }
             }//rectMES
+			Rectangle{
+				id: rectSurfSmooth
+				border.color : "black"
+				anchors.top : computeQuality.bottom
+				anchors.topMargin : 10
+				anchors.bottom : optimGUI.bottom
+				anchors.bottomMargin : 80
+				anchors.right : optimGUI.right
+				anchors.rightMargin : 5
+				anchors.left : optimGUI.left
+				anchors.leftMargin : 5
+				Component.onCompleted : visible = myMeshoptimizing.qualityStatus
+				Connections{
+				target: myMeshoptimizing
+					onQualityStatusChanged : {
+					if (myMeshoptimizing.metric===qsTr("Surface smoothing")) {
+						rectSurfSmooth.visible = myMeshoptimizing.qualityStatus
+					}
+					else {
+						rectSurfSmooth.visible = false
+						}
+					}
+				}
+				Text{
+					id:thresholdmetricSurfSmooth
+					text:qsTr("Iteration Count Threshold: ")
+					font.pointSize : 9
+					horizontalAlignment : Text.AlignLeft
+					width : 2 * rectSurfSmooth.width / 3
+					anchors.top : rectSurfSmooth.top
+					anchors.topMargin : 10
+					anchors.left : rectSurfSmooth.left
+					anchors.leftMargin : 10
+				}
+				Column{
+					anchors.top: thresholdmetricSurfSmooth.bottom
+					anchors.topMargin : 10
+					anchors.left : rectSurfSmooth.left
+					anchors.leftMargin : 5
+					id : optionssurfsmooth
+					CheckBox{
+						id: optionInclude2D
+						text : qsTr("Smooth surfaces of 2D element meshes")
+						onClicked : myMeshoptimizing.optionElementInv = checked
+						Connections{
+							target: myMeshoptimizing
+							onOptionElementInvChanged : optioninverted.checked = myMeshoptimizing.optionElementInv
+						}
+					}
+					CheckBox{
+						id: optionInclude3D
+						text : qsTr("Smooth surfaces of 3D element meshes")
+						onClicked : myMeshoptimizing.optionElementMeanRatio = checked
+						Connections{
+							target: myMeshoptimizing
+							onOptionElementMeanRatioChanged : optionmeanratio.checked = myMeshoptimizing.optionElementMeanRatio
+						}
+						enabled:false
+						checked:false
+					}
+				}
+			}//rectMES
         } // Rectangle
     } // SplitViewVertical
 

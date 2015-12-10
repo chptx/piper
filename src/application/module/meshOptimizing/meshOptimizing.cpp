@@ -24,6 +24,8 @@ namespace piper {
         using namespace hbm;
         using namespace piper::meshoptimizer;
 
+#pragma region TableQualityModel
+
         TableQualityModel::TableQualityModel(QObject *parent): QAbstractListModel(parent) {}
 
         //void TableQualityModel::setIsComputed(bool truefalse) {
@@ -39,27 +41,71 @@ namespace piper {
             items.clear();
             //m_iscomputed = false;
         }
+		
+		/// <summary>
+		/// Maps a specified metric and its treshold value.
+		/// </summary>
+		/// <param name="metric">The metric.</param>
+		/// <param name="value">The value to be assigned as a treshold for the metric.</param>
+		void TableQualityModel::setThreshold(QString& metric, const QVariant &value) {
+			std::string metriclower(metric.toStdString());
+			std::transform(metriclower.begin(), metriclower.end(), metriclower.begin(), ::tolower);
+			if (!metriclower.compare("meanratio")){
+				m_threshold[meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio] = value.toDouble();
+			}
+			else if (!metriclower.compare("scaledjacobian")){
+				m_threshold[meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN] = value.toDouble();
+			}
+		}
 
+		int TableQualityModel::columnCount(const QModelIndex &parent) const {
+			Q_UNUSED(parent);
+			return noOfColumns;
+		}
+
+		int TableQualityModel::rowCount(const QModelIndex &parent) const {
+			Q_UNUSED(parent);
+			return items.count();
+		}
+		
+		/// <summary>
+		/// Gets the threshold for a specified metric.
+		/// </summary>
+		/// <param name="metric">The metric.</param>
+		/// <returns>Current treshold value of the metric.</returns>
+		double TableQualityModel::getThreshold(QString& metric) const {
+			std::string metriclower(metric.toStdString());
+			std::transform(metriclower.begin(), metriclower.end(), metriclower.begin(), ::tolower);
+			if (!metriclower.compare("scaledjacobian")){
+				return m_threshold.at(meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN);
+			}
+			if (!metriclower.compare("meanratio")){
+				return m_threshold.at(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
+			}
+			return 0;
+		}
+
+
+		Qt::ItemFlags TableQualityModel::flags(const QModelIndex &index) const {
+			Qt::ItemFlags flags = QAbstractItemModel::flags(index);
+			if (index.column() > 0)
+				flags |= Qt::ItemIsEditable;
+			return flags;
+		}
+#pragma endregion
+
+#pragma region TableQualityModelVTK
         TableQualityModelVTK::TableQualityModelVTK(QObject *parent) : TableQualityModel(parent) {
             m_threshold[meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN] = defautScaledJacobian;
-        }
-
-        int TableQualityModelVTK::columnCount(const QModelIndex &parent) const {
-            Q_UNUSED(parent);
-            return 4;
-        }
-
-        int TableQualityModelVTK::rowCount(const QModelIndex &parent) const {
-            Q_UNUSED(parent);
-            return items.count();
+			noOfColumns = 4; // amount of items in the Roles enum
         }
 
         QVariant TableQualityModelVTK::data(const QModelIndex &index, int role) const {
             switch (role) {
-            case PartId: return items[index.row()]->m_partid;
-            case PartName: return items[index.row()]->m_partname;
-            case NumBefore: return items[index.row()]->m_critbefore[0];
-            case NumAfter: return items[index.row()]->m_critafter[0];
+				case PartId: return items[index.row()]->m_partid;
+				case PartName: return items[index.row()]->m_partname;
+				case NumBefore: return items[index.row()]->m_critbefore[0];
+				case NumAfter: return items[index.row()]->m_critafter[0];
             }
         }
 
@@ -87,13 +133,6 @@ namespace piper {
             return true;
         }
 
-        Qt::ItemFlags TableQualityModelVTK::flags(const QModelIndex &index) const {
-            Qt::ItemFlags flags = QAbstractItemModel::flags(index);
-            if (index.column() > 0)
-                flags |= Qt::ItemIsEditable;
-            return flags;
-        }
-
         void TableQualityModelVTK::construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum) {
             clear();
             for (size_t n = 0; n < vid.size(); n++) {
@@ -102,40 +141,17 @@ namespace piper {
 
         }
 
-        void TableQualityModelVTK::setThreshold(QString& metric, const QVariant &value) {
-            std::string metriclower(metric.toStdString());
-            std::transform(metriclower.begin(), metriclower.end(), metriclower.begin(), ::tolower);
-            if (!metriclower.compare("scaledjacobian")){
-                m_threshold[meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN] = value.toDouble();
-            }
-        }
-        
-        double TableQualityModelVTK::getThreshold(QString& metric) const {
-            std::string metriclower(metric.toStdString());
-            std::transform(metriclower.begin(), metriclower.end(), metriclower.begin(), ::tolower);
-            if (!metriclower.compare("scaledjacobian")){
-                return m_threshold.at(meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN);
-            }
-        }
-
         void TableQualityModelVTK::resetThreshold() {
             m_threshold.clear();
             m_threshold[meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN] = defautScaledJacobian;
         }
+#pragma endregion
 
+#pragma region TableQualityModelMES
         TableQualityModelMES::TableQualityModelMES(QObject *parent) : TableQualityModel(parent) {
             m_threshold[meshoptimizer::QualityMetrics::MESQUITE_Inverted] = 1;
             m_threshold[meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio] = defautMeanRatio;
-        }
-
-        int TableQualityModelMES::columnCount(const QModelIndex &parent) const {
-            Q_UNUSED(parent);
-            return 6;
-        }
-
-        int TableQualityModelMES::rowCount(const QModelIndex &parent) const {
-            Q_UNUSED(parent);
-            return items.count();
+			noOfColumns = 6;
         }
 
         QVariant TableQualityModelMES::data(const QModelIndex &index, int role) const {
@@ -181,35 +197,55 @@ namespace piper {
             }
         }
 
-        Qt::ItemFlags TableQualityModelMES::flags(const QModelIndex &index) const {
-            Qt::ItemFlags flags = QAbstractItemModel::flags(index);
-            if (index.column() > 0)
-                flags |= Qt::ItemIsEditable;
-            return flags;
-        }
-
-        void TableQualityModelMES::setThreshold(QString& metric, const QVariant &value) {
-            std::string metriclower(metric.toStdString());
-            std::transform(metriclower.begin(), metriclower.end(), metriclower.begin(), ::tolower);
-            if (!metriclower.compare("meanratio")){
-                m_threshold[meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio] = value.toDouble();
-            }
-        }
-
-        double TableQualityModelMES::getThreshold(QString& metric) const {
-            std::string metriclower(metric.toStdString());
-            std::transform(metriclower.begin(), metriclower.end(), metriclower.begin(), ::tolower);
-            if (!metriclower.compare("meanratio")){
-                return m_threshold.at(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
-            }
-        }
-
         void TableQualityModelMES::resetThreshold() {
             m_threshold.clear();
             m_threshold[meshoptimizer::QualityMetrics::MESQUITE_Inverted] = 1;
             m_threshold[meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio] = defautMeanRatio;
         }
-        
+#pragma endregion
+
+#pragma region TableQualityModelSmoothSurf
+
+		TableQualityModelSurfSmooth::TableQualityModelSurfSmooth(QObject *parent) : TableQualityModel(parent) {
+			noOfColumns = 2;
+		}
+
+		QVariant TableQualityModelSurfSmooth::data(const QModelIndex &index, int role) const {
+			switch (role) {
+				case PartId: return items[index.row()]->m_partid;
+				case PartName: return items[index.row()]->m_partname;
+			}
+		}
+
+		QHash<int, QByteArray> TableQualityModelSurfSmooth::roleNames() const {
+			QHash<int, QByteArray> roles;
+			roles[PartId] = "Part Id";
+			roles[PartName] = "Part Name";
+
+			return roles;
+		}
+
+		bool TableQualityModelSurfSmooth::setData(const QModelIndex &index, const QVariant &value, int role) {
+			switch (role) {
+			case PartId: items[index.row()]->m_partid = value.toInt(); break;
+			case PartName: items[index.row()]->m_partname = value.toString(); break;
+			}
+			emit dataChanged(index, index);
+			return true;
+		}
+
+		void TableQualityModelSurfSmooth::construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum) {
+			clear();
+			for (size_t n = 0; n < vid.size(); n++) {
+				items.append(new TableQualityItemSurfSmooth(vid[n], vidpart[n], QString::fromStdString(vname[n]), vnum[n]));
+			}
+		}
+
+		void TableQualityModelSurfSmooth::resetThreshold() {
+			m_threshold.clear();
+		}
+
+#pragma endregion
         
         MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), m_metric(METRIC_TYPE::VTK)
         {
@@ -254,6 +290,13 @@ namespace piper {
             else if (!metriclower.compare("mesquite")){
                 newmetric = METRIC_TYPE::MESQUITE;
             }
+			else if (!metriclower.compare("surface smoothing")){
+				newmetric = METRIC_TYPE::SURFSMOOTH;
+			}
+			else {
+				Context::log() << ERRORMSG << "Unknown optimization type" << lendl;
+				return;
+			}
             if (m_metric != newmetric) {
                 setMetric(newmetric);  
             }
@@ -479,13 +522,16 @@ namespace piper {
             return myoptimizer->isOptimized();
         }
 
-        tableQualityManager::tableQualityManager() : m_mes(new TableQualityModelMES()), m_vtk(new TableQualityModelVTK()) {};
+        tableQualityManager::tableQualityManager() : 
+			m_mes(new TableQualityModelMES()), m_vtk(new TableQualityModelVTK()), m_surfsmooth(new TableQualityModelSurfSmooth()) {};
 
         tableQualityManager::~tableQualityManager() {
             if (m_mes != nullptr)
                 delete m_mes;
             if (m_vtk != nullptr)
-                delete m_vtk;
+				delete m_vtk;
+			if (m_surfsmooth != nullptr)
+				delete m_surfsmooth;
         }
 
         TableQualityModel* tableQualityManager::getTableQuality(METRIC_TYPE metric) {
@@ -499,6 +545,11 @@ namespace piper {
                     m_mes = new TableQualityModelMES();
                 return m_mes;
             }
+			else if (metric == METRIC_TYPE::SURFSMOOTH) {
+				if (m_surfsmooth == nullptr)
+					m_surfsmooth = new TableQualityModelSurfSmooth();
+				return m_surfsmooth;
+			}
             else return nullptr;
         }
 
@@ -509,6 +560,9 @@ namespace piper {
             else if (metric == METRIC_TYPE::MESQUITE) {
                 m_mes = table;
             }
+			else if (metric == METRIC_TYPE::SURFSMOOTH) {
+				m_surfsmooth = table;
+			}
         }
 
         void tableQualityManager::reset() {
@@ -519,7 +573,11 @@ namespace piper {
             if (m_vtk != nullptr) {
                 m_vtk->clear();
                 m_vtk->resetThreshold();
-            }
+			}
+			if (m_surfsmooth != nullptr) {
+				m_surfsmooth->clear();
+				m_surfsmooth->resetThreshold();
+			}
         }
 
 
@@ -527,7 +585,9 @@ namespace piper {
             m_mapoptimizer[METRIC_TYPE::VTK] = new meshoptimizer::meshOptimizerInterface();
             m_mapoptimizer[METRIC_TYPE::VTK]->setMetric(METRIC_TYPE::VTK);
             m_mapoptimizer[METRIC_TYPE::MESQUITE] = new meshoptimizer::meshOptimizerInterface();
-            m_mapoptimizer[METRIC_TYPE::MESQUITE]->setMetric(METRIC_TYPE::MESQUITE);
+			m_mapoptimizer[METRIC_TYPE::MESQUITE]->setMetric(METRIC_TYPE::MESQUITE);
+			m_mapoptimizer[METRIC_TYPE::SURFSMOOTH] = new meshoptimizer::meshOptimizerInterface();
+			m_mapoptimizer[METRIC_TYPE::SURFSMOOTH]->setMetric(METRIC_TYPE::SURFSMOOTH);
         }
 
         OptimizerManager::~OptimizerManager() {
