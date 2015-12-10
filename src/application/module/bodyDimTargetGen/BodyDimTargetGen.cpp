@@ -53,9 +53,9 @@ namespace piper {
         void BodyDimTargetGen::generateTarget(QString const& subjectType, QVariant const & use_percentile, QVariant const & isTransformAbsolute, QVariant const & isPosSeated, QString const& equationName, QStringList const& valuesNameVect, QVariant const& valuesQList, QVariant const& initialValuesQList){
 
             m_info.clear();
-            Context::log() << START << QStringLiteral("Generating dimensions ") << lendl;
+            //Context::log() << START << QStringLiteral("Generating dimensions ") << lendl;
 
-            emit infoChanged();
+            //emit infoChanged();
 
             if (!_reader.isDbLoaded()){
                 Context::log() << ERRORMSG << "[BodyDimTargetGen] - No DataBase - make sure that a DataBase is successfuly loaded." << lendl;
@@ -108,12 +108,14 @@ namespace piper {
             else
                 Context::log() << ERRORMSG << "[BodyDimTargetGen] BodyDimension DataBase does not contain input subject " + subjectType << lendl;
 
+            //save old target list for local cancel
+            std::list<piper::hbm::AnthropometricLengthTarget> tempOldTargetList = Context::instance().target().anthropometricLength;
 
             Context::instance().target().anthropometricLength.clear();
             for (auto itDim = _lastTargetDimensionResult->begin(); itDim != _lastTargetDimensionResult->end(); ++itDim){
-              
-                    AnthropometricLengthTarget* target = dynamic_cast<AnthropometricLengthTarget*>(&Context::instance().target().addTarget("AnthropometricLength"));
-                    target->setName((*itDim).first);
+
+                AnthropometricLengthTarget* target = dynamic_cast<AnthropometricLengthTarget*>(&Context::instance().target().addTarget("AnthropometricLength"));
+                target->setName((*itDim).first);
                 try{
                     target->setValue((*itDim).second);
                     target->lengthUnit = piper::units::strToLength.at(_bodyDb->_conv.outputLengthUnit);
@@ -127,11 +129,40 @@ namespace piper {
 
             }
 
+            bool targetWasUpdated = Context::instance().target().anthropometricLength.size() != tempOldTargetList.size();
+            if (!targetWasUpdated){
+                auto oldIt = tempOldTargetList.begin();
+                for (auto it = Context::instance().target().anthropometricLength.begin(); it != Context::instance().target().anthropometricLength.end(); ++oldIt, ++it){
+                    targetWasUpdated = ((*it).name().compare((*oldIt).name()) != 0) || ((*it).value()!= (*oldIt).value());
+                    if (targetWasUpdated){ break; }
+                }
+            }
 
-            Context::log() << DONE << QStringLiteral("Generated target dimensions. ") << lendl;
-            emit infoChanged();
+            if (targetWasUpdated){
+                _oldTargetList = tempOldTargetList;
+                //    subjectType,
+                //       valuesNameVect,
+                //      valuesQList,
+                QString res;
+
+                for (int i = 0; i < valuesVect.size(); ++i){
+                    if (i != 0){ res.append(", "); }
+                    res.append(QString::fromStdString(valuesVect[i].first) + " = " + QString::fromStdString(std::to_string(valuesVect[i].second)) + variableUnit(subjectType, equationName, QString::fromStdString(valuesVect[i].first)));
+                }
+                Context::log() << INFO << "Generated target dimensions for target : " + subjectType + " (" + res + ")" << lendl;
+                emit infoChanged();
+            }
 
             return;
+        }
+
+        void BodyDimTargetGen::cancelPreviousTargetGeneration(){
+            if (!_oldTargetList.empty()){
+                Context::instance().target().anthropometricLength.clear();
+                Context::instance().target().anthropometricLength = _oldTargetList;
+                _oldTargetList.clear();
+                Context::log() << INFO << QStringLiteral("Cancel generating target dimensions and restored previous targets.") << lendl;
+            }
         }
 
         void BodyDimTargetGen::loadDB(QUrl filename){

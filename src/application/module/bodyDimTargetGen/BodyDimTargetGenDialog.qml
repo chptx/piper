@@ -47,6 +47,10 @@ Dialog {
         mywidget.generateTarget();
     }
 
+    onRejected:{
+        myBodyDimTargetGen.cancelPreviousTargetGeneration();
+    }
+
         property int margin: 10
 
     Rectangle {
