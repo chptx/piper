@@ -79,6 +79,7 @@ if(${PIPER_INSTALL_SYSTEM_DEPENDENCIES})
 #    message("LAPACK: ${LAPACK_LIBRARIES}")
 
     # boost
+    find_package(Boost COMPONENTS system filesystem thread date_time chrono REQUIRED)
     foreach(boost_lib_i ${Boost_LIBRARIES})
         file(GLOB boost_lib_i_files ${boost_lib_i}*)
         install(FILES ${boost_lib_i_files} DESTINATION lib)
