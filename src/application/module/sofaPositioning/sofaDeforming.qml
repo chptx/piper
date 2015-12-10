@@ -102,7 +102,6 @@ Item {
             id: dynamicSplitView
             Layout.minimumWidth: 400
             Layout.fillWidth: true
-            Layout.fillHeight: true
             uiId: 2000
             sourceComponent: Component {
                 DynamicContent {
@@ -112,21 +111,19 @@ Item {
                 }
             }
         }
-
-        Rectangle {
-            clip: true
-            color: "lightgrey"
-            Layout.minimumWidth: 300
-            Layout.fillHeight: true
+//        ScrollView {
+//            Layout.minimumWidth: 300
             ColumnLayout {
-                width: parent.width
+                Layout.minimumWidth: 300
+//                width: parent.width
                 CollapsibleGroupBox {
+//                    width: parent.width
                     Layout.fillWidth: true
                     title: "Control"
                     ColumnLayout {
-                        width: parent.width
+//                        width: parent.width
                         RowLayout {
-                            Layout.fillWidth: true
+//                            Layout.fillWidth: true
                             Button {
                                 id: positioningButton
                                 text: "Positioning"
@@ -281,6 +278,6 @@ Item {
                     }
                 }
             }
-        }
+//        }
     }
 }
