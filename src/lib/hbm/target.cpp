@@ -73,8 +73,8 @@ void AnthropometricLengthTarget::parseXml(const tinyxml2::XMLElement* element)
 
     if (element->FirstChildElement("landmarkSource") != nullptr && element->FirstChildElement("landmarkSource")->GetText()!=nullptr)
         landmarkSource = element->FirstChildElement("landmarkSource")->GetText();
-    if (element->FirstChildElement("landmarkSource") != nullptr && element->FirstChildElement("landmarkSource")->GetText()!=nullptr)
-        landmarkTarget = element->FirstChildElement("landmarkSource")->GetText();
+    if (element->FirstChildElement("landmarkTarget") != nullptr && element->FirstChildElement("landmarkTarget")->GetText()!=nullptr)
+        landmarkTarget = element->FirstChildElement("landmarkTarget")->GetText();
 
     double value;
     if (element->FirstChildElement("value") != nullptr && element->FirstChildElement("value")->GetText()!=nullptr){
