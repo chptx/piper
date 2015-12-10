@@ -474,15 +474,12 @@ ApplicationWindow {
 
     RowLayout {
         anchors.fill: parent
-        spacing: 0
-        Rectangle {
-            clip: true
-            color: "lightgrey"
-            Layout.minimumWidth: 100
-            Layout.fillHeight: true
             ColumnLayout {
                 id: leftPanel
-                anchors.fill: parent
+                Layout.minimumWidth: 90
+                Layout.fillHeight: true
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
                 anchors.margins: 5
                 enabled: !context.isBusy
                 GridLayout {
@@ -496,10 +493,7 @@ ApplicationWindow {
                 }
                 GroupBox {
                     width: parent.width
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: iconGrid.bottom
-                    title:qsTr("Module")
+                    title:qsTr("Modules")
 
                     ColumnLayout {
                         anchors.fill: parent
@@ -613,7 +607,6 @@ ApplicationWindow {
                     action: showLogPanelAction
                 }
             }
-        }
         SplitView {
             Layout.fillHeight: true
             Layout.fillWidth: true
