@@ -36,7 +36,7 @@ public:
     
 	Q_INVOKABLE void generateTarget(QString const& subjectType, QVariant const & use_percentile, QVariant const & isTransformAbsolute, QVariant const & isPosSeated, QString const& equationName, QStringList const& valuesNameVect, QVariant const& valuesQList, QVariant const& initialValuesQList );
     Q_INVOKABLE void cancelPreviousTargetGeneration();
-    Q_INVOKABLE void loadDB(QUrl filename);
+    Q_INVOKABLE void loadDB(QUrl filename,bool silentSuccess=false);
   /*  Q_INVOKABLE void loadCtrlPtDest(QUrl filename);
     Q_INVOKABLE void loadCtrlPtNugget(QUrl filename);
 	*/

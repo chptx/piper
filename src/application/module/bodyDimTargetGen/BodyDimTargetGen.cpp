@@ -45,7 +45,7 @@ namespace piper {
             }
             else
             {
-                loadDB(QUrl::fromLocalFile(QCoreApplication::applicationDirPath() + "/" + "gebod_dimdata.xml"));
+                loadDB(QUrl::fromLocalFile(QCoreApplication::applicationDirPath() + "/" + "gebod_dimdata.xml"),true);
                 Context::instance().setBodyDimDBFileName(std::string(""));  //avoid storing database filename in piperproject as the one used is the default one in the application directory, therefore not relative to the project
             }
         }
@@ -165,7 +165,7 @@ namespace piper {
             }
         }
 
-        void BodyDimTargetGen::loadDB(QUrl filename){
+        void BodyDimTargetGen::loadDB(QUrl filename,bool silentSuccess){
             //m_info.clear();
             QTextStream out(&m_info, QIODevice::WriteOnly);
 
@@ -183,8 +183,10 @@ namespace piper {
 
             if (_reader.isDbLoaded()){
                 Context::instance().setBodyDimDBFileName(filename.toLocalFile().toStdString());
-                Context::log() << SUCCESS << " BodyDimDB : " + filename.toLocalFile() + " successfully loaded" << lendl;
-                emit infoChanged();
+                if (!silentSuccess){
+                    Context::log() << INFO << " BodyDimDB : " + filename.toLocalFile() + " successfully loaded" << lendl;
+                    emit infoChanged();
+                }
             }
             emit bodyDimDBChanged();
         }
