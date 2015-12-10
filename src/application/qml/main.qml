@@ -619,7 +619,6 @@ ApplicationWindow {
                 enabled: !context.isBusy
             }
             TextArea {
-                // TODO: scrollview should scroll to follow the content
                 id: logMessage
                 Layout.fillWidth: true
                 Layout.minimumHeight: 100
