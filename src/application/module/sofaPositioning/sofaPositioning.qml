@@ -19,6 +19,8 @@ Item {
 //    property var viewers: SofaApplication.viewers // TODO: Move this somewhere else ?
 
     Component.onCompleted: {
+        if (!context.hasModel)
+            return;
         var sceneFile = "file:scenePreparePositioning.py"
         if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
             sofaScene.reload()
@@ -33,6 +35,8 @@ Item {
     Connections {
         target: sofaScene
         onStatusChanged: {
+            if (!context.hasModel)
+                return;
 //            return;
             if (sofaScene.status === Scene.Ready) {
                 if (sofaPositioning.scenePreparation) {

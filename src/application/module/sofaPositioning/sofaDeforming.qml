@@ -18,6 +18,8 @@ Item {
     property bool scenePreparation: true
 
     Component.onCompleted: {
+        if (!context.hasModel)
+            return;
         var sceneFile = "file:scenePrepareDeforming.py"
         if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
             sofaScene.reload()
@@ -70,6 +72,8 @@ Item {
     Connections {
         target: sofaScene
         onStatusChanged: {
+            if (!context.hasModel)
+                return;
 //            return;
             if (sofaScene.status === Scene.Ready) {
                 if (root.scenePreparation) {
