@@ -218,7 +218,7 @@ namespace piper {
         clearLog();
         Context::log() << INFO << "New Empty Project" << lendl;
         clear();
-        onProjectOperationFinished();
+        onProjectOperationFinished(); //ThomasD : replacing previous call to emit projectFileChanged() and emit checkrequired() since they are included in this call. however these are mandatory (at least the first for reloading bodydimdb) and should therefore be put back if onProjectOperationFinished is not the right thing to call here.
     }
 
     void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
