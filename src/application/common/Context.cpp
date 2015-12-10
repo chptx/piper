@@ -218,8 +218,7 @@ namespace piper {
         clearLog();
         Context::log() << INFO << "New Empty Project" << lendl;
         clear();
-        emit checkRequired();
-        emit modelChanged();
+        onProjectOperationFinished();
     }
 
     void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
@@ -552,6 +551,7 @@ void Context::setModelProperties(std::string const& lengthUnit)
 
     void Context::clear()
     {
+        _bodyDimDBFileName.clear();
         m_projectFile.clear();
         m_model.clear();
         m_env.clear();
@@ -613,6 +613,7 @@ void Context::setModelProperties(std::string const& lengthUnit)
 
         //BodyDimDB 
         element = project.RootElement()->FirstChildElement("BodyDimDB");
+        _bodyDimDBFileName = "";
         if (element != nullptr) {
             if (element->GetText() != nullptr)
                 _bodyDimDBFileName = piper::hbm::absolutePath(element->GetText(), filepathabs);
