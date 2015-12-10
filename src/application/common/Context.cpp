@@ -269,10 +269,10 @@ namespace piper {
         // validity check
         if (!validxml(projectFile, "piper.dtd", "Project"))
             return;
-        emit projectFileChanged();
 
         if (BatchEngine::instance().isBatchMode()) {
             readProject(projectFile);
+            onProjectOperationFinished();
         }
         else {
             m_projectOperationWatcher.setFuture(QtConcurrent::run(this, &Context::readProject, projectFile));
