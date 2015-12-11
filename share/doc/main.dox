@@ -10,8 +10,8 @@ The transformation should result in a model that could be used in a simulation w
 
 A schematic overview of the software structure is provided below.
 
-\image html overview_tdpb.png "Overview of the software structure"
-\image latex overview_tdpb.png "Overview of the software structure" width=0.8\textwidth
+\image html Overview_v5.png "Overview of the software structure"
+\image latex Overview_v5.png "Overview of the software structure" width=0.8\textwidth
 
 
 The user manual is divided in the following sections:
