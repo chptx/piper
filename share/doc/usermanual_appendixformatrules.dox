@@ -1,0 +1,14 @@
+/*! \page pageexampleformatules 
+
+\tableofcontents
+
+\section rulelsdynafixed Example of file for LS Dyna format (fixed size)
+\include Formatrules_LSDyna_Fixed.pfr
+
+\section rulelsdynacomma  Example of file for LS Dyna format (comma separated value)
+\include Formatrules_LSDyna_Separator.pfr
+
+\section rulepamchrash Example of file for PamCrash format
+\include Formatrules_PamCrash.pfr
+
+*/
