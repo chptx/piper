@@ -2920,7 +2920,8 @@ void ModelDisplayGLWidget::repositioning(){
 	case 1:{
 		//Knee
 		m_meta.setids.clear();
-		if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") ){
+		
+		if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && contour_poly.size() != 0){
 			Context::log() << "Knee Repositioning starts for angle " << flexion_angle << lendl;
 //			Context::log() << time << lendl;
 
@@ -2929,8 +2930,10 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 			m_meta.setids.clear();
-			m_meta.setids = sidnode;
-
+//			m_meta.setids = sidnode;
+			m_meta.m_hbm_contours.clear();
+			contour_poly.clear();
+			contour_plane_new.clear();
 
 //			Context::log() << timeEndPeriod << lendl;
 			Context::log() << "Knee Repositioning starts for angle " << flexion_angle << lendl;
@@ -3069,6 +3072,7 @@ void ModelDisplayGLWidget::personalize(std::vector<double> vals){
 
 	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
 	double flexion_angle = reposAngle;
+
 	std::cout << "personalization starts";
 	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det, vals);
 
