@@ -101,8 +101,8 @@ The \p meshComponent element defines relation between keywords of the FEM format
 \li <b>"componentGElement2D" element:</b> Piper group of two-dimensional element (\ref pipercomp)
 \li <b>"componentGElement3D" element:</b> Piper group of three-dimensional element (\ref pipercomp)
 \li <b>"componentGGroup" element:</b> Piper group of group (\ref pipercomp)
-\li <b>"componentFrame" element:</b> Piper Frame (\ref structcomp>
-\li <b>"componentModelParameter" element:</b> Piper parameter (\ref structcomp>
+\li <b>"componentFrame" element:</b> Piper Frame (\ref pipercomp>
+\li <b>"componentModelParameter" element:</b> Piper parameter (\ref metadataparam>
 
 In addition, the element ordering has to be specified in case the one in the considered FEM format differs from the one chosen in Piper project (VTK definition adopted [VTK documentation (http://www.vtk.org/wp-content/uploads/2015/04/file-formats.pdf)]).
 \n"elementOrdering" element can be used for this purpose. It describes the sequence ordering used to convert FEM element definition to the Piper one.\n

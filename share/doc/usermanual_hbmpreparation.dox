@@ -2,12 +2,15 @@
 
 \tableofcontents
 
+\section introduction Introduction
+
 To be able to import a Finite Element Human Body model in the PIPER application, the followings steps is required:
-\li a format rules files must be existed for the considered finite element format.
+\li a format rules files must be existed for the considered finite element format (if not see \ref pageMultiformatParser to define one).
 \li prepare the Finite Element Human Body model (\ref preparation)
 \li defined model metadata in  the description model file (\ref modeldescr)
 \
 
+<hr>
 \section preparation Describing the Human Body Model structure
 
 In order to load the Finite Element Model in the PIPER application, the model needs to be prepared such that anatomical structures and their relationships can be found during the import process.
@@ -18,7 +21,7 @@ Once the groups are defined, the associations (\ref modeldescr) are stored in a 
 
 \subsection prepareentity Entities
 
-In order to describe the anatomical structure of the human body model (\ref piperentity), the user has to first define group(s) of elements or a group(s) of parts in the Finite Element Model using external Pre-Processing software tool.
+In order to describe the anatomical structure of the human body model (\ref metadataentity), the user has to first define group(s) of elements or a group(s) of parts in the Finite Element Model using external Pre-Processing software tool.
 Then the user has to define the association rules between the groups defined and the entities.
 From this set of groups, all elements that composed the entity must be included. For example, if the femur is modelled with 3d element for trabecular bone with an overlay of 2D elements for cortical bone, group(s) must include all 3D and 2D elements .
 
@@ -34,15 +37,17 @@ Joints can correspond to springs or joints existing in the FE model or can be us
 \subsection prepareland Landmark
 
 
+
+\n
 <hr>
 \section modeldescr Model description file
 
-The Model description file (xml based format with extension .pmr) is defined to describe the structure of the Human Body Model according to the description of the \ref pipercomp.\n
+The Model description file (xml based format with extension .pmr) is defined to describe the structure of the Human Body Model according to the description of the \ref metadata of the model.\n
 Following PIPER components can be describe:
-\li \ref piperentity
-\li \ref piperentityjoint
-\li \ref piperlandmark
-\li \ref pipermodelparam
+\li \ref metadataentity
+\li \ref metadatajoint
+\li \ref metadatalandmark
+\li \ref metadataparam
 
 Structure of the model description file:
 \code{.xml}
@@ -98,7 +103,7 @@ In the second one, the FE component corresponding to the keyword GROUP (a group 
 
 \subsection entity "entity" element
 
-The "entity" element defines association between group(s) of elements (or group(s) of part) in the FE Human Body Model (see \ref pageHbmPreparation) and a \ref piperentity identified by \p name.
+The "entity" element defines association between group(s) of elements (or group(s) of part) in the FE Human Body Model (see \ref pageHbmPreparation) and a \ref metadataentity identified by \p name.
 
 Example of "entity" element, the "entity" named Entity_1 is associated with FE components identified by:
 \li the keyword "kw_for_group_of_element3d" and Id 10 and 101
@@ -119,7 +124,7 @@ If the original Finite Element format allows to define a group name, association
 to be able to use the auto mode, the group name must be parsed in the description of the rule to parse keyword corresponded to group in the considered FE format (\ref pipergroup).
 
 Example of "entity" element with "auto" mode: In this example, two FE group components identified by the keyword "kw_for_group_of_element3d" and ids 10 and 101 are considered and the name defined for each group is used to identified 
- \ref piperentity to be associated with. If the group name identified by  keyword "kw_for_group_of_element3d" and ids 10 is Left_femur, then this group is associated with \ref piperentity left femur.
+ \ref metadataentity to be associated with. If the group name identified by  keyword "kw_for_group_of_element3d" and ids 10 is Left_femur, then this group is associated with \ref metadataentity left femur.
 
 \code{.xml}
 <entity name="auto">
@@ -156,12 +161,12 @@ identify the proper FE frame component using the "keyword" element. The "setDof"
 </joint>
 \endcode
 
-In example, a \ref piperentityjoint named \p Joint_1 is defined between entity \p Entiyname1 and \p Entiyname2. Frame defined in the keyword "kw_frame" with id equal to 60010 is associated with \p Entiyname1 and Frame defined in the keyword "kw_frame" with id equal to 5050 is associated with \p Entiyname2.
+In example, a \ref metadatajoint named \p Joint_1 is defined between entity \p Entiyname1 and \p Entiyname2. Frame defined in the keyword "kw_frame" with id equal to 60010 is associated with \p Entiyname1 and Frame defined in the keyword "kw_frame" with id equal to 5050 is associated with \p Entiyname2.
 The degree of freedom of the joint are rotation relative to the X axis of the \p Entiyname1 frame and rotation relative to the Z axis of the \p Entiyname1 frame.
 
 \subsection landmark "landmark" element
 
-The "landmark" element is used to associated FE group of nodes identified by the "keyword"" elements and a \ref piperlandmark identified by its \p name and \p type (point, barycenter, sphere).
+The "landmark" element is used to associated FE group of nodes identified by the "keyword"" elements and a \ref metadatalandmark identified by its \p name and \p type (point, barycenter, sphere).
 In the following example, a landmark with \p name Landmark_2 is defined by the group of node identified by the "keyword" element.
 \code{.xml}	
 <landmarks name="Landmark_2" type="sphere">
@@ -173,7 +178,7 @@ In the following example, a landmark with \p name Landmark_2 is defined by the g
 
 \subsection parameter "parameter" element
 
-The "parameter" element allows to defined keyword(s) where \ref pipermodelparam identified by \p name is defined.
+The "parameter" element allows to defined keyword(s) where \ref metadataparam identified by \p name is defined.
 
 \code{.xml}	
 <parameter name="parametername">

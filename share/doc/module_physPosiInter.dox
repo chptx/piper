@@ -8,8 +8,8 @@ This module implements a lightweight physics simulation which enables the user t
 \image latex modulePhysPosi_3dView.png "Multiple 3d views, bone frames are displayed" width=0.8\textwidth
 
 Using the \ref display3DContext this module shows to the user:
-- the skin envelop of the model in semi translucent pink if the skin entity has been defined in \ref piperentity.
-- the bones geometry in white (for bones \ref piperentity defined in PIPER model)
+- the skin envelop of the model in semi translucent pink if the skin entity has been defined in \ref metadataentity.
+- the bones geometry in white (for bones \ref metadataentity defined in PIPER model)
 - environment elements
 - various frames can displayed or hidden using the visualization controller :
 

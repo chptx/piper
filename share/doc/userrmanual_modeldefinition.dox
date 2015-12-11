@@ -35,7 +35,7 @@ Two associated files constitute the PIPER model:\n
     <hbm>GHBMC.pmd</hbm>
     <EnvironmentModel name="Env_0">
         <format_rules>..\..\piper\exe\bin\Formatrules_LSDyna_Fixed.pfr</format_rules>
-        <file>Environment\PEM_LS_Dyna_v0.1\environment.k</file>
+        <file>Environment\environment.k</file>
         <units length="mm"/>
     </EnvironmentModel>
     <targetList>
@@ -63,12 +63,13 @@ The PIPER model is composed of various components defined for their relevance in
 The following components are defined to describe the mesh and the structure of the Piper Model.
 \li node components: correspond to nodes in the Finite Element Model.
 \li element components: correspond to elements in the Finite Element Model with distinction between one-dimensional, two-dimensional and three-dimensional element type.
+\li coordinate system: A local coordinate system defined in the Piper model. 
 \li group components: correspond to groups of nodes, groups of elements by type (1D/2D/3D) or groups of groups.
-\li \ref structcomp : correspond to components used to describe anatomical structure of the model. 
+\li \ref metadata : correspond to components used to describe anatomical structure and functional constrints of the finite element model. 
 
-\subsection structcomp Piper structural component
+\subsection metadata Metadata
 
-\subsubsection piperentity Piper Entity
+\subsubsection metadataentity Metadata Entity
 
 An entity defines an anatomical structure of the Human Body Model (bones, organs....). An entity corresponds to a set of group of elements (or group of groups) defined in the Finite Element Model. Naming of the entities must respect the PIPER anatomy Database of entities (\ref pageAppendixEntity).
 This dictionary is based on the [FMA ontology (http://sig.biostr.washington.edu/projects/fm)]\n
@@ -76,18 +77,16 @@ This dictionary is based on the [FMA ontology (http://sig.biostr.washington.edu/
 
 [FMA ontology (http://sig.biostr.washington.edu/projects/fm)]: http://sig.biostr.washington.edu/projects/fm
 
-\subsubsection piperentityjoint Piper EntityJoint 
+\subsubsection metadatajoint Metadata EntityJoint 
 
 An EntityJoint can be used to describe the articulation between two entities. An entity joint is defined by:
-\li names of entities involved in the joint
-\li a \ref piperframecomp
-\li the definition of degree of freedom of the joint
+\li names of entities involved in the joint.
+\li a coordinate system associated with each entity involved in the joint.
+\li the definition of degree of freedom of the joint.
 
-\subsubsection piperframecomp Piper Frame
 
-A local coordinate system defined in the Piper model. 
 
-\subsubsection piperlandmark Piper Landmark
+\subsubsection metadatalandmark Metadata Landmark
 
 A Landmark can be used to described a specific anatomical location. Three types of landmark can be defined:
 \li type point: anatomical location corresponds to 3D coordinates.
@@ -96,8 +95,13 @@ A Landmark can be used to described a specific anatomical location. Three types 
 
 Naming of the Landmark must respect the PIPER anatomy Database of Landmark (\ref pageAppendixLandmark).
 
-\subsubsection pipermodelparam Piper Model Parameter
+\subsubsection metadataparam Metadata Model Parameter
 
 A parameter is a scalar value that corresponds to a property in the Finite Element model. It can be a material law parameter, a part property...
+
+\subsubsection metadatacontact Metadata Contact
+
+A contact is defined between two entities. the contact can be defined as a "sliding" contact or  a "attached" contact.
+
 
 */
