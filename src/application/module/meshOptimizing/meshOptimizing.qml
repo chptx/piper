@@ -268,15 +268,15 @@ Item {
 				anchors.rightMargin : 10
 				anchors.left : optimGUI.left
 				anchors.leftMargin : 10
-				action : applyMeshOptimAction
+				action : smoothMeshAction
 				Component.onCompleted : visible = myMeshoptimizing.qualityStatus
 				Connections{
 					target: myMeshoptimizing
 					onQualityStatusChanged : {
 					if (myMeshoptimizing.metric===qsTr("Surface smoothing"))
-						applyMeshOptim.visible=myMeshoptimizing.qualityStatus
+						smoothMesh.visible = myMeshoptimizing.qualityStatus
 					else
-						applyMeshOptim.visible=false
+						smoothMesh.visible = false
 					}
 				}
 			} // Button
@@ -525,22 +525,20 @@ Item {
 					CheckBox{
 						id: optionInclude2D
 						text : qsTr("Smooth surfaces of 2D element meshes")
-						onClicked : myMeshoptimizing.optionElementInv = checked
+						   onClicked : myMeshoptimizing.optionSurfaceSmoothing2D = checked
 						Connections{
 							target: myMeshoptimizing
-							onOptionElementInvChanged : optioninverted.checked = myMeshoptimizing.optionElementInv
+								onOptionElementInvChanged : optionInclude2D.checked = myMeshoptimizing.optionSurfaceSmoothing2D
 						}
 					}
 					CheckBox{
 						id: optionInclude3D
 						text : qsTr("Smooth surfaces of 3D element meshes")
-						onClicked : myMeshoptimizing.optionElementMeanRatio = checked
+						   onClicked : myMeshoptimizing.optionSurfaceSmoothing3D = checked
 						Connections{
 							target: myMeshoptimizing
-							onOptionElementMeanRatioChanged : optionmeanratio.checked = myMeshoptimizing.optionElementMeanRatio
+								onOptionElementMeanRatioChanged : optionInclude3D.checked = myMeshoptimizing.optionSurfaceSmoothing3D
 						}
-						enabled:false
-						checked:false
 					}
 				}
 			}//rectMES
@@ -560,6 +558,13 @@ Item {
         shortcut: StandardKey.Refresh
         onTriggered: myMeshoptimizing.optimMesh()
     }
+
+	Action{
+		id: smoothMeshAction
+		text : qsTr("Smooth surfaces")
+	    shortcut : StandardKey.Refresh
+		onTriggered : myMeshoptimizing.smoothSurface()
+	}
 
     Action {
         id: applySaveQualityAction

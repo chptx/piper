@@ -382,7 +382,7 @@ namespace piper {
             }
         }
 
-        void meshOptimizer::optmizeMesh_ShapeSizeImprover() {
+        void meshOptimizer::optimizeMesh_ShapeSizeImprover() {
             Mesquite2::MsqError err;
             Mesquite2::ShapeImprovementWrapper myShapeImprover;
             myShapeImprover.quality_assessor().disable_printing_results();
@@ -391,7 +391,7 @@ namespace piper {
         }
 
 
-        int meshOptimizer::optmizeMesh_Untangle() {
+        int meshOptimizer::optimizeMesh_Untangle() {
             Mesquite2::MsqError err;
             Mesquite2::UntangleWrapper myUntangle;
             myUntangle.set_untangle_metric(Mesquite2::UntangleWrapper::UntangleMetric::SHAPESIZE);
@@ -414,17 +414,18 @@ namespace piper {
 		{
 			Mesquite2::MsqPrintError err(std::cout);
 			Mesquite2::InstructionQueue queue1;
-			Mesquite2::ConditionNumberQualityMetric shape_metric;
-			Mesquite2::EdgeLengthQualityMetric lapl_met;
+			Mesquite2::IdealWeightInverseMeanRatio  shape_metric;
+	//		Mesquite2::EdgeLengthQualityMetric lapl_met;
 
-			lapl_met.set_averaging_method(Mesquite2::QualityMetric::RMS);
+		//	lapl_met.set_averaging_method(Mesquite2::QualityMetric::RMS);
 			// creates the laplacian smoother procedures
-			Mesquite2::LaplacianSmoother lapl1;
-			Mesquite2::QualityAssessor stop_qa = Mesquite2::QualityAssessor(&shape_metric);
-			stop_qa.add_quality_assessment(&lapl_met);
+			Mesquite2::SmartLaplacianSmoother lapl1;
+			Mesquite2::QualityAssessor stop_qa = Mesquite2::QualityAssessor();//(&shape_metric);
+			stop_qa.add_quality_assessment(&shape_metric);
+			//stop_qa.add_quality_assessment(&lapl_met);
 			// Set stopping criterion
 			Mesquite2::TerminationCriterion sc2;
-			sc2.add_iteration_limit(10);
+			sc2.add_iteration_limit(2);
 			if(err) return true;
 			lapl1.set_outer_termination_criterion(&sc2);
 			queue1.add_quality_assessor(&stop_qa, err);
@@ -433,9 +434,11 @@ namespace piper {
 			if (err) return true;
 			queue1.add_quality_assessor(&stop_qa, err);
 			if (err) return true;
-			Mesquite2::PlanarDomain plane(Mesquite2::Vector3D(0, 0, 1), Mesquite2::Vector3D(0, 0, 5));
-			// launches optimization on mesh
-			Mesquite2::MeshDomainAssoc mesh_and_domain = Mesquite2::MeshDomainAssoc(this, &plane);
+
+			Mesquite2::SphericalDomain sd = Mesquite2::SphericalDomain(Mesquite2::Vector3D(30, 40, 50), 60);
+
+			Mesquite2::MeshDomainAssoc mesh_and_domain = Mesquite2::MeshDomainAssoc(this, &sd, false, true, true);
+
 			queue1.run_instructions(&mesh_and_domain, err);
 
 			return err;

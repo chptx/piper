@@ -138,38 +138,38 @@ namespace piper {
         //    //myoptimizer.setMesh(elemdef, nd);
         //    Mesquite2::MsqError err;
         //    myoptimizer.mark_skin_fixed(err);
-        //    myoptimizer.optmizeMesh_Untangle();
-        //    myoptimizer.optmizeMesh_ShapeSizeImprover();
+        //    myoptimizer.optimizeMesh_Untangle();
+        //    myoptimizer.optimizeMesh_ShapeSizeImprover();
         //}
 
 
 		/// <summary>
 		/// Smoothes the mesh surface.
 		/// </summary>
-		/// <param name="id">The id of the eni.</param>
-		/// <param name="vidSkin">The entity id of skin.</param>
-		void meshOptimizerInterface::smoothMeshSurface(hbm::Id const id, hbm::VId const& vidSkin) {
+		/// <param name="id">The id of the element group to smooth.</param>
+		void meshOptimizerInterface::smoothMeshSurface(hbm::Id const id) {
 			meshOptimizer myoptimizer;
 			hbm::FEModel femoptim;
-			hbm::SId cur = m_fem->get<hbm::GroupElements3D>(id)->get();
+			hbm::SId cur = m_fem->get<hbm::GroupElements2D>(id)->get();
 			hbm::VId nid;
+			// copy all 2D elements from the original mesh to temporary 'femoptim'
 			for (hbm::SId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
-				hbm::ElemDef& elem = m_fem->get<hbm::Element3D>(*ite)->get();
+				hbm::ElemDef& elem = m_fem->get<hbm::Element2D>(*ite)->get();
 				nid.insert(nid.end(), elem.begin(), elem.end());
-				femoptim.set<hbm::Element3D>(m_fem->get<hbm::Element3D>(*ite));
+				femoptim.set<hbm::Element2D>(m_fem->get<hbm::Element2D>(*ite));
 			}
 			std::sort(nid.begin(), nid.end());
+			// copy all nodes from the original mesh to temporary 'femoptim'
 			hbm::VId::iterator it;
 			it = std::unique(nid.begin(), nid.end());
 			nid.resize(std::distance(nid.begin(), it));
 			for (hbm::VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
 				femoptim.set<hbm::Node>(m_fem->get<hbm::Node>(*itn));
 			}
-			myoptimizer.setMesh(femoptim);
-			Mesquite2::MsqError err;
-			myoptimizer.mark_skin_fixed(err);
-			myoptimizer.optmizeMesh_Untangle();
-			myoptimizer.optmizeMesh_ShapeSizeImprover();
+			myoptimizer.setMesh(femoptim, DIM::only2D); // set the temp mesh as the current one
+			piper::hbm::vtkUnstructuredGridPIPER* m_mesh;
+
+			myoptimizer.optimizeMesh_SurfaceLaplace();
 		}
 
         void meshOptimizerInterface::optimizeMeshQuality(hbm::Id const id) {
@@ -192,8 +192,8 @@ namespace piper {
             myoptimizer.setMesh(femoptim);
             Mesquite2::MsqError err;
             myoptimizer.mark_skin_fixed(err);
-            myoptimizer.optmizeMesh_Untangle();
-            myoptimizer.optmizeMesh_ShapeSizeImprover();
+            myoptimizer.optimizeMesh_Untangle();
+            myoptimizer.optimizeMesh_ShapeSizeImprover();
         }
 
         void meshOptimizerInterface::optimizeMeshQuality(hbm::Id const id, hbm::VId const& vidSkin, std::vector<meshoptimizer::QualityMetrics> const& metrics) {
@@ -244,14 +244,14 @@ namespace piper {
                         hbm::VId vintersect(intersect.begin(), intersect.end());
                         myoptimizer.release_skin_fixed(vintersect);
                     }
-                    nbinverted = myoptimizer.optmizeMesh_Untangle();
+                    nbinverted = myoptimizer.optimizeMesh_Untangle();
                 }
                 if ((*it == meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio) && (nbinverted<=0)) {
                     //std::cout << "apply shape improver" << std::endl;
                     // fix all nodes at mesh boundaries
                     myoptimizer.set_all_fixed_flags(false, err);
                     myoptimizer.mark_skin_fixed(err);
-                    //myoptimizer.optmizeMesh_ShapeSizeImprover();
+                    //myoptimizer.optimizeMesh_ShapeSizeImprover();
                 }
             }
             m_isOptimized = true;

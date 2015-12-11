@@ -391,7 +391,7 @@ namespace piper {
                 if (!myoptimizer->isQualityComputed()) {
                     myoptimizer->initialize(hbm->fem());
                     myoptimizer->computeMeshQuality();
-                    //emit qualityStatusChanged();
+                    emit qualityStatusChanged();
                 }
                 if (myoptimizer->isOptimized())
                     myoptimizer->setOtimized(false);
@@ -434,6 +434,38 @@ namespace piper {
                 m_tablemodel->construct(vid, vpartid, vpartname, vnum);
             }
         }
+
+		void MeshOptimizing::smoothSurface(){
+			Context::log() << START << QStringLiteral("Apply mesh surface smoothing...") << lendl;
+			m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doSmoothSurface, &Context::instance().model()));
+		}
+		
+		/// <summary>
+		/// Smooth the surface of selected entities of the mesh.
+		/// </summary>
+		/// <param name="hbm">The hbm mesh.</param>
+		void MeshOptimizing::doSmoothSurface(hbm::HumanBodyModel* hbm) {
+
+			hbm::Id curid;
+			std::string curname;
+			std::string curkeyword;
+			VId vid;
+			
+			if (optionSurfaceSmoothing2D()) {
+				for (auto it = hbm->fem().getGroupElements2D().begin(); it != hbm->fem().getGroupElements2D().end(); ++it) {
+					hbm::GroupElements2D *ge2d = it->second;
+					Context::log() << INFO << " Applying mesh surface smoothing to " << QString::fromStdString(ge2d->getName()) << lendl;
+					myoptimizer->smoothMeshSurface(ge2d->getId());
+				}
+			}
+			if (optionSurfaceSmoothing3D()) {
+				for (auto it = hbm->fem().getGroupElements3D().begin(); it != hbm->fem().getGroupElements3D().end(); ++it) {
+					hbm::GroupElements3D *ge3d = it->second;
+					Context::log() << INFO << " Skipping entity " << QString::fromStdString(ge3d->getName()) << ", 3D smoothing not iplemented yet!" << lendl;
+				}
+			}
+		}
+
 
         void MeshOptimizing::reset() {
             //setOptionBone(true);
@@ -487,6 +519,16 @@ namespace piper {
             emit optionElementMeanRatioChanged();
         }
 
+		void MeshOptimizing::setOptionSurfaceSmoothing2D(const QVariant &value) {
+			m_option[QUALITY_OPT::SurfaceSmoothing2D] = value.toBool();
+			emit optionSurfaceSmoothing2D();
+		}
+
+		void MeshOptimizing::setOptionSurfaceSmoothing3D(const QVariant &value) {
+			m_option[QUALITY_OPT::SurfaceSmoothing3D] = value.toBool();
+			emit optionSurfaceSmoothing3D();
+		}
+
 
         void MeshOptimizing::exportQualityfile(std::string const& file) const {
             myoptimizer->exportQuality(file);
@@ -508,7 +550,15 @@ namespace piper {
 
         bool MeshOptimizing::optionElementMeanRatio() const {
             return m_option.at(QUALITY_OPT::ElementMeaRation);
-        }
+		}
+
+		bool MeshOptimizing::optionSurfaceSmoothing2D() const {
+			return m_option.at(QUALITY_OPT::SurfaceSmoothing2D);
+		}
+
+		bool MeshOptimizing::optionSurfaceSmoothing3D() const {
+			return m_option.at(QUALITY_OPT::SurfaceSmoothing3D);
+		}
 
         QString MeshOptimizing::metric() const {
             return QString::fromStdString(METRIC_TYPEName_str[(unsigned int)m_metric]);

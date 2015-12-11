@@ -25,8 +25,8 @@ namespace piper {
         class MESHOPTIMIZER_EXPORT meshOptimizer : public Mesquite2::Mesh{
         public:
 			// 3D smoothing
-            int optmizeMesh_Untangle();
-            void optmizeMesh_ShapeSizeImprover();
+            int optimizeMesh_Untangle();
+            void optimizeMesh_ShapeSizeImprover();
 
 			// 2D smoothing
 			bool optimizeMesh_SurfaceLaplace();

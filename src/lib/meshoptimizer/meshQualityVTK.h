@@ -26,7 +26,7 @@ namespace piper {
 
 
 
-        class MESHOPTIMIZER_EXPORT meshQualityVTK: public meshQualityAbstract {
+		class MESHOPTIMIZER_EXPORT meshQualityVTK : public meshQualityAbstract {
         public:
 
 
