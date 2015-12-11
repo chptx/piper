@@ -62,7 +62,7 @@ static vectors calf_contours_twist_axis_b=vectors(-451.628,-136.33,22.6629);//ch
 /***************Now in landmark******************/
 
 		
-/*
+		/*
 static vectors femur_flexion_axis_a = vectors(409.63199, -166.80400, -58.527199);//changed   (node number: 7029659, lateral side) by Gangadhar
 static vectors femur_flexion_axis_b = vectors(420.93900, -86.770103, -67.374702);//changed   (node number: 7031488, medial side)
 */
@@ -72,19 +72,18 @@ static vectors femur_flexion_axis_b = vectors(420.93900, -86.770103, -67.374702)
 /***************Now in landmark******************/
 
 
-
+		/*
 static vectors femur_twist_axis_a = vectors(434.65955, -109.00997, -57.960609);//changed   (node number: 7917721)
 static vectors femur_twist_axis_b = vectors(-22.387600, -78.236198, -1.277960);//changed  (node number: 7020724)
-
+*/
 
 
 /***************Now in landmark******************/
 
-/*
+		/*
 static vectors patella_flexion_axis_a = femur_flexion_axis_a;
 static vectors patella_flexion_axis_b = femur_flexion_axis_b;
 */
-
 /***************Now in landmark******************/
 
 
