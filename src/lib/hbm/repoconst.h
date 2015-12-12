@@ -115,11 +115,11 @@ static vectors calf_contours_twist_axis_b=vectors(451.62830,	-136.33018,	-22.662
 /**************Not Used*************/
 
 
-		static vectors femur_anatomical_axis_a = vectors(128.488, -127.918, -33.927);//changed
-		static vectors femur_anatomical_axis_b = vectors(289.937, -128.271, -68.875);//changed
+//		static vectors femur_anatomical_axis_a = vectors(128.488, -127.918, -33.927);//changed
+//		static vectors femur_anatomical_axis_b = vectors(289.937, -128.271, -68.875);//changed
 
-		static vectors calf_contours_twist_axis_a = vectors(658.259, -120.988, 212.789);//changed
-		static vectors calf_contours_twist_axis_b = vectors(451.628, -136.33, -22.6629);//changed */
+//		static vectors calf_contours_twist_axis_a = vectors(658.259, -120.988, 212.789);//changed
+//		static vectors calf_contours_twist_axis_b = vectors(451.628, -136.33, -22.6629);//changed */
 
 		static vectors contours_parallel_axis_a;
 		static vectors contours_parallel_axis_b;
@@ -280,6 +280,11 @@ static vectors glenohumeral_rotation_z_RH=vectors(191.824005, 99.999962, 445.365
 static const int interp_flexion_twist_SIZE=7;
 static double interp_flexion_twist[2][interp_flexion_twist_SIZE]={{0,15,30,45,60,75,90},{0,5,11.1,13.9,15.4,16.6,18}};
 
+
+
+/**************Not Used*************/
+
+/*
 static const int interp_flexion_patella_SIZE=6;
 static double interp_flexion_patella[2][interp_flexion_patella_SIZE]={{0,20,40,60,80,100},{0,10,21.67,36.67,51.67,66.67}};
 
@@ -295,7 +300,15 @@ static const int interp_multiplier_calf_scaling_SIZE=2;
 static double interp_multiplier_calf_scaling[2][interp_multiplier_calf_scaling_SIZE]={{20,80},{0.95,1}};
 
 static double swell_amount_for_delaunay=5;
+*/
+/**************Not Used*************/
 
+
+
+
+/**************Not Used*************/
+
+/*
 static int uncommon_nodes[48]={
 	9220387, 9220384 ,9220381 ,9220378 ,9220359 ,9220358 ,9220362 ,9220367 ,9220370 ,9220374 ,9220391 ,9220394 ,9220397 ,9220404 ,9220400 ,9220389 ,
 	9220237 ,9220234 ,9220231 ,9220228 ,9220210 ,9220209 ,9220213 ,9220218 ,9220221 ,9220224 ,9220241 ,9220244 ,9220246 ,9220253 ,9220249 ,9220238 ,
@@ -350,6 +363,8 @@ static int LAT_MEN_HALF_NID_LISTS[4][11] =
 };
 
 static int LAT_MEN_HALF_sliding_amounts [4] = { 1, 0.5, 0, 0.45 };
+*/
+/**************Not Used*************/
 
 	
 	}
