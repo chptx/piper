@@ -47,7 +47,6 @@ namespace piper {
 
 			void Personalization2(set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, contour_detail cont_detail, std::vector<double> gebod_value){
 
-				std::cout << "entered personalization";
 
 
 				const int MAXLEN = 512;
@@ -1702,7 +1701,6 @@ namespace piper {
 
 
 
-				std::cout << "7";
 
 				/*******************************************Flesh Nodes*************************************************************************/
 				std::vector<point> vec_point;
@@ -1925,7 +1923,6 @@ namespace piper {
 					//					m_hbm_contours->Left_Ankle_to_Calf.at(j)->modified_contour_points = cur_contour;  //  "current: " << cur_contour.at(1)->getCoordX() : -315.171
 
 				}
-				std::cout << "1" << std::endl;
 
 				/***********************************Step 1*******************************************************/
 				/******************************* Transform the contours (flexion) Ankle_to_Calf Region ********************************************/
@@ -1951,7 +1948,6 @@ namespace piper {
 
 
 				}
-				std::cout << "2";
 
 				/***********************************Step 2*******************************************************/
 				/******************************* Transform the contours (flexion) Thigh Region ********************************************/
@@ -1980,7 +1976,6 @@ namespace piper {
 
 
 				}
-				std::cout << "3" << std::endl;
 
 				/***********************************Step 3*******************************************************/
 				/******************************* Transform (rotate) knee region contour (first two from femur side) **********************************/
@@ -2008,7 +2003,6 @@ namespace piper {
 					//					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
 
 				}
-				std::cout << "4" << std::endl;
 
 				/******************************* Transform (rotate) knee region contour (last three from tibia side) **********************************/
 				/***********************************Step 5*******************************************************/
@@ -2118,7 +2112,6 @@ namespace piper {
 
 
 
-				std::cout << "5" << std::endl;
 
 
 				// Femur contours parallelization
@@ -2167,7 +2160,6 @@ namespace piper {
 					}
 				}
 
-				std::cout << "6" << std::endl;
 
 
 				/****************************** Femur contours parallelization (back rotation) to remove penetrations *********************/
@@ -2225,20 +2217,19 @@ namespace piper {
 					}
 				}
 
-				std::cout << "7" << std::endl;
 
 
 
 				/***********************************Step 13*******************************************************/
 				/****************************** Tibia contours parallelization (back rotation) to remove penetrations *********************/
 
-				std::ofstream axis_points("axis_points.txt");
+/*				std::ofstream axis_points("axis_points.txt");
 				axis_points << m_hbm_contours->Left_Knee_lower[0]->centroid.getCoordX() << "      " << m_hbm_contours->Left_Knee_lower[0]->centroid.getCoordY() << m_hbm_contours->Left_Knee_lower[0]->centroid.getCoordZ() << std::endl;
 				axis_points << m_hbm_contours->Left_Knee_lower[1]->centroid.getCoordX() << "      " << m_hbm_contours->Left_Knee_lower[1]->centroid.getCoordY() << m_hbm_contours->Left_Knee_lower[1]->centroid.getCoordZ() << std::endl;
 				axis_points << m_hbm_contours->Left_Knee_lower[2]->centroid.getCoordX() << "      " << m_hbm_contours->Left_Knee_lower[2]->centroid.getCoordY() << m_hbm_contours->Left_Knee_lower[2]->centroid.getCoordZ() << std::endl;
 				axis_points << m_hbm_contours->Left_Knee_lower[3]->centroid.getCoordX() << "      " << m_hbm_contours->Left_Knee_lower[3]->centroid.getCoordY() << m_hbm_contours->Left_Knee_lower[3]->centroid.getCoordZ() << std::endl;
 				axis_points << m_hbm_contours->Left_Knee_lower[4]->centroid.getCoordX() << "      " << m_hbm_contours->Left_Knee_lower[4]->centroid.getCoordY() << m_hbm_contours->Left_Knee_lower[4]->centroid.getCoordZ() << std::endl;
-
+				*/
 
 				// What axis to chooose
 
@@ -2266,7 +2257,6 @@ namespace piper {
 
 
 
-				std::cout << "8" << std::endl;
 
 
 
@@ -2560,7 +2550,6 @@ namespace piper {
 
 
 
-				std::cout << "9" << std::endl;
 
 
 
@@ -2591,7 +2580,6 @@ namespace piper {
 
 
 
-				std::cout << "10" << std::endl;
 
 
 
@@ -2674,7 +2662,6 @@ namespace piper {
 
 			void OnFlexionLeftHip(double angle, std::vector<Node*> vec_spline_new, set<Id> sidnodes, set<Id> tempselector, FEModel const& fem, FEModel& fem1, std::map<Id, ModCoord>* modcords){
 
-				std::cout << vec_spline_new.size() << "spline" << std::endl;
 				float ratio = 0;
 				Node* mid;              // point on spline 
 				Node* diff_mid;         // tangent on that spline
@@ -2821,7 +2808,6 @@ namespace piper {
 				float final;
 				double theta;
 				set<Id> sidnodes2 = sidnodes;
-				std::cout << "Starting transformations\n";
 
 
 				double plane_disl = 0;
@@ -2854,7 +2840,6 @@ namespace piper {
 						tempnodes4.insert(*iter);
 					}
 				}
-				//std::cout << "Distance computed";
 				for (int i = 0; i<lselector.size(); i++)
 				{
 					double xcord, ycord, zcord;
@@ -2910,7 +2895,6 @@ namespace piper {
 						lselector[i] = repo.perform_rotation(lselector[i], angle, vectors(25.86021, 87.9648, -23.32712), vectors(25.8602, -87.9648, -23.32712));
 					}
 				}// replaced 185 by max_y
-				std::cout << "Left Leg Done \n";
 
 				for (int i = 0; i<rselector.size(); i++)
 				{
@@ -2968,7 +2952,6 @@ namespace piper {
 						rselector[i] = repo.perform_rotation(rselector[i], angle / 3, vectors(25.86021, 87.9648, -23.32712), vectors(25.8602, -87.9648, -23.32712));
 					}
 				}// replaced 185 by max_y 
-				std::cout << "Right Leg Done \n";
 				// hip rotation
 				for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++){
 

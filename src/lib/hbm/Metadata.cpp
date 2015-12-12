@@ -510,12 +510,12 @@ void Metadata::read_contour(std::string filename, std::vector<Node*>* noddie, st
 	const int MAXLEN = 512;
 	char line[MAXLEN];
 	std::ifstream k_file(filename);
-	std::ofstream keyword_file("keyword_file.k");
-	keyword_file << "*NODE";
+//	std::ofstream keyword_file("keyword_file.k");
+//	keyword_file << "*NODE";
 
-	std::ofstream knee_contour_oids("knee_contour_oids.txt");
-	std::ofstream contour_data("contour_data.txt");
-	contour_data << "hey";
+//	std::ofstream knee_contour_oids("knee_contour_oids.txt");
+//	std::ofstream contour_data("contour_data.txt");
+//	contour_data << "hey";
 	enum parser_state_t { INIT, READPOINT, READPLANE, READSPLINE, READCOORD, READCIRCLE, READPOLY, READCUBIC, READAXIS };
 	enum parser_state_t parser_state = INIT;
 	std::map<int, Node*> hash_point;
@@ -605,7 +605,7 @@ void Metadata::read_contour(std::string filename, std::vector<Node*>* noddie, st
 				node_vec.push_back(newnode);
 				hash_point.insert(std::pair<int, Node*>(point_id, newnode));
 
-				keyword_file << std::endl << std::setw(8) << point_id << std::setw(16) << x << std::setw(16) << y << std::setw(16) << z;
+//				keyword_file << std::endl << std::setw(8) << point_id << std::setw(16) << x << std::setw(16) << y << std::setw(16) << z;
 				break;
 			}
 			case READSPLINE:
@@ -803,7 +803,7 @@ void Metadata::read_contour(std::string filename, std::vector<Node*>* noddie, st
 
 
 
-	keyword_file << std::endl << "*END";
+//	keyword_file << std::endl << "*END";
 
 	//poly_id.close();
 	//std::cout<<50 << std::endl;
@@ -822,8 +822,8 @@ void Metadata::read_contour(std::string filename, std::vector<Node*>* noddie, st
 
 
 
-	std::ofstream circle_contours("circle_contours.k");
-	circle_contours << "*NODE";
+//	std::ofstream circle_contours("circle_contours.k");
+//	circle_contours << "*NODE";
 
 
 	for (int l = 0; l < circle_contour.size(); l++){
@@ -890,7 +890,8 @@ void Metadata::read_contour(std::string filename, std::vector<Node*>* noddie, st
 
 	}
 	int	m = 0;
-	for (int l = 0; l < circle_contour.size(); l++){
+
+/*	for (int l = 0; l < circle_contour.size(); l++){
 		for (int j = 0; j < circle_contour.at(l)->contour_points.size(); j++){
 			m = m + 1;
 			circle_contours << std::endl << std::setw(8) << m << std::setw(16) << circle_contour.at(l)->contour_points.at(j)->getCoordX() << std::setw(16) << circle_contour.at(l)->contour_points.at(j)->getCoordY() << std::setw(16) << circle_contour.at(l)->contour_points.at(j)->getCoordZ();
@@ -899,7 +900,7 @@ void Metadata::read_contour(std::string filename, std::vector<Node*>* noddie, st
 
 
 	circle_contours << std::endl << "*END";
-
+	*/
 
 
 
@@ -907,8 +908,8 @@ void Metadata::read_contour(std::string filename, std::vector<Node*>* noddie, st
 
 
 	int u234 = 0;
-	std::ofstream centroid("contour_centroid.k");
-	centroid << "*NODE";
+//	std::ofstream centroid("contour_centroid.k");
+//	centroid << "*NODE";
 	Contour* jx;
 	typedef std::map<int, Contour*>::iterator it_type;
 	for (it_type iterator = contour_map->begin(); iterator != contour_map->end(); iterator++){
@@ -916,11 +917,11 @@ void Metadata::read_contour(std::string filename, std::vector<Node*>* noddie, st
 
 		for (int j = 0; j < jx->contour_points.size(); j++){
 			jx->centroid = jx->centroid_calculation();
-			centroid << std::endl << std::setw(8) << u234 << std::setw(16) << jx->centroid.getCoordX() << std::setw(16) << jx->centroid.getCoordY() << std::setw(16) << jx->centroid.getCoordZ();
+//			centroid << std::endl << std::setw(8) << u234 << std::setw(16) << jx->centroid.getCoordX() << std::setw(16) << jx->centroid.getCoordY() << std::setw(16) << jx->centroid.getCoordZ();
 			u234++;
 		}
 	}
-	centroid << std::endl << "*END";
+//	centroid << std::endl << "*END";
 
 
 	int region = 0;
@@ -1152,7 +1153,7 @@ void Metadata::read_contour(std::string filename, std::vector<Node*>* noddie, st
 
 void Metadata::readXML(std::string filename, std::vector<Node*>* noddie, std::map<int, Contour*>* contour_map, HBM_contours* m_hbm_cont, std::vector<Contour*>* vec_circle_cont)
 {
-		std::cout << "Start\n";
+//		std::cout << "Start\n";
 
 		std::map<int, piper::hbm::Node*> hash_point;
 		std::map<int, piper::hbm::Contour*> poly_cont;
@@ -1497,7 +1498,7 @@ void Metadata::readXML(std::string filename, std::vector<Node*>* noddie, std::ma
 
 		*m_hbm_cont = m_hbm_contours;
 
-	std::cout << "End\n";
+//	std::cout << "End\n";
 }
 
 }
