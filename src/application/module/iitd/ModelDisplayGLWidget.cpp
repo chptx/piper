@@ -2906,7 +2906,6 @@ void ModelDisplayGLWidget::RenderCoordFrames()
 void ModelDisplayGLWidget::repositioning(){
 
 
-	std::cout << "Repos started \n";
 
 	FEModel const& fem = Context::instance().model().fem(); //shortcut
 	FEModel& fem1 = Context::instance().model().fem(); //shortcut
@@ -2921,7 +2920,7 @@ void ModelDisplayGLWidget::repositioning(){
 		//Knee
 		m_meta.setids.clear();
 		
-		if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && contour_poly.size() != 0){
+		if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b")){
 			Context::log() << "Knee Repositioning starts for angle " << flexion_angle << lendl;
 //			Context::log() << time << lendl;
 
@@ -2979,8 +2978,12 @@ void ModelDisplayGLWidget::repositioning(){
 			/*backup_concept*/
 			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord);
 			m_meta.setids.clear();
-			m_meta.setids = hip_test;
+//			m_meta.setids = hip_test;
 //			Context::log() << timeEndPeriod << lendl;
+			m_meta.m_hbm_contours.clear();
+			contour_poly.clear();
+			contour_plane_new.clear();
+
 			Context::log() << "Knee Repositioning starts for angle " << flexion_angle << lendl;
 
 		}
@@ -3012,7 +3015,6 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 
-	std::cout << "nothing starts" << std::endl;
 	
 	MODIFIED_STATE = true;
 }
@@ -3073,7 +3075,7 @@ void ModelDisplayGLWidget::personalize(std::vector<double> vals){
 	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
 	double flexion_angle = reposAngle;
 
-	std::cout << "personalization starts";
+	Context::log() << "Parallelization starts" << lendl;
 	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det, vals);
 
 	std::set<Id> totnodes;
@@ -3091,7 +3093,11 @@ void ModelDisplayGLWidget::personalize(std::vector<double> vals){
 
 	act.delaunaypersona(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
 	m_meta.setids.clear();
-	m_meta.setids = totnodes;
+//	m_meta.setids = totnodes;
+	contour_poly.clear();
+	m_meta.m_hbm_contours.clear();
+	contour_plane_new.clear();
+	Context::log() << "Parallelization ends" << lendl;
 
 	MODIFIED_STATE = true;
 }
@@ -3697,17 +3703,17 @@ void ModelDisplayGLWidget::readContourFile(string const& file){
 	Context::log() << QStringLiteral("Checking contour...") << endl;
 	if (!Context::instance().model().empty()) {
 		Context::log() << INFO << QStringLiteral("Contour reading complete !") << endl;
-		cout << "Contour reading complete !" << "\n";
 	}
 
 	m_meta.cont_det.contour_map = contour_map;
 	m_meta.m_hbm_contours.sort_all();
-	int i = 0;
-	for (auto it = frames.begin(); it != frames.end(); it++){
+//	int i = 0;
+/*	for (auto it = frames.begin(); it != frames.end(); it++){
 		cout << "Frame Id :: " << frames.at(i) << "\n";
 
 		i++;
 	}
+	*/
 }
 
 void ModelDisplayGLWidget::writeXML(string const& file){
