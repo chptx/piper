@@ -2674,15 +2674,11 @@ namespace piper {
 
 			void OnFlexionLeftHip(double angle, std::vector<Node*> vec_spline_new, set<Id> sidnodes, set<Id> tempselector, FEModel const& fem, FEModel& fem1, std::map<Id, ModCoord>* modcords){
 
+				std::cout << vec_spline_new.size() << "spline" << std::endl;
 				float ratio = 0;
 				Node* mid;              // point on spline 
 				Node* diff_mid;         // tangent on that spline
 
-
-
-
-				std::vector<Node> all_nodes_initial;
-				std::vector<Node> all_nodes_final;
 
 				double max_y = 0;
 				// calculate the max_y
@@ -2788,18 +2784,9 @@ namespace piper {
 					else
 						rselector.push_back(fem1.get<Node>(*it));
 				}
-				for (int k = 0; k < lselector.size(); k++)
-				{
-					all_nodes_initial.push_back(*lselector[k]);
-				}
-				for (int k = 0; k < rselector.size(); k++)
-				{
-					all_nodes_initial.push_back(*rselector[k]);
-				}
-				for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++)
-				{
-					all_nodes_initial.push_back(*fem1.get<Node>(*iter));
-				}
+
+
+
 
 				std::vector<int> maprd, mapld;
 
@@ -2982,8 +2969,6 @@ namespace piper {
 					}
 				}// replaced 185 by max_y 
 				std::cout << "Right Leg Done \n";
-
-			
 				// hip rotation
 				for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++){
 
@@ -3052,28 +3037,9 @@ namespace piper {
 					k++;
 
 				}
-				for (int k = 0; k < lselector.size(); k++)
-				{
-					all_nodes_final.push_back(*lselector[k]);
-				}
-				for (int k = 0; k < rselector.size(); k++)
-				{
-					all_nodes_final.push_back(*rselector[k]);
-				}
-				for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++)
-				{
-					all_nodes_final.push_back(*fem1.get<Node>(*iter));
-				}
-				repo.write_delaunay_input_file_hip("Hip_leg_contour.k", true,  all_nodes_initial);
-				repo.write_delaunay_input_file_hip("Hip_leg_contour_final_run.k", true,  all_nodes_final);
 
 
 			}
-
-
-
-
-
 		};
 
 

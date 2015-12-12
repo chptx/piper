@@ -2921,7 +2921,7 @@ void ModelDisplayGLWidget::repositioning(){
 		//Knee
 		m_meta.setids.clear();
 		
-		if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh")){
+		if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && contour_poly.size() != 0){
 			Context::log() << "Knee Repositioning starts for angle " << flexion_angle << lendl;
 //			Context::log() << time << lendl;
 
@@ -2934,7 +2934,6 @@ void ModelDisplayGLWidget::repositioning(){
 			m_meta.m_hbm_contours.clear();
 			contour_poly.clear();
 			contour_plane_new.clear();
-			sidnode.clear();
 
 //			Context::log() << timeEndPeriod << lendl;
 			Context::log() << "Knee Repositioning starts for angle " << flexion_angle << lendl;
@@ -2949,58 +2948,23 @@ void ModelDisplayGLWidget::repositioning(){
 		//Hip
 
 
-		if (m_meta.hasLandmark("only_hip2") && m_meta.hasLandmark("only_leftleg") && m_meta.hasLandmark("only_rightleg")){
+		if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip")){
 
 			Context::log() << "Knee Repositioning starts for angle " << flexion_angle << lendl;
 //			Context::log() << timeBeginPeriod << lendl;
 
-
 			float angle = flexion_angle;
 			// hip_part_set
-			
-			
-			
-			
-			//get landmark
-			SId nid_content_hip;
-			if (m_meta.hasLandmark("only_hip2"))
-			{
-				SId idgroupe = m_meta.landmark("only_hip2").groupNode;
-				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content_hip = fem.get<GroupNode>(*it)->get();
-			}
-
-			SId nid_content_left;
-			if (m_meta.hasLandmark("only_leftleg"))
-			{
-				SId idgroupe = m_meta.landmark("only_leftleg").groupNode;
-				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content_left = fem.get<GroupNode>(*it)->get();
-			}
-
-			SId nid_content_right;
-			if (m_meta.hasLandmark("only_rightleg"))
-			{
-				SId idgroupe = m_meta.landmark("only_rightleg").groupNode;
-				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content_right = fem.get<GroupNode>(*it)->get();
-			}
-			std::cout << nid_content_left.size() + nid_content_right.size() << std::endl;
-			set<Id> sidnodes , tempselector , hip_test;
-			sidnodes = nid_content_hip;
-			tempselector = nid_content_left;
-			tempselector.insert(nid_content_right.begin(), nid_content_right.end());
-			std::cout << sidnodes.size() << std::endl;
-			std::cout << tempselector.size() << std::endl;
-			
-			hip_test = sidnodes;
+			Entity const& entity = Context::instance().model().metadata().entity("hip_part_set");
+			std::set<Id> sidnodes; //stores node ids in a set
+			sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
+			Entity const& entity2 = Context::instance().model().metadata().entity("lower_full_leg_hip");
+			//  lower_full_leg_hip
+			std::set<Id> tempselector;
+			tempselector = repo.getnodesbypart(entity2, tempselector, fem);
+			std::set<Id> hip_test;
 			hip_test.insert(tempselector.begin(), tempselector.end());
-			
-			
-			
+			hip_test.insert(sidnodes.begin(), sidnodes.end());
 			/* backup_concept*/
 			std::vector<Node*> hip_node_set;
 			for (auto it = hip_test.begin(); it != hip_test.end(); it++)
@@ -3016,11 +2980,6 @@ void ModelDisplayGLWidget::repositioning(){
 			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord);
 			m_meta.setids.clear();
 			m_meta.setids = hip_test;
-			sidnodes.clear();
-			tempselector.clear();
-			hip_test.clear();
-			hip_node_set.clear();
-			vec_spline_new.clear();
 //			Context::log() << timeEndPeriod << lendl;
 			Context::log() << "Knee Repositioning starts for angle " << flexion_angle << lendl;
 
