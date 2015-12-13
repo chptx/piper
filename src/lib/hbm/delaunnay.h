@@ -229,9 +229,10 @@ namespace piper {
 				for (it = hash_tet_node.begin(); it != hash_tet_node.end(); it++){
 					hash_tet_node_file << "id : " << it->first << "    int: " << it->second << std::endl;
 				}
-
-				std::cout << "tet_node_list" << tet_node_list.size() << std::endl;
-				std::cout << "hash_tet_node" << hash_tet_node.size() << std::endl;
+				/***comments removed***/
+//				std::cout << "tet_node_list" << tet_node_list.size() << std::endl;
+//				std::cout << "hash_tet_node" << hash_tet_node.size() << std::endl;
+				/***comments removed***/
 
 
 				node_file.close();
@@ -306,8 +307,9 @@ namespace piper {
 
 
 				int mesh_node_count = 0;
-
-				std::cout << "Mapping Started" << std::endl;
+				/***comments removed***/
+//				std::cout << "Mapping Started" << std::endl;
+				/***comments removed***/
 
 				for (int i = 0; i < nodes_for_mapping.size(); i++)
 				{
@@ -320,7 +322,9 @@ namespace piper {
 				}
 
 
-				std::cout << "\n""Complete.....";
+				/***comments removed***/
+//				std::cout << "\n""Complete.....";
+				/***comments removed***/
 
 				std::vector <point> sorted_node_list = nodes;
 
@@ -333,7 +337,9 @@ namespace piper {
 				}
 */
 
-				std::cout << "\n""Sorting mesh node list..";
+				/***comments removed***/
+//				std::cout << "\n""Sorting mesh node list..";
+				/***comments removed***/
 
 				std::sort(sorted_node_list.begin(), sorted_node_list.end(), point_z_comparator());	// sort node_list by z coordinates
 
@@ -346,7 +352,9 @@ namespace piper {
 */
 
 
-				std::cout << "complete.";
+				/***comments removed***/
+//				std::cout << "complete.";
+				/***comments removed***/
 
 
 
@@ -360,7 +368,10 @@ namespace piper {
 				// sort tet_list by zmin of 4 vertices
 				// we do this by generating an intermediate vector of <tet_list index, zmin> pairs,
 				// sorting the same by zmin values, and then use the resulting sorted vector to generate sorted_tet_list from tet_list
-				std::cout << "\n""Sorting tet list..";
+
+				/***comments removed***/
+//				std::cout << "\n""Sorting tet list..";
+				/***comments removed***/
 
 				std::vector< pair<vector<int>::size_type, double> > tet_list_ilist(tet_list.size());
 
@@ -413,7 +424,9 @@ namespace piper {
 
 
 
-				std::cout << "complete...";
+				/***comments removed***/
+//				std::cout << "complete...";
+				/***comments removed***/
 
 
 
@@ -476,11 +489,15 @@ namespace piper {
 				{
 					if (i % 1000 == 0)
 					{
-						std::cout << "\n";
+						/***comments removed***/
+//						std::cout << "\n";
+						/***comments removed***/
 						char buffer[20];
 						char *integer = itoa(i, buffer, 10);
-						std::cout << integer;
-						std::cout << " nodes mapped..";
+						/***comments removed***/
+//						std::cout << integer;
+//						std::cout << " nodes mapped..";
+						/***comments removed***/
 					}
 
 
@@ -751,22 +768,32 @@ namespace piper {
 				mapNode2TetOutputFileName = string(pch) + ".map." + "node";
 				delaunayInputFileName = tetGen_file;
 				keywordFileName = string(pch) + "_transformed.k";
-				std::cout << "Calling Delaunay...";
+				/***comments removed***/
+//				std::cout << "Calling Delaunay...";
+				/***comments removed***/
 				delaunayTetGen(delaunayInputFileName);
-				std::cout << "Delaunay completed.";
+				/***comments removed***/
+//				std::cout << "Delaunay completed.";
+				/***comments removed***/
 
 				
 
-				std::cout << "Reading tet node file";
+				/***comments removed***/
+//				std::cout << "Reading tet node file";
+				/***comments removed***/
 				readTetNodeListFile(tetNodeListInputFileName);
 				std::ofstream size("size.txt");
 				size << hash_tet_node.size() << std::endl;
 				size << tet_node_list.size();
-				std::cout << "Reading Done";
+				/***comments removed***/
+//				std::cout << "Reading Done";
+				/***comments removed***/
 
 				
-				std::cout << "Now reading tetListfile ";
-				std::cout << tetListInputFileName;
+				/***comments removed***/
+//				std::cout << "Now reading tetListfile ";
+//				std::cout << tetListInputFileName;
+				/***comments removed***/
 				readTetListFile(tetListInputFileName);
 				std::ofstream size2("size2.txt");
 				size2 << tet_list.size() << std::endl;
@@ -774,24 +801,36 @@ namespace piper {
 
 
 
-				std::cout << "\n\n""Reading Done""\n";
-				std::cout << "\n""Mapping nodes to tet....""\n";
+				/***comments removed***/
+//				std::cout << "\n\n""Reading Done""\n";
+//				std::cout << "\n""Mapping nodes to tet....""\n";
+				/***comments removed***/
 				mappingNodesToTet4(mapping_nodes);
-				std::cout << "\n""Mapping Done""\n";
+				/***comments removed***/
+//				std::cout << "\n""Mapping Done""\n";
+				/***comments removed***/
 				//mappingNodesToTxTets(mapNode2TetOutputFileName);
 				clear_all();
 
 				txTetNodeListInputFileName = final_tet_file;
-				std::cout << "\n""Reading tet node file""\n";
+				/***comments removed***/
+//				std::cout << "\n""Reading tet node file""\n";
+				/***comments removed***/
 				readTetNodeListFile(txTetNodeListInputFileName);
-				std::cout << "\n""Reading Done""\n";
-				std::cout << "\n""Now reading tetListfile ";
-				std::cout << tetListInputFileName;
+				/***comments removed***/
+//				std::cout << "\n""Reading Done""\n";
+//				std::cout << "\n""Now reading tetListfile ";
+//				std::cout << tetListInputFileName;
+				/***comments removed***/
 				readTetListFile(tetListInputFileName, 1);
-				std::cout << "\n\n""Reading Done""\n";
-				std::cout << "\n""Repositiining nodes...";
+				/***comments removed***/
+//				std::cout << "\n\n""Reading Done""\n";
+//				std::cout << "\n""Repositiining nodes...";
+				/***comments removed***/
 				mappingNodesToTxTets(mapNode2TetOutputFileName);
-				std::cout << "\n""Repositiining Done";
+				/***comments removed***/
+//				std::cout << "\n""Repositiining Done";
+				/***comments removed***/
 				clear_all();
 				return vec_pt;
 				
@@ -811,16 +850,24 @@ namespace piper {
 				keywordFileName = string(pch) + "_transformed.k";
 
 				txTetNodeListInputFileName = final_tet_file;
-				std::cout << "\n""Reading tet node file""\n";
+				/***comments removed***/
+//				std::cout << "\n""Reading tet node file""\n";
+				/***comments removed***/
 				readTetNodeListFile(txTetNodeListInputFileName);
-				std::cout << "\n""Reading Done""\n";
-				std::cout << "\n""Now reading tetListfile ";
-				std::cout << tetListInputFileName;
+				/***comments removed***/
+//				std::cout << "\n""Reading Done""\n";
+//				std::cout << "\n""Now reading tetListfile ";
+//				std::cout << tetListInputFileName;
+				/***comments removed***/
 				readTetListFile(tetListInputFileName, 1);
-				std::cout << "\n\n""Reading Done""\n";
-				std::cout << "\n""Repositiining nodes...";
+				/***comments removed***/
+//				std::cout << "\n\n""Reading Done""\n";
+//				std::cout << "\n""Repositiining nodes...";
+				/***comments removed***/
 				mappingNodesToTxTets(mapNode2TetOutputFileName);
-				std::cout << "\n""Repositiining Done";
+				/***comments removed***/
+//				std::cout << "\n""Repositiining Done";
+				/***comments removed***/
 				clear_all();
 				return vec_pt;
 

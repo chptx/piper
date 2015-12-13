@@ -50,27 +50,44 @@ static vectors femur_anatomical_axis_b=vectors(-289.937,-128.271,68.875);//chang
 static vectors tibia_anatomical_axis_a=vectors(-692.669,-111.343,-228.595);//changed
 static vectors tibia_anatomical_axis_b=vectors(-423.08,-138.72,51.689);//changed
 
-static vectors calf_contours_twist_axis_a=vectors(-658.259,-120.988,-212.789);//changed
-static vectors calf_contours_twist_axis_b=vectors(-451.628,-136.33,22.6629);//changed */
 
 		/*
 		femur_flexion_axis_a   22893        -409.632        -166.804         58.5272
 		femur_flexion_axis_b   22894        -420.939        -86.7701         67.3747
 		*/
 
+
+/***************Now in landmark******************/
+
+		
+		/*
 static vectors femur_flexion_axis_a = vectors(409.63199, -166.80400, -58.527199);//changed   (node number: 7029659, lateral side) by Gangadhar
 static vectors femur_flexion_axis_b = vectors(420.93900, -86.770103, -67.374702);//changed   (node number: 7031488, medial side)
+*/
 
 
 
+/***************Now in landmark******************/
+
+
+		/*
 static vectors femur_twist_axis_a = vectors(434.65955, -109.00997, -57.960609);//changed   (node number: 7917721)
 static vectors femur_twist_axis_b = vectors(-22.387600, -78.236198, -1.277960);//changed  (node number: 7020724)
+*/
 
+
+/***************Now in landmark******************/
+
+		/*
 static vectors patella_flexion_axis_a = femur_flexion_axis_a;
 static vectors patella_flexion_axis_b = femur_flexion_axis_b;
+*/
+/***************Now in landmark******************/
 
-static vectors patella_twist_axis_a = vectors(423.68701, -138.61800, -105.62600);//changed
-static vectors patella_twist_axis_b = vectors(429.36801, -142.23500, -124.73100);//changed
+		/**************Not Used*************/
+//static vectors patella_twist_axis_a = vectors(423.68701, -138.61800, -105.62600);//changed
+//static vectors patella_twist_axis_b = vectors(429.36801, -142.23500, -124.73100);//changed
+/**************Not Used*************/
 
 
 /*
@@ -79,6 +96,9 @@ patella_twist_axis_a        -423.687        -138.618         105.626
 patella_twist_axis_b        -429.368        -142.235         124.731
 */
 
+
+		/**************Not Used*************/
+		/*
 static vectors patella_inward_movement_axis_a=patella_twist_axis_a;
 static vectors patella_inward_movement_axis_b=patella_twist_axis_b;
 
@@ -91,13 +111,27 @@ static vectors tibia_anatomical_axis_b=vectors(423.07999,	-138.72031,	-51.689079
 static vectors calf_contours_twist_axis_a=vectors(658.25879,	-120.98758,	212.78880);//changed
 static vectors calf_contours_twist_axis_b=vectors(451.62830,	-136.33018,	-22.662910);//changed
 
-static vectors contours_parallel_axis_a;
-static vectors contours_parallel_axis_b;
+*/
+/**************Not Used*************/
+
+
+//		static vectors femur_anatomical_axis_a = vectors(128.488, -127.918, -33.927);//changed
+//		static vectors femur_anatomical_axis_b = vectors(289.937, -128.271, -68.875);//changed
+
+//		static vectors calf_contours_twist_axis_a = vectors(658.259, -120.988, 212.789);//changed
+//		static vectors calf_contours_twist_axis_b = vectors(451.628, -136.33, -22.6629);//changed */
+
+		static vectors contours_parallel_axis_a;
+		static vectors contours_parallel_axis_b;
+
+
 
 //--------------------------For Full GHBMC Knee Flexion Right-------------------------------
 
 
+		/**************Not Used*************/
 
+/*
 static vectors femur_flexion_axis_a_right=vectors(-409.632,166.804,-58.5272);//changed   (node number: 7029659, lateral side) by Gangadhar
 static vectors femur_flexion_axis_b_right=vectors(-420.939,86.7701,-67.3747);//changed   (node number: 7031488, medial side)
 
@@ -121,8 +155,9 @@ static vectors tibia_anatomical_axis_b_right=vectors(-423.08,138.72,51.689);//ch
 
 static vectors calf_contours_twist_axis_a_right=vectors(-658.259,120.988,-212.789);//changed
 static vectors calf_contours_twist_axis_b_right=vectors(-451.628,136.33,22.6629);//changed
+*/
 
-
+/**************Not Used*************/
 
 
 
@@ -140,6 +175,10 @@ static vectors calf_contours_twist_axis_b_right=vectors(-451.628,136.33,22.6629)
 
 
 // Knee contour reference axes
+
+
+/**************Not Used*************/
+/*
 static vectors Knee_C1_axis_a = vectors(393.898, -123.776, -58.449);
 static vectors Knee_C1_axis_b = vectors(443.283, -131.509, -59.609);
 
@@ -154,6 +193,9 @@ static vectors Knee_C4_axis_b = vectors(382.791, -128.337, -59.0152);
 
 static vectors Knee_C5_axis_a = vectors(437.471, -135.845, -26.2288);
 static vectors Knee_C5_axis_b = vectors(481.096, -137.789, -1.875);
+*/
+/**************Not Used*************/
+
 
 /********************** Knee Contour Reference Axis ***************************************/
 
@@ -180,8 +222,9 @@ static vectors thigh_contours_twist_axis_b;
 
 
 
+/**************Not Used*************/
 
-
+/*
 // Forearm reference axis (left) for initial contours generation only
 static vectors forearm_contours_ref_axis_a=vectors(53.9914,241.465,-221.6965);
 static vectors forearm_contours_ref_axis_b=vectors(238.198, 333.076, -180.546);
@@ -230,12 +273,18 @@ static vectors glenohumeral_rotation_x_RH=vectors(100.000015, 172.396988, 445.36
 static vectors glenohumeral_rotation_y_RH=vectors(191.824036, 172.396942, 500.000000); // Twisting rotation
 static vectors glenohumeral_rotation_z_RH=vectors(191.824005, 99.999962, 445.365997); //Flexion
 
-
+*/
+/**************Not Used*************/
 
 
 static const int interp_flexion_twist_SIZE=7;
 static double interp_flexion_twist[2][interp_flexion_twist_SIZE]={{0,15,30,45,60,75,90},{0,5,11.1,13.9,15.4,16.6,18}};
 
+
+
+/**************Not Used*************/
+
+/*
 static const int interp_flexion_patella_SIZE=6;
 static double interp_flexion_patella[2][interp_flexion_patella_SIZE]={{0,20,40,60,80,100},{0,10,21.67,36.67,51.67,66.67}};
 
@@ -251,7 +300,15 @@ static const int interp_multiplier_calf_scaling_SIZE=2;
 static double interp_multiplier_calf_scaling[2][interp_multiplier_calf_scaling_SIZE]={{20,80},{0.95,1}};
 
 static double swell_amount_for_delaunay=5;
+*/
+/**************Not Used*************/
 
+
+
+
+/**************Not Used*************/
+
+/*
 static int uncommon_nodes[48]={
 	9220387, 9220384 ,9220381 ,9220378 ,9220359 ,9220358 ,9220362 ,9220367 ,9220370 ,9220374 ,9220391 ,9220394 ,9220397 ,9220404 ,9220400 ,9220389 ,
 	9220237 ,9220234 ,9220231 ,9220228 ,9220210 ,9220209 ,9220213 ,9220218 ,9220221 ,9220224 ,9220241 ,9220244 ,9220246 ,9220253 ,9220249 ,9220238 ,
@@ -306,6 +363,8 @@ static int LAT_MEN_HALF_NID_LISTS[4][11] =
 };
 
 static int LAT_MEN_HALF_sliding_amounts [4] = { 1, 0.5, 0, 0.45 };
+*/
+/**************Not Used*************/
 
 	
 	}
