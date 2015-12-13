@@ -33,6 +33,18 @@
         <file>icon/list-add.png</file>
         <file>icon/list-remove.png</file>
 	<file>module/iitd/PersonalizeTab.qml</file>
+	<file>module/iitd/LandmarksTab.qml</file>
 	<file>icon/module_iitd.png</file>
+	<file>module/iitd/icon/contour_make.png</file>
+	<file>module/iitd/icon/contour_pt_add.png</file>
+	<file>module/iitd/icon/contour_pt_delete.png</file>
+	<file>module/iitd/icon/contour_pt_edit.png</file>
+	<file>module/iitd/icon/cursor.png</file>
+	<file>module/iitd/icon/disect.png</file>
+	<file>module/iitd/icon/frame_make.png</file>
+	<file>module/iitd/icon/plot_line.png</file>
+	<file>module/iitd/icon/plot_plane.png</file>
+	<file>module/iitd/icon/plot_point.png</file>
+	<file>module/iitd/icon/slice.png</file>
     </qresource>
 </RCC>

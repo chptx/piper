@@ -254,35 +254,35 @@ ScrollView {
                     } // TableViewColumn
                     onClicked:processClickedItem3(row+1)
                 }
-                GroupBox{
-                    title:"Contour Editing"
-                    ColumnLayout{
-                        Button {
-                            id: addCntrPt
-                            text: "Add Point"
-                            tooltip: "Add Point"
-                            onClicked: {
-                               myIitd.addContourPoint();
-                            }
-                        }
-                        Button {
-                            id: removeCntrPt
-                            text: "Delete Point"
-                            tooltip: "Delete Point"
-                            onClicked: {
-                               myIitd.removeContourPoint();
-                            }
-                        }
-						Button {
-                            id: modifyCntrPt
-                            text: "Modify Point"
-                            tooltip: "Modify Point"
-                            onClicked: {
-                               myIitd.modifyContourPoint();
-                            }
-                        }
-                    }
-                }
+//                GroupBox{
+//                    title:"Contour Editing"
+//                    ColumnLayout{
+//                        Button {
+//                            id: addCntrPt
+//                            text: "Add Point"
+//                            tooltip: "Add Point"
+//                            onClicked: {
+//                               myIitd.addContourPoint();
+//                            }
+//                        }
+//                        Button {
+//                            id: removeCntrPt
+//                            text: "Delete Point"
+//                            tooltip: "Delete Point"
+//                            onClicked: {
+//                               myIitd.removeContourPoint();
+//                            }
+//                        }
+//						Button {
+//                            id: modifyCntrPt
+//                            text: "Modify Point"
+//                            tooltip: "Modify Point"
+//                            onClicked: {
+//                               myIitd.modifyContourPoint();
+//                            }
+//                        }
+//                    }
+//                }
                 GroupBox{
                     title:"Contour Line Options"
                     RowLayout{

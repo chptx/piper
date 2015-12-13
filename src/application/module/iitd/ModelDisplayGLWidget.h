@@ -116,7 +116,7 @@ public:
 	void displayPoints();
 
 
-	void pushElement(const piper::hbm::ElementType& ElementType, double x = 0, double y = 0, double z = 0, double vbElem[4 * 3] = 0, double vertices[8 * 3] = 0, int i = 0);
+	void pushElement(piper::hbm::Id id, const piper::hbm::ElementType& ElementType, double x = 0, double y = 0, double z = 0, double vbElem[4 * 3] = 0, double vertices[8 * 3] = 0, int i = 0);
 
 
 //DEFAULT ==============================================================================================
@@ -204,6 +204,8 @@ void plotPlane(double o1[3], double o1_far[3], double o2[3], double o2_far[3]);
 
 double draw_plane_pt1[3], draw_plane_pt1_far[3], draw_plane_pt2[3], draw_plane_pt2_far[3];
 
+void addLandmark(const QString& name);
+
 protected:
 
 	void initializeGL();
@@ -277,6 +279,8 @@ private:
 	std::vector<float> elt_bar, vtriangles, vquadtriangles;
 	std::vector<float> mod_elt_bar, mod_vtriangles, mod_vquadtriangles;
 	std::vector<float> bctriangles, bcquadtriangles;
+
+	std::vector<piper::hbm::Id> elt_adr;
 
 	// vertex buffers for entty based selection
 	std::vector<float> entity_vlines, entity_vtriangles, entity_vquadtriangles;

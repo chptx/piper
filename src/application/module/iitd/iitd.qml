@@ -8,13 +8,9 @@ import piper.iitd 1.0
 
 
 
+import QtQuick.Controls.Styles 1.2
 
 
-
-import QtQuick 2.0
-import QtQuick.Layouts 1.0
-import Qt.labs.settings 1.0
-import QtQuick.Controls 1.2
 
 import SofaBasics 1.0
 import SofaTools 1.0
@@ -46,15 +42,12 @@ Item {
                 TabView {
                     id: tabView
                     anchors.fill: parent
-               //     anchors.margins: UI.margin
-                //    tabPosition: UI.tabPosition
                     Layout.fillWidth: true
                     Layout.minimumHeight: 250
                     Layout.preferredHeight: 250
                     Tab {
                         title: "Display Options"
                         Layout.fillWidth: true
-                        //  anchors.fill: parent
                          id: tab1
                         DisplayTab {
                             id: myDisplayTab
@@ -88,6 +81,13 @@ Item {
                             id: myPersonalizeTab
                         }
                     }
+                    Tab {
+                        title: "Landmarks"
+                        Layout.fillWidth: true
+                        LandmarksTab {
+                            id: myLandmarksTab
+                        }
+                    }
                 }
             }
             Rectangle {
@@ -100,37 +100,121 @@ Item {
         Rectangle {
             clip: true
             color: "lightgrey"
-            Layout.minimumWidth: 300
+            Layout.minimumWidth: 150
             Layout.fillHeight: true
             ColumnLayout {
                 width: parent.width
 
                 CollapsibleGroupBox {
                     Layout.fillWidth: true
-                    title: "Plotting Tools"
+                    title: "Tools"
                     ColumnLayout {
-                        width: parent.width
-                        ExclusiveGroup { id: radioTools }
-                        RadioButton {id: noneTool; text: "None"; exclusiveGroup: radioTools ; checked: true ;property int a: 0;
-                            onClicked:{
-                                myIitd.setTool(a);
-                            }
-                        }
-                        RadioButton {id: plotPointTool; text: "Plot Point"; exclusiveGroup: radioTools ; checked: flase ;property int a: 1;
-                            onClicked:{
-                                myIitd.setTool(a);
-                            }
-                        }
-                        RadioButton {id: plotLineTool; text: "Plot Line"; exclusiveGroup: radioTools ; checked: flase ;property int a: 2;
-                            onClicked:{
-                                myIitd.setTool(a);
-                            }
-                        }
-                        RadioButton {id: plotPlaneTool; text: "Plot Plane"; exclusiveGroup: radioTools ; checked: flase ;property int a: 3;
-                            onClicked:{
-                                clipZX.checked = true;
-                                myIitd.setClipAxis(3);
-                                myIitd.setTool(a);
+                      anchors.centerIn: parent
+                      RowLayout{
+                          Button{
+                              iconSource: "qrc:///module/iitd/icon/cursor.png"
+                              tooltip: "Default Cursor"
+                              checkable: true
+                              checked: true
+                              exclusiveGroup: group
+                              onClicked:{
+                                  myIitd.setTool(0);
+                              }
+                          }
+                      }
+                    }
+                }
+                ExclusiveGroup {
+                    id: group
+                    onCurrentChanged: {
+                            current.checked = true
+                    }
+                }
+
+                CollapsibleGroupBox {
+                    Layout.fillWidth: true
+                    title: "Plotting"
+                    ColumnLayout {
+                      anchors.centerIn: parent
+                      RowLayout{
+                          Button{
+                              tooltip: "Plot Point"
+                              checkable: true
+                              exclusiveGroup: group
+                              iconSource: "qrc:///module/iitd/icon/plot_point.png"
+                              onClicked:{
+                                  myIitd.setTool(1);
+                              }
+                          }
+                          Button{
+                              tooltip: "Plot Line"
+                              checkable: true
+                              exclusiveGroup: group
+                              iconSource: "qrc:///module/iitd/icon/plot_line.png"
+                              onClicked:{
+                                  myIitd.setTool(2);
+                              }
+                          }
+                          Button{
+                              tooltip: "Plot Plane"
+                              checkable: true
+                              exclusiveGroup: group
+                              iconSource: "qrc:///module/iitd/icon/plot_plane.png"
+                              onClicked:{
+                                  myIitd.setTool(3);
+                              }
+                          }
+                      }
+                    }
+                }
+                CollapsibleGroupBox {
+                    Layout.fillWidth: true
+                    title: "Contour Editing"
+                    ColumnLayout {
+                      anchors.centerIn: parent
+                      RowLayout{
+                          Button{
+                              tooltip: "Add Contour Point"
+                              checkable: true
+                              exclusiveGroup: group
+                              iconSource: "qrc:///module/iitd/icon/contour_pt_add.png"
+                              onClicked:{
+                                  myIitd.addContourPoint();
+                              }
+                          }
+                          Button{
+                              tooltip: "Delete Contour Point"
+                              checkable: true
+                              exclusiveGroup: group
+                              iconSource: "qrc:///module/iitd/icon/contour_pt_delete.png"
+                              onClicked:{
+                                  myIitd.removeContourPoint();
+                              }
+                          }
+                          Button{
+                              tooltip: "Modify Contour Point"
+                              checkable: true
+                              exclusiveGroup: group
+                              iconSource: "qrc:///module/iitd/icon/contour_pt_edit.png"
+                              onClicked:{
+                                  myIitd.setTool(4);
+                              }
+                          }
+                      }
+                  }
+                }
+                CollapsibleGroupBox {
+                    Layout.fillWidth: true
+                    title: "Frame Editing"
+                    ColumnLayout {
+                        anchors.centerIn: parent
+                        RowLayout{
+                            Button{
+                                id: framesMake
+                                tooltip: "Make Frames"
+                                checkable: true
+                                exclusiveGroup: group
+                                iconSource: "qrc:///module/iitd/icon/frame_make.png"
                             }
                         }
                     }
@@ -141,46 +225,48 @@ Item {
                     title: "Slice / Section View"
                     ColumnLayout {
                         width: parent.width
-                        GroupBox{
-                            title: "Axes"
-                            RowLayout {
-                                ExclusiveGroup { id: radioAxes }
-                                RadioButton {id: clipXY; text: "XY"; exclusiveGroup: radioAxes ;property int a: 1;
-                                    onClicked:{
-                                        myIitd.setClipAxis(a);
-                                    }
-                                }
-                                RadioButton {id: clipYZ; text: "YZ"; exclusiveGroup: radioAxes;property int a: 2;
-                                    onClicked:{
-                                        myIitd.setClipAxis(a);
-                                    }
-                                }
-                                RadioButton {id: clipZX; text: "ZX"; exclusiveGroup: radioAxes; checked: true ;property int a: 3;
-                                    onClicked:{
-                                        myIitd.setClipAxis(a);
-                                    }
-                                }
-                            }
-                        }
-
-                        GroupBox{
-                            title: "Sides"
-                            RowLayout {
-                                ExclusiveGroup { id: radioSides }
-                                RadioButton {id: clipPos; text: "+ve"; exclusiveGroup: radioSides ; checked: true ;property int a: 0;
-                                    onClicked:{
-                                        myIitd.setClipSide(a);
-                                    }
-                                }
-                                RadioButton {id: clipNeg; text: "-ve"; exclusiveGroup: radioSides;property int a: 1;
-                                    onClicked:{
-                                        myIitd.setClipSide(a);
-                                    }
-                                }
-                            }
-                        }
-
                         RowLayout{
+                            GroupBox{
+                                title: "Planes"
+                                ColumnLayout{
+                                    ExclusiveGroup { id: radioAxes }
+                                    RadioButton {id: clipXY; text: "XY"; exclusiveGroup: radioAxes ;property int a: 1;
+                                        onClicked:{
+                                            myIitd.setClipAxis(a);
+                                        }
+                                    }
+                                    RadioButton {id: clipYZ; text: "YZ"; exclusiveGroup: radioAxes;property int a: 2;
+                                        onClicked:{
+                                            myIitd.setClipAxis(a);
+                                        }
+                                    }
+                                    RadioButton {id: clipZX; text: "ZX"; exclusiveGroup: radioAxes; checked: true ;property int a: 3;
+                                        onClicked:{
+                                            myIitd.setClipAxis(a);
+                                        }
+                                    }
+                                }
+                            }
+
+                            GroupBox{
+                                title: "Sides"
+                                ColumnLayout{
+                                    ExclusiveGroup { id: radioSides }
+                                    RadioButton {id: clipPos; text: "+ve"; exclusiveGroup: radioSides ; checked: true ;property int a: 0;
+                                        onClicked:{
+                                            myIitd.setClipSide(a);
+                                        }
+                                    }
+                                    RadioButton {id: clipNeg; text: "-ve"; exclusiveGroup: radioSides;property int a: 1;
+                                        onClicked:{
+                                            myIitd.setClipSide(a);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        ColumnLayout{
                             Label{ text:"Slice Tickness"}
                             SpinBox { id: sliceDistance;
                                 decimals: 2
@@ -192,93 +278,89 @@ Item {
                                     myIitd.setSliceDistance(sliceDistance.value);
                                 }
                             }
-                        }
-                        RowLayout{
                             RowLayout{
                                 Button {
                                     id: clipPlane
-                                    text: "Disect"
                                     tooltip: "Disect"
+                                    iconSource: "qrc:///module/iitd/icon/disect.png"
                                     onClicked: {
                                         myIitd.clipPlane();
                                     }
                                 }
-                            }
-                            Button {
-                                id: slicePlane
-                                text: "Slice"
-                                tooltip: "Slice"
-                                onClicked: {
-                                    myIitd.slicePlane();
+                                Button {
+                                    id: slicePlane
+                                    iconSource: "qrc:///module/iitd/icon/slice.png"
+                                    tooltip: "Slice"
+                                    onClicked: {
+                                        myIitd.slicePlane();
+                                    }
+                                }
+                                Button {
+                                    id: makeContour
+                                    iconSource: "qrc:///module/iitd/icon/contour_make.png"
+                                    tooltip: "Make Contour"
+                                    onClicked: {
+                                        myIitd.makeContour();
+                                    }
                                 }
                             }
-                            Button {
-                                id: makeContour
-                                text: "Make Contour"
-                                tooltip: "Make Contour"
-                                onClicked: {
-                                    myIitd.makeContour();
+                            GroupBox{
+                                title:"Add Contour"
+                                ColumnLayout{
+                                    Label{ text:"Body Region"}
+                                    ComboBox {
+                                        currentIndex: 0
+                                        model: ListModel {
+                                            id: cbItems
+                                            ListElement {text: "Right Foot";bodyRegion: "1";}
+                                            ListElement {text: "Left Foot";bodyRegion: "2";}
+                                            ListElement {text: "Right Ankle to Calf";bodyRegion: "3";}
+                                            ListElement {text: "Left Ankle to Calf";bodyRegion: "4";}
+                                            ListElement {text: "Right Knee lower";bodyRegion: "5";}
+                                            ListElement {text: "Left Knee lower";bodyRegion: "6";}
+                                            ListElement {text: "Right Knee upper";bodyRegion: "7";}
+                                            ListElement {text: "Left Knee upper";bodyRegion: "8";}
+                                            ListElement {text: "Right Thigh";bodyRegion: "9";}
+                                            ListElement {text: "Left Thigh";bodyRegion: "10";}
+                                            ListElement {text: "Hip";bodyRegion: "11";}
+                                            ListElement {text: "Abdomen";bodyRegion: "12";}
+                                            ListElement {text: "Thorax";bodyRegion: "13";}
+                                            ListElement {text: "Neck";bodyRegion: "14";}
+                                            ListElement {text: "Head";bodyRegion: "15";}
+                                            ListElement {text: "Right Palm";bodyRegion: "16";}
+                                            ListElement {text: "Left Palm";bodyRegion: "17";}
+                                            ListElement {text: "Right Forearm";bodyRegion: "18";}
+                                            ListElement {text: "Left Forearm";bodyRegion: "19";}
+                                            ListElement {text: "Right Elbow lower";bodyRegion: "20";}
+                                            ListElement {text: "Left Elbow lower";bodyRegion: "21";}
+                                            ListElement {text: "Right Elbow upper";bodyRegion: "22";}
+                                            ListElement {text: "Left Elbow upper";bodyRegion: "23";}
+                                            ListElement {text: "Right Biceps";bodyRegion: "24";}
+                                            ListElement {text: "Left Biceps";bodyRegion: "25";}
+                                            ListElement {text: "Right biceps to shoulder";bodyRegion: "26";}
+                                            ListElement {text: "Left biceps to shoulder";bodyRegion: "27";}
+                                            ListElement {text: "Hip right";bodyRegion: "28";}
+                                            ListElement {text: "Hip left";bodyRegion: "29";}
+                                            ListElement {text: "Keypoints";bodyRegion: "30";}
+                                            ListElement {text: "Right Abdomen";bodyRegion: "31";}
+                                            ListElement {text: "Left Abdomen";bodyRegion: "32";}
+                                            ListElement {text: "Right Thorax";bodyRegion: "33";}
+                                            ListElement {text: "Left Thorax";bodyRegion: "34";}
+                                        }
+                                        width: 200
+                                        onCurrentIndexChanged: myIitd.setBodyRegion(currentIndex+1)
+                                    }
+                                    Button {
+                                        id: addContour
+                                        text: "Add Contour"
+                                        tooltip: "Add Contour"
+                                        onClicked: {
+                                            myIitd.addContour();
+                                        }
+                                    }
                                 }
                             }
                         }
-						GroupBox{
-							title:"Add Contour"
-							ColumnLayout{
-								RowLayout{
-									Label{ text:"Body Region"}
-									ComboBox {
-										currentIndex: 0
-										model: ListModel {
-											id: cbItems
-											ListElement {text: "Right Foot";bodyRegion: "1";}
-											ListElement {text: "Left Foot";bodyRegion: "2";}
-											ListElement {text: "Right Ankle to Calf";bodyRegion: "3";}
-											ListElement {text: "Left Ankle to Calf";bodyRegion: "4";}
-											ListElement {text: "Right Knee lower";bodyRegion: "5";}
-											ListElement {text: "Left Knee lower";bodyRegion: "6";}
-											ListElement {text: "Right Knee upper";bodyRegion: "7";}
-											ListElement {text: "Left Knee upper";bodyRegion: "8";}
-											ListElement {text: "Right Thigh";bodyRegion: "9";}
-											ListElement {text: "Left Thigh";bodyRegion: "10";}
-											ListElement {text: "Hip";bodyRegion: "11";}
-											ListElement {text: "Abdomen";bodyRegion: "12";}
-											ListElement {text: "Thorax";bodyRegion: "13";}
-											ListElement {text: "Neck";bodyRegion: "14";}
-											ListElement {text: "Head";bodyRegion: "15";}
-											ListElement {text: "Right Palm";bodyRegion: "16";}
-											ListElement {text: "Left Palm";bodyRegion: "17";}
-											ListElement {text: "Right Forearm";bodyRegion: "18";}
-											ListElement {text: "Left Forearm";bodyRegion: "19";}
-											ListElement {text: "Right Elbow lower";bodyRegion: "20";}
-											ListElement {text: "Left Elbow lower";bodyRegion: "21";}
-											ListElement {text: "Right Elbow upper";bodyRegion: "22";}
-											ListElement {text: "Left Elbow upper";bodyRegion: "23";}
-											ListElement {text: "Right Biceps";bodyRegion: "24";}
-											ListElement {text: "Left Biceps";bodyRegion: "25";}
-											ListElement {text: "Right biceps to shoulder";bodyRegion: "26";}
-											ListElement {text: "Left biceps to shoulder";bodyRegion: "27";}
-											ListElement {text: "Hip right";bodyRegion: "28";}
-											ListElement {text: "Hip left";bodyRegion: "29";}
-											ListElement {text: "Keypoints";bodyRegion: "30";}
-											ListElement {text: "Right Abdomen";bodyRegion: "31";}
-											ListElement {text: "Left Abdomen";bodyRegion: "32";}
-											ListElement {text: "Right Thorax";bodyRegion: "33";}
-											ListElement {text: "Left Thorax";bodyRegion: "34";}
-										}
-										width: 200
-										onCurrentIndexChanged: myIitd.setBodyRegion(currentIndex+1)
-									}
-								}
-								Button {
-									id: addContour
-									text: "Add Contour"
-									tooltip: "Add Contour"
-									onClicked: {
-										myIitd.addContour();
-									}
-								}
-							}
-						}
                     }
                 }
             }

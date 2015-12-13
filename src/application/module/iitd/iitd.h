@@ -87,6 +87,8 @@ public:
 	void openContour(std::string const& modelFile);
 	void saveContour(std::string const& modelFile);
 
+	Q_INVOKABLE void addLandmark(const QString& elemType);
+
 public slots:
 
 	void sync();

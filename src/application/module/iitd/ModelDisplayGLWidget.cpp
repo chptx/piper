@@ -930,7 +930,8 @@ void ModelDisplayGLWidget::EnableEntityDisplay(bool entityDisplayState)
 
 }
 
-void ModelDisplayGLWidget::pushElement(const piper::hbm::ElementType& ElementType, double x, double y, double z, double vbElem[4 * 3], double vertices[8 * 3], int i){
+void ModelDisplayGLWidget::pushElement(piper::hbm::Id id, const piper::hbm::ElementType& ElementType, double x, double y, double z, double vbElem[4 * 3], double vertices[8 * 3], int i){
+	elt_adr.push_back(id);
 	if (ElementType == ElementType::ELT_BAR){
 		if (MODIFIED_STATE == true){
 			mod_elt_bar.push_back(x);
@@ -1222,7 +1223,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D()
 					{
 						Node* pNode = iter->second;
 
-						pushElement(ElementType::ELT_BAR, pNode->getCoordX(), pNode->getCoordY(), pNode->getCoordZ());
+						pushElement(pNode->getId(),ElementType::ELT_BAR, pNode->getCoordX(), pNode->getCoordY(), pNode->getCoordZ());
 
 					}
 					++i;
@@ -1260,6 +1261,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D()
 			const ElemDef& elemDef = pElement2D->get();
 
 			int i = 0;
+			piper::hbm::Id vecid;
 			for (ElemDef::const_iterator it = elemDef.begin(); it != elemDef.end(); ++it)
 			{
 				const Id& id = *it;
@@ -1269,7 +1271,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D()
 				if (iter != nodes.getContainer().end())
 				{
 					Node* pNode = iter->second;
-
+					vecid = pNode->getId();
 					vbElem[3*i + 0] = pNode->getCoordX();
 					vbElem[3*i + 1] = pNode->getCoordY();
 					vbElem[3*i + 2] = pNode->getCoordZ();
@@ -1285,7 +1287,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D()
 			}
 			if (pElement2D->getType() == ElementType::ELT_TRI)
 			{
-				pushElement(ElementType::ELT_TRI, 0, 0, 0, vbElem);
+				pushElement(vecid, ElementType::ELT_TRI, 0, 0, 0, vbElem);
 			}
 			else if (pElement2D->getType() == ElementType::ELT_TRI_THICK)
 			{
@@ -1297,7 +1299,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D()
 
 				for (int tri = 0; tri < 2; ++tri)
 				{
-					pushElement(ElementType::ELT_QUAD, 0, 0, 0, vbElem);
+					pushElement(vecid, ElementType::ELT_QUAD, 0, 0, 0, vbElem);
 					ii[0] = 2;
 					ii[1] = 3;
 					ii[2] = 0;
@@ -1329,6 +1331,8 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 			
 			const ElemDef& elemDef = pElement3D->get();
 
+			piper::hbm::Id vecid;
+
 			int i = 0;
 			for (ElemDef::const_iterator it = elemDef.begin(); it != elemDef.end(); ++it)
 			{
@@ -1339,6 +1343,8 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 				if (iter != nodes.getContainer().end())
 				{
 					Node* pNode = iter->second;
+
+					vecid = pNode->getId();
 
 					vertices[3*i + 0] = pNode->getCoordX();
 					vertices[3*i + 1] = pNode->getCoordY();
@@ -1360,7 +1366,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 			{
 				for (int i = 0; i < 4; ++i)
 				{
-					pushElement(ElementType::ELT_TETRA, 0, 0, 0, 0, vertices, i);
+					pushElement(vecid, ElementType::ELT_TETRA, 0, 0, 0, 0, vertices, i);
 				}
 			}
 			else if ( pElement3D->getType() == ElementType::ELT_PENTA )
@@ -1373,7 +1379,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 					itri[1] = i*3 + 1;
 					itri[2] = i*3 + 2;
 
-					pushElement(ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
+					pushElement(vecid, ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
 
 				}
 
@@ -1391,7 +1397,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 						itri[0] = iquad[(2 * j + 0) % 4];
 						itri[1] = iquad[(2 * j + 1) % 4];
 						itri[2] = iquad[(2 * j + 2) % 4];
-						pushElement(ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
+						pushElement(vecid, ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
 					}
 				}
 
@@ -1435,7 +1441,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 						}
 
 						
-						pushElement(ElementType::ELT_HEXA, itri[0], itri[1], itri[2], 0, vertices);
+						pushElement(vecid, ElementType::ELT_HEXA, itri[0], itri[1], itri[2], 0, vertices);
 
 					}
 				}
@@ -1487,7 +1493,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D(const QString& elemType, c
 						if (iter != nodes.getContainer().end())
 						{
 							Node* pNode = iter->second;
-							pushElement(ElementType::ELT_BAR, pNode->getCoordX(), pNode->getCoordY(), pNode->getCoordZ());
+							pushElement(pNode->getId(), ElementType::ELT_BAR, pNode->getCoordX(), pNode->getCoordY(), pNode->getCoordZ());
 						}
 						++i;
 					}
@@ -1521,6 +1527,8 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(const QString& elemType, c
 			
 				const ElemDef& elemDef = pElement2D->get();
 
+				Id vecid;
+
 				int i = 0;
 				for (ElemDef::const_iterator it = elemDef.begin(); it != elemDef.end(); ++it)
 				{
@@ -1531,7 +1539,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(const QString& elemType, c
 					if (iter != nodes.getContainer().end())
 					{
 						Node* pNode = iter->second;
-
+						vecid = pNode->getId();
 						vbElem[3*i + 0] = pNode->getCoordX();
 						vbElem[3*i + 1] = pNode->getCoordY();
 						vbElem[3*i + 2] = pNode->getCoordZ();
@@ -1542,7 +1550,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(const QString& elemType, c
 				if (elemType == "triangles" && pElement2D->getType() == ElementType::ELT_TRI)
 				{
 					if(state=="true"){
-						pushElement(ElementType::ELT_TRI, 0, 0, 0, vbElem);
+						pushElement(vecid, ElementType::ELT_TRI, 0, 0, 0, vbElem);
 					}else{
 						vtriangles.clear();
 						ctriangles.clear();
@@ -1564,7 +1572,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(const QString& elemType, c
 
 						for (int tri = 0; tri < 2; ++tri)
 						{
-							pushElement(ElementType::ELT_QUAD, 0, 0, 0, vbElem);
+							pushElement(vecid, ElementType::ELT_QUAD, 0, 0, 0, vbElem);
 							ii[0] = 2;
 							ii[1] = 3;
 							ii[2] = 0;
@@ -1611,6 +1619,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(const QString& elemType, c
 				const ElemDef& elemDef = pElement3D->get();
 
 				int i = 0;
+				piper::hbm::Id vecid;
 				for (ElemDef::const_iterator it = elemDef.begin(); it != elemDef.end(); ++it)
 				{
 					const Id& id = *it;
@@ -1620,7 +1629,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(const QString& elemType, c
 					if (iter != nodes.getContainer().end())
 					{
 						Node* pNode = iter->second;
-
+						vecid = pNode->getId();
 						vertices[3*i + 0] = pNode->getCoordX();
 						vertices[3*i + 1] = pNode->getCoordY();
 						vertices[3*i + 2] = pNode->getCoordZ();
@@ -1633,7 +1642,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(const QString& elemType, c
 				{
 					for (int i = 0; i < 4; ++i)
 					{
-						pushElement(ElementType::ELT_TETRA, 0, 0, 0, 0, vertices, i);
+						pushElement(vecid, ElementType::ELT_TETRA, 0, 0, 0, 0, vertices, i);
 					}
 				}
 				else if (elemType == "pentahedra" && pElement3D->getType() == ElementType::ELT_PENTA )
@@ -1646,7 +1655,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(const QString& elemType, c
 						itri[1] = i*3 + 1;
 						itri[2] = i*3 + 2;
 
-						pushElement(ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
+						pushElement(vecid, ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
 
 					}
 
@@ -1658,7 +1667,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(const QString& elemType, c
 						iquad[2] = ( (i+1) % 3 ) + 3;
 						iquad[3] = (i+1) % 3;
 
-						pushElement(ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
+						pushElement(vecid, ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
 
 
 
@@ -1673,7 +1682,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(const QString& elemType, c
 							itri[0] = iquad[(2 * j + 0) % 4];
 							itri[1] = iquad[(2 * j + 1) % 4];
 							itri[2] = iquad[(2 * j + 2) % 4];
-							pushElement(ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
+							pushElement(vecid, ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
 
 						}
 					}
@@ -1719,7 +1728,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(const QString& elemType, c
 							}
 
 						
-							pushElement(ElementType::ELT_HEXA, itri[0], itri[1], itri[2], 0, vertices);
+							pushElement(vecid, ElementType::ELT_HEXA, itri[0], itri[1], itri[2], 0, vertices);
 
 						}
 					}
@@ -1766,7 +1775,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D(Vector3d normal , double o
 				const Id& id = *it;
 
 				auto iter = nodes.getContainer().find(id);
-
+				
 				if (iter != nodes.getContainer().end())
 				{
 					Node* pNode = iter->second;
@@ -1774,12 +1783,12 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D(Vector3d normal , double o
 					double d = plane_equation(normal, origin, p);
 					if (clipSide == 1){
 						if (d >= 0){
-							pushElement(ElementType::ELT_BAR, p[0], p[1], p[2]);
+							pushElement(pNode->getId(), ElementType::ELT_BAR, p[0], p[1], p[2]);
 						}
 					}
 					else{
 						if (d <= 0){
-							pushElement(ElementType::ELT_BAR, p[0], p[1], p[2]);
+							pushElement(pNode->getId(), ElementType::ELT_BAR, p[0], p[1], p[2]);
 						}
 					}
 				}
@@ -1807,7 +1816,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal , double o
 		const Element2D* pElement2D = elements2D.curDef(it);
 			
 		const ElemDef& elemDef = pElement2D->get();
-
+		Id vecid;
 		int i = 0;
 		for (ElemDef::const_iterator it = elemDef.begin(); it != elemDef.end(); ++it)
 		{
@@ -1818,7 +1827,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal , double o
 			if (iter != nodes.getContainer().end())
 			{
 				Node* pNode = iter->second;
-
+				vecid = pNode->getId();
 				vbElem[3*i + 0] = pNode->getCoordX();
 				vbElem[3*i + 1] = pNode->getCoordY();
 				vbElem[3*i + 2] = pNode->getCoordZ();
@@ -1844,7 +1853,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal , double o
 				}
 			}
 			if (checker == 0){
-				pushElement(ElementType::ELT_TRI, 0, 0, 0, vbElem);
+				pushElement(vecid, ElementType::ELT_TRI, 0, 0, 0, vbElem);
 			}
 		}
 		else if (pElement2D->getType() == ElementType::ELT_TRI_THICK)
@@ -1873,7 +1882,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal , double o
 					}
 				}
 				if (checker == 0){
-					pushElement(ElementType::ELT_QUAD, 0, 0, 0, vbElem);
+					pushElement(vecid, ElementType::ELT_QUAD, 0, 0, 0, vbElem);
 				}
 			}
 			ii[0] = 2;
@@ -1904,7 +1913,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal , double o
 			const Element3D* pElement3D = elements3D.curDef(it);
 			
 			const ElemDef& elemDef = pElement3D->get();
-
+			Id vecid;
 			int i = 0;
 			for (ElemDef::const_iterator it = elemDef.begin(); it != elemDef.end(); ++it)
 			{
@@ -1915,7 +1924,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal , double o
 				if (iter != nodes.getContainer().end())
 				{
 					Node* pNode = iter->second;
-
+					vecid = pNode->getId();
 					vertices[3*i + 0] = pNode->getCoordX();
 					vertices[3*i + 1] = pNode->getCoordY();
 					vertices[3*i + 2] = pNode->getCoordZ();
@@ -1944,7 +1953,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal , double o
 						}
 					}
 					if (checker == 0){
-						pushElement(ElementType::ELT_TETRA, 0, 0, 0, 0, vertices, i);
+						pushElement(vecid, ElementType::ELT_TETRA, 0, 0, 0, 0, vertices, i);
 					}
 				}
 			}
@@ -1975,7 +1984,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal , double o
 					}
 
 					if (checker == 0){
-						pushElement(ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
+						pushElement(vecid, ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
 					}
 
 				}
@@ -2012,7 +2021,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal , double o
 						}
 
 						if (checker == 0){
-							pushElement(ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
+							pushElement(vecid, ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
 						}
 					}
 				}
@@ -2075,7 +2084,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal , double o
 						}
 						
 						if (checker == 0){
-							pushElement(ElementType::ELT_HEXA, itri[0], itri[1], itri[2], 0, vertices);
+							pushElement(vecid, ElementType::ELT_HEXA, itri[0], itri[1], itri[2], 0, vertices);
 						}
 
 					}
@@ -2137,7 +2146,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D(Vector3d normal, double di
 					double d = plane_parallel(normal, distance, origin, p, 1);
 					double d2 = plane_parallel(normal, distance, origin, p, 0);
 					if (d <= 0 && d2 >= 0){
-						pushElement(ElementType::ELT_BAR, p[0], p[1], p[2]);
+						pushElement(pNode->getId(), ElementType::ELT_BAR, p[0], p[1], p[2]);
 
 						vector<double> proj_pt = projection(normal, origin, p);
 						vproj_pts.push_back(proj_pt[0]);
@@ -2172,7 +2181,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal, double di
 		const Element2D* pElement2D = elements2D.curDef(it);
 
 		const ElemDef& elemDef = pElement2D->get();
-
+		Id vecid;
 		int i = 0;
 		for (ElemDef::const_iterator it = elemDef.begin(); it != elemDef.end(); ++it)
 		{
@@ -2183,7 +2192,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal, double di
 			if (iter != nodes.getContainer().end())
 			{
 				Node* pNode = iter->second;
-
+				vecid = pNode->getId();
 				vbElem[3 * i + 0] = pNode->getCoordX();
 				vbElem[3 * i + 1] = pNode->getCoordY();
 				vbElem[3 * i + 2] = pNode->getCoordZ();
@@ -2207,7 +2216,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal, double di
 				}
 			}
 			if (checker == 0){
-				pushElement(ElementType::ELT_TRI, 0, 0, 0, vbElem);
+				pushElement(vecid, ElementType::ELT_TRI, 0, 0, 0, vbElem);
 
 				vector<double> proj_pt = projection(normal, origin, p);
 				vproj_pts.push_back(proj_pt[0]);
@@ -2242,7 +2251,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal, double di
 					}
 				}
 				if (checker == 0){
-					pushElement(ElementType::ELT_QUAD, 0, 0, 0, vbElem);
+					pushElement(vecid, ElementType::ELT_QUAD, 0, 0, 0, vbElem);
 
 					vector<double> proj_pt = projection(normal, origin, p);
 					vproj_pts.push_back(proj_pt[0]);
@@ -2273,7 +2282,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 	const Elements3D& elements3D = m_fem->getElements3D();
 
 	double vertices[8 * 3];
-	//float colors[8*3];
+
 	for (Elements3D::const_iterator it = elements3D.begin(); it != elements3D.end(); ++it)
 	{
 		const Id& id = elements3D.curId(it);
@@ -2281,7 +2290,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 		const Element3D* pElement3D = elements3D.curDef(it);
 
 		const ElemDef& elemDef = pElement3D->get();
-
+		Id vecid;
 		int i = 0;
 		for (ElemDef::const_iterator it = elemDef.begin(); it != elemDef.end(); ++it)
 		{
@@ -2292,7 +2301,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 			if (iter != nodes.getContainer().end())
 			{
 				Node* pNode = iter->second;
-
+				vecid = pNode->getId();
 				vertices[3 * i + 0] = pNode->getCoordX();
 				vertices[3 * i + 1] = pNode->getCoordY();
 				vertices[3 * i + 2] = pNode->getCoordZ();
@@ -2320,7 +2329,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 					}
 				}
 				if (checker == 0){
-					pushElement(ElementType::ELT_TETRA, 0, 0, 0, 0, vertices, i);
+					pushElement(vecid, ElementType::ELT_TETRA, 0, 0, 0, 0, vertices, i);
 
 					vector<double> proj_pt = projection(normal, origin, p);
 					vproj_pts.push_back(proj_pt[0]);
@@ -2357,7 +2366,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 				}
 
 				if (checker == 0){
-					pushElement(ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
+					pushElement(vecid, ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
 
 					vector<double> proj_pt = projection(normal, origin, p);
 					vproj_pts.push_back(proj_pt[0]);
@@ -2400,7 +2409,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 					}
 
 					if (checker == 0){
-						pushElement(ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
+						pushElement(vecid, ElementType::ELT_PENTA, itri[0], itri[1], itri[2], 0, vertices);
 
 						vector<double> proj_pt = projection(normal, origin, p);
 						vproj_pts.push_back(proj_pt[0]);
@@ -2473,7 +2482,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 					}
 
 					if (checker == 0){
-						pushElement(ElementType::ELT_HEXA, itri[0], itri[1], itri[2], 0, vertices);
+						pushElement(vecid, ElementType::ELT_HEXA, itri[0], itri[1], itri[2], 0, vertices);
 
 						vector<double> proj_pt = projection(normal, origin, p);
 						vproj_pts.push_back(proj_pt[0]);
@@ -3931,6 +3940,8 @@ void ModelDisplayGLWidget::addContourPoint(){
 						}
 						i++;
 					}
+					cpoint.clear();
+					vpoint.clear();
 					update();
 					piper::Contour::ContourPointsDisplay::ContourPointsDisplay();
 				}
@@ -4495,6 +4506,69 @@ void ModelDisplayGLWidget::makeFrameContour(int n, int fn){
 
 	prepare_buffers(First, 3.0, origin);
 	update();
+}
+
+void ModelDisplayGLWidget::addLandmark(const QString& m_name){
+	std::string file = m_name.toUtf8().constData();
+
+	cout << "Adding Landmark :: " << file << "\n";
+
+	Metadata& m_meta = Context::instance().model().metadata();
+
+	m_meta.addLandmark(file,elt_adr);
+
+	cout << "\n\n TESTING ============================================= \n\n";
+
+	//TEST
+
+	hbm::HumanBodyModel& m_humanBodyModel = Context::instance().model();
+	piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
+
+	Metadata::LandmarkCont const& landmarks = Context::instance().model().metadata().landmarks();
+	for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
+		std::string frameoriginstr = it->second.name();
+		Eigen::Vector3d cordi = it->second.position(m_fem);
+		Landmark::Type type;
+		string val;
+		type = it->second.type();
+		VCoord allCoord;
+		SId IDs = it->second.node;
+		SId groupNode = it->second.groupNode;
+		switch (type)
+		{
+		case Landmark::Type::POINT:
+		{
+			val = "POINT";
+			break;
+		}
+		case Landmark::Type::BARYCENTER:
+		{
+			val = "BARYCENTER";
+			break;
+		}
+		case Landmark::Type::SPHERE:
+		{
+			val = "SPHERE";
+			break;
+		}
+		}
+		cout << IDs.size() << " :: " << groupNode.size() << " :: " << val << " x :: " << cordi[0] << " y :: " << cordi[1] << " z :: " << cordi[2] << "\n";
+		/*
+		for (auto itt = IDs.begin(); itt != IDs.end(); ++itt)
+		{
+			cout << *itt << " :: ";
+		}
+		
+		Node node;
+		for (auto it1 = groupNode.begin(); it1 != groupNode.end(); ++it1) {
+			SId currentGroupNode = m_fem.getGroupNode(*it1).get();
+			for (SId::const_iterator it2 = currentGroupNode.begin(); it2 != currentGroupNode.end(); ++it2){
+				node = m_fem.getNode(*it2);
+				cout << node.getId() << " :: " << node.getCoordX() << " :: " << node.getCoordY() << " :: " << node.getCoordZ() << "\n";
+			}
+		}*/
+	}
+
 }
 
 }

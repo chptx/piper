@@ -1,5 +1,6 @@
 #include <qquickwindow.h>
 #include <qquickitem.h>
+#include <qapplication.h>
 #include "iitd.h"
 #include "ModelDisplayGLWidget.h"
 #include <tinyxml/tinyxml2.h>
@@ -281,15 +282,26 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 		switch (tool_id){
 			case 0:
 				std::cout << "Activating NONE Tool \n";
+				QApplication::setOverrideCursor(QCursor(Qt::ArrowCursor));
 				break;
 			case 1:
 				std::cout << "Activating PLOT POINT Tool \n";
+				QApplication::setOverrideCursor(QCursor(Qt::CrossCursor));
 				break;
 			case 2:
 				std::cout << "Activating PLOT LINE Tool \n";
+				QApplication::setOverrideCursor(QCursor(Qt::CrossCursor));
 				break;
 			case 3:
 				std::cout << "Activating PLOT PLANE Tool \n";
+				QApplication::setOverrideCursor(QCursor(Qt::CrossCursor));
+				break;
+			case 4:
+				std::cout << "Activating EDIT CONTOUR MODE \n";
+				QApplication::setOverrideCursor(QCursor(Qt::CrossCursor));
+				modelDisplayGLWidget->vpoint.clear();
+				modelDisplayGLWidget->cpoint.clear();
+				modelDisplayGLWidget->contourDisplay(bodyRegionNumb, contourNumb);
 				break;
 		}
 	}
@@ -342,6 +354,10 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 		modelDisplayGLWidget->personalize(vals);
 		modelDisplayGLWidget->update();
 
+	}
+
+	void iitd::addLandmark(const QString& name){
+		modelDisplayGLWidget->addLandmark(name);
 	}
 
 }

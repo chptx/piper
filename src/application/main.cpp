@@ -33,6 +33,7 @@
 #include <module/iitd/iitd.h>
 #include <module/iitd/FrameDisplay.h>
 #include <module/iitd/EntityDisplay.h>
+#include <module/iitd/LandmarksTable.h>
 #include "EnvManager.h"
 
 #include <anatomyDB/query.h>
@@ -133,6 +134,8 @@ int main(int argc, char *argv[])
 		qRegisterMetaType<piper::Contour::ContourDisplay*>("TableContourDisplayModel*");
 		qmlRegisterType<piper::Contour::ContourPointsDisplay>("piper.ContourPoints", 1, 0, "ContourPoints");
 		qRegisterMetaType<piper::Contour::ContourPointsDisplay*>("TableContourPointsDisplayModel*");
+		qmlRegisterType<piper::iit::LandmarksTable>("piper.LandmarksTable", 1, 0, "LandmarksTable");
+		qRegisterMetaType<piper::iit::LandmarksTable*>("TableLandmarkDisplayModel*");
 
 		engine.rootContext()->setContextProperty("context", &Context::instance());
 

@@ -86,14 +86,14 @@ ScrollView {
                                 }
                             }
                         }
-                        Button {
-                            id: makeFrames
-                            text: "Make Frames"
-                            tooltip: "Make Frames"
-                            onClicked: {
-                                myIitd.makeFrames(framesNumb.value);
-                            }
-                        }
+//                        Button {
+//                            id: makeFrames
+//                            text: "Make Frames"
+//                            tooltip: "Make Frames"
+//                            onClicked: {
+//                                myIitd.makeFrames(framesNumb.value);
+//                            }
+//                        }
                         RowLayout{
                             Label{ text:"Frame No."}
                             SpinBox { id: frameNumb;
@@ -104,14 +104,14 @@ ScrollView {
                                 value: 1
                             }
                         }
-                        Button {
-                            id: makeFrameContour
-                            text: "Make Frame Contour"
-                            tooltip: "Make Frame Contour"
-                            onClicked: {
-                                myIitd.makeFrameContour(framesNumb.value, frameNumb.value);
-                            }
-                        }
+//                        Button {
+//                            id: makeFrameContour
+//                            text: "Make Frame Contour"
+//                            tooltip: "Make Frame Contour"
+//                            onClicked: {
+//                                myIitd.makeFrameContour(framesNumb.value, frameNumb.value);
+//                            }
+//                        }
                     }
                 }
 
