@@ -6,32 +6,30 @@
 \section introductionparser Introduction
 
 A dedicated XML-based language is used to define the rules needed  
-to parse the Finite Element Model file format and to define the structure of the HBM according to PIPER description.
+to parse the Finite Element Model file format.
 The approach can be used with multiple formats and codes and has been successfully tested against LS-dyna and Pamcrash models. 
 It was selected because it allows the user to implement additional rules for other codes or numerical features without recompiling the software.
 
-To parse a finite element human body model,
+\ref genstruct : in this file (xml based with extension .pfr), general information and rule to parse the finite element format are defined.
+ This rule format file are available for LS dyna (for both fixed sized and comma separated format) and Pamcrash format. It is possible to define a Format rule file for others finite element format and use it in the PIPER application.\n
+ 
+Hypothesis on the FE format are:
+ \li it is a keyword based format
+ \li each component is identified by a id and/or a name.
 
-\li \ref genstruct : in this file (xml based with extension .pfr), general information and rule to parse the finite element format are defined.
- This rule format file are available for LS dyna (for both fixed sized and comma separated format) and Pamcrash format. It is possible to define a Format rule file for others finite element format and use it in the PIPER application.
-\li \ref modeldescr : in this file (xml based with extension .pmr),association between some Finite element components (see \ref pageHbmPreparation) and metadata can be defined (see \ref pagemodeldefinition)
-
-Links to obtain information regarding xml format: [W3SCHOOLS (http://www.w3schools.com/xml/)]
-
-[W3SCHOOLS (http://www.w3schools.com/xml/)]: http://www.w3schools.com/xml/
-
+ The PIPER application is released with format rule file defined for LS-DYNA &copy;, Pam-Crash &copy; with rules for main keywords. If additional rule is required or if a format rule files has to be defined for another Finite Element format, this section describes how to define rules.
 
 \n
 <hr>
 \section genstruct Format rule file
 
-The format rule file define rule to parse keywords for a specific Finite Element format.
+The format rule file define rules to parse keywords for a specific Finite Element format.
 The xml file is organized under the root element "format_description" as follows:
 \li \ref formatinformation
 \li \ref meshcomponent
 \li \ref rule
 
-Description of the general structure of the parser file (Text between <-- and --> is comment) :
+<b>Description of the general structure of the parser file </b> (Text between <-- and --> is comment):
 \code{.xml}
     <-- XML declaration -->
     <?xml version="1.0" encoding="UTF-8"?>
@@ -91,25 +89,30 @@ Example of \p formatInformation element for LS-Dyna using comma as separator.\n
 \subsection meshcomponent "meshComponent" element
 
 The \p meshComponent element defines relation between keywords of the FEM format and a \ref pipercomp. For each keyword defined in this element, a \ref rule must be defined.\n
-\ref pipercomp defined in this element:
+\ref pipercomp defined in this element are:
 \li <b>"componentNode" element:</b> Piper node
-\li <b>"componentElement1D" element:</b> Piper one-dimensional element (\ref pipercomp)
-\li <b>"componentElement2D" element:</b> Piper two-dimensional element (\ref pipercomp)
-\li <b>"componentElement3D" element:</b> Piper three-dimensional element (\ref pipercomp)
-\li <b>"componentGNode" element:</b> Piper group of nodes (\ref pipercomp)
-\li <b>"componentGElement1D" element:</b> Piper group of one-dimensional element (\ref pipercomp)
-\li <b>"componentGElement2D" element:</b> Piper group of two-dimensional element (\ref pipercomp)
-\li <b>"componentGElement3D" element:</b> Piper group of three-dimensional element (\ref pipercomp)
-\li <b>"componentGGroup" element:</b> Piper group of group (\ref pipercomp)
-\li <b>"componentFrame" element:</b> Piper Frame (\ref pipercomp>
-\li <b>"componentModelParameter" element:</b> Piper parameter (\ref metadataparam>
+\li <b>"componentElement1D" element:</b> Piper one-dimensional element
+\li <b>"componentElement2D" element:</b> Piper two-dimensional element
+\li <b>"componentElement3D" element:</b> Piper three-dimensional element
+\li <b>"componentGNode" element:</b> Piper group of nodes
+\li <b>"componentGElement1D" element:</b> Piper group of one-dimensional element
+\li <b>"componentGElement2D" element:</b> Piper group of two-dimensional element
+\li <b>"componentGElement3D" element:</b> Piper group of three-dimensional element
+\li <b>"componentGGroup" element:</b> Piper group of group
+\li <b>"componentFrame" element:</b> Piper Frame
+\li <b>"componentModelParameter" element:</b> Piper parameter
 
 In addition, the element ordering has to be specified in case the one in the considered FEM format differs from the one chosen in Piper project (VTK definition adopted [VTK documentation (http://www.vtk.org/wp-content/uploads/2015/04/file-formats.pdf)]).
-\n"elementOrdering" element can be used for this purpose. It describes the sequence ordering used to convert FEM element definition to the Piper one.\n
+\n
+\p elementOrdering element can be used for this purpose. It describes the sequence ordering used to convert FE element definition to the Piper one for the following types:\n
+\li tri: triangle element (2D)
+\li quad: quadrangle element (2D)
+\li tetra: tetra element (3D)
+\li pyra: pyramidal element (3D)
+\li penta: wedge element (3D)
+\li hexa: hexahedron element (3D)
 
-\p meshComponent element:\n
-
-
+<b> Example of \p meshComponent element</b>:\n
 \code{.xml}
     <meshComponent>
 		<componentNode>kw kw</componentNode>
@@ -130,12 +133,12 @@ In addition, the element ordering has to be specified in case the one in the con
     </meshComponent>
 \endcode
 
-Example of \p meshComponent element for Pamcrash format.\n
+<b> Example of \p meshComponent element for Pamcrash &copy; format</b>:\n
 
 \code{.xml}
-    <meshComponent>
+	<meshComponent>
 		<componentNode>NODE</componentNode>
-		<componentElement1D>BEAM SPRING</componentElement1D>
+		<componentElement1D>BEAM SPRING/</componentElement1D>
 		<componentElement2D>SHELL</componentElement2D>
 		<componentElement3D>SOLID</componentElement3D>
 		<componentGNode>GROUP</componentGNode>
@@ -148,27 +151,28 @@ Example of \p meshComponent element for Pamcrash format.\n
 		<elementOrdering>
 			<penta>1 2 5 4 3 6</penta>
 		</elementOrdering>
-    </meshComponent>
+	</meshComponent>
 \endcode
 
-Example of \p meshComponent element for LS-Dyna format.\n
+<b> Example of \p meshComponent element for LS-DYNA &copy; format</b>:\n
 
 \code{.xml}
-    <meshComponent>
-    	<componentNode>*NODE</componentNode>
-    	<componentElement1D>*ELEMENT_BEAM *ELEMENT_DISCRETE</componentElement1D>
-    	<componentElement2D>*ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS</componentElement2D>
-    	<componentElement3D>*ELEMENT_SOLID</componentElement3D>
-    	<componentGNode>*SET_NODE_LIST_TITLE</componentGNode>
-    	<componentGElement1D>*SET_BEAM_TITLE</componentGElement1D>
-    	<componentGElement2D>*SET_SHELL_LIST_TITLE</componentGElement2D>
-    	<componentGElement3D>*SET_SOLID_TITLE</componentGElement3D>
-    	<componentGGroup>*SET_PART_LIST_TITLE</componentGGroup>
-    	<componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
-    	<elementOrdering>
-    		<penta>1 2 5 4 3 6</penta>
-    	</elementOrdering>	
-    </meshComponent>
+	<meshComponent>
+		<componentNode>*NODE</componentNode>
+		<componentElement1D>*ELEMENT_BEAM *ELEMENT_DISCRETE</componentElement1D>
+		<componentElement2D>*ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA</componentElement2D>
+		<componentElement3D>*ELEMENT_SOLID</componentElement3D>
+		<componentGNode>*SET_NODE_LIST_TITLE *PART</componentGNode>
+		<componentGElement1D>*SET_BEAM_TITLE *PART</componentGElement1D>
+		<componentGElement2D>*SET_SHELL_LIST_TITLE *PART *SET_SHELL_LIST</componentGElement2D>
+		<componentGElement3D>*SET_SOLID_TITLE *PART</componentGElement3D>
+		<componentGGroup>*SET_PART_LIST_TITLE *PART</componentGGroup>
+		<componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
+		<componentModelParameter>*MAT_ELASTIC_TITLE *MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA</componentModelParameter>
+		<elementOrdering>
+			<penta>1 2 5 4 3 6</penta>
+		</elementOrdering>	
+	</meshComponent>
 \endcode
 	
 [VTK documentation (http://www.vtk.org/wp-content/uploads/2015/04/file-formats.pdf)]: http://www.vtk.org/wp-content/uploads/2015/04/file-formats.pdf
@@ -556,6 +560,7 @@ Three-dimensional element:
 This element defines the group in PIPER model and adds content to it. \p type: defines type of group content (Node, Element3D, Element2D, Element1D, Group)
 \li "setId": creates a new Piper group or activates an already created one.
 \li "setName": sets a name group.
+\li "setPart": true/false, true to indicate that this group is a part of the finite element model
 \li "addInGroup": sets group content in the active group.
 
 Example of group of three-dimensional elements:

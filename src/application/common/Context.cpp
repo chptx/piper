@@ -301,6 +301,8 @@ void Context::setModelProperties(std::string const& lengthUnit)
     emit modelChanged();
     m_target.convertToUnit(units::strToLength.at(m_model.metadata().lengthUnit()));
     emit targetChanged();
+    m_env.scaleEnvModels(m_model.metadata().lengthUnit());
+    emit envChanged();
     Context::log() << INFO << "Changed lengthunit to " << QString::fromStdString(lengthUnit) << lendl;
 }
 
@@ -623,6 +625,9 @@ void Context::setModelProperties(std::string const& lengthUnit)
         // target
         m_target.parseXml(project.RootElement());
         m_target.convertToUnit(units::strToLength.at(model().metadata().lengthUnit()));
+
+        // modules parameters
+        m_moduleParameter.parseXml(project.RootElement());
     }
 
     void Context::writeProject(std::string const& file)
@@ -662,6 +667,8 @@ void Context::setModelProperties(std::string const& lengthUnit)
         element->SetText( piper::hbm::relativePath(_bodyDimDBFileName, filepathabs).generic_string().c_str());
         xmlPiper->InsertEndChild(element);
 
+        // modules parameters
+        m_moduleParameter.serializeXml(project.RootElement());
 
         // write tinyxml document
         project.SaveFile(file.c_str());
