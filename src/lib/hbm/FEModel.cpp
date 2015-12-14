@@ -1052,8 +1052,8 @@ namespace piper {
 			//modelreader->read( file, this);
             vtkUnstructuredGridPIPER vtkMesh(*this);
             vtkMesh.read(file);
-            vtkMesh.updateFEmodelNode(*this);
-            vtkMesh.updateFEmodelElement(*this);
+            vtkMesh.generateFEmodelNodes(*this);
+            vtkMesh.generateFEmodelElements(*this);
 		}
 
 		void FEModel::readModelMetadata(const std::string& filemetadata) {

@@ -3,6 +3,7 @@
 
 #include "hbm/FEModel.h"
 #include "MeshMesquiteTag.h"
+#include "vtkPolyData.h"
 
 #ifdef WIN32
 #	ifdef meshoptimizer_EXPORTS
@@ -29,7 +30,17 @@ namespace piper {
             void optimizeMesh_ShapeSizeImprover();
 
 			// 2D smoothing
-			bool optimizeMesh_SurfaceLaplace();
+			/// <summary>
+			/// Smoothes the mesh surface using Laplace smoothing (see http://www.vtk.org/doc/nightly/html/classvtkSmoothPolyDataFilter.html).
+			/// </summary>
+			/// <param name="mesh">The mesh to smooth.</param>
+			void optimizeMesh_SurfaceLaplaceSmooth(vtkPolyData *mesh);
+
+			/// <summary>
+			/// Smoothes the mesh surface using vtkWindowedSincPolyDataFilter (see http://www.vtk.org/doc/nightly/html/classvtkWindowedSincPolyDataFilter.html).
+			/// </summary>
+			/// <param name="mesh">The mesh to smooth.</param>
+			void optimizeMesh_SurfaceTaubinSmooth(vtkPolyData *mesh);
 
         public:
             meshOptimizer() : myTags(new MeshMesquiteTag){};

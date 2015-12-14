@@ -396,7 +396,7 @@ namespace piper {
                 if (myoptimizer->isOptimized())
                     myoptimizer->setOtimized(false);
                 hbm::FEModel const& fem = hbm->fem();
-
+				
                 hbm::VId vid_ignore;
                 if (!m_option[QUALITY_OPT::evaluatedBone]) {
                     // ignore bones entities: define ids of elements of boens entities to be ignored when part with pooor quality are identified

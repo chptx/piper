@@ -1,6 +1,8 @@
 ﻿#include "meshOptimizer.h"
 
 #include <Eigen/Dense>
+#include "vtkSmoothPolyDataFilter.h"
+#include "vtkWindowedSincPolyDataFilter.h"
 
 namespace piper {
     namespace meshoptimizer {
@@ -404,44 +406,32 @@ namespace piper {
             myUntangle.quality_assessor().get_inverted_element_count(nbinverted, tmp, err);
             return (nbinverted + tmp);
         }
-
+				
+		void meshOptimizer::optimizeMesh_SurfaceLaplaceSmooth(vtkPolyData *mesh)
+		{
+			vtkSmoothPolyDataFilter *smoother = vtkSmoothPolyDataFilter::New();
+			smoother->SetInputData(mesh);
+			smoother->SetRelaxationFactor(0.1);
+			smoother->SetNumberOfIterations(50);
+			smoother->Update();			
+			// copy new vertex positions from the output object back to the original mesh
+			for (int i = 0; i < mesh->GetNumberOfPoints(); i++)
+				mesh->GetPoints()->SetPoint(i, smoother->GetOutput()->GetPoint(i));
+		}
 
 		/// <summary>
-		/// Smoothes the mesh surface using Laplace smoothing.
+		/// Smoothes the mesh surface using vtkWindowedSincPolyDataFilter (see http://www.vtk.org/doc/nightly/html/classvtkWindowedSincPolyDataFilter.html).
 		/// </summary>
-		/// <returns>Error indicator. False in case of a success, true in case of a failure.</returns>
-		bool meshOptimizer::optimizeMesh_SurfaceLaplace()
+		/// <param name="mesh">The mesh to smooth.</param>
+		void meshOptimizer::optimizeMesh_SurfaceTaubinSmooth(vtkPolyData *mesh)
 		{
-			Mesquite2::MsqPrintError err(std::cout);
-			Mesquite2::InstructionQueue queue1;
-			Mesquite2::IdealWeightInverseMeanRatio  shape_metric;
-	//		Mesquite2::EdgeLengthQualityMetric lapl_met;
-
-		//	lapl_met.set_averaging_method(Mesquite2::QualityMetric::RMS);
-			// creates the laplacian smoother procedures
-			Mesquite2::SmartLaplacianSmoother lapl1;
-			Mesquite2::QualityAssessor stop_qa = Mesquite2::QualityAssessor();//(&shape_metric);
-			stop_qa.add_quality_assessment(&shape_metric);
-			//stop_qa.add_quality_assessment(&lapl_met);
-			// Set stopping criterion
-			Mesquite2::TerminationCriterion sc2;
-			sc2.add_iteration_limit(2);
-			if(err) return true;
-			lapl1.set_outer_termination_criterion(&sc2);
-			queue1.add_quality_assessor(&stop_qa, err);
-			if (err) return true;
-			queue1.set_master_quality_improver(&lapl1, err);
-			if (err) return true;
-			queue1.add_quality_assessor(&stop_qa, err);
-			if (err) return true;
-
-			Mesquite2::SphericalDomain sd = Mesquite2::SphericalDomain(Mesquite2::Vector3D(30, 40, 50), 60);
-
-			Mesquite2::MeshDomainAssoc mesh_and_domain = Mesquite2::MeshDomainAssoc(this, &sd, false, true, true);
-
-			queue1.run_instructions(&mesh_and_domain, err);
-
-			return err;
+			vtkWindowedSincPolyDataFilter *smoother = vtkWindowedSincPolyDataFilter::New();
+			smoother->SetInputData(mesh);
+			smoother->SetNumberOfIterations(50);
+			smoother->Update();
+			// copy new vertex positions from the output object back to the original mesh
+			for (int i = 0; i < mesh->GetNumberOfPoints(); i++)
+				mesh->GetPoints()->SetPoint(i, smoother->GetOutput()->GetPoint(i));
 		}
 
         void meshOptimizer::set_all_fixed_flags(bool value, Mesquite2::MsqError& err) {

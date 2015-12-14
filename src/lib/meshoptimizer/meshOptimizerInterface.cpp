@@ -4,6 +4,8 @@
 #include "meshQualityVTK.h"
 #include "meshOptimizer.h"
 
+#include "hbm\MeshLoaderVTK.h"
+
 #include <algorithm>
 #include <set>
 
@@ -166,10 +168,14 @@ namespace piper {
 			for (hbm::VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
 				femoptim.set<hbm::Node>(m_fem->get<hbm::Node>(*itn));
 			}
-			myoptimizer.setMesh(femoptim, DIM::only2D); // set the temp mesh as the current one
-			piper::hbm::vtkUnstructuredGridPIPER* m_mesh;
-
-			myoptimizer.optimizeMesh_SurfaceLaplace();
+			myoptimizer.setMesh(femoptim); // set the temp mesh as the current one
+			// create a VTK representation of the femoptim mesh
+			piper::hbm::vtkUnstructuredGridPIPER m_mesh(femoptim);
+			
+			//myoptimizer.optimizeMesh_SurfaceLaplaceSmooth(m_mesh.get2DElements());
+			myoptimizer.optimizeMesh_SurfaceTaubinSmooth(m_mesh.get2DElements());
+			// propagate the changes back to femoptim
+			m_mesh.updateFEmodelNodes(femoptim);
 		}
 
         void meshOptimizerInterface::optimizeMeshQuality(hbm::Id const id) {
