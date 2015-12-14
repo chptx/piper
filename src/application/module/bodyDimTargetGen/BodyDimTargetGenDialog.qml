@@ -52,7 +52,7 @@ Item {
         property int margin: 10
 
     ColumnLayout {
-        Rectangle {
+        Item {
 
             Layout.fillWidth: true
             height:250
