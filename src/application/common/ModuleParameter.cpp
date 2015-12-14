@@ -46,7 +46,16 @@ void ModuleParameter::parseXml(const tinyxml2::XMLElement* parentElement)
 
 void ModuleParameter::serializeXml(tinyxml2::XMLElement* parentElement) const
 {
-
+    tinyxml2::XMLElement* xmlParameter= parentElement->GetDocument()->NewElement("moduleParameter");
+    parentElement->InsertEndChild(xmlParameter);
+    for (QString key : m_parameter.keys()) {
+        tinyxml2::XMLElement* xmlValue = xmlParameter->GetDocument()->NewElement("parameterValue");
+        QStringList moduleValue = key.split('_');
+        xmlValue->SetAttribute("module", moduleValue.at(0).toLatin1().data());
+        xmlValue->SetAttribute("parameter", moduleValue.at(1).toLatin1().data());
+        xmlValue->SetText(m_parameter.value(key).toByteArray().data());
+        xmlParameter->InsertEndChild(xmlValue);
+    }
 }
 
 QString ModuleParameter::key(std::string const& moduleName, std::string const& parameterName)
