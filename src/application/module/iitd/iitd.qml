@@ -116,17 +116,17 @@ Item {
                                 myIitd.setTool(a);
                             }
                         }
-                        RadioButton {id: plotPointTool; text: "Plot Point"; exclusiveGroup: radioTools ; checked: flase ;property int a: 1;
+                        RadioButton {id: plotPointTool; text: "Plot Point"; exclusiveGroup: radioTools ; checked: false ;property int a: 1;
                             onClicked:{
                                 myIitd.setTool(a);
                             }
                         }
-                        RadioButton {id: plotLineTool; text: "Plot Line"; exclusiveGroup: radioTools ; checked: flase ;property int a: 2;
+                        RadioButton {id: plotLineTool; text: "Plot Line"; exclusiveGroup: radioTools ; checked: false ;property int a: 2;
                             onClicked:{
                                 myIitd.setTool(a);
                             }
                         }
-                        RadioButton {id: plotPlaneTool; text: "Plot Plane"; exclusiveGroup: radioTools ; checked: flase ;property int a: 3;
+                        RadioButton {id: plotPlaneTool; text: "Plot Plane"; exclusiveGroup: radioTools ; checked: false ;property int a: 3;
                             onClicked:{
                                 clipZX.checked = true;
                                 myIitd.setClipAxis(3);
