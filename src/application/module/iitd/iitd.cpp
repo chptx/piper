@@ -243,9 +243,8 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 	}
 
 
-	void iitd::updateLine(int thick, int length){
+	void iitd::updateLine(int thick){
 		modelDisplayGLWidget->frameLineWidth = thick;
-		modelDisplayGLWidget->frameLineLength = length;
 		modelDisplayGLWidget->update();
 	}
 
@@ -273,7 +272,7 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 
 	void iitd::setBodyRegion(int bodyRegion){
 		modelDisplayGLWidget->bodyRegionActive = bodyRegion;
-		Context::log() << INFO << "Set Body region " << modelDisplayGLWidget->bodyRegionActive << lendl;
+		//Context::log() << INFO << "Set Body region " << modelDisplayGLWidget->bodyRegionActive << lendl;
 	}
 	//NEW CONTOUR ================================================================================================
 
@@ -296,17 +295,11 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 				std::cout << "Activating PLOT PLANE Tool \n";
 				QApplication::setOverrideCursor(QCursor(Qt::CrossCursor));
 				break;
-			case 4:
-				std::cout << "Activating EDIT CONTOUR MODE \n";
-				QApplication::setOverrideCursor(QCursor(Qt::CrossCursor));
-				modelDisplayGLWidget->vpoint.clear();
-				modelDisplayGLWidget->cpoint.clear();
-				modelDisplayGLWidget->contourDisplay(bodyRegionNumb, contourNumb);
-				break;
 		}
 	}
 
 	void iitd::makeFrames(int n){
+		QApplication::setOverrideCursor(QCursor(Qt::ArrowCursor));
 		modelDisplayGLWidget->makeFrames(n);
 	}
 

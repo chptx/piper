@@ -124,7 +124,7 @@ namespace piper {
 				file.open(modelFilePath.string(), ios::in);
 				if(!file.is_open())	{
 					stringstream str;
-					str << "[FAILED] Parse model file: " << endl;
+                    str << "Parse model file: " << endl;
 					str << "Can not open model file: " << modelFilePath.string() << endl;
 					throw std::runtime_error(str.str().c_str());
 					return m_context.incfiles;

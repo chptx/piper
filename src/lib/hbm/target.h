@@ -14,6 +14,7 @@
 #include <string>
 #include <list>
 #include <map>
+#include <array>
 
 #include <tinyxml/tinyxml2.h>
 
@@ -103,6 +104,20 @@ protected:
 
 /** A class to represent a landmark position target.
  */
+class HBM_EXPORT FixedBoneTarget : public AbstractTarget {
+public:
+
+    std::string bone;
+
+    /// @return a string representation of the target type
+    static std::string type() {return "FixedBone";}
+
+    void parseXml(const tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+};
+
+/** A class to represent a landmark position target.
+ */
 class HBM_EXPORT LandmarkTarget : public AbstractTarget, public TargetUnit {
 public:
 
@@ -135,8 +150,13 @@ public:
      */
     typedef std::map<unsigned int, double> ValueType;
 
+    /// true: this dof is controlled by the target, false: it is not
+    typedef std::array<bool, 6> MaskType;
+
     ValueType const& value() const {return m_value;}
     void setValue(ValueType const& value);
+
+    MaskType mask() const;
 
     void parseXml(const tinyxml2::XMLElement* element);
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
@@ -216,6 +236,8 @@ public:
 
     /// the list of anthropometric length targets
     std::list<AnthropometricLengthTarget> anthropometricLength;
+    /// the list of fixed bones
+    std::list<FixedBoneTarget> fixedBone;
     /// the list of landmark targets
     std::list<LandmarkTarget> landmark;
     /// the list of joint targets

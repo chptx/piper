@@ -81,13 +81,13 @@ Item {
                             id: myPersonalizeTab
                         }
                     }
-                    Tab {
-                        title: "Landmarks"
-                        Layout.fillWidth: true
-                        LandmarksTab {
-                            id: myLandmarksTab
-                        }
-                    }
+//                    Tab {
+//                        title: "Landmarks"
+//                        Layout.fillWidth: true
+//                        LandmarksTab {
+//                            id: myLandmarksTab
+//                        }
+//                    }
                 }
             }
             Rectangle {
@@ -104,117 +104,103 @@ Item {
             Layout.fillHeight: true
             ColumnLayout {
                 width: parent.width
+                ExclusiveGroup {
+                    id: group
+                    onCurrentChanged: {
+                        current.checked = true
+                        if(framesMake.checked == true){
+                            makeFramesOptions.visible = true;
+                        }else{
+                            makeFramesOptions.visible = false;
+                        }
+                    }
+                }
 
                 CollapsibleGroupBox {
                     Layout.fillWidth: true
                     title: "Tools"
-                    ColumnLayout {
-                      anchors.centerIn: parent
-                      RowLayout{
-                          Button{
-                              iconSource: "qrc:///module/iitd/icon/cursor.png"
-                              tooltip: "Default Cursor"
-                              checkable: true
-                              checked: true
-                              exclusiveGroup: group
-                              onClicked:{
-                                  myIitd.setTool(0);
-                              }
-                          }
-                      }
-                    }
-                }
-                ExclusiveGroup {
-                    id: group
-                    onCurrentChanged: {
-                            current.checked = true
-                    }
-                }
-
-                CollapsibleGroupBox {
-                    Layout.fillWidth: true
-                    title: "Plotting"
-                    ColumnLayout {
-                      anchors.centerIn: parent
-                      RowLayout{
-                          Button{
-                              tooltip: "Plot Point"
-                              checkable: true
-                              exclusiveGroup: group
-                              iconSource: "qrc:///module/iitd/icon/plot_point.png"
-                              onClicked:{
-                                  myIitd.setTool(1);
-                              }
-                          }
-                          Button{
-                              tooltip: "Plot Line"
-                              checkable: true
-                              exclusiveGroup: group
-                              iconSource: "qrc:///module/iitd/icon/plot_line.png"
-                              onClicked:{
-                                  myIitd.setTool(2);
-                              }
-                          }
-                          Button{
-                              tooltip: "Plot Plane"
-                              checkable: true
-                              exclusiveGroup: group
-                              iconSource: "qrc:///module/iitd/icon/plot_plane.png"
-                              onClicked:{
-                                  myIitd.setTool(3);
-                              }
-                          }
-                      }
-                    }
-                }
-                CollapsibleGroupBox {
-                    Layout.fillWidth: true
-                    title: "Contour Editing"
-                    ColumnLayout {
-                      anchors.centerIn: parent
-                      RowLayout{
-                          Button{
-                              tooltip: "Add Contour Point"
-                              checkable: true
-                              exclusiveGroup: group
-                              iconSource: "qrc:///module/iitd/icon/contour_pt_add.png"
-                              onClicked:{
-                                  myIitd.addContourPoint();
-                              }
-                          }
-                          Button{
-                              tooltip: "Delete Contour Point"
-                              checkable: true
-                              exclusiveGroup: group
-                              iconSource: "qrc:///module/iitd/icon/contour_pt_delete.png"
-                              onClicked:{
-                                  myIitd.removeContourPoint();
-                              }
-                          }
-                          Button{
-                              tooltip: "Modify Contour Point"
-                              checkable: true
-                              exclusiveGroup: group
-                              iconSource: "qrc:///module/iitd/icon/contour_pt_edit.png"
-                              onClicked:{
-                                  myIitd.setTool(4);
-                              }
-                          }
-                      }
-                  }
-                }
-                CollapsibleGroupBox {
-                    Layout.fillWidth: true
-                    title: "Frame Editing"
-                    ColumnLayout {
-                        anchors.centerIn: parent
+                    ColumnLayout{
                         RowLayout{
-                            Button{
-                                id: framesMake
-                                tooltip: "Make Frames"
-                                checkable: true
-                                exclusiveGroup: group
-                                iconSource: "qrc:///module/iitd/icon/frame_make.png"
+                            ColumnLayout {
+                              anchors.centerIn: parent
+                              RowLayout{
+                                  anchors.centerIn: parent;
+                                  Button{
+                                      iconSource: "qrc:///module/iitd/icon/cursor.png"
+                                      tooltip: "Default Cursor"
+                                      checkable: true
+                                      checked: true
+                                      exclusiveGroup: group
+                                      onClicked:{
+                                          myIitd.setTool(0);
+                                      }
+                                  }
+                                  Button{
+                                      tooltip: "Plot Plane"
+                                      checkable: true
+                                      exclusiveGroup: group
+                                      iconSource: "qrc:///module/iitd/icon/plot_plane.png"
+                                      onClicked:{
+                                          myIitd.setTool(3);
+                                      }
+                                  }
+                                  Button{
+                                      tooltip: "Contour Editing"
+                                      checkable: true
+                                      exclusiveGroup: group
+                                      iconSource: "qrc:///module/iitd/icon/contour_pt_edit.png"
+                                      onClicked:{
+                                          myIitd.setTool(1);
+                                      }
+                                  }
+                                  Button{
+                                      id: framesMake
+                                      tooltip: "Make Frames"
+                                      checkable: true
+                                      exclusiveGroup: group
+                                      iconSource: "qrc:///module/iitd/icon/frame_make.png"
+                                      onClicked:{
+                                          myIitd.makeFrames(framesNumb.value);
+                                      }
+                                  }
+                              }
+                            }
+                        }
+
+                        RowLayout{
+                            ColumnLayout{
+                                anchors.centerIn: parent
+                                GroupBox{
+                                    id: makeFramesOptions
+                                    visible: false;
+                                    title:"Make Frames"
+                                    ColumnLayout{
+                                        RowLayout{
+                                            Label{ text:"No. of Frames"}
+                                            SpinBox { id: framesNumb;
+                                                decimals: 0
+                                                minimumValue: 1
+                                                maximumValue: 999
+                                                stepSize: 1
+                                                value: 1
+                                                onValueChanged: {
+                                                    frameNumb.maximumValue = framesNumb.value;
+                                                    myIitd.makeFrames(framesNumb.value);
+                                                }
+                                            }
+                                        }
+                                        RowLayout{
+                                            Label{ text:"Frame No."}
+                                            SpinBox { id: frameNumb;
+                                                decimals: 0
+                                                minimumValue: 1
+                                                maximumValue: 999
+                                                stepSize: 1
+                                                value: 1
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }

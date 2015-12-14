@@ -1,0 +1,49 @@
+/*! \page modulePhysPosiInter Physics-based Interactive Positioning Module
+
+This module implements a lightweight physics simulation which enables the user to interactively position the human body model.
+
+\section secModulePhysPosiInter3dView 3D View
+
+\image html modulePhysPosi_3dView.png "Multiple 3d views, bone frames are displayed"
+\image latex modulePhysPosi_3dView.png "Multiple 3d views, bone frames are displayed" width=0.8\textwidth
+
+Using the \ref display3DContext this module shows to the user:
+- the skin envelop of the model in semi translucent pink if the skin entity has been defined in \ref metadataentity.
+- the bones geometry in white (for bones \ref metadataentity defined in PIPER model)
+- environment elements
+- various frames can displayed or hidden using the visualization controller :
+
+\image html modulePhysPosi_3dViewControl.png "Visualization controller"
+\image latex modulePhysPosi_3dViewControl.png "Visualization controller" width=0.25\textwidth
+
+\section secPhysPosiInterControl Interactive positioning
+
+The positioning process can be started, stopped and reset. The \c Deformation button sends you directly to the \ref modulePhysPosiDeform:
+-# the current user-defined targets are saved to the application target list
+-# the \ref modulePhysPosiDeform is started
+-# the previously saved targets are loaded in the Deformation module
+\image html modulePhysPosi_simulationController.png
+
+The bones which remains fixed during the positioning can be selected, at least a bone should be fixed.
+\image html modulePhysPosi_fixedBonesController.png
+\image latex modulePhysPosi_fixedBonesController.png width=0.25\textwidth
+
+The cinematic joints defined in the HBM can be controlled (according to their degrees of freedom)
+\image html modulePhysPosi_jointController.png
+
+Any pair of frames can be selected and their relative translation or rotation controlled. The available frames are:
+- the bone inertia frames (automatically created), prefixed by \c B_
+- the anatomical frames defined by landmarks (automatically created when landmarks are defined on the ), prefixed by \c A_
+- the world origin frame, prefixed by \c W_
+\warning Translation and rotation parameters cannot be controlled \b both in the same controller, but two controllers can be created.
+
+\image html modulePhysPosi_frameController.png
+
+The current user defined targets can be saved in the application target list.
+\image html modulePhysPosi_targetController.png
+
+\section secModulePhysPosiInterParam Parameters
+- <b>voxel size</b>: the input hbm geometry is rasterized in a 3d grid to prepare the simulation model. This parameter controls the size of the voxels of this grid. This value can be decreased if you encounter <em>topological</em> problems in the interactive model (such as close parts being attached one to each other). This value can be decreased to make the module loading faster.
+- <b>affine density</b>: this parameter controls the density of affine degrees of freedom in the flesh volume. For this Interactive module it can be kept to 0.
+
+*/

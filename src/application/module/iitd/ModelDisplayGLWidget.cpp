@@ -103,6 +103,12 @@ void ModelDisplayGLWidget::initializeGL()
 
 	glEnable(GL_CULL_FACE);
 	glEnable(GL_DEPTH_TEST);
+
+	// round points
+	glEnable(GL_POINT_SMOOTH);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
 	m_program = new QOpenGLShaderProgram(this);
 	bool result = m_program->addShaderFromSourceCode(QOpenGLShader::Vertex, vertexShaderSource);
 	result = m_program->addShaderFromSourceCode(QOpenGLShader::Fragment, fragmentShaderSource);
@@ -187,6 +193,7 @@ void ModelDisplayGLWidget::paintGL()
 		renderNewContour();
 		renderLine();
 		renderPoint();
+		renderActivePoint();
 	}
 	
 }
@@ -809,6 +816,16 @@ void ModelDisplayGLWidget::mouseMoveEvent(QMouseEvent* event)
 		}
 
 		update();
+	}
+	else if (event->buttons() & Qt::LeftButton)
+	{
+		if (event->modifiers() & Qt::ControlModifier)
+		{
+			QApplication::setOverrideCursor(QCursor(Qt::ClosedHandCursor));
+
+
+		}
+		QApplication::setOverrideCursor(QCursor(Qt::ArrowCursor));
 	}
 
 	xlast = x;
@@ -2956,7 +2973,7 @@ void ModelDisplayGLWidget::repositioning(){
 		//Hip
 
 
-		if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip")){
+		if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip") && m_meta.hasLandmark("lhip_thigh_inter_a") && m_meta.hasLandmark("lhip_thigh_inter_b") && m_meta.hasLandmark("lhip_thigh_inter_c") && m_meta.hasLandmark("rhip_thigh_inter_a") && m_meta.hasLandmark("rhip_thigh_inter_b") && m_meta.hasLandmark("rhip_thigh_inter_c")){
 
 			Context::log() << "Knee Repositioning starts for angle " << flexion_angle << lendl;
 //			Context::log() << timeBeginPeriod << lendl;
@@ -2985,7 +3002,7 @@ void ModelDisplayGLWidget::repositioning(){
 				m_meta.map_mod_coord[*it] = modcord;
 			}
 			/*backup_concept*/
-			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord);
+			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 			m_meta.setids.clear();
 //			m_meta.setids = hip_test;
 //			Context::log() << timeEndPeriod << lendl;
@@ -3174,17 +3191,19 @@ vector<piper::hbm::Contour*> ModelDisplayGLWidget::getBodyRegion(piper::hbm::Met
 
 void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 	 if(!Context::instance().model().empty()) {		 
-		
 		Metadata& m_meta = Context::instance().model().metadata();
 		m_meta.m_hbm_contours.sort_all();
 		int i = 0;
 
 		vector<float>* pcoordcontourbuffer = NULL;
 		vector<float>* ccoordcontourbuffer = NULL;
+
 		pcoordcontourbuffer = &vpoints;
 		ccoordcontourbuffer = &cpoints;
 
 		vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
+		selectedBodyRegionNo = body_region;
+
 		if(bodyRegion.size()){
 			float x , y , z, xi, yi, zi;
 			if (contour_no == NULL){
@@ -3240,6 +3259,7 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 				//vpoints.clear();
 			}
 			else{
+				selectedContourNo = contour_no;
 				if (bodyRegion.at(contour_no)->contour_points.size()){
 					int flag = 0;
 					int j = 0;
@@ -3944,6 +3964,8 @@ void ModelDisplayGLWidget::addContourPoint(){
 					vpoint.clear();
 					update();
 					piper::Contour::ContourPointsDisplay::ContourPointsDisplay();
+
+					cout << "Added contour pt after : " << selectedContourPtNo << " in contour " << selectedContourNo << " in Body Region " << selectedBodyRegionNo << "\n";
 				}
 			}
 		}
@@ -3971,6 +3993,8 @@ void ModelDisplayGLWidget::removeContourPoint(){
 					}
 					update();
 					piper::Contour::ContourPointsDisplay::ContourPointsDisplay();
+
+					cout << "Deleted contour pt : " << selectedContourPtNo << " in contour " << selectedContourNo << " in Body Region " << selectedBodyRegionNo << "\n";
 				}
 			}
 		}
@@ -4122,7 +4146,6 @@ void ModelDisplayGLWidget::renderLine(){
 	m_program->setAttributeArray(m_colAttr, GL_FLOAT, cline.data(), 3);
 	vector<float>::size_type numLineVertices = vline.size() / 3;
 	glDrawArrays(GL_LINES, 0, numLineVertices);
-	Context::log() << INFO << "Line Size :: " << vline.size() << lendl;
 
 	m_program->setUniformValue(m_nocolormixing, 0);
 	m_program->disableAttributeArray(m_posAttr);
@@ -4134,7 +4157,7 @@ void ModelDisplayGLWidget::renderPoint(){
 	m_program->enableAttributeArray(m_colAttr);
 
 	//Change point size
-	glPointSize(10.0f);
+	glPointSize(5);
 	m_program->setAttributeArray(m_posAttr, GL_FLOAT, vpoint.data(), 3);
 	m_program->setAttributeArray(m_colAttr, GL_FLOAT, cpoint.data(), 3);
 	vector<float>::size_type numLineVertices2 = vpoint.size() / 3;
@@ -4144,15 +4167,34 @@ void ModelDisplayGLWidget::renderPoint(){
 	m_program->disableAttributeArray(m_colAttr);
 }
 
-void ModelDisplayGLWidget::plotPoint(double o1[3]){
-	if (ACTIVE_TOOL == 1){
+void ModelDisplayGLWidget::renderActivePoint(){
+	m_program->enableAttributeArray(m_posAttr);
+	m_program->enableAttributeArray(m_colAttr);
+
+	//Change point size
+	glPointSize(10);
+	m_program->setAttributeArray(m_posAttr, GL_FLOAT, vactivepoint.data(), 3);
+	m_program->setAttributeArray(m_colAttr, GL_FLOAT, cactivepoint.data(), 3);
+	vector<float>::size_type numLineVertices2 = vactivepoint.size() / 3;
+	glDrawArrays(GL_POINTS, 0, numLineVertices2);
+
+	m_program->disableAttributeArray(m_posAttr);
+	m_program->disableAttributeArray(m_colAttr);
+}
+
+void ModelDisplayGLWidget::plotPoint(double o1[3], bool active){
+	if (active){
+		vactivepoint.push_back(o1[0]);		vactivepoint.push_back(o1[1]);		vactivepoint.push_back(o1[2]);
+		cactivepoint.push_back(colorR);		cactivepoint.push_back(colorG);		cactivepoint.push_back(colorB);
+	}
+	else{
 		vpoint.push_back(o1[0]);		vpoint.push_back(o1[1]);		vpoint.push_back(o1[2]);
 		cpoint.push_back(colorR);		cpoint.push_back(colorG);		cpoint.push_back(colorB);
-
-		plottedPoint[0] = o1[0];		plottedPoint[1] = o1[1];		plottedPoint[2] = o1[2];
-
-		update();
 	}
+
+	plottedPoint[0] = o1[0];		plottedPoint[1] = o1[1];		plottedPoint[2] = o1[2];
+
+	update();
 }
 
 void ModelDisplayGLWidget::plotLine(double o1[3], double o2[3]){
@@ -4200,17 +4242,6 @@ void ModelDisplayGLWidget::plotPlane(double o1[3], double o1_far[3], double o2[3
 
 void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 {
-
-	GLfloat winX, winY, z;
-	glm::vec3 NearPlaneCoords, FarPlaneCoords;
-	glm::mat4 modelviewMatrix;
-	glm::mat4 projectionMatrix;
-	glm::mat4 modelviewMatrix_temp;
-	glm::mat4 projectionMatrix_temp;
-	glm::vec4 viewport;
-	float modelview[16];
-	float projection[16];
-
 	if (event->button() == Qt::LeftButton)
 	{
 
@@ -4281,49 +4312,21 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 		}
 		else{
 
-			//QT to OpenGL convention
-			winY = size().height() - event->y() - 1;
-			winX = event->x();
-
-			//Viewport
-			viewport = glm::vec4(0.0f, 0.0f, size().width(), size().height());
-
-			//Model view matrix
-			mat_modelview.copyDataTo(modelview);
-			modelviewMatrix_temp = glm::make_mat4(modelview);
-			modelviewMatrix = glm::transpose(modelviewMatrix_temp);
-
-			//projection matrix
-			mat_proj.copyDataTo(projection);
-			projectionMatrix_temp = glm::make_mat4(projection);
-			projectionMatrix = glm::transpose(projectionMatrix_temp);
-
-			//For near plane
-			glm::vec3 near_screen = glm::vec3(winX, winY, 0);
-			//Unproject
-			NearPlaneCoords = glm::unProject(near_screen, modelviewMatrix, projectionMatrix, viewport);
-			cout << "NearPlaneCoords x: " << NearPlaneCoords.x << " NearPlaneCoords y: " << NearPlaneCoords.y << " NearPlaneCoords z:" << NearPlaneCoords.z << "\r\n";
-
-
-			//For far plane
-			glm::vec3 far_screen = glm::vec3(winX, winY, 1);
-			//Unproject
-			FarPlaneCoords = glm::unProject(far_screen, modelviewMatrix, projectionMatrix, viewport);
-			cout << "FarPlaneCoords x : " << FarPlaneCoords.x << " FarPlaneCoords y : " << FarPlaneCoords.y << " FarPlaneCoords z: " << FarPlaneCoords.z << "\r\n";
+			ModelDisplayGLWidget::Line line = screenToWorld(event->x(), event->y());
 
 			if (draw_plane_pt1[0] == NULL){
-				draw_plane_pt1[0] = NearPlaneCoords.x;			draw_plane_pt1[1] = NearPlaneCoords.y;			draw_plane_pt1[2] = NearPlaneCoords.z;
-				draw_plane_pt2[0] = NearPlaneCoords.x;			draw_plane_pt2[1] = NearPlaneCoords.y;			draw_plane_pt2[2] = NearPlaneCoords.z;
+				draw_plane_pt1[0] = line.x1;			draw_plane_pt1[1] = line.y1;			draw_plane_pt1[2] = line.z1;
+				draw_plane_pt2[0] = line.x1;			draw_plane_pt2[1] = line.y1;			draw_plane_pt2[2] = line.z1;
 
-				draw_plane_pt1_far[0] = FarPlaneCoords.x;		draw_plane_pt1_far[1] = FarPlaneCoords.y;		draw_plane_pt1_far[2] = FarPlaneCoords.z;
-				draw_plane_pt2_far[0] = FarPlaneCoords.x;		draw_plane_pt2_far[1] = FarPlaneCoords.y;		draw_plane_pt2_far[2] = FarPlaneCoords.z;
+				draw_plane_pt1_far[0] = line.x2;		draw_plane_pt1_far[1] = line.y2;		draw_plane_pt1_far[2] = line.z2;
+				draw_plane_pt2_far[0] = line.x2;		draw_plane_pt2_far[1] = line.y2;		draw_plane_pt2_far[2] = line.z2;
 			}
 			else{
 				draw_plane_pt1[0] = draw_plane_pt2[0];			draw_plane_pt1[1] = draw_plane_pt2[1];			draw_plane_pt1[2] = draw_plane_pt2[2];
-				draw_plane_pt2[0] = NearPlaneCoords.x;			draw_plane_pt2[1] = NearPlaneCoords.y;			draw_plane_pt2[2] = NearPlaneCoords.z;
+				draw_plane_pt2[0] = line.x1;			draw_plane_pt2[1] = line.y1;			draw_plane_pt2[2] = line.z1;
 
 				draw_plane_pt1_far[0] = draw_plane_pt2_far[0];	draw_plane_pt2_far[1] = draw_plane_pt2_far[1];	draw_plane_pt1_far[2] = draw_plane_pt2_far[2];
-				draw_plane_pt2_far[0] = FarPlaneCoords.x;		draw_plane_pt2_far[1] = FarPlaneCoords.y;		draw_plane_pt2_far[2] = FarPlaneCoords.z;
+				draw_plane_pt2_far[0] = line.x2;		draw_plane_pt2_far[1] = line.y2;		draw_plane_pt2_far[2] = line.z2;
 
 				if (ACTIVE_TOOL == 2){
 					plotLine(draw_plane_pt1, draw_plane_pt2);
@@ -4334,18 +4337,117 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 			}
 
 		if (plane_pt1 != NULL && plane_pt2 != NULL && plane_pt3 != NULL && ACTIVE_TOOL == 1){
-			double near_point[3] = { NearPlaneCoords.x, NearPlaneCoords.y, NearPlaneCoords.z };
-			double far_point[3] = { FarPlaneCoords.x, FarPlaneCoords.y, FarPlaneCoords.z };
+			double near_point[3] = { line.x1, line.y1, line.z1 };
+			double far_point[3] = { line.x2, line.y2, line.z2 };
 			vector<double> pt = ray_intersection(near_point, far_point, plane_pt1, plane_pt2, plane_pt3);
 
 				double point[3] = { pt.at(0), pt.at(1), pt.at(2) };
-
-				plotPoint(point);
+				if (event->modifiers() & Qt::ControlModifier){
+					plotPoint(point);
+					addContourPoint();
+				}
+				else{
+					nearestPt(point);
+				}
 			}
+			
 
 		}
 	}
+}
 
+ModelDisplayGLWidget::Line ModelDisplayGLWidget::screenToWorld(GLfloat winX, GLfloat winY){
+
+	glm::vec3 NearPlaneCoords, FarPlaneCoords;
+	glm::mat4 modelviewMatrix;
+	glm::mat4 projectionMatrix;
+	glm::mat4 modelviewMatrix_temp;
+	glm::mat4 projectionMatrix_temp;
+	glm::vec4 viewport;
+	float modelview[16];
+	float projection[16];
+
+	//QT to OpenGL convention
+	winY = size().height() - winY - 1;
+
+	//Viewport
+	viewport = glm::vec4(0.0f, 0.0f, size().width(), size().height());
+
+	//Model view matrix
+	mat_modelview.copyDataTo(modelview);
+	modelviewMatrix_temp = glm::make_mat4(modelview);
+	modelviewMatrix = glm::transpose(modelviewMatrix_temp);
+
+	//projection matrix
+	mat_proj.copyDataTo(projection);
+	projectionMatrix_temp = glm::make_mat4(projection);
+	projectionMatrix = glm::transpose(projectionMatrix_temp);
+
+	//For near plane
+	glm::vec3 near_screen = glm::vec3(winX, winY, 0);
+	//Unproject
+	NearPlaneCoords = glm::unProject(near_screen, modelviewMatrix, projectionMatrix, viewport);
+	cout << "NearPlaneCoords x: " << NearPlaneCoords.x << " NearPlaneCoords y: " << NearPlaneCoords.y << " NearPlaneCoords z:" << NearPlaneCoords.z << "\r\n";
+
+
+	//For far plane
+	glm::vec3 far_screen = glm::vec3(winX, winY, 1);
+	//Unproject
+	FarPlaneCoords = glm::unProject(far_screen, modelviewMatrix, projectionMatrix, viewport);
+	cout << "FarPlaneCoords x : " << FarPlaneCoords.x << " FarPlaneCoords y : " << FarPlaneCoords.y << " FarPlaneCoords z: " << FarPlaneCoords.z << "\r\n";
+
+	ModelDisplayGLWidget::Line line;
+
+	line.x1 = NearPlaneCoords.x;	line.y1 = NearPlaneCoords.y;	line.z1 = NearPlaneCoords.z;
+	line.x2 = FarPlaneCoords.x;		line.y2 = FarPlaneCoords.y;		line.z2 = FarPlaneCoords.z;
+
+	return line;
+}
+
+void ModelDisplayGLWidget::nearestPt(double point[3]){
+	double nearestPt[3], minDist;
+	int i = 0;
+	piper::hbm::Id nearestPtID;
+	while (i < vpoints.size()){
+		double xd, yd, zd, dist;
+		xd = vpoints.at(i) - point[0];
+		yd = vpoints.at(i + 1) - point[1];
+		zd = vpoints.at(i + 2) - point[2];
+
+		dist = (xd*xd) + (yd*yd) + (zd*zd);
+
+		if (i == 0){
+
+			minDist = dist;
+
+			nearestPt[0] = vpoints.at(i);
+			nearestPt[1] = vpoints.at(i+1);
+			nearestPt[2] = vpoints.at(i+2);
+		}
+
+		if (minDist > dist){
+			minDist = dist;
+
+			nearestPt[0] = vpoints.at(i);
+			nearestPt[1] = vpoints.at(i + 1);
+			nearestPt[2] = vpoints.at(i + 2);
+
+			selectedContourPtNo = i/3;
+		}
+
+		i+=3;
+	}
+	vactivepoint.clear();
+	cactivepoint.clear();
+	plotPoint(nearestPt, true);
+}
+
+void ModelDisplayGLWidget::keyPressEvent(QKeyEvent* event){
+	if (Qt::Key_Delete == event->key()){
+		if (ACTIVE_TOOL == 1){
+			removeContourPoint();
+		}
+	}
 }
 
 //Compute ray intersection here.

@@ -8,6 +8,7 @@
         <file>module/testSofa/testSofa.qml</file>
         <file>module/sofaSmoothing/sofaSmoothing.qml</file>
         <file>module/sofaPositioning/sofaPositioning.qml</file>
+        <file>qml/ModelPropertiesDialog.qml</file>
         <file>module/sofaDisplay/DisplayOptionsTab.qml</file>
         <file>module/sofaDisplay/DisplayToolsTab.qml</file>
         <file>module/sofaDisplay/QualityOptionsTab.qml</file>
@@ -15,10 +16,11 @@
         <file>module/scalingParameter/scalingParameter.qml</file>
         <file>module/sofaPositioning/FrameController.qml</file>
         <file>module/sofaPositioning/JointController.qml</file>
+        <file>module/meshOptimizing/meshOptimizing.qml</file>
+        <file>module/bodyDimTargetGen/BodyDimTargetGenDialog.qml</file>
         <file>icon/module_personalizing_kriging.png</file>
         <file>icon/module_display.png</file>
         <file>icon/module_parameter.png</file>
-        <file>icon/module_positioning_physics.png</file>
         <file>icon/module_check.png</file>
         <file>icon/module_smoothing.png</file>
         <file>qml/ImportFEModelDialog.qml</file>
@@ -32,6 +34,8 @@
         <file>qml/LengthUnitChooser.qml</file>
         <file>icon/list-add.png</file>
         <file>icon/list-remove.png</file>
+        <file>qml/ModuleParameter.qml</file>
+        <file>module/sofaPositioning/sofaPositioningFEM.qml</file>
 	<file>module/iitd/PersonalizeTab.qml</file>
 	<file>module/iitd/LandmarksTab.qml</file>
 	<file>icon/module_iitd.png</file>
@@ -46,5 +50,11 @@
 	<file>module/iitd/icon/plot_plane.png</file>
 	<file>module/iitd/icon/plot_point.png</file>
 	<file>module/iitd/icon/slice.png</file>
+        <file>icon/configure.png</file>
+        <file>module/sofaPositioning/sofaDeforming.qml</file>
+        <file>icon/arrow-right.png</file>
+        <file>icon/arrow-left.png</file>
+        <file>icon/module_physics_positioning_deformation.png</file>
+        <file>icon/module_physics_positioning_interactive.png</file>
     </qresource>
 </RCC>

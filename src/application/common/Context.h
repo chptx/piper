@@ -11,13 +11,14 @@
 #	define PIPERCOMMON_EXPORT
 #endif
 
+#include <boost/filesystem.hpp>
+
 #include <QObject>
 #include <QList>
 #include <QUrl>
 #include <QStringList>
 #include <QTextStream>
 #include <QCoreApplication>
-#include <QTime>
 
 #include <QFutureWatcher>
 
@@ -30,6 +31,7 @@
 #include "hbm/target.h"
 
 #include "message.h"
+#include "ModuleParameter.h"
 
 namespace piper {
 
@@ -40,26 +42,30 @@ namespace piper {
 class PIPERCOMMON_EXPORT Context : public QObject
 {
     Q_OBJECT
-	Q_PROPERTY(bool checkRequired NOTIFY checkRequired)
+    Q_PROPERTY(bool checkRequired NOTIFY checkRequired) // TODO this property / signal should not exist
 	Q_PROPERTY(bool isBusy READ isBusy NOTIFY isBusyChanged)
 	Q_PROPERTY(bool hasModel READ hasModel NOTIFY modelChanged)
     //Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
 	Q_PROPERTY(QUrl projectFile READ projectFile NOTIFY projectFileChanged)
 	Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
     Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
+    Q_PROPERTY(QString modelLengthUnit READ modelLengthUnit)
+    Q_PROPERTY(QString bodyDimDBFileName READ bodyDimDBFileName WRITE setBodyDimDBFileName)
 
 public:
     /// @return the unique context
     static Context& instance();
-
-    /// Use it to measure duration of operations
-    QTime timingProjectAction, timing;
 
     void setBusyProject(bool busy);
 	void setBusyModel(bool busy);
 	void setBusyTarget(bool busy);
 	void setBusyEnv(bool busy);
 	bool isBusy() const;
+
+    /** @return a safe temporary dir to be used in the piper application
+     * @todo make it process dependent to avoid clashes when several application run at the same time.
+     */
+    std::string tempDirectoryPath() const {return (boost::filesystem::temp_directory_path() / "piper").string();}
 
 	bool hasModel() { return !m_model.empty(); }
 
@@ -72,6 +78,7 @@ public:
     hbm::EnvironmentModels& environment();
 
 	void openProject(std::string const& projectFile);
+	void setModelProperties(std::string const& lengthUnit);
 	void saveProject(std::string const& projectFile);
 
 	void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
@@ -79,15 +86,21 @@ public:
 	void saveModel(std::string const& modelFile, const bool projectAction = false);
     void addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatrulesFile, std::string const& lengthUnit, const bool projectAction = false);
     void deleteEnvModel(std::string const& name);
+    
+    void setBodyDimDBFileName(std::string filename);
 
     /// @return the current TargetList
     hbm::TargetList& target();
-    void loadTarget(std::string const& targetFile, const bool projectAction = false);
-    void saveTarget(std::string const& targetFile, const bool projectAction = false);
+    void loadTarget(std::string const& targetFile);
+    void saveTarget(std::string const& targetFile);
 
     QString const& logMessage() const {return m_logMessage;}
 
     QString applicationDirPath() const {return QCoreApplication::applicationDirPath();}
+
+    QString modelLengthUnit();
+
+    QString bodyDimDBFileName();
 
     /** Return the logging stream of the application.
      * The log messages are sent to a dedicated log panel in the GUI.
@@ -96,6 +109,8 @@ public:
      * @see piper::lendl
      */
     QTextStream& logStream() {return m_logStream;}
+
+    ModuleParameter & moduleParameter() { return m_moduleParameter;}
 
     sofa::simulation::Simulation* sofaSimulation();
 
@@ -134,12 +149,15 @@ public slots:
 	void openModel(const QUrl& modelFile, const bool projectAction = false) { openModel(modelFile.toLocalFile().toStdString(), projectAction); }
     void saveModel(const QUrl& modelFile, const bool projectAction = false) { saveModel(modelFile.toLocalFile().toStdString(), projectAction); }
     void exportModel(const QUrl& modelDirectory);
+	void setModelProperties(QString lengthUnit) {setModelProperties(lengthUnit.toStdString());}
+    
     void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit, const bool projectAction = false);
     void deleteEnvModel(const QString& name);
 
+    void setBodyDimDBFileName(QString filename){ setBodyDimDBFileName(filename.toStdString()); }
 	
-    void loadTarget(const QUrl& targetFile, const bool projectAction = false) { loadTarget(targetFile.toLocalFile().toStdString(), projectAction); }
-    void saveTarget(const QUrl& targetFile, const bool projectAction = false) { saveTarget(targetFile.toLocalFile().toStdString(), projectAction); }
+    void loadTarget(const QUrl& targetFile) { loadTarget(targetFile.toLocalFile().toStdString()); }
+    void saveTarget(const QUrl& targetFile) { saveTarget(targetFile.toLocalFile().toStdString()); }
     void clearTarget();
 
 	void clearLog();
@@ -201,6 +219,10 @@ private:
 
     QString m_logMessage;
     QTextStream m_logStream;
+
+    ModuleParameter m_moduleParameter;
+
+    std::string _bodyDimDBFileName;
 
 private slots:
 

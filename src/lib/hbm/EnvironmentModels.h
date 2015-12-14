@@ -39,7 +39,7 @@ public:
 	*  Constructor of EnvironmentModels
 	*
 	*/
-	EnvironmentModels() {};
+    EnvironmentModels() {}
 	/*!
 	*  \brief Destructor
 	*
@@ -73,7 +73,7 @@ public:
 	*  return the number of environement models in the container
 	*
 	*/
-	int getNumberenvironment() const { return m_models.size(); };
+    int getNumberenvironment() const { return m_models.size(); }
 	/*!
 	*  \brief list of environement model name
 	*

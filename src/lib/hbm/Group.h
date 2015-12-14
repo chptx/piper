@@ -40,7 +40,14 @@ namespace piper {
 				xmlGroupId = element->GetDocument()->NewElement("Id");
 				xmlGroupId->SetText(this->m_id);
 				element->InsertEndChild(xmlGroupId);
-				tinyxml2::XMLElement* xmlIds;
+                tinyxml2::XMLElement* xmlPartFlag;
+                xmlPartFlag = element->GetDocument()->NewElement("PartFlag");
+                if (m_partflag)
+                    xmlPartFlag->SetText("true");
+                else
+                    xmlPartFlag->SetText("false");
+                element->InsertEndChild(xmlPartFlag);
+                tinyxml2::XMLElement* xmlIds;
 				int count=0;
 				SId cursid;
 				for (SId::const_iterator it = this->m_def.begin(); it != this->m_def.end(); ++it) {
@@ -69,6 +76,13 @@ namespace piper {
 				std::stringstream ids(element->FirstChildElement("Id")->GetText());
 				ids >> this->m_id;
 				this->m_name = element->FirstChildElement("name")->GetText();
+                if (element->FirstChildElement("PartFlag")) {
+                    std::string partflag = element->FirstChildElement("PartFlag")->GetText();
+                    if (partflag == "true")
+                        m_partflag = true;
+                    else
+                        m_partflag = false;
+                }
 				tinyxml2::XMLElement* elt = element->FirstChildElement("Content");
 				while ( elt != nullptr) {
 					SId cursid;
@@ -81,7 +95,7 @@ namespace piper {
             bool m_partflag;
 
 		protected:
-			explicit Group(const Id& nid): MeshComponentIdName<SId, Tid>( nid) {};
+            explicit Group(const Id& nid): MeshComponentIdName<SId, Tid>( nid) {}
 
 		};
 
@@ -159,26 +173,26 @@ namespace piper {
 		class ContGroupElements1D : public MeshComponentContainer< GroupElements1D> {
 
 		public:
-			ContGroupElements1D(): MeshComponentContainer< GroupElements1D>( "GroupElements1D")  {};
+            ContGroupElements1D(): MeshComponentContainer< GroupElements1D>( "GroupElements1D")  {}
 		};
 
 		class ContGroupElements2D : public MeshComponentContainer< GroupElements2D> {
 
 		public:
-			ContGroupElements2D(): MeshComponentContainer< GroupElements2D>( "GroupElements2D")  {};
+            ContGroupElements2D(): MeshComponentContainer< GroupElements2D>( "GroupElements2D")  {}
 		};
 
 		class ContGroupElements3D : public MeshComponentContainer< GroupElements3D> {
 
 		public:
-			ContGroupElements3D(): MeshComponentContainer< GroupElements3D>( "GroupElements3D")  {};
+            ContGroupElements3D(): MeshComponentContainer< GroupElements3D>( "GroupElements3D")  {}
 		};
 
 
 		class ContGroupGroups : public MeshComponentContainer< GroupGroups> {
 
 		public:
-			ContGroupGroups(): MeshComponentContainer< GroupGroups>( "GroupGroups")  {};
+            ContGroupGroups(): MeshComponentContainer< GroupGroups>( "GroupGroups")  {}
 		};
 	}
 }

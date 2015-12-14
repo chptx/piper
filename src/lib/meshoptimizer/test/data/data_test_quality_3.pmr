@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE model_description SYSTEM "ModelRules.dtd">
+<model_description>
+	<entity name="Auto">
+		<keyword kw="*SET_PART_LIST_TITLE">
+			<id>44 55 66 88</id>
+		</keyword>
+	</entity>
+	
+
+</model_description>

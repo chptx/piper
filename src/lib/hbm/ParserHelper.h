@@ -73,7 +73,7 @@ namespace piper {
 				Term() {}
 				virtual void addTerm( Term* t);
 				virtual bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				virtual Term* Clone() const {return new Term(*this);};
+                virtual Term* Clone() const {return new Term(*this);}
 				virtual void eval( ParserContext* p);
 				virtual void clear();
 			protected:
@@ -85,7 +85,7 @@ namespace piper {
 				TermDescription() {}
 				virtual void addTerm( TermDescription* t);
 				virtual bool parseXml( tinyxml2::XMLElement* element);
-				virtual TermDescription* Clone() const {return new TermDescription(*this);};
+                virtual TermDescription* Clone() const {return new TermDescription(*this);}
 				virtual void fillmetadata( FEModel* femodel, Metadata& metadata);
 				virtual void clear();
 			protected:
@@ -126,9 +126,9 @@ namespace piper {
 				template<class T, class U> void setValue( const U& rhs); 
 				virtual VarBase* clone() const=0;
 				virtual void convertIdVendor( std::vector<detail::IdVendor>& idv) const=0;
-				TypeVar getType() const {return m_type;};
-				ParseParam getParam() const {return m_param;};
-				void setParam( const ParseParam& param) { m_param=param;};
+                TypeVar getType() const {return m_type;}
+                ParseParam getParam() const {return m_param;}
+                void setParam( const ParseParam& param) { m_param=param;}
 			protected:
 				TypeVar m_type;
 				ParseParam m_param;
@@ -139,7 +139,7 @@ namespace piper {
 			public:
 				Var(TypeVar type ):VarBase(type)  {};
 
-				virtual VarBase* clone() const {return(new Var<T>(*this));};
+                virtual VarBase* clone() const {return(new Var<T>(*this));}
 
 				const T& get( const int& n) const {return m_var[n];}
 				const std::vector<T>& get() const {return m_var;}
@@ -239,11 +239,16 @@ namespace piper {
 
 
 			template<typename T>
-			static void apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
+			static bool apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
 
-			template<typename T>
+            template<typename T>
+            static bool apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::set<std::string>& kw);
+                
+            template<typename T>
 			static std::vector<Id> apply_setId( const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel, const std::string& kw);
 
+            template<typename T>
+            static std::vector<Id> apply_setId(const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel, const std::set<std::string>& kwsource);
 
 			template<typename PoliticMethod>
 			static void applyMethod( const std::vector<Id>& id, const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel);

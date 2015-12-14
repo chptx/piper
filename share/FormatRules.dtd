@@ -45,7 +45,7 @@
 
 <!-- OBJECT Node -->
 <!ELEMENT objectNode 		(setId,setCoord)>
-<!ELEMENT setId 			(#PCDATA|variable)*>
+<!ELEMENT setId 			(#PCDATA|sourceId|variable)*>
 <!ATTLIST setId
 		  source				CDATA	#IMPLIED
 >
@@ -62,9 +62,9 @@
 <!ELEMENT objectElement3D 	(setId,setElemDef)>
 
 <!-- OBJECT Group -->
-<!ELEMENT objectGroup 		(setId,setPart?,setName?,sourceId?,addInGroup?)>
+<!ELEMENT objectGroup 		(setId,setName?,sourceId?,addInGroup?,setPart?)>
 <!ATTLIST objectGroup
-		  type				(Node|Element1D|Element2D|Element3D|Group)		#REQUIRED
+		  type				(Node|Element1D|Element2D|Element3D|Group|Id)		#REQUIRED
 >	
 <!ELEMENT setPart 			(#PCDATA)>
 <!ELEMENT setName 			(#PCDATA|variable)*>

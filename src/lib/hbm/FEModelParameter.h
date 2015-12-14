@@ -42,7 +42,7 @@ namespace piper {
 			void serializeXml(tinyxml2::XMLElement* element) const; 
 			
 			// ------------- interface --------------
-			virtual void convId( std::map<Id,Id>& map_id) {};
+            virtual void convId( std::map<Id,Id>& map_id) {}
 
 
 		protected:
@@ -54,7 +54,7 @@ namespace piper {
 
 		class HBM_EXPORT FEModelParameters : public MeshComponentContainer< FEModelParameter> {
 		public:
-			FEModelParameters(): MeshComponentContainer< FEModelParameter>( "FEModelParameter")  {};
+            FEModelParameters(): MeshComponentContainer< FEModelParameter>( "FEModelParameter")  {}
 			void setEntity( FEModelParameter* param);
 
 			//const std::map<std::string, SId>& getListParameters() const {return m_listparam;};

@@ -1,7 +1,6 @@
 import QtQuick 2.0
 import QtQuick.Layouts 1.1
 import QtQuick.Controls 1.3
-import QtQuick.Dialogs 1.2
 
 ComboBox {
     id: lengthUnitCombo

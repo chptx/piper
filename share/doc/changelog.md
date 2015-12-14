@@ -3,8 +3,11 @@ Change Log     {#pageChangelog}
 
 v0.5 - 12/2015
 --------------
-- [physics-posi] control over frame orientation, ability to remove controllers
-- [physics-posi] save some targets
+- [phys-posi-deform] new physics based module for positionned module deformation, it is based on the [phys-posi-inter]
+- [phys-posi-inter] control over frame orientation, ability to remove controllers
+- [phys-posi-inter] save some targets
+- [laplacian-smoothing] this module is removed
+- [app] modules can have parameters
 - [framework] target data structure as an input/output for modules, can be saved/loaded to/from an xml file
 - [framework] environment can be loaded from FE code files
 - [framework] piper application save/load project files which contain the FEModel, targets and environment.
@@ -12,8 +15,8 @@ v0.5 - 12/2015
 v0.4 - 09/2015
 --------------
 
-- [physics-posi] positioning of the frames, more display options
-- [physics-posi] support contact
+- [phys-posi-inter] positioning of the frames, more display options
+- [phys-posi-inter] support contact
 - [libhbm] support contact
 - [libhbm] split parser files in a format specific file and a model specific file
 

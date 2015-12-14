@@ -71,14 +71,17 @@ void AnthropometricLengthTarget::parseXml(const tinyxml2::XMLElement* element)
     AbstractTarget::parseXml(element);
     TargetUnit::parseXml(element);
 
-
-    landmarkSource = element->FirstChildElement("landmarkSource")->GetText();
-    landmarkTarget = element->FirstChildElement("landmarkTarget")->GetText();
+    if (element->FirstChildElement("landmarkSource") != nullptr && element->FirstChildElement("landmarkSource")->GetText()!=nullptr)
+        landmarkSource = element->FirstChildElement("landmarkSource")->GetText();
+    if (element->FirstChildElement("landmarkTarget") != nullptr && element->FirstChildElement("landmarkTarget")->GetText()!=nullptr)
+        landmarkTarget = element->FirstChildElement("landmarkTarget")->GetText();
 
     double value;
-    std::stringstream ss(element->FirstChildElement("value")->GetText());
-    ss >> value;
-    setValue(value);
+    if (element->FirstChildElement("value") != nullptr && element->FirstChildElement("value")->GetText()!=nullptr){
+        std::stringstream ss(element->FirstChildElement("value")->GetText());
+        ss >> value;
+        setValue(value);
+    }
 }
 
 void AnthropometricLengthTarget::serializeXml(tinyxml2::XMLElement* element) const
@@ -104,6 +107,24 @@ void AnthropometricLengthTarget::serializeXml(tinyxml2::XMLElement* element) con
 void AnthropometricLengthTarget::doConvertToUnit(units::Length targetLengthUnit)
 {
     units::convert(lengthUnit, targetLengthUnit, m_value);
+}
+
+/*
+ * FixedBoneTarget
+ */
+
+void FixedBoneTarget::parseXml(const tinyxml2::XMLElement* element)
+{
+    AbstractTarget::parseXml(element);
+    bone = element->FirstChildElement("bone")->GetText();
+}
+
+void FixedBoneTarget::serializeXml(tinyxml2::XMLElement* element) const
+{
+    AbstractTarget::serializeXml(element);
+    tinyxml2::XMLElement* xmlBone = element->GetDocument()->NewElement("bone");
+    xmlBone->SetText(bone.c_str());
+    element->InsertEndChild(xmlBone);
 }
 
 /*
@@ -183,6 +204,15 @@ void AbstractRigidTransformationTarget::setValue(const ValueType &value)
         if (v.first>5)
             throw std::runtime_error("Invalid JointTarget value, index out of bound [0,5]");
     m_value = value;
+}
+
+AbstractRigidTransformationTarget::MaskType AbstractRigidTransformationTarget::mask() const
+{
+    MaskType mask={false,false,false,false,false,false};
+    for (auto const& v : value()) {
+        mask[v.first]=true;
+    }
+    return mask;
 }
 
 void AbstractRigidTransformationTarget::parseXml(const tinyxml2::XMLElement* element)
@@ -273,6 +303,7 @@ void FrameToFrameTarget::serializeXml(tinyxml2::XMLElement* element) const
 bool TargetList::empty() const
 {
     return anthropometricLength.empty()
+            && fixedBone.empty()
             && landmark.empty()
             && joint.empty()
             && frameToFrame.empty()
@@ -282,6 +313,7 @@ bool TargetList::empty() const
 void TargetList::clear()
 {
     anthropometricLength.clear();
+    fixedBone.clear();
     landmark.clear();
     joint.clear();
     frameToFrame.clear();
@@ -291,6 +323,7 @@ void TargetList::clear()
 size_t TargetList::size()
 {
     return anthropometricLength.size() +
+            fixedBone.size() +
             landmark.size() +
             joint.size() +
             frameToFrame.size() +
@@ -302,6 +335,10 @@ AbstractTarget& TargetList::addTarget(std::string type)
     if (0==type.compare(AnthropometricLengthTarget::type())) {
         anthropometricLength.push_back(AnthropometricLengthTarget());
         return anthropometricLength.back();
+    }
+    else if (0==type.compare(FixedBoneTarget::type())) {
+        fixedBone.push_back(FixedBoneTarget());
+        return fixedBone.back();
     }
     else if (0==type.compare(LandmarkTarget::type())) {
         landmark.push_back(LandmarkTarget());
@@ -361,6 +398,8 @@ void TargetList::serializeXml(tinyxml2::XMLElement* parentElement) const
 
     // anthropometricLength
     for (AnthropometricLengthTarget const& target : anthropometricLength)
+        targetSerializeXml(target, xmlTargetList);
+    for (FixedBoneTarget const& target : fixedBone)
         targetSerializeXml(target, xmlTargetList);
     // landmark
     for (LandmarkTarget const& target : landmark)
