@@ -1,4 +1,4 @@
-<!ELEMENT piper-project (hbm?,EnvironmentModel*,targetList*,BodyDimDB?)>
+<!ELEMENT piper-project (hbm?,EnvironmentModel*,targetList*,BodyDimDB?,moduleParameter?)>
 <!ATTLIST piper-project version CDATA #REQUIRED>
 
 <!ENTITY % target SYSTEM "./target.ent">
@@ -14,3 +14,7 @@
 <!ATTLIST EnvironmentModel name CDATA #REQUIRED>
 <!ELEMENT file (#PCDATA)>
 
+<!ELEMENT moduleParameter (parameterValue*)>
+<!ELEMENT parameterValue (#PCDATA)>
+<!ATTLIST parameterValue module CDATA #REQUIRED>
+<!ATTLIST parameterValue parameter CDATA #REQUIRED>
