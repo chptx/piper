@@ -26,6 +26,9 @@ Two associated files constitute the PIPER model:\n
 </ol>
 </ul>
 
+\image html app_different_files.png "Overview of files manipulated by the Piper application"
+\image latex app_different_files.png "Overview of files manipulated by the Piper application" width=0.8\textwidth
+
 
 \anchor exprojectfile <b>Example of project file</b>:
 \code{.xml}
