@@ -4111,7 +4111,7 @@ void ModelDisplayGLWidget::renderLine(){
 	m_program->setAttributeArray(m_colAttr, GL_FLOAT, cline.data(), 3);
 	vector<float>::size_type numLineVertices = vline.size() / 3;
 	glDrawArrays(GL_LINES, 0, numLineVertices);
-	Context::log() << INFO << "Line Size :: " << vline.size() << lendl;
+	//Context::log() << INFO << "Line Size :: " << vline.size() << lendl;
 
 	m_program->setUniformValue(m_nocolormixing, 0);
 	m_program->disableAttributeArray(m_posAttr);

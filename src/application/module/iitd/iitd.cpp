@@ -272,7 +272,7 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 
 	void iitd::setBodyRegion(int bodyRegion){
 		modelDisplayGLWidget->bodyRegionActive = bodyRegion;
-		Context::log() << INFO << "Set Body region " << modelDisplayGLWidget->bodyRegionActive << lendl;
+		//Context::log() << INFO << "Set Body region " << modelDisplayGLWidget->bodyRegionActive << lendl;
 	}
 	//NEW CONTOUR ================================================================================================
 
