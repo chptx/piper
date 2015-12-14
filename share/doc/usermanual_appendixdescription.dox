@@ -1,0 +1,12 @@
+/*! \page pageexampledescription 
+
+\tableofcontents
+
+
+\section lsdyna Example of file for LS Dyna format (fixed size)
+\include model_01_description_LSDyna.pmr
+
+\section pamchrash Example of file for PamCrash format
+\include model_01_description_PamCrash.pmr
+
+*/

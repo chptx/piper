@@ -1,0 +1,1950 @@
+<?xml version="1.0"?>
+<dimdatabase>
+
+    <subject type="male">
+        <equation name="weight" nbVariables="1">
+            <variable id="0" name="weight" unit="lb">
+                <range min="118.0" max=" 264.0"/>
+                <dimension name="AGE" unit="month" nbCoeff="2">
+                    <coeff order="1">0.</coeff>
+                    <coeff order="0">0.</coeff>
+                </dimension>
+                <dimension name="WEIGHT"  unit="lb" nbCoeff="2">
+                    <coeff order="1">1.000</coeff>
+                    <coeff order="0">.9095E-12</coeff>
+                </dimension>
+                <dimension name="STANDING_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.5850E-01</coeff>
+                    <coeff order="0">59.66</coeff>
+                </dimension>
+                <dimension name="SHOULDER_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.5844E-01</coeff>
+                    <coeff order="0">47.02</coeff>
+                </dimension>
+                <dimension name="ARMPIT_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4637E-01</coeff>
+                    <coeff order="0">43.06</coeff>
+                </dimension>
+                <dimension name="WAIST_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3642E-01</coeff>
+                    <coeff order="0">35.59</coeff>
+                </dimension>
+                <dimension name="SEATED_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2664E-01</coeff>
+                    <coeff order="0">32.06</coeff>
+                </dimension>
+                <dimension name="HEAD_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3209E-02</coeff>
+                    <coeff order="0">7.266</coeff>
+                </dimension>
+                <dimension name="HEAD_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3060E-02</coeff>
+                    <coeff order="0">5.611</coeff>
+                </dimension>
+                <dimension name="HEAD_TO_CHIN_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3143E-02</coeff>
+                    <coeff order="0">8.420</coeff>
+                </dimension>
+                <dimension name="NECK_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2444E-01</coeff>
+                    <coeff order="0">10.85</coeff>
+                </dimension>
+                <dimension name="SHOULDER_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1612E-01</coeff>
+                    <coeff order="0">13.24</coeff>
+                </dimension>
+                <dimension name="CHEST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2690E-01</coeff>
+                    <coeff order="0">4.984</coeff>
+                </dimension>
+                <dimension name="CHEST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2911E-01</coeff>
+                    <coeff order="0">7.854</coeff>
+                </dimension>
+                <dimension name="WAIST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3026E-01</coeff>
+                    <coeff order="0">3.528</coeff>
+                </dimension>
+                <dimension name="WAIST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3741E-01</coeff>
+                    <coeff order="0">5.694</coeff>
+                </dimension>
+                <dimension name="BUTTOCK_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3077E-01</coeff>
+                    <coeff order="0">4.095</coeff>
+                </dimension>
+                <dimension name="HIP_BREADTH_STANDING"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2803E-01</coeff>
+                    <coeff order="0">9.019</coeff>
+                </dimension>
+                <dimension name="SHOULDER_TO_ELBOW_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.01</coeff>
+                    <coeff order="0">10.89</coeff>
+                </dimension>
+                <dimension name="FOREARM-HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1671E-01</coeff>
+                    <coeff order="0">16.54</coeff>
+                </dimension>
+                <dimension name="BICEPS_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3340E-01</coeff>
+                    <coeff order="0">6.608</coeff>
+                </dimension>
+                <dimension name="ELBOW_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1919E-01</coeff>
+                    <coeff order="0">8.967</coeff>
+                </dimension>
+                <dimension name="FOREARM_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2116E-01</coeff>
+                    <coeff order="0">7.411</coeff>
+                </dimension>
+                <dimension name="WRIST_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.9921E-02</coeff>
+                    <coeff order="0">5.202</coeff>
+                </dimension>
+                <dimension name="KNEE_HEIGHT_SEATED"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2467E-01</coeff>
+                    <coeff order="0">17.67</coeff>
+                </dimension>
+                <dimension name="THIGH_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.6998E-01</coeff>
+                    <coeff order="0">11.01</coeff>
+                </dimension>
+                <dimension name="UPPER_LEG_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.05</coeff>
+                    <coeff order="0">10.31</coeff>
+                </dimension>
+                <dimension name="KNEE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.03</coeff>
+                    <coeff order="0">9.61</coeff>
+                </dimension>
+                <dimension name="CALF_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3250E-01</coeff>
+                    <coeff order="0">9.002</coeff>
+                </dimension>
+                <dimension name="ANKLE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1610E-01</coeff>
+                    <coeff order="0">6.028</coeff>
+                </dimension>
+                <dimension name="ANKLE_HEIGHT_OUTSIDE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4310E-02</coeff>
+                    <coeff order="0">4.652</coeff>
+                </dimension>
+                <dimension name="FOOT_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4136E-02</coeff>
+                    <coeff order="0">3.127</coeff>
+                </dimension>
+                <dimension name="FOOT_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1028E-01</coeff>
+                    <coeff order="0">8.858</coeff>
+                </dimension>
+                <dimension name="HAND_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.003424</coeff>
+                    <coeff order="0">2.906047</coeff>
+                </dimension>
+                <dimension name="HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.005839</coeff>
+                    <coeff order="0">6.504896</coeff>
+                </dimension>
+                <dimension name="HAND_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.000996</coeff>
+                    <coeff order="0">0.912979</coeff>
+                </dimension>
+            </variable> 
+        </equation>
+        <equation name="height" nbVariables="1">
+            <variable id="0" name="height" unit="in">
+                <range min="62.17" max="77.64"/>
+                <dimension name="AGE" unit="month" nbCoeff="2">
+                    <coeff order="1">0.</coeff>
+                    <coeff order="0"> 0.</coeff>
+                </dimension>
+                <dimension name="WEIGHT"  unit="lb" nbCoeff="2">
+                    <coeff order="1">4.530</coeff>
+                    <coeff order="0"> -142.7</coeff>
+                </dimension>
+                <dimension name="STANDING_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">1.000</coeff>
+                    <coeff order="0"> .4547E-12</coeff>
+                </dimension>
+                <dimension name="SHOULDER_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.8911</coeff>
+                    <coeff order="0"> -5.049</coeff>
+                </dimension>
+                <dimension name="ARMPIT_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.8398</coeff>
+                    <coeff order="0"> -7.529</coeff>
+                </dimension>
+                <dimension name="WAIST_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.7043</coeff>
+                    <coeff order="0"> -7.256</coeff>
+                </dimension>
+                <dimension name="SEATED_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4043</coeff>
+                    <coeff order="0"> 8.460</coeff>
+                </dimension>
+                <dimension name="HEAD_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2680E-01</coeff>
+                    <coeff order="0"> 5.952</coeff>
+                </dimension>
+                <dimension name="HEAD_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1174E-01</coeff>
+                    <coeff order="0"> 5.322</coeff>
+                </dimension>
+                <dimension name="HEAD_TO_CHIN_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4659E-01</coeff>
+                    <coeff order="0"> 5.712</coeff>
+                </dimension>
+                <dimension name="NECK_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.6527E-01</coeff>
+                    <coeff order="0"> 10.54</coeff>
+                </dimension>
+                <dimension name="SHOULDER_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1181</coeff>
+                    <coeff order="0"> 7.790</coeff>
+                </dimension>
+                <dimension name="CHEST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.6114E-01</coeff>
+                    <coeff order="0"> 5.386</coeff>
+                </dimension>
+                <dimension name="CHEST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.8877E-01</coeff>
+                    <coeff order="0"> 6.709</coeff>
+                </dimension>
+                <dimension name="WAIST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.5167E-01</coeff>
+                    <coeff order="0"> 5.174</coeff>
+                </dimension>
+                <dimension name="WAIST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1105</coeff>
+                    <coeff order="0"> 4.473</coeff>
+                </dimension>
+                <dimension name="BUTTOCK_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.6978E-01</coeff>
+                    <coeff order="0"> 4.566</coeff>
+                </dimension>
+                <dimension name="HIP_BREADTH_STANDING"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1258</coeff>
+                    <coeff order="0"> 5.100</coeff>
+                </dimension>
+                <dimension name="SHOULDER_TO_ELBOW_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.2</coeff>
+                    <coeff order="0">-0.81</coeff>
+                </dimension>
+                <dimension name="FOREARM-HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2646</coeff>
+                    <coeff order="0"> .9735</coeff>
+                </dimension>
+                <dimension name="BICEPS_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.5996E-01</coeff>
+                    <coeff order="0"> 8.219</coeff>
+                </dimension>
+                <dimension name="ELBOW_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1061</coeff>
+                    <coeff order="0"> 4.894</coeff>
+                </dimension>
+                <dimension name="FOREARM_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.6768E-01</coeff>
+                    <coeff order="0"> 6.359</coeff>
+                </dimension>
+                <dimension name="WRIST_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.5166E-01</coeff>
+                    <coeff order="0"> 3.317</coeff>
+                </dimension>
+                <dimension name="KNEE_HEIGHT_SEATED"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3558</coeff>
+                    <coeff order="0"> -2.889</coeff>
+                </dimension>
+                <dimension name="THIGH_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1614</coeff>
+                    <coeff order="0"> 11.89</coeff>
+                </dimension>
+                <dimension name="UPPER_LEG_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.15</coeff>
+                    <coeff order="0">8.68</coeff>
+                </dimension>
+                <dimension name="KNEE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.14</coeff>
+                    <coeff order="0">5.4</coeff>
+                </dimension>
+                <dimension name="CALF_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.8842E-01</coeff>
+                    <coeff order="0"> 8.469</coeff>
+                </dimension>
+                <dimension name="ANKLE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.6599E-01</coeff>
+                    <coeff order="0"> 4.216</coeff>
+                </dimension>
+                <dimension name="ANKLE_HEIGHT_OUTSIDE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.8736E-01</coeff>
+                    <coeff order="0"> -.6990</coeff>
+                </dimension>
+                <dimension name="FOOT_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3418E-01</coeff>
+                    <coeff order="0"> 1.459</coeff>
+                </dimension>
+                <dimension name="FOOT_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1309</coeff>
+                    <coeff order="0"> 1.502</coeff>
+                </dimension>
+                <dimension name="HAND_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.027691</coeff>
+                    <coeff order="0"> 1.567278</coeff>
+                </dimension>
+                <dimension name="HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.086296</coeff>
+                    <coeff order="0"> 1.493816</coeff>
+                </dimension>
+                <dimension name="HAND_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.006630</coeff>
+                    <coeff order="0"> 0.623029</coeff>
+                </dimension>
+            </variable> 
+        </equation>
+        <equation name="weightheight" nbVariables="2">
+            <variable id="0" name="weight" unit="lb">
+                <range min="118.0" max="264.0"/>
+
+                <dimension name="AGE" unit="month" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="WEIGHT"  unit="lb" nbCoeff="2">
+                    <coeff order="1"> 1.000</coeff>
+                </dimension>
+                <dimension name="STANDING_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="SHOULDER_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .8583E-02</coeff>
+                </dimension>
+                <dimension name="ARMPIT_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.3761E-02</coeff>
+                </dimension>
+                <dimension name="WAIST_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.6506E-02</coeff>
+                </dimension>
+                <dimension name="SEATED_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4060E-02</coeff>
+                </dimension>
+                <dimension name="HEAD_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2233E-02</coeff>
+                </dimension>
+                <dimension name="HEAD_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3060E-02</coeff>
+                </dimension>
+                <dimension name="HEAD_TO_CHIN_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="NECK_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2806E-01</coeff>
+                </dimension>
+                <dimension name="SHOULDER_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1253E-01</coeff>
+                </dimension>
+                <dimension name="CHEST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3174E-01</coeff>
+                </dimension>
+                <dimension name="CHEST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3254E-01</coeff>
+                </dimension>
+                <dimension name="WAIST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3706E-01</coeff>
+                </dimension>
+                <dimension name="WAIST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4211E-01</coeff>
+                </dimension>
+                <dimension name="BUTTOCK_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3632E-01</coeff>
+                </dimension>
+                <dimension name="HIP_BREADTH_STANDING"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2803E-01</coeff>
+                </dimension>
+                <dimension name="SHOULDER_TO_ELBOW_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="FOREARM-HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1677E-02</coeff>
+                </dimension>
+                <dimension name="BICEPS_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4067E-01</coeff>
+                </dimension>
+                <dimension name="ELBOW_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1767E-01</coeff>
+                </dimension>
+                <dimension name="FOREARM_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2341E-01</coeff>
+                </dimension>
+                <dimension name="WRIST_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .9386E-02</coeff>
+                </dimension>
+                <dimension name="KNEE_HEIGHT_SEATED"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .5244E-02</coeff>
+                </dimension>
+                <dimension name="THIGH_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .8237E-01</coeff>
+                </dimension>
+                <dimension name="UPPER_LEG_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.06</coeff>
+                </dimension>
+                <dimension name="KNEE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.03</coeff>
+                </dimension>
+                <dimension name="CALF_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3718E-01</coeff>
+                </dimension>
+                <dimension name="ANKLE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1665E-01</coeff>
+                </dimension>
+                <dimension name="ANKLE_HEIGHT_OUTSIDE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.1090E-02</coeff>
+                </dimension>
+                <dimension name="FOOT_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2907E-02</coeff>
+                </dimension>
+                <dimension name="FOOT_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3570E-02</coeff>
+                </dimension>
+                <dimension name="HAND_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.002455</coeff>
+                </dimension>
+                <dimension name="HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.001076</coeff>
+                </dimension>
+                <dimension name="HAND_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.000828</coeff>
+                </dimension>
+            </variable> 
+            <variable id="1" name="height" unit="in">
+                <range min="62.17" max="77.64"/>
+                <dimension name="AGE" unit="month" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                    <coeff order="0"> 0.</coeff>
+                </dimension>
+                <dimension name="WEIGHT"  unit="lb" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                    <coeff order="0"> .9095E-12</coeff>
+                </dimension>
+                <dimension name="STANDING_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 1.000</coeff>
+                    <coeff order="0"> .4547E-12</coeff>
+                </dimension>
+                <dimension name="SHOULDER_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .8522</coeff>
+                    <coeff order="0"> -3.824</coeff>
+                </dimension>
+                <dimension name="ARMPIT_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .8569</coeff>
+                    <coeff order="0"> -8.066</coeff>
+                </dimension>
+                <dimension name="WAIST_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .7338</coeff>
+                    <coeff order="0"> -8.185</coeff>
+                </dimension>
+                <dimension name="SEATED_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3859</coeff>
+                    <coeff order="0"> 9.039</coeff>
+                </dimension>
+                <dimension name="HEAD_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1668E-01</coeff>
+                    <coeff order="0"> 6.271</coeff>
+                </dimension>
+                <dimension name="HEAD_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                    <coeff order="0"> 5.611</coeff>
+                </dimension>
+                <dimension name="HEAD_TO_CHIN_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4659E-01</coeff>
+                    <coeff order="0"> 5.712</coeff>
+                </dimension>
+                <dimension name="NECK_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.6185E-01</coeff>
+                    <coeff order="0"> 14.54</coeff>
+                </dimension>
+                <dimension name="SHOULDER_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .6133E-01</coeff>
+                    <coeff order="0"> 9.578</coeff>
+                </dimension>
+                <dimension name="CHEST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.8265E-01</coeff>
+                    <coeff order="0"> 9.915</coeff>
+                </dimension>
+                <dimension name="CHEST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.5866E-01</coeff>
+                    <coeff order="0"> 11.35</coeff>
+                </dimension>
+                <dimension name="WAIST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.1162</coeff>
+                    <coeff order="0"> 10.46</coeff>
+                </dimension>
+                <dimension name="WAIST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.8025E-01</coeff>
+                    <coeff order="0"> 10.48</coeff>
+                </dimension>
+                <dimension name="BUTTOCK_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.9475E-01</coeff>
+                    <coeff order="0"> 9.749</coeff>
+                </dimension>
+                <dimension name="HIP_BREADTH_STANDING"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                    <coeff order="0"> 9.019</coeff>
+                </dimension>
+                <dimension name="SHOULDER_TO_ELBOW_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.2</coeff>
+                    <coeff order="0">-0.81</coeff>
+                </dimension>
+                <dimension name="FOREARM-HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2570</coeff>
+                    <coeff order="0"> 1.213</coeff>
+                </dimension>
+                <dimension name="BICEPS_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.1243</coeff>
+                    <coeff order="0"> 14.02</coeff>
+                </dimension>
+                <dimension name="ELBOW_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2601E-01</coeff>
+                    <coeff order="0"> 7.416</coeff>
+                </dimension>
+                <dimension name="FOREARM_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.3835E-01</coeff>
+                    <coeff order="0"> 9.700</coeff>
+                </dimension>
+                <dimension name="WRIST_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .9137E-02</coeff>
+                    <coeff order="0"> 4.657</coeff>
+                </dimension>
+                <dimension name="KNEE_HEIGHT_SEATED"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3321</coeff>
+                    <coeff order="0"> -2.141</coeff>
+                </dimension>
+                <dimension name="THIGH_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.2117</coeff>
+                    <coeff order="0"> 23.64</coeff>
+                </dimension>
+                <dimension name="UPPER_LEG_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">-0.11</coeff>
+                    <coeff order="0">16.85</coeff>
+                </dimension>
+                <dimension name="KNEE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.</coeff>
+                    <coeff order="0">9.61</coeff>
+                </dimension>
+                <dimension name="CALF_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.8000E-01</coeff>
+                    <coeff order="0"> 13.77</coeff>
+                </dimension>
+                <dimension name="ANKLE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.9456E-02</coeff>
+                    <coeff order="0"> 6.593</coeff>
+                </dimension>
+                <dimension name="ANKLE_HEIGHT_OUTSIDE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .9230E-01</coeff>
+                    <coeff order="0"> -.8545</coeff>
+                </dimension>
+                <dimension name="FOOT_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2101E-01</coeff>
+                    <coeff order="0"> 1.873</coeff>
+                </dimension>
+                <dimension name="FOOT_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1148</coeff>
+                    <coeff order="0"> 2.012</coeff>
+                </dimension>
+                <dimension name="HAND_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.016569</coeff>
+                    <coeff order="0"> 1.917571</coeff>
+                </dimension>
+                <dimension name="HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.081423</coeff>
+                    <coeff order="0"> 1.647298</coeff>
+                </dimension>
+                <dimension name="HAND_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.002881</coeff>
+                    <coeff order="0"> 0.741114</coeff>
+                </dimension>
+            </variable> 
+        </equation>
+    </subject>
+    
+    <subject type="female">
+        <equation name="weight" nbVariables="1">
+            <variable id="0" name="weight" unit="lb">
+                <range min="85.00" max="200.0"/>
+                <dimension name="AGE" unit="month" nbCoeff="2">
+                    <coeff order="1">0.</coeff>
+                    <coeff order="0">0.</coeff>
+                </dimension>
+                <dimension name="WEIGHT"  unit="lb" nbCoeff="2">
+                    <coeff order="1">1.000</coeff>
+                    <coeff order="0">.4547E-12</coeff>
+                </dimension>
+                <dimension name="STANDING_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.7589E-01</coeff>
+                    <coeff order="0">54.16</coeff>
+                </dimension>
+                <dimension name="SHOULDER_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.7182E-01</coeff>
+                    <coeff order="0">42.77</coeff>
+                </dimension>
+                <dimension name="ARMPIT_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.5840E-01</coeff>
+                    <coeff order="0">39.83</coeff>
+                </dimension>
+                <dimension name="WAIST_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.5302E-01</coeff>
+                    <coeff order="0">32.73</coeff>
+                </dimension>
+                <dimension name="SEATED_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3620E-01</coeff>
+                    <coeff order="0">29.09</coeff>
+                </dimension>
+                <dimension name="HEAD_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4897E-02</coeff>
+                    <coeff order="0">6.625</coeff>
+                </dimension>
+                <dimension name="HEAD_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4089E-02</coeff>
+                    <coeff order="0">5.194</coeff>
+                </dimension>
+                <dimension name="HEAD_TO_CHIN_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.7362E-02</coeff>
+                    <coeff order="0">7.688</coeff>
+                </dimension>
+                <dimension name="NECK_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2316E-01</coeff>
+                    <coeff order="0">10.34</coeff>
+                </dimension>
+                <dimension name="SHOULDER_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1927E-01</coeff>
+                    <coeff order="0">11.66</coeff>
+                </dimension>
+                <dimension name="CHEST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3412E-01</coeff>
+                    <coeff order="0">4.965</coeff>
+                </dimension>
+                <dimension name="CHEST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3185E-01</coeff>
+                    <coeff order="0">6.968</coeff>
+                </dimension>
+                <dimension name="WAIST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2922E-01</coeff>
+                    <coeff order="0">2.979</coeff>
+                </dimension>
+                <dimension name="WAIST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3527E-01</coeff>
+                    <coeff order="0">5.010</coeff>
+                </dimension>
+                <dimension name="BUTTOCK_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3419E-01</coeff>
+                    <coeff order="0">3.976</coeff>
+                </dimension>
+                <dimension name="HIP_BREADTH_STANDING"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4052E-01</coeff>
+                    <coeff order="0">8.610</coeff>
+                </dimension>
+                <dimension name="SHOULDER_TO_ELBOW_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1702E-01</coeff>
+                    <coeff order="0">10.04</coeff>
+                </dimension>
+                <dimension name="FOREARM-HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2092E-01</coeff>
+                    <coeff order="0">13.78</coeff>
+                </dimension>
+                <dimension name="BICEPS_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4369E-01</coeff>
+                    <coeff order="0">4.522</coeff>
+                </dimension>
+                <dimension name="ELBOW_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2421E-01</coeff>
+                    <coeff order="0">7.539</coeff>
+                </dimension>
+                <dimension name="FOREARM_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2643E-01</coeff>
+                    <coeff order="0">5.879</coeff>
+                </dimension>
+                <dimension name="WRIST_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1090E-01</coeff>
+                    <coeff order="0">4.503</coeff>
+                </dimension>
+                <dimension name="KNEE_HEIGHT_SEATED"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3002E-01</coeff>
+                    <coeff order="0">14.98</coeff>
+                </dimension>
+                <dimension name="THIGH_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.8417E-01</coeff>
+                    <coeff order="0">11.13</coeff>
+                </dimension>
+                <dimension name="UPPER_LEG_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.6412E-01</coeff>
+                    <coeff order="0">9.905</coeff>
+                </dimension>
+                <dimension name="KNEE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4406E-01</coeff>
+                    <coeff order="0">8.684</coeff>
+                </dimension>
+                <dimension name="CALF_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4012E-01</coeff>
+                    <coeff order="0">8.335</coeff>
+                </dimension>
+                <dimension name="ANKLE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1809E-01</coeff>
+                    <coeff order="0">5.999</coeff>
+                </dimension>
+                <dimension name="ANKLE_HEIGHT_OUTSIDE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3434E-02</coeff>
+                    <coeff order="0">2.230</coeff>
+                </dimension>
+                <dimension name="FOOT_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4638E-02</coeff>
+                    <coeff order="0">2.901</coeff>
+                </dimension>
+                <dimension name="FOOT_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1365E-01</coeff>
+                    <coeff order="0">7.738</coeff>
+                </dimension>
+                <dimension name="HAND_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.003847</coeff>
+                    <coeff order="0">2.480278</coeff>
+                </dimension>
+                <dimension name="HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.008718</coeff>
+                    <coeff order="0">6.122934</coeff>
+                </dimension>
+                <dimension name="HAND_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.000996</coeff>
+                    <coeff order="0">0.912979</coeff>
+                </dimension> 
+            </variable> 
+        </equation>
+        <equation name="height" nbVariables="1">
+            <variable id="0" name="height" unit="in">
+                <range min="56.93" max="72.05"/>
+                <dimension name="AGE" unit="month" nbCoeff="2">
+                    <coeff order="1">0.</coeff>
+                    <coeff order="0"> 0.</coeff>
+                </dimension>
+                <dimension name="WEIGHT"  unit="lb" nbCoeff="2">
+                    <coeff order="1">3.737</coeff>
+                    <coeff order="0"> -111.2</coeff>
+                </dimension>
+                <dimension name="STANDING_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">1.000</coeff>
+                    <coeff order="0"> .2274E-12</coeff>
+                </dimension>
+                <dimension name="SHOULDER_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.8751</coeff>
+                    <coeff order="0"> -3.936</coeff>
+                </dimension>
+                <dimension name="ARMPIT_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.8309</coeff>
+                    <coeff order="0"> -5.762</coeff>
+                </dimension>
+                <dimension name="WAIST_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.6845</coeff>
+                    <coeff order="0"> -4.206</coeff>
+                </dimension>
+                <dimension name="SEATED_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4225</coeff>
+                    <coeff order="0"> 6.734</coeff>
+                </dimension>
+                <dimension name="HEAD_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3600E-01</coeff>
+                    <coeff order="0"> 4.950</coeff>
+                </dimension>
+                <dimension name="HEAD_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1347E-01</coeff>
+                    <coeff order="0"> 4.855</coeff>
+                </dimension>
+                <dimension name="HEAD_TO_CHIN_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.6816E-01</coeff>
+                    <coeff order="0"> 4.275</coeff>
+                </dimension>
+                <dimension name="NECK_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.8900E-01</coeff>
+                    <coeff order="0"> 7.607</coeff>
+                </dimension>
+                <dimension name="SHOULDER_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1246</coeff>
+                    <coeff order="0"> 6.160</coeff>
+                </dimension>
+                <dimension name="CHEST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.7300E-01</coeff>
+                    <coeff order="0"> 4.650</coeff>
+                </dimension>
+                <dimension name="CHEST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.8875E-01</coeff>
+                    <coeff order="0"> 5.357</coeff>
+                </dimension>
+                <dimension name="WAIST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.5358E-01</coeff>
+                    <coeff order="0"> 3.279</coeff>
+                </dimension>
+                <dimension name="WAIST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1060</coeff>
+                    <coeff order="0"> 2.734</coeff>
+                </dimension>
+                <dimension name="BUTTOCK_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.7090E-01</coeff>
+                    <coeff order="0"> 3.803</coeff>
+                </dimension>
+                <dimension name="HIP_BREADTH_STANDING"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1285</coeff>
+                    <coeff order="0"> 5.563</coeff>
+                </dimension>
+                <dimension name="SHOULDER_TO_ELBOW_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1962</coeff>
+                    <coeff order="0"> -.3163</coeff>
+                </dimension>
+                <dimension name="FOREARM-HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2478</coeff>
+                    <coeff order="0"> .6324</coeff>
+                </dimension>
+                <dimension name="BICEPS_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.5386E-01</coeff>
+                    <coeff order="0"> 6.646</coeff>
+                </dimension>
+                <dimension name="ELBOW_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1221</coeff>
+                    <coeff order="0"> 2.826</coeff>
+                </dimension>
+                <dimension name="FOREARM_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.7088E-01</coeff>
+                    <coeff order="0"> 4.719</coeff>
+                </dimension>
+                <dimension name="WRIST_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.5371E-01</coeff>
+                    <coeff order="0"> 2.463</coeff>
+                </dimension>
+                <dimension name="KNEE_HEIGHT_SEATED"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3345</coeff>
+                    <coeff order="0"> -2.547</coeff>
+                </dimension>
+                <dimension name="THIGH_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1869</coeff>
+                    <coeff order="0"> 9.912</coeff>
+                </dimension>
+                <dimension name="UPPER_LEG_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1664</coeff>
+                    <coeff order="0"> 7.448</coeff>
+                </dimension>
+                <dimension name="KNEE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1458</coeff>
+                    <coeff order="0"> 4.985</coeff>
+                </dimension>
+                <dimension name="CALF_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1106</coeff>
+                    <coeff order="0"> 6.386</coeff>
+                </dimension>
+                <dimension name="ANKLE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.7603E-01</coeff>
+                    <coeff order="0"> 3.449</coeff>
+                </dimension>
+                <dimension name="ANKLE_HEIGHT_OUTSIDE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4163E-01</coeff>
+                    <coeff order="0"> .9788E-02</coeff>
+                </dimension>
+                <dimension name="FOOT_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2947E-01</coeff>
+                    <coeff order="0"> 1.611</coeff>
+                </dimension>
+                <dimension name="FOOT_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1299</coeff>
+                    <coeff order="0"> 1.186</coeff>
+                </dimension>
+                <dimension name="HAND_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.024549</coeff>
+                    <coeff order="0"> 1.403283</coeff>
+                </dimension>
+                <dimension name="HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.096038</coeff>
+                    <coeff order="0"> 1.103882</coeff>
+                </dimension>
+                <dimension name="HAND_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.006630</coeff>
+                    <coeff order="0"> 0.623029</coeff>
+                </dimension>        
+
+            </variable> 
+        </equation>
+        <equation name="weightheight" nbVariables="2">
+            <variable id="0" name="weight" unit="lb">
+                <range min="85.00" max="200.0"/>
+                <dimension name="AGE" unit="month" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="WEIGHT"  unit="lb" nbCoeff="2">
+                    <coeff order="1"> 1.000</coeff>
+                </dimension>
+                <dimension name="STANDING_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="SHOULDER_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .7555E-02</coeff>
+                </dimension>
+                <dimension name="ARMPIT_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.6495E-02</coeff>
+                </dimension>
+                <dimension name="WAIST_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="SEATED_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .5773E-02</coeff>
+                </dimension>
+                <dimension name="HEAD_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3021E-02</coeff>
+                </dimension>
+                <dimension name="HEAD_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4089E-02</coeff>
+                </dimension>
+                <dimension name="HEAD_TO_CHIN_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3057E-02</coeff>
+                </dimension>
+                <dimension name="NECK_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2316E-01</coeff>
+                </dimension>
+                <dimension name="SHOULDER_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1369E-01</coeff>
+                </dimension>
+                <dimension name="CHEST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3989E-01</coeff>
+                </dimension>
+                <dimension name="CHEST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3505E-01</coeff>
+                </dimension>
+                <dimension name="WAIST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3511E-01</coeff>
+                </dimension>
+                <dimension name="WAIST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3800E-01</coeff>
+                </dimension>
+                <dimension name="BUTTOCK_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4021E-01</coeff>
+                </dimension>
+                <dimension name="HIP_BREADTH_STANDING"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4294E-01</coeff>
+                </dimension>
+                <dimension name="SHOULDER_TO_ELBOW_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2976E-02</coeff>
+                </dimension>
+                <dimension name="FOREARM-HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2960E-02</coeff>
+                </dimension>
+                <dimension name="BICEPS_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .5528E-01</coeff>
+                </dimension>
+                <dimension name="ELBOW_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2086E-01</coeff>
+                </dimension>
+                <dimension name="FOREARM_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2938E-01</coeff>
+                </dimension>
+                <dimension name="WRIST_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .9530E-02</coeff>
+                </dimension>
+                <dimension name="KNEE_HEIGHT_SEATED"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .6469E-02</coeff>
+                </dimension>
+                <dimension name="THIGH_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .9769E-01</coeff>
+                </dimension>
+                <dimension name="UPPER_LEG_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .7187E-01</coeff>
+                </dimension>
+                <dimension name="KNEE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4605E-01</coeff>
+                </dimension>
+                <dimension name="CALF_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4429E-01</coeff>
+                </dimension>
+                <dimension name="ANKLE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1720E-01</coeff>
+                </dimension>
+                <dimension name="ANKLE_HEIGHT_OUTSIDE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="FOOT_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3353E-02</coeff>
+                </dimension>
+                <dimension name="FOOT_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .5296E-02</coeff>
+                </dimension>
+                <dimension name="HAND_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.002769</coeff>
+                </dimension>
+                <dimension name="HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.001995</coeff>
+                </dimension>
+                <dimension name="HAND_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.000828</coeff>
+                </dimension>
+
+            </variable> 
+            <variable id="1" name="height" unit="in">
+                <range min="56.93" max="72.05"/>
+                <dimension name="AGE" unit="month" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                    <coeff order="0"> 0.</coeff>
+                </dimension>
+                <dimension name="WEIGHT"  unit="lb" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                    <coeff order="0"> .4547E-12</coeff>
+                </dimension>
+                <dimension name="STANDING_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 1.000</coeff>
+                    <coeff order="0"> .2274E-12</coeff>
+                </dimension>
+                <dimension name="SHOULDER_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .8469</coeff>
+                    <coeff order="0"> -3.096</coeff>
+                </dimension>
+                <dimension name="ARMPIT_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .8551</coeff>
+                    <coeff order="0"> -6.484</coeff>
+                </dimension>
+                <dimension name="WAIST_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .6845</coeff>
+                    <coeff order="0"> -4.206</coeff>
+                </dimension>
+                <dimension name="SEATED_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4010</coeff>
+                    <coeff order="0"> 7.376</coeff>
+                </dimension>
+                <dimension name="HEAD_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2471E-01</coeff>
+                    <coeff order="0"> 5.286</coeff>
+                </dimension>
+                <dimension name="HEAD_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                    <coeff order="0"> 5.194</coeff>
+                </dimension>
+                <dimension name="HEAD_TO_CHIN_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .5674E-01</coeff>
+                    <coeff order="0"> 4.615</coeff>
+                </dimension>
+                <dimension name="NECK_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                    <coeff order="0"> 10.34</coeff>
+                </dimension>
+                <dimension name="SHOULDER_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .7344E-01</coeff>
+                    <coeff order="0"> 7.682</coeff>
+                </dimension>
+                <dimension name="CHEST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.7607E-01</coeff>
+                    <coeff order="0"> 9.086</coeff>
+                </dimension>
+                <dimension name="CHEST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.4222E-01</coeff>
+                    <coeff order="0"> 9.255</coeff>
+                </dimension>
+                <dimension name="WAIST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.7761E-01</coeff>
+                    <coeff order="0"> 7.183</coeff>
+                </dimension>
+                <dimension name="WAIST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.3598E-01</coeff>
+                    <coeff order="0"> 6.959</coeff>
+                </dimension>
+                <dimension name="BUTTOCK_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.7937E-01</coeff>
+                    <coeff order="0"> 8.275</coeff>
+                </dimension>
+                <dimension name="HIP_BREADTH_STANDING"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.3192E-01</coeff>
+                    <coeff order="0"> 10.34</coeff>
+                </dimension>
+                <dimension name="SHOULDER_TO_ELBOW_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1851</coeff>
+                    <coeff order="0"> .1459E-01</coeff>
+                </dimension>
+                <dimension name="FOREARM-HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2367</coeff>
+                    <coeff order="0"> .9615</coeff>
+                </dimension>
+                <dimension name="BICEPS_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.1527</coeff>
+                    <coeff order="0"> 12.79</coeff>
+                </dimension>
+                <dimension name="ELBOW_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4420E-01</coeff>
+                    <coeff order="0"> 5.145</coeff>
+                </dimension>
+                <dimension name="FOREARM_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.3890E-01</coeff>
+                    <coeff order="0"> 7.986</coeff>
+                </dimension>
+                <dimension name="WRIST_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1810E-01</coeff>
+                    <coeff order="0"> 3.523</coeff>
+                </dimension>
+                <dimension name="KNEE_HEIGHT_SEATED"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3104</coeff>
+                    <coeff order="0"> -1.828</coeff>
+                </dimension>
+                <dimension name="THIGH_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.1781</coeff>
+                    <coeff order="0"> 20.77</coeff>
+                </dimension>
+                <dimension name="UPPER_LEG_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.1022</coeff>
+                    <coeff order="0"> 15.44</coeff>
+                </dimension>
+                <dimension name="KNEE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.2626E-01</coeff>
+                    <coeff order="0"> 10.11</coeff>
+                </dimension>
+                <dimension name="CALF_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.5493E-01</coeff>
+                    <coeff order="0"> 11.31</coeff>
+                </dimension>
+                <dimension name="ANKLE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1177E-01</coeff>
+                    <coeff order="0"> 5.361</coeff>
+                </dimension>
+                <dimension name="ANKLE_HEIGHT_OUTSIDE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4163E-01</coeff>
+                    <coeff order="0"> .9788E-02</coeff>
+                </dimension>
+                <dimension name="FOOT_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1694E-01</coeff>
+                    <coeff order="0"> 1.984</coeff>
+                </dimension>
+                <dimension name="FOOT_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1101</coeff>
+                    <coeff order="0"> 1.775</coeff>
+                </dimension>
+                <dimension name="HAND_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.014202</coeff>
+                    <coeff order="0"> 1.711157</coeff>
+                </dimension>
+                <dimension name="HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.088582</coeff>
+                    <coeff order="0"> 1.325739</coeff>
+                </dimension>
+                <dimension name="HAND_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.002881</coeff>
+                    <coeff order="0"> 0.741114</coeff>
+                </dimension>
+            </variable> 
+        </equation>
+    </subject>
+    
+    <subject type="child">
+        <equation name="age" nbVariables="1">
+            <variable id="0" name="age" unit="month">
+                <range min="24.00" max="240.0"/>
+                <dimension name="AGE" unit="month" nbCoeff="2">
+                    <coeff order="1">1.000</coeff>
+                    <coeff order="0">.4547E-12</coeff>
+                </dimension>
+                <dimension name="WEIGHT"  unit="lb" nbCoeff="2">
+                    <coeff order="1">.6625</coeff>
+                    <coeff order="0">-.7660</coeff>
+                </dimension>
+                <dimension name="STANDING_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1756</coeff>
+                    <coeff order="0">32.62</coeff>
+                </dimension>
+                <dimension name="SHOULDER_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1518</coeff>
+                    <coeff order="0">24.79</coeff>
+                </dimension>
+                <dimension name="ARMPIT_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1467</coeff>
+                    <coeff order="0">22.53</coeff>
+                </dimension>
+                <dimension name="WAIST_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1186</coeff>
+                    <coeff order="0">17.74</coeff>
+                </dimension>
+                <dimension name="SEATED_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.7804E-01</coeff>
+                    <coeff order="0">19.17</coeff>        
+                </dimension>
+                <dimension name="HEAD_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3642E-02</coeff>
+                    <coeff order="0">6.881</coeff>
+                </dimension>
+                <dimension name="HEAD_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3642E-02</coeff>
+                    <coeff order="0">5.220</coeff>
+                </dimension>
+                <dimension name="HEAD_TO_CHIN_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.8988E-02</coeff>
+                    <coeff order="0">6.582</coeff>
+                </dimension>
+                <dimension name="NECK_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2281E-01</coeff>
+                    <coeff order="0">8.421</coeff>
+                </dimension>
+                <dimension name="SHOULDER_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3595E-01</coeff>
+                    <coeff order="0">7.530</coeff>
+                </dimension>
+                <dimension name="CHEST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2870E-01</coeff>
+                    <coeff order="0">5.225</coeff>
+                </dimension>
+                <dimension name="CHEST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2699E-01</coeff>
+                    <coeff order="0">5.195</coeff>
+                </dimension>
+                <dimension name="WAIST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1284E-01</coeff>
+                    <coeff order="0">5.024</coeff>
+                </dimension>
+                <dimension name="WAIST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2718E-01</coeff>
+                    <coeff order="0">5.367</coeff>
+                </dimension>
+                <dimension name="BUTTOCK_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2730E-01</coeff>
+                    <coeff order="0">4.812</coeff>
+                </dimension>
+                <dimension name="HIP_BREADTH_STANDING"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3552E-01</coeff>
+                    <coeff order="0">5.542</coeff>
+                </dimension>
+                <dimension name="SHOULDER_TO_ELBOW_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3933E-01</coeff>
+                    <coeff order="0">6.369</coeff>
+                </dimension>
+                <dimension name="FOREARM-HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4900E-01</coeff>
+                    <coeff order="0">8.421</coeff>
+                </dimension>
+                <dimension name="BICEPS_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2664E-01</coeff>
+                    <coeff order="0">4.976</coeff>
+                </dimension>
+                <dimension name="ELBOW_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2267E-01</coeff>
+                    <coeff order="0">5.152</coeff>
+                </dimension>
+                <dimension name="FOREARM_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2267E-01</coeff>
+                    <coeff order="0">5.152</coeff>
+                </dimension>
+                <dimension name="WRIST_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1145E-01</coeff>
+                    <coeff order="0">3.971</coeff>
+                </dimension>
+                <dimension name="KNEE_HEIGHT_SEATED"  unit="in" nbCoeff="2">
+                    <coeff order="1">.5917E-01</coeff>
+                    <coeff order="0">9.584</coeff>
+                </dimension>
+                <dimension name="THIGH_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.6066E-01</coeff>
+                    <coeff order="0">9.311</coeff>
+                </dimension>
+                <dimension name="UPPER_LEG_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4805E-01</coeff>
+                    <coeff order="0">7.998</coeff>
+                </dimension>
+                <dimension name="KNEE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4805E-01</coeff>
+                    <coeff order="0">7.998</coeff>
+                </dimension>
+                <dimension name="CALF_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3544E-01</coeff>
+                    <coeff order="0">6.685</coeff>
+                </dimension>
+                <dimension name="ANKLE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1770E-01</coeff>
+                    <coeff order="0">5.116</coeff>
+                </dimension>
+                <dimension name="ANKLE_HEIGHT_OUTSIDE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.6837E-02</coeff>
+                    <coeff order="0">1.319</coeff>
+                </dimension>
+                <dimension name="FOOT_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.8742E-02</coeff>
+                    <coeff order="0">2.193</coeff>
+                </dimension>
+                <dimension name="FOOT_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2436E-01</coeff>
+                    <coeff order="0">5.384</coeff>
+                </dimension>
+                <dimension name="HAND_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.0</coeff>
+                    <coeff order="0">0.0</coeff>
+                </dimension>
+                <dimension name="HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.0</coeff>
+                    <coeff order="0">0.0</coeff>
+                </dimension>
+                <dimension name="HAND_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.0</coeff>
+                    <coeff order="0">0.0</coeff>
+                </dimension>
+            </variable> 
+        </equation>
+        <equation name="weight" nbVariables="1">
+            <variable id="0" name="weight" unit="lb">
+                <range min="22.27" max="247.6"/>
+                <dimension name="AGE" unit="month" nbCoeff="2">
+                    <coeff order="1">1.213</coeff>
+                    <coeff order="0"> 25.43</coeff>
+                </dimension>
+                <dimension name="WEIGHT"  unit="lb" nbCoeff="2">
+                    <coeff order="1">1.000</coeff>
+                    <coeff order="0"> .4547E-12</coeff>
+                </dimension>
+                <dimension name="STANDING_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2314</coeff>
+                    <coeff order="0"> 35.58</coeff>
+                </dimension>
+                <dimension name="SHOULDER_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1994</coeff>
+                    <coeff order="0"> 27.37</coeff>
+                </dimension>
+                <dimension name="ARMPIT_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1916</coeff>
+                    <coeff order="0"> 25.19</coeff>
+                </dimension>
+                <dimension name="WAIST_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1530</coeff>
+                    <coeff order="0"> 19.97</coeff>
+                </dimension>
+                <dimension name="SEATED_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1047</coeff>
+                    <coeff order="0"> 20.34</coeff>
+                </dimension>
+                <dimension name="HEAD_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.5571E-02</coeff>
+                    <coeff order="0"> 6.881</coeff>
+                </dimension>
+                <dimension name="HEAD_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.5337E-02</coeff>
+                    <coeff order="0"> 5.237</coeff>
+                </dimension>
+                <dimension name="HEAD_TO_CHIN_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1266E-01</coeff>
+                    <coeff order="0"> 6.666</coeff>
+                </dimension>
+                <dimension name="NECK_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3449E-01</coeff>
+                    <coeff order="0"> 8.448</coeff>
+                </dimension>
+                <dimension name="SHOULDER_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4866E-01</coeff>
+                    <coeff order="0"> 8.020</coeff>
+                </dimension>
+                <dimension name="CHEST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4249E-01</coeff>
+                    <coeff order="0"> 5.333</coeff>
+                </dimension>
+                <dimension name="CHEST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3856E-01</coeff>
+                    <coeff order="0"> 5.411</coeff>
+                </dimension>
+                <dimension name="WAIST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2279E-01</coeff>
+                    <coeff order="0"> 4.763</coeff>
+                </dimension>
+                <dimension name="WAIST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3977E-01</coeff>
+                    <coeff order="0"> 5.508</coeff>
+                </dimension>
+                <dimension name="BUTTOCK_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4032E-01</coeff>
+                    <coeff order="0"> 4.910</coeff>
+                </dimension>
+                <dimension name="HIP_BREADTH_STANDING"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4957E-01</coeff>
+                    <coeff order="0"> 5.905</coeff>
+                </dimension>
+                <dimension name="SHOULDER_TO_ELBOW_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.5175E-01</coeff>
+                    <coeff order="0"> 7.038</coeff>
+                </dimension>
+                <dimension name="FOREARM-HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.6536E-01</coeff>
+                    <coeff order="0"> 9.182</coeff>
+                </dimension>
+                <dimension name="BICEPS_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.4173E-01</coeff>
+                    <coeff order="0"> 4.878</coeff>
+                </dimension>
+                <dimension name="ELBOW_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3434E-01</coeff>
+                    <coeff order="0"> 5.166</coeff>
+                </dimension>
+                <dimension name="FOREARM_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3434E-01</coeff>
+                    <coeff order="0"> 5.166</coeff>
+                </dimension>
+                <dimension name="WRIST_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1771E-01</coeff>
+                    <coeff order="0"> 3.951</coeff>
+                </dimension>
+                <dimension name="KNEE_HEIGHT_SEATED"  unit="in" nbCoeff="2">
+                    <coeff order="1">.7857E-01</coeff>
+                    <coeff order="0"> 10.55</coeff>
+                </dimension>
+                <dimension name="THIGH_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.8944E-01</coeff>
+                    <coeff order="0"> 9.551</coeff>
+                </dimension>
+                <dimension name="UPPER_LEG_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.7076E-01</coeff>
+                    <coeff order="0"> 8.195</coeff>
+                </dimension>
+                <dimension name="KNEE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.7076E-01</coeff>
+                    <coeff order="0"> 8.195</coeff>
+                </dimension>
+                <dimension name="CALF_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.5209E-01</coeff>
+                    <coeff order="0"> 6.839</coeff>
+                </dimension>
+                <dimension name="ANKLE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.2659E-01</coeff>
+                    <coeff order="0"> 5.152</coeff>
+                </dimension>
+                <dimension name="ANKLE_HEIGHT_OUTSIDE"  unit="in" nbCoeff="2">
+                    <coeff order="1">.9232E-02</coeff>
+                    <coeff order="0"> 1.417</coeff>
+                </dimension>
+                <dimension name="FOOT_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.1221E-01</coeff>
+                    <coeff order="0"> 2.283</coeff>
+                </dimension>
+                <dimension name="FOOT_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">.3275E-01</coeff>
+                    <coeff order="0"> 5.742</coeff>
+                </dimension>
+                <dimension name="HAND_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.0</coeff>
+                    <coeff order="0"> 0.0</coeff>
+                </dimension>
+                <dimension name="HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.0</coeff>
+                    <coeff order="0"> 0.0</coeff>
+                </dimension>
+                <dimension name="HAND_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1">0.0</coeff>
+                    <coeff order="0"> 0.0</coeff>
+                </dimension>
+            </variable> 
+        </equation>
+        <equation name="height" nbVariables="1">
+            <variable id="0" name="height" unit="in">
+                <range min="32.01" max="76.54"/>
+                <dimension name="AGE" unit="month" nbCoeff="2">
+                    <coeff order="1"> 5.202</coeff>
+                    <coeff order="0"> -158.9</coeff>
+                </dimension>
+                <dimension name="WEIGHT"  unit="lb" nbCoeff="2">
+                    <coeff order="1"> 3.743</coeff>
+                    <coeff order="0"> -122.2</coeff>
+                </dimension>
+                <dimension name="STANDING_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 1.000</coeff>
+                    <coeff order="0"> .2274E-12</coeff>
+                </dimension>
+                <dimension name="SHOULDER_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .8721</coeff>
+                    <coeff order="0"> -3.898</coeff>
+                </dimension>
+                <dimension name="ARMPIT_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .8315</coeff>
+                    <coeff order="0"> -4.469</coeff>
+                </dimension>
+                <dimension name="WAIST_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .6822</coeff>
+                    <coeff order="0"> -4.726</coeff>
+                </dimension>
+                <dimension name="SEATED_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4412</coeff>
+                    <coeff order="0"> 4.849</coeff>
+                </dimension>
+                <dimension name="HEAD_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2249E-01</coeff>
+                    <coeff order="0"> 6.110</coeff>
+                </dimension>
+                <dimension name="HEAD_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2096E-01</coeff>
+                    <coeff order="0"> 4.532</coeff>
+                </dimension>
+                <dimension name="HEAD_TO_CHIN_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .5203E-01</coeff>
+                    <coeff order="0"> 4.867</coeff>
+                </dimension>
+                <dimension name="NECK_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1301</coeff>
+                    <coeff order="0"> 4.177</coeff>
+                </dimension>
+                <dimension name="SHOULDER_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2040</coeff>
+                    <coeff order="0"> .8749</coeff>
+                </dimension>
+                <dimension name="CHEST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1620</coeff>
+                    <coeff order="0"> -.2418E-01</coeff>
+                </dimension>
+                <dimension name="CHEST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1504</coeff>
+                    <coeff order="0"> .3666</coeff>
+                </dimension>
+                <dimension name="WAIST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .7598E-01</coeff>
+                    <coeff order="0"> 2.485</coeff>
+                </dimension>
+                <dimension name="WAIST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1522</coeff>
+                    <coeff order="0"> .4650</coeff>
+                </dimension>
+                <dimension name="BUTTOCK_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1528</coeff>
+                    <coeff order="0"> -.1220</coeff>
+                </dimension>
+                <dimension name="HIP_BREADTH_STANDING"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1968</coeff>
+                    <coeff order="0"> -.7718</coeff>
+                </dimension>
+                <dimension name="SHOULDER_TO_ELBOW_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2237</coeff>
+                    <coeff order="0"> -.9239</coeff>
+                </dimension>
+                <dimension name="FOREARM-HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2804</coeff>
+                    <coeff order="0"> -.7587</coeff>
+                </dimension>
+                <dimension name="BICEPS_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1501</coeff>
+                    <coeff order="0"> .1143</coeff>
+                </dimension>
+                <dimension name="ELBOW_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1290</coeff>
+                    <coeff order="0"> .9440</coeff>
+                </dimension>
+                <dimension name="FOREARM_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1290</coeff>
+                    <coeff order="0"> .9440</coeff>
+                </dimension>
+                <dimension name="WRIST_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .6620E-01</coeff>
+                    <coeff order="0"> 1.791</coeff>
+                </dimension>
+                <dimension name="KNEE_HEIGHT_SEATED"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3433</coeff>
+                    <coeff order="0"> -1.746</coeff>
+                </dimension>
+                <dimension name="THIGH_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3382</coeff>
+                    <coeff order="0"> -1.560</coeff>
+                </dimension>
+                <dimension name="UPPER_LEG_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2691</coeff>
+                    <coeff order="0"> -.6787</coeff>
+                </dimension>
+                <dimension name="KNEE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2691</coeff>
+                    <coeff order="0"> -.6787</coeff>
+                </dimension>
+                <dimension name="CALF_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1998</coeff>
+                    <coeff order="0"> .2129</coeff>
+                </dimension>
+                <dimension name="ANKLE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1016</coeff>
+                    <coeff order="0"> 1.786</coeff>
+                </dimension>
+                <dimension name="ANKLE_HEIGHT_OUTSIDE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4015E-01</coeff>
+                    <coeff order="0"> -.2052E-01</coeff>
+                </dimension>
+                <dimension name="FOOT_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .5052E-01</coeff>
+                    <coeff order="0"> .5281</coeff>
+                </dimension>
+                <dimension name="FOOT_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1416</coeff>
+                    <coeff order="0"> .7017</coeff>
+                </dimension>
+                <dimension name="HAND_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.0</coeff>
+                    <coeff order="0"> 0.0</coeff>
+                </dimension>
+                <dimension name="HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.0</coeff>
+                    <coeff order="0"> 0.0</coeff>
+                </dimension>
+                <dimension name="HAND_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.0</coeff>
+                    <coeff order="0"> 0.0</coeff>
+                </dimension>
+            </variable> 
+        </equation>
+        <equation name="ageweightheight" nbVariables="3">
+            <variable id="0" name="age" unit="month">
+                <range min="24.00" max="240.0"/>
+                <dimension name="AGE" unit="month" nbCoeff="2">
+                    <coeff order="1"> 1.000</coeff>
+                </dimension>
+                <dimension name="WEIGHT"  unit="lb" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="STANDING_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="SHOULDER_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="ARMPIT_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="WAIST_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="SEATED_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .5848E-02</coeff>
+                </dimension>
+                <dimension name="HEAD_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.3975E-02</coeff>
+                </dimension>
+                <dimension name="HEAD_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.6471E-03</coeff>
+                </dimension>
+                <dimension name="HEAD_TO_CHIN_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.2157E-02</coeff>
+                </dimension>
+                <dimension name="NECK_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.2812E-02</coeff>
+                </dimension>
+                <dimension name="SHOULDER_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4037E-02</coeff>
+                </dimension>
+                <dimension name="CHEST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="CHEST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4513E-02</coeff>
+                </dimension>
+                <dimension name="WAIST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.8176E-02</coeff>
+                </dimension>
+                <dimension name="WAIST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3925E-02</coeff>
+                </dimension>
+                <dimension name="BUTTOCK_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4893E-02</coeff>
+                </dimension>
+                <dimension name="HIP_BREADTH_STANDING"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1151E-01</coeff>
+                </dimension>
+                <dimension name="SHOULDER_TO_ELBOW_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .8433E-03</coeff>
+                </dimension>
+                <dimension name="FOREARM-HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.2689E-02</coeff>
+                </dimension>
+                <dimension name="BICEPS_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="ELBOW_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.1938E-02</coeff>
+                </dimension>
+                <dimension name="FOREARM_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.1938E-02</coeff>
+                </dimension>
+                <dimension name="WRIST_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.3478E-02</coeff>
+                </dimension>
+                <dimension name="KNEE_HEIGHT_SEATED"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.8480E-02</coeff>
+                </dimension>
+                <dimension name="THIGH_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1018E-01</coeff>
+                </dimension>
+                <dimension name="UPPER_LEG_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .5930E-02</coeff>
+                </dimension>
+                <dimension name="KNEE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .5930E-02</coeff>
+                </dimension>
+                <dimension name="CALF_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1539E-02</coeff>
+                </dimension>
+                <dimension name="ANKLE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.3664E-02</coeff>
+                </dimension>
+                <dimension name="ANKLE_HEIGHT_OUTSIDE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.1302E-02</coeff>
+                </dimension>
+                <dimension name="FOOT_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.1722E-02</coeff>
+                </dimension>
+                <dimension name="FOOT_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.5757E-02</coeff>
+                </dimension>
+                <dimension name="HAND_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.0</coeff>
+                </dimension>
+                <dimension name="HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.0</coeff>
+                </dimension>
+                <dimension name="HAND_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.0</coeff>
+                </dimension>
+            </variable> 
+            <variable id="1" name="weight" unit="lb">
+                <range min="22.27" max="247.6"/>
+                <dimension name="AGE" unit="month" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="WEIGHT"  unit="lb" nbCoeff="2">
+                    <coeff order="1"> 1.000</coeff>
+                </dimension>
+                <dimension name="STANDING_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="SHOULDER_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="ARMPIT_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.1217E-01</coeff>
+                </dimension>
+                <dimension name="WAIST_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.1855E-01</coeff>
+                </dimension>
+                <dimension name="SEATED_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1910E-01</coeff>
+                </dimension>
+                <dimension name="HEAD_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2793E-02</coeff>
+                </dimension>                
+                <dimension name="HEAD_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3641E-02</coeff>
+                </dimension>
+                <dimension name="HEAD_TO_CHIN_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4550E-02</coeff>
+                </dimension>
+                <dimension name="NECK_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3292E-01</coeff>
+                </dimension>
+                <dimension name="SHOULDER_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1483E-01</coeff>
+                </dimension>
+                <dimension name="CHEST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3764E-01</coeff>
+                </dimension>
+                <dimension name="CHEST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2798E-01</coeff>
+                </dimension>
+                <dimension name="WAIST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3995E-01</coeff>
+                </dimension>
+                <dimension name="WAIST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3503E-01</coeff>
+                </dimension>
+                <dimension name="BUTTOCK_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3874E-01</coeff>
+                </dimension>
+                <dimension name="HIP_BREADTH_STANDING"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3192E-01</coeff>
+                </dimension>
+                <dimension name="SHOULDER_TO_ELBOW_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="FOREARM-HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4490E-02</coeff>
+                </dimension>
+                <dimension name="BICEPS_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .5211E-01</coeff>
+                </dimension>
+                <dimension name="ELBOW_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3358E-01</coeff>
+                </dimension>  
+                <dimension name="FOREARM_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3358E-01</coeff>
+                </dimension>
+                <dimension name="WRIST_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1804E-01</coeff>
+                </dimension>
+                <dimension name="KNEE_HEIGHT_SEATED"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.4527E-02</coeff>
+                </dimension>
+                <dimension name="THIGH_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .8338E-01</coeff>
+                </dimension>
+                <dimension name="UPPER_LEG_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .6358E-01</coeff>
+                </dimension>
+                <dimension name="KNEE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .6358E-01</coeff>
+                </dimension>
+                <dimension name="CALF_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4370E-01</coeff>
+                </dimension>
+                <dimension name="ANKLE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2284E-01</coeff>
+                </dimension>
+                <dimension name="ANKLE_HEIGHT_OUTSIDE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>    
+                <dimension name="FOOT_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4119E-02</coeff>
+                </dimension>
+                <dimension name="FOOT_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                </dimension>
+                <dimension name="HAND_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.0</coeff>
+                </dimension>
+                <dimension name="HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.0</coeff>
+                </dimension>
+                <dimension name="HAND_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.0</coeff>
+                </dimension>
+            </variable> 
+            <variable id="2" name="height" unit="in">
+                <range min="32.01" max="76.54"/>
+                <dimension name="AGE" unit="month" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                    <coeff order="0"> .4547E-12</coeff>
+                </dimension>
+                <dimension name="WEIGHT"  unit="lb" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                    <coeff order="0"> .4547E-12</coeff>
+                </dimension>
+                <dimension name="STANDING_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 1.000</coeff>
+                    <coeff order="0"> .2274E-12</coeff>
+                </dimension>
+                <dimension name="SHOULDER_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .8721</coeff>
+                    <coeff order="0"> -3.898</coeff>
+                </dimension>
+                <dimension name="ARMPIT_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .8770</coeff>
+                    <coeff order="0"> -5.954</coeff>
+                </dimension>
+                <dimension name="WAIST_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .7519</coeff>
+                    <coeff order="0"> -7.012</coeff>
+                </dimension>
+                <dimension name="SEATED_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3393</coeff>
+                    <coeff order="0"> 8.114</coeff>
+                </dimension>
+                <dimension name="HEAD_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3264E-01</coeff>
+                    <coeff order="0"> 5.825</coeff>
+                </dimension>
+                <dimension name="HEAD_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1071E-01</coeff>
+                    <coeff order="0"> 4.873</coeff>
+                </dimension>
+                <dimension name="HEAD_TO_CHIN_HEIGHT"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4621E-01</coeff>
+                    <coeff order="0"> 5.080</coeff>
+                </dimension>
+                <dimension name="NECK_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2141E-01</coeff>
+                    <coeff order="0"> 7.760</coeff>
+                </dimension>
+                <dimension name="SHOULDER_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1271</coeff>
+                    <coeff order="0"> 3.354</coeff>
+                </dimension>
+                <dimension name="CHEST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2091E-01</coeff>
+                    <coeff order="0"> 4.589</coeff>
+                </dimension>
+                <dimension name="CHEST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2213E-01</coeff>
+                    <coeff order="0"> 4.506</coeff>
+                </dimension>
+                <dimension name="WAIST_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.3147E-01</coeff>
+                    <coeff order="0"> 6.097</coeff>
+                </dimension>
+                <dimension name="WAIST_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                    <coeff order="0"> 5.406</coeff>
+                </dimension>
+                <dimension name="BUTTOCK_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.1900E-01</coeff>
+                    <coeff order="0"> 5.466</coeff>
+                </dimension>
+                <dimension name="HIP_BREADTH_STANDING"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1642E-01</coeff>
+                    <coeff order="0"> 5.020</coeff>
+                </dimension>
+                <dimension name="SHOULDER_TO_ELBOW_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2193</coeff>
+                    <coeff order="0"> -.7898</coeff>
+                </dimension>
+                <dimension name="FOREARM-HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2776</coeff>
+                    <coeff order="0"> -.6374</coeff>
+                </dimension>
+                <dimension name="BICEPS_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.4492E-01</coeff>
+                    <coeff order="0"> 6.478</coeff>
+                </dimension>
+                <dimension name="ELBOW_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1344E-01</coeff>
+                    <coeff order="0"> 4.738</coeff>
+                </dimension>
+                <dimension name="FOREARM_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1344E-01</coeff>
+                    <coeff order="0"> 4.738</coeff>
+                </dimension>
+                <dimension name="WRIST_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1674E-01</coeff>
+                    <coeff order="0"> 3.447</coeff>
+                </dimension>
+                <dimension name="KNEE_HEIGHT_SEATED"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4045</coeff>
+                    <coeff order="0"> -3.654</coeff>
+                </dimension>
+                <dimension name="THIGH_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> -.2709E-01</coeff>
+                    <coeff order="0"> 10.25</coeff>
+                </dimension>
+                <dimension name="UPPER_LEG_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                    <coeff order="0"> 8.043</coeff>
+                </dimension>
+                <dimension name="KNEE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.</coeff>
+                    <coeff order="0"> 8.043</coeff>
+                </dimension>
+                <dimension name="CALF_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .2825E-01</coeff>
+                    <coeff order="0"> 5.794</coeff>
+                </dimension>
+                <dimension name="ANKLE_CIRCUMFERENCE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .3523E-01</coeff>
+                    <coeff order="0"> 3.995</coeff>
+                </dimension>
+                <dimension name="ANKLE_HEIGHT_OUTSIDE"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4697E-01</coeff>
+                    <coeff order="0"> -.2305</coeff>
+                </dimension>
+                <dimension name="FOOT_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .4407E-01</coeff>
+                    <coeff order="0"> .7576</coeff>
+                </dimension>
+                <dimension name="FOOT_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> .1715</coeff>
+                    <coeff order="0"> -.2125</coeff>
+                </dimension>
+                <dimension name="HAND_BREADTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.0</coeff>
+                    <coeff order="0"> 0.0</coeff>
+                </dimension>
+                <dimension name="HAND_LENGTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.0</coeff>
+                    <coeff order="0"> 0.0</coeff>
+                </dimension>
+                <dimension name="HAND_DEPTH"  unit="in" nbCoeff="2">
+                    <coeff order="1"> 0.0</coeff>
+                    <coeff order="0"> 0.0</coeff>
+                </dimension>
+            </variable> 
+        </equation>
+    </subject>
+    
+</dimdatabase>

@@ -9,6 +9,10 @@
         <landmarkSource>Left_femur_head</landmarkSource>
         <landmarkTarget>Left_femur_medial_epicondyle</landmarkTarget>
     </target>
+    <target type="FixedBone" activated="true">
+        <name>Fixed_pelvis</name>
+        <bone>Pelvic_bone</bone>
+    </target>
     <target type="Landmark" activated="false">
         <name>Tip_of_the_nose</name>
         <value>50 0. 150</value>

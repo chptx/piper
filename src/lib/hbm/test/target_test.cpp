@@ -17,6 +17,11 @@ protected:
         targetList.read("data/target_01.ptt");
     }
 
+    void checkSize()
+    {
+        EXPECT_EQ(6,targetList.size());
+    }
+
     void checkAnthropometricLengthTarget()
     {
         EXPECT_EQ(1, targetList.anthropometricLength.size());
@@ -27,6 +32,15 @@ protected:
         EXPECT_EQ("Left_femur_head", target.landmarkSource);
         EXPECT_EQ("Left_femur_medial_epicondyle", target.landmarkTarget);
         EXPECT_EQ(300., target.value());
+    }
+
+    void checkFixedBone()
+    {
+        EXPECT_EQ(1, targetList.fixedBone.size());
+        FixedBoneTarget const& target = targetList.fixedBone.front();
+        EXPECT_TRUE(target.activated);
+        EXPECT_EQ("Fixed_pelvis", target.name());
+        EXPECT_EQ("Pelvic_bone", target.bone);
     }
 
     void checkLandmarkTarget()
@@ -58,6 +72,7 @@ protected:
         EXPECT_TRUE(target.value().find(4)==target.value().end());
         ASSERT_TRUE(target.value().find(5)!=target.value().end());
         EXPECT_DOUBLE_EQ(0., target.value().at(5));
+        EXPECT_EQ(JointTarget::MaskType({false,true,false,true,false,true}),target.mask());
     }
 
     void checkFrameToFrameTarget()
@@ -78,6 +93,7 @@ protected:
         EXPECT_DOUBLE_EQ(0.2, target.value().at(3));
         EXPECT_TRUE(target.value().find(4)==target.value().end());
         EXPECT_TRUE(target.value().find(5)==target.value().end());
+        EXPECT_EQ(JointTarget::MaskType({true,false,false,true,false,false}),target.mask());
     }
 
 	void checkScalingParameterTarget()
@@ -94,8 +110,22 @@ protected:
 	TargetList targetList;
 };
 
+TEST_F(target_test, size) {
+    checkSize();
+}
+
+TEST_F(target_test, clear) {
+    checkSize();
+    targetList.clear();
+    EXPECT_EQ(0,targetList.size());
+}
+
 TEST_F(target_test, AnthropometricLengthTarget) {
     checkAnthropometricLengthTarget();
+}
+
+TEST_F(target_test, FixedBoneTarget) {
+    checkFixedBone();
 }
 
 TEST_F(target_test, ScalingParameterTarget) {
@@ -124,7 +154,9 @@ TEST_F(target_test, write) {
     // read it
     targetList.clear();
     targetList.read(tmp.string());
+    checkSize();
     checkAnthropometricLengthTarget();
+    checkFixedBone();
     checkLandmarkTarget();
     checkJointTarget();
     checkFrameToFrameTarget();

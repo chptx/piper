@@ -39,7 +39,18 @@ endforeach()
 # vtk
 find_package(VTK 6.2 REQUIRED)
 include(${VTK_USE_FILE})
-install(DIRECTORY "${VTK_DIR}/lib" DESTINATION .)
+set(VTK_ROOT ${VTK_DIR}/../../..)
+foreach(vtk_lib_i ${PIPER_VTK_LIBS})
+    file(GLOB vtk_lib_i_files ${VTK_ROOT}/lib/${vtk_lib_i}*)
+    install(FILES ${vtk_lib_i_files} DESTINATION lib)
+endforeach()
+
+# mesquite
+find_package(Mesquite REQUIRED)
+foreach(mesquite_lib_i ${PIPER_MESQUITE_LIBS})
+    file(GLOB mesquite_lib_i_files ${Mesquite_LIBRARY_DIRS}/${mesquite_lib_i}*)
+    install(FILES ${mesquite_lib_i_files} DESTINATION lib)
+endforeach()
 
 # sofa
 install(DIRECTORY "${SOFA_ROOT}/lib" DESTINATION .)
@@ -54,11 +65,11 @@ if(${PIPER_INSTALL_SYSTEM_DEPENDENCIES})
 
     # numpy
     # used python should be the path
-    execute_process (COMMAND python -c "from distutils.sysconfig import get_python_lib; print get_python_lib()"
-                     OUTPUT_VARIABLE PYTHON_SITE_PACKAGE
-                     OUTPUT_STRIP_TRAILING_WHITESPACE )
-    message(STATUS "Found python site package ${PYTHON_SITE_PACKAGE}")
-    install(DIRECTORY ${PYTHON_SITE_PACKAGE}/numpy DESTINATION lib/python/dist-packages)
+#    execute_process (COMMAND python -c "from distutils.sysconfig import get_python_lib; print get_python_lib()"
+#                     OUTPUT_VARIABLE PYTHON_SITE_PACKAGE
+#                     OUTPUT_STRIP_TRAILING_WHITESPACE )
+#    message(STATUS "Found python site package ${PYTHON_SITE_PACKAGE}")
+#    install(DIRECTORY ${PYTHON_SITE_PACKAGE}/numpy DESTINATION lib/python/dist-packages)
 
 #    # numpy depends on BLAS and LAPACK
 #    find_package(BLAS REQUIRED)
@@ -68,6 +79,7 @@ if(${PIPER_INSTALL_SYSTEM_DEPENDENCIES})
 #    message("LAPACK: ${LAPACK_LIBRARIES}")
 
     # boost
+    find_package(Boost COMPONENTS system filesystem thread date_time chrono REQUIRED)
     foreach(boost_lib_i ${Boost_LIBRARIES})
         file(GLOB boost_lib_i_files ${boost_lib_i}*)
         install(FILES ${boost_lib_i_files} DESTINATION lib)

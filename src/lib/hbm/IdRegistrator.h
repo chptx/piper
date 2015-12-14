@@ -109,8 +109,8 @@ namespace piper {
 			std::map<detail::IdFormat, int, detail::IdFormatCompare> m_map_idf_id;
 			std::map<int, detail::IdFormat> m_map_id_idf;
 		public:
-			IdRegistrator() {};
-			~IdRegistrator() {};
+            IdRegistrator() {}
+            ~IdRegistrator() {}
 
 
 
@@ -145,7 +145,11 @@ namespace piper {
 			Id getIdfromIdFormat(const std::string& key, const int& id, const std::string& idstr = "none") const;
 			Id getIdfromIdFormat(const std::string& key, const std::string& idstr, const Id& id = -1) const;
 
-			bool isRegisteredIdFormat(const detail::IdFormat& idf) const;
+            void getId_FE(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+            void getId_FE(const Id& idpiper, std::string& key, std::string& idstr, Id& id) const;
+            
+            
+            bool isRegisteredIdFormat(const detail::IdFormat& idf) const;
 			bool isRegisteredIdFormat(const std::string& key, const int& id, const std::string& idstr = "none") const;
 			bool isRegisteredIdFormat(const std::string& key, const std::string& idstr, const Id& id = -1) const;
 

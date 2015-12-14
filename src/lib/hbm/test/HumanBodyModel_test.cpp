@@ -3,6 +3,7 @@
 #include <boost/filesystem.hpp>
 
 #include "gtest/gtest.h"
+#include "TestHelper.h"
 
 using namespace piper::hbm;
 
@@ -177,6 +178,9 @@ TEST(HumanBodyModel_test, new_write_read)
 	EXPECT_EQ(nbGroupGroup, hbm2.fem().getNbGroupGroups());
 	EXPECT_EQ(SizecontentGroupG, hbm2.fem().get<GroupGroups>( "*SET_PART_LIST_TITLE",1)->size());
 	EXPECT_EQ(SizeFrame, hbm2.fem().getNbFrames());
+
+    EXPECT_TRUE(hbm2.fem().get<GroupElements3D>("*ELEMENT_SOLID", 7000005)->isPart());
+
 }
 
 TEST(getEntityEnvelop, HumanBodyModel_test) {
@@ -198,6 +202,14 @@ TEST(getEntityEnvelop, HumanBodyModel_test) {
     EXPECT_EQ( 18, entity.getEnvelopNodes(hbm.fem()).size());
     EXPECT_EQ( 18, entity.getEnvelopNodesToIndexMap(hbm.fem()).size());
     EXPECT_EQ( 7, entity.getEnvelopNodesToIndexMap(hbm.fem()).at(15));
+    ElemDef vcheck0 = { 11, 10, 9, 8 };
+    ElemDef vcheck3 = { 17, 9, 10 };
+    ElemDef vcheck7 = { 13, 14, 15, 12 };
+    ElemDef vcheck8 = { 16, 14, 13 };
+    EXPECT_TRUE(VectorMatch(vcheck0, v2d[0]));
+    EXPECT_TRUE(VectorMatch(vcheck3, v2d[3]));
+    EXPECT_TRUE(VectorMatch(vcheck7, v2d[7]));
+    EXPECT_TRUE(VectorMatch(vcheck8, v2d[8]));
 }
 
 TEST(getEntityNodesIds, HumanBodyModel_test) {

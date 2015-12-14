@@ -21,6 +21,7 @@ ScrollView {
             title: "Clipping plane"
             ColumnLayout{
                   GroupBox{
+                      title: " "
                      RowLayout{
                         Button {
 			                id: clipPlaneBtn

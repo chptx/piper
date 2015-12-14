@@ -1,10 +1,11 @@
-<!ELEMENT piper-project (hbm?,EnvironmentModel*,targetList*)>
+<!ELEMENT piper-project (hbm?,EnvironmentModel*,targetList*,BodyDimDB?)>
 <!ATTLIST piper-project version CDATA #REQUIRED>
 
 <!ENTITY % target SYSTEM "./target.ent">
 %target;
 
 <!ELEMENT hbm (#PCDATA)>
+<!ELEMENT BodyDimDB (#PCDATA)>
 
 <!ELEMENT format_rules (#PCDATA)>
 <!ATTLIST format_rules format CDATA #IMPLIED>

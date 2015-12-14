@@ -39,17 +39,17 @@ namespace piper {
 			~MeshComponent();
 
 			// ------------- interface --------------
-			virtual void convId( std::map<Id,Id>& map_id) {};
+            virtual void convId( std::map<Id,Id>& map_id) {}
 			// ------------- uitilities Id --------------
-			const Id& getId() const {return m_id;};
+            const Id& getId() const {return m_id;}
 			Id& getId() {return m_id;};
-			void setId( const Id& id) {m_id=id;};
+            void setId( const Id& id) {m_id=id;}
 			// ------------- utilities --------------
 			// ------------- uitilities Def --------------
-			Tdef& get() {return m_def;};
-			const Tdef& get() const {return m_def;};
+            Tdef& get() {return m_def;}
+            const Tdef& get() const {return m_def;}
 			size_t size() const {return m_def.size();}
-			void set( const Tdef& def) {m_def=def;};
+            void set( const Tdef& def) {m_def=def;}
 
 		protected:
 			Id m_id;
