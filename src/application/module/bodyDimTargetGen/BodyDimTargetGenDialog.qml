@@ -2,19 +2,17 @@ import QtQuick 2.3
 import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.0
 //import piper.BodyDimTargetGen 1.0
-import QtQuick.Dialogs 1.2
-
 
 //import Qt.labs.settings 1.0
 
 
-Dialog {
+Item {
     // BodyDimPers {
     //    id: myBodyDimPers
     // }
-    title: "Body Dimensions Target Generator"
-    standardButtons:  StandardButton.Cancel | StandardButton.Ok | StandardButton.Apply 
-    visible: false
+//    title: "Body Dimensions Target Generator"
+//    standardButtons:  StandardButton.Cancel | StandardButton.Ok | StandardButton.Apply
+//    visible: false
 
 	 property string subject:"child"
 	 property string equation:"age"
@@ -39,26 +37,39 @@ Dialog {
         
     }
 
-    onApply: {
-        mywidget.generateTarget();
-    }
+//    onApply: {
+//        mywidget.generateTarget();
+//    }
 
-    onAccepted:{
-        mywidget.generateTarget();
-    }
+//    onAccepted:{
+//        mywidget.generateTarget();
+//    }
 
-    onRejected:{
-        myBodyDimTargetGen.cancelPreviousTargetGeneration();
-    }
+//    onRejected:{
+//        myBodyDimTargetGen.cancelPreviousTargetGeneration();
+//    }
 
         property int margin: 10
 
-    Rectangle {
+    ColumnLayout {
+        Rectangle {
 
-        Layout.fillWidth: true
-        height:250
-        ColumnLayout {
-            id:widgetLayout
+            Layout.fillWidth: true
+            height:250
+            ColumnLayout {
+                id:widgetLayout
+            }
+        }
+        RowLayout {
+            Button {
+                text: "Undo"
+                onClicked: myBodyDimTargetGen.cancelPreviousTargetGeneration()
+            }
+            Button {
+                text: "Apply"
+                onClicked: mywidget.generateTarget()
+            }
+
         }
     }
  

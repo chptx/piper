@@ -11,8 +11,6 @@ import piper.BodyDimTargetGen 1.0
 import SofaBasics 1.0
 import SofaApplication 1.0
 
-import "qrc:///module//bodyDimTargetGen" 1.0
-
 ApplicationWindow {
     id: applicationWindow
     title: "Piper"
@@ -337,11 +335,15 @@ ApplicationWindow {
 		}
         Action {
             id: bodyDimTargetGenAction
-            //checkable: true
+            checkable: true
             text: qsTr("BodyDimTargetGen")
             //iconSource: "qrc:///icon/module_personalizing_kriging.png"
 			tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
-            onTriggered: myBodyDimTargetGenDialog.open()
+            onTriggered:  {
+                if (checked){
+                    moduleLoader.setSource("qrc:///module/bodyDimTargetGen/BodyDimTargetGenDialog.qml")
+                }
+            }
 		}
         Action {
             id: sofaDisplayAction
@@ -458,7 +460,6 @@ ApplicationWindow {
             id: menuKriging
             enabled: !context.isBusy
             title: qsTr("Personalization")
-            MenuItem { action: bodyDimTargetGenAction}
             MenuItem { action: loadCtrlPtSrcAction }
             MenuItem { action: loadCtrlPtDestAction }
             MenuItem { action: loadCtrlPtWeightAction }
@@ -514,6 +515,18 @@ ApplicationWindow {
                             id: sofaDisplayButton
                             action: sofaDisplayAction
                             text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
+                        }
+                        Button {
+                            action: bodyDimTargetGenAction
+                            text: "BodyDim"
                             style: ButtonStyle {
                                 padding {
                                     left: 5
@@ -679,10 +692,6 @@ ApplicationWindow {
         onAccepted: {
             context.setModelProperties(modelPropertiesDialog.modelLengthUnit)
         }
-    }
-
-     BodyDimTargetGenDialog {
-         id: myBodyDimTargetGenDialog
     }
 
 	ImportEnvModelDialog {
