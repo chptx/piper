@@ -2746,7 +2746,7 @@ namespace piper {
 				a = fem1.get<Node>(*nid_content.begin());
 				Node legnode = *a;
 				pleft.push_back(legnode);
-				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
+//				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
 				a = NULL;
 				delete a;
 
@@ -2765,7 +2765,7 @@ namespace piper {
 				a = fem1.get<Node>(*nid_content.begin());
 				legnode = *a;
 				pleft.push_back(legnode);
-				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
+//				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
 				a = NULL;
 				delete a;
 
@@ -2783,7 +2783,7 @@ namespace piper {
 				a = fem1.get<Node>(*nid_content.begin());
 				legnode = *a;
 				pleft.push_back(legnode);
-				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
+//				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
 				a = NULL;
 				delete a;
 
@@ -2801,7 +2801,7 @@ namespace piper {
 				a = fem1.get<Node>(*nid_content.begin());
 				legnode = *a;
 				pright.push_back(legnode);
-				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
+//				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
 				a = NULL;
 				delete a;
 
@@ -2819,7 +2819,7 @@ namespace piper {
 				a = fem1.get<Node>(*nid_content.begin());
 				legnode = *a;
 				pright.push_back(legnode);
-				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
+//				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
 				a = NULL;
 				delete a;
 
@@ -2837,7 +2837,7 @@ namespace piper {
 				a = fem1.get<Node>(*nid_content.begin());
 				legnode = *a;
 				pright.push_back(legnode);
-				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
+//				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
 				a = NULL;
 				delete a;
 				

@@ -2947,7 +2947,7 @@ void ModelDisplayGLWidget::repositioning(){
 		//Hip
 
 
-		if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip")){
+		if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip") && m_meta.hasLandmark("lhip_thigh_inter_a") && m_meta.hasLandmark("lhip_thigh_inter_b") && m_meta.hasLandmark("lhip_thigh_inter_c") && m_meta.hasLandmark("rhip_thigh_inter_a") && m_meta.hasLandmark("rhip_thigh_inter_b") && m_meta.hasLandmark("rhip_thigh_inter_c")){
 
 			Context::log() << "Knee Repositioning starts for angle " << flexion_angle << lendl;
 //			Context::log() << timeBeginPeriod << lendl;
