@@ -80,10 +80,10 @@ TEST(HumanBodyModel_test, new_model_parse) {
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_2"));
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_3_generalized_spring"));
 	Eigen::Quaternion<double> q = hbm.fem().getFrameOrientation( hbm.metadata().joint("Joint_3_generalized_spring").getEntity1FrameId());
-    EXPECT_FLOAT_EQ(1.0, q.w());
-    EXPECT_FLOAT_EQ(0.0, q.x());
-    EXPECT_FLOAT_EQ(0.0, q.y());
-    EXPECT_FLOAT_EQ(0.0, q.z());
+    EXPECT_DOUBLE_EQ(1.0, q.w());
+    EXPECT_DOUBLE_EQ(0.0, q.x());
+    EXPECT_DOUBLE_EQ(0.0, q.y());
+    EXPECT_DOUBLE_EQ(0.0, q.z());
 	//contact
 	EXPECT_EQ(2, hbm.metadata().contacts().size());
 	EXPECT_TRUE( hbm.metadata().hasContact("contact_1"));
@@ -100,7 +100,7 @@ TEST(HumanBodyModel_test, new_model_parse) {
     EXPECT_EQ(6, hbm.metadata().contact("contact_2").group1());
     EXPECT_EQ(7, hbm.metadata().contact("contact_2").group2());
 	EXPECT_FALSE( hbm.metadata().contact("contact_2").keepThickness());
-    EXPECT_FLOAT_EQ(0.5, hbm.metadata().contact("contact_2").thickness());
+    EXPECT_DOUBLE_EQ(0.5, hbm.metadata().contact("contact_2").thickness());
 
 }
 
@@ -126,25 +126,25 @@ TEST(HumanBodyModel_test, new_write_read)
     hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", "mm");
 
 	//read ls-dyna
-	unsigned int nbNode = hbm.fem().getNbNode();
+	std::size_t nbNode = hbm.fem().getNbNode();
 	double coordX = hbm.fem().get<Node>( "*NODE",7020563)->getCoordX();
 	double coordY = hbm.fem().get<Node>( "*NODE",7020563)->getCoordY();
 	double coordZ = hbm.fem().get<Node>( "*NODE",7020563)->getCoordZ();
-	unsigned int nbElement1D = hbm.fem().getNbElement1D();
-	unsigned int nbElement2D = hbm.fem().getNbElement2D();
-	unsigned int nbElement3D = hbm.fem().getNbElement3D();
-	unsigned int nbGroupNode = hbm.fem().getNbGroupNode();
-	unsigned int SizecontentGroupNode1 = hbm.fem().get<GroupNode>( "*SET_NODE_LIST_TITLE",1999990)->size();
-	unsigned int SizecontentGroupNode2 = hbm.fem().get<GroupNode>( "*SET_NODE_LIST_TITLE",1)->size();
-	unsigned int nbGroupElement1D = hbm.fem().getNbGroupElements1D();
-	unsigned int SizecontentGroupE1d = hbm.fem().get<GroupElements1D>( "*SET_BEAM_TITLE",10)->size();
-	unsigned int nbGroupElement2D = hbm.fem().getNbGroupElements2D();
-	unsigned int SizecontentGroupE2d = hbm.fem().get<GroupElements2D>( "*SET_SHELL_LIST_TITLE",11)->size();
-	unsigned int nbGroupElement3D = hbm.fem().getNbGroupElements3D();
-	unsigned int SizecontentGroupE3d = hbm.fem().get<GroupElements3D>( "*SET_SOLID_TITLE",1)->size();
-	unsigned int nbGroupGroup = hbm.fem().getNbGroupGroups();
-	unsigned int SizecontentGroupG = hbm.fem().get<GroupGroups>( "*SET_PART_LIST_TITLE",1)->size();
-	unsigned int SizeFrame = hbm.fem().getNbFrames();
+	std::size_t nbElement1D = hbm.fem().getNbElement1D();
+	std::size_t nbElement2D = hbm.fem().getNbElement2D();
+	std::size_t nbElement3D = hbm.fem().getNbElement3D();
+	std::size_t nbGroupNode = hbm.fem().getNbGroupNode();
+	std::size_t SizecontentGroupNode1 = hbm.fem().get<GroupNode>("*SET_NODE_LIST_TITLE", 1999990)->size();
+	std::size_t SizecontentGroupNode2 = hbm.fem().get<GroupNode>("*SET_NODE_LIST_TITLE", 1)->size();
+	std::size_t nbGroupElement1D = hbm.fem().getNbGroupElements1D();
+	std::size_t SizecontentGroupE1d = hbm.fem().get<GroupElements1D>("*SET_BEAM_TITLE", 10)->size();
+	std::size_t nbGroupElement2D = hbm.fem().getNbGroupElements2D();
+	std::size_t SizecontentGroupE2d = hbm.fem().get<GroupElements2D>("*SET_SHELL_LIST_TITLE", 11)->size();
+	std::size_t nbGroupElement3D = hbm.fem().getNbGroupElements3D();
+	std::size_t SizecontentGroupE3d = hbm.fem().get<GroupElements3D>("*SET_SOLID_TITLE", 1)->size();
+	std::size_t nbGroupGroup = hbm.fem().getNbGroupGroups();
+	std::size_t SizecontentGroupG = hbm.fem().get<GroupGroups>("*SET_PART_LIST_TITLE", 1)->size();
+	std::size_t SizeFrame = hbm.fem().getNbFrames();
 
 	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
 	tmp /= "model_new_write_read.pmd";
@@ -233,21 +233,21 @@ TEST(HumanBodyModel_test, updated_model)
 	// check freenode used in frame
 
 	//
-	unsigned int nbElement1D = hbm.fem().getNbElement1D();
-	unsigned int nbElement2D = hbm.fem().getNbElement2D();
-	unsigned int nbElement3D = hbm.fem().getNbElement3D();
-	unsigned int nbGroupNode = hbm.fem().getNbGroupNode();
-	unsigned int SizecontentGroupNode1 = hbm.fem().get<GroupNode>( "*SET_NODE_LIST_TITLE",1999990)->size();
-	unsigned int SizecontentGroupNode2 = hbm.fem().get<GroupNode>( "*SET_NODE_LIST_TITLE",1)->size();
-	unsigned int nbGroupElement1D = hbm.fem().getNbGroupElements1D();
-	unsigned int SizecontentGroupE1d = hbm.fem().get<GroupElements1D>( "*SET_BEAM_TITLE",10)->size();
-	unsigned int nbGroupElement2D = hbm.fem().getNbGroupElements2D();
-	unsigned int SizecontentGroupE2d = hbm.fem().get<GroupElements2D>( "*SET_SHELL_LIST_TITLE",11)->size();
-	unsigned int nbGroupElement3D = hbm.fem().getNbGroupElements3D();
-	unsigned int SizecontentGroupE3d = hbm.fem().get<GroupElements3D>( "*SET_SOLID_TITLE",1)->size();
-	unsigned int nbGroupGroup = hbm.fem().getNbGroupGroups();
-	unsigned int SizecontentGroupG = hbm.fem().get<GroupGroups>( "*SET_PART_LIST_TITLE",1)->size();
-	unsigned int SizeFrame = hbm.fem().getNbFrames();
+	std::size_t nbElement1D = hbm.fem().getNbElement1D();
+	std::size_t nbElement2D = hbm.fem().getNbElement2D();
+	std::size_t nbElement3D = hbm.fem().getNbElement3D();
+	std::size_t nbGroupNode = hbm.fem().getNbGroupNode();
+	std::size_t SizecontentGroupNode1 = hbm.fem().get<GroupNode>("*SET_NODE_LIST_TITLE", 1999990)->size();
+	std::size_t SizecontentGroupNode2 = hbm.fem().get<GroupNode>("*SET_NODE_LIST_TITLE", 1)->size();
+	std::size_t nbGroupElement1D = hbm.fem().getNbGroupElements1D();
+	std::size_t SizecontentGroupE1d = hbm.fem().get<GroupElements1D>("*SET_BEAM_TITLE", 10)->size();
+	std::size_t nbGroupElement2D = hbm.fem().getNbGroupElements2D();
+	std::size_t SizecontentGroupE2d = hbm.fem().get<GroupElements2D>("*SET_SHELL_LIST_TITLE", 11)->size();
+	std::size_t nbGroupElement3D = hbm.fem().getNbGroupElements3D();
+	std::size_t SizecontentGroupE3d = hbm.fem().get<GroupElements3D>("*SET_SOLID_TITLE", 1)->size();
+	std::size_t nbGroupGroup = hbm.fem().getNbGroupGroups();
+	std::size_t SizecontentGroupG = hbm.fem().get<GroupGroups>("*SET_PART_LIST_TITLE", 1)->size();
+	std::size_t SizeFrame = hbm.fem().getNbFrames();
 
 	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
 	hbm.exportModel(tmp.string());
