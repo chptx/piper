@@ -560,6 +560,7 @@ Three-dimensional element:
 This element defines the group in PIPER model and adds content to it. \p type: defines type of group content (Node, Element3D, Element2D, Element1D, Group)
 \li "setId": creates a new Piper group or activates an already created one.
 \li "setName": sets a name group.
+\li "setPart": true/false, true to indicate that this group is a part of the finite element model
 \li "addInGroup": sets group content in the active group.
 
 Example of group of three-dimensional elements:
