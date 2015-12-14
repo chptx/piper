@@ -65,7 +65,7 @@ ApplicationWindow {
 
     Action {
         id: newAction
-        text: qsTr("New Empty Project")
+        text: qsTr("New")
         tooltip: qsTr("New Empty Project")
         shortcut: StandardKey.New
         onTriggered: {
@@ -77,8 +77,8 @@ ApplicationWindow {
 
 	Action {
         id: modelPropertiesAction
-        text: qsTr("Properties")
-        tooltip: qsTr("Model Properties")
+        text: qsTr("Model properties")
+        tooltip: qsTr("Model properties")
         //shortcut: StandardKey.New
         onTriggered: modelPropertiesDialog.open()
     }
@@ -222,23 +222,23 @@ ApplicationWindow {
 
     Action {
         id: importFEmodelAction
-        text: qsTr("Import FE HBM")
-        tooltip: qsTr("Import human body finite element model")
+        text: qsTr("Import HBM from vendor files")
+        tooltip: qsTr("Import a human body finite element model from vendor files (lsdyna, pamcrash,...)")
         onTriggered: importFEModelDialog.open()
     }
 
      Action {
         id: importModelAction
  		enabled: true
-		text: qsTr("Import Model")
-        tooltip: qsTr("Import piper model")
+        text: qsTr("Import Piper HBM")
+        tooltip: qsTr("Import a Piper model, geometry and metadata")
         onTriggered: importModelDialog.open()
     }
 	
      Action {
         id: importTargetAction
         enabled: context.hasModel
-        text: qsTr("Import Targets")
+        text: qsTr("Import targets")
         tooltip: qsTr("Import targets from file")
         onTriggered: importTargetDialog.open()
     }
@@ -252,7 +252,7 @@ ApplicationWindow {
 	Action {
         id: importenvAction
 		enabled: context.hasModel
-		text: qsTr("Manage Environment models")
+        text: qsTr("Manage &environment models")
         tooltip: qsTr("Manage finite element environment models")
         onTriggered: importEnvModelDialog.open()
     }
@@ -260,22 +260,22 @@ ApplicationWindow {
 	Action {
         id: exportFEmodelAction
 		enabled: context.hasModel
-        text: qsTr("Export FE HBM")
-        tooltip: qsTr("Export human body finite element model")
+        text: qsTr("Export HBM to vendor files")
+        tooltip: qsTr("Export a human body finite element model copying/updating its original vendor files")
         onTriggered: exportDialog.open();
     }
 	
 	Action {
         id: exportModelAction
 		enabled: context.hasModel
-        text: qsTr("Export Model")
-        tooltip: qsTr("Export piper model")
+        text: qsTr("Export Piper model")
+        tooltip: qsTr("Export Piper model, geometry and metadata")
         onTriggered: exportModelDialog.open();
     }
 	
 	Action {
         id: exportTargetAction
-        text: qsTr("Export Targets")
+        text: qsTr("Export targets")
         tooltip: qsTr("Export targets to file")
         onTriggered: exportTargetDialog.open()
     }
@@ -289,7 +289,7 @@ ApplicationWindow {
 
     Action {
         id: moduleParameterAction
-        text: "Modules Parameters"
+        text: "Modules &parameters"
         tooltip: "Edit modules parameters"
         iconSource: "qrc:///icon/configure.png"
         onTriggered: moduleParameterDialog.open()
@@ -422,7 +422,6 @@ ApplicationWindow {
                 id: menuRecentProjects
                 title: qsTr("Recent projects...")
             }
-			MenuItem { action: modelPropertiesAction }
             MenuSeparator { }
             MenuItem { action: saveAction }
             MenuItem { action: saveAsAction }
@@ -443,6 +442,7 @@ ApplicationWindow {
 			//MenuItem { action: exportFEmodelAction }
             MenuSeparator { }
             MenuItem { action: importenvAction }
+            MenuItem { action: modelPropertiesAction }
             MenuItem { action: moduleParameterAction }
 			MenuSeparator { }
             MenuItem { action: quitAction }
@@ -705,8 +705,8 @@ ApplicationWindow {
 
     FileDialog {
         id: importModelDialog
-        title: qsTr("Open PIPER model...")
-        nameFilters: ["PIPER model files (*.pmd)"]
+        title: qsTr("Open Piper model...")
+        nameFilters: ["Piper model files (*.pmd)"]
         onAccepted: {
 	        context.openModel(importModelDialog.fileUrl)
         }
