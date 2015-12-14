@@ -5,10 +5,10 @@
 \section introduction Introduction
 
 To be able to import a Finite Element Human Body model in the PIPER application, the followings steps is required:
-\li a format rules files must be existed for the considered finite element format (if not see \ref pageMultiformatParser to define one).
+\li a format rules files must be existed for the considered finite element format (if not defined see \ref pageMultiformatParser to define one).
 \li prepare the Finite Element Human Body model (\ref preparation)
 \li defined model metadata in  the description model file (\ref modeldescr)
-\
+
 
 <hr>
 \section preparation Describing the Human Body Model structure
