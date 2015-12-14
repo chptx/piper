@@ -218,7 +218,7 @@ namespace piper {
         clearLog();
         Context::log() << INFO << "New Empty Project" << lendl;
         clear();
-        emit checkRequired();
+        onProjectOperationFinished(); //ThomasD : replacing previous call to emit projectFileChanged() and emit checkrequired() since they are included in this call. however these are mandatory (at least the first for reloading bodydimdb) and should therefore be put back if onProjectOperationFinished is not the right thing to call here.
     }
 
     void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
@@ -260,6 +260,7 @@ namespace piper {
     }
 
     void Context::openProject(std::string const& projectFile) {
+        // TODO: check file existence
         m_projectAction = true;
         clear();
         m_projectFile = QUrl::fromLocalFile(QString::fromStdString(projectFile));
@@ -267,15 +268,41 @@ namespace piper {
         // validity check
         if (!validxml(projectFile, "piper.dtd", "Project"))
             return;
-        emit projectFileChanged();
 
         if (BatchEngine::instance().isBatchMode()) {
             readProject(projectFile);
+            onProjectOperationFinished();
         }
         else {
             m_projectOperationWatcher.setFuture(QtConcurrent::run(this, &Context::readProject, projectFile));
         }
     }
+
+QString Context::modelLengthUnit()  {
+   return QString::fromStdString(model().metadata().lengthUnit());
+}
+
+QString Context::bodyDimDBFileName(){
+    return QString::fromStdString(_bodyDimDBFileName);
+}
+void Context::setBodyDimDBFileName(std::string filename){
+    _bodyDimDBFileName = filename;
+}
+
+void Context::setModelProperties(std::string const& lengthUnit)
+{
+    try{
+        model().metadata().setLengthUnit(lengthUnit);
+    }
+    catch (std::exception e){
+        Context::log() << FAILEDMSG << "Cannot change length unit to " << QString::fromStdString(lengthUnit) <<" :  "<<e.what()<< lendl;
+        return;
+    }
+    emit modelChanged();
+    m_target.convertToUnit(units::strToLength.at(m_model.metadata().lengthUnit()));
+    emit targetChanged();
+    Context::log() << INFO << "Changed lengthunit to " << QString::fromStdString(lengthUnit) << lendl;
+}
 
     void Context::saveProject(std::string const& projectFile)
     {
@@ -429,34 +456,21 @@ namespace piper {
 
     void Context::onEnvOperationStarted()
     {
-        if (m_projectAction)
-            timingProjectAction.start();
-        else
-            timing.start();
         setBusyEnv(true);
     }
 
     void Context::onModelOperationStarted()
     {
-        if (m_projectAction)
-            timingProjectAction.start();
-        else
-            timing.start();
         setBusyModel(true);
     }
 
     void Context::onProjectOperationStarted()
     {
-        timingProjectAction.start();
         setBusyProject(true);
     }
 
     void Context::onTargetOperationStarted()
     {
-        if (m_projectAction)
-            timingProjectAction.start();
-        else
-            timing.start();
         setBusyTarget(true);
     }
 
@@ -489,14 +503,10 @@ namespace piper {
         return m_target;
     }
 
-    void Context::loadTarget(std::string const& targetFile, const bool projectAction)
+    void Context::loadTarget(std::string const& targetFile)
     {
-        m_projectAction = projectAction;
         QUrl _targetFile = QUrl::fromLocalFile(QString::fromStdString(targetFile));
-        if (m_projectAction)
-            Context::log() << INFO << "Load target: " << _targetFile.path() << lendl;
-        else
-            Context::log() << START << "Load target: " << _targetFile.path() << lendl;
+        Context::log() << START << "Load target: " << _targetFile.path() << lendl;
         m_target.clear();
 
         // validity check
@@ -510,20 +520,25 @@ namespace piper {
             &m_target, &TargetList::read, targetFile));
     }
 
-    void Context::saveTarget(std::string const& targetFile, const bool projectAction)
+    void Context::saveTarget(std::string const& targetFile)
     {
-        m_projectAction = projectAction;
         QUrl _targetFile = QUrl::fromLocalFile(QString::fromStdString(targetFile));
-        if (m_projectAction)
-            Context::log() << INFO << "Save target: " << _targetFile.path() << lendl;
-        else
-            Context::log() << START << "Save target: " << _targetFile.path() << lendl;
+        Context::log() << START << "Save target: " << _targetFile.path() << lendl;
 
         void(*writeWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&) const, std::string const&)
             = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&) const, std::string const&>;
         m_modelOperationWatcher.setFuture(QtConcurrent::run(
             writeWrapperPtr,
             &m_target, &TargetList::write, targetFile));
+    }
+
+    void Context::clearTarget()
+    {
+        size_t s = m_target.size();
+        m_target.clear();
+        Context::log() << INFO << "Clear " << s << " target(s)" << lendl;
+        targetChanged();
+        checkRequired();
     }
 
     void Context::onTargetOperationFinished()
@@ -536,6 +551,7 @@ namespace piper {
 
     void Context::clear()
     {
+        _bodyDimDBFileName.clear();
         m_projectFile.clear();
         m_model.clear();
         m_env.clear();
@@ -595,6 +611,15 @@ namespace piper {
             addenvModel((*it)[0], (*it)[1], (*it)[2], (*it)[3], m_projectAction);
         }
 
+        //BodyDimDB 
+        element = project.RootElement()->FirstChildElement("BodyDimDB");
+        _bodyDimDBFileName = "";
+        if (element != nullptr) {
+            if (element->GetText() != nullptr)
+                _bodyDimDBFileName = piper::hbm::absolutePath(element->GetText(), filepathabs);
+        }
+        
+
         // target
         m_target.parseXml(project.RootElement());
         m_target.convertToUnit(units::strToLength.at(model().metadata().lengthUnit()));
@@ -632,9 +657,15 @@ namespace piper {
         // targetList
         m_target.serializeXml(project.RootElement());
 
+        // body dimension database
+        element = project.NewElement("BodyDimDB");
+        element->SetText( piper::hbm::relativePath(_bodyDimDBFileName, filepathabs).generic_string().c_str());
+        xmlPiper->InsertEndChild(element);
+
+
         // write tinyxml document
         project.SaveFile(file.c_str());
-        if (project.Error()) {
+        if (project.Error()) { // TODO: print error to log
             std::cerr << "[FAILED] Save model file: " << file << std::endl;
             if (project.ErrorName())    std::cerr << project.ErrorName() << std::endl;
             if (project.GetErrorStr1()) std::cerr << project.GetErrorStr1() << std::endl;
@@ -649,10 +680,7 @@ namespace piper {
 
     void Context::operationAfterOperationsFinished() {
         if (!isBusy()) {
-            if (!m_projectAction)
-                Context::log() << DONE << TIMING(timing.elapsed()) << lendl;
-            else
-                Context::log() << DONE << TIMING(timingProjectAction.elapsed()) << lendl;
+            Context::log() << DONE << lendl;
             checkRequired();
 
             // scale envirronment model

@@ -31,7 +31,7 @@ CtrlPtLoader::CtrlPtLoader(const std::string &filename){
     }
 
     myFile.close();
-    int toto = _datavec.size();
+    std::size_t toto = _datavec.size();
     std::cerr<<" got "<<_datavec.size()<<std::endl;
 
 

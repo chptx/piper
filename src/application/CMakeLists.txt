@@ -19,12 +19,16 @@ set(HEADER_FILES
     module/sofaDisplay/SofaDisplay.h
     module/kriging/Kriging.h
     module/scalingParameter/ScalingParameter.h
+    module/meshOptimizing/meshOptimizing.h
+    module/bodyDimTargetGen/BodyDimTargetGen.h
     EnvManager.h
+    QTargetLoader.h
 	module/iitd/iitd.h
 	module/iitd/ModelDisplayGLWidget.h
 	module/iitd/FrameDisplay.h
 	module/iitd/EntityDisplay.h
 	module/iitd/ContourDisplay.h
+module/iitd/LandmarksTable.h
 )
 
 set(SOURCE_FILES
@@ -33,12 +37,16 @@ set(SOURCE_FILES
     module/sofaDisplay/SofaDisplay.cpp
     module/kriging/Kriging.cpp
     module/scalingParameter/ScalingParameter.cpp
+    module/meshOptimizing/meshOptimizing.cpp
 	module/iitd/iitd.cpp
+    module/bodyDimTargetGen/BodyDimTargetGen.cpp
     EnvManager.cpp
+    QTargetLoader.cpp
 	module/iitd/ModelDisplayGLWidget.cpp
 	module/iitd/FrameDisplay.cpp
 	module/iitd/EntityDisplay.cpp
 	module/iitd/ContourDisplay.cpp
+module/iitd/LandmarksTable.cpp
 )
 
 set(QML_FILES
@@ -46,6 +54,7 @@ set(QML_FILES
     qml/ImportFEModelDialog.qml
     qml/FormatRulesChooser.qml
     qml/LengthUnitChooser.qml
+    qml/ModelPropertiesDialog.qml
     module/check/Check.qml
     module/sofaDisplay/sofaDisplay.qml
     module/sofaDisplay/DisplayOptionsTab.qml
@@ -53,17 +62,23 @@ set(QML_FILES
     module/sofaDisplay/QualityOptionsTab.qml
     module/sofaSmoothing/sofaSmoothing.qml
     module/sofaPositioning/sofaPositioning.qml
+    module/sofaPositioning/sofaDeforming.qml
+#    module/sofaPositioning/sofaPositioningFEM.qml
     module/sofaPositioning/JointController.qml
     module/sofaPositioning/FrameController.qml
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
+	module/meshOptimizing/meshOptimizing.qml
 	module/iitd/iitd.qml
+    module/bodyDimTargetGen/BodyDimTargetGenDialog.qml
     qml/ImportEnvModelDialog.qml
+    qml/ModuleParameter.qml
 	module/iitd/DisplayTab.qml
 	module/iitd/ToolsTab.qml
 	module/iitd/ContoursTab.qml
 	module/iitd/ReposTab.qml
 	module/iitd/PersonalizeTab.qml
+module/iitd/LandmarksTab.qml
 )
 
 set(SOFA_SCENES
@@ -71,6 +86,10 @@ set(SOFA_SCENES
     module/sofaSmoothing/sceneSmoothing.py
     module/sofaPositioning/scenePreparePositioning.py
     module/sofaPositioning/scenePositioning.py
+    module/sofaPositioning/scenePrepareDeforming.py
+#    module/sofaPositioning/scenePositioningFEM.py
+    module/sofaPositioning/interactors.py
+    module/sofaPositioning/sceneCommon.py
     module/sofaDisplay/DisplayTools.py
     module/empty.scn
 )
@@ -82,6 +101,8 @@ set(QRC_FILES
 find_package(SofaSimulation REQUIRED)
 find_package(SofaPython REQUIRED)
 
+find_package(VTK 6.3.0 EXACT REQUIRED)
+include(${VTK_USE_FILE})
 set(SOFA_BUILD_SUFFIX CACHE string "suffix of sofa libraries (empty in release, _d in debug,...)")
 add_definitions(-DSOFA_BUILD_SUFFIX="${SOFA_BUILD_SUFFIX}")
 
@@ -91,7 +112,7 @@ message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPython hbm pipercommon KrigingDeformation anatomyDB)
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB)
 
 install(TARGETS piper
     RUNTIME DESTINATION bin) # BUNDLE DESTINATION . COMPONENT Runtime - I think it is ony for macosx bundle
@@ -126,7 +147,8 @@ file(COPY ${PIPER_DTD_PATH} DESTINATION .)
 file(COPY ${FORMAT_RULES_PATH} DESTINATION .)
 endif(NOT MSVC_IDE)
 
-    add_dependencies(piper copyAnatomyDb)
+add_dependencies(piper copyAnatomyDb)
+add_dependencies(piper copyBodyDimDB)
 
 install(FILES ${SOFA_SCENES} DESTINATION bin)
 install(FILES ${PIPER_DTD_PATH} DESTINATION bin)
@@ -135,6 +157,11 @@ install(FILES ${FORMAT_RULES_PATH} DESTINATION bin)
 #installing xmllint
 if(WIN32)
 	INSTALL(DIRECTORY "${XMLLINT_DIR}/" DESTINATION bin COMPONENT Runtime)
+endif(WIN32)
+
+#installing tetgen
+if(WIN32)
+	INSTALL(DIRECTORY "${TETGEN_DIR}/" DESTINATION bin COMPONENT Runtime)
 endif(WIN32)
 
 #copying DTD and SOFA SCENES + DLLS to VS directory to ease debugging
@@ -174,7 +201,7 @@ endif(MSVC_IDE)
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
 if(WIN32)
 IF(MSVC_IDE)
-    SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${sofaTools_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;
+    SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${Mesquite_BINARY_DIR}/;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${sofaTools_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;${TETGEN_DIR};
 QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
 QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
 QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
@@ -188,7 +215,7 @@ PYTHONUSERBASE=${PYTHON_DIR}/")
     SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
     CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
 else(MSVC_IDE)
-SET(USERFILE_ENVIRONMENT "SET PATH=%PATH%;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/;${sofaTools_BINARY_DIR};${hbm_BINARY_DIR}/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;
+SET(USERFILE_ENVIRONMENT "SET PATH=%PATH%;${Mesquite_BINARY_DIR}/;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/;${sofaTools_BINARY_DIR};${hbm_BINARY_DIR}/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;${TETGEN_DIR};
 SET QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
 SET QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
 SET QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
@@ -236,7 +263,7 @@ IF(WIN32 AND PIPER_BUNDLEINSTALL)
 	ENDIF()
 	
     # directories to look for dependencies
-   SET(DIRS  ${PYTHON_DIR} ${PYTHON_DIR}/DLLs ${SOFA_ROOT}/bin ${tinyxml2_BINARY_DIR}/\${BUILD_TYPE} ${hbm_BINARY_DIR}/\${BUILD_TYPE} ${piper-common_BINARY_DIR}/\${BUILD_TYPE} ${QT_LIBRARY_DIRS}  ${QT_BINARY_DIR} ${_qt5Core_install_prefix}/bin ${Boost_LIBRARY_DIRS} ${VTK_INSTALL_PREFIX}/bin)
+   SET(DIRS  ${PYTHON_DIR} ${PYTHON_DIR}/DLLs ${SOFA_ROOT}/bin ${tinyxml2_BINARY_DIR}/\${BUILD_TYPE} ${hbm_BINARY_DIR}/\${BUILD_TYPE} ${piper-common_BINARY_DIR}/\${BUILD_TYPE} ${QT_LIBRARY_DIRS}  ${QT_BINARY_DIR} ${_qt5Core_install_prefix}/bin ${Boost_LIBRARY_DIRS} ${VTK_INSTALL_PREFIX}/bin ${Mesquite_BINARY_DIR} ${meshoptimizer_BINARY_DIR})
 
     # looking for dependencies and installing files
     INSTALL(CODE "

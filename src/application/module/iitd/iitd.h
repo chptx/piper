@@ -37,7 +37,7 @@ public:
 	Q_INVOKABLE void setSliceDistance(int distance);
 	Q_INVOKABLE void slicePlane();
 
-	Q_INVOKABLE void updateLine(int thick , int length);
+	Q_INVOKABLE void updateLine(int thick);
 	Q_INVOKABLE void updateContourLine(int thick);
 
 	Q_INVOKABLE void entityModelDisplay();
@@ -86,6 +86,8 @@ public:
 
 	void openContour(std::string const& modelFile);
 	void saveContour(std::string const& modelFile);
+
+	Q_INVOKABLE void addLandmark(const QString& elemType);
 
 public slots:
 

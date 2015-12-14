@@ -268,12 +268,16 @@ namespace piper {
 
 
 			bool ParserContext::isRequestedkeyword( string& testline) {
-				//get first words
+                curkw.clear(); 
+                bool spy = false;
+                if (testline.size() == 0)
+                    return spy;
+                if (testline.at(0) == ' ')
+                    return spy;
+                //get first words
 				std::stringstream  streamline(testline);
 				std::string firstw;
 				streamline >> firstw;
-				curkw.clear();
-				bool spy=false;
 				keywordcont::const_iterator itk;
 				map<size_t, string> score;
 				for (itk=m_keywordlist.begin(); itk!=m_keywordlist.end(); ++itk) {
@@ -281,13 +285,6 @@ namespace piper {
 						curkw = *itk;
 						spy = true;
 					}
-				//	if ( testline.find( *itk) == 0 ) {
-				//		score[itk->length()]=*itk;
-				//	}
-				//}
-				//if (score.size()>0) {
-				//	curkw = score.rbegin()->second;
-				//	spy=true;
 				}
 				return spy;
 			}

@@ -130,6 +130,7 @@ public:
 	void read_contour(std::string filename, std::vector<Node*>*, std::map<int, Plane*>*, std::vector<Node*>*, std::map<int, Contour*>*, HBM_contours*, std::vector<Contour*>*, std::vector<unsigned int>*);
 	void readXML(std::string filename, std::vector<Node*>* noddie, std::map<int, Contour*>* contour_map, HBM_contours* m_hbm_cont, std::vector<Contour*>* vec_circle_cont);
 	void update_contours(std::map<int, Contour*>*, HBM_contours*);
+	void Metadata::addLandmark(std::string name, std::vector<Id> elt_adr);
 	
 	
 	HbmParameterCont const& hbmParameters() const { return m_hbmparameters; }

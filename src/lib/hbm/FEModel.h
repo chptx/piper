@@ -64,7 +64,7 @@ namespace piper {
 
 		public:
 			// ------------- Constructor --------------
-            FEModel(): m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid) {};
+            FEModel() : m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid), m_isFEmodel(false) {}
 			// ------------- Copy-constructor --------------
 
 			// ------------- Assignment operator --------------
@@ -76,7 +76,7 @@ namespace piper {
 			*
 			*/
 			template< typename T>
-			T* get(const Id& id) {assert(sizeof(T) == 0);};
+            T* get(const Id& id) {assert(sizeof(T) == 0);}
 			/** @brief get a pointer to a model component of type T identified by a string key, and int id and string id (optional)
 			*
 			*/
@@ -91,7 +91,7 @@ namespace piper {
 			*
 			*/
 			template< typename T>
-			const T* get(const Id& id) const {assert(sizeof(T) == 0);};
+            const T* get(const Id& id) const {assert(sizeof(T) == 0);}
 			/** @brief get a const pointer to a model component of type T identified by a string key, and int id and string id (optional)
 			*
 			*/
@@ -119,7 +119,7 @@ namespace piper {
 			*  \return true if exists
 			*/
 			template< typename T>
-			bool idExist(const Id& id) const {assert(sizeof(T) == 0);};
+            bool idExist(const Id& id) const {assert(sizeof(T) == 0);}
 			/** @brief check if a model component of type T identified by a string key, and int id and string id (optional)
 			*
 			*  \return true if exists
@@ -132,13 +132,19 @@ namespace piper {
 			*/
 			template< typename T>
 			bool idExist(const std::string& key, const std::string& idstr, const Id& id=-1) const;
-			/** @brief defines a string withh all id information for a model component of type T
+			/** @brief defines a FE Id information for a component of type T identifed by its id 
 			*
 			*  \return string with id information
 			*/
 			template< typename T>
-			std::string infoId(const Id& id) const { assert(sizeof(T) == 0); };
-			/** @brief set a model component of type T without registration
+            void getInfoId(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const { assert(sizeof(T) == 0); }
+            /** @brief defines a string withh all id information for a model component of type T
+            *
+            *  \return string with id information
+            */
+            template< typename T>
+            std::string infoId(const Id& id) const { assert(sizeof(T) == 0); }
+            /** @brief set a model component of type T without registration
 			*
 			*/
 			template< typename T>
@@ -147,12 +153,12 @@ namespace piper {
 			*
 			*/
 			template< typename T>
-			void registerComponent(T* component, const std::string& key) { assert(sizeof(T) == 0); };
+            void registerComponent(T* component, const std::string& key) { assert(sizeof(T) == 0); }
 			/** @brief set a model component of type T with registration using a key and int id and string id (optional)
 			*
 			*/
 			template< typename T>
-			void registerComponent(T* component, const std::string& key, const int& id, const std::string& idstr = "none") { assert(sizeof(T) == 0); };
+            void registerComponent(T* component, const std::string& key, const int& id, const std::string& idstr = "none") { assert(sizeof(T) == 0); }
 			/** @brief set a model component of type T with registration using a key and string id and int id (optional)
 			*
 			*/
@@ -164,17 +170,21 @@ namespace piper {
 			*
 			*/
 			template< typename T>
-			void deleteComponent( const Id& id) { assert(sizeof(T) == 0); };
+            void deleteComponent( const Id& id) { assert(sizeof(T) == 0); }
             /** @brief returning the current meshdef type used by FEModel
             *
             */
             MeshDefType getMeshDefType();
+            /** @brief : returns true is FEmodel is generated after parseing of FE files
+            *
+            */  
+            bool isFEmodel() const { return m_isFEmodel; }
 			// ------------- Utilities: Nodes -------------
 			std::vector< Id> getListNid() const;
 			void delNode(const std::vector<Id>& vnid);
 			void delNode(const Id nid);
 			// ------------- Utilities: Node -------------
-			int getNbNode() const {return m_nodes.size();}
+			std::size_t getNbNode() const {return m_nodes.size();}
 			const Nodes& getNodes() const {return m_nodes;}
 			Nodes& getNodes() {return m_nodes;}
 			bool hasNode(const Id& id) const;
@@ -186,48 +196,48 @@ namespace piper {
             */
             Id getMaxNodeId();
 			// ------------- Utilities: Elements3D -------------
-			int getNbElement3D() const {return m_elem3D.size();}
+			std::size_t getNbElement3D() const {return m_elem3D.size();}
 			const Elements3D& getElements3D() const {return m_elem3D;}
             Element3D const& getElement3D(const Id& id) const;
 			// ------------- Utilities: Elements2D -------------
-			int getNbElement2D() const {return m_elem2D.size();}
+			std::size_t getNbElement2D() const { return m_elem2D.size(); }
 			const Elements2D& getElements2D() const {return m_elem2D;}
             Element2D const& getElement2D(const Id& id) const;
 			// ------------- Utilities: Elements1D -------------
-			int getNbElement1D() const {return m_elem1D.size();}
+			std::size_t getNbElement1D() const { return m_elem1D.size(); }
 			const Elements1D& getElements1D() const {return m_elem1D;}
             Element1D const& getElement1D(const Id& id) const;
 			// ------------- Utilities: Groups -------------
 			void cleanEmptyGroups();
 			// ------------- Utilities: GroupElements3D -------------
-			int getNbGroupElements3D() const {return m_gelem3d.size();}
+			std::size_t getNbGroupElements3D() const { return m_gelem3d.size(); }
 			const ContGroupElements3D& getGroupElements3D() const {return m_gelem3d;}
 			GroupElements3D const& getGroupElements3D(const Id& id) const;
 			// ------------- Utilities: GroupElements2D -------------
-			int getNbGroupElements2D() const {return m_gelem2d.size();}
+			std::size_t getNbGroupElements2D() const { return m_gelem2d.size(); }
 			const ContGroupElements2D& getGroupElements2D() const {return m_gelem2d;}
 			GroupElements2D const& getGroupElements2D(const Id& id) const;
 			GroupElements2D& getGroupElements2D(const Id& id);
 			// ------------- Utilities: GroupElements1D -------------
-			int getNbGroupElements1D() const {return m_gelem1d.size();}
+			std::size_t getNbGroupElements1D() const { return m_gelem1d.size(); }
 			const ContGroupElements1D& getGroupElements1D() const {return m_gelem1d;}
 			GroupElements1D const& getGroupElements1D(const Id& id) const;
 			// ------------- Utilities: GroupGroups -------------
-			int getNbGroupGroups() const {return m_ggroup.size();}
+			std::size_t getNbGroupGroups() const { return m_ggroup.size(); }
 			const ContGroupGroups& getGroupGroups() const {return m_ggroup;}
 			GroupGroups const& getGroupGroups(const Id& id) const;
 			// ------------- Utilities: GroupNode -------------
-			int getNbGroupNode() const {return m_gnodes.size();}
+			std::size_t getNbGroupNode() const { return m_gnodes.size(); }
 			const ContGroupNodes& getGroupNodes() const {return m_gnodes;}
 			GroupNode const& getGroupNode(const Id& id) const;
 			// ------------- Utilities: Frames -------------
-			int getNbFrames() const {return m_frames.size();}
+			std::size_t getNbFrames() const { return m_frames.size(); }
 			const Frames& getFrames() const {return m_frames;}
 			Frame const& getFrame(const Id& id) const;
 			void normalizedFrame( std::string const& unit);
 			void restoreFrame();
 			// ------------- Utilities: Parameters -------------
-			int getNbParameters() const {return m_parameters.size();}
+			std::size_t getNbParameters() const { return m_parameters.size(); }
 			const FEModelParameters& getParameters() const {return m_parameters;}
 			FEModelParameter const& getFEModelParameter(const Id& id) const;
 			void setParametersValue( const Id& id, std::string const& name, std::vector<double>const& value);
@@ -352,10 +362,12 @@ namespace piper {
 			void updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
 			void restoreFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
 
-		private:
-			VId freenodes() const;
-			void setMeshDef_NID();
-			void setMeshDef_INDEX();
+            void setMeshDef_NID();
+            void setMeshDef_INDEX();
+        
+            VId freenodes() const;
+        private:
+
 			void setMeshDef_type(const MeshDefType meshdeftype);
 			template<class contT, class T>
 			static void setComponent(contT* container, T* component);
@@ -366,7 +378,7 @@ namespace piper {
 			MeshDefINDEX m_meshdefindex;
 			MeshDefState* m_meshdefstate;
 
-
+            bool m_isFEmodel; // flag: true = femodel generated from FE file parsing
 
 			std::map< Id, Id> m_map_restorenid;
 
@@ -459,7 +471,7 @@ namespace piper {
 
 
 		template< >	HBM_EXPORT const Node* FEModel::get<Node>( const Id& id) const;
-		template< >	HBM_EXPORT const Element1D* FEModel::get<Element1D>( const Id& id) const;;
+        template< >	HBM_EXPORT const Element1D* FEModel::get<Element1D>( const Id& id) const;
 		template< >	HBM_EXPORT const Element2D* FEModel::get<Element2D>( const Id& id) const;
 		template< >	HBM_EXPORT const Element3D* FEModel::get<Element3D>( const Id& id) const;
 		template< >	HBM_EXPORT const Frame* FEModel::get<Frame>( const Id& id) const;
@@ -494,7 +506,22 @@ namespace piper {
 		template< >	HBM_EXPORT std::string FEModel::infoId<GroupGroups>(const Id& id) const;
 		template< >	HBM_EXPORT std::string FEModel::infoId<FEModelParameter>(const Id& id) const;
 
-		template< >	HBM_EXPORT void FEModel::deleteComponent<Node>(const Id& id);
+
+        template< >	HBM_EXPORT void FEModel::getInfoId<Node>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<Element1D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<Element2D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<Element3D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<Frame>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<GroupNode>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<GroupElements1D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<GroupElements2D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<GroupElements3D>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<GroupGroups>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+        template< >	HBM_EXPORT void FEModel::getInfoId<FEModelParameter>(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
+
+        
+        
+        template< >	HBM_EXPORT void FEModel::deleteComponent<Node>(const Id& id);
 		template< >	HBM_EXPORT void FEModel::deleteComponent<Element1D>(const Id& id);
 		template< >	HBM_EXPORT void FEModel::deleteComponent<Element2D>(const Id& id);
 		template< >	HBM_EXPORT void FEModel::deleteComponent<Element3D>(const Id& id);

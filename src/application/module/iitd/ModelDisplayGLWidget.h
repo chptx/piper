@@ -116,7 +116,7 @@ public:
 	void displayPoints();
 
 
-	void pushElement(const piper::hbm::ElementType& ElementType, double x = 0, double y = 0, double z = 0, double vbElem[4 * 3] = 0, double vertices[8 * 3] = 0, int i = 0);
+	void pushElement(piper::hbm::Id id, const piper::hbm::ElementType& ElementType, double x = 0, double y = 0, double z = 0, double vbElem[4 * 3] = 0, double vertices[8 * 3] = 0, int i = 0);
 
 
 //DEFAULT ==============================================================================================
@@ -160,15 +160,20 @@ double plane_parallel(Vector3d normal, double distance, double origin[3], double
 
 //SLICE VIEW =========================================================================================
 
-typedef double coord_t;         // coordinate type
+typedef double coord;         // coordinate type
 typedef double coord2_t;  // must be big enough to hold 2*max(|coordinate|)^2
 
 struct Point {
-	coord_t x, y;
+	coord x, y;
 
 	bool operator <(const Point &p) const {
 		return x < p.x || (x == p.x && y < p.y);
 	}
+};
+
+struct Line {
+	coord x1, y1, z1;
+	coord x2, y2, z2;
 };
 
 coord2_t cross(const ModelDisplayGLWidget::Point &O, const ModelDisplayGLWidget::Point &A, const ModelDisplayGLWidget::Point &B);
@@ -184,10 +189,15 @@ std::vector<double> projection(Vector3d normal, double origin[3], double point[3
 
 int bodyRegionActive;
 
-std::vector<float> vline, cline, vpoint, cpoint;
+std::vector<float> vline, cline, vpoint, cpoint, vactivepoint, cactivepoint;
 double plane_pt1[3], plane_pt2[3], plane_pt3[3];
 void renderLine();
 void renderPoint();
+void renderActivePoint();
+
+Line screenToWorld(GLfloat winX, GLfloat winY);
+
+void nearestPt(double point[3]);
 
 std::vector<double> ModelDisplayGLWidget::ray_intersection(double La[3], double Lb[3], double p1[3], double p2[3], double p3[3]);
 
@@ -198,11 +208,13 @@ void makeFrames(int n = 1);
 void makeFrameContour(int n = 1, int fn=1);
 int ACTIVE_TOOL = 0;
 
-void plotPoint(double o1[3]);
+void plotPoint(double o1[3], bool active = false);
 void plotLine(double o1[3], double o2[3]);
 void plotPlane(double o1[3], double o1_far[3], double o2[3], double o2_far[3]);
 
 double draw_plane_pt1[3], draw_plane_pt1_far[3], draw_plane_pt2[3], draw_plane_pt2_far[3];
+
+void addLandmark(const QString& name);
 
 protected:
 
@@ -213,6 +225,8 @@ protected:
 	void mouseMoveEvent(QMouseEvent*);
 	void wheelEvent(QWheelEvent*);
 	void mouseDoubleClickEvent(QMouseEvent* event);
+
+	void keyPressEvent(QKeyEvent* event);
 
 	void render_model();
 
@@ -277,6 +291,8 @@ private:
 	std::vector<float> elt_bar, vtriangles, vquadtriangles;
 	std::vector<float> mod_elt_bar, mod_vtriangles, mod_vquadtriangles;
 	std::vector<float> bctriangles, bcquadtriangles;
+
+	std::vector<piper::hbm::Id> elt_adr;
 
 	// vertex buffers for entty based selection
 	std::vector<float> entity_vlines, entity_vtriangles, entity_vquadtriangles;

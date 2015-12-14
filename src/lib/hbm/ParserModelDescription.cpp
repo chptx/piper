@@ -75,7 +75,7 @@ namespace piper {
 							!femodel->idExist<GroupElements2D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr()) && 
 							!femodel->idExist<GroupElements3D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
 							stringstream str;
-							str << "[FAILED] For entity: " << name << endl;
+                            str << "For entity: " << name << endl;
 							str << " Group (" << it->infoId() <<") is not defined in model"<<endl;
 							throw std::runtime_error(str.str().c_str());
 						}
@@ -174,7 +174,7 @@ namespace piper {
 					m_typelandmark = Landmark::Type::SPHERE;
 				else {
 					stringstream str;
-					str << "[FAILED] For landmarks: " << name << endl;
+                    str << "For landmarks: " << name << endl;
 					str << "Invalid type for landmark :" << name << "." << endl;
 					throw std::runtime_error(str.str().c_str());
 					return true;
@@ -191,7 +191,7 @@ namespace piper {
 					if ((name!="Auto") && (entity_idf.size() == 1)) {
 						if (!femodel->idExist<GroupNode>( entity_idf.begin()->m_k(), entity_idf.begin()->m_id().m_id(), entity_idf.begin()->m_id().m_idstr())) {
 							stringstream str;
-							str << "[FAILED] For landmarks: " << name << endl;
+                            str << "For landmarks: " << name << endl;
 							str << " Group (" << entity_idf.begin()->infoId() <<") is not defined in model"<<endl;
 							throw std::runtime_error(str.str().c_str());
 						}
@@ -203,7 +203,7 @@ namespace piper {
 						for (vector<detail::IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
 							if (!femodel->idExist<GroupNode>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
 								stringstream str;
-								str << "[FAILED] For landmarks: " << name << endl;
+                                str << "For landmarks: " << name << endl;
 								str << " Group (" << it->infoId() <<") is not defined in model"<<endl;
 								throw std::runtime_error(str.str().c_str());
 							}
@@ -233,7 +233,7 @@ namespace piper {
 					for (vector<detail::IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
 						if (!femodel->idExist<GroupNode>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
 							stringstream str;
-							str << "[FAILED] For controlpoint: " << _id << endl;
+                            str << "For controlpoint: " << _id << endl;
 							str << " Group (" << it->infoId() <<") is not defined in model"<<endl;
 							throw std::runtime_error(str.str().c_str());
 						}
@@ -287,7 +287,7 @@ namespace piper {
 				parseValue(dof, element->FirstChildElement("setDof"));
 				if (dof.size()!=6) {
 					stringstream str;
-					str << "[FAILED] For joint: " << name << endl;
+                    str << "For joint: " << name << endl;
 					str << " dof size is is not equal to 6 "<<endl;
 					throw std::runtime_error(str.str().c_str());
 				}
@@ -298,13 +298,13 @@ namespace piper {
 				EntityJoint newJoint( name);
 				if (!metadata.hasEntity( entityA)) {
 					stringstream str;
-					str << "[FAILED] For joint: " << name << endl;
+                    str << "For joint: " << name << endl;
 					str << " Entity " << entityA <<" is not defined in model"<<endl;
 					throw std::runtime_error(str.str().c_str());
 				}
 				if (!metadata.hasEntity( entityB)) {
 					stringstream str;
-					str << "[FAILED] For joint: " << name << endl;
+                    str << "For joint: " << name << endl;
 					str << " Entity " << entityB <<" is not defined in model"<<endl;
 					throw std::runtime_error(str.str().c_str());
 				}
@@ -313,7 +313,7 @@ namespace piper {
 				if (typeFrameA=="local") {
 					if (!femodel->idExist<Frame>( idFrameA.m_k(), idFrameA.m_id().m_id(), idFrameA.m_id().m_idstr())) {
 						stringstream str;
-						str << "[FAILED] For joint: " << name << endl;
+                        str << "For joint: " << name << endl;
 						str << " Frame (" << idFrameA.infoId() <<") is not defined in model"<<endl;
 						throw std::runtime_error(str.str().c_str());
 					}
@@ -322,7 +322,7 @@ namespace piper {
 				else {
 					if (!femodel->idExist<Node>( idFrameA.m_k(), idFrameA.m_id().m_id(), idFrameA.m_id().m_idstr())) {
 						stringstream str;
-						str << "[FAILED] For joint: " << name << endl;
+                        str << "For joint: " << name << endl;
 						str << " Node (" << idFrameA.infoId() <<") is not defined in model"<<endl;
 						throw std::runtime_error(str.str().c_str());
 					}
@@ -337,7 +337,7 @@ namespace piper {
 				if (typeFrameB=="local") {
 					if (!femodel->idExist<Frame>( idFrameB.m_k(), idFrameB.m_id().m_id(), idFrameB.m_id().m_idstr())) {
 						stringstream str;
-						str << "[FAILED] For joint: " << name << endl;
+                        str << "For joint: " << name << endl;
 						str << " Frame (" << idFrameB.infoId() <<") is not defined in model"<<endl;
 						throw std::runtime_error(str.str().c_str());
 					}
@@ -346,7 +346,7 @@ namespace piper {
 				else {
 					if (!femodel->idExist<Node>( idFrameB.m_k(), idFrameB.m_id().m_id(), idFrameB.m_id().m_idstr())) {
 						stringstream str;
-						str << "[FAILED] For joint: " << name << endl;
+                        str << "For joint: " << name << endl;
 						str << " Node (" << idFrameB.infoId() <<") is not defined in model"<<endl;
 						throw std::runtime_error(str.str().c_str());
 					}
@@ -404,7 +404,7 @@ namespace piper {
 						}
 						else {
 							stringstream str;
-							str << "[FAILED] For parameter: " << name << endl;
+                            str << "For parameter: " << name << endl;
 							str << " Parameter " << source << " is not defined in keyword " << itt->infoId() << endl;
 							throw std::runtime_error(str.str().c_str());
 						}

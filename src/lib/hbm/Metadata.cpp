@@ -1501,5 +1501,78 @@ void Metadata::readXML(std::string filename, std::vector<Node*>* noddie, std::ma
 //	std::cout << "End\n";
 }
 
+void Metadata::addLandmark(std::string name, std::vector<Id> elt_adr){
+
+	std::string file = "LandmarksTest.xml";
+	int groupNodeId = 1234;
+
+	//WRITING ==============================================
+
+	// build tinyxml document
+	tinyxml2::XMLDocument modelr;
+	tinyxml2::XMLElement* elementr;
+
+	modelr.InsertEndChild(modelr.NewDeclaration());
+	tinyxml2::XMLElement* xmlPiper = modelr.NewElement("piper");
+	ostringstream version;
+	version << "0.1";
+	xmlPiper->SetAttribute("version", version.str().c_str());
+	modelr.InsertEndChild(xmlPiper);
+
+	tinyxml2::XMLElement* landmarkR = modelr.NewElement("landmark");
+	landmarkR->SetAttribute("type", "barycenter");
+	xmlPiper->InsertEndChild(landmarkR);
+
+	tinyxml2::XMLElement* nameXML = modelr.NewElement("name");
+	nameXML->SetText(name.c_str());
+	landmarkR->InsertEndChild(nameXML);
+
+	if (elt_adr.size() > 0){
+		tinyxml2::XMLElement* nodeXML = modelr.NewElement("node");
+		stringstream values;
+		int i = 0;
+		for (auto it = elt_adr.begin(); it != elt_adr.end(); it++){
+			values << elt_adr.at(i) << " ";
+			i++;
+		}
+		nodeXML->SetText(values.str().c_str());
+		landmarkR->InsertEndChild(nodeXML);
+	}
+
+	// write tinyxml document
+	modelr.SaveFile(file.c_str());
+	if (modelr.Error()) {
+		std::cerr << "[FAILED] Save model file: " << file << std::endl;
+		if (modelr.ErrorName())    std::cerr << modelr.ErrorName() << std::endl;
+		if (modelr.GetErrorStr1()) std::cerr << modelr.GetErrorStr1() << std::endl;
+		if (modelr.GetErrorStr2()) std::cerr << modelr.GetErrorStr2() << std::endl;
+	}
+	//WRITING ==============================================
+
+	//READING ==============================================
+
+	tinyxml2::XMLDocument model;
+	model.LoadFile(file.c_str());
+	if (model.Error()) {
+		clear();
+		std::stringstream str;
+		str << "[FAILED] Load model file: " << file << std::endl;
+		if (model.ErrorName())	    str << model.ErrorName() << std::endl;
+		if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
+		if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+		throw std::runtime_error(str.str().c_str());
+	}
+	tinyxml2::XMLElement* element;
+	m_landmarks.clear();
+	element = model.FirstChildElement("piper")->FirstChildElement("landmark");
+	while (element != nullptr) {
+		Landmark l(element);
+		std::pair<LandmarkCont::iterator, bool> ret = m_landmarks.insert(std::make_pair(l.name(), l));
+		if (!ret.second)
+			std::cerr << "[WARNING] Duplicated landmark ignored: " << l.name() << std::endl;
+		element = element->NextSiblingElement("landmark");
+	}
+}
+
 }
 }

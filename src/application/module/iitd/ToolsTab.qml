@@ -70,50 +70,6 @@ ScrollView {
                     shortcut: StandardKey.Refresh
                     onTriggered: myWebbedDisplay.LoadFrames()
                 }
-                GroupBox{
-                    title:"Make Frames"
-                    ColumnLayout{
-                        RowLayout{
-                            Label{ text:"No. of Frames"}
-                            SpinBox { id: framesNumb;
-                                decimals: 0
-                                minimumValue: 1
-                                maximumValue: 999
-                                stepSize: 1
-                                value: 1
-                                onValueChanged: {
-                                    frameNumb.maximumValue = framesNumb.value;
-                                }
-                            }
-                        }
-                        Button {
-                            id: makeFrames
-                            text: "Make Frames"
-                            tooltip: "Make Frames"
-                            onClicked: {
-                                myIitd.makeFrames(framesNumb.value);
-                            }
-                        }
-                        RowLayout{
-                            Label{ text:"Frame No."}
-                            SpinBox { id: frameNumb;
-                                decimals: 0
-                                minimumValue: 1
-                                maximumValue: 999
-                                stepSize: 1
-                                value: 1
-                            }
-                        }
-                        Button {
-                            id: makeFrameContour
-                            text: "Make Frame Contour"
-                            tooltip: "Make Frame Contour"
-                            onClicked: {
-                                myIitd.makeFrameContour(framesNumb.value, frameNumb.value);
-                            }
-                        }
-                    }
-                }
 
                 GroupBox{
                     title:"Frame Line Options"
