@@ -21,142 +21,103 @@ namespace piper {
 	namespace hbm {
 
 		
-	
-	
-/*		Contours : set of points
+		//!  Contour Class. 
+		/*!
+		Contours : set of points
 		can vbe made through :
-		1) Polyline : contours made up of a set of points so here the points are already known and we don't have to compute them 
+		1) Polyline : contours made up of a set of points so here the points are already known and we don't have to compute them
 		2) Splinec : points on a spline , the u ratio and the no of desired points
-		3) Circle : points on a circle , just need to know the radius1 , radius 2 and no of desired points and you can generate the contour points.
+		3) Circle : points on a circle , just need to know the radius1 , radius 2 and no of desired points and you can generate the contour points.		
+		*/
 
-*/
-
-
-
-
-
-
-/*
-	class Plane_r {
-		//private:
-public:
-	static int max_id;
-
-	mutable int id;
-
-	double a, b, c, d;		// coefficients of plane equation "ax + by + cz + d = 0"
-	Node p1, p2, p3, p4;
-
-	//coord_system_t cs_base;
-
-
-
-public:
-
-	Plane_r();
-
-	Plane_r(double a, double b, double c, double d);		// construct plane_t with specified coefficients
-
-	Plane_r(double x1, double y1, double z1,
-			double x2, double y2, double z2,
-			double x3, double y3, double z3);						// construct plane_t passing through specified 3 points
-
-	Plane_r(const Node& p1, Node& p2, const Node& p3);		// construct plane_t passing through specified 3 points
-	//plane_t(const point& p1, const point& p2, const point& p3, const point& p4);		// construct plane_t passing through specified 4 points
-
-	Plane_r(double px, double py, double pz,				// construct plane_t passing through specified point p
-			double nx, double ny, double nz);				// and with specified normal vector n
-
-	static int get_next_id();
-
-	void set_id(int) const;
-
-	//void set_base_cs(const coord_system_t&);
-
-	void translate(double, double, double);
-
-//	void translate(double, double, double, const coord_system_t&);
-
-	void rotateX(double);
-	void rotateY(double);
-	void rotateZ(double);
-
-//	void rotateX(double, const coord_system_t&);
-//	void rotateY(double, const coord_system_t&);
-//	void rotateZ(double, const coord_system_t&);
-
-	void transform(const double*);		// apply to this plane_t the 3D transformation
-										// specified by 4x4 (homogenous) matrix in argument buffer (row-major)
-	
-//	double distance(const point&) const;
-//	point projection(const point&) const;
-	bool on_positive_side(double, double, double) const;
-
-//	point_t ray_intersection(const point_t& P1, const point_t& P2) const;		// compute point of intersection of ray (P2 - P1)
-																				// and plane and return
-//	void generate_disp_quad();	// generate a 4-point quad for visual representation of plane from 3 plane points
-//	void oglDraw(const COpenGLControl*) const;
-
-//	operator CString() const;			// get a descriptive CString to be used e.g. populating corresponding entry in CToolboxDialog
-
-	vector<Node> Plane_r::get_3points(); // Get the three points (p1, p2 and p3)
-	};
-
-	
-	*/
 	
 	class Contour  {	
 
 			public:
 
-				//Constructor
-				Contour(){};       // constructor
-				Contour(int , int , int , int , int  , std::vector<Node*> *   );     // constructor1
-				Contour(int , int , int , int , int  , std::vector<Node*> * , std::vector<double>* , int  );  //constructor2
+				//! A constructor.
+				Contour(){};
+
+				//! A constructor.
+				/*!
+				A contour constructor for POLYLINE contours.
+				*/
+				Contour(int , int , int , int , int  , std::vector<Node*> *   );     
+
+				//! A constructor.
+				/*!
+				A contour constructor for polyline contours.
+				*/
+				Contour(int , int , int , int , int  , std::vector<Node*> * , std::vector<double>* , int  );  
+
+				//! A constructor.
+				/*!
+				A contour constructor for CIRCLE_CONTOUR contours.
+				*/
 				Contour(int , int , int , Node* , int  , double , double , int   );  //constructor3
 				//Constructor
 
-				//Basic member variables
-				int contid;		// ID of contour
+				//! A destructor.
+				~Contour();
+				
+				
+				//! Basic member variables
 
-				int sequence_no;		// Index in a particular set of vector<Contour*>.
+				int contid;		/*!< ID of contour */ 
 
-				int body_region;       // No to identify to which body region contour belongs
-	
-				int planeid;			// plane on which contour is defined
-	
-				int lcsid;		// Local Co-ordinate system
-		
-				std::vector<Node*> contour_points;   // vector of all contour points
-				std::vector<Node> initial_contour_points;   // vector of all contour points
-				std::vector<Node> final_contour_points;   // vector of all contour points
+				int sequence_no;	/*!< Index in a particular set of vector<Contour*> */	 
 
-				std::vector<Node> contour_points_d;   // vector of all contour points
-	
-				std::vector<Node*> modified_contour_points;   // vector of modified contour points
+				int body_region;     /*!< No to identify to which body region contour belongs */   
 
-				std::vector<Node*> spline_points;           // vectorn of contour points from spline
+				int planeid;			/*!< plane on which contour is defined */  
 
-				std::vector<double> spline_u;                   // vector of four u points while reading the contour_input.txt
+				int lcsid;		/*!< Local Co-ordinate system */  
 
-				int no_of_desired_points;                     // total desired points we want on the contours
+				std::vector<Node*> contour_points;  /*!< vector of all contour points */   
 
-				enum contour_type_t { CIRCLE_CONTOUR, POLYLINE_CONTOUR, CUBIC_INTERP_SPLINE_CONTOUR, PIECEWISE_CUBIC_SPLINE_CONTOUR };  // enum type to tell which type of contour is this
+				std::vector<Node> initial_contour_points;  /*!< vector of all contour points final state */    
 
-				enum contour_type_t contour_type;       
+				std::vector<Node> final_contour_points;   /*!< vector of all contour points initial state */  
 
-				double radius1;       // radius for circle contour
+				std::vector<Node> contour_points_d;   /*!< vector of all contour points */  
 
-				double radius2;         // radius for circle contour
+				std::vector<Node*> modified_contour_points;   /*!< vector of modified contour points */  
 
-				Node* centre;            // centre for circle contour 
-								
-				Node centroid;
+				std::vector<Node*> spline_points;           /*!< vectorn of spline contour points */  
 
-				Node modified_centroid;
-				// Basic member functions
+				std::vector<double> spline_u;             /*!< vector of four u points while reading the contour_input.txt */       
+
+				int no_of_desired_points;                      /*!<  total desired points we want on the contours */       
+
+				enum contour_type_t { CIRCLE_CONTOUR, POLYLINE_CONTOUR, CUBIC_INTERP_SPLINE_CONTOUR, PIECEWISE_CUBIC_SPLINE_CONTOUR }; /*!<   type of contour */       
+
+				enum contour_type_t contour_type;       /*!<   type of contour */
+
+				double radius1;       /*!<   radius1 for circle contour */  
+
+				double radius2;        /*!<   radius2 for circle contour */  
+
+				Node* centre;     /*!<  centre for circle contour */  
+ 								
+				Node centroid;   /*!<   centroid of contour points */ 
+
+				Node modified_centroid;   /*!<   modified centroid of contour points */ 
+				
+				
+				//! Basic member variables
+
+				//! A normal member taking reference of vector of pointer to the nodes of contour points and generate a contour.
+				/*!
+				\param a vector of pointer to node.
+				\generate a contour
+				*/
 				void generate_contour(const std::vector<Node*>&);
 
+				//! A normal member to calculate the centroid from contour points.
+				/*!
+				\param a vector of pointer to node.
+				\generate a contour
+				*/
 				Node centroid_calculation(){
 
 					double x = 0;
