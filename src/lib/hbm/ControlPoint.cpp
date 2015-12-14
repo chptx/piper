@@ -15,8 +15,9 @@ void GenericControlPoint::parseXml(tinyxml2::XMLElement* element)
     doParseXml(element);
 
     if(element && element->Attribute("id")){
-        reSetControlPtId(atoi(element->Attribute("id")));
+        setId(atoi(element->Attribute("id")));
     }
+    else setId(0);
 
     parsePoint3d(this->point3dCont, element->FirstChildElement("point3d"));
     parseIds(this->groupNodeId, element->FirstChildElement("nodeId"));
@@ -26,11 +27,10 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
 {
     doSerializeXml(element);
 
-    if(controlPointId.size()){
         std::stringstream stringStream;
-        stringStream << *(controlPointId.begin()); 
+        stringStream << _id; 
         element->SetAttribute("id",stringStream.str().c_str());
-    }
+
 
     if(groupNodeId.size()){
         tinyxml2::XMLElement* xmlNodeIds;
@@ -54,20 +54,12 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
     //}
 }
 
-void GenericControlPoint::reSetControlPtId(Id id){
-    controlPointId.clear();
-    controlPointId.insert(id);
-}
-
-bool GenericControlPoint::hasId(){
-   return !controlPointId.empty();
+void GenericControlPoint::setId(Id id){
+    _id=id;
 }
 
 Id GenericControlPoint::id(){
-    if(hasId())
-        return *controlPointId.begin();
-    else
-        return 0;
+    return _id;
 }
 std::vector<Coord> const& GenericControlPoint::getControlPt3dCont() const
 {
@@ -79,9 +71,6 @@ int GenericControlPoint::getNbControlPt() const
     return groupNodeId.size()>0?groupNodeId.size():point3dCont.size();
 }
 
-SId const& GenericControlPoint::getContrPtId() const{
-    return controlPointId;
-}
 
  SId const& GenericControlPoint::getGroupNodeId() const {
      return groupNodeId;

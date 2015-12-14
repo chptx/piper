@@ -27,8 +27,7 @@ namespace hbm {
 /**
  * @brief A ControlPoint.
  *
- * \todo do we need an Id ?
- * @author Thomas Dupeux @date 2015
+  * @author Thomas Dupeux @date 2015
  */
 class GenericControlPoint {
 public:
@@ -40,13 +39,11 @@ HBM_EXPORT    void parseXml(tinyxml2::XMLElement* element);
 HBM_EXPORT    void serializeXml(tinyxml2::XMLElement* element) const;
 
 
-HBM_EXPORT    bool hasId();
 HBM_EXPORT    Id id();
 HBM_EXPORT    std::vector<Coord> const& getControlPt3dCont() const;
 HBM_EXPORT    SId const& getGroupNodeId() const;
 HBM_EXPORT   int getNbControlPt() const;
-HBM_EXPORT   SId const& getContrPtId() const;
-HBM_EXPORT   void reSetControlPtId(Id id);
+HBM_EXPORT   void setId(Id id);
 
 HBM_EXPORT   void move3DPointsToFEModel(hbm::FEModel& femModel);
 HBM_EXPORT   void moveFEModelNodeSIdTo3DPoints(hbm::FEModel& femModel);
@@ -60,7 +57,8 @@ private:
 public:
 
 protected:
-    SId controlPointId;
+    Id _id;
+    SId nodeId;
     SId groupNodeId;
     std::vector<Coord> point3dCont;
 };
