@@ -73,7 +73,9 @@ namespace piper {
 						if (!femodel->idExist<GroupGroups>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr()) &&
 							!femodel->idExist<GroupElements1D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr()) &&
 							!femodel->idExist<GroupElements2D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr()) && 
-							!femodel->idExist<GroupElements3D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
+							!femodel->idExist<GroupElements3D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr()) &&
+                            !femodel->idExist<GroupNode>(it->m_k(), it->m_id().m_id(), it->m_id().m_idstr()))
+                        {
 							stringstream str;
                             str << "For entity: " << name << endl;
 							str << " Group (" << it->infoId() <<") is not defined in model"<<endl;
@@ -103,15 +105,27 @@ namespace piper {
 								//metadata.addEntity( newentity);
 							}
 						}
-						else if (femodel->idExist<GroupElements3D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
+                        else if (femodel->idExist<GroupElements3D>(it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
+                            if (name != "Auto") {
+                                newentity.setName(name);
+                                newentity.groupElement3D.insert(femodel->get<GroupElements3D>(it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
+                                //metadata.addEntity( newentity);
+                            }
+                            else {
+                                newentity.setName(femodel->get<GroupElements3D>(it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getName());
+                                newentity.groupElement3D.insert(femodel->get<GroupElements3D>(it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
+                                //metadata.addEntity( newentity);
+                            }
+                        }
+                        else if (femodel->idExist<GroupNode>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
 							if (name!="Auto") {
 								newentity.setName( name);
-								newentity.groupElement3D.insert(femodel->get<GroupElements3D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
+                                newentity.groupNode.insert(femodel->get<GroupNode>(it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
 								//metadata.addEntity( newentity);
 							}
 							else {
-								newentity.setName( femodel->get<GroupElements3D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getName());
-								newentity.groupElement3D.insert( femodel->get<GroupElements3D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
+                                newentity.setName(femodel->get<GroupNode>(it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getName());
+                                newentity.groupNode.insert(femodel->get<GroupNode>(it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
 								//metadata.addEntity( newentity);
 							}
 						}
