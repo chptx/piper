@@ -18,15 +18,15 @@ Using the \ref display3DContext this module shows to the user:
 
 \section secPhysPosiInterControl Interactive positioning
 
-The positioning process can be started, stopped and reset. The \c Deformation button sends you directly to the \ref modulePhysPosiDeform:
+The positioning process can be started, stopped and reset. The \e Deformation button sends you directly to the \ref modulePhysPosiDeform :
 -# the current user-defined targets are saved to the application target list
 -# the \ref modulePhysPosiDeform is started
 -# the previously saved targets are loaded in the Deformation module
 \image html modulePhysPosi_simulationController.png
 
-The bones which remains fixed during the positioning can be selected, at least a bone should be fixed.
-\image html modulePhysPosi_fixedBonesController.png
-\image latex modulePhysPosi_fixedBonesController.png width=0.25\textwidth
+The bones which remains fixed during the positioning can be selected, at least one bone should be fixed.
+\image html modulePhysPosi_fixedBonesController.png "Fixed bones"
+\image latex modulePhysPosi_fixedBonesController.png "Fixed bones" width=0.25\textwidth
 
 The cinematic joints defined in the HBM can be controlled (according to their degrees of freedom)
 \image html modulePhysPosi_jointController.png

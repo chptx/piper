@@ -37,7 +37,7 @@ public:
 	*  Constructor of EnvironmentModel
 	*
 	*/
-	EnvironmentModel() {};
+    EnvironmentModel() {}
 	/*!
 	*  \brief Constructor
 	*

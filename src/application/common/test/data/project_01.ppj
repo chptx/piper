@@ -19,4 +19,9 @@
         </target>
     </targetList>
     
+    <moduleParameter>
+        <parameterValue module="PhysPosiInter" parameter="affineDensity">10</parameterValue>
+        <parameterValue module="PhysPosiInter" parameter="voxelSize">0.001</parameterValue>
+    </moduleParameter>
+    
 </piper-project>
