@@ -301,6 +301,8 @@ void Context::setModelProperties(std::string const& lengthUnit)
     emit modelChanged();
     m_target.convertToUnit(units::strToLength.at(m_model.metadata().lengthUnit()));
     emit targetChanged();
+    m_env.scaleEnvModels(m_model.metadata().lengthUnit());
+    emit envChanged();
     Context::log() << INFO << "Changed lengthunit to " << QString::fromStdString(lengthUnit) << lendl;
 }
 
