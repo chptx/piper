@@ -2976,7 +2976,7 @@ void ModelDisplayGLWidget::repositioning(){
 				m_meta.map_mod_coord[*it] = modcord;
 			}
 			/*backup_concept*/
-			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord);
+			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 			m_meta.setids.clear();
 //			m_meta.setids = hip_test;
 //			Context::log() << timeEndPeriod << lendl;
