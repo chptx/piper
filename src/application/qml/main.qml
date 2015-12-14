@@ -15,7 +15,7 @@ import "qrc:///module//bodyDimTargetGen" 1.0
 
 ApplicationWindow {
     id: applicationWindow
-    title: "Piper"
+    title: "Piper "+Qt.application.version
     visible: true
     x:settingsWindow.x
     y:settingsWindow.y
