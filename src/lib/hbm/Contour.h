@@ -106,18 +106,14 @@ namespace piper {
 				
 				//! Basic member variables
 
-				//! A normal member taking reference of vector of pointer to the nodes of contour points and generate a contour.
+				//! A normal member taking reference of vector of pointer to the Nodes of contour points and generate a contour.
 				/*!
-				\param a vector of pointer to node.
+				\param a vector of pointer to Node.
 				\generate a contour
 				*/
 				void generate_contour(const std::vector<Node*>&);
 
 				//! A normal member to calculate the centroid from contour points.
-				/*!
-				\param a vector of pointer to node.
-				\generate a contour
-				*/
 				Node centroid_calculation(){
 
 					double x = 0;
@@ -141,6 +137,12 @@ namespace piper {
 				}
 
 				
+				//! A normal member taking a vector of pointer to the nodes of contour points and a double ratio and enlarge the contour.
+				/*!
+				\param a vector of pointer to Node.
+				\param double ratio.
+				\enlarge a contour
+				*/
 				std::vector<Node*> enlarge_contour(std::vector<Node*> con_pts, double del)
 				{
 					double x, y, z;
@@ -156,38 +158,35 @@ namespace piper {
 
 
 
-				int get_id(){ return contid; };	  // get the unique contour id
+				int get_id(){ return contid; };	  /// get the unique contour id
 
-				//int get_max_id(){ return max_id; };
+				int get_sequence_no(){ return sequence_no; };		/// get the sequence no of contour in the body region
 
-				int get_sequence_no(){ return sequence_no; };		// get the sequence no of contour in the body region
-
-				int& get_body_region(){ return body_region; };       // thye body region to which the contour belongs
+				int& get_body_region(){ return body_region; };       /// The body region to which the contour belongs
 	
-				int get_planeid(){ return planeid; };			// get the plane id 
+				int get_planeid(){ return planeid; };			/// get the plane id 
 	
-				int get_lcsid(){ return lcsid; };		// get the local coordinate system id
+				int get_lcsid(){ return lcsid; };		/// get the local coordinate system id
 		
-				std::vector<Node*> get_contour_points(){ return contour_points; };         // get the vector points
+				std::vector<Node*> get_contour_points(){ return contour_points; };         /// get the vector points
 	
-				std::vector<Node*> get_modified_contour_points(){ return modified_contour_points; };   // get the modified contour points
+				std::vector<Node*> get_modified_contour_points(){ return modified_contour_points; };   /// get the modified contour points
 
-	
-				int get_no_of_desired_points(){ return no_of_desired_points; };     // get the no of desired points for a given contour
+				int get_no_of_desired_points(){ return no_of_desired_points; };     /// get the no of desired points for a given contour
 
-				enum contour_type_t get_contour_type(){ return contour_type; };   // get the contour type
+				enum contour_type_t get_contour_type(){ return contour_type; };   /// get the contour type
 
-				void set_body_region(int region){ body_region = region; };    // set the body region
+				void set_body_region(int region){ body_region = region; };    /// set the body region
 
-				void set_planeid(const int pid){ planeid = pid; };
+				void set_planeid(const int pid){ planeid = pid; };     /// set the plane id
 
-				void set_lcs(const int lid){ lcsid = lid;};
+				void set_lcs(const int lid){ lcsid = lid;};         // set the local coordinate system id
 
-				void set_sequence_no(int num){ sequence_no = num; };
+				void set_sequence_no(int num){ sequence_no = num; };      /// set the sequence no of the contours
 
-				void set_no_of_desired_points(int num){ no_of_desired_points = num; };
+				void set_no_of_desired_points(int num){ no_of_desired_points = num; };    /// set the no of desired no of contour points
 
-				std::vector<Node> get_contour_points_d(){ return contour_points_d; };         // get the vector points
+				std::vector<Node> get_contour_points_d(){ return contour_points_d; };         /// get the vector points
 
 		};
 
