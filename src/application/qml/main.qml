@@ -337,7 +337,7 @@ ApplicationWindow {
             id: bodyDimTargetGenAction
             checkable: true
             text: qsTr("BodyDimTargetGen")
-            //iconSource: "qrc:///icon/module_personalizing_kriging.png"
+            iconSource: "qrc:///icon/module_bodyDimTargetGen.png"
 			tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
             onTriggered:  {
                 if (checked){
@@ -526,7 +526,7 @@ ApplicationWindow {
                         }
                         Button {
                             action: bodyDimTargetGenAction
-                            text: "BodyDim"
+                            text: ""
                             style: ButtonStyle {
                                 padding {
                                     left: 5
