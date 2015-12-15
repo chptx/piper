@@ -21,6 +21,16 @@ void GenericControlPoint::parseXml(tinyxml2::XMLElement* element)
 
     parsePoint3d(this->point3dCont, element->FirstChildElement("point3d"));
     parseIds(this->node, element->FirstChildElement("nodeId"));
+
+    if (element->FirstChildElement("ctrlPtNodeGroupNamesMap") != nullptr && element->FirstChildElement("ctrlPtNodeGroupNamesMap")->GetText() != nullptr){
+        std::vector<std::string > ctrlPtNodeGroupNamesVec;
+        parseNames(ctrlPtNodeGroupNamesVec, element->FirstChildElement("ctrlPtNodeGroupNamesMap")->FirstChildElement("ctrlPtNodeGroupNames"));
+
+        VId ctrlPtNodeGroupSId;
+        parseIds(ctrlPtNodeGroupSId, element->FirstChildElement("ctrlPtNodeGroupNamesMap")->FirstChildElement("ctrlPtNodeGroupIds"));
+
+        insertNodeGroup(ctrlPtNodeGroupNamesVec, ctrlPtNodeGroupSId);
+    }
 }
 
 void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
@@ -46,12 +56,27 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
         element->InsertEndChild(xmlPoint3d);
     }
 
-    //if(this->node.size()){
-    //    tinyxml2::XMLElement* xmlNodeIds;
-    //    xmlNodeIds = element->GetDocument()->NewElement("nodeId");
-    //    serializeIds(xmlNodeIds, this->node);
-    //    element->InsertEndChild(xmlNodeIds);
-    //}
+    if (this->ctrlPtNodeGroupNames.size()){
+        tinyxml2::XMLElement* xmlctrlPtNodeGroupNamesMap;
+        xmlctrlPtNodeGroupNamesMap = element->GetDocument()->NewElement("ctrlPtNodeGroupNamesMap");
+
+        tinyxml2::XMLElement* xmlctrlPtNodeGroupNames;
+        xmlctrlPtNodeGroupNames = element->GetDocument()->NewElement("ctrlPtNodeGroupNames");
+        std::vector<std::string > ctrlPtNodeGroupNamesVec;
+        for (auto it = this->ctrlPtNodeGroupNames.begin(); it != this->ctrlPtNodeGroupNames.end(); ++it){ ctrlPtNodeGroupNamesVec.push_back((*it).first); }
+        serializeStr(xmlctrlPtNodeGroupNames, ctrlPtNodeGroupNamesVec);
+
+        tinyxml2::XMLElement* xmlctrlPtNodeGroupIds;
+        xmlctrlPtNodeGroupIds = element->GetDocument()->NewElement("ctrlPtNodeGroupIds");
+        VId ctrlPtNodeGroupSId;
+        for (auto it = this->ctrlPtNodeGroupNames.begin(); it != this->ctrlPtNodeGroupNames.end(); ++it){ ctrlPtNodeGroupSId.push_back((*it).second); }
+        serializeIds(xmlctrlPtNodeGroupIds, ctrlPtNodeGroupSId);
+
+        xmlctrlPtNodeGroupNamesMap->InsertEndChild(xmlctrlPtNodeGroupNames);
+        xmlctrlPtNodeGroupNamesMap->InsertEndChild(xmlctrlPtNodeGroupIds);
+
+        element->InsertEndChild(xmlctrlPtNodeGroupNamesMap);
+    }
 }
 
 void GenericControlPoint::setId(Id id){
@@ -74,6 +99,30 @@ int GenericControlPoint::getNbControlPt() const
 
  SId const& GenericControlPoint::getNodes() const {
      return node;
+ }
+
+ std::map<std::string,Id> const& GenericControlPoint::getCtrlPtNodeGroupNames() const{
+     return ctrlPtNodeGroupNames;
+ }
+
+ void GenericControlPoint::insertNodes(const SId& ctrlPtNodeSId){
+     node.insert(ctrlPtNodeSId.begin(), ctrlPtNodeSId.end());
+ }
+
+ void GenericControlPoint::insertNodeGroup(const SId& ctrlPtNodeGoups, piper::hbm::FEModel& femodel){
+     
+     for (auto it = ctrlPtNodeGoups.begin(); it != ctrlPtNodeGoups.end(); ++it){
+         ctrlPtNodeGroupNames.insert(std::make_pair(femodel.get<GroupNode>((*it))->getName(), femodel.get<GroupNode>((*it))->getId()));
+         insertNodes(femodel.get<GroupNode>((*it))->get());
+     }
+ }
+
+ void GenericControlPoint::insertNodeGroup(std::vector<std::string > const& ctrlPtNodeNames, VId const& ctrlPtNodeSId){
+     if (ctrlPtNodeNames.size() != ctrlPtNodeSId.size())
+         throw std::runtime_error("ControlPoint groupnode insertion : ctrlPtNodeNames + ctrlPtNodeSId  vectors must have same size");
+     for (int i = 0; i < ctrlPtNodeNames.size(); i++){
+         ctrlPtNodeGroupNames.insert(std::make_pair(ctrlPtNodeNames[i], ctrlPtNodeSId[i]));
+     }
  }
 
 void GenericControlPoint::move3DPointsToFEModel(piper::hbm::FEModel& femodel){
@@ -111,6 +160,7 @@ void GenericControlPoint::moveFEModelNodeSIdTo3DPoints(piper::hbm::FEModel& femo
         femodel.delNode(*it);
     }
     node.clear();
+    ctrlPtNodeGroupNames.clear();
 }
 
 void GenericControlPoint::duplicateCtrlPtFromFEModel(piper::hbm::FEModel& femodel){
@@ -118,6 +168,7 @@ void GenericControlPoint::duplicateCtrlPtFromFEModel(piper::hbm::FEModel& femode
         point3dCont.push_back(femodel.getNode(*it).get());
     }
     node.clear();
+    ctrlPtNodeGroupNames.clear();
     move3DPointsToFEModel(femodel);
 }
 
@@ -128,6 +179,7 @@ void GenericControlPoint::clearCtrlPtFromFEModel(piper::hbm::FEModel& femodel){
         femodel.delNode(*it);
     }
     node.clear();
+    ctrlPtNodeGroupNames.clear();
 }
 
 InteractionControlPoint::InteractionControlPoint() {}
@@ -135,6 +187,8 @@ InteractionControlPoint::InteractionControlPoint() {}
 InteractionControlPoint::InteractionControlPoint(SId const& ctrlPtSId){
     node=ctrlPtSId;
 }
+
+
 
 void InteractionControlPoint::doParseXml(tinyxml2::XMLElement* element)
 {
