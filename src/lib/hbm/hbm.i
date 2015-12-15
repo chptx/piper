@@ -171,7 +171,6 @@ public:
 class InteractionControlPoint {
 public: 
 
- bool hasId();
  piper::hbm::Id id();
  int getControlPointRole();
 };

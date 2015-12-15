@@ -313,17 +313,12 @@ void Metadata::read(std::string file)
     while(element!=nullptr) {
         InteractionControlPoint c;
         c.parseXml(element);
-        Id id;
-        if(!c.hasId())
-            std::cerr << "[ERROR] ControlPoint without id: " << std::endl; //TODO : generate ids for controlpoint with no ids
-        else{
-            id=c.id();
-            std::pair<InteractionControlPointCont::iterator,bool> ret = m_controlPoints.insert(std::make_pair(id,c));
-            if (!ret.second)
-                std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
-        }
-        element = element->NextSiblingElement("controlPoint");
+        Id id=c.id();
+        std::pair<InteractionControlPointCont::iterator,bool> ret = m_controlPoints.insert(std::make_pair(id,c));
+        if (!ret.second)
+            std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
 
+        element = element->NextSiblingElement("controlPoint");
     }
 
     // Entities

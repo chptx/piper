@@ -58,8 +58,8 @@ public:
 
 protected:
     Id _id;
-    SId nodeId;
-    SId groupNodeId;
+    SId nodeId; //this is now unused / should be renamed /  used for groupnode
+    SId groupNodeId; // this should be renamed / used for nodes
     std::vector<Coord> point3dCont;
 };
 

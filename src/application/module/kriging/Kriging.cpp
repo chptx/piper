@@ -205,16 +205,15 @@ void Kriging::loadCtrlPtSrc(QUrl filename){
     }
 
     //add ctrl pt to hbm
-    if(itSecondCtrlPt==ctrlPtCont.end()){
-        if( itFirstCtrlPt==ctrlPtCont.end()) //no ctrl pt defined
+        if (ctrlPtCont.size()==0) //no ctrl pt defined
         {
             Id id=0;    
             ctrlPt.setId(id);
             auto result = ctrlPtCont.insert(std::make_pair(id,ctrlPt));
             ctrlPtSrc = &(*result.first).second;
-            std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtCont.begin()).second.getControlPt3dCont().size()<<std::endl;
+            //std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtCont.begin()).second.getControlPt3dCont().size()<<std::endl;
         }
-        else{ //first ctrl pt already defined
+        else if (ctrlPtCont.size() == 1){ //first ctrl pt already defined
             if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE 
                 || (*itFirstCtrlPt).second.getControlPointRole()!=InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET){ // first ctrlpt is source or undefined or whatever
                     Id id=0;    
@@ -222,25 +221,21 @@ void Kriging::loadCtrlPtSrc(QUrl filename){
                     (*itFirstCtrlPt).second.clearCtrlPtFromFEModel(Context::instance().model().fem());
                     (*itFirstCtrlPt).second=ctrlPt;
                     ctrlPtSrc= &(*itFirstCtrlPt).second;
-                    std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*itFirstCtrlPt).second.getControlPt3dCont().size()<<std::endl;
+                    //std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*itFirstCtrlPt).second.getControlPt3dCont().size()<<std::endl;
             }
             else{ //first ctrl pt is target
                 Id id;
-                if ((*itFirstCtrlPt).second.id() == 1)
-                    id=0;
-                else
-                    id=1;
-
+                id = ((*itFirstCtrlPt).second.id() == 1)?0:1;
                 ctrlPt.setId(id);
                 std::pair<Metadata::InteractionControlPointCont::iterator,bool> ret =  ctrlPtCont.insert(std::make_pair(id,ctrlPt));
                 if (!ret.second)
                     std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
                 ctrlPtSrc=&(*ret.first).second;
-                std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*(++ctrlPtCont.begin())).second.getControlPt3dCont().size()<<std::endl;
+                //std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*(++ctrlPtCont.begin())).second.getControlPt3dCont().size()<<std::endl;
             }
         }
-    }
-    else if(itFirstCtrlPt!=ctrlPtCont.end()){ // second ctrl pt defined and first as well
+    
+        else if (ctrlPtCont.size() >= 2){ // second ctrl pt defined and first as well
         if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET && (*itSecondCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE){
             ctrlPtSrc=&(*itSecondCtrlPt).second;
             ctrlPtTarget=&(*itFirstCtrlPt).second;
@@ -249,34 +244,23 @@ void Kriging::loadCtrlPtSrc(QUrl filename){
             ctrlPtSrc=&(*itFirstCtrlPt).second;
             ctrlPtTarget=&(*itSecondCtrlPt).second;
         }
-        Id id;
-        auto idIt=ctrlPtSrc->getContrPtId().begin();
-        if (idIt!=ctrlPtSrc->getContrPtId().end()) //if src already has an id, takeit
-            id = ctrlPtSrc->id();
-        else
-            {
-            auto idIt2=ctrlPtTarget->getContrPtId().begin();
-            if (idIt2!=ctrlPtTarget->getContrPtId().end() && *idIt2!=1) //if source has an id and its not 0 use 0, otherwise use 1
-                id=1;
-            else
-                id=0;
-        }
-
+        Id id = ctrlPtSrc->id();
         ctrlPt.setId(id);
         ctrlPtTarget->moveFEModelNodeSIdTo3DPoints(Context::instance().model().fem()); //hack to temporarily free potential ids used by ctrlptsrc and keep id list contiguous
         ctrlPtSrc->clearCtrlPtFromFEModel(Context::instance().model().fem());
         *ctrlPtSrc=ctrlPt;
         (*ctrlPtTarget).setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET);
-        std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtSrc).getControlPt3dCont().size()<<std::endl;
-                std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtTarget).getControlPt3dCont().size()<<std::endl;
+       // std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtSrc).getControlPt3dCont().size()<<std::endl;
+       //         std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtTarget).getControlPt3dCont().size()<<std::endl;
 
     }
+
     if(ctrlPtTarget!=nullptr && ctrlPtTarget->getControlPt3dCont().size()>0)
         ctrlPtTarget->move3DPointsToFEModel(Context::instance().model().fem()); //reverting previous hack
     if(ctrlPtSrc!=nullptr)
         ctrlPtSrc->move3DPointsToFEModel(Context::instance().model().fem());
 
-    out << SUCCESS << "Loaded model and control points."<<endl;
+   // out << SUCCESS << "Loaded model and control points."<<endl;
     Context::log() << SUCCESS << QStringLiteral("loaded source control points.") << lendl;
     emit infoChanged();
 }
@@ -286,7 +270,7 @@ void  Kriging::loadCtrlPtDest(QUrl filename){
     QTextStream out(&m_info, QIODevice::WriteOnly);
   
     if(Context::instance().model().empty()){
-        out << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully."<<endl;
+        //out << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully."<<endl;
         Context::log() << ERRORMSG << QStringLiteral("while loading control points : no  model.") << lendl;
         emit infoChanged();
         return;
@@ -331,8 +315,7 @@ void  Kriging::loadCtrlPtDest(QUrl filename){
     }
 
     //add ctrl pt to hbm
-    if(itSecondCtrlPt==ctrlPtCont.end()){
-        if( itFirstCtrlPt==ctrlPtCont.end()) //no ctrl pt defined
+        if (ctrlPtCont.size()==0) //no ctrl pt defined
         {
             Id id=0;    
             ctrlPt.setId(id);
@@ -340,7 +323,7 @@ void  Kriging::loadCtrlPtDest(QUrl filename){
             ctrlPtTarget = &(*result.first).second;
             std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtCont.begin()).second.getControlPt3dCont().size()<<std::endl;
         }
-        else{ //first ctrl pt already defined
+        else if (ctrlPtCont.size()==1){ //first ctrl pt already defined
             if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET 
                 || (*itFirstCtrlPt).second.getControlPointRole()!=InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE){ // first ctrlpt is target or undefined or whatever
                     Id id=0;    
@@ -352,23 +335,16 @@ void  Kriging::loadCtrlPtDest(QUrl filename){
             }
             else{ //first ctrl pt is source
                 Id id;
-                auto idIt=(*itFirstCtrlPt).second.getContrPtId().begin();
-                if (idIt!=(*itFirstCtrlPt).second.getContrPtId().end()){
-                    if(*idIt==1)
-                        id=0;
-                    else
-                        id=1;
-                }
+                id = ((*itFirstCtrlPt).second.id()==1)?0:1;
                 ctrlPt.setId(id);
                 auto ret =  ctrlPtCont.insert(std::make_pair(id,ctrlPt));
                 if (!ret.second)
                     std::cerr << "[WARNING] Duplicated controlPoints ignored: " << id << std::endl;
                 ctrlPtTarget = &(*ret.first).second;
-                std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*(++ctrlPtCont.begin())).second.getControlPt3dCont().size()<<std::endl;
+               // std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*(++ctrlPtCont.begin())).second.getControlPt3dCont().size()<<std::endl;
             }
         }
-    }
-    else if(itFirstCtrlPt!=ctrlPtCont.end()){ // second ctrl pt defined and first as well
+        else if (ctrlPtCont.size() >= 2){ // second ctrl pt defined and first as well
         if((*itFirstCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET && (*itSecondCtrlPt).second.getControlPointRole()==InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE){
             ctrlPtSrc=&(*itSecondCtrlPt).second;
             ctrlPtTarget=&(*itFirstCtrlPt).second;
@@ -378,23 +354,14 @@ void  Kriging::loadCtrlPtDest(QUrl filename){
             ctrlPtTarget=&(*itSecondCtrlPt).second;
         }
         Id id;
-        auto idIt=ctrlPtTarget->getContrPtId().begin();
-        if (idIt!=ctrlPtTarget->getContrPtId().end()) //if target already has an id, takeit
-            id=*idIt;    
-        else{
-            auto idIt2=ctrlPtSrc->getContrPtId().begin();
-            if (idIt2!=ctrlPtSrc->getContrPtId().end() && *idIt2!=0) //if source has an id and its not 0 use 0, otherwise use 1
-                id=0;
-            else
-                id=1;
-        }
+        id=ctrlPtTarget->id();
         ctrlPt.setId(id);
         ctrlPtSrc->moveFEModelNodeSIdTo3DPoints(Context::instance().model().fem()); //hack to temporarily free potential ids used by ctrlptsrc and keep id list contiguous
         ctrlPtTarget->clearCtrlPtFromFEModel(Context::instance().model().fem());
         *ctrlPtTarget=ctrlPt;
         (*ctrlPtSrc).setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
-                std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtSrc).getControlPt3dCont().size()<<std::endl;
-                std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtTarget).getControlPt3dCont().size()<<std::endl;
+      //          std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtSrc).getControlPt3dCont().size()<<std::endl;
+      //          std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtTarget).getControlPt3dCont().size()<<std::endl;
     }
 
     if(ctrlPtSrc!=nullptr && ctrlPtSrc->getControlPt3dCont().size()>0)
@@ -403,7 +370,7 @@ void  Kriging::loadCtrlPtDest(QUrl filename){
         ctrlPtTarget->move3DPointsToFEModel(Context::instance().model().fem());
 
 
-    out << SUCCESS << "Loaded model and control points."<<endl;
+   // out << SUCCESS << "Loaded model and control points."<<endl;
     Context::log() << SUCCESS << QStringLiteral("loaded target control points.") << lendl;
     emit infoChanged();
 }
@@ -435,12 +402,12 @@ void  Kriging::loadCtrlPtNugget(QUrl filename){
     else
         itSecondCtrlPt=ctrlPtCont.end();
 
-    if(itFirstCtrlPt==ctrlPtCont.end() && itSecondCtrlPt==ctrlPtCont.end()){
+    if (ctrlPtCont.size()==0){
         out << FAILEDMSG << "Cannot set weight if no control points defined."<<endl;
         emit infoChanged();
         return;
     }
-    else if(itSecondCtrlPt!=ctrlPtCont.end()){ //second control point defined 
+    else if (ctrlPtCont.size()>=2){ //second control point defined 
         if((*itSecondCtrlPt).second.getWeight().size()>0){ // reset its weight if defined
             ctrlPtWeight=&(*itSecondCtrlPt).second.getWeight();
         }
@@ -462,7 +429,7 @@ void  Kriging::loadCtrlPtNugget(QUrl filename){
        
   
     
-    out << SUCCESS << "Loaded model and control points."<<endl;
+    //out << SUCCESS << "Loaded model and control points."<<endl;
     Context::log() << SUCCESS << QStringLiteral("loaded nuggets") << lendl;
     emit infoChanged();
 

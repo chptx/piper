@@ -64,12 +64,11 @@ def createScene(rootNode):
         #loading controlpoints to sofascene
         controlPointsNode = rootNode.createChild("controlPoints")
         for ctrlPt in model.metadata().interactionControlPoints().values():
-            if ctrlPt.hasId():
-                ctrlPtId = ctrlPt.id()
-                ctrlPtNode = controlPointsNode.createChild("ctrlPt"+str(ctrlPtId))
-                ctrlPtNode.createObject("PiperMeshLoader", name="loader", controlPointId=ctrlPtId, triangulate=False)
-                ctrlPtNode.createObject('MechanicalObject', template='Vec3', name='ctrlPtPos', showObject='true' , position="@loader.position", showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
-                i=i+1
+            ctrlPtId = ctrlPt.id()
+            ctrlPtNode = controlPointsNode.createChild("ctrlPt"+str(ctrlPtId))
+            ctrlPtNode.createObject("PiperMeshLoader", name="loader", controlPointId=ctrlPtId, triangulate=False)
+            ctrlPtNode.createObject('MechanicalObject', template='Vec3', name='ctrlPtPos', showObject='true' , position="@loader.position", showColor=SofaPython.Tools.listToStr(colors.getColor(i)), drawMode='1', showObjectScale='3')
+            i=i+1
 
         #loading landmarks to sofascene
         landmarksNode = rootNode.createChild("landmarks")
