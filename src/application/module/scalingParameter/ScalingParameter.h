@@ -55,19 +55,17 @@ public:
 class ScalingParameter : public QObject
 {
     Q_OBJECT
-    //Q_PROPERTY(QString info READ info NOTIFY infoChanged)
-	Q_PROPERTY(TableParameterModel* m_tablemodel READ getModel)
+    Q_PROPERTY(TableParameterModel* m_tablemodel READ getModel)
 public:
     ScalingParameter();
 	Q_INVOKABLE TableParameterModel* getModel( ) ;
-
-    //QString info() const;
     
     Q_INVOKABLE void doScaling();
     Q_INVOKABLE void loadScaling( QUrl filename);
+    void doScalingParameter();
 
 public slots:
-    void scaling();
+void initscaling();
 
 signals:
     void modelChanged();

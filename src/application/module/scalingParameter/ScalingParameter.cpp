@@ -96,17 +96,12 @@ void TableParameterModel::clear() {
 
 ScalingParameter::ScalingParameter(): m_tablemodel( new TableParameterModel( ))
 {
-	connect(&Context::instance(), &Context::modelChanged, this, &ScalingParameter::scaling);
-	connect(&Context::instance(), &Context::targetChanged, this, &ScalingParameter::scaling);
-    scaling(); 
+    connect(&Context::instance(), &Context::modelChanged, this, &ScalingParameter::initscaling);
+    connect(&Context::instance(), &Context::targetChanged, this, &ScalingParameter::initscaling);
+    initscaling(); 
 }
 
-//QString ScalingParameter::info() const
-//{
-//    return m_info;
-//}
-
-void ScalingParameter::scaling()
+void ScalingParameter::initscaling()
 {
 	//m_info.clear();
 	m_tablemodel->clear();
@@ -138,13 +133,8 @@ void ScalingParameter::scaling()
         }
 
     }
-	//for (std::list<ScalingParameterTarget>::const_iterator it = hbmparamtarget.begin(); it != hbmparamtarget.end(); ++it) {
-	//	m_scalefactor[it->hbmparameter] = it->value();
-	//	//std::cout << it->hbmparameter << " - " << it->value() << std::endl;
 
-	//}
 	m_tablemodel->construct(m_scalefactor);
-    //emit infoChanged();
 
 }
 
@@ -154,20 +144,23 @@ TableParameterModel* ScalingParameter::getModel(  )  {
 }
 
 void ScalingParameter::doScaling(){
-    //QTextStream out(&m_info, QIODevice::WriteOnly);
 	Context::log() << START << QStringLiteral("Apply Scaling values to parameters...") << lendl;
+    doScalingParameter();
+	Context::log() << DONE << QStringLiteral("Apply Scaling values to parameters...") << lendl;
+    return;
+}
 
-	//out << START << " Apply Scaling values to parameters..." << lendl;
+void ScalingParameter::doScalingParameter(){
 
-	for (auto it = m_tablemodel->items.begin() ; it != m_tablemodel->items.end() ; ++it ) {
-		m_scalefactor[(*it)->m_name.toStdString()] = (*it)->m_scalefactor;
-		std::cout << (*it)->m_name.toStdString() << " - " << (*it)->m_scalefactor << std::endl;
-	}
+    for (auto it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
+        m_scalefactor[(*it)->m_name.toStdString()] = (*it)->m_scalefactor;
+        //std::cout << (*it)->m_name.toStdString() << " - " << (*it)->m_scalefactor << std::endl;
+    }
     // update targets
-	std::list<ScalingParameterTarget>& hbmparamtarget = Context::instance().target().scalingparameter;
-	for (std::list<ScalingParameterTarget>::iterator it = hbmparamtarget.begin(); it != hbmparamtarget.end(); ++it) {
-		it->setValue(m_scalefactor[it->hbmparameter]);
-	}
+    std::list<ScalingParameterTarget>& hbmparamtarget = Context::instance().target().scalingparameter;
+    for (std::list<ScalingParameterTarget>::iterator it = hbmparamtarget.begin(); it != hbmparamtarget.end(); ++it) {
+        it->setValue(m_scalefactor[it->hbmparameter]);
+    }
 
     //update metadaa
     Metadata::HbmParameterCont& hbmparam = Context::instance().model().metadata().hbmParameters();
@@ -175,13 +168,8 @@ void ScalingParameter::doScaling(){
         it->second.setScaleFactor(m_scalefactor[it->second.name()]);
     }
 
-	//out << DONE << " Apply Scaling values to parameters..." <<  lendl;
-
-    //emit infoChanged();
-
-	Context::log() << DONE << QStringLiteral("Apply Scaling values to parameters...") << lendl;
-    return;
 }
+
 
 void ScalingParameter::loadScaling( QUrl filename) {
    // m_info.clear();
@@ -194,8 +182,7 @@ void ScalingParameter::loadScaling( QUrl filename) {
         std::cerr<<" unable to open "<<filename.toLocalFile().toStdString()<<std::endl;
         return;
     }
-    //std::cerr<<" open "<<filename.toLocalFile().toStdString()<<std::endl;
-  
+ 
 	std::map<std::string, double> scalingvalues;
 	std::string name;
     double value;
@@ -206,51 +193,33 @@ void ScalingParameter::loadScaling( QUrl filename) {
         std::stringstream elem(myString.c_str());
         if (elem >> name >> value){
 			std::transform(name.begin(), name.end(), name.begin(), ::tolower);
-            if (scalingvalues.find(name) != scalingvalues.end())
+            if (m_scalefactor.find(name) != m_scalefactor.end()) {
                 scalingvalues[name] = value;
+                m_scalefactor[name] = value;
+            }
             else
-                Context::log() << WARNING << " Parameter ( " << QString::fromStdString(name) << " ) is not defined in metadata of the model!" << endl;
+                Context::log() << WARNING << " Parameter ( " << QString::fromStdString(name) << " ) is not defined in metadata of the model!" << lendl;
         }
 
     }
 
 	myFile.close();
 
-    Context::log() << INFO << " Scaling values file : " << filename.fileName() << endl;
-    Context::log() << INFO << " Defined Scaling values : " << endl;
+    Context::log() << INFO << " Scaling values file : " << filename.fileName() << lendl;
+    Context::log() << INFO << " Defined Scaling values : " << lendl;
 	if (scalingvalues.size()!=0) {
 		for (auto it = scalingvalues.begin() ; it != scalingvalues.end() ; ++it ) {
 			std::string curname=it->first;
-            Context::log() << QString::fromStdString(curname) << " = " << it->second << " " << endl;
+            Context::log() << QString::fromStdString(curname) << " = " << it->second << " " << lendl;
 		}
 	}
 	else
-        Context::log() << "No scaling value is defined in the file." << endl;
+        Context::log() << "No scaling value is defined in the file." << lendl;
 
 
-	m_tablemodel->construct( scalingvalues);
-
-    //emit infoChanged();
-
-
+    m_tablemodel->construct(m_scalefactor);
     return;
 }
-
-//void ScalingParameter::applyscaling( HumanBodyModel& hbm, std::string& name, SId& sid, double scalefactor) {
-//    QTextStream out(&m_info, QIODevice::WriteOnly);
-//	QString qname = QString::fromStdString( name);
-//	FEModelParameters const& param = hbm.fem().getParameters();
-//	for (auto it=sid.begin(); it!=sid.end(); ++it) {
-//		out << INFO << "Apply Scaling factor for " << qname << ": " << QString::fromStdString(hbm.fem().infoId<FEModelParameter>(*it)) << lendl;
-//		FEModelParameter* curparam = hbm.fem().get<FEModelParameter>( *it);
-//		std::vector<double> curvalues = curparam->get( name);
-//		for (std::vector<double>::iterator itv=curvalues.begin(); itv!=curvalues.end(); ++itv) {
-//			*itv *= scalefactor;
-//		}
-//		curparam->setValue( name, curvalues);
-//	}
-//}
-
 
 }
 
