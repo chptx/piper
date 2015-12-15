@@ -40,8 +40,8 @@ namespace piper {
 			void setSource(const std::string& source);
 			std::string const& source() const;
 
-			void setScaleFactor(const double& source);
-			double const& scaleFactor() const;
+            double scaleFactor() const { return m_scalefactor; }
+            void setScaleFactor(const double& value) { m_scalefactor = value; }
 
 			VId FEparameters;
 

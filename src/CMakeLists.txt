@@ -32,16 +32,27 @@ if(WIN32)
 	    message(STATUS "Using pre-compiled libraries from ${PIPER_PACKAGE_DIR}")
 	    set(BOOST_ROOT "${PIPER_PACKAGE_DIR}/boost")
 	    set(BOOST_LIBRARYDIR "${PIPER_PACKAGE_DIR}/boost/vc12_64/lib")
+        set(PYTHON_EXECUTABLE "${PIPER_PACKAGE_DIR}/Python27/python.exe")
 	    set(PYTHON_LIBRARY "${PIPER_PACKAGE_DIR}/Python27/libs/python27.lib")
 	    set(PYTHON_INCLUDE_DIR "${PIPER_PACKAGE_DIR}/Python27/include")
-	    set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.4/msvc2013_64_opengl/lib/cmake/Qt5")
-	    set(SOFA_ROOT "${PIPER_PACKAGE_DIR}/sofa") # CACHE PATH "Directory containing a Sofa install")
+	    set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.5/msvc2013_64/lib/cmake/Qt5")
+		set(SOFA_ROOT "${PIPER_PACKAGE_DIR}/sofa" CACHE PATH "Directory containing a Sofa install")
+		set(VTK_DIR "${PIPER_PACKAGE_DIR}/vtk_6.3.0_msvc2013_64/lib/cmake/vtk-6.3")
+		set(VTK_INSTALL_PREFIX "${PIPER_PACKAGE_DIR}/vtk_6.3.0_msvc2013_64")
+		set(Mesquite_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib/cmake/Mesquite")
+		set(Mesquite_BINARY_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/bin")
+		set(Mesquite_LIBRARY_DIRS_ABS "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib")
 	endif()
 
 	# trick to have dynamic linking of boost on windows
 	add_definitions(-DBOOST_ALL_DYN_LINK)
 else()
     set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
+    # update sofa package on jenkins linux compilation slave
+    add_custom_target(sofa-upload-ci
+        COMMAND rsync -ravz --progress ${SOFA_ROOT} root@piper-linux64.ci:/local/usr/.
+        COMMENT "copy sofa binary package to jenkins linux slave"
+    )
 endif()
 
 # Sofa cmake
@@ -159,7 +170,10 @@ include_directories(lib)
 add_subdirectory(lib/hbm)
 add_subdirectory(lib/sofaTools)
 add_subdirectory(lib/kriging)
+add_subdirectory(lib/bodyDimDB)
 add_subdirectory(lib/anatomyDB)
+add_subdirectory(lib/meshoptimizer)
+add_subdirectory(lib/units)
 
 include_directories(lib/kriging)
 
@@ -194,34 +208,38 @@ if(DOXYGEN_FOUND)
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
     COMMENT "Generating user manual with Doxygen"
     VERBATIM)
-    if(UNIX)
-        add_custom_command(TARGET user-manual POST_BUILD
+    find_package(LATEX)
+    if(PDFLATEX_COMPILER)
+        add_custom_target(user-manual-pdf
             COMMAND make pdf
             WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/userManual/latex
             COMMENT "Generating user manual pdf with LaTeX")
-        install(FILES ${CMAKE_BINARY_DIR}/userManual/latex/refman.pdf DESTINATION share/doc/piper)
-    endif(UNIX)
+        add_dependencies(user-manual-pdf user-manual)
+#        install(FILES ${CMAKE_BINARY_DIR}/userManual/latex/refman.pdf DESTINATION share/doc/piper)
+    endif()
 
     set(Python_ADDITIONAL_VERSIONS "2.7")
     find_package(PythonInterp)
     if (PYTHONINTERP_FOUND)
-        add_custom_target(doc-appendix-anatomyDB
-                          COMMAND "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
-                          WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
-                          COMMENT "Generating documentation appendix from anatomyDB")
-        add_dependencies(doc doc-appendix-anatomyDB)
-        add_custom_target(user-manual-appendix-anatomyDB
-                          COMMAND "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
-                          WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
-                          COMMENT "Generating documentation appendix from anatomyDB")
-        add_dependencies(user-manual user-manual-appendix-anatomyDB)
+		if (UNIX)
+			add_custom_target(doc-appendix-anatomyDB
+							  COMMAND "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
+							  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
+							  COMMENT "Generating documentation appendix from anatomyDB")
+			add_dependencies(doc doc-appendix-anatomyDB)
+            add_dependencies(user-manual doc-appendix-anatomyDB)
+		elseif(WIN32)
+			add_custom_target(doc-appendix-anatomyDB
+							  COMMAND set "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
+							  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
+							  COMMENT "Generating documentation appendix from anatomyDB")
+			add_dependencies(doc doc-appendix-anatomyDB)
+            add_dependencies(user-manual doc-appendix-anatomyDB)
+
+        endif()
     endif()
 
-    if(UNIX)
-        install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION share/doc/piper)
-    elseif(WIN32)
-        install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION doc) #TODO set the standard windows doc folder
-    endif(UNIX)
+    install(DIRECTORY ${CMAKE_BINARY_DIR}/userManual/html DESTINATION share/doc/piper)
 
 # upload targets (usefull en jenkins slaves)
     add_custom_target(doc-upload-gforge

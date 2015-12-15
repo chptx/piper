@@ -46,12 +46,12 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
         element->InsertEndChild(xmlPoint3d);
     }
 
-    if(this->groupNodeId.size()){
-        tinyxml2::XMLElement* xmlNodeIds;
-        xmlNodeIds = element->GetDocument()->NewElement("nodeId");
-        serializeIds(xmlNodeIds, this->groupNodeId);
-        element->InsertEndChild(xmlNodeIds);
-    }
+    //if(this->groupNodeId.size()){
+    //    tinyxml2::XMLElement* xmlNodeIds;
+    //    xmlNodeIds = element->GetDocument()->NewElement("nodeId");
+    //    serializeIds(xmlNodeIds, this->groupNodeId);
+    //    element->InsertEndChild(xmlNodeIds);
+    //}
 }
 
 void GenericControlPoint::reSetControlPtId(Id id){
@@ -99,7 +99,7 @@ void GenericControlPoint::move3DPointsToFEModel(piper::hbm::FEModel& femodel){
 		Node* nd = new Node();
 		nd->setCoord(*it);
 		femodel.registerComponent(nd, "NodeCreateforControlPoint", count, "none");
-		groupNodeId.insert(count);
+        groupNodeId.insert(nd->getId());
 		count++;
 		//Node* nd = new Node("NodeCreateforControlPoint",++maxFEModelId);
 		//nd->setCoord( *it);

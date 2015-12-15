@@ -142,7 +142,7 @@ namespace piper {
 			boost::filesystem::path filePath(file);
 			std::string filepath = boost::filesystem::absolute(filePath).parent_path().string();
 
-			element = model.FirstChildElement("piper")->FirstChildElement("EnvironmentModel");
+            element = model.RootElement()->FirstChildElement("EnvironmentModel");
 			while(element!=nullptr) {
 				std::vector<std::string> vtmp;
 				std::string name = element->Attribute("name");
@@ -173,6 +173,12 @@ namespace piper {
 			std::vector<std::vector<std::string>> info = read(file);
 			addModel(info, targetlenghtunit);
 		}
+
+        void EnvironmentModels::scaleEnvModels(std::string const& targetlenghtunit) {
+            for (MapEnvironmentModel::const_iterator it = m_models.begin(); it != m_models.end(); ++it) {
+                it->second->scaleLength(targetlenghtunit);
+            }
+        }
 
 
 	}

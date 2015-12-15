@@ -22,6 +22,8 @@
 
 #include "version.h"
 
+#include <anatomyDB/query.h>
+
 #include <common/message.h>
 #include <common/Context.h>
 #include <common/BatchEngine.h>
@@ -30,10 +32,12 @@
 #include <module/kriging/Kriging.h>
 #include <module/scalingParameter/ScalingParameter.h>
 #include <module/sofaDisplay/SofaDisplay.h>
-#include <module/EnvManager/EnvManager.h>
-#include "pathHelper.h"
+#include <module/meshOptimizing/meshOptimizing.h>
 
-#include <anatomyDB/query.h>
+
+#include <module/bodyDimTargetGen/BodyDimTargetGen.h>
+#include "EnvManager.h"
+#include "QTargetLoader.h"
 
 using namespace piper;
 
@@ -41,6 +45,7 @@ int main(int argc, char *argv[])
 {
     // TODO: this command disable the multithreaded render loop, currently we need this on Linux/OSX because our implementation of the sofa interface is not thread-safe
     qputenv("QML_BAD_GUI_RENDER_LOOP", "1");
+    QGuiApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
 
     QCoreApplication::setOrganizationName(QStringLiteral("Piper"));
     QCoreApplication::setOrganizationDomain(QStringLiteral("www.piper-project.eu/"));
@@ -78,6 +83,7 @@ int main(int argc, char *argv[])
                                    QCoreApplication::translate("main", "Start in batch mode"),
                                    QCoreApplication::translate("main", "script"));
     argumentParser.addOption(batchOption);
+    argumentParser.addPositionalArgument("file", "Project file to open","[path]");
 
     argumentParser.process(app);
 
@@ -93,27 +99,18 @@ int main(int argc, char *argv[])
         // interactive mode
 
         // plugin initialization
-#ifdef WIN32
-        QString pluginPath("SofaQtQuickGUI");
-        pluginPath.append(SOFA_VERSION_NUM);
-        pluginPath.append(SOFA_BUILD_SUFFIX);
-#else
         QString pluginPath("SofaQtQuickGUI");
         pluginPath.append(SOFA_BUILD_SUFFIX);
-#endif
         QPluginLoader pluginLoader(pluginPath);
-
         // first call to instance() initializes the plugin
         if(0 == pluginLoader.instance())
             qCritical() << "plugin " << pluginPath << " has not been found: " << pluginLoader.errorString();
 
 #ifdef WIN32
-        const std::string pluginDir = "/bin";
+        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/bin");
 #else
-        const std::string pluginDir = "/lib";
+        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/lib");
 #endif
-
-        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+pluginDir);
 
         sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
 
@@ -121,22 +118,32 @@ int main(int argc, char *argv[])
 
         QQmlApplicationEngine engine;
         engine.addImportPath("qrc:/");
-//        engine.addImportPath(QCoreApplication::applicationDirPath() + "/../lib/sofa/qml");
 
         // register modules
+        qmlRegisterType<piper::QTargetLoader>("piper.QTargetLoader",1,0,"QTargetLoader");
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
         qmlRegisterType<piper::SofaDisplay>("piper.SofaDisplay",1,0,"SofaDisplay");
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
+        qmlRegisterType<piper::BodyDimTargetGen::BodyDimTargetGen>("piper.BodyDimTargetGen", 1, 0, "BodyDimTargetGen");
         qmlRegisterType<piper::envmanager::EnvManager>("piper.EnvManager",1,0,"EnvManager");
 		qRegisterMetaType<piper::envmanager::TableEnvModel*>("TableEnvModel*");
+        qmlRegisterType<piper::meshoptimizing::MeshOptimizing>("piper.meshOptimizing", 1, 0, "MeshOptimizing");
+        qRegisterMetaType<piper::meshoptimizing::TableQualityModel*>("TableQualityModel*");
+        qRegisterMetaType<piper::meshoptimizing::TableQualityModelVTK*>("TableQualityModelVTK*");
+        qRegisterMetaType<piper::meshoptimizing::TableQualityModelMES*>("TableQualityModelMES*");
+
 
 		engine.rootContext()->setContextProperty("context", &Context::instance());
+        engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().moduleParameter().parameter());
 
         Context::log() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started" << lendl;
 
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
+
+        if (!argumentParser.positionalArguments().empty())
+            Context::instance().openProject(argumentParser.positionalArguments().first().toStdString());
 
         return app.exec();
     }

@@ -43,7 +43,7 @@ public:
 	Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-	//void construct( const std::set<std::string>& listnames);
+	void construct( const std::set<std::string>& listnames);
 	void construct( std::map<std::string, double> mapvalues);
 	void clear();
 	//private:
@@ -80,7 +80,6 @@ private:
 	//std::set<std::string> m_listparamnames;
 	TableParameterModel* m_tablemodel;
 
-	//void applyscaling( piper::hbm::HumanBodyModel& hbm, std::string& name, piper::hbm::SId& sid, double scalefactor);
 
 };
 

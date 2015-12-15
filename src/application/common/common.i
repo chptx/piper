@@ -9,9 +9,11 @@
 %include "std_string.i"
 
 %{
+#include "ModuleParameter.h"
 #include "Context.h"
 #include "message.h"
 #include <hbm/HumanBodyModel.h>
+#include <hbm/EnvironmentModels.h>
 #include <hbm/target.h>
 %}
 
@@ -20,6 +22,14 @@ namespace piper {
 %nodefaultctor Context;
 %nodefaultdtor Context;
 
+class ModuleParameter {
+public:
+
+unsigned int getUInt(std::string const& moduleName, std::string const& settingName);
+float getFloat(std::string const& moduleName, std::string const& settingName);
+
+};
+
 class Context
 {
 
@@ -27,7 +37,11 @@ public:
     static Context& instance();
 
     piper::hbm::HumanBodyModel& model();
+    piper::hbm::EnvironmentModels& environment();
     piper::hbm::TargetList& target();
+    piper::ModuleParameter& moduleParameter();
+
+    std::string tempDirectoryPath() const;
 
     void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
     void openModel(std::string const& modelFile);

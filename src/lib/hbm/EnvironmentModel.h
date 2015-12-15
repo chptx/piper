@@ -37,7 +37,7 @@ public:
 	*  Constructor of EnvironmentModel
 	*
 	*/
-	EnvironmentModel() {};
+    EnvironmentModel() {}
 	/*!
 	*  \brief Constructor
 	*
@@ -56,14 +56,14 @@ public:
 	*  return the FEmodel of the environement
 	*
 	*/
-	FEModel const& envmodel() const { return m_envmodel; };
+    FEModel const& envmodel() const { return m_envmodel; }
 	/*!
 	*  \brief
 	*
 	*  return the name of the environement
 	*
 	*/
-	std::string const& name() const { return m_name; };
+    std::string const& name() const { return m_name; }
 	/*!
 	*  \brief
 	*
@@ -80,7 +80,7 @@ public:
 	*  return the length unit of the environement
 	*
 	*/
-	std::string const& lengthUnit() const { return m_lengthUnit; };
+    std::string const& lengthUnit() const { return m_lengthUnit; }
 	/*!
 	*  \brief
 	*

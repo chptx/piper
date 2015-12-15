@@ -1,0 +1,19 @@
+/*! \page modulePhysPosiDeform Physics-based Positioning Deformation Module
+
+This module implements a lightweight physics simulation dedicated to model deformation. Compared to the \ref modulePhysPosiInter much more degrees of freedom are added to simulate the soft tissue so as to get a high quality deformation of the model. As a consequence the simulation runs slower.
+
+\section secModulePhysPosiDeform3dView 3D View
+
+This module share its display with the Interactive Positioning module, please refer to this module \ref secModulePhysPosiInter3dView documentation for more information.
+When the <em>Compute all nodes</em> is activated, white dots are displayed to represent the model nodes.
+
+\section secPhysPosiDeformControl Deformation
+
+The positioning process can be started, stopped and reset. Once the simulation has reached the desired position, the new model nodes can then be computed and the human body model updated with these new positions.
+\image html modulePhysPosi_simulationController02.png
+
+\section secModulePhysPosiDeformParam Parameters
+- <b>voxel size</b>: the grid is the support for the computation of the weights used to deform the whole HBM volume. This value can be decreased if you encounter <em>aliasing</em> issue.
+- <b>affine density</b>: increase this value to get a better quality deformation.
+
+*/

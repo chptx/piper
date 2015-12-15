@@ -37,7 +37,6 @@ QString Check::info() const
 
 void Check::check()
 {
-    Context::log() << START << QStringLiteral("Checking model...") << lendl;
     m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
     if (!Context::instance().model().empty()) {
@@ -58,7 +57,7 @@ void Check::check()
         std::list<std::string> unknownEntityList;
         for(Metadata::EntityCont::const_iterator it = entities.begin() ; it != entities.end() ; ++it) {
             out << QString::fromStdString(it->second.name()) << ", ";
-            if (!anatomydb::isAnatomicalEntity(it->second.name()))
+            if (!anatomydb::exists(it->second.name()) || !anatomydb::isAnatomicalEntity(it->second.name()))
                 unknownEntityList.push_back(it->second.name());
         }
         out << endl;
@@ -76,13 +75,12 @@ void Check::check()
         Metadata::LandmarkCont const& landmarks = Context::instance().model().metadata().landmarks();
         for(Metadata::LandmarkCont::const_iterator it = landmarks.begin() ; it != landmarks.end() ; ++it) {
             out << QString::fromStdString(it->second.name()) << ", ";
-            if (!anatomydb::isLandmark(it->second.name()))
+            if (!anatomydb::exists(it->second.name()) || !anatomydb::isLandmark(it->second.name()))
                 unknownLandmarkList.push_back(it->second.name());
             else {
                 std::vector<std::string> entityVec = anatomydb::getLandmarkBoneList(it->second.name());
                 bool hasEntity = false;
                 for (std::string entity : entityVec) {
-                    std::cerr << entity << " ";
                     if (Context::instance().model().metadata().hasEntity(entity)) {
                         hasEntity=true;
                         break;
@@ -116,14 +114,18 @@ void Check::check()
 		out << endl;
 
 		// contacts
-		out << INFO << "Contacts (" << Context::instance().model().metadata().contacts().size() << "): ";
-		const Metadata::ContactCont& contacts = Context::instance().model().metadata().contacts();
-        for (Metadata::ContactCont::const_iterator it = contacts.begin() ; it != contacts.end() ; ++it) {
-            out << QString::fromStdString( it->second.name()) <<"(" << QString::fromStdString(hbm::EntityContactType_str[(unsigned int)it->second.type()]) << ":" << 
-				QString::fromStdString(it->second.entity1()) << " - " <<
-				QString::fromStdString(it->second.entity2()) << "), ";
-		}
-		out << endl;
+        if (Context::instance().model().metadata().contacts().size() > 0) {
+            out << INFO << "Contacts (" << Context::instance().model().metadata().contacts().size() << "): ";
+            const Metadata::ContactCont& contacts = Context::instance().model().metadata().contacts();
+            for (Metadata::ContactCont::const_iterator it = contacts.begin() ; it != contacts.end() ; ++it) {
+                out << QString::fromStdString( it->second.name()) <<"(" << QString::fromStdString(hbm::EntityContactType_str[(unsigned int)it->second.type()]) << ":" <<
+                    QString::fromStdString(it->second.entity1()) << " - " <<
+                    QString::fromStdString(it->second.entity2()) << "), ";
+            }
+        }
+        else
+            out << INFO << "No contact";
+        out << endl;
 
         // Control points
         out << INFO << "ControlPoints: ";
@@ -164,18 +166,22 @@ void Check::check()
 
 
 
-		// Envirronement
-		out << INFO << "Environment model: " <<  endl;
-		std::vector<std::string> list_envmodels = Context::instance().environment().getListNames();
-		for (std::vector<std::string>::const_iterator it=list_envmodels.begin(); it!=list_envmodels.end(); ++it) {
-			out << QString::fromStdString(Context::instance().environment().getEnvironmentModel( *it).name()) << " "
-				<< QString::fromStdString(Context::instance().environment().getEnvironmentModel( *it).file()) << " " ;
-			FEModel const& env=Context::instance().environment().getEnvironmentModel( *it).envmodel();
-			out << "(Nb nodes: " << env.getNbNode()
-				<< " | elements: " << env.getNbElement1D() + env.getNbElement2D() + env.getNbElement3D()
-				<< " | Unit length: " << QString::fromStdString(Context::instance().environment().getEnvironmentModel(*it).lengthUnit())
-				<< " )" << endl;
-		}
+        // Environement
+        std::vector<std::string> list_envmodels = Context::instance().environment().getListNames();
+        if (list_envmodels.size() > 0) {
+            out << INFO << "Environment models: " <<  endl;
+            for (std::vector<std::string>::const_iterator it=list_envmodels.begin(); it!=list_envmodels.end(); ++it) {
+                out << QString::fromStdString(Context::instance().environment().getEnvironmentModel( *it).name()) << " "
+                    << QString::fromStdString(Context::instance().environment().getEnvironmentModel( *it).file()) << " " ;
+                FEModel const& env=Context::instance().environment().getEnvironmentModel( *it).envmodel();
+                out << "(Nb nodes: " << env.getNbNode()
+                    << " | elements: " << env.getNbElement1D() + env.getNbElement2D() + env.getNbElement3D()
+                    << " | Unit length: " << QString::fromStdString(Context::instance().environment().getEnvironmentModel(*it).lengthUnit())
+                    << " )" << endl;
+            }
+        }
+        else
+            out << INFO << "No environment"  << endl;
 	}
     else
         out << INFO << "No model" << endl;
@@ -186,19 +192,23 @@ void Check::check()
         TargetList const& targetList = Context::instance().target();
         for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
             out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
+        for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
+            out << QString::fromStdString(target.name()) << "(" << QString::fromStdString(target.bone) << "), ";
         for (hbm::LandmarkTarget const& target : targetList.landmark)
             out << QString::fromStdString(target.name()) << ", ";
         for (hbm::JointTarget const& target : targetList.joint)
             out << QString::fromStdString(target.name()) << ", ";
         for (hbm::FrameToFrameTarget const& target : targetList.frameToFrame)
             out << QString::fromStdString(target.name()) << ", ";
+        for (hbm::ScalingParameterTarget const& target : targetList.scalingparameter)
+            out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
         out << endl;
     }
     else
         out << INFO << "No target" << endl;
 
+    Context::log() << INFO << QStringLiteral("Model checked") << lendl;
     emit infoChanged();
-    Context::log() << DONE << QStringLiteral("Model checked") << lendl;
 }
 
 }

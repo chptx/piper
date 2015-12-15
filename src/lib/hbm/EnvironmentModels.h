@@ -39,7 +39,7 @@ public:
 	*  Constructor of EnvironmentModels
 	*
 	*/
-	EnvironmentModels() {};
+    EnvironmentModels() {}
 	/*!
 	*  \brief Destructor
 	*
@@ -73,7 +73,7 @@ public:
 	*  return the number of environement models in the container
 	*
 	*/
-	int getNumberenvironment() const { return m_models.size(); };
+    int getNumberenvironment() const { return m_models.size(); }
 	/*!
 	*  \brief list of environement model name
 	*
@@ -140,7 +140,13 @@ public:
 	*
 	*/
 	void readandImport(const std::string& file, std::string const& targetlenghtunit="mm");
-
+    /*!
+    *  \brief scale all envirronments models according to a target unit
+    *
+    *  read and import environment models from xml file
+    *
+    */
+    void scaleEnvModels( std::string const& targetlenghtunit = "mm");
 private:
 	MapEnvironmentModel m_models;
 

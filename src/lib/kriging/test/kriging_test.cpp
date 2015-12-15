@@ -1,12 +1,40 @@
 #include "hbm/HumanBodyModel.h"
 #include "kriging/KrigingPiperInterface.h"
+
 #include <memory>
+#include <boost/filesystem.hpp>
 
 #include "gtest/gtest.h"
 
 using namespace piper::hbm;
 
 std::unique_ptr<HumanBodyModel> hbm_ptr;
+
+TEST(Kriging_test, testMove3DPointsToFEModel){
+    std::string modelFile = "data/model_01.pmd";
+    HumanBodyModel hbmCOPY(modelFile);
+    int initialnbnode = hbmCOPY.fem().getNbNode();
+    int nbnodeSrc = hbmCOPY.metadata().interactionControlPoints().at(0).getControlPt3dCont().size();
+    int nbnodeTarget = hbmCOPY.metadata().interactionControlPoints().at(1).getControlPt3dCont().size();
+
+    hbmCOPY.metadata().interactionControlPoints().at(0).move3DPointsToFEModel(hbmCOPY.fem());
+    hbmCOPY.metadata().interactionControlPoints().at(1).move3DPointsToFEModel(hbmCOPY.fem());
+    EXPECT_EQ(nbnodeSrc, hbmCOPY.metadata().interactionControlPoints().at(0).getGroupNodeId().size());
+    EXPECT_EQ(nbnodeTarget, hbmCOPY.metadata().interactionControlPoints().at(1).getGroupNodeId().size());
+    EXPECT_EQ(hbmCOPY.fem().getNbNode(), initialnbnode + nbnodeSrc + nbnodeTarget);
+
+    EXPECT_EQ(initialnbnode + 1, *hbmCOPY.metadata().interactionControlPoints().at(0).getGroupNodeId().begin());
+    EXPECT_EQ(initialnbnode +  nbnodeSrc,
+        *hbmCOPY.metadata().interactionControlPoints().at(0).getGroupNodeId().rbegin());
+
+    EXPECT_EQ(initialnbnode + 1 + nbnodeSrc, *hbmCOPY.metadata().interactionControlPoints().at(1).getGroupNodeId().begin());
+    EXPECT_EQ(initialnbnode +  nbnodeSrc + nbnodeTarget,
+        *hbmCOPY.metadata().interactionControlPoints().at(1).getGroupNodeId().rbegin());
+
+
+}
+
+
 
 TEST(Kriging_test, testModelDataForKriging){
     EXPECT_EQ(10160,hbm_ptr->fem().getNbNode());
@@ -44,10 +72,12 @@ TEST(Kriging_test, applyDeformationKrigingSystem){
     kriging.clearSystemMatrix();
     kriging.applyDeformation(hbm_ptr->fem().getNodes(),&hbm_ptr->fem().getNodes());
 
-    std::string tmp02 = "data/model_02.vtu";
+    boost::filesystem::path tmp02 = boost::filesystem::temp_directory_path();
+    tmp02 /= "piper_kriging_test_applyDeformationKrigingSystem.vtu";
+
     piper::hbm::FEModel m;
-	hbm_ptr->fem().writeModel(tmp02);
-    m.readModel(tmp02);
+    hbm_ptr->fem().writeModel(tmp02.string());
+    m.readModel(tmp02.string());
     EXPECT_GE(1e-6,kriging.getRelativeError(m.getNodes()));
     piper::hbm::FEModel m2;
     std::string cmprModel = "data/model_01_transformed_linear_DK.vtu";

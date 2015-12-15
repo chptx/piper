@@ -6,13 +6,16 @@ import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 import piper.Kriging 1.0
+import piper.BodyDimTargetGen 1.0
 
 import SofaBasics 1.0
 import SofaApplication 1.0
 
+import "qrc:///module//bodyDimTargetGen" 1.0
+
 ApplicationWindow {
     id: applicationWindow
-    title: "Piper"
+    title: "Piper "+Qt.application.version
     visible: true
     x:settingsWindow.x
     y:settingsWindow.y
@@ -21,11 +24,8 @@ ApplicationWindow {
 
     property int itemMargin: 10
 
-    style: ApplicationWindowStyle {
-            background: null
-        }
-
     property var sofaScene: Scene { }
+    property bool physPosiDeformAutoLoadTarget: false
 
 //    Connections {
 //        target: context
@@ -49,6 +49,11 @@ ApplicationWindow {
             id: myKrigingCtrlPtLoader
         }
 
+     BodyDimTargetGen {
+         id: myBodyDimTargetGen
+     }
+
+
     Settings {
         id: settingsWindow
         category: "applicationWindow"
@@ -60,7 +65,7 @@ ApplicationWindow {
 
     Action {
         id: newAction
-        text: qsTr("New Empty Project")
+        text: qsTr("New")
         tooltip: qsTr("New Empty Project")
         shortcut: StandardKey.New
         onTriggered: {
@@ -69,6 +74,14 @@ ApplicationWindow {
 			busyIndicator:false
 			}
 		}
+
+	Action {
+        id: modelPropertiesAction
+        text: qsTr("Model properties")
+        tooltip: qsTr("Model properties")
+        //shortcut: StandardKey.New
+        onTriggered: modelPropertiesDialog.open()
+    }
 	
 	Action {
         id: openAction
@@ -92,21 +105,6 @@ ApplicationWindow {
         tooltip: qsTr("Clear recent projects")
         onTriggered: recentProjects.clear()
     }
-
-    Action {
-        id: loadTargetAction
-        text: qsTr("Load targets")
-        tooltip: qsTr("Load targets from file")
-//        iconSource: "qrc:///icon/document-open.png"
-        onTriggered: loadTargetDialog.open()
-    }
-    Action {
-        id: saveTargetAction
-        text: qsTr("Save targets")
-        tooltip: qsTr("Save targets to file")
-        onTriggered: saveTargetDialog.open()
-    }
-
 //    Action {
 //        id: debugAction
 //        text: qsTr("Debug")
@@ -140,6 +138,12 @@ ApplicationWindow {
         text: qsTr("Load CtrlPtWeight")
         tooltip: qsTr("Load Control Point Weight")
         onTriggered: openCtrlPtWeight.open()
+    }
+    Action {
+        id: loadDBAction
+        text: qsTr("Load DataBase")
+        tooltip: qsTr("Load anthropometric DataBase")
+        onTriggered: openDataBase.open()
     }
 
     QtObject {
@@ -198,6 +202,7 @@ ApplicationWindow {
     Action {
         id: saveAction
         text: qsTr("Save")
+        tooltip: "Save project"
         shortcut: StandardKey.Save
         iconSource: "qrc:///icon/document-save.png"
         onTriggered: {
@@ -216,26 +221,63 @@ ApplicationWindow {
     }
 
     Action {
-        id: importAction
-        text: qsTr("Import...")
-        tooltip: qsTr("Import human body finite element model")
-        onTriggered: importModelDialog.open()
+        id: importFEmodelAction
+        text: qsTr("Import HBM from vendor files")
+        tooltip: qsTr("Import a human body finite element model from vendor files (lsdyna, pamcrash,...)")
+        onTriggered: importFEModelDialog.open()
     }
 
+     Action {
+        id: importModelAction
+ 		enabled: true
+        text: qsTr("Import Piper HBM")
+        tooltip: qsTr("Import a Piper model, geometry and metadata")
+        onTriggered: importModelDialog.open()
+    }
+	
+     Action {
+        id: importTargetAction
+        enabled: context.hasModel
+        text: qsTr("Import targets")
+        tooltip: qsTr("Import targets from file")
+        onTriggered: importTargetDialog.open()
+    }
     Action {
+        id: clearTargetAction
+        text: "&Clear target"
+        tooltip: "Remove all targets from the application target list"
+        onTriggered: context.clearTarget()
+    }
+
+	Action {
         id: importenvAction
 		enabled: context.hasModel
-		text: qsTr("Manage Environment models")
+        text: qsTr("Manage &environment models")
         tooltip: qsTr("Manage finite element environment models")
         onTriggered: importEnvModelDialog.open()
     }
 	
 	Action {
-        id: exportAction
+        id: exportFEmodelAction
 		enabled: context.hasModel
-        text: qsTr("Export...")
-        tooltip: qsTr("Export human body finite element model")
+        text: qsTr("Export HBM to vendor files")
+        tooltip: qsTr("Export a human body finite element model copying/updating its original vendor files")
         onTriggered: exportDialog.open();
+    }
+	
+	Action {
+        id: exportModelAction
+		enabled: context.hasModel
+        text: qsTr("Export Piper model")
+        tooltip: qsTr("Export Piper model, geometry and metadata")
+        onTriggered: exportModelDialog.open();
+    }
+	
+	Action {
+        id: exportTargetAction
+        text: qsTr("Export targets")
+        tooltip: qsTr("Export targets to file")
+        onTriggered: exportTargetDialog.open()
     }
 	
 	Action {
@@ -243,6 +285,14 @@ ApplicationWindow {
         text: qsTr("Quit")
         shortcut: StandardKey.Quit
         onTriggered: Qt.quit();
+    }
+
+    Action {
+        id: moduleParameterAction
+        text: "Modules &parameters"
+        tooltip: "Edit modules parameters"
+        iconSource: "qrc:///icon/configure.png"
+        onTriggered: moduleParameterDialog.open()
     }
 
     Action {
@@ -272,7 +322,6 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_check.png"
             tooltip: qsTr("Check the current model")
             onTriggered: {
-                console.log("module check")
                 moduleLoader.setSource("qrc:///module/check/Check.qml")
             }
         }
@@ -283,9 +332,16 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_personalizing_kriging.png"
 			tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
             onTriggered: {
-                console.log("Kriging module")
                 moduleLoader.setSource("qrc:///module/kriging/Kriging.qml")
             }
+		}
+        Action {
+            id: bodyDimTargetGenAction
+            //checkable: true
+            text: qsTr("BodyDimTargetGen")
+            //iconSource: "qrc:///icon/module_personalizing_kriging.png"
+			tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
+            onTriggered: myBodyDimTargetGenDialog.open()
 		}
         Action {
             id: sofaDisplayAction
@@ -299,26 +355,37 @@ ApplicationWindow {
                 }
             }
         }
+//        Action {
+//            id: sofaSmoothingAction
+//            checkable: true
+//            text: qsTr("Sofa Smoothing")
+//            iconSource: "qrc:///icon/module_smoothing.png"
+//            tooltip: qsTr("Sofa Smoothing")
+//            onToggled: {
+//                if (checked)
+//                    moduleLoader.setSource("qrc:///module/sofaSmoothing/sofaSmoothing.qml")
+//            }
+//        }
         Action {
-            id: sofaSmoothingAction
-            checkable: true
-            text: qsTr("Sofa Smoothing")
-            iconSource: "qrc:///icon/module_smoothing.png"
-            tooltip: qsTr("Sofa Smoothing")
-            onToggled: {
-                if (checked)
-                    moduleLoader.setSource("qrc:///module/sofaSmoothing/sofaSmoothing.qml")
-            }
-        }
-        Action {
-            id: sofaPositioningAction
+            id: physPositioningInteractiveAction
             checkable: true
             text: qsTr("Positioning")
-            tooltip: qsTr("Physics based Positioning")
-            iconSource: "qrc:///icon/module_positioning_physics.png"
+            tooltip: qsTr("Physics based Interactive Positioning")
+            iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
             onToggled: {
                 if (checked)
                     moduleLoader.setSource("qrc:///module/sofaPositioning/sofaPositioning.qml")
+            }
+        }
+        Action {
+            id: physPositioningDeformationAction
+            checkable: true
+            text: qsTr("Deformation")
+            tooltip: qsTr("Physics based Positioning Deformation")
+            iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
+            onToggled: {
+                if (checked)
+                    moduleLoader.setSource("qrc:///module/sofaPositioning/sofaDeforming.qml")
             }
         }
          Action {
@@ -331,9 +398,20 @@ ApplicationWindow {
                 moduleLoader.setSource("qrc:///module/scalingParameter/scalingParameter.qml")
             }
         }
-    }
+         Action {
+            id: meshoptimizingAction
+            checkable: true
+            text: qsTr("Mesh Optimization")
+            tooltip: qsTr("Mesh Optimization")
+            iconSource: "qrc:///icon/module_smoothing.png"
+            onTriggered: {
+                moduleLoader.setSource("qrc:///module/meshOptimizing/meshOptimizing.qml")
+            }
+        }
+	}
 
-    menuBar: MenuBar {
+			
+	menuBar: MenuBar {
         Menu {
             enabled: !context.isBusy
             title: qsTr("&Project")
@@ -344,30 +422,47 @@ ApplicationWindow {
                 id: menuRecentProjects
                 title: qsTr("Recent projects...")
             }
+            MenuSeparator { }
             MenuItem { action: saveAction }
             MenuItem { action: saveAsAction }
             MenuSeparator { }
-            MenuItem { action: importAction }
-            MenuItem { action: exportAction }
+			Menu {
+				id: menuImport
+                title: qsTr("Import...")
+				MenuItem { action: importFEmodelAction }
+				MenuItem { action: importModelAction }
+			}
+            //MenuItem { action: importFEmodelAction }
+ 			Menu {
+				id: menuExport
+                title: qsTr("Export...")
+				MenuItem { action: exportFEmodelAction }
+				MenuItem { action: exportModelAction }
+			}
+			//MenuItem { action: exportFEmodelAction }
             MenuSeparator { }
             MenuItem { action: importenvAction }
+            MenuItem { action: modelPropertiesAction }
+            MenuItem { action: moduleParameterAction }
 			MenuSeparator { }
             MenuItem { action: quitAction }
         }
         Menu {
-            id: menuTarget
             enabled: !context.isBusy
-            title: qsTr("Target")
-            MenuItem { action: loadTargetAction; text:"Load" }
-            MenuItem { action: saveTargetAction; text:"Save" }
+            title: "Target"
+            MenuItem { action: clearTargetAction }
+            MenuItem { action: importTargetAction }
+            MenuItem { action: exportTargetAction }
         }
         Menu {
             id: menuKriging
             enabled: !context.isBusy
-            title: qsTr("Kriging")
+            title: qsTr("Personalization")
+            MenuItem { action: bodyDimTargetGenAction}
             MenuItem { action: loadCtrlPtSrcAction }
             MenuItem { action: loadCtrlPtDestAction }
             MenuItem { action: loadCtrlPtWeightAction }
+            MenuItem { action: loadDBAction }
         }
 
         Menu {
@@ -379,30 +474,26 @@ ApplicationWindow {
 
     RowLayout {
         anchors.fill: parent
-        spacing: 0
-        Rectangle {
-            clip: true
-            color: "lightgrey"
-            Layout.minimumWidth: 100
-            Layout.fillHeight: true
             ColumnLayout {
                 id: leftPanel
-                anchors.fill: parent
+                Layout.minimumWidth: 90
+                Layout.fillHeight: true
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
                 anchors.margins: 5
                 enabled: !context.isBusy
                 GridLayout {
                     id: iconGrid
                     Layout.alignment: Qt.AlignTop
-                    columns: 4
+                    columnSpacing: 0
+                    columns: 3
                     ToolButton { action: openAction }
                     ToolButton { action: saveAction }
+                    ToolButton { action: moduleParameterAction }
                 }
                 GroupBox {
                     width: parent.width
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: iconGrid.bottom
-                    title:qsTr("Module")
+                    title:qsTr("Modules")
 
                     ColumnLayout {
                         anchors.fill: parent
@@ -445,9 +536,21 @@ ApplicationWindow {
                                 }
                             }
 						}
-                        Button {
-                            id: sofaSmoothingButton
-                            action: sofaSmoothingAction
+//                        Button {
+//                            id: sofaSmoothingButton
+//                            action: sofaSmoothingAction
+//                            text: ""
+//                            style: ButtonStyle {
+//                                padding {
+//                                    left: 5
+//                                    right: 5
+//                                    top: 5
+//                                    bottom: 5
+//                                }
+//                            }
+//                        }
+						Button {
+                            action: physPositioningInteractiveAction
                             text: ""
                             style: ButtonStyle {
                                 padding {
@@ -458,9 +561,8 @@ ApplicationWindow {
                                 }
                             }
                         }
-						Button {
-							id: sofaPositioningButton
-                            action: sofaPositioningAction
+                        Button {
+                            action: physPositioningDeformationAction
                             text: ""
                             style: ButtonStyle {
                                 padding {
@@ -484,7 +586,20 @@ ApplicationWindow {
                                 }
                             }
                         }
-                    }
+                        Button {
+                            id: meshoptimizingButton
+                            action: meshoptimizingAction
+                            text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
+                        }
+					}
                 }
                 Button {
                     anchors.bottom: leftPanel.bottom
@@ -492,7 +607,6 @@ ApplicationWindow {
                     action: showLogPanelAction
                 }
             }
-        }
         SplitView {
             Layout.fillHeight: true
             Layout.fillWidth: true
@@ -505,7 +619,6 @@ ApplicationWindow {
                 enabled: !context.isBusy
             }
             TextArea {
-                // TODO: scrollview should scroll to follow the content
                 id: logMessage
                 Layout.fillWidth: true
                 Layout.minimumHeight: 100
@@ -554,28 +667,32 @@ ApplicationWindow {
         }
     }
 
-    ImportModelDialog {
-        id: importModelDialog
+    ImportFEModelDialog {
+        id: importFEModelDialog
         onAccepted: {
-            context.newModel(importModelDialog.formatRulesFilePath, importModelDialog.modelRulesFilePath, importModelDialog.modelFilePath, importModelDialog.modelLengthUnit)
+            context.newModel(importFEModelDialog.formatRulesFilePath, importFEModelDialog.modelRulesFilePath, importFEModelDialog.modelFilePath, importFEModelDialog.modelLengthUnit)
         }
     }
 
+    ModelPropertiesDialog {
+        id: modelPropertiesDialog
+        onAccepted: {
+            context.setModelProperties(modelPropertiesDialog.modelLengthUnit)
+        }
+    }
+
+     BodyDimTargetGenDialog {
+         id: myBodyDimTargetGenDialog
+    }
 
 	ImportEnvModelDialog {
         id: importEnvModelDialog
     }
 
 
-//    FileDialog {
-//        id: newModelDialog
-//        title: qsTr("Select source model...")
-//        nameFilters: ["*.*","LS-Dyna (*.dyn *.k *.key *.xml)"]
-//        selectMultiple: true
-//        onAccepted: {
-//            context.newModel(newModelDialog.fileUrls)
-//        }
-//    }
+    ModuleParameter {
+        id: moduleParameterDialog
+    }
 
     FileDialog {
         id: openDialog
@@ -587,21 +704,30 @@ ApplicationWindow {
     }
 
     FileDialog {
-        id: loadTargetDialog
-        title: qsTr("Open Target...")
-        nameFilters: ["Target files (*.xml)"]
+        id: importModelDialog
+        title: qsTr("Open Piper model...")
+        nameFilters: ["Piper model files (*.pmd)"]
         onAccepted: {
-            context.loadTarget(loadTargetDialog.fileUrl)
+	        context.openModel(importModelDialog.fileUrl)
+        }
+    }
+	
+	FileDialog {
+        id: importTargetDialog
+        title: qsTr("Import Target...")
+        nameFilters: ["Target files (*.ptt)"]
+        onAccepted: {
+            context.loadTarget(importTargetDialog.fileUrl)
         }
     }
 
     FileDialog {
-        id: saveTargetDialog
-        title: qsTr("Save Target...")
+        id: exportTargetDialog
+        title: qsTr("Export Target...")
         selectExisting: false
-        nameFilters: ["Target files (*.xml)"]
+        nameFilters: ["Target files (*.ptt)"]
         onAccepted: {
-            context.saveTarget(saveTargetDialog.fileUrl)
+            context.saveTarget(exportTargetDialog.fileUrl)
         }
     }
 
@@ -642,6 +768,19 @@ onAccepted: {
     }
 
     FileDialog {
+        id: openDataBase
+        title: qsTr("Open anthropometric database")
+        nameFilters: ["Model files (*.xml)"]
+onAccepted: {
+            busyIndicator:true
+        console.log("Open anthropometric database.")
+        myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
+                            busyIndicator:false
+}
+
+    }
+
+    FileDialog {
         id: saveAsDialog
         title: qsTr("Save project as...")
         selectExisting: false
@@ -651,9 +790,19 @@ onAccepted: {
         }
     }
 	
+    FileDialog {
+        id: exportModelDialog
+        title: qsTr("save model as...")
+        selectExisting: false
+        nameFilters: ["Project files (*.pmd)"]
+        onAccepted: {
+            context.saveModel(exportModelDialog.fileUrl)
+        }
+    }
+	
 	FileDialog {
         id: exportDialog
-        title: qsTr("Export model - Select the destination folder")
+        title: qsTr("Export FE model - Select the destination folder")
 		selectMultiple: true
         selectExisting: true
 		selectFolder: true

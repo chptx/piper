@@ -32,6 +32,9 @@ namespace hbm {
  *
  * metadata are stored in xml format, tinyxml2 is used for reading and writing.
  *
+ * \todo use length unit enum
+ * \todo warn / throw an exception in case a landmark, entity, joint, contact,... with the same name already exists
+ *
  * @author Thomas Lemaire @date 2015
  * \ingroup libhbm
  */

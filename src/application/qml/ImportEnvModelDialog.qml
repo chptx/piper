@@ -5,9 +5,9 @@ import QtQuick.Dialogs 1.2
 import piper.EnvManager 1.0
 
 Dialog {
-	id: importEnvModelDialog
-    title: "Import Environment models"
-    standardButtons: StandardButton.Ok
+    id: root
+    title: "Manage environment models"
+    standardButtons: StandardButton.Close
     visible: false
 
     property url envFilePath

@@ -9,15 +9,18 @@ import SofaWidgets 1.0
 import Scene 1.0
 import SofaApplication 1.0
 
+import piper.QTargetLoader 1.0
+
 Item {
 
     id: sofaPositioning
 
     property bool scenePreparation: true
-    property var viewers: SofaApplication.viewers // TODO: Move this somewhere else ?
+//    property var viewers: SofaApplication.viewers // TODO: Move this somewhere else ?
 
     Component.onCompleted: {
-        sofaScene.asynchronous = true;
+        if (!context.hasModel)
+            return;
         var sceneFile = "file:scenePreparePositioning.py"
         if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
             sofaScene.reload()
@@ -32,39 +35,41 @@ Item {
     Connections {
         target: sofaScene
         onStatusChanged: {
+            if (!context.hasModel)
+                return;
 //            return;
             if (sofaScene.status === Scene.Ready) {
                 if (sofaPositioning.scenePreparation) {
                     sofaPositioning.scenePreparation = false;
-                    sofaScene.asynchronous = false;
                     sofaScene.source = "file:scenePositioning.py";
                 }
                 else {
                     // back to the default value
-                    sofaScene.asynchronous = true;
                     sofaPositioning.scenePreparation = true;
                     var boneIds = sofaScene.pythonInteractor.call("fixedBonesInteractor", "getBoneIds");
                     fixedBonesListModel.clear();
                     for (var i=0; i<boneIds.length; i++)
                         fixedBonesListModel.append({"id":boneIds[i]});
                     fixedBonesTableView.resizeColumnsToContents();
+                    sofaScene.pythonInteractor.call("displayInteractor", "setShowAllNodes", false)
+//                    updateModelButton.enabled = false;
                 }
             }
         }
     }
 
     // TODO: Move this somewhere else ?
-    Connections {
-        target: sofaScene
-        onStepEnd: {
-            for (var i = 0; i < viewers.length; i++) {
-                if(viewers[i].saveVideo) {
-                    var folder = viewers[i].folderToSaveVideo;
-                    viewers[i].saveVideoInFile(folder,i);
-                }
-            }
-        }
-    }
+//    Connections {
+//        target: sofaScene
+//        onStepEnd: {
+//            for (var i = 0; i < viewers.length; i++) {
+//                if(viewers[i].saveVideo) {
+//                    var folder = viewers[i].folderToSaveVideo;
+//                    viewers[i].saveVideoInFile(folder,i);
+//                }
+//            }
+//        }
+//    }
 
     SplitView {
         anchors.fill: parent
@@ -137,26 +142,37 @@ Item {
                                 verticalAlignment: Text.AlignVCenter
                             }
                         }
-                        RowLayout {
-                            CheckBox {
-                                text: "Compute all nodes"
-                                checked: true
-                                onClicked: {
-                                    sofaScene.setDataValue("@/piper/dofAffine/dof/allNodes.activated", checked); // TODO get the path from scene.nodes["dof"]
-                                    if (!sofaScene.playing)
-                                        sofaScene.step(); // needed to update nodes positions
-                                    updateModelButton.enabled = checked;
-                                }
-                            }
-                            Button {
-                                id: updateModelButton
-                                text: "Update Model"
-                                enabled: true
-                                onClicked: {
-                                    sofaScene.sendGUIEvent("","exportFullModel","");
-                                    sofaScene.sendGUIEvent("","exportEntities","");
-                                    context.logDone("Model updated");
-                                }
+//                        RowLayout {
+//                            width: parent.width
+//                            CheckBox {
+//                                text: "Compute all nodes"
+//                                checked: false
+//                                onClicked: {
+//                                    sofaScene.pythonInteractor.call("displayInteractor", "setShowAllNodes", checked)
+//                                    if (!sofaScene.playing)
+//                                        sofaScene.step(); // needed to update nodes positions
+//                                    updateModelButton.enabled = checked;
+//                                }
+//                            }
+//                            Button {
+//                                id: updateModelButton
+//                                text: "Update Model"
+//                                enabled: true
+//                                onClicked: {
+//                                    sofaScene.sendGUIEvent("","exportFullModel","");
+//                                    sofaScene.sendGUIEvent("","exportEntities","");
+//                                    context.logInfo("Model updated");
+//                                }
+//                            }
+//                        }
+                        Button {
+                            Layout.alignment: Qt.AlignRight
+                            text: "Deformation"
+                            iconSource: "qrc:///icon/arrow-right.png"
+                            onClicked: {
+                                sofaScene.pythonInteractor.call("targetInteractor", "save", false, true)
+                                physPosiDeformAutoLoadTarget=true;
+                                physPositioningDeformationAction.trigger();
                             }
                         }
                     }
@@ -214,13 +230,29 @@ Item {
                     id: jointController
                     width: parent.width
                 }
+                Connections {
+                    target: sofaScene
+                    onStatusChanged: {
+                        if (sofaScene.status === Scene.Ready && !scenePreparation) {
+                            jointController.init();
+                        }
+                    }
+                }
                 FrameController {
                     id: frameController
                     width: parent.width
                 }
+                Connections {
+                    target: sofaScene
+                    onStatusChanged: {
+                        if (sofaScene.status === Scene.Ready && !scenePreparation) {
+                            frameController.init();
+                        }
+                    }
+                }
                 CollapsibleGroupBox {
                     Layout.fillWidth: true
-                    title: "Visualisation"
+                    title: "Visualization"
                     ColumnLayout {
                         width: parent.width
                         GroupBox {
@@ -237,6 +269,11 @@ Item {
                                     text: "Skin"
                                     checked: true
                                     onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowSkin", checked)
+                                }
+                                CheckBox {
+                                    text: "Environment"
+                                    checked: true
+                                    onClicked: sofaScene.setDataValue("@/environment.activated", checked);
                                 }
                             }
                         }
@@ -296,26 +333,47 @@ Item {
                     implicitWidth: 0
                     Layout.fillWidth: true
 
-                    title: "Load/Save target"
+                    title: "Target"
                     ColumnLayout {
                         width: parent.width
-                        GridLayout {
-                            columns: 2
-                            CheckBox {
-                                id: targetUserDefined
-                                text: "User defined targets"
-                                checked: false
+                        GroupBox {
+                            Layout.fillWidth: true
+                            title: "Save"
+                            GridLayout {
+                                width: parent.width
+                                columns: 2
+                                CheckBox {
+                                    id: targetUserDefined
+                                    text: "User defined targets"
+                                    checked: true
+                                }
+//                                CheckBox {
+//                                    id: targetJointsAll
+//                                    text: "All joints"
+//                                    checked: false
+//                                }
+                                Button {
+                                    text: "Save target list"
+                                    onClicked: sofaScene.pythonInteractor.call("targetInteractor", "save", false, targetUserDefined.checked)
+                                }
                             }
-                            CheckBox {
-                                id: targetJointsAll
-                                text: "All joints"
-                                checked: false
-                            }
+
                         }
-                        Button {
-                            text: "Save target list"
-                            onClicked: sofaScene.pythonInteractor.call("targetInteractor", "save", targetJointsAll.checked, targetUserDefined.checked)
-                        }
+//                        GroupBox {
+//                            Layout.fillWidth: true
+//                            title: "Load"
+//                            Button {
+//                                text: "Load target list"
+//                                onClicked: targetLoader.process("Default") // TODO: selection of a target list by name
+//                                QTargetLoader {
+//                                    id: targetLoader
+//                                    onNewJointTarget : {
+//                                        console.log("targetLoader: onJoint: "+jointName)
+//                                        jointController.addController(jointName);
+//                                    }
+//                                }
+//                            }
+//                        }
                     }
 
                 }

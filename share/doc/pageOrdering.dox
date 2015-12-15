@@ -1,13 +1,15 @@
 /**
-\page pagemodeldefinition Model Definition
-\page pageHbmPreparation Preparation of the HBM model
-\page pageMultiformatParser FE Model Parser
+\page pagemodeldefinition PIPER files and model definition
+\page pageHbmPreparation Preparation of the HBM model & Metadata
 \page pageGui PIPER Graphical User Interface
 \page pageModules PIPER Modules
+\page pageMultiformatParser Multi Finite Element Format Parser
 \page pageLimitations Known Limitations
 \page pageSupport Support and Contact
 \page pageChangelog Change Log
 \page pageLicense License
 \page pageAppendixEntity Appendix: List of entities
 \page pageAppendixLandmark Appendix: List of landmarks
+\page pageexampledescription Appendix: Example of model description files
+\page pageexampleformatules Appendix: Example of format rules files
 */
