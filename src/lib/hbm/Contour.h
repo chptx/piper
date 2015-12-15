@@ -58,7 +58,7 @@ namespace piper {
 				//Constructor
 
 				//! A destructor.
-				~Contour();
+//				~Contour();
 				
 				
 				//! Basic member variables
