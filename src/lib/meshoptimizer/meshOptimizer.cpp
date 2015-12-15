@@ -412,11 +412,12 @@ namespace piper {
 			vtkSmoothPolyDataFilter *smoother = vtkSmoothPolyDataFilter::New();
 			smoother->SetInputData(mesh);
 			smoother->SetRelaxationFactor(0.1);
-			smoother->SetNumberOfIterations(50);
+			smoother->SetNumberOfIterations(30);
 			smoother->Update();			
 			// copy new vertex positions from the output object back to the original mesh
 			for (int i = 0; i < mesh->GetNumberOfPoints(); i++)
 				mesh->GetPoints()->SetPoint(i, smoother->GetOutput()->GetPoint(i));
+			smoother->Delete();
 		}
 
 		/// <summary>
@@ -427,11 +428,12 @@ namespace piper {
 		{
 			vtkWindowedSincPolyDataFilter *smoother = vtkWindowedSincPolyDataFilter::New();
 			smoother->SetInputData(mesh);
-			smoother->SetNumberOfIterations(50);
+			smoother->SetNumberOfIterations(10);
 			smoother->Update();
 			// copy new vertex positions from the output object back to the original mesh
 			for (int i = 0; i < mesh->GetNumberOfPoints(); i++)
 				mesh->GetPoints()->SetPoint(i, smoother->GetOutput()->GetPoint(i));
+			smoother->Delete();
 		}
 
         void meshOptimizer::set_all_fixed_flags(bool value, Mesquite2::MsqError& err) {

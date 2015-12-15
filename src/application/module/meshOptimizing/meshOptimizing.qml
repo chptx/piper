@@ -507,7 +507,7 @@ Item {
 				}
 				Text{
 					id:thresholdmetricSurfSmooth
-					text:qsTr("Iteration Count Threshold: ")
+					text:qsTr("Placeholder text: ")
 					font.pointSize : 9
 					horizontalAlignment : Text.AlignLeft
 					width : 2 * rectSurfSmooth.width / 3
