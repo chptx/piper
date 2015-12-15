@@ -19,17 +19,17 @@ TEST(Kriging_test, testMove3DPointsToFEModel){
 
     hbmCOPY.metadata().interactionControlPoints().at(0).move3DPointsToFEModel(hbmCOPY.fem());
     hbmCOPY.metadata().interactionControlPoints().at(1).move3DPointsToFEModel(hbmCOPY.fem());
-    EXPECT_EQ(nbnodeSrc, hbmCOPY.metadata().interactionControlPoints().at(0).getGroupNodeId().size());
-    EXPECT_EQ(nbnodeTarget, hbmCOPY.metadata().interactionControlPoints().at(1).getGroupNodeId().size());
+    EXPECT_EQ(nbnodeSrc, hbmCOPY.metadata().interactionControlPoints().at(0).getNodes().size());
+    EXPECT_EQ(nbnodeTarget, hbmCOPY.metadata().interactionControlPoints().at(1).getNodes().size());
     EXPECT_EQ(hbmCOPY.fem().getNbNode(), initialnbnode + nbnodeSrc + nbnodeTarget);
 
-    EXPECT_EQ(initialnbnode + 1, *hbmCOPY.metadata().interactionControlPoints().at(0).getGroupNodeId().begin());
+    EXPECT_EQ(initialnbnode + 1, *hbmCOPY.metadata().interactionControlPoints().at(0).getNodes().begin());
     EXPECT_EQ(initialnbnode +  nbnodeSrc,
-        *hbmCOPY.metadata().interactionControlPoints().at(0).getGroupNodeId().rbegin());
+        *hbmCOPY.metadata().interactionControlPoints().at(0).getNodes().rbegin());
 
-    EXPECT_EQ(initialnbnode + 1 + nbnodeSrc, *hbmCOPY.metadata().interactionControlPoints().at(1).getGroupNodeId().begin());
+    EXPECT_EQ(initialnbnode + 1 + nbnodeSrc, *hbmCOPY.metadata().interactionControlPoints().at(1).getNodes().begin());
     EXPECT_EQ(initialnbnode +  nbnodeSrc + nbnodeTarget,
-        *hbmCOPY.metadata().interactionControlPoints().at(1).getGroupNodeId().rbegin());
+        *hbmCOPY.metadata().interactionControlPoints().at(1).getNodes().rbegin());
 
 
 }

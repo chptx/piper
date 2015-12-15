@@ -102,7 +102,7 @@ void Kriging::doKriging(){
     }
 
     if(ctrlPtWeight != nullptr)
-        if(ctrlPtWeight->size() != ctrlPtSrc->getNbControlPt() && ctrlPtWeight->size() != ctrlPtSrc->getGroupNodeId().size())
+        if(ctrlPtWeight->size() != ctrlPtSrc->getNbControlPt() && ctrlPtWeight->size() != ctrlPtSrc->getNodes().size())
         {
             ctrlPtWeight=nullptr;
             out << FAILEDMSG << "Ignoring weights because size mismatch with control points."<<endl;
@@ -116,15 +116,15 @@ void Kriging::doKriging(){
         out << " and " <<ctrlPtWeight->size()<<" weights."<<endl;
         if(ctrlPtSrc->getControlPt3dCont().size()>0 && ctrlPtTarget->getControlPt3dCont().size()>0)
             kriging.setControlPoints(ctrlPtSrc->getControlPt3dCont(),ctrlPtTarget->getControlPt3dCont(),*ctrlPtWeight);
-        else if (ctrlPtSrc->getGroupNodeId().size()>0 && ctrlPtTarget->getGroupNodeId().size()>0)
-            kriging.setControlPoints(piper::Context::instance().model().fem(),ctrlPtSrc->getGroupNodeId(),ctrlPtTarget->getGroupNodeId(),*ctrlPtWeight);
+        else if (ctrlPtSrc->getNodes().size()>0 && ctrlPtTarget->getNodes().size()>0)
+            kriging.setControlPoints(piper::Context::instance().model().fem(),ctrlPtSrc->getNodes(),ctrlPtTarget->getNodes(),*ctrlPtWeight);
     }
     else{
         out << "."<<endl;
         if(ctrlPtSrc->getControlPt3dCont().size()>0 && ctrlPtTarget->getControlPt3dCont().size()>0)
             kriging.setControlPoints(ctrlPtSrc->getControlPt3dCont(),ctrlPtTarget->getControlPt3dCont());
-        else if (ctrlPtSrc->getGroupNodeId().size()>0 && ctrlPtTarget->getGroupNodeId().size()>0)
-            kriging.setControlPoints(piper::Context::instance().model().fem(),ctrlPtSrc->getGroupNodeId(),ctrlPtTarget->getGroupNodeId());
+        else if (ctrlPtSrc->getNodes().size()>0 && ctrlPtTarget->getNodes().size()>0)
+            kriging.setControlPoints(piper::Context::instance().model().fem(),ctrlPtSrc->getNodes(),ctrlPtTarget->getNodes());
 
     }
     out << SUCCESS << "Prepared system matrices."<<endl;

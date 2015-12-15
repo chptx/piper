@@ -41,7 +41,7 @@ HBM_EXPORT    void serializeXml(tinyxml2::XMLElement* element) const;
 
 HBM_EXPORT    Id id();
 HBM_EXPORT    std::vector<Coord> const& getControlPt3dCont() const;
-HBM_EXPORT    SId const& getGroupNodeId() const;
+HBM_EXPORT    SId const& getNodes() const; //to be renamed to getnodeid
 HBM_EXPORT   int getNbControlPt() const;
 HBM_EXPORT   void setId(Id id);
 
@@ -58,8 +58,8 @@ public:
 
 protected:
     Id _id;
-    SId nodeId; //this is now unused / should be renamed /  used for groupnode
-    SId groupNodeId; // this should be renamed / used for nodes
+    SId nodeGroup;
+    SId node;
     std::vector<Coord> point3dCont;
 };
 

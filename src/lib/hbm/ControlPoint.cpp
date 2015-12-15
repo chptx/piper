@@ -20,7 +20,7 @@ void GenericControlPoint::parseXml(tinyxml2::XMLElement* element)
     else setId(0);
 
     parsePoint3d(this->point3dCont, element->FirstChildElement("point3d"));
-    parseIds(this->groupNodeId, element->FirstChildElement("nodeId"));
+    parseIds(this->node, element->FirstChildElement("nodeId"));
 }
 
 void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
@@ -32,10 +32,10 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
         element->SetAttribute("id",stringStream.str().c_str());
 
 
-    if(groupNodeId.size()){
+    if(node.size()){
         tinyxml2::XMLElement* xmlNodeIds;
         xmlNodeIds = element->GetDocument()->NewElement("nodeId");
-        serializeIds(xmlNodeIds, groupNodeId);
+        serializeIds(xmlNodeIds, node);
         element->InsertEndChild(xmlNodeIds);
     }
 
@@ -46,10 +46,10 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
         element->InsertEndChild(xmlPoint3d);
     }
 
-    //if(this->groupNodeId.size()){
+    //if(this->node.size()){
     //    tinyxml2::XMLElement* xmlNodeIds;
     //    xmlNodeIds = element->GetDocument()->NewElement("nodeId");
-    //    serializeIds(xmlNodeIds, this->groupNodeId);
+    //    serializeIds(xmlNodeIds, this->node);
     //    element->InsertEndChild(xmlNodeIds);
     //}
 }
@@ -68,12 +68,12 @@ std::vector<Coord> const& GenericControlPoint::getControlPt3dCont() const
 
 int GenericControlPoint::getNbControlPt() const
 {
-    return groupNodeId.size()>0?groupNodeId.size():point3dCont.size();
+    return node.size()>0?node.size():point3dCont.size();
 }
 
 
- SId const& GenericControlPoint::getGroupNodeId() const {
-     return groupNodeId;
+ SId const& GenericControlPoint::getNodes() const {
+     return node;
  }
 
 void GenericControlPoint::move3DPointsToFEModel(piper::hbm::FEModel& femodel){
@@ -88,12 +88,12 @@ void GenericControlPoint::move3DPointsToFEModel(piper::hbm::FEModel& femodel){
 		Node* nd = new Node();
 		nd->setCoord(*it);
 		femodel.registerComponent(nd, "NodeCreateforControlPoint", count, "none");
-        groupNodeId.insert(nd->getId());
+        node.insert(nd->getId());
 		count++;
 		//Node* nd = new Node("NodeCreateforControlPoint",++maxFEModelId);
 		//nd->setCoord( *it);
   //      ctrlPtNodeVec.push_back( nd);
-  //      groupNodeId.insert(maxFEModelId);
+  //      node.insert(maxFEModelId);
     }
     //add point3d to femodel
     //femodel.set(ctrlPtNodeVec);
@@ -104,36 +104,36 @@ void GenericControlPoint::move3DPointsToFEModel(piper::hbm::FEModel& femodel){
 }
 
 void GenericControlPoint::moveFEModelNodeSIdTo3DPoints(piper::hbm::FEModel& femodel){
-    for(auto it=groupNodeId.begin(); it!=groupNodeId.end();++it){
+    for(auto it=node.begin(); it!=node.end();++it){
         //should require sthg like that :
         // if(node.getIdFormat(*it).k.compare("NodeCreateforControlPoint")==0)
         point3dCont.push_back(femodel.getNode(*it).get());
         femodel.delNode(*it);
     }
-    groupNodeId.clear();
+    node.clear();
 }
 
 void GenericControlPoint::duplicateCtrlPtFromFEModel(piper::hbm::FEModel& femodel){
-    for(auto it=groupNodeId.begin(); it!=groupNodeId.end();++it){
+    for(auto it=node.begin(); it!=node.end();++it){
         point3dCont.push_back(femodel.getNode(*it).get());
     }
-    groupNodeId.clear();
+    node.clear();
     move3DPointsToFEModel(femodel);
 }
 
 void GenericControlPoint::clearCtrlPtFromFEModel(piper::hbm::FEModel& femodel){
-    for(auto it=groupNodeId.begin(); it!=groupNodeId.end();++it){
+    for(auto it=node.begin(); it!=node.end();++it){
         //should require sthg like that :
         // if(node.getIdFormat(*it).k.compare("NodeCreateforControlPoint")==0)
         femodel.delNode(*it);
     }
-    groupNodeId.clear();
+    node.clear();
 }
 
 InteractionControlPoint::InteractionControlPoint() {}
 
 InteractionControlPoint::InteractionControlPoint(SId const& ctrlPtSId){
-    groupNodeId=ctrlPtSId;
+    node=ctrlPtSId;
 }
 
 void InteractionControlPoint::doParseXml(tinyxml2::XMLElement* element)

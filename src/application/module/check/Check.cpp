@@ -132,7 +132,7 @@ void Check::check()
 
         Metadata::InteractionControlPointCont & ctrlPts = Context::instance().model().metadata().interactionControlPoints();
         for(auto it = ctrlPts.begin() ; it != ctrlPts.end() ; ++it) {
-            out << "[id : "<<it->second.id() <<", "<< QString(it->second.getControlPointRoleStr().c_str())  << ", "<<it->second.getControlPt3dCont().size()<<" points, "<<it->second.getGroupNodeId().size()<<" nodeIds, "<<it->second.getWeight().size()<<" weights], ";
+            out << "[id : "<<it->second.id() <<", "<< QString(it->second.getControlPointRoleStr().c_str())  << ", "<<it->second.getControlPt3dCont().size()<<" points, "<<it->second.getNodes().size()<<" nodeIds, "<<it->second.getWeight().size()<<" weights], ";
         }
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists
         out << endl;
