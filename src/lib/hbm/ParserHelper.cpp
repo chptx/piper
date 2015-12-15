@@ -72,6 +72,7 @@ namespace piper {
 						if (newterm==nullptr) {
 							cerr << "[FAILED] Definition of description: " << endl;
 							cerr<< "Unkonw command: " << element->Name() << endl;
+                            return false;
 						}
 						bool spyadd = newterm->parseXml( element);
 						if (spyadd)
