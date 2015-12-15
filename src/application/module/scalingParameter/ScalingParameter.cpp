@@ -101,18 +101,18 @@ ScalingParameter::ScalingParameter(): m_tablemodel( new TableParameterModel( ))
     scaling(); 
 }
 
-QString ScalingParameter::info() const
-{
-    return m_info;
-}
+//QString ScalingParameter::info() const
+//{
+//    return m_info;
+//}
 
 void ScalingParameter::scaling()
 {
-	m_info.clear();
+	//m_info.clear();
 	m_tablemodel->clear();
 	m_scalefactor.clear();
 
-	QTextStream out(&m_info, QIODevice::WriteOnly);
+	//QTextStream out(&m_info, QIODevice::WriteOnly);
 
 	Metadata::HbmParameterCont& hbmparam = Context::instance().model().metadata().hbmParameters();
 	std::list<ScalingParameterTarget>& hbmparamtarget = Context::instance().target().scalingparameter;
@@ -144,7 +144,7 @@ void ScalingParameter::scaling()
 
 	//}
 	m_tablemodel->construct(m_scalefactor);
-    emit infoChanged();
+    //emit infoChanged();
 
 }
 
@@ -154,14 +154,14 @@ TableParameterModel* ScalingParameter::getModel(  )  {
 }
 
 void ScalingParameter::doScaling(){
-    QTextStream out(&m_info, QIODevice::WriteOnly);
+    //QTextStream out(&m_info, QIODevice::WriteOnly);
 	Context::log() << START << QStringLiteral("Apply Scaling values to parameters...") << lendl;
 
-	out << START << " Apply Scaling values to parameters..." << lendl;
+	//out << START << " Apply Scaling values to parameters..." << lendl;
 
 	for (auto it = m_tablemodel->items.begin() ; it != m_tablemodel->items.end() ; ++it ) {
 		m_scalefactor[(*it)->m_name.toStdString()] = (*it)->m_scalefactor;
-		//std::cout << (*it)->m_name.toStdString() << " - " << (*it)->m_scalefactor << std::endl;
+		std::cout << (*it)->m_name.toStdString() << " - " << (*it)->m_scalefactor << std::endl;
 	}
     // update targets
 	std::list<ScalingParameterTarget>& hbmparamtarget = Context::instance().target().scalingparameter;
@@ -175,9 +175,9 @@ void ScalingParameter::doScaling(){
         it->second.setScaleFactor(m_scalefactor[it->second.name()]);
     }
 
-	out << DONE << " Apply Scaling values to parameters..." <<  lendl;
+	//out << DONE << " Apply Scaling values to parameters..." <<  lendl;
 
-    emit infoChanged();
+    //emit infoChanged();
 
 	Context::log() << DONE << QStringLiteral("Apply Scaling values to parameters...") << lendl;
     return;
@@ -185,7 +185,7 @@ void ScalingParameter::doScaling(){
 
 void ScalingParameter::loadScaling( QUrl filename) {
    // m_info.clear();
-    QTextStream out(&m_info, QIODevice::WriteOnly);
+    //QTextStream out(&m_info, QIODevice::WriteOnly);
  
 
 	std::ifstream myFile;
@@ -209,28 +209,28 @@ void ScalingParameter::loadScaling( QUrl filename) {
             if (scalingvalues.find(name) != scalingvalues.end())
                 scalingvalues[name] = value;
             else
-                out << WARNING << " Parameter ( " << QString::fromStdString(name) << " ) is not defined in metadata of the model!" << endl;
+                Context::log() << WARNING << " Parameter ( " << QString::fromStdString(name) << " ) is not defined in metadata of the model!" << endl;
         }
 
     }
 
 	myFile.close();
 
-	out << INFO << " Scaling values file : " << filename.fileName() << endl;
-	out << INFO << " Defined Scaling values : "  << endl;
+    Context::log() << INFO << " Scaling values file : " << filename.fileName() << endl;
+    Context::log() << INFO << " Defined Scaling values : " << endl;
 	if (scalingvalues.size()!=0) {
 		for (auto it = scalingvalues.begin() ; it != scalingvalues.end() ; ++it ) {
 			std::string curname=it->first;
-			out << QString::fromStdString(curname) << " = " << it->second << " " << endl;
+            Context::log() << QString::fromStdString(curname) << " = " << it->second << " " << endl;
 		}
 	}
 	else
-		out<< "No scaling value is defined in the file."<<endl;
+        Context::log() << "No scaling value is defined in the file." << endl;
 
 
 	m_tablemodel->construct( scalingvalues);
 
-    emit infoChanged();
+    //emit infoChanged();
 
 
     return;
