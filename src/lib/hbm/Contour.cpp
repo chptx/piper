@@ -7,7 +7,6 @@ namespace piper {
 	namespace hbm {
 
 		
-       			/**********************        Aditya         ******************/
 
 	Contour::Contour(int containerid, int seq, int region, int pid , int lcs , std::vector<Node*> *poly     )
 		{
