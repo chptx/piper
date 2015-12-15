@@ -6,7 +6,7 @@ import piper.EnvManager 1.0
 
 Dialog {
     id: root
-    title: "Import Environment models"
+    title: "Manage environment models"
     standardButtons: StandardButton.Close
     visible: false
 

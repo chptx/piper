@@ -15,6 +15,8 @@
 #include <QString>
 #include <QQmlPropertyMap>
 
+#include <tinyxml/tinyxml2.h>
+
 namespace piper {
 
 /** Parameters for the piper modules.
@@ -40,12 +42,19 @@ public:
     unsigned int getUInt(std::string const& moduleName, std::string const& parameterName);
     float getFloat(std::string const& moduleName, std::string const& parameterName);
 
+    /** Parse moduleParameters from \a xmlDocument
+     */
+    void parseXml(const tinyxml2::XMLElement* parentElement);
+    /** Serialize targetList to \a xmlElement
+     */
+    void serializeXml(tinyxml2::XMLElement* parentElement) const;
 
 private:
     ModuleParameterType m_parameter; ///< modules parameters stored as m_parameter["MyModule_myParameter"]
     QString key(std::string const& moduleName, std::string const& parameterName);
     QString checkKey(std::string const& moduleName, std::string const& parameterName);
-    void add(std::string const& moduleName, std::string const& parameterName, QVariant value);
+    void set(std::string const& moduleName, std::string const& parameterName, QVariant value);
+
 
 };
 
