@@ -3743,17 +3743,19 @@ string ModelDisplayGLWidget::FindExtension(const string& uri) {
 	return uri.substr(dot, query - dot);
 }
 
-void ModelDisplayGLWidget::readContourFile(string const& file){
-
+void ModelDisplayGLWidget::readContourFile(string const& contourFile){
+	QUrl m_contourFile; ///< current contour file
+	Context::log() << START << "Open contour: " << m_contourFile.path() << lendl;
+	m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
 	Metadata& m_meta = Context::instance().model().metadata();
 
-	string fileType = FindExtension(file);
+	string fileType = FindExtension(contourFile);
 
 	if (fileType == ".xml"){
-		m_meta.readXML(file, &vec_node_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont);
+		m_meta.readXML(contourFile, &vec_node_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont);
 	}
 	else if (fileType == ".txt"){
-		m_meta.read_contour(file, &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont, &frames);
+		m_meta.read_contour(contourFile, &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont, &frames);
 	}
 	else{
 		Context::log() << ERRORMSG << QStringLiteral("Invalid Input File") << endl;
@@ -3761,14 +3763,17 @@ void ModelDisplayGLWidget::readContourFile(string const& file){
 	}
 	Context::log() << QStringLiteral("Checking contour...") << endl;
 	if (!Context::instance().model().empty()) {
+		m_meta.cont_det.contour_map = contour_map;
+		m_meta.m_hbm_contours.sort_all();
+		Context::log() << DONE << lendl;
 		Context::log() << INFO << QStringLiteral("Contour reading complete !") << endl;
 	}
-
-	m_meta.cont_det.contour_map = contour_map;
-	m_meta.m_hbm_contours.sort_all();
 }
 
-void ModelDisplayGLWidget::writeXML(string const& file){
+void ModelDisplayGLWidget::writeXML(string const& contourFile){
+	QUrl m_contourFile; ///< current contour file
+	m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
+	Context::log() << START << "Saving contour: " << m_contourFile.path() << lendl;
 
 	//DECLARATION --------------------------------
 
@@ -3926,7 +3931,7 @@ void ModelDisplayGLWidget::writeXML(string const& file){
 		}
 		// write tinyxml document
 
-		std::string _modelFile(file);
+		std::string _modelFile(contourFile);
 		if (QFileInfo(QString::fromStdString(_modelFile)).suffix() != "xml")
 			_modelFile += ".xml";
 
@@ -3934,6 +3939,9 @@ void ModelDisplayGLWidget::writeXML(string const& file){
 		strcpy(cstr, _modelFile.c_str());
 		
 		model.SaveFile(cstr);
+
+		Context::log() << DONE << lendl;
+		Context::log() << INFO << QStringLiteral("Contour saving complete !") << endl;
 	}
 }
 

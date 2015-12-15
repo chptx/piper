@@ -18,7 +18,6 @@ private:
 	piper::Context& context;
 	QSize m_viewportSize;
 	ModelDisplayGLWidget *modelDisplayGLWidget;
-	QUrl m_contourFile; ///< current contour file
 
 public:
 	iitd();

@@ -166,6 +166,7 @@ void ContourDisplay::ContourDisplayContours(void){
 
 	m_tablemodel->construct( m_listparamnames);
     emit infoChanged();
+	Context::log() << INFO << QStringLiteral("Select a contour point") << lendl;
  }
 
 TableContourDisplayModel* ContourDisplay::getModel()  {
