@@ -44,7 +44,8 @@ HBM_EXPORT    std::vector<Coord> const& getControlPt3dCont() const;
 HBM_EXPORT    SId const& getNodes() const; 
 HBM_EXPORT    std::map<std::string, Id> const& getCtrlPtNodeGroupNames() const;
 HBM_EXPORT   void insertNodes(const SId& ctrlPtNodeSId);
-HBM_EXPORT   void insertNodeGroup(const SId& ctrlPtNodeGoups, piper::hbm::FEModel& femodel);
+HBM_EXPORT   void insertNodeGroups(const SId& ctrlPtNodeGoups, piper::hbm::FEModel& femodel);
+HBM_EXPORT   bool insertNodeGroup(std::string const& ctrlPtNodeName, Id const& ctrlPtNodeId);
 HBM_EXPORT   int getNbControlPt() const;
 HBM_EXPORT   void setId(Id id);
 
@@ -56,9 +57,9 @@ HBM_EXPORT   void clearCtrlPtFromFEModel(hbm::FEModel& femModel);
 private:
     virtual void doParseXml(tinyxml2::XMLElement* element)=0;
     virtual void doSerializeXml(tinyxml2::XMLElement* element) const =0;
-
-
     void insertNodeGroup(std::vector<std::string > const& ctrlPtNodeNames, VId const& ctrlPtNodeSId);
+
+    
 
 public:
 

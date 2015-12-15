@@ -236,39 +236,100 @@ namespace piper {
 
 			bool AssociationControlPoint::parseXml( tinyxml2::XMLElement* element) {
 				//type = TYPE::CONTROLPOINT;
-				_id = std::atoi(element->Attribute("id"));
-				_ctrlPtRole = std::string(element->Attribute("role"));
+                if (element->Attribute("name") != nullptr)
+                    name = element->Attribute("name");
+                else
+                    name = "";
+                std::string testname(name);
+                std::transform(name.begin(), name.end(), testname.begin(), ::tolower);
+
+                if (element->Attribute("id") != nullptr){
+                    _id = std::atoi(element->Attribute("id"));
+                    hasId = true;
+                }
+                else hasId = false;
+
+                if (element->Attribute("role") != nullptr){
+                    _ctrlPtRole = std::string(element->Attribute("role"));
+                    std::transform(_ctrlPtRole.begin(), _ctrlPtRole.end(), _ctrlPtRole.begin(), ::tolower);
+                }
+                else
+                    _ctrlPtRole = "source"; //defaulting to source when no role specified
 
 				element = element->FirstChildElement("keyword");
 				entity_idf = keywordParseXml( element);
+                if (testname == "auto")
+                    setAuto();
 
 				return true;
+
 			}
 
 			void AssociationControlPoint::fillmetadata( FEModel* femodel, Metadata& metadata) {
-				if (entity_idf.size()>0) {         
-					SId idgn;
-					for (vector<detail::IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
-						if (!femodel->idExist<GroupNode>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
-							stringstream str;
+                if (entity_idf.size() > 0) {
+                    InteractionControlPoint ctrlPt;
+                    if (hasId){
+                        if (metadata.hasInteractionControlPoint(_id)){
+                            ctrlPt = metadata.getInteractionControlPoint(_id);
+                            if (ctrlPt.getControlPointRoleStr().compare(_ctrlPtRole) != 0){
+                                stringstream str;
+                                str << "For controlpoint: " << _id << " with role " << _ctrlPtRole;
+                                str << ", a previous Controlpoint was already defined in the model with role " << ctrlPt.getControlPointRoleStr();
+                                str << ". Make sure all redefinition of a control point have the same role." << endl;
+                                throw std::runtime_error(str.str().c_str());
+                            }
+                        }
+                        else {
+                            ctrlPt.setId(_id);
+                            ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
+                            metadata.addInteractionControlPoint(ctrlPt);
+                        }
+                    }
+                    else {
+                        if (metadata.interactionControlPoints().size() > 0){
+                            ctrlPt.setId(((*metadata.interactionControlPoints().rbegin()).first) + 1);
+                        }
+                        else
+                            ctrlPt.setId(0);
+
+                        metadata.addInteractionControlPoint(ctrlPt);
+                    }
+                    ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
+
+
+
+                    if (!isAuto() && (entity_idf.size() == 1) && !name.empty())  {
+                        if (!femodel->idExist<GroupNode>(entity_idf.begin()->m_k(), entity_idf.begin()->m_id().m_id(), entity_idf.begin()->m_id().m_idstr())) {
+                            stringstream str;
                             str << "For controlpoint: " << _id << endl;
-							str << " Group (" << it->infoId() <<") is not defined in model"<<endl;
-							throw std::runtime_error(str.str().c_str());
-						}
-						idgn.insert( femodel->get<GroupNode>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
-					}
+                            str << " Group (" << entity_idf.begin()->infoId() << ") is not defined in model" << endl;
+                            throw std::runtime_error(str.str().c_str());
+                        }
 
-					//	SId idgn;
-					//	for (set<Id>::const_iterator it=entity_id.begin(); it!=entity_id.end(); ++it)
-					//		idgn.insert( *it);
-
-					InteractionControlPoint ctrlPt(idgn);
-					ctrlPt.reSetControlPtId(_id);
-					ctrlPt.setControlPointRole(_ctrlPtRole.c_str());// name, m_typelandmark, idgn);
-					ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
-					metadata.addInteractionControlPoint( ctrlPt);
+                        ctrlPt.insertNodeGroup(name, femodel->get<GroupNode>(entity_idf.begin()->m_k(), entity_idf.begin()->m_id().m_id(), entity_idf.begin()->m_id().m_idstr())->getId());
+                    }
+                    else {
+                        SId idgn;
+                        for (vector<detail::IdFormat>::const_iterator it = entity_idf.begin(); it != entity_idf.end(); ++it) {
+                            if (!femodel->idExist<GroupNode>(it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
+                                stringstream str;
+                                str << "For controlpoint: " << _id << endl;
+                                str << " Group (" << it->infoId() << ") is not defined in model" << endl;
+                                throw std::runtime_error(str.str().c_str());
+                            }
+                            idgn.insert(femodel->get<GroupNode>(it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
+                        }
+                        if (!idgn.empty())
+                            ctrlPt.insertNodeGroups(idgn, *femodel);
+                    }
+                
+					
+					//ctrlPt.duplicateCtrlPtFromFEModel(*femodel); //TODOThomasD : make using this function an option from the metadata / model description file, but before : make sure the duplicateCtrlPtMethod is properly modifying nodegroup to point to the new duplicated nodes
+                    
+                    metadata.getInteractionControlPoint(ctrlPt.id())=ctrlPt;
 
 				}
+
 			}
 
 			bool AssociationJoint::parseXml( tinyxml2::XMLElement* element) {

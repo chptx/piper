@@ -109,15 +109,16 @@ int GenericControlPoint::getNbControlPt() const
      node.insert(ctrlPtNodeSId.begin(), ctrlPtNodeSId.end());
  }
 
- void GenericControlPoint::insertNodeGroup(const SId& ctrlPtNodeGoups, piper::hbm::FEModel& femodel){
+ void GenericControlPoint::insertNodeGroups(const SId& ctrlPtNodeGoups, piper::hbm::FEModel& femodel){
      
      for (auto it = ctrlPtNodeGoups.begin(); it != ctrlPtNodeGoups.end(); ++it){
-         ctrlPtNodeGroupNames.insert(std::make_pair(femodel.get<GroupNode>((*it))->getName(), femodel.get<GroupNode>((*it))->getId()));
-         insertNodes(femodel.get<GroupNode>((*it))->get());
+         if(insertNodeGroup(femodel.get<GroupNode>((*it))->getName(), femodel.get<GroupNode>((*it))->getId()))
+            insertNodes(femodel.get<GroupNode>((*it))->get());
      }
  }
 
  void GenericControlPoint::insertNodeGroup(std::vector<std::string > const& ctrlPtNodeNames, VId const& ctrlPtNodeSId){
+//only used by internal mechanism parsing xml piper format; nodes should already be there, no need to add
      if (ctrlPtNodeNames.size() != ctrlPtNodeSId.size())
          throw std::runtime_error("ControlPoint groupnode insertion : ctrlPtNodeNames + ctrlPtNodeSId  vectors must have same size");
      for (int i = 0; i < ctrlPtNodeNames.size(); i++){
@@ -125,7 +126,16 @@ int GenericControlPoint::getNbControlPt() const
      }
  }
 
+ bool GenericControlPoint::insertNodeGroup(std::string const& ctrlPtNodeName, Id const& ctrlPtNodeId){
+     auto ret = ctrlPtNodeGroupNames.insert(std::make_pair(ctrlPtNodeName, ctrlPtNodeId));
+     if (!ret.second)
+         std::cerr << "[WARNING] [ControlPointCreation] Duplicated ControlPoint ignored: " << ctrlPtNodeName << std::endl;
+     return ret.second;
+ }
+
 void GenericControlPoint::move3DPointsToFEModel(piper::hbm::FEModel& femodel){
+    //TODOThomas : this method should modify nodegroups to point to the new nodes (make it coherent with duplicateCtrlPtFromFEModel)
+
     //get femodel max node id (vendor format id)
     //femodel.setMeshDef_NID();
     //Id maxFEModelId=femodel.getMaxNodeId();
@@ -160,7 +170,7 @@ void GenericControlPoint::moveFEModelNodeSIdTo3DPoints(piper::hbm::FEModel& femo
         femodel.delNode(*it);
     }
     node.clear();
-    ctrlPtNodeGroupNames.clear();
+    ctrlPtNodeGroupNames.clear(); //TODOThomas : this method should modify nodegroups  so that they dont point to deleted ctrlpoints but keep track that they point to 3dpointcont 
 }
 
 void GenericControlPoint::duplicateCtrlPtFromFEModel(piper::hbm::FEModel& femodel){
@@ -168,7 +178,7 @@ void GenericControlPoint::duplicateCtrlPtFromFEModel(piper::hbm::FEModel& femode
         point3dCont.push_back(femodel.getNode(*it).get());
     }
     node.clear();
-    ctrlPtNodeGroupNames.clear();
+    ctrlPtNodeGroupNames.clear(); //TODOThomas : this method should modify nodegroups to point to the new duplicated nodes (make sure the method move3DpointsToFeModel does not clear groupnodenames as well)
     move3DPointsToFEModel(femodel);
 }
 
@@ -179,7 +189,7 @@ void GenericControlPoint::clearCtrlPtFromFEModel(piper::hbm::FEModel& femodel){
         femodel.delNode(*it);
     }
     node.clear();
-    ctrlPtNodeGroupNames.clear();
+    ctrlPtNodeGroupNames.clear(); //TODOThomas : this method should modify nodegroups so that they dont point to deleted ctrlpoints
 }
 
 InteractionControlPoint::InteractionControlPoint() {}

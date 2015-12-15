@@ -68,9 +68,13 @@ namespace piper {
 				bool parseXml( tinyxml2::XMLElement* element);
 				void fillmetadata( FEModel* femodel, Metadata& metadata);
                 TermDescription* Clone() const {return new AssociationControlPoint(*this);}
+                void setAuto() { m_auto = true; }
+                bool isAuto() { return m_auto; }
 			protected:
+                bool m_auto; 
 				std::string _ctrlPtRole;
 				hbm::Id _id;
+                bool hasId;
 				std::vector<detail::IdFormat> entity_idf;
 				//nugget ? TODO
 
