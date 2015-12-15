@@ -7,7 +7,6 @@ import piper.Webbed 1.0
 
 ScrollView {
     id: myReposTab
-
     Layout.fillWidth: true
 
     Rectangle {
@@ -26,152 +25,199 @@ ScrollView {
                 Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
 
-                ListModel {
-                    id: model1
-                    ListElement {
-                        contour: "Knee"
-                    }
-                    ListElement {
-                        contour: "Hip"
-                    }
-                    ListElement {
-                        contour: "Upper"
-                    }
-                    ListElement {
-                        contour: "Elbow"
-                    }
-                    ListElement {
-                        contour: "Shoulder"
-                    }
-                    ListElement {
-                        contour: "Neck"
+                ColumnLayout {
+                    id: buttonsColumn
+                    width:childrenRect.width
+                    ColumnLayout {
+                        id: entitiesButtonsColumn
+                        enabled:true
+                        width:childrenRect.width
+                        Action {
+                            id: openContourAction
+                            text: qsTr("Open Contour file")
+                            tooltip: qsTr("Open contour file")
+                            iconSource: "qrc:///icon/document-open.png"
+                            onTriggered: openContourDialog.open()
+                        }
+                        ToolButton { action: openContourAction }
+                        FileDialog {
+                            id: openContourDialog
+                            title: qsTr("Open Contour File...")
+                            nameFilters: ["Contour files (*.txt *.xml)"]
+                            onAccepted: {
+                                myIitd.openContour(openContourDialog.fileUrl);
+                                myReposTabContent.enabled = true;
+                            }
+                        }
+                        Action {
+                            id: saveConotourAction
+                            text: qsTr("Save Contour as")
+                            iconSource: "qrc:///icon/document-save.png"
+                            onTriggered: saveAsDialog.open()
+                        }
+                        ToolButton { action: saveConotourAction }
+                        FileDialog {
+                            id: saveAsDialog
+                            title: qsTr("Save contour as...")
+                            selectExisting: false
+                            nameFilters: ["Contour files (*.xml)"]
+                            onAccepted: {
+                                myIitd.saveContour(saveAsDialog.fileUrl)
+                            }
+                        }
                     }
                 }
-                TableView  {
-                    id : listView
 
-                    Layout.minimumHeight: 100
-                    Layout.fillHeight: true
-                    Layout.fillWidth: true
-                    enabled: true
-                    clip: true
-                    focus: false
+                RowLayout{
+                    id: myReposTabContent;
+                    enabled: false;
+                    ListModel {
+                        id: model1
+                        ListElement {
+                            contour: "Knee"
+                        }
+                        ListElement {
+                            contour: "Hip"
+                        }
+                        ListElement {
+                            contour: "Upper"
+                        }
+                        ListElement {
+                            contour: "Elbow"
+                        }
+                        ListElement {
+                            contour: "Shoulder"
+                        }
+                        ListElement {
+                            contour: "Neck"
+                        }
+                    }
+                    TableView  {
+                        id : listView
 
-                    function processClickedItem(index) {
-                        myIitd.setReposFunc(index);
+                        Layout.minimumHeight: 100
+                        Layout.fillHeight: true
+                        Layout.fillWidth: true
+                        enabled: true
+                        clip: true
+                        focus: false
+
+                        function processClickedItem(index) {
+                            myIitd.setReposFunc(index);
+                        }
+
+                        TableViewColumn {
+                            role: "repositioning"
+                            title: "Repositioning"
+                        }
+                        model: model1
+                        headerVisible:true
+                        selectionMode:SelectionMode.SingleSelection
+                        onClicked:processClickedItem(row+1)
                     }
 
-                    TableViewColumn {
-                        role: "repositioning"
-                        title: "Repositioning"
-                    }
-                    model: model1
-                    headerVisible:true
-                    selectionMode:SelectionMode.SingleSelection
-                    onClicked:processClickedItem(row+1)
-                }
-		
-        GroupBox{
-            title:"Type"
-            ColumnLayout{
-                RowLayout {
-                    ExclusiveGroup { id: radioType }
-                    RadioButton {id: clipFlex; text: "Flexion"; exclusiveGroup: radioType ; checked: true ;property int a: 0;
-                        onClicked:{
-                            myIitd.setReposType(a)
+                    GroupBox{
+                        title:"Type"
+                        ColumnLayout{
+                            RowLayout {
+                                ExclusiveGroup { id: radioType }
+                                RadioButton {id: clipFlex; text: "Flexion"; exclusiveGroup: radioType ; checked: true ;property int a: 0;
+                                    onClicked:{
+                                        myIitd.setReposType(a)
+                                    }
+                                }
+                                RadioButton {id: clipAbd; text: "Abduction"; exclusiveGroup: radioType;property int a: 1;
+                                    onClicked:{
+                                        myIitd.setReposType(a)
+                                    }
+                                }
+                                RadioButton {id: clipTwist; text: "Twisting"; exclusiveGroup: radioType;property int a: 2;
+                                    onClicked:{
+                                        myIitd.setReposType(a)
+                                    }
+                                }
+                            }
+                            RowLayout {
+                                ExclusiveGroup { id: radioSides }
+                                RadioButton {id: reposLeft; text: "Left"; exclusiveGroup: radioSides ; checked: true ;property int a: 0;
+                                    onClicked:{
+                                        myIitd.setReposSide(a);
+                                    }
+                                }
+                                RadioButton {id: reposRight; text: "Right"; exclusiveGroup: radioSides;property int a: 1;
+                                    onClicked:{
+                                        myIitd.setReposSide(a);
+                                    }
+                                }
+                            }
+                            RowLayout{
+                                Label{ text:"Angle"}
+                                SpinBox { id: angle;
+                                    decimals: 2
+                                    minimumValue: -999
+                                    maximumValue: 999
+                                    stepSize: 1
+                                    value: 0
+                                    onValueChanged: {
+                                        myIitd.setReposAngle(angle.value);
+                                    }
+                                }
+                            }
+                            CheckBox {id: reposMap;  text: "Mapping"; checked: false;
+                                onClicked:
+                                {
+                                    myIitd.setReposMap(checked)
+                                }
+                            }
+                            RowLayout{
+                                Button {
+                                    id: repos
+                                    text: "Start"
+                                    tooltip: "Start"
+                                    onClicked: {
+                                        viewMod.checked = true;
+                                        myIitd.repositioning();
+                                        modelViews.enabled = true;
+                                    }
+                                }
+                            }
                         }
                     }
-                    RadioButton {id: clipAbd; text: "Abduction"; exclusiveGroup: radioType;property int a: 1;
-                        onClicked:{
-                            myIitd.setReposType(a)
-                        }
-                    }
-                    RadioButton {id: clipTwist; text: "Twisting"; exclusiveGroup: radioType;property int a: 2;
-                        onClicked:{
-                            myIitd.setReposType(a)
-                        }
-                    }
-                }
-                RowLayout {
-                    ExclusiveGroup { id: radioSides }
-                    RadioButton {id: reposLeft; text: "Left"; exclusiveGroup: radioSides ; checked: true ;property int a: 0;
-                        onClicked:{
-                            myIitd.setReposSide(a);
-                        }
-                    }
-                    RadioButton {id: reposRight; text: "Right"; exclusiveGroup: radioSides;property int a: 1;
-                        onClicked:{
-                            myIitd.setReposSide(a);
-                        }
-                    }
-                }
-                RowLayout{
-                    Label{ text:"Angle"}
-                    SpinBox { id: angle;
-                        decimals: 2
-                        minimumValue: -999
-                        maximumValue: 999
-                        stepSize: 1
-                        value: 0
-                        onValueChanged: {
-                            myIitd.setReposAngle(angle.value);
-                        }
-                    }
-                }
-                CheckBox {id: reposMap;  text: "Mapping"; checked: false;
-                    onClicked:
-                    {
-                        myIitd.setReposMap(checked)
-                    }
-                }
-                RowLayout{
-                    Button {
-                        id: repos
-                        text: "Start"
-                        tooltip: "Start"
-                        onClicked: {
-							viewMod.checked = true;
-                            myIitd.repositioning();
-							modelViews.enabled = true;
-                        }
-                    }
-                }
-            }
-        }
-        GroupBox{
-			id: modelViews
-			enabled: false
-            title:"Views"
-            ColumnLayout{
-                RowLayout {
-                    ExclusiveGroup { id: radioView }
-                    RadioButton {id: viewOrg; text: "Original Model"; exclusiveGroup: radioView ; checked: true ;property int a: 0;
-                        onClicked:{
-                            myIitd.setModifiedState(a);
-                        }
-                    }
-                }
-                RowLayout {
-                    RadioButton {id: viewMod; text: "Modified Model"; exclusiveGroup: radioView;property int a: 1;
-                        onClicked:{
-                            myIitd.setModifiedState(a);
-                        }
-                    }
-                }
-                RowLayout{
-                    Button {
-                        id: reposApply
-                        text: "Apply"
-                        tooltip: "Apply"
-                        onClicked: {
-                            myIitd.applyState();
-							viewOrg.checked = true;
-							modelViews.enabled = false;
+                    GroupBox{
+                        id: modelViews
+                        enabled: false
+                        title:"Views"
+                        ColumnLayout{
+                            RowLayout {
+                                ExclusiveGroup { id: radioView }
+                                RadioButton {id: viewOrg; text: "Original Model"; exclusiveGroup: radioView ; checked: true ;property int a: 0;
+                                    onClicked:{
+                                        myIitd.setModifiedState(a);
+                                    }
+                                }
+                            }
+                            RowLayout {
+                                RadioButton {id: viewMod; text: "Modified Model"; exclusiveGroup: radioView;property int a: 1;
+                                    onClicked:{
+                                        myIitd.setModifiedState(a);
+                                    }
+                                }
+                            }
+                            RowLayout{
+                                Button {
+                                    id: reposApply
+                                    text: "Apply"
+                                    tooltip: "Apply"
+                                    onClicked: {
+                                        myIitd.applyState();
+                                        viewOrg.checked = true;
+                                        modelViews.enabled = false;
+                                    }
+                                }
+                            }
                         }
                     }
                 }
-            }
-        }
 
         }
     }

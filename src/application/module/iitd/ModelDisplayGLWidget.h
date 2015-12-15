@@ -73,6 +73,7 @@ public:
 	void singleContourPointDisplay(int bodyRegion, int contourNo, int pointNo);
 	void addContourPoint();
 	void removeContourPoint();
+	void modifyContourPoint();
 //CONTOURS ==============================================================================================
 	
 	void entityModelDisplay(std::string entity_name = "ALL");

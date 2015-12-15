@@ -817,17 +817,6 @@ void ModelDisplayGLWidget::mouseMoveEvent(QMouseEvent* event)
 
 		update();
 	}
-	else if (event->buttons() & Qt::LeftButton)
-	{
-		if (event->modifiers() & Qt::ControlModifier)
-		{
-			QApplication::setOverrideCursor(QCursor(Qt::ClosedHandCursor));
-
-
-		}
-		QApplication::setOverrideCursor(QCursor(Qt::ArrowCursor));
-	}
-
 	xlast = x;
 	ylast = y;
 }
@@ -3777,13 +3766,6 @@ void ModelDisplayGLWidget::readContourFile(string const& file){
 
 	m_meta.cont_det.contour_map = contour_map;
 	m_meta.m_hbm_contours.sort_all();
-//	int i = 0;
-/*	for (auto it = frames.begin(); it != frames.end(); it++){
-		cout << "Frame Id :: " << frames.at(i) << "\n";
-
-		i++;
-	}
-	*/
 }
 
 void ModelDisplayGLWidget::writeXML(string const& file){
@@ -3991,8 +3973,7 @@ void ModelDisplayGLWidget::addContourPoint(){
 				if (bodyRegion.at(selectedContourNo)->contour_points.size()){
 					int i = 0;
 					for (auto it = bodyRegion.at(selectedContourNo)->contour_points.begin(); it != bodyRegion.at(selectedContourNo)->contour_points.end();it++){
-						if (i == selectedContourPtNo + 1){
-							//piper::hbm::Id newid = piper::hbm::Node::getIdfromIdFormat(piper::hbm::IdFormat("Contour_Nodes", rand()));
+						if (i == selectedContourPtNo){
                             piper::hbm::Node* newnode = new Node();
                             newnode->setCoord(plottedPoint[0], plottedPoint[1], plottedPoint[2]);
 							bodyRegion.at(selectedContourNo)->contour_points.insert(it, newnode);
@@ -4002,7 +3983,7 @@ void ModelDisplayGLWidget::addContourPoint(){
 						i++;
 					}
 					cpoint.clear();
-					vpoint.clear();
+					vpoint.clear();					
 					update();
 					piper::Contour::ContourPointsDisplay::ContourPointsDisplay();
 
@@ -4036,6 +4017,34 @@ void ModelDisplayGLWidget::removeContourPoint(){
 					piper::Contour::ContourPointsDisplay::ContourPointsDisplay();
 
 					cout << "Deleted contour pt : " << selectedContourPtNo << " in contour " << selectedContourNo << " in Body Region " << selectedBodyRegionNo << "\n";
+				}
+			}
+		}
+	}
+}
+
+void ModelDisplayGLWidget::modifyContourPoint(){
+	if (!Context::instance().model().empty()) {
+		Metadata& m_meta = Context::instance().model().metadata();
+		m_meta.m_hbm_contours.sort_all();
+		vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, selectedBodyRegionNo);
+		if (bodyRegion.size()){
+			if (selectedContourNo != NULL){
+				if (bodyRegion.at(selectedContourNo)->contour_points.size()){
+					int i = 0;
+					for (auto it = bodyRegion.at(selectedContourNo)->contour_points.begin(); it != bodyRegion.at(selectedContourNo)->contour_points.end(); it++){
+						if (i == selectedContourPtNo){
+							bodyRegion.at(selectedContourNo)->contour_points.at(i)->setCoord(plottedPoint[0], plottedPoint[1], plottedPoint[2]);
+							contourDisplay(selectedBodyRegionNo, selectedContourNo);
+							break;
+						}
+						i++;
+					}
+					cpoint.clear();
+					vpoint.clear();
+					update();
+					piper::Contour::ContourPointsDisplay::ContourPointsDisplay();
+					cout << "Modified contour pt : " << selectedContourPtNo << " in contour " << selectedContourNo << " in Body Region " << selectedBodyRegionNo << "\n";
 				}
 			}
 		}
@@ -4211,6 +4220,7 @@ void ModelDisplayGLWidget::renderPoint(){
 void ModelDisplayGLWidget::renderActivePoint(){
 	m_program->enableAttributeArray(m_posAttr);
 	m_program->enableAttributeArray(m_colAttr);
+	m_program->setUniformValue(m_nocolormixing, 1);
 
 	//Change point size
 	glPointSize(10);
@@ -4219,6 +4229,7 @@ void ModelDisplayGLWidget::renderActivePoint(){
 	vector<float>::size_type numLineVertices2 = vactivepoint.size() / 3;
 	glDrawArrays(GL_POINTS, 0, numLineVertices2);
 
+	m_program->setUniformValue(m_nocolormixing, 0);
 	m_program->disableAttributeArray(m_posAttr);
 	m_program->disableAttributeArray(m_colAttr);
 }
@@ -4226,11 +4237,11 @@ void ModelDisplayGLWidget::renderActivePoint(){
 void ModelDisplayGLWidget::plotPoint(double o1[3], bool active){
 	if (active){
 		vactivepoint.push_back(o1[0]);		vactivepoint.push_back(o1[1]);		vactivepoint.push_back(o1[2]);
-		cactivepoint.push_back(colorR);		cactivepoint.push_back(colorG);		cactivepoint.push_back(colorB);
+		cactivepoint.push_back(0);		cactivepoint.push_back(0);		cactivepoint.push_back(1);
 	}
 	else{
 		vpoint.push_back(o1[0]);		vpoint.push_back(o1[1]);		vpoint.push_back(o1[2]);
-		cpoint.push_back(colorR);		cpoint.push_back(colorG);		cpoint.push_back(colorB);
+		cpoint.push_back(0);		cpoint.push_back(0);		cpoint.push_back(0);
 	}
 
 	plottedPoint[0] = o1[0];		plottedPoint[1] = o1[1];		plottedPoint[2] = o1[2];
@@ -4386,6 +4397,10 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 				if (event->modifiers() & Qt::ControlModifier){
 					plotPoint(point);
 					addContourPoint();
+				}
+				else if (event->modifiers() & Qt::AltModifier){
+					plotPoint(point);
+					modifyContourPoint();
 				}
 				else{
 					nearestPt(point);
