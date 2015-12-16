@@ -3,6 +3,8 @@
 %begin %{
 #ifdef _MSC_VER
 #define SWIG_PYTHON_INTERPRETER_NO_DEBUG
+#define _ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH
+#define _CRT_SECURE_INVALID_PARAMETER(expr)
 #endif
 %}
 
