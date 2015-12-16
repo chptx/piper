@@ -2936,7 +2936,7 @@ void ModelDisplayGLWidget::repositioning(){
 		m_meta.setids.clear();
 		
 		if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
-			Context::log() << "Knee Repositioning starts for angle " << flexion_angle << lendl;
+			Context::log() << "Left Knee Repositioning starts for angle " << flexion_angle << lendl;
 //			Context::log() << time << lendl;
 
 			act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
@@ -2950,7 +2950,7 @@ void ModelDisplayGLWidget::repositioning(){
 			contour_plane_new.clear();
 
 //			Context::log() << timeEndPeriod << lendl;
-			Context::log() << "Knee Repositioning ends for angle " << flexion_angle << lendl;
+			Context::log() << "Left Knee Repositioning ends for angle " << flexion_angle << lendl;
 
 		}
 		else{
@@ -2964,7 +2964,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 		if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip") && m_meta.hasLandmark("lhip_thigh_inter_a") && m_meta.hasLandmark("lhip_thigh_inter_b") && m_meta.hasLandmark("lhip_thigh_inter_c") && m_meta.hasLandmark("rhip_thigh_inter_a") && m_meta.hasLandmark("rhip_thigh_inter_b") && m_meta.hasLandmark("rhip_thigh_inter_c")){
 
-			Context::log() << "Knee Repositioning starts for angle " << flexion_angle << lendl;
+			Context::log() << "Left Hip Repositioning starts for angle " << flexion_angle << lendl;
 //			Context::log() << timeBeginPeriod << lendl;
 
 			float angle = flexion_angle;
@@ -2999,7 +2999,7 @@ void ModelDisplayGLWidget::repositioning(){
 			contour_poly.clear();
 			contour_plane_new.clear();
 
-			Context::log() << "Knee Repositioning starts for angle " << flexion_angle << lendl;
+			Context::log() << "Left Hip Repositioning ends for angle " << flexion_angle << lendl;
 
 		}
 		else{
@@ -3014,7 +3014,7 @@ void ModelDisplayGLWidget::repositioning(){
 		m_meta.setids.clear();
 
 		if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasLandmark("right_flesh_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
-			Context::log() << "Knee Repositioning starts for angle " << flexion_angle << lendl;
+			Context::log() << "Right Knee Repositioning starts for angle " << flexion_angle << lendl;
 			//			Context::log() << time << lendl;
 
 
@@ -3040,7 +3040,7 @@ void ModelDisplayGLWidget::repositioning(){
 			contour_plane_new.clear();
 
 			//			Context::log() << timeEndPeriod << lendl;
-			Context::log() << "Knee Repositioning ends for angle " << flexion_angle << lendl;
+			Context::log() << "Right Knee Repositioning ends for angle " << flexion_angle << lendl;
 
 		}
 		else{
