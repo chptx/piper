@@ -128,8 +128,10 @@ file(COPY ${PIPER_DTD_PATH} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 file(COPY ${FORMAT_RULES_PATH} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 endif(NOT MSVC_IDE)
 
-add_dependencies(piper copyAnatomyDb)
-add_dependencies(piper copyBodyDimDB)
+if(MSVC_IDE)
+    add_dependencies(piper copyAnatomyDb)
+	add_dependencies(piper copyBodyDimDB)
+endif()
 
 install(FILES ${SOFA_SCENES} DESTINATION bin)
 install(FILES ${PIPER_DTD_PATH} DESTINATION bin)

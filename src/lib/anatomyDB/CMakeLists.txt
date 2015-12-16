@@ -49,7 +49,7 @@ add_custom_command(
     COMMENT "Building database to ${ANATOMYDB_FILE}"
 )
 
-if(MSVC)
+if(MSVC_IDE)
     add_custom_target("copyAnatomyDb" 
                       COMMAND ${CMAKE_COMMAND} -E copy "${ANATOMYDB_FILE}" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIGURATION>/"
 					  DEPENDS ${ANATOMYDB_FILE}
@@ -116,7 +116,7 @@ endif()
 
 add_subdirectory(test)
 
-
-add_dependencies(test_anatomyDB copyAnatomyDb)
-
+if(MSVC_IDE)
+    add_dependencies(test_anatomyDB copyAnatomyDb)
+endif()
 
