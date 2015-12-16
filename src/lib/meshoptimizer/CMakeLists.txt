@@ -42,5 +42,3 @@ endif()
 install(FILES ${HEADER_FILES} DESTINATION include/piper/meshOptimizer)
 
 add_subdirectory(test)
-add_dependencies(${PROJECT_NAME} anatomyDB)
-add_dependencies(${PROJECT_NAME} copyAnatomyDb)
