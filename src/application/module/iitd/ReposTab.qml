@@ -79,7 +79,7 @@ ScrollView {
                         ListElement {
                             contour: "Hip"
                         }
-                        ListElement {
+                        /*ListElement {
                             contour: "Upper"
                         }
                         ListElement {
@@ -90,7 +90,7 @@ ScrollView {
                         }
                         ListElement {
                             contour: "Neck"
-                        }
+                        }*/
                     }
                     TableView  {
                         id : listView
@@ -126,7 +126,7 @@ ScrollView {
                                         myIitd.setReposType(a)
                                     }
                                 }
-                                RadioButton {id: clipAbd; text: "Abduction"; exclusiveGroup: radioType;property int a: 1;
+                                /*RadioButton {id: clipAbd; text: "Abduction"; exclusiveGroup: radioType;property int a: 1;
                                     onClicked:{
                                         myIitd.setReposType(a)
                                     }
@@ -135,8 +135,8 @@ ScrollView {
                                     onClicked:{
                                         myIitd.setReposType(a)
                                     }
-                                }
-                            }
+                                }*/
+                            }/*
                             RowLayout {
                                 ExclusiveGroup { id: radioSides }
                                 RadioButton {id: reposLeft; text: "Left"; exclusiveGroup: radioSides ; checked: true ;property int a: 0;
@@ -149,7 +149,7 @@ ScrollView {
                                         myIitd.setReposSide(a);
                                     }
                                 }
-                            }
+                            }*/
                             RowLayout{
                                 Label{ text:"Angle"}
                                 SpinBox { id: angle;
@@ -163,7 +163,7 @@ ScrollView {
                                     }
                                 }
                             }
-                            CheckBox {id: reposMap;  text: "Mapping"; checked: false;
+                            CheckBox {id: reposMap;  text: "Pre-processing"; checked: false;
                                 onClicked:
                                 {
                                     myIitd.setReposMap(checked)

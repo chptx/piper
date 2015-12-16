@@ -465,7 +465,7 @@ ScrollView {
                             b13.text = "0.1012";	b14.text = "0.2836";	b15.text = "0.0917";	b16.text = "0.1998";	b17.text = "0.0283";
                         }
                     }
-                    CheckBox {id: persMap;  text: "Mapping"; checked: false;
+                    CheckBox {id: persMap;  text: "Pre-processing"; checked: false;
                         onClicked:
                         {
                             myIitd.setPersMap(checked)
