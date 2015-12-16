@@ -3,7 +3,6 @@
 \page pageLimitations
 
 \section secLimitationsApp Application
-- The modules parameters are not saved
 - There is a single list of targets in the application
 
 \section secLimitationsModules Modules
