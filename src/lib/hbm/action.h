@@ -3006,8 +3006,8 @@ namespace piper {
 
 
 
-//				Node* a1 = &m_hbm_contours->Right_Knee_lower[0]->centroid;
-//				Node* a2 = &m_hbm_contours->Right_Knee_lower[1]->centroid;
+				Node* a1 = &m_hbm_contours->Right_Knee_lower[0]->centroid;
+				Node* a2 = &m_hbm_contours->Right_Knee_lower[1]->centroid;
 				vectors a3 = m_hbm_contours->Right_Knee_lower[2]->centroid;
 				vectors a4 = m_hbm_contours->Right_Knee_lower[3]->centroid;
 				vectors a5 = m_hbm_contours->Right_Knee_lower[4]->centroid;
