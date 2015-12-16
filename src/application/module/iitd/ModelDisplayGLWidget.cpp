@@ -3030,7 +3030,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 			act.OnFlexionLeftLegKneeR(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
-			act.OnFlexionLeftLegKneeFootR(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+//			act.OnFlexionLeftLegKneeFootR(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 
 
 			m_meta.setids.clear();

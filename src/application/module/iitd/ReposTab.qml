@@ -79,10 +79,10 @@ ScrollView {
                         ListElement {
                             contour: "Hip"
                         }
-                        /*ListElement {
+                        ListElement {
                             contour: "Upper"
                         }
-                        ListElement {
+                        /*ListElement {
                             contour: "Elbow"
                         }
                         ListElement {
