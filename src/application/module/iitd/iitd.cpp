@@ -345,7 +345,10 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 		vals.push_back(b13); vals.push_back(b14); vals.push_back(b15); vals.push_back(b16); vals.push_back(b17);
 
 		modelDisplayGLWidget->personalize(vals);
+		modelDisplayGLWidget->prepare_buffers();
 		modelDisplayGLWidget->update();
+
+		cout << "Personlization Ends !!!\n";
 
 	}
 

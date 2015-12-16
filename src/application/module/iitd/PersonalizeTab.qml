@@ -476,6 +476,7 @@ ScrollView {
                         text: "Start"
                         tooltip: "Start"
                         onClicked: {
+								viewMod.checked = true;
 								myIitd.personalize(a1.text,	a2.text,	a3.text,	a4.text,	a5.text,	a6.text,
                                                       a7.text,	a8.text,	a9.text,	a10.text,	a11.text,	a12.text,
                                                       a13.text, a14.text,	a15.text,	a16.text,	a17.text,	a18.text,
@@ -485,7 +486,6 @@ ScrollView {
                                                       b13.text,	b14.text,	b15.text,	b16.text,	b17.text
                                                       );
 								modelViews.enabled = true;
-								viewMod.checked = true;
 						}
                     }
 					GroupBox{
