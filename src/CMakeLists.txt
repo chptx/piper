@@ -103,15 +103,11 @@ IF(MSVC)
    SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP") 
 ENDIF(MSVC)
 
-# define our DEBUG macro
-if(CMAKE_BUILD_TYPE MATCHES "Debug")
-    add_definitions(-DDEBUG)
-endif(CMAKE_BUILD_TYPE MATCHES "Debug")
-
 # python piper package
 if(WIN32)
     get_filename_component(SWIG_search_DIR "${CMAKE_SOURCE_DIR}/../extsoft/swigwin-3.0.5" ABSOLUTE)
     set(CMAKE_PREFIX_PATH "${SWIG_search_DIR};${CMAKE_PREFIX_PATH}")
+	add_definitions(-DSWIG_PYTHON_INTERPRETER_NO_DEBUG)
 endif()
 
 find_package(SWIG)
