@@ -2327,7 +2327,6 @@ namespace piper {
 				cur_contour = m_hbm_contours->Left_Knee_lower[0]->contour_points;
 				rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_a, contours_parallel_axis_b);
 				m_hbm_contours->Left_Knee_lower[0]->contour_points = rotated_contour;
-				std::cout << -angle << std::endl;
 
 
 
@@ -2345,7 +2344,6 @@ namespace piper {
 				rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_a, contours_parallel_axis_b);
 				m_hbm_contours->Left_Knee_lower[1]->contour_points = rotated_contour;
 
-				std::cout << -angle << std::endl;
 
 
 
@@ -2363,7 +2361,6 @@ namespace piper {
 				cur_contour = m_hbm_contours->Left_Knee_lower[2]->contour_points;
 				rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_a, contours_parallel_axis_b);
 				m_hbm_contours->Left_Knee_lower[2]->contour_points = rotated_contour;
-				std::cout << -angle << std::endl;
 
 
 
@@ -2376,7 +2373,6 @@ namespace piper {
 				cur_contour = m_hbm_contours->Left_Knee_lower[3]->contour_points;
 				rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_a, contours_parallel_axis_b);
 				m_hbm_contours->Left_Knee_lower[3]->contour_points = rotated_contour;
-				std::cout << -angle << std::endl;
 
 
 				contours_parallel_axis_a = a5;
@@ -2388,7 +2384,6 @@ namespace piper {
 				cur_contour = m_hbm_contours->Left_Knee_lower[4]->contour_points;
 				rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_a, contours_parallel_axis_b);
 				m_hbm_contours->Left_Knee_lower[4]->contour_points = rotated_contour;
-				std::cout << -angle << std::endl;
 
 
 
@@ -3011,14 +3006,12 @@ namespace piper {
 
 
 
-				Node* a1 = &m_hbm_contours->Right_Knee_lower[0]->centroid;
-				Node* a2 = &m_hbm_contours->Right_Knee_lower[1]->centroid;
+//				Node* a1 = &m_hbm_contours->Right_Knee_lower[0]->centroid;
+//				Node* a2 = &m_hbm_contours->Right_Knee_lower[1]->centroid;
 				vectors a3 = m_hbm_contours->Right_Knee_lower[2]->centroid;
 				vectors a4 = m_hbm_contours->Right_Knee_lower[3]->centroid;
 				vectors a5 = m_hbm_contours->Right_Knee_lower[4]->centroid;
 
-				std::cout << "c1" << a1->getCoordX() << "  " << a1->getCoordY() << "  " << a1->getCoordZ() << std::endl;
-				std::cout << "c1" << a2->getCoordX() << "  " << a2->getCoordY() << "  " << a2->getCoordZ() << std::endl;
 
 				vectors Knee_C2_axis_a1_transformed = vectors(a2->getCoordX(), a2->getCoordY(), a2->getCoordZ());
 				vectors Knee_C1_axis_a1_transformed = vectors(a1->getCoordX(), a1->getCoordY(), a1->getCoordZ());
@@ -3041,7 +3034,6 @@ namespace piper {
 				cur_contour = m_hbm_contours->Right_Knee_lower[0]->contour_points;
 				rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_a, contours_parallel_axis_b);
 				m_hbm_contours->Right_Knee_lower[0]->contour_points = rotated_contour;
-				std::cout << -angle << std::endl;
 
 
 
@@ -3057,7 +3049,6 @@ namespace piper {
 				cur_contour = m_hbm_contours->Right_Knee_lower[1]->contour_points;
 				rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_a, contours_parallel_axis_b);
 				m_hbm_contours->Right_Knee_lower[1]->contour_points = rotated_contour;
-				std::cout << -angle << std::endl;
 
 
 
@@ -3076,7 +3067,6 @@ namespace piper {
 				cur_contour = m_hbm_contours->Right_Knee_lower[2]->contour_points;
 				rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_a, contours_parallel_axis_b);
 				m_hbm_contours->Right_Knee_lower[2]->contour_points = rotated_contour;
-				std::cout << -angle << std::endl;
 
 
 
@@ -3089,7 +3079,6 @@ namespace piper {
 				cur_contour = m_hbm_contours->Right_Knee_lower[3]->contour_points;
 				rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_a, contours_parallel_axis_b);
 				m_hbm_contours->Right_Knee_lower[3]->contour_points = rotated_contour;
-				std::cout << -angle << std::endl;
 
 
 				contours_parallel_axis_a = a5;
@@ -3101,7 +3090,6 @@ namespace piper {
 				cur_contour = m_hbm_contours->Right_Knee_lower[4]->contour_points;
 				rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_a, contours_parallel_axis_b);
 				m_hbm_contours->Right_Knee_lower[4]->contour_points = rotated_contour;
-				std::cout << -angle << std::endl;
 
 
 
@@ -3162,8 +3150,6 @@ namespace piper {
 
 
 				/* clearing of all vectors*/
-				std::cout << flexion_lknee_nodes.size() << std::endl;
-				std::cout << flexion_lknee_nodes_final.size() << std::endl;
 
 				flexion_lknee_nodes.clear();
 				flexion_lknee_nodes_final.clear();
