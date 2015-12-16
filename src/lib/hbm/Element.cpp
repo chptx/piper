@@ -154,7 +154,7 @@ namespace piper {
 			return freeface;
 		}
 
-		ElementType Element3D::getTypeFromN( const int& n) {
+		ElementType Element3D::getTypeFromN(std::size_t n) {
 			switch(n) {
 			case 8: return ElementType::ELT_HEXA;
 			case 4: return ElementType::ELT_TETRA;
