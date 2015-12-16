@@ -782,9 +782,9 @@ namespace piper {
 //				std::cout << "Reading tet node file";
 				/***comments removed***/
 				readTetNodeListFile(tetNodeListInputFileName);
-				std::ofstream size("size.txt");
-				size << hash_tet_node.size() << std::endl;
-				size << tet_node_list.size();
+//				std::ofstream size("size.txt");
+//				size << hash_tet_node.size() << std::endl;
+//				size << tet_node_list.size();
 				/***comments removed***/
 //				std::cout << "Reading Done";
 				/***comments removed***/
@@ -795,9 +795,9 @@ namespace piper {
 //				std::cout << tetListInputFileName;
 				/***comments removed***/
 				readTetListFile(tetListInputFileName);
-				std::ofstream size2("size2.txt");
-				size2 << tet_list.size() << std::endl;
-				size2 << hash_tet_node.size() << std::endl;
+//				std::ofstream size2("size2.txt");
+//				size2 << tet_list.size() << std::endl;
+//				size2 << hash_tet_node.size() << std::endl;
 
 
 
