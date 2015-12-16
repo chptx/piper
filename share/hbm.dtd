@@ -26,10 +26,13 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ELEMENT landmark (name,node?,groupNode?)>
 <!ATTLIST landmark type (point|sphere|barycenter) #IMPLIED>
 
-<!ELEMENT controlPoint (weight*,((nodeId+)|(point3d+)))>
+<!ELEMENT controlPoint (weight*,((nodeId+,ctrlPtNodeGroupNamesMap*)|(point3d+)))>
 <!ATTLIST controlPoint role (source|target) #IMPLIED>
 <!ATTLIST controlPoint id CDATA #REQUIRED>
 <!ELEMENT weight (#PCDATA)>
+<!ELEMENT ctrlPtNodeGroupNamesMap (ctrlPtNodeGroupNames+,ctrlPtNodeGroupIds+)>
+<!ELEMENT ctrlPtNodeGroupNames (#PCDATA)>
+<!ELEMENT ctrlPtNodeGroupIds (#PCDATA)>
 
 
 

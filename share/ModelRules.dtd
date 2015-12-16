@@ -25,10 +25,11 @@
 <!-- ************************************* -->
 <!-- ASSOCIATION CONTROL POINT-->
 <!-- ************************************* -->
-<!ELEMENT controlPoint			(keyword*)>
-<!ATTLIST controlPoint
-		  id					CDATA			#REQUIRED
-		  role					(source|target)	#REQUIRED
+<!ELEMENT controlpoint			(keyword*)>
+<!ATTLIST controlpoint
+		  id					CDATA			#IMPLIED
+		  role					(source|target)	#IMPLIED
+          name					CDATA			#IMPLIED
 >
 <!-- ************************************* -->
 <!-- ASSOCIATION JOINT-->
@@ -94,4 +95,4 @@
 <!-- ************************************* -->
 <!-- ROOT XML FILE -->
 <!-- ************************************* -->
-<!ELEMENT model_description 	(entity|contact|landmarks|joint|hbm_parameter)*>
+<!ELEMENT model_description 	(entity|contact|landmarks|controlpoint|joint|hbm_parameter)*>

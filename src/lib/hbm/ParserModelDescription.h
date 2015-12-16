@@ -64,7 +64,7 @@ namespace piper {
 
 			class AssociationControlPoint: public TermDescription {
 			public:
-				AssociationControlPoint(){}
+				AssociationControlPoint(): m_auto(false) {}
 				bool parseXml( tinyxml2::XMLElement* element);
 				void fillmetadata( FEModel* femodel, Metadata& metadata);
                 TermDescription* Clone() const {return new AssociationControlPoint(*this);}

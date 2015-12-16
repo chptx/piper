@@ -22,7 +22,7 @@ void GenericControlPoint::parseXml(tinyxml2::XMLElement* element)
     parsePoint3d(this->point3dCont, element->FirstChildElement("point3d"));
     parseIds(this->node, element->FirstChildElement("nodeId"));
 
-    if (element->FirstChildElement("ctrlPtNodeGroupNamesMap") != nullptr && element->FirstChildElement("ctrlPtNodeGroupNamesMap")->GetText() != nullptr){
+    if (element->FirstChildElement("ctrlPtNodeGroupNamesMap") != nullptr){
         std::vector<std::string > ctrlPtNodeGroupNamesVec;
         parseNames(ctrlPtNodeGroupNamesVec, element->FirstChildElement("ctrlPtNodeGroupNamesMap")->FirstChildElement("ctrlPtNodeGroupNames"));
 
