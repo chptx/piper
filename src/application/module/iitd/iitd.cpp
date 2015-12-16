@@ -53,7 +53,6 @@ namespace iit {
 	}
 
 	void iitd::setElementTypeActivated(const QString& elemType, const QString& state){
-        Context::log() << INFO << elemType << QStringLiteral(" :: ") << state << lendl;
 		modelDisplayGLWidget->prepare_buffers(elemType , state);
 		modelDisplayGLWidget->update();
 	}
@@ -112,15 +111,11 @@ namespace iit {
 	}
 
 	void iitd::openContour(std::string const& contourFile){
-		m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
-		Context::log() << START << "Open contour: " << m_contourFile.path() << lendl;
 		modelDisplayGLWidget->readContourFile(contourFile);
 		modelDisplayGLWidget->update();
 	}
 
 	void iitd::saveContour(std::string const& contourFile){
-		m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
-		Context::log() << START << "Saving contour: " << m_contourFile.path() << lendl;
 		modelDisplayGLWidget->writeXML(contourFile);
 	}
 
@@ -254,9 +249,12 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 	}
 
 	void iitd::repositioning(){
+		Context::log() << START << QStringLiteral("Repositioning started !") << lendl;
 		modelDisplayGLWidget->repositioning();
 		modelDisplayGLWidget->prepare_buffers();
 		modelDisplayGLWidget->update();
+		Context::log() << DONE << lendl;
+		Context::log() << INFO << QStringLiteral("Repositioning complete !") << endl;
 	}
 
 	void iitd::applyState(){
@@ -272,7 +270,6 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 
 	void iitd::setBodyRegion(int bodyRegion){
 		modelDisplayGLWidget->bodyRegionActive = bodyRegion;
-		//Context::log() << INFO << "Set Body region " << modelDisplayGLWidget->bodyRegionActive << lendl;
 	}
 	//NEW CONTOUR ================================================================================================
 
@@ -284,7 +281,8 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 				QApplication::setOverrideCursor(QCursor(Qt::ArrowCursor));
 				break;
 			case 1:
-				std::cout << "Activating PLOT POINT Tool \n";
+				Context::log() << START << QStringLiteral("Contour Editing Mode") << lendl;
+				Context::log() << INFO << QStringLiteral("Select a contour from Contours Table") << lendl;
 				QApplication::setOverrideCursor(QCursor(Qt::CrossCursor));
 				break;
 			case 2:
@@ -299,6 +297,7 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 	}
 
 	void iitd::makeFrames(int n){
+		Context::log() << INFO << QStringLiteral("Select starting and ending Frame") << lendl;
 		QApplication::setOverrideCursor(QCursor(Qt::ArrowCursor));
 		modelDisplayGLWidget->makeFrames(n);
 	}
@@ -333,6 +332,7 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 		double b7, double b8, double b9, double b10, double b11, double b12,
 		double b13, double b14, double b15, double b16, double b17)
 	{
+		Context::log() << START << QStringLiteral("Personalization started !") << lendl;
 
 		std::vector<double> vals;
 
@@ -348,8 +348,7 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 		modelDisplayGLWidget->prepare_buffers();
 		modelDisplayGLWidget->update();
 
-		cout << "Personlization Ends !!!\n";
-
+		Context::log() << INFO << QStringLiteral("Personalization complete !") << endl;
 	}
 
 	void iitd::addLandmark(const QString& name){

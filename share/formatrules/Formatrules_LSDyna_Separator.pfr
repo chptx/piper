@@ -19,7 +19,7 @@
 		<componentGElement3D>*SET_SOLID_TITLE *PART</componentGElement3D>
 		<componentGGroup>*SET_PART_LIST_TITLE *PART</componentGGroup>
 		<componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
-		<componentModelParameter>*MAT_ELASTIC_TITLE *MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA</componentModelParameter>
+		<componentModelParameter>*MAT_ELASTIC_TITLE *MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA *SECTION_SHELL_TITLE</componentModelParameter>
 		<elementOrdering>
 			<penta>1 2 5 4 3 6</penta>
 		</elementOrdering>	
@@ -705,4 +705,26 @@
 			</setValue>		
 		</objectParameter>
 	</rule>	
+    
+    <rule keyword="*SECTION_SHELL_TITLE">
+ 		<nextLine/>
+		<nextLine/>
+		<parseRule>
+			<curLine/>
+			<parse format="UIpos" length="0" offset="0" repeat="1" separator="none"><variableAssign name="SectId"/></parse>
+		</parseRule>
+		<nextLine/>   
+		<parseRule>
+			<curLine/>
+			<parse format="F" length="0" offset="0" repeat="4" separator="none" offsetrepeat="1"><variableAssign name="Thick"/></parse> 
+		</parseRule>
+		<nextLine/>           
+		<objectParameter>
+			<setId><variable name="SectId"/></setId>
+			<setValue>
+				<type>Thickness</type>
+				<value><variable name="Thick"/></value>
+			</setValue>
+		</objectParameter>
+	</rule>
 </format_description>

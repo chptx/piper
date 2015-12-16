@@ -23,9 +23,7 @@ parameterName3 3
 ....
 \endverbatim
 
-<b>Button "Appy Scaling":</b> applies scaling factors values to parameter values. In module output panel, Source keywords and Id of the parameter are displayed when scaling is applied.
+<b>Button "Appy Scaling":</b> applies scaling factors values to parameter values.
 
-\image html scalingparam02.png "Apply Scaling"
-\image latex scalingparam02.png "Apply Scaling" width=0.8\textwidth
 
 */
