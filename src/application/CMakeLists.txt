@@ -104,22 +104,16 @@ get_filename_component(PIPER_DTD_PATH "${PIPER_DTD_PATH}" ABSOLUTE)
 file(GLOB FORMAT_RULES_PATH
         "${CMAKE_SOURCE_DIR}/../share/formatrules/*.pfr") 
 get_filename_component(FORMAT_RULES_PATH "${FORMAT_RULES_PATH}" ABSOLUTE)
-set(SOFA_SCENES_FULLPATH)
-foreach(sofa_scenes_i ${SOFA_SCENES})
-	if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${sofa_scenes_i})
-		LIST(APPEND SOFA_SCENES_FULLPATH ${CMAKE_CURRENT_SOURCE_DIR}/${sofa_scenes_i})
-	endif()
-endforeach()
 
 if(NOT MSVC_IDE)
 # sofa scene: copy to build tree
 foreach(SCENE ${SOFA_SCENES})
     get_filename_component(TARGET_NAME ${SCENE} NAME)
     add_custom_target(copy_${TARGET_NAME}
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} ${CMAKE_CURRENT_BINARY_DIR}
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
         SOURCES ${SCENE}
-        COMMENT "Copy sofa scene: ${SCENE}"
+        COMMENT "Copy sofa scene: ${SCENE} to ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
     )
     add_dependencies(piper copy_${TARGET_NAME})
 endforeach(SCENE ${SOFA_SCENES})
@@ -164,6 +158,12 @@ if(MSVC_IDE)
     if(SWIG_FOUND AND PYTHONLIBS_FOUND)
         add_dependencies(piper _common _hbm)
     endif()
+	set(SOFA_SCENES_FULLPATH)
+    foreach(sofa_scenes_i ${SOFA_SCENES})
+	    if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${sofa_scenes_i})
+		    LIST(APPEND SOFA_SCENES_FULLPATH ${CMAKE_CURRENT_SOURCE_DIR}/${sofa_scenes_i})
+	    endif()
+    endforeach()
     foreach(SCENE ${SOFA_SCENES_FULLPATH})
 		get_filename_component(TARGET_NAME ${SCENE} NAME)
 		add_custom_target(copy_${TARGET_NAME}
