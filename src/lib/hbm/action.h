@@ -3219,9 +3219,14 @@ namespace piper {
 
 
 
+//				vectors Knee_C1_axis_a1 = point(-393.898, 123.776, 58.449);
+				//point Knee_C1_axis_b1=point(443.282656,-131.509189,-59.60901);
+
+//				point Knee_C2_axis_a1 = point(-405.114, 128.65, 55.5105);
+				//point Knee_C2_axis_b1=point(355.790399,-121.68021,-59.82144);
 
 
-				Node* Knee_C1_axis_a1_transformed = repo.perform_rotation(a1, -flexion_angle, femur_flexion_axis_a_right, femur_flexion_axis_b_right);
+/*				Node* Knee_C1_axis_a1_transformed = repo.perform_rotation(a1, -flexion_angle, femur_flexion_axis_a_right, femur_flexion_axis_b_right);
 				//Knee_C1_axis_a1_transformed = processor.perform_rotation(Knee_C1_axis_a1_transformed,twist_angle,femur_twist_axis_a,femur_twist_axis_b);
 
 				contours_parallel_axis_a = Knee_C1_axis_a1_transformed;
@@ -3230,7 +3235,7 @@ namespace piper {
 				angle = -(flexion_angle + 2) / 2.0*(1.0 - 4.0 / num_femur_cont_parallel);
 
 				cur_contour = m_hbm_contours->Right_Knee_lower[0]->contour_points;
-				rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_a, contours_parallel_axis_b);
+				rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_b, contours_parallel_axis_a);
 				m_hbm_contours->Right_Knee_lower[0]->contour_points = rotated_contour;
 
 
@@ -3246,10 +3251,10 @@ namespace piper {
 
 
 				cur_contour = m_hbm_contours->Right_Knee_lower[1]->contour_points;
-				rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_a, contours_parallel_axis_b);
+				rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_b, contours_parallel_axis_a);
 				m_hbm_contours->Right_Knee_lower[1]->contour_points = rotated_contour;
 
-
+*/
 
 
 
