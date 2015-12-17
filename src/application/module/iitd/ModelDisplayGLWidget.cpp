@@ -2919,9 +2919,6 @@ void ModelDisplayGLWidget::RenderCoordFrames()
 #endif
 
 void ModelDisplayGLWidget::repositioning(){
-
-
-
 	FEModel const& fem = Context::instance().model().fem(); //shortcut
 	FEModel& fem1 = Context::instance().model().fem(); //shortcut
 
@@ -2930,32 +2927,77 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 	switch (reposFunc){
-		//   Angle Variable : reposAngle
 	case 1:{
-		//Knee
-		m_meta.setids.clear();
-		
-		if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
-			Context::log() << "Left Knee Repositioning starts for angle " << flexion_angle << lendl;
-//			Context::log() << time << lendl;
 
-			act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
-			act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+		switch (reposSide){
+			case 0:{
+				//Knee Left
+				m_meta.setids.clear();
+
+				if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
+					Context::log() << "Left Knee Repositioning starts for angle " << flexion_angle << lendl;
+					//			Context::log() << time << lendl;
+
+					act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
+					act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 
 
-			m_meta.setids.clear();
-//			m_meta.setids = sidnode;
-			m_meta.m_hbm_contours.clear();
-			contour_poly.clear();
-			contour_plane_new.clear();
+					m_meta.setids.clear();
+					//			m_meta.setids = sidnode;
+					m_meta.m_hbm_contours.clear();
+					contour_poly.clear();
+					contour_plane_new.clear();
 
-//			Context::log() << timeEndPeriod << lendl;
-			Context::log() << "Left Knee Repositioning ends for angle " << flexion_angle << lendl;
+					//			Context::log() << timeEndPeriod << lendl;
+					Context::log() << "Left Knee Repositioning ends for angle " << flexion_angle << lendl;
 
+				}
+				else{
+					Context::log() << ERRORMSG << "missing mertadata name" << lendl;
+				}
+				break;
+			}
+			case 1:{
+				//Knee Right
+				m_meta.setids.clear();
+
+				if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasLandmark("right_flesh_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
+					Context::log() << "Right Knee Repositioning starts for angle " << flexion_angle << lendl;
+					//			Context::log() << time << lendl;
+
+
+					SId nid_content_right_leg;
+					if (m_meta.hasLandmark("right_flesh_leg"))
+					{
+						SId idgroupe = m_meta.landmark("right_flesh_leg").groupNode;
+						//meta_ent.landmark("femur_flexion_axis_a").groupNode;
+						for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+							nid_content_right_leg = fem.get<GroupNode>(*it)->get();
+					}
+
+
+
+					act.OnFlexionLeftLegKneeR(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
+					act.OnFlexionLeftLegKneeFootR(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+
+
+					m_meta.setids.clear();
+					//			m_meta.setids = sidnode;
+					m_meta.m_hbm_contours.clear();
+					contour_poly.clear();
+					contour_plane_new.clear();
+
+					//			Context::log() << timeEndPeriod << lendl;
+					Context::log() << "Right Knee Repositioning ends for angle " << flexion_angle << lendl;
+
+				}
+				else{
+					Context::log() << ERRORMSG << "missing mertadata name" << lendl;
+				}
+				break;
+			}
 		}
-		else{
-			Context::log() << ERRORMSG << "missing mertadata name" << lendl;
-		}
+
 		break;
 	}
 	case 2:{
@@ -3010,46 +3052,6 @@ void ModelDisplayGLWidget::repositioning(){
 	}
 	case 3:{
 		//Upper
-		//Knee
-		m_meta.setids.clear();
-
-		if (m_meta.hasLandmark("femur_flexion_axis_a_right") && m_meta.hasLandmark("femur_flexion_axis_b_right") && m_meta.hasLandmark("femur_twist_axis_a_right") && m_meta.hasLandmark("femur_twist_axis_b_right") && m_meta.hasLandmark("right_flesh_leg") && m_meta.hasLandmark("calf_contours_twist_axis_a_right") && m_meta.hasLandmark("calf_contours_twist_axis_b_right") && m_meta.hasLandmark("femur_anatomical_axis_a_right") && m_meta.hasLandmark("femur_anatomical_axis_b_right")){
-			Context::log() << "Right Knee Repositioning starts for angle " << flexion_angle << lendl;
-			//			Context::log() << time << lendl;
-
-
-			SId nid_content_right_leg;
-			if (m_meta.hasLandmark("right_flesh_leg"))
-			{
-				SId idgroupe = m_meta.landmark("right_flesh_leg").groupNode;
-				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content_right_leg = fem.get<GroupNode>(*it)->get();
-			}
-
-
-
-			act.OnFlexionLeftLegKneeR(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
-			act.OnFlexionLeftLegKneeFootR(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
-
-
-			m_meta.setids.clear();
-			//			m_meta.setids = sidnode;
-			m_meta.m_hbm_contours.clear();
-			contour_poly.clear();
-			contour_plane_new.clear();
-
-			//			Context::log() << timeEndPeriod << lendl;
-			Context::log() << "Right Knee Repositioning ends for angle " << flexion_angle << lendl;
-
-		}
-		else{
-			Context::log() << ERRORMSG << "missing mertadata name" << lendl;
-		}
-		break;
-
-
-
 	}
 	case 4:{
 		//Elbow
