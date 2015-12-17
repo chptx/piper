@@ -936,9 +936,9 @@ void ModelDisplayGLWidget::EnableEntityDisplay(bool entityDisplayState)
 
 }
 
-void ModelDisplayGLWidget::pushElement(piper::hbm::Id id, const piper::hbm::ElementType& ElementType, double x, double y, double z, double vbElem[4 * 3], double vertices[8 * 3], int i){
+void ModelDisplayGLWidget::pushElement(piper::hbm::Id id, const piper::hbm::ElementType& elementType, double x, double y, double z, double vbElem[4 * 3], double vertices[8 * 3], int i){
 	elt_adr.push_back(id);
-	if (ElementType == ElementType::ELT_BAR){
+    if (elementType == ElementType::ELT_BAR){
 		if (MODIFIED_STATE == true){
 			mod_elt_bar.push_back(x);
 			mod_elt_bar.push_back(y);
@@ -953,7 +953,7 @@ void ModelDisplayGLWidget::pushElement(piper::hbm::Id id, const piper::hbm::Elem
 		elt_bar_c.push_back(colorG);
 		elt_bar_c.push_back(colorB);
 	}
-	else if (ElementType == ElementType::ELT_TRI){
+    else if (elementType == ElementType::ELT_TRI){
 		for (int i = 0; i < 3; ++i)
 		{
 			if (MODIFIED_STATE == true){
@@ -992,7 +992,7 @@ void ModelDisplayGLWidget::pushElement(piper::hbm::Id id, const piper::hbm::Elem
 			}
 		}
 	}
-	else if (ElementType == ElementType::ELT_QUAD){
+    else if (elementType == ElementType::ELT_QUAD){
 		int ii[3] = { 0, 1, 2 };
 		for (int i = 0; i < 3; ++i)
 		{
@@ -1032,7 +1032,7 @@ void ModelDisplayGLWidget::pushElement(piper::hbm::Id id, const piper::hbm::Elem
 			}
 		}
 	}
-	else if (ElementType == ElementType::ELT_TETRA){
+    else if (elementType == ElementType::ELT_TETRA){
 		for (int j = 0; j < 3; ++j)
 		{
 			if (MODIFIED_STATE == true){
@@ -1071,7 +1071,7 @@ void ModelDisplayGLWidget::pushElement(piper::hbm::Id id, const piper::hbm::Elem
 			ctriangles.push_back(colorB);
 		}
 	}
-	else if (ElementType == ElementType::ELT_PENTA){
+    else if (elementType == ElementType::ELT_PENTA){
 		int itri[3] = { x, y, z };
 		for (int j = 0; j < 3; ++j)
 		{
@@ -1151,7 +1151,7 @@ void ModelDisplayGLWidget::pushElement(piper::hbm::Id id, const piper::hbm::Elem
 
 		}
 	}
-	else if (ElementType == ElementType::ELT_HEXA){
+    else if (elementType == ElementType::ELT_HEXA){
 		int itri[3] = { x, y, z };
 		for (int i = 0; i < 3; ++i)
 		{
@@ -4036,7 +4036,7 @@ void ModelDisplayGLWidget::addContourPoint(){
 					cpoint.clear();
 					vpoint.clear();					
 					update();
-					piper::Contour::ContourPointsDisplay::ContourPointsDisplay();
+                    piper::Contour::ContourPointsDisplay();
 
 					cout << "Added contour pt after : " << selectedContourPtNo << " in contour " << selectedContourNo << " in Body Region " << selectedBodyRegionNo << "\n";
 				}
