@@ -107,7 +107,6 @@ ENDIF(MSVC)
 if(WIN32)
     get_filename_component(SWIG_search_DIR "${CMAKE_SOURCE_DIR}/../extsoft/swigwin-3.0.5" ABSOLUTE)
     set(CMAKE_PREFIX_PATH "${SWIG_search_DIR};${CMAKE_PREFIX_PATH}")
-	add_definitions(-DSWIG_PYTHON_INTERPRETER_NO_DEBUG)
 endif()
 
 find_package(SWIG)
