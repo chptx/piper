@@ -136,7 +136,7 @@ ScrollView {
                                         myIitd.setReposType(a)
                                     }
                                 }*/
-                            }/*
+                            }
                             RowLayout {
                                 ExclusiveGroup { id: radioSides }
                                 RadioButton {id: reposLeft; text: "Left"; exclusiveGroup: radioSides ; checked: true ;property int a: 0;
@@ -149,7 +149,7 @@ ScrollView {
                                         myIitd.setReposSide(a);
                                     }
                                 }
-                            }*/
+                            }
                             RowLayout{
                                 Label{ text:"Angle"}
                                 SpinBox { id: angle;

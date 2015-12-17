@@ -116,6 +116,7 @@ public:
 
 	void displayPoints();
 
+	void addContour();
 
 	void pushElement(piper::hbm::Id id, const piper::hbm::ElementType& ElementType, double x = 0, double y = 0, double z = 0, double vbElem[4 * 3] = 0, double vertices[8 * 3] = 0, int i = 0);
 

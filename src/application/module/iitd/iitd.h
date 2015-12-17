@@ -87,6 +87,7 @@ public:
 	void saveContour(std::string const& modelFile);
 
 	Q_INVOKABLE void addLandmark(const QString& elemType);
+	Q_INVOKABLE void addContour();
 
 public slots:
 

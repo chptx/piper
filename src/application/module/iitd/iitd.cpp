@@ -355,6 +355,10 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 		modelDisplayGLWidget->addLandmark(name);
 	}
 
+	void iitd::addContour(){
+		modelDisplayGLWidget->addContour();
+	}
+
 }
 
 }

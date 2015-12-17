@@ -4717,6 +4717,10 @@ void ModelDisplayGLWidget::makeFrameContour(int n, int fn){
 	update();
 }
 
+void ModelDisplayGLWidget::addContour(){
+	cout << "Adding Contour\n";
+}
+
 void ModelDisplayGLWidget::addLandmark(const QString& m_name){
 	std::string file = m_name.toUtf8().constData();
 
