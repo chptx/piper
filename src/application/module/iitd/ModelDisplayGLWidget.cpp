@@ -4065,7 +4065,7 @@ void ModelDisplayGLWidget::removeContourPoint(){
 						i++;
 					}
 					update();
-					piper::Contour::ContourPointsDisplay::ContourPointsDisplay();
+                    piper::Contour::ContourPointsDisplay();
 
 					cout << "Deleted contour pt : " << selectedContourPtNo << " in contour " << selectedContourNo << " in Body Region " << selectedBodyRegionNo << "\n";
 				}
@@ -4094,7 +4094,7 @@ void ModelDisplayGLWidget::modifyContourPoint(){
 					cpoint.clear();
 					vpoint.clear();
 					update();
-					piper::Contour::ContourPointsDisplay::ContourPointsDisplay();
+                    piper::Contour::ContourPointsDisplay();
 					cout << "Modified contour pt : " << selectedContourPtNo << " in contour " << selectedContourNo << " in Body Region " << selectedBodyRegionNo << "\n";
 				}
 			}
