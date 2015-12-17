@@ -52,6 +52,8 @@ find_package(SofaMisc REQUIRED)
 
 # Config files and install rules for pythons scripts
 sofa_set_python_directory(${PROJECT_NAME} "python")
+# copy the python config file to sofa in install dir
+file(COPY "${CMAKE_BINARY_DIR}/etc/sofa/python.d/${PROJECT_NAME}" DESTINATION "${SOFA_ROOT}/etc/sofa/python.d/")
 
 add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${README_FILES} ${PYTHON_FILES})
 
