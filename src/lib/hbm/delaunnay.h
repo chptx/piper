@@ -93,7 +93,7 @@ namespace piper {
 			class point_z_comparator
 			{
 			public:
-				bool operator() (point& a, point& b)
+                bool operator() (point const& a, point const& b)
 				{
 					return (a.p_z < b.p_z);
 				}
@@ -102,7 +102,8 @@ namespace piper {
 			class zmin_comparator
 			{
 			public:
-				bool operator() (pair<vector<int>::size_type, double>& a, pair<vector<int>::size_type, double>& b)
+
+                bool operator() (pair<vector<int>::size_type, double> const& a, pair<vector<int>::size_type, double> const& b)
 				{
 					return (a.second < b.second);
 				}
