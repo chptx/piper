@@ -27,7 +27,7 @@ namespace piper {
 			vector<ElemDef> vface;
 			for (auto it=elem3d.begin(); it!=elem3d.end(); ++it) {
 				ElemDef elemcur=*it;
-				int nb=elemcur.size();
+				std::size_t nb=elemcur.size();
 				if (nb==8) { // HEXA
 					//face1
 					facecur.clear();
