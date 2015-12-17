@@ -200,7 +200,7 @@ Line screenToWorld(GLfloat winX, GLfloat winY);
 
 void nearestPt(double point[3]);
 
-std::vector<double> ModelDisplayGLWidget::ray_intersection(double La[3], double Lb[3], double p1[3], double p2[3], double p3[3]);
+std::vector<double> ray_intersection(double La[3], double Lb[3], double p1[3], double p2[3], double p3[3]);
 
 void serializePoints(tinyxml2::XMLElement* ele, double x, double y, double z);
 void writeXML(string const& file);
