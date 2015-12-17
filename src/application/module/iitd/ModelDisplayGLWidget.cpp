@@ -2931,6 +2931,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 		switch (reposSide){
 			case 0:{
+				cout << "Starting Left Knee Repositioning\n";
 				//Knee Left
 				m_meta.setids.clear();
 
@@ -2953,11 +2954,12 @@ void ModelDisplayGLWidget::repositioning(){
 
 				}
 				else{
-					Context::log() << ERRORMSG << "missing mertadata name" << lendl;
+					Context::log() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << lendl;
 				}
 				break;
 			}
 			case 1:{
+				cout << "Starting Right Knee Repositioning\n";
 				//Knee Right
 				m_meta.setids.clear();
 
@@ -2992,7 +2994,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 				}
 				else{
-					Context::log() << ERRORMSG << "missing mertadata name" << lendl;
+					Context::log() << ERRORMSG << "Missing metadata name for Right Knee Repositioning" << lendl;
 				}
 				break;
 			}
@@ -3052,6 +3054,7 @@ void ModelDisplayGLWidget::repositioning(){
 	}
 	case 3:{
 		//Upper
+		break;
 	}
 	case 4:{
 		//Elbow
