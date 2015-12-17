@@ -3168,12 +3168,17 @@ namespace piper {
 
 
 
-			void OnFlexionLeftHipR(double angle, std::vector<Node*> vec_spline_new, set<Id> sidnodes, set<Id> tempselector, FEModel const& fem, FEModel& fem1, std::map<Id, ModCoord>* modcords, Metadata& meta_ent){
+			void OnFlexionLeftHip(double angle, std::vector<Node*> vec_spline_new, set<Id> sidnodes, set<Id> tempselector, FEModel const& fem, FEModel& fem1, std::map<Id, ModCoord>* modcords){
 
 				float ratio = 0;
 				Node* mid;              // point on spline 
 				Node* diff_mid;         // tangent on that spline
 
+
+
+
+				std::vector<Node> all_nodes_initial;
+				std::vector<Node> all_nodes_final;
 
 				double max_y = 0;
 				// calculate the max_y
@@ -3191,119 +3196,76 @@ namespace piper {
 				std::vector<Node> pleft, pright;
 
 
-
-
-
-				//get landmark
-				SId nid_content;
-				if (meta_ent.hasLandmark("lhip_thigh_inter_a"))
-				{
-					SId idgroupe = meta_ent.landmark("lhip_thigh_inter_a").groupNode;
-					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-						nid_content = fem.get<GroupNode>(*it)->get();
-				}
-
-				Node* a = new Node();
-				a = fem1.get<Node>(*nid_content.begin());
-				Node legnode = *a;
-				pleft.push_back(legnode);
-				//				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
-				a = NULL;
-				delete a;
-
-
-				//get landmark
-				nid_content;
-				if (meta_ent.hasLandmark("lhip_thigh_inter_b"))
-				{
-					SId idgroupe = meta_ent.landmark("lhip_thigh_inter_b").groupNode;
-					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-						nid_content = fem.get<GroupNode>(*it)->get();
-				}
-
-				//				Node* a = new Node();
-				a = fem1.get<Node>(*nid_content.begin());
-				legnode = *a;
-				pleft.push_back(legnode);
-				//				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
-				a = NULL;
-				delete a;
-
-				//get landmark
-				nid_content;
-				if (meta_ent.hasLandmark("lhip_thigh_inter_c"))
-				{
-					SId idgroupe = meta_ent.landmark("lhip_thigh_inter_c").groupNode;
-					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-						nid_content = fem.get<GroupNode>(*it)->get();
-				}
-
-				//				Node* a = new Node();
-				a = fem1.get<Node>(*nid_content.begin());
-				legnode = *a;
-				pleft.push_back(legnode);
-				//				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
-				a = NULL;
-				delete a;
-
-				//get landmark
-				nid_content;
-				if (meta_ent.hasLandmark("rhip_thigh_inter_a"))
-				{
-					SId idgroupe = meta_ent.landmark("rhip_thigh_inter_a").groupNode;
-					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-						nid_content = fem.get<GroupNode>(*it)->get();
-				}
-
-				//				Node* a = new Node();
-				a = fem1.get<Node>(*nid_content.begin());
-				legnode = *a;
-				pright.push_back(legnode);
-				//				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
-				a = NULL;
-				delete a;
-
-				//get landmark
-				nid_content;
-				if (meta_ent.hasLandmark("rhip_thigh_inter_b"))
-				{
-					SId idgroupe = meta_ent.landmark("rhip_thigh_inter_b").groupNode;
-					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-						nid_content = fem.get<GroupNode>(*it)->get();
-				}
-
-				//				Node* a = new Node();
-				a = fem1.get<Node>(*nid_content.begin());
-				legnode = *a;
-				pright.push_back(legnode);
-				//				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
-				a = NULL;
-				delete a;
-
-				//get landmark
-				nid_content;
-				if (meta_ent.hasLandmark("rhip_thigh_inter_c"))
-				{
-					SId idgroupe = meta_ent.landmark("rhip_thigh_inter_c").groupNode;
-					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-						nid_content = fem.get<GroupNode>(*it)->get();
-				}
-
-				//				Node* a = new Node();
-				a = fem1.get<Node>(*nid_content.begin());
-				legnode = *a;
-				pright.push_back(legnode);
-				//				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
-				a = NULL;
-				delete a;
-
 				double totallast = 0, xa, ya, za;
+
+				xa = 68.576805;
+				ya = -121.11000;
+				za = -113.40199;
+
+				Node* newnode = new Node();
+				Id id = newnode->getId(); //piper id attributed to the new node
+				newnode->setCoord(xa, ya, za);
+				Node legnode = *newnode;
+				pleft.push_back(legnode);
+				newnode = NULL;
+				delete newnode;
+
+				xa = 132.28099;
+				ya = -82.867203;
+				za = 85.281319;
+				newnode = new Node();
+				id = newnode->getId(); //piper id attributed to the new node
+				newnode->setCoord(xa, ya, za);
+				legnode = *newnode;
+				pleft.push_back(legnode);
+				newnode = NULL;
+				delete newnode;
+
+				xa = 113.95000;
+				ya = -12.376300;
+				za = -45.900688;
+				newnode = new Node();
+				id = newnode->getId(); //piper id attributed to the new node
+				newnode->setCoord(xa, ya, za);
+				legnode = *newnode;
+				pleft.push_back(legnode);
+				newnode = NULL;
+				delete newnode;
+
+
+
+				xa = 95.561104;
+				ya = 31.687700;
+				za = -94.370689;
+				newnode = new Node();
+				id = newnode->getId(); //piper id attributed to the new node
+				newnode->setCoord(xa, ya, za);
+				legnode = *newnode;
+				pright.push_back(legnode);
+				newnode = NULL;
+				delete newnode;
+
+				xa = 129.58899;
+				ya = 95.573700;
+				za = 84.057014;
+				newnode = new Node();
+				id = newnode->getId(); //piper id attributed to the new node
+				newnode->setCoord(xa, ya, za);
+				legnode = *newnode;
+				pright.push_back(legnode);
+				newnode = NULL;
+				delete newnode;
+
+				xa = 67.230209;
+				ya = 159.22900;
+				za = -95.372795;
+				newnode = new Node();
+				id = newnode->getId(); //piper id attributed to the new node
+				newnode->setCoord(xa, ya, za);
+				legnode = *newnode;
+				pright.push_back(legnode);
+				newnode = NULL;
+				delete newnode;
 
 
 
@@ -3322,9 +3284,62 @@ namespace piper {
 					else
 						rselector.push_back(fem1.get<Node>(*it));
 				}
+				for (int k = 0; k < lselector.size(); k++)
+				{
+					int mylocal = 0;
+					for (int j = 0; j < k; j++)
+					{
+						if (lselector[k]->getId() == lselector[j]->getId())
+						{
+							mylocal = 1;
+							std::cout << "found discrepency \n";
+							break;
+						}
+					}
+					if (mylocal == 0)
+						all_nodes_initial.push_back(*lselector[k]);
+				}
+				for (int k = 0; k < rselector.size(); k++)
+				{
+					int mylocal = 0;
+					for (int j = 0; j < k; j++)
+					{
+						if (rselector[k]->getId() == rselector[j]->getId())
+						{
+							mylocal = 1;
+							std::cout << "found discrepency \n";
+							break;
+						}
+					}
+					if (mylocal == 0)
+						all_nodes_initial.push_back(*rselector[k]);
+				}
+				for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++)
+				{
+					int mylocal = 0;
+					for (int j = 0; j < lselector.size(); j++)
+					{
+						if (lselector[j]->getId() == fem1.get<Node>(*iter)->getId())
+						{
+							mylocal = 1;
+							std::cout << "Found discrepency\n";
+							break;
+						}
+					}
+					for (int j = 0; j < rselector.size(); j++)
+					{
+						if (rselector[j]->getId() == fem1.get<Node>(*iter)->getId())
+						{
+							mylocal = 1;
+							std::cout << "Found discrepency\n";
+							break;
+						}
+					}
 
 
-
+					if (mylocal == 0)
+						all_nodes_initial.push_back(*fem1.get<Node>(*iter));
+				}
 
 				std::vector<int> maprd, mapld;
 
@@ -3359,6 +3374,7 @@ namespace piper {
 				float final;
 				double theta;
 				set<Id> sidnodes2 = sidnodes;
+				std::cout << "Starting transformations\n";
 
 
 				double plane_disl = 0;
@@ -3391,6 +3407,7 @@ namespace piper {
 						tempnodes4.insert(*iter);
 					}
 				}
+				//std::cout << "Distance computed";
 				for (int i = 0; i<lselector.size(); i++)
 				{
 					double xcord, ycord, zcord;
@@ -3446,6 +3463,7 @@ namespace piper {
 						lselector[i] = repo.perform_rotation(lselector[i], angle, vectors(25.86021, 87.9648, -23.32712), vectors(25.8602, -87.9648, -23.32712));
 					}
 				}// replaced 185 by max_y
+				std::cout << "Left Leg Done \n";
 
 				for (int i = 0; i<rselector.size(); i++)
 				{
@@ -3503,6 +3521,9 @@ namespace piper {
 						rselector[i] = repo.perform_rotation(rselector[i], angle / 3, vectors(25.86021, 87.9648, -23.32712), vectors(25.8602, -87.9648, -23.32712));
 					}
 				}// replaced 185 by max_y 
+				std::cout << "Right Leg Done \n";
+
+
 				// hip rotation
 				for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++){
 
@@ -3571,6 +3592,30 @@ namespace piper {
 					k++;
 
 				}
+				for (int k = 0; k < lselector.size(); k++)
+				{
+					all_nodes_final.push_back(*lselector[k]);
+				}
+				for (int k = 0; k < rselector.size(); k++)
+				{
+					all_nodes_final.push_back(*rselector[k]);
+				}
+				for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++)
+				{
+					all_nodes_final.push_back(*fem1.get<Node>(*iter));
+				}
+
+
+				//				sort(all_nodes_initial.begin(), all_nodes_initial.end());
+				//				all_nodes_initial.erase(unique(all_nodes_initial.begin(), all_nodes_initial.end()), all_nodes_initial.end());
+
+				//				sort(all_nodes_initial.begin(), all_nodes_initial.end());
+				//				all_nodes_initial.erase(unique(all_nodes_initial.begin(), all_nodes_initial.end()), all_nodes_initial.end());
+
+
+
+//				repo.write_delaunay_input_file("Hip_leg_contour.k", true, all_nodes_initial);
+//				repo.write_delaunay_input_file_hip("Hip_leg_contour_final_run.k", true, all_nodes_final);
 
 
 			}
