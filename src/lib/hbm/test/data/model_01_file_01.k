@@ -51,7 +51,7 @@ SectShll_7000002
 $#   secid    elform      shrf       nip     propt   qr/irid     icomp     setyp
    7000002        16 1.0000000         2 1.0000000         0         0         1
 $#      t1        t2        t3        t4      nloc     marea      idof    edgset
-     0.000     0.000     0.000     0.000-1.0000000     0.000     0.000         0
+     1.200     1.200     1.200     1.200-1.0000000     0.000     0.000         0
 $HMNAME MATS 7000014MATL19_7000014
 *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE
 MATL19_7000014

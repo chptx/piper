@@ -59,24 +59,6 @@ Item {
 
     property int margin: 10
 
-	ListModel {
-		id: parammodel
-		ListElement {
-		    name: "param1"
-		    value: "1.0"
-		}
-		ListElement {
-		    name: "param2"
-		    value: "1.0"
-		}
-		ListElement {
-		    name: "param3"
-		    value: "1.0"
-		}
-	} // ListModel
-
-	
-
 	SplitView {
 	    Layout.fillHeight: true
 	    Layout.fillWidth: true
@@ -159,7 +141,7 @@ Item {
         title: qsTr("Open scaling values ...")
         nameFilters: ["Scaling Values files (*.txt)"]
 		onAccepted: {
-         console.log("Open scaling values")
+         //console.log("Open scaling values")
          myScalingParameter.loadScaling(openScalingValues.fileUrl)
         }
     }

@@ -58,9 +58,11 @@ namespace piper {
 			bool AssociationEntity::parseXml( tinyxml2::XMLElement* element) {
 				//type = TYPE::ENTITY;
 				name = element->Attribute("name");
+                std::string testname(name);
+                std::transform(name.begin(), name.end(), testname.begin(), ::tolower);
 				element = element->FirstChildElement("keyword");
 				entity_idf = keywordParseXml( element);
-				if (name=="Auto")
+                if (testname == "auto")
 					setAuto();
 				return true;
 			}
@@ -80,7 +82,7 @@ namespace piper {
 							throw std::runtime_error(str.str().c_str());
 						}
 						if (femodel->idExist<GroupElements1D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
-							if (name!="Auto") {
+                            if (!isAuto()) {
 								newentity.setName( name);
 								newentity.groupElement1D.insert( femodel->get<GroupElements1D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
 								//metadata.addEntity( newentity);
@@ -92,7 +94,7 @@ namespace piper {
 							}
 						}
 						else if (femodel->idExist<GroupElements2D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
-							if (name!="Auto") {
+                            if (!isAuto()) {
 								newentity.setName( name);
 								newentity.groupElement2D.insert(femodel->get<GroupElements2D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
 								//metadata.addEntity( newentity);
@@ -104,7 +106,7 @@ namespace piper {
 							}
 						}
 						else if (femodel->idExist<GroupElements3D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
-							if (name!="Auto") {
+                            if (!isAuto()) {
 								newentity.setName( name);
 								newentity.groupElement3D.insert(femodel->get<GroupElements3D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
 								//metadata.addEntity( newentity);
@@ -116,7 +118,7 @@ namespace piper {
 							}
 						}
 						else if (femodel->idExist<GroupGroups>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
-							if (name!="Auto") {
+                            if (!isAuto()) {
 								newentity.setName( name);
 								set<Id> vgid=femodel->get<GroupGroups>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->get();
 								for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
@@ -148,7 +150,7 @@ namespace piper {
 								//metadata.addEntity( newentity);
 							}
 						}
-						if (name=="Auto") {
+                        if (isAuto()) {
 							metadata.addEntity( newentity);
 							newentity.groupNode.clear();
 							newentity.groupElement1D.clear();
@@ -156,7 +158,7 @@ namespace piper {
 							newentity.groupElement3D.clear();
 						}
 					}
-					if (name!="Auto")
+                    if (!isAuto())
 						metadata.addEntity( newentity);
 				}
 			}
@@ -165,7 +167,9 @@ namespace piper {
 			bool AssociationLandmarks::parseXml( tinyxml2::XMLElement* element) {
 				//type = TYPE::LANDMARK;
 				name = element->Attribute("name");
-				string typelandmark =element->Attribute("type");
+                std::string testname(name);
+                std::transform(name.begin(), name.end(), testname.begin(), ::tolower);
+                string typelandmark = element->Attribute("type");
 				if (typelandmark=="point") 
 					m_typelandmark = Landmark::Type::POINT;
 				else if (typelandmark=="barycenter") 
@@ -181,14 +185,14 @@ namespace piper {
 				}
 				element = element->FirstChildElement("keyword");
 				entity_idf = keywordParseXml( element);
-				if (name=="Auto")
+                if (testname == "auto")
 					setAuto();
 				return true;
 			}
 
 			void AssociationLandmarks::fillmetadata( FEModel* femodel, Metadata& metadata) {
 				if (entity_idf.size()>0) {
-					if ((name!="Auto") && (entity_idf.size() == 1)) {
+                    if ((!isAuto()) && (entity_idf.size() == 1)) {
 						if (!femodel->idExist<GroupNode>( entity_idf.begin()->m_k(), entity_idf.begin()->m_id().m_id(), entity_idf.begin()->m_id().m_idstr())) {
 							stringstream str;
                             str << "For landmarks: " << name << endl;
