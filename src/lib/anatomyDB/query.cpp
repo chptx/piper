@@ -91,6 +91,8 @@ std::string getEntityDescription(std::string const& name)
 
 bool isEntitySubClassOf(std::string const& name, std::string const& className)
 {
+    if (!exists(name))
+        return false;
     QSqlQuery query;
     query.prepare("SELECT * FROM subClassOf WHERE subClassOf.entity=:name AND subClassOf.subClassOf = :class");
     query.bindValue(":class", QString::fromStdString(className));

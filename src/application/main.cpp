@@ -1,10 +1,10 @@
-#if defined(_MSC_VER) && defined(_DEBUG)
-#undef _DEBUG
+//#if defined(_MSC_VER) && defined(_DEBUG)
+//#undef _DEBUG
 #include <Python.h>
-#define _DEBUG
-#else
-#include <Python.h>
-#endif
+//#define _DEBUG
+//#else
+//#include <Python.h>
+//#endif
 
 #include <QString>
 #include <QApplication>
@@ -43,6 +43,7 @@
 #include <module/iitd/ContourDisplay.h>
 #include "EnvManager.h"
 #include "QTargetLoader.h"
+#include "pathHelper.h"
 
 using namespace piper;
 
@@ -105,7 +106,7 @@ int main(int argc, char *argv[])
 
         // plugin initialization
         QString pluginPath("SofaQtQuickGUI");
-        pluginPath.append(SOFA_BUILD_SUFFIX);
+        pluginPath.append(SOFA_BUILD_SUFFIX); //TODO check that UNIX debug suffix is the same as windows on (ie "_d")
         QPluginLoader pluginLoader(pluginPath);
         // first call to instance() initializes the plugin
         if(0 == pluginLoader.instance())
@@ -114,13 +115,13 @@ int main(int argc, char *argv[])
 #ifdef WIN32
         sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/bin");
 #else
-        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/lib");
-#endif
 
         sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
 
         sofa::helper::system::PluginManager::s_gui_postfix = "qtquickgui";
 
+        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/lib");
+#endif
         QQmlApplicationEngine engine;
         engine.addImportPath("qrc:/");
 

@@ -130,6 +130,11 @@ foreach(sofa_scenes_i ${SOFA_SCENES})
 	endif()
 endforeach()
 
+
+CONFIGURE_FILE(pathHelper.h.in ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h @ONLY)
+LIST(APPEND HEADER_FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h DESTINATION include)
+
 if(NOT MSVC_IDE)
 # sofa scene: copy to build tree
 foreach(SCENE ${SOFA_SCENES})
