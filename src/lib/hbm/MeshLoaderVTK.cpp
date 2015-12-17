@@ -51,11 +51,11 @@ namespace piper {
 			if (m_2DElementMesh == nullptr) { // if it wasnt created yet, create it
 				m_2DElementMesh = vtkSmartPointer<vtkPolyData>::New();
 				m_2DElementMesh->Allocate();
-				// copy vertex data
+				// copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
 				m_2DElementMesh->SetPoints(m_mesh->GetPoints());
 				m_2DElementMesh->GetPointData()->SetScalars(m_mesh->GetPointData()->GetScalars("nid"));
 				m_2DElementMesh->GetPointData()->SetScalars(m_mesh->GetPointData()->GetScalars("eid"));
-				// copy connectivity
+				// copy connectivity - extract only 2D elements from the cell data
 				for (int i = 0; i < m_mesh->GetNumberOfCells(); i++) {
 					vtkCell *curCell = m_mesh->GetCell(i);
 					if (curCell->GetCellType() == VTK_TRIANGLE || curCell->GetCellType() == VTK_QUAD)
