@@ -62,6 +62,13 @@ public:
 	/// E.g. if set to 0.6, clusters that have 60% or more of elements on their boundaries will be considered
 	/// as damage (this should localize small and narrow clusters of elements).</param>
 	void setDamageSizeDef(double damagedClusterSizeDef);
+	
+
+	/// <summary>
+	/// Executes the damage detection.
+	/// </summary>
+	/// <returns>True in case of an error, false in case of success.</returns>
+	bool Update();
 
 };
 
