@@ -19,10 +19,10 @@
 #endif
 #endif
 
-BodyDimPersPiperInterface::BodyDimPersPiperInterface()//:krigingDeformer(nullptr)
+BodyDimPersPiperInterface::BodyDimPersPiperInterface()
 {
     _lastTargetDimensionResult = nullptr;
-    _srcCtrlPt = std::make_shared<std::vector<VectorXd > >();//<double,Dynamic,Dynamic,ColMajor> >();
+    _srcCtrlPt = std::make_shared<std::vector<VectorXd > >();
     _destCtrlPt = std::make_shared<std::vector<VectorXd > >();
 
     srcMesh = std::make_shared<MatrixXd>();
@@ -126,11 +126,11 @@ void BodyDimPersPiperInterface::setControlPoints(piper::hbm::FEModel const& mode
 
 void BodyDimPersPiperInterface::init(piper::hbm::HumanBodyModel const& model, std::shared_ptr<BodyDimensionDataBase> bodyDimDBPtr){
     _bodyDimDB=bodyDimDBPtr;
-    _bodyDimDB->_conv.outputLengthUnit= model.metadata().lengthUnit(); // lengthUnitArg.getValue();//std::string("mm");
+    _bodyDimDB->_conv.outputLengthUnit= model.metadata().lengthUnit();
     _bodyDimDB->_conv.outputWeightUnit=std::string("kg"); //TODOThomasD : ajouter ces unit au modele HBM
 	_bodyDimDB->_conv.outputAgeUnit=std::string("month"); //TODOThomasD : ajouter ces unit au modele HBM
 
-	*_destCtrlPt = *_srcCtrlPt; //TODOThomasD : deplacer cette copie dans la boucle parallelise lors de setctrlpt
+	*_destCtrlPt = *_srcCtrlPt; 
 	_bodyGraph._ctrlPtSrcCoordsVecPtr = _srcCtrlPt;
     _bodyGraph._ctrlPtTargetCoordsVecPtr = _destCtrlPt;
    
@@ -157,21 +157,21 @@ void BodyDimPersPiperInterface::createGraph(){
 
     // au final fabien applique un scale sur toutes les dim pour trunk et ne l'applique pas sur les child du trunk (sauf les jambes ??), donc on fait pareil au moins dans un premier temps
     // et donc les elements deviennent orphan child
-    BodyGraphNode& n_neck = _bodyGraph.addNode(n_trunk,_metadata.NECK->first,"NECK_CIRCUMFERENCE_CENTER",true); //premier vrai questionnement sur la méthode : doit on scaler les points de la circonference avec le spine ou pas ? => le scale de spine doit il vraiment etre selon Y ? et aussi par rapport à orphan ou pas 
-    BodyGraphNode& n_thorax = _bodyGraph.addNode(n_trunk,_metadata.THORAX->first,"CHEST_DEPTH_POSTERIOR",true); //revoir le centre de ces points transformation car il faut en faire faire comme fabien et utiliser une projection d'un point de la colone dans le plan afin de centrer la transformation sur la colone ? d'ailleurs pas sur que ce soit vrai ??
+    BodyGraphNode& n_neck = _bodyGraph.addNode(n_trunk,_metadata.NECK->first,"NECK_CIRCUMFERENCE_CENTER",true); 
+    BodyGraphNode& n_thorax = _bodyGraph.addNode(n_trunk,_metadata.THORAX->first,"CHEST_DEPTH_POSTERIOR",true); 
     BodyGraphNode& n_waist = _bodyGraph.addNode(n_trunk,_metadata.WAIST->first,"WAIST_DEPTH_POSTERIOR",true);
     BodyGraphNode& n_pelvis = _bodyGraph.addNode(n_trunk,_metadata.PELVIS->first,"BUTTOCK_DEPTH_POSTERIOR",true);
     BodyGraphNode& n_shoulderheight = _bodyGraph.addNode(n_trunk,_metadata.SHOULDER_HEIGHT->first,"SITTING_SURFACE_ORIGIN",true); 
     BodyGraphNode& n_shoulder = _bodyGraph.addNode(n_shoulderheight,_metadata.SHOULDER->first,"SHOULDER_ORIGIN",false); 
-    BodyGraphNode& n_rightupperleg = _bodyGraph.addNode(n_trunk,_metadata.RIGHT_UPPER_LEG->first,"RIGHT_LEG_ORIGIN",true); // revoir ce que fait fabien avec les legs et le rapport entre buttock depth et knee height ?? et surtout voir si la hauteur et la profondeur de positionnement de ce point de leg  origin ne devrait pas etre dependant du scale sur le pelvis 
-    BodyGraphNode& n_leftupperleg = _bodyGraph.addNode(n_trunk,_metadata.LEFT_UPPER_LEG->first,"LEFT_LEG_ORIGIN",true); // revoir ce que fait fabien avec les legs et le rapport entre buttock depth et knee height ?? et surtout voir si la hauteur et la profondeur de positionnement de ce point de leg  origin ne devrait pas etre dependant du scale sur le pelvis 
+    BodyGraphNode& n_rightupperleg = _bodyGraph.addNode(n_trunk,_metadata.RIGHT_UPPER_LEG->first,"RIGHT_LEG_ORIGIN",true); 
+    BodyGraphNode& n_leftupperleg = _bodyGraph.addNode(n_trunk,_metadata.LEFT_UPPER_LEG->first,"LEFT_LEG_ORIGIN",true); 
                 
     // il faudra revoir la transformation de cette entitedim, notamment verifier que ce ne serait pas plutot un truc du type standing height - sitting height - knee height = tigh length
-    BodyGraphNode& n_righttigh = _bodyGraph.addNode(n_rightupperleg,_metadata.RIGHT_THIGH->first,"RIGHT_LEG_ORIGIN",true); //reverifier si la longueur de la tigh n'existe pas qqpart ? et si ce n'est pas le parent de tight circumference
-    BodyGraphNode& n_lefttigh = _bodyGraph.addNode(n_leftupperleg,_metadata.LEFT_THIGH->first,"LEFT_LEG_ORIGIN",true); //attention, le centre du scale devrait plutot etre barycentre des points de circumference : => faut il utiliser une autre origine ou un autre graphnode pour positionner la transfo de tigh correctement ?
+    BodyGraphNode& n_righttigh = _bodyGraph.addNode(n_rightupperleg,_metadata.RIGHT_THIGH->first,"RIGHT_LEG_ORIGIN",true); 
+    BodyGraphNode& n_lefttigh = _bodyGraph.addNode(n_leftupperleg,_metadata.LEFT_THIGH->first,"LEFT_LEG_ORIGIN",true); 
                 
-    BodyGraphNode& n_righttighcircum = _bodyGraph.addNode(n_righttigh,_metadata.RIGHT_THIGH_CIRCUMFERENCE->first,"RIGHT_LEG_ORIGIN",false); //reverifier si la longueur de la tigh n'existe pas qqpart ? et si ce n'est pas le parent de tight circumference
-    BodyGraphNode& n_lefttighcircum = _bodyGraph.addNode(n_lefttigh,_metadata.LEFT_THIGH_CIRCUMFERENCE->first,"LEFT_LEG_ORIGIN",false); //attention, le centre du scale devrait plutot etre barycentre des points de circumference : => faut il utiliser une autre origine ou un autre graphnode pour positionner la transfo de tigh correctement ?
+    BodyGraphNode& n_righttighcircum = _bodyGraph.addNode(n_righttigh,_metadata.RIGHT_THIGH_CIRCUMFERENCE->first,"RIGHT_LEG_ORIGIN",false); 
+    BodyGraphNode& n_lefttighcircum = _bodyGraph.addNode(n_lefttigh,_metadata.LEFT_THIGH_CIRCUMFERENCE->first,"LEFT_LEG_ORIGIN",false); 
 
     BodyGraphNode& n_righknee = _bodyGraph.addNode(n_rightupperleg,_metadata.RIGHT_KNEE->first,"RIGHT_MIDPATELLA_LANDMARK",true);
     BodyGraphNode& n_leftknee = _bodyGraph.addNode(n_leftupperleg,_metadata.LEFT_KNEE->first,"LEFT_MIDPATELLA_LANDMARK",true);
@@ -179,17 +179,17 @@ void BodyDimPersPiperInterface::createGraph(){
     BodyGraphNode& n_rightkneeheight = _bodyGraph.addNode(n_rightupperleg,_metadata.RIGHT_KNEE_HEIGHT->first,"RIGHT_MIDPATELLA_LANDMARK",true);
     BodyGraphNode& n_leftkneeheight = _bodyGraph.addNode(n_leftupperleg,_metadata.LEFT_KNEE_HEIGHT->first,"LEFT_MIDPATELLA_LANDMARK",true);
                             
-    BodyGraphNode& n_rightupperlegcircumference = _bodyGraph.addNode(n_righttigh,_metadata.RIGHT_UPPER_LEG_CIRCUMFERENCE->first,"RIGHT_UPPER_LEG_CIRCUMFERENCE_ORIGIN",false); //verifier que cette origine ne serait pas plutot le centre de gravite des point de la circonference plutot que ce point a l'exterieur ?
-    BodyGraphNode& n_leftupperlegcircumference = _bodyGraph.addNode(n_lefttigh,_metadata.LEFT_UPPER_LEG_CIRCUMFERENCE->first,"LEFT_UPPER_LEG_CIRCUMFERENCE_ORIGIN",false); //verifier que cette origine ne serait pas plutot le centre de gravite des point de la circonference plutot que ce point a l'exterieur ?
+    BodyGraphNode& n_rightupperlegcircumference = _bodyGraph.addNode(n_righttigh,_metadata.RIGHT_UPPER_LEG_CIRCUMFERENCE->first,"RIGHT_UPPER_LEG_CIRCUMFERENCE_ORIGIN",false); 
+    BodyGraphNode& n_leftupperlegcircumference = _bodyGraph.addNode(n_lefttigh,_metadata.LEFT_UPPER_LEG_CIRCUMFERENCE->first,"LEFT_UPPER_LEG_CIRCUMFERENCE_ORIGIN",false); 
 
-    BodyGraphNode& n_rightcalf = _bodyGraph.addNode(n_rightkneeheight,_metadata.RIGHT_CALF->first,"RIGHT_CALF_LANDMARK",true); //verifier si on ne peut pas plutot prendre une meilleure origine = centre du barycentre de la circonfrerence
-    BodyGraphNode& n_leftcalf = _bodyGraph.addNode(n_leftkneeheight,_metadata.LEFT_CALF->first,"LEFT_CALF_LANDMARK",true); //verifier si on ne peut pas plutot prendre une meilleure origine = centre du barycentre de la circonfrerence
+    BodyGraphNode& n_rightcalf = _bodyGraph.addNode(n_rightkneeheight,_metadata.RIGHT_CALF->first,"RIGHT_CALF_LANDMARK",true); 
+    BodyGraphNode& n_leftcalf = _bodyGraph.addNode(n_leftkneeheight,_metadata.LEFT_CALF->first,"LEFT_CALF_LANDMARK",true); 
 
-    BodyGraphNode& n_rightankle = _bodyGraph.addNode(n_rightkneeheight,_metadata.RIGHT_ANKLE->first,"RIGHT_ANKLE_LANDMARK",true); //verifier si on ne peut pas plutot prendre une meilleure origine = centre du barycentre de la circonfrerence
-    BodyGraphNode& n_leftankle = _bodyGraph.addNode(n_leftkneeheight,_metadata.LEFT_ANKLE->first,"LEFT_ANKLE_LANDMARK",true); //verifier si on ne peut pas plutot prendre une meilleure origine = centre du barycentre de la circonfrerence
+    BodyGraphNode& n_rightankle = _bodyGraph.addNode(n_rightkneeheight,_metadata.RIGHT_ANKLE->first,"RIGHT_ANKLE_LANDMARK",true); 
+    BodyGraphNode& n_leftankle = _bodyGraph.addNode(n_leftkneeheight,_metadata.LEFT_ANKLE->first,"LEFT_ANKLE_LANDMARK",true); 
 
-    BodyGraphNode& n_rightfoot = _bodyGraph.addNode(n_rightkneeheight,_metadata.RIGHT_FOOT->first,"RIGHT_EEL",true); //verifier si on ne peut pas plutot prendre une meilleure origine = centre du barycentre de la circonfrerence
-    BodyGraphNode& n_leftfoot = _bodyGraph.addNode(n_leftkneeheight,_metadata.LEFT_FOOT->first,"LEFT_EEL",true); //verifier si on ne peut pas plutot prendre une meilleure origine = centre du barycentre de la circonfrerence
+    BodyGraphNode& n_rightfoot = _bodyGraph.addNode(n_rightkneeheight,_metadata.RIGHT_FOOT->first,"RIGHT_EEL",true); 
+    BodyGraphNode& n_leftfoot = _bodyGraph.addNode(n_leftkneeheight,_metadata.LEFT_FOOT->first,"LEFT_EEL",true);
 
     BodyGraphNode& n_rightarm = _bodyGraph.addNode(n_shoulder,_metadata.RIGHT_ARM->first,"RIGHT_ACROMIALE_LANDMARK",true);
     BodyGraphNode& n_leftarm = _bodyGraph.addNode(n_shoulder,_metadata.LEFT_ARM->first,"LEFT_ACROMIALE_LANDMARK",true);
@@ -200,16 +200,16 @@ void BodyDimPersPiperInterface::createGraph(){
     BodyGraphNode& n_rightelbow = _bodyGraph.addNode(n_rightarm,_metadata.RIGHT_ELBOW->first,"RIGHT_ELBOW_TIP",true);
     BodyGraphNode& n_leftelbow = _bodyGraph.addNode(n_leftarm,_metadata.LEFT_ELBOW->first,"LEFT_ELBOW_TIP",true);
 
-    BodyGraphNode& n_rightarmpit = _bodyGraph.addNode(n_shoulder,_metadata.RIGHT_ARMPIT->first,"RIGHT_ACROMIALE_LANDMARK",true); //encore : l'origine de la transformation est certainement plutot le barycentre de la circonference 
-    BodyGraphNode& n_leftarmpit = _bodyGraph.addNode(n_shoulder,_metadata.LEFT_ARMPIT->first,"LEFT_ACROMIALE_LANDMARK",true);//encore : l'origine de la transformation est certainement plutot le barycentre de la circonference 
+    BodyGraphNode& n_rightarmpit = _bodyGraph.addNode(n_shoulder,_metadata.RIGHT_ARMPIT->first,"RIGHT_ACROMIALE_LANDMARK",true); 
+    BodyGraphNode& n_leftarmpit = _bodyGraph.addNode(n_shoulder,_metadata.LEFT_ARMPIT->first,"LEFT_ACROMIALE_LANDMARK",true);
                 
-    //verifier que radiale landmark et les stylion landmark sont bien redimensionnes par les parents respectifs : arm et forearm
+    
 
-    BodyGraphNode& n_rightforearm = _bodyGraph.addNode(n_rightelbow,_metadata.RIGHT_FOREARM->first,"RIGHT_RADIALE_LANDMARK",true); //reverifier si cette dimension anatomique existe et si on est capable de calculer ca ??
+    BodyGraphNode& n_rightforearm = _bodyGraph.addNode(n_rightelbow,_metadata.RIGHT_FOREARM->first,"RIGHT_RADIALE_LANDMARK",true); 
     BodyGraphNode& n_leftforearm = _bodyGraph.addNode(n_leftelbow,_metadata.LEFT_FOREARM->first,"LEFT_RADIALE_LANDMARK",true);
 
-    BodyGraphNode& n_rightforearmcircumference = _bodyGraph.addNode(n_rightforearm,_metadata.RIGHT_FOREARM_CIRCUMFERENCE->first,"RIGHT_FOREARM_LANDMARK",true); //encore : l'origine de la transformation est certainement plutot le barycentre de la circonference 
-    BodyGraphNode& n_leftforearmcircumference = _bodyGraph.addNode(n_leftforearm,_metadata.LEFT_FOREARM_CIRCUMFERENCE->first,"LEFT_FOREARM_LANDMARK",true); //encore : l'origine de la transformation est certainement plutot le barycentre de la circonference 
+    BodyGraphNode& n_rightforearmcircumference = _bodyGraph.addNode(n_rightforearm,_metadata.RIGHT_FOREARM_CIRCUMFERENCE->first,"RIGHT_FOREARM_LANDMARK",true); 
+    BodyGraphNode& n_leftforearmcircumference = _bodyGraph.addNode(n_leftforearm,_metadata.LEFT_FOREARM_CIRCUMFERENCE->first,"LEFT_FOREARM_LANDMARK",true); 
 
     BodyGraphNode& n_righthand = _bodyGraph.addNode(n_rightforearm,_metadata.RIGHT_HAND->first,"RIGHT_WRIST_LANDMARK",true);
     BodyGraphNode& n_lefthand = _bodyGraph.addNode(n_leftforearm,_metadata.LEFT_HAND->first,"LEFT_WRIST_LANDMARK",true);
@@ -263,19 +263,13 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             //TODOThomas : faire des fonction : verifie que les ids (landmark et dimension) existent + genere les calculs + 
             // mets a jour le bon bodygraphnode
             
-            //cosmetic pointers to write more readable code
+            
             auto coords = _bodyGraph._ctrlPtSrcCoordsVecPtr;
             auto destCoords = _bodyGraph._ctrlPtTargetCoordsVecPtr;
             std::map<std::string,unsigned int>& landmark = _bodyGraph.m_landmarkNameIds;
             
 
-            //------------------seated height--------------------
-            //pour être plus fidele à la définition, il faudrait prendre la plan de sitting surface (a definir par landmark) + la longueur projetee sur la normale de ce plan entre le plan et "top of the head"("vertical distance")
-            //dans un premier temps on reste sur les approximations faite par fabien
-            //computing initial distance = distance from the source control point
-            // TODOThomas : Absolument calculer la transformation dans le repere local lie au bassin et plus dans le repere global sur xyz ? voir si c'est pertinent quand on scale toutes les dimensions..
-            // EN FAIT NON => (c'est juste necessaire si on calcule la projection de la longueur sur le vecteur normal au plan hz (sittingplane) mais pas necessaire ici puisqu'on calcule la distance entre 2 pt et qu'on resize toutes les dim
-			
+            
 
             //------------------<seated height
             MatrixXd points4(4,3);
@@ -1190,19 +1184,7 @@ void BodyDimPersPiperInterface::generateTransformations(std::string subjectType,
             //--------------leftArmpit/>-----------------
 
 			
-			/*MatrixXd pts;
-			std::shared_ptr<VectorXd> ABC=std::make_shared<VectorXd>();
-			std::shared_ptr<MatrixXd> ptsP=std::make_shared<MatrixXd>();
-			double D,R;
-
-			pts.resize(4,3);
-			pts.row(0)=coords->at(83).topRows(3);
-			pts.row(1)=coords->at(64).topRows(3);
-			pts.row(2)=coords->at(93).topRows(3);
-			pts.row(3)=coords->at(94).topRows(3);
-			std::cout<<pts<<std::endl;
-			leastSquarePlane(pts,ABC,D,R,ptsP);
-            */
+			
         }
         else{
             throw std::runtime_error("not yet implemented");        
@@ -1271,140 +1253,3 @@ void BodyDimPersPiperInterface::exportTargetControlPoints(piper::hbm::FEModel & 
     else
         throw std::runtime_error("[BodyDimPers] export target control point ; error number of control points to export do not match hbm target control points");
 }
-/*
-void BodyDimPersPiperInterface::compute(bool autoRemoveCtrlPtDuplication, double minDuplicationDist)
-{
-    if(_srcCtrlPt->size() != _destCtrlPt->size() || _srcCtrlPt->size()==0){
-        std::string msg("Error, Source and Target ControlPoints number do not match or are empty, in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
-        throw std::runtime_error(msg.c_str());
-    }
-    try
-    {
-      /*  if(ctrlPtWeight->size()==0)
-            krigingDeformer.reset(new KrigingDeformation(_srcCtrlPt,_destCtrlPt));
-        else
-            krigingDeformer.reset(new KrigingDeformation(_srcCtrlPt,_destCtrlPt,ctrlPtWeight));
-        //krigingDeformer->SetSolverType(KrigingDeformation::partialPivLU);
-        krigingDeformer->FillSystemMatrixDense(autoRemoveCtrlPtDuplication,minDuplicationDist);
-        krigingDeformer->SolveSystemMatrixDense();*/
-   
-/*}
-    catch(std::exception &e){
-        throw ;
-    }
-}*/
-    /*
-void BodyDimPersPiperInterface::reCompute()
-{
-    try
-    {
-       /* if(!krigingDeformer->SolveSystemMatrixDense())
-        {        
-            std::string msg("Error, run compute first - system not initialised."+std::string(__func__)+" in "+std::string(__FILE__)); 
-            throw std::runtime_error(msg.c_str());
-        }*/
-    /*}
-    catch(std::exception &e){
-        throw ;
-    }
-}
-*/
-/*void BodyDimPersPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes)
-{
-   /* if(srcNodes.size()==0 || krigingDeformer==nullptr)
-        throw std::runtime_error("Error, srcNodes matrix is empty or compute was not performed");
-        */
-  /*  try{
-        srcMesh->resize(srcNodes.size(),3);
-        destMesh->resize(srcNodes.size(),3);
-    }
-    catch(std::bad_alloc e)
-    {
-        std::string msg("Bad Alloc creating srcMesh destMesh in function "+std::string(__func__)+" in "+std::string(__FILE__)); 
-        throw std::runtime_error(msg.c_str());
-    }
-
-#ifdef _OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
-    int max_threads = omp_get_max_threads();
-    std::vector<std::tuple<Nodes::const_iterator,Nodes::const_iterator,int> > chunks;
-    chunks.reserve(max_threads); 
-    size_t chunk_size= srcNodes.size() / max_threads;
-    auto cur_iter = srcNodes.begin();
-    for(int i = 0; i < max_threads - 1; ++i)
-    {
-        auto last_iter = cur_iter;
-        std::advance(cur_iter, chunk_size);
-        chunks.push_back(std::make_tuple(last_iter, cur_iter,i*chunk_size));
-    }
-    chunks.push_back(std::make_tuple(cur_iter, srcNodes.end(),(max_threads - 1)*chunk_size));
-
-    #pragma omp parallel shared(chunks)
-    {
-        #pragma omp for
-        for(int i = 0; i < max_threads; ++i){
-            int j = std::get<2>(chunks[i]);
-            for(auto it = std::get<0>(chunks[i]); it != std::get<1>(chunks[i]); ++it,++j){
-                (*srcMesh)(j,0) = (*it).second->getCoordX();
-                (*srcMesh)(j,1) = (*it).second->getCoordY();
-                (*srcMesh)(j,2) = (*it).second->getCoordZ();
-            }
-        }
-    }
-#else
-    int i=0;
-    for(Nodes::const_iterator it = srcNodes.begin() ; it!= srcNodes.end() ; ++it,++i){
-        (*srcMesh)(i,0) = (*it).second->getCoordX();
-        (*srcMesh)(i,1) = (*it).second->getCoordY();
-        (*srcMesh)(i,2) = (*it).second->getCoordZ();
-    }
-#endif
-
-   /* if(!krigingDeformer->ApplyDeformationDense(srcMesh,destMesh))
-           throw std::runtime_error("Error, one or more matrix is empty (_srcCtrlPt, _destCtrlPt, srcMesh) or compute was not performed");
-           */
-    /*
-#ifdef _OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
-    chunks.clear();
-    chunks.reserve(max_threads); 
-    chunk_size= outputNodes->size() / max_threads;
-    cur_iter = outputNodes->begin();
-    for(int i = 0; i < max_threads - 1; ++i)
-    {
-        auto last_iter = cur_iter;
-        std::advance(cur_iter, chunk_size);
-        chunks.push_back(std::make_tuple(last_iter, cur_iter,i*chunk_size));
-    }
-    chunks.push_back(std::make_tuple(cur_iter, outputNodes->end(),(max_threads - 1)*chunk_size));
-
-    #pragma omp parallel shared(chunks)
-    {
-        #pragma omp for
-        for(int i = 0; i < max_threads; ++i){
-            int j = std::get<2>(chunks[i]);
-            for(auto it = std::get<0>(chunks[i]); it != std::get<1>(chunks[i]); ++it,++j)
-                (*it).second->setCoord((*destMesh)(j,0),(*destMesh)(j,1),(*destMesh)(j,2)) ;
-        }
-    }
-#else
-    i=0;
-    for(Nodes::const_iterator it = outputNodes->begin() ; it!= outputNodes->end() ; ++it,++i){
-        (*it).second->setCoord((*destMesh)(i,0),(*destMesh)(i,1),(*destMesh)(i,2)) ;
-    }
-#endif
-
-}
-*/
-/*
-void leastSquarePlane(Ref<MatrixXd> pts, std::shared_ptr<VectorXd> ABC, double& D, double& R, std::shared_ptr<MatrixXd > ptsP ){
-	MatrixXd centroid = pts.rowwise() - pts.colwise().mean();
-	JacobiSVD<MatrixXd> svd(centroid, ComputeThinU | ComputeThinV);
-	MatrixXd::Index minIndex;
-	double minSingularValue = svd.singularValues().minCoeff(&minIndex);
-	*ABC = svd.matrixV().col(minIndex);
-	D=-pts.colwise().mean()*(*ABC);
-	R=(svd.matrixU().col(minIndex)*minSingularValue).norm();
-	*ptsP = pts - ((pts * (*ABC) ).rowwise()+(VectorXd::Ones((*ABC).cols())*D).transpose())*ABC->transpose();
-}
-
-*/
-

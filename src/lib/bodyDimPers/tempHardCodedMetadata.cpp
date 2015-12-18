@@ -180,11 +180,11 @@ namespace BodyDimPers {
                  LEFT_UPPER_LEG = &(* m_entitiesCtrlPtIds.insert(std::make_pair("LEFT_UPPER_LEG",std::vector<unsigned int>())).first);
                  RIGHT_THIGH = &(* m_entitiesCtrlPtIds.insert(std::make_pair("RIGHT_THIGH",std::vector<unsigned int>())).first);
                  LEFT_THIGH = &(* m_entitiesCtrlPtIds.insert(std::make_pair("LEFT_THIGH",std::vector<unsigned int>())).first);
-                 RIGHT_THIGH_CIRCUMFERENCE = &(* m_entitiesCtrlPtIds.insert(std::make_pair("RIGHT_THIGH_CIRCUMFERENCE",std::vector<unsigned int>())).first); //verifier l'interet de cette entite si c'est la meme origine
+                 RIGHT_THIGH_CIRCUMFERENCE = &(* m_entitiesCtrlPtIds.insert(std::make_pair("RIGHT_THIGH_CIRCUMFERENCE",std::vector<unsigned int>())).first); 
                  LEFT_THIGH_CIRCUMFERENCE = &(* m_entitiesCtrlPtIds.insert(std::make_pair("LEFT_THIGH_CIRCUMFERENCE",std::vector<unsigned int>())).first);
                  RIGHT_KNEE = &(* m_entitiesCtrlPtIds.insert(std::make_pair("RIGHT_KNEE",std::vector<unsigned int>())).first);
                  LEFT_KNEE = &(* m_entitiesCtrlPtIds.insert(std::make_pair("LEFT_KNEE",std::vector<unsigned int>())).first);
-                 RIGHT_KNEE_HEIGHT = &(* m_entitiesCtrlPtIds.insert(std::make_pair("RIGHT_KNEE_HEIGHT",std::vector<unsigned int>())).first); //TODOThomas D : verifier l'interet de cette entite si c'est la meme origine ??
+                 RIGHT_KNEE_HEIGHT = &(* m_entitiesCtrlPtIds.insert(std::make_pair("RIGHT_KNEE_HEIGHT",std::vector<unsigned int>())).first); 
                  LEFT_KNEE_HEIGHT = &(* m_entitiesCtrlPtIds.insert(std::make_pair("LEFT_KNEE_HEIGHT",std::vector<unsigned int>())).first);
                  RIGHT_UPPER_LEG_CIRCUMFERENCE = &(* m_entitiesCtrlPtIds.insert(std::make_pair("RIGHT_UPPER_LEG_CIRCUMFERENCE",std::vector<unsigned int>())).first);
                  LEFT_UPPER_LEG_CIRCUMFERENCE = &(* m_entitiesCtrlPtIds.insert(std::make_pair("LEFT_UPPER_LEG_CIRCUMFERENCE",std::vector<unsigned int>())).first);
@@ -213,8 +213,8 @@ namespace BodyDimPers {
                  SPINE_CENTROIDS = &(* m_entitiesCtrlPtIds.insert(std::make_pair("SPINE_CENTROIDS",std::vector<unsigned int>())).first);
 
                 for(unsigned int i=0; i<6 ; ++i ) { (*HEAD).second.push_back(i);}
-                for(unsigned int i=6; i<59 ; ++i ) { (*SPINE).second.push_back(i);} // toujours la question des appartenances ; head origin est il head ou trunk, et la relation entre les entite/dimension est elle child ou orphan_child ?
-                for(unsigned int i=59; i<60 ; ++i ) { (*THORAX).second.push_back(i);} //bon exemple : les points sont ils des points transformes par thorax ? ou par trunk ? => ils sont transforme pour thorax, waist, pelvis(a reverifier) neck, par leur entite/dimension ainsi que par trunk car c'est des children
+                for(unsigned int i=6; i<59 ; ++i ) { (*SPINE).second.push_back(i);} 
+                for(unsigned int i=59; i<60 ; ++i ) { (*THORAX).second.push_back(i);} 
                 for(unsigned int i=60; i<64 ; ++i ) { (*WAIST).second.push_back(i);}
                 (*TRUNK).second.push_back(62); //origine de waist redimensionne par trunk
                 for(unsigned int i=64; i<67 ; ++i ) { (*THORAX).second.push_back(i);}
@@ -222,13 +222,13 @@ namespace BodyDimPers {
                 for(unsigned int i=67; i<79 ; ++i ) { (*SPINE_CENTROIDS).second.push_back(i);}
                 for(unsigned int i=79; i<83 ; ++i ) { (*PELVIS).second.push_back(i);}
                 (*TRUNK).second.push_back(82); //origine de pelvis redimensionne par trunk
-                for(unsigned int i=83; i<87 ; ++i ) { (*SHOULDER).second.push_back(i);} // qttention il faudra creer une autre entite/dimension pour shoulder height et l'entite shoulder height sera le parent de shoulder breatdh ? et probablement orphan child de trunk
-                (*SHOULDER_HEIGHT).second.push_back(86); //origine de shoulder redimensionne par shoulderheight // pas necessaire car redimensionne aussi par shoulder, et comme shoulder est child de shoulderheight, la valeur est ecrase par celle de shoulder
+                for(unsigned int i=83; i<87 ; ++i ) { (*SHOULDER).second.push_back(i);} 
+                (*SHOULDER_HEIGHT).second.push_back(86); 
                 for(unsigned int i=87; i<91 ; ++i ) { (*NECK).second.push_back(i);}
                 for(unsigned int i=91; i<93 ; ++i ) { (*RIGHT_HAND).second.push_back(i);}
                 for(unsigned int i=93; i<95 ; ++i ) { (*RIGHT_ARMPIT).second.push_back(i);}
                 for(unsigned int i=95; i<99 ; ++i ) { (*RIGHT_BICEPS).second.push_back(i);}
-                for(unsigned int i=99; i<101 ; ++i ) { (*RIGHT_ELBOW).second.push_back(i);} //revoir l'origine de elbow / et si c'est un child ou orphan child + si origine fait partie des points de arm ou pas ? notamment parceque elbow tip et radiale landmark sont le meme .. ? et que radiale est bien l'origine de forearm
+                for(unsigned int i=99; i<101 ; ++i ) { (*RIGHT_ELBOW).second.push_back(i);} 
                 (*RIGHT_ELBOW).second.push_back(102);
                 for(unsigned int i=106; i<108 ; ++i ) { (*RIGHT_FOREARM).second.push_back(i);}
                 for(unsigned int i=103; i<107 ; ++i ) { (*RIGHT_FOREARM_CIRCUMFERENCE).second.push_back(i);}
@@ -265,10 +265,10 @@ namespace BodyDimPers {
                 for(unsigned int i=161; i<163 ; ++i ) { (*RIGHT_KNEE).second.push_back(i);} 
                 for(unsigned int i=163; i<164 ; ++i ) { (*RIGHT_UPPER_LEG).second.push_back(i);} //supra / mid patella qui doit etre modifiee par longueur de tigh
                 for(unsigned int i=164; i<165 ; ++i ) { (*RIGHT_KNEE).second.push_back(i);} 
-                for(unsigned int i=165; i<166 ; ++i ) { (*TRUNK).second.push_back(i);} //legs origin redimensionne par trunk (a reverifier si ce n'est pas un raccourci de fabien et qu'il n'y avait pas une autre maniere de faire que je me serait note qqpart ?) (il faudrait probablement les redimensionner aussi par pelvis)
+                for(unsigned int i=165; i<166 ; ++i ) { (*TRUNK).second.push_back(i);} 
                 for(unsigned int i=166; i<170 ; ++i ) { (*LEFT_UPPER_LEG_CIRCUMFERENCE).second.push_back(i);}
                 for(unsigned int i=170; i<173 ; ++i ) { (*LEFT_THIGH_CIRCUMFERENCE).second.push_back(i);}
-                for(unsigned int i=173; i<174 ; ++i ) { (*TRUNK).second.push_back(i);}//legs origin redimensionne par trunk (a reverifier si ce n'est pas un raccourci de fabien et qu'il n'y avait pas une autre maniere de faire que je me serait note qqpart ?) (il faudrait probablement les redimensionner aussi par pelvis)
+                for(unsigned int i=173; i<174 ; ++i ) { (*TRUNK).second.push_back(i);}
                 for(unsigned int i=174; i<178 ; ++i ) { (*RIGHT_UPPER_LEG_CIRCUMFERENCE).second.push_back(i);}
                 for(unsigned int i=178; i<181 ; ++i ) { (*RIGHT_THIGH_CIRCUMFERENCE).second.push_back(i);}
                 for(unsigned int i=181; i<182 ; ++i ) { (*RIGHT_CALF).second.push_back(i);}

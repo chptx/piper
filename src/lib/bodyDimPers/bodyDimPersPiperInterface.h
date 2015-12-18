@@ -39,8 +39,6 @@ public :
 
     void updateTargetControlPoints();
 
-    //void exportTargetControlPoints(std::vector<VectorXd> & piperTargetCtrlPt);
-	//void exportTargetControlPoints(std::vector<hbm::Coord> & piperTargetCtrlPt);
 
     void exportTargetControlPoints(piper::hbm::FEModel & model, piper::hbm::SId const & piperTargetCtrlPt);
 
@@ -55,11 +53,7 @@ public:
 
     void setControlPoints(piper::hbm::FEModel const& model, piper::hbm::SId const& piperSrcCtrlPt);
     
-  //  void compute(bool autoRemoveCtrlPtDuplication=false, double minDuplicationDist=0.0);
-    
-  //  void reCompute();
-
-  //  void applyDeformation(Nodes& srcNodes, Nodes* outputNodes);
+  
 private:
 
 
@@ -76,7 +70,7 @@ std::map<std::string, double>* _lastTargetDimensionResult;
 std::shared_ptr<ArrayXd> ctrlPtWeight;
 std::shared_ptr<MatrixXd> srcMesh ; 
 std::shared_ptr<MatrixXd> destMesh ;
-//std::unique_ptr<KrigingDeformation> krigingDeformer;
+
 };
 
 #endif //KRIGING_PIPER_INTERFACE

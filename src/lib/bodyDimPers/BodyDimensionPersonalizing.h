@@ -9,7 +9,7 @@
 
 using namespace Eigen;
 
-class BodyGraphNode { //TODOThomas : voir si eventuellement on peut forcer la construction des node uniquement par la classe graph (en mettant les constructeur protected et avec des friend class)
+class BodyGraphNode { 
 public:
     BodyGraphNode(std::shared_ptr<std::vector<VectorXd > > ctrlPtCoordsVecPtr);
     BodyGraphNode(std::string name,  std::shared_ptr<std::vector<VectorXd > > ctrlPtCoordsVecPtr, BodyGraphNode* parent, unsigned int originId, bool isOrphan);
@@ -24,7 +24,7 @@ public:
 
     void addPoint(unsigned int id); //add a global coords point to this bodygraphnode, => stores it as a local point
     void recomputeMatricesNPointsLocalCoord(); //if Origin or frame was changed after inserting points into the graphnode, calling this method would recompute local coordinates of the points for the new frame being set
-    void update(const Ref<const MatrixXd > parentTransform); //should it be const or not const ?
+    void update(const Ref<const MatrixXd > parentTransform); 
     
     bool isOrphan();
     bool isOriginAnId();
@@ -49,7 +49,7 @@ private:
     MatrixXd _localToParentMat; /// transformation matrix from local to parent (combination of origin + frame - either to global or parent coordinate system depending on whether the bodygraphnode is an orphan or not)
     MatrixXd _parentToLocalMat; /// transformation matrix from parent to local (combination of origin + frame - either from global or parent coordinate system depending on whether the bodygraphnode is an orphan or not)
 
-    std::map<unsigned int, VectorXd> _localPoints; //ou map ou set : points appartenant à ce bodygraphnode / le map aurait son interet si on conserve la coordonnee locale du point et qu'on ne met pas directement a jour la coord absolue
+    std::map<unsigned int, VectorXd> _localPoints; 
     //std::set<unsigned int> _localPoints;
 
     std::string _name;
@@ -76,16 +76,9 @@ public :
     std::shared_ptr<BodyGraphNode > getNode(std::string entityDimName);
 
 public:
-     std::map<std::string,unsigned int > m_landmarkNameIds; // est ce que c'est un map ou pas ?
-    std::map<std::string, std::vector<unsigned int> > m_entitiesCtrlPtIds; // est ce que c'est un map ou pas ?
+     std::map<std::string,unsigned int > m_landmarkNameIds; 
+    std::map<std::string, std::vector<unsigned int> > m_entitiesCtrlPtIds; 
 
-    //std::vector<VectorXd> ctrlPtSourceCoords; // est ce que c'est un vecteur ou pas ? 
-    //std::vector<VectorXd> ctrlPtTargetCoords; 
-    // => quid des multiples landmark name pour un même point 
-    // => quid des id piper 
-    // => il faudra nécessairement qu'un landmark ou control point puisse avoir soit un name string soit un id ? en tout cas toujours un id de point + un name 
-    //TODOThomasD : revoir les définitions de landmark et control point, et la maniere dont sont définis les id / name ; si un control point est un groupe de node ou contient des coords etc
-   // TODOThomasD : aussi prévoir le fait que des landmarks auront un nom, et des pt de control auront probablement pas de nom mais un ensemble attaché à une entité etc
     std::shared_ptr<BodyGraphNode> _root;
 
 //private :

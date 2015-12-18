@@ -189,17 +189,17 @@ BodyGraph::BodyGraph(){
 BodyGraphNode& BodyGraph::addNode(BodyGraphNode & parent, std::string entityDimName, std::string originLandmarkName, bool orphan){
     if(m_landmarkNameIds.find(originLandmarkName)==m_landmarkNameIds.end())
 		std::cerr<<"[BodyDimensionPersonalizing] BodyGraph::addNode : originLandmarkName not found : "<<originLandmarkName<<std::endl;
-    //retourner un message d'erreur non bloquant
+    
     return addNode(parent, entityDimName, m_landmarkNameIds.at(originLandmarkName), orphan);
 }
 
 BodyGraphNode& BodyGraph::addNode(BodyGraphNode & parent, std::string entityDimName, unsigned int originLandmarkId, bool orphan){
 	if(_ctrlPtSrcCoordsVecPtr->size()<originLandmarkId)
 		std::cerr<<"[BodyDimensionPersonalizing] BodyGraph::addNode : originLandmarkId not found : "<<originLandmarkId<<std::endl;
-    //retourner un message d'erreur non bloquant
+    
     if(m_entitiesCtrlPtIds.find(entityDimName)==m_entitiesCtrlPtIds.end())
 		std::cerr<<"[BodyDimensionPersonalizing] BodyGraph::addNode : entityDimName not found : "<<entityDimName<<std::endl;
-    //retourner un message d'erreur non bloquant
+    
 	std::shared_ptr<BodyGraphNode> node=std::make_shared<BodyGraphNode>(entityDimName, _ctrlPtTargetCoordsVecPtr, &parent, originLandmarkId, orphan);
     if(orphan)
 		parent.addOrphanChild(node);
