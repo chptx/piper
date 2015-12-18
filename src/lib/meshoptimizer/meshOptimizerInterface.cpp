@@ -2,6 +2,7 @@
 
 #include "meshQualityMesquite.h"
 #include "meshQualityVTK.h"
+#include "meshDamageDetector.h"
 #include "meshOptimizer.h"
 
 #include "hbm\MeshLoaderVTK.h"
@@ -35,7 +36,7 @@ namespace piper {
 			else if (m_metricType == METRIC_TYPE::VTK)
                 m_quality = new meshQualityVTK();
 			else if (m_metricType == METRIC_TYPE::SURFSMOOTH)
-				m_quality = new meshQualityMesquite();
+				m_quality = new meshDamageDetector();
         }
 
         void meshOptimizerInterface::setMetric(METRIC_TYPE metric) {
@@ -60,7 +61,7 @@ namespace piper {
             m_quality->setMesh(*m_fem);
         }
 
-
+		void meshOptimizerInterface::setModelBeforeDeformation(piper::hbm::FEModel& hbm) { m_fem_preDeform = &hbm; }
 
         void meshOptimizerInterface::computeMeshQuality() {
             m_quality->computeQuality();

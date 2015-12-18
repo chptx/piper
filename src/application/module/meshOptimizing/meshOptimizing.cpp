@@ -466,7 +466,6 @@ namespace piper {
 			}
 		}
 
-
         void MeshOptimizing::reset() {
             //setOptionBone(true);
             setOptionElementInv(true);

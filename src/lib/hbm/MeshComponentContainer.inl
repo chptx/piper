@@ -142,6 +142,7 @@ namespace piper {
 				return true;
 		}
 
+
 		template< typename Tcomponent>
 		void MeshComponentContainer< Tcomponent>::update() {
 			Map_container new_container;

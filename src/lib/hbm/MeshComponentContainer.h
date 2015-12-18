@@ -69,6 +69,9 @@ namespace piper {
 			Map_container container;
 			const std::string m_type;
 
+			/// <summary>
+			/// Updates this instance.
+			/// </summary>
 			void update();
 
 		};

@@ -3,6 +3,7 @@
 
 #include "hbm/FEModel.h"
 #include "meshQualityAbstract.h"
+#include "meshDamageDetector.h"
 
 #ifdef WIN32
 #	ifdef meshoptimizer_EXPORTS
@@ -33,8 +34,13 @@ namespace piper {
             void setOtimized(bool trueflase);
             METRIC_TYPE getMetric() const;
 
-            void initialize(piper::hbm::FEModel& hbm);
-            void computeMeshQuality();
+            void initialize(piper::hbm::FEModel& hbm);			
+			/// <summary>
+			/// Sets the model in the state before deformation. Use this before invoking mesh damage detection.
+			/// </summary>
+			/// <param name="hbm">The HBM model.</param>
+			void setModelBeforeDeformation(piper::hbm::FEModel& hbm);
+            void computeMeshQuality();		
             void identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem, hbm::VId & vid_ignore);
 
             void optimizeMeshQuality();
@@ -47,12 +53,13 @@ namespace piper {
             double getMinValueMetric3D(meshoptimizer::QualityMetrics const& metric) const;
 
             bool isOptimized() const {return m_isOptimized; };
-            bool isQualityComputed() const { return m_isQualityComputed; };
+            bool isQualityComputed() const { return m_isQualityComputed; };;
 
             void exportQuality(std::string const& filename) const;
 
         private:
             piper::hbm::FEModel* m_fem;
+			piper::hbm::FEModel* m_fem_preDeform; // the model before latest deformation
             meshQualityAbstract* m_quality;
             bool m_isOptimized;
             bool m_isQualityComputed;

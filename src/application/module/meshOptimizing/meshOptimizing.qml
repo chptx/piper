@@ -259,7 +259,7 @@ Item {
                             applyMeshOptim.visible = false
                     }
                 }
-            } // Button
+			} // Button
 			Button{
 				id: smoothMesh
 				anchors.top : applySaveQuality.bottom
