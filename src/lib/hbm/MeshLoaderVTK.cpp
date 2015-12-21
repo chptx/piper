@@ -55,12 +55,13 @@ namespace piper {
 				m_2DElementMesh->SetPoints(m_mesh->GetPoints());
 				m_2DElementMesh->GetPointData()->SetScalars(m_mesh->GetPointData()->GetScalars("nid"));
 				m_2DElementMesh->GetPointData()->SetScalars(m_mesh->GetPointData()->GetScalars("eid"));
+
 				// copy connectivity - extract only 2D elements from the cell data
 				for (int i = 0; i < m_mesh->GetNumberOfCells(); i++) {
 					vtkCell *curCell = m_mesh->GetCell(i);
 					if (curCell->GetCellType() == VTK_TRIANGLE || curCell->GetCellType() == VTK_QUAD)
 						m_2DElementMesh->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
-				}
+				}				
 			}
 			
 			return m_2DElementMesh;

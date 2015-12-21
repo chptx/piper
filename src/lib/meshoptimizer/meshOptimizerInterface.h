@@ -59,7 +59,6 @@ namespace piper {
 
         private:
             piper::hbm::FEModel* m_fem;
-			piper::hbm::FEModel* m_fem_preDeform; // the model before latest deformation
             meshQualityAbstract* m_quality;
             bool m_isOptimized;
             bool m_isQualityComputed;

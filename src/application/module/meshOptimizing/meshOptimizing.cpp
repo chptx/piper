@@ -330,6 +330,8 @@ namespace piper {
             // determine node id of the skin
             hbm::VId vidSkin = hbm->metadata().entity("Skin").getEntityNodesIds(hbm->fem());
 
+			Context::instance().storeModelsState(); //store the state before the optimization is applied
+
             hbm::Id curid;
             std::string curname;
             std::string curkeyword;
@@ -382,14 +384,16 @@ namespace piper {
             modelChanged();
             //
             Context::log() << START << "Compute quality..." << lendl;
-            m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality, &Context::instance().model()));
+            m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality,
+				&Context::instance().model(), &Context::instance().modelOriginal()));
         }
 
-        void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
+		void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm, hbm::HumanBodyModel* hbmOrig) {
 
             if (hbm->fem().getNbElement3D()>0) {
                 if (!myoptimizer->isQualityComputed()) {
                     myoptimizer->initialize(hbm->fem());
+					myoptimizer->setModelBeforeDeformation(hbmOrig->fem());
                     myoptimizer->computeMeshQuality();
                     emit qualityStatusChanged();
                 }

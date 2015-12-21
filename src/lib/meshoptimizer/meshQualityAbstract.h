@@ -50,6 +50,9 @@ namespace piper {
             virtual void setMesh(hbm::FEModel& fem) {
                 m_fem = &fem;
             };
+			virtual void setOriginalMesh(hbm::FEModel& fem) {
+				m_fem_Orig = &fem;
+			};
             virtual void computeQuality()=0;
             virtual void writeQualityResults(std::string const& filename)=0;
             virtual bool getQualityMetrics_2D(QualityMetrics const& metric, hbm::Id& id, double& metricvalue) const=0;
@@ -94,7 +97,8 @@ namespace piper {
 
         protected:
             DIM m_dim;
-            hbm::FEModel* m_fem;
+            hbm::FEModel* m_fem; // the current mesh
+			hbm::FEModel* m_fem_Orig; // original mesh, before any deformation
             std::set<QualityMetrics> m_validmetrics;
 
             bool isValidMetrics(QualityMetrics const& metric) const;

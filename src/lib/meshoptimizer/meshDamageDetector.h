@@ -5,6 +5,7 @@
 #include "vtkPolyData.h"
 #include <boost\container\vector.hpp>
 #include "meshQualityAbstract.h"
+#include "hbm\MeshLoaderVTK.h"
 
 #ifdef WIN32
 #	ifdef meshoptimizer_EXPORTS
@@ -57,9 +58,20 @@ namespace piper {
 			meshDamageDetector(vtkPolyData *original, vtkPolyData *deformed, double dihedralAngleDifThreshold = 0.09, double damagedClusterSizeDef = 0.6);
 
 			void setOriginalModel(vtkPolyData *original);
-			void setDeformedModel(vtkPolyData *deformed);
-			vtkPolyData *getOriginalModel();
-			vtkPolyData *getDeformedModel();
+			void setDeformedModel(vtkPolyData *deformed);			
+			/// <summary>
+			/// Gets the original model polygons.
+			/// </summary>
+			/// <returns>2D elements of the original model</returns>
+			vtkPolyData *getOriginalModelPolys();			
+			/// <summary>
+			/// Gets the deformed model polygons.
+			/// </summary>
+			/// <returns>2D elements of the deformed model</returns>
+			vtkPolyData *getDeformedModelPolys();
+
+			piper::hbm::vtkUnstructuredGridPIPER *getOriginalModel();
+			piper::hbm::vtkUnstructuredGridPIPER *getDeformedModel();
 
 			/// <summary>
 			/// Sets the dihedral angle difference threshold. If the angle between two neighbouring elements
@@ -121,6 +133,8 @@ namespace piper {
 		protected:
 			vtkPolyData *original; // the model before deformation
 			vtkPolyData *deformed; // the model after deformation
+			piper::hbm::vtkUnstructuredGridPIPER m_modelOrig; // vtkUnstructuredGridPIPER representation of the original model
+			piper::hbm::vtkUnstructuredGridPIPER m_model; // vtkUnstructuredGridPIPER representation of the deformed model			
 			double dihedralAngleDifThreshold; // The maximal allowed dihedral angle difference after deformation
 			double damagedClusterSizeDef; // definition of what should be considered a damaged cluster in percentage of elements on its boundary
 			vector<vector<int>> clusters; // vector containing individual clusters (clusters = lists of element IDs)

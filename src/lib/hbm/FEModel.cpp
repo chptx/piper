@@ -22,6 +22,42 @@ namespace piper {
 			//clear();
 		}
 
+	/*	FEModel& FEModel::operator=(const FEModel& other) {
+
+			// ------------- private member --------------
+			m_meshdefnid = other.m_meshdefnid;
+			m_meshdefindex = other.m_meshdefindex;
+			m_meshdefstate = &m_meshdefnid;
+
+			m_isFEmodel = other.m_isFEmodel; // flag: true = femodel generated from FE file parsing
+
+			m_map_restorenid.clear();
+			m_map_restorenid.insert(other.m_map_restorenid.begin(), other.m_map_restorenid.end());
+
+			/// all these have defined operator= that copies the data from the containers, so should be ok?
+			m_gnodes = other.m_gnodes;
+			m_gelem3d = other.m_gelem3d;
+			m_gelem2d = other.m_gelem2d;
+			m_gelem1d = other.m_gelem1d;
+			m_ggroup = other.m_ggroup;
+			m_nodes = other.m_nodes;
+			m_elem3D = other.m_elem3D;
+			m_elem2D = other.m_elem2D;
+			m_elem1D = other.m_elem1D;
+			m_frames = other.m_frames;
+			m_parameters = other.m_parameters;
+
+			m_registorNode = other.m_registorNode;
+			m_registorElement1D = other.m_registorElement1D;
+			m_registorElement2D = other.m_registorElement2D;
+			m_registorElement3D = other.m_registorElement3D;
+			m_registorGroup = other.m_registorGroup;
+			m_registorFrame = other.m_registorFrame;
+			m_registorModelparameter = other.m_registorModelparameter;
+			std::cout << "assignement called" << endl;
+			return *this;
+		}*/
+
 		vector< Id> FEModel::getListNid() const {
 			return m_meshdefstate->getListNid(this);
 		}

@@ -216,8 +216,14 @@ public:
     Q_INVOKABLE void setThreshold(QString metric, const QVariant &value);
 
 
-    void doOptimMesh(hbm::HumanBodyModel* hbm);
-	void doComputeQuality(hbm::HumanBodyModel* hbm);
+    void doOptimMesh(hbm::HumanBodyModel* hbm);	
+	/// <summary>
+	/// Computes quality of the mesh based on a selected metric.
+	/// </summary>
+	/// <param name="hbm">The HBM mesh for which to compute the quality.</param>
+	/// <param name="hbmOrig">The original version of the same HBM mesh - used by some metrics based on comparing the mesh before and after deformation.
+	/// For other metrics it is disregarded, i.e. can be set for example as the same mesh as the previous parameter.</param>
+	void doComputeQuality(hbm::HumanBodyModel* hbm, hbm::HumanBodyModel* hbmOrig);
 	void doSmoothSurface(hbm::HumanBodyModel* hbm);
     void exportQualityfile(std::string const& file) const;
 

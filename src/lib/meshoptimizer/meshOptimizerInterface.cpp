@@ -61,7 +61,10 @@ namespace piper {
             m_quality->setMesh(*m_fem);
         }
 
-		void meshOptimizerInterface::setModelBeforeDeformation(piper::hbm::FEModel& hbm) { m_fem_preDeform = &hbm; }
+		void meshOptimizerInterface::setModelBeforeDeformation(piper::hbm::FEModel& fem)
+		{
+			m_quality->setOriginalMesh(fem);
+		}
 
         void meshOptimizerInterface::computeMeshQuality() {
             m_quality->computeQuality();
@@ -170,13 +173,11 @@ namespace piper {
 				femoptim.set<hbm::Node>(m_fem->get<hbm::Node>(*itn));
 			}
 			myoptimizer.setMesh(femoptim); // set the temp mesh as the current one
-			// create a VTK representation of the femoptim mesh
-			piper::hbm::vtkUnstructuredGridPIPER m_mesh(femoptim);
-			
-			//myoptimizer.optimizeMesh_SurfaceLaplaceSmooth(m_mesh.get2DElements());
-			myoptimizer.optimizeMesh_SurfaceTaubinSmooth(m_mesh.get2DElements());
+			// create a VTK representation of the femoptim mesh		
+			myoptimizer.optimizeMesh_SurfaceLaplaceSmooth(((meshDamageDetector*)m_quality)->getDeformedModelPolys()); // assumes meshDamageDetector is used as the metric, if there are other modules developed have to change this
+			//myoptimizer.optimizeMesh_SurfaceTaubinSmooth(((meshDamageDetector*)m_quality)->getDeformedModelPolys());
 			// propagate the changes back to femoptim
-			m_mesh.updateFEmodelNodes(femoptim);
+			((meshDamageDetector*)m_quality)->getDeformedModel()->updateFEmodelNodes(femoptim);
 		}
 
         void meshOptimizerInterface::optimizeMeshQuality(hbm::Id const id) {
