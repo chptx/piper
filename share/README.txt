@@ -11,13 +11,13 @@ Requirements
 Installation / Run the application
 ----------------------------------
 
-execute script 01-Piper_v0-1/runpiper.bat
+execute script runpiper.bat
 
 Documentation
 -------------
 
-* pdf version: UserManual_Piper.pdf
-* html version: UserManual_Piper_HTML_version.bat
+* html version: UserManual_Piper_HTML_version_0.5.bat
+* documentation for iitd module (contour based trasnformations): PIPER_iitd_doc.pdf
 
 
 Linux x86-64
@@ -69,11 +69,12 @@ kriging: Input Data files for kriging module
 Models & Parser files 
 ---------------------
 
-1: CHILD_LBMC_3YO: Child model (3 years old) in LS-Dyna version and associted parser file (LBMC_3YO_Parsingrules_LSDyna.xml).
-		   Entities and joints are already defined for this model. 
+1: CHILD_LBMC_3YO: Child model (3 years old) in LS-Dyna version and associated description file (CHILD6YO_description_LSDyna.pmr).
+		   Metadata are already defined for this model. 
 
-2: CHILD_LBMC_6YO: Child model (6 years old) in LS-Dyna version and associted parser file (LBMC_6YO_Parsingrules_LSDyna.xml).
+2: CHILD_LBMC_6YO: Child model (6 years old) in LS-Dyna version and associated description file (CHILD3YO-v2-36_description_LSDyna.pmr).
 
-3: GHBMC: parser file for LS-Dyna and Pam-Crash format.
-	  Entities and joints defined in parser files for LS-Dyna formt are defined for GHBMC_M50-O_v4-1-1_2013-09-01 (academeic version of the GHBMC model).
+3: GHBMC: 
+	  - Metadata are defined indescription file (GHBMC_M50_v4-1-1_description_LSDyna.pmr) for GHBMC_M50-O_v4-1-1_2013-09-01 (academic LS-Dyna version of the GHBMC model).
+      - package_iitd: contains contours files for ittd_module positioning / personalizing
 	  
