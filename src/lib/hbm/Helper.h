@@ -11,29 +11,39 @@
 
 #include "types.h"
 
+#define BOOST_FILESYSTEM_NO_DEPRECATED
+#include <boost/filesystem.hpp>
+#include <boost/algorithm/string.hpp>
+
 /** \ingroup libhbm
  * @{
  */
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
+
 namespace piper {
 	namespace hbm {
 
-		// **********************************************************
-		// FilePart utility
-		// **********************************************************
-		struct FileParts
-		{
-			std::string path;
-			std::string name;
-			std::string ext;
-			std::string fullname() const {	return path+name+ext;}
-			//void print() const {
-			//	std::cout << "file directory : " << path << std::endl;
-			//	std::cout << "file           : " <<  name << ext << std::endl<<std::endl;
-			//}
-		};
-		// utility
-		FileParts fileparts(const std::string& filename);
-		FileParts fileparts(const std::string& directory, const std::string& filename);
+        /** Brief returns a string of the absolute path of the file pointed by the parameter path. This is done by adding the prefix path pointed by the parameter originpath.
+        * In case the parameter path is already absolute, it is returned as is.
+        */
+		HBM_EXPORT std::string absolutePath(std::string const& path, std::string const& originpath);
+
+
+        /** Brief returns a string of the relative path of the file pointed by the parameter path. The returned path is relative to the path pointed by the parameter relative_to.
+        */
+        HBM_EXPORT boost::filesystem::path relativePath(const boost::filesystem::path &path, const boost::filesystem::path &relative_to);
+
+		std::string space2underscore(std::string const& text);
+
+
 		std::vector<std::string> split(const std::string &s, char delim);
 		bool dirExists(const char *path);
 		bool fileExists(const char *file);

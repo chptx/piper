@@ -10,60 +10,14 @@ using namespace std;
 namespace piper { 
 	namespace hbm {
 
-		Element::Element(const ElementType& type, const Id& eid, const ElemDef& elemdef): m_type(type), MeshComponent< ElemDef>( eid)  {
-			if (m_order[type].hasOrder) {
-				ElemDef elemdeforder;
-				for (size_t n=0; n<elemdef.size(); n++)
-					elemdeforder.push_back( elemdef[ m_order[type].order[n]-1]);
-				set( elemdeforder);
-			}
-			else
-				set( elemdef);
-		}
+		Element3D::Element3D(): Element<Element3D>( ) {};
 
-		Element::ElmentOrderCont Element::createElmentOrder()
-		{
-			ElmentOrderCont ret;
-			Order order;
-			//
-			ret[ElementType::ELT_HEXA] = order;
-			ret[ElementType::ELT_TETRA] = order;
-			ret[ElementType::ELT_PENTA] = order;
-			ret[ElementType::ELT_PYRA] = order;
-			ret[ElementType::ELT_QUAD] = order;
-			ret[ElementType::ELT_QUAD_THICK] = order;
-			ret[ElementType::ELT_TRI] = order;
-			ret[ElementType::ELT_TRI_THICK] = order;
-			ret[ElementType::ELT_BAR] = order;
-			return ret;
-		}
+		Element3D::Element3D(const Id& nid): Element<Element3D>( nid) {};
 
-		Element::ElmentOrderCont Element::m_order = Element::createElmentOrder();
 
-		void Element::convId( std::map<Id,Id>& map_id) {
-			for (size_t n=0; n<size(); n++) {
-				m_def[n] = map_id[m_def[n]];
-			}
-		}
-
-		void Element::setOrderForType( ElementType type, const VId& vorder) {
-			m_order[type].hasOrder = true;
-			m_order[type].order = vorder;
-		}
-
-		void Element::orderElement() {
-			if (m_order[m_type].hasOrder) {
-				ElemDef newdef;
-				VId order= m_order[m_type].order;
-				for (size_t n=0; n<get().size(); n++) {
-					newdef.push_back( get().at(order.at(n)-1));
-				}
-				set( newdef);
-			}
-		}
-
-		void Element3D::add(FEModel* mesh) {
-			mesh->set( this);
+		void Element3D::setElemDef(const ElemDef& elemdef) {
+			m_type = Element3D::getTypeFromN( elemdef.size());
+			Element<Element3D>::setElemDef( elemdef);
 		}
 
 
@@ -181,6 +135,7 @@ namespace piper {
 				}
 			}
 			// 
+			vector<ElemDef> freeface;
 			if (vface.size()>0) {
 				sort(vface.begin(), vface.end(), CompElem());
 				map< ElemDef, unsigned int, CompElem> elemocurence;
@@ -191,13 +146,12 @@ namespace piper {
 						elemocurence[ *it]++;
 				}
 				// keep only face that appear once
-				vector<ElemDef> freeface;
 				for (map< ElemDef, unsigned int, CompElem>::const_iterator it=elemocurence.begin(); it!=elemocurence.end(); ++it) {
 					if (it->second == 1)
 						freeface.push_back( it->first);
 				}
-				return freeface;
 			}
+			return freeface;
 		}
 
 		ElementType Element3D::getTypeFromN( const int& n) {
@@ -210,8 +164,14 @@ namespace piper {
 			}
 		}
 
-		void Element2D::add(FEModel* mesh) {
-			mesh->set( this);
+		Element2D::Element2D(): Element<Element2D>( ) {};
+
+		Element2D::Element2D(const Id& nid): Element<Element2D>( nid) {};
+
+
+		void Element2D::setElemDef(const ElemDef& elemdef) {
+			m_type = Element2D::getTypeFromN( elemdef.size());
+			Element<Element2D>::setElemDef( elemdef);
 		}
 
 		ElementType Element2D::getTypeFromN( const int& n){
@@ -284,8 +244,13 @@ namespace piper {
 		}
 
 
-		void Element1D::add(FEModel* mesh) {
-			mesh->set( this);
+		Element1D::Element1D(): Element<Element1D>( ) {};
+
+		Element1D::Element1D(const Id& nid): Element<Element1D>( nid) {};
+
+		void Element1D::setElemDef(const ElemDef& elemdef) {
+			m_type = Element1D::getTypeFromN( elemdef.size());
+			Element<Element1D>::setElemDef( elemdef);
 		}
 
 		ElementType Element1D::getTypeFromN( const int& n){

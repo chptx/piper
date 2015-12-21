@@ -1,48 +1,52 @@
 #ifndef ELEMENT_H
 #define ELEMENT_H
 
-#include "MeshComponent.h"
 #include "MeshComponentContainer.h"
-#include "IdGenerator.h"
 
 #include <string>
 #include <assert.h>
+#include <vector>
+#include <map>
+
+#include <iostream>
 
 
 namespace piper {
 	namespace hbm {
-        class FEModel;
-		class Reader;
+		class FEModel;
+		//class Reader;
 
 		// **********************************************************
 		// Element
 		// **********************************************************
 
-        HBM_EXPORT enum class ElementType {ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_QUAD_THICK, ELT_TRI, ELT_TRI_THICK, ELT_BAR, ELT_UNDEFINED};
+		HBM_EXPORT enum  ElementType {ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_QUAD_THICK, ELT_TRI, ELT_TRI_THICK, ELT_BAR, ELT_UNDEFINED};
 
-
-
-		
 
 		typedef std::vector< Id > ElemDef;
-		class Element : public MeshComponent< ElemDef>  {
+		template <typename T>
+		class Element : public MeshComponent< ElemDef, T>  {
 		public:
-			Element(): m_type(ElementType::ELT_UNDEFINED), MeshComponent< ElemDef>() {};
-			Element(const Id& eid): m_type(ElementType::ELT_UNDEFINED), MeshComponent< ElemDef>( eid) {};
-			Element(const ElementType& type, const Id& eid): m_type(type), MeshComponent< ElemDef>( eid)  {};
-			Element(const ElementType& type, const Id& eid, const ElemDef& elemdef);
+
+			//Element(const ElementType& type, const Id& eid, const ElemDef& elemdef);
 			// ------------- interface --------------
 			virtual void convId( std::map<Id,Id>& map_id);
 
 			// ------------- utilities --------------
 			const ElementType& getType() const {return m_type;};
-			virtual void setType(const ElementType& type) {m_type=type;};
 			static void setOrderForType( ElementType type, const VId& vorder) ;
 			void orderElement();
+
+
 
 		protected:
 			ElementType m_type;
 
+			virtual void setElemDef( const ElemDef& elemdef);
+
+            Element(): MeshComponent< ElemDef, T>( ) {}
+            explicit Element(const Id& nid) : MeshComponent< ElemDef, T>(nid) {}
+		
 		private:
 			struct Order {
 				Order(): hasOrder(false) {}
@@ -56,38 +60,61 @@ namespace piper {
 		};
 
 
-		class HBM_EXPORT Element3D: public Element, public IdGenerator<Element3D> {
-		public:
-			Element3D(): Element() {};
-			Element3D(const Id& eid): Element( eid) {};
-			Element3D(const Id& eid, const ElemDef& elemdef): Element(Element3D::getTypeFromN( elemdef.size()), eid, elemdef) {};
-			virtual void add(FEModel* mesh);
+	}
+}
 
-			static ElementType getTypeFromN( const int& n);
+#include "Element.inl" // [TL] TODO: do not include .inl in .h - this is the opposite
+
+namespace piper {
+	namespace hbm {
+
+		class HBM_EXPORT Element3D: public Element<Element3D> {
+			//friend class ModelReader;
+            friend class vtkUnstructuredGridPIPER;
+        public:
+			Element3D();
+            virtual ~Element3D() {}
 
 			static std::vector<ElemDef> extractElement2DfromElement3Ddefinition( std::vector<ElemDef>& elem3d);
+
+			void setElemDef( const ElemDef& elemdef);
+            void set( const ElemDef& elemdef) {setElemDef( elemdef);}
+		protected:
+			static ElementType getTypeFromN( const int& n);
+			explicit Element3D(const Id& nid);
 		};
 
-		class HBM_EXPORT Element2D: public Element, public IdGenerator<Element2D> {
-		public:
-			Element2D(): Element() {};
-			Element2D(const Id& eid): Element( eid) {};
-			Element2D(const Id& eid, const ElemDef& elemdef): Element(Element2D::getTypeFromN( elemdef.size()), eid, elemdef) {};
-			virtual void add(FEModel* mesh);
+		class HBM_EXPORT Element2D: public Element<Element2D> {
+			//friend class ModelReader;
+            friend class vtkUnstructuredGridPIPER;
+        public:
+			Element2D();
+            virtual ~Element2D() {}
 
-			static ElementType getTypeFromN( const int& n);
 			static bool checkFreeEdge( std::vector<ElemDef>& elem2d);
+			void setElemDef( const ElemDef& elemdef);
+            void set( const ElemDef& elemdef) {setElemDef( elemdef);}
+
+		protected:
+			static ElementType getTypeFromN( const int& n);
+			explicit Element2D(const Id& nid);
+
 
 		};
 
-		class Element1D: public Element, public IdGenerator<Element1D> {
-		public:
-			Element1D(): Element() {};
-			Element1D(const Id& eid): Element( eid) {};
-			Element1D(const Id& eid, const ElemDef& elemdef): Element(Element1D::getTypeFromN( elemdef.size()), eid, elemdef) {};
-			virtual void add(FEModel* mesh);
+		class HBM_EXPORT Element1D: public Element<Element1D> {
+			//friend class ModelReader;
+            friend class vtkUnstructuredGridPIPER;
+        public:
+			Element1D();
+            virtual ~Element1D() {}
 
+			void setElemDef( const ElemDef& elemdef);
+            void set( const ElemDef& elemdef) {setElemDef( elemdef);}
+
+		protected:
 			static ElementType getTypeFromN( const int& n);
+			explicit Element1D(const Id& nid);
 
 		};
 
@@ -99,19 +126,19 @@ namespace piper {
 		class Elements3D : public MeshComponentContainer< Element3D> {
 
 		public:
-			Elements3D(): MeshComponentContainer< Element3D>( "ELEMENTS3D")  {};
+            Elements3D(): MeshComponentContainer< Element3D>( "ELEMENTS3D")  {}
 		};
 
 		class Elements2D : public MeshComponentContainer< Element2D> {
 
 		public:
-			Elements2D(): MeshComponentContainer< Element2D>( "ELEMENTS2D")  {};
+            Elements2D(): MeshComponentContainer< Element2D>( "ELEMENTS2D")  {}
 		};
 
 		class Elements1D : public MeshComponentContainer< Element1D> {
 
 		public:
-			Elements1D(): MeshComponentContainer< Element1D>( "ELEMENTS1D")  {};
+            Elements1D(): MeshComponentContainer< Element1D>( "ELEMENTS1D")  {}
 		};
 
 		struct CompElem
@@ -132,8 +159,9 @@ namespace piper {
 		};
 
 		//void removeDuplicateElement( std::vector<ElemDef>& elemdef);
-
 	}
 }
+
+
 
 #endif

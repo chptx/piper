@@ -15,6 +15,9 @@
 #include<iostream>
 
 #include "types.h"
+#include "IdGenerator.h"
+
+#include <map>
 
 namespace piper { 
 	namespace hbm {
@@ -24,35 +27,44 @@ namespace piper {
 			virtual void convId( std::map<Id,Id>& map_id)=0;
 		};
 
-		template< typename Tdef>
-		class MeshComponent: public IBase {
+		template< typename Tdef, typename Tid>
+		class MeshComponent: public IBase, public IdGenerator<Tid> {
 		public:
-			// ------------- constructor --------------
-			MeshComponent(): m_id(0) {};
-			explicit MeshComponent(const Id id): m_id(id) {};
+
+			// ------------- copy-constructor --------------
+			MeshComponent(const MeshComponent& other);
+			// ------------- assignement-operator --------------
+			MeshComponent<Tdef, Tid>& operator=( const MeshComponent<Tdef, Tid>& other );
+			// ------------- destructor --------------
+			~MeshComponent();
+
 			// ------------- interface --------------
-			virtual void convId( std::map<Id,Id>& map_id) {};
+            virtual void convId( std::map<Id,Id>& map_id) {}
 			// ------------- uitilities Id --------------
-			const Id& getId() const {return m_id;};
+            const Id& getId() const {return m_id;}
 			Id& getId() {return m_id;};
-			void setId( const Id& id) {m_id=id;};
+            void setId( const Id& id) {m_id=id;}
 			// ------------- utilities --------------
 			// ------------- uitilities Def --------------
-			Tdef& get() {return m_def;};
-			const Tdef& get() const {return m_def;};
-			void set( const Tdef& def) {m_def=def;};
+            Tdef& get() {return m_def;}
+            const Tdef& get() const {return m_def;}
 			size_t size() const {return m_def.size();}
+            void set( const Tdef& def) {m_def=def;}
+
 		protected:
 			Id m_id;
 			Tdef m_def;
 
-		};
+			// ------------- constructor --------------
+			MeshComponent( );
+			explicit MeshComponent(const Id id);
 
+		};
 
 
 	}
 }
 
-
+#include "MeshComponent.inl"
 #endif
 

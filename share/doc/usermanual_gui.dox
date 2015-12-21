@@ -2,56 +2,83 @@
 
 \tableofcontents
 
-This section provides basic help on the Graphical User Interface (GUI) of the PIPER application.
+This section provides basic help on the Graphical User Interface (GUI) of the Piper application.
 
-\section guiprincipal Main PIPER window
+\section guiprincipal Piper main window
 
 The main window is composed of:
-\li \ref modelmenu : to create from FE files, save and load a PIPER model and update the FE model.
-\li \ref modulselect : to available modules in the PIPER application.
-\li Module output panel: displays output of the current module.
-\li Log message panel: provides information on the current module (Log panel button: show/hide the log panel).
+- \ref secGuiMenuProject : to create from FE files, save and load a Piper model and update the FE model.
+- \ref secGuiMenuTarget : manage project targets
+- \ref modulselect : to available modules in the Piper application.
+- <b>Module area</b> : to display the current module user interface.
+- <b>Log message panel</b>: output status messages from the application and the modules (Log panel button: show/hide the log panel).
 
-\image html gui_01.png "Main PIPER window" 
-\image latex gui_01.png "Main PIPER window" width=0.8\textwidth
+\image html app_mainWindow.png "Piper main window" 
+\image latex app_mainWindow.png "Piper main window" width=0.8\textwidth
 
-\subsection modelmenu Model menu
-Action:\n
-<b>Model -> New:</b>
-Creates a new PIPER model from a finite element human body model. It Requires to select:
-<ol> 
-<li> xml file with rule to parse the format (\ref genstruct)
-<li> xml file with model description (\ref asso)
-<li> FE model file
-</ol>
+\subsection secGuiMenuProject Project menu
+- <b>Project &rarr; New:</b>
+Clear the current project and start with empty model, metadata, environment and target.
+- <b>Project &rarr; Open:</b>
+Open an existing Piper project <tt>.ppj</tt> file.
+- <b>Project &rarr; Save:</b>
+Save the current project, model, metadata, targets and links to the environment definition files.
+- <b>Project &rarr; Import &rarr; Import HBM from vendor files:</b>
+Creates a new Piper model from a finite element human body model in vendor files. It Requires to select:
+  - xml file with rule to parse the format (\ref genstruct)
+  - xml file with model description (\ref modeldescr)
+  - FE model file
+\image html app_importFEModel.png "Import a FE model from vendor files" 
+\image latex app_importFEModel.png "Import a FE model from vendor files" width=0.8\textwidth
+- <b>Project &rarr; Import &rarr; Import Piper HBM:</b>
+Import a Piper model from a <tt>.pmd</tt> file, geometry and metadata.
+- <b>Project &rarr; Export &rarr; Export HBM to vendor files:</b>
+Exports the model (transformed by the Piper application) in a new directory. It Generates a copy of the original Finite Element Model files in the selected output directory with updated node coordinates and updated parameter values.
+- <b>Project &rarr; Export &rarr; Export Piper model:</b>
+Export the Piper model, the geometry in the <tt>.vtu</tt> in the VTK format, and metadata in the <tt>.pmd</tt> file.
+- <b>Manage environment models:</b>
+Add or remove environment models defined in vendor files.
+\image html app_importEnv.png "Manage environment models"
+\image latex app_importEnv.png "Manage environment models" width=0.8\textwidth
+- <b>Quit:</b>
+Quit the application
 
-\image html gui_02.png "create a New model" 
-\image latex gui_02.png "create a New model" width=0.8\textwidth
+\subsection secGuiMenuTarget Target menu
+- <b>Target &rarr; Clear targets:</b>
+Remove all current targets
+- <b>Target &rarr; Import targets:</b>
+Replace the current target list with the list contained in a <tt>.ptt</tt> file.
+- <b>Target &rarr; Export targets:</b>
+Export the current target list to a <tt>.ptt</tt> file.
 
-<b>Model -> Open:</b>
-Opens a PIPER model (the user has to Select the XML file of the PIPER model).\n
-<b>Model -> Save (or save as):</b>
-Saves a PIPER model. Two files are generated (modelname.xml and modelname.vtu).\n
-<b>Model -> Export:</b>
-Exports the model (transformed by PIPER application) in  a new directory. It Generates a copy of the original Finite Element Model files in the selected output directory with the updated node coordinates and model parameter values.\n
+\subsection secGuimoduleParam Module parameters
+
+Some modules have parameters which can be set in the <em>Module Parameters</em> dialog accessible in the Project menu and a tool icon. The meaning of these parameters are described in respective module documentation pages. The modules parameters are saved in the project <tt>.ppj</tt> file.
+
+\image html app_moduleParameter.png "Set modules parameters"
+\image latex app_moduleParameter.png "Set modules parameters" width=0.5\textwidth
 
 \subsection modulselect Module Selection
 
-Available modules integrated in the PIPER application can be selected in the module selection panel. For each module, see the help module section.
+Available modules integrated in the Piper application can be selected in the module selection panel, see \ref pageModules page for documentation on each module.
 
 \subsection display3DContext 3D Display Context
 
-\n \n The interactive navigation is performed using the mouse to :
-\li \b rotate (yaw+pitch) : using right click "press&hold"
-\li \b pan : using middle click "press&hold"
-\li \b zoom : using the scroll wheel
-\li \b rotate (roll) : using right click "press&hold" while "press&holding" the "Ctrl" key
-\li \b center \b view : using double right click on a displayed object
+The interactive navigation is performed using the mouse :
+\li \b rotate (yaw+pitch) : right click "press&hold"
+\li \b pan : middle click "press&hold"
+\li \b zoom : the scroll wheel
+\li \b rotate (roll) : left click "press&hold" while "holding" the "Ctrl" key
+\li <b>center view</b> : double left click on a displayed object
+\li <b>align view on closest axis</b> : double right click any where on the view
 
 \subsubsection secDisplay3dMultiview MultiView
+
 MultiView display is available by drag+dropping the very Top-Right corner of the 3D context towards the left hand side or towards the bottom. Alternatively, the bottom-left corner offers the same functionality in opposite directions.
-\n In order to remove the Multiple views created, one has to operate backward, namely drag+dropping the very Top-Right corner of the multiple (sub) 3D context towards another sub 3D context located on its right side or on its upper side. Alternatively, the bottom left corner offers the same functionality in opposite directions.
-\n The creation order should be reversely followed, for instance in the following image, one of the two vertically stacked 3D display context should be merged (removed) with the other one before trying to remove the remaining left or right 3D display context.
+
+In order to remove the Multiple views created, one has to operate backward, namely drag+dropping the very Top-Right corner of the multiple (sub) 3D context towards another sub 3D context located on its right side or on its upper side. Alternatively, the bottom left corner offers the same functionality in opposite directions.
+
+The creation order should be reversely followed, for instance in the following image, one of the two vertically stacked 3D display context should be merged (removed) with the other one before trying to remove the remaining left or right 3D display context.
 \image html 3ddisplaymultiview.png "3D Display Module : Multiview"
 \image latex 3ddisplaymultiview.png "3D Display Module : Multiview" width=0.8\textwidth
 

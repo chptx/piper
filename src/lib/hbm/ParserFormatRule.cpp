@@ -8,6 +8,9 @@
 #include <string>
 #include <algorithm>
 
+#define BOOST_FILESYSTEM_NO_DEPRECATED
+#include <boost/filesystem.hpp>
+
 using namespace std;
 namespace piper {
 	namespace hbm {
@@ -60,7 +63,7 @@ namespace piper {
 			}
 
 			bool include::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
-				m_include=element->GetText();
+				parseNames(m_include, element);
 				return true;
 			}
 
@@ -82,12 +85,12 @@ namespace piper {
 
 			bool meshComponent::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
 				element=element->FirstChildElement();
-				set<string>  setkw;
+				ParserContext::keywordcont  setkw;
 				while(element!=nullptr) {
 					string cur=element->Name();
 					if (cur!="elementOrdering") {
 						parseNames(setkw, element);
-						p->meshcomp[p->getMeshCompfromString(element->Name())] = setkw;
+						p->setKeywords( element->Name(), setkw);
 						setkw.clear();
 					}
 					else {
@@ -106,9 +109,9 @@ namespace piper {
 					parseIds( order, element);
 					string cur =element->Value();
 					if (cur=="penta")
-						Element::setOrderForType( ElementType::ELT_PENTA, order);
+						Element3D::setOrderForType( ElementType::ELT_PENTA, order);
 					else if (cur=="hexa")
-						Element::setOrderForType( ElementType::ELT_HEXA, order);
+						Element3D::setOrderForType( ElementType::ELT_HEXA, order);
 					element = element->NextSiblingElement();
 				}
 				return false;
@@ -125,7 +128,7 @@ namespace piper {
 
 			void rule::eval( ParserContext* p) {
 				p->contextReset();
-				p->vsourceId.insert( p->curkw);
+				p->vsourceId.insert( p->getCurKw());
 				Term::eval( p);
 			}
 
@@ -166,6 +169,7 @@ namespace piper {
 					body = p->facTerm.Create( element->Name());
 					body->parseXml( element, p);
 				}
+				else return false;
 			}
 
 
@@ -407,8 +411,8 @@ namespace piper {
 				catch(std::exception e) {
 					std::stringstream str;
 					str << e.what() << endl;
-					FileParts fp=fileparts(p->curfile);
-					str << "file :" << fp.name << fp.ext << " at line number " << p->getCountLine()  << endl;
+					boost::filesystem::path curfilePath(p->curfile);
+					str << "file :" << curfilePath.filename() << " at line number " << p->getCountLine() << endl;
 					throw std::runtime_error(str.str().c_str());
 					return ;
 				}
@@ -544,7 +548,9 @@ namespace piper {
 					m_type = "GroupElements1D";
 				else if (contentype=="Group")
 					m_type = "GroupGroups";
-				object::parseXml( element, p); 
+                else 
+                    m_type = "ObjectGroup";
+                object::parseXml(element, p);
 				return true;
 			}
 
@@ -593,14 +599,20 @@ namespace piper {
 				}
 			}
 
-			bool setId::parseXml( tinyxml2::XMLElement* element, ParserContext* p) {
+            void setId::eval(ParserContext* p) {
+                Term::eval(p);
+                Method::eval(p);
+            }
+            
+            bool setId::parseXml(tinyxml2::XMLElement* element, ParserContext* p) {
 				m_methodname = element->Name();
 				m_input.push_back( element->FirstChildElement("variable")->Attribute("name"));
 				m_inputType.push_back( methodContext::MethodInputType::Parsed);
-				if (element->Attribute("source")) {
-					m_input.push_back( element->Attribute("source"));
-					m_inputType.push_back( methodContext::MethodInputType::User);
-				}
+                if (element->FirstChildElement("sourceId")) {
+                    Term* newterm = p->facTerm.Create("sourceId");
+                    newterm->parseXml(element->FirstChildElement("sourceId"), p);
+                    addTerm(newterm);
+                }
 				return true;
 			}
 

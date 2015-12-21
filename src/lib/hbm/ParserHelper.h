@@ -12,9 +12,9 @@
 #	define HBM_EXPORT
 #endif
 
-#include "IdGenerator.h"
-#include "Metadata.h"
 
+#include "Helper.h"
+#include "IdRegistrator.h"
 #include "tinyxml/tinyxml2.h"
 
 #include <vector>
@@ -25,6 +25,7 @@
 namespace piper {
 	namespace hbm {
 		class FEModel;
+		class Metadata;
 		namespace parser {
 
 			/// enum of piper component type
@@ -38,6 +39,11 @@ namespace piper {
 			// enum of type for parser variable
 			enum Type{UNDEF, UIpos, UI, F, C};
 
+
+			template< typename T>
+			bool searchId(const FEModel* fem, Id& idcomp, const std::set<std::string>& key, const Id& id, const std::string& idstr = "none");
+			template< typename T>
+			bool searchId(const FEModel* fem, Id& idcomp, const std::set<std::string>& key, const std::string& idstr, const Id& id = -1);
 
 			template <class T> class Prototype
 			{
@@ -67,7 +73,7 @@ namespace piper {
 				Term() {}
 				virtual void addTerm( Term* t);
 				virtual bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-				virtual Term* Clone() const {return new Term(*this);};
+                virtual Term* Clone() const {return new Term(*this);}
 				virtual void eval( ParserContext* p);
 				virtual void clear();
 			protected:
@@ -79,7 +85,7 @@ namespace piper {
 				TermDescription() {}
 				virtual void addTerm( TermDescription* t);
 				virtual bool parseXml( tinyxml2::XMLElement* element);
-				virtual TermDescription* Clone() const {return new TermDescription(*this);};
+                virtual TermDescription* Clone() const {return new TermDescription(*this);}
 				virtual void fillmetadata( FEModel* femodel, Metadata& metadata);
 				virtual void clear();
 			protected:
@@ -119,10 +125,10 @@ namespace piper {
 				template<class T> const std::vector<T>& get( ) const;
 				template<class T, class U> void setValue( const U& rhs); 
 				virtual VarBase* clone() const=0;
-				virtual void convertIdVendor( std::vector<IdVendor>& idv) const=0;
-				TypeVar getType() const {return m_type;};
-				ParseParam getParam() const {return m_param;};
-				void setParam( const ParseParam& param) { m_param=param;};
+				virtual void convertIdVendor( std::vector<detail::IdVendor>& idv) const=0;
+                TypeVar getType() const {return m_type;}
+                ParseParam getParam() const {return m_param;}
+                void setParam( const ParseParam& param) { m_param=param;}
 			protected:
 				TypeVar m_type;
 				ParseParam m_param;
@@ -133,13 +139,13 @@ namespace piper {
 			public:
 				Var(TypeVar type ):VarBase(type)  {};
 
-				virtual VarBase* clone() const {return(new Var<T>(*this));};
+                virtual VarBase* clone() const {return(new Var<T>(*this));}
 
 				const T& get( const int& n) const {return m_var[n];}
 				const std::vector<T>& get() const {return m_var;}
 				void setValue(const T& var) {m_var.push_back(var);} 
 				size_t size() const {return m_var.size();}
-				void convertIdVendor( std::vector<IdVendor>& idv) const;
+				void convertIdVendor( std::vector<detail::IdVendor>& idv) const;
 
 				template <typename TT>
 				friend std::istream& operator>> (std::istream& is, Var<TT>* obj);
@@ -231,18 +237,18 @@ namespace piper {
 
 			void applyObjectMethod( ParserContext* p);
 
-			template< typename T>
-			static bool searchId(Id& idpiper, const IdVendor& idvendor, const std::set<std::string>& kwsource);
-
-			template< typename T>
-			static bool searchId(Id& idpiper, const IdVendor& idvendor, const std::string& kwsource);
 
 			template<typename T>
-			static void apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
+			static bool apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
 
-			template<typename T>
+            template<typename T>
+            static bool apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::set<std::string>& kw);
+                
+            template<typename T>
 			static std::vector<Id> apply_setId( const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel, const std::string& kw);
 
+            template<typename T>
+            static std::vector<Id> apply_setId(const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel, const std::set<std::string>& kwsource);
 
 			template<typename PoliticMethod>
 			static void applyMethod( const std::vector<Id>& id, const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel);
@@ -262,7 +268,12 @@ namespace piper {
 				static void  Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
 
-			template<typename T>
+            template<typename T>
+            struct apply_setPartFlag {
+                static void  Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
+            };
+            
+            template<typename T>
 			struct apply_setCoord {
 				static void  Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
@@ -304,15 +315,15 @@ namespace piper {
 				static void Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
 
-			template<typename T>
-			struct  apply_setCenter {
-				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
-			};
+			//template<typename T>
+			//struct  apply_setCenter {
+			//	static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			//};
 
-			template<typename T>
-			struct  apply_setAxis {
-				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
-			};
+			//template<typename T>
+			//struct  apply_setAxis {
+			//	static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			//};
 
 
 			template<typename T>
@@ -320,17 +331,17 @@ namespace piper {
 				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
-			template<typename T>
-			struct  apply_setDof {
-				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
-			};
+			//template<typename T>
+			//struct  apply_setDof {
+			//	static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			//};
 
 			template<typename T>
 			struct  apply_setValue {
 				static void Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
 
-			std::vector<IdFormat> keywordParseXml( tinyxml2::XMLElement* element);
+			std::vector<detail::IdFormat> keywordParseXml( tinyxml2::XMLElement* element);
 
 		}//Parser
 	}//hbm

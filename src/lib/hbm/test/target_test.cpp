@@ -1,0 +1,206 @@
+#include <boost/filesystem.hpp>
+
+#include "gtest/gtest.h"
+
+#include "units/units.h"
+#include "hbm/target.h"
+
+using namespace piper;
+using namespace piper::hbm;
+
+class target_test : public ::testing::Test {
+
+protected:
+
+    virtual void SetUp()
+    {
+        targetList.read("data/target_01.ptt");
+    }
+
+    void checkSize()
+    {
+        EXPECT_EQ(6,targetList.size());
+    }
+
+    void checkAnthropometricLengthTarget()
+    {
+        EXPECT_EQ(1, targetList.anthropometricLength.size());
+        AnthropometricLengthTarget const& target = targetList.anthropometricLength.front();
+        EXPECT_TRUE(target.activated);
+        EXPECT_EQ("Left_femur_length", target.name());
+        EXPECT_EQ(units::Length::m, target.lengthUnit);
+        EXPECT_EQ("Left_femur_head", target.landmarkSource);
+        EXPECT_EQ("Left_femur_medial_epicondyle", target.landmarkTarget);
+        EXPECT_EQ(300., target.value());
+    }
+
+    void checkFixedBone()
+    {
+        EXPECT_EQ(1, targetList.fixedBone.size());
+        FixedBoneTarget const& target = targetList.fixedBone.front();
+        EXPECT_TRUE(target.activated);
+        EXPECT_EQ("Fixed_pelvis", target.name());
+        EXPECT_EQ("Pelvic_bone", target.bone);
+    }
+
+    void checkLandmarkTarget()
+    {
+        EXPECT_EQ(1, targetList.landmark.size());
+        LandmarkTarget const& target = targetList.landmark.front();
+        EXPECT_FALSE(target.activated);
+        EXPECT_EQ("Tip_of_the_nose", target.name());
+        EXPECT_EQ(units::Length::m, target.lengthUnit);
+        EXPECT_EQ("Tip_of_the_nose", target.landmark);
+        Coord p; p << 50, 0, 150;
+        EXPECT_TRUE(target.value().isApprox(p));
+    }
+
+    void checkJointTarget()
+    {
+        EXPECT_EQ(1, targetList.joint.size());
+        JointTarget const& target = targetList.joint.front();
+        EXPECT_TRUE(target.activated);
+        EXPECT_EQ("Left_hip", target.name());
+        EXPECT_EQ(units::Length::cm, target.lengthUnit);
+        EXPECT_EQ("Left_hip_joint", target.joint);
+        EXPECT_TRUE(target.value().find(0)==target.value().end());
+        ASSERT_TRUE(target.value().find(1)!=target.value().end());
+        EXPECT_DOUBLE_EQ(45., target.value().at(1));
+        EXPECT_TRUE(target.value().find(2)==target.value().end());
+        ASSERT_TRUE(target.value().find(3)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0.5, target.value().at(3));
+        EXPECT_TRUE(target.value().find(4)==target.value().end());
+        ASSERT_TRUE(target.value().find(5)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0., target.value().at(5));
+        EXPECT_EQ(JointTarget::MaskType({false,true,false,true,false,true}),target.mask());
+    }
+
+    void checkFrameToFrameTarget()
+    {
+        EXPECT_EQ(1, targetList.frameToFrame.size());
+        FrameToFrameTarget const& target = targetList.frameToFrame.front();
+        EXPECT_TRUE(target.activated);
+        EXPECT_EQ("Head_position", target.name());
+        EXPECT_EQ(units::Length::mm, target.lengthUnit);
+        EXPECT_EQ("W_origin", target.frameSource);
+        EXPECT_EQ("B_skull", target.frameTarget);
+
+        ASSERT_TRUE(target.value().find(0)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0.15, target.value().at(0));
+        EXPECT_TRUE(target.value().find(1)==target.value().end());
+        EXPECT_TRUE(target.value().find(2)==target.value().end());
+        ASSERT_TRUE(target.value().find(3)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0.2, target.value().at(3));
+        EXPECT_TRUE(target.value().find(4)==target.value().end());
+        EXPECT_TRUE(target.value().find(5)==target.value().end());
+        EXPECT_EQ(JointTarget::MaskType({true,false,false,true,false,false}),target.mask());
+    }
+
+	void checkScalingParameterTarget()
+	{
+		EXPECT_EQ(1, targetList.scalingparameter.size());
+		ScalingParameterTarget const& target = targetList.scalingparameter.front();
+        EXPECT_FALSE(target.activated);
+		EXPECT_EQ("YoungModulusMaterialtarget", target.name());
+		EXPECT_EQ("YoungModulusMaterial", target.hbmparameter);
+		double checkvalue = 0.52;
+		EXPECT_EQ(checkvalue, target.value());
+	}
+	
+	TargetList targetList;
+};
+
+TEST_F(target_test, size) {
+    checkSize();
+}
+
+TEST_F(target_test, clear) {
+    checkSize();
+    targetList.clear();
+    EXPECT_EQ(0,targetList.size());
+}
+
+TEST_F(target_test, AnthropometricLengthTarget) {
+    checkAnthropometricLengthTarget();
+}
+
+TEST_F(target_test, FixedBoneTarget) {
+    checkFixedBone();
+}
+
+TEST_F(target_test, ScalingParameterTarget) {
+	checkScalingParameterTarget();
+}
+
+
+TEST_F(target_test, LandmarkTarget) {
+	checkLandmarkTarget();
+}
+
+TEST_F(target_test, JointTarget) {
+    checkJointTarget();
+}
+
+TEST_F(target_test, FrameToFrameTarget) {
+    checkFrameToFrameTarget();
+}
+
+TEST_F(target_test, write) {
+    // write current target to tmp
+    boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
+    tmp /= "piper_hbm_test_target.xml";
+    targetList.write(tmp.string());
+
+    // read it
+    targetList.clear();
+    targetList.read(tmp.string());
+    checkSize();
+    checkAnthropometricLengthTarget();
+    checkFixedBone();
+    checkLandmarkTarget();
+    checkJointTarget();
+    checkFrameToFrameTarget();
+	checkScalingParameterTarget();
+}
+
+TEST_F(target_test, convertToUnit) {
+    targetList.convertToUnit(units::Length::mm);
+    {
+        AnthropometricLengthTarget const& target = targetList.anthropometricLength.front();
+        EXPECT_EQ(units::Length::mm, target.lengthUnit);
+        EXPECT_DOUBLE_EQ(300000.,target.value());
+    }
+    {
+        LandmarkTarget const& target = targetList.landmark.front();
+        EXPECT_EQ(units::Length::mm, target.lengthUnit);
+        Coord p; p << 50000, 0, 150000;
+        EXPECT_TRUE(target.value().isApprox(p));
+    }
+    {
+        JointTarget const& target = targetList.joint.front();
+        EXPECT_EQ(units::Length::mm, target.lengthUnit);
+        EXPECT_TRUE(target.value().find(0)==target.value().end());
+        ASSERT_TRUE(target.value().find(1)!=target.value().end());
+        EXPECT_DOUBLE_EQ(450., target.value().at(1));
+        EXPECT_TRUE(target.value().find(2)==target.value().end());
+        ASSERT_TRUE(target.value().find(3)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0.5, target.value().at(3));
+        EXPECT_TRUE(target.value().find(4)==target.value().end());
+        ASSERT_TRUE(target.value().find(5)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0., target.value().at(5));
+    }
+    {
+        FrameToFrameTarget const& target = targetList.frameToFrame.front();
+        EXPECT_EQ(units::Length::mm, target.lengthUnit);
+        ASSERT_TRUE(target.value().find(0)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0.15, target.value().at(0));
+        EXPECT_TRUE(target.value().find(1)==target.value().end());
+        EXPECT_TRUE(target.value().find(2)==target.value().end());
+        ASSERT_TRUE(target.value().find(3)!=target.value().end());
+        EXPECT_DOUBLE_EQ(0.2, target.value().at(3));
+        EXPECT_TRUE(target.value().find(4)==target.value().end());
+        EXPECT_TRUE(target.value().find(5)==target.value().end());
+    }
+
+}
+

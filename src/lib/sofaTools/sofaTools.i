@@ -1,5 +1,11 @@
 %module sofa
 
+//%begin %{
+//#ifdef _MSC_VER
+//#define SWIG_PYTHON_INTERPRETER_NO_DEBUG
+//#endif
+//%}
+
 %include "std_string.i"
 %include "std_vector.i"
 

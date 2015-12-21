@@ -11,19 +11,17 @@ namespace piper {
 	namespace hbm {
 
 
-		template< typename Tdef>
-		class MeshComponentIdName: public MeshComponent<Tdef> {
+		template< typename Tdef, typename Tid>
+		class MeshComponentIdName: public MeshComponent<Tdef, Tid> {
 		public:
-			// ------------- constructor --------------
-			MeshComponentIdName(): m_name("Undefined"), MeshComponent<Tdef>() {};
-			MeshComponentIdName( const Id& id): m_name("Undefined"), MeshComponent<Tdef>( id) {};
-			MeshComponentIdName( const Id& id, const std::string& name): MeshComponent<Tdef>( id), m_name(name) {};
 			// ------------- uitilities  --------------
-			void setName( const std::string& name) {m_name=name;};
-			const std::string& getName() const {return m_name;};
+            void setName( const std::string& name) {m_name=name;}
+            const std::string& getName() const {return m_name;}
 		protected:
 			std::string m_name;
-
+			// ------------- constructor --------------
+            explicit MeshComponentIdName( ): MeshComponent< Tdef, Tid>( ), m_name("Undefined") {}
+            explicit MeshComponentIdName(const Id id): MeshComponent< Tdef, Tid>( id), m_name("Undefined") {}
 		};
 
 	}

@@ -30,7 +30,7 @@ namespace piper {
 			public:
 				ParserModelDescription() {};
 				ParserModelDescription(const std::string& file, ParserContext& context);
-				TermDescription* Clone() const {return new ParserModelDescription(*this);};
+                TermDescription* Clone() const {return new ParserModelDescription(*this);}
 			};
 
 
@@ -39,12 +39,12 @@ namespace piper {
 				AssociationEntity(): m_auto(false) {}
 				bool parseXml( tinyxml2::XMLElement* element);
 				void fillmetadata( FEModel* femodel, Metadata& metadata);
-				TermDescription* Clone() const {return new AssociationEntity(*this);};
+                TermDescription* Clone() const {return new AssociationEntity(*this);}
 				void setAuto() {m_auto=true;}
 				bool isAuto() {return m_auto;}
 			protected:
 				bool m_auto; //for auto association with a dictionnaire
-				std::vector<IdFormat> entity_idf;
+				std::vector<detail::IdFormat> entity_idf;
 			};
 
 
@@ -53,13 +53,13 @@ namespace piper {
 				AssociationLandmarks(): m_auto(false) {}
 				bool parseXml( tinyxml2::XMLElement* element);
 				void fillmetadata( FEModel* femodel, Metadata& metadata);
-				TermDescription* Clone() const {return new AssociationLandmarks(*this);};
+                TermDescription* Clone() const {return new AssociationLandmarks(*this);}
 				void setAuto() {m_auto=true;}
 				bool isAuto() {return m_auto;}
 			protected:
 				bool m_auto; //for auto association with a dictionnaire
 				Landmark::Type m_typelandmark;
-				std::vector<IdFormat> entity_idf;
+				std::vector<detail::IdFormat> entity_idf;
 			};
 
 			class AssociationControlPoint: public TermDescription {
@@ -67,11 +67,11 @@ namespace piper {
 				AssociationControlPoint(){}
 				bool parseXml( tinyxml2::XMLElement* element);
 				void fillmetadata( FEModel* femodel, Metadata& metadata);
-				TermDescription* Clone() const {return new AssociationControlPoint(*this);};
+                TermDescription* Clone() const {return new AssociationControlPoint(*this);}
 			protected:
 				std::string _ctrlPtRole;
 				hbm::Id _id;
-				std::vector<IdFormat> entity_idf;
+				std::vector<detail::IdFormat> entity_idf;
 				//nugget ? TODO
 
 			};
@@ -81,12 +81,12 @@ namespace piper {
 				AssociationJoint() {}
 				bool parseXml( tinyxml2::XMLElement* element);
 				void fillmetadata( FEModel* femodel, Metadata& metadata);
-				TermDescription* Clone() const {return new AssociationJoint(*this);};
+                TermDescription* Clone() const {return new AssociationJoint(*this);}
 			protected:
 				std::string entityA;
 				std::string entityB;
-				IdFormat idFrameA;
-				IdFormat idFrameB;
+				detail::IdFormat idFrameA;
+				detail::IdFormat idFrameB;
 				std::string typeFrameA;
 				std::string typeFrameB;
 				std::vector<bool> dof;
@@ -95,10 +95,11 @@ namespace piper {
 			class Associationparameter: public TermDescription {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element);
-				TermDescription* Clone() const {return new Associationparameter(*this);};
+                TermDescription* Clone() const {return new Associationparameter(*this);}
 				void fillmetadata( FEModel* femodel, Metadata& metadata);
 			protected:
-				std::vector<IdFormat> parameterdescr; 
+				std::string source;
+				std::vector<detail::IdFormat> parameterdescr; 
 			};
 
 			class AssociationContact: public TermDescription {	
@@ -106,13 +107,13 @@ namespace piper {
 				AssociationContact();
 				bool parseXml( tinyxml2::XMLElement* element);
 				void fillmetadata( FEModel* femodel, Metadata& metadata);
-				TermDescription* Clone() const {return new AssociationContact(*this);};
+                TermDescription* Clone() const {return new AssociationContact(*this);}
 			protected:
 				bool keepthickness;
 				double thickness;
 				std::string entity1, entity2;
 				std::string type;
-				IdFormat group1, group2;
+				detail::IdFormat group1, group2;
 			};
 		}
 	}

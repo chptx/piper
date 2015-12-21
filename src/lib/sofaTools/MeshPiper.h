@@ -63,7 +63,7 @@ private:
     std::map<piper::hbm::Id, unsigned int> m_piperIdToIndex; ///< map to convert node piper id to their index in the entity mesh
 
     void addNode(piper::hbm::Node const& node);
-    void addElement(piper::hbm::Element const& elem);
+    void addElement(piper::hbm::Element2D const& elem);
 
 };
 

@@ -1,0 +1,279 @@
+#ifndef PIPER_HBM_TARGET_H
+#define PIPER_HBM_TARGET_H
+
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
+
+#include <string>
+#include <list>
+#include <map>
+#include <array>
+
+#include <tinyxml/tinyxml2.h>
+
+#include <Eigen/Geometry>
+
+#include "units/units.h"
+#include "hbm/types.h"
+
+namespace piper {
+namespace hbm {
+
+/** Base class for classes which represent targets.
+ *
+ * A target classe should define
+ * - a static std::string type(); to return a string representation of their type.
+ * It is used to write/read the target to/from an xml file.
+ * - a value() method to return the value of the target.
+ */
+class HBM_EXPORT AbstractTarget {
+public:
+
+    AbstractTarget() : activated(true) {}
+
+    void setName(std::string const& name) {m_name=name;}
+    std::string const& name() const {return m_name;}
+
+    /// parse this target from \a element
+    virtual void parseXml(const tinyxml2::XMLElement* element);
+
+    /// add xml representation of this target to \a element
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+    /// The norm of the current error
+//    virtual double errorNorm(HumanBodyModel) const = 0;
+
+    bool activated; ///< activate/deactivate a target
+
+protected:
+    /// a target has a name
+    std::string m_name;
+
+};
+
+/** A generic class to represent target units.
+ */
+class HBM_EXPORT TargetUnit {
+public:
+    TargetUnit() : lengthUnit(units::Length::m) {}
+
+    /// parse target unit from \a element
+    virtual void parseXml(const tinyxml2::XMLElement* element);
+
+    /// add xml representation of this target unit to \a element
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+    /// convert the target to \a lengthUnit
+    virtual void convertToUnit(units::Length targetLengthUnit);
+
+    units::Length lengthUnit; ///< length unit of the target
+
+protected:
+    /// do the actual convertion job
+    virtual void doConvertToUnit(units::Length targetLengthUnit) = 0;
+
+};
+
+/** A class to represent an anthropometric length target. It is defined by two landmarks.
+ */
+class HBM_EXPORT AnthropometricLengthTarget : public AbstractTarget, public TargetUnit {
+public:
+    std::string landmarkSource, landmarkTarget;
+
+    /// @return a string representation of the target type
+    static std::string type() {return "AnthropometricLength";}
+
+    double value() const {return m_value;}
+    void setValue(double value);
+
+    void parseXml(const tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+protected:
+    /// the length
+    double m_value;
+    virtual void doConvertToUnit(units::Length targetLengthUnit);
+};
+
+/** A class to represent a landmark position target.
+ */
+class HBM_EXPORT FixedBoneTarget : public AbstractTarget {
+public:
+
+    std::string bone;
+
+    /// @return a string representation of the target type
+    static std::string type() {return "FixedBone";}
+
+    void parseXml(const tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+};
+
+/** A class to represent a landmark position target.
+ */
+class HBM_EXPORT LandmarkTarget : public AbstractTarget, public TargetUnit {
+public:
+
+    std::string landmark;
+
+    /// @return a string representation of the target type
+    static std::string type() {return "Landmark";}
+
+    Coord const& value() const {return m_value;}
+    void setValue(Coord const& value) {m_value=value;}
+
+    void parseXml(const tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+protected:
+    /// the coordinate
+    Coord m_value;
+    virtual void doConvertToUnit(units::Length targetLengthUnit);
+};
+
+/** A generic class to represent a transformation target.
+ */
+class HBM_EXPORT AbstractRigidTransformationTarget : public AbstractTarget, public TargetUnit {
+public:
+
+    /** the key of the map is the coordinate index, it must be in [0,5]
+     * {0:"x"},{1:"y"},{2:"z"},{3:"rx"},{4:"ry"},{5:"rz"}
+     * the value is the target value, angles in radian
+     * \todo: translation should be in m (SI unit)
+     */
+    typedef std::map<unsigned int, double> ValueType;
+
+    /// true: this dof is controlled by the target, false: it is not
+    typedef std::array<bool, 6> MaskType;
+
+    ValueType const& value() const {return m_value;}
+    void setValue(ValueType const& value);
+
+    MaskType mask() const;
+
+    void parseXml(const tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+protected:
+    /// target values for each degrees of freedom of the joint.
+    ValueType m_value;
+    virtual void doConvertToUnit(units::Length targetLengthUnit);
+};
+
+/** A class to represent the position of a joint.
+ */
+class HBM_EXPORT JointTarget : public AbstractRigidTransformationTarget {
+public:
+    std::string joint;
+
+    /// @return a string representation of the target type
+    static std::string type() {return "Joint";}
+
+    void parseXml(const tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+};
+
+/** A class to represent the transformation between two frames.
+ */
+class HBM_EXPORT FrameToFrameTarget : public AbstractRigidTransformationTarget {
+public:
+
+    std::string frameSource, frameTarget;
+
+    /// @return a string representation of the target type
+    static std::string type() {return "FrameToFrame";}
+
+    void parseXml(const tinyxml2::XMLElement* element);
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+};
+
+/** A class to represent a ScalingParameter target.
+*/
+class HBM_EXPORT ScalingParameterTarget : public AbstractTarget {
+public:
+	std::string hbmparameter;
+
+	/// @return a string representation of the target type
+	static std::string type() { return "ScalingParameter"; }
+
+	double const& value() const { return m_value; }
+	void setValue(double const& value) { m_value = value; }
+
+    void parseXml(const tinyxml2::XMLElement* element);
+	virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
+protected:
+	/// the coordinate
+	double m_value;
+};
+
+/** A list of targets.
+ */
+class HBM_EXPORT TargetList {
+public:
+    TargetList() {}
+
+    /// @return true if all target lists are empty
+    bool empty() const;
+
+    /// clear all target lists
+    void clear();
+
+    /// @return the numbe of targets in this target list
+    size_t size();
+
+    /// create a new target of the given \a type and add it to the corresponding list
+    AbstractTarget& addTarget(std::string type);
+
+    /// the list of anthropometric length targets
+    std::list<AnthropometricLengthTarget> anthropometricLength;
+    /// the list of fixed bones
+    std::list<FixedBoneTarget> fixedBone;
+    /// the list of landmark targets
+    std::list<LandmarkTarget> landmark;
+    /// the list of joint targets
+    std::list<JointTarget> joint;
+    /// the list of frame transformation targets
+    std::list<FrameToFrameTarget> frameToFrame;
+    /// the list of scalingParameter targets
+	std::list<ScalingParameterTarget> scalingparameter;
+
+    /** Parse targetList from \a xmlElement
+     */
+    void parseXml(const tinyxml2::XMLElement* parentElement);
+    /** Read targetList from file \a filename
+     */
+    void read(std::string const& filename);
+    /** Serialize targetList to \a xmlElement
+     */
+    void serializeXml(tinyxml2::XMLElement* parentElement) const;
+    /** Write targetList to file \a filename
+     */
+    void write(std::string const& filename) const;
+
+    void convertToUnit(units::Length targetLengthUnit);
+
+private:
+    template<class TargetType>
+    void targetSerializeXml(TargetType const& target, tinyxml2::XMLElement* xmlTargetList) const
+    {
+        tinyxml2::XMLElement* xmlTarget = xmlTargetList->GetDocument()->NewElement("target");
+        xmlTarget->SetAttribute("type", target.type().c_str());
+        target.serializeXml(xmlTarget);
+        xmlTargetList->InsertEndChild(xmlTarget);
+    }
+};
+
+} // namespace hbm
+} // namespace piper
+
+#endif // PIPER_HBM_TARGET_H

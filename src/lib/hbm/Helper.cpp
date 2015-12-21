@@ -3,53 +3,75 @@
 #include <sstream>
 #include <sys/stat.h>
 #include <fstream>
+#include <string>
 
 using namespace std;
+
+
+
 namespace piper { 
 	namespace hbm {
 
-		FileParts fileparts(const string& directory, const string& filename)
-		{
-
-			const string os_pathsep("/");
-
-			int idx0 = directory.rfind(os_pathsep);
-			int idx1 = filename.rfind(".");
-
-			FileParts fp;
-			if (directory.length()==0) fp.path.clear() ;
+		std::string absolutePath(std::string const& inputpath, std::string const& originpath) {
+			boost::filesystem::path path(inputpath);
+			if (path.is_absolute())
+				return inputpath;
 			else {
-				if (idx0 == directory.npos) fp.path = directory;
-				else fp.path = directory + os_pathsep;
+				boost::filesystem::path absolutePath(originpath);
+				absolutePath /= inputpath;
+				return  absolutePath.string();
+			}
+		}
+
+		// boost::filesystem doesn't have this functionnality !
+		boost::filesystem::path relativePath(const boost::filesystem::path &path, const boost::filesystem::path &relative_to)
+		{
+			namespace fs = boost::filesystem;
+
+            if (path.empty())
+                return path;
+
+			// create absolute paths
+			fs::path p = fs::absolute(path);
+			fs::path r = fs::absolute(relative_to);
+
+			// if root paths are different, return absolute path
+			if (p.root_path() != r.root_path())
+				return p;
+
+			// initialize relative path
+			fs::path result;
+
+			// find out where the two paths diverge
+			fs::path::const_iterator it_path = p.begin();
+			fs::path::const_iterator it_relative_to = r.begin();
+			while (*it_path == *it_relative_to && it_path != p.end() && it_relative_to != r.end()) {
+				++it_path;
+				++it_relative_to;
 			}
 
-			//if (idx0 == directory.npos && directory.length()>0) fp.path = directory;
-			//else if (idx0 == directory.npos && directory.length()==0) fp.path.clear() ;
-			//else if (idx0 != directory.npos && directory.length()>0) fp.path = directory + os_pathsep;;
-			//else fp.path = directory.substr(0,idx0+1);
-			//else fp.path = directory + os_pathsep;
-			fp.name = filename.substr(0,idx1);
-			fp.ext  = filename.substr(idx1);
+			// add "../" for each remaining token in relative_to
+			while (it_relative_to != r.end()) {
+				result /= "..";
+				++it_relative_to;
+			}
 
-			return fp;
+			// add remaining path
+			while (it_path != p.end()) {
+				result /= *it_path;
+				++it_path;
+			}
+
+			return result;
 		}
-
-		FileParts fileparts(const string& filename)
+	
+	string space2underscore(string const& text)
 		{
-
-			const string os_pathsep("/");
-
-			int idx0 = filename.rfind(os_pathsep);
-			int idx1 = filename.rfind(".");
-
-			FileParts fp;
-			if (idx0 == filename.npos) fp.path.clear() ;
-			else fp.path = filename.substr(0,idx0+1);
-			fp.name = filename.substr(idx0+1,idx1-idx0-1);
-			fp.ext  = filename.substr(idx1);
-
-			return fp;
+			string textreturn( text);
+			replace(textreturn.begin(), textreturn.end(), ' ', '_');
+			return textreturn;
 		}
+
 
 		std::vector<std::string> split(const std::string &s, char delim) {
 			std::vector<std::string> elems;

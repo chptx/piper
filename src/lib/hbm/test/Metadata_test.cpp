@@ -4,8 +4,11 @@
 
 #include "version.h"
 #include "hbm/Metadata.h"
+#include "hbm/FEModel.h"
+#include "TestHelper.h"
 
 #include "gtest/gtest.h"
+#include "TestHelper.h"
 
 using namespace piper::hbm;
 
@@ -14,13 +17,13 @@ class Metadata_test : public ::testing::Test {
 protected:
 
     virtual void SetUp() {
-        metadata.read("data/model_01.xml");
+        metadata.read("data/model_01.pmd");
     }
 
     void checkSource() {
         EXPECT_TRUE(boost::filesystem::equivalent("data/model_01.dyn", metadata.sourcePath()));
-        EXPECT_TRUE(boost::filesystem::equivalent("data/model_01_description_LSDyna.xml", metadata.rulePath()));
-		boost::filesystem::path full_path_check = boost::filesystem::system_complete("../../../../share/formatrules/Formatrules_LSDyna_Fixed.xml");
+        EXPECT_TRUE(boost::filesystem::equivalent("data/model_01_description_LSDyna.pmr", metadata.rulePath()));
+		boost::filesystem::path full_path_check = boost::filesystem::system_complete("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr");
         EXPECT_TRUE(boost::filesystem::equivalent( full_path_check, metadata.sourceFormat()));
     }
 
@@ -92,12 +95,54 @@ protected:
 		EXPECT_TRUE( metadata.contact( "contact_2").keepThickness());
 	}
 
-	Metadata metadata;
+	void checkHbmParameters() {
+		EXPECT_EQ(4, metadata.hbmParameters().size());
+		
+		EXPECT_TRUE(metadata.hasHbmParameter("density_1"));
+		EXPECT_EQ("density", metadata.hbmParameter("density_1").source());
+		EXPECT_EQ(1.0, metadata.hbmParameter("density_1").scaleFactor());
+		VId vcheck;
+		vcheck.push_back(5);
+		EXPECT_TRUE(VectorMatch(vcheck, metadata.hbmParameter("density_1").FEparameters));
+		
+		EXPECT_TRUE(metadata.hasHbmParameter("density_2"));
+		EXPECT_EQ("density", metadata.hbmParameter("density_2").source());
+		EXPECT_EQ(1.0, metadata.hbmParameter("density_2").scaleFactor());
+		vcheck.clear();
+		vcheck.push_back(4);
+		vcheck.push_back(6);
+		EXPECT_TRUE(VectorMatch(vcheck, metadata.hbmParameter("density_2").FEparameters));
+		
+		EXPECT_TRUE(metadata.hasHbmParameter("youngmodulus_1"));
+		EXPECT_EQ("youngmodulus", metadata.hbmParameter("youngmodulus_1").source());
+		EXPECT_EQ(1.0, metadata.hbmParameter("youngmodulus_1").scaleFactor());
+		vcheck.clear();
+		vcheck.push_back(5);
+		vcheck.push_back(6);
+		EXPECT_TRUE(VectorMatch(vcheck, metadata.hbmParameter("youngmodulus_1").FEparameters));
+		
+		EXPECT_TRUE(metadata.hasHbmParameter("thickness_1"));
+		EXPECT_EQ("thickness", metadata.hbmParameter("thickness_1").source());
+		EXPECT_EQ(1.0, metadata.hbmParameter("thickness_1").scaleFactor());
+		vcheck.clear();
+		vcheck.push_back(0);
+		vcheck.push_back(1);
+		vcheck.push_back(2);
+		vcheck.push_back(3);
+		EXPECT_TRUE(VectorMatch(vcheck, metadata.hbmParameter("thickness_1").FEparameters));
+
+	}
+	
+    Metadata metadata;
 
 };
 
 TEST_F(Metadata_test, version) {
     // for now nothing to test
+}
+
+TEST_F(Metadata_test, parameter) {
+    checkHbmParameters();
 }
 
 TEST_F(Metadata_test, source) {
@@ -131,29 +176,32 @@ TEST_F(Metadata_test, landmarks) {
 
 TEST_F(Metadata_test, landmarkPoint) {
     Metadata metadata;
-    metadata.read("data/model_landmarkPosition.xml");
+    metadata.read("data/model_landmarkPosition.pmd");
     FEModel fem;
     fem.readModel("data/model_landmarkPosition.vtu");
     Coord p; p << 1. , 2. , 3. ;
     EXPECT_TRUE(metadata.landmark("testPoint").position(fem).isApprox(p));
+    fem.clear();
 }
 
 TEST_F(Metadata_test, landmarkBarycenter) {
     Metadata metadata;
-    metadata.read("data/model_landmarkPosition.xml");
+    metadata.read("data/model_landmarkPosition.pmd");
     FEModel fem;
     fem.readModel("data/model_landmarkPosition.vtu");
     Coord p; p << 3. , 1. , 5. ;
     EXPECT_TRUE(metadata.landmark("testBarycenter").position(fem).isApprox(p));
+    fem.clear();
 }
 
 TEST_F(Metadata_test, landmarkSphere) {
     Metadata metadata;
-    metadata.read("data/model_landmarkPosition.xml");
+    metadata.read("data/model_landmarkPosition.pmd");
     FEModel fem;
     fem.readModel("data/model_landmarkPosition.vtu");
     Coord p; p << 2. , 2. , -2. ;
     EXPECT_TRUE(metadata.landmark("testSphere").position(fem).isApprox(p));
+    fem.clear();
 }
 
 TEST_F(Metadata_test, joints) {
@@ -164,10 +212,14 @@ TEST_F(Metadata_test, contacts) {
 	checkContacts();
 }
 
+TEST_F(Metadata_test, parameters) {
+	checkHbmParameters();
+}
+
 TEST_F(Metadata_test, write) {
     // write current model to tmp
     boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
-    tmp /= "piper_hbm_test_metadata.xml";
+    tmp /= "piper_hbm_test_metadata.pmd";
     metadata.write(tmp.string());
 
     // read it

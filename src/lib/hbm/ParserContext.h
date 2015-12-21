@@ -28,10 +28,10 @@ namespace piper {
 			class ParserContext {
 			private:
 				struct formatinfo {
-					formatinfo() : format("undefined"), inckw("none"), separator("none") {}
+					formatinfo() : format("undefined"), separator("none") {}
 					std::string format;
 					std::vector<std::string> commcar;
-					std::string inckw;
+					std::set<std::string> inckw;
 					std::string separator;
 				};
 
@@ -52,8 +52,6 @@ namespace piper {
 
 				typedef std::map<std::string, MESHCOMP> Map_Comp_String;
 				typedef std::map<std::string, Term*> KeywordParserCont;
-				typedef std::set<std::string> keywordcont;
-				typedef std::map<MESHCOMP, keywordcont> MeshCompCont;
 				
 				static Map_Comp_String m_mapCompstr;
 				static Map_Comp_String create_mapCompstr(); 
@@ -62,6 +60,8 @@ namespace piper {
 				~ParserContext();
 
 				typedef std::string Kw;
+				typedef std::set<std::string> keywordcont;
+				typedef std::map<MESHCOMP, keywordcont> MeshCompCont;
 
 				/// stream for input file
 				std::ifstream* stream;
@@ -75,8 +75,7 @@ namespace piper {
 				Factory<TermDescription> facTermDescription;
 				/// container of format information
 				formatinfo m_format;
-				/// container of keyword registered for each piper component				
-				MeshCompCont meshcomp;
+
 				///container of keyword parsing rule for each registered keyword
 				KeywordParserCont keywordrules;
 				/// container for association
@@ -90,8 +89,6 @@ namespace piper {
 				bool resultcondition;
 				/// current parser status: curfile
 				std::string curfile;
-				/// current parser status: rcurrent keyword
-				Kw curkw;
 				/// current parser status: rcurrent line fo file
 				std::string curline;
 
@@ -133,9 +130,10 @@ namespace piper {
 				/// go to next line with registered keywords in keywrds list nd copy non parser keywrods to ouputstream file
 				bool copykeyword( );
 				/// set parsing mode: parse only keyword related to nodes and elements
-				void setParsgingMode_Mesh() {
+				void setParsgingMode_Mesh( ) {
 					m_actionType = ActionType::PARSE;
 					m_option=OPTION::MESH_ONLY;
+					//m_trame=trame;
 					checkKwList();
 					defineKwList();
 				}
@@ -157,16 +155,32 @@ namespace piper {
 				bool isParsing() const{ return m_actionType == ActionType::PARSE;}
 				/// return true if updating
 				bool isUpdating() const{ return m_actionType == ActionType::UPDATE;	}
+				///// return true if parse environement model
+				//bool isParsingEnv() const { return (m_option == OPTION::MESH_ONLY && m_trame.length() > 0);}
+				//std::string getTrame() const {return m_trame;};
 				/// return current line counter
-				unsigned int getCountLine() const { return m_countline;};
-				
+                unsigned int getCountLine() const { return m_countline;}
+				/// return current kw
+				Kw getCurKw() const {return curkw;}
+				/// return set of kw associated with a component
+				keywordcont getKeywords( MESHCOMP meshcomponent) const;
+				/// return current parsed keyword
+				Kw getParsedKw() const {return curkw;}
+				/// set of kw associated with a component
+				void setKeywords( std::string const& str, ParserContext::keywordcont const setkw);
+
 			private:				
 				ActionType m_actionType;
 				OPTION m_option;
+				//std::string m_trame;
 				///line counter
 				unsigned int m_countline;
 				/// container of registered keyword
 				keywordcont m_keywordlist;
+				/// current parser status: rcurrent keyword
+				Kw curkw;
+				/// container of keyword registered for each piper component				
+				MeshCompCont meshcomp;
 
 				/// utilities function: return true if a required keyword is in testline
 				bool isRequestedkeyword( std::string& testline);

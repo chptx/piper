@@ -20,8 +20,8 @@ namespace piper {
 
 		public:
 			// ------------- constructor --------------
-			MeshComponentContainer() {};
-			MeshComponentContainer( const std::string& type): m_type(type) {};
+            MeshComponentContainer() {}
+            MeshComponentContainer( const std::string& type): m_type(type) {}
 			// ------------- copy-constructor --------------
 			MeshComponentContainer( const MeshComponentContainer& other );
 			// ------------- Assignment operator --------------
@@ -34,9 +34,6 @@ namespace piper {
 			virtual void clear();
 			// ------------- utilities --------------
 
-
-
-			//void setEntity( const Tcomponent* entity);
 			void setEntity( Tcomponent* entity);
 			void concatenate(MeshComponentContainer<Tcomponent>& other);
 			Tcomponent* getEntity(const Id& id);
@@ -44,7 +41,6 @@ namespace piper {
 			void delEntity(const Id id);
 			void delEmpty();
 			void delEmpty( std::vector<Id>& vid);
-			//Tcomponent_ptr getEntity( const Id& id) const;
 			size_t size() const;
 			Id getMinId() const;
 			Id getMaxId() const;
@@ -62,18 +58,16 @@ namespace piper {
 			const_iterator begin() const { return container.begin(); }
 			iterator end() { return container.end(); }
 			const_iterator end() const { return container.end(); }
-			Id curId(const_iterator it) const {return it->first;};
-			Tcomponent* curDef(const_iterator it) const {return it->second;};
-			Id curId(iterator it) {return it->first;};
-			Tcomponent* curDef(iterator it) {return it->second;};
+            Id curId(const_iterator it) const {return it->first;}
+            Tcomponent* curDef(const_iterator it) const {return it->second;}
+            Id curId(iterator it) {return it->first;}
+            Tcomponent* curDef(iterator it) {return it->second;}
 
 
 
 		protected:
 			Map_container container;
 			const std::string m_type;
-
-
 
 			void update();
 

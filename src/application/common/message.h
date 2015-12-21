@@ -20,8 +20,10 @@ PIPERCOMMON_EXPORT QTextStream& SUCCESS(QTextStream& out);
 
 PIPERCOMMON_EXPORT QTextStream& INFO(QTextStream& out);
 
+/// print START and start a timer
 PIPERCOMMON_EXPORT QTextStream& START(QTextStream& out);
 
+/// print DONE and display the duration from the previous START
 PIPERCOMMON_EXPORT QTextStream& DONE(QTextStream& out);
 
 PIPERCOMMON_EXPORT QTextStream& WARNING(QTextStream& out);
