@@ -4165,6 +4165,73 @@ namespace piper {
 				
 				double totallast = 0, xa, ya, za;
 
+
+
+
+
+
+
+				//get landmark
+				nid_content;
+				if (meta_ent.hasLandmark("flexion_axis_hip_a"))
+				{
+					SId idgroupe = meta_ent.landmark("flexion_axis_hip_a").groupNode;
+					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
+					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+						nid_content = fem.get<GroupNode>(*it)->get();
+				}
+				Coord coord = fem.get<Node>(*nid_content.begin())->get();
+				vectors flexion_axis_hip_a(coord[0], coord[1], coord[2]);
+
+
+				//get landmark
+				if (meta_ent.hasLandmark("flexion_axis_hip_b"))
+				{
+					SId idgroupe = meta_ent.landmark("flexion_axis_hip_b").groupNode;
+					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
+					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+						nid_content = fem.get<GroupNode>(*it)->get();
+
+				}
+				coord = fem.get<Node>(*nid_content.begin())->get();
+				vectors flexion_axis_hip_b(coord[0], coord[1], coord[2]);
+
+/*				//get landmark
+				if (meta_ent.hasLandmark("femur_twist_axis_a_right"))
+				{
+					SId idgroupe = meta_ent.landmark("femur_twist_axis_a_right").groupNode;
+					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
+					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+						nid_content = fem.get<GroupNode>(*it)->get();
+
+				}
+				coord = fem.get<Node>(*nid_content.begin())->get();
+				vectors femur_twist_axis_a_right(coord[0], coord[1], coord[2]);
+
+				//get landmark
+				if (meta_ent.hasLandmark("femur_twist_axis_b_right"))
+				{
+					SId idgroupe = meta_ent.landmark("femur_twist_axis_b_right").groupNode;
+					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
+					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+						nid_content = fem.get<GroupNode>(*it)->get();
+
+				}
+				coord = fem.get<Node>(*nid_content.begin())->get();
+				vectors femur_twist_axis_b_right(coord[0], coord[1], coord[2]);
+
+
+
+				*/
+
+
+
+
+
+
+
+
+
 /*				xa = 68.576805;
 				ya = -121.11000;
 				za = -113.40199;
