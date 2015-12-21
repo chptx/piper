@@ -3167,7 +3167,7 @@ namespace piper {
 
 
 
-
+			/*
 			void OnFlexionLeftHip(double angle, std::vector<Node*> vec_spline_new, set<Id> sidnodes, set<Id> tempselector, FEModel const& fem, FEModel& fem1, std::map<Id, ModCoord>* modcords){
 
 				float ratio = 0;
@@ -3619,7 +3619,8 @@ namespace piper {
 
 
 			}
-
+			*/
+			/*
 			void OnFlexionLeftHipRight(double angle, std::vector<Node*> vec_spline_new, set<Id> sidnodes, set<Id> tempselector, FEModel const& fem, FEModel& fem1, std::map<Id, ModCoord>* modcords, Metadata& meta_ent){
 
 				float ratio = 0;
@@ -4026,13 +4027,14 @@ namespace piper {
 
 
 			}
-
+			*/
 
 			void OnFlexionLeftHip(double angle, std::vector<Node*> vec_spline_new, set<Id> sidnodes, set<Id> tempselector, FEModel const& fem, FEModel& fem1, std::map<Id, ModCoord>* modcords, Metadata& meta_ent){
 
 				float ratio = 0;
 				Node* mid;              // point on spline 
 				Node* diff_mid;         // tangent on that spline
+				std::vector<Node*> lselector, rselector;
 
 
 				double max_y = 0;
@@ -4052,117 +4054,8 @@ namespace piper {
 
 
 
-
-
 				//get landmark
 				SId nid_content;
-				if (meta_ent.hasLandmark("lhip_thigh_inter_a"))
-				{
-					SId idgroupe = meta_ent.landmark("lhip_thigh_inter_a").groupNode;
-					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-						nid_content = fem.get<GroupNode>(*it)->get();
-				}
-
-				Node* a = new Node();
-				a = fem1.get<Node>(*nid_content.begin());
-				Node legnode = *a;
-				pleft.push_back(legnode);
-//				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
-				a = NULL;
-				delete a;
-
-
-				//get landmark
-				nid_content;
-				if (meta_ent.hasLandmark("lhip_thigh_inter_b"))
-				{
-					SId idgroupe = meta_ent.landmark("lhip_thigh_inter_b").groupNode;
-					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-						nid_content = fem.get<GroupNode>(*it)->get();
-				}
-
-//				Node* a = new Node();
-				a = fem1.get<Node>(*nid_content.begin());
-				legnode = *a;
-				pleft.push_back(legnode);
-//				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
-				a = NULL;
-				delete a;
-
-				//get landmark
-				nid_content;
-				if (meta_ent.hasLandmark("lhip_thigh_inter_c"))
-				{
-					SId idgroupe = meta_ent.landmark("lhip_thigh_inter_c").groupNode;
-					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-						nid_content = fem.get<GroupNode>(*it)->get();
-				}
-
-//				Node* a = new Node();
-				a = fem1.get<Node>(*nid_content.begin());
-				legnode = *a;
-				pleft.push_back(legnode);
-//				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
-				a = NULL;
-				delete a;
-
-				//get landmark
-				nid_content;
-				if (meta_ent.hasLandmark("rhip_thigh_inter_a"))
-				{
-					SId idgroupe = meta_ent.landmark("rhip_thigh_inter_a").groupNode;
-					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-						nid_content = fem.get<GroupNode>(*it)->get();
-				}
-
-//				Node* a = new Node();
-				a = fem1.get<Node>(*nid_content.begin());
-				legnode = *a;
-				pright.push_back(legnode);
-//				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
-				a = NULL;
-				delete a;
-
-				//get landmark
-				nid_content;
-				if (meta_ent.hasLandmark("rhip_thigh_inter_b"))
-				{
-					SId idgroupe = meta_ent.landmark("rhip_thigh_inter_b").groupNode;
-					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-						nid_content = fem.get<GroupNode>(*it)->get();
-				}
-
-//				Node* a = new Node();
-				a = fem1.get<Node>(*nid_content.begin());
-				legnode = *a;
-				pright.push_back(legnode);
-//				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
-				a = NULL;
-				delete a;
-
-				//get landmark
-				nid_content;
-				if (meta_ent.hasLandmark("rhip_thigh_inter_c"))
-				{
-					SId idgroupe = meta_ent.landmark("rhip_thigh_inter_c").groupNode;
-					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-						nid_content = fem.get<GroupNode>(*it)->get();
-				}
-
-//				Node* a = new Node();
-				a = fem1.get<Node>(*nid_content.begin());
-				legnode = *a;
-				pright.push_back(legnode);
-//				std::cout << "x:" << a->getCoordX() << "  y:" << a->getCoordY() << "  z:" << a->getCoordZ() << std::endl;
-				a = NULL;
-				delete a;
-				
 				double totallast = 0, xa, ya, za;
 
 
@@ -4196,33 +4089,6 @@ namespace piper {
 				coord = fem.get<Node>(*nid_content.begin())->get();
 				vectors flexion_axis_hip_b(coord[0], coord[1], coord[2]);
 
-/*				//get landmark
-				if (meta_ent.hasLandmark("femur_twist_axis_a_right"))
-				{
-					SId idgroupe = meta_ent.landmark("femur_twist_axis_a_right").groupNode;
-					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-						nid_content = fem.get<GroupNode>(*it)->get();
-
-				}
-				coord = fem.get<Node>(*nid_content.begin())->get();
-				vectors femur_twist_axis_a_right(coord[0], coord[1], coord[2]);
-
-				//get landmark
-				if (meta_ent.hasLandmark("femur_twist_axis_b_right"))
-				{
-					SId idgroupe = meta_ent.landmark("femur_twist_axis_b_right").groupNode;
-					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-						nid_content = fem.get<GroupNode>(*it)->get();
-
-				}
-				coord = fem.get<Node>(*nid_content.begin())->get();
-				vectors femur_twist_axis_b_right(coord[0], coord[1], coord[2]);
-
-
-
-				*/
 
 
 
@@ -4305,9 +4171,7 @@ namespace piper {
 
 
 
-
 				// tempselector collection of nodeids
-				std::vector<Node*> lselector, rselector;
 
 				std::vector<Node> lbase, rbase;
 				int o = 0;
@@ -4318,6 +4182,54 @@ namespace piper {
 					else
 						rselector.push_back(fem1.get<Node>(*it));
 				}
+
+				//////////////////////////////////////////////   added ////////////////////////////////////////
+				for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++)
+				{
+					Node* a = fem1.get<Node>(*iter);
+					int leftcount = 0;
+					int rightcount = 0;
+					for (int m = 0; m<rselector.size(); m++)
+					{
+						if (rightcount<3)
+						{
+
+							if (rselector[m]->getId() == a->getId())
+							{
+								rightcount++;
+								Node* newnode = new Node();
+								Id id = newnode->getId(); //piper id attributed to the new node
+								newnode->setCoord(a->getCoordX(), a->getCoordY(), a->getCoordZ());
+								pright.push_back(*newnode);
+								newnode = NULL;
+								delete newnode;
+							}
+						}
+					}
+					for (int m = 0; m<lselector.size(); m++)
+					{
+						if (leftcount<3)
+						{
+
+							if (lselector[m]->getId() == a->getId())
+							{
+								leftcount++;
+								Node* newnode = new Node();
+								Id id = newnode->getId(); //piper id attributed to the new node
+								newnode->setCoord(a->getCoordX(), a->getCoordY(), a->getCoordZ());
+								pleft.push_back(*newnode);
+								newnode = NULL;
+								delete newnode;
+							}
+						}
+					}
+
+				}
+
+				//////////////////////////////////////////////   added ////////////////////////////////////////
+
+
+
 
 
 
@@ -4330,13 +4242,11 @@ namespace piper {
 
 				};
 
-
 				for (auto it = rselector.begin(); it != rselector.end(); it++)
 				{
 					maprd.push_back(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
 
 				};
-
 
 
 
