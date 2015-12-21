@@ -8,16 +8,15 @@
 #include <QQuickFramebufferObject>
 #include <QQuickWindow>
 #include <QOpenGLFramebufferObject>
-#include <QVTKInteractor.h>
 #include <QVTKInteractorAdapter.h>
 
 #include <vtkGenericOpenGLRenderWindow.h>
+#include <vtkRenderWindowInteractor.h>
 #include <vtkObjectFactory.h>
 
 #include <vtkSmartPointer.h>
 #include <vtkRendererCollection.h>
 #include <vtkCamera.h>
-#include <vtkInteractorStyleTrackballCamera.h>
 
 class QVTKFramebufferObjectRenderer;
 
@@ -38,7 +37,7 @@ public:
 
      glUseProgram(0); // Shouldn't Superclass::OpenGLInitState() handle this?
 //     glDisable(GL_DEPTH_TEST); // depth buffer fighting between the cone and the backround without this
-     glDisable(GL_BLEND);      // doesn't seem crucial (?) but it is one of the differnces that showed up in apitrace analysis
+//     glDisable(GL_BLEND);      // doesn't seem crucial (?) but it is one of the differnces that showed up in apitrace analysis
   }
 
   // Override to use deferred rendering - Tell the QSG that we need to
@@ -180,22 +179,6 @@ QVTKFrameBufferObjectItem::QVTKFrameBufferObjectItem()
 {
     setAcceptedMouseButtons(Qt::AllButtons);
     m_win = vtkInternalOpenGLRenderWindow::New();
-
-    {
-        // create a default interactor
-        vtkSmartPointer<QVTKInteractor> iren = QVTKInteractor::New();
-        m_win->SetInteractor(iren);
-        iren->Initialize();
-
-        // now set the default style
-        vtkSmartPointer<vtkInteractorStyleTrackballCamera> style =
-            vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New(); //like paraview
-
-        iren->SetInteractorStyle(style);
-    }
-
-    // tell the interactor the size of this window
-    m_win->GetInteractor()->SetSize(this->width(), this->height());
 
     m_irenAdapter = new QVTKInteractorAdapter(this);
 }

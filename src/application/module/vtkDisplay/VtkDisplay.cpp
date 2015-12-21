@@ -7,16 +7,59 @@
 #include <QQmlContext>
 
 #include <vtkSmartPointer.h>
+#include <vtkObjectFactory.h>
 #include <vtkRenderer.h>
 #include <vtkGenericOpenGLRenderWindow.h>
 #include <vtkXMLUnstructuredGridReader.h>
 #include <vtkDataSetMapper.h>
+#include <vtkInteractorStyleTrackballCamera.h>
+#include <vtkPropPicker.h>
 
 #include "QVTKFramebufferObjectItem.h"
+#include <QVTKInteractor.h>
 
 
 
 namespace piper {
+
+class MouseInteractorStylePicking : public vtkInteractorStyleTrackballCamera
+{
+  public:
+    static MouseInteractorStylePicking* New();
+    vtkTypeMacro(MouseInteractorStylePicking, vtkInteractorStyleTrackballCamera)
+
+    virtual void OnLeftButtonDown()
+    {
+        std::cerr << "OnLeftButtonDown()" << std::endl;
+      int* clickPos = this->GetInteractor()->GetEventPosition();
+
+      std::cerr << "Ok 1 " << clickPos[0] << " " << clickPos[1] << std::endl;
+    std::cerr << this->GetDefaultRenderer() << std::endl;
+      // Pick from this location.
+      vtkSmartPointer<vtkPropPicker>  picker =
+        vtkSmartPointer<vtkPropPicker>::New();
+
+      if (1== picker->Pick(clickPos[0], clickPos[1], 0, this->GetDefaultRenderer())) {
+
+          double* pos = picker->GetPickPosition();
+          std::cout << "Pick position (world coordinates) is: "
+                    << pos[0] << " " << pos[1]
+                    << " " << pos[2] << std::endl;
+
+          std::cout << "Picked actor: " << picker->GetActor() << std::endl;
+      }
+
+      std::cerr << "Ok 2" << std::endl;
+
+      // Forward events
+      vtkInteractorStyleTrackballCamera::OnLeftButtonDown();
+    }
+
+  private:
+
+};
+
+vtkStandardNewMacro(MouseInteractorStylePicking);
 
 QObject* VtkDisplay::qmlRootObjectPtr = nullptr;
 
@@ -45,6 +88,19 @@ void VtkDisplay::display()
     actor->SetMapper(mapper);
     renderer->AddActor(actor);
     renderer->ResetCamera();
+
+    // create a default interactor
+    vtkSmartPointer<QVTKInteractor> iren = QVTKInteractor::New();
+    rw->SetInteractor(iren);
+    iren->Initialize();
+
+    // now set the default style
+    vtkSmartPointer<MouseInteractorStylePicking> style =
+            vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
+    style->SetDefaultRenderer(renderer);
+
+    iren->SetInteractorStyle(style);
+
 
 }
 
