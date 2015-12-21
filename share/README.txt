@@ -17,7 +17,7 @@ Documentation
 -------------
 
 * html version: UserManual_Piper_HTML_version_0.5.bat
-* documentation for iitd module (contour based trasnformations): PIPER_iitd_doc.pdf
+* documentation for iitd module (contour based transformations): PIPER_iitd_doc.pdf
 
 
 Linux x86-64
