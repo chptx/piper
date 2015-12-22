@@ -175,6 +175,7 @@ add_subdirectory(lib/bodyDimDB)
 add_subdirectory(lib/anatomyDB)
 add_subdirectory(lib/meshoptimizer)
 add_subdirectory(lib/units)
+add_subdirectory(lib/SofaPiper)
 
 include_directories(lib/kriging)
 
