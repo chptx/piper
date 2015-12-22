@@ -5,12 +5,12 @@ namespace piper {
 ModuleParameter::ModuleParameter()
 {
     // Physics based interactive positioning module
-    add("PhysPosiInter","affineDensity", 0);
-    add("PhysPosiInter","voxelSize", 5e-3);
+    set("PhysPosiInter","affineDensity", 0);
+    set("PhysPosiInter","voxelSize", 5e-3);
 
     // Physics based positioning module deformation
-    add("PhysPosiDefo","affineDensity", 1000);
-    add("PhysPosiDefo","voxelSize", 5e-3);
+    set("PhysPosiDefo","affineDensity", 1000);
+    set("PhysPosiDefo","voxelSize", 5e-3);
 //    add("PhysPosiDefo","hexahedronSize", 30e-3);
 }
 
@@ -30,6 +30,34 @@ float ModuleParameter::getFloat(std::string const& moduleName, std::string const
     return value.toFloat();
 }
 
+void ModuleParameter::parseXml(const tinyxml2::XMLElement* parentElement)
+{
+    if (parentElement->FirstChildElement("moduleParameter")==nullptr)
+        return;
+    const tinyxml2::XMLElement* xmlValue = parentElement->FirstChildElement("moduleParameter")->FirstChildElement("parameterValue");
+    while(xmlValue!=nullptr) {
+        std::string module = xmlValue->Attribute("module");
+        std::string parameter = xmlValue->Attribute("parameter");
+        QVariant value(QString::fromStdString(xmlValue->GetText()));
+        set(module, parameter, value);
+        xmlValue = xmlValue->NextSiblingElement("parameterValue");
+    }
+}
+
+void ModuleParameter::serializeXml(tinyxml2::XMLElement* parentElement) const
+{
+    tinyxml2::XMLElement* xmlParameter= parentElement->GetDocument()->NewElement("moduleParameter");
+    parentElement->InsertEndChild(xmlParameter);
+    for (QString key : m_parameter.keys()) {
+        tinyxml2::XMLElement* xmlValue = xmlParameter->GetDocument()->NewElement("parameterValue");
+        QStringList moduleValue = key.split('_');
+        xmlValue->SetAttribute("module", moduleValue.at(0).toLatin1().data());
+        xmlValue->SetAttribute("parameter", moduleValue.at(1).toLatin1().data());
+        xmlValue->SetText(m_parameter.value(key).toByteArray().data());
+        xmlParameter->InsertEndChild(xmlValue);
+    }
+}
+
 QString ModuleParameter::key(std::string const& moduleName, std::string const& parameterName)
 {
     return QString::fromStdString(moduleName)+"_"+QString::fromStdString(parameterName);
@@ -43,7 +71,7 @@ QString ModuleParameter::checkKey(std::string const& moduleName, std::string con
     return k;
 }
 
-void ModuleParameter::add(std::string const& moduleName, std::string const& parameterName, QVariant value)
+void ModuleParameter::set(std::string const& moduleName, std::string const& parameterName, QVariant value)
 {
     m_parameter.insert(key(moduleName, parameterName), value);
 }

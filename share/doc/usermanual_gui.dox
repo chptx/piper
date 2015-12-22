@@ -53,7 +53,7 @@ Export the current target list to a <tt>.ptt</tt> file.
 
 \subsection secGuimoduleParam Module parameters
 
-Some modules have parameters which can be set in the <em>Module Parameters</em> dialog accessible in the Project menu and a tool icon. The meaning of these parameters are described in respective module documentation pages.
+Some modules have parameters which can be set in the <em>Module Parameters</em> dialog accessible in the Project menu and a tool icon. The meaning of these parameters are described in respective module documentation pages. The modules parameters are saved in the project <tt>.ppj</tt> file.
 
 \image html app_moduleParameter.png "Set modules parameters"
 \image latex app_moduleParameter.png "Set modules parameters" width=0.5\textwidth

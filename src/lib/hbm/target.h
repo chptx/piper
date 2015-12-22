@@ -247,13 +247,13 @@ public:
     /// the list of scalingParameter targets
 	std::list<ScalingParameterTarget> scalingparameter;
 
-    /** Parse targetList from \a xmlDocument
+    /** Parse targetList from \a xmlElement
      */
     void parseXml(const tinyxml2::XMLElement* parentElement);
     /** Read targetList from file \a filename
      */
     void read(std::string const& filename);
-    /** Serialize targetList to \a element
+    /** Serialize targetList to \a xmlElement
      */
     void serializeXml(tinyxml2::XMLElement* parentElement) const;
     /** Write targetList to file \a filename

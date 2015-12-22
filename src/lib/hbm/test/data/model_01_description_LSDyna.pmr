@@ -15,14 +15,25 @@
 			<id>11 111</id>
 		</keyword>
 	</entity>
+	<entity name="auto">
+		<keyword kw="*SET_PART_LIST_TITLE">
+			<id>1</id>
+		</keyword>
+	</entity>
 	<entity name="Auto">
 		<keyword kw="*SET_PART_LIST_TITLE">
-			<id>1 1999999</id>
-		</keyword>		</entity>
+			<id>1999999</id>
+		</keyword>
+	</entity>
 	<!-- LANDMARK -->
 	<landmarks name="Auto" type="point">
 		<keyword kw="*SET_NODE_LIST_TITLE">
-			<id>10001 1999991</id>
+			<id>1999991</id>
+		</keyword>
+	</landmarks>
+	<landmarks name="auto" type="point">
+		<keyword kw="*SET_NODE_LIST_TITLE">
+			<id>10001</id>
 		</keyword>
 	</landmarks>
 	<landmarks name="Landmark_2" type="sphere">
