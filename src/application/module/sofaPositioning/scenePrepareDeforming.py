@@ -8,7 +8,7 @@ import SofaPython.Tools
 import SofaPiper.sml
 import SofaPiper.tools
 import Compliant.sml
-import Anatomy.sml
+import Anatomy.sml.rigidAffine
 
 import piper.common
 import piper.hbm
@@ -26,7 +26,7 @@ def createSceneAndController(rootNode):
     tmpDir = piper.common.Context.instance().tempDirectoryPath()
     shutil.rmtree(tmpDir, ignore_errors=True)
     
-    sceneCommon.scene = Anatomy.sml.ScenePrepare(rootNode, sceneCommon.model, tmpDir) # the prepare scene is just a local variable
+    sceneCommon.scene = Anatomy.sml.rigidAffine.ScenePrepare(rootNode, sceneCommon.model, tmpDir) # the prepare scene is just a local variable
 
     sceneCommon.scene.param.voxelSize=piper.common.Context.instance().moduleParameter().getFloat("PhysPosiDefo","voxelSize") # m
     sceneCommon.scene.param.coarseningFactor = 1

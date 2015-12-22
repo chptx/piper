@@ -5,7 +5,7 @@ import SofaPython.units
 import SofaPython.Tools
 import SofaPiper.sml
 import SofaPiper.tools
-import Anatomy.sml
+import Anatomy.sml.rigidAffine
 import Anatomy.Constraint
 import Flexible.API
 import Compliant.StructuralAPI
@@ -29,7 +29,7 @@ def createSceneAndController(rootNode):
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
     rootNode.createObject("VisualStyle", displayFlags="showVisualModels hideCollisionModels showBehaviorModels")
 
-    sceneCommon.scene = Anatomy.sml.SceneSimu(rootNode, sceneCommon.model, tmpDir)
+    sceneCommon.scene = Anatomy.sml.rigidAffine.SceneSimu(rootNode, sceneCommon.model, tmpDir)
 
     sceneCommon.scene.param.contactCompliance = 1e-6
 

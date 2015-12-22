@@ -3,6 +3,7 @@ import numpy as np
 import Sofa
 import SofaPython.units
 import Compliant.StructuralAPI
+import Anatomy.Tools
 import Anatomy.Constraint
 import Anatomy.boneFrameISB
 
