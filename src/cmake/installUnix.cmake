@@ -69,7 +69,7 @@ if(${PIPER_INSTALL_SYSTEM_DEPENDENCIES})
 #                     OUTPUT_VARIABLE PYTHON_SITE_PACKAGE
 #                     OUTPUT_STRIP_TRAILING_WHITESPACE )
 #    message(STATUS "Found python site package ${PYTHON_SITE_PACKAGE}")
-#    install(DIRECTORY ${PYTHON_SITE_PACKAGE}/numpy DESTINATION lib/python/dist-packages)
+#    install(DIRECTORY ${PYTHON_SITE_PACKAGE}/numpy DESTINATION lib/python2.7/site-packages)
 
 #    # numpy depends on BLAS and LAPACK
 #    find_package(BLAS REQUIRED)

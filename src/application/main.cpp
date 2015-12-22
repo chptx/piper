@@ -69,7 +69,7 @@ int main(int argc, char *argv[])
     // add piper package path
     QString pythonInit =
             "import sys\n"
-            "sys.path.append('" + QCoreApplication::applicationDirPath() + "/../lib/python/dist-packages')\n"
+            "sys.path.append('" + QCoreApplication::applicationDirPath() + "/../lib/python2.7/site-packages')\n"
             "import locale\n"
             "locale.setlocale(locale.LC_ALL, 'C')\n"
             "print 'Python initialised'";

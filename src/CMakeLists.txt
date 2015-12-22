@@ -126,12 +126,12 @@ find_package(PythonLibs REQUIRED)
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper python package")
     if(MSVC_IDE)
-        set(CMAKE_SWIG_OUTDIR ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/lib/python/dist-packages/piper)
+        set(CMAKE_SWIG_OUTDIR ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/lib/python2.7/site-packages/piper)
     else(MSVC_IDE)
-        set(CMAKE_SWIG_OUTDIR ${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages/piper)
+        set(CMAKE_SWIG_OUTDIR ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/python2.7/site-packages/piper)
     endif(MSVC_IDE)
     file(COPY __init__.py DESTINATION ${CMAKE_SWIG_OUTDIR})
-    install(FILES __init__.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
+    install(FILES __init__.py DESTINATION lib/python2.7/site-packages/piper) # TODO python+version
 endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
 
 #defining some our macro  (win)
@@ -224,15 +224,15 @@ if(DOXYGEN_FOUND)
     if (PYTHONINTERP_FOUND)
 		if (UNIX)
 			add_custom_target(doc-appendix-anatomyDB
-							  COMMAND "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
-							  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
+                              COMMAND "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python2.7/site-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
+                              WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
 							  COMMENT "Generating documentation appendix from anatomyDB")
 			add_dependencies(doc doc-appendix-anatomyDB)
             add_dependencies(user-manual doc-appendix-anatomyDB)
 		elseif(WIN32)
 			add_custom_target(doc-appendix-anatomyDB
-							  COMMAND set "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
-							  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/application"
+                              COMMAND set "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python2.7/site-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
+                              WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
 							  COMMENT "Generating documentation appendix from anatomyDB")
 			add_dependencies(doc doc-appendix-anatomyDB)
             add_dependencies(user-manual doc-appendix-anatomyDB)
