@@ -19,6 +19,8 @@ class Model(SofaPython.sml.Model):
         # create solids from piper entities
         for entityName in hbmModel.metadata().entities().keys():
             entity = hbmModel.metadata().entity(entityName)
+            if not piper.anatomyDB.exists(entity.name()):
+                continue
             print "Entity:", entity.name()
             # sml.Mesh
             mesh = SofaPython.sml.Model.Mesh()
