@@ -8,9 +8,14 @@ project(Piper)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
+# Set the output directories globally
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/libs)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/libs)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+
 # versioning
 set(Piper_VERSION_MAJOR 0)
-set(Piper_VERSION_MINOR 5)
+set(Piper_VERSION_MINOR 6)
 configure_file (
     ${PROJECT_SOURCE_DIR}/version.h.in
     ${PROJECT_BINARY_DIR}/version.h
@@ -121,7 +126,7 @@ find_package(PythonLibs REQUIRED)
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper python package")
     if(MSVC_IDE)
-        set(CMAKE_SWIG_OUTDIR ${CMAKE_CURRENT_BINARY_DIR}/application/lib/python/dist-packages/piper)
+        set(CMAKE_SWIG_OUTDIR ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/lib/python/dist-packages/piper)
     else(MSVC_IDE)
         set(CMAKE_SWIG_OUTDIR ${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages/piper)
     endif(MSVC_IDE)
@@ -130,20 +135,21 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
 endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
 
 #defining some our macro  (win)
-if(MSVC_IDE)
+if(WIN32)
 	if(CMAKE_CL_64) #TODOThomasD : make sure CMAKE_CL_64 is unset when compiling 32 bit target otherwise check sthg like  if(CMAKE_SIZEOF_VOID_P EQUAL 8)
 		SET(USERFILE_PLATFORM x64)
 	else()
 		SET(USERFILE_PLATFORM Win32)
 	endif()
-    SET(SYSTEM_NAME $ENV{USERDOMAIN} CACHE STRING SystemName)
-    SET(USER_NAME $ENV{USERNAME} CACHE STRING UserName)
-    SET(USERFILE_WORKINGDIR "\$(ProjectDir)")
-	get_filename_component(PYTHON_DIR ${PYTHON_EXECUTABLE} PATH)
-    get_filename_component(XMLLINT_DIR_DEFAULT "${CMAKE_SOURCE_DIR}/../extsoft/xmllint-windows/${USERFILE_PLATFORM}/bin" ABSOLUTE)
-    SET(XMLLINT_DIR "${XMLLINT_DIR_DEFAULT}" CACHE PATH "path to xmllint binary")
-endif(MSVC_IDE)
-
+	if(MSVC_IDE)
+		SET(SYSTEM_NAME $ENV{USERDOMAIN} CACHE STRING SystemName)
+		SET(USER_NAME $ENV{USERNAME} CACHE STRING UserName)
+		SET(USERFILE_WORKINGDIR "\$(ProjectDir)")
+		get_filename_component(PYTHON_DIR ${PYTHON_EXECUTABLE} PATH)
+	endif(MSVC_IDE)
+	get_filename_component(XMLLINT_DIR_DEFAULT "${CMAKE_SOURCE_DIR}/../extsoft/xmllint-windows/${USERFILE_PLATFORM}/bin" ABSOLUTE)
+	SET(XMLLINT_DIR "${XMLLINT_DIR_DEFAULT}" CACHE PATH "path to xmllint binary")
+endif(WIN32)
 
 # redistributed external libs
 add_subdirectory(extlibs/tinyxml)

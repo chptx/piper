@@ -24,7 +24,7 @@ set(DATA_CSV_FILES
     data/landmark.csv
 )
 
-set(ANATOMYDB_FILE "${piper-app_BINARY_DIR}/anatomyDB.sqlite")
+set(ANATOMYDB_FILE "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/anatomyDB.sqlite")
 
 add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE} ${ANATOMYDB_FILE})
 target_link_libraries(${PROJECT_NAME} Qt5::Core Qt5::Sql)
@@ -49,22 +49,23 @@ add_custom_command(
     COMMENT "Building database to ${ANATOMYDB_FILE}"
 )
 
-if(MSVC)
+if(MSVC_IDE)
     add_custom_target("copyAnatomyDb" 
-                      COMMAND ${CMAKE_COMMAND} -E copy "${ANATOMYDB_FILE}" "${piper-app_BINARY_DIR}/$<CONFIGURATION>/"
+                      COMMAND ${CMAKE_COMMAND} -E copy "${ANATOMYDB_FILE}" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIGURATION>/"
 					  DEPENDS ${ANATOMYDB_FILE}
 					  COMMENT "Copy anatomyDB.sqlite"
 	)
-      ADD_CUSTOM_COMMAND(
-            TARGET copyAnatomyDb
-            POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${ANATOMYDB_FILE}" "${test_anatomyDB_BINARY_DIR}/$<CONFIGURATION>/"
-            ) #if test is executed individually for debuging inside Visual studio environment for instance, db is needed in this specific directory
     ADD_CUSTOM_COMMAND(
-            TARGET copyAnatomyDb
-            POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${ANATOMYDB_FILE}" "${test_anatomyDB_BINARY_DIR}/"
-            )
+        TARGET copyAnatomyDb
+        POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${ANATOMYDB_FILE}" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIGURATION>/"
+    )
+	#if test is executed individually for debuging inside Visual studio environment for instance, db is needed in this specific directory
+    ADD_CUSTOM_COMMAND(
+        TARGET copyAnatomyDb
+        POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${ANATOMYDB_FILE}" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/"
+    )
 endif()
 
 if(WIN32)
@@ -115,7 +116,7 @@ endif()
 
 add_subdirectory(test)
 
-
-add_dependencies(test_anatomyDB copyAnatomyDb)
-
+if(MSVC_IDE)
+    add_dependencies(test_anatomyDB copyAnatomyDb)
+endif()
 

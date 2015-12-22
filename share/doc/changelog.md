@@ -1,8 +1,12 @@
 Change Log     {#pageChangelog}
 ==========
 
+v0.6 - XX/2016
+--------------
+
 v0.5 - 12/2015
 --------------
+- [smoothing] new smootinhg module based on the Mesquite library
 - [phys-posi-deform] new physics based module for positionned module deformation, it is based on the [phys-posi-inter]
 - [phys-posi-inter] control over frame orientation, ability to remove controllers
 - [phys-posi-inter] save some targets
