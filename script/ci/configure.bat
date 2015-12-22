@@ -4,8 +4,7 @@ cd %WORKSPACE%\build
 call "C:\Program Files (x86)\Microsoft Visual Studio 12.0\VC\vcvarsall.bat" amd64
 ::set PATH=%PATH%
 if not defined CI_BUILD_TYPE set CI_BUILD_TYPE="Release"
-echo %CI_BUILD_TYPE%
-cmake -D CMAKE_BUILD_TYPE=CI_BUILD_TYPE -D PIPER_PACKAGE_DIR=C:\Lib -G "NMake Makefiles" ..\src\
+cmake -D CMAKE_BUILD_TYPE=%CI_BUILD_TYPE% -D PIPER_PACKAGE_DIR=C:\Lib -G "NMake Makefiles" ..\src\
 :: build
 nmake clean
 nmake
