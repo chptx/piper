@@ -101,11 +101,15 @@ int main(int argc, char *argv[])
 
         // plugin initialization
         QString pluginPath("SofaQtQuickGUI");
-        pluginPath.append(SOFA_BUILD_SUFFIX); //TODO check that UNIX debug suffix is the same as windows on (ie "_d")
+#ifdef _DEBUG
+        pluginPath.append("_d");
+#endif
         QPluginLoader pluginLoader(pluginPath);
         // first call to instance() initializes the plugin
         if(0 == pluginLoader.instance())
             qCritical() << "plugin " << pluginPath << " has not been found: " << pluginLoader.errorString();
+
+
 
 #ifdef WIN32
         sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/bin"); // plugins distributed with sofa
