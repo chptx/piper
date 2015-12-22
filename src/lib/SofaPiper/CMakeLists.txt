@@ -24,6 +24,9 @@ set(HEADER_FILES
     meshQualityMapping/ScaledJacobianMapping.h
     meshQualityMapping/ScaledJacobianMapping.inl
     visu/DataDisplayTopo.h
+    MeshPiper.h
+    generateRigid.h
+    entity.h
 )
 
 set(SOURCE_FILES
@@ -34,12 +37,19 @@ set(SOURCE_FILES
     PiperOglModel.cpp
     meshQualityMapping/ScaledJacobianMapping.cpp
     visu/DataDisplayTopo.cpp
+    MeshPiper.cpp
+    generateRigid.cpp
+    entity.cpp
 )
 
 set(PYTHON_FILES
     python/SofaPiper/__init__.py
     python/SofaPiper/sml.py
     python/SofaPiper/tools.py
+)
+
+set(SWIG_FILES
+    piperSofa.i
 )
 
 set(README_FILES
@@ -55,7 +65,7 @@ sofa_set_python_directory(${PROJECT_NAME} "python")
 # copy the python config file to sofa in install dir
 file(COPY "${CMAKE_BINARY_DIR}/etc/sofa/python.d/${PROJECT_NAME}" DESTINATION "${SOFA_ROOT}/etc/sofa/python.d/")
 
-add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${README_FILES} ${PYTHON_FILES})
+add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${README_FILES} ${PYTHON_FILES} ${SWIG_FILES})
 
 target_include_directories(${PROJECT_NAME} PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>")
 target_include_directories(${PROJECT_NAME} PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/..>")
@@ -68,8 +78,36 @@ add_definitions("-DSOFA_BUILD_SOFAPIPER")
 
 target_link_libraries(${PROJECT_NAME} SofaSimulationTree pipercommon hbm SofaSimulationCommon SofaBaseVisual SofaOpenglVisual SofaBaseTopology SofaCore SofaHelper SofaDefaultType)
 
-## Install rules for the library; CMake package configurations files
-# sofa_create_package(${PROJECT_NAME} ${SOFAPIPER_VERSION} ${PROJECT_NAME} ${PROJECT_NAME})
+find_package(SWIG)
+find_package(PythonLibs)
+if(SWIG_FOUND AND PYTHONLIBS_FOUND)
+    message(STATUS "Add piper.sofa python package generation using SWIG")
+    include_directories(${PYTHON_INCLUDE_PATH})
+    include(${SWIG_USE_FILE})
+
+    set_source_files_properties(piperSofa.i PROPERTIES CPLUSPLUS ON)
+    set_source_files_properties(piperSofa.i PROPERTIES SWIG_FLAGS "-includeall")
+    swig_add_module(sofa python piperSofa.i)
+    swig_link_libraries(sofa ${PYTHON_LIBRARIES} ${PROJECT_NAME})
+    set_target_properties(${SWIG_MODULE_sofa_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
+    install(TARGETS ${SWIG_MODULE_sofa_REAL_NAME} DESTINATION lib/python2.7/site-packages/piper)
+    if(MSVC)
+        install(FILES ${CMAKE_SWIG_OUTDIR}/sofa.py DESTINATION lib/python2.7/site-packages/piper)
+    else(MSVC)
+        install(FILES ${CMAKE_SWIG_OUTDIR}/sofa.py DESTINATION lib/python2.7/site-packages/piper)
+    endif(MSVC)
+    if(UNIX)
+        set_target_properties(${SWIG_MODULE_sofa_REAL_NAME} PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")
+        set_target_properties(${SWIG_MODULE_sofa_REAL_NAME} PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
+    endif()
+endif()
+
+## install rules
+if(WIN32)
+    install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
+else()
+    install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib)
+endif()
 
 ## Install rules for the resources
 install(DIRECTORY examples/ DESTINATION share/sofa/plugins/${PROJECT_NAME})
