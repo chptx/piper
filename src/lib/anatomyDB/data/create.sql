@@ -77,7 +77,6 @@ DROP TABLE landmark_tmp;
 .import partOfJoint.csv partOfJoint
 INSERT INTO partOf(entity,partof) SELECT partOfJoint_01, joint FROM partOfJoint WHERE NOT partOfJoint_01="";
 INSERT INTO partOf(entity,partof) SELECT partOfJoint_02, joint FROM partOfJoint WHERE NOT partOfJoint_02="";
-INSERT INTO partOf(entity,partof) SELECT partOfJoint_03, joint FROM partOfJoint WHERE NOT partOfJoint_03="";
 DROP TABLE partOfJoint;
 
 .tables
