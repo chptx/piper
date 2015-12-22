@@ -51,8 +51,6 @@ Item {
                     for (var i=0; i<boneIds.length; i++)
                         fixedBonesListModel.append({"id":boneIds[i]});
                     fixedBonesTableView.resizeColumnsToContents();
-                    sofaScene.pythonInteractor.call("displayInteractor", "setShowAllNodes", false)
-//                    updateModelButton.enabled = false;
                 }
             }
         }
@@ -142,29 +140,6 @@ Item {
                                 verticalAlignment: Text.AlignVCenter
                             }
                         }
-//                        RowLayout {
-//                            width: parent.width
-//                            CheckBox {
-//                                text: "Compute all nodes"
-//                                checked: false
-//                                onClicked: {
-//                                    sofaScene.pythonInteractor.call("displayInteractor", "setShowAllNodes", checked)
-//                                    if (!sofaScene.playing)
-//                                        sofaScene.step(); // needed to update nodes positions
-//                                    updateModelButton.enabled = checked;
-//                                }
-//                            }
-//                            Button {
-//                                id: updateModelButton
-//                                text: "Update Model"
-//                                enabled: true
-//                                onClicked: {
-//                                    sofaScene.sendGUIEvent("","exportFullModel","");
-//                                    sofaScene.sendGUIEvent("","exportEntities","");
-//                                    context.logInfo("Model updated");
-//                                }
-//                            }
-//                        }
                         Button {
                             Layout.alignment: Qt.AlignRight
                             text: "Deformation"
