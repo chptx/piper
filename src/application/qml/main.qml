@@ -24,7 +24,7 @@ ApplicationWindow {
 
     property int itemMargin: 10
 
-    property var sofaScene: Scene { }
+    property var sofaScene: SofaScene { }
     property bool physPosiDeformAutoLoadTarget: false
 
 //    Connections {

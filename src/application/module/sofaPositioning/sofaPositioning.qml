@@ -6,7 +6,7 @@ import QtQuick.Controls 1.2
 import SofaBasics 1.0
 import SofaTools 1.0
 import SofaWidgets 1.0
-import Scene 1.0
+import SofaScene 1.0
 import SofaApplication 1.0
 
 import piper.QTargetLoader 1.0
@@ -38,7 +38,7 @@ Item {
             if (!context.hasModel)
                 return;
 //            return;
-            if (sofaScene.status === Scene.Ready) {
+            if (sofaScene.status === SofaScene.Ready) {
                 if (sofaPositioning.scenePreparation) {
                     sofaPositioning.scenePreparation = false;
                     sofaScene.source = "file:scenePositioning.py";
@@ -46,7 +46,7 @@ Item {
                 else {
                     // back to the default value
                     sofaPositioning.scenePreparation = true;
-                    var boneIds = sofaScene.pythonInteractor.call("fixedBonesInteractor", "getBoneIds");
+                    var boneIds = sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "getBoneIds");
                     fixedBonesListModel.clear();
                     for (var i=0; i<boneIds.length; i++)
                         fixedBonesListModel.append({"id":boneIds[i]});
@@ -81,9 +81,9 @@ Item {
             uiId: 2000
             sourceComponent: Component {
                 DynamicContent {
-                    defaultContentName: "Viewer"
+                    defaultContentName: "SofaViewer"
                     sourceDir: "qrc:/SofaWidgets"
-                    properties: {"scene": sofaScene, "culling": true, "defaultCameraOrthographic": true }
+                    properties: {"culling": true, "defaultCameraOrthographic": true }
                 }
             }
         }
@@ -145,7 +145,7 @@ Item {
                             text: "Deformation"
                             iconSource: "qrc:///icon/arrow-right.png"
                             onClicked: {
-                                sofaScene.pythonInteractor.call("targetInteractor", "save", false, true)
+                                sofaScene.sofaPythonInteractor.call("targetInteractor", "save", false, true)
                                 physPosiDeformAutoLoadTarget=true;
                                 physPositioningDeformationAction.trigger();
                             }
@@ -194,7 +194,7 @@ Item {
                                 onSelectionChanged: {
                                     for (var i=0; i<fixedBonesListModel.count; i++) {
 //                                        console.log(i+" "+fixedBonesListModel.get(i)["id"]+" "+fixedBonesTableView.selection.contains(i))
-                                        sofaScene.pythonInteractor.call("fixedBonesInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesTableView.selection.contains(i));
+                                        sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setBoneFixed", fixedBonesListModel.get(i)["id"], fixedBonesTableView.selection.contains(i));
                                     }
                                 }
                             }
@@ -208,7 +208,7 @@ Item {
                 Connections {
                     target: sofaScene
                     onStatusChanged: {
-                        if (sofaScene.status === Scene.Ready && !scenePreparation) {
+                        if (sofaScene.status === SofaScene.Ready && !scenePreparation) {
                             jointController.init();
                         }
                     }
@@ -220,7 +220,7 @@ Item {
                 Connections {
                     target: sofaScene
                     onStatusChanged: {
-                        if (sofaScene.status === Scene.Ready && !scenePreparation) {
+                        if (sofaScene.status === SofaScene.Ready && !scenePreparation) {
                             frameController.init();
                         }
                     }
@@ -238,12 +238,12 @@ Item {
                                 CheckBox {
                                     text: "Bones"
                                     checked: true
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowBones", checked)
+                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowBones", checked)
                                 }
                                 CheckBox {
                                     text: "Skin"
                                     checked: true
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowSkin", checked)
+                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSkin", checked)
                                 }
                                 CheckBox {
                                     text: "Environment"
@@ -260,17 +260,17 @@ Item {
                                 CheckBox {
                                     text: "Anatomical frames"
                                     checked: false
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowAnatomicalFrames", checked)
+                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowAnatomicalFrames", checked)
                                 }
                                 CheckBox {
                                     text: "Joint frames"
                                     checked: false
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowJointsOffset", checked)
+                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowJointsOffset", checked)
                                 }
                                 CheckBox {
                                     text: "World frames"
                                     checked: false
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowWorldFrames", checked)
+                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowWorldFrames", checked)
                                 }
                             }
                         }
@@ -282,7 +282,7 @@ Item {
                                 CheckBox {
                                     text: "Bone frames"
                                     checked: false
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowBonesRigids", checked)
+                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowBonesRigids", checked)
                                 }
                                 CheckBox {
                                     text: "Soft tissue affines"
@@ -292,12 +292,12 @@ Item {
                                 CheckBox {
                                     text: "Sliding contacts"
                                     checked: false
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
+                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
                                 }
                                 CheckBox {
                                     text: "Integration points"
                                     checked: false
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowGaussPoint", checked)
+                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowGaussPoint", checked)
                                 }
                             }
                         }
@@ -329,7 +329,7 @@ Item {
 //                                }
                                 Button {
                                     text: "Save target list"
-                                    onClicked: sofaScene.pythonInteractor.call("targetInteractor", "save", false, targetUserDefined.checked)
+                                    onClicked: sofaScene.sofaPythonInteractor.call("targetInteractor", "save", false, targetUserDefined.checked)
                                 }
                             }
 
