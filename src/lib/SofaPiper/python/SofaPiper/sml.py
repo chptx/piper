@@ -31,7 +31,7 @@ class Model(SofaPython.sml.Model):
             self.meshes[entity.name()] = mesh
             # sml.Solid
             solid = SofaPython.sml.Model.Solid()
-            solid.id = entity.name()
+            solid.id = piper.anatomyDB.getReferenceName(entity.name())
             solid.name = entity.name()
             solid.position = [0,0,0,0,0,0,1]
             solid.addMesh(mesh)
@@ -46,7 +46,7 @@ class Model(SofaPython.sml.Model):
                     solid.inertia = rigidInfo[11:18]
             elif "Skin" in entity.name() or "skin" in entity.name() :
                 solid.tags.add("skin")
-            self.solids[entity.name()] = solid
+            self.solids[solid.id] = solid
 
         # create joints from piper entities joints
         for entityJoint in hbmModel.metadata().joints().values():
@@ -55,12 +55,21 @@ class Model(SofaPython.sml.Model):
             joint.id = entityJoint.name()
             joint.name = entityJoint.name()
             # more precise warning message
-            if not (entityJoint.getEntity1() in self.solids and "bone" in self.solids[entityJoint.getEntity1()].tags
-                and entityJoint.getEntity2() in self.solids and "bone" in self.solids[entityJoint.getEntity2()].tags ):
-                piper.common.logWarning("missing bone entity in joint " + entityJoint.name() + " - ignored")
+            if not piper.anatomyDB.exists(entityJoint.getEntity1()) or not piper.anatomyDB.isBone(entityJoint.getEntity1()):
+                piper.common.logWarning("unknown bone entity {0} in joint {1} - ignored".format(entityJoint.getEntity1(), entityJoint.name()))
                 continue
-            joint.solids[0] = self.solids[entityJoint.getEntity1()]
-            joint.solids[1] = self.solids[entityJoint.getEntity2()]
+            if not piper.anatomyDB.exists(entityJoint.getEntity2()) or not piper.anatomyDB.isBone(entityJoint.getEntity2()):
+                piper.common.logWarning("unknown bone entity {0} in joint {1} - ignored".format(entityJoint.getEntity2(), entityJoint.name()))
+                continue
+
+            if not piper.anatomyDB.getReferenceName(entityJoint.getEntity1()) in self.solids:
+                piper.common.logWarning("bone entity {0} is missing from model in joint {1} - ignored".format(entityJoint.getEntity1(), entityJoint.name()))
+                continue
+            if not piper.anatomyDB.getReferenceName(entityJoint.getEntity2()) in self.solids :
+                piper.common.logWarning("bone entity {0} is missing from model in joint {1} - ignored".format(entityJoint.getEntity1(), entityJoint.name()))
+                continue
+            joint.solids[0] = self.solids[piper.anatomyDB.getReferenceName(entityJoint.getEntity1())]
+            joint.solids[1] = self.solids[piper.anatomyDB.getReferenceName(entityJoint.getEntity2())]
 
             joint.offsets[0] = SofaPython.sml.Model.Offset()
             joint.offsets[0].name = entityJoint.name()+"_"+entityJoint.getEntity1()
