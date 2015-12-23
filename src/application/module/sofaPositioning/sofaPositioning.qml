@@ -136,12 +136,25 @@ Item {
                             verticalAlignment: Text.AlignVCenter
                         }
                     }
+                    RowLayout {
+                        Switch {
+//                            tooltip: "Enable/Disable bone collision"
+                            checked: moduleParameter.PhysPosi_boneCollision
+                            enabled: moduleParameter.PhysPosi_boneCollision
+                            onCheckedChanged: {
+                                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setBoneCollision", checked);
+                            }
+                        }
+                        Label {
+                            text: "Bone collision"
+                        }
+                    }
                     Button {
                         Layout.alignment: Qt.AlignRight
                         text: "Deformation"
                         iconSource: "qrc:///icon/arrow-right.png"
                         onClicked: {
-                            sofaScene.sofaPythonInteractor.call("targetInteractor", "save", false, true)
+                            sofaScene.sofaPythonInteractor.call("targetInteractor", "save", false, true);
                             physPosiDeformAutoLoadTarget=true;
                             physPositioningDeformationAction.trigger();
                         }

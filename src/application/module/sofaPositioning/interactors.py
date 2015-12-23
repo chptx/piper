@@ -5,6 +5,12 @@ import Anatomy.Constraint
 
 import sceneCommon
 
+class SimulationControlInteractor(Sofa.PythonScriptController) :
+
+    def setBoneCollision(self, activated):
+        for contact in sceneCommon.scene.collisionContacts.values():
+            contact.node.activated = activated
+
 class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
 
     def getBoneIds(self):
