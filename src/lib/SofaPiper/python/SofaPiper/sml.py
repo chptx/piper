@@ -125,5 +125,31 @@ class Model(SofaPython.sml.Model):
 
             self.surfaceLinks[contact.id]=contact
 
+        # create collision between bones
+        if piper.common.Context.instance().moduleParameter().getBool("PhysPosi","boneCollision"):
+            boneCollisions = list()
+            for joint in piper.anatomyDB.getJointList():
+                bones = piper.anatomyDB.getSubPartOfList(joint, "Bone")
+                if len(bones) != 2:
+                    continue
+                if bones[0] in self.solids and bones[1] in self.solids:
+                    contact = SofaPython.sml.Model.SurfaceLink()
+                    contact.id = "collision__{0}__{1}".format(bones[0], bones[1])
+                    contact.name = contact.id
+                    contact.tags.add("collision")
+                    # contact with bone[0]
+                    contact.surfaces[0] = SofaPython.sml.Model.Surface()
+                    contact.surfaces[0].solid = self.solids[bones[0]]
+                    contact.surfaces[0].mesh = self.meshes[bones[0]]
+                    # contact with bone[1]
+                    contact.surfaces[1] = SofaPython.sml.Model.Surface()
+                    contact.surfaces[1].solid = self.solids[bones[1]]
+                    contact.surfaces[1].mesh = self.meshes[bones[1]]
+                    self.surfaceLinks[contact.id]=contact
+                    boneCollisions.append("{0}/{1}".format(contact.surfaces[0].solid.name, contact.surfaces[1].solid.name))
+            if len(boneCollisions):
+                piper.common.logInfo("Bone collisions: "+', '.join(boneCollisions))
+            else :
+                piper.common.logInfo("No bone collision")
 
         self.updateTag()

@@ -46,6 +46,8 @@ def createSceneAndController(rootNode):
 
     sceneCommon.scene.param.GPType = "332"
 
+    sceneCommon.scene.param.collisionNbClosestVertex = 10
+
     sceneCommon.scene.createScene()
 
     rootNode.createObject('PythonScriptController', name="fixedBonesInteractor", filename="interactors.py", classname="FixedBonesQmlInteractor")
