@@ -15,7 +15,24 @@ Dialog {
     ColumnLayout {
         GroupBox {
             Layout.fillWidth: true
-            title: "Physics based Interactive Positioning"
+            title: "Physics based Positioning - Common"
+            GridLayout {
+                columns: 2
+                Label {
+                    text: "bone collision: "
+                }
+                Switch {
+                    checked: moduleParameter.PhysPosi_boneCollision
+                    onCheckedChanged: {
+                        moduleParameter.PhysPosi_boneCollision=checked;
+                    }
+                }
+            }
+        }
+
+        GroupBox {
+            Layout.fillWidth: true
+            title: "Physics based Positioning - Interactive "
             GridLayout {
                 columns: 2
                 Label {
@@ -49,7 +66,7 @@ Dialog {
 
         GroupBox {
             Layout.fillWidth: true
-            title: "Physics based Positioning Deformation"
+            title: "Physics based Positioning - Deformation"
             GridLayout {
                 columns: 2
                 Label {

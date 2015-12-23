@@ -25,8 +25,9 @@ namespace piper {
 class ModuleParameter {
 public:
 
-unsigned int getUInt(std::string const& moduleName, std::string const& settingName);
-float getFloat(std::string const& moduleName, std::string const& settingName);
+    bool getBool(std::string const& moduleName, std::string const& parameterName);
+    unsigned int getUInt(std::string const& moduleName, std::string const& settingName);
+    float getFloat(std::string const& moduleName, std::string const& settingName);
 
 };
 

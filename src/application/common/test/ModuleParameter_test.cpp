@@ -9,6 +9,8 @@ TEST(ModuleParameter_test, init) {
     ModuleParameter parameter;
     EXPECT_EQ(0,parameter.getUInt("PhysPosiInter","affineDensity"));
     EXPECT_EQ(1000,parameter.getUInt("PhysPosiDefo","affineDensity"));
+    EXPECT_FLOAT_EQ(5e-3, parameter.getFloat("PhysPosiInter","voxelSize"));
+    EXPECT_TRUE(parameter.getBool("PhysPosi", "boneCollision"));
 }
 
 TEST(ModuleParameter_test, parseXml) {

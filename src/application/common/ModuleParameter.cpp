@@ -1,9 +1,14 @@
 #include "ModuleParameter.h"
 
+#include <stdexcept>
+
 namespace piper {
 
 ModuleParameter::ModuleParameter()
 {
+    // Physics Positioning common parameter
+    set("PhysPosi","boneCollision", true);
+
     // Physics based interactive positioning module
     set("PhysPosiInter","affineDensity", 0);
     set("PhysPosiInter","voxelSize", 5e-3);
@@ -12,6 +17,14 @@ ModuleParameter::ModuleParameter()
     set("PhysPosiDefo","affineDensity", 1000);
     set("PhysPosiDefo","voxelSize", 5e-3);
 //    add("PhysPosiDefo","hexahedronSize", 30e-3);
+}
+
+bool ModuleParameter::getBool(std::string const& moduleName, std::string const& parameterName)
+{
+    QVariant value = m_parameter.value(checkKey(moduleName, parameterName));
+    if (!value.canConvert(QMetaType::Bool))
+        throw std::runtime_error("ModuleParameter: cannot get parameter as boolean module: "+moduleName+" parameter: "+parameterName);
+    return value.toBool();
 }
 
 unsigned int ModuleParameter::getUInt(std::string const& moduleName, std::string const& parameterName)
