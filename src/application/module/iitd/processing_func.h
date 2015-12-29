@@ -1,25 +1,17 @@
-#ifndef REPOSITIONING_H
-#define REPOSITIONING_H
+#ifndef PROCESSINGFUNC_H
+#define PROCESSINGFUNC_H
 
-#ifdef WIN32
-#	ifdef hbm_EXPORTS
-#		define HBM_EXPORT __declspec( dllexport )
-#	else
-#		define HBM_EXPORT __declspec( dllimport )
-#	endif
-#else
-#	define HBM_EXPORT
-#endif
+
 
 #include <iostream>
 #include <iomanip>
 #include <unordered_map>
 #include <vector>
 #include "Node.h"
-#include "FEModel.h"
-#include "vectors.h"
-#include "Metadata.h"
-#include "structures_del.h"
+#include "hbm/FEModel.h"
+#include "hbm/vectors.h"
+#include "hbm/Metadata.h"
+#include "hbm/structures_del.h"
 #define PI 3.1415926535897932384626433832795
 
 
@@ -32,7 +24,7 @@ namespace piper {
 
 // -------------------------------- contour types --------------------------------
 
-class repositioning
+class ProcessingFunc
 {
 
 public:
