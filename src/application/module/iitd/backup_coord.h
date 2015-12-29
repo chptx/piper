@@ -1,20 +1,11 @@
-#ifndef MODCOORD_H
-#define MODCOORD_H
+#ifndef _BACKUPCOORD_H
+#define _BACKUPCOORD_H
 
-#ifdef WIN32
-#	ifdef hbm_EXPORTS
-#		define HBM_EXPORT __declspec( dllexport )
-#	else
-#		define HBM_EXPORT __declspec( dllimport )
-#	endif
-#else
-#	define HBM_EXPORT
-#endif
 
 #include <iostream>
 #include <unordered_map>
 #include <vector>
-#include "Node.h"
+#include "hbm/Node.h"
 //#include "FEModel.h"
 
 
@@ -25,11 +16,11 @@ using namespace std;
 namespace piper {
 	namespace hbm {
 
-	class ModCoord  {
+	class BackupCoord  {
 		public:
-			ModCoord(){
+			BackupCoord(){
 			}
-			ModCoord(double a,double b,double c,int id, bool mod = false){
+			BackupCoord(double a, double b, double c, int id, bool mod = false){
 				modx = a;
 				mody = b;
 				modz = c;

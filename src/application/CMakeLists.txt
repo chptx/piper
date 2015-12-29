@@ -33,6 +33,7 @@ module/iitd/main_repositioning.h
 module/iitd/delaunnay_func.h
 module/iitd/delaunnay_data_struct.h
 module/iitd/backup_coord.h
+module/iitd/repo_consts.h
 )
 
 set(SOURCE_FILES

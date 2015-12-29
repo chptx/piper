@@ -18,6 +18,7 @@
 #include "hbm/Plane.h"
 #include "hbm/vectors.h"
 #include "main_repositioning.h"
+//#include "backup_coord.h"
 
 
 #define FEATURE_COORD_FRAMES
@@ -85,7 +86,6 @@ public:
 	void ClearEntityDisplayState();
 	void UpdateTable(int row);
 
-	piper::hbm::MainRepositioning main_repo;
 	std::vector<piper::hbm::Node*> vec_node;
 	std::vector<piper::hbm::Node*> vec_node_new;
 	std::vector<piper::hbm::Node*> vec_spline_new;
@@ -97,6 +97,8 @@ public:
 	std::vector<piper::hbm::Contour*> vec_poly_cont;
 	std::vector<unsigned int> frames;
 	std::map<piper::hbm::Id, piper::hbm::ModCoord> map_mod_coord;
+
+//	std::map<piper::hbm::Id, piper::hbm::BackupCoord> map_backup_coord;
 
 	std::vector<piper::hbm::Contour*> contour_poly;
 	std::set<piper::hbm::Id> sidnode;
@@ -112,9 +114,11 @@ public:
 	piper::hbm::repositioning repo;
 	piper::hbm::HBM_contours m_hbm_contours;
 	piper::hbm::contour_detail cont_det;
-
 	piper::hbm::Metadata* m_meta;
 	piper::hbm::Plane* m_plane;
+	piper::hbm::MainRepositioning main_repo;
+//	piper::hbm::BackupCoord backup;
+
 
 	void displayPoints();
 
