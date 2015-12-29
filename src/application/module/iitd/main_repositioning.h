@@ -18,6 +18,7 @@
 #include "hbm/Plane.h"
 #include "hbm/ModCoord.h"
 #include "hbm/delaunnay.h"
+#include "delaunnay_func.h"
 using namespace std;
 
 
@@ -29,7 +30,7 @@ namespace piper {
 
 		public:
 			repositioning repo;
-			delaunay_mapping dmp;
+			DelaunnayFunc dmp;
 
 
 

@@ -1,28 +1,20 @@
-#ifndef PIPER_HBM_delaunay_H
-#define PIPER_HBM_delaunay_H
+#ifndef PIPER_HBM_DelaunayFunc_H
+#define PIPER_HBM_DelaunayFunc_H
 
-#ifdef WIN32
-#	ifdef hbm_EXPORTS
-#		define HBM_EXPORT __declspec( dllexport )
-#	else
-#		define HBM_EXPORT __declspec( dllimport )
-#	endif
-#else
-#	define HBM_EXPORT
-#endif
+
 
 #include <iostream>
 #include <unordered_map>
 #include <vector>
-#include "FEModel.h"
-#include "vectors.h"
-#include "repositioning.h"
-#include "repoconst.h"
-#include "Contour.h"
+#include "hbm/FEModel.h"
+#include "hbm/vectors.h"
+#include "hbm/repositioning.h"
+#include "hbm/repoconst.h"
+#include "hbm/Contour.h"
 #include <iostream>
 #include <sstream>
 #include <fstream>
-#include "structures_del.h"
+#include "hbm/structures_del.h"
 #include <math.h>
 #include <algorithm>
 #include <iomanip>
@@ -39,7 +31,7 @@ namespace piper {
 	namespace hbm {
 		using namespace std;
 
-		class delaunay_mapping
+		class DelaunnayFunc
 		{
 
 		public:
@@ -155,7 +147,7 @@ namespace piper {
 			//			HANDLE out;
 
 		public:
-			delaunay_mapping()
+			DelaunnayFunc()
 			{
 
 			}
