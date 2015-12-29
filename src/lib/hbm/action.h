@@ -47,7 +47,6 @@ namespace piper {
 
 
 
-
 			void Personalization2(set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, contour_detail cont_detail, std::vector<double> gebod_value){
 
 
