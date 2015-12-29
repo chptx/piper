@@ -54,7 +54,6 @@ action.h
 	MeshLoaderVTK.h
 vectors.h
 ModCoord.h
-write_delaunay.h
 structures_del.h
 delaunnay.h
 )
