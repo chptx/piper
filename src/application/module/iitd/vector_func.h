@@ -1,21 +1,12 @@
-#ifndef PIPER_HBM_Contour_H
-#define PIPER_HBM_Contour_H
+#ifndef PIPER_HBM_VECTORFUNC_H
+#define PIPER_HBM_VECTORFUNC_H
 
-#ifdef WIN32
-#	ifdef hbm_EXPORTS
-#		define HBM_EXPORT __declspec( dllexport )
-#	else
-#		define HBM_EXPORT __declspec( dllimport )
-#	endif
-#else
-#	define HBM_EXPORT
-#endif
 
 #include <iostream>
 #include <unordered_map>
 #include <vector>
-#include "Node.h"
-#include "FEModel.h"
+#include "hbm/Node.h"
+#include "hbm/FEModel.h"
 
 
 
