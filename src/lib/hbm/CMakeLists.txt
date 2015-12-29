@@ -44,7 +44,6 @@ set(HEADER_FILES
 	EntityJoint.h
     EntityContact.h
 	Plane.h
-	PlanePoint.h
 	Contour.h
 	EnvironmentModels.h
     target.h
