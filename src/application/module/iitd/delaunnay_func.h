@@ -8,7 +8,7 @@
 #include <vector>
 #include "hbm/FEModel.h"
 #include "hbm/vectors.h"
-#include "hbm/repositioning.h"
+//#include "hbm/repositioning.h"
 //#include "hbm/repoconst.h"
 #include "hbm/Contour.h"
 #include <iostream>
@@ -22,6 +22,7 @@
 #include <list>
 #include "repo_consts.h"
 //#include "delaunnay_data_struct.h"
+#include "processing_func.h"
 #define PI 3.1415926535897932384626433832795
 
 
@@ -51,7 +52,7 @@ namespace piper {
 			string keywordFileName = "model.k";
 			string tranformedKeywordFileName = "model_transformed.k";
 
-			repositioning repo;
+			ProcessingFunc repo;
 		private:
 
 			std::vector<Node*> node_list;
