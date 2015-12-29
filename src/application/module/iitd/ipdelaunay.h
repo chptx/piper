@@ -1,44 +1,32 @@
-#ifndef PIPER_HBM_write_delaunay_H
-#define PIPER_HBM_write_delaunay_H
+#ifndef PIPER_HBM_ipdelaunay_H
+#define PIPER_HBM_ipdelaunay_H
 
-#ifdef WIN32
-#	ifdef hbm_EXPORTS
-#		define HBM_EXPORT __declspec( dllexport )
-#	else
-#		define HBM_EXPORT __declspec( dllimport )
-#	endif
-#else
-#	define HBM_EXPORT
-#endif
+
 
 #include <iostream>
 #include <unordered_map>
 #include <vector>
 #include "Node.h"
-#include "FEModel.h"
-#include "vectors.h"
-#include "Plane.h"
-#include "PlanePoint.h"
+#include "hbm/FEModel.h"
+#include "hbm/vectors.h"
+#include "hbm/Plane.h"
+#include "hbm/PlanePoint.h"
 #include "Contour.h"
 #include <iostream>
 #include <sstream>
 #include <fstream>
-#include "Plane.h"
-#include "ModCoord.h"
-#include "Contour.h"
+#include "hbm/ModCoord.h"
+#include "hbm/Contour.h"
 
 using namespace std;
 
 
 namespace piper {
 	namespace hbm {
-		class write_delaunay{
+		class IpDelaunay{
 			public:
 				void write_delaunay_input_file(string filename, vector<int> regions, bool k_file, bool modify)
 				{
-					std::ofstream aditya("aditya.txt");
-					aditya << "hello" << std::endl;
-					aditya << "hi";
 					char fname[512];
 					strcpy(fname, filename.c_str());
 					char *pch;
