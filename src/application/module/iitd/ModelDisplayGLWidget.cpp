@@ -2932,6 +2932,7 @@ void ModelDisplayGLWidget::repositioning(){
 		switch (reposSide){
 			case 0:{
 				cout << "Starting Left Knee Repositioning\n";
+				main_repo.hello();
 				//Knee Left
 				m_meta.setids.clear();
 
@@ -2939,8 +2940,11 @@ void ModelDisplayGLWidget::repositioning(){
 					Context::log() << "Left Knee Repositioning starts for angle " << flexion_angle << lendl;
 					//			Context::log() << time << lendl;
 
-					act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
-					act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+					main_repo.Left_Leg_Repositioning(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
+					main_repo.Delaunay_Left_Leg_Repositioning(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+
+//					act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
+//					act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 
 
 					m_meta.setids.clear();
@@ -2978,9 +2982,10 @@ void ModelDisplayGLWidget::repositioning(){
 					}
 
 
-
-					act.OnFlexionLeftLegKneeR(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
-					act.OnFlexionLeftLegKneeFootR(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+					main_repo.Right_Leg_Repositioning(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
+					main_repo.Delaunay_Right_Leg_Repositioning(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+//					act.OnFlexionLeftLegKneeR(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
+//					act.OnFlexionLeftLegKneeFootR(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 
 
 					m_meta.setids.clear();
@@ -3035,7 +3040,8 @@ void ModelDisplayGLWidget::repositioning(){
 				m_meta.map_mod_coord[*it] = modcord;
 			}
 			/*backup_concept*/
-			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+			main_repo.Left_Hip_Repositioning(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 			m_meta.setids.clear();
 //			m_meta.setids = hip_test;
 //			Context::log() << timeEndPeriod << lendl;
@@ -3180,7 +3186,8 @@ void ModelDisplayGLWidget::personalize(std::vector<double> vals){
 	double flexion_angle = reposAngle;
 
 	Context::log() << "Parallelization starts" << lendl;
-	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det, vals);
+	main_repo.Personalization(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det, vals);
+//	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det, vals);
 
 	std::set<Id> totnodes;
 	Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
@@ -3194,8 +3201,8 @@ void ModelDisplayGLWidget::personalize(std::vector<double> vals){
 
 	sidnode = totnodes;
 
-
-	act.delaunaypersona(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
+	main_repo.DelaunayPersonalization(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
+//	act.delaunaypersona(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
 	m_meta.setids.clear();
 //	m_meta.setids = totnodes;
 	contour_poly.clear();

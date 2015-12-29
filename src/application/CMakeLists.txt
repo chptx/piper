@@ -29,6 +29,7 @@ set(HEADER_FILES
 	module/iitd/EntityDisplay.h
 	module/iitd/ContourDisplay.h
 module/iitd/LandmarksTable.h
+module/iitd/main_repositioning.h
 )
 
 set(SOURCE_FILES

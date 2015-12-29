@@ -17,6 +17,7 @@
 #include "hbm/Metadata.h"
 #include "hbm/Plane.h"
 #include "hbm/vectors.h"
+#include "main_repositioning.h"
 
 
 #define FEATURE_COORD_FRAMES
@@ -84,6 +85,7 @@ public:
 	void ClearEntityDisplayState();
 	void UpdateTable(int row);
 
+	piper::hbm::MainRepositioning main_repo;
 	std::vector<piper::hbm::Node*> vec_node;
 	std::vector<piper::hbm::Node*> vec_node_new;
 	std::vector<piper::hbm::Node*> vec_spline_new;
