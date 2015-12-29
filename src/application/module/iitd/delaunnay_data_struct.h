@@ -19,7 +19,7 @@
 //#include "hbm/repositioning.h"
 //#include "hbm/repoconst.h"
 #include "hbm/Plane.h"
-#include "hbm/PlanePoint.h"
+//#include "hbm/PlanePoint.h"
 #include "hbm/Contour.h"
 #include <iostream>
 #include <sstream>

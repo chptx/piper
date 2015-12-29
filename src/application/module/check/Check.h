@@ -3,8 +3,8 @@
 
 #include "common/Context.h"
 #include "hbm/Metadata.h"
-#include "hbm/Plane.h"
-#include "hbm/PlanePoint.h"
+//#include "hbm/Plane.h"
+//#include "hbm/PlanePoint.h"
 #include "hbm/Node.h"
 //#include "hbm/NodeCoord.h"
 #define PI 3.1415926535897932384626433832795
