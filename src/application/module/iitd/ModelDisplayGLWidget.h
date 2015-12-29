@@ -18,6 +18,7 @@
 #include "hbm/Plane.h"
 #include "hbm/vectors.h"
 #include "main_repositioning.h"
+#include "processing_func.h"
 //#include "backup_coord.h"
 
 
@@ -111,7 +112,8 @@ public:
 	void applyState();
 
 	piper::hbm::action act;
-	piper::hbm::repositioning repo;
+//	piper::hbm::repositioning repo;
+	piper::hbm::ProcessingFunc repo;
 	piper::hbm::HBM_contours m_hbm_contours;
 	piper::hbm::contour_detail cont_det;
 	piper::hbm::Metadata* m_meta;
