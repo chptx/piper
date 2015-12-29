@@ -9,7 +9,8 @@
 #include <vector>
 #include "Node.h"
 #include "hbm/FEModel.h"
-#include "hbm/vectors.h"
+//#include "hbm/vectors.h"
+#include "vector_func.h"
 #include "hbm/Metadata.h"
 #include "hbm/structures_del.h"
 #define PI 3.1415926535897932384626433832795
