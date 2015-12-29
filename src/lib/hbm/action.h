@@ -16,7 +16,7 @@
 #include <vector>
 #include "Node.h"
 #include "FEModel.h"
-#include "vectors.h"
+//#include "vectors.h"
 //#include "repositioning.h"
 //#include "repoconst.h"
 #include "Plane.h"
@@ -30,6 +30,7 @@
 #include "delaunnay.h"
 #include "../../application/module/iitd/repo_consts.h"
 #include "../../application/module/iitd/processing_func.h"
+#include "../../application/module/iitd/vector_func.h"
 using namespace std;
 
 
