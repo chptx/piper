@@ -10,7 +10,7 @@
 #include <qvector3d.h>
 #include "common/Context.h"
 #include <Eigen/Dense>
-#include "hbm/action.h"
+//#include "hbm/action.h"
 //#include "hbm/repositioning.h"
 #include "hbm/ModCoord.h"
 #include "hbm/Contour.h"
@@ -112,7 +112,7 @@ public:
 	void personalize(std::vector<double> vals);
 	void applyState();
 
-	piper::hbm::action act;
+//	piper::hbm::action act;
 //	piper::hbm::repositioning repo;
 	piper::hbm::ProcessingFunc repo;
 	piper::hbm::HBM_contours m_hbm_contours;
