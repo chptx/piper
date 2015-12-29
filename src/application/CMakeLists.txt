@@ -30,6 +30,7 @@ set(HEADER_FILES
 	module/iitd/ContourDisplay.h
 module/iitd/LandmarksTable.h
 module/iitd/main_repositioning.h
+module/iitd/delaunnay_func.h
 )
 
 set(SOURCE_FILES
