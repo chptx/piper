@@ -46,7 +46,6 @@ set(HEADER_FILES
 	Plane.h
 	PlanePoint.h
 	Contour.h
-action.h
 	EnvironmentModels.h
     target.h
 	EnvironmentModel.h
