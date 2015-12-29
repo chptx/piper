@@ -7,7 +7,7 @@
 #include <iomanip>
 #include <unordered_map>
 #include <vector>
-#include "Node.h"
+#include "hbm/Node.h"
 #include "hbm/FEModel.h"
 //#include "hbm/vectors.h"
 #include "vector_func.h"
