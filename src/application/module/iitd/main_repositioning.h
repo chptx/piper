@@ -8,7 +8,7 @@
 #include "hbm/Node.h"
 #include "hbm/FEModel.h"
 #include "hbm/vectors.h"
-#include "hbm/repositioning.h"
+//#include "hbm/repositioning.h"
 //#include "hbm/repoconst.h"
 #include "hbm/PlanePoint.h"
 #include "hbm/Contour.h"
@@ -20,6 +20,7 @@
 #include "hbm/delaunnay.h"
 #include "delaunnay_func.h"
 #include "repo_consts.h"
+#include "processing_func.h"
 using namespace std;
 
 
@@ -30,9 +31,9 @@ namespace piper {
 		{
 
 		public:
-			repositioning repo;
+//			repositioning repo;
 			DelaunnayFunc dmp;
-
+			ProcessingFunc repo;
 
 
 

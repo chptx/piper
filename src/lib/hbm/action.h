@@ -17,7 +17,7 @@
 #include "Node.h"
 #include "FEModel.h"
 #include "vectors.h"
-#include "repositioning.h"
+//#include "repositioning.h"
 //#include "repoconst.h"
 #include "Plane.h"
 #include "PlanePoint.h"
@@ -29,6 +29,7 @@
 #include "ModCoord.h"
 #include "delaunnay.h"
 #include "../../application/module/iitd/repo_consts.h"
+#include "../../application/module/iitd/processing_func.h"
 using namespace std;
 
 
@@ -39,9 +40,9 @@ namespace piper {
 		{
 
 		public:
-			repositioning repo;
+//			repositioning repo;
 			delaunay_mapping dmp;
-
+			ProcessingFunc repo;
 
 
 
