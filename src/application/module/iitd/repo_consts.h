@@ -5,8 +5,8 @@
 #include <iostream>
 #include <unordered_map>
 #include <vector>
-#include "hbm/vectors.h"
-
+//#include "hbm/vectors.h"
+#include "vector_func.h"
 
 
 using namespace std;
