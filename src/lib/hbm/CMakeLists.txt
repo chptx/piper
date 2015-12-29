@@ -52,7 +52,6 @@ set(HEADER_FILES
 	HbmParameter.h
 	MeshLoaderVTK.h
 ModCoord.h
-structures_del.h
 )
 
 set(SOURCE_FILES
