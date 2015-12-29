@@ -34,7 +34,7 @@ namespace piper {
 	namespace hbm {
 
 
-		class pointl{
+		class point{
 		public:
 
 
@@ -46,18 +46,18 @@ namespace piper {
 
 
 			//Constructor
-			pointl()
+			point()
 			{
 			}
 
-			pointl(int id, double x, double y, double z){
+			point(int id, double x, double y, double z){
 				point_id = id;
 				p_x = x;
 				p_y = y;
 				p_z = z;
 			}
 		};
-		class tet_elementl{
+		class tet_element{
 				public:
 
 					//Id of tet
@@ -68,11 +68,11 @@ namespace piper {
 					double volume;
 	
 					//Constructor
-					tet_elementl()
+					tet_element()
 						{
 						}
 	
-					tet_elementl(int l, vector<int> vertices){
+					tet_element(int l, vector<int> vertices){
 							int size=vertices.size();
 							if(size!=4) 
 							{
@@ -89,12 +89,12 @@ namespace piper {
 					}
 			};
 
-			class volume_cordinatesl{
+			class volume_cordinates{
 				public:
 					int node_label;
 					int tet_id;
 					vector<double> v_ratio;
-					volume_cordinatesl(int l, int t_id, vector<double> ratios){
+					volume_cordinates(int l, int t_id, vector<double> ratios){
 						{
 						int size=ratios.size();
 						if(size!=4) 
