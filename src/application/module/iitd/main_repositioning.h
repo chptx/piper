@@ -18,7 +18,7 @@
 #include <fstream>
 #include "hbm/Plane.h"
 #include "hbm/ModCoord.h"
-//#include "hbm/delaunnay.h"
+#include "hbm/delaunnay.h"
 #include "delaunnay_func.h"
 #include "repo_consts.h"
 #include "processing_func.h"

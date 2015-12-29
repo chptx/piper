@@ -8,7 +8,7 @@
 #include <vector>
 #include "Node.h"
 #include "hbm/FEModel.h"
-#include "hbm/vectors.h"
+//#include "hbm/vectors.h"
 #include "hbm/Plane.h"
 #include "hbm/PlanePoint.h"
 #include "Contour.h"
