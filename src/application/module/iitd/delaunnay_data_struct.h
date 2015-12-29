@@ -1,5 +1,5 @@
-#ifndef PIPER_HBM_structures_del_H
-#define PIPER_HBM_structures_del_H
+#ifndef PIPER_HBM_delaunnay_data_struct_H
+#define PIPER_HBM_delaunnay_data_struct_H
 
 #ifdef WIN32
 #	ifdef hbm_EXPORTS
@@ -15,19 +15,19 @@
 #include <unordered_map>
 #include <vector>
 #include "Node.h"
-#include "FEModel.h"
-#include "vectors.h"
-#include "repositioning.h"
-#include "repoconst.h"
-#include "Plane.h"
-#include "PlanePoint.h"
-#include "Contour.h"
+#include "hbm/FEModel.h"
+#include "hbm/vectors.h"
+#include "hbm/repositioning.h"
+#include "hbm/repoconst.h"
+#include "hbm/Plane.h"
+#include "hbm/PlanePoint.h"
+#include "hbm/Contour.h"
 #include <iostream>
 #include <sstream>
 #include <fstream>
 #include "Plane.h"
-#include "ModCoord.h"
-#include "IdGenerator.h"
+#include "hbm/ModCoord.h"
+#include "hbm/IdGenerator.h"
 
 using namespace std;
 
