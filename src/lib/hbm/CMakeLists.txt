@@ -53,6 +53,7 @@ set(HEADER_FILES
 	MeshLoaderVTK.h
 ModCoord.h
 structures_del.h
+delaunnay.h
 )
 
 set(SOURCE_FILES
