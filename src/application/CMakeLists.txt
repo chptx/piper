@@ -31,6 +31,7 @@ set(HEADER_FILES
 module/iitd/LandmarksTable.h
 module/iitd/main_repositioning.h
 module/iitd/delaunnay_func.h
+module/iitd/delaunnay_data_struct.h
 )
 
 set(SOURCE_FILES
