@@ -15,7 +15,7 @@
 #include <unordered_map>
 #include <vector>
 #include "FEModel.h"
-#include "vectors.h"
+//#include "vectors.h"
 //#include "repositioning.h"
 //#include "repoconst.h"
 #include "Contour.h"
@@ -30,6 +30,7 @@
 #include <list>
 #include "../../application/module/iitd/repo_consts.h"
 #include "../../application/module/iitd/processing_func.h"
+#include "../../application/module/iitd/vector_func.h"
 #define PI 3.1415926535897932384626433832795
 
 
