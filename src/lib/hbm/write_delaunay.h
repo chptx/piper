@@ -17,8 +17,6 @@
 #include "Node.h"
 #include "FEModel.h"
 #include "vectors.h"
-#include "repositioning.h"
-#include "repoconst.h"
 #include "Plane.h"
 #include "PlanePoint.h"
 #include "Contour.h"
