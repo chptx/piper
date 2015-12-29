@@ -18,7 +18,7 @@
 #include "FEModel.h"
 #include "vectors.h"
 #include "repositioning.h"
-#include "repoconst.h"
+//#include "repoconst.h"
 #include "Plane.h"
 #include "PlanePoint.h"
 #include "Contour.h"
@@ -28,6 +28,7 @@
 #include "Plane.h"
 #include "ModCoord.h"
 #include "delaunnay.h"
+#include "../../application/module/iitd/repo_consts.h"
 using namespace std;
 
 

@@ -17,7 +17,7 @@
 #include "FEModel.h"
 #include "vectors.h"
 #include "repositioning.h"
-#include "repoconst.h"
+//#include "repoconst.h"
 #include "Contour.h"
 #include <iostream>
 #include <sstream>
@@ -28,6 +28,7 @@
 #include <iomanip>
 #include <time.h>
 #include <list>
+#include "../../application/module/iitd/repo_consts.h"
 #define PI 3.1415926535897932384626433832795
 
 

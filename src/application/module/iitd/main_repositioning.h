@@ -9,7 +9,7 @@
 #include "hbm/FEModel.h"
 #include "hbm/vectors.h"
 #include "hbm/repositioning.h"
-#include "hbm/repoconst.h"
+//#include "hbm/repoconst.h"
 #include "hbm/PlanePoint.h"
 #include "hbm/Contour.h"
 #include <iostream>
@@ -19,6 +19,7 @@
 #include "hbm/ModCoord.h"
 #include "hbm/delaunnay.h"
 #include "delaunnay_func.h"
+#include "repo_consts.h"
 using namespace std;
 
 
