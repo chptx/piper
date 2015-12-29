@@ -21,7 +21,6 @@
 #include "EntityContact.h"
 #include "ModCoord.h"
 #include "HbmParameter.h"
-
 #include "Plane.h"
 #include "Contour.h"
 
