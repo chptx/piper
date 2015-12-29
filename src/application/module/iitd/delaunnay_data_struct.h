@@ -14,7 +14,6 @@
 #include <iostream>
 #include <unordered_map>
 #include <vector>
-#include "Node.h"
 #include "hbm/FEModel.h"
 #include "hbm/vectors.h"
 #include "hbm/repositioning.h"
@@ -25,7 +24,6 @@
 #include <iostream>
 #include <sstream>
 #include <fstream>
-#include "Plane.h"
 #include "hbm/ModCoord.h"
 #include "hbm/IdGenerator.h"
 
