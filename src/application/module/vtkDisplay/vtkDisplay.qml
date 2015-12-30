@@ -15,7 +15,7 @@ Rectangle {
     VtkRenderWindow {
         id: myVtkRenderWindow
         anchors.fill: parent
-        Component.onCompleted: myVtkDisplay.display()
+        Component.onCompleted: myVtkDisplay.displayfromHBM()
     }
 
 }

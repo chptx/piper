@@ -19,7 +19,7 @@ namespace piper {
     namespace hbm {
 
 
-        class HBM_EXPORT vtkUnstructuredGridPIPER  {
+        class HBM_EXPORT vtkUnstructuredGridPIPER :public vtkUnstructuredGrid  {
         public:
             vtkUnstructuredGridPIPER();
             vtkUnstructuredGridPIPER(FEModel& femodel);
