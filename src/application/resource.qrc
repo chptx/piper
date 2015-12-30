@@ -32,6 +32,7 @@
         <file>qml/FormatRulesChooser.qml</file>
         <file>qml/ImportEnvModelDialog.qml</file>
         <file>qml/LengthUnitChooser.qml</file>
+        <file>module/vtkDisplay/vtkDisplay.qml</file>
         <file>icon/list-add.png</file>
         <file>icon/list-remove.png</file>
         <file>qml/ModuleParameter.qml</file>
