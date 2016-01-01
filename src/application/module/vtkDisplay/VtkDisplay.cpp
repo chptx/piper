@@ -81,6 +81,7 @@ void VtkDisplay::display()
     //read all the data from the file
     vtkSmartPointer<vtkXMLUnstructuredGridReader> reader = vtkSmartPointer<vtkXMLUnstructuredGridReader>::New();
     reader->SetFileName(Context::instance().model().metadata().meshPath().c_str());
+    std::cout << Context::instance().model().metadata().meshPath().c_str() << std::endl;
     reader->Update();
 
     //Create a mapper and actor
@@ -122,10 +123,25 @@ void VtkDisplay::displayfromHBM()
     vtkUnstructuredGridPIPER* vtkUnstructuredMesh = new vtkUnstructuredGridPIPER(fem);
     std::cout << "VTK mesh :" << vtkUnstructuredMesh->getVTKMesh()->GetNumberOfPoints() << " - " << vtkUnstructuredMesh->getVTKMesh()->GetNumberOfCells() << std::endl;
 
+    //Lets write it first as a VTU file.
+    vtkUnstructuredMesh->write("testmodel.vtu");
+
+    //Now read all the data from the file
+    vtkSmartPointer<vtkXMLUnstructuredGridReader> reader = vtkSmartPointer<vtkXMLUnstructuredGridReader>::New();
+    reader->SetFileName("testmodel.vtu");
+    reader->Update();
+
 
     //Create a mapper and actor
     vtkSmartPointer<vtkDataSetMapper> mapper = vtkSmartPointer<vtkDataSetMapper>::New();
+    mapper->SetInputConnection(reader->GetOutputPort());
+
+    //Create a mapper and actor -- setting input data directly is not working
+    //So first writing the vtu file internally and reading that-- which is a workaround.
+#if 0
+    vtkSmartPointer<vtkDataSetMapper> mapper = vtkSmartPointer<vtkDataSetMapper>::New();
     mapper->SetInputData (vtkUnstructuredMesh);
+#endif
 
     vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
 
