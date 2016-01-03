@@ -172,7 +172,7 @@ add_subdirectory(lib/bodyDimDB)
 add_subdirectory(lib/anatomyDB)
 add_subdirectory(lib/meshoptimizer)
 add_subdirectory(lib/units)
-add_subdirectory(lib/aditya)
+add_subdirectory(lib/contours)
 include_directories(lib/kriging)
 
 

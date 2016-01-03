@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 2.8.12)
-project(aditya)
+project(contours)
 
 set(HEADER_FILES
     hello.h vector_func.h
@@ -22,4 +22,4 @@ add_library(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES})
 
 
 
-install(FILES ${HEADER_FILES} DESTINATION include/piper/aditya)
+install(FILES ${HEADER_FILES} DESTINATION include/piper/contours)

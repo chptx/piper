@@ -11,10 +11,10 @@
 
 
 using namespace std;
-
+using namespace piper::hbm;
 
 namespace piper {
-	namespace hbm {
+	namespace contours {
 
 // -------------------------------- contour types --------------------------------
 

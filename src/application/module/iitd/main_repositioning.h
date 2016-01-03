@@ -8,7 +8,7 @@
 #include "hbm/Node.h"
 #include "hbm/FEModel.h"
 //#include "hbm/vectors.h"
-#include "aditya/vector_func.h"
+#include "contours/vector_func.h"
 //#include "hbm/repositioning.h"
 //#include "hbm/repoconst.h"
 //#include "hbm/PlanePoint.h"
