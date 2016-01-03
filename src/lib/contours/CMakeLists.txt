@@ -2,7 +2,9 @@ cmake_minimum_required(VERSION 2.8.12)
 project(contours)
 
 set(HEADER_FILES
-    hello.h vector_func.h
+    hello.h 
+    vector_func.h 
+    delaunnay_data_struct.h
 )
 
 SET(SOURCE_FILES 
