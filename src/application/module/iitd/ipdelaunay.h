@@ -6,12 +6,11 @@
 #include <iostream>
 #include <unordered_map>
 #include <vector>
-#include "Node.h"
+#include "hbm/Node.h"
 #include "hbm/FEModel.h"
 //#include "hbm/vectors.h"
 #include "hbm/Plane.h"
-#include "hbm/PlanePoint.h"
-#include "Contour.h"
+#include "hbm/Contour.h"
 #include <iostream>
 #include <sstream>
 #include <fstream>

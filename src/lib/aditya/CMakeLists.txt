@@ -2,11 +2,11 @@ cmake_minimum_required(VERSION 2.8.12)
 project(aditya)
 
 set(HEADER_FILES
-    hello.h
+    hello.h vector_func.h
 )
 
 SET(SOURCE_FILES 
-                 hello.cpp
+                 hello.cpp 
 
 
 
