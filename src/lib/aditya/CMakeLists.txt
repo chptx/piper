@@ -1,0 +1,25 @@
+cmake_minimum_required(VERSION 2.8.12)
+project(aditya)
+
+set(HEADER_FILES
+    hello.h
+)
+
+SET(SOURCE_FILES 
+                 hello.cpp
+
+
+
+
+)
+
+
+
+
+target_link_libraries(hbm )
+add_library(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES})
+
+
+
+
+install(FILES ${HEADER_FILES} DESTINATION include/piper/aditya)

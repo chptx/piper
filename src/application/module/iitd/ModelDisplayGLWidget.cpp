@@ -2933,6 +2933,8 @@ void ModelDisplayGLWidget::repositioning(){
 			case 0:{
 				cout << "Starting Left Knee Repositioning\n";
 				main_repo.hello();
+
+
 				//Knee Left
 				m_meta.setids.clear();
 

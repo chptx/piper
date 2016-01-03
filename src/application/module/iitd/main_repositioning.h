@@ -22,16 +22,17 @@
 #include "delaunnay_func.h"
 #include "repo_consts.h"
 #include "processing_func.h"
+#include "hbm/Contour.h"
 using namespace std;
 
 
 namespace piper {
 	namespace hbm {
-
 		class MainRepositioning
 		{
 
 		public:
+
 //			repositioning repo;
 			DelaunnayFunc dmp;
 			ProcessingFunc repo;
@@ -41,6 +42,10 @@ namespace piper {
 			void hello(){
 				std::cout << "hello" << std::endl;
 			}
+
+			
+
+
 			void Personalization(set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, contour_detail cont_detail, std::vector<double> gebod_value){
 
 
