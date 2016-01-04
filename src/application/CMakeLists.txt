@@ -29,7 +29,7 @@ set(HEADER_FILES
 	module/iitd/EntityDisplay.h
 	module/iitd/ContourDisplay.h
 module/iitd/LandmarksTable.h
-module/iitd/main_repositioning.h
+#module/iitd/main_repositioning.h
 #module/iitd/delaunnay_func.h
 #module/iitd/delaunnay_data_struct.h
 #module/iitd/backup_coord.h
