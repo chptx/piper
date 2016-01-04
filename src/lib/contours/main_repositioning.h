@@ -8,7 +8,7 @@
 #include "hbm/Node.h"
 #include "hbm/FEModel.h"
 //#include "hbm/vectors.h"
-#include "contours/vector_func.h"
+#include "vector_func.h"
 //#include "hbm/repositioning.h"
 //#include "hbm/repoconst.h"
 //#include "hbm/PlanePoint.h"
@@ -19,15 +19,15 @@
 #include "hbm/Plane.h"
 #include "hbm/ModCoord.h"
 //#include "hbm/delaunnay.h"
-#include "contours/delaunnay_func.h"
-#include "contours/repo_consts.h"
-#include "contours/processing_func.h"
-#include "hbm/Contour.h"
-using namespace std;
+#include "delaunnay_func.h"
+#include "repo_consts.h"
+#include "processing_func.h"
 
+using namespace std;
+using namespace piper::hbm;
 
 namespace piper {
-	namespace hbm {
+	namespace contours {
 		class MainRepositioning
 		{
 
@@ -46,7 +46,7 @@ namespace piper {
 			
 
 
-			void Personalization(set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, contour_detail cont_detail, std::vector<double> gebod_value){
+			void Personalization(set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, contour_detail cont_detail, std::vector<double> gebod_value){
 
 
 
@@ -57,7 +57,7 @@ namespace piper {
 				int ankle_id = 4;
 				int calf_id = 144;
 
-				std::map<int, Contour*> contm = cont_detail.contour_map;
+				std::map<int, piper::hbm::Contour*> contm = cont_detail.contour_map;
 
 
 				ifstream body_data("BodyData.txt");
@@ -1683,7 +1683,7 @@ namespace piper {
 
 			}
 
-			void DelaunayPersonalization(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, bool del_map){
+			void DelaunayPersonalization(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, bool del_map){
 
 
 
@@ -1733,7 +1733,7 @@ namespace piper {
 
 			}
 
-			void Delaunay_Left_Leg_Repositioning(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, bool del_map){
+			void Delaunay_Left_Leg_Repositioning(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, bool del_map){
 
 
 				/*******************************************Flesh Nodes*************************************************************************/
@@ -1803,7 +1803,7 @@ namespace piper {
 				tibia.close();
 			}
 
-			void Left_Leg_Repositioning(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata& meta_ent, std::vector<Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords){
+			void Left_Leg_Repositioning(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords){
 
 
 
@@ -2489,7 +2489,7 @@ namespace piper {
 
 			}
 
-			void Delaunay_Right_Leg_Repositioning(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, bool del_map){
+			void Delaunay_Right_Leg_Repositioning(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, bool del_map){
 
 
 				/*******************************************Flesh Nodes*************************************************************************/
@@ -2558,7 +2558,7 @@ namespace piper {
 				tibia.close();
 			}
 
-			void Right_Leg_Repositioning(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata& meta_ent, std::vector<Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords){
+			void Right_Leg_Repositioning(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords){
 
 
 

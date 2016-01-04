@@ -18,7 +18,7 @@
 #include "hbm/Plane.h"
 //#include "hbm/vectors.h"
 #include "contours/vector_func.h"
-#include "main_repositioning.h"
+#include "contours/main_repositioning.h"
 #include "contours/processing_func.h"
 //#include "backup_coord.h"
 
@@ -119,7 +119,7 @@ public:
 	piper::hbm::contour_detail cont_det;
 	piper::hbm::Metadata* m_meta;
 	piper::hbm::Plane* m_plane;
-	piper::hbm::MainRepositioning main_repo;
+	piper::contours::MainRepositioning main_repo;
 //	piper::hbm::BackupCoord backup;
 
 
