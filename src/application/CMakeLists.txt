@@ -35,7 +35,7 @@ module/iitd/main_repositioning.h
 module/iitd/backup_coord.h
 #module/iitd/repo_consts.h
 #module/iitd/processing_func.h
-module/iitd/ipdelaunay.h
+#module/iitd/ipdelaunay.h
 #module/iitd/vector_func.h
 
 )
