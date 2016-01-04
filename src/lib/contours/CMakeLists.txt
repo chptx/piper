@@ -7,6 +7,7 @@ set(HEADER_FILES
     delaunnay_data_struct.h
     processing_func.h
     delaunnay_func.h
+    repo_consts.h
 )
 
 SET(SOURCE_FILES 

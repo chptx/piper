@@ -20,7 +20,7 @@
 #include "hbm/ModCoord.h"
 //#include "hbm/delaunnay.h"
 #include "contours/delaunnay_func.h"
-#include "repo_consts.h"
+#include "contours/repo_consts.h"
 #include "contours/processing_func.h"
 #include "hbm/Contour.h"
 using namespace std;
