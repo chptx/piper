@@ -21,7 +21,7 @@
 //#include "hbm/delaunnay.h"
 #include "delaunnay_func.h"
 #include "repo_consts.h"
-#include "processing_func.h"
+#include "contours/processing_func.h"
 #include "hbm/Contour.h"
 using namespace std;
 

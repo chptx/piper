@@ -31,7 +31,7 @@ namespace piper {
 		*/
 
 	
-	class Contour  {	
+		class HBM_EXPORT Contour  {
 
 			public:
 

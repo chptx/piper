@@ -23,10 +23,10 @@
 #include <list>
 #include "repo_consts.h"
 #include "contours/delaunnay_data_struct.h"
-#include "processing_func.h"
+#include "contours/processing_func.h"
 #define PI 3.1415926535897932384626433832795
 
-
+using namespace piper::contours;
 
 using namespace std;
 

@@ -5,6 +5,7 @@ set(HEADER_FILES
     hello.h 
     vector_func.h 
     delaunnay_data_struct.h
+    processing_func.h
 )
 
 SET(SOURCE_FILES 

@@ -7,7 +7,7 @@
 #include <vector>
 #include "hbm/Node.h"
 #include "hbm/FEModel.h"
-
+#include "hbm/HumanBodyModel.h"
 
 
 using namespace std;

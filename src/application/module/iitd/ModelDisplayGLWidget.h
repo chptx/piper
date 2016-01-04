@@ -114,7 +114,7 @@ public:
 
 //	piper::hbm::action act;
 //	piper::hbm::repositioning repo;
-	piper::hbm::ProcessingFunc repo;
+	piper::contours::ProcessingFunc repo;
 	piper::hbm::HBM_contours m_hbm_contours;
 	piper::hbm::contour_detail cont_det;
 	piper::hbm::Metadata* m_meta;
