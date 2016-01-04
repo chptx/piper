@@ -107,9 +107,8 @@ void Check::check()
 
 		// joints
 		out << INFO << "Joints (" << Context::instance().model().metadata().joints().size() << "): ";
-		const Metadata::JointCont& joints = Context::instance().model().metadata().joints();
-        for (Metadata::JointCont::const_iterator it = joints.begin() ; it != joints.end() ; ++it) {
-			out << QString::fromStdString( it->second.name()) << ", ";
+        for (auto const& id_joint: Context::instance().model().metadata().joints()) {
+            out << QString::fromStdString( id_joint.second.name()) << ", ";
 		}
 		out << endl;
 
