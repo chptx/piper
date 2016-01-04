@@ -8,6 +8,7 @@ set(HEADER_FILES
     processing_func.h
     delaunnay_func.h
     repo_consts.h
+    main_repositioning.h
 )
 
 SET(SOURCE_FILES 
