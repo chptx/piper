@@ -23,5 +23,5 @@ add_library(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES})
 
 
 
-
+INSTALL (TARGETS contours DESTINATION lib)
 install(FILES ${HEADER_FILES} DESTINATION include/piper/contours)
