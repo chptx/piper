@@ -17,9 +17,9 @@
 #include "hbm/Metadata.h"
 #include "hbm/Plane.h"
 //#include "hbm/vectors.h"
-#include "vector_func.h"
+#include "contours/vector_func.h"
 #include "main_repositioning.h"
-#include "processing_func.h"
+#include "contours/processing_func.h"
 //#include "backup_coord.h"
 
 
