@@ -46,6 +46,7 @@ def createSceneAndController(rootNode):
 
     sceneCommon.scene.param.GPType = "332"
 
+    sceneCommon.scene.param.collisionOffset = 0 # m
     sceneCommon.scene.param.collisionNbClosestVertex = 10
 
     sceneCommon.scene.createScene()
