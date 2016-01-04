@@ -111,6 +111,10 @@ void Check::check()
         out << INFO << "Joints (" << model.metadata().joints().size() << "): ";
         for (auto const& id_joint: model.metadata().joints()) {
             out << QString::fromStdString( id_joint.second.name()) << ", ";
+            if (model.metadata().entities().find(id_joint.second.getEntity1()) == model.metadata().entities().end())
+                out << endl << WARNING << "Entity " << QString::fromStdString(id_joint.second.getEntity1()) << " does not exist" << endl;
+            if (model.metadata().entities().find(id_joint.second.getEntity2()) == model.metadata().entities().end())
+                out << endl << WARNING << "Entity " << QString::fromStdString(id_joint.second.getEntity2()) << " does not exist" << endl;
 		}
 		out << endl;
 
@@ -122,6 +126,10 @@ void Check::check()
                 out << QString::fromStdString( it->second.name()) <<"(" << QString::fromStdString(hbm::EntityContactType_str[(unsigned int)it->second.type()]) << ":" <<
                     QString::fromStdString(it->second.entity1()) << " - " <<
                     QString::fromStdString(it->second.entity2()) << "), ";
+                if (model.metadata().entities().find(it->second.entity1()) == model.metadata().entities().end())
+                    out << endl << WARNING << "Entity " << QString::fromStdString(it->second.entity1()) << " does not exist" << endl;
+                if (model.metadata().entities().find(it->second.entity2()) == model.metadata().entities().end())
+                    out << endl << WARNING << "Entity " << QString::fromStdString(it->second.entity2()) << " does not exist" << endl;
             }
         }
         else
