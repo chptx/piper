@@ -28,7 +28,7 @@ class Model(SofaPython.sml.Model):
             mesh.id = entity.name()+"_mesh"
             mesh.name = entity.name()
             mesh.source = entity.name()
-            self.meshes[entity.name()] = mesh
+            self.meshes[mesh.id] = mesh
             # sml.Solid
             solid = SofaPython.sml.Model.Solid()
             solid.id = piper.anatomyDB.getReferenceName(entity.name())
@@ -140,11 +140,11 @@ class Model(SofaPython.sml.Model):
                     # contact with bone[0]
                     contact.surfaces[0] = SofaPython.sml.Model.Surface()
                     contact.surfaces[0].solid = self.solids[bones[0]]
-                    contact.surfaces[0].mesh = self.meshes[bones[0]]
+                    contact.surfaces[0].mesh = contact.surfaces[0].solid.mesh[0]
                     # contact with bone[1]
                     contact.surfaces[1] = SofaPython.sml.Model.Surface()
                     contact.surfaces[1].solid = self.solids[bones[1]]
-                    contact.surfaces[1].mesh = self.meshes[bones[1]]
+                    contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
                     self.surfaceLinks[contact.id]=contact
                     boneCollisions.append("{0}/{1}".format(contact.surfaces[0].solid.name, contact.surfaces[1].solid.name))
             if len(boneCollisions):
