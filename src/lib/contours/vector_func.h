@@ -73,11 +73,7 @@ public:
 		}
 
 
-		vectors vectors::operator *(vectors v){
-
-			return vectors(a[1] * v.a[2] - a[2] * v.a[1], a[2] * v.a[0] - a[0] * v.a[2], a[0] * v.a[1] - a[1] * v.a[0]);
-
-		}
+		vectors vectors::operator *(vectors v);
 		vectors vectors::operator +(vectors v){
 			return vectors(a[0] + v.a[0], a[1] + v.a[1], a[2] + v.a[2]);
 		}
@@ -122,10 +118,12 @@ public:
 			return vectors(k*a[0], k*a[1], k*a[2]);
 		}
 
+
+
+
 		double vectors::mod(){
 			return sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
 		}
-
 
 
 

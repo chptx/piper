@@ -5,6 +5,12 @@ namespace piper {
 	namespace contours {
 
 
+		vectors vectors::operator *(vectors v)
+		{
+
+			return vectors(a[1] * v.a[2] - a[2] * v.a[1], a[2] * v.a[0] - a[0] * v.a[2], a[0] * v.a[1] - a[1] * v.a[0]);
+
+		}
 
 
 

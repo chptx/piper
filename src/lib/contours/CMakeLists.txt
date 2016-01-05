@@ -33,8 +33,19 @@ SET(SOURCE_FILES
 
 add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES})
 target_link_libraries(contours hbm ${Boost_LIBRARIES} )
-
+if(WIN32)
+	install(TARGETS contours LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
+else()
+	install(TARGETS contours LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION lib)
+endif()
 
 
 INSTALL (TARGETS contours DESTINATION lib)
-install(FILES ${HEADER_FILES} DESTINATION include/piper/contours)
+install(FILES ${HEADER_FILES}  ${SOURCE_FILES} DESTINATION include/piper/contours)
+
+
+IF(MSVC)
+    ADD_DEFINITIONS(/arch:SSE2)
+else(NOT MSVC)
+    set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -msse2")
+ENDIF(MSVC)
