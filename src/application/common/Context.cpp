@@ -257,6 +257,8 @@ namespace piper {
             //                                               &m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&, std::string const&, std::string const&)) &HumanBodyModel::setSource, formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit ) );
 
             m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_setSource, &m_model, formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit));
+			// load the same as the original model
+			m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_setSource, &m_model_orig, formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit));
         }
     }
 
@@ -347,6 +349,7 @@ void Context::setModelProperties(std::string const& lengthUnit)
         }
         else {
             m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model, modelFile));
+			m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model_orig, modelFile));
         }
     }
 
@@ -453,9 +456,9 @@ void Context::setModelProperties(std::string const& lengthUnit)
 
 	hbm::HumanBodyModel& Context::modelOriginal()
 	{
-		if (m_model_orig.empty())
-			return m_model;
+		if (m_model_orig.empty()) return m_model;
 		else return m_model_orig;
+
 	}
 
 	void Context::storeModelsState()

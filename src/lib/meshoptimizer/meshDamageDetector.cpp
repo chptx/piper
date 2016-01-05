@@ -40,9 +40,8 @@ void computeNormalizedNormalsInPlace(vtkPolyData *mesh)
 	for (vtkIdType i = 0; i < mesh->GetNumberOfPolys(); i++)
 	{
 		meshPolys->GetNextCell(npts, pts);
-		vtkPolygon::ComputeNormal(mesh->GetPoints(), npts, pts, normal);
-		normalize3DVectorInPlace(normal);
-		normals->InsertNextTuple(normal);
+		vtkPolygon::ComputeNormal(mesh->GetPoints(), npts, pts, normal); // computes normalized normal
+		normals->SetTuple3(i, normal[0], normal[1], normal[2]);
 	}
 	mesh->GetCellData()->SetNormals(normals);
 }
@@ -51,10 +50,12 @@ void computeNormalizedNormalsInPlace(vtkPolyData *mesh)
 namespace piper {
 	namespace meshoptimizer {
 
-		meshDamageDetector::meshDamageDetector() : meshQualityAbstract()
+		meshDamageDetector::meshDamageDetector(double dihedralAngleDifThreshold, double damagedClusterSizeDef) : meshQualityAbstract()
 		{
 			original = nullptr;
 			deformed = nullptr;
+			this->dihedralAngleDifThreshold = dihedralAngleDifThreshold;
+			this->damagedClusterSizeDef = damagedClusterSizeDef;
 		}
 
 		meshDamageDetector::meshDamageDetector(vtkPolyData *original, vtkPolyData *deformed, double dihedralAngleDifThreshold, double damagedClusterSizeDef)
@@ -113,20 +114,20 @@ namespace piper {
 		/// <summary>
 		/// Traverse the mesh and assigns each element into exactly one cluster.
 		/// The clusters are stored in the "clusters" vector; each is a vector of element IDs.
-		/// Also adds a cell data array named "is_on_cluster_boundary_meshDamageDetector" that contains
+		/// Also adds a cell data array named "is_on_cluster_boundary_meshDamageDetector" to the deformed model that contains
 		/// -1 for each element that is not on a boundary of its cluster and element ID of the neighbor
 		/// if it is on a boundary.
 		/// </summary>
 		void meshDamageDetector::GenerateClusters()
 		{
 			// check if models have normals, if not, compute them
-			if (original->GetCellData()->GetNormals() == nullptr)
+			//if (original->GetCellData()->GetNormals() == nullptr)
 				computeNormalizedNormalsInPlace(original);
-			if (deformed->GetCellData()->GetNormals() == nullptr)
+			//if (deformed->GetCellData()->GetNormals() == nullptr)
 				computeNormalizedNormalsInPlace(deformed);
 
-			vtkDataArray *origNormals = original->GetCellData()->GetNormals();
-			vtkDataArray *defNormals = deformed->GetCellData()->GetNormals();
+				vtkDoubleArray *origNormals = (vtkDoubleArray *)original->GetCellData()->GetNormals();
+				vtkDoubleArray *defNormals = (vtkDoubleArray *)deformed->GetCellData()->GetNormals();
 			int noOfElem = deformed->GetNumberOfPolys();
 
 			// build adjacency information
@@ -154,10 +155,10 @@ namespace piper {
 			// put all triangles into clusters
 			for (int noOfProcessedElem = 0, currClusterID = 0, currClusterEnd = 0; noOfProcessedElem < noOfElem; noOfProcessedElem++)
 			{
-				std::cout << "processing element " << noOfProcessedElem << " ";
+			//	std::cout << "processing element " << noOfProcessedElem << " ";
 				if (currClusterEnd >= clusters[currClusterID].size()) // move to next cluster if all elem have been processed from the current one
 				{
-					std::cout << "if activated by currClusterEnd" << currClusterEnd << " ";
+				//	std::cout << "if activated by currClusterEnd" << currClusterEnd << " ";
 
 					currClusterEnd = 0;
 					currClusterID++; // next cluster will contain an item, or all ele have been processed, or there are more components in the mesh
@@ -168,12 +169,12 @@ namespace piper {
 						// if they dont exist, it means there are more components, create a new cluster based on one so far unprocessed element
 						if (clusters.size() <= currClusterID)
 						{
-							std::cout << "need to create new cluster ";
+					//		std::cout << "need to create new cluster ";
 							while (processedEleMap[lastSeed]) lastSeed++; // finds the first unprocessed element
 							newCluster.clear();
 							newCluster.push_back(lastSeed); // and sets it as a beggining of the empty cluster
 							clusters.push_back(newCluster);
-							std::cout << "; done, cluster size now: " << clusters.size() << " ";
+					//		std::cout << "; done, cluster size now: " << clusters.size() << " ";
 							break; // process this cluster
 						}
 						else if (processedEleMap[clusters[currClusterID][0]]) // else its ok, but we need to check if the element has not been already added to other cluster
@@ -181,7 +182,7 @@ namespace piper {
 							// (this can happen when the same triangles is met from two different ones and each of them put it in a new cluster before it is processed - 
 							// then it gets processed from one of the clusters and then we meet it again)
 							clusters.erase(clusters.begin() + currClusterID);
-							std::cout << "erased cluster ";
+					//		std::cout << "erased cluster ";
 						}
 						else break; // the cluster has an element and it has not been processed yet, process it
 					}
@@ -194,66 +195,65 @@ namespace piper {
 				}
 				else
 				{
-					std::cout << "processing cell " << currCellID << " ";
+//					std::cout << "processing cell " << currCellID << " ";
 
 					processedEleMap[currCellID] = true;
 					vtkCell *currCell = original->GetCell(currCellID); // pts and npts contain the current element now
+
+					double n1[3], n2[3];
 					// get the neighbors of the element - for each edge, get the edge neighbor
 					for (int i = 0; i < currCell->GetNumberOfPoints() - 1; i++) // we will check edges i and i+1, so cycle until npts-1, not npts!
 					{
-						// it will always add only 1 neighbor assuming there are no boundaries and mesh is manifold (so max 2 faces per edge)
+						// it will always add at least 1 neighbor assuming there are no boundaries
 						deformed->GetCellEdgeNeighbors(currCellID, currCell->GetPointId(i), currCell->GetPointId(i + 1), neighborIDs);
-						if (neighborIDs->GetNumberOfIds() == 0) // in case there are boundaries so no neighbour was found
+
+						//process the neighbours, in case there is a boundary, noOfNei == 0, so just continue
+						for (int j = 0; j < neighborIDs->GetNumberOfIds(); j++) // the mesh does not have to be manifold - more than one neighbor is possible
 						{
-							std::cout << "this happens, npts :" << currCell->GetNumberOfPoints() << "i: " << i << " cellID" << currCellID << " ";
-							continue;
-						}
-						else if (neighborIDs->GetNumberOfIds() > 1)
-						{
-							std::cout << "Non-manifold mesh, terminating";
-							return;
-						}
+							int neiID = neighborIDs->GetId(0);
 
-						//process the neighbours
-						int neiID = neighborIDs->GetId(0);
+							// if this element was already processed, no point in processing it again 
+							// (this will happen when two neighbours on the boundary of two clusters meet)
+							if (!processedEleMap[neiID])
+							{ // if it was not proceesed yet, do it
+								defNormals->GetTupleValue(currCellID, n1);
+								defNormals->GetTupleValue(neiID, n2);
 
-						// if this element was already processed, no point in processing it again 
-						// (this will happen when two neighbours on the boundary of two clusters meet)
-						if (!processedEleMap[neiID])
-						{ // if it was not proceesed yet, do it
-							double *n1 = defNormals->GetTuple3(currCellID);
-							double *n2 = defNormals->GetTuple3(neiID);
-							double origDihedralAngle = dotProduct(n1, n2); //cosine of dihedral angle
+					//			std::cout << n1[0] << " " << n1[1] << " " << n1[2] << "; " << n2[0] << " " << n2[1] << " " << n2[2] << " " << endl;
+								double origDihedralAngle = dotProduct(n1, n2); //cosine of dihedral angle
 
-							n1 = origNormals->GetTuple3(currCellID);
-							n2 = origNormals->GetTuple3(neiID);
-							double defDihedralAngle = dotProduct(n1, n2); //cosine of dihedral angle
+								origNormals->GetTupleValue(currCellID, n1);
+								origNormals->GetTupleValue(neiID, n2);
+								double defDihedralAngle = dotProduct(n1, n2); //cosine of dihedral angle
+								
+								if (abs((acos(origDihedralAngle) - acos(defDihedralAngle))) > dihedralAngleDifThreshold)
+								{ // difference is bigger than tolerated, put it new cluster
+									std::cout << dihedralAngleDifThreshold << " " << abs(acos(origDihedralAngle) - acos(defDihedralAngle)) << " " << origDihedralAngle << " " << acos(origDihedralAngle) << " " << defDihedralAngle << " " << acos(defDihedralAngle) << endl;
+									newCluster.clear();
+									newCluster.push_back(neiID);
+									clusters.push_back(newCluster);
+									// mark both elements as boundary - set the ID of the neighbor
+									isBoundary->SetValue(currCellID, neiID);
+									isBoundary->SetValue(neiID, currCellID);
+								//	std::cout << "added new cluster, total clusters now : " << clusters.size();
+								}
+								else
+								{ // difference is acceptable, put it in this cluster
 
-							if (abs((acos(origDihedralAngle) - acos(defDihedralAngle))) > dihedralAngleDifThreshold)
-							{ // difference is bigger than tolerated, put it new cluster
-								newCluster.clear();
-								newCluster.push_back(neiID);
-								clusters.push_back(newCluster);
-								// mark both elements as boundary - set the ID of the neighbor
-								isBoundary->SetValue(currCellID, neiID);
-								isBoundary->SetValue(neiID, currCellID);
-								std::cout << "added new cluster, total clusters now : " << clusters.size();
+									clusters[currClusterID].push_back(neiID);
+								//	std::cout << "added cell " << neiID << " to current cluster";
+								}
 							}
-							else
-							{ // difference is acceptable, put it in this cluster
-
-								clusters[currClusterID].push_back(neiID);
-								std::cout << "added cell " << neiID << " to current cluster";
-							}
+							//else std::cout << "cell " << neiID << " already processed, skipping ";
 						}
-						else std::cout << "cell " << neiID << " already processed, skipping ";
 					}
 					currClusterEnd++; // move to the next element in the list
 				}
-				std::cout << endl;
+		//		std::cout << endl;
 			}
 
 			delete[]processedEleMap;
+			deformed->GetCellData()->AddArray(isBoundary);
 			return;
 		}
 

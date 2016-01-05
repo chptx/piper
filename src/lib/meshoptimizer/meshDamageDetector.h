@@ -42,7 +42,15 @@ namespace piper {
 			// identifier of a map of elements on the boundary of their clusters. it marks each element with -1 if is not, ID of the neighbor element if it is
 			const char *IS_ON_CLUSTER_BOUND = "is_on_cluster_boundary_meshDamageDetector";
 
-			meshDamageDetector();
+			/// <summary>
+			/// Initializes a new instance of the <see cref="meshDamageDetector"/> class.
+			/// </summary>
+			/// <param name="dihedralAngleThreshold">The dihedral angle difference threshold, meaning the maximal allowed change in
+			/// dihedral angle before and after the deformation. It is used to decide whether to put neighboring
+			/// triangles into the same cluster or not. In radians. Default = 0.09 ~ 5 degrees.</param>
+			/// <param name="damagedClusterSizeDef">Percentage of elements that have to be on the boundary of a cluster
+			/// for that cluster to be considered damaged.</param>
+			meshDamageDetector(double dihedralAngleDifThreshold = 0.09, double damagedClusterSizeDef = 0.6);
 			~meshDamageDetector();
 
 			/// <summary>
