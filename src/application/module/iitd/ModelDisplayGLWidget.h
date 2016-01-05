@@ -18,14 +18,17 @@
 #include "hbm/Plane.h"
 //#include "hbm/vectors.h"
 #include "contours/vector_func.h"
+
 #include "contours/main_repositioning.h"
 #include "contours/processing_func.h"
 //#include "backup_coord.h"
 
 
+
 #define FEATURE_COORD_FRAMES
 //#define FEATURE_MOUSE_PICKING
 #define FEATURE_MOUSE_SELECTION
+
 
 namespace piper {
 namespace iit {
