@@ -41,7 +41,7 @@ endif()
 
 
 INSTALL (TARGETS contours DESTINATION lib)
-install(FILES ${HEADER_FILES}  ${SOURCE_FILES} DESTINATION include/piper/contours)
+install(FILES ${HEADER_FILES} DESTINATION include/piper/contours)
 
 
 IF(MSVC)
