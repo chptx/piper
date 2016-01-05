@@ -43,6 +43,8 @@ endif()
 INSTALL (TARGETS contours DESTINATION lib)
 install(FILES ${HEADER_FILES} DESTINATION include/piper/contours)
 
+option (use_contours 
+        "Use contour based approach" ON) 
 
 IF(MSVC)
     ADD_DEFINITIONS(/arch:SSE2)
