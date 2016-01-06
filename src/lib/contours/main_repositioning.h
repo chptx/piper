@@ -3266,7 +3266,6 @@ namespace piper {
 				SId nid_content;
 				if (meta_ent.hasLandmark("femur_flexion_axis_a_right"))
 				{
-					std::cout << "1" << std::endl;
 					SId idgroupe = meta_ent.landmark("femur_flexion_axis_a_right").groupNode;
 					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
@@ -3279,7 +3278,6 @@ namespace piper {
 				//get landmark
 				if (meta_ent.hasLandmark("femur_flexion_axis_b_right"))
 				{
-					std::cout << "2" << std::endl;
 					SId idgroupe = meta_ent.landmark("femur_flexion_axis_b_right").groupNode;
 					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
@@ -3292,7 +3290,6 @@ namespace piper {
 				//get landmark
 				if (meta_ent.hasLandmark("femur_twist_axis_a_right"))
 				{
-					std::cout << "3" << std::endl;
 					SId idgroupe = meta_ent.landmark("femur_twist_axis_a_right").groupNode;
 					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
@@ -3305,7 +3302,6 @@ namespace piper {
 				//get landmark
 				if (meta_ent.hasLandmark("femur_twist_axis_b_right"))
 				{
-					std::cout << "4" << std::endl;
 					SId idgroupe = meta_ent.landmark("femur_twist_axis_b_right").groupNode;
 					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
@@ -3318,7 +3314,6 @@ namespace piper {
 				//get landmark
 				if (meta_ent.hasLandmark("calf_contours_twist_axis_a_right"))
 				{
-					std::cout << "5" << std::endl;
 					SId idgroupe = meta_ent.landmark("calf_contours_twist_axis_a_right").groupNode;
 					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
@@ -3331,7 +3326,6 @@ namespace piper {
 				//get landmark
 				if (meta_ent.hasLandmark("calf_contours_twist_axis_b_right"))
 				{
-					std::cout << "6" << std::endl;
 					SId idgroupe = meta_ent.landmark("calf_contours_twist_axis_b_right").groupNode;
 					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
@@ -3344,7 +3338,6 @@ namespace piper {
 				//get landmark
 				if (meta_ent.hasLandmark("femur_anatomical_axis_a_right"))
 				{
-					std::cout << "7" << std::endl;
 					SId idgroupe = meta_ent.landmark("femur_anatomical_axis_a_right").groupNode;
 					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
@@ -3357,7 +3350,6 @@ namespace piper {
 				//get landmark
 				if (meta_ent.hasLandmark("femur_anatomical_axis_b_right"))
 				{
-					std::cout << "8" << std::endl;
 					SId idgroupe = meta_ent.landmark("femur_anatomical_axis_b_right").groupNode;
 					//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 					for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
@@ -3458,7 +3450,6 @@ namespace piper {
 
 				}
 			*/
-				std::cout << "reached";
 
 
 				size_t = m_hbm_contours->Right_Ankle_to_Calf.size();
