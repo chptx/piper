@@ -41,7 +41,7 @@ class MouseInteractorStylePicking : public vtkInteractorStyleTrackballCamera
       vtkSmartPointer<vtkPropPicker>  picker =
         vtkSmartPointer<vtkPropPicker>::New();
 
-      if (1== picker->Pick(clickPos[0], clickPos[1], 0, this->GetDefaultRenderer())) {
+      if (1== picker->PickProp(clickPos[0], clickPos[1], this->GetDefaultRenderer())) {
 
           double* pos = picker->GetPickPosition();
           std::cout << "Pick position (world coordinates) is: "
@@ -113,56 +113,40 @@ void VtkDisplay::displayfromHBM()
     Context::log() << START << QStringLiteral("VTK display...") << lendl;
     QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();
 
-    vtkGenericOpenGLRenderWindow *rw = myVtkDisplay->GetRenderWindow();
-    // Create a renderer and add it to the render window
-    vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
-    rw->AddRenderer(renderer);
-
     // Get the fem model and intilize the VTK Unstructured grid
     FEModel& fem = Context::instance().model().fem();
     vtkUnstructuredGridPIPER* vtkUnstructuredMesh = new vtkUnstructuredGridPIPER(fem);
     std::cout << "VTK mesh :" << vtkUnstructuredMesh->getVTKMesh()->GetNumberOfPoints() << " - " << vtkUnstructuredMesh->getVTKMesh()->GetNumberOfCells() << std::endl;
 
-    //Lets write it first as a VTU file.
-    vtkUnstructuredMesh->write("testmodel.vtu");
-
-    //Now read all the data from the file
-    vtkSmartPointer<vtkXMLUnstructuredGridReader> reader = vtkSmartPointer<vtkXMLUnstructuredGridReader>::New();
-    reader->SetFileName("testmodel.vtu");
-    reader->Update();
-
-
-    //Create a mapper and actor
+	//Create a mapper and actor
     vtkSmartPointer<vtkDataSetMapper> mapper = vtkSmartPointer<vtkDataSetMapper>::New();
-    mapper->SetInputConnection(reader->GetOutputPort());
-
-    //Create a mapper and actor -- setting input data directly is not working
-    //So first writing the vtu file internally and reading that-- which is a workaround.
-#if 0
-    vtkSmartPointer<vtkDataSetMapper> mapper = vtkSmartPointer<vtkDataSetMapper>::New();
-    mapper->SetInputData (vtkUnstructuredMesh);
-#endif
-
+    mapper->SetInputData (vtkUnstructuredMesh->getVTKMesh());
+	
     vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
 
     actor->SetMapper(mapper);
 
-    renderer->AddActor(actor);
-    renderer->ResetCamera();
+	// Create a renderer
+	vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
+	renderer->AddActor(actor);
+	renderer->ResetCamera();
 
     // create a default interactor
-    vtkSmartPointer<QVTKInteractor> iren = QVTKInteractor::New();
-    rw->SetInteractor(iren);
-    iren->Initialize();
+	vtkSmartPointer<QVTKInteractor> iren = vtkSmartPointer<QVTKInteractor>::New();
+	iren->Initialize();
 
     // now set the default style
     vtkSmartPointer<MouseInteractorStylePicking> style =
             vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
     style->SetDefaultRenderer(renderer);
 
-    iren->SetInteractorStyle(style);
+	iren->SetInteractorStyle(style);
 
+	vtkGenericOpenGLRenderWindow *rw = myVtkDisplay->GetRenderWindow();
+	rw->AddRenderer(renderer);
+	rw->SetInteractor(iren);
 
+	delete vtkUnstructuredMesh;
 }
 
 

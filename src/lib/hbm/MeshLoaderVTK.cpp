@@ -25,7 +25,6 @@ namespace piper {
         vtkUnstructuredGridPIPER::vtkUnstructuredGridPIPER(FEModel& femodel) : m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()) {
             m_mesh->Allocate();
             setMesh(femodel);
-
         }
 
         void vtkUnstructuredGridPIPER::read(std::string const& filename) {
