@@ -125,7 +125,7 @@ class Model(SofaPython.sml.Model):
 
             self.surfaceLinks[contact.id]=contact
 
-        # create collision between bones
+        # create collision between bones for bones anatomically involved in the same joint
         if piper.common.Context.instance().moduleParameter().getBool("PhysPosi","boneCollision"):
             boneCollisions = list()
             for joint in piper.anatomyDB.getJointList():
