@@ -132,21 +132,37 @@ class Model(SofaPython.sml.Model):
                 bones = piper.anatomyDB.getSubPartOfList(joint, "Bone")
                 if len(bones) != 2:
                     continue
-                if bones[0] in self.solids and bones[1] in self.solids:
+                # look for bones in the current model, also look for partOf
+                boneSolid0=None
+                if bones[0] in self.solids:
+                    boneSolid0 = self.solids[bones[0]]
+                else:
+                    for bone in piper.anatomyDB.getPartOfList(bones[0], "Bone"):
+                        if bone in self.solids:
+                            boneSolid0 = self.solids[bone]
+                boneSolid1=None
+                if bones[1] in self.solids:
+                    boneSolid1 = self.solids[bones[1]]
+                else:
+                    for bone in piper.anatomyDB.getPartOfList(bones[1], "Bone"):
+                        if bone in self.solids:
+                            boneSolid1 = self.solids[bone]
+
+                if not boneSolid0 is None and not boneSolid1 is None and not boneSolid0 is boneSolid1:
                     contact = SofaPython.sml.Model.SurfaceLink()
                     contact.id = "collision__{0}__{1}".format(bones[0], bones[1])
                     contact.name = contact.id
                     contact.tags.add("collision")
                     # contact with bone[0]
                     contact.surfaces[0] = SofaPython.sml.Model.Surface()
-                    contact.surfaces[0].solid = self.solids[bones[0]]
+                    contact.surfaces[0].solid = boneSolid0
                     contact.surfaces[0].mesh = contact.surfaces[0].solid.mesh[0]
                     # contact with bone[1]
                     contact.surfaces[1] = SofaPython.sml.Model.Surface()
-                    contact.surfaces[1].solid = self.solids[bones[1]]
+                    contact.surfaces[1].solid = boneSolid1
                     contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
                     self.surfaceLinks[contact.id]=contact
-                    boneCollisions.append("{0}/{1}".format(contact.surfaces[0].solid.name, contact.surfaces[1].solid.name))
+                    boneCollisions.append("{0}/{1} ({2})".format(contact.surfaces[0].solid.name, contact.surfaces[1].solid.name, joint))
             if len(boneCollisions):
                 piper.common.logInfo("Bone collisions: "+', '.join(boneCollisions))
             else :
