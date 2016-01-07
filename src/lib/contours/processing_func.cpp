@@ -180,5 +180,22 @@ namespace piper {
 		}
 
 
+		void ProcessingFunc::translate1(Node* c, Node a, Node b, double translate_distance)
+		{
+			double dist = distance(a, b), ratio;
+			double x, y, z, cx, cy, cz;
+			ratio = translate_distance / dist;
+			cx = c->getCoordX();
+			cy = c->getCoordY();
+			cz = c->getCoordZ();
+
+			x = (b.getCoordX() - a.getCoordX()) * ratio + cx;
+			y = (b.getCoordY() - a.getCoordY()) * ratio + cy;
+			z = (b.getCoordZ() - a.getCoordZ()) * ratio + cz;
+
+			c->setCoord(x, y, z);
+		}
+
+
 }
 }
