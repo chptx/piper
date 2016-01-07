@@ -17,7 +17,6 @@
 #include <sstream>
 #include <fstream>
 #include "hbm/ModCoord.h"
-//#include "hbm/delaunnay.h"
 #include "delaunnay_func.h"
 #include "repo_consts.h"
 #include "processing_func.h"
