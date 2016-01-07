@@ -118,23 +118,7 @@ public:
 	void rotate_contours(std::vector<std::vector<Node*>>::iterator FIRST, std::vector<std::vector<Node*>>::iterator LAST, double theta, vectors A, vectors B);
 
 
-	vectors line_plane_intersect(vector<Node*> PLANE, vectors A, vectors B;
-{
-	vectors normal=vectors(PLANE.at(0),PLANE.at(1)).cross(vectors(PLANE.at(1),PLANE.at(2)));
-	normal=normal.unit();
-	double x = 0;
-	double y = 0;
-	double z = 0;
-	//Id newid = Node::getIdfromIdFormat(IdFormat("Contour_Nodes", 43));
-
-	//contour_data << point_id << "  " << newid << std::endl;
-    Node* a = new Node();
-	a->setCoord( x, y, z);
-
-	double lambda = (normal.dot(vectors(PLANE.at(0),a)-A)) / (normal.dot(B-A));
-
-	return A+(B-A).unit().mult(lambda*(B-A).mod());
-}
+	vectors line_plane_intersect(vector<Node*> PLANE, vectors A, vectors B);
 
 void write_delaunay_input_file(string filename,  bool k_file,  bool modify, HBM_contours* m_hbm_contours)
 {
