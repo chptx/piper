@@ -42,13 +42,7 @@ public:
 		vectors::vectors(Node p);
 
 
-		vectors::vectors(double x, double y, double z){
-
-			a[0] = x;
-			a[1] = y;
-			a[2] = z;
-
-		}
+		vectors::vectors(double x, double y, double z);
 
 
 		vectors vectors::operator *(vectors v);
