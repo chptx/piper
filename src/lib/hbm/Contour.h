@@ -228,79 +228,79 @@ namespace piper {
 	
 				// by sort_all all the contours in each body region we be sorted according to their body region
 				void sort_all()
-					{
-			
-						sort (Right_Foot.begin(), Right_Foot.end(), sequencing);           
-						sort (Left_Foot.begin(), Left_Foot.end(), sequencing);
-						sort (Right_Ankle_to_Calf.begin(), Right_Ankle_to_Calf.end(), sequencing);
-						sort (Left_Ankle_to_Calf.begin(), Left_Ankle_to_Calf.end(), sequencing);
-						sort (Right_Knee_lower.begin(), Right_Knee_lower.end(), sequencing);
-						sort (Left_Knee_lower.begin(), Left_Knee_lower.end(), sequencing);
-						sort (Right_Knee_upper.begin(), Right_Knee_upper.end(), sequencing);
-						sort (Left_Knee_upper.begin(), Left_Knee_upper.end(), sequencing);
-						sort (Right_Thigh.begin(), Right_Thigh.end(), sequencing);
-						sort (Left_Thigh.begin(), Left_Thigh.end(), sequencing);
-						sort (Hip.begin(), Hip.end(), sequencing);
-						sort (Abdomen.begin(), Abdomen.end(), sequencing);
-						sort (Thorax.begin(), Thorax.end(), sequencing);
-						sort (Neck.begin(), Neck.end(), sequencing);
-						sort (Head.begin(), Head.end(), sequencing);
-						sort (Right_Palm.begin(), Right_Palm.end(), sequencing);
-						sort (Left_Palm.begin(), Left_Palm.end(), sequencing);
-						sort (Right_Forearm.begin(), Right_Forearm.end(), sequencing);
-						sort (Left_Forearm.begin(), Left_Forearm.end(), sequencing);
-						sort (Right_Elbow_lower.begin(), Right_Elbow_lower.end(), sequencing);
-						sort (Left_Elbow_lower.begin(), Left_Elbow_lower.end(), sequencing);
-						sort (Right_Elbow_upper.begin(), Right_Elbow_upper.end(), sequencing);
-						sort (Left_Elbow_upper.begin(), Left_Elbow_upper.end(), sequencing);
-						sort (Right_Biceps.begin(), Right_Biceps.end(), sequencing);
-						sort (Left_Biceps.begin(), Left_Biceps.end(), sequencing);
-						sort (Right_biceps_to_shoulder.begin(), Right_biceps_to_shoulder.end(), sequencing);
-						sort (Left_biceps_to_shoulder.begin(), Left_biceps_to_shoulder.end(), sequencing);
-						sort (Hip_right.begin(), Hip_right.end(), sequencing);
-						sort (Hip_left.begin(), Hip_left.end(), sequencing);
-						sort (Keypoints.begin(), Keypoints.end(), sequencing);
-						sort (Right_Abdomen.begin(), Right_Abdomen.end(), sequencing);
-						sort (Left_Abdomen.begin(), Left_Abdomen.end(), sequencing);
-						sort (Right_Thorax.begin(), Right_Thorax.end(), sequencing);
-						sort (Left_Thorax.begin(), Left_Thorax.end(), sequencing);
-		
-						full_body.push_back(Right_Foot);          
-						full_body.push_back(Left_Foot);				
-						full_body.push_back(Right_Ankle_to_Calf);		
-						full_body.push_back(Left_Ankle_to_Calf);			
-						full_body.push_back(Right_Knee_lower);			
-						full_body.push_back(Left_Knee_lower);			
-						full_body.push_back(Right_Knee_upper);			
-						full_body.push_back(Left_Knee_upper);			
-						full_body.push_back(Right_Thigh);				
-						full_body.push_back(Left_Thigh);					
-						full_body.push_back(Hip);						
-						full_body.push_back(Abdomen);					
-						full_body.push_back(Thorax);						
-						full_body.push_back(Neck);						
-						full_body.push_back(Head);						
-						full_body.push_back(Right_Palm);					
-						full_body.push_back(Left_Palm);					
-						full_body.push_back(Right_Forearm);				
-						full_body.push_back(Left_Forearm);				
-						full_body.push_back(Right_Elbow_lower);			
-						full_body.push_back(Left_Elbow_lower);			
-						full_body.push_back(Right_Elbow_upper);			
-						full_body.push_back(Left_Elbow_upper);			
-						full_body.push_back(Right_Biceps);				
-						full_body.push_back(Left_Biceps);				
-						full_body.push_back(Right_biceps_to_shoulder);	
-						full_body.push_back(Left_biceps_to_shoulder);	
-						full_body.push_back(Hip_right);   				
-						full_body.push_back(Hip_left);
-						full_body.push_back(Keypoints);
-						full_body.push_back(Right_Abdomen);
-						full_body.push_back(Left_Abdomen);
-						full_body.push_back(Right_Thorax);
-						full_body.push_back(Left_Thorax);
-				
-					}
+				{
+
+					sort(Right_Foot.begin(), Right_Foot.end(), sequencing);
+					sort(Left_Foot.begin(), Left_Foot.end(), sequencing);
+					sort(Right_Ankle_to_Calf.begin(), Right_Ankle_to_Calf.end(), sequencing);
+					sort(Left_Ankle_to_Calf.begin(), Left_Ankle_to_Calf.end(), sequencing);
+					sort(Right_Knee_lower.begin(), Right_Knee_lower.end(), sequencing);
+					sort(Left_Knee_lower.begin(), Left_Knee_lower.end(), sequencing);
+					sort(Right_Knee_upper.begin(), Right_Knee_upper.end(), sequencing);
+					sort(Left_Knee_upper.begin(), Left_Knee_upper.end(), sequencing);
+					sort(Right_Thigh.begin(), Right_Thigh.end(), sequencing);
+					sort(Left_Thigh.begin(), Left_Thigh.end(), sequencing);
+					sort(Hip.begin(), Hip.end(), sequencing);
+					sort(Abdomen.begin(), Abdomen.end(), sequencing);
+					sort(Thorax.begin(), Thorax.end(), sequencing);
+					sort(Neck.begin(), Neck.end(), sequencing);
+					sort(Head.begin(), Head.end(), sequencing);
+					sort(Right_Palm.begin(), Right_Palm.end(), sequencing);
+					sort(Left_Palm.begin(), Left_Palm.end(), sequencing);
+					sort(Right_Forearm.begin(), Right_Forearm.end(), sequencing);
+					sort(Left_Forearm.begin(), Left_Forearm.end(), sequencing);
+					sort(Right_Elbow_lower.begin(), Right_Elbow_lower.end(), sequencing);
+					sort(Left_Elbow_lower.begin(), Left_Elbow_lower.end(), sequencing);
+					sort(Right_Elbow_upper.begin(), Right_Elbow_upper.end(), sequencing);
+					sort(Left_Elbow_upper.begin(), Left_Elbow_upper.end(), sequencing);
+					sort(Right_Biceps.begin(), Right_Biceps.end(), sequencing);
+					sort(Left_Biceps.begin(), Left_Biceps.end(), sequencing);
+					sort(Right_biceps_to_shoulder.begin(), Right_biceps_to_shoulder.end(), sequencing);
+					sort(Left_biceps_to_shoulder.begin(), Left_biceps_to_shoulder.end(), sequencing);
+					sort(Hip_right.begin(), Hip_right.end(), sequencing);
+					sort(Hip_left.begin(), Hip_left.end(), sequencing);
+					sort(Keypoints.begin(), Keypoints.end(), sequencing);
+					sort(Right_Abdomen.begin(), Right_Abdomen.end(), sequencing);
+					sort(Left_Abdomen.begin(), Left_Abdomen.end(), sequencing);
+					sort(Right_Thorax.begin(), Right_Thorax.end(), sequencing);
+					sort(Left_Thorax.begin(), Left_Thorax.end(), sequencing);
+
+					full_body.push_back(Right_Foot);
+					full_body.push_back(Left_Foot);
+					full_body.push_back(Right_Ankle_to_Calf);
+					full_body.push_back(Left_Ankle_to_Calf);
+					full_body.push_back(Right_Knee_lower);
+					full_body.push_back(Left_Knee_lower);
+					full_body.push_back(Right_Knee_upper);
+					full_body.push_back(Left_Knee_upper);
+					full_body.push_back(Right_Thigh);
+					full_body.push_back(Left_Thigh);
+					full_body.push_back(Hip);
+					full_body.push_back(Abdomen);
+					full_body.push_back(Thorax);
+					full_body.push_back(Neck);
+					full_body.push_back(Head);
+					full_body.push_back(Right_Palm);
+					full_body.push_back(Left_Palm);
+					full_body.push_back(Right_Forearm);
+					full_body.push_back(Left_Forearm);
+					full_body.push_back(Right_Elbow_lower);
+					full_body.push_back(Left_Elbow_lower);
+					full_body.push_back(Right_Elbow_upper);
+					full_body.push_back(Left_Elbow_upper);
+					full_body.push_back(Right_Biceps);
+					full_body.push_back(Left_Biceps);
+					full_body.push_back(Right_biceps_to_shoulder);
+					full_body.push_back(Left_biceps_to_shoulder);
+					full_body.push_back(Hip_right);
+					full_body.push_back(Hip_left);
+					full_body.push_back(Keypoints);
+					full_body.push_back(Right_Abdomen);
+					full_body.push_back(Left_Abdomen);
+					full_body.push_back(Right_Thorax);
+					full_body.push_back(Left_Thorax);
+
+				}
 
 					// It will clear all the body region vectors which contain the contours  
 					void clear()

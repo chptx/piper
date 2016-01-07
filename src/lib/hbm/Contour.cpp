@@ -88,7 +88,13 @@ namespace piper {
 			return con_pts;
 		}
 
-		/**********************        Aditya         ******************/
+
+
+
+
+
+
+
 
 
 		Plane::Plane(const int pid, Node * pp1, Node * pp2, Node * pp3) : p1(pp1), p2(pp2), p3(pp3)
@@ -241,7 +247,6 @@ namespace piper {
 
 
 
-		/**********************        Aditya         ******************/
 
 
 
