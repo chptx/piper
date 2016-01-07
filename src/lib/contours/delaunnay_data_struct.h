@@ -13,19 +13,10 @@
 
 #include <iostream>
 #include <unordered_map>
-#include <vector>
-#include "hbm/HumanBodyModel.h"
-#include "hbm/FEModel.h"
-//#include "hbm/vectors.h"
-//#include "hbm/repositioning.h"
-//#include "hbm/repoconst.h"
-//#include "hbm/PlanePoint.h"
-#include "hbm/Contour.h"
 #include <iostream>
 #include <sstream>
 #include <fstream>
-#include "hbm/ModCoord.h"
-#include "hbm/IdGenerator.h"
+#include <vector>
 
 
 namespace piper {
