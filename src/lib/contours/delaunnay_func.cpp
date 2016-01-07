@@ -1,5 +1,6 @@
 #include "delaunnay_func.h"
 #include <iostream>
+using namespace std;
 
 namespace piper {
 	namespace contours {

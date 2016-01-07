@@ -1,6 +1,10 @@
 #include "delaunnay_data_struct.h"
 #include <iostream>
 
+
+using namespace std;
+using namespace piper::hbm;
+
 namespace piper {
 	namespace contours {
 

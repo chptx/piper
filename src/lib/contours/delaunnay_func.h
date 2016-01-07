@@ -25,14 +25,10 @@
 #include "processing_func.h"
 #define PI 3.1415926535897932384626433832795
 
-using namespace piper::contours;
 
-using namespace std;
-using namespace piper::contours;
 
 namespace piper {
 	namespace contours {
-		using namespace std;
 
 		class DelaunnayFunc
 		{
