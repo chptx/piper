@@ -55,12 +55,7 @@ public:
 
 // Personalization
 
-double distance(Node a, Node b)
-{
-	double dist;
-	dist = sqrt((a.getCoordX() - b.getCoordX())*(a.getCoordX() - b.getCoordX()) + (a.getCoordY() - b.getCoordY())*(a.getCoordY() - b.getCoordY()) + (a.getCoordZ() - b.getCoordZ())*(a.getCoordZ() - b.getCoordZ()));
-	return dist;
-}
+	double distance(Node a, Node b);
 
 
 Node translate(Node c, Node a, Node b, double translate_distance)
