@@ -106,6 +106,9 @@ namespace piper {
 			return vectors(k*a[0], k*a[1], k*a[2]);
 		}
 
+		double vectors::mod(){
+			return sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
+		}
 
 	}
 }
