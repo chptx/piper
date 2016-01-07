@@ -24,6 +24,7 @@ set(HEADER_FILES
 SET(SOURCE_FILES 
                  hello.cpp 
                  vector_func.cpp
+                 delaunnay_data_struct.cpp
 
 
 
