@@ -134,41 +134,7 @@ void write_delaunay_input_file_1(string filename, bool k_file, bool modify, HBM_
 
 void delaunayTetGen(string fileName);
 
-void readTetNodeListFile(string node_fileName, std::map<Id, int>* hash_tet_node, std::vector<Node*>* tet_node_list){
-	const int MAXLEN = 512;
-	char line[MAXLEN];
-	ifstream node_file(node_fileName);
-	//ofstream data("tet_nodes.txt");
-	node_file.getline(line, MAXLEN, '\n');
-	int number_of_nodes;
-	istringstream iss_line(line);
-	iss_line >> number_of_nodes;
-
-	int nodeid;
-	Id newid;
-	double x, y, z;
-	std::vector<Node*> tnl;
-	std::map<Id, int> htn;
-	for (int i = 0; i<number_of_nodes; i++)
-	{
-		node_file.getline(line, MAXLEN, '\n');
-		istringstream iss_line(line);
-
-		iss_line >> nodeid >> x >> y >> z;
-		//data << node_id << "\t" << x << "\t" << y << "\t" << z << endl;
-        Node* newnode = new Node();
-        newnode->setCoord(x, y, z);
-        //newid = Node::getIdfromIdFormat(IdFormat("delaunay_mapping", nodeid));
-		//Node* newnode = new Node(newid, x, y, z);
-		tnl.push_back(newnode);
-        htn.insert((pair<Id, int>(newnode->getId(), i)));
-	}
-	*tet_node_list = tnl;
-	*hash_tet_node = htn;
-
-	node_file.close();
-	//data.close();
-}
+void readTetNodeListFile(string node_fileName, std::map<Id, int>* hash_tet_node, std::vector<Node*>* tet_node_list);
 
 
 void readTetListFile(string fileName, std::vector<tet_element>* tet_list, std::map<Id, int>* hash_tet, std::vector<Node*>* tet_node_list, std::map<Id, int>* hash_tet_node , int calc_volume = 0){
