@@ -106,19 +106,7 @@ public:
 
 
 
-vector<Node*> rotate_points(vector<Node*> selectedPoints,double theta, vectors A, vectors B)
-{
-
-	vector<Node*> initial,final; initial.clear(); final.clear();
-	initial=selectedPoints;
-	for (unsigned int i = 0; i < initial.size(); i++){
-		final.push_back(perform_rotation(initial[i], theta, A, B));
-	}
-
-
-		initial.clear();
-		return final;
-}
+	vector<Node*> rotate_points(vector<Node*> selectedPoints, double theta, vectors A, vectors B);
 
 
 
