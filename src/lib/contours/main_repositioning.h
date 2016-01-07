@@ -9,6 +9,7 @@
 #include <sstream>
 #include <fstream>
 #include "vector_func.h"
+#include "delaunnay_func.h"
 #include "repo_consts.h"
 #include "processing_func.h"
 
@@ -20,6 +21,7 @@ namespace piper {
 		public:
 
 //			repositioning repo;
+			DelaunnayFunc dmp;
 			ProcessingFunc repo;
 
 
