@@ -50,4 +50,11 @@ The current user defined targets can be saved in the application target list.
 - <b>voxel size</b>: the input hbm geometry is rasterized in a 3d grid to prepare the simulation model. This parameter controls the size of the voxels of this grid. This value can be decreased if you encounter <em>topological</em> problems in the interactive model (such as close parts being attached one to each other). This value can be decreased to make the module loading faster.
 - <b>affine density</b>: this parameter controls the density of affine degrees of freedom in the flesh volume. For this Interactive module it can be kept to 0.
 
+\section secModulePhysPosiInterHowTo How to...
+
+\subsection secModulePhysPosiInterHowToRRelativeFixBones How to fix one bone with respect to an other one
+- If there is a robotic joint defined between the two bones, you can add a <em>joint controller</em> which constraints the relative bones position to stay the same
+- In the general case you can add a <em>frame controller</em> between both bones (either 3 rotations, or 3 translations or both) to achieve it
+
+
 */
