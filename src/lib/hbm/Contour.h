@@ -36,7 +36,7 @@ namespace piper {
 			public:
 
 				//! A constructor.
-				Contour(){};
+				Contour();
 
 				//! A constructor.
 				/*!

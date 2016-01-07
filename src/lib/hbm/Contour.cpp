@@ -7,8 +7,9 @@ namespace piper {
 	namespace hbm {
 
 		
+		Contour::Contour(){}
 
-	Contour::Contour(int containerid, int seq, int region, int pid , int lcs , std::vector<Node*> *poly     )
+		Contour::Contour(int containerid, int seq, int region, int pid , int lcs , std::vector<Node*> *poly     )
 		{
 
 			contid = containerid;
@@ -20,7 +21,7 @@ namespace piper {
             contour_type = POLYLINE_CONTOUR;
 		}	
 
-	Contour::Contour(int containerid, int seq, int region, int pid , int lcs , std::vector<Node*> *spline , std::vector<double>* u_vec , int no  )
+		Contour::Contour(int containerid, int seq, int region, int pid , int lcs , std::vector<Node*> *spline , std::vector<double>* u_vec , int no  )
 		{
 
 			contid = containerid;
