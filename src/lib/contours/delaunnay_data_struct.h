@@ -47,17 +47,12 @@ namespace piper {
 
 
 			//Constructor
-			point()
-			{
-			}
+			point();
 
-			point(int id, double x, double y, double z){
-				point_id = id;
-				p_x = x;
-				p_y = y;
-				p_z = z;
-			}
+			point(int id, double x, double y, double z);
+
 		};
+
 		class tet_element{
 				public:
 
