@@ -10,17 +10,11 @@
 #include <qvector3d.h>
 #include "common/Context.h"
 #include <Eigen/Dense>
-//#include "hbm/action.h"
-//#include "hbm/repositioning.h"
-#include "hbm/ModCoord.h"
-#include "hbm/Contour.h"
-#include "hbm/Metadata.h"
-//#include "hbm/vectors.h"
+#include "hbm/HumanBodyModel.h"
 #include "contours/vector_func.h"
-
 #include "contours/main_repositioning.h"
 #include "contours/processing_func.h"
-//#include "backup_coord.h"
+
 
 
 

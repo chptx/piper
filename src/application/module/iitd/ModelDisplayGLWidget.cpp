@@ -12,12 +12,12 @@
 //#include"hbm/action.h"
 #include "ContourDisplay.h"
 #define PI 3.1415926535897932384626433832795
+using namespace	piper::hbm;
+using namespace Eigen;
+using namespace std;
 
 namespace piper {
 namespace iit {
-	using namespace hbm;
-	using namespace Eigen;
-	using namespace std;
 
 	static const char *vertexShaderSource =
 		"#version 430 core\n"
