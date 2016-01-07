@@ -85,6 +85,14 @@ namespace piper {
 			return vectors(a[0] / d, a[1] / d, a[2] / d);
 		}
 
+		double vectors::dot(vectors v){
+			return a[0] * v.a[0] + a[1] * v.a[1] + a[2] * v.a[2];
+		}
+
+
+		double vectors::angle(vectors v){
+			return rad_to_deg(acos(dot(v) / (mod()*v.mod())));
+		}
 
 	}
 }

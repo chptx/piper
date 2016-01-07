@@ -54,13 +54,9 @@ public:
 		vectors vectors::unit();
 
 
-		double vectors::dot(vectors v){
-			return a[0] * v.a[0] + a[1] * v.a[1] + a[2] * v.a[2];
-		}
+		double vectors::dot(vectors v);
 
-		double vectors::angle(vectors v){
-			return rad_to_deg(acos(dot(v) / (mod()*v.mod())));
-		}
+		double vectors::angle(vectors v);
 
 		double rad_to_deg(double x){ return x*57.29578; }
 
