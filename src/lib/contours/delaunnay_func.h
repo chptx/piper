@@ -6,16 +6,9 @@
 #include <iostream>
 #include <unordered_map>
 #include <vector>
-#include "hbm/FEModel.h"
-//#include "hbm/vectors.h"
-#include "vector_func.h"
-//#include "hbm/repositioning.h"
-//#include "hbm/repoconst.h"
-#include "hbm/Contour.h"
 #include <iostream>
 #include <sstream>
 #include <fstream>
-//#include "hbm/structures_del.h"
 #include <math.h>
 #include <algorithm>
 #include <iomanip>
@@ -51,17 +44,17 @@ namespace piper {
 			ProcessingFunc repo;
 		private:
 
-			std::vector<Node*> node_list;
+			std::vector<piper::hbm::Node*> node_list;
 			std::vector<point> tet_node_list;
-			vector<tet_element> tet_list;
-			vector<volume_cordinates> mapped_node_list;
+			std::vector<tet_element> tet_list;
+			std::vector<volume_cordinates> mapped_node_list;
 			//Mapping of node id's to the indices in node_list
-			map<Id, int> hash_node;
-			map<int, int> hash_tet_node;
+			std::map<Id, int> hash_node;
+			std::map<int, int> hash_tet_node;
 			std::vector<point> vec_pt;
 			//Mapping of tet element id's to the indices in tet_list
-			map<int, int> hash_tet;
-			map<int, int> hash_map_node;
+			std::map<int, int> hash_tet;
+			std::map<int, int> hash_map_node;
 			point pt;
 			//			double tet_volume(tet_element tet);
 			//			double mtet_volume(tet_element tet, int j);
@@ -94,7 +87,7 @@ namespace piper {
 			{
 			public:
 
-                bool operator() (pair<vector<int>::size_type, double> const& a, pair<vector<int>::size_type, double> const& b)
+				bool operator() (pair<std::vector<int>::size_type, double> const& a, pair<std::vector<int>::size_type, double> const& b)
 				{
 					return (a.second < b.second);
 				}
@@ -169,7 +162,7 @@ namespace piper {
 			char* itoa(int num, char* str, int base);
 
 
-			void mappingNodesToTet4(std::vector<Node*>& nodes_for_mapping);
+			void mappingNodesToTet4(std::vector<piper::hbm::Node*>& nodes_for_mapping);
 
 			void mappingNodesToTxTets(string node_fileName);
 
@@ -201,9 +194,9 @@ namespace piper {
 			void clear_all();
 
 
-			std::vector<point> call_delaunay(string tetGen_file, string final_tet_file, vector<Node*>& mapping_nodes);
+			std::vector<point> call_delaunay(string tetGen_file, string final_tet_file, std::vector<piper::hbm::Node*>& mapping_nodes);
 
-			std::vector<point> call_delaunay_2(string tetGen_file, string final_tet_file, vector<Node*>& mapping_nodes);
+			std::vector<point> call_delaunay_2(string tetGen_file, string final_tet_file, std::vector<piper::hbm::Node*>& mapping_nodes);
 
 
 
