@@ -48,6 +48,12 @@ struct TableQualityItemMES : public TableQualityItem  {
 
 };
 
+struct TableQualityItemSurfSmooth : public TableQualityItem {
+	TableQualityItemSurfSmooth() : TableQualityItem(0) {}
+	TableQualityItemSurfSmooth(hbm::Id id, hbm::Id partid, QString partname, std::vector<int> critbefore) :
+		TableQualityItem(id, partid, partname, critbefore, 0) {}
+};
+
 class TableQualityModel : public QAbstractListModel {
     Q_OBJECT
 public:
@@ -57,14 +63,27 @@ public:
     //bool isComputed() const;
     virtual void resetThreshold() = 0;
     virtual void construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum) = 0;
-    virtual void setThreshold(QString& metric, const QVariant &value) = 0;
-    virtual double getThreshold(QString& metric) const = 0;
+    void setThreshold(QString& metric, const QVariant &value);
+    double getThreshold(QString& metric) const;
     virtual std::map<meshoptimizer::QualityMetrics, double>& getThreshold() { return m_threshold; };
     QList<TableQualityItem*> items;
     void clear();
 
+	Qt::ItemFlags flags(const QModelIndex &index) const;
+	// returns the size of the table
+	int columnCount(const QModelIndex &parent) const;
+	int rowCount(const QModelIndex &parent) const;
+
+	virtual bool setData(const QModelIndex &index, const QVariant &value, int role) = 0;
+	bool setData(int row, int column, const QVariant value)
+	{
+		int role = Qt::UserRole + 1 + column;
+		return setData(index(row, 0), value, role);
+	}
+
 protected:
     std::map<meshoptimizer::QualityMetrics, double> m_threshold;
+	int noOfColumns; // the number of columns in the table
     //bool m_iscomputed;
 
 public slots:
@@ -82,9 +101,8 @@ public:
     ~TableQualityModelVTK() { qDeleteAll(items);}
 	//implement abstract method of QAbstractTableModel
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
-    int rowCount(const QModelIndex &parent) const;
-    int columnCount(const QModelIndex &parent) const;
 	QHash<int, QByteArray> roleNames() const;
+	// change the noOfColumns in constructor in case of adding new roles
 	enum Roles {
         PartId = Qt::UserRole+1,
         PartName,
@@ -92,15 +110,7 @@ public:
         NumAfter
 	};
 	bool setData(const QModelIndex &index, const QVariant &value, int role);
-	bool setData(int row, int column, const QVariant value)
-	{
-		int role = Qt::UserRole + 1 + column;
-		return setData(index(row,0), value, role);
-	}
-	Qt::ItemFlags flags(const QModelIndex &index) const;
     void construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum);
-    void setThreshold(QString& metric, const QVariant &value);
-    double getThreshold(QString& metric) const;
     void resetThreshold();
     //const for default value of threshold
     const double defautScaledJacobian = 0.15;
@@ -114,9 +124,8 @@ public:
     ~TableQualityModelMES() { qDeleteAll(items); }
     //implement abstract method of QAbstractTableModel
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
-    int rowCount(const QModelIndex &parent) const;
-    int columnCount(const QModelIndex &parent) const;
     QHash<int, QByteArray> roleNames() const;
+	// change the noOfColumns in constructor in case of adding new roles
     enum Roles {
         PartId = Qt::UserRole + 1,
         PartName,
@@ -126,19 +135,31 @@ public:
         Meanrationafter
     };
     bool setData(const QModelIndex &index, const QVariant &value, int role);
-    bool setData(int row, int column, const QVariant value)
-    {
-        int role = Qt::UserRole + 1 + column;
-        return setData(index(row, 0), value, role);
-    }
-    Qt::ItemFlags flags(const QModelIndex &index) const;
     void construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum);
-    void setThreshold(QString& metric, const QVariant &value);
-    double getThreshold(QString& metric) const;
     void resetThreshold();
     //const for default value of threshold
     const double defautMeanRatio = 300;
 };
+
+class TableQualityModelSurfSmooth : public TableQualityModel
+{
+	Q_OBJECT
+public:
+	TableQualityModelSurfSmooth(QObject *parent = 0);
+	~TableQualityModelSurfSmooth() { qDeleteAll(items); }
+	//implement abstract method of QAbstractTableModel
+	QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
+	QHash<int, QByteArray> roleNames() const;
+	// change the noOfColumns in constructor in case of adding new roles
+	enum Roles {
+		PartId = Qt::UserRole + 1,
+		PartName
+	};
+	bool setData(const QModelIndex &index, const QVariant &value, int role);
+	void construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum);
+	void resetThreshold();
+};
+
 
 
 
@@ -154,6 +175,7 @@ public:
 private:
     TableQualityModel* m_mes;
     TableQualityModel* m_vtk;
+	TableQualityModel* m_surfsmooth;
 };
 
 class OptimizerManager {
@@ -168,7 +190,7 @@ private:
     std::map<meshoptimizer::METRIC_TYPE, meshoptimizer::meshOptimizerInterface*> m_mapoptimizer;
 };
 
-static const std::array<std::string, 4> METRIC_TYPEName_str = { { "VTK", "Mesquite" } };
+static const std::array<std::string, 4> METRIC_TYPEName_str = { "VTK", "Mesquite", "Surface smoothing" };
 
 
 class MeshOptimizing : public QObject
@@ -178,6 +200,8 @@ class MeshOptimizing : public QObject
     Q_PROPERTY(bool optionBone READ optionBone WRITE setOptionBone NOTIFY optionBoneChanged)
     Q_PROPERTY(bool optionElementInv READ optionElementInv WRITE setOptionElementInv NOTIFY optionElementInvChanged)
     Q_PROPERTY(bool optionElementMeanRatio READ optionElementMeanRatio WRITE setOptionElementMeanRatio NOTIFY optionElementMeanRatioChanged)
+	Q_PROPERTY(bool optionSurfaceSmoothing2D READ optionSurfaceSmoothing2D WRITE setOptionSurfaceSmoothing2D NOTIFY optionSurfaceSmoothing2DChanged)
+	Q_PROPERTY(bool optionSurfaceSmoothing3D READ optionSurfaceSmoothing3D WRITE setOptionSurfaceSmoothing3D NOTIFY optionSurfaceSmoothing3DChanged)
     Q_PROPERTY(QString metric READ metric WRITE setMetric NOTIFY metricChanged)
     Q_PROPERTY(bool qualityStatus READ qualityStatus NOTIFY qualityStatusChanged)
     Q_PROPERTY(bool optimStatus READ optimStatus NOTIFY optimStatusChanged)
@@ -192,8 +216,15 @@ public:
     Q_INVOKABLE void setThreshold(QString metric, const QVariant &value);
 
 
-    void doOptimMesh(hbm::HumanBodyModel* fem);
-    void doComputeQuality(hbm::HumanBodyModel* fem);
+    void doOptimMesh(hbm::HumanBodyModel* hbm);	
+	/// <summary>
+	/// Computes quality of the mesh based on a selected metric.
+	/// </summary>
+	/// <param name="hbm">The HBM mesh for which to compute the quality.</param>
+	/// <param name="hbmOrig">The original version of the same HBM mesh - used by some metrics based on comparing the mesh before and after deformation.
+	/// For other metrics it is disregarded, i.e. can be set for example as the same mesh as the previous parameter.</param>
+	void doComputeQuality(hbm::HumanBodyModel* hbm, hbm::HumanBodyModel* hbmOrig);
+	void doSmoothSurface(hbm::HumanBodyModel* hbm);
     void exportQualityfile(std::string const& file) const;
 
     void setMetric(meshoptimizer::METRIC_TYPE metric);
@@ -201,11 +232,14 @@ public:
     void setOptionBone(const QVariant &value);
     void setOptionElementInv(const QVariant &value);
     void setOptionElementMeanRatio(const QVariant &value);
+	void setOptionSurfaceSmoothing2D(const QVariant &value);
+	void setOptionSurfaceSmoothing3D(const QVariant &value);
 
 public slots:
     void reset();
     void optimMesh();
-    void computeQuality();
+	void computeQuality();
+	void smoothSurface();
     void onOptimStarted();
     void onOptimFinished();
 
@@ -214,6 +248,8 @@ public slots:
     bool optionBone() const;
     bool optionElementInv() const;
     bool optionElementMeanRatio() const;
+	bool optionSurfaceSmoothing2D() const;
+	bool optionSurfaceSmoothing3D() const;
     QString metric() const;
     bool qualityStatus() const;
     bool optimStatus() const;
@@ -223,7 +259,9 @@ signals:
     void metricChanged();
     void optionBoneChanged();
     void optionElementInvChanged();
-    void optionElementMeanRatioChanged();
+	void optionElementMeanRatioChanged();
+	bool optionSurfaceSmoothing2DChanged();
+	bool optionSurfaceSmoothing3DChanged();
     void qualityStatusChanged();
     void optimStatusChanged();
 
@@ -237,6 +275,8 @@ private:
         ElementInverted,
         ElementMeaRation,
         evaluatedBone,
+		SurfaceSmoothing2D,
+		SurfaceSmoothing3D
     };
     std::map<QUALITY_OPT, bool> m_option;
 
@@ -254,3 +294,4 @@ private:
 Q_DECLARE_METATYPE(piper::meshoptimizing::TableQualityModel*)
 Q_DECLARE_METATYPE(piper::meshoptimizing::TableQualityModelVTK*)
 Q_DECLARE_METATYPE(piper::meshoptimizing::TableQualityModelMES*)
+Q_DECLARE_METATYPE(piper::meshoptimizing::TableQualityModelSurfSmooth*)

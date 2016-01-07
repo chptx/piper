@@ -261,33 +261,12 @@ namespace piper {
             return true;
         }
         
-        bool meshQualityVTK::findmetricsbelow_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) const {
+		bool meshQualityVTK::findmetrics_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid,
+			std::function<bool(double, double)> compareOperation) const {
             if (!isValidMetrics(metric))
                 return false;
             for (int i = 0; i < m_meshquality3D.rows(); ++i) {
-                if (m_meshquality3D(i, m_metrics.at(metric)) <= threshold) {
-                    vid.push_back(m_meshquality3D(i, 1));
-                }
-            }
-            return true;
-        }
-
-        bool meshQualityVTK::findmetricsabove_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) const {
-            if (!isValidMetrics(metric))
-                return false;
-            for (int i = 0; i < m_meshquality3D.rows(); ++i) {
-                if (m_meshquality3D(i, m_metrics.at(metric)) >= threshold) {
-                    vid.push_back(m_meshquality3D(i, 1));
-                }
-            }
-            return true;
-        }
-
-        bool meshQualityVTK::findmetricsequal_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) const {
-            if (!isValidMetrics(metric))
-                return false;
-            for (int i = 0; i < m_meshquality3D.rows(); ++i) {
-                if (m_meshquality3D(i, m_metrics.at(metric)) == threshold) {
+                if (compareOperation(m_meshquality3D(i, m_metrics.at(metric)), threshold)) {
                     vid.push_back(m_meshquality3D(i, 1));
                 }
             }

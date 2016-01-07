@@ -1,10 +1,10 @@
-//#if defined(_MSC_VER) && defined(_DEBUG)
-//#undef _DEBUG
+#if defined(_MSC_VER) && defined(_DEBUG)
+#undef _DEBUG
 #include <Python.h>
-//#define _DEBUG
-//#else
-//#include <Python.h>
-//#endif
+#endif
+#else
+#include <Python.h>
+#endif
 
 #include <QString>
 #include <QApplication>
@@ -145,6 +145,7 @@ int main(int argc, char *argv[])
         qRegisterMetaType<piper::meshoptimizing::TableQualityModel*>("TableQualityModel*");
         qRegisterMetaType<piper::meshoptimizing::TableQualityModelVTK*>("TableQualityModelVTK*");
         qRegisterMetaType<piper::meshoptimizing::TableQualityModelMES*>("TableQualityModelMES*");
+		qRegisterMetaType<piper::meshoptimizing::TableQualityModelSurfSmooth*>("TableQualityModelSurfSmooth*");
 
 		qRegisterMetaType<piper::Webbed::TableFrameDisplayModel*>("TableFrameDisplayModel*");
 		qmlRegisterType<piper::Web::EntityDisplay>("piper.Web",1,0,"Web");

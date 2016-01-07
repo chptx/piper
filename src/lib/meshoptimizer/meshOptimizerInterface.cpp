@@ -2,7 +2,10 @@
 
 #include "meshQualityMesquite.h"
 #include "meshQualityVTK.h"
+#include "meshDamageDetector.h"
 #include "meshOptimizer.h"
+
+#include "hbm\MeshLoaderVTK.h"
 
 #include <algorithm>
 #include <set>
@@ -30,8 +33,10 @@ namespace piper {
                 delete m_quality;
             if (m_metricType == METRIC_TYPE::MESQUITE)
                 m_quality = new meshQualityMesquite();
-            else
+			else if (m_metricType == METRIC_TYPE::VTK)
                 m_quality = new meshQualityVTK();
+			else if (m_metricType == METRIC_TYPE::SURFSMOOTH)
+				m_quality = new meshDamageDetector();
         }
 
         void meshOptimizerInterface::setMetric(METRIC_TYPE metric) {
@@ -56,7 +61,10 @@ namespace piper {
             m_quality->setMesh(*m_fem);
         }
 
-
+		void meshOptimizerInterface::setModelBeforeDeformation(piper::hbm::FEModel& fem)
+		{
+			m_quality->setOriginalMesh(fem);
+		}
 
         void meshOptimizerInterface::computeMeshQuality() {
             m_quality->computeQuality();
@@ -136,9 +144,41 @@ namespace piper {
         //    //myoptimizer.setMesh(elemdef, nd);
         //    Mesquite2::MsqError err;
         //    myoptimizer.mark_skin_fixed(err);
-        //    myoptimizer.optmizeMesh_Untangle();
-        //    myoptimizer.optmizeMesh_ShapeSizeImprover();
+        //    myoptimizer.optimizeMesh_Untangle();
+        //    myoptimizer.optimizeMesh_ShapeSizeImprover();
         //}
+
+
+		/// <summary>
+		/// Smoothes the mesh surface.
+		/// </summary>
+		/// <param name="id">The id of the element group to smooth.</param>
+		void meshOptimizerInterface::smoothMeshSurface(hbm::Id const id) {
+			meshOptimizer myoptimizer;
+			hbm::FEModel femoptim;
+			hbm::SId cur = m_fem->get<hbm::GroupElements2D>(id)->get();
+			hbm::VId nid;
+			// copy all 2D elements from the original mesh to temporary 'femoptim'
+			for (hbm::SId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
+				hbm::ElemDef& elem = m_fem->get<hbm::Element2D>(*ite)->get();
+				nid.insert(nid.end(), elem.begin(), elem.end());
+				femoptim.set<hbm::Element2D>(m_fem->get<hbm::Element2D>(*ite));
+			}
+			std::sort(nid.begin(), nid.end());
+			// copy all nodes from the original mesh to temporary 'femoptim'
+			hbm::VId::iterator it;
+			it = std::unique(nid.begin(), nid.end());
+			nid.resize(std::distance(nid.begin(), it));
+			for (hbm::VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
+				femoptim.set<hbm::Node>(m_fem->get<hbm::Node>(*itn));
+			}
+			myoptimizer.setMesh(femoptim); // set the temp mesh as the current one
+			// create a VTK representation of the femoptim mesh		
+			myoptimizer.optimizeMesh_SurfaceLaplaceSmooth(((meshDamageDetector*)m_quality)->getDeformedModelPolys()); // assumes meshDamageDetector is used as the metric, if there are other modules developed have to change this
+			//myoptimizer.optimizeMesh_SurfaceTaubinSmooth(((meshDamageDetector*)m_quality)->getDeformedModelPolys());
+			// propagate the changes back to femoptim
+			((meshDamageDetector*)m_quality)->getDeformedModel()->updateFEmodelNodes(femoptim);
+		}
 
         void meshOptimizerInterface::optimizeMeshQuality(hbm::Id const id) {
             meshOptimizer myoptimizer;
@@ -160,8 +200,8 @@ namespace piper {
             myoptimizer.setMesh(femoptim);
             Mesquite2::MsqError err;
             myoptimizer.mark_skin_fixed(err);
-            myoptimizer.optmizeMesh_Untangle();
-            myoptimizer.optmizeMesh_ShapeSizeImprover();
+            myoptimizer.optimizeMesh_Untangle();
+            myoptimizer.optimizeMesh_ShapeSizeImprover();
         }
 
         void meshOptimizerInterface::optimizeMeshQuality(hbm::Id const id, hbm::VId const& vidSkin, std::vector<meshoptimizer::QualityMetrics> const& metrics) {
@@ -212,14 +252,14 @@ namespace piper {
                         hbm::VId vintersect(intersect.begin(), intersect.end());
                         myoptimizer.release_skin_fixed(vintersect);
                     }
-                    nbinverted = myoptimizer.optmizeMesh_Untangle();
+                    nbinverted = myoptimizer.optimizeMesh_Untangle();
                 }
                 if ((*it == meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio) && (nbinverted<=0)) {
                     //std::cout << "apply shape improver" << std::endl;
                     // fix all nodes at mesh boundaries
                     myoptimizer.set_all_fixed_flags(false, err);
                     myoptimizer.mark_skin_fixed(err);
-                    //myoptimizer.optmizeMesh_ShapeSizeImprover();
+                    //myoptimizer.optimizeMesh_ShapeSizeImprover();
                 }
             }
             m_isOptimized = true;

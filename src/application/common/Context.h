@@ -75,6 +75,15 @@ public:
 
     /// @return the current hbm::HumanBodyModel
     hbm::HumanBodyModel& model();
+	/// @return the current hbm::HumanBodyModel in the state before the last deformation action was perormed on it
+	/// if no action was performed yet, the original model is returned instead
+	hbm::HumanBodyModel& modelOriginal();
+	/// saves the current state of the current hbm::HumanBodyModel so that it can be later fetched with modelBeforeAction()
+	/// CURRENTLY DOES NOT WORK PROPERLY!
+	void storeModelsState();
+	/// reverts the last model change by setting the stored HumanBodyModel as the current one
+	/// CURRENTLY DOES NOT WORK PROPERLY!
+	void restoreModelsState();
     hbm::EnvironmentModels& environment();
 
 	void openProject(std::string const& projectFile);
@@ -213,6 +222,7 @@ private:
 	//std::string m_projectName;
 	//QUrl m_modelFile; ///< current model
     hbm::HumanBodyModel m_model;
+	hbm::HumanBodyModel m_model_orig; // model before any modifications, to allow comparison of the model before and after deformation etc.
 	hbm::EnvironmentModels m_env;
 
     hbm::TargetList m_target;

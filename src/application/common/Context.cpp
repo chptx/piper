@@ -102,6 +102,7 @@ namespace piper {
         , m_projectFile()
         , m_projectAction(true)
         , m_model()
+		, m_model_orig()
         , m_logMessage()
         , m_logStream(&m_logMessage, QIODevice::Append)
     {
@@ -256,6 +257,8 @@ namespace piper {
             //                                               &m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&, std::string const&, std::string const&)) &HumanBodyModel::setSource, formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit ) );
 
             m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_setSource, &m_model, formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit));
+			// load the same as the original model
+			m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_setSource, &m_model_orig, formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit));
         }
     }
 
@@ -343,10 +346,12 @@ void Context::setModelProperties(std::string const& lengthUnit)
 
 
         if (BatchEngine::instance().isBatchMode()) {
-            model().read(modelFile);
+			m_model.read(modelFile);
+			m_model_orig.read(modelFile);
         }
         else {
             m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model, modelFile));
+			m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model_orig, modelFile));
         }
     }
 
@@ -450,6 +455,31 @@ void Context::setModelProperties(std::string const& lengthUnit)
     {
         return m_model;
     }
+
+	hbm::HumanBodyModel& Context::modelOriginal()
+	{
+		if (m_model_orig.empty()) return m_model;
+		else return m_model_orig;
+
+	}
+
+	void Context::storeModelsState()
+	{
+		// do we need a custom copy constructor/operator= or will the defaults be sufficient? in theory the default should be ok, 
+		// as there are no pointer-based member data in the hbm::HumanBodyModel and all the collections have proper operator= and copy constructors
+		// but anyway, this corrupts the heap and does not work, what am I missing? TJ
+		m_model_orig = m_model;
+		std::cout << "in store model" << endl;
+	}
+
+	void Context::restoreModelsState()
+	{
+		// do we need a custom copy constructor/operator= or will the defaults be sufficient? in theory the default should be ok, 
+		// as there are no pointer-based member data in the hbm::HumanBodyModel and all the collections have proper operator= and copy constructors
+		// but anyway, this corrupts the heap and does not work, what am I missing? TJ
+		m_model = m_model_orig;
+		std::cout << "in restore model" << endl;
+	}
 
     hbm::EnvironmentModels& Context::environment() {
         return m_env;
@@ -556,6 +586,7 @@ void Context::setModelProperties(std::string const& lengthUnit)
         _bodyDimDBFileName.clear();
         m_projectFile.clear();
         m_model.clear();
+		m_model_orig.clear();
         m_env.clear();
         m_target.clear();
         //	modelChanged();

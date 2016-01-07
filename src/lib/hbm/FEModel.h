@@ -68,6 +68,7 @@ namespace piper {
 			// ------------- Copy-constructor --------------
 
 			// ------------- Assignment operator --------------
+		//	FEModel& operator=(const FEModel& other);
 
 			// ------------- Destructor --------------
 			~FEModel();

@@ -3,6 +3,7 @@
 
 #include "hbm/FEModel.h"
 #include "meshQualityAbstract.h"
+#include "meshDamageDetector.h"
 
 #ifdef WIN32
 #	ifdef meshoptimizer_EXPORTS
@@ -19,6 +20,7 @@ namespace piper {
         enum class METRIC_TYPE {
             VTK=0,
             MESQUITE,
+			SURFSMOOTH,
             SIZE,
         };
 
@@ -32,12 +34,18 @@ namespace piper {
             void setOtimized(bool trueflase);
             METRIC_TYPE getMetric() const;
 
-            void initialize(piper::hbm::FEModel& hbm);
-            void computeMeshQuality();
+            void initialize(piper::hbm::FEModel& hbm);			
+			/// <summary>
+			/// Sets the model in the state before deformation. Use this before invoking mesh damage detection.
+			/// </summary>
+			/// <param name="hbm">The HBM model.</param>
+			void setModelBeforeDeformation(piper::hbm::FEModel& hbm);
+            void computeMeshQuality();		
             void identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem, hbm::VId & vid_ignore);
 
             void optimizeMeshQuality();
             //void optimizeMeshQuality(std::vector<hbm::ElemDef>& elemdef, hbm::Nodes& nd);
+			void smoothMeshSurface(hbm::Id const id);
             void optimizeMeshQuality(hbm::Id const id);
             void optimizeMeshQuality(hbm::Id const id, hbm::VId const& vidSkin, std::vector<meshoptimizer::QualityMetrics> const& metrics);
 
@@ -45,7 +53,7 @@ namespace piper {
             double getMinValueMetric3D(meshoptimizer::QualityMetrics const& metric) const;
 
             bool isOptimized() const {return m_isOptimized; };
-            bool isQualityComputed() const { return m_isQualityComputed; };
+            bool isQualityComputed() const { return m_isQualityComputed; };;
 
             void exportQuality(std::string const& filename) const;
 

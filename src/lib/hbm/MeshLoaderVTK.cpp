@@ -46,21 +46,54 @@ namespace piper {
             writer->Write();
         }
 
-        void vtkUnstructuredGridPIPER::updateFEmodelNode(FEModel& femodel) {
+		vtkPolyData *vtkUnstructuredGridPIPER::get2DElements() {
+			if (m_2DElementMesh == nullptr) { // if it wasnt created yet, create it
+				m_2DElementMesh = vtkSmartPointer<vtkPolyData>::New();
+				m_2DElementMesh->Allocate();
+				// copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
+				m_2DElementMesh->SetPoints(m_mesh->GetPoints());
+				m_2DElementMesh->GetPointData()->SetScalars(m_mesh->GetPointData()->GetScalars("nid"));
+				m_2DElementMesh->GetPointData()->SetScalars(m_mesh->GetPointData()->GetScalars("eid"));
+
+				// copy connectivity - extract only 2D elements from the cell data
+				for (int i = 0; i < m_mesh->GetNumberOfCells(); i++) {
+					vtkCell *curCell = m_mesh->GetCell(i);
+					if (curCell->GetCellType() == VTK_TRIANGLE || curCell->GetCellType() == VTK_QUAD)
+						m_2DElementMesh->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
+				}				
+			}
+			
+			return m_2DElementMesh;
+		}
+
+		static int count = 0;
+
+		void vtkUnstructuredGridPIPER::updateFEmodelNodes(FEModel& femodel) {
+			int nb = m_mesh->GetNumberOfPoints();
+			
+			for (int i = 0; i < nb; i++) {
+				Id curid = m_mesh->GetPointData()->GetArray("nid")->GetComponent(i, 0);
+				double coord[3];
+				m_mesh->GetPoint(i, coord);
+
+				femodel.getNodes().getContainer().at(curid)->setCoord(coord[0], coord[1], coord[2]);				
+			}
+		}
+
+        void vtkUnstructuredGridPIPER::generateFEmodelNodes(FEModel& femodel) {
             int nb = m_mesh->GetNumberOfPoints();
             for (int i = 0; i < nb; i++) {
-                Id curid = m_mesh->GetPointData()->GetArray("nid")->GetComponent(i, 0);
+				Id curid = m_mesh->GetPointData()->GetArray("nid")->GetTuple1(i);// GetComponent(i, 0);
                 double coord[3];
                 m_mesh->GetPoint(i, coord);
 
-                Node* curnode = new Node(curid);
-                curnode->setCoord(coord[0], coord[1], coord[2]);
-                femodel.set(curnode);
-
+				Node* curnode = new Node(curid);
+				curnode->setCoord(coord[0], coord[1], coord[2]);
+				femodel.set(curnode);
             }
         }
 
-        void vtkUnstructuredGridPIPER::updateFEmodelElement(FEModel& femodel) {
+		void vtkUnstructuredGridPIPER::generateFEmodelElements(FEModel& femodel) {
             int nb = m_mesh->GetNumberOfPoints();
             VId vnid;
             for (int i = 0; i < nb; i++) {
@@ -73,7 +106,6 @@ namespace piper {
             for (int i = 0; i < nb; i++) {
                 elemdef.clear();
                 Id curid = m_mesh->GetCellData()->GetArray("eid")->GetComponent(i, 0);
-                double coord[3];
                 int type = m_mesh->GetCellType(i);
                 vtkCell *cell = m_mesh->GetCell(i);
                 pointids = cell->GetPointIds();
