@@ -1,13 +1,7 @@
-#ifndef PIPER_HBM_REPOCONSTS_H
-#define PIPER_HBM_REPOCONSTS_H
+#ifndef PIPER_REPOCONSTS_H
+#define PIPER_REPOCONSTS_H
 
 
-#include <iostream>
-#include <unordered_map>
-#include <vector>
-//#include "hbm/vectors.h"
-#include "hbm/HumanBodyModel.h"
-#include "vector_func.h"
 
 
 namespace piper {
