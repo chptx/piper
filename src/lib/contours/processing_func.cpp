@@ -216,5 +216,28 @@ namespace piper {
 		}
 
 
+		double ProcessingFunc::lagrangeInterpolatingPolynomial(double pos[], double val[], int degree, double desiredPos)
+		{
+			double retVal = 0;
+
+			for (int i = 0; i < degree; ++i)
+			{
+				double weight = 1;
+
+				for (int j = 0; j < degree; ++j)
+				{
+					// The i-th term has to be skipped
+					if (j != i)
+					{
+						weight *= (desiredPos - pos[j]) / (pos[i] - pos[j]);
+					}
+				}
+				retVal += weight * val[i];
+			}
+
+			return retVal;
+		}
+
+
 }
 }
