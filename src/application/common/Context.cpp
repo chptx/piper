@@ -463,24 +463,6 @@ void Context::setModelProperties(std::string const& lengthUnit)
 
 	}
 
-	void Context::storeModelsState()
-	{
-		// do we need a custom copy constructor/operator= or will the defaults be sufficient? in theory the default should be ok, 
-		// as there are no pointer-based member data in the hbm::HumanBodyModel and all the collections have proper operator= and copy constructors
-		// but anyway, this corrupts the heap and does not work, what am I missing? TJ
-		m_model_orig = m_model;
-		std::cout << "in store model" << endl;
-	}
-
-	void Context::restoreModelsState()
-	{
-		// do we need a custom copy constructor/operator= or will the defaults be sufficient? in theory the default should be ok, 
-		// as there are no pointer-based member data in the hbm::HumanBodyModel and all the collections have proper operator= and copy constructors
-		// but anyway, this corrupts the heap and does not work, what am I missing? TJ
-		m_model = m_model_orig;
-		std::cout << "in restore model" << endl;
-	}
-
     hbm::EnvironmentModels& Context::environment() {
         return m_env;
     }
