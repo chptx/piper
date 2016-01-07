@@ -197,5 +197,24 @@ namespace piper {
 		}
 
 
+		void ProcessingFunc::translate_contour(std::map<int, piper::hbm::Contour*> cont_map, int cont_id, double distance, Node a, Node b){
+
+			std::map<int, piper::hbm::Contour*> cmap = cont_map;
+			int total_points = cmap[cont_id]->contour_points.size();
+
+			if (cmap[cont_id]->body_region == 9){
+			}
+
+
+			for (int i = 0; i < total_points; i++){
+				Node* t = cmap[cont_id]->contour_points.at(i);
+				translate1(t, a, b, distance);
+			}
+
+
+
+		}
+
+
 }
 }
