@@ -105,7 +105,7 @@ class Model(SofaPython.sml.Model):
             # contact with entity1
             contact.surfaces[0] = SofaPython.sml.Model.Surface()
             contact.surfaces[0].solid = self.solids[entityContact.entity1()]
-            contact.surfaces[0].mesh = self.meshes[entityContact.entity1()]
+            contact.surfaces[0].mesh = contact.surfaces[0].solid.mesh[0]
             groupName = "contact_"+entityContact.name()+"_"+entityContact.entity1()
             contact.surfaces[0].group = groupName
             # create a group in the entity mesh to represent the contact surface
@@ -115,7 +115,7 @@ class Model(SofaPython.sml.Model):
             # contact with entity2
             contact.surfaces[1] = SofaPython.sml.Model.Surface()
             contact.surfaces[1].solid = self.solids[entityContact.entity2()]
-            contact.surfaces[1].mesh = self.meshes[entityContact.entity2()]
+            contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
             groupName = "contact_"+entityContact.name()+"_"+entityContact.entity2()
             contact.surfaces[1].group = groupName
             # create a group in the entity mesh to represent the contact surface
