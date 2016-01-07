@@ -40,26 +40,7 @@ public:
 
 	Node* diff_PointOnCubicBezier(std::vector<Node*> spline_nodess, float t, int k);
 
-Node* perform_rotation(Node* p, double theta, vectors A,vectors B)
-{
-	double u1,u2,u3;
-	double x,y,z;
-	x = p->getCoordX();
-	y = p->getCoordY();
-	z = p->getCoordZ();
-
-	double x1=A.a[0],	y1=A.a[1],	z1=A.a[2];
-	double x2=B.a[0],	y2=B.a[1],	z2=B.a[2];
-
-	double u=x2-x1,v=y2-y1,w=z2-z1;
-	double t=double(theta)*PI/180;
-	u1=(x1*(v*v+w*w)+u*(-y1*v-z1*w+u*x+v*y+w*z)+(-x1*(v*v+w*w)+u*(y1*v+z1*w-v*y-w*z)+(v*v+w*w)*x)*cos(t)+sqrt(u*u+v*v+w*w)*(-z1*v+y1*w-w*y+v*z)*sin(t))/(u*u+v*v+w*w);
-	u2=(y1*(u*u+w*w)+v*(-x1*u-z1*w+u*x+v*y+w*z)+(-y1*(u*u+w*w)+v*(x1*u+z1*w-u*x-w*z)+(u*u+w*w)*y)*cos(t)+sqrt(u*u+v*v+w*w)*(z1*u-x1*w+w*x-u*z)*sin(t))/(u*u+v*v+w*w);
-	u3=(z1*(u*u+v*v)+w*(-x1*u-y1*v+u*x+v*y+w*z)+(-z1*(u*u+v*v)+w*(x1*u+y1*v-u*x-v*y)+(u*u+v*v)*z)*cos(t)+sqrt(u*u+v*v+w*w)*(-y1*u+x1*v-v*x+u*y)*sin(t))/(u*u+v*v+w*w);
-	p->setCoord(u1, u2, u3);
-	return p;
-	
-}
+	Node* perform_rotation(Node* p, double theta, vectors A, vectors B);
 
 
 
