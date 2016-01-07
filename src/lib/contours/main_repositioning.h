@@ -1,13 +1,6 @@
 #ifndef _MainRepositioning_H
 #define _MainRepositioning_H
 
-
-#include <iostream>
-#include <unordered_map>
-#include <vector>
-#include <iostream>
-#include <sstream>
-#include <fstream>
 #include "vector_func.h"
 #include "delaunnay_func.h"
 #include "repo_consts.h"
