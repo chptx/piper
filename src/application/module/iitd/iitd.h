@@ -2,6 +2,9 @@
 #define _IITD_H_
 
 #include <QQuickItem>
+#include <qquickwindow.h>
+#include <qquickitem.h>
+#include <qapplication.h>
 #include "common/Context.h"
 #include "ModelDisplayGLWidget.h"
 
