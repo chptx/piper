@@ -118,7 +118,7 @@ public:
 	void rotate_contours(std::vector<std::vector<Node*>>::iterator FIRST, std::vector<std::vector<Node*>>::iterator LAST, double theta, vectors A, vectors B);
 
 
-vectors line_plane_intersect(vector<Node*> PLANE, vectors A, vectors B)
+	vectors line_plane_intersect(vector<Node*> PLANE, vectors A, vectors B;
 {
 	vectors normal=vectors(PLANE.at(0),PLANE.at(1)).cross(vectors(PLANE.at(1),PLANE.at(2)));
 	normal=normal.unit();
