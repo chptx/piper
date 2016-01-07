@@ -266,6 +266,14 @@ namespace piper {
 			return final;
 		}
 
+		vectors ProcessingFunc::circumcentre(vectors A, vectors B)
+		{
+			double k1 = (B.mod())*(B.mod())*((A - B).dot(A)) / 2 / (((A - B)*B).mod()) / (((A - B)*B).mod());
+			double k2 = (A.mod())*(A.mod())*((B - A).dot(A)) / 2 / (((A - B)*B).mod()) / (((A - B)*B).mod());
+			return A.mult(k1) + B.mult(k2);
+		}
+
+
 
 }
 }
