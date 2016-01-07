@@ -720,5 +720,16 @@ namespace piper {
 		}
 
 
+		void ProcessingFunc::delaunayTetGen(string fileName)
+		{
+			string command("TetGen.exe ");
+			command += fileName;
+			ofstream data("Command.txt");
+			data << command << endl;
+			data.close();
+			system(command.c_str());
+		}
+
+
 }
 }

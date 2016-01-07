@@ -132,15 +132,7 @@ void write_delaunay_input_file_2(string filename, bool k_file, bool modify, HBM_
 void write_delaunay_input_file_1(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours, std::vector<Node*> all_bones);
 
 
-void delaunayTetGen(string fileName)
-{
-	string command("TetGen.exe ");
-	command += fileName;
-	ofstream data("Command.txt");
-	data << command << endl;
-	data.close();
-	system(command.c_str());
-}
+void delaunayTetGen(string fileName);
 
 void readTetNodeListFile(string node_fileName, std::map<Id, int>* hash_tet_node, std::vector<Node*>* tet_node_list){
 	const int MAXLEN = 512;
