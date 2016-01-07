@@ -1,7 +1,4 @@
 #include "iitd.h"
-#include "ModelDisplayGLWidget.h"
-#include <tinyxml/tinyxml2.h>
-#include "common/message.h"
 using namespace std;
 using namespace piper::hbm;
 
