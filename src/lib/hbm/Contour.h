@@ -123,18 +123,7 @@ namespace piper {
 				\param double ratio.
 				\enlarge a contour
 				*/
-				std::vector<Node*> enlarge_contour(std::vector<Node*> con_pts, double del)
-				{
-					double x, y, z;
-					for (int i = 0; i<con_pts.size(); i++)
-					{
-							x = (con_pts.at(i)->getCoordX() - centroid.getCoordX())*del + centroid.getCoordX();
-							y = (con_pts.at(i)->getCoordY() - centroid.getCoordY())*del + centroid.getCoordY();
-							z = (con_pts.at(i)->getCoordZ() - centroid.getCoordZ())*del + centroid.getCoordZ();
-							con_pts.at(i)->setCoord(x, y, z);
-					}
-					return con_pts;
-				}
+				std::vector<Node*> enlarge_contour(std::vector<Node*> con_pts, double del);
 
 
 
