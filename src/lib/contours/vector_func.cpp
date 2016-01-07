@@ -5,22 +5,11 @@ namespace piper {
 	namespace contours {
 
 
-		vectors vectors::operator *(vectors v)
-		{
-
-			return vectors(a[1] * v.a[2] - a[2] * v.a[1], a[2] * v.a[0] - a[0] * v.a[2], a[0] * v.a[1] - a[1] * v.a[0]);
-
-		}
 
 
-		vectors::vectors(Node* p){
-
-			a[0] = p->getCoordX();
-			a[1] = p->getCoordY();
-			a[2] = p->getCoordZ();
+		vectors::vectors(){
 
 		}
-
 
 
 		vectors::vectors(Node s, Node t){
@@ -38,6 +27,16 @@ namespace piper {
 			a[2] = s->getCoordZ() - t->getCoordZ();
 		}
 
+
+		vectors::vectors(Node* p){
+
+			a[0] = p->getCoordX();
+			a[1] = p->getCoordY();
+			a[2] = p->getCoordZ();
+
+		}
+
+
 		vectors::vectors(Node p){
 
 			a[0] = p.getCoordX();
@@ -46,12 +45,44 @@ namespace piper {
 
 		}
 
+
 		vectors::vectors(double x, double y, double z){
 
 			a[0] = x;
 			a[1] = y;
 			a[2] = z;
 
+		}
+
+
+		vectors vectors::operator *(vectors v)
+		{
+
+			return vectors(a[1] * v.a[2] - a[2] * v.a[1], a[2] * v.a[0] - a[0] * v.a[2], a[0] * v.a[1] - a[1] * v.a[0]);
+
+		}
+
+
+		vectors vectors::operator +(vectors v){
+			return vectors(a[0] + v.a[0], a[1] + v.a[1], a[2] + v.a[2]);
+		}
+
+		vectors vectors::operator -(vectors v){
+			return vectors(a[0] - v.a[0], a[1] - v.a[1], a[2] - v.a[2]);
+		}
+
+
+		vectors vectors::operator ~(){
+			return vectors(-a[0], -a[1], -a[2]);
+		}
+		void vectors::print(){
+			std::cout << a[0] << " " << a[1] << " " << a[2] << std::endl;
+		}
+
+
+		vectors vectors::unit(){
+			double d = sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
+			return vectors(a[0] / d, a[1] / d, a[2] / d);
 		}
 
 

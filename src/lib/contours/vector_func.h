@@ -25,9 +25,7 @@ public:
 		
 		double a[3];
 
-		vectors::vectors(){
-
-		}
+		vectors::vectors();
 
 
 		vectors::vectors(Node s, Node t);
@@ -46,25 +44,14 @@ public:
 
 
 		vectors vectors::operator *(vectors v);
-		vectors vectors::operator +(vectors v){
-			return vectors(a[0] + v.a[0], a[1] + v.a[1], a[2] + v.a[2]);
-		}
+		vectors vectors::operator +(vectors v);
 
-		vectors vectors::operator -(vectors v){
-			return vectors(a[0] - v.a[0], a[1] - v.a[1], a[2] - v.a[2]);
-		}
-		vectors vectors::operator ~(){
-			return vectors(-a[0], -a[1], -a[2]);
-		}
+		vectors vectors::operator -(vectors v);
+		vectors vectors::operator ~();
 
-		void vectors::print(){
-			std::cout << a[0] << " " << a[1] << " " << a[2] << std::endl;
-		}
+		void vectors::print();
 
-		vectors vectors::unit(){
-			double d = sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
-			return vectors(a[0] / d, a[1] / d, a[2] / d);
-		}
+		vectors vectors::unit();
 
 
 		double vectors::dot(vectors v){
