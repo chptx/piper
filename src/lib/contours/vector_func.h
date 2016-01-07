@@ -61,17 +61,9 @@ public:
 		double rad_to_deg(double x){ return x*57.29578; }
 
 		double vectors::deg_to_rad(double x){ return x / 57.29578; }
-		vectors vectors::cross(vectors v){
-			vectors res;
-			res.a[0] = (a[1] * v.a[2]) - (a[2] * v.a[1]);
-			res.a[1] = (a[2] * v.a[0]) - (a[0] * v.a[2]);
-			res.a[2] = (a[0] * v.a[1]) - (a[1] * v.a[0]);
-			return res;
-		}
+		vectors vectors::cross(vectors v);
 
-		vectors vectors::mult(double k){
-			return vectors(k*a[0], k*a[1], k*a[2]);
-		}
+		vectors vectors::mult(double k);
 
 
 
