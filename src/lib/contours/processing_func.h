@@ -102,17 +102,7 @@ public:
 
 
 
-void rotate_points1(vector<Node*>* selectedPoints,double theta, vectors A, vectors B)
-{
-	vector<Node*>* initial;
-	vector<Node*>* final;
-	initial->clear();
-	final->clear();
-	initial=selectedPoints;
-	for(unsigned int i=0;i<initial->size();i++)
-		final->push_back(perform_rotation(initial->at(i),theta, A, B));
-	initial->clear();
-}
+	void rotate_points1(vector<Node*>* selectedPoints, double theta, vectors A, vectors B);
 
 
 
