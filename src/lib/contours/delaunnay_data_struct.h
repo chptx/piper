@@ -70,27 +70,12 @@ namespace piper {
 			};
 
 			class volume_cordinates{
+
 				public:
 					int node_label;
 					int tet_id;
 					vector<double> v_ratio;
-					volume_cordinates(int l, int t_id, vector<double> ratios){
-						{
-						int size=ratios.size();
-						if(size!=4) 
-						{
-							cout<<"Invalid Mesh";
-							exit(0);
-						}
-						node_label=l;
-						tet_id=t_id;
-						for(int i=0;i<4;i++)
-						{
-							v_ratio.push_back(ratios[i]);
-						}
-					}
-
-					}
+					volume_cordinates(int l, int t_id, vector<double> ratios);
 				};
 
 
