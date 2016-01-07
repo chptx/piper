@@ -1,22 +1,12 @@
-#ifndef PIPER_HBM_delaunnay_data_struct_H
-#define PIPER_HBM_delaunnay_data_struct_H
+#ifndef PIPER_delaunnay_data_struct_H
+#define PIPER_delaunnay_data_struct_H
 
-#ifdef WIN32
-#	ifdef hbm_EXPORTS
-#		define HBM_EXPORT __declspec( dllexport )
-#	else
-#		define HBM_EXPORT __declspec( dllimport )
-#	endif
-#else
-#	define HBM_EXPORT
-#endif
 
 #include <iostream>
-#include <unordered_map>
+#include <vector>
 #include <iostream>
 #include <sstream>
 #include <fstream>
-#include <vector>
 
 
 namespace piper {
@@ -48,13 +38,13 @@ namespace piper {
 					int id_label;
 
 					//The vector list of vertices
-					vector<int> v_label;
+					std::vector<int> v_label;
 					double volume;
 	
 					//Constructor
 					tet_element();
 	
-					tet_element(int l, vector<int> vertices);
+					tet_element(int l, std::vector<int> vertices);
 			};
 
 			class volume_cordinates{
@@ -62,8 +52,8 @@ namespace piper {
 				public:
 					int node_label;
 					int tet_id;
-					vector<double> v_ratio;
-					volume_cordinates(int l, int t_id, vector<double> ratios);
+					std::vector<double> v_ratio;
+					volume_cordinates(int l, int t_id, std::vector<double> ratios);
 				};
 
 

@@ -1,9 +1,7 @@
 #include "delaunnay_data_struct.h"
-#include <iostream>
 
 
 using namespace std;
-
 
 namespace piper {
 	namespace contours {
