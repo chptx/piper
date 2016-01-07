@@ -49,7 +49,7 @@ namespace piper {
 			std::vector<tet_element> tet_list;
 			std::vector<volume_cordinates> mapped_node_list;
 			//Mapping of node id's to the indices in node_list
-			std::map<Id, int> hash_node;
+			std::map<hbm::Id, int> hash_node;
 			std::map<int, int> hash_tet_node;
 			std::vector<point> vec_pt;
 			//Mapping of tet element id's to the indices in tet_list

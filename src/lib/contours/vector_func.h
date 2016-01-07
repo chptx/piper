@@ -6,8 +6,6 @@
 #include <unordered_map>
 #include <vector>
 #include "hbm/Node.h"
-#include "hbm/FEModel.h"
-#include "hbm/HumanBodyModel.h"
 
 
 

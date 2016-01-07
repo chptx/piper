@@ -17,7 +17,7 @@
 #include "repo_consts.h"
 #include "processing_func.h"
 
-
+using namespace piper::hbm;
 namespace piper {
 	namespace contours {
 		class MainRepositioning
