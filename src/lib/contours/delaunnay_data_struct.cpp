@@ -17,5 +17,27 @@ namespace piper {
 		}
 
 
+		tet_element::tet_element()
+		{
+		}
+
+
+		tet_element::tet_element(int l, vector<int> vertices){
+			int size = vertices.size();
+			if (size != 4)
+			{
+				cout << "Invalid Mesh";
+				exit(0);
+			}
+			id_label = l;
+
+			for (int i = 0; i<4; i++)
+			{
+				v_label.push_back(vertices[i]);
+			}
+
+		}
+
+
 }
 }
