@@ -552,56 +552,7 @@ namespace piper {
 
 			}
 
-			void mappingNodesToTxTets(string node_fileName)
-			{
-				//cout << "\n\tDelaunay TetGen and Mapping Utility\n";
-				ifstream node_file(node_fileName);
-				ofstream data(keywordFileName);
-				const int MAXLEN = 512;
-				char line[MAXLEN];
-				int node_id, tet_id;
-				double v1, v2, v3, v4, X, Y, Z;
-				std::vector<double> x, y, z;
-				string A;
-				data << "*NODE" << std::endl;
-				while (!node_file.eof())
-				{
-					node_file.getline(line, MAXLEN, '\n');
-					istringstream iss_line(line);
-					A = line;
-					A.erase(std::remove(A.begin(), A.end(), '\n'), A.end());
-					if (!A.empty())
-					{
-
-						if (line[0] == '$')
-						{
-							break;
-						}
-						iss_line >> node_id >> tet_id >> v1 >> v2 >> v3 >> v4;
-
-						for (int i = 0; i<4; i++)
-						{
-							x.push_back(tet_node_list[hash_tet_node[tet_list[hash_tet[tet_id]].v_label[i]]].p_x);
-							y.push_back(tet_node_list[hash_tet_node[tet_list[hash_tet[tet_id]].v_label[i]]].p_y);
-							z.push_back(tet_node_list[hash_tet_node[tet_list[hash_tet[tet_id]].v_label[i]]].p_z);
-						}
-
-						X = x[0] * v1 + x[1] * v2 + x[2] * v3 + x[3] * v4;
-						Y = y[0] * v1 + y[1] * v2 + y[2] * v3 + y[3] * v4;
-						Z = z[0] * v1 + z[1] * v2 + z[2] * v3 + z[3] * v4;
-						vec_pt.push_back(point(node_id, X, Y, Z));
-//						node_list.push_back(point(node_id, X, Y, Z));
-						data << setw(8) << node_id << setw(16) << X << setw(16) << Y << setw(16) << Z << std::endl;
-						x.clear(); X = 0;
-						y.clear(); Y = 0;
-						z.clear(); Z = 0;
-					}
-
-				}
-				data << "*END";
-				node_file.close();
-				data.close();
-			}
+			void mappingNodesToTxTets(string node_fileName);
 
 
 
