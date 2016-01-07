@@ -1,16 +1,6 @@
-#include <qopenglwidget.h>
-#include <qopenglfunctions_4_3_core.h>
-#include <qopenglshaderprogram.h>
-#include <QWheelEvent>
-#include <Eigen/Dense>
 #include "ModelDisplayGLWidget.h"
-#include "common/message.h"
-#include <glm/gtc/type_ptr.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/glm.hpp>
-#include <math.h>
-//#include"hbm/action.h"
 #include "ContourDisplay.h"
+
 #define PI 3.1415926535897932384626433832795
 using namespace	piper::hbm;
 using namespace Eigen;

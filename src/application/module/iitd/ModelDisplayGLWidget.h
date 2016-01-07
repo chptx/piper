@@ -8,12 +8,15 @@
 #include <QWheelEvent>
 #include <qmatrix4x4.h>
 #include <qvector3d.h>
-#include "common/Context.h"
+#include <glm/gtc/type_ptr.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/glm.hpp>
+#include <math.h>
 #include <Eigen/Dense>
+#include "common/Context.h"
+#include "common/message.h"
 #include "hbm/HumanBodyModel.h"
-#include "contours/vector_func.h"
 #include "contours/main_repositioning.h"
-#include "contours/processing_func.h"
 
 
 
@@ -25,7 +28,6 @@
 
 namespace piper {
 namespace iit {
-	using namespace Eigen;
 class ModelDisplayGLWidget : public QOpenGLWidget, protected QOpenGLFunctions_4_3_Core
 {
 public:
@@ -146,24 +148,24 @@ public:
 
 //SECTION VIEW =========================================================================================
 
-	void prepare_buffers_elements1D(Vector3d normal , double origin[3] , int clipSide);
-	void prepare_buffers_elements2D(Vector3d normal , double origin[3] , int clipSide);
-	void prepare_buffers_elements3D(Vector3d normal , double origin[3] , int clipSide);
-	void prepare_buffers(Vector3d normal , double origin[3], int clipSide);
+	void prepare_buffers_elements1D(Eigen::Vector3d normal , double origin[3] , int clipSide);
+	void prepare_buffers_elements2D(Eigen::Vector3d normal, double origin[3], int clipSide);
+	void prepare_buffers_elements3D(Eigen::Vector3d normal, double origin[3], int clipSide);
+	void prepare_buffers(Eigen::Vector3d normal, double origin[3], int clipSide);
 
 	double f0[3], f1[3], f2[3], f3[3], f0_old[3], f1_old[3], f2_old[3], f3_old[3];
-	Vector3d frame1, frame2, frame3;
-	double plane_equation(Vector3d normal, double origin[3], double point[3]);
+	Eigen::Vector3d frame1, frame2, frame3;
+	double plane_equation(Eigen::Vector3d normal, double origin[3], double point[3]);
 //SECTION VIEW =========================================================================================
 
 //SLICE VIEW =========================================================================================
 
-void prepare_buffers_elements1D(Vector3d normal, double distance, double origin[3]);
-void prepare_buffers_elements2D(Vector3d normal, double distance, double origin[3]);
-void prepare_buffers_elements3D(Vector3d normal, double distance, double origin[3]);
-void prepare_buffers(Vector3d normal, double distance, double origin[3]);
+	void prepare_buffers_elements1D(Eigen::Vector3d normal, double distance, double origin[3]);
+	void prepare_buffers_elements2D(Eigen::Vector3d normal, double distance, double origin[3]);
+	void prepare_buffers_elements3D(Eigen::Vector3d normal, double distance, double origin[3]);
+	void prepare_buffers(Eigen::Vector3d normal, double distance, double origin[3]);
 
-double plane_parallel(Vector3d normal, double distance, double origin[3], double point[3], bool side);
+	double plane_parallel(Eigen::Vector3d normal, double distance, double origin[3], double point[3], bool side);
 
 //SLICE VIEW =========================================================================================
 
@@ -192,7 +194,7 @@ std::vector<float> vproj_cpts;
 std::vector<float> contour_cpts;
 std::vector<float> contour_pts;
 void renderNewContour();
-std::vector<double> projection(Vector3d normal, double origin[3], double point[3]);
+std::vector<double> projection(Eigen::Vector3d normal, double origin[3], double point[3]);
 
 int bodyRegionActive;
 
