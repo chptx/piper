@@ -628,16 +628,7 @@ namespace piper {
 
 
 			
-			void clear_all(){
-				node_list.clear();
-				hash_node.clear();
-				tet_list.clear();
-				hash_tet.clear();
-				hash_map_node.clear();
-				tet_node_list.clear();
-				hash_tet_node.clear();
-
-			}
+			void clear_all();
 
 
 			std::vector<point> call_delaunay(string tetGen_file, string final_tet_file, vector<Node*>& mapping_nodes){

@@ -186,6 +186,17 @@ namespace piper {
 			return str;
 		}
 
+		void DelaunnayFunc::clear_all(){
+			node_list.clear();
+			hash_node.clear();
+			tet_list.clear();
+			hash_tet.clear();
+			hash_map_node.clear();
+			tet_node_list.clear();
+			hash_tet_node.clear();
+
+		}
+
 
 }
 }
