@@ -1,14 +1,10 @@
-#ifndef PIPER_HBM_DelaunayFunc_H
-#define PIPER_HBM_DelaunayFunc_H
+#ifndef PIPER_DelaunayFunc_H
+#define PIPER_DelaunayFunc_H
 
 
 
-#include <iostream>
+
 #include <unordered_map>
-#include <vector>
-#include <iostream>
-#include <sstream>
-#include <fstream>
 #include <math.h>
 #include <algorithm>
 #include <iomanip>
