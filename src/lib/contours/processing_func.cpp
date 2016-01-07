@@ -288,5 +288,18 @@ namespace piper {
 		}
 
 
+		void ProcessingFunc::rotate_contours(std::vector<std::vector<Node*>>::iterator FIRST, std::vector<std::vector<Node*>>::iterator LAST, double theta, vectors A, vectors B)
+		{
+
+			for (std::vector<vector<Node*>>::iterator iter = FIRST; iter <= LAST; iter++)
+			{
+				std::vector<Node*> a;
+				a = *iter;
+				*iter = rotate_this_contour(&a, theta, A, B);
+			}
+
+		}
+
+
 }
 }
