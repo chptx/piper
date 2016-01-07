@@ -113,17 +113,7 @@ public:
 	vectors circumcentre(vectors A, vectors B);
 
 
-std::vector<Node*> rotate_this_contour(std::vector<Node*>* v, double theta, vectors A, vectors B)
-{
-	std::vector<Node*> res;
-	res.clear();
-	
-	for(unsigned int i=0;i<v->size();i++)
-	{
-	res.push_back(perform_rotation(v->at(i),theta, A, B));
-	}
-	return res;	
-}
+	std::vector<Node*> rotate_this_contour(std::vector<Node*>* v, double theta, vectors A, vectors B);
 
 void rotate_contours(std::vector<std::vector<Node*>>::iterator FIRST,std::vector<std::vector<Node*>>::iterator LAST, double theta, vectors A, vectors B)
 {

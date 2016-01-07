@@ -275,5 +275,18 @@ namespace piper {
 
 
 
+		std::vector<Node*> ProcessingFunc::rotate_this_contour(std::vector<Node*>* v, double theta, vectors A, vectors B)
+		{
+			std::vector<Node*> res;
+			res.clear();
+
+			for (unsigned int i = 0; i<v->size(); i++)
+			{
+				res.push_back(perform_rotation(v->at(i), theta, A, B));
+			}
+			return res;
+		}
+
+
 }
 }
