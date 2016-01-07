@@ -114,27 +114,7 @@ namespace piper {
 				void generate_contour(const std::vector<Node*>&);
 
 				//! A normal member to calculate the centroid from contour points.
-				Node centroid_calculation(){
-
-					double x = 0;
-					double y = 0;
-					double z = 0;
-					centroid.setCoord(x, y, z);
-
-					for (int i = 0; i<contour_points.size(); i++)
-					{
-						x = centroid.getCoordX() + contour_points.at(i)->getCoordX();
-						y = centroid.getCoordY() + contour_points.at(i)->getCoordY();
-						z = centroid.getCoordZ() + contour_points.at(i)->getCoordZ();
-						centroid.setCoord(x, y, z);
-					}
-					x = centroid.getCoordX() / contour_points.size();
-					y = centroid.getCoordY() / contour_points.size();
-					z = centroid.getCoordZ() / contour_points.size();
-					centroid.setCoord(x, y, z);
-					modified_centroid = centroid;
-					return centroid;
-				}
+				Node centroid_calculation();
 
 				
 				//! A normal member taking a vector of pointer to the nodes of contour points and a double ratio and enlarge the contour.
