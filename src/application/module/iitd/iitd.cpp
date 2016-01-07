@@ -6,10 +6,10 @@
 #include <tinyxml/tinyxml2.h>
 #include "common/message.h"
 
+using namespace std;
+using namespace piper::hbm;
 namespace piper {
 namespace iit {
-	using namespace std;
-	using namespace hbm;
 
 	iitd::iitd() : m_humanBodyModel(0), m_fem(0), context(piper::Context::instance()), modelDisplayGLWidget(0)
 	{

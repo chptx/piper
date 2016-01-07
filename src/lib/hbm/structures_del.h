@@ -30,8 +30,6 @@
 #include "IdGenerator.h"
 
 using namespace std;
-
-
 namespace piper {
 	namespace hbm {
 

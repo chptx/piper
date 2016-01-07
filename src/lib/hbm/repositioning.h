@@ -22,11 +22,7 @@
 #include "structures_del.h"
 #define PI 3.1415926535897932384626433832795
 
-
-
 using namespace std;
-
-
 namespace piper {
 	namespace hbm {
 

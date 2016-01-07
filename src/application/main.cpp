@@ -1,10 +1,7 @@
 #if defined(_MSC_VER) && defined(_DEBUG)
 #undef _DEBUG
-#include <Python.h>
 #endif
-#else
 #include <Python.h>
-#endif
 
 #include <QString>
 #include <QApplication>

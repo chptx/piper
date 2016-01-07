@@ -18,8 +18,6 @@
 #endif
 
 
-using namespace boost::container;
-
 namespace piper {
 	namespace meshoptimizer {
 
@@ -103,14 +101,14 @@ namespace piper {
 			/// </summary>
 			/// <returns>Vector of clusters. Each cluster is a vector of IDs of elements from the input vtkPolyData (it assumed that both 
 			/// original and deformed model have exactly the same elements, IDs of them and connectivity, otherwise the algorithm does not work!).</returns>
-			vector<vector<int>> getClusters();
+			boost::container::vector<boost::container::vector<int>> getClusters();
 
 			/// <summary>
 			/// Gets the IDs of damaged clusters.
 			/// </summary>
 			/// <returns>Vector of IDs of clusters marked as damaged by the damageSizeDef. The IDs point to the vector obtainable by getClusters().
 			/// (so getClusters()[getDamagedClustersIDs()[0]] gets you the first damaged cluster etc.).</returns>
-			vector<int> getDamagedClustersIDs();
+			boost::container::vector<int> getDamagedClustersIDs();
 
 
 			/// <summary>
@@ -145,8 +143,8 @@ namespace piper {
 			piper::hbm::vtkUnstructuredGridPIPER m_model; // vtkUnstructuredGridPIPER representation of the deformed model			
 			double dihedralAngleDifThreshold; // The maximal allowed dihedral angle difference after deformation
 			double damagedClusterSizeDef; // definition of what should be considered a damaged cluster in percentage of elements on its boundary
-			vector<vector<int>> clusters; // vector containing individual clusters (clusters = lists of element IDs)
-			vector<int> damagedClusters; // IDs into the "clusters" vector of clusters that are damaged
+			boost::container::vector<boost::container::vector<int>> clusters; // vector containing individual clusters (clusters = lists of element IDs)
+			boost::container::vector<int> damagedClusters; // IDs into the "clusters" vector of clusters that are damaged
 
 
 			void GenerateClusters();

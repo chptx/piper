@@ -29,8 +29,6 @@
 #include "ModCoord.h"
 #include "Contour.h"
 
-using namespace std;
-
 
 namespace piper {
 	namespace hbm {

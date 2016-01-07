@@ -1,11 +1,11 @@
 #include "LandmarksTable.h"
 #include "common/message.h"
 
-
+using namespace std;
+using namespace piper::hbm;
 
 namespace piper {
 	namespace iit {
-		using namespace hbm;
 
 		TableLandmarkDisplayModel::TableLandmarkDisplayModel(std::set<std::string> listnames, QObject *parent) : QAbstractListModel(parent) {
 			construct(listnames);

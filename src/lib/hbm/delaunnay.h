@@ -37,8 +37,6 @@ using namespace std;
 
 namespace piper {
 	namespace hbm {
-		using namespace std;
-
 		class delaunay_mapping
 		{
 

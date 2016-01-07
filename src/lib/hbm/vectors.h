@@ -19,9 +19,6 @@
 
 
 
-using namespace std;
-
-
 namespace piper {
 	namespace hbm {
 

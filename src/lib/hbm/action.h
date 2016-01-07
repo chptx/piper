@@ -28,8 +28,6 @@
 #include "Plane.h"
 #include "ModCoord.h"
 #include "delaunnay.h"
-using namespace std;
-
 
 namespace piper {
 	namespace hbm {
