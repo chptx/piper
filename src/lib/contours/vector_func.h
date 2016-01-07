@@ -10,8 +10,6 @@
 #include "hbm/HumanBodyModel.h"
 
 
-using namespace std;
-using namespace piper::hbm;
 
 namespace piper {
 	namespace contours {
@@ -28,16 +26,16 @@ public:
 		vectors::vectors();
 
 
-		vectors::vectors(Node s, Node t);
+		vectors::vectors(piper::hbm::Node s, piper::hbm::Node t);
 
 
-		vectors::vectors(Node* s, Node* t);
+		vectors::vectors(piper::hbm::Node* s, piper::hbm::Node* t);
 
 
-		vectors::vectors(Node* p);
+		vectors::vectors(piper::hbm::Node* p);
 
 
-		vectors::vectors(Node p);
+		vectors::vectors(piper::hbm::Node p);
 
 
 		vectors::vectors(double x, double y, double z);
