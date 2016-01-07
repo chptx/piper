@@ -12,7 +12,7 @@ endif()
 
 
 set(HEADER_FILES
-    hello.h 
+
     vector_func.h 
     delaunnay_data_struct.h
     processing_func.h
@@ -22,7 +22,7 @@ set(HEADER_FILES
 )
 
 SET(SOURCE_FILES 
-                 hello.cpp 
+
                  vector_func.cpp
                  delaunnay_data_struct.cpp
                  delaunnay_func.cpp
