@@ -2391,62 +2391,6 @@ namespace piper {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 				size_t = m_hbm_contours->Left_Knee_lower.size();
 
 				for (int j = 0; j<size_t; j++){
