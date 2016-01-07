@@ -150,10 +150,7 @@ namespace piper {
 			//			HANDLE out;
 
 		public:
-			DelaunnayFunc()
-			{
-
-			}
+			DelaunnayFunc();
 
 
 			double tet_volume(tet_element tet){
