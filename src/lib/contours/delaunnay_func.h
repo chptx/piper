@@ -165,66 +165,10 @@ namespace piper {
 			void readTetNodeListFile(string node_fileName);
 
 
-			void readTetListFile(string fileName, int calc_volume = 0){
-
-				const int MAXLEN = 512;
-				char line[MAXLEN];
-				std::ifstream input_file(fileName);
-				input_file.getline(line, MAXLEN, '\n');
-				int number_of_tets;
-				istringstream iss_line(line);
-				iss_line >> number_of_tets;
-				int tet_id, a, b, c, d;
-				std::vector<int> vertices;
-				//				std::ofstream vol("vol.txt");
-				//	std::vector<tet_element> tl;
-				for (int i = 0; i < number_of_tets; i++)
-				{
-					input_file.getline(line, MAXLEN, '\n');
-					std::istringstream iss_line(line);
-					iss_line >> tet_id >> a >> b >> c >> d;
-
-
-					vertices.push_back(a);
-					vertices.push_back(b);
-					vertices.push_back(c);
-					vertices.push_back(d);
-
-					tet_element new_tet(tet_id, vertices);
-					vertices.clear();
-					if (calc_volume == 0)
-					{
-						new_tet.volume = tet_volume(new_tet);
-					}
-					//					vol << "volume" << i << " " <<  new_tet.volume << std::endl;
-					tet_list.push_back(new_tet);
-					//					vol << new_tet.volume << std::endl;
-					hash_tet.insert(pair<int, int>(tet_list.at(i).id_label, i));
-				}
-				input_file.close();
-				//				vol.close();
-				/*				std::ofstream tet_info("tet_info.txt");
-								int j = 0;
-								for (auto it = tet_list.begin(); it != tet_list.end(); it++){
-								tet_info << tet_list.at(j).id_label << "    " << tet_list.at(j).v_label[0] << "    " << tet_list.at(j).v_label[1] << "    " << tet_list.at(j).v_label[2] << "    " << tet_list.at(j).v_label[3] << "    " << tet_list.at(j).volume << std::endl;
-								j++;
-								}
-
-								*/
-			}
+			void readTetListFile(string fileName, int calc_volume = 0);
 //This should be improved, added it to resolve the linux build error, because delaunay code is referring itoa.
 
-            void reverse(char str[], int length)
-            {
-                int start = 0;
-                int end = length -1;
-                while (start < end)
-                {
-                    swap(*(str+start), *(str+end));
-                    start++;
-                    end--;
-                }
-            }
+			void reverse(char str[], int length);
             // Implementation of itoa()
             char* itoa(int num, char* str, int base)
             {
