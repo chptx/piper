@@ -48,55 +48,7 @@ namespace piper {
 
 			void Personalization(set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, contour_detail cont_detail, std::vector<double> gebod_value);
 
-			void DelaunayPersonalization(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, bool del_map){
-
-
-
-
-				vector<Node*> list_foot_ini;
-				list_foot_ini.clear();
-
-
-
-				for (auto it = sidnodes->begin(); it != sidnodes->end(); it++)
-				{
-					list_foot_ini.push_back(fem1.get<Node>(*it));
-
-				}
-
-
-
-
-
-				/*******************************************Flesh Nodes*************************************************************************/
-				std::vector<point> vec_point;
-				vec_point.clear();
-
-				if (del_map == true){
-					vec_point = dmp.call_delaunay("foot_initial_contours.node", "foot_final_contours.node", list_foot_ini);
-				}
-				else{
-					vec_point = dmp.call_delaunay_2("foot_initial_contours.node", "foot_final_contours.node", list_foot_ini);
-				}
-				for (int i = 0; i < vec_point.size(); i++){
-					Node* p = fem1.get<Node>(vec_point.at(i).point_id);
-					double x = vec_point.at(i).p_x;
-					double y = vec_point.at(i).p_y;
-					double z = vec_point.at(i).p_z;
-					p->setCoord(x, y, z);
-				}
-
-
-
-
-
-
-
-
-
-
-
-			}
+			void DelaunayPersonalization(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, bool del_map);
 
 			void Delaunay_Left_Leg_Repositioning(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, bool del_map){
 
