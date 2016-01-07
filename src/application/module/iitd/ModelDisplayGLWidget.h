@@ -15,7 +15,6 @@
 #include "hbm/ModCoord.h"
 #include "hbm/Contour.h"
 #include "hbm/Metadata.h"
-#include "hbm/Plane.h"
 //#include "hbm/vectors.h"
 #include "contours/vector_func.h"
 

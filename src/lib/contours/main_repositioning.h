@@ -16,7 +16,6 @@
 #include <iostream>
 #include <sstream>
 #include <fstream>
-#include "hbm/Plane.h"
 #include "hbm/ModCoord.h"
 //#include "hbm/delaunnay.h"
 #include "delaunnay_func.h"

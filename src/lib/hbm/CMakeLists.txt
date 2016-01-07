@@ -43,7 +43,6 @@ set(HEADER_FILES
 	FEModelParameter.h
 	EntityJoint.h
     EntityContact.h
-	Plane.h
 	Contour.h
 	EnvironmentModels.h
     target.h
@@ -76,7 +75,6 @@ set(SOURCE_FILES
 	IdRegistrator.cpp
 	EntityJoint.cpp
     EntityContact.cpp
-	Plane.cpp
 	Contour.cpp
 	EnvironmentModels.cpp
     target.cpp
