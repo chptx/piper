@@ -50,9 +50,10 @@ namespace piper {
 			
 			/// <summary>
 			/// Uses vtkDataSetSurfaceFilter to extract the surface "shell" of the given unstructured grid.
+			/// NOT IMPLEMENTED YET
 			/// </summary>
 			/// <seealso cref="get2DElements" />
-			/// <returns>A newly created triangular mesh. You are responsible for its disposal.</returns>
+			/// <returns>A newly created triangular mesh.</returns>
 			vtkPolyData *extractSurface();
 
 			
