@@ -25,6 +25,7 @@ SET(SOURCE_FILES
                  hello.cpp 
                  vector_func.cpp
                  delaunnay_data_struct.cpp
+                 delaunnay_func.cpp
 
 
 
