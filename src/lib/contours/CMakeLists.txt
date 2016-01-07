@@ -27,6 +27,7 @@ SET(SOURCE_FILES
                  delaunnay_data_struct.cpp
                  delaunnay_func.cpp
                  main_repositioning.cpp
+                 processing_func.cpp
 
 
 
