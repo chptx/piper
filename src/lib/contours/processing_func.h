@@ -60,19 +60,7 @@ public:
 
 	Node translate(Node c, Node a, Node b, double translate_distance);
 
-void translate2(Node& c, Node a, Node b, double translate_distance)
-{
-	double dist = distance(a, b), ratio;
-	double x, y, z;
-
-	ratio = translate_distance / dist;
-
-	x = (b.getCoordX() - a.getCoordX()) * ratio + c.getCoordX();
-	y = (b.getCoordY() - a.getCoordY()) * ratio + c.getCoordY();
-	z = (b.getCoordZ() - a.getCoordZ()) * ratio + c.getCoordZ();
-
-	c.setCoord(x, y, z);
-}
+	void translate2(Node& c, Node a, Node b, double translate_distance);
 
 
 void translate1(Node* c, Node a, Node b, double translate_distance)
