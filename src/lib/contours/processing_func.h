@@ -8,10 +8,8 @@
 #include <unordered_map>
 #include <vector>
 #include "hbm/HumanBodyModel.h"
-#include "hbm/FEModel.h"
-#include "vector_func.h"
 #include "delaunnay_data_struct.h"
-#include "hbm/Contour.h"
+#include "vector_func.h"
 #define PI 3.1415926535897932384626433832795
 
 
