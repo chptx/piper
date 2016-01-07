@@ -110,13 +110,11 @@ int main(int argc, char *argv[])
 #ifdef WIN32
         sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/bin");
 #else
-
-        sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
-
-        sofa::helper::system::PluginManager::s_gui_postfix = "qtquickgui";
-
         sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/lib");
 #endif
+        sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
+        sofa::helper::system::PluginManager::s_gui_postfix = "qtquickgui";
+
         QQmlApplicationEngine engine;
         engine.addImportPath("qrc:/");
 
