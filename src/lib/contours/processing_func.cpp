@@ -768,7 +768,7 @@ namespace piper {
 		}
 
 
-		void ProcessingFunc::readTetListFile(string fileName, std::vector<tet_element>* tet_list, std::map<Id, int>* hash_tet, std::vector<Node*>* tet_node_list, std::map<Id, int>* hash_tet_node, int calc_volume = 0){
+		void ProcessingFunc::readTetListFile(string fileName, std::vector<tet_element>* tet_list, std::map<Id, int>* hash_tet, std::vector<Node*>* tet_node_list, std::map<Id, int>* hash_tet_node, int calc_volume){
 			const int MAXLEN = 512;
 			char line[MAXLEN];
 			std::ifstream input_file(fileName);
