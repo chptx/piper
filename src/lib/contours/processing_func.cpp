@@ -768,5 +768,39 @@ namespace piper {
 		}
 
 
+		void ProcessingFunc::readTetListFile(string fileName, std::vector<tet_element>* tet_list, std::map<Id, int>* hash_tet, std::vector<Node*>* tet_node_list, std::map<Id, int>* hash_tet_node, int calc_volume = 0){
+			const int MAXLEN = 512;
+			char line[MAXLEN];
+			std::ifstream input_file(fileName);
+			//ofstream data("volume.txt");
+			input_file.getline(line, MAXLEN, '\n');
+			int number_of_tets;
+			istringstream iss_line(line);
+			iss_line >> number_of_tets;
+			//	std::map<int, int> ht;
+			int tet_id, a, b, c, d;
+			std::vector<int> vertices;
+			//	std::vector<tet_element> tl;
+			for (int i = 0; i<number_of_tets; i++)
+			{
+				input_file.getline(line, MAXLEN, '\n');
+				std::istringstream iss_line(line);
+				iss_line >> tet_id >> a >> b >> c >> d;
+				vertices.push_back(a);
+				vertices.push_back(b);
+				vertices.push_back(c);
+				vertices.push_back(d);
+				tet_element new_tet(tet_id, vertices);
+				vertices.clear();
+				tet_list->push_back(new_tet);
+				//data << new_tet.volume << endl;
+				hash_tet->insert(pair<int, int>(tet_list->at(i).id_label, i));
+			}
+			//	*hash_tet = ht;
+			input_file.close();
+			//data.close();
+		}
+
+
 }
 }
