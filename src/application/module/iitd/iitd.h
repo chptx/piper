@@ -93,6 +93,7 @@ public:
 
 	Q_INVOKABLE void addLandmark(const QString& elemType);
 	Q_INVOKABLE void addContour();
+	Q_INVOKABLE QVariantMap setGebodVals();
 
 public slots:
 

@@ -353,6 +353,11 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 		modelDisplayGLWidget->addContour();
 	}
 
+	QVariantMap iitd::setGebodVals(){
+		QVariantMap map = modelDisplayGLWidget->setGebodVals();
+		return map;
+	}
+
 }
 
 }

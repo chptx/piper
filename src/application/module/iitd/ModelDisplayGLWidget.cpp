@@ -1,3 +1,13 @@
+#include <qopenglwidget.h>
+#include <qopenglfunctions_4_3_core.h>
+#include <qopenglshaderprogram.h>
+#include <QWheelEvent>
+#include <qqmlengine.h>
+#include <qqmlcomponent.h>
+#include <qqmlproperty.h>
+#include <QQuickItem>
+#include <QQuickView>
+#include <Eigen/Dense>
 #include "ModelDisplayGLWidget.h"
 #include "ContourDisplay.h"
 
@@ -4760,7 +4770,30 @@ void ModelDisplayGLWidget::makeFrameContour(int n, int fn){
 }
 
 void ModelDisplayGLWidget::addContour(){
-	cout << "Adding Contour\n";
+	cout << "Adding Contour";
+}
+
+QVariantMap ModelDisplayGLWidget::setGebodVals(){
+	QQmlEngine engine;
+	QQmlComponent component(&engine, "../../piper/src/application/module/iitd/PersonalizeTab.qml");
+	QObject *object = component.create();
+	QVariantMap map;
+
+	cout << Context::instance().target().anthropometricLength.size() << "\n";
+	if (Context::instance().target().anthropometricLength.size() > 0){
+		for (auto it = Context::instance().target().anthropometricLength.begin(); it != Context::instance().target().anthropometricLength.end(); ++it){
+			
+			//replacing '-' with '_' in target names
+			std::string name = (*it).name();
+			std::replace(name.begin(), name.end(), '-', '_');
+
+			map.insert(QString::fromUtf8(name.c_str()), QString::number((*it).value()));
+			cout << (*it).name().c_str() << " :: " << (*it).value() << "\n";
+		}
+		return map;
+	}
+	else
+		Context::log() << INFO << "Target dimensions not generated" << lendl;
 }
 
 void ModelDisplayGLWidget::addLandmark(const QString& m_name){
