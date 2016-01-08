@@ -79,15 +79,15 @@ namespace piper {
 			damagedClusters.clear();
 		}
 
-		inline void meshDamageDetector::setOriginalModel(vtkPolyData *original) { this->original = original; }
-		inline void meshDamageDetector::setDeformedModel(vtkPolyData *deformed) { this->deformed = deformed; }
-		inline vtkPolyData *meshDamageDetector::getOriginalModelPolys() { return this->original; }
-		inline vtkPolyData *meshDamageDetector::getDeformedModelPolys() { return this->deformed; }
-		inline piper::hbm::vtkUnstructuredGridPIPER *meshDamageDetector::getOriginalModel() { return &(this->m_modelOrig); }
-		inline piper::hbm::vtkUnstructuredGridPIPER *meshDamageDetector::getDeformedModel() { return &(this->m_model); }
+		void meshDamageDetector::setOriginalModel(vtkPolyData *original) { this->original = original; }
+		void meshDamageDetector::setDeformedModel(vtkPolyData *deformed) { this->deformed = deformed; }
+		vtkPolyData *meshDamageDetector::getOriginalModelPolys() { return this->original; }
+		vtkPolyData *meshDamageDetector::getDeformedModelPolys() { return this->deformed; }
+		piper::hbm::vtkUnstructuredGridPIPER *meshDamageDetector::getOriginalModel() { return &(this->m_modelOrig); }
+		piper::hbm::vtkUnstructuredGridPIPER *meshDamageDetector::getDeformedModel() { return &(this->m_model); }
 
-		inline void meshDamageDetector::setDihedralAngleDifThreshold(double threshold) { this->dihedralAngleDifThreshold = threshold; }
-		inline void meshDamageDetector::setDamageSizeDef(double damagedClusterSizeDef) { this->damagedClusterSizeDef = damagedClusterSizeDef; }
+		void meshDamageDetector::setDihedralAngleDifThreshold(double threshold) { this->dihedralAngleDifThreshold = threshold; }
+		void meshDamageDetector::setDamageSizeDef(double damagedClusterSizeDef) { this->damagedClusterSizeDef = damagedClusterSizeDef; }
 
 		vector<vector<int>> meshDamageDetector::getClusters() { return this->clusters; }
 		vector<int> meshDamageDetector::getDamagedClustersIDs() { return this->damagedClusters; }
