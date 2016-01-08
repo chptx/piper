@@ -189,13 +189,11 @@ namespace piper {
 				}
 
 				getline( *(m_context.stream), m_context.curline);
+                m_context.updatecontext.reset();
 				while (m_context.copykeyword( )) {
-					m_context.updatecontext.reset();
-					m_context.updatecontext.inkw = true;
 					m_context.keywordrules[m_context.getCurKw()]->eval( &m_context);
 					copyline( *(m_context.outstream), m_context.updatecontext.updatelinekw);
 					m_context.updatecontext.reset();
-					m_context.updatecontext.inkw = false;
 				}
 
 				if (m_context.incfiles.size()>0) {
