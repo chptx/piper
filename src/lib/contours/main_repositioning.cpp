@@ -2669,7 +2669,7 @@ namespace piper {
 				int pid = m_hbm_contours->Right_Ankle_to_Calf.at(iterContour)->planeid;
 //				Plane* plane_t = contour_plane_new[pid];
 				vector<Node*> plane_temp;
-				m_hbm_contours->Right_Ankle_to_Calf.at(iterContour)->get_points_for_plane;
+				m_hbm_contours->Right_Ankle_to_Calf.at(iterContour)->get_points_for_plane();
 				plane_temp = m_hbm_contours->Right_Ankle_to_Calf.at(iterContour)->plane_points;
 //				plane_temp = plane_t->get_3points();
 				vectors CC = vectors();
@@ -2810,9 +2810,11 @@ namespace piper {
 
 
 				int pid = m_hbm_contours->Right_Thigh.at(iterContour)->planeid;
-				Plane* plane_t = contour_plane_new[pid];
+//				Plane* plane_t = contour_plane_new[pid];
 				vector<Node*> plane_temp;
-				plane_temp = plane_t->get_3points();
+				m_hbm_contours->Right_Thigh.at(iterContour)->get_points_for_plane();
+				m_hbm_contours->Right_Thigh.at(iterContour)->plane_points;
+//				plane_temp = plane_t->get_3points();
 				vectors CC = vectors();
 				for (int i = 0; i < plane_temp.size(); i++){
 				}
