@@ -2942,7 +2942,7 @@ void ModelDisplayGLWidget::repositioning(){
 					Context::log() << "Left Knee Repositioning starts for angle " << flexion_angle << lendl;
 					//			Context::log() << time << lendl;
 
-					main_repo.Left_Leg_Repositioning(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
+					main_repo.Left_Leg_Repositioning(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, &m_meta.map_mod_coord);
 					main_repo.Delaunay_Left_Leg_Repositioning(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 
 //					act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
