@@ -3772,9 +3772,9 @@ namespace piper {
 			typedef std::set<Id>::iterator it;
 			it iter;
 			for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++){
-				double cordZ = fem.get<Node>(*iter)->getCoordZ();
-				if (sqrt(cordZ*cordZ)>sqrt(max_y*max_y))
-					max_y = sqrt(cordZ*cordZ);
+				double cordY = fem.get<Node>(*iter)->getCoordY();
+				if (sqrt(cordY*cordY)>sqrt(max_y*max_y))
+					max_y = sqrt(cordY*cordY);
 			}
 			// calculte max_y
 			int f = 1, k = 1;  //hip
@@ -3964,7 +3964,7 @@ namespace piper {
 
 
 
-			std::vector<int> maprd, mapld;
+			std::vector<double> maprd, mapld;
 
 			for (auto it = lselector.begin(); it != lselector.end(); it++)
 			{
@@ -4011,6 +4011,8 @@ namespace piper {
 				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
 			}
 			set<Id> tempnodes3, tempnodes4;
+			//tempnode3 for left leg
+			//tempnode4 for right leg
 			for (auto iter = sidnodes2.begin(); iter != sidnodes2.end(); iter++)
 			{
 				Node* m = fem1.get<Node>(*iter);
@@ -4023,6 +4025,459 @@ namespace piper {
 			{
 				Node* m = fem1.get<Node>(*iter);
 				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.1*plane_disr)
+				{
+					tempnodes4.insert(*iter);
+				}
+			}
+			for (int i = 0; i<lselector.size(); i++)
+			{
+				double xcord, ycord, zcord;
+				double dis = 1000000000;
+				for (auto iter = tempnodes3.begin(); iter != tempnodes3.end(); iter++)
+				{
+					Node* m = fem1.get<Node>(*iter);
+					double vx, vy, vz, vx1, vy1, vz1;
+					vx = m->getCoordX();
+					vy = m->getCoordY();
+					vz = m->getCoordZ();
+					vx1 = lselector[i]->getCoordX();
+					vy1 = lselector[i]->getCoordY();
+					vz1 = lselector[i]->getCoordZ();
+					if (vectors(vx, vy, vz).operator-(vectors(vx1, vy1, vz1)).mod() < dis){
+						dis = vectors(m).operator-(vectors(vx1, vy1, vz1)).mod();
+						xcord = m->getCoordX();
+						ycord = m->getCoordY();
+						zcord = m->getCoordZ();
+					}
+				}
+
+
+				ycord = 0;
+				ratio = .00625;
+
+
+				theta = 500;
+				final = 0;
+				if (mapld[i] < lmax / 6)
+				{
+					while (ratio < 1){
+						mid = repo.tpointOnCubicBezier(vec_spline_new, ratio, f);
+						diff_mid = repo.diff_PointOnCubicBezier(vec_spline_new, ratio, k);
+						float temp = -atan((zcord - mid->getCoordZ()) / (xcord - mid->getCoordX())) + atan(diff_mid->getCoordZ() / diff_mid->getCoordX());
+						if ((temp - 1.5708)*(temp - 1.5708) < (theta - 1.5708)*(theta - 1.5708)){
+							theta = temp;
+							final = ratio;
+						}
+
+						ratio = ratio + 0.000625;
+
+
+					}
+					///////////////  done  //////////////////
+
+
+					lselector[i] = repo.perform_rotation(lselector[i], angle*final + angle*(mapld[i] - lmin)*(1 - final) / (lmax / 6 - lmin), flexion_axis_hip_a, flexion_axis_hip_b);//rigid
+					lselector[i] = repo.perform_rotation(lselector[i], (angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 6) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), vectors(25.86021, -87.9648, -23.32712), vectors(25.8602, 87.9648, -23.32712));//parallelization
+				}
+				else
+				{
+					lselector[i] = repo.perform_rotation(lselector[i], angle, flexion_axis_hip_a, flexion_axis_hip_b);
+				}
+			}// replaced 185 by max_y
+
+			for (int i = 0; i<rselector.size(); i++)
+			{
+				double dis = 1000000000000000;
+				double xcord, ycord, zcord;
+				for (auto iter = tempnodes4.begin(); iter != tempnodes4.end(); iter++)
+				{
+					Node* n = fem1.get<Node>(*iter);
+					double vx, vy, vz, vx1, vy1, vz1;
+					vx = n->getCoordX();
+					vy = n->getCoordY();
+					vz = n->getCoordZ();
+					vx1 = rselector[i]->getCoordX();
+					vy1 = rselector[i]->getCoordY();
+					vz1 = rselector[i]->getCoordZ();
+
+					if (vectors(vx, vy, vz).operator-(vectors(vx1, vy1, vz1)).mod() < dis)
+					{
+						dis = vectors(n).operator-(vectors(vx1, vy1, vz1)).mod();
+						xcord = n->getCoordX();
+						ycord = n->getCoordY();
+						zcord = n->getCoordZ();
+					}
+
+				}
+				ycord = 0;
+				ratio = 0;
+
+
+				theta = 500;
+				////////////  adding more //////////////
+				final = 0;
+				if (maprd[i] < rmax / 6)
+				{
+					while (ratio < 1){
+						mid = repo.tpointOnCubicBezier(vec_spline_new, ratio, f);
+						diff_mid = repo.diff_PointOnCubicBezier(vec_spline_new, ratio, k);
+						float temp = -atan((zcord - mid->getCoordZ()) / (xcord - mid->getCoordX())) + atan(diff_mid->getCoordZ() / diff_mid->getCoordX());
+						if ((temp - 1.5708)*(temp - 1.5708) < (theta - 1.5708)*(theta - 1.5708)){
+							theta = temp;
+							final = ratio;
+						}
+
+						ratio = ratio + 0.000625;
+					}
+					////////////  done //////////////
+
+
+
+					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*final + (angle / 3)*(maprd[i] - rmin)*(1 - final) / (rmax / 6 - rmin), flexion_axis_hip_a, flexion_axis_hip_b);//rigid
+					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*(1 - (maprd[i] - rmin) / ((rmax / 6) - rmin))*final*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / 185), vectors(25.8602, 87.9648, -23.32712), vectors(25.86021, -87.9648, -23.32712));//parallelization
+				}
+				else
+				{
+					rselector[i] = repo.perform_rotation(rselector[i], angle / 3, flexion_axis_hip_a, flexion_axis_hip_b);
+				}
+			}// replaced 185 by max_y 
+			// hip rotation
+			for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++){
+
+
+
+				//		ratio=0.000625;
+				/////////////// Adding more ///////////////
+				theta = 500;
+				final = 0;
+				ratio = 0.000625;
+				while (ratio<1){
+					mid = repo.tpointOnCubicBezier(vec_spline_new, ratio, f);
+					diff_mid = repo.diff_PointOnCubicBezier(vec_spline_new, ratio, k);
+					float temp = -atan((fem1.get<Node>(*iter)->getCoordZ() - mid->getCoordZ()) / (fem1.get<Node>(*iter)->getCoordX() - mid->getCoordX())) + atan(diff_mid->getCoordZ() / diff_mid->getCoordX());
+					if ((temp - 1.5708)*(temp - 1.5708)<(theta - 1.5708)*(theta - 1.5708)){
+						theta = temp;
+						final = ratio;
+					}
+
+					ratio = ratio + 0.000625;
+				}
+
+
+
+				/////// Done ///////////////
+
+
+
+				Node* a = fem1.get<Node>(*iter);
+
+				int flaggy = 0;
+				for (int m = 0; m<rselector.size(); m++)
+				{
+					if (rselector[m]->getId() == a->getId())
+					{
+						flaggy = 1;
+						break;
+					}
+				}
+
+				for (int m = 0; m<lselector.size(); m++)
+				{
+					if (lselector[m]->getId() == a->getId())
+					{
+						flaggy = 1;
+						break;
+					}
+				}
+				if (flaggy == 0)
+				{
+					if (fem1.get<Node>(*iter)->getCoordY()>0){
+						a = repo.perform_rotation(a, (angle)*final / 3, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
+
+
+						a = repo.perform_rotation(a, (angle / 3)*final*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y)*(1 - a->getCoordY() / max_y), flexion_axis_hip_a, flexion_axis_hip_b);//parallelization
+
+					}
+					else{
+						a = repo.perform_rotation(a, (angle)*final, flexion_axis_hip_a, flexion_axis_hip_b);//rigid
+						a = repo.perform_rotation(a, (angle / 3)*final*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y)*(1 + a->getCoordY() / max_y), flexion_axis_hip_b, flexion_axis_hip_a);//parallilization
+					}
+				}
+
+
+				f++;
+				k++;
+
+			}
+
+
+		}
+
+		void MainRepositioning::HipContourRepos(double angle, std::vector<hbm::Node*> vec_spline_new, set<hbm::Id> sidnodes, set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent){
+
+			float ratio = 0;
+			Node* mid;              // point on spline 
+			Node* diff_mid;         // tangent on that spline
+			std::vector<Node*> lselector, rselector;
+
+
+			double max_y = 0;
+			// calculate the max_y
+			typedef std::set<Id>::iterator it;
+			it iter;
+			
+			int f = 1, k = 1;  //hip
+
+
+			std::vector<Node> pleft, pright;
+
+
+
+			//get landmark
+			SId nid_content;
+			double totallast = 0, xa, ya, za;
+
+
+
+
+
+
+
+			//get landmark
+			nid_content;
+			if (meta_ent.hasLandmark("flexion_axis_hip_a"))
+			{
+				SId idgroupe = meta_ent.landmark("flexion_axis_hip_a").groupNode;
+				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
+				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+					nid_content = fem.get<GroupNode>(*it)->get();
+			}
+			Coord coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors flexion_axis_hip_a(coord[0], coord[1], coord[2]);
+
+
+			//get landmark
+			if (meta_ent.hasLandmark("flexion_axis_hip_b"))
+			{
+				SId idgroupe = meta_ent.landmark("flexion_axis_hip_b").groupNode;
+				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
+				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+					nid_content = fem.get<GroupNode>(*it)->get();
+
+			}
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors flexion_axis_hip_b(coord[0], coord[1], coord[2]);
+
+
+
+			// tempselector collection of nodeids
+
+			std::vector<Node> lbase, rbase;
+			int o = 0;
+			for (auto it = tempselector.begin(); it != tempselector.end(); it++)
+			{
+				if (fem1.get<Node>(*it)->getCoordY()<0)
+					lselector.push_back(fem1.get<Node>(*it));
+				else
+					rselector.push_back(fem1.get<Node>(*it));
+			}
+
+			//////////////////////////////////////////////   added ////////////////////////////////////////
+			for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++)
+			{
+				Node* a = fem1.get<Node>(*iter);
+				int leftcount = 0;
+				int rightcount = 0;
+				for (int m = 0; m<rselector.size(); m++)
+				{
+					if (rightcount<3)
+					{
+
+						if (rselector[m]->getId() == a->getId())
+						{
+							rightcount++;
+							Node* newnode = new Node();
+							Id id = newnode->getId(); //piper id attributed to the new node
+							newnode->setCoord(a->getCoordX(), a->getCoordY(), a->getCoordZ());
+							pright.push_back(*newnode);
+							newnode = NULL;
+							delete newnode;
+						}
+					}
+				}
+				for (int m = 0; m<lselector.size(); m++)
+				{
+					if (leftcount<3)
+					{
+
+						if (lselector[m]->getId() == a->getId())
+						{
+							leftcount++;
+							Node* newnode = new Node();
+							Id id = newnode->getId(); //piper id attributed to the new node
+							newnode->setCoord(a->getCoordX(), a->getCoordY(), a->getCoordZ());
+							pleft.push_back(*newnode);
+							newnode = NULL;
+							delete newnode;
+						}
+					}
+				}
+
+			}
+			//////////////////////////////////////////////   added ////////////////////////////////////////
+
+			
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+			
+			vector<Node*> lead_hip,lead_left,lead_right;
+			for (auto i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
+			{
+				for (int j = 0; j< meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
+				{
+					Node* newnode = new Node();
+					Id id = newnode->getId(); //piper id attributed to the new node
+					newnode->setCoord(meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordX(), meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordY(), meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordZ());
+					if ((((vectors(lselector[0]).operator-(vectors(pleft[0]))).dot((vectors(pleft[1]).operator-(pleft[0])).cross(vectors(pleft[2]).operator-(pleft[0]))))*((vectors(*newnode).operator-(vectors(pleft[0]))).dot((vectors(pleft[1]).operator-(pleft[0])).cross(vectors(pleft[2]).operator-(pleft[0])))) <= 0 && newnode->getCoordY() <= 0)
+						|| (((vectors(rselector[0]).operator-(vectors(pright[0]))).dot((vectors(pright[1]).operator-(pright[0])).cross(vectors(pright[2]).operator-(pright[0]))))*((vectors(*newnode).operator-(vectors(pright[0]))).dot((vectors(pright[1]).operator-(pright[0])).cross(vectors(pright[2]).operator-(pright[0])))) <= 0 && newnode->getCoordY() >= 0))
+						lead_hip.push_back(newnode);
+					else
+					{
+						if (newnode->getCoordY() <= 0)
+							lead_left.push_back(newnode);
+						else if (newnode->getCoordY() > 0)
+							lead_right.push_back(newnode);
+					}
+				};
+				//vector<Node*> lead_hip meta_ent.m_hbm_contours.Hip.at(1)->contour_points()
+			}
+
+			for (int i = 0; i<lead_hip.size();i++)
+			{
+				double cordZ = lead_hip[i]->getCoordY();
+				if (sqrt(cordZ*cordZ)>sqrt(max_y*max_y))
+					max_y = sqrt(cordZ*cordZ);
+			}
+			
+
+			vector<Contour*> base;
+			base.insert(base.end(), meta_ent.m_hbm_contours.Left_Ankle_to_Calf.begin(), meta_ent.m_hbm_contours.Left_Ankle_to_Calf.end());
+			base.insert(base.end(), meta_ent.m_hbm_contours.Left_Thigh.begin(), meta_ent.m_hbm_contours.Left_Thigh.end());
+			base.insert(base.end(), meta_ent.m_hbm_contours.Left_Foot.begin(), meta_ent.m_hbm_contours.Left_Foot.end());
+			base.insert(base.end(), meta_ent.m_hbm_contours.Left_Knee_lower.begin(), meta_ent.m_hbm_contours.Left_Knee_lower.end());
+			base.insert(base.end(), meta_ent.m_hbm_contours.Right_Knee_lower.begin(), meta_ent.m_hbm_contours.Right_Knee_lower.end());
+			base.insert(base.end(), meta_ent.m_hbm_contours.Right_Ankle_to_Calf.begin(), meta_ent.m_hbm_contours.Right_Ankle_to_Calf.end());
+			base.insert(base.end(), meta_ent.m_hbm_contours.Right_Foot.begin(), meta_ent.m_hbm_contours.Right_Foot.end());
+			base.insert(base.end(), meta_ent.m_hbm_contours.Right_Thigh.begin(), meta_ent.m_hbm_contours.Right_Thigh.end());
+
+			for (auto i = 0; i < base.size(); i++)
+			{
+				cout << base.at(i)->contour_points.size() << "  is the size for : " << i << endl;
+				for (int j = 0; j< base.at(i)->contour_points.size(); j++)
+				{
+					Node* newnode = new Node();
+					Id id = newnode->getId(); //piper id attributed to the new node
+					newnode->setCoord(base.at(i)->contour_points.at(j)->getCoordX(), base.at(i)->contour_points.at(j)->getCoordY(), base.at(i)->contour_points.at(j)->getCoordZ());
+					if (newnode->getCoordY() <= 0)
+							lead_left.push_back(newnode);
+					else if (newnode->getCoordY() > 0)
+							lead_right.push_back(newnode);
+					
+				};
+				//vector<Node*> lead_hip meta_ent.m_hbm_contours.Hip.at(1)->contour_points()
+			}
+
+			cout << " left leg size : " << lead_left.size() << endl;
+			cout << " right leg size : " << lead_right.size() << endl;
+			cout << " hip size : " << lead_hip.size() << endl;
+
+			lselector = lead_left;
+			rselector = lead_right;
+
+			std::vector<int> maprd, mapld;
+
+			for (auto it = lselector.begin(); it != lselector.end(); it++)
+			{
+				mapld.push_back(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())));
+
+			};
+
+			for (auto it = rselector.begin(); it != rselector.end(); it++)
+			{
+				maprd.push_back(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())));
+
+			};
+
+
+
+			double rmin = 100000000, rmax = -100000, lmin = 100000000, lmax = -100000;
+			for (int i = 0; i< rselector.size(); i++)
+			{
+				if (maprd[i]<rmin) rmin = maprd[i];
+				if (maprd[i]>rmax) rmax = maprd[i];
+			}
+			for (int i = 0; i< lselector.size(); i++)
+			{
+				if (mapld[i]<lmin) lmin = mapld[i];
+				if (mapld[i]>lmax) lmax = mapld[i];
+			}
+
+			float final;
+			double theta;
+			set<Id> sidnodes2 = sidnodes;
+
+
+			double plane_disl = 0;
+			double plane_disr = 0;
+
+			for (int i = 0; i<lead_hip.size(); i++)
+			{
+				Node* it = lead_hip[i];
+				if (it->getCoordY() >= 0)
+					plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
+			}
+			for (int i = 0; i<lead_hip.size(); i++)
+			{
+				Node* it = lead_hip[i];
+				if (it->getCoordY()<=0)
+					plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
+			}
+			set<Id> tempnodes3, tempnodes4;
+			for (int i = 0; i<lead_hip.size(); i++)
+			{
+				Node* m = lead_hip[i];
+				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.3*plane_disl)
+				{
+					tempnodes3.insert(*iter);
+				}
+			}
+			for (int i = 0; i<lead_hip.size(); i++)
+			{
+				Node* m = lead_hip[i];
+				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.3*plane_disr)
 				{
 					tempnodes4.insert(*iter);
 				}
@@ -4140,8 +4595,8 @@ namespace piper {
 				}
 			}// replaced 185 by max_y 
 			// hip rotation
-			for (iter = sidnodes.begin(); iter != sidnodes.end(); iter++){
-
+			for (int i = 0; i<lead_hip.size(); i++)
+			{
 
 
 				//		ratio=0.000625;
@@ -4167,7 +4622,7 @@ namespace piper {
 
 
 
-				Node* a = fem1.get<Node>(*iter);
+				Node* a = lead_hip[i];
 
 				int flaggy = 0;
 				for (int m = 0; m<rselector.size(); m++)
@@ -4208,9 +4663,26 @@ namespace piper {
 
 			}
 
+			int num = 0;
+	
+			std::ofstream output_file("hippo.k");
+			output_file << "*NODE";
+			for (int j = 0; j<lead_hip.size(); j++)
+			{
+				output_file << std::endl << setw(8) << num++ << setw(16) << lead_hip.at(j)->getCoordX() << setw(16) << lead_hip.at(j)->getCoordY() << setw(16) << lead_hip.at(j)->getCoordZ();
+			}
+			for (int j = 0; j<lead_right.size(); j++)
+			{
+				output_file << std::endl << setw(8) << num++ << setw(16) << lead_right.at(j)->getCoordX() << setw(16) << lead_right.at(j)->getCoordY() << setw(16) << lead_right.at(j)->getCoordZ();
+			}
+			for (int j = 0; j<lead_left.size(); j++)
+			{
+				output_file << std::endl << setw(8) << num++ << setw(16) << lead_left.at(j)->getCoordX() << setw(16) << lead_left.at(j)->getCoordY() << setw(16) << lead_left.at(j)->getCoordZ();
+			}
+			output_file << std::endl << "*END";
+
 
 		}
-
 
 }
 }
