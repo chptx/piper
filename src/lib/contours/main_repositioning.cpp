@@ -1696,7 +1696,7 @@ namespace piper {
 
 		}
 
-		void MainRepositioning::Delaunay_Left_Leg_Repositioning(set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::map<Id, ModCoord>* modcords, bool del_map){
+		void MainRepositioning::Delaunay_Left_Leg_Repositioning(FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::map<Id, ModCoord>* modcords, bool del_map){
 
 
 			/*******************************************Flesh Nodes*************************************************************************/
@@ -1758,7 +1758,7 @@ namespace piper {
 				tibia << std::endl << std::setw(8) << a->getId() << std::setw(16) << a->getCoordX() << std::setw(16) << a->getCoordY() << std::setw(16) << a->getCoordZ();
 			}
 			tibia << std::endl << "*END";
-			*sidnodes = Left_dev_lower_leg_ids;
+//			*sidnodes = Left_dev_lower_leg_ids;
 			Left_dev_lower_leg_ini.clear();
 			Left_dev_lower_leg_ids.clear();
 			sidnodes_Left_dev_lower_leg.clear();
