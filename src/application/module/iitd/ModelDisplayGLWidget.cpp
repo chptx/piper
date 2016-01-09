@@ -3241,7 +3241,7 @@ void ModelDisplayGLWidget::personalize(std::vector<double> vals){
 
 	sidnode = totnodes;
 
-	main_repo.DelaunayPersonalization(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
+	main_repo.DelaunayPersonalization(&sidnode,  fem1,  &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
 //	act.delaunaypersona(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
 	m_meta.setids.clear();
 //	m_meta.setids = totnodes;
