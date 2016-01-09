@@ -1696,14 +1696,14 @@ namespace piper {
 
 		}
 
-		void MainRepositioning::Delaunay_Left_Leg_Repositioning(FEModel& fem, Metadata const& meta_ent, std::map<Id, ModCoord>* modcords, bool del_map){
+		void MainRepositioning::Delaunay_Left_Leg_Repositioning(FEModel& fem, Metadata& meta_ent, bool del_map){
 
 
 			/*******************************************Flesh Nodes*************************************************************************/
 
 
 
-
+			
 			std::vector<Node*> Left_dev_lower_leg_ini;
 			std::set<Id> Left_dev_lower_leg_ids;
 			std::map<Id, ModCoord> modcordin;
@@ -1722,8 +1722,8 @@ namespace piper {
 				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
 				modify_cord[*it] = modcord;
 			}
-
-			*modcords = modify_cord;
+			
+			meta_ent.map_mod_coord = modify_cord;
 			//				meta_ent.modifiedcord = modify_cord;
 
 			/*******************************************Flesh Nodes*************************************************************************/
