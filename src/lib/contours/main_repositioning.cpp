@@ -2470,7 +2470,7 @@ namespace piper {
 			tibia.close();
 		}
 
-		void MainRepositioning::Right_Leg_Repositioning(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords){
+		void MainRepositioning::Right_Leg_Repositioning(double flexion_angle, FEModel const& fem, Metadata& meta_ent,  HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new){
 
 
 

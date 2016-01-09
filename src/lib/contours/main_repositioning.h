@@ -36,7 +36,7 @@ namespace piper {
 
 			void Delaunay_Right_Leg_Repositioning(double flexion_angle, set<hbm::Id>* sidnodes, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata const& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, hbm::HBM_contours* m_hbm_contours, std::map<int, hbm::Plane*> contour_plane_new, std::map<hbm::Id, hbm::ModCoord>* modcords, bool del_map);
 
-			void Right_Leg_Repositioning(double flexion_angle, set<hbm::Id>* sidnodes, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, hbm::HBM_contours* m_hbm_contours, std::map<int, hbm::Plane*> contour_plane_new, std::map<hbm::Id, hbm::ModCoord>* modcords);
+			void Right_Leg_Repositioning(double flexion_angle, hbm::FEModel const& fem,  hbm::Metadata& meta_ent,  hbm::HBM_contours* m_hbm_contours, std::map<int, hbm::Plane*> contour_plane_new );
 
 
 			void Delaunay_Right_Leg_Repositioning_child(double flexion_angle, set<hbm::Id>* sidnodes, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata const& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, hbm::HBM_contours* m_hbm_contours, std::map<int, hbm::Plane*> contour_plane_new, std::map<hbm::Id, hbm::ModCoord>* modcords, bool del_map);
