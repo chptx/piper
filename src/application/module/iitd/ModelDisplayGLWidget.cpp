@@ -2943,7 +2943,7 @@ void ModelDisplayGLWidget::repositioning(){
 					//			Context::log() << time << lendl;
 
 					main_repo.Left_Leg_Repositioning(flexion_angle, fem,  m_meta, &m_meta.m_hbm_contours);
-					main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
+					main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta,  MAPPING_REPOSITIONING);
 
 //					act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
 //					act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
@@ -3022,7 +3022,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 						main_repo.Right_Leg_Repositioning(flexion_angle, fem,  m_meta, &m_meta.m_hbm_contours);
-						main_repo.Delaunay_Right_Leg_Repositioning(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg,  fem1, m_meta, MAPPING_REPOSITIONING);
 						//					act.OnFlexionLeftLegKneeR(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
 						//					act.OnFlexionLeftLegKneeFootR(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 

@@ -1724,7 +1724,6 @@ namespace piper {
 			}
 			
 			meta_ent.map_mod_coord = modify_cord;
-			//				meta_ent.modifiedcord = modify_cord;
 
 			/*******************************************Flesh Nodes*************************************************************************/
 
@@ -2401,13 +2400,13 @@ namespace piper {
 
 		}
 
-		void MainRepositioning::Delaunay_Right_Leg_Repositioning(double flexion_angle, set<Id>* sidnodes, FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, HBM_contours* m_hbm_contours, std::map<int, Plane*> contour_plane_new, std::map<Id, ModCoord>* modcords, bool del_map){
+		void MainRepositioning::Delaunay_Right_Leg_Repositioning(set<hbm::Id>* sidnodes, FEModel& fem, Metadata& meta_ent, bool del_map){
 
 
 			/*******************************************Flesh Nodes*************************************************************************/
 
 
-
+			std::cout << "a" << std::endl;
 
 			std::vector<Node*> Left_dev_lower_leg_ini;
 			std::set<Id> Left_dev_lower_leg_ids;
@@ -2416,18 +2415,20 @@ namespace piper {
 
 			std::set<Id> sidnodes_Left_dev_lower_leg; //stores node ids in a set
 			Left_dev_lower_leg_ids = *sidnodes;
+			std::cout << "b" << std::endl;
 
 			for (auto it = Left_dev_lower_leg_ids.begin(); it != Left_dev_lower_leg_ids.end(); it++)
 			{
-				Left_dev_lower_leg_ini.push_back(fem1.get<Node>(*it));
+				Left_dev_lower_leg_ini.push_back(fem.get<Node>(*it));
 				double cordiZ = fem.get<Node>(*it)->getCoordZ();
 				double cordiX = fem.get<Node>(*it)->getCoordX();
 				double cordiY = fem.get<Node>(*it)->getCoordY();
 				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
 				modify_cord[*it] = modcord;
 			}
+			std::cout << "c" << std::endl;
 
-			*modcords = modify_cord;
+			meta_ent.map_mod_coord = modify_cord;
 			//				meta_ent.modifiedcord = modify_cord;
 
 			/*******************************************Flesh Nodes*************************************************************************/
@@ -2443,15 +2444,17 @@ namespace piper {
 			else{
 				vec_point = dmp.call_delaunay_2("Right_knee_contour.node", "Right_knee_contour_final_run.node", Left_dev_lower_leg_ini);
 			}
+			std::cout << "d" << std::endl;
 
 			for (int i = 0; i < vec_point.size(); i++){
-				Node* p = fem1.get<Node>(vec_point.at(i).point_id);
+				Node* p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
 				p->setCoord(x, y, z);
 			}
 
+			std::cout << "e" << std::endl;
 
 			std::ofstream tibia("tibiar.k");
 
@@ -2809,11 +2812,11 @@ namespace piper {
 				}
 
 
-				int pid = m_hbm_contours->Right_Thigh.at(iterContour)->planeid;
+//				int pid = m_hbm_contours->Right_Thigh.at(iterContour)->planeid;
 //				Plane* plane_t = contour_plane_new[pid];
 				vector<Node*> plane_temp;
 				m_hbm_contours->Right_Thigh.at(iterContour)->get_points_for_plane();
-				m_hbm_contours->Right_Thigh.at(iterContour)->plane_points;
+				plane_temp = m_hbm_contours->Right_Thigh.at(iterContour)->plane_points;
 //				plane_temp = plane_t->get_3points();
 				vectors CC = vectors();
 				for (int i = 0; i < plane_temp.size(); i++){
