@@ -38,6 +38,7 @@ public:
 
 	set<hbm::Id> getnodesbypart(const hbm::Entity& entity, set<hbm::Id> sidnodes, hbm::FEModel const& fem);
 	
+	set<hbm::Id> getnodesfromentity(const hbm::Entity& entity, set<hbm::Id> sidnodes, hbm::FEModel& fem);
 
 
 

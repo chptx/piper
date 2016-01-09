@@ -1696,7 +1696,7 @@ namespace piper {
 
 		}
 
-		void MainRepositioning::Delaunay_Left_Leg_Repositioning(FEModel const& fem, FEModel& fem1, Metadata const& meta_ent, std::map<Id, ModCoord>* modcords, bool del_map){
+		void MainRepositioning::Delaunay_Left_Leg_Repositioning(FEModel& fem, Metadata const& meta_ent, std::map<Id, ModCoord>* modcords, bool del_map){
 
 
 			/*******************************************Flesh Nodes*************************************************************************/
@@ -1711,11 +1711,11 @@ namespace piper {
 			std::map<Id, ModCoord> modify_cord;
 
 			std::set<Id> sidnodes_Left_dev_lower_leg; //stores node ids in a set
-			Left_dev_lower_leg_ids = repo.getnodesbypart(entity2, sidnodes_Left_dev_lower_leg, fem);
+			Left_dev_lower_leg_ids = repo.getnodesfromentity(entity2, sidnodes_Left_dev_lower_leg, fem);
 
 			for (auto it = Left_dev_lower_leg_ids.begin(); it != Left_dev_lower_leg_ids.end(); it++)
 			{
-				Left_dev_lower_leg_ini.push_back(fem1.get<Node>(*it));
+				Left_dev_lower_leg_ini.push_back(fem.get<Node>(*it));
 				double cordiZ = fem.get<Node>(*it)->getCoordZ();
 				double cordiX = fem.get<Node>(*it)->getCoordX();
 				double cordiY = fem.get<Node>(*it)->getCoordY();
@@ -1741,7 +1741,7 @@ namespace piper {
 			}
 
 			for (int i = 0; i < vec_point.size(); i++){
-				Node* p = fem1.get<Node>(vec_point.at(i).point_id);
+				Node* p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;

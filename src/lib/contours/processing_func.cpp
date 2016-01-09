@@ -140,6 +140,36 @@ namespace piper {
 			return sidnodes;
 		}
 
+		set<Id> ProcessingFunc::getnodesfromentity(const Entity& entity, set<Id> sidnodes, FEModel& fem) {
+
+			for (auto it = entity.groupElement2D.begin(); it != entity.groupElement2D.end(); ++it) {
+				SId sid = fem.getGroupElements2D(*it).get();
+				for (auto it = sid.begin(); it != sid.end(); ++it) {
+					Element2D const& elem = fem.getElement2D(*it);
+					std::vector<Id>node_elem = fem.getElement2D(*it).get();
+					for (auto itt = node_elem.begin(); itt != node_elem.end(); ++itt){
+						sidnodes.insert(*itt);
+					}
+				}
+			}
+
+
+
+
+			for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
+				SId sid = fem.getGroupElements3D(*it).get();
+				for (auto it = sid.begin(); it != sid.end(); ++it) {
+					Element3D const& elem = fem.getElement3D(*it);
+					std::vector<Id>node_elem = fem.getElement3D(*it).get();
+					for (auto itt = node_elem.begin(); itt != node_elem.end(); ++itt){
+						sidnodes.insert(*itt);
+					}
+				}
+
+			}
+			return sidnodes;
+		}
+
 		double ProcessingFunc::distance(Node a, Node b)
 		{
 			double dist;
