@@ -2137,10 +2137,13 @@ namespace piper {
 				}
 
 
-				int pid = m_hbm_contours->Left_Thigh.at(iterContour)->planeid;
+/*				int pid = m_hbm_contours->Left_Thigh.at(iterContour)->planeid;
 				Plane* plane_t = contour_plane_new[pid];
+				*/
 				vector<Node*> plane_temp;
-				plane_temp = plane_t->get_3points();
+				m_hbm_contours->Left_Thigh.at(iterContour)->get_points_for_plane();
+				plane_temp = m_hbm_contours->Left_Thigh.at(iterContour)->plane_points;
+//				plane_temp = plane_t->get_3points();
 				vectors CC = vectors();
 				for (int i = 0; i < plane_temp.size(); i++){
 				}

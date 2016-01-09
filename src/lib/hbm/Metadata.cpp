@@ -505,8 +505,11 @@ bool Metadata::addHbmparameter(HbmParameter const& parameter) {
     return ret.second;
 	}
 	
+
 void Metadata::read_contour(std::string filename, std::vector<Node*>* noddie, std::map<int, Plane*>* plannie, std::vector<Node*>* splinnie, std::map<int, Contour*>* contour_map, HBM_contours* m_hbm_cont, std::vector<Contour*>* vec_circle_cont, std::vector<unsigned int>* frames)
 {
+
+	
 	const int MAXLEN = 512;
 	char line[MAXLEN];
 	std::ifstream k_file(filename);
@@ -890,7 +893,7 @@ void Metadata::read_contour(std::string filename, std::vector<Node*>* noddie, st
 
 	}
 	int	m = 0;
-
+	
 /*	for (int l = 0; l < circle_contour.size(); l++){
 		for (int j = 0; j < circle_contour.at(l)->contour_points.size(); j++){
 			m = m + 1;

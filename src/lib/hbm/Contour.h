@@ -85,6 +85,8 @@ namespace piper {
 
 				std::vector<Node*> spline_points;           /*!< vectorn of spline contour points */  
 
+				std::vector<Node*> plane_points;
+
 				std::vector<double> spline_u;             /*!< vector of four u points while reading the contour_input.txt */       
 
 				int no_of_desired_points;                      /*!< total desired points we want on the contours */       
@@ -125,7 +127,7 @@ namespace piper {
 				*/
 				std::vector<Node*> enlarge_contour(std::vector<Node*> con_pts, double del);
 
-
+				void get_points_for_plane();
 
 				int get_id(){ return contid; };	  /// get the unique contour id
 
