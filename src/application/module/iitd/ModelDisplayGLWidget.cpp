@@ -3226,7 +3226,7 @@ void ModelDisplayGLWidget::personalize(std::vector<double> vals){
 	double flexion_angle = reposAngle;
 
 	Context::log() << "Parallelization starts" << lendl;
-	main_repo.Personalization(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det, vals);
+	main_repo.Personalization(fem, &m_meta.m_hbm_contours, m_meta.cont_det, vals);
 //	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det, vals);
 
 	std::set<Id> totnodes;

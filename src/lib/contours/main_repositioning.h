@@ -26,7 +26,7 @@ namespace piper {
 			
 
 
-			void Personalization(set<hbm::Id>* sidnodes, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata const& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, hbm::HBM_contours* m_hbm_contours, std::map<int, hbm::Plane*> contour_plane_new, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::contour_detail cont_detail, std::vector<double> gebod_value);
+			void Personalization(hbm::FEModel const& fem,  hbm::HBM_contours* m_hbm_contours,  hbm::contour_detail cont_detail, std::vector<double> gebod_value);
 
 			void DelaunayPersonalization(double flexion_angle, set<hbm::Id>* sidnodes, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata const& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, hbm::HBM_contours* m_hbm_contours, std::map<int, hbm::Plane*> contour_plane_new, std::map<hbm::Id, hbm::ModCoord>* modcords, bool del_map);
 
