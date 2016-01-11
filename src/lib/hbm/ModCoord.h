@@ -23,16 +23,10 @@
 namespace piper {
 	namespace hbm {
 
-	class ModCoord  {
+		class HBM_EXPORT ModCoord  {
 		public:
-			ModCoord(){}
-			ModCoord(double a,double b,double c,int id, bool mod = false){
-				modx = a;
-				mody = b;
-				modz = c;
-				mpiperid = id;
-				modified = mod;
-			}
+			ModCoord();
+			ModCoord(double a, double b, double c, int id, bool mod = false);
 			void hello();
 			double modx;
 			double mody;

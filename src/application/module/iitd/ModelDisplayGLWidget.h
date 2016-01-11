@@ -96,7 +96,7 @@ public:
 	std::vector<piper::hbm::Contour*> vec_spline_cont;
 	std::vector<piper::hbm::Contour*> vec_poly_cont;
 	std::vector<unsigned int> frames;
-	std::map<piper::hbm::Id, piper::hbm::ModCoord> map_mod_coord;
+//	std::map<piper::hbm::Id, piper::hbm::ModCoord> map_mod_coord;
 
 //	std::map<piper::hbm::Id, piper::hbm::BackupCoord> map_backup_coord;
 
