@@ -89,8 +89,8 @@ class Model(SofaPython.sml.Model):
             print "Contact: ", entityContact.name(), entityContact.typeStr()
 
             if not ( entityContact.entity1() in self.solids and entityContact.entity2() in self.solids ):
-                    piper.common.logWarning("missing entity in contact " + entityContact.name() + " - ignored")
-                    continue
+                piper.common.logWarning("missing entity in contact " + entityContact.name() + " - ignored")
+                continue
             # add a surfaceLink to represent the contact
             contact = SofaPython.sml.Model.SurfaceLink()
             contact.id = entityContact.name()
