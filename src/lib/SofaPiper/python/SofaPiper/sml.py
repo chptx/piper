@@ -61,12 +61,8 @@ class Model(SofaPython.sml.Model):
             if not piper.anatomyDB.exists(entityJoint.getEntity2()) or not piper.anatomyDB.isBone(entityJoint.getEntity2()):
                 piper.common.logWarning("unknown bone entity {0} in joint {1} - ignored".format(entityJoint.getEntity2(), entityJoint.name()))
                 continue
-
-            if not piper.anatomyDB.getReferenceName(entityJoint.getEntity1()) in self.solids:
-                piper.common.logWarning("bone entity {0} is missing from model in joint {1} - ignored".format(entityJoint.getEntity1(), entityJoint.name()))
-                continue
-            if not piper.anatomyDB.getReferenceName(entityJoint.getEntity2()) in self.solids :
-                piper.common.logWarning("bone entity {0} is missing from model in joint {1} - ignored".format(entityJoint.getEntity1(), entityJoint.name()))
+            if not (piper.anatomyDB.getReferenceName(entityJoint.getEntity1()) in self.solids and piper.anatomyDB.getReferenceName(entityJoint.getEntity2()) in self.solids):
+                piper.common.logWarning("missing entity in joint {0} - ignored".format(entityJoint.name()))
                 continue
             joint.solids[0] = self.solids[piper.anatomyDB.getReferenceName(entityJoint.getEntity1())]
             joint.solids[1] = self.solids[piper.anatomyDB.getReferenceName(entityJoint.getEntity2())]
@@ -87,8 +83,7 @@ class Model(SofaPython.sml.Model):
         # create contacts from piper entities contact
         for entityContact in hbmModel.metadata().contacts().values():
             print "Contact: ", entityContact.name(), entityContact.typeStr()
-
-            if not ( entityContact.entity1() in self.solids and entityContact.entity2() in self.solids ):
+            if not ( piper.anatomyDB.getReferenceName(entityContact.entity1()) in self.solids and piper.anatomyDB.getReferenceName(entityContact.entity2()) in self.solids ):
                 piper.common.logWarning("missing entity in contact " + entityContact.name() + " - ignored")
                 continue
             # add a surfaceLink to represent the contact
@@ -104,7 +99,7 @@ class Model(SofaPython.sml.Model):
                 continue
             # contact with entity1
             contact.surfaces[0] = SofaPython.sml.Model.Surface()
-            contact.surfaces[0].solid = self.solids[entityContact.entity1()]
+            contact.surfaces[0].solid = self.solids[piper.anatomyDB.getReferenceName(entityContact.entity1())]
             contact.surfaces[0].mesh = contact.surfaces[0].solid.mesh[0]
             groupName = "contact_"+entityContact.name()+"_"+entityContact.entity1()
             contact.surfaces[0].group = groupName
@@ -114,7 +109,7 @@ class Model(SofaPython.sml.Model):
             contact.surfaces[0].mesh.group[groupName] = meshGroup
             # contact with entity2
             contact.surfaces[1] = SofaPython.sml.Model.Surface()
-            contact.surfaces[1].solid = self.solids[entityContact.entity2()]
+            contact.surfaces[1].solid = self.solids[piper.anatomyDB.getReferenceName(entityContact.entity2())]
             contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
             groupName = "contact_"+entityContact.name()+"_"+entityContact.entity2()
             contact.surfaces[1].group = groupName
