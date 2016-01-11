@@ -18,8 +18,9 @@
 
 namespace piper {
     namespace hbm {
-        vtkUnstructuredGridPIPER::vtkUnstructuredGridPIPER() : m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()) {
+        vtkUnstructuredGridPIPER::vtkUnstructuredGridPIPER() : m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()),m_entitymesh(vtkSmartPointer<vtkUnstructuredGrid>::New()) {
             m_mesh->Allocate();
+            m_entitymesh->Allocate();
         }
 
         vtkUnstructuredGridPIPER::vtkUnstructuredGridPIPER(FEModel& femodel) : m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()) {

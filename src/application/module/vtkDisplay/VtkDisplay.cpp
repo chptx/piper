@@ -169,8 +169,11 @@ void VtkDisplay::displayEntity()
 
 	std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
 	for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
-		vtkUnstructuredEntityMesh->setEntityMesh(it->second, fem);
-		break;
+
+		if(it->first == "Skin")
+			vtkUnstructuredEntityMesh->setEntityMesh(it->second, fem);
+		else
+			continue;
 	}
 	
 	std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
