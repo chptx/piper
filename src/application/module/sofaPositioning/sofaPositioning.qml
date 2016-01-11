@@ -142,7 +142,8 @@ Item {
                             checked: moduleParameter.PhysPosi_boneCollision
                             enabled: moduleParameter.PhysPosi_boneCollision
                             onCheckedChanged: {
-                                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setBoneCollision", checked);
+                                if (sofaScene.status === SofaScene.Ready)
+                                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setBoneCollision", checked);
                             }
                         }
                         Label {
