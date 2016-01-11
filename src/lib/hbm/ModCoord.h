@@ -33,7 +33,6 @@ namespace piper {
 			double modz;
 			int mpiperid;
 			bool modified;
-			int aditya;
 	};
 	
 	}
