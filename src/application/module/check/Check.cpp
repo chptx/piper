@@ -108,14 +108,26 @@ void Check::check()
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists
 
 		// joints
-        out << INFO << "Joints (" << model.metadata().joints().size() << "): ";
-        for (auto const& id_joint: model.metadata().joints()) {
-            out << QString::fromStdString( id_joint.second.name()) << ", ";
-            if (model.metadata().entities().find(id_joint.second.getEntity1()) == model.metadata().entities().end())
-                out << endl << WARNING << "Entity " << QString::fromStdString(id_joint.second.getEntity1()) << " does not exist" << endl;
-            if (model.metadata().entities().find(id_joint.second.getEntity2()) == model.metadata().entities().end())
-                out << endl << WARNING << "Entity " << QString::fromStdString(id_joint.second.getEntity2()) << " does not exist" << endl;
-		}
+        if (model.metadata().joints().size() >0 ) {
+            out << INFO << "Joints (" << model.metadata().joints().size() << "): ";
+            bool warningOccured = false; // flag to add endl char when necessary
+            for (auto const& id_joint: model.metadata().joints()) {
+                if (warningOccured)
+                    out << endl;
+                warningOccured = false;
+                out << QString::fromStdString( id_joint.second.name()) << ", ";
+                if (model.metadata().entities().find(id_joint.second.getEntity1()) == model.metadata().entities().end()) {
+                    out << endl << WARNING << "Entity " << QString::fromStdString(id_joint.second.getEntity1()) << " does not exist";
+                    warningOccured=true;
+                }
+                if (model.metadata().entities().find(id_joint.second.getEntity2()) == model.metadata().entities().end()) {
+                    out << endl << WARNING << "Entity " << QString::fromStdString(id_joint.second.getEntity2()) << " does not exist";
+                    warningOccured=true;
+                }
+            }
+        }
+        else
+            out << INFO << "No joint";
 		out << endl;
 
 		// contacts
