@@ -189,7 +189,7 @@ struct Line {
 coord2_t cross(const ModelDisplayGLWidget::Point &O, const ModelDisplayGLWidget::Point &A, const ModelDisplayGLWidget::Point &B);
 
 void pointGenerator(int axis);
-vector<ModelDisplayGLWidget::Point> convex_hull(vector<ModelDisplayGLWidget::Point> P);
+std::vector<ModelDisplayGLWidget::Point> convex_hull(std::vector<ModelDisplayGLWidget::Point> P);
 std::vector<float> vproj_pts;
 std::vector<float> vproj_cpts;
 std::vector<float> contour_cpts;
@@ -212,7 +212,7 @@ void nearestPt(double point[3]);
 std::vector<double> ray_intersection(double La[3], double Lb[3], double p1[3], double p2[3], double p3[3]);
 
 void serializePoints(tinyxml2::XMLElement* ele, double x, double y, double z);
-void writeXML(string const& file);
+void writeXML(std::string const& file);
 
 void makeFrames(int n = 1);
 void makeFrameContour(int n = 1, int fn=1);

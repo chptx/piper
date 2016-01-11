@@ -28,18 +28,18 @@ namespace piper {
 
 			void Personalization(hbm::FEModel const& fem,  hbm::HBM_contours* m_hbm_contours,  hbm::contour_detail cont_detail, std::vector<double> gebod_value);
 
-			void DelaunayPersonalization(set<hbm::Id>* sidnodes, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, bool del_map);
+			void DelaunayPersonalization(std::set<hbm::Id>* sidnodes, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, bool del_map);
 
 			void Delaunay_Left_Leg_Repositioning(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 
 			void Left_Leg_Repositioning(double flexion_angle, hbm::FEModel const& fem, hbm::Metadata& meta_ent, hbm::HBM_contours* m_hbm_contours);
 
-			void Delaunay_Right_Leg_Repositioning(set<hbm::Id>* sidnodes, hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
+			void Delaunay_Right_Leg_Repositioning(std::set<hbm::Id>* sidnodes, hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 
 			void Right_Leg_Repositioning(double flexion_angle, hbm::FEModel const& fem,  hbm::Metadata& meta_ent,  hbm::HBM_contours* m_hbm_contours );
 
 
-			void Delaunay_Right_Leg_Repositioning_child(double flexion_angle, set<hbm::Id>* sidnodes, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata const& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, hbm::HBM_contours* m_hbm_contours, std::map<int, hbm::Plane*> contour_plane_new, std::map<hbm::Id, hbm::ModCoord>* modcords, bool del_map);
+			void Delaunay_Right_Leg_Repositioning_child(double flexion_angle, std::set<hbm::Id>* sidnodes, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata const& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, hbm::HBM_contours* m_hbm_contours, std::map<int, hbm::Plane*> contour_plane_new, std::map<hbm::Id, hbm::ModCoord>* modcords, bool del_map);
 
 			void Right_Leg_Repositioning_child(double flexion_angle, hbm::FEModel const& fem, hbm::Metadata& meta_ent, hbm::HBM_contours* m_hbm_contours);
 
@@ -908,11 +908,11 @@ namespace piper {
 			}
 			*/
 
-void Left_Hip_Repositioning(double angle, std::vector<hbm::Node*> vec_spline_new, set<hbm::Id> sidnodes, set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
+void Left_Hip_Repositioning(double angle, std::vector<hbm::Node*> vec_spline_new, std::set<hbm::Id> sidnodes, std::set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
 	
-void HipContourRepos(double angle, std::vector<hbm::Node*> vec_spline_new, set<hbm::Id> sidnodes, set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
+void HipContourRepos(double angle, std::vector<hbm::Node*> vec_spline_new, std::set<hbm::Id> sidnodes, std::set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
 
-void ReposContourHip(double angle, std::vector<hbm::Node*> vec_spline_new, set<hbm::Id> sidnodes, set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
+void ReposContourHip(double angle, std::vector<hbm::Node*> vec_spline_new, std::set<hbm::Id> sidnodes, std::set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
 
 	};
 

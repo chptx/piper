@@ -15,11 +15,9 @@
 #include <unordered_map>
 #include <vector>
 #include "Node.h"
-//#include "FEModel.h"
 
 
 
-using namespace std;
 
 
 namespace piper {
@@ -27,8 +25,7 @@ namespace piper {
 
 	class ModCoord  {
 		public:
-			ModCoord(){
-			}
+			ModCoord(){}
 			ModCoord(double a,double b,double c,int id, bool mod = false){
 				modx = a;
 				mody = b;
@@ -36,12 +33,13 @@ namespace piper {
 				mpiperid = id;
 				modified = mod;
 			}
-
+			void hello();
 			double modx;
 			double mody;
 			double modz;
 			int mpiperid;
 			bool modified;
+			int aditya;
 	};
 	
 	}

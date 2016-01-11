@@ -23,19 +23,19 @@ namespace piper {
 		{
 
 		public:
-			string delaunayInputFileName = "tetGen_input.node";
+			std::string delaunayInputFileName = "tetGen_input.node";
 
-			string tetNodeListInputFileName = "keypoints.1.node";
-			string tetListInputFileName = "keypoints.1.ele";
-			string mapNode2TetOutputFileName = "map_node_file.txt";
-			string nodeListForMappingFileName = "transform_node.txt";
+			std::string tetNodeListInputFileName = "keypoints.1.node";
+			std::string tetListInputFileName = "keypoints.1.ele";
+			std::string mapNode2TetOutputFileName = "map_node_file.txt";
+			std::string nodeListForMappingFileName = "transform_node.txt";
 
-			string txTetNodeListInputFileName = "GHBMC_Hip_Joint_DelaunayInputTx.1.node";
-			string txNodeListOutputFileName = "keypointstx.node";
-			string new_node_FileName = "new_nodes.txt";
-			string skippedNodesOutputFileName = "skipped_nodes_file.txt";
-			string keywordFileName = "model.k";
-			string tranformedKeywordFileName = "model_transformed.k";
+			std::string txTetNodeListInputFileName = "GHBMC_Hip_Joint_DelaunayInputTx.1.node";
+			std::string txNodeListOutputFileName = "keypointstx.node";
+			std::string new_node_FileName = "new_nodes.txt";
+			std::string skippedNodesOutputFileName = "skipped_nodes_file.txt";
+			std::string keywordFileName = "model.k";
+			std::string tranformedKeywordFileName = "model_transformed.k";
 
 			ProcessingFunc repo;
 		private:
@@ -83,7 +83,7 @@ namespace piper {
 			{
 			public:
 
-				bool operator() (pair<std::vector<int>::size_type, double> const& a, pair<std::vector<int>::size_type, double> const& b)
+				bool operator() (std::pair<std::vector<int>::size_type, double> const& a, std::pair<std::vector<int>::size_type, double> const& b)
 				{
 					return (a.second < b.second);
 				}
@@ -92,7 +92,7 @@ namespace piper {
 			//			bool tet_contains_point(const Node* p, const Node* p0, const Node* p1, const Node* p2, const Node* p3, vector<double>& vol_coord);
 
 
-			inline bool tet_contains_point(const point& p, const point& p0, const point& p1, const point& p2, const point& p3, vector<double>& vol_coord)
+			inline bool tet_contains_point(const point& p, const point& p0, const point& p1, const point& p2, const point& p3, std::vector<double>& vol_coord)
 			{
 				bool result = false;
 
@@ -140,17 +140,17 @@ namespace piper {
 
 			double tet_volume(tet_element tet);
 
-			string subDirPrefix;
+			std::string subDirPrefix;
 
-			void delaunayTetGen(string fileName);
-
-
+			void delaunayTetGen(std::string fileName);
 
 
-			void readTetNodeListFile(string node_fileName);
 
 
-			void readTetListFile(string fileName, int calc_volume = 0);
+			void readTetNodeListFile(std::string node_fileName);
+
+
+			void readTetListFile(std::string fileName, int calc_volume = 0);
 //This should be improved, added it to resolve the linux build error, because delaunay code is referring itoa.
 
 			void reverse(char str[], int length);
@@ -160,7 +160,7 @@ namespace piper {
 
 			void mappingNodesToTet4(std::vector<piper::hbm::Node*>& nodes_for_mapping);
 
-			void mappingNodesToTxTets(string node_fileName);
+			void mappingNodesToTxTets(std::string node_fileName);
 
 
 
@@ -190,9 +190,9 @@ namespace piper {
 			void clear_all();
 
 
-			std::vector<point> call_delaunay(string tetGen_file, string final_tet_file, std::vector<piper::hbm::Node*>& mapping_nodes);
+			std::vector<point> call_delaunay(std::string tetGen_file, std::string final_tet_file, std::vector<piper::hbm::Node*>& mapping_nodes);
 
-			std::vector<point> call_delaunay_2(string tetGen_file, string final_tet_file, std::vector<piper::hbm::Node*>& mapping_nodes);
+			std::vector<point> call_delaunay_2(std::string tetGen_file, std::string final_tet_file, std::vector<piper::hbm::Node*>& mapping_nodes);
 
 
 

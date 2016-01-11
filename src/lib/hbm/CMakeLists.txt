@@ -81,6 +81,7 @@ set(SOURCE_FILES
 	EnvironmentModel.cpp
 	HbmParameter.cpp
 	MeshLoaderVTK.cpp
+    ModCoord.cpp
 )
 
 set(SWIG_FILES

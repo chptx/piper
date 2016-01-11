@@ -36,9 +36,9 @@ public:
 
 
 
-	set<hbm::Id> getnodesbypart(const hbm::Entity& entity, set<hbm::Id> sidnodes, hbm::FEModel const& fem);
+	std::set<hbm::Id> getnodesbypart(const hbm::Entity& entity, std::set<hbm::Id> sidnodes, hbm::FEModel const& fem);
 	
-	set<hbm::Id> getnodesfromentity(const hbm::Entity& entity, set<hbm::Id> sidnodes, hbm::FEModel& fem);
+	std::set<hbm::Id> getnodesfromentity(const hbm::Entity& entity, std::set<hbm::Id> sidnodes, hbm::FEModel& fem);
 
 
 
@@ -111,26 +111,26 @@ public:
 	void rotate_contours(std::vector<std::vector<hbm::Node*>>::iterator FIRST, std::vector<std::vector<hbm::Node*>>::iterator LAST, double theta, vectors A, vectors B);
 
 
-	vectors line_plane_intersect(vector<hbm::Node*> PLANE, vectors A, vectors B);
+	vectors line_plane_intersect(std::vector<hbm::Node*> PLANE, vectors A, vectors B);
 
-	void write_delaunay_input_file(string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours);
-
-
-	void write_delaunay_input_file_3(string filename, bool k_file, std::vector<hbm::Node> all_cont);
+	void write_delaunay_input_file(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours);
 
 
-
-void write_delaunay_input_file_2(string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node> all_bones);
-
-void write_delaunay_input_file_1(string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node*> all_bones);
+	void write_delaunay_input_file_3(std::string filename, bool k_file, std::vector<hbm::Node> all_cont);
 
 
-void delaunayTetGen(string fileName);
 
-void readTetNodeListFile(string node_fileName, std::map<hbm::Id, int>* hash_tet_node, std::vector<hbm::Node*>* tet_node_list);
+void write_delaunay_input_file_2(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node> all_bones);
+
+void write_delaunay_input_file_1(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node*> all_bones);
 
 
-void readTetListFile(string fileName, std::vector<tet_element>* tet_list, std::map<hbm::Id, int>* hash_tet, std::vector<hbm::Node*>* tet_node_list, std::map<hbm::Id, int>* hash_tet_node, int calc_volume = 0);
+void delaunayTetGen(std::string fileName);
+
+void readTetNodeListFile(std::string node_fileName, std::map<hbm::Id, int>* hash_tet_node, std::vector<hbm::Node*>* tet_node_list);
+
+
+void readTetListFile(std::string fileName, std::vector<tet_element>* tet_list, std::map<hbm::Id, int>* hash_tet, std::vector<hbm::Node*>* tet_node_list, std::map<hbm::Id, int>* hash_tet_node, int calc_volume = 0);
 
 
 

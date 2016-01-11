@@ -114,7 +114,7 @@ namespace piper {
 					m_listparamnames.insert(frameoriginstr);
 					Eigen::Vector3d cordi =  it->second.position(m_fem);
 					Landmark::Type type;
-					string val;
+					std::string val;
 					type = it->second.type();
 					VCoord allCoord;
 					SId IDs = it->second.node;
@@ -137,18 +137,18 @@ namespace piper {
 							break;
 						}
 					}
-					cout << IDs.size() << " :: " << groupNode.size() << " :: " << val << " x :: " << cordi[0] << " y :: " << cordi[1] << " z :: " << cordi[2] << "\n";
+					std::cout << IDs.size() << " :: " << groupNode.size() << " :: " << val << " x :: " << cordi[0] << " y :: " << cordi[1] << " z :: " << cordi[2] << "\n";
 					
 					for (auto itt = IDs.begin(); itt != IDs.end(); ++itt)
 					{
-						cout << *itt << " :: ";
+						std::cout << *itt << " :: ";
 					}
 					Node node;
 					for (auto it1 = groupNode.begin(); it1 != groupNode.end(); ++it1) {
 						SId currentGroupNode = m_fem.getGroupNode(*it1).get();
 						for (SId::const_iterator it2 = currentGroupNode.begin(); it2 != currentGroupNode.end(); ++it2){
 							node = m_fem.getNode(*it2);
-							cout << node.getId() << " :: " << node.getCoordX() << " :: " << node.getCoordY() << " :: " << node.getCoordZ() << "\n";
+							std::cout << node.getId() << " :: " << node.getCoordX() << " :: " << node.getCoordY() << " :: " << node.getCoordZ() << "\n";
 						}
 					}
 				}

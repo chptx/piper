@@ -1517,7 +1517,7 @@ void Metadata::addLandmark(std::string name, std::vector<Id> elt_adr){
 
 	modelr.InsertEndChild(modelr.NewDeclaration());
 	tinyxml2::XMLElement* xmlPiper = modelr.NewElement("piper");
-	ostringstream version;
+	std::ostringstream version;
 	version << "0.1";
 	xmlPiper->SetAttribute("version", version.str().c_str());
 	modelr.InsertEndChild(xmlPiper);
@@ -1532,7 +1532,7 @@ void Metadata::addLandmark(std::string name, std::vector<Id> elt_adr){
 
 	if (elt_adr.size() > 0){
 		tinyxml2::XMLElement* nodeXML = modelr.NewElement("node");
-		stringstream values;
+		std::stringstream values;
 		int i = 0;
 		for (auto it = elt_adr.begin(); it != elt_adr.end(); it++){
 			values << elt_adr.at(i) << " ";
