@@ -20,6 +20,7 @@ public:
 public slots:
     void display();
     void displayfromHBM();
+	void displayEntity();
 
 };
 

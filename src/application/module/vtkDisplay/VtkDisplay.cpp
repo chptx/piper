@@ -65,8 +65,9 @@ vtkStandardNewMacro(MouseInteractorStylePicking);
 
 QObject* VtkDisplay::qmlRootObjectPtr = nullptr;
 
-VtkDisplay::VtkDisplay()
-{}
+VtkDisplay::VtkDisplay() 
+{
+}
 
 void VtkDisplay::display()
 {
@@ -151,7 +152,58 @@ void VtkDisplay::displayfromHBM()
 
 
 
+void VtkDisplay::displayEntity()
+{
+	Context::log() << START << QStringLiteral("VTK Entity display...") << lendl;
 
+	std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
+	QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();
+
+	// Get the fem model and intilize the VTK Unstructured grid
+	HumanBodyModel* m_hbm = &Context::instance().model();
+	Metadata::EntityCont const& entities = m_hbm->metadata().entities();
+	vtkUnstructuredGridPIPER* vtkUnstructuredEntityMesh = new vtkUnstructuredGridPIPER();
+
+	// Get the fem model
+	FEModel& fem = Context::instance().model().fem();
+
+	std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
+	for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
+		vtkUnstructuredEntityMesh->setEntityMesh(it->second, fem);
+		break;
+	}
+	
+	std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
+	//Create a mapper and actor
+	vtkSmartPointer<vtkDataSetMapper> mapper = vtkSmartPointer<vtkDataSetMapper>::New();
+	mapper->SetInputData(vtkUnstructuredEntityMesh->getVTKEntityMesh());
+
+	vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+
+	actor->SetMapper(mapper);
+
+	// Create a renderer
+	vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
+	renderer->AddActor(actor);
+	renderer->ResetCamera();
+
+	// create a default interactor
+	vtkSmartPointer<QVTKInteractor> iren = vtkSmartPointer<QVTKInteractor>::New();
+	iren->Initialize();
+
+	// now set the default style
+	vtkSmartPointer<MouseInteractorStylePicking> style =
+		vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
+	style->SetDefaultRenderer(renderer);
+
+	iren->SetInteractorStyle(style);
+
+	vtkGenericOpenGLRenderWindow *rw = myVtkDisplay->GetRenderWindow();
+	rw->AddRenderer(renderer);
+	rw->SetInteractor(iren);
+
+	delete vtkUnstructuredEntityMesh;
+}
 
 
 

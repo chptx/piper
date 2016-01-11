@@ -30,7 +30,19 @@ namespace piper {
                 return m_mesh;
             };
 
+			vtkUnstructuredGrid* getVTKEntityMesh() {
+				return m_entitymesh;
+			};
+
             void setMesh(FEModel& femodel);
+
+
+			/// <summary>
+			/// Set the Entity based Mesh
+			/// </summary>
+			/// <see also cref="setMesh" />
+			void setEntityMesh(Entity entity, FEModel& m_fem);
+
             void read(std::string const& filename);
             void write(std::string const& filename) const;
 			
@@ -82,6 +94,7 @@ namespace piper {
 
         private:
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
+			vtkSmartPointer<vtkUnstructuredGrid> m_entitymesh;
 			vtkSmartPointer<vtkPolyData> m_2DElementMesh;
         };
 
