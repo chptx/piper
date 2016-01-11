@@ -299,7 +299,6 @@ namespace piper {
                     else
                         return true;
                 }
-                std::cout << curline << endl;
                 *outstream << curline << endl; 
                 return false;
             }
