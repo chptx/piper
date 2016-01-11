@@ -156,7 +156,7 @@ void VtkDisplay::displayEntity()
 {
 	Context::log() << START << QStringLiteral("VTK Entity display...") << lendl;
 
-	std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
+
 	QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();
 
 	// Get the fem model and intilize the VTK Unstructured grid
@@ -167,7 +167,7 @@ void VtkDisplay::displayEntity()
 	// Get the fem model
 	FEModel& fem = Context::instance().model().fem();
 
-	std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
+
 	for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
 
 		if(it->first == "Skin")
@@ -176,7 +176,7 @@ void VtkDisplay::displayEntity()
 			continue;
 	}
 	
-	std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
+
 	//Create a mapper and actor
 	vtkSmartPointer<vtkDataSetMapper> mapper = vtkSmartPointer<vtkDataSetMapper>::New();
 	mapper->SetInputData(vtkUnstructuredEntityMesh->getVTKEntityMesh());

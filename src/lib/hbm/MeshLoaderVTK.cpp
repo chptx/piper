@@ -248,7 +248,7 @@ namespace piper {
 
 			vtkIdType list[8];
 			//Push 1D elements for a particular entity
-			std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
+
 			for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
 				SId sid = m_fem.getGroupElements1D().getEntity(*it)->get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
@@ -260,7 +260,7 @@ namespace piper {
 						list[n] = elemDef[n];
 						nb1Delementnodes++;
 					}
-					std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
+
 					m_entitymesh->InsertNextCell(VTK_LINE, 2, list);
 
 				}
@@ -268,35 +268,35 @@ namespace piper {
 
 
 			//Push 2D elements for a particular entity
-			std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
+
 			for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
 				SId sid = m_fem.getGroupElements2D().getEntity(*it)->get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
-					std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
+
 					Element2D const& elem = m_fem.getElement2D(*it);
 					ElemDef const& elemDef = elem.get();
 					for (auto n = 0; n < elemDef.size(); ++n)
 					{
-						std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
+
 						list[n] = elemDef[n];
 						nb2Delementnodes++;
 					}
-					std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
+
 					if ((elem.getType() == ELT_TRI) || (elem.getType() == ELT_TRI_THICK))
 					{
-						std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
+
 						m_entitymesh->InsertNextCell(VTK_TRIANGLE, elemDef.size(), list);
 					}
 					else
 					{
-						std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
+
 						m_entitymesh->InsertNextCell(VTK_QUAD, elemDef.size(), list);
 					}
 				}
 			}
 
 			//Push 3D elements for a particular entity
-			std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
+
 			for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
 				SId sid = m_fem.getGroupElements3D().getEntity(*it)->get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
@@ -318,7 +318,7 @@ namespace piper {
 				}
 			}
 
-			std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
+
 			// insert Points coordinates
 			unsigned int nbnodes = nb1Delementnodes + nb2Delementnodes + nb3Delementnodes;
 			vtkSmartPointer<vtkFloatArray> coords = vtkSmartPointer<vtkFloatArray>::New();
@@ -328,7 +328,7 @@ namespace piper {
 
 
 			//Push 1D points for a particular entity
-			std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
+
 			unsigned int node_iter = 0;
 			for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
 				SId sid = m_fem.getGroupElements1D().getEntity(*it)->get();
@@ -348,7 +348,7 @@ namespace piper {
 				}
 			}
 
-			std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
+
 
 			//Push 2D points for a particular entity
 			for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
@@ -368,7 +368,7 @@ namespace piper {
 				}
 			}
 
-			std::cout << "At line: " << __LINE__ << "Inside :" << __FUNCTION__ << std::endl;
+
 			//Push 3D points for a particular entity
 			for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
 				SId sid = m_fem.getGroupElements3D().getEntity(*it)->get();
