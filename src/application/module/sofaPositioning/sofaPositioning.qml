@@ -103,15 +103,25 @@ Item {
                                 }
                             }
                         }
-                        Button {
-                            id: resetButton
-                            text: "Reset"
-                            tooltip: "Reset the positioning"
-                            onClicked: {
-                                if(sofaScene)
-                                    sofaScene.reset();
+                        CheckBox {
+                            id: positioningAutoStop
+                            checked: false
+                            text: "auto stop"
+                        }
+                        Connections {
+                            target: sofaScene
+                            onPlayChanged: {
+                                if (positioningAutoStop.checked && sofaScene.play)
+                                    context.logStart("Positioning");
+                                if (positioningAutoStop.checked && !sofaScene.play)
+                                    context.logDone();
+                            }
+                            onStepEnd: {
+                                if (positioningAutoStop.checked && sofaScene.dataValue("@/odesolver.lastVelocity") < 1e-6) // TODO: as a user parameter ?
+                                    sofaScene.play = false;
                             }
                         }
+
                         FPSDisplay {
                             id: fpsDisplay
                             Layout.fillWidth: true
@@ -119,6 +129,15 @@ Item {
                             enabled: false
                             horizontalAlignment: Text.AlignHRight
                             verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+                    Button {
+                        id: resetButton
+                        text: "Reset"
+                        tooltip: "Reset the positioning"
+                        onClicked: {
+                            if(sofaScene)
+                                sofaScene.reset();
                         }
                     }
                     RowLayout {
