@@ -120,16 +120,24 @@ void Check::check()
 
 		// contacts
         if (model.metadata().contacts().size() > 0) {
+            bool warningOccured = false; // flag to add endl char when necessary
             out << INFO << "Contacts (" << model.metadata().contacts().size() << "): ";
             const Metadata::ContactCont& contacts = model.metadata().contacts();
             for (Metadata::ContactCont::const_iterator it = contacts.begin() ; it != contacts.end() ; ++it) {
+                if (warningOccured)
+                    out << endl;
+                warningOccured = false;
                 out << QString::fromStdString( it->second.name()) <<"(" << QString::fromStdString(hbm::EntityContactType_str[(unsigned int)it->second.type()]) << ":" <<
                     QString::fromStdString(it->second.entity1()) << " - " <<
                     QString::fromStdString(it->second.entity2()) << "), ";
-                if (model.metadata().entities().find(it->second.entity1()) == model.metadata().entities().end())
-                    out << endl << WARNING << "Entity " << QString::fromStdString(it->second.entity1()) << " does not exist" << endl;
-                if (model.metadata().entities().find(it->second.entity2()) == model.metadata().entities().end())
-                    out << endl << WARNING << "Entity " << QString::fromStdString(it->second.entity2()) << " does not exist" << endl;
+                if (model.metadata().entities().find(it->second.entity1()) == model.metadata().entities().end()) {
+                    out << endl << WARNING << "Entity " << QString::fromStdString(it->second.entity1()) << " does not exist";
+                    warningOccured=true;
+                }
+                if (model.metadata().entities().find(it->second.entity2()) == model.metadata().entities().end()) {
+                    out << endl << WARNING << "Entity " << QString::fromStdString(it->second.entity2()) << " does not exist";
+                    warningOccured=true;
+                }
             }
         }
         else
