@@ -2837,7 +2837,7 @@ void ModelDisplayGLWidget::PushSelectedCoordFrame(unsigned int frame_id,bool fra
 						pcb->push_back(1.0); 
 				
 						// CLIPPING ===========================================
-						if (f0[0] == NULL){
+						if (&f0[0] == NULL){
 							f0_old[0] = nodeorigin.getCoordX();		f0_old[1] = nodeorigin.getCoordY();		f0_old[2] = nodeorigin.getCoordZ();
 							f1_old[0] = nodefirstdir.getCoordX();	f1_old[1] = nodefirstdir.getCoordY();	f1_old[2] = nodefirstdir.getCoordZ();
 							f2_old[0] = nodefirstdir.getCoordX();	f2_old[1] = nodefirstdir.getCoordY();	f2_old[2] = nodefirstdir.getCoordZ();
@@ -3328,7 +3328,7 @@ vector<piper::hbm::Contour*> ModelDisplayGLWidget::getBodyRegion(piper::hbm::Met
 	}
 }
 
-void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
+void ModelDisplayGLWidget::contourDisplay(int body_region , int* contour_no){
 	 if(!Context::instance().model().empty()) {		 
 		Metadata& m_meta = Context::instance().model().metadata();
 		m_meta.m_hbm_contours.sort_all();
@@ -3398,14 +3398,14 @@ void ModelDisplayGLWidget::contourDisplay(int body_region , int contour_no){
 				//vpoints.clear();
 			}
 			else{
-				selectedContourNo = contour_no;
-				if (bodyRegion.at(contour_no)->contour_points.size()){
+				selectedContourNo = *contour_no;
+				if (bodyRegion.at(*contour_no)->contour_points.size()){
 					int flag = 0;
 					int j = 0;
-					for (vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(contour_no)->contour_points.begin(); itt != bodyRegion.at(contour_no)->contour_points.end(); ++itt){
-						x = bodyRegion.at(contour_no)->contour_points.at(j)->getCoordX();
-						y = bodyRegion.at(contour_no)->contour_points.at(j)->getCoordY();
-						z = bodyRegion.at(contour_no)->contour_points.at(j)->getCoordZ();
+					for (vector<piper::hbm::Node*>::iterator itt = bodyRegion.at(*contour_no)->contour_points.begin(); itt != bodyRegion.at(*contour_no)->contour_points.end(); ++itt){
+						x = bodyRegion.at(*contour_no)->contour_points.at(j)->getCoordX();
+						y = bodyRegion.at(*contour_no)->contour_points.at(j)->getCoordY();
+						z = bodyRegion.at(*contour_no)->contour_points.at(j)->getCoordZ();
 						pcoordcontourbuffer->push_back(x);
 						pcoordcontourbuffer->push_back(y);
 						pcoordcontourbuffer->push_back(z);
@@ -3937,7 +3937,7 @@ void ModelDisplayGLWidget::writeXML(string const& contourFile){
 					bodyR->InsertEndChild(contourR);
 
 					//circle data
-					if (bodyRegion.at(contour_no)->radius1 != NULL && bodyRegion.at(contour_no)->radius2 != NULL && bodyRegion.at(contour_no)->centre){
+					if (&bodyRegion.at(contour_no)->radius1 != NULL && &bodyRegion.at(contour_no)->radius2 != NULL && &bodyRegion.at(contour_no)->centre){
 						tinyxml2::XMLElement* circle = model.NewElement("circle");
 						contourR->InsertEndChild(circle);
 						tinyxml2::XMLElement* radius1 = model.NewElement("radius1");
@@ -4065,7 +4065,7 @@ void ModelDisplayGLWidget::singleContourPointDisplay(int body_region, int contou
 		double pt[3];
 		vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
 		if (bodyRegion.size()){
-			if (contourNo != NULL){
+			if (&contourNo != NULL){
 				if (bodyRegion.at(contourNo)->contour_points.size()){
 					pt[0] = bodyRegion.at(contourNo)->contour_points.at(pointNo)->getCoordX();
 					pt[1] = bodyRegion.at(contourNo)->contour_points.at(pointNo)->getCoordY();
@@ -4086,7 +4086,7 @@ void ModelDisplayGLWidget::addContourPoint(){
 		m_meta.m_hbm_contours.sort_all();
 		vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, selectedBodyRegionNo);
 		if (bodyRegion.size()){
-			if (selectedContourNo != NULL){
+			if (&selectedContourNo != NULL){
 				if (bodyRegion.at(selectedContourNo)->contour_points.size()){
 					int i = 0;
 					for (auto it = bodyRegion.at(selectedContourNo)->contour_points.begin(); it != bodyRegion.at(selectedContourNo)->contour_points.end();it++){
@@ -4094,7 +4094,7 @@ void ModelDisplayGLWidget::addContourPoint(){
                             piper::hbm::Node* newnode = new Node();
                             newnode->setCoord(plottedPoint[0], plottedPoint[1], plottedPoint[2]);
 							bodyRegion.at(selectedContourNo)->contour_points.insert(it, newnode);
-							contourDisplay(selectedBodyRegionNo, selectedContourNo);
+							contourDisplay(selectedBodyRegionNo, &selectedContourNo);
 							break;
 						}
 						i++;
@@ -4117,7 +4117,7 @@ void ModelDisplayGLWidget::removeContourPoint(){
 		m_meta.m_hbm_contours.sort_all();
 		vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, selectedBodyRegionNo);
 		if (bodyRegion.size()){
-			if (selectedContourNo != NULL){
+			if (&selectedContourNo != NULL){
 				if (bodyRegion.at(selectedContourNo)->contour_points.size()){
 					int i = 0;
 					for (auto it = bodyRegion.at(selectedContourNo)->contour_points.begin(); it != bodyRegion.at(selectedContourNo)->contour_points.end(); it++){
@@ -4125,7 +4125,7 @@ void ModelDisplayGLWidget::removeContourPoint(){
 							bodyRegion.at(selectedContourNo)->contour_points.erase(it);
 							vpoints.clear();
 							cpoints.clear();
-							contourDisplay(selectedBodyRegionNo, selectedContourNo);
+							contourDisplay(selectedBodyRegionNo, &selectedContourNo);
 							break;
 						}
 						i++;
@@ -4146,13 +4146,13 @@ void ModelDisplayGLWidget::modifyContourPoint(){
 		m_meta.m_hbm_contours.sort_all();
 		vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, selectedBodyRegionNo);
 		if (bodyRegion.size()){
-			if (selectedContourNo != NULL){
+			if (&selectedContourNo != NULL){
 				if (bodyRegion.at(selectedContourNo)->contour_points.size()){
 					int i = 0;
 					for (auto it = bodyRegion.at(selectedContourNo)->contour_points.begin(); it != bodyRegion.at(selectedContourNo)->contour_points.end(); it++){
 						if (i == selectedContourPtNo){
 							bodyRegion.at(selectedContourNo)->contour_points.at(i)->setCoord(plottedPoint[0], plottedPoint[1], plottedPoint[2]);
-							contourDisplay(selectedBodyRegionNo, selectedContourNo);
+							contourDisplay(selectedBodyRegionNo, &selectedContourNo);
 							break;
 						}
 						i++;
@@ -4483,7 +4483,7 @@ void ModelDisplayGLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 
 			ModelDisplayGLWidget::Line line = screenToWorld(event->x(), event->y());
 
-			if (draw_plane_pt1[0] == NULL){
+			if (&draw_plane_pt1[0] == NULL){
 				draw_plane_pt1[0] = line.x1;			draw_plane_pt1[1] = line.y1;			draw_plane_pt1[2] = line.z1;
 				draw_plane_pt2[0] = line.x1;			draw_plane_pt2[1] = line.y1;			draw_plane_pt2[2] = line.z1;
 

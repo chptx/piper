@@ -65,7 +65,7 @@ public:
 	std::string FindExtension(const std::string& uri);
 	
 	void readContourFile(std::string const& file);
-	void contourDisplay(int body_region, int contour_no = NULL);
+	void contourDisplay(int body_region, int* contour_no = NULL);
 	void renderContours();
 	double contourPoints[9];
 	void contourFrames(double contourPoints[9]);

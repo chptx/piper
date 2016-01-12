@@ -199,7 +199,7 @@ namespace iit {
 			modelDisplayGLWidget->vpoints.clear();
 			prevBodyRegionNumb = bodyRegionNumb;
 		}
-		modelDisplayGLWidget->contourDisplay(bodyRegionNumb, contourNumb);
+		modelDisplayGLWidget->contourDisplay(bodyRegionNumb, &contourNumb);
 		modelDisplayGLWidget->update();
 	}
 
