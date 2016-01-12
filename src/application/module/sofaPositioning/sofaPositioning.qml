@@ -252,12 +252,20 @@ Item {
                             CheckBox {
                                 text: "Bones"
                                 checked: true
-                                onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowBones", checked)
+                                onClicked: {
+                                    sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowBones", checked)
+                                    if (!sofaScene.playing)
+                                        sofaScene.step(); // needed to update bone mesh positions
+                                }
                             }
                             CheckBox {
                                 text: "Skin"
                                 checked: true
-                                onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSkin", checked)
+                                onClicked: {
+                                    sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSkin", checked);
+                                    if (!sofaScene.playing)
+                                        sofaScene.step(); // needed to update skin mesh positions
+                                }
                             }
                             CheckBox {
                                 text: "Environment"
