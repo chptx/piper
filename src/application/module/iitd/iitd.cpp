@@ -136,10 +136,10 @@ namespace iit {
 	}
 
 	void iitd::clipPlane(){
-		if (clipAxis == NULL){
+		if (&clipAxis == NULL){
 			clipAxis = 1;
 		}
-		if (clipSide == NULL){
+		if (&clipSide == NULL){
 			clipSide = 0;
 		}
 

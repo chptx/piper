@@ -3946,7 +3946,7 @@ void ModelDisplayGLWidget::writeXML(string const& contourFile){
 						tinyxml2::XMLElement* radius2 = model.NewElement("radius2");
 						radius2->SetText(bodyRegion.at(contour_no)->radius2);
 						circle->InsertEndChild(radius2);
-						if (bodyRegion.at(contour_no)->centre->getId() != NULL){
+						if (&bodyRegion.at(contour_no)->centre->getId() != NULL){
 							nodeId = bodyRegion.at(contour_no)->centre->getId();
 							tinyxml2::XMLElement* centre = model.NewElement("centre");
 							ostringstream node_id;

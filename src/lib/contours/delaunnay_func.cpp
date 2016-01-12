@@ -32,8 +32,7 @@ namespace piper {
 			ofstream data("Command.txt");
 			data << command << std::endl;
 			data.close();
-			system(command.c_str());
-
+			int i = system(command.c_str());
 		}
 
 		void DelaunnayFunc::readTetNodeListFile(string node_fileName){

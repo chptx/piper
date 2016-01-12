@@ -757,7 +757,12 @@ namespace piper {
 			ofstream data("Command.txt");
 			data << command << endl;
 			data.close();
-			system(command.c_str());
+			if (system(command.c_str())){
+//				exit(EXIT_SUCCESS);
+			}
+			else{
+				exit(EXIT_FAILURE);
+			}
 		}
 
 
