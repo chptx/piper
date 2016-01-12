@@ -37,7 +37,7 @@ Item {
             if (!context.hasModel)
                 return;
 //            return;
-            if (sofaScene.status === SofaScene.Ready) {
+            if (sofaScene.ready) {
                 if (sofaPositioning.scenePreparation) {
                     sofaPositioning.scenePreparation = false;
                     sofaScene.source = "file:scenePositioning.py";
@@ -146,7 +146,7 @@ Item {
                             checked: moduleParameter.PhysPosi_boneCollision
                             enabled: moduleParameter.PhysPosi_boneCollision
                             onCheckedChanged: {
-                                if (sofaScene.status === SofaScene.Ready)
+                                if (sofaScene.ready)
                                     sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setBoneCollision", checked);
                             }
                         }
@@ -222,7 +222,7 @@ Item {
             Connections {
                 target: sofaScene
                 onStatusChanged: {
-                    if (sofaScene.status === SofaScene.Ready && !scenePreparation) {
+                    if (sofaScene.ready && !scenePreparation) {
                         jointController.init();
                     }
                 }
@@ -234,7 +234,7 @@ Item {
             Connections {
                 target: sofaScene
                 onStatusChanged: {
-                    if (sofaScene.status === SofaScene.Ready && !scenePreparation) {
+                    if (sofaScene.ready && !scenePreparation) {
                         frameController.init();
                     }
                 }

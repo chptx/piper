@@ -75,7 +75,7 @@ Item {
             if (!context.hasModel)
                 return;
 //            return;
-            if (sofaScene.status === SofaScene.Ready) {
+            if (sofaScene.ready) {
                 if (root.scenePreparation) {
                     root.scenePreparation = false;
                     sofaScene.source = "file:scenePositioning.py";
