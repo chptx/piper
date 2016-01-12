@@ -261,12 +261,10 @@ namespace piper {
 
         void MeshOptimizing::onOptimStarted() {
             Context::instance().setBusyModel(true);
-            Context::instance().isBusyChanged();
         }
 
         void MeshOptimizing::onOptimFinished() {
             Context::instance().setBusyModel(false);
-            Context::instance().isBusyChanged();
             Context::log() << DONE << lendl;
             emit qualityStatusChanged();
             emit modelChanged();
