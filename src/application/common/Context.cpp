@@ -585,6 +585,7 @@ void Context::setModelProperties(std::string const& lengthUnit)
         for (std::vector<std::vector<std::string>>::const_iterator it = v_env.begin(); it != v_env.end(); ++it) {
             addenvModel((*it)[0], (*it)[1], (*it)[2], (*it)[3], m_projectAction);
         }
+        m_env.scaleEnvModels(model().metadata().lengthUnit());
 
         //BodyDimDB 
         element = project.RootElement()->FirstChildElement("BodyDimDB");
@@ -662,12 +663,6 @@ void Context::setModelProperties(std::string const& lengthUnit)
         if (!isBusy()) {
             Context::log() << DONE << lendl;
             checkRequired();
-
-            // scale envirronment model
-            if (m_env.getNumberenvironment() > 0){
-                m_env.scaleEnvModels(model().metadata().lengthUnit());
-            }
-
         }
 
     }
