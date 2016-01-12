@@ -1072,7 +1072,7 @@ void ModelDisplayGLWidget::pushElement(piper::hbm::Id id, const piper::hbm::Elem
 		}
 	}
     else if (elementType == ElementType::ELT_PENTA){
-		int itri[3] = { x, y, z };
+		int itri[3] = { int(x), int(y), int(z) };
 		for (int j = 0; j < 3; ++j)
 		{
 			if (MODIFIED_STATE == true){
@@ -1152,7 +1152,7 @@ void ModelDisplayGLWidget::pushElement(piper::hbm::Id id, const piper::hbm::Elem
 		}
 	}
     else if (elementType == ElementType::ELT_HEXA){
-		int itri[3] = { x, y, z };
+		int itri[3] = { int(x), int(y), int(z) };
 		for (int i = 0; i < 3; ++i)
 		{
 			if (MODIFIED_STATE == true){

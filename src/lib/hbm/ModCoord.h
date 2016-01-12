@@ -35,6 +35,12 @@ namespace piper {
 			bool modified;
 	};
 	
+
+
+
+//		backup_cord();
+//		swap_cord();
+//		check_cord();
 	}
 
 }
