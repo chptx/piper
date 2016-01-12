@@ -43,7 +43,7 @@ class PIPERCOMMON_EXPORT Context : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(bool checkRequired NOTIFY checkRequired) // TODO this property / signal should not exist
-	Q_PROPERTY(bool isBusy READ isBusy NOTIFY isBusyChanged)
+    Q_PROPERTY(bool isBusy READ isBusy NOTIFY busyChanged)
 	Q_PROPERTY(bool hasModel READ hasModel NOTIFY modelChanged)
     //Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
 	Q_PROPERTY(QUrl projectFile READ projectFile NOTIFY projectFileChanged)
@@ -56,10 +56,7 @@ public:
     /// @return the unique context
     static Context& instance();
 
-    void setBusyProject(bool busy);
-	void setBusyModel(bool busy);
-	void setBusyTarget(bool busy);
-	void setBusyEnv(bool busy);
+    void setBusy(bool busy);
 	bool isBusy() const;
 
     /** @return a safe temporary dir to be used in the piper application
@@ -172,7 +169,7 @@ public slots:
     void logFailed(QString const& message);
 
 signals:
-    void isBusyChanged();
+    void busyChanged();
 	//void modelFileChanged();
 	void projectFileChanged();
 	void modelChanged();
@@ -205,7 +202,7 @@ private:
     QFutureWatcher<void> m_targetOperationWatcher;
 	QFutureWatcher<void> m_envOperationWatcher;
 
-	bool m_isBusyProject, m_isBusyModel, m_isBusyTarget, m_isBusyEnv; ///< Is the application busy related to a specific watcher? to notify the GUI
+    bool m_isBusy; ///< Is the application busy ? to notify the GUI
     // boolean: true if current operation are related to open/save project operations
     bool m_projectAction;
     QUrl m_projectFile; ///< current project file

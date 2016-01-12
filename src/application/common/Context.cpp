@@ -95,10 +95,7 @@ namespace piper {
     }
 
     Context::Context()
-        : m_isBusyProject(false)
-        , m_isBusyModel(false)
-        , m_isBusyTarget(false)
-        , m_isBusyEnv(false)
+        : m_isBusy(false)
         , m_projectFile()
         , m_projectAction(true)
         , m_model()
@@ -124,39 +121,15 @@ namespace piper {
     }
 
     bool Context::isBusy() const {
-        return (m_isBusyProject | m_isBusyModel | m_isBusyTarget | m_isBusyEnv);
+        return m_isBusy;
     }
 
-    void Context::setBusyProject(bool busy)
+    void Context::setBusy(bool busy)
     {
-        if (m_isBusyProject != busy) {
-            m_isBusyProject = busy;
-            emit isBusyChanged();
-        }
-    }
-
-    void Context::setBusyModel(bool busy)
-    {
-        if (m_isBusyModel != busy) {
-            m_isBusyModel = busy;
-            emit isBusyChanged();
-        }
-    }
-
-    void Context::setBusyTarget(bool busy)
-    {
-        if (m_isBusyTarget != busy) {
-            m_isBusyTarget = busy;
-            emit isBusyChanged();
-        }
-    }
-
-    void Context::setBusyEnv(bool busy)
-    {
-        if (m_isBusyEnv != busy) {
-            m_isBusyEnv = busy;
-            emit isBusyChanged();
-        }
+        if (m_isBusy == busy)
+            return;
+        m_isBusy = busy;
+        emit busyChanged();
     }
 
     void Context::clearLog()
@@ -458,34 +431,34 @@ void Context::setModelProperties(std::string const& lengthUnit)
 
     void Context::onEnvOperationStarted()
     {
-        setBusyEnv(true);
+        setBusy(true);
     }
 
     void Context::onModelOperationStarted()
     {
-        setBusyModel(true);
+        setBusy(true);
     }
 
     void Context::onProjectOperationStarted()
     {
-        setBusyProject(true);
+        setBusy(true);
     }
 
     void Context::onTargetOperationStarted()
     {
-        setBusyTarget(true);
+        setBusy(true);
     }
 
     void Context::onModelOperationFinished()
     {
-        setBusyModel(false);
+        setBusy(false);
         operationAfterOperationsFinished();
         modelChanged();
     }
 
     void Context::onProjectOperationFinished()
     {
-        setBusyProject(false);
+        setBusy(false);
         operationAfterOperationsFinished();
         projectFileChanged();
         modelChanged();
@@ -495,7 +468,7 @@ void Context::setModelProperties(std::string const& lengthUnit)
 
     void Context::onEnvOperationFinished()
     {
-        setBusyEnv(false);
+        setBusy(false);
         operationAfterOperationsFinished();
         envChanged();
     }
@@ -546,7 +519,7 @@ void Context::setModelProperties(std::string const& lengthUnit)
     void Context::onTargetOperationFinished()
     {
         m_target.convertToUnit(units::strToLength.at(m_model.metadata().lengthUnit()));
-        setBusyTarget(false);
+        setBusy(false);
         operationAfterOperationsFinished();
         targetChanged();
     }
