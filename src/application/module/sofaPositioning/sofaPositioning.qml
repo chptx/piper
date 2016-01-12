@@ -117,7 +117,7 @@ Item {
                                     context.logDone();
                             }
                             onStepEnd: {
-                                if (positioningAutoStop.checked && sofaScene.dataValue("@/odesolver.lastVelocity") < 1e-6) // TODO: as a user parameter ?
+                                if (positioningAutoStop.checked && sofaScene.dataValue("@/odesolver.lastVelocity") < 1e-6) // TODO: threshold as a user parameter ?
                                     sofaScene.play = false;
                             }
                         }
@@ -130,14 +130,15 @@ Item {
                             horizontalAlignment: Text.AlignHRight
                             verticalAlignment: Text.AlignVCenter
                         }
-                    }
-                    Button {
-                        id: resetButton
-                        text: "Reset"
-                        tooltip: "Reset the positioning"
-                        onClicked: {
-                            if(sofaScene)
-                                sofaScene.reset();
+                        Button {
+                            id: resetButton
+                            text: "Reset"
+                            tooltip: "Reset the positioning"
+                            Layout.alignment: Qt.AlignRight
+                            onClicked: {
+                                if(sofaScene)
+                                    sofaScene.reset();
+                            }
                         }
                     }
                     RowLayout {
