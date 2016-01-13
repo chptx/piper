@@ -3083,6 +3083,10 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 
+
+//			main_repo.DelaunayHipRepositioning(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
+
+
 //@a			main_repo.Left_Hip_Repositioning(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 
 
@@ -3092,7 +3096,8 @@ void ModelDisplayGLWidget::repositioning(){
 
 			main_repo.ReposContourHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 
-			
+				
+			main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, true);
 
 
 //			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
@@ -3237,7 +3242,6 @@ void ModelDisplayGLWidget::personalize(std::vector<double> vals){
 	FEModel& fem1 = Context::instance().model().fem(); //shortcut
 
 	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
-	double flexion_angle = reposAngle;
 
 	Context::log() << "Parallelization starts" << lendl;
 	main_repo.Personalization(fem, &m_meta.m_hbm_contours, m_meta.cont_det, vals);

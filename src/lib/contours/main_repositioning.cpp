@@ -4671,6 +4671,7 @@ namespace piper {
 		void MainRepositioning::ReposContourHip(double angle, std::vector<hbm::Node*> vec_spline_new, set<hbm::Id> sidnodes, set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent){
 
 
+			std::vector<Node> initial_hip;
 
 			std::ofstream hip_result("hip_result.txt");
 			float ratio = 0;
@@ -4762,13 +4763,13 @@ namespace piper {
 
 			vector<Contour*> base;
 			base.insert(base.end(), meta_ent.m_hbm_contours.Left_Ankle_to_Calf.begin(), meta_ent.m_hbm_contours.Left_Ankle_to_Calf.end());
-			base.insert(base.end(), meta_ent.m_hbm_contours.Left_Thigh.begin(), meta_ent.m_hbm_contours.Left_Thigh.end());
+			base.insert(base.end(), meta_ent.m_hbm_contours.Left_Thigh.begin()+1, meta_ent.m_hbm_contours.Left_Thigh.end());
 			base.insert(base.end(), meta_ent.m_hbm_contours.Left_Foot.begin(), meta_ent.m_hbm_contours.Left_Foot.end());
 			base.insert(base.end(), meta_ent.m_hbm_contours.Left_Knee_lower.begin(), meta_ent.m_hbm_contours.Left_Knee_lower.end());
 			base.insert(base.end(), meta_ent.m_hbm_contours.Right_Knee_lower.begin(), meta_ent.m_hbm_contours.Right_Knee_lower.end());
 			base.insert(base.end(), meta_ent.m_hbm_contours.Right_Ankle_to_Calf.begin(), meta_ent.m_hbm_contours.Right_Ankle_to_Calf.end());
 			base.insert(base.end(), meta_ent.m_hbm_contours.Right_Foot.begin(), meta_ent.m_hbm_contours.Right_Foot.end());
-			base.insert(base.end(), meta_ent.m_hbm_contours.Right_Thigh.begin(), meta_ent.m_hbm_contours.Right_Thigh.end());
+			base.insert(base.end(), meta_ent.m_hbm_contours.Right_Thigh.begin()+1, meta_ent.m_hbm_contours.Right_Thigh.end());
 
 
 			hip_result << "base size" << base.size() << std::endl;
@@ -4776,11 +4777,12 @@ namespace piper {
 			for (int i = 0; i < base.size(); i++)
 			{
 				for (int j = 0; j < base.at(i)->contour_points.size(); j++){
-					if (base.at(i)->contour_points.at(j)->getCoordY()<0)
+					if (base.at(i)->contour_points.at(j)->getCoordY() < 0){
 						lselector.push_back(base.at(i)->contour_points.at(j));
-					else
+					}
+					else{
 						rselector.push_back(base.at(i)->contour_points.at(j));
-
+					}
 				}
 			}
 			hip_result << "lselector size" << lselector.size() << std::endl;
@@ -4791,10 +4793,33 @@ namespace piper {
 			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
 			{
 				for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++){
+					meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordX() = -meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordX();
+					meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordZ() = -meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordZ();
+
 					hipn.push_back(meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j));
+
 
 				}
 			}
+			for (int j = 0; j < meta_ent.m_hbm_contours.Left_Thigh.at(0)->contour_points.size(); j++){
+				hipn.push_back(meta_ent.m_hbm_contours.Left_Thigh.at(0)->contour_points.at(j));
+
+			}
+			for (int j = 0; j < meta_ent.m_hbm_contours.Right_Thigh.at(0)->contour_points.size(); j++){
+				hipn.push_back(meta_ent.m_hbm_contours.Right_Thigh.at(0)->contour_points.at(j));
+
+			}
+
+			for (int i = 0; i < hipn.size(); i++){
+				initial_hip.push_back(*hipn.at(i));
+			}
+			for (int i = 0; i < lselector.size(); i++){
+				initial_hip.push_back(*lselector.at(i));
+			}
+			for (int i = 0; i < rselector.size(); i++){
+				initial_hip.push_back(*rselector.at(i));
+			}
+
 			hip_result << "hipn size" << hipn.size() << std::endl;
 
 
@@ -4911,7 +4936,14 @@ namespace piper {
 			double plane_disl = 0;
 			double plane_disr = 0;
 
-			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
+
+
+			for (int i = 0; i < hipn.size(); i++){
+				Node* it = hipn.at(i);
+				plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
+			}
+
+/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
 			{
 				for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
 				{
@@ -4919,9 +4951,15 @@ namespace piper {
 					plane_disr = max(abs((vectors(*it).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())), plane_disr);
 				}
 			}
+*/
 			hip_result << "plane_disr" << plane_disr << std::endl;
 
-			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
+			for (int i = 0; i < hipn.size(); i++){
+				Node* it = hipn.at(i);
+				plane_disl = max(abs((vectors(*it).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())), plane_disl);
+			}
+
+/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
 			{
 				for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
 				{
@@ -4930,12 +4968,23 @@ namespace piper {
 				}
 			}
 
+*/
 			hip_result << "plane_disl" << plane_disl << std::endl;
 
 			std::vector<Node*> tempnodes3, tempnodes4;
 			//tempnode3 for left leg
 			//tempnode4 for right leg
-			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
+
+			for (int i = 0; i < hipn.size(); i++){
+				Node* m = hipn.at(i);
+				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.1*plane_disl)
+				{
+					tempnodes3.push_back(m);
+				}
+			}
+
+
+/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
 			{
 				for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
 				{
@@ -4946,11 +4995,24 @@ namespace piper {
 					}
 				}
 			}
+*/
+
 
 			hip_result << "tempnodes3 size" << tempnodes3.size() << std::endl;
 
 
-			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
+
+			for (int i = 0; i < hipn.size(); i++){
+				Node* m = hipn.at(i);
+				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.1*plane_disr)
+				{
+					tempnodes4.push_back(m);
+				}
+			}
+
+
+
+/*			for (int i = 0; i < meta_ent.m_hbm_contours.Hip.size(); i++)
 			{
 				for (int j = 0; j < meta_ent.m_hbm_contours.Hip.at(i)->contour_points.size(); j++)
 				{
@@ -4961,9 +5023,9 @@ namespace piper {
 					}
 				}
 			}
-
+*/
 			hip_result << "tempnodes4 size" << tempnodes4.size() << std::endl;
-
+			hip_result << "hey size is " << lselector.size() << std::endl;
 
 			for (int i = 0; i<lselector.size(); i++)
 			{
@@ -4994,7 +5056,7 @@ namespace piper {
 
 				theta = 500;
 				final = 0;
-				if (mapld[i] < lmax / 6)
+				if (!mapld[i])
 				{
 					while (ratio < 1){
 						mid = repo.tpointOnCubicBezier(vec_spline_new, ratio, f);
@@ -5054,7 +5116,7 @@ namespace piper {
 				theta = 500;
 				////////////  adding more //////////////
 				final = 0;
-				if (maprd[i] < rmax / 6)
+				if (!maprd[i])
 				{
 					while (ratio < 1){
 						mid = repo.tpointOnCubicBezier(vec_spline_new, ratio, f);
@@ -5135,6 +5197,7 @@ namespace piper {
 
 
 
+			std::vector<Node> final_hip;
 
 
 			int num = 0;
@@ -5143,22 +5206,213 @@ namespace piper {
 			contour_after_hip << "*NODE";
 			for (int j = 0; j<hipn.size(); j++)
 			{
+				final_hip.push_back(*hipn.at(j));
 				contour_after_hip << std::endl << setw(8) << num++ << setw(16) << hipn.at(j)->getCoordX() << setw(16) << hipn.at(j)->getCoordY() << setw(16) << hipn.at(j)->getCoordZ();
 			}
 			for (int j = 0; j<lselector.size(); j++)
 			{
+				final_hip.push_back(*lselector.at(j));
+
 				contour_after_hip << std::endl << setw(8) << num++ << setw(16) << lselector.at(j)->getCoordX() << setw(16) << lselector.at(j)->getCoordY() << setw(16) << lselector.at(j)->getCoordZ();
 			}
 			for (int j = 0; j<rselector.size(); j++)
 			{
+				final_hip.push_back(*rselector.at(j));
+
 				contour_after_hip << std::endl << setw(8) << num++ << setw(16) << rselector.at(j)->getCoordX() << setw(16) << rselector.at(j)->getCoordY() << setw(16) << rselector.at(j)->getCoordZ();
 			}
 			contour_after_hip << std::endl << "*END";
 
 
 
+			int size_t;
+
+			repo.write_delaunay_input_file_hip("hip_initial_contours.k", true, initial_hip);
+			repo.write_delaunay_input_file_hip("hip_final_contours.k", true, final_hip);
+
+
+
+
+
+
+/*			size_t = meta_ent.m_hbm_contours.Left_Thigh.size();
+
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+
+				cur_contour = meta_ent.m_hbm_contours.Left_Thigh.at(j)->contour_points;
+
+				// Flexion the contour
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					meta_ent.m_hbm_contours.Left_Thigh.at(j)->final_contour_points.push_back(**it);
+				}
+
+			}
+
+			size_t = meta_ent.m_hbm_contours.Right_Thigh.size();
+
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+
+				cur_contour = meta_ent.m_hbm_contours.Right_Thigh.at(j)->contour_points;
+
+				// Flexion the contour
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					meta_ent.m_hbm_contours.Right_Thigh.at(j)->final_contour_points.push_back(**it);
+				}
+
+			}
+			size_t = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.size();
+
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+
+				cur_contour = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->contour_points;
+
+				// Flexion the contour
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->final_contour_points.push_back(**it);
+				}
+
+			}
+
+			size_t = meta_ent.m_hbm_contours.Right_Ankle_to_Calf.size();
+
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+
+				cur_contour = meta_ent.m_hbm_contours.Right_Ankle_to_Calf.at(j)->contour_points;
+
+				// Flexion the contour
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					meta_ent.m_hbm_contours.Right_Ankle_to_Calf.at(j)->final_contour_points.push_back(**it);
+				}
+
+			}
+			size_t = meta_ent.m_hbm_contours.Right_Knee_lower.size();
+
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+
+				cur_contour = meta_ent.m_hbm_contours.Right_Knee_lower.at(j)->contour_points;
+
+				// Flexion the contour
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					meta_ent.m_hbm_contours.Right_Knee_lower.at(j)->final_contour_points.push_back(**it);
+				}
+
+			}
+			size_t = meta_ent.m_hbm_contours.Left_Knee_lower.size();
+
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+
+				cur_contour = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->contour_points;
+
+				// Flexion the contour
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->final_contour_points.push_back(**it);
+				}
+
+			}
+			size_t = meta_ent.m_hbm_contours.Right_Foot.size();
+
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+
+				cur_contour = meta_ent.m_hbm_contours.Right_Foot.at(j)->contour_points;
+
+				// Flexion the contour
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					meta_ent.m_hbm_contours.Right_Foot.at(j)->final_contour_points.push_back(**it);
+				}
+
+			}
+			size_t = meta_ent.m_hbm_contours.Left_Foot.size();
+
+			for (int j = 0; j<size_t; j++){
+				vector<Node*> cur_contour, rotated_contour;
+
+				cur_contour = meta_ent.m_hbm_contours.Left_Foot.at(j)->contour_points;
+
+				// Flexion the contour
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					meta_ent.m_hbm_contours.Left_Foot.at(j)->final_contour_points.push_back(**it);
+				}
+
+			}
+
+
+
+			repo.write_delaunay_input_file_2("Left_knee_contour.k", true, false, m_hbm_contours, all_bones_initial);
+			repo.write_delaunay_input_file_2("Left_knee_contour_final_run.k", true, true, m_hbm_contours, all_bones_final);
+
+			*/
+
+
 
 		}
+
+
+		void MainRepositioning::DelaunayPersonalizationHip(set<hbm::Id>* sidnodes, FEModel& fem1, std::map<Id, ModCoord>* modcords, bool del_map){
+
+
+
+
+			vector<Node*> list_hip_ini;
+			list_hip_ini.clear();
+
+
+
+			for (auto it = sidnodes->begin(); it != sidnodes->end(); it++)
+			{
+				list_hip_ini.push_back(fem1.get<Node>(*it));
+
+			}
+
+
+
+
+
+			/*******************************************Flesh Nodes*************************************************************************/
+			std::vector<point> vec_point;
+			vec_point.clear();
+
+			if (del_map == true){
+				vec_point = dmp.call_delaunay("hip_initial_contours.node", "hip_final_contours.node", list_hip_ini);
+			}
+			else{
+				vec_point = dmp.call_delaunay_2("hip_initial_contours.node", "hip_final_contours.node", list_hip_ini);
+			}
+			for (int i = 0; i < vec_point.size(); i++){
+				Node* p = fem1.get<Node>(vec_point.at(i).point_id);
+				double x = vec_point.at(i).p_x;
+				double y = vec_point.at(i).p_y;
+				double z = vec_point.at(i).p_z;
+				p->setCoord(x, y, z);
+			}
+
+
+
+
+
+
+
+
+
+
+
+		}
+
+
 
 }
 }

@@ -682,8 +682,6 @@ void Metadata::read_contour(std::string filename, std::vector<Node*>* noddie, st
 							iss_line5 >> p1;
 							if ((p1 != 0) & (p1 <= 99999999))
 							{
-
-
 								Node* a = hash_point[p1];
 								p_vec.push_back(a);
 							}

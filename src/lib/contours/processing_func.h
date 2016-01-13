@@ -118,6 +118,9 @@ public:
 
 	void write_delaunay_input_file_3(std::string filename, bool k_file, std::vector<hbm::Node> all_cont);
 
+	void write_delaunay_input_file_hip(std::string filename, bool k_file, std::vector<hbm::Node> all_cont);
+
+	
 
 
 void write_delaunay_input_file_2(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node> all_bones);
