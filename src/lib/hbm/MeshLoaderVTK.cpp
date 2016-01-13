@@ -235,6 +235,7 @@ namespace piper {
 
 		void vtkUnstructuredGridPIPER::setEntityMesh(Entity entity, FEModel& m_fem) {
 			
+			m_fem.setMeshDef_INDEX();
 
 			//Get the elements for an Entity
 			SId const& groupElement1D = entity.groupElement1D;
@@ -341,7 +342,7 @@ namespace piper {
 						coord[0] = node.getCoordX();
 						coord[1] = node.getCoordY();
 						coord[2] = node.getCoordZ();
-						coords->SetTuple(node_iter, coord);
+						coords->SetTuple(node.getId(), coord);
 						node_iter++;
 					}
 
@@ -362,7 +363,7 @@ namespace piper {
 						coord[0] = node.getCoordX();
 						coord[1] = node.getCoordY();
 						coord[2] = node.getCoordZ();
-						coords->SetTuple(node_iter, coord);
+						coords->SetTuple(node.getId(), coord);
 						node_iter++;
 					}
 				}
@@ -381,7 +382,7 @@ namespace piper {
 						coord[0] = node.getCoordX();
 						coord[1] = node.getCoordY();
 						coord[2] = node.getCoordZ();
-						coords->SetTuple(node_iter, coord);
+						coords->SetTuple(node.getId(), coord);
 						node_iter++;
 					}
 				}
@@ -392,9 +393,10 @@ namespace piper {
 			points->SetData(coords);
 			m_entitymesh->SetPoints(points);
 
-
+			m_fem.setMeshDef_NID();
 		}
 
+		
 
 
     } //hbm
