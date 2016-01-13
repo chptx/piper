@@ -401,13 +401,6 @@ void Context::setModelProperties(std::string const& lengthUnit)
         environment().deleteEnvironmentModel(name);
     }
 
-
-
-    //QUrl Context::modelFile() const
-    //{
-    //    return m_modelFile;
-    //}
-
     QUrl Context::projectFile() const
     {
         return m_projectFile;

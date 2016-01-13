@@ -44,7 +44,6 @@ class PIPERCOMMON_EXPORT Context : public QObject
     Q_OBJECT
     Q_PROPERTY(bool isBusy READ isBusy NOTIFY busyChanged)
 	Q_PROPERTY(bool hasModel READ hasModel NOTIFY modelChanged)
-    //Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
 	Q_PROPERTY(QUrl projectFile READ projectFile NOTIFY projectFileChanged)
 	Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
     Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
@@ -64,8 +63,6 @@ public:
 
 	bool hasModel() { return !m_model.empty(); }
 
-	//QStringList availableSourceFormat() const;
-    QUrl modelFile() const;
 	QUrl projectFile() const;
 
     /// @return the current hbm::HumanBodyModel
@@ -178,7 +175,6 @@ signals:
 	void targetChanged();
 	void envChanged();
     void logMessageChanged();
-    void checkRequired(); // TODO: this breaks the logic/semantic of signals/slots !
 
 private:
 //    FRIEND_TEST(common_test, read);
@@ -204,9 +200,7 @@ private:
     // boolean: true if current operation are related to open/save project operations
     bool m_projectAction;
     QUrl m_projectFile; ///< current project file
-	//std::string m_projectPath;
-	//std::string m_projectName;
-	//QUrl m_modelFile; ///< current model
+
     hbm::HumanBodyModel m_model;
 	hbm::EnvironmentModels m_env;
 
