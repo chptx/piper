@@ -56,7 +56,6 @@ public:
     /// @return the unique context
     static Context& instance();
 
-    void setBusy(bool busy);
 	bool isBusy() const;
 
     /** @return a safe temporary dir to be used in the piper application
@@ -138,6 +137,8 @@ public:
     }
 
 public slots:
+    void setBusy(bool busy=true);
+    void setNotBusy() {setBusy(false);}
 	void newEmptyProject();
 	void openProject(const QUrl& projectFile) { openProject(projectFile.toLocalFile().toStdString()); }
 	void saveProject(const QUrl& projectFile) { saveProject(projectFile.toLocalFile().toStdString()); }
