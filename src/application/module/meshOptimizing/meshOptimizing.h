@@ -59,7 +59,7 @@ public:
     virtual void construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum) = 0;
     virtual void setThreshold(QString& metric, const QVariant &value) = 0;
     virtual double getThreshold(QString& metric) const = 0;
-    virtual std::map<meshoptimizer::QualityMetrics, double>& getThreshold() { return m_threshold; };
+    virtual std::map<meshoptimizer::QualityMetrics, double>& getThreshold() { return m_threshold; }
     QList<TableQualityItem*> items;
     void clear();
 
