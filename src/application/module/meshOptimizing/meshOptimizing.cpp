@@ -225,8 +225,7 @@ namespace piper {
                 SLOT(onOptimStarted()));
             connect(&m_optimWatcher, SIGNAL(finished()),
                 SLOT(onOptimFinished()));
-            Context::log() << START << "Initialize Mesh Optimizer module " << lendl;
-            Context::log() << DONE << lendl;
+            Context::log() << INFO << "Mesh Optimizer module initialized" << lendl;
         }
 
         MeshOptimizing::~MeshOptimizing() { }
@@ -260,12 +259,11 @@ namespace piper {
         }
 
         void MeshOptimizing::onOptimStarted() {
-            Context::instance().setBusy(true);
+            Context::instance().setBusy();
         }
 
         void MeshOptimizing::onOptimFinished() {
-            Context::instance().setBusy(false);
-            Context::log() << DONE << lendl;
+            Context::instance().setNotBusy();
             emit qualityStatusChanged();
             emit modelChanged();
             emit optimStatusChanged();
@@ -277,11 +275,11 @@ namespace piper {
 
         
         void MeshOptimizing::optimMesh(){
-            Context::log() << START << QStringLiteral("Apply mesh optimization...") << lendl;
             m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doOptimMesh, &Context::instance().model()));
        }
 
         void MeshOptimizing::doOptimMesh(hbm::HumanBodyModel* hbm){
+            Context::log() << START << QStringLiteral("Apply mesh optimization...") << lendl;
             // determine node id of the skin
             hbm::VId vidSkin = hbm->metadata().entity("Skin").getEntityNodesIds(hbm->fem());
 
@@ -329,6 +327,7 @@ namespace piper {
                     }
                 }
             }
+            Context::log() << DONE << lendl;
         }
 
         void MeshOptimizing::computeQuality() {
@@ -336,12 +335,11 @@ namespace piper {
             m_tablemodel->clear();
             modelChanged();
             //
-            Context::log() << START << "Compute quality..." << lendl;
             m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality, &Context::instance().model()));
         }
 
         void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
-
+            Context::log() << START << "Compute quality..." << lendl;
             if (hbm->fem().getNbElement3D()>0) {
                 if (!myoptimizer->isQualityComputed()) {
                     myoptimizer->initialize(hbm->fem());
@@ -388,6 +386,7 @@ namespace piper {
                 }
                 m_tablemodel->construct(vid, vpartid, vpartname, vnum);
             }
+            Context::log() << DONE << lendl;
         }
 
         void MeshOptimizing::reset() {

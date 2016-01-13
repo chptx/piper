@@ -102,33 +102,36 @@ namespace piper {
         , m_logMessage()
         , m_logStream(&m_logMessage, QIODevice::Append)
     {
-        connect(&m_modelOperationWatcher, SIGNAL(started()),
-            SLOT(onModelOperationStarted()));
-        connect(&m_modelOperationWatcher, SIGNAL(finished()),
-            SLOT(onModelOperationFinished()));
-        connect(&m_targetOperationWatcher, SIGNAL(started()),
-            SLOT(onTargetOperationStarted()));
-        connect(&m_targetOperationWatcher, SIGNAL(finished()),
-            SLOT(onTargetOperationFinished()));
-        connect(&m_projectOperationWatcher, SIGNAL(started()),
-            SLOT(onProjectOperationStarted()));
-        connect(&m_projectOperationWatcher, SIGNAL(finished()),
-            SLOT(onProjectOperationFinished()));
-        connect(&m_envOperationWatcher, SIGNAL(started()),
-            SLOT(onEnvOperationStarted()));
-        connect(&m_envOperationWatcher, SIGNAL(finished()),
-            SLOT(onEnvOperationFinished()));
+        connect(&m_operationWatcher, &QFutureWatcher<void>::started,  this, &Context::setBusy);
+        connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::setNotBusy);
+        connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::operationFinished);
     }
 
-    bool Context::isBusy() const {
+    bool Context::isBusy() const
+    {
         return m_isBusy;
     }
 
-    void Context::setBusy(bool busy)
+//    void Context::setOperationSignals(bool model, bool target, bool env)
+//    {
+//        disconnect(this, &Context::onOperationWatcherFinished, 0, 0);
+//        if (model) connect(this, &Context::onOperationWatcherFinished, this, &Context::modelChanged);
+//        if (target) connect(this, &Context::onOperationWatcherFinished, this, &Context::targetChanged);
+//        if (env) connect(this, &Context::onOperationWatcherFinished, this, &Context::envChanged);
+//    }
+
+    void Context::setBusy()
     {
-        if (m_isBusy == busy)
+        if (m_isBusy)
             return;
-        m_isBusy = busy;
+        m_isBusy = true;
+        emit busyChanged();
+    }
+    void Context::setNotBusy()
+    {
+        if (!m_isBusy)
+            return;
+        m_isBusy = false;
         emit busyChanged();
     }
 
@@ -191,7 +194,6 @@ namespace piper {
         clearLog();
         Context::log() << INFO << "New Empty Project" << lendl;
         clear();
-        onProjectOperationFinished(); //ThomasD : replacing previous call to emit projectFileChanged() and emit checkrequired() since they are included in this call. however these are mandatory (at least the first for reloading bodydimdb) and should therefore be put back if onProjectOperationFinished is not the right thing to call here.
     }
 
     void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
@@ -228,7 +230,7 @@ namespace piper {
             //                                               setSourceWrapperPtr,
             //                                               &m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&, std::string const&, std::string const&)) &HumanBodyModel::setSource, formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit ) );
 
-            m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_setSource, &m_model, formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit));
+            m_operationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_setSource, &m_model, formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit));
         }
     }
 
@@ -237,17 +239,12 @@ namespace piper {
         m_projectAction = true;
         clear();
         m_projectFile = QUrl::fromLocalFile(QString::fromStdString(projectFile));
-        Context::log() << START << "Open project: " << m_projectFile.path() << lendl;
-        // validity check
-        if (!validxml(projectFile, "piper.dtd", "Project"))
-            return;
-
         if (BatchEngine::instance().isBatchMode()) {
             readProject(projectFile);
-            onProjectOperationFinished();
         }
         else {
-            m_projectOperationWatcher.setFuture(QtConcurrent::run(this, &Context::readProject, projectFile));
+//            setOperationSignals(true, true, true);
+            m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::readProject, projectFile));
         }
     }
 
@@ -287,16 +284,13 @@ void Context::setModelProperties(std::string const& lengthUnit)
             _projectFile += ".ppj";
 
         m_projectFile = QUrl::fromLocalFile(QString::fromStdString(_projectFile));
-        projectFileChanged();
-        Context::log() << START << "Save project: " << m_projectFile.path() << lendl;
-        //emit projectFileChanged();
         std::cout << _projectFile << std::endl;
 
         if (BatchEngine::instance().isBatchMode()) {
             writeProject(_projectFile);
         }
         else {
-            m_projectOperationWatcher.setFuture(QtConcurrent::run(this, &Context::writeProject, _projectFile));
+            m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::writeProject, _projectFile));
         }
     }
 
@@ -319,7 +313,7 @@ void Context::setModelProperties(std::string const& lengthUnit)
             model().read(modelFile);
         }
         else {
-            m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model, modelFile));
+            m_operationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_read, &m_model, modelFile));
         }
     }
 
@@ -342,7 +336,7 @@ void Context::setModelProperties(std::string const& lengthUnit)
             //environment().serializeXml(modelFile, model().metadata().modelPath());
         }
         else {
-            m_modelOperationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_write, &m_model, _modelFile));
+            m_operationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_write, &m_model, _modelFile));
         }
     }
 
@@ -361,7 +355,7 @@ void Context::setModelProperties(std::string const& lengthUnit)
         Context::log() << START << "Export model in: " << modelDirectory.path() << lendl;
         void(*exportWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&, std::vector<std::string> const&), std::string const&, std::vector<std::string> const&)
             = &wrapClassMethodCall<HumanBodyModel, void (HumanBodyModel::*)(std::string const&, std::vector<std::string> const&), std::string const&, std::vector<std::string> const&>;
-        m_modelOperationWatcher.setFuture(QtConcurrent::run(
+        m_operationWatcher.setFuture(QtConcurrent::run(
             exportWrapperPtr,
             &m_model, &HumanBodyModel::exportModel, modelDirectory.toLocalFile().toStdString(), msgversion));
     }
@@ -382,7 +376,7 @@ void Context::setModelProperties(std::string const& lengthUnit)
             if (BatchEngine::instance().isBatchMode())
                 environment().addModel(name, envmodelFile, formatrulesFile, lengthUnit, model().metadata().lengthUnit());
             else {
-                m_envOperationWatcher.setFuture(QtConcurrent::run(std::bind(&wrap_EnvironementModel_addandScale, &m_env, name,
+                m_operationWatcher.setFuture(QtConcurrent::run(std::bind(&wrap_EnvironementModel_addandScale, &m_env, name,
                     envmodelFile, formatrulesFile, lengthUnit, model().metadata().lengthUnit())));
             }
         }
@@ -390,7 +384,7 @@ void Context::setModelProperties(std::string const& lengthUnit)
             if (BatchEngine::instance().isBatchMode())
                 environment().addModel(name, envmodelFile, formatrulesFile, lengthUnit);
             else {
-                m_envOperationWatcher.setFuture(QtConcurrent::run(std::bind(&wrap_EnvironementModel_add, &m_env, name,
+                m_operationWatcher.setFuture(QtConcurrent::run(std::bind(&wrap_EnvironementModel_add, &m_env, name,
                     envmodelFile, formatrulesFile, lengthUnit)));
             }
         }
@@ -428,51 +422,6 @@ void Context::setModelProperties(std::string const& lengthUnit)
         return m_env;
     }
 
-
-    void Context::onEnvOperationStarted()
-    {
-        setBusy(true);
-    }
-
-    void Context::onModelOperationStarted()
-    {
-        setBusy(true);
-    }
-
-    void Context::onProjectOperationStarted()
-    {
-        setBusy(true);
-    }
-
-    void Context::onTargetOperationStarted()
-    {
-        setBusy(true);
-    }
-
-    void Context::onModelOperationFinished()
-    {
-        setBusy(false);
-        operationAfterOperationsFinished();
-        modelChanged();
-    }
-
-    void Context::onProjectOperationFinished()
-    {
-        setBusy(false);
-        operationAfterOperationsFinished();
-        projectFileChanged();
-        modelChanged();
-        envChanged();
-        targetChanged();
-    }
-
-    void Context::onEnvOperationFinished()
-    {
-        setBusy(false);
-        operationAfterOperationsFinished();
-        envChanged();
-    }
-
     TargetList& Context::target()
     {
         return m_target;
@@ -488,11 +437,7 @@ void Context::setModelProperties(std::string const& lengthUnit)
         if (!validxml(targetFile, "target.dtd", "Target"))
             return;
 
-        void(*readWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&), std::string const&)
-            = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&), std::string const&>;
-        m_modelOperationWatcher.setFuture(QtConcurrent::run(
-            readWrapperPtr,
-            &m_target, &TargetList::read, targetFile));
+        m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::_loadTarget, targetFile));
     }
 
     void Context::saveTarget(std::string const& targetFile)
@@ -502,7 +447,7 @@ void Context::setModelProperties(std::string const& lengthUnit)
 
         void(*writeWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&) const, std::string const&)
             = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&) const, std::string const&>;
-        m_modelOperationWatcher.setFuture(QtConcurrent::run(
+        m_operationWatcher.setFuture(QtConcurrent::run(
             writeWrapperPtr,
             &m_target, &TargetList::write, targetFile));
     }
@@ -511,17 +456,9 @@ void Context::setModelProperties(std::string const& lengthUnit)
     {
         size_t s = m_target.size();
         m_target.clear();
-        Context::log() << INFO << "Clear " << s << " target(s)" << lendl;
+        Context::log() << INFO << "Cleared " << s << " target(s)" << lendl;
         targetChanged();
         checkRequired();
-    }
-
-    void Context::onTargetOperationFinished()
-    {
-        m_target.convertToUnit(units::strToLength.at(m_model.metadata().lengthUnit()));
-        setBusy(false);
-        operationAfterOperationsFinished();
-        targetChanged();
     }
 
     void Context::clear()
@@ -531,16 +468,22 @@ void Context::setModelProperties(std::string const& lengthUnit)
         m_model.clear();
         m_env.clear();
         m_target.clear();
-        //	modelChanged();
-        //	projectFileChanged();
-        //	envChanged();
-        //	targetChanged();
+        emit modelChanged();
+        emit projectFileChanged();
+        emit envChanged();
+        emit targetChanged();
+        emit operationFinished();
     }
 
     void Context::readProject(std::string const& file)
     {
         m_projectAction = true;
         //m_projectFile = QUrl(QString::fromStdString(file));
+
+        Context::log() << START << "Open project: " << m_projectFile.path() << lendl;
+        // validity check
+        if (!validxml(m_projectFile.path().toStdString(), "piper.dtd", "Project"))
+            return;
 
         boost::filesystem::path filePath(file);
         std::string filepathabs = boost::filesystem::absolute(filePath).parent_path().string();
@@ -595,17 +538,26 @@ void Context::setModelProperties(std::string const& lengthUnit)
                 _bodyDimDBFileName = piper::hbm::absolutePath(element->GetText(), filepathabs);
         }
         
-
         // target
         m_target.parseXml(project.RootElement());
         m_target.convertToUnit(units::strToLength.at(model().metadata().lengthUnit()));
 
         // modules parameters
         m_moduleParameter.parseXml(project.RootElement());
+
+        Context::log() << DONE << lendl;
+
+        emit projectFileChanged();
+        emit modelChanged();
+        emit targetChanged();
+        emit envChanged();
+        emit operationFinished();
     }
 
     void Context::writeProject(std::string const& file)
     {
+        Context::log() << START << "Save project: " << QString::fromStdString(file) << lendl;
+
         m_projectAction = true;
         boost::filesystem::path filePath(file);
         std::string filepathabs = boost::filesystem::absolute(filePath).parent_path().string();
@@ -657,14 +609,14 @@ void Context::setModelProperties(std::string const& lengthUnit)
         boost::filesystem::path modelFilePath = boost::filesystem::path(filepathabs) / boost::filesystem::path(modelFile);
         saveModel(modelFilePath.string(), m_projectAction);
 
+        Context::log() << DONE << lendl;
+        emit projectFileChanged();
     }
 
-    void Context::operationAfterOperationsFinished() {
-        if (!isBusy()) {
-            Context::log() << DONE << lendl;
-            checkRequired();
-        }
-
+    void Context::_loadTarget(std::string const& file)
+    {
+        m_target.read(file);
+        m_target.convertToUnit(units::strToLength.at(m_model.metadata().lengthUnit()));
     }
 
 }

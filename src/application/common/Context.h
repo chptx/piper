@@ -137,8 +137,10 @@ public:
     }
 
 public slots:
-    void setBusy(bool busy=true);
-    void setNotBusy() {setBusy(false);}
+
+    void setBusy();
+    void setNotBusy();
+
 	void newEmptyProject();
 	void openProject(const QUrl& projectFile) { openProject(projectFile.toLocalFile().toStdString()); }
 	void saveProject(const QUrl& projectFile) { saveProject(projectFile.toLocalFile().toStdString()); }
@@ -171,13 +173,12 @@ public slots:
 
 signals:
     void busyChanged();
-	//void modelFileChanged();
+    void operationFinished();
 	void projectFileChanged();
 	void modelChanged();
-	//void projectChanged();
 	void targetChanged();
-    void logMessageChanged();
 	void envChanged();
+    void logMessageChanged();
     void checkRequired(); // TODO: this breaks the logic/semantic of signals/slots !
 
 private:
@@ -191,17 +192,14 @@ private:
 	//xmlvalidation
 	bool validxml(std::string const& file, std::string const& dtd, std::string const& msg);
 
-	// read a project file
+    // read a project file TODO: move it to a PiperProject class
 	void readProject(std::string const& file);
-	// write a project file
+    // write a project file TODO: move it to a PiperProject class
 	void writeProject(std::string const& file);
+    // load target, do the actual work, TODO: move it to a PiperProject class
+    void _loadTarget(std::string const& file);
 
-    void operationAfterOperationsFinished();
-
-	QFutureWatcher<void> m_projectOperationWatcher;
-	QFutureWatcher<void> m_modelOperationWatcher;
-    QFutureWatcher<void> m_targetOperationWatcher;
-	QFutureWatcher<void> m_envOperationWatcher;
+    QFutureWatcher<void> m_operationWatcher; ///< object to monitor operations worker thread
 
     bool m_isBusy; ///< Is the application busy ? to notify the GUI
     // boolean: true if current operation are related to open/save project operations
@@ -221,17 +219,6 @@ private:
     ModuleParameter m_moduleParameter;
 
     std::string _bodyDimDBFileName;
-
-private slots:
-
-	void onModelOperationStarted();
-	void onProjectOperationStarted();
-	void onTargetOperationStarted();
-	void onEnvOperationStarted();
-    void onModelOperationFinished();
-	void onProjectOperationFinished();
-	void onTargetOperationFinished();
-	void onEnvOperationFinished();
 
 };
 
