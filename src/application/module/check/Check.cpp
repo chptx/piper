@@ -21,12 +21,13 @@ namespace piper {
 
 using namespace hbm;
 
-Check::Check()
+Check::Check() :
+    m_isDirty(true)
 {
-	//connect(&Context::instance(), &Context::modelChanged, this, &Check::check);
- //   connect(&Context::instance(), &Context::targetChanged, this, &Check::check);
-	//connect(&Context::instance(), &Context::envChanged, this, &Check::check);
-	connect(&Context::instance(), &Context::checkRequired, this, &Check::check);
+    connect(&Context::instance(), &Context::modelChanged,  this, &Check::setDirty);
+    connect(&Context::instance(), &Context::targetChanged, this, &Check::setDirty);
+    connect(&Context::instance(), &Context::envChanged,    this, &Check::setDirty);
+    connect(&Context::instance(), &Context::operationFinished, this, &Check::check);
 	check();
 }
 
@@ -37,6 +38,7 @@ QString Check::info() const
 
 void Check::check()
 {
+    if (!m_isDirty) return;
     m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
 //    hbm::HumanBodyModel const& model = Context::instance().model(); // TODO: should be a const reference
@@ -217,6 +219,7 @@ void Check::check()
         out << INFO << "No target" << endl;
 
     Context::log() << INFO << QStringLiteral("Model checked") << lendl;
+    m_isDirty = false;
     emit infoChanged();
 }
 

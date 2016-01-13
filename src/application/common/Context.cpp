@@ -458,7 +458,6 @@ void Context::setModelProperties(std::string const& lengthUnit)
         m_target.clear();
         Context::log() << INFO << "Cleared " << s << " target(s)" << lendl;
         targetChanged();
-        checkRequired();
     }
 
     void Context::clear()
