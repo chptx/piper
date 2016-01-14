@@ -219,7 +219,7 @@ void Check::check()
     else
         out << INFO << "No target" << endl;
 
-    Context::log() << INFO << QStringLiteral("Model checked") << lendl;
+    Context::log() << INFO << QStringLiteral("Project checked") << lendl;
     m_isDirty = false;
     emit infoChanged();
 }
