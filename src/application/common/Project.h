@@ -51,7 +51,7 @@ public:
     void saveTarget(std::string const& targetFile);
 
     void loadModel(std::string const& modelFile);
-//	void saveModel(std::string const& modelFile);
+    void saveModel(std::string const& modelFile);
 
     void importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
     void exportModel(std::string const& directory);

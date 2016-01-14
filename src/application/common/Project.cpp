@@ -169,19 +169,11 @@ void Project::loadModel(std::string const& modelFile)
     model().read(modelFile);
 }
 
-//void PiperProject::saveModel(std::string const& modelFile)
-//{
-////    std::string _modelFile(modelFile);
-////    if (QFileInfo(QString::fromStdString(_modelFile)).suffix() != "pmd")
-////        _modelFile += ".pmd";
+void Project::saveModel(std::string const& modelFile)
+{
+    model().write(modelFile);
+}
 
-////    if (m_projectAction)
-////        Context::log() << INFO << "Save model: " << QUrl::fromLocalFile(QString::fromStdString(_modelFile)).path() << " (+.vtu)" << lendl;
-////    else
-////        Context::log() << START << "Save model: " << QUrl::fromLocalFile(QString::fromStdString(_modelFile)).path() << " (+.vtu)" << lendl;
-
-//    model().write(modelFile);
-//}
 
 void Project::importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit)
 {
