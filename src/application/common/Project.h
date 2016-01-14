@@ -54,7 +54,7 @@ private:
     ModuleParameter m_moduleParameter;
 
     //xmlvalidation
-    void validateXml(std::string const& file, std::string const& dtd, std::string const& msg);
+    void validateXml(std::string const& file, std::string const& dtd);
 
     void addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatrulesFile, std::string const& lengthUnit);
 
