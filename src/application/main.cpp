@@ -135,14 +135,14 @@ int main(int argc, char *argv[])
 
 
 		engine.rootContext()->setContextProperty("context", &Context::instance());
-        engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().moduleParameter().parameter());
+        engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
 
         Context::log() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started" << lendl;
 
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 
         if (!argumentParser.positionalArguments().empty())
-            Context::instance().openProject(argumentParser.positionalArguments().first().toStdString());
+            Context::instance().openProject(argumentParser.positionalArguments().first());
 
         return app.exec();
     }

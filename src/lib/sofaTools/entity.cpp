@@ -11,7 +11,7 @@ namespace sofaTools {
 std::vector<unsigned int> getEntityNodesIndex(std::string const& entityName, hbm::Id groupId)
 {
     // get the necessary data
-    hbm::HumanBodyModel const& model = Context::instance().model();
+    hbm::HumanBodyModel const& model = Context::instance().project().model();
     hbm::Entity const& entity = model.metadata().entity(entityName);
 
     hbm::SId const& nodesId = model.fem().getGroupNode(groupId).get();

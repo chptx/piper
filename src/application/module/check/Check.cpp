@@ -11,6 +11,7 @@
 
 #include "common/message.h"
 #include "common/Context.h"
+#include "common/Project.h"
 #include "common/XMLValidationProcess.h"
 
 //#include "hbm/Joint.h"
@@ -41,8 +42,7 @@ void Check::check()
     if (!m_isDirty) return;
     m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
-//    hbm::HumanBodyModel const& model = Context::instance().model(); // TODO: should be a const reference
-    hbm::HumanBodyModel & model = Context::instance().model();
+    hbm::HumanBodyModel & model = Context::instance().project().model(); // TODO: should be a const reference
     if (!model.empty()) {
         QFileInfo source(QString::fromStdString(model.metadata().sourcePath()));
         if (source.exists()) {
@@ -178,16 +178,17 @@ void Check::check()
 
 
         // Environement
-        std::vector<std::string> list_envmodels = Context::instance().environment().getListNames();
+        hbm::EnvironmentModels const& environment = Context::instance().project().environment(); // TODO: should be a const reference
+        std::vector<std::string> list_envmodels = environment.getListNames();
         if (list_envmodels.size() > 0) {
             out << INFO << "Environment models: " <<  endl;
             for (std::vector<std::string>::const_iterator it=list_envmodels.begin(); it!=list_envmodels.end(); ++it) {
-                out << QString::fromStdString(Context::instance().environment().getEnvironmentModel( *it).name()) << " "
-                    << QString::fromStdString(Context::instance().environment().getEnvironmentModel( *it).file()) << " " ;
-                FEModel const& env=Context::instance().environment().getEnvironmentModel( *it).envmodel();
+                out << QString::fromStdString(environment.getEnvironmentModel( *it).name()) << " "
+                    << QString::fromStdString(environment.getEnvironmentModel( *it).file()) << " " ;
+                FEModel const& env=environment.getEnvironmentModel( *it).envmodel();
                 out << "(Nb nodes: " << env.getNbNode()
                     << " | elements: " << env.getNbElement1D() + env.getNbElement2D() + env.getNbElement3D()
-                    << " | Unit length: " << QString::fromStdString(Context::instance().environment().getEnvironmentModel(*it).lengthUnit())
+                    << " | Unit length: " << QString::fromStdString(environment.getEnvironmentModel(*it).lengthUnit())
                     << " )" << endl;
             }
         }
@@ -198,9 +199,9 @@ void Check::check()
         out << INFO << "No model" << endl;
 
     // Target
-    if (!Context::instance().target().empty()) {
+    if (!Context::instance().project().target().empty()) {
         out << INFO << "Targets :" << endl;
-        TargetList const& targetList = Context::instance().target();
+        TargetList const& targetList = Context::instance().project().target();
         for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
             out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
         for (hbm::FixedBoneTarget const& target : targetList.fixedBone)

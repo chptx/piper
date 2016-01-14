@@ -275,7 +275,7 @@ namespace piper {
 
         
         void MeshOptimizing::optimMesh(){
-            m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doOptimMesh, &Context::instance().model()));
+            m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doOptimMesh, &Context::instance().project().model()));
        }
 
         void MeshOptimizing::doOptimMesh(hbm::HumanBodyModel* hbm){
@@ -335,7 +335,7 @@ namespace piper {
             m_tablemodel->clear();
             modelChanged();
             //
-            m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality, &Context::instance().model()));
+            m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality, &Context::instance().project().model()));
         }
 
         void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
