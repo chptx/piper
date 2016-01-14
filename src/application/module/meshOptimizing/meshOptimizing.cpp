@@ -19,10 +19,18 @@
 
 #include <fstream>
 
+// for temporary visualization
+#include "module/vtkDisplay/VtkDisplay.h"
+#include "vtkLookupTable.h"
+#include "vtkCellData.h"
+#include "vtkPolyData.h"
+
+using namespace piper::hbm;
+using namespace piper::meshoptimizer;
+using namespace boost::container;
+
 namespace piper {
     namespace meshoptimizing {
-        using namespace hbm;
-        using namespace piper::meshoptimizer;
 
 #pragma region TableQualityModel
 
@@ -391,14 +399,56 @@ namespace piper {
 		void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm, hbm::HumanBodyModel* hbmOrig) {
 
             if (hbm->fem().getNbElement3D()>0) {
-                if (!myoptimizer->isQualityComputed()) {
+                if (!myoptimizer->isQualityComputed()) {	
                     myoptimizer->initialize(hbm->fem());
 					myoptimizer->setModelBeforeDeformation(hbmOrig->fem());
                     myoptimizer->computeMeshQuality();
                     emit qualityStatusChanged();
+
+					// temporary visualization
+					if (myoptimizer->getMetric() == METRIC_TYPE::SURFSMOOTH)
+					{
+						VtkDisplay disp;
+						meshDamageDetector *mdd = (meshDamageDetector *) myoptimizer->getMeshQualityComputer();
+						vtkPolyData *model = mdd->getDeformedModelPolys();
+						vector<int> damagedIDs = mdd->getDamagedClustersIDs();
+						vector<vector<int>> clusters = mdd->getClusters();
+
+						vtkSmartPointer<vtkIntArray> colors =
+							vtkSmartPointer<vtkIntArray>::New();
+						colors->SetName(ELEM_COLOR_INDEX_ARRAY);
+						colors->SetNumberOfValues(model->GetNumberOfCells());
+
+						// init all elements as good
+						for (int i = 0; i < model->GetNumberOfCells(); i++)
+							colors->SetValue(i, 0); // 0 == index of grey color
+
+						// now go through the damaged clusters and mark the damaged elements
+						for (int i = 0; i < damagedIDs.size(); i++)
+						{
+							vector<int> currCluster = clusters[damagedIDs[i]];
+							for (int j = 0; j < currCluster.size(); j++)
+								colors->SetValue(currCluster[j], 1); // 1 == index of red color
+						}
+
+						model->GetCellData()->SetScalars(colors);
+
+						// Create a lookup table to map cell data to colors
+						vtkSmartPointer<vtkLookupTable> lut =
+							vtkSmartPointer<vtkLookupTable>::New();
+						lut->SetNumberOfTableValues(2);
+						lut->Build();
+
+						// Fill in a few known colors, the rest will be generated if needed
+						lut->SetTableValue(0, 0.8, 0.8, 0.8, 1);  //Grey, OK elements
+						lut->SetTableValue(1, 1, 0, 0, 1); // Red, damaged elements
+
+						disp.AddVtkPointSet(model, lut, "name");
+						disp.Start();
+					}
                 }
                 if (myoptimizer->isOptimized())
-                    myoptimizer->setOtimized(false);
+                    myoptimizer->setOptimized(false);
                 hbm::FEModel const& fem = hbm->fem();
 				
                 hbm::VId vid_ignore;

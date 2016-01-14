@@ -16,14 +16,15 @@
 #include <vtkInteractorStyleTrackballCamera.h>
 #include <vtkPropPicker.h>
 #include <vtkRendererCollection.h>
+#include <vtkLookupTable.h>
 
 #include "QVTKFramebufferObjectItem.h"
 #include <QVTKInteractor.h>
 
 
+using namespace piper::hbm;
 
 namespace piper {
-using namespace hbm;
 
 class MouseInteractorStylePicking : public vtkInteractorStyleTrackballCamera
 {
@@ -109,40 +110,83 @@ void VtkDisplay::display()
 
 }
 
+void VtkDisplay::Start()
+{
+	initializeNoQT();
+
+	rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
+
+	render();
+}
+
 /// <summary>
-/// Explicitly starts rendering loop
+/// Explicitly starts rendering loop. Assumes QT is not used to control the rendering loop
 /// </summary>
 void VtkDisplay::render()
 {
+	rw->SetSize(800, 800);
+	rw->GetInteractor()->Start();
+}
 
+/// <summary>
+/// Creates a new rw if it is not existent yet and creates a new renderer and QTVTKInteractor
+/// </summary>
+void VtkDisplay::initialize()
+{
+	if (rw == nullptr)
+		rw = vtkSmartPointer<vtkRenderWindow>::New();
+	if (!isInitialized)
+	{
+		vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
+		rw->AddRenderer(renderer);
+
+
+		// now set the default style
+		vtkSmartPointer<MouseInteractorStylePicking> style =
+			vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
+		style->SetDefaultRenderer(renderer);
+
+		// create a default interactor
+		vtkSmartPointer<QVTKInteractor> iren = vtkSmartPointer<QVTKInteractor>::New();
+		iren->Initialize();
+
+		iren->SetInteractorStyle(style);
+		rw->SetInteractor(iren);
+
+		isInitialized = true;
+	}
 }
 
 /// <summary>
 /// Creates a new rw if it is not existent yet and creates a new renderer and default interactor
 /// </summary>
-void VtkDisplay::initialize()
+void VtkDisplay::initializeNoQT()
 {
 	if (rw == nullptr)
-		rw = vtkSmartPointer<vtkGenericOpenGLRenderWindow>::New();
-	vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
+		rw = vtkSmartPointer<vtkRenderWindow>::New();
+	if (!isInitialized)
+	{
+		vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
+		rw->AddRenderer(renderer);
 
-	// create a default interactor
-	vtkSmartPointer<QVTKInteractor> iren = vtkSmartPointer<QVTKInteractor>::New();
-	iren->Initialize();
+		// now set the default style
+		vtkSmartPointer<MouseInteractorStylePicking> style =
+			vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
+		style->SetDefaultRenderer(renderer);
 
-	// now set the default style
-	vtkSmartPointer<MouseInteractorStylePicking> style =
-		vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
-	style->SetDefaultRenderer(renderer);
+		// create a default interactor
+		vtkSmartPointer<vtkRenderWindowInteractor> iren = vtkSmartPointer<vtkRenderWindowInteractor>::New();
+		iren->Initialize();
+		iren->SetInteractorStyle(style);
 
-	iren->SetInteractorStyle(style);
-	rw->AddRenderer(renderer);
-	rw->SetInteractor(iren);
+		rw->SetInteractor(iren);
+		isInitialized = true;
+	}
 }
 
 
 
-void VtkDisplay::addVtkPointSetActor(vtkPointSet *model)
+void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name)
 {
 	//Create a mapper and actor
 	vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
@@ -159,10 +203,17 @@ void VtkDisplay::addVtkPointSetActor(vtkPointSet *model)
 		actor->SetMapper(mapper);
 	}
 
-	// if the window is not initialized, do so using the default method
-	if (rw == nullptr || rw->GetRenderers()->GetNumberOfItems() == 0)
-		initialize();
+	// initialize the window using default interactors (the method checks if the initialization was already handled or not)
+	initializeNoQT();
 	rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
+	actors[name] = actor;
+}
+
+void VtkDisplay::AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name)
+{
+	AddVtkPointSet(model, name);
+	actors[name]->GetMapper()->SetScalarRange(0, lut->GetNumberOfTableValues() - 1);
+	actors[name]->GetMapper()->SetLookupTable(lut);
 }
 
 void VtkDisplay::displayfromHBM()
@@ -179,22 +230,12 @@ void VtkDisplay::displayfromHBM()
 	initialize();
 
 	//Create a mapper and actor
-	addVtkPointSetActor(vtkUnstructuredMesh->getVTKMesh());
+	AddVtkPointSet(vtkUnstructuredMesh->getVTKMesh(), Context::instance().objectName().toStdString());
 
 	rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 	
 	delete vtkUnstructuredMesh;
 }
-
-void VtkDisplay::displayVtk(vtkPointSet *model)
-{
-	initialize();
-
-	addVtkPointSetActor(model);
-	
-	rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
-}
-
 
 
 void VtkDisplay::displayEntity()
@@ -225,7 +266,7 @@ void VtkDisplay::displayEntity()
 	initialize();
 
 	//Create a mapper and actor
-	addVtkPointSetActor(vtkUnstructuredEntityMesh->getVTKEntityMesh());
+	AddVtkPointSet(vtkUnstructuredEntityMesh->getVTKEntityMesh(), Context::instance().objectName().toStdString());
 
 	rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 
