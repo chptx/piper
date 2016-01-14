@@ -59,7 +59,7 @@ void Project::read(std::string const& projectFile)
     if (element != nullptr) {
         if (element->GetText() != nullptr) {
             boost::filesystem::path modelPath(element->GetText());
-            openModel((projectFileDirectory/modelPath).string());
+            loadModel((projectFileDirectory/modelPath).string());
         }
     }
 //    else
@@ -150,7 +150,7 @@ void Project::write(std::string const& projectFile)
 //    Context::log() << DONE << lendl;
 }
 
-void Project::openModel(std::string const& modelFile)
+void Project::loadModel(std::string const& modelFile)
 {
     //emit modelFileChanged();
 //    if (m_projectAction)

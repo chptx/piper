@@ -39,7 +39,7 @@ public:
     void loadTarget(std::string const& targetFile);
     void saveTarget(std::string const& targetFile);
 
-    void openModel(std::string const& modelFile);
+    void loadModel(std::string const& modelFile);
 //	void saveModel(std::string const& modelFile);
 
 private:
