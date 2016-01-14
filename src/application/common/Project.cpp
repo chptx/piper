@@ -26,6 +26,7 @@ void Project::clear()
 
 void Project::read(std::string const& projectFile)
 {
+    clear();
 //    Context::log() << START << "Open project: " << m_projectFile.path() << lendl;
     // validity check
     validateXml(projectFile, "piper.dtd");
@@ -215,6 +216,8 @@ void Project::saveTarget(std::string const& targetFile)
     m_target.write(targetFile);
 //    Context::log() << DONE << lendl;
 }
+
+
 
 void Project::validateXml(std::string const& file, std::string const& dtd) {
     // validity check of the format rules file
