@@ -8,6 +8,15 @@ project(Piper)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
+
+# Set the output directories globally
+
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+
 # versioning
 set(Piper_VERSION_MAJOR 0)
 set(Piper_VERSION_MINOR 5)
@@ -121,12 +130,12 @@ find_package(PythonLibs REQUIRED)
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper python package")
     if(MSVC_IDE)
-        set(CMAKE_SWIG_OUTDIR ${CMAKE_CURRENT_BINARY_DIR}/application/lib/python/dist-packages/piper)
+        set(CMAKE_SWIG_OUTDIR ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/lib/python2.7/site-packages/piper)
     else(MSVC_IDE)
-        set(CMAKE_SWIG_OUTDIR ${CMAKE_CURRENT_BINARY_DIR}/lib/python/dist-packages/piper)
+        set(CMAKE_SWIG_OUTDIR ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/python2.7/site-packages/piper)
     endif(MSVC_IDE)
     file(COPY __init__.py DESTINATION ${CMAKE_SWIG_OUTDIR})
-    install(FILES __init__.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
+    install(FILES __init__.py DESTINATION lib/python2.7/site-packages/piper) # TODO python+version
 endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
 
 #defining some our macro  (win)
