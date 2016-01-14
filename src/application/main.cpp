@@ -1,5 +1,10 @@
-
+//#if defined(_MSC_VER) && defined(_DEBUG)
+//#undef _DEBUG
 #include <Python.h>
+//#define _DEBUG
+//#else
+//#include <Python.h>
+//#endif
 
 #include <QString>
 #include <QApplication>
@@ -27,12 +32,13 @@
 #include <module/kriging/Kriging.h>
 #include <module/scalingParameter/ScalingParameter.h>
 #include <module/sofaDisplay/SofaDisplay.h>
+#include <module/vtkDisplay/QVTKFramebufferObjectItem.h>
+#include <module/vtkDisplay/VtkDisplay.h>
 #include <module/meshOptimizing/meshOptimizing.h>
-
-
 #include <module/bodyDimTargetGen/BodyDimTargetGen.h>
 #include "EnvManager.h"
 #include "QTargetLoader.h"
+#include "pathHelper.h"
 
 using namespace piper;
 
@@ -63,7 +69,7 @@ int main(int argc, char *argv[])
     // add piper package path
     QString pythonInit =
             "import sys\n"
-            "sys.path.append('" + QCoreApplication::applicationDirPath() + "/../lib/python/dist-packages')\n"
+            "sys.path.append('" + QCoreApplication::applicationDirPath() + "/../lib/python2.7/site-packages')\n"
             "import locale\n"
             "locale.setlocale(locale.LC_ALL, 'C')\n"
             "print 'Python initialised'";
@@ -95,7 +101,7 @@ int main(int argc, char *argv[])
 
         // plugin initialization
         QString pluginPath("SofaQtQuickGUI");
-        pluginPath.append(SOFA_BUILD_SUFFIX);
+        pluginPath.append(SOFA_BUILD_SUFFIX); //TODO check that UNIX debug suffix is the same as windows on (ie "_d")
         QPluginLoader pluginLoader(pluginPath);
         // first call to instance() initializes the plugin
         if(0 == pluginLoader.instance())
@@ -106,9 +112,7 @@ int main(int argc, char *argv[])
 #else
         sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/lib");
 #endif
-
         sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
-
         sofa::helper::system::PluginManager::s_gui_postfix = "qtquickgui";
 
         QQmlApplicationEngine engine;
@@ -121,6 +125,10 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
+
+        qmlRegisterType<QVTKFrameBufferObjectItem>("VtkQuick", 1, 0, "VtkRenderWindow");
+        qmlRegisterType<piper::VtkDisplay>("piper.VtkDisplay",1,0,"VtkDisplay");
+
         qmlRegisterType<piper::BodyDimTargetGen::BodyDimTargetGen>("piper.BodyDimTargetGen", 1, 0, "BodyDimTargetGen");
         qmlRegisterType<piper::envmanager::EnvManager>("piper.EnvManager",1,0,"EnvManager");
 		qRegisterMetaType<piper::envmanager::TableEnvModel*>("TableEnvModel*");
@@ -137,6 +145,7 @@ int main(int argc, char *argv[])
         Context::log() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started" << lendl;
 
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
+        VtkDisplay::qmlRootObjectPtr = engine.rootObjects().first(); // TODO find a better way to share the engine
 
         if (!argumentParser.positionalArguments().empty())
             Context::instance().openProject(argumentParser.positionalArguments().first().toStdString());
