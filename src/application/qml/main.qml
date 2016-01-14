@@ -670,7 +670,7 @@ ApplicationWindow {
     ImportFEModelDialog {
         id: importFEModelDialog
         onAccepted: {
-            context.newModel(importFEModelDialog.formatRulesFilePath, importFEModelDialog.modelRulesFilePath, importFEModelDialog.modelFilePath, importFEModelDialog.modelLengthUnit)
+            context.importModel(importFEModelDialog.formatRulesFilePath, importFEModelDialog.modelRulesFilePath, importFEModelDialog.modelFilePath, importFEModelDialog.modelLengthUnit)
         }
     }
 

@@ -197,7 +197,7 @@ namespace piper {
         clearProject();
     }
 
-    void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
+    void Context::importModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
     {
         Context::log() << START
                        << "New model | format rules: " << formatRulesFile.toLocalFile()
