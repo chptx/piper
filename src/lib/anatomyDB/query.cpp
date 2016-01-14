@@ -218,18 +218,5 @@ void getJointList(std::vector<std::string> &jointList)
     getSubClassOfList("Joint", jointList);
 }
 
-std::vector<std::string> getBoneListPartOfJoint(std::string const& name)
-{
-    std::vector<std::string> boneList;
-    QSqlQuery query;
-    query.prepare("SELECT partOf.entity FROM partOf,subClassOf "
-                  "WHERE partOf.entity = subClassOf.entity AND subClassOf.subClassOf='Bone' AND partOf.partOf=:joint");
-    query.bindValue(":joint", QString::fromStdString(getReferenceName(name)));
-    query.exec();
-    while (query.next())
-        boneList.push_back(query.value(0).toString().toStdString());
-    return boneList;
-}
-
 } // anatomydb
 } // piper

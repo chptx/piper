@@ -74,7 +74,7 @@ int main(int argc, char *argv[])
     // add piper package path
     QString pythonInit =
             "import sys\n"
-            "sys.path.append('" + QCoreApplication::applicationDirPath() + "/../lib/python/dist-packages')\n"
+            "sys.path.append('" + QCoreApplication::applicationDirPath() + "/../lib/python2.7/site-packages')\n"
             "import locale\n"
             "locale.setlocale(locale.LC_ALL, 'C')\n"
             "print 'Python initialised'";
@@ -115,13 +115,11 @@ int main(int argc, char *argv[])
 #ifdef WIN32
         sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/bin");
 #else
-
-        sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
-
-        sofa::helper::system::PluginManager::s_gui_postfix = "qtquickgui";
-
         sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/lib");
 #endif
+        sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
+        sofa::helper::system::PluginManager::s_gui_postfix = "qtquickgui";
+
         QQmlApplicationEngine engine;
         engine.addImportPath("qrc:/");
 

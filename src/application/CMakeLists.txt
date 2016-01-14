@@ -123,12 +123,6 @@ get_filename_component(PIPER_DTD_PATH "${PIPER_DTD_PATH}" ABSOLUTE)
 file(GLOB FORMAT_RULES_PATH
         "${CMAKE_SOURCE_DIR}/../share/formatrules/*.pfr") 
 get_filename_component(FORMAT_RULES_PATH "${FORMAT_RULES_PATH}" ABSOLUTE)
-set(SOFA_SCENES_FULLPATH)
-foreach(sofa_scenes_i ${SOFA_SCENES})
-	if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${sofa_scenes_i})
-		LIST(APPEND SOFA_SCENES_FULLPATH ${CMAKE_CURRENT_SOURCE_DIR}/${sofa_scenes_i})
-	endif()
-endforeach()
 
 
 CONFIGURE_FILE(pathHelper.h.in ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h @ONLY)
@@ -140,20 +134,22 @@ if(NOT MSVC_IDE)
 foreach(SCENE ${SOFA_SCENES})
     get_filename_component(TARGET_NAME ${SCENE} NAME)
     add_custom_target(copy_${TARGET_NAME}
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} ${CMAKE_CURRENT_BINARY_DIR}
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
         SOURCES ${SCENE}
-        COMMENT "Copy sofa scene: ${SCENE}"
+        COMMENT "Copy sofa scene: ${SCENE} to ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
     )
     add_dependencies(piper copy_${TARGET_NAME})
 endforeach(SCENE ${SOFA_SCENES})
 # sofa scene: install
-file(COPY ${PIPER_DTD_PATH} DESTINATION .)
-file(COPY ${FORMAT_RULES_PATH} DESTINATION .)
+file(COPY ${PIPER_DTD_PATH} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+file(COPY ${FORMAT_RULES_PATH} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 endif(NOT MSVC_IDE)
 
-add_dependencies(piper copyAnatomyDb)
-add_dependencies(piper copyBodyDimDB)
+if(MSVC_IDE)
+    add_dependencies(piper copyAnatomyDb)
+	add_dependencies(piper copyBodyDimDB)
+endif()
 
 install(FILES ${SOFA_SCENES} DESTINATION bin)
 install(FILES ${PIPER_DTD_PATH} DESTINATION bin)
@@ -178,7 +174,7 @@ if(MSVC_IDE)
             POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
             ${FILES_TOCOPY_i}
-            "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIGURATION>/"
+            "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIGURATION>/"
             )
     endforeach(FILES_TOCOPY_i)
     ADD_CUSTOM_COMMAND(
@@ -191,10 +187,16 @@ if(MSVC_IDE)
     if(SWIG_FOUND AND PYTHONLIBS_FOUND)
         add_dependencies(piper _common _hbm)
     endif()
+	set(SOFA_SCENES_FULLPATH)
+    foreach(sofa_scenes_i ${SOFA_SCENES})
+	    if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${sofa_scenes_i})
+		    LIST(APPEND SOFA_SCENES_FULLPATH ${CMAKE_CURRENT_SOURCE_DIR}/${sofa_scenes_i})
+	    endif()
+    endforeach()
     foreach(SCENE ${SOFA_SCENES_FULLPATH})
 		get_filename_component(TARGET_NAME ${SCENE} NAME)
 		add_custom_target(copy_${TARGET_NAME}
-			COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIGURATION>/"
+			COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIGURATION>/"
 			WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 			SOURCES ${SCENE}
 			COMMENT "Copy sofa scene: ${SCENE}"
@@ -205,8 +207,13 @@ endif(MSVC_IDE)
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
 if(WIN32)
+
 IF(MSVC_IDE)
-    SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${Mesquite_BINARY_DIR}/;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${sofaTools_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;${TETGEN_DIR};
+
+foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
+    file(COPY "${XMLLINT_DIR}/xmllint.exe" DESTINATION "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CONFIGURATION}/")
+endforeach()
+    SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${Mesquite_BINARY_DIR}/;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${sofaTools_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin${TETGEN_DIR};
 QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
 QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
 QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
@@ -229,7 +236,9 @@ SET PYTHONPATH=${PYTHON_DIR}/
 SET PYTHONHOME=${PYTHON_DIR}/
 SET PYTHONUSERBASE=${PYTHON_DIR}/")
 CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/setenv.bat.in ${CMAKE_BINARY_DIR}/setenv.bat @ONLY)
-ENDIF(MSVC_IDE)
+else()
+    file(COPY "${XMLLINT_DIR}/xmllint.exe" DESTINATION "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/")
+endif()
 endif()
 
 # dependencies installation

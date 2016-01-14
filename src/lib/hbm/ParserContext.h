@@ -37,7 +37,6 @@ namespace piper {
 
 			// update context
 			struct updateContext {
-				bool inkw;
 				int count;
 				std::vector<bool> isupdateline;
 				std::vector<std::string> updatelinekw;

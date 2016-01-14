@@ -9,7 +9,6 @@ To be able to import a Finite Element Human Body model in the PIPER application,
 \li prepare the Finite Element Human Body model (\ref preparation)
 \li defined model metadata in  the description model file (\ref modeldescr)
 
-
 <hr>
 \section preparation Describing the Human Body Model structure
 
@@ -29,7 +28,7 @@ If 2D elements are included in the entity definition, normal orientation and top
 
 \subsection preparecontact Contact
 
-In order to describe contacts, groups of nodes have to be defined to identify region of the slave and master entities involved in the contact.
+In order to describe a contact between \e entity1 and \e entity2, groups of nodes have to be defined to identify the contact region on both entities. In theory a contact is symmetric, but the way it is implemented in the \ref modulePhysPosiInter it is not. \e entity1 shall be the entity which has its contact region always in contact.
 
 \subsection preparejoint Joint
 
@@ -40,12 +39,11 @@ Joints can correspond to springs or joints existing in the FE model or can be us
 
 To define a landmark, the user has to define a group of nodes in the Finite Element Model using external Pre-Processing software tool. Then the user has to define the association rules between the groups defined and the landmark (\ref landmark).
 
-\n
 <hr>
 \section modeldescr Model description file
 
 The Model description file (xml based format with extension .pmr) is defined to describe the structure of the Human Body Model according to the description of the \ref metadata of the model.\n
-Following PIPER components can be describe:
+Following PIPER components can be described:
 \li \ref entity
 \li \ref joint
 \li \ref landmark
