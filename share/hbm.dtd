@@ -85,7 +85,6 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 
 
 <!ELEMENT hbmParameter (name,source,scalefactor,feparameter)>
-<!ELEMENT source (#PCDATA)>
 <!ELEMENT scalefactor (#PCDATA)>
 <!ELEMENT feparameter (#PCDATA)>
 
