@@ -14,33 +14,43 @@ namespace piper {
 
 
 		template <typename T>
-		Id IdRegistrator<T>::getIdfromIdFormat(const detail::IdFormat& idf) {
-			return m_map_idf_id[idf];
+		bool IdRegistrator<T>::getIdfromIdFormat(Id& idpiper, const detail::IdFormat& idf) {
+			map_idf::const_iterator it = m_map_idf_id.find(idf);
+			if (it == m_map_idf_id.end()) return false;
+			else {
+				idpiper = it->second;
+				return true;
+			}
 		}
 
 		template <typename T>
-		Id IdRegistrator<T>::getIdfromIdFormat(const detail::IdFormat& idf) const{
-			return m_map_idf_id.at(idf);
+		bool IdRegistrator<T>::getIdfromIdFormat(Id& idpiper, const detail::IdFormat& idf) const{
+			map_idf::const_iterator it = m_map_idf_id.find(idf);
+			if (it == m_map_idf_id.end()) return false;
+			else {
+				idpiper = it->second;
+				return true;
+			}
 		}
 
 		template <typename T>
-		Id IdRegistrator<T>::getIdfromIdFormat(const std::string& key, const int& id, const std::string& idstr) {
-			return getIdfromIdFormat(detail::IdFormat(key, id, idstr));
+		bool IdRegistrator<T>::getIdfromIdFormat(Id& idpiper, const std::string& key, const int& id, const std::string& idstr) {
+			return getIdfromIdFormat(idpiper, detail::IdFormat(key, id, idstr));
 		}
 
 		template <typename T>
-		Id IdRegistrator<T>::getIdfromIdFormat(const std::string& key, const int& id, const std::string& idstr) const {
-			return getIdfromIdFormat(detail::IdFormat(key, id, idstr));
+		bool IdRegistrator<T>::getIdfromIdFormat(Id& idpiper, const std::string& key, const int& id, const std::string& idstr) const {
+			return getIdfromIdFormat(idpiper, detail::IdFormat(key, id, idstr));
 		}
 
 		template <typename T>
-		Id IdRegistrator<T>::getIdfromIdFormat(const std::string& key, const std::string& idstr, const Id& id) {
-			return getIdfromIdFormat(detail::IdFormat(key, id, idstr));
+		bool IdRegistrator<T>::getIdfromIdFormat(Id& idpiper, const std::string& key, const std::string& idstr, const Id& id) {
+			return getIdfromIdFormat(idpiper, detail::IdFormat(key, id, idstr));
 		}
 
 		template <typename T>
-		Id IdRegistrator<T>::getIdfromIdFormat(const std::string& key, const std::string& idstr, const Id& id) const{
-			return getIdfromIdFormat(detail::IdFormat(key, id, idstr));
+		bool IdRegistrator<T>::getIdfromIdFormat(Id& idpiper, const std::string& key, const std::string& idstr, const Id& id) const{
+			return getIdfromIdFormat(idpiper, detail::IdFormat(key, id, idstr));
 		}
 
         template <typename T>
@@ -61,26 +71,26 @@ namespace piper {
         
         
         
-        template <typename T>
-		bool IdRegistrator<T>::isRegisteredIdFormat(const detail::IdFormat& idf) const{
-			return m_map_idf_id.find(idf) != m_map_idf_id.end();
-		}
+  //      template <typename T>
+		//bool IdRegistrator<T>::isRegisteredIdFormat(const detail::IdFormat& idf) const{
+		//	return m_map_idf_id.find(idf) != m_map_idf_id.end();
+		//}
 
 
-		template <typename T>
-		bool IdRegistrator<T>::isRegisteredIdFormat(const std::string& key, const int& id, const std::string& idstr) const{
-			return IdRegistrator<T>::isRegisteredIdFormat(detail::IdFormat(key, id, idstr));
-		}
+		//template <typename T>
+		//bool IdRegistrator<T>::isRegisteredIdFormat(const std::string& key, const int& id, const std::string& idstr) const{
+		//	return IdRegistrator<T>::isRegisteredIdFormat(detail::IdFormat(key, id, idstr));
+		//}
 
-		template <typename T>
-		bool IdRegistrator<T>::isRegisteredIdFormat(const std::string& key, const std::string& idstr, const Id& id) const{
-			return IdRegistrator<T>::isRegisteredIdFormat(detail::IdFormat(key, id, idstr));
-		}
+		//template <typename T>
+		//bool IdRegistrator<T>::isRegisteredIdFormat(const std::string& key, const std::string& idstr, const Id& id) const{
+		//	return IdRegistrator<T>::isRegisteredIdFormat(detail::IdFormat(key, id, idstr));
+		//}
 
-		template <typename T>
-		bool IdRegistrator<T>::isValidId(const int& id) const {
-			return m_map_id_idf.find(id) != m_map_id_idf.end();
-		}
+		//template <typename T>
+		//bool IdRegistrator<T>::isValidId(const int& id) const {
+		//	return m_map_id_idf.find(id) != m_map_id_idf.end();
+		//}
 
 		template <typename T>
 		bool IdRegistrator<T>::isRegisteredId(const Id& id) const {
@@ -90,7 +100,7 @@ namespace piper {
 		template <typename T>
 		void IdRegistrator<T>::registerIdf(const detail::IdFormat& idf, const Id& id) {
 			m_map_idf_id[idf] = id;
-			m_map_id_idf[m_map_idf_id[idf]] = idf;
+			m_map_id_idf[id] = idf;
 		}
 
 
@@ -338,7 +348,7 @@ namespace piper {
 		template <typename T>
 		std::string IdRegistrator<T>::infoId(Id const& id) const {
 			std::string str;
-			if (isValidId(id)) {
+			if (isRegisteredId(id)) {
 				std::ostringstream oss;
 				oss << id << " - ";
 				str = oss.str();

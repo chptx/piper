@@ -657,111 +657,65 @@ namespace piper {
 
 		template<>
 		bool FEModel::getCorrespondingId<Node>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorNode.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorNode.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
-		};
+			return m_registorNode.getIdfromIdFormat(idcomp, key, id, idstr);
+		}
 
 		template< >
 		bool FEModel::getCorrespondingId<Element1D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorElement1D.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorElement1D.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
+			return m_registorElement1D.getIdfromIdFormat(idcomp, key, id, idstr);
 		}
 
 		template< >
 		bool FEModel::getCorrespondingId<Element2D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorElement2D.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorElement2D.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
+			return m_registorElement2D.getIdfromIdFormat(idcomp, key, id, idstr);
+
 		}
 
 		template< >
 		bool FEModel::getCorrespondingId<Element3D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorElement3D.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorElement3D.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
+			return m_registorElement3D.getIdfromIdFormat(idcomp, key, id, idstr);
+
 		}
 
 		template< >
 		bool FEModel::getCorrespondingId<Frame>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorFrame.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorFrame.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
+			return m_registorFrame.getIdfromIdFormat(idcomp, key, id, idstr);
 		}
 
 
 		template< >
 		bool FEModel::getCorrespondingId<GroupNode>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorGroup.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
+			return m_registorGroup.getIdfromIdFormat(idcomp, key, id, idstr);
 		}
 
 		template< >
 		bool FEModel::getCorrespondingId<GroupElements1D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorGroup.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
+			return m_registorGroup.getIdfromIdFormat(idcomp, key, id, idstr);
 		}
 
 		template< >
 		bool FEModel::getCorrespondingId<GroupElements2D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorGroup.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
+			return m_registorGroup.getIdfromIdFormat(idcomp, key, id, idstr);
 		}
 
 		template< >
 		bool FEModel::getCorrespondingId<GroupElements3D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorGroup.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
+			return m_registorGroup.getIdfromIdFormat(idcomp, key, id, idstr);
 		}
 
 		template< >
 		bool FEModel::getCorrespondingId<GroupGroups>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorGroup.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
+			return m_registorGroup.getIdfromIdFormat(idcomp, key, id, idstr);
 		}
 
 		template< >
 		bool FEModel::getCorrespondingId<GroupId>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorGroup.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorGroup.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
+			return m_registorGroup.getIdfromIdFormat(idcomp, key, id, idstr);
 		}
 
 		template< >
 		bool FEModel::getCorrespondingId<FEModelParameter>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
-			if (m_registorModelparameter.isRegisteredIdFormat(key, id, idstr)) {
-				idcomp = m_registorModelparameter.getIdfromIdFormat(key, id, idstr);
-				return true;
-			}
-			else return false;
+			return m_registorModelparameter.getIdfromIdFormat(idcomp, key, id, idstr);
 		}
 
 		Frame const& FEModel::getFrame(const Id& id) const {

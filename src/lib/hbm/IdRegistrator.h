@@ -158,27 +158,27 @@ namespace piper {
 			void registerId(const Id& idcomp, const std::string& key, const std::string& idstr, const Id& id = -1);
 			void registerId(const Id& idcomp, const detail::IdFormat& idf);
 
-			VId getIdfromIdFormat(const std::string& key);
-			Id getIdfromIdFormat(const detail::IdFormat& idf);
-			Id getIdfromIdFormat(const std::string& key, const int& id, const std::string& idstr = "none");
-			Id getIdfromIdFormat(const std::string& key, const std::string& idstr, const Id& id = -1);
+			VId getIdfromIdFormat( const std::string& key);
+			bool getIdfromIdFormat(Id& idpiper, const detail::IdFormat& idf);
+			bool getIdfromIdFormat(Id& idpiper, const std::string& key, const int& id, const std::string& idstr = "none");
+			bool getIdfromIdFormat(Id& idpiper, const std::string& key, const std::string& idstr, const Id& id = -1);
 
-			VId getIdfromIdFormat(const std::string& key) const;
-			Id getIdfromIdFormat(const detail::IdFormat& idf) const;
-			Id getIdfromIdFormat(const std::string& key, const int& id, const std::string& idstr = "none") const;
-			Id getIdfromIdFormat(const std::string& key, const std::string& idstr, const Id& id = -1) const;
+			VId getIdfromIdFormat( const std::string& key) const;
+			bool getIdfromIdFormat(Id& idpiper, const detail::IdFormat& idf) const;
+			bool getIdfromIdFormat(Id& idpiper, const std::string& key, const int& id, const std::string& idstr = "none") const;
+			bool getIdfromIdFormat(Id& idpiper, const std::string& key, const std::string& idstr, const Id& id = -1) const;
 
             void getId_FE(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
             void getId_FE(const Id& idpiper, std::string& key, std::string& idstr, Id& id) const;
             
             
-            bool isRegisteredIdFormat(const detail::IdFormat& idf) const;
-			bool isRegisteredIdFormat(const std::string& key, const int& id, const std::string& idstr = "none") const;
-			bool isRegisteredIdFormat(const std::string& key, const std::string& idstr, const Id& id = -1) const;
+   //         bool isRegisteredIdFormat(const detail::IdFormat& idf) const;
+			//bool isRegisteredIdFormat(const std::string& key, const int& id, const std::string& idstr = "none") const;
+			//bool isRegisteredIdFormat(const std::string& key, const std::string& idstr, const Id& id = -1) const;
 
 			bool isRegisteredId(const Id& id) const;
 
-			bool isValidId(const int& id) const;
+			//bool isValidId(const int& id) const;
 
 			void unregisteredId(const std::vector<Id>& vid);
 			void unregisteredId(const Id& vid);
