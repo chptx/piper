@@ -28,7 +28,7 @@ void Project::read(std::string const& projectFile)
 {
 //    Context::log() << START << "Open project: " << m_projectFile.path() << lendl;
     // validity check
-    validxml(projectFile, "piper.dtd", "Project");
+    validateXml(projectFile, "piper.dtd", "Project");
 
     boost::filesystem::path projectFileDirectory = boost::filesystem::absolute(boost::filesystem::path(projectFile)).parent_path();
 
@@ -159,7 +159,7 @@ void Project::loadModel(std::string const& modelFile)
 //        Context::log() << START << "Open model: " << _modelFile.path() << lendl;
 
     // validity check
-    validxml(modelFile, "hbm.dtd", "Model");
+    validateXml(modelFile, "hbm.dtd", "Model");
 
     model().read(modelFile);
 }
@@ -181,10 +181,10 @@ void Project::loadModel(std::string const& modelFile)
 void Project::importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit)
 {
     // validity check of the format rules file
-    validxml(formatrulesFile, "FormatRules.dtd", "Format rule");
+    validateXml(formatrulesFile, "FormatRules.dtd", "Format rule");
 
     // validity check of the model rules file
-    validxml(modelrulesFile, "ModelRules.dtd", "Model description");
+    validateXml(modelrulesFile, "ModelRules.dtd", "Model description");
 
     model().setSource(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
 }
@@ -212,7 +212,7 @@ void Project::saveTarget(std::string const& targetFile)
 //    Context::log() << DONE << lendl;
 }
 
-void Project::validxml(std::string const& file, std::string const& dtd, std::string const& msg) {
+void Project::validateXml(std::string const& file, std::string const& dtd, std::string const& msg) {
     // validity check of the format rules file
     XMLValidationProcess xmllint(QString::fromStdString(file), QString::fromStdString(dtd));
     if (!xmllint.canBeStarted())
