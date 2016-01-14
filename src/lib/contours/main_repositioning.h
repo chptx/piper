@@ -32,7 +32,7 @@ namespace piper {
 
 			void Delaunay_Left_Leg_Repositioning(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 
-			void Left_Leg_Repositioning(double flexion_angle, hbm::FEModel const& fem, hbm::Metadata& meta_ent, hbm::HBM_contours* m_hbm_contours);
+			void Left_Leg_Repositioning(double flexion_angle, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
 
 			void Delaunay_Right_Leg_Repositioning(std::set<hbm::Id>* sidnodes, hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 
