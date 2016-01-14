@@ -129,8 +129,8 @@ public slots:
 
 //    void setBodyDimDBFileName(QString filename){ setBodyDimDBFileName(filename.toStdString()); }
 	
-//    void loadTarget(const QUrl& targetFile) { loadTarget(targetFile.toLocalFile().toStdString()); }
-//    void saveTarget(const QUrl& targetFile) { saveTarget(targetFile.toLocalFile().toStdString()); }
+    void loadTarget(const QUrl& targetFile);
+    void saveTarget(const QUrl& targetFile);
     void clearTarget();
 
 	void clearLog();

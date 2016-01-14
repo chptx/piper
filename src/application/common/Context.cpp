@@ -296,30 +296,27 @@ namespace piper {
             &m_project, &Project::exportModel, modelDirectory.toLocalFile().toStdString()));
     }
 
-//    void Context::loadTarget(std::string const& targetFile)
-//    {
-//        QUrl _targetFile = QUrl::fromLocalFile(QString::fromStdString(targetFile));
-//        Context::log() << START << "Load target: " << _targetFile.path() << lendl;
-//        m_target.clear();
+    void Context::loadTarget(const QUrl& targetFile)
+    {
+        Context::log() << START << "Load target: " << targetFile.toLocalFile() << lendl;
 
-//        // validity check
-//        if (!validxml(targetFile, "target.dtd", "Target"))
-//            return;
+        setOperationSignals(false, true, false);
+        void(*loadTargetWrapper)(Project*, void (Project::*)(std::string const&), std::string const&)
+            = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
+        m_operationWatcher.setFuture(
+                    QtConcurrent::run(loadTargetWrapper, &m_project, &Project::loadTarget, targetFile.toLocalFile().toStdString()));
+    }
 
-//        m_operationWatcher.setFuture(QtConcurrent::run(this, &Context::_loadTarget, targetFile));
-//    }
+    void Context::saveTarget(const QUrl& targetFile)
+    {
+        Context::log() << START << "Save target: " << targetFile.toLocalFile() << lendl;
 
-//    void Context::saveTarget(std::string const& targetFile)
-//    {
-//        QUrl _targetFile = QUrl::fromLocalFile(QString::fromStdString(targetFile));
-//        Context::log() << START << "Save target: " << _targetFile.path() << lendl;
-
-//        void(*writeWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&) const, std::string const&)
-//            = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&) const, std::string const&>;
-//        m_operationWatcher.setFuture(QtConcurrent::run(
-//            writeWrapperPtr,
-//            &m_target, &TargetList::write, targetFile));
-//    }
+        setOperationSignals(false, false, false);
+        void(*saveWrapperPtr)(TargetList*, void (TargetList::*)(std::string const&) const, std::string const&)
+            = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&) const, std::string const&>;
+        m_operationWatcher.setFuture(
+                    QtConcurrent::run(saveWrapperPtr, &m_project.target(), &TargetList::write, targetFile.toLocalFile().toStdString()));
+    }
 
     void Context::clearTarget()
     {

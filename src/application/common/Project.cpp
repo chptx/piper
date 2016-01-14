@@ -206,6 +206,7 @@ void Project::exportModel(std::string const& directory)
 
 void Project::loadTarget(std::string const& targetFile)
 {
+    validateXml(targetFile, "target.dtd");
     m_target.read(targetFile);
     m_target.convertToUnit(units::strToLength.at(m_model.metadata().lengthUnit()));
 }
