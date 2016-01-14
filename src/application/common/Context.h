@@ -121,7 +121,7 @@ public slots:
 
     void importModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit);
     void loadModel(const QUrl& modelFile);
-//    void saveModel(const QUrl& modelFile, const bool projectAction = false) { saveModel(modelFile.toLocalFile().toStdString(), projectAction); }
+    void saveModel(const QUrl& modelFile);
     void exportModel(const QUrl& modelDirectory);
 //	void setModelProperties(QString lengthUnit) {setModelProperties(lengthUnit.toStdString());}
     

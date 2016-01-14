@@ -253,7 +253,8 @@ namespace piper {
         m_operationWatcher.setFuture(QtConcurrent::run(writeProjectWrapper, &m_project, &Project::write, _projectFile.toStdString()));
     }
 
-    void Context::loadModel(const QUrl& modelFile) {
+    void Context::loadModel(const QUrl& modelFile)
+    {
         Context::log() << START << "Open model: " << modelFile.path() << lendl;
 
         void (*loadModelWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const& )
@@ -261,6 +262,20 @@ namespace piper {
 
         setOperationSignals(true, false, false);
         m_operationWatcher.setFuture(QtConcurrent::run(loadModelWrapper, &m_project, &Project::loadModel, modelFile.toLocalFile().toStdString()));
+    }
+
+    void Context::saveModel(const QUrl& modelFile)
+    {
+        QString _modelFile(modelFile.toLocalFile());
+        if (QFileInfo(_modelFile).suffix() != "pmd")
+            _modelFile += ".pmd";
+        Context::log() << START << "Save model: " << _modelFile << " (+.vtu)" << lendl;
+
+        void (*saveModelWrapper)(hbm::HumanBodyModel*, void (HumanBodyModel::*)(std::string const&), std::string const& )
+                = &wrapClassMethodCall<hbm::HumanBodyModel, void (HumanBodyModel::*)(std::string const&), std::string const&>;
+
+        setOperationSignals(false, false, false);
+        m_operationWatcher.setFuture(QtConcurrent::run(saveModelWrapper, &m_project.model(), &hbm::HumanBodyModel::write, _modelFile.toStdString()));
     }
 
 
