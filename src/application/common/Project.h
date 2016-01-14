@@ -45,12 +45,14 @@ public:
     void importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
     void exportModel(std::string const& directory);
 
+    void setBodyDimDBFileName(std::string filename) { m_bodyDimDBFileName = filename; }
+
 private:
 
     hbm::HumanBodyModel m_model;
     hbm::EnvironmentModels m_env;
     hbm::TargetList m_target;
-    std::string _bodyDimDBFileName;
+    std::string m_bodyDimDBFileName;
     ModuleParameter m_moduleParameter;
 
     //xmlvalidation

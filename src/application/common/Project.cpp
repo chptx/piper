@@ -18,7 +18,7 @@ namespace piper {
 
 void Project::clear()
 {
-    _bodyDimDBFileName.clear();
+    m_bodyDimDBFileName.clear();
     m_model.clear();
     m_env.clear();
     m_target.clear();
@@ -77,11 +77,11 @@ void Project::read(std::string const& projectFile)
 
     //BodyDimDB
     element = project.RootElement()->FirstChildElement("BodyDimDB");
-    _bodyDimDBFileName.clear();
+    m_bodyDimDBFileName.clear();
     if (element != nullptr) {
         if (element->GetText() != nullptr) {
             boost::filesystem::path bodyDimDBFilePath(element->GetText());
-            _bodyDimDBFileName = (projectFileDirectory/bodyDimDBFilePath).string();
+            m_bodyDimDBFileName = (projectFileDirectory/bodyDimDBFilePath).string();
         }
     }
 
@@ -130,7 +130,7 @@ void Project::write(std::string const& projectFile)
 
     // body dimension database
     element = project.NewElement("BodyDimDB");
-    element->SetText( piper::hbm::relativePath(_bodyDimDBFileName, projectFileDirectory).generic_string().c_str());
+    element->SetText( piper::hbm::relativePath(m_bodyDimDBFileName, projectFileDirectory).generic_string().c_str());
     xmlPiper->InsertEndChild(element);
 
     // modules parameters
