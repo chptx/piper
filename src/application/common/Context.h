@@ -82,8 +82,6 @@ public:
      */
     QTextStream& logStream() {return m_logStream;}
 
-//    sofa::simulation::Simulation* sofaSimulation();
-
     /** shortcut to get the log stream
      * @see Context::logStream()
      */

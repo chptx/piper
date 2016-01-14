@@ -257,12 +257,6 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         m_operationWatcher.setFuture(QtConcurrent::run(saveModelWrapper, &m_project.model(), &hbm::HumanBodyModel::write, _modelFile.toStdString()));
     }
 
-
-//    sofa::simulation::Simulation* Context::sofaSimulation()
-//    {
-//        return sofa::simulation::graph::getSimulation();
-//    }
-
     void Context::exportModel(const QUrl& modelDirectory)
     {
         Context::log() << START << "Export model in: " << modelDirectory.path() << lendl;
