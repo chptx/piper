@@ -1698,21 +1698,18 @@ namespace piper {
 
 		void MainRepositioning::Delaunay_Left_Leg_Repositioning(FEModel& fem, Metadata& meta_ent, bool del_map){
 
-
 			/*******************************************Flesh Nodes*************************************************************************/
 
-
-
-			
 			std::vector<Node*> Left_dev_lower_leg_ini;
 			std::set<Id> Left_dev_lower_leg_ids;
 			std::map<Id, ModCoord> modcordin;
-			Entity const& entity2 = meta_ent.entity("full_left_leg_flesh");
+			Entity const& entity2 = meta_ent.entity("full_left_leg_flesh");    // Flesh Nodes
 			std::map<Id, ModCoord> modify_cord;
 
 			std::set<Id> sidnodes_Left_dev_lower_leg; //stores node ids in a set
 			Left_dev_lower_leg_ids = repo.getnodesfromentity(entity2, sidnodes_Left_dev_lower_leg, fem);
 
+			/*!< Backup Coordinates */
 			for (auto it = Left_dev_lower_leg_ids.begin(); it != Left_dev_lower_leg_ids.end(); it++)
 			{
 				Left_dev_lower_leg_ini.push_back(fem.get<Node>(*it));
@@ -1731,13 +1728,17 @@ namespace piper {
 			std::vector<point> vec_point;
 			vec_point.clear();
 
+			/*!< Asking for preprocessing */
 
 			if (del_map == true){
-				vec_point = dmp.call_delaunay("Left_knee_contour.node", "Left_knee_contour_final_run.node", Left_dev_lower_leg_ini);
+				vec_point = dmp.call_delaunay("Left_knee_contour.node", "Left_knee_contour_final_run.node", Left_dev_lower_leg_ini);  	/*!< Do the preprocessing and generate three files usnig tetGen */	 
+
 			}
 			else{
-				vec_point = dmp.call_delaunay_2("Left_knee_contour.node", "Left_knee_contour_final_run.node", Left_dev_lower_leg_ini);
+				vec_point = dmp.call_delaunay_2("Left_knee_contour.node", "Left_knee_contour_final_run.node", Left_dev_lower_leg_ini);    	/*!< Do not do the preprocessing */	 
+
 			}
+
 
 			for (int i = 0; i < vec_point.size(); i++){
 				Node* p = fem.get<Node>(vec_point.at(i).point_id);
