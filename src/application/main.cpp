@@ -142,7 +142,7 @@ int main(int argc, char *argv[])
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 
         if (!argumentParser.positionalArguments().empty())
-            Context::instance().openProject(argumentParser.positionalArguments().first());
+            Context::instance().openProject(QUrl::fromLocalFile(argumentParser.positionalArguments().first()));
 
         return app.exec();
     }
