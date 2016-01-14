@@ -5751,7 +5751,7 @@ namespace piper {
 
 				theta = 500;
 				final = 0;
-				if (mapld[i] < lmax / 48)
+				if (!mapld[i])
 				{
 					while (ratio < 1){
 						mid = repo.tpointOnCubicBezier(vec_spline_new, ratio, f);
@@ -5769,8 +5769,8 @@ namespace piper {
 					///////////////  done  //////////////////
 
 
-					lselector[i] = repo.perform_rotation(lselector[i], angle*final + angle*(mapld[i] - lmin)*(1 - final) / (lmax / 48 - lmin), flexion_axis_hip_a, flexion_axis_hip_b);//rigid
-					lselector[i] = repo.perform_rotation(lselector[i], (angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 48) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), vectors(25.86021, -87.9648, -23.32712), vectors(25.8602, 87.9648, -23.32712));//parallelization
+					lselector[i] = repo.perform_rotation(lselector[i], angle*final + angle*(mapld[i] - lmin)*(1 - final) / (lmax / 6 - lmin), flexion_axis_hip_a, flexion_axis_hip_b);//rigid
+					lselector[i] = repo.perform_rotation(lselector[i], (angle / 3)*(1 - (mapld[i] - lmin) / ((lmax / 6) - lmin))*final*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y)*(1 + lselector[i]->getCoordY() / max_y), vectors(25.86021, -87.9648, -23.32712), vectors(25.8602, 87.9648, -23.32712));//parallelization
 				}
 				else
 				{
@@ -5811,7 +5811,7 @@ namespace piper {
 				theta = 500;
 				////////////  adding more //////////////
 				final = 0;
-				if (maprd[i] < rmax / 48)
+				if (!maprd[i])
 				{
 					while (ratio < 1){
 						mid = repo.tpointOnCubicBezier(vec_spline_new, ratio, f);
@@ -5828,8 +5828,8 @@ namespace piper {
 
 
 
-					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*final + (angle / 3)*(maprd[i] - rmin)*(1 - final) / (rmax / 48 - rmin), flexion_axis_hip_a, flexion_axis_hip_b);//rigid
-					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*(1 - (maprd[i] - rmin) / ((rmax / 48) - rmin))*final*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / 185), vectors(25.8602, 87.9648, -23.32712), vectors(25.86021, -87.9648, -23.32712));//parallelization
+					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*final + (angle / 3)*(maprd[i] - rmin)*(1 - final) / (rmax / 6 - rmin), flexion_axis_hip_a, flexion_axis_hip_b);//rigid
+					rselector[i] = repo.perform_rotation(rselector[i], (angle / 3)*(1 - (maprd[i] - rmin) / ((rmax / 6) - rmin))*final*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / max_y)*(1 - rselector[i]->getCoordY() / 185), vectors(25.8602, 87.9648, -23.32712), vectors(25.86021, -87.9648, -23.32712));//parallelization
 				}
 				else
 				{
