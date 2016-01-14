@@ -1,5 +1,6 @@
 #include "Project.h"
 
+#include <stdexcept>
 #include <boost/filesystem.hpp>
 #include <boost/algorithm/string.hpp>
 #include <tinyxml/tinyxml2.h>
@@ -27,10 +28,9 @@ void Project::read(std::string const& projectFile)
 {
 //    Context::log() << START << "Open project: " << m_projectFile.path() << lendl;
     // validity check
-    if (!validxml(projectFile, "piper.dtd", "Project"))
-        return;
-    boost::filesystem::path projectFileDirectory = boost::filesystem::absolute(boost::filesystem::path(projectFile)).parent_path();
+    validxml(projectFile, "piper.dtd", "Project");
 
+    boost::filesystem::path projectFileDirectory = boost::filesystem::absolute(boost::filesystem::path(projectFile)).parent_path();
 
     tinyxml2::XMLDocument project;
     project.LoadFile(projectFile.c_str());
@@ -159,8 +159,8 @@ void Project::loadModel(std::string const& modelFile)
 //        Context::log() << START << "Open model: " << _modelFile.path() << lendl;
 
     // validity check
-    if (!validxml(modelFile, "hbm.dtd", "Model"))
-        return;
+    validxml(modelFile, "hbm.dtd", "Model");
+
     model().read(modelFile);
 }
 
@@ -181,12 +181,10 @@ void Project::loadModel(std::string const& modelFile)
 void Project::importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit)
 {
     // validity check of the format rules file
-    if (!validxml(formatrulesFile, "FormatRules.dtd", "Format rule"))
-        return;
+    validxml(formatrulesFile, "FormatRules.dtd", "Format rule");
 
     // validity check of the model rules file
-    if (!validxml(modelrulesFile, "ModelRules.dtd", "Model description"))
-        return;
+    validxml(modelrulesFile, "ModelRules.dtd", "Model description");
 
     model().setSource(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
 }
@@ -214,22 +212,14 @@ void Project::saveTarget(std::string const& targetFile)
 //    Context::log() << DONE << lendl;
 }
 
-bool Project::validxml(std::string const& file, std::string const& dtd, std::string const& msg) {
+void Project::validxml(std::string const& file, std::string const& dtd, std::string const& msg) {
     // validity check of the format rules file
     XMLValidationProcess xmllint(QString::fromStdString(file), QString::fromStdString(dtd));
-    if (!xmllint.canBeStarted()) {
-//        Context::log() << WARNING << QString::fromStdString(msg) << " file validity cannot be started" << lendl;
-        qDebug() << "ERROR";
-        return false;
-    }
-    else if (!xmllint.isValid()) {
-//        Context::log() << ERRORMSG << QString::fromStdString(msg) << " file is not valid" << lendl;
-//        Context::log() << xmllint.readAllStandardOutput() << lendl;
-        qDebug() << "ERROR";
-        qDebug() << xmllint.readAllStandardOutput();
-        return false;
-    }
-    return true;
+    if (!xmllint.canBeStarted())
+        throw std::runtime_error("File validity check cannot be started");
+    else if (!xmllint.isValid())
+        throw std::runtime_error(file + " is not valid\n"
+                                 + xmllint.readAllStandardOutput().constData());
 }
 
 void Project::addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatrulesFile, std::string const& lengthUnit) {
