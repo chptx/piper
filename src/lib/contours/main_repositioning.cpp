@@ -4977,7 +4977,7 @@ namespace piper {
 
 			for (int i = 0; i < hipn.size(); i++){
 				Node* m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.1*plane_disl)
+				if (abs((vectors(*m).operator-(vectors(&pleft[0]))).dot(((vectors(&pleft[1]).operator-(&pleft[0])).cross(vectors(&pleft[2]).operator-(&pleft[0]))).unit())) < 0.05*plane_disl)
 				{
 					tempnodes3.push_back(m);
 				}
@@ -5004,7 +5004,7 @@ namespace piper {
 
 			for (int i = 0; i < hipn.size(); i++){
 				Node* m = hipn.at(i);
-				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.1*plane_disr)
+				if (abs((vectors(*m).operator-(vectors(&pright[0]))).dot(((vectors(&pright[1]).operator-(&pright[0])).cross(vectors(&pright[2]).operator-(&pright[0]))).unit())) < 0.05*plane_disr)
 				{
 					tempnodes4.push_back(m);
 				}
@@ -5056,7 +5056,7 @@ namespace piper {
 
 				theta = 500;
 				final = 0;
-				if (!mapld[i])
+				if (mapld[i] < lmax / 6)
 				{
 					while (ratio < 1){
 						mid = repo.tpointOnCubicBezier(vec_spline_new, ratio, f);
@@ -5116,7 +5116,7 @@ namespace piper {
 				theta = 500;
 				////////////  adding more //////////////
 				final = 0;
-				if (!maprd[i])
+				if (maprd[i] < rmax / 6)
 				{
 					while (ratio < 1){
 						mid = repo.tpointOnCubicBezier(vec_spline_new, ratio, f);
