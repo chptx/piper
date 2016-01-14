@@ -105,6 +105,8 @@ namespace piper {
 				original = m_modelOrig.get2DElements();
 				deformed = m_model.get2DElements();
 			}
+
+			std::cout << "params - diheAngle: " << dihedralAngleDifThreshold << "clusterSize: " << damagedClusterSizeDef << endl;
 			std::cout << "generating clusters" << endl;
 			GenerateClusters();
 			std::cout << "identifying clusters" << endl;

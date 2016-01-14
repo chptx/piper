@@ -64,6 +64,12 @@ namespace piper {
 			else if (!metriclower.compare("scaledjacobian")){
 				m_threshold[meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN] = value.toDouble();
 			}
+			else if (!metriclower.compare("clustersizeperc")){
+				m_threshold[meshoptimizer::QualityMetrics::MSHDMGDETECTOR_ClusterSizeBoundaryPercentage] = value.toDouble();
+			}
+			else if (!metriclower.compare("dianglethreshold")){
+				m_threshold[meshoptimizer::QualityMetrics::MSHDMGDETECTOR_DihedralAngleThreshold] = qDegreesToRadians(value.toDouble());
+			}
 		}
 
 		int TableQualityModel::columnCount(const QModelIndex &parent) const {
@@ -89,6 +95,12 @@ namespace piper {
 			}
 			if (!metriclower.compare("meanratio")){
 				return m_threshold.at(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
+			}
+			if (!metriclower.compare("clustersizeperc")){
+				return m_threshold.at(meshoptimizer::QualityMetrics::MSHDMGDETECTOR_ClusterSizeBoundaryPercentage);
+			}
+			if (!metriclower.compare("dianglethreshold")){
+				return qRadiansToDegrees(m_threshold.at(meshoptimizer::QualityMetrics::MSHDMGDETECTOR_DihedralAngleThreshold));
 			}
 			return 0;
 		}
@@ -251,6 +263,8 @@ namespace piper {
 
 		void TableQualityModelSurfSmooth::resetThreshold() {
 			m_threshold.clear();
+			m_threshold[meshoptimizer::QualityMetrics::MSHDMGDETECTOR_ClusterSizeBoundaryPercentage] = 0.6;
+			m_threshold[meshoptimizer::QualityMetrics::MSHDMGDETECTOR_DihedralAngleThreshold] = 0.09;
 		}
 
 #pragma endregion
@@ -402,6 +416,7 @@ namespace piper {
                 if (!myoptimizer->isQualityComputed()) {	
                     myoptimizer->initialize(hbm->fem());
 					myoptimizer->setModelBeforeDeformation(hbmOrig->fem());
+					myoptimizer->updateThresholds(m_tablemodel->getThreshold());
                     myoptimizer->computeMeshQuality();
                     emit qualityStatusChanged();
 
@@ -528,6 +543,10 @@ namespace piper {
             m_optimizerManager.reset();
             setMetric(m_metric);
         }
+
+		void MeshOptimizing::resetQualityStatus() {
+			myoptimizer->setIsQualityComputed(false);
+		}
 
         double MeshOptimizing::getMaxMetricValue(QString const& metric) const{
             std::string metriclower(metric.toStdString());

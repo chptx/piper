@@ -30,8 +30,11 @@ namespace piper {
             ~meshOptimizerInterface();
 
             void reset();
+			// allows to write threshold values into the meshQuality objects
+			void meshOptimizerInterface::updateThresholds(std::map<meshoptimizer::QualityMetrics, double>& thresholds);
             void setMetric(METRIC_TYPE metric);
             void setOptimized(bool truefalse);
+			void setIsQualityComputed(bool truefalse);
             METRIC_TYPE getMetric() const;
 
             void initialize(piper::hbm::FEModel& hbm);			
