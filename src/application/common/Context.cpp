@@ -146,9 +146,8 @@ namespace piper {
     void Context::clearProject()
     {
         m_project.clear();
-        m_projectFile.clear();
+        setProjectFile(QUrl());
         emit modelChanged();
-        emit projectFileChanged();
         emit envChanged();
         emit targetChanged();
         emit operationFinished();
@@ -238,9 +237,9 @@ namespace piper {
 //    }
 
     void Context::openProject(const QUrl& projectFile) {
-        Context::log() << START << "Open project: " << m_projectFile.path() << lendl;
-        m_projectFile = m_projectFile;
-        emit projectFileChanged();
+        Context::log() << START << "Open project: " << projectFile.path() << lendl;
+
+        setProjectFile(projectFile);
 
         setOperationSignals(true, true, true);
         void (*readProjectWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const& )
@@ -271,8 +270,9 @@ namespace piper {
         QString _projectFile(projectFile.toLocalFile());
         if (QFileInfo(_projectFile).suffix() != "ppj")
             _projectFile += ".ppj";
+        Context::log() << START << "Save project: " << _projectFile << lendl;
 
-        m_projectFile = QUrl::fromLocalFile(_projectFile);
+        setProjectFile(QUrl::fromLocalFile(_projectFile));
 
         void (*writeProjectWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const& )
                 = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
@@ -333,6 +333,12 @@ namespace piper {
         m_project.target().clear();
         Context::log() << INFO << "Cleared " << s << " target(s)" << lendl;
         emit targetChanged();
+    }
+
+    void Context::setProjectFile(QUrl const& projectFile)
+    {
+        m_projectFile = projectFile;
+        emit projectFileChanged();
     }
 
     void Context::onOperationWatcherFinished()

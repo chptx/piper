@@ -172,6 +172,8 @@ private:
     QString m_logMessage;
     QTextStream m_logStream;
 
+    void setProjectFile(QUrl const& projectFile);
+
 private slots:
     void onOperationWatcherFinished();
 
