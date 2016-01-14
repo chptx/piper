@@ -19,9 +19,6 @@ namespace piper {
 			modified = mod;
 		}
 
-		void ModCoord::hello(){
-			std::cout << "yey";
-		}
 
 		void backupCoord(std::set<Id> sidnodes){
 
