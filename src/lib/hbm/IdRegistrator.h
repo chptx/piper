@@ -16,7 +16,8 @@
 
 #include <iostream>
 #include <string>
-#include <map>
+#include <unordered_map>
+#include <boost/functional/hash.hpp>
 
 namespace piper {
 	namespace hbm {
@@ -38,11 +39,8 @@ namespace piper {
 				bool operator <(const IdVendor& other) const;
 				bool operator ==(const IdVendor& other) const;
 				bool operator !=(const IdVendor& other) const;
-				Id m_id() const;
-				std::string m_idstr() const;
 				std::string infoId() const;
 
-			protected:
 				std::string idstr;
 				int id;
 
@@ -69,12 +67,8 @@ namespace piper {
 
 				bool operator !=(const IdFormat& other) const;
 
-				std::string m_k() const;
-				const IdVendor& m_id() const;
-
 				std::string infoId() const;
 
-			protected:
 				std::string k;
 				IdVendor idv;
 
@@ -85,6 +79,30 @@ namespace piper {
 				bool operator() (const IdFormat& first, const IdFormat& second) const{
 					if (first < second) return true;
 					else return false;
+				}
+			};
+
+
+
+
+			struct KeyHasher
+			{
+				std::size_t operator()(const IdFormat& k) const
+				{
+					using boost::hash_value;
+					using boost::hash_combine;
+
+					// Start with a hash value of 0    .
+					std::size_t seed = 0;
+
+					// Modify 'seed' by XORing and bit-shifting in
+					// one member of 'Key' after the other:
+					hash_combine(seed, hash_value(k.k));
+					hash_combine(seed, hash_value(k.idv.id));
+					hash_combine(seed, hash_value(k.idv.idstr));
+
+					// Return the result.
+					return seed;
 				}
 			};
 
@@ -106,8 +124,8 @@ namespace piper {
 			friend class piper::hbm::parser::Associationparameter; //\todo erwan: bad design....
 
 			
-			std::map<detail::IdFormat, int, detail::IdFormatCompare> m_map_idf_id;
-			std::map<int, detail::IdFormat> m_map_id_idf;
+			std::unordered_map<detail::IdFormat, int, detail::KeyHasher> m_map_idf_id;
+			std::unordered_map<int, detail::IdFormat> m_map_id_idf;
 		public:
             IdRegistrator() {}
             ~IdRegistrator() {}

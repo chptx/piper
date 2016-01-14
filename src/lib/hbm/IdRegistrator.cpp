@@ -39,15 +39,6 @@ namespace piper {
 				return (!(*this == other));
 			}
 
-			Id IdVendor::m_id() const {
-				return id;
-			}
-
-			std::string IdVendor::m_idstr() const {
-				return idstr;
-			}
-
-
 			std::string IdVendor::infoId() const {
 				std::string str;
 				if (id != -1) {
@@ -80,8 +71,6 @@ namespace piper {
 			bool IdFormat::operator !=(const IdFormat& other) const {
 				return (!(*this == other));
 			}
-			std::string IdFormat::m_k() const { return k; };
-			const IdVendor& IdFormat::m_id() const { return idv; };
 
 
 			std::string IdFormat::infoId() const {

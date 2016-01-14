@@ -156,8 +156,8 @@ namespace piper {
 				for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
 					std::vector<detail::IdVendor> idv;
 					(*itv)->convertIdVendor( idv);
-					if (femodel->idExist<T>(  kw, idv[0].m_id(), idv[0].m_idstr())) {	
-						vid.push_back( femodel->get<T>(  kw, idv[0].m_id(), idv[0].m_idstr())->getId());
+					if (femodel->idExist<T>(  kw, idv[0].id, idv[0].idstr)) {	
+						vid.push_back( femodel->get<T>(  kw, idv[0].id, idv[0].idstr)->getId());
                         spy = true;
                     }
 				}
@@ -174,7 +174,7 @@ namespace piper {
                     std::vector<detail::IdVendor> idv;
                     (*itv)->convertIdVendor(idv);
                     Id idsearch;
-                    if (searchId<T>(femodel, idsearch, kw, idv[0].m_id(), idv[0].m_idstr())) {
+                    if (searchId<T>(femodel, idsearch, kw, idv[0].id, idv[0].idstr)) {
                         vid.push_back(idsearch);
                         spy= true;
                     }
@@ -195,11 +195,11 @@ namespace piper {
 				for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
 					std::vector<detail::IdVendor> idv;
 					(*itv)->convertIdVendor( idv);
-					if (!femodel->idExist<T>( kw, idv[0].m_id(), idv[0].m_idstr())) {	
+					if (!femodel->idExist<T>( kw, idv[0].id, idv[0].idstr)) {	
 						curobj=new T();
-						femodel->registerComponent<T>(curobj, kw, idv[0].m_id(), idv[0].m_idstr());
+						femodel->registerComponent<T>(curobj, kw, idv[0].id, idv[0].idstr);
 					}
-					vidpiper.push_back( femodel->get<T>( kw, idv[0].m_id(), idv[0].m_idstr())->getId());
+					vidpiper.push_back(femodel->get<T>(kw, idv[0].id, idv[0].idstr)->getId());
 				}
 				return vidpiper;
 			}
@@ -495,7 +495,7 @@ namespace piper {
 				vb[0]->convertIdVendor( addvendorid);
 				for (std::vector<detail::IdVendor>::const_iterator iti=addvendorid.begin(); iti!=addvendorid.end(); ++iti) {
 					Id idpiperadd;
-					if (searchId<Tadd>(femodel, idpiperadd, kwsource, iti->m_id(), iti->m_idstr()))
+					if (searchId<Tadd>(femodel, idpiperadd, kwsource, iti->id, iti->idstr))
 					//if (femodel->getCorrespondingId<Tadd>(idpiperadd, kwsource, iti->m_id(), iti->m_idstr()))
 						femodel->get<T>( id)->addInGroup( idpiperadd);
 				}

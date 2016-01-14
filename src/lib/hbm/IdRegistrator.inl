@@ -46,12 +46,12 @@ namespace piper {
         template <typename T>
         void IdRegistrator<T>::getId_FE(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const {
             detail::IdFormat idf = m_map_id_idf.at(idpiper);
-            key = idf.m_k();
-            id = idf.m_id().m_id();
-            if (idf.m_id().m_idstr() != "none")
+            key = idf.k;
+            id = idf.idv.id;
+            if (idf.idv.idstr != "none")
                 idstr = "";
             else
-                idstr = idf.m_id().m_idstr();
+				idstr = idf.idv.idstr;
         }
 
         template <typename T>
@@ -98,9 +98,9 @@ namespace piper {
 		VId IdRegistrator<T>::getIdfromIdFormat(const std::string& key) {
 			std::vector<Id> vid;
 			//std::vector<string> vidstr;
-			std::map<detail::IdFormat, int, detail::IdFormatCompare>::const_iterator it;
+			std::unordered_map<detail::IdFormat, int, detail::KeyHasher>::const_iterator it;
 			for (it = m_map_idf_id.begin(); it != m_map_idf_id.end(); ++it) {
-				if ((it->first).m_k() == key)
+				if ((it->first).k == key)
 					vid.push_back(it->second);
 			}
 			return vid;
@@ -110,9 +110,9 @@ namespace piper {
 		VId IdRegistrator<T>::getIdfromIdFormat(const std::string& key) const{
 			std::vector<Id> vid;
 			//std::vector<string> vidstr;
-			std::map<detail::IdFormat, int, detail::IdFormatCompare>::const_iterator it;
+			std::unordered_map<detail::IdFormat, int, detail::KeyHasher>::const_iterator it;
 			for (it = m_map_idf_id.begin(); it != m_map_idf_id.end(); ++it) {
-				if ((it->first).m_k() == key)
+				if ((it->first).k == key)
 					vid.push_back(it->second);
 			}
 			return vid;
@@ -141,15 +141,15 @@ namespace piper {
 		void IdRegistrator<T>::serializeIdXml(tinyxml2::XMLElement* element, VId const& vid) {
 			VId vidpiper, vidvendor;
 			std::vector<std::string> vkey, vidstrvendor;
-			std::map<int, detail::IdFormat>::const_iterator it;
+			std::unordered_map<int, detail::IdFormat, detail::KeyHasher>::const_iterator it;
 			int maxSize = 100000;
 			int count = 0;
 			for (it = m_map_id_idf.begin(); it != m_map_id_idf.end(); ++it) {
 				if (std::find(vid.begin(), vid.end(), it->first) != vid.end()) {
 					vidpiper.push_back(it->first);
-					vidvendor.push_back(it->second.m_id().m_id());
-					vidstrvendor.push_back(it->second.m_id().m_idstr());
-					vkey.push_back(it->second.m_k());
+					vidvendor.push_back(it->second.idv.id);
+					vidstrvendor.push_back(it->second.idv.idstr);
+					vkey.push_back(it->second.k);
 					count++;
 					if (count == maxSize) {
 						tinyxml2::XMLElement* xmlIdpiper;
@@ -210,14 +210,14 @@ namespace piper {
 		void IdRegistrator<T>::serializeIdXml(tinyxml2::XMLElement* element) {
 			VId vidpiper, vidvendor;
 			std::vector<std::string> vkey, vidstrvendor;
-			std::map<int, detail::IdFormat>::const_iterator it;
+			std::unordered_map<int, detail::IdFormat, detail::KeyHasher>::const_iterator it;
 			int maxSize = 100000;
 			int count = 0;
 			for (it = m_map_id_idf.begin(); it != m_map_id_idf.end(); ++it) {
 				vidpiper.push_back(it->first);
-				vidvendor.push_back(it->second.m_id().m_id());
-				vidstrvendor.push_back(it->second.m_id().m_idstr());
-				vkey.push_back(it->second.m_k());
+				vidvendor.push_back(it->second.idv.id);
+				vidstrvendor.push_back(it->second.idv.idstr);
+				vkey.push_back(it->second.k);
 				count++;
 				if (count == maxSize) {
 					tinyxml2::XMLElement* xmlIdpiper;
@@ -326,7 +326,7 @@ namespace piper {
 		template <typename T>
 		std::string IdRegistrator<T>::infoIds() const{
 			std::string str;
-			std::map<int, detail::IdFormat>::const_iterator it;
+			std::unordered_map<int, detail::IdFormat, detail::KeyHasher>::const_iterator it;
 			for (it = m_map_id_idf.begin(); it != m_map_id_idf.end(); ++it) {
 				std::string strcur = IdRegistrator<T>::infoId(it->first);
 				strcur += "\n";
