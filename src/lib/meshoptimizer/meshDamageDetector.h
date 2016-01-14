@@ -3,9 +3,9 @@
 
 #include "hbm/FEModel.h"
 #include "vtkPolyData.h"
-#include <boost\container\vector.hpp>
+#include <boost/container/vector.hpp>
 #include "meshQualityAbstract.h"
-#include "hbm\MeshLoaderVTK.h"
+#include "hbm/MeshLoaderVTK.h"
 
 #ifdef WIN32
 #	ifdef meshoptimizer_EXPORTS

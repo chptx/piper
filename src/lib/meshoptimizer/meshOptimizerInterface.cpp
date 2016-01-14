@@ -5,7 +5,7 @@
 #include "meshDamageDetector.h"
 #include "meshOptimizer.h"
 
-#include "hbm\MeshLoaderVTK.h"
+#include "hbm/MeshLoaderVTK.h"
 
 #include <algorithm>
 #include <set>
@@ -45,8 +45,8 @@ namespace piper {
                 initialize(*m_fem);
         }
 
-        void meshOptimizerInterface::setOtimized(bool trueflase) {
-            m_isOptimized = trueflase;
+        void meshOptimizerInterface::setOptimized(bool truefalse) {
+			m_isOptimized = truefalse;
         }
         
         
