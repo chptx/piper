@@ -208,7 +208,7 @@ void Metadata::read(std::string file)
 	if (model.Error()) {
 		clear();
 		std::stringstream str;
-		str << "[FAILED] Load model file: " << file << std::endl;
+        str << "Failed to load model file: " << file << std::endl;
 		if(model.ErrorName())	    str << model.ErrorName() << std::endl;
 		if(model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
 		if(model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
