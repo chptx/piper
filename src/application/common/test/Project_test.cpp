@@ -1,6 +1,8 @@
 #include "gtest/gtest.h"
 #include "common/Project.h"
 
+#include <boost/filesystem.hpp>
+
 #include <QCoreApplication>
 
 using namespace piper;
@@ -26,6 +28,18 @@ protected:
 
 TEST_F(Project_test, read) {
    checkProject();
+}
+
+TEST_F(Project_test, write) {
+    // write current model to tmp
+    boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
+    tmp /= "piper_common_test_project.ppj";
+    project.write(tmp.string());
+
+    // read it
+    project.clear();
+    project.read(tmp.string());
+    checkProject();
 }
 
 int main(int argc, char **argv) {

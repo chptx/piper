@@ -6,6 +6,9 @@
 
 #include <QDebug>
 
+#include <hbm/Helper.h>
+
+#include "version.h"
 #include "XMLValidationProcess.h"
 //#include "Context.h"
 //#include "message.h"
@@ -92,7 +95,59 @@ void Project::read(std::string const& projectFile)
 
 void Project::write(std::string const& projectFile)
 {
+//    Context::log() << START << "Save project: " << QString::fromStdString(file) << lendl;
 
+    boost::filesystem::path filePath(projectFile);
+    std::string projectFileDirectory = boost::filesystem::absolute(filePath).parent_path().string();
+
+    // build tinyxml document
+    tinyxml2::XMLDocument project;
+    tinyxml2::XMLElement* element;
+
+    project.InsertEndChild(project.NewDeclaration());
+    project.InsertEndChild(project.NewUnknown("DOCTYPE piper SYSTEM \"piper.dtd\""));
+
+    tinyxml2::XMLElement* xmlPiper = project.NewElement("piper-project");
+    std::ostringstream version;
+    version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR;
+    xmlPiper->SetAttribute("version", version.str().c_str());
+    project.InsertEndChild(xmlPiper);
+
+    // model file
+    std::string modelFile = filePath.stem().string() + ".pmd";
+    element = project.NewElement("hbm");
+    element->SetText(modelFile.c_str());
+    xmlPiper->InsertEndChild(element);
+
+    // environment models
+    // todo: take care of format_rules delivered with piper app
+    m_env.serializeXml(xmlPiper, projectFileDirectory);
+
+    // targetList
+    m_target.serializeXml(project.RootElement());
+
+    // body dimension database
+    element = project.NewElement("BodyDimDB");
+    element->SetText( piper::hbm::relativePath(_bodyDimDBFileName, projectFileDirectory).generic_string().c_str());
+    xmlPiper->InsertEndChild(element);
+
+    // modules parameters
+    m_moduleParameter.serializeXml(project.RootElement());
+
+    // write tinyxml document
+    project.SaveFile(projectFile.c_str());
+    if (project.Error()) { // TODO: print error to log
+        std::cerr << "[FAILED] Save model file: " << projectFile << std::endl;
+        if (project.ErrorName())    std::cerr << project.ErrorName() << std::endl;
+        if (project.GetErrorStr1()) std::cerr << project.GetErrorStr1() << std::endl;
+        if (project.GetErrorStr2()) std::cerr << project.GetErrorStr2() << std::endl;
+    }
+
+    // write hbm
+    boost::filesystem::path modelFilePath = boost::filesystem::path(projectFileDirectory) / boost::filesystem::path(modelFile);
+    model().write(modelFilePath.string());
+
+//    Context::log() << DONE << lendl;
 }
 
 void Project::openModel(std::string const& modelFile)
