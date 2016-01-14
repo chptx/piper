@@ -63,8 +63,6 @@ public:
      */
     std::string tempDirectoryPath() const {return (boost::filesystem::temp_directory_path() / "piper").string();}
 
-	void setModelProperties(std::string const& lengthUnit);
-
     void setOperationSignals(bool model, bool target, bool environment);
     QFutureWatcher<void>& operationWatcher() { return m_operationWatcher; }
 
@@ -121,7 +119,7 @@ public slots:
     void loadModel(const QUrl& modelFile);
     void saveModel(const QUrl& modelFile);
     void exportModel(const QUrl& modelDirectory);
-//	void setModelProperties(QString lengthUnit) {setModelProperties(lengthUnit.toStdString());}
+    void setModelProperties(QString const& lengthUnit);
     
     void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit);
 

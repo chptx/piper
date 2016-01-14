@@ -199,22 +199,22 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
         operationWatcher().setFuture(QtConcurrent::run(readProjectWrapper, &m_project, &Project::read, projectFile.toLocalFile().toStdString()));
     }
 
-//void Context::setModelProperties(std::string const& lengthUnit)
-//{
-//    try{
-//        project().model().metadata().setLengthUnit(lengthUnit);
-//    }
-//    catch (std::exception e){
-//        Context::log() << FAILEDMSG << "Cannot change length unit to " << QString::fromStdString(lengthUnit) <<" :  "<<e.what()<< lendl;
-//        return;
-//    }
-//    emit modelChanged();
-//    m_target.convertToUnit(units::strToLength.at(m_model.metadata().lengthUnit()));
-//    emit targetChanged();
-//    m_env.scaleEnvModels(m_model.metadata().lengthUnit());
-//    emit envChanged();
-//    Context::log() << INFO << "Changed lengthunit to " << QString::fromStdString(lengthUnit) << lendl;
-//}
+void Context::setModelProperties(QString const& lengthUnit)
+{
+    try{
+        project().model().metadata().setLengthUnit(lengthUnit.toStdString());
+    }
+    catch (std::exception e){
+        Context::log() << FAILEDMSG << "Cannot change length unit to " << lengthUnit <<" :  "<<e.what()<< lendl;
+        return;
+    }
+    emit modelChanged();
+    m_project.target().convertToUnit(units::strToLength.at(lengthUnit.toStdString()));
+    emit targetChanged();
+    m_project.environment().scaleEnvModels(lengthUnit.toStdString());
+    emit envChanged();
+    Context::log() << INFO << "Changed lengthunit to " << lengthUnit << lendl;
+}
 
     void Context::saveProject(const QUrl& projectFile)
     {
