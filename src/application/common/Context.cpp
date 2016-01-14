@@ -253,7 +253,7 @@ namespace piper {
         m_operationWatcher.setFuture(QtConcurrent::run(writeProjectWrapper, &m_project, &Project::write, _projectFile.toStdString()));
     }
 
-    void Context::openModel(const QUrl& modelFile) {
+    void Context::loadModel(const QUrl& modelFile) {
         Context::log() << START << "Open model: " << modelFile.path() << lendl;
 
         void (*loadModelWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const& )
