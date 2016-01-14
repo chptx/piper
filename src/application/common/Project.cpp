@@ -27,7 +27,6 @@ void Project::clear()
 void Project::read(std::string const& projectFile)
 {
     clear();
-//    Context::log() << START << "Open project: " << m_projectFile.path() << lendl;
     // validity check
     validateXml(projectFile, "piper.dtd");
 
@@ -65,9 +64,6 @@ void Project::read(std::string const& projectFile)
             loadModel((projectFileDirectory/modelPath).string());
         }
     }
-//    else
-//        Context::log() << WARNING << "No Human Body Model in project  " << m_projectFile.path() << lendl;
-
 
     // todo: take care of format_rules delivered with piper app
     std::vector<std::vector<std::string>> v_env = m_env.read(projectFile);
@@ -92,14 +88,10 @@ void Project::read(std::string const& projectFile)
 
     // modules parameters
     m_moduleParameter.parseXml(project.RootElement());
-
-//    Context::log() << DONE << lendl;
 }
 
 void Project::write(std::string const& projectFile)
 {
-//    Context::log() << START << "Save project: " << QString::fromStdString(file) << lendl;
-
     boost::filesystem::path filePath(projectFile);
     std::string projectFileDirectory = boost::filesystem::absolute(filePath).parent_path().string();
 
@@ -151,21 +143,12 @@ void Project::write(std::string const& projectFile)
     // write hbm
     boost::filesystem::path modelFilePath = boost::filesystem::path(projectFileDirectory) / boost::filesystem::path(modelFile);
     model().write(modelFilePath.string());
-
-//    Context::log() << DONE << lendl;
 }
 
 void Project::loadModel(std::string const& modelFile)
 {
-    //emit modelFileChanged();
-//    if (m_projectAction)
-//        Context::log() << INFO << "Open model: " << _modelFile.path() << lendl;
-//    else
-//        Context::log() << START << "Open model: " << _modelFile.path() << lendl;
-
     // validity check
     validateXml(modelFile, "hbm.dtd");
-
     model().read(modelFile);
 }
 
@@ -205,18 +188,10 @@ void Project::loadTarget(std::string const& targetFile)
 
 void Project::saveTarget(std::string const& targetFile)
 {
-//    Context::log() << START << "Save target: " << _targetFile.path() << lendl;
     m_target.write(targetFile);
-//    Context::log() << DONE << lendl;
 }
 
 void Project::addEnvironment(std::string const& name, std::string const& envModelFile, std::string const& formatRulesFile, std::string const& lengthUnit) {
-//    QUrl _envmodelFile = QUrl::fromLocalFile(QString::fromStdString(envmodelFile));
-//    if (m_projectAction)
-//        Context::log() << INFO << "Open environment model: " << _envmodelFile.path() << lendl;
-//    else
-//        Context::log() << START << "Open envirnoment model: " << _envmodelFile.path() << lendl;
-
     validateXml(formatRulesFile, "FormatRules.dtd");
     environment().addModel(name, envModelFile, formatRulesFile, lengthUnit, model().metadata().lengthUnit());
 }
