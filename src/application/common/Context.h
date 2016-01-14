@@ -125,7 +125,7 @@ public slots:
     void exportModel(const QUrl& modelDirectory);
 //	void setModelProperties(QString lengthUnit) {setModelProperties(lengthUnit.toStdString());}
     
-//    void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit, const bool projectAction = false);
+    void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit);
 
 //    void setBodyDimDBFileName(QString filename){ setBodyDimDBFileName(filename.toStdString()); }
 	

@@ -59,7 +59,7 @@ public:
     std::string const& bodyDimDBFileName() const { return m_bodyDimDBFileName; }
     void setBodyDimDBFileName(std::string filename) { m_bodyDimDBFileName = filename; }
 
-    void addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatrulesFile, std::string const& lengthUnit);
+    void addEnvironment(std::string const& name, std::string const& envModelFile, std::string const& formatRulesFile, std::string const& lengthUnit);
 
 private:
 

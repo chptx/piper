@@ -142,20 +142,21 @@ QString EnvManager::defaultName( ) const {
 
 void EnvManager::addEnvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRuleFile, const QString& lengthUnit) {
 	if (!name.isEmpty() && !envmodelFile.isEmpty()) {
-        Context::instance().project().addenvModel(name.toStdString(), envmodelFile.toLocalFile().toStdString(), formatRuleFile.toLocalFile().toStdString(), lengthUnit.toStdString());
-		update();
+        Context::instance().addenvModel(name, envmodelFile, formatRuleFile, lengthUnit);
+        update(); // TODO useless ?
         // TODO message to log ?
 		emit defaultNameChanged();
 	}
 }
 
-void EnvManager::delEnvModel( const QString& name) {
+void EnvManager::delEnvModel(const QString& name) {
 	//std::cout << "delete : " << name.toStdString() << std::endl;
 	if (!name.isEmpty()) {
         Context::instance().project().environment().deleteEnvironmentModel(name.toStdString());
         Context::log() << INFO << "environment model deleted: " << name << lendl;
 		update();
-        emit Context::instance().modelChanged(); // TODO env !!
+        emit Context::instance().envChanged();
+        emit Context::instance().operationFinished();
 	}
 }
 

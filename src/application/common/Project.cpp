@@ -72,7 +72,7 @@ void Project::read(std::string const& projectFile)
     // todo: take care of format_rules delivered with piper app
     std::vector<std::vector<std::string>> v_env = m_env.read(projectFile);
     for (std::vector<std::vector<std::string>>::const_iterator it = v_env.begin(); it != v_env.end(); ++it) {
-        addenvModel((*it)[0], (*it)[1], (*it)[2], (*it)[3]);
+        addEnvironment((*it)[0], (*it)[1], (*it)[2], (*it)[3]);
     }
     m_env.scaleEnvModels(model().metadata().lengthUnit());
 
@@ -218,6 +218,16 @@ void Project::saveTarget(std::string const& targetFile)
 //    Context::log() << DONE << lendl;
 }
 
+void Project::addEnvironment(std::string const& name, std::string const& envModelFile, std::string const& formatRulesFile, std::string const& lengthUnit) {
+//    QUrl _envmodelFile = QUrl::fromLocalFile(QString::fromStdString(envmodelFile));
+//    if (m_projectAction)
+//        Context::log() << INFO << "Open environment model: " << _envmodelFile.path() << lendl;
+//    else
+//        Context::log() << START << "Open envirnoment model: " << _envmodelFile.path() << lendl;
+
+    validateXml(formatRulesFile, "FormatRules.dtd");
+    environment().addModel(name, envModelFile, formatRulesFile, lengthUnit, model().metadata().lengthUnit());
+}
 
 
 void Project::validateXml(std::string const& file, std::string const& dtd) {
@@ -230,14 +240,5 @@ void Project::validateXml(std::string const& file, std::string const& dtd) {
                                  + xmllint.readAllStandardOutput().constData());
 }
 
-void Project::addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatrulesFile, std::string const& lengthUnit) {
-//    QUrl _envmodelFile = QUrl::fromLocalFile(QString::fromStdString(envmodelFile));
-//    if (m_projectAction)
-//        Context::log() << INFO << "Open environment model: " << _envmodelFile.path() << lendl;
-//    else
-//        Context::log() << START << "Open envirnoment model: " << _envmodelFile.path() << lendl;
-
-    environment().addModel(name, envmodelFile, formatrulesFile, lengthUnit, model().metadata().lengthUnit());
-}
 
 }

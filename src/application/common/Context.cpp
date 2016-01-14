@@ -22,49 +22,28 @@
 
 namespace piper {
 
-    using namespace hbm;
+using namespace hbm;
 
-
-    // explicit wrapping for Project::importModel because QtConcurrent::run does not support more than 5 parameters (6 required with the generic wrapClassMethodCall solution)
-    void wrap_Project_importModel(Project *project, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit) {
-        try {
-            project->importModel(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
-        }
-        catch (std::exception const& e) {
-            Context::log() << ERRORMSG << e.what() << lendl;
-        }
+// explicit wrapping for Project::importModel because QtConcurrent::run does not support more than 5 parameters (6 required with the generic wrapClassMethodCall solution)
+void wrap_Project_importModel(Project *project, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit) {
+    try {
+        project->importModel(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
     }
-
-
-
-    void wrap_EnvironementModel_addandScale(hbm::EnvironmentModels *model, std::string const& name, std::string const& filename,
-        std::string const& formatrulefile, std::string const& lengthUnit, std::string const& targetunit) {
-        try {
-            model->addModel(name, filename, formatrulefile, lengthUnit, targetunit);
-        }
-        catch (std::exception const& e) {
-            Context::log() << ERRORMSG << e.what() << lendl;
-        }
+    catch (std::exception const& e) {
+        Context::log() << ERRORMSG << e.what() << lendl;
     }
+}
 
-    void wrap_EnvironementModel_add(hbm::EnvironmentModels *model, std::string const& name, std::string const& filename,
+    void wrap_Project_addEnvironment(Project *project, std::string const& name, std::string const& filename,
         std::string const& formatrulefile, std::string const& lengthUnit) {
         try {
-            model->addModel(name, filename, formatrulefile, lengthUnit);
+            project->addEnvironment(name, filename, formatrulefile, lengthUnit);
         }
         catch (std::exception const& e) {
             Context::log() << ERRORMSG << e.what() << lendl;
         }
     }
 
-    void wrap_EnvironementModel_del(hbm::EnvironmentModels *model, std::string const& name) {
-        try {
-            model->deleteEnvironmentModel(name);
-        }
-        catch (std::exception const& e) {
-            Context::log() << ERRORMSG << e.what() << lendl;
-        }
-    }
     void wrap_HumanBodyModel_read(hbm::HumanBodyModel *model, std::string const& filename) {
         try {
             model->read(filename);
@@ -316,6 +295,14 @@ namespace piper {
             = &wrapClassMethodCall<TargetList, void (TargetList::*)(std::string const&) const, std::string const&>;
         m_operationWatcher.setFuture(
                     QtConcurrent::run(saveWrapperPtr, &m_project.target(), &TargetList::write, targetFile.toLocalFile().toStdString()));
+    }
+
+    void Context::addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit)
+    {
+        Context::log() << START << "Add environment model: " << envmodelFile.toLocalFile() << lendl;
+
+        setOperationSignals(false, false, true);
+        m_operationWatcher.setFuture(QtConcurrent::run(&wrap_Project_addEnvironment, &m_project, name.toStdString(), envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), lengthUnit.toStdString()));
     }
 
     void Context::clearTarget()
