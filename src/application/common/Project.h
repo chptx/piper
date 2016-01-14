@@ -1,6 +1,17 @@
-#include <string>
+#ifndef PIPER_PROJECT_H
+#define PIPER_PROJECT_H
 
-#include <QUrl>
+#ifdef WIN32
+#	ifdef pipercommon_EXPORTS
+#		define PIPERCOMMON_EXPORT __declspec( dllexport )
+#	else
+#		define PIPERCOMMON_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define PIPERCOMMON_EXPORT
+#endif
+
+#include <string>
 
 #include <hbm/HumanBodyModel.h>
 #include <hbm/EnvironmentModels.h>
@@ -17,9 +28,8 @@ namespace piper {
  * @todo manage several target lists
  * @author Thomas Lemaire @date 2016
  */
-class Project : public QObject
+class PIPERCOMMON_EXPORT Project
 {
-    Q_OBJECT
 
 public:
     Project() {}
@@ -63,3 +73,5 @@ private:
 };
 
 }
+
+#endif // PIPER_PROJECT_H
