@@ -98,7 +98,7 @@ namespace piper {
 		VId IdRegistrator<T>::getIdfromIdFormat(const std::string& key) {
 			std::vector<Id> vid;
 			//std::vector<string> vidstr;
-			std::unordered_map<detail::IdFormat, int, detail::KeyHasher>::const_iterator it;
+			map_idf::const_iterator it;
 			for (it = m_map_idf_id.begin(); it != m_map_idf_id.end(); ++it) {
 				if ((it->first).k == key)
 					vid.push_back(it->second);
@@ -110,7 +110,7 @@ namespace piper {
 		VId IdRegistrator<T>::getIdfromIdFormat(const std::string& key) const{
 			std::vector<Id> vid;
 			//std::vector<string> vidstr;
-			std::unordered_map<detail::IdFormat, int, detail::KeyHasher>::const_iterator it;
+			map_idf::const_iterator it;
 			for (it = m_map_idf_id.begin(); it != m_map_idf_id.end(); ++it) {
 				if ((it->first).k == key)
 					vid.push_back(it->second);
@@ -141,7 +141,7 @@ namespace piper {
 		void IdRegistrator<T>::serializeIdXml(tinyxml2::XMLElement* element, VId const& vid) {
 			VId vidpiper, vidvendor;
 			std::vector<std::string> vkey, vidstrvendor;
-			std::unordered_map<int, detail::IdFormat, detail::KeyHasher>::const_iterator it;
+			map_id::const_iterator it;
 			int maxSize = 100000;
 			int count = 0;
 			for (it = m_map_id_idf.begin(); it != m_map_id_idf.end(); ++it) {
@@ -210,7 +210,7 @@ namespace piper {
 		void IdRegistrator<T>::serializeIdXml(tinyxml2::XMLElement* element) {
 			VId vidpiper, vidvendor;
 			std::vector<std::string> vkey, vidstrvendor;
-			std::unordered_map<int, detail::IdFormat, detail::KeyHasher>::const_iterator it;
+			map_id::const_iterator it;
 			int maxSize = 100000;
 			int count = 0;
 			for (it = m_map_id_idf.begin(); it != m_map_id_idf.end(); ++it) {
@@ -326,8 +326,7 @@ namespace piper {
 		template <typename T>
 		std::string IdRegistrator<T>::infoIds() const{
 			std::string str;
-			std::unordered_map<int, detail::IdFormat, detail::KeyHasher>::const_iterator it;
-			for (it = m_map_id_idf.begin(); it != m_map_id_idf.end(); ++it) {
+			for (auto it = m_map_id_idf.begin(); it != m_map_id_idf.end(); ++it) {
 				std::string strcur = IdRegistrator<T>::infoId(it->first);
 				strcur += "\n";
 				str += strcur;

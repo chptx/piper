@@ -117,15 +117,18 @@ namespace piper {
 		namespace parser {
 			class Associationparameter;
 		}
+
+
 		template <typename T>
 		class HBM_EXPORT IdRegistrator {
 
 			friend class FEModel;
 			friend class piper::hbm::parser::Associationparameter; //\todo erwan: bad design....
 
-			
-			std::unordered_map<detail::IdFormat, int, detail::KeyHasher> m_map_idf_id;
-			std::unordered_map<int, detail::IdFormat> m_map_id_idf;
+			typedef std::unordered_map<detail::IdFormat, int, detail::KeyHasher> map_idf;
+			typedef std::unordered_map<int, detail::IdFormat> map_id;
+
+
 		public:
             IdRegistrator() {}
             ~IdRegistrator() {}
@@ -134,6 +137,8 @@ namespace piper {
 
 
 		private:
+			map_idf m_map_idf_id;
+			map_id m_map_id_idf;
 			std::string infoIds() const;
 			std::string infoId(Id const& id) const;
 

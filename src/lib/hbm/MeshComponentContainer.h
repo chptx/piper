@@ -4,7 +4,7 @@
 
 #include "MeshComponent.h"
 
-#include <map>
+#include <unordered_map>
 #include <iostream>
 #include <vector>
 
@@ -15,7 +15,7 @@ namespace piper {
 		class MeshComponentContainer: public IBase  {
 
 
-			typedef typename std::map   < Id        , Tcomponent*> Map_container;
+			typedef typename std::unordered_map   < Id, Tcomponent*> Map_container;
 
 
 		public:
