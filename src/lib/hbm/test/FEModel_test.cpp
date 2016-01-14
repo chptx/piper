@@ -2,6 +2,7 @@
 #include "hbm/ParserModelFile.h"
 
 #include <vector>
+#include <algorithm>
 
 #include <boost/filesystem.hpp>
 
@@ -434,22 +435,22 @@ TEST(FEModel_test, readWritePreserveModelIntegrity)
 	int itProof = 0;
 	if(modelRead.getNbNode()==21){
 		for(auto itRead =  modelRead.getNodes().begin(); itRead!=modelRead.getNodes().end(); ++itRead, ++itWrote,++itProof){
-			rwModelCoordMaxRelError = std::max(rwModelCoordMaxRelError, sqrt(pow((*itRead).second->getCoordX() - (*itWrote).second->getCoordX(),2)
-				+ pow((*itRead).second->getCoordY() - (*itWrote).second->getCoordY(),2)
-				+ pow((*itRead).second->getCoordZ() - (*itWrote).second->getCoordZ(),2))
-				/sqrt(pow((*itRead).second->getCoordX() ,2)
-				+ pow((*itRead).second->getCoordY() ,2)
-				+ pow((*itRead).second->getCoordZ() ,2))
+			rwModelCoordMaxRelError = std::max(rwModelCoordMaxRelError, sqrt(pow((*itRead)->getCoordX() - (*itWrote)->getCoordX(),2)
+				+ pow((*itRead)->getCoordY() - (*itWrote)->getCoordY(),2)
+				+ pow((*itRead)->getCoordZ() - (*itWrote)->getCoordZ(),2))
+				/sqrt(pow((*itRead)->getCoordX() ,2)
+				+ pow((*itRead)->getCoordY() ,2)
+				+ pow((*itRead)->getCoordZ() ,2))
 				);
-			referenceCoordMaxRelError = std::max(referenceCoordMaxRelError,sqrt(pow(referenceNodeCoord[itProof*3+0] - (*itWrote).second->getCoordX(),2)
-				+ pow(referenceNodeCoord[itProof*3+1] - (*itWrote).second->getCoordY(),2)
-				+ pow(referenceNodeCoord[itProof*3+2] - (*itWrote).second->getCoordZ(),2))
+			referenceCoordMaxRelError = std::max(referenceCoordMaxRelError,sqrt(pow(referenceNodeCoord[itProof*3+0] - (*itWrote)->getCoordX(),2)
+				+ pow(referenceNodeCoord[itProof*3+1] - (*itWrote)->getCoordY(),2)
+				+ pow(referenceNodeCoord[itProof*3+2] - (*itWrote)->getCoordZ(),2))
 				/sqrt(pow(referenceNodeCoord[itProof*3+0] ,2)
 				+ pow(referenceNodeCoord[itProof*3+1] ,2)
 				+ pow(referenceNodeCoord[itProof*3+2] ,2))
 				);
-			indexMaxError = std::max(indexMaxError, std::abs((int)((*itRead).first - (*itWrote).first)));
-			indexProofMaxError = std::max(indexMaxError, std::abs((int)(referenceNodeId[itProof] - (*itWrote).first)));
+			indexMaxError = std::max(indexMaxError, std::abs((int)((*itRead)->getId() - (*itWrote)->getId())));
+			indexProofMaxError = std::max(indexMaxError, std::abs((int)(referenceNodeId[itProof] - (*itWrote)->getId())));
 		}
 		EXPECT_GE(1e-6,rwModelCoordMaxRelError);
 		EXPECT_GE(1e-6,indexMaxError);

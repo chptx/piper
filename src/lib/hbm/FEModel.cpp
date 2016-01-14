@@ -175,13 +175,13 @@ namespace piper {
 				norm=0.0001; 
 			// find frame defined by freenodes
 			for (Frames::const_iterator it=m_frames.begin(); it!=m_frames.end(); ++it) {
-				if (it->second->isCompletelyDefined()) {
-					Id id=it->second->getFirstDirectionId();
+				if ((*it)->isCompletelyDefined()) {
+					Id id = (*it)->getFirstDirectionId();
 					//Id curid=it->first;
 					//IdFormat idf=Frame::getIdFormat( curid);
 					//std::cout << "Frame  : " << curid << " - " << idf.m_id().m_id() << std::endl;
 					if ( std::find(freenodevid.begin(), freenodevid.end(), id)!=freenodevid.end() ) {
-						Coord org = m_nodes.getEntity( it->second->getOriginId())->get();
+						Coord org = m_nodes.getEntity((*it)->getOriginId())->get();
 						Coord coord = m_nodes.getEntity( id)->get();
 						Coord newcoord = m_frames.curDef( it)->normFirstDirection( org, coord, norm);
 						m_nodes.getEntity( id)->setCoord( newcoord);
@@ -189,9 +189,9 @@ namespace piper {
 						//std::cout << " free node : " << Node::getIdFormat( id).m_id().m_id() << " in 1 direction" <<std::endl;
 						//coord[0] << "," << coord[1] << "," <<coord[2] << " - " << newcoord[0] << "," << newcoord[1] << "," <<newcoord[2] <<std::endl;
 					}
-					id=it->second->getPlaneId();
+					id = (*it)->getPlaneId();
 					if ( std::find(freenodevid.begin(), freenodevid.end(), id)!=freenodevid.end() ) {
-						Coord org = m_nodes.getEntity( it->second->getOriginId())->get();
+						Coord org = m_nodes.getEntity((*it)->getOriginId())->get();
 						Coord coord = m_nodes.getEntity( id)->get();
 						Coord newcoord = m_frames.curDef( it)->normSecondDirection( org, coord, norm);
 						m_nodes.getEntity( id)->setCoord( newcoord);
@@ -205,23 +205,23 @@ namespace piper {
 
 		void FEModel::restoreFrame() {
 			for (Frames::const_iterator it=m_frames.begin(); it!=m_frames.end(); ++it) {
-				if (it->second->isNormalizedFirstDirection()) {
-					Coord org = m_nodes.getEntity( it->second->getOriginId())->get();
-					Coord coord = m_nodes.getEntity( it->second->getFirstDirectionId())->get();
-					double normd=it->second->getNormFirstDirection();
+				if ((*it)->isNormalizedFirstDirection()) {
+					Coord org = m_nodes.getEntity((*it)->getOriginId())->get();
+					Coord coord = m_nodes.getEntity((*it)->getFirstDirectionId())->get();
+					double normd = (*it)->getNormFirstDirection();
 					Eigen::Vector3d v1= coord - org;
 					v1.normalize();
 					Coord newcoord = org + v1*normd;
-					m_nodes.getEntity( it->second->getFirstDirectionId())->setCoord( newcoord);
+					m_nodes.getEntity((*it)->getFirstDirectionId())->setCoord(newcoord);
 				}
-				if (it->second->isNormalizedSecondDirection()) {
-					Coord org = m_nodes.getEntity( it->second->getOriginId())->get();
-					Coord coord = m_nodes.getEntity( it->second->getPlaneId())->get();
-					double normd=it->second->getNormSecondDirection();
+				if ((*it)->isNormalizedSecondDirection()) {
+					Coord org = m_nodes.getEntity((*it)->getOriginId())->get();
+					Coord coord = m_nodes.getEntity((*it)->getPlaneId())->get();
+					double normd = (*it)->getNormSecondDirection();
 					Eigen::Vector3d v1= coord - org;
 					v1.normalize();
 					Coord newcoord = org + v1*normd;
-					m_nodes.getEntity( it->second->getPlaneId())->setCoord( newcoord);
+					m_nodes.getEntity((*it)->getPlaneId())->setCoord(newcoord);
 				}
 			}
 		}
