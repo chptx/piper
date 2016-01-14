@@ -65,6 +65,9 @@ public:
 
 	void setModelProperties(std::string const& lengthUnit);
 
+    void setOperationSignals(bool model, bool target, bool environment);
+    QFutureWatcher<void>& operationWatcher() { return m_operationWatcher; }
+
     QString const& logMessage() const {return m_logMessage;}
 
     QString applicationDirPath() const {return QCoreApplication::applicationDirPath();}
@@ -168,6 +171,9 @@ private:
 
     QString m_logMessage;
     QTextStream m_logStream;
+
+private slots:
+    void onOperationWatcherFinished();
 
 };
 

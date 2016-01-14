@@ -97,8 +97,7 @@ namespace piper {
         , m_logStream(&m_logMessage, QIODevice::Append)
     {
         connect(&m_operationWatcher, &QFutureWatcher<void>::started,  this, &Context::setBusy);
-        connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::setNotBusy);
-        connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::operationFinished);
+        setOperationSignals(true, true, true);
     }
 
     bool Context::isBusy() const
@@ -106,13 +105,24 @@ namespace piper {
         return m_isBusy;
     }
 
-//    void Context::setOperationSignals(bool model, bool target, bool env)
-//    {
-//        disconnect(this, &Context::onOperationWatcherFinished, 0, 0);
-//        if (model) connect(this, &Context::onOperationWatcherFinished, this, &Context::modelChanged);
-//        if (target) connect(this, &Context::onOperationWatcherFinished, this, &Context::targetChanged);
-//        if (env) connect(this, &Context::onOperationWatcherFinished, this, &Context::envChanged);
-//    }
+    void Context::setOperationSignals(bool model, bool target, bool environment)
+    {
+        // disconect all
+        disconnect(&m_operationWatcher, &QFutureWatcher<void>::finished, 0, 0);
+        // internal method
+        connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::onOperationWatcherFinished);
+        // select correct signals
+        if (model)
+            connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::modelChanged);
+        if (target)
+            connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::targetChanged);
+        if (environment)
+            connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::envChanged);
+
+        // keep this one at the end
+        connect(&m_operationWatcher, &QFutureWatcher<void>::finished, this, &Context::operationFinished);
+
+    }
 
     void Context::setBusy()
     {
@@ -228,17 +238,15 @@ namespace piper {
 //    }
 
     void Context::openProject(const QUrl& projectFile) {
+        Context::log() << START << "Open project: " << m_projectFile.path() << lendl;
         m_projectFile = m_projectFile;
         emit projectFileChanged();
 
-//            setOperationSignals(true, true, true);
+        setOperationSignals(true, true, true);
         void (*readProjectWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const& )
                 = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
-//        void(*exportWrapperPtr)(HumanBodyModel*, void (HumanBodyModel::*)(std::string const&, std::vector<std::string> const&), std::string const&, std::vector<std::string> const&)
-//            = &wrapClassMethodCall<HumanBodyModel, void (HumanBodyModel::*)(std::string const&, std::vector<std::string> const&), std::string const&, std::vector<std::string> const&>;
-
-        m_operationWatcher.setFuture(QtConcurrent::run(readProjectWrapper, &m_project, &Project::read, projectFile.toLocalFile().toStdString()));
+        operationWatcher().setFuture(QtConcurrent::run(readProjectWrapper, &m_project, &Project::read, projectFile.toLocalFile().toStdString()));
     }
 
 //void Context::setModelProperties(std::string const& lengthUnit)
@@ -325,6 +333,12 @@ namespace piper {
         m_project.target().clear();
         Context::log() << INFO << "Cleared " << s << " target(s)" << lendl;
         emit targetChanged();
+    }
+
+    void Context::onOperationWatcherFinished()
+    {
+        setNotBusy();
+        Context::log() << DONE << lendl;
     }
 
 }
