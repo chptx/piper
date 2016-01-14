@@ -25,13 +25,12 @@ namespace piper {
     using namespace hbm;
 
 
-    // explicit wrapping for HumanBodyModel::setSource because QtConcurrent::run does not support more than 5 parameters (6 required with the generic wrapClassMethodCall solution)
-    void wrap_HumanBodyModel_setSource(hbm::HumanBodyModel *model, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit) {
+    // explicit wrapping for Project::importModel because QtConcurrent::run does not support more than 5 parameters (6 required with the generic wrapClassMethodCall solution)
+    void wrap_Project_importModel(Project *project, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit) {
         try {
-            model->setSource(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
+            project->importModel(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
         }
         catch (std::exception const& e) {
-            model->clear();
             Context::log() << ERRORMSG << e.what() << lendl;
         }
     }
@@ -198,43 +197,16 @@ namespace piper {
         clearProject();
     }
 
-//    void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
-//    {
-//        m_projectAction = false;
-//        newModel(formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), lengthUnit.toStdString());
-//    }
+    void Context::newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
+    {
+        Context::log() << START
+                       << "New model | format rules: " << formatRulesFile.toLocalFile()
+                       << " | model description: " << modelRulesFile.toLocalFile()
+                       << " | source: " << sourceModelFile.toLocalFile() << lendl;
 
-
-//    void Context::newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit)
-//    {
-//        m_projectAction = false;
-//        //m_modelFile = "";
-//        //emit modelFileChanged();
-//        m_projectAction = false;
-//        Context::log() << START << "New model | format rules: " << QString::fromStdString(formatrulesFile) <<
-//            " | model description: " << QString::fromStdString(modelrulesFile) <<
-//            " | source: " << QString::fromStdString(sourceModelFile) << lendl;
-
-//        // validity check of the format rules file
-//        if (!validxml(formatrulesFile, "FormatRules.dtd", "Format rule"))
-//            return;
-
-//        // validity check of the model rules file
-//        if (!validxml(modelrulesFile, "ModelRules.dtd", "Model description"))
-//            return;
-
-//        if (BatchEngine::instance().isBatchMode()) {
-//            model().setSource(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
-//        }
-//        else {
-//            //        void (*setSourceWrapperPtr)(piper::hbm::HumanBodyModel*, void (HumanBodyModel::*)(std::string const&, std::string const&, std::string const&, std::string const&), std::string const&, std::string const&, std::string const&, std::string const& );
-//            //        m_modelOperationWatcher.setFuture( QtConcurrent::run(
-//            //                                               setSourceWrapperPtr,
-//            //                                               &m_model, (void (HumanBodyModel::*)(std::string const&, std::string const&, std::string const&, std::string const&)) &HumanBodyModel::setSource, formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit ) );
-
-//            m_operationWatcher.setFuture(QtConcurrent::run(&wrap_HumanBodyModel_setSource, &m_model, formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit));
-//        }
-//    }
+        setOperationSignals(true, false, false);
+        operationWatcher().setFuture(QtConcurrent::run(&wrap_Project_importModel, &m_project, formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), lengthUnit.toStdString()));
+    }
 
     void Context::openProject(const QUrl& projectFile) {
         Context::log() << START << "Open project: " << projectFile.path() << lendl;
@@ -277,7 +249,7 @@ namespace piper {
         void (*writeProjectWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const& )
                 = &wrapClassMethodCall<Project, void (Project::*)(std::string const&), std::string const&>;
 
-        //            setOperationSignals(true, true, true);
+        setOperationSignals(false, false, false);
         m_operationWatcher.setFuture(QtConcurrent::run(writeProjectWrapper, &m_project, &Project::write, _projectFile.toStdString()));
     }
 
