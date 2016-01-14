@@ -33,7 +33,7 @@ namespace piper {
 			double modz;
 			int mpiperid;
 			bool modified;
-			std::set<Id> backupCoord(std::set<Id>);
+			void backupCoord(std::set<Id>);
 	};
 	
 

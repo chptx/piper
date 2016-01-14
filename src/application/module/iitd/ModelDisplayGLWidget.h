@@ -36,6 +36,8 @@ public:
 	~ModelDisplayGLWidget();
 	void cleanup();
 
+	hbm::Nodes m_nodes;
+
 	bool MODIFIED_STATE = false;
 
 	std::vector<float> vpoints;
