@@ -36,10 +36,12 @@ void Project::read(std::string const& projectFile)
     project.LoadFile(projectFile.c_str());
     if (project.Error()) {
         clear();
-//        Context::log() << ERROR << "Load project file: " << projectFile << std::endl;
-//        if (project.ErrorName())    Context::log() << project.ErrorName() << std::endl;
-//        if (project.GetErrorStr1())	Context::log() << project.GetErrorStr1() << std::endl;
-//        if (project.GetErrorStr2())	Context::log() << project.GetErrorStr2() << lendl;
+        std::stringstream str;
+        str << "Failed to load project file: " << projectFile << std::endl;
+        if(project.ErrorName())	    str << project.ErrorName() << std::endl;
+        if(project.GetErrorStr1())	str << project.GetErrorStr1() << std::endl;
+        if(project.GetErrorStr2())	str << project.GetErrorStr2() << std::endl;
+        throw std::runtime_error(str.str().c_str());
     }
 
     tinyxml2::XMLElement* element;
@@ -136,11 +138,13 @@ void Project::write(std::string const& projectFile)
 
     // write tinyxml document
     project.SaveFile(projectFile.c_str());
-    if (project.Error()) { // TODO: print error to log
-        std::cerr << "[FAILED] Save model file: " << projectFile << std::endl;
-        if (project.ErrorName())    std::cerr << project.ErrorName() << std::endl;
-        if (project.GetErrorStr1()) std::cerr << project.GetErrorStr1() << std::endl;
-        if (project.GetErrorStr2()) std::cerr << project.GetErrorStr2() << std::endl;
+    if (project.Error()) {
+        std::stringstream str;
+        str << "Failed to save project file: " << projectFile << std::endl;
+        if (project.ErrorName())    str << project.ErrorName() << std::endl;
+        if (project.GetErrorStr1()) str << project.GetErrorStr1() << std::endl;
+        if (project.GetErrorStr2()) str << project.GetErrorStr2() << std::endl;
+        throw std::runtime_error(str.str().c_str());
     }
 
     // write hbm
