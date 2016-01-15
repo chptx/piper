@@ -421,58 +421,58 @@ namespace piper {
 
 		template<>
 		bool FEModel::idExist<Node>(const Id& id) const{
-			return m_registorNode.isRegisteredId(id);
+			return m_nodes.isValidId(id);
 		};
 
 		template< >
 		bool FEModel::idExist<Element1D>(const Id& id) const{
-			return m_registorElement1D.isRegisteredId(id);
+			return m_elem1D.isValidId(id);
 		}
 
 		template< >
 		bool FEModel::idExist<Element2D>(const Id& id) const{
-			return m_registorElement2D.isRegisteredId(id);
+			return m_elem2D.isValidId(id);
 		}
 
 		template< >
 		bool FEModel::idExist<Element3D>(const Id& id) const{
-			return m_registorElement3D.isRegisteredId(id);
+			return m_elem3D.isValidId(id);
 		}
 
 		template< >
 		bool FEModel::idExist<Frame>(const Id& id) const{
-			return m_registorFrame.isRegisteredId(id);
+			return m_frames.isValidId(id);
 		}
 
 
 		template< >
 		bool FEModel::idExist<GroupNode>(const Id& id) const{
-			return (m_registorGroup.isRegisteredId(id) && m_gnodes.isValidId(id));
+			return (m_gnodes.isValidId(id));
 		}
 
 		template< >
 		bool FEModel::idExist<GroupElements1D>(const Id& id) const{
-			return (m_registorGroup.isRegisteredId(id) && m_gelem1d.isValidId(id));
+			return (m_gelem1d.isValidId(id));
 		}
 
 		template< >
 		bool FEModel::idExist<GroupElements2D>(const Id& id) const{
-			return (m_registorGroup.isRegisteredId(id) && m_gelem2d.isValidId(id));
+			return (m_gelem2d.isValidId(id));
 		}
 
 		template< >
 		bool FEModel::idExist<GroupElements3D>(const Id& id) const{
-			return (m_registorGroup.isRegisteredId(id) && m_gelem3d.isValidId(id));
+			return (m_gelem3d.isValidId(id));
 		}
 
 		template< >
 		bool FEModel::idExist<GroupGroups>(const Id& id) const{
-			return (m_registorGroup.isRegisteredId(id) && m_ggroup.isValidId(id));
+			return (m_ggroup.isValidId(id));
 		}
 
 		template< >
 		bool FEModel::idExist<FEModelParameter>(const Id& id) const{
-			return m_registorModelparameter.isRegisteredId(id);
+			return m_parameters.isValidId(id);
 		}
 
 		template<>

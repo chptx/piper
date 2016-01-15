@@ -8,7 +8,7 @@ namespace piper {
 		template< typename T>
 		void IdRegistrator<T>::clear() {
 			m_map_idf_id.clear();
-			m_map_id_idf.clear();
+			//m_map_id_idf.clear();
 		}
 
 
@@ -55,13 +55,18 @@ namespace piper {
 
         template <typename T>
         void IdRegistrator<T>::getId_FE(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const {
-            detail::IdFormat idf = m_map_id_idf.at(idpiper);
-            key = idf.k;
-            id = idf.idv.id;
-            if (idf.idv.idstr != "none")
-                idstr = "";
-            else
-				idstr = idf.idv.idstr;
+			for (auto it = m_map_idf_id.begin(); it != m_map_idf_id.end(); ++it) {
+				if (it->second == idpiper) {
+					detail::IdFormat idf = it->first;
+					key = idf.k;
+					id = idf.idv.id;
+					if (idf.idv.idstr != "none")
+						idstr = "";
+					else
+						idstr = idf.idv.idstr;
+					return;
+				}
+			}
         }
 
         template <typename T>
@@ -92,15 +97,16 @@ namespace piper {
 		//	return m_map_id_idf.find(id) != m_map_id_idf.end();
 		//}
 
-		template <typename T>
-		bool IdRegistrator<T>::isRegisteredId(const Id& id) const {
-			return m_map_id_idf.find(id) != m_map_id_idf.end();
-		}
+		//template <typename T>
+		//bool IdRegistrator<T>::isRegisteredId(const Id& id) const {
+		//	return m_map_id_idf.find(id) != m_map_id_idf.end();
+		//}
 
 		template <typename T>
-		void IdRegistrator<T>::registerIdf(const detail::IdFormat& idf, const Id& id) {
+		void IdRegistrator<T>::registerIdf(detail::IdFormat& idf, const Id& id) {
+			idf.idpiper = id;
 			m_map_idf_id[idf] = id;
-			m_map_id_idf[id] = idf;
+			//m_map_id_idf[id] = idf;
 		}
 
 
@@ -131,11 +137,10 @@ namespace piper {
 		template <typename T>
 		void IdRegistrator<T>::unregisteredId(const std::vector<Id>& vid) {
 			for (std::vector<Id>::const_iterator it = vid.begin(); it != vid.end(); ++it) {
-				detail::IdFormat idf;
-				if (m_map_id_idf.find(*it) != m_map_id_idf.end()) {
-					idf = m_map_id_idf[*it];
-					m_map_id_idf.erase(*it);
-					m_map_idf_id.erase(idf);
+				for (auto itt = m_map_idf_id.begin(); itt != m_map_idf_id.end(); ++itt) {
+					if (itt->second == *it) {
+						m_map_idf_id.erase(itt);
+					}
 				}
 			}
 		}
@@ -147,87 +152,86 @@ namespace piper {
 			IdRegistrator<T>::unregisteredId(vvid);
 		}
 
-		template <typename T>
-		void IdRegistrator<T>::serializeIdXml(tinyxml2::XMLElement* element, VId const& vid) {
-			VId vidpiper, vidvendor;
-			std::vector<std::string> vkey, vidstrvendor;
-			map_id::const_iterator it;
-			int maxSize = 100000;
-			int count = 0;
-			for (it = m_map_id_idf.begin(); it != m_map_id_idf.end(); ++it) {
-				if (std::find(vid.begin(), vid.end(), it->first) != vid.end()) {
-					vidpiper.push_back(it->first);
-					vidvendor.push_back(it->second.idv.id);
-					vidstrvendor.push_back(it->second.idv.idstr);
-					vkey.push_back(it->second.k);
-					count++;
-					if (count == maxSize) {
-						tinyxml2::XMLElement* xmlIdpiper;
-						xmlIdpiper = element->GetDocument()->NewElement("idPiper");
-						serializeIds(xmlIdpiper, vidpiper);
-						element->InsertEndChild(xmlIdpiper);
+		//template <typename T>
+		//void IdRegistrator<T>::serializeIdXml(tinyxml2::XMLElement* element, VId const& vid) {
+		//	VId vidpiper, vidvendor;
+		//	std::vector<std::string> vkey, vidstrvendor;
+		//	map_id::const_iterator it;
+		//	int maxSize = 100000;
+		//	int count = 0;
+		//	for (it = m_map_idf_id.begin(); it != m_map_idf_id.end(); ++it) {
+		//		if (std::find(vid.begin(), vid.end(), it->first) != vid.end()) {
+		//			vidpiper.push_back(it->first);
+		//			vidvendor.push_back(it->second.idv.id);
+		//			vidstrvendor.push_back(it->second.idv.idstr);
+		//			vkey.push_back(it->second.k);
+		//			count++;
+		//			if (count == maxSize) {
+		//				tinyxml2::XMLElement* xmlIdpiper;
+		//				xmlIdpiper = element->GetDocument()->NewElement("idPiper");
+		//				serializeIds(xmlIdpiper, vidpiper);
+		//				element->InsertEndChild(xmlIdpiper);
 
-						tinyxml2::XMLElement* xmlIdformat;
-						xmlIdformat = element->GetDocument()->NewElement("idFormat");
-						serializeIds(xmlIdformat, vidvendor);
-						element->InsertEndChild(xmlIdformat);
+		//				tinyxml2::XMLElement* xmlIdformat;
+		//				xmlIdformat = element->GetDocument()->NewElement("idFormat");
+		//				serializeIds(xmlIdformat, vidvendor);
+		//				element->InsertEndChild(xmlIdformat);
 
-						tinyxml2::XMLElement* xmlName;
-						xmlName = element->GetDocument()->NewElement("NameFormat");
-						serializeStr(xmlName, vidstrvendor);
-						element->InsertEndChild(xmlName);
+		//				tinyxml2::XMLElement* xmlName;
+		//				xmlName = element->GetDocument()->NewElement("NameFormat");
+		//				serializeStr(xmlName, vidstrvendor);
+		//				element->InsertEndChild(xmlName);
 
-						tinyxml2::XMLElement* xmlKey;
-						xmlKey = element->GetDocument()->NewElement("key");
-						serializeStr(xmlKey, vkey);
-						element->InsertEndChild(xmlKey);
+		//				tinyxml2::XMLElement* xmlKey;
+		//				xmlKey = element->GetDocument()->NewElement("key");
+		//				serializeStr(xmlKey, vkey);
+		//				element->InsertEndChild(xmlKey);
 
 
-						//clear
-						count = 0;
-						vidpiper.clear();
-						vidvendor.clear();
-						vidstrvendor.clear();
-						vkey.clear();
-					}
-				}
-			}
+		//				//clear
+		//				count = 0;
+		//				vidpiper.clear();
+		//				vidvendor.clear();
+		//				vidstrvendor.clear();
+		//				vkey.clear();
+		//			}
+		//		}
+		//	}
 
-			if (count != 0) {
-				tinyxml2::XMLElement* xmlIdpiper;
-				xmlIdpiper = element->GetDocument()->NewElement("idPiper");
-				serializeIds(xmlIdpiper, vidpiper);
-				element->InsertEndChild(xmlIdpiper);
+		//	if (count != 0) {
+		//		tinyxml2::XMLElement* xmlIdpiper;
+		//		xmlIdpiper = element->GetDocument()->NewElement("idPiper");
+		//		serializeIds(xmlIdpiper, vidpiper);
+		//		element->InsertEndChild(xmlIdpiper);
 
-				tinyxml2::XMLElement* xmlIdformat;
-				xmlIdformat = element->GetDocument()->NewElement("idFormat");
-				serializeIds(xmlIdformat, vidvendor);
-				element->InsertEndChild(xmlIdformat);
+		//		tinyxml2::XMLElement* xmlIdformat;
+		//		xmlIdformat = element->GetDocument()->NewElement("idFormat");
+		//		serializeIds(xmlIdformat, vidvendor);
+		//		element->InsertEndChild(xmlIdformat);
 
-				tinyxml2::XMLElement* xmlName;
-				xmlName = element->GetDocument()->NewElement("NameFormat");
-				serializeStr(xmlName, vidstrvendor);
-				element->InsertEndChild(xmlName);
+		//		tinyxml2::XMLElement* xmlName;
+		//		xmlName = element->GetDocument()->NewElement("NameFormat");
+		//		serializeStr(xmlName, vidstrvendor);
+		//		element->InsertEndChild(xmlName);
 
-				tinyxml2::XMLElement* xmlKey;
-				xmlKey = element->GetDocument()->NewElement("key");
-				serializeStr(xmlKey, vkey);
-				element->InsertEndChild(xmlKey);
-			}
-		}
+		//		tinyxml2::XMLElement* xmlKey;
+		//		xmlKey = element->GetDocument()->NewElement("key");
+		//		serializeStr(xmlKey, vkey);
+		//		element->InsertEndChild(xmlKey);
+		//	}
+		//}
 
 		template <typename T>
 		void IdRegistrator<T>::serializeIdXml(tinyxml2::XMLElement* element) {
 			VId vidpiper, vidvendor;
 			std::vector<std::string> vkey, vidstrvendor;
-			map_id::const_iterator it;
 			int maxSize = 100000;
 			int count = 0;
-			for (it = m_map_id_idf.begin(); it != m_map_id_idf.end(); ++it) {
-				vidpiper.push_back(it->first);
-				vidvendor.push_back(it->second.idv.id);
-				vidstrvendor.push_back(it->second.idv.idstr);
-				vkey.push_back(it->second.k);
+			for (auto it = m_map_idf_id.begin(); it != m_map_idf_id.end(); ++it) {
+				vidpiper.push_back(it->second);
+				vidvendor.push_back(it->first.idv.id);
+				vidstrvendor.push_back(it->first.idv.idstr);
+				vkey.push_back(it->first.k);
 				count++;
 				if (count == maxSize) {
 					tinyxml2::XMLElement* xmlIdpiper;
@@ -336,8 +340,12 @@ namespace piper {
 		template <typename T>
 		std::string IdRegistrator<T>::infoIds() const{
 			std::string str;
-			for (auto it = m_map_id_idf.begin(); it != m_map_id_idf.end(); ++it) {
-				std::string strcur = IdRegistrator<T>::infoId(it->first);
+			for (auto it = m_map_idf_id.begin(); it != m_map_idf_id.end(); ++it) {
+				std::string strcur;
+				std::ostringstream oss;
+				oss << it->second << " - ";
+				strcur = oss.str();
+				strcur += it->first.infoId();
 				strcur += "\n";
 				str += strcur;
 			}
@@ -348,11 +356,14 @@ namespace piper {
 		template <typename T>
 		std::string IdRegistrator<T>::infoId(Id const& id) const {
 			std::string str;
-			if (isRegisteredId(id)) {
-				std::ostringstream oss;
-				oss << id << " - ";
-				str = oss.str();
-				str += m_map_id_idf.at(id).infoId();
+			for (auto it = m_map_idf_id.begin(); it != m_map_idf_id.end(); ++it) {
+				if (it->second == id) {
+					std::ostringstream oss;
+					oss << id << " - ";
+					str = oss.str();
+					str += it->first.infoId();
+					return str;
+				}
 			}
 			return str;
 		}
@@ -384,7 +395,7 @@ namespace piper {
 		}
 
 		template <typename T>
-		void IdRegistrator<T>::registerId(const Id& idcomp, const detail::IdFormat& idf) {
+		void IdRegistrator<T>::registerId(const Id& idcomp, detail::IdFormat& idf) {
 			registerIdf(idf, idcomp);
 		}
 	}

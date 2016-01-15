@@ -71,6 +71,7 @@ namespace piper {
 
 				std::string k;
 				IdVendor idv;
+				Id idpiper;
 
 			};
 
@@ -138,7 +139,7 @@ namespace piper {
 
 		private:
 			map_idf m_map_idf_id;
-			map_id m_map_id_idf;
+			//map_id m_map_id_idf;
 			std::string infoIds() const;
 			std::string infoId(Id const& id) const;
 
@@ -147,7 +148,7 @@ namespace piper {
 			/// serialize register id
 			void serializeIdXml(tinyxml2::XMLElement* element);
 			/// serialize  register only ids in vid
-			void serializeIdXml(tinyxml2::XMLElement* element, VId const& vid);
+			//void serializeIdXml(tinyxml2::XMLElement* element, VId const& vid);
 			void parseIdXml(tinyxml2::XMLElement* element);
 
 			/// register a id component associated with Key (can be a module, a FE keyword...)
@@ -156,7 +157,7 @@ namespace piper {
 			void registerId(const Id& idcomp, const std::string& key, const int& id, const std::string& idstr = "none");
 			/// register a id component associated with Key (can be a module, a FE keyword...), a integer Id and a string name
 			void registerId(const Id& idcomp, const std::string& key, const std::string& idstr, const Id& id = -1);
-			void registerId(const Id& idcomp, const detail::IdFormat& idf);
+			void registerId(const Id& idcomp, detail::IdFormat& idf);
 
 			VId getIdfromIdFormat( const std::string& key);
 			bool getIdfromIdFormat(Id& idpiper, const detail::IdFormat& idf);
@@ -176,14 +177,14 @@ namespace piper {
 			//bool isRegisteredIdFormat(const std::string& key, const int& id, const std::string& idstr = "none") const;
 			//bool isRegisteredIdFormat(const std::string& key, const std::string& idstr, const Id& id = -1) const;
 
-			bool isRegisteredId(const Id& id) const;
+			//bool isRegisteredId(const Id& id) const;
 
 			//bool isValidId(const int& id) const;
 
 			void unregisteredId(const std::vector<Id>& vid);
 			void unregisteredId(const Id& vid);
 
-			void registerIdf(const detail::IdFormat& idf, const Id& id);
+			void registerIdf(detail::IdFormat& idf, const Id& id);
 
 		};
 
