@@ -531,22 +531,22 @@ namespace piper {
 				femodel->setParametersValue(id, paramname, value);
 			}
 
-			template<typename T>
-			std::vector<Id> chekIdtoUpdate( const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
-				std::vector<Id> vidpiper;
-				T* curobj=nullptr;
-                std::vector<VarBase*> loc = localvar.getVar( methodinfo.method_input[0]);
+			//template<typename T>
+			//std::vector<Id> chekIdtoUpdate( const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
+			//	std::vector<Id> vidpiper;
+			//	T* curobj=nullptr;
+   //             std::vector<VarBase*> loc = localvar.getVar( methodinfo.method_input[0]);
 
-				for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
-					Id id;
-					std::vector<piper::hbm::detail::IdVendor> idv;
-					(*itv)->convertIdVendor( idv);
-					id = femodel->get<T>( kw, idv[0].m_id(), idv[0].m_idstr())->getId() ;
-					vidpiper.push_back( id);
-				}
-				return vidpiper;
+			//	for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
+			//		Id id;
+			//		std::vector<piper::hbm::detail::IdVendor> idv;
+			//		(*itv)->convertIdVendor( idv);
+			//		id = femodel->get<T>( kw, idv[0].m_id(), idv[0].m_idstr())->getId() ;
+			//		vidpiper.push_back( id);
+			//	}
+			//	return vidpiper;
 
-			}
+			//}
 
 		}
 	}
