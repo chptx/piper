@@ -438,25 +438,50 @@ namespace piper {
 						for (int i = 0; i < model->GetNumberOfCells(); i++)
 							colors->SetValue(i, 0); // 0 == index of grey color
 
-						// now go through the damaged clusters and mark the damaged elements
-						for (int i = 0; i < damagedIDs.size(); i++)
-						{
-							vector<int> currCluster = clusters[damagedIDs[i]];
-							for (int j = 0; j < currCluster.size(); j++)
-								colors->SetValue(currCluster[j], 1); // 1 == index of red color
-						}
-
-						model->GetCellData()->SetScalars(colors);
-
 						// Create a lookup table to map cell data to colors
 						vtkSmartPointer<vtkLookupTable> lut =
 							vtkSmartPointer<vtkLookupTable>::New();
-						lut->SetNumberOfTableValues(2);
-						lut->Build();
+						bool visualizeDamageID = true;
+						if (visualizeDamageID)
+						{
+							// now go through the damaged clusters and mark the damaged elements
+							for (int i = 0; i < damagedIDs.size(); i++)
+							{
+								vector<int> currCluster = clusters[damagedIDs[i]];
+								for (int j = 0; j < currCluster.size(); j++)
+									colors->SetValue(currCluster[j], 1); // 1 == index of red color
+							}
 
-						// Fill in a few known colors, the rest will be generated if needed
-						lut->SetTableValue(0, 0.8, 0.8, 0.8, 1);  //Grey, OK elements
-						lut->SetTableValue(1, 1, 0, 0, 1); // Red, damaged elements
+
+							lut->SetNumberOfTableValues(2);
+							lut->Build();
+
+							lut->SetTableValue(0, 0.8, 0.8, 0.8, 1);  //Grey, OK elements
+							lut->SetTableValue(1, 1, 0, 0, 1); // Red, damaged elements
+						}
+						else // visualize cluster ID for all clusters
+						{
+							// coloring based on cluster ID
+							for (int i = 0; i < clusters.size(); i++)
+							{
+								vector<int> currCluster = clusters[i];
+								for (int j = 0; j < currCluster.size(); j++)
+									colors->SetValue(currCluster[j], i); // cluster ID as ID of color
+							}
+
+							lut->SetNumberOfTableValues(clusters.size());
+							lut->Build();
+
+							for (int i = 0; i < clusters.size(); i++)
+							{
+								float colorIntensity = 0.5 + 0.5*((float)i / clusters.size()); // from half-dark to brightest depending on ID
+								lut->SetTableValue(i, (i % 3 == 0)*colorIntensity, // switch color channels every 3 IDs to get more contrast
+									(i % 3 == 1)*colorIntensity, (i % 3 == 2)*colorIntensity, 1);
+							}
+
+						}
+						model->GetCellData()->SetScalars(colors);
+
 
 						disp.AddVtkPointSet(model, lut, "name");
 						disp.Start();

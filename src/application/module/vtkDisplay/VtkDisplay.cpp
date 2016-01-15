@@ -34,11 +34,8 @@ class MouseInteractorStylePicking : public vtkInteractorStyleTrackballCamera
 
     virtual void OnLeftButtonDown()
     {
-        std::cerr << "OnLeftButtonDown()" << std::endl;
       int* clickPos = this->GetInteractor()->GetEventPosition();
 
-      std::cerr << "Ok 1 " << clickPos[0] << " " << clickPos[1] << std::endl;
-    std::cerr << this->GetDefaultRenderer() << std::endl;
       // Pick from this location.
       vtkSmartPointer<vtkPropPicker>  picker =
         vtkSmartPointer<vtkPropPicker>::New();
@@ -46,14 +43,7 @@ class MouseInteractorStylePicking : public vtkInteractorStyleTrackballCamera
       if (1== picker->PickProp(clickPos[0], clickPos[1], this->GetDefaultRenderer())) {
 
           double* pos = picker->GetPickPosition();
-          std::cout << "Pick position (world coordinates) is: "
-                    << pos[0] << " " << pos[1]
-                    << " " << pos[2] << std::endl;
-
-          std::cout << "Picked actor: " << picker->GetActor() << std::endl;
       }
-
-      std::cerr << "Ok 2" << std::endl;
 
       // Forward events
       vtkInteractorStyleTrackballCamera::OnLeftButtonDown();

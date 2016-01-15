@@ -564,7 +564,7 @@ Item {
 							   anchors.rightMargin : 10
 							   anchors.left : rectSurfSmooth.left
 							   anchors.leftMargin : 10
-						   maximumValue : 180
+						   maximumValue : 90
 									  minimumValue : 0.0
 													 //value: 0.15
 												 updateValueWhileDragging : true
@@ -577,7 +577,7 @@ Item {
 					}
 					Slider{
 					id: clusterSizePercSlider
-					stepSize : 0
+					stepSize : 0.01
 							   anchors.top : rectSurfSmooth.top
 							   anchors.topMargin : 80
 							   anchors.right : rectSurfSmooth.right

@@ -195,7 +195,7 @@ namespace piper {
 							// (this can happen when the same triangle is met from two different ones and each of them put it in a new cluster before it is processed - 
 							// then it gets processed from one of the clusters and then we meet it again)
 							clusters.erase(clusters.begin() + currClusterID);
-							std::cout << "erased cluster, size: " << clusters[currClusterID].size();
+							//std::cout << "erased cluster, size: " << clusters[currClusterID].size();
 						}
 						else {
 							flag = false;
@@ -208,7 +208,7 @@ namespace piper {
 				if (processedEleMap[currCellID]) // should not ever happen because we have assignedEleMap to ensure no duplicities
 				{// it was already processed (cell can be visited from multiple other cells so it can be pushed into the list more times before it is processed)
 					clusters[currClusterID].erase(clusters[currClusterID].begin() + currClusterEnd); // remove it 
-					std::cout << "doesnt happen";
+					std::cout << "if you see this message there is something wrong";
 					// currClusterEnd must not be incremented so that it points to the following item in the list
 				}
 				else
@@ -252,7 +252,7 @@ namespace piper {
 									// mark both elements as boundary - set the ID of the neighbor
 									isBoundary->SetValue(currCellID, neiID);
 									isBoundary->SetValue(neiID, currCellID);
-									std::cout << "added new cluster, total clusters now : " << clusters.size() << std::endl;
+							//		std::cout << "added new cluster, total clusters now : " << clusters.size() << std::endl;
 								}
 								else
 								{ // difference is acceptable, put it in this cluster
