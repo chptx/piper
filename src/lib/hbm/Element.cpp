@@ -136,20 +136,31 @@ namespace piper {
 			}
 			// 
 			vector<ElemDef> freeface;
+			vector<ElemDef> vface_unique;
 			if (vface.size()>0) {
 				sort(vface.begin(), vface.end(), CompElem());
-				map< ElemDef, unsigned int, CompElem> elemocurence;
-				for (vector<ElemDef>::iterator it=vface.begin(); it<vface.end(); ++it) {
-					if (elemocurence.find( *it) == elemocurence.end())
-						elemocurence[ *it] = 1;
-					else
-						elemocurence[ *it]++;
+				unique_copy(vface.begin(), vface.end(), std::back_inserter(vface_unique), TestEqualElemDef);
+
+				std::vector<ElemDef>::iterator low, up;
+				for (auto it = vface_unique.begin(); it != vface_unique.end(); ++it) {
+					low = std::lower_bound(vface.begin(), vface.end(), *it, OrderElemDef());
+					up = std::upper_bound(vface.begin(), vface.end(), *it, OrderElemDef());
+					if ((up-low)==1)
+						freeface.push_back(*it);
 				}
-				// keep only face that appear once
-				for (map< ElemDef, unsigned int, CompElem>::const_iterator it=elemocurence.begin(); it!=elemocurence.end(); ++it) {
-					if (it->second == 1)
-						freeface.push_back( it->first);
-				}
+
+				//map< ElemDef, unsigned int, CompElem> elemocurence;
+				//for (vector<ElemDef>::iterator it=vface.begin(); it<vface.end(); ++it) {
+				//	if (elemocurence.find( *it) == elemocurence.end())
+				//		elemocurence[ *it] = 1;
+				//	else
+				//		elemocurence[ *it]++;
+				//}
+				//// keep only face that appear once
+				//for (map< ElemDef, unsigned int, CompElem>::const_iterator it=elemocurence.begin(); it!=elemocurence.end(); ++it) {
+				//	if (it->second == 1)
+				//		freeface.push_back( it->first);
+				//}
 			}
 			return freeface;
 		}
@@ -231,10 +242,8 @@ namespace piper {
 			}
 			vector<ElemDef> freeedge;
 			size_t fullsize = vedge.size();
-			CompElem MyCompElem;
-			TestElem MyTestElem;
-			std::sort(vedge.begin(), vedge.end(), MyCompElem);
-			vector<ElemDef>::iterator itresize = std::unique(vedge.begin(), vedge.end(), MyTestElem);
+			std::sort(vedge.begin(), vedge.end(), CompElem());
+			vector<ElemDef>::iterator itresize = std::unique(vedge.begin(), vedge.end(), TestEqualElemDef);
 			vedge.resize( std::distance(vedge.begin(),itresize) );
 			size_t uniquesize = vedge.size();
 			if (uniquesize*2==fullsize) 
@@ -295,30 +304,20 @@ namespace piper {
 		}
 
 
-		bool TestElem::operator() (ElemDef e2)
-		{
-			return testElem( m_e, e2);
-		}
+		//bool TestElem::operator() (ElemDef e2)
+		//{
+		//	return testElem( m_e, e2);
+		//}
 
-		bool TestElem::operator() (ElemDef e1,ElemDef e2)
-		{
-			return testElem( m_e, e2);
-		}
+		//bool TestElem::operator() (ElemDef& e1,ElemDef& e2)
+		//{
+		//	return testElem( m_e, e2);
+		//}
 
-		bool TestElem::testElem(ElemDef e1,ElemDef e2)
-		{
-			size_t l1=e1.size();
-			size_t l2=e2.size();
-			if (l1!=l2)
-				return false;
-			sort(e1.begin(), e1.end());
-			sort(e2.begin(), e2.end());
-			for (size_t n=0; n<l1; ++n) {
-				if (e1[n] != e2[n])
-					return false;
-			}
-			return true;
-		}
+		//bool TestElem::testElem(ElemDef& e1,ElemDef& e2)
+		//{
+		//	return std::is_permutation(e1.begin(), e1.end(), e2.begin());
+		//}
 
 		//void removeDuplicateElement( std::vector<ElemDef>& elemdef)
 		//{

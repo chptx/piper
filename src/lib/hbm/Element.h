@@ -7,6 +7,7 @@
 #include <assert.h>
 #include <vector>
 #include <map>
+#include <algorithm>
 
 #include <iostream>
 
@@ -147,15 +148,29 @@ namespace piper {
 			static bool compareElem( ElemDef e1,ElemDef e2);
 		};
 
-		struct TestElem
-		{
-			TestElem() {}
-			explicit TestElem( ElemDef e): m_e(e) {}
-			bool operator() ( ElemDef e2) ;
-			bool operator() ( ElemDef e1, ElemDef e2) ;
-			inline static bool testElem( ElemDef e1,ElemDef e2);
-		private:
-			ElemDef m_e;
+		//struct TestElem
+		//{
+		//	TestElem() {}
+		//	explicit TestElem( ElemDef e): m_e(e) {}
+		//	bool operator() ( ElemDef e2) ;
+		//	bool operator() ( ElemDef e1, ElemDef e2) ;
+		//	inline static bool testElem( ElemDef e1,ElemDef e2);
+		//private:
+		//	ElemDef m_e;
+		//};
+
+		inline bool TestEqualElemDef(ElemDef& e1, ElemDef& e2) {
+			if (e1.size() != e2.size())
+				return false;
+			else
+				return std::is_permutation(e1.begin(), e1.end(), e2.begin());
+		}
+
+		struct OrderElemDef {
+			inline bool operator () (const ElemDef _left, const ElemDef _right) {
+				return CompElem::compareElem(_left, _right);
+			}
+
 		};
 
 		//void removeDuplicateElement( std::vector<ElemDef>& elemdef);
