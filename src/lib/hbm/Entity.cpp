@@ -7,8 +7,6 @@
 #include "FEModel.h"
 
 
-#include <ctime>
-
 namespace piper {
 namespace hbm {
 
@@ -177,9 +175,7 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
             }
         }
 
-		std::clock_t startTime = std::clock();
         v2dadd = Element3D::extractElement2DfromElement3Ddefinition( v3d);
-		std::cout << double(clock() - startTime) / (double)CLOCKS_PER_SEC << " seconds." << std::endl;
 		//std::cout << "v2dadd.size() : " << v2dadd.size() << std::endl;
 
         // sort

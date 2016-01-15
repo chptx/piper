@@ -148,16 +148,6 @@ namespace piper {
 			static bool compareElem( ElemDef e1,ElemDef e2);
 		};
 
-		//struct TestElem
-		//{
-		//	TestElem() {}
-		//	explicit TestElem( ElemDef e): m_e(e) {}
-		//	bool operator() ( ElemDef e2) ;
-		//	bool operator() ( ElemDef e1, ElemDef e2) ;
-		//	inline static bool testElem( ElemDef e1,ElemDef e2);
-		//private:
-		//	ElemDef m_e;
-		//};
 
 		inline bool TestEqualElemDef(ElemDef& e1, ElemDef& e2) {
 			if (e1.size() != e2.size())
@@ -173,7 +163,6 @@ namespace piper {
 
 		};
 
-		//void removeDuplicateElement( std::vector<ElemDef>& elemdef);
 	}
 }
 

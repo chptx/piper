@@ -148,7 +148,6 @@ namespace piper {
 			/// serialize register id
 			void serializeIdXml(tinyxml2::XMLElement* element);
 			/// serialize  register only ids in vid
-			//void serializeIdXml(tinyxml2::XMLElement* element, VId const& vid);
 			void parseIdXml(tinyxml2::XMLElement* element);
 
 			/// register a id component associated with Key (can be a module, a FE keyword...)
@@ -171,15 +170,6 @@ namespace piper {
 
             void getId_FE(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const;
             void getId_FE(const Id& idpiper, std::string& key, std::string& idstr, Id& id) const;
-            
-            
-   //         bool isRegisteredIdFormat(const detail::IdFormat& idf) const;
-			//bool isRegisteredIdFormat(const std::string& key, const int& id, const std::string& idstr = "none") const;
-			//bool isRegisteredIdFormat(const std::string& key, const std::string& idstr, const Id& id = -1) const;
-
-			//bool isRegisteredId(const Id& id) const;
-
-			//bool isValidId(const int& id) const;
 
 			void unregisteredId(const std::vector<Id>& vid);
 			void unregisteredId(const Id& vid);

@@ -148,19 +148,6 @@ namespace piper {
 					if ((up-low)==1)
 						freeface.push_back(*it);
 				}
-
-				//map< ElemDef, unsigned int, CompElem> elemocurence;
-				//for (vector<ElemDef>::iterator it=vface.begin(); it<vface.end(); ++it) {
-				//	if (elemocurence.find( *it) == elemocurence.end())
-				//		elemocurence[ *it] = 1;
-				//	else
-				//		elemocurence[ *it]++;
-				//}
-				//// keep only face that appear once
-				//for (map< ElemDef, unsigned int, CompElem>::const_iterator it=elemocurence.begin(); it!=elemocurence.end(); ++it) {
-				//	if (it->second == 1)
-				//		freeface.push_back( it->first);
-				//}
 			}
 			return freeface;
 		}
@@ -303,38 +290,6 @@ namespace piper {
 			return false;
 		}
 
-
-		//bool TestElem::operator() (ElemDef e2)
-		//{
-		//	return testElem( m_e, e2);
-		//}
-
-		//bool TestElem::operator() (ElemDef& e1,ElemDef& e2)
-		//{
-		//	return testElem( m_e, e2);
-		//}
-
-		//bool TestElem::testElem(ElemDef& e1,ElemDef& e2)
-		//{
-		//	return std::is_permutation(e1.begin(), e1.end(), e2.begin());
-		//}
-
-		//void removeDuplicateElement( std::vector<ElemDef>& elemdef)
-		//{
-		//	// sort element
-		//	std::sort( elemdef.begin(), elemdef.end(), CompElem::testElem());
-
-		//	std::unique (elemdef.begin(), elemdef.end(), CompElem::testElem)
-		//	vector<ElemDef> freeface;
-		//	for (vector<ElemDef>::iterator it=elemdef.begin(); it<elemdef.end()-1; ++it) {
-		//		if  ( !CompElem::testElem(*it , *(it+1)) ) {
-		//			freeface.push_back(*it);
-		//		}
-		//		else {
-		//			it++;
-		//		}
-		//	}
-		//}
 
 	}
 }

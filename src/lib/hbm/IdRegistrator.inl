@@ -74,33 +74,6 @@ namespace piper {
             getId_FE(idpiper, key, idstr, id);
         }
         
-        
-        
-  //      template <typename T>
-		//bool IdRegistrator<T>::isRegisteredIdFormat(const detail::IdFormat& idf) const{
-		//	return m_map_idf_id.find(idf) != m_map_idf_id.end();
-		//}
-
-
-		//template <typename T>
-		//bool IdRegistrator<T>::isRegisteredIdFormat(const std::string& key, const int& id, const std::string& idstr) const{
-		//	return IdRegistrator<T>::isRegisteredIdFormat(detail::IdFormat(key, id, idstr));
-		//}
-
-		//template <typename T>
-		//bool IdRegistrator<T>::isRegisteredIdFormat(const std::string& key, const std::string& idstr, const Id& id) const{
-		//	return IdRegistrator<T>::isRegisteredIdFormat(detail::IdFormat(key, id, idstr));
-		//}
-
-		//template <typename T>
-		//bool IdRegistrator<T>::isValidId(const int& id) const {
-		//	return m_map_id_idf.find(id) != m_map_id_idf.end();
-		//}
-
-		//template <typename T>
-		//bool IdRegistrator<T>::isRegisteredId(const Id& id) const {
-		//	return m_map_id_idf.find(id) != m_map_id_idf.end();
-		//}
 
 		template <typename T>
 		void IdRegistrator<T>::registerIdf(detail::IdFormat& idf, const Id& id) {
@@ -152,75 +125,6 @@ namespace piper {
 			vvid.push_back(vid);
 			IdRegistrator<T>::unregisteredId(vvid);
 		}
-
-		//template <typename T>
-		//void IdRegistrator<T>::serializeIdXml(tinyxml2::XMLElement* element, VId const& vid) {
-		//	VId vidpiper, vidvendor;
-		//	std::vector<std::string> vkey, vidstrvendor;
-		//	map_id::const_iterator it;
-		//	int maxSize = 100000;
-		//	int count = 0;
-		//	for (it = m_map_idf_id.begin(); it != m_map_idf_id.end(); ++it) {
-		//		if (std::find(vid.begin(), vid.end(), it->first) != vid.end()) {
-		//			vidpiper.push_back(it->first);
-		//			vidvendor.push_back(it->second.idv.id);
-		//			vidstrvendor.push_back(it->second.idv.idstr);
-		//			vkey.push_back(it->second.k);
-		//			count++;
-		//			if (count == maxSize) {
-		//				tinyxml2::XMLElement* xmlIdpiper;
-		//				xmlIdpiper = element->GetDocument()->NewElement("idPiper");
-		//				serializeIds(xmlIdpiper, vidpiper);
-		//				element->InsertEndChild(xmlIdpiper);
-
-		//				tinyxml2::XMLElement* xmlIdformat;
-		//				xmlIdformat = element->GetDocument()->NewElement("idFormat");
-		//				serializeIds(xmlIdformat, vidvendor);
-		//				element->InsertEndChild(xmlIdformat);
-
-		//				tinyxml2::XMLElement* xmlName;
-		//				xmlName = element->GetDocument()->NewElement("NameFormat");
-		//				serializeStr(xmlName, vidstrvendor);
-		//				element->InsertEndChild(xmlName);
-
-		//				tinyxml2::XMLElement* xmlKey;
-		//				xmlKey = element->GetDocument()->NewElement("key");
-		//				serializeStr(xmlKey, vkey);
-		//				element->InsertEndChild(xmlKey);
-
-
-		//				//clear
-		//				count = 0;
-		//				vidpiper.clear();
-		//				vidvendor.clear();
-		//				vidstrvendor.clear();
-		//				vkey.clear();
-		//			}
-		//		}
-		//	}
-
-		//	if (count != 0) {
-		//		tinyxml2::XMLElement* xmlIdpiper;
-		//		xmlIdpiper = element->GetDocument()->NewElement("idPiper");
-		//		serializeIds(xmlIdpiper, vidpiper);
-		//		element->InsertEndChild(xmlIdpiper);
-
-		//		tinyxml2::XMLElement* xmlIdformat;
-		//		xmlIdformat = element->GetDocument()->NewElement("idFormat");
-		//		serializeIds(xmlIdformat, vidvendor);
-		//		element->InsertEndChild(xmlIdformat);
-
-		//		tinyxml2::XMLElement* xmlName;
-		//		xmlName = element->GetDocument()->NewElement("NameFormat");
-		//		serializeStr(xmlName, vidstrvendor);
-		//		element->InsertEndChild(xmlName);
-
-		//		tinyxml2::XMLElement* xmlKey;
-		//		xmlKey = element->GetDocument()->NewElement("key");
-		//		serializeStr(xmlKey, vkey);
-		//		element->InsertEndChild(xmlKey);
-		//	}
-		//}
 
 		template <typename T>
 		void IdRegistrator<T>::serializeIdXml(tinyxml2::XMLElement* element) {
