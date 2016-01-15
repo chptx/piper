@@ -137,10 +137,11 @@ namespace piper {
 		template <typename T>
 		void IdRegistrator<T>::unregisteredId(const std::vector<Id>& vid) {
 			for (std::vector<Id>::const_iterator it = vid.begin(); it != vid.end(); ++it) {
-				for (auto itt = m_map_idf_id.begin(); itt != m_map_idf_id.end(); ++itt) {
-					if (itt->second == *it) {
-						m_map_idf_id.erase(itt);
-					}
+				for (auto itt = m_map_idf_id.begin(); itt != m_map_idf_id.end();) {
+					if (itt->second == *it)
+						m_map_idf_id.erase(itt++);
+					else
+						++itt;
 				}
 			}
 		}
