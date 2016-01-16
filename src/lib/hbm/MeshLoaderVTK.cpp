@@ -259,6 +259,7 @@ namespace piper {
 					for (auto n = 0; n < elemDef.size(); ++n)
 					{
 						list[n] = elemDef[n];
+						std::cout << elemDef[n] << std::endl;
 						nb1Delementnodes++;
 					}
 
@@ -278,8 +279,8 @@ namespace piper {
 					ElemDef const& elemDef = elem.get();
 					for (auto n = 0; n < elemDef.size(); ++n)
 					{
-
 						list[n] = elemDef[n];
+						std::cout << elemDef[n] << std::endl;
 						nb2Delementnodes++;
 					}
 
@@ -326,7 +327,7 @@ namespace piper {
 			coords->SetNumberOfComponents(3);
 			coords->SetNumberOfTuples(nbnodes);
 
-
+			std::cout << "nbnodes" << nbnodes << std::endl;
 
 			//Push 1D points for a particular entity
 
