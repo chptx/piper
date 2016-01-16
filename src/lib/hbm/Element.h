@@ -142,11 +142,11 @@ namespace piper {
             Elements1D(): MeshComponentContainer< Element1D>( "ELEMENTS1D")  {}
 		};
 
-		struct CompElem
-		{
-			bool operator() ( ElemDef e1,ElemDef e2) ;
-			static bool compareElem( ElemDef e1,ElemDef e2);
-		};
+		//struct CompElem
+		//{
+		//	bool operator() ( ElemDef e1,ElemDef e2) ;
+		//	static bool compareElem( ElemDef e1,ElemDef e2);
+		//};
 
 
 		inline bool TestEqualElemDef(ElemDef& e1, ElemDef& e2) {
@@ -157,11 +157,36 @@ namespace piper {
 		}
 
 		struct OrderElemDef {
-			inline bool operator () (const ElemDef _left, const ElemDef _right) {
-				return CompElem::compareElem(_left, _right);
-			}
+			inline bool operator () (const ElemDef& e1, const ElemDef& e2) {
+				if (e1.size() == e2.size() &&
+					std::is_permutation(e1.begin(), e1.end(), e2.begin()))
+					return false;
+				ElemDef e1sort(e1), e2sort(e2);
+				sort(e1sort.begin(), e1sort.end());
+				sort(e2sort.begin(), e2sort.end());
 
+				size_t mini = std::min(e1.size(), e2.size());
+				for (size_t n = 0; n < mini; ++n) {
+					if (e1sort[n] != e2sort[n]) {
+						return e1sort[n] < e2sort[n];
+					}
+				}
+				return e1sort.size() < e2sort.size();
+			}
 		};
+
+		//inline bool CompareElemDefIsoSize(const ElemDef& e1, const ElemDef& e2) {
+		//	ElemDef e1sort, e2sort;
+		//	std::unique_copy(e1.begin(), e1.end(), std::back_inserter(e1sort));
+		//	std::unique_copy(e2.begin(), e2.end(), std::back_inserter(e2sort));
+		//	bool spy = false;
+		//	for (size_t n = 0; n<e1sort.size(); ++n) {
+		//		if (e1[n] != e2[n]) {
+		//			spy = true;
+		//			return e1[n] < e2[n];
+		//		}
+		//	}
+		//}
 
 	}
 }

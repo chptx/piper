@@ -31,106 +31,99 @@ namespace piper {
 				if (nb==8) { // HEXA
 					//face1
 					facecur.clear();
-					facecur.push_back(elemcur[3]) ;
-					facecur.push_back(elemcur[2]) ;
-					facecur.push_back(elemcur[1]) ;
-					facecur.push_back(elemcur[0]) ;
+					facecur.resize(4);
+					facecur[0] = elemcur[3];
+					facecur[1] = elemcur[2];
+					facecur[2] = elemcur[1];
+					facecur[3] = elemcur[0];
 					vface.push_back(facecur);
 					//face2
-					facecur.clear();
-					facecur.push_back(elemcur[5]) ;
-					facecur.push_back(elemcur[6]) ;
-					facecur.push_back(elemcur[7]) ;
-					facecur.push_back(elemcur[4]) ;
+					facecur[0] = elemcur[5];
+					facecur[1] = elemcur[6];
+					facecur[2] = elemcur[7];
+					facecur[3] = elemcur[4];
 					vface.push_back(facecur);
 					//face3
-					facecur.clear();
-					facecur.push_back(elemcur[2]) ;
-					facecur.push_back(elemcur[6]) ;
-					facecur.push_back(elemcur[5]) ;
-					facecur.push_back(elemcur[1]) ;
+					facecur[0] = elemcur[2];
+					facecur[1] = elemcur[6];
+					facecur[2] = elemcur[5];
+					facecur[3] = elemcur[1];
 					vface.push_back(facecur);
 					//face4
-					facecur.clear();
-					facecur.push_back(elemcur[4]) ;
-					facecur.push_back(elemcur[7]) ;
-					facecur.push_back(elemcur[3]) ;
-					facecur.push_back(elemcur[0]) ;
+					facecur[0] = elemcur[4];
+					facecur[1] = elemcur[7];
+					facecur[2] = elemcur[3];
+					facecur[3] = elemcur[0];
 					vface.push_back(facecur);
 					//face5
-					facecur.clear();
-					facecur.push_back(elemcur[1]) ;
-					facecur.push_back(elemcur[5]) ;
-					facecur.push_back(elemcur[4]) ;
-					facecur.push_back(elemcur[0]) ;
+					facecur[0] = elemcur[1];
+					facecur[1] = elemcur[5];
+					facecur[2] = elemcur[4];
+					facecur[3] = elemcur[0];
 					vface.push_back(facecur);
 					//face6
-					facecur.clear();
-					facecur.push_back(elemcur[7]) ;
-					facecur.push_back(elemcur[6]) ;
-					facecur.push_back(elemcur[2]) ;
-					facecur.push_back(elemcur[3]) ;
+					facecur[0] = elemcur[7];
+					facecur[1] = elemcur[6];
+					facecur[2] = elemcur[2];
+					facecur[3] = elemcur[3];
 					vface.push_back(facecur);
 				}
 				else if (nb==6) { //PENTA 
 					//face1
 					facecur.clear();
-					facecur.push_back(elemcur[0]) ;
-					facecur.push_back(elemcur[3]) ;
-					facecur.push_back(elemcur[4]) ;
-					facecur.push_back(elemcur[1]) ;
+					facecur.resize(4);
+					facecur[0] = elemcur[0];
+					facecur[1] = elemcur[3];
+					facecur[2] = elemcur[4];
+					facecur[3] = elemcur[1];
 					vface.push_back(facecur);
 					//face2
-					facecur.clear();
-					facecur.push_back(elemcur[0]) ;
-					facecur.push_back(elemcur[2]) ;
-					facecur.push_back(elemcur[5]) ;
-					facecur.push_back(elemcur[3]) ;
+					facecur[0] = elemcur[0];
+					facecur[1] = elemcur[2];
+					facecur[2] = elemcur[5];
+					facecur[3] = elemcur[3];
 					vface.push_back(facecur);
 					//face3
-					facecur.clear();
-					facecur.push_back(elemcur[1]) ;
-					facecur.push_back(elemcur[4]) ;
-					facecur.push_back(elemcur[5]) ;
-					facecur.push_back(elemcur[2]) ;
+					facecur[0] = elemcur[1];
+					facecur[1] = elemcur[4];
+					facecur[2] = elemcur[5];
+					facecur[3] = elemcur[2];
 					vface.push_back(facecur);
 					//face4
 					facecur.clear();
-					facecur.push_back(elemcur[0]) ;
-					facecur.push_back(elemcur[1]) ;
-					facecur.push_back(elemcur[2]) ;
+					facecur.resize(3);
+					facecur[0] = elemcur[0];
+					facecur[1] = elemcur[1];
+					facecur[2] = elemcur[2];
 					vface.push_back(facecur);
 					//face5
-					facecur.clear();
-					facecur.push_back(elemcur[3]) ;
-					facecur.push_back(elemcur[5]) ;
-					facecur.push_back(elemcur[4]) ;
+					facecur[0] = elemcur[3];
+					facecur[1] = elemcur[5];
+					facecur[2] = elemcur[4];
 					vface.push_back(facecur);
 				}
 				else if (nb==4) { //TETA 
 					//face1
 					facecur.clear();
-					facecur.push_back(elemcur[2]) ;
-					facecur.push_back(elemcur[1]) ;
-					facecur.push_back(elemcur[0]) ;
+					facecur.resize(3);
+					facecur[0] = elemcur[2];
+					facecur[1] = elemcur[1];
+					facecur[2] = elemcur[0];
 					vface.push_back(facecur);
 					//face2
-					facecur.clear();
-					facecur.push_back(elemcur[0]) ;
-					facecur.push_back(elemcur[1]) ;
-					facecur.push_back(elemcur[3]) ;
+					facecur[0] = elemcur[0];
+					facecur[1] = elemcur[1];
+					facecur[2] = elemcur[3];
 					vface.push_back(facecur);
 					//face3
-					facecur.clear();
-					facecur.push_back(elemcur[1]) ;
-					facecur.push_back(elemcur[2]) ;
-					facecur.push_back(elemcur[3]) ;
+					facecur[0] = elemcur[1];
+					facecur[1] = elemcur[2];
+					facecur[2] = elemcur[3];
 					vface.push_back(facecur);
 					//face4
-					facecur.clear();
-					facecur.push_back(elemcur[2]) ;
-					facecur.push_back(elemcur[0]) ;
-					facecur.push_back(elemcur[3]) ;
+					facecur[0] = elemcur[2];
+					facecur[1] = elemcur[0];
+					facecur[2] = elemcur[3];
 					vface.push_back(facecur);
 				}
 			}
@@ -138,7 +131,7 @@ namespace piper {
 			vector<ElemDef> freeface;
 			vector<ElemDef> vface_unique;
 			if (vface.size()>0) {
-				sort(vface.begin(), vface.end(), CompElem());
+				sort(vface.begin(), vface.end(), OrderElemDef());
 				unique_copy(vface.begin(), vface.end(), std::back_inserter(vface_unique), TestEqualElemDef);
 
 				std::vector<ElemDef>::iterator low, up;
@@ -229,7 +222,7 @@ namespace piper {
 			}
 			vector<ElemDef> freeedge;
 			size_t fullsize = vedge.size();
-			std::sort(vedge.begin(), vedge.end(), CompElem());
+			std::sort(vedge.begin(), vedge.end(), OrderElemDef());
 			vector<ElemDef>::iterator itresize = std::unique(vedge.begin(), vedge.end(), TestEqualElemDef);
 			vedge.resize( std::distance(vedge.begin(),itresize) );
 			size_t uniquesize = vedge.size();
@@ -254,40 +247,6 @@ namespace piper {
 			case 2: return ElementType::ELT_BAR;
 			default: return ElementType::ELT_UNDEFINED;
 			}
-		}
-
-
-		bool CompElem::operator() (ElemDef e1,ElemDef e2)
-		{
-			return compareElem( e1, e2);
-		}
-
-		bool CompElem::compareElem(ElemDef e1,ElemDef e2)
-		{
-			sort(e1.begin(), e1.end());
-			sort(e2.begin(), e2.end());
-			size_t l1=e1.size();
-			size_t l2=e2.size();
-			size_t maxl,minl;
-			if (l1<=l2) {
-				maxl=l2;
-				minl=l1;
-			}
-			else if (l1>l2) {
-				maxl=l1;
-				minl=l2;
-			}
-
-			bool spy=false;
-			for (size_t n=0; n<minl; ++n) {
-				if (e1[n] != e2[n]) {
-					spy=true;
-					return e1[n] < e2[n];
-				}
-			}
-			if (!spy)
-				return l1<l2;
-			return false;
 		}
 
 

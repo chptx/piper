@@ -180,10 +180,9 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
 
         // sort
         if (v2d.size() > 0) {
-            sort(v2d.begin(), v2d.end(), CompElem());
-            sort(v2dadd.begin(), v2dadd.end(), CompElem());
-            CompElem myTestElem;
-            std::set_difference(v2dadd.begin(), v2dadd.end(), v2d.begin(), v2d.end(), back_inserter(m_envelopElements), myTestElem);
+			sort(v2d.begin(), v2d.end(), OrderElemDef());
+			sort(v2dadd.begin(), v2dadd.end(), OrderElemDef());
+			std::set_difference(v2dadd.begin(), v2dadd.end(), v2d.begin(), v2d.end(), back_inserter(m_envelopElements), OrderElemDef());
             m_envelopElements.insert(m_envelopElements.end(), v2d.begin(), v2d.end());
             //std::cout << "env.size() : " << env.size() << std::endl;
         }
