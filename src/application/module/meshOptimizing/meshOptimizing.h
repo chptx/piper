@@ -202,12 +202,12 @@ public:
     void setOptionElementInv(const QVariant &value);
     void setOptionElementMeanRatio(const QVariant &value);
 
+    void setOperationSignals(bool model, bool qualityStatus, bool optimStatusChanged);
+
 public slots:
     void reset();
     void optimMesh();
     void computeQuality();
-    void onOptimStarted();
-    void onOptimFinished();
 
     void exportQuality(const QUrl& file);
 
@@ -241,11 +241,7 @@ private:
     std::map<QUALITY_OPT, bool> m_option;
 
     meshoptimizer::METRIC_TYPE m_metric;
-    QFutureWatcher<void> m_optimWatcher;
 
-
-   
-;
 };
 
 }

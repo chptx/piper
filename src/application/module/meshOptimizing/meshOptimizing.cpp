@@ -221,10 +221,6 @@ namespace piper {
             //setMetric(METRIC_TYPE::VTK);
             connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
 
-            connect(&m_optimWatcher, SIGNAL(started()),
-                SLOT(onOptimStarted()));
-            connect(&m_optimWatcher, SIGNAL(finished()),
-                SLOT(onOptimFinished()));
             Context::log() << INFO << "Mesh Optimizer module initialized" << lendl;
         }
 
@@ -258,28 +254,30 @@ namespace piper {
             }
         }
 
-        void MeshOptimizing::onOptimStarted() {
-            Context::instance().setBusy();
-        }
-
-        void MeshOptimizing::onOptimFinished() {
-            Context::instance().setNotBusy();
-            emit qualityStatusChanged();
-            emit modelChanged();
-            emit optimStatusChanged();
+        void MeshOptimizing::setOperationSignals(bool model, bool qualityStatus, bool optimStatusChanged)
+        {
+            if (model)
+                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &MeshOptimizing::modelChanged);
+            if (qualityStatus)
+                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &MeshOptimizing::qualityStatusChanged);
+            if (optimStatusChanged)
+                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &MeshOptimizing::optimStatusChanged);
         }
         
         TableQualityModel* MeshOptimizing::getModel()  {
             return m_tablemodel;
         }
 
-        
-        void MeshOptimizing::optimMesh(){
-            m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doOptimMesh, &Context::instance().project().model()));
+        void MeshOptimizing::optimMesh() {
+            Context::log() << START << QStringLiteral("Apply mesh optimization...") << lendl;
+            Context::instance().setOperationSignals(true, false, false);
+            setOperationSignals(true, true, true); // TOOD check signals to emit
+
+            // TODO: check if doOptimMesh can throw an exception, if yes use Context::wrapClassMethodCall
+            Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doOptimMesh, &Context::instance().project().model()));
        }
 
         void MeshOptimizing::doOptimMesh(hbm::HumanBodyModel* hbm){
-            Context::log() << START << QStringLiteral("Apply mesh optimization...") << lendl;
             // determine node id of the skin
             hbm::VId vidSkin = hbm->metadata().entity("Skin").getEntityNodesIds(hbm->fem());
 
@@ -327,15 +325,19 @@ namespace piper {
                     }
                 }
             }
-            Context::log() << DONE << lendl;
         }
 
         void MeshOptimizing::computeQuality() {
             // clear the table and update view
             m_tablemodel->clear();
-            modelChanged();
-            //
-            m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality, &Context::instance().project().model()));
+            modelChanged(); // TODO
+
+            Context::instance().setOperationSignals(false, false, false);
+            setOperationSignals(true, true, true); // TOOD check signals to emit
+
+            // TODO: check if doComputeQuality can throw an exception, if yes use Context::wrapClassMethodCall
+            Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality, &Context::instance().project().model()));
+
         }
 
         void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
@@ -386,7 +388,6 @@ namespace piper {
                 }
                 m_tablemodel->construct(vid, vpartid, vpartname, vnum);
             }
-            Context::log() << DONE << lendl;
         }
 
         void MeshOptimizing::reset() {
@@ -449,7 +450,11 @@ namespace piper {
 
         void MeshOptimizing::exportQuality(const QUrl& file) {
             Context::log() << START << "Save Quality in file: " << file.path() << lendl;
-            m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::exportQualityfile, file.toLocalFile().toStdString()));
+            Context::instance().setOperationSignals(false, false, false);
+            setOperationSignals(true, true, true); // TOOD check signals to emit
+
+            // TODO: check if exportQualityfile can throw an exception, if yes use Context::wrapClassMethodCall
+            Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::exportQualityfile, file.toLocalFile().toStdString()));
         }
 
         bool MeshOptimizing::optionBone() const {
@@ -476,7 +481,7 @@ namespace piper {
             return myoptimizer->isOptimized();
         }
 
-        tableQualityManager::tableQualityManager() : m_mes(new TableQualityModelMES()), m_vtk(new TableQualityModelVTK()) {};
+        tableQualityManager::tableQualityManager() : m_mes(new TableQualityModelMES()), m_vtk(new TableQualityModelVTK()) {}
 
         tableQualityManager::~tableQualityManager() {
             if (m_mes != nullptr)
