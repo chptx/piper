@@ -1,9 +1,11 @@
 //#if defined(_MSC_VER) && defined(_DEBUG)
 //#undef _DEBUG
-#include <Python.h>
-//#define _DEBUG
-//#else
 //#include <Python.h>
+//#define _DEBUG
+//#define _ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH
+//#define _CRT_SECURE_INVALID_PARAMETER(expr)
+//#else
+#include <Python.h>
 //#endif
 
 #include <QString>
