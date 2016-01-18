@@ -58,10 +58,9 @@ public:
     bool hasModel() { return !project().model().empty(); }
     QString modelLengthUnit();
 
-    /** @return a safe temporary dir to be used in the piper application
-     * @todo make it process dependent to avoid clashes when several application run at the same time.
-     */
-    std::string tempDirectoryPath() const {return (boost::filesystem::temp_directory_path() / "piper").string();}
+    /// @return a safe temporary dir to be used in the piper application
+    std::string tempDirectoryPath() const {return (boost::filesystem::temp_directory_path() /
+                                                   ("piper-"+QString::number(QCoreApplication::applicationPid()).toStdString())).string();}
 
     /** Select the signals which are emitted when the operation finishes.
      * the Context::operationFinished() signal is always emitted as the last signal
