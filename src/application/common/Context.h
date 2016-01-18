@@ -29,7 +29,7 @@
 
 namespace piper {
 
-/** Context of the application
+/** Context of the application. It makes the glue between the GUI and the application core.
  *
  * @author Thomas Lemaire @date 2014
  */
@@ -63,7 +63,21 @@ public:
      */
     std::string tempDirectoryPath() const {return (boost::filesystem::temp_directory_path() / "piper").string();}
 
+    /** Select the signals which are emitted when the operation finishes.
+     * the Context::operationFinished() signal is always emitted as the last signal
+     * \sa Context::operationWatcher
+     */
     void setOperationSignals(bool model, bool target, bool environment);
+
+    /** The Context operationWatcher can be used in other modules to start lengthy operations.
+     * \code{.cpp}
+     * Context::instance().setOperationSignals(false, false, false);
+     * Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::exportQualityfile, file.toLocalFile().toStdString()));
+     * \endcode
+     * \sa Context::setOperationSignals
+     * \sa Context::wrapClassMethodCall
+     * \sa Context::wrapFunctionCall
+     */
     QFutureWatcher<void>& operationWatcher() { return m_operationWatcher; }
 
     QString const& logMessage() const {return m_logMessage;}
@@ -146,6 +160,9 @@ signals:
     void modelChanged();
     void targetChanged();
     void envChanged();
+    /** This signal is emitted when an operation is finished
+     * \sa Context::setOperationSignals
+     */
     void operationFinished();
     void logMessageChanged();
 
