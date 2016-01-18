@@ -465,7 +465,7 @@ namespace piper {
         }
 
         QString MeshOptimizing::metric() const {
-            return QString::fromStdString(METRIC_TYPEName_str[(unsigned int)m_metric]);
+            return METRIC_TYPEName_str[(unsigned int)m_metric];
         }
 
         bool MeshOptimizing::qualityStatus() const {
