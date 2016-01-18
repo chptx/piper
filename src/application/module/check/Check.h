@@ -27,12 +27,14 @@ public:
 
 public slots:
     void check();
+    void setDirty() {m_isDirty=true;}
 
 signals:
     void infoChanged();
 
 private:
     QString m_info;
+    bool m_isDirty;
 
 };
 

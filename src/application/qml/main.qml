@@ -693,7 +693,7 @@ ApplicationWindow {
     ImportFEModelDialog {
         id: importFEModelDialog
         onAccepted: {
-            context.newModel(importFEModelDialog.formatRulesFilePath, importFEModelDialog.modelRulesFilePath, importFEModelDialog.modelFilePath, importFEModelDialog.modelLengthUnit)
+            context.importModel(importFEModelDialog.formatRulesFilePath, importFEModelDialog.modelRulesFilePath, importFEModelDialog.modelFilePath, importFEModelDialog.modelLengthUnit)
         }
     }
 
@@ -731,7 +731,7 @@ ApplicationWindow {
         title: qsTr("Open Piper model...")
         nameFilters: ["Piper model files (*.pmd)"]
         onAccepted: {
-	        context.openModel(importModelDialog.fileUrl)
+            context.loadModel(importModelDialog.fileUrl)
         }
     }
 	
@@ -763,7 +763,6 @@ onAccepted: {
          console.log("Open source control point")
          myKrigingCtrlPtLoader.loadCtrlPtSrc(openCtrlPtSrc.fileUrl)
          busyIndicator:false
-         //   context.openModel(openDialog.fileUrl)
         }
     }
     FileDialog {
@@ -775,7 +774,6 @@ onAccepted: {
         console.log("Open target control point.")
             myKrigingCtrlPtLoader.loadCtrlPtDest(openCtrlPtDest.fileUrl)
                busyIndicator:false
-         //   context.openModel(openDialog.fileUrl)
         }
     }
     FileDialog {

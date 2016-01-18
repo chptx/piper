@@ -11,8 +11,6 @@
 #	define PIPERCOMMON_EXPORT
 #endif
 
-#include <boost/filesystem.hpp>
-
 #include <QObject>
 #include <QList>
 #include <QUrl>
@@ -22,85 +20,71 @@
 
 #include <QFutureWatcher>
 
-//#include "gtest/gtest.h"
+#include <boost/filesystem.hpp>
 
 #include <sofa/simulation/common/Simulation.h>
 
-#include <hbm/HumanBodyModel.h>
-#include <hbm/EnvironmentModels.h>
-#include "hbm/target.h"
-
 #include "message.h"
-#include "ModuleParameter.h"
+#include "Project.h"
 
 namespace piper {
 
-/** Context of the application
+/** Context of the application. It makes the glue between the GUI and the application core.
  *
  * @author Thomas Lemaire @date 2014
  */
 class PIPERCOMMON_EXPORT Context : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(bool checkRequired NOTIFY checkRequired) // TODO this property / signal should not exist
-	Q_PROPERTY(bool isBusy READ isBusy NOTIFY isBusyChanged)
-	Q_PROPERTY(bool hasModel READ hasModel NOTIFY modelChanged)
-    //Q_PROPERTY(QUrl modelFile READ modelFile NOTIFY modelFileChanged)
-	Q_PROPERTY(QUrl projectFile READ projectFile NOTIFY projectFileChanged)
+    Q_PROPERTY(bool isBusy READ isBusy NOTIFY busyChanged)
+    Q_PROPERTY(QUrl projectFile READ projectFile NOTIFY projectFileChanged)
+    Q_PROPERTY(bool hasModel READ hasModel NOTIFY modelChanged)
+    Q_PROPERTY(QString modelLengthUnit READ modelLengthUnit)
 	Q_PROPERTY(QString logMessage READ logMessage NOTIFY logMessageChanged)
     Q_PROPERTY(QString applicationDirPath READ applicationDirPath)
-    Q_PROPERTY(QString modelLengthUnit READ modelLengthUnit)
-    Q_PROPERTY(QString bodyDimDBFileName READ bodyDimDBFileName WRITE setBodyDimDBFileName)
+//    Q_PROPERTY(QString bodyDimDBFileName READ bodyDimDBFileName WRITE setBodyDimDBFileName) Where is it used ?
 
 public:
     /// @return the unique context
     static Context& instance();
 
-    void setBusyProject(bool busy);
-	void setBusyModel(bool busy);
-	void setBusyTarget(bool busy);
-	void setBusyEnv(bool busy);
 	bool isBusy() const;
+
+    QUrl const& projectFile() const { return m_projectFile; }
+    Project& project() { return m_project; }
+    Project const& project() const { return m_project; }
+    void clearProject();
+
+    bool hasModel() { return !project().model().empty(); }
+    QString modelLengthUnit();
 
     /** @return a safe temporary dir to be used in the piper application
      * @todo make it process dependent to avoid clashes when several application run at the same time.
      */
     std::string tempDirectoryPath() const {return (boost::filesystem::temp_directory_path() / "piper").string();}
 
-	bool hasModel() { return !m_model.empty(); }
+    /** Select the signals which are emitted when the operation finishes.
+     * the Context::operationFinished() signal is always emitted as the last signal
+     * \sa Context::operationWatcher
+     */
+    void setOperationSignals(bool model, bool target, bool environment);
 
-	//QStringList availableSourceFormat() const;
-    QUrl modelFile() const;
-	QUrl projectFile() const;
-
-    /// @return the current hbm::HumanBodyModel
-    hbm::HumanBodyModel& model();
-    hbm::EnvironmentModels& environment();
-
-	void openProject(std::string const& projectFile);
-	void setModelProperties(std::string const& lengthUnit);
-	void saveProject(std::string const& projectFile);
-
-	void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
-	void openModel(std::string const& modelFile, const bool projectAction = false);
-	void saveModel(std::string const& modelFile, const bool projectAction = false);
-    void addenvModel(std::string const& name, std::string const& envmodelFile, std::string const& formatrulesFile, std::string const& lengthUnit, const bool projectAction = false);
-    void deleteEnvModel(std::string const& name);
-    
-    void setBodyDimDBFileName(std::string filename);
-
-    /// @return the current TargetList
-    hbm::TargetList& target();
-    void loadTarget(std::string const& targetFile);
-    void saveTarget(std::string const& targetFile);
+    /** The Context operationWatcher can be used in other modules to start lengthy operations.
+     * \code{.cpp}
+     * Context::instance().setOperationSignals(false, false, false);
+     * Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::exportQualityfile, file.toLocalFile().toStdString()));
+     * \endcode
+     * \sa Context::setOperationSignals
+     * \sa Context::wrapClassMethodCall
+     * \sa Context::wrapFunctionCall
+     */
+    QFutureWatcher<void>& operationWatcher() { return m_operationWatcher; }
 
     QString const& logMessage() const {return m_logMessage;}
 
     QString applicationDirPath() const {return QCoreApplication::applicationDirPath();}
 
-    QString modelLengthUnit();
-
-    QString bodyDimDBFileName();
+//    QString bodyDimDBFileName();
 
     /** Return the logging stream of the application.
      * The log messages are sent to a dedicated log panel in the GUI.
@@ -109,10 +93,6 @@ public:
      * @see piper::lendl
      */
     QTextStream& logStream() {return m_logStream;}
-
-    ModuleParameter & moduleParameter() { return m_moduleParameter;}
-
-    sofa::simulation::Simulation* sofaSimulation();
 
     /** shortcut to get the log stream
      * @see Context::logStream()
@@ -141,23 +121,26 @@ public:
     }
 
 public slots:
+
+    void setBusy();
+    void setNotBusy();
+
 	void newEmptyProject();
-	void openProject(const QUrl& projectFile) { openProject(projectFile.toLocalFile().toStdString()); }
-	void saveProject(const QUrl& projectFile) { saveProject(projectFile.toLocalFile().toStdString()); }
+    void openProject(const QUrl& projectFile);
+    void saveProject(const QUrl& projectFile);
 
-    void newModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit);
-	void openModel(const QUrl& modelFile, const bool projectAction = false) { openModel(modelFile.toLocalFile().toStdString(), projectAction); }
-    void saveModel(const QUrl& modelFile, const bool projectAction = false) { saveModel(modelFile.toLocalFile().toStdString(), projectAction); }
+    void importModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit);
+    void loadModel(const QUrl& modelFile);
+    void saveModel(const QUrl& modelFile);
     void exportModel(const QUrl& modelDirectory);
-	void setModelProperties(QString lengthUnit) {setModelProperties(lengthUnit.toStdString());}
+    void setModelProperties(QString const& lengthUnit);
     
-    void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit, const bool projectAction = false);
-    void deleteEnvModel(const QString& name);
+    void addenvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRulesFile, QString lengthUnit);
 
-    void setBodyDimDBFileName(QString filename){ setBodyDimDBFileName(filename.toStdString()); }
+//    void setBodyDimDBFileName(QString filename){ setBodyDimDBFileName(filename.toStdString()); }
 	
-    void loadTarget(const QUrl& targetFile) { loadTarget(targetFile.toLocalFile().toStdString()); }
-    void saveTarget(const QUrl& targetFile) { saveTarget(targetFile.toLocalFile().toStdString()); }
+    void loadTarget(const QUrl& targetFile);
+    void saveTarget(const QUrl& targetFile);
     void clearTarget();
 
 	void clearLog();
@@ -172,15 +155,16 @@ public slots:
     void logFailed(QString const& message);
 
 signals:
-    void isBusyChanged();
-	//void modelFileChanged();
-	void projectFileChanged();
-	void modelChanged();
-	//void projectChanged();
-	void targetChanged();
+    void busyChanged();
+    void projectFileChanged();
+    void modelChanged();
+    void targetChanged();
+    void envChanged();
+    /** This signal is emitted when an operation is finished
+     * \sa Context::setOperationSignals
+     */
+    void operationFinished();
     void logMessageChanged();
-	void envChanged();
-    void checkRequired(); // TODO: this breaks the logic/semantic of signals/slots !
 
 private:
 //    FRIEND_TEST(common_test, read);
@@ -188,52 +172,23 @@ private:
     Context();
     Context(Context const&) { }
 //    Context& operator=(Context const&) { } //must return a value
-	void clear();
 
-	//xmlvalidation
-	bool validxml(std::string const& file, std::string const& dtd, std::string const& msg);
+    QFutureWatcher<void> m_operationWatcher; ///< object to monitor operations worker thread
 
-	// read a project file
-	void readProject(std::string const& file);
-	// write a project file
-	void writeProject(std::string const& file);
-
-    void operationAfterOperationsFinished();
-
-	QFutureWatcher<void> m_projectOperationWatcher;
-	QFutureWatcher<void> m_modelOperationWatcher;
-    QFutureWatcher<void> m_targetOperationWatcher;
-	QFutureWatcher<void> m_envOperationWatcher;
-
-	bool m_isBusyProject, m_isBusyModel, m_isBusyTarget, m_isBusyEnv; ///< Is the application busy related to a specific watcher? to notify the GUI
+    bool m_isBusy; ///< Is the application busy ? to notify the GUI
     // boolean: true if current operation are related to open/save project operations
     bool m_projectAction;
-    QUrl m_projectFile; ///< current project file
-	//std::string m_projectPath;
-	//std::string m_projectName;
-	//QUrl m_modelFile; ///< current model
-    hbm::HumanBodyModel m_model;
-	hbm::EnvironmentModels m_env;
 
-    hbm::TargetList m_target;
+    Project m_project;
+    QUrl m_projectFile; ///< current project file
 
     QString m_logMessage;
     QTextStream m_logStream;
 
-    ModuleParameter m_moduleParameter;
-
-    std::string _bodyDimDBFileName;
+    void setProjectFile(QUrl const& projectFile);
 
 private slots:
-
-	void onModelOperationStarted();
-	void onProjectOperationStarted();
-	void onTargetOperationStarted();
-	void onEnvOperationStarted();
-    void onModelOperationFinished();
-	void onProjectOperationFinished();
-	void onTargetOperationFinished();
-	void onEnvOperationFinished();
+    void onOperationWatcherFinished();
 
 };
 

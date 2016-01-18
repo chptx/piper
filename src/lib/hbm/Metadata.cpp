@@ -12,54 +12,9 @@
 
 #include <tinyxml/tinyxml2.h>
 
-//#define BOOST_FILESYSTEM_NO_DEPRECATED
-//#include <boost/filesystem.hpp>
-//#include <boost/algorithm/string.hpp>
-
 #include "version.h"
 #define PI 3.1415926535897932384626433832795
 #include "Helper.h"
-
-//namespace {
-
-//// boost::filesystem doesn't have this functionnality !
-//boost::filesystem::path relativePath( const boost::filesystem::path &path, const boost::filesystem::path &relative_to )
-//{
-//    namespace fs=boost::filesystem;
-//    // create absolute paths
-//    fs::path p = fs::absolute(path);
-//    fs::path r = fs::absolute(relative_to);
-//
-//    // if root paths are different, return absolute path
-//    if( p.root_path() != r.root_path() )
-//        return p;
-//
-//    // initialize relative path
-//    fs::path result;
-//
-//    // find out where the two paths diverge
-//    fs::path::const_iterator it_path = p.begin();
-//    fs::path::const_iterator it_relative_to = r.begin();
-//    while( *it_path == *it_relative_to && it_path != p.end() && it_relative_to != r.end() ) {
-//        ++it_path;
-//        ++it_relative_to;
-//    }
-//
-//    // add "../" for each remaining token in relative_to
-//    while( it_relative_to != r.end() ) {
-//        result /= "..";
-//        ++it_relative_to;
-//    }
-//
-//    // add remaining path
-//    while( it_path != p.end() ) {
-//        result /= *it_path;
-//        ++it_path;
-//    }
-//
-//    return result;
-//}
-//}
 
 namespace piper {
 namespace hbm {
@@ -259,7 +214,7 @@ void Metadata::read(std::string file)
 	if (model.Error()) {
 		clear();
 		std::stringstream str;
-		str << "[FAILED] Load model file: " << file << std::endl;
+        str << "Failed to load model file: " << file << std::endl;
 		if(model.ErrorName())	    str << model.ErrorName() << std::endl;
 		if(model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
 		if(model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
