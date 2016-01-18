@@ -103,12 +103,12 @@ namespace piper {
 			m_tablemodel->clear();
 			QTextStream out(&m_info, QIODevice::WriteOnly);
 
-			if (!Context::instance().model().empty()) {
-				hbm::HumanBodyModel& m_humanBodyModel = Context::instance().model();
+            if (!Context::instance().project().model().empty()) {
+                hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
 				piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
 				m_listparamnames.clear();
 
-				Metadata::LandmarkCont const& landmarks = Context::instance().model().metadata().landmarks();
+                Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
 				for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
 					std::string frameoriginstr = it->second.name();
 					m_listparamnames.insert(frameoriginstr);

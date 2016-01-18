@@ -85,7 +85,7 @@ namespace iit {
 
 ModelDisplayGLWidget::ModelDisplayGLWidget() : m_humanBodyModel(0), m_fem(0), context(piper::Context::instance()), m_program(0), xlast(0), ylast(0)
 {
-		m_humanBodyModel = &context.model();
+        m_humanBodyModel = &context.project().model();
 		m_fem = &(m_humanBodyModel->fem());
 		frame_state_updated = false;
 }
@@ -2919,10 +2919,10 @@ void ModelDisplayGLWidget::RenderCoordFrames()
 #endif
 
 void ModelDisplayGLWidget::repositioning(){
-	FEModel const& fem = Context::instance().model().fem(); //shortcut
-	FEModel& fem1 = Context::instance().model().fem(); //shortcut
+    FEModel const& fem = Context::instance().project().model().fem(); //shortcut
+    FEModel& fem1 = Context::instance().project().model().fem(); //shortcut
 
-	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
+    Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
 	double flexion_angle = reposAngle;
 
 
@@ -3055,10 +3055,10 @@ void ModelDisplayGLWidget::repositioning(){
 
 			float angle = flexion_angle;
 			// hip_part_set
-			Entity const& entity = Context::instance().model().metadata().entity("hip_part_set");
+            Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");
 			std::set<Id> sidnodes; //stores node ids in a set
 			sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
-			Entity const& entity2 = Context::instance().model().metadata().entity("lower_full_leg_hip");
+            Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");
 			//  lower_full_leg_hip
 			std::set<Id> tempselector;
 			tempselector = repo.getnodesbypart(entity2, tempselector, fem);
@@ -3132,10 +3132,10 @@ void ModelDisplayGLWidget::repositioning(){
 
 			float angle = flexion_angle;
 			// hip_part_set
-			Entity const& entity = Context::instance().model().metadata().entity("hip_part_set");
+            Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");
 			std::set<Id> sidnodes; //stores node ids in a set
 			sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
-			Entity const& entity2 = Context::instance().model().metadata().entity("lower_full_leg_hip");
+            Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");
 			//  lower_full_leg_hip
 			std::set<Id> tempselector;
 			tempselector = repo.getnodesbypart(entity2, tempselector, fem);
@@ -3195,10 +3195,10 @@ void ModelDisplayGLWidget::applyState(){
 	mod_vquadtriangles.clear();
 
 
-	FEModel const& fem = Context::instance().model().fem(); //shortcut
-	FEModel& fem1 = Context::instance().model().fem(); //shortcut
+    FEModel const& fem = Context::instance().project().model().fem(); //shortcut
+    FEModel& fem1 = Context::instance().project().model().fem(); //shortcut
 
-	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
+    Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
 
 	if (!MODIFIED_STATE){
 		fem1.saveOriginal(sidnode, &m_meta.map_mod_coord);
@@ -3240,19 +3240,19 @@ void ModelDisplayGLWidget::applyState(){
 
 void ModelDisplayGLWidget::personalize(std::vector<double> vals){
 
-	FEModel const& fem = Context::instance().model().fem(); //shortcut
-	FEModel& fem1 = Context::instance().model().fem(); //shortcut
+    FEModel const& fem = Context::instance().project().model().fem(); //shortcut
+    FEModel& fem1 = Context::instance().project().model().fem(); //shortcut
 
-	Metadata& m_meta = Context::instance().model().metadata(); //shortcut
+    Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
 
 	Context::log() << "Parallelization starts" << lendl;
 	main_repo.Personalization(fem, &m_meta.m_hbm_contours, m_meta.cont_det, vals);
 //	act.Personalization2(&sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, m_meta.cont_det, vals);
 
 	std::set<Id> totnodes;
-	Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+    Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 	for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
-	Entity const& entity = Context::instance().model().metadata().entity(it->second.name());
+    Entity const& entity = Context::instance().project().model().metadata().entity(it->second.name());
 	std::set<Id> sidnodes; //stores node ids in a set
 	sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
 	totnodes.insert(sidnodes.begin(),sidnodes.end());
@@ -3292,7 +3292,7 @@ void ModelDisplayGLWidget::renderContours(){
 }
 
 vector<piper::hbm::Contour*> ModelDisplayGLWidget::getBodyRegion(piper::hbm::Metadata& m_meta, int body_region){
-	if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
 		vector<piper::hbm::Contour*> bodyRegion;
 		switch (body_region){
 		case 1:		bodyRegion = m_meta.m_hbm_contours.Right_Foot;	break;
@@ -3335,8 +3335,8 @@ vector<piper::hbm::Contour*> ModelDisplayGLWidget::getBodyRegion(piper::hbm::Met
 }
 
 void ModelDisplayGLWidget::contourDisplay(int body_region , int* contour_no){
-	 if(!Context::instance().model().empty()) {		 
-		Metadata& m_meta = Context::instance().model().metadata();
+     if(!Context::instance().project().model().empty()) {
+        Metadata& m_meta = Context::instance().project().model().metadata();
 		m_meta.m_hbm_contours.sort_all();
 		int i = 0;
 
@@ -3488,8 +3488,8 @@ void ModelDisplayGLWidget::entityModelDisplay(string entity_name){
 
 	clear_buffers();
 
-	if (!Context::instance().model().empty()) {
-		Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+    if (!Context::instance().project().model().empty()) {
+        Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 
 		int numElementsTriThick = 0, numElementsQuadThick = 0;
 
@@ -3862,7 +3862,7 @@ void ModelDisplayGLWidget::readContourFile(string const& contourFile){
 	QUrl m_contourFile; ///< current contour file
 	Context::log() << START << "Open contour: " << m_contourFile.path() << lendl;
 	m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
-	Metadata& m_meta = Context::instance().model().metadata();
+    Metadata& m_meta = Context::instance().project().model().metadata();
 
 	string fileType = FindExtension(contourFile);
 
@@ -3877,7 +3877,7 @@ void ModelDisplayGLWidget::readContourFile(string const& contourFile){
 		return;
 	}
 	Context::log() << QStringLiteral("Checking contour...") << endl;
-	if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
 		m_meta.cont_det.contour_map = contour_map;
 		m_meta.m_hbm_contours.sort_all();
 		Context::log() << DONE << lendl;
@@ -3903,9 +3903,9 @@ void ModelDisplayGLWidget::writeXML(string const& contourFile){
 	xmlPiper->SetAttribute("version", version.str().c_str());
 	model.InsertEndChild(xmlPiper);
 
-	if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
 
-		Metadata& m_meta = Context::instance().model().metadata();
+        Metadata& m_meta = Context::instance().project().model().metadata();
 		m_meta.m_hbm_contours.sort_all();
 		int i = 0, j = 0;
 		float x, y, z, nodeId;
@@ -4065,8 +4065,8 @@ void ModelDisplayGLWidget::singleContourPointDisplay(int body_region, int contou
 	selectedContourNo = contourNo;
 	selectedContourPtNo = pointNo;
 	cout << "in" << "\n";
-	if (!Context::instance().model().empty()) {
-		Metadata& m_meta = Context::instance().model().metadata();
+    if (!Context::instance().project().model().empty()) {
+        Metadata& m_meta = Context::instance().project().model().metadata();
 		m_meta.m_hbm_contours.sort_all();
 		double pt[3];
 		vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
@@ -4087,8 +4087,8 @@ void ModelDisplayGLWidget::singleContourPointDisplay(int body_region, int contou
 }
 
 void ModelDisplayGLWidget::addContourPoint(){
-	if (!Context::instance().model().empty()) {
-		Metadata& m_meta = Context::instance().model().metadata();
+    if (!Context::instance().project().model().empty()) {
+        Metadata& m_meta = Context::instance().project().model().metadata();
 		m_meta.m_hbm_contours.sort_all();
 		vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, selectedBodyRegionNo);
 		if (bodyRegion.size()){
@@ -4118,8 +4118,8 @@ void ModelDisplayGLWidget::addContourPoint(){
 }
 
 void ModelDisplayGLWidget::removeContourPoint(){
-	if (!Context::instance().model().empty()) {
-		Metadata& m_meta = Context::instance().model().metadata();
+    if (!Context::instance().project().model().empty()) {
+        Metadata& m_meta = Context::instance().project().model().metadata();
 		m_meta.m_hbm_contours.sort_all();
 		vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, selectedBodyRegionNo);
 		if (bodyRegion.size()){
@@ -4147,8 +4147,8 @@ void ModelDisplayGLWidget::removeContourPoint(){
 }
 
 void ModelDisplayGLWidget::modifyContourPoint(){
-	if (!Context::instance().model().empty()) {
-		Metadata& m_meta = Context::instance().model().metadata();
+    if (!Context::instance().project().model().empty()) {
+        Metadata& m_meta = Context::instance().project().model().metadata();
 		m_meta.m_hbm_contours.sort_all();
 		vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, selectedBodyRegionNo);
 		if (bodyRegion.size()){
@@ -4799,9 +4799,9 @@ QVariantMap ModelDisplayGLWidget::setGebodVals(){
 	QObject *object = component.create();
 	QVariantMap map;
 
-	cout << Context::instance().target().anthropometricLength.size() << "\n";
-	if (Context::instance().target().anthropometricLength.size() > 0){
-		for (auto it = Context::instance().target().anthropometricLength.begin(); it != Context::instance().target().anthropometricLength.end(); ++it){
+    cout << Context::instance().project().target().anthropometricLength.size() << "\n";
+    if (Context::instance().project().target().anthropometricLength.size() > 0){
+        for (auto it = Context::instance().project().target().anthropometricLength.begin(); it != Context::instance().project().target().anthropometricLength.end(); ++it){
 			
 			//replacing '-' with '_' in target names
 			std::string name = (*it).name();
@@ -4821,7 +4821,7 @@ void ModelDisplayGLWidget::addLandmark(const QString& m_name){
 
 	cout << "Adding Landmark :: " << file << "\n";
 
-	Metadata& m_meta = Context::instance().model().metadata();
+    Metadata& m_meta = Context::instance().project().model().metadata();
 
 	m_meta.addLandmark(file,elt_adr);
 
@@ -4829,10 +4829,10 @@ void ModelDisplayGLWidget::addLandmark(const QString& m_name){
 
 	//TEST
 
-	hbm::HumanBodyModel& m_humanBodyModel = Context::instance().model();
+    hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
 	piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
 
-	Metadata::LandmarkCont const& landmarks = Context::instance().model().metadata().landmarks();
+    Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
 	for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
 		std::string frameoriginstr = it->second.name();
 		Eigen::Vector3d cordi = it->second.position(m_fem);

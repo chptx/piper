@@ -9,7 +9,7 @@ namespace iit {
 	{
 		connect( this, SIGNAL(windowChanged(QQuickWindow*)), this, SLOT(handleWindowChanged(QQuickWindow*)) );
 
-		m_humanBodyModel = &context.model();
+        m_humanBodyModel = &context.project().model();
 		m_fem = &(m_humanBodyModel->fem());
 
 		 modelDisplayGLWidget = new ModelDisplayGLWidget;
@@ -55,7 +55,7 @@ namespace iit {
 		unsigned int frame_id;
 		bool frame_state;
         modelDisplayGLWidget->frame_state_updated = true;
-	    if (!Context::instance().model().empty()) {
+        if (!Context::instance().project().model().empty()) {
 				frame_id = item;
 				frame_state = state.toBool();
 				modelDisplayGLWidget->PushSelectedCoordFrame(frame_id,frame_state);
@@ -67,7 +67,7 @@ namespace iit {
 	void iitd::selectiveEntityDisplay(int const & item, QVariant const & state){
 		unsigned int entity_id;
 		bool entity_state;
-		if (!Context::instance().model().empty()) {
+        if (!Context::instance().project().model().empty()) {
 			entity_id = item;
 			entity_state = state.toBool();
 			std::cout << entity_id << entity_state << "\n";
@@ -78,7 +78,7 @@ namespace iit {
 
 	void iitd::ToggleEntityDisplay()
 	{
-		if (!Context::instance().model().empty()) {
+        if (!Context::instance().project().model().empty()) {
 	
 			modelDisplayGLWidget->InvertEntityDisplayState();
 		}
@@ -87,7 +87,7 @@ namespace iit {
 
 	void iitd::ShowAllEntityDisplay()
 	{
-		if (!Context::instance().model().empty()) {
+        if (!Context::instance().project().model().empty()) {
 
 			modelDisplayGLWidget->ResetEntityDisplayState();
 		}
@@ -97,7 +97,7 @@ namespace iit {
 
 	void iitd::ClearAllEntityDisplay()
 	{
-		if (!Context::instance().model().empty()) {
+        if (!Context::instance().project().model().empty()) {
 
 			modelDisplayGLWidget->ClearEntityDisplayState();
 		}
@@ -218,7 +218,7 @@ namespace iit {
 void iitd::setEntityDisplayActivated(QVariant const & state){
 
 	bool entity_display_state;
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
 			entity_display_state = state.toBool();
 			modelDisplayGLWidget->EnableEntityDisplay(entity_display_state);
 			

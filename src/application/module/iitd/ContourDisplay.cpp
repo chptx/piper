@@ -113,9 +113,9 @@ void ContourDisplay::ContourDisplayContours(void){
 	body_region = bodyRegion;
 	m_info.clear();
 	m_tablemodel->clear();
-	if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
 		
-		Metadata& m_meta = Context::instance().model().metadata();
+        Metadata& m_meta = Context::instance().project().model().metadata();
 		m_meta.m_hbm_contours.sort_all();
 		m_listparamnames.clear();
 		int i = 0;
@@ -277,9 +277,9 @@ void ContourPointsDisplay::listContourPoints(int bodyRegion, int contourNo){
 	m_info.clear();
 	m_tablemodel->clear();
 	m_listparamnames.clear();
-	if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
 
-		Metadata& m_meta = Context::instance().model().metadata();
+        Metadata& m_meta = Context::instance().project().model().metadata();
 		m_meta.m_hbm_contours.sort_all();
 		m_listparamnames.clear();
 		int i = 0;
