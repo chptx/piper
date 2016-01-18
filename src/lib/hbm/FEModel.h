@@ -369,6 +369,8 @@ namespace piper {
 
 			void backupCoord(std::set<Id>, std::map<Id, ModCoord>*);
 			void saveOriginal(std::set<Id>, std::map<Id, ModCoord>*);
+			void saveModified(std::set<Id>, std::map<Id, ModCoord>*);
+			void useCoord(std::set<Id>, std::map<Id, ModCoord>*, bool m_state);
 
         private:
 

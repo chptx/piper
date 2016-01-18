@@ -3068,6 +3068,7 @@ void ModelDisplayGLWidget::repositioning(){
 			/* backup_concept*/
 			std::vector<Node*> hip_node_set;
 			fem1.backupCoord(hip_test, &m_meta.map_mod_coord);
+			m_meta.m_state = true;
 /*			for (auto it = hip_test.begin(); it != hip_test.end(); it++)
 			{
 				hip_node_set.push_back(fem1.get<Node>(*it));
