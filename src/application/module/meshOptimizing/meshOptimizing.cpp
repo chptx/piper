@@ -271,7 +271,7 @@ namespace piper {
         void MeshOptimizing::optimMesh() {
             Context::log() << START << QStringLiteral("Apply mesh optimization...") << lendl;
             Context::instance().setOperationSignals(true, false, false);
-            setOperationSignals(true, true, true); // TOOD check signals to emit
+            setOperationSignals(true, true, true); // TODO check signals to emit
 
             // TODO: check if doOptimMesh can throw an exception, if yes use Context::wrapClassMethodCall
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doOptimMesh, &Context::instance().project().model()));
@@ -330,10 +330,10 @@ namespace piper {
         void MeshOptimizing::computeQuality() {
             // clear the table and update view
             m_tablemodel->clear();
-            modelChanged(); // TODO
+            modelChanged(); // TODO not sure about this signal, should it be sent *before* doComputeQuality() ?
 
             Context::instance().setOperationSignals(false, false, false);
-            setOperationSignals(true, true, true); // TOOD check signals to emit
+            setOperationSignals(true, true, true); // TODO check signals to emit
 
             // TODO: check if doComputeQuality can throw an exception, if yes use Context::wrapClassMethodCall
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality, &Context::instance().project().model()));
@@ -451,7 +451,7 @@ namespace piper {
         void MeshOptimizing::exportQuality(const QUrl& file) {
             Context::log() << START << "Save Quality in file: " << file.path() << lendl;
             Context::instance().setOperationSignals(false, false, false);
-            setOperationSignals(true, true, true); // TOOD check signals to emit
+            setOperationSignals(true, true, true); // TODO check signals to emit
 
             // TODO: check if exportQualityfile can throw an exception, if yes use Context::wrapClassMethodCall
             Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::exportQualityfile, file.toLocalFile().toStdString()));
