@@ -367,7 +367,7 @@ namespace piper {
         
             VId freenodes() const;
 
-			void FEModel::backup(std::set<Id>, std::map<Id, ModCoord>*);
+			void FEModel::backupCoord(std::set<Id>, std::map<Id, ModCoord>*);
 
         private:
 
