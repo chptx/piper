@@ -780,6 +780,44 @@ namespace piper {
 			*map_mod_coord = back_map;
 		}
 
+		void FEModel::saveOriginal(std::set<Id> sidnodes, std::map<Id, ModCoord>* map_mod_coord){
+
+			double cordiX, cordiY, cordiZ, u1, u2, u3;
+			std::map<Id, ModCoord> back_map;
+			back_map = *map_mod_coord;
+
+			for (auto iter = sidnodes.begin(); iter != sidnodes.end(); iter++){
+				cordiX = get<Node>(*iter)->getCoordX();
+				cordiY = get<Node>(*iter)->getCoordY();
+				cordiZ = get<Node>(*iter)->getCoordZ();
+
+				u1 = back_map[*iter].modx;
+				u2 = back_map[*iter].mody;
+				u3 = back_map[*iter].modz;
+				double a1, a2, a3;
+
+
+
+				Node* newnodem = new Node();
+				Id idm = newnodem->getId(); //piper id attributed to the new node
+				newnodem->setCoord(u1, u2, u3);
+
+				back_map[*iter].modx = get<Node>(*iter)->getCoordX();
+				back_map[*iter].mody = get<Node>(*iter)->getCoordY();
+				back_map[*iter].modz = get<Node>(*iter)->getCoordZ();
+
+				a1 = newnodem->getCoordX();
+				a2 = newnodem->getCoordY();
+				a3 = newnodem->getCoordZ();
+
+				get<Node>(*iter)->setCoord(a1, a2, a3);
+
+				}
+			*map_mod_coord = back_map;
+
+		}
+
+
 		Frame const& FEModel::getFrame(const Id& id) const {
 			return *m_frames.getEntity(id);
 		}
