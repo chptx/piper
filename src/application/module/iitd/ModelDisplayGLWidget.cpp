@@ -3067,7 +3067,8 @@ void ModelDisplayGLWidget::repositioning(){
 			hip_test.insert(sidnodes.begin(), sidnodes.end());
 			/* backup_concept*/
 			std::vector<Node*> hip_node_set;
-			for (auto it = hip_test.begin(); it != hip_test.end(); it++)
+			fem1.backup(hip_test, &m_meta.map_mod_coord);
+/*			for (auto it = hip_test.begin(); it != hip_test.end(); it++)
 			{
 				hip_node_set.push_back(fem1.get<Node>(*it));
 				double cordiZ = fem.get<Node>(*it)->getCoordZ();
@@ -3076,6 +3077,7 @@ void ModelDisplayGLWidget::repositioning(){
 				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
 				m_meta.map_mod_coord[*it] = modcord;
 			}
+*/
 			/*backup_concept*/
 
 

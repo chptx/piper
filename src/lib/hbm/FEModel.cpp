@@ -764,6 +764,26 @@ namespace piper {
 			else return false;
 		}
 
+		void FEModel::backup(std::set<Id> hip_test , std::map<Id,ModCoord>* map_mod_coord){
+			std::cout << "Hey";
+			Node* b;
+			std::vector<Node*> hip_node_set;
+			std::map<Id, ModCoord> back_map;
+			for (auto it = hip_test.begin(); it != hip_test.end(); it++)
+			{
+				hip_node_set.push_back(get<Node>(*it));
+				double cordiZ = get<Node>(*it)->getCoordZ();
+				double cordiX = get<Node>(*it)->getCoordX();
+				double cordiY = get<Node>(*it)->getCoordY();
+				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
+				back_map[*it] = modcord;
+
+			}
+			*map_mod_coord = back_map;
+			Id id;
+			b = get<Node>(id);
+		}
+
 		Frame const& FEModel::getFrame(const Id& id) const {
 			return *m_frames.getEntity(id);
 		}
