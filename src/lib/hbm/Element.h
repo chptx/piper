@@ -49,13 +49,13 @@ namespace piper {
             explicit Element(const Id& nid) : MeshComponent< ElemDef, T>(nid) {}
 		
 		private:
-			struct Order {
-				Order(): hasOrder(false) {}
-				bool hasOrder;
-				std::vector< Id> order;
-			};
+			//struct Order {
+			//	Order(): hasOrder(false) {}
+			//	bool hasOrder;
+			//	std::vector< Id> order;
+			//};
 
-			typedef std::map<ElementType, Order> ElmentOrderCont;
+			typedef std::map<ElementType, std::vector< Id>> ElmentOrderCont;
 			static ElmentOrderCont m_order;
 			static ElmentOrderCont createElmentOrder();
 		};

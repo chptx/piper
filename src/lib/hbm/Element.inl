@@ -15,25 +15,25 @@ namespace piper {
 		}
 
 		template< typename T>
-		typename Element<T>::ElmentOrderCont Element<T>::m_order = Element<T>::createElmentOrder();
+		typename Element<T>::ElmentOrderCont Element<T>::m_order;
 
-		template< typename T>
-		typename Element<T>::ElmentOrderCont Element<T>::createElmentOrder()
-		{
-			ElmentOrderCont ret;
-			Order order;
-			//
-			ret[ElementType::ELT_HEXA] = order;
-			ret[ElementType::ELT_TETRA] = order;
-			ret[ElementType::ELT_PENTA] = order;
-			ret[ElementType::ELT_PYRA] = order;
-			ret[ElementType::ELT_QUAD] = order;
-			ret[ElementType::ELT_QUAD_THICK] = order;
-			ret[ElementType::ELT_TRI] = order;
-			ret[ElementType::ELT_TRI_THICK] = order;
-			ret[ElementType::ELT_BAR] = order;
-			return ret;
-		}
+		//template< typename T>
+		//typename Element<T>::ElmentOrderCont Element<T>::createElmentOrder()
+		//{
+		//	ElmentOrderCont ret;
+		//	Order order;
+		//	//
+		//	ret[ElementType::ELT_HEXA] = order;
+		//	ret[ElementType::ELT_TETRA] = order;
+		//	ret[ElementType::ELT_PENTA] = order;
+		//	ret[ElementType::ELT_PYRA] = order;
+		//	ret[ElementType::ELT_QUAD] = order;
+		//	ret[ElementType::ELT_QUAD_THICK] = order;
+		//	ret[ElementType::ELT_TRI] = order;
+		//	ret[ElementType::ELT_TRI_THICK] = order;
+		//	ret[ElementType::ELT_BAR] = order;
+		//	return ret;
+		//}
 
 
 		template< typename T>
@@ -45,15 +45,15 @@ namespace piper {
 
 		template< typename T>
 		void Element<T>::setOrderForType( ElementType type, const VId& vorder) {
-			m_order[type].hasOrder = true;
-			m_order[type].order = vorder;
+			m_order[type] = vorder;
 		}
 
 		template< typename T>
 		void Element<T>::orderElement() {
-			if (m_order[m_type].hasOrder) {
+			ElmentOrderCont::const_iterator it = m_order.find(m_type);
+			if (it != m_order.end()) {
 				ElemDef newdef;
-				VId order= m_order[m_type].order;
+				VId order= m_order[m_type];
 				for (size_t n = 0; n<this->get().size(); n++) {
 					newdef.push_back(this->get().at(order.at(n) - 1));
 				}
