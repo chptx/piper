@@ -170,7 +170,7 @@ void VtkDisplay::displayEntity()
 
 	for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
 
-		if(it->first == "Left_femur")
+		if(it->first == "Left_scapula")
 			vtkUnstructuredEntityMesh->setEntityMesh(it->second, fem);
 		else
 			continue;

@@ -389,12 +389,12 @@ namespace piper {
 				}
 			}
 
+			std::cout << "node_iter value: " << node_iter << std::endl;
 
 			vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 			points->SetData(coords);
 			m_entitymesh->SetPoints(points);
-
-			m_fem.setMeshDef_NID();
+			//m_fem.setMeshDef_NID();
 		}
 
 		
