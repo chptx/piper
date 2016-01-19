@@ -49,6 +49,7 @@ public:
 
 class Project {
 public:
+    piper::hbm::HumanBodyModel& model();
     piper::hbm::EnvironmentModels& environment();
     piper::hbm::TargetList& target();
     piper::ModuleParameter& moduleParameter();
