@@ -19,14 +19,15 @@
 #include "Entity.h"
 #include "EntityJoint.h"
 #include "EntityContact.h"
+#include "ModCoord.h"
 #include "HbmParameter.h"
-
-
-
+#include "Plane.h"
+#include "Contour.h"
 
 namespace piper {
 namespace hbm {
-
+    //class Contour;
+    //class HBM_contours;
 /**
  * @brief The Metadata class encapsulates reading/writing of the metadata model file.
  *
@@ -118,6 +119,19 @@ public:
 	bool hasJoint( const std::string& jointname) const;
     bool addJoint(EntityJoint const& joint);
 
+	
+	Frames m_frames;
+	HBM_contours m_hbm_contours;
+	contour_detail cont_det;
+	std::map<Id, ModCoord> map_mod_coord;
+	std::set<Id> setids;
+
+	Id m_origin;
+	void read_contour(std::string filename, std::vector<Node*>*, std::map<int, Plane*>*, std::vector<Node*>*, std::map<int, Contour*>*, HBM_contours*, std::vector<Contour*>*, std::vector<unsigned int>*);
+	void readXML(std::string filename, std::vector<Node*>* noddie, std::map<int, Contour*>* contour_map, HBM_contours* m_hbm_cont, std::vector<Contour*>* vec_circle_cont);
+	void update_contours(std::map<int, Contour*>*, HBM_contours*);
+    void addLandmark(std::string name, std::vector<Id> elt_adr);
+	
 	
 	HbmParameterCont const& hbmParameters() const { return m_hbmparameters; }
 	HbmParameter const& hbmParameter(const std::string& parametername) const;

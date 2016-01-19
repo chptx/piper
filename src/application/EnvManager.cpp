@@ -113,7 +113,7 @@ void EnvManager::update()
 {
 	m_tablemodel->clear();
 	m_mapfile.clear();
-	EnvironmentModels& env=Context::instance().environment();
+    EnvironmentModels& env=Context::instance().project().environment();
 	std::vector<std::string> list = env.getListNames();
 	for(std::vector<std::string>::const_iterator it=list.begin(); it!=list.end(); ++it) {
 		m_mapfile[*it]=env.getEnvironmentModel( *it).file();
@@ -142,18 +142,21 @@ QString EnvManager::defaultName( ) const {
 
 void EnvManager::addEnvModel(const QString& name, const QUrl& envmodelFile, const QUrl& formatRuleFile, const QString& lengthUnit) {
 	if (!name.isEmpty() && !envmodelFile.isEmpty()) {
-		Context::instance().addenvModel(name, envmodelFile, formatRuleFile, lengthUnit);
-		update();
+        Context::instance().addenvModel(name, envmodelFile, formatRuleFile, lengthUnit);
+        update(); // TODO useless ?
+        // TODO message to log ?
 		emit defaultNameChanged();
 	}
 }
 
-void EnvManager::delEnvModel( const QString& name) {
+void EnvManager::delEnvModel(const QString& name) {
 	//std::cout << "delete : " << name.toStdString() << std::endl;
 	if (!name.isEmpty()) {
-		Context::instance().deleteEnvModel(name);
+        Context::instance().project().environment().deleteEnvironmentModel(name.toStdString());
+        Context::log() << INFO << "environment model deleted: " << name << lendl;
 		update();
-		emit Context::instance().modelChanged();
+        emit Context::instance().envChanged();
+        emit Context::instance().operationFinished();
 	}
 }
 

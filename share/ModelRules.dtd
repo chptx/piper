@@ -19,7 +19,7 @@
 <!ELEMENT landmarks				(keyword*)>
 <!ATTLIST landmarks
 		  name					CDATA			#REQUIRED
-		  type					(point|sphere)	#REQUIRED
+		  type					(point|sphere|barycenter|iitd_workaround_groupnode)	#REQUIRED
 >
 
 <!-- ************************************* -->

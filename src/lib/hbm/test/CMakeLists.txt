@@ -37,7 +37,8 @@ endif()
     
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
 IF(MSVC_IDE)
-    SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin")
+        SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;${TETGEN_DIR}")
+
 	SET(USERFILE_WORKINGDIR "${CMAKE_CURRENT_SOURCE_DIR}")
     # Configure the template file
     SET(USER_FILE test_hbm.vcxproj.user)

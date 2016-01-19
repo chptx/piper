@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE piper SYSTEM "piper.dtd">
+<!--<!DOCTYPE piper SYSTEM "hbm.dtd">-->
 <piper version="0.5">
     <source>model_01.dyn</source>
     <mesh>model_01.vtu</mesh>
@@ -141,71 +141,85 @@
 	<GroupNode>
         <name>FBM_All-Nodes_NodeSet</name>
         <Id>7</Id>
+        <PartFlag>false</PartFlag>
         <Content>0 1 2 3 4 5 6 7 </Content>
     </GroupNode>
     <GroupNode>
         <name>LandMark_1_point</name>
         <Id>10</Id>
+        <PartFlag>false</PartFlag>
         <Content>8 </Content>
     </GroupNode>
     <GroupNode>
         <name>LandMark_2_barycenter</name>
         <Id>11</Id>
+        <PartFlag>false</PartFlag>
         <Content>8 16 17 </Content>
     </GroupNode>
     <GroupNode>
         <name>groupNode</name>
         <Id>13</Id>
+        <PartFlag>false</PartFlag>
         <Content>8 9 10 11 12 13 14 15 16 17 </Content>
     </GroupNode>
     <GroupElements3D>
         <name>Undefined</name>
         <Id>0</Id>
+        <PartFlag>false</PartFlag>
         <Content>0 </Content>
     </GroupElements3D>
     <GroupElements3D>
         <name>Undefined</name>
         <Id>1</Id>
+        <PartFlag>false</PartFlag>
         <Content>1 2 </Content>
     </GroupElements3D>
     <GroupElements3D>
         <name>group3D</name>
         <Id>16</Id>
+        <PartFlag>false</PartFlag>
         <Content>1 </Content>
     </GroupElements3D>
     <GroupElements2D>
         <name>Undefined</name>
         <Id>2</Id>
+        <PartFlag>false</PartFlag>
         <Content>0 1 2 3 </Content>
     </GroupElements2D>
     <GroupElements2D>
         <name>group2D</name>
         <Id>14</Id>
+        <PartFlag>false</PartFlag>
         <Content>0 2 </Content>
     </GroupElements2D>
     <GroupElements2D>
         <name>group2D</name>
         <Id>15</Id>
+        <PartFlag>false</PartFlag>
         <Content>1 </Content>
     </GroupElements2D>
     <GroupElements1D>
         <name>Undefined</name>
         <Id>3</Id>
+        <PartFlag>false</PartFlag>
         <Content>0 </Content>
     </GroupElements1D>
     <GroupElements1D>
         <name>Undefined</name>
         <Id>4</Id>
+        <PartFlag>false</PartFlag>
         <Content>1 </Content>
     </GroupElements1D>
     <GroupElements1D>
         <name>Undefined</name>
         <Id>5</Id>
+        <PartFlag>false</PartFlag>
         <Content>2 </Content>
     </GroupElements1D>
     <GroupElements1D>
         <name>group1D</name>
         <Id>12</Id>
+        <PartFlag>false</PartFlag>
         <Content>0 </Content>
     </GroupElements1D>
     <GroupGroups>

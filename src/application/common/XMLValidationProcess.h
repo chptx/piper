@@ -21,9 +21,10 @@ namespace piper {
 class PIPERCOMMON_EXPORT XMLValidationProcess : public QProcess
 {
 public:
-    XMLValidationProcess(QString const& file, QString const& fileDTD="piper.dtd");
+    XMLValidationProcess();
     /// @return the name of the validation program, in case one day we want to choose it from the application
     QString validationProgram() const {return "xmllint";}
+    void setInput(QString const& file, QString const& fileDTD);
     bool canBeStarted();
     bool isValid();
 };

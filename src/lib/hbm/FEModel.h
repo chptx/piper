@@ -366,6 +366,10 @@ namespace piper {
             void setMeshDef_INDEX();
         
             VId freenodes() const;
+
+			void backupCoord(std::set<Id>, std::map<Id, ModCoord>*);
+			void saveOriginal(std::set<Id>, std::map<Id, ModCoord>*);
+
         private:
 
 			void setMeshDef_type(const MeshDefType meshdeftype);
@@ -417,8 +421,9 @@ namespace piper {
 			IdRegistrator<GroupId> m_registorGroup;
 			IdRegistrator<Frame> m_registorFrame;
 			IdRegistrator<FEModelParameter> m_registorModelparameter;
-
+			
 	};
+
 
         template< > HBM_EXPORT void FEModel::set<Node>( Node* node);
 		template< > HBM_EXPORT void FEModel::set<Element3D>( Element3D* element);

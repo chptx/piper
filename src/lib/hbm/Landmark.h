@@ -34,7 +34,8 @@ class HBM_EXPORT Landmark {
 public :
     enum class Type { POINT,     ///< defined by a single node, its coordinate is obvious
                       SPHERE,    ///< defined by several nodes, its coordinate is the center of the least-squared sphere computed throught the nodes
-                      BARYCENTER ///< defined by several nodes, its coordinate is the barycenter of the nodes
+                      BARYCENTER, ///< defined by several nodes, its coordinate is the barycenter of the nodes
+                      IITD_WORKAROUND_GOUPNODE
                     };
 
     Landmark();

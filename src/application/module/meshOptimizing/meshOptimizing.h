@@ -59,7 +59,7 @@ public:
     virtual void construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum) = 0;
     virtual void setThreshold(QString& metric, const QVariant &value) = 0;
     virtual double getThreshold(QString& metric) const = 0;
-    virtual std::map<meshoptimizer::QualityMetrics, double>& getThreshold() { return m_threshold; };
+    virtual std::map<meshoptimizer::QualityMetrics, double>& getThreshold() { return m_threshold; }
     QList<TableQualityItem*> items;
     void clear();
 
@@ -168,7 +168,7 @@ private:
     std::map<meshoptimizer::METRIC_TYPE, meshoptimizer::meshOptimizerInterface*> m_mapoptimizer;
 };
 
-static const std::array<std::string, 4> METRIC_TYPEName_str = { { "VTK", "Mesquite" } };
+static const std::array<QString, 2> METRIC_TYPEName_str = { { "VTK", "Mesquite" } };
 
 
 class MeshOptimizing : public QObject
@@ -202,12 +202,12 @@ public:
     void setOptionElementInv(const QVariant &value);
     void setOptionElementMeanRatio(const QVariant &value);
 
+    void setOperationSignals(bool model, bool qualityStatus, bool optimStatusChanged);
+
 public slots:
     void reset();
     void optimMesh();
     void computeQuality();
-    void onOptimStarted();
-    void onOptimFinished();
 
     void exportQuality(const QUrl& file);
 
@@ -241,11 +241,7 @@ private:
     std::map<QUALITY_OPT, bool> m_option;
 
     meshoptimizer::METRIC_TYPE m_metric;
-    QFutureWatcher<void> m_optimWatcher;
 
-
-   
-;
 };
 
 }
