@@ -59,8 +59,8 @@ public:
     QString modelLengthUnit();
 
     /// @return a safe temporary dir to be used in the piper application
-    std::string tempDirectoryPath() const {return (boost::filesystem::temp_directory_path() /
-                                                   ("piper-"+QString::number(QCoreApplication::applicationPid()).toStdString())).string();}
+    static std::string tempDirectoryPath() {return (boost::filesystem::temp_directory_path() /
+                                                    ("piper-"+QString::number(QCoreApplication::applicationPid()).toStdString())).string();}
 
     /** Select the signals which are emitted when the operation finishes.
      * the Context::operationFinished() signal is always emitted as the last signal

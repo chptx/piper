@@ -42,9 +42,7 @@ public:
 
     piper::Project& project();
 
-
-    std::string tempDirectoryPath() const;
-
+    static std::string tempDirectoryPath() const;
 };
 
 class Project {
