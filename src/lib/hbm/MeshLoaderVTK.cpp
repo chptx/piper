@@ -248,57 +248,43 @@ namespace piper {
 
 
 			vtkIdType list[8];
-			//Push 1D elements for a particular entity
 
+			//Push 1D elements for a particular entity
 			for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
 				SId sid = m_fem.getGroupElements1D().getEntity(*it)->get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element1D const& elem = m_fem.getElement1D(*it);
-					//Eement1D const& elem = *(m_fem.get<Element1D>(*it));
 					ElemDef const& elemDef = elem.get();
 					for (auto n = 0; n < elemDef.size(); ++n)
 					{
 						list[n] = elemDef[n];
-						std::cout << elemDef[n] << std::endl;
 						nb1Delementnodes++;
 					}
-
 					m_entitymesh->InsertNextCell(VTK_LINE, 2, list);
-
 				}
 			}
 
 
 			//Push 2D elements for a particular entity
-
 			for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
 				SId sid = m_fem.getGroupElements2D().getEntity(*it)->get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
-
-					Element2D const& elem = m_fem.getElement2D(*it);
+					Element2D const& elem = *(m_fem.get<Element2D>(*it));
 					ElemDef const& elemDef = elem.get();
 					for (auto n = 0; n < elemDef.size(); ++n)
 					{
 						list[n] = elemDef[n];
-						std::cout << elemDef[n] << std::endl;
 						nb2Delementnodes++;
 					}
 
 					if ((elem.getType() == ELT_TRI) || (elem.getType() == ELT_TRI_THICK))
-					{
-
 						m_entitymesh->InsertNextCell(VTK_TRIANGLE, elemDef.size(), list);
-					}
 					else
-					{
-
 						m_entitymesh->InsertNextCell(VTK_QUAD, elemDef.size(), list);
-					}
 				}
 			}
 
 			//Push 3D elements for a particular entity
-
 			for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
 				SId sid = m_fem.getGroupElements3D().getEntity(*it)->get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
@@ -325,13 +311,11 @@ namespace piper {
 			unsigned int nbnodes = nb1Delementnodes + nb2Delementnodes + nb3Delementnodes;
 			vtkSmartPointer<vtkFloatArray> coords = vtkSmartPointer<vtkFloatArray>::New();
 			coords->SetNumberOfComponents(3);
-			coords->SetNumberOfTuples(nbnodes);
 
-			std::cout << "nbnodes" << nbnodes << std::endl;
+			//coords->SetNumberOfTuples(nbnodes);
+			coords->SetNumberOfTuples(m_fem.getNbNode());
 
 			//Push 1D points for a particular entity
-
-			unsigned int node_iter = 0;
 			for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
 				SId sid = m_fem.getGroupElements1D().getEntity(*it)->get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
@@ -344,19 +328,17 @@ namespace piper {
 						coord[1] = node.getCoordY();
 						coord[2] = node.getCoordZ();
 						coords->SetTuple(node.getId(), coord);
-						node_iter++;
 					}
 
 				}
 			}
 
 
-
 			//Push 2D points for a particular entity
 			for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
 				SId sid = m_fem.getGroupElements2D().getEntity(*it)->get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
-					Element2D const& elem = m_fem.getElement2D(*it);
+					Element2D const& elem = *(m_fem.get<Element2D>(*it));
 					ElemDef const& elemDef = elem.get();
 					for (auto it = elemDef.begin(); it != elemDef.end(); ++it) {
 						Node const& node = m_fem.getNode(*it);
@@ -365,7 +347,6 @@ namespace piper {
 						coord[1] = node.getCoordY();
 						coord[2] = node.getCoordZ();
 						coords->SetTuple(node.getId(), coord);
-						node_iter++;
 					}
 				}
 			}
@@ -384,17 +365,15 @@ namespace piper {
 						coord[1] = node.getCoordY();
 						coord[2] = node.getCoordZ();
 						coords->SetTuple(node.getId(), coord);
-						node_iter++;
 					}
 				}
 			}
 
-			std::cout << "node_iter value: " << node_iter << std::endl;
 
 			vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 			points->SetData(coords);
 			m_entitymesh->SetPoints(points);
-			//m_fem.setMeshDef_NID();
+			m_fem.setMeshDef_NID();
 		}
 
 		
