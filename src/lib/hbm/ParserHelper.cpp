@@ -101,7 +101,7 @@ namespace piper {
 
 			vectorVar::vectorVar(const vectorVar &other) {
 				map_var=other.map_var;
-				for(map<string, vector<VarBase*>>::const_iterator it=other.map_var.begin(); it!=other.map_var.end(); ++it) {
+				for (varCont::const_iterator it = other.map_var.begin(); it != other.map_var.end(); ++it) {
 					map_var[it->first] = deepCopyVptr(it->second);
 				}
 			}
@@ -109,14 +109,14 @@ namespace piper {
 			vectorVar& vectorVar::operator= (const vectorVar &other) {
 				if (this != &other) {
 					map_var=other.map_var;
-					for(map<string, vector<VarBase*>>::const_iterator it=other.map_var.begin(); it!=other.map_var.end(); ++it) {
+					for (varCont::const_iterator it = other.map_var.begin(); it != other.map_var.end(); ++it) {
 						map_var[it->first] = deepCopyVptr(it->second);
 					}
 				}
 				return *this;
 			}
 
-			vector<VarBase*> vectorVar::getVar( const string varname) const {
+			vector<VarBase*> vectorVar::getVar( const string& varname) const {
 				vector<VarBase*> v;
 				if (map_var.find( varname) != map_var.end()) 
 					v= map_var.at(varname);
@@ -129,7 +129,7 @@ namespace piper {
 			}
 
 
-			void vectorVar::setVar( const string varname, VarBase* value) {
+			void vectorVar::setVar( const string& varname, VarBase* value) {
 				if (map_var.find( varname) == map_var.end()) {
 					vector<VarBase*> v;
 					map_var[varname]=v;
@@ -137,8 +137,8 @@ namespace piper {
 				map_var[varname].push_back( value);				
 			}
 
-			void vectorVar::delVar( const string varname) {
-				map<string, vector<VarBase*>>::iterator it=map_var.find( varname);
+			void vectorVar::delVar( const string& varname) {
+				varCont::iterator it = map_var.find(varname);
 				if (it != map_var.end()) {
 					parser::clear(it->second);
 					map_var.erase( it);
@@ -154,7 +154,7 @@ namespace piper {
 			}
 
 			void vectorVar::clear() {
-				for (map<string, vector<VarBase*>>::iterator it=map_var.begin(); it!=map_var.end(); ++it) 
+				for (varCont::iterator it = map_var.begin(); it != map_var.end(); ++it)
 					parser::clear(it->second); 
 				map_var.clear();
 			}

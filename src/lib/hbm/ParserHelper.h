@@ -19,6 +19,7 @@
 
 #include <vector>
 #include <map>
+#include <unordered_map>
 #include <string>
 #include <set>
 
@@ -29,15 +30,17 @@ namespace piper {
 		namespace parser {
 
 			/// enum of piper component type
-			enum MESHCOMP{UNDEFINED, componentNode, componentElement1D, componentElement2D, componentElement3D, 
+			enum MESHCOMP{
+				UNDEFINED, componentNode, componentElement1D, componentElement2D, componentElement3D,
 				componentGNode, componentGElement1D, componentGElement2D, componentGElement3D, componentGGroup,
-				componentFrame, componentJoint, componentModelParameter};
+				componentFrame, componentJoint, componentModelParameter
+			};
 
-			
+
 
 
 			// enum of type for parser variable
-			enum Type{UNDEF, UIpos, UI, F, C};
+			enum Type{ UNDEF, UIpos, UI, F, C };
 
 
 			template< typename T>
@@ -48,8 +51,8 @@ namespace piper {
 			template <class T> class Prototype
 			{
 			public:
-				virtual ~Prototype(){}        
-				virtual T* Clone() const =0 ;
+				virtual ~Prototype(){}
+				virtual T* Clone() const = 0;
 			};
 
 
@@ -57,41 +60,41 @@ namespace piper {
 			template<typename T>
 			class Factory {
 			public:
-				static std::map<std::string,T*> m_map;
+				static std::map<std::string, T*> m_map;
 				static void clear();
 			public:
 				//associate key<=> prototype
-				static void Register(const std::string& key,T* obj);
+				static void Register(const std::string& key, T* obj);
 				//create instance
 				T* Create(const std::string& key) const;
 			};
 
 
 			class ParserContext;
-			class Term: public Prototype<Term> {
+			class Term : public Prototype<Term> {
 			public:
 				Term() {}
-				virtual void addTerm( Term* t);
-				virtual bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
-                virtual Term* Clone() const {return new Term(*this);}
-				virtual void eval( ParserContext* p);
+				virtual void addTerm(Term* t);
+				virtual bool parseXml(tinyxml2::XMLElement* element, ParserContext* p);
+				virtual Term* Clone() const { return new Term(*this); }
+				virtual void eval(ParserContext* p);
 				virtual void clear();
 			protected:
-				std::vector<Term*> children;	
+				std::vector<Term*> children;
 			};
 
-			class TermDescription: public Prototype<TermDescription> {
+			class TermDescription : public Prototype<TermDescription> {
 			public:
 				TermDescription() {}
-				virtual void addTerm( TermDescription* t);
-				virtual bool parseXml( tinyxml2::XMLElement* element);
-                virtual TermDescription* Clone() const {return new TermDescription(*this);}
-				virtual void fillmetadata( FEModel* femodel, Metadata& metadata);
+				virtual void addTerm(TermDescription* t);
+				virtual bool parseXml(tinyxml2::XMLElement* element);
+				virtual TermDescription* Clone() const { return new TermDescription(*this); }
+				virtual void fillmetadata(FEModel* femodel, Metadata& metadata);
 				virtual void clear();
 			protected:
 				std::string name;
 				Factory<TermDescription> facTermDescription;
-				std::vector<TermDescription*> children;	
+				std::vector<TermDescription*> children;
 			};
 
 
@@ -104,8 +107,8 @@ namespace piper {
 
 			/// struct to store parse parameter for a variable
 			struct ParseParam {
-				ParseParam(): m_offset(0), m_length(0), m_sep("none"), m_repeat(0), m_offrepeat(0) {}
-				ParseParam( unsigned int offset, unsigned int length, std::string sep, unsigned int repeat, unsigned int offrepeat ): 
+				ParseParam() : m_offset(0), m_length(0), m_sep("none"), m_repeat(0), m_offrepeat(0) {}
+				ParseParam(unsigned int offset, unsigned int length, std::string sep, unsigned int repeat, unsigned int offrepeat) :
 					m_offset(offset), m_length(length), m_sep(sep), m_repeat(repeat), m_offrepeat(offrepeat) {}
 				unsigned int m_offset;
 				unsigned int m_length;
@@ -118,37 +121,37 @@ namespace piper {
 			class VarBase
 			{
 			public:
-				enum TypeVar {UNDEFINED, UIpos, UI, F, C};
-				VarBase( TypeVar type): m_type(type) {}
+				enum TypeVar { UNDEFINED, UIpos, UI, F, C };
+				VarBase(TypeVar type) : m_type(type) {}
 				virtual ~VarBase() {}
 				template<class T> const T& get(const int& n) const;
-				template<class T> const std::vector<T>& get( ) const;
-				template<class T, class U> void setValue( const U& rhs); 
-				virtual VarBase* clone() const=0;
-				virtual void convertIdVendor( std::vector<detail::IdVendor>& idv) const=0;
-                TypeVar getType() const {return m_type;}
-                ParseParam getParam() const {return m_param;}
-                void setParam( const ParseParam& param) { m_param=param;}
+				template<class T> const std::vector<T>& get() const;
+				template<class T, class U> void setValue(const U& rhs);
+				virtual VarBase* clone() const = 0;
+				virtual void convertIdVendor(std::vector<detail::IdVendor>& idv) const = 0;
+				TypeVar getType() const { return m_type; }
+				ParseParam getParam() const { return m_param; }
+				void setParam(const ParseParam& param) { m_param = param; }
 			protected:
 				TypeVar m_type;
 				ParseParam m_param;
 			};
 
 			template<typename T>
-			class Var: public VarBase {
+			class Var : public VarBase {
 			public:
-				Var(TypeVar type ):VarBase(type)  {};
+				Var(TypeVar type) :VarBase(type)  {};
 
-                virtual VarBase* clone() const {return(new Var<T>(*this));}
+				virtual VarBase* clone() const { return(new Var<T>(*this)); }
 
-				const T& get( const int& n) const {return m_var[n];}
-				const std::vector<T>& get() const {return m_var;}
-				void setValue(const T& var) {m_var.push_back(var);} 
+				const T& get(const int& n) const { return m_var[n]; }
+				const std::vector<T>& get() const { return m_var; }
+				void setValue(const T& var) { m_var.push_back(var); }
 				size_t size() const { return m_var.size(); }
 				void convertIdVendor(std::vector<detail::IdVendor>& idv) const {
 					for (typename std::vector<T>::const_iterator it = m_var.begin(); it != m_var.end(); ++it) {
-						if (m_type != TypeVar::F)
-							idv.push_back(detail::IdVendor((*it)));
+						//if (m_type != TypeVar::F)
+						idv.push_back(detail::IdVendor((*it)));
 					}
 				}
 
@@ -163,10 +166,28 @@ namespace piper {
 
 
 
+			struct StringHasher
+			{
+				std::size_t operator()(const std::string& kw) const
+				{
+					using boost::hash_value;
+					using boost::hash_combine;
+
+					// Start with a hash value of 0    .
+					std::size_t seed = 0;
+
+					// Modify 'seed' by XORing and bit-shifting in
+					// one member of 'Key' after the other:
+					hash_combine(seed, hash_value(kw));
+
+					// Return the result.
+					return seed;
+				}
+			};
 			class vectorVar {
 
 			public:
-				typedef std::map<std::string, std::vector<VarBase*>> varCont;
+				typedef std::unordered_map<std::string, std::vector<VarBase*>, StringHasher> varCont;
 
 				vectorVar() {}
 				~vectorVar();
@@ -174,38 +195,38 @@ namespace piper {
 				vectorVar& operator= (const vectorVar &other);
 
 
-				std::vector<VarBase*> getVar( const std::string varname) const;
-				void setVar( const std::string varname, VarBase* value);
-				void delVar( const std::string varname);
-				bool varExist( const std::string& key) const;
+				std::vector<VarBase*> getVar(const std::string& varname) const;
+				void setVar(const std::string& varname, VarBase* value);
+				void delVar(const std::string& varname);
+				bool varExist(const std::string& key) const;
 				void clear();
 			private:
 				varCont map_var;
 			};
 
 			/// clear a vector of Varbase pointer
-			void clear( std::vector<VarBase*> vbase);
+			void clear(std::vector<VarBase*> vbase);
 
 			/// deepcopy a vector of Varbase pointer
-			std::vector<VarBase*> deepCopyVptr( const std::vector<VarBase*>& v);
+			std::vector<VarBase*> deepCopyVptr(const std::vector<VarBase*>& v);
 
 
 			/// struct to store current method information
 			struct methodContext {
-				enum MethodInputType {Parsed, User};
+				enum MethodInputType { Parsed, User };
 				std::string method_name;
 				std::vector<std::string>  method_input;
 				std::vector<MethodInputType> input_type;
 				void clear();
-				std::vector<std::vector<VarBase*>> getInput( vectorVar& var) const;
+				std::vector<std::vector<VarBase*>> getInput(vectorVar& var) const;
 			};
 
 			template<class T>
-			void catchValue( std::stringstream& ss, Var<T>* var, const ParseParam& pp, const std::string& varname);
+			void catchValue(std::stringstream& ss, Var<T>* var, const ParseParam& pp, const std::string& varname);
 
 
 			template<class T>
-			void catchParameterValueinLineFixeFormat( std::stringstream& ss, Var<T>* var, const ParseParam& pp);
+			void catchParameterValueinLineFixeFormat(std::stringstream& ss, Var<T>* var, const ParseParam& pp);
 
 			template<class T>
 			void catchParameterValueinLineSeparatorFormat(std::stringstream& ss, Var<T>* var, const ParseParam& pp);
@@ -213,18 +234,18 @@ namespace piper {
 			// http://stackoverflow.com/questions/4548629/using-stringstream-instead-of-sscanf-to-parse-a-fixed-format-string
 			template<typename T>
 			struct FixedWidth {
-				T content;
+				T& content;
 				int size;
-				FixedWidth(T content, int size) : content(content), size(size) {}
+				FixedWidth(T& content, int size) : content(content), size(size) {}
 				template<typename charT, typename traits>
-				friend std::basic_istream<charT, traits>& operator >>(std::basic_istream<charT, traits>& in, FixedWidth<T> x) {
+				friend std::basic_istream<charT, traits>& operator >>(std::basic_istream<charT, traits>& in, FixedWidth<T>& x) {
 					//std::string field;
 					//in >> std::noskipws >> std::setw(x.size) >> field;
 					//std::basic_stringstream<charT, traits> os(field);
 
-					std::streamsize dig=x.size+1;
+					std::streamsize dig = x.size + 1;
 					char c[250];
-					in.get( c, dig);
+					in.get(c, dig);
 					std::basic_stringstream<charT, traits> os(c);
 					if (!(os >> x.content)) {
 						in.setstate(std::ios_base::failbit);
@@ -236,94 +257,94 @@ namespace piper {
 			};
 
 			template<typename T>
-			FixedWidth<T> fixedwidth_read(T content, int size) {return FixedWidth<T>(content, size);}
+			FixedWidth<T> fixedwidth_read(T& content, int size) { return FixedWidth<T>(content, size); }
 
-			void applyUpdateObjectMethod( ParserContext* p);
+			void applyUpdateObjectMethod(ParserContext* p);
 
-			void updateValueCoord( std::string& str, std::stringstream& ss, std::vector<double>& coord, const ParseParam& pp);
+			void updateValueCoord(std::string& str, std::stringstream& ss, std::vector<double>& coord, const ParseParam& pp);
 
-			void updateValueinLineFixeFormat( std::string& str, std::stringstream& ss, std::vector<double>& coord, const ParseParam& pp);
+			void updateValueinLineFixeFormat(std::string& str, std::stringstream& ss, std::vector<double>& coord, const ParseParam& pp);
 
-			void updateValueinLineSeparatorFormat( std::string& str, std::stringstream& ss, std::vector<double>& coord, const ParseParam& pp);
+			void updateValueinLineSeparatorFormat(std::string& str, std::stringstream& ss, std::vector<double>& coord, const ParseParam& pp);
 
-			void applyObjectMethod( ParserContext* p);
+			void applyObjectMethod(ParserContext* p);
 
 
 			template<typename T>
 			static bool apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
 
-            template<typename T>
-            static bool apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::set<std::string>& kw);
-                
-            template<typename T>
-			static std::vector<Id> apply_setId( const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel, const std::string& kw);
+			template<typename T>
+			static bool apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::set<std::string>& kw);
 
-            template<typename T>
-            static std::vector<Id> apply_setId(const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel, const std::set<std::string>& kwsource);
+			template<typename T>
+			static std::vector<Id> apply_setId(const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel, const std::string& kw);
 
-			template<typename PoliticMethod>
-			static void applyMethod( const std::vector<Id>& id, const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel);
+			template<typename T>
+			static std::vector<Id> apply_setId(const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel, const std::set<std::string>& kwsource);
 
 			template<typename PoliticMethod>
-			static void applyMethod( const  std::vector<Id>& id, const methodContext& methodinfo, vectorVar& localvar, const std::set<std::string>& kwsource, FEModel* femodel);
+			static void applyMethod(const std::vector<Id>& id, const methodContext& methodinfo, vectorVar& localvar, FEModel* femodel);
+
+			template<typename PoliticMethod>
+			static void applyMethod(const  std::vector<Id>& id, const methodContext& methodinfo, vectorVar& localvar, const std::set<std::string>& kwsource, FEModel* femodel);
 
 
 
 			template<typename T>
 			struct apply_setName {
-				static void  Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
+				static void  Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct apply_setType {
-				static void  Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
+				static void  Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
 
-            template<typename T>
-            struct apply_setPartFlag {
-                static void  Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
-            };
-            
-            template<typename T>
+			template<typename T>
+			struct apply_setPartFlag {
+				static void  Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
+			};
+
+			template<typename T>
 			struct apply_setCoord {
-				static void  Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
+				static void  Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct apply_setElemDef {
-				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+				static void Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 			template<typename T, typename Tadd>
 			struct  apply_addInGroup {
-				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+				static void Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 
 			template<typename T>
 			struct  apply_setOrigin {
-				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+				static void Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 
 			template<typename T>
 			struct  apply_setFirstAxis {
-				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+				static void Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct  apply_setPlane {
-				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+				static void Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct  apply_setFirstDirection {
-				static void Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
+				static void Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct  apply_setSecondDirection {
-				static void Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
+				static void Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
 
 			//template<typename T>
@@ -339,7 +360,7 @@ namespace piper {
 
 			template<typename T>
 			struct  apply_setFrame {
-				static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+				static void Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 			//template<typename T>
@@ -349,10 +370,10 @@ namespace piper {
 
 			template<typename T>
 			struct  apply_setValue {
-				static void Apply( const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
+				static void Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
 
-			std::vector<detail::IdFormat> keywordParseXml( tinyxml2::XMLElement* element);
+			std::vector<detail::IdFormat> keywordParseXml(tinyxml2::XMLElement* element);
 
 		}//Parser
 	}//hbm
