@@ -26,7 +26,7 @@ set(HEADER_FILES
     visu/DataDisplayTopo.h
     MeshPiper.h
     generateRigid.h
-    entity.h
+    tools.h
 )
 
 set(SOURCE_FILES
@@ -39,7 +39,7 @@ set(SOURCE_FILES
     visu/DataDisplayTopo.cpp
     MeshPiper.cpp
     generateRigid.cpp
-    entity.cpp
+    tools.cpp
 )
 
 set(PYTHON_FILES
