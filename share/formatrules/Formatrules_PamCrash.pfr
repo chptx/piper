@@ -46,7 +46,7 @@
 			<body>
 <!-- 				<parseRule>	
 					<curLine/>		
-					<parse format="UI" length="8" offset="8" repeat="1" separator="none"><variableAssign name="PartId"/></parse>
+					<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="PartId"/></parse>
 				</parseRule> -->	
 				<nextLine/>
 				<nextLine/>
@@ -123,7 +123,7 @@
 				<nextLine/>
 				<parseRule>	
 					<curLine/>	
-					<parse format="UI" length="8" offset="16" repeat="8" separator="none"><variableAssign name="ElemDef"/></parse>
+					<parse format="UIpos" length="8" offset="16" repeat="8" separator="none"><variableAssign name="ElemDef"/></parse>
 				</parseRule>
 				<nextLine/>		
 			</body>
@@ -149,7 +149,7 @@
 					<curLine/>		
 					<parse format="UI" length="8" offset="8" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
 					<parse format="UI" length="8" offset="16" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
-					<parse format="UI" length="8" offset="24" repeat="4" separator="none"><variableAssign name="ElemDef"/></parse>
+					<parse format="UIpos" length="8" offset="24" repeat="4" separator="none"><variableAssign name="ElemDef"/></parse>
 				</parseRule>
 				<nextLine/>
 			</body>
@@ -250,8 +250,8 @@
 							<body>
 								<parseRule>
 									<variable name="CurContent"/>
-									<parse format="UI" length="0" offset="0" repeat="1" separator=":"><variableAssign name="ContentToAddStart"/></parse>
-									<parse format="UI" length="0" offset="1" repeat="1" separator=":"><variableAssign name="ContentToAddEnd"/></parse>
+									<parse format="UIpos" length="0" offset="0" repeat="1" separator=":"><variableAssign name="ContentToAddStart"/></parse>
+									<parse format="UIpos" length="0" offset="1" repeat="1" separator=":"><variableAssign name="ContentToAddEnd"/></parse>
 								</parseRule>	
 								<generateId>
 									<start><variable name="ContentToAddStart"/></start>
@@ -267,7 +267,7 @@
 							<body>
 								<parseRule>
 									<variable name="CurContent"/>
-									<parse format="UI" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ContentToAdd"/></parse>
+									<parse format="UIpos" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ContentToAdd"/></parse>
 								</parseRule>
 							</body>
 						</doIf>	
@@ -289,8 +289,8 @@
 									<body>
 										<parseRule>
 											<variable name="CurContent"/>
-											<parse format="UI" length="0" offset="0" repeat="1" separator=":"><variableAssign name="ContentToAddStart"/></parse>
-											<parse format="UI" length="0" offset="1" repeat="1" separator=":"><variableAssign name="ContentToAddEnd"/></parse>
+											<parse format="UIpos" length="0" offset="0" repeat="1" separator=":"><variableAssign name="ContentToAddStart"/></parse>
+											<parse format="UIpos" length="0" offset="1" repeat="1" separator=":"><variableAssign name="ContentToAddEnd"/></parse>
 										</parseRule>	
 										<generateId>
 											<start><variable name="ContentToAddStart"/></start>
@@ -306,7 +306,7 @@
 									<body>
 										<parseRule>
 											<variable name="CurContent"/>
-											<parse format="UI" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ContentToAdd"/></parse>
+											<parse format="UIpos" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ContentToAdd"/></parse>
 										</parseRule>
 									</body>
 								</doIf>	
@@ -343,8 +343,8 @@
 									<body>
 										<parseRule>
 											<variable name="CurContent"/>
-											<parse format="UI" length="0" offset="0" repeat="1" separator=":"><variableAssign name="ContentToAddStart"/></parse>
-											<parse format="UI" length="0" offset="1" repeat="1" separator=":"><variableAssign name="ContentToAddEnd"/></parse>
+											<parse format="UIpos" length="0" offset="0" repeat="1" separator=":"><variableAssign name="ContentToAddStart"/></parse>
+											<parse format="UIpos" length="0" offset="1" repeat="1" separator=":"><variableAssign name="ContentToAddEnd"/></parse>
 										</parseRule>	
 										<generateId>
 											<start><variable name="ContentToAddStart"/></start>
@@ -360,7 +360,7 @@
 									<body>
 										<parseRule>
 											<variable name="CurContent"/>
-											<parse format="UI" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ContentToAdd"/></parse>
+											<parse format="UIpos" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ContentToAdd"/></parse>
 										</parseRule>
 									</body>
 								</doIf>	
@@ -423,8 +423,8 @@
 									<body>
 										<parseRule>
 											<variable name="CurContent"/>
-											<parse format="UI" length="0" offset="0" repeat="1" separator=":"><variableAssign name="ContentToAddStart"/></parse>
-											<parse format="UI" length="0" offset="1" repeat="1" separator=":"><variableAssign name="ContentToAddEnd"/></parse>
+											<parse format="UIpos" length="0" offset="0" repeat="1" separator=":"><variableAssign name="ContentToAddStart"/></parse>
+											<parse format="UIpos" length="0" offset="1" repeat="1" separator=":"><variableAssign name="ContentToAddEnd"/></parse>
 										</parseRule>	
 										<generateId>
 											<start><variable name="ContentToAddStart"/></start>
@@ -440,7 +440,7 @@
 									<body>
 										<parseRule>
 											<variable name="CurContent"/>
-											<parse format="UI" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ContentToAdd"/></parse>
+											<parse format="UIpos" length="8" offset="0" repeat="1" separator="none"><variableAssign name="ContentToAdd"/></parse>
 										</parseRule>
 									</body>
 								</doIf>	
@@ -471,7 +471,7 @@
 	<rule keyword="FRAME">
 		<parseRule>
 			<curLine/>
-			<parse format="UI" length="8" offset="8" repeat="1"><variableAssign name="FrameId"/></parse>
+			<parse format="UIpos" length="8" offset="8" repeat="1"><variableAssign name="FrameId"/></parse>
 			<parse format="C" length="8" offset="24" repeat="1"><variableAssign name="FrameType"/></parse>
 		</parseRule>	
 		<nextLine/>		
@@ -487,9 +487,9 @@
 			<body>
 				<parseRule>
 					<curLine/>
-					<parse format="UI" length="8" offset="8" repeat="1"><variableAssign name="FrameN1"/></parse>
-					<parse format="UI" length="8" offset="16" repeat="1"><variableAssign name="FrameN2"/></parse>
-					<parse format="UI" length="8" offset="24" repeat="1"><variableAssign name="FrameN3"/></parse>
+					<parse format="UIpos" length="8" offset="8" repeat="1"><variableAssign name="FrameN1"/></parse>
+					<parse format="UIpos" length="8" offset="16" repeat="1"><variableAssign name="FrameN2"/></parse>
+					<parse format="UIpos" length="8" offset="24" repeat="1"><variableAssign name="FrameN3"/></parse>
 				</parseRule>	
 				<nextLine/>	
 				<objectFrame> 
@@ -516,7 +516,7 @@
 				<parseRule>
 					<curLine/>
 					<parse format="F" length="16" offset="8" repeat="3"><variableAssign name="FrameV2"/></parse>
-					<!-- <parse format="UI" length="8" offset="56" repeat="1"><variableAssign name="FrameN1"/></parse> -->
+					<!-- <parse format="UIpos" length="8" offset="56" repeat="1"><variableAssign name="FrameN1"/></parse> -->
 				</parseRule>			
 				<nextLine/>	
 				<objectFrame> 
@@ -537,12 +537,12 @@
 	<rule keyword="KJOIN">
 		<parseRule>
 			<curLine/>
-			<parse format="UI" length="8" offset="8" repeat="1" separator="none"><variableAssign name="JointId"/></parse>
+			<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="JointId"/></parse>
 			<parse format="C" length="8" offset="24" repeat="1" separator="none"><variableAssign name="JointType"/></parse>
-			<parse format="UI" length="8" offset="32" repeat="1" separator="none"><variableAssign name="JointN1"/></parse>
-			<parse format="UI" length="8" offset="40" repeat="1" separator="none"><variableAssign name="JointN2"/></parse>
-			<parse format="UI" length="8" offset="48" repeat="1" separator="none"><variableAssign name="Frame1"/></parse>
-			<parse format="UI" length="8" offset="46" repeat="1" separator="none"><variableAssign name="Frame2"/></parse>
+			<parse format="UIpos" length="8" offset="32" repeat="1" separator="none"><variableAssign name="JointN1"/></parse>
+			<parse format="UIpos" length="8" offset="40" repeat="1" separator="none"><variableAssign name="JointN2"/></parse>
+			<parse format="UIpos" length="8" offset="48" repeat="1" separator="none"><variableAssign name="Frame1"/></parse>
+			<parse format="UIpos" length="8" offset="46" repeat="1" separator="none"><variableAssign name="Frame2"/></parse>
 		</parseRule>
 		<nextLine/>
 		<doIf>
@@ -588,7 +588,7 @@
 			<body>
 				<parseRule>
 					<curLine/>
-					<parse format="UI" length="8" offset="8" repeat="1" separator="none"><variableAssign name="PropId"/></parse>
+					<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="PropId"/></parse>
 					<parse format="F" length="16" offset="24" repeat="1" separator="none"><variableAssign name="Rho"/></parse>
 				</parseRule>
 				<nextLine/>
