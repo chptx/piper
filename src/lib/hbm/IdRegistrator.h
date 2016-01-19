@@ -86,9 +86,9 @@ namespace piper {
 
 
 
-			struct KeyHasher
+			struct KwHasher
 			{
-				std::size_t operator()(const IdFormat& k) const
+				std::size_t operator()(const std::string& kw) const
 				{
 					using boost::hash_value;
 					using boost::hash_combine;
@@ -98,9 +98,27 @@ namespace piper {
 
 					// Modify 'seed' by XORing and bit-shifting in
 					// one member of 'Key' after the other:
-					hash_combine(seed, hash_value(k.k));
-					hash_combine(seed, hash_value(k.idv.id));
-					hash_combine(seed, hash_value(k.idv.idstr));
+					hash_combine(seed, hash_value(kw));
+
+					// Return the result.
+					return seed;
+				}
+			};
+
+			struct IdVendorHasher
+			{
+				std::size_t operator()(const IdVendor& idv) const
+				{
+					using boost::hash_value;
+					using boost::hash_combine;
+
+					// Start with a hash value of 0    .
+					std::size_t seed = 0;
+
+					// Modify 'seed' by XORing and bit-shifting in
+					// one member of 'Key' after the other:
+					hash_combine(seed, hash_value(idv.id));
+					hash_combine(seed, hash_value(idv.idstr));
 
 					// Return the result.
 					return seed;
@@ -125,22 +143,20 @@ namespace piper {
 
 			friend class FEModel;
 			friend class piper::hbm::parser::Associationparameter; //\todo erwan: bad design....
-
-			typedef boost::unordered_map<detail::IdFormat, int, detail::KeyHasher> map_idf;
+			typedef boost::unordered_map<detail::IdVendor, int, detail::IdVendorHasher> map_idv;
+			typedef boost::unordered_map<std::string, map_idv, detail::KwHasher> map_kw;
 			//typedef std::unordered_map<int, detail::IdFormat> map_id;
 
 
 		public:
-			IdRegistrator() {
-				m_map_idf_id.rehash(100000);
-			}
+			IdRegistrator() {}
             ~IdRegistrator() {}
 
 
 
 
 		private:
-			map_idf m_map_idf_id;
+			map_kw m_registered;
 			//map_id m_map_id_idf;
 			std::string infoIds() const;
 			std::string infoId(Id const& id) const;
