@@ -76,7 +76,7 @@ qt5_use_modules(${PROJECT_NAME} Core Qml)
 
 add_definitions("-DSOFA_BUILD_SOFAPIPER")
 
-target_link_libraries(${PROJECT_NAME} SofaSimulationTree pipercommon hbm SofaSimulationCommon SofaBaseVisual SofaOpenglVisual SofaBaseTopology SofaCore SofaHelper SofaDefaultType)
+target_link_libraries(${PROJECT_NAME} SofaSimulationTree hbm SofaSimulationCommon SofaBaseVisual SofaOpenglVisual SofaBaseTopology SofaCore SofaHelper SofaDefaultType)
 
 find_package(SWIG)
 find_package(PythonLibs)

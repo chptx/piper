@@ -27,11 +27,11 @@
 
 #include <sofa/core/ObjectFactory.h>
 #include <sofa/core/topology/Topology.h>
-#include <application/common/Context.h>
 #include <hbm/HumanBodyModel.h>
 #include <hbm/FEModel.h>
 #include <hbm/EnvironmentModels.h>
 
+#include "tools.h"
 
 namespace sofa
 {
@@ -87,18 +87,18 @@ bool PiperMeshLoader::canLoad()
     }
 
     if (d_entityName.isSet()) {
-        auto const& entities = piper::Context::instance().project().model().metadata().entities();
+        auto const& entities = sofaPiper::project().model().metadata().entities();
         return entities.find(d_entityName.getValue()) != entities.end();
     }
     else if (d_environmentName.isSet()) {
-        return piper::Context::instance().project().environment().isExistingName(d_environmentName.getValue());
+        return sofaPiper::project().environment().isExistingName(d_environmentName.getValue());
     }
     else if (d_controlPointId.isSet()){
-        auto ctrlPtIdCont = piper::Context::instance().project().model().metadata().interactionControlPoints();
+        auto ctrlPtIdCont = sofaPiper::project().model().metadata().interactionControlPoints();
         return ctrlPtIdCont.find(d_controlPointId.getValue())!=ctrlPtIdCont.end();
     }
     else if (d_landmarkName.isSet())
-        return piper::Context::instance().project().model().metadata().hasLandmark(d_landmarkName.getValue());
+        return sofaPiper::project().model().metadata().hasLandmark(d_landmarkName.getValue());
     else if (d_loadModel.getValue()||d_loadAllNodes.getValue())
         return true;
     else if (piperMeshLoaderPath.isSet() && _extPiperMeshLoaderPtr !=nullptr)
@@ -121,7 +121,7 @@ void PiperMeshLoader::addNode(Node const& node)
 
 void PiperMeshLoader::addElement1D(Element1D const& elem, bool doAddNodes)
 {
-    FEModel const& fem = piper::Context::instance().project().model().fem();
+    FEModel const& fem = sofaPiper::project().model().fem();
     ElemDef const& elemDef = elem.get();
 
     if (doAddNodes) {
@@ -174,7 +174,7 @@ void PiperMeshLoader::addElement2D(Element2D const& elem, piper::hbm::FEModel co
 
 void PiperMeshLoader::addElement3D(Element3D const& elem, bool doAddNodes)
 {
-    FEModel const& fem = piper::Context::instance().project().model().fem();
+    FEModel const& fem = sofaPiper::project().model().fem();
     ElemDef const& elemDef = elem.get();
 
     if (doAddNodes) {
@@ -212,8 +212,8 @@ void PiperMeshLoader::addElement3D(Element3D const& elem, bool doAddNodes)
 void PiperMeshLoader::loadEntity(std::string const& entityName, bool envelopOnly)
 {
     sout << "loadEntity(): " << entityName << sendl;
-    FEModel const& fem = piper::Context::instance().project().model().fem();
-    Entity const& entity = piper::Context::instance().project().model().metadata().entity(entityName);
+    FEModel const& fem = sofaPiper::project().model().fem();
+    Entity const& entity = sofaPiper::project().model().metadata().entity(entityName);
 
     // group of nodes
 //    for (auto it = entity.groupNode.begin(); it != entity.groupNode.end(); ++it) {
@@ -271,16 +271,16 @@ void PiperMeshLoader::loadEntity(std::string const& entityName, bool envelopOnly
 
 void PiperMeshLoader::loadEnvironment(std::string const& environmentName)
 {
-    piper::hbm::FEModel const& envModel = piper::Context::instance().project().environment().getEnvironmentModel(environmentName).envmodel();
+    piper::hbm::FEModel const& envModel = sofaPiper::project().environment().getEnvironmentModel(environmentName).envmodel();
     for (auto const& idElem : envModel.getElements2D().getContainer())
         addElement2D(*(idElem.second), envModel, true);
 }
 
 void PiperMeshLoader::loadCtrlPt(piper::hbm::Id ctrlPtSetId){
     sout << "loadCtrlPt(): " << ctrlPtSetId << sendl;
-    FEModel const& fem = piper::Context::instance().project().model().fem();
-    if(piper::Context::instance().project().model().metadata().hasInteractionControlPoint(ctrlPtSetId)){
-        InteractionControlPoint const& ctrlPt = piper::Context::instance().project().model().metadata().getInteractionControlPoint(ctrlPtSetId);
+    FEModel const& fem = sofaPiper::project().model().fem();
+    if(sofaPiper::project().model().metadata().hasInteractionControlPoint(ctrlPtSetId)){
+        InteractionControlPoint const& ctrlPt = sofaPiper::project().model().metadata().getInteractionControlPoint(ctrlPtSetId);
 
         for (auto it = ctrlPt.getGroupNodeId().begin(); it!=ctrlPt.getGroupNodeId().end(); ++it)
             addNode(fem.getNode(*it));
@@ -289,9 +289,9 @@ void PiperMeshLoader::loadCtrlPt(piper::hbm::Id ctrlPtSetId){
 
 void PiperMeshLoader::loadLandmark(std::string const& landMarkName){
     sout << "loadLandmark(): " << landMarkName << sendl;
-    FEModel const& fem = piper::Context::instance().project().model().fem();
-    if(piper::Context::instance().project().model().metadata().hasLandmark(landMarkName)) {
-        Landmark const& landmark = piper::Context::instance().project().model().metadata().landmark(landMarkName);
+    FEModel const& fem = sofaPiper::project().model().fem();
+    if(sofaPiper::project().model().metadata().hasLandmark(landMarkName)) {
+        Landmark const& landmark = sofaPiper::project().model().metadata().landmark(landMarkName);
         for (SId::const_iterator it=landmark.node.begin(); it!=landmark.node.end(); ++it)
             addNode(fem.getNode(*it));
         for (SId::const_iterator it1=landmark.groupNode.begin(); it1!=landmark.groupNode.end(); ++it1) {
@@ -305,7 +305,7 @@ void PiperMeshLoader::loadLandmark(std::string const& landMarkName){
 void PiperMeshLoader::loadModel()
 {
     sout << "loadModel()" << sendl;
-    FEModel const& fem = piper::Context::instance().project().model().fem();
+    FEModel const& fem = sofaPiper::project().model().fem();
 
     Elements2D const& elements = fem.getElements2D();
     for (auto it=elements.getContainer().begin(); it!=elements.getContainer().end(); ++it)
@@ -324,7 +324,7 @@ void PiperMeshLoader::loadModel()
 void PiperMeshLoader::loadAllNodes()
 {
     sout << "loadAllNodes()" << sendl;
-    FEModel const& fem = piper::Context::instance().project().model().fem();
+    FEModel const& fem = sofaPiper::project().model().fem();
 
     if (m_editPosition!=nullptr && m_editPositionsId!=nullptr){
         for (auto it = fem.getNodes().begin(); it!=fem.getNodes().end(); ++it)

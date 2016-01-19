@@ -35,4 +35,6 @@ std::vector<double> generateRigid(piper::hbm::HumanBodyModel const& model, std::
 
 std::vector<unsigned int> getEntityNodesIndex(std::string const& entityName, piper::hbm::Id groupId);
 
+piper::Project & project();
+
 }

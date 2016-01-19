@@ -25,12 +25,13 @@
 
 #include "PiperExporter.h"
 
-#include <application/common/Context.h>
 #include <hbm/HumanBodyModel.h>
 #include <hbm/FEModel.h>
 #include <hbm/Node.h>
 
 #include <sofa/core/objectmodel/GUIEvent.h>
+
+#include "tools.h"
 
 namespace sofa {
 namespace component {
@@ -62,7 +63,7 @@ std::string PiperExporter<DataTypes>::templateName(const PiperExporter<DataTypes
 template<class DataTypes>
 void PiperExporter<DataTypes>::updatePiperModel()
 {
-    piper::hbm::FEModel& fem = piper::Context::instance().project().model().fem();
+    piper::hbm::FEModel& fem = sofaPiper::project().model().fem();
     helper::ReadAccessor< Data<VecCoord> > positions(d_positions);
     helper::ReadAccessor< Data<VecId> > positionsId(d_positionsId);
     if (positions.size() != positionsId.size())

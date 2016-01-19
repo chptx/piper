@@ -19,6 +19,7 @@
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/PluginManager.h>
 #include <SofaPython/PythonEnvironment.h>
+#include <SofaPiper/tools.h>
 #include <sofa/gui/BaseGUI.h>
 //#include <SofaQtQuickGUI/Tools.h>
 
@@ -127,6 +128,7 @@ int main(int argc, char *argv[])
 #endif
         sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
         sofa::helper::system::PluginManager::s_gui_postfix = "qtquickgui";
+        sofaPiper::setProject(Context::instance().project());
 
         QQmlApplicationEngine engine;
         engine.addImportPath("qrc:/");

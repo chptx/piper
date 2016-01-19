@@ -13,6 +13,7 @@ import Compliant.StructuralAPI
 import piper.common
 import piper.hbm
 import piper.anatomyDB
+import piper.sofa
 
 import sceneCommon
 
@@ -111,7 +112,7 @@ def createSceneAndController(rootNode):
 
     # display environment
     envNode = rootNode.createChild("environment")
-    for envName in piper.common.Context.instance().project().environment().getListNames():
+    for envName in piper.sofa.project().environment().getListNames():
         myEnvNode = envNode.createChild("envName")
         myEnvNode.createObject("PiperMeshLoader", name="loader", environmentName=envName)
         myEnvNode.createObject("OglModel", name="visual", src="@loader")
@@ -168,22 +169,22 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
 
 class TargetQmlInteractor(Sofa.PythonScriptController) :
     def save(self, targetJointsAll=False, targetUserDefined=False):
-        piper.common.Context.instance().project().target().clear()
+        piper.sofa.project().target().clear()
         nbSavedTargets = 0
 
         if targetUserDefined:
             # fixed bones
-            piper.common.Context.instance().project().target().clear()
+            piper.sofa.project().target().clear()
             for boneName, bone in sceneCommon.scene.rigids.iteritems():
                 if not bone.fixedConstraint is None:
                     print "fixed bone",boneName
                     target = piper.hbm.FixedBoneTarget()
                     target.setName("fixed_"+boneName)
                     target.bone = boneName
-                    piper.common.Context.instance().project().target().fixedBone.append(target)
+                    piper.sofa.project().target().fixedBone.append(target)
                     nbSavedTargets += 1
             # joints
-            piper.common.Context.instance().project().target().joint.clear()
+            piper.sofa.project().target().joint.clear()
             for jointName,controller in sceneCommon.jointControllers.iteritems():
                 print "joint",jointName
                 target = piper.hbm.JointTarget()
@@ -196,10 +197,10 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
                         dofValue[dofIndex]=controller.progressiveTarget.target[targetIndex][0]
                         targetIndex+=1
                 target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
-                piper.common.Context.instance().project().target().joint.append(target)
+                piper.sofa.project().target().joint.append(target)
                 nbSavedTargets += 1
             # frames
-            piper.common.Context.instance().project().target().frameToFrame.clear()
+            piper.sofa.project().target().frameToFrame.clear()
             for frameToFrameName,controller in sceneCommon.frameControllers.iteritems():
                 print "frameToFrame", frameToFrameName
                 target = piper.hbm.FrameToFrameTarget()
@@ -213,7 +214,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
                         dofValue[dofIndex]=controller.progressiveTarget.target[targetIndex][0]
                         targetIndex+=1
                 target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
-                piper.common.Context.instance().project().target().frameToFrame.append(target)
+                piper.sofa.project().target().frameToFrame.append(target)
                 nbSavedTargets += 1
         if targetJointsAll:
             for name, joint in sceneCommon.scene.joints.iteritems():
@@ -225,7 +226,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
                     if not dof:
                         dofValue[index]=joint.dofs.position[0][index]
                 target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
-                piper.common.Context.instance().project().target().joint.append(target)
+                piper.sofa.project().target().joint.append(target)
                 nbSavedTargets += 1
         piper.common.logInfo("Saved {0} targets".format(nbSavedTargets))
 
