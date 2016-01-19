@@ -36,12 +36,7 @@ public:
 
 class Context
 {
-
 public:
-    static Context& instance();
-
-    piper::Project& project();
-
     static std::string tempDirectoryPath() const;
 };
 
