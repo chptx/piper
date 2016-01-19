@@ -54,6 +54,7 @@ namespace piper {
 		inline bool isComment(const std::string &line, const std::vector<std::string>& comment) {
 			return (std::find(comment.begin(), comment.end(), line.substr(0, 1)) != comment.end());
 		};
+
 		inline bool getline_skipcomments(std::ifstream &file, std::string &line, std::string& comment, unsigned int& count)
 		{
 			while (getline(file, line)) {
@@ -66,19 +67,16 @@ namespace piper {
 			return false;
 		};
 		inline bool getline_skipcomments(std::ifstream &file, std::string &line, std::vector<std::string>& comment, unsigned int& count) {
-			if (comment.size() == 0)
-				return !getline(file, line).eof();
-			else {
-				while (!getline(file, line).eof()) {
-					count++;
-					if (!isComment(line, comment)) {
-						line.erase(line.find_last_not_of(" \r\t") + 1);
-						return true;
-					}
+			while (!getline(file, line).eof()) {
+				count++;
+				if (!isComment(line, comment)) {
+					line.erase(line.find_last_not_of(" \r\t") + 1);
+					return true;
 				}
-				return false;
 			}
+			return false;
 		};
+
 		void copyline(std::ofstream &outfile, std::vector<std::string> &line);
 		void copyline(std::ofstream &outfile, std::string &line);
 		void copyline_comments(std::ifstream &file, std::ofstream &outfile, std::string &line, std::string& comment);
