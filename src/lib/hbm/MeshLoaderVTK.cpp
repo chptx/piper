@@ -313,6 +313,7 @@ namespace piper {
 			coords->SetNumberOfComponents(3);
 
 			//coords->SetNumberOfTuples(nbnodes);
+			// this uses mem equal to complete hbm for an entity. Improve it
 			coords->SetNumberOfTuples(m_fem.getNbNode());
 
 			//Push 1D points for a particular entity

@@ -16,6 +16,11 @@
 #include <vtkInteractorStyleTrackballCamera.h>
 #include <vtkPropPicker.h>
 
+
+#include <vtkMath.h>
+#include <vtkActor.h>
+#include <vtkProperty.h>
+
 #include "QVTKFramebufferObjectItem.h"
 #include <QVTKInteractor.h>
 
@@ -209,7 +214,78 @@ void VtkDisplay::displayEntity()
 }
 
 
+void VtkDisplay::displayEntitybasedHBM()
+{
+	Context::log() << START << QStringLiteral("VTK Entity based HBM display...") << lendl;
 
+
+	QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();
+
+	// Get the fem model and intilize the VTK Unstructured grid
+	HumanBodyModel* m_hbm = &Context::instance().model();
+	Metadata::EntityCont const& entities = m_hbm->metadata().entities();
+
+
+	// Get the fem model
+	FEModel& fem = Context::instance().model().fem();
+
+
+	// Create a renderer
+	vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
+
+	vtkGenericOpenGLRenderWindow *rw = myVtkDisplay->GetRenderWindow();
+	rw->AddRenderer(renderer);
+
+
+	for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
+
+		std::cout << "Entity: " << it->first << std::endl;
+		vtkUnstructuredGridPIPER* vtkUnstructuredEntityMesh = new vtkUnstructuredGridPIPER();
+		vtkUnstructuredEntityMesh->setEntityMesh(it->second, fem);
+
+		//Create mapper for i-th entity
+		vtkSmartPointer<vtkDataSetMapper> mapper = vtkSmartPointer<vtkDataSetMapper>::New();
+		mapper->SetInputData(vtkUnstructuredEntityMesh->getVTKEntityMesh());
+
+		//Create actor for i-th entity
+		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+		actor->SetMapper(mapper);
+
+		double r, g, b;
+		r = vtkMath::Random(.4, 1.0);
+		g = vtkMath::Random(.4, 1.0);
+		b = vtkMath::Random(.4, 1.0);
+		actor->GetProperty()->SetDiffuseColor(r, g, b);
+		actor->GetProperty()->SetDiffuse(.8);
+		actor->GetProperty()->SetSpecular(.5);
+		actor->GetProperty()->SetSpecularColor(1.0,1.0,1.0);
+		actor->GetProperty()->SetSpecularPower(30.0);
+
+		// Add it to the Actors
+		renderer->AddActor(actor);
+
+
+	}
+
+
+	renderer->ResetCamera();
+
+	// create a default interactor
+	vtkSmartPointer<QVTKInteractor> iren = vtkSmartPointer<QVTKInteractor>::New();
+	iren->Initialize();
+
+	// now set the default style
+	//vtkSmartPointer<MouseInteractorStylePicking> style =
+		//vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
+	//style->SetDefaultRenderer(renderer);
+
+	//iren->SetInteractorStyle(style);
+
+
+	rw->SetInteractor(iren);
+
+	//delete vtkUnstructuredEntityMesh;
+}
 
 
 
