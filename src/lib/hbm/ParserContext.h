@@ -125,7 +125,20 @@ namespace piper {
 				/// reset context of the parser
 				void contextReset();
 				/// go to next line with registered keywords in keywrds list
-				bool getnextkeyword();
+				bool getnextkeyword()  {
+					while (!stream->eof()) {
+						if (!isRequestedkeyword(curline)) {
+							nextlineSkip();
+							if (stream->eof() && isRequestedkeyword(curline)) {
+								return true;
+							}
+						}
+						else {
+							return true;//here a card to read
+						}
+					}
+					return false;
+				}
 				/// go to next line with registered keywords in keywrds list nd copy non parser keywrods to ouputstream file
 				bool copykeyword( );
 				/// set parsing mode: parse only keyword related to nodes and elements
@@ -182,7 +195,24 @@ namespace piper {
 				MeshCompCont meshcomp;
 
 				/// utilities function: return true if a required keyword is in testline
-				bool isRequestedkeyword( std::string& testline);
+				bool isRequestedkeyword(std::string& testline)  {
+					if (testline.size() == 0 || testline.at(0) == ' ')
+						return false;
+					//get first words
+					std::stringstream  streamline(testline);
+					std::string firstw;
+					streamline >> firstw;
+					keywordcont::const_iterator itk;
+					itk = m_keywordlist.find(firstw);
+					if (itk != m_keywordlist.end()) {
+						curkw.clear();
+						curkw = *itk;
+						return true;
+					}
+					else {
+						return false;
+					}
+				}
 				/// utilities function: defines keywords list depending on parser option
 				void defineKwList( );
 				/// check if all required rules are defined

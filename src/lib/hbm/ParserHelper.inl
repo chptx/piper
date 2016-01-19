@@ -53,15 +53,8 @@ namespace piper {
 					m_map.clear();
 				}
 			}
-			template<typename T>
-			void Var<T>::convertIdVendor( std::vector<detail::IdVendor>& idv) const {
-				for(typename std::vector<T>::const_iterator it=m_var.begin(); it!=m_var.end(); ++it) {
-					if (m_type==TypeVar::UIpos || m_type==TypeVar::C || m_type==TypeVar::UI ) {
-						detail::IdVendor curidv( (*it));
-						idv.push_back( curidv);
-					}
-				}
-			}
+
+
 
 			template<class T>
 			std::istream& operator>>(std::istream& is, Var<T>* obj)

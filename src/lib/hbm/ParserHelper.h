@@ -144,8 +144,13 @@ namespace piper {
 				const T& get( const int& n) const {return m_var[n];}
 				const std::vector<T>& get() const {return m_var;}
 				void setValue(const T& var) {m_var.push_back(var);} 
-				size_t size() const {return m_var.size();}
-				void convertIdVendor( std::vector<detail::IdVendor>& idv) const;
+				size_t size() const { return m_var.size(); }
+				void convertIdVendor(std::vector<detail::IdVendor>& idv) const {
+					for (typename std::vector<T>::const_iterator it = m_var.begin(); it != m_var.end(); ++it) {
+						if (m_type != TypeVar::F)
+							idv.push_back(detail::IdVendor((*it)));
+					}
+				}
 
 				template <typename TT>
 				friend std::istream& operator>> (std::istream& is, Var<TT>* obj);
@@ -205,6 +210,7 @@ namespace piper {
 			template<class T>
 			void catchParameterValueinLineSeparatorFormat(std::stringstream& ss, Var<T>* var, const ParseParam& pp);
 
+			// http://stackoverflow.com/questions/4548629/using-stringstream-instead-of-sscanf-to-parse-a-fixed-format-string
 			template<typename T>
 			struct FixedWidth {
 				T content;
@@ -212,6 +218,10 @@ namespace piper {
 				FixedWidth(T content, int size) : content(content), size(size) {}
 				template<typename charT, typename traits>
 				friend std::basic_istream<charT, traits>& operator >>(std::basic_istream<charT, traits>& in, FixedWidth<T> x) {
+					//std::string field;
+					//in >> std::noskipws >> std::setw(x.size) >> field;
+					//std::basic_stringstream<charT, traits> os(field);
+
 					std::streamsize dig=x.size+1;
 					char c[250];
 					in.get( c, dig);
@@ -219,6 +229,7 @@ namespace piper {
 					if (!(os >> x.content)) {
 						in.setstate(std::ios_base::failbit);
 					}
+
 					//in.width(orig_w);
 					return in;
 				}

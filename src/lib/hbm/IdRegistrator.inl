@@ -284,19 +284,19 @@ namespace piper {
 			}
 			else
 				idf = detail::IdFormat(key, 0);
-			return registerId(idcomp, idf);
+			return registerIdf(idf, idcomp);
 		}
 
 		template <typename T>
 		void IdRegistrator<T>::registerId(const Id& idcomp, const std::string& key, const int& id, const std::string& idstr) {
 			detail::IdFormat idf = detail::IdFormat(key, id, idstr);
-			return registerId(idcomp, idf);
+			return registerIdf(idf, idcomp);
 		}
 
 		template <typename T>
 		void IdRegistrator<T>::registerId(const Id& idcomp, const std::string& key, const std::string& idstr, const Id& id) {
 			detail::IdFormat idf = detail::IdFormat(key, id, idstr);
-			return registerId(idcomp, idf);
+			return registerIdf(idf, idcomp);
 		}
 
 		template <typename T>

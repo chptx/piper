@@ -251,44 +251,6 @@ namespace piper {
 				m_countline=0;
 			}
 
-			bool ParserContext::getnextkeyword() {
-				while (!stream->eof()) {
-					if (!isRequestedkeyword( curline)) {
-						nextlineSkip();
-						if (stream->eof() && isRequestedkeyword( curline)) {
-							return true;
-						}
-					}
-					else {
-						return true;//here a card to read
-					}
-				}
-				return false;
-			}
-
-
-			bool ParserContext::isRequestedkeyword( string& testline) {
-                curkw.clear(); 
-                bool spy = false;
-                if (testline.size() == 0)
-                    return spy;
-                if (testline.at(0) == ' ')
-                    return spy;
-                //get first words
-				std::stringstream  streamline(testline);
-				std::string firstw;
-				streamline >> firstw;
-				keywordcont::const_iterator itk;
-				map<size_t, string> score;
-				for (itk=m_keywordlist.begin(); itk!=m_keywordlist.end(); ++itk) {
-					if (*itk == firstw) {
-						curkw = *itk;
-						spy = true;
-					}
-				}
-				return spy;
-			}
-
 
             bool ParserContext::copykeyword() {
                 while (!stream->eof()) {
@@ -309,13 +271,6 @@ namespace piper {
 
 			ParserContext::keywordcont ParserContext::getKeywords( MESHCOMP meshcomponent) const {
 				keywordcont kwsource = meshcomp.at(meshcomponent);
-				//if (isParsingEnv()) {
-				//	keywordcont kwsourceaddtrame;
-				//	for (set<string>::iterator it=kwsource.begin(); it!=kwsource.end(); ++ it)
-				//		kwsourceaddtrame.insert( getTrame() + *it);
-				//	return kwsourceaddtrame;
-				//}
-				//else return kwsource;
 				return kwsource;
 			}
 

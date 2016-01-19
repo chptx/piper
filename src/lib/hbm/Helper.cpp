@@ -106,33 +106,6 @@ namespace piper {
 				return 1;
 		}
 
-		bool getline_skipcomments(ifstream &file, string &line, vector<string>& comment, unsigned int& count) {
-			if (comment.size()==0)
-                return !getline(file,line).eof();
-			else {
-                while (!getline(file,line).eof()) {
-					count++;
-					if (!isComment( line, comment)) {
-						line.erase(line.find_last_not_of(" \r\t")+1);
-						return true;
-					}
-				}
-				return false;
-			}
-		}
-
-		bool getline_skipcomments(ifstream &file, string &line, string& comment, unsigned int& count)
-		{
-			while (getline (file,line)) {
-				count++;
-				if (!isComment(line, comment)) {
-					line.erase(line.find_last_not_of(" \r\t")+1);
-					return true;
-				}
-			}
-			return false;
-		}
-
 		void copyline(ofstream &outfile, vector<string> &line)
 		{
 			for (vector<string>::iterator it=line.begin(); it!=line.end(); ++it) {
@@ -169,17 +142,6 @@ namespace piper {
 			}
 		}
 
-		bool isComment( const std::string &line, const std::string& comment) {
-			return (line.compare(0,1,comment,0,comment.length()) == 0);
-		}
-		
-		bool isComment( const string &line, const vector<string>& comment) {
-			for (vector<string>::const_iterator it=comment.begin(); it!=comment.end(); ++it) {
-				if (isComment(line, *it))
-					return true;
-			}
-			return false;
-		}
 
 // inspired by http://www.geometrictools.com/GTEngine/Include/GteApprSphere3.h
 unsigned int fitSphere(VCoord const& points, Coord& center, double& radius, unsigned int maxIterations)

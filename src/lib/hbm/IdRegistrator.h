@@ -18,7 +18,7 @@
 #include <string>
 #include <unordered_map>
 #include <boost/functional/hash.hpp>
-
+#include <boost/unordered_map.hpp>
 namespace piper {
 	namespace hbm {
 		namespace detail {
@@ -126,12 +126,14 @@ namespace piper {
 			friend class FEModel;
 			friend class piper::hbm::parser::Associationparameter; //\todo erwan: bad design....
 
-			typedef std::unordered_map<detail::IdFormat, int, detail::KeyHasher> map_idf;
-			typedef std::unordered_map<int, detail::IdFormat> map_id;
+			typedef boost::unordered_map<detail::IdFormat, int, detail::KeyHasher> map_idf;
+			//typedef std::unordered_map<int, detail::IdFormat> map_id;
 
 
 		public:
-            IdRegistrator() {}
+			IdRegistrator() {
+				m_map_idf_id.rehash(100000);
+			}
             ~IdRegistrator() {}
 
 
