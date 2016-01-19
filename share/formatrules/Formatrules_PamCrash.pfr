@@ -471,7 +471,7 @@
 	<rule keyword="FRAME">
 		<parseRule>
 			<curLine/>
-			<parse format="UIpos" length="8" offset="8" repeat="1"><variableAssign name="FrameId"/></parse>
+			<parse format="UI" length="8" offset="8" repeat="1"><variableAssign name="FrameId"/></parse>
 			<parse format="C" length="8" offset="24" repeat="1"><variableAssign name="FrameType"/></parse>
 		</parseRule>	
 		<nextLine/>		
@@ -487,9 +487,9 @@
 			<body>
 				<parseRule>
 					<curLine/>
-					<parse format="UIpos" length="8" offset="8" repeat="1"><variableAssign name="FrameN1"/></parse>
-					<parse format="UIpos" length="8" offset="16" repeat="1"><variableAssign name="FrameN2"/></parse>
-					<parse format="UIpos" length="8" offset="24" repeat="1"><variableAssign name="FrameN3"/></parse>
+					<parse format="UI" length="8" offset="8" repeat="1"><variableAssign name="FrameN1"/></parse>
+					<parse format="UI" length="8" offset="16" repeat="1"><variableAssign name="FrameN2"/></parse>
+					<parse format="UI" length="8" offset="24" repeat="1"><variableAssign name="FrameN3"/></parse>
 				</parseRule>	
 				<nextLine/>	
 				<objectFrame> 
@@ -588,7 +588,7 @@
 			<body>
 				<parseRule>
 					<curLine/>
-					<parse format="UIpos" length="8" offset="8" repeat="1" separator="none"><variableAssign name="PropId"/></parse>
+					<parse format="UI" length="8" offset="8" repeat="1" separator="none"><variableAssign name="PropId"/></parse>
 					<parse format="F" length="16" offset="24" repeat="1" separator="none"><variableAssign name="Rho"/></parse>
 				</parseRule>
 				<nextLine/>
