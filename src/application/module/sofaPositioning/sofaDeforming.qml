@@ -153,7 +153,7 @@ Item {
                                         sofaScene.reset();
                                 }
                             }
-                            FPSDisplay {
+                            FPSItem {
                                 id: fpsDisplay
                                 Layout.fillWidth: true
                                 Layout.alignment: Qt.AlignRight

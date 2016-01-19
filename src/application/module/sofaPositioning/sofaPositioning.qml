@@ -122,7 +122,7 @@ Item {
                             }
                         }
 
-                        FPSDisplay {
+                        FPSItem {
                             id: fpsDisplay
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignRight
