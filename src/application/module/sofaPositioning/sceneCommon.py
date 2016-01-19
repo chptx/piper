@@ -49,7 +49,7 @@ def init() :
     frameControllers.clear()
     landmarks.clear()
     controllableFrames.clear()
-    SofaPython.units.setLocalUnits(length=piper.common.Context.instance().model().metadata().lengthUnit())
+    SofaPython.units.setLocalUnits(length=piper.common.Context.instance().project().model().metadata().lengthUnit())
     global model
     model = SofaPiper.sml.Model()
     global scene
@@ -74,8 +74,8 @@ def addAnatomicalFrames():
     """add anatomical frames to the scene"""
     landmarks = dict()
     # get landmarks
-    for landmark in piper.common.Context.instance().model().metadata().landmarks().values():
-        landmarks[landmark.name()] = np.array(landmark.position(piper.common.Context.instance().model().fem())).reshape(3)
+    for landmark in piper.common.Context.instance().project().model().metadata().landmarks().values():
+        landmarks[landmark.name()] = np.array(landmark.position(piper.common.Context.instance().project().model().fem())).reshape(3)
 
     # create anatomical bone frames
     for frame in Anatomy.boneFrameISB.list():

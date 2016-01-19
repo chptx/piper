@@ -25,7 +25,7 @@ class ColorFactory:
 def createScene(rootNode):
     print "[SOFA] create scene sofaDisplay"
 
-    model = piper.common.Context.instance().model()
+    model = piper.common.Context.instance().project().model()
     colors = ColorFactory()
     elementKindsList={"triangles","quads","tetrahedra","hexahedra","pentahedra","pyramids","bars"}
 

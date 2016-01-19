@@ -14,7 +14,7 @@ class Model(SofaPython.sml.Model):
     def __init__(self):
         SofaPython.sml.Model.__init__(self)
         self.name="piper"
-        hbmModel = piper.common.Context.instance().model()
+        hbmModel = piper.common.Context.instance().project().model()
         self.units["length"] = hbmModel.metadata().lengthUnit()
         # create solids from piper entities
         for entityName in hbmModel.metadata().entities().keys():
@@ -121,7 +121,7 @@ class Model(SofaPython.sml.Model):
             self.surfaceLinks[contact.id]=contact
 
         # create collision between bones for bones anatomically involved in the same joint
-        if piper.common.Context.instance().moduleParameter().getBool("PhysPosi","boneCollision"):
+        if piper.common.Context.instance().project().moduleParameter().getBool("PhysPosi","boneCollision"):
             boneCollisions = list()
             for joint in piper.anatomyDB.getJointList():
                 bones = piper.anatomyDB.getSubPartOfList(joint, "Bone")

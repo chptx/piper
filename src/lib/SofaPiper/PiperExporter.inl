@@ -62,7 +62,7 @@ std::string PiperExporter<DataTypes>::templateName(const PiperExporter<DataTypes
 template<class DataTypes>
 void PiperExporter<DataTypes>::updatePiperModel()
 {
-    piper::hbm::FEModel& fem = piper::Context::instance().model().fem();
+    piper::hbm::FEModel& fem = piper::Context::instance().project().model().fem();
     helper::ReadAccessor< Data<VecCoord> > positions(d_positions);
     helper::ReadAccessor< Data<VecId> > positionsId(d_positionsId);
     if (positions.size() != positionsId.size())

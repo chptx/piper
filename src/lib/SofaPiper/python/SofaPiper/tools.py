@@ -14,7 +14,7 @@ def meshLoader(parentNode, filename, name=None, **args):
 def getFirstVertex(mesh):
     """ designed to replace Anatomy.Tools.getFirstVertex
     """
-    hbmModel = piper.common.Context.instance().model()
+    hbmModel = piper.common.Context.instance().project().model()
     entity = hbmModel.metadata().entity(mesh)
     if len(entity.groupElement2D) > 0 or len(entity.groupElement3D) > 0:
         vertex = entity.getOneVertex(hbmModel.fem())
@@ -27,7 +27,7 @@ def getFirstVertex(mesh):
 def RigidMassInfo_setFromMesh(self, entityName, density = 1000, scale3d=[1,1,1], rotation=[0,0,0]):
     """ designed to replace SofaPython.mass.RigidMassInfo.setFromMesh
     """
-    hbmModel = piper.common.Context.instance().model()
+    hbmModel = piper.common.Context.instance().project().model()
     rigidInfo = piper.sofa.generateRigid(hbmModel, entityName, density)
     self.mass = rigidInfo[0]
     self.com = rigidInfo[1:4]
