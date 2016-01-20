@@ -820,7 +820,7 @@ namespace piper {
 		}
 
 
-		void FEModel::saveModified(std::set<Id> sidnodes, std::map<Id, ModCoord>* map_mod_coord){
+/*		void FEModel::saveModified(std::set<Id> sidnodes, std::map<Id, ModCoord>* map_mod_coord){
 			map_mod_coord->clear();
 		}
 
@@ -862,7 +862,7 @@ namespace piper {
 			*map_mod_coord = back_map;
 
 		}
-
+		*/
 
 		Frame const& FEModel::getFrame(const Id& id) const {
 			return *m_frames.getEntity(id);
