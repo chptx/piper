@@ -233,14 +233,18 @@ void VtkDisplay::displayEntitybasedHBM()
 	// Create a renderer
 	vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
 
-	vtkGenericOpenGLRenderWindow *rw = myVtkDisplay->GetRenderWindow();
-	rw->AddRenderer(renderer);
+	std::vector<vtkSmartPointer<vtkActor> > actors;
 
+	vtkUnstructuredGridPIPER* vtkUnstructuredEntityMesh = NULL;
 
+	unsigned int i = 0;
 	for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
+		++i;
+		if(i == 20)
+			break;
 
 		std::cout << "Entity: " << it->first << std::endl;
-		vtkUnstructuredGridPIPER* vtkUnstructuredEntityMesh = new vtkUnstructuredGridPIPER();
+		vtkUnstructuredEntityMesh = new vtkUnstructuredGridPIPER();
 		vtkUnstructuredEntityMesh->setEntityMesh(it->second, fem);
 
 		//Create mapper for i-th entity
@@ -261,12 +265,15 @@ void VtkDisplay::displayEntitybasedHBM()
 		actor->GetProperty()->SetSpecularColor(1.0,1.0,1.0);
 		actor->GetProperty()->SetSpecularPower(30.0);
 
-		// Add it to the Actors
-		renderer->AddActor(actor);
-
+		actors.push_back(actor);
 
 	}
 
+	// Add the actors to the scene
+	for(unsigned int i = 0; i < actors.size(); i++)
+	{
+		renderer->AddActor(actors[i]);
+	}
 
 	renderer->ResetCamera();
 
@@ -275,16 +282,16 @@ void VtkDisplay::displayEntitybasedHBM()
 	iren->Initialize();
 
 	// now set the default style
-	//vtkSmartPointer<MouseInteractorStylePicking> style =
-		//vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
-	//style->SetDefaultRenderer(renderer);
+	vtkSmartPointer<vtkInteractorStyleTrackballCamera> style =
+		vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New();
+	style->SetDefaultRenderer(renderer);
 
-	//iren->SetInteractorStyle(style);
-
-
+	iren->SetInteractorStyle(style);
+	vtkGenericOpenGLRenderWindow *rw = myVtkDisplay->GetRenderWindow();
+	rw->AddRenderer(renderer);
 	rw->SetInteractor(iren);
 
-	//delete vtkUnstructuredEntityMesh;
+	delete vtkUnstructuredEntityMesh;
 }
 
 
