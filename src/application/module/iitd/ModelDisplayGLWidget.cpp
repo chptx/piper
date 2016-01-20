@@ -3016,12 +3016,12 @@ void ModelDisplayGLWidget::repositioning(){
 								nid_content_right_leg = fem.get<GroupNode>(*it)->get();
 						}
 
-
 						main_repo.Right_Leg_Repositioning(flexion_angle, fem,  m_meta, &m_meta.m_hbm_contours);
 						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg,  fem1, m_meta, MAPPING_REPOSITIONING);
 						//					act.OnFlexionLeftLegKneeR(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
 						//					act.OnFlexionLeftLegKneeFootR(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 
+						m_meta.setids = nid_content_right_leg;
 
 						//			m_meta.setids = sidnode;
 						m_meta.m_hbm_contours.clear();
