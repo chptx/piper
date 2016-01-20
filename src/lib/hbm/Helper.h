@@ -57,7 +57,7 @@ namespace piper {
 
 		inline bool getline_skipcomments(std::ifstream &file, std::string &line, std::string& comment, unsigned int& count)
 		{
-			while (getline(file, line)) {
+			while (std::getline(file, line)) {
 				count++;
 				if (!isComment(line, comment)) {
 					line.erase(line.find_last_not_of(" \r\t") + 1);
@@ -67,7 +67,7 @@ namespace piper {
 			return false;
 		};
 		inline bool getline_skipcomments(std::ifstream &file, std::string &line, std::vector<std::string>& comment, unsigned int& count) {
-			while (!getline(file, line).eof()) {
+			while (!std::getline(file, line).eof()) {
 				count++;
 				if (!isComment(line, comment)) {
 					line.erase(line.find_last_not_of(" \r\t") + 1);
