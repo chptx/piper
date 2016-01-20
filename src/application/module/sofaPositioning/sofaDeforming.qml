@@ -121,46 +121,8 @@ Item {
                     Layout.fillWidth: true
                     title: "Control"
                     ColumnLayout {
-//                        width: parent.width
-                        RowLayout {
-//                            Layout.fillWidth: true
-                            Button {
-                                id: positioningButton
-                                text: "Positioning"
-                                tooltip: "Start/Stop the positioning process"
-                                checkable: true
-                                onCheckedChanged: {
-                                    if(sofaScene) {
-                                        sofaScene.play = positioningButton.checked;
-                                        fpsDisplay.enabled = positioningButton.checked;
-                                    }
-                                }
-
-                                Connections {
-                                    target: sofaScene
-                                    ignoreUnknownSignals: true
-                                    onPlayChanged: {
-                                        positioningButton.checked = sofaScene.play;
-                                    }
-                                }
-                            }
-                            Button {
-                                id: resetButton
-                                text: "Reset"
-                                tooltip: "Reset the positioning"
-                                onClicked: {
-                                    if(sofaScene)
-                                        sofaScene.reset();
-                                }
-                            }
-                            FPSItem {
-                                id: fpsDisplay
-                                Layout.fillWidth: true
-                                Layout.alignment: Qt.AlignRight
-                                enabled: false
-                                horizontalAlignment: Text.AlignHRight
-                                verticalAlignment: Text.AlignVCenter
-                            }
+                        SimuController {
+                            width: parent.width
                         }
                         RowLayout {
                             Layout.fillWidth: true
