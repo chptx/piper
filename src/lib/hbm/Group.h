@@ -12,6 +12,7 @@
 #include <string>
 
 
+
 namespace piper {
 	namespace hbm {
 
@@ -31,6 +32,9 @@ namespace piper {
 			// ------------- Utilities -------------
 			void addInGroup( const Id& id) {
 				this->m_def.push_back(id);
+			}
+			void addInGroup(VId& vid) {
+				m_def.insert(m_def.end(), vid.begin(), vid.end());
 			}
 			void serializeXml(tinyxml2::XMLElement* element) const {
 				tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
@@ -153,7 +157,11 @@ namespace piper {
 			void addInGroup( const Id& id) {
 				m_def.push_back( id);
 			}
-			void serializeXml(tinyxml2::XMLElement* element) const; 
+			void addInGroup(VId& vid) {
+				m_def.insert(m_def.end(), vid.begin(), vid.end());
+			}
+
+			void serializeXml(tinyxml2::XMLElement* element) const;
 
 		protected:
 			explicit GroupGroups(const Id& nid);

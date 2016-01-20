@@ -486,12 +486,15 @@ namespace piper {
 			void apply_addInGroup<T, Tadd>::Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
 				std::vector<detail::IdVendor> addvendorid;
 				vb[0]->convertIdVendor(addvendorid);
+				VId vidpiper;
 				for (std::vector<detail::IdVendor>::const_iterator iti = addvendorid.begin(); iti != addvendorid.end(); ++iti) {
 					Id idpiperadd;
 					if (searchId<Tadd>(femodel, idpiperadd, kwsource, iti->id, iti->idstr))
 						//if (femodel->getCorrespondingId<Tadd>(idpiperadd, kwsource, iti->m_id(), iti->m_idstr()))
-						femodel->get<T>(id)->addInGroup(idpiperadd);
+						vidpiper.push_back(idpiperadd);
 				}
+				femodel->get<T>(id)->addInGroup(vidpiper);
+
 			}
 
 			template<typename T>
