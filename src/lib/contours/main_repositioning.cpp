@@ -1719,9 +1719,9 @@ namespace piper {
 				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
 				modify_cord[*it] = modcord;
 			}
-			
+			meta_ent.setids = Left_dev_lower_leg_ids;
 			meta_ent.map_mod_coord = modify_cord;
-
+			
 			/*******************************************Flesh Nodes*************************************************************************/
 
 
