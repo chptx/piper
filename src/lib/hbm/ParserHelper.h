@@ -207,6 +207,7 @@ namespace piper {
 					return seed;
 				}
 			};
+
 			class vectorVar {
 
 			public:
@@ -274,7 +275,7 @@ namespace piper {
 			FixedWidth<T> fixedwidth_read(T& content, int size) { return FixedWidth<T>(content, size); }
 
 			template<class T>
-			void catchValue(std::stringstream& ss, Var<T>* var, const ParseParam& pp, const std::string& varname) {
+			void catchValue(std::string& ss, Var<T>* var, const ParseParam& pp, const std::string& varname) {
 				if (pp.m_length > 0) // fiexed format
 					catchParameterValueinLineFixeFormat(ss, var, pp);
 				else
@@ -290,23 +291,24 @@ namespace piper {
 			}
 
 			template<class T>
-			void catchParameterValueinLineFixeFormat(std::stringstream& ss, Var<T>* var, const ParseParam& pp) {
-				if (pp.m_offset > 0)
-					ss.seekg(pp.m_offset, std::ios_base::cur);
+			void catchParameterValueinLineFixeFormat(std::string& ss, Var<T>* var, const ParseParam& pp) {
 				unsigned int n = 0;
-				while ((!ss.eof()) && (n < pp.m_repeat)) {
-					ss >> fixedwidth_read(var, pp.m_length);
-					//if (pp.m_offrepeat > 0)
-					//	ss.seekg(pp.m_offrepeat, std::ios_base::cur);
-					ss.ignore(pp.m_offrepeat);
+				std::size_t start=0;
+				std::stringstream os;
+				while (n < pp.m_repeat) {
+					start = (pp.m_offset) + n * pp.m_length + pp.m_offrepeat;
+					if ((start) < ss.length()) {
+						std::stringstream os(ss.substr(start, pp.m_length));
+						os >> var;
+					}
 					n++;
 				}
 			}
 
 			template<class T>
-			void catchParameterValueinLineSeparatorFormat(std::stringstream& ss, Var<T>* var, const ParseParam& pp) {
+			void catchParameterValueinLineSeparatorFormat(std::string& ss_str, Var<T>* var, const ParseParam& pp) {
 				//find separator in line
-				std::string ss_str = ss.str();
+				//std::string ss_str = ss.str();
 				std::vector<std::string> tokens;
 				if (pp.m_sep == " ")
 					boost::split(tokens, ss_str, boost::is_any_of(pp.m_sep), boost::token_compress_on);

@@ -358,7 +358,7 @@ namespace piper {
 					// replace tabulation by white space in cur string to parse
 					replace( p->strtoparse.begin(), p->strtoparse.end(), '\t', ' ');
 				}
-				stringstream ss(p->strtoparse);
+				//stringstream ss(p->strtoparse);
 
 				if (p->isUpdating()) {
 					if ((p->updatecontext.updatelinekw.size()>0) && (*(p->updatecontext.updatelinekw.rbegin()) !=  p->strtoparse)) {
@@ -377,7 +377,7 @@ namespace piper {
 				try {
 					if (m_type==Type::UIpos) {
 						Var<unsigned int>* curvar = new Var<unsigned int>( VarBase::TypeVar::UI);
-						catchValue(ss, curvar, param, m_var);
+						catchValue(p->strtoparse, curvar, param, m_var);
 						//keep only value > 0
 						Var<unsigned int>* curvarok = new Var<unsigned int>(VarBase::TypeVar::UI);
 						for(size_t n=0; n<curvar->size(); n++) {
@@ -391,19 +391,19 @@ namespace piper {
 					}
 					else if (m_type==Type::UI) {
 						Var<unsigned int>* curvar = new Var<unsigned int>(VarBase::TypeVar::UI);
-						catchValue(ss, curvar, param, m_var);
+						catchValue(p->strtoparse, curvar, param, m_var);
 						curvar->setParam( param);
 						p->localvar.setVar( m_var, curvar);
 					}
 					else if (m_type==Type::F) {
 						Var<double>* curvar = new Var<double>(VarBase::TypeVar::F);
-						catchValue(ss, curvar, param, m_var);
+						catchValue(p->strtoparse, curvar, param, m_var);
 						curvar->setParam( param);
 						p->localvar.setVar( m_var, curvar);
 					}
 					else if (m_type==Type::C) {
 						Var<string>* curvar = new Var<string>(VarBase::TypeVar::C);
-						catchValue(ss, curvar, param, m_var);
+						catchValue(p->strtoparse, curvar, param, m_var);
 						curvar->setParam( param);
 						p->localvar.setVar( m_var, curvar);
 					}		
