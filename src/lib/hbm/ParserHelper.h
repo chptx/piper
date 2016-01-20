@@ -225,6 +225,35 @@ namespace piper {
 				std::vector<std::vector<VarBase*>> getInput(vectorVar& var) const;
 			};
 
+
+			// http://stackoverflow.com/questions/4548629/using-stringstream-instead-of-sscanf-to-parse-a-fixed-format-string
+			template<typename T>
+			struct FixedWidth {
+				T& content;
+				int size;
+				FixedWidth(T& content, int size) : content(content), size(size) {}
+				template<typename charT, typename traits>
+				friend std::basic_istream<charT, traits>& operator >>(std::basic_istream<charT, traits>& in, FixedWidth<T>& x) {
+					//std::string field;
+					//in >> std::noskipws >> std::setw(x.size) >> field;
+					//std::basic_stringstream<charT, traits> os(field);
+
+					std::streamsize dig = x.size + 1;
+					char c[250];
+					in.get(c, dig);
+					std::basic_stringstream<charT, traits> os(c);
+					if (!(os >> x.content)) {
+						in.setstate(std::ios_base::failbit);
+					}
+
+					//in.width(orig_w);
+					return in;
+				}
+			};
+
+			template<typename T>
+			FixedWidth<T> fixedwidth_read(T& content, int size) { return FixedWidth<T>(content, size); }
+
 			template<class T>
 			void catchValue(std::stringstream& ss, Var<T>* var, const ParseParam& pp, const std::string& varname) {
 				if (pp.m_length > 0) // fiexed format
@@ -275,33 +304,6 @@ namespace piper {
 					curoff = pp.m_offset + n*pp.m_offrepeat;
 				}
 			}
-			// http://stackoverflow.com/questions/4548629/using-stringstream-instead-of-sscanf-to-parse-a-fixed-format-string
-			template<typename T>
-			struct FixedWidth {
-				T& content;
-				int size;
-				FixedWidth(T& content, int size) : content(content), size(size) {}
-				template<typename charT, typename traits>
-				friend std::basic_istream<charT, traits>& operator >>(std::basic_istream<charT, traits>& in, FixedWidth<T>& x) {
-					//std::string field;
-					//in >> std::noskipws >> std::setw(x.size) >> field;
-					//std::basic_stringstream<charT, traits> os(field);
-
-					std::streamsize dig = x.size + 1;
-					char c[250];
-					in.get(c, dig);
-					std::basic_stringstream<charT, traits> os(c);
-					if (!(os >> x.content)) {
-						in.setstate(std::ios_base::failbit);
-					}
-
-					//in.width(orig_w);
-					return in;
-				}
-			};
-
-			template<typename T>
-			FixedWidth<T> fixedwidth_read(T& content, int size) { return FixedWidth<T>(content, size); }
 
 			void applyUpdateObjectMethod(ParserContext* p);
 
