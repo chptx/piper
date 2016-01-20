@@ -159,32 +159,35 @@ namespace piper {
 					}
 				}
 
-				template<class T>
-				std::istream& operator>>(std::istream& is, Var<T>* obj)
-				{
-					// read obj from stream
-					T tmp;
-					if (is >> tmp)
-						obj->m_var.push_back(tmp);
-					//obj.setValue( tmp);
-					return is;
-				}
-
-				template<class T>
-				std::ostream& operator<<(std::ostream& is, const Var<T>* obj)
-				{
-					// read obj from stream
-					for (size_t s = 0; s < obj.size(); s++) {
-						is << obj->m_var[s];
-					}
-					return is;
-				}
+				template <typename TT>
+				friend std::istream& operator>> (std::istream& is, Var<TT>* obj);
+				template <typename TT>
+				friend std::ostream& operator<< (std::ostream& is, const Var<TT>* obj);
 
 			private:
 				std::vector<T> m_var;
 			};
 
+			template<class T>
+			std::istream& operator>>(std::istream& is, Var<T>* obj)
+			{
+				// read obj from stream
+				T tmp;
+				if (is >> tmp)
+					obj->m_var.push_back(tmp);
+				//obj.setValue( tmp);
+				return is;
+			}
 
+			template<class T>
+			std::ostream& operator<<(std::ostream& is, const Var<T>* obj)
+			{
+				// read obj from stream
+				for (size_t s = 0; s < obj.size(); s++) {
+					is << obj->m_var[s];
+				}
+				return is;
+			}
 
 			struct StringHasher
 			{
