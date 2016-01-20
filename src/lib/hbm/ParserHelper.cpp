@@ -4,7 +4,6 @@
 #include "FEModel.h"
 #include "Metadata.h"
 
-#include <iostream>
 
 using namespace std;
 namespace piper {
