@@ -3055,10 +3055,10 @@ void ModelDisplayGLWidget::repositioning(){
 
 			float angle = flexion_angle;
 			// hip_part_set
-			Entity const& entity = Context::instance().model().metadata().entity("hip_part_set");
+			Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");
 			std::set<Id> sidnodes; //stores node ids in a set
 			sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
-			Entity const& entity2 = Context::instance().model().metadata().entity("lower_full_leg_hip");
+			Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");
 			//  lower_full_leg_hip
 			std::set<Id> tempselector;
 			tempselector = repo.getnodesbypart(entity2, tempselector, fem);
@@ -3213,6 +3213,7 @@ void ModelDisplayGLWidget::applyState(){
 
 		if (!MODIFIED_STATE){
 
+			std::cout << "hey";
 			Node* newnodem = new Node();
 			Id idm = newnodem->getId(); //piper id attributed to the new node
 			newnodem->setCoord(u1, u2, u3);
