@@ -3201,10 +3201,8 @@ void ModelDisplayGLWidget::applyState(){
 
     Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
 
-	if (!MODIFIED_STATE){
-		fem1.saveOriginal(sidnode, &m_meta.map_mod_coord);
-	}
-/*	sidnode = m_meta.setids;
+	double cordiX, cordiY, cordiZ;
+	sidnode = m_meta.setids;
 	for (auto iter = sidnode.begin(); iter != sidnode.end(); iter++){
 		cordiX = fem1.get<Node>(*iter)->getCoordX();
 		cordiY = fem1.get<Node>(*iter)->getCoordY();
@@ -3235,7 +3233,6 @@ void ModelDisplayGLWidget::applyState(){
 		}
 
 	}
-	*/
 	m_meta.map_mod_coord.clear();
 }
 
