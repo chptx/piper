@@ -362,7 +362,7 @@ namespace piper {
                         //std::cout << it->first << "isBones : " << anatomydb::isBone(it->first)  << std::endl;
                         if (anatomydb::isBone(it->first)) {
                             for (auto itt = it->second.groupElement3D.begin(); itt != it->second.groupElement3D.end(); ++itt) {
-                                hbm::SId vidcur = fem.get<hbm::GroupElements3D>(*itt)->get();
+                                const hbm::VId& vidcur = fem.get<hbm::GroupElements3D>(*itt)->get();
                                 vid_ignore.insert(vid_ignore.end(), vidcur.begin(), vidcur.end());
                             }
                         }

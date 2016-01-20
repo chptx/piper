@@ -1133,13 +1133,37 @@ namespace piper {
 		void FEModel::cleanEmptyGroups() {
 			vector<Id> idgrouptoerase;
 			//group Node
-			m_gnodes.delEmpty( idgrouptoerase);
+			for (auto itg = m_gnodes.begin(); itg != m_gnodes.end(); ++itg) {
+				VId& vid = m_gnodes.curDef(itg)->get();
+				std::sort(vid.begin(), vid.end());
+				VId::iterator it = std::unique(vid.begin(), vid.end());
+				vid.resize(std::distance(vid.begin(), it));
+			}
+			m_gnodes.delEmpty(idgrouptoerase);
 			//group E1D
-			m_gelem1d.delEmpty( idgrouptoerase);
+			for (auto itg = m_gelem1d.begin(); itg != m_gelem1d.end(); ++itg) {
+				VId& vid = m_gelem1d.curDef(itg)->get();
+				std::sort(vid.begin(), vid.end());
+				VId::iterator it = std::unique(vid.begin(), vid.end());
+				vid.resize(std::distance(vid.begin(), it));
+			}
+			m_gelem1d.delEmpty(idgrouptoerase);
 			//group E2D
-			m_gelem2d.delEmpty( idgrouptoerase);
+			for (auto itg = m_gelem2d.begin(); itg != m_gelem2d.end(); ++itg) {
+				VId& vid = m_gelem2d.curDef(itg)->get();
+				std::sort(vid.begin(), vid.end());
+				VId::iterator it = std::unique(vid.begin(), vid.end());
+				vid.resize(std::distance(vid.begin(), it));
+			}
+			m_gelem2d.delEmpty(idgrouptoerase);
 			//group E3D
-			m_gelem3d.delEmpty( idgrouptoerase);
+			for (auto itg = m_gelem3d.begin(); itg != m_gelem3d.end(); ++itg) {
+				VId& vid = m_gelem3d.curDef(itg)->get();
+				std::sort(vid.begin(), vid.end());
+				VId::iterator it = std::unique(vid.begin(), vid.end());
+				vid.resize(std::distance(vid.begin(), it));
+			}
+			m_gelem3d.delEmpty(idgrouptoerase);
 			//group of group
 			m_ggroup.delEmpty( idgrouptoerase);
 			//unregister groups
@@ -1148,10 +1172,13 @@ namespace piper {
 			std::sort (idgrouptoerase.begin(), idgrouptoerase.end());
 			ContGroupGroups::iterator itg;
 			for(itg=m_ggroup.begin(); itg!=m_ggroup.end(); ++itg) {
-				SId sid = m_ggroup.curDef( itg)->get();
-				SId newsid;
-				set_difference (sid.begin(), sid.end(), idgrouptoerase.begin(), idgrouptoerase.end(), inserter(newsid, newsid.end()));
-				m_ggroup.curDef( itg)->set( newsid);
+				VId& vid = m_ggroup.curDef( itg)->get();
+				VId newvid;
+				std::sort(vid.begin(), vid.end());
+				VId::iterator it=std::unique(vid.begin(), vid.end());
+				vid.resize(std::distance(vid.begin(), it));
+				set_difference(vid.begin(), vid.end(), idgrouptoerase.begin(), idgrouptoerase.end(), std::back_inserter(newvid));
+				m_ggroup.curDef( itg)->set( newvid);
 			}
 		}
 

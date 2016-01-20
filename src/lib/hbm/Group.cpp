@@ -32,11 +32,11 @@ namespace piper {
 
 		GroupElements3D::GroupElements3D(const Id& nid): Group< Element3D, GroupId>( nid) {};	
 
-		GroupGroups::GroupGroups(): MeshComponentIdName<SId, GroupId>() {}
+		GroupGroups::GroupGroups(): MeshComponentIdName<VId, GroupId>() {}
 
-		GroupGroups::GroupGroups(tinyxml2::XMLElement* element): MeshComponentIdName<SId, GroupId>( true) {parseXml( element);}
+		GroupGroups::GroupGroups(tinyxml2::XMLElement* element): MeshComponentIdName<VId, GroupId>( true) {parseXml( element);}
 
-		GroupGroups::GroupGroups(const Id& nid): MeshComponentIdName<SId, GroupId>( nid) {};
+		GroupGroups::GroupGroups(const Id& nid): MeshComponentIdName<VId, GroupId>( nid) {};
 
 		void GroupGroups::serializeXml(tinyxml2::XMLElement* element) const {
 			tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");

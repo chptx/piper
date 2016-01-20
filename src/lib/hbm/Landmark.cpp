@@ -122,8 +122,8 @@ void Landmark::gatherNodesCoord(FEModel const& fem, VCoord& coords) const
     for (SId::const_iterator it=node.begin(); it!=node.end(); ++it)
         coords.push_back(fem.getNode(*it).get());
     for (SId::const_iterator it1=groupNode.begin(); it1!=groupNode.end(); ++it1) {
-        SId currentGroupNode = fem.getGroupNode(*it1).get();
-        for (SId::const_iterator it2=currentGroupNode.begin(); it2!=currentGroupNode.end(); ++it2)
+        const VId& currentGroupNode = fem.getGroupNode(*it1).get();
+        for (VId::const_iterator it2=currentGroupNode.begin(); it2!=currentGroupNode.end(); ++it2)
             coords.push_back(fem.getNode(*it2).get());
     }
 }

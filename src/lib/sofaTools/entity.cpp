@@ -14,7 +14,7 @@ std::vector<unsigned int> getEntityNodesIndex(std::string const& entityName, hbm
     hbm::HumanBodyModel const& model = Context::instance().model();
     hbm::Entity const& entity = model.metadata().entity(entityName);
 
-    hbm::SId const& nodesId = model.fem().getGroupNode(groupId).get();
+    hbm::VId const& nodesId = model.fem().getGroupNode(groupId).get();
     std::map<hbm::Id, unsigned int> const& nodesIdToIndex = entity.getEnvelopNodesToIndexMap(model.fem());
 
     // fill the index vector

@@ -155,7 +155,7 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
 
     if (groupElement2D.size() > 0 ) {
         for (auto it1 = groupElement2D.begin(); it1 != groupElement2D.end(); ++it1) {
-            SId sid = femodel.getGroupElements2D(*it1).get();
+            const VId& sid = femodel.getGroupElements2D(*it1).get();
             for(auto it2=sid.begin(); it2!=sid.end(); ++it2) {
                 v2d.push_back( femodel.getElement2D(*it2).get());
             }
@@ -169,7 +169,7 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
     if (spy && groupElement3D.size() > 0) {
         std::vector<ElemDef> v3d, v2dadd;
         for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
-            SId sid = femodel.getGroupElements3D(*it).get();
+            const VId& sid = femodel.getGroupElements3D(*it).get();
             for(auto it=sid.begin(); it!=sid.end(); ++it) {
                 v3d.push_back( femodel.getElement3D(*it).get());
             }
@@ -209,19 +209,19 @@ VId Entity::getEntityNodesIds(const FEModel& femodel) const{
     VId nodeids;
     std::vector<const ElemDef*> vdelemdef;
     for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
-        SId sid = femodel.getGroupElements3D(*it).get();
+        const VId& sid = femodel.getGroupElements3D(*it).get();
         for (auto it = sid.begin(); it != sid.end(); ++it) {
             nodeids.insert(nodeids.end(), femodel.getElement3D(*it).get().begin(), femodel.getElement3D(*it).get().end());
         }
     }
     for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
-        SId sid = femodel.getGroupElements2D(*it).get();
+		const VId& sid = femodel.getGroupElements2D(*it).get();
         for (auto it = sid.begin(); it != sid.end(); ++it) {
             nodeids.insert(nodeids.end(), femodel.getElement2D(*it).get().begin(), femodel.getElement2D(*it).get().end());
         }
     }
     for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
-        SId sid = femodel.getGroupElements1D(*it).get();
+		const VId& sid = femodel.getGroupElements1D(*it).get();
         for (auto it = sid.begin(); it != sid.end(); ++it) {
             nodeids.insert(nodeids.end(), femodel.getElement1D(*it).get().begin(), femodel.getElement1D(*it).get().end());
         }

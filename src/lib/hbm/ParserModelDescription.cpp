@@ -120,8 +120,8 @@ namespace piper {
 						else if (femodel->idExist<GroupGroups>( it->k, it->idv.id, it->idv.idstr)) {
                             if (!isAuto()) {
 								newentity.setName( name);
-								set<Id> vgid=femodel->get<GroupGroups>( it->k, it->idv.id, it->idv.idstr)->get();
-								for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
+								VId& vgid=femodel->get<GroupGroups>( it->k, it->idv.id, it->idv.idstr)->get();
+								for(VId::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
 									if (femodel->idExist<GroupNode>( *itg))
 										newentity.groupNode.insert( *itg);
 									else if (femodel->idExist<GroupElements1D>(*itg))
@@ -136,8 +136,8 @@ namespace piper {
 							else {
 
 								newentity.setName( femodel->get<GroupGroups>( it->k, it->idv.id, it->idv.idstr)->getName());
-								set<Id> vgid=femodel->get<GroupGroups>( it->k, it->idv.id, it->idv.idstr)->get();
-								for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
+								VId& vgid=femodel->get<GroupGroups>( it->k, it->idv.id, it->idv.idstr)->get();
+								for(VId::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
 									if (femodel->idExist<GroupNode>( *itg))
 										newentity.groupNode.insert( *itg);
 									else if (femodel->idExist<GroupElements1D>(*itg))

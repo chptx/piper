@@ -190,7 +190,7 @@ TEST(getEntityEnvelop, HumanBodyModel_test) {
 
 	std::vector<ElemDef> v3d, v2d;
 	for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
-		SId sid = hbm.fem().getGroupElements3D(*it).get();
+		VId sid = hbm.fem().getGroupElements3D(*it).get();
 		for(auto it=sid.begin(); it!=sid.end(); ++it) {
 			v3d.push_back( hbm.fem().getElement3D(*it).get());	
 		}
