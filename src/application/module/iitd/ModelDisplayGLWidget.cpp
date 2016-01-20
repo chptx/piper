@@ -3051,14 +3051,14 @@ void ModelDisplayGLWidget::repositioning(){
 		if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip") && m_meta.hasLandmark("flexion_axis_hip_a") && m_meta.hasLandmark("flexion_axis_hip_b")){
 
 			Context::log() << "Left Hip Repositioning starts for angle " << flexion_angle << lendl;
-//			Context::log() << timeBeginPeriod << lendl;
+			//			Context::log() << timeBeginPeriod << lendl;
 
 			float angle = flexion_angle;
 			// hip_part_set
-            Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");
+			Entity const& entity = Context::instance().model().metadata().entity("hip_part_set");
 			std::set<Id> sidnodes; //stores node ids in a set
 			sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
-            Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");
+			Entity const& entity2 = Context::instance().model().metadata().entity("lower_full_leg_hip");
 			//  lower_full_leg_hip
 			std::set<Id> tempselector;
 			tempselector = repo.getnodesbypart(entity2, tempselector, fem);
@@ -3067,9 +3067,7 @@ void ModelDisplayGLWidget::repositioning(){
 			hip_test.insert(sidnodes.begin(), sidnodes.end());
 			/* backup_concept*/
 			std::vector<Node*> hip_node_set;
-			fem1.backupCoord(hip_test, &m_meta.map_mod_coord);
-			m_meta.m_state = true;
-/*			for (auto it = hip_test.begin(); it != hip_test.end(); it++)
+			for (auto it = hip_test.begin(); it != hip_test.end(); it++)
 			{
 				hip_node_set.push_back(fem1.get<Node>(*it));
 				double cordiZ = fem.get<Node>(*it)->getCoordZ();
@@ -3078,33 +3076,32 @@ void ModelDisplayGLWidget::repositioning(){
 				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
 				m_meta.map_mod_coord[*it] = modcord;
 			}
-*/
 			/*backup_concept*/
 
 
 
 
-//			main_repo.DelaunayHipRepositioning(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
+			//			main_repo.DelaunayHipRepositioning(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
 
 
-//@a			main_repo.Left_Hip_Repositioning(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+			//@a			main_repo.Left_Hip_Repositioning(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 
 
 
-//@b			main_repo.HipContourRepos(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+			//@b			main_repo.HipContourRepos(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 
 
-//			main_repo.ReposContourHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+			//			main_repo.ReposContourHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 
 			main_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 
 			main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 
 
-//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+			//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 			m_meta.setids.clear();
-//			m_meta.setids = hip_test;
-//			Context::log() << timeEndPeriod << lendl;
+			//			m_meta.setids = hip_test;
+			//			Context::log() << timeEndPeriod << lendl;
 			m_meta.m_hbm_contours.clear();
 			contour_poly.clear();
 			contour_plane_new.clear();
