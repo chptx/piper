@@ -9,7 +9,7 @@ import SofaWidgets 1.0
 import SofaScene 1.0
 import SofaApplication 1.0
 
-import piper.QTargetLoader 1.0
+//import piper.QTargetLoader 1.0
 
 Item {
 
@@ -82,78 +82,8 @@ Item {
                 title: "Control"
                 ColumnLayout {
                     width: parent.width
-                    RowLayout {
+                    SimuController {
                         width: parent.width
-                        Button {
-                            id: positioningButton
-                            text: "Positioning"
-                            tooltip: "Start/Stop the positioning process"
-                            checkable: true
-                            onCheckedChanged: {
-                                if(sofaScene) {
-                                    sofaScene.play = positioningButton.checked;
-                                    fpsDisplay.enabled = positioningButton.checked;
-                                }
-                            }
-
-                            Connections {
-                                target: sofaScene
-                                onPlayChanged: {
-                                    positioningButton.checked = sofaScene.play;
-                                }
-                            }
-                        }
-                        CheckBox {
-                            id: positioningAutoStop
-                            checked: false
-                            text: "auto stop"
-                        }
-                        Connections {
-                            target: sofaScene
-                            onPlayChanged: {
-                                if (positioningAutoStop.checked && sofaScene.play)
-                                    context.logStart("Positioning");
-                                if (positioningAutoStop.checked && !sofaScene.play)
-                                    context.logDone();
-                            }
-                            onStepEnd: {
-                                if (positioningAutoStop.checked && sofaScene.dataValue("@/odesolver.lastVelocity") < 1e-6) // TODO: threshold as a user parameter ?
-                                    sofaScene.play = false;
-                            }
-                        }
-
-                        FPSItem {
-                            id: fpsDisplay
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignRight
-                            enabled: false
-                            horizontalAlignment: Text.AlignHRight
-                            verticalAlignment: Text.AlignVCenter
-                        }
-                        Button {
-                            id: resetButton
-                            text: "Reset"
-                            tooltip: "Reset the positioning"
-                            Layout.alignment: Qt.AlignRight
-                            onClicked: {
-                                if(sofaScene)
-                                    sofaScene.reset();
-                            }
-                        }
-                    }
-                    RowLayout {
-                        Switch {
-//                            tooltip: "Enable/Disable bone collision"
-                            checked: moduleParameter.PhysPosi_boneCollision
-                            enabled: moduleParameter.PhysPosi_boneCollision
-                            onCheckedChanged: {
-                                if (sofaScene.ready)
-                                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setBoneCollision", checked);
-                            }
-                        }
-                        Label {
-                            text: "Bone collision"
-                        }
                     }
                     Button {
                         Layout.alignment: Qt.AlignRight
