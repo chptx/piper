@@ -2946,7 +2946,6 @@ void ModelDisplayGLWidget::repositioning(){
 //					act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 
 
-					m_meta.setids.clear();
 					//			m_meta.setids = sidnode;
 					m_meta.m_hbm_contours.clear();
 					contour_poly.clear();
@@ -2988,7 +2987,6 @@ void ModelDisplayGLWidget::repositioning(){
 						//					act.OnFlexionLeftLegKneeFootR(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 
 
-						m_meta.setids.clear();
 						//			m_meta.setids = sidnode;
 						m_meta.m_hbm_contours.clear();
 						contour_poly.clear();
@@ -3024,7 +3022,6 @@ void ModelDisplayGLWidget::repositioning(){
 						//					act.OnFlexionLeftLegKneeFootR(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 
 
-						m_meta.setids.clear();
 						//			m_meta.setids = sidnode;
 						m_meta.m_hbm_contours.clear();
 						contour_poly.clear();
@@ -3099,9 +3096,9 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 			//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-			m_meta.setids.clear();
 			//			m_meta.setids = hip_test;
 			//			Context::log() << timeEndPeriod << lendl;
+			m_meta.setids = hip_test;
 			m_meta.m_hbm_contours.clear();
 			contour_poly.clear();
 			contour_plane_new.clear();
@@ -3191,7 +3188,10 @@ void ModelDisplayGLWidget::applyState(){
 	mod_elt_bar.clear();
 	mod_vtriangles.clear();
 	mod_vquadtriangles.clear();
-
+	std::ofstream file_comp1("file_comp1.txt");
+	std::ofstream file_comp2("file_comp2.txt");
+	std::ofstream file_comp3("file_comp3.txt");
+	std::ofstream file_comp4("file_comp4.txt");
 
     FEModel const& fem = Context::instance().project().model().fem(); //shortcut
     FEModel& fem1 = Context::instance().project().model().fem(); //shortcut
@@ -3211,6 +3211,9 @@ void ModelDisplayGLWidget::applyState(){
 		double a1, a2, a3;
 
 
+		file_comp1 << cordiX << "   "  << cordiY << "   "  << cordiZ << "   " << std::endl;
+		file_comp2 << u1 << "   " << u2 << "   " << u3 << "   " << std::endl;
+
 		if (!MODIFIED_STATE){
 
 			std::cout << "hey";
@@ -3228,9 +3231,15 @@ void ModelDisplayGLWidget::applyState(){
 
 			fem1.get<Node>(*iter)->setCoord(a1, a2, a3);
 
+			file_comp3 << fem1.get<Node>(*iter)->getCoordX() << "   " << fem1.get<Node>(*iter)->getCoordY() << "   " << fem1.get<Node>(*iter)->getCoordZ() << "   " << std::endl;
+			file_comp4 << m_meta.map_mod_coord[*iter].modx << "   " << m_meta.map_mod_coord[*iter].mody << "   " << m_meta.map_mod_coord[*iter].modz << "   " << std::endl;
+
+
+
 		}
 
 	}
+	m_meta.setids.clear();
 	m_meta.map_mod_coord.clear();
 }
 
