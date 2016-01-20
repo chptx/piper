@@ -46,15 +46,20 @@ namespace piper {
 		}
 
 		template< typename Tcomponent>
-		void MeshComponentContainer< Tcomponent>::setEntity( Tcomponent* entity) {
-			MeshComponentContainer< Tcomponent>::iterator it = std::lower_bound(container.begin(), container.end(),
-				entity->getId(), OrderContainer<Tcomponent>());
-			if (it != container.end() && (*it)->getId() == entity->getId())
-			{
-				delete (*it);
-				container.insert(it, entity);
+		void MeshComponentContainer< Tcomponent>::setEntity(Tcomponent* entity) {
+			if (!container.empty() && container.back()->getId() < entity->getId()) {
+				container.push_back(entity);
 			}
-			else container.insert(it, entity);
+			else {
+				MeshComponentContainer< Tcomponent>::iterator it = std::lower_bound(container.begin(), container.end(),
+					entity->getId(), OrderContainer<Tcomponent>());
+				if (it != container.end() && (*it)->getId() == entity->getId())
+				{
+					delete (*it);
+					container.insert(it, entity);
+				}
+				else container.insert(it, entity);
+			}
 		}
 
 		template< typename Tcomponent>
