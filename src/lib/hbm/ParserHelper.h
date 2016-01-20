@@ -22,6 +22,8 @@
 #include <unordered_map>
 #include <string>
 #include <set>
+#include <iostream>
+
 
 namespace piper {
 	namespace hbm {
