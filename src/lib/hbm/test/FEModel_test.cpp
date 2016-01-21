@@ -92,7 +92,7 @@ protected:
 			kwge3d.push_back("GROUP");
 			nbg3d=3;
 			kwgg.push_back("GROUP");
-			nbgg=11;
+			nbgg=12;
 			// nb frame
 			nbfr=5;
 			kwframe.push_back("FRAME");

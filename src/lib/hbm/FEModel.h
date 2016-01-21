@@ -410,13 +410,18 @@ namespace piper {
 			//ModelWriter* modelwriter;
 			//ModelReader* modelreader;
 
-			IdRegistrator<Node> m_registorNode;
-			IdRegistrator<Element1D> m_registorElement1D;
-			IdRegistrator<Element2D> m_registorElement2D;
-			IdRegistrator<Element3D> m_registorElement3D;
-			IdRegistrator<GroupId> m_registorGroup;
-			IdRegistrator<Frame> m_registorFrame;
-			IdRegistrator<FEModelParameter> m_registorModelparameter;
+			IdRegistrator<Node, Node > m_registorNode;
+			IdRegistrator<Element1D, Element1D> m_registorElement1D;
+			IdRegistrator<Element2D, Element2D> m_registorElement2D;
+			IdRegistrator<Element3D, Element3D> m_registorElement3D;
+			IdRegistrator<GroupId,GroupNode> m_registorGroupNode;
+			IdRegistrator<GroupId, GroupElements1D> m_registorGroupE1D;
+			IdRegistrator<GroupId, GroupElements2D> m_registorGroupE2D;
+			IdRegistrator<GroupId, GroupElements3D> m_registorGroupE3D;
+			IdRegistrator<GroupId, GroupGroups> m_registorGroupGroup;
+			IdRegistrator<Frame, Frame> m_registorFrame;
+			IdRegistrator<FEModelParameter, FEModelParameter> m_registorModelparameter;
+
 
 	};
 
