@@ -54,8 +54,6 @@ namespace piper {
 
 			friend class MeshDefNID;
 			friend class MeshDefINDEX;
-			//friend class ModelReader;
-			//friend class ModelWriter;
 			friend class parser::Associationparameter; //\todo erwan: bad design....
             friend vtkUnstructuredGridPIPER;
 

@@ -272,33 +272,33 @@ namespace piper {
 			};
 
 
-			// http://stackoverflow.com/questions/4548629/using-stringstream-instead-of-sscanf-to-parse-a-fixed-format-string
-			template<typename T>
-			struct FixedWidth {
-				T& content;
-				int size;
-				FixedWidth(T& content, int size) : content(content), size(size) {}
-				template<typename charT, typename traits>
-				friend std::basic_istream<charT, traits>& operator >>(std::basic_istream<charT, traits>& in, FixedWidth<T>& x) {
-					//std::string field;
-					//in >> std::noskipws >> std::setw(x.size) >> field;
-					//std::basic_stringstream<charT, traits> os(field);
+			//// http://stackoverflow.com/questions/4548629/using-stringstream-instead-of-sscanf-to-parse-a-fixed-format-string
+			//template<typename T>
+			//struct FixedWidth {
+			//	T& content;
+			//	int size;
+			//	FixedWidth(T& content, int size) : content(content), size(size) {}
+			//	template<typename charT, typename traits>
+			//	friend std::basic_istream<charT, traits>& operator >>(std::basic_istream<charT, traits>& in, FixedWidth<T>& x) {
+			//		//std::string field;
+			//		//in >> std::noskipws >> std::setw(x.size) >> field;
+			//		//std::basic_stringstream<charT, traits> os(field);
 
-					std::streamsize dig = x.size + 1;
-					char c[250];
-					in.get(c, dig);
-					std::basic_stringstream<charT, traits> os(c);
-					if (!(os >> x.content)) {
-						in.setstate(std::ios_base::failbit);
-					}
+			//		std::streamsize dig = x.size + 1;
+			//		char c[250];
+			//		in.get(c, dig);
+			//		std::basic_stringstream<charT, traits> os(c);
+			//		if (!(os >> x.content)) {
+			//			in.setstate(std::ios_base::failbit);
+			//		}
 
-					//in.width(orig_w);
-					return in;
-				}
-			};
+			//		//in.width(orig_w);
+			//		return in;
+			//	}
+			//};
 
-			template<typename T>
-			FixedWidth<T> fixedwidth_read(T& content, int size) { return FixedWidth<T>(content, size); }
+			//template<typename T>
+			//FixedWidth<T> fixedwidth_read(T& content, int size) { return FixedWidth<T>(content, size); }
 
 			template<class T>
 			void catchValue(std::string& ss, Var<T>* var, const ParseParam& pp, const std::string& varname) {
@@ -441,25 +441,10 @@ namespace piper {
 			};
 
 			//template<typename T>
-			//struct  apply_setCenter {
-			//	static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+			//struct  apply_setFrame {
+			//	static void Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
 			//};
 
-			//template<typename T>
-			//struct  apply_setAxis {
-			//	static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
-			//};
-
-
-			template<typename T>
-			struct  apply_setFrame {
-				static void Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
-			};
-
-			//template<typename T>
-			//struct  apply_setDof {
-			//	static void Apply( const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
-			//};
 
 			template<typename T>
 			struct  apply_setValue {

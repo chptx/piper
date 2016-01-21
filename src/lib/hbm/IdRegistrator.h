@@ -144,7 +144,6 @@ namespace piper {
 			friend class piper::hbm::parser::Associationparameter; //\todo erwan: bad design....
 			typedef boost::unordered_map<detail::IdVendor, TT*, detail::IdVendorHasher> map_idv;
 			typedef boost::unordered_map<std::string, map_idv, detail::KwHasher> map_kw;
-			//typedef std::unordered_map<int, detail::IdFormat> map_id;
 
 
 		public:
@@ -156,7 +155,6 @@ namespace piper {
 
 		private:
 			map_kw m_registered;
-			//map_id m_map_id_idf;
 			std::string infoIds() const;
 			std::string infoId(Id const& id) const;
 

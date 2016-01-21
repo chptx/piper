@@ -120,29 +120,6 @@ std::vector<ElemDef> const& Entity::getEnvelopElements(const FEModel& femodel) c
     return m_envelopElements;
 }
 
-//void Entity::getEntityEnvelop( FEModel& femenv, const FEModel& femodel) const {
-//    std::vector<ElemDef> env;
-//    getEntityEnvelop( env, femodel);
-
-//    Id offsetidnode=femodel.getNodes().getMaxId();
-//    Id offsetidelement2D=femodel.getElements2D().getMaxId();
-//    SId nid;
-
-//    unsigned int count2d=1;
-//    for(auto it=env.begin(); it!=env.end(); ++it) {
-//        ElemDef curelem=*it;
-//        for (auto itt=curelem.begin(); itt!=curelem.end(); ++itt)
-//            *itt+=offsetidnode;
-//        femenv.set<Element2D>( new Element2D( offsetidelement2D+count2d, curelem));
-//        std::copy( femenv.get<Element2D>( offsetidelement2D+count2d)->get().begin(), femenv.get<Element2D>( offsetidelement2D+count2d)->get().end(), std::inserter( nid, nid.end() ) );
-//        count2d++;
-//    }
-//    // add node in fementity
-//    for(auto it=nid.begin(); it!=nid.end(); ++it) {
-//        femenv.set<Node>( new Node( *it, femodel.getNode( (*it)-offsetidnode)->get()));
-//    }
-//}
-
 void Entity::computeEntityEnvelop( const FEModel& femodel) const
 {
     m_envelopElements.clear();

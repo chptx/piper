@@ -12,38 +12,6 @@ namespace piper {
 		namespace parser {
 
 
-			//template< typename T>
-			//T* searchId(FEModel* fem, const std::set<std::string>& key, const Id& id, const std::string& idstr) {
-			//	for (std::set<std::string>::const_iterator it = key.begin(); it != key.end(); ++it) {
-			//		T* cur = fem->get<T>(*it, id, idstr);
-			//		if (cur!=nullptr)
-			//			return cur;
-			//	}
-			//	return nullptr;
-			//}
-
-			//template< typename T>
-			//T* searchId(FEModel* fem, Id& idcomp, const std::set<std::string>& key, const std::string& idstr, const Id& id) {
-			//	return searchId<T>(fem, key, id, idstr);
-			//}
-
-
-			//template< typename T>
-			//bool searchId(Id& idpiper, const FEModel* fem, const std::set<std::string>& key, const Id& id, const std::string& idstr) {
-			//	for (std::set<std::string>::const_iterator it = key.begin(); it != key.end(); ++it) {
-			//		if (fem->getCorrespondingId<T>(idpiper, *it, id, idstr)) {
-			//			return true;
-			//		}
-			//	}
-			//	return false;
-			//}
-
-			//template< typename T>
-			//bool searchId(Id& idpiper, const FEModel* fem, Id& idcomp, const std::set<std::string>& key, const std::string& idstr, const Id& id) {
-			//	return searchId<T>(idpiper, fem, key, id, idstr);
-
-			//}
-
 
 			template< typename T>
 			void Factory<T>::Register(const std::string& key, T* obj)
@@ -75,28 +43,6 @@ namespace piper {
 
 
 
-			//template<class T>
-			//std::istream& operator>>(std::istream& is, Var<T>* obj)
-			//{
-			//	// read obj from stream
-			//	T tmp;
-			//	if (is >> tmp)
-			//		obj->m_var.push_back(tmp);
-			//	//obj.setValue( tmp);
-			//	return is;
-			//}
-
-			//template<class T>
-			//std::ostream& operator<<(std::ostream& is, const Var<T>* obj)
-			//{
-			//	// read obj from stream
-			//	for (size_t s = 0; s < obj.size(); s++) {
-			//		is << obj->m_var[s];
-			//	}
-			//	return is;
-			//}
-
-
 
 			template<class T> const T& VarBase::get(const int& n) const
 			{
@@ -110,62 +56,6 @@ namespace piper {
 			{
 				return dynamic_cast<Var<T>&>(*this).setValue(rhs);
 			}
-
-
-			//template<class T>
-			//void catchValue(std::stringstream& ss, Var<T>* var, const ParseParam& pp, const std::string& varname) {
-			//	if (pp.m_length > 0) // fiexed format
-			//		catchParameterValueinLineFixeFormat(ss, var, pp);
-			//	else
-			//		catchParameterValueinLineSeparatorFormat(ss, var, pp);
-			//	if (var->size() == 0) {
-			//		catchParameterValueinLineFixeFormat(ss, var, pp);
-			//		std::stringstream str;
-			//		str << "Variable: " << varname << ": exptected size (" << pp.m_repeat << ") is not respected - current size(" << var->size() << ")" << std::endl;
-			//		throw std::runtime_error(str.str().c_str());
-			//		return;
-			//	}
-
-			//}
-
-			//template<class T>
-			//void catchParameterValueinLineFixeFormat(std::stringstream& ss, Var<T>* var, const ParseParam& pp) {
-			//	if (pp.m_offset > 0)
-			//		ss.seekg(pp.m_offset, std::ios_base::cur);
-			//	unsigned int n = 0;
-			//	while ((!ss.eof()) && (n < pp.m_repeat)) {
-			//		ss >> fixedwidth_read(var, pp.m_length);
-			//		//if (pp.m_offrepeat > 0)
-			//		//	ss.seekg(pp.m_offrepeat, std::ios_base::cur);
-			//		ss.ignore(pp.m_offrepeat);
-			//		n++;
-			//	}
-			//}
-
-			//template<class T>
-			//void catchParameterValueinLineSeparatorFormat(std::stringstream& ss, Var<T>* var, const ParseParam& pp) {
-			//	//find separator in line
-			//	std::string ss_str = ss.str();
-			//	std::vector<std::string> tokens;
-			//	if (pp.m_sep == " ")
-			//		boost::split(tokens, ss_str, boost::is_any_of(pp.m_sep), boost::token_compress_on);
-			//	else
-			//		boost::split(tokens, ss_str, boost::is_any_of(pp.m_sep));
-			//	//catch  just after the offset sperator
-			//	unsigned int n = 0;
-			//	unsigned int curoff = pp.m_offset;
-			//	while ((curoff < tokens.size()) && (n < pp.m_repeat)) {
-
-			//		std::stringstream os(tokens[curoff]);
-			//		os >> var;
-			//		n++;
-			//		curoff = pp.m_offset + n*pp.m_offrepeat;
-			//	}
-			//}
-
-
-
-
 
 
 			template<typename T>
@@ -345,9 +235,6 @@ namespace piper {
 					Node* ndorg = new Node();
 					ndorg->setCoord(coord[0], coord[1], coord[2]);
 					femodel->registerComponent(ndorg, oss.str());
-					//Node* ndorg=new Node(oss.str() );
-					//ndorg->setCoord( coord[0],coord[1],coord[2]);
-					//femodel->set( ndorg);
 					femodel->get<T>(id)->setOrigin(ndorg->getId());
 				}
 				else if (type == "vector") {
@@ -361,9 +248,6 @@ namespace piper {
 					Node* ndorg = new Node();
 					ndorg->setCoord(coord[0], coord[1], coord[2]);
 					femodel->registerComponent(ndorg, oss.str());
-					//Node* ndorg=new Node("NodeCreateforFrame");
-					//ndorg->setCoord( coord[0],coord[1],coord[2]);
-					//femodel->set( ndorg);
 					femodel->get<T>(id)->setOrigin(ndorg->getId());
 				}
 			}
@@ -386,9 +270,6 @@ namespace piper {
 					Node* ndfa = new Node();
 					ndfa->setCoord(coord[0], coord[1], coord[2]);
 					femodel->registerComponent(ndfa, oss.str());
-					//Node* ndfa=new Node(oss.str());
-					//ndfa->setCoord( coord[0],coord[1],coord[2]);
-					//femodel->set( ndfa);
 					femodel->get<T>(id)->setFirstDirection(ndfa->getId());
 				}
 				else if (type == "vector") {
@@ -411,8 +292,6 @@ namespace piper {
 					Node* ndfa = new Node();
 					ndfa->setCoord(coord[0], coord[1], coord[2]);
 					femodel->registerComponent(ndfa, oss.str());
-					//Node* ndfa = new Node("NodeCreateforFrame");
-					//ndfa->setCoord( coord[0],coord[1],coord[2]);
 					//femodel->set( ndfa);
 					femodel->get<T>(id)->setFirstDirection(ndfa->getId());
 				}
@@ -436,10 +315,6 @@ namespace piper {
 					Node* ndpl = new Node();
 					ndpl->setCoord(coord[0], coord[1], coord[2]);
 					femodel->registerComponent(ndpl, oss.str());
-
-					//Node* ndpl=new Node(oss.str());
-					//ndpl->setCoord( coord[0],coord[1],coord[2]);
-					//femodel->set( ndpl);
 					femodel->get<T>(id)->setSecondDirection(ndpl->getId());
 				}
 				else if (type == "vector") {
@@ -462,9 +337,6 @@ namespace piper {
 					Node* ndpl = new Node();
 					ndpl->setCoord(coord[0], coord[1], coord[2]);
 					femodel->registerComponent(ndpl, oss.str());
-					//Node* ndpl = new Node("NodeCreateforFrame");
-					//ndpl->setCoord( coord[0],coord[1],coord[2]);
-					//femodel->set( ndpl);
 					femodel->get<T>(id)->setFirstDirection(ndpl->getId());
 				}
 			}
@@ -513,49 +385,34 @@ namespace piper {
 
 			}
 
-			template<typename T>
-			void apply_setFrame<T>::Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
-				//std::vector<IdVendor> addvendorid;
-				//vb[0]->convertIdVendor( addvendorid);
-				//Id idframe;
-				//if (IdGenerator<Frame>::searchId(idframe, kwsource, addvendorid[0])) {
-				//	Eigen::Quaternion<double> quat=femodel->getFrameOrientation( idframe);
-				//	Eigen::Matrix3d orient =  quat.toRotationMatrix();
-				//	Coord org=femodel->getFrameOrigin( idframe);
-				//	std::vector<double> coord;
-				//	coord.push_back(org[0]+orient(0,0));
-				//	coord.push_back(org[1]+orient(0,1));
-				//	coord.push_back(org[2]+orient(0,2));					
-				//	//Id idaxe=Node::getIdfromIdFormat( detail::IdFormat("NodeCreateforJoint",femodel->getNodes().getMaxId()+1));
-				//	Node* nd=new Node( "NodeCreateforJoint");
-				//	nd->setCoord( coord[0], coord[1], coord[2]);
-				//	femodel->set( nd);
-				//	//femodel->get<T>( id)->addNodeDef( idaxe);
-				//}
-			}
+			//template<typename T>
+			//void apply_setFrame<T>::Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
+			//	//std::vector<IdVendor> addvendorid;
+			//	//vb[0]->convertIdVendor( addvendorid);
+			//	//Id idframe;
+			//	//if (IdGenerator<Frame>::searchId(idframe, kwsource, addvendorid[0])) {
+			//	//	Eigen::Quaternion<double> quat=femodel->getFrameOrientation( idframe);
+			//	//	Eigen::Matrix3d orient =  quat.toRotationMatrix();
+			//	//	Coord org=femodel->getFrameOrigin( idframe);
+			//	//	std::vector<double> coord;
+			//	//	coord.push_back(org[0]+orient(0,0));
+			//	//	coord.push_back(org[1]+orient(0,1));
+			//	//	coord.push_back(org[2]+orient(0,2));					
+			//	//	//Id idaxe=Node::getIdfromIdFormat( detail::IdFormat("NodeCreateforJoint",femodel->getNodes().getMaxId()+1));
+			//	//	Node* nd=new Node( "NodeCreateforJoint");
+			//	//	nd->setCoord( coord[0], coord[1], coord[2]);
+			//	//	femodel->set( nd);
+			//	//	//femodel->get<T>( id)->addNodeDef( idaxe);
+			//	//}
+			//}
 
 			template<typename T>
 			void apply_setValue<T>::Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel) {
 				std::string paramname = vb[1]->get<std::string>(0);
 				std::vector<double> value = vb[0]->get<double>();
-				//femodel->get<T>( id)->setValue( paramname, value);
 				femodel->setParametersValue(id, paramname, value);
 			}
 
-			//template<typename T>
-			//std::vector<Id> chekIdtoUpdate( const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw) { 
-			//	std::vector<Id> vidpiper;
-			//	T* curobj=nullptr;
-			//             std::vector<VarBase*> loc = localvar.getVar( methodinfo.method_input[0]);
-
-			//	for (std::vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv) {
-			//		Id id;
-			//		std::vector<piper::hbm::detail::IdVendor> idv;
-			//		(*itv)->convertIdVendor( idv);
-			//		id = femodel->get<T>( kw, idv[0].m_id(), idv[0].m_idstr())->getId() ;
-			//		vidpiper.push_back( id);
-			//	}
-			//	return vidpiper;
 
 			//}
 
