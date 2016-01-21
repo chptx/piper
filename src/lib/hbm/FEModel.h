@@ -364,6 +364,7 @@ namespace piper {
             void setMeshDef_INDEX();
         
             VId freenodes() const;
+
         private:
 
 			void setMeshDef_type(const MeshDefType meshdeftype);
@@ -408,6 +409,7 @@ namespace piper {
 			//ModelWriter* modelwriter;
 			//ModelReader* modelreader;
 
+<<<<<<< HEAD
 			IdRegistrator<Node, Node > m_registorNode;
 			IdRegistrator<Element1D, Element1D> m_registorElement1D;
 			IdRegistrator<Element2D, Element2D> m_registorElement2D;
@@ -421,7 +423,18 @@ namespace piper {
 			IdRegistrator<FEModelParameter, FEModelParameter> m_registorModelparameter;
 
 
+=======
+			IdRegistrator<Node> m_registorNode;
+			IdRegistrator<Element1D> m_registorElement1D;
+			IdRegistrator<Element2D> m_registorElement2D;
+			IdRegistrator<Element3D> m_registorElement3D;
+			IdRegistrator<GroupId> m_registorGroup;
+			IdRegistrator<Frame> m_registorFrame;
+			IdRegistrator<FEModelParameter> m_registorModelparameter;
+			
+>>>>>>> master
 	};
+
 
         template< > HBM_EXPORT void FEModel::set<Node>( Node* node);
 		template< > HBM_EXPORT void FEModel::set<Element3D>( Element3D* element);

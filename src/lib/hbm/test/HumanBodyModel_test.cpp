@@ -26,12 +26,12 @@ TEST(HumanBodyModel_test, doubleread) {
 	hbm.read("data/model_01.pmd");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
-	EXPECT_EQ(2, hbm.metadata().landmarks().size());
+	EXPECT_EQ(3, hbm.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 	hbm.read("data/model_01.pmd");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
-	EXPECT_EQ(2, hbm.metadata().landmarks().size());
+	EXPECT_EQ(3, hbm.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 }
 
@@ -40,7 +40,7 @@ TEST(HumanBodyModel_test, setSource) {
     hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", "mm");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
-	EXPECT_EQ(3, hbm.metadata().landmarks().size());
+	EXPECT_EQ(4, hbm.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 }
 
@@ -62,14 +62,21 @@ TEST(HumanBodyModel_test, new_model_parse) {
 	EXPECT_EQ(0, hbm.metadata().entity("Entity_2").groupElement3D.size());
 	EXPECT_EQ(0, hbm.metadata().entity("Entity_2").groupNode.size());
 	//landmarks
-	EXPECT_EQ(3, hbm.metadata().landmarks().size());
+	EXPECT_EQ(4, hbm.metadata().landmarks().size());
 	EXPECT_TRUE( hbm.metadata().hasLandmark("LandMark_1_point"));
 	EXPECT_TRUE( hbm.metadata().landmark("LandMark_1_point").type()==Landmark::Type::POINT);
 	EXPECT_TRUE( hbm.metadata().hasLandmark("LandMark_11_point"));
 	EXPECT_TRUE( hbm.metadata().landmark("LandMark_11_point").type()==Landmark::Type::POINT);
 	EXPECT_TRUE( hbm.metadata().hasLandmark("Landmark_2"));
 	EXPECT_TRUE( hbm.metadata().landmark("Landmark_2").type()==Landmark::Type::SPHERE);
-	//joint
+    EXPECT_TRUE(hbm.metadata().hasLandmark("Landmark_3"));
+    EXPECT_TRUE(hbm.metadata().landmark("Landmark_3").type() == Landmark::Type::IITD_WORKAROUND_GOUPNODE);
+    EXPECT_TRUE(hbm.metadata().landmark("Landmark_3").groupNode.size() == 1);
+    Coord coord = hbm.metadata().landmark("Landmark_3").position(hbm.fem());
+    EXPECT_NEAR(coord[0] , 410.141, 1e-3);
+    EXPECT_NEAR(coord[1], -155.623, 1e-3);
+    EXPECT_NEAR(coord[2], -115.12, 1e-3);
+    //joint
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 	EXPECT_TRUE( hbm.metadata().hasJoint("Joint_1"));
 	std::array<bool,6> dof1=hbm.metadata().joint("Joint_1").getDof();
@@ -115,7 +122,7 @@ TEST(HumanBodyModel_test, write) {
 	HumanBodyModel hbm02(tmp.string());
 	EXPECT_EQ(36, hbm02.fem().getNbNode());
 	EXPECT_EQ(4, hbm02.metadata().entities().size());
-	EXPECT_EQ(2, hbm02.metadata().landmarks().size());
+	EXPECT_EQ(3, hbm02.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm02.metadata().joints().size());
 }
 

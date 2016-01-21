@@ -11,4 +11,4 @@ nmake clean
 nmake
 :: test
 del %WORKSPACE%\build\test-reports\*.xml
-ctest -C Release -V
+ctest -C %CI_BUILD_TYPE% -V

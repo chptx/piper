@@ -1,11 +1,11 @@
 
 set(SOURCE_FILES
-#    Context_test.cpp
+    Project_test.cpp
     ModuleParameter_test.cpp
 )
 
 add_executable(test_common ${SOURCE_FILES})
-target_link_libraries(test_common Qt5::Core pipercommon gtest_main)
+target_link_libraries(test_common Qt5::Core pipercommon gtest)
 
 if(MSVC_IDE)
 foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
@@ -17,7 +17,7 @@ endif()
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
 IF(MSVC_IDE)
-        SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${SOFA_ROOT}/bin/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${Boost_LIBRARY_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${VTK_INSTALL_PREFIX}/bin/;
+        SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${SOFA_ROOT}/bin/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${Boost_LIBRARY_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${VTK_INSTALL_PREFIX}/bin/;${TETGEN_DIR};
 QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
 PYTHONPATH=${PYTHON_DIR}/
 PYTHONHOME=${PYTHON_DIR}/

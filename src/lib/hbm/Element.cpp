@@ -27,7 +27,7 @@ namespace piper {
 			vector<ElemDef> vface;
 			for (auto it=elem3d.begin(); it!=elem3d.end(); ++it) {
 				ElemDef elemcur=*it;
-				int nb=elemcur.size();
+				std::size_t nb=elemcur.size();
 				if (nb==8) { // HEXA
 					//face1
 					facecur.clear();
@@ -145,7 +145,7 @@ namespace piper {
 			return freeface;
 		}
 
-		ElementType Element3D::getTypeFromN( const int& n) {
+		ElementType Element3D::getTypeFromN(std::size_t n) {
 			switch(n) {
 			case 8: return ElementType::ELT_HEXA;
 			case 4: return ElementType::ELT_TETRA;

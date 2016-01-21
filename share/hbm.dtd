@@ -25,7 +25,7 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 <!ELEMENT groupGroup (#PCDATA)>
 
 <!ELEMENT landmark (name,node?,groupNode?)>
-<!ATTLIST landmark type (point|sphere|barycenter) #IMPLIED>
+<!ATTLIST landmark type (point|sphere|barycenter|iitd_workaround_groupnode) #IMPLIED>
 
 <!ELEMENT controlPoint (weight*,((nodeId+)|(point3d+)))>
 <!ATTLIST controlPoint role (source|target) #IMPLIED>
@@ -86,7 +86,6 @@ conversionIdParameters*,conversionIdFrames*,conversionIdJoints*)>
 
 
 <!ELEMENT hbmParameter (name,source,scalefactor,feparameter)>
-<!ELEMENT source (#PCDATA)>
 <!ELEMENT scalefactor (#PCDATA)>
 <!ELEMENT feparameter (#PCDATA)>
 

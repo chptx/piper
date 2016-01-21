@@ -43,11 +43,13 @@ set(HEADER_FILES
 	FEModelParameter.h
 	EntityJoint.h
     EntityContact.h
+	Contour.h
 	EnvironmentModels.h
     target.h
 	EnvironmentModel.h
 	HbmParameter.h
 	MeshLoaderVTK.h
+ModCoord.h
 )
 
 set(SOURCE_FILES
@@ -73,11 +75,13 @@ set(SOURCE_FILES
 	IdRegistrator.cpp
 	EntityJoint.cpp
     EntityContact.cpp
+	Contour.cpp
 	EnvironmentModels.cpp
     target.cpp
 	EnvironmentModel.cpp
 	HbmParameter.cpp
 	MeshLoaderVTK.cpp
+    ModCoord.cpp
 )
 
 set(SWIG_FILES

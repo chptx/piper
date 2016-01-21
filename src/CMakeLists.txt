@@ -108,11 +108,6 @@ IF(MSVC)
    SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP") 
 ENDIF(MSVC)
 
-# define our DEBUG macro
-if(CMAKE_BUILD_TYPE MATCHES "Debug")
-    add_definitions(-DDEBUG)
-endif(CMAKE_BUILD_TYPE MATCHES "Debug")
-
 # python piper package
 if(WIN32)
     get_filename_component(SWIG_search_DIR "${CMAKE_SOURCE_DIR}/../extsoft/swigwin-3.0.5" ABSOLUTE)
@@ -141,6 +136,7 @@ if(WIN32)
 	else()
 		SET(USERFILE_PLATFORM Win32)
 	endif()
+
 	if(MSVC_IDE)
 		SET(SYSTEM_NAME $ENV{USERDOMAIN} CACHE STRING SystemName)
 		SET(USER_NAME $ENV{USERNAME} CACHE STRING UserName)
@@ -149,6 +145,8 @@ if(WIN32)
 	endif(MSVC_IDE)
 	get_filename_component(XMLLINT_DIR_DEFAULT "${CMAKE_SOURCE_DIR}/../extsoft/xmllint-windows/${USERFILE_PLATFORM}/bin" ABSOLUTE)
 	SET(XMLLINT_DIR "${XMLLINT_DIR_DEFAULT}" CACHE PATH "path to xmllint binary")
+    get_filename_component(TETGEN_DIR_DEFAULT "${CMAKE_SOURCE_DIR}/../extsoft/tetgen" ABSOLUTE)
+    SET(TETGEN_DIR "${TETGEN_DIR_DEFAULT}" CACHE PATH "path to tetgen binary")
 endif(WIN32)
 
 # redistributed external libs
@@ -156,6 +154,7 @@ add_subdirectory(extlibs/tinyxml)
 add_subdirectory(extlibs/gtest)
 
 include_directories(extlibs/eigen-3.2.3)
+include_directories(extlibs/glm)
 include_directories(extlibs)
 
 # testing
@@ -169,15 +168,14 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}) # to include application/common
 include_directories(lib)
 
 add_subdirectory(lib/hbm)
-add_subdirectory(lib/sofaTools)
 add_subdirectory(lib/kriging)
 add_subdirectory(lib/bodyDimDB)
 add_subdirectory(lib/anatomyDB)
 add_subdirectory(lib/meshoptimizer)
 add_subdirectory(lib/units)
-
+add_subdirectory(lib/SofaPiper)
+add_subdirectory(lib/contours)
 include_directories(lib/kriging)
-
 
 add_subdirectory(application)
 
