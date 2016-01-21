@@ -35,6 +35,8 @@ ApplicationWindow {
         }
     }
 
+    // used when going directly from the interactive positioning module to the positioning deformation module
+    // tells the deformation module to start directly
     property bool physPosiDeformAutoLoadTarget: false
 
 //    Connections {
