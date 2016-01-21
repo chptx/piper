@@ -7,7 +7,7 @@ namespace piper {
 
 		template <typename T, typename TT>
 		void IdRegistrator<T,TT>::clear() {
-			for (IdRegistrator<T, TT>::map_kw::iterator it = m_registered.begin(); it != m_registered.end(); ++it) {
+			for (typename IdRegistrator<T, TT>::map_kw::iterator it = m_registered.begin(); it != m_registered.end(); ++it) {
 				it->second.clear();
 			}
 			m_registered.clear();
@@ -17,10 +17,10 @@ namespace piper {
 
 		template <typename T, typename TT>
 		bool IdRegistrator<T,TT>::getIdfromIdFormat(Id& idpiper, const detail::IdFormat& idf) {
-			IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(idf.k);
+			typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(idf.k);
 			if (it == m_registered.end()) return false;
 			else {
-				IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.find(idf.idv);
+				typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.find(idf.idv);
 				if (itv == it->second.end())
 					return false;
 				else {
@@ -32,10 +32,10 @@ namespace piper {
 
 		template <typename T, typename TT>
 		bool IdRegistrator<T,TT>::getIdfromIdFormat(Id& idpiper, const detail::IdFormat& idf) const{
-			IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(idf.k);
+			typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(idf.k);
 			if (it == m_registered.end()) return false;
 			else {
-				IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.find(idf.idv);
+				typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.find(idf.idv);
 				if (itv == it->second.end())
 					return false;
 				else {
@@ -67,8 +67,8 @@ namespace piper {
 
 		template <typename T, typename TT>
 		void IdRegistrator<T,TT>::getId_FE(const Id& idpiper, std::string& key, Id& id, std::string& idstr) const {
-			for (IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.begin(); it != m_registered.end(); ++it) {
-				for (IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv) {
+			for (typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.begin(); it != m_registered.end(); ++it) {
+				for (typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv) {
 					if (itv->second->getId() == idpiper) {
 						key = it->first;
 						id = itv->first.id;
@@ -97,9 +97,9 @@ namespace piper {
 		template <typename T, typename TT>
 		VId IdRegistrator<T,TT>::getIdfromIdFormat(const std::string& key) {
 			std::vector<Id> vid;
-			IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(key);
+			typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(key);
 			if (it != m_registered.end()) {
-				for (IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv)
+				for (typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv)
 					vid.push_back(itv->second->getId());
 			}
 			return vid;
@@ -108,9 +108,9 @@ namespace piper {
 		template <typename T, typename TT>
 		VId IdRegistrator<T,TT>::getIdfromIdFormat(const std::string& key) const{
 			std::vector<Id> vid;
-			IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(key);
+			typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(key);
 			if (it != m_registered.end()) {
-				for (IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv)
+				for (typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv)
 					vid.push_back(itv->second->getId());
 			}
 			return vid;
@@ -119,8 +119,8 @@ namespace piper {
 		template <typename T, typename TT>
 		void IdRegistrator<T,TT>::unregisteredId(const std::vector<Id>& vid) {
 			for (std::vector<Id>::const_iterator it = vid.begin(); it != vid.end(); ++it) {
-				for (IdRegistrator<T, TT>::map_kw::iterator itt = m_registered.begin(); itt != m_registered.end(); ++itt) {
-					for (IdRegistrator<T, TT>::map_idv::iterator itv = itt->second.begin(); itv != itt->second.end();) {
+				for (typename IdRegistrator<T, TT>::map_kw::iterator itt = m_registered.begin(); itt != m_registered.end(); ++itt) {
+					for (typename IdRegistrator<T, TT>::map_idv::iterator itv = itt->second.begin(); itv != itt->second.end();) {
 						if (itv->second->getId() == *it)
 							itt->second.erase(itv++);
 						else
@@ -273,8 +273,8 @@ namespace piper {
 		template <typename T, typename TT>
 		std::string IdRegistrator<T,TT>::infoIds() const{
 			std::string str;
-			for (IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.begin(); it != m_registered.end(); ++it) {
-				for (IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv) {
+			for (typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.begin(); it != m_registered.end(); ++it) {
+				for (typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv) {
 					std::string strcur;
 					std::ostringstream oss;
 					oss << itv->second->getId() << " - ";
@@ -293,8 +293,8 @@ namespace piper {
 		template <typename T, typename TT>
 		std::string IdRegistrator<T,TT>::infoId(Id const& id) const {
 			std::string str;
-			for (IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.begin(); it != m_registered.end(); ++it) {
-				for (IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv) {
+			for (typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.begin(); it != m_registered.end(); ++it) {
+				for (typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv) {
 					if (itv->second->getId() == id) {
 						std::ostringstream oss;
 						oss << itv->second->getId() << " - ";
@@ -346,10 +346,10 @@ namespace piper {
 
 		template <typename T, typename TT>
 		TT* IdRegistrator<T, TT>::get(const detail::IdFormat& idf) {
-			IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(idf.k);
+			typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(idf.k);
 			if (it == m_registered.end()) return nullptr;
 			else {
-				IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.find(idf.idv);
+				typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.find(idf.idv);
 				if (itv == it->second.end())
 					return nullptr;
 				else {
@@ -373,10 +373,10 @@ namespace piper {
 
 		template <typename T, typename TT>
 		const TT* IdRegistrator<T, TT>::get(const detail::IdFormat& idf) const {
-			IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(idf.k);
+			typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(idf.k);
 			if (it == m_registered.end()) return nullptr;
 			else {
-				IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.find(idf.idv);
+				typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.find(idf.idv);
 				if (itv == it->second.end())
 					return nullptr;
 				else {
