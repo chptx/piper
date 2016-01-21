@@ -119,7 +119,7 @@ namespace piper {
 		template <typename T, typename TT>
 		void IdRegistrator<T,TT>::unregisteredId(const std::vector<Id>& vid) {
 			for (std::vector<Id>::const_iterator it = vid.begin(); it != vid.end(); ++it) {
-				for (IdRegistrator<T, TT>::::iterator itt = m_registered.begin(); itt != m_registered.end(); ++itt) {
+				for (IdRegistrator<T, TT>::map_kw::iterator itt = m_registered.begin(); itt != m_registered.end(); ++itt) {
 					for (IdRegistrator<T, TT>::map_idv::iterator itv = itt->second.begin(); itv != itt->second.end();) {
 						if (itv->second->getId() == *it)
 							itt->second.erase(itv++);
@@ -152,14 +152,14 @@ namespace piper {
 			std::sort(k_list.begin(), k_list.end());
 			for (std::vector<std::string>::const_iterator it = k_list.begin(); it != k_list.end(); ++it) {
 				std::vector<detail::IdVendor> idf_list;
-				idf_list.reserve(m_registered[*it]);
-				for (auto it = m_registered[*it].begin(); it != m_registered[*it].end(); ++it) {
-					idf_list.push_back(it->first);
+				idf_list.reserve(m_registered[*it].size());
+				for (auto itt = m_registered[*it].begin(); itt != m_registered[*it].end(); ++itt) {
+					idf_list.push_back(itt->first);
 				}
 				std::sort(idf_list.begin(), idf_list.end());
 				//std::map<detail::IdVendor, TT*> orderedidv(it->second.begin(), it->second.end());
 				for (std::vector<detail::IdVendor>::const_iterator itv = idf_list.begin(); itv != idf_list.end(); ++itv) {
-					vidpiper.push_back(m_registered[*it][itv]->getId());
+					vidpiper.push_back(m_registered[*it][*itv]->getId());
 					vidvendor.push_back(itv->id);
 					vidstrvendor.push_back(itv->idstr);
 					vkey.push_back(*it);
