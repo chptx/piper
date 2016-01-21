@@ -1,6 +1,5 @@
 #include "tools.h"
 
-#include "application/common/Context.h"
 #include "hbm/HumanBodyModel.h"
 #include "hbm/FEModel.h"
 #include "hbm/Metadata.h"
@@ -10,7 +9,7 @@ namespace sofaPiper {
 std::vector<unsigned int> getEntityNodesIndex(std::string const& entityName, piper::hbm::Id groupId)
 {
     // get the necessary data
-    piper::hbm::HumanBodyModel const& model = piper::Context::instance().project().model();
+    piper::hbm::HumanBodyModel const& model = project().model();
     piper::hbm::Entity const& entity = model.metadata().entity(entityName);
 
     piper::hbm::SId const& nodesId = model.fem().getGroupNode(groupId).get();
