@@ -69,7 +69,7 @@ public:
         piper::Context::log() << piper::START;
         log(message);
     }
-    void logDone(std::string const& message) {
+    void logDone(std::string const& message="") {
         piper::Context::log() << piper::DONE;
         log(message);
     }
