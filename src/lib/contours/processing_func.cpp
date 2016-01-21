@@ -926,5 +926,17 @@ namespace piper {
 		}
 
 
+		std::set<Id> getLandmarks(FEModel& fem, Metadata& m_meta, std::string lname){
+			SId nid_content;
+			if (m_meta.hasLandmark(lname))
+			{
+				SId idgroupe = m_meta.landmark(lname).groupNode;
+				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
+				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+					nid_content = fem.get<GroupNode>(*it)->get();
+			}
+			return nid_content;
+		}
+
 }
 }

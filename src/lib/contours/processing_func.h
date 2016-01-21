@@ -8,6 +8,7 @@
 #include <unordered_map>
 #include <vector>
 #include "hbm/HumanBodyModel.h"
+#include "hbm/Metadata.h"
 #include "delaunnay_data_struct.h"
 #include "vector_func.h"
 #define PI 3.1415926535897932384626433832795
@@ -123,19 +124,25 @@ public:
 	
 
 
-void write_delaunay_input_file_2(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node> all_bones);
+	void write_delaunay_input_file_2(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node> all_bones);
 
-void write_delaunay_input_file_1(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node*> all_bones);
-
-
-void delaunayTetGen(std::string fileName);
-
-void readTetNodeListFile(std::string node_fileName, std::map<hbm::Id, int>* hash_tet_node, std::vector<hbm::Node*>* tet_node_list);
+	void write_delaunay_input_file_1(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node*> all_bones);
 
 
-void readTetListFile(std::string fileName, std::vector<tet_element>* tet_list, std::map<hbm::Id, int>* hash_tet, std::vector<hbm::Node*>* tet_node_list, std::map<hbm::Id, int>* hash_tet_node, int calc_volume = 0);
+	void delaunayTetGen(std::string fileName);
 
-std::set<hbm::Id> getLandmarks(hbm::FEModel& fem, hbm::Landmark& lmark, std::string lname);
+	void readTetNodeListFile(std::string node_fileName, std::map<hbm::Id, int>* hash_tet_node, std::vector<hbm::Node*>* tet_node_list);
+
+
+	void readTetListFile(std::string fileName, std::vector<tet_element>* tet_list, std::map<hbm::Id, int>* hash_tet, std::vector<hbm::Node*>* tet_node_list, std::map<hbm::Id, int>* hash_tet_node, int calc_volume = 0);
+
+	/**
+	* Get the set of nodeids from the name of lanmark.
+	* @param fem an object of current FEModel instance.
+	* @param m_meta an object of Metadata. To use the metadata of the current context instance.
+	* @return set of nodeids
+	*/
+	std::set<hbm::Id> getLandmarks(hbm::FEModel& fem, hbm::Metadata& m_meta, std::string lname);
 
 
 };
