@@ -303,7 +303,7 @@
 			<body>
 				<parseRule>
 					<curLine/>
-					<parse format="UI" length="0" offset="0" repeat="8" separator="none"  offsetrepeat="1"><variableAssign name="GGroupId"/></parse>
+					<parse format="UIPos" length="0" offset="0" repeat="8" separator="none"  offsetrepeat="1"><variableAssign name="GGroupId"/></parse>
 				</parseRule>
 				<nextLine/>
 			</body>
@@ -340,7 +340,7 @@
 			<body>
 				<parseRule>
 					<curLine/>	
-					<parse format="UI" length="0" offset="0" repeat="8" separator="none"  offsetrepeat="1"><variableAssign name="Eid"/></parse>
+					<parse format="UIPos" length="0" offset="0" repeat="8" separator="none"  offsetrepeat="1"><variableAssign name="Eid"/></parse>
 				</parseRule>
 				<nextLine/>	
 			</body>
@@ -374,7 +374,7 @@
 			<body>
 				<parseRule>
 					<curLine/>	
-					<parse format="UI" length="0" offset="0" repeat="8" separator="none" offsetrepeat="1"><variableAssign name="Nid"/></parse>
+					<parse format="UIPos" length="0" offset="0" repeat="8" separator="none" offsetrepeat="1"><variableAssign name="Nid"/></parse>
 				</parseRule>
 				<nextLine/>	
 			</body>
@@ -408,7 +408,7 @@
 			<body>
 				<parseRule>
 					<curLine/>	
-					<parse format="UI" length="0" offset="0" repeat="8" separator="none" offsetrepeat="1"><variableAssign name="EId"/></parse>
+					<parse format="UIPos" length="0" offset="0" repeat="8" separator="none" offsetrepeat="1"><variableAssign name="EId"/></parse>
 				</parseRule>
 				<nextLine/>	
 			</body>
@@ -442,7 +442,7 @@
 			<body>
 				<parseRule>
 					<curLine/>	
-					<parse format="UI" length="0" offset="0" repeat="8" separator="none" offsetrepeat="1"><variableAssign name="Eid"/></parse>
+					<parse format="UIPos" length="0" offset="0" repeat="8" separator="none" offsetrepeat="1"><variableAssign name="Eid"/></parse>
 				</parseRule>
 				<nextLine/>	
 			</body>
@@ -470,7 +470,7 @@
 			<body>
 				<parseRule>
 					<curLine/>	
-					<parse format="UI" length="0" offset="0" repeat="8" separator="none" offsetrepeat="1"><variableAssign name="Eid"/></parse>
+					<parse format="UIPos" length="0" offset="0" repeat="8" separator="none" offsetrepeat="1"><variableAssign name="Eid"/></parse>
 				</parseRule>
 				<nextLine/>	
 			</body>
