@@ -360,13 +360,13 @@ namespace piper {
 
 
 		template <typename T, typename TT>
-		TT* IdRegistrator<T, TT>::get(const std::string& key, const Id& id, const std::string& idstr = "none") {
+		TT* IdRegistrator<T, TT>::get(const std::string& key, const Id& id, const std::string& idstr) {
 			detail::IdFormat idf = detail::IdFormat(key, id, idstr);
 			return get(idf);
 		}
 
 		template <typename T, typename TT>
-		TT* IdRegistrator<T, TT>::get(const std::string& key, const std::string& idstr, const Id& id = -1) {
+		TT* IdRegistrator<T, TT>::get(const std::string& key, const std::string& idstr, const Id& id) {
 			detail::IdFormat idf = detail::IdFormat(key, id, idstr);
 			return get(idf);
 		}
@@ -387,13 +387,13 @@ namespace piper {
 
 
 		template <typename T, typename TT>
-		const TT* IdRegistrator<T, TT>::get(const std::string& key, const Id& id, const std::string& idstr = "none") const {
+		const TT* IdRegistrator<T, TT>::get(const std::string& key, const Id& id, const std::string& idstr) const {
 			detail::IdFormat idf = detail::IdFormat(key, id, idstr);
 			return get(idf);
 		}
 
 		template <typename T, typename TT>
-		const TT* IdRegistrator<T, TT>::get(const std::string& key, const std::string& idstr, const Id& id = -1) const {
+		const TT* IdRegistrator<T, TT>::get(const std::string& key, const std::string& idstr, const Id& id) const {
 			detail::IdFormat idf = detail::IdFormat(key, id, idstr);
 			return get(idf);
 		}
