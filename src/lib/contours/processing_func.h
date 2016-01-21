@@ -135,7 +135,7 @@ void readTetNodeListFile(std::string node_fileName, std::map<hbm::Id, int>* hash
 
 void readTetListFile(std::string fileName, std::vector<tet_element>* tet_list, std::map<hbm::Id, int>* hash_tet, std::vector<hbm::Node*>* tet_node_list, std::map<hbm::Id, int>* hash_tet_node, int calc_volume = 0);
 
-
+std::set<hbm::Id> getLandmarks(hbm::FEModel& fem, hbm::Landmark& lmark, std::string lname);
 
 
 };
