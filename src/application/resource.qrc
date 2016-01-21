@@ -6,7 +6,6 @@
         <file>icon/document-save.png</file>
         <file>module/kriging/Kriging.qml</file>
         <file>module/testSofa/testSofa.qml</file>
-        <file>module/sofaSmoothing/sofaSmoothing.qml</file>
         <file>module/sofaPositioning/sofaPositioning.qml</file>
         <file>qml/ModelPropertiesDialog.qml</file>
         <file>module/sofaDisplay/DisplayOptionsTab.qml</file>
