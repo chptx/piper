@@ -1766,13 +1766,29 @@ namespace piper {
 			tibia.close();
 		}
 
+
+
+		/**
+		* Repositioning of the contours in Left Leg.
+		* @param flexion_angle double argument. Input angle by the user by which the Knee Joint is rotated.
+		* @param fem an object of current FEModel instance.
+		* @param meta_ent an object of Metadata. To use the metadata of the current context instance.
+		* @return void
+		*/
 		void MainRepositioning::Left_Leg_Repositioning(double flexion_angle, FEModel const& fem, Metadata& meta_ent){
 
 
 
 			/*****************************************Step 1***************************************/
 
+
+			/**
+			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
+			* flexion angle variable is therefore the variable which denotes the aboslute angle which fibula/tibia makes with the traverse plane in anterior region.
+			*/
 			flexion_angle = 58.328 - flexion_angle;
+
+
 			std::vector<Node> flexion_lknee_nodes;
 			std::vector<Node> flexion_lknee_nodes_final;
 			std::vector<Node> all_bones_initial;
