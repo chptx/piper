@@ -34,7 +34,7 @@ namespace piper {
 				this->m_def.push_back(id);
 			}
 			void addInGroup(VId& vid) {
-				this->m_def.insert(m_def.end(), vid.begin(), vid.end());
+				this->m_def.insert(this->m_def.end(), vid.begin(), vid.end());
 			}
 			void serializeXml(tinyxml2::XMLElement* element) const {
 				tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
