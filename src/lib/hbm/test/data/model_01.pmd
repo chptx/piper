@@ -121,22 +121,26 @@
    <hbmParameter>
         <name>density_1</name>
         <source>density</source>
-        <feparameter>5 </feparameter>
+        <scalefactor>1 </scalefactor>
+		<feparameter>5 </feparameter>
     </hbmParameter>
     <hbmParameter>
         <name>density_2</name>
         <source>density</source>
-        <feparameter>4 6 </feparameter>
+        <scalefactor>1 </scalefactor>
+		<feparameter>4 6 </feparameter>
     </hbmParameter>
     <hbmParameter>
         <name>thickness_1</name>
         <source>thickness</source>
-        <feparameter>0 1 2 3 </feparameter>
+        <scalefactor>1 </scalefactor>
+		<feparameter>0 1 2 3 </feparameter>
     </hbmParameter>
     <hbmParameter>
         <name>youngmodulus_1</name>
         <source>youngmodulus</source>
-        <feparameter>5 6 </feparameter>
+        <scalefactor>1 </scalefactor>
+		<feparameter>5 6 </feparameter>
     </hbmParameter>
 	<GroupNode>
         <name>FBM_All-Nodes_NodeSet</name>
