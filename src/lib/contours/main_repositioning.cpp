@@ -1801,7 +1801,8 @@ namespace piper {
 
 			//get landmark
 			SId nid_content;
-			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_a");
+			SId asd;
+//			asd = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_a");
 /*			if (meta_ent.hasLandmark("femur_flexion_axis_a"))
 			{
 				SId idgroupe = meta_ent.landmark("femur_flexion_axis_a").groupNode;

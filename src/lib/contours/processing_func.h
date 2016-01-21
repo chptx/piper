@@ -142,7 +142,7 @@ public:
 	* @param m_meta an object of Metadata. To use the metadata of the current context instance.
 	* @return set of nodeids
 	*/
-	std::set<hbm::Id> getLandmarks(hbm::FEModel& fem, hbm::Metadata& m_meta, std::string lname);
+	hbm::SId getLandmarks(hbm::FEModel& fem, hbm::Metadata& m_meta, std::string lname);
 
 
 };

@@ -925,8 +925,8 @@ namespace piper {
 			//data.close();
 		}
 
-
-		std::set<Id> getLandmarks(FEModel& fem, Metadata& m_meta, std::string lname){
+		
+		SId getLandmarks(FEModel& fem, Metadata& m_meta, std::string lname){
 			SId nid_content;
 			if (m_meta.hasLandmark(lname))
 			{
@@ -937,6 +937,6 @@ namespace piper {
 			}
 			return nid_content;
 		}
-
+	
 }
 }
