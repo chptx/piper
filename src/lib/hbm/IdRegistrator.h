@@ -175,6 +175,14 @@ namespace piper {
 			void registerId(TT* idcomp, const std::string& key, const std::string& idstr, const Id& id = -1);
 			void registerId(TT* idcomp, detail::IdFormat& idf);
 
+			TT* get(const detail::IdFormat& idf);
+			TT* get(const std::string& key, const Id& id, const std::string& idstr = "none");
+			TT* get(const std::string& key, const std::string& idstr, const Id& id = -1);
+
+			const TT* get(const detail::IdFormat& idf) const;
+			const TT* get(const std::string& key, const Id& id, const std::string& idstr = "none") const;
+			const TT* get(const std::string& key, const std::string& idstr, const Id& id = -1) const;
+
 			VId getIdfromIdFormat( const std::string& key);
 			bool getIdfromIdFormat(Id& idpiper, const detail::IdFormat& idf);
 			bool getIdfromIdFormat(Id& idpiper, const std::string& key, const int& id, const std::string& idstr = "none");

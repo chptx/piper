@@ -48,9 +48,35 @@ namespace piper {
 
 
 			template< typename T>
-			bool searchId(const FEModel* fem, Id& idcomp, const std::set<std::string>& key, const Id& id, const std::string& idstr = "none");
+			T* searchId(FEModel* fem, const std::set<std::string>& key, const Id& id, const std::string& idstr = "none") {
+				for (std::set<std::string>::const_iterator it = key.begin(); it != key.end(); ++it) {
+					T* cur = fem->get<T>(*it, id, idstr);
+					if (cur != nullptr)
+						return cur;
+				}
+				return nullptr;
+			}
+
 			template< typename T>
-			bool searchId(const FEModel* fem, Id& idcomp, const std::set<std::string>& key, const std::string& idstr, const Id& id = -1);
+			T* searchId(FEModel* fem, const std::set<std::string>& key, const std::string& idstr, const Id& id = -1) {
+				return searchId<T>(fem, key, id, idstr);
+			}
+
+			template< typename T>
+			bool searchId(Id& idpiper, const FEModel* fem, const std::set<std::string>& key, const Id& id, const std::string& idstr = "none") {
+				for (std::set<std::string>::const_iterator it = key.begin(); it != key.end(); ++it) {
+					if (fem->getCorrespondingId<T>(idpiper, *it, id, idstr)) {
+						return true;
+					}
+				}
+				return false;
+			}
+
+			template< typename T>
+			bool searchId(Id& idpiper, const FEModel* fem, const std::set<std::string>& key, const std::string& idstr, const Id& id = -1) {
+				return searchId<T>(idpiper, fem, key, id, idstr);
+
+			}
 
 			template <class T> class Prototype
 			{

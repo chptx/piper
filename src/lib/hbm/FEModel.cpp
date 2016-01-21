@@ -1393,5 +1393,125 @@ namespace piper {
 
 
 
+		template<>
+		Node* FEModel::get<Node>(const std::string& key, const Id& id, const std::string& idstr) {
+			return m_registorNode.get(key, id, idstr);
+		};
+
+		template<>
+		const Node* FEModel::get<Node>(const std::string& key, const Id& id, const std::string& idstr) const{
+			return m_registorNode.get(key, id, idstr);
+		}
+
+		template< >
+		Element1D* FEModel::get<Element1D>(const std::string& key, const Id& id, const std::string& idstr) {
+			return m_registorElement1D.get(key, id, idstr);
+		}
+
+		template< >
+		const Element1D* FEModel::get<Element1D>(const std::string& key, const Id& id, const std::string& idstr) const {
+			return m_registorElement1D.get(key, id, idstr);
+		}
+
+		template< >
+		Element2D* FEModel::get<Element2D>(const std::string& key, const Id& id, const std::string& idstr) {
+			return m_registorElement2D.get(key, id, idstr);
+		}
+
+
+		template< >
+		const Element2D* FEModel::get<Element2D>(const std::string& key, const Id& id, const std::string& idstr) const {
+			return m_registorElement2D.get(key, id, idstr);
+		}
+
+		template< >
+		Element3D* FEModel::get<Element3D>(const std::string& key, const Id& id, const std::string& idstr) {
+			return m_registorElement3D.get(key, id, idstr);
+		}
+
+		template< >
+		const Element3D* FEModel::get<Element3D>(const std::string& key, const Id& id, const std::string& idstr) const {
+			return m_registorElement3D.get(key, id, idstr);
+		}
+
+
+
+		template< >
+		Frame* FEModel::get<Frame>(const std::string& key, const Id& id, const std::string& idstr) {
+			return m_registorFrame.get(key, id, idstr);
+		}
+
+
+		template< >
+		const Frame* FEModel::get<Frame>(const std::string& key, const Id& id, const std::string& idstr) const {
+			return m_registorFrame.get(key, id, idstr);
+		}
+
+
+		template< >
+		GroupNode* FEModel::get<GroupNode>(const std::string& key, const Id& id, const std::string& idstr) {
+			return m_registorGroupNode.get(key, id, idstr);
+		}
+
+
+
+		template< >
+		const GroupNode* FEModel::get<GroupNode>(const std::string& key, const Id& id, const std::string& idstr) const {
+			return m_registorGroupNode.get(key, id, idstr);
+		}
+
+
+		template< >
+		GroupElements1D* FEModel::get<GroupElements1D>(const std::string& key, const Id& id, const std::string& idstr) {
+			return m_registorGroupE1D.get(key, id, idstr);
+		}
+
+		template< >
+		const GroupElements1D* FEModel::get<GroupElements1D>(const std::string& key, const Id& id, const std::string& idstr) const {
+			return m_registorGroupE1D.get(key, id, idstr);
+		}
+
+		template< >
+		GroupElements2D* FEModel::get<GroupElements2D>(const std::string& key, const Id& id, const std::string& idstr) {
+			return m_registorGroupE2D.get(key, id, idstr);
+		}
+
+		template< >
+		const GroupElements2D* FEModel::get<GroupElements2D>(const std::string& key, const Id& id, const std::string& idstr) const {
+			return m_registorGroupE2D.get(key, id, idstr);
+		}
+
+
+		template< >
+		GroupElements3D* FEModel::get<GroupElements3D>(const std::string& key, const Id& id, const std::string& idstr) {
+			return m_registorGroupE3D.get(key, id, idstr);
+		}
+
+		template< >
+		const GroupElements3D* FEModel::get<GroupElements3D>(const std::string& key, const Id& id, const std::string& idstr) const {
+			return m_registorGroupE3D.get(key, id, idstr);
+		}
+
+		template< >
+		GroupGroups* FEModel::get<GroupGroups>(const std::string& key, const Id& id, const std::string& idstr) {
+			return m_registorGroupGroup.get(key, id, idstr);
+		}
+
+
+		template< >
+		const GroupGroups* FEModel::get<GroupGroups>(const std::string& key, const Id& id, const std::string& idstr) const {
+			return m_registorGroupGroup.get(key, id, idstr);
+		}
+
+		template< >
+		FEModelParameter* FEModel::get<FEModelParameter>(const std::string& key, const Id& id, const std::string& idstr) {
+			return m_registorModelparameter.get(key, id, idstr);
+		}
+
+		template< >
+		const FEModelParameter* FEModel::get<FEModelParameter>(const std::string& key, const Id& id, const std::string& idstr) const {
+			return m_registorModelparameter.get(key, id, idstr);
+		}
+
 	}
 }
