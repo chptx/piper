@@ -80,7 +80,7 @@ namespace piper {
 			void setElemDef( const ElemDef& elemdef);
             void set( const ElemDef& elemdef) {setElemDef( elemdef);}
 		protected:
-			static ElementType getTypeFromN( const int& n);
+			static ElementType getTypeFromN( std::size_t n);
 			explicit Element3D(const Id& nid);
 		};
 

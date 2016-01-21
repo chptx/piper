@@ -2942,11 +2942,11 @@ void ModelDisplayGLWidget::repositioning(){
 					main_repo.Left_Leg_Repositioning(flexion_angle, fem,  m_meta);
 					main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta,  MAPPING_REPOSITIONING);
 
+
 //					act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
 //					act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 
 
-					m_meta.setids.clear();
 					//			m_meta.setids = sidnode;
 					m_meta.m_hbm_contours.clear();
 					contour_poly.clear();
@@ -2986,9 +2986,8 @@ void ModelDisplayGLWidget::repositioning(){
 						main_repo.Delaunay_Right_Leg_Repositioning_child(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 						//					act.OnFlexionLeftLegKneeR(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
 						//					act.OnFlexionLeftLegKneeFootR(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+						m_meta.setids = nid_content_right_leg;
 
-
-						m_meta.setids.clear();
 						//			m_meta.setids = sidnode;
 						m_meta.m_hbm_contours.clear();
 						contour_poly.clear();
@@ -3017,14 +3016,13 @@ void ModelDisplayGLWidget::repositioning(){
 								nid_content_right_leg = fem.get<GroupNode>(*it)->get();
 						}
 
-
 						main_repo.Right_Leg_Repositioning(flexion_angle, fem,  m_meta, &m_meta.m_hbm_contours);
 						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg,  fem1, m_meta, MAPPING_REPOSITIONING);
 						//					act.OnFlexionLeftLegKneeR(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
 						//					act.OnFlexionLeftLegKneeFootR(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 
+						m_meta.setids = nid_content_right_leg;
 
-						m_meta.setids.clear();
 						//			m_meta.setids = sidnode;
 						m_meta.m_hbm_contours.clear();
 						contour_poly.clear();
@@ -3051,14 +3049,14 @@ void ModelDisplayGLWidget::repositioning(){
 		if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip") && m_meta.hasLandmark("flexion_axis_hip_a") && m_meta.hasLandmark("flexion_axis_hip_b")){
 
 			Context::log() << "Left Hip Repositioning starts for angle " << flexion_angle << lendl;
-//			Context::log() << timeBeginPeriod << lendl;
+			//			Context::log() << timeBeginPeriod << lendl;
 
 			float angle = flexion_angle;
 			// hip_part_set
-            Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");
+			Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");
 			std::set<Id> sidnodes; //stores node ids in a set
 			sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
-            Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");
+			Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");
 			//  lower_full_leg_hip
 			std::set<Id> tempselector;
 			tempselector = repo.getnodesbypart(entity2, tempselector, fem);
@@ -3067,8 +3065,7 @@ void ModelDisplayGLWidget::repositioning(){
 			hip_test.insert(sidnodes.begin(), sidnodes.end());
 			/* backup_concept*/
 			std::vector<Node*> hip_node_set;
-			fem1.backupCoord(hip_test, &m_meta.map_mod_coord);
-/*			for (auto it = hip_test.begin(); it != hip_test.end(); it++)
+			for (auto it = hip_test.begin(); it != hip_test.end(); it++)
 			{
 				hip_node_set.push_back(fem1.get<Node>(*it));
 				double cordiZ = fem.get<Node>(*it)->getCoordZ();
@@ -3077,33 +3074,32 @@ void ModelDisplayGLWidget::repositioning(){
 				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
 				m_meta.map_mod_coord[*it] = modcord;
 			}
-*/
 			/*backup_concept*/
 
 
 
 
-//			main_repo.DelaunayHipRepositioning(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
+			//			main_repo.DelaunayHipRepositioning(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
 
 
-//@a			main_repo.Left_Hip_Repositioning(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+			//@a			main_repo.Left_Hip_Repositioning(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 
 
 
-//@b			main_repo.HipContourRepos(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+			//@b			main_repo.HipContourRepos(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 
 
-//			main_repo.ReposContourHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+			//			main_repo.ReposContourHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 
 			main_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 
 			main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 
 
-//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-			m_meta.setids.clear();
-//			m_meta.setids = hip_test;
-//			Context::log() << timeEndPeriod << lendl;
+			//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+			//			m_meta.setids = hip_test;
+			//			Context::log() << timeEndPeriod << lendl;
+			m_meta.setids = hip_test;
 			m_meta.m_hbm_contours.clear();
 			contour_poly.clear();
 			contour_plane_new.clear();
@@ -3194,16 +3190,13 @@ void ModelDisplayGLWidget::applyState(){
 	mod_vtriangles.clear();
 	mod_vquadtriangles.clear();
 
-
     FEModel const& fem = Context::instance().project().model().fem(); //shortcut
     FEModel& fem1 = Context::instance().project().model().fem(); //shortcut
 
     Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
 
-	if (!MODIFIED_STATE){
-		fem1.saveOriginal(sidnode, &m_meta.map_mod_coord);
-	}
-/*	sidnode = m_meta.setids;
+	double cordiX, cordiY, cordiZ;
+	sidnode = m_meta.setids;
 	for (auto iter = sidnode.begin(); iter != sidnode.end(); iter++){
 		cordiX = fem1.get<Node>(*iter)->getCoordX();
 		cordiY = fem1.get<Node>(*iter)->getCoordY();
@@ -3213,6 +3206,7 @@ void ModelDisplayGLWidget::applyState(){
 		double u2 = m_meta.map_mod_coord[*iter].mody;
 		double u3 = m_meta.map_mod_coord[*iter].modz;
 		double a1, a2, a3;
+
 
 
 		if (!MODIFIED_STATE){
@@ -3231,10 +3225,13 @@ void ModelDisplayGLWidget::applyState(){
 
 			fem1.get<Node>(*iter)->setCoord(a1, a2, a3);
 
+
+
+
 		}
 
 	}
-	*/
+	m_meta.setids.clear();
 	m_meta.map_mod_coord.clear();
 }
 

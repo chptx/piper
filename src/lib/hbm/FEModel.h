@@ -367,9 +367,6 @@ namespace piper {
         
             VId freenodes() const;
 
-			void backupCoord(std::set<Id>, std::map<Id, ModCoord>*);
-			void saveOriginal(std::set<Id>, std::map<Id, ModCoord>*);
-
         private:
 
 			void setMeshDef_type(const MeshDefType meshdeftype);
