@@ -19,9 +19,6 @@ namespace piper {
 
 
 
-			void hello(){
-				std::cout << "hello" << std::endl;
-			}
 
 			
 
