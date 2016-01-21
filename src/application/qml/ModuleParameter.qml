@@ -22,10 +22,8 @@ Dialog {
                     text: "bone collision: "
                 }
                 Switch {
-                    checked: moduleParameter.PhysPosi_boneCollision
-                    onCheckedChanged: {
-                        moduleParameter.PhysPosi_boneCollision=checked;
-                    }
+                    Component.onCompleted: { checked = moduleParameter.PhysPosi_boneCollision; }
+                    onCheckedChanged: { moduleParameter.PhysPosi_boneCollision = checked; }
                 }
             }
         }
@@ -44,10 +42,8 @@ Dialog {
                     decimals: 3
                     stepSize: 0.001 // 1 mm
                     suffix: "m"
-                    value: moduleParameter.PhysPosiInter_voxelSize
-                    onValueChanged: {
-                        moduleParameter.PhysPosiInter_voxelSize=value;
-                    }
+                    Component.onCompleted: { value = moduleParameter.PhysPosiInter_voxelSize; }
+                    onValueChanged: { moduleParameter.PhysPosiInter_voxelSize=value; }
                 }
                 Label {
                     text: "affine density: "
@@ -56,10 +52,8 @@ Dialog {
                     minimumValue: 0
                     maximumValue: 10000
                     suffix: "/m3"
-                    value: moduleParameter.PhysPosiInter_affineDensity
-                    onValueChanged: {
-                        moduleParameter.PhysPosiInter_affineDensity=value;
-                    }
+                    Component.onCompleted: { value = moduleParameter.PhysPosiInter_affineDensity; }
+                    onValueChanged: { moduleParameter.PhysPosiInter_affineDensity = value; }
                 }
             }
         }
@@ -78,10 +72,8 @@ Dialog {
                     decimals: 3
                     stepSize: 0.001 // 1 mm
                     suffix: "m"
-                    value: moduleParameter.PhysPosiDefo_voxelSize
-                    onValueChanged: {
-                        moduleParameter.PhysPosiDefo_voxelSize=value;
-                    }
+                    Component.onCompleted: { value = moduleParameter.PhysPosiDefo_voxelSize; }
+                    onValueChanged: { moduleParameter.PhysPosiDefo_voxelSize = value; }
                 }
                 Label {
                     text: "affine density: "
@@ -90,10 +82,8 @@ Dialog {
                     minimumValue: 0
                     maximumValue: 10000
                     suffix: "/m3"
-                    value: moduleParameter.PhysPosiDefo_affineDensity
-                    onValueChanged: {
-                        moduleParameter.PhysPosiDefo_affineDensity=value;
-                    }
+                    Component.onCompleted: { value = moduleParameter.PhysPosiDefo_affineDensity; }
+                    onValueChanged: { moduleParameter.PhysPosiDefo_affineDensity = value; }
                 }
             }
         }
