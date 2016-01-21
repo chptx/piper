@@ -1768,13 +1768,7 @@ namespace piper {
 
 
 
-		/**
-		* Repositioning of the contours in Left Leg.
-		* @param flexion_angle double argument. Input angle by the user by which the Knee Joint is rotated.
-		* @param fem an object of current FEModel instance.
-		* @param meta_ent an object of Metadata. To use the metadata of the current context instance.
-		* @return void
-		*/
+
 		void MainRepositioning::Left_Leg_Repositioning(double flexion_angle, FEModel const& fem, Metadata& meta_ent){
 
 
