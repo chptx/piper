@@ -71,7 +71,6 @@ namespace piper {
 
 				std::string k;
 				IdVendor idv;
-				Id idpiper;
 
 			};
 
@@ -138,12 +137,12 @@ namespace piper {
 		}
 
 
-		template <typename T>
+		template <typename T, typename TT>
 		class HBM_EXPORT IdRegistrator {
 
 			friend class FEModel;
 			friend class piper::hbm::parser::Associationparameter; //\todo erwan: bad design....
-			typedef boost::unordered_map<detail::IdVendor, int, detail::IdVendorHasher> map_idv;
+			typedef boost::unordered_map<detail::IdVendor, TT*, detail::IdVendorHasher> map_idv;
 			typedef boost::unordered_map<std::string, map_idv, detail::KwHasher> map_kw;
 			//typedef std::unordered_map<int, detail::IdFormat> map_id;
 
@@ -166,15 +165,23 @@ namespace piper {
 			/// serialize register id
 			void serializeIdXml(tinyxml2::XMLElement* element);
 			/// serialize  register only ids in vid
-			void parseIdXml(tinyxml2::XMLElement* element);
+			void parseIdXml(tinyxml2::XMLElement* element, VId& vid, std::vector<detail::IdFormat>& vidf);
 
 			/// register a id component associated with Key (can be a module, a FE keyword...)
-			void registerId(const Id& idcomp, const std::string& key);
+			void registerId(TT* idcomp, const std::string& key);
 			/// register a id component associated with Key (can be a module, a FE keyword...), a integer Id and a string name
-			void registerId(const Id& idcomp, const std::string& key, const int& id, const std::string& idstr = "none");
+			void registerId(TT* idcomp, const std::string& key, const int& id, const std::string& idstr = "none");
 			/// register a id component associated with Key (can be a module, a FE keyword...), a integer Id and a string name
-			void registerId(const Id& idcomp, const std::string& key, const std::string& idstr, const Id& id = -1);
-			void registerId(const Id& idcomp, detail::IdFormat& idf);
+			void registerId(TT* idcomp, const std::string& key, const std::string& idstr, const Id& id = -1);
+			void registerId(TT* idcomp, detail::IdFormat& idf);
+
+			TT* get(const detail::IdFormat& idf);
+			TT* get(const std::string& key, const Id& id, const std::string& idstr = "none");
+			TT* get(const std::string& key, const std::string& idstr, const Id& id = -1);
+
+			const TT* get(const detail::IdFormat& idf) const;
+			const TT* get(const std::string& key, const Id& id, const std::string& idstr = "none") const;
+			const TT* get(const std::string& key, const std::string& idstr, const Id& id = -1) const;
 
 			VId getIdfromIdFormat( const std::string& key);
 			bool getIdfromIdFormat(Id& idpiper, const detail::IdFormat& idf);
@@ -192,7 +199,7 @@ namespace piper {
 			void unregisteredId(const std::vector<Id>& vid);
 			void unregisteredId(const Id& vid);
 
-			void registerIdf(detail::IdFormat& idf, const Id& id);
+			void registerIdf(const detail::IdFormat& idf, TT* id);
 
 		};
 

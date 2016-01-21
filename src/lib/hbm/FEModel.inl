@@ -21,15 +21,6 @@ namespace piper {
 			return getCorrespondingId<T>(idcomp, key, id, idstr);
 		}
 
-		template< typename T>
-		T* FEModel::get(const std::string& key, const Id& id, const std::string& idstr) {
-			Id idcomp;
-			if (getCorrespondingId<T>(idcomp, key, id, idstr)) {
-				return get<T>(idcomp);
-			}
-			else return nullptr;
-		}
-
 
 		template< typename T>
 		T* FEModel::get(const std::string& key, const std::string& idstr, const Id& id) {
