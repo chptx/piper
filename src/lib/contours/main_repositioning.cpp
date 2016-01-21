@@ -1769,7 +1769,7 @@ namespace piper {
 
 
 
-		void MainRepositioning::Left_Leg_Repositioning(double flexion_angle, FEModel const& fem, Metadata& meta_ent){
+		void MainRepositioning::Left_Leg_Repositioning(double flexion_angle, FEModel& fem, Metadata& meta_ent){
 
 
 
@@ -1801,13 +1801,15 @@ namespace piper {
 
 			//get landmark
 			SId nid_content;
-			if (meta_ent.hasLandmark("femur_flexion_axis_a"))
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_a");
+/*			if (meta_ent.hasLandmark("femur_flexion_axis_a"))
 			{
 				SId idgroupe = meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
 					nid_content = fem.get<GroupNode>(*it)->get();
 			}
+			*/
 			Coord coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_a(coord[0], coord[1], coord[2]);
 

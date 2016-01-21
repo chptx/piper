@@ -36,7 +36,7 @@ namespace piper {
 			* @param meta_ent an object of Metadata. To use the metadata of the current context instance.
 			* @return void
 			*/
-			void Left_Leg_Repositioning(double flexion_angle, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
+			void Left_Leg_Repositioning(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
 			void Delaunay_Right_Leg_Repositioning(std::set<hbm::Id>* sidnodes, hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
 
