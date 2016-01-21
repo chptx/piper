@@ -25,6 +25,16 @@ ApplicationWindow {
     property int itemMargin: 10
 
     property var sofaScene: SofaScene { }
+    Connections {
+        target: sofaScene
+        onStatusChanged: {
+            if (sofaScene.ready)
+                context.setNotBusy();
+            else
+                context.setBusy();
+        }
+    }
+
     property bool physPosiDeformAutoLoadTarget: false
 
 //    Connections {
