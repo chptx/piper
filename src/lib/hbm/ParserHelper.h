@@ -14,6 +14,7 @@
 
 
 #include "Helper.h"
+#include "FEModel.h"
 #include "IdRegistrator.h"
 #include "tinyxml/tinyxml2.h"
 
@@ -29,7 +30,6 @@
 
 namespace piper {
 	namespace hbm {
-		class FEModel;
 		class Metadata;
 		namespace parser {
 
