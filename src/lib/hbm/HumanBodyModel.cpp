@@ -15,7 +15,7 @@ void HumanBodyModel::clear()
     m_fem.clear();
 }
 
-bool HumanBodyModel::empty()
+bool HumanBodyModel::empty() const
 {
     return m_metadata.sourceFormat().empty();
 }

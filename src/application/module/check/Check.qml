@@ -33,7 +33,10 @@ Item {
         id: refreshAction
         text: qsTr("Refresh")
         shortcut: StandardKey.Refresh
-        onTriggered: myCheck.check()
+        onTriggered: {
+            myCheck.setDirty();
+            myCheck.check();
+        }
     }
 
 }

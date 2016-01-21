@@ -11,7 +11,10 @@
 
 #include "common/message.h"
 #include "common/Context.h"
+#include "common/Project.h"
 #include "common/XMLValidationProcess.h"
+#include "hbm/Contour.h"
+
 
 //#include "hbm/Joint.h"
 
@@ -21,12 +24,13 @@ namespace piper {
 
 using namespace hbm;
 
-Check::Check()
+Check::Check() :
+    m_isDirty(true)
 {
-	//connect(&Context::instance(), &Context::modelChanged, this, &Check::check);
- //   connect(&Context::instance(), &Context::targetChanged, this, &Check::check);
-	//connect(&Context::instance(), &Context::envChanged, this, &Check::check);
-	connect(&Context::instance(), &Context::checkRequired, this, &Check::check);
+    connect(&Context::instance(), &Context::modelChanged,  this, &Check::setDirty);
+    connect(&Context::instance(), &Context::targetChanged, this, &Check::setDirty);
+    connect(&Context::instance(), &Context::envChanged,    this, &Check::setDirty);
+    connect(&Context::instance(), &Context::operationFinished, this, &Check::check);
 	check();
 }
 
@@ -37,23 +41,25 @@ QString Check::info() const
 
 void Check::check()
 {
+    if (!m_isDirty) return;
     m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
-    if (!Context::instance().model().empty()) {
-        QFileInfo source(QString::fromStdString(Context::instance().model().metadata().sourcePath()));
+    hbm::HumanBodyModel & model = Context::instance().project().model(); // TODO: should be a const reference
+    if (!model.empty()) {
+        QFileInfo source(QString::fromStdString(model.metadata().sourcePath()));
         if (source.exists()) {
-            std::string format = Context::instance().model().metadata().getNameFormat();
+            std::string format = model.metadata().getNameFormat();
             out << SUCCESS << "Source model [" << QString::fromStdString(format) << "]: " << source.filePath() << endl;
         }
         else
             out << FAILEDMSG <<  "Source model: " << source.filePath() << " does not exist" << endl;
 
         // units
-        out << INFO << "Units: length: " << QString::fromStdString(Context::instance().model().metadata().lengthUnit()) << endl;
+        out << INFO << "Units: length: " << QString::fromStdString(model.metadata().lengthUnit()) << endl;
 
         // entities
-        out << INFO << "Entities (" << Context::instance().model().metadata().entities().size() << "): ";
-        Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+        out << INFO << "Entities (" << model.metadata().entities().size() << "): ";
+        Metadata::EntityCont const& entities = model.metadata().entities();
         std::list<std::string> unknownEntityList;
         for(Metadata::EntityCont::const_iterator it = entities.begin() ; it != entities.end() ; ++it) {
             out << QString::fromStdString(it->second.name()) << ", ";
@@ -69,10 +75,10 @@ void Check::check()
         }
 
         // landmarks
-        out << INFO << "Landmarks ("<< Context::instance().model().metadata().landmarks().size() << "): ";
+        out << INFO << "Landmarks ("<< model.metadata().landmarks().size() << "): ";
         std::list<std::string> unknownLandmarkList;
         std::list<std::string> landmarkWithNoEntity;
-        Metadata::LandmarkCont const& landmarks = Context::instance().model().metadata().landmarks();
+        Metadata::LandmarkCont const& landmarks = model.metadata().landmarks();
         for(Metadata::LandmarkCont::const_iterator it = landmarks.begin() ; it != landmarks.end() ; ++it) {
             out << QString::fromStdString(it->second.name()) << ", ";
             if (!anatomydb::exists(it->second.name()) || !anatomydb::isLandmark(it->second.name()))
@@ -81,7 +87,7 @@ void Check::check()
                 std::vector<std::string> entityVec = anatomydb::getLandmarkBoneList(it->second.name());
                 bool hasEntity = false;
                 for (std::string entity : entityVec) {
-                    if (Context::instance().model().metadata().hasEntity(entity)) {
+                    if (model.metadata().hasEntity(entity)) {
                         hasEntity=true;
                         break;
                     }
@@ -106,21 +112,28 @@ void Check::check()
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists
 
 		// joints
-		out << INFO << "Joints (" << Context::instance().model().metadata().joints().size() << "): ";
-		const Metadata::JointCont& joints = Context::instance().model().metadata().joints();
-        for (Metadata::JointCont::const_iterator it = joints.begin() ; it != joints.end() ; ++it) {
-			out << QString::fromStdString( it->second.name()) << ", ";
+        out << INFO << "Joints (" << model.metadata().joints().size() << "): ";
+        for (auto const& id_joint: model.metadata().joints()) {
+            out << QString::fromStdString( id_joint.second.name()) << ", ";
+            if (model.metadata().entities().find(id_joint.second.getEntity1()) == model.metadata().entities().end())
+                out << endl << WARNING << "Entity " << QString::fromStdString(id_joint.second.getEntity1()) << " does not exist" << endl;
+            if (model.metadata().entities().find(id_joint.second.getEntity2()) == model.metadata().entities().end())
+                out << endl << WARNING << "Entity " << QString::fromStdString(id_joint.second.getEntity2()) << " does not exist" << endl;
 		}
 		out << endl;
 
 		// contacts
-        if (Context::instance().model().metadata().contacts().size() > 0) {
-            out << INFO << "Contacts (" << Context::instance().model().metadata().contacts().size() << "): ";
-            const Metadata::ContactCont& contacts = Context::instance().model().metadata().contacts();
+        if (model.metadata().contacts().size() > 0) {
+            out << INFO << "Contacts (" << model.metadata().contacts().size() << "): ";
+            const Metadata::ContactCont& contacts = model.metadata().contacts();
             for (Metadata::ContactCont::const_iterator it = contacts.begin() ; it != contacts.end() ; ++it) {
                 out << QString::fromStdString( it->second.name()) <<"(" << QString::fromStdString(hbm::EntityContactType_str[(unsigned int)it->second.type()]) << ":" <<
                     QString::fromStdString(it->second.entity1()) << " - " <<
                     QString::fromStdString(it->second.entity2()) << "), ";
+                if (model.metadata().entities().find(it->second.entity1()) == model.metadata().entities().end())
+                    out << endl << WARNING << "Entity " << QString::fromStdString(it->second.entity1()) << " does not exist" << endl;
+                if (model.metadata().entities().find(it->second.entity2()) == model.metadata().entities().end())
+                    out << endl << WARNING << "Entity " << QString::fromStdString(it->second.entity2()) << " does not exist" << endl;
             }
         }
         else
@@ -130,7 +143,7 @@ void Check::check()
         // Control points
         out << INFO << "ControlPoints: ";
 
-        Metadata::InteractionControlPointCont & ctrlPts = Context::instance().model().metadata().interactionControlPoints();
+        Metadata::InteractionControlPointCont & ctrlPts = model.metadata().interactionControlPoints();
         for(auto it = ctrlPts.begin() ; it != ctrlPts.end() ; ++it) {
             out << "[id : "<<*it->second.getContrPtId().begin() <<", "<< QString(it->second.getControlPointRoleStr().c_str())  << ", "<<it->second.getControlPt3dCont().size()<<" points, "<<it->second.getGroupNodeId().size()<<" nodeIds, "<<it->second.getWeight().size()<<" weights], ";
         }
@@ -138,8 +151,8 @@ void Check::check()
         out << endl;
 
 		//hbm paremters
-		out << INFO << "HBM Parameters (" << Context::instance().model().metadata().hbmParameters().size() << "): ";
-		const Metadata::HbmParameterCont& params = Context::instance().model().metadata().hbmParameters();
+        out << INFO << "HBM Parameters (" << model.metadata().hbmParameters().size() << "): ";
+        const Metadata::HbmParameterCont& params = model.metadata().hbmParameters();
 		for (Metadata::HbmParameterCont::const_iterator it = params.begin(); it != params.end(); ++it) {
 			out << QString::fromStdString(it->second.name()) << ", ";
 		}
@@ -147,7 +160,7 @@ void Check::check()
 
         // FE model
         out << INFO << "FE model: " << endl;
-        FEModel const& fem = Context::instance().model().fem(); //shortcut
+        FEModel const& fem = model.fem(); //shortcut
         out << "Nb nodes: " << fem.getNbNode()
             << " | elements1D: " << fem.getNbElement1D()
             << " | elements2D: " << fem.getNbElement2D()
@@ -167,16 +180,17 @@ void Check::check()
 
 
         // Environement
-        std::vector<std::string> list_envmodels = Context::instance().environment().getListNames();
+        hbm::EnvironmentModels const& environment = Context::instance().project().environment(); // TODO: should be a const reference
+        std::vector<std::string> list_envmodels = environment.getListNames();
         if (list_envmodels.size() > 0) {
             out << INFO << "Environment models: " <<  endl;
             for (std::vector<std::string>::const_iterator it=list_envmodels.begin(); it!=list_envmodels.end(); ++it) {
-                out << QString::fromStdString(Context::instance().environment().getEnvironmentModel( *it).name()) << " "
-                    << QString::fromStdString(Context::instance().environment().getEnvironmentModel( *it).file()) << " " ;
-                FEModel const& env=Context::instance().environment().getEnvironmentModel( *it).envmodel();
+                out << QString::fromStdString(environment.getEnvironmentModel( *it).name()) << " "
+                    << QString::fromStdString(environment.getEnvironmentModel( *it).file()) << " " ;
+                FEModel const& env=environment.getEnvironmentModel( *it).envmodel();
                 out << "(Nb nodes: " << env.getNbNode()
                     << " | elements: " << env.getNbElement1D() + env.getNbElement2D() + env.getNbElement3D()
-                    << " | Unit length: " << QString::fromStdString(Context::instance().environment().getEnvironmentModel(*it).lengthUnit())
+                    << " | Unit length: " << QString::fromStdString(environment.getEnvironmentModel(*it).lengthUnit())
                     << " )" << endl;
             }
         }
@@ -187,9 +201,9 @@ void Check::check()
         out << INFO << "No model" << endl;
 
     // Target
-    if (!Context::instance().target().empty()) {
+    if (!Context::instance().project().target().empty()) {
         out << INFO << "Targets :" << endl;
-        TargetList const& targetList = Context::instance().target();
+        TargetList const& targetList = Context::instance().project().target();
         for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
             out << QString::fromStdString(target.name()) << "(" << target.value() << "), ";
         for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
@@ -207,7 +221,8 @@ void Check::check()
     else
         out << INFO << "No target" << endl;
 
-    Context::log() << INFO << QStringLiteral("Model checked") << lendl;
+    Context::log() << INFO << QStringLiteral("Project checked") << lendl;
+    m_isDirty = false;
     emit infoChanged();
 }
 

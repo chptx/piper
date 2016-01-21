@@ -35,7 +35,7 @@ public:
     /// clear the model, metadata and fem
     void clear();
 
-    bool empty();
+    bool empty() const;
 
 
 

@@ -44,13 +44,13 @@ void Kriging::doKriging(){
    
     emit infoChanged();
 
-    if(Context::instance().model().empty()){
+    if(Context::instance().project().model().empty()){
         out << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully."<<endl;
         Context::log() << ERRORMSG << QStringLiteral("while trying to apply kriging deformation : no model.") << lendl;
         emit infoChanged();
         return;
     }
-    HumanBodyModel& hbmref=Context::instance().model();
+    HumanBodyModel& hbmref=Context::instance().project().model();
     Metadata::InteractionControlPointCont  & ctrlPtCont = hbmref.metadata().interactionControlPoints();
     
     InteractionControlPoint  * ctrlPtSrc;
@@ -117,14 +117,14 @@ void Kriging::doKriging(){
         if(ctrlPtSrc->getControlPt3dCont().size()>0 && ctrlPtTarget->getControlPt3dCont().size()>0)
             kriging.setControlPoints(ctrlPtSrc->getControlPt3dCont(),ctrlPtTarget->getControlPt3dCont(),*ctrlPtWeight);
         else if (ctrlPtSrc->getGroupNodeId().size()>0 && ctrlPtTarget->getGroupNodeId().size()>0)
-            kriging.setControlPoints(piper::Context::instance().model().fem(),ctrlPtSrc->getGroupNodeId(),ctrlPtTarget->getGroupNodeId(),*ctrlPtWeight);
+            kriging.setControlPoints(piper::Context::instance().project().model().fem(),ctrlPtSrc->getGroupNodeId(),ctrlPtTarget->getGroupNodeId(),*ctrlPtWeight);
     }
     else{
         out << "."<<endl;
         if(ctrlPtSrc->getControlPt3dCont().size()>0 && ctrlPtTarget->getControlPt3dCont().size()>0)
             kriging.setControlPoints(ctrlPtSrc->getControlPt3dCont(),ctrlPtTarget->getControlPt3dCont());
         else if (ctrlPtSrc->getGroupNodeId().size()>0 && ctrlPtTarget->getGroupNodeId().size()>0)
-            kriging.setControlPoints(piper::Context::instance().model().fem(),ctrlPtSrc->getGroupNodeId(),ctrlPtTarget->getGroupNodeId());
+            kriging.setControlPoints(piper::Context::instance().project().model().fem(),ctrlPtSrc->getGroupNodeId(),ctrlPtTarget->getGroupNodeId());
 
     }
     out << SUCCESS << "Prepared system matrices."<<endl;
@@ -156,7 +156,7 @@ void Kriging::loadCtrlPtSrc(QUrl filename){
       //m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
   
-    if(Context::instance().model().empty()){
+    if(Context::instance().project().model().empty()){
         out << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully."<<endl;
         Context::log() << ERRORMSG << QStringLiteral("while loading control points : no  model.") << lendl;
         emit infoChanged();
@@ -166,7 +166,7 @@ void Kriging::loadCtrlPtSrc(QUrl filename){
     CtrlPtLoader myLoader(filename.toLocalFile().toStdString());
 
 
-    HumanBodyModel& hbmref=Context::instance().model();
+    HumanBodyModel& hbmref=Context::instance().project().model();
     Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
     
     InteractionControlPoint  * ctrlPtSrc=nullptr;
@@ -219,7 +219,7 @@ void Kriging::loadCtrlPtSrc(QUrl filename){
                 || (*itFirstCtrlPt).second.getControlPointRole()!=InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET){ // first ctrlpt is source or undefined or whatever
                     Id id=0;    
                     ctrlPt.reSetControlPtId(id);
-                    (*itFirstCtrlPt).second.clearCtrlPtFromFEModel(Context::instance().model().fem());
+                    (*itFirstCtrlPt).second.clearCtrlPtFromFEModel(Context::instance().project().model().fem());
                     (*itFirstCtrlPt).second=ctrlPt;
                     ctrlPtSrc= &(*itFirstCtrlPt).second;
                     std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*itFirstCtrlPt).second.getControlPt3dCont().size()<<std::endl;
@@ -265,8 +265,8 @@ void Kriging::loadCtrlPtSrc(QUrl filename){
         }
 
         ctrlPt.reSetControlPtId(id);
-        ctrlPtTarget->moveFEModelNodeSIdTo3DPoints(Context::instance().model().fem()); //hack to temporarily free potential ids used by ctrlptsrc and keep id list contiguous
-        ctrlPtSrc->clearCtrlPtFromFEModel(Context::instance().model().fem());
+        ctrlPtTarget->moveFEModelNodeSIdTo3DPoints(Context::instance().project().model().fem()); //hack to temporarily free potential ids used by ctrlptsrc and keep id list contiguous
+        ctrlPtSrc->clearCtrlPtFromFEModel(Context::instance().project().model().fem());
         *ctrlPtSrc=ctrlPt;
         (*ctrlPtTarget).setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET);
         std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtSrc).getControlPt3dCont().size()<<std::endl;
@@ -274,9 +274,9 @@ void Kriging::loadCtrlPtSrc(QUrl filename){
 
     }
     if(ctrlPtTarget!=nullptr && ctrlPtTarget->getControlPt3dCont().size()>0)
-        ctrlPtTarget->move3DPointsToFEModel(Context::instance().model().fem()); //reverting previous hack
+        ctrlPtTarget->move3DPointsToFEModel(Context::instance().project().model().fem()); //reverting previous hack
     if(ctrlPtSrc!=nullptr)
-        ctrlPtSrc->move3DPointsToFEModel(Context::instance().model().fem());
+        ctrlPtSrc->move3DPointsToFEModel(Context::instance().project().model().fem());
 
     out << SUCCESS << "Loaded model and control points."<<endl;
     Context::log() << SUCCESS << QStringLiteral("loaded source control points.") << lendl;
@@ -287,7 +287,7 @@ void  Kriging::loadCtrlPtDest(QUrl filename){
    // m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
   
-    if(Context::instance().model().empty()){
+    if(Context::instance().project().model().empty()){
         out << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully."<<endl;
         Context::log() << ERRORMSG << QStringLiteral("while loading control points : no  model.") << lendl;
         emit infoChanged();
@@ -296,7 +296,7 @@ void  Kriging::loadCtrlPtDest(QUrl filename){
     CtrlPtLoader myLoader(filename.toLocalFile().toStdString());
 
 
-    HumanBodyModel& hbmref=Context::instance().model();
+    HumanBodyModel& hbmref=Context::instance().project().model();
     Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
     
     InteractionControlPoint  * ctrlPtSrc=nullptr;
@@ -347,7 +347,7 @@ void  Kriging::loadCtrlPtDest(QUrl filename){
                 || (*itFirstCtrlPt).second.getControlPointRole()!=InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE){ // first ctrlpt is target or undefined or whatever
                     Id id=0;    
                     ctrlPt.reSetControlPtId(id);
-                    (*itFirstCtrlPt).second.clearCtrlPtFromFEModel(Context::instance().model().fem());
+                    (*itFirstCtrlPt).second.clearCtrlPtFromFEModel(Context::instance().project().model().fem());
                     (*itFirstCtrlPt).second=ctrlPt;
                     ctrlPtTarget=&(*itFirstCtrlPt).second;
                     std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*itFirstCtrlPt).second.getControlPt3dCont().size()<<std::endl;
@@ -391,8 +391,8 @@ void  Kriging::loadCtrlPtDest(QUrl filename){
                 id=1;
         }
         ctrlPt.reSetControlPtId(id);
-        ctrlPtSrc->moveFEModelNodeSIdTo3DPoints(Context::instance().model().fem()); //hack to temporarily free potential ids used by ctrlptsrc and keep id list contiguous
-        ctrlPtTarget->clearCtrlPtFromFEModel(Context::instance().model().fem());
+        ctrlPtSrc->moveFEModelNodeSIdTo3DPoints(Context::instance().project().model().fem()); //hack to temporarily free potential ids used by ctrlptsrc and keep id list contiguous
+        ctrlPtTarget->clearCtrlPtFromFEModel(Context::instance().project().model().fem());
         *ctrlPtTarget=ctrlPt;
         (*ctrlPtSrc).setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
                 std::cerr<<"ctrlPtsize : "<<ctrlPtCont.size()<<" nbCtrPt "<<(*ctrlPtSrc).getControlPt3dCont().size()<<std::endl;
@@ -400,9 +400,9 @@ void  Kriging::loadCtrlPtDest(QUrl filename){
     }
 
     if(ctrlPtSrc!=nullptr && ctrlPtSrc->getControlPt3dCont().size()>0)
-        ctrlPtSrc->move3DPointsToFEModel(Context::instance().model().fem()); //reverting previous hack 
+        ctrlPtSrc->move3DPointsToFEModel(Context::instance().project().model().fem()); //reverting previous hack
     if(ctrlPtTarget!=nullptr)
-        ctrlPtTarget->move3DPointsToFEModel(Context::instance().model().fem());
+        ctrlPtTarget->move3DPointsToFEModel(Context::instance().project().model().fem());
 
 
     out << SUCCESS << "Loaded model and control points."<<endl;
@@ -415,7 +415,7 @@ void  Kriging::loadCtrlPtNugget(QUrl filename){
     // m_info.clear();
     QTextStream out(&m_info, QIODevice::WriteOnly);
   
-    if(Context::instance().model().empty()){
+    if(Context::instance().project().model().empty()){
         out << INFO << "No Model - make sure that a model has been opened and that the \"Check\" module runs successfully."<<endl;
         Context::log() << ERRORMSG << QStringLiteral("while loading control points : no  model.") << lendl;
         emit infoChanged();
@@ -424,7 +424,7 @@ void  Kriging::loadCtrlPtNugget(QUrl filename){
     CtrlPtLoader myLoader(filename.toLocalFile().toStdString());
 
 
-    HumanBodyModel& hbmref=Context::instance().model();
+    HumanBodyModel& hbmref=Context::instance().project().model();
     Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
     
     InteractionControlPoint  * ctrlPtSrc;

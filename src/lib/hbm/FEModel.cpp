@@ -764,6 +764,7 @@ namespace piper {
 			else return false;
 		}
 
+
 		Frame const& FEModel::getFrame(const Id& id) const {
 			return *m_frames.getEntity(id);
 		}

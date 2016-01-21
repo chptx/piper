@@ -1,12 +1,12 @@
 %module anatomyDB
 
-%begin %{
-#ifdef _MSC_VER
-#define SWIG_PYTHON_INTERPRETER_NO_DEBUG
-#define _ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH
-#define _CRT_SECURE_INVALID_PARAMETER(expr)
-#endif
-%}
+//%begin %{
+//#ifdef _MSC_VER
+//#define SWIG_PYTHON_INTERPRETER_NO_DEBUG
+//#define _ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH
+//#define _CRT_SECURE_INVALID_PARAMETER(expr)
+//#endif
+//%}
 
 %include "std_string.i"
 %include "std_vector.i"
@@ -37,8 +37,6 @@ std::vector<std::string> getSubPartOfList(std::string const& name, std::string c
 std::vector<std::string> getSynonymList(std::string const& name);
 std::vector<std::string> getEntityBibliographyList(std::string const& name);
 std::vector<std::string> getLandmarkBoneList(std::string const& name);
-
-std::vector<std::string> getBoneListPartOfJoint(std::string const& joint);
 
 } // anatomydb
 } // piper

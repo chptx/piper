@@ -9,6 +9,7 @@ include_directories(${SOFA_INCLUDE_DIRS})
 set(HEADER_FILES
     message.h
     Context.h
+    Project.h
     BatchEngine.h
     XMLValidationProcess.h
     ModuleParameter.h
@@ -17,6 +18,7 @@ set(HEADER_FILES
 set(SOURCE_FILES
     message.cpp
     Context.cpp
+    Project.cpp
     BatchEngine.cpp
     XMLValidationProcess.cpp
     ModuleParameter.cpp
@@ -29,7 +31,7 @@ set(SWIG_FILES
 find_package(SofaSimulation REQUIRED)
 
 add_library(pipercommon SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
-target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Concurrent Qt5::Qml SofaSimulationCommon SofaSimulationGraph hbm)
+target_link_libraries(pipercommon ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::Concurrent Qt5::Qml SofaSimulationCommon SofaSimulationGraph tinyxml2 hbm)
 
 if(WIN32)
 	install(TARGETS pipercommon LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
@@ -49,11 +51,11 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     swig_add_module(common python common.i)
     swig_link_libraries(common ${PYTHON_LIBRARIES} pipercommon)
     set_target_properties(${SWIG_MODULE_common_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
-    install(TARGETS ${SWIG_MODULE_common_REAL_NAME} DESTINATION lib/python/dist-packages/piper)
+    install(TARGETS ${SWIG_MODULE_common_REAL_NAME} DESTINATION lib/python2.7/site-packages/piper)
     if(MSVC)
-        install(FILES ${CMAKE_SWIG_OUTDIR}/common.py DESTINATION lib/python/dist-packages/piper) # TODO python+version   
+        install(FILES ${CMAKE_SWIG_OUTDIR}/common.py DESTINATION lib/python2.7/site-packages/piper)
     else(MSVC)
-        install(FILES ${CMAKE_SWIG_OUTDIR}/common.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
+        install(FILES ${CMAKE_SWIG_OUTDIR}/common.py DESTINATION lib/python2.7/site-packages/piper)
     endif(MSVC)
     IF(UNIX)
         set_target_properties(${SWIG_MODULE_common_REAL_NAME} PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")

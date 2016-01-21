@@ -47,14 +47,17 @@ protected:
 	}
 
 	void checkLandmark() {
-		EXPECT_EQ(2, metadata.landmarks().size());
+		EXPECT_EQ(3, metadata.landmarks().size());
 		EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_1"));
         EXPECT_EQ(metadata.landmark("Landmark_1").type(),Landmark::Type::POINT);
         EXPECT_EQ(1,metadata.landmark("Landmark_1").node.size());
         EXPECT_TRUE(metadata.landmark("Landmark_1").node.count(10));
 		EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_2"));
         EXPECT_EQ(metadata.landmark("Landmark_2").type(),Landmark::Type::SPHERE);
-//		EXPECT_EQ(11,*metadata.landmark("Landmark_2").getGroupNodeId().begin());
+        EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_3"));
+        EXPECT_EQ(metadata.landmark("Landmark_3").type(), Landmark::Type::IITD_WORKAROUND_GOUPNODE);
+        EXPECT_TRUE(metadata.landmark("Landmark_3").node.size()==3);
+        //		EXPECT_EQ(11,*metadata.landmark("Landmark_2").getGroupNodeId().begin());
 	}
 
 	void checkJoint() {

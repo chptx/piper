@@ -43,11 +43,13 @@ set(HEADER_FILES
 	FEModelParameter.h
 	EntityJoint.h
     EntityContact.h
+	Contour.h
 	EnvironmentModels.h
     target.h
 	EnvironmentModel.h
 	HbmParameter.h
 	MeshLoaderVTK.h
+ModCoord.h
 )
 
 set(SOURCE_FILES
@@ -73,11 +75,13 @@ set(SOURCE_FILES
 	IdRegistrator.cpp
 	EntityJoint.cpp
     EntityContact.cpp
+	Contour.cpp
 	EnvironmentModels.cpp
     target.cpp
 	EnvironmentModel.cpp
 	HbmParameter.cpp
 	MeshLoaderVTK.cpp
+    ModCoord.cpp
 )
 
 set(SWIG_FILES
@@ -116,11 +120,11 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     swig_add_module(hbm python hbm.i)
     swig_link_libraries(hbm ${PYTHON_LIBRARIES} hbm)
     set_target_properties(${SWIG_MODULE_hbm_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
-    install(TARGETS ${SWIG_MODULE_hbm_REAL_NAME} DESTINATION lib/python/dist-packages/piper)
+    install(TARGETS ${SWIG_MODULE_hbm_REAL_NAME} DESTINATION lib/python2.7/site-packages/piper)
     if(MSVC)
-        install(FILES ${CMAKE_SWIG_OUTDIR}/hbm.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
+        install(FILES ${CMAKE_SWIG_OUTDIR}/hbm.py DESTINATION lib/python2.7/site-packages/piper)
     else(MSVC)
-        install(FILES ${CMAKE_SWIG_OUTDIR}/hbm.py DESTINATION lib/python/dist-packages/piper) # TODO python+version
+        install(FILES ${CMAKE_SWIG_OUTDIR}/hbm.py DESTINATION lib/python2.7/site-packages/piper)
     endif(MSVC)
     IF(UNIX)
         set_target_properties(${SWIG_MODULE_hbm_REAL_NAME} PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")

@@ -1,17 +1,18 @@
 %module common
 
-%begin %{
-#ifdef _MSC_VER
-#define SWIG_PYTHON_INTERPRETER_NO_DEBUG
-#define _ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH
-#define _CRT_SECURE_INVALID_PARAMETER(expr)
-#endif
-%}
+//%begin %{
+//#ifdef _MSC_VER
+//#define SWIG_PYTHON_INTERPRETER_NO_DEBUG
+//#define _ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH
+//#define _CRT_SECURE_INVALID_PARAMETER(expr)
+//#endif
+//%}
 
 %include "std_string.i"
 
 %{
 #include "ModuleParameter.h"
+#include "Project.h"
 #include "Context.h"
 #include "message.h"
 #include <hbm/HumanBodyModel.h>
@@ -38,17 +39,18 @@ class Context
 public:
     static Context& instance();
 
-    piper::hbm::HumanBodyModel& model();
-    piper::hbm::EnvironmentModels& environment();
-    piper::hbm::TargetList& target();
-    piper::ModuleParameter& moduleParameter();
+    piper::Project& project();
+
 
     std::string tempDirectoryPath() const;
 
-    void newModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
-    void openModel(std::string const& modelFile);
-    void saveModel(std::string const& modelFile);
+};
 
+class Project {
+public:
+    piper::hbm::EnvironmentModels& environment();
+    piper::hbm::TargetList& target();
+    piper::ModuleParameter& moduleParameter();
 };
 
 }
@@ -90,3 +92,5 @@ public:
     }
 
 %}
+
+

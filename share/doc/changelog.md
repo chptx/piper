@@ -1,8 +1,12 @@
 Change Log     {#pageChangelog}
 ==========
 
+v0.6 - XX/2016
+--------------
+
 v0.5 - 12/2015
 --------------
+- [smoothing] new smootinhg module based on the Mesquite library
 - [phys-posi-deform] new physics based module for positionned module deformation, it is based on the [phys-posi-inter]
 - [phys-posi-inter] control over frame orientation, ability to remove controllers
 - [phys-posi-inter] save some targets
@@ -11,6 +15,8 @@ v0.5 - 12/2015
 - [framework] target data structure as an input/output for modules, can be saved/loaded to/from an xml file
 - [framework] environment can be loaded from FE code files
 - [framework] piper application save/load project files which contain the FEModel, targets and environment.
+- [iitd] new module to define contours metadata and position hip and knee, personalize the hbm.
+- [mesh-optim] new module to analyze mesh quality and improve mesh quality for 3D elements meshes.
 
 v0.4 - 09/2015
 --------------

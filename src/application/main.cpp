@@ -1,10 +1,12 @@
-#if defined(_MSC_VER) && defined(_DEBUG)
-#undef _DEBUG
+//#if defined(_MSC_VER) && defined(_DEBUG)
+//#undef _DEBUG
+//#include <Python.h>
+//#define _DEBUG
+//#define _ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH
+//#define _CRT_SECURE_INVALID_PARAMETER(expr)
+//#else
 #include <Python.h>
-#define _DEBUG
-#else
-#include <Python.h>
-#endif
+//#endif
 
 #include <QString>
 #include <QApplication>
@@ -33,11 +35,17 @@
 #include <module/scalingParameter/ScalingParameter.h>
 #include <module/sofaDisplay/SofaDisplay.h>
 #include <module/meshOptimizing/meshOptimizing.h>
+#include <module/iitd/iitd.h>
+#include <module/iitd/FrameDisplay.h>
+#include <module/iitd/EntityDisplay.h>
+#include <module/iitd/LandmarksTable.h>
 
 
 #include <module/bodyDimTargetGen/BodyDimTargetGen.h>
+#include <module/iitd/ContourDisplay.h>
 #include "EnvManager.h"
 #include "QTargetLoader.h"
+#include "pathHelper.h"
 
 using namespace piper;
 
@@ -68,7 +76,7 @@ int main(int argc, char *argv[])
     // add piper package path
     QString pythonInit =
             "import sys\n"
-            "sys.path.append('" + QCoreApplication::applicationDirPath() + "/../lib/python/dist-packages')\n"
+            "sys.path.append('" + QCoreApplication::applicationDirPath() + "/../lib/python2.7/site-packages')\n"
             "import locale\n"
             "locale.setlocale(locale.LC_ALL, 'C')\n"
             "print 'Python initialised'";
@@ -100,7 +108,7 @@ int main(int argc, char *argv[])
 
         // plugin initialization
         QString pluginPath("SofaQtQuickGUI");
-        pluginPath.append(SOFA_BUILD_SUFFIX);
+        pluginPath.append(SOFA_BUILD_SUFFIX); //TODO check that UNIX debug suffix is the same as windows on (ie "_d")
         QPluginLoader pluginLoader(pluginPath);
         // first call to instance() initializes the plugin
         if(0 == pluginLoader.instance())
@@ -111,9 +119,7 @@ int main(int argc, char *argv[])
 #else
         sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/lib");
 #endif
-
         sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
-
         sofa::helper::system::PluginManager::s_gui_postfix = "qtquickgui";
 
         QQmlApplicationEngine engine;
@@ -127,6 +133,8 @@ int main(int argc, char *argv[])
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging",1,0,"Kriging");
         qmlRegisterType<piper::BodyDimTargetGen::BodyDimTargetGen>("piper.BodyDimTargetGen", 1, 0, "BodyDimTargetGen");
+		qmlRegisterType<piper::iit::iitd>("piper.iitd",1,0,"Iitd");
+		qmlRegisterType<piper::Webbed::FrameDisplay>("piper.Webbed",1,0,"Webbed");
         qmlRegisterType<piper::envmanager::EnvManager>("piper.EnvManager",1,0,"EnvManager");
 		qRegisterMetaType<piper::envmanager::TableEnvModel*>("TableEnvModel*");
         qmlRegisterType<piper::meshoptimizing::MeshOptimizing>("piper.meshOptimizing", 1, 0, "MeshOptimizing");
@@ -134,16 +142,25 @@ int main(int argc, char *argv[])
         qRegisterMetaType<piper::meshoptimizing::TableQualityModelVTK*>("TableQualityModelVTK*");
         qRegisterMetaType<piper::meshoptimizing::TableQualityModelMES*>("TableQualityModelMES*");
 
+		qRegisterMetaType<piper::Webbed::TableFrameDisplayModel*>("TableFrameDisplayModel*");
+		qmlRegisterType<piper::Web::EntityDisplay>("piper.Web",1,0,"Web");
+		qRegisterMetaType<piper::Web::TableEntityDisplayModel*>("TableEntityDisplayModel*");
+		qmlRegisterType<piper::Contour::ContourDisplay>("piper.Contour",1,0,"Contour");
+		qRegisterMetaType<piper::Contour::ContourDisplay*>("TableContourDisplayModel*");
+		qmlRegisterType<piper::Contour::ContourPointsDisplay>("piper.ContourPoints", 1, 0, "ContourPoints");
+		qRegisterMetaType<piper::Contour::ContourPointsDisplay*>("TableContourPointsDisplayModel*");
+		qmlRegisterType<piper::iit::LandmarksTable>("piper.LandmarksTable", 1, 0, "LandmarksTable");
+		qRegisterMetaType<piper::iit::LandmarksTable*>("TableLandmarkDisplayModel*");
 
 		engine.rootContext()->setContextProperty("context", &Context::instance());
-        engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().moduleParameter().parameter());
+        engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
 
         Context::log() << INFO << "Piper " << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << " started" << lendl;
 
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
 
         if (!argumentParser.positionalArguments().empty())
-            Context::instance().openProject(argumentParser.positionalArguments().first().toStdString());
+            Context::instance().openProject(QUrl::fromLocalFile(argumentParser.positionalArguments().first()));
 
         return app.exec();
     }

@@ -130,7 +130,7 @@ namespace piper {
 				Factory<TermDescription>::Register("entity", new AssociationEntity) ;
 				Factory<TermDescription>::Register("landmarks", new AssociationLandmarks) ;
 				Factory<TermDescription>::Register("joint", new AssociationJoint) ;
-				Factory<TermDescription>::Register("ControlPoint", new AssociationControlPoint) ;
+				Factory<TermDescription>::Register("controlpoint", new AssociationControlPoint) ;
 				Factory<TermDescription>::Register("hbm_parameter", new Associationparameter) ;
 				Factory<TermDescription>::Register("contact", new AssociationContact) ;
 
@@ -290,22 +290,18 @@ namespace piper {
 			}
 
 
-			bool ParserContext::copykeyword( ) {
-				while (!stream->eof()) {
-					if (!isRequestedkeyword( curline)) {	
-						//if (curline.size()>0)
-						*outstream << curline << endl;
-						if (stream->eof() && isRequestedkeyword( curline)) {
-							return true;
-						}
-						getline( *stream, curline);
-					}
-					else {
-						return true;
-					}
-				}
-				return false;
-			}
+            bool ParserContext::copykeyword() {
+                while (!stream->eof()) {
+                    if (!isRequestedkeyword(curline)) {
+                        *outstream << curline << endl;
+                        getline(*stream, curline);
+                    }
+                    else
+                        return true;
+                }
+                *outstream << curline << endl; 
+                return false;
+            }
 
 			MESHCOMP ParserContext::getMeshCompfromString( const string& str) {
 				return m_mapCompstr[ str];

@@ -246,7 +246,7 @@ protected:
 		if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) || 
 			(strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0)) {
 				EXPECT_EQ(0, femodel.getParameters().listId()[0]);
-				EXPECT_EQ(7, femodel.getNbParameters());
+				EXPECT_EQ(8, femodel.getNbParameters());
 			std::vector<double> values=femodel.get<FEModelParameter>( "*MAT_PLASTIC_KINEMATIC_TITLE",7000015)->get("Density");
 			EXPECT_EQ(1.1e-006, values[0] );
 				std::vector<double> valuesThick=femodel.get<FEModelParameter>( "*ELEMENT_SHELL_THICKNESS",7000410)->get("Thickness");

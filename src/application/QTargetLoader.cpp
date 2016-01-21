@@ -8,7 +8,7 @@ namespace piper {
 
 void QTargetLoader::process(std::string const& targetListName)
 {
-    process(Context::instance().target());
+    process(Context::instance().project().target());
 }
 
 void QTargetLoader::process(hbm::TargetList const& targetList)
