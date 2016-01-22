@@ -15,6 +15,8 @@
 #include "vtkUnstructuredGrid.h"
 #include "vtkSmartPointer.h"
 #include "vtkPolyData.h"
+#include "vtkPoints.h"
+#include <boost/container/map.hpp>
 
 namespace piper {
     namespace hbm {
@@ -29,19 +31,39 @@ namespace piper {
             vtkUnstructuredGrid* getVTKMesh() {
                 return m_mesh;
             };
-
-			vtkUnstructuredGrid* getVTKEntityMesh() {
+			
+			/// <summary>
+			/// Gets the list of entity meshes. Each entity is denoted by its name.
+			/// </summary>
+			/// <returns></returns>
+			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> getVTKEntityMesh() {
 				return m_entitymesh;
 			};
-
-            void setMesh(FEModel& femodel);
-
+			
+			/// <summary>
+			/// Converts the FEModel into a vtk representation.
+			/// </summary>
+			/// <param name="femodel">The femodel to convert.</param>
+			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
+			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
+			/// If set to true, nodes will be extracted.</param>
+			void setMesh(FEModel& femodel, bool resetNodes);
 
 			/// <summary>
-			/// Set the Entity based Mesh
+			/// Converts a selected entity of one FEModel to a vtk representation.
 			/// </summary>
-			/// <see also cref="setMesh" />
-			void setEntityMesh(Entity entity, FEModel& m_fem);
+			/// <param name="entity">The entity to be convert.</param>
+			/// <param name="m_fem">The model that has all the entities.</param>
+			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
+			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
+			/// If set to true, nodes will be extracted.</param>
+			void setEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes);
+			
+			/// <summary>
+			/// Creates a vtk representation of all the nodes of the selected FE model and stores them in the m_points variable.
+			/// </summary>
+			/// <param name="femodel">The FE model from which to extract the nodes.</param>
+			void setPoints(FEModel& femodel);
 
             void read(std::string const& filename);
             void write(std::string const& filename) const;
@@ -94,7 +116,8 @@ namespace piper {
 
         private:
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
-			vtkSmartPointer<vtkUnstructuredGrid> m_entitymesh;
+			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_entitymesh;
+			vtkSmartPointer<vtkPoints> m_points; // all nodes of the model that this instance represents
 			vtkSmartPointer<vtkPolyData> m_2DElementMesh;
         };
 

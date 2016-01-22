@@ -18,14 +18,16 @@
 
 namespace piper {
     namespace hbm {
-        vtkUnstructuredGridPIPER::vtkUnstructuredGridPIPER() : m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()),m_entitymesh(vtkSmartPointer<vtkUnstructuredGrid>::New()) {
+        vtkUnstructuredGridPIPER::vtkUnstructuredGridPIPER() : 
+			m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()),
+			m_points(nullptr)
+			{
             m_mesh->Allocate();
-            m_entitymesh->Allocate();
         }
 
-        vtkUnstructuredGridPIPER::vtkUnstructuredGridPIPER(FEModel& femodel) : m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()) {
+		vtkUnstructuredGridPIPER::vtkUnstructuredGridPIPER(FEModel& femodel) : m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()), m_points(nullptr) {
             m_mesh->Allocate();
-            setMesh(femodel);
+            setMesh(femodel, true);
         }
 
         void vtkUnstructuredGridPIPER::read(std::string const& filename) {
@@ -67,7 +69,6 @@ namespace piper {
 			return m_2DElementMesh;
 		}
 
-		static int count = 0;
 
 		void vtkUnstructuredGridPIPER::updateFEmodelNodes(FEModel& femodel) {
 			int nb = m_mesh->GetNumberOfPoints();
@@ -132,25 +133,37 @@ namespace piper {
             }
         }
 
-        void vtkUnstructuredGridPIPER::setMesh(FEModel& femodel) {
+		void vtkUnstructuredGridPIPER::setPoints(FEModel& femodel)
+		{
+			femodel.setMeshDef_INDEX();
+
+			// insert Points coordinates
+			vtkSmartPointer<vtkFloatArray> coords = vtkSmartPointer<vtkFloatArray>::New();
+			coords->SetNumberOfComponents(3);
+			coords->SetNumberOfTuples(femodel.getNbNode());
+
+			for (auto i = 0; i < femodel.getNbNode(); i++) {
+				double coord[3];
+				coord[0] = femodel.getNode(i).getCoordX();
+				coord[1] = femodel.getNode(i).getCoordY();
+				coord[2] = femodel.getNode(i).getCoordZ();
+				coords->SetTuple(i, coord);
+			}
+			if (m_points != nullptr)
+				m_points->Delete();
+			m_points = vtkSmartPointer<vtkPoints>::New();
+			m_points->SetData(coords);
+
+			femodel.setMeshDef_NID();
+		}
+
+        void vtkUnstructuredGridPIPER::setMesh(FEModel& femodel, bool resetNodes) {
             femodel.setMeshDef_INDEX();
             std::vector< Id> vid = femodel.getListNid();
 
-            // insert Points coordinates
-            vtkSmartPointer<vtkFloatArray> coords = vtkSmartPointer<vtkFloatArray>::New();
-            coords->SetNumberOfComponents(3);
-            coords->SetNumberOfTuples(femodel.getNbNode());
-
-            for (auto i = 0; i < femodel.getNbNode(); i++) {
-                double coord[3];
-                coord[0] = femodel.getNode(i).getCoordX();
-                coord[1] = femodel.getNode(i).getCoordY();
-                coord[2] = femodel.getNode(i).getCoordZ();
-                coords->SetTuple(i, coord);
-            }
-            vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-            points->SetData(coords);
-            m_mesh->SetPoints(points);
+			if (m_points == nullptr || resetNodes)
+				setPoints(femodel);
+            m_mesh->SetPoints(m_points);
 
 
             vtkIdType list[8];
@@ -233,7 +246,7 @@ namespace piper {
 
 
 
-		void vtkUnstructuredGridPIPER::setEntityMesh(Entity entity, FEModel& m_fem) {
+		void vtkUnstructuredGridPIPER::setEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes) {
 			m_fem.setMeshDef_INDEX();
 
 			//Get the elements for an Entity
@@ -244,6 +257,9 @@ namespace piper {
 			unsigned int nb1Delementnodes = 0;
 			unsigned int nb2Delementnodes = 0;
 			unsigned int nb3Delementnodes = 0;
+
+			vtkSmartPointer<vtkUnstructuredGrid> entityMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
+			entityMesh->Allocate();
 			
 			vtkIdType list[8];
 			//Push 1D elements for a particular entity
@@ -259,7 +275,7 @@ namespace piper {
 						nb1Delementnodes++;
 					}
 
-					m_entitymesh->InsertNextCell(VTK_LINE, 2, list);
+					entityMesh->InsertNextCell(VTK_LINE, 2, list);
 
 				}
 			}
@@ -281,9 +297,9 @@ namespace piper {
 					}
 
 					if ((elem.getType() == ELT_TRI) || (elem.getType() == ELT_TRI_THICK))
-						m_entitymesh->InsertNextCell(VTK_TRIANGLE, elemDef.size(), list);
+						entityMesh->InsertNextCell(VTK_TRIANGLE, elemDef.size(), list);
 					else
-						m_entitymesh->InsertNextCell(VTK_QUAD, elemDef.size(), list);
+						entityMesh->InsertNextCell(VTK_QUAD, elemDef.size(), list);
 				}
 			}
 
@@ -300,91 +316,25 @@ namespace piper {
 						nb3Delementnodes++;
 					}
 					if (elem.getType() == ELT_HEXA)
-						m_entitymesh->InsertNextCell(VTK_HEXAHEDRON, elemDef.size(), list);
+						entityMesh->InsertNextCell(VTK_HEXAHEDRON, elemDef.size(), list);
 					else if (elem.getType() == ELT_PENTA)
-						m_entitymesh->InsertNextCell(VTK_WEDGE, elemDef.size(), list);
+						entityMesh->InsertNextCell(VTK_WEDGE, elemDef.size(), list);
 					else if (elem.getType() == ELT_TETRA)
-						m_entitymesh->InsertNextCell(VTK_TETRA, elemDef.size(), list);
+						entityMesh->InsertNextCell(VTK_TETRA, elemDef.size(), list);
 					else if (elem.getType() == ELT_PYRA)
-						m_entitymesh->InsertNextCell(VTK_PYRAMID, elemDef.size(), list);
+						entityMesh->InsertNextCell(VTK_PYRAMID, elemDef.size(), list);
 				}
 			}
 
 
-			// insert Points coordinates
-			unsigned int nbnodes = nb1Delementnodes + nb2Delementnodes + nb3Delementnodes;
-			vtkSmartPointer<vtkFloatArray> coords = vtkSmartPointer<vtkFloatArray>::New();
-			coords->SetNumberOfComponents(3);
-			coords->SetNumberOfTuples(m_fem.getNbNode());
+			// extracts the nodes if needed
+			if (m_points == nullptr || resetNodes)
+				setPoints(m_fem);
+			// set the nodes
+			entityMesh->SetPoints(m_points);
+			// adds the entity to the list based on its name
+			m_entitymesh[entity.name()] = entityMesh;
 
-
-			piper::hbm::Nodes nodes = m_fem.getNodes();
-			for (auto it = nodes.begin(); it != nodes.end(); ++it) {
-				Node const& node = *it->second;
-				float coord[3];
-				coord[0] = 0;// node.getCoordX();
-				coord[1] = 0;// node.getCoordY();
-				coord[2] = 0;// node.getCoordZ();
-				coords->SetTuple(node.getId(), coord);
-			}
-
-			//Push 1D points for a particular entity
-			for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) { // for each group of 1D element groups
-				SId sid = m_fem.getGroupElements1D(*it).get(); // get that group
-				for (auto itEle = sid.begin(); itEle != sid.end(); ++itEle) { // for each element in that group
-					Element1D const& elem = m_fem.getElement1D(*itEle); //get that element
-					ElemDef const& elemDef = elem.get();
-					for (auto itNodes = elemDef.begin(); itNodes != elemDef.end(); ++itNodes) { // for each node
-						Node const& node = m_fem.getNode(*itNodes);
-						double coord[3];
-						coord[0] = node.getCoordX();
-						coord[1] = node.getCoordY();
-						coord[2] = node.getCoordZ();
-						coords->SetTuple(node.getId(), coord);
-					}
-
-				}
-			}
-
-
-			//Push 2D points for a particular entity
-			for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) { // for each group of 2D element groups
-				SId sid = m_fem.getGroupElements2D(*it).get(); // get that group
-				for (auto itEle = sid.begin(); itEle != sid.end(); ++itEle) { // for each element in that group
-					Element2D const& elem = m_fem.getElement2D(*itEle); //get that element
-					ElemDef const& elemDef = elem.get();
-					for (auto itNodes = elemDef.begin(); itNodes != elemDef.end(); ++itNodes) { // for each node
-						Node const& node = m_fem.getNode(*itNodes);
-						double coord[3];
-						coord[0] = node.getCoordX();
-						coord[1] = node.getCoordY();
-						coord[2] = node.getCoordZ();
-						coords->SetTuple(node.getId(), coord);
-					}
-				}
-			}
-
-
-			//Push 3D points for a particular entity
-			for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) { // for each group of 3D element groups
-				SId sid = m_fem.getGroupElements3D(*it).get(); // get that group
-				for (auto itEle = sid.begin(); itEle != sid.end(); ++itEle) { // for each element in that group
-					Element3D const& elem = m_fem.getElement3D(*itEle); //get that element
-					ElemDef const& elemDef = elem.get();
-					for (auto itNodes = elemDef.begin(); itNodes != elemDef.end(); ++itNodes) { // for each node
-						Node const& node = m_fem.getNode(*itNodes);
-						double coord[3];
-						coord[0] = node.getCoordX();
-						coord[1] = node.getCoordY();
-						coord[2] = node.getCoordZ();
-						coords->SetTuple(node.getId(), coord);
-					}
-				}
-			}
-
-			vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-			points->SetData(coords);
-			m_entitymesh->SetPoints(points);
 			m_fem.setMeshDef_NID();
 
 		}

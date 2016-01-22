@@ -271,7 +271,7 @@ void VtkDisplay::displayEntity()
 	for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
 
 		if(it->first == name)
-			vtkUnstructuredEntityMesh->setEntityMesh(it->second, fem);
+			vtkUnstructuredEntityMesh->setEntityMesh(it->second, fem, true);
 		else
 			continue;
 	}
@@ -280,7 +280,7 @@ void VtkDisplay::displayEntity()
 	initialize();
 
 	//Create a mapper and actor
-	AddVtkPointSet(vtkUnstructuredEntityMesh->getVTKEntityMesh(), name);
+	AddVtkPointSet(vtkUnstructuredEntityMesh->getVTKEntityMesh()[name], name);
 
 	rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 
@@ -308,7 +308,7 @@ void VtkDisplay::displayEntitybasedHBM()
 	initialize();
 
 
-	vtkUnstructuredGridPIPER* vtkUnstructuredEntityMesh = NULL;
+	vtkUnstructuredGridPIPER* vtkUnstructuredEntityMesh = new vtkUnstructuredGridPIPER();
 
 	unsigned int i = 0;
 	for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
@@ -320,10 +320,10 @@ void VtkDisplay::displayEntitybasedHBM()
 
 		if (it->first == "Skin") continue; // skip skin so we can see inside
 
-		vtkUnstructuredEntityMesh = new vtkUnstructuredGridPIPER();
-		vtkUnstructuredEntityMesh->setEntityMesh(it->second, fem);
+		vtkUnstructuredEntityMesh->setEntityMesh(it->second, fem, false); // false because we need to extract the nodes only once and it will be done on the first rune because m_points will be null
 
-		AddVtkPointSet(vtkUnstructuredEntityMesh->getVTKEntityMesh(), it->first);
+		// gets the entity mesh from the map of the vtkUnstructuredGrid and creates its actor
+		AddVtkPointSet(vtkUnstructuredEntityMesh->getVTKEntityMesh()[it->first], it->first);
 
 		SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0));
 	}
