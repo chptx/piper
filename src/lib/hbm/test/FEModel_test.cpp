@@ -247,7 +247,7 @@ protected:
 		if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) || 
 			(strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0)) {
 				EXPECT_EQ(0, femodel.getParameters().listId()[0]);
-				EXPECT_EQ(8, femodel.getNbParameters());
+				EXPECT_EQ(9, femodel.getNbParameters());
 			std::vector<double> values=femodel.get<FEModelParameter>( "*MAT_PLASTIC_KINEMATIC_TITLE",7000015)->get("Density");
 			EXPECT_EQ(1.1e-006, values[0] );
 				std::vector<double> valuesThick=femodel.get<FEModelParameter>( "*ELEMENT_SHELL_THICKNESS",7000410)->get("Thickness");
@@ -463,4 +463,26 @@ TEST(FEModel_test, readWritePreserveModelIntegrity)
 
 
 
+TEST(FEModel_test, defaultvalue)
+{
+    FEModel femodel;
+    parser::ParserModelFile* p;
+    p = new parser::ParserModelFile("../../../../share/formatrules/Formatrules_LSDyna_Separator.pfr", "data/model_01_description_LSDyna.pmr");
+    femodel.parse(p, "data/model_01_separator.dyn", true);
+    Id id;
+    femodel.getCorrespondingId<FEModelParameter>(id, "*SECTION_SHELL_TITLE", 7000022);
+    std::vector<double> cur = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022)->get("Thickness");
+    std::vector<double> checkvaluethick = { 0, 0, 0, 0 };
+    EXPECT_TRUE(VectorMatch(cur, checkvaluethick));
 
+    //export et reimport to check
+    boost::filesystem::path updatefiles = boost::filesystem::temp_directory_path();
+    femodel.update(p, "data/model_01_separator.dyn", updatefiles.string());
+    femodel.clear();
+    p = new parser::ParserModelFile("../../../../share/formatrules/Formatrules_LSDyna_Separator.pfr", "data/model_01_description_LSDyna.pmr");
+    femodel.parse(p, updatefiles.string()+"/model_01_separator.dyn", true);
+    femodel.getCorrespondingId<FEModelParameter>(id, "*SECTION_SHELL_TITLE", 7000022);
+    std::vector<double> cur2 = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022)->get("Thickness");
+    EXPECT_TRUE(VectorMatch(cur2, checkvaluethick));
+    femodel.clear();
+}

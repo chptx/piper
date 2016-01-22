@@ -716,7 +716,7 @@
 		<nextLine/>   
 		<parseRule>
 			<curLine/>
-			<parse format="F" length="0" offset="0" repeat="4" separator="none" offsetrepeat="1"><variableAssign name="Thick"/></parse> 
+			<parse format="F" length="0" offset="0" repeat="4" separator="none" offsetrepeat="1" default="0"><variableAssign name="Thick"/></parse> 
 		</parseRule>
 		<nextLine/>           
 		<objectParameter>
