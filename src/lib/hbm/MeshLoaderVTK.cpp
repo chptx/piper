@@ -311,19 +311,29 @@ namespace piper {
 			unsigned int nbnodes = nb1Delementnodes + nb2Delementnodes + nb3Delementnodes;
 			vtkSmartPointer<vtkFloatArray> coords = vtkSmartPointer<vtkFloatArray>::New();
 			coords->SetNumberOfComponents(3);
-
+			
 			//coords->SetNumberOfTuples(nbnodes);
 			// this uses mem equal to complete hbm for an entity. Improve it
 			coords->SetNumberOfTuples(m_fem.getNbNode());
-
+			
+			piper::hbm::Nodes nodes = m_fem.getNodes();
+			for (auto it = nodes.begin(); it != nodes.end(); ++it) {
+				Node const& node = *it->second;
+				float coord[3];
+				coord[0] = 0;// node.getCoordX();
+				coord[1] = 0;// node.getCoordY();
+				coord[2] = 0;// node.getCoordZ();
+				coords->SetTuple(node.getId(), coord);
+			}
+			
 			//Push 1D points for a particular entity
-			for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
-				SId sid = m_fem.getGroupElements1D().getEntity(*it)->get();
-				for (auto it = sid.begin(); it != sid.end(); ++it) {
-					Element1D const& elem = *(m_fem.get<Element1D>(*it));
+			for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) { // for each group of 1D element groups
+				SId sid = m_fem.getGroupElements1D(*it).get(); // get that group
+				for (auto itEle = sid.begin(); itEle != sid.end(); ++itEle) { // for each element in that group
+					Element1D const& elem = m_fem.getElement1D(*itEle); //get that element
 					ElemDef const& elemDef = elem.get();
-					for (auto it = elemDef.begin(); it != elemDef.end(); ++it) {
-						Node const& node = m_fem.getNode(*it);
+					for (auto itNodes = elemDef.begin(); itNodes != elemDef.end(); ++itNodes) { // for each node
+						Node const& node = m_fem.getNode(*itNodes);
 						double coord[3];
 						coord[0] = node.getCoordX();
 						coord[1] = node.getCoordY();
@@ -336,13 +346,13 @@ namespace piper {
 
 
 			//Push 2D points for a particular entity
-			for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
-				SId sid = m_fem.getGroupElements2D().getEntity(*it)->get();
-				for (auto it = sid.begin(); it != sid.end(); ++it) {
-					Element2D const& elem = *(m_fem.get<Element2D>(*it));
+			for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) { // for each group of 2D element groups
+				SId sid = m_fem.getGroupElements2D(*it).get(); // get that group
+				for (auto itEle = sid.begin(); itEle != sid.end(); ++itEle) { // for each element in that group
+					Element2D const& elem = m_fem.getElement2D(*itEle); //get that element
 					ElemDef const& elemDef = elem.get();
-					for (auto it = elemDef.begin(); it != elemDef.end(); ++it) {
-						Node const& node = m_fem.getNode(*it);
+					for (auto itNodes = elemDef.begin(); itNodes != elemDef.end(); ++itNodes) { // for each node
+						Node const& node = m_fem.getNode(*itNodes);
 						double coord[3];
 						coord[0] = node.getCoordX();
 						coord[1] = node.getCoordY();
@@ -354,13 +364,13 @@ namespace piper {
 
 
 			//Push 3D points for a particular entity
-			for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
-				SId sid = m_fem.getGroupElements3D().getEntity(*it)->get();
-				for (auto it = sid.begin(); it != sid.end(); ++it) {
-					Element3D const& elem = *(m_fem.get<Element3D>(*it));
+			for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) { // for each group of 3D element groups
+				SId sid = m_fem.getGroupElements3D(*it).get(); // get that group
+				for (auto itEle = sid.begin(); itEle != sid.end(); ++itEle) { // for each element in that group
+					Element3D const& elem = m_fem.getElement3D(*itEle); //get that element
 					ElemDef const& elemDef = elem.get();
-					for (auto it = elemDef.begin(); it != elemDef.end(); ++it) {
-						Node const& node = m_fem.getNode(*it);
+					for (auto itNodes = elemDef.begin(); itNodes != elemDef.end(); ++itNodes) { // for each node
+						Node const& node = m_fem.getNode(*itNodes);
 						double coord[3];
 						coord[0] = node.getCoordX();
 						coord[1] = node.getCoordY();
@@ -369,7 +379,7 @@ namespace piper {
 					}
 				}
 			}
-
+			
 
 			vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 			points->SetData(coords);

@@ -240,10 +240,13 @@ void VtkDisplay::displayEntitybasedHBM()
 	unsigned int i = 0;
 	for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
 		++i;
-		if(i == 20)
+		if (i == 10)
 			break;
 
 		std::cout << "Entity: " << it->first << std::endl;
+
+		if (it->first.compare("Skin") == 0) continue; // skip skin so we can see inside
+
 		vtkUnstructuredEntityMesh = new vtkUnstructuredGridPIPER();
 		vtkUnstructuredEntityMesh->setEntityMesh(it->second, fem);
 
