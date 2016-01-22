@@ -1,12 +1,23 @@
+#ifndef VTKDISPLAY_PIPER_H
+#define VTKDISPLAY_PIPER_H
+
 #include <QObject>
 #include <QString>
 #include <QQmlApplicationEngine>
+#include <vtkPointSet.h>
+#include <vtkSmartPointer.h>
+#include <vtkRenderWindow.h>
+#include <vtkActor.h>
+#include <string>
+#include <boost/container/map.hpp>
 
 namespace piper {
 
-/** @brief Info module.
- *
- * @author Thomas Lemaire @date 2014
+#define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
+
+/** @brief 	A class for visualization of multiple named vtkDataSet models.
+ * 
+ * @author Thomas Lemaire @date 2014, Tomas Janak @date 2016, Sukhraj Singh @date 2016
  */
 class VtkDisplay : public QObject
 {
@@ -15,15 +26,87 @@ class VtkDisplay : public QObject
 public:
     VtkDisplay();
 
+
     static QObject* qmlRootObjectPtr;
 
+	/// <summary>
+	/// Creates an actor for the model and add it to the current render window.
+	/// If the window is not initialized, initializeNoQT() is called. If you want custom initialization, do it before calling this.
+	/// </summary>
+	/// <param name="model">The model.
+	/// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
+	/// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
+	void AddVtkPointSet(vtkPointSet *model, std::string name); 
+	
+	/// <summary>
+	/// Creates an actor for the model and add it to the current render window.
+	/// If the window is not initialized, initializeNoQT() is called. If you want custom initialization, do it before calling this.
+	/// </summary>
+	/// <param name="model">The model.
+	/// vtkPointSet includes vtkPolyData, vtkUnstructuredGrid and other common geometry representation classes.</param>
+	/// <param name="lut">The look up table for colors. The colors must be already set as a scalar array named "elemColorIndex" (ELEM_COLOR_INDEX_ARRAY)
+	/// in the mesh. The values of the scalar array are indices into the lut, which contains different colors to use for coloring the elements.</param>
+	/// <param name="name">Name of the model that you want to be visible in the GUI. Uniqueness is not checked here.</param>
+	void AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name);
+	
+	/// <summary>
+	/// Sets the diffuse color of the object.
+	/// </summary>
+	/// <param name="name">The name of the object.</param>
+	/// <param name="r">The r channel of the color in the range of 0 to 1.</param>
+	/// <param name="g">The g channel of the color in the range of 0 to 1.</param>
+	/// <param name="b">The b channel of the color in the range of 0 to 1.</param>
+	void SetObjectColor(std::string name, float r, float g, float b);
+
+	/// <summary>
+	/// Starts a blocking rendering loop (application will halt until the render window is closed).
+	/// </summary>
+	void Start();
+
+protected:
+
+	bool isInitialized = false; // tracks whether the render and interactors were initialized
+	boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors; // map of all actors involved in the current scene, mapped by name specified during insertion
+
+	/// <summary>
+	/// Creates a new rw if it is not existent yet and creates a new renderer and QTVTKInteractor
+	/// </summary>
+	void initialize();
+
+	/// <summary>
+	/// Creates a new rw if it is not existent yet and creates a new renderer and default interactor
+	/// </summary>
+	void initializeNoQT();
+
+	/// <summary>
+	/// Explicitly starts rendering loop. Assumes QT is not used to control the rendering loop
+	/// </summary>
+	void render();
+		
+	/// <summary>
+	/// Adds the actor to the scene - stores it in the actors map and interconnects it with the rendering pipeline (adds it to the default renderer).
+	/// </summary>
+	/// <param name="actor">The actor to be added.</param>
+	/// <param name="name">The name of the actor as you want it to appear in the GUI. Should be unique, otherwise it will rewrite other actor.</param>
+	void addActorToScene(vtkActor *actor, std::string name);
+
+	vtkSmartPointer<vtkRenderWindow> rw; // the window used for current rendering
+
 public slots:
+
+	// deprecated
     void display();
+
+	// displayes whole hbm
     void displayfromHBM();
+	// displays one selected entity
 	void displayEntity();
+	// converts the hbm into a set of entities, displays each in a different color
 	void displayEntitybasedHBM();
 
 };
 
 
 } // namespace piper
+
+#endif //VTKDISPLAY_PIPER_H

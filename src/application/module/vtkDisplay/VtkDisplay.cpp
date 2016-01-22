@@ -7,27 +7,37 @@
 #include <QObject>
 #include <QQmlContext>
 
-#include <vtkSmartPointer.h>
 #include <vtkObjectFactory.h>
 #include <vtkRenderer.h>
 #include <vtkGenericOpenGLRenderWindow.h>
 #include <vtkXMLUnstructuredGridReader.h>
 #include <vtkDataSetMapper.h>
+#include <vtkPolyDataMapper.h>
 #include <vtkInteractorStyleTrackballCamera.h>
 #include <vtkPropPicker.h>
-
 
 #include <vtkMath.h>
 #include <vtkActor.h>
 #include <vtkProperty.h>
+#include <vtkRendererCollection.h>
+#include <vtkLookupTable.h>
 
 #include "QVTKFramebufferObjectItem.h"
 #include <QVTKInteractor.h>
 
+/*
+VtkDisplay requires calling an initialization method. They create a vtkRenderWindow if the rw variable is null, create a default renderer and interactor 
+and interconnects them properly with the rw. The isInitialized variable is then set to true - it can be monitored so that the "user" does not need to explicitly 
+call the initialize methods (which are therefore not public), instead call it when needed inside the vtkDisplay code.
 
+string-map "actors" serves for storing all actors in the scene, they are identified by a name; it is users responsibility to keep those names unique.
+
+*/
+
+
+using namespace piper::hbm;
 
 namespace piper {
-using namespace hbm;
 
 class MouseInteractorStylePicking : public vtkInteractorStyleTrackballCamera
 {
@@ -37,11 +47,8 @@ class MouseInteractorStylePicking : public vtkInteractorStyleTrackballCamera
 
     virtual void OnLeftButtonDown()
     {
-        std::cerr << "OnLeftButtonDown()" << std::endl;
       int* clickPos = this->GetInteractor()->GetEventPosition();
 
-      std::cerr << "Ok 1 " << clickPos[0] << " " << clickPos[1] << std::endl;
-    std::cerr << this->GetDefaultRenderer() << std::endl;
       // Pick from this location.
       vtkSmartPointer<vtkPropPicker>  picker =
         vtkSmartPointer<vtkPropPicker>::New();
@@ -49,14 +56,7 @@ class MouseInteractorStylePicking : public vtkInteractorStyleTrackballCamera
       if (1== picker->PickProp(clickPos[0], clickPos[1], this->GetDefaultRenderer())) {
 
           double* pos = picker->GetPickPosition();
-          std::cout << "Pick position (world coordinates) is: "
-                    << pos[0] << " " << pos[1]
-                    << " " << pos[2] << std::endl;
-
-          std::cout << "Picked actor: " << picker->GetActor() << std::endl;
       }
-
-      std::cerr << "Ok 2" << std::endl;
 
       // Forward events
       vtkInteractorStyleTrackballCamera::OnLeftButtonDown();
@@ -70,7 +70,7 @@ vtkStandardNewMacro(MouseInteractorStylePicking);
 
 QObject* VtkDisplay::qmlRootObjectPtr = nullptr;
 
-VtkDisplay::VtkDisplay() 
+VtkDisplay::VtkDisplay() : rw(nullptr)
 {
 }
 
@@ -113,6 +113,122 @@ void VtkDisplay::display()
 
 }
 
+void VtkDisplay::Start()
+{
+	initializeNoQT();
+
+	rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
+
+	render();
+}
+
+/// <summary>
+/// Explicitly starts rendering loop. Assumes QT is not used to control the rendering loop
+/// </summary>
+void VtkDisplay::render()
+{
+	rw->SetSize(800, 800);
+	rw->GetInteractor()->Start();
+}
+
+/// <summary>
+/// Creates a new rw if it is not existent yet and creates a new renderer and QTVTKInteractor
+/// </summary>
+void VtkDisplay::initialize()
+{
+	if (rw == nullptr)
+		rw = vtkSmartPointer<vtkRenderWindow>::New();
+	if (!isInitialized)
+	{
+		vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
+		rw->AddRenderer(renderer);
+
+
+		// now set the default style
+		vtkSmartPointer<MouseInteractorStylePicking> style =
+			vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
+		style->SetDefaultRenderer(renderer);
+
+		// create a default interactor
+		vtkSmartPointer<QVTKInteractor> iren = vtkSmartPointer<QVTKInteractor>::New();
+		iren->Initialize();
+
+		iren->SetInteractorStyle(style);
+		rw->SetInteractor(iren);
+
+		isInitialized = true;
+	}
+}
+
+/// <summary>
+/// Creates a new rw if it is not existent yet and creates a new renderer and default interactor
+/// </summary>
+void VtkDisplay::initializeNoQT()
+{
+	if (rw == nullptr)
+		rw = vtkSmartPointer<vtkRenderWindow>::New();
+	if (!isInitialized)
+	{
+		vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
+		rw->AddRenderer(renderer);
+
+		// now set the default style
+		vtkSmartPointer<MouseInteractorStylePicking> style =
+			vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
+		style->SetDefaultRenderer(renderer);
+
+		// create a default interactor
+		vtkSmartPointer<vtkRenderWindowInteractor> iren = vtkSmartPointer<vtkRenderWindowInteractor>::New();
+		iren->Initialize();
+		iren->SetInteractorStyle(style);
+
+		rw->SetInteractor(iren);
+		isInitialized = true;
+	}
+}
+
+void VtkDisplay::addActorToScene(vtkActor *actor, std::string name)
+{
+	rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
+	actors[name] = actor;
+}
+
+
+
+void VtkDisplay::AddVtkPointSet(vtkPointSet *model, std::string name)
+{
+	//Create a mapper and actor
+	vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+	if (model->GetDataObjectType() == VTK_UNSTRUCTURED_GRID)
+	{		
+		vtkSmartPointer<vtkDataSetMapper>mapper = vtkSmartPointer<vtkDataSetMapper>::New();
+		mapper->SetInputData(model);
+		actor->SetMapper(mapper);
+	}
+	else if (model->GetDataObjectType() == VTK_POLY_DATA)
+	{
+		vtkSmartPointer<vtkPolyDataMapper>mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+		mapper->SetInputData((vtkPolyData *)model);
+		actor->SetMapper(mapper);
+	}
+
+	// initialize the window using default interactors (the method checks if the initialization was already handled or not)
+	initializeNoQT();
+	addActorToScene(actor, name);
+}
+
+void VtkDisplay::AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name)
+{
+	AddVtkPointSet(model, name);
+	actors[name]->GetMapper()->SetScalarRange(0, lut->GetNumberOfTableValues() - 1);
+	actors[name]->GetMapper()->SetLookupTable(lut);
+}
+
+void VtkDisplay::SetObjectColor(std::string name, float r, float g, float b)
+{
+	if (actors.find(name) != actors.end()) // if there is such object
+		actors[name]->GetProperty()->SetDiffuseColor(r, g, b);
+}
 
 void VtkDisplay::displayfromHBM()
 {
@@ -124,37 +240,16 @@ void VtkDisplay::displayfromHBM()
     vtkUnstructuredGridPIPER* vtkUnstructuredMesh = new vtkUnstructuredGridPIPER(fem);
     std::cout << "VTK mesh :" << vtkUnstructuredMesh->getVTKMesh()->GetNumberOfPoints() << " - " << vtkUnstructuredMesh->getVTKMesh()->GetNumberOfCells() << std::endl;
 
+	rw = myVtkDisplay->GetRenderWindow();
+	initialize();
+
 	//Create a mapper and actor
-    vtkSmartPointer<vtkDataSetMapper> mapper = vtkSmartPointer<vtkDataSetMapper>::New();
-    mapper->SetInputData (vtkUnstructuredMesh->getVTKMesh());
+	AddVtkPointSet(vtkUnstructuredMesh->getVTKMesh(), Context::instance().objectName().toStdString());
+
+	rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 	
-    vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
-
-    actor->SetMapper(mapper);
-
-	// Create a renderer
-	vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
-	renderer->AddActor(actor);
-	renderer->ResetCamera();
-
-    // create a default interactor
-	vtkSmartPointer<QVTKInteractor> iren = vtkSmartPointer<QVTKInteractor>::New();
-	iren->Initialize();
-
-    // now set the default style
-    vtkSmartPointer<MouseInteractorStylePicking> style =
-            vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
-    style->SetDefaultRenderer(renderer);
-
-	iren->SetInteractorStyle(style);
-
-	vtkGenericOpenGLRenderWindow *rw = myVtkDisplay->GetRenderWindow();
-	rw->AddRenderer(renderer);
-	rw->SetInteractor(iren);
-
 	delete vtkUnstructuredMesh;
 }
-
 
 
 void VtkDisplay::displayEntity()
@@ -172,43 +267,22 @@ void VtkDisplay::displayEntity()
 	// Get the fem model
 	FEModel& fem = Context::instance().model().fem();
 
-
+	std::string name = "Left_humerus";
 	for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
 
-		if(it->first == "Left_humerus")
+		if(it->first == name)
 			vtkUnstructuredEntityMesh->setEntityMesh(it->second, fem);
 		else
 			continue;
 	}
 	
+	rw = myVtkDisplay->GetRenderWindow();
+	initialize();
 
 	//Create a mapper and actor
-	vtkSmartPointer<vtkDataSetMapper> mapper = vtkSmartPointer<vtkDataSetMapper>::New();
-	mapper->SetInputData(vtkUnstructuredEntityMesh->getVTKEntityMesh());
+	AddVtkPointSet(vtkUnstructuredEntityMesh->getVTKEntityMesh(), name);
 
-	vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
-
-	actor->SetMapper(mapper);
-
-	// Create a renderer
-	vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
-	renderer->AddActor(actor);
-	renderer->ResetCamera();
-
-	// create a default interactor
-	vtkSmartPointer<QVTKInteractor> iren = vtkSmartPointer<QVTKInteractor>::New();
-	iren->Initialize();
-
-	// now set the default style
-	vtkSmartPointer<MouseInteractorStylePicking> style =
-		vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
-	style->SetDefaultRenderer(renderer);
-
-	iren->SetInteractorStyle(style);
-
-	vtkGenericOpenGLRenderWindow *rw = myVtkDisplay->GetRenderWindow();
-	rw->AddRenderer(renderer);
-	rw->SetInteractor(iren);
+	rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 
 	delete vtkUnstructuredEntityMesh;
 }
@@ -229,11 +303,10 @@ void VtkDisplay::displayEntitybasedHBM()
 	// Get the fem model
 	FEModel& fem = Context::instance().model().fem();
 
+	// Initialize rendering
+	rw = myVtkDisplay->GetRenderWindow();
+	initialize();
 
-	// Create a renderer
-	vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
-
-	std::vector<vtkSmartPointer<vtkActor> > actors;
 
 	vtkUnstructuredGridPIPER* vtkUnstructuredEntityMesh = NULL;
 
@@ -245,58 +318,20 @@ void VtkDisplay::displayEntitybasedHBM()
 
 		std::cout << "Entity: " << it->first << std::endl;
 
-		if (it->first.compare("Skin") == 0) continue; // skip skin so we can see inside
+		if (it->first == "Skin") continue; // skip skin so we can see inside
 
 		vtkUnstructuredEntityMesh = new vtkUnstructuredGridPIPER();
 		vtkUnstructuredEntityMesh->setEntityMesh(it->second, fem);
 
-		//Create mapper for i-th entity
-		vtkSmartPointer<vtkDataSetMapper> mapper = vtkSmartPointer<vtkDataSetMapper>::New();
-		mapper->SetInputData(vtkUnstructuredEntityMesh->getVTKEntityMesh());
+		AddVtkPointSet(vtkUnstructuredEntityMesh->getVTKEntityMesh(), it->first);
 
-		//Create actor for i-th entity
-		vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
-		actor->SetMapper(mapper);
-
-		double r, g, b;
-		r = vtkMath::Random(.4, 1.0);
-		g = vtkMath::Random(.4, 1.0);
-		b = vtkMath::Random(.4, 1.0);
-		actor->GetProperty()->SetDiffuseColor(r, g, b);
-		actor->GetProperty()->SetDiffuse(.8);
-		actor->GetProperty()->SetSpecular(.5);
-		actor->GetProperty()->SetSpecularColor(1.0,1.0,1.0);
-		actor->GetProperty()->SetSpecularPower(30.0);
-
-		actors.push_back(actor);
-
+		SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0));
 	}
 
-	// Add the actors to the scene
-	for(unsigned int i = 0; i < actors.size(); i++)
-	{
-		renderer->AddActor(actors[i]);
-	}
-
-	renderer->ResetCamera();
-
-	// create a default interactor
-	vtkSmartPointer<QVTKInteractor> iren = vtkSmartPointer<QVTKInteractor>::New();
-	iren->Initialize();
-
-	// now set the default style
-	vtkSmartPointer<vtkInteractorStyleTrackballCamera> style =
-		vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New();
-	style->SetDefaultRenderer(renderer);
-
-	iren->SetInteractorStyle(style);
-	vtkGenericOpenGLRenderWindow *rw = myVtkDisplay->GetRenderWindow();
-	rw->AddRenderer(renderer);
-	rw->SetInteractor(iren);
+	rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 
 	delete vtkUnstructuredEntityMesh;
 }
-
 
 
 

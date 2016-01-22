@@ -234,7 +234,6 @@ namespace piper {
 
 
 		void vtkUnstructuredGridPIPER::setEntityMesh(Entity entity, FEModel& m_fem) {
-			
 			m_fem.setMeshDef_INDEX();
 
 			//Get the elements for an Entity
@@ -245,11 +244,10 @@ namespace piper {
 			unsigned int nb1Delementnodes = 0;
 			unsigned int nb2Delementnodes = 0;
 			unsigned int nb3Delementnodes = 0;
-
-
+			
 			vtkIdType list[8];
-
 			//Push 1D elements for a particular entity
+
 			for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
 				SId sid = m_fem.getGroupElements1D().getEntity(*it)->get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
@@ -260,19 +258,24 @@ namespace piper {
 						list[n] = elemDef[n];
 						nb1Delementnodes++;
 					}
+
 					m_entitymesh->InsertNextCell(VTK_LINE, 2, list);
+
 				}
 			}
 
 
 			//Push 2D elements for a particular entity
+
 			for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
 				SId sid = m_fem.getGroupElements2D().getEntity(*it)->get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
-					Element2D const& elem = *(m_fem.get<Element2D>(*it));
+
+					Element2D const& elem = m_fem.getElement2D(*it);
 					ElemDef const& elemDef = elem.get();
 					for (auto n = 0; n < elemDef.size(); ++n)
 					{
+
 						list[n] = elemDef[n];
 						nb2Delementnodes++;
 					}
@@ -285,6 +288,7 @@ namespace piper {
 			}
 
 			//Push 3D elements for a particular entity
+
 			for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
 				SId sid = m_fem.getGroupElements3D().getEntity(*it)->get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
@@ -311,11 +315,9 @@ namespace piper {
 			unsigned int nbnodes = nb1Delementnodes + nb2Delementnodes + nb3Delementnodes;
 			vtkSmartPointer<vtkFloatArray> coords = vtkSmartPointer<vtkFloatArray>::New();
 			coords->SetNumberOfComponents(3);
-			
-			//coords->SetNumberOfTuples(nbnodes);
-			// this uses mem equal to complete hbm for an entity. Improve it
 			coords->SetNumberOfTuples(m_fem.getNbNode());
-			
+
+
 			piper::hbm::Nodes nodes = m_fem.getNodes();
 			for (auto it = nodes.begin(); it != nodes.end(); ++it) {
 				Node const& node = *it->second;
@@ -325,7 +327,7 @@ namespace piper {
 				coord[2] = 0;// node.getCoordZ();
 				coords->SetTuple(node.getId(), coord);
 			}
-			
+
 			//Push 1D points for a particular entity
 			for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) { // for each group of 1D element groups
 				SId sid = m_fem.getGroupElements1D(*it).get(); // get that group
@@ -379,15 +381,14 @@ namespace piper {
 					}
 				}
 			}
-			
 
 			vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 			points->SetData(coords);
 			m_entitymesh->SetPoints(points);
 			m_fem.setMeshDef_NID();
+
 		}
 
-		
 
 
     } //hbm
