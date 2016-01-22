@@ -114,6 +114,7 @@ namespace piper {
 
 
 			vector<string> ParserModelFile::parsefile(  FEModel* femodel, const string filename) {
+                m_context.resetCounterLine();
 				m_context.contextReset();
 				vector<string> incfiles;
 				ifstream file;

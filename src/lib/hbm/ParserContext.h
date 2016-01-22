@@ -124,6 +124,7 @@ namespace piper {
 				void nextlineSkip();
 				/// reset context of the parser
 				void contextReset();
+                void resetCounterLine() { m_countline = 0; };
 				/// go to next line with registered keywords in keywrds list
 				bool getnextkeyword()  {
 					while (!stream->eof()) {

@@ -248,7 +248,6 @@ namespace piper {
 				localvar.clear();
 				vsourceId.clear();
 				updatecontext.reset();
-				m_countline=0;
 			}
 
 
