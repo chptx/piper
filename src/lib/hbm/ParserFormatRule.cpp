@@ -344,6 +344,11 @@ namespace piper {
 					else
 						param.m_offrepeat=1;
 				}
+                param.m_default.clear();
+                if (element->Attribute("default")) {
+                    param.m_default = element->Attribute("default");
+                    param.hasDefault = true;
+                }
 				m_var = element->FirstChildElement("variableAssign")-> Attribute("name");
 				//
 				if ((param.m_sep =="none") && (p->m_format.separator != "none"))

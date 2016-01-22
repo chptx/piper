@@ -199,7 +199,8 @@ namespace piper {
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
                 Term* Clone() const {return new parse(*this);}
 				void eval( ParserContext* p);
-			private:
+
+            private:
 				Type m_type;
 				ParseParam param;
 				std::string m_var;

@@ -137,14 +137,17 @@ namespace piper {
 
 			/// struct to store parse parameter for a variable
 			struct ParseParam {
-				ParseParam() : m_offset(0), m_length(0), m_sep("none"), m_repeat(0), m_offrepeat(0) {}
-				ParseParam(unsigned int offset, unsigned int length, std::string sep, unsigned int repeat, unsigned int offrepeat) :
-					m_offset(offset), m_length(length), m_sep(sep), m_repeat(repeat), m_offrepeat(offrepeat) {}
+                ParseParam() : m_offset(0), m_length(0), m_sep("none"), m_repeat(0), m_offrepeat(0), m_default(""), hasDefault(true) {}
+                //ParseParam(unsigned int offset, unsigned int length, std::string sep, unsigned int repeat, unsigned int offrepeat,
+                //    std::string default) :
+                //    m_offset(offset), m_length(length), m_sep(sep), m_repeat(repeat), m_offrepeat(offrepeat), m_default(default){}
 				unsigned int m_offset;
 				unsigned int m_length;
 				std::string m_sep;
 				unsigned int m_repeat;
 				unsigned int m_offrepeat;
+                std::string m_default;
+                bool hasDefault;
 			};
 
 
@@ -307,11 +310,19 @@ namespace piper {
 				else
 					catchParameterValueinLineSeparatorFormat(ss, var, pp);
 				if (var->size() == 0) {
-					catchParameterValueinLineFixeFormat(ss, var, pp);
-					std::stringstream str;
-					str << "Variable: " << varname << ": exptected size (" << pp.m_repeat << ") is not respected - current size(" << var->size() << ")" << std::endl;
-					throw std::runtime_error(str.str().c_str());
-					return;
+                    if (pp.hasDefault) {
+                        for (int n = 0; n < pp.m_repeat; n++) {
+                            std::stringstream os(pp.m_default);
+                            os >> var;
+                        }
+                    }
+                    else {
+                        catchParameterValueinLineFixeFormat(ss, var, pp);
+                        std::stringstream str;
+                        str << "Variable: " << varname << ": exptected size (" << pp.m_repeat << ") is not respected - current size(" << var->size() << ")" << std::endl;
+                        throw std::runtime_error(str.str().c_str());
+                        return;
+                    }
 				}
 
 			}
