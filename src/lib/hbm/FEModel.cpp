@@ -713,7 +713,7 @@ namespace piper {
 		}
 
 		template< >
-		bool FEModel::getCorrespondingId<GroupId>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
+		bool FEModel::getCorrespondingId<Group>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const{
 			if (m_registorGroupNode.getIdfromIdFormat(idcomp, key, id, idstr))
 				return true;
 			else if (m_registorGroupE1D.getIdfromIdFormat(idcomp, key, id, idstr))

@@ -11,11 +11,11 @@ template class piper::hbm::IdRegistrator<piper::hbm::Node, piper::hbm::Node>;
 template class piper::hbm::IdRegistrator<piper::hbm::Element1D, piper::hbm::Element1D>;
 template class piper::hbm::IdRegistrator<piper::hbm::Element2D, piper::hbm::Element2D>;
 template class piper::hbm::IdRegistrator<piper::hbm::Element3D, piper::hbm::Element3D>;
-template class piper::hbm::IdRegistrator<piper::hbm::GroupId, piper::hbm::GroupNode>;
-template class piper::hbm::IdRegistrator<piper::hbm::GroupId, piper::hbm::GroupElements1D>;
-template class piper::hbm::IdRegistrator<piper::hbm::GroupId, piper::hbm::GroupElements2D>;
-template class piper::hbm::IdRegistrator<piper::hbm::GroupId, piper::hbm::GroupElements3D>;
-template class piper::hbm::IdRegistrator<piper::hbm::GroupId, piper::hbm::GroupGroups>;
+template class piper::hbm::IdRegistrator<piper::hbm::Group, piper::hbm::GroupNode>;
+template class piper::hbm::IdRegistrator<piper::hbm::Group, piper::hbm::GroupElements1D>;
+template class piper::hbm::IdRegistrator<piper::hbm::Group, piper::hbm::GroupElements2D>;
+template class piper::hbm::IdRegistrator<piper::hbm::Group, piper::hbm::GroupElements3D>;
+template class piper::hbm::IdRegistrator<piper::hbm::Group, piper::hbm::GroupGroups>;
 template class piper::hbm::IdRegistrator<piper::hbm::Frame, piper::hbm::Frame>;
 template class piper::hbm::IdRegistrator<piper::hbm::FEModelParameter, piper::hbm::FEModelParameter>;
 

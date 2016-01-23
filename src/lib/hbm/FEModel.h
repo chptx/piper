@@ -413,11 +413,11 @@ namespace piper {
 			IdRegistrator<Element1D, Element1D> m_registorElement1D;
 			IdRegistrator<Element2D, Element2D> m_registorElement2D;
 			IdRegistrator<Element3D, Element3D> m_registorElement3D;
-			IdRegistrator<GroupId,GroupNode> m_registorGroupNode;
-			IdRegistrator<GroupId, GroupElements1D> m_registorGroupE1D;
-			IdRegistrator<GroupId, GroupElements2D> m_registorGroupE2D;
-			IdRegistrator<GroupId, GroupElements3D> m_registorGroupE3D;
-			IdRegistrator<GroupId, GroupGroups> m_registorGroupGroup;
+			IdRegistrator<Group,GroupNode> m_registorGroupNode;
+			IdRegistrator<Group, GroupElements1D> m_registorGroupE1D;
+			IdRegistrator<Group, GroupElements2D> m_registorGroupE2D;
+			IdRegistrator<Group, GroupElements3D> m_registorGroupE3D;
+			IdRegistrator<Group, GroupGroups> m_registorGroupGroup;
 			IdRegistrator<Frame, Frame> m_registorFrame;
 			IdRegistrator<FEModelParameter, FEModelParameter> m_registorModelparameter;
 
@@ -572,7 +572,7 @@ namespace piper {
 		template< >	HBM_EXPORT bool FEModel::getCorrespondingId<GroupElements2D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const;
 		template< >	HBM_EXPORT bool FEModel::getCorrespondingId<GroupElements3D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const;
 		template< >	HBM_EXPORT bool FEModel::getCorrespondingId<GroupGroups>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const;
-		template< >	HBM_EXPORT bool FEModel::getCorrespondingId<GroupId>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const;
+		template< >	HBM_EXPORT bool FEModel::getCorrespondingId<Group>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const;
 		template< >	HBM_EXPORT bool FEModel::getCorrespondingId<FEModelParameter>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const;
 	}
 }

@@ -372,7 +372,7 @@ namespace piper {
 						}
 						else
 							kwsource = p->vsourceId;
-						applyMethod< apply_addInGroup<GroupGroups, GroupId>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
+						applyMethod< apply_addInGroup<GroupGroups, Group>>(p->curobjidpiper, p->methodcontext, p->localvar, kwsource, p->femodel);
 					}
 				}
 
