@@ -926,7 +926,7 @@ namespace piper {
 		}
 
 		
-		SId getLandmarks(FEModel& fem, Metadata& m_meta, std::string lname){
+		SId ProcessingFunc::getLandmarks(FEModel& fem, Metadata& m_meta, std::string lname){
 			SId nid_content;
 			if (m_meta.hasLandmark(lname))
 			{
