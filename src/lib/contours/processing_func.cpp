@@ -433,7 +433,6 @@ namespace piper {
 			string delaunay_file = string(pch) + ".node";
 			string key_file = string(pch) + ".k";
 
-
 			int num = 0;
 			std::vector<Node> c_point;
 			std::vector<piper::hbm::Contour*> cont_vec;
@@ -485,8 +484,6 @@ namespace piper {
 					keyword_file << std::endl << "*END";
 					keyword_file.close();
 				}
-
-				//		c_point.clear();
 
 				ifstream data(delaunay_file);
 				const int MAXLEN = 512;
