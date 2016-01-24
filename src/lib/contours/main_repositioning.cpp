@@ -2084,15 +2084,18 @@ namespace piper {
 				}
 			}
 
+			/**
+			* Step 9
+			* Write Delaunnay Input File in .node format for initial and final contour points
+			* all_bones_initial and all_bones_final contains nodes of bone if present
+			*/
 			repo.write_delaunay_input_file_2("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
 			repo.write_delaunay_input_file_2("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
-
-			/* clearing of all vectors*/
+			/// clearing of all vectors
 			flexion_lknee_nodes.clear();
 			flexion_lknee_nodes_final.clear();
 			all_bones_initial.clear();
 			all_bones_final.clear();
-			/* clearing of all vectors*/
 		}
 
 		void MainRepositioning::Delaunay_Right_Leg_Repositioning(set<hbm::Id>* sidnodes, FEModel& fem, Metadata& meta_ent, bool del_map){
