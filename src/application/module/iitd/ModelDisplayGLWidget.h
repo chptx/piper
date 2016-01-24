@@ -50,6 +50,7 @@ public:
 
 	void RenderCoordFrames();
 	void PushSelectedCoordFrame(unsigned int frame_id,bool frame_state);
+	void plotFrame(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
 	void EnableEntityDisplay(bool entityDisplayState);
 #endif
 	bool frame_state_updated;
@@ -172,6 +173,8 @@ public:
 
 //SLICE VIEW =========================================================================================
 
+//ELEMENTS =========================================================================================
+
 typedef double coord;         // coordinate type
 typedef double coord2_t;  // must be big enough to hold 2*max(|coordinate|)^2
 
@@ -186,7 +189,25 @@ struct Point {
 struct Line {
 	coord x1, y1, z1;
 	coord x2, y2, z2;
+
+	piper::hbm::Node P1, P2;
 };
+
+struct Plane{
+	piper::hbm::Node Origin, Dir1, Dir2;
+};
+
+//ELEMENTS =========================================================================================
+
+//ACTIVE ELEMENTS ==================================================================================
+
+Plane active_plane;
+
+//ACTIVE ELEMENTS ==================================================================================
+
+void setTool(int tool_id);
+
+void plotContourRotationAxis();
 
 coord2_t cross(const ModelDisplayGLWidget::Point &O, const ModelDisplayGLWidget::Point &A, const ModelDisplayGLWidget::Point &B);
 
@@ -201,10 +222,11 @@ std::vector<double> projection(Eigen::Vector3d normal, double origin[3], double 
 
 int bodyRegionActive;
 
-std::vector<float> vline, cline, vpoint, cpoint, vactivepoint, cactivepoint;
+std::vector<float> vline, cline, vpoint, cpoint, vpointsm, cpointsm, vactivepoint, cactivepoint;
 double plane_pt1[3], plane_pt2[3], plane_pt3[3];
 void renderLine();
 void renderPoint();
+void renderPointSm();
 void renderActivePoint();
 
 Line screenToWorld(GLfloat winX, GLfloat winY);
@@ -221,8 +243,10 @@ void makeFrameContour(int n = 1, int fn=1);
 int ACTIVE_TOOL = 0;
 
 void plotPoint(double o1[3], bool active = false);
+void plotPointSm(piper::hbm::Node pt);
 void plotLine(double o1[3], double o2[3]);
 void plotPlane(double o1[3], double o1_far[3], double o2[3], double o2_far[3]);
+void plotPlane(std::vector <piper::hbm::Node*> contour, piper::hbm::Node centroid);
 
 double draw_plane_pt1[3], draw_plane_pt1_far[3], draw_plane_pt2[3], draw_plane_pt2_far[3];
 

@@ -203,6 +203,24 @@ Item {
                                 }
                             }
                         }
+
+                        RowLayout{
+                            ColumnLayout {
+                              anchors.centerIn: parent
+                              RowLayout{
+                                  anchors.centerIn: parent;
+                                  Button{
+                                      iconSource: "qrc:///module/iitd/icon/cursor.png"
+                                      tooltip: "Default Cursor"
+                                      checkable: true
+                                      exclusiveGroup: group
+                                      onClicked:{
+                                          myIitd.setTool(4);
+                                      }
+                                  }
+                              }
+                            }
+                        }
                     }
                 }
 
