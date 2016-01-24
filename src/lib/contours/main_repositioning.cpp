@@ -2073,7 +2073,7 @@ namespace piper {
 			* Left Knee contours flexion 
 			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Knee Contours  )
 			*/
-			size_t = meta_ent.m_hbm_contours.Left_Knee_lower.size();	/*!< Size of Left Foot Contours */
+			size_t = meta_ent.m_hbm_contours.Left_Knee_lower.size();	/*!< Size of Left Knee Contours */
 			for (int j = 0; j<size_t; j++){
 				vector<Node*> cur_contour, rotated_contour;
 				cur_contour = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->contour_points;
