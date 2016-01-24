@@ -1952,44 +1952,27 @@ namespace piper {
 			*/
 			double num_femur_cont_parallel = 12.0;	/*!< Number of Femur contours involved in contour parallelization */
 			double angle;
-
-			// Femur contours parallelization
 			size_t = meta_ent.m_hbm_contours.Left_Thigh.size();
-
 			for (int iterContour = size_t - 1; iterContour>size_t - 1 - num_femur_cont_parallel + 2; iterContour--){
-
 				if (flexion_angle < -16.67){ // for flexion 75degrees
 					angle = -(flexion_angle) / 3.0*(1.0 - (size_t - 1 + 2 - iterContour) / num_femur_cont_parallel);
 				}
 				else{
 					angle = -(flexion_angle) / 5.0*(1.0 - (size_t - 1 + 2 - iterContour) / num_femur_cont_parallel);
 				}
-
-
-/*				int pid = m_hbm_contours->Left_Thigh.at(iterContour)->planeid;
-				Plane* plane_t = contour_plane_new[pid];
-				*/
 				vector<Node*> plane_temp;
 				meta_ent.m_hbm_contours.Left_Thigh.at(iterContour)->get_points_for_plane();
-				plane_temp = meta_ent.m_hbm_contours.Left_Thigh.at(iterContour)->plane_points;
-//				plane_temp = plane_t->get_3points();
+				plane_temp = meta_ent.m_hbm_contours.Left_Thigh.at(iterContour)->plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
 				vectors CC = vectors();
 				for (int i = 0; i < plane_temp.size(); i++){
 				}
 				CC = repo.line_plane_intersect(plane_temp, femur_anatomical_axis_a, femur_anatomical_axis_b);
-
 				contours_parallel_axis_a = CC;
 				contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
-
-
 				vector<Node*> cur_contour, rotated_contour;
-
 				cur_contour = meta_ent.m_hbm_contours.Left_Thigh.at(iterContour)->contour_points;  //  "current: " << cur_contour.at(1)->getCoordX() : -315.171
 				rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_a, contours_parallel_axis_b);
 				meta_ent.m_hbm_contours.Left_Thigh.at(iterContour)->contour_points = rotated_contour;
-
-
-
 			}
 
 
