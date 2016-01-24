@@ -63,6 +63,14 @@ namespace piper {
 
 			void write_delaunay_input_file_hip(std::string filename, bool k_file, std::vector<hbm::Node> all_cont);
 
+			/**
+			* Write Input File For Delaunnay in .node format.
+			* @param filename a string. Name of the file to be written in .k and .node format.
+			* @param k_file a boolean. If true the .k file should also be written in addition to .node file
+			* @param m_hbm_contours object of HBM_Contours class. Information about the initial and final contour points is contained in this object.
+			* @param all_bones a vector of Node. If there are bone nodes present then this variable contains all information of all bone nodes.
+			* @return void
+			*/
 			void write_delaunay_input_file_2(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node> all_bones);
 
 			void write_delaunay_input_file_1(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node*> all_bones);
