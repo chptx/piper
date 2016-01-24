@@ -72,55 +72,53 @@ namespace piper {
 					Entity newentity;
 					// based on keyword, get type of mesh component
 					for (vector<detail::IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
-						if (femodel->get<GroupGroups>(it->k, it->idv.id, it->idv.idstr) == nullptr &&
-                            femodel->get<GroupElements1D>(it->k, it->idv.id, it->idv.idstr) == nullptr &&
-                            femodel->get<GroupElements2D>(it->k, it->idv.id, it->idv.idstr) == nullptr &&
-                            femodel->get<GroupElements3D>(it->k, it->idv.id, it->idv.idstr) == nullptr) {
+                        GroupGroups* gg = femodel->get<GroupGroups>(it->k, it->idv.id, it->idv.idstr);
+                        GroupElements1D* g1d = femodel->get<GroupElements1D>(it->k, it->idv.id, it->idv.idstr);
+                        GroupElements2D* g2d = femodel->get<GroupElements2D>(it->k, it->idv.id, it->idv.idstr);
+                        GroupElements3D* g3d = femodel->get<GroupElements3D>(it->k, it->idv.id, it->idv.idstr);
+                        if (gg == nullptr &&
+                            g1d == nullptr &&
+                            g2d == nullptr &&
+                            g3d == nullptr) {
 							stringstream str;
                             str << "For entity: " << name << endl;
 							str << " Group (" << it->infoId() <<") is not defined in model"<<endl;
 							throw std::runtime_error(str.str().c_str());
 						}
-						if (femodel->get<GroupElements1D>( it->k, it->idv.id, it->idv.idstr)!=nullptr) {
+                        if (g1d != nullptr) {
                             if (!isAuto()) {
 								newentity.setName( name);
-								newentity.groupElement1D.insert( femodel->get<GroupElements1D>( it->k, it->idv.id, it->idv.idstr)->getId());
-								//metadata.addEntity( newentity);
+                                newentity.groupElement1D.insert(g1d->getId());
 							}
 							else {
-								newentity.setName( femodel->get<GroupElements1D>( it->k, it->idv.id, it->idv.idstr)->getName());
-								newentity.groupElement1D.insert( femodel->get<GroupElements1D>( it->k, it->idv.id, it->idv.idstr)->getId());
-								//metadata.addEntity( newentity);
+                                newentity.setName(g1d->getName());
+                                newentity.groupElement1D.insert(g1d->getId());
 							}
 						}
-						else if (femodel->get<GroupElements2D>( it->k, it->idv.id, it->idv.idstr) != nullptr) {
+                        else if (g2d != nullptr) {
                             if (!isAuto()) {
 								newentity.setName( name);
-								newentity.groupElement2D.insert(femodel->get<GroupElements2D>( it->k, it->idv.id, it->idv.idstr)->getId());
-								//metadata.addEntity( newentity);
+                                newentity.groupElement2D.insert(g2d->getId());
 							}
 							else {
-								newentity.setName( femodel->get<GroupElements2D>( it->k, it->idv.id, it->idv.idstr)->getName());
-								newentity.groupElement2D.insert( femodel->get<GroupElements2D>( it->k, it->idv.id, it->idv.idstr)->getId());
-								//metadata.addEntity( newentity);
+                                newentity.setName(g2d->getName());
+                                newentity.groupElement2D.insert(g2d->getId());
 							}
 						}
-						else if (femodel->get<GroupElements3D>( it->k, it->idv.id, it->idv.idstr) != nullptr) {
+						else if (g3d != nullptr) {
                             if (!isAuto()) {
 								newentity.setName( name);
-								newentity.groupElement3D.insert(femodel->get<GroupElements3D>( it->k, it->idv.id, it->idv.idstr)->getId());
-								//metadata.addEntity( newentity);
+                                newentity.groupElement3D.insert(g3d->getId());
 							}
 							else {
-								newentity.setName( femodel->get<GroupElements3D>( it->k, it->idv.id, it->idv.idstr)->getName());
-								newentity.groupElement3D.insert( femodel->get<GroupElements3D>( it->k, it->idv.id, it->idv.idstr)->getId());
-								//metadata.addEntity( newentity);
+                                newentity.setName(g3d->getName());
+                                newentity.groupElement3D.insert(g3d->getId());
 							}
 						}
-						else if (femodel->get<GroupGroups>( it->k, it->idv.id, it->idv.idstr) != nullptr) {
+						else if (gg != nullptr) {
                             if (!isAuto()) {
 								newentity.setName( name);
-								VId& vgid=femodel->get<GroupGroups>( it->k, it->idv.id, it->idv.idstr)->get();
+								VId& vgid=gg->get();
 								for(VId::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
 									if (femodel->get<GroupNode>( *itg) != nullptr)
 										newentity.groupNode.insert( *itg);
@@ -131,12 +129,11 @@ namespace piper {
                                     else if (femodel->get<GroupElements3D>(*itg) != nullptr)
 										newentity.groupElement3D.insert( *itg);
 								}
-								//metadata.addEntity( newentity);
 							}
 							else {
 
-								newentity.setName( femodel->get<GroupGroups>( it->k, it->idv.id, it->idv.idstr)->getName());
-								VId& vgid=femodel->get<GroupGroups>( it->k, it->idv.id, it->idv.idstr)->get();
+								newentity.setName( gg->getName());
+								VId& vgid=gg->get();
 								for(VId::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
                                     if (femodel->get<GroupNode>(*itg) != nullptr)
 										newentity.groupNode.insert( *itg);
@@ -147,7 +144,6 @@ namespace piper {
                                     else if (femodel->get<GroupElements3D>(*itg) != nullptr)
 										newentity.groupElement3D.insert( *itg);
 								}
-								//metadata.addEntity( newentity);
 							}
 						}
                         if (isAuto()) {
