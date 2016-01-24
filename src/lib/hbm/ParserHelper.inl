@@ -376,10 +376,10 @@ namespace piper {
 				std::vector<detail::IdVendor> addvendorid;
 				vb[0]->convertIdVendor(addvendorid);
 				VId vidpiper;
-				Id curid;
 				for (std::vector<detail::IdVendor>::const_iterator iti = addvendorid.begin(); iti != addvendorid.end(); ++iti) {
-					if (searchId<Tadd>(curid, femodel, kwsource, iti->id, iti->idstr))
-						vidpiper.push_back(curid);
+                    Tadd * cur = searchId<Tadd>(femodel, kwsource, iti->id, iti->idstr);
+					if (cur != nullptr)
+						vidpiper.push_back(cur->getId());
 				}
 				femodel->get<T>(id)->addInGroup(vidpiper);
 

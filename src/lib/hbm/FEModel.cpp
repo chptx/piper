@@ -422,63 +422,6 @@ namespace piper {
 			set(param);
 		}
 
-
-		template<>
-		bool FEModel::idExist<Node>(const Id& id) const{
-			return m_nodes.isValidId(id);
-		};
-
-		template< >
-		bool FEModel::idExist<Element1D>(const Id& id) const{
-			return m_elem1D.isValidId(id);
-		}
-
-		template< >
-		bool FEModel::idExist<Element2D>(const Id& id) const{
-			return m_elem2D.isValidId(id);
-		}
-
-		template< >
-		bool FEModel::idExist<Element3D>(const Id& id) const{
-			return m_elem3D.isValidId(id);
-		}
-
-		template< >
-		bool FEModel::idExist<Frame>(const Id& id) const{
-			return m_frames.isValidId(id);
-		}
-
-
-		template< >
-		bool FEModel::idExist<GroupNode>(const Id& id) const{
-			return (m_gnodes.isValidId(id));
-		}
-
-		template< >
-		bool FEModel::idExist<GroupElements1D>(const Id& id) const{
-			return (m_gelem1d.isValidId(id));
-		}
-
-		template< >
-		bool FEModel::idExist<GroupElements2D>(const Id& id) const{
-			return (m_gelem2d.isValidId(id));
-		}
-
-		template< >
-		bool FEModel::idExist<GroupElements3D>(const Id& id) const{
-			return (m_gelem3d.isValidId(id));
-		}
-
-		template< >
-		bool FEModel::idExist<GroupGroups>(const Id& id) const{
-			return (m_ggroup.isValidId(id));
-		}
-
-		template< >
-		bool FEModel::idExist<FEModelParameter>(const Id& id) const{
-			return m_parameters.isValidId(id);
-		}
-
 		template<>
 		std::string FEModel::infoId<Node>(const Id& id) const{
 			return m_registorNode.infoId(id);
@@ -1449,14 +1392,43 @@ namespace piper {
 		}
 
 
-		template< >
+        template< >
+        Group* FEModel::get<Group>(const std::string& key, const Id& id, const std::string& idstr) {
+            Group* cur=m_registorGroupNode.get(key, id, idstr); 
+            if (cur == nullptr)
+                cur = m_registorGroupE1D.get(key, id, idstr);
+            if (cur == nullptr)
+                cur = m_registorGroupE2D.get(key, id, idstr);
+            if (cur == nullptr)
+                cur = m_registorGroupE3D.get(key, id, idstr);
+            if (cur == nullptr)
+                cur = m_registorGroupGroup.get(key, id, idstr);
+            return cur;
+        }
+        
+
+        template< >
+        const Group* FEModel::get<Group>(const std::string& key, const Id& id, const std::string& idstr) const {
+            const Group* cur = m_registorGroupNode.get(key, id, idstr);
+            if (cur == nullptr)
+                cur = m_registorGroupE1D.get(key, id, idstr);
+            if (cur == nullptr)
+                cur = m_registorGroupE2D.get(key, id, idstr);
+            if (cur == nullptr)
+                cur = m_registorGroupE3D.get(key, id, idstr);
+            if (cur == nullptr)
+                cur = m_registorGroupGroup.get(key, id, idstr);
+            return cur;
+        }
+
+
+        template< >
 		GroupNode* FEModel::get<GroupNode>(const std::string& key, const Id& id, const std::string& idstr) {
 			return m_registorGroupNode.get(key, id, idstr);
 		}
 
-
-
-		template< >
+        
+        template< >
 		const GroupNode* FEModel::get<GroupNode>(const std::string& key, const Id& id, const std::string& idstr) const {
 			return m_registorGroupNode.get(key, id, idstr);
 		}

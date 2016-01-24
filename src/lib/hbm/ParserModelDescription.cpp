@@ -72,16 +72,16 @@ namespace piper {
 					Entity newentity;
 					// based on keyword, get type of mesh component
 					for (vector<detail::IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
-						if (!femodel->idExist<GroupGroups>(it->k, it->idv.id, it->idv.idstr) &&
-							!femodel->idExist<GroupElements1D>(it->k, it->idv.id, it->idv.idstr) &&
-							!femodel->idExist<GroupElements2D>(it->k, it->idv.id, it->idv.idstr) &&
-							!femodel->idExist<GroupElements3D>(it->k, it->idv.id, it->idv.idstr)) {
+						if (femodel->get<GroupGroups>(it->k, it->idv.id, it->idv.idstr) == nullptr &&
+                            femodel->get<GroupElements1D>(it->k, it->idv.id, it->idv.idstr) == nullptr &&
+                            femodel->get<GroupElements2D>(it->k, it->idv.id, it->idv.idstr) == nullptr &&
+                            femodel->get<GroupElements3D>(it->k, it->idv.id, it->idv.idstr) == nullptr) {
 							stringstream str;
                             str << "For entity: " << name << endl;
 							str << " Group (" << it->infoId() <<") is not defined in model"<<endl;
 							throw std::runtime_error(str.str().c_str());
 						}
-						if (femodel->idExist<GroupElements1D>( it->k, it->idv.id, it->idv.idstr)) {
+						if (femodel->get<GroupElements1D>( it->k, it->idv.id, it->idv.idstr)!=nullptr) {
                             if (!isAuto()) {
 								newentity.setName( name);
 								newentity.groupElement1D.insert( femodel->get<GroupElements1D>( it->k, it->idv.id, it->idv.idstr)->getId());
@@ -93,7 +93,7 @@ namespace piper {
 								//metadata.addEntity( newentity);
 							}
 						}
-						else if (femodel->idExist<GroupElements2D>( it->k, it->idv.id, it->idv.idstr)) {
+						else if (femodel->get<GroupElements2D>( it->k, it->idv.id, it->idv.idstr) != nullptr) {
                             if (!isAuto()) {
 								newentity.setName( name);
 								newentity.groupElement2D.insert(femodel->get<GroupElements2D>( it->k, it->idv.id, it->idv.idstr)->getId());
@@ -105,7 +105,7 @@ namespace piper {
 								//metadata.addEntity( newentity);
 							}
 						}
-						else if (femodel->idExist<GroupElements3D>( it->k, it->idv.id, it->idv.idstr)) {
+						else if (femodel->get<GroupElements3D>( it->k, it->idv.id, it->idv.idstr) != nullptr) {
                             if (!isAuto()) {
 								newentity.setName( name);
 								newentity.groupElement3D.insert(femodel->get<GroupElements3D>( it->k, it->idv.id, it->idv.idstr)->getId());
@@ -117,18 +117,18 @@ namespace piper {
 								//metadata.addEntity( newentity);
 							}
 						}
-						else if (femodel->idExist<GroupGroups>( it->k, it->idv.id, it->idv.idstr)) {
+						else if (femodel->get<GroupGroups>( it->k, it->idv.id, it->idv.idstr) != nullptr) {
                             if (!isAuto()) {
 								newentity.setName( name);
 								VId& vgid=femodel->get<GroupGroups>( it->k, it->idv.id, it->idv.idstr)->get();
 								for(VId::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
-									if (femodel->idExist<GroupNode>( *itg))
+									if (femodel->get<GroupNode>( *itg) != nullptr)
 										newentity.groupNode.insert( *itg);
-									else if (femodel->idExist<GroupElements1D>(*itg))
+                                    else if (femodel->get<GroupElements1D>(*itg) != nullptr)
 										newentity.groupElement1D.insert( *itg);
-									else if (femodel->idExist<GroupElements2D>( *itg))
+                                    else if (femodel->get<GroupElements2D>(*itg) != nullptr)
 										newentity.groupElement2D.insert( *itg);
-									else if (femodel->idExist<GroupElements3D>( *itg))
+                                    else if (femodel->get<GroupElements3D>(*itg) != nullptr)
 										newentity.groupElement3D.insert( *itg);
 								}
 								//metadata.addEntity( newentity);
@@ -138,13 +138,13 @@ namespace piper {
 								newentity.setName( femodel->get<GroupGroups>( it->k, it->idv.id, it->idv.idstr)->getName());
 								VId& vgid=femodel->get<GroupGroups>( it->k, it->idv.id, it->idv.idstr)->get();
 								for(VId::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
-									if (femodel->idExist<GroupNode>( *itg))
+                                    if (femodel->get<GroupNode>(*itg) != nullptr)
 										newentity.groupNode.insert( *itg);
-									else if (femodel->idExist<GroupElements1D>(*itg))
+                                    else if (femodel->get<GroupElements1D>(*itg) != nullptr)
 										newentity.groupElement1D.insert( *itg);
-									else if (femodel->idExist<GroupElements2D>( *itg))
+                                    else if (femodel->get<GroupElements2D>(*itg) != nullptr)
 										newentity.groupElement2D.insert( *itg);
-									else if (femodel->idExist<GroupElements3D>( *itg))
+                                    else if (femodel->get<GroupElements3D>(*itg) != nullptr)
 										newentity.groupElement3D.insert( *itg);
 								}
 								//metadata.addEntity( newentity);
@@ -195,7 +195,7 @@ namespace piper {
 			void AssociationLandmarks::fillmetadata( FEModel* femodel, Metadata& metadata) {
 				if (entity_idf.size()>0) {
                     if ((!isAuto()) && (entity_idf.size() == 1)) {
-						if (!femodel->idExist<GroupNode>( entity_idf.begin()->k, entity_idf.begin()->idv.id, entity_idf.begin()->idv.idstr)) {
+						if (femodel->get<GroupNode>( entity_idf.begin()->k, entity_idf.begin()->idv.id, entity_idf.begin()->idv.idstr) ==nullptr) {
 							stringstream str;
                             str << "For landmarks: " << name << endl;
 							str << " Group (" << entity_idf.begin()->infoId() <<") is not defined in model"<<endl;
@@ -207,7 +207,7 @@ namespace piper {
 					}
 					else {
 						for (vector<detail::IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
-							if (!femodel->idExist<GroupNode>( it->k, it->idv.id, it->idv.idstr)) {
+                            if (femodel->get<GroupNode>(it->k, it->idv.id, it->idv.idstr) == nullptr) {
 								stringstream str;
                                 str << "For landmarks: " << name << endl;
 								str << " Group (" << it->infoId() <<") is not defined in model"<<endl;
@@ -237,7 +237,7 @@ namespace piper {
 				if (entity_idf.size()>0) {         
 					SId idgn;
 					for (vector<detail::IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
-						if (!femodel->idExist<GroupNode>( it->k, it->idv.id, it->idv.idstr)) {
+                        if (femodel->get<GroupNode>(it->k, it->idv.id, it->idv.idstr) == nullptr) {
 							stringstream str;
                             str << "For controlpoint: " << _id << endl;
 							str << " Group (" << it->infoId() <<") is not defined in model"<<endl;
@@ -317,7 +317,7 @@ namespace piper {
 				newJoint.setEntity1( entityA);
 				newJoint.setEntity2( entityB);
 				if (typeFrameA=="local") {
-					if (!femodel->idExist<Frame>( idFrameA.k, idFrameA.idv.id, idFrameA.idv.idstr)) {
+                    if (femodel->get<Frame>(idFrameA.k, idFrameA.idv.id, idFrameA.idv.idstr) == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
 						str << " Frame (" << idFrameA.infoId() <<") is not defined in model"<<endl;
@@ -326,7 +326,7 @@ namespace piper {
 					newJoint.setEntity1FrameId( femodel->get<Frame>( idFrameA.k, idFrameA.idv.id, idFrameA.idv.idstr)->getId());
 				}
 				else {
-					if (!femodel->idExist<Node>( idFrameA.k, idFrameA.idv.id, idFrameA.idv.idstr)) {
+                    if (femodel->get<Node>(idFrameA.k, idFrameA.idv.id, idFrameA.idv.idstr) == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
 						str << " Node (" << idFrameA.infoId() <<") is not defined in model"<<endl;
@@ -341,7 +341,7 @@ namespace piper {
 				}
 				//
 				if (typeFrameB=="local") {
-					if (!femodel->idExist<Frame>( idFrameB.k, idFrameB.idv.id, idFrameB.idv.idstr)) {
+                    if (femodel->get<Frame>(idFrameB.k, idFrameB.idv.id, idFrameB.idv.idstr) == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
 						str << " Frame (" << idFrameB.infoId() <<") is not defined in model"<<endl;
@@ -350,7 +350,7 @@ namespace piper {
 					newJoint.setEntity2FrameId( femodel->get<Frame>( idFrameB.k, idFrameB.idv.id, idFrameB.idv.idstr)->getId());
 				}
 				else {
-					if (!femodel->idExist<Node>( idFrameB.k, idFrameB.idv.id, idFrameB.idv.idstr)) {
+                    if (femodel->get<Node>(idFrameB.k, idFrameB.idv.id, idFrameB.idv.idstr) == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
 						str << " Node (" << idFrameB.infoId() <<") is not defined in model"<<endl;
@@ -402,7 +402,7 @@ namespace piper {
 				SId sid;
 				if (!parameterdescr.empty()) {
 					for (vector<detail::IdFormat>::const_iterator itt = parameterdescr.begin(); itt != parameterdescr.end(); ++itt) {
-						if (femodel->idExist<FEModelParameter>(itt->k, itt->idv.id, itt->idv.idstr))
+                        if (femodel->get<FEModelParameter>(itt->k, itt->idv.id, itt->idv.idstr) != nullptr)
 							sid.insert(femodel->get<FEModelParameter>(itt->k, itt->idv.id, itt->idv.idstr)->getId());
 						else if (itt->idv.id==-1 && itt->idv.idstr =="none") {
 							VId vtmp = femodel->m_registorModelparameter.getIdfromIdFormat(itt->k);
@@ -480,9 +480,9 @@ namespace piper {
 					newContact.setkeepThickness();
 				if (!keepthickness)
 					newContact.setThickness( thickness);
-				if ( femodel->idExist<GroupNode>( group1.k, group1.idv.id, group1.idv.idstr))
+                if (femodel->get<GroupNode>(group1.k, group1.idv.id, group1.idv.idstr) != nullptr)
 					newContact.setEntity1( entity1, femodel->get<GroupNode>( group1.k, group1.idv.id, group1.idv.idstr)->getId() );
-				if ( femodel->idExist<GroupNode>( group2.k, group2.idv.id, group2.idv.idstr))
+                if (femodel->get<GroupNode>(group2.k, group2.idv.id, group2.idv.idstr) != nullptr)
 					newContact.setEntity2( entity2, femodel->get<GroupNode>( group2.k, group2.idv.id, group2.idv.idstr)->getId() );
 				metadata.addContact(newContact);
 			}

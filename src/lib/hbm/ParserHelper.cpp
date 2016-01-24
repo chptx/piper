@@ -190,23 +190,23 @@ namespace piper {
                             p->curobjidpiper = id;
                     }
                     if (p->methodcontext.method_name == "setName") {
-                        if (p->femodel->idExist<GroupNode>(p->curobjidpiper[0]))
+                        if (p->femodel->get<GroupNode>(p->curobjidpiper[0])!=nullptr)
                             applyMethod< apply_setName<GroupNode>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                        else if (p->femodel->idExist<GroupElements1D>(p->curobjidpiper[0]))
+                        else if (p->femodel->get<GroupElements1D>(p->curobjidpiper[0]) != nullptr)
                             applyMethod< apply_setName<GroupElements1D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                        else if (p->femodel->idExist<GroupElements2D>(p->curobjidpiper[0]))
+                        else if (p->femodel->get<GroupElements2D>(p->curobjidpiper[0]) != nullptr)
                             applyMethod< apply_setName<GroupElements2D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                        else if (p->femodel->idExist<GroupElements3D>(p->curobjidpiper[0]))
+                        else if (p->femodel->get<GroupElements3D>(p->curobjidpiper[0]) != nullptr)
                             applyMethod< apply_setName<GroupElements3D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                        else if (p->femodel->idExist<GroupGroups>(p->curobjidpiper[0]))
+                        else if (p->femodel->get<GroupGroups>(p->curobjidpiper[0]) != nullptr)
                             applyMethod< apply_setName<GroupGroups>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
                     }
                     if (p->methodcontext.method_name == "setPart") {
-                        if (p->femodel->idExist<GroupElements1D>(p->curobjidpiper[0]))
+                        if (p->femodel->get<GroupElements1D>(p->curobjidpiper[0]) != nullptr)
                             applyMethod< apply_setPartFlag<GroupElements1D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                        else if (p->femodel->idExist<GroupElements2D>(p->curobjidpiper[0]))
+                        else if (p->femodel->get<GroupElements2D>(p->curobjidpiper[0]) != nullptr)
                             applyMethod< apply_setPartFlag<GroupElements2D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
-                        else if (p->femodel->idExist<GroupElements3D>(p->curobjidpiper[0]))
+                        else if (p->femodel->get<GroupElements3D>(p->curobjidpiper[0]) != nullptr)
                             applyMethod< apply_setPartFlag<GroupElements3D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
                     }
                 }
