@@ -1833,7 +1833,7 @@ namespace piper {
 			* Step 1
 			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Ankle_to_Calf Region )
 			*/
-			size_t = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.size();	/*!< Size of Ankle to Calf Contours */
+			size_t = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.size();		/*!< Size of Ankle to Calf Contours */
 			for (int j = 0; j<size_t; j++){
 				vector<Node*> cur_contour;
 				cur_contour = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->contour_points;  
@@ -1847,11 +1847,10 @@ namespace piper {
 			* Step 2
 			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Thigh Region )
 			*/
-			size_t = meta_ent.m_hbm_contours.Left_Thigh.size();
-
+			size_t = meta_ent.m_hbm_contours.Left_Thigh.size();		/*!< Size of Thigh Contours */
 			for (int j = 0; j<size_t; j++){
 				std::vector<Node*> cur_contour, rotated_contour;
-				cur_contour = meta_ent.m_hbm_contours.Left_Thigh.at(j)->contour_points;  //  "current: " << cur_contour.at(1)->getCoordX() : -315.171
+				cur_contour = meta_ent.m_hbm_contours.Left_Thigh.at(j)->contour_points;  
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					flexion_lknee_nodes.push_back(**it);
 					meta_ent.m_hbm_contours.Left_Thigh.at(j)->initial_contour_points.push_back(**it);
@@ -1863,7 +1862,6 @@ namespace piper {
 			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Knee region - first two from femur side )
 			* Transform (rotate) knee region contour (first two from femur side)
 			*/
-			size_t = meta_ent.m_hbm_contours.Left_Knee_lower.size();
 			for (int j = 0; j<2; j++){
 				vector<Node*> cur_contour, rotated_contour;
 				cur_contour = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->contour_points;
@@ -1875,35 +1873,22 @@ namespace piper {
 //				meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->modified_contour_points = cur_contour;  //  "current: " << cur_contour.at(1)->getCoordX() : -315.171
 			}
 
-			/***********************************Step 3*******************************************************/
-			/******************************* Transform (rotate) knee region contour (first two from femur side) **********************************/
-
-
-
-
-			/***********************************Step 5*******************************************************/
-			/******************************* Transform (rotate) knee region contour (last three from tibia side) **********************************/
-
-			size_t = meta_ent.m_hbm_contours.Left_Knee_lower.size();
-
+			/**
+			* Step 4
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Knee region - Last three  )
+			* Transform (rotate) knee region contour (Last three)
+			*/
 			for (int j = 2; j < size_t; j++){
 				vector<Node*> cur_contour, rotated_contour;
-
 				cur_contour = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->contour_points;
-
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					flexion_lknee_nodes.push_back(**it);
 					meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->initial_contour_points.push_back(**it);
-
 				}
-
 				// Flexion the contour
 				//					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
-
 			}
 
-			/******************************* Transform (rotate) knee region contour (last three from tibia side) **********************************/
-			/***********************************Step 5*******************************************************/
 
 			/***********************************Step 4*******************************************************/
 			/******************************* Transform Left Foot Contours **********************************/
