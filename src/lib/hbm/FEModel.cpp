@@ -291,133 +291,133 @@ namespace piper {
 
 
 		template<>
-		void FEModel::registerComponent<Node>(Node* node, const std::string& key, const int& id, const std::string& idstr) {
+		void FEModel::set<Node>(Node* node, const std::string& key, const int& id, const std::string& idstr) {
 			m_registorNode.registerId(node, key, id, idstr);
 			set(node);
 		};
 
 		template<>
-		void FEModel::registerComponent<Element3D>(Element3D* elem3D, const std::string& key, const int& id, const std::string& idstr) {
+		void FEModel::set<Element3D>(Element3D* elem3D, const std::string& key, const int& id, const std::string& idstr) {
 			m_registorElement3D.registerId(elem3D, key, id, idstr);
 			set(elem3D);
 		};
 
 		template<>
-		void FEModel::registerComponent<Element2D>(Element2D* elem2D, const std::string& key, const int& id, const std::string& idstr) {
+		void FEModel::set<Element2D>(Element2D* elem2D, const std::string& key, const int& id, const std::string& idstr) {
 			m_registorElement2D.registerId(elem2D, key, id, idstr);
 			set(elem2D);
 		};
 
 		template<>
-		void FEModel::registerComponent<Element1D>(Element1D* elem1D, const std::string& key, const int& id, const std::string& idstr) {
+		void FEModel::set<Element1D>(Element1D* elem1D, const std::string& key, const int& id, const std::string& idstr) {
 			m_registorElement1D.registerId(elem1D, key, id, idstr);
 			set(elem1D);
 		};
 
 		template<>
-		void FEModel::registerComponent<Frame>(Frame* frame, const std::string& key, const int& id, const std::string& idstr) {
+		void FEModel::set<Frame>(Frame* frame, const std::string& key, const int& id, const std::string& idstr) {
 			m_registorFrame.registerId(frame, key, id, idstr);
 			set(frame);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupNode>(GroupNode* gnode, const std::string& key, const int& id, const std::string& idstr) {
+		void FEModel::set<GroupNode>(GroupNode* gnode, const std::string& key, const int& id, const std::string& idstr) {
 			m_registorGroupNode.registerId(gnode, key, id, idstr);
 			set(gnode);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupElements1D>(GroupElements1D* gelem, const std::string& key, const int& id, const std::string& idstr) {
+		void FEModel::set<GroupElements1D>(GroupElements1D* gelem, const std::string& key, const int& id, const std::string& idstr) {
 			m_registorGroupE1D.registerId(gelem, key, id, idstr);
 			set(gelem);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupElements2D>(GroupElements2D* gelem, const std::string& key, const int& id, const std::string& idstr) {
+		void FEModel::set<GroupElements2D>(GroupElements2D* gelem, const std::string& key, const int& id, const std::string& idstr) {
 			m_registorGroupE2D.registerId(gelem, key, id, idstr);
 			set(gelem);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupElements3D>(GroupElements3D* gelem, const std::string& key, const int& id, const std::string& idstr) {
+		void FEModel::set<GroupElements3D>(GroupElements3D* gelem, const std::string& key, const int& id, const std::string& idstr) {
 			m_registorGroupE3D.registerId(gelem, key, id, idstr);
 			set(gelem);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupGroups>(GroupGroups* gelem, const std::string& key, const int& id, const std::string& idstr) {
+		void FEModel::set<GroupGroups>(GroupGroups* gelem, const std::string& key, const int& id, const std::string& idstr) {
 			m_registorGroupGroup.registerId(gelem, key, id, idstr);
 			set(gelem);
 		}
 
 		template<>
-		void FEModel::registerComponent<FEModelParameter>(FEModelParameter* param, const std::string& key, const int& id, const std::string& idstr) {
+		void FEModel::set<FEModelParameter>(FEModelParameter* param, const std::string& key, const int& id, const std::string& idstr) {
 			m_registorModelparameter.registerId(param, key, id, idstr);
 			set(param);
 		}
 
 		template<>
-		void FEModel::registerComponent<Node>(Node* node, const std::string& key) {
+		void FEModel::set<Node>(Node* node, const std::string& key) {
 			m_registorNode.registerId(node, key);
 			set(node);
 		};
 
 		template<>
-		void FEModel::registerComponent<Element3D>(Element3D* elem3D, const std::string& key) {
+		void FEModel::set<Element3D>(Element3D* elem3D, const std::string& key) {
 			m_registorElement3D.registerId(elem3D, key);
 			set(elem3D);
 		};
 
 		template<>
-		void FEModel::registerComponent<Element2D>(Element2D* elem2D, const std::string& key) {
+		void FEModel::set<Element2D>(Element2D* elem2D, const std::string& key) {
 			m_registorElement2D.registerId(elem2D, key);
 			set(elem2D);
 		};
 
 		template<>
-		void FEModel::registerComponent<Element1D>(Element1D* elem1D, const std::string& key) {
+		void FEModel::set<Element1D>(Element1D* elem1D, const std::string& key) {
 			m_registorElement1D.registerId(elem1D, key);
 			set(elem1D);
 		};
 
 		template<>
-		void FEModel::registerComponent<Frame>(Frame* frame, const std::string& key) {
+		void FEModel::set<Frame>(Frame* frame, const std::string& key) {
 			m_registorFrame.registerId(frame, key);
 			set(frame);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupNode>(GroupNode* gnode, const std::string& key) {
+		void FEModel::set<GroupNode>(GroupNode* gnode, const std::string& key) {
 			m_registorGroupNode.registerId(gnode, key);
 			set(gnode);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupElements1D>(GroupElements1D* gelem, const std::string& key) {
+		void FEModel::set<GroupElements1D>(GroupElements1D* gelem, const std::string& key) {
 			m_registorGroupE1D.registerId(gelem, key);
 			set(gelem);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupElements2D>(GroupElements2D* gelem, const std::string& key) {
+		void FEModel::set<GroupElements2D>(GroupElements2D* gelem, const std::string& key) {
 			m_registorGroupE2D.registerId(gelem, key);
 			set(gelem);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupElements3D>(GroupElements3D* gelem, const std::string& key) {
+		void FEModel::set<GroupElements3D>(GroupElements3D* gelem, const std::string& key) {
 			m_registorGroupE3D.registerId(gelem, key);
 			set(gelem);
 		}
 
 		template<>
-		void FEModel::registerComponent<GroupGroups>(GroupGroups* gelem, const std::string& key) {
+		void FEModel::set<GroupGroups>(GroupGroups* gelem, const std::string& key) {
 			m_registorGroupGroup.registerId(gelem, key);
 			set(gelem);
 		}
 
 		template<>
-		void FEModel::registerComponent<FEModelParameter>(FEModelParameter* param, const std::string& key) {
+		void FEModel::set<FEModelParameter>(FEModelParameter* param, const std::string& key) {
 			m_registorModelparameter.registerId(param, key);
 			set(param);
 		}

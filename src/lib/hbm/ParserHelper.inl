@@ -109,7 +109,7 @@ namespace piper {
 					T* curobj = femodel->get<T>(kw, idv[0].id, idv[0].idstr);
 					if (curobj == nullptr) {
 						curobj = new T();
-						femodel->registerComponent<T>(curobj, kw, idv[0].id, idv[0].idstr);
+						femodel->set<T>(curobj, kw, idv[0].id, idv[0].idstr);
 					}
 					vidpiper.push_back(curobj->getId());
 				}
@@ -207,7 +207,7 @@ namespace piper {
 						elemdef.push_back(cur->getId());
 					else {
 						cur = new Node();
-						femodel->registerComponent(cur, *kwsource.begin(), *iti, "none");
+						femodel->set(cur, *kwsource.begin(), *iti, "none");
 						elemdef.push_back(cur->getId());
 					}
 				}
@@ -234,7 +234,7 @@ namespace piper {
 					oss << "NodeCreateforOrg_frame_" << id;
 					Node* ndorg = new Node();
 					ndorg->setCoord(coord[0], coord[1], coord[2]);
-					femodel->registerComponent(ndorg, oss.str());
+					femodel->set(ndorg, oss.str());
 					femodel->get<T>(id)->setOrigin(ndorg->getId());
 				}
 				else if (type == "vector") {
@@ -247,7 +247,7 @@ namespace piper {
 					coord.push_back(0.0);
 					Node* ndorg = new Node();
 					ndorg->setCoord(coord[0], coord[1], coord[2]);
-					femodel->registerComponent(ndorg, oss.str());
+					femodel->set(ndorg, oss.str());
 					femodel->get<T>(id)->setOrigin(ndorg->getId());
 				}
 			}
@@ -269,7 +269,7 @@ namespace piper {
 					oss << "NodeCreateforFirstA_frame_" << id;
 					Node* ndfa = new Node();
 					ndfa->setCoord(coord[0], coord[1], coord[2]);
-					femodel->registerComponent(ndfa, oss.str());
+					femodel->set(ndfa, oss.str());
 					femodel->get<T>(id)->setFirstDirection(ndfa->getId());
 				}
 				else if (type == "vector") {
@@ -291,7 +291,7 @@ namespace piper {
 					coord.push_back(orgz + vect[2]);
 					Node* ndfa = new Node();
 					ndfa->setCoord(coord[0], coord[1], coord[2]);
-					femodel->registerComponent(ndfa, oss.str());
+					femodel->set(ndfa, oss.str());
 					//femodel->set( ndfa);
 					femodel->get<T>(id)->setFirstDirection(ndfa->getId());
 				}
@@ -314,7 +314,7 @@ namespace piper {
 					oss << "NodeCreateforSecondA_frame_" << id;
 					Node* ndpl = new Node();
 					ndpl->setCoord(coord[0], coord[1], coord[2]);
-					femodel->registerComponent(ndpl, oss.str());
+					femodel->set(ndpl, oss.str());
 					femodel->get<T>(id)->setSecondDirection(ndpl->getId());
 				}
 				else if (type == "vector") {
@@ -336,7 +336,7 @@ namespace piper {
 					coord.push_back(orgz + vect[2]);
 					Node* ndpl = new Node();
 					ndpl->setCoord(coord[0], coord[1], coord[2]);
-					femodel->registerComponent(ndpl, oss.str());
+					femodel->set(ndpl, oss.str());
 					femodel->get<T>(id)->setFirstDirection(ndpl->getId());
 				}
 			}

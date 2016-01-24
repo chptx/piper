@@ -20,8 +20,8 @@ namespace piper {
 
 
 		template<class T>
-		void FEModel::registerComponent(T* component, const std::string& key, const std::string& idstr, const Id& id) {
-			registerComponent(component, key, id, idstr);
+		void FEModel::set(T* component, const std::string& key, const std::string& idstr, const Id& id) {
+			set(component, key, id, idstr);
 		}
 
 	}

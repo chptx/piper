@@ -332,7 +332,7 @@ namespace piper {
 					Frame* frglobal = new Frame();
 					//Frame* frglobal = new Frame( "CreatedFrame", name);
 					frglobal->setOrigin( femodel->get<Node>( idFrameA.k, idFrameA.idv.id, idFrameA.idv.idstr)->getId());
-					femodel->registerComponent(frglobal, "CreatedFrame", name);
+					femodel->set(frglobal, "CreatedFrame", name);
 					newJoint.setEntity1FrameId( frglobal->getId());
 				}
 				//
@@ -357,7 +357,7 @@ namespace piper {
 						Frame* frglobal = new Frame();
 						//Frame* frglobal = new Frame( "CreatedFrame", name+"_slave");
 						frglobal->setOrigin( femodel->get<Node>( idFrameB.k, idFrameB.idv.id, idFrameB.idv.idstr)->getId());
-						femodel->registerComponent(frglobal, "CreatedFrame", name + "_slave");
+						femodel->set(frglobal, "CreatedFrame", name + "_slave");
 						newJoint.setEntity2FrameId( frglobal->getId());
 					}
 					else {
