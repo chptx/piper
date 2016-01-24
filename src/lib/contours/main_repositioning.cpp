@@ -1786,42 +1786,37 @@ namespace piper {
 			int size_t;
 			int pid;
 
-			//get landmark
+			/**
+			* Get the flexion and twist axis corresponding to a landmark.
+			*/
 			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_a");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_a(coord[0], coord[1], coord[2]);
 
-			//get landmark
 			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_b");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_b(coord[0], coord[1], coord[2]);
 
-			//get landmark
 			nid_content = repo.getLandmarks(fem, meta_ent, "femur_twist_axis_a");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_twist_axis_a(coord[0], coord[1], coord[2]);
 
-			//get landmark
 			nid_content = repo.getLandmarks(fem, meta_ent, "femur_twist_axis_b");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_twist_axis_b(coord[0], coord[1], coord[2]);
 
-			//get landmark
 			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_a");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors calf_contours_twist_axis_a(coord[0], coord[1], coord[2]);
 
-			//get landmark
 			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_b");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors calf_contours_twist_axis_b(coord[0], coord[1], coord[2]);
 
-			//get landmark
 			nid_content = repo.getLandmarks(fem, meta_ent, "femur_anatomical_axis_a");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_a(coord[0], coord[1], coord[2]);
 
-			//get landmark
 			nid_content = repo.getLandmarks(fem, meta_ent, "femur_anatomical_axis_b");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
@@ -1870,13 +1865,11 @@ namespace piper {
 					meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->initial_contour_points.push_back(**it);
 				}
 				cur_contour = repo.rotate_points(cur_contour, -flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b); /*!< Transform (rotate) knee region contour (first two from femur side) by -flexion angle */
-//				meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->modified_contour_points = cur_contour;  //  "current: " << cur_contour.at(1)->getCoordX() : -315.171
 			}
 
 			/**
 			* Step 4
 			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Knee region - Last three  )
-			* Transform (rotate) knee region contour (Last three)
 			*/
 			for (int j = 2; j < size_t; j++){
 				vector<Node*> cur_contour, rotated_contour;
@@ -1885,117 +1878,80 @@ namespace piper {
 					flexion_lknee_nodes.push_back(**it);
 					meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->initial_contour_points.push_back(**it);
 				}
-				// Flexion the contour
-				//					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
 			}
 
-
-			/***********************************Step 4*******************************************************/
-			/******************************* Transform Left Foot Contours **********************************/
-
-			size_t = meta_ent.m_hbm_contours.Left_Foot.size();
-
+			/**
+			* Step 5
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Foot Contours  )
+			* Transform (rotate) Foot region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Foot Contours  )
+			*/
+			size_t = meta_ent.m_hbm_contours.Left_Foot.size();		/*!< Size of Left Foot Contours */
 			for (int j = 0; j<size_t; j++){
 				vector<Node*> cur_contour, rotated_contour;
-
 				cur_contour = meta_ent.m_hbm_contours.Left_Foot.at(j)->contour_points;
 				meta_ent.m_hbm_contours.Left_Foot.at(j)->modified_contour_points = rotated_contour;
-
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					flexion_lknee_nodes.push_back(**it);
 					meta_ent.m_hbm_contours.Left_Foot.at(j)->initial_contour_points.push_back(**it);
 				}
-
-
 				rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
-
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					flexion_lknee_nodes_final.push_back(**it);
 					meta_ent.m_hbm_contours.Left_Foot.at(j)->final_contour_points.push_back(**it);
 				}
-
 				meta_ent.m_hbm_contours.Left_Foot.at(j)->modified_contour_points = rotated_contour;
-
 			}
-
-			/***********************************Step 4*******************************************************/
-			/******************************* Transform Left Foot Contours **********************************/
 
 
 			/************************NewFemurAnatomicalaxis id defined here*******************************************/
 			/********************** Flexion, Femur Anatomical and Thigh Contour Twist Axis **************************/
 
-
+			/// New Femur Anatomical Axis
 			vectors new_femur_anatomical_axis_a;
 			vectors new_femur_anatomical_axis_b;
-
+			
+			/// Contour Flexion Axis
 			vectors contours_flexion_axis_a;
 			vectors contours_flexion_axis_b;
 
+			/// Thigh Contour Twist Axis
 			vectors thigh_contours_twist_axis_a;
 			vectors thigh_contours_twist_axis_b;
 
-			/* new femur anatomical axes */
-
+			/**
+			* Step 6
+			* New Femur Anatomical axis defined here
+			*/
 			double s, f, h;
-			// Node a
-
 			Node* tempp = new Node();
+			/// Node a
 			s = femur_anatomical_axis_a.a[0];
 			f = femur_anatomical_axis_a.a[1];
 			h = femur_anatomical_axis_a.a[2];
 			tempp->setCoord(s, f, h);
-
-
-
 			tempp = repo.perform_rotation(tempp, -flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
-
 			tempp = repo.perform_rotation(tempp,
 				repo.lagrangeInterpolatingPolynomial(interp_flexion_twist[0], interp_flexion_twist[1], interp_flexion_twist_SIZE, flexion_angle),
 				femur_twist_axis_a, femur_twist_axis_b);
 			new_femur_anatomical_axis_a = vectors(tempp);
-			// x: 151.649  y= -175.747
-
-			// Node b
+			/// Node b
 			s = femur_anatomical_axis_b.a[0];
 			f = femur_anatomical_axis_b.a[1];
 			h = femur_anatomical_axis_b.a[2];
 			tempp->setCoord(s, f, h);
-
-
-
 			tempp = repo.perform_rotation(tempp, -flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
-
 			tempp = repo.perform_rotation(tempp,
 				repo.lagrangeInterpolatingPolynomial(interp_flexion_twist[0], interp_flexion_twist[1], interp_flexion_twist_SIZE, flexion_angle),
 				femur_twist_axis_a, femur_twist_axis_b);
 			new_femur_anatomical_axis_b = vectors(tempp);
 
-
-
-			// x: 309.392 , y: -153.612
-
-			/********************** Flexion, Femur Anatomical and Thigh Contour Twist Axis **************************/
-			/************************NewFemurAnatomicalaxis id defined here*******************************************/
-
-			/***********************************Step 8*******************************************************/
-
-
-			// Number of Femur contours involved in contour parallelization
-			double num_femur_cont_parallel = 12.0;
+			/**
+			* Step 7
+			* Femur contours parallelization (back rotation) to remove penetrations
+			*/
+			double num_femur_cont_parallel = 12.0;	/*!< Number of Femur contours involved in contour parallelization */
 			double angle;
-
-
-
-
-
-			/***********************************Step 12*******************************************************/
-			/****************************** Femur contours parallelization (back rotation) to remove penetrations *********************/
-
-
-
-
-
 
 			// Femur contours parallelization
 			size_t = meta_ent.m_hbm_contours.Left_Thigh.size();
