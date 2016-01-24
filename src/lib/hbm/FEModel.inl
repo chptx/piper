@@ -4,12 +4,6 @@ namespace piper {
 	namespace hbm {
 
 		template< typename T>
-		bool FEModel::getCorrespondingId(Id& idcomp, const std::string& key, const std::string& idstr, const Id& id) const {
-			return getCorrespondingId<T>(idcomp, key, id, idstr);
-		}
-
-
-		template< typename T>
 		T* FEModel::get(const std::string& key, const std::string& idstr, const Id& id) {
 			return get<T>(key, id, idstr);
 		}

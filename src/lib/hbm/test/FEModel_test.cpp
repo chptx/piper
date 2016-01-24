@@ -132,26 +132,22 @@ protected:
 	void checkNode() {
 		EXPECT_EQ(nbnode, femodel.getNbNode());
 		EXPECT_EQ(0, femodel.getNodes().listId()[0]);
-		//EXPECT_TRUE( Node::checkMapSize());
-		//EXPECT_EQ(femodel.getNbNode(), Node::getMapSize());
-		Id idcheck;
-		EXPECT_TRUE(femodel.getCorrespondingId<Node>(idcheck, kwnode, nodeid, "none"));
-		EXPECT_GE(1e-5,std::abs(femodel.get<Node>(  kwnode,nodeid)->getCoordX() - coordx));
-		EXPECT_GE(1e-5,std::abs(femodel.get<Node>(  kwnode,nodeid)->getCoordY() - coordy));
-		EXPECT_GE(1e-5,std::abs(femodel.get<Node>(  kwnode,nodeid)->getCoordZ() - coordz));
+        Node* cur = femodel.get<Node>(kwnode, nodeid, "none");
+		EXPECT_TRUE(cur!=nullptr);
+		EXPECT_GE(1e-5,std::abs(cur->getCoordX() - coordx));
+        EXPECT_GE(1e-5, std::abs(cur->getCoordY() - coordy));
+        EXPECT_GE(1e-5, std::abs(cur->getCoordZ() - coordz));
 	}
 
 	void checkElement() {
 		//e1d
 		EXPECT_EQ(nbe1d, femodel.getNbElement1D());
 		EXPECT_EQ(0, femodel.getElements1D().listId()[0]);
-		//EXPECT_TRUE( Element1D::checkMapSize());
-		//EXPECT_EQ(femodel.getNbElement1D(), Element1D::getMapSize());
 		for(size_t n=0; n<kwe1d.size(); n++) {
-			Id id;
-			EXPECT_TRUE(femodel.getCorrespondingId<Element1D>(id, kwe1d[n], e1did[n],"none"));
+            Element1D* cur = femodel.get<Element1D>(kwe1d[n], e1did[n], "none");
+            EXPECT_TRUE(cur!=nullptr);
 			//EXPECT_TRUE(Element1D::searchId(id, kwe1d[n], e1did[n]));
-			VId elem=femodel.get<Element1D>( id)->get();
+            VId elem = cur->get();
 			EXPECT_TRUE(elem1d[n].size() == elem.size());
 			VId elemcheck;
 			for(size_t nn=0; nn<elem1d[n].size(); nn++) {
@@ -227,13 +223,9 @@ protected:
 	void checkFrame()  {
 		EXPECT_EQ(nbfr, femodel.getNbFrames());
 		EXPECT_EQ(0, femodel.getFrames().listId()[0]);
-		//EXPECT_TRUE( Frame::checkMapSize());
-		//EXPECT_EQ(femodel.getNbFrames(), Frame::getMapSize());
-		Id id;
-		EXPECT_TRUE(femodel.getCorrespondingId<Frame>(id, kwframe[0], frameid[0], "none"));
-		//EXPECT_TRUE(Frame::searchId(id, kwframe[0], frameid[0]));
 		Frame* fr=femodel.get<Frame>( kwframe[0], frameid[0]);
-		EXPECT_EQ( femodel.get<Node>( kwnode, 6000011)->getId(), fr->getOriginId());
+        EXPECT_TRUE(fr!=nullptr);
+        EXPECT_EQ(femodel.get<Node>(kwnode, 6000011)->getId(), fr->getOriginId());
 		EXPECT_EQ(AxisName::X, fr->getFirstDirection());
 		EXPECT_EQ( femodel.get<Node>( kwnode, 6000013)->getId(), fr->getFirstDirectionId());
 		EXPECT_EQ( femodel.get<Node>( kwnode, 6000014)->getId(), fr->getPlaneId());
@@ -470,8 +462,8 @@ TEST(FEModel_test, defaultvalue)
     p = new parser::ParserModelFile("../../../../share/formatrules/Formatrules_LSDyna_Separator.pfr", "data/model_01_description_LSDyna.pmr");
     femodel.parse(p, "data/model_01_separator.dyn", true);
     Id id;
-    femodel.getCorrespondingId<FEModelParameter>(id, "*SECTION_SHELL_TITLE", 7000022);
-    std::vector<double> cur = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022)->get("Thickness");
+    FEModelParameter* pp = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022);
+    std::vector<double> cur = pp->get("Thickness");
     std::vector<double> checkvaluethick = { 0, 0, 0, 0 };
     EXPECT_TRUE(VectorMatch(cur, checkvaluethick));
 
@@ -481,8 +473,8 @@ TEST(FEModel_test, defaultvalue)
     femodel.clear();
     p = new parser::ParserModelFile("../../../../share/formatrules/Formatrules_LSDyna_Separator.pfr", "data/model_01_description_LSDyna.pmr");
     femodel.parse(p, updatefiles.string()+"/model_01_separator.dyn", true);
-    femodel.getCorrespondingId<FEModelParameter>(id, "*SECTION_SHELL_TITLE", 7000022);
-    std::vector<double> cur2 = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022)->get("Thickness");
+    FEModelParameter* curr = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022);
+    std::vector<double> cur2 = curr->get("Thickness");
     EXPECT_TRUE(VectorMatch(cur2, checkvaluethick));
     femodel.clear();
 }

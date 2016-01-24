@@ -48,13 +48,12 @@ protected:
         hbm.fem().getInfoId<hbm::Node>(vidSkin.at(15), key, idfe, idstr);
         EXPECT_EQ(idfe, 55);
         //
-        hbm::Id idnodecoord;
-        hbm.fem().getCorrespondingId<hbm::Node>(idnodecoord, "*NODE", 71);
-        hbm::Coord coordbefore = hbm.fem().get<hbm::Node>(idnodecoord)->get();
+        hbm::Node* nd = hbm.fem().get<hbm::Node>( "*NODE", 71);
+        hbm::Coord coordbefore = nd->get();
         std::vector<meshoptimizer::QualityMetrics> metrics;
         metrics.push_back(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
         myInterface.optimizeMeshQuality(idgcheck, vidSkin, metrics);
-        hbm::Coord coordafter = hbm.fem().get<hbm::Node>(idnodecoord)->get();
+        hbm::Coord coordafter = nd->get();
         EXPECT_NEAR(coordbefore[0], coordafter[0],1e-6);
         EXPECT_NEAR(coordbefore[1], coordafter[1], 1e-6);
         EXPECT_NEAR(coordbefore[2], coordafter[2], 1e-6);

@@ -100,36 +100,6 @@ namespace piper {
 			*/
 			template< typename T>
 			const T* get(const std::string& key, const std::string& idstr, const Id& id=-1) const;
-			/** @brief get piper id of a model component of type T from  a string key and int id and string id (optional)
-			*
-			*  \return true if (key, id, idstr) is registered and a model component of type T exists
-			*/
-			template< typename T>
-			bool getCorrespondingId(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr = "none") const;
-			/** @brief get piper id of a model component of type T from  a string key and string id and int id (optional)
-			*
-			*  \return true if (key, id, idstr) is registered and a model component of type T exists
-			*/
-			template< typename T>
-			bool getCorrespondingId(Id& idcomp, const std::string& key, const std::string& idstr, const Id& id = -1) const;
-			/** @brief check if a model component of type T identified by piper id exists
-			*
-			*  \return true if exists
-			*/
-			//template< typename T>
-   //         bool idExist(const Id& id) const {assert(sizeof(T) == 0);}
-			///** @brief check if a model component of type T identified by a string key, and int id and string id (optional)
-			//*
-			//*  \return true if exists
-			//*/
-			//template< typename T>
-			//bool idExist(const std::string& key, const Id& id, const std::string& idstr="none") const;
-			///** @brief check if a model component of type T identified by a string key, aand string id and int id (optional)
-			//*
-			//*  \return true if exists
-			//*/
-			//template< typename T>
-			//bool idExist(const std::string& key, const std::string& idstr, const Id& id=-1) const;
 			/** @brief defines a FE Id information for a component of type T identifed by its id 
 			*
 			*  \return string with id information
@@ -511,19 +481,6 @@ namespace piper {
 		template< >	HBM_EXPORT const GroupGroups* FEModel::get<GroupGroups>(const std::string& key, const Id& id, const std::string& idstr) const;
 		template< >	HBM_EXPORT const FEModelParameter* FEModel::get<FEModelParameter>(const std::string& key, const Id& id, const std::string& idstr) const;
 
-
-		//template< >	HBM_EXPORT bool FEModel::idExist<Node>( const Id& id) const;
-		//template< >	HBM_EXPORT bool FEModel::idExist<Element1D>( const Id& id) const;
-		//template< >	HBM_EXPORT bool FEModel::idExist<Element2D>( const Id& id) const;
-		//template< >	HBM_EXPORT bool FEModel::idExist<Element3D>( const Id& id) const;
-		//template< >	HBM_EXPORT bool FEModel::idExist<Frame>( const Id& id) const;
-		//template< >	HBM_EXPORT bool FEModel::idExist<GroupNode>( const Id& id) const;
-		//template< >	HBM_EXPORT bool FEModel::idExist<GroupElements1D>( const Id& id) const;
-		//template< >	HBM_EXPORT bool FEModel::idExist<GroupElements2D>( const Id& id) const;
-		//template< >	HBM_EXPORT bool FEModel::idExist<GroupElements3D>( const Id& id) const;
-		//template< >	HBM_EXPORT bool FEModel::idExist<GroupGroups>( const Id& id) const;
-		//template< >	HBM_EXPORT bool FEModel::idExist<FEModelParameter>( const Id& id) const;
-
 		template< >	HBM_EXPORT std::string FEModel::infoId<Node>(const Id& id) const;
 		template< >	HBM_EXPORT std::string FEModel::infoId<Element1D>(const Id& id) const;
 		template< >	HBM_EXPORT std::string FEModel::infoId<Element2D>(const Id& id) const;
@@ -563,18 +520,6 @@ namespace piper {
 		template< >	HBM_EXPORT void FEModel::deleteComponent<GroupGroups>(const Id& id);
 		template< >	HBM_EXPORT void FEModel::deleteComponent<FEModelParameter>(const Id& id);
 
-		template< >	HBM_EXPORT bool FEModel::getCorrespondingId<Node>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const;
-		template< >	HBM_EXPORT bool FEModel::getCorrespondingId<Element1D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const;
-		template< >	HBM_EXPORT bool FEModel::getCorrespondingId<Element2D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const;
-		template< >	HBM_EXPORT bool FEModel::getCorrespondingId<Element3D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const;
-		template< >	HBM_EXPORT bool FEModel::getCorrespondingId<Frame>( Id& idcomp,const std::string& key, const Id& id, const std::string& idstr) const;
-		template< >	HBM_EXPORT bool FEModel::getCorrespondingId<GroupNode>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const;
-		template< >	HBM_EXPORT bool FEModel::getCorrespondingId<GroupElements1D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const;
-		template< >	HBM_EXPORT bool FEModel::getCorrespondingId<GroupElements2D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const;
-		template< >	HBM_EXPORT bool FEModel::getCorrespondingId<GroupElements3D>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const;
-		template< >	HBM_EXPORT bool FEModel::getCorrespondingId<GroupGroups>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const;
-		template< >	HBM_EXPORT bool FEModel::getCorrespondingId<Group>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const;
-		template< >	HBM_EXPORT bool FEModel::getCorrespondingId<FEModelParameter>(Id& idcomp, const std::string& key, const Id& id, const std::string& idstr) const;
 	}
 }
 
