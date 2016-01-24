@@ -86,6 +86,7 @@ namespace piper {
 			* @param fem an object of current FEModel instance.
 			* @param m_meta an object of Metadata. To use the metadata of the current context instance.
 			* @return set of nodeids
+			* Knee Repositioning.
 			*/
 			hbm::SId getLandmarks(hbm::FEModel& fem, hbm::Metadata& m_meta, std::string lname);
 
