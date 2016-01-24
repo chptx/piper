@@ -1771,17 +1771,13 @@ namespace piper {
 
 		void MainRepositioning::Left_Leg_Repositioning(double flexion_angle, FEModel& fem, Metadata& meta_ent){
 
-
-
-			/*****************************************Step 1***************************************/
-
-
 			/**
 			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
 			* flexion angle variable is therefore the variable which denotes the aboslute angle which fibula/tibia makes with the traverse plane in anterior region.
 			*/
 			flexion_angle = 58.328 - flexion_angle;
-
+			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
+			Coord coord;	/*!< To store the coordinates of a Node */
 
 			std::vector<Node> flexion_lknee_nodes;
 			std::vector<Node> flexion_lknee_nodes_final;
@@ -1790,22 +1786,10 @@ namespace piper {
 			int size_t;
 			int pid;
 
-
-
-
-
-
-			/* using metadata */
-
-
-
 			//get landmark
-			SId nid_content;
-			Coord coord;
 			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_a");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_a(coord[0], coord[1], coord[2]);
-
 
 			//get landmark
 			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_b");
@@ -1842,60 +1826,27 @@ namespace piper {
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
 
-
-			/* using metadata */
-
-
-
-
-
-
-
 			static vectors patella_flexion_axis_a = femur_flexion_axis_a;
 			static vectors patella_flexion_axis_b = femur_flexion_axis_b;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-			/***********************************Step 1*******************************************************/
-			/******************************* Transform the contours (flexion) Ankle_to_Calf Region ********************************************/
-
-			size_t = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.size();
-
+			/**
+			* Step 1
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Ankle_to_Calf Region )
+			*/
+			size_t = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.size();	/*!< Size of Ankle to Calf Contours */
 			for (int j = 0; j<size_t; j++){
-
-				vector<Node*> cur_contour, rotated_contour;
-				cur_contour = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->contour_points;  //  "current: " << cur_contour.at(1)->getCoordX() : -315.171
-
+				vector<Node*> cur_contour;
+				cur_contour = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->contour_points;  
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					flexion_lknee_nodes.push_back(**it);
 					meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->initial_contour_points.push_back(**it);
 				}
-				//					cur_contour = repo.rotate_points(cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b); // "modi: " << cur_contour.at(1)->getCoordX() : -62.0894
-				//					m_hbm_contours->Left_Ankle_to_Calf.at(j)->modified_contour_points = cur_contour;  //  "current: " << cur_contour.at(1)->getCoordX() : -315.171
-
 			}
 
-			/***********************************Step 1*******************************************************/
-			/******************************* Transform the contours (flexion) Ankle_to_Calf Region ********************************************/
-
-
-
-
+			/**
+			* Step 2
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Ankle_to_Calf Region )
+			*/
 			/***********************************Step 2*******************************************************/
 			/******************************* Transform the contours (flexion) Thigh Region ********************************************/
 
