@@ -268,26 +268,7 @@ void iitd::setEntityDisplayActivated(QVariant const & state){
 	//NEW CONTOUR ================================================================================================
 
 	void iitd::setTool(int tool_id){
-		modelDisplayGLWidget->ACTIVE_TOOL = tool_id;
-		switch (tool_id){
-			case 0:
-				std::cout << "Activating NONE Tool \n";
-				QApplication::setOverrideCursor(QCursor(Qt::ArrowCursor));
-				break;
-			case 1:
-				Context::log() << START << QStringLiteral("Contour Editing Mode") << lendl;
-				Context::log() << INFO << QStringLiteral("Select a contour from Contours Table") << lendl;
-				QApplication::setOverrideCursor(QCursor(Qt::CrossCursor));
-				break;
-			case 2:
-				std::cout << "Activating PLOT LINE Tool \n";
-				QApplication::setOverrideCursor(QCursor(Qt::CrossCursor));
-				break;
-			case 3:
-				std::cout << "Activating PLOT PLANE Tool \n";
-				QApplication::setOverrideCursor(QCursor(Qt::CrossCursor));
-				break;
-		}
+		modelDisplayGLWidget->setTool(tool_id);
 	}
 
 	void iitd::makeFrames(int n){
