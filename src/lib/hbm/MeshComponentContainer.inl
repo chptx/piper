@@ -97,7 +97,7 @@ namespace piper {
         Tcomponent* MeshComponentContainer< Tcomponent>::getEntity( const Id& id) {
 			MeshComponentContainer< Tcomponent>::iterator it = std::lower_bound(container.begin(), container.end(),
 				id, OrderContainer<Tcomponent>());
-			if (it != container.end()) {
+            if (it != container.end() && (*it)->getId() == id) {
                 return (*it);
 			}
 			else return NULL;
