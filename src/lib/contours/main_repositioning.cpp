@@ -1823,6 +1823,7 @@ namespace piper {
 
 			static vectors patella_flexion_axis_a = femur_flexion_axis_a;
 			static vectors patella_flexion_axis_b = femur_flexion_axis_b;
+			std::cout << "step1";
 
 			/**
 			* Step 1
@@ -1837,6 +1838,7 @@ namespace piper {
 					meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->initial_contour_points.push_back(**it);
 				}
 			}
+			std::cout << "step2";
 
 			/**
 			* Step 2
@@ -1851,12 +1853,14 @@ namespace piper {
 					meta_ent.m_hbm_contours.Left_Thigh.at(j)->initial_contour_points.push_back(**it);
 				}
 			}
+			std::cout << "step3";
 
 			/**
 			* Step 3
 			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Knee region - first two from femur side )
 			* Transform (rotate) knee region contour (first two from femur side)
 			*/
+			size_t = meta_ent.m_hbm_contours.Left_Knee_lower.size();		/*!< Size of Thigh Contours */
 			for (int j = 0; j<2; j++){
 				vector<Node*> cur_contour, rotated_contour;
 				cur_contour = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->contour_points;
@@ -1866,6 +1870,7 @@ namespace piper {
 				}
 				cur_contour = repo.rotate_points(cur_contour, -flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b); /*!< Transform (rotate) knee region contour (first two from femur side) by -flexion angle */
 			}
+			std::cout << "step4";
 
 			/**
 			* Step 4
@@ -1879,7 +1884,7 @@ namespace piper {
 					meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->initial_contour_points.push_back(**it);
 				}
 			}
-
+			std::cout << "step5";
 			/**
 			* Step 5
 			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Foot Contours  )
@@ -1918,6 +1923,7 @@ namespace piper {
 			/// Thigh Contour Twist Axis
 			vectors thigh_contours_twist_axis_a;
 			vectors thigh_contours_twist_axis_b;
+			std::cout << "step6";
 
 			/**
 			* Step 6
@@ -1945,14 +1951,15 @@ namespace piper {
 				repo.lagrangeInterpolatingPolynomial(interp_flexion_twist[0], interp_flexion_twist[1], interp_flexion_twist_SIZE, flexion_angle),
 				femur_twist_axis_a, femur_twist_axis_b);
 			new_femur_anatomical_axis_b = vectors(tempp);
+			std::cout << "step7";
 
 			/**
 			* Step 7
 			* Femur contours parallelization (back rotation) to remove penetrations
 			*/
 			double num_femur_cont_parallel = 12.0;	/*!< Number of Femur contours involved in contour parallelization */
-			double angle;
-			size_t = meta_ent.m_hbm_contours.Left_Thigh.size();
+			double angle;	/*!< parallelization angle of contours */
+			size_t = meta_ent.m_hbm_contours.Left_Thigh.size();	/*!< Size of Left Thigh Contours */
 			for (int iterContour = size_t - 1; iterContour>size_t - 1 - num_femur_cont_parallel + 2; iterContour--){
 				if (flexion_angle < -16.67){ // for flexion 75degrees
 					angle = -(flexion_angle) / 3.0*(1.0 - (size_t - 1 + 2 - iterContour) / num_femur_cont_parallel);
@@ -1985,6 +1992,7 @@ namespace piper {
 				}
 			}
 
+			std::cout << "step8";
 
 
 			/****************************** Femur contours parallelization (back rotation) to remove penetrations *********************/
