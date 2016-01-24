@@ -1845,31 +1845,18 @@ namespace piper {
 
 			/**
 			* Step 2
-			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Ankle_to_Calf Region )
+			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Thigh Region )
 			*/
-			/***********************************Step 2*******************************************************/
-			/******************************* Transform the contours (flexion) Thigh Region ********************************************/
-
-			// Transform (rotate) femur region contour
 			size_t = meta_ent.m_hbm_contours.Left_Thigh.size();
 
 			for (int j = 0; j<size_t; j++){
 				std::vector<Node*> cur_contour, rotated_contour;
 				cur_contour = meta_ent.m_hbm_contours.Left_Thigh.at(j)->contour_points;  //  "current: " << cur_contour.at(1)->getCoordX() : -315.171
-				meta_ent.m_hbm_contours.Left_Thigh.at(j)->modified_contour_points = cur_contour;
-
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					flexion_lknee_nodes.push_back(**it);
 					meta_ent.m_hbm_contours.Left_Thigh.at(j)->initial_contour_points.push_back(**it);
 				}
-
-
 			}
-
-			/***********************************Step 2*******************************************************/
-			/******************************* Transform the contours (flexion) Thigh Region ********************************************/
-
-
 
 			/***********************************Step 3*******************************************************/
 			/******************************* Transform (rotate) knee region contour (first two from femur side) **********************************/
