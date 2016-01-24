@@ -45,24 +45,56 @@ class MouseInteractorStylePicking : public vtkInteractorStyleTrackballCamera
     static MouseInteractorStylePicking* New();
     vtkTypeMacro(MouseInteractorStylePicking, vtkInteractorStyleTrackballCamera)
 
-    virtual void OnLeftButtonDown()
-    {
-      int* clickPos = this->GetInteractor()->GetEventPosition();
+    MouseInteractorStylePicking()
+	{
+		LastPickedActor = NULL;
+		LastPickedProperty = vtkProperty::New();
+	}
 
-      // Pick from this location.
-      vtkSmartPointer<vtkPropPicker>  picker =
-        vtkSmartPointer<vtkPropPicker>::New();
+	virtual ~MouseInteractorStylePicking()
+	{
+		LastPickedProperty->Delete();
+	}
 
-      if (1== picker->PickProp(clickPos[0], clickPos[1], this->GetDefaultRenderer())) {
+	virtual void OnLeftButtonDown()
+	{
+		int* clickPos = this->GetInteractor()->GetEventPosition();
+		// Pick from this location.
+		vtkSmartPointer<vtkPropPicker>  picker =
+			vtkSmartPointer<vtkPropPicker>::New();
+		std::cout << "clickPos[0] " << clickPos[0] << "  clickPos[1] " << clickPos[1] << std::endl;
+		if (1 == picker->PickProp(clickPos[0], clickPos[1],this->GetDefaultRenderer())) {
+			std::cout << "Prop Picked O.K." << std::endl;
+			// Picking an Actor -- This is used for highlighting a particular Entity
+			if (this->LastPickedActor) {
+				this->LastPickedActor->GetProperty()->DeepCopy(this->LastPickedProperty);
+			}
+			this->LastPickedActor = picker->GetActor();
 
-          double* pos = picker->GetPickPosition();
-      }
+			if (this->LastPickedActor) {
+				std::cout << "Actor Picked O.K." << std::endl;
+				this->LastPickedProperty->DeepCopy(this->LastPickedActor->GetProperty());
+				// Highlight the picked actor by changing its properties
+				this->LastPickedActor->GetProperty()->SetColor(1.0, 0.0, 0.0);
+				this->LastPickedActor->GetProperty()->SetDiffuse(1.0);
+				this->LastPickedActor->GetProperty()->SetSpecular(0.0);
+			} else
+				std::cout << "Actor Picked K.O." << std::endl;
 
-      // Forward events
-      vtkInteractorStyleTrackballCamera::OnLeftButtonDown();
+// Pick world coordinates -- Observation it takes a lot of time !!
+#if 0
+				double* pos = picker->GetPickPosition();
+#endif
+		} else
+			std::cout << "Prop Picked K.O." << std::endl;
+
+		// Forward events
+		vtkInteractorStyleTrackballCamera::OnLeftButtonDown();
     }
 
   private:
+	vtkActor    *LastPickedActor;
+	vtkProperty *LastPickedProperty;
 
 };
 
