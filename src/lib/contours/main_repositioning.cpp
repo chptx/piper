@@ -1803,101 +1803,42 @@ namespace piper {
 			SId nid_content;
 			Coord coord;
 			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_a");
-/*			if (meta_ent.hasLandmark("femur_flexion_axis_a"))
-			{
-				SId idgroupe = meta_ent.landmark("femur_flexion_axis_a").groupNode;
-				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
-			}
-			*/
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_a(coord[0], coord[1], coord[2]);
 
 
 			//get landmark
 			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_b");
-/*			if (meta_ent.hasLandmark("femur_flexion_axis_b"))
-			{
-				SId idgroupe = meta_ent.landmark("femur_flexion_axis_b").groupNode;
-				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
-
-			}
-*/
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_b(coord[0], coord[1], coord[2]);
 
 			//get landmark
-			if (meta_ent.hasLandmark("femur_twist_axis_a"))
-			{
-				SId idgroupe = meta_ent.landmark("femur_twist_axis_a").groupNode;
-				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
-
-			}
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_twist_axis_a");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_twist_axis_a(coord[0], coord[1], coord[2]);
 
 			//get landmark
-			if (meta_ent.hasLandmark("femur_twist_axis_b"))
-			{
-				SId idgroupe = meta_ent.landmark("femur_twist_axis_b").groupNode;
-				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
-
-			}
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_twist_axis_b");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_twist_axis_b(coord[0], coord[1], coord[2]);
 
 			//get landmark
-			if (meta_ent.hasLandmark("calf_contours_twist_axis_a"))
-			{
-				SId idgroupe = meta_ent.landmark("calf_contours_twist_axis_a").groupNode;
-				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
-
-			}
+			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_a");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors calf_contours_twist_axis_a(coord[0], coord[1], coord[2]);
 
 			//get landmark
-			if (meta_ent.hasLandmark("calf_contours_twist_axis_b"))
-			{
-				SId idgroupe = meta_ent.landmark("calf_contours_twist_axis_b").groupNode;
-				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
-
-			}
+			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_b");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors calf_contours_twist_axis_b(coord[0], coord[1], coord[2]);
 
 			//get landmark
-			if (meta_ent.hasLandmark("femur_anatomical_axis_a"))
-			{
-				SId idgroupe = meta_ent.landmark("femur_anatomical_axis_a").groupNode;
-				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
-
-			}
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_anatomical_axis_a");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_a(coord[0], coord[1], coord[2]);
 
 			//get landmark
-			if (meta_ent.hasLandmark("femur_anatomical_axis_b"))
-			{
-				SId idgroupe = meta_ent.landmark("femur_anatomical_axis_b").groupNode;
-				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
-
-			}
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_anatomical_axis_b");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
 
