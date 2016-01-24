@@ -1,8 +1,6 @@
 #ifndef PROCESSINGFUNC_H
 #define PROCESSINGFUNC_H
 
-
-
 #include <iostream>
 #include <iomanip>
 #include <unordered_map>
@@ -12,9 +10,6 @@
 #include "delaunnay_data_struct.h"
 #include "vector_func.h"
 #define PI 3.1415926535897932384626433832795
-
-
-
 
 namespace piper {
 	namespace contours {
