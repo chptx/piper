@@ -1942,7 +1942,6 @@ namespace piper {
 				repo.lagrangeInterpolatingPolynomial(interp_flexion_twist[0], interp_flexion_twist[1], interp_flexion_twist_SIZE, flexion_angle),
 				femur_twist_axis_a, femur_twist_axis_b);
 			new_femur_anatomical_axis_b = vectors(tempp);
-			std::cout << "step7";
 
 			/**
 			* Step 7
@@ -2069,12 +2068,12 @@ namespace piper {
 			rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_a, contours_parallel_axis_b);
 			meta_ent.m_hbm_contours.Left_Knee_lower[4]->contour_points = rotated_contour;
 
-
-
-
-
-
-			size_t = meta_ent.m_hbm_contours.Left_Knee_lower.size();
+			/**
+			* Step 8
+			* Left Knee contours flexion 
+			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Knee Contours  )
+			*/
+			size_t = meta_ent.m_hbm_contours.Left_Knee_lower.size();	/*!< Size of Left Foot Contours */
 			for (int j = 0; j<size_t; j++){
 				vector<Node*> cur_contour, rotated_contour;
 				cur_contour = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->contour_points;
@@ -2085,29 +2084,15 @@ namespace piper {
 				}
 			}
 
-
-
-
-
 			repo.write_delaunay_input_file_2("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
 			repo.write_delaunay_input_file_2("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
 
-
-
-
-
 			/* clearing of all vectors*/
-
-
 			flexion_lknee_nodes.clear();
 			flexion_lknee_nodes_final.clear();
 			all_bones_initial.clear();
 			all_bones_final.clear();
-
-
-
 			/* clearing of all vectors*/
-
 		}
 
 		void MainRepositioning::Delaunay_Right_Leg_Repositioning(set<hbm::Id>* sidnodes, FEModel& fem, Metadata& meta_ent, bool del_map){
