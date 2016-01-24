@@ -1823,7 +1823,6 @@ namespace piper {
 
 			static vectors patella_flexion_axis_a = femur_flexion_axis_a;
 			static vectors patella_flexion_axis_b = femur_flexion_axis_b;
-			std::cout << "step1";
 
 			/**
 			* Step 1
@@ -1838,7 +1837,6 @@ namespace piper {
 					meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->initial_contour_points.push_back(**it);
 				}
 			}
-			std::cout << "step2";
 
 			/**
 			* Step 2
@@ -1853,7 +1851,6 @@ namespace piper {
 					meta_ent.m_hbm_contours.Left_Thigh.at(j)->initial_contour_points.push_back(**it);
 				}
 			}
-			std::cout << "step3";
 
 			/**
 			* Step 3
@@ -1870,7 +1867,6 @@ namespace piper {
 				}
 				cur_contour = repo.rotate_points(cur_contour, -flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b); /*!< Transform (rotate) knee region contour (first two from femur side) by -flexion angle */
 			}
-			std::cout << "step4";
 
 			/**
 			* Step 4
@@ -1884,7 +1880,7 @@ namespace piper {
 					meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->initial_contour_points.push_back(**it);
 				}
 			}
-			std::cout << "step5";
+
 			/**
 			* Step 5
 			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Foot Contours  )
@@ -1908,10 +1904,6 @@ namespace piper {
 				meta_ent.m_hbm_contours.Left_Foot.at(j)->modified_contour_points = rotated_contour;
 			}
 
-
-			/************************NewFemurAnatomicalaxis id defined here*******************************************/
-			/********************** Flexion, Femur Anatomical and Thigh Contour Twist Axis **************************/
-
 			/// New Femur Anatomical Axis
 			vectors new_femur_anatomical_axis_a;
 			vectors new_femur_anatomical_axis_b;
@@ -1923,7 +1915,6 @@ namespace piper {
 			/// Thigh Contour Twist Axis
 			vectors thigh_contours_twist_axis_a;
 			vectors thigh_contours_twist_axis_b;
-			std::cout << "step6";
 
 			/**
 			* Step 6
@@ -1970,10 +1961,7 @@ namespace piper {
 				vector<Node*> plane_temp;
 				meta_ent.m_hbm_contours.Left_Thigh.at(iterContour)->get_points_for_plane();
 				plane_temp = meta_ent.m_hbm_contours.Left_Thigh.at(iterContour)->plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
-				vectors CC = vectors();
-				for (int i = 0; i < plane_temp.size(); i++){
-				}
-				CC = repo.line_plane_intersect(plane_temp, femur_anatomical_axis_a, femur_anatomical_axis_b);
+				vectors CC = repo.line_plane_intersect(plane_temp, femur_anatomical_axis_a, femur_anatomical_axis_b);
 				contours_parallel_axis_a = CC;
 				contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
 				vector<Node*> cur_contour, rotated_contour;
