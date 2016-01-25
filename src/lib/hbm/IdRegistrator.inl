@@ -30,7 +30,7 @@ namespace piper {
         }
 
 		template <typename T, typename TT>
-        bool IdRegistrator<T, TT>::getIdfromIdFormat(Id& idpiper, const std::string& key, const const IdKey& id) const {
+        bool IdRegistrator<T, TT>::getIdfromIdFormat(Id& idpiper, const std::string& key, const IdKey& id) const {
             typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.find(key);
             if (it == m_registered.end()) return false;
             else {
