@@ -175,6 +175,7 @@ namespace piper {
 			hbm::FEModel femoptim;
 			hbm::SId cur = m_fem->get<hbm::GroupElements2D>(id)->get();
 			hbm::VId nid;
+
 			// copy all 2D elements from the original mesh to temporary 'femoptim'
 			for (hbm::SId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
 				hbm::ElemDef& elem = m_fem->get<hbm::Element2D>(*ite)->get();
@@ -191,8 +192,8 @@ namespace piper {
 			}
 			myoptimizer.setMesh(femoptim); // set the temp mesh as the current one
 			// create a VTK representation of the femoptim mesh		
-			myoptimizer.optimizeMesh_SurfaceLaplaceSmooth(((meshDamageDetector*)m_quality)->getDeformedModelPolys()); // assumes meshDamageDetector is used as the metric, if there are other modules developed have to change this
-			//myoptimizer.optimizeMesh_SurfaceTaubinSmooth(((meshDamageDetector*)m_quality)->getDeformedModelPolys());
+			//myoptimizer.optimizeMesh_SurfaceLaplaceSmooth(((meshDamageDetector*)m_quality)->getDeformedModelPolys()); // assumes meshDamageDetector is used as the metric, if there are other modules developed have to change this
+			myoptimizer.optimizeMesh_SurfaceTaubinSmooth(((meshDamageDetector*)m_quality)->getDeformedModelPolys(), true);
 			// propagate the changes back to femoptim
 			((meshDamageDetector*)m_quality)->getDeformedModel()->updateFEmodelNodes(femoptim);
 		}

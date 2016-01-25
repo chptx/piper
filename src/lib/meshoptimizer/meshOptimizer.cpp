@@ -3,6 +3,7 @@
 #include <Eigen/Dense>
 #include "vtkSmoothPolyDataFilter.h"
 #include "vtkWindowedSincPolyDataFilter.h"
+#include "meshDamageDetector.h"
 
 namespace piper {
     namespace meshoptimizer {
@@ -424,9 +425,15 @@ namespace piper {
 		/// Smoothes the mesh surface using vtkWindowedSincPolyDataFilter (see http://www.vtk.org/doc/nightly/html/classvtkWindowedSincPolyDataFilter.html).
 		/// </summary>
 		/// <param name="mesh">The mesh to smooth.</param>
-		void meshOptimizer::optimizeMesh_SurfaceTaubinSmooth(vtkPolyData *mesh)
+		/// <param name="useSelectiveSmoothing">Ff set to <c>true</c>, only vertices marked by 1 in the point data scalar array 
+		/// "selectedNodes" (macro SELECTED_NODE_SCALAR_ARRAY) will be smoothed.</param>
+		void meshOptimizer::optimizeMesh_SurfaceTaubinSmooth(vtkPolyData *mesh, bool useSelectiveSmoothing)
 		{
-			vtkWindowedSincPolyDataFilter *smoother = vtkWindowedSincPolyDataFilter::New();
+			vtkWindowedSincPolyDataFilter *smoother;
+			if (useSelectiveSmoothing)
+				smoother = vtkWindowedSincPolyDataFilterSelective::New();
+			else
+				smoother = vtkWindowedSincPolyDataFilter::New();
 			smoother->SetInputData(mesh);
 			smoother->SetNumberOfIterations(10);
 			smoother->Update();
