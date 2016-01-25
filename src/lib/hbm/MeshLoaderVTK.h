@@ -12,6 +12,7 @@
 #endif
 
 #include "FEModel.h"
+#include "HumanBodyModel.h"
 #include "vtkUnstructuredGrid.h"
 #include "vtkSmartPointer.h"
 #include "vtkPolyData.h"
@@ -50,14 +51,24 @@ namespace piper {
 			void setMesh(FEModel& femodel, bool resetNodes);
 
 			/// <summary>
-			/// Converts a selected entity of one FEModel to a vtk representation.
+			/// Converts each entity of the HumanBodyModel into a vtk representation and stores it. Unlike setMesh,
+			/// this does not create the return value for getVTKMesh, only for the getVTKEntityMesh!
+			/// </summary>
+			/// <param name="m_hbm">The femodel to convert.</param>
+			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
+			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
+			/// If set to true, nodes will be extracted.</param>
+			void setMeshAsEntities(HumanBodyModel* m_hbm, bool resetNodes);
+
+			/// <summary>
+			/// Converts a single selected entity of one FEModel to a vtk representation.
 			/// </summary>
 			/// <param name="entity">The entity to be convert.</param>
 			/// <param name="m_fem">The model that has all the entities.</param>
 			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
 			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
 			/// If set to true, nodes will be extracted.</param>
-			void setEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes);
+			void addEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes);
 			
 			/// <summary>
 			/// Creates a vtk representation of all the nodes of the selected FE model and stores them in the m_points variable.

@@ -63,6 +63,11 @@ class MouseInteractorStylePicking : public vtkInteractorStyleTrackballCamera
 		vtkSmartPointer<vtkPropPicker>  picker =
 			vtkSmartPointer<vtkPropPicker>::New();
 		std::cout << "clickPos[0] " << clickPos[0] << "  clickPos[1] " << clickPos[1] << std::endl;
+
+		for (int i = 0; i < this->GetDefaultRenderer()->GetActors()->GetNumberOfItems(); i++)
+			std::cout << "actor " << i << ", noOfCells" << 
+			((vtkActor *)(this->GetDefaultRenderer()->GetActors()->GetItemAsObject(i)))->GetMapper()->GetInput()->GetNumberOfCells() << std::endl;
+
 		if (1 == picker->PickProp(clickPos[0], clickPos[1],this->GetDefaultRenderer())) {
 			std::cout << "Prop Picked O.K." << std::endl;
 			// Picking an Actor -- This is used for highlighting a particular Entity
@@ -72,7 +77,7 @@ class MouseInteractorStylePicking : public vtkInteractorStyleTrackballCamera
 			this->LastPickedActor = picker->GetActor();
 
 			if (this->LastPickedActor) {
-				std::cout << "Actor Picked O.K." << std::endl;
+				std::cout << "Actor Picked O.K., NoCells: " << LastPickedActor->GetMapper()->GetInput()->GetNumberOfCells() << std::endl;
 				this->LastPickedProperty->DeepCopy(this->LastPickedActor->GetProperty());
 				// Highlight the picked actor by changing its properties
 				this->LastPickedActor->GetProperty()->SetColor(1.0, 0.0, 0.0);
@@ -145,6 +150,9 @@ void VtkDisplay::display()
 
 }
 
+/// <summary>
+/// Starts a blocking rendering loop (application will halt until the render window is closed).
+/// </summary>
 void VtkDisplay::Start()
 {
 	initializeNoQT();
@@ -303,7 +311,7 @@ void VtkDisplay::displayEntity()
 	for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
 
 		if(it->first == name)
-			vtkUnstructuredEntityMesh->setEntityMesh(it->second, fem, true);
+			vtkUnstructuredEntityMesh->addEntityMesh(it->second, fem, true);
 		else
 			continue;
 	}
@@ -325,43 +333,30 @@ void VtkDisplay::displayEntitybasedHBM()
 	Context::log() << START << QStringLiteral("VTK Entity based HBM display...") << lendl;
 
 
-	QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();
+	/*QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();
+	rw = myVtkDisplay->GetRenderWindow();*/
+
+	// Initialize rendering
+	initializeNoQT();
+
 
 	// Get the fem model and intilize the VTK Unstructured grid
 	HumanBodyModel* m_hbm = &Context::instance().model();
-	Metadata::EntityCont const& entities = m_hbm->metadata().entities();
-
-
-	// Get the fem model
-	FEModel& fem = Context::instance().model().fem();
-
-	// Initialize rendering
-	rw = myVtkDisplay->GetRenderWindow();
-	initialize();
-
 
 	vtkUnstructuredGridPIPER* vtkUnstructuredEntityMesh = new vtkUnstructuredGridPIPER();
-
-	unsigned int i = 0;
-	for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
-		++i;
-		if (i == 10)
-			break;
-
-		std::cout << "Entity: " << it->first << std::endl;
-
-		if (it->first == "Skin") continue; // skip skin so we can see inside
-
-		vtkUnstructuredEntityMesh->setEntityMesh(it->second, fem, false); // false because we need to extract the nodes only once and it will be done on the first rune because m_points will be null
-
-		// gets the entity mesh from the map of the vtkUnstructuredGrid and creates its actor
-		AddVtkPointSet(vtkUnstructuredEntityMesh->getVTKEntityMesh()[it->first], it->first);
-
+	vtkUnstructuredEntityMesh->setMeshAsEntities(m_hbm, true);
+	auto map = vtkUnstructuredEntityMesh->getVTKEntityMesh();
+	// for each entity, create its actor
+	for (auto it = map.begin(); it != map.end(); it++)
+	{
+		AddVtkPointSet(it->second, it->first);
 		SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0));
 	}
+	// gets the entity mesh from the map of the vtkUnstructuredGrid and creates its actor
 
 	rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 
+	Start();
 	delete vtkUnstructuredEntityMesh;
 }
 
