@@ -48,18 +48,13 @@ namespace piper {
 
 
 			template< typename T>
-			T* searchId(FEModel* fem, const std::set<std::string>& key, const Id& id, const std::string& idstr = "none") {
+			T* searchId(FEModel* fem, const std::set<std::string>& key, const IdKey& id) {
 				for (std::set<std::string>::const_iterator it = key.begin(); it != key.end(); ++it) {
-					T* cur = fem->get<T>(*it, id, idstr);
+					T* cur = fem->get<T>(*it, id);
 					if (cur != nullptr)
 						return cur;
 				}
 				return nullptr;
-			}
-
-			template< typename T>
-			T* searchId(FEModel* fem, const std::set<std::string>& key, const std::string& idstr, const Id& id = -1) {
-				return searchId<T>(fem, key, id, idstr);
 			}
 
 			template <class T> class Prototype
@@ -145,7 +140,7 @@ namespace piper {
 				template<class T> const std::vector<T>& get() const;
 				template<class T, class U> void setValue(const U& rhs);
 				virtual VarBase* clone() const = 0;
-				virtual void convertIdVendor(std::vector<detail::IdVendor>& idv) const = 0;
+				virtual void convertIdKey(std::vector<IdKey>& idv) const = 0;
 				TypeVar getType() const { return m_type; }
 				ParseParam getParam() const { return m_param; }
 				void setParam(const ParseParam& param) { m_param = param; }
@@ -165,10 +160,10 @@ namespace piper {
 				const std::vector<T>& get() const { return m_var; }
 				void setValue(const T& var) { m_var.push_back(var); }
 				size_t size() const { return m_var.size(); }
-				void convertIdVendor(std::vector<detail::IdVendor>& idv) const {
+				void convertIdKey(std::vector<IdKey>& idv) const {
 					for (typename std::vector<T>::const_iterator it = m_var.begin(); it != m_var.end(); ++it) {
 						//if (m_type != TypeVar::F)
-						idv.push_back(detail::IdVendor((*it)));
+						idv.push_back(IdKey((*it)));
 					}
 				}
 
@@ -446,7 +441,7 @@ namespace piper {
 				static void Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
 
-			std::vector<detail::IdFormat> keywordParseXml(tinyxml2::XMLElement* element);
+            bool keywordParseXml(tinyxml2::XMLElement* element, std::vector<std::string>& vkey, std::vector<std::vector<IdKey>>& vidkey);
 
 		}//Parser
 	}//hbm

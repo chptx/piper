@@ -565,33 +565,33 @@ namespace piper {
 			}
 
 
-			vector<detail::IdFormat> keywordParseXml( tinyxml2::XMLElement* element) {
-				vector<detail::IdFormat> vidf;
+            bool keywordParseXml(tinyxml2::XMLElement* element, std::vector<std::string>& vkey, std::vector<std::vector<IdKey>>& vidkey) {
 				while (element!=nullptr) {
-					string kw =element->Attribute("kw");
+                    vkey.push_back(element->Attribute("kw"));
 					if (element->FirstChildElement("id")) {
 						VId vid;
 						parseIds( vid, element->FirstChildElement("id"));
+                        std::vector<IdKey> tmp;
 						for (VId::const_iterator it=vid.begin(); it!=vid.end(); ++it) {
-							detail::IdFormat idf(kw, *it);
-							vidf.push_back( idf);
+                            tmp.push_back( IdKey(*it));
 						}
+                        vidkey.push_back(tmp);
 					}
 					else if (element->FirstChildElement("name")) {
 						vector<string> vname;
 						parseNames( vname, element->FirstChildElement("name"));
-						for (vector<string>::const_iterator it=vname.begin(); it!=vname.end(); ++it) {
-							detail::IdFormat idf(kw, *it);
-							vidf.push_back( idf);
-						}
+                        std::vector<IdKey> tmp;
+                        for (vector<string>::const_iterator it = vname.begin(); it != vname.end(); ++it) {
+                            tmp.push_back(IdKey(*it));
+                        }
+                        vidkey.push_back(tmp);
 					}
 					else {
-						detail::IdFormat idf(kw, -1, "none");
-						vidf.push_back(idf);
-					}
+                        std::vector<IdKey> tmp;
+                        vidkey.push_back(tmp);
+                    }
 					element = element->NextSiblingElement("keyword");
 				}
-				return vidf;
 			}
 
 

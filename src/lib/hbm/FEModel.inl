@@ -1,29 +1,62 @@
 
 
 namespace piper {
-	namespace hbm {
+    namespace hbm {
 
-		template< typename T>
-		T* FEModel::get(const std::string& key, const std::string& idstr, const Id& id) {
-			return get<T>(key, id, idstr);
-		}
+        template<class contT, class T>
+        void FEModel::setComponent(contT* container, T* component) {
+            container->setEntity(component);
+        }
 
-		template< typename T>
-		const T* FEModel::get(const std::string& key, const std::string& idstr, const Id& id)const {
-			return get<T>(key, id, idstr);
-		}
+        template<typename T, typename TT>
+        static void FEModel::parseIdXml(tinyxml2::XMLElement* element, IdRegistrator<T, TT>& registrator, FEModel* fem) {
+            VId vidfe, vid;
+            std::vector<std::string> vkey, vidstrvendor;
 
-		template<class contT, class T>
-		void FEModel::setComponent(contT* container, T* component) {
-			container->setEntity(component);
-		}
+            tinyxml2::XMLElement* etlparse = element->FirstChildElement("idPiper");
+            while (etlparse != nullptr) {
+                parseIds(vid, etlparse);
+                etlparse = etlparse->NextSiblingElement("idPiper");
+            }
 
+            etlparse = element->FirstChildElement("idFormat");
+            while (etlparse != nullptr) {
+                parseIds(vidfe, etlparse);
+                etlparse = etlparse->NextSiblingElement("idFormat");
+            }
 
-		template<class T>
-		void FEModel::set(T* component, const std::string& key, const std::string& idstr, const Id& id) {
-			set(component, key, id, idstr);
-		}
+            etlparse = element->FirstChildElement("key");
+            while (etlparse != nullptr) {
+                parseNames(vkey, etlparse);
+                etlparse = etlparse->NextSiblingElement("key");
+            }
 
-	}
+            etlparse = element->FirstChildElement("NameFormat");
+            while (etlparse != nullptr) {
+                parseNames(vidstrvendor, etlparse);
+                for (auto it = vidstrvendor.begin(); it != vidstrvendor.end(); ++it) {
+                    if (*it == "none")
+                        *it = "";
+                }
+                etlparse = etlparse->NextSiblingElement("NameFormat");
+            }
+            //
+            VId::const_iterator itvidfe = vidfe.begin();
+            std::vector<std::string>::const_iterator itvidstrvendor = vidstrvendor.begin();
+            std::vector<std::string>::const_iterator itvkey = vkey.begin();
+
+            for (auto it = vid.begin(); it != vid.end(); ++it) {
+                if (*itvidfe == -1 )
+                    registrator.registerId(fem->get<TT>(*it), *itvkey, IdKey(*itvidstrvendor));
+                else
+                    registrator.registerId(fem->get<TT>(*it), *itvkey, IdKey(*itvidfe));
+                ++itvkey;
+                ++itvidfe;
+                ++itvidstrvendor;
+            }
+
+        }
+
+    }
 }
 

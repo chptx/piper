@@ -21,70 +21,40 @@ template class piper::hbm::IdRegistrator<piper::hbm::FEModelParameter, piper::hb
 
 
 namespace piper {
-	namespace hbm {
-		namespace detail {
+    namespace hbm {
 
-			IdVendor::IdVendor() : idstr("none"), id(-1) {};
-			IdVendor::IdVendor(const int& id) : idstr("none"), id(id) {}
-			IdVendor::IdVendor(const std::string& idstr) : idstr(idstr), id(-1) {}
-			IdVendor::IdVendor(const int& id, const std::string& idstr) : idstr(idstr), id(id) {}
+        IdKey::IdKey() : idstr(""), id(-1) {};
+        IdKey::IdKey(const int& id) : idstr(""), id(id) {}
+        IdKey::IdKey(const std::string& idstr) : idstr(idstr), id(-1) {}
 
-			bool IdVendor::operator <(const IdVendor& other) const {
-				if (idstr.compare(other.idstr) == 0)
-					return id<other.id;
-				return idstr.compare(other.idstr)<0;
-			}
+        bool IdKey::operator <(const IdKey& other) const {
+            if (idstr.compare(other.idstr) == 0)
+                return id < other.id;
+            return idstr.compare(other.idstr) < 0;
+        }
 
-			bool IdVendor::operator ==(const IdVendor& other) const {
-				return ((idstr == other.idstr) && (id == other.id));
-			}
+        bool IdKey::operator ==(const IdKey& other) const {
+            return ((idstr == other.idstr) && (id == other.id));
+        }
 
-			bool IdVendor::operator !=(const IdVendor& other) const {
-				return (!(*this == other));
-			}
+        bool IdKey::operator !=(const IdKey& other) const {
+            return (!(*this == other));
+        }
 
-			std::string IdVendor::infoId() const {
-				std::string str;
-				if (id != -1) {
-					std::ostringstream oss;
-					oss << id;
-					str = oss.str();
-				}
-				if (idstr != "none") {
-					if (id != -1)
-						str += "-";
-					str += idstr;
-				}
-				return str;
-			}
+        std::string IdKey::infoId() const {
+            std::string str;
+            if (id != -1) {
+                std::ostringstream oss;
+                oss << id;
+                str = oss.str();
+            }
+            if (idstr != "") {
+                if (id != -1)
+                    str += "-";
+                str += idstr;
+            }
+            return str;
+        }
 
-
-			IdFormat::IdFormat() {}
-			IdFormat::IdFormat(const std::string& k, const int& idv, const std::string& idstr) :k(k), idv(IdVendor(idv, idstr)) {}
-			IdFormat::IdFormat(const std::string& k, const std::string& idstr, const int& idv) : k(k), idv(IdVendor(idv, idstr)) {}
-			IdFormat::IdFormat(const std::string& k, const IdVendor& idv) : k(k), idv(idv) {}
-
-			bool IdFormat::operator <(const IdFormat& other) const {
-				if (k.compare(other.k) == 0)
-					return idv < other.idv;
-				return k.compare(other.k)<0;
-			}
-			bool IdFormat::operator ==(const IdFormat& other) const {
-				return ((k == other.k) && (idv == other.idv));
-			}
-			bool IdFormat::operator !=(const IdFormat& other) const {
-				return (!(*this == other));
-			}
-
-
-			std::string IdFormat::infoId() const {
-				std::string str;
-				str += k;
-				str += "-";
-				str += idv.infoId();
-				return str;
-			}
-
-		}
-	}
+    }
 }

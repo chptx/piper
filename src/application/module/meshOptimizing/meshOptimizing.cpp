@@ -281,8 +281,7 @@ namespace piper {
             // determine node id of the skin
             hbm::VId vidSkin = hbm->metadata().entity("Skin").getEntityNodesIds(hbm->fem());
 
-            hbm::Id curid;
-            std::string curname;
+            hbm::IdKey curid;
             std::string curkeyword;
             if (!myoptimizer->isOptimized()) {
                 VId vid;
@@ -300,9 +299,9 @@ namespace piper {
                         vmetric.push_back(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
                     }
                     if (spy) {
-                        hbm->fem().getInfoId<hbm::GroupElements3D>((*it)->m_id, curkeyword, curid, curname);
+                        hbm->fem().getInfoId<hbm::GroupElements3D>((*it)->m_id, curkeyword, curid);
                         Context::log() << INFO << " Apply mesh optimization to " << QString::fromStdString(hbm->fem().get<hbm::GroupElements3D>((*it)->m_id)->getName()) << 
-                            " - " << curid << lendl;
+                            " - " << curid.id << lendl;
                         myoptimizer->optimizeMeshQuality((*it)->m_id, vidSkin, vmetric);
                     }
                 }
@@ -371,8 +370,7 @@ namespace piper {
                 hbm::VId vid;
                 myoptimizer->identifyLowQualityGroup(m_tablemodel->getThreshold(), vid, vnum, vid_ignore);
 
-                hbm::Id curid;
-                std::string curname;
+                hbm::IdKey curid;
                 std::string curkeyword;
                 hbm::VId vpartid;
                 std::vector<std::string> vpartname;
@@ -380,8 +378,8 @@ namespace piper {
                 if (vid.size() > 0) {
                     Context::log() << INFO << "Identify parts according to threshold value..." << lendl;
                     for (hbm::VId::const_iterator it = vid.begin(); it != vid.end(); ++it) {
-                        fem.getInfoId<hbm::GroupElements3D>(*it, curkeyword, curid, curname);
-                        vpartid.push_back(curid);
+                        fem.getInfoId<hbm::GroupElements3D>(*it, curkeyword, curid);
+                        vpartid.push_back(curid.id);
                         vpartname.push_back(fem.get<hbm::GroupElements3D>(*it)->getName());
                         vpartkeywords.push_back(curkeyword);
                     }

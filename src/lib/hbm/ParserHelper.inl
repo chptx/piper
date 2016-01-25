@@ -65,9 +65,9 @@ namespace piper {
 				std::vector<VarBase*> loc = localvar.getVar(methodinfo.method_input[0]);
 				bool spy = false;
 				for (std::vector<VarBase*>::const_iterator itv = loc.begin(); itv != loc.end(); ++itv) {
-					std::vector<detail::IdVendor> idv;
-					(*itv)->convertIdVendor(idv);
-					T* cur = femodel->get<T>(kw, idv[0].id, idv[0].idstr);
+					std::vector<IdKey> idv;
+					(*itv)->convertIdKey(idv);
+					T* cur = femodel->get<T>(kw, idv[0]);
 					if (cur!=nullptr) {
 						vid.push_back(cur->getId());
 						spy = true;
@@ -82,9 +82,9 @@ namespace piper {
 				std::vector<VarBase*> loc = localvar.getVar(methodinfo.method_input[0]);
 				bool spy = false;
 				for (std::vector<VarBase*>::const_iterator itv = loc.begin(); itv != loc.end(); ++itv) {
-					std::vector<detail::IdVendor> idv;
-					(*itv)->convertIdVendor(idv);
-					T* cur = searchId<T>(femodel, kw, idv[0].id, idv[0].idstr);
+					std::vector<IdKey> idv;
+					(*itv)->convertIdKey(idv);
+					T* cur = searchId<T>(femodel, kw, idv[0]);
 					if (cur != nullptr) {
 						vid.push_back(cur->getId());
 						spy = true;
@@ -104,12 +104,12 @@ namespace piper {
 				
 
 				for (std::vector<VarBase*>::const_iterator itv = loc.begin(); itv != loc.end(); ++itv) {
-					std::vector<detail::IdVendor> idv;
-					(*itv)->convertIdVendor(idv);
-					T* curobj = femodel->get<T>(kw, idv[0].id, idv[0].idstr);
+					std::vector<IdKey> idv;
+					(*itv)->convertIdKey(idv);
+					T* curobj = femodel->get<T>(kw, idv[0]);
 					if (curobj == nullptr) {
 						curobj = new T();
-						femodel->set<T>(curobj, kw, idv[0].id, idv[0].idstr);
+						femodel->set<T>(curobj, kw, idv[0]);
 					}
 					vidpiper.push_back(curobj->getId());
 				}
@@ -202,12 +202,12 @@ namespace piper {
 				int n = uniqueValue<Id>(elemVendor);
 				std::vector<Id> elemdef; //nid piper for eleme def
 				for (std::vector<Id>::const_iterator iti = elemVendor.begin(); iti != elemVendor.end(); ++iti) {
-					Node* cur = searchId<Node>(femodel, kwsource, *iti);
+					Node* cur = searchId<Node>(femodel, kwsource, IdKey(*iti));
 					if (cur!=nullptr)
 						elemdef.push_back(cur->getId());
 					else {
 						cur = new Node();
-						femodel->set(cur, *kwsource.begin(), *iti, "none");
+                        femodel->set(cur, *kwsource.begin(), IdKey(*iti));
 						elemdef.push_back(cur->getId());
 					}
 				}
@@ -222,8 +222,8 @@ namespace piper {
 				std::string type = vb[1]->get<std::string>(0);
 				// get idf for origin
 				if (type == "nodeid") {
-					Id idVendor = vb[0]->get<Id>(0);  //get node id  that  defines origin
-					Node* cur = searchId<Node>(femodel, kwsource, idVendor);
+					Id IdKey = vb[0]->get<Id>(0);  //get node id  that  defines origin
+					Node* cur = searchId<Node>(femodel, kwsource, IdKey);
 					if (cur!=nullptr)
 						femodel->get<T>(id)->setOrigin(cur->getId());
 				}
@@ -257,8 +257,8 @@ namespace piper {
 				std::string type = vb[1]->get<std::string>(0);
 				// get idf for FirstAxis
 				if (type == "nodeid") {
-					Id idVendor = vb[0]->get<Id>(0);  //get node id  that  defines origin
-					Node* cur = searchId<Node>(femodel, kwsource, idVendor);
+					Id IdKey = vb[0]->get<Id>(0);  //get node id  that  defines origin
+					Node* cur = searchId<Node>(femodel, kwsource, IdKey);
 					if (cur != nullptr)
 						femodel->get<T>(id)->setFirstDirection(cur->getId());
 				}
@@ -301,8 +301,8 @@ namespace piper {
 			void apply_setPlane<T>::Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
 				std::string type = vb[1]->get<std::string>(0);
 				if (type == "nodeid") {
-					Id idVendor = vb[0]->get<Id>(0);  //get node id  that  defines plane
-					Node* cur = searchId<Node>(femodel, kwsource, idVendor);
+					Id IdKey = vb[0]->get<Id>(0);  //get node id  that  defines plane
+					Node* cur = searchId<Node>(femodel, kwsource, IdKey);
 					if (cur != nullptr)
 						femodel->get<T>(id)->setSecondDirection(cur->getId());
 				}
@@ -373,11 +373,11 @@ namespace piper {
 
 			template<typename T, typename Tadd>
 			void apply_addInGroup<T, Tadd>::Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
-				std::vector<detail::IdVendor> addvendorid;
-				vb[0]->convertIdVendor(addvendorid);
+				std::vector<IdKey> addvendorid;
+				vb[0]->convertIdKey(addvendorid);
 				VId vidpiper;
-				for (std::vector<detail::IdVendor>::const_iterator iti = addvendorid.begin(); iti != addvendorid.end(); ++iti) {
-                    Tadd * cur = searchId<Tadd>(femodel, kwsource, iti->id, iti->idstr);
+				for (std::vector<IdKey>::const_iterator iti = addvendorid.begin(); iti != addvendorid.end(); ++iti) {
+                    Tadd * cur = searchId<Tadd>(femodel, kwsource, *iti);
 					if (cur != nullptr)
 						vidpiper.push_back(cur->getId());
 				}
@@ -387,8 +387,8 @@ namespace piper {
 
 			//template<typename T>
 			//void apply_setFrame<T>::Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
-			//	//std::vector<IdVendor> addvendorid;
-			//	//vb[0]->convertIdVendor( addvendorid);
+			//	//std::vector<IdKey> addvendorid;
+			//	//vb[0]->convertIdKey( addvendorid);
 			//	//Id idframe;
 			//	//if (IdGenerator<Frame>::searchId(idframe, kwsource, addvendorid[0])) {
 			//	//	Eigen::Quaternion<double> quat=femodel->getFrameOrientation( idframe);
