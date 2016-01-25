@@ -23,7 +23,6 @@ namespace piper {
 			m_points(nullptr)
 			{
             m_mesh->Allocate();
-            m_entitymesh->Allocate();
         }
 
 		vtkUnstructuredGridPIPER::vtkUnstructuredGridPIPER(FEModel& femodel) : m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()), m_points(nullptr) {
@@ -72,14 +71,11 @@ namespace piper {
 
 
 		void vtkUnstructuredGridPIPER::updateFEmodelNodes(FEModel& femodel) {
-			int nb = m_mesh->GetNumberOfPoints();
-			
-			for (int i = 0; i < nb; i++) {
-				Id curid = m_mesh->GetPointData()->GetArray("nid")->GetComponent(i, 0);
+			for (auto it = femodel.getNodes().begin(); it != femodel.getNodes().end(); it++) // for each node in the femodel
+			{
 				double coord[3];
-				m_mesh->GetPoint(i, coord);
-
-				femodel.getNodes().getContainer().at(curid)->setCoord(coord[0], coord[1], coord[2]);				
+				m_mesh->GetPoint(it->first, coord); // it->first == "global" index of that node, read the coordinates from the vtk repre
+				it->second->setCoord(coord[0], coord[1], coord[2]); // it->second == that node, update the coordinates in the femodel by the ones in the vtk repre
 			}
 		}
 
