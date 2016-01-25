@@ -30,8 +30,11 @@ namespace piper {
             ~meshOptimizerInterface();
 
             void reset();
+			// allows to write threshold values into the meshQuality objects
+			void meshOptimizerInterface::updateThresholds(std::map<meshoptimizer::QualityMetrics, double>& thresholds);
             void setMetric(METRIC_TYPE metric);
-            void setOtimized(bool trueflase);
+            void setOptimized(bool truefalse);
+			void setIsQualityComputed(bool truefalse);
             METRIC_TYPE getMetric() const;
 
             void initialize(piper::hbm::FEModel& hbm);			
@@ -51,9 +54,13 @@ namespace piper {
 
             double getMaxValueMetric3D(meshoptimizer::QualityMetrics const& metric) const;
             double getMinValueMetric3D(meshoptimizer::QualityMetrics const& metric) const;
+			
+			/// returns the object that computed the quality
+			/// temporary, should not be needed once all mesh quality modules return output in the same format. TJ
+			meshQualityAbstract* getMeshQualityComputer() { return m_quality; };
 
             bool isOptimized() const {return m_isOptimized; };
-            bool isQualityComputed() const { return m_isQualityComputed; };;
+            bool isQualityComputed() const { return m_isQualityComputed; };
 
             void exportQuality(std::string const& filename) const;
 

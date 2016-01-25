@@ -57,5 +57,6 @@
         <file>icon/arrow-left.png</file>
         <file>icon/module_physics_positioning_deformation.png</file>
         <file>icon/module_physics_positioning_interactive.png</file>
+        <file>module/vtkDisplay/vtkDisplay.qml</file>
     </qresource>
 </RCC>

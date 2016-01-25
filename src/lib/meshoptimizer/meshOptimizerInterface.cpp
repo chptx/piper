@@ -39,15 +39,32 @@ namespace piper {
 				m_quality = new meshDamageDetector();
         }
 
+		void meshOptimizerInterface::updateThresholds(std::map<meshoptimizer::QualityMetrics, double>& thresholds)
+		{
+			switch (m_metricType)
+			{
+				case METRIC_TYPE::SURFSMOOTH :
+					((meshDamageDetector *)m_quality)->setDamageSizeDef
+						(thresholds.at(meshoptimizer::QualityMetrics::MSHDMGDETECTOR_ClusterSizeBoundaryPercentage));
+					((meshDamageDetector *)m_quality)->setDihedralAngleDifThreshold
+						(thresholds.at(meshoptimizer::QualityMetrics::MSHDMGDETECTOR_DihedralAngleThreshold));
+					break;
+			}
+		}
+
         void meshOptimizerInterface::setMetric(METRIC_TYPE metric) {
             m_metricType = metric;
             if (m_fem!=nullptr)
                 initialize(*m_fem);
         }
 
-        void meshOptimizerInterface::setOtimized(bool trueflase) {
-            m_isOptimized = trueflase;
+        void meshOptimizerInterface::setOptimized(bool truefalse) {
+			m_isOptimized = truefalse;
         }
+
+		void meshOptimizerInterface::setIsQualityComputed(bool truefalse) {
+			m_isQualityComputed = false;
+		}
         
         
         METRIC_TYPE meshOptimizerInterface::getMetric() const {

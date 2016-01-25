@@ -120,7 +120,7 @@ message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB)
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB )
 
 install(TARGETS piper
     RUNTIME DESTINATION bin) # BUNDLE DESTINATION . COMPONENT Runtime - I think it is ony for macosx bundle
@@ -186,7 +186,7 @@ if(MSVC_IDE)
             POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
             ${FILES_TOCOPY_i}
-            "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIGURATION>/"
+            "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIGURATION>/"
             )
     endforeach(FILES_TOCOPY_i)
     ADD_CUSTOM_COMMAND(
@@ -202,7 +202,7 @@ if(MSVC_IDE)
     foreach(SCENE ${SOFA_SCENES_FULLPATH})
 		get_filename_component(TARGET_NAME ${SCENE} NAME)
 		add_custom_target(copy_${TARGET_NAME}
-			COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIGURATION>/"
+			COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIGURATION>/"
 			WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 			SOURCES ${SCENE}
 			COMMENT "Copy sofa scene: ${SCENE}"
@@ -213,6 +213,7 @@ endif(MSVC_IDE)
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
 if(WIN32)
+
 IF(MSVC_IDE)
     SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${Mesquite_BINARY_DIR}/;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${sofaTools_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;${TETGEN_DIR};
 QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/

@@ -27,6 +27,8 @@ namespace piper {
             MESQUITE_InverseMeanRatio,
             MESQUITE_ConditionNumber,
             MESQUITE_Inverted,
+			MSHDMGDETECTOR_DihedralAngleThreshold,
+			MSHDMGDETECTOR_ClusterSizeBoundaryPercentage,
             SIZE,
         };
         static const std::array<std::string, 7> QualityMetrics_str = { 

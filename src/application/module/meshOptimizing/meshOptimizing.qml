@@ -499,25 +499,104 @@ Item {
 					onQualityStatusChanged : {
 					if (myMeshoptimizing.metric===qsTr("Surface smoothing")) {
 						rectSurfSmooth.visible = myMeshoptimizing.qualityStatus
+						diAngleThresholdSlider.value = myMeshoptimizing.getThreshold(qsTr("diAngleThreshold"))
+						clusterSizePercSlider.value = myMeshoptimizing.getThreshold(qsTr("clusterSizePerc"))
 					}
 					else {
 						rectSurfSmooth.visible = false
 						}
 					}
 				}
-				Text{
-					id:thresholdmetricSurfSmooth
-					text:qsTr("Placeholder text: ")
-					font.pointSize : 9
-					horizontalAlignment : Text.AlignLeft
-					width : 2 * rectSurfSmooth.width / 3
-					anchors.top : rectSurfSmooth.top
-					anchors.topMargin : 10
-					anchors.left : rectSurfSmooth.left
-					anchors.leftMargin : 10
+					Text{
+					id: thresholdmetricDiAngle
+					text : qsTr("Dihedral angle threshold: ")
+						   font.pointSize : 9
+					   horizontalAlignment : Text.AlignLeft
+										 width : 2 * rectSurfSmooth.width / 3
+												 anchors.top : rectSurfSmooth.top
+												 anchors.topMargin : 10
+												 anchors.left : rectSurfSmooth.left
+												 anchors.leftMargin : 10
 				}
+					TextInput{
+					id: thresholdmetricDiAngleInput
+					text : diAngleThresholdSlider.value.toPrecision(5)
+						   font.pointSize : 9
+					   width : parent.width
+							   anchors.top : rectSurfSmooth.top
+							   anchors.topMargin : 10
+							   anchors.right : rectSurfSmooth.right
+							   anchors.rightMargin : 10
+							   anchors.left : thresholdmetricDiAngle.right
+							   anchors.leftMargin : 10
+						   horizontalAlignment : Text.AlignHCenter
+					}
+					Text{
+					id: thresholdmetricClusterSize
+					text : qsTr("Cluster Percentage: ")
+						   font.pointSize : 9
+					   horizontalAlignment : Text.AlignLeft
+										 width : 2 * rectSurfSmooth.width / 3
+												 anchors.top : rectSurfSmooth.top
+												 anchors.topMargin : 20
+												 anchors.left : rectSurfSmooth.left
+												 anchors.leftMargin : 10
+					}
+					TextInput{
+					id: thresholdmetricClusterSizeInput
+					text : clusterSizePercSlider.value.toPrecision(5)
+						   font.pointSize : 9
+					   width : parent.width
+							   anchors.top : rectSurfSmooth.top
+							   anchors.topMargin : 20
+							   anchors.right : rectSurfSmooth.right
+							   anchors.rightMargin : 10
+							   anchors.left : thresholdmetricDiAngle.right
+							   anchors.leftMargin : 10
+						   horizontalAlignment : Text.AlignHCenter
+					}
+					Slider{
+					id: diAngleThresholdSlider
+					stepSize : 0.5
+							   anchors.top : rectSurfSmooth.top
+							   anchors.topMargin : 60
+							   anchors.right : rectSurfSmooth.right
+							   anchors.rightMargin : 10
+							   anchors.left : rectSurfSmooth.left
+							   anchors.leftMargin : 10
+						   maximumValue : 90
+									  minimumValue : 0.0
+													 //value: 0.15
+												 updateValueWhileDragging : true
+																		onPressedChanged : {
+						if (pressed == false) {
+							myMeshoptimizing.setThreshold(qsTr("diAngleThreshold"), value)
+								myMeshoptimizing.resetQualityStatus()
+						}
+					}
+					}
+					Slider{
+					id: clusterSizePercSlider
+					stepSize : 0.01
+							   anchors.top : rectSurfSmooth.top
+							   anchors.topMargin : 80
+							   anchors.right : rectSurfSmooth.right
+							   anchors.rightMargin : 10
+							   anchors.left : rectSurfSmooth.left
+							   anchors.leftMargin : 10
+						   maximumValue : 1.0
+									  minimumValue : 0.0
+													 //value: 0.15
+												 updateValueWhileDragging : true
+																		onPressedChanged : {
+						if (pressed == false) {
+							myMeshoptimizing.setThreshold(qsTr("clusterSizePerc"), value)
+								myMeshoptimizing.resetQualityStatus()
+						}
+					}
+					}
 				Column{
-					anchors.top: thresholdmetricSurfSmooth.bottom
+						anchors.top: clusterSizePercSlider.bottom
 					anchors.topMargin : 10
 					anchors.left : rectSurfSmooth.left
 					anchors.leftMargin : 5
@@ -540,6 +619,7 @@ Item {
 								onOptionElementMeanRatioChanged : optionInclude3D.checked = myMeshoptimizing.optionSurfaceSmoothing3D
 						}
 					}
+					
 				}
 			}//rectMES
         } // Rectangle

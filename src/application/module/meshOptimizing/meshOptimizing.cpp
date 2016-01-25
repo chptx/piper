@@ -19,10 +19,18 @@
 
 #include <fstream>
 
+// for temporary visualization
+#include "module/vtkDisplay/VtkDisplay.h"
+#include "vtkLookupTable.h"
+#include "vtkCellData.h"
+#include "vtkPolyData.h"
+
+using namespace piper::hbm;
+using namespace piper::meshoptimizer;
+using namespace boost::container;
+
 namespace piper {
     namespace meshoptimizing {
-        using namespace hbm;
-        using namespace piper::meshoptimizer;
 
 #pragma region TableQualityModel
 
@@ -56,6 +64,12 @@ namespace piper {
 			else if (!metriclower.compare("scaledjacobian")){
 				m_threshold[meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN] = value.toDouble();
 			}
+			else if (!metriclower.compare("clustersizeperc")){
+				m_threshold[meshoptimizer::QualityMetrics::MSHDMGDETECTOR_ClusterSizeBoundaryPercentage] = value.toDouble();
+			}
+			else if (!metriclower.compare("dianglethreshold")){
+				m_threshold[meshoptimizer::QualityMetrics::MSHDMGDETECTOR_DihedralAngleThreshold] = qDegreesToRadians(value.toDouble());
+			}
 		}
 
 		int TableQualityModel::columnCount(const QModelIndex &parent) const {
@@ -81,6 +95,12 @@ namespace piper {
 			}
 			if (!metriclower.compare("meanratio")){
 				return m_threshold.at(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
+			}
+			if (!metriclower.compare("clustersizeperc")){
+				return m_threshold.at(meshoptimizer::QualityMetrics::MSHDMGDETECTOR_ClusterSizeBoundaryPercentage);
+			}
+			if (!metriclower.compare("dianglethreshold")){
+				return qRadiansToDegrees(m_threshold.at(meshoptimizer::QualityMetrics::MSHDMGDETECTOR_DihedralAngleThreshold));
 			}
 			return 0;
 		}
@@ -243,6 +263,8 @@ namespace piper {
 
 		void TableQualityModelSurfSmooth::resetThreshold() {
 			m_threshold.clear();
+			m_threshold[meshoptimizer::QualityMetrics::MSHDMGDETECTOR_ClusterSizeBoundaryPercentage] = 0.6;
+			m_threshold[meshoptimizer::QualityMetrics::MSHDMGDETECTOR_DihedralAngleThreshold] = 0.09;
 		}
 
 #pragma endregion
@@ -388,14 +410,82 @@ namespace piper {
 		void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm, hbm::HumanBodyModel* hbmOrig) {
 
             if (hbm->fem().getNbElement3D()>0) {
-                if (!myoptimizer->isQualityComputed()) {
+                if (!myoptimizer->isQualityComputed()) {	
                     myoptimizer->initialize(hbm->fem());
 					myoptimizer->setModelBeforeDeformation(hbmOrig->fem());
+					myoptimizer->updateThresholds(m_tablemodel->getThreshold());
                     myoptimizer->computeMeshQuality();
                     emit qualityStatusChanged();
+
+					// temporary visualization
+					if (myoptimizer->getMetric() == METRIC_TYPE::SURFSMOOTH)
+					{
+						VtkDisplay disp;
+						meshDamageDetector *mdd = (meshDamageDetector *) myoptimizer->getMeshQualityComputer();
+						vtkPolyData *model = mdd->getDeformedModelPolys();
+						vector<int> damagedIDs = mdd->getDamagedClustersIDs();
+						vector<vector<int>> clusters = mdd->getClusters();
+
+						vtkSmartPointer<vtkIntArray> colors =
+							vtkSmartPointer<vtkIntArray>::New();
+						colors->SetName(ELEM_COLOR_INDEX_ARRAY);
+						colors->SetNumberOfValues(model->GetNumberOfCells());
+
+						// init all elements as good
+						for (int i = 0; i < model->GetNumberOfCells(); i++)
+							colors->SetValue(i, 0); // 0 == index of grey color
+
+						// Create a lookup table to map cell data to colors
+						vtkSmartPointer<vtkLookupTable> lut =
+							vtkSmartPointer<vtkLookupTable>::New();
+						bool visualizeDamageID = true;
+						if (visualizeDamageID)
+						{
+							// now go through the damaged clusters and mark the damaged elements
+							for (int i = 0; i < damagedIDs.size(); i++)
+							{
+								vector<int> currCluster = clusters[damagedIDs[i]];
+								for (int j = 0; j < currCluster.size(); j++)
+									colors->SetValue(currCluster[j], 1); // 1 == index of red color
+							}
+
+
+							lut->SetNumberOfTableValues(2);
+							lut->Build();
+
+							lut->SetTableValue(0, 0.8, 0.8, 0.8, 1);  //Grey, OK elements
+							lut->SetTableValue(1, 1, 0, 0, 1); // Red, damaged elements
+						}
+						else // visualize cluster ID for all clusters
+						{
+							// coloring based on cluster ID
+							for (int i = 0; i < clusters.size(); i++)
+							{
+								vector<int> currCluster = clusters[i];
+								for (int j = 0; j < currCluster.size(); j++)
+									colors->SetValue(currCluster[j], i); // cluster ID as ID of color
+							}
+
+							lut->SetNumberOfTableValues(clusters.size());
+							lut->Build();
+
+							for (int i = 0; i < clusters.size(); i++)
+							{
+								float colorIntensity = 0.5 + 0.5*((float)i / clusters.size()); // from half-dark to brightest depending on ID
+								lut->SetTableValue(i, (i % 3 == 0)*colorIntensity, // switch color channels every 3 IDs to get more contrast
+									(i % 3 == 1)*colorIntensity, (i % 3 == 2)*colorIntensity, 1);
+							}
+
+						}
+						model->GetCellData()->SetScalars(colors);
+
+
+						disp.AddVtkPointSet(model, lut, "name");
+						disp.Start();
+					}
                 }
                 if (myoptimizer->isOptimized())
-                    myoptimizer->setOtimized(false);
+                    myoptimizer->setOptimized(false);
                 hbm::FEModel const& fem = hbm->fem();
 				
                 hbm::VId vid_ignore;
@@ -475,6 +565,10 @@ namespace piper {
             m_optimizerManager.reset();
             setMetric(m_metric);
         }
+
+		void MeshOptimizing::resetQualityStatus() {
+			myoptimizer->setIsQualityComputed(false);
+		}
 
         double MeshOptimizing::getMaxMetricValue(QString const& metric) const{
             std::string metriclower(metric.toStdString());

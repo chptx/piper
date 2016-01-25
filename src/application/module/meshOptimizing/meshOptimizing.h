@@ -242,6 +242,7 @@ public slots:
 	void smoothSurface();
     void onOptimStarted();
     void onOptimFinished();
+	void resetQualityStatus();
 
     void exportQuality(const QUrl& file);
 
