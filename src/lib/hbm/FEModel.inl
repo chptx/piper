@@ -9,7 +9,7 @@ namespace piper {
         }
 
         template<typename T, typename TT>
-        static void FEModel::parseIdXml(tinyxml2::XMLElement* element, IdRegistrator<T, TT>& registrator, FEModel* fem) {
+        void FEModel::parseIdXml(tinyxml2::XMLElement* element, IdRegistrator<T, TT>& registrator, FEModel* fem) {
             VId vidfe, vid;
             std::vector<std::string> vkey, vidstrvendor;
 
