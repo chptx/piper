@@ -47,13 +47,8 @@ namespace piper {
 		void Node::setCoord( const Coord& def) {
 			MeshComponent<Coord, Node>::set( def);
 		}
-		void Node::setCoord(double& x, double& y, double& z) {
-            m_def(0) = x;
-            m_def(1) = y;
-            m_def(2) = z;
 
-			//set( Coord(x,y,z));
-		}
+
 
 	}
 }
