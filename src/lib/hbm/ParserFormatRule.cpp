@@ -384,15 +384,11 @@ namespace piper {
 						Var<unsigned int>* curvar = new Var<unsigned int>( VarBase::TypeVar::UI);
 						catchValue(p->strtoparse, curvar, param, m_var);
 						//keep only value > 0
-						Var<unsigned int>* curvarok = new Var<unsigned int>(VarBase::TypeVar::UI);
-						for(size_t n=0; n<curvar->size(); n++) {
-							if (curvar->get(n)>0) {
-								curvarok->setValue( curvar->get(n));
-							}
-						}
-						delete curvar;
-						curvarok->setParam( param);
-						p->localvar.setVar( m_var, curvarok);
+                        std::vector<unsigned int>& tmp = curvar->get();
+                        tmp.erase(std::remove_if(tmp.begin(), tmp.end(),
+                            [](int i) { return i ==0; }), tmp.end());
+                        curvar->setParam(param);
+                        p->localvar.setVar(m_var, curvar);
 					}
 					else if (m_type==Type::UI) {
 						Var<unsigned int>* curvar = new Var<unsigned int>(VarBase::TypeVar::UI);
