@@ -442,7 +442,7 @@ namespace piper {
 				static void Apply(const Id id, const std::vector<VarBase*>& vb, FEModel* femodel);
 			};
 
-            bool keywordParseXml(tinyxml2::XMLElement* element, std::vector<std::string>& vkey, std::vector<std::vector<IdKey>>& vidkey);
+            void keywordParseXml(tinyxml2::XMLElement* element, std::vector<std::string>& vkey, std::vector<std::vector<IdKey>>& vidkey);
 
 		}//Parser
 	}//hbm

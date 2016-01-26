@@ -565,7 +565,7 @@ namespace piper {
 			}
 
 
-            bool keywordParseXml(tinyxml2::XMLElement* element, std::vector<std::string>& vkey, std::vector<std::vector<IdKey>>& vidkey) {
+            void keywordParseXml(tinyxml2::XMLElement* element, std::vector<std::string>& vkey, std::vector<std::vector<IdKey>>& vidkey) {
 				while (element!=nullptr) {
                     vkey.push_back(element->Attribute("kw"));
 					if (element->FirstChildElement("id")) {
