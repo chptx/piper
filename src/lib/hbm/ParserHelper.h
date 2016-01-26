@@ -198,29 +198,29 @@ namespace piper {
 				return is;
 			}
 
-			struct StringHasher
-			{
-				std::size_t operator()(const std::string& kw) const
-				{
-					using boost::hash_value;
-					using boost::hash_combine;
+			//struct StringHasher
+			//{
+			//	std::size_t operator()(const std::string& kw) const
+			//	{
+			//		using boost::hash_value;
+			//		using boost::hash_combine;
 
-					// Start with a hash value of 0    .
-					std::size_t seed = 0;
+			//		// Start with a hash value of 0    .
+			//		std::size_t seed = 0;
 
-					// Modify 'seed' by XORing and bit-shifting in
-					// one member of 'Key' after the other:
-					hash_combine(seed, hash_value(kw));
+			//		// Modify 'seed' by XORing and bit-shifting in
+			//		// one member of 'Key' after the other:
+			//		hash_combine(seed, hash_value(kw));
 
-					// Return the result.
-					return seed;
-				}
-			};
+			//		// Return the result.
+			//		return seed;
+			//	}
+			//};
 
 			class vectorVar {
 
 			public:
-				typedef std::unordered_map<std::string, std::vector<VarBase*>, StringHasher> varCont;
+                typedef boost::unordered_map<std::string, std::vector<VarBase*>, boost::hash<std::string>> varCont;
 
 				vectorVar() {}
 				~vectorVar();
