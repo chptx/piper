@@ -127,20 +127,20 @@ LIST(APPEND HEADER_FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h DESTINATION include)
 
 if(NOT MSVC_IDE)
-# sofa scene: copy to build tree
-foreach(SCENE ${SOFA_SCENES})
-    get_filename_component(TARGET_NAME ${SCENE} NAME)
-    add_custom_target(copy_${TARGET_NAME}
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
-        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-        SOURCES ${SCENE}
-        COMMENT "Copy sofa scene: ${SCENE} to ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
-    )
-    add_dependencies(piper copy_${TARGET_NAME})
-endforeach(SCENE ${SOFA_SCENES})
-# sofa scene: install
-file(COPY ${PIPER_DTD_PATH} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
-file(COPY ${FORMAT_RULES_PATH} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+    # sofa scene: copy to build tree
+    foreach(SCENE ${SOFA_SCENES})
+        get_filename_component(TARGET_NAME ${SCENE} NAME)
+        add_custom_target(copy_${TARGET_NAME}
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+            WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+            SOURCES ${SCENE}
+            COMMENT "Copy sofa scene: ${SCENE} to ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
+        )
+        add_dependencies(piper copy_${TARGET_NAME})
+    endforeach(SCENE ${SOFA_SCENES})
+    # sofa scene: install
+    file(COPY ${PIPER_DTD_PATH} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+    file(COPY ${FORMAT_RULES_PATH} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 endif(NOT MSVC_IDE)
 
 if(MSVC_IDE)
