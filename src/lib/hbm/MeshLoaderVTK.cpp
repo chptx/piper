@@ -285,7 +285,7 @@ namespace piper {
 			//Push 1D elements for a particular entity
 
 			for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
-				SId sid = m_fem.getGroupElements1D().getEntity(*it)->get();
+				SId sid = m_fem.getGroupElements1D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element1D const& elem = m_fem.getElement1D(*it);
 					ElemDef const& elemDef = elem.get();
@@ -304,7 +304,7 @@ namespace piper {
 			//Push 2D elements for a particular entity
 
 			for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
-				SId sid = m_fem.getGroupElements2D().getEntity(*it)->get();
+				SId sid = m_fem.getGroupElements2D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 
 					Element2D const& elem = m_fem.getElement2D(*it);
@@ -324,9 +324,8 @@ namespace piper {
 			}
 
 			//Push 3D elements for a particular entity
-
 			for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
-				SId sid = m_fem.getGroupElements3D().getEntity(*it)->get();
+				SId sid = m_fem.getGroupElements3D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element3D const& elem = *(m_fem.get<Element3D>(*it));
 					ElemDef const& elemDef = elem.get();
