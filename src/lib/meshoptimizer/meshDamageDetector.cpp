@@ -98,8 +98,8 @@ namespace piper {
 		void meshDamageDetector::setDeformedModel(vtkPolyData *deformed) { this->deformed = deformed; }
 		vtkPolyData *meshDamageDetector::getOriginalModelPolys() { return this->original; }
 		vtkPolyData *meshDamageDetector::getDeformedModelPolys() { return this->deformed; }
-		piper::hbm::VTK_FEModel *meshDamageDetector::getOriginalModel() { return &(this->m_modelOrig); }
-		piper::hbm::VTK_FEModel *meshDamageDetector::getDeformedModel() { return &(this->m_model); }
+		piper::hbm::FEModelVTK *meshDamageDetector::getOriginalModel() { return &(this->m_modelOrig); }
+		piper::hbm::FEModelVTK *meshDamageDetector::getDeformedModel() { return &(this->m_model); }
 
 		void meshDamageDetector::setDihedralAngleDifThreshold(double threshold) { this->dihedralAngleDifThreshold = threshold; }
 		void meshDamageDetector::setDamageSizeDef(double damagedClusterSizeDef) { this->damagedClusterSizeDef = damagedClusterSizeDef; }
@@ -114,8 +114,8 @@ namespace piper {
 			// create geometrical representation of the fem meshes
 			if (original == nullptr || deformed == nullptr)
 			{
-				m_modelOrig = piper::hbm::VTK_FEModel(*m_fem_Orig);
-				m_model = piper::hbm::VTK_FEModel(*m_fem);
+				m_modelOrig = piper::hbm::FEModelVTK(*m_fem_Orig);
+				m_model = piper::hbm::FEModelVTK(*m_fem);
 				original = m_modelOrig.get2DElements();
 				deformed = m_model.get2DElements();
 			}

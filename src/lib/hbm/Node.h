@@ -30,7 +30,7 @@ namespace piper {
 		//class ModelReader;
 		class Node : public MeshComponent< Coord, Node> {
 			//friend class ModelReader;
-            friend class VTK_FEModel;
+            friend class FEModelVTK;
 		public:
 			HBM_EXPORT Node();
 			HBM_EXPORT ~Node(){};

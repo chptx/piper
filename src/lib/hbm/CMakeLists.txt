@@ -52,7 +52,7 @@ set(HEADER_FILES
     target.h
 	EnvironmentModel.h
 	HbmParameter.h
-	VTK_FEModel.h
+	FEModelVTK.h
 	vectors.h
 	ModCoord.h
 	repoconst.h
@@ -91,7 +91,7 @@ set(SOURCE_FILES
     target.cpp
 	EnvironmentModel.cpp
 	HbmParameter.cpp
-	VTK_FEModel.cpp
+	FEModelVTK.cpp
 	vtkSelectionTools.cpp
 )
 

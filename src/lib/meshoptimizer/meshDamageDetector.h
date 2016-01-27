@@ -5,7 +5,7 @@
 #include "vtkPolyData.h"
 #include <boost/container/vector.hpp>
 #include "meshQualityAbstract.h"
-#include "hbm/VTK_FEModel.h"
+#include "hbm/FEModelVTK.h"
 #include <vtkWindowedSincPolyDataFilter.h>
 
 #ifdef WIN32
@@ -31,7 +31,7 @@ namespace piper {
 		/// small (meaning majority of elements on the boundary of the cluster) clusters marking a potential error.
 		/// The detection is processed in the ComputeQuality method, results can be obtained by getClusters and getDamagedClustersIDs methods.
 		/// Nodes that are part of damaged clusters are marked in the output polydata in the 
-		/// SELECTED_PRIMITIVES (macro defined in hbm/VTK_FEModel.h) scalar point data array.
+		/// SELECTED_PRIMITIVES (macro defined in hbm/FEModelVTK.h) scalar point data array.
 		/// @author Tomas Janak
 		/// </summary>
 		class MESHOPTIMIZER_EXPORT meshDamageDetector : public meshQualityAbstract
@@ -78,8 +78,8 @@ namespace piper {
 			/// <returns>2D elements of the deformed model</returns>
 			vtkPolyData *getDeformedModelPolys();
 
-			piper::hbm::VTK_FEModel *getOriginalModel();
-			piper::hbm::VTK_FEModel *getDeformedModel();
+			piper::hbm::FEModelVTK *getOriginalModel();
+			piper::hbm::FEModelVTK *getDeformedModel();
 
 			/// <summary>
 			/// Sets the dihedral angle difference threshold. If the angle between two neighbouring elements
@@ -139,8 +139,8 @@ namespace piper {
 		protected:
 			vtkPolyData *original; // the model before deformation
 			vtkPolyData *deformed; // the model after deformation
-			piper::hbm::VTK_FEModel m_modelOrig; // VTK_FEModel representation of the original model
-			piper::hbm::VTK_FEModel m_model; // VTK_FEModel representation of the deformed model			
+			piper::hbm::FEModelVTK m_modelOrig; // FEModelVTK representation of the original model
+			piper::hbm::FEModelVTK m_model; // FEModelVTK representation of the deformed model			
 			double dihedralAngleDifThreshold; // The maximal allowed dihedral angle difference after deformation
 			double damagedClusterSizeDef; // definition of what should be considered a damaged cluster in percentage of elements on its boundary
 			boost::container::vector<boost::container::vector<int>> clusters; // vector containing individual clusters (clusters = lists of element IDs)
@@ -154,7 +154,7 @@ namespace piper {
 		
 		/// <summary>
 		/// Enhances vtkWindowedSincPolyDataFilter with the ability to exclude selected vertices from the smoothing process.
-		/// This is done by setting the scalar array SELECTED_PRIMITIVES (macro defined in hbm/VTK_FEModel.h) 
+		/// This is done by setting the scalar array SELECTED_PRIMITIVES (macro defined in hbm/FEModelVTK.h) 
 		/// as the point data of the input mesh - -1 to fix the vertex, 1 to not fix it.
 		/// @author Tomas Janak
 		/// </summary>

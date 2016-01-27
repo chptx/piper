@@ -15,7 +15,7 @@
 #include "vtkSmartPointer.h"
 #include "vtkDataSetAlgorithm.h"
 #include "Node.h"
-#include "VTK_FEModel.h"
+#include "FEModelVTK.h"
 #include "vtkRenderer.h"
 
 namespace piper {
@@ -60,7 +60,7 @@ namespace piper {
 			void Update();
 			
 			/// <summary>
-			/// Selects what is inside a given rectangle on a screen in the data and marks it in the SELECTED_PRIMITIVES (macro defined in VTK_FEModel.h) scalar array.
+			/// Selects what is inside a given rectangle on a screen in the data and marks it in the SELECTED_PRIMITIVES (macro defined in FEModelVTK.h) scalar array.
 			/// </summary>
 			/// <param name="data">The data which to search.</param>
 			/// <param name="ren">The renderer that was used to render the data and the selection rectangle.</param>

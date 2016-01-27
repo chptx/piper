@@ -39,11 +39,11 @@ namespace piper {
 		* \ingroup libhbm
 		* \ref piper::hbm::FEModel
 		*/
-		class HBM_EXPORT VTK_FEModel   {
+		class HBM_EXPORT FEModelVTK   {
         public:
-            VTK_FEModel();
-			VTK_FEModel(FEModel& femodel);
-			static VTK_FEModel* New();
+            FEModelVTK();
+			FEModelVTK(FEModel& femodel);
+			static FEModelVTK* New();
 
             vtkUnstructuredGrid* getVTKMesh() {
                 return m_mesh;
@@ -98,15 +98,15 @@ namespace piper {
 			/// <summary>
 			/// Extracts 2D elements (triangles and quads) from this instance of the grid and stores
 			/// them as a vtkPolyData, including connectivity and scalar attributes.
-			/// This in essence converts this VTK_FEModel to vtkPolyData, assuming there are some 2D elements in the grid.
+			/// This in essence converts this FEModelVTK to vtkPolyData, assuming there are some 2D elements in the grid.
 			/// This does NOT create any new data and does NOT extract surface from 3D element-based model. Use extractSurface for that.
 			/// </summary>
 			/// <seealso cref="extractSurface" />
 			/// <returns>
-			/// vtkPolyData representation of the surface of this VTK_FEModel -
-			/// vertex position data is shared between the returned object and this VTK_FEModel,
+			/// vtkPolyData representation of the surface of this FEModelVTK -
+			/// vertex position data is shared between the returned object and this FEModelVTK,
 			/// so altering the returned object will alter this one as well. Do not dispose of the returned object, it will be disposed
-			/// together with this VTK_FEModel (make your own copy of the polydata if you want to dispose of the un.grid but keep the polydata).
+			/// together with this FEModelVTK (make your own copy of the polydata if you want to dispose of the un.grid but keep the polydata).
 			/// </returns>
 			vtkPolyData *get2DElements();
 			
@@ -120,14 +120,14 @@ namespace piper {
 
 			
 			/// <summary>
-			/// Copies node positions from this VTK_FEModel to the specified FEModel.
+			/// Copies node positions from this FEModelVTK to the specified FEModel.
 			/// </summary>
 			/// <param name="femodel">The model that you want to update with new coordinates.</param>
 			void updateFEmodelNodes(FEModel& femodel);
 
 			
 			/// <summary>
-			/// Creates nodes as piper::hbm::Node instances based on the vertices of this VTK_FEModel
+			/// Creates nodes as piper::hbm::Node instances based on the vertices of this FEModelVTK
 			/// and sets them to the specified model.
 			/// </summary>
 			/// <param name="femodel">The FE model to which the nodes will be assigned.</param>
@@ -135,7 +135,7 @@ namespace piper {
 
 
 			/// <summary>
-			/// Creates elements as piper::hbm::Element instances based on the cells of this VTK_FEModel
+			/// Creates elements as piper::hbm::Element instances based on the cells of this FEModelVTK
 			/// and sets them to the specified model.
 			/// </summary>
 			/// <param name="femodel">The FE model to which the elements will be assigned.</param>

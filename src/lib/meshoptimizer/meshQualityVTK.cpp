@@ -1,6 +1,6 @@
 #include "meshQualityVTK.h"
 
-#include "hbm/VTK_FEModel.h"
+#include "hbm/FEModelVTK.h"
 #include "vtkSmartPointer.h"
 #include "vtkMeshQuality.h"
 #include "vtkDoubleArray.h"
@@ -22,7 +22,7 @@ namespace piper {
     namespace meshoptimizer {
         using namespace hbm;
 
-        meshQualityVTK::meshQualityVTK() : meshQualityAbstract(),  m_mesh(new VTK_FEModel()) {
+        meshQualityVTK::meshQualityVTK() : meshQualityAbstract(),  m_mesh(new FEModelVTK()) {
             m_metrics.insert(std::pair<QualityMetrics, int>(QualityMetrics::VTK_SCALED_JACOBIAN, 2));
             m_metrics.insert(std::pair<QualityMetrics, int>(QualityMetrics::VTK_SIZE_SHAPE, 3));
             m_validmetrics.insert(QualityMetrics::VTK_SCALED_JACOBIAN);
@@ -38,7 +38,7 @@ namespace piper {
 
         void meshQualityVTK::reset() {
             delete m_mesh;
-            m_mesh = new VTK_FEModel();
+            m_mesh = new FEModelVTK();
             m_meshquality2D.resize(0, 0);
             m_meshquality3D.resize(0, 0);
         }
