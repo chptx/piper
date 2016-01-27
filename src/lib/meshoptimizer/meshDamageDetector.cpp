@@ -5,6 +5,7 @@
 #include "vtkPolygon.h"
 #include "vtkVector.h"
 #include "vtkDoubleArray.h"
+#include "vtkSignedCharArray.h"
 
 #include "vtkWindowedSincPolyDataFilter.h"
 
@@ -300,11 +301,11 @@ namespace piper {
 			vtkIntArray *isBoundary = (vtkIntArray *)deformed->GetCellData()->GetArray(IS_ON_CLUSTER_BOUND);
 
 			// initialize array for marking damaged vertices
-			vtkSmartPointer<vtkUnsignedCharArray> selectedPoints = vtkSmartPointer<vtkUnsignedCharArray>::New();
+			vtkSmartPointer<vtkSignedCharArray> selectedPoints = vtkSmartPointer<vtkSignedCharArray>::New();
 			selectedPoints->SetNumberOfValues(deformed->GetNumberOfPoints());
-			selectedPoints->SetName(SELECTED_NODE_SCALAR_ARRAY);
+			selectedPoints->SetName(SELECTED_PRIMITIVES);
 			for (int i = 0; i < deformed->GetNumberOfPoints(); i++)
-				selectedPoints->SetValue(i, 0); // in the beggining, mark all vertices as not selected
+				selectedPoints->SetValue(i, -1); // in the beggining, mark all vertices as not selected
 
 			for (int i = 0; i < clusters.size(); i++)
 			{
@@ -428,7 +429,7 @@ namespace piper {
 			}
 
 			// SELECTIVE SMOOTHING
-			vtkSmartPointer<vtkUnsignedCharArray> selectedPoints = vtkUnsignedCharArray::SafeDownCast(input->GetPointData()->GetArray(SELECTED_NODE_SCALAR_ARRAY));
+			vtkSmartPointer<vtkSignedCharArray> selectedPoints = vtkSignedCharArray::SafeDownCast(input->GetPointData()->GetArray(SELECTED_PRIMITIVES));
 
 
 			//
@@ -655,7 +656,7 @@ namespace piper {
 			//post-process edge vertices to make sure we can smooth them
 			for (i = 0; i<numPts; i++)
 			{
-				if (selectedPoints && selectedPoints->GetValue(i) == 0)
+				if (selectedPoints && selectedPoints->GetValue(i) == -1)
 					Verts[i].type = VTK_FIXED_VERTEX;
 
 				if (Verts[i].type == VTK_SIMPLE_VERTEX)
@@ -875,8 +876,7 @@ namespace piper {
 			for (i = 0; i<numPts; i++)
 			{
 				if (Verts[i].edges != NULL &&
-					(npts = Verts[i].edges->GetNumberOfIds()) > 0 
-					)//&& selectedPoints->GetValue(i)) // smooth only if the point was selected
+					(npts = Verts[i].edges->GetNumberOfIds()) > 0)
 				{
 					// point is allowed to move
 					newPts[zero]->GetPoint(i, x); //use current points
@@ -938,8 +938,7 @@ namespace piper {
 				for (i = 0; i<numPts; i++)
 				{
 					if (Verts[i].edges != NULL &&
-						(npts = Verts[i].edges->GetNumberOfIds()) > 0
-						)//&& selectedPoints->GetValue(i)) // smooth only if the point was selected
+						(npts = Verts[i].edges->GetNumberOfIds()) > 0)
 					{
 						// point is allowed to move
 						newPts[zero]->GetPoint(i, p_x0); //use current points

@@ -30,7 +30,8 @@ namespace piper {
 		/// undeformed model, the whole mesh is one cluster. After deformation, several clusters can appear, with 
 		/// small (meaning majority of elements on the boundary of the cluster) clusters marking a potential error.
 		/// The detection is processed in the ComputeQuality method, results can be obtained by getClusters and getDamagedClustersIDs methods.
-		/// Nodes that are part of damaged clusters are marked in the output polydata in the "selectedNodes" (macro SELECTED_NODE_SCALAR_ARRAY) scalar point data array.
+		/// Nodes that are part of damaged clusters are marked in the output polydata in the 
+		/// SELECTED_PRIMITIVES (macro defined in hbm/MeshLoaderVTK.h) scalar point data array.
 		/// @author Tomas Janak
 		/// </summary>
 		class MESHOPTIMIZER_EXPORT meshDamageDetector : public meshQualityAbstract
@@ -153,15 +154,13 @@ namespace piper {
 		
 		/// <summary>
 		/// Enhances vtkWindowedSincPolyDataFilter with the ability to exclude selected vertices from the smoothing process.
-		/// This is done by setting the scalar array "selectedNodes" (macro SELECTED_NODE_SCALAR_ARRAY) as the point data of the input mesh - 0 to fix the vertex, 1 to not fix it.
+		/// This is done by setting the scalar array SELECTED_PRIMITIVES (macro defined in hbm/MeshLoaderVTK.h) 
+		/// as the point data of the input mesh - -1 to fix the vertex, 1 to not fix it.
 		/// @author Tomas Janak
 		/// </summary>
 		/// <seealso cref="vtkWindowedSincPolyDataFilter" />
 		class MESHOPTIMIZER_EXPORT vtkWindowedSincPolyDataFilterSelective : public vtkWindowedSincPolyDataFilter
 		{
-
-#define SELECTED_NODE_SCALAR_ARRAY "selectedNodes"
-
 		public:
 			static vtkWindowedSincPolyDataFilterSelective *New();
 
