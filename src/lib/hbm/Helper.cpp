@@ -85,8 +85,8 @@ namespace piper {
 		}
 
 		bool getline_skipcomments(ifstream &file, string &line, vector<string>& comment, unsigned int& count) {
-			if (comment.size()==0)
-				return getline (file,line);
+			if (comment.size() == 0)
+				return false; //getline (file,line); ???
 			else {
 				while (getline (file,line)) {
 					count++;
