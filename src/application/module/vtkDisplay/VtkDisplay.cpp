@@ -352,7 +352,6 @@ void VtkDisplay::displayEntitybasedHBM()
 		AddVtkPointSet(it->second, it->first);
 		SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0));
 	}
-	// gets the entity mesh from the map of the vtkUnstructuredGrid and creates its actor
 
 	rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 

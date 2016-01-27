@@ -46,19 +46,20 @@ set(HEADER_FILES
 	Plane.h
 	PlanePoint.h
 	Contour.h
-action.h
-repositioning.h
+	action.h
+	repositioning.h
 	EnvironmentModels.h
     target.h
 	EnvironmentModel.h
 	HbmParameter.h
 	VTK_FEModel.h
-vectors.h
-ModCoord.h
-repoconst.h
-write_delaunay.h
-structures_del.h
-delaunnay.h
+	vectors.h
+	ModCoord.h
+	repoconst.h
+	write_delaunay.h
+	structures_del.h
+	delaunnay.h
+	vtkSelectionTools.h
 )
 
 set(SOURCE_FILES
@@ -91,6 +92,7 @@ set(SOURCE_FILES
 	EnvironmentModel.cpp
 	HbmParameter.cpp
 	VTK_FEModel.cpp
+	vtkSelectionTools.cpp
 )
 
 set(SWIG_FILES
