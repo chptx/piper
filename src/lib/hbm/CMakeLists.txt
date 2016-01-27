@@ -52,7 +52,7 @@ repositioning.h
     target.h
 	EnvironmentModel.h
 	HbmParameter.h
-	MeshLoaderVTK.h
+	VTK_FEModel.h
 vectors.h
 ModCoord.h
 repoconst.h
@@ -90,7 +90,7 @@ set(SOURCE_FILES
     target.cpp
 	EnvironmentModel.cpp
 	HbmParameter.cpp
-	MeshLoaderVTK.cpp
+	VTK_FEModel.cpp
 )
 
 set(SWIG_FILES

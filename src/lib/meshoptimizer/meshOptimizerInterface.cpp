@@ -5,7 +5,7 @@
 #include "meshDamageDetector.h"
 #include "meshOptimizer.h"
 
-#include "hbm/MeshLoaderVTK.h"
+#include "hbm/VTK_FEModel.h"
 
 #include <algorithm>
 #include <set>

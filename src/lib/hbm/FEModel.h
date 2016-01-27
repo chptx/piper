@@ -37,7 +37,7 @@ namespace piper {
 		}
 		//class ModelWriter;
 		//class ModelReader;
-        class vtkUnstructuredGridPIPER;
+        class VTK_FEModel;
         enum class FE_FORMAT{ UNDEFINED = 0, LS_DYNA, SIZE }; // SIZE must be the last element
 
         const std::array<std::string,2> FE_FORMAT_str={"undefined", "lsdyna"};
@@ -57,7 +57,7 @@ namespace piper {
 			//friend class ModelReader;
 			//friend class ModelWriter;
 			friend class parser::Associationparameter; //\todo erwan: bad design....
-            friend vtkUnstructuredGridPIPER;
+            friend VTK_FEModel;
 
 
 

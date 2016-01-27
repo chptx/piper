@@ -1,5 +1,5 @@
-#ifndef PIPER_HBM_MESHLOADERVTK_H
-#define PIPER_HBM_MESHLOADERVTK_H
+#ifndef PIPER_HBM_VTKFEMODEL_H
+#define PIPER_HBM_VTKFEMODEL_H
 
 #ifdef WIN32
 #	ifdef hbm_EXPORTS
@@ -28,12 +28,22 @@
 namespace piper {
     namespace hbm {
 
-
-        class HBM_EXPORT vtkUnstructuredGridPIPER   {
+		
+		/**
+		* @brief A class to store a vtk representation of the Finite Element Model's geometry.
+		* It is intended for fast processing of purely geometrical querries on the model,
+		* it mimics (only) the necessarry functionality of hbm::FEModel class for such querries.
+		* 
+		*
+		* @author Erwan Jolivet, Tomas Janak @date 2015 (EJ), 2016 (TJ)
+		* \ingroup libhbm
+		* \ref piper::hbm::FEModel
+		*/
+		class HBM_EXPORT VTK_FEModel   {
         public:
-            vtkUnstructuredGridPIPER();
-			vtkUnstructuredGridPIPER(FEModel& femodel);
-			static vtkUnstructuredGridPIPER* New();
+            VTK_FEModel();
+			VTK_FEModel(FEModel& femodel);
+			static VTK_FEModel* New();
 
             vtkUnstructuredGrid* getVTKMesh() {
                 return m_mesh;
@@ -42,7 +52,7 @@ namespace piper {
 			/// <summary>
 			/// Gets the list of entity meshes. Each entity is denoted by its name.
 			/// </summary>
-			/// <returns></returns>
+			/// <returns>List of entity meshes. Each entity is denoted by its name.</returns>
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> getVTKEntityMesh() {
 				return m_entitymesh;
 			};
@@ -88,15 +98,15 @@ namespace piper {
 			/// <summary>
 			/// Extracts 2D elements (triangles and quads) from this instance of the grid and stores
 			/// them as a vtkPolyData, including connectivity and scalar attributes.
-			/// This in essence converts this vtkUnstructuredGridPIPER to vtkPolyData, assuming there are some 2D elements in the grid.
+			/// This in essence converts this VTK_FEModel to vtkPolyData, assuming there are some 2D elements in the grid.
 			/// This does NOT create any new data and does NOT extract surface from 3D element-based model. Use extractSurface for that.
 			/// </summary>
 			/// <seealso cref="extractSurface" />
 			/// <returns>
-			/// vtkPolyData representation of the surface of this vtkUnstructuredGridPIPER -
-			/// vertex position data is shared between the returned object and this vtkUnstructuredGridPIPER,
+			/// vtkPolyData representation of the surface of this VTK_FEModel -
+			/// vertex position data is shared between the returned object and this VTK_FEModel,
 			/// so altering the returned object will alter this one as well. Do not dispose of the returned object, it will be disposed
-			/// together with this vtkUnstructuredGridPIPER (make your own copy of the polydata if you want to dispose of the un.grid but keep the polydata).
+			/// together with this VTK_FEModel (make your own copy of the polydata if you want to dispose of the un.grid but keep the polydata).
 			/// </returns>
 			vtkPolyData *get2DElements();
 			
@@ -110,14 +120,14 @@ namespace piper {
 
 			
 			/// <summary>
-			/// Copies node positions from this vtkUnstructuredGridPIPER to the specified FEModel.
+			/// Copies node positions from this VTK_FEModel to the specified FEModel.
 			/// </summary>
 			/// <param name="femodel">The model that you want to update with new coordinates.</param>
 			void updateFEmodelNodes(FEModel& femodel);
 
 			
 			/// <summary>
-			/// Creates nodes as piper::hbm::Node instances based on the vertices of this vtkUnstructuredGridPIPER
+			/// Creates nodes as piper::hbm::Node instances based on the vertices of this VTK_FEModel
 			/// and sets them to the specified model.
 			/// </summary>
 			/// <param name="femodel">The FE model to which the nodes will be assigned.</param>
@@ -125,7 +135,7 @@ namespace piper {
 
 
 			/// <summary>
-			/// Creates elements as piper::hbm::Element instances based on the cells of this vtkUnstructuredGridPIPER
+			/// Creates elements as piper::hbm::Element instances based on the cells of this VTK_FEModel
 			/// and sets them to the specified model.
 			/// </summary>
 			/// <param name="femodel">The FE model to which the elements will be assigned.</param>
@@ -141,4 +151,4 @@ namespace piper {
     }
 }
 
-#endif // PIPER_HBM_MESHLOADERVTK_H
+#endif // PIPER_HBM_VTKFEMODEL_H

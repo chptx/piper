@@ -1,5 +1,5 @@
 #include "VtkDisplay.h"
-#include "hbm/MeshLoaderVTK.h"
+#include "hbm/VTK_FEModel.h"
 
 #include "common/message.h"
 #include "common/Context.h"
@@ -277,7 +277,7 @@ void VtkDisplay::displayfromHBM()
 
     // Get the fem model and intilize the VTK Unstructured grid
     FEModel& fem = Context::instance().model().fem();
-    vtkUnstructuredGridPIPER* vtkUnstructuredMesh = new vtkUnstructuredGridPIPER(fem);
+    VTK_FEModel* vtkUnstructuredMesh = new VTK_FEModel(fem);
     std::cout << "VTK mesh :" << vtkUnstructuredMesh->getVTKMesh()->GetNumberOfPoints() << " - " << vtkUnstructuredMesh->getVTKMesh()->GetNumberOfCells() << std::endl;
 
 	rw = myVtkDisplay->GetRenderWindow();
@@ -302,7 +302,7 @@ void VtkDisplay::displayEntity()
 	// Get the fem model and intilize the VTK Unstructured grid
 	HumanBodyModel* m_hbm = &Context::instance().model();
 	Metadata::EntityCont const& entities = m_hbm->metadata().entities();
-	vtkUnstructuredGridPIPER* vtkUnstructuredEntityMesh = new vtkUnstructuredGridPIPER();
+	VTK_FEModel* vtkUnstructuredEntityMesh = new VTK_FEModel();
 
 	// Get the fem model
 	FEModel& fem = Context::instance().model().fem();
@@ -343,7 +343,7 @@ void VtkDisplay::displayEntitybasedHBM()
 	// Get the fem model and intilize the VTK Unstructured grid
 	HumanBodyModel* m_hbm = &Context::instance().model();
 
-	vtkUnstructuredGridPIPER* vtkUnstructuredEntityMesh = new vtkUnstructuredGridPIPER();
+	VTK_FEModel* vtkUnstructuredEntityMesh = new VTK_FEModel();
 	vtkUnstructuredEntityMesh->setMeshAsEntities(m_hbm, true);
 	auto map = vtkUnstructuredEntityMesh->getVTKEntityMesh();
 	// for each entity, create its actor

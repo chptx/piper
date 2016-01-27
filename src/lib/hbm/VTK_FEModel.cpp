@@ -1,4 +1,4 @@
-#include "MeshLoaderVTK.h"
+#include "VTK_FEModel.h"
 
 #include "vtkFloatArray.h"
 #include "vtkPoints.h"
@@ -18,19 +18,19 @@
 
 namespace piper {
     namespace hbm {
-        vtkUnstructuredGridPIPER::vtkUnstructuredGridPIPER() : 
+        VTK_FEModel::VTK_FEModel() : 
 			m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()),
 			m_points(nullptr)
 			{
             m_mesh->Allocate();
         }
 
-		vtkUnstructuredGridPIPER::vtkUnstructuredGridPIPER(FEModel& femodel) : m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()), m_points(nullptr) {
+		VTK_FEModel::VTK_FEModel(FEModel& femodel) : m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()), m_points(nullptr) {
             m_mesh->Allocate();
             setMesh(femodel, true);
         }
 
-        void vtkUnstructuredGridPIPER::read(std::string const& filename) {
+        void VTK_FEModel::read(std::string const& filename) {
             vtkSmartPointer<vtkXMLUnstructuredGridReader> reader =
                 vtkSmartPointer<vtkXMLUnstructuredGridReader>::New();
             reader->SetFileName(filename.c_str());
@@ -41,7 +41,7 @@ namespace piper {
 
         }
 
-        void vtkUnstructuredGridPIPER::write(std::string const& filename) const {
+        void VTK_FEModel::write(std::string const& filename) const {
             vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
                 vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
             writer->SetFileName(filename.c_str());
@@ -49,7 +49,7 @@ namespace piper {
             writer->Write();
         }
 
-		vtkPolyData *vtkUnstructuredGridPIPER::get2DElements() {
+		vtkPolyData *VTK_FEModel::get2DElements() {
 			if (m_2DElementMesh == nullptr) { // if it wasnt created yet, create it
 				m_2DElementMesh = vtkSmartPointer<vtkPolyData>::New();
 				m_2DElementMesh->Allocate();
@@ -70,7 +70,7 @@ namespace piper {
 		}
 
 
-		void vtkUnstructuredGridPIPER::updateFEmodelNodes(FEModel& femodel) {
+		void VTK_FEModel::updateFEmodelNodes(FEModel& femodel) {
 			for (auto it = femodel.getNodes().begin(); it != femodel.getNodes().end(); it++) // for each node in the femodel
 			{
 				double coord[3];
@@ -79,7 +79,7 @@ namespace piper {
 			}
 		}
 
-        void vtkUnstructuredGridPIPER::generateFEmodelNodes(FEModel& femodel) {
+        void VTK_FEModel::generateFEmodelNodes(FEModel& femodel) {
             int nb = m_mesh->GetNumberOfPoints();
             for (int i = 0; i < nb; i++) {
 				Id curid = m_mesh->GetPointData()->GetArray("nid")->GetTuple1(i);// GetComponent(i, 0);
@@ -92,7 +92,7 @@ namespace piper {
             }
         }
 
-		void vtkUnstructuredGridPIPER::generateFEmodelElements(FEModel& femodel) {
+		void VTK_FEModel::generateFEmodelElements(FEModel& femodel) {
             int nb = m_mesh->GetNumberOfPoints();
             VId vnid;
             for (int i = 0; i < nb; i++) {
@@ -130,7 +130,7 @@ namespace piper {
             }
         }
 
-		void vtkUnstructuredGridPIPER::setPoints(FEModel& femodel)
+		void VTK_FEModel::setPoints(FEModel& femodel)
 		{
 			femodel.setMeshDef_INDEX();
 
@@ -154,7 +154,7 @@ namespace piper {
 			femodel.setMeshDef_NID();
 		}
 
-        void vtkUnstructuredGridPIPER::setMesh(FEModel& femodel, bool resetNodes) {
+        void VTK_FEModel::setMesh(FEModel& femodel, bool resetNodes) {
             femodel.setMeshDef_INDEX();
             std::vector< Id> vid = femodel.getListNid();
 
@@ -242,7 +242,7 @@ namespace piper {
         }
 
 
-		void vtkUnstructuredGridPIPER::setMeshAsEntities(HumanBodyModel* m_hbm, bool resetNodes) {
+		void VTK_FEModel::setMeshAsEntities(HumanBodyModel* m_hbm, bool resetNodes) {
 			Metadata::EntityCont const& entities = m_hbm->metadata().entities();
 			FEModel& fem = m_hbm->fem();
 
@@ -266,7 +266,7 @@ namespace piper {
 		}
 
 
-		void vtkUnstructuredGridPIPER::addEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes) {
+		void VTK_FEModel::addEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes) {
 			m_fem.setMeshDef_INDEX();
 
 			//Get the elements for an Entity

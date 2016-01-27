@@ -6,7 +6,7 @@
 #include "Metadata.h"
 #include "ParserModelFile.h"
 #include "types.h"
-#include "MeshLoaderVTK.h"
+#include "VTK_FEModel.h"
 
 #include <stack>
 #include <algorithm>
@@ -993,7 +993,7 @@ namespace piper {
 			//setMeshDef_INDEX();
 			//modelwriter->write( filemesh, this);
 			//setMeshDef_NID();
-            vtkUnstructuredGridPIPER vtkMesh(*this);
+            VTK_FEModel vtkMesh(*this);
             vtkMesh.write(filemesh);
 
 		}
@@ -1086,7 +1086,7 @@ namespace piper {
 			// clear data structure before reading
 			//clear();
 			//modelreader->read( file, this);
-            vtkUnstructuredGridPIPER vtkMesh(*this);
+            VTK_FEModel vtkMesh(*this);
             vtkMesh.read(file);
             vtkMesh.generateFEmodelNodes(*this);
             vtkMesh.generateFEmodelElements(*this);

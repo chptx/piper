@@ -20,7 +20,7 @@ using namespace Eigen;
 
 namespace piper {
     namespace hbm {
-        class vtkUnstructuredGridPIPER;
+        class VTK_FEModel;
     }
     namespace meshoptimizer {
 
@@ -61,7 +61,7 @@ namespace piper {
             std::map<QualityMetrics, int> m_metrics;
             MatrixXd m_meshquality2D;
             MatrixXd m_meshquality3D;
-            piper::hbm::vtkUnstructuredGridPIPER* m_mesh;
+            piper::hbm::VTK_FEModel* m_mesh;
         };
 
 
