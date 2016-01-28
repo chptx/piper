@@ -39,6 +39,16 @@ using namespace piper::hbm;
 
 namespace piper {
 
+
+//This code is temporary
+enum class SELECTION_TARGET {
+			NODES=1, // nodes will be marked as selected
+			FACES=2, // faces will be marked as selected - for 2D elements is equal to selecting ELEMENTS, for 3D elements, this can select only a part of the element
+			ELEMENTS=4, // whole elements will be marked - for 2D this is equal to selecting FACES
+			ENTITIES=8 // processes an ELEMENTS selection and then marks each whole entity that includes at least one of the selected elements
+		};
+
+
 class MouseInteractorStylePicking : public vtkInteractorStyleTrackballCamera
 {
   public:
@@ -58,50 +68,140 @@ class MouseInteractorStylePicking : public vtkInteractorStyleTrackballCamera
 
 	virtual void OnLeftButtonDown()
 	{
-		int* clickPos = this->GetInteractor()->GetEventPosition();
-		// Pick from this location.
-		vtkSmartPointer<vtkPropPicker>  picker =
-			vtkSmartPointer<vtkPropPicker>::New();
-		std::cout << "clickPos[0] " << clickPos[0] << "  clickPos[1] " << clickPos[1] << std::endl;
+		switch(targetType)
+		{
+		case SELECTION_TARGET::NODES:
+			PickPointWC();
+			break;
 
-		for (int i = 0; i < this->GetDefaultRenderer()->GetActors()->GetNumberOfItems(); i++)
-			std::cout << "actor " << i << ", noOfCells" << 
-			((vtkActor *)(this->GetDefaultRenderer()->GetActors()->GetItemAsObject(i)))->GetMapper()->GetInput()->GetNumberOfCells() << std::endl;
+		case SELECTION_TARGET::FACES:
+			break;
 
-		if (1 == picker->PickProp(clickPos[0], clickPos[1],this->GetDefaultRenderer())) {
-			std::cout << "Prop Picked O.K." << std::endl;
-			// Picking an Actor -- This is used for highlighting a particular Entity
-			if (this->LastPickedActor) {
-				this->LastPickedActor->GetProperty()->DeepCopy(this->LastPickedProperty);
-			}
-			this->LastPickedActor = picker->GetActor();
+		case SELECTION_TARGET::ELEMENTS:
+			break;
 
-			if (this->LastPickedActor) {
-				std::cout << "Actor Picked O.K., NoCells: " << LastPickedActor->GetMapper()->GetInput()->GetNumberOfCells() << std::endl;
-				this->LastPickedProperty->DeepCopy(this->LastPickedActor->GetProperty());
-				// Highlight the picked actor by changing its properties
-				this->LastPickedActor->GetProperty()->SetColor(1.0, 0.0, 0.0);
-				this->LastPickedActor->GetProperty()->SetDiffuse(1.0);
-				this->LastPickedActor->GetProperty()->SetSpecular(0.0);
-			} else
-				std::cout << "Actor Picked K.O." << std::endl;
+		case SELECTION_TARGET::ENTITIES:
+			PickEntity();
+			break;
 
-// Pick world coordinates -- Observation it takes a lot of time !!
-#if 0
-				double* pos = picker->GetPickPosition();
-#endif
-		} else
-			std::cout << "Prop Picked K.O." << std::endl;
+		default:
+		  std::cout << "Incorrect Target" << std::endl;
+		  break;
+		}
+
+
 
 		// Forward events
 		vtkInteractorStyleTrackballCamera::OnLeftButtonDown();
     }
 
+
+//Functions for Picking
+	void setPickingType(SELECTION_TARGET target);
+	void PickEntity();
+	void PickPointWC();
+	void PickElement();
+
+
   private:
 	vtkActor    *LastPickedActor;
 	vtkProperty *LastPickedProperty;
+	SELECTION_TARGET targetType;
+
 
 };
+
+
+
+void MouseInteractorStylePicking::PickEntity()
+{
+	int* clickPos = this->GetInteractor()->GetEventPosition();
+
+	// Pick from this location.
+	vtkSmartPointer<vtkPropPicker>  picker =
+		vtkSmartPointer<vtkPropPicker>::New();
+
+	std::cout << "clickPos[0] " << clickPos[0] << "  clickPos[1] " << clickPos[1] << std::endl;
+
+	for (int i = 0; i < this->GetDefaultRenderer()->GetActors()->GetNumberOfItems(); i++)
+		std::cout << "actor " << i << ", noOfCells" <<
+		((vtkActor *)(this->GetDefaultRenderer()->GetActors()->GetItemAsObject(i)))->GetMapper()->GetInput()->GetNumberOfCells() << std::endl;
+
+	if (1 == picker->PickProp(clickPos[0], clickPos[1],this->GetDefaultRenderer())) {
+		std::cout << "Prop Picked O.K." << std::endl;
+		// Picking an Actor -- This is used for highlighting a particular Entity
+		if (this->LastPickedActor) {
+			this->LastPickedActor->GetProperty()->DeepCopy(this->LastPickedProperty);
+		}
+		this->LastPickedActor = picker->GetActor();
+
+		if (this->LastPickedActor) {
+			std::cout << "Actor Picked O.K., NoCells: " << LastPickedActor->GetMapper()->GetInput()->GetNumberOfCells() << std::endl;
+			this->LastPickedProperty->DeepCopy(this->LastPickedActor->GetProperty());
+			// Highlight the picked actor by changing its properties
+			this->LastPickedActor->GetProperty()->SetColor(1.0, 0.0, 0.0);
+			this->LastPickedActor->GetProperty()->SetDiffuse(1.0);
+			this->LastPickedActor->GetProperty()->SetSpecular(0.0);
+		} else
+			std::cout << "Actor Picked K.O." << std::endl;
+
+	// Pick world coordinates -- Observation it takes a lot of time !!
+	#if 0
+			double* pos = picker->GetPickPosition();
+	#endif
+	} else
+		std::cout << "Prop Picked K.O." << std::endl;
+
+
+}
+
+
+void MouseInteractorStylePicking::PickPointWC()
+{
+
+	int* clickPos = this->GetInteractor()->GetEventPosition();
+	// Pick from this location.
+	vtkSmartPointer<vtkPropPicker>  picker =
+		vtkSmartPointer<vtkPropPicker>::New();
+	std::cout << "clickPos[0] " << clickPos[0] << "  clickPos[1] " << clickPos[1] << std::endl;
+
+	for (int i = 0; i < this->GetDefaultRenderer()->GetActors()->GetNumberOfItems(); i++)
+		std::cout << "actor " << i << ", noOfCells" <<
+		((vtkActor *)(this->GetDefaultRenderer()->GetActors()->GetItemAsObject(i)))->GetMapper()->GetInput()->GetNumberOfCells() << std::endl;
+
+	if (1 == picker->PickProp(clickPos[0], clickPos[1],this->GetDefaultRenderer())) {
+		std::cout << "Prop Picked O.K." << std::endl;
+// Pick world coordinates -- Observation it takes a lot of time !!
+
+			double* pos = picker->GetPickPosition();
+
+	} else
+		std::cout << "Prop Picked K.O." << std::endl;
+
+
+}
+
+//TODO
+void MouseInteractorStylePicking::PickElement()
+{
+
+
+
+
+
+}
+
+
+
+void MouseInteractorStylePicking::setPickingType(SELECTION_TARGET target)
+{
+
+	targetType = target;
+
+}
+
+
+
 
 vtkStandardNewMacro(MouseInteractorStylePicking);
 
@@ -187,6 +287,7 @@ void VtkDisplay::initialize()
 		// now set the default style
 		vtkSmartPointer<MouseInteractorStylePicking> style =
 			vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
+		style->setPickingType(SELECTION_TARGET::ENTITIES);
 		style->SetDefaultRenderer(renderer);
 
 		// create a default interactor
@@ -215,6 +316,8 @@ void VtkDisplay::initializeNoQT()
 		// now set the default style
 		vtkSmartPointer<MouseInteractorStylePicking> style =
 			vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
+
+		style->setPickingType(SELECTION_TARGET::ENTITIES);
 		style->SetDefaultRenderer(renderer);
 
 		// create a default interactor
