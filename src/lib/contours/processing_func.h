@@ -15,7 +15,7 @@
 
 namespace piper {
 	namespace contours {
-		class ProcessingFunc
+		class  CONTOURS_EXPORT ProcessingFunc
 		{
 		public:
 			// Hip Repositioning 

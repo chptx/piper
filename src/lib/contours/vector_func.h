@@ -15,7 +15,7 @@ namespace piper {
 
 // -------------------------------- contour types --------------------------------
 
-class vectors
+		class CONTOURS_EXPORT vectors
 {
 
 public:

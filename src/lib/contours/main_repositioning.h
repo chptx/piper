@@ -10,7 +10,7 @@
 
 namespace piper {
 	namespace contours {
-		class MainRepositioning
+		class CONTOURS_EXPORT MainRepositioning
 		{
 		private:
 			DelaunnayFunc dmp;
