@@ -51,7 +51,7 @@ namespace piper {
 
 				typedef std::map<std::string, MESHCOMP> Map_Comp_String;
 				typedef std::map<std::string, Term*> KeywordParserCont;
-				
+                typedef std::map<std::string, int>  KeywordParserCounter;
 				static Map_Comp_String m_mapCompstr;
 				static Map_Comp_String create_mapCompstr(); 
 			public:
@@ -77,6 +77,7 @@ namespace piper {
 
 				///container of keyword parsing rule for each registered keyword
 				KeywordParserCont keywordrules;
+                KeywordParserCounter keywordrulesCounter;
 				/// container for association
 				std::vector< Association*> association;
 
@@ -164,7 +165,9 @@ namespace piper {
 					checkKwList();
 					defineKwList();
 				}
-				/// retun true if parsing
+                bool isMeshOnly() const { return m_option == OPTION::MESH_ONLY; }
+                bool isCompleteMesh() const { return m_option == OPTION::DECLA_ONLY; }
+                /// retun true if parsing
 				bool isParsing() const{ return m_actionType == ActionType::PARSE;}
 				/// return true if updating
 				bool isUpdating() const{ return m_actionType == ActionType::UPDATE;	}
@@ -181,8 +184,9 @@ namespace piper {
 				Kw getParsedKw() const {return curkw;}
 				/// set of kw associated with a component
 				void setKeywords( std::string const& str, ParserContext::keywordcont const setkw);
-
-			private:				
+                // return list of keywords
+                const keywordcont& getListKeywords() const { return m_keywordlist; };
+            private:
 				ActionType m_actionType;
 				OPTION m_option;
 				//std::string m_trame;

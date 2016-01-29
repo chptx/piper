@@ -30,6 +30,12 @@ namespace piper {
 				stack<string> incfile;
 				vector<string> incfilecur;
 				//this->parse( filename);
+
+                const ParserContext::keywordcont& listkw = m_context.getListKeywords();
+                for (auto it = listkw.begin(); it != listkw.end(); ++it) {
+                    m_context.keywordrulesCounter[*it] = 0;
+                }
+
 				incfilecur = this->parsefile( femodel, modelfile);
 				for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
 					incfile.push( *itv);
@@ -42,21 +48,30 @@ namespace piper {
 				}
 
 				if (whole) {
-					// second: parse other model features (groups, frames...)
-					m_context.setParsgingMode_Association();
-					stack<string> incfile;
-					vector<string> incfilecur;
-					//this->parse( filename);
-					incfilecur = this->parsefile( femodel, modelfile);
-					for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
-						incfile.push( *itv);
-					while (incfile.size() > 0) {
-						std::string curfile=incfile.top();
-						incfile.pop();
-						incfilecur = this->parsefile( femodel, curfile);
-						for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
-							incfile.push( *itv);
-					}
+                    // second: parse other model features (groups, frames...)
+                    m_context.setParsgingMode_Association();
+                    // apply second evaluation on keyword rules
+                    const ParserContext::keywordcont& listkw = m_context.getListKeywords();
+                    for (auto it = listkw.begin(); it != listkw.end(); ++it) {
+                        int repeat = m_context.keywordrulesCounter[*it];
+                        for (int n = 0; n < repeat; n++)
+                            m_context.keywordrules[*it]->evalSecond(&m_context);
+                    }
+
+
+					//stack<string> incfile;
+					//vector<string> incfilecur;
+					////this->parse( filename);
+					//incfilecur = this->parsefile( femodel, modelfile);
+					//for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
+					//	incfile.push( *itv);
+					//while (incfile.size() > 0) {
+					//	std::string curfile=incfile.top();
+					//	incfile.pop();
+					//	incfilecur = this->parsefile( femodel, curfile);
+					//	for (vector<string>::const_iterator itv=incfilecur.begin(); itv!=incfilecur.end(); ++itv) 
+					//		incfile.push( *itv);
+					//}
 				}
 				// clean empty, some format produces empty with parsing rule (more easier to manage)
 				femodel->cleanEmptyGroups();
@@ -134,9 +149,11 @@ namespace piper {
 				m_context.stream=&file;
 				//m_context.defineKwList();
 
+
 				while (m_context.getnextkeyword()) {
 					//cout << modelFilePath.filename() <<  m_context.curkw <<endl;
-					m_context.keywordrules[m_context.getParsedKw()]->eval( &m_context);
+                    m_context.keywordrules[m_context.getParsedKw()]->eval(&m_context);
+                    m_context.keywordrulesCounter[m_context.getParsedKw()]++;
 				}
 
 				if (m_context.incfiles.size()>0) {

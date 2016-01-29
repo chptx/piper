@@ -590,7 +590,45 @@ namespace piper {
 				p->vsourceId.clear();
 			}
 
-			void setFile::eval( ParserContext* p) {
+            void MethodSecond::evalSecond(ParserContext* p) {
+                if (m_methoddata.size() > 0) {
+                    restoreContext(m_methoddata.back(), p, true);
+                    applyObjectMethodSecond(p);
+                    if (m_methoddata.size() > 1)
+                        m_methoddata.pop_back();
+                    else
+                        m_methoddata.clear();
+                }
+            }
+
+            void setName::evalSecond(ParserContext* p) {
+                if (m_methoddata.size() > 0) {
+                    restoreContext(m_methoddata.back(), p, false);
+                    applyObjectMethodSecond(p);
+                    if (m_methoddata.size() > 1)
+                        m_methoddata.pop_back();
+                    else
+                        m_methoddata.clear();
+                }
+            }
+
+            void MethodSecond::addMethodData(ParserContext* p) {
+                m_methoddata.push_back(MethodData(p->curobjtype, p->methodcontext, p->curobjidpiper, p->localvar));
+            }
+
+            void MethodSecond::eval(ParserContext* p) {
+                p->methodcontext.clear();
+                if (p->isParsing()) {
+                    p->methodcontext.method_name = m_methodname;
+                    p->methodcontext.method_input = m_input;
+                    p->methodcontext.input_type = m_inputType;
+                    applyObjectMethod(p);
+                    addMethodData(p);
+                }
+                p->vsourceId.clear();
+            }
+            
+            void setFile::eval(ParserContext* p) {
 				vector<VarBase*> loc = p->localvar.getVar( m_input[0]);
 				for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv)
 					p-> incfiles.push_back( (*itv)->get<string>(0));
@@ -602,7 +640,7 @@ namespace piper {
 
             void setId::eval(ParserContext* p) {
                 Term::eval(p);
-                Method::eval(p);
+                MethodSecond::eval(p);
             }
             
             bool setId::parseXml(tinyxml2::XMLElement* element, ParserContext* p) {

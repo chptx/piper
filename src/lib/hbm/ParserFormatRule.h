@@ -342,6 +342,7 @@ namespace piper {
 			};
 
 
+
 			class Method: public Term {
 			public:
 				virtual bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
@@ -352,6 +353,15 @@ namespace piper {
 				std::string m_methodname;
 			};
 
+            class MethodSecond : public Method {
+            public:
+                virtual void eval(ParserContext* p);
+                virtual void evalSecond(ParserContext* p);
+            protected:
+                std::vector<MethodData> m_methoddata;
+
+                virtual void addMethodData(ParserContext* p);
+            };
 
 			class setFile: public Method {
 			public:
@@ -360,7 +370,7 @@ namespace piper {
 			};
 
 
-			class setId: public Method {
+			class setId: public MethodSecond {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
                 void eval(ParserContext* p);
@@ -378,12 +388,12 @@ namespace piper {
                 Term* Clone() const {return new setAxis(*this);}
 			};
 
-			class setName: public Method {
+			class setName: public MethodSecond {
 			public:
                 Term* Clone() const {return new setName(*this);}
 			};
 
-            class setPart : public Method {
+            class setPart : public MethodSecond {
             public:
                 Term* Clone() const { return new setPart(*this); }
             };
@@ -404,7 +414,7 @@ namespace piper {
                 Term* Clone() const {return new setElemDef(*this);}
 			};
 
-			class addInGroup: public Method {
+            class addInGroup : public MethodSecond {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
                 Term* Clone() const {return new addInGroup(*this);}
@@ -421,19 +431,19 @@ namespace piper {
 				std::set<std::string> m_source;
 			};
 
-			class setOrigin: public Method {
+            class setOrigin : public MethodSecond {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
                 Term* Clone() const {return new setOrigin(*this);}
 			};
 
-			class setFirstAxis: public Method {
+            class setFirstAxis : public MethodSecond {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
                 Term* Clone() const {return new setFirstAxis(*this);}
 			};
 
-			class setPlane: public Method {
+            class setPlane : public MethodSecond {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element, ParserContext* p);
                 Term* Clone() const {return new setPlane(*this);}

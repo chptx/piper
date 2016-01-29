@@ -87,6 +87,7 @@ namespace piper {
 				virtual bool parseXml(tinyxml2::XMLElement* element, ParserContext* p);
 				virtual Term* Clone() const { return new Term(*this); }
 				virtual void eval(ParserContext* p);
+                virtual void evalSecond(ParserContext* p);
 				virtual void clear();
 			protected:
 				std::vector<Term*> children;
@@ -252,8 +253,18 @@ namespace piper {
 				std::vector<MethodInputType> input_type;
 				void clear();
 				std::vector<std::vector<VarBase*>> getInput(vectorVar& var) const;
+                std::set<std::string> sourcekeywords;
+
 			};
 
+            struct MethodData {
+                MethodData(const std::string& type, const methodContext& methcontext, const VId& vid, const vectorVar& curvar) :
+                    objet_type(type), methodcontext(methcontext), curobjidpiper(vid), var(curvar) {}
+                std::string objet_type;
+                methodContext methodcontext;
+                VId curobjidpiper;
+                vectorVar var;
+            };
 
 			//// http://stackoverflow.com/questions/4548629/using-stringstream-instead-of-sscanf-to-parse-a-fixed-format-string
 			//template<typename T>
@@ -353,6 +364,9 @@ namespace piper {
 
 			void applyObjectMethod(ParserContext* p);
 
+            void applyObjectMethodSecond(ParserContext* p);
+
+            void restoreContext(MethodData& methodata, ParserContext* p);
 
 			template<typename T>
 			static bool apply_getId(VId& vid, const methodContext& methodinfo, const vectorVar& localvar, FEModel* femodel, const std::string& kw);
@@ -443,6 +457,7 @@ namespace piper {
 			};
 
             void keywordParseXml(tinyxml2::XMLElement* element, std::vector<std::string>& vkey, std::vector<std::vector<IdKey>>& vidkey);
+
 
 		}//Parser
 	}//hbm
