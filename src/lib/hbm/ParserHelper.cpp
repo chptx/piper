@@ -129,10 +129,6 @@ namespace piper {
 
 
 			void vectorVar::setVar( const string& varname, VarBase* value) {
-				if (map_var.find( varname) == map_var.end()) {
-					vector<VarBase*> v;
-					map_var[varname]=v;
-				}
 				map_var[varname].push_back( value);				
 			}
 
