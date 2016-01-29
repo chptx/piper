@@ -1,6 +1,8 @@
 #ifndef PROCESSINGFUNC_H
 #define PROCESSINGFUNC_H
 
+#define CONTOURS_EXPORT __declspec( dllexport )
+
 #include <iostream>
 #include <iomanip>
 #include <unordered_map>

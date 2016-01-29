@@ -1,6 +1,7 @@
 #ifndef PIPER_REPOCONSTS_H
 #define PIPER_REPOCONSTS_H
 
+#define CONTOURS_EXPORT __declspec( dllexport )
 
 
 

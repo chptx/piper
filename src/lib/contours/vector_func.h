@@ -1,6 +1,7 @@
 #ifndef VECTORFUNC_H
 #define VECTORFUNC_H
 
+#define CONTOURS_EXPORT __declspec( dllexport )
 
 #include <iostream>
 #include <unordered_map>

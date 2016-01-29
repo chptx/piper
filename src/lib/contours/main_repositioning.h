@@ -1,6 +1,8 @@
 #ifndef _MainRepositioning_H
 #define _MainRepositioning_H
 
+#define CONTOURS_EXPORT __declspec( dllexport )
+
 #include "vector_func.h"
 #include "delaunnay_func.h"
 #include "repo_consts.h"
