@@ -114,45 +114,60 @@ namespace piper {
 			//-------------------------------------------------------------------------------------------//
 
 
-			/// struct to store parse parameter for a variable
-			struct ParseParam {
-                ParseParam() : m_offset(0), m_length(0), m_sep("none"), m_repeat(0), m_offrepeat(0), m_default(""), hasDefault(true) {}
-                //ParseParam(unsigned int offset, unsigned int length, std::string sep, unsigned int repeat, unsigned int offrepeat,
-                //    std::string default) :
-                //    m_offset(offset), m_length(length), m_sep(sep), m_repeat(repeat), m_offrepeat(offrepeat), m_default(default){}
-				unsigned int m_offset;
-				unsigned int m_length;
-				std::string m_sep;
-				unsigned int m_repeat;
-				unsigned int m_offrepeat;
+            /// struct to store parse parameter for a variable
+            class ParseParam {
+            private:
+                std::vector<std::size_t> vstart;
+                std::vector<bool> isParsed;
+            public:
+                ParseParam() : m_offset(0), m_length(0), m_sep("none"), m_repeat(0), m_offrepeat(0), m_default(""), hasDefault(true) {
+                }
+                unsigned int m_offset;
+                unsigned int m_length;
+                std::string m_sep;
+                unsigned int m_repeat;
+                unsigned int m_offrepeat;
                 std::string m_default;
                 bool hasDefault;
-			};
+
+                const std::vector<std::size_t>& getStartPos() const { return vstart; }
+                const std::vector<bool>& getTokenParsed() const { return isParsed; }
+
+                void compute_token_off() {
+                    unsigned int n = 0;
+                    std::stringstream os;
+                    while (n < m_repeat) {
+                        vstart.push_back((m_offset)+n * m_length + m_offrepeat);
+                        n++;
+                    }
+                }
+            };
 
 
-			class VarBase
-			{
-			public:
-				enum TypeVar { UNDEFINED, UIpos, UI, F, C };
-				VarBase(TypeVar type) : m_type(type) {}
-				virtual ~VarBase() {}
-				template<class T> const T& get(const int& n) const;
-				template<class T> const std::vector<T>& get() const;
-				template<class T, class U> void setValue(const U& rhs);
-				virtual VarBase* clone() const = 0;
-				virtual void convertIdKey(std::vector<IdKey>& idv) const = 0;
-				TypeVar getType() const { return m_type; }
-				ParseParam getParam() const { return m_param; }
-				void setParam(const ParseParam& param) { m_param = param; }
-			protected:
-				TypeVar m_type;
-				ParseParam m_param;
-			};
+
+            class VarBase
+            {
+            public:
+                //enum Type { UNDEFINED, UIpos, UI, F, C };
+                VarBase(Type type) : m_type(type) {}
+                virtual ~VarBase() {}
+                template<class T> const T& get(const int& n) const;
+                template<class T> const std::vector<T>& get() const;
+                template<class T, class U> void setValue(const U& rhs);
+                virtual VarBase* clone() const = 0;
+                virtual void convertIdKey(std::vector<IdKey>& idv) const = 0;
+                Type getType() const { return m_type; }
+                const ParseParam& getParam() const { return m_param; }
+                void setParam(const ParseParam& param) { m_param = param; }
+            protected:
+                Type m_type;
+                ParseParam m_param;
+            };
 
 			template<typename T>
 			class Var : public VarBase {
 			public:
-				Var(TypeVar type) :VarBase(type)  {};
+				Var(Type type) :VarBase(type)  {};
 
 				virtual VarBase* clone() const { return(new Var<T>(*this)); }
 
@@ -163,7 +178,7 @@ namespace piper {
 				size_t size() const { return m_var.size(); }
 				void convertIdKey(std::vector<IdKey>& idv) const {
 					for (typename std::vector<T>::const_iterator it = m_var.begin(); it != m_var.end(); ++it) {
-						//if (m_type != TypeVar::F)
+						//if (m_type != Type::F)
 						idv.push_back(IdKey((*it)));
 					}
 				}
@@ -283,13 +298,59 @@ namespace piper {
 			//template<typename T>
 			//FixedWidth<T> fixedwidth_read(T& content, int size) { return FixedWidth<T>(content, size); }
 
-			template<class T>
-			void catchValue(std::string& ss, Var<T>* var, const ParseParam& pp, const std::string& varname) {
-				if (pp.m_length > 0) // fiexed format
-					catchParameterValueinLineFixeFormat(ss, var, pp);
-				else
-					catchParameterValueinLineSeparatorFormat(ss, var, pp);
-				if (var->size() == 0) {
+            template<class T>
+            void catchValue(std::string& ss, Var<T>* var, const ParseParam& pp, const std::string& varname) {
+                if (pp.m_length > 0) { // fixed format
+                    //boost::tokenizer<boost::offset_separator> tokenizer(ss, pp.getOffset_separator());
+                    //std::vector<bool>::const_iterator itb = pp.getTokenParsed().begin();
+                    //for (auto& token : tokenizer) {
+                    //    if (*itb) {
+                    //        std::stringstream os(token);
+                    //        os >> var;
+                    //        //std::cout << token << " - " << std::endl;
+                    //    }
+                    //    itb++;
+                    //}
+                    const std::vector<std::size_t>& vstart = pp.getStartPos();
+                    for (auto& start : vstart) {
+                        if ((start) < ss.length()) {
+                            std::stringstream os(ss.substr(start, pp.m_length));
+                            os >> var;
+                        }
+                    }
+
+                    //int a = 1;
+                    //unsigned int n = 0;
+                    //std::size_t start = 0;
+                    //std::stringstream os;
+                    //while (n < pp.m_repeat) {
+                    //    start = (pp.m_offset) + n * pp.m_length + pp.m_offrepeat;
+                    //    if ((start) < ss.length()) {
+                    //        std::stringstream os(ss.substr(start, pp.m_length));
+                    //        os >> var;
+                    //    }
+                    //    n++;
+                    //}
+                }
+                //catchParameterValueinLineFixeFormat(ss, var, pp);
+                else {
+                    std::vector<std::string> tokens;
+                    if (pp.m_sep == " ")
+                        boost::split(tokens, ss, boost::is_any_of(pp.m_sep), boost::token_compress_on);
+                    else
+                        boost::split(tokens, ss, boost::is_any_of(pp.m_sep));
+                    //catch  just after the offset sperator
+                    unsigned int n = 0;
+                    unsigned int curoff = pp.m_offset;
+                    while ((curoff < tokens.size()) && (n < pp.m_repeat)) {
+                        std::stringstream os(tokens[curoff]);
+                        os >> var;
+                        n++;
+                        curoff = pp.m_offset + n*pp.m_offrepeat;
+                    }
+                }
+                //catchParameterValueinLineSeparatorFormat(ss, var, pp);
+                if (var->size() == 0) {
                     if (pp.hasDefault) {
                         for (int n = 0; n < pp.m_repeat; n++) {
                             std::stringstream os(pp.m_default);
@@ -297,51 +358,15 @@ namespace piper {
                         }
                     }
                     else {
-                        catchParameterValueinLineFixeFormat(ss, var, pp);
                         std::stringstream str;
                         str << "Variable: " << varname << ": exptected size (" << pp.m_repeat << ") is not respected - current size(" << var->size() << ")" << std::endl;
                         throw std::runtime_error(str.str().c_str());
                         return;
                     }
-				}
+                }
 
-			}
+            }
 
-			template<class T>
-			void catchParameterValueinLineFixeFormat(std::string& ss, Var<T>* var, const ParseParam& pp) {
-				unsigned int n = 0;
-				std::size_t start=0;
-				std::stringstream os;
-				while (n < pp.m_repeat) {
-					start = (pp.m_offset) + n * pp.m_length + pp.m_offrepeat;
-					if ((start) < ss.length()) {
-						std::stringstream os(ss.substr(start, pp.m_length));
-						os >> var;
-					}
-					n++;
-				}
-			}
-
-			template<class T>
-			void catchParameterValueinLineSeparatorFormat(std::string& ss_str, Var<T>* var, const ParseParam& pp) {
-				//find separator in line
-				//std::string ss_str = ss.str();
-				std::vector<std::string> tokens;
-				if (pp.m_sep == " ")
-					boost::split(tokens, ss_str, boost::is_any_of(pp.m_sep), boost::token_compress_on);
-				else
-					boost::split(tokens, ss_str, boost::is_any_of(pp.m_sep));
-				//catch  just after the offset sperator
-				unsigned int n = 0;
-				unsigned int curoff = pp.m_offset;
-				while ((curoff < tokens.size()) && (n < pp.m_repeat)) {
-
-					std::stringstream os(tokens[curoff]);
-					os >> var;
-					n++;
-					curoff = pp.m_offset + n*pp.m_offrepeat;
-				}
-			}
 
 			void applyUpdateObjectMethod(ParserContext* p);
 

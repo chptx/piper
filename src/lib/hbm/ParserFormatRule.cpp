@@ -286,7 +286,7 @@ namespace piper {
 			void forEach::eval( ParserContext* p) {
 				vector<string> loc=p->localvar.getVar(m_varfor).back()->get<string>();
 				for (size_t n=0; n<loc.size(); n++) {
-					Var<string>* curvar = new Var<string>( VarBase::TypeVar::C);
+					Var<string>* curvar = new Var<string>( Type::C);
 					curvar->setValue( loc[n]);
 					p->localvar.setVar( m_variter, curvar);
 					body->eval( p);
@@ -353,6 +353,7 @@ namespace piper {
 				//
 				if ((param.m_sep =="none") && (p->m_format.separator != "none"))
 					param.m_sep = p->m_format.separator;
+                param.compute_token_off();
 				return true;
 			}
 
@@ -381,7 +382,7 @@ namespace piper {
 
 				try {
 					if (m_type==Type::UIpos) {
-						Var<unsigned int>* curvar = new Var<unsigned int>( VarBase::TypeVar::UI);
+						Var<unsigned int>* curvar = new Var<unsigned int>( Type::UI);
 						catchValue(p->strtoparse, curvar, param, m_var);
 						//keep only value > 0
                         std::vector<unsigned int>& tmp = curvar->get();
@@ -391,19 +392,19 @@ namespace piper {
                         p->localvar.setVar(m_var, curvar);
 					}
 					else if (m_type==Type::UI) {
-						Var<unsigned int>* curvar = new Var<unsigned int>(VarBase::TypeVar::UI);
+						Var<unsigned int>* curvar = new Var<unsigned int>(Type::UI);
 						catchValue(p->strtoparse, curvar, param, m_var);
 						curvar->setParam( param);
 						p->localvar.setVar( m_var, curvar);
 					}
 					else if (m_type==Type::F) {
-						Var<double>* curvar = new Var<double>(VarBase::TypeVar::F);
+						Var<double>* curvar = new Var<double>(Type::F);
 						catchValue(p->strtoparse, curvar, param, m_var);
 						curvar->setParam( param);
 						p->localvar.setVar( m_var, curvar);
 					}
 					else if (m_type==Type::C) {
-						Var<string>* curvar = new Var<string>(VarBase::TypeVar::C);
+						Var<string>* curvar = new Var<string>(Type::C);
 						catchValue(p->strtoparse, curvar, param, m_var);
 						curvar->setParam( param);
 						p->localvar.setVar( m_var, curvar);
@@ -412,7 +413,7 @@ namespace piper {
 				catch(std::exception e) {
 					std::stringstream str;
 					str << e.what() << endl;
-					boost::filesystem::path curfilePath(p->curfile);
+					boost::filesystem::path curfilePath(p->getCurrentfile());
 					str << "file :" << curfilePath.filename() << " at line number " << p->getCountLine() << endl;
 					throw std::runtime_error(str.str().c_str());
 					return ;
@@ -461,7 +462,7 @@ namespace piper {
 				vector<VarBase*> end = p->localvar.getVar(m_end);
 				Id idstart= start[start.size()-1]->get<Id>(0);
 				Id idend= end[end.size()-1]->get<Id>(0);
-				Var<Id>* curvar = new Var<Id>( VarBase::TypeVar::UIpos);
+				Var<Id>* curvar = new Var<Id>( Type::UIpos);
 				for(Id n=idstart; n<=idend; n++) {
 					curvar->setValue( n);
 				}
@@ -480,7 +481,7 @@ namespace piper {
 
 			void append::eval( ParserContext* p) {
 				string tmp=p->localvar.getVar(m_var).back()->get<string>(0) + m_value;
-				Var<string>* curvar = new Var<string>( VarBase::TypeVar::C);
+				Var<string>* curvar = new Var<string>( Type::C);
 				curvar->setValue( tmp);
 				p->localvar.setVar( m_varassign, curvar);
 			}
@@ -519,7 +520,7 @@ namespace piper {
 				if (m_var!="none")
 					p->localvar.setVar( m_varassign, p->localvar.getVar(m_var).back()->clone());
 				else if (m_value!="none") {
-					Var<string>* curvar = new Var<string>(VarBase::TypeVar::C);
+					Var<string>* curvar = new Var<string>(Type::C);
 					curvar->setValue( m_value);
 					p->localvar.setVar( m_varassign, curvar);
 				}
@@ -593,7 +594,7 @@ namespace piper {
 			void setFile::eval( ParserContext* p) {
 				vector<VarBase*> loc = p->localvar.getVar( m_input[0]);
 				for (vector<VarBase*>::const_iterator itv=loc.begin(); itv!=loc.end(); ++itv)
-					p-> incfiles.push_back( (*itv)->get<string>(0));
+					p->getIncfiles().push_back( (*itv)->get<string>(0));
 				if (p->isUpdating()) {
 					copyline( *(p->outstream), p->updatecontext.updatelinekw);
 					p->updatecontext.reset();

@@ -189,7 +189,7 @@ namespace piper {
                         else if (apply_getId<GroupGroups>(id, p->methodcontext, p->localvar, p->femodel, kwsource))
                             p->curobjidpiper = id;
                     }
-                    if (p->methodcontext.method_name == "setName") {
+                    else if (p->methodcontext.method_name == "setName") {
                         if (p->femodel->get<GroupNode>(p->curobjidpiper[0])!=nullptr)
                             applyMethod< apply_setName<GroupNode>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
                         else if (p->femodel->get<GroupElements1D>(p->curobjidpiper[0]) != nullptr)
@@ -201,7 +201,7 @@ namespace piper {
                         else if (p->femodel->get<GroupGroups>(p->curobjidpiper[0]) != nullptr)
                             applyMethod< apply_setName<GroupGroups>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
                     }
-                    if (p->methodcontext.method_name == "setPart") {
+                    else if (p->methodcontext.method_name == "setPart") {
                         if (p->femodel->get<GroupElements1D>(p->curobjidpiper[0]) != nullptr)
                             applyMethod< apply_setPartFlag<GroupElements1D>>(p->curobjidpiper, p->methodcontext, p->localvar, p->femodel);
                         else if (p->femodel->get<GroupElements2D>(p->curobjidpiper[0]) != nullptr)
