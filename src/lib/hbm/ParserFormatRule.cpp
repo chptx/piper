@@ -380,45 +380,55 @@ namespace piper {
 					p->updatecontext.map_count_var[p->updatecontext.count].insert( m_var);
 				}
 
-				try {
-					if (m_type==Type::UIpos) {
-						Var<unsigned int>* curvar = new Var<unsigned int>( Type::UI);
-						catchValue(p->strtoparse, curvar, param, m_var);
-						//keep only value > 0
+                try {
+                    switch (m_type) {
+                    case Type::UIpos: {
+                        Var<unsigned int>* curvar = new Var<unsigned int>(m_type);
+                        catchValue(p->strtoparse, curvar, param, m_var);
+                        //keep only value > 0
                         std::vector<unsigned int>& tmp = curvar->get();
                         tmp.erase(std::remove_if(tmp.begin(), tmp.end(),
-                            [](int i) { return i ==0; }), tmp.end());
-                        curvar->setParam(param);
+                            [](int i) { return i == 0; }), tmp.end());
+                        if (p->isUpdating())
+                            curvar->setParam(param);
                         p->localvar.setVar(m_var, curvar);
-					}
-					else if (m_type==Type::UI) {
-						Var<unsigned int>* curvar = new Var<unsigned int>(Type::UI);
-						catchValue(p->strtoparse, curvar, param, m_var);
-						curvar->setParam( param);
-						p->localvar.setVar( m_var, curvar);
-					}
-					else if (m_type==Type::F) {
-						Var<double>* curvar = new Var<double>(Type::F);
-						catchValue(p->strtoparse, curvar, param, m_var);
-						curvar->setParam( param);
-						p->localvar.setVar( m_var, curvar);
-					}
-					else if (m_type==Type::C) {
-						Var<string>* curvar = new Var<string>(Type::C);
-						catchValue(p->strtoparse, curvar, param, m_var);
-						curvar->setParam( param);
-						p->localvar.setVar( m_var, curvar);
-					}		
-				}
-				catch(std::exception e) {
-					std::stringstream str;
-					str << e.what() << endl;
-					boost::filesystem::path curfilePath(p->getCurrentfile());
-					str << "file :" << curfilePath.filename() << " at line number " << p->getCountLine() << endl;
-					throw std::runtime_error(str.str().c_str());
-					return ;
-				}
-			}
+                        break;
+                    }
+                    case Type::UI: {
+                        Var<unsigned int>* curvar = new Var<unsigned int>(m_type);
+                        catchValue(p->strtoparse, curvar, param, m_var);
+                        if (p->isUpdating())
+                            curvar->setParam(param);
+                        p->localvar.setVar(m_var, curvar);
+                        break;
+                    }
+                    case Type::F: {
+                        Var<double>* curvar = new Var<double>(m_type);
+                        catchValue(p->strtoparse, curvar, param, m_var);
+                        if (p->isUpdating())
+                            curvar->setParam(param);
+                        p->localvar.setVar(m_var, curvar);
+                        break;
+                    }
+                    case Type::C: {
+                        Var<string>* curvar = new Var<string>(m_type);
+                        catchValue(p->strtoparse, curvar, param, m_var);
+                        if (p->isUpdating())
+                            curvar->setParam(param);
+                        p->localvar.setVar(m_var, curvar);
+                        break;
+                    }
+                    }
+                }
+                catch (std::exception e) {
+                    std::stringstream str;
+                    str << e.what() << endl;
+                    boost::filesystem::path curfilePath(p->getCurrentfile());
+                    str << "file :" << curfilePath.filename() << " at line number " << p->getCountLine() << endl;
+                    throw std::runtime_error(str.str().c_str());
+                    return;
+                }
+            }
 
 			Type parse::getTypefromStr( const string& typestr) {
 				if (typestr=="UIpos")
