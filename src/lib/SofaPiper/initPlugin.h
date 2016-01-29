@@ -1,6 +1,6 @@
 /******************************************************************************
 *       SOFA, Simulation Open-Framework Architecture, version 1.0 RC 1        *
-*                (c) 2006-2011 INRIA, USTL, UJF, CNRS, MGH                    *
+*                (c) 2006-2011 MGH, INRIA, USTL, UJF, CNRS                    *
 *                                                                             *
 * This library is free software; you can redistribute it and/or modify it     *
 * under the terms of the GNU Lesser General Public License as published by    *
@@ -16,61 +16,26 @@
 * along with this library; if not, write to the Free Software Foundation,     *
 * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301 USA.          *
 *******************************************************************************
-*                              SOFA :: Framework                              *
+*                               SOFA :: Plugins                               *
 *                                                                             *
-* Authors: The SOFA Team (see Authors.txt)                                    *
+* Authors: The SOFA Team and external contributors (see Authors.txt)          *
 *                                                                             *
 * Contact information: contact@sofa-framework.org                             *
 ******************************************************************************/
-#ifndef SOFA_HELPER_IO_MESHPIPER_H
-#define SOFA_HELPER_IO_MESHPIPER_H
+#ifndef INITSofaPiper_H
+#define INITSofaPiper_H
 
-#include <sofa/helper/io/Mesh.h>
-#include <sofa/helper/helper.h>
 
-#include <hbm/Node.h>
-#include <hbm/Element.h>
-#include <hbm/HumanBodyModel.h>
+#include <sofa/helper/system/config.h>
 
-#ifdef WIN32
-#	ifdef sofaTools_EXPORTS
-#		define SOFATOOLS_EXPORT __declspec( dllexport )
-#	else
-#		define SOFATOOLS_EXPORT __declspec( dllimport )
-#	endif
+#ifdef SOFA_BUILD_SOFAPIPER
+#define SOFA_SofaPiper_API SOFA_EXPORT_DYNAMIC_LIBRARY
 #else
-#	define SOFATOOLS_EXPORT
+#define SOFA_SofaPiper_API  SOFA_IMPORT_DYNAMIC_LIBRARY
 #endif
 
-namespace sofa {
-namespace helper {
-namespace io {
+/** \mainpage
+  This module provides components to do the link between the piper application and a sofa simulation.
+  */
 
-/** A sofa::helper::io::Mesh for a piper Entity. To be used with generateRigid()
- * @warning: only the 2D envelop of the entity is loaded.
- */
-class SOFATOOLS_EXPORT MeshPiper : public Mesh
-{
-public:
-
-    MeshPiper(piper::hbm::HumanBodyModel const& model, std::string const& entityName);
-
-private:
-
-    piper::hbm::HumanBodyModel const& m_model;
-    std::string m_entityName;
-    unsigned int m_lastNodeIndex; ///< last inserted node index
-    std::map<piper::hbm::Id, unsigned int> m_piperIdToIndex; ///< map to convert node piper id to their index in the entity mesh
-
-    void addNode(piper::hbm::Node const& node);
-    void addElement(piper::hbm::Element2D const& elem);
-
-};
-
-} // namespace io
-
-} // namespace helper
-
-} // namespace sofa
-
-#endif
+#endif // INITSofaPiper_H

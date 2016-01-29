@@ -19,6 +19,7 @@
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/PluginManager.h>
 #include <SofaPython/PythonEnvironment.h>
+#include <SofaPiper/tools.h>
 #include <sofa/gui/BaseGUI.h>
 //#include <SofaQtQuickGUI/Tools.h>
 
@@ -108,19 +109,26 @@ int main(int argc, char *argv[])
 
         // plugin initialization
         QString pluginPath("SofaQtQuickGUI");
-        pluginPath.append(SOFA_BUILD_SUFFIX); //TODO check that UNIX debug suffix is the same as windows on (ie "_d")
+#ifdef _DEBUG
+        pluginPath.append("_d");
+#endif
         QPluginLoader pluginLoader(pluginPath);
         // first call to instance() initializes the plugin
         if(0 == pluginLoader.instance())
             qCritical() << "plugin " << pluginPath << " has not been found: " << pluginLoader.errorString();
 
+
+
 #ifdef WIN32
-        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/bin");
+        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/bin"); // plugins distributed with sofa
+        sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()); // SofaPiper plugin compiled with piper
 #else
-        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/lib");
+        sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/lib"); // plugins distributed with sofa
+        sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()+"/../lib"); // SofaPiper plugin compiled with piper
 #endif
         sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
         sofa::helper::system::PluginManager::s_gui_postfix = "qtquickgui";
+        sofaPiper::setProject(Context::instance().project());
 
         QQmlApplicationEngine engine;
         engine.addImportPath("qrc:/");

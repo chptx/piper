@@ -108,11 +108,6 @@ IF(MSVC)
    SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP") 
 ENDIF(MSVC)
 
-# define our DEBUG macro
-if(CMAKE_BUILD_TYPE MATCHES "Debug")
-    add_definitions(-DDEBUG)
-endif(CMAKE_BUILD_TYPE MATCHES "Debug")
-
 # python piper package
 if(WIN32)
     get_filename_component(SWIG_search_DIR "${CMAKE_SOURCE_DIR}/../extsoft/swigwin-3.0.5" ABSOLUTE)
@@ -173,15 +168,14 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}) # to include application/common
 include_directories(lib)
 
 add_subdirectory(lib/hbm)
-add_subdirectory(lib/sofaTools)
 add_subdirectory(lib/kriging)
 add_subdirectory(lib/bodyDimDB)
 add_subdirectory(lib/anatomyDB)
 add_subdirectory(lib/meshoptimizer)
 add_subdirectory(lib/units)
+add_subdirectory(lib/SofaPiper)
 add_subdirectory(lib/contours)
 include_directories(lib/kriging)
-
 
 add_subdirectory(application)
 

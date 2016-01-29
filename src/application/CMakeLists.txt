@@ -60,12 +60,12 @@ set(QML_FILES
     module/sofaDisplay/DisplayOptionsTab.qml
     module/sofaDisplay/DisplayToolsTab.qml
     module/sofaDisplay/QualityOptionsTab.qml
-    module/sofaSmoothing/sofaSmoothing.qml
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
 #    module/sofaPositioning/sofaPositioningFEM.qml
     module/sofaPositioning/JointController.qml
     module/sofaPositioning/FrameController.qml
+    module/sofaPositioning/SimuController.qml
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
 	module/meshOptimizing/meshOptimizing.qml
@@ -83,7 +83,6 @@ module/iitd/LandmarksTab.qml
 
 set(SOFA_SCENES
     module/sofaDisplay/sceneDisplay.py
-    module/sofaSmoothing/sceneSmoothing.py
     module/sofaPositioning/scenePreparePositioning.py
     module/sofaPositioning/scenePositioning.py
     module/sofaPositioning/scenePrepareDeforming.py
@@ -103,8 +102,6 @@ find_package(SofaPython REQUIRED)
 
 find_package(VTK 6.3.0 EXACT REQUIRED)
 include(${VTK_USE_FILE})
-set(SOFA_BUILD_SUFFIX CACHE string "suffix of sofa libraries (empty in release, _d in debug,...)")
-add_definitions(-DSOFA_BUILD_SUFFIX="${SOFA_BUILD_SUFFIX}")
 
 get_filename_component(SOFA_INSTALL_PREFIX "${SofaSimulation_DIR}/../../.." ABSOLUTE)
 message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
@@ -112,7 +109,7 @@ message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB contours )
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPiper SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB contours )
 
 install(TARGETS piper
     RUNTIME DESTINATION bin) # BUNDLE DESTINATION . COMPONENT Runtime - I think it is ony for macosx bundle
@@ -130,20 +127,20 @@ LIST(APPEND HEADER_FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h DESTINATION include)
 
 if(NOT MSVC_IDE)
-# sofa scene: copy to build tree
-foreach(SCENE ${SOFA_SCENES})
-    get_filename_component(TARGET_NAME ${SCENE} NAME)
-    add_custom_target(copy_${TARGET_NAME}
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
-        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-        SOURCES ${SCENE}
-        COMMENT "Copy sofa scene: ${SCENE} to ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
-    )
-    add_dependencies(piper copy_${TARGET_NAME})
-endforeach(SCENE ${SOFA_SCENES})
-# sofa scene: install
-file(COPY ${PIPER_DTD_PATH} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
-file(COPY ${FORMAT_RULES_PATH} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+    # sofa scene: copy to build tree
+    foreach(SCENE ${SOFA_SCENES})
+        get_filename_component(TARGET_NAME ${SCENE} NAME)
+        add_custom_target(copy_${TARGET_NAME}
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+            WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+            SOURCES ${SCENE}
+            COMMENT "Copy sofa scene: ${SCENE} to ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
+        )
+        add_dependencies(piper copy_${TARGET_NAME})
+    endforeach(SCENE ${SOFA_SCENES})
+    # sofa scene: install
+    file(COPY ${PIPER_DTD_PATH} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+    file(COPY ${FORMAT_RULES_PATH} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 endif(NOT MSVC_IDE)
 
 if(MSVC_IDE)

@@ -1,0 +1,11 @@
+# CMake package configuration file for the SofaPiper plugin
+
+@PACKAGE_INIT@
+
+find_package(SofaMisc REQUIRED)
+
+if(NOT TARGET SofaPiper)
+    include("${CMAKE_CURRENT_LIST_DIR}/SofaPiperTargets.cmake")
+endif()
+
+check_required_components(SofaPiper)

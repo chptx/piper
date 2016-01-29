@@ -28,26 +28,21 @@ namespace piper {
 class ModuleParameter {
 public:
 
-unsigned int getUInt(std::string const& moduleName, std::string const& settingName);
-float getFloat(std::string const& moduleName, std::string const& settingName);
+    bool getBool(std::string const& moduleName, std::string const& parameterName);
+    unsigned int getUInt(std::string const& moduleName, std::string const& settingName);
+    float getFloat(std::string const& moduleName, std::string const& settingName);
 
 };
 
 class Context
 {
-
 public:
-    static Context& instance();
-
-    piper::Project& project();
-
-
-    std::string tempDirectoryPath() const;
-
+    static std::string tempDirectoryPath() const;
 };
 
 class Project {
 public:
+    piper::hbm::HumanBodyModel& model();
     piper::hbm::EnvironmentModels& environment();
     piper::hbm::TargetList& target();
     piper::ModuleParameter& moduleParameter();
@@ -74,7 +69,7 @@ public:
         piper::Context::log() << piper::START;
         log(message);
     }
-    void logDone(std::string const& message) {
+    void logDone(std::string const& message="") {
         piper::Context::log() << piper::DONE;
         log(message);
     }

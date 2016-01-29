@@ -15,7 +15,6 @@ import QtQuick.Controls.Styles 1.2
 import SofaBasics 1.0
 import SofaTools 1.0
 import SofaWidgets 1.0
-import Scene 1.0
 
 Item {
 

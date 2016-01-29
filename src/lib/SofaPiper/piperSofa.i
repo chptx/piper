@@ -15,7 +15,7 @@
 #include "hbm/types.h"
 #include "hbm/HumanBodyModel.h"
 #include "generateRigid.h"
-#include "entity.h"
+#include "tools.h"
 %}
 
 namespace std {
@@ -24,16 +24,17 @@ namespace std {
 }
 
 namespace piper {
-
 namespace hbm {
     typedef unsigned int Id;
 }
+}
 
-namespace sofaTools {
+namespace sofaPiper {
 
 std::vector<double> generateRigid(piper::hbm::HumanBodyModel const& model, std::string const& entityName, double density);
 
 std::vector<unsigned int> getEntityNodesIndex(std::string const& entityName, piper::hbm::Id groupId);
 
-}
+piper::Project & project();
+
 }

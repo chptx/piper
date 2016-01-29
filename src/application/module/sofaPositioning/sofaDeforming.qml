@@ -6,7 +6,7 @@ import QtQuick.Controls 1.2
 import SofaBasics 1.0
 import SofaTools 1.0
 import SofaWidgets 1.0
-import Scene 1.0
+import SofaScene 1.0
 import SofaApplication 1.0
 
 import piper.QTargetLoader 1.0
@@ -43,25 +43,25 @@ Item {
         property int nbLoadedTargets: 0 // TODO: move this to the c++ class
         onFixedBone: {
 //            console.log("targetLoader: onFixedBone", boneName);
-            sofaScene.pythonInteractor.call("fixedBonesInteractor", "setBoneFixed", boneName, true);
+            sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setBoneFixed", boneName, true);
             nbLoadedTargets+=1;
         }
         onNewJointTarget : {
 //            console.log("targetLoader: onNewJointTarget: "+jointName);
-            var controllerCreated = sofaScene.pythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
+            var controllerCreated = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
             nbLoadedTargets+=1;
         }
         onJointTargetValue : {
 //            console.log("targetLoader: onJointTargetValue: "+jointName+" "+dofIndex+" "+value);
-            sofaScene.pythonInteractor.call("jointControllerInteractor", "setJointTarget", jointName, dofIndex, value);
+            sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "setJointTarget", jointName, dofIndex, value);
         }
         onNewFrameToFrameTarget : {
 //            console.log("targetLoader: onNewFrameToFrameTarget: "+targetName+" "+frameSource+" "+frameTarget);
-            sofaScene.pythonInteractor.call("frameControllerInteractor", "addController", targetName, frameSource, frameTarget, mask);
+            sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", targetName, frameSource, frameTarget, mask);
             nbLoadedTargets+=1;
         }
         onFrameToFrameTargetValue : {
-            sofaScene.pythonInteractor.call("frameControllerInteractor", "setTarget", targetName, dofIndex, value);
+            sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setTarget", targetName, dofIndex, value);
         }
 
         onFinished : {
@@ -75,7 +75,7 @@ Item {
             if (!context.hasModel)
                 return;
 //            return;
-            if (sofaScene.status === Scene.Ready) {
+            if (sofaScene.ready) {
                 if (root.scenePreparation) {
                     root.scenePreparation = false;
                     sofaScene.source = "file:scenePositioning.py";
@@ -83,7 +83,7 @@ Item {
                 else {
                     // back to the default value
                     root.scenePreparation = true;
-                    sofaScene.pythonInteractor.call("displayInteractor", "setShowAllNodes", false)
+                    sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowAllNodes", false)
                     updateModelButton.enabled = false;
                     if (physPosiDeformAutoLoadTarget) {
                         loadTargetListAction.trigger();
@@ -105,9 +105,9 @@ Item {
             uiId: 2000
             sourceComponent: Component {
                 DynamicContent {
-                    defaultContentName: "Viewer"
+                    defaultContentName: "SofaViewer"
                     sourceDir: "qrc:/SofaWidgets"
-                    properties: {"scene": sofaScene, "culling": true, "defaultCameraOrthographic": true }
+                    properties: {"culling": true, "defaultCameraOrthographic": true, "highlightIfFocused": false, "hideBusyIndicator": true }
                 }
             }
         }
@@ -121,46 +121,8 @@ Item {
                     Layout.fillWidth: true
                     title: "Control"
                     ColumnLayout {
-//                        width: parent.width
-                        RowLayout {
-//                            Layout.fillWidth: true
-                            Button {
-                                id: positioningButton
-                                text: "Positioning"
-                                tooltip: "Start/Stop the positioning process"
-                                checkable: true
-                                onCheckedChanged: {
-                                    if(sofaScene) {
-                                        sofaScene.play = positioningButton.checked;
-                                        fpsDisplay.enabled = positioningButton.checked;
-                                    }
-                                }
-
-                                Connections {
-                                    target: sofaScene
-                                    ignoreUnknownSignals: true
-                                    onPlayChanged: {
-                                        positioningButton.checked = sofaScene.play;
-                                    }
-                                }
-                            }
-                            Button {
-                                id: resetButton
-                                text: "Reset"
-                                tooltip: "Reset the positioning"
-                                onClicked: {
-                                    if(sofaScene)
-                                        sofaScene.reset();
-                                }
-                            }
-                            FPSDisplay {
-                                id: fpsDisplay
-                                Layout.fillWidth: true
-                                Layout.alignment: Qt.AlignRight
-                                enabled: false
-                                horizontalAlignment: Text.AlignHRight
-                                verticalAlignment: Text.AlignVCenter
-                            }
+                        SimuController {
+                            width: parent.width
                         }
                         RowLayout {
                             Layout.fillWidth: true
@@ -168,7 +130,7 @@ Item {
                                 text: "Compute all nodes"
                                 checked: false
                                 onClicked: {
-                                    sofaScene.pythonInteractor.call("displayInteractor", "setShowAllNodes", checked)
+                                    sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowAllNodes", checked)
                                     if (!sofaScene.playing)
                                         sofaScene.step(); // needed to update nodes positions
                                     updateModelButton.enabled = checked;
@@ -200,12 +162,12 @@ Item {
                                 CheckBox {
                                     text: "Bones"
                                     checked: true
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowBones", checked)
+                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowBones", checked)
                                 }
                                 CheckBox {
                                     text: "Skin"
                                     checked: true
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowSkin", checked)
+                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSkin", checked)
                                 }
                                 CheckBox {
                                     text: "Environment"
@@ -222,17 +184,17 @@ Item {
                                 CheckBox {
                                     text: "Anatomical frames"
                                     checked: false
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowAnatomicalFrames", checked)
+                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowAnatomicalFrames", checked)
                                 }
                                 CheckBox {
                                     text: "Joint frames"
                                     checked: false
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowJointsOffset", checked)
+                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowJointsOffset", checked)
                                 }
                                 CheckBox {
                                     text: "World frames"
                                     checked: false
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowWorldFrames", checked)
+                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowWorldFrames", checked)
                                 }
                             }
                         }
@@ -244,7 +206,7 @@ Item {
                                 CheckBox {
                                     text: "Bone frames"
                                     checked: false
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowBonesRigids", checked)
+                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowBonesRigids", checked)
                                 }
                                 CheckBox {
                                     text: "Soft tissue affines"
@@ -254,12 +216,12 @@ Item {
                                 CheckBox {
                                     text: "Sliding contacts"
                                     checked: false
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
+                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
                                 }
                                 CheckBox {
                                     text: "Integration points"
                                     checked: false
-                                    onClicked: sofaScene.pythonInteractor.call("displayInteractor", "setShowGaussPoint", checked)
+                                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowGaussPoint", checked)
                                 }
                             }
                         }

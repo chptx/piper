@@ -5,10 +5,9 @@
 
 #include "MeshPiper.h"
 
-namespace piper {
-namespace sofaTools {
+namespace sofaPiper {
 
-std::vector<double> generateRigid(hbm::HumanBodyModel const& model, std::string const& entityName, double density)
+std::vector<double> generateRigid(piper::hbm::HumanBodyModel const& model, std::string const& entityName, double density)
 {
     sofa::helper::io::MeshPiper mesh(model, entityName);
     sofa::helper::GenerateRigidInfo rigid;
@@ -28,8 +27,6 @@ std::vector<double> generateRigid(hbm::HumanBodyModel const& model, std::string 
             result.push_back(rigid.inertia(i,j));
 
     return result;
-}
-
 }
 
 }

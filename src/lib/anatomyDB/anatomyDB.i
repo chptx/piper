@@ -25,6 +25,7 @@ namespace anatomydb {
 
 void init(std::string const& databaseFile="");
 
+std::string getReferenceName(std::string const& name);
 std::string getEntityDescription(std::string const& name);
 
 bool exists(std::string const& name);
@@ -51,5 +52,10 @@ std::vector<std::string> getLandmarkList() {
     std::vector<std::string> landmarkList;
     piper::anatomydb::getLandmarkList(landmarkList);
     return landmarkList;
+}
+std::vector<std::string> getJointList() {
+    std::vector<std::string> jointList;
+    piper::anatomydb::getJointList(jointList);
+    return jointList;
 }
 %}
