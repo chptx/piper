@@ -14,7 +14,12 @@
 #include <vtkDataSetMapper.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkInteractorStyleTrackballCamera.h>
+#include <vtkIdTypeArray.h>
 #include <vtkPropPicker.h>
+#include <vtkCellPicker.h>
+#include <vtkSelectionNode.h>
+#include <vtkSelection.h>
+#include <vtkExtractSelection.h>
 
 #include <vtkMath.h>
 #include <vtkActor.h>
@@ -78,6 +83,7 @@ class MouseInteractorStylePicking : public vtkInteractorStyleTrackballCamera
 			break;
 
 		case SELECTION_TARGET::ELEMENTS:
+			PickElement();
 			break;
 
 		case SELECTION_TARGET::ENTITIES:
@@ -101,12 +107,18 @@ class MouseInteractorStylePicking : public vtkInteractorStyleTrackballCamera
 	void PickEntity();
 	void PickPointWC();
 	void PickElement();
+	void setStyleData(vtkPolyData* pStyleData);
 
 
   private:
 	vtkActor    *LastPickedActor;
 	vtkProperty *LastPickedProperty;
 	SELECTION_TARGET targetType;
+
+
+	vtkSmartPointer<vtkPolyData> Data;
+	vtkSmartPointer<vtkDataSetMapper> selectedMapper;
+	vtkSmartPointer<vtkActor> selectedActor;
 
 
 };
@@ -145,10 +157,6 @@ void MouseInteractorStylePicking::PickEntity()
 		} else
 			std::cout << "Actor Picked K.O." << std::endl;
 
-	// Pick world coordinates -- Observation it takes a lot of time !!
-	#if 0
-			double* pos = picker->GetPickPosition();
-	#endif
 	} else
 		std::cout << "Prop Picked K.O." << std::endl;
 
@@ -160,24 +168,17 @@ void MouseInteractorStylePicking::PickPointWC()
 {
 
 	int* clickPos = this->GetInteractor()->GetEventPosition();
+
+	vtkSmartPointer<vtkCellPicker> picker =
+		        vtkSmartPointer<vtkCellPicker>::New();
+
 	// Pick from this location.
-	vtkSmartPointer<vtkPropPicker>  picker =
-		vtkSmartPointer<vtkPropPicker>::New();
-	std::cout << "clickPos[0] " << clickPos[0] << "  clickPos[1] " << clickPos[1] << std::endl;
+	picker->Pick(clickPos[0], clickPos[1], 0, this->GetDefaultRenderer());
+	double* worldPosition = picker->GetPickPosition();
 
-	for (int i = 0; i < this->GetDefaultRenderer()->GetActors()->GetNumberOfItems(); i++)
-		std::cout << "actor " << i << ", noOfCells" <<
-		((vtkActor *)(this->GetDefaultRenderer()->GetActors()->GetItemAsObject(i)))->GetMapper()->GetInput()->GetNumberOfCells() << std::endl;
 
-	if (1 == picker->PickProp(clickPos[0], clickPos[1],this->GetDefaultRenderer())) {
-		std::cout << "Prop Picked O.K." << std::endl;
-// Pick world coordinates -- Observation it takes a lot of time !!
-
-			double* pos = picker->GetPickPosition();
-
-	} else
-		std::cout << "Prop Picked K.O." << std::endl;
-
+    std::cout << "Pick position is: " << worldPosition[0] << " " << worldPosition[1]
+              << " " << worldPosition[2] << std::endl;
 
 }
 
@@ -186,8 +187,64 @@ void MouseInteractorStylePicking::PickElement()
 {
 
 
+	// Get the location of the click (in window coordinates)
+	      int* clickPos = this->GetInteractor()->GetEventPosition();
+
+	      vtkSmartPointer<vtkCellPicker> picker =
+	        vtkSmartPointer<vtkCellPicker>::New();
+
+	      // Pick from this location.
+	      picker->Pick(clickPos[0], clickPos[1], 0, this->GetDefaultRenderer());
+	      std::cout << "Cell id is: " << picker->GetCellId() << std::endl;
+
+	      //TODO Implement highlighting a cell ? is it required ?
+#if 0
+	      if(picker->GetCellId() != -1)
+	        {
+
+	        vtkSmartPointer<vtkIdTypeArray> ids =
+	          vtkSmartPointer<vtkIdTypeArray>::New();
+	        ids->SetNumberOfComponents(1);
+	        ids->InsertNextValue(picker->GetCellId());
+
+	        vtkSmartPointer<vtkSelectionNode> selectionNode =
+	          vtkSmartPointer<vtkSelectionNode>::New();
+	        selectionNode->SetFieldType(vtkSelectionNode::CELL);
+	        selectionNode->SetContentType(vtkSelectionNode::INDICES);
+	        selectionNode->SetSelectionList(ids);
+
+	        vtkSmartPointer<vtkSelection> selection =
+	          vtkSmartPointer<vtkSelection>::New();
+	        selection->AddNode(selectionNode);
+
+	        vtkSmartPointer<vtkExtractSelection> extractSelection =
+	          vtkSmartPointer<vtkExtractSelection>::New();
+	        extractSelection->SetInputData(0, this->Data);
+	        extractSelection->SetInputData(1, selection);
+	        extractSelection->Update();
+
+	        // In selection
+	        vtkSmartPointer<vtkUnstructuredGrid> selected =
+	          vtkSmartPointer<vtkUnstructuredGrid>::New();
+	        selected->ShallowCopy(extractSelection->GetOutput());
+
+	        std::cout << "There are " << selected->GetNumberOfPoints()
+	                  << " points in the selection." << std::endl;
+	        std::cout << "There are " << selected->GetNumberOfCells()
+	                  << " cells in the selection." << std::endl;
 
 
+	        selectedMapper->SetInputData(selected);
+
+	        selectedActor->SetMapper(selectedMapper);
+	        selectedActor->GetProperty()->EdgeVisibilityOn();
+	        selectedActor->GetProperty()->SetEdgeColor(1,0,0);
+	        selectedActor->GetProperty()->SetLineWidth(3);
+
+	        this->Interactor->GetRenderWindow()->GetRenderers()->GetFirstRenderer()->AddActor(selectedActor);
+
+	        }
+#endif
 
 }
 
@@ -202,10 +259,20 @@ void MouseInteractorStylePicking::setPickingType(SELECTION_TARGET target)
 
 
 
+void MouseInteractorStylePicking::setStyleData(vtkPolyData* vtkStyleData)
+{
+	std::cout << "Inside " << __FUNCTION__  <<  std::endl;
+	Data = vtkStyleData;
+
+}
+
+
 
 vtkStandardNewMacro(MouseInteractorStylePicking);
 
 QObject* VtkDisplay::qmlRootObjectPtr = nullptr;
+
+
 
 VtkDisplay::VtkDisplay() : rw(nullptr)
 {
@@ -314,10 +381,9 @@ void VtkDisplay::initializeNoQT()
 		rw->AddRenderer(renderer);
 
 		// now set the default style
-		vtkSmartPointer<MouseInteractorStylePicking> style =
-			vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
+		vtkSmartPointer<MouseInteractorStylePicking> style = vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
 
-		style->setPickingType(SELECTION_TARGET::ENTITIES);
+		style->setPickingType(SELECTION_TARGET::ELEMENTS);
 		style->SetDefaultRenderer(renderer);
 
 		// create a default interactor
@@ -327,6 +393,7 @@ void VtkDisplay::initializeNoQT()
 
 		rw->SetInteractor(iren);
 		isInitialized = true;
+
 	}
 }
 
@@ -388,6 +455,8 @@ void VtkDisplay::displayfromHBM()
 
 	//Create a mapper and actor
 	AddVtkPointSet(vtkUnstructuredMesh->getVTKMesh(), Context::instance().objectName().toStdString());
+
+
 
 	rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 	
@@ -455,6 +524,11 @@ void VtkDisplay::displayEntitybasedHBM()
 		AddVtkPointSet(it->second, it->first);
 		SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0));
 	}
+
+//Set Style Data
+//std::cout << "Inside " << __FUNCTION__  <<  std::endl;
+//style->setStyleData((vtkPolyData *)vtkUnstructuredEntityMesh->getVTKMesh());
+
 
 	rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 
