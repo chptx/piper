@@ -208,7 +208,7 @@ QMouseEvent QVTKFrameBufferObjectItem::openGLToNative(QMouseEvent const& event)
 {
     QPointF localPos(event.localPos());
     localPos.setX(localPos.x() * window()->devicePixelRatio());
-    localPos.setY((window()->height() - localPos.y()) * window()->devicePixelRatio());  // OpenGL has its Y coordinate inverted compared to Qt
+	localPos.setY((this->height() - localPos.y() - 1) * window()->devicePixelRatio());  // OpenGL has its Y coordinate inverted compared to Qt
     QMouseEvent nativeEvent(event.type(), localPos, event.button(), event.buttons(), event.modifiers());
     return nativeEvent;
 }
