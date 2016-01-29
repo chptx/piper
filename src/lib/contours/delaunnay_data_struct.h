@@ -1,6 +1,7 @@
 #ifndef PIPER_delaunnay_data_struct_H
 #define PIPER_delaunnay_data_struct_H
 
+#define CONTOURS_EXPORT __declspec( dllexport )
 
 #include <iostream>
 #include <vector>
@@ -12,7 +13,7 @@ namespace piper {
 	namespace contours {
 
 
-		class point{
+		class CONTOURS_EXPORT point{
 		public:
 
 
@@ -30,7 +31,7 @@ namespace piper {
 
 		};
 
-		class tet_element{
+		class CONTOURS_EXPORT tet_element{
 				public:
 
 					//Id of tet
@@ -46,7 +47,7 @@ namespace piper {
 					tet_element(int l, std::vector<int> vertices);
 			};
 
-			class volume_cordinates{
+		class CONTOURS_EXPORT volume_cordinates{
 
 				public:
 					int node_label;
