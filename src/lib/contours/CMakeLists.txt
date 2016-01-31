@@ -19,6 +19,7 @@ set(HEADER_FILES
     delaunnay_func.h
     repo_consts.h
     main_repositioning.h
+    lsn.h
 )
 
 SET(SOURCE_FILES 
@@ -28,7 +29,7 @@ SET(SOURCE_FILES
                  delaunnay_func.cpp
                  main_repositioning.cpp
                  processing_func.cpp
-
+                 lsn.cpp
 
 
 

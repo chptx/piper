@@ -5804,7 +5804,180 @@ namespace piper {
 
 		}
 
+		void MainRepositioning::curve_fitting(FEModel& fem, Metadata& meta_ent){
 
+			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
+
+			/**
+			* Get the flexion and twist axis corresponding to a landmark.
+			*/
+//			nid_content = repo.getLandmarks(fem, meta_ent, "Right_KneeFlesh");
+//			std::cout << nid_content.size();
+			std::ofstream matresult("matresult.txt");
+
+
+
+
+
+			// First example
+/*			long double x[] = { 0, 1, 2, 3, 5 };
+			long double y[] = { 0, 1.4, 2.2, 3.5, 4.4 };
+			LnReg StLn(5);
+			cout << " Number of instances = " << StLn.getCountInstances() << endl;
+			int i;
+			long double a, b;
+			for (i = 0; i<5; i++)
+				StLn.SetData(i, x[i], y[i]);
+			StLn.Solv(a, b);
+			cout << "Solution: " << endl;
+			cout << "a = " << a << endl
+				<< "b = " << b << endl;
+			cout << " or " << endl;
+			cout << " y = " << a << "*x " << "+ " << b << endl;
+			*/
+
+			long double x[] = { 15, 20, 25, 30, 40, 50, 60, 70 };
+			long double y[] = { 23, 27, 32, 37.5, 52.5, 73.5, 103, 144 };
+			LnReg StLn(8);
+			cout << " Number of instances = " << StLn.getCountInstances() << endl;
+			int i;
+			long double a, b;
+			for (i = 0; i<8; i++)
+				StLn.SetData(i, x[i], logl(y[i]));
+			StLn.Solv(a, b);
+			long double alpha = expl(b);
+			long double beta = a;
+			cout << "Solution: ";
+			cout << "alpha = " << alpha << endl;
+			cout << "beta = " << beta << endl;
+			cout << " or" << endl;
+			cout << "y = " << alpha << "exp( " << beta << " x )" << endl;
+			cout << "Stopping distance at 90 mi/hr = ";
+			cout << alpha*exp(beta*(90)) << " feet" << endl;
+			cout << endl;
+			cout << "speed stopping distance actual stopping distance " << endl;
+			for (i = 0; i < 8; i++)
+			{
+				cout << x[i];
+				cout.width(20); cout.precision(5); cout.left;
+				cout << alpha*expl(beta*x[i]);
+				cout.width(15); cout.precision(5); cout.left;
+				cout << " " << y[i] << endl;
+
+			}
+
+
+/*			std::vector<Node> list_knee_ini;
+
+			for (auto it = nid_content.begin(); it != nid_content.end(); it++)
+			{
+				list_knee_ini.push_back(*fem.get<Node>(*it));
+				if (list_knee_ini.size() > 4){
+					break;
+				}
+			}
+
+			
+		
+
+			int iterates = 0;
+			vector<float> final_coeff;
+			for (int i = 0; i < list_knee_ini.size(); i++)
+			{
+				double t_temp = list_knee_ini.at(i).getCoordY();
+				list_knee_ini.at(i).getCoordY() = list_knee_ini.at(i).getCoordZ();
+				list_knee_ini.at(i).getCoordZ() = t_temp;
+			}
+
+//				if (list_knee_ini.size() < 6)
+//					break;
+				Eigen::Matrix2d y(4, 1);
+				matresult  << "Matrix y------ \n";
+				for (int i = 0; i < 4; i++){
+					y(i, 0) = 0;
+					for (int j = 0; j < list_knee_ini.size(); j++){
+						y(i, 0) += list_knee_ini[j].getCoordY()*pow(list_knee_ini[j].getCoordX(), i);
+					}
+					matresult << y(i, 0) << std::endl;
+				}
+
+*/				
+/*				Eigen::Matrix2d x(4, 4);
+				matresult << "Matrix x ------ \n";
+				for (int i = 0; i < 4; i++){
+					for (int j = 0; j < 4; j++){
+						x(i, j) = 0;
+						for (int k = 0; k < list_knee_ini.size(); k++){
+							x(i, j) += pow(list_knee_ini[k].getCoordX(), (i + j));
+						}
+					}
+				}
+				
+*/			/*	Eigen::Matrix2d xinv(4, 4);
+				xinv = x.inverse();
+				matresult << "Inverse x ----- \n";
+				for (int i = 0; i < 4; i++){
+					for (int j = 0; j < 4; j++){
+						matresult << xinv(i, j) << '\t';
+					}
+					matresult << std::endl;
+				}
+
+				Eigen::Matrix2d a(4, 1);
+				for (int i = 0; i < 4; i++)
+					a(i, 0) = 0;
+
+				for (int i = 0; i < 4; i++){
+					for (int j = 0; j < 4; j++){
+						a(i, 0) += xinv(i, j)*y(j, 0);
+					}
+				}
+				*/
+				/*
+				// testing new algo
+				std::vector<Node> valids;
+				for (int k = 0; k < list_knee_ini.size(); k++)
+				{
+					Node tp;
+					double x1 = list_knee_ini[k].getCoordX();
+					double y1 = 0;
+					double z1 = x1 + y1;
+					tp.setCoord(x1, y1, z1);
+					for (int i = 0; i < 4; i++)
+						tp.getCoordY() += a(i, 0)*pow(tp.getCoordY(), i);
+
+					vectors a1 = vectors(0, list_knee_ini[k].getCoordY() - tp.getCoordY(), 0); // angle pi/2
+					vectors a2 = vectors(1, 3 * a(3, 0)*pow(tp.getCoordX(), 2) + 2 * a(2, 0)*pow(tp.getCoordX(), 1) + a(1, 0), 0); // angle of the tangent
+					double nang = acos(a1.dot(a2) / (a1.mod()*a2.mod()));
+					if (nang > 3.14159 / 2)
+					{
+						valids.push_back(list_knee_ini[k]);
+					}
+
+				list_knee_ini.clear();
+				list_knee_ini = valids;
+				iterates++;
+				final_coeff.push_back(a(0, 0));
+				final_coeff.push_back(a(1, 0));
+				final_coeff.push_back(a(2, 0));
+				final_coeff.push_back(a(3, 0));
+				valids.clear();
+			}
+			for (int i = 0; i < list_knee_ini.size(); i++)
+			{
+				double t_temp = list_knee_ini[i].getCoordY();
+				list_knee_ini[i].getCoordY() = list_knee_ini[i].getCoordZ();
+				list_knee_ini[i].getCoordZ() = t_temp;
+			}
+
+			std::ofstream coeff("coeff.txt");
+			for (int i = 0; i < final_coeff.size(); i++){
+
+				coeff << "a" << i << " " << final_coeff.at(i) << std::endl;
+			}
+			*/
+		}
+			//			return final_coeff;
 
 }
 }

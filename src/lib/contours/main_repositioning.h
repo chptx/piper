@@ -7,7 +7,7 @@
 #include "delaunnay_func.h"
 #include "repo_consts.h"
 #include "processing_func.h"
-
+#include "lsn.h"
 namespace piper {
 	namespace contours {
 		class CONTOURS_EXPORT MainRepositioning
@@ -15,6 +15,8 @@ namespace piper {
 		private:
 			DelaunnayFunc dmp;
 			ProcessingFunc repo;
+			LnReg StLn(int);
+			
 		public:
 			void Personalization(hbm::FEModel const& fem,  hbm::HBM_contours* m_hbm_contours,  hbm::contour_detail cont_detail, std::vector<double> gebod_value);
 
@@ -55,6 +57,8 @@ namespace piper {
 			void ReposContourHip2(double angle, std::vector<hbm::Node*> vec_spline_new, std::set<hbm::Id> sidnodes, std::set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
 
 			void DelaunayPersonalizationHip(std::set<hbm::Id>* sidnodes, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, bool del_map);
+
+			void curve_fitting(hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
 		};
 

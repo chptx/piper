@@ -3255,6 +3255,17 @@ void ModelDisplayGLWidget::repositioning(){
 	}
 	case 3:{
 		//Upper
+
+		if (m_meta.hasLandmark("Right_KneeFlesh")){
+
+			main_repo.curve_fitting(fem1, m_meta);
+
+
+
+		}
+		else{
+			Context::log() << ERRORMSG << "missing Right_KneeFlesh metadata name" << lendl;
+		}
 		break;
 	}
 	case 4:{

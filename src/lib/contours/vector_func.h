@@ -9,7 +9,6 @@
 #include "hbm/Node.h"
 
 
-
 namespace piper {
 	namespace contours {
 
