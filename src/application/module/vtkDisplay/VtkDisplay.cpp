@@ -21,6 +21,8 @@
 #include <vtkSelection.h>
 #include <vtkExtractSelection.h>
 
+#include <vtkSphereSource.h>
+
 #include <vtkMath.h>
 #include <vtkActor.h>
 #include <vtkProperty.h>
@@ -179,6 +181,28 @@ void MouseInteractorStylePicking::PickPointWC()
 
     std::cout << "Pick position is: " << worldPosition[0] << " " << worldPosition[1]
               << " " << worldPosition[2] << std::endl;
+
+
+
+    std::cout << "Picked actor: " << picker->GetActor() << std::endl;
+          //Create a sphere
+     vtkSmartPointer<vtkSphereSource> sphereSource =
+            vtkSmartPointer<vtkSphereSource>::New();
+
+     sphereSource->SetCenter(worldPosition[0], worldPosition[1], worldPosition[2]);
+     sphereSource->SetRadius(0.1);
+
+
+     //Create a mapper and actor
+     vtkSmartPointer<vtkPolyDataMapper> mapper =
+    		 vtkSmartPointer<vtkPolyDataMapper>::New();
+     mapper->SetInputConnection(sphereSource->GetOutputPort());
+
+     vtkSmartPointer<vtkActor> actor =
+    		 vtkSmartPointer<vtkActor>::New();
+     actor->SetMapper(mapper);
+
+     this->GetDefaultRenderer()->AddActor(actor);
 
 }
 
@@ -383,7 +407,7 @@ void VtkDisplay::initializeNoQT()
 		// now set the default style
 		vtkSmartPointer<MouseInteractorStylePicking> style = vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
 
-		style->setPickingType(SELECTION_TARGET::ELEMENTS);
+		style->setPickingType(SELECTION_TARGET::NODES);
 		style->SetDefaultRenderer(renderer);
 
 		// create a default interactor
