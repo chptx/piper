@@ -60,6 +60,8 @@ namespace piper {
 
 			void curve_fitting(hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
+			void curve_fitting_2(hbm::FEModel& fem, hbm::Metadata& meta_ent);
+
 		};
 
 
