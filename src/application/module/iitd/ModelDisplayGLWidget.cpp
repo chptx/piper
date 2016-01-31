@@ -3258,7 +3258,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 		if (m_meta.hasLandmark("Right_KneeFlesh")){
 
-			main_repo.curve_fitting(fem1, m_meta);
+			main_repo.curve_fitting_2(fem1, m_meta);
 
 
 
