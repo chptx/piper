@@ -3,6 +3,9 @@
 
 #define CONTOURS_EXPORT __declspec( dllexport )
 
+#include<iostream>
+#include<iomanip>
+#include<cmath>
 #include "vector_func.h"
 #include "delaunnay_func.h"
 #include "repo_consts.h"
