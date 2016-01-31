@@ -5979,5 +5979,9 @@ namespace piper {
 		}
 			//			return final_coeff;
 
+		void MainRepositioning::curve_fitting_2(FEModel& fem, Metadata& meta_ent){
+
+		}
+
 }
 }
