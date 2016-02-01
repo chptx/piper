@@ -268,8 +268,6 @@ namespace piper {
 				std::vector<MethodInputType> input_type;
 				void clear();
 				std::vector<std::vector<VarBase*>> getInput(vectorVar& var) const;
-                std::set<std::string> sourcekeywords;
-
 			};
 
             struct MethodData {

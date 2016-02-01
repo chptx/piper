@@ -31,12 +31,6 @@ namespace piper {
 				stack<string> incfile;
                 this->parsefile(femodel, modelfile);
                 for (vector<string>::const_iterator itv = m_context.getIncfiles().begin(); itv != m_context.getIncfiles().end(); ++itv)
-
-                const ParserContext::keywordcont& listkw = m_context.getListKeywords();
-                for (auto it = listkw.begin(); it != listkw.end(); ++it) {
-                    m_context.keywordrulesCounter[*it] = 0;
-                }
-
                     incfile.push(*itv);
                 while (incfile.size() > 0) {
                     std::string curfile = incfile.top();
@@ -152,9 +146,8 @@ namespace piper {
 
 
 				while (m_context.getnextkeyword()) {
-					//cout << modelFilePath.filename() <<  m_context.curkw <<endl;
+                    //cout << m_context.getCurKw() << endl;
                     m_context.keywordrules[m_context.getCurKw()]->eval(&m_context);
-                    m_context.keywordrulesCounter[m_context.getParsedKw()]++;
 				}
 
                 if (m_context.getIncfiles().size()>0) {

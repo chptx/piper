@@ -77,7 +77,6 @@ namespace piper {
 
                 ///container of keyword parsing rule for each registered keyword
                 KeywordParserCont keywordrules;
-                KeywordParserCounter keywordrulesCounter;
                 /// container for association
                 std::vector< Association*> association;
 
@@ -161,8 +160,6 @@ namespace piper {
                     checkKwList();
                     defineKwList();
                 }
-                bool isMeshOnly() const { return m_option == OPTION::MESH_ONLY; }
-                bool isCompleteMesh() const { return m_option == OPTION::DECLA_ONLY; }
                 /// retun true if parsing
                 bool isParsing() const{ return m_actionType == ActionType::PARSE; }
                 /// return true if updating
