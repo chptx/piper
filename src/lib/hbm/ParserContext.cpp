@@ -21,7 +21,7 @@ namespace piper {
 				for (size_t n=0; n<input_type.size(); n++) {
 					vector<VarBase*> loc;
 					if (input_type[n]!=MethodInputType::Parsed) {
-						Var<string>* curvar = new Var<string>( VarBase::TypeVar::C);
+						Var<string>* curvar = new Var<string>( Type::C);
 						curvar->setValue( method_input[n]);
 						var.setVar( method_input[n], curvar);
 					}
@@ -32,7 +32,9 @@ namespace piper {
 			}
 
 
-			ParserContext::ParserContext(): stream(nullptr), outstream(nullptr), femodel(nullptr), m_countline(0) {}
+			ParserContext::ParserContext(): stream(nullptr), outstream(nullptr), femodel(nullptr), m_countline(0) {
+                initFactory();
+            }
 			ParserContext::~ParserContext() {
 				facTerm.clear();
 			}
@@ -57,7 +59,7 @@ namespace piper {
 
 			ParserContext::Map_Comp_String ParserContext::m_mapCompstr=ParserContext::create_mapCompstr();
 
-			void ParserContext::init() {
+            void ParserContext::initFactory() {
 				resultcondition = false;
 
 				Factory<Term>::Register("formatInformation", new formatInformation) ;
@@ -197,7 +199,7 @@ namespace piper {
 			void ParserContext::defineKwList() {
 				// get keyword to parser regarding option
 				m_keywordlist.clear();
-				if (m_option==OPTION::MESH_ONLY) {
+				if (m_option==OPTION::EVAL) {
                     m_keywordlist.insert(m_format.inckw.begin(), m_format.inckw.end());
                     m_keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end());
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentElement1D].begin(), meshcomp[MESHCOMP::componentElement1D].end()); 
@@ -217,7 +219,7 @@ namespace piper {
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentNode].begin(), meshcomp[MESHCOMP::componentNode].end()); 
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentModelParameter].begin(), meshcomp[MESHCOMP::componentModelParameter].end()); 
 				}
-				else if (m_option==OPTION::DECLA_ONLY) { // TODO: here emulate file with metadata in Vendorformat
+				else if (m_option==OPTION::EVALSECOND) { // TODO: here emulate file with metadata in Vendorformat
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentGNode].begin(), meshcomp[MESHCOMP::componentGNode].end()); 
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentGElement1D].begin(), meshcomp[MESHCOMP::componentGElement1D].end()); 
 					m_keywordlist.insert(meshcomp[MESHCOMP::componentGElement2D].begin(), meshcomp[MESHCOMP::componentGElement2D].end()); 
@@ -257,6 +259,9 @@ namespace piper {
 				updatecontext.reset();
 			}
 
+            void ParserContext::ClearIncfiles() {
+                this->incfiles.clear();
+            }
 
             bool ParserContext::copykeyword() {
                 while (!stream->eof()) {
