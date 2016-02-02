@@ -63,6 +63,7 @@ set(QML_FILES
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
 #    module/sofaPositioning/sofaPositioningFEM.qml
+    module/sofaPositioning/DofController.qml
     module/sofaPositioning/JointController.qml
     module/sofaPositioning/FrameController.qml
     module/sofaPositioning/SimuController.qml

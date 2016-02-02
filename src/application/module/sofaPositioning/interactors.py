@@ -27,10 +27,12 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
     def getJointIds(self):
         return sorted(sceneCommon.model.genericJoints.keys())
 
-    def getJointMask(self, jointName):
-        return sceneCommon.scene.joints[jointName].mask
+    def getMask(self, jointName):
+        """ @return the controler mask, 1 for controled dof, which is the negation of the joint mask
+        """
+        return [int(not m) for m in sceneCommon.scene.joints[jointName].mask]
 
-    def getJointCurrentPosition(self, jointName):
+    def getCurrentPosition(self, jointName):
         return sceneCommon.scene.joints[jointName].dofs.position[0]
 
     def addJointController(self, jointName):
@@ -38,21 +40,23 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
             print "Joint {0} already controlled".format(jointName)
             return False
         sceneCommon.jointControllers[jointName]=sceneCommon.scene.joints[jointName].addGenericPositionController(compliance=1e-10, isCompliance=True)
+        sceneCommon.jointControllers[jointName].progressiveTarget.step = math.radians(1) # TODO these are value for controlled angles
+        sceneCommon.jointControllers[jointName].progressiveTarget.tolerance = math.radians(5)
         return True
 
-    def removeJointController(self, jointName):
+    def removeController(self, jointName):
         if not jointName in sceneCommon.jointControllers:
             print "Joint {0} not controlled".format(jointName)
             return False
         sceneCommon.jointControllers[jointName].node.detachFromGraph()
         del sceneCommon.jointControllers[jointName]
 
-    def setJointTarget(self, jointName, dofIndex, value):
+    def setTarget(self, jointName, dofIndex, value):
         targetOrig=sceneCommon.jointControllers[jointName].progressiveTarget.target
         target=list()
         for t in targetOrig:
             target+=t
-        target[sceneCommon.dofToTargetIndex(int(dofIndex), self.getJointMask(jointName), doInvertMask=True)]=value # int(dofIndex) workaround for dofIndew beeing a float
+        target[sceneCommon.dofToTargetIndex(int(dofIndex), self.getMask(jointName))]=value # int(dofIndex) workaround for dofIndew beeing a float
         sceneCommon.jointControllers[jointName].setTarget(target)
 
 class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
