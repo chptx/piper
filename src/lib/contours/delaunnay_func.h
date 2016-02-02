@@ -193,6 +193,8 @@ namespace piper {
 
 			std::vector<point> call_delaunay(std::string tetGen_file, std::string final_tet_file, std::vector<piper::hbm::Node*>& mapping_nodes);
 
+			void tetgentesting(std::string tetGen_file);
+		
 			std::vector<point> call_delaunay_2(std::string tetGen_file, std::string final_tet_file, std::vector<piper::hbm::Node*>& mapping_nodes);
 
 

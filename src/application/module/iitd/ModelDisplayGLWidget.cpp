@@ -3262,6 +3262,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 			main_repo.convxhull_detection(fem1, m_meta);
 
+
 		}
 		else{
 			Context::log() << ERRORMSG << "missing Right_KneeFlesh metadata name" << lendl;
@@ -3270,6 +3271,7 @@ void ModelDisplayGLWidget::repositioning(){
 	}
 	case 4:{
 		//Elbow
+		main_repo.tetgenerationop();
 
 		/*
 		if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip") && m_meta.hasLandmark("lhip_thigh_inter_a") && m_meta.hasLandmark("lhip_thigh_inter_b") && m_meta.hasLandmark("lhip_thigh_inter_c") && m_meta.hasLandmark("rhip_thigh_inter_a") && m_meta.hasLandmark("rhip_thigh_inter_b") && m_meta.hasLandmark("rhip_thigh_inter_c")){

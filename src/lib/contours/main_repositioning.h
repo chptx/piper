@@ -67,6 +67,8 @@ namespace piper {
 			void curve_fitting_2(hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
 			void convxhull_detection(hbm::FEModel& fem, hbm::Metadata& meta_ent);
+
+			void tetgenerationop();
 		};
 
 

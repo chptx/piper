@@ -6096,7 +6096,7 @@ namespace piper {
 			for (int i = 0; i < conv_hull.size(); i++)
 			{
 				double t_temp = conv_hull[i].getCoordY();
-				conv_hull[i].getCoordY() = list_knee_ini[i].getCoordZ();
+				conv_hull[i].getCoordY() = 0;
 				conv_hull[i].getCoordZ() = t_temp;
 			}
 
@@ -6124,6 +6124,21 @@ namespace piper {
 			}
 			knee_test << endl << "*End";
 
+		}
+
+		void MainRepositioning::tetgenerationop(){
+
+			ifstream kuldeep("kuldeep.txt");
+			int id;
+			double x;
+			double y;
+			double z;
+			std::ofstream kuldeep_node("kuldeep.node");
+			kuldeep_node << "5";
+			while (kuldeep >> id >> x >> y >> z){
+				kuldeep_node << endl << id << " " << x << " " << y << " " << z;
+			}
+			dmp.tetgentesting("kuldeep.node");
 		}
 
 }
