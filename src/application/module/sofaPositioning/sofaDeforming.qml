@@ -114,7 +114,7 @@ Item {
 //        ScrollView {
 //            Layout.minimumWidth: 300
             ColumnLayout {
-                Layout.minimumWidth: 300
+                Layout.minimumWidth: 350
 //                width: parent.width
                 CollapsibleGroupBox {
 //                    width: parent.width

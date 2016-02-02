@@ -75,7 +75,7 @@ Item {
         }
 
         ColumnLayout {
-            Layout.minimumWidth: 300
+            Layout.minimumWidth: 350
 //                width: parent.width
             CollapsibleGroupBox {
                 Layout.fillWidth: true
