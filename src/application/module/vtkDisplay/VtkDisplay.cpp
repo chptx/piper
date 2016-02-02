@@ -132,16 +132,12 @@ void MouseInteractorStylePicking::PickEntity()
 	int* clickPos = this->GetInteractor()->GetEventPosition();
 
 	// Pick from this location.
-	vtkSmartPointer<vtkPropPicker>  picker =
-		vtkSmartPointer<vtkPropPicker>::New();
+	vtkSmartPointer<vtkCellPicker>  picker =
+		vtkSmartPointer<vtkCellPicker>::New();
 
 	std::cout << "clickPos[0] " << clickPos[0] << "  clickPos[1] " << clickPos[1] << std::endl;
 
-	for (int i = 0; i < this->GetDefaultRenderer()->GetActors()->GetNumberOfItems(); i++)
-		std::cout << "actor " << i << ", noOfCells" <<
-		((vtkActor *)(this->GetDefaultRenderer()->GetActors()->GetItemAsObject(i)))->GetMapper()->GetInput()->GetNumberOfCells() << std::endl;
-
-	if (1 == picker->PickProp(clickPos[0], clickPos[1],this->GetDefaultRenderer())) {
+	if (1 == picker->Pick(clickPos[0], clickPos[1], 0, this->GetDefaultRenderer())) {
 		std::cout << "Prop Picked O.K." << std::endl;
 		// Picking an Actor -- This is used for highlighting a particular Entity
 		if (this->LastPickedActor) {
@@ -523,18 +519,20 @@ void VtkDisplay::displayEntity()
 	delete vtkUnstructuredEntityMesh;
 }
 
+#define renderByQt 1
 
 void VtkDisplay::displayEntitybasedHBM()
 {
 	Context::log() << START << QStringLiteral("VTK Entity based HBM display...") << lendl;
 
-
-	/*QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();
-	rw = myVtkDisplay->GetRenderWindow();*/
-
+#if renderByQt
+	QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();
+	rw = myVtkDisplay->GetRenderWindow();
+	initialize();
+#else
 	// Initialize rendering
 	initializeNoQT();
-
+#endif
 
 	// Get the fem model and intilize the VTK Unstructured grid
 	HumanBodyModel* m_hbm = &Context::instance().model();
@@ -556,7 +554,9 @@ void VtkDisplay::displayEntitybasedHBM()
 
 	rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 
+#if !(renderByQt)
 	Start();
+#endif
 	delete vtkUnstructuredEntityMesh;
 }
 
