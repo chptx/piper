@@ -75,9 +75,11 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
             sceneCommon.frameControllers[name].progressiveTarget.tolerance = math.radians(5)
         else:
             print "ERROR: controller: {0} - trying to control both translation and rotation in the same , mask: {1}".format(name, mask)
+            return False
         sceneCommon.frameControllers[name].frame1Name = frame1
         sceneCommon.frameControllers[name].frame2Name = frame2
         sys.stdout.flush()
+        return True
 
     def removeController(self, name):
         if not name in sceneCommon.frameControllers:
