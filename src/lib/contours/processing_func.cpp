@@ -911,6 +911,81 @@ namespace piper {
 			}
 			return nid_content;
 		}
+
+		int ProcessingFunc::orientation(Node p, Node q, Node r)
+		{
+			int val = (q.getCoordY() - p.getCoordY()) * (r.getCoordX() - q.getCoordX()) -
+				(q.getCoordX() - p.getCoordX()) * (r.getCoordY() - q.getCoordY());
+
+			if (val == 0) return 0;  // colinear
+			return (val > 0) ? 1 : 2; // clock or counterclock wise
+		}
+
+
+		vector<Node> ProcessingFunc::convexHull(std::vector<Node> convnodes){
+
+			int n = convnodes.size();
+				// There must be at least 3 points
+			if (n < 3){
+				std::cout << "no of points are less than 3" << std::endl;
+				std::vector<Node> a;
+//				set<Id> null_set;
+//				null_set.insert(0);
+//				return null_set;
+				a.at(0) = convnodes.at(0);
+				return a;
+			}
+
+			// Initialize Result
+			vector<Node> hull;
+
+			// Find the leftmost point
+			int l = 0;
+			for (int i = 1; i < n; i++){
+				if (convnodes[i].getCoordX() < convnodes[l].getCoordX()){
+					l = i;
+				}
+			}
+			// Start from leftmost point, keep moving counterclockwise
+			// until reach the start point again.  This loop runs O(h)
+			// times where h is number of points in result or output.
+			int p = l, q;
+			do
+			{
+				// Add current point to result
+				hull.push_back(convnodes[p]);
+
+				// Search for a point 'q' such that orientation(p, x,
+				// q) is counterclockwise for all points 'x'. The idea
+				// is to keep track of last visited most counterclock-
+				// wise point in q. If any point 'i' is more counterclock-
+				// wise than q, then update q.
+				q = (p + 1) % n;
+				for (int i = 0; i < n; i++)
+				{
+					// If i is more counterclockwise than current q, then
+					// update q
+					if (orientation(convnodes[p], convnodes[i], convnodes[q]) == 2)
+						q = i;
+					}
+
+				// Now q is the most counterclockwise with respect to p
+				// Set p as q for next iteration, so that q is added to
+				// result 'hull'
+				p = q;
+
+				} while (p != l);  // While we don't come to first point
+
+				// Print Result
+				for (int i = 0; i < hull.size(); i++)
+					cout << "(" << hull[i].getCoordX() << ", "
+					<< hull[i].getCoordY() << ")\n";
+				return hull;
+
+		}
+
+
+
 	
 	}
 }

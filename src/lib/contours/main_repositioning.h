@@ -11,6 +11,7 @@
 #include "repo_consts.h"
 #include "processing_func.h"
 #include "lsn.h"
+
 namespace piper {
 	namespace contours {
 		class CONTOURS_EXPORT MainRepositioning
@@ -65,6 +66,7 @@ namespace piper {
 
 			void curve_fitting_2(hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
+			void convxhull_detection(hbm::FEModel& fem, hbm::Metadata& meta_ent);
 		};
 
 

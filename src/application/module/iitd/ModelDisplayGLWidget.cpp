@@ -3260,7 +3260,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 			main_repo.curve_fitting_2(fem1, m_meta);
 
-
+			main_repo.convxhull_detection(fem1, m_meta);
 
 		}
 		else{

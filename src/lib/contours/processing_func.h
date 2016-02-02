@@ -92,6 +92,11 @@ namespace piper {
 			*/
 			hbm::SId getLandmarks(hbm::FEModel& fem, hbm::Metadata& m_meta, std::string lname);
 
+			std::vector<hbm::Node> convexHull(std::vector<hbm::Node>);
+
+			int orientation(hbm::Node p, hbm::Node q, hbm::Node r);
+
+
 		};
 	}
 }

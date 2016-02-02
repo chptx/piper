@@ -5811,8 +5811,8 @@ namespace piper {
 			/**
 			* Get the flexion and twist axis corresponding to a landmark.
 			*/
-//			nid_content = repo.getLandmarks(fem, meta_ent, "Right_KneeFlesh");
-//			std::cout << nid_content.size();
+			nid_content = repo.getLandmarks(fem, meta_ent, "Right_KneeFlesh");
+			std::cout << nid_content.size();
 			std::ofstream matresult("matresult.txt");
 
 
@@ -6061,6 +6061,68 @@ namespace piper {
 			for (i = 0; i<n1; i++)
 				cout << " + (" << a[i] << ")" << "x^" << i;
 			cout << "\n";
+
+		}
+
+
+		void MainRepositioning::convxhull_detection(FEModel& fem, Metadata& meta_ent){
+
+			SId nid_content = repo.getLandmarks(fem, meta_ent, "Right_KneeFlesh");
+			std::cout << nid_content.size();
+			std::ofstream convhullpoints("conv_hull.k");
+			std::ofstream knee_test("tknee_test.k");
+			vector<Node> list_knee_ini;
+			list_knee_ini.clear();
+
+			int iterates = 0;
+			vector<float> final_coeff;
+
+			for (auto it = nid_content.begin(); it != nid_content.end(); it++)
+			{
+				list_knee_ini.push_back(*fem.get<Node>(*it));
+			}
+
+			for (int i = 0; i < list_knee_ini.size(); i++)
+			{
+				double t_temp = list_knee_ini.at(i).getCoordY();
+				list_knee_ini.at(i).getCoordY() = list_knee_ini.at(i).getCoordZ();
+				list_knee_ini.at(i).getCoordZ() = t_temp;
+				list_knee_ini.at(i).getCoordX();
+			}
+
+			std::vector<Node> conv_hull;
+			conv_hull = repo.convexHull(list_knee_ini);
+
+			for (int i = 0; i < conv_hull.size(); i++)
+			{
+				double t_temp = conv_hull[i].getCoordY();
+				conv_hull[i].getCoordY() = list_knee_ini[i].getCoordZ();
+				conv_hull[i].getCoordZ() = t_temp;
+			}
+
+			for (int i = 0; i < list_knee_ini.size(); i++)
+			{
+				double t_temp = list_knee_ini[i].getCoordY();
+				list_knee_ini[i].getCoordY() = list_knee_ini[i].getCoordZ();
+				list_knee_ini[i].getCoordZ() = t_temp;
+			}
+			convhullpoints << "*Node";
+			int knum = 0;
+			for (int j = 0; j < conv_hull.size(); j++)
+			{
+				convhullpoints << endl << setw(8) << knum++ << setw(16) << conv_hull.at(j).getCoordX() << setw(16) << conv_hull.at(j).getCoordY() << setw(16) << conv_hull.at(j).getCoordZ();
+
+			}
+			convhullpoints << endl << "*End";
+
+			knee_test << "*Node";
+			knum = 0;
+			for (int j = 0; j < list_knee_ini.size(); j++)
+			{
+				knee_test << endl << setw(8) << knum++ << setw(16) << list_knee_ini.at(j).getCoordX() << setw(16) << list_knee_ini.at(j).getCoordY() << setw(16) << list_knee_ini.at(j).getCoordZ();
+
+			}
+			knee_test << endl << "*End";
 
 		}
 
