@@ -15,73 +15,12 @@ CollapsibleGroupBox {
     property var dofLabel: ["x","y","z","rx","ry","rz"];
     property var dofLabelColor: ["red","green","blue","red","green","blue"];
 
+    property var dofControllerComponent: Qt.createComponent("qrc:///module/sofaPositioning/DofController.qml");
+
     function frameControllerDofId(controllerName,i) {
         var id = "frame_"+controllerName+String(i)+"Input";
         id = id.replace('-','_'); //a qml id cannot contain a '-';
         return id;
-    }
-
-    function frameControllerWidget(controllerName, mask, currentPosition) {
-        var widget = "";
-        widget+='import QtQuick 2.0\n';
-        widget+='import QtQuick.Controls 1.2\n';
-        widget+='import QtQuick.Layouts 1.0\n';
-
-        widget+='GroupBox {\n';
-        widget+='    id : fc' + controllerName + '\n';
-        widget+='    title :"' + controllerName + '"\n';
-        widget+='    Layout.fillWidth: true\n';
-        widget+='RowLayout {\n';
-//        console.log("mask: "+mask);
-        for (var i=0 ; i < mask.length ; i++) {
-            if (mask[i]===1) {
-                if (i<3) {
-                    // translation parameter
-                    widget+='Label {\n'
-                    widget+='    color: "'+dofLabelColor[i]+'"\n'
-                    widget+='    text: "'+dofLabel[i]+':"'
-                    widget+='}\n';
-                    widget+='SpinBox {\n';
-                    widget+='    id: '+frameControllerDofId(controllerName,i)+'\n';
-                    widget+='    suffix: "mm"\n' // TODO: take care of units
-                    widget+='    minimumValue: -1000.\n'
-                    widget+='    maximumValue:  1000.\n'
-                    widget+='    stepSize: 5.\n'
-                    widget+='    decimals: 1\n'
-                    widget+='    value:'+currentPosition[i]+'\n'
-                    widget+='    onValueChanged:onTargetChanged("'+controllerName+'",'+i+',value)\n';
-                    widget+='}\n';
-                }
-                else {
-                    // rotation parameter
-                    widget+='Label {\n'
-                    widget+='    color: "'+dofLabelColor[i]+'"\n'
-                    widget+='    text: "'+dofLabel[i]+':"'
-                    widget+='}\n';
-                    widget+='SpinBox {\n';
-                    widget+='    id: '+frameControllerDofId(controllerName,i)+'\n';
-                    widget+='    suffix: "°"\n'
-                    widget+='    minimumValue: -180.\n'
-                    widget+='    maximumValue:  180.\n'
-                    widget+='    stepSize: 5.\n'
-                    widget+='    decimals: 0\n'
-                    widget+='    value:'+Math.round(currentPosition[i]*180/Math.PI)+'\n'
-                    widget+='    onValueChanged:onTargetChanged("'+controllerName+'",'+i+',value*Math.PI/180)\n';
-                    widget+='}\n';
-                }
-            }
-        }
-        widget+='Button {\n';
-        widget+='    iconSource: "qrc:///icon/list-remove.png"\n';
-        widget+='    tooltip: "Remove this controller"\n';
-        widget+='    onClicked: {';
-        widget+='        sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "removeController", "'+controllerName+'");\n';
-        widget+='        fc'+controllerName+'.destroy();\n';
-        widget+='    }\n'
-        widget+='}\n';
-        widget+='}}';
-//        console.log("frameControllerWidget: "+widget);
-        return widget;
     }
 
     function onTargetChanged(controllerName, index, value) {
@@ -138,6 +77,14 @@ CollapsibleGroupBox {
         root.updateEnabled();
     }
 
+    function addController(controllerName, mask) {
+        var controller = dofControllerComponent.createObject(frameControllerParent, {
+                                                             "controllerName": controllerName,
+                                                             "mask": mask,
+                                                             "sofaPythonInteractorName": "frameControllerInteractor"
+                                                         } );
+    }
+
     ColumnLayout {
         width: parent.width
         ColumnLayout {
@@ -165,7 +112,7 @@ CollapsibleGroupBox {
                 Button {
                     id: addControllerButton
                     iconSource: "qrc:///icon/list-add.png"
-                    tooltip:"Add controller for frame1 to frame2 rotation"
+                    tooltip:"Add controller \"frame1 to frame2\""
                     enabled: false
                     onClicked: {
                         var frame1Name = frame1Combo.currentText;
@@ -183,17 +130,9 @@ CollapsibleGroupBox {
                             controllerName += mask[k]===1?"_"+dofLabel[k]:"";
                         }
 
-                        sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", controllerName, frame1Name, frame2Name, mask);
-                        var currentPosition = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getCurrentPosition", controllerName)
-//                            console.log("currentPosition "+currentPosition)
-                        Qt.createQmlObject(frameControllerWidget(controllerName, mask, currentPosition), frameControllerParent, controllerName+"_ControllerWidget");
-
-                        for (var i=0; i<mask.length; ++i) {
-                            if (mask[i]===1) {
-                                onTargetChanged(controllerName, i, currentPosition[i]);
-                                k++;
-                            }
-                        }
+                        var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", controllerName, frame1Name, frame2Name, mask);
+                        if (controllerCreated)
+                            addController(controllerName, mask);
                     }
                 }
             }
