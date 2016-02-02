@@ -55,7 +55,6 @@ GroupBox {
                 decimals: isAngularDof() ? 0 : 1
                 value: isAngularDof() ? Math.round(parent.value*180/Math.PI) : parent.value
                 onValueChanged: {
-                    console.log("onValueChanged", sofaPythonInteractorName, "setTarget", controllerName, parent.index);
                     sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "setTarget", controllerName, parent.index, isAngularDof() ? value*Math.PI/180 : value);
                 }
             }
