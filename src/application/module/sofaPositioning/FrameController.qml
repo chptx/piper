@@ -88,112 +88,116 @@ CollapsibleGroupBox {
     ColumnLayout {
         width: parent.width
         ColumnLayout {
-            Layout.fillWidth: true
             id: frameControllerParent
+            Layout.fillWidth: true
         }
-        ColumnLayout {
-            width:parent.width
-            RowLayout {
-                Layout.fillWidth: true
-                ComboBox {
-                    id: frame1Combo
+        GroupBox {
+            Layout.fillWidth: true
+            title: "Add frame to frame controller"
+            ColumnLayout {
+                width:parent.width
+                RowLayout {
                     Layout.fillWidth: true
-                    //                tooltip: "Select frame1"
-                    model: frameListModel
-                    onCurrentIndexChanged : root.updateEnabled()
-                }
-                ComboBox {
-                    id: frame2Combo
-                    Layout.fillWidth: true
-                    //                tooltip: "Select frame2"
-                    model: frameListModel
-                    onCurrentIndexChanged : root.updateEnabled()
-                }
-                Button {
-                    id: addControllerButton
-                    iconSource: "qrc:///icon/list-add.png"
-                    tooltip:"Add controller \"frame1 to frame2\""
-                    enabled: false
-                    onClicked: {
-                        var frame1Name = frame1Combo.currentText;
-                        var frame2Name = frame2Combo.currentText;
-                        var controllerName = frame1Name+"_to_"+frame2Name
-                        var mask = [];
-                        mask = mask.concat([dofXCheckBox.checked?1:0]);
-                        mask = mask.concat([dofYCheckBox.checked?1:0]);
-                        mask = mask.concat([dofZCheckBox.checked?1:0]);
-                        mask = mask.concat([dofRxCheckBox.checked?1:0]);
-                        mask = mask.concat([dofRyCheckBox.checked?1:0]);
-                        mask = mask.concat([dofRzCheckBox.checked?1:0]);
+                    ComboBox {
+                        id: frame1Combo
+                        Layout.fillWidth: true
+                        //                tooltip: "Select frame1"
+                        model: frameListModel
+                        onCurrentIndexChanged : root.updateEnabled()
+                    }
+                    ComboBox {
+                        id: frame2Combo
+                        Layout.fillWidth: true
+                        //                tooltip: "Select frame2"
+                        model: frameListModel
+                        onCurrentIndexChanged : root.updateEnabled()
+                    }
+                    Button {
+                        id: addControllerButton
+                        iconSource: "qrc:///icon/list-add.png"
+                        tooltip:"Add controller \"frame1 to frame2\""
+                        enabled: false
+                        onClicked: {
+                            var frame1Name = frame1Combo.currentText;
+                            var frame2Name = frame2Combo.currentText;
+                            var controllerName = frame1Name+"_to_"+frame2Name
+                            var mask = [];
+                            mask = mask.concat([dofXCheckBox.checked?1:0]);
+                            mask = mask.concat([dofYCheckBox.checked?1:0]);
+                            mask = mask.concat([dofZCheckBox.checked?1:0]);
+                            mask = mask.concat([dofRxCheckBox.checked?1:0]);
+                            mask = mask.concat([dofRyCheckBox.checked?1:0]);
+                            mask = mask.concat([dofRzCheckBox.checked?1:0]);
 
-                        for (var k=0; k< mask.length; ++k) {
-                            controllerName += mask[k]===1?"_"+dofLabel[k]:"";
-                        }
+                            for (var k=0; k< mask.length; ++k) {
+                                controllerName += mask[k]===1?"_"+dofLabel[k]:"";
+                            }
 
-                        var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", controllerName, frame1Name, frame2Name, mask);
-                        if (controllerCreated)
-                            addController(controllerName, mask);
-                    }
-                }
-            }
-            RowLayout {
-                CheckBox {
-                    id: dofXCheckBox
-                    onCheckedChanged: root.updateEnabled()
-                    style: CheckBoxStyle {
-                        label: Label {
-                            text: "x"
-                            color: dofLabelColor[0]
+                            var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", controllerName, frame1Name, frame2Name, mask);
+                            if (controllerCreated)
+                                addController(controllerName, mask);
                         }
                     }
                 }
-                CheckBox {
-                    id: dofYCheckBox
-                    onCheckedChanged: root.updateEnabled()
-                    style: CheckBoxStyle {
-                        label: Label {
-                            text: "y"
-                            color: dofLabelColor[1]
+                RowLayout {
+                    CheckBox {
+                        id: dofXCheckBox
+                        onCheckedChanged: root.updateEnabled()
+                        style: CheckBoxStyle {
+                            label: Label {
+                                text: "x"
+                                color: dofLabelColor[0]
+                            }
                         }
                     }
-                }
-                CheckBox {
-                    id: dofZCheckBox
-                    onCheckedChanged: root.updateEnabled()
-                    style: CheckBoxStyle {
-                        label: Label {
-                            text: "z"
-                            color: dofLabelColor[2]
+                    CheckBox {
+                        id: dofYCheckBox
+                        onCheckedChanged: root.updateEnabled()
+                        style: CheckBoxStyle {
+                            label: Label {
+                                text: "y"
+                                color: dofLabelColor[1]
+                            }
                         }
                     }
-                }
-                CheckBox {
-                    id: dofRxCheckBox
-                    onCheckedChanged: root.updateEnabled()
-                    style: CheckBoxStyle {
-                        label: Label {
-                            text: "rx"
-                            color: dofLabelColor[3]
+                    CheckBox {
+                        id: dofZCheckBox
+                        onCheckedChanged: root.updateEnabled()
+                        style: CheckBoxStyle {
+                            label: Label {
+                                text: "z"
+                                color: dofLabelColor[2]
+                            }
                         }
                     }
-                }
-                CheckBox {
-                    id: dofRyCheckBox
-                    onCheckedChanged: root.updateEnabled()
-                    style: CheckBoxStyle {
-                        label: Label {
-                            text: "ry"
-                            color: dofLabelColor[4]
+                    CheckBox {
+                        id: dofRxCheckBox
+                        onCheckedChanged: root.updateEnabled()
+                        style: CheckBoxStyle {
+                            label: Label {
+                                text: "rx"
+                                color: dofLabelColor[3]
+                            }
                         }
                     }
-                }
-                CheckBox {
-                    id: dofRzCheckBox
-                    onCheckedChanged: root.updateEnabled()
-                    style: CheckBoxStyle {
-                        label: Label {
-                            text: "rz"
-                            color: dofLabelColor[5]
+                    CheckBox {
+                        id: dofRyCheckBox
+                        onCheckedChanged: root.updateEnabled()
+                        style: CheckBoxStyle {
+                            label: Label {
+                                text: "ry"
+                                color: dofLabelColor[4]
+                            }
+                        }
+                    }
+                    CheckBox {
+                        id: dofRzCheckBox
+                        onCheckedChanged: root.updateEnabled()
+                        style: CheckBoxStyle {
+                            label: Label {
+                                text: "rz"
+                                color: dofLabelColor[5]
+                            }
                         }
                     }
                 }

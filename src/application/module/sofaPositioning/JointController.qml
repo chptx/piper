@@ -53,34 +53,40 @@ CollapsibleGroupBox {
     ColumnLayout {
         width: parent.width
         ColumnLayout {
-            Layout.fillWidth: true
             id: jointsControllerParent
+            Layout.fillWidth: true
         }
-        RowLayout {
-            ComboBox {
-                id: jointsCombo
-                Layout.fillWidth: true
-                model: ListModel {
-                    id: jointsListModel
+        GroupBox {
+            Layout.fillWidth: true
+            title: "Add joint controller"
+            RowLayout {
+                width: parent.width
+                ComboBox {
+                    id: jointsCombo
+                    Layout.fillWidth: true
+                    model: ListModel {
+                        id: jointsListModel
+                    }
                 }
-            }
-            Button {
-                id: addControllerButton
-                iconSource: "qrc:///icon/list-add.png"
-                tooltip:"Add a controller for the joint"
-                enabled: false
-                onClicked: {
-                    var controllerCreated = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "addJointController", jointsCombo.currentText);
-                    if (controllerCreated)
-                        addController(jointsCombo.currentText)
+                Button {
+                    id: addControllerButton
+                    anchors.right: parent.right
+                    iconSource: "qrc:///icon/list-add.png"
+                    tooltip:"Add a controller for the joint"
+                    enabled: false
+                    onClicked: {
+                        var controllerCreated = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "addJointController", jointsCombo.currentText);
+                        if (controllerCreated)
+                            addController(jointsCombo.currentText)
+                    }
+                    function updateEnabled() {
+                        enabled = (jointsListModel.count>0 && jointsCombo.currentIndex>=0 && controlledJointList.indexOf(jointsCombo.currentText) ==-1);
+                    }
                 }
-                function updateEnabled() {
-                    enabled = (jointsListModel.count>0 && jointsCombo.currentIndex>=0 && controlledJointList.indexOf(jointsCombo.currentText) ==-1);
+                Connections {
+                    target: jointsCombo
+                    onCurrentIndexChanged : addControllerButton.updateEnabled()
                 }
-            }
-            Connections {
-                target: jointsCombo
-                onCurrentIndexChanged : addControllerButton.updateEnabled()
             }
         }
     }
