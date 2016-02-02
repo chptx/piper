@@ -96,7 +96,6 @@ namespace piper {
 
 			int orientation(hbm::Node p, hbm::Node q, hbm::Node r);
 
-
 		};
 	}
 }

@@ -69,6 +69,9 @@ namespace piper {
 			void convxhull_detection(hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
 			void tetgenerationop();
+
+			hbm::HBM_contours readContour(std::string filename);
+
 		};
 
 

@@ -4016,7 +4016,10 @@ void ModelDisplayGLWidget::readContourFile(string const& contourFile){
 
 	string fileType = FindExtension(contourFile);
 
-	m_meta.read_contour(contourFile, &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont, &frames);
+//	m_meta.read_contour(contourFile, &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont, &frames);
+
+	m_meta.m_hbm_contours = main_repo.readContour(contourFile);
+	
 	/*
 	if (fileType == ".xml"){
 		m_meta.readXML(contourFile, &vec_node_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont);
@@ -4029,7 +4032,7 @@ void ModelDisplayGLWidget::readContourFile(string const& contourFile){
 		return;
 	}
 	*/
-	Context::log() << QStringLiteral("Checking contour...") << endl;
+	Context::log() << QStringLiteral("Checking contour...read from contours lib") << endl;
     if (!Context::instance().project().model().empty()) {
 		m_meta.cont_det.contour_map = contour_map;
 		m_meta.m_hbm_contours.sort_all();
