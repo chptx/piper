@@ -311,12 +311,12 @@ namespace piper {
 					Frame* frglobal = new Frame();
 					//Frame* frglobal = new Frame( "CreatedFrame", name);
                     frglobal->setOrigin(cur->getId());
-					femodel->set(frglobal, "CreatedFrame", name);
+					femodel->set(frglobal, "CreatedFrame", IdKey(name));
 					newJoint.setEntity1FrameId( frglobal->getId());
 				}
 				//
 				if (typeFrameB=="local") {
-                    Frame* cur = femodel->get<Frame>(keyFrameB, idFrameB);
+                    Frame* cur = femodel->get<Frame>(keyFrameB, IdKey(idFrameB));
                     if (cur == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
@@ -338,11 +338,11 @@ namespace piper {
 						Frame* frglobal = new Frame();
 						//Frame* frglobal = new Frame( "CreatedFrame", name+"_slave");
                         frglobal->setOrigin(cur->getId());
-						femodel->set(frglobal, "CreatedFrame", name + "_slave");
+						femodel->set(frglobal, "CreatedFrame", IdKey(name + "_slave"));
 						newJoint.setEntity2FrameId( frglobal->getId());
 					}
 					else {
-						newJoint.setEntity2FrameId(  femodel->get<Frame>( "CreatedFrame",name)->getId());
+						newJoint.setEntity2FrameId(  femodel->get<Frame>( "CreatedFrame",IdKey(name))->getId());
 					}
 				}
 

@@ -31,7 +31,9 @@ namespace piper {
 
         public:
             IdKey();
-            IdKey(const int& id);
+            IdKey(const int& idinput);
+            IdKey(const unsigned int& idinput);
+            IdKey(const double& idinput);
             IdKey(const std::string& idstr);
 
             bool operator <(const IdKey& other) const;

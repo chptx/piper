@@ -58,7 +58,7 @@ namespace piper {
                 //catchParameterValueinLineSeparatorFormat(ss, var, pp);
                 if (var->size() == 0) {
                     if (pp.hasDefault) {
-                        for (int n = 0; n < pp.m_repeat; n++) {
+                        for (unsigned int n = 0; n < pp.m_repeat; n++) {
                             std::stringstream os(pp.m_default);
                             os >> var;
                         }
@@ -283,8 +283,8 @@ namespace piper {
 				std::string type = vb[1]->get<std::string>(0);
 				// get idf for origin
 				if (type == "nodeid") {
-					Id IdKey = vb[0]->get<Id>(0);  //get node id  that  defines origin
-					Node* cur = searchId<Node>(femodel, kwsource, IdKey);
+					Id idfe = vb[0]->get<Id>(0);  //get node id  that  defines origin
+                    Node* cur = searchId<Node>(femodel, kwsource, IdKey(idfe));
 					if (cur!=nullptr)
 						femodel->get<T>(id)->setOrigin(cur->getId());
 				}
@@ -318,8 +318,8 @@ namespace piper {
 				std::string type = vb[1]->get<std::string>(0);
 				// get idf for FirstAxis
 				if (type == "nodeid") {
-					Id IdKey = vb[0]->get<Id>(0);  //get node id  that  defines origin
-					Node* cur = searchId<Node>(femodel, kwsource, IdKey);
+                    Id idfe = vb[0]->get<Id>(0);  //get node id  that  defines origin
+                    Node* cur = searchId<Node>(femodel, kwsource, IdKey(idfe));
 					if (cur != nullptr)
 						femodel->get<T>(id)->setFirstDirection(cur->getId());
 				}
@@ -362,8 +362,8 @@ namespace piper {
 			void apply_setPlane<T>::Apply(const Id id, const std::vector<VarBase*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
 				std::string type = vb[1]->get<std::string>(0);
 				if (type == "nodeid") {
-					Id IdKey = vb[0]->get<Id>(0);  //get node id  that  defines plane
-					Node* cur = searchId<Node>(femodel, kwsource, IdKey);
+                    Id idfe = vb[0]->get<Id>(0);  //get node id  that  defines plane
+                    Node* cur = searchId<Node>(femodel, kwsource, IdKey(idfe));
 					if (cur != nullptr)
 						femodel->get<T>(id)->setSecondDirection(cur->getId());
 				}

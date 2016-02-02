@@ -100,7 +100,7 @@ namespace piper {
 		// unique value in vecor
 		// **********************************************************
 		template< typename T>
-		int uniqueValue(typename std::vector<T> &v) {
+		size_t uniqueValue(typename std::vector<T> &v) {
 			typename std::vector<T>::iterator it;
 			it = std::unique (v.begin(), v.end());
 			v.resize( std::distance(v.begin(),it) );

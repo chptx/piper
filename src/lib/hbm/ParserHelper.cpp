@@ -79,7 +79,7 @@ namespace piper {
                 //catchParameterValueinLineSeparatorFormat(ss, var, pp);
                 if (var->size() == 0) {
                     if (pp.hasDefault) {
-                        for (int n = 0; n < pp.m_repeat; n++) {
+                        for (unsigned int n = 0; n < pp.m_repeat; n++) {
                             std::stringstream os(pp.m_default);
                             os >> var;
                         }

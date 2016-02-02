@@ -57,7 +57,6 @@ namespace piper {
 
 			typedef std::map<ElementType, std::vector< Id>> ElmentOrderCont;
 			static ElmentOrderCont m_order;
-			static ElmentOrderCont createElmentOrder();
 		};
 
 

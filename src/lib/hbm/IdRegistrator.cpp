@@ -24,7 +24,18 @@ namespace piper {
     namespace hbm {
 
         IdKey::IdKey() : idstr(""), id(-1) {};
-        IdKey::IdKey(const int& id) : idstr(""), id(id) {}
+        IdKey::IdKey(const int& idinput) : idstr(""), id(idinput) {}
+        IdKey::IdKey(const unsigned int& idinput) : idstr(""), id(idinput) {}
+        IdKey::IdKey(const double& idinput) : idstr("") {
+            if (idinput >= 0 && round(idinput) == idinput)
+                id = idinput;
+            else {
+                std::stringstream str;
+                str << "Id must be an unsigned integer" << std::endl;
+                throw std::runtime_error(str.str().c_str());
+                return;
+            }
+        }
         IdKey::IdKey(const std::string& idstr) : idstr(idstr), id(-1) {}
 
         bool IdKey::operator <(const IdKey& other) const {
