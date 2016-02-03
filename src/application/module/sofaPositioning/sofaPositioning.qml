@@ -45,10 +45,11 @@ Item {
                 else {
                     // back to the default value
                     sofaPositioning.scenePreparation = true;
-                    var boneIds = sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "getBoneIds");
+                    fixedBonesTableView.fixedBonesArray = sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "getBoneIds");
                     fixedBonesListModel.clear();
-                    for (var i=0; i<boneIds.length; i++)
-                        fixedBonesListModel.append({"id":boneIds[i]});
+                    for (var i=0; i<fixedBonesTableView.fixedBonesArray.length; i++) {
+                        fixedBonesListModel.append({"id":fixedBonesTableView.fixedBonesArray[i]});
+                    }
                     fixedBonesTableView.resizeColumnsToContents();
                 }
             }
@@ -128,6 +129,7 @@ Item {
                         model: ListModel {
                             id: fixedBonesListModel
                         }
+                        property var fixedBonesArray: [] // used to retrieve the index of a bone in the fixedBonesListModel
                         TableViewColumn {
                             title: "Bone"
                             role: "id"
@@ -297,6 +299,10 @@ Item {
                                 id: targetLoader
                                 property int nbTarget
                                 onStarted: { nbTarget=0; }
+                                onFixedBone: {
+                                    fixedBonesTableView.selection.select(fixedBonesTableView.fixedBonesArray.indexOf(boneName));
+                                    ++nbTarget;
+                                }
                                 onNewJointTarget : { jointController.addController(jointName, value); ++nbTarget;}
                                 onNewFrameToFrameTarget: { frameController.addController(frameSource, frameTarget, mask, value); ++nbTarget; }
                                 onFinished: { context.logInfo("Loaded "+nbTarget+" targets"); }
