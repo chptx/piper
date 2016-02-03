@@ -188,6 +188,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             for jointName,controller in sceneCommon.jointControllers.iteritems():
                 print "joint",jointName
                 target = piper.hbm.JointTarget()
+                target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
                 target.setName(jointName)
                 target.joint=jointName
                 dofValue = dict()
@@ -204,6 +205,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             for frameToFrameName,controller in sceneCommon.frameControllers.iteritems():
                 print "frameToFrame", frameToFrameName
                 target = piper.hbm.FrameToFrameTarget()
+                target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
                 target.setName(frameToFrameName)
                 target.frameSource = controller.frame1Name
                 target.frameTarget = controller.frame2Name
@@ -219,6 +221,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
         if targetJointsAll:
             for name, joint in sceneCommon.scene.joints.iteritems():
                 target = piper.hbm.JointTarget()
+                target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
                 target.setName(name)
                 target.joint=name
                 dofValue = dict()
