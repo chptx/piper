@@ -13,6 +13,7 @@ void QTargetLoader::process(std::string const& targetListName)
 
 void QTargetLoader::process(hbm::TargetList const& targetList)
 {
+    started();
     for(hbm::FixedBoneTarget const& target : targetList.fixedBone)
         fixedBone(QString::fromStdString(target.bone));
     for(hbm::JointTarget const& target : targetList.joint) {
