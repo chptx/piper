@@ -143,10 +143,7 @@ namespace piper {
 			double x[3];
 			vtkIdType cubeIds[8];
 			vtkIdType ptIds[4];
-			std::cout << " in"<< std::endl;
 			vtkPoints *pts = output->GetPoints();
-			std::cout << "pts no: " << pts->GetNumberOfPoints();
-			std::cout << " no of cells: " << output->GetNumberOfCells() << std::endl;
 
 			x[0] = origin[0];
 			x[1] = origin[1];

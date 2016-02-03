@@ -30,7 +30,7 @@ namespace piper {
 		/// undeformed model, the whole mesh is one cluster. After deformation, several clusters can appear, with 
 		/// small (meaning majority of elements on the boundary of the cluster) clusters marking a potential error.
 		/// The detection is processed in the ComputeQuality method, results can be obtained by getClusters and getDamagedClustersIDs methods.
-		/// Nodes that are part of damaged clusters are marked in the output polydata in the 
+		/// Nodes and cells that are part of damaged clusters are marked in the output polydata (but not in the input unstructured grid!) in the 
 		/// SELECTED_PRIMITIVES (macro defined in hbm/vtkSelectionTools.h) scalar point data array.
 		/// @author Tomas Janak
 		/// </summary>
@@ -73,7 +73,9 @@ namespace piper {
 			/// <returns>2D elements of the original model</returns>
 			vtkPolyData *GetOriginalModelPolys();			
 			/// <summary>
-			/// Gets the deformed model polygons.
+			/// Gets the deformed model polygons. After the detection, this (and only this) mesh will contain
+			/// the scalar arrays SELECTED_PRIMITIVES (macro defined in hbm/vtkSelectionTool.h) for both cells and points
+			/// marking the primitives that are part of damaged clusters.
 			/// </summary>
 			/// <returns>2D elements of the deformed model</returns>
 			vtkPolyData *GetDeformedModelPolys();

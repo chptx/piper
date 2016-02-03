@@ -491,24 +491,15 @@ namespace piper {
 							std::cout << "start loop, no of points: " << (*it)->GetNumberOfCells() << std::endl;
 							
 							vtkOBBTree::ComputeOBB((*it)->GetPoints(), origin, axes[0], axes[1], axes[2], size);
-							std::cout << "OBB computed" << std::endl;
 							vtkSmartPointer<vtkPolyData> OBB = vtkSmartPointer<vtkPolyData>::New();
 							OBB->Allocate();
-							std::cout << "poly allocated" << std::endl;
 							vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
 							pts->Initialize();
 							OBB->SetPoints(pts);
-							std::cout << "pts obtained, ";
-							std::cout << "pts no: " << pts->GetNumberOfPoints();
-							
 							vtkSelectionTools::GeneratePolygonOBBRepresentation(origin, axes, OBB);
-							std::cout << "generated OBB poly" << std::endl;
 							name << "dmgCluster" << k << "OBB";
 							disp.AddVtkPointSet(OBB, name.str());
-							std::cout << "addedvtkPointSet OBB poly" << std::endl;
 						}
-
-						std::cout << "loop end" << std::endl;
 						disp.Start();
 					}
                 }

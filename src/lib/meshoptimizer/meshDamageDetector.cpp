@@ -162,10 +162,8 @@ namespace piper {
 
 				vtkSmartPointer<vtkUnstructuredGrid> clusterMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
 				clusterMesh->DeepCopy(extractor->GetOutput()); // make a copy of the result
-				std::cout << "No of cells in cluster: " << clusterMesh->GetNumberOfCells() << std::endl;
 				ret.push_back(clusterMesh); // store the pointer to the result
 			}
-			std::cout << "no of damaged cluster meshes: " << ret.size();
 			return ret;
 		}
 
@@ -223,10 +221,8 @@ namespace piper {
 			// put all elements into clusters. noOfProcessedElem should always be equal to amout of true values in processedEleMap
 			for (int noOfProcessedElem = 0, currClusterID = 0, currClusterEnd = 0; noOfProcessedElem < noOfElem; )
 			{
-			//	std::cout << "processing element " << noOfProcessedElem << " ";
 				if (currClusterEnd >= clusters[currClusterID].size()) // move to next cluster if all elem have been processed from the current one
 				{
-				//	std::cout << "if activated by currClusterEnd" << currClusterEnd << " ";
 					currClusterEnd = 0;
 					currClusterID++; // next cluster will contain an item, or all ele have been processed, or there are more components in the mesh
 
@@ -242,7 +238,6 @@ namespace piper {
 							newCluster.push_back(lastSeed); // and sets it as a beggining of the empty cluster
 							clusters.push_back(newCluster);
 							flag = true;
-					//		std::cout << "; done, cluster size now: " << clusters.size() << " ";
 							break; // process this cluster
 						}
 						else if (processedEleMap[clusters[currClusterID][0]]) // else there is an element, but we need to check if the element has not been already added to other cluster
@@ -268,8 +263,6 @@ namespace piper {
 				}
 				else
 				{
-//					std::cout << "processing cell " << currCellID << " ";
-
 					vtkCell *currCell = deformed->GetCell(currCellID); // pts and npts contain the current element now
 
 					double n1[3], n2[3];
@@ -291,7 +284,6 @@ namespace piper {
 								defNormals->GetTupleValue(currCellID, n1);
 								defNormals->GetTupleValue(neiID, n2);
 
-					//			std::cout << n1[0] << " " << n1[1] << " " << n1[2] << "; " << n2[0] << " " << n2[1] << " " << n2[2] << " " << endl;
 								double origDihedralAngle = dotProduct(n1, n2); //cosine of dihedral angle
 
 								origNormals->GetTupleValue(currCellID, n1);
@@ -300,30 +292,25 @@ namespace piper {
 								
 								if (abs((acos(origDihedralAngle) - acos(defDihedralAngle))) > dihedralAngleDifThreshold)
 								{ // difference is bigger than tolerated, put it new cluster
-								//	std::cout << dihedralAngleDifThreshold << " " << abs(acos(origDihedralAngle) - acos(defDihedralAngle)) << " " << origDihedralAngle << " " << acos(origDihedralAngle) << " " << defDihedralAngle << " " << acos(defDihedralAngle) << endl;
 									newCluster.clear();
 									newCluster.push_back(neiID);
 									clusters.push_back(newCluster);
 									// mark both elements as boundary - set the ID of the neighbor
 									isBoundary->SetValue(currCellID, neiID);
 									isBoundary->SetValue(neiID, currCellID);
-							//		std::cout << "added new cluster, total clusters now : " << clusters.size() << std::endl;
 								}
 								else
 								{ // difference is acceptable, put it in this cluster
 									assignedEleMap[neiID] = true; // mark that this element already has a cluster it belongs to that will definately not change
 									clusters[currClusterID].push_back(neiID);
-								//	std::cout << "added cell " << neiID << " to current cluster";
 								}
 							}
-						//	else if (flag) std::cout << "cell " << neiID << " already processed, skipping ";
 						}
 					}
 					processedEleMap[currCellID] = true;
 					noOfProcessedElem++;
 					currClusterEnd++; // move to the next element in the list
 				}
-			//	std::cout << endl;
 			}
 
 			delete[]processedEleMap;
@@ -335,18 +322,24 @@ namespace piper {
 		/// <summary>
 		/// Analyzes the generated clusters and selects those that are damaged based on the damagedClusterSizeDef parameter.
 		/// The IDs of damaged clusters are stored in the damagedClusters vector.
-		/// Also marks the vertices that are part of the damaged clusters.
+		/// Also marks the vertices and cells that are part of the damaged clusters using the SELECTED_PRIMITIVES (defined in hbm/vtkSelectionTools.h) scalar array.
 		/// </summary>
 		void meshDamageDetector::identifyDamagedClusters()
 		{
 			vtkIntArray *isBoundary = (vtkIntArray *)deformed->GetCellData()->GetArray(IS_ON_CLUSTER_BOUND);
 
-			// initialize array for marking damaged vertices
+			// initialize array for marking damaged vertices and cells
 			vtkSmartPointer<vtkSignedCharArray> selectedPoints = vtkSmartPointer<vtkSignedCharArray>::New();
 			selectedPoints->SetNumberOfValues(deformed->GetNumberOfPoints());
 			selectedPoints->SetName(SELECTED_PRIMITIVES);
 			for (int i = 0; i < deformed->GetNumberOfPoints(); i++)
-				selectedPoints->SetValue(i, -1); // in the beggining, mark all vertices as not selected
+				selectedPoints->SetValue(i, IS_NOT_PRIMITIVE_SELECTED); // in the beggining, mark all vertices as not selected
+			vtkSmartPointer<vtkSignedCharArray> selectedCells = vtkSmartPointer<vtkSignedCharArray>::New();
+			selectedCells->SetNumberOfValues(deformed->GetNumberOfCells());
+			selectedCells->SetName(SELECTED_PRIMITIVES);
+			for (int i = 0; i < deformed->GetNumberOfCells(); i++)
+				selectedCells->SetValue(i, IS_NOT_PRIMITIVE_SELECTED); // in the beggining, mark all cells as not selected
+
 
 			for (int i = 0; i < clusters.size(); i++)
 			{
@@ -361,18 +354,94 @@ namespace piper {
 				{
 					damagedClusters.push_back(i); // store the cluster ID
 
-					// mark the vertices of this cluster in the output mesh
+					// mark the vertices and cells of this cluster in the output mesh
 					for (auto it = clusters[i].begin(); it != clusters[i].end(); it++) // for each cell in the cluster
 					{
+						selectedCells->SetValue(*it, i); // mark the cell as selected but use cluster ID instead of the default 1 - useful in merging
 						vtkIdList *nodes = deformed->GetCell(*it)->GetPointIds();
 						for (int j = 0; j < nodes->GetNumberOfIds(); j++) // for each node of the cell
-						{
-							selectedPoints->SetValue(nodes->GetId(j), 1); // mark the vertex as selected
-						}
+							selectedPoints->SetValue(nodes->GetId(j), IS_PRIMITIVE_SELECTED); // mark the vertex as selected 
 					}
 				}
 			}
+
+			// second pass - merge neighbouring damaged clusters - we dont care that they are damaged in regards to each other (have high angle difference),
+			// if they are damaged and neighbouring, lets make them as one cluster
+			vtkSmartPointer<vtkIdList> neighborIDs = vtkSmartPointer<vtkIdList>::New();
+			for (int currClIndex = 0; currClIndex < damagedClusters.size(); currClIndex++) // for each damaged cluster
+			{
+				auto currCluster = clusters[damagedClusters[currClIndex]];
+				for (int c = 0; c < currCluster.size(); c++) // for each element in that cluster
+				{
+					int currCellIndex = currCluster[c];
+					if (isBoundary->GetValue(currCellIndex) > -1) // it is a boundary element, let's check if its neighbours are also part of a damaged cluster
+					{
+						vtkCell *currCell = deformed->GetCell(currCellIndex);
+						int boundaryCount = currCell->GetNumberOfEdges(); // start by assuming it is boundary across all edges
+						// get the neighbors of the element - for each edge, get the edge neighbor
+						for (int i = 0; i < currCell->GetNumberOfEdges(); i++)
+						{
+							deformed->GetCellEdgeNeighbors(currCellIndex, currCell->GetEdge(i)->GetPointId(0), currCell->GetEdge(i)->GetPointId(1), neighborIDs);
+							bool hasAtLeastOneDamagedNeighbour = false;
+							//process the neighbours
+							for (int j = 0; j < neighborIDs->GetNumberOfIds(); j++) // the mesh does not have to be manifold - more than one neighbor is possible
+							{
+								int neiID = neighborIDs->GetId(j);
+								int neiCellClusterAssocIndex = selectedCells->GetValue(neiID);
+								if (neiCellClusterAssocIndex != IS_NOT_PRIMITIVE_SELECTED) // merge if the neighbor is selected as damaged and belogns to a different cluster
+								{
+									hasAtLeastOneDamagedNeighbour = true;
+									if (neiCellClusterAssocIndex != damagedClusters[currClIndex])
+									{
+										// merge clusters currClIndex and selectedPoints->GetValue(neiID). the second one should be not processed yet
+
+										// renumber the value in selectedCells for the cluster that is being concatenated
+										for (auto it = clusters[neiCellClusterAssocIndex].begin(); it != clusters[neiCellClusterAssocIndex].end(); it++)
+											selectedCells->SetValue(*it, damagedClusters[currClIndex]); // set the current ID instead
+
+										// do the merge
+										vector<int> concatVector;
+										concatVector.reserve(currCluster.size() + clusters[neiCellClusterAssocIndex].size());
+										concatVector.insert(concatVector.end(), currCluster.begin(), currCluster.end());
+										concatVector.insert(concatVector.end(), clusters[neiCellClusterAssocIndex].begin(), clusters[neiCellClusterAssocIndex].end());
+										clusters[damagedClusters[currClIndex]] = concatVector;
+										currCluster = clusters[damagedClusters[currClIndex]];
+
+										// erase everything from the merged cluster
+										clusters[neiCellClusterAssocIndex].clear();
+									}
+								}
+							}
+							if (hasAtLeastOneDamagedNeighbour) boundaryCount--;
+						}
+						if (boundaryCount <= 0)
+							isBoundary->SetValue(currCellIndex, -1); // it is no longer on the boundary of the cluster
+					}
+				}
+			}
+
+			// remove the now empty clusters (remnants of the one that were merged) and reindex them correctly in the damagedClusters vector
+			int indexChange = 0;
+			for (int currClIndex = 0; currClIndex  < damagedClusters.size(); currClIndex++) // for each damaged cluster
+			{
+				damagedClusters[currClIndex] = damagedClusters[currClIndex] - indexChange;
+				if (clusters[damagedClusters[currClIndex]].empty()) // if its empty, remove it
+				{
+					clusters.erase(clusters.begin() + damagedClusters[currClIndex]);
+					damagedClusters.erase(damagedClusters.begin() + currClIndex);
+					indexChange++; // following clusters will have to change their indices
+					currClIndex--; // stay at this position of the vector - another cluster fall through to this index (which will be incremented by the for loop)
+				}
+				else
+				{
+					// set the SELECTED_PRIMITIVES cell values to the default +1/-1
+					for (auto it = clusters[damagedClusters[currClIndex]].begin(); it != clusters[damagedClusters[currClIndex]].end(); it++)
+						selectedCells->SetValue(*it, IS_PRIMITIVE_SELECTED);
+				}
+			}
+
 			deformed->GetPointData()->AddArray(selectedPoints);
+			deformed->GetCellData()->AddArray(selectedCells);
 		}
 
 #pragma region vtkWindowedSincPolyDataFilterSelective
