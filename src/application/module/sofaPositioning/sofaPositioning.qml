@@ -9,7 +9,7 @@ import SofaWidgets 1.0
 import SofaScene 1.0
 import SofaApplication 1.0
 
-//import piper.QTargetLoader 1.0
+import piper.QTargetLoader 1.0
 
 Item {
 
@@ -287,21 +287,22 @@ Item {
                         }
 
                     }
-//                        GroupBox {
-//                            Layout.fillWidth: true
-//                            title: "Load"
-//                            Button {
-//                                text: "Load target list"
-//                                onClicked: targetLoader.process("Default") // TODO: selection of a target list by name
-//                                QTargetLoader {
-//                                    id: targetLoader
-//                                    onNewJointTarget : {
-//                                        console.log("targetLoader: onJoint: "+jointName)
-//                                        jointController.addController(jointName);
-//                                    }
-//                                }
-//                            }
-//                        }
+                    GroupBox {
+                        Layout.fillWidth: true
+                        title: "Load"
+                        Button {
+                            text: "Load target list"
+                            onClicked: targetLoader.process("Default") // TODO: selection of a target list by name
+                            QTargetLoader {
+                                id: targetLoader
+                                onNewJointTarget : {
+                                    console.log("targetLoader: onJoint:",jointName,value)
+                                    jointController.addController(jointName,value);
+
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
