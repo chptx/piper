@@ -35,7 +35,6 @@ namespace piper {
 		 void SetData(int i, long double xd, long double yd);
 		 void Solv(long double &a, long double &b);
 		 static unsigned getCountInstances();
-		 
 		 };
 	
 	}

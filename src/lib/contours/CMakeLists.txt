@@ -46,7 +46,6 @@ else()
 endif()
 
 
-INSTALL (TARGETS contours DESTINATION lib)
 install(FILES ${HEADER_FILES} DESTINATION include/piper/contours)
 
 IF(MSVC)

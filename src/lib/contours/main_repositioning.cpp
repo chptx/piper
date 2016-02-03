@@ -6054,7 +6054,7 @@ namespace piper {
 						a[i] = a[i] - B[i][j] * a[j];
 				a[i] = a[i] / B[i][i];            //now finally divide the rhs by the coefficient of the variable to be calculated
 			}
-			cout << "\nThe values of the coefficients are as follows:\n";
+			cout << "\nThe values of the coefficients are as following:\n";
 			for (i = 0; i<n1; i++)
 				cout << "x^" << i << "=" << a[i] << endl;            // Print the values of x^0,x^1,x^2,x^3,....    
 			cout << "\nHence the fitted Polynomial is given by:\ny=";
