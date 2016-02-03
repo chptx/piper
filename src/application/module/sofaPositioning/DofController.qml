@@ -58,12 +58,15 @@ GroupBox {
                 onValueChanged: {
                     sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "setTarget", controllerName, parent.index, isAngularDof() ? value*Math.PI/180 : value);
                 }
+                Component.onCompleted: {
+                    // necessary when the initial value is not the current simulation value (target loading)
+                    sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "setTarget", controllerName, parent.index, isAngularDof() ? value*Math.PI/180 : value);
+                }
             }
         }
     }
 
     Component.onCompleted: {
-//        var currentPosition = sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "getCurrentPosition", controllerName);
         for (var i=0 ; i < mask.length ; i++) {
             if (mask[i]===1)
                 dofComponent.createObject(dofComponentContainer, { "index": i, "value": initialValue[i] } );
