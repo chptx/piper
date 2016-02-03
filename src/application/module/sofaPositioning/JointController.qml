@@ -33,13 +33,17 @@ CollapsibleGroupBox {
         addControllerButton.updateEnabled();
     }
 
-    function addController(jointName) {
+    function addController(jointName, initialValue) {
+        var controllerCreated = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "addJointController", jointsCombo.currentText);
+        if (!controllerCreated)
+            return; // TODO print warning
         var mask = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getMask", jointName);
         var controller = dofControllerComponent.createObject(jointsControllerParent, {
-                                                             "controllerName": jointName,
-                                                             "mask": mask,
-                                                             "sofaPythonInteractorName": "jointControllerInteractor"
-                                                         } );
+                                                                 "controllerName": jointName,
+                                                                 "sofaPythonInteractorName": "jointControllerInteractor",
+                                                                 "mask": mask,
+                                                                 "initialValue": initialValue
+                                                             } );
         controller.removed.connect(onControllerRemoved);
         controlledJointList.push(jointName);
         addControllerButton.updateEnabled();
@@ -75,10 +79,11 @@ CollapsibleGroupBox {
                     tooltip:"Add a controller for the joint"
                     enabled: false
                     onClicked: {
-                        var controllerCreated = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "addJointController", jointsCombo.currentText);
-                        if (controllerCreated)
-                            addController(jointsCombo.currentText)
+                        var jointName = jointsCombo.currentText;
+                        var currentPosition = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getCurrentPosition", jointName);
+                        addController(jointName, currentPosition);
                     }
+
                     function updateEnabled() {
                         enabled = (jointsListModel.count>0 && jointsCombo.currentIndex>=0 && controlledJointList.indexOf(jointsCombo.currentText) ==-1);
                     }

@@ -7,8 +7,9 @@ GroupBox {
     title : controllerName
 
     property var controllerName
-    property var mask
     property var sofaPythonInteractorName
+    property var mask
+    property var initialValue
 
     signal removed(string controllerName)
 
@@ -62,10 +63,10 @@ GroupBox {
     }
 
     Component.onCompleted: {
-        var currentPosition = sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "getCurrentPosition", controllerName);
+//        var currentPosition = sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "getCurrentPosition", controllerName);
         for (var i=0 ; i < mask.length ; i++) {
             if (mask[i]===1)
-                dofComponent.createObject(dofComponentContainer, { "index": i, "value": currentPosition[i] } );
+                dofComponent.createObject(dofComponentContainer, { "index": i, "value": initialValue[i] } );
         }
     }
 }

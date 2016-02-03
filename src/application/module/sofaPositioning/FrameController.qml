@@ -77,11 +77,12 @@ CollapsibleGroupBox {
         root.updateEnabled();
     }
 
-    function addController(controllerName, mask) {
+    function addController(controllerName, mask, initialValue) {
         var controller = dofControllerComponent.createObject(frameControllerParent, {
-                                                             "controllerName": controllerName,
-                                                             "mask": mask,
-                                                             "sofaPythonInteractorName": "frameControllerInteractor"
+                                                                 "controllerName": controllerName,
+                                                                 "sofaPythonInteractorName": "frameControllerInteractor",
+                                                                 "mask": mask,
+                                                                 "initialValue": initialValue
                                                          } );
     }
 
@@ -134,8 +135,9 @@ CollapsibleGroupBox {
                             }
 
                             var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", controllerName, frame1Name, frame2Name, mask);
+                            var currentPosition = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getCurrentPosition", controllerName);
                             if (controllerCreated)
-                                addController(controllerName, mask);
+                                addController(controllerName, mask, currentPosition);
                         }
                     }
                 }
