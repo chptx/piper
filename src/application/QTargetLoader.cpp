@@ -30,7 +30,7 @@ void QTargetLoader::process(hbm::TargetList const& targetList)
     for(hbm::FrameToFrameTarget const& target : targetList.frameToFrame) {
         QVariantList mask;
         for (bool m : target.mask())
-            mask.append(m);
+            mask.append((int)m);
         QVariantList value;
         for (std::size_t i = 0; i< target.mask().size(); ++i) {
             auto const& dof_val = target.value().find(i);
