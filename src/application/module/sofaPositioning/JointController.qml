@@ -80,6 +80,7 @@ CollapsibleGroupBox {
                     enabled: false
                     onClicked: {
                         var jointName = jointsCombo.currentText;
+                        // get the current joint position, even if the controller is not yet created
                         var currentPosition = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getCurrentPosition", jointName);
                         addController(jointName, currentPosition);
                     }
