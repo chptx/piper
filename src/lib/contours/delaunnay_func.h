@@ -1,6 +1,15 @@
 #ifndef PIPER_DelaunayFunc_H
 #define PIPER_DelaunayFunc_H
 
+#ifdef WIN32
+#	ifdef contours_EXPORTS
+#		define CONTOURS_EXPORT __declspec( dllexport )
+#	else
+#		define CONTOURS_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define CONTOURS_EXPORT
+#endif
 
 
 

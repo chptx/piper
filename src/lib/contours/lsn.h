@@ -1,12 +1,22 @@
 #ifndef LSN_H
 #define LSN_H
 
+#ifdef WIN32
+#	ifdef contours_EXPORTS
+#		define CONTOURS_EXPORT __declspec( dllexport )
+#	else
+#		define CONTOURS_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define CONTOURS_EXPORT
+#endif
+
 
 #include <iostream>
 #include <conio.h>
 #include <math.h>
 
-#define CONTOURS_EXPORT __declspec( dllexport )
+//#define CONTOURS_EXPORT __declspec( dllexport )
 
 
 
