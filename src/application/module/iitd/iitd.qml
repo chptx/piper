@@ -3,18 +3,10 @@ import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
 import QtQuick.Controls 1.2
 import QtQuick.Dialogs 1.1
+import QtQuick.Controls.Styles 1.2
 
 import piper.iitd 1.0
 
-
-
-import QtQuick.Controls.Styles 1.2
-
-
-
-import SofaBasics 1.0
-import SofaTools 1.0
-import SofaWidgets 1.0
 
 Item {
 
