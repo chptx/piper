@@ -295,11 +295,12 @@ Item {
                             onClicked: targetLoader.process("Default") // TODO: selection of a target list by name
                             QTargetLoader {
                                 id: targetLoader
-                                onNewJointTarget : {
-                                    console.log("targetLoader: onJoint:",jointName,value)
-                                    jointController.addController(jointName,value);
+                                property int nbTarget
+                                onStarted: { nbTarget=0; }
+                                onNewJointTarget : { jointController.addController(jointName, value); ++nbTarget;}
+                                onNewFrameToFrameTarget: { frameController.addController(frameSource, frameTarget, mask, value); ++nbTarget; }
+                                onFinished: { context.logInfo("Loaded "+nbTarget+" targets"); }
 
-                                }
                             }
                         }
                     }

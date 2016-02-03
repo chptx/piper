@@ -77,12 +77,26 @@ CollapsibleGroupBox {
         root.updateEnabled();
     }
 
-    function addController(controllerName, mask, initialValue) {
+    function addController(frameReference, frame, mask, initialValue) {
+        console.log("addController", frameReference, frame, mask, initialValue);
+        var controllerName = frameReference+"_to_"+frame;
+        for (var k=0; k< mask.length; ++k) {
+            controllerName += mask[k]===1?"_"+dofLabel[k]:"";
+        }
+
+        var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", controllerName, frameReference, frame, mask);
+        if (!controllerCreated)
+            return; // TODO print warning
+
+        var _initialValue = initialValue;
+        if (typeof _initialValue === 'undefined')
+            _initialValue = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getCurrentPosition", controllerName);
+
         var controller = dofControllerComponent.createObject(frameControllerParent, {
                                                                  "controllerName": controllerName,
                                                                  "sofaPythonInteractorName": "frameControllerInteractor",
                                                                  "mask": mask,
-                                                                 "initialValue": initialValue
+                                                                 "initialValue": _initialValue
                                                          } );
     }
 
@@ -119,9 +133,6 @@ CollapsibleGroupBox {
                         tooltip:"Add controller \"frame1 to frame2\""
                         enabled: false
                         onClicked: {
-                            var frame1Name = frame1Combo.currentText;
-                            var frame2Name = frame2Combo.currentText;
-                            var controllerName = frame1Name+"_to_"+frame2Name
                             var mask = [];
                             mask = mask.concat([dofXCheckBox.checked?1:0]);
                             mask = mask.concat([dofYCheckBox.checked?1:0]);
@@ -130,14 +141,14 @@ CollapsibleGroupBox {
                             mask = mask.concat([dofRyCheckBox.checked?1:0]);
                             mask = mask.concat([dofRzCheckBox.checked?1:0]);
 
-                            for (var k=0; k< mask.length; ++k) {
-                                controllerName += mask[k]===1?"_"+dofLabel[k]:"";
-                            }
+//                            mask = mask.concat([Boolean(dofXCheckBox.checked)]);
+//                            mask = mask.concat([Boolean(dofYCheckBox.checked)]);
+//                            mask = mask.concat([Boolean(dofZCheckBox.checked)]);
+//                            mask = mask.concat([Boolean(dofRxCheckBox.checked)]);
+//                            mask = mask.concat([Boolean(dofRyCheckBox.checked)]);
+//                            mask = mask.concat([Boolean(dofRzCheckBox.checked)]);
 
-                            var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", controllerName, frame1Name, frame2Name, mask);
-                            var currentPosition = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getCurrentPosition", controllerName);
-                            if (controllerCreated)
-                                addController(controllerName, mask, currentPosition);
+                            addController(frame1Combo.currentText, frame2Combo.currentText, mask);
                         }
                     }
                 }
