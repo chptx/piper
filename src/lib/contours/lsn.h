@@ -13,7 +13,6 @@
 
 
 #include <iostream>
-#include <conio.h>
 #include <math.h>
 
 //#define CONTOURS_EXPORT __declspec( dllexport )
