@@ -25,7 +25,7 @@ namespace piper {
 using namespace hbm;
 
 // explicit wrapping for Project::importModel because QtConcurrent::run does not support more than 5 parameters (6 required with the generic wrapClassMethodCall solution)
-void wrap_Project_importModel(Project *project, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit) {
+void wrap_Project_importModel(Project *project, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit) {
     try {
         project->importModel(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
     }
@@ -35,7 +35,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
 }
 
     void wrap_Project_addEnvironment(Project *project, std::string const& name, std::string const& filename,
-        std::string const& formatrulefile, std::string const& lengthUnit) {
+        std::string const& formatrulefile, units::Length lengthUnit) {
         try {
             project->addEnvironment(name, filename, formatrulefile, lengthUnit);
         }
@@ -118,7 +118,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
     }
 
     QString Context::modelLengthUnit()  {
-       return QString::fromStdString(project().model().metadata().lengthUnit());
+       return QString::fromStdString(project().model().metadata().lengthUnitStr());
     }
 
     void Context::clearProject()
@@ -184,7 +184,7 @@ void wrap_Project_importModel(Project *project, std::string const& formatrulesFi
                        << " | source: " << sourceModelFile.toLocalFile() << lendl;
 
         setOperationSignals(true, false, false);
-        operationWatcher().setFuture(QtConcurrent::run(&wrap_Project_importModel, &m_project, formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), lengthUnit.toStdString()));
+        operationWatcher().setFuture(QtConcurrent::run(&wrap_Project_importModel, &m_project, formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(), sourceModelFile.toLocalFile().toStdString(), units::strToLength.at(lengthUnit.toStdString())));
     }
 
     void Context::openProject(const QUrl& projectFile) {
@@ -211,7 +211,7 @@ void Context::setModelProperties(QString const& lengthUnit)
     emit modelChanged();
     m_project.target().convertToUnit(units::strToLength.at(lengthUnit.toStdString()));
     emit targetChanged();
-    m_project.environment().scaleEnvModels(lengthUnit.toStdString());
+    m_project.environment().scaleEnvModels(units::strToLength.at(lengthUnit.toStdString()));
     emit envChanged();
     Context::log() << INFO << "Changed lengthunit to " << lengthUnit << lendl;
 }
@@ -296,7 +296,7 @@ void Context::setModelProperties(QString const& lengthUnit)
         Context::log() << START << "Add environment model: " << envmodelFile.toLocalFile() << lendl;
 
         setOperationSignals(false, false, true);
-        m_operationWatcher.setFuture(QtConcurrent::run(&wrap_Project_addEnvironment, &m_project, name.toStdString(), envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), lengthUnit.toStdString()));
+        m_operationWatcher.setFuture(QtConcurrent::run(&wrap_Project_addEnvironment, &m_project, name.toStdString(), envmodelFile.toLocalFile().toStdString(), formatRulesFile.toLocalFile().toStdString(), units::strToLength.at(lengthUnit.toStdString())));
     }
 
     void Context::clearTarget()

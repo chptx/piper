@@ -15,7 +15,7 @@ class Model(SofaPython.sml.Model):
         SofaPython.sml.Model.__init__(self)
         self.name="piper"
         hbmModel = piper.sofa.project().model()
-        self.units["length"] = hbmModel.metadata().lengthUnit()
+        self.units["length"] = hbmModel.metadata().lengthUnitStr()
         # create solids from piper entities
         for entityName in hbmModel.metadata().entities().keys():
             entity = hbmModel.metadata().entity(entityName)

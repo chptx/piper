@@ -68,7 +68,7 @@ void Project::read(std::string const& projectFile)
     // todo: take care of format_rules delivered with piper app
     std::vector<std::vector<std::string>> v_env = m_env.read(projectFile);
     for (std::vector<std::vector<std::string>>::const_iterator it = v_env.begin(); it != v_env.end(); ++it) {
-        addEnvironment((*it)[0], (*it)[1], (*it)[2], (*it)[3]);
+        addEnvironment((*it)[0], (*it)[1], (*it)[2], units::strToLength.at((*it)[3]));
     }
     m_env.scaleEnvModels(model().metadata().lengthUnit());
 
@@ -84,7 +84,7 @@ void Project::read(std::string const& projectFile)
 
     // target
     m_target.parseXml(project.RootElement());
-    m_target.convertToUnit(units::strToLength.at(model().metadata().lengthUnit()));
+    m_target.convertToUnit(model().metadata().lengthUnit());
 
     // modules parameters
     m_moduleParameter.parseXml(project.RootElement());
@@ -158,7 +158,7 @@ void Project::saveModel(std::string const& modelFile)
 }
 
 
-void Project::importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit)
+void Project::importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit)
 {
     // validity check of the format rules file
     validateXml(formatrulesFile, "FormatRules.dtd");
@@ -183,7 +183,7 @@ void Project::loadTarget(std::string const& targetFile)
 {
     validateXml(targetFile, "target.dtd");
     m_target.read(targetFile);
-    m_target.convertToUnit(units::strToLength.at(m_model.metadata().lengthUnit()));
+    m_target.convertToUnit(m_model.metadata().lengthUnit());
 }
 
 void Project::saveTarget(std::string const& targetFile)
@@ -191,7 +191,7 @@ void Project::saveTarget(std::string const& targetFile)
     m_target.write(targetFile);
 }
 
-void Project::addEnvironment(std::string const& name, std::string const& envModelFile, std::string const& formatRulesFile, std::string const& lengthUnit) {
+void Project::addEnvironment(std::string const& name, std::string const& envModelFile, std::string const& formatRulesFile, units::Length lengthUnit) {
     validateXml(formatRulesFile, "FormatRules.dtd");
     environment().addModel(name, envModelFile, formatRulesFile, lengthUnit, model().metadata().lengthUnit());
 }

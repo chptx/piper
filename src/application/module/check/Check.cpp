@@ -55,7 +55,7 @@ void Check::check()
             out << FAILEDMSG <<  "Source model: " << source.filePath() << " does not exist" << endl;
 
         // units
-        out << INFO << "Units: length: " << QString::fromStdString(model.metadata().lengthUnit()) << endl;
+        out << INFO << "Units: length: " << QString::fromStdString(model.metadata().lengthUnitStr()) << endl;
 
         // entities
         out << INFO << "Entities (" << model.metadata().entities().size() << "): ";
@@ -210,7 +210,7 @@ void Check::check()
                 FEModel const& env=environment.getEnvironmentModel( *it).envmodel();
                 out << "(Nb nodes: " << env.getNbNode()
                     << " | elements: " << env.getNbElement1D() + env.getNbElement2D() + env.getNbElement3D()
-                    << " | Unit length: " << QString::fromStdString(environment.getEnvironmentModel(*it).lengthUnit())
+                    << " | Unit length: " << QString::fromStdString(units::lengthToStr.at(environment.getEnvironmentModel(*it).lengthUnit()))
                     << " )" << endl;
             }
         }

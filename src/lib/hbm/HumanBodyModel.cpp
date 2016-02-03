@@ -22,13 +22,13 @@ bool HumanBodyModel::empty() const
 
 
 
-void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit)
+void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit)
 {
     clear();
     m_metadata.setSource(formatrulesFile, modelrulesFile, sourceModelFile);
-    m_fem.parseMesh( m_metadata);
-    m_metadata.setLengthUnit(lengthUnit);
-	m_fem.normalizedFrame( lengthUnit);
+    m_fem.parseMesh(m_metadata);
+    m_metadata.lengthUnit() = lengthUnit;
+    m_fem.normalizedFrame(lengthUnit);
 }
 
 void HumanBodyModel::read(std::string const& file)

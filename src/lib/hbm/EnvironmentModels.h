@@ -91,7 +91,7 @@ public:
 	*  \param formatrulesFile: format rule file to parse the environement model	
 	*
 	*/
-	bool addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, std::string const& lengthUnit);
+    bool addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, units::Length lengthUnit);
 	/*!
 	*  \brief add of environement model and scale node coordinates to a target length unit
 	*
@@ -102,7 +102,7 @@ public:
 	*  \param formatrulesFile: format rule file to parse the environement model	*
 	*  \param targetlenghtunit: format rule file to parse the environement model	*
 	*/
-	bool addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, std::string const& lengthUnit, std::string const& targetlenghtunit);
+    bool addModel(std::string const& name, std::string const& file, std::string const& formatrulesFile, units::Length lengthUnit, units::Length targetlenghtunit);
 
 	/*!
 	*  \brief get of environment model identified by its name
@@ -139,19 +139,19 @@ public:
 	*  read and import environment models from xml file
 	*
 	*/
-	void readandImport(const std::string& file, std::string const& targetlenghtunit="mm");
+    void readandImport(const std::string& file, units::Length targetlenghtunit);
     /*!
     *  \brief scale all envirronments models according to a target unit
     *
     *  read and import environment models from xml file
     *
     */
-    void scaleEnvModels( std::string const& targetlenghtunit = "mm");
+    void scaleEnvModels(units::Length targetlenghtunit);
 private:
 	MapEnvironmentModel m_models;
 
-	void addModel(const std::vector<std::vector<std::string>>& info, std::string const& targetlenghtunit);
-	void addModel(const std::vector<std::string>& info, std::string const& targetlenghtunit);
+    void addModel(const std::vector<std::vector<std::string>>& info, units::Length targetlenghtunit);
+    void addModel(const std::vector<std::string>& info, units::Length targetlenghtunit);
 
 };
 

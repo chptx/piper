@@ -17,7 +17,7 @@ protected:
     virtual void SetUp()
     {
         hbm::Node(); //to force offset id
-        hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/description_empty_model.pmr", "data/data_test_optim.dyn", "mm");
+        hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/description_empty_model.pmr", "data/data_test_optim.dyn", piper::units::Length::mm);
         //hbm.fem().writeModel("data/data_test_optim.vtu");
         //myOptimizer.setMesh(hbm.fem());
         //hbm.fem().setMeshDef_INDEX();

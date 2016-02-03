@@ -53,13 +53,13 @@ public:
     void loadModel(std::string const& modelFile);
     void saveModel(std::string const& modelFile);
 
-    void importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, std::string const& lengthUnit);
+    void importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit);
     void exportModel(std::string const& directory);
 
     std::string const& bodyDimDBFileName() const { return m_bodyDimDBFileName; }
     void setBodyDimDBFileName(std::string filename) { m_bodyDimDBFileName = filename; }
 
-    void addEnvironment(std::string const& name, std::string const& envModelFile, std::string const& formatRulesFile, std::string const& lengthUnit);
+    void addEnvironment(std::string const& name, std::string const& envModelFile, std::string const& formatRulesFile, units::Length lengthUnit);
 
 private:
 

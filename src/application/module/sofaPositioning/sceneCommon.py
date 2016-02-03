@@ -50,7 +50,7 @@ def init() :
     frameControllers.clear()
     landmarks.clear()
     controllableFrames.clear()
-    SofaPython.units.setLocalUnits(length=piper.sofa.project().model().metadata().lengthUnit())
+    SofaPython.units.setLocalUnits(length=piper.sofa.project().model().metadata().lengthUnitStr())
     global model
     model = SofaPiper.sml.Model()
     global scene

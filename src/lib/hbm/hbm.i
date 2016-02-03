@@ -27,6 +27,7 @@
 #include "EntityContact.h"
 #include "Landmark.h"
 #include "EnvironmentModels.h"
+#include "units/units.h"
 #include "target.h"
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
@@ -53,6 +54,11 @@ namespace std {
 }
 
 namespace piper {
+
+namespace units {
+enum class Length {m, dm, cm, mm};
+}
+
 namespace hbm {
 
 typedef unsigned int Id;
@@ -198,7 +204,8 @@ typedef std::map<std::string, piper::hbm::EntityContact> ContactCont;
 typedef std::map<std::string, piper::hbm::Landmark> LandmarkCont;
 typedef std::map<piper::hbm::Id, piper::hbm::InteractionControlPoint> InteractionControlPointCont;
 
-std::string const& lengthUnit() const;
+piper::units::Length lengthUnit() const;
+std::string lengthUnitStr() const;
 
 EntityCont const& entities() const;
 piper::hbm::Entity const& entity(const std::string& entityname) const;
@@ -226,12 +233,20 @@ public:
 
 };
 
+%nodefaultctor TargetUnit;
+%nodefaultdtor TargetUnit;
+
+class TargetUnit {
+public:
+    piper::units::Length lengthUnit;
+};
+
 class FixedBoneTarget : public AbstractTarget {
 public:
     std::string bone;
 };
 
-class AbstractRigidTransformationTarget : public AbstractTarget {
+class AbstractRigidTransformationTarget : public AbstractTarget, public TargetUnit {
 public:
     typedef std::map<unsigned int, double> ValueType;
     ValueType const& value() const;

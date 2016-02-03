@@ -37,7 +37,7 @@ TEST(HumanBodyModel_test, doubleread) {
 
 TEST(HumanBodyModel_test, setSource) {
 	HumanBodyModel hbm;
-    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", "mm");
+    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", piper::units::Length::mm);
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 	EXPECT_EQ(4, hbm.metadata().landmarks().size());
@@ -49,7 +49,7 @@ TEST(HumanBodyModel_test, new_model_parse) {
 	std::string sourceModelDescrFile="data/model_01_description_LSDyna.pmr";
 	std::string ruleFile="../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr";
     HumanBodyModel hbm;
-    hbm.setSource(ruleFile, sourceModelDescrFile, sourceModelFile, "mm");
+    hbm.setSource(ruleFile, sourceModelDescrFile, sourceModelFile, piper::units::Length::mm);
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	// entities
 	EXPECT_EQ(4, hbm.metadata().entities().size());
@@ -130,7 +130,7 @@ TEST(HumanBodyModel_test, write) {
 TEST(HumanBodyModel_test, new_write_read)
 {
 	HumanBodyModel hbm;
-    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", "mm");
+    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", piper::units::Length::mm);
 
 	//read ls-dyna
 	std::size_t nbNode = hbm.fem().getNbNode();
@@ -230,7 +230,7 @@ TEST(getEntityNodesIds, HumanBodyModel_test) {
 TEST(HumanBodyModel_test, updated_model)
 {
 	HumanBodyModel hbm;
-    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", "mm");
+    hbm.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", "data/model_01.dyn", piper::units::Length::mm);
 
 	//read ls-dyna
 	unsigned int nbNode = hbm.fem().getNbNode();
@@ -262,7 +262,7 @@ TEST(HumanBodyModel_test, updated_model)
 
 	HumanBodyModel hbm2;
 	tmp /= "model_01.dyn";
-	hbm2.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", tmp.string(), "mm");
+    hbm2.setSource("../../../../share/formatrules/Formatrules_LSDyna_Fixed.pfr", "data/model_01_description_LSDyna.pmr", tmp.string(), piper::units::Length::mm);
 
 
 

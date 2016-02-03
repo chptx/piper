@@ -73,7 +73,7 @@ namespace piper {
                     initialValuesVect.push_back(std::make_pair(valuesNameVect.at(i).toStdString(), initialValuesQList.toList().at(i).toDouble()));
             }
 
-            _bodyDb->_conv.outputLengthUnit = Context::instance().project().model().metadata().lengthUnit();
+            _bodyDb->_conv.outputLengthUnit = Context::instance().project().model().metadata().lengthUnitStr();
             _bodyDb->_conv.outputWeightUnit = std::string("kg"); //TODOThomasD : ajouter ces unit au modele HBM
             _bodyDb->_conv.outputAgeUnit = std::string("month"); //TODOThomasD : ajouter ces unit au modele HBM
 
@@ -267,9 +267,9 @@ namespace piper {
 
         QList<double > BodyDimTargetGen::variableRange(QString subject, QString equation, QString variable){
             QList<double> range;
-            _bodyDb->_conv.outputLengthUnit = Context::instance().project().model().metadata().lengthUnit();
-            _bodyDb->_conv.outputWeightUnit = std::string("kg"); //TODOThomasD : ajouter ces unit au modele HBM
-            _bodyDb->_conv.outputAgeUnit = std::string("month"); //TODOThomasD : ajouter ces unit au modele HBM
+            _bodyDb->_conv.outputLengthUnit = Context::instance().project().model().metadata().lengthUnitStr();
+            _bodyDb->_conv.outputWeightUnit = std::string("kg"); //TODOThomasD : ajouter ces unit au modele HBM et libunit
+            _bodyDb->_conv.outputAgeUnit = std::string("month"); //TODOThomasD : ajouter ces unit au modele HBM et libunit
 
             if (equationHasVariable(subject, equation, variable).toBool()){
                 double rangemin = _bodyDb->m_subjects.at(subject.toStdString()).m_equations.at(equation.toStdString()).m_variables.at(variable.toStdString())._range._min;

@@ -14,6 +14,8 @@
 #include <string>
 #include <map>
 
+#include <units/units.h>
+
 #include "Landmark.h"
 #include "ControlPoint.h"
 #include "Entity.h"
@@ -92,7 +94,9 @@ public:
     std::string meshPath() const;
 
     void setLengthUnit(std::string const& unit);
-    std::string const& lengthUnit() const {return m_lengthUnit;}
+    std::string lengthUnitStr() const;
+    units::Length lengthUnit() const {return m_lengthUnit;}
+    units::Length & lengthUnit() {return m_lengthUnit;}
 
     LandmarkCont const& landmarks() const;
     Landmark& landmark(std::string const& name);
@@ -145,6 +149,7 @@ public:
      * @return @param path if @param path is absolute, or compose modelPath() with @param path if it is relative
      */
     std::string absolutePath(std::string const& path) const;
+
 private:
 
     void updateModelPath(std::string const& file);
@@ -153,10 +158,10 @@ private:
     std::string m_modelPath;
     std::string m_source;
     std::string m_mesh;
+    units::Length m_lengthUnit;
 	std::string m_rules;
     std::string m_sourceFormat;
 	std::string m_nameFormat;
-    std::string m_lengthUnit; ///< string representation of the length unit of the model (m,dm,cm,mm)
     LandmarkCont m_landmarks;
     InteractionControlPointCont m_controlPoints;
     EntityCont m_entities;

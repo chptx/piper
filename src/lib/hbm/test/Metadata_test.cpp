@@ -28,7 +28,7 @@ protected:
     }
 
     void checkUnits() {
-        EXPECT_EQ("cm", metadata.lengthUnit());
+        EXPECT_EQ(piper::units::Length::cm, metadata.lengthUnit());
     }
 
     void checkEntity() {

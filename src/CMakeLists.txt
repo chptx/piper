@@ -119,7 +119,7 @@ if(WIN32)
     set(CMAKE_PREFIX_PATH "${SWIG_search_DIR};${CMAKE_PREFIX_PATH}")
 endif()
 
-find_package(SWIG)
+find_package(SWIG 3 REQUIRED)
 set(CMAKE_SWIG_FLAGS "-I${CMAKE_SOURCE_DIR}/swig")
 
 find_package(PythonLibs REQUIRED)
