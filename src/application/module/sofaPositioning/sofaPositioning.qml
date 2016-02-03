@@ -262,8 +262,15 @@ Item {
                 id: targetLoadSave
                 implicitWidth: 0
                 Layout.fillWidth: true
-
                 title: "Target"
+
+                ListModel {
+                    id: targetListModel
+                    ListElement {
+                        name: "Default"
+                    }
+                }
+
                 ColumnLayout {
                     width: parent.width
                     GroupBox {
@@ -283,7 +290,8 @@ Item {
 //                                    checked: false
 //                                }
                             Button {
-                                text: "Save target list"
+                                text: "Save"
+                                tooltip: "Save target list"
                                 onClicked: sofaScene.sofaPythonInteractor.call("targetInteractor", "save", false, targetUserDefined.checked)
                             }
                         }
@@ -292,21 +300,31 @@ Item {
                     GroupBox {
                         Layout.fillWidth: true
                         title: "Load"
-                        Button {
-                            text: "Load target list"
-                            onClicked: targetLoader.process("Default") // TODO: selection of a target list by name
-                            QTargetLoader {
-                                id: targetLoader
-                                property int nbTarget
-                                onStarted: { nbTarget=0; }
-                                onFixedBone: {
-                                    fixedBonesTableView.selection.select(fixedBonesTableView.fixedBonesArray.indexOf(boneName));
-                                    ++nbTarget;
-                                }
-                                onNewJointTarget : { jointController.addController(jointName, value); ++nbTarget;}
-                                onNewFrameToFrameTarget: { frameController.addController(frameSource, frameTarget, mask, value); ++nbTarget; }
-                                onFinished: { context.logInfo("Loaded "+nbTarget+" targets"); }
 
+                        GridLayout {
+                            width: parent.width
+                            columns: 2
+                            ComboBox {
+                                model: targetListModel
+                            }
+
+                            Button {
+                                text: "Load"
+                                tooltip: "Load target list"
+                                onClicked: targetLoader.process("Default") // TODO: selection of a target list by name
+                                QTargetLoader {
+                                    id: targetLoader
+                                    property int nbTarget
+                                    onStarted: { nbTarget=0; }
+                                    onFixedBone: {
+                                        fixedBonesTableView.selection.select(fixedBonesTableView.fixedBonesArray.indexOf(boneName));
+                                        ++nbTarget;
+                                    }
+                                    onNewJointTarget : { jointController.addController(jointName, value); ++nbTarget;}
+                                    onNewFrameToFrameTarget: { frameController.addController(frameSource, frameTarget, mask, value); ++nbTarget; }
+                                    onFinished: { context.logInfo("Loaded "+nbTarget+" targets"); }
+
+                                }
                             }
                         }
                     }
