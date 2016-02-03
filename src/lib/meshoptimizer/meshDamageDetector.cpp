@@ -21,6 +21,9 @@
 #include "vtkTriangleFilter.h"
 
 #include "lib/hbm/vtkSelectionTools.h"
+#include "vtkExtractSelectedIds.h"
+#include "vtkSelection.h"
+#include "vtkSelectionNode.h"
 
 
 using namespace boost::container;
@@ -96,22 +99,21 @@ namespace piper {
 			damagedClusters.clear();
 		}
 
-		void meshDamageDetector::setOriginalModel(vtkPolyData *original) { this->original = original; }
-		void meshDamageDetector::setDeformedModel(vtkPolyData *deformed) { this->deformed = deformed; }
-		vtkPolyData *meshDamageDetector::getOriginalModelPolys() { return this->original; }
-		vtkPolyData *meshDamageDetector::getDeformedModelPolys() { return this->deformed; }
-		piper::hbm::FEModelVTK *meshDamageDetector::getOriginalModel() { return &(this->m_modelOrig); }
-		piper::hbm::FEModelVTK *meshDamageDetector::getDeformedModel() { return &(this->m_model); }
+		void meshDamageDetector::SetOriginalModel(vtkPolyData *original) { this->original = original; }
+		void meshDamageDetector::SetDeformedModel(vtkPolyData *deformed) { this->deformed = deformed; }
+		vtkPolyData *meshDamageDetector::GetOriginalModelPolys() { return this->original; }
+		vtkPolyData *meshDamageDetector::GetDeformedModelPolys() { return this->deformed; }
+		piper::hbm::FEModelVTK *meshDamageDetector::GetOriginalModel() { return &(this->m_modelOrig); }
+		piper::hbm::FEModelVTK *meshDamageDetector::GetDeformedModel() { return &(this->m_model); }
 
-		void meshDamageDetector::setDihedralAngleDifThreshold(double threshold) { this->dihedralAngleDifThreshold = threshold; }
-		void meshDamageDetector::setDamageSizeDef(double damagedClusterSizeDef) { this->damagedClusterSizeDef = damagedClusterSizeDef; }
+		void meshDamageDetector::SetDihedralAngleDifThreshold(double threshold) { this->dihedralAngleDifThreshold = threshold; }
+		void meshDamageDetector::SetDamageSizeDef(double damagedClusterSizeDef) { this->damagedClusterSizeDef = damagedClusterSizeDef; }
 
-		vector<vector<int>> meshDamageDetector::getClusters() { return this->clusters; }
-		vector<int> meshDamageDetector::getDamagedClustersIDs() { return this->damagedClusters; }
+		vector<vector<int>> meshDamageDetector::GetClusters() { return this->clusters; }
+		vector<int> meshDamageDetector::GetDamagedClustersIDs() { return this->damagedClusters; }
 
 		void meshDamageDetector::computeQuality()
 		{
-			std::cout << "in damage detection" << endl;
 			if (m_fem == nullptr || m_fem_Orig == nullptr)	return;
 			// create geometrical representation of the fem meshes
 			if (original == nullptr || deformed == nullptr)
@@ -121,13 +123,50 @@ namespace piper {
 				original = m_modelOrig.get2DElements();
 				deformed = m_model.get2DElements();
 			}
-
-			std::cout << "params - diheAngle: " << dihedralAngleDifThreshold << "clusterSize: " << damagedClusterSizeDef << endl;
-			std::cout << "generating clusters" << endl;
 			generateClusters();
-			std::cout << "identifying clusters" << endl;
 			identifyDamagedClusters();
-			std::cout << "identified " << damagedClusters.size() << "clusters" << endl;
+		}
+
+		/// <summary>
+		/// Creates a new vtkUnstructuredGrid instance for each of the damaged clusters.
+		/// </summary>
+		/// <returns>An array of pointers to the meshes representing the damaged clusters.
+		/// Note that each has separate and unique points and cells arrays, so their indices do not match the indices of the parent mesh.</returns>
+		vector<vtkSmartPointer<vtkUnstructuredGrid>> meshDamageDetector::CreateDamagedClustersAsUnstrGrids()
+		{
+			vector<vtkSmartPointer<vtkUnstructuredGrid>> ret;
+
+			vtkSmartPointer<vtkSelection> selector = vtkSmartPointer<vtkSelection>::New();
+			vtkSmartPointer<vtkSelectionNode> selectNode = vtkSmartPointer<vtkSelectionNode>::New();
+
+			selectNode->SetFieldType(vtkSelectionNode::CELL);
+			selectNode->SetContentType(vtkSelectionNode::INDICES);
+			selector->AddNode(selectNode);
+			for (auto iter = damagedClusters.begin(); iter != damagedClusters.end(); iter++)
+			{
+				auto currCluster = clusters[*iter];
+				vtkSmartPointer<vtkIdTypeArray> ids =
+					vtkSmartPointer<vtkIdTypeArray>::New();
+				ids->SetNumberOfComponents(1);
+
+				// Set values
+				for (auto it = currCluster.begin(); it != currCluster.end(); it++)
+					ids->InsertNextValue(*it);
+				selectNode->SetSelectionList(ids);
+
+				// extract the selected cells from the deformed mesh
+				vtkSmartPointer<vtkExtractSelectedIds> extractor = vtkSmartPointer<vtkExtractSelectedIds>::New();
+				extractor->SetInputData(0, deformed);
+				extractor->SetInputData(1, selector);
+				extractor->Update();
+
+				vtkSmartPointer<vtkUnstructuredGrid> clusterMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
+				clusterMesh->DeepCopy(extractor->GetOutput()); // make a copy of the result
+				std::cout << "No of cells in cluster: " << clusterMesh->GetNumberOfCells() << std::endl;
+				ret.push_back(clusterMesh); // store the pointer to the result
+			}
+			std::cout << "no of damaged cluster meshes: " << ret.size();
+			return ret;
 		}
 
 		/// <summary>

@@ -26,6 +26,7 @@
 #include "vtkPolyData.h"
 #include "lib/hbm/vtkSelectionTools.h"
 #include "vtkFloatArray.h"
+#include "vtkOBBTree.h"
 
 using namespace piper::hbm;
 using namespace piper::meshoptimizer;
@@ -425,9 +426,9 @@ namespace piper {
 					{
 						VtkDisplay disp;
 						meshDamageDetector *mdd = (meshDamageDetector *) myoptimizer->getMeshQualityComputer();
-						vtkPolyData *model = mdd->getDeformedModelPolys();
-						vector<int> damagedIDs = mdd->getDamagedClustersIDs();
-						vector<vector<int>> clusters = mdd->getClusters();
+						vtkPolyData *model = mdd->GetDeformedModelPolys();
+						vector<int> damagedIDs = mdd->GetDamagedClustersIDs();
+						vector<vector<int>> clusters = mdd->GetClusters();
 
 						vtkSmartPointer<vtkIntArray> colors =
 							vtkSmartPointer<vtkIntArray>::New();
@@ -442,7 +443,7 @@ namespace piper {
 						vtkSmartPointer<vtkLookupTable> lut;
 						vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
 
-						bool visualizeDamageID = false;
+						bool visualizeDamageID = true;
 						if (visualizeDamageID)
 						{
 							// now go through the damaged clusters and mark the damaged elements
@@ -475,9 +476,39 @@ namespace piper {
 							lut = st->CreateColorLUT(colorValues, colors);
 						}
 						model->GetCellData()->SetScalars(colors);
-
-
 						disp.AddVtkPointSet(model, lut, "name");
+
+						vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = mdd->CreateDamagedClustersAsUnstrGrids();
+						std::cout << "after damagedclus generated, count: " << damagedClusterMeshes.size() << std::endl;
+						double origin[3];
+						double axes[3][3];
+						double size[3];
+						// for each damaged mesh, compute the bounding box and visualize it in the display
+						int k = 0;
+						std::stringstream name;
+						for (auto it = damagedClusterMeshes.begin(); it != damagedClusterMeshes.end(); it++, k++)
+						{
+							std::cout << "start loop, no of points: " << (*it)->GetNumberOfCells() << std::endl;
+							
+							vtkOBBTree::ComputeOBB((*it)->GetPoints(), origin, axes[0], axes[1], axes[2], size);
+							std::cout << "OBB computed" << std::endl;
+							vtkSmartPointer<vtkPolyData> OBB = vtkSmartPointer<vtkPolyData>::New();
+							OBB->Allocate();
+							std::cout << "poly allocated" << std::endl;
+							vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
+							pts->Initialize();
+							OBB->SetPoints(pts);
+							std::cout << "pts obtained, ";
+							std::cout << "pts no: " << pts->GetNumberOfPoints();
+							
+							vtkSelectionTools::GeneratePolygonOBBRepresentation(origin, axes, OBB);
+							std::cout << "generated OBB poly" << std::endl;
+							name << "dmgCluster" << k << "OBB";
+							disp.AddVtkPointSet(OBB, name.str());
+							std::cout << "addedvtkPointSet OBB poly" << std::endl;
+						}
+
+						std::cout << "loop end" << std::endl;
 						disp.Start();
 					}
                 }

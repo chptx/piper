@@ -78,8 +78,16 @@ namespace piper {
 			/// Selects everything of the input data that is inside of a given box . Writes the result to the SELECTED_PRIMITIVES scalar arrays.
 			/// </summary>
 			/// <param name="origin">An arbitrary point of the box to use as the reference point.</param>
-			/// <param name="axesEnpoints">Another three points, each effectively being an endpoint of one of the edges connected to origin.</param>
-			void SelectByOrientedBox(double origin[3], double axesEnpoints[3][3]);
+			/// <param name="axes">Axis vectors, each effectively representing an endpoint (origin+axes[i]=endpoint) of one of the edges connected to origin.</param>
+			void SelectByOrientedBox(double origin[3], double axes[3][3]);
+			
+			/// <summary>
+			/// Creates a visualizable representation of a bounding box.
+			/// </summary>
+			/// <param name="origin">An arbitrary point of the box to use as the reference point.</param>
+			/// <param name="axes">Axis vectors, each effectively representing an endpoint (origin+axes[i]=endpoint) of one of the edges connected to origin.</param>
+			/// <param name="output">The polydata that will containt the box' geometry.</param>
+			static void GeneratePolygonOBBRepresentation(double origin[3], double axes[3][3], vtkSmartPointer<vtkPolyData> output);
 
 
 			/// <summary>

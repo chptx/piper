@@ -6,6 +6,7 @@
 #include "vtkDataSet.h"
 #include "vtkPointData.h"
 #include "vtkCellData.h"
+#include "vtkCellArray.h"
 #include "vtkSignedCharArray.h"
 #include "vtkMath.h"
 
@@ -64,6 +65,7 @@ namespace piper {
 		int vtkSelectionTools::RequestDataObject(vtkInformation* request, vtkInformationVector** inputVector, vtkInformationVector* outputVector)
 		{
 			// TODO
+			return 1;
 		}
 
 
@@ -71,31 +73,27 @@ namespace piper {
 		/// Selects everything of the input data that is inside of a given box . Writes the result to the output variable.
 		/// </summary>
 		/// <param name="origin">An arbitrary point of the box to use as the reference point.</param>
-		/// <param name="axesEnpoints">Another three points, each effectively being an endpoint of one of the edges connected to origin.</param>
-		void vtkSelectionTools::SelectByOrientedBox(double origin[3], double axesEnpoints[3][3])
+		/// <param name="axes">Axis vectors, each effectively representing an endpoint (origin+axes[i]=endpoint) of one of the edges connected to origin.</param>
+		void vtkSelectionTools::SelectByOrientedBox(double origin[3], double axes[3][3])
 		{
 			// create a representation of the box as six planes
 			double planePoints[6][3];
 			double planeNormals[6][3];
-			double edgeVector[3][3];
-			vtkMath::Subtract(axesEnpoints[0], origin, edgeVector[0]); // edgeVector0 = axesEndpoints[0] - origin
-			vtkMath::Subtract(axesEnpoints[1], origin, edgeVector[1]); // edgeVector1 = axesEndpoints[1] - origin
-			vtkMath::Subtract(axesEnpoints[2], origin, edgeVector[2]); // edgeVector2 = axesEndpoints[2] - origin
 			for (int i = 0; i < 3; i++)
 			{
-				// first three planes can use the origin, the other three can use the other three vertices, one for each remaining plane
+				// first three planes can use the origin, the other three can use the endpoints of the axes, one for each remaining plane
 				planePoints[i][0] = origin[0];
 				planePoints[i][1] = origin[1];
 				planePoints[i][2] = origin[2];
-				planePoints[i + 3][0] = axesEnpoints[i][0];
-				planePoints[i + 3][1] = axesEnpoints[i][1];
-				planePoints[i + 3][2] = axesEnpoints[i][2];
+				planePoints[i + 3][0] = origin[0] + axes[i][0];
+				planePoints[i + 3][1] = origin[1] + axes[i][1];
+				planePoints[i + 3][2] = origin[2] + axes[i][2];
 
-				vtkMath::Cross(edgeVector[i], edgeVector[(i + 1) % 3], planeNormals[i]);
+				vtkMath::Cross(axes[i], axes[(i + 1) % 3], planeNormals[i]);
 				// check that the normal is pointing outside - the axesEndpoints can be in arbitrary order so there is no other way but to check
 				// it should be pointing in the other direction that the third axesEndpoint is. If it is not, flip it.
 				int oppNormalIndex = ((i + 2) % 3) + 3; // index of the endpoint that belongs to the plane opposite to this one
-				if (vtkMath::Dot(edgeVector[oppNormalIndex], planeNormals[i]) < 0)
+				if (vtkMath::Dot(axes[oppNormalIndex], planeNormals[i]) < 0)
 					vtkMath::MultiplyScalar(planeNormals[i], -1);
 				
 				// the opposite plane will have the same normal, just flipped, so set it now. the opposite plane belongs to axesEndpoint i+2
@@ -113,22 +111,110 @@ namespace piper {
 					vtkPointSet *data = vtkPointSet::SafeDownCast(input);
 					switch (this->targetType)
 					{
-					case SELECTION_TARGET::NODES:
-						vtkPoints *dataPoints = data->GetPoints();
-						vtkIntArray *ret = 0;
-						// select all points by checking them against all planes of the box, using the clipMask to reduce the number of tested points in each iteration
-						for (int i = 0; i < 6; i++)
-							ret = selectPointsByClipPlane(planeNormals[i], planePoints[i], dataPoints, ret);
-						markPointsAsSelected(data, ret);
-						break;
-					case SELECTION_TARGET::ELEMENTS:
-						//TODO - same as points, then just select all elements connected to the points inside the box?
-						// not the most precise, but should be sufficient for the users and is easier to implement
-						break;
+						case SELECTION_TARGET::NODES:
+						{
+							vtkPoints *dataPoints = data->GetPoints();
+							vtkIntArray *ret = 0;
+							// select all points by checking them against all planes of the box, using the clipMask to reduce the number of tested points in each iteration
+							for (int i = 0; i < 6; i++)
+								ret = selectPointsByClipPlane(planeNormals[i], planePoints[i], dataPoints, ret);
+							markPointsAsSelected(data, ret);
+							break;
+						}
+						case SELECTION_TARGET::ELEMENTS:
+							//TODO - same as points, then just select all elements connected to the points inside the box?
+							// not the most precise, but should be sufficient for the users and is easier to implement
+							break;
 					}
 				}
 				// else it is not a pointSet we dont process it, maybe print a warning? should never happen though
 			}
+		}
+		
+		/// <summary>
+		/// Creates a visualizable representation of a bounding box.
+		/// More or less copy-pasted from vtkOBBTree "GeneratePolygons".
+		/// </summary>
+		/// <param name="origin">An arbitrary point of the box to use as the reference point.</param>
+		/// <param name="axes">Axis vectors, each effectively representing an endpoint (origin+axes[i]=endpoint) of one of the edges connected to origin.</param>
+		/// <param name="output">The polydata that will containt the box' geometry.</param>
+		void vtkSelectionTools::GeneratePolygonOBBRepresentation(double origin[3], double axes[3][3], vtkSmartPointer<vtkPolyData> output)
+		{
+			double x[3];
+			vtkIdType cubeIds[8];
+			vtkIdType ptIds[4];
+			std::cout << " in"<< std::endl;
+			vtkPoints *pts = output->GetPoints();
+			std::cout << "pts no: " << pts->GetNumberOfPoints();
+			std::cout << " no of cells: " << output->GetNumberOfCells() << std::endl;
+
+			x[0] = origin[0];
+			x[1] = origin[1];
+			x[2] = origin[2];
+			cubeIds[0] = pts->InsertNextPoint(x);
+
+			x[0] = origin[0] + axes[0][0];
+			x[1] = origin[1] + axes[0][1];
+			x[2] = origin[2] + axes[0][2];
+			cubeIds[1] = pts->InsertNextPoint(x);
+
+			x[0] = origin[0] + axes[1][0];
+			x[1] = origin[1] + axes[1][1];
+			x[2] = origin[2] + axes[1][2];
+			cubeIds[2] = pts->InsertNextPoint(x);
+
+			x[0] = origin[0] + axes[0][0] + axes[1][0];
+			x[1] = origin[1] + axes[0][1] + axes[1][1];
+			x[2] = origin[2] + axes[0][2] + axes[1][2];
+			cubeIds[3] = pts->InsertNextPoint(x);
+
+			x[0] = origin[0] + axes[2][0];
+			x[1] = origin[1] + axes[2][1];
+			x[2] = origin[2] + axes[2][2];
+			cubeIds[4] = pts->InsertNextPoint(x);
+
+			x[0] = origin[0] + axes[0][0] + axes[2][0];
+			x[1] = origin[1] + axes[0][1] + axes[2][1];
+			x[2] = origin[2] + axes[0][2] + axes[2][2];
+			cubeIds[5] = pts->InsertNextPoint(x);
+
+			x[0] = origin[0] + axes[1][0] + axes[2][0];
+			x[1] = origin[1] + axes[1][1] + axes[2][1];
+			x[2] = origin[2] + axes[1][2] + axes[2][2];
+			cubeIds[6] = pts->InsertNextPoint(x);
+
+			x[0] = origin[0] + axes[0][0] + axes[1][0]
+				+ axes[2][0];
+			x[1] = origin[1] + axes[0][1] + axes[1][1]
+				+ axes[2][1];
+			x[2] = origin[2] + axes[0][2] + axes[1][2]
+				+ axes[2][2];
+			cubeIds[7] = pts->InsertNextPoint(x);
+
+
+			ptIds[0] = cubeIds[0]; ptIds[1] = cubeIds[2];
+			ptIds[2] = cubeIds[3]; ptIds[3] = cubeIds[1];
+			output->InsertNextCell(VTK_QUAD, 4, ptIds);
+
+			ptIds[0] = cubeIds[0]; ptIds[1] = cubeIds[1];
+			ptIds[2] = cubeIds[5]; ptIds[3] = cubeIds[4];
+			output->InsertNextCell(VTK_QUAD, 4, ptIds);
+
+			ptIds[0] = cubeIds[0]; ptIds[1] = cubeIds[4];
+			ptIds[2] = cubeIds[6]; ptIds[3] = cubeIds[2];
+			output->InsertNextCell(VTK_QUAD, 4, ptIds);
+
+			ptIds[0] = cubeIds[1]; ptIds[1] = cubeIds[3];
+			ptIds[2] = cubeIds[7]; ptIds[3] = cubeIds[5];
+			output->InsertNextCell(VTK_QUAD, 4, ptIds);
+
+			ptIds[0] = cubeIds[4]; ptIds[1] = cubeIds[5];
+			ptIds[2] = cubeIds[7]; ptIds[3] = cubeIds[6];
+			output->InsertNextCell(VTK_QUAD, 4, ptIds);
+
+			ptIds[0] = cubeIds[2]; ptIds[1] = cubeIds[6];
+			ptIds[2] = cubeIds[7]; ptIds[3] = cubeIds[3];
+			output->InsertNextCell(VTK_QUAD, 4, ptIds);
 		}
 
 
@@ -247,7 +333,7 @@ namespace piper {
 		/// - you can set clipMask = to the result of the previous selectPointsByClipPlane call. If you are clipping by only one plane,
 		/// leave clipMask at the default value = 0, this way all points in "data" will be checked for selection.</param>
 		/// <returns>Vector of point IDs that are selected.</returns>
-		vtkSmartPointer<vtkIntArray> vtkSelectionTools::selectPointsByClipPlane(double normal[3], double pointInPlane[3], vtkPoints *data, vtkIntArray *clipMask = 0)
+		vtkSmartPointer<vtkIntArray> vtkSelectionTools::selectPointsByClipPlane(double normal[3], double pointInPlane[3], vtkPoints *data, vtkIntArray *clipMask)
 		{
 			vtkSmartPointer<vtkIntArray> selected = vtkSmartPointer<vtkIntArray>::New();
 			selected->Initialize();

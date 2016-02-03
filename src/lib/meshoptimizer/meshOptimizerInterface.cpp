@@ -44,9 +44,9 @@ namespace piper {
 			switch (m_metricType)
 			{
 				case METRIC_TYPE::SURFSMOOTH :
-					((meshDamageDetector *)m_quality)->setDamageSizeDef
+					((meshDamageDetector *)m_quality)->SetDamageSizeDef
 						(thresholds.at(meshoptimizer::QualityMetrics::MSHDMGDETECTOR_ClusterSizeBoundaryPercentage));
-					((meshDamageDetector *)m_quality)->setDihedralAngleDifThreshold
+					((meshDamageDetector *)m_quality)->SetDihedralAngleDifThreshold
 						(thresholds.at(meshoptimizer::QualityMetrics::MSHDMGDETECTOR_DihedralAngleThreshold));
 					break;
 			}
@@ -192,10 +192,10 @@ namespace piper {
 			}
 			myoptimizer.setMesh(femoptim); // set the temp mesh as the current one
 			// create a VTK representation of the femoptim mesh		
-			//myoptimizer.optimizeMesh_SurfaceLaplaceSmooth(((meshDamageDetector*)m_quality)->getDeformedModelPolys()); // assumes meshDamageDetector is used as the metric, if there are other modules developed have to change this
-			myoptimizer.optimizeMesh_SurfaceTaubinSmooth(((meshDamageDetector*)m_quality)->getDeformedModelPolys(), true);
+			//myoptimizer.optimizeMesh_SurfaceLaplaceSmooth(((meshDamageDetector*)m_quality)->GetDeformedModelPolys()); // assumes meshDamageDetector is used as the metric, if there are other modules developed have to change this
+			myoptimizer.optimizeMesh_SurfaceTaubinSmooth(((meshDamageDetector*)m_quality)->GetDeformedModelPolys(), true);
 			// propagate the changes back to femoptim
-			((meshDamageDetector*)m_quality)->getDeformedModel()->updateFEmodelNodes(femoptim);
+			((meshDamageDetector*)m_quality)->GetDeformedModel()->updateFEmodelNodes(femoptim);
 		}
 
         void meshOptimizerInterface::optimizeMeshQuality(hbm::Id const id) {

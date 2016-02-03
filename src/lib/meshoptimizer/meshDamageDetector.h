@@ -65,21 +65,21 @@ namespace piper {
 			/// for that cluster to be considered damaged.</param>
 			meshDamageDetector(vtkPolyData *original, vtkPolyData *deformed, double dihedralAngleDifThreshold = 0.09, double damagedClusterSizeDef = 0.6);
 
-			void setOriginalModel(vtkPolyData *original);
-			void setDeformedModel(vtkPolyData *deformed);			
+			void SetOriginalModel(vtkPolyData *original);
+			void SetDeformedModel(vtkPolyData *deformed);			
 			/// <summary>
 			/// Gets the original model polygons.
 			/// </summary>
 			/// <returns>2D elements of the original model</returns>
-			vtkPolyData *getOriginalModelPolys();			
+			vtkPolyData *GetOriginalModelPolys();			
 			/// <summary>
 			/// Gets the deformed model polygons.
 			/// </summary>
 			/// <returns>2D elements of the deformed model</returns>
-			vtkPolyData *getDeformedModelPolys();
+			vtkPolyData *GetDeformedModelPolys();
 
-			piper::hbm::FEModelVTK *getOriginalModel();
-			piper::hbm::FEModelVTK *getDeformedModel();
+			piper::hbm::FEModelVTK *GetOriginalModel();
+			piper::hbm::FEModelVTK *GetDeformedModel();
 
 			/// <summary>
 			/// Sets the dihedral angle difference threshold. If the angle between two neighbouring elements
@@ -87,7 +87,7 @@ namespace piper {
 			/// as part of the same cluster. Large change marks a potential damage - they are put in separate clusters.
 			/// </summary>
 			/// <param name="threshold">The threshold in radians.</param>
-			void setDihedralAngleDifThreshold(double threshold);
+			void SetDihedralAngleDifThreshold(double threshold);
 
 			/// <summary>
 			/// Sets a governing variable that define what clusters are to be considered as errors.
@@ -96,21 +96,28 @@ namespace piper {
 			/// boundary of the cluster for it to be considered erroneus.
 			/// E.g. if set to 0.6, clusters that have 60% or more of elements on their boundaries will be considered
 			/// as damage (this should localize small and narrow clusters of elements).</param>
-			void setDamageSizeDef(double damagedClusterSizeDef);
+			void SetDamageSizeDef(double damagedClusterSizeDef);
 
 			/// <summary>
 			/// Gets the clusters.
 			/// </summary>
 			/// <returns>Vector of clusters. Each cluster is a vector of IDs of elements from the input vtkPolyData (it assumed that both 
 			/// original and deformed model have exactly the same elements, IDs of them and connectivity, otherwise the algorithm does not work!).</returns>
-			boost::container::vector<boost::container::vector<int>> getClusters();
+			boost::container::vector<boost::container::vector<int>> GetClusters();
 
 			/// <summary>
 			/// Gets the IDs of damaged clusters.
 			/// </summary>
 			/// <returns>Vector of IDs of clusters marked as damaged by the damageSizeDef. The IDs point to the vector obtainable by getClusters().
 			/// (so getClusters()[getDamagedClustersIDs()[0]] gets you the first damaged cluster etc.).</returns>
-			boost::container::vector<int> getDamagedClustersIDs();
+			boost::container::vector<int> GetDamagedClustersIDs();
+			
+			/// <summary>
+			/// Creates a new vtkUnstructuredGrid instance for each of the damaged clusters.
+			/// </summary>
+			/// <returns>An array of pointers to the meshes representing the damaged clusters.
+			/// Note that each has separate and unique points and cells arrays, so their indices do not match the indices of the parent mesh.</returns>
+			boost::container::vector<vtkSmartPointer<vtkUnstructuredGrid>> CreateDamagedClustersAsUnstrGrids();
 
 
 			/// <summary>
