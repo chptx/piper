@@ -20,6 +20,8 @@
 #include "vtkTriangle.h"
 #include "vtkTriangleFilter.h"
 
+#include "lib/hbm/vtkSelectionTools.h"
+
 
 using namespace boost::container;
 

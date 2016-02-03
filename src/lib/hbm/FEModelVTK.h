@@ -20,11 +20,6 @@
 #include <boost/container/map.hpp>
 
 
-// macro for naming the scalar array (vtkSignedCharArray) with boolean flags denoting which nodes/elements are selected (1)
-// and which are not (-1). The name is the same as the vtk selection filters use
-#define SELECTED_PRIMITIVES "vtkInsidedness" 
-
-
 namespace piper {
     namespace hbm {
 

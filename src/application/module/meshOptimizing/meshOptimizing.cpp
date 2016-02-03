@@ -24,6 +24,8 @@
 #include "vtkLookupTable.h"
 #include "vtkCellData.h"
 #include "vtkPolyData.h"
+#include "lib/hbm/vtkSelectionTools.h"
+#include "vtkFloatArray.h"
 
 using namespace piper::hbm;
 using namespace piper::meshoptimizer;
@@ -417,6 +419,7 @@ namespace piper {
                     myoptimizer->computeMeshQuality();
                     emit qualityStatusChanged();
 
+
 					// temporary visualization
 					if (myoptimizer->getMetric() == METRIC_TYPE::SURFSMOOTH)
 					{
@@ -436,9 +439,10 @@ namespace piper {
 							colors->SetValue(i, 0); // 0 == index of grey color
 
 						// Create a lookup table to map cell data to colors
-						vtkSmartPointer<vtkLookupTable> lut =
-							vtkSmartPointer<vtkLookupTable>::New();
-						bool visualizeDamageID = true;
+						vtkSmartPointer<vtkLookupTable> lut;
+						vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
+
+						bool visualizeDamageID = false;
 						if (visualizeDamageID)
 						{
 							// now go through the damaged clusters and mark the damaged elements
@@ -450,32 +454,25 @@ namespace piper {
 							}
 
 
-							lut->SetNumberOfTableValues(2);
-							lut->Build();
-
-							lut->SetTableValue(0, 0.8, 0.8, 0.8, 1);  //Grey, OK elements
-							lut->SetTableValue(1, 1, 0, 0, 1); // Red, damaged elements
+							lut = st->CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 0, 0);
 						}
 						else // visualize cluster ID for all clusters
 						{
+							vtkSmartPointer<vtkFloatArray> colorValues = vtkSmartPointer<vtkFloatArray>::New();
+							colorValues->SetNumberOfComponents(4);
+							colorValues->SetNumberOfTuples(clusters.size());
 							// coloring based on cluster ID
 							for (int i = 0; i < clusters.size(); i++)
 							{
+								float colorIntensity = 0.5 + 0.5*((float)i / clusters.size()); // from half-dark to brightest depending on ID
+								colorValues->SetTuple4(i, (i % 3 == 0)*colorIntensity, // switch color channels every 3 IDs to get more contrast
+									(i % 3 == 1)*colorIntensity, (i % 3 == 2)*colorIntensity, 1);
+
 								vector<int> currCluster = clusters[i];
 								for (int j = 0; j < currCluster.size(); j++)
 									colors->SetValue(currCluster[j], i); // cluster ID as ID of color
 							}
-
-							lut->SetNumberOfTableValues(clusters.size());
-							lut->Build();
-
-							for (int i = 0; i < clusters.size(); i++)
-							{
-								float colorIntensity = 0.5 + 0.5*((float)i / clusters.size()); // from half-dark to brightest depending on ID
-								lut->SetTableValue(i, (i % 3 == 0)*colorIntensity, // switch color channels every 3 IDs to get more contrast
-									(i % 3 == 1)*colorIntensity, (i % 3 == 2)*colorIntensity, 1);
-							}
-
+							lut = st->CreateColorLUT(colorValues, colors);
 						}
 						model->GetCellData()->SetScalars(colors);
 

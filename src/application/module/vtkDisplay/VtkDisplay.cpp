@@ -15,6 +15,7 @@
 #include <vtkPolyDataMapper.h>
 #include <vtkInteractorStyleTrackballCamera.h>
 #include <vtkIdTypeArray.h>
+#include <vtkFloatArray.h>
 #include <vtkPropPicker.h>
 #include <vtkCellPicker.h>
 #include <vtkSelectionNode.h>
@@ -152,11 +153,18 @@ void MouseInteractorStylePicking::PickEntity()
 			this->LastPickedActor->GetProperty()->SetColor(1.0, 0.0, 0.0);
 			this->LastPickedActor->GetProperty()->SetDiffuse(1.0);
 			this->LastPickedActor->GetProperty()->SetSpecular(0.0);
-		} else
+		}
+		else
 			std::cout << "Actor Picked K.O." << std::endl;
 
-	} else
+	}
+	else
+	{
+		// de-select on miss
+		if (this->LastPickedActor)
+			this->LastPickedActor->GetProperty()->DeepCopy(this->LastPickedProperty);
 		std::cout << "Prop Picked K.O." << std::endl;
+	}
 
 
 }
@@ -296,6 +304,7 @@ QObject* VtkDisplay::qmlRootObjectPtr = nullptr;
 
 VtkDisplay::VtkDisplay() : rw(nullptr)
 {
+	st = vtkSmartPointer<vtkSelectionTools>::New();
 }
 
 void VtkDisplay::display()
@@ -459,6 +468,7 @@ void VtkDisplay::SetObjectColor(std::string name, float r, float g, float b)
 	if (actors.find(name) != actors.end()) // if there is such object
 		actors[name]->GetProperty()->SetDiffuseColor(r, g, b);
 }
+
 
 void VtkDisplay::displayfromHBM()
 {

@@ -10,7 +10,7 @@
 #include <vtkActor.h>
 #include <string>
 #include <boost/container/map.hpp>
-
+#include "lib/hbm/vtkSelectionTools.h"
 namespace piper {
 
 #define ELEM_COLOR_INDEX_ARRAY "elemColorIndex"
@@ -63,10 +63,15 @@ public:
 	/// </summary>
 	void Start();
 
+
 protected:
 
 	bool isInitialized = false; // tracks whether the render and interactors were initialized
 	boost::container::map<std::string, vtkSmartPointer<vtkActor>> actors; // map of all actors involved in the current scene, mapped by name specified during insertion
+
+	// color by which to mark selected features in the ARGB 32-bit format, default green - 00DD00
+	unsigned int colorOfSelection = 0xFF00DD00;
+	vtkSmartPointer<hbm::vtkSelectionTools> st;
 
 	/// <summary>
 	/// Creates a new rw if it is not existent yet and creates a new renderer and QTVTKInteractor

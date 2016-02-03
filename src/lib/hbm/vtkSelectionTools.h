@@ -13,10 +13,19 @@
 
 #include "vtkExtractSelection.h"
 #include "vtkSmartPointer.h"
-#include "vtkDataSetAlgorithm.h"
+#include "vtkPointSetAlgorithm.h"
 #include "Node.h"
 #include "FEModelVTK.h"
 #include "vtkRenderer.h"
+#include <vtkLookupTable.h>
+#include <vtkIntArray.h>
+#include <vtkFloatArray.h>
+
+// macro for naming the scalar array (vtkSignedCharArray) with boolean flags denoting which nodes/elements are selected (1)
+// and which are not (-1). The name is the same as the vtk selection filters use
+#define SELECTED_PRIMITIVES "vtkInsidedness" 
+#define IS_PRIMITIVE_SELECTED 1
+#define IS_NOT_PRIMITIVE_SELECTED -1
 
 namespace piper {
 	namespace hbm {
@@ -38,12 +47,12 @@ namespace piper {
 		* @author Tomas Janak
 		* @date 2016
 		*/
-		class HBM_EXPORT vtkSelectionTools : public vtkDataSetAlgorithm
+		class HBM_EXPORT vtkSelectionTools : public vtkPointSetAlgorithm
 		{
 		public:
 			
 			static vtkSelectionTools *New();
-			vtkTypeMacro(vtkSelectionTools, vtkAlgorithm);
+			vtkTypeMacro(vtkSelectionTools, vtkPointSetAlgorithm);
 			
 			/// <summary>
 			/// Clears all the selection results.
@@ -52,15 +61,9 @@ namespace piper {
 			/// all the previous selection querries will be have their "selected" flags reset,
 			/// i.e. all nodes and elements will be marked as not selected. False by default.</param>
 			void ResetResults(bool alsoResetData = false);
-
 			
 			/// <summary>
-			/// Performs the selection.
-			/// </summary>
-			void Update();
-			
-			/// <summary>
-			/// Selects what is inside a given rectangle on a screen in the data and marks it in the SELECTED_PRIMITIVES (macro defined in FEModelVTK.h) scalar array.
+			/// Selects what is inside a given rectangle on a screen in the data and marks it in the SELECTED_PRIMITIVES scalar array.
 			/// </summary>
 			/// <param name="data">The data which to search.</param>
 			/// <param name="ren">The renderer that was used to render the data and the selection rectangle.</param>
@@ -70,17 +73,113 @@ namespace piper {
 			static void SelectByRectangle(vtkPointSet *data, vtkRenderer *ren, double topLeftCorner[2], double width, double height) {} //TODO - implement
 
 
+
+			/// <summary>
+			/// Selects everything of the input data that is inside of a given box . Writes the result to the SELECTED_PRIMITIVES scalar arrays.
+			/// </summary>
+			/// <param name="origin">An arbitrary point of the box to use as the reference point.</param>
+			/// <param name="axesEnpoints">Another three points, each effectively being an endpoint of one of the edges connected to origin.</param>
+			void SelectByOrientedBox(double origin[3], double axesEnpoints[3][3]);
+
+
+			/// <summary>
+			/// Creates a color look-up table for only two colors - useful for color-coding boolean scalar data.
+			/// Colors are floats in the 0 (dark) - 1 (light) range.
+			/// </summary>
+			/// <param name="r1">Red channel for the first value.</param>
+			/// <param name="g1">Green channel for the first value.</param>
+			/// <param name="b1">Blue channel for the first value.</param>
+			/// <param name="r2">Red channel for the second value.</param>
+			/// <param name="g2">Green channel for the second value.</param>
+			/// <param name="b2">Blue channel for the second value.</param>
+			/// <param name="value1">The "key" value associated with the first color. Default 0 ("false").</param>
+			/// <param name="value1">The "key" value associated with the second color. Default 1 ("true").</param>
+			/// <returns>The created look-up table.</returns>
+			vtkSmartPointer<vtkLookupTable> CreateBinaryColorLUT(float r1, float g1, float b1, float r2, float g2, float b2, int value1 = 0, int value2 = 1);
+
+			/// <summary>
+			/// Creates a color look-up table for color coding scalar data.
+			/// Colors are floats in the 0 (dark) - 1 (light) range.
+			/// The size of the lut is deduced from the size of the color parameter (colors->GetNumberOfTuples()).
+			/// </summary>
+			/// <param name="colors">The colors, each item must be a quadruple of r,g,b,a for the particular color
+			/// (use setNumberOfComponents(4) and then fill the array with 4-tuples.).</param>
+			/// <param name="values">The "key" values to map the colors.</param>
+			/// <returns>The created look-up table.</returns>
+			vtkSmartPointer<vtkLookupTable> CreateColorLUT(vtkFloatArray *colors, vtkIntArray *values);
+
+
+
 		protected:
 			
 			vtkSelectionTools();
 			~vtkSelectionTools();
 
+
+			// Description:
+			// This is called by the superclass.
+			// This is the method you should override.
+			int RequestDataObject(vtkInformation* request,
+				vtkInformationVector** inputVector,
+				vtkInformationVector* outputVector);
+
+			// Description:
+			// This is called by the superclass.
+			// This is the method you should override.
+			int RequestData(vtkInformation*,
+				vtkInformationVector**,
+				vtkInformationVector*) {
+				return 1;
+			};
+
+			// Description:
+			// This is called by the superclass.
+			// This is the method you should override.
+			int ExecuteInformation(vtkInformation*,
+				vtkInformationVector**,
+				vtkInformationVector*) {
+				return 1;
+			};
+
+			// Description:
+			// This is called by the superclass.
+			// This is the method you should override.
+			int ComputeInputUpdateExtent(vtkInformation*,
+				vtkInformationVector**,
+				vtkInformationVector*)
+			{
+				return 1;
+			};
+			
 			/// <summary>
-			/// Selects everything inside a box. Writes the result to the output variable.
+			/// Fills the SELECTED_PRIMITIVES point data array according to the indices array.
+			/// All points with IDs listed in the indices array will be marked as selected.
+			/// If the SELECTED_PRIMITIVES point data array is not created, this method creates it.
 			/// </summary>
-			/// <param name="origin">An arbitrary point of the box to use as the reference point.</param>
-			/// <param name="axesEnpoints">Another three points, each effectively being an endpoint of one of the edges connected to origin.</param>
-			void selectByOrientedBox(double origin[3], double axesEnpoints[3][3]);
+			/// <param name="data">The dataset which has the points to be selected.</param>
+			/// <param name="indices">The indices of the selected points that should be marked.</param>
+			void markPointsAsSelected(vtkPointSet *data, vtkIntArray *indices);
+
+			/// <summary>
+			/// Fills the SELECTED_PRIMITIVES cell data array according to the indices array.
+			/// All cells with IDs listed in the indices array will be marked as selected.
+			/// If the SELECTED_PRIMITIVES cell data array is not created, this method creates it.
+			/// </summary>
+			/// <param name="data">The dataset which has the cells to be selected.</param>
+			/// <param name="indices">The indices of the selected cells that should be marked.</param>
+			void markCellsAsSelected(vtkPointSet *data, vtkIntArray *indices);
+			
+			/// <summary>
+			/// Selects all points that are "bellow" a given plane (i.e. normal points outside the selected points).
+			/// </summary>
+			/// <param name="normal">The normal of the plane.</param>
+			/// <param name="pointInPlane">Any point in the plane.</param>
+			/// <param name="data">The points on which to perform the selection.</param>
+			/// <param name="clipMask">An array of indices that should not be checked for selection. Useful for reentrant selection by more cliplanes
+			/// - you can set clipMask = to the result of the previous selectPointsByClipPlane call. If you are clipping by only one plane,
+			/// leave clipMask at the default value = 0, this way all points in "data" will be checked for selection.</param>
+			/// <returns>Vector of point IDs that are selected.</returns>
+			vtkSmartPointer<vtkIntArray> selectPointsByClipPlane(double normal[3], double pointInPlane[3], vtkPoints *data, vtkIntArray *clipMask = 0);
 
 			vtkSmartPointer<vtkExtractSelection> output; // a concatenation of results of all the result querries since the last ResetResults() call
 			SELECTION_TARGET targetType; // type of the primitives that the user wants to select
