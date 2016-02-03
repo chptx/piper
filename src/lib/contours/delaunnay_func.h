@@ -23,7 +23,7 @@
 #include "processing_func.h"
 #define PI 3.1415926535897932384626433832795
 
-#define CONTOURS_EXPORT __declspec( dllexport )
+//#define CONTOURS_EXPORT __declspec( dllexport )
 
 
 namespace piper {
