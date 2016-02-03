@@ -16,25 +16,34 @@ void QTargetLoader::process(hbm::TargetList const& targetList)
     for(hbm::FixedBoneTarget const& target : targetList.fixedBone)
         fixedBone(QString::fromStdString(target.bone));
     for(hbm::JointTarget const& target : targetList.joint) {
-        newJointTarget(QString::fromStdString(target.name()), QString::fromStdString(target.joint));
-        for (auto const& value : target.value())
-            jointTargetValue(
-                        QString::fromStdString(target.joint),
-                        value.first, value.second);
+        QVariantList value;
+        for (std::size_t i = 0; i< target.mask().size(); ++i) {
+            auto const& dof_val = target.value().find(i);
+            if (dof_val != target.value().end())
+                value.append(dof_val->second);
+            else
+                value.append((double)0.); // value not used
+        }
+        newJointTarget(QString::fromStdString(target.name()), QString::fromStdString(target.joint), value);
     }
     for(hbm::FrameToFrameTarget const& target : targetList.frameToFrame) {
         QVariantList mask;
         for (bool m : target.mask())
             mask.append(m);
+        QVariantList value;
+        for (std::size_t i = 0; i< target.mask().size(); ++i) {
+            auto const& dof_val = target.value().find(i);
+            if (dof_val != target.value().end())
+                value.append(dof_val->second);
+            else
+                value.append((double)0.); // value not used
+        }
         newFrameToFrameTarget(
                     QString::fromStdString(target.name()),
                     QString::fromStdString(target.frameSource),
                     QString::fromStdString(target.frameTarget),
-                    mask);
-        for (auto const& value : target.value())
-            frameToFrameTargetValue(
-                        QString::fromStdString(target.name()),
-                        value.first, value.second);
+                    mask,
+                    value);
     }
     finished();
 }
