@@ -78,7 +78,6 @@ CollapsibleGroupBox {
     }
 
     function addController(frameReference, frame, mask, initialValue) {
-        console.log("addController", frameReference, frame, mask, initialValue);
         var controllerName = frameReference+"_to_"+frame;
         for (var k=0; k< mask.length; ++k) {
             controllerName += mask[k]===1?"_"+dofLabel[k]:"";
