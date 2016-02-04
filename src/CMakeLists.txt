@@ -175,6 +175,7 @@ add_subdirectory(lib/meshoptimizer)
 add_subdirectory(lib/units)
 add_subdirectory(lib/SofaPiper)
 add_subdirectory(lib/contours)
+add_subdirectory(lib/tet)
 include_directories(lib/kriging)
 
 add_subdirectory(application)
