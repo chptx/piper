@@ -29,9 +29,9 @@ namespace piper {
 		void DelaunnayFunc::delaunayTetGen(string fileName){
 //			string command("TetGen.exe ");
 			#ifdef WIN32
-			string command("tetgens.exe");
+			string command("TetGenv.exe");
 			#else
-			string command("./tetgens");
+			string command("./TetGenv");
 			#endif
 			command += fileName;
 			ofstream data("Command.txt");

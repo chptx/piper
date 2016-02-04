@@ -24,9 +24,9 @@ add_library(${PROJECT_NAME} STATIC ${HEADER_FILES} ${SOURCE_FILES})
 
 # Add an executable to the project using the specified source files.
 #set(EXECUTABLE_OUTPUT_PATH Dir_where_executable_program_is_located)
-add_executable(tetgens ${SOURCE_FILES})
+add_executable(TetGenv ${SOURCE_FILES})
 
-INSTALL( TARGETS tetgens DESTINATION bin )
+INSTALL( TARGETS TetGenv DESTINATION bin )
 
 
 if(WIN32)
