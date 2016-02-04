@@ -30,7 +30,9 @@
 #include <vtkRendererCollection.h>
 #include <vtkLookupTable.h>
 #include <vtkCellData.h>
+#include <vtkPointData.h>
 #include <vtkSignedCharArray.h>
+#include <vtkAppendPolyData.h>
 
 #include "QVTKFramebufferObjectItem.h"
 #include <QVTKInteractor.h>
@@ -497,20 +499,52 @@ void VtkDisplay::ColorElementsBySelection(std::string name, vtkSmartPointer<vtkL
 		vtkSignedCharArray *sel_primitives = vtkSignedCharArray::SafeDownCast(actors[name]->GetMapper()->GetInput()->GetCellData()->GetArray(SELECTED_PRIMITIVES));
 		if (sel_primitives)
 		{
-			// get or create an elem-color array
-			vtkSmartPointer<vtkIntArray>elemColor = vtkIntArray::SafeDownCast(actors[name]->GetMapper()->GetInput()->GetCellData()->GetArray(ELEM_COLOR_INDEX_ARRAY));
-			if (elemColor == NULL)
-			{
-				elemColor = vtkSmartPointer<vtkIntArray>::New();
-				elemColor->SetName(ELEM_COLOR_INDEX_ARRAY);
-				elemColor->SetNumberOfValues(actors[name]->GetMapper()->GetInput()->GetNumberOfCells());
-				actors[name]->GetMapper()->GetInput()->GetCellData()->AddArray(elemColor);
-			}
-			// set color with index 0 for all non-selected and 1 for all selected elements
-			for (int i = 0; i < elemColor->GetNumberOfTuples(); i++)
-				elemColor->SetValue(i, (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED ? 1 : 0));
 			actors[name]->GetMapper()->SetScalarModeToUseCellData();
-			actors[name]->GetMapper()->GetInput()->GetCellData()->SetActiveScalars(ELEM_COLOR_INDEX_ARRAY);
+			actors[name]->GetMapper()->GetInput()->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES);
+		}
+		// else it is not set - do nothing
+	}
+}
+
+/// <summary>
+/// Creates a small sphere around each selected point, according to the SELECTED_PRIMITIVES array, and et it for rendering.
+/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
+/// </summary>
+/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+/// <param name="radius">The size of the sphere for each point.</param>
+void VtkDisplay::HighlightSelectedPoints(std::string name, double radius)
+{
+	if (actors.find(name) != actors.end()) // if there is such object
+	{
+		vtkSignedCharArray *sel_primitives = vtkSignedCharArray::SafeDownCast(actors[name]->GetMapper()->GetInput()->GetPointData()->GetArray(SELECTED_PRIMITIVES));
+		if (sel_primitives)
+		{
+			double currPoint[3];
+			vtkSmartPointer<vtkPolyData> spheres = vtkSmartPointer<vtkPolyData>::New();
+			spheres->Allocate();
+			vtkSmartPointer<vtkSphereSource> sphere = vtkSmartPointer<vtkSphereSource>::New();
+			sphere->SetRadius(radius);
+			sphere->SetPhiResolution(6);
+			sphere->SetThetaResolution(6);
+			vtkSmartPointer<vtkAppendPolyData> appender = vtkSmartPointer<vtkAppendPolyData>::New();
+			appender->AddInputData(spheres);
+			for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
+			{
+				if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
+				{
+					actors[name]->GetMapper()->GetInput()->GetPoint(i, currPoint);
+					sphere->SetCenter(currPoint);
+					sphere->Update();
+					vtkSmartPointer<vtkPolyData> temp = vtkSmartPointer<vtkPolyData>::New();
+					temp->DeepCopy(sphere->GetOutput());
+					appender->AddInputData(temp);
+				}
+			}
+			appender->Update();
+			std::stringstream nameOfSpheres;
+			nameOfSpheres << name << "elementHighlights";
+			AddVtkPointSet(appender->GetOutput(), nameOfSpheres.str());
+			SetObjectColor(nameOfSpheres.str(), colorOfSelection);
 		}
 		// else it is not set - do nothing
 	}

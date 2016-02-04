@@ -261,7 +261,7 @@ namespace piper {
 			/// - you can set clipMask = to the result of the previous cullPointsByClipPlane call. If you are clipping by only one plane,
 			/// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
 			/// <returns>Vector of point IDs that are NOT culled.</returns>
-			vtkSmartPointer<vtkIntArray> cullPointsByClipPlane(double normal[3], double pointInPlane[3], vtkPoints *data, vtkIntArray *clipMask);
+			vtkSmartPointer<vtkIntArray> cullPointsByClipPlane(double normal[3], double pointInPlane[3], vtkPoints *data, vtkSmartPointer<vtkIntArray> clipMask);
 			
 			/// <summary>
 			/// NOT AN EXACT CLIPPING.
@@ -274,7 +274,7 @@ namespace piper {
 			/// - you can set clipMask = to the result of the previous cullCellsByClipPlane call. If you are clipping by only one plane,
 			/// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
 			/// <returns>Vector of cell IDs that are NOT culled.</returns>
-			vtkSmartPointer<vtkIntArray> cullCellsByClipPlane(double normal[3], double pointInPlane[3], vtkPointSet *data, vtkIntArray *clipMask);
+			vtkSmartPointer<vtkIntArray> cullCellsByClipPlane(double normal[3], double pointInPlane[3], vtkPointSet *data, vtkSmartPointer<vtkIntArray> clipMask);
 			
 			/// <summary>
 			/// Check each edge of a given cell for intersection with a given OBB.

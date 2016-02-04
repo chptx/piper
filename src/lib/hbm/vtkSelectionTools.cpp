@@ -103,7 +103,7 @@ namespace piper {
 					if ((targetType & 1) == SELECTION_TARGET::NODES) // if we wanted to select nodes, we just need to mark them, they are already found
 					{
 						vtkPoints *dataPoints = data->GetPoints();
-						vtkIntArray *ret = 0;
+						vtkSmartPointer<vtkIntArray>ret = 0;
 						// select all points by checking them against all planes of the box, using the clipMask to reduce the number of tested points in each iteration
 						for (int i = 0; i < 6; i++)
 							ret = cullPointsByClipPlane(planeNormals[i], planePoints[i], dataPoints, ret);
@@ -317,7 +317,7 @@ namespace piper {
 		/// <param name="indices">The indices of the selected points that should be marked.</param>
 		void vtkSelectionTools::markPointsAsSelected(vtkPointSet *data, vtkIntArray *indices)
 		{
-			vtkSignedCharArray *selected_primitives = vtkSignedCharArray::SafeDownCast(data->GetPointData()->GetArray(SELECTED_PRIMITIVES));
+			vtkSmartPointer<vtkSignedCharArray> selected_primitives = vtkSignedCharArray::SafeDownCast(data->GetPointData()->GetArray(SELECTED_PRIMITIVES));
 			if (selected_primitives == NULL || selected_primitives->GetNumberOfTuples() != data->GetNumberOfPoints()) // if it does not exist or is not correctly sized
 			{
 				selected_primitives = vtkSmartPointer<vtkSignedCharArray>::New(); // create it
@@ -345,18 +345,15 @@ namespace piper {
 		void vtkSelectionTools::markCellsAsSelected(vtkPointSet *data, vtkIntArray *indices)
 		{
 			vtkSmartPointer<vtkSignedCharArray> selected_primitives = vtkSignedCharArray::SafeDownCast(data->GetCellData()->GetArray(SELECTED_PRIMITIVES));
-			std::cout << "selected_primitives loaded, count: " << (selected_primitives == NULL ? 0 : selected_primitives->GetNumberOfTuples()) << std::endl;
-			if (selected_primitives == NULL/* || selected_primitives->GetNumberOfTuples() != data->GetNumberOfCells()*/) // if it does not exist or is not correctly sized
+			if (selected_primitives == NULL || selected_primitives->GetNumberOfTuples() != data->GetNumberOfCells()) // if it does not exist or is not correctly sized
 			{
 				selected_primitives = vtkSmartPointer<vtkSignedCharArray>::New(); // create it
-				selected_primitives->Initialize();
 				selected_primitives->SetNumberOfValues(data->GetNumberOfCells()); // initialize it as nothing selected
 				for (int i = 0; i < data->GetNumberOfCells(); i++)
 					selected_primitives->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 				selected_primitives->SetName(SELECTED_PRIMITIVES); // name it
 				data->GetCellData()->AddArray(selected_primitives); // add it to the data
 			}
-			std::cout << "starting filling, indices count: " << indices->GetNumberOfTuples() << std::endl;
 			for (int i = 0; i < indices->GetNumberOfTuples(); i++)
 			{
 				int index = indices->GetValue(i);
@@ -375,7 +372,7 @@ namespace piper {
 		/// - you can set clipMask = to the result of the previous cullPointsByClipPlane call. If you are clipping by only one plane,
 		/// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
 		/// <returns>Vector of point IDs that are NOT culled.</returns>
-		vtkSmartPointer<vtkIntArray> vtkSelectionTools::cullPointsByClipPlane(double normal[3], double pointInPlane[3], vtkPoints *data, vtkIntArray *clipMask)
+		vtkSmartPointer<vtkIntArray> vtkSelectionTools::cullPointsByClipPlane(double normal[3], double pointInPlane[3], vtkPoints *data, vtkSmartPointer<vtkIntArray> clipMask)
 		{
 			vtkSmartPointer<vtkIntArray> selected = vtkSmartPointer<vtkIntArray>::New();
 			selected->Initialize();
@@ -383,7 +380,7 @@ namespace piper {
 			double currPoint[3];
 			double currPointToPlanePoint[3];
 			bool isMaskOff = clipMask == 0;
-			int size = isMaskOff ? data->GetNumberOfPoints() : (clipMask->GetNumberOfTuples());
+			int size = isMaskOff ? data->GetNumberOfPoints() : clipMask->GetNumberOfTuples();
 			for (int i = 0; i < size; i++) // for each point
 			{
 				// check the direction it has in regard to the plane
@@ -408,7 +405,7 @@ namespace piper {
 		/// - you can set clipMask = to the result of the previous cullCellsByClipPlane call. If you are clipping by only one plane,
 		/// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
 		/// <returns>Vector of cell IDs that are NOT culled.</returns>
-		vtkSmartPointer<vtkIntArray> vtkSelectionTools::cullCellsByClipPlane(double normal[3], double pointInPlane[3], vtkPointSet *data, vtkIntArray *clipMask)
+		vtkSmartPointer<vtkIntArray> vtkSelectionTools::cullCellsByClipPlane(double normal[3], double pointInPlane[3], vtkPointSet *data, vtkSmartPointer<vtkIntArray> clipMask)
 		{
 			vtkSmartPointer<vtkIntArray> selected = vtkSmartPointer<vtkIntArray>::New();
 			selected->Initialize();

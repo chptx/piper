@@ -454,7 +454,7 @@ namespace piper {
 							}
 
 
-							lut = st->CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 1, 0);
+							lut = st->CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1);
 						}
 						else // visualize cluster ID for all clusters
 						{
@@ -485,7 +485,7 @@ namespace piper {
 						std::stringstream name;
 						vtkUnstructuredGrid *contextModel = mdd->GetDeformedModel()->getVTKMesh();
 						st->AddInputData(contextModel); // set the data on which to perform the selection
-						st->SetSelectionTargetType(SELECTION_TARGET::ELEMENTS);
+						st->SetSelectionTargetType(SELECTION_TARGET::ELEMENTS | SELECTION_TARGET::NODES);
 						for (auto it = damagedClusterMeshes.begin(); it != damagedClusterMeshes.end(); it++, k++)
 						{
 							vtkOBBTree::ComputeOBB((*it)->GetPoints(), origin, axes[0], axes[1], axes[2], size);
@@ -502,6 +502,7 @@ namespace piper {
 						}
 						disp.AddVtkPointSet(contextModel, lut, "modelAfterDMGdetection");
 						disp.ColorElementsBySelection("modelAfterDMGdetection");
+						disp.HighlightSelectedPoints("modelAfterDMGdetection", 0.5);
 					//	disp.AddVtkPointSet(model, lut, "name");
 						//disp.ColorModelBySelection("name");
 

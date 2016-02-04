@@ -50,7 +50,7 @@ public:
 	void AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::string name);
 	
 	/// <summary>
-	/// Sets the diffuse color of the object.
+	/// Sets the diffuse color of the object and opacity.
 	/// </summary>
 	/// <param name="name">The name of the object.</param>
 	/// <param name="r">The r channel of the color in the range of 0 to 1.</param>
@@ -58,6 +58,18 @@ public:
 	/// <param name="b">The b channel of the color in the range of 0 to 1.</param>
 	/// <param name="alpha">The opacity channel of the color in the range of 0 (fully transparent) to 1 (opaque). Default opaque.</param>
 	void SetObjectColor(std::string name, float r, float g, float b, float alpha = 1);
+	
+	/// <summary>
+	/// Sets the diffuse color of the object and opacity.
+	/// </summary>
+	/// <param name="name">The name of the object.</param>
+	/// <param name="color">The color in the UINT 4x8-bit format.</param>
+	void SetObjectColor(std::string name, unsigned int color)
+	{
+		float r, g, b, a;
+		colorFormatTransferUINTtoFLOAT(color, &a, &r, &g, &b);
+		SetObjectColor(name, r, g, b, a);
+	}
 	
 	/// <summary>
 	/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
@@ -68,6 +80,14 @@ public:
 	/// If the model does not have any LUT assigned and you do not provide one, a default one will be created, using the colorOfSelection.
 	/// </param>
 	void ColorElementsBySelection(std::string name, vtkSmartPointer<vtkLookupTable> lut = 0);
+
+	/// <summary>
+	/// Creates a small sphere around each selected point, according to the SELECTED_PRIMITIVES array, and set it for rendering.
+	/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
+	/// </summary>
+	/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+	/// <param name="radius">The size of the sphere for each point.</param>
+	void HighlightSelectedPoints(std::string name, double radius);
 
 	/// <summary>
 	/// Starts a blocking rendering loop (application will halt until the render window is closed).
