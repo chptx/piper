@@ -9,6 +9,7 @@
 #include "vtkCellArray.h"
 #include "vtkSignedCharArray.h"
 #include "vtkMath.h"
+#include "vtkPolygon.h"
 
 
 namespace piper {
@@ -36,9 +37,9 @@ namespace piper {
 			// TODO - TEST IF IT ACTUALLY WORKS
 			if (alsoResetData)
 			{
-				for (int curr_con = 0; output->GetNumberOfInputConnections(0); curr_con++) // port 0 is for data, port 1 for selectionNodes
+				for (int curr_con = 0; GetNumberOfInputConnections(0); curr_con++) // port 0 is for data, port 1 for selectionNodes
 				{
-					vtkDataObject *input = output->GetInputDataObject(0, curr_con);
+					vtkDataObject *input = GetInputDataObject(0, curr_con);
 					if (input->IsA("vtkPointSet")) // if it is not a point set, do not do anything...but it should always be a pointset
 					{
 						vtkPointSet *data = vtkPointSet::SafeDownCast(input);
@@ -76,55 +77,93 @@ namespace piper {
 		/// <param name="axes">Axis vectors, each effectively representing an endpoint (origin+axes[i]=endpoint) of one of the edges connected to origin.</param>
 		void vtkSelectionTools::SelectByOrientedBox(double origin[3], double axes[3][3])
 		{
-			// create a representation of the box as six planes
+			// create a representation of the box as six planes for convenience
 			double planePoints[6][3];
 			double planeNormals[6][3];
-			for (int i = 0; i < 3; i++)
+			for (int i = 0; i < 3; i++) // for each axis
 			{
-				// first three planes can use the origin, the other three can use the endpoints of the axes, one for each remaining plane
-				planePoints[i][0] = origin[0];
-				planePoints[i][1] = origin[1];
-				planePoints[i][2] = origin[2];
-				planePoints[i + 3][0] = origin[0] + axes[i][0];
-				planePoints[i + 3][1] = origin[1] + axes[i][1];
-				planePoints[i + 3][2] = origin[2] + axes[i][2];
-
-				vtkMath::Cross(axes[i], axes[(i + 1) % 3], planeNormals[i]);
-				// check that the normal is pointing outside - the axesEndpoints can be in arbitrary order so there is no other way but to check
-				// it should be pointing in the other direction that the third axesEndpoint is. If it is not, flip it.
-				int oppNormalIndex = ((i + 2) % 3) + 3; // index of the endpoint that belongs to the plane opposite to this one
-				if (vtkMath::Dot(axes[oppNormalIndex], planeNormals[i]) < 0)
-					vtkMath::MultiplyScalar(planeNormals[i], -1);
-				
-				// the opposite plane will have the same normal, just flipped, so set it now. the opposite plane belongs to axesEndpoint i+2
-				planeNormals[oppNormalIndex][0] = -planeNormals[i][0];
-				planeNormals[oppNormalIndex][1] = -planeNormals[i][1];
-				planeNormals[oppNormalIndex][2] = -planeNormals[i][2];
+				for (int j = 0; j < 3; j++) // for x, y, z component
+				{
+					// first three planes can use the origin, the other three can use the endpoints of the axes, one for each remaining plane
+					planePoints[i][j] = origin[j];
+					planePoints[i + 3][j] = origin[j] + axes[i][j];
+					// for the three planes using the axes endpoints, normals are equal to the axes
+					planeNormals[i + 3][j] = axes[i][j];
+					// for the planes using the origin, normals are opposite to the axes. the order is arbitrary
+					planeNormals[i][j] = -axes[i][j];
+				}
 			}
-			
+
 			// now select for every input dataset
 			for (int currConn = 0; currConn < GetNumberOfInputConnections(0); currConn++)
 			{
-				vtkDataObject *input = output->GetInputDataObject(0, currConn);
-				if (input->IsTypeOf("vtkPointSet"))
+				vtkPointSet *data = vtkPointSet::SafeDownCast(this->GetInputDataObject(0, currConn));
+				if (data)
 				{
-					vtkPointSet *data = vtkPointSet::SafeDownCast(input);
-					switch (this->targetType)
+					if ((targetType & 1) == SELECTION_TARGET::NODES) // if we wanted to select nodes, we just need to mark them, they are already found
 					{
-						case SELECTION_TARGET::NODES:
+						vtkPoints *dataPoints = data->GetPoints();
+						vtkIntArray *ret = 0;
+						// select all points by checking them against all planes of the box, using the clipMask to reduce the number of tested points in each iteration
+						for (int i = 0; i < 6; i++)
+							ret = cullPointsByClipPlane(planeNormals[i], planePoints[i], dataPoints, ret);
+						markPointsAsSelected(data, ret);
+					}
+					if ((targetType & 4) == SELECTION_TARGET::ELEMENTS)
+					{
+						// first cull only cells that have all vertices outside any of the plane
+						// that leaves us only with cells that are inside or in a close vicinity of the box
+						vtkSmartPointer<vtkIntArray>ret = 0;
+						for (int i = 0; i < 6; i++)
+							ret = cullCellsByClipPlane(planeNormals[i], planePoints[i], data, ret);
+						// now check the points of the remaining cells, if at least one is inside all six planes, the cell is withing the box
+						vtkSmartPointer<vtkIntArray> isDefinetelyInside = vtkSmartPointer<vtkIntArray>::New();
+						vtkSmartPointer<vtkIntArray> needToCheckEdges = vtkSmartPointer<vtkIntArray>::New();
+						isDefinetelyInside->Initialize();
+						isDefinetelyInside->SetNumberOfComponents(1);
+						needToCheckEdges->Initialize();
+						needToCheckEdges->SetNumberOfComponents(1);
+						double currPoint[3];
+						double currPointToPlanePoint[3];
+						for (int i = 0; i < ret->GetNumberOfTuples(); i++) // for each remaining cell
 						{
-							vtkPoints *dataPoints = data->GetPoints();
-							vtkIntArray *ret = 0;
-							// select all points by checking them against all planes of the box, using the clipMask to reduce the number of tested points in each iteration
-							for (int i = 0; i < 6; i++)
-								ret = selectPointsByClipPlane(planeNormals[i], planePoints[i], dataPoints, ret);
-							markPointsAsSelected(data, ret);
-							break;
+							vtkCell *currCell = data->GetCell(ret->GetValue(i));
+							int j = 0;
+							for (; j < currCell->GetNumberOfPoints(); j++) // for each point of that cell
+							{
+								int k = 0;
+								for (; k < 6; k++) // for each plane
+								{
+									data->GetPoint(currCell->GetPointId(j), currPoint);
+									vtkMath::Subtract(currPoint, planePoints[k], currPointToPlanePoint); // currPointToPlanePoint = currPoint - pointInPlane
+									// if the angle between the normal and point-to-plane vector is lower than 90 deg (cos > 0), the point is outside
+									if (vtkMath::Dot(currPointToPlanePoint, planeNormals[k]) > 0)
+										break; // this point is outside, need to check another one
+								}
+								if (k == 6) // k == 6 unless the previous test failed (ended by the break), so this means at least this point is inside the box -> the cell will be selected
+								{
+									isDefinetelyInside->InsertNextValue(ret->GetValue(i));
+									break;
+								}
+							}
+							if (j == currCell->GetNumberOfPoints()) // all points have been checked without breaking -> none of them is inside the box, have to run the next test for this cell
+								needToCheckEdges->InsertNextValue(ret->GetValue(i));
 						}
-						case SELECTION_TARGET::ELEMENTS:
-							//TODO - same as points, then just select all elements connected to the points inside the box?
-							// not the most precise, but should be sufficient for the users and is easier to implement
-							break;
+						// lastly, for the remaining cells, check if their edges cross at least one wall of the box, if they dont, cull them
+						// create polygonal representation of the walls of the box
+						vtkSmartPointer<vtkPolyData> OBBpoly = vtkSmartPointer<vtkPolyData>::New();
+						OBBpoly->Allocate();
+						vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
+						pts->Initialize();
+						OBBpoly->SetPoints(pts);
+						GeneratePolygonOBBRepresentation(origin, axes, OBBpoly);
+						for (int i = 0; i < needToCheckEdges->GetNumberOfTuples(); i++)
+						{
+							if (intersectsCellEdgesWithOBB(data, needToCheckEdges->GetValue(i), OBBpoly))
+								isDefinetelyInside->InsertNextValue(needToCheckEdges->GetValue(i));
+						}
+						// finally, mark the selected cells
+						markCellsAsSelected(data, isDefinetelyInside);
 					}
 				}
 				// else it is not a pointSet we dont process it, maybe print a warning? should never happen though
@@ -222,20 +261,23 @@ namespace piper {
 		/// <param name="r1">Red channel for the first value.</param>
 		/// <param name="g1">Green channel for the first value.</param>
 		/// <param name="b1">Blue channel for the first value.</param>
+		/// <param name="a1">Alpha channel for the first value (1=opaque, 0=transparent).</param>
 		/// <param name="r2">Red channel for the second value.</param>
 		/// <param name="g2">Green channel for the second value.</param>
 		/// <param name="b2">Blue channel for the second value.</param>
+		/// <param name="a2">Alpha channel for the second value (1=opaque, 0=transparent).</param>
 		/// <param name="value1">The "key" value associated with the first color. Default 0 ("false").</param>
 		/// <param name="value1">The "key" value associated with the second color. Default 1 ("true").</param>
 		/// <returns>The created look-up table.</returns>
-		vtkSmartPointer<vtkLookupTable> vtkSelectionTools::CreateBinaryColorLUT(float r1, float g1, float b1, float r2, float g2, float b2, int value1, int value2)
+		vtkSmartPointer<vtkLookupTable> vtkSelectionTools::CreateBinaryColorLUT(float r1, float g1, float b1, float a1, 
+			float r2, float g2, float b2, float a2, int value1, int value2)
 		{
 			vtkSmartPointer<vtkLookupTable> lut = vtkLookupTable::New();
 			lut->SetNumberOfTableValues(2);
 			lut->Build();
 
-			lut->SetTableValue(value1, r1, g1, b1, 1);
-			lut->SetTableValue(value2, r2, g2, b2, 1);
+			lut->SetTableValue(value1, r1, g1, b1, a1);
+			lut->SetTableValue(value2, r2, g2, b2, a2);
 			return lut;
 		}
 
@@ -276,7 +318,7 @@ namespace piper {
 		void vtkSelectionTools::markPointsAsSelected(vtkPointSet *data, vtkIntArray *indices)
 		{
 			vtkSignedCharArray *selected_primitives = vtkSignedCharArray::SafeDownCast(data->GetPointData()->GetArray(SELECTED_PRIMITIVES));
-			if (selected_primitives == NULL || selected_primitives->GetMaxId() != data->GetNumberOfPoints() - 1) // if it does not exist or is not correctly sized
+			if (selected_primitives == NULL || selected_primitives->GetNumberOfTuples() != data->GetNumberOfPoints()) // if it does not exist or is not correctly sized
 			{
 				selected_primitives = vtkSmartPointer<vtkSignedCharArray>::New(); // create it
 				selected_primitives->SetNumberOfValues(data->GetNumberOfPoints()); // initialize it as nothing selected
@@ -285,7 +327,7 @@ namespace piper {
 				selected_primitives->SetName(SELECTED_PRIMITIVES); // name it
 				data->GetPointData()->AddArray(selected_primitives); // add it to the data
 			}
-			for (int i = 0; i <= indices->GetMaxId(); i++)
+			for (int i = 0; i < indices->GetNumberOfTuples(); i++)
 			{
 				int index = indices->GetValue(i);
 				if (index >= 0 && index < data->GetNumberOfPoints()) // only select it if it actually is actually an index of a point...maybe unnecessary to check for this?
@@ -302,17 +344,20 @@ namespace piper {
 		/// <param name="indices">The indices of the selected cells that should be marked.</param>
 		void vtkSelectionTools::markCellsAsSelected(vtkPointSet *data, vtkIntArray *indices)
 		{
-			vtkSignedCharArray *selected_primitives = vtkSignedCharArray::SafeDownCast(data->GetCellData()->GetArray(SELECTED_PRIMITIVES));
-			if (selected_primitives == NULL || selected_primitives->GetMaxId() != data->GetNumberOfCells() - 1) // if it does not exist or is not correctly sized
+			vtkSmartPointer<vtkSignedCharArray> selected_primitives = vtkSignedCharArray::SafeDownCast(data->GetCellData()->GetArray(SELECTED_PRIMITIVES));
+			std::cout << "selected_primitives loaded, count: " << (selected_primitives == NULL ? 0 : selected_primitives->GetNumberOfTuples()) << std::endl;
+			if (selected_primitives == NULL/* || selected_primitives->GetNumberOfTuples() != data->GetNumberOfCells()*/) // if it does not exist or is not correctly sized
 			{
 				selected_primitives = vtkSmartPointer<vtkSignedCharArray>::New(); // create it
+				selected_primitives->Initialize();
 				selected_primitives->SetNumberOfValues(data->GetNumberOfCells()); // initialize it as nothing selected
 				for (int i = 0; i < data->GetNumberOfCells(); i++)
 					selected_primitives->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 				selected_primitives->SetName(SELECTED_PRIMITIVES); // name it
 				data->GetCellData()->AddArray(selected_primitives); // add it to the data
 			}
-			for (int i = 0; i <= indices->GetMaxId(); i++)
+			std::cout << "starting filling, indices count: " << indices->GetNumberOfTuples() << std::endl;
+			for (int i = 0; i < indices->GetNumberOfTuples(); i++)
 			{
 				int index = indices->GetValue(i);
 				if (index >= 0 && index < data->GetNumberOfCells()) // only select it if it actually is actually an index of a cell...maybe unnecessary to check for this?
@@ -321,16 +366,16 @@ namespace piper {
 		}
 
 		/// <summary>
-		/// Selects all points that are "bellow" a given plane (i.e. normal points outside the selected points).
+		/// Culls all points that are "above" a given plane (i.e. normal points "inside" the culled points).
 		/// </summary>
 		/// <param name="normal">The normal of the plane.</param>
 		/// <param name="pointInPlane">Any point in the plane.</param>
-		/// <param name="data">The points on which to perform the selection.</param>
-		/// <param name="clipMask">An array of indices that should not be checked for selection. Useful for reentrant selection by more cliplanes
-		/// - you can set clipMask = to the result of the previous selectPointsByClipPlane call. If you are clipping by only one plane,
-		/// leave clipMask at the default value = 0, this way all points in "data" will be checked for selection.</param>
-		/// <returns>Vector of point IDs that are selected.</returns>
-		vtkSmartPointer<vtkIntArray> vtkSelectionTools::selectPointsByClipPlane(double normal[3], double pointInPlane[3], vtkPoints *data, vtkIntArray *clipMask)
+		/// <param name="data">The points on which to perform the culling.</param>
+		/// <param name="clipMask">An array of indices that should be checked for culling. Useful for reentrant culling by more cliplanes
+		/// - you can set clipMask = to the result of the previous cullPointsByClipPlane call. If you are clipping by only one plane,
+		/// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
+		/// <returns>Vector of point IDs that are NOT culled.</returns>
+		vtkSmartPointer<vtkIntArray> vtkSelectionTools::cullPointsByClipPlane(double normal[3], double pointInPlane[3], vtkPoints *data, vtkIntArray *clipMask)
 		{
 			vtkSmartPointer<vtkIntArray> selected = vtkSmartPointer<vtkIntArray>::New();
 			selected->Initialize();
@@ -338,19 +383,97 @@ namespace piper {
 			double currPoint[3];
 			double currPointToPlanePoint[3];
 			bool isMaskOff = clipMask == 0;
-			int size = isMaskOff ? data->GetNumberOfPoints() : (clipMask->GetMaxId() + 1); // GetMaxId() == GetNumberOfTuples() - 1? there is no GetNumberOfValues, so the GetMaxId seems safer
-			if (clipMask)
-				std::cout << "clipMask GetMaxId: " << clipMask->GetMaxId() << "clipMask GetNoOfTuples: " << clipMask->GetNumberOfTuples() << std::endl;
+			int size = isMaskOff ? data->GetNumberOfPoints() : (clipMask->GetNumberOfTuples());
 			for (int i = 0; i < size; i++) // for each point
 			{
 				// check the direction it has in regard to the plane
-				data->GetPoint((isMaskOff ? i : clipMask->GetTuple1(i)), currPoint); // I assume the compiler will optimize this to not check it in every iteration, otherwise two different loops might be better
+				int currPointID = isMaskOff ? i : clipMask->GetValue(i);
+				data->GetPoint(currPointID, currPoint); // I assume the compiler will optimize this to not check it in every iteration, otherwise two different loops might be better
 				vtkMath::Subtract(currPoint, pointInPlane, currPointToPlanePoint); // currPointToPlanePoint = currPoint - pointInPlane
-				// if the angle between the normal and point-to-plane vector is higher than 90 deg (cos < 0), select the point
+				// if the angle between the normal and point-to-plane vector is higher than 90 deg (cos < 0), select the point, otherwise it will be culled
 				if (vtkMath::Dot(currPointToPlanePoint, normal) < 0)
-					selected->InsertNextValue(i);
+					selected->InsertNextValue(currPointID);
 			}
 			return selected;
+		}
+
+		/// <summary>
+		/// NOT AN EXACT CLIPPING.
+		/// Only culls all cells that have ALL vertices "above" a given plane (i.e. normal points in the direction of the points that create the cell).
+		/// </summary>
+		/// <param name="normal">The normal of the clipping plane.</param>
+		/// <param name="pointInPlane">Any point in the plane.</param>
+		/// <param name="data">The data.</param>
+		/// <param name="clipMask">An array of indices that should be checked for culling. Useful for reentrant culling by more cliplanes
+		/// - you can set clipMask = to the result of the previous cullCellsByClipPlane call. If you are clipping by only one plane,
+		/// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
+		/// <returns>Vector of cell IDs that are NOT culled.</returns>
+		vtkSmartPointer<vtkIntArray> vtkSelectionTools::cullCellsByClipPlane(double normal[3], double pointInPlane[3], vtkPointSet *data, vtkIntArray *clipMask)
+		{
+			vtkSmartPointer<vtkIntArray> selected = vtkSmartPointer<vtkIntArray>::New();
+			selected->Initialize();
+			selected->SetNumberOfComponents(1);
+			double currPoint[3];
+			double currPointToPlanePoint[3];
+			bool isMaskOff = clipMask == 0;
+			int size = isMaskOff ? data->GetNumberOfCells() : (clipMask->GetNumberOfTuples());
+			for (int i = 0; i < size; i++) // for each cell
+			{
+				int currCellID = isMaskOff ? i : clipMask->GetValue(i);
+				vtkCell *currCell = data->GetCell(currCellID);
+				for (int j = 0; j < currCell->GetNumberOfPoints(); j++) // for each point of the cell
+				{
+					data->GetPoint(currCell->GetPointId(j), currPoint);
+					// check the direction it has in regard to the plane
+					vtkMath::Subtract(currPoint, pointInPlane, currPointToPlanePoint); // currPointToPlanePoint = currPoint - pointInPlane
+					// if the angle between the normal and point-to-plane vector is higher than 90 deg (cos < 0),
+					// at least this point is on the non-culling side of the plane, so do not cull this cell
+					if (vtkMath::Dot(currPointToPlanePoint, normal) < 0)
+					{
+						selected->InsertNextValue(currCellID); // store the cell as not-culled
+						break; // there is no need to continue, we know we wont be culling this one
+					}
+				}
+			}
+			return selected;
+		}
+
+		/// <summary>
+		/// Check each edge of a given cell for intersection with a given OBB.
+		/// </summary>
+		/// <param name="data">The dataset containing the cell.</param>
+		/// <param name="cellID">The cell identifier.</param>
+		/// <param name="OBB">The oriented bounding box against which to check for intersection. The OBB MUST be 
+		/// made of six VTK_QUAD cells, otherwise expect a crash.</param>
+		/// <returns>True in case of intersection, false in case of no intersection</returns>
+		bool vtkSelectionTools::intersectsCellEdgesWithOBB(vtkPointSet *data, int cellID, vtkPolyData *OBB)
+		{
+			vtkCell *cell = data->GetCell(cellID);
+			vtkSmartPointer<vtkPolygon> polygon = vtkSmartPointer<vtkPolygon>::New(); // a polygon to represent the sides of the box
+			polygon->GetPoints()->ShallowCopy(OBB->GetPoints()); // use the points from the OBB
+			polygon->GetPointIds()->SetNumberOfIds(4);
+			double t; // the intersection parameter - we dont really care about it
+			double x[3]; // the intersection point - also dont care
+			double pcoords[3]; // more useless sub-results
+			int subId; // dont know, dont care
+			for (int i = 0; i < OBB->GetNumberOfPolys(); i++) // number of polys should always be 6 but juuust in case
+			{
+				vtkCell *currBoxSide = OBB->GetCell(i);
+				// fill in the indices of the current box side to the polygon instance
+				polygon->GetPointIds()->SetId(0, currBoxSide->GetPointId(0));
+				polygon->GetPointIds()->SetId(1, currBoxSide->GetPointId(1));
+				polygon->GetPointIds()->SetId(2, currBoxSide->GetPointId(2));
+				polygon->GetPointIds()->SetId(3, currBoxSide->GetPointId(3));
+				for (int j = 0; j < cell->GetNumberOfEdges(); j++) // for each edge, check for intersection with the current box side
+				{
+					// 0 in case of no intersection, something else otherwise
+					if (polygon->IntersectWithLine(data->GetPoint(cell->GetEdge(j)->GetPointId(0)), data->GetPoint(cell->GetEdge(j)->GetPointId(0)),
+						0.001, t, x, pcoords, subId)) // tolerance = 0.001						
+						return true;	// if there is an intersection, this cell should be selected, we can end
+
+				}
+			}
+			return false;
 		}
 	}
 }

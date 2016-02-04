@@ -29,6 +29,8 @@
 #include <vtkProperty.h>
 #include <vtkRendererCollection.h>
 #include <vtkLookupTable.h>
+#include <vtkCellData.h>
+#include <vtkSignedCharArray.h>
 
 #include "QVTKFramebufferObjectItem.h"
 #include <QVTKInteractor.h>
@@ -461,12 +463,57 @@ void VtkDisplay::AddVtkPointSet(vtkPointSet *model, vtkLookupTable *lut, std::st
 	AddVtkPointSet(model, name);
 	actors[name]->GetMapper()->SetScalarRange(0, lut->GetNumberOfTableValues() - 1);
 	actors[name]->GetMapper()->SetLookupTable(lut);
+	actors[name]->GetMapper()->SetScalarModeToUseCellData();
 }
 
-void VtkDisplay::SetObjectColor(std::string name, float r, float g, float b)
+void VtkDisplay::SetObjectColor(std::string name, float r, float g, float b, float alpha)
 {
 	if (actors.find(name) != actors.end()) // if there is such object
+	{
 		actors[name]->GetProperty()->SetDiffuseColor(r, g, b);
+		actors[name]->GetProperty()->SetOpacity(alpha);
+	}
+}
+
+/// <summary>
+/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
+/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
+/// </summary>
+/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+/// <param name="lut">A binary LUT with the color mapping you want to use.
+/// If the model does not have any LUT assigned and you do not provide one, a default one will be created, using the colorOfSelection.
+/// </param>
+void VtkDisplay::ColorElementsBySelection(std::string name, vtkSmartPointer<vtkLookupTable> lut)
+{
+	if (actors.find(name) != actors.end()) // if there is such object
+	{
+		if (lut == NULL) // if not lut has been specified...
+		{
+			if (actors[name]->GetMapper()->GetLookupTable() == NULL) // ...and the model does not have any assigned
+				actors[name]->GetMapper()->SetLookupTable(st->CreateBinaryColorLUT(0.9, 0.9, 0.9, 1, colorOfSelection)); //create a new default one
+		}
+		else actors[name]->GetMapper()->SetLookupTable(lut); // use the specified one
+
+		vtkSignedCharArray *sel_primitives = vtkSignedCharArray::SafeDownCast(actors[name]->GetMapper()->GetInput()->GetCellData()->GetArray(SELECTED_PRIMITIVES));
+		if (sel_primitives)
+		{
+			// get or create an elem-color array
+			vtkSmartPointer<vtkIntArray>elemColor = vtkIntArray::SafeDownCast(actors[name]->GetMapper()->GetInput()->GetCellData()->GetArray(ELEM_COLOR_INDEX_ARRAY));
+			if (elemColor == NULL)
+			{
+				elemColor = vtkSmartPointer<vtkIntArray>::New();
+				elemColor->SetName(ELEM_COLOR_INDEX_ARRAY);
+				elemColor->SetNumberOfValues(actors[name]->GetMapper()->GetInput()->GetNumberOfCells());
+				actors[name]->GetMapper()->GetInput()->GetCellData()->AddArray(elemColor);
+			}
+			// set color with index 0 for all non-selected and 1 for all selected elements
+			for (int i = 0; i < elemColor->GetNumberOfTuples(); i++)
+				elemColor->SetValue(i, (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED ? 1 : 0));
+			actors[name]->GetMapper()->SetScalarModeToUseCellData();
+			actors[name]->GetMapper()->GetInput()->GetCellData()->SetActiveScalars(ELEM_COLOR_INDEX_ARRAY);
+		}
+		// else it is not set - do nothing
+	}
 }
 
 

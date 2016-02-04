@@ -62,7 +62,7 @@ namespace piper {
 			/// dihedral angle before and after the deformation. It is used to decide whether to put neighboring
 			/// triangles into the same cluster or not. In radians. Default = 0.09 ~ 5 degrees.</param>
 			/// <param name="damagedClusterSizeDef">Percentage of elements that have to be on the boundary of a cluster
-			/// for that cluster to be considered damaged.</param>
+			/// for that cluster to be considered damaged. Default 60%.</param>
 			meshDamageDetector(vtkPolyData *original, vtkPolyData *deformed, double dihedralAngleDifThreshold = 0.09, double damagedClusterSizeDef = 0.6);
 
 			void SetOriginalModel(vtkPolyData *original);

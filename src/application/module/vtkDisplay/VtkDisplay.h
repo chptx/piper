@@ -56,7 +56,18 @@ public:
 	/// <param name="r">The r channel of the color in the range of 0 to 1.</param>
 	/// <param name="g">The g channel of the color in the range of 0 to 1.</param>
 	/// <param name="b">The b channel of the color in the range of 0 to 1.</param>
-	void SetObjectColor(std::string name, float r, float g, float b);
+	/// <param name="alpha">The opacity channel of the color in the range of 0 (fully transparent) to 1 (opaque). Default opaque.</param>
+	void SetObjectColor(std::string name, float r, float g, float b, float alpha = 1);
+	
+	/// <summary>
+	/// Sets everything that is neccessary for a given model for its cells to be rendered according to the SELECTED_PRIMITIVES array.
+	/// Note that if the SELECTED_PRIMITIVES array for cells is not present, nothing will happen.
+	/// </summary>
+	/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.</param>
+	/// <param name="lut">A binary LUT with the color mapping you want to use.
+	/// If the model does not have any LUT assigned and you do not provide one, a default one will be created, using the colorOfSelection.
+	/// </param>
+	void ColorElementsBySelection(std::string name, vtkSmartPointer<vtkLookupTable> lut = 0);
 
 	/// <summary>
 	/// Starts a blocking rendering loop (application will halt until the render window is closed).

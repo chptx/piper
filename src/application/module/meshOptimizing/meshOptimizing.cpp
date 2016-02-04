@@ -437,12 +437,11 @@ namespace piper {
 
 						// init all elements as good
 						for (int i = 0; i < model->GetNumberOfCells(); i++)
-							colors->SetValue(i, 0); // 0 == index of grey color
+							colors->SetValue(i, IS_NOT_PRIMITIVE_SELECTED); // -1 == index of grey color
 
 						// Create a lookup table to map cell data to colors
 						vtkSmartPointer<vtkLookupTable> lut;
 						vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
-
 						bool visualizeDamageID = true;
 						if (visualizeDamageID)
 						{
@@ -451,11 +450,11 @@ namespace piper {
 							{
 								vector<int> currCluster = clusters[damagedIDs[i]];
 								for (int j = 0; j < currCluster.size(); j++)
-									colors->SetValue(currCluster[j], 1); // 1 == index of red color
+									colors->SetValue(currCluster[j], IS_PRIMITIVE_SELECTED); // 1 == index of red color
 							}
 
 
-							lut = st->CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 0, 0);
+							lut = st->CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 1, 0);
 						}
 						else // visualize cluster ID for all clusters
 						{
@@ -476,20 +475,19 @@ namespace piper {
 							lut = st->CreateColorLUT(colorValues, colors);
 						}
 						model->GetCellData()->SetScalars(colors);
-						disp.AddVtkPointSet(model, lut, "name");
 
 						vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = mdd->CreateDamagedClustersAsUnstrGrids();
-						std::cout << "after damagedclus generated, count: " << damagedClusterMeshes.size() << std::endl;
 						double origin[3];
 						double axes[3][3];
 						double size[3];
 						// for each damaged mesh, compute the bounding box and visualize it in the display
 						int k = 0;
 						std::stringstream name;
+						vtkUnstructuredGrid *contextModel = mdd->GetDeformedModel()->getVTKMesh();
+						st->AddInputData(contextModel); // set the data on which to perform the selection
+						st->SetSelectionTargetType(SELECTION_TARGET::ELEMENTS);
 						for (auto it = damagedClusterMeshes.begin(); it != damagedClusterMeshes.end(); it++, k++)
 						{
-							std::cout << "start loop, no of points: " << (*it)->GetNumberOfCells() << std::endl;
-							
 							vtkOBBTree::ComputeOBB((*it)->GetPoints(), origin, axes[0], axes[1], axes[2], size);
 							vtkSmartPointer<vtkPolyData> OBB = vtkSmartPointer<vtkPolyData>::New();
 							OBB->Allocate();
@@ -497,9 +495,16 @@ namespace piper {
 							pts->Initialize();
 							OBB->SetPoints(pts);
 							vtkSelectionTools::GeneratePolygonOBBRepresentation(origin, axes, OBB);
-							name << "dmgCluster" << k << "OBB";
 							disp.AddVtkPointSet(OBB, name.str());
+							disp.SetObjectColor(name.str(), 0.5, 0.5, 0.5, 0.2);
+
+							st->SelectByOrientedBox(origin, axes); // perform selection by OBB
 						}
+						disp.AddVtkPointSet(contextModel, lut, "modelAfterDMGdetection");
+						disp.ColorElementsBySelection("modelAfterDMGdetection");
+					//	disp.AddVtkPointSet(model, lut, "name");
+						//disp.ColorModelBySelection("name");
+
 						disp.Start();
 					}
                 }
