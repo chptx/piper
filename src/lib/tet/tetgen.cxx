@@ -31583,7 +31583,10 @@ void tetrahedralize(tetgenbehavior *b, tetgenio *in, tetgenio *out,
 
 
 #include <stdlib.h>
+#ifdef WIN32
 #include <windows.h>
+#else
+#endif
 
 
 
