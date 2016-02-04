@@ -152,6 +152,7 @@ endif(WIN32)
 # redistributed external libs
 add_subdirectory(extlibs/tinyxml)
 add_subdirectory(extlibs/gtest)
+add_subdirectory(extlibs/tet)
 
 include_directories(extlibs/eigen-3.2.3)
 include_directories(extlibs/glm)
@@ -176,7 +177,6 @@ add_subdirectory(lib/units)
 add_subdirectory(lib/SofaPiper)
 add_subdirectory(lib/contours)
 include_directories(lib/kriging)
-
 add_subdirectory(application)
 
 find_package(Doxygen)
