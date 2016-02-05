@@ -29,7 +29,7 @@ namespace piper {
 		void DelaunnayFunc::delaunayTetGen(string fileName){
 //			string command("TetGen.exe ");
 			#ifdef WIN32
-			string command("TetGenv.exe");
+			string command("TetGenv.exe ");
 			#else
 			string command("./TetGenv ");
 			#endif

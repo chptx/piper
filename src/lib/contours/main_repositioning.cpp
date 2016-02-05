@@ -6128,16 +6128,28 @@ namespace piper {
 
 		void MainRepositioning::tetgenerationop(){
 
+			const int MAXLEN = 512;
+			char line[MAXLEN];
+
 			ifstream kuldeep("kuldeep.txt");
 			int id;
 			double x;
 			double y;
 			double z;
 			std::ofstream kuldeep_node("kuldeep.node");
-			kuldeep_node << "5";
-			while (kuldeep >> id >> x >> y >> z){
+
+//			kuldeep_node << "5";
+			while (!kuldeep.eof()){
+				kuldeep.getline(line, MAXLEN, '\n');
+				istringstream iss_line(line);
+				kuldeep >> id >> x >> y >> z;
+				if (id == 0){
+					kuldeep_node << "5";
+				}
 				kuldeep_node << endl << id << " " << x << " " << y << " " << z;
 			}
+			kuldeep.close();
+			kuldeep_node.close();
 			dmp.tetgentesting("kuldeep.node");
 		}
 
