@@ -49,6 +49,8 @@ static vectors tibia_anatomical_axis_b=vectors(-423.08,-138.72,51.689);//changed
 static vectors femur_anatomical_axis_a=vectors(128.488,-127.918, -33.927);//changed (id : 7041232) near hip 
 static vectors femur_anatomical_axis_b=vectors(289.937,-128.271, -68.875);//changed (id : 7036085) near knee
 
+static vectors tibia_anatomical_axis_a=vectors(692.669,-111.343,228.595);//changed (id : 7069439) near foot
+static vectors tibia_anatomical_axis_b=vectors(-423.08,-138.72,51.689);//changed (id : 7063804) near knee
 
 
 		/*
