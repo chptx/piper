@@ -170,7 +170,7 @@ namespace piper {
 		/// <summary>
 		/// Traverse the mesh and assigns each element into exactly one cluster.
 		/// The clusters are stored in the "clusters" vector; each is a vector of element IDs.
-		/// Also adds a cell data array named "is_on_cluster_boundary_meshDamageDetector" to the deformed model that contains
+		/// Also adds a cell data array named IS_ON_CLUSTER_BOUND to the deformed model that contains
 		/// -1 for each element that is not on a boundary of its cluster and element ID of the neighbor
 		/// if it is on a boundary.
 		/// </summary>
@@ -182,8 +182,8 @@ namespace piper {
 			//if (deformed->GetCellData()->GetNormals() == nullptr)
 				computeNormalizedNormalsInPlace(deformed);
 
-				vtkDoubleArray *origNormals = (vtkDoubleArray *)original->GetCellData()->GetNormals();
-				vtkDoubleArray *defNormals = (vtkDoubleArray *)deformed->GetCellData()->GetNormals();
+			vtkDoubleArray *origNormals = (vtkDoubleArray *)original->GetCellData()->GetNormals();
+			vtkDoubleArray *defNormals = (vtkDoubleArray *)deformed->GetCellData()->GetNormals();
 			int noOfElem = deformed->GetNumberOfPolys();
 
 			// build adjacency information
@@ -193,7 +193,8 @@ namespace piper {
 			vtkSmartPointer<vtkIntArray> isBoundary = vtkSmartPointer<vtkIntArray>::New(); // map of elements on the boundary of their clusters
 			isBoundary->SetNumberOfValues(noOfElem); // for each element, -1 if is not, ID of the neighbor element if it is
 			isBoundary->SetName(IS_ON_CLUSTER_BOUND);
-			for (int i = 0; i < noOfElem; i++)	isBoundary->SetValue(i, -1); // init each elem as non-boundary
+			for (int i = 0; i < noOfElem; i++)
+				isBoundary->SetValue(i, -1); // init each elem as non-boundary
 
 			clusters.clear(); // resets the clusters array
 
@@ -217,7 +218,6 @@ namespace piper {
 				assignedEleMap[0] = true; // first element will not move from the first cluster
 
 			vtkSmartPointer<vtkIdList> neighborIDs = vtkSmartPointer<vtkIdList>::New();
-			bool flag = false;
 			// put all elements into clusters. noOfProcessedElem should always be equal to amout of true values in processedEleMap
 			for (int noOfProcessedElem = 0, currClusterID = 0, currClusterEnd = 0; noOfProcessedElem < noOfElem; )
 			{
@@ -237,7 +237,6 @@ namespace piper {
 							newCluster.clear();
 							newCluster.push_back(lastSeed); // and sets it as a beggining of the empty cluster
 							clusters.push_back(newCluster);
-							flag = true;
 							break; // process this cluster
 						}
 						else if (processedEleMap[clusters[currClusterID][0]]) // else there is an element, but we need to check if the element has not been already added to other cluster
@@ -245,12 +244,8 @@ namespace piper {
 							// (this can happen when the same triangle is met from two different ones and each of them put it in a new cluster before it is processed - 
 							// then it gets processed from one of the clusters and then we meet it again)
 							clusters.erase(clusters.begin() + currClusterID);
-							//std::cout << "erased cluster, size: " << clusters[currClusterID].size();
 						}
-						else {
-							flag = false;
-							break;
-						} // the cluster has an element and it has not been processed yet, process it
+						else break; // the cluster has an element and it has not been processed yet, process it
 					}
 				}
 
@@ -316,7 +311,6 @@ namespace piper {
 			delete[]processedEleMap;
 			delete[]assignedEleMap;
 			deformed->GetCellData()->AddArray(isBoundary);
-			return;
 		}
 
 		/// <summary>

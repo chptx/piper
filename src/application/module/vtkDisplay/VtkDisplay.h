@@ -67,7 +67,7 @@ public:
 	void SetObjectColor(std::string name, unsigned int color)
 	{
 		float r, g, b, a;
-		colorFormatTransferUINTtoFLOAT(color, &a, &r, &g, &b);
+		piper::hbm::colorFormatTransferUINTtoFLOAT(color, &a, &r, &g, &b);
 		SetObjectColor(name, r, g, b, a);
 	}
 	
