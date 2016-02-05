@@ -85,12 +85,14 @@ namespace piper {
 				for (int j = 0; j < 3; j++) // for x, y, z component
 				{
 					// first three planes can use the origin, the other three can use the endpoints of the axes, one for each remaining plane
-					planePoints[i][j] = origin[j];
-					planePoints[i + 3][j] = origin[j] + axes[i][j];
+					// order the planes so that opposite ones are next to each other - should make culling more efficient 
+					// (first cull by one plane, then by the opposite one, by then most primitives should be culled)
+					planePoints[i * 2][j] = origin[j];
+					planePoints[i * 2 + 1][j] = origin[j] + axes[i][j];
 					// for the three planes using the axes endpoints, normals are equal to the axes
-					planeNormals[i + 3][j] = axes[i][j];
+					planeNormals[i * 2 + 1][j] = axes[i][j];
 					// for the planes using the origin, normals are opposite to the axes. the order is arbitrary
-					planeNormals[i][j] = -axes[i][j];
+					planeNormals[i * 2][j] = -axes[i][j];
 				}
 			}
 

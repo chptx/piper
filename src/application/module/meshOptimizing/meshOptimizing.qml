@@ -1,7 +1,7 @@
 import QtQuick 2.3
 import QtQuick.Controls 1.2
-import QtQuick.Layouts 1.0
-import QtQuick.Dialogs 1.0
+import QtQuick.Layouts 1.1
+import QtQuick.Dialogs 1.1
 import piper.meshOptimizing 1.0
 
 
@@ -231,15 +231,35 @@ Item {
 
 
             Button {
-                id: computeQuality
-                anchors.top: optionbones.bottom
-                anchors.topMargin: 10
-                anchors.right: optimGUI.right
-                anchors.rightMargin: 10
-                anchors.left: optimGUI.left
-                anchors.leftMargin: 10
-                action:  computeQualityAction
+			id: computeQuality
+				anchors.top : optionbones.bottom
+				anchors.topMargin : 10
+				anchors.right : optimGUI.right
+				anchors.rightMargin : 10
+				anchors.left : optimGUI.left
+				anchors.leftMargin : 10
+				action : computeQualityAction
+				visible: ((myMeshoptimizing.metric === "Surface smoothing") ? false : true)
+
+				 Connections{
+					target: myMeshoptimizing
+					onOrigModelLoadedChanged : {
+						if (myMeshoptimizing.metric === qsTr("Surface smoothing"))
+							computeQuality.visible = myMeshoptimizing.origModelLoaded // why does not the same thing work for "enabled" instead of "visible"? TJ
+					}
+				}
             } // Button
+			Button{
+				id: loadOriginalMesh
+				anchors.top : computeQuality.bottom
+				anchors.topMargin : 10
+				anchors.right : optimGUI.right
+				anchors.rightMargin : 10
+				anchors.left : optimGUI.left
+				anchors.leftMargin : 10
+				action : loadOriginalMeshAction
+				visible : myMeshoptimizing.metric === qsTr("Surface smoothing")
+			} // Button
             Button {
                 id: applyMeshOptim
                 anchors.top: applySaveQuality.bottom
@@ -631,7 +651,7 @@ Item {
         shortcut: StandardKey.Refresh
         onTriggered: myMeshoptimizing.computeQuality()
     }
-
+	
     Action {
         id: applyMeshOptimAction
         text: qsTr("Apply Mesh Optimization")
@@ -644,6 +664,21 @@ Item {
 		text : qsTr("Smooth surfaces")
 	    shortcut : StandardKey.Refresh
 		onTriggered : myMeshoptimizing.smoothSurface()
+	}
+	Action{
+		id: loadOriginalMeshAction
+		text : qsTr("Load the model before deformation")
+		shortcut : StandardKey.Refresh
+		onTriggered : openDialog.open()
+	}
+
+	FileDialog{
+		id: openDialog
+		title : qsTr("Load the model before deformation")
+		nameFilters : ["Piper model files (*.pmd)"]
+		onAccepted : {
+			myMeshoptimizing.loadOriginalMesh(openDialog.fileUrl)
+		}
 	}
 
     Action {

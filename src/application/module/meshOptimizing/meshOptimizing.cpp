@@ -272,7 +272,7 @@ namespace piper {
 
 #pragma endregion
         
-        MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), m_metric(METRIC_TYPE::VTK)
+		MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), m_metric(METRIC_TYPE::VTK), hbm_orig()
         {
 
             m_option[QUALITY_OPT::ElementInverted] = true;
@@ -288,6 +288,7 @@ namespace piper {
                 SLOT(onOptimFinished()));
             Context::log() << START << "Initialize Mesh Optimizer module " << lendl;
             Context::log() << DONE << lendl;
+			isOrigModelLoaded = false;
         }
 
         MeshOptimizing::~MeshOptimizing() { }
@@ -407,15 +408,15 @@ namespace piper {
             //
             Context::log() << START << "Compute quality..." << lendl;
             m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality,
-				&Context::instance().model(), &Context::instance().modelOriginal()));
+				&Context::instance().model()));
         }
 
-		void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm, hbm::HumanBodyModel* hbmOrig) {
+		void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
 
             if (hbm->fem().getNbElement3D()>0) {
                 if (!myoptimizer->isQualityComputed()) {	
                     myoptimizer->initialize(hbm->fem());
-					myoptimizer->setModelBeforeDeformation(hbmOrig->fem());
+					myoptimizer->setModelBeforeDeformation(hbm_orig.fem());
 					myoptimizer->updateThresholds(m_tablemodel->getThreshold());
                     myoptimizer->computeMeshQuality();
                     emit qualityStatusChanged();
@@ -424,7 +425,9 @@ namespace piper {
 					// temporary visualization
 					if (myoptimizer->getMetric() == METRIC_TYPE::SURFSMOOTH)
 					{
+						std::cout << "starting temp visualization of mesh damage" << std::endl;
 						VtkDisplay disp;
+						std::cout << "display created" << std::endl;
 						meshDamageDetector *mdd = (meshDamageDetector *) myoptimizer->getMeshQualityComputer();
 						vtkPolyData *model = mdd->GetDeformedModelPolys();
 						vector<int> damagedIDs = mdd->GetDamagedClustersIDs();
@@ -486,6 +489,7 @@ namespace piper {
 						vtkUnstructuredGrid *contextModel = mdd->GetDeformedModel()->getVTKMesh();
 						st->AddInputData(contextModel); // set the data on which to perform the selection
 						st->SetSelectionTargetType(SELECTION_TARGET::ELEMENTS | SELECTION_TARGET::NODES);
+						std::cout << "starting selection" << std::endl;
 						for (auto it = damagedClusterMeshes.begin(); it != damagedClusterMeshes.end(); it++, k++)
 						{
 							vtkOBBTree::ComputeOBB((*it)->GetPoints(), origin, axes[0], axes[1], axes[2], size);
@@ -500,6 +504,7 @@ namespace piper {
 
 							st->SelectByOrientedBox(origin, axes); // perform selection by OBB
 						}
+						std::cout << "selection complete" << std::endl;
 						disp.AddVtkPointSet(contextModel, lut, "modelAfterDMGdetection");
 						disp.ColorElementsBySelection("modelAfterDMGdetection");
 						disp.HighlightSelectedPoints("modelAfterDMGdetection", 0.5);
@@ -550,6 +555,21 @@ namespace piper {
                 m_tablemodel->construct(vid, vpartid, vpartname, vnum);
             }
         }
+		
+		/// <summary>
+		/// Loads the version of the mesh before deformation. 
+		/// It is expected that the loaded mesh has the same nodes and elements as the current one (only different node coordinates), 
+		/// otherwise the behaviour is undefined.
+		/// </summary>
+		void MeshOptimizing::loadOriginalMesh(std::string const& modelFile) {
+			// validity check
+			if (!Context::instance().validxml(modelFile, "hbm.dtd", "Model"))
+				return;
+
+			hbm_orig.read(modelFile);
+			isOrigModelLoaded = true;
+			emit origModelLoadedChanged();
+		}
 
 		void MeshOptimizing::smoothSurface(){
 			Context::log() << START << QStringLiteral("Apply mesh surface smoothing...") << lendl;
@@ -690,6 +710,10 @@ namespace piper {
         bool MeshOptimizing::optimStatus() const {
             return myoptimizer->isOptimized();
         }
+
+		bool MeshOptimizing::origModelLoaded() const {
+			return isOrigModelLoaded;
+		}
 
         tableQualityManager::tableQualityManager() : 
 			m_mes(new TableQualityModelMES()), m_vtk(new TableQualityModelVTK()), m_surfsmooth(new TableQualityModelSurfSmooth()) {};

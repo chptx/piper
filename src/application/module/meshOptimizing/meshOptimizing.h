@@ -205,6 +205,7 @@ class MeshOptimizing : public QObject
     Q_PROPERTY(QString metric READ metric WRITE setMetric NOTIFY metricChanged)
     Q_PROPERTY(bool qualityStatus READ qualityStatus NOTIFY qualityStatusChanged)
     Q_PROPERTY(bool optimStatus READ optimStatus NOTIFY optimStatusChanged)
+	Q_PROPERTY(bool origModelLoaded READ origModelLoaded NOTIFY origModelLoadedChanged)
 
 public:
     MeshOptimizing();
@@ -219,11 +220,10 @@ public:
     void doOptimMesh(hbm::HumanBodyModel* hbm);	
 	/// <summary>
 	/// Computes quality of the mesh based on a selected metric.
+	/// An original model has to be loaded using the loadOriginalMesh.
 	/// </summary>
 	/// <param name="hbm">The HBM mesh for which to compute the quality.</param>
-	/// <param name="hbmOrig">The original version of the same HBM mesh - used by some metrics based on comparing the mesh before and after deformation.
-	/// For other metrics it is disregarded, i.e. can be set for example as the same mesh as the previous parameter.</param>
-	void doComputeQuality(hbm::HumanBodyModel* hbm, hbm::HumanBodyModel* hbmOrig);
+	void doComputeQuality(hbm::HumanBodyModel* hbm);
 	void doSmoothSurface(hbm::HumanBodyModel* hbm);
     void exportQualityfile(std::string const& file) const;
 
@@ -235,10 +235,13 @@ public:
 	void setOptionSurfaceSmoothing2D(const QVariant &value);
 	void setOptionSurfaceSmoothing3D(const QVariant &value);
 
+	void loadOriginalMesh(std::string const& modelFile); 
+
 public slots:
     void reset();
     void optimMesh();
 	void computeQuality();
+	void loadOriginalMesh(const QUrl& modelFile) { loadOriginalMesh(modelFile.toLocalFile().toStdString()); }
 	void smoothSurface();
     void onOptimStarted();
     void onOptimFinished();
@@ -254,6 +257,7 @@ public slots:
     QString metric() const;
     bool qualityStatus() const;
     bool optimStatus() const;
+	bool origModelLoaded() const;
 
 signals:
     void modelChanged();
@@ -265,12 +269,16 @@ signals:
 	bool optionSurfaceSmoothing3DChanged();
     void qualityStatusChanged();
     void optimStatusChanged();
+	void origModelLoadedChanged();
 
 private:
     TableQualityModel* m_tablemodel;
     tableQualityManager m_tablemanager;
     meshoptimizer::meshOptimizerInterface* myoptimizer;
     OptimizerManager m_optimizerManager;
+	piper::hbm::HumanBodyModel hbm_orig; //the model before deformation - selected by the user, loaded using the "Load the model before deformation" button
+	bool isOrigModelLoaded;
+
 	//options
     enum class QUALITY_OPT {
         ElementInverted,

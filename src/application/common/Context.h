@@ -75,9 +75,6 @@ public:
 
     /// @return the current hbm::HumanBodyModel
     hbm::HumanBodyModel& model();
-	/// @return the current hbm::HumanBodyModel in the state before the last deformation action was perormed on it
-	/// if no action was performed yet, the original model is returned instead
-	hbm::HumanBodyModel& modelOriginal();
     hbm::EnvironmentModels& environment();
 
 	void openProject(std::string const& projectFile);
@@ -91,6 +88,9 @@ public:
     void deleteEnvModel(std::string const& name);
     
     void setBodyDimDBFileName(std::string filename);
+	
+	//xmlvalidation
+	bool validxml(std::string const& file, std::string const& dtd, std::string const& msg);
 
     /// @return the current TargetList
     hbm::TargetList& target();
@@ -192,10 +192,7 @@ private:
     Context(Context const&) { }
 //    Context& operator=(Context const&) { } //must return a value
 	void clear();
-
-	//xmlvalidation
-	bool validxml(std::string const& file, std::string const& dtd, std::string const& msg);
-
+	
 	// read a project file
 	void readProject(std::string const& file);
 	// write a project file
@@ -216,7 +213,6 @@ private:
 	//std::string m_projectName;
 	//QUrl m_modelFile; ///< current model
     hbm::HumanBodyModel m_model;
-	hbm::HumanBodyModel m_model_orig; // model before any modifications, to allow comparison of the model before and after deformation etc.
 	hbm::EnvironmentModels m_env;
 
     hbm::TargetList m_target;
