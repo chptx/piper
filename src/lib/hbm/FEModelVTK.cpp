@@ -250,6 +250,8 @@ namespace piper {
 			if (resetNodes)
 				setPoints(fem);
 
+			fem.setMeshDef_INDEX();
+
 			unsigned int i = 0;
 			for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
 				++i;
@@ -260,15 +262,25 @@ namespace piper {
 
 				if (it->first == "Skin") continue; // skip skin so we can see inside
 
-				addEntityMesh(it->second, fem, false); // false because we need to extract the nodes only once and it will be done on the first rune because m_points will be null
+				addEntityMeshInternal(it->second, fem, false); // false because we need to extract the nodes only once and it will be done on the first rune because m_points will be null
 
 			}
+			fem.setMeshDef_NID();
 		}
 
 
 		void FEModelVTK::addEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes) {
 			m_fem.setMeshDef_INDEX();
+			addEntityMeshInternal(entity, m_fem, resetNodes);
+			m_fem.setMeshDef_NID();
+		}
 
+		/// <summary>
+		/// Converts a single selected entity of one FEModel to a vtk representation. 
+		/// The only difference between this and addEnitityMesh is that it already assumes that m_fem->setMeshDef_INDEX() has already been called.
+		/// </summary>
+		void FEModelVTK::addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes)
+		{
 			//Get the elements for an Entity
 			SId const& groupElement1D = entity.groupElement1D;
 			SId const& groupElement2D = entity.groupElement2D;
@@ -280,7 +292,7 @@ namespace piper {
 
 			vtkSmartPointer<vtkUnstructuredGrid> entityMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
 			entityMesh->Allocate();
-			
+
 			vtkIdType list[8];
 			//Push 1D elements for a particular entity
 
@@ -296,7 +308,6 @@ namespace piper {
 					}
 
 					entityMesh->InsertNextCell(VTK_LINE, 2, list);
-
 				}
 			}
 
@@ -311,7 +322,6 @@ namespace piper {
 					ElemDef const& elemDef = elem.get();
 					for (auto n = 0; n < elemDef.size(); ++n)
 					{
-
 						list[n] = elemDef[n];
 						nb2Delementnodes++;
 					}
@@ -353,9 +363,6 @@ namespace piper {
 			entityMesh->SetPoints(m_points);
 			// adds the entity to the list based on its name
 			m_entitymesh[entity.name()] = entityMesh;
-
-			m_fem.setMeshDef_NID();
-
 		}
 
 

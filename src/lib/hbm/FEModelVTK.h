@@ -136,11 +136,22 @@ namespace piper {
 			/// <param name="femodel">The FE model to which the elements will be assigned.</param>
 			void generateFEmodelNodes(FEModel& femodel);
 
-        private:
+        protected:
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_entitymesh;
 			vtkSmartPointer<vtkPoints> m_points; // all nodes of the model that this instance represents
 			vtkSmartPointer<vtkPolyData> m_2DElementMesh;
+
+			/// <summary>
+			/// Converts a single selected entity of one FEModel to a vtk representation. 
+			/// The only difference between this and addEnitityMesh is that it already assumes that m_fem->setMeshDef_INDEX() has already been called.
+			/// </summary>
+			/// <param name="entity">The entity to be convert.</param>
+			/// <param name="m_fem">The model that has all the entities.</param>
+			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
+			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
+			/// If set to true, nodes will be extracted.</param>
+			void addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes);
         };
 
     }

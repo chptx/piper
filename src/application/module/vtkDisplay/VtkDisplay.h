@@ -56,8 +56,8 @@ public:
 	/// <param name="r">The r channel of the color in the range of 0 to 1.</param>
 	/// <param name="g">The g channel of the color in the range of 0 to 1.</param>
 	/// <param name="b">The b channel of the color in the range of 0 to 1.</param>
-	/// <param name="alpha">The opacity channel of the color in the range of 0 (fully transparent) to 1 (opaque). Default opaque.</param>
-	void SetObjectColor(std::string name, float r, float g, float b, float alpha = 1);
+	/// <param name="a">The opacity channel of the color in the range of 0 (fully transparent) to 1 (opaque). Default opaque.</param>
+	void SetObjectColor(std::string name, float r, float g, float b, float a = 1);
 	
 	/// <summary>
 	/// Sets the diffuse color of the object and opacity.
