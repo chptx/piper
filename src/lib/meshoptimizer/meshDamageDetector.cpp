@@ -112,20 +112,7 @@ namespace piper {
 		vector<vector<int>> meshDamageDetector::GetClusters() { return this->clusters; }
 		vector<int> meshDamageDetector::GetDamagedClustersIDs() { return this->damagedClusters; }
 
-		void meshDamageDetector::computeQuality()
-		{
-			if (m_fem == nullptr || m_fem_Orig == nullptr)	return;
-			// create geometrical representation of the fem meshes
-			if (original == nullptr || deformed == nullptr)
-			{
-				m_modelOrig = piper::hbm::FEModelVTK(*m_fem_Orig);
-				m_model = piper::hbm::FEModelVTK(*m_fem);
-				original = m_modelOrig.get2DElements();
-				deformed = m_model.get2DElements();
-			}
-			generateClusters();
-			identifyDamagedClusters();
-		}
+
 
 		/// <summary>
 		/// Creates a new vtkUnstructuredGrid instance for each of the damaged clusters.
@@ -165,6 +152,21 @@ namespace piper {
 				ret.push_back(clusterMesh); // store the pointer to the result
 			}
 			return ret;
+		}
+
+		void meshDamageDetector::computeQuality()
+		{
+			if (m_fem == nullptr || m_fem_Orig == nullptr)	return;
+			// create geometrical representation of the fem meshes
+			if (original == nullptr || deformed == nullptr)
+			{
+				m_modelOrig = piper::hbm::FEModelVTK(*m_fem_Orig);
+				m_model = piper::hbm::FEModelVTK(*m_fem);
+				original = m_modelOrig.get2DElements();
+				deformed = m_model.get2DElements();
+			}
+			generateClusters();
+			identifyDamagedClusters();
 		}
 
 		/// <summary>
@@ -271,6 +273,8 @@ namespace piper {
 						for (int j = 0; j < neighborIDs->GetNumberOfIds(); j++) // the mesh does not have to be manifold - more than one neighbor is possible
 						{
 							int neiID = neighborIDs->GetId(j);
+							if (neiID > noOfElem)
+								std::cout << "big nieID = " << neiID << std::endl;
 
 							// if this element was already processed or assigned to the same cluster, no point in processing it again 
 							// (this will happen when two neighbours on the boundary of two clusters meet)
@@ -320,7 +324,7 @@ namespace piper {
 		/// </summary>
 		void meshDamageDetector::identifyDamagedClusters()
 		{
-			vtkIntArray *isBoundary = (vtkIntArray *)deformed->GetCellData()->GetArray(IS_ON_CLUSTER_BOUND);
+			vtkSmartPointer<vtkIntArray> isBoundary = vtkIntArray::SafeDownCast(deformed->GetCellData()->GetArray(IS_ON_CLUSTER_BOUND));
 
 			// initialize array for marking damaged vertices and cells
 			vtkSmartPointer<vtkSignedCharArray> selectedPoints = vtkSmartPointer<vtkSignedCharArray>::New();
@@ -328,12 +332,10 @@ namespace piper {
 			selectedPoints->SetName(SELECTED_PRIMITIVES);
 			for (int i = 0; i < deformed->GetNumberOfPoints(); i++)
 				selectedPoints->SetValue(i, IS_NOT_PRIMITIVE_SELECTED); // in the beggining, mark all vertices as not selected
-			vtkSmartPointer<vtkSignedCharArray> selectedCells = vtkSmartPointer<vtkSignedCharArray>::New();
-			selectedCells->SetNumberOfValues(deformed->GetNumberOfCells());
-			selectedCells->SetName(SELECTED_PRIMITIVES);
+			vtkSmartPointer<vtkIntArray> cellClusterAssociation = vtkSmartPointer<vtkIntArray>::New();
+			cellClusterAssociation->SetNumberOfValues(deformed->GetNumberOfCells());
 			for (int i = 0; i < deformed->GetNumberOfCells(); i++)
-				selectedCells->SetValue(i, IS_NOT_PRIMITIVE_SELECTED); // in the beggining, mark all cells as not selected
-
+				cellClusterAssociation->SetValue(i, IS_NOT_PRIMITIVE_SELECTED); // in the beggining, mark all cells as not selected
 
 			for (int i = 0; i < clusters.size(); i++)
 			{
@@ -343,7 +345,6 @@ namespace piper {
 					// -1 marks internal elements, positive marks the neighbor elem ID. if the information is not used anywhere, maybe change it to bool for faster processing
 					if (isBoundary->GetValue(clusters[i][j]) > -1) noOfBoundaryEle++;
 				}
-			//	std::cout << i << ": noOfele: " << clusters[i].size() << ", boundary: " << noOfBoundaryEle << std::endl;
 				if (((double)noOfBoundaryEle / clusters[i].size()) > damagedClusterSizeDef) // more than allowed percentage of elements is on the boundary
 				{
 					damagedClusters.push_back(i); // store the cluster ID
@@ -351,7 +352,7 @@ namespace piper {
 					// mark the vertices and cells of this cluster in the output mesh
 					for (auto it = clusters[i].begin(); it != clusters[i].end(); it++) // for each cell in the cluster
 					{
-						selectedCells->SetValue(*it, i); // mark the cell as selected but use cluster ID instead of the default 1 - useful in merging
+						cellClusterAssociation->SetValue(*it, i); // mark the cell as selected but use cluster ID instead of the default 1 - useful in merging
 						vtkIdList *nodes = deformed->GetCell(*it)->GetPointIds();
 						for (int j = 0; j < nodes->GetNumberOfIds(); j++) // for each node of the cell
 							selectedPoints->SetValue(nodes->GetId(j), IS_PRIMITIVE_SELECTED); // mark the vertex as selected 
@@ -381,17 +382,18 @@ namespace piper {
 							for (int j = 0; j < neighborIDs->GetNumberOfIds(); j++) // the mesh does not have to be manifold - more than one neighbor is possible
 							{
 								int neiID = neighborIDs->GetId(j);
-								int neiCellClusterAssocIndex = selectedCells->GetValue(neiID);
+								int neiCellClusterAssocIndex = cellClusterAssociation->GetValue(neiID);
 								if (neiCellClusterAssocIndex != IS_NOT_PRIMITIVE_SELECTED) // merge if the neighbor is selected as damaged and belogns to a different cluster
 								{
 									hasAtLeastOneDamagedNeighbour = true;
 									if (neiCellClusterAssocIndex != damagedClusters[currClIndex])
 									{
-										// merge clusters currClIndex and selectedPoints->GetValue(neiID). the second one should be not processed yet
+										// merge clusters currClIndex and cellClusterAssociation->GetValue(neiID). 
+										// the second one should not have been processed yet - the damageClusters array is implicitly ordered as ascending
 
 										// renumber the value in selectedCells for the cluster that is being concatenated
 										for (auto it = clusters[neiCellClusterAssocIndex].begin(); it != clusters[neiCellClusterAssocIndex].end(); it++)
-											selectedCells->SetValue(*it, damagedClusters[currClIndex]); // set the current ID instead
+											cellClusterAssociation->SetValue(*it, damagedClusters[currClIndex]); // set the current ID instead
 
 										// do the merge
 										vector<int> concatVector;
@@ -414,6 +416,10 @@ namespace piper {
 				}
 			}
 
+			vtkSmartPointer<vtkSignedCharArray> selectedCells = vtkSmartPointer<vtkSignedCharArray>::New();
+			selectedCells->SetNumberOfValues(deformed->GetNumberOfCells());
+			selectedCells->SetName(SELECTED_PRIMITIVES);
+
 			// remove the now empty clusters (remnants of the one that were merged) and reindex them correctly in the damagedClusters vector
 			int indexChange = 0;
 			for (int currClIndex = 0; currClIndex  < damagedClusters.size(); currClIndex++) // for each damaged cluster
@@ -430,7 +436,8 @@ namespace piper {
 				{
 					// set the SELECTED_PRIMITIVES cell values to the default +1/-1
 					for (auto it = clusters[damagedClusters[currClIndex]].begin(); it != clusters[damagedClusters[currClIndex]].end(); it++)
-						selectedCells->SetValue(*it, IS_PRIMITIVE_SELECTED);
+						selectedCells->SetValue(*it, cellClusterAssociation->GetValue(*it) == IS_NOT_PRIMITIVE_SELECTED ? 
+													IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
 				}
 			}
 
