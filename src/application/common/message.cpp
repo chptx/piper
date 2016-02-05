@@ -11,39 +11,39 @@ static QTime timing;
 
 QTextStream& SUCCESS(QTextStream& out)
 {
-    return out << "<font color=\"green\">[SUCCESS]</font> ";
+    return out << "<font face=\"monospace\" color=\"green\">[SUCCESS]</font> ";
 }
 
 QTextStream& INFO(QTextStream& out)
 {
-    return out << "<font color=\"blue\">[INFO]</font> ";
+    return out << "<font face=\"monospace\" color=\"blue\">[INFO]&nbsp;&nbsp;&nbsp;</font> ";
 }
 
 QTextStream& START(QTextStream& out)
 {
     timing.start();
-    return out << "<font color=\"green\">[START]</font> ";
+    return out << "<font face=\"monospace\" color=\"green\">[START]&nbsp;&nbsp;</font> ";
 }
 
 QTextStream& DONE(QTextStream& out)
 {
-    return out << "<font color=\"green\">[DONE]</font> " << TIMING(timing.elapsed()) << " ";
+    return out << "<font face=\"monospace\" color=\"green\">[DONE]&nbsp;&nbsp;&nbsp;</font> " << TIMING(timing.elapsed()) << " ";
 }
 
 QTextStream& WARNING(QTextStream& out)
 {
-    return out << "<font color=\"orange\">[WARNING]</font> ";
+    return out << "<font face=\"monospace\" color=\"orange\">[WARNING]</font> ";
 }
 
 QTextStream& ERRORMSG(QTextStream& out)
 {
-    return out << "<font color=\"red\">[ERROR]</font> ";
+    return out << "<font face=\"monospace\" color=\"red\">[ERROR]&nbsp;&nbsp;</font> ";
 }
 
 // QTextStream& FAILED(QTextStream& out)
 QTextStream& FAILEDMSG(QTextStream& out)
 {
-    return out << "<font color=\"red\">[FAILED]</font> ";
+    return out << "<font face=\"monospace\" color=\"red\">[FAILED]&nbsp;</font> ";
 }
 
 QTextStream& endl(QTextStream& out)

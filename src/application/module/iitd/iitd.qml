@@ -3,18 +3,12 @@ import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
 import QtQuick.Controls 1.2
 import QtQuick.Dialogs 1.1
-
-import piper.iitd 1.0
-
-
-
 import QtQuick.Controls.Styles 1.2
-
-
-
 import SofaBasics 1.0
 import SofaTools 1.0
 import SofaWidgets 1.0
+import piper.iitd 1.0
+
 
 Item {
 
@@ -200,6 +194,24 @@ Item {
                                         }
                                     }
                                 }
+                            }
+                        }
+
+                        RowLayout{
+                            ColumnLayout {
+                              anchors.centerIn: parent
+                              RowLayout{
+                                  anchors.centerIn: parent;
+                                  Button{
+                                      iconSource: "qrc:///module/iitd/icon/cursor.png"
+                                      tooltip: "Default Cursor"
+                                      checkable: true
+                                      exclusiveGroup: group
+                                      onClicked:{
+                                          myIitd.setTool(4);
+                                      }
+                                  }
+                              }
                             }
                         }
                     }

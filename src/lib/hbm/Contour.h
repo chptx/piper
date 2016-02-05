@@ -370,7 +370,7 @@ public:
 
 
 
-	class Plane  {
+	class HBM_EXPORT Plane  {
 	public:
 
 		Plane() {};
@@ -381,8 +381,8 @@ public:
 
 
 		// ------------- utlities --------------
-		HBM_EXPORT void setPlanePoints(Node* n1, Node* n2, Node* n3);
-		HBM_EXPORT double& getPontA();
+	    void setPlanePoints(Node* n1, Node* n2, Node* n3);
+		double& getPontA();
 
 
 
@@ -395,7 +395,7 @@ public:
 
 		int plane_id;
 		void read_plane(std::string file);
-		static int max_id;
+//@		static int max_id;
 
 		mutable int id;
 
@@ -407,11 +407,11 @@ public:
 
 
 
-		static int get_next_id();
+//@		static int get_next_id();
 
 		void set_id(int) const;
 
-		void set_max_id(int id){ if (max_id<id){ max_id = id; }; };
+//@		void set_max_id(int id){ if (max_id<id){ max_id = id; }; };
 
 		//void set_base_cs(const coord_system_t&);
 

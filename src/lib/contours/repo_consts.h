@@ -1,6 +1,17 @@
 #ifndef PIPER_REPOCONSTS_H
 #define PIPER_REPOCONSTS_H
 
+//#define CONTOURS_EXPORT __declspec( dllexport )
+
+#ifdef WIN32
+#	ifdef contours_EXPORTS
+#		define CONTOURS_EXPORT __declspec( dllexport )
+#	else
+#		define CONTOURS_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define CONTOURS_EXPORT
+#endif
 
 
 
