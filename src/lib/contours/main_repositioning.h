@@ -82,6 +82,8 @@ namespace piper {
 
 			hbm::HBM_contours readContour(std::string filename);
 
+			void CubicBezier();
+
 		};
 
 

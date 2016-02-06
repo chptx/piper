@@ -6797,6 +6797,19 @@ namespace piper {
 
 		}
 
+		void MainRepositioning::CubicBezier(){
 
+			double x0, x1, x2, x3 , m1 , m2;
+			x0 = 289.937;
+			x3 = -423.08;
+			m1 = 289.937 - 128.488;
+			m2 = 692.669 - 423.08;
+			x1 = (3 * x0 + m1) / 3;
+			x2 = (3 * x3 - m2) / 3;
+			cout << "x0:" << x0 << endl;
+			cout << "x1:" << x1 << endl;
+			cout << "x2:" << x2 << endl;
+			cout << "x3:" << x3 << endl;
+		}
 }
 }
