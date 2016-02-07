@@ -985,6 +985,33 @@ namespace piper {
 		}
 
 
+		std::vector<double> generate_abcd(Node* p1, Node* p2, Node* p3)
+		{
+			double a, b, c, d;
+			double x1 = p1->getCoordX(); double x2 = p2->getCoordX(); double x3 = p3->getCoordX();
+			double y1 = p1->getCoordY(); double y2 = p2->getCoordY(); double y3 = p3->getCoordY();
+			double z1 = p1->getCoordZ(); double z2 = p2->getCoordZ(); double z3 = p3->getCoordZ();
+
+			a = (y2 * z3 - y3 * z2) - (y1 * z3 - y3 * z1) + (y1 * z2 - y2 * z1);
+			b = -((x2 * z3 - x3 * z2) - (x1 * z3 - x3 * z1) + (x1 * z2 - x2 * z1));
+			c = (x2 * y3 - x3 * y2) - (x1 * y3 - x3 * y1) + (x1 * y2 - x2 * y1);
+			d = -(x1 * (y2 * z3 - y3 * z2) - x2 * (y1 * z3 - y3 * z1) + x3 * (y1 * z2 - y2 * z1));
+
+			std::vector<double> zk;
+			zk.push_back(a);
+			zk.push_back(b);
+			zk.push_back(c);
+			zk.push_back(d);
+
+
+			// determine display quad from 3 points
+			/*disp_p1 = p1;
+			disp_p2 = p2;
+			disp_p3 = p3;
+			disp_p4 = p3;	// for now, just display a triangle*/
+			return zk;
+		}
+
 
 
 	

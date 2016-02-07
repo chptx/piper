@@ -107,6 +107,7 @@ namespace piper {
 
 			int orientation(hbm::Node p, hbm::Node q, hbm::Node r);
 
+			std::vector<double> generate_abcd(hbm::Node* p1, hbm::Node* p2, hbm::Node* p3);
 		};
 	}
 }
