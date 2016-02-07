@@ -907,7 +907,7 @@ namespace piper {
 				SId idgroupe = m_meta.landmark(lname).groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+                    nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 			}
 			return nid_content;
 		}
