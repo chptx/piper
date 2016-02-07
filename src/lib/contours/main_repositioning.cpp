@@ -6801,7 +6801,7 @@ namespace piper {
 
 			double x0, x1, x2, x3 , m1 , m2;
 			x0 = 289.937;
-			x3 = -423.08;
+			x3 = 423.08;
 			m1 = 289.937 - 128.488;
 			m2 = 692.669 - 423.08;
 			x1 = (3 * x0 + m1) / 3;
@@ -6810,6 +6810,51 @@ namespace piper {
 			cout << "x1:" << x1 << endl;
 			cout << "x2:" << x2 << endl;
 			cout << "x3:" << x3 << endl;
+			Eigen::Matrix4d M;
+			Eigen::Matrix4d N;
+			Eigen::MatrixXd P(4,3);
+			Eigen::MatrixXd B(4,3);
+			Eigen::MatrixXd A(4,3);
+			N << -1, 3, -3, 1
+				, 3, -6, 3, 0 
+				, -3 ,3 ,0 ,0
+				, 1, 0, 0, 0;
+			M << 2, -2, 1, 1
+				, -3, 3, -2, -1
+				, 0, 0, 1, 0
+				, 1, 0, 0, 0;
+
+			P <<  289.937, -128.271, -68.875
+				, 423.08, -138.72, -51.689
+				, 161.449, -0.357, -34.948
+				, 269.589, 27.377, 280.284;
+
+			A = M*P;
+			std::cout << "matrix a " << A << endl << endl;
+			std::cout << "matrix a " << M << endl << endl;
+			std::cout << "matrix a " << N << endl << endl;
+			std::cout << "matrix a " << P << endl << endl;
+
+
+
+			std::cout << endl << endl;
+
+			B = N.inverse()*M*P;
+			
+			std::cout << "bezier points" << B;
+
+			std::cout << endl;
+			double y0, y1, y2, y3;
+			y0 = -68.875;
+			y3 = -51.689;
+			m1 = -68.875 + 33.927;
+			m2 = 228.595 + 51.689;
+			y1 = (3 * y0 + m1) / 3;
+			y2 = (3 * y3 - m2) / 3;
+			cout << "y0:" << y0 << endl;
+			cout << "y1:" << y1 << endl;
+			cout << "y2:" << y2 << endl;
+			cout << "y3:" << y3 << endl;
 		}
 }
 }
