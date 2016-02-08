@@ -82,7 +82,7 @@ namespace piper {
 
 			hbm::HBM_contours readContour(std::string filename);
 
-			void CubicBezier();
+			void CubicBezier(hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
 		};
 

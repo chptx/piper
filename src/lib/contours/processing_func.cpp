@@ -985,7 +985,7 @@ namespace piper {
 		}
 
 
-		std::vector<double> generate_abcd(Node* p1, Node* p2, Node* p3)
+		std::vector<double> ProcessingFunc::generate_abcd(Node* p1, Node* p2, Node* p3)
 		{
 			double a, b, c, d;
 			double x1 = p1->getCoordX(); double x2 = p2->getCoordX(); double x3 = p3->getCoordX();

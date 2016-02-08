@@ -3272,7 +3272,13 @@ void ModelDisplayGLWidget::repositioning(){
 	case 4:{
 		//Elbow
 //		main_repo.tetgenerationop();
-		main_repo.CubicBezier();
+
+		FEModel const& fem = Context::instance().project().model().fem(); //shortcut
+		FEModel& fem1 = Context::instance().project().model().fem(); //shortcut
+
+		Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
+
+		main_repo.CubicBezier(fem1,m_meta);
 		/*
 		if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip") && m_meta.hasLandmark("lhip_thigh_inter_a") && m_meta.hasLandmark("lhip_thigh_inter_b") && m_meta.hasLandmark("lhip_thigh_inter_c") && m_meta.hasLandmark("rhip_thigh_inter_a") && m_meta.hasLandmark("rhip_thigh_inter_b") && m_meta.hasLandmark("rhip_thigh_inter_c")){
 

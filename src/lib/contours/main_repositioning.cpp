@@ -6797,19 +6797,19 @@ namespace piper {
 
 		}
 
-		void MainRepositioning::CubicBezier(){
+		void MainRepositioning::CubicBezier(FEModel& fem, Metadata& meta_ent){
 
-			double x0, x1, x2, x3 , m1 , m2;
-			x0 = 289.937;
-			x3 = 423.08;
-			m1 = 289.937 - 128.488;
-			m2 = 692.669 - 423.08;
-			x1 = (3 * x0 + m1) / 3;
-			x2 = (3 * x3 - m2) / 3;
-			cout << "x0:" << x0 << endl;
-			cout << "x1:" << x1 << endl;
-			cout << "x2:" << x2 << endl;
-			cout << "x3:" << x3 << endl;
+			double rx0, rx1, rx2, rx3 , rm1 , rm2;
+			rx0 = 289.937;
+			rx3 = 423.08;
+			rm1 = 289.937 - 128.488;
+			rm2 = 692.669 - 423.08;
+			rx1 = (3 * rx0 + rm1) / 3;
+			rx2 = (3 * rx3 - rm2) / 3;
+			cout << "rx0:" << rx0 << endl;
+			cout << "rx1:" << rx1 << endl;
+			cout << "rx2:" << rx2 << endl;
+			cout << "rx3:" << rx3 << endl;
 			Eigen::Matrix4d M;
 			Eigen::Matrix4d N;
 			Eigen::MatrixXd P(4,3);
@@ -6843,14 +6843,147 @@ namespace piper {
 			
 			std::cout << "bezier points" << B;
 
+
+
+
 			std::cout << endl;
+			
+			
+			
+			
+			
+			
+			vector<Node*> plane_temp;
+			meta_ent.m_hbm_contours.Left_Knee_lower.at(3)->get_points_for_plane();
+			plane_temp = meta_ent.m_hbm_contours.Left_Knee_lower.at(3)->plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
+			std::vector<double> abcd;
+			abcd = repo.generate_abcd(plane_temp.at(0), plane_temp.at(1), plane_temp.at(2));
+			std::cout << "a:" << abcd.at(0) << "    ";
+			std::cout << "b:" << abcd.at(1) << "    ";
+			std::cout << "c:" << abcd.at(2) << "    ";
+			std::cout << "d:" << abcd.at(3) << "    ";
+			double aod, bod, cod;
+			aod = abcd.at(0) / abcd.at(3);
+			bod = abcd.at(1) / abcd.at(3);
+			cod = abcd.at(2) / abcd.at(3);
+
+			Eigen::MatrixXd U(4,1);
+
+
+			Eigen::MatrixXd Bx(4, 1);
+			Eigen::MatrixXd By(4, 1);
+			Eigen::MatrixXd Bz(4, 1);
+
+			Bx << B(0, 0)
+				, B(1, 0)
+				, B(2, 0)
+				, B(3, 0);
+		
+			By << B(0, 1)
+				, B(1, 1)
+				, B(2, 1)
+				, B(3, 1);
+
+			Bz << B(0, 2)
+			, B(1, 2)
+			, B(2, 2)
+			, B(3, 2);
+
+			Eigen::MatrixXd Ax, Ay, Az;
+
+			Ax = abcd.at(0)*N*Bx;
+			Ay = abcd.at(1)*N*By;
+			Az = abcd.at(2)*N*Bz;
+
+			double u3,u2,u1,u0;
+
+			u3 = Ax(0, 0) + Ay(0, 0) + Az(0, 0);
+			u2 = Ax(1, 0) + Ay(1, 0) + Az(1, 0);
+			u1 = Ax(2, 0) + Ay(2, 0) + Az(2, 0);
+			u0 = Ax(3, 0) + Ay(3, 0) + Az(3, 0);
+
+			u0 = u0 + abcd.at(3);
+
+			std::cout << endl;
+			
+			/**********************Cubic Equation**************/
+
+			
+			std::cout << u3 << "u^3+" << u2 << "u^2+" << u1 << "u+" << u0 << endl;
+
+
+
+
+
+/*			double a, b, c, d, value;
+			double f, g, h;
+			double i, j, k, l, m, n, p, po;
+			double r, s, t, u;
+			double x1, x2, x2re, x2im, x3re, x3im, x3;
+
+			a = u3;
+			b = u2;
+			c = u1;
+			d = u0;
+				cout << "CUBIC EQUATION : " << a << " x^3 + " << b << " x^2 + " << c << " x + " << d << " = 0" << endl;
+
+				f = ((3 * c / a) - ((b*b) / (a*a))) / 3;
+				g = ((2 * (b*b*b) / (a*a*a)) - (9 * b*c / (a*a)) + (27 * d / a)) / 27;
+				h = ((g*g) / 4) + ((f*f*f) / 27);
+
+				if (f == 0 && g == 0 && h == 0){     // all roots are real and equal
+					x1 = pow((d / a), 0.33333333333333333333333333333333);
+					x2 = pow((d / a), 0.33333333333333333333333333333333);
+					x3 = pow((d / a), 0.33333333333333333333333333333333);
+					cout << "x = " << x1 << endl;
+					cout << "x = " << x2 << endl;
+					cout << "x = " << x3 << endl;
+				}
+				else if (h <= 0){         // all 3 roots are real
+					i = pow((((g*g) / 4) - h), 0.5);
+					j = pow(i, 0.33333333333333333333333333333333);
+					k = acos((g / (2 * i))*-1);
+					l = j * -1;
+					m = cos(k / 3);
+					n = sqrt(3) * sin(k / 3);
+					p = (b / (3 * a))*-1;
+					x1 = (2 * j)*m - (b / (3 * a));
+					cout << "x = " << x1 << endl;
+					x2 = l * (m + n) + p;
+					cout << "x = " << x2 << endl;
+					x3 = l * (m - n) + p;
+					cout << "x = " << x3 << endl;
+				}
+				else if (h>0){        // only 1 root is real
+					r = ((g / 2)*-1) + pow(h, 0.5);
+					s = pow(r, 0.33333333333333333333333333333333);
+					t = ((g / 2)*-1) - pow(h, 0.5);
+					u = pow((t), 0.33333333333333333333333333333333);
+					x1 = (s + u) - (b / (3 * a));
+					cout << "x = " << x1 << endl;
+					x2re = (((s + u)*-1) / 2) - (b / (3 * a));
+					x2im = -(s - u)*pow(3, 0.5) / 2;
+					cout << "x = (" << x2re << "," << x2im << ")" << endl;
+					x3re = (((s + u)*-1) / 2) - (b / (3 * a));
+					x3im = (s - u)*pow(3, 0.5) / 2;
+					cout << "x = (" << x3re << "," << x3im << ")" << endl;
+				}
+			*/
+
+			/**********************Cubic Equation**********************************/
+
+
+			
+			
+			
+			
 			double y0, y1, y2, y3;
 			y0 = -68.875;
 			y3 = -51.689;
-			m1 = -68.875 + 33.927;
-			m2 = 228.595 + 51.689;
-			y1 = (3 * y0 + m1) / 3;
-			y2 = (3 * y3 - m2) / 3;
+			rm1 = -68.875 + 33.927;
+			rm2 = 228.595 + 51.689;
+			y1 = (3 * y0 + rm1) / 3;
+			y2 = (3 * y3 - rm2) / 3;
 			cout << "y0:" << y0 << endl;
 			cout << "y1:" << y1 << endl;
 			cout << "y2:" << y2 << endl;
