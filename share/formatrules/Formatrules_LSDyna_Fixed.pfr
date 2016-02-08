@@ -12,11 +12,11 @@
 		<componentElement1D>*ELEMENT_BEAM *ELEMENT_DISCRETE</componentElement1D>
 		<componentElement2D>*ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA</componentElement2D>
 		<componentElement3D>*ELEMENT_SOLID</componentElement3D>
-		<componentGNode>*SET_NODE_LIST_TITLE *PART</componentGNode>
-		<componentGElement1D>*SET_BEAM_TITLE *PART</componentGElement1D>
+		<componentGNode>*SET_NODE_LIST_TITLE *SET_NODE_LIST *PART</componentGNode>
+		<componentGElement1D>*SET_BEAM_TITLE *SET_BEAM *PART</componentGElement1D>
 		<componentGElement2D>*SET_SHELL_LIST_TITLE *PART *SET_SHELL_LIST</componentGElement2D>
-		<componentGElement3D>*SET_SOLID_TITLE *PART</componentGElement3D>
-		<componentGGroup>*SET_PART_LIST_TITLE *PART</componentGGroup>
+		<componentGElement3D>*SET_SOLID_TITLE *SET_SOLID *PART</componentGElement3D>
+		<componentGGroup>*SET_PART_LIST_TITLE *SET_PART_LIST *PART</componentGGroup>
 		<componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
 		<componentModelParameter>*MAT_ELASTIC_TITLE *MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA *SECTION_SHELL_TITLE</componentModelParameter>
 		<elementOrdering>
@@ -328,6 +328,37 @@
 		</objectGroup>
 	</rule>
 
+	<rule keyword="*SET_PART_LIST"> 
+		<nextLine/>
+		<parseRule>
+			<curLine/>	
+			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+		</parseRule>
+		<objectGroup type="Group">
+			<setId><variable name="GroupId"/></setId>		
+		</objectGroup>	
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*"><curLine/></notfind>
+			</condition>
+			<body>
+				<parseRule>
+					<curLine/>
+					<parse format="UIpos" length="10" offset="0" repeat="8" separator="none"><variableAssign name="GGroupId"/></parse>
+				</parseRule>
+				<nextLine/>
+			</body>
+		</doWhile>
+		<objectGroup type="Group">
+			<setId><variable name="GroupId"/></setId>		
+			<addInGroup>
+				<sourceId>*ELEMENT_BEAM *ELEMENT_DISCRETE *ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS *ELEMENT_SOLID</sourceId>
+				<variable name="GGroupId"/>
+			</addInGroup>	
+		</objectGroup>
+	</rule>
+
 	<rule keyword="*SET_SOLID_TITLE"> 
 		<nextLine/>
 		<parseRule>
@@ -362,6 +393,35 @@
 		</objectGroup>
 	</rule>
 
+	<rule keyword="*SET_SOLID"> 
+		<nextLine/>
+		<parseRule>
+			<curLine/>	
+			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+		</parseRule>
+		<objectGroup type="Element3D">
+			<setId><variable name="GroupId"/></setId>		
+		</objectGroup>	
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*"><curLine/></notfind>
+			</condition>
+			<body>
+				<parseRule>
+					<curLine/>	
+					<parse format="UIpos" length="10" offset="0" repeat="8" separator="none"><variableAssign name="Eid"/></parse>
+				</parseRule>
+				<nextLine/>	
+			</body>
+		</doWhile>
+		<objectGroup type="Element3D">
+			<setId><variable name="GroupId"/></setId>		
+			<addInGroup><variable name="Eid"/></addInGroup>	
+		</objectGroup>
+	</rule>
+
+
 	<rule keyword="*SET_NODE_LIST_TITLE"> 
 		<nextLine/>
 		<parseRule>
@@ -376,6 +436,34 @@
 		<objectGroup type="Node">
 			<setId><variable name="GroupId"/></setId>		
 			<setName><variable name="GroupName"/></setName>		
+		</objectGroup>	
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*"><curLine/></notfind>
+			</condition>
+			<body>
+				<parseRule>
+					<curLine/>	
+					<parse format="UIpos" length="10" offset="0" repeat="8" separator="none"><variableAssign name="Nid"/></parse>
+				</parseRule>
+				<nextLine/>	
+			</body>
+		</doWhile>
+		<objectGroup type="Node">
+			<setId><variable name="GroupId"/></setId>		
+			<addInGroup><variable name="Nid"/></addInGroup>	
+		</objectGroup>
+	</rule>
+
+	<rule keyword="*SET_NODE_LIST"> 
+		<nextLine/>
+		<parseRule>
+			<curLine/>	
+			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+		</parseRule>
+		<objectGroup type="Node">
+			<setId><variable name="GroupId"/></setId>		
 		</objectGroup>	
 		<nextLine/>
 		<doWhile>
@@ -429,6 +517,35 @@
 			<addInGroup><variable name="EId"/></addInGroup>	
 		</objectGroup>
 	</rule>
+
+	<rule keyword="*SET_BEAM"> 
+		<nextLine/>
+		<parseRule>
+			<curLine/>	
+			<parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
+		</parseRule>
+		<objectGroup type="Element1D">
+			<setId><variable name="GroupId"/></setId>		
+		</objectGroup>	
+		<nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="*"><curLine/></notfind>
+			</condition>
+			<body>
+				<parseRule>
+					<curLine/>	
+					<parse format="UIpos" length="10" offset="0" repeat="8" separator="none"><variableAssign name="EId"/></parse>
+				</parseRule>
+				<nextLine/>	
+			</body>
+		</doWhile>
+		<objectGroup type="Element1D">
+			<setId><variable name="GroupId"/></setId>		
+			<addInGroup><variable name="EId"/></addInGroup>	
+		</objectGroup>
+	</rule>
+
 
 	<rule keyword="*SET_SHELL_LIST_TITLE"> 
 		<nextLine/>
