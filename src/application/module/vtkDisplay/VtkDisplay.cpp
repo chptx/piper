@@ -558,7 +558,7 @@ void VtkDisplay::displayfromHBM()
 
     // Get the fem model and intilize the VTK Unstructured grid
     FEModel& fem = Context::instance().model().fem();
-    FEModelVTK* vtkUnstructuredMesh = new FEModelVTK(fem);
+    FEModelVTK* vtkUnstructuredMesh = fem.getFEModelVTK();
     std::cout << "VTK mesh :" << vtkUnstructuredMesh->getVTKMesh()->GetNumberOfPoints() << " - " << vtkUnstructuredMesh->getVTKMesh()->GetNumberOfCells() << std::endl;
 
 	rw = myVtkDisplay->GetRenderWindow();
@@ -629,7 +629,8 @@ void VtkDisplay::displayEntitybasedHBM()
 	HumanBodyModel* m_hbm = &Context::instance().model();
 
 	FEModelVTK* vtkUnstructuredEntityMesh = new FEModelVTK();
-	vtkUnstructuredEntityMesh->setMeshAsEntities(m_hbm, true);
+	FEModel& fem = m_hbm->fem();
+	vtkUnstructuredEntityMesh->setMeshAsEntities(m_hbm->metadata().entities(), fem, true);
 	auto map = vtkUnstructuredEntityMesh->getVTKEntityMesh();
 	// for each entity, create its actor
 	for (auto it = map.begin(); it != map.end(); it++)

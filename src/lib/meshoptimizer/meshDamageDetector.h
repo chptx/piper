@@ -148,8 +148,8 @@ namespace piper {
 		protected:
 			vtkPolyData *original; // the model before deformation
 			vtkPolyData *deformed; // the model after deformation
-			piper::hbm::FEModelVTK m_modelOrig; // FEModelVTK representation of the original model
-			piper::hbm::FEModelVTK m_model; // FEModelVTK representation of the deformed model			
+			piper::hbm::FEModelVTK *m_modelOrig; // FEModelVTK representation of the original model
+			piper::hbm::FEModelVTK *m_model; // FEModelVTK representation of the deformed model			
 			double dihedralAngleDifThreshold; // The maximal allowed dihedral angle difference after deformation
 			double damagedClusterSizeDef; // definition of what should be considered a damaged cluster in percentage of elements on its boundary
 			boost::container::vector<boost::container::vector<int>> clusters; // vector containing individual clusters (clusters = lists of element IDs)

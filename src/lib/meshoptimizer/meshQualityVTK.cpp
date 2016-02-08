@@ -1,6 +1,6 @@
 #include "meshQualityVTK.h"
 
-#include "hbm/FEModelVTK.h"
+#include "hbm/FEModel.h"
 #include "vtkSmartPointer.h"
 #include "vtkMeshQuality.h"
 #include "vtkDoubleArray.h"

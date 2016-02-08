@@ -26,8 +26,8 @@
 #include "FEModelParameter.h"
 #include "IdRegistrator.h"
 #include "types.h"
-#include "Metadata.h"
 #include "target.h"
+#include <lib/hbm/FEModelVTK.h>
 
 namespace piper {
 	namespace hbm {
@@ -37,11 +37,10 @@ namespace piper {
 		}
 		//class ModelWriter;
 		//class ModelReader;
-        class FEModelVTK;
         enum class FE_FORMAT{ UNDEFINED = 0, LS_DYNA, SIZE }; // SIZE must be the last element
 
         const std::array<std::string,2> FE_FORMAT_str={"undefined", "lsdyna"};
-
+		
 
         /**
          * @brief The FEmodel class stores a Finite Element
@@ -57,14 +56,11 @@ namespace piper {
 			//friend class ModelReader;
 			//friend class ModelWriter;
 			friend class parser::Associationparameter; //\todo erwan: bad design....
-            friend FEModelVTK;
-
-
-
 
 		public:
 			// ------------- Constructor --------------
-            FEModel() : m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid), m_isFEmodel(false) {}
+            FEModel() : m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid),
+				m_isFEmodel(false), vtk_representation() {}
 			// ------------- Copy-constructor --------------
 
 			// ------------- Assignment operator --------------
@@ -365,6 +361,12 @@ namespace piper {
 
             void setMeshDef_NID();
             void setMeshDef_INDEX();
+			
+			/// <summary>
+			/// Returns the vtk representation of the geometry of this FEModel
+			/// </summary>
+			/// <returns>The vtk representation</returns>
+			FEModelVTK *getFEModelVTK() { return &vtk_representation; }
         
             VId freenodes() const;
         private:
@@ -418,6 +420,8 @@ namespace piper {
 			IdRegistrator<GroupId> m_registorGroup;
 			IdRegistrator<Frame> m_registorFrame;
 			IdRegistrator<FEModelParameter> m_registorModelparameter;
+
+			FEModelVTK vtk_representation; //the geometry of this FEModel represented using vtk tools
 
 	};
 

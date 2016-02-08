@@ -11,19 +11,19 @@
 #	define HBM_EXPORT
 #endif
 
-#include "FEModel.h"
-#include "HumanBodyModel.h"
+
+#include <boost/container/map.hpp>
+#include "Metadata.h"
 #include "vtkUnstructuredGrid.h"
 #include "vtkSmartPointer.h"
 #include "vtkPolyData.h"
 #include "vtkPoints.h"
-#include <boost/container/map.hpp>
-
 
 namespace piper {
     namespace hbm {
 
-		
+		class HBM_EXPORT FEModel;
+
 		/**
 		* @brief A class to store a vtk representation of the Finite Element Model's geometry.
 		* It is intended for fast processing of purely geometrical querries on the model,
@@ -35,10 +35,11 @@ namespace piper {
 		* \ref piper::hbm::FEModel
 		*/
 		class HBM_EXPORT FEModelVTK   {
-        public:
+			
+        public:	
             FEModelVTK();
 			FEModelVTK(FEModel& femodel);
-			static FEModelVTK* New();
+			~FEModelVTK();
 
             vtkUnstructuredGrid* getVTKMesh() {
                 return m_mesh;
@@ -65,11 +66,12 @@ namespace piper {
 			/// Converts each entity of the HumanBodyModel into a vtk representation and stores it. Unlike setMesh,
 			/// this does not create the return value for getVTKMesh, only for the getVTKEntityMesh!
 			/// </summary>
-			/// <param name="m_hbm">The femodel to convert.</param>
+			/// <param name="entities">List of entities of the FE model.</param>
+			/// <param name="fem">The femodel to convert.</param>
 			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
 			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
 			/// If set to true, nodes will be extracted.</param>
-			void setMeshAsEntities(HumanBodyModel* m_hbm, bool resetNodes);
+			void setMeshAsEntities(Metadata::EntityCont const& entities, FEModel& fem, bool resetNodes);
 
 			/// <summary>
 			/// Converts a single selected entity of one FEModel to a vtk representation.

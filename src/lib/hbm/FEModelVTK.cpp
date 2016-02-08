@@ -12,6 +12,7 @@
 #include "vtkPointData.h"
 #include "vtkPoints.h"
 #include "vtkCell.h"
+#include "FEModel.h"
 
 
 #include <vector>
@@ -30,13 +31,17 @@ namespace piper {
             setMesh(femodel, true);
         }
 
+		FEModelVTK::~FEModelVTK() 
+		{
+		}
+
         void FEModelVTK::read(std::string const& filename) {
             vtkSmartPointer<vtkXMLUnstructuredGridReader> reader =
                 vtkSmartPointer<vtkXMLUnstructuredGridReader>::New();
             reader->SetFileName(filename.c_str());
             reader->Update();
-            m_mesh->Initialize();
-            m_mesh = reader->GetOutput();
+			m_mesh->Initialize();
+            m_mesh->DeepCopy(reader->GetOutput());
             //
 
         }
@@ -242,10 +247,7 @@ namespace piper {
         }
 
 
-		void FEModelVTK::setMeshAsEntities(HumanBodyModel* m_hbm, bool resetNodes) {
-			Metadata::EntityCont const& entities = m_hbm->metadata().entities();
-			FEModel& fem = m_hbm->fem();
-
+		void FEModelVTK::setMeshAsEntities(Metadata::EntityCont const& entities, FEModel& fem, bool resetNodes) {
 			// if we want to reset the nodes, do it first
 			if (resetNodes)
 				setPoints(fem);

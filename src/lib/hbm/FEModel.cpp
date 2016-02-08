@@ -6,7 +6,6 @@
 #include "Metadata.h"
 #include "ParserModelFile.h"
 #include "types.h"
-#include "FEModelVTK.h"
 
 #include <stack>
 #include <algorithm>
@@ -1086,10 +1085,11 @@ namespace piper {
 			// clear data structure before reading
 			//clear();
 			//modelreader->read( file, this);
-            FEModelVTK vtkMesh(*this);
-            vtkMesh.read(file);
-            vtkMesh.generateFEmodelNodes(*this);
-            vtkMesh.generateFEmodelElements(*this);
+
+			vtk_representation = FEModelVTK(); // reiniti vtkRep
+			vtk_representation.read(file);
+			vtk_representation.generateFEmodelNodes(*this);
+			vtk_representation.generateFEmodelElements(*this);
 		}
 
 		void FEModel::readModelMetadata(const std::string& filemetadata) {

@@ -45,6 +45,10 @@ endif()
 
 find_package(SWIG)
 find_package(PythonLibs)
+
+find_package(VTK 6.2 REQUIRED)
+include(${VTK_USE_FILE})
+
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     message(STATUS "Add piper.sofa python package generation using SWIG")
     include_directories(${PYTHON_INCLUDE_PATH})

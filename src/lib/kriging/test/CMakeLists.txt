@@ -24,6 +24,9 @@ else()
     add_test(NAME test_kriging WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_kriging --gtest_output=${GTEST_OUTPUT})
 endif()
 
+find_package(VTK 6.2 REQUIRED)
+include(${VTK_USE_FILE})
+
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
 IF(MSVC)
     SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${Mesquite_BINARY_DIR}/;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${sofaTools_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;${TETGEN_DIR};
