@@ -6824,10 +6824,10 @@ namespace piper {
 				, 0, 0, 1, 0
 				, 1, 0, 0, 0;
 
-			P <<  289.937, -128.271, -68.875
-				, 423.08, -138.72, -51.689
-				, 161.449, -0.357, -34.948
-				, 269.589, 27.377, 280.284;
+			P <<  289.937, -128.271, -68.875  // p0
+				, 423.08 + 269.589 / 3, -138.72 + 27.377 / 3, -51.689 + 280.284 / 3    //p1
+				, 161.449, -0.357, -34.948    //p'0
+				, 269.589 , 27.377 , 280.284;   //p'1
 
 			A = M*P;
 			std::cout << "matrix a " << A << endl << endl;
@@ -6908,13 +6908,24 @@ namespace piper {
 			
 			/**********************Cubic Equation**************/
 
-			
+			Contour* knee_spline;
+
 			std::cout << u3 << "u^3+" << u2 << "u^2+" << u1 << "u+" << u0 << endl;
-
-
-
-
-
+			double t;
+			while (t >= 1){
+				t = t + .0625;
+				Node* n1;
+				Eigen::MatrixXd xt(1, 1) , yt(1,1), zt(1,1);
+				Eigen::MatrixXd Ut(1,4);
+				Ut << 3, 3 , 3 , 1;
+				xt = Ut*N*Bx;
+				yt = Ut*N*By;
+				zt = Ut*N*Bz;
+				n1->setCoord(xt(0, 0), yt(0, 0), zt(0, 0));
+				knee_spline->contour_points.push_back(n1);
+			}
+			meta_ent.m_hbm_contours.Left_Knee_lower.push_back(knee_spline);
+			readContour("Contour_Input_spline.txt");
 /*			double a, b, c, d, value;
 			double f, g, h;
 			double i, j, k, l, m, n, p, po;
