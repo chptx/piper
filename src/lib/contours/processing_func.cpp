@@ -1013,6 +1013,10 @@ namespace piper {
 		}
 
 
+		int Checkuparam(std::vector<hbm::Node*> bezier_points){
+
+		}
+
 
 	
 	}

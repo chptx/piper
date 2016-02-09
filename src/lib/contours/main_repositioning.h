@@ -85,6 +85,9 @@ namespace piper {
 
 			void CubicBezier(hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
+			void Left_Knee_Spline_Repositioning(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
+
+
 		};
 
 
