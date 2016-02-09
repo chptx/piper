@@ -84,11 +84,11 @@ CollapsibleGroupBox {
                     checked: false
                     onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
                 }
-                CheckBox {
-                    text: "Integration points"
-                    checked: false
-                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowGaussPoint", checked)
-                }
+//                CheckBox {
+//                    text: "Integration points"
+//                    checked: false
+//                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowGaussPoint", checked)
+//                }
             }
         }
     }
