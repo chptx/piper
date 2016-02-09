@@ -67,6 +67,7 @@ set(QML_FILES
     module/sofaPositioning/JointController.qml
     module/sofaPositioning/FrameController.qml
     module/sofaPositioning/SimuController.qml
+    module/sofaPositioning/Visualization.qml
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
 	module/meshOptimizing/meshOptimizing.qml

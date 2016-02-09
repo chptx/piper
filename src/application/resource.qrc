@@ -57,5 +57,6 @@
         <file>icon/module_physics_positioning_interactive.png</file>
         <file>module/sofaPositioning/SimuController.qml</file>
         <file>module/sofaPositioning/DofController.qml</file>
+        <file>module/sofaPositioning/Visualization.qml</file>
     </qresource>
 </RCC>
