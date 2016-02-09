@@ -58,7 +58,10 @@ set(README_FILES
 
 find_package(Qt5 COMPONENTS Core Qml REQUIRED PATHS "${SOFA-EXTERNAL_QT5_PATH}")
 
-find_package(SofaMisc REQUIRED)
+find_package(SofaFramework REQUIRED)
+find_package(SofaBase REQUIRED)
+find_package(SofaSimulation REQUIRED)
+find_package(SofaGeneral REQUIRED)
 
 # Config files and install rules for pythons scripts
 sofa_set_python_directory(${PROJECT_NAME} "python")
@@ -76,7 +79,7 @@ qt5_use_modules(${PROJECT_NAME} Core Qml)
 
 add_definitions("-DSOFA_BUILD_SOFAPIPER")
 
-target_link_libraries(${PROJECT_NAME} SofaSimulationTree hbm SofaSimulationCommon SofaBaseVisual SofaOpenglVisual SofaBaseTopology SofaCore SofaHelper SofaDefaultType)
+target_link_libraries(${PROJECT_NAME} hbm SofaSimulationTree SofaSimulationCommon SofaBaseVisual SofaOpenglVisual SofaBaseTopology SofaCore SofaHelper SofaDefaultType)
 
 find_package(SWIG)
 find_package(PythonLibs)
