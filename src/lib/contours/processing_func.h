@@ -22,6 +22,7 @@
 #include "hbm/Metadata.h"
 #include "delaunnay_data_struct.h"
 #include "vector_func.h"
+#include "poly34.h"
 #define PI 3.1415926535897932384626433832795
 
 namespace piper {

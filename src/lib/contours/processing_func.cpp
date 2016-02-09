@@ -1062,7 +1062,6 @@ namespace piper {
 			vector<Node*> plane_temp;
 			cont.get_points_for_plane();
 			plane_temp = cont.plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
-			std::vector<double> abcd;
 			abcd = generate_abcd(plane_temp.at(0), plane_temp.at(1), plane_temp.at(2));
 			return abcd;
 		}
@@ -1118,8 +1117,31 @@ namespace piper {
 
 			u0 = u0 + abcd.at(3);
 
+			int result;
+			double x11 = u3 / u0;
+			double x22 = u2 / u0;
+			double x33 = u3 / u0;
+			double q[3];
 
+			result = SolveP3(q, x11, x22, x33);
 
+			if (result == 3){
+				if(q[0] <= 1 && q[0] >= 0){
+					return q[0];
+				}
+				else if(q[1] <= 1 && q[1] >= 0){
+					return q[0];
+				}
+				else if (q[2] <= 1 && q[2] >= 0) {
+					return q[2];
+				}
+			}
+
+			if (result == 1){
+				if (q[0] <= 1 && q[0] >= 0){
+					return q[0];
+				}
+			}
 
 		}
 
