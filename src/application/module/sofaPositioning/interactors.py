@@ -28,7 +28,7 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
         return sorted(sceneCommon.model.genericJoints.keys())
 
     def getMask(self, jointName):
-        """ @return the controler mask, 1 for controled dof, which is the negation of the joint mask
+        """ @return the controler mask, 1 for controlled dof, which is the negation of the joint mask
         """
         return [int(not m) for m in sceneCommon.scene.joints[jointName].mask]
 
