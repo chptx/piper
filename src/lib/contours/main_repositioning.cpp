@@ -2145,11 +2145,11 @@ namespace piper {
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors calf_contours_twist_axis_b(coord[0], coord[1], coord[2]);
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "femur_anatomical_axis_a");
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_anatomical_axis_a_left");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_a(coord[0], coord[1], coord[2]);
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "femur_anatomical_axis_b");
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_anatomical_axis_b_left");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
 
@@ -2164,6 +2164,31 @@ namespace piper {
 			static vectors patella_flexion_axis_a = femur_flexion_axis_a;
 			static vectors patella_flexion_axis_b = femur_flexion_axis_b;
 
+
+
+
+			Node* femur_anatomical_axis_a_left = new Node();
+			Id id = femur_anatomical_axis_a_left->getId(); //piper id attributed to the new node
+			femur_anatomical_axis_a_left->setCoord(coord[0], coord[1], coord[2]);
+			std::cout << "femur_anatom" << femur_anatomical_axis_a_left->getCoordX() <<std::endl;
+
+			Node* femur_anatomical_axis_b_left = new Node();
+			Id id = femur_anatomical_axis_b_left->getId(); //piper id attributed to the new node
+			femur_anatomical_axis_b_left->setCoord(coord[0], coord[1], coord[2]);
+
+			Node* tibia_anatomical_axis_a_left = new Node();
+			Id id = tibia_anatomical_axis_a_left->getId(); //piper id attributed to the new node
+			tibia_anatomical_axis_a_left->setCoord(coord[0], coord[1], coord[2]);
+
+			Node* tibia_anatomical_axis_b_left = new Node();
+			Id id = tibia_anatomical_axis_b_left->getId(); //piper id attributed to the new node
+			tibia_anatomical_axis_b_left->setCoord(coord[0], coord[1], coord[2]);
+
+			std::vector<Node*> bezier_points;
+			bezier_points.push_back(femur_anatomical_axis_a_left);
+			bezier_points.push_back(femur_anatomical_axis_b_left);
+			bezier_points.push_back(tibia_anatomical_axis_a_left);
+			bezier_points.push_back(tibia_anatomical_axis_b_left);
 
 
 			/**
@@ -2263,6 +2288,9 @@ namespace piper {
 				vector<Node*> cur_contour, rotated_contour;
 				cur_contour = meta_ent.m_hbm_contours.Left_Foot.at(j)->contour_points;
 				meta_ent.m_hbm_contours.Left_Foot.at(j)->modified_contour_points = rotated_contour;
+				Eigen::MatrixXd bezier_points;
+				bezier_points = repo.Control_pts_bezier;
+
 				rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					flexion_lknee_nodes_final.push_back(**it);
