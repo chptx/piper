@@ -1012,8 +1012,46 @@ namespace piper {
 			return zk;
 		}
 
+		/**
+		* Returns a u parameter
+		*/
+		Eigen::MatrixXd ProcessingFunc::Checkuparam(std::vector<hbm::Node*> bezier_points){
 
-		int Checkuparam(std::vector<hbm::Node*> bezier_points){
+			Eigen::Matrix4d cubic_tangent_mat; //M
+			Eigen::Matrix4d bezier_mat;  // N 
+			Eigen::MatrixXd ip_pts(4, 3);  // P
+			Eigen::MatrixXd B(4, 3);
+			Eigen::MatrixXd A(4, 3);
+			
+			bezier_mat << -1, 3, -3, 1
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+			cubic_tangent_mat << 2, -2, 1, 1
+				, -3, 3, -2, -1
+				, 0, 0, 1, 0
+				, 1, 0, 0, 0;
+
+			///
+			/// Cubic tangent input Points
+			///
+			ip_pts << 289.937, -128.271, -68.875  // p0
+				, 423.08 + 269.589 / 4, -138.72 + 27.377 / 4, -51.689 + 280.284 / 4    //p1
+				, 161.449, -0.357, -34.948    //p'0
+				, 269.589, 27.377, 280.284;   //p'1
+
+//			A = cubic_tangent_mat*bezier_mat;   //For coefficients of the cubic equation
+
+			///
+			/// Returns a matrix of Bezier Control Points
+			///
+			Eigen::MatrixXd Bezier_points;
+			Bezier_points = bezier_mat.inverse()*cubic_tangent_mat*ip_pts;
+
+			return Bezier_points;
+
+
 
 		}
 
