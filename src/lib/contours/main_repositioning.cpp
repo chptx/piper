@@ -6825,7 +6825,7 @@ namespace piper {
 				, 1, 0, 0, 0;
 
 			P <<  289.937, -128.271, -68.875  // p0
-				, 423.08 + 269.589 / 3, -138.72 + 27.377 / 3, -51.689 + 280.284 / 3    //p1
+				, 423.08 + 269.589 / 4, -138.72 + 27.377 / 4, -51.689 + 280.284 / 4    //p1
 				, 161.449, -0.357, -34.948    //p'0
 				, 269.589 , 27.377 , 280.284;   //p'1
 
@@ -6908,24 +6908,53 @@ namespace piper {
 			
 			/**********************Cubic Equation**************/
 
-			Contour* knee_spline;
+			std::vector<Node*> knee_spline;
 
 			std::cout << u3 << "u^3+" << u2 << "u^2+" << u1 << "u+" << u0 << endl;
-			double t;
-			while (t >= 1){
+			double t = 0;
+			while (t <= 1){
 				t = t + .0625;
-				Node* n1;
+				Node* n1 = new Node;
+
 				Eigen::MatrixXd xt(1, 1) , yt(1,1), zt(1,1);
 				Eigen::MatrixXd Ut(1,4);
-				Ut << 3, 3 , 3 , 1;
+				Ut << t*t*t, t*t , t , 1;
 				xt = Ut*N*Bx;
 				yt = Ut*N*By;
 				zt = Ut*N*Bz;
 				n1->setCoord(xt(0, 0), yt(0, 0), zt(0, 0));
-				knee_spline->contour_points.push_back(n1);
+				knee_spline.push_back(n1);
+
+
 			}
-			meta_ent.m_hbm_contours.Left_Knee_lower.push_back(knee_spline);
-			readContour("Contour_Input_spline.txt");
+
+			/* solve cubic equation */
+			double x11 = u3 / u0;
+			double x22 = u2 / u0;
+			double x33 = u3 / u0;
+			double q[3];
+			int result;
+			std::cout << "original coeff" << u3 << "  " << u2 << "  " << u1 << "  " << u0 << endl;
+			std::cout << "coefficients " << "u3/u0:" <<  x11 << ", u2/u0: " << x22 << ", u1/u0  " << x33;
+			result = SolveP3(q, x11,  x22, x33);
+			std::cout << "result  " << result << endl;
+			std::cout << "x values   " << q[0] << "  " << q[1] << "   " << q[2] << endl;
+
+			/* solve cubic equation */
+
+
+//			meta_ent.m_hbm_contours.Left_Knee_lower.push_back(knee_spline);
+
+			std::ofstream cubic_tester("cubic_tester.k");
+			cubic_tester << "*NODE";
+			int knum = 0;
+			for (int j = 0; j<knee_spline.size(); j++)
+			{
+				cubic_tester << endl << setw(8) << knum++ << setw(16) << knee_spline.at(j)->getCoordX() << setw(16) << knee_spline.at(j)->getCoordY() << setw(16) << knee_spline.at(j)->getCoordZ();
+			}
+			cubic_tester << endl << "*END";
+
+
 /*			double a, b, c, d, value;
 			double f, g, h;
 			double i, j, k, l, m, n, p, po;

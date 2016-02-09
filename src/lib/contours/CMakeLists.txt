@@ -20,6 +20,7 @@ set(HEADER_FILES
     repo_consts.h
     main_repositioning.h
     lsn.h
+    poly34.h
 )
 
 SET(SOURCE_FILES 
@@ -30,6 +31,7 @@ SET(SOURCE_FILES
                  main_repositioning.cpp
                  processing_func.cpp
                  lsn.cpp
+                 poly34.cpp
 
 
 )

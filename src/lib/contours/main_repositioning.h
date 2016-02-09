@@ -21,6 +21,7 @@
 #include "repo_consts.h"
 #include "processing_func.h"
 #include "lsn.h"
+#include "poly34.h"
 
 namespace piper {
 	namespace contours {
