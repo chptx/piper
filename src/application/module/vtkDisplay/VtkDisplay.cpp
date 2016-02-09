@@ -357,11 +357,11 @@ class InteractorStyle : public vtkInteractorStyleRubberBandPick
       this->SelectedMapper->SetInputData(selected);
       this->SelectedMapper->ScalarVisibilityOff();
 
-      vtkIdTypeArray* ids = vtkIdTypeArray::SafeDownCast(selected->GetPointData()->GetArray("OriginalIds"));
+    /*  vtkIdTypeArray* ids = vtkIdTypeArray::SafeDownCast(selected->GetPointData()->GetArray("OriginalIds"));
       for(vtkIdType i = 0; i < ids->GetNumberOfTuples(); i++)
         {
         std::cout << "Id " << i << " : " << ids->GetValue(i) << std::endl;
-        }
+        }*/
 
       this->SelectedActor->GetProperty()->SetColor(1.0, 0.0, 0.0); //(R,G,B)
       this->SelectedActor->GetProperty()->SetPointSize(3);
@@ -436,13 +436,19 @@ void VtkDisplay::display()
 /// <summary>
 /// Starts a blocking rendering loop (application will halt until the render window is closed).
 /// </summary>
-void VtkDisplay::Start()
+void VtkDisplay::StartNoQT()
 {
 	initializeNoQT();
 
 	rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 
 	render();
+}
+
+void VtkDisplay::Start()
+{
+	rw = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first()->GetRenderWindow();
+	initialize();
 }
 
 /// <summary>
@@ -513,14 +519,23 @@ void VtkDisplay::initializeNoQT()
 		rw->AddRenderer(renderer);
 
 		// now set the default style
-		vtkSmartPointer<MouseInteractorStylePicking> style = vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
-
-		style->setPickingType(SELECTION_TARGET::NODES);
+#ifdef AREA_PICKING
+		style = vtkSmartPointer<InteractorStyle>::New();
+		// now set the default style
+#else
+		style = vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
+		style->setPickingType(SELECTION_TARGET::ENTITIES);
+#endif
 		style->SetDefaultRenderer(renderer);
 
 		// create a default interactor
 		vtkSmartPointer<vtkRenderWindowInteractor> iren = vtkSmartPointer<vtkRenderWindowInteractor>::New();
 		iren->Initialize();
+#ifdef AREA_PICKING
+		vtkSmartPointer<vtkAreaPicker> areaPicker =
+			vtkSmartPointer<vtkAreaPicker>::New();
+		iren->SetPicker(areaPicker);
+#endif
 		iren->SetInteractorStyle(style);
 
 		rw->SetInteractor(iren);
@@ -533,6 +548,7 @@ void VtkDisplay::addActorToScene(vtkActor *actor, std::string name)
 {
 	rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
 	actors[name] = actor;
+	rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 }
 
 
@@ -653,15 +669,15 @@ void VtkDisplay::HighlightSelectedPoints(std::string name, double radius)
 void VtkDisplay::displayfromHBM()
 {
     Context::log() << START << QStringLiteral("VTK display...") << lendl;
-    QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();
+	QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();
+	rw = myVtkDisplay->GetRenderWindow();
+	initialize();
 
     // Get the fem model and intilize the VTK Unstructured grid
     FEModel& fem = Context::instance().model().fem();
     FEModelVTK* vtkUnstructuredMesh = fem.getFEModelVTK();
     std::cout << "VTK mesh :" << vtkUnstructuredMesh->getVTKMesh()->GetNumberOfPoints() << " - " << vtkUnstructuredMesh->getVTKMesh()->GetNumberOfCells() << std::endl;
 
-	rw = myVtkDisplay->GetRenderWindow();
-	initialize();
 
 	//Create a mapper and actor
 	AddVtkPointSet(vtkUnstructuredMesh->getVTKMesh(), Context::instance().objectName().toStdString());
@@ -764,7 +780,7 @@ void VtkDisplay::displayEntitybasedHBM()
 	rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 
 #if !(renderByQt)
-	Start();
+	StartNoQT();
 #endif
 	delete vtkUnstructuredEntityMesh;
 }

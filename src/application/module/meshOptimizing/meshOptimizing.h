@@ -6,6 +6,7 @@
 
 #include "common/Context.h"
 #include "meshoptimizer/meshOptimizerInterface.h"
+#include "module/vtkDisplay/VtkDisplay.h"
 
 
 namespace piper {
@@ -206,6 +207,7 @@ class MeshOptimizing : public QObject
     Q_PROPERTY(bool qualityStatus READ qualityStatus NOTIFY qualityStatusChanged)
     Q_PROPERTY(bool optimStatus READ optimStatus NOTIFY optimStatusChanged)
 	Q_PROPERTY(bool origModelLoaded READ origModelLoaded NOTIFY origModelLoadedChanged)
+	Q_PROPERTY(VtkDisplay *display READ getDisplay NOTIFY displayChanged)
 
 public:
     MeshOptimizing();
@@ -215,6 +217,7 @@ public:
     Q_INVOKABLE double getMinMetricValue(QString const& metric) const;
     Q_INVOKABLE double getThreshold(QString metric) const; 
     Q_INVOKABLE void setThreshold(QString metric, const QVariant &value);
+	Q_INVOKABLE VtkDisplay *getDisplay();
 
 
     void doOptimMesh(hbm::HumanBodyModel* hbm);	
@@ -270,6 +273,7 @@ signals:
     void qualityStatusChanged();
     void optimStatusChanged();
 	void origModelLoadedChanged();
+	void displayChanged();
 
 private:
     TableQualityModel* m_tablemodel;
@@ -292,7 +296,7 @@ private:
     meshoptimizer::METRIC_TYPE m_metric;
     QFutureWatcher<void> m_optimWatcher;
 
-
+	VtkDisplay display; // a display for visualizing the quality metrics
    
 ;
 };

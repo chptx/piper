@@ -272,7 +272,7 @@ namespace piper {
 
 #pragma endregion
         
-		MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), m_metric(METRIC_TYPE::VTK), hbm_orig()
+		MeshOptimizing::MeshOptimizing() : m_tablemodel(nullptr), myoptimizer(nullptr), m_metric(METRIC_TYPE::VTK), hbm_orig(), display()
         {
 
             m_option[QUALITY_OPT::ElementInverted] = true;
@@ -289,6 +289,7 @@ namespace piper {
             Context::log() << START << "Initialize Mesh Optimizer module " << lendl;
             Context::log() << DONE << lendl;
 			isOrigModelLoaded = false;
+
         }
 
         MeshOptimizing::~MeshOptimizing() { }
@@ -425,9 +426,11 @@ namespace piper {
 					// temporary visualization
 					if (myoptimizer->getMetric() == METRIC_TYPE::SURFSMOOTH)
 					{
-						std::cout << "starting temp visualization of mesh damage" << std::endl;
-						VtkDisplay disp;
-						std::cout << "display created" << std::endl;
+
+
+						// initialize the display for the Qt loop
+						display.Start();
+
 						meshDamageDetector *mdd = (meshDamageDetector *) myoptimizer->getMeshQualityComputer();
 						vtkPolyData *model = mdd->GetDeformedModelPolys();
 						vector<int> damagedIDs = mdd->GetDamagedClustersIDs();
@@ -490,6 +493,8 @@ namespace piper {
 						st->AddInputData(contextModel); // set the data on which to perform the selection
 						st->SetSelectionTargetType(SELECTION_TARGET::ELEMENTS | SELECTION_TARGET::NODES);
 						std::cout << "starting selection" << std::endl;
+						
+
 						for (auto it = damagedClusterMeshes.begin(); it != damagedClusterMeshes.end(); it++, k++)
 						{
 							vtkOBBTree::ComputeOBB((*it)->GetPoints(), origin, axes[0], axes[1], axes[2], size);
@@ -499,19 +504,21 @@ namespace piper {
 							pts->Initialize();
 							OBB->SetPoints(pts);
 							vtkSelectionTools::GeneratePolygonOBBRepresentation(origin, axes, OBB);
-							disp.AddVtkPointSet(OBB, name.str());
-							disp.SetObjectColor(name.str(), 0.5, 0.5, 0.5, 0.2);
+							display.AddVtkPointSet(OBB, name.str());
+							display.SetObjectColor(name.str(), 0.5, 0.5, 0.5, 0.2);
 
 							st->SelectByOrientedBox(origin, axes); // perform selection by OBB
 						}
 						std::cout << "selection complete" << std::endl;
-						disp.AddVtkPointSet(contextModel, lut, "modelAfterDMGdetection");
-						disp.ColorElementsBySelection("modelAfterDMGdetection");
-						disp.HighlightSelectedPoints("modelAfterDMGdetection", 0.5);
-					//	disp.AddVtkPointSet(model, lut, "name");
-						//disp.ColorModelBySelection("name");
+						
 
-						disp.Start();
+						display.AddVtkPointSet(contextModel, lut, "modelAfterDMGdetection");
+						display.ColorElementsBySelection("modelAfterDMGdetection");
+						display.HighlightSelectedPoints("modelAfterDMGdetection", 0.5);
+					//	display.AddVtkPointSet(model, lut, "name");
+						//display.ColorModelBySelection("name");
+
+						//display.StartNoQT();
 					}
                 }
                 if (myoptimizer->isOptimized())
@@ -642,6 +649,11 @@ namespace piper {
         void MeshOptimizing::setThreshold(QString metric, const QVariant &value) {
             m_tablemodel->setThreshold(metric, value);
         }
+
+		VtkDisplay* MeshOptimizing::getDisplay()
+		{
+			return &display;
+		}
 
         void MeshOptimizing::setOptionBone(const QVariant &value) {
             m_option[QUALITY_OPT::evaluatedBone] = value.toBool();

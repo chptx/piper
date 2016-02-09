@@ -90,7 +90,12 @@ public:
 	void HighlightSelectedPoints(std::string name, double radius);
 
 	/// <summary>
-	/// Starts a blocking rendering loop (application will halt until the render window is closed).
+	/// Starts a blocking rendering loop (application will halt until the render window is closed) in a vtk context (no QT).
+	/// </summary>
+	void StartNoQT();
+	
+	/// <summary>
+	/// Starts a rendering loop in the Qt context.
 	/// </summary>
 	void Start();
 

@@ -3,6 +3,8 @@ import QtQuick.Controls 1.2
 import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.1
 import piper.meshOptimizing 1.0
+import VtkQuick 1.0
+import piper.VtkDisplay 1.0
 
 
 
@@ -20,18 +22,33 @@ Item {
 
     SplitView {
         anchors.fill: parent
-        orientation: Qt.Horizontal
+		orientation: Qt.Horizontal
+		 Rectangle{
+			id: visDisplay
+			Layout.minimumWidth : 400
+			Layout.fillHeight : true
+			Layout.fillWidth : true
+			color : "black"
+			Component.onCompleted : {
+				visible = false;
+			}
+			VtkRenderWindow{
+				id: myVtkRenderWindow
+				anchors.fill : parent
+			}
+
+		}
         Rectangle {
             Layout.minimumWidth: 400
             Layout.fillHeight: true
             Layout.fillWidth: true
-            id:rect
+			id:rect
             TableView {
                 id: tablevtk
                 Layout.minimumWidth: rect.width
                 Layout.fillHeight: true
                 Layout.fillWidth: true
-                anchors.fill: rect
+                anchors.fill: parent
                 selectionMode:SelectionMode.NoSelection
                 model: myMeshoptimizing.getModel()
                 visible: true
@@ -157,10 +174,21 @@ Item {
             anchors.top: parent.top
             anchors.right: parent.right
 
+			Button{
+				id: switchVisPanel
+				anchors.top : optimGUI.top
+				anchors.topMargin : 10
+				anchors.right : optimGUI.right
+				anchors.rightMargin : 10
+				anchors.left : optimGUI.left
+				anchors.leftMargin : 10
+				action : switchVisPanelAction
+			}
+
             ComboBox {
                 id: selectMetric
                 model: [ "VTK", "Mesquite", "Surface smoothing" ]
-                anchors.top: optimGUI.top
+				anchors.top : switchVisPanel.bottom
                 anchors.topMargin: 10
                 anchors.right: optimGUI.right
                 anchors.rightMargin: 10
@@ -695,4 +723,14 @@ Item {
         nameFilters: ["Quality files (*.csv)"]
         onAccepted: myMeshoptimizing.exportQuality(saveQualityDialog.fileUrl)
     }
+
+	
+	Action{
+		id: switchVisPanelAction
+		text : qsTr("Switch between text and 3D visualization")
+		onTriggered : {
+			rect.visible = !(rect.visible);
+			visDisplay.visible = !(rect.visible);
+		}
+	}
 }

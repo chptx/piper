@@ -146,6 +146,7 @@ int main(int argc, char *argv[])
         qRegisterMetaType<piper::meshoptimizing::TableQualityModelVTK*>("TableQualityModelVTK*");
         qRegisterMetaType<piper::meshoptimizing::TableQualityModelMES*>("TableQualityModelMES*");
 		qRegisterMetaType<piper::meshoptimizing::TableQualityModelSurfSmooth*>("TableQualityModelSurfSmooth*");
+		qRegisterMetaType<piper::VtkDisplay*>("VtkDisplay*");
 
 		qRegisterMetaType<piper::Webbed::TableFrameDisplayModel*>("TableFrameDisplayModel*");
 		qmlRegisterType<piper::Web::EntityDisplay>("piper.Web",1,0,"Web");
