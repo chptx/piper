@@ -9,6 +9,20 @@ Dialog {
     standardButtons: StandardButton.Close
     visible: false
     width: 400
+
+    function initParameterValue() {
+        param_PhysPosi_boneCollision.checked = moduleParameter.PhysPosi_boneCollision;
+        param_PhysPosiInter_voxelSize.value = moduleParameter.PhysPosiInter_voxelSize;
+        param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
+        param_PhysPosiDefo_voxelSize.value = moduleParameter.PhysPosiDefo_voxelSize;
+        param_PhysPosiDefo_affineDensity.value = moduleParameter.PhysPosiDefo_affineDensity;
+    }
+
+    onVisibleChanged: {
+        if (visible) initParameterValue();
+    }
+
+
     // TODO: present data to the user in a more convenient unit
     // TODO: document each parameter in the GUI
     // TODO: add a "default value" action
@@ -22,7 +36,7 @@ Dialog {
                     text: "bone collision: "
                 }
                 Switch {
-                    Component.onCompleted: { checked = moduleParameter.PhysPosi_boneCollision; }
+                    id: param_PhysPosi_boneCollision
                     onCheckedChanged: { moduleParameter.PhysPosi_boneCollision = checked; }
                 }
             }
@@ -37,22 +51,22 @@ Dialog {
                     text: "voxel size: "
                 }
                 SpinBox {
+                    id: param_PhysPosiInter_voxelSize
                     minimumValue: 0
                     maximumValue: 0.1
                     decimals: 3
                     stepSize: 0.001 // 1 mm
                     suffix: "m"
-                    Component.onCompleted: { value = moduleParameter.PhysPosiInter_voxelSize; }
                     onValueChanged: { moduleParameter.PhysPosiInter_voxelSize=value; }
                 }
                 Label {
                     text: "affine density: "
                 }
                 SpinBox {
+                    id: param_PhysPosiInter_affineDensity
                     minimumValue: 0
                     maximumValue: 10000
                     suffix: "/m3"
-                    Component.onCompleted: { value = moduleParameter.PhysPosiInter_affineDensity; }
                     onValueChanged: { moduleParameter.PhysPosiInter_affineDensity = value; }
                 }
             }
@@ -67,22 +81,22 @@ Dialog {
                     text: "voxel size: "
                 }
                 SpinBox {
+                    id: param_PhysPosiDefo_voxelSize
                     minimumValue: 0
                     maximumValue: 0.1
                     decimals: 3
                     stepSize: 0.001 // 1 mm
                     suffix: "m"
-                    Component.onCompleted: { value = moduleParameter.PhysPosiDefo_voxelSize; }
                     onValueChanged: { moduleParameter.PhysPosiDefo_voxelSize = value; }
                 }
                 Label {
                     text: "affine density: "
                 }
                 SpinBox {
+                    id: param_PhysPosiDefo_affineDensity
                     minimumValue: 0
                     maximumValue: 10000
                     suffix: "/m3"
-                    Component.onCompleted: { value = moduleParameter.PhysPosiDefo_affineDensity; }
                     onValueChanged: { moduleParameter.PhysPosiDefo_affineDensity = value; }
                 }
             }
