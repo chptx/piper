@@ -1070,6 +1070,57 @@ namespace piper {
 
 		double tparam_forrepos(Eigen::MatrixXd bezier_points, std::vector<double> abcd) {
 
+			double aod, bod, cod;
+			aod = abcd.at(0) / abcd.at(3);
+			bod = abcd.at(1) / abcd.at(3);
+			cod = abcd.at(2) / abcd.at(3);
+
+			Eigen::Matrix4d bezier_mat;
+			bezier_mat << -1, 3, -3, 1  //N
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+			Eigen::MatrixXd U(4, 1);
+
+
+			Eigen::MatrixXd Bx(4, 1);
+			Eigen::MatrixXd By(4, 1);
+			Eigen::MatrixXd Bz(4, 1);
+
+			Bx << bezier_points(0, 0)
+				, bezier_points(1, 0)
+				, bezier_points(2, 0)
+				, bezier_points(3, 0);
+
+			By << bezier_points(0, 1)
+				, bezier_points(1, 1)
+				, bezier_points(2, 1)
+				, bezier_points(3, 1);
+
+			Bz << bezier_points(0, 2)
+				, bezier_points(1, 2)
+				, bezier_points(2, 2)
+				, bezier_points(3, 2);
+
+			Eigen::MatrixXd Ax, Ay, Az;
+
+			Ax = abcd.at(0)*bezier_mat*Bx;
+			Ay = abcd.at(1)*bezier_mat*By;
+			Az = abcd.at(2)*bezier_mat*Bz;
+
+			double u3, u2, u1, u0;
+
+			u3 = Ax(0, 0) + Ay(0, 0) + Az(0, 0);
+			u2 = Ax(1, 0) + Ay(1, 0) + Az(1, 0);
+			u1 = Ax(2, 0) + Ay(2, 0) + Az(2, 0);
+			u0 = Ax(3, 0) + Ay(3, 0) + Az(3, 0);
+
+			u0 = u0 + abcd.at(3);
+
+
+
+
 		}
 
 	
