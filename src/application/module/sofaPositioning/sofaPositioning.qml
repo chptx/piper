@@ -242,7 +242,7 @@ Item {
                             CheckBox {
                                 text: "Soft tissue affines"
                                 checked: false
-                                onClicked: sofaScene.setDataValue("@/piper/dofAffine/dofs.showObject", checked);
+                                onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSofTissueAffines", checked)
                             }
                             CheckBox {
                                 text: "Sliding contacts"

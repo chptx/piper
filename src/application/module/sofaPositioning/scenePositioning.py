@@ -130,6 +130,10 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
         for bone in sceneCommon.scene.rigids.values():
             bone.dofs.showObject = show
 
+    def setShowSofTissueAffines(self, show):
+        if "dofAffine" in sceneCommon.scene.nodes and not sceneCommon.scene.nodes["dofAffine"] is None:
+            sceneCommon.scene.nodes["dofAffine"].getObject("dofs").showObject = show
+
     def setShowAnatomicalFrames(self, show):
         for name,frame in sceneCommon.controllableFrames.items():
             if "A_" in name:
