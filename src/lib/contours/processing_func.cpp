@@ -1067,6 +1067,11 @@ namespace piper {
 			return abcd;
 		}
 
+
+		double tparam_forrepos(Eigen::MatrixXd bezier_points, std::vector<double> abcd) {
+
+		}
+
 	
 	}
 }
