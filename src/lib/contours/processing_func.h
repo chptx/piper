@@ -110,6 +110,8 @@ namespace piper {
 			std::vector<double> generate_abcd(hbm::Node* p1, hbm::Node* p2, hbm::Node* p3);
 
 			Eigen::MatrixXd Checkuparam(std::vector<hbm::Node*> bezier_points);
+
+			std::vector<double> getAbcdOfContourPlane(hbm::Contour);
 		};
 	}
 }
