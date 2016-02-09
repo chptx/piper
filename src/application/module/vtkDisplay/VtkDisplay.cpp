@@ -479,8 +479,7 @@ void VtkDisplay::initialize()
 		style = vtkSmartPointer<InteractorStyle>::New();
 		// now set the default style
 #else
-		vtkSmartPointer<MouseInteractorStylePicking> style =
-			vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
+		style = vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
 		style->setPickingType(SELECTION_TARGET::ENTITIES);
 #endif
 		style->SetDefaultRenderer(renderer);
