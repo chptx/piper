@@ -58,5 +58,6 @@
         <file>module/sofaPositioning/SimuController.qml</file>
         <file>module/sofaPositioning/DofController.qml</file>
         <file>module/sofaPositioning/Visualization.qml</file>
+        <file>module/sofaPositioning/TargetLoad.qml</file>
     </qresource>
 </RCC>

@@ -181,11 +181,18 @@ Item {
                 Layout.fillWidth: true
                 title: "Target"
 
-                ListModel {
-                    id: targetListModel
-                    ListElement {
-                        name: "Default"
+                QTargetLoader {
+                    id: targetLoader
+                    property int nbTarget
+                    onStarted: { nbTarget=0; }
+                    onFixedBone: {
+                        fixedBonesTableView.selection.select(fixedBonesTableView.fixedBonesArray.indexOf(boneName));
+                        ++nbTarget;
                     }
+                    onNewJointTarget : { jointController.addController(jointName, value); ++nbTarget;}
+                    onNewFrameToFrameTarget: { frameController.addController(frameSource, frameTarget, mask, value); ++nbTarget; }
+                    onFinished: { context.logInfo("Loaded "+nbTarget+" targets"); }
+
                 }
 
                 ColumnLayout {
@@ -214,36 +221,9 @@ Item {
                         }
 
                     }
-                    GroupBox {
+                    TargetLoad {
                         Layout.fillWidth: true
-                        title: "Load"
-
-                        GridLayout {
-                            width: parent.width
-                            columns: 2
-                            ComboBox {
-                                model: targetListModel
-                            }
-
-                            Button {
-                                text: "Load"
-                                tooltip: "Load target list"
-                                onClicked: targetLoader.process("Default") // TODO: selection of a target list by name
-                                QTargetLoader {
-                                    id: targetLoader
-                                    property int nbTarget
-                                    onStarted: { nbTarget=0; }
-                                    onFixedBone: {
-                                        fixedBonesTableView.selection.select(fixedBonesTableView.fixedBonesArray.indexOf(boneName));
-                                        ++nbTarget;
-                                    }
-                                    onNewJointTarget : { jointController.addController(jointName, value); ++nbTarget;}
-                                    onNewFrameToFrameTarget: { frameController.addController(frameSource, frameTarget, mask, value); ++nbTarget; }
-                                    onFinished: { context.logInfo("Loaded "+nbTarget+" targets"); }
-
-                                }
-                            }
-                        }
+                        targetLoader: targetLoader
                     }
                 }
             }

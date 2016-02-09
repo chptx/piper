@@ -30,44 +30,6 @@ Item {
     Component.onDestruction: {
         sofaScene.source = "file:empty.scn";
     }
-    Action {
-        id: loadTargetListAction
-        text: "Load target list"
-        onTriggered: {
-            targetLoader.nbLoadedTargets=0;
-            targetLoader.process("Default") // TODO: selection of a target list by name
-        }
-    }
-    QTargetLoader {
-        id: targetLoader
-        property int nbLoadedTargets: 0 // TODO: move this to the c++ class
-        onFixedBone: {
-//            console.log("targetLoader: onFixedBone", boneName);
-            sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setBoneFixed", boneName, true);
-            nbLoadedTargets+=1;
-        }
-        onNewJointTarget : {
-//            console.log("targetLoader: onNewJointTarget: "+jointName);
-            var controllerCreated = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
-            nbLoadedTargets+=1;
-        }
-        onJointTargetValue : {
-//            console.log("targetLoader: onJointTargetValue: "+jointName+" "+dofIndex+" "+value);
-            sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "setJointTarget", jointName, dofIndex, value);
-        }
-        onNewFrameToFrameTarget : {
-//            console.log("targetLoader: onNewFrameToFrameTarget: "+targetName+" "+frameSource+" "+frameTarget);
-            sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", targetName, frameSource, frameTarget, mask);
-            nbLoadedTargets+=1;
-        }
-        onFrameToFrameTargetValue : {
-            sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setTarget", targetName, dofIndex, value);
-        }
-
-        onFinished : {
-            context.logInfo("Loaded "+nbLoadedTargets+" targets");
-        }
-    }
 
     Connections {
         target: sofaScene
@@ -86,7 +48,7 @@ Item {
                     sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowAllNodes", false)
                     updateModelButton.enabled = false;
                     if (physPosiDeformAutoLoadTarget) {
-                        loadTargetListAction.trigger();
+                        targetLoader.process("Default")
                         physPosiDeformAutoLoadTarget=false;
                     }
                 }
@@ -158,9 +120,43 @@ Item {
                     Layout.fillWidth: true
 
                     title: "Target"
+
+                    QTargetLoader {
+                        id: targetLoader
+                        property int nbTargets
+                        onStarted: { nbTargets=0; }
+                        onFixedBone: {
+                            sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setBoneFixed", boneName, true);
+                            ++nbTargets;
+                        }
+                        onNewJointTarget : {
+                            var controllerCreated = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "addJointController", jointName);
+                            if (controllerCreated) {
+                                var mask = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getMask", jointName);
+                                for (var i=0; i< mask.length; ++i)
+                                    if (mask[i]===1)
+                                        sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "setTarget", jointName, i, value[i]);
+                                ++nbTargets;
+                            }
+                        }
+                        onNewFrameToFrameTarget : {
+                            var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", targetName, frameSource, frameTarget, mask);
+                            if (controllerCreated) {
+                                for (var i=0; i< mask.length; ++i)
+                                    if (mask[i]===1)
+                                        sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setTarget", targetName, i, value[i]);
+                                ++nbTargets;
+                            }
+                        }
+                        onFinished : {
+                            context.logInfo("Loaded "+nbTargets+" targets");
+                        }
+                    }
                     RowLayout {
-                        Button {
-                            action: loadTargetListAction
+                        width: parent.width
+                        TargetLoad {
+                            Layout.fillWidth: true
+                            targetLoader: targetLoader
                         }
                     }
                 }
