@@ -164,12 +164,12 @@ TEST(HumanBodyModel_test, new_write_read)
 
 
 	EXPECT_EQ(nbNode, hbm2.fem().getNbNode());
-	Id id;
-	EXPECT_TRUE(hbm2.fem().getCorrespondingId<Node>(id, "*NODE", 7020563, "none"));
+    Node* nd = hbm2.fem().get<Node>("*NODE", IdKey(7020563));
+    EXPECT_TRUE(nd!=nullptr);
 	//EXPECT_TRUE(Node::searchId(id, "*NODE", 7020563));
-	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( "*NODE",7020563)->getCoordX() - coordX));
-	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( "*NODE",7020563)->getCoordY() - coordY));
-	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( "*NODE",7020563)->getCoordZ() - coordZ));
+    EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020563))->getCoordX() - coordX));
+    EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020563))->getCoordY() - coordY));
+    EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020563))->getCoordZ() - coordZ));
 	EXPECT_EQ(nbElement1D, hbm2.fem().getNbElement1D());
 	EXPECT_EQ(nbElement2D, hbm2.fem().getNbElement2D());
 	EXPECT_EQ(nbElement3D, hbm2.fem().getNbElement3D());
@@ -197,7 +197,7 @@ TEST(getEntityEnvelop, HumanBodyModel_test) {
 
 	std::vector<ElemDef> v3d, v2d;
 	for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
-		SId sid = hbm.fem().getGroupElements3D(*it).get();
+		VId sid = hbm.fem().getGroupElements3D(*it).get();
 		for(auto it=sid.begin(); it!=sid.end(); ++it) {
 			v3d.push_back( hbm.fem().getElement3D(*it).get());	
 		}
@@ -267,12 +267,12 @@ TEST(HumanBodyModel_test, updated_model)
 
 
 	EXPECT_EQ(nbNode, hbm2.fem().getNbNode());
-	Id id;
-	EXPECT_TRUE(hbm2.fem().getCorrespondingId<Node>(id, "*NODE", 7020563, "none"));
-	//EXPECT_TRUE(Node::searchId(id, "*NODE", 7020563));
-	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( "*NODE",7020563)->getCoordX() - coordX));
-	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( "*NODE",7020563)->getCoordY() - coordY));
-	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( "*NODE",7020563)->getCoordZ() - coordZ));
+    Node* nd = hbm2.fem().get<Node>("*NODE", IdKey(7020563));
+    EXPECT_TRUE(nd != nullptr);
+    //EXPECT_TRUE(Node::searchId(id, "*NODE", 7020563));
+    EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020563))->getCoordX() - coordX));
+    EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020563))->getCoordY() - coordY));
+    EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020563))->getCoordZ() - coordZ));
 	EXPECT_EQ(nbElement1D, hbm2.fem().getNbElement1D());
 	EXPECT_EQ(nbElement2D, hbm2.fem().getNbElement2D());
 	EXPECT_EQ(nbElement3D, hbm2.fem().getNbElement3D());

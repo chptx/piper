@@ -71,7 +71,6 @@ namespace piper {
 		void EnvironmentModels::write(const std::string& file) const {
 			// build tinyxml document
 			tinyxml2::XMLDocument project;
-			tinyxml2::XMLElement* element;
 
 			project.InsertEndChild(project.NewDeclaration());
 			project.InsertEndChild(project.NewUnknown("DOCTYPE piper SYSTEM \"piper.dtd\""));

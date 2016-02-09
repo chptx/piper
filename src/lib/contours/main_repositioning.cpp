@@ -2202,8 +2202,8 @@ namespace piper {
 				std::cout << "1" << std::endl;
 				SId idgroupe = meta_ent.landmark("femur_flexion_axis_a_right").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+                for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+                    nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 			}
 			Coord coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_a_right(coord[0], coord[1], coord[2]);
@@ -2216,8 +2216,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("femur_flexion_axis_b_right").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
-
+                    nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_b_right(coord[0], coord[1], coord[2]);
@@ -2229,7 +2228,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("femur_twist_axis_a_right").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+                    nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
@@ -2242,7 +2241,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("femur_twist_axis_b_right").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+                    nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
@@ -2255,7 +2254,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("calf_contours_twist_axis_a_right").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+                    nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
@@ -2268,7 +2267,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("calf_contours_twist_axis_b_right").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+                    nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
@@ -2281,7 +2280,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("femur_anatomical_axis_a_right").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+                    nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
@@ -2294,7 +2293,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("femur_anatomical_axis_b_right").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+                    nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
@@ -2885,8 +2884,8 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("femur_flexion_axis_a_right").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
-			}
+                    nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+            }
 			Coord coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_a_right(coord[0], coord[1], coord[2]);
 
@@ -2897,7 +2896,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("femur_flexion_axis_b_right").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+                    nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
@@ -2909,7 +2908,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("femur_twist_axis_a_right").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+                    nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
@@ -2921,7 +2920,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("femur_twist_axis_b_right").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+                    nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
@@ -2933,7 +2932,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("calf_contours_twist_axis_a_right").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+					nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
@@ -2945,7 +2944,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("calf_contours_twist_axis_b_right").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+					nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
@@ -2957,7 +2956,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("femur_anatomical_axis_a_right").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+					nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
@@ -2969,7 +2968,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("femur_anatomical_axis_b_right").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+					nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
@@ -3499,7 +3498,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("flexion_axis_hip_a").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+					nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 			}
 			Coord coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors flexion_axis_hip_a(coord[0], coord[1], coord[2]);
@@ -3511,7 +3510,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("flexion_axis_hip_b").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+					nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
@@ -3948,7 +3947,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("flexion_axis_hip_a").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+					nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 			}
 			Coord coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors flexion_axis_hip_a(coord[0], coord[1], coord[2]);
@@ -3960,7 +3959,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("flexion_axis_hip_b").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+					nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
@@ -4421,7 +4420,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("flexion_axis_hip_a").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+					nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 			}
 			Coord coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors flexion_axis_hip_a(coord[0], coord[1], coord[2]);
@@ -4433,7 +4432,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("flexion_axis_hip_b").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+					nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
@@ -5114,7 +5113,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("flexion_axis_hip_a").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+					nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 			}
 			Coord coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors flexion_axis_hip_a(coord[0], coord[1], coord[2]);
@@ -5126,7 +5125,7 @@ namespace piper {
 				SId idgroupe = meta_ent.landmark("flexion_axis_hip_b").groupNode;
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+					nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 
 			}
 			coord = fem.get<Node>(*nid_content.begin())->get();
