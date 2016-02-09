@@ -34,6 +34,17 @@
 #include <vtkSignedCharArray.h>
 #include <vtkAppendPolyData.h>
 
+
+//Area picking
+#include <vtkInteractorStyleRubberBandPick.h>
+#include <vtkAreaPicker.h>
+#include <vtkExtractGeometry.h>
+#include <vtkVertexGlyphFilter.h>
+#include <vtkPlanes.h>
+#include <vtkGeometryFilter.h>
+#include <vtkAppendFilter.h>
+
+
 #include "QVTKFramebufferObjectItem.h"
 #include <QVTKInteractor.h>
 
@@ -306,6 +317,78 @@ QObject* VtkDisplay::qmlRootObjectPtr = nullptr;
 
 
 
+
+
+// Define interaction style
+class InteractorStyle : public vtkInteractorStyleRubberBandPick
+{
+  public:
+    static InteractorStyle* New();
+    vtkTypeMacro(InteractorStyle,vtkInteractorStyleRubberBandPick);
+
+    InteractorStyle()
+    {
+      this->SelectedMapper = vtkSmartPointer<vtkDataSetMapper>::New();
+      this->SelectedActor = vtkSmartPointer<vtkActor>::New();
+      this->SelectedActor->SetMapper(SelectedMapper);
+    }
+
+    virtual void OnLeftButtonUp()
+    {
+      // Forward events
+      vtkInteractorStyleRubberBandPick::OnLeftButtonUp();
+
+      vtkPlanes* frustum = static_cast<vtkAreaPicker*>(this->GetInteractor()->GetPicker())->GetFrustum();
+      vtkSmartPointer<vtkExtractGeometry> extractGeometry =
+        vtkSmartPointer<vtkExtractGeometry>::New();
+      extractGeometry->SetImplicitFunction(frustum);
+      extractGeometry->SetInputData(this->Points);
+      extractGeometry->Update();
+
+      vtkSmartPointer<vtkVertexGlyphFilter> glyphFilter =
+        vtkSmartPointer<vtkVertexGlyphFilter>::New();
+      glyphFilter->SetInputConnection(extractGeometry->GetOutputPort());
+      glyphFilter->Update();
+
+      vtkPolyData* selected = glyphFilter->GetOutput();
+      std::cout << "Selected " << selected->GetNumberOfPoints() << " points." << std::endl;
+      std::cout << "Selected " << selected->GetNumberOfCells() << " cells." << std::endl;
+
+      this->SelectedMapper->SetInputData(selected);
+      this->SelectedMapper->ScalarVisibilityOff();
+
+      vtkIdTypeArray* ids = vtkIdTypeArray::SafeDownCast(selected->GetPointData()->GetArray("OriginalIds"));
+      for(vtkIdType i = 0; i < ids->GetNumberOfTuples(); i++)
+        {
+        std::cout << "Id " << i << " : " << ids->GetValue(i) << std::endl;
+        }
+
+      this->SelectedActor->GetProperty()->SetColor(1.0, 0.0, 0.0); //(R,G,B)
+      this->SelectedActor->GetProperty()->SetPointSize(3);
+
+      this->CurrentRenderer->AddActor(SelectedActor);
+      this->GetInteractor()->GetRenderWindow()->Render();
+      this->HighlightProp(NULL);
+    }
+
+    void SetPoints(vtkSmartPointer<vtkPolyData> points) {
+    	std::cout << "Inside " << __FUNCTION__  <<  std::endl;
+    	this->Points = points;
+    }
+  private:
+    vtkSmartPointer<vtkPolyData> Points;
+    vtkSmartPointer<vtkActor> SelectedActor;
+    vtkSmartPointer<vtkDataSetMapper> SelectedMapper;
+
+};
+vtkStandardNewMacro(InteractorStyle);
+
+
+
+
+
+
+
 VtkDisplay::VtkDisplay() : rw(nullptr)
 {
 	st = vtkSmartPointer<vtkSelectionTools>::New();
@@ -371,6 +454,15 @@ void VtkDisplay::render()
 	rw->GetInteractor()->Start();
 }
 
+#define AREA_PICKING 1
+
+#ifdef AREA_PICKING
+		vtkSmartPointer<InteractorStyle> style;
+#else
+		vtkSmartPointer<MouseInteractorStylePicking> style;
+#endif
+
+
 /// <summary>
 /// Creates a new rw if it is not existent yet and creates a new renderer and QTVTKInteractor
 /// </summary>
@@ -383,17 +475,25 @@ void VtkDisplay::initialize()
 		vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
 		rw->AddRenderer(renderer);
 
-
+#ifdef AREA_PICKING
+		style = vtkSmartPointer<InteractorStyle>::New();
 		// now set the default style
+#else
 		vtkSmartPointer<MouseInteractorStylePicking> style =
 			vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
 		style->setPickingType(SELECTION_TARGET::ENTITIES);
+#endif
 		style->SetDefaultRenderer(renderer);
 
 		// create a default interactor
 		vtkSmartPointer<QVTKInteractor> iren = vtkSmartPointer<QVTKInteractor>::New();
 		iren->Initialize();
 
+#ifdef AREA_PICKING
+		vtkSmartPointer<vtkAreaPicker> areaPicker =
+				    vtkSmartPointer<vtkAreaPicker>::New();
+		iren->SetPicker(areaPicker);
+#endif
 		iren->SetInteractorStyle(style);
 		rw->SetInteractor(iren);
 
@@ -639,10 +739,28 @@ void VtkDisplay::displayEntitybasedHBM()
 		SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0));
 	}
 
-//Set Style Data
-//std::cout << "Inside " << __FUNCTION__  <<  std::endl;
-//style->setStyleData((vtkPolyData *)vtkUnstructuredEntityMesh->getVTKMesh());
 
+	std::cout << "Inside " << __FUNCTION__  <<  std::endl;
+
+	vtkSmartPointer<vtkAppendFilter> appendFilter =
+		    vtkSmartPointer<vtkAppendFilter>::New();
+	for (auto it = map.begin(); it != map.end(); it++)
+		{
+			appendFilter->AddInputData(it->second);
+			break;
+		}
+	appendFilter->Update();
+
+
+
+    vtkSmartPointer<vtkGeometryFilter> geometryFilter =
+        vtkSmartPointer<vtkGeometryFilter>::New();
+
+    geometryFilter->SetInputData(appendFilter->GetOutput());
+    geometryFilter->Update();
+    vtkPolyData* polydata = geometryFilter->GetOutput();
+
+	style->SetPoints(polydata);
 
 	rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 
