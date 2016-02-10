@@ -454,7 +454,7 @@ void VtkDisplay::render()
 	rw->GetInteractor()->Start();
 }
 
-#define AREA_PICKING 1
+//#define AREA_PICKING 1
 
 #ifdef AREA_PICKING
 		vtkSmartPointer<InteractorStyle> style;
@@ -721,7 +721,7 @@ void VtkDisplay::displayEntity()
 	delete vtkUnstructuredEntityMesh;
 }
 
-#define renderByQt 0
+#define renderByQt 1
 
 void VtkDisplay::displayEntitybasedHBM()
 {
@@ -771,8 +771,9 @@ void VtkDisplay::displayEntitybasedHBM()
     geometryFilter->Update();
     vtkPolyData* polydata = geometryFilter->GetOutput();
 
+#ifdef AREA_PICKING
 	style->SetPoints(polydata);
-
+#endif
 	rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 
 #if !(renderByQt)
