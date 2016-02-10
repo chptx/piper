@@ -29,18 +29,14 @@ allNodes = None # sofa node which contains all nodes from model
 
 currentModule = None # physPosiInter or physPosiDeform
 
-def dofToTargetIndex(dofIndex, mask, doInvertMask=False):
+def dofToTargetIndex(dofIndex, mask):
     """from a dofIndex and the mask, get the target index
      ex: dofIndex=4, mask=[0,0,0,1,1,1]
      targetIndex is 1              ^
     """
-    if doInvertMask:
-        _mask=[int(not m) for m in mask]
-    else:
-        _mask=mask
-    if not _mask[dofIndex]: return None
+    if not mask[dofIndex]: return None
     targetIndex=-1
-    for dofCurrentIndex, dofMask in enumerate(_mask):
+    for dofCurrentIndex, dofMask in enumerate(mask):
         if dofMask: targetIndex+=1
         if dofCurrentIndex==dofIndex: return targetIndex
     return None
