@@ -357,11 +357,11 @@ class InteractorStyle : public vtkInteractorStyleRubberBandPick
       this->SelectedMapper->SetInputData(selected);
       this->SelectedMapper->ScalarVisibilityOff();
 
-      vtkIdTypeArray* ids = vtkIdTypeArray::SafeDownCast(selected->GetPointData()->GetArray("OriginalIds"));
-      for(vtkIdType i = 0; i < ids->GetNumberOfTuples(); i++)
-        {
-        std::cout << "Id " << i << " : " << ids->GetValue(i) << std::endl;
-        }
+      //vtkIdTypeArray* ids = vtkIdTypeArray::SafeDownCast(selected->GetPointData()->GetArray("OriginalIds"));
+      //for(vtkIdType i = 0; i < ids->GetNumberOfTuples(); i++)
+        //{
+        //std::cout << "Id " << i << " : " << ids->GetValue(i) << std::endl;
+        //}
 
       this->SelectedActor->GetProperty()->SetColor(1.0, 0.0, 0.0); //(R,G,B)
       this->SelectedActor->GetProperty()->SetPointSize(3);
@@ -512,15 +512,27 @@ void VtkDisplay::initializeNoQT()
 		vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
 		rw->AddRenderer(renderer);
 
+#ifdef AREA_PICKING
+		style = vtkSmartPointer<InteractorStyle>::New();
 		// now set the default style
-		vtkSmartPointer<MouseInteractorStylePicking> style = vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
-
+#else
+		style = vtkSmartPointer<MouseInteractorStylePicking>::New(); // picking demo
 		style->setPickingType(SELECTION_TARGET::NODES);
+#endif
+
 		style->SetDefaultRenderer(renderer);
 
 		// create a default interactor
 		vtkSmartPointer<vtkRenderWindowInteractor> iren = vtkSmartPointer<vtkRenderWindowInteractor>::New();
 		iren->Initialize();
+
+
+#ifdef AREA_PICKING
+		vtkSmartPointer<vtkAreaPicker> areaPicker =
+				    vtkSmartPointer<vtkAreaPicker>::New();
+		iren->SetPicker(areaPicker);
+#endif
+
 		iren->SetInteractorStyle(style);
 
 		rw->SetInteractor(iren);
@@ -709,7 +721,7 @@ void VtkDisplay::displayEntity()
 	delete vtkUnstructuredEntityMesh;
 }
 
-#define renderByQt 1
+#define renderByQt 0
 
 void VtkDisplay::displayEntitybasedHBM()
 {

@@ -256,9 +256,9 @@ namespace piper {
 
 			unsigned int i = 0;
 			for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
-				++i;
-				if (i == 9)
-					break;
+				//++i;
+				//if (i == 9)
+					//break;
 
 				std::cout << "Entity: " << it->first << std::endl;
 
