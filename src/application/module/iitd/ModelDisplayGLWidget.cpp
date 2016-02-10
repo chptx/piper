@@ -3279,6 +3279,50 @@ void ModelDisplayGLWidget::repositioning(){
 		Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
 
 		main_repo.CubicBezier(fem1,m_meta);
+
+
+
+
+
+		
+		cout << "Starting Left Knee Repositioning\n";
+
+		//Knee Left
+		m_meta.setids.clear();
+
+		if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a_left") && m_meta.hasLandmark("femur_anatomical_axis_b_left") && m_meta.hasLandmark("tibia_anatomical_axis_a_left") && m_meta.hasLandmark("tibia_anatomical_axis_b_left")){
+			Context::log() << "Left Knee Repositioning starts for angle " << flexion_angle << lendl;
+
+			main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
+
+
+			//					act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
+			//					act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+
+
+			//			m_meta.setids = sidnode;
+			m_meta.m_hbm_contours.clear();
+			contour_poly.clear();
+			contour_plane_new.clear();
+
+			//			Context::log() << timeEndPeriod << lendl;
+			Context::log() << "Left Knee Repositioning ends for angle " << flexion_angle << lendl;
+
+		}
+		else{
+			Context::log() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << lendl;
+		}
+
+		
+		break;
+
+
+
+
+
+
+
+
 		/*
 		if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip") && m_meta.hasLandmark("lhip_thigh_inter_a") && m_meta.hasLandmark("lhip_thigh_inter_b") && m_meta.hasLandmark("lhip_thigh_inter_c") && m_meta.hasLandmark("rhip_thigh_inter_a") && m_meta.hasLandmark("rhip_thigh_inter_b") && m_meta.hasLandmark("rhip_thigh_inter_c")){
 
@@ -3358,7 +3402,6 @@ void ModelDisplayGLWidget::repositioning(){
 		break;
 
 
-		break;
 	}
 	case 6:{
 		//Neck

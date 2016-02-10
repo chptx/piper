@@ -1033,14 +1033,20 @@ namespace piper {
 				, 0, 0, 1, 0
 				, 1, 0, 0, 0;
 
+
+			ip_pts << 289.937 - 161.449 / 3, -128.271 + 0.357 / 3, -68.875 + -34.948 / 3  // p0
+				, 423.08 + 269.589 / 3, -138.72 + 27.377 / 3, -51.689 + 280.284 / 3  //p1
+				, 161.449, -0.357, -34.948    //p'0
+				, 269.589, 27.377, 280.284;   //p'1
+
 			///
 			/// Cubic tangent input Points
 			///
-			ip_pts << bezier_vector_pts.at(0)->getCoordX(), bezier_vector_pts.at(0)->getCoordY(), bezier_vector_pts.at(0)->getCoordZ()  // p0  Femur(knee) 1st control
+/*			ip_pts << bezier_vector_pts.at(0)->getCoordX(), bezier_vector_pts.at(0)->getCoordY(), bezier_vector_pts.at(0)->getCoordZ()  // p0  Femur(knee) 1st control
 				, bezier_vector_pts.at(1)->getCoordX(), bezier_vector_pts.at(1)->getCoordY(), bezier_vector_pts.at(1)->getCoordZ()  // p0 Tibia(Knee) Last Control
 				, bezier_vector_pts.at(2)->getCoordX(), bezier_vector_pts.at(2)->getCoordY(), bezier_vector_pts.at(2)->getCoordZ()  // p0 tangent at first
 				, bezier_vector_pts.at(3)->getCoordX(), bezier_vector_pts.at(3)->getCoordY(), bezier_vector_pts.at(3)->getCoordZ();  // p0 tangent at last
-
+				*/
 //			A = cubic_tangent_mat*bezier_mat;   //For coefficients of the cubic equation
 
 			///
@@ -1067,7 +1073,7 @@ namespace piper {
 		}
 
 
-		double tparam_forrepos(Eigen::MatrixXd bezier_points, std::vector<double> abcd) {
+		double ProcessingFunc::tparam_forrepos(Eigen::MatrixXd bezier_points, std::vector<double> abcd) {
 
 			double aod, bod, cod;
 			aod = abcd.at(0) / abcd.at(3);
@@ -1079,9 +1085,6 @@ namespace piper {
 				, 3, -6, 3, 0
 				, -3, 3, 0, 0
 				, 1, 0, 0, 0;
-
-			Eigen::MatrixXd U(4, 1);
-
 
 			Eigen::MatrixXd Bx(4, 1);
 			Eigen::MatrixXd By(4, 1);
@@ -1118,30 +1121,41 @@ namespace piper {
 			u0 = u0 + abcd.at(3);
 
 			int result;
-			double x11 = u3 / u0;
-			double x22 = u2 / u0;
-			double x33 = u3 / u0;
+			double x11 = u2 / u3;
+			double x22 = u1 / u3;
+			double x33 = u0 / u3;
 			double q[3];
 
 			result = SolveP3(q, x11, x22, x33);
-
-			if (result == 3){
-				if(q[0] <= 1 && q[0] >= 0){
+			std::cout << "q0" << q[0] << "   q1" << q[1] << "   q2"  << q[2] << endl;
+			if (result == 1 && q[0] <= 1 && q[0] >= 0){
+				std::cout << q[0] << "q0 " << std::endl;
+				return q[0];
+			}
+			else if(result == 3){
+				if (q[0] <= 1 && q[0] >= 0){
 					return q[0];
 				}
-				else if(q[1] <= 1 && q[1] >= 0){
-					return q[0];
+				else if (q[1] <= 1 && q[1] >= 0){
+					return q[1];
 				}
-				else if (q[2] <= 1 && q[2] >= 0) {
+				else if (q[2] <= 1 && q[2] >= 0){
 					return q[2];
 				}
+				else{
+					return 50;
+				}
 			}
-
+			else{
+				return 50;
+			}
+/*			std::cout << q[0] << endl;
 			if (result == 1){
 				if (q[0] <= 1 && q[0] >= 0){
 					return q[0];
 				}
 			}
+			*/
 
 		}
 
