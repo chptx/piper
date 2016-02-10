@@ -32,7 +32,7 @@ def createSceneAndController(rootNode):
 
     sceneCommon.scene = Anatomy.sml.rigidAffine.SceneSimu(rootNode, sceneCommon.model, tmpDir)
 
-    sceneCommon.scene.param.contactCompliance = 1e-6
+    sceneCommon.scene.param.contactCompliance = 1e-3
 
     sceneCommon.scene.param.loadShapeFunction=True
     sceneCommon.scene.param.showRigid=False
