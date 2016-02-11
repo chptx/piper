@@ -406,8 +406,8 @@ void VtkDisplay::display()
 
     //read all the data from the file
     vtkSmartPointer<vtkXMLUnstructuredGridReader> reader = vtkSmartPointer<vtkXMLUnstructuredGridReader>::New();
-    reader->SetFileName(Context::instance().model().metadata().meshPath().c_str());
-    std::cout << Context::instance().model().metadata().meshPath().c_str() << std::endl;
+    reader->SetFileName(Context::instance().project().model().metadata().meshPath().c_str());
+    std::cout << Context::instance().project().model().metadata().meshPath().c_str() << std::endl;
     reader->Update();
 
     //Create a mapper and actor
@@ -674,7 +674,7 @@ void VtkDisplay::displayfromHBM()
 	initialize();
 
     // Get the fem model and intilize the VTK Unstructured grid
-    FEModel& fem = Context::instance().model().fem();
+    FEModel& fem = Context::instance().project().model().fem();
     FEModelVTK* vtkUnstructuredMesh = fem.getFEModelVTK();
     std::cout << "VTK mesh :" << vtkUnstructuredMesh->getVTKMesh()->GetNumberOfPoints() << " - " << vtkUnstructuredMesh->getVTKMesh()->GetNumberOfCells() << std::endl;
 
@@ -698,12 +698,12 @@ void VtkDisplay::displayEntity()
 	QVTKFrameBufferObjectItem* myVtkDisplay = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first();
 
 	// Get the fem model and intilize the VTK Unstructured grid
-	HumanBodyModel* m_hbm = &Context::instance().model();
+	HumanBodyModel* m_hbm = &Context::instance().project().model();
 	Metadata::EntityCont const& entities = m_hbm->metadata().entities();
 	FEModelVTK* vtkUnstructuredEntityMesh = new FEModelVTK();
 
 	// Get the fem model
-	FEModel& fem = Context::instance().model().fem();
+	FEModel& fem = Context::instance().project().model().fem();
 
 	std::string name = "Left_humerus";
 	for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
@@ -741,7 +741,7 @@ void VtkDisplay::displayEntitybasedHBM()
 #endif
 
 	// Get the fem model and intilize the VTK Unstructured grid
-	HumanBodyModel* m_hbm = &Context::instance().model();
+	HumanBodyModel* m_hbm = &Context::instance().project().model();
 
 	FEModelVTK* vtkUnstructuredEntityMesh = new FEModelVTK();
 	FEModel& fem = m_hbm->fem();

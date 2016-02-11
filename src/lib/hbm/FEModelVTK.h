@@ -120,7 +120,7 @@ namespace piper {
 			/// Copies node positions from this FEModelVTK to the specified FEModel.
 			/// </summary>
 			/// <param name="femodel">The model that you want to update with new coordinates.</param>
-			void updateFEmodelNodes(FEModel& femodel);
+			void updateFEmodelNodes(FEModel* femodel);
 
 			
 			/// <summary>

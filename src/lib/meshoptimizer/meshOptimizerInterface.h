@@ -48,7 +48,7 @@ namespace piper {
 
             void optimizeMeshQuality();
             //void optimizeMeshQuality(std::vector<hbm::ElemDef>& elemdef, hbm::Nodes& nd);
-			void smoothMeshSurface(hbm::Id const id);
+			void smoothMeshSurface();
             void optimizeMeshQuality(hbm::Id const id);
             void optimizeMeshQuality(hbm::Id const id, hbm::VId const& vidSkin, std::vector<meshoptimizer::QualityMetrics> const& metrics);
 

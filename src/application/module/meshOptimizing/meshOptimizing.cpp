@@ -564,10 +564,6 @@ namespace piper {
 		/// otherwise the behaviour is undefined.
 		/// </summary>
 		void MeshOptimizing::loadOriginalMesh(std::string const& modelFile) {
-			// validity check
-			if (!Context::instance().validxml(modelFile, "hbm.dtd", "Model"))
-				return;
-
 			hbm_orig.read(modelFile);
 			isOrigModelLoaded = true;
 			emit origModelLoadedChanged();
@@ -575,7 +571,7 @@ namespace piper {
 
 		void MeshOptimizing::smoothSurface(){
 			Context::log() << START << QStringLiteral("Apply mesh surface smoothing...") << lendl;
-			m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doSmoothSurface, &Context::instance().model()));
+			Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doSmoothSurface, &Context::instance().project().model()));
 		}
 		
 		/// <summary>
@@ -584,23 +580,12 @@ namespace piper {
 		/// <param name="hbm">The hbm mesh.</param>
 		void MeshOptimizing::doSmoothSurface(hbm::HumanBodyModel* hbm) {
 
-			hbm::Id curid;
-			std::string curname;
-			std::string curkeyword;
-			VId vid;
-			
 			if (optionSurfaceSmoothing2D()) {
-				for (auto it = hbm->fem().getGroupElements2D().begin(); it != hbm->fem().getGroupElements2D().end(); ++it) {
-					hbm::GroupElements2D *ge2d = it->second;
-					Context::log() << INFO << " Applying mesh surface smoothing to " << QString::fromStdString(ge2d->getName()) << lendl;
-					myoptimizer->smoothMeshSurface(ge2d->getId());
-				}
+				Context::log() << INFO << " Applying mesh surface smoothing to the model" << lendl;
+				myoptimizer->smoothMeshSurface();
 			}
 			if (optionSurfaceSmoothing3D()) {
-				for (auto it = hbm->fem().getGroupElements3D().begin(); it != hbm->fem().getGroupElements3D().end(); ++it) {
-					hbm::GroupElements3D *ge3d = it->second;
-					Context::log() << INFO << " Skipping entity " << QString::fromStdString(ge3d->getName()) << ", 3D smoothing not iplemented yet!" << lendl;
-				}
+				Context::log() << INFO << " Skipping, 3D VTK smoothing not iplemented yet, use Mesquite!" << lendl;
 			}
 		}
 

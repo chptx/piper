@@ -191,7 +191,7 @@ private:
     std::map<meshoptimizer::METRIC_TYPE, meshoptimizer::meshOptimizerInterface*> m_mapoptimizer;
 };
 
-static const std::array<std::string, 4> METRIC_TYPEName_str = { "VTK", "Mesquite", "Surface smoothing" };
+static const std::array<QString, 3> METRIC_TYPEName_str = { { "VTK", "Mesquite", "Surface smoothing" } };
 
 
 class MeshOptimizing : public QObject

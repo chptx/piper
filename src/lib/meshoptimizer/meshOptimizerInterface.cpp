@@ -169,33 +169,13 @@ namespace piper {
 		/// <summary>
 		/// Smoothes the mesh surface.
 		/// </summary>
-		/// <param name="id">The id of the element group to smooth.</param>
-		void meshOptimizerInterface::smoothMeshSurface(hbm::Id const id) {
+		void meshOptimizerInterface::smoothMeshSurface() {
 			meshOptimizer myoptimizer;
-			hbm::FEModel femoptim;
-			hbm::SId cur = m_fem->get<hbm::GroupElements2D>(id)->get();
-			hbm::VId nid;
-
-			// copy all 2D elements from the original mesh to temporary 'femoptim'
-			for (hbm::SId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
-				hbm::ElemDef& elem = m_fem->get<hbm::Element2D>(*ite)->get();
-				nid.insert(nid.end(), elem.begin(), elem.end());
-				femoptim.set<hbm::Element2D>(m_fem->get<hbm::Element2D>(*ite));
-			}
-			std::sort(nid.begin(), nid.end());
-			// copy all nodes from the original mesh to temporary 'femoptim'
-			hbm::VId::iterator it;
-			it = std::unique(nid.begin(), nid.end());
-			nid.resize(std::distance(nid.begin(), it));
-			for (hbm::VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
-				femoptim.set<hbm::Node>(m_fem->get<hbm::Node>(*itn));
-			}
-			myoptimizer.setMesh(femoptim); // set the temp mesh as the current one
 			// create a VTK representation of the femoptim mesh		
 			//myoptimizer.optimizeMesh_SurfaceLaplaceSmooth(((meshDamageDetector*)m_quality)->GetDeformedModelPolys()); // assumes meshDamageDetector is used as the metric, if there are other modules developed have to change this
 			myoptimizer.optimizeMesh_SurfaceTaubinSmooth(((meshDamageDetector*)m_quality)->GetDeformedModelPolys(), true);
 			// propagate the changes back to femoptim
-			((meshDamageDetector*)m_quality)->GetDeformedModel()->updateFEmodelNodes(femoptim);
+			((meshDamageDetector*)m_quality)->GetDeformedModel()->updateFEmodelNodes(m_fem);
 		}
 
         void meshOptimizerInterface::optimizeMeshQuality(hbm::Id const id) {

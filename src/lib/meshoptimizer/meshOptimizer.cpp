@@ -435,7 +435,7 @@ namespace piper {
 			else
 				smoother = vtkWindowedSincPolyDataFilter::New();
 			smoother->SetInputData(mesh);
-			smoother->SetNumberOfIterations(10);
+			smoother->SetNumberOfIterations(25);
 			smoother->Update();
 			// copy new vertex positions from the output object back to the original mesh
 			for (int i = 0; i < mesh->GetNumberOfPoints(); i++)

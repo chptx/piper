@@ -75,12 +75,12 @@ namespace piper {
 		}
 
 
-		void FEModelVTK::updateFEmodelNodes(FEModel& femodel) {
-			for (auto it = femodel.getNodes().begin(); it != femodel.getNodes().end(); it++) // for each node in the femodel
+		void FEModelVTK::updateFEmodelNodes(FEModel* femodel) {
+			for (auto it = femodel->getNodes().begin(); it != femodel->getNodes().end(); it++) // for each node in the femodel
 			{
 				double coord[3];
-				m_mesh->GetPoint(it->first, coord); // it->first == "global" index of that node, read the coordinates from the vtk repre
-				it->second->setCoord(coord[0], coord[1], coord[2]); // it->second == that node, update the coordinates in the femodel by the ones in the vtk repre
+				m_mesh->GetPoint((*it)->getId(), coord); // (*it)->getId() == "global" index of that node, read the coordinates from the vtk repre
+				(*it)->setCoord(coord[0], coord[1], coord[2]); // (*it) == that node, update the coordinates in the femodel by the ones in the vtk repre
 			}
 		}
 
@@ -299,7 +299,7 @@ namespace piper {
 			//Push 1D elements for a particular entity
 
 			for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
-				SId sid = m_fem.getGroupElements1D(*it).get();
+				VId sid = m_fem.getGroupElements1D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element1D const& elem = m_fem.getElement1D(*it);
 					ElemDef const& elemDef = elem.get();
@@ -317,7 +317,7 @@ namespace piper {
 			//Push 2D elements for a particular entity
 
 			for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
-				SId sid = m_fem.getGroupElements2D(*it).get();
+				VId sid = m_fem.getGroupElements2D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 
 					Element2D const& elem = m_fem.getElement2D(*it);
@@ -337,7 +337,7 @@ namespace piper {
 
 			//Push 3D elements for a particular entity
 			for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
-				SId sid = m_fem.getGroupElements3D(*it).get();
+				VId sid = m_fem.getGroupElements3D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element3D const& elem = *(m_fem.get<Element3D>(*it));
 					ElemDef const& elemDef = elem.get();
