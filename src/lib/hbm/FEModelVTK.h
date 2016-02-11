@@ -141,7 +141,6 @@ namespace piper {
         protected:
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
 			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_entitymesh;
-			vtkSmartPointer<vtkPoints> m_points; // all nodes of the model that this instance represents
 			vtkSmartPointer<vtkPolyData> m_2DElementMesh;
 
 			/// <summary>

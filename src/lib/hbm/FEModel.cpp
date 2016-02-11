@@ -165,12 +165,14 @@ namespace piper {
 		void FEModel::parseMesh( std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, bool whole) {
 			// parse mesh file
             parser::ParserModelFile* p = new parser::ParserModelFile( formatrulesFile, modelrulesFile);
-            this->parse( p, sourceModelFile, whole);
+			this->parse(p, sourceModelFile, whole);
             delete p;
 		}
 
 		void FEModel::parse(parser::ParserModelFile* p, const std::string filename, bool whole) {
-			p->doParsing( this, filename, whole);
+			p->doParsing(this, filename, whole);
+			// init vtk representation
+			vtk_representation = FEModelVTK(*this);
 		}
 
 		void FEModel::update(const Metadata& metadata, const std::string& targetdirectory) {
@@ -686,6 +688,11 @@ namespace piper {
             return (m_nodes.getEntity(id) != NULL);
         }
 
+		void FEModel::nodesChanged()
+		{
+			vtk_representation.setPoints(*this); // propagate the changes to the vtk_rep
+		}
+
 
 		Element1D const& FEModel::getElement1D(const Id& id) const {
 			return *m_elem1D.getEntity(id);
@@ -831,8 +838,7 @@ namespace piper {
 			//setMeshDef_INDEX();
 			//modelwriter->write( filemesh, this);
 			//setMeshDef_NID();
-            FEModelVTK vtkMesh(*this);
-            vtkMesh.write(filemesh);
+            vtk_representation.write(filemesh);
 
 		}
 

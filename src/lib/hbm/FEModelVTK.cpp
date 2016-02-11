@@ -20,14 +20,17 @@
 namespace piper {
     namespace hbm {
         FEModelVTK::FEModelVTK() : 
-			m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()),
-			m_points(nullptr)
+			m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New())
 			{
             m_mesh->Allocate();
+			vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+			m_mesh->SetPoints(points);
         }
 
-		FEModelVTK::FEModelVTK(FEModel& femodel) : m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()), m_points(nullptr) {
-            m_mesh->Allocate();
+		FEModelVTK::FEModelVTK(FEModel& femodel) : m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()) {
+			m_mesh->Allocate();
+			vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+			m_mesh->SetPoints(points);
             setMesh(femodel, true);
         }
 
@@ -42,6 +45,12 @@ namespace piper {
             reader->Update();
 			m_mesh->Initialize();
             m_mesh->DeepCopy(reader->GetOutput());
+			// make sure that points array is initialized
+			if (!m_mesh->GetPoints())
+			{
+				vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+				m_mesh->SetPoints(points);
+			}
             //
 
         }
@@ -114,7 +123,7 @@ namespace piper {
                 vtkCell *cell = m_mesh->GetCell(i);
                 pointids = cell->GetPointIds();
                 //cell->Delete();
-                for (size_t n = 0; n < pointids->GetNumberOfIds(); n++)
+                for (vtkIdType n = 0; n < pointids->GetNumberOfIds(); n++)
                     elemdef.push_back(vnid[pointids->GetId(n)]);
                 if (type == VTK_LINE) {//1D
                         Element1D* elem = new Element1D(curid);
@@ -139,22 +148,18 @@ namespace piper {
 		{
 			femodel.setMeshDef_INDEX();
 
+			vtkSmartPointer<vtkPoints> points = m_mesh->GetPoints();
+
 			// insert Points coordinates
-			vtkSmartPointer<vtkFloatArray> coords = vtkSmartPointer<vtkFloatArray>::New();
-			coords->SetNumberOfComponents(3);
-			coords->SetNumberOfTuples(femodel.getNbNode());
+			points->SetNumberOfPoints(femodel.getNbNode());
 
 			for (auto i = 0; i < femodel.getNbNode(); i++) {
 				double coord[3];
 				coord[0] = femodel.getNode(i).getCoordX();
 				coord[1] = femodel.getNode(i).getCoordY();
 				coord[2] = femodel.getNode(i).getCoordZ();
-				coords->SetTuple(i, coord);
+				points->SetPoint(i, coord);
 			}
-			if (m_points != nullptr)
-				m_points->Delete();
-			m_points = vtkSmartPointer<vtkPoints>::New();
-			m_points->SetData(coords);
 
 			femodel.setMeshDef_NID();
 		}
@@ -163,9 +168,8 @@ namespace piper {
             femodel.setMeshDef_INDEX();
             std::vector< Id> vid = femodel.getListNid();
 
-			if (m_points == nullptr || resetNodes)
+			if (resetNodes)
 				setPoints(femodel);
-            m_mesh->SetPoints(m_points);
 
 
             vtkIdType list[8];
@@ -359,10 +363,10 @@ namespace piper {
 
 
 			// extracts the nodes if needed
-			if (m_points == nullptr || resetNodes)
+			if (resetNodes)
 				setPoints(m_fem);
 			// set the nodes
-			entityMesh->SetPoints(m_points);
+			entityMesh->SetPoints(m_mesh->GetPoints());
 			// adds the entity to the list based on its name
 			m_entitymesh[entity.name()] = entityMesh;
 		}
