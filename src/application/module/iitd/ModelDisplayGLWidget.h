@@ -8,24 +8,26 @@
 #include <QWheelEvent>
 #include <qmatrix4x4.h>
 #include <qvector3d.h>
-#include "common/Context.h"
+#include <glm/gtc/type_ptr.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/glm.hpp>
+#include <math.h>
 #include <Eigen/Dense>
-#include "hbm/action.h"
-#include "hbm/repositioning.h"
-#include "hbm/ModCoord.h"
-#include "hbm/Contour.h"
-#include "hbm/Metadata.h"
-#include "hbm/Plane.h"
-#include "hbm/vectors.h"
+#include "common/Context.h"
+#include "common/message.h"
+#include "hbm/HumanBodyModel.h"
+#include "contours/main_repositioning.h"
+
+
 
 
 #define FEATURE_COORD_FRAMES
 //#define FEATURE_MOUSE_PICKING
 #define FEATURE_MOUSE_SELECTION
 
+
 namespace piper {
 namespace iit {
-	using namespace Eigen;
 class ModelDisplayGLWidget : public QOpenGLWidget, protected QOpenGLFunctions_4_3_Core
 {
 public:
@@ -33,6 +35,8 @@ public:
 	ModelDisplayGLWidget();
 	~ModelDisplayGLWidget();
 	void cleanup();
+
+	hbm::Nodes m_nodes;
 
 	bool MODIFIED_STATE = false;
 
@@ -46,6 +50,7 @@ public:
 
 	void RenderCoordFrames();
 	void PushSelectedCoordFrame(unsigned int frame_id,bool frame_state);
+	void plotFrame(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
 	void EnableEntityDisplay(bool entityDisplayState);
 #endif
 	bool frame_state_updated;
@@ -63,7 +68,7 @@ public:
 	std::string FindExtension(const std::string& uri);
 	
 	void readContourFile(std::string const& file);
-	void contourDisplay(int body_region, int contour_no = NULL);
+	void contourDisplay(int body_region, int* contour_no = NULL);
 	void renderContours();
 	double contourPoints[9];
 	void contourFrames(double contourPoints[9]);
@@ -94,7 +99,9 @@ public:
 	std::vector<piper::hbm::Contour*> vec_spline_cont;
 	std::vector<piper::hbm::Contour*> vec_poly_cont;
 	std::vector<unsigned int> frames;
-	std::map<piper::hbm::Id, piper::hbm::ModCoord> map_mod_coord;
+//	std::map<piper::hbm::Id, piper::hbm::ModCoord> map_mod_coord;
+
+//	std::map<piper::hbm::Id, piper::hbm::BackupCoord> map_backup_coord;
 
 	std::vector<piper::hbm::Contour*> contour_poly;
 	std::set<piper::hbm::Id> sidnode;
@@ -106,13 +113,16 @@ public:
 	void personalize(std::vector<double> vals);
 	void applyState();
 
-	piper::hbm::action act;
-	piper::hbm::repositioning repo;
+//	piper::hbm::action act;
+//	piper::hbm::repositioning repo;
+	piper::contours::ProcessingFunc repo;
 	piper::hbm::HBM_contours m_hbm_contours;
 	piper::hbm::contour_detail cont_det;
-
 	piper::hbm::Metadata* m_meta;
 	piper::hbm::Plane* m_plane;
+	piper::contours::MainRepositioning main_repo;
+//	piper::hbm::BackupCoord backup;
+
 
 	void displayPoints();
 
@@ -120,6 +130,7 @@ public:
 
 	void pushElement(piper::hbm::Id id, const piper::hbm::ElementType& ElementType, double x = 0, double y = 0, double z = 0, double vbElem[4 * 3] = 0, double vertices[8 * 3] = 0, int i = 0);
 
+	QVariantMap setGebodVals();
 
 //DEFAULT ==============================================================================================
 
@@ -141,26 +152,28 @@ public:
 
 //SECTION VIEW =========================================================================================
 
-	void prepare_buffers_elements1D(Vector3d normal , double origin[3] , int clipSide);
-	void prepare_buffers_elements2D(Vector3d normal , double origin[3] , int clipSide);
-	void prepare_buffers_elements3D(Vector3d normal , double origin[3] , int clipSide);
-	void prepare_buffers(Vector3d normal , double origin[3], int clipSide);
+	void prepare_buffers_elements1D(Eigen::Vector3d normal , double origin[3] , int clipSide);
+	void prepare_buffers_elements2D(Eigen::Vector3d normal, double origin[3], int clipSide);
+	void prepare_buffers_elements3D(Eigen::Vector3d normal, double origin[3], int clipSide);
+	void prepare_buffers(Eigen::Vector3d normal, double origin[3], int clipSide);
 
 	double f0[3], f1[3], f2[3], f3[3], f0_old[3], f1_old[3], f2_old[3], f3_old[3];
-	Vector3d frame1, frame2, frame3;
-	double plane_equation(Vector3d normal, double origin[3], double point[3]);
+	Eigen::Vector3d frame1, frame2, frame3;
+	double plane_equation(Eigen::Vector3d normal, double origin[3], double point[3]);
 //SECTION VIEW =========================================================================================
 
 //SLICE VIEW =========================================================================================
 
-void prepare_buffers_elements1D(Vector3d normal, double distance, double origin[3]);
-void prepare_buffers_elements2D(Vector3d normal, double distance, double origin[3]);
-void prepare_buffers_elements3D(Vector3d normal, double distance, double origin[3]);
-void prepare_buffers(Vector3d normal, double distance, double origin[3]);
+	void prepare_buffers_elements1D(Eigen::Vector3d normal, double distance, double origin[3]);
+	void prepare_buffers_elements2D(Eigen::Vector3d normal, double distance, double origin[3]);
+	void prepare_buffers_elements3D(Eigen::Vector3d normal, double distance, double origin[3]);
+	void prepare_buffers(Eigen::Vector3d normal, double distance, double origin[3]);
 
-double plane_parallel(Vector3d normal, double distance, double origin[3], double point[3], bool side);
+	double plane_parallel(Eigen::Vector3d normal, double distance, double origin[3], double point[3], bool side);
 
 //SLICE VIEW =========================================================================================
+
+//ELEMENTS =========================================================================================
 
 typedef double coord;         // coordinate type
 typedef double coord2_t;  // must be big enough to hold 2*max(|coordinate|)^2
@@ -176,25 +189,44 @@ struct Point {
 struct Line {
 	coord x1, y1, z1;
 	coord x2, y2, z2;
+
+	piper::hbm::Node P1, P2;
 };
+
+struct Plane{
+	piper::hbm::Node Origin, Dir1, Dir2;
+};
+
+//ELEMENTS =========================================================================================
+
+//ACTIVE ELEMENTS ==================================================================================
+
+Plane active_plane;
+
+//ACTIVE ELEMENTS ==================================================================================
+
+void setTool(int tool_id);
+
+void plotContourRotationAxis();
 
 coord2_t cross(const ModelDisplayGLWidget::Point &O, const ModelDisplayGLWidget::Point &A, const ModelDisplayGLWidget::Point &B);
 
 void pointGenerator(int axis);
-vector<ModelDisplayGLWidget::Point> convex_hull(vector<ModelDisplayGLWidget::Point> P);
+std::vector<ModelDisplayGLWidget::Point> convex_hull(std::vector<ModelDisplayGLWidget::Point> P);
 std::vector<float> vproj_pts;
 std::vector<float> vproj_cpts;
 std::vector<float> contour_cpts;
 std::vector<float> contour_pts;
 void renderNewContour();
-std::vector<double> projection(Vector3d normal, double origin[3], double point[3]);
+std::vector<double> projection(Eigen::Vector3d normal, double origin[3], double point[3]);
 
 int bodyRegionActive;
 
-std::vector<float> vline, cline, vpoint, cpoint, vactivepoint, cactivepoint;
+std::vector<float> vline, cline, vpoint, cpoint, vpointsm, cpointsm, vactivepoint, cactivepoint;
 double plane_pt1[3], plane_pt2[3], plane_pt3[3];
 void renderLine();
 void renderPoint();
+void renderPointSm();
 void renderActivePoint();
 
 Line screenToWorld(GLfloat winX, GLfloat winY);
@@ -204,15 +236,17 @@ void nearestPt(double point[3]);
 std::vector<double> ray_intersection(double La[3], double Lb[3], double p1[3], double p2[3], double p3[3]);
 
 void serializePoints(tinyxml2::XMLElement* ele, double x, double y, double z);
-void writeXML(string const& file);
+void writeXML(std::string const& file);
 
 void makeFrames(int n = 1);
 void makeFrameContour(int n = 1, int fn=1);
 int ACTIVE_TOOL = 0;
 
 void plotPoint(double o1[3], bool active = false);
+void plotPointSm(piper::hbm::Node pt);
 void plotLine(double o1[3], double o2[3]);
 void plotPlane(double o1[3], double o1_far[3], double o2[3], double o2_far[3]);
+void plotPlane(std::vector <piper::hbm::Node*> contour, piper::hbm::Node centroid);
 
 double draw_plane_pt1[3], draw_plane_pt1_far[3], draw_plane_pt2[3], draw_plane_pt2_far[3];
 

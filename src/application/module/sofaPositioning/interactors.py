@@ -5,6 +5,12 @@ import Anatomy.Constraint
 
 import sceneCommon
 
+class SimulationControlInteractor(Sofa.PythonScriptController) :
+
+    def setBoneCollision(self, activated):
+        for contact in sceneCommon.scene.collisionContacts.values():
+            contact.node.activated = activated
+
 class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
 
     def getBoneIds(self):
@@ -31,7 +37,7 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
         if jointName in sceneCommon.jointControllers:
             print "Joint {0} already controlled".format(jointName)
             return False
-        sceneCommon.jointControllers[jointName]=sceneCommon.scene.joints[jointName].addGenericPositionController(compliance=0, isCompliance=True)
+        sceneCommon.jointControllers[jointName]=sceneCommon.scene.joints[jointName].addGenericPositionController(compliance=1e-10, isCompliance=True)
         return True
 
     def removeJointController(self, jointName):

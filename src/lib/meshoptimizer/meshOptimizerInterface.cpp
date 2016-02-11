@@ -93,7 +93,7 @@ namespace piper {
             std::sort(vid_ignore.begin(), vid_ignore.end());
             //list of for part of 3D elements
             std::list<hbm::Id> vid3D;
-            std::list<hbm::SId*> groupcontent;
+            std::list<hbm::VId*> groupcontent;
             hbm::ContGroupElements3D const& g3d = m_fem->getGroupElements3D();
             for (hbm::ContGroupElements3D::const_iterator itg = g3d.begin(); itg != g3d.end(); ++itg){
                 if (g3d.curDef(itg)->isPart()) {
@@ -127,7 +127,7 @@ namespace piper {
 
 
                 //get group
-                std::list<hbm::SId*>::iterator itc = groupcontent.begin();
+				std::list<hbm::VId*>::iterator itc = groupcontent.begin();
                 hbm::SId intersect;
                 
                 for (std::list<hbm::Id>::iterator itg = vid3D.begin(); itg != vid3D.end(); ++itg){
@@ -201,9 +201,9 @@ namespace piper {
         void meshOptimizerInterface::optimizeMeshQuality(hbm::Id const id) {
             meshOptimizer myoptimizer;
             hbm::FEModel femoptim;
-            hbm::SId cur = m_fem->get<hbm::GroupElements3D>(id)->get();
+            const hbm::VId cur = m_fem->get<hbm::GroupElements3D>(id)->get();
             hbm::VId nid;
-            for (hbm::SId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
+			for (hbm::VId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
                 hbm::ElemDef& elem = m_fem->get<hbm::Element3D>(*ite)->get();
                 nid.insert(nid.end(), elem.begin(), elem.end());
                 femoptim.set<hbm::Element3D>(m_fem->get<hbm::Element3D>(*ite));
@@ -241,9 +241,9 @@ namespace piper {
                 //
                 meshOptimizer myoptimizer;
                 hbm::FEModel femoptim;
-                hbm::SId cur = m_fem->get<hbm::GroupElements3D>(id)->get();
+				hbm::VId cur = m_fem->get<hbm::GroupElements3D>(id)->get();
                 hbm::VId nid;
-                for (hbm::SId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
+                for (hbm::VId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
                     hbm::ElemDef& elem = m_fem->get<hbm::Element3D>(*ite)->get();
                     nid.insert(nid.end(), elem.begin(), elem.end());
                     femoptim.set<hbm::Element3D>(m_fem->get<hbm::Element3D>(*ite));

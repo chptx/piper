@@ -106,11 +106,11 @@ void EntityDisplay::EntityDisplayEntities(void){
 	m_tablemodel->clear();
 	QTextStream out(&m_info, QIODevice::WriteOnly);
 	
-    if (!Context::instance().model().empty()) {
-            hbm::HumanBodyModel& m_humanBodyModel = Context::instance().model();
+    if (!Context::instance().project().model().empty()) {
+            hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
 			piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
 			m_listparamnames.clear();
-			Metadata::EntityCont const& entities = Context::instance().model().metadata().entities();
+            Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 			for(Metadata::EntityCont::const_iterator it = entities.begin() ; it != entities.end() ; ++it) {
                     out << QString::fromStdString(it->second.name()) ;
 					std::string frameoriginstr = it->second.name();

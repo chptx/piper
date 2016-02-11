@@ -82,9 +82,6 @@ ANATOMYDB_EXPORT void getJointList(std::vector<std::string> &jointList);
 /// get all landmarks in \a landmarkList
 ANATOMYDB_EXPORT void getLandmarkList(std::vector<std::string> &landmarkList);
 
-/// @return the list of bones that are part of a joint
-ANATOMYDB_EXPORT std::vector<std::string> getBoneListPartOfJoint(std::string const& name);
-
 /*! @} */
 
 } // anatomydb

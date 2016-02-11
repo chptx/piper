@@ -3,7 +3,7 @@ import QtQuick.Controls 1.2
 import QtQuick.Controls.Styles 1.3
 import QtQuick.Layouts 1.0
 import SofaBasics 1.0
-import Scene 1.0
+import SofaScene 1.0
 
 CollapsibleGroupBox {
     id: root
@@ -75,7 +75,7 @@ CollapsibleGroupBox {
         widget+='    iconSource: "qrc:///icon/list-remove.png"\n';
         widget+='    tooltip: "Remove this controller"\n';
         widget+='    onClicked: {';
-        widget+='        sofaScene.pythonInteractor.call("frameControllerInteractor", "removeController", "'+controllerName+'");\n';
+        widget+='        sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "removeController", "'+controllerName+'");\n';
         widget+='        fc'+controllerName+'.destroy();\n';
         widget+='    }\n'
         widget+='}\n';
@@ -85,7 +85,7 @@ CollapsibleGroupBox {
     }
 
     function onTargetChanged(controllerName, index, value) {
-        sofaScene.pythonInteractor.call("frameControllerInteractor", "setTarget", controllerName, index, value);
+        sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setTarget", controllerName, index, value);
     }
 
     function updateEnabled() {
@@ -130,7 +130,7 @@ CollapsibleGroupBox {
 
     function init() {
         frameListModel.clear();
-        var frameNames = sofaScene.pythonInteractor.call("frameControllerInteractor", "getFrameNames");
+        var frameNames = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getFrameNames");
 //                console.log("FrameController "+frameNames);
         for (var i=0; i < frameNames.length; i++) {
             frameListModel.append({text: frameNames[i]});
@@ -183,8 +183,8 @@ CollapsibleGroupBox {
                             controllerName += mask[k]===1?"_"+dofLabel[k]:"";
                         }
 
-                        sofaScene.pythonInteractor.call("frameControllerInteractor", "addController", controllerName, frame1Name, frame2Name, mask);
-                        var currentPosition = sofaScene.pythonInteractor.call("frameControllerInteractor", "getCurrentPosition", controllerName)
+                        sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", controllerName, frame1Name, frame2Name, mask);
+                        var currentPosition = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getCurrentPosition", controllerName)
 //                            console.log("currentPosition "+currentPosition)
                         Qt.createQmlObject(frameControllerWidget(controllerName, mask, currentPosition), frameControllerParent, controllerName+"_ControllerWidget");
 

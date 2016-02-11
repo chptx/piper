@@ -282,12 +282,7 @@ namespace piper {
             //setMetric(METRIC_TYPE::VTK);
             connect(&Context::instance(), &Context::modelChanged, this, &MeshOptimizing::reset);
 
-            connect(&m_optimWatcher, SIGNAL(started()),
-                SLOT(onOptimStarted()));
-            connect(&m_optimWatcher, SIGNAL(finished()),
-                SLOT(onOptimFinished()));
-            Context::log() << START << "Initialize Mesh Optimizer module " << lendl;
-            Context::log() << DONE << lendl;
+            Context::log() << INFO << "Mesh Optimizer module initialized" << lendl;
 			isOrigModelLoaded = false;
 
         }
@@ -329,35 +324,33 @@ namespace piper {
             }
         }
 
-        void MeshOptimizing::onOptimStarted() {
-            Context::instance().setBusyModel(true);
-            Context::instance().isBusyChanged();
-        }
-
-        void MeshOptimizing::onOptimFinished() {
-            Context::instance().setBusyModel(false);
-            Context::instance().isBusyChanged();
-            Context::log() << DONE << lendl;
-            emit qualityStatusChanged();
-            emit modelChanged();
-            emit optimStatusChanged();
+        void MeshOptimizing::setOperationSignals(bool model, bool qualityStatus, bool optimStatusChanged)
+        {
+            if (model)
+                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &MeshOptimizing::modelChanged);
+            if (qualityStatus)
+                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &MeshOptimizing::qualityStatusChanged);
+            if (optimStatusChanged)
+                connect(&Context::instance().operationWatcher(), &QFutureWatcher<void>::finished, this, &MeshOptimizing::optimStatusChanged);
         }
         
         TableQualityModel* MeshOptimizing::getModel()  {
             return m_tablemodel;
         }
 
-        
-        void MeshOptimizing::optimMesh(){
+        void MeshOptimizing::optimMesh() {
             Context::log() << START << QStringLiteral("Apply mesh optimization...") << lendl;
-            m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doOptimMesh, &Context::instance().model()));
+            Context::instance().setOperationSignals(true, false, false);
+            setOperationSignals(true, true, true); // TODO check signals to emit
+
+            // TODO: check if doOptimMesh can throw an exception, if yes use Context::wrapClassMethodCall
+            Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doOptimMesh, &Context::instance().project().model()));
        }
 
         void MeshOptimizing::doOptimMesh(hbm::HumanBodyModel* hbm){
             // determine node id of the skin
             hbm::VId vidSkin = hbm->metadata().entity("Skin").getEntityNodesIds(hbm->fem());
-            hbm::Id curid;
-            std::string curname;
+            hbm::IdKey curid;
             std::string curkeyword;
             if (!myoptimizer->isOptimized()) {
                 VId vid;
@@ -375,9 +368,9 @@ namespace piper {
                         vmetric.push_back(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
                     }
                     if (spy) {
-                        hbm->fem().getInfoId<hbm::GroupElements3D>((*it)->m_id, curkeyword, curid, curname);
+                        hbm->fem().getInfoId<hbm::GroupElements3D>((*it)->m_id, curkeyword, curid);
                         Context::log() << INFO << " Apply mesh optimization to " << QString::fromStdString(hbm->fem().get<hbm::GroupElements3D>((*it)->m_id)->getName()) << 
-                            " - " << curid << lendl;
+                            " - " << curid.id << lendl;
                         myoptimizer->optimizeMeshQuality((*it)->m_id, vidSkin, vmetric);
                     }
                 }
@@ -405,15 +398,18 @@ namespace piper {
         void MeshOptimizing::computeQuality() {
             // clear the table and update view
             m_tablemodel->clear();
-            modelChanged();
-            //
-            Context::log() << START << "Compute quality..." << lendl;
-            m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality,
-				&Context::instance().model()));
+            modelChanged(); // TODO not sure about this signal, should it be sent *before* doComputeQuality() ?
+
+            Context::instance().setOperationSignals(false, false, false);
+            setOperationSignals(true, true, true); // TODO check signals to emit
+
+            // TODO: check if doComputeQuality can throw an exception, if yes use Context::wrapClassMethodCall
+            Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doComputeQuality, &Context::instance().project().model()));
+
         }
 
 		void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
-
+            Context::log() << START << "Compute quality..." << lendl;
             if (hbm->fem().getNbElement3D()>0) {
                 if (!myoptimizer->isQualityComputed()) {	
                     myoptimizer->initialize(hbm->fem());
@@ -533,7 +529,7 @@ namespace piper {
                         //std::cout << it->first << "isBones : " << anatomydb::isBone(it->first)  << std::endl;
                         if (anatomydb::isBone(it->first)) {
                             for (auto itt = it->second.groupElement3D.begin(); itt != it->second.groupElement3D.end(); ++itt) {
-                                hbm::SId vidcur = fem.get<hbm::GroupElements3D>(*itt)->get();
+                                const hbm::VId& vidcur = fem.get<hbm::GroupElements3D>(*itt)->get();
                                 vid_ignore.insert(vid_ignore.end(), vidcur.begin(), vidcur.end());
                             }
                         }
@@ -544,8 +540,7 @@ namespace piper {
                 hbm::VId vid;
                 myoptimizer->identifyLowQualityGroup(m_tablemodel->getThreshold(), vid, vnum, vid_ignore);
 
-                hbm::Id curid;
-                std::string curname;
+                hbm::IdKey curid;
                 std::string curkeyword;
                 hbm::VId vpartid;
                 std::vector<std::string> vpartname;
@@ -553,8 +548,8 @@ namespace piper {
                 if (vid.size() > 0) {
                     Context::log() << INFO << "Identify parts according to threshold value..." << lendl;
                     for (hbm::VId::const_iterator it = vid.begin(); it != vid.end(); ++it) {
-                        fem.getInfoId<hbm::GroupElements3D>(*it, curkeyword, curid, curname);
-                        vpartid.push_back(curid);
+                        fem.getInfoId<hbm::GroupElements3D>(*it, curkeyword, curid);
+                        vpartid.push_back(curid.id);
                         vpartname.push_back(fem.get<hbm::GroupElements3D>(*it)->getName());
                         vpartkeywords.push_back(curkeyword);
                     }
@@ -688,7 +683,11 @@ namespace piper {
 
         void MeshOptimizing::exportQuality(const QUrl& file) {
             Context::log() << START << "Save Quality in file: " << file.path() << lendl;
-            m_optimWatcher.setFuture(QtConcurrent::run(this, &MeshOptimizing::exportQualityfile, file.toLocalFile().toStdString()));
+            Context::instance().setOperationSignals(false, false, false);
+            setOperationSignals(true, true, true); // TODO check signals to emit
+
+            // TODO: check if exportQualityfile can throw an exception, if yes use Context::wrapClassMethodCall
+            Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::exportQualityfile, file.toLocalFile().toStdString()));
         }
 
         bool MeshOptimizing::optionBone() const {
@@ -712,7 +711,7 @@ namespace piper {
 		}
 
         QString MeshOptimizing::metric() const {
-            return QString::fromStdString(METRIC_TYPEName_str[(unsigned int)m_metric]);
+            return METRIC_TYPEName_str[(unsigned int)m_metric];
         }
 
         bool MeshOptimizing::qualityStatus() const {

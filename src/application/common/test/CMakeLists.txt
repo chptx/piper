@@ -1,11 +1,11 @@
 
 set(SOURCE_FILES
-#    Context_test.cpp
+    Project_test.cpp
     ModuleParameter_test.cpp
 )
 
 add_executable(test_common ${SOURCE_FILES})
-target_link_libraries(test_common Qt5::Core pipercommon gtest_main)
+target_link_libraries(test_common Qt5::Core pipercommon gtest)
 
 if(MSVC_IDE)
 foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})

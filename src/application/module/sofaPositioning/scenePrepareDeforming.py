@@ -8,10 +8,11 @@ import SofaPython.Tools
 import SofaPiper.sml
 import SofaPiper.tools
 import Compliant.sml
-import Anatomy.sml
+import Anatomy.sml.rigidAffine
 
 import piper.common
 import piper.hbm
+import piper.sofa
 
 import sceneCommon
 
@@ -23,14 +24,14 @@ def createSceneAndController(rootNode):
     
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
 
-    tmpDir = piper.common.Context.instance().tempDirectoryPath()
+    tmpDir = piper.common.Context.tempDirectoryPath()
     shutil.rmtree(tmpDir, ignore_errors=True)
     
-    sceneCommon.scene = Anatomy.sml.ScenePrepare(rootNode, sceneCommon.model, tmpDir) # the prepare scene is just a local variable
+    sceneCommon.scene = Anatomy.sml.rigidAffine.ScenePrepare(rootNode, sceneCommon.model, tmpDir) # the prepare scene is just a local variable
 
-    sceneCommon.scene.param.voxelSize=piper.common.Context.instance().moduleParameter().getFloat("PhysPosiDefo","voxelSize") # m
+    sceneCommon.scene.param.voxelSize=piper.sofa.project().moduleParameter().getFloat("PhysPosiDefo","voxelSize") # m
     sceneCommon.scene.param.coarseningFactor = 1
-    sceneCommon.scene.param.nodeDensity = piper.common.Context.instance().moduleParameter().getUInt("PhysPosiDefo","affineDensity") # m^-3
+    sceneCommon.scene.param.nodeDensity = piper.sofa.project().moduleParameter().getUInt("PhysPosiDefo","affineDensity") # m^-3
 
     sceneCommon.scene.param.GPDensity = 1
     sceneCommon.scene.param.GPType = "332"

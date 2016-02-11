@@ -68,12 +68,12 @@ set(QML_FILES
     module/sofaDisplay/DisplayToolsTab.qml
     module/sofaDisplay/QualityOptionsTab.qml
     module/vtkDisplay/vtkDisplay.qml
-    module/sofaSmoothing/sofaSmoothing.qml
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
 #    module/sofaPositioning/sofaPositioningFEM.qml
     module/sofaPositioning/JointController.qml
     module/sofaPositioning/FrameController.qml
+    module/sofaPositioning/SimuController.qml
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
 	module/meshOptimizing/meshOptimizing.qml
@@ -91,7 +91,6 @@ module/iitd/LandmarksTab.qml
 
 set(SOFA_SCENES
     module/sofaDisplay/sceneDisplay.py
-    module/sofaSmoothing/sceneSmoothing.py
     module/sofaPositioning/scenePreparePositioning.py
     module/sofaPositioning/scenePositioning.py
     module/sofaPositioning/scenePrepareDeforming.py
@@ -111,8 +110,6 @@ find_package(SofaPython REQUIRED)
 
 find_package(VTK 6.3.0 EXACT REQUIRED)
 include(${VTK_USE_FILE})
-set(SOFA_BUILD_SUFFIX CACHE string "suffix of sofa libraries (empty in release, _d in debug,...)")
-add_definitions(-DSOFA_BUILD_SUFFIX="${SOFA_BUILD_SUFFIX}")
 
 get_filename_component(SOFA_INSTALL_PREFIX "${SofaSimulation_DIR}/../../.." ABSOLUTE)
 message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
@@ -120,7 +117,7 @@ message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB )
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPiper SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB contours )
 
 install(TARGETS piper
     RUNTIME DESTINATION bin) # BUNDLE DESTINATION . COMPONENT Runtime - I think it is ony for macosx bundle
@@ -131,12 +128,6 @@ get_filename_component(PIPER_DTD_PATH "${PIPER_DTD_PATH}" ABSOLUTE)
 file(GLOB FORMAT_RULES_PATH
         "${CMAKE_SOURCE_DIR}/../share/formatrules/*.pfr") 
 get_filename_component(FORMAT_RULES_PATH "${FORMAT_RULES_PATH}" ABSOLUTE)
-set(SOFA_SCENES_FULLPATH)
-foreach(sofa_scenes_i ${SOFA_SCENES})
-	if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${sofa_scenes_i})
-		LIST(APPEND SOFA_SCENES_FULLPATH ${CMAKE_CURRENT_SOURCE_DIR}/${sofa_scenes_i})
-	endif()
-endforeach()
 
 
 CONFIGURE_FILE(pathHelper.h.in ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h @ONLY)
@@ -144,24 +135,26 @@ LIST(APPEND HEADER_FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/pathHelper.h DESTINATION include)
 
 if(NOT MSVC_IDE)
-# sofa scene: copy to build tree
-foreach(SCENE ${SOFA_SCENES})
-    get_filename_component(TARGET_NAME ${SCENE} NAME)
-    add_custom_target(copy_${TARGET_NAME}
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} ${CMAKE_CURRENT_BINARY_DIR}
-        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-        SOURCES ${SCENE}
-        COMMENT "Copy sofa scene: ${SCENE}"
-    )
-    add_dependencies(piper copy_${TARGET_NAME})
-endforeach(SCENE ${SOFA_SCENES})
-# sofa scene: install
-file(COPY ${PIPER_DTD_PATH} DESTINATION .)
-file(COPY ${FORMAT_RULES_PATH} DESTINATION .)
+    # sofa scene: copy to build tree
+    foreach(SCENE ${SOFA_SCENES})
+        get_filename_component(TARGET_NAME ${SCENE} NAME)
+        add_custom_target(copy_${TARGET_NAME}
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SCENE} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+            WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+            SOURCES ${SCENE}
+            COMMENT "Copy sofa scene: ${SCENE} to ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
+        )
+        add_dependencies(piper copy_${TARGET_NAME})
+    endforeach(SCENE ${SOFA_SCENES})
+    # sofa scene: install
+    file(COPY ${PIPER_DTD_PATH} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+    file(COPY ${FORMAT_RULES_PATH} DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 endif(NOT MSVC_IDE)
 
-add_dependencies(piper copyAnatomyDb)
-add_dependencies(piper copyBodyDimDB)
+if(MSVC_IDE)
+    add_dependencies(piper copyAnatomyDb)
+	add_dependencies(piper copyBodyDimDB)
+endif()
 
 install(FILES ${SOFA_SCENES} DESTINATION bin)
 install(FILES ${PIPER_DTD_PATH} DESTINATION bin)
@@ -199,6 +192,12 @@ if(MSVC_IDE)
     if(SWIG_FOUND AND PYTHONLIBS_FOUND)
         add_dependencies(piper _common _hbm)
     endif()
+	set(SOFA_SCENES_FULLPATH)
+    foreach(sofa_scenes_i ${SOFA_SCENES})
+	    if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${sofa_scenes_i})
+		    LIST(APPEND SOFA_SCENES_FULLPATH ${CMAKE_CURRENT_SOURCE_DIR}/${sofa_scenes_i})
+	    endif()
+    endforeach()
     foreach(SCENE ${SOFA_SCENES_FULLPATH})
 		get_filename_component(TARGET_NAME ${SCENE} NAME)
 		add_custom_target(copy_${TARGET_NAME}
@@ -211,34 +210,38 @@ if(MSVC_IDE)
     endforeach(SCENE ${SOFA_SCENES_FULLPATH})
 endif(MSVC_IDE)
 
-#setting MSVC project properties for Environment variable (to ease setting project debugging environment)
-if(WIN32)
 
-IF(MSVC_IDE)
-    SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${Mesquite_BINARY_DIR}/;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${sofaTools_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;${TETGEN_DIR};
-QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
-QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
-QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
-SOFA_ROOT=${SOFA_ROOT}
-PYTHONPATH=${PYTHON_DIR}/
-PYTHONHOME=${PYTHON_DIR}/
-PYTHONUSERBASE=${PYTHON_DIR}/")
-    # Configure the template file
-    SET(USER_FILE piper.vcxproj.user)
-    SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
-    CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
-else(MSVC_IDE)
-SET(USERFILE_ENVIRONMENT "SET PATH=%PATH%;${Mesquite_BINARY_DIR}/;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/;${sofaTools_BINARY_DIR};${hbm_BINARY_DIR}/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;${TETGEN_DIR};
-SET QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
-SET QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
-SET QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
-SET QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
-SET PYTHONPATH=${PYTHON_DIR}/
-SET PYTHONHOME=${PYTHON_DIR}/
-SET PYTHONUSERBASE=${PYTHON_DIR}/")
-CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/setenv.bat.in ${CMAKE_BINARY_DIR}/setenv.bat @ONLY)
-ENDIF(MSVC_IDE)
+if(WIN32)
+    #setting MSVC project properties for Environment variable (to ease setting project debugging environment)
+    if(MSVC_IDE)
+        foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
+            file(COPY "${XMLLINT_DIR}/xmllint.exe" DESTINATION "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CONFIGURATION}/")
+        endforeach()
+        SET(USERFILE_ENVIRONMENT "PATH=%PATH%;${Mesquite_BINARY_DIR}/;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/$(CONFIGURATION)/;${sofaTools_BINARY_DIR}/$(CONFIGURATION)/;${hbm_BINARY_DIR}/$(CONFIGURATION)/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/$(CONFIGURATION)/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;${TETGEN_DIR};
+        QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
+        QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
+        QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
+        QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
+        SOFA_ROOT=${SOFA_ROOT}
+        PYTHONPATH=${PYTHON_DIR}
+        PYTHONHOME=${PYTHON_DIR}
+        PYTHONUSERBASE=${PYTHON_DIR}")
+        # Configure the template file
+        SET(USER_FILE piper.vcxproj.user)
+        SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
+        CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/piper.vcxproj.user.in ${USER_FILE} @ONLY)
+    else()
+        SET(USERFILE_ENVIRONMENT "SET PATH=%PATH%;${Mesquite_BINARY_DIR}/;${meshoptimizer_BINARY_DIR}/$(CONFIGURATION)/;${PYTHON_DIR};${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;${tinyxml2_BINARY_DIR}/;${sofaTools_BINARY_DIR};${hbm_BINARY_DIR}/;${anatomyDB_BINARY_DIR}/$(CONFIGURATION)/;${piper-common_BINARY_DIR}/;${XMLLINT_DIR};${QT_LIBRARY_DIRS};${QT_LIBRARY_DIR};${QT_BINARY_DIR};${_qt5Core_install_prefix}/bin;${Boost_LIBRARY_DIRS};${Boost_LIBRARY_DIR};${VTK_INSTALL_PREFIX}/bin;${TETGEN_DIR};
+        SET QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
+        SET QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/ 
+        SET QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
+        SET QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
+        SET PYTHONPATH=${PYTHON_DIR}/
+        SET PYTHONHOME=${PYTHON_DIR}/
+        SET PYTHONUSERBASE=${PYTHON_DIR}/")
+        CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/setenv.bat.in ${CMAKE_BINARY_DIR}/setenv.bat @ONLY)
+        file(COPY "${XMLLINT_DIR}/xmllint.exe" DESTINATION "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/")
+    endif()
 endif()
 
 # dependencies installation

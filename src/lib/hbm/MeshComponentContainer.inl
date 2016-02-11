@@ -7,7 +7,7 @@ namespace piper {
 		VId MeshComponentContainer< Tcomponent>::listId() const {
 			std::vector<Id> vid;
 			for(const_iterator it=begin(); it!=end(); ++it) {
-				vid.push_back( it->first);
+				vid.push_back((*it)->getId());
 			}
 			return vid;
 		}
@@ -16,7 +16,7 @@ namespace piper {
 		template< typename Tcomponent>
 		void MeshComponentContainer< Tcomponent>::clear() {
 			for (iterator it = begin(); it != end(); ++it) {
-				delete it->second;
+				delete (*it);
 			}
 			container.clear();
 		}
@@ -24,7 +24,7 @@ namespace piper {
 		template< typename Tcomponent>
 		MeshComponentContainer< Tcomponent>::MeshComponentContainer( const MeshComponentContainer< Tcomponent>& other ) {
 			for(MeshComponentContainer< Tcomponent>::const_iterator it=other.begin(); it!=other.end(); ++it) {
-				setEntity( it->second);
+				setEntity( *it);
 			}
 		}
 
@@ -33,7 +33,7 @@ namespace piper {
 			if (this != &other) {
 				clear();
 				for(MeshComponentContainer< Tcomponent>::const_iterator it=other.begin(); it!=other.end(); ++it) {
-					setEntity( it->second);
+					setEntity( *it);
 				}
 			}
 			return *this;
@@ -46,19 +46,30 @@ namespace piper {
 		}
 
 		template< typename Tcomponent>
-		void MeshComponentContainer< Tcomponent>::setEntity( Tcomponent* entity) {
-			MeshComponentContainer< Tcomponent>::const_iterator it = container.find(entity->getId());
-			if (it != container.end() ) 
-				delete container[entity->getId()];
-			container[entity->getId()] = entity;
+		void MeshComponentContainer< Tcomponent>::setEntity(Tcomponent* entity) {
+			if (!container.empty() && container.back()->getId() < entity->getId()) {
+				container.push_back(entity);
+			}
+			else {
+				MeshComponentContainer< Tcomponent>::iterator it = std::lower_bound(container.begin(), container.end(),
+					entity->getId(), OrderContainer<Tcomponent>());
+				if (it != container.end() && (*it)->getId() == entity->getId())
+				{
+					delete (*it);
+					container.insert(it, entity);
+				}
+				else container.insert(it, entity);
+			}
 		}
 
 		template< typename Tcomponent>
 		void MeshComponentContainer< Tcomponent>::delEntity( const Id id) {
-			MeshComponentContainer< Tcomponent>::iterator it = container.find(id) ;
-			if (it != container.end()) {
-				delete container[it->first];
-				container.erase( it);
+			MeshComponentContainer< Tcomponent>::iterator it = std::lower_bound(container.begin(), container.end(),
+				id, OrderContainer<Tcomponent>());
+			if (it != container.end() && (*it)->getId() == id)
+			{
+				delete (*it);
+				container.erase(it);
 			}
 		}
 
@@ -84,18 +95,21 @@ namespace piper {
 
 		template< typename Tcomponent>
         Tcomponent* MeshComponentContainer< Tcomponent>::getEntity( const Id& id) {
-			MeshComponentContainer< Tcomponent>::iterator it = container.find(id) ;
-			if (it != container.end()) {
-                return it->second;
+			MeshComponentContainer< Tcomponent>::iterator it = std::lower_bound(container.begin(), container.end(),
+				id, OrderContainer<Tcomponent>());
+            if (it != container.end() && (*it)->getId() == id) {
+                return (*it);
 			}
 			else return NULL;
 		}
 
 		template< typename Tcomponent>
 		const Tcomponent* MeshComponentContainer< Tcomponent>::getEntity( const Id& id) const {
-			MeshComponentContainer< Tcomponent>::const_iterator it = container.find(id) ;
-			if (it != container.end()) 
-				return it->second;
+			MeshComponentContainer< Tcomponent>::const_iterator it = std::lower_bound(container.begin(), container.end(),
+				id, OrderContainer<Tcomponent>());
+			if (it != container.end() && (*it)->getId() == id) {
+				return (*it);
+			}
 			else
 				return NULL;
 		}
@@ -112,7 +126,7 @@ namespace piper {
             if (container.empty())
                 return 0;
             else
-                return container.cbegin()->first;
+                return (*container.cbegin())->getId();
 		}
 
 		template< typename Tcomponent>
@@ -120,13 +134,13 @@ namespace piper {
             if (container.empty())
                 return 0;
             else
-                return container.crbegin()->first;
+				return (*container.crbegin())->getId();
 		}
 
 		template< typename Tcomponent>
 		void MeshComponentContainer< Tcomponent>::convId( std::map<Id,Id>& map_id) {
 			for (iterator it=begin(); it!=end(); ++it) {
-				it->second->convId( map_id);
+				(*it)->convId( map_id);
 			}	
 			update();
 		}
@@ -134,31 +148,30 @@ namespace piper {
 
 		template< typename Tcomponent>
 		bool MeshComponentContainer< Tcomponent>::isValidId( const Id id) const {
-			const_iterator it;
-			it=container.find( id);
-			if (it==container.end())
-				return false;
-			else 
+			MeshComponentContainer< Tcomponent>::const_iterator it = std::lower_bound(container.begin(), container.end(),
+				id, OrderContainer<Tcomponent>());
+			if (it != container.end() && (*it)->getId() == id)
 				return true;
+			else return false;
+			//if (it==container.end())
+			//	return false;
+			//else 
+			//	return true;
 		}
 
 
 		template< typename Tcomponent>
 		void MeshComponentContainer< Tcomponent>::update() {
-			Map_container new_container;
-			for(iterator it=begin(); it!=end(); ++it)  {
-				Id newid=it->second->getId();
-				new_container[newid] = it->second;
-			}
-			container=new_container;
+			//need to sort vector
+			std::sort(container.begin(), container.end(), ComparatorContainer<Tcomponent>);
 		}
 
-		template< typename Tcomponent>
-		void MeshComponentContainer< Tcomponent>::concatenate(MeshComponentContainer<Tcomponent>& other) {
-			for(MeshComponentContainer<Tcomponent>::const_iterator it=other.begin(); it!=other.end(); ++it) {
-				this->setEntity( it->second);
-			}
-		}
+		//template< typename Tcomponent>
+		//void MeshComponentContainer< Tcomponent>::concatenate(MeshComponentContainer<Tcomponent>& other) {
+		//	for(MeshComponentContainer<Tcomponent>::const_iterator it=other.begin(); it!=other.end(); ++it) {
+		//		this->setEntity( it->second);
+		//	}
+		//}
 	}
 
 }

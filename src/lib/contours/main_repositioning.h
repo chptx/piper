@@ -1,0 +1,92 @@
+#ifndef _MainRepositioning_H
+#define _MainRepositioning_H
+
+//#define CONTOURS_EXPORT __declspec( dllexport )
+
+#ifdef WIN32
+#	ifdef contours_EXPORTS
+#		define CONTOURS_EXPORT __declspec( dllexport )
+#	else
+#		define CONTOURS_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define CONTOURS_EXPORT
+#endif
+
+#include<iostream>
+#include<iomanip>
+#include<cmath>
+#include "vector_func.h"
+#include "delaunnay_func.h"
+#include "repo_consts.h"
+#include "processing_func.h"
+#include "lsn.h"
+
+namespace piper {
+	namespace contours {
+		class CONTOURS_EXPORT MainRepositioning
+		{
+		private:
+			DelaunnayFunc dmp;
+			ProcessingFunc repo;
+			LnReg StLn(int);
+			
+		public:
+			void Personalization(hbm::FEModel const& fem,  hbm::HBM_contours* m_hbm_contours,  hbm::contour_detail cont_detail, std::vector<double> gebod_value);
+
+			void DelaunayPersonalization(std::set<hbm::Id>* sidnodes, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, bool del_map);
+
+			void Delaunay_Left_Leg_Repositioning(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
+
+			/**
+			* Repositioning of the contours in Left Leg.
+			* @param flexion_angle double argument. Input angle by the user by which the Knee Joint is rotated.
+			* @param fem an object of current FEModel instance.
+			* @param meta_ent an object of Metadata. To use the metadata of the current context instance.
+			* @return void
+			*/
+			void Left_Leg_Repositioning(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
+
+			void Delaunay_Right_Leg_Repositioning(std::set<hbm::Id>* sidnodes, hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map);
+
+			/**
+			* Repositioning of the contours in Right Leg.
+			* @param flexion_angle double argument. Input angle by the user by which the Knee Joint is rotated.
+			* @param fem an object of current FEModel instance.
+			* @param meta_ent an object of Metadata. To use the metadata of the current context instance.
+			* @return void
+			*/
+			void Right_Leg_Repositioning(double flexion_angle, hbm::FEModel const& fem, hbm::Metadata& meta_ent, hbm::HBM_contours* m_hbm_contours);
+
+			void Delaunay_Right_Leg_Repositioning_child(double flexion_angle, std::set<hbm::Id>* sidnodes, hbm::FEModel const& fem, hbm::FEModel& fem1, hbm::Metadata const& meta_ent, std::vector<piper::hbm::Contour*>* contour_poly, hbm::HBM_contours* m_hbm_contours, std::map<int, hbm::Plane*> contour_plane_new, std::map<hbm::Id, hbm::ModCoord>* modcords, bool del_map);
+
+			void Right_Leg_Repositioning_child(double flexion_angle, hbm::FEModel const& fem, hbm::Metadata& meta_ent, hbm::HBM_contours* m_hbm_contours);
+
+			void Left_Hip_Repositioning(double angle, std::vector<hbm::Node*> vec_spline_new, std::set<hbm::Id> sidnodes, std::set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
+	
+			void HipContourRepos(double angle, std::vector<hbm::Node*> vec_spline_new, std::set<hbm::Id> sidnodes, std::set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
+
+			void ReposContourHip(double angle, std::vector<hbm::Node*> vec_spline_new, std::set<hbm::Id> sidnodes, std::set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
+
+			void ReposContourHip2(double angle, std::vector<hbm::Node*> vec_spline_new, std::set<hbm::Id> sidnodes, std::set<hbm::Id> tempselector, hbm::FEModel const& fem, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, hbm::Metadata& meta_ent);
+
+			void DelaunayPersonalizationHip(std::set<hbm::Id>* sidnodes, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, bool del_map);
+
+			void curve_fitting(hbm::FEModel& fem, hbm::Metadata& meta_ent);
+
+			void curve_fitting_2(hbm::FEModel& fem, hbm::Metadata& meta_ent);
+
+			void convxhull_detection(hbm::FEModel& fem, hbm::Metadata& meta_ent);
+
+			void tetgenerationop();
+
+			hbm::HBM_contours readContour(std::string filename);
+
+		};
+
+
+	}
+
+}
+#endif
+

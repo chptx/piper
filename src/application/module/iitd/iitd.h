@@ -2,7 +2,12 @@
 #define _IITD_H_
 
 #include <QQuickItem>
+#include <qquickwindow.h>
+#include <qquickitem.h>
+#include <qapplication.h>
+#include <tinyxml/tinyxml2.h>
 #include "common/Context.h"
+#include "common/message.h"
 #include "ModelDisplayGLWidget.h"
 
 namespace piper {
@@ -88,6 +93,7 @@ public:
 
 	Q_INVOKABLE void addLandmark(const QString& elemType);
 	Q_INVOKABLE void addContour();
+	Q_INVOKABLE QVariantMap setGebodVals();
 
 public slots:
 

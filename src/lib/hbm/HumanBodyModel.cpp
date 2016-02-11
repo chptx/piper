@@ -15,7 +15,7 @@ void HumanBodyModel::clear()
     m_fem.clear();
 }
 
-bool HumanBodyModel::empty()
+bool HumanBodyModel::empty() const
 {
     return m_metadata.sourceFormat().empty();
 }
@@ -35,8 +35,8 @@ void HumanBodyModel::read(std::string const& file)
 {
     clear();
     m_metadata.read(file);
-    m_fem.readModelMetadata( file);
     m_fem.readModel(m_metadata.meshPath());
+    m_fem.readModelMetadata( file);
 }
 
 

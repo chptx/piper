@@ -66,7 +66,7 @@ public:
     virtual void construct(hbm::VId& vid, hbm::VId& vidpart, std::vector<std::string>& vname, std::vector<std::vector<int>>& vnum) = 0;
     void setThreshold(QString& metric, const QVariant &value);
     double getThreshold(QString& metric) const;
-    virtual std::map<meshoptimizer::QualityMetrics, double>& getThreshold() { return m_threshold; };
+    virtual std::map<meshoptimizer::QualityMetrics, double>& getThreshold() { return m_threshold; }
     QList<TableQualityItem*> items;
     void clear();
 
@@ -240,14 +240,14 @@ public:
 
 	void loadOriginalMesh(std::string const& modelFile); 
 
+    void setOperationSignals(bool model, bool qualityStatus, bool optimStatusChanged);
+
 public slots:
     void reset();
     void optimMesh();
 	void computeQuality();
 	void loadOriginalMesh(const QUrl& modelFile) { loadOriginalMesh(modelFile.toLocalFile().toStdString()); }
 	void smoothSurface();
-    void onOptimStarted();
-    void onOptimFinished();
 	void resetQualityStatus();
 
     void exportQuality(const QUrl& file);
@@ -294,11 +294,8 @@ private:
     std::map<QUALITY_OPT, bool> m_option;
 
     meshoptimizer::METRIC_TYPE m_metric;
-    QFutureWatcher<void> m_optimWatcher;
 
 	VtkDisplay display; // a display for visualizing the quality metrics
-   
-;
 };
 
 }

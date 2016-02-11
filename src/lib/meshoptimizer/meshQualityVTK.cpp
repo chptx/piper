@@ -148,28 +148,28 @@ namespace piper {
                 }
                 for (int i = 0; i < m_meshquality2D.rows(); ++i) {
                     if (m_fem->isFEmodel()) {
-                        std::string key, idstr;
-                        hbm::Id idfe;
-                        m_fem->getInfoId<hbm::Element2D>(m_meshquality2D(i, 1), key, idfe, idstr);
+                        std::string key;
+                        hbm::IdKey idfe;
+                        m_fem->getInfoId<hbm::Element2D>(m_meshquality2D(i, 1), key, idfe);
                         file << "\"2D\" , " << m_meshquality2D(i, 1) << "," << key << ",";
-                        if (idstr == "none")
-                            file << idfe << ",";
+                        if (idfe.idstr == "")
+                            file << idfe.id << ",";
                         else
-                            file << idstr << ",";
+                            file << idfe.idstr << ",";
                     }
                     file << m_meshquality2D(i, m_metrics[QualityMetrics::VTK_SCALED_JACOBIAN]) << ", " <<
                     m_meshquality2D(i, m_metrics[QualityMetrics::VTK_SIZE_SHAPE]) << std::endl;
                 }
                 for (int i = 0; i < m_meshquality3D.rows(); ++i) {
                     if (m_fem->isFEmodel()) {
-                        std::string key, idstr;
-                        hbm::Id idfe;
-                        m_fem->getInfoId<hbm::Element3D>(m_meshquality3D(i, 1), key, idfe, idstr);
+                        std::string key;
+                        hbm::IdKey idfe;
+                        m_fem->getInfoId<hbm::Element3D>(m_meshquality3D(i, 1), key, idfe);
                         file << "\"3D\" , " << m_meshquality3D(i, 1) << "," << key << ",";
-                        if (idstr == "none")
-                            file << idfe << ",";
+                        if (idfe.idstr == "")
+                            file << idfe.id << ",";
                         else
-                            file << idstr << ",";
+                            file << idfe.idstr << ",";
                     }
                     file << m_meshquality3D(i, m_metrics[QualityMetrics::VTK_SCALED_JACOBIAN]) << "," <<
                         m_meshquality3D(i, m_metrics[QualityMetrics::VTK_SIZE_SHAPE]) << std::endl;

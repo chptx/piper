@@ -2,6 +2,7 @@
 #include "hbm/ParserModelFile.h"
 
 #include <vector>
+#include <algorithm>
 
 #include <boost/filesystem.hpp>
 
@@ -91,7 +92,7 @@ protected:
 			kwge3d.push_back("GROUP");
 			nbg3d=3;
 			kwgg.push_back("GROUP");
-			nbgg=11;
+			nbgg=12;
 			// nb frame
 			nbfr=5;
 			kwframe.push_back("FRAME");
@@ -131,26 +132,22 @@ protected:
 	void checkNode() {
 		EXPECT_EQ(nbnode, femodel.getNbNode());
 		EXPECT_EQ(0, femodel.getNodes().listId()[0]);
-		//EXPECT_TRUE( Node::checkMapSize());
-		//EXPECT_EQ(femodel.getNbNode(), Node::getMapSize());
-		Id idcheck;
-		EXPECT_TRUE(femodel.getCorrespondingId<Node>(idcheck, kwnode, nodeid, "none"));
-		EXPECT_GE(1e-5,std::abs(femodel.get<Node>(  kwnode,nodeid)->getCoordX() - coordx));
-		EXPECT_GE(1e-5,std::abs(femodel.get<Node>(  kwnode,nodeid)->getCoordY() - coordy));
-		EXPECT_GE(1e-5,std::abs(femodel.get<Node>(  kwnode,nodeid)->getCoordZ() - coordz));
+        Node* cur = femodel.get<Node>(kwnode, IdKey(nodeid));
+		EXPECT_TRUE(cur!=nullptr);
+		EXPECT_GE(1e-5,std::abs(cur->getCoordX() - coordx));
+        EXPECT_GE(1e-5, std::abs(cur->getCoordY() - coordy));
+        EXPECT_GE(1e-5, std::abs(cur->getCoordZ() - coordz));
 	}
 
 	void checkElement() {
 		//e1d
 		EXPECT_EQ(nbe1d, femodel.getNbElement1D());
 		EXPECT_EQ(0, femodel.getElements1D().listId()[0]);
-		//EXPECT_TRUE( Element1D::checkMapSize());
-		//EXPECT_EQ(femodel.getNbElement1D(), Element1D::getMapSize());
 		for(size_t n=0; n<kwe1d.size(); n++) {
-			Id id;
-			EXPECT_TRUE(femodel.getCorrespondingId<Element1D>(id, kwe1d[n], e1did[n],"none"));
+            Element1D* cur = femodel.get<Element1D>(kwe1d[n], IdKey(e1did[n]));
+            EXPECT_TRUE(cur!=nullptr);
 			//EXPECT_TRUE(Element1D::searchId(id, kwe1d[n], e1did[n]));
-			VId elem=femodel.get<Element1D>( id)->get();
+            VId elem = cur->get();
 			EXPECT_TRUE(elem1d[n].size() == elem.size());
 			VId elemcheck;
 			for(size_t nn=0; nn<elem1d[n].size(); nn++) {
@@ -226,13 +223,9 @@ protected:
 	void checkFrame()  {
 		EXPECT_EQ(nbfr, femodel.getNbFrames());
 		EXPECT_EQ(0, femodel.getFrames().listId()[0]);
-		//EXPECT_TRUE( Frame::checkMapSize());
-		//EXPECT_EQ(femodel.getNbFrames(), Frame::getMapSize());
-		Id id;
-		EXPECT_TRUE(femodel.getCorrespondingId<Frame>(id, kwframe[0], frameid[0], "none"));
-		//EXPECT_TRUE(Frame::searchId(id, kwframe[0], frameid[0]));
 		Frame* fr=femodel.get<Frame>( kwframe[0], frameid[0]);
-		EXPECT_EQ( femodel.get<Node>( kwnode, 6000011)->getId(), fr->getOriginId());
+        EXPECT_TRUE(fr!=nullptr);
+        EXPECT_EQ(femodel.get<Node>(kwnode, 6000011)->getId(), fr->getOriginId());
 		EXPECT_EQ(AxisName::X, fr->getFirstDirection());
 		EXPECT_EQ( femodel.get<Node>( kwnode, 6000013)->getId(), fr->getFirstDirectionId());
 		EXPECT_EQ( femodel.get<Node>( kwnode, 6000014)->getId(), fr->getPlaneId());
@@ -246,7 +239,7 @@ protected:
 		if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) || 
 			(strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0)) {
 				EXPECT_EQ(0, femodel.getParameters().listId()[0]);
-				EXPECT_EQ(8, femodel.getNbParameters());
+				EXPECT_EQ(9, femodel.getNbParameters());
 			std::vector<double> values=femodel.get<FEModelParameter>( "*MAT_PLASTIC_KINEMATIC_TITLE",7000015)->get("Density");
 			EXPECT_EQ(1.1e-006, values[0] );
 				std::vector<double> valuesThick=femodel.get<FEModelParameter>( "*ELEMENT_SHELL_THICKNESS",7000410)->get("Thickness");
@@ -434,22 +427,22 @@ TEST(FEModel_test, readWritePreserveModelIntegrity)
 	int itProof = 0;
 	if(modelRead.getNbNode()==21){
 		for(auto itRead =  modelRead.getNodes().begin(); itRead!=modelRead.getNodes().end(); ++itRead, ++itWrote,++itProof){
-			rwModelCoordMaxRelError = std::max(rwModelCoordMaxRelError, sqrt(pow((*itRead).second->getCoordX() - (*itWrote).second->getCoordX(),2)
-				+ pow((*itRead).second->getCoordY() - (*itWrote).second->getCoordY(),2)
-				+ pow((*itRead).second->getCoordZ() - (*itWrote).second->getCoordZ(),2))
-				/sqrt(pow((*itRead).second->getCoordX() ,2)
-				+ pow((*itRead).second->getCoordY() ,2)
-				+ pow((*itRead).second->getCoordZ() ,2))
+			rwModelCoordMaxRelError = std::max(rwModelCoordMaxRelError, sqrt(pow((*itRead)->getCoordX() - (*itWrote)->getCoordX(),2)
+				+ pow((*itRead)->getCoordY() - (*itWrote)->getCoordY(),2)
+				+ pow((*itRead)->getCoordZ() - (*itWrote)->getCoordZ(),2))
+				/sqrt(pow((*itRead)->getCoordX() ,2)
+				+ pow((*itRead)->getCoordY() ,2)
+				+ pow((*itRead)->getCoordZ() ,2))
 				);
-			referenceCoordMaxRelError = std::max(referenceCoordMaxRelError,sqrt(pow(referenceNodeCoord[itProof*3+0] - (*itWrote).second->getCoordX(),2)
-				+ pow(referenceNodeCoord[itProof*3+1] - (*itWrote).second->getCoordY(),2)
-				+ pow(referenceNodeCoord[itProof*3+2] - (*itWrote).second->getCoordZ(),2))
+			referenceCoordMaxRelError = std::max(referenceCoordMaxRelError,sqrt(pow(referenceNodeCoord[itProof*3+0] - (*itWrote)->getCoordX(),2)
+				+ pow(referenceNodeCoord[itProof*3+1] - (*itWrote)->getCoordY(),2)
+				+ pow(referenceNodeCoord[itProof*3+2] - (*itWrote)->getCoordZ(),2))
 				/sqrt(pow(referenceNodeCoord[itProof*3+0] ,2)
 				+ pow(referenceNodeCoord[itProof*3+1] ,2)
 				+ pow(referenceNodeCoord[itProof*3+2] ,2))
 				);
-			indexMaxError = std::max(indexMaxError, std::abs((int)((*itRead).first - (*itWrote).first)));
-			indexProofMaxError = std::max(indexMaxError, std::abs((int)(referenceNodeId[itProof] - (*itWrote).first)));
+			indexMaxError = std::max(indexMaxError, std::abs((int)((*itRead)->getId() - (*itWrote)->getId())));
+			indexProofMaxError = std::max(indexMaxError, std::abs((int)(referenceNodeId[itProof] - (*itWrote)->getId())));
 		}
 		EXPECT_GE(1e-6,rwModelCoordMaxRelError);
 		EXPECT_GE(1e-6,indexMaxError);
@@ -462,4 +455,26 @@ TEST(FEModel_test, readWritePreserveModelIntegrity)
 
 
 
+TEST(FEModel_test, defaultvalue)
+{
+    FEModel femodel;
+    parser::ParserModelFile* p;
+    p = new parser::ParserModelFile("../../../../share/formatrules/Formatrules_LSDyna_Separator.pfr", "data/model_01_description_LSDyna.pmr");
+    femodel.parse(p, "data/model_01_separator.dyn", true);
+    Id id;
+    FEModelParameter* pp = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022);
+    std::vector<double> cur = pp->get("Thickness");
+    std::vector<double> checkvaluethick = { 0, 0, 0, 0 };
+    EXPECT_TRUE(VectorMatch(cur, checkvaluethick));
 
+    //export et reimport to check
+    boost::filesystem::path updatefiles = boost::filesystem::temp_directory_path();
+    femodel.update(p, "data/model_01_separator.dyn", updatefiles.string());
+    femodel.clear();
+    p = new parser::ParserModelFile("../../../../share/formatrules/Formatrules_LSDyna_Separator.pfr", "data/model_01_description_LSDyna.pmr");
+    femodel.parse(p, updatefiles.string()+"/model_01_separator.dyn", true);
+    FEModelParameter* curr = femodel.get<FEModelParameter>("*SECTION_SHELL_TITLE", 7000022);
+    std::vector<double> cur2 = curr->get("Thickness");
+    EXPECT_TRUE(VectorMatch(cur2, checkvaluethick));
+    femodel.clear();
+}

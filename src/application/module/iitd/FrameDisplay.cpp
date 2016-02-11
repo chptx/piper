@@ -141,9 +141,9 @@ void FrameDisplay::FrameDisplayFrames(void){
 	QTextStream out(&m_info, QIODevice::WriteOnly);
 	std::cout <<"At line : "<< __LINE__ << "And func : " << __FUNCTION__ << "\r\n";
 	
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
 			//std::cout <<"At line : "<< __LINE__ << endl;
-            hbm::HumanBodyModel& m_humanBodyModel = Context::instance().model();
+            hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
 			//std::cout <<"At line : "<< __LINE__ << endl;
 			piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
 			m_listparamnames.clear();
@@ -186,9 +186,9 @@ TableFrameDisplayModel* FrameDisplay::getModel(  )  {
 void FrameDisplay::LoadFrames(void){
 	QTextStream out(&m_info, QIODevice::WriteOnly);
 	std::cout <<"At line : "<< __LINE__ << "And func : " << __FUNCTION__ << "\r\n";
-    if (!Context::instance().model().empty()) {
+    if (!Context::instance().project().model().empty()) {
 			std::cout <<"At line : "<< __LINE__ << "And func : " << __FUNCTION__ << "\r\n";
-            hbm::HumanBodyModel& m_humanBodyModel = Context::instance().model();
+            hbm::HumanBodyModel& m_humanBodyModel = Context::instance().project().model();
 			std::cout <<"At line : "<< __LINE__ << endl;
 			piper::hbm::FEModel& m_fem = m_humanBodyModel.fem();
 			std::cout <<"At line : "<< __LINE__ << endl;

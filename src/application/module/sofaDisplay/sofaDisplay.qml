@@ -89,9 +89,9 @@ Item {
 			    uiId: 1
 			    sourceComponent: Component {
 				    DynamicContent {
-					    defaultContentName: "Viewer"
+                        defaultContentName: "SofaViewer"
 					    sourceDir: "qrc:/SofaWidgets"
-                        properties: {"scene": sofaScene, "culling": false, "defaultCameraOrthographic": true}
+                        properties: {"scene": sofaScene, "culling": false, "defaultCameraOrthographic": true, "hideBusyIndicator": true}
 				    }
 			    }
 		    }
