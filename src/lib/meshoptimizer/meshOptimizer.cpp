@@ -425,7 +425,7 @@ namespace piper {
 		/// Smoothes the mesh surface using vtkWindowedSincPolyDataFilter (see http://www.vtk.org/doc/nightly/html/classvtkWindowedSincPolyDataFilter.html).
 		/// </summary>
 		/// <param name="mesh">The mesh to smooth.</param>
-		/// <param name="useSelectiveSmoothing">Ff set to <c>true</c>, only vertices marked by 1 in the point data scalar array 
+		/// <param name="useSelectiveSmoothing">If set to <c>true</c>, only vertices marked by 1 in the point data scalar array 
 		/// SELECTED_PRIMITIVES (macro defined in hbm/vtkSelectionTools.h) will be smoothed.</param>
 		void meshOptimizer::optimizeMesh_SurfaceTaubinSmooth(vtkPolyData *mesh, bool useSelectiveSmoothing)
 		{
