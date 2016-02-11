@@ -3282,7 +3282,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 
-
+		/*
 
 		
 		cout << "Starting Left Knee Repositioning\n";
@@ -3312,7 +3312,7 @@ void ModelDisplayGLWidget::repositioning(){
 		else{
 			Context::log() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << lendl;
 		}
-
+		*/
 		
 		break;
 
