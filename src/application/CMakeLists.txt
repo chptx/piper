@@ -215,9 +215,9 @@ if(WIN32)
         QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
         QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
         SOFA_ROOT=${SOFA_ROOT}
-        PYTHONPATH=${PYTHON_DIR}/
-        PYTHONHOME=${PYTHON_DIR}/
-        PYTHONUSERBASE=${PYTHON_DIR}/")
+        PYTHONPATH=${PYTHON_DIR}
+        PYTHONHOME=${PYTHON_DIR}
+        PYTHONUSERBASE=${PYTHON_DIR}")
         # Configure the template file
         SET(USER_FILE piper.vcxproj.user)
         SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
