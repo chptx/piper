@@ -42,6 +42,7 @@ Item {
             Layout.minimumWidth: 400
             Layout.fillHeight: true
             Layout.fillWidth: true
+			anchors.fill: parent
 			id:rect
             TableView {
                 id: tablevtk

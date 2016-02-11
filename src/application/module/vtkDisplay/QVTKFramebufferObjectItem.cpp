@@ -47,7 +47,7 @@ public:
 
   // Do the actual OpenGL rendering
   void InternalRender()
-  {
+  {	  
      Superclass::Render();
   }
 
@@ -107,8 +107,13 @@ public:
    // Called from the render thread when the GUI thread is NOT blocked
    virtual void render()
    {
+
       m_vtkRenderWindow->PushState();
       m_vtkRenderWindow->OpenGLInitState();
+	  // flip y-axis, its the other way in Qt and openGL
+	  glScalef(1.0, -1.0, 1.0);
+	  glFrontFace(GL_CW); // due to the mirroring, CCW faces are now CW and vice versa - change it
+
       m_vtkRenderWindow->InternalRender(); // vtkXOpenGLRenderWindow renders the scene to the FBO
       m_vtkRenderWindow->PopState();
 
@@ -204,11 +209,12 @@ void QVTKFrameBufferObjectItem::init()
    qDebug("QVTKFrameBufferObjectItem::init");
 }
 
+// theoretically not needed now - the Y is being flipped in render and devicePixelRatio will almost always be = 1 on a PC anyway...but lets keep it to be sure
 QMouseEvent QVTKFrameBufferObjectItem::openGLToNative(QMouseEvent const& event)
 {
     QPointF localPos(event.localPos());
     localPos.setX(localPos.x() * window()->devicePixelRatio());
-	localPos.setY((this->height() - localPos.y() - 1) * window()->devicePixelRatio());  // OpenGL has its Y coordinate inverted compared to Qt
+	localPos.setY(localPos.y() * window()->devicePixelRatio());  // OpenGL has its Y coordinate inverted compared to Qt - but it is already being flipped in the render method using openGL states
     QMouseEvent nativeEvent(event.type(), localPos, event.button(), event.buttons(), event.modifiers());
     return nativeEvent;
 }
