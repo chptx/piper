@@ -58,5 +58,6 @@
         <file>icon/module_physics_positioning_interactive.png</file>
         <file>module/sofaPositioning/SimuController.qml</file>
         <file>module/vtkDisplay/vtkDisplay.qml</file>
+        <file>icon/module_VTKdisplay.png</file>
     </qresource>
 </RCC>

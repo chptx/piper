@@ -254,15 +254,15 @@ namespace piper {
 
 			fem.setMeshDef_INDEX();
 
-			unsigned int i = 0;
 			for (Metadata::EntityCont::const_iterator it = entities.begin(); it != entities.end(); ++it) {
-				++i;
-				if (i == 9)
-					break;
 
 				std::cout << "Entity: " << it->first << std::endl;
 
-				if (it->first == "Skin") continue; // skip skin so we can see inside
+				if (it->first == "Skin")
+				{
+					std::cout << "Skipping skin (to see inside)" << std::endl;
+					continue; // skip skin so we can see inside
+				}
 
 				addEntityMeshInternal(it->second, fem, false); // false because we need to extract the nodes only once and it will be done on the first rune because m_points will be null
 

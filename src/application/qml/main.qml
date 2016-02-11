@@ -370,7 +370,9 @@ ApplicationWindow {
         Action {
             id: vtkDisplayAction
             checkable: true
-            text: qsTr("test vtk")
+			text: qsTr("Vtk 3D Display")
+			iconSource : "qrc:///icon/module_VTKdisplay.png"
+			tooltip : qsTr("Vtk 3D Display")
             onToggled: {
                 if (checked){
                     moduleLoader.setSource("qrc:///module/vtkDisplay/vtkDisplay.qml")
@@ -546,7 +548,8 @@ ApplicationWindow {
                         }
                         Button {
                             id: vtkDisplayButton
-                            action: vtkDisplayAction
+							action: vtkDisplayAction
+							text : ""
                             style: ButtonStyle {
                                 padding {
                                     left: 5
