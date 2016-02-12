@@ -131,7 +131,7 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
         set(CMAKE_SWIG_OUTDIR ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/python2.7/site-packages/piper)
     endif(MSVC_IDE)
     file(COPY __init__.py DESTINATION ${CMAKE_SWIG_OUTDIR})
-    install(FILES __init__.py DESTINATION lib/python2.7/site-packages/piper) # TODO python+version
+    install(FILES __init__.py DESTINATION lib/python2.7/site-packages/piper)
 endif(SWIG_FOUND AND PYTHONLIBS_FOUND)
 
 #defining some our macro  (win)
