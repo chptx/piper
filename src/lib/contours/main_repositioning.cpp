@@ -7310,16 +7310,90 @@ namespace piper {
 			cubic_tester << "*NODE";
 			int knum = 0;
 
-
+			double xuderv, yuderv, zuderv, duderv;
 			double flexion_angle = 28.8;
 			double ut = 0;
+
+			// landmark of leg skin
+			SId nid_content_leg_skin;
+			if (meta_ent.hasLandmark("lower_leg_skin_left_half"))
+			{
+				SId idgroupe = meta_ent.landmark("lower_leg_skin_left_half").groupNode;
+				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
+				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+					nid_content_leg_skin = fem.get<GroupNode>(*it)->get();
+			}
+
+			std::ofstream dist_op("distance.txt");
+			vector<Node*> leg_skin_nodes;
+			leg_skin_nodes.clear();
+			// landmark of leg skin
+			
+			// vector of leg skin
+			for (auto it = nid_content_leg_skin.begin(); it != nid_content_leg_skin.end(); it++)
+			{
+				leg_skin_nodes.push_back(fem.get<Node>(*it));
+
+			}
+			// vector of leg skin
+			std::vector<Node*> projected_nodes;
+
 			for (int j = 0; j<knee_spline.size(); j++)
 			{
+				// Rotation of the curve about flexion axis
 				cur_contour = knee_spline;
 				cubic_tester << endl << setw(8) << knum++ << setw(16) << knee_spline.at(j)->getCoordX() << setw(16) << knee_spline.at(j)->getCoordY() << setw(16) << knee_spline.at(j)->getCoordZ();
-				knee_spline.at(j) = repo.perform_rotation(knee_spline.at(j), ut*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
-				cubic_tester << endl << setw(8) << knum++ << setw(16) << knee_spline.at(j)->getCoordX() << setw(16) << knee_spline.at(j)->getCoordY() << setw(16) << knee_spline.at(j)->getCoordZ();
+//				knee_spline.at(j) = repo.perform_rotation(knee_spline.at(j), ut*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+//				cubic_tester << endl << setw(8) << knum++ << setw(16) << knee_spline.at(j)->getCoordX() << setw(16) << knee_spline.at(j)->getCoordY() << setw(16) << knee_spline.at(j)->getCoordZ();
+				// Rotation of the curve about flexion axis
+
+				// Plane coefficients a,b,c,d
+				xuderv = (-3 * (1 - ut)* (1 - ut)*Bx(0, 0)) + (3 * (1 - ut)* (1 - ut)*Bx(1, 0)) - (6 * ut* (1 - ut)*Bx(1, 0)) - (3 * ut*ut*Bx(2, 0)) + (6 * ut* (1 - ut)*Bx(2, 0)) + (3 * ut*ut*Bx(3, 0));
+				yuderv = (-3 * (1 - ut)* (1 - ut)*By(0, 0)) + (3 * (1 - ut)* (1 - ut)*By(1, 0)) - (6 * ut* (1 - ut)*By(1, 0)) - (3 * ut*ut*By(2, 0)) + (6 * ut* (1 - ut)*By(2, 0)) + (3 * ut*ut*By(3, 0));
+				zuderv = (-3 * (1 - ut)* (1 - ut)*Bz(0, 0)) + (3 * (1 - ut)* (1 - ut)*Bz(1, 0)) - (6 * ut* (1 - ut)*Bz(1, 0)) - (3 * ut*ut*Bz(2, 0)) + (6 * ut* (1 - ut)*Bz(2, 0)) + (3 * ut*ut*Bz(3, 0));
+				duderv = xuderv*knee_spline.at(j)->getCoordX() + yuderv*knee_spline.at(j)->getCoordY() + zuderv*knee_spline.at(j)->getCoordZ();
+				// Plane coefficients a,b,c,d
+
+				for (int i = 0; i < leg_skin_nodes.size(); i++){
+					
+					double pax, pay, paz;
+					double modn;
+					pax = leg_skin_nodes.at(i)->getCoordX() - knee_spline.at(j)->getCoordX();
+					pay = leg_skin_nodes.at(i)->getCoordY() - knee_spline.at(j)->getCoordY();
+					paz = leg_skin_nodes.at(i)->getCoordZ() - knee_spline.at(j)->getCoordZ();
+					Eigen::Vector3d v(pax,pay,paz);
+					Eigen::Vector3d w(xuderv,yuderv ,zuderv);
+					modn = xuderv*xuderv + yuderv*yuderv + zuderv*zuderv;
+					modn = sqrt(modn);
+					double distance;
+					distance = v.dot(w);
+					Eigen::Vector3d wunit(xuderv/modn, yuderv/modn, zuderv/modn);
+					distance = distance / modn;
+//					distance = abs(distance);
+					dist_op << j << "   " << i << "   " << distance << endl;
+					if (abs(distance) < 10){
+						dist_op << "selected   :" << distance << endl;
+						Node* newnode = new Node();
+						double projx, projy, projz;
+						projx = leg_skin_nodes.at(i)->getCoordX() - distance*abs(wunit(0,0));
+						projy = leg_skin_nodes.at(i)->getCoordY() - distance*abs(wunit(1,0));
+						projz = leg_skin_nodes.at(i)->getCoordZ() - distance*abs(wunit(2,0));
+						newnode->setCoord(projx, projy, projz);
+						projected_nodes.push_back(newnode); 
+					}
+
+				}
+
+
+
+
+
+
+
 				ut = ut + 0.0625;
+
+
+
 			}
 
 
@@ -7331,8 +7405,16 @@ namespace piper {
 			}
 */			cubic_tester << endl << "*END";
 
+			std::ofstream proj_nodes("proj_nodes.k");
+			proj_nodes << "*NODE";
 
+			int pnum = 0;
+			for (int p = 0; p < projected_nodes.size(); p++){
+				proj_nodes << endl << setw(8) << pnum++ << setw(16) << projected_nodes.at(p)->getCoordX() << setw(16) << projected_nodes.at(p)->getCoordY() << setw(16) << projected_nodes.at(p)->getCoordZ();
 
+			}
+			
+			proj_nodes << endl << "*END";
 /*			double xau, yau, zau;
 
 			for (int j = 0; j<knee_spline.size(); j++)
