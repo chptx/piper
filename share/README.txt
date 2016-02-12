@@ -28,6 +28,9 @@ Requirements
 
 * GLIBC 2.19 or more recent
 * python 2.7
+* python-numpy
+* libxml2-utils
+* freeglut3 / opengl drivers with glut
 
 Installation / Run the application
 ----------------------------------
