@@ -115,9 +115,7 @@ namespace piper {
 				flags |= Qt::ItemIsEditable;
 			return flags;
 		}
-#pragma endregion
 
-#pragma region TableQualityModelVTK
         TableQualityModelVTK::TableQualityModelVTK(QObject *parent) : TableQualityModel(parent) {
             m_threshold[meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN] = defautScaledJacobian;
 			noOfColumns = 4; // amount of items in the Roles enum
@@ -168,9 +166,7 @@ namespace piper {
             m_threshold.clear();
             m_threshold[meshoptimizer::QualityMetrics::VTK_SCALED_JACOBIAN] = defautScaledJacobian;
         }
-#pragma endregion
 
-#pragma region TableQualityModelMES
         TableQualityModelMES::TableQualityModelMES(QObject *parent) : TableQualityModel(parent) {
             m_threshold[meshoptimizer::QualityMetrics::MESQUITE_Inverted] = 1;
             m_threshold[meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio] = defautMeanRatio;
@@ -225,9 +221,6 @@ namespace piper {
             m_threshold[meshoptimizer::QualityMetrics::MESQUITE_Inverted] = 1;
             m_threshold[meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio] = defautMeanRatio;
         }
-#pragma endregion
-
-#pragma region TableQualityModelSmoothSurf
 
 		TableQualityModelSurfSmooth::TableQualityModelSurfSmooth(QObject *parent) : TableQualityModel(parent) {
 			noOfColumns = 2;
@@ -417,105 +410,6 @@ namespace piper {
 					myoptimizer->updateThresholds(m_tablemodel->getThreshold());
                     myoptimizer->computeMeshQuality();
                     emit qualityStatusChanged();
-
-
-					// temporary visualization
-					if (myoptimizer->getMetric() == METRIC_TYPE::SURFSMOOTH)
-					{
-
-
-						// initialize the display for the Qt loop
-						display.Start();
-
-						meshDamageDetector *mdd = (meshDamageDetector *) myoptimizer->getMeshQualityComputer();
-						vtkPolyData *model = mdd->GetDeformedModelPolys();
-						vector<int> damagedIDs = mdd->GetDamagedClustersIDs();
-						vector<vector<int>> clusters = mdd->GetClusters();
-
-						vtkSmartPointer<vtkIntArray> colors =
-							vtkSmartPointer<vtkIntArray>::New();
-						colors->SetName(ELEM_COLOR_INDEX_ARRAY);
-						colors->SetNumberOfValues(model->GetNumberOfCells());
-
-						// init all elements as good
-						for (int i = 0; i < model->GetNumberOfCells(); i++)
-							colors->SetValue(i, IS_NOT_PRIMITIVE_SELECTED); // -1 == index of grey color
-
-						// Create a lookup table to map cell data to colors
-						vtkSmartPointer<vtkLookupTable> lut;
-						vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
-						bool visualizeDamageID = true;
-						if (visualizeDamageID)
-						{
-							// now go through the damaged clusters and mark the damaged elements
-							for (int i = 0; i < damagedIDs.size(); i++)
-							{
-								vector<int> currCluster = clusters[damagedIDs[i]];
-								for (int j = 0; j < currCluster.size(); j++)
-									colors->SetValue(currCluster[j], IS_PRIMITIVE_SELECTED); // 1 == index of red color
-							}
-
-
-							lut = st->CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1);
-						}
-						else // visualize cluster ID for all clusters
-						{
-							vtkSmartPointer<vtkFloatArray> colorValues = vtkSmartPointer<vtkFloatArray>::New();
-							colorValues->SetNumberOfComponents(4);
-							colorValues->SetNumberOfTuples(clusters.size());
-							// coloring based on cluster ID
-							for (int i = 0; i < clusters.size(); i++)
-							{
-								float colorIntensity = 0.5 + 0.5*((float)i / clusters.size()); // from half-dark to brightest depending on ID
-								colorValues->SetTuple4(i, (i % 3 == 0)*colorIntensity, // switch color channels every 3 IDs to get more contrast
-									(i % 3 == 1)*colorIntensity, (i % 3 == 2)*colorIntensity, 1);
-
-								vector<int> currCluster = clusters[i];
-								for (int j = 0; j < currCluster.size(); j++)
-									colors->SetValue(currCluster[j], i); // cluster ID as ID of color
-							}
-							lut = st->CreateColorLUT(colorValues, colors);
-						}
-						model->GetCellData()->SetScalars(colors);
-
-						vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = mdd->CreateDamagedClustersAsUnstrGrids();
-						double origin[3];
-						double axes[3][3];
-						double size[3];
-						// for each damaged mesh, compute the bounding box and visualize it in the display
-						int k = 0;
-						std::stringstream name;
-						vtkUnstructuredGrid *contextModel = mdd->GetDeformedModel()->getVTKMesh();
-						st->AddInputData(contextModel); // set the data on which to perform the selection
-						st->SetSelectionTargetType(SELECTION_TARGET::ELEMENTS | SELECTION_TARGET::NODES);
-						std::cout << "starting selection" << std::endl;
-						
-
-						for (auto it = damagedClusterMeshes.begin(); it != damagedClusterMeshes.end(); it++, k++)
-						{
-							vtkOBBTree::ComputeOBB((*it)->GetPoints(), origin, axes[0], axes[1], axes[2], size);
-							vtkSmartPointer<vtkPolyData> OBB = vtkSmartPointer<vtkPolyData>::New();
-							OBB->Allocate();
-							vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
-							pts->Initialize();
-							OBB->SetPoints(pts);
-							vtkSelectionTools::GeneratePolygonOBBRepresentation(origin, axes, OBB);
-							display.AddVtkPointSet(OBB, name.str());
-							display.SetObjectColor(name.str(), 0.5, 0.5, 0.5, 0.2);
-
-							st->SelectByOrientedBox(origin, axes); // perform selection by OBB
-						}
-						std::cout << "selection complete" << std::endl;
-						
-
-						display.AddVtkPointSet(contextModel, lut, "modelAfterDMGdetection");
-						display.ColorElementsBySelection("modelAfterDMGdetection");
-						display.HighlightSelectedPoints("modelAfterDMGdetection", 0.5);
-					//	display.AddVtkPointSet(model, lut, "name");
-						//display.ColorModelBySelection("name");
-
-						//display.StartNoQT();
-					}
                 }
                 if (myoptimizer->isOptimized())
                     myoptimizer->setOptimized(false);
@@ -555,6 +449,8 @@ namespace piper {
                     }
                 }
                 m_tablemodel->construct(vid, vpartid, vpartname, vnum);
+
+				setupVisualization();
             }
         }
 		
@@ -586,6 +482,93 @@ namespace piper {
 			}
 			if (optionSurfaceSmoothing3D()) {
 				Context::log() << INFO << " Skipping, 3D VTK smoothing not iplemented yet, use Mesquite!" << lendl;
+			}
+		}
+
+		void MeshOptimizing::setupVisualization()
+		{
+			// initialize the display for the Qt loop
+			display.Start();
+
+			switch (myoptimizer->getMetric())
+			{
+				case METRIC_TYPE::SURFSMOOTH:
+				{
+					meshDamageDetector *mdd = (meshDamageDetector *)myoptimizer->getMeshQualityComputer();
+					vector<int> damagedIDs = mdd->GetDamagedClustersIDs();
+					vector<vector<int>> clusters = mdd->GetClusters();
+					vtkUnstructuredGrid *contextModel = mdd->GetDeformedModel()->getVTKMesh();
+					vtkPolyData *polyModel = mdd->GetDeformedModelPolys();
+
+					// Create a lookup table to map cell data to colors
+					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
+					vtkSmartPointer<vtkLookupTable> lut;
+					lut = st->CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color the damaged elements
+
+					// debug visualization - visualize each cluster with different color instead of damaged elements
+#if 0
+						vtkSmartPointer<vtkIntArray> colors = vtkSmartPointer<vtkIntArray>::New();
+						colors->SetName(ELEM_COLOR_INDEX_ARRAY);
+						colors->SetNumberOfValues(contextModel->GetNumberOfCells());
+
+						vtkSmartPointer<vtkFloatArray> colorValues = vtkSmartPointer<vtkFloatArray>::New();
+						colorValues->SetNumberOfComponents(4);
+						colorValues->SetNumberOfTuples(clusters.size());
+						// coloring based on cluster ID
+						for (int i = 0; i < clusters.size(); i++)
+						{
+							float colorIntensity = 0.5 + 0.5*((float)i / clusters.size()); // from half-dark to brightest depending on ID
+							colorValues->SetTuple4(i, (i % 3 == 0)*colorIntensity, // switch color channels every 3 IDs to get more contrast
+								(i % 3 == 1)*colorIntensity, (i % 3 == 2)*colorIntensity, 1);
+
+							vector<int> currCluster = clusters[i];
+							for (int j = 0; j < currCluster.size(); j++)
+								colors->SetValue(currCluster[j], i); // cluster ID as ID of color
+						}
+						lut = st->CreateColorLUT(colorValues, colors);
+						contextModel->GetCellData()->SetScalars(colors);
+#endif
+					display.AddVtkPointSet(polyModel, lut, "polyModel");
+					display.ColorElementsBySelection("polyModel");
+
+					// debug visualization - visualize bounding boxes of the damaged clusters and select all vertices inside the bounding boxes
+#if 0
+					vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = mdd->CreateDamagedClustersAsUnstrGrids();
+					double origin[3];
+					double axes[3][3];
+					double size[3];
+					// for each damaged mesh, compute the bounding box and visualize it in the display
+					int k = 0;
+					std::stringstream name;
+					st->AddInputData(contextModel); // set the data on which to perform the selection
+					st->SetSelectionTargetType(SELECTION_TARGET::NODES);
+					std::cout << "Selecting points based on bounding boxes of damaged elements." << std::endl;
+
+					for (auto it = damagedClusterMeshes.begin(); it != damagedClusterMeshes.end(); it++, k++)
+					{
+						vtkOBBTree::ComputeOBB((*it)->GetPoints(), origin, axes[0], axes[1], axes[2], size);
+						vtkSmartPointer<vtkPolyData> OBB = vtkSmartPointer<vtkPolyData>::New();
+						OBB->Allocate();
+						vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
+						pts->Initialize();
+						OBB->SetPoints(pts);
+						vtkSelectionTools::GeneratePolygonOBBRepresentation(origin, axes, OBB);
+						display.AddVtkPointSet(OBB, name.str());
+						display.SetObjectColor(name.str(), 0.5, 0.5, 0.5, 0.2);
+
+						st->SelectByOrientedBox(origin, axes); // perform selection by OBB
+					}
+					display.HighlightSelectedPoints("modelAfterDMGdetection", 0.5);
+					std::cout << "Selection complete." << std::endl;
+#endif
+				}
+					break;
+				case METRIC_TYPE::MESQUITE:
+					//TODO
+					break;
+				case METRIC_TYPE::VTK:
+					//TODO
+					break;
 			}
 		}
 

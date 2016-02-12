@@ -238,7 +238,11 @@ public:
 	void setOptionSurfaceSmoothing2D(const QVariant &value);
 	void setOptionSurfaceSmoothing3D(const QVariant &value);
 
-	void loadOriginalMesh(std::string const& modelFile); 
+	void loadOriginalMesh(std::string const& modelFile); 	
+	/// <summary>
+	/// Sets up the display for visualizatino of the results of the optimization results.
+	/// </summary>
+	void setupVisualization();
 
     void setOperationSignals(bool model, bool qualityStatus, bool optimStatusChanged);
 
