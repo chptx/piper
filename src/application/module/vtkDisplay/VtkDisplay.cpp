@@ -523,6 +523,8 @@ namespace piper {
 
 	void VtkDisplay::addActorToScene(vtkActor *actor, std::string name)
 	{
+		if (actors[name])
+			rw->GetRenderers()->GetFirstRenderer()->RemoveActor(actors[name]);
 		rw->GetRenderers()->GetFirstRenderer()->AddActor(actor);
 		actors[name] = actor;
 		rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
@@ -581,20 +583,15 @@ namespace piper {
 	{
 		if (actors.find(name) != actors.end()) // if there is such object
 		{
-			if (lut == NULL) // if not lut has been specified...
+			if (lut == NULL) // if lut has not been specified...
 			{
 				if (actors[name]->GetMapper()->GetLookupTable() == NULL) // ...and the model does not have any assigned
 					actors[name]->GetMapper()->SetLookupTable(st->CreateBinaryColorLUT(0.9, 0.9, 0.9, 1, colorOfSelection)); //create a new default one
 			}
 			else actors[name]->GetMapper()->SetLookupTable(lut); // use the specified one
 
-			vtkSignedCharArray *sel_primitives = vtkSignedCharArray::SafeDownCast(actors[name]->GetMapper()->GetInput()->GetCellData()->GetArray(SELECTED_PRIMITIVES));
-			if (sel_primitives)
-			{
-				actors[name]->GetMapper()->SetScalarModeToUseCellData();
-				actors[name]->GetMapper()->GetInput()->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES);
-			}
-			// else it is not set - do nothing
+			actors[name]->GetMapper()->SetScalarModeToUseCellData();
+			actors[name]->GetMapper()->GetInput()->GetCellData()->SetActiveScalars(SELECTED_PRIMITIVES);
 		}
 	}
 

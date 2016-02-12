@@ -242,7 +242,8 @@ public:
 	/// <summary>
 	/// Sets up the display for visualizatino of the results of the optimization results.
 	/// </summary>
-	void setupVisualization();
+	/// <param name="hbm">The HBM mesh for which quality was computed.</param>
+	void setupVisualization(hbm::HumanBodyModel* hbm);
 
     void setOperationSignals(bool model, bool qualityStatus, bool optimStatusChanged);
 

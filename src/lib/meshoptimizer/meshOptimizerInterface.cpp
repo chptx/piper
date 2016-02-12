@@ -88,6 +88,10 @@ namespace piper {
             m_isQualityComputed = true;
         }
 
+		std::map<hbm::Id, std::map<meshoptimizer::QualityMetrics, hbm::VId>> *meshOptimizerInterface::getLowQualityElements() {
+			return &m_lowQualityElements; 
+		}
+
         void meshOptimizerInterface::identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem, hbm::VId & vid_ignore) {
             // 
             std::sort(vid_ignore.begin(), vid_ignore.end());

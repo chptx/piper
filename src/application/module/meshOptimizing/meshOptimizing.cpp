@@ -19,7 +19,7 @@
 
 #include <fstream>
 
-// for temporary visualization
+// for visualization
 #include "module/vtkDisplay/VtkDisplay.h"
 #include "vtkLookupTable.h"
 #include "vtkCellData.h"
@@ -27,10 +27,13 @@
 #include "lib/hbm/vtkSelectionTools.h"
 #include "vtkFloatArray.h"
 #include "vtkOBBTree.h"
+#include "vtkSignedCharArray.h"
 
 using namespace piper::hbm;
 using namespace piper::meshoptimizer;
 using namespace boost::container;
+
+#define VIS_MESH_NAME "qualityVisMesh" // use the same name for the visualization mesh for each metric so that multiple meshes are not stored in the display if user uses several metrics
 
 namespace piper {
     namespace meshoptimizing {
@@ -450,7 +453,7 @@ namespace piper {
                 }
                 m_tablemodel->construct(vid, vpartid, vpartname, vnum);
 
-				setupVisualization();
+				setupVisualization(hbm);
             }
         }
 		
@@ -485,7 +488,7 @@ namespace piper {
 			}
 		}
 
-		void MeshOptimizing::setupVisualization()
+		void MeshOptimizing::setupVisualization(hbm::HumanBodyModel* hbm)
 		{
 			// initialize the display for the Qt loop
 			display.Start();
@@ -507,29 +510,29 @@ namespace piper {
 
 					// debug visualization - visualize each cluster with different color instead of damaged elements
 #if 0
-						vtkSmartPointer<vtkIntArray> colors = vtkSmartPointer<vtkIntArray>::New();
-						colors->SetName(ELEM_COLOR_INDEX_ARRAY);
-						colors->SetNumberOfValues(contextModel->GetNumberOfCells());
+					vtkSmartPointer<vtkIntArray> colors = vtkSmartPointer<vtkIntArray>::New();
+					colors->SetName(ELEM_COLOR_INDEX_ARRAY);
+					colors->SetNumberOfValues(contextModel->GetNumberOfCells());
 
-						vtkSmartPointer<vtkFloatArray> colorValues = vtkSmartPointer<vtkFloatArray>::New();
-						colorValues->SetNumberOfComponents(4);
-						colorValues->SetNumberOfTuples(clusters.size());
-						// coloring based on cluster ID
-						for (int i = 0; i < clusters.size(); i++)
-						{
-							float colorIntensity = 0.5 + 0.5*((float)i / clusters.size()); // from half-dark to brightest depending on ID
-							colorValues->SetTuple4(i, (i % 3 == 0)*colorIntensity, // switch color channels every 3 IDs to get more contrast
-								(i % 3 == 1)*colorIntensity, (i % 3 == 2)*colorIntensity, 1);
+					vtkSmartPointer<vtkFloatArray> colorValues = vtkSmartPointer<vtkFloatArray>::New();
+					colorValues->SetNumberOfComponents(4);
+					colorValues->SetNumberOfTuples(clusters.size());
+					// coloring based on cluster ID
+					for (int i = 0; i < clusters.size(); i++)
+					{
+						float colorIntensity = 0.5 + 0.5*((float)i / clusters.size()); // from half-dark to brightest depending on ID
+						colorValues->SetTuple4(i, (i % 3 == 0)*colorIntensity, // switch color channels every 3 IDs to get more contrast
+							(i % 3 == 1)*colorIntensity, (i % 3 == 2)*colorIntensity, 1);
 
-							vector<int> currCluster = clusters[i];
-							for (int j = 0; j < currCluster.size(); j++)
-								colors->SetValue(currCluster[j], i); // cluster ID as ID of color
-						}
-						lut = st->CreateColorLUT(colorValues, colors);
-						contextModel->GetCellData()->SetScalars(colors);
+						vector<int> currCluster = clusters[i];
+						for (int j = 0; j < currCluster.size(); j++)
+							colors->SetValue(currCluster[j], i); // cluster ID as ID of color
+					}
+					lut = st->CreateColorLUT(colorValues, colors);
+					polyModel->GetCellData()->SetScalars(colors);
 #endif
-					display.AddVtkPointSet(polyModel, lut, "polyModel");
-					display.ColorElementsBySelection("polyModel");
+					display.AddVtkPointSet(polyModel, lut, VIS_MESH_NAME);
+					display.ColorElementsBySelection(VIS_MESH_NAME);
 
 					// debug visualization - visualize bounding boxes of the damaged clusters and select all vertices inside the bounding boxes
 #if 0
@@ -558,17 +561,47 @@ namespace piper {
 
 						st->SelectByOrientedBox(origin, axes); // perform selection by OBB
 					}
-					display.HighlightSelectedPoints("modelAfterDMGdetection", 0.5);
+					display.HighlightSelectedPoints(VIS_MESH_NAME, 0.5);
 					std::cout << "Selection complete." << std::endl;
 #endif
 				}
 					break;
 				case METRIC_TYPE::MESQUITE:
-					//TODO
-					break;
-				case METRIC_TYPE::VTK:
-					//TODO
-					break;
+				case METRIC_TYPE::VTK: // the same visualization can be used for both
+				{
+					// color each element that is below the threshold with one color, rest with other - low quality
+					// TODO - non-binary coloring
+					vtkUnstructuredGrid *contextModel = hbm->fem().getFEModelVTK()->getVTKMesh();
+					vtkSmartPointer<vtkSignedCharArray> sel_prim = vtkSignedCharArray::SafeDownCast(contextModel->GetCellData()->GetArray(SELECTED_PRIMITIVES));
+					if (sel_prim == NULL) // selected primitives array was not created yet, create it and initialize
+					{
+						sel_prim = vtkSmartPointer<vtkSignedCharArray>::New();
+						sel_prim->SetNumberOfValues(contextModel->GetNumberOfCells());
+						for (int i = 0; i < contextModel->GetNumberOfCells(); i++)
+							sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+						sel_prim->SetName(SELECTED_PRIMITIVES);
+						contextModel->GetCellData()->AddArray(sel_prim);
+					}
+
+					// Create a lookup table to map cell data to colors
+					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
+					vtkSmartPointer<vtkLookupTable> lut;
+					lut = st->CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color low quality elements
+
+					auto lowQualityElements = myoptimizer->getLowQualityElements();
+					for (auto it = lowQualityElements->begin(); it != lowQualityElements->end(); it++) // for each group of low quality elements
+					{
+						for (auto iter = it->second.begin(); iter != it->second.end(); iter++) // for each quality metric
+						{
+							for (auto eleIter = iter->second.begin(); eleIter != iter->second.end(); eleIter++) // mark each element
+								sel_prim->SetValue(*eleIter, IS_PRIMITIVE_SELECTED);
+						}
+					}
+
+					display.AddVtkPointSet(contextModel, lut, VIS_MESH_NAME); // use the same name 
+					display.ColorElementsBySelection(VIS_MESH_NAME);
+				}
+				break;
 			}
 		}
 

@@ -63,6 +63,14 @@ namespace piper {
             bool isQualityComputed() const { return m_isQualityComputed; };
 
             void exportQuality(std::string const& filename) const;
+			
+			/// <summary>
+			/// Returns sets of elements with quality below the selected threshold.
+			/// Make sure quality was computed before calling this, otherwise it will be empty.
+			/// </summary>
+			/// <returns>A pointer to a map of element IDs. Each entry is indexed by the ID of the group to which the elements belong
+			/// and each of these entries is itself a map of vectors with element IDs, mapped based on a quality metric.</returns>
+			std::map<hbm::Id, std::map<meshoptimizer::QualityMetrics, hbm::VId>> *getLowQualityElements();
 
         private:
             piper::hbm::FEModel* m_fem;
