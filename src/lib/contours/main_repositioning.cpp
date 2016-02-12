@@ -7371,7 +7371,7 @@ namespace piper {
 					distance = distance / modn;
 //					distance = abs(distance);
 					dist_op << j << "   " << i << "   " << distance << endl;
-					if (abs(distance) < 10){
+					if (abs(distance) > -10 && distance <= 0){
 						dist_op << "selected   :" << distance << endl;
 						Node* newnode = new Node();
 						double projx, projy, projz;
