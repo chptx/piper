@@ -2318,7 +2318,12 @@ namespace piper {
 					contours_parallel_axis_a = CC;
 					contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
 					cur_contour = meta_ent.m_hbm_contours.Left_Thigh.at(j)->contour_points;
-					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a, contours_parallel_axis_b);
+					double centx = meta_ent.m_hbm_contours.Left_Thigh.at(j)->centroid.getCoordX();
+					double centy = meta_ent.m_hbm_contours.Left_Thigh.at(j)->centroid.getCoordY();
+					double centz = meta_ent.m_hbm_contours.Left_Thigh.at(j)->centroid.getCoordZ();
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
+					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
 //					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
 					angles_knee << "femur:" << j << "   " << tvalue*flexion_angle << endl;
 				}
@@ -2362,6 +2367,12 @@ namespace piper {
 				uparam << "Knee : " << endl;
 				uparam << j << "  " << tvalue << endl;
 				if (tvalue >= 0 && tvalue < 1){
+					double centx = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->centroid.getCoordX();
+					double centy = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->centroid.getCoordY();
+					double centz = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->centroid.getCoordZ();
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
+
 					if (j < 2){
 						Eigen::MatrixXd tvaluemat(1, 4);
 						tvaluemat << tvalue*tvalue*tvalue, tvalue*tvalue, tvalue, 1;
@@ -2372,18 +2383,16 @@ namespace piper {
 						vectors CC(ax, ay, az);
 						contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
 						cur_contour = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->contour_points;
-						double centx = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->centroid.getCoordX();
-						double centy = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->centroid.getCoordY();
-						double centz = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->centroid.getCoordZ();
-						vectors contours_parallel_axis_a1(centx,centy,centz);
-						vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
-						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a, contours_parallel_axis_b);
+						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
 //						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
 						angles_knee << "knee_upper:" << j << "   " << tvalue*flexion_angle << endl;
 
 					}
 					else{
-						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+
+						rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+						double angle_corr = flexion_angle - tvalue*flexion_angle;
+						rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a1, contours_parallel_axis_b1);
 						angles_knee << "knee_lower:" << j << "   " << tvalue*flexion_angle << endl;
 
 					}
@@ -2421,7 +2430,16 @@ namespace piper {
 				uparam << "aNKLE_TO_CALF : " << endl;
 				uparam << j << "  " << tvalue << endl;
 				if (tvalue > 0 && tvalue < 1){
-					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					double centx = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->centroid.getCoordX();
+					double centy = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->centroid.getCoordY();
+					double centz = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->centroid.getCoordZ();
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
+
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					double angle_corr = flexion_angle - tvalue*flexion_angle;
+					rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a1, contours_parallel_axis_b1);
+//					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
 					angles_knee << "tibia:" << j << "   " << tvalue*flexion_angle << endl;
 
 				}
@@ -7180,10 +7198,21 @@ namespace piper {
 				, 0, 0, 1, 0
 				, 1, 0, 0, 0;
 
-			P << 289.937 , -128.271 , -68.875   // p0
-				, 423.08 + 269.589 / 3, -138.72 + 27.377 / 3, -51.689 + 280.284 / 3    //p1
-				, 161.449, -0.357, -34.948    //p'0
-				, 269.589 , 27.377 , 280.284;   //p'1
+			double aglx, agly, aglz;
+			aglx = (269.589*269.589) + (27.377*27.377) + (280.284*280.284);
+			aglx = sqrt(aglx);
+
+/*			P << 289.937 - 161.449 / 3, -128.271 + 0.357 / 3, -68.875 + 34.948 / 3   // p0
+				, 423.08 + 269.589 / 3, -138.72 + 27.377 / 3, -51.689 + 280.284 / 3   //p1
+				, 161.449 * 4.8, -0.357 * 4.8, -34.948 * 4.8    //p'0
+				, 269.589 , 27.377   , 280.284   ;   //p'1
+				*/
+
+
+			P << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
+				, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
+				, 457.04715/1.5, -30.77372/1.5, -56.682649/1.5
+				, +206.63/1.2, +15.3426/1.2, 235.45/1.2;
 
 			A = M*P;
 			std::cout << "matrix a " << A << endl << endl;
@@ -7415,7 +7444,20 @@ namespace piper {
 			}
 			
 			proj_nodes << endl << "*END";
+
+			std::ofstream rotated_spline("rotated_spline.txt");
+			rotated_spline << "*NODE";
+			ut = 0;
+			for (int j = 0; j < knee_spline.size(); j++)
+			{
+				knee_spline.at(j) = repo.perform_rotation(knee_spline.at(j), ut*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+				cubic_tester << endl << setw(8) << knum++ << setw(16) << knee_spline.at(j)->getCoordX() << setw(16) << knee_spline.at(j)->getCoordY() << setw(16) << knee_spline.at(j)->getCoordZ();
+				ut = ut + .0625;
+			}
+			rotated_spline << endl << "*END";
 /*			double xau, yau, zau;
+
+
 
 			for (int j = 0; j<knee_spline.size(); j++)
 			{

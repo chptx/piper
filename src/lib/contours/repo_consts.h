@@ -52,6 +52,14 @@ static vectors femur_anatomical_axis_b=vectors(289.937,-128.271, -68.875);//chan
 static vectors tibia_anatomical_axis_a=vectors(692.669,-111.343,228.595);//changed (id : 7069439) near foot
 static vectors tibia_anatomical_axis_b=vectors(423.08,-138.72,-51.689);//changed (id : 7063804) near knee
 
+static vectors femur_twist_axis_a = vectors(434.65955, -109.00997, -57.960609);//changed   (node number: 7917721)  //knee
+static vectors femur_twist_axis_b = vectors(-22.387600, -78.236198, -1.277960);//changed  (node number: 7020724)  // hip
+
+
+static vectors calf_contours_twist_axis_a=vectors(658.25879,	-120.98758,	212.78880);//changed  // foot
+static vectors calf_contours_twist_axis_b=vectors(451.62830,	-136.33018,	-22.662910);//changed  // knee
+
+
 
 		/*
 		femur_flexion_axis_a   22893        -409.632        -166.804         58.5272
@@ -73,8 +81,8 @@ static vectors femur_flexion_axis_b = vectors(420.93900, -86.770103, -67.374702)
 
 
 		/*
-static vectors femur_twist_axis_a = vectors(434.65955, -109.00997, -57.960609);//changed   (node number: 7917721)
-static vectors femur_twist_axis_b = vectors(-22.387600, -78.236198, -1.277960);//changed  (node number: 7020724)
+static vectors femur_twist_axis_a = vectors(434.65955, -109.00997, -57.960609);//changed   (node number: 7917721)  //knee
+static vectors femur_twist_axis_b = vectors(-22.387600, -78.236198, -1.277960);//changed  (node number: 7020724)  // hip
 */
 
 
@@ -110,8 +118,8 @@ static vectors femur_anatomical_axis_b=vectors(289.937,-128.271,-68.875);//chang
 static vectors tibia_anatomical_axis_a=vectors(692.66888,	-111.34312,	228.59520);//changed
 static vectors tibia_anatomical_axis_b=vectors(423.07999,	-138.72031,	-51.689079);//changed
 
-static vectors calf_contours_twist_axis_a=vectors(658.25879,	-120.98758,	212.78880);//changed
-static vectors calf_contours_twist_axis_b=vectors(451.62830,	-136.33018,	-22.662910);//changed
+static vectors calf_contours_twist_axis_a=vectors(658.25879,	-120.98758,	212.78880);//changed  // hip
+static vectors calf_contours_twist_axis_b=vectors(451.62830,	-136.33018,	-22.662910);//changed  // knee
 
 */
 /**************Not Used*************/

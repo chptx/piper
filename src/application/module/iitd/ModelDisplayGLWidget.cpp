@@ -3272,7 +3272,6 @@ void ModelDisplayGLWidget::repositioning(){
 	case 4:{
 		//Elbow
 //		main_repo.tetgenerationop();
-
 		FEModel const& fem = Context::instance().project().model().fem(); //shortcut
 		FEModel& fem1 = Context::instance().project().model().fem(); //shortcut
 
@@ -3282,7 +3281,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 
-		/*
+		
 
 		
 		cout << "Starting Left Knee Repositioning\n";
@@ -3312,7 +3311,7 @@ void ModelDisplayGLWidget::repositioning(){
 		else{
 			Context::log() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << lendl;
 		}
-		*/
+		
 		
 		break;
 
