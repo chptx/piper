@@ -87,6 +87,7 @@ namespace piper {
 
 			void Left_Knee_Spline_Repositioning(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
+			void Left_Foot_Repos(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
 		};
 

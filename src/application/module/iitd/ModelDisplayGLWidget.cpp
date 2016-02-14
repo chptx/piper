@@ -3277,12 +3277,12 @@ void ModelDisplayGLWidget::repositioning(){
 
 		Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
 
-		main_repo.CubicBezier(fem1,m_meta);
+//@		main_repo.CubicBezier(fem1,m_meta);
 
 
-
+		main_repo.Left_Foot_Repos(flexion_angle, fem1, m_meta);
 		
-
+		/*
 		
 		cout << "Starting Left Knee Repositioning\n";
 
@@ -3311,7 +3311,7 @@ void ModelDisplayGLWidget::repositioning(){
 		else{
 			Context::log() << ERRORMSG << "Missing metadata name for Left Knee Repositioning" << lendl;
 		}
-		
+		*/
 		
 		break;
 

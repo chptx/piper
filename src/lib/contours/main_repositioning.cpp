@@ -7645,5 +7645,130 @@ namespace piper {
 
 
 		}
+
+		void MainRepositioning::Left_Foot_Repos(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent){
+
+			Eigen::Matrix4d M;
+			Eigen::Matrix4d N;
+			Eigen::MatrixXd P(4, 3);
+			Eigen::MatrixXd B(4, 3);
+			Eigen::MatrixXd A(4, 3);
+			N << -1, 3, -3, 1
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+			M << 2, -2, 1, 1
+				, -3, 3, -2, -1
+				, 0, 0, 1, 0
+				, 1, 0, 0, 0;
+
+			std::ofstream left_foot_conti("left_foot_conti.k");
+			int size = meta_ent.m_hbm_contours.Left_Foot.size();
+			meta_ent.m_hbm_contours.Left_Foot.at(0);
+			int knum = 0;
+			left_foot_conti << "*NODE";
+			for (int i = 0; i < meta_ent.m_hbm_contours.Left_Foot.at(size - 1)->contour_points.size(); i++){
+				left_foot_conti << endl << setw(8) << knum++ << setw(16) << meta_ent.m_hbm_contours.Left_Foot.at(size - 1)->contour_points.at(i)->getCoordX() << setw(16) << meta_ent.m_hbm_contours.Left_Foot.at(size - 1)->contour_points.at(i)->getCoordY() << setw(16) << meta_ent.m_hbm_contours.Left_Foot.at(size - 1)->contour_points.at(i)->getCoordZ();
+			}
+			left_foot_conti << endl << "*END";
+
+			std::ofstream right_foot_results("right_foot_results.k");
+			double t1x, t1y, t1z, p2x, p2y, p2z , t2x,t2y,t2z,t2sqrt , p1x , p1y , p1z;
+			
+			t2x = meta_ent.m_hbm_contours.Right_Foot.at(0)->centroid.getCoordX() - meta_ent.m_hbm_contours.Right_Foot.at(8)->centroid.getCoordX();
+			t2y = meta_ent.m_hbm_contours.Right_Foot.at(0)->centroid.getCoordY() - meta_ent.m_hbm_contours.Right_Foot.at(8)->centroid.getCoordY();
+			t2z = meta_ent.m_hbm_contours.Right_Foot.at(0)->centroid.getCoordZ() - meta_ent.m_hbm_contours.Right_Foot.at(8)->centroid.getCoordZ();
+
+			t2sqrt = t2x*t2x + t2y*t2y + t2z*t2z;
+			t2sqrt = sqrt(t2sqrt);
+			t2x = t2x / t2sqrt;
+			t2y = t2y / t2sqrt;
+			t2z = t2z / t2sqrt;
+
+			p1x = meta_ent.m_hbm_contours.Right_Foot.at(size - 1)->centroid.getCoordX();
+			p1y = meta_ent.m_hbm_contours.Right_Foot.at(size - 1)->centroid.getCoordY();
+			p1z = meta_ent.m_hbm_contours.Right_Foot.at(size - 1)->centroid.getCoordZ();
+
+
+			p2x = meta_ent.m_hbm_contours.Right_Foot.at(8)->centroid.getCoordX();
+			p2y = meta_ent.m_hbm_contours.Right_Foot.at(8)->centroid.getCoordY();
+			p2z = meta_ent.m_hbm_contours.Right_Foot.at(8)->centroid.getCoordZ();
+//			269.589, 27.377, 280.284
+			t1x = 0.69152;
+			t1y = 0.07022;
+			t1z = 0.7189;
+
+
+
+			P << p1x , p1y , p1z
+				, p2x , p2y , p2z
+				, t1x * 100 , t1y * 100 , t1z * 100
+				, t2x * 100 , t2y * 100 , t2z * 100;
+
+			A = M*P;
+			std::cout << "matrix a " << A << endl << endl;
+			std::cout << "matrix m " << M << endl << endl;
+			std::cout << "matrix n " << N << endl << endl;
+			std::cout << "matrix p " << P << endl << endl;
+
+			std::cout << endl << endl;
+
+			B = N.inverse()*M*P;
+
+			std::cout << "bezier points" << B;
+
+			std::cout << endl;
+
+
+			Eigen::MatrixXd U(4, 1);
+
+
+			Eigen::MatrixXd Bx(4, 1);
+			Eigen::MatrixXd By(4, 1);
+			Eigen::MatrixXd Bz(4, 1);
+
+			Bx << B(0, 0)
+				, B(1, 0)
+				, B(2, 0)
+				, B(3, 0);
+
+			By << B(0, 1)
+				, B(1, 1)
+				, B(2, 1)
+				, B(3, 1);
+
+			Bz << B(0, 2)
+				, B(1, 2)
+				, B(2, 2)
+				, B(3, 2);
+
+			std::vector<Node*> foot_spline;
+
+			double t = 0;
+			while (t <= 1){
+				Node* n1 = new Node;
+
+				Eigen::MatrixXd xt(1, 1), yt(1, 1), zt(1, 1);
+				Eigen::MatrixXd Ut(1, 4);
+				Ut << t*t*t, t*t, t, 1;
+				xt = Ut*N*Bx;
+				yt = Ut*N*By;
+				zt = Ut*N*Bz;
+				n1->setCoord(xt(0, 0), yt(0, 0), zt(0, 0));
+				foot_spline.push_back(n1);
+				t = t + .0625;
+
+
+			}
+
+			std::ofstream foot_us("footus.k");
+			foot_us << "*NODE";
+			knum = 0;
+			for (int j = 0; j < foot_spline.size(); j++){
+				foot_us << endl << setw(8) << knum++ << setw(16) << foot_spline.at(j)->getCoordX() << setw(16) << foot_spline.at(j)->getCoordY() << setw(16) << foot_spline.at(j)->getCoordZ();
+			}
+			foot_us << endl << "*END";
+		}
+
 }
 }
