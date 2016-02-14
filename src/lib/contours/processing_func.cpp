@@ -1073,6 +1073,48 @@ namespace piper {
 		}
 
 
+		Eigen::MatrixXd ProcessingFunc::Control_pts_bezier1(std::vector<hbm::Node*> bezier_vector_pts){
+
+			Eigen::Matrix4d cubic_tangent_mat; //M
+			Eigen::Matrix4d bezier_mat;  // N 
+			Eigen::MatrixXd ip_pts(4, 3);  // P
+			Eigen::MatrixXd B(4, 3);
+			Eigen::MatrixXd A(4, 3);
+
+			bezier_mat << -1, 3, -3, 1
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+			cubic_tangent_mat << 2, -2, 1, 1
+				, -3, 3, -2, -1
+				, 0, 0, 1, 0
+				, 1, 0, 0, 0;
+
+
+			///
+			/// Cubic tangent input Points
+			///
+						ip_pts << bezier_vector_pts.at(0)->getCoordX(), bezier_vector_pts.at(0)->getCoordY(), bezier_vector_pts.at(0)->getCoordZ()  // p0  Femur(knee) 1st control
+			, bezier_vector_pts.at(1)->getCoordX(), bezier_vector_pts.at(1)->getCoordY(), bezier_vector_pts.at(1)->getCoordZ()  // p0 Tibia(Knee) Last Control
+			, bezier_vector_pts.at(2)->getCoordX(), bezier_vector_pts.at(2)->getCoordY(), bezier_vector_pts.at(2)->getCoordZ()  // p0 tangent at first
+			, bezier_vector_pts.at(3)->getCoordX(), bezier_vector_pts.at(3)->getCoordY(), bezier_vector_pts.at(3)->getCoordZ();  // p0 tangent at last
+			
+			//			A = cubic_tangent_mat*bezier_mat;   //For coefficients of the cubic equation
+
+			///
+			/// Returns a matrix of Bezier Control Points
+			///
+			Eigen::MatrixXd Bezier_points;
+			Bezier_points = bezier_mat.inverse()*cubic_tangent_mat*ip_pts;
+
+			return Bezier_points;
+
+
+
+		}
+
+
 		std::vector<double> ProcessingFunc::getAbcdOfContourPlane(Contour cont){
 			
 			std::vector<double> abcd;

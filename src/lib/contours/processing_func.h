@@ -112,6 +112,8 @@ namespace piper {
 
 			Eigen::MatrixXd Control_pts_bezier(std::vector<hbm::Node*> bezier_vector_pts);
 
+			Eigen::MatrixXd Control_pts_bezier1(std::vector<hbm::Node*> bezier_vector_pts);
+
 			std::vector<double> getAbcdOfContourPlane(hbm::Contour);
 
 			double tparam_forrepos(Eigen::MatrixXd bezier_points, std::vector<double> abcd);
