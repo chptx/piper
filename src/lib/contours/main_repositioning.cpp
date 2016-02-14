@@ -7675,9 +7675,9 @@ namespace piper {
 			std::ofstream right_foot_results("right_foot_results.k");
 			double t1x, t1y, t1z, p2x, p2y, p2z , t2x,t2y,t2z,t2sqrt , p1x , p1y , p1z;
 			
-			t2x = meta_ent.m_hbm_contours.Right_Foot.at(0)->centroid.getCoordX() - meta_ent.m_hbm_contours.Right_Foot.at(8)->centroid.getCoordX();
-			t2y = meta_ent.m_hbm_contours.Right_Foot.at(0)->centroid.getCoordY() - meta_ent.m_hbm_contours.Right_Foot.at(8)->centroid.getCoordY();
-			t2z = meta_ent.m_hbm_contours.Right_Foot.at(0)->centroid.getCoordZ() - meta_ent.m_hbm_contours.Right_Foot.at(8)->centroid.getCoordZ();
+			t2x = meta_ent.m_hbm_contours.Right_Foot.at(0)->centroid.getCoordX() - meta_ent.m_hbm_contours.Right_Foot.at(7)->centroid.getCoordX();
+			t2y = meta_ent.m_hbm_contours.Right_Foot.at(0)->centroid.getCoordY() - meta_ent.m_hbm_contours.Right_Foot.at(7)->centroid.getCoordY();
+			t2z = meta_ent.m_hbm_contours.Right_Foot.at(0)->centroid.getCoordZ() - meta_ent.m_hbm_contours.Right_Foot.at(7)->centroid.getCoordZ();
 
 			t2sqrt = t2x*t2x + t2y*t2y + t2z*t2z;
 			t2sqrt = sqrt(t2sqrt);
@@ -7690,9 +7690,16 @@ namespace piper {
 			p1z = meta_ent.m_hbm_contours.Right_Foot.at(size - 1)->centroid.getCoordZ();
 
 
-			p2x = meta_ent.m_hbm_contours.Right_Foot.at(8)->centroid.getCoordX();
-			p2y = meta_ent.m_hbm_contours.Right_Foot.at(8)->centroid.getCoordY();
-			p2z = meta_ent.m_hbm_contours.Right_Foot.at(8)->centroid.getCoordZ();
+
+			int size1 = meta_ent.m_hbm_contours.Right_Ankle_to_Calf.size();
+			Node ar = meta_ent.m_hbm_contours.Right_Ankle_to_Calf.at(size1 - 2)->centroid_calculation();
+			p1x = ar.getCoordX();
+			p1y = ar.getCoordY();
+			p1z = ar.getCoordZ();
+
+			p2x = meta_ent.m_hbm_contours.Right_Foot.at(7)->centroid.getCoordX();
+			p2y = meta_ent.m_hbm_contours.Right_Foot.at(7)->centroid.getCoordY();
+			p2z = meta_ent.m_hbm_contours.Right_Foot.at(7)->centroid.getCoordZ();
 //			269.589, 27.377, 280.284
 			t1x = 0.69152;
 			t1y = 0.07022;
@@ -7703,7 +7710,7 @@ namespace piper {
 			P << p1x , p1y , p1z
 				, p2x , p2y , p2z
 				, t1x * 100 , t1y * 100 , t1z * 100
-				, t2x * 100 , t2y * 100 , t2z * 100;
+				, t2x * 140 , t2y * 140 , t2z * 140;
 
 			A = M*P;
 			std::cout << "matrix a " << A << endl << endl;
@@ -7828,15 +7835,15 @@ namespace piper {
 
 			double t1x, t1y, t1z, p2x, p2y, p2z, t2x, t2y, t2z, t2sqrt, p1x, p1y, p1z;
 
-			t2x = meta_ent.m_hbm_contours.Right_Foot.at(0)->centroid.getCoordX() - meta_ent.m_hbm_contours.Right_Foot.at(8)->centroid.getCoordX();
-			t2y = meta_ent.m_hbm_contours.Right_Foot.at(0)->centroid.getCoordY() - meta_ent.m_hbm_contours.Right_Foot.at(8)->centroid.getCoordY();
-			t2z = meta_ent.m_hbm_contours.Right_Foot.at(0)->centroid.getCoordZ() - meta_ent.m_hbm_contours.Right_Foot.at(8)->centroid.getCoordZ();
+			t2x = meta_ent.m_hbm_contours.Right_Foot.at(0)->centroid.getCoordX() - meta_ent.m_hbm_contours.Right_Foot.at(7)->centroid.getCoordX();
+			t2y = meta_ent.m_hbm_contours.Right_Foot.at(0)->centroid.getCoordY() - meta_ent.m_hbm_contours.Right_Foot.at(7)->centroid.getCoordY();
+			t2z = meta_ent.m_hbm_contours.Right_Foot.at(0)->centroid.getCoordZ() - meta_ent.m_hbm_contours.Right_Foot.at(7)->centroid.getCoordZ();
 
 			t2sqrt = t2x*t2x + t2y*t2y + t2z*t2z;
 			t2sqrt = sqrt(t2sqrt);
-			t2x = t2x / t2sqrt * 100;
-			t2y = t2y / t2sqrt * 100;
-			t2z = t2z / t2sqrt * 100;
+			t2x = t2x / t2sqrt * 140;
+			t2y = t2y / t2sqrt * 140;
+			t2z = t2z / t2sqrt * 140;
 
 //			int size = meta_ent.m_hbm_contours.Right_Foot.size();
 //			p1x = meta_ent.m_hbm_contours.Right_Foot.at(size - 1)->centroid.getCoordX();
@@ -7852,9 +7859,9 @@ namespace piper {
 
 			std::cout << size << "     " << p1x << "      " << p1y << "     " << p1z << endl;
 
-			p2x = meta_ent.m_hbm_contours.Right_Foot.at(8)->centroid.getCoordX();
-			p2y = meta_ent.m_hbm_contours.Right_Foot.at(8)->centroid.getCoordY();
-			p2z = meta_ent.m_hbm_contours.Right_Foot.at(8)->centroid.getCoordZ();
+			p2x = meta_ent.m_hbm_contours.Right_Foot.at(7)->centroid.getCoordX();
+			p2y = meta_ent.m_hbm_contours.Right_Foot.at(7)->centroid.getCoordY();
+			p2z = meta_ent.m_hbm_contours.Right_Foot.at(7)->centroid.getCoordZ();
 			//			269.589, 27.377, 280.284
 			std::cout << "hey1" << endl;
 			t1x = 0.69152 * 100;
@@ -7870,7 +7877,7 @@ namespace piper {
 
 			std::vector<Node*> bezier_vector_pts;
 			bezier_vector_pts.push_back(&meta_ent.m_hbm_contours.Right_Ankle_to_Calf.at(size - 2)->centroid);
-			bezier_vector_pts.push_back(&meta_ent.m_hbm_contours.Right_Foot.at(8)->centroid);
+			bezier_vector_pts.push_back(&meta_ent.m_hbm_contours.Right_Foot.at(7)->centroid);
 			bezier_vector_pts.push_back(tangent1);
 			bezier_vector_pts.push_back(tangent2);
 
@@ -7928,7 +7935,7 @@ namespace piper {
 				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
 				uparam << "Foot : " << endl;
 				uparam << j << "  " << tvalue << endl;
-				if (tvalue >= 0 && tvalue < 1){
+				if (tvalue >= 0 && tvalue <= 1){
 					double centx = meta_ent.m_hbm_contours.Right_Foot.at(j)->centroid.getCoordX();
 					double centy = meta_ent.m_hbm_contours.Right_Foot.at(j)->centroid.getCoordY();
 					double centz = meta_ent.m_hbm_contours.Right_Foot.at(j)->centroid.getCoordZ();
@@ -7949,7 +7956,7 @@ namespace piper {
 						angles_knee << "foot_upper:" << j << "   " << tvalue*flexion_angle << endl;
 
 					}
-					if(j == 9 || j == 10 || j ==11){
+					if(j == 8 ||j == 9 || j == 10 || j ==11){
 
 						rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, foot_flexion_axis_a_right, foot_flexion_axis_b_right);
 						double angle_corr = flexion_angle - tvalue*flexion_angle;

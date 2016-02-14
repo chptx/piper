@@ -3279,7 +3279,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 //@		main_repo.CubicBezier(fem1,m_meta);
 
-//@		main_repo.Left_Foot_Repos(flexion_angle, fem1, m_meta);
+		main_repo.Left_Foot_Repos(flexion_angle, fem1, m_meta);
 
 
 		main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
