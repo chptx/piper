@@ -7768,7 +7768,18 @@ namespace piper {
 				foot_us << endl << setw(8) << knum++ << setw(16) << foot_spline.at(j)->getCoordX() << setw(16) << foot_spline.at(j)->getCoordY() << setw(16) << foot_spline.at(j)->getCoordZ();
 			}
 			foot_us << endl << "*END";
+
+
+
+
 		}
+
+
+
+		void rightFootRepos(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent) {
+
+		}
+
 
 }
 }
