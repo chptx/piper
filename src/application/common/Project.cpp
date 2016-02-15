@@ -16,6 +16,11 @@
 
 namespace piper {
 
+Project::Project(std::string const& projectFile)
+{
+    read(projectFile);
+}
+
 void Project::clear()
 {
     m_bodyDimDBFileName.clear();

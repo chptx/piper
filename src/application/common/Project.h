@@ -33,6 +33,7 @@ class PIPERCOMMON_EXPORT Project
 
 public:
     Project() {}
+    Project(std::string const& projectFile);
 
     /// @return the current hbm::HumanBodyModel
     hbm::HumanBodyModel& model() { return m_model; }

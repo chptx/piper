@@ -42,6 +42,10 @@ public:
 
 class Project {
 public:
+
+    Project();
+    Project(std::string const& projectFile);
+
     piper::hbm::HumanBodyModel& model();
     piper::hbm::EnvironmentModels& environment();
     piper::hbm::TargetList& target();
