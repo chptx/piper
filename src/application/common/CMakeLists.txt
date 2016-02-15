@@ -10,7 +10,6 @@ set(HEADER_FILES
     message.h
     Context.h
     Project.h
-    BatchEngine.h
     XMLValidationProcess.h
     ModuleParameter.h
 )
@@ -19,7 +18,6 @@ set(SOURCE_FILES
     message.cpp
     Context.cpp
     Project.cpp
-    BatchEngine.cpp
     XMLValidationProcess.cpp
     ModuleParameter.cpp
 )

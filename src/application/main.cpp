@@ -8,6 +8,8 @@
 #include <Python.h>
 //#endif
 
+#include <cstdio>
+
 #include <QString>
 #include <QApplication>
 #include <QCommandLineParser>
@@ -29,7 +31,6 @@
 
 #include <common/message.h>
 #include <common/Context.h>
-#include <common/BatchEngine.h>
 
 #include <module/check/Check.h>
 #include <module/kriging/Kriging.h>
@@ -88,24 +89,30 @@ int main(int argc, char *argv[])
     argumentParser.setApplicationDescription("Piper application");
     argumentParser.addHelpOption();
     argumentParser.addVersionOption();
-    QCommandLineOption batchOption(QStringList() << "batch",
-                                   QCoreApplication::translate("main", "Start in batch mode"),
-                                   QCoreApplication::translate("main", "script"));
+    QCommandLineOption batchOption(QStringList() << "batch" << "b",
+                                   QCoreApplication::translate("main", "Start in batch mode."));
     argumentParser.addOption(batchOption);
-    argumentParser.addPositionalArgument("file", "Project file to open","[path]");
+    argumentParser.addPositionalArgument("file", "Optionnal project file (.ppj) | In batch mode mandatory python script (.py).","[path]");
 
     argumentParser.process(app);
 
     if (argumentParser.isSet(batchOption)) {
-        // batch mode
+        /*
+         * batch mode
+         */
+        if (argumentParser.positionalArguments().size()!=1) {
+            argumentParser.showHelp(-1);
+        }
+        QString scriptFile = argumentParser.positionalArguments().first();
+        FILE *fp = fopen(scriptFile.toUtf8(), "r");
+        int errorCode = PyRun_SimpleFileExFlags(fp, scriptFile.toUtf8(), true, nullptr);
 
-        // TODO: take care of log in batch mode
-        // execute the script
-        BatchEngine::instance().run(argumentParser.value(batchOption));
-		return app.exec();
+        exit(errorCode);
     }
     else {
-        // interactive mode
+        /*
+         * interactive mode
+         */
 
         // plugin initialization
         QString pluginPath("SofaQtQuickGUI");
