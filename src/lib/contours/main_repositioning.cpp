@@ -7916,6 +7916,50 @@ namespace piper {
 				, -3, 3, 0, 0
 				, 1, 0, 0, 0;
 
+
+
+
+
+
+			int size_right_ankle = meta_ent.m_hbm_contours.Right_Ankle_to_Calf.size();		/*!< Size of Left Foot Contours */
+			for (int j = size_right_ankle - 2; j<size_right_ankle; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = meta_ent.m_hbm_contours.Right_Ankle_to_Calf.at(j)->contour_points;
+				meta_ent.m_hbm_contours.Right_Ankle_to_Calf.at(j)->modified_contour_points = rotated_contour;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes.push_back(**it);
+					meta_ent.m_hbm_contours.Right_Ankle_to_Calf.at(j)->initial_contour_points.push_back(**it);
+				}
+
+				abcd_contplane = repo.getAbcdOfContourPlane(*meta_ent.m_hbm_contours.Right_Ankle_to_Calf.at(j));
+				test_abcd << "abcd_contplane right_ankle" << abcd_contplane.at(0) << "    1:" << abcd_contplane.at(1) << "    2:" << abcd_contplane.at(2) << "      3:" << abcd_contplane.at(3) << endl;
+				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
+				uparam << "Right_ankle : " << endl;
+				uparam << j << "  " << tvalue << endl;
+				Node arac = meta_ent.m_hbm_contours.Right_Ankle_to_Calf.at(j)->centroid_calculation();
+				double centxrac = arac.getCoordX();
+				double centyrac = arac.getCoordY();
+				double centzrac = arac.getCoordZ();
+				vectors contours_parallel_axis_a1rac(centxrac, centyrac, centzrac);
+				vectors contours_parallel_axis_b1rac = contours_parallel_axis_a1rac + foot_flexion_axis_b_right - foot_flexion_axis_a_right;
+//						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
+				angles_knee << "Right_ankle:" << j << "   " << tvalue*flexion_angle << endl;
+				if (tvalue >= 0 && tvalue <= 1){
+					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1rac, contours_parallel_axis_b1rac);
+				}
+
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes_final.push_back(**it);
+					meta_ent.m_hbm_contours.Right_Ankle_to_Calf.at(j)->final_contour_points.push_back(**it);
+				}
+				meta_ent.m_hbm_contours.Right_Ankle_to_Calf.at(j)->modified_contour_points = rotated_contour;
+				std::cout << "hey6" << endl;
+
+			}
+
+			std::cout << "hey5" << endl;
+
+
 			/**
 			* Step 7
 			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Knee Lower Contours  )
@@ -7924,12 +7968,15 @@ namespace piper {
 			*/
 			size_t = meta_ent.m_hbm_contours.Right_Foot.size();		/*!< Size of Left Foot Contours */
 			for (int j = 0; j<size_t; j++){
+				std::cout << "hey3" << endl;
+
 				vector<Node*> cur_contour, rotated_contour;
 				cur_contour = meta_ent.m_hbm_contours.Right_Foot.at(j)->contour_points;
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					flexion_lknee_nodes.push_back(**it);
 					meta_ent.m_hbm_contours.Right_Foot.at(j)->initial_contour_points.push_back(**it);
 				}
+				std::cout << "hey4" << endl;
 				abcd_contplane = repo.getAbcdOfContourPlane(*meta_ent.m_hbm_contours.Right_Foot.at(j));
 				test_abcd << "abcd_contplane0" << abcd_contplane.at(0) << "    1:" << abcd_contplane.at(1) << "    2:" << abcd_contplane.at(2) << "      3:" << abcd_contplane.at(3) << endl;
 				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
@@ -7980,6 +8027,9 @@ namespace piper {
 					
 			
 	
+
+
+
 
 
 			/**

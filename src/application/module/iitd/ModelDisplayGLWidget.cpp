@@ -3393,6 +3393,7 @@ void ModelDisplayGLWidget::repositioning(){
 		Context::log() << "Left Knee Repositioning starts for angle " << flexion_angle << lendl;
 
 		main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
+		main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING);
 
 
 		//					act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
@@ -3451,7 +3452,20 @@ void ModelDisplayGLWidget::repositioning(){
 
 	}
 	case 6:{
-		//Neck
+		//Right Foot
+
+		FEModel const& fem = Context::instance().project().model().fem(); //shortcut
+		FEModel& fem1 = Context::instance().project().model().fem(); //shortcut
+
+		Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
+
+		//@		main_repo.CubicBezier(fem1,m_meta);
+
+//@		main_repo.Left_Foot_Repos(flexion_angle, fem1, m_meta);
+
+
+		main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
+
 		break;
 	}
 	}
