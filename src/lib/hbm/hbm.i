@@ -154,6 +154,11 @@ public:
 class FEModel {
 public:
 
+    std::size_t getNbNode() const;
+    std::size_t getNbElement1D() const;
+    std::size_t getNbElement2D() const;
+    std::size_t getNbElement3D() const;
+
     piper::hbm::Node const& getNode(const Id& id) const;
     piper::hbm::Element2D const& getElement2D(const Id& id) const;
     piper::hbm::Element3D const& getElement3D(const Id& id) const;
