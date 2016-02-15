@@ -6,7 +6,6 @@
 #include "Metadata.h"
 #include "ParserModelFile.h"
 #include "types.h"
-#include "MeshLoaderVTK.h"
 #include "IdRegistrator.h"
 
 #include <stack>
@@ -22,6 +21,42 @@ namespace piper {
 		FEModel::~FEModel() {
 			//clear();
 		}
+
+	/*	FEModel& FEModel::operator=(const FEModel& other) {
+
+			// ------------- private member --------------
+			m_meshdefnid = other.m_meshdefnid;
+			m_meshdefindex = other.m_meshdefindex;
+			m_meshdefstate = &m_meshdefnid;
+
+			m_isFEmodel = other.m_isFEmodel; // flag: true = femodel generated from FE file parsing
+
+			m_map_restorenid.clear();
+			m_map_restorenid.insert(other.m_map_restorenid.begin(), other.m_map_restorenid.end());
+
+			/// all these have defined operator= that copies the data from the containers, so should be ok?
+			m_gnodes = other.m_gnodes;
+			m_gelem3d = other.m_gelem3d;
+			m_gelem2d = other.m_gelem2d;
+			m_gelem1d = other.m_gelem1d;
+			m_ggroup = other.m_ggroup;
+			m_nodes = other.m_nodes;
+			m_elem3D = other.m_elem3D;
+			m_elem2D = other.m_elem2D;
+			m_elem1D = other.m_elem1D;
+			m_frames = other.m_frames;
+			m_parameters = other.m_parameters;
+
+			m_registorNode = other.m_registorNode;
+			m_registorElement1D = other.m_registorElement1D;
+			m_registorElement2D = other.m_registorElement2D;
+			m_registorElement3D = other.m_registorElement3D;
+			m_registorGroup = other.m_registorGroup;
+			m_registorFrame = other.m_registorFrame;
+			m_registorModelparameter = other.m_registorModelparameter;
+			std::cout << "assignement called" << endl;
+			return *this;
+		}*/
 
 		vector< Id> FEModel::getListNid() const {
 			return m_meshdefstate->getListNid(this);
@@ -130,12 +165,14 @@ namespace piper {
 		void FEModel::parseMesh( std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, bool whole) {
 			// parse mesh file
             parser::ParserModelFile* p = new parser::ParserModelFile( formatrulesFile, modelrulesFile);
-            this->parse( p, sourceModelFile, whole);
+			this->parse(p, sourceModelFile, whole);
             delete p;
 		}
 
 		void FEModel::parse(parser::ParserModelFile* p, const std::string filename, bool whole) {
-			p->doParsing( this, filename, whole);
+			p->doParsing(this, filename, whole);
+			// init vtk representation
+			vtk_representation = FEModelVTK(*this);
 		}
 
 		void FEModel::update(const Metadata& metadata, const std::string& targetdirectory) {
@@ -651,6 +688,11 @@ namespace piper {
             return (m_nodes.getEntity(id) != NULL);
         }
 
+		void FEModel::nodesChanged()
+		{
+			vtk_representation.setPoints(*this); // propagate the changes to the vtk_rep
+		}
+
 
 		Element1D const& FEModel::getElement1D(const Id& id) const {
 			return *m_elem1D.getEntity(id);
@@ -796,8 +838,7 @@ namespace piper {
 			//setMeshDef_INDEX();
 			//modelwriter->write( filemesh, this);
 			//setMeshDef_NID();
-            vtkUnstructuredGridPIPER vtkMesh(*this);
-            vtkMesh.write(filemesh);
+            vtk_representation.write(filemesh);
 
 		}
 
@@ -905,10 +946,11 @@ namespace piper {
 			// clear data structure before reading
 			//clear();
 			//modelreader->read( file, this);
-            vtkUnstructuredGridPIPER vtkMesh(*this);
-            vtkMesh.read(file);
-            vtkMesh.updateFEmodelNode(*this);
-            vtkMesh.updateFEmodelElement(*this);
+
+			vtk_representation = FEModelVTK(); // reiniti vtkRep
+			vtk_representation.read(file);
+			vtk_representation.generateFEmodelNodes(*this);
+			vtk_representation.generateFEmodelElements(*this);
 		}
 
 		void FEModel::readModelMetadata(const std::string& filemetadata) {

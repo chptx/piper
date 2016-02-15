@@ -70,7 +70,7 @@ namespace piper {
 
 		class HBM_EXPORT Element3D: public Element<Element3D> {
 			//friend class ModelReader;
-            friend class vtkUnstructuredGridPIPER;
+            friend class FEModelVTK;
         public:
 			Element3D();
             virtual ~Element3D() {}
@@ -86,7 +86,7 @@ namespace piper {
 
 		class HBM_EXPORT Element2D: public Element<Element2D> {
 			//friend class ModelReader;
-            friend class vtkUnstructuredGridPIPER;
+            friend class FEModelVTK;
         public:
 			Element2D();
             virtual ~Element2D() {}
@@ -104,7 +104,7 @@ namespace piper {
 
 		class HBM_EXPORT Element1D: public Element<Element1D> {
 			//friend class ModelReader;
-            friend class vtkUnstructuredGridPIPER;
+            friend class FEModelVTK;
         public:
 			Element1D();
             virtual ~Element1D() {}

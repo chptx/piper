@@ -16,9 +16,6 @@
 #include <vector>
 #include "Node.h"
 
-
-
-
 namespace piper {
 	namespace hbm {
 

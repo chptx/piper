@@ -10,6 +10,9 @@ link_directories(${Boost_LIBRARY_DIRS}) # should not be required ${Boost_LIBRARY
 find_package(PythonLibs REQUIRED)
 include_directories(${PYTHON_INCLUDE_PATH})
 
+find_package(VTK REQUIRED)
+include(${VTK_USE_FILE})
+
 include_directories(.)
 
 add_subdirectory(common)
@@ -17,6 +20,8 @@ add_subdirectory(common)
 set(HEADER_FILES
     module/check/Check.h
     module/sofaDisplay/SofaDisplay.h
+    module/vtkDisplay/QVTKFramebufferObjectItem.h
+    module/vtkDisplay/VtkDisplay.h
     module/kriging/Kriging.h
     module/scalingParameter/ScalingParameter.h
     module/meshOptimizing/meshOptimizing.h
@@ -36,6 +41,8 @@ set(SOURCE_FILES
     module/check/Check.cpp
     module/sofaDisplay/SofaDisplay.cpp
     module/kriging/Kriging.cpp
+    module/vtkDisplay/QVTKFramebufferObjectItem.cpp
+    module/vtkDisplay/VtkDisplay.cpp
     module/scalingParameter/ScalingParameter.cpp
     module/meshOptimizing/meshOptimizing.cpp
 	module/iitd/iitd.cpp
@@ -60,6 +67,7 @@ set(QML_FILES
     module/sofaDisplay/DisplayOptionsTab.qml
     module/sofaDisplay/DisplayToolsTab.qml
     module/sofaDisplay/QualityOptionsTab.qml
+    module/vtkDisplay/vtkDisplay.qml
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
 #    module/sofaPositioning/sofaPositioningFEM.qml

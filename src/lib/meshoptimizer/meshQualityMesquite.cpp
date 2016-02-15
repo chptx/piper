@@ -5,9 +5,11 @@
 
 #define BOOST_FILESYSTEM_NO_DEPRECATED
 #include <boost/filesystem.hpp>
-
+#include <boost/function.hpp>
+#include <boost/operators.hpp>
 #include <iostream>
 #include <fstream>
+
 
 using namespace Eigen;
 
@@ -49,7 +51,9 @@ namespace piper {
             Mesquite2::MeshDomainAssoc mesh_domain = Mesquite2::MeshDomainAssoc(m_mesh, 0/*&myPlanar*/);
 
             Mesquite2::UntangleBetaQualityMetric untangle_metric(1e-8);
-            Mesquite2::QualityAssessor qa(&untangle_metric, 0, 0.0, false, QualityMetrics_str[(unsigned int)QualityMetrics::MESQUITE_UntangleBeta].c_str(), true, QualityMetrics_str[(unsigned int)QualityMetrics::MESQUITE_Inverted].c_str());
+            Mesquite2::QualityAssessor qa(&untangle_metric, 0, 0.0, false, 
+				QualityMetrics_str[(unsigned int)QualityMetrics::MESQUITE_UntangleBeta].c_str(), 
+				true, QualityMetrics_str[(unsigned int)QualityMetrics::MESQUITE_Inverted].c_str());
 
             //Mesquite2::QualityAssessor qa(false, false, QualityMetrics_str[(unsigned int)QualityMetrics::MESQUITE_Inverted].c_str(), "myAssessor");
             //if (isValidMetrics(QualityMetrics::MESQUITE_UntangleBeta)) {
@@ -198,7 +202,6 @@ namespace piper {
                 return false;
             // get element handle for id
             Mesquite2::MsqError err;
-            Mesquite2::TagHandle tag_eid = m_mesh->tag_get("eid", err);
             Mesquite2::Mesh::ElementHandle elementH;
             if (!m_mesh->getElementHandle(elementH, id, err))
                 return false;
@@ -283,13 +286,24 @@ namespace piper {
                 return true;
             else return false;
         }
+
+       
         
-        
-        bool meshQualityMesquite::findmetricsbelow_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid)  const{
+		/// <summary>
+		/// Finds all elements E for which [(E.metric (compareOperation) threshold) == true]. used by the user functions findmetricbelow/equal etc.
+		/// </summary>
+		/// <param name="metric">The metric.</param>
+		/// <param name="threshold">The threshold.</param>
+		/// <param name="vid">The vid.</param>
+		/// <param name="compareOperation">The compare operation. See http://www.cplusplus.com/reference/functional/ for a reference list of acceptable operators.</param>
+		/// <returns>False in case of a Mesquite error or invalid metrics.</returns>
+		bool meshQualityMesquite::findmetrics_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid,
+			std::function<bool(double, double)> compareOperation)  const{
             // 
             if (!isValidMetrics(metric))
                 return false;
             //
+
             Mesquite2::MsqError err;
             // get all element handle
             std::vector<Mesquite2::Mesh::ElementHandle> elementH;
@@ -309,82 +323,16 @@ namespace piper {
             int count = 0;
             VId::const_iterator iteid = eid.begin();
             for (std::vector<double>::const_iterator it = metricvalues.begin(); it != metricvalues.end(); ++it) {
-                if (*it <= threshold)
-                    vid.push_back(*iteid);
+				if (compareOperation(*it, threshold))
+					vid.push_back(*iteid);				
                 iteid++;
             }
             if (!MSQ_CHKERR(err))
                 return true;
             else return false;
+			
         }
 
-        bool meshQualityMesquite::findmetricsabove_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid)  const{
-
-            // 
-            if (!isValidMetrics(metric))
-                return false;
-            //
-            Mesquite2::MsqError err;
-            // get all element handle
-            std::vector<Mesquite2::Mesh::ElementHandle> elementH;
-            m_mesh->get_all_elements(elementH, err);
-            // get eid tag data
-            VId eid;
-            eid.resize(m_mesh->getNumberElements());
-            Mesquite2::TagHandle tag_eid = m_mesh->tag_get("eid", err);
-            m_mesh->tag_get_element_data(tag_eid, m_mesh->getNumberElements(), &elementH[0], &eid[0], err);
-            //// get metric values
-            //std::vector<double> metricvalues;
-            //getQualityMetrics_3D(metric, eid, metricvalues);
-            //
-            std::vector<double> metricvalues;
-            getQualityMetrics_3D(metric, metricvalues);
-            //
-            int count = 0;
-            VId::const_iterator iteid = eid.begin();
-            for (std::vector<double>::const_iterator it = metricvalues.begin(); it != metricvalues.end(); ++it) {
-                if (*it >= threshold)
-                    vid.push_back(*iteid);
-                iteid++;
-            }
-            if (!MSQ_CHKERR(err))
-                return true;
-            else return false;
-        }
-
-        bool meshQualityMesquite::findmetricsequal_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid)  const{
-
-            // 
-            if (!isValidMetrics(metric))
-                return false;
-            //
-            Mesquite2::MsqError err;
-            // get all element handle
-            std::vector<Mesquite2::Mesh::ElementHandle> elementH;
-            m_mesh->get_all_elements(elementH, err);
-            // get eid tag data
-            VId eid;
-            eid.resize(m_mesh->getNumberElements());
-            Mesquite2::TagHandle tag_eid = m_mesh->tag_get("eid", err);
-            m_mesh->tag_get_element_data(tag_eid, m_mesh->getNumberElements(), &elementH[0], &eid[0], err);
-            //// get metric values
-            //std::vector<double> metricvalues;
-            //getQualityMetrics_3D(metric, eid, metricvalues);
-            //
-            std::vector<double> metricvalues;
-            getQualityMetrics_3D(metric, metricvalues);
-            //
-            int count = 0;
-            VId::const_iterator iteid = eid.begin();
-            for (std::vector<double>::const_iterator it = metricvalues.begin(); it != metricvalues.end(); ++it) {
-                if (*it == threshold)
-                    vid.push_back(*iteid);
-                iteid++;
-            }
-            if (!MSQ_CHKERR(err))
-                return true;
-            else return false;
-        }
 
         double meshQualityMesquite::getMaxValueMetric3D(QualityMetrics const& metric) const {
             std::vector<double> values;

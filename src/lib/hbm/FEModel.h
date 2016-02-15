@@ -26,8 +26,8 @@
 #include "FEModelParameter.h"
 #include "IdRegistrator.h"
 #include "types.h"
-#include "Metadata.h"
 #include "target.h"
+#include <lib/hbm/FEModelVTK.h>
 
 namespace piper {
     namespace hbm {
@@ -37,11 +37,10 @@ namespace piper {
         }
         //class ModelWriter;
         //class ModelReader;
-        class vtkUnstructuredGridPIPER;
         enum class FE_FORMAT{ UNDEFINED = 0, LS_DYNA, SIZE }; // SIZE must be the last element
 
         const std::array<std::string, 2> FE_FORMAT_str = { "undefined", "lsdyna" };
-
+		
 
         /**
          * @brief The FEmodel class stores a Finite Element
@@ -55,17 +54,15 @@ namespace piper {
             friend class MeshDefNID;
             friend class MeshDefINDEX;
             friend class parser::Associationparameter; //\todo erwan: bad design....
-            friend vtkUnstructuredGridPIPER;
-
-
-
 
         public:
             // ------------- Constructor --------------
-            FEModel() : m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid), m_isFEmodel(false) {}
+            FEModel() : m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid),
+				m_isFEmodel(false), vtk_representation() {}
             // ------------- Copy-constructor --------------
 
             // ------------- Assignment operator --------------
+		//	FEModel& operator=(const FEModel& other);
 
             // ------------- Destructor --------------
             ~FEModel();
@@ -141,7 +138,11 @@ namespace piper {
             Nodes& getNodes() { return m_nodes; }
             bool hasNode(const Id& id) const;
             Node const& getNode(const Id& id) const;
-            Node& getNode(const Id& id);
+            Node& getNode(const Id& id);			
+			/// <summary>
+			/// Notifies the FEModel that its nodes have been modified from the outside - used to propagate the changes to the vtk representation.
+			/// </summary>
+			void nodesChanged();
             /** @brief : returns the max node id (piper or vendor) currently used in FEModel.
             *
             * the max node id is relative to the id definition mode set by setMeshDef_TYPE
@@ -318,6 +319,12 @@ namespace piper {
             void setMeshDef_NID();
             void setMeshDef_INDEX();
 
+			/// <summary>
+			/// Returns the vtk representation of the geometry of this FEModel
+			/// </summary>
+			/// <returns>The vtk representation</returns>
+			FEModelVTK *getFEModelVTK() { return &vtk_representation; }
+        
             VId freenodes() const;
 
         private:
@@ -375,7 +382,7 @@ namespace piper {
             IdRegistrator<Group, GroupGroups> m_registorGroupGroup;
             IdRegistrator<Frame, Frame> m_registorFrame;
             IdRegistrator<FEModelParameter, FEModelParameter> m_registorModelparameter;
-
+            FEModelVTK vtk_representation; //the geometry of this FEModel repres
             template<typename T, typename TT>
             static void parseIdXml(tinyxml2::XMLElement* element, IdRegistrator<T, TT>& registrator, FEModel* femodel);
 

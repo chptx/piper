@@ -14,7 +14,6 @@
 #endif
 
 
-
 namespace piper {
 	namespace contours {
 

@@ -1,8 +1,10 @@
 import QtQuick 2.3
 import QtQuick.Controls 1.2
-import QtQuick.Layouts 1.0
-import QtQuick.Dialogs 1.0
+import QtQuick.Layouts 1.1
+import QtQuick.Dialogs 1.1
 import piper.meshOptimizing 1.0
+import VtkQuick 1.0
+import piper.VtkDisplay 1.0
 
 
 
@@ -20,18 +22,34 @@ Item {
 
     SplitView {
         anchors.fill: parent
-        orientation: Qt.Horizontal
+		orientation: Qt.Horizontal
+		 Rectangle{
+			id: visDisplay
+			Layout.minimumWidth : 400
+			Layout.fillHeight : true
+			Layout.fillWidth : true
+			color : "black"
+			Component.onCompleted : {
+				visible = false;
+			}
+			VtkRenderWindow{
+				id: myVtkRenderWindow
+				anchors.fill : parent
+			}
+
+		}
         Rectangle {
             Layout.minimumWidth: 400
             Layout.fillHeight: true
             Layout.fillWidth: true
-            id:rect
+			anchors.fill: parent
+			id:rect
             TableView {
                 id: tablevtk
                 Layout.minimumWidth: rect.width
                 Layout.fillHeight: true
                 Layout.fillWidth: true
-                anchors.fill: rect
+                anchors.fill: parent
                 selectionMode:SelectionMode.NoSelection
                 model: myMeshoptimizing.getModel()
                 visible: true
@@ -121,12 +139,34 @@ Item {
                     visible: false
                 } // TableViewColumn
             } // TableView Mesquite
-
+			TableView {
+				id: tablesurfsmooth
+				Layout.minimumWidth : rect.width
+				Layout.fillHeight : true
+				Layout.fillWidth : true
+				anchors.fill : rect
+				selectionMode : SelectionMode.NoSelection
+				model : myMeshoptimizing.getModel()
+				visible : false
+				  //itemDelegate: editableDelegate
+				 TableViewColumn{
+					id: partidsurfsmooth
+					role: "Part Id"
+					title: "Part Id"
+					movable: false
+					resizable: true
+				} // TableViewColumn
+				TableViewColumn{
+					id: partnamesurfsmooth
+					role : "Part Name"
+					title : "Part Name"
+					movable : false
+					resizable : true
+				} // TableViewColumn
+			} // TableView surfsmooth
         }//Rectangle
 
-
-
-        Rectangle {
+		Rectangle {
             id: optimGUI
             width: 300
             color: "#aaa2a2"
@@ -135,10 +175,21 @@ Item {
             anchors.top: parent.top
             anchors.right: parent.right
 
+			Button{
+				id: switchVisPanel
+				anchors.top : optimGUI.top
+				anchors.topMargin : 10
+				anchors.right : optimGUI.right
+				anchors.rightMargin : 10
+				anchors.left : optimGUI.left
+				anchors.leftMargin : 10
+				action : switchVisPanelAction
+			}
+
             ComboBox {
                 id: selectMetric
-                model: [ "VTK", "Mesquite" ]
-                anchors.top: optimGUI.top
+                model: [ "VTK", "Mesquite", "Surface smoothing" ]
+				anchors.top : switchVisPanel.bottom
                 anchors.topMargin: 10
                 anchors.right: optimGUI.right
                 anchors.rightMargin: 10
@@ -149,7 +200,9 @@ Item {
                     if(myMeshoptimizing.metric==="VTK")
                         selectMetric.currentIndex=0
                     else if (myMeshoptimizing.metric==="Mesquite")
-                        selectMetric.currentIndex=1
+						selectMetric.currentIndex=1
+					else if (myMeshoptimizing.metric==="Surface smoothing")
+						selectMetric.currentIndex=2
                 }
                 Connections {
                     target: myMeshoptimizing
@@ -158,6 +211,8 @@ Item {
                             selectMetric.currentIndex=0
                         else if (myMeshoptimizing.metric==="Mesquite")
                             selectMetric.currentIndex=1
+						else if (myMeshoptimizing.metric==="Surface smoothing")
+							selectMetric.currentIndex=2
                     }
                 }
                 onCurrentIndexChanged: {
@@ -165,6 +220,7 @@ Item {
                     if (currentIndex===0) {
                         tablevtk.model=myMeshoptimizing.getModel()
                         tablemesquite.visible=false
+						tablesurfsmooth.visible = false
                         tablevtk.visible=true
                         tablevtk.width=tablemesquite.width
                     }
@@ -172,8 +228,16 @@ Item {
                         tablemesquite.model=myMeshoptimizing.getModel()
                         tablemesquite.visible=true
                         tablevtk.visible=false
+						tablesurfsmooth.visible=false
                         tablemesquite.width=tablevtk.width
                     }
+					else if (currentIndex===2) {
+						tablesurfsmooth.model=myMeshoptimizing.getModel()
+						tablesurfsmooth.visible=true
+						tablemesquite.visible=false
+						tablevtk.visible=false
+						tablemesquite.width=tablevtk.width
+					}
                 }
             } // Button
 
@@ -196,15 +260,35 @@ Item {
 
 
             Button {
-                id: computeQuality
-                anchors.top: optionbones.bottom
-                anchors.topMargin: 10
-                anchors.right: optimGUI.right
-                anchors.rightMargin: 10
-                anchors.left: optimGUI.left
-                anchors.leftMargin: 10
-                action:  computeQualityAction
+			id: computeQuality
+				anchors.top : optionbones.bottom
+				anchors.topMargin : 10
+				anchors.right : optimGUI.right
+				anchors.rightMargin : 10
+				anchors.left : optimGUI.left
+				anchors.leftMargin : 10
+				action : computeQualityAction
+				visible: ((myMeshoptimizing.metric === "Surface smoothing") ? false : true)
+
+				 Connections{
+					target: myMeshoptimizing
+					onOrigModelLoadedChanged : {
+						if (myMeshoptimizing.metric === qsTr("Surface smoothing"))
+							computeQuality.visible = myMeshoptimizing.origModelLoaded // why does not the same thing work for "enabled" instead of "visible"? TJ
+					}
+				}
             } // Button
+			Button{
+				id: loadOriginalMesh
+				anchors.top : computeQuality.bottom
+				anchors.topMargin : 10
+				anchors.right : optimGUI.right
+				anchors.rightMargin : 10
+				anchors.left : optimGUI.left
+				anchors.leftMargin : 10
+				action : loadOriginalMeshAction
+				visible : myMeshoptimizing.metric === qsTr("Surface smoothing")
+			} // Button
             Button {
                 id: applyMeshOptim
                 anchors.top: applySaveQuality.bottom
@@ -224,7 +308,27 @@ Item {
                             applyMeshOptim.visible = false
                     }
                 }
-            } // Button
+			} // Button
+			Button{
+				id: smoothMesh
+				anchors.top : applySaveQuality.bottom
+				anchors.topMargin : 10
+				anchors.right : optimGUI.right
+				anchors.rightMargin : 10
+				anchors.left : optimGUI.left
+				anchors.leftMargin : 10
+				action : smoothMeshAction
+				Component.onCompleted : visible = myMeshoptimizing.qualityStatus
+				Connections{
+					target: myMeshoptimizing
+					onQualityStatusChanged : {
+					if (myMeshoptimizing.metric===qsTr("Surface smoothing"))
+						smoothMesh.visible = myMeshoptimizing.qualityStatus
+					else
+						smoothMesh.visible = false
+					}
+				}
+			} // Button
             Button {
                 id: applySaveQuality
                 anchors.top: rectVTK.bottom
@@ -427,6 +531,151 @@ Item {
                     }
                 }
             }//rectMES
+			Rectangle{
+				id: rectSurfSmooth
+				border.color : "black"
+				anchors.top : computeQuality.bottom
+				anchors.topMargin : 10
+				anchors.bottom : optimGUI.bottom
+				anchors.bottomMargin : 80
+				anchors.right : optimGUI.right
+				anchors.rightMargin : 5
+				anchors.left : optimGUI.left
+				anchors.leftMargin : 5
+				Component.onCompleted : visible = myMeshoptimizing.qualityStatus
+				Connections{
+				target: myMeshoptimizing
+					onQualityStatusChanged : {
+					if (myMeshoptimizing.metric===qsTr("Surface smoothing")) {
+						rectSurfSmooth.visible = myMeshoptimizing.qualityStatus
+						diAngleThresholdSlider.value = myMeshoptimizing.getThreshold(qsTr("diAngleThreshold"))
+						clusterSizePercSlider.value = myMeshoptimizing.getThreshold(qsTr("clusterSizePerc"))
+					}
+					else {
+						rectSurfSmooth.visible = false
+						}
+					}
+				}
+					Text{
+					id: thresholdmetricDiAngle
+					text : qsTr("Dihedral angle threshold: ")
+						   font.pointSize : 9
+					   horizontalAlignment : Text.AlignLeft
+										 width : 2 * rectSurfSmooth.width / 3
+												 anchors.top : rectSurfSmooth.top
+												 anchors.topMargin : 10
+												 anchors.left : rectSurfSmooth.left
+												 anchors.leftMargin : 10
+				}
+					TextInput{
+					id: thresholdmetricDiAngleInput
+					text : diAngleThresholdSlider.value.toPrecision(5)
+						   font.pointSize : 9
+					   width : parent.width
+							   anchors.top : rectSurfSmooth.top
+							   anchors.topMargin : 10
+							   anchors.right : rectSurfSmooth.right
+							   anchors.rightMargin : 10
+							   anchors.left : thresholdmetricDiAngle.right
+							   anchors.leftMargin : 10
+						   horizontalAlignment : Text.AlignHCenter
+					}
+					Text{
+					id: thresholdmetricClusterSize
+					text : qsTr("Cluster Percentage: ")
+						   font.pointSize : 9
+					   horizontalAlignment : Text.AlignLeft
+										 width : 2 * rectSurfSmooth.width / 3
+												 anchors.top : rectSurfSmooth.top
+												 anchors.topMargin : 20
+												 anchors.left : rectSurfSmooth.left
+												 anchors.leftMargin : 10
+					}
+					TextInput{
+					id: thresholdmetricClusterSizeInput
+					text : clusterSizePercSlider.value.toPrecision(5)
+						   font.pointSize : 9
+					   width : parent.width
+							   anchors.top : rectSurfSmooth.top
+							   anchors.topMargin : 20
+							   anchors.right : rectSurfSmooth.right
+							   anchors.rightMargin : 10
+							   anchors.left : thresholdmetricDiAngle.right
+							   anchors.leftMargin : 10
+						   horizontalAlignment : Text.AlignHCenter
+					}
+					Slider{
+					id: diAngleThresholdSlider
+					stepSize : 0.5
+							   anchors.top : rectSurfSmooth.top
+							   anchors.topMargin : 60
+							   anchors.right : rectSurfSmooth.right
+							   anchors.rightMargin : 10
+							   anchors.left : rectSurfSmooth.left
+							   anchors.leftMargin : 10
+						   maximumValue : 90
+									  minimumValue : 0.0
+													 //value: 0.15
+												 updateValueWhileDragging : true
+																		onPressedChanged : {
+						if (pressed == false) {
+							myMeshoptimizing.setThreshold(qsTr("diAngleThreshold"), value)
+								myMeshoptimizing.resetQualityStatus()
+						}
+					}
+					}
+					Slider{
+					id: clusterSizePercSlider
+					stepSize : 0.01
+							   anchors.top : rectSurfSmooth.top
+							   anchors.topMargin : 80
+							   anchors.right : rectSurfSmooth.right
+							   anchors.rightMargin : 10
+							   anchors.left : rectSurfSmooth.left
+							   anchors.leftMargin : 10
+						   maximumValue : 1.0
+									  minimumValue : 0.0
+													 //value: 0.15
+												 updateValueWhileDragging : true
+																		onPressedChanged : {
+						if (pressed == false) {
+							myMeshoptimizing.setThreshold(qsTr("clusterSizePerc"), value)
+								myMeshoptimizing.resetQualityStatus()
+						}
+					}
+					}
+				Column{
+					anchors.top: clusterSizePercSlider.bottom
+					anchors.topMargin : 10
+					anchors.left : rectSurfSmooth.left
+					anchors.leftMargin : 5
+					id : optionssurfsmooth
+					CheckBox{
+						id: optionInclude2D
+						text : qsTr("Smooth surfaces of 2D element meshes")
+						onClicked : myMeshoptimizing.optionSurfaceSmoothing2D = checked
+						Component.onCompleted : {
+								checked = true
+								myMeshoptimizing.optionSurfaceSmoothing2D = true
+						}
+						Connections{
+							target: myMeshoptimizing
+							onOptionElementInvChanged : optionInclude2D.checked = myMeshoptimizing.optionSurfaceSmoothing2D
+						}
+					}
+					CheckBox{
+						id: optionInclude3D
+						text : qsTr("Smooth surfaces of 3D element meshes")
+						onClicked : myMeshoptimizing.optionSurfaceSmoothing3D = checked
+						Component.onCompleted: enabled = false
+						Connections{
+							target: myMeshoptimizing
+								onOptionElementMeanRatioChanged : optionInclude3D.checked = myMeshoptimizing.optionSurfaceSmoothing3D
+						}
+					}
+					
+				}
+			}//rectMES
         } // Rectangle
     } // SplitViewVertical
 
@@ -436,13 +685,35 @@ Item {
         shortcut: StandardKey.Refresh
         onTriggered: myMeshoptimizing.computeQuality()
     }
-
+	
     Action {
         id: applyMeshOptimAction
         text: qsTr("Apply Mesh Optimization")
         shortcut: StandardKey.Refresh
         onTriggered: myMeshoptimizing.optimMesh()
     }
+
+	Action{
+		id: smoothMeshAction
+		text : qsTr("Smooth surfaces")
+	    shortcut : StandardKey.Refresh
+		onTriggered : myMeshoptimizing.smoothSurface()
+	}
+	Action{
+		id: loadOriginalMeshAction
+		text : qsTr("Load the model before deformation")
+		shortcut : StandardKey.Refresh
+		onTriggered : openDialog.open()
+	}
+
+	FileDialog{
+		id: openDialog
+		title : qsTr("Load the model before deformation")
+		nameFilters : ["Piper model files (*.pmd)"]
+		onAccepted : {
+			myMeshoptimizing.loadOriginalMesh(openDialog.fileUrl)
+		}
+	}
 
     Action {
         id: applySaveQualityAction
@@ -458,4 +729,14 @@ Item {
         nameFilters: ["Quality files (*.csv)"]
         onAccepted: myMeshoptimizing.exportQuality(saveQualityDialog.fileUrl)
     }
+
+	
+	Action{
+		id: switchVisPanelAction
+		text : qsTr("Switch between text and 3D visualization")
+		onTriggered : {
+			rect.visible = !(rect.visible);
+			visDisplay.visible = !(rect.visible);
+		}
+	}
 }

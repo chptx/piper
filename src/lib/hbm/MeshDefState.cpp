@@ -3,8 +3,8 @@
 
 #include "FEModel.h"
 #include "Node.h"
-
-
+#include "vtkPointData.h"
+#include "vtkIntArray.h"
 
 #include <iostream>
 #include <vector>
@@ -31,8 +31,13 @@ namespace piper {
 		}
 
 		void MeshDefNID::delNode(FEModel* mesh, const vector<Id>& vnid) {
+			FEModelVTK *vtkRep = mesh->getFEModelVTK();
+			vtkIntArray *nid = vtkIntArray::SafeDownCast(vtkRep->getVTKMesh()->GetPointData()->GetArray("nid"));
 			for (vector<Id>::const_iterator it=vnid.begin(); it!=vnid.end(); ++it) {
 				mesh->m_nodes.delEntity( *it);
+				// points in the vtkRep are always arranged by MeshDefINDEX - so we need to use the nid array to map to the correct point - is that right Erwan?
+				vtkRep->getVTKMesh()->GetPoints()->GetData()->RemoveTuple(nid->GetValue(*it));
+				// should we also delete the entry from nid array?
 			}
 		}
 
@@ -75,10 +80,11 @@ namespace piper {
 		}
 
 		void MeshDefINDEX::delNode(FEModel* mesh, const vector<Id>& vnid) {
-
+			FEModelVTK *vtkRep = mesh->getFEModelVTK();
 			for (vector<Id>::const_iterator it=vnid.begin(); it!=vnid.end(); ++it) {
 				mesh->m_nodes.delEntity( *it);
 				mesh->m_map_restorenid.erase( *it);
+				vtkRep->getVTKMesh()->GetPoints()->GetData()->RemoveTuple(*it); // remove the point also from the vtk_representation
 			}
 			updateMeshDef( mesh);
 		}

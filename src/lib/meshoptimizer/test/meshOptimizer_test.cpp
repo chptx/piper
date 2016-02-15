@@ -220,7 +220,7 @@ protected:
     void checkUntangle() {
         Mesquite2::MsqError err;
         //myOptimizer.mark_skin_fixed(err);
-        myOptimizer.optmizeMesh_Untangle();
+        myOptimizer.optimizeMesh_Untangle();
         // compute quality of improved mes mesh
         //myQuality.setMesh(femodel);
         //myQuality.computeQuality();
@@ -235,7 +235,7 @@ protected:
     //void checkShapeImprover() {
     //    Mesquite2::MsqError err;
     //    myOptimizer.mark_skin_fixed(err);
-    //    myOptimizer.optmizeMesh_ShapeSizeImprover();
+    //    myOptimizer.optimizeMesh_ShapeSizeImprover();
     //    // compute quality of improved mes mesh
     //    myQuality.setMesh(femodel);
     //    myQuality.computeQuality();

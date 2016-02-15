@@ -159,6 +159,7 @@ namespace piper {
 			//	return true;
 		}
 
+
 		template< typename Tcomponent>
 		void MeshComponentContainer< Tcomponent>::update() {
 			//need to sort vector
