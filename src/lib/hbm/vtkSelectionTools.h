@@ -27,6 +27,8 @@
 #define IS_PRIMITIVE_SELECTED 1
 #define IS_NOT_PRIMITIVE_SELECTED -1
 
+class vtkOBBNode;
+
 namespace piper {
 	namespace hbm {
 
@@ -139,6 +141,17 @@ namespace piper {
 			/// <param name="axes">Axis vectors, each effectively representing an endpoint (origin+axes[i]=endpoint) of one of the edges connected to origin.</param>
 			/// <param name="output">The polydata that will containt the box' geometry.</param>
 			static void GeneratePolygonOBBRepresentation(double origin[3], double axes[3][3], vtkSmartPointer<vtkPolyData> output);
+			
+			/// <summary>
+			/// For a given list of meshes, creates an OBB for each of them and optionally merges those OBBs.
+			/// </summary>
+			/// <param name="meshes">List of meshes for which to compute the OBBs.</param>
+			/// <param name="mergeOverlapping">If true, overlapping OBBs will be (recursively) merged.</param>
+			/// <returns>List of pointers to OBB nodes representing the OBBs. Note that these were created by dynamic allocation, which seems to be the only
+			/// reasonable way for vtkOBBNode. You are responsible for deallocating this memory!
+			/// </returns>
+			static boost::container::vector<vtkOBBNode *> GenerateOBBs(boost::container::vector<vtkSmartPointer<vtkUnstructuredGrid>> meshes,
+				bool mergeOverlapping);
 
 
 			/// <summary>

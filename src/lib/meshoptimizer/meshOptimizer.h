@@ -4,6 +4,7 @@
 #include "hbm/FEModel.h"
 #include "MeshMesquiteTag.h"
 #include "vtkPolyData.h"
+#include "vtkSignedCharArray.h"
 
 #ifdef WIN32
 #	ifdef meshoptimizer_EXPORTS
@@ -42,9 +43,17 @@ namespace piper {
 			/// <param name="mesh">The mesh to smooth.</param>
 			/// <param name="useSelectiveSmoothing">If set to <c>true</c>, only vertices marked by 1 in the point data scalar array 
 			/// SELECTED_PRIMITIVES (macro defined in hbm/vtkSelectionTools.h) will be smoothed.</param>
-			void optimizeMesh_SurfaceTaubinSmooth(vtkPolyData *mesh, bool useSelectiveSmoothing);
+			void optimizeMesh_SurfaceTaubinSmooth(vtkPolyData *mesh, bool useSelectiveSmoothing);			
 
-        public:
+			/// <summary>
+			/// Performs kriging in a box on vertices of the wholeMesh based on bounding boxes build around elements that are selected in surfaceMesh.
+			/// The selected elements must be in the cellData array SELECTED_PRIMITIVES (macro defined in vtkSelectionTools).
+			/// </summary>
+			/// <param name="surfaceMesh">The surface mesh.</param>
+			/// <param name="wholeMesh">The whole mesh.</param>
+			/// <param name="fixedElements">For each element, 1 if it is supposed to be fixed (not partake in kriging) and 0 otherwise.</param>
+			void optimizeMesh_KrigingInBox(vtkPolyData *surfaceMesh, vtkUnstructuredGrid *wholeMesh, vtkSmartPointer<vtkSignedCharArray> fixedNodes);
+
             meshOptimizer() : myTags(new MeshMesquiteTag){};
             //meshOptimizer(hbm::FEModel& femodel, hbm::VId eidordering);
             void setMesh(hbm::FEModel& femodel, DIM dim=DIM::ALL);

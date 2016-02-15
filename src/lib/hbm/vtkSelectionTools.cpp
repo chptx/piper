@@ -10,7 +10,10 @@
 #include "vtkSignedCharArray.h"
 #include "vtkMath.h"
 #include "vtkPolygon.h"
+#include "vtkOBBTree.h"
+#include "boost/container/vector.hpp"
 
+using namespace boost::container;
 
 namespace piper {
 	namespace hbm {
@@ -111,7 +114,7 @@ namespace piper {
 							ret = cullPointsByClipPlane(planeNormals[i], planePoints[i], dataPoints, ret);
 						markPointsAsSelected(data, ret);
 					}
-					if ((targetType & 4) == SELECTION_TARGET::ELEMENTS)
+					if ((targetType & 4) == SELECTION_TARGET::ELEMENTS || (targetType & 2) == SELECTION_TARGET::FACES)
 					{
 						// first cull only cells that have all vertices outside any of the plane
 						// that leaves us only with cells that are inside or in a close vicinity of the box
@@ -253,6 +256,57 @@ namespace piper {
 			ptIds[0] = cubeIds[2]; ptIds[1] = cubeIds[6];
 			ptIds[2] = cubeIds[7]; ptIds[3] = cubeIds[3];
 			output->InsertNextCell(VTK_QUAD, 4, ptIds);
+		}
+
+		vector<vtkOBBNode *> vtkSelectionTools::GenerateOBBs(vector<vtkSmartPointer<vtkUnstructuredGrid>> meshes,
+			bool mergeOverlapping)
+		{
+			int k = 0;
+			double size[3];
+			vector<vtkOBBNode *> OBBNodes;
+			vector<vtkSmartPointer<vtkPolyData>> OBBs;
+			for (auto it = meshes.begin(); it != meshes.end(); it++, k++)
+			{
+				vtkOBBNode *node = new vtkOBBNode();
+				vtkOBBTree::ComputeOBB((*it)->GetPoints(), node->Corner, node->Axes[0], node->Axes[1], node->Axes[2], size);
+				vtkSmartPointer<vtkPolyData> OBB = vtkSmartPointer<vtkPolyData>::New();
+				OBB->Allocate();
+				vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
+				pts->Initialize();
+				OBB->SetPoints(pts);
+				vtkSelectionTools::GeneratePolygonOBBRepresentation(node->Corner, node->Axes, OBB);
+
+				OBBNodes.push_back(node); // pointer to the thirst item = pointer to the beggining of the array
+				OBBs.push_back(OBB);
+			}
+			if (mergeOverlapping)
+			{
+				// merge overlapping bounding boxes					
+				vtkOBBTree *tree = vtkOBBTree::New();
+				for (int i = 0; i < OBBNodes.size(); i++) // for each OBB
+				{
+					vtkOBBNode *node1 = OBBNodes[i];
+					for (int k = i + 1; k < OBBNodes.size(); k++) // test against each other OBB for intersection
+					{
+						vtkOBBNode *node2 = OBBNodes[k];
+						if (!tree->DisjointOBBNodes(node1, node2, 0)) // if they are not disjoint (returns 0 if they are overlapping)
+						{
+							// insert all points of the second OBB to the first polydata 
+							OBBs[i]->GetPoints()->InsertPoints(OBBs[i]->GetPoints()->GetNumberOfPoints(),
+								OBBs[k]->GetPoints()->GetNumberOfPoints(), 0, OBBs[k]->GetPoints());
+							// recompute the OBB and erase the second one
+							vtkOBBTree::ComputeOBB(OBBs[i]->GetPoints(), node1->Corner, node1->Axes[0], node1->Axes[1], node1->Axes[2], size);
+							delete OBBNodes[k];
+							OBBNodes.erase(OBBNodes.begin() + k);
+							OBBs.erase(OBBs.begin() + k);
+							// reset the loops - a bit inefficient but should be ok
+							i = -1;
+							break;
+						}
+					}
+				}
+			}
+			return OBBNodes;
 		}
 
 

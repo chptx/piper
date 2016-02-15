@@ -1,4 +1,6 @@
 #include "HumanBodyModel.h"
+#include "anatomyDB/query.h"
+
 namespace piper {
 namespace hbm {
 
@@ -56,6 +58,42 @@ void HumanBodyModel::exportModel(std::string const& directory, std::vector<std::
     m_fem.normalizedFrame(m_metadata.lengthUnit());
     // restore scaling to parameter 
     m_fem.restoreFEModelParameters(m_metadata.hbmParameters());
+}
+
+VId HumanBodyModel::findBoneElements()
+{
+	hbm::VId ret;
+	// ignore bones entities: define ids of elements of boens entities to be ignored when part with pooor quality are identified
+	Metadata::EntityCont entities = this->metadata().entities();
+	for (auto it = entities.begin(); it != entities.end(); ++it) {
+		//std::cout << it->first << "isBones : " << anatomydb::isBone(it->first)  << std::endl;
+		if (anatomydb::isBone(it->first)) {
+			for (auto itt = it->second.groupElement3D.begin(); itt != it->second.groupElement3D.end(); ++itt) {
+				const hbm::VId& vidcur = this->m_fem.get<hbm::GroupElements3D>(*itt)->get();
+				ret.insert(ret.end(), vidcur.begin(), vidcur.end());
+			}
+		}
+	}
+	return ret;
+}
+
+VId HumanBodyModel::findBoneNodes()
+{
+	hbm::VId ret;
+	// ignore bones entities: define ids of elements of boens entities to be ignored when part with pooor quality are identified
+	Metadata::EntityCont entities = this->metadata().entities();
+	for (auto it = entities.begin(); it != entities.end(); ++it) {
+		//std::cout << it->first << "isBones : " << anatomydb::isBone(it->first)  << std::endl;
+		if (anatomydb::isBone(it->first)) {
+			for (auto itt = it->second.groupNode.begin(); itt != it->second.groupNode.end(); ++itt) {
+
+				const hbm::VId& vidcur = this->m_fem.get<hbm::GroupNode>(*itt)->get();
+				ret.insert(ret.end(), vidcur.begin(), vidcur.end());
+				std::cout << "adding bone nodes" << ret.size() << std::endl;
+			}
+		}
+	}
+	return ret;
 }
 
 }

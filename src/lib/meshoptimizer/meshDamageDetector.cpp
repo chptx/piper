@@ -115,7 +115,7 @@ namespace piper {
 
 
 		/// <summary>
-		/// Creates a new vtkUnstructuredGrid instance for each of the damaged clusters.
+		/// Creates a new vtkUnstructuredGrid instance for each of the damaged clusters that contains only points and cells of the damaged elements.
 		/// </summary>
 		/// <returns>An array of pointers to the meshes representing the damaged clusters.
 		/// Note that each has separate and unique points and cells arrays, so their indices do not match the indices of the parent mesh.</returns>
@@ -136,7 +136,7 @@ namespace piper {
 					vtkSmartPointer<vtkIdTypeArray>::New();
 				ids->SetNumberOfComponents(1);
 
-				// Set values
+				// Set elements
 				for (auto it = currCluster.begin(); it != currCluster.end(); it++)
 					ids->InsertNextValue(*it);
 				selectNode->SetSelectionList(ids);

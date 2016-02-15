@@ -23,11 +23,13 @@
 #include "module/vtkDisplay/VtkDisplay.h"
 #include "vtkLookupTable.h"
 #include "vtkCellData.h"
+#include "vtkPointData.h"
 #include "vtkPolyData.h"
 #include "lib/hbm/vtkSelectionTools.h"
 #include "vtkFloatArray.h"
 #include "vtkOBBTree.h"
 #include "vtkSignedCharArray.h"
+#include "vtkCellArray.h"
 
 using namespace piper::hbm;
 using namespace piper::meshoptimizer;
@@ -420,17 +422,8 @@ namespace piper {
 				
                 hbm::VId vid_ignore;
                 if (!m_option[QUALITY_OPT::evaluatedBone]) {
-                    // ignore bones entities: define ids of elements of boens entities to be ignored when part with pooor quality are identified
-                    hbm::Metadata::EntityCont entities = hbm->metadata().entities();
-                    for (auto it = entities.begin(); it != entities.end(); ++it) {
-                        //std::cout << it->first << "isBones : " << anatomydb::isBone(it->first)  << std::endl;
-                        if (anatomydb::isBone(it->first)) {
-                            for (auto itt = it->second.groupElement3D.begin(); itt != it->second.groupElement3D.end(); ++itt) {
-                                const hbm::VId& vidcur = fem.get<hbm::GroupElements3D>(*itt)->get();
-                                vid_ignore.insert(vid_ignore.end(), vidcur.begin(), vidcur.end());
-                            }
-                        }
-                    }
+                    // ignore bones entities: define ids of elements of bone entities to be ignored when part with poor quality are identified
+					vid_ignore = hbm->findBoneElements();
                 }
 
                 std::vector<std::vector<int>> vnum;
@@ -480,11 +473,12 @@ namespace piper {
 		void MeshOptimizing::doSmoothSurface(hbm::HumanBodyModel* hbm) {
 
 			if (optionTaubinFIR()) {
-				Context::log() << INFO << " Applying mesh surface smoothing by Taubin FIR-like filter to the model" << lendl;
-				myoptimizer->smoothMeshSurface();
+				Context::log() << INFO << "Applying mesh surface smoothing by Taubin FIR-like filter to the model." << lendl;
+				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::TAUBIN_FIR, hbm);
 			}
 			if (optionKrigBox()) {
-				Context::log() << INFO << " Skipping, 3D VTK smoothing not iplemented yet, use Mesquite!" << lendl;
+				Context::log() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box." << lendl;
+				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm);
 			}
 			myoptimizer->computeMeshQuality(); // recompute quality for the smoothed surface
 		}
@@ -532,39 +526,53 @@ namespace piper {
 					lut = st->CreateColorLUT(colorValues, colors);
 					polyModel->GetCellData()->SetScalars(colors);
 #endif
-					display.AddVtkPointSet(polyModel, lut, VIS_MESH_NAME);
-					display.ColorElementsBySelection(VIS_MESH_NAME);
 
 					// debug visualization - visualize bounding boxes of the damaged clusters and select all vertices inside the bounding boxes
-#if 0
+#if 1
 					vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = mdd->CreateDamagedClustersAsUnstrGrids();
-					double origin[3];
-					double axes[3][3];
-					double size[3];
 					// for each damaged mesh, compute the bounding box and visualize it in the display
 					int k = 0;
 					std::stringstream name;
 					st->AddInputData(contextModel); // set the data on which to perform the selection
-					st->SetSelectionTargetType(SELECTION_TARGET::NODES);
-					std::cout << "Selecting points based on bounding boxes of damaged elements." << std::endl;
+					st->SetSelectionTargetType(SELECTION_TARGET::NODES |SELECTION_TARGET::ELEMENTS);
 
-					for (auto it = damagedClusterMeshes.begin(); it != damagedClusterMeshes.end(); it++, k++)
+					boost::container::vector<vtkOBBNode *> OBBNodes = st->GenerateOBBs(damagedClusterMeshes, true);
+
+					for (auto it = OBBNodes.begin(); it != OBBNodes.end(); it++, k++)
 					{
-						vtkOBBTree::ComputeOBB((*it)->GetPoints(), origin, axes[0], axes[1], axes[2], size);
 						vtkSmartPointer<vtkPolyData> OBB = vtkSmartPointer<vtkPolyData>::New();
 						OBB->Allocate();
 						vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
 						pts->Initialize();
 						OBB->SetPoints(pts);
-						vtkSelectionTools::GeneratePolygonOBBRepresentation(origin, axes, OBB);
+						vtkSelectionTools::GeneratePolygonOBBRepresentation((*it)->Corner, (*it)->Axes, OBB);
+						name << "boudning box" << k;
 						display.AddVtkPointSet(OBB, name.str());
-						display.SetObjectColor(name.str(), 0.5, 0.5, 0.5, 0.2);
+						display.SetObjectColor(name.str(), 0.5, 1, 0.5, 0.5);
 
-						st->SelectByOrientedBox(origin, axes); // perform selection by OBB
+						st->SelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
+
+						name.clear();
+						delete (*it);
 					}
+					// deselect bone nodes
+					hbm::VId vid_ignoreNodes = hbm->findBoneNodes();
+					vtkSmartPointer<vtkSignedCharArray> sel_nodes = vtkSignedCharArray::SafeDownCast(contextModel->GetPointData()->GetArray(SELECTED_PRIMITIVES));
+					for (auto it = vid_ignoreNodes.begin(); it != vid_ignoreNodes.end(); it++)
+						sel_nodes->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // fix by removing from selection
+
+					// deselect bone elements
+					hbm::VId vid_ignoreElements = hbm->findBoneElements();
+					vtkSmartPointer<vtkSignedCharArray> sel_ele = vtkSignedCharArray::SafeDownCast(contextModel->GetCellData()->GetArray(SELECTED_PRIMITIVES));
+					for (auto it = vid_ignoreElements.begin(); it != vid_ignoreElements.end(); it++)
+						sel_ele->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // fix by removing from selection
+
+					display.AddVtkPointSet(contextModel, lut, VIS_MESH_NAME);
 					display.HighlightSelectedPoints(VIS_MESH_NAME, 0.5);
-					std::cout << "Selection complete." << std::endl;
 #endif
+
+					//		display.AddVtkPointSet(polyModel, lut, VIS_MESH_NAME);
+					display.ColorElementsBySelection(VIS_MESH_NAME);
 				}
 					break;
 				case METRIC_TYPE::MESQUITE:

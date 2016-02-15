@@ -3,9 +3,18 @@
 #include "meshQualityMesquite.h"
 #include "meshQualityVTK.h"
 #include "meshDamageDetector.h"
+#include "hbm/vtkSelectionTools.h"
+#include "vtkPolyData.h"
+#include "vtkUnstructuredGrid.h"
+#include "vtkCellData.h"
+#include "vtkCharArray.h"
+#include "vtkOBBTree.h"
+#include "vtkPointData.h"
+
 #include "meshOptimizer.h"
 
 #include "hbm/FEModelVTK.h"
+#include "hbm/HumanBodyModel.h"
 
 #include <algorithm>
 #include <set>
@@ -171,15 +180,57 @@ namespace piper {
 
 
 		/// <summary>
-		/// Smoothes the mesh surface.
+		/// Smoothes the mesh based on its surface.
 		/// </summary>
-		void meshOptimizerInterface::smoothMeshSurface() {
+		/// <param name="alg">The algorithm to use for the smoothing.</param>
+		/// <param name="hbm">The HBM that is being smoothed.</param>
+		void meshOptimizerInterface::smoothMeshSurface(SURFSMOOTH_ALG alg, hbm::HumanBodyModel *hbm) {
 			meshOptimizer myoptimizer;
-			// create a VTK representation of the femoptim mesh		
-			//myoptimizer.optimizeMesh_SurfaceLaplaceSmooth(((meshDamageDetector*)m_quality)->GetDeformedModelPolys()); // assumes meshDamageDetector is used as the metric, if there are other modules developed have to change this
-			myoptimizer.optimizeMesh_SurfaceTaubinSmooth(((meshDamageDetector*)m_quality)->GetDeformedModelPolys(), true);
-			// propagate the changes back to femoptim
-			((meshDamageDetector*)m_quality)->GetDeformedModel()->updateFEmodelNodes(m_fem);
+			meshDamageDetector *mdd = ((meshDamageDetector*)m_quality);
+			
+			vtkPolyData *surfaceMesh = mdd->GetDeformedModelPolys();
+			vtkUnstructuredGrid *wholeMesh = mdd->GetDeformedModel()->getVTKMesh();
+
+			switch(alg)
+			{
+				case SURFSMOOTH_ALG::LAPLACE:
+					myoptimizer.optimizeMesh_SurfaceLaplaceSmooth(surfaceMesh); // assumes meshDamageDetector is used as the metric, if there are other modules developed have to change this
+					mdd->GetDeformedModel()->updateFEmodelNodes(m_fem);
+					break;
+				case SURFSMOOTH_ALG::TAUBIN_FIR:
+					myoptimizer.optimizeMesh_SurfaceTaubinSmooth(surfaceMesh, true);
+					// propagate the changes back to the mesh
+					mdd->GetDeformedModel()->updateFEmodelNodes(m_fem);
+					break;
+				case SURFSMOOTH_ALG::KRIG_BOX:
+					vtkSmartPointer<vtkSignedCharArray> sel_prim = vtkSignedCharArray::SafeDownCast(surfaceMesh->GetCellData()->GetArray(SELECTED_PRIMITIVES));
+					if (!sel_prim) return; // if nothing is selected, return
+					// for each damaged cluster, compute its bounding box
+					boost::container::vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = mdd->CreateDamagedClustersAsUnstrGrids();
+					// for each damaged mesh, compute the bounding box and visualize it in the display
+					std::stringstream name;
+					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
+					st->AddInputData(wholeMesh); // set the data on which to perform the selection
+					st->SetSelectionTargetType(hbm::SELECTION_TARGET::NODES);
+
+					boost::container::vector<vtkOBBNode *> OBBNodes = st->GenerateOBBs(damagedClusterMeshes, false);
+
+					for (auto it = OBBNodes.begin(); it != OBBNodes.end(); it++) // for each OBB
+					{
+						st->SelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
+						delete (*it); // we dont need the OBB anymore, so dont forget to delete it
+					}
+
+					// fix all nodes that are on the bones - remove them from the selection
+					hbm::VId vid_ignore = hbm->findBoneNodes();
+					vtkSmartPointer<vtkSignedCharArray> sel_nodes = vtkSignedCharArray::SafeDownCast(wholeMesh->GetPointData()->GetArray(SELECTED_PRIMITIVES));
+					for (auto it = vid_ignore.begin(); it != vid_ignore.end(); it++)
+						sel_nodes->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // fix by removing from selection
+
+
+				//	myoptimizer.optimizeMesh_KrigingInBox(surfaceMesh, wholeMesh, boneNodes);
+					break;
+			}
 		}
 
         void meshOptimizerInterface::optimizeMeshQuality(hbm::Id const id) {

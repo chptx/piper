@@ -3,6 +3,7 @@
 #include <Eigen/Dense>
 #include "vtkSmoothPolyDataFilter.h"
 #include "vtkWindowedSincPolyDataFilter.h"
+#include "vtkCellData.h"
 #include "meshDamageDetector.h"
 
 namespace piper {
@@ -441,6 +442,11 @@ namespace piper {
 			for (int i = 0; i < mesh->GetNumberOfPoints(); i++)
 				mesh->GetPoints()->SetPoint(i, smoother->GetOutput()->GetPoint(i));
 			smoother->Delete();
+		}
+
+		void meshOptimizer::optimizeMesh_KrigingInBox(vtkPolyData *surfaceMesh, vtkUnstructuredGrid *wholeMesh, vtkSmartPointer<vtkSignedCharArray> fixedNodes)
+		{
+			
 		}
 
         void meshOptimizer::set_all_fixed_flags(bool value, Mesquite2::MsqError& err) {

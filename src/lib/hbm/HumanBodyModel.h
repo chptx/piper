@@ -59,6 +59,18 @@ public:
 
     /// export the current model to @param directory
     void exportModel(std::string const& directory, std::vector<std::string> const& msg = std::vector<std::string>());
+	
+	/// <summary>
+	/// Finds all elements that belong to any bone.
+	/// </summary>
+	/// <returns>IDs of all elements belonging to a bone.</returns>
+	VId findBoneElements();
+
+	/// <summary>
+	/// Finds all nodes that belong to any bone.
+	/// </summary>
+	/// <returns>IDs of all nodes belonging to a bone.</returns>
+	VId findBoneNodes();
 
 private:
 

@@ -115,7 +115,7 @@ namespace piper {
 			boost::container::vector<int> GetDamagedClustersIDs();
 			
 			/// <summary>
-			/// Creates a new vtkUnstructuredGrid instance for each of the damaged clusters.
+			/// Creates a new vtkUnstructuredGrid instance for each of the damaged clusters that contains only points and cells of the damaged elements.
 			/// </summary>
 			/// <returns>An array of pointers to the meshes representing the damaged clusters.
 			/// Note that each has separate and unique points and cells arrays, so their indices do not match the indices of the parent mesh.</returns>

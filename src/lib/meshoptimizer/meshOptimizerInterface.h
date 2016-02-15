@@ -16,6 +16,11 @@
 #endif
 
 namespace piper {
+
+	namespace hbm {
+		class HumanBodyModel;
+	}
+
     namespace meshoptimizer {
         enum class METRIC_TYPE {
             VTK=0,
@@ -23,6 +28,16 @@ namespace piper {
 			SURFSMOOTH,
             SIZE,
         };
+		
+		/// <summary>
+		/// Algorithms used by the surface smoothing
+		/// </summary>
+		enum class SURFSMOOTH_ALG {
+			LAPLACE,
+			TAUBIN_FIR,
+			KRIG_BOX
+		};
+
 
         class MESHOPTIMIZER_EXPORT meshOptimizerInterface {
         public:
@@ -41,14 +56,18 @@ namespace piper {
 			/// <summary>
 			/// Sets the model in the state before deformation. Use this before invoking mesh damage detection.
 			/// </summary>
-			/// <param name="hbm">The HBM model.</param>
-			void setModelBeforeDeformation(piper::hbm::FEModel& hbm);
+			/// <param name="fem">The FE model.</param>
+			void setModelBeforeDeformation(piper::hbm::FEModel& fem);
             void computeMeshQuality();		
             void identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem, hbm::VId & vid_ignore);
 
             void optimizeMeshQuality();
-            //void optimizeMeshQuality(std::vector<hbm::ElemDef>& elemdef, hbm::Nodes& nd);
-			void smoothMeshSurface();
+			/// <summary>
+			/// Smoothes the mesh based on its surface.
+			/// </summary>
+			/// <param name="alg">The algorithm to use for the smoothing.</param>
+			/// <param name="hbm">The HBM that is being smoothed.</param>
+			void smoothMeshSurface(SURFSMOOTH_ALG alg, hbm::HumanBodyModel *hbm);
             void optimizeMeshQuality(hbm::Id const id);
             void optimizeMeshQuality(hbm::Id const id, hbm::VId const& vidSkin, std::vector<meshoptimizer::QualityMetrics> const& metrics);
 
