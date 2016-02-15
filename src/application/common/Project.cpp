@@ -6,6 +6,9 @@
 #include <tinyxml/tinyxml2.h>
 
 #include <QDebug>
+#include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
 
 #include <hbm/Helper.h>
 
@@ -165,13 +168,20 @@ void Project::saveModel(std::string const& modelFile)
 
 void Project::importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit)
 {
+    QString _formatrulesFile = QString::fromStdString(formatrulesFile);
+    QFileInfo formatrulesFileInfo(_formatrulesFile);
+    if (formatrulesFileInfo.dir() == QDir()) { // if formatrulesFile contains just a file name, this is maybe a standard formatrules profided along with the application
+        if (!formatrulesFileInfo.exists()) // if formatrulesFile does not exist, append to it the application path
+            _formatrulesFile = QCoreApplication::applicationDirPath() + "/" + _formatrulesFile;
+    }
+
     // validity check of the format rules file
-    validateXml(formatrulesFile, "FormatRules.dtd");
+    validateXml(_formatrulesFile.toStdString(), "FormatRules.dtd");
 
     // validity check of the model rules file
     validateXml(modelrulesFile, "ModelRules.dtd");
 
-    model().setSource(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
+    model().setSource(_formatrulesFile.toStdString(), modelrulesFile, sourceModelFile, lengthUnit);
 }
 
 void Project::exportModel(std::string const& directory)
