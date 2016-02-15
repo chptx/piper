@@ -104,6 +104,9 @@ int main(int argc, char *argv[])
             argumentParser.showHelp(-1);
         }
         QString scriptFile = argumentParser.positionalArguments().first();
+        // set current application directory to the path containing the script
+        // this is what the user expects, in the script path to external files are given relative to the script location
+        QDir::setCurrent(QFileInfo(scriptFile).absoluteDir().absolutePath());
         FILE *fp = fopen(scriptFile.toUtf8(), "r");
         int errorCode = PyRun_SimpleFileExFlags(fp, scriptFile.toUtf8(), true, nullptr);
 
