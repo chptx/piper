@@ -201,8 +201,8 @@ class MeshOptimizing : public QObject
     Q_PROPERTY(bool optionBone READ optionBone WRITE setOptionBone NOTIFY optionBoneChanged)
     Q_PROPERTY(bool optionElementInv READ optionElementInv WRITE setOptionElementInv NOTIFY optionElementInvChanged)
     Q_PROPERTY(bool optionElementMeanRatio READ optionElementMeanRatio WRITE setOptionElementMeanRatio NOTIFY optionElementMeanRatioChanged)
-	Q_PROPERTY(bool optionSurfaceSmoothing2D READ optionSurfaceSmoothing2D WRITE setOptionSurfaceSmoothing2D NOTIFY optionSurfaceSmoothing2DChanged)
-	Q_PROPERTY(bool optionSurfaceSmoothing3D READ optionSurfaceSmoothing3D WRITE setOptionSurfaceSmoothing3D NOTIFY optionSurfaceSmoothing3DChanged)
+	Q_PROPERTY(bool optionTaubinFIR READ optionTaubinFIR WRITE setOptionTaubinFIR NOTIFY optionTaubinFIRChanged)
+	Q_PROPERTY(bool optionKrigBox READ optionKrigBox WRITE setOptionKrigBox NOTIFY optionKrigBoxChanged)
     Q_PROPERTY(QString metric READ metric WRITE setMetric NOTIFY metricChanged)
     Q_PROPERTY(bool qualityStatus READ qualityStatus NOTIFY qualityStatusChanged)
     Q_PROPERTY(bool optimStatus READ optimStatus NOTIFY optimStatusChanged)
@@ -235,8 +235,8 @@ public:
     void setOptionBone(const QVariant &value);
     void setOptionElementInv(const QVariant &value);
     void setOptionElementMeanRatio(const QVariant &value);
-	void setOptionSurfaceSmoothing2D(const QVariant &value);
-	void setOptionSurfaceSmoothing3D(const QVariant &value);
+	void setOptionTaubinFIR(const QVariant &value);
+	void setOptionKrigBox(const QVariant &value);
 
 	void loadOriginalMesh(std::string const& modelFile); 	
 	/// <summary>
@@ -260,8 +260,8 @@ public slots:
     bool optionBone() const;
     bool optionElementInv() const;
     bool optionElementMeanRatio() const;
-	bool optionSurfaceSmoothing2D() const;
-	bool optionSurfaceSmoothing3D() const;
+	bool optionTaubinFIR() const;
+	bool optionKrigBox() const;
     QString metric() const;
     bool qualityStatus() const;
     bool optimStatus() const;
@@ -273,8 +273,8 @@ signals:
     void optionBoneChanged();
     void optionElementInvChanged();
 	void optionElementMeanRatioChanged();
-	bool optionSurfaceSmoothing2DChanged();
-	bool optionSurfaceSmoothing3DChanged();
+	bool optionTaubinFIRChanged();
+	bool optionKrigBoxChanged();
     void qualityStatusChanged();
     void optimStatusChanged();
 	void origModelLoadedChanged();
@@ -290,11 +290,11 @@ private:
 
 	//options
     enum class QUALITY_OPT {
-        ElementInverted,
-        ElementMeaRation,
-        evaluatedBone,
-		SurfaceSmoothing2D,
-		SurfaceSmoothing3D
+		ElementInverted,
+		ElementMeaRation,
+		evaluatedBone,
+		TaubinFIR,
+		KrigBox
     };
     std::map<QUALITY_OPT, bool> m_option;
 

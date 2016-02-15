@@ -479,13 +479,14 @@ namespace piper {
 		/// <param name="hbm">The hbm mesh.</param>
 		void MeshOptimizing::doSmoothSurface(hbm::HumanBodyModel* hbm) {
 
-			if (optionSurfaceSmoothing2D()) {
-				Context::log() << INFO << " Applying mesh surface smoothing to the model" << lendl;
+			if (optionTaubinFIR()) {
+				Context::log() << INFO << " Applying mesh surface smoothing by Taubin FIR-like filter to the model" << lendl;
 				myoptimizer->smoothMeshSurface();
 			}
-			if (optionSurfaceSmoothing3D()) {
+			if (optionKrigBox()) {
 				Context::log() << INFO << " Skipping, 3D VTK smoothing not iplemented yet, use Mesquite!" << lendl;
 			}
+			myoptimizer->computeMeshQuality(); // recompute quality for the smoothed surface
 		}
 
 		void MeshOptimizing::setupVisualization(hbm::HumanBodyModel* hbm)
@@ -588,13 +589,19 @@ namespace piper {
 					vtkSmartPointer<vtkLookupTable> lut;
 					lut = st->CreateBinaryColorLUT(0.8, 0.8, 0.8, 1, 1, 0, 0, 1, 0, 1); // use red color to color low quality elements
 
+					vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(contextModel->GetCellData()->GetArray("eid"));
+
 					auto lowQualityElements = myoptimizer->getLowQualityElements();
 					for (auto it = lowQualityElements->begin(); it != lowQualityElements->end(); it++) // for each group of low quality elements
 					{
 						for (auto iter = it->second.begin(); iter != it->second.end(); iter++) // for each quality metric
 						{
 							for (auto eleIter = iter->second.begin(); eleIter != iter->second.end(); eleIter++) // mark each element
-								sel_prim->SetValue(*eleIter, IS_PRIMITIVE_SELECTED);
+							{
+								if (eid)
+									sel_prim->SetValue(eid->GetTuple1(*eleIter), IS_PRIMITIVE_SELECTED);
+								else sel_prim->SetValue(*eleIter, IS_PRIMITIVE_SELECTED);
+							}
 						}
 					}
 
@@ -666,14 +673,14 @@ namespace piper {
             emit optionElementMeanRatioChanged();
         }
 
-		void MeshOptimizing::setOptionSurfaceSmoothing2D(const QVariant &value) {
-			m_option[QUALITY_OPT::SurfaceSmoothing2D] = value.toBool();
-			emit optionSurfaceSmoothing2D();
+		void MeshOptimizing::setOptionTaubinFIR(const QVariant &value) {
+			m_option[QUALITY_OPT::TaubinFIR] = value.toBool();
+			emit optionTaubinFIR();
 		}
 
-		void MeshOptimizing::setOptionSurfaceSmoothing3D(const QVariant &value) {
-			m_option[QUALITY_OPT::SurfaceSmoothing3D] = value.toBool();
-			emit optionSurfaceSmoothing3D();
+		void MeshOptimizing::setOptionKrigBox(const QVariant &value) {
+			m_option[QUALITY_OPT::KrigBox] = value.toBool();
+			emit optionKrigBox();
 		}
 
 
@@ -703,12 +710,12 @@ namespace piper {
             return m_option.at(QUALITY_OPT::ElementMeaRation);
 		}
 
-		bool MeshOptimizing::optionSurfaceSmoothing2D() const {
-			return m_option.at(QUALITY_OPT::SurfaceSmoothing2D);
+		bool MeshOptimizing::optionTaubinFIR() const {
+			return m_option.at(QUALITY_OPT::TaubinFIR);
 		}
 
-		bool MeshOptimizing::optionSurfaceSmoothing3D() const {
-			return m_option.at(QUALITY_OPT::SurfaceSmoothing3D);
+		bool MeshOptimizing::optionKrigBox() const {
+			return m_option.at(QUALITY_OPT::KrigBox);
 		}
 
         QString MeshOptimizing::metric() const {
