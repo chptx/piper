@@ -63,13 +63,20 @@ void HumanBodyModel::exportModel(std::string const& directory, std::vector<std::
 VId HumanBodyModel::findBoneElements()
 {
 	hbm::VId ret;
-	// ignore bones entities: define ids of elements of boens entities to be ignored when part with pooor quality are identified
 	Metadata::EntityCont entities = this->metadata().entities();
 	for (auto it = entities.begin(); it != entities.end(); ++it) {
 		//std::cout << it->first << "isBones : " << anatomydb::isBone(it->first)  << std::endl;
 		if (anatomydb::isBone(it->first)) {
 			for (auto itt = it->second.groupElement3D.begin(); itt != it->second.groupElement3D.end(); ++itt) {
 				const hbm::VId& vidcur = this->m_fem.get<hbm::GroupElements3D>(*itt)->get();
+				ret.insert(ret.end(), vidcur.begin(), vidcur.end());
+			}
+			for (auto itt = it->second.groupElement2D.begin(); itt != it->second.groupElement2D.end(); ++itt) {
+				const hbm::VId& vidcur = this->m_fem.get<hbm::GroupElements2D>(*itt)->get();
+				ret.insert(ret.end(), vidcur.begin(), vidcur.end());
+			}
+			for (auto itt = it->second.groupElement1D.begin(); itt != it->second.groupElement1D.end(); ++itt) {
+				const hbm::VId& vidcur = this->m_fem.get<hbm::GroupElements1D>(*itt)->get();
 				ret.insert(ret.end(), vidcur.begin(), vidcur.end());
 			}
 		}
@@ -80,17 +87,13 @@ VId HumanBodyModel::findBoneElements()
 VId HumanBodyModel::findBoneNodes()
 {
 	hbm::VId ret;
-	// ignore bones entities: define ids of elements of boens entities to be ignored when part with pooor quality are identified
 	Metadata::EntityCont entities = this->metadata().entities();
 	for (auto it = entities.begin(); it != entities.end(); ++it) {
-		//std::cout << it->first << "isBones : " << anatomydb::isBone(it->first)  << std::endl;
-		if (anatomydb::isBone(it->first)) {
-			for (auto itt = it->second.groupNode.begin(); itt != it->second.groupNode.end(); ++itt) {
-
-				const hbm::VId& vidcur = this->m_fem.get<hbm::GroupNode>(*itt)->get();
-				ret.insert(ret.end(), vidcur.begin(), vidcur.end());
-				std::cout << "adding bone nodes" << ret.size() << std::endl;
-			}
+	//	std::cout << it->first << "isBones : " << anatomydb::isBone(it->first)  << std::endl;
+		if (anatomydb::isBone(it->first))
+		{
+			const hbm::VId& vidcur = it->second.getEntityNodesIds(m_fem);
+			ret.insert(ret.end(), vidcur.begin(), vidcur.end());
 		}
 	}
 	return ret;
