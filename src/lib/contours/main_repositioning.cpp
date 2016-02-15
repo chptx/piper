@@ -7977,7 +7977,8 @@ namespace piper {
 				meta_ent.m_hbm_contours.Right_Foot.at(j)->modified_contour_points = rotated_contour;
 			}
 
-
+					
+			
 	
 
 
