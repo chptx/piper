@@ -248,6 +248,8 @@ public:
 
 class FixedBoneTarget : public AbstractTarget {
 public:
+    FixedBoneTarget();
+    FixedBoneTarget(std::string bone);
     std::string bone;
 };
 
@@ -260,6 +262,8 @@ public:
 
 class JointTarget : public AbstractRigidTransformationTarget {
 public:
+    JointTarget();
+    JointTarget(std::string joint, ValueType const& value);
     std::string joint;
 };
 
@@ -270,7 +274,13 @@ public:
 
 class TargetList {
 public:
+    TargetList();
     void clear();
+    size_t size();
+
+    void read(std::string const& filename);
+    void write(std::string const& filename) const;
+
     std::list<FixedBoneTarget> fixedBone;
     std::list<JointTarget> joint;
     std::list<FrameToFrameTarget> frameToFrame;

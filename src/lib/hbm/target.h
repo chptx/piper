@@ -106,7 +106,8 @@ protected:
  */
 class HBM_EXPORT FixedBoneTarget : public AbstractTarget {
 public:
-
+    FixedBoneTarget() {}
+    FixedBoneTarget(std::string bone);
     std::string bone;
 
     /// @return a string representation of the target type
@@ -171,6 +172,9 @@ protected:
  */
 class HBM_EXPORT JointTarget : public AbstractRigidTransformationTarget {
 public:
+    JointTarget() {}
+    JointTarget(std::string joint, ValueType const& value);
+
     std::string joint;
 
     /// @return a string representation of the target type
