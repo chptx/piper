@@ -11,16 +11,22 @@
 %include "std_string.i"
 
 %{
+#include <units/units.h>
+#include <hbm/HumanBodyModel.h>
+#include <hbm/EnvironmentModels.h>
+#include <hbm/target.h>
+
 #include "ModuleParameter.h"
 #include "Project.h"
 #include "Context.h"
 #include "message.h"
-#include <hbm/HumanBodyModel.h>
-#include <hbm/EnvironmentModels.h>
-#include <hbm/target.h>
 %}
 
 namespace piper {
+
+namespace units {
+enum class Length {m, dm, cm, mm};
+}
 
 %nodefaultctor Context;
 %nodefaultdtor Context;
@@ -45,6 +51,9 @@ public:
 
     Project();
     Project(std::string const& projectFile);
+
+    void importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, piper::units::Length lengthUnit);
+    void exportModel(std::string const& directory);
 
     piper::hbm::HumanBodyModel& model();
     piper::hbm::EnvironmentModels& environment();
