@@ -4,18 +4,14 @@
 import piper.common
 import piper.hbm
 
-context = piper.common.Context.instance()
-context.openModel("data/child_01.xml")
-model = context.model()
-metadata = context.model().metadata()
-fem = context.model().fem()
-print "Entities: ", metadata.entities().keys()
-for entity in metadata.entities().values():
-    print "**", entity.name()
-    print "groupElement2D", len(entity.groupElement2D)
-    #for id in entity.groupElement2D:
-        #print id
-    print "groupElement3D", len(entity.groupElement3D)
-    #for id in entity.groupElement3D:
-        #print id 
+project = piper.common.Project("data/project_01.ppj")
+
+print "** Entities:"
+for entity in project.model().metadata().entities().values():
+    print entity.name(), "groupElement2D:", len(entity.groupElement2D), "groupElement3D:", len(entity.groupElement3D)
     
+print "** Model FEM:"
+print "nodes:", project.model().fem().getNbNode()
+print "elements1D:", project.model().fem().getNbElement1D()
+print "elements2D:", project.model().fem().getNbElement2D()
+print "elements3D:", project.model().fem().getNbElement3D()
