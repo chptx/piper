@@ -113,20 +113,17 @@ namespace piper {
 
             Context::instance().project().target().anthropometricLength.clear();
             for (auto itDim = _lastTargetDimensionResult->begin(); itDim != _lastTargetDimensionResult->end(); ++itDim){
-
-                AnthropometricLengthTarget* target = dynamic_cast<AnthropometricLengthTarget*>(&Context::instance().project().target().addTarget("AnthropometricLength"));
-                target->setName((*itDim).first);
+                AnthropometricLengthTarget target;
+                target.setName((*itDim).first);
                 try{
-                    target->setValue((*itDim).second);
-                    target->lengthUnit = piper::units::strToLength.at(_bodyDb->_conv.outputLengthUnit);
+                    target.setValue((*itDim).second);
+                    target.lengthUnit = piper::units::strToLength.at(_bodyDb->_conv.outputLengthUnit);
                 }
-                catch (std::exception e){
-                    Context::instance().project().target().anthropometricLength.pop_back();
+                catch (std::exception e) {
                     Context::log() << WARNING << QString::fromStdString("Cannot add dimension " + (*itDim).first + " with value " + std::to_string((*itDim).second) + ", error : ") << e.what() << lendl;
                     emit infoChanged();
-
                 }
-
+                Context::instance().project().target().anthropometricLength.push_back(target);
             }
 
             bool targetWasUpdated = Context::instance().project().target().anthropometricLength.size() != tempOldTargetList.size();

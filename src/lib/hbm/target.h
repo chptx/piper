@@ -231,9 +231,6 @@ public:
     /// @return the numbe of targets in this target list
     size_t size();
 
-    /// create a new target of the given \a type and add it to the corresponding list
-    AbstractTarget& addTarget(std::string type);
-
     /// the list of anthropometric length targets
     std::list<AnthropometricLengthTarget> anthropometricLength;
     /// the list of fixed bones
@@ -263,6 +260,10 @@ public:
     void convertToUnit(units::Length targetLengthUnit);
 
 private:
+
+    /// create a new target of the given \a type and add it to the corresponding list
+    AbstractTarget& addTarget(std::string type);
+
     template<class TargetType>
     void targetSerializeXml(TargetType const& target, tinyxml2::XMLElement* xmlTargetList) const
     {
