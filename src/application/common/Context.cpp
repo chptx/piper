@@ -10,7 +10,6 @@
 //#include <sofa/simulation/graph/DAGSimulation.h>
 
 #include "message.h"
-#include "BatchEngine.h"
 
 //#define BOOST_FILESYSTEM_NO_DEPRECATED
 //#include <boost/algorithm/string.hpp>
