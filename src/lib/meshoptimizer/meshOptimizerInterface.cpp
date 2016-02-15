@@ -190,6 +190,7 @@ namespace piper {
 			
 			vtkPolyData *surfaceMesh = mdd->GetDeformedModelPolys();
 			vtkUnstructuredGrid *wholeMesh = mdd->GetDeformedModel()->getVTKMesh();
+			vtkUnstructuredGrid *originalWholeMesh = mdd->GetOriginalModel()->getVTKMesh();
 
 			switch(alg)
 			{
@@ -215,20 +216,38 @@ namespace piper {
 
 					boost::container::vector<vtkOBBNode *> OBBNodes = st->GenerateOBBs(damagedClusterMeshes, false);
 
-					for (auto it = OBBNodes.begin(); it != OBBNodes.end(); it++) // for each OBB
-					{
-						st->SelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
-						delete (*it); // we dont need the OBB anymore, so dont forget to delete it
-					}
-
 					// fix all nodes that are on the bones - remove them from the selection
 					hbm::VId vid_ignore = hbm->findBoneNodes();
+					// get nodes on skin - use only those as control points
+					hbm::VId skinNodes = hbm->metadata().entity("Skin").getEntityNodesIds(*m_fem);
 					vtkSmartPointer<vtkSignedCharArray> sel_nodes = vtkSignedCharArray::SafeDownCast(wholeMesh->GetPointData()->GetArray(SELECTED_PRIMITIVES));
-					for (auto it = vid_ignore.begin(); it != vid_ignore.end(); it++)
-						sel_nodes->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // fix by removing from selection
+					vtkSmartPointer<vtkSignedCharArray> sel_nodesBackup = vtkSmartPointer<vtkSignedCharArray>::New();
+					sel_nodesBackup->SetNumberOfValues(sel_nodes->GetNumberOfTuples());
+					sel_nodesBackup->DeepCopy(sel_nodes);
+					vtkSmartPointer<vtkSignedCharArray> control_nodes = vtkSmartPointer<vtkSignedCharArray>::New();
+					control_nodes->SetNumberOfValues(sel_nodesBackup->GetNumberOfTuples());
 
+					for (auto it = OBBNodes.begin(); it != OBBNodes.end(); it++) // for each OBB, do separate kriging
+					{
+						// reset selection
+						for (int i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
+							sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 
-				//	myoptimizer.optimizeMesh_KrigingInBox(surfaceMesh, wholeMesh, boneNodes);
+						st->SelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
+
+						for (auto it = vid_ignore.begin(); it != vid_ignore.end(); it++)
+							sel_nodes->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // fix bones by removing them from selection
+
+						// copy the selection to control nodes, then remove all non-skin nodes from it
+						control_nodes->DeepCopy(sel_nodes);
+						for (auto it = skinNodes.begin(); it != skinNodes.end(); it++)
+							control_nodes->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // fix bones by removing them from selection
+
+						myoptimizer.optimizeMesh_KrigingSelectedOnly(originalWholeMesh, wholeMesh, sel_nodes, control_nodes);
+
+						delete (*it); // we dont need the OBB anymore, so dont forget to delete it
+					}
+					wholeMesh->GetPointData()->AddArray(sel_nodesBackup); // return the original selection
 					break;
 			}
 		}

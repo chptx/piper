@@ -46,13 +46,17 @@ namespace piper {
 			void optimizeMesh_SurfaceTaubinSmooth(vtkPolyData *mesh, bool useSelectiveSmoothing);			
 
 			/// <summary>
-			/// Performs kriging in a box on vertices of the wholeMesh based on bounding boxes build around elements that are selected in surfaceMesh.
-			/// The selected elements must be in the cellData array SELECTED_PRIMITIVES (macro defined in vtkSelectionTools).
+			/// Performs kriging on selected vertices of the targetMesh based on selected primitives.
+			/// The vertices of the targetMesh will be modified based on the kriging.
 			/// </summary>
-			/// <param name="surfaceMesh">The surface mesh.</param>
-			/// <param name="wholeMesh">The whole mesh.</param>
-			/// <param name="fixedElements">For each element, 1 if it is supposed to be fixed (not partake in kriging) and 0 otherwise.</param>
-			void optimizeMesh_KrigingInBox(vtkPolyData *surfaceMesh, vtkUnstructuredGrid *wholeMesh, vtkSmartPointer<vtkSignedCharArray> fixedNodes);
+			/// <param name="originalMesh">The original mesh - before deformation.</param>
+			/// <param name="targetMesh">The target mesh.</param>
+			/// <param name="selectedIDs">An array with value for each node of the model 
+			/// denoting to which points kriging should be applied: 1 for those, -1 for those that should be left alone.</param>
+			/// <param name="controlIDs">An array with value for each node of the model 
+			/// denoting which points to use as control points: 1 for those, -1 for all else.</param>
+			void optimizeMesh_KrigingSelectedOnly(vtkUnstructuredGrid *originalMesh,
+				vtkUnstructuredGrid *targetMesh, vtkSmartPointer<vtkSignedCharArray> selectedIDs, vtkSmartPointer<vtkSignedCharArray> controlIDs);
 
             meshOptimizer() : myTags(new MeshMesquiteTag){};
             //meshOptimizer(hbm::FEModel& femodel, hbm::VId eidordering);

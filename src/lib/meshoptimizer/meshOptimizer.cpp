@@ -5,6 +5,7 @@
 #include "vtkWindowedSincPolyDataFilter.h"
 #include "vtkCellData.h"
 #include "meshDamageDetector.h"
+#include "kriging/KrigingPiperInterface.h"
 
 namespace piper {
     namespace meshoptimizer {
@@ -444,9 +445,63 @@ namespace piper {
 			smoother->Delete();
 		}
 
-		void meshOptimizer::optimizeMesh_KrigingInBox(vtkPolyData *surfaceMesh, vtkUnstructuredGrid *wholeMesh, vtkSmartPointer<vtkSignedCharArray> fixedNodes)
+		/// <summary>
+		/// Performs kriging on selected vertices of the targetMesh based on selected primitives.
+		/// The vertices of the targetMesh will be modified based on the kriging.
+		/// </summary>
+		/// <param name="originalMesh">The original mesh - before deformation.</param>
+		/// <param name="targetMesh">The target mesh.</param>
+		/// <param name="selectedIDs">An array with value for each node of the model 
+		/// denoting to which points kriging should be applied: 1 for those, -1 for those that should be left alone.</param>
+		/// <param name="controlIDs">An array with value for each node of the model 
+		/// denoting which points to use as control points: 1 for those, -1 for all else.</param>
+		void meshOptimizer::optimizeMesh_KrigingSelectedOnly(vtkUnstructuredGrid *originalMesh,
+			vtkUnstructuredGrid *targetMesh, vtkSmartPointer<vtkSignedCharArray> selectedIDs, vtkSmartPointer<vtkSignedCharArray> controlIDs)
 		{
-			
+			std::vector<Coord> srcControlPoints;
+			std::vector<Coord> targetControlPoints;
+			Nodes nodes;
+			Node n;
+			Coord c;
+			// prepare data
+			for (int i = 0; i < selectedIDs->GetNumberOfTuples(); i++)
+			{
+				// if it is selected for kriging, add it to the srcNodes
+				// if it is a control point, it will be added as well as a regular point and will be kriged - if nugget is used, it might get to other position than its current one
+				if (selectedIDs->GetValue(i) == 1)
+				{
+					Node *node = new Node();
+					node->setId(i);
+					double *point = originalMesh->GetPoint(i);
+					node->setCoord(point[0], point[1], point[2]);
+					nodes.setEntity(node);
+				}
+				if (controlIDs->GetValue(i) == 1) // if it is a control point, create coordinates for target and source
+				{
+					n.setId(i);
+					double *point = originalMesh->GetPoint(i);
+					n.setCoord(point[0], point[1], point[2]);
+					c = n.get();
+					srcControlPoints.push_back(c);
+
+					point = targetMesh->GetPoint(i);
+					n.setCoord(point[0], point[1], point[2]);
+					c = n.get();
+					srcControlPoints.push_back(c);
+				}
+			}
+
+			// run kriging
+			KrigingPiperInterface k;
+			k.setControlPoints(srcControlPoints, targetControlPoints);
+			k.applyDeformation(nodes, &nodes);
+
+			// write output nodes
+			for (auto it = nodes.begin(); it != nodes.end(); it++)
+			{
+				targetMesh->GetPoints()->SetPoint((*it)->getId(), (*it)->getCoordX(), (*it)->getCoordY(), (*it)->getCoordZ());
+				delete *it; //clean up allocated memory
+			}
 		}
 
         void meshOptimizer::set_all_fixed_flags(bool value, Mesquite2::MsqError& err) {
