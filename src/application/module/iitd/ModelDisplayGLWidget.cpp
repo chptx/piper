@@ -3452,19 +3452,42 @@ void ModelDisplayGLWidget::repositioning(){
 
 	}
 	case 6:{
-		//Right Foot
+		//Right_Foot
+		//right_flesh_leg
+		if (m_meta.hasLandmark("foot_flexion_axis_a_right") && m_meta.hasLandmark("foot_flexion_axis_b_right") && m_meta.hasLandmark("Right_Foot")){
 
-		FEModel const& fem = Context::instance().project().model().fem(); //shortcut
-		FEModel& fem1 = Context::instance().project().model().fem(); //shortcut
+			Context::log() << "Right Foot Repositioning starts for angle " << flexion_angle << lendl;
 
-		Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
+			//			Context::log() << time << lendl;
 
-		//@		main_repo.CubicBezier(fem1,m_meta);
+			FEModel const& fem = Context::instance().project().model().fem(); //shortcut
+			FEModel& fem1 = Context::instance().project().model().fem(); //shortcut
 
-//@		main_repo.Left_Foot_Repos(flexion_angle, fem1, m_meta);
+			Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
+
+			//@		main_repo.CubicBezier(fem1,m_meta);
+
+			//@		main_repo.Left_Foot_Repos(flexion_angle, fem1, m_meta);
 
 
-		main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
+			SId nid_content_right_foot;
+			if (m_meta.hasLandmark("Right_Foot"))
+			{
+				SId idgroupe = m_meta.landmark("Right_Foot").groupNode;
+				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
+				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+					nid_content_right_foot = fem.get<GroupNode>(*it)->get();
+			}
+
+
+
+			main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
+			main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING);
+
+
+		}else{
+			Context::log() << ERRORMSG << "missing metadata name" << lendl;
+		}
 
 		break;
 	}
