@@ -73,7 +73,7 @@ public:
 	*  return the number of environement models in the container
 	*
 	*/
-    int getNumberenvironment() const { return m_models.size(); }
+    std::size_t getNumberenvironment() const { return m_models.size(); }
 	/*!
 	*  \brief list of environement model name
 	*

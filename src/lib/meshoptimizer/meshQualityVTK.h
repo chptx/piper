@@ -20,13 +20,13 @@ using namespace Eigen;
 
 namespace piper {
     namespace hbm {
-        class vtkUnstructuredGridPIPER;
+        class FEModelVTK;
     }
     namespace meshoptimizer {
 
 
 
-        class MESHOPTIMIZER_EXPORT meshQualityVTK: public meshQualityAbstract {
+		class MESHOPTIMIZER_EXPORT meshQualityVTK : public meshQualityAbstract {
         public:
 
 
@@ -43,18 +43,25 @@ namespace piper {
             bool getQualityMetrics_3D(QualityMetrics const& metric, hbm::VId& id, std::vector<double>& metricvalue) const;
             bool getQualityMetrics_2D(QualityMetrics const& metric, std::vector<double>& metricvalue) const;
             bool getQualityMetrics_3D(QualityMetrics const& metric, std::vector<double>& metricvalue) const;
-            bool findmetricsbelow_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) const;
-            bool findmetricsabove_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) const;
-            bool findmetricsequal_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid) const;
             double getMaxValueMetric3D(QualityMetrics const& metric) const;
             double getMinValueMetric3D(QualityMetrics const& metric) const;
+
+			/// Finds all 3D elements E for which [(E.metric (compareOperation) threshold) == true]. used by the user functions findmetricbelow/equal/above etc.
+			bool findmetrics_3D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid,
+				std::function<bool(double, double)> compareOperation)  const;
+
+			/// Finds all 2D elements E for which [(E.metric (compareOperation) threshold) == true]. used by the user functions findmetricbelow/equal/above etc.
+			bool findmetrics_2D(QualityMetrics const& metric, double const& threshold, hbm::VId& vid,
+				std::function<bool(double, double)> compareOperation)  const {
+				return false;
+			};
 
 
         private:
             std::map<QualityMetrics, int> m_metrics;
             MatrixXd m_meshquality2D;
             MatrixXd m_meshquality3D;
-            piper::hbm::vtkUnstructuredGridPIPER* m_mesh;
+            piper::hbm::FEModelVTK* m_mesh;
         };
 
 

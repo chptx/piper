@@ -3,6 +3,7 @@
 
 #include "hbm/FEModel.h"
 #include "meshQualityAbstract.h"
+#include "meshDamageDetector.h"
 
 #ifdef WIN32
 #	ifdef meshoptimizer_EXPORTS
@@ -19,6 +20,7 @@ namespace piper {
         enum class METRIC_TYPE {
             VTK=0,
             MESQUITE,
+			SURFSMOOTH,
             SIZE,
         };
 
@@ -28,26 +30,47 @@ namespace piper {
             ~meshOptimizerInterface();
 
             void reset();
+			// allows to write threshold values into the meshQuality objects
+			void updateThresholds(std::map<meshoptimizer::QualityMetrics, double>& thresholds);
             void setMetric(METRIC_TYPE metric);
-            void setOtimized(bool trueflase);
+            void setOptimized(bool truefalse);
+			void setIsQualityComputed(bool truefalse);
             METRIC_TYPE getMetric() const;
 
-            void initialize(piper::hbm::FEModel& hbm);
-            void computeMeshQuality();
+            void initialize(piper::hbm::FEModel& hbm);			
+			/// <summary>
+			/// Sets the model in the state before deformation. Use this before invoking mesh damage detection.
+			/// </summary>
+			/// <param name="hbm">The HBM model.</param>
+			void setModelBeforeDeformation(piper::hbm::FEModel& hbm);
+            void computeMeshQuality();		
             void identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem, hbm::VId & vid_ignore);
 
             void optimizeMeshQuality();
             //void optimizeMeshQuality(std::vector<hbm::ElemDef>& elemdef, hbm::Nodes& nd);
+			void smoothMeshSurface();
             void optimizeMeshQuality(hbm::Id const id);
             void optimizeMeshQuality(hbm::Id const id, hbm::VId const& vidSkin, std::vector<meshoptimizer::QualityMetrics> const& metrics);
 
             double getMaxValueMetric3D(meshoptimizer::QualityMetrics const& metric) const;
             double getMinValueMetric3D(meshoptimizer::QualityMetrics const& metric) const;
+			
+			/// returns the object that computed the quality
+			/// temporary, should not be needed once all mesh quality modules return output in the same format. TJ
+			meshQualityAbstract* getMeshQualityComputer() { return m_quality; };
 
             bool isOptimized() const {return m_isOptimized; };
             bool isQualityComputed() const { return m_isQualityComputed; };
 
             void exportQuality(std::string const& filename) const;
+			
+			/// <summary>
+			/// Returns sets of elements with quality below the selected threshold.
+			/// Make sure quality was computed before calling this, otherwise it will be empty.
+			/// </summary>
+			/// <returns>A pointer to a map of element IDs. Each entry is indexed by the ID of the group to which the elements belong
+			/// and each of these entries is itself a map of vectors with element IDs, mapped based on a quality metric.</returns>
+			std::map<hbm::Id, std::map<meshoptimizer::QualityMetrics, hbm::VId>> *getLowQualityElements();
 
         private:
             piper::hbm::FEModel* m_fem;

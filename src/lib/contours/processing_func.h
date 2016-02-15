@@ -1,6 +1,17 @@
 #ifndef PROCESSINGFUNC_H
 #define PROCESSINGFUNC_H
 
+//#define CONTOURS_EXPORT __declspec( dllexport )
+
+#ifdef WIN32
+#	ifdef contours_EXPORTS
+#		define CONTOURS_EXPORT __declspec( dllexport )
+#	else
+#		define CONTOURS_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define CONTOURS_EXPORT
+#endif
 
 
 #include <iostream>
@@ -8,141 +19,96 @@
 #include <unordered_map>
 #include <vector>
 #include "hbm/HumanBodyModel.h"
+#include "hbm/Metadata.h"
 #include "delaunnay_data_struct.h"
 #include "vector_func.h"
 #define PI 3.1415926535897932384626433832795
 
-
-
-
 namespace piper {
 	namespace contours {
+		class  CONTOURS_EXPORT ProcessingFunc
+		{
+		public:
+			// Hip Repositioning 
+			hbm::Node* tpointOnCubicBezier(std::vector<hbm::Node*> spline_nodess, float t, int f);
 
-// -------------------------------- contour types --------------------------------
+			hbm::Node* diff_PointOnCubicBezier(std::vector<hbm::Node*> spline_nodess, float t, int k);
 
-class ProcessingFunc
-{
+			hbm::Node* perform_rotation(hbm::Node* p, double theta, vectors A, vectors B);
 
-public:
-
-
-// Hip Repositioning 
-	hbm::Node* tpointOnCubicBezier(std::vector<hbm::Node*> spline_nodess, float t, int f);
-
-
-	hbm::Node* diff_PointOnCubicBezier(std::vector<hbm::Node*> spline_nodess, float t, int k);
-
-	hbm::Node* perform_rotation(hbm::Node* p, double theta, vectors A, vectors B);
-
-
-
-	std::set<hbm::Id> getnodesbypart(const hbm::Entity& entity, std::set<hbm::Id> sidnodes, hbm::FEModel const& fem);
+			std::set<hbm::Id> getnodesbypart(const hbm::Entity& entity, std::set<hbm::Id> sidnodes, hbm::FEModel const& fem);
 	
-	std::set<hbm::Id> getnodesfromentity(const hbm::Entity& entity, std::set<hbm::Id> sidnodes, hbm::FEModel& fem);
+			std::set<hbm::Id> getnodesfromentity(const hbm::Entity& entity, std::set<hbm::Id> sidnodes, hbm::FEModel& fem);
 
+			// Personalization
 
+			double distance(hbm::Node a, hbm::Node b);
 
+			hbm::Node translate(hbm::Node c, hbm::Node a, hbm::Node b, double translate_distance);
 
+			void translate2(hbm::Node& c, hbm::Node a, hbm::Node b, double translate_distance);
 
+			void translate1(hbm::Node* c, hbm::Node a, hbm::Node b, double translate_distance);
 
+			void translate_contour(std::map<int, piper::hbm::Contour*> cont_map, int cont_id, double distance, hbm::Node a, hbm::Node b);
 
-// Personalization
+			// Personalization
 
-	double distance(hbm::Node a, hbm::Node b);
+			// Knee Repositioning
 
+			double lagrangeInterpolatingPolynomial(double pos[], double val[], int degree, double desiredPos);
 
-	hbm::Node translate(hbm::Node c, hbm::Node a, hbm::Node b, double translate_distance);
+			void rotate_points1(std::vector<hbm::Node*>* selectedPoints, double theta, vectors A, vectors B);
 
-	void translate2(hbm::Node& c, hbm::Node a, hbm::Node b, double translate_distance);
+			std::vector<hbm::Node*> rotate_points(std::vector<hbm::Node*> selectedPoints, double theta, vectors A, vectors B);
 
+			vectors circumcentre(vectors A, vectors B);
 
-	void translate1(hbm::Node* c, hbm::Node a, hbm::Node b, double translate_distance);
+			std::vector<hbm::Node*> rotate_this_contour(std::vector<hbm::Node*>* v, double theta, vectors A, vectors B);
 
+			void rotate_contours(std::vector<std::vector<hbm::Node*>>::iterator FIRST, std::vector<std::vector<hbm::Node*>>::iterator LAST, double theta, vectors A, vectors B);
 
+			vectors line_plane_intersect(std::vector<hbm::Node*> PLANE, vectors A, vectors B);
 
+			void write_delaunay_input_file(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours);
 
-	void translate_contour(std::map<int, piper::hbm::Contour*> cont_map, int cont_id, double distance, hbm::Node a, hbm::Node b);
+			void write_delaunay_input_file_3(std::string filename, bool k_file, std::vector<hbm::Node> all_cont);
 
+			void write_delaunay_input_file_hip(std::string filename, bool k_file, std::vector<hbm::Node> all_cont);
 
+			/**
+			* Write Input File For Delaunnay in .node format.
+			* @param filename a string. Name of the file to be written in .k and .node format.
+			* @param k_file a boolean. If true the .k file should also be written in addition to .node file
+			* @param m_hbm_contours object of HBM_Contours class. Information about the initial and final contour points is contained in this object.
+			* @param all_bones a vector of Node. If there are bone nodes present then this variable contains all information of all bone nodes.
+			* @return void
+			*/
+			void write_delaunay_input_file_2(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node> all_bones);
 
+			void write_delaunay_input_file_1(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node*> all_bones);
 
+			void delaunayTetGen(std::string fileName);
 
-// Personalization
+			void readTetNodeListFile(std::string node_fileName, std::map<hbm::Id, int>* hash_tet_node, std::vector<hbm::Node*>* tet_node_list);
 
+			void readTetListFile(std::string fileName, std::vector<tet_element>* tet_list, std::map<hbm::Id, int>* hash_tet, std::vector<hbm::Node*>* tet_node_list, std::map<hbm::Id, int>* hash_tet_node, int calc_volume = 0);
 
+			/**
+			* Get the set of nodeids from the name of lanmark.
+			* @param fem an object of current FEModel instance.
+			* @param m_meta an object of Metadata. To use the metadata of the current context instance.
+			* @return set of nodeids
+			* Knee Repositioning.
+			*/
+			hbm::SId getLandmarks(hbm::FEModel& fem, hbm::Metadata& m_meta, std::string lname);
 
+			std::vector<hbm::Node> convexHull(std::vector<hbm::Node>);
 
+			int orientation(hbm::Node p, hbm::Node q, hbm::Node r);
 
-
-
-// Knee Repositioning
-
-
-
-
-
-
-
-
-
-
-
-
-
-	double lagrangeInterpolatingPolynomial(double pos[], double val[], int degree, double desiredPos);
-
-
-
-
-
-	void rotate_points1(std::vector<hbm::Node*>* selectedPoints, double theta, vectors A, vectors B);
-
-
-
-	std::vector<hbm::Node*> rotate_points(std::vector<hbm::Node*> selectedPoints, double theta, vectors A, vectors B);
-
-
-
-	vectors circumcentre(vectors A, vectors B);
-
-
-	std::vector<hbm::Node*> rotate_this_contour(std::vector<hbm::Node*>* v, double theta, vectors A, vectors B);
-
-	void rotate_contours(std::vector<std::vector<hbm::Node*>>::iterator FIRST, std::vector<std::vector<hbm::Node*>>::iterator LAST, double theta, vectors A, vectors B);
-
-
-	vectors line_plane_intersect(std::vector<hbm::Node*> PLANE, vectors A, vectors B);
-
-	void write_delaunay_input_file(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours);
-
-
-	void write_delaunay_input_file_3(std::string filename, bool k_file, std::vector<hbm::Node> all_cont);
-
-	void write_delaunay_input_file_hip(std::string filename, bool k_file, std::vector<hbm::Node> all_cont);
-
-	
-
-
-void write_delaunay_input_file_2(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node> all_bones);
-
-void write_delaunay_input_file_1(std::string filename, bool k_file, bool modify, hbm::HBM_contours* m_hbm_contours, std::vector<hbm::Node*> all_bones);
-
-
-void delaunayTetGen(std::string fileName);
-
-void readTetNodeListFile(std::string node_fileName, std::map<hbm::Id, int>* hash_tet_node, std::vector<hbm::Node*>* tet_node_list);
-
-
-void readTetListFile(std::string fileName, std::vector<tet_element>* tet_list, std::map<hbm::Id, int>* hash_tet, std::vector<hbm::Node*>* tet_node_list, std::map<hbm::Id, int>* hash_tet_node, int calc_volume = 0);
-
-
-
-
-};
-
-	
+		};
 	}
-
 }
 #endif
 

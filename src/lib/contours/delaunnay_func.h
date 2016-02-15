@@ -1,6 +1,15 @@
 #ifndef PIPER_DelaunayFunc_H
 #define PIPER_DelaunayFunc_H
 
+#ifdef WIN32
+#	ifdef contours_EXPORTS
+#		define CONTOURS_EXPORT __declspec( dllexport )
+#	else
+#		define CONTOURS_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define CONTOURS_EXPORT
+#endif
 
 
 
@@ -14,12 +23,13 @@
 #include "processing_func.h"
 #define PI 3.1415926535897932384626433832795
 
+//#define CONTOURS_EXPORT __declspec( dllexport )
 
 
 namespace piper {
 	namespace contours {
 
-		class DelaunnayFunc
+		class CONTOURS_EXPORT DelaunnayFunc
 		{
 
 		public:
@@ -192,6 +202,8 @@ namespace piper {
 
 			std::vector<point> call_delaunay(std::string tetGen_file, std::string final_tet_file, std::vector<piper::hbm::Node*>& mapping_nodes);
 
+			void tetgentesting(std::string tetGen_file);
+		
 			std::vector<point> call_delaunay_2(std::string tetGen_file, std::string final_tet_file, std::vector<piper::hbm::Node*>& mapping_nodes);
 
 

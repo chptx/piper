@@ -12,6 +12,7 @@
 #include <string>
 
 
+
 namespace piper {
 	namespace hbm {
 
@@ -21,16 +22,18 @@ namespace piper {
 		class Element2D;
 		class Element3D;
 
-		
-		template<typename T, typename Tid>
-		class Group: public MeshComponentIdName<SId, Tid> {
+
+        class Group : public MeshComponentIdName<VId, Group> {
 		public:
-            Group() : MeshComponentIdName<SId, Tid>(), m_partflag(false) {}
-			explicit Group(tinyxml2::XMLElement* element): MeshComponentIdName<SId, Tid>( ) {parseXml( element);}
+            Group() : MeshComponentIdName<VId, Group>(), m_partflag(false) {}
+            explicit Group(tinyxml2::XMLElement* element) : MeshComponentIdName<VId, Group>() { parseXml(element); }
 			~Group(){};
 			// ------------- Utilities -------------
 			void addInGroup( const Id& id) {
-				this->m_def.insert(id);
+				this->m_def.push_back(id);
+			}
+			void addInGroup(VId& vid) {
+				this->m_def.insert(this->m_def.end(), vid.begin(), vid.end());
 			}
 			void serializeXml(tinyxml2::XMLElement* element) const {
 				tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
@@ -49,9 +52,9 @@ namespace piper {
                 element->InsertEndChild(xmlPartFlag);
                 tinyxml2::XMLElement* xmlIds;
 				int count=0;
-				SId cursid;
-				for (SId::const_iterator it = this->m_def.begin(); it != this->m_def.end(); ++it) {
-					cursid.insert( *it);
+				VId cursid;
+				for (VId::const_iterator it = this->m_def.begin(); it != this->m_def.end(); ++it) {
+					cursid.push_back( *it);
 					count++;
 					if (count==NB_MAX_ELEMENT_PER_LINE) {
 						xmlIds = element->GetDocument()->NewElement("Content");
@@ -85,9 +88,9 @@ namespace piper {
                 }
 				tinyxml2::XMLElement* elt = element->FirstChildElement("Content");
 				while ( elt != nullptr) {
-					SId cursid;
+					VId cursid;
 					parseIds(cursid, elt);
-					this->m_def.insert(cursid.begin(), cursid.end());
+					this->m_def.insert(this->m_def.end(), cursid.begin(), cursid.end());
 					elt = elt->NextSiblingElement("Content");
 				}
 			}
@@ -95,13 +98,11 @@ namespace piper {
             bool m_partflag;
 
 		protected:
-            explicit Group(const Id& nid): MeshComponentIdName<SId, Tid>( nid) {}
+            explicit Group(const Id& nid) : MeshComponentIdName<VId, Group>(nid) {}
 
 		};
 
-		class GroupId: public MeshComponentIdName<SId, GroupId>	{};
-
-		class GroupNode: public Group<Node, GroupId> {
+        class GroupNode : public Group {
 		public:
 			GroupNode();
 			explicit GroupNode(tinyxml2::XMLElement* element);
@@ -111,7 +112,7 @@ namespace piper {
 			explicit GroupNode(const Id& nid);
 		};
 
-		class GroupElements1D: public Group<Element1D, GroupId> {
+        class GroupElements1D : public Group {
 		public:
 			GroupElements1D();
 			explicit GroupElements1D(tinyxml2::XMLElement* element);
@@ -122,18 +123,19 @@ namespace piper {
 		};
 
 
-		class GroupElements2D: public Group<Element2D,GroupId> {
+        class GroupElements2D : public Group {
 		public:
 			GroupElements2D();
 			explicit GroupElements2D(tinyxml2::XMLElement* element);
 			~GroupElements2D(){};
 
 		protected:
-			explicit GroupElements2D(const Id& nid);		};
+			explicit GroupElements2D(const Id& nid);
+        };
 
 
 		
-		class GroupElements3D: public Group<Element3D,GroupId> {
+        class GroupElements3D : public Group {
 		public:
 			GroupElements3D();
 			explicit GroupElements3D(tinyxml2::XMLElement* element);
@@ -144,22 +146,14 @@ namespace piper {
 		};
 
 
-		class GroupGroups: public MeshComponentIdName<SId, GroupId> {
+        class GroupGroups : public Group {
 		public:
 			GroupGroups();
 			explicit GroupGroups(tinyxml2::XMLElement* element);
 			~GroupGroups(){};
 
-			void addInGroup( const Id& id) {
-				m_def.insert( id);
-			}
-			void serializeXml(tinyxml2::XMLElement* element) const; 
-
 		protected:
 			explicit GroupGroups(const Id& nid);
-
-		private:
-			virtual void parseXml(tinyxml2::XMLElement* element);
 		};
 
 

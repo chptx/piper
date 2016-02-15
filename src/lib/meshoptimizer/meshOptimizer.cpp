@@ -1,6 +1,9 @@
-#include "meshOptimizer.h"
+﻿#include "meshOptimizer.h"
 
 #include <Eigen/Dense>
+#include "vtkSmoothPolyDataFilter.h"
+#include "vtkWindowedSincPolyDataFilter.h"
+#include "meshDamageDetector.h"
 
 namespace piper {
     namespace meshoptimizer {
@@ -151,7 +154,7 @@ namespace piper {
 
             int count = eid.size();
             for (hbm::Elements2D::const_iterator it = elem2D.begin(); it != elem2D.end(); ++it) {
-                hbm::ElemDef& elem = elem2D.curDef(it)->get();
+                hbm::ElemDef& elem = elem2D.curDef(it)->get(); //elem = vertex IDs
                 std::vector<size_t> elemconv(elem.begin(), elem.end());
                 elements.push_back(elemconv);
                 if (elem.size() == 3)
@@ -382,7 +385,7 @@ namespace piper {
             }
         }
 
-        void meshOptimizer::optmizeMesh_ShapeSizeImprover() {
+        void meshOptimizer::optimizeMesh_ShapeSizeImprover() {
             Mesquite2::MsqError err;
             Mesquite2::ShapeImprovementWrapper myShapeImprover;
             myShapeImprover.quality_assessor().disable_printing_results();
@@ -391,7 +394,7 @@ namespace piper {
         }
 
 
-        int meshOptimizer::optmizeMesh_Untangle() {
+        int meshOptimizer::optimizeMesh_Untangle() {
             Mesquite2::MsqError err;
             Mesquite2::UntangleWrapper myUntangle;
             myUntangle.set_untangle_metric(Mesquite2::UntangleWrapper::UntangleMetric::SHAPESIZE);
@@ -404,6 +407,41 @@ namespace piper {
             myUntangle.quality_assessor().get_inverted_element_count(nbinverted, tmp, err);
             return (nbinverted + tmp);
         }
+				
+		void meshOptimizer::optimizeMesh_SurfaceLaplaceSmooth(vtkPolyData *mesh)
+		{
+			vtkSmoothPolyDataFilter *smoother = vtkSmoothPolyDataFilter::New();
+			smoother->SetInputData(mesh);
+			smoother->SetRelaxationFactor(0.1);
+			smoother->SetNumberOfIterations(50);
+			smoother->Update();			
+			// copy new vertex positions from the output object back to the original mesh
+			for (int i = 0; i < mesh->GetNumberOfPoints(); i++)
+				mesh->GetPoints()->SetPoint(i, smoother->GetOutput()->GetPoint(i));
+			smoother->Delete();
+		}
+
+		/// <summary>
+		/// Smoothes the mesh surface using vtkWindowedSincPolyDataFilter (see http://www.vtk.org/doc/nightly/html/classvtkWindowedSincPolyDataFilter.html).
+		/// </summary>
+		/// <param name="mesh">The mesh to smooth.</param>
+		/// <param name="useSelectiveSmoothing">If set to <c>true</c>, only vertices marked by 1 in the point data scalar array 
+		/// SELECTED_PRIMITIVES (macro defined in hbm/vtkSelectionTools.h) will be smoothed.</param>
+		void meshOptimizer::optimizeMesh_SurfaceTaubinSmooth(vtkPolyData *mesh, bool useSelectiveSmoothing)
+		{
+			vtkWindowedSincPolyDataFilter *smoother;
+			if (useSelectiveSmoothing)
+				smoother = vtkWindowedSincPolyDataFilterSelective::New();
+			else
+				smoother = vtkWindowedSincPolyDataFilter::New();
+			smoother->SetInputData(mesh);
+			smoother->SetNumberOfIterations(25);
+			smoother->Update();
+			// copy new vertex positions from the output object back to the original mesh
+			for (int i = 0; i < mesh->GetNumberOfPoints(); i++)
+				mesh->GetPoints()->SetPoint(i, smoother->GetOutput()->GetPoint(i));
+			smoother->Delete();
+		}
 
         void meshOptimizer::set_all_fixed_flags(bool value, Mesquite2::MsqError& err) {
             for (size_t i = 0; i < max_vertex_index(); ++i) {

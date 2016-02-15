@@ -368,6 +368,18 @@ ApplicationWindow {
             }
         }
         Action {
+            id: vtkDisplayAction
+            checkable: true
+			text: qsTr("Vtk 3D Display")
+			iconSource : "qrc:///icon/module_VTKdisplay.png"
+			tooltip : qsTr("Vtk 3D Display")
+            onToggled: {
+                if (checked){
+                    moduleLoader.setSource("qrc:///module/vtkDisplay/vtkDisplay.qml")
+                }
+            }
+        }
+        Action {
             id: physPositioningInteractiveAction
             checkable: true
             text: qsTr("Positioning")
@@ -525,6 +537,19 @@ ApplicationWindow {
                             id: sofaDisplayButton
                             action: sofaDisplayAction
                             text: ""
+                            style: ButtonStyle {
+                                padding {
+                                    left: 5
+                                    right: 5
+                                    top: 5
+                                    bottom: 5
+                                }
+                            }
+                        }
+                        Button {
+                            id: vtkDisplayButton
+							action: vtkDisplayAction
+							text : ""
                             style: ButtonStyle {
                                 padding {
                                     left: 5

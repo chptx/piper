@@ -16,10 +16,6 @@
 #include <vector>
 #include "Node.h"
 
-
-
-
-
 namespace piper {
 	namespace hbm {
 
@@ -49,6 +45,8 @@ namespace piper {
 			int mpiperid;	/*!< ID of the Node whose coordinates are stored to keep track of the Node */ 
 			bool modified;	/*!< depending upon this boolean the object of this class can store original or modified state coordinates */
 			void backupCoord(std::set<Id>);
+			
+			
 	};
 	
 

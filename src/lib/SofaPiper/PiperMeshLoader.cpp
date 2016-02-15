@@ -226,7 +226,7 @@ void PiperMeshLoader::loadEntity(std::string const& entityName, bool envelopOnly
     if (!envelopOnly) {
 		// group element 2D
 		for (auto it = entity.groupElement2D.begin(); it != entity.groupElement2D.end(); ++it) {
-			SId sid = fem.getGroupElements2D().getEntity(*it)->get();
+			VId sid = fem.getGroupElements2D().getEntity(*it)->get();
 			for(auto it=sid.begin(); it!=sid.end(); ++it) {
 				Element2D const& elem = fem.getElement2D(*it);
                 addElement2D(elem, fem);
@@ -236,7 +236,7 @@ void PiperMeshLoader::loadEntity(std::string const& entityName, bool envelopOnly
 
 		// group element 3D
 		for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
-			SId sid = fem.getGroupElements3D().getEntity(*it)->get();
+			VId sid = fem.getGroupElements3D().getEntity(*it)->get();
 			for(auto it=sid.begin(); it!=sid.end(); ++it) {
 				Element3D const& elem = fem.getElement3D(*it);
 				addElement3D(elem);
@@ -245,7 +245,7 @@ void PiperMeshLoader::loadEntity(std::string const& entityName, bool envelopOnly
 
 		//group element 1D
 		for (auto it = entity.groupElement1D.begin(); it != entity.groupElement1D.end(); ++it) {
-			SId sid = fem.getGroupElements1D().getEntity(*it)->get();
+			VId sid = fem.getGroupElements1D().getEntity(*it)->get();
 			for(auto it=sid.begin(); it!=sid.end(); ++it) {
 				Element1D const& elem = fem.getElement1D(*it);
 				addElement1D(elem);
@@ -273,7 +273,7 @@ void PiperMeshLoader::loadEnvironment(std::string const& environmentName)
 {
     piper::hbm::FEModel const& envModel = sofaPiper::project().environment().getEnvironmentModel(environmentName).envmodel();
     for (auto const& idElem : envModel.getElements2D().getContainer())
-        addElement2D(*(idElem.second), envModel, true);
+		addElement2D((*idElem), envModel, true);
 }
 
 void PiperMeshLoader::loadCtrlPt(piper::hbm::Id ctrlPtSetId){
@@ -295,8 +295,8 @@ void PiperMeshLoader::loadLandmark(std::string const& landMarkName){
         for (SId::const_iterator it=landmark.node.begin(); it!=landmark.node.end(); ++it)
             addNode(fem.getNode(*it));
         for (SId::const_iterator it1=landmark.groupNode.begin(); it1!=landmark.groupNode.end(); ++it1) {
-            SId currentGroupNode = fem.getGroupNode(*it1).get();
-            for (SId::const_iterator it2=currentGroupNode.begin(); it2!=currentGroupNode.end(); ++it2)
+            VId currentGroupNode = fem.getGroupNode(*it1).get();
+            for (VId::const_iterator it2=currentGroupNode.begin(); it2!=currentGroupNode.end(); ++it2)
                 addNode(fem.getNode(*it2));
         }
     }
@@ -309,15 +309,15 @@ void PiperMeshLoader::loadModel()
 
     Elements2D const& elements = fem.getElements2D();
     for (auto it=elements.getContainer().begin(); it!=elements.getContainer().end(); ++it)
-        addElement2D(*(it->second), fem);
+        addElement2D(*(*it), fem);
 
     Elements3D const& elements3 = fem.getElements3D();
     for (auto it=elements3.getContainer().begin(); it!=elements3.getContainer().end(); ++it)
-        addElement3D(*(it->second));
+		addElement3D(*(*it));
 
     Elements1D const& elements1 = fem.getElements1D();
     for (auto it=elements1.getContainer().begin(); it!=elements1.getContainer().end(); ++it)
-        addElement1D(*(it->second));
+		addElement1D(*(*it));
   
 }
 
@@ -328,7 +328,7 @@ void PiperMeshLoader::loadAllNodes()
 
     if (m_editPosition!=nullptr && m_editPositionsId!=nullptr){
         for (auto it = fem.getNodes().begin(); it!=fem.getNodes().end(); ++it)
-            addNode(*(*it).second);
+            addNode(*(*it));
     }
 
 }

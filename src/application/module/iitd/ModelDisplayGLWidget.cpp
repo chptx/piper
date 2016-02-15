@@ -16,6 +16,10 @@ using namespace	piper::hbm;
 using namespace Eigen;
 using namespace std;
 
+using namespace Eigen;
+using namespace std;
+using namespace piper::hbm;
+
 namespace piper {
 namespace iit {
 
@@ -193,6 +197,7 @@ void ModelDisplayGLWidget::paintGL()
 		renderNewContour();
 		renderLine();
 		renderPoint();
+		renderPointSm();
 		renderActivePoint();
 	}
 	
@@ -646,7 +651,7 @@ void ModelDisplayGLWidget::update_entity_buffers()
 
 		//Push 2D elements for a particular entity
 		for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
-			SId sid = m_fem->getGroupElements2D().getEntity(*it)->get();
+			VId sid = m_fem->getGroupElements2D().getEntity(*it)->get();
 			for (auto it = sid.begin(); it != sid.end(); ++it) {
 				Element2D const& elem = m_fem->getElement2D(*it);
 				element2dcount++;
@@ -656,7 +661,7 @@ void ModelDisplayGLWidget::update_entity_buffers()
 
 		//Push 3D elements for a particular entity
 		for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
-			SId sid = m_fem->getGroupElements3D().getEntity(*it)->get();
+			VId sid = m_fem->getGroupElements3D().getEntity(*it)->get();
 			for (auto it = sid.begin(); it != sid.end(); ++it) {
 				Element3D const& elem = *(m_fem->get<Element3D>(*it));
 				element3dcount++;
@@ -666,7 +671,7 @@ void ModelDisplayGLWidget::update_entity_buffers()
 
 		//Push 1D elements for a particular entity
 		for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
-			SId sid = m_fem->getGroupElements1D().getEntity(*it)->get();
+			VId sid = m_fem->getGroupElements1D().getEntity(*it)->get();
 			for (auto it = sid.begin(); it != sid.end(); ++it) {
 				Element1D const& elem = *(m_fem->get<Element1D>(*it));
 				element1dcount++;
@@ -716,7 +721,7 @@ void ModelDisplayGLWidget::prepare_entity_buffers()
 
 		 //Push 2D elements for a particular entity
 		 for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
-			SId sid = m_fem->getGroupElements2D().getEntity(*it)->get();
+			VId sid = m_fem->getGroupElements2D().getEntity(*it)->get();
 			for(auto it=sid.begin(); it!=sid.end(); ++it) {
 				Element2D const& elem = m_fem->getElement2D(*it);
 				element2dcount++;
@@ -726,7 +731,7 @@ void ModelDisplayGLWidget::prepare_entity_buffers()
 
 		//Push 3D elements for a particular entity
 		 for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
-			 SId sid = m_fem->getGroupElements3D().getEntity(*it)->get();
+			 VId sid = m_fem->getGroupElements3D().getEntity(*it)->get();
 			 for(auto it=sid.begin(); it!=sid.end(); ++it) {
 				 Element3D const& elem = *(m_fem->get<Element3D>(*it));
 				 element3dcount++;
@@ -736,7 +741,7 @@ void ModelDisplayGLWidget::prepare_entity_buffers()
 		 
 		 //Push 1D elements for a particular entity
 		 for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
-			 SId sid = m_fem->getGroupElements1D().getEntity(*it)->get();
+			 VId sid = m_fem->getGroupElements1D().getEntity(*it)->get();
 			 for(auto it=sid.begin(); it!=sid.end(); ++it) {
 				 Element1D const& elem = *(m_fem->get<Element1D>(*it));
 				 element1dcount++;
@@ -764,11 +769,55 @@ void ModelDisplayGLWidget::mouseMoveEvent(QMouseEvent* event)
 
 	if (event->buttons() & Qt::MiddleButton)
 	{
+		if (ACTIVE_TOOL == 4){
+			vpoint.clear();
+			cpoint.clear();
+			vaxis.clear();
+			caxis.clear();
 
-		mat_modelview.translate(dx * iview.x() + (-dy) * jview.x(),
-								dx * iview.y() + (-dy) * jview.y(),
-								dx * iview.z() + (-dy) * jview.z() );
+			ModelDisplayGLWidget::Line line = screenToWorld(x, y);
+			double near_point[3] = { line.x1, line.y1, line.z1 };
+			double far_point[3] = { line.x2, line.y2, line.z2 };
+			vector<double> pt = ray_intersection(near_point, far_point, plane_pt1, plane_pt2, plane_pt3);
+			double point[3] = { pt.at(0), pt.at(1), pt.at(2) };
 
+			double xDif = pt.at(0) - active_plane.Origin.getCoordX();
+			double yDif = pt.at(1) - active_plane.Origin.getCoordY();
+			double zDif = pt.at(2) - active_plane.Origin.getCoordZ();
+
+			active_plane.Origin.setCoord(pt.at(0), pt.at(1), pt.at(2));
+
+			//Dir1 =====
+
+			double xl = active_plane.Dir1.getCoordX();
+			double yl = active_plane.Dir1.getCoordY();
+			double zl = active_plane.Dir1.getCoordZ();
+
+			xl = active_plane.Dir1.getCoordX() + xDif;
+			yl = active_plane.Dir1.getCoordX() + yDif;
+			zl = active_plane.Dir1.getCoordX() + zDif;
+
+			active_plane.Dir1.setCoord(xl,yl,zl);
+
+			//Dir2 =====
+
+			xl = active_plane.Dir2.getCoordX();
+			yl = active_plane.Dir2.getCoordY();
+			zl = active_plane.Dir2.getCoordZ();
+
+			xl = active_plane.Dir2.getCoordX() + xDif;
+			yl = active_plane.Dir2.getCoordX() + yDif;
+			zl = active_plane.Dir2.getCoordX() + zDif;
+
+			active_plane.Dir2.setCoord(xl, yl, zl);
+
+			plotFrame(active_plane.Origin, active_plane.Dir1, active_plane.Dir2);
+		}
+		else{
+			mat_modelview.translate(dx * iview.x() + (-dy) * jview.x(),
+				dx * iview.y() + (-dy) * jview.y(),
+				dx * iview.z() + (-dy) * jview.z());
+		}
 		update();
 	}
 	else if (event->buttons() & Qt::RightButton)
@@ -791,28 +840,60 @@ void ModelDisplayGLWidget::mouseMoveEvent(QMouseEvent* event)
 		}
 		else
 		{
-			float xangle = factor * dy;
-			float yangle = factor * dx;
+			if (ACTIVE_TOOL == 4){
+				vaxis.clear();
+				caxis.clear();
 
-			// rotate about X-axis
-			mat_modelview.rotate(xangle, iview.x(), iview.y(), iview.z());
+				ModelDisplayGLWidget::Line line = screenToWorld(x, y);
+				double near_point[3] = { line.x1, line.y1, line.z1 };
+				double far_point[3] = { line.x2, line.y2, line.z2 };
+				vector<double> pt = ray_intersection(near_point, far_point, plane_pt1, plane_pt2, plane_pt3);
+				double point[3] = { pt.at(0), pt.at(1), pt.at(2) };
 
-			// apply equal and inverse rotation to Y and Z view axes
-			mat_tx_view.setToIdentity();
-			mat_tx_view.rotate(-xangle, iview.x(), iview.y(), iview.z());
+				double xDif = pt.at(0) - active_plane.Origin.getCoordX();
+				double yDif = pt.at(1) - active_plane.Origin.getCoordY();
+				double zDif = pt.at(2) - active_plane.Origin.getCoordZ();
 
-			jview = mat_tx_view * jview;
-			kview = mat_tx_view * kview;
+				active_plane.Dir1.setCoord(pt.at(0), pt.at(1), pt.at(2));
 
-			// rotate about Y-axis
-			mat_modelview.rotate(yangle, jview.x(), jview.y(), jview.z());
+				//Dir1 =====
 
-			// apply equal and inverse rotation to Z and X view axes
-			mat_tx_view.setToIdentity();
-			mat_tx_view.rotate(-yangle, jview.x(), jview.y(), jview.z());
+				double xl = active_plane.Dir1.getCoordX();
+				double yl = active_plane.Dir1.getCoordY();
+				double zl = active_plane.Dir1.getCoordZ();
 
-			iview = mat_tx_view * iview;
-			kview = mat_tx_view * kview;
+				xl = active_plane.Dir1.getCoordX() + xDif;
+				yl = active_plane.Dir1.getCoordX() + yDif;
+				zl = active_plane.Dir1.getCoordX() + zDif;
+
+				active_plane.Dir1.setCoord(xl, yl, zl);
+
+				plotFrame(active_plane.Origin, active_plane.Dir1, active_plane.Dir2);
+			}
+			else{
+				float xangle = factor * dy;
+				float yangle = factor * dx;
+
+				// rotate about X-axis
+				mat_modelview.rotate(xangle, iview.x(), iview.y(), iview.z());
+
+				// apply equal and inverse rotation to Y and Z view axes
+				mat_tx_view.setToIdentity();
+				mat_tx_view.rotate(-xangle, iview.x(), iview.y(), iview.z());
+
+				jview = mat_tx_view * jview;
+				kview = mat_tx_view * kview;
+
+				// rotate about Y-axis
+				mat_modelview.rotate(yangle, jview.x(), jview.y(), jview.z());
+
+				// apply equal and inverse rotation to Z and X view axes
+				mat_tx_view.setToIdentity();
+				mat_tx_view.rotate(-yangle, jview.x(), jview.y(), jview.z());
+
+				iview = mat_tx_view * iview;
+				kview = mat_tx_view * kview;
+			}
 		}
 
 		update();
@@ -1223,11 +1304,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D()
 				{
 					const Id& id = *it;
 
-					auto iter = nodes.getContainer().find(id);
+					auto iter = nodes.getEntity(id);
 				
-					if (iter != nodes.getContainer().end())
+					if (iter != nullptr)
 					{
-						Node* pNode = iter->second;
+						const Node* pNode = iter;
 
 						pushElement(pNode->getId(),ElementType::ELT_BAR, pNode->getCoordX(), pNode->getCoordY(), pNode->getCoordZ());
 
@@ -1272,11 +1353,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D()
 			{
 				const Id& id = *it;
 
-				auto iter = nodes.getContainer().find(id);
+				auto iter = nodes.getEntity(id);
 				
-				if (iter != nodes.getContainer().end())
+				if (iter != nullptr)
 				{
-					Node* pNode = iter->second;
+					const Node* pNode = iter;
 					vecid = pNode->getId();
 					vbElem[3*i + 0] = pNode->getCoordX();
 					vbElem[3*i + 1] = pNode->getCoordY();
@@ -1344,11 +1425,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 			{
 				const Id& id = *it;
 
-				auto iter = nodes.getContainer().find(id);
+				auto iter = nodes.getEntity(id);
 				
-				if (iter != nodes.getContainer().end())
+				if (iter != nullptr)
 				{
-					Node* pNode = iter->second;
+					const Node* pNode;
 
 					vecid = pNode->getId();
 
@@ -1494,11 +1575,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D(const QString& elemType, c
 					{
 						const Id& id = *it;
 
-						auto iter = nodes.getContainer().find(id);
+						auto iter = nodes.getEntity(id);
 
-						if (iter != nodes.getContainer().end())
+						if (iter != nullptr)
 						{
-							Node* pNode = iter->second;
+							const Node* pNode = iter;
 							pushElement(pNode->getId(), ElementType::ELT_BAR, pNode->getCoordX(), pNode->getCoordY(), pNode->getCoordZ());
 						}
 						++i;
@@ -1540,11 +1621,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(const QString& elemType, c
 				{
 					const Id& id = *it;
 
-					auto iter = nodes.getContainer().find(id);
+					auto iter = nodes.getEntity(id);
 				
-					if (iter != nodes.getContainer().end())
+					if (iter != nullptr)
 					{
-						Node* pNode = iter->second;
+						const Node* pNode = iter;
 						vecid = pNode->getId();
 						vbElem[3*i + 0] = pNode->getCoordX();
 						vbElem[3*i + 1] = pNode->getCoordY();
@@ -1630,11 +1711,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(const QString& elemType, c
 				{
 					const Id& id = *it;
 
-					auto iter = nodes.getContainer().find(id);
+					auto iter = nodes.getEntity(id);
 				
-					if (iter != nodes.getContainer().end())
+					if (iter != nullptr)
 					{
-						Node* pNode = iter->second;
+						const Node* pNode = iter;
 						vecid = pNode->getId();
 						vertices[3*i + 0] = pNode->getCoordX();
 						vertices[3*i + 1] = pNode->getCoordY();
@@ -1780,11 +1861,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D(Vector3d normal , double o
 			{
 				const Id& id = *it;
 
-				auto iter = nodes.getContainer().find(id);
+				auto iter = nodes.getEntity(id);
 				
-				if (iter != nodes.getContainer().end())
+				if (iter != nullptr)
 				{
-					Node* pNode = iter->second;
+					const Node* pNode = iter;
 					double p[] = { pNode->getCoordX(), pNode->getCoordY(), pNode->getCoordZ() };
 					double d = plane_equation(normal, origin, p);
 					if (clipSide == 1){
@@ -1828,11 +1909,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal , double o
 		{
 			const Id& id = *it;
 
-			auto iter = nodes.getContainer().find(id);
+			auto iter = nodes.getEntity(id);
 				
-			if (iter != nodes.getContainer().end())
+			if (iter != nullptr)
 			{
-				Node* pNode = iter->second;
+				const Node* pNode = iter;
 				vecid = pNode->getId();
 				vbElem[3*i + 0] = pNode->getCoordX();
 				vbElem[3*i + 1] = pNode->getCoordY();
@@ -1925,11 +2006,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal , double o
 			{
 				const Id& id = *it;
 
-				auto iter = nodes.getContainer().find(id);
+				auto iter = nodes.getEntity(id);
 				
-				if (iter != nodes.getContainer().end())
+				if (iter != nullptr)
 				{
-					Node* pNode = iter->second;
+					const Node* pNode = iter;
 					vecid = pNode->getId();
 					vertices[3*i + 0] = pNode->getCoordX();
 					vertices[3*i + 1] = pNode->getCoordY();
@@ -2143,11 +2224,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D(Vector3d normal, double di
 			{
 				const Id& id = *it;
 
-				auto iter = nodes.getContainer().find(id);
+				auto iter = nodes.getEntity(id);
 
-				if (iter != nodes.getContainer().end())
+				if (iter != nullptr)
 				{
-					Node* pNode = iter->second;
+					const Node* pNode = iter;
 					double p[] = { pNode->getCoordX(), pNode->getCoordY(), pNode->getCoordZ() };
 					double d = plane_parallel(normal, distance, origin, p, 1);
 					double d2 = plane_parallel(normal, distance, origin, p, 0);
@@ -2193,11 +2274,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal, double di
 		{
 			const Id& id = *it;
 
-			auto iter = nodes.getContainer().find(id);
+			auto iter = nodes.getEntity(id);
 
-			if (iter != nodes.getContainer().end())
+			if (iter != nullptr)
 			{
-				Node* pNode = iter->second;
+				const Node* pNode = iter;
 				vecid = pNode->getId();
 				vbElem[3 * i + 0] = pNode->getCoordX();
 				vbElem[3 * i + 1] = pNode->getCoordY();
@@ -2302,11 +2383,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 		{
 			const Id& id = *it;
 
-			auto iter = nodes.getContainer().find(id);
+			auto iter = nodes.getEntity(id);
 
-			if (iter != nodes.getContainer().end())
+			if (iter != nullptr)
 			{
-				Node* pNode = iter->second;
+				const Node* pNode = iter;
 				vecid = pNode->getId();
 				vertices[3 * i + 0] = pNode->getCoordX();
 				vertices[3 * i + 1] = pNode->getCoordY();
@@ -2725,176 +2806,239 @@ void ModelDisplayGLWidget::cleanup()
 
 void ModelDisplayGLWidget::PushSelectedCoordFrame(unsigned int frame_id,bool frame_state)
 {
-		vector<float>* pcoordframebuffer = NULL;
-		vector<float>* pcb = NULL;
-		unsigned int frame_begin, frame_end;
+	unsigned int frame_begin, frame_end;
 		
 
-		if (m_fem->getNbFrames() > 0) {
+	if (m_fem->getNbFrames() > 0) {
 
-			pcoordframebuffer = &vaxis;
-			pcb = &caxis;  
+		const Frames& coordframes = m_fem->getFrames();
+		for (Frames::const_iterator it = coordframes.begin(); it != coordframes.end(); ++it)
+		{
 
-			const Frames& coordframes = m_fem->getFrames();
-			for (Frames::const_iterator it = coordframes.begin(); it != coordframes.end(); ++it)
+			const Id& id = coordframes.curId(it);
+			if(id == frame_id )
 			{
 
-				const Id& id = coordframes.curId(it);
-				if(id == frame_id )
+                if(frame_state == true)
 				{
-
-                    if(frame_state == true)
-					{
-						const Frame* pFrame = coordframes.curDef(it);
+					const Frame* pFrame = coordframes.curDef(it);
    
-						//Get Origin
-						const Id& originId = pFrame->getOriginId();
-						Node const& nodeorigin = m_fem->getNode(originId);
+					//Get Origin
+					const Id& originId = pFrame->getOriginId();
+					Node const& nodeorigin = m_fem->getNode(originId);
 
-						//Get First dir
-						const Id& firstdirid = pFrame->getFirstDirectionId();
-						Node const& nodefirstdir = m_fem->getNode(firstdirid);
+					//Get First dir
+					const Id& firstdirid = pFrame->getFirstDirectionId();
+					Node const& nodefirstdir = m_fem->getNode(firstdirid);
 
-						//Get Second point in plane
-						const Id& seconddirid = pFrame->getPlaneId();
-						Node const& nodeseconddir= m_fem->getNode(seconddirid);
+					//Get Second point in plane
+					const Id& seconddirid = pFrame->getPlaneId();
+					Node const& nodeseconddir= m_fem->getNode(seconddirid);
 
-						Vector3d First((nodefirstdir.getCoordX() - nodeorigin.getCoordX()) , (nodefirstdir.getCoordY() - nodeorigin.getCoordX()),(nodefirstdir.getCoordZ() - nodeorigin.getCoordX() ));	
-						Vector3d Second((nodeseconddir.getCoordX() - nodeorigin.getCoordX()) , (nodeseconddir.getCoordY() - nodeorigin.getCoordX()),(nodeseconddir.getCoordZ() - nodeorigin.getCoordX() ));
-
-						//Get Third Direction
-						Vector3d Third = First.cross(Second);
-
-						//Get Second Dir
-						Second = Third.cross(First);
-					
-						//Scale according to widget window
-						int widget_width = size().width();
-						First.normalize();
-						Second.normalize();
-						Third.normalize();
-
-						First *= (widget_width*frameLineLength);
-						Second *= (widget_width*frameLineLength);
-						Third *= (widget_width*frameLineLength);
-
-						//Push Origin -1
-						pcoordframebuffer->push_back(nodeorigin.getCoordX());
-						pcoordframebuffer->push_back(nodeorigin.getCoordY());
-						pcoordframebuffer->push_back(nodeorigin.getCoordZ());
-
-						// Push R
-						pcb->push_back(1.0);
-						pcb->push_back(0);
-						pcb->push_back(0);  
-
-						//Push First Direction
-						pcoordframebuffer->push_back(nodeorigin.getCoordX() + First.x());
-						pcoordframebuffer->push_back(nodeorigin.getCoordY() + First.y());
-						pcoordframebuffer->push_back(nodeorigin.getCoordZ() + First.z());
-
-						pcb->push_back(1.0);
-						pcb->push_back(0);
-						pcb->push_back(0);  
-
+					plotFrame(nodeorigin, nodefirstdir, nodeseconddir);
 				
-						//Push Origin - 2
-						pcoordframebuffer->push_back(nodeorigin.getCoordX());
-						pcoordframebuffer->push_back(nodeorigin.getCoordY());
-						pcoordframebuffer->push_back(nodeorigin.getCoordZ());
+					// CLIPPING ===========================================
 
-						//Push G
-						pcb->push_back(0);
-						pcb->push_back(1.0);
-						pcb->push_back(0);  
+					Vector3d First((nodefirstdir.getCoordX() - nodeorigin.getCoordX()), (nodefirstdir.getCoordY() - nodeorigin.getCoordX()), (nodefirstdir.getCoordZ() - nodeorigin.getCoordX()));
+					Vector3d Second((nodeseconddir.getCoordX() - nodeorigin.getCoordX()), (nodeseconddir.getCoordY() - nodeorigin.getCoordX()), (nodeseconddir.getCoordZ() - nodeorigin.getCoordX()));
 
-						//Push Second Direction
-						pcoordframebuffer->push_back(nodeorigin.getCoordX() + Second.x());
-						pcoordframebuffer->push_back(nodeorigin.getCoordY() + Second.y());
-						pcoordframebuffer->push_back(nodeorigin.getCoordZ() + Second.z());
+					//Get Third Direction
+					Vector3d Third = First.cross(Second);
 
-						pcb->push_back(0);
-						pcb->push_back(1.0);
-						pcb->push_back(0);  
+					//Get Second Dir
+					Second = Third.cross(First);
 
-						//Push Origin - 3
-						pcoordframebuffer->push_back(nodeorigin.getCoordX());
-						pcoordframebuffer->push_back(nodeorigin.getCoordY());
-						pcoordframebuffer->push_back(nodeorigin.getCoordZ());
-					
-						//Push B
-						pcb->push_back(0);
-						pcb->push_back(0);
-						pcb->push_back(1.0); 
+					//Scale according to widget window
+					int widget_width = size().width();
+					First.normalize();
+					Second.normalize();
+					Third.normalize();
 
-						//Push third Direction
-						pcoordframebuffer->push_back(nodeorigin.getCoordX() + Third.x());
-						pcoordframebuffer->push_back(nodeorigin.getCoordY() + Third.y());
-						pcoordframebuffer->push_back(nodeorigin.getCoordZ() + Third.z());
+					First *= (widget_width*frameLineLength);
+					Second *= (widget_width*frameLineLength);
+					Third *= (widget_width*frameLineLength);
 
-						pcb->push_back(0);
-						pcb->push_back(0);
-						pcb->push_back(1.0); 
-				
-						// CLIPPING ===========================================
-						if (&f0[0] == NULL){
-							f0_old[0] = nodeorigin.getCoordX();		f0_old[1] = nodeorigin.getCoordY();		f0_old[2] = nodeorigin.getCoordZ();
-							f1_old[0] = nodefirstdir.getCoordX();	f1_old[1] = nodefirstdir.getCoordY();	f1_old[2] = nodefirstdir.getCoordZ();
-							f2_old[0] = nodefirstdir.getCoordX();	f2_old[1] = nodefirstdir.getCoordY();	f2_old[2] = nodefirstdir.getCoordZ();
-							f3_old[0] = nodefirstdir.getCoordX();	f3_old[1] = nodefirstdir.getCoordY();	f3_old[2] = nodefirstdir.getCoordZ();
-						}
-						else{
-							f0_old[0] = f0[0];					f0_old[1] = f0[1];					f0_old[2] = f0[2];
-							f1_old[0] = f1[0];					f1_old[1] = f1[1];					f1_old[2] = f1[2];
-							f2_old[0] = f2[0];					f2_old[1] = f2[1];					f2_old[2] = f2[2];
-							f3_old[0] = f3[0];					f3_old[1] = f3[1];					f3_old[2] = f3[2];
-						}
-
-						f0[0] = nodeorigin.getCoordX();			f0[1] = nodeorigin.getCoordY();			f0[2] = nodeorigin.getCoordZ();
-						f1[0] = nodefirstdir.getCoordX();		f1[1] = nodefirstdir.getCoordY();		f1[2] = nodefirstdir.getCoordZ();
-						f2[0] = nodeseconddir.getCoordX();		f2[1] = nodeseconddir.getCoordY();		f2[2] = nodeseconddir.getCoordZ();
-						f3[0] = Third.x();						f3[1] = Third.y();						f3[2] = Third.z();
-
-						frame1 = First;		frame2 = Second;	frame3 = Third;
-
-						// CLIPPING ===========================================
-
-#ifdef DEBUG_COORDFRAMES
-						cout << "Origin coordx " << nodeorigin.getCoordX() << "\r\n";
-						cout << "Origin coordy " << nodeorigin.getCoordX() << "\r\n";
-						cout << "Origin coordz " << nodeorigin.getCoordX() << "\r\n";  
-				
-						cout << "First Direction coordx " << First.getCoordX() << "\r\n";
-						cout << "First Direction coordy " << First.getCoordY() << "\r\n";  
-						cout << "First Direction coordx " << First.getCoordZ() << "\r\n";
-
-						cout << "Second Direction coordy " << Second.getCoordX() << "\r\n";
-						cout << "Second Direction coordz " << Second.getCoordY() << "\r\n";  r
-						cout << "Second Direction coordx " << Second.getCoordZ() << "\r\n";
-
-						cout << "Third Direction coordy " << Third.getCoordX() << "\r\n";
-						cout << "Third Direction coordz " << Third.getCoordY() << "\r\n"; 
-						cout << "Third Direction coordz " << Third.getCoordZ() << "\r\n";  
-#endif
-					
+					if (&f0[0] == NULL){
+						f0_old[0] = nodeorigin.getCoordX();		f0_old[1] = nodeorigin.getCoordY();		f0_old[2] = nodeorigin.getCoordZ();
+						f1_old[0] = nodefirstdir.getCoordX();	f1_old[1] = nodefirstdir.getCoordY();	f1_old[2] = nodefirstdir.getCoordZ();
+						f2_old[0] = nodefirstdir.getCoordX();	f2_old[1] = nodefirstdir.getCoordY();	f2_old[2] = nodefirstdir.getCoordZ();
+						f3_old[0] = nodefirstdir.getCoordX();	f3_old[1] = nodefirstdir.getCoordY();	f3_old[2] = nodefirstdir.getCoordZ();
+					}
+					else{
+						f0_old[0] = f0[0];					f0_old[1] = f0[1];					f0_old[2] = f0[2];
+						f1_old[0] = f1[0];					f1_old[1] = f1[1];					f1_old[2] = f1[2];
+						f2_old[0] = f2[0];					f2_old[1] = f2[1];					f2_old[2] = f2[2];
+						f3_old[0] = f3[0];					f3_old[1] = f3[1];					f3_old[2] = f3[2];
 					}
 
-                    if(frame_state == false)
-					{
-						//TODO: Improve frame clearing
-						//frame_begin = pcoordframebuffer->begin() + frame_id*18;
-						//frame_end = frame_begin + 18;
-						//pcoordframebuffer->erase(pcoordframebuffer->begin() + frame_id*18 , pcoordframebuffer->begin() + frame_id*18 + 19 );
-						vaxis.clear();
-						caxis.clear();
-					}
+					f0[0] = nodeorigin.getCoordX();			f0[1] = nodeorigin.getCoordY();			f0[2] = nodeorigin.getCoordZ();
+					f1[0] = nodefirstdir.getCoordX();		f1[1] = nodefirstdir.getCoordY();		f1[2] = nodefirstdir.getCoordZ();
+					f2[0] = nodeseconddir.getCoordX();		f2[1] = nodeseconddir.getCoordY();		f2[2] = nodeseconddir.getCoordZ();
+					f3[0] = Third.x();						f3[1] = Third.y();						f3[2] = Third.z();
+
+					frame1 = First;		frame2 = Second;	frame3 = Third;
+
+					// CLIPPING ===========================================
+					
 				}
 
+                if(frame_state == false)
+				{
+					//TODO: Improve frame clearing
+					//frame_begin = pcoordframebuffer->begin() + frame_id*18;
+					//frame_end = frame_begin + 18;
+					//pcoordframebuffer->erase(pcoordframebuffer->begin() + frame_id*18 , pcoordframebuffer->begin() + frame_id*18 + 19 );
+					vaxis.clear();
+					caxis.clear();
+				}
 			}
-
 		}
-
+	}
  }
+
+void  ModelDisplayGLWidget::plotFrame(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
+
+	vector<float>* pcoordframebuffer = NULL;
+	vector<float>* pcb = NULL;
+
+	pcoordframebuffer = &vaxis;
+	pcb = &caxis;
+
+	Vector3d First((nodefirstdir.getCoordX() - nodeorigin.getCoordX()), (nodefirstdir.getCoordY() - nodeorigin.getCoordX()), (nodefirstdir.getCoordZ() - nodeorigin.getCoordX()));
+	Vector3d Second((nodeseconddir.getCoordX() - nodeorigin.getCoordX()), (nodeseconddir.getCoordY() - nodeorigin.getCoordX()), (nodeseconddir.getCoordZ() - nodeorigin.getCoordX()));
+
+	//Get Third Direction
+	Vector3d Third = First.cross(Second);
+
+	//Get Second Dir
+	Second = Third.cross(First);
+
+	//Scale according to widget window
+	int widget_width = size().width();
+	First.normalize();
+	Second.normalize();
+	Third.normalize();
+
+	First *= (widget_width*frameLineLength);
+	Second *= (widget_width*frameLineLength);
+	Third *= (widget_width*frameLineLength);
+
+	//Push Origin -1
+	pcoordframebuffer->push_back(nodeorigin.getCoordX());
+	pcoordframebuffer->push_back(nodeorigin.getCoordY());
+	pcoordframebuffer->push_back(nodeorigin.getCoordZ());
+
+	// Push R
+	pcb->push_back(1.0);
+	pcb->push_back(0);
+	pcb->push_back(0);
+
+	//Push First Direction
+	pcoordframebuffer->push_back(nodeorigin.getCoordX() + First.x());
+	pcoordframebuffer->push_back(nodeorigin.getCoordY() + First.y());
+	pcoordframebuffer->push_back(nodeorigin.getCoordZ() + First.z());
+
+	pcb->push_back(1.0);
+	pcb->push_back(0);
+	pcb->push_back(0);
+
+
+	//Push Origin -1 -ve
+	pcoordframebuffer->push_back(nodeorigin.getCoordX());
+	pcoordframebuffer->push_back(nodeorigin.getCoordY());
+	pcoordframebuffer->push_back(nodeorigin.getCoordZ());
+
+	// Push R
+	pcb->push_back(1.0);
+	pcb->push_back(0);
+	pcb->push_back(0);
+
+	//Push First Direction
+	pcoordframebuffer->push_back(nodeorigin.getCoordX() - First.x());
+	pcoordframebuffer->push_back(nodeorigin.getCoordY() - First.y());
+	pcoordframebuffer->push_back(nodeorigin.getCoordZ() - First.z());
+
+	pcb->push_back(1.0);
+	pcb->push_back(0);
+	pcb->push_back(0);
+
+
+	//Push Origin - 2
+	pcoordframebuffer->push_back(nodeorigin.getCoordX());
+	pcoordframebuffer->push_back(nodeorigin.getCoordY());
+	pcoordframebuffer->push_back(nodeorigin.getCoordZ());
+
+	//Push G
+	pcb->push_back(0);
+	pcb->push_back(1.0);
+	pcb->push_back(0);
+
+	//Push Second Direction
+	pcoordframebuffer->push_back(nodeorigin.getCoordX() + Second.x());
+	pcoordframebuffer->push_back(nodeorigin.getCoordY() + Second.y());
+	pcoordframebuffer->push_back(nodeorigin.getCoordZ() + Second.z());
+
+	pcb->push_back(0);
+	pcb->push_back(1.0);
+	pcb->push_back(0);
+
+	//Push Origin - 2 -ve
+	pcoordframebuffer->push_back(nodeorigin.getCoordX());
+	pcoordframebuffer->push_back(nodeorigin.getCoordY());
+	pcoordframebuffer->push_back(nodeorigin.getCoordZ());
+
+	//Push G
+	pcb->push_back(0);
+	pcb->push_back(1.0);
+	pcb->push_back(0);
+
+	//Push Second Direction
+	pcoordframebuffer->push_back(nodeorigin.getCoordX() - Second.x());
+	pcoordframebuffer->push_back(nodeorigin.getCoordY() - Second.y());
+	pcoordframebuffer->push_back(nodeorigin.getCoordZ() - Second.z());
+
+	pcb->push_back(0);
+	pcb->push_back(1.0);
+	pcb->push_back(0);
+
+	//Push Origin - 3
+	pcoordframebuffer->push_back(nodeorigin.getCoordX());
+	pcoordframebuffer->push_back(nodeorigin.getCoordY());
+	pcoordframebuffer->push_back(nodeorigin.getCoordZ());
+
+	//Push B
+	pcb->push_back(0);
+	pcb->push_back(0);
+	pcb->push_back(1.0);
+
+	//Push third Direction
+	pcoordframebuffer->push_back(nodeorigin.getCoordX() + Third.x());
+	pcoordframebuffer->push_back(nodeorigin.getCoordY() + Third.y());
+	pcoordframebuffer->push_back(nodeorigin.getCoordZ() + Third.z());
+
+	pcb->push_back(0);
+	pcb->push_back(0);
+	pcb->push_back(1.0);
+
+	//Push Origin - 3 -ve
+	pcoordframebuffer->push_back(nodeorigin.getCoordX());
+	pcoordframebuffer->push_back(nodeorigin.getCoordY());
+	pcoordframebuffer->push_back(nodeorigin.getCoordZ());
+
+	//Push B
+	pcb->push_back(0);
+	pcb->push_back(0);
+	pcb->push_back(1.0);
+
+	//Push third Direction
+	pcoordframebuffer->push_back(nodeorigin.getCoordX() - Third.x());
+	pcoordframebuffer->push_back(nodeorigin.getCoordY() - Third.y());
+	pcoordframebuffer->push_back(nodeorigin.getCoordZ() - Third.z());
+
+	pcb->push_back(0);
+	pcb->push_back(0);
+	pcb->push_back(1.0);
+}
 
 void ModelDisplayGLWidget::RenderCoordFrames()
 {
@@ -2939,14 +3083,14 @@ void ModelDisplayGLWidget::repositioning(){
 				if (m_meta.hasLandmark("femur_flexion_axis_a") && m_meta.hasLandmark("femur_flexion_axis_b") && m_meta.hasLandmark("femur_twist_axis_a") && m_meta.hasLandmark("femur_twist_axis_b") && m_meta.hasEntity("full_left_leg_flesh") && m_meta.hasLandmark("calf_contours_twist_axis_a") && m_meta.hasLandmark("calf_contours_twist_axis_b") && m_meta.hasLandmark("femur_anatomical_axis_a") && m_meta.hasLandmark("femur_anatomical_axis_b")){
 					Context::log() << "Left Knee Repositioning starts for angle " << flexion_angle << lendl;
 
-					main_repo.Left_Leg_Repositioning(flexion_angle, fem,  m_meta);
+					main_repo.Left_Leg_Repositioning(flexion_angle, fem1,  m_meta);
 					main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta,  MAPPING_REPOSITIONING);
+
 
 //					act.OnFlexionLeftLegKnee(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
 //					act.OnFlexionLeftLegKneeFoot(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 
 
-					m_meta.setids.clear();
 					//			m_meta.setids = sidnode;
 					m_meta.m_hbm_contours.clear();
 					contour_poly.clear();
@@ -2978,7 +3122,7 @@ void ModelDisplayGLWidget::repositioning(){
 							SId idgroupe = m_meta.landmark("three_yo_knee").groupNode;
 							//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 							for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-								nid_content_right_leg = fem.get<GroupNode>(*it)->get();
+								nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
 						}
 
 
@@ -2986,9 +3130,8 @@ void ModelDisplayGLWidget::repositioning(){
 						main_repo.Delaunay_Right_Leg_Repositioning_child(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 						//					act.OnFlexionLeftLegKneeR(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
 						//					act.OnFlexionLeftLegKneeFootR(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
+						m_meta.setids = nid_content_right_leg;
 
-
-						m_meta.setids.clear();
 						//			m_meta.setids = sidnode;
 						m_meta.m_hbm_contours.clear();
 						contour_poly.clear();
@@ -3014,17 +3157,16 @@ void ModelDisplayGLWidget::repositioning(){
 							SId idgroupe = m_meta.landmark("right_flesh_leg").groupNode;
 							//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 							for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-								nid_content_right_leg = fem.get<GroupNode>(*it)->get();
+								nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
 						}
-
 
 						main_repo.Right_Leg_Repositioning(flexion_angle, fem,  m_meta, &m_meta.m_hbm_contours);
 						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg,  fem1, m_meta, MAPPING_REPOSITIONING);
 						//					act.OnFlexionLeftLegKneeR(flexion_angle, &sidnode, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord);
 						//					act.OnFlexionLeftLegKneeFootR(flexion_angle, &nid_content_right_leg, fem, fem1, m_meta, &contour_poly, &m_meta.m_hbm_contours, contour_plane_new, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 
+						m_meta.setids = nid_content_right_leg;
 
-						m_meta.setids.clear();
 						//			m_meta.setids = sidnode;
 						m_meta.m_hbm_contours.clear();
 						contour_poly.clear();
@@ -3051,14 +3193,14 @@ void ModelDisplayGLWidget::repositioning(){
 		if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip") && m_meta.hasLandmark("flexion_axis_hip_a") && m_meta.hasLandmark("flexion_axis_hip_b")){
 
 			Context::log() << "Left Hip Repositioning starts for angle " << flexion_angle << lendl;
-//			Context::log() << timeBeginPeriod << lendl;
+			//			Context::log() << timeBeginPeriod << lendl;
 
 			float angle = flexion_angle;
 			// hip_part_set
-            Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");
+			Entity const& entity = Context::instance().project().model().metadata().entity("hip_part_set");
 			std::set<Id> sidnodes; //stores node ids in a set
 			sidnodes = repo.getnodesbypart(entity, sidnodes, fem);
-            Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");
+			Entity const& entity2 = Context::instance().project().model().metadata().entity("lower_full_leg_hip");
 			//  lower_full_leg_hip
 			std::set<Id> tempselector;
 			tempselector = repo.getnodesbypart(entity2, tempselector, fem);
@@ -3067,8 +3209,7 @@ void ModelDisplayGLWidget::repositioning(){
 			hip_test.insert(sidnodes.begin(), sidnodes.end());
 			/* backup_concept*/
 			std::vector<Node*> hip_node_set;
-			fem1.backupCoord(hip_test, &m_meta.map_mod_coord);
-/*			for (auto it = hip_test.begin(); it != hip_test.end(); it++)
+			for (auto it = hip_test.begin(); it != hip_test.end(); it++)
 			{
 				hip_node_set.push_back(fem1.get<Node>(*it));
 				double cordiZ = fem.get<Node>(*it)->getCoordZ();
@@ -3077,33 +3218,32 @@ void ModelDisplayGLWidget::repositioning(){
 				ModCoord modcord(cordiX, cordiY, cordiZ, *it);
 				m_meta.map_mod_coord[*it] = modcord;
 			}
-*/
 			/*backup_concept*/
 
 
 
 
-//			main_repo.DelaunayHipRepositioning(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
+			//			main_repo.DelaunayHipRepositioning(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_PERSONALIZATION);
 
 
-//@a			main_repo.Left_Hip_Repositioning(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+			//@a			main_repo.Left_Hip_Repositioning(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 
 
 
-//@b			main_repo.HipContourRepos(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+			//@b			main_repo.HipContourRepos(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 
 
-//			main_repo.ReposContourHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+			//			main_repo.ReposContourHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 
 			main_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
 
 			main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING);
 
 
-//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
-			m_meta.setids.clear();
-//			m_meta.setids = hip_test;
-//			Context::log() << timeEndPeriod << lendl;
+			//			act.OnFlexionLeftHip(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta);
+			//			m_meta.setids = hip_test;
+			//			Context::log() << timeEndPeriod << lendl;
+			m_meta.setids = hip_test;
 			m_meta.m_hbm_contours.clear();
 			contour_poly.clear();
 			contour_plane_new.clear();
@@ -3119,10 +3259,23 @@ void ModelDisplayGLWidget::repositioning(){
 	}
 	case 3:{
 		//Upper
+
+		if (m_meta.hasLandmark("Right_KneeFlesh")){
+
+			main_repo.curve_fitting_2(fem1, m_meta);
+
+			main_repo.convxhull_detection(fem1, m_meta);
+
+
+		}
+		else{
+			Context::log() << ERRORMSG << "missing Right_KneeFlesh metadata name" << lendl;
+		}
 		break;
 	}
 	case 4:{
 		//Elbow
+		main_repo.tetgenerationop();
 
 		/*
 		if (m_meta.hasEntity("hip_part_set") && m_meta.hasEntity("lower_full_leg_hip") && m_meta.hasLandmark("lhip_thigh_inter_a") && m_meta.hasLandmark("lhip_thigh_inter_b") && m_meta.hasLandmark("lhip_thigh_inter_c") && m_meta.hasLandmark("rhip_thigh_inter_a") && m_meta.hasLandmark("rhip_thigh_inter_b") && m_meta.hasLandmark("rhip_thigh_inter_c")){
@@ -3194,16 +3347,13 @@ void ModelDisplayGLWidget::applyState(){
 	mod_vtriangles.clear();
 	mod_vquadtriangles.clear();
 
-
     FEModel const& fem = Context::instance().project().model().fem(); //shortcut
     FEModel& fem1 = Context::instance().project().model().fem(); //shortcut
 
     Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
 
-	if (!MODIFIED_STATE){
-		fem1.saveOriginal(sidnode, &m_meta.map_mod_coord);
-	}
-/*	sidnode = m_meta.setids;
+	double cordiX, cordiY, cordiZ;
+	sidnode = m_meta.setids;
 	for (auto iter = sidnode.begin(); iter != sidnode.end(); iter++){
 		cordiX = fem1.get<Node>(*iter)->getCoordX();
 		cordiY = fem1.get<Node>(*iter)->getCoordY();
@@ -3213,6 +3363,7 @@ void ModelDisplayGLWidget::applyState(){
 		double u2 = m_meta.map_mod_coord[*iter].mody;
 		double u3 = m_meta.map_mod_coord[*iter].modz;
 		double a1, a2, a3;
+
 
 
 		if (!MODIFIED_STATE){
@@ -3231,10 +3382,13 @@ void ModelDisplayGLWidget::applyState(){
 
 			fem1.get<Node>(*iter)->setCoord(a1, a2, a3);
 
+
+
+
 		}
 
 	}
-	*/
+	m_meta.setids.clear();
 	m_meta.map_mod_coord.clear();
 }
 
@@ -3866,6 +4020,11 @@ void ModelDisplayGLWidget::readContourFile(string const& contourFile){
 
 	string fileType = FindExtension(contourFile);
 
+//	m_meta.read_contour(contourFile, &vec_node_new, &contour_plane_new, &vec_spline_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont, &frames);
+
+	m_meta.m_hbm_contours = main_repo.readContour(contourFile);
+	
+	/*
 	if (fileType == ".xml"){
 		m_meta.readXML(contourFile, &vec_node_new, &contour_map, &m_meta.m_hbm_contours, &vec_circle_cont);
 	}
@@ -3876,7 +4035,8 @@ void ModelDisplayGLWidget::readContourFile(string const& contourFile){
 		Context::log() << ERRORMSG << QStringLiteral("Invalid Input File") << endl;
 		return;
 	}
-	Context::log() << QStringLiteral("Checking contour...") << endl;
+	*/
+	Context::log() << QStringLiteral("Checking contour...read from contours lib") << endl;
     if (!Context::instance().project().model().empty()) {
 		m_meta.cont_det.contour_map = contour_map;
 		m_meta.m_hbm_contours.sort_all();
@@ -4340,6 +4500,23 @@ void ModelDisplayGLWidget::renderPoint(){
 	m_program->disableAttributeArray(m_colAttr);
 }
 
+void ModelDisplayGLWidget::renderPointSm(){
+	m_program->enableAttributeArray(m_posAttr);
+	m_program->enableAttributeArray(m_colAttr);
+	m_program->setUniformValue(m_nocolormixing, 1);
+
+	//Change point size
+	glPointSize(1);
+	m_program->setAttributeArray(m_posAttr, GL_FLOAT, vpointsm.data(), 3);
+	m_program->setAttributeArray(m_colAttr, GL_FLOAT, cpointsm.data(), 3);
+	vector<float>::size_type numLineVertices2 = vpointsm.size() / 3;
+	glDrawArrays(GL_POINTS, 0, numLineVertices2);
+
+	m_program->setUniformValue(m_nocolormixing, 0);
+	m_program->disableAttributeArray(m_posAttr);
+	m_program->disableAttributeArray(m_colAttr);
+}
+
 void ModelDisplayGLWidget::renderActivePoint(){
 	m_program->enableAttributeArray(m_posAttr);
 	m_program->enableAttributeArray(m_colAttr);
@@ -4369,6 +4546,12 @@ void ModelDisplayGLWidget::plotPoint(double o1[3], bool active){
 
 	plottedPoint[0] = o1[0];		plottedPoint[1] = o1[1];		plottedPoint[2] = o1[2];
 
+	update();
+}
+
+void ModelDisplayGLWidget::plotPointSm(piper::hbm::Node pt){
+	vpointsm.push_back(pt.getCoordX());		vpointsm.push_back(pt.getCoordY());		vpointsm.push_back(pt.getCoordZ());
+	cpointsm.push_back(1);					cpointsm.push_back(1);					cpointsm.push_back(1);
 	update();
 }
 
@@ -4412,6 +4595,25 @@ void ModelDisplayGLWidget::plotPlane(double o1[3], double o1_far[3], double o2[3
 
 		frame1 = First;		frame2 = Second;	frame3 = normal;
 
+	}
+}
+
+void ModelDisplayGLWidget::plotPlane(std::vector <piper::hbm::Node*> contour, piper::hbm::Node centroid){
+	vpointsm.clear();
+	cpointsm.clear();
+
+	double x,y,z, s = 0.1;
+	Node pt;
+	for (int j = 0; j < 20; j++){
+		for (int i = 0; i<contour.size(); i++)
+		{
+			x = (s+j) * (contour.at(i)->getCoordX() - centroid.getCoordX()) + centroid.getCoordX();
+			y = (s+j) * (contour.at(i)->getCoordY() - centroid.getCoordY()) + centroid.getCoordY();
+			z = (s+j) * (contour.at(i)->getCoordZ() - centroid.getCoordZ()) + centroid.getCoordZ();
+			pt.setCoord(x, y, z);
+
+			plotPointSm(pt);
+		}
 	}
 }
 
@@ -4877,6 +5079,118 @@ void ModelDisplayGLWidget::addLandmark(const QString& m_name){
 		}*/
 	}
 
+}
+
+void ModelDisplayGLWidget::setTool(int tool_id){
+	ACTIVE_TOOL = tool_id;
+
+	vaxis.clear();
+	caxis.clear();
+
+	switch (tool_id){
+	case 0:
+		std::cout << "Activating NONE Tool \n";
+		QApplication::setOverrideCursor(QCursor(Qt::ArrowCursor));
+		break;
+	case 1:
+		Context::log() << START << QStringLiteral("Contour Editing Mode") << lendl;
+		Context::log() << INFO << QStringLiteral("Select a contour from Contours Table") << lendl;
+		QApplication::setOverrideCursor(QCursor(Qt::CrossCursor));
+		break;
+	case 2:
+		std::cout << "Activating PLOT LINE Tool \n";
+		QApplication::setOverrideCursor(QCursor(Qt::CrossCursor));
+		break;
+	case 3:
+		std::cout << "Activating PLOT PLANE Tool \n";
+		QApplication::setOverrideCursor(QCursor(Qt::CrossCursor));
+		break;
+	case 4:
+		std::cout << "Activating ROTATION AXIS\n";
+		QApplication::setOverrideCursor(QCursor(Qt::ArrowCursor));
+		plotContourRotationAxis();
+		break;
+	case 5:
+		std::cout << "Activating CONTOUR ROTATION Tool\n";
+		QApplication::setOverrideCursor(QCursor(Qt::ArrowCursor));
+		break;
+	}
+}
+
+void ModelDisplayGLWidget::plotContourRotationAxis(){
+	if (!Context::instance().project().model().empty()){
+
+		Metadata& m_meta = Context::instance().project().model().metadata();
+		m_meta.m_hbm_contours.sort_all();
+
+		vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, selectedBodyRegionNo);
+
+		vector<piper::hbm::Node*> contour;
+
+		if (bodyRegion.size()){
+			contour = bodyRegion.at(selectedContourNo)->contour_points;
+
+			//Centroid Calculation ==============
+
+			double x = 0, y = 0, z = 0;
+			
+			Node centroid;
+			centroid.setCoord(x, y, z);
+
+			for (int i = 0; i<contour.size(); i++)
+			{
+				x = centroid.getCoordX() + contour.at(i)->getCoordX();
+				y = centroid.getCoordY() + contour.at(i)->getCoordY();
+				z = centroid.getCoordZ() + contour.at(i)->getCoordZ();
+				centroid.setCoord(x, y, z);
+			}
+			x = centroid.getCoordX() / contour.size();
+			y = centroid.getCoordY() / contour.size();
+			z = centroid.getCoordZ() / contour.size();
+			centroid.setCoord(x, y, z);
+
+			plotPointSm(centroid);
+			
+			//Centroid Calculation ==============
+
+			Node FirstDirection, SecondDirection;
+			Line line;
+
+			line.P1.setCoord(x, y, z);
+			line.P2.setCoord(contour.at(1)->getCoordX(), contour.at(1)->getCoordY(), contour.at(1)->getCoordZ());
+
+			x = contour.at(1)->getCoordX() - contour.at(3)->getCoordX();
+			y = contour.at(1)->getCoordY() - contour.at(3)->getCoordY();
+			z = contour.at(1)->getCoordZ() - contour.at(3)->getCoordZ();
+
+			FirstDirection.setCoord(x,y,z);
+
+			x = contour.at(2)->getCoordX() - contour.at(3)->getCoordX();
+			y = contour.at(2)->getCoordY() - contour.at(3)->getCoordY();
+			z = contour.at(2)->getCoordZ() - contour.at(3)->getCoordZ();
+
+			SecondDirection.setCoord(x, y, z);
+
+			Vector3d First((contour.at(1)->getCoordX() - centroid.getCoordX()), (contour.at(1)->getCoordY() - centroid.getCoordY()), (contour.at(1)->getCoordZ() - centroid.getCoordZ()));
+			Vector3d Second((contour.at(2)->getCoordX() - centroid.getCoordX()), (contour.at(2)->getCoordY() - centroid.getCoordY()), (contour.at(2)->getCoordZ() - centroid.getCoordZ()));
+
+			//Get Third Direction
+			Vector3d Third = First.cross(Second);
+
+			Third.normalize();
+
+			plotFrame(centroid, FirstDirection, SecondDirection);
+			plotPlane(contour, centroid);
+
+			active_plane.Origin = centroid;
+			active_plane.Dir1 = FirstDirection;
+			active_plane.Dir2 = SecondDirection;
+
+		}
+		else{
+			Context::log() << "Empty Body Region" << endl;
+		}
+	}
 }
 
 }

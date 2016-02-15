@@ -9,7 +9,8 @@ if(MSVC)
     endif()
 endif()
 
-
+find_package(VTK REQUIRED)
+include(${VTK_USE_FILE})
 
 set(HEADER_FILES
 
@@ -19,6 +20,7 @@ set(HEADER_FILES
     delaunnay_func.h
     repo_consts.h
     main_repositioning.h
+    lsn.h
 )
 
 SET(SOURCE_FILES 
@@ -28,8 +30,7 @@ SET(SOURCE_FILES
                  delaunnay_func.cpp
                  main_repositioning.cpp
                  processing_func.cpp
-
-
+                 lsn.cpp
 
 
 )
@@ -37,7 +38,7 @@ SET(SOURCE_FILES
 
 
 
-add_library(${PROJECT_NAME} STATIC ${HEADER_FILES} ${SOURCE_FILES})
+add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES})
 target_link_libraries(contours hbm ${Boost_LIBRARIES} )
 if(WIN32)
 	install(TARGETS contours LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
@@ -46,7 +47,6 @@ else()
 endif()
 
 
-INSTALL (TARGETS contours DESTINATION lib)
 install(FILES ${HEADER_FILES} DESTINATION include/piper/contours)
 
 IF(MSVC)

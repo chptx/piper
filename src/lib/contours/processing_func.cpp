@@ -1,12 +1,11 @@
 #include "processing_func.h"
+
 using namespace std;
 using namespace piper::hbm;
 namespace piper {
 	namespace contours {
 
-
-
-		Node* ProcessingFunc::tpointOnCubicBezier(std::vector<Node*> spline_nodess, float t, int f){
+		Node* ProcessingFunc::tpointOnCubicBezier(vector<Node*> spline_nodess, float t, int f){
 
 
 			float   ax, bx, cx;
@@ -42,7 +41,7 @@ namespace piper {
 
 		}
 
-		Node* ProcessingFunc::diff_PointOnCubicBezier(std::vector<Node*> spline_nodess, float t, int k){
+		Node* ProcessingFunc::diff_PointOnCubicBezier(vector<Node*> spline_nodess, float t, int k){
 
 
 			float   ax, bx, cx;
@@ -113,10 +112,10 @@ namespace piper {
 		set<Id> ProcessingFunc::getnodesbypart(const Entity& entity, set<Id> sidnodes, FEModel const& fem) {
 
 			for (auto it = entity.groupElement2D.begin(); it != entity.groupElement2D.end(); ++it) {
-				SId sid = fem.getGroupElements2D(*it).get();
+				VId sid = fem.getGroupElements2D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element2D const& elem = fem.getElement2D(*it);
-					std::vector<Id>node_elem = fem.getElement2D(*it).get();
+					vector<Id>node_elem = fem.getElement2D(*it).get();
 					for (auto itt = node_elem.begin(); itt != node_elem.end(); ++itt){
 						sidnodes.insert(*itt);
 					}
@@ -127,10 +126,10 @@ namespace piper {
 
 
 			for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
-				SId sid = fem.getGroupElements3D(*it).get();
+				VId sid = fem.getGroupElements3D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element3D const& elem = fem.getElement3D(*it);
-					std::vector<Id>node_elem = fem.getElement3D(*it).get();
+					vector<Id>node_elem = fem.getElement3D(*it).get();
 					for (auto itt = node_elem.begin(); itt != node_elem.end(); ++itt){
 						sidnodes.insert(*itt);
 					}
@@ -143,10 +142,10 @@ namespace piper {
 		set<Id> ProcessingFunc::getnodesfromentity(const Entity& entity, set<Id> sidnodes, FEModel& fem) {
 
 			for (auto it = entity.groupElement2D.begin(); it != entity.groupElement2D.end(); ++it) {
-				SId sid = fem.getGroupElements2D(*it).get();
+				VId sid = fem.getGroupElements2D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element2D const& elem = fem.getElement2D(*it);
-					std::vector<Id>node_elem = fem.getElement2D(*it).get();
+					vector<Id>node_elem = fem.getElement2D(*it).get();
 					for (auto itt = node_elem.begin(); itt != node_elem.end(); ++itt){
 						sidnodes.insert(*itt);
 					}
@@ -157,10 +156,10 @@ namespace piper {
 
 
 			for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
-				SId sid = fem.getGroupElements3D(*it).get();
+				VId sid = fem.getGroupElements3D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element3D const& elem = fem.getElement3D(*it);
-					std::vector<Id>node_elem = fem.getElement3D(*it).get();
+					vector<Id>node_elem = fem.getElement3D(*it).get();
 					for (auto itt = node_elem.begin(); itt != node_elem.end(); ++itt){
 						sidnodes.insert(*itt);
 					}
@@ -176,7 +175,6 @@ namespace piper {
 			dist = sqrt((a.getCoordX() - b.getCoordX())*(a.getCoordX() - b.getCoordX()) + (a.getCoordY() - b.getCoordY())*(a.getCoordY() - b.getCoordY()) + (a.getCoordZ() - b.getCoordZ())*(a.getCoordZ() - b.getCoordZ()));
 			return dist;
 		}
-
 
 		Node ProcessingFunc::translate(Node c, Node a, Node b, double translate_distance)
 		{
@@ -194,7 +192,6 @@ namespace piper {
 			return d;
 		}
 
-
 		void ProcessingFunc::translate2(Node& c, Node a, Node b, double translate_distance)
 		{
 			double dist = distance(a, b), ratio;
@@ -208,7 +205,6 @@ namespace piper {
 
 			c.setCoord(x, y, z);
 		}
-
 
 		void ProcessingFunc::translate1(Node* c, Node a, Node b, double translate_distance)
 		{
@@ -226,10 +222,9 @@ namespace piper {
 			c->setCoord(x, y, z);
 		}
 
+		void ProcessingFunc::translate_contour(map<int, piper::hbm::Contour*> cont_map, int cont_id, double distance, Node a, Node b){
 
-		void ProcessingFunc::translate_contour(std::map<int, piper::hbm::Contour*> cont_map, int cont_id, double distance, Node a, Node b){
-
-			std::map<int, piper::hbm::Contour*> cmap = cont_map;
+			map<int, piper::hbm::Contour*> cmap = cont_map;
 			int total_points = cmap[cont_id]->contour_points.size();
 
 			if (cmap[cont_id]->body_region == 9){
@@ -244,7 +239,6 @@ namespace piper {
 
 
 		}
-
 
 		double ProcessingFunc::lagrangeInterpolatingPolynomial(double pos[], double val[], int degree, double desiredPos)
 		{
@@ -268,7 +262,6 @@ namespace piper {
 			return retVal;
 		}
 
-
 		void ProcessingFunc::rotate_points1(vector<Node*>* selectedPoints, double theta, vectors A, vectors B)
 		{
 			vector<Node*>* initial;
@@ -280,7 +273,6 @@ namespace piper {
 				final->push_back(perform_rotation(initial->at(i), theta, A, B));
 			initial->clear();
 		}
-
 
 		vector<Node*> ProcessingFunc::rotate_points(vector<Node*> selectedPoints, double theta, vectors A, vectors B)
 		{
@@ -303,11 +295,9 @@ namespace piper {
 			return A.mult(k1) + B.mult(k2);
 		}
 
-
-
-		std::vector<Node*> ProcessingFunc::rotate_this_contour(std::vector<Node*>* v, double theta, vectors A, vectors B)
+		vector<Node*> ProcessingFunc::rotate_this_contour(vector<Node*>* v, double theta, vectors A, vectors B)
 		{
-			std::vector<Node*> res;
+			vector<Node*> res;
 			res.clear();
 
 			for (unsigned int i = 0; i<v->size(); i++)
@@ -317,19 +307,17 @@ namespace piper {
 			return res;
 		}
 
-
-		void ProcessingFunc::rotate_contours(std::vector<std::vector<Node*>>::iterator FIRST, std::vector<std::vector<Node*>>::iterator LAST, double theta, vectors A, vectors B)
+		void ProcessingFunc::rotate_contours(vector<vector<Node*>>::iterator FIRST, vector<vector<Node*>>::iterator LAST, double theta, vectors A, vectors B)
 		{
 
-			for (std::vector<vector<Node*>>::iterator iter = FIRST; iter <= LAST; iter++)
+			for (vector<vector<Node*>>::iterator iter = FIRST; iter <= LAST; iter++)
 			{
-				std::vector<Node*> a;
+				vector<Node*> a;
 				a = *iter;
 				*iter = rotate_this_contour(&a, theta, A, B);
 			}
 
 		}
-
 
 		vectors ProcessingFunc::line_plane_intersect(vector<Node*> PLANE, vectors A, vectors B)
 		{
@@ -340,7 +328,7 @@ namespace piper {
 			double z = 0;
 			//Id newid = Node::getIdfromIdFormat(IdFormat("Contour_Nodes", 43));
 
-			//contour_data << point_id << "  " << newid << std::endl;
+			//contour_data << point_id << "  " << newid << endl;
 			Node* a = new Node();
 			a->setCoord(x, y, z);
 
@@ -361,7 +349,7 @@ namespace piper {
 
 			int num = 0;
 			vector<Node*> c_point;
-			std::vector<piper::hbm::Contour*> cont_vec;
+			vector<piper::hbm::Contour*> cont_vec;
 			if (modify){
 				for (int i = 0; i < m_hbm_contours->full_body.size(); i++){
 					for (int j = 0; j < m_hbm_contours->full_body.at(i).size(); j++){
@@ -404,13 +392,13 @@ namespace piper {
 				output_file << c_point.size();
 				for (int j = 0; j<c_point.size(); j++)
 				{
-					output_file << std::endl << num++ << " " << c_point.at(j)->getCoordX() << " " << c_point.at(j)->getCoordY() << " " << c_point.at(j)->getCoordZ();
-					keyword_file << std::endl << std::setw(8) << knum++ << std::setw(16) << c_point.at(j)->getCoordX() << std::setw(16) << c_point.at(j)->getCoordY() << std::setw(16) << c_point.at(j)->getCoordZ();
+					output_file << endl << num++ << " " << c_point.at(j)->getCoordX() << " " << c_point.at(j)->getCoordY() << " " << c_point.at(j)->getCoordZ();
+					keyword_file << endl << setw(8) << knum++ << setw(16) << c_point.at(j)->getCoordX() << setw(16) << c_point.at(j)->getCoordY() << setw(16) << c_point.at(j)->getCoordZ();
 				}
 				output_file.close();
 				if (k_file)
 				{
-					keyword_file << std::endl << "*END";
+					keyword_file << endl << "*END";
 					keyword_file.close();
 				}
 
@@ -423,8 +411,8 @@ namespace piper {
 
 		}
 
-
-		void ProcessingFunc::write_delaunay_input_file_2(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours, std::vector<Node> all_bones)
+		/// Write Delaunnay For left Knee Contours
+		void ProcessingFunc::write_delaunay_input_file_2(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours, vector<Node> all_bones)
 		{
 			char fname[512];
 			strcpy(fname, filename.c_str());
@@ -433,10 +421,9 @@ namespace piper {
 			string delaunay_file = string(pch) + ".node";
 			string key_file = string(pch) + ".k";
 
-
 			int num = 0;
-			std::vector<Node> c_point;
-			std::vector<piper::hbm::Contour*> cont_vec;
+			vector<Node> c_point;
+			vector<piper::hbm::Contour*> cont_vec;
 			if (modify){
 				for (int i = 0; i < m_hbm_contours->full_body.size(); i++){
 					for (int j = 0; j < m_hbm_contours->full_body.at(i).size(); j++){
@@ -456,16 +443,16 @@ namespace piper {
 				}
 			}
 
-			for (std::vector<Node>::iterator it = all_bones.begin(); it != all_bones.end(); ++it) {
+			for (vector<Node>::iterator it = all_bones.begin(); it != all_bones.end(); ++it) {
 				c_point.push_back(*it);
 			}
 
 			if (c_point.size() != 0)
 			{
 
-				std::ofstream output_file(delaunay_file);
+				ofstream output_file(delaunay_file);
 				output_file.precision(12);
-				std::ofstream keyword_file;
+				ofstream keyword_file;
 				int knum = 1;;
 				if (k_file)
 				{
@@ -476,17 +463,15 @@ namespace piper {
 				output_file << c_point.size();
 				for (int j = 0; j<c_point.size(); j++)
 				{
-					output_file << std::endl << num++ << " " << c_point.at(j).getCoordX() << " " << c_point.at(j).getCoordY() << " " << c_point.at(j).getCoordZ();
-					keyword_file << std::endl << setw(8) << knum++ << setw(16) << c_point.at(j).getCoordX() << setw(16) << c_point.at(j).getCoordY() << setw(16) << c_point.at(j).getCoordZ();
+					output_file << endl << num++ << " " << c_point.at(j).getCoordX() << " " << c_point.at(j).getCoordY() << " " << c_point.at(j).getCoordZ();
+					keyword_file << endl << setw(8) << knum++ << setw(16) << c_point.at(j).getCoordX() << setw(16) << c_point.at(j).getCoordY() << setw(16) << c_point.at(j).getCoordZ();
 				}
 				output_file.close();
 				if (k_file)
 				{
-					keyword_file << std::endl << "*END";
+					keyword_file << endl << "*END";
 					keyword_file.close();
 				}
-
-				//		c_point.clear();
 
 				ifstream data(delaunay_file);
 				const int MAXLEN = 512;
@@ -515,30 +500,23 @@ namespace piper {
 					}
 				}
 				num = 0;
-				std::ofstream data1(delaunay_file);
+				ofstream data1(delaunay_file);
 				data1.precision(12);
 				data1 << c_point.size();
 				for (int i = 0; i<c_point.size(); i++)
 				{
 					Node a = c_point.at(i);
-					data1 << std::endl << num++ << " " << a.getCoordX() << " " << a.getCoordY() << " " << a.getCoordZ();
+					data1 << endl << num++ << " " << a.getCoordX() << " " << a.getCoordY() << " " << a.getCoordZ();
 				}
 				data1.close();
 				output_file.close();
 				keyword_file.close();
-
-
 			}
-
-
 			cont_vec.clear();
 			c_point.clear();
 		}
 
-
-
-
-		void ProcessingFunc::write_delaunay_input_file_3(string filename, bool k_file, std::vector<Node> all_cont)
+		void ProcessingFunc::write_delaunay_input_file_3(string filename, bool k_file, vector<Node> all_cont)
 		{
 			char fname[512];
 			strcpy(fname, filename.c_str());
@@ -550,7 +528,7 @@ namespace piper {
 
 			int num = 0;
 			vector<Node> c_point;
-			std::vector<piper::hbm::Contour*> cont_vec;
+			vector<piper::hbm::Contour*> cont_vec;
 			for (int k = 0; k < all_cont.size(); k++){
 				c_point.push_back(all_cont.at(k));
 			}
@@ -570,13 +548,13 @@ namespace piper {
 				output_file << c_point.size();
 				for (int j = 0; j<c_point.size(); j++)
 				{
-					output_file << std::endl << num++ << " " << c_point.at(j).getCoordX() << " " << c_point.at(j).getCoordY() << " " << c_point.at(j).getCoordZ();
-					keyword_file << std::endl << setw(8) << knum++ << setw(16) << c_point.at(j).getCoordX() << setw(16) << c_point.at(j).getCoordY() << setw(16) << c_point.at(j).getCoordZ();
+					output_file << endl << num++ << " " << c_point.at(j).getCoordX() << " " << c_point.at(j).getCoordY() << " " << c_point.at(j).getCoordZ();
+					keyword_file << endl << setw(8) << knum++ << setw(16) << c_point.at(j).getCoordX() << setw(16) << c_point.at(j).getCoordY() << setw(16) << c_point.at(j).getCoordZ();
 				}
 				output_file.close();
 				if (k_file)
 				{
-					keyword_file << std::endl << "*END";
+					keyword_file << endl << "*END";
 					keyword_file.close();
 				}
 
@@ -616,7 +594,7 @@ namespace piper {
 				for (int i = 0; i<c_point.size(); i++)
 				{
 					Node a = c_point.at(i);
-					data1 << std::endl << num++ << " " << a.getCoordX() << " " << a.getCoordY() << " " << a.getCoordZ();
+					data1 << endl << num++ << " " << a.getCoordX() << " " << a.getCoordY() << " " << a.getCoordZ();
 				}
 				data1.close();
 
@@ -626,7 +604,7 @@ namespace piper {
 
 		}
 
-		void ProcessingFunc::write_delaunay_input_file_hip(string filename, bool k_file, std::vector<Node> c_point)
+		void ProcessingFunc::write_delaunay_input_file_hip(string filename, bool k_file, vector<Node> c_point)
 		{
 			char fname[512];
 			strcpy(fname, filename.c_str());
@@ -641,9 +619,9 @@ namespace piper {
 			if (c_point.size() != 0)
 			{
 
-				std::ofstream output_file(delaunay_file);
+				ofstream output_file(delaunay_file);
 				output_file.precision(12);
-				std::ofstream keyword_file;
+				ofstream keyword_file;
 				int knum = 1;;
 				if (k_file)
 				{
@@ -654,13 +632,13 @@ namespace piper {
 				output_file << c_point.size();
 				for (int j = 0; j<c_point.size(); j++)
 				{
-					output_file << std::endl << num++ << " " << c_point.at(j).getCoordX() << " " << c_point.at(j).getCoordY() << " " << c_point.at(j).getCoordZ();
-					keyword_file << std::endl << setw(8) << knum++ << setw(16) << c_point.at(j).getCoordX() << setw(16) << c_point.at(j).getCoordY() << setw(16) << c_point.at(j).getCoordZ();
+					output_file << endl << num++ << " " << c_point.at(j).getCoordX() << " " << c_point.at(j).getCoordY() << " " << c_point.at(j).getCoordZ();
+					keyword_file << endl << setw(8) << knum++ << setw(16) << c_point.at(j).getCoordX() << setw(16) << c_point.at(j).getCoordY() << setw(16) << c_point.at(j).getCoordZ();
 				}
 				output_file.close();
 				if (k_file)
 				{
-					keyword_file << std::endl << "*END";
+					keyword_file << endl << "*END";
 					keyword_file.close();
 				}
 
@@ -693,13 +671,13 @@ namespace piper {
 					}
 				}
 				num = 0;
-				std::ofstream data1(delaunay_file);
+				ofstream data1(delaunay_file);
 				data1.precision(12);
 				data1 << c_point.size();
 				for (int i = 0; i<c_point.size(); i++)
 				{
 					Node a = c_point.at(i);
-					data1 << std::endl << num++ << " " << a.getCoordX() << " " << a.getCoordY() << " " << a.getCoordZ();
+					data1 << endl << num++ << " " << a.getCoordX() << " " << a.getCoordY() << " " << a.getCoordZ();
 				}
 				data1.close();
 				output_file.close();
@@ -714,7 +692,7 @@ namespace piper {
 
 		}
 
-		void ProcessingFunc::write_delaunay_input_file_1(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours, std::vector<Node*> all_bones)
+		void ProcessingFunc::write_delaunay_input_file_1(string filename, bool k_file, bool modify, HBM_contours* m_hbm_contours, vector<Node*> all_bones)
 		{
 			char fname[512];
 			strcpy(fname, filename.c_str());
@@ -726,7 +704,7 @@ namespace piper {
 
 			int num = 0;
 			vector<Node*> c_point;
-			std::vector<piper::hbm::Contour*> cont_vec;
+			vector<piper::hbm::Contour*> cont_vec;
 			if (modify){
 				for (int i = 0; i < m_hbm_contours->full_body.size(); i++){
 					for (int j = 0; j < m_hbm_contours->full_body.at(i).size(); j++){
@@ -753,7 +731,7 @@ namespace piper {
 				}
 			}
 
-			for (std::vector<Node*>::iterator it = all_bones.begin(); it != all_bones.end(); ++it) {
+			for (vector<Node*>::iterator it = all_bones.begin(); it != all_bones.end(); ++it) {
 				c_point.push_back(*it);
 			}
 
@@ -772,13 +750,13 @@ namespace piper {
 				output_file << c_point.size();
 				for (int j = 0; j<c_point.size(); j++)
 				{
-					output_file << std::endl << num++ << " " << c_point.at(j)->getCoordX() << " " << c_point.at(j)->getCoordY() << " " << c_point.at(j)->getCoordZ();
-					keyword_file << std::endl << setw(8) << knum++ << setw(16) << c_point.at(j)->getCoordX() << setw(16) << c_point.at(j)->getCoordY() << setw(16) << c_point.at(j)->getCoordZ();
+					output_file << endl << num++ << " " << c_point.at(j)->getCoordX() << " " << c_point.at(j)->getCoordY() << " " << c_point.at(j)->getCoordZ();
+					keyword_file << endl << setw(8) << knum++ << setw(16) << c_point.at(j)->getCoordX() << setw(16) << c_point.at(j)->getCoordY() << setw(16) << c_point.at(j)->getCoordZ();
 				}
 				output_file.close();
 				if (k_file)
 				{
-					keyword_file << std::endl << "*END";
+					keyword_file << endl << "*END";
 					keyword_file.close();
 				}
 
@@ -828,7 +806,7 @@ namespace piper {
 				for (int i = 0; i<c_point.size(); i++)
 				{
 					Node* a = c_point.at(i);
-					data1 << std::endl << num++ << " " << a->getCoordX() << " " << a->getCoordY() << " " << a->getCoordZ();
+					data1 << endl << num++ << " " << a->getCoordX() << " " << a->getCoordY() << " " << a->getCoordZ();
 				}
 				data1.close();
 
@@ -837,7 +815,6 @@ namespace piper {
 
 
 		}
-
 
 		void ProcessingFunc::delaunayTetGen(string fileName)
 		{
@@ -854,8 +831,7 @@ namespace piper {
 			}
 		}
 
-
-		void ProcessingFunc::readTetNodeListFile(string node_fileName, std::map<Id, int>* hash_tet_node, std::vector<Node*>* tet_node_list){
+		void ProcessingFunc::readTetNodeListFile(string node_fileName, map<Id, int>* hash_tet_node, vector<Node*>* tet_node_list){
 			const int MAXLEN = 512;
 			char line[MAXLEN];
 			ifstream node_file(node_fileName);
@@ -868,8 +844,8 @@ namespace piper {
 			int nodeid;
 			Id newid;
 			double x, y, z;
-			std::vector<Node*> tnl;
-			std::map<Id, int> htn;
+			vector<Node*> tnl;
+			map<Id, int> htn;
 			for (int i = 0; i<number_of_nodes; i++)
 			{
 				node_file.getline(line, MAXLEN, '\n');
@@ -891,24 +867,23 @@ namespace piper {
 			//data.close();
 		}
 
-
-		void ProcessingFunc::readTetListFile(string fileName, std::vector<tet_element>* tet_list, std::map<Id, int>* hash_tet, std::vector<Node*>* tet_node_list, std::map<Id, int>* hash_tet_node, int calc_volume){
+		void ProcessingFunc::readTetListFile(string fileName, vector<tet_element>* tet_list, map<Id, int>* hash_tet, vector<Node*>* tet_node_list, map<Id, int>* hash_tet_node, int calc_volume){
 			const int MAXLEN = 512;
 			char line[MAXLEN];
-			std::ifstream input_file(fileName);
+			ifstream input_file(fileName);
 			//ofstream data("volume.txt");
 			input_file.getline(line, MAXLEN, '\n');
 			int number_of_tets;
 			istringstream iss_line(line);
 			iss_line >> number_of_tets;
-			//	std::map<int, int> ht;
+			//	map<int, int> ht;
 			int tet_id, a, b, c, d;
-			std::vector<int> vertices;
-			//	std::vector<tet_element> tl;
+			vector<int> vertices;
+			//	vector<tet_element> tl;
 			for (int i = 0; i<number_of_tets; i++)
 			{
 				input_file.getline(line, MAXLEN, '\n');
-				std::istringstream iss_line(line);
+				istringstream iss_line(line);
 				iss_line >> tet_id >> a >> b >> c >> d;
 				vertices.push_back(a);
 				vertices.push_back(b);
@@ -925,6 +900,93 @@ namespace piper {
 			//data.close();
 		}
 
+		SId ProcessingFunc::getLandmarks(FEModel& fem, Metadata& m_meta, string lname){
+			SId nid_content;
+			if (m_meta.hasLandmark(lname))
+			{
+				SId idgroupe = m_meta.landmark(lname).groupNode;
+				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
+				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+                    nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+			}
+			return nid_content;
+		}
 
-}
+		int ProcessingFunc::orientation(Node p, Node q, Node r)
+		{
+			int val = (q.getCoordY() - p.getCoordY()) * (r.getCoordX() - q.getCoordX()) -
+				(q.getCoordX() - p.getCoordX()) * (r.getCoordY() - q.getCoordY());
+
+			if (val == 0) return 0;  // colinear
+			return (val > 0) ? 1 : 2; // clock or counterclock wise
+		}
+
+
+		vector<Node> ProcessingFunc::convexHull(std::vector<Node> convnodes){
+
+			int n = convnodes.size();
+				// There must be at least 3 points
+			if (n < 3){
+				std::cout << "no of points are less than 3" << std::endl;
+				std::vector<Node> a;
+//				set<Id> null_set;
+//				null_set.insert(0);
+//				return null_set;
+				a.at(0) = convnodes.at(0);
+				return a;
+			}
+
+			// Initialize Result
+			vector<Node> hull;
+
+			// Find the leftmost point
+			int l = 0;
+			for (int i = 1; i < n; i++){
+				if (convnodes[i].getCoordX() < convnodes[l].getCoordX()){
+					l = i;
+				}
+			}
+			// Start from leftmost point, keep moving counterclockwise
+			// until reach the start point again.  This loop runs O(h)
+			// times where h is number of points in result or output.
+			int p = l, q;
+			do
+			{
+				// Add current point to result
+				hull.push_back(convnodes[p]);
+
+				// Search for a point 'q' such that orientation(p, x,
+				// q) is counterclockwise for all points 'x'. The idea
+				// is to keep track of last visited most counterclock-
+				// wise point in q. If any point 'i' is more counterclock-
+				// wise than q, then update q.
+				q = (p + 1) % n;
+				for (int i = 0; i < n; i++)
+				{
+					// If i is more counterclockwise than current q, then
+					// update q
+					if (orientation(convnodes[p], convnodes[i], convnodes[q]) == 2)
+						q = i;
+					}
+
+				// Now q is the most counterclockwise with respect to p
+				// Set p as q for next iteration, so that q is added to
+				// result 'hull'
+				p = q;
+
+				} while (p != l);  // While we don't come to first point
+
+				// Print Result
+				for (int i = 0; i < hull.size(); i++)
+					cout << "(" << hull[i].getCoordX() << ", "
+					<< hull[i].getCoordY() << ")\n";
+				return hull;
+
+		}
+
+
+
+
+	
+	}
 }
