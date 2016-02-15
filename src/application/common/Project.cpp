@@ -198,7 +198,6 @@ void Project::addEnvironment(std::string const& name, std::string const& envMode
 
 
 void Project::validateXml(std::string const& file, std::string const& dtd) {
-    // validity check of the format rules file
     static XMLValidationProcess xmllint;
     xmllint.setInput(QString::fromStdString(file), QString::fromStdString(dtd));
     if (!xmllint.canBeStarted())

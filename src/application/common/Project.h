@@ -69,7 +69,9 @@ private:
     std::string m_bodyDimDBFileName;
     ModuleParameter m_moduleParameter;
 
-    //xmlvalidation
+    /** xml validation of \a file against \a dtd
+     * \throw std::runtime_error on failure
+     */
     void validateXml(std::string const& file, std::string const& dtd);
 
 };
