@@ -645,7 +645,7 @@ Item {
 					}
 					}
 				Column{
-						anchors.top: clusterSizePercSlider.bottom
+					anchors.top: clusterSizePercSlider.bottom
 					anchors.topMargin : 10
 					anchors.left : rectSurfSmooth.left
 					anchors.leftMargin : 5
@@ -653,16 +653,21 @@ Item {
 					CheckBox{
 						id: optionInclude2D
 						text : qsTr("Smooth surfaces of 2D element meshes")
-						   onClicked : myMeshoptimizing.optionSurfaceSmoothing2D = checked
+						onClicked : myMeshoptimizing.optionSurfaceSmoothing2D = checked
+						Component.onCompleted : {
+								checked = true
+								myMeshoptimizing.optionSurfaceSmoothing2D = true
+						}
 						Connections{
 							target: myMeshoptimizing
-								onOptionElementInvChanged : optionInclude2D.checked = myMeshoptimizing.optionSurfaceSmoothing2D
+							onOptionElementInvChanged : optionInclude2D.checked = myMeshoptimizing.optionSurfaceSmoothing2D
 						}
 					}
 					CheckBox{
 						id: optionInclude3D
 						text : qsTr("Smooth surfaces of 3D element meshes")
-						   onClicked : myMeshoptimizing.optionSurfaceSmoothing3D = checked
+						onClicked : myMeshoptimizing.optionSurfaceSmoothing3D = checked
+						Component.onCompleted: enabled = false
 						Connections{
 							target: myMeshoptimizing
 								onOptionElementMeanRatioChanged : optionInclude3D.checked = myMeshoptimizing.optionSurfaceSmoothing3D
