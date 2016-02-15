@@ -51,7 +51,9 @@ public:
     void loadTarget(std::string const& targetFile);
     void saveTarget(std::string const& targetFile);
 
+    /// load the FE model from \a modelFile (piper model in .pmd), the current FE model is replaced
     void loadModel(std::string const& modelFile);
+    /// save the FE model to \a modelFile (piper model in .pmd)
     void saveModel(std::string const& modelFile);
 
     void importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit);
