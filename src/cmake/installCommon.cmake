@@ -14,7 +14,7 @@ message(STATUS "Found Qt5 install prefix: ${PIPER_QT_INSTALL_PREFIX}")
 
 # list required Qt components
 set(PIPER_QT_LIBS libicudata libicui18n libicuuc libQt5XcbQpa libQt5Core libQt5Gui libQt5Qml libQt5Quick libQt5Widgets libQt5Concurrent libQt5DBus libQt5Sql)
-set(PIPER_QT_PLUGINS platforms sqldrivers)
+set(PIPER_QT_PLUGINS platforms xcbglintegrations sqldrivers)
 set(PIPER_QT_QML_MODULES Qt QtGraphicalEffects QtQuick "QtQuick.2")
 
 # list of required vtk libraries
