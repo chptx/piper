@@ -72,6 +72,8 @@ public:
     piper::ModuleParameter& moduleParameter();
 };
 
+void physPosiDeform(piper::Project & model, piper::hbm::TargetList const& target);
+
 }
 
 %inline
