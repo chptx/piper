@@ -23,7 +23,6 @@ ComboBox {
             filePath = currentText
         else // format rules provided with the piper application
             filePath = "file:" + currentText;
-        console.log(filePath);
     }
 
     function addRulesFilePath(path) {
