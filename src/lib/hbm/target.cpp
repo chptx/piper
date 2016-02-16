@@ -115,7 +115,9 @@ void AnthropometricLengthTarget::doConvertToUnit(units::Length targetLengthUnit)
 
 FixedBoneTarget::FixedBoneTarget(std::string _bone)
     : bone(_bone)
-{}
+{
+    setName(_bone);
+}
 
 void FixedBoneTarget::parseXml(const tinyxml2::XMLElement* element)
 {
