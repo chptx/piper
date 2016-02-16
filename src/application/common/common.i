@@ -20,6 +20,8 @@
 #include "Project.h"
 #include "Context.h"
 #include "message.h"
+
+#include "batch_sofaPositioning.h"
 %}
 
 namespace piper {
@@ -46,7 +48,7 @@ public:
 
 %nodefaultctor Context;
 %nodefaultdtor Context;
-class Context
+class Context // TODO: context should not be wrapped
 {
 public:
     static std::string tempDirectoryPath() const;
@@ -57,6 +59,9 @@ public:
 
     Project();
     Project(std::string const& projectFile);
+
+    void read(std::string const& projectFile);
+    void write(std::string const& projectFile);
 
     void importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, piper::units::Length lengthUnit);
     void exportModel(std::string const& directory);
