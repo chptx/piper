@@ -20,10 +20,17 @@
 #include <sofa/helper/Utils.h>
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/PluginManager.h>
+#include <sofa/simulation/graph/init.h>
+#include <sofa/simulation/graph/DAGSimulation.h>
+#include <SofaComponentCommon/initComponentCommon.h>
+#include <SofaComponentBase/initComponentBase.h>
+#include <SofaComponentGeneral/initComponentGeneral.h>
+#include <SofaComponentAdvanced/initComponentAdvanced.h>
+#include <SofaComponentMisc/initComponentMisc.h>
 #include <SofaPython/PythonEnvironment.h>
 #include <SofaPiper/tools.h>
 #include <sofa/gui/BaseGUI.h>
-//#include <SofaQtQuickGUI/Tools.h>
+
 
 #include "version.h"
 
@@ -72,7 +79,7 @@ int main(int argc, char *argv[])
     // anatomyDB initialization
     anatomydb::init();
 
-    // python initialization //ThomasD : why?
+    // python initialization
     Py_SetProgramName(argv[0]);
     Py_Initialize();
     // add piper package path
@@ -82,7 +89,6 @@ int main(int argc, char *argv[])
             "import locale\n"
             "locale.setlocale(locale.LC_ALL, 'C')\n"
             "print 'Python initialised'";
-
     PyRun_SimpleString(pythonInit.toUtf8());
 
     QCommandLineParser argumentParser;
@@ -96,39 +102,7 @@ int main(int argc, char *argv[])
 
     argumentParser.process(app);
 
-    if (argumentParser.isSet(batchOption)) {
-        /*
-         * batch mode
-         */
-        if (argumentParser.positionalArguments().size()!=1) {
-            argumentParser.showHelp(-1);
-        }
-        QString scriptFile = argumentParser.positionalArguments().first();
-        // set current application directory to the path containing the script
-        // this is what the user expects, in the script path to external files are given relative to the script location
-        QDir::setCurrent(QFileInfo(scriptFile).absoluteDir().absolutePath());
-        FILE *fp = fopen(scriptFile.toUtf8(), "r");
-        int errorCode = PyRun_SimpleFileExFlags(fp, scriptFile.toUtf8(), true, nullptr);
-
-        exit(errorCode);
-    }
-    else {
-        /*
-         * interactive mode
-         */
-
-        // plugin initialization
-        QString pluginPath("SofaQtQuickGUI");
-#ifdef _DEBUG
-        pluginPath.append("_d");
-#endif
-        QPluginLoader pluginLoader(pluginPath);
-        // first call to instance() initializes the plugin
-        if(0 == pluginLoader.instance())
-            qCritical() << "plugin " << pluginPath << " has not been found: " << pluginLoader.errorString();
-
-
-
+    // Sofa ressources configuration
 #ifdef WIN32
         sofa::helper::system::PluginRepository.addFirstPath(sofa::helper::Utils::getSofaPathPrefix()+"/bin"); // plugins distributed with sofa
         sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()); // SofaPiper plugin compiled with piper
@@ -137,8 +111,57 @@ int main(int argc, char *argv[])
         sofa::helper::system::PluginRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString()+"/../lib"); // SofaPiper plugin compiled with piper
 #endif
         sofa::helper::system::DataRepository.addFirstPath(QCoreApplication::applicationDirPath().toStdString());
-        sofa::helper::system::PluginManager::s_gui_postfix = "qtquickgui";
+
+    if (argumentParser.isSet(batchOption)) {
+        /*
+         * batch mode
+         */
+        if (argumentParser.positionalArguments().size()!=1) {
+            argumentParser.showHelp(-1);
+        }
+
+        // Sofa initialization
+        sofa::simulation::graph::init();
+        sofa::component::initComponentBase();
+        sofa::component::initComponentCommon();
+        sofa::component::initComponentGeneral();
+        sofa::component::initComponentAdvanced();
+        sofa::component::initComponentMisc();
+
+        sofa::simulation::setSimulation(new sofa::simulation::graph::DAGSimulation());
+
+        sofa::helper::system::PluginManager::getInstance().loadPlugin("SofaPython");
+        sofa::helper::system::PluginManager::getInstance().init();
+
+        QString scriptFile = argumentParser.positionalArguments().first();
+        // set current application directory to the path containing the script
+        // this is what the user expects, in the script path to external files are given relative to the script location
+        QDir::setCurrent(QFileInfo(scriptFile).absoluteDir().absolutePath());
+        FILE *fp = fopen(scriptFile.toUtf8(), "r");
+        int errorCode = PyRun_SimpleFileExFlags(fp, scriptFile.toUtf8(), true, nullptr);
+
+        // Sofa cleanup
+        sofa::simulation::setSimulation(nullptr);
+        sofa::simulation::graph::cleanup();
+
+        exit(errorCode);
+    }
+    else {
+        /*
+         * interactive mode
+         */
         sofaPiper::setProject(Context::instance().project());
+
+        // load Sofa GUI plugin
+        QString pluginPath("SofaQtQuickGUI");
+    #ifdef _DEBUG
+        pluginPath.append("_d");
+    #endif
+        QPluginLoader pluginLoader(pluginPath);
+        // first call to instance() initializes the plugin
+        if(0 == pluginLoader.instance())
+            qCritical() << "plugin " << pluginPath << " has not been found: " << pluginLoader.errorString();
+        sofa::helper::system::PluginManager::s_gui_postfix = "qtquickgui";
 
         QQmlApplicationEngine engine;
         engine.addImportPath("qrc:/");
