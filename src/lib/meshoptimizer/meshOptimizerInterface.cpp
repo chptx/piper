@@ -221,9 +221,21 @@ namespace piper {
 					// get nodes on skin - use only those as control points
 					hbm::VId skinNodes = hbm->metadata().entity("Skin").getEntityNodesIds(*m_fem);
 					vtkSmartPointer<vtkSignedCharArray> sel_nodes = vtkSignedCharArray::SafeDownCast(wholeMesh->GetPointData()->GetArray(SELECTED_PRIMITIVES));
+					if (!sel_nodes) // if it does not have anything selected, initialize the selection array
+					{
+						sel_nodes = vtkSmartPointer<vtkSignedCharArray>::New();
+						sel_nodes->SetNumberOfValues(wholeMesh->GetNumberOfPoints());
+						sel_nodes->SetName(SELECTED_PRIMITIVES);
+						for (int i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
+							sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+						wholeMesh->GetPointData()->AddArray(sel_nodes);
+					}
+					// make a backup of the selection and revert to the previously selected nodes after the kriging
 					vtkSmartPointer<vtkSignedCharArray> sel_nodesBackup = vtkSmartPointer<vtkSignedCharArray>::New();
 					sel_nodesBackup->SetNumberOfValues(sel_nodes->GetNumberOfTuples());
 					sel_nodesBackup->DeepCopy(sel_nodes);
+					sel_nodesBackup->SetName(SELECTED_PRIMITIVES);
+
 					vtkSmartPointer<vtkSignedCharArray> control_nodes = vtkSmartPointer<vtkSignedCharArray>::New();
 					control_nodes->SetNumberOfValues(sel_nodesBackup->GetNumberOfTuples());
 

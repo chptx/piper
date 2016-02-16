@@ -556,16 +556,22 @@ namespace piper {
 						delete (*it);
 					}
 					// deselect bone nodes
-					hbm::VId vid_ignoreNodes = hbm->findBoneNodes();
 					vtkSmartPointer<vtkSignedCharArray> sel_nodes = vtkSignedCharArray::SafeDownCast(contextModel->GetPointData()->GetArray(SELECTED_PRIMITIVES));
-					for (auto it = vid_ignoreNodes.begin(); it != vid_ignoreNodes.end(); it++)
-						sel_nodes->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // fix by removing from selection
+					if (sel_nodes)
+					{
+						hbm::VId vid_ignoreNodes = hbm->findBoneNodes();
+						for (auto it = vid_ignoreNodes.begin(); it != vid_ignoreNodes.end(); it++)
+							sel_nodes->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // fix by removing from selection
+					}
 
 					// deselect bone elements
-					hbm::VId vid_ignoreElements = hbm->findBoneElements();
 					vtkSmartPointer<vtkSignedCharArray> sel_ele = vtkSignedCharArray::SafeDownCast(contextModel->GetCellData()->GetArray(SELECTED_PRIMITIVES));
-					for (auto it = vid_ignoreElements.begin(); it != vid_ignoreElements.end(); it++)
-						sel_ele->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // fix by removing from selection
+					if (sel_ele)
+					{
+						hbm::VId vid_ignoreElements = hbm->findBoneElements();
+						for (auto it = vid_ignoreElements.begin(); it != vid_ignoreElements.end(); it++)
+							sel_ele->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // fix by removing from selection
+					}
 
 					display.AddVtkPointSet(contextModel, lut, VIS_MESH_NAME);
 					display.HighlightSelectedPoints(VIS_MESH_NAME, 0.5);
