@@ -530,7 +530,7 @@ namespace piper {
 #endif
 
 					// debug visualization - visualize bounding boxes of the damaged clusters and select all vertices inside the bounding boxes
-#if 1
+#if 0
 					vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = mdd->CreateDamagedClustersAsUnstrGrids();
 					// for each damaged mesh, compute the bounding box and visualize it in the display
 					int k = 0;
@@ -538,7 +538,7 @@ namespace piper {
 					st->AddInputData(contextModel); // set the data on which to perform the selection
 					st->SetSelectionTargetType(SELECTION_TARGET::NODES |SELECTION_TARGET::ELEMENTS);
 
-					boost::container::vector<vtkOBBNode *> OBBNodes = st->GenerateOBBs(damagedClusterMeshes, true);
+					boost::container::vector<vtkOBBNode *> OBBNodes = st->GenerateOBBs(damagedClusterMeshes, false);
 
 					for (auto it = OBBNodes.begin(); it != OBBNodes.end(); it++, k++)
 					{
@@ -548,7 +548,7 @@ namespace piper {
 						pts->Initialize();
 						OBB->SetPoints(pts);
 						vtkSelectionTools::GeneratePolygonOBBRepresentation((*it)->Corner, (*it)->Axes, OBB);
-						name << "boudning box" << k;
+						name << "bounding box" << k;
 						display.AddVtkPointSet(OBB, name.str());
 						display.SetObjectColor(name.str(), 0.5, 1, 0.5, 0.5);
 
@@ -579,7 +579,7 @@ namespace piper {
 					display.HighlightSelectedPoints(VIS_MESH_NAME, 0.5);
 #endif
 
-					//		display.AddVtkPointSet(polyModel, lut, VIS_MESH_NAME);
+					display.AddVtkPointSet(polyModel, lut, VIS_MESH_NAME);
 					display.ColorElementsBySelection(VIS_MESH_NAME);
 				}
 					break;

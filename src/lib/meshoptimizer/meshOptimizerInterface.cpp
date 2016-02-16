@@ -196,12 +196,9 @@ namespace piper {
 			{
 				case SURFSMOOTH_ALG::LAPLACE:
 					myoptimizer.optimizeMesh_SurfaceLaplaceSmooth(surfaceMesh); // assumes meshDamageDetector is used as the metric, if there are other modules developed have to change this
-					mdd->GetDeformedModel()->updateFEmodelNodes(m_fem);
 					break;
 				case SURFSMOOTH_ALG::TAUBIN_FIR:
 					myoptimizer.optimizeMesh_SurfaceTaubinSmooth(surfaceMesh, true);
-					// propagate the changes back to the mesh
-					mdd->GetDeformedModel()->updateFEmodelNodes(m_fem);
 					break;
 				case SURFSMOOTH_ALG::KRIG_BOX:
 					vtkSmartPointer<vtkSignedCharArray> sel_prim = vtkSignedCharArray::SafeDownCast(surfaceMesh->GetCellData()->GetArray(SELECTED_PRIMITIVES));
@@ -214,7 +211,7 @@ namespace piper {
 					st->AddInputData(wholeMesh); // set the data on which to perform the selection
 					st->SetSelectionTargetType(hbm::SELECTION_TARGET::NODES);
 
-					boost::container::vector<vtkOBBNode *> OBBNodes = st->GenerateOBBs(damagedClusterMeshes, false);
+					boost::container::vector<vtkOBBNode *> OBBNodes = st->GenerateOBBs(damagedClusterMeshes, true);
 
 					// fix all nodes that are on the bones - remove them from the selection
 					hbm::VId vid_ignore = hbm->findBoneNodes();
@@ -262,6 +259,9 @@ namespace piper {
 					wholeMesh->GetPointData()->AddArray(sel_nodesBackup); // return the original selection
 					break;
 			}
+
+			// propagate the changes back to the FE model
+			mdd->GetDeformedModel()->updateFEmodelNodes(m_fem);
 		}
 
         void meshOptimizerInterface::optimizeMeshQuality(hbm::Id const id) {
