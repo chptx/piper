@@ -408,6 +408,8 @@ namespace piper {
 
 		void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
             Context::log() << START << "Compute quality..." << lendl;
+			// make sure vtk rep is up to date - it would be better if this did not have to be called here, but instead right after whatever deformation modified the nodes
+			hbm->fem().nodesModified();
             if (hbm->fem().getNbElement3D()>0) {
                 if (!myoptimizer->isQualityComputed()) {	
                     myoptimizer->initialize(hbm->fem());
