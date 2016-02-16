@@ -28,9 +28,6 @@ namespace units {
 enum class Length {m, dm, cm, mm};
 }
 
-%nodefaultctor Context;
-%nodefaultdtor Context;
-
 class ModuleParameter {
 public:
 
@@ -40,6 +37,8 @@ public:
 
 };
 
+%nodefaultctor Context;
+%nodefaultdtor Context;
 class Context
 {
 public:
