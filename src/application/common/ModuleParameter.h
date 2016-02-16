@@ -43,6 +43,12 @@ public:
     unsigned int getUInt(std::string const& moduleName, std::string const& parameterName);
     float getFloat(std::string const& moduleName, std::string const& parameterName);
 
+    template<typename T>
+    void set(std::string const& moduleName, std::string const& parameterName, T value)
+    {
+        m_parameter.insert(checkKey(moduleName, parameterName), QVariant(value));
+    }
+
     /** Parse moduleParameters from \a xmlDocument
      */
     void parseXml(const tinyxml2::XMLElement* parentElement);
@@ -54,7 +60,7 @@ private:
     ModuleParameterType m_parameter; ///< modules parameters stored as m_parameter["MyModule_myParameter"]
     QString key(std::string const& moduleName, std::string const& parameterName);
     QString checkKey(std::string const& moduleName, std::string const& parameterName);
-    void set(std::string const& moduleName, std::string const& parameterName, QVariant value);
+    void init(std::string const& moduleName, std::string const& parameterName, QVariant value);
 
 
 };
