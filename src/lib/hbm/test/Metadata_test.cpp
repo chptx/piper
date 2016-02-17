@@ -88,7 +88,7 @@ protected:
 		EXPECT_EQ(10, metadata.contact( "contact_1").group1());
 		EXPECT_EQ(13, metadata.contact( "contact_1").group2());
 		EXPECT_FALSE( metadata.contact( "contact_1").keepThickness());
-		EXPECT_EQ(0.5, metadata.contact( "contact_1").thickness());
+        EXPECT_FLOAT_EQ(0.5, metadata.contact( "contact_1").thickness());
 		EXPECT_TRUE( metadata.hasContact( "contact_2"));
 		EXPECT_EQ("SLIDING", EntityContactType_str[(unsigned int) metadata.contact( "contact_2").type()]);
 		EXPECT_EQ("Entity_1", metadata.contact( "contact_2").entity1());
@@ -110,7 +110,7 @@ protected:
 		
 		EXPECT_TRUE(metadata.hasHbmParameter("density_2"));
 		EXPECT_EQ("density", metadata.hbmParameter("density_2").source());
-		EXPECT_EQ(1.0, metadata.hbmParameter("density_2").scaleFactor());
+        EXPECT_FLOAT_EQ(1.0, metadata.hbmParameter("density_2").scaleFactor());
 		vcheck.clear();
 		vcheck.push_back(4);
 		vcheck.push_back(6);
@@ -126,7 +126,7 @@ protected:
 		
 		EXPECT_TRUE(metadata.hasHbmParameter("thickness_1"));
 		EXPECT_EQ("thickness", metadata.hbmParameter("thickness_1").source());
-		EXPECT_EQ(1.0, metadata.hbmParameter("thickness_1").scaleFactor());
+        EXPECT_FLOAT_EQ(1.0, metadata.hbmParameter("thickness_1").scaleFactor());
 		vcheck.clear();
 		vcheck.push_back(0);
 		vcheck.push_back(1);
