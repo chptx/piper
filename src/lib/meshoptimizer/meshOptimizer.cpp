@@ -463,6 +463,7 @@ namespace piper {
 			Nodes nodes;
 			Node n;
 			Coord c;
+
 			// prepare data
 			for (int i = 0; i < selectedIDs->GetNumberOfTuples(); i++)
 			{
@@ -487,13 +488,18 @@ namespace piper {
 					point = targetMesh->GetPoint(i);
 					n.setCoord(point[0], point[1], point[2]);
 					c = n.get();
-					srcControlPoints.push_back(c);
+					targetControlPoints.push_back(c);
 				}
 			}
+
+			std::cout << "number of control nodes src-target: " << srcControlPoints.size() << "-" << targetControlPoints.size()
+				<< "number of nodes" << nodes.size() << std::endl;
 
 			// run kriging
 			KrigingPiperInterface k;
 			k.setControlPoints(srcControlPoints, targetControlPoints);
+			k.compute();
+			k.clearSystemMatrix();
 			k.applyDeformation(nodes, &nodes);
 
 			// write output nodes

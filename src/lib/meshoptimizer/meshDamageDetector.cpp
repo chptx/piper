@@ -325,6 +325,7 @@ namespace piper {
 		void meshDamageDetector::identifyDamagedClusters()
 		{
 			vtkSmartPointer<vtkIntArray> isBoundary = vtkIntArray::SafeDownCast(deformed->GetCellData()->GetArray(IS_ON_CLUSTER_BOUND));
+			damagedClusters.clear();
 
 			// initialize array for marking damaged vertices and cells
 			vtkSmartPointer<vtkSignedCharArray> selectedPoints = vtkSmartPointer<vtkSignedCharArray>::New();
@@ -420,6 +421,9 @@ namespace piper {
 			selectedCells->SetNumberOfValues(deformed->GetNumberOfCells());
 			selectedCells->SetName(SELECTED_PRIMITIVES);
 
+			std::cout << "no Of clusters: " << clusters.size() << ", damaged clusters: "
+				<< damagedClusters.size() << ", noOfCells: " << deformed->GetNumberOfCells() << std::endl;
+
 			// remove the now empty clusters (remnants of the one that were merged) and reindex them correctly in the damagedClusters vector
 			int indexChange = 0;
 			for (int currClIndex = 0; currClIndex  < damagedClusters.size(); currClIndex++) // for each damaged cluster
@@ -436,10 +440,12 @@ namespace piper {
 				{
 					// set the SELECTED_PRIMITIVES cell values to the default +1/-1
 					for (auto it = clusters[damagedClusters[currClIndex]].begin(); it != clusters[damagedClusters[currClIndex]].end(); it++)
-						selectedCells->SetValue(*it, cellClusterAssociation->GetValue(*it) == IS_NOT_PRIMITIVE_SELECTED ? 
-													IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
+						selectedCells->SetValue(*it, cellClusterAssociation->GetValue(*it) == IS_NOT_PRIMITIVE_SELECTED ?
+							IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
 				}
 			}
+
+			std::cout << "no Of damaged clusters after merge: " << damagedClusters.size() << std::endl;
 
 			deformed->GetPointData()->AddArray(selectedPoints);
 			deformed->GetCellData()->AddArray(selectedCells);

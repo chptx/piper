@@ -201,22 +201,14 @@ namespace piper {
 					myoptimizer.optimizeMesh_SurfaceTaubinSmooth(surfaceMesh, true);
 					break;
 				case SURFSMOOTH_ALG::KRIG_BOX:
-					vtkSmartPointer<vtkSignedCharArray> sel_prim = vtkSignedCharArray::SafeDownCast(surfaceMesh->GetCellData()->GetArray(SELECTED_PRIMITIVES));
-					if (!sel_prim) return; // if nothing is selected, return
 					// for each damaged cluster, compute its bounding box
 					boost::container::vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = mdd->CreateDamagedClustersAsUnstrGrids();
-					// for each damaged mesh, compute the bounding box and visualize it in the display
-					std::stringstream name;
-					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
-					st->AddInputData(wholeMesh); // set the data on which to perform the selection
-					st->SetSelectionTargetType(hbm::SELECTION_TARGET::NODES);
-
-					boost::container::vector<vtkOBBNode *> OBBNodes = st->GenerateOBBs(damagedClusterMeshes, true);
-
-					// fix all nodes that are on the bones - remove them from the selection
-					hbm::VId vid_ignore = hbm->findBoneNodes();
-					// get nodes on skin - use only those as control points
-					hbm::VId skinNodes = hbm->metadata().entity("Skin").getEntityNodesIds(*m_fem);
+					std::cout << "number of damaged clusters: " << damagedClusterMeshes.size() << std::endl;
+					if (damagedClusterMeshes.empty()) return;
+					boost::container::vector<vtkOBBNode *> OBBNodes = hbm::vtkSelectionTools::GenerateOBBs(damagedClusterMeshes, true);
+					std::cout << "number of damaged clusters: " << damagedClusterMeshes.size() 
+						<< ", number of non-overlapping BBoxes:" << OBBNodes.size() << std::endl;
+					// selected points will be kriged - obtain the sel_prim array
 					vtkSmartPointer<vtkSignedCharArray> sel_nodes = vtkSignedCharArray::SafeDownCast(wholeMesh->GetPointData()->GetArray(SELECTED_PRIMITIVES));
 					if (!sel_nodes) // if it does not have anything selected, initialize the selection array
 					{
@@ -233,9 +225,18 @@ namespace piper {
 					sel_nodesBackup->DeepCopy(sel_nodes);
 					sel_nodesBackup->SetName(SELECTED_PRIMITIVES);
 
+					// we want to fix all nodes that are on the bones - remove them from the selection -> obtain IDs of nodes on bones
+					hbm::VId vid_ignore = hbm->findBoneNodes();
+					// get nodes on skin - use only those as control points
+					hbm::VId skinNodes = hbm->metadata().entity("Skin").getEntityNodesIds(*m_fem);
+					std::cout << "number of skin nodes: " << skinNodes.size() << std::endl;
+
 					vtkSmartPointer<vtkSignedCharArray> control_nodes = vtkSmartPointer<vtkSignedCharArray>::New();
 					control_nodes->SetNumberOfValues(sel_nodesBackup->GetNumberOfTuples());
 
+					vtkSmartPointer<hbm::vtkSelectionTools> st = vtkSmartPointer<hbm::vtkSelectionTools>::New();
+					st->AddInputData(wholeMesh); // set the data on which to perform the selection
+					st->SetSelectionTargetType(hbm::SELECTION_TARGET::NODES);
 					for (auto it = OBBNodes.begin(); it != OBBNodes.end(); it++) // for each OBB, do separate kriging
 					{
 						// reset selection
@@ -249,8 +250,17 @@ namespace piper {
 
 						// copy the selection to control nodes, then remove all non-skin nodes from it
 						control_nodes->DeepCopy(sel_nodes);
-						for (auto it = skinNodes.begin(); it != skinNodes.end(); it++)
-							control_nodes->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // fix bones by removing them from selection
+						// the skinNodes list is sorted, use that to combine the two arrays
+						int i = 0;
+						for (auto it = skinNodes.begin(); it != skinNodes.end(); it++, i++)
+						{
+							for (; i < *it; i++)
+								control_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED); // deselect all nodes until the next skin node
+							// now i == *it, the index of the skin node - leave it unchanged - if it is selected, keep it selected, if it is not, keep it that way
+						}
+						// deselect the remaining nodes after the last skin node
+						for (; i < control_nodes->GetNumberOfTuples(); i++)
+							control_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 
 						myoptimizer.optimizeMesh_KrigingSelectedOnly(originalWholeMesh, wholeMesh, sel_nodes, control_nodes);
 
