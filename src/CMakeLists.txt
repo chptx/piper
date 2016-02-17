@@ -110,7 +110,7 @@ ENDIF(MSVC)
 
 # python piper package
 if(WIN32)
-    get_filename_component(SWIG_search_DIR "${CMAKE_SOURCE_DIR}/../extsoft/swigwin-3.0.5" ABSOLUTE)
+    get_filename_component(SWIG_search_DIR "${CMAKE_SOURCE_DIR}/../extsoft/swigwin-3.0.8" ABSOLUTE)
     set(CMAKE_PREFIX_PATH "${SWIG_search_DIR};${CMAKE_PREFIX_PATH}")
 endif()
 
