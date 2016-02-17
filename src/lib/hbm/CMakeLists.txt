@@ -51,6 +51,8 @@ set(HEADER_FILES
 	FEModelVTK.h
 	ModCoord.h
 	vtkSelectionTools.h
+	BaseMetadata.h
+    GenericMetadata.h
 )
 
 set(SOURCE_FILES
@@ -84,6 +86,8 @@ set(SOURCE_FILES
 	FEModelVTK.cpp
     ModCoord.cpp
 	vtkSelectionTools.cpp
+    BaseMetadata.cpp
+    GenericMetadata.cpp
 )
 
 set(SWIG_FILES
