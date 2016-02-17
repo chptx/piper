@@ -424,6 +424,11 @@ namespace piper {
 		render();
 	}
 
+	void VtkDisplay::Refresh()
+	{
+		rw->Render();
+	}
+
 	void VtkDisplay::Start()
 	{
 		rw = qmlRootObjectPtr->findChildren<QVTKFrameBufferObjectItem*>().first()->GetRenderWindow();
@@ -740,7 +745,6 @@ namespace piper {
 		vtkPolyData* polydata = geometryFilter->GetOutput();
 		style->SetPoints(polydata);
 #endif
-		rw->GetRenderers()->GetFirstRenderer()->ResetCamera();
 
 #if !(renderByQt)
 		StartNoQT();

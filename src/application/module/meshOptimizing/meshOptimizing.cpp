@@ -599,11 +599,12 @@ namespace piper {
 					{
 						sel_prim = vtkSmartPointer<vtkSignedCharArray>::New();
 						sel_prim->SetNumberOfValues(contextModel->GetNumberOfCells());
-						for (int i = 0; i < contextModel->GetNumberOfCells(); i++)
-							sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 						sel_prim->SetName(SELECTED_PRIMITIVES);
 						contextModel->GetCellData()->AddArray(sel_prim);
 					}
+					// reset selection
+					for (int i = 0; i < contextModel->GetNumberOfCells(); i++)
+						sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 
 					// Create a lookup table to map cell data to colors
 					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();
@@ -631,6 +632,7 @@ namespace piper {
 				}
 				break;
 			}
+			display.Refresh();
 		}
 
         void MeshOptimizing::reset() {

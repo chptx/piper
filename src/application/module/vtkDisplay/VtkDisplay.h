@@ -98,6 +98,11 @@ public:
 	/// Starts a rendering loop in the Qt context.
 	/// </summary>
 	void Start();
+	
+	/// <summary>
+	/// Forces the display to render its content.
+	/// </summary>
+	void Refresh();
 
 
 protected:
