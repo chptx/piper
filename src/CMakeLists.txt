@@ -42,12 +42,14 @@ if(WIN32)
 	set(Mesquite_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib/cmake/Mesquite")
 	set(Mesquite_BINARY_DIR "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/bin")
 	set(Mesquite_LIBRARY_DIRS_ABS "${PIPER_PACKAGE_DIR}/Mesquite_msvc2013_64/lib")
+    set(SWIG_EXECUTABLE "${CMAKE_CURRENT_SOURCE_DIR}/../extsoft/swigwin-3.0.8/swig.exe")
     endif()
 
 	# trick to have dynamic linking of boost on windows
 	add_definitions(-DBOOST_ALL_DYN_LINK)
-else()
+else(LINUX)
     set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
+    set(SWIG_EXECUTABLE "${CMAKE_CURRENT_SOURCE_DIR}/../extsoft/swig-3.0.8_linux/bin/swig")
     # update sofa package on jenkins linux compilation slave
     add_custom_target(sofa-upload-ci
         COMMAND rsync -ravz --progress ${SOFA_ROOT} root@piper-linux64.ci:/local/usr/.
@@ -107,12 +109,6 @@ endif(UNIX)
 IF(MSVC)
    SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP") 
 ENDIF(MSVC)
-
-# python piper package
-if(WIN32)
-    get_filename_component(SWIG_search_DIR "${CMAKE_SOURCE_DIR}/../extsoft/swigwin-3.0.8" ABSOLUTE)
-    set(CMAKE_PREFIX_PATH "${SWIG_search_DIR};${CMAKE_PREFIX_PATH}")
-endif()
 
 find_package(SWIG 3 REQUIRED)
 set(CMAKE_SWIG_FLAGS "-I${CMAKE_SOURCE_DIR}/swig")
