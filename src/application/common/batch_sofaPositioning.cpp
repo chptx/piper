@@ -4,7 +4,7 @@
 #include <sofa/simulation/common/Simulation.h>
 #include <sofa/simulation/common/Node.h>
 
-#include <SofaPython/PythonScriptHelper.h>
+#include <SofaPython/PythonScriptControllerHelper.h>
 #include <SofaPiper/tools.h>
 
 #include <ostream>
@@ -39,7 +39,7 @@ void physPosiDeform(Project & project, hbm::TargetList const& target)
 
     // TODO if target cannot be added, ignore it and print a warning instead of a FATAL error
     for (hbm::FixedBoneTarget const& fixedBone : target.fixedBone)
-        sofa::helper::PythonScriptFunction_callNoResult("fixedBonesInteractor", "setBoneFixed", fixedBone.bone, true);
+        sofa::helper::PythonScriptController_callNoResult("fixedBonesInteractor", "setBoneFixed", fixedBone.bone, true);
 
     sofa::simulation::getSimulation()->unload(sofa::simulation::getSimulation()->GetRoot());
 }
