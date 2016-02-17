@@ -238,7 +238,14 @@ public:
 	void setOptionTaubinFIR(const QVariant &value);
 	void setOptionKrigBox(const QVariant &value);
 
-	void loadOriginalMesh(std::string const& modelFile); 	
+	/// <summary>
+	/// Loads the version of the mesh before deformation.
+	/// It is expected that the loaded mesh has the same nodes and elements as the current one (only different node coordinates),
+	/// otherwise the behaviour is undefined.
+	/// </summary>
+	/// <param name="modelFile">The path to the model file.</param>
+	void loadOriginalMesh(std::string const& modelFile);
+	void doLoadOriginalMesh(std::string const& modelFile);
 	/// <summary>
 	/// Sets up the display for visualizatino of the results of the optimization results.
 	/// </summary>

@@ -457,7 +457,12 @@ namespace piper {
 		/// It is expected that the loaded mesh has the same nodes and elements as the current one (only different node coordinates), 
 		/// otherwise the behaviour is undefined.
 		/// </summary>
+		/// <param name="modelFile">The path to the model file.</param>
 		void MeshOptimizing::loadOriginalMesh(std::string const& modelFile) {
+			Context::instance().operationWatcher().setFuture(QtConcurrent::run(this, &MeshOptimizing::doLoadOriginalMesh, modelFile));
+		}
+
+		void MeshOptimizing::doLoadOriginalMesh(std::string const& modelFile) {
 			hbm_orig.read(modelFile);
 			isOrigModelLoaded = true;
 			emit origModelLoadedChanged();
