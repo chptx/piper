@@ -264,6 +264,7 @@ void AbstractRigidTransformationTarget::doConvertToUnit(units::Length targetLeng
 JointTarget::JointTarget(std::string _joint, ValueType const& value)
     : joint(_joint)
 {
+    setName(_joint);
     setValue(value);
 }
 
