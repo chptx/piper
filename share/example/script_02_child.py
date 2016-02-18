@@ -12,12 +12,8 @@ project = piper.common.Project()
 # your path to the child model
 childModelPath = "/local/piper/model/LBMC_6YO_Ref_Model_v1.1"
 
-print "Importing model..."
-project.importModel("Formatrules_LSDyna_Fixed.pfr", os.path.join(childModelPath, "LBMC6YO_description_LSDyna.pmr"), os.path.join(childModelPath, "LBMC.dyn"), piper.hbm.Length_mm);
-print "DONE"
-
-#print "Opening model..."
-#project.read("/local/piper/model/test/child/child_04_small.ppj")
+#print "Importing model..."
+#project.importModel("Formatrules_LSDyna_Fixed.pfr", os.path.join(childModelPath, "LBMC6YO_description_LSDyna.pmr"), os.path.join(childModelPath, "LBMC.dyn"), piper.hbm.Length_mm);
 #print "DONE"
 
 print "Opening model..."
@@ -34,3 +30,8 @@ print "nb targets:", target.size()
 
 print "Deforming..."
 piper.common.physPosiDeform(project, target)
+print "DONE"
+
+print "Saving..."
+project.write("batch_test_script_02.ppj")
+print "DONE"
