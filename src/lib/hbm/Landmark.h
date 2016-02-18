@@ -11,12 +11,10 @@
 #	define HBM_EXPORT
 #endif
 
-#include <string>
-#include <set>
-
 #include <tinyxml/tinyxml2.h>
 #include "types.h"
-#include "MeshComponent.h"
+
+#include "BaseMetadata.h"
 #include "Node.h"
 
 namespace piper {
@@ -30,7 +28,7 @@ class FEModel;
  *
  * @author Thomas Lemaire @date 2015
  */
-class HBM_EXPORT Landmark {
+class HBM_EXPORT Landmark: public BaseMetadataGroup {
 public :
     enum class Type { POINT,     ///< defined by a single node, its coordinate is obvious
                       SPHERE,    ///< defined by several nodes, its coordinate is the center of the least-squared sphere computed throught the nodes
@@ -42,7 +40,6 @@ public :
     Landmark(std::string const& name, Type type=Type::POINT);
     Landmark(tinyxml2::XMLElement* element);
 
-    std::string const& name() const {return m_name;}
     Type type() const {return m_type;}
     void setType(Type type) {m_type = type;}
 
@@ -52,8 +49,7 @@ public :
     /// add the xml representation of this landmark under \a element
     void serializeXml(tinyxml2::XMLElement* element) const;
 
-    SId node;      ///< ids of the nodes
-    SId groupNode; ///< ids of the nodeGroups
+    VId node;      ///< ids of the nodes
 
 private :
     void parseXml(tinyxml2::XMLElement* element);

@@ -13,10 +13,12 @@ namespace hbm {
 Landmark::Landmark() {}
 
 Landmark::Landmark(std::string const& name, Type type)
-    : m_name(name), m_type(type)
+    : BaseMetadataGroup(name)
+    , m_type(type)
 {}
 
 Landmark::Landmark(tinyxml2::XMLElement* element)
+    : BaseMetadataGroup(element)
 {
     parseXml(element);
 }
@@ -26,11 +28,7 @@ void Landmark::parseXml(tinyxml2::XMLElement* element)
     if(element && element->Attribute("type")){
         setLandmarkType(element->Attribute("type"));
     }
-
-    m_name = element->FirstChildElement("name")->GetText();
-
     parseIds(this->node, element->FirstChildElement("node"));
-    parseIds(this->groupNode, element->FirstChildElement("groupNode"));
 }
 
 void Landmark::serializeXml(tinyxml2::XMLElement* element) const
@@ -39,19 +37,12 @@ void Landmark::serializeXml(tinyxml2::XMLElement* element) const
     if(getLandmarkTypeString(type)){
         element->SetAttribute("type",type.c_str());
     }
-    tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
-    xmlName->SetText(name().c_str());
-    element->InsertEndChild(xmlName);
+    BaseMetadataGroup::serializeXml(element);
 
     tinyxml2::XMLElement* xmlIds;
     if (!this->node.empty()) {
         xmlIds = element->GetDocument()->NewElement("node");
         serializeIds(xmlIds, this->node);
-        element->InsertEndChild(xmlIds);
-    }
-    if (!this->groupNode.empty()) {
-        xmlIds = element->GetDocument()->NewElement("groupNode");
-        serializeIds(xmlIds, this->groupNode);
         element->InsertEndChild(xmlIds);
     }
 }
