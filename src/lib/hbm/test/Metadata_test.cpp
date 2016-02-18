@@ -31,6 +31,22 @@ protected:
         EXPECT_EQ("cm", metadata.lengthUnit());
     }
 
+    void checkGenmetadata() {
+        EXPECT_EQ(3, metadata.genericmetadatas().size());
+        EXPECT_TRUE(metadata.hasGenericmetadata("Gen_1"));
+        GenericMetadata const& gen = metadata.genericmetadata("Gen_1");
+        EXPECT_EQ(gen.get_groupNode().size(), 1);
+        EXPECT_EQ(gen.get_groupElement1D().size(), 1);
+        EXPECT_EQ(gen.get_groupElement2D().size(), 1);
+        EXPECT_EQ(gen.get_groupElement3D().size(), 1);
+        EXPECT_TRUE(metadata.hasGenericmetadata("group1D"));
+        GenericMetadata const& gen2 = metadata.genericmetadata("group1D");
+        EXPECT_EQ(gen2.get_groupNode().size(), 0);
+        EXPECT_EQ(gen2.get_groupElement1D().size(), 1);
+        EXPECT_EQ(gen2.get_groupElement2D().size(), 0);
+        EXPECT_EQ(gen2.get_groupElement3D().size(), 0);
+    }
+
     void checkEntity() {
         EXPECT_EQ(4, metadata.entities().size());
         EXPECT_EQ(metadata.entities().end(), metadata.entities().find("Test_entity_does_not_exist"));
@@ -169,6 +185,10 @@ TEST_F(Metadata_test, entity) {
     EXPECT_NE(it->second.get_groupElement1D().end(), p);
 }
 
+TEST_F(Metadata_test, genericmetadata) {
+    checkGenmetadata();
+}
+
 TEST_F(Metadata_test, landmarks) {
     checkLandmark();
     Landmark newLandmark("added_landmark",Landmark::Type::POINT);
@@ -237,4 +257,5 @@ TEST_F(Metadata_test, write) {
 	checkLandmark();
 	checkJoint();
 	checkContacts();
+    checkGenmetadata();
 }

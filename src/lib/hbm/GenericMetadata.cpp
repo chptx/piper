@@ -15,8 +15,10 @@ GenericMetadata::GenericMetadata() : BaseMetadataGroup()
 GenericMetadata::GenericMetadata(std::string const& name) : BaseMetadataGroup(name)
 {}
 
-GenericMetadata::GenericMetadata(tinyxml2::XMLElement* element) : BaseMetadataGroup(element)
-{}
+GenericMetadata::GenericMetadata(tinyxml2::XMLElement* element)
+{
+    BaseMetadataGroup::parseXml(element);
+}
 
 }
 }

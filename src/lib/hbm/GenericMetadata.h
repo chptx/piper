@@ -39,10 +39,16 @@ public:
 	
 	const VId& get_groupNode() const {return groupNode;}
 	const VId& get_groupElement1D() const {return groupElement1D;}
-	const VId& get_groupElement2D() const {return groupElement1D;}
-	const VId& get_groupElement3D() const {return groupElement1D;}
+	const VId& get_groupElement2D() const {return groupElement2D;}
+	const VId& get_groupElement3D() const {return groupElement3D;}
 	const VId& get_groupGroup() const {return groupGroup;}
-	
+
+    VId& get_groupNode() { return groupNode; }
+    VId& get_groupElement1D() { return groupElement1D; }
+    VId& get_groupElement2D() { return groupElement2D; }
+    VId& get_groupElement3D() { return groupElement3D; }
+    VId& get_groupGroup() { return groupGroup; }
+
 protected:
 
 	virtual bool has_groupNode() const {return true;}

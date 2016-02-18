@@ -6,6 +6,14 @@
 <!ELEMENT name					(#PCDATA)>
 
 <!-- ************************************* -->
+<!-- ASSOCIATION GENERICMETADATA-->
+<!-- ************************************* -->
+<!ELEMENT genericmetadata		(keyword*)>
+<!ATTLIST genericmetadata
+		  name					CDATA			#REQUIRED
+>
+
+<!-- ************************************* -->
 <!-- ASSOCIATION ENTITY-->
 <!-- ************************************* -->
 <!ELEMENT entity				(keyword*)>
@@ -94,4 +102,4 @@
 <!-- ************************************* -->
 <!-- ROOT XML FILE -->
 <!-- ************************************* -->
-<!ELEMENT model_description 	(entity|contact|landmarks|joint|hbm_parameter)*>
+<!ELEMENT model_description 	(entity|contact|landmarks|joint|hbm_parameter|genericmetadata)*>

@@ -129,7 +129,8 @@ namespace piper {
 				Factory<Term>::Register("setValue", new setValue) ;
 
 				// description
-				Factory<TermDescription>::Register("entity", new AssociationEntity) ;
+                Factory<TermDescription>::Register("genericmetadata", new AssociationGenericMetadata);
+                Factory<TermDescription>::Register("entity", new AssociationEntity);
 				Factory<TermDescription>::Register("landmarks", new AssociationLandmarks) ;
 				Factory<TermDescription>::Register("joint", new AssociationJoint) ;
 				Factory<TermDescription>::Register("controlpoint", new AssociationControlPoint) ;
