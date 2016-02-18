@@ -5,7 +5,10 @@
 namespace piper {
 namespace hbm {
 
-EntityContact::EntityContact(): m_keepThickness( false), m_type(Type::NOTYPE)
+EntityContact::EntityContact(): BaseMetadata(), m_keepThickness( false), m_type(Type::NOTYPE)
+{}
+
+EntityContact::EntityContact(std::string const& name) : BaseMetadata(name), m_keepThickness(false), m_type(Type::NOTYPE)
 {}
 
 EntityContact::EntityContact(tinyxml2::XMLElement* element)
@@ -39,9 +42,7 @@ void EntityContact::setType(const std::string& type) {
 
 void EntityContact::serializeXml(tinyxml2::XMLElement* element) const
 {
-    tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
-    xmlName->SetText(name().c_str());
-    element->InsertEndChild(xmlName);
+    BaseMetadata::serializeXml(element);
 	tinyxml2::XMLElement* xmlType;
 	xmlType = element->GetDocument()->NewElement("type");
 	std::string typstr  =  EntityContactType_str[(unsigned int) type()] ;
@@ -75,8 +76,9 @@ void EntityContact::serializeXml(tinyxml2::XMLElement* element) const
 
 void EntityContact::parseXml(tinyxml2::XMLElement* element)
 {
-	m_name = element->FirstChildElement("name")->GetText();
-	setType( element->FirstChildElement("type")->GetText());
+    BaseMetadata::parseXml(element);
+
+    setType( element->FirstChildElement("type")->GetText());
 	m_entity1 = element->FirstChildElement("entity1")->GetText();
 	m_entity2 = element->FirstChildElement("entity2")->GetText();
 	element->FirstChildElement("groupId1")->QueryUnsignedText(&m_group1);

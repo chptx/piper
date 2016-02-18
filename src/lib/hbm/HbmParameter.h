@@ -31,9 +31,6 @@ namespace piper {
 
 			void serializeXml(tinyxml2::XMLElement* element) const;
 
-			void setName(const std::string& name);
-			std::string const& name() const;
-
 			void setSource(const std::string& source);
 			std::string const& source() const;
 
@@ -46,7 +43,6 @@ namespace piper {
 			void parseXml(tinyxml2::XMLElement* element);
 
 			double m_scalefactor;
-			std::string m_name;
 			std::string m_source;
 
 		};

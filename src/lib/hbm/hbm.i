@@ -99,10 +99,9 @@ public:
     piper::hbm::VId get_groupGroup();
 };
 
-class EntityJoint {
+class EntityJoint : public BaseMetadata {
 public:
 
-    std::string const& name() const;
     std::string const& getEntity1() const;
     std::string const& getEntity2() const;
     piper::hbm::Id const& getEntity1FrameId() const;
