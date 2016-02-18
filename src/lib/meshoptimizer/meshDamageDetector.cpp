@@ -162,8 +162,8 @@ namespace piper {
 			{
 				m_modelOrig = m_fem_Orig->getFEModelVTK();
 				m_model = m_fem->getFEModelVTK();
-				original = m_modelOrig->get2DElements();
-				deformed = m_model->get2DElements();
+				original = m_modelOrig->get2DElements(false);
+				deformed = m_model->get2DElements(false);
 			}
 			generateClusters();
 			identifyDamagedClusters();

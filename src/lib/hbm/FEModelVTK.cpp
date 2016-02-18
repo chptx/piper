@@ -14,6 +14,8 @@
 #include "vtkCell.h"
 #include "FEModel.h"
 
+#include "vtkSignedCharArray.h"
+#include "vtkDoubleArray.h"
 
 #include <vector>
 
@@ -25,13 +27,17 @@ namespace piper {
             m_mesh->Allocate();
 			vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 			m_mesh->SetPoints(points);
+			m_2DElementMesh = NULL;
+			m_mesh2Drep = NULL;
         }
 
 		FEModelVTK::FEModelVTK(FEModel& femodel) : m_mesh(vtkSmartPointer<vtkUnstructuredGrid>::New()) {
 			m_mesh->Allocate();
 			vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 			m_mesh->SetPoints(points);
-            setMesh(femodel, true);
+			setMesh(femodel, true);
+			m_2DElementMesh = NULL;
+			m_mesh2Drep = NULL;
         }
 
 		FEModelVTK::~FEModelVTK() 
@@ -53,6 +59,8 @@ namespace piper {
 			}
             //
 
+			m_2DElementMesh = NULL;
+			m_mesh2Drep = NULL;
         }
 
         void FEModelVTK::write(std::string const& filename) const {
@@ -63,14 +71,14 @@ namespace piper {
             writer->Write();
         }
 
-		vtkPolyData *FEModelVTK::get2DElements() {
-			if (m_2DElementMesh == nullptr) { // if it wasnt created yet, create it
+		vtkPolyData *FEModelVTK::get2DElements(bool rebuild) {
+			if (m_2DElementMesh == nullptr || rebuild) { // if it wasnt created yet, create it
 				m_2DElementMesh = vtkSmartPointer<vtkPolyData>::New();
 				m_2DElementMesh->Allocate();
 				// copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
 				m_2DElementMesh->SetPoints(m_mesh->GetPoints());
 				m_2DElementMesh->GetPointData()->SetScalars(m_mesh->GetPointData()->GetScalars("nid"));
-				m_2DElementMesh->GetPointData()->SetScalars(m_mesh->GetPointData()->GetScalars("eid"));
+				m_2DElementMesh->GetCellData()->SetScalars(m_mesh->GetCellData()->GetScalars("eid"));
 
 				// copy connectivity - extract only 2D elements from the cell data
 				for (int i = 0; i < m_mesh->GetNumberOfCells(); i++) {
@@ -81,6 +89,71 @@ namespace piper {
 			}
 			
 			return m_2DElementMesh;
+		}
+
+		vtkPolyData *FEModelVTK::getPolyDataRep(bool rebuild) {
+			if (m_mesh2Drep == nullptr || rebuild) { // if it wasnt created yet, create it
+				m_mesh2Drep = vtkSmartPointer<vtkPolyData>::New();
+				m_mesh2Drep->Allocate();
+				// copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
+				m_mesh2Drep->SetPoints(m_mesh->GetPoints());
+				m_mesh2Drep->GetPointData()->SetScalars(m_mesh->GetPointData()->GetScalars("nid"));
+
+				// an array to map the cells of the new mesh to cells of the original mesh
+				vtkSmartPointer<vtkIntArray> cell_map = vtkSmartPointer<vtkIntArray>::New();
+				cell_map->SetNumberOfComponents(1);
+				cell_map->Initialize();
+
+				// copy connectivity - extract only 2D elements from the cell data
+				for (int i = 0; i < m_mesh->GetNumberOfCells(); i++) 
+				{
+					vtkCell *curCell = m_mesh->GetCell(i);
+					if (curCell->GetCellType() == VTK_TRIANGLE || curCell->GetCellType() == VTK_QUAD
+						|| curCell->GetCellType() == VTK_VERTEX || curCell->GetCellType() == VTK_POLY_VERTEX
+						|| curCell->GetCellType() == VTK_LINE || curCell->GetCellType() == VTK_POLY_LINE
+						|| curCell->GetCellType() == VTK_POLYGON || curCell->GetCellType() == VTK_TRIANGLE_STRIP)
+					{
+						m_mesh2Drep->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
+						cell_map->InsertNextValue(i); // the added cell belongs to cell "i"
+					}
+					else // else it is a 3D cell - break it into individual faces
+					{
+						for (int faceIndex = 0; faceIndex < curCell->GetNumberOfFaces(); faceIndex++)
+						{
+							vtkCell *face = curCell->GetFace(faceIndex);
+							m_mesh2Drep->InsertNextCell(face->GetCellType(), face->GetPointIds());
+							cell_map->InsertNextValue(i); // the added cell belongs to cell "i"
+						}
+					}
+				}
+				std::cout << "orig no of cells: " << m_mesh->GetNumberOfCells() << "faceted no of cells: " << m_mesh2Drep->GetNumberOfCells() << std::endl;
+
+				// copy cell data
+				for (int i = 0; i < m_mesh->GetCellData()->GetNumberOfArrays(); i++)
+				{
+					vtkSmartPointer<vtkDataArray> curArray = m_mesh->GetCellData()->GetArray(i);
+					vtkSmartPointer<vtkDataArray> targetData;
+					if (curArray->GetClassName() == "vtkSignedCharArray")
+						targetData = vtkSmartPointer<vtkSignedCharArray>::New();
+					else if (curArray->GetClassName() == "vtkIntArray")
+						targetData = vtkSmartPointer<vtkIntArray>::New();
+					else if (curArray->GetClassName() == "vtkFloatArray")
+						targetData = vtkSmartPointer<vtkFloatArray>::New();
+					else
+						targetData = vtkSmartPointer<vtkDoubleArray>::New(); // most general, should always work
+					targetData->SetNumberOfComponents(1);
+					targetData->SetNumberOfTuples(cell_map->GetNumberOfTuples());
+
+					for (int j = 0; j < cell_map->GetNumberOfTuples(); j++)
+						targetData->SetTuple(j, curArray->GetTuple(cell_map->GetValue(j)));
+
+					// use the same name
+					targetData->SetName(curArray->GetName());
+					m_mesh2Drep->GetCellData()->AddArray(targetData);
+				}
+			}
+
+			return m_mesh2Drep;
 		}
 
 
@@ -161,6 +234,8 @@ namespace piper {
 				points->SetPoint(i, coord);
 			}
 
+			m_2DElementMesh = NULL;
+			m_mesh2Drep = NULL;
 			femodel.setMeshDef_NID();
 		}
 
@@ -247,6 +322,8 @@ namespace piper {
             }
             eid->Delete();
 
+			m_2DElementMesh = NULL;
+			m_mesh2Drep = NULL;
             femodel.setMeshDef_NID();
         }
 
