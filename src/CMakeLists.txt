@@ -186,6 +186,7 @@ if(DOXYGEN_FOUND)
 
 # full documentation, user manual and API
     set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
+    set(DOXYGEN_FILE_PATTERNS "*.h *.dox *.md")
     set(DOXYGEN_OUTPUT_DIRECTORY "doc/")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile @ONLY)
     add_custom_target(doc
@@ -195,7 +196,8 @@ if(DOXYGEN_FOUND)
     VERBATIM)
 
 # user manual only
-    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/.")
+    set(DOXYGEN_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/../share/doc/. ${CMAKE_CURRENT_BINARY_DIR}/generatedDoc/. ${CMAKE_CURRENT_SOURCE_DIR}/.")
+    set(DOXYGEN_FILE_PATTERNS "batch_*.h *.dox *.md")
     set(DOXYGEN_OUTPUT_DIRECTORY "userManual/")
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile_userManual @ONLY)
     add_custom_target(user-manual
