@@ -288,9 +288,9 @@ namespace piper {
 		void FEModelVTK::addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes)
 		{
 			//Get the elements for an Entity
-			SId const& groupElement1D = entity.groupElement1D;
-			SId const& groupElement2D = entity.groupElement2D;
-			SId const& groupElement3D = entity.groupElement3D;
+			VId const& groupElement1D = entity.get_groupElement1D();
+            VId const& groupElement2D = entity.get_groupElement2D();
+            VId const& groupElement3D = entity.get_groupElement3D();
 
 			unsigned int nb1Delementnodes = 0;
 			unsigned int nb2Delementnodes = 0;

@@ -225,7 +225,7 @@ void PiperMeshLoader::loadEntity(std::string const& entityName, bool envelopOnly
 
     if (!envelopOnly) {
 		// group element 2D
-		for (auto it = entity.groupElement2D.begin(); it != entity.groupElement2D.end(); ++it) {
+        for (auto it = entity.get_groupElement2D().begin(); it != entity.get_groupElement2D().end(); ++it) {
 			VId sid = fem.getGroupElements2D().getEntity(*it)->get();
 			for(auto it=sid.begin(); it!=sid.end(); ++it) {
 				Element2D const& elem = fem.getElement2D(*it);
@@ -235,7 +235,7 @@ void PiperMeshLoader::loadEntity(std::string const& entityName, bool envelopOnly
 
 
 		// group element 3D
-		for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
+        for (auto it = entity.get_groupElement3D().begin(); it != entity.get_groupElement3D().end(); ++it) {
 			VId sid = fem.getGroupElements3D().getEntity(*it)->get();
 			for(auto it=sid.begin(); it!=sid.end(); ++it) {
 				Element3D const& elem = fem.getElement3D(*it);
@@ -244,7 +244,7 @@ void PiperMeshLoader::loadEntity(std::string const& entityName, bool envelopOnly
 		}
 
 		//group element 1D
-		for (auto it = entity.groupElement1D.begin(); it != entity.groupElement1D.end(); ++it) {
+        for (auto it = entity.get_groupElement1D().begin(); it != entity.get_groupElement1D().end(); ++it) {
 			VId sid = fem.getGroupElements1D().getEntity(*it)->get();
 			for(auto it=sid.begin(); it!=sid.end(); ++it) {
 				Element1D const& elem = fem.getElement1D(*it);

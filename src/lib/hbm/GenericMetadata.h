@@ -16,7 +16,7 @@
 #include <tinyxml/tinyxml2.h>
 
 #include "types.h"
-#include "BaseMetadata.h"""
+#include "BaseMetadata.h"
 
 
 namespace piper {

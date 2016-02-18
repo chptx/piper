@@ -3,6 +3,8 @@
 
 #include "MeshComponentContainer.h"
 
+#include "types.h"
+
 #include <string>
 #include <assert.h>
 #include <vector>
@@ -24,7 +26,7 @@ namespace piper {
 		HBM_EXPORT enum  ElementType {ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_QUAD_THICK, ELT_TRI, ELT_TRI_THICK, ELT_BAR, ELT_UNDEFINED};
 
 
-		typedef std::vector< Id > ElemDef;
+		
 		template <typename T>
 		class Element : public MeshComponent< ElemDef, T>  {
 		public:

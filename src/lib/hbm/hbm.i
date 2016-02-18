@@ -22,6 +22,7 @@
 #include "HumanBodyModel.h"
 #include "Metadata.h"
 #include "FEModel.h"
+#include "BaseMetadata.h"
 #include "Entity.h"
 #include "EntityJoint.h"
 #include "EntityContact.h"
@@ -72,18 +73,30 @@ public:
 
 };
 
-class Entity {
+%nodefaultctor BaseMetadata;
+%nodefaultdtor BaseMetadata;
+
+class BaseMetadata {
+public:
+    std::string const& name() const;    
+};
+  
+%nodefaultctor BaseMetadataGroup;
+%nodefaultdtor BaseMetadataGroup;
+
+class BaseMetadataGroup : public BaseMetadata {
+  
+};
+  
+class Entity : public BaseMetadataGroup {
 public:
 
-    std::string const& name() const;
-
     std::vector<double> getOneVertex(piper::hbm::FEModel const* fem) const;
-
-    piper::hbm::SId groupNode;
-    piper::hbm::SId groupElement1D;
-    piper::hbm::SId groupElement2D;
-    piper::hbm::SId groupElement3D;
-    piper::hbm::SId groupGroup;
+    
+    piper::hbm::VId get_groupElement1D();
+    piper::hbm::VId get_groupElement2D();
+    piper::hbm::VId get_groupElement3D();
+    piper::hbm::VId get_groupGroup();
 };
 
 class EntityJoint {

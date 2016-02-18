@@ -53,14 +53,14 @@ TEST(HumanBodyModel_test, new_model_parse) {
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	// entities
 	EXPECT_EQ(4, hbm.metadata().entities().size());
-	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").groupElement1D.size());
-	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").groupElement2D.size());
-	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").groupElement3D.size());
-	EXPECT_EQ(0, hbm.metadata().entity("Entity_4_Auto").groupNode.size());
-	EXPECT_EQ(0, hbm.metadata().entity("Entity_2").groupElement1D.size());
-	EXPECT_EQ(2, hbm.metadata().entity("Entity_2").groupElement2D.size());
-	EXPECT_EQ(0, hbm.metadata().entity("Entity_2").groupElement3D.size());
-	EXPECT_EQ(0, hbm.metadata().entity("Entity_2").groupNode.size());
+	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").get_groupElement1D().size());
+    EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").get_groupElement2D().size());
+    EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").get_groupElement3D().size());
+	//EXPECT_EQ(0, hbm.metadata().entity("Entity_4_Auto").groupNode.size());
+    EXPECT_EQ(0, hbm.metadata().entity("Entity_2").get_groupElement1D().size());
+    EXPECT_EQ(2, hbm.metadata().entity("Entity_2").get_groupElement2D().size());
+    EXPECT_EQ(0, hbm.metadata().entity("Entity_2").get_groupElement3D().size());
+	//EXPECT_EQ(0, hbm.metadata().entity("Entity_2").groupNode.size());
 	//landmarks
 	EXPECT_EQ(4, hbm.metadata().landmarks().size());
 	EXPECT_TRUE( hbm.metadata().hasLandmark("LandMark_1_point"));
@@ -196,7 +196,7 @@ TEST(getEntityEnvelop, HumanBodyModel_test) {
 	Entity const& entity = hbm.metadata().entity("Entity_4_Auto");
 
 	std::vector<ElemDef> v3d, v2d;
-	for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
+    for (auto it = entity.get_groupElement3D().begin(); it != entity.get_groupElement3D().end(); ++it) {
 		VId sid = hbm.fem().getGroupElements3D(*it).get();
 		for(auto it=sid.begin(); it!=sid.end(); ++it) {
 			v3d.push_back( hbm.fem().getElement3D(*it).get());	

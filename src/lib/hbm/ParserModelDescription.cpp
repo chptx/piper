@@ -61,31 +61,31 @@ namespace piper {
                             if (g1d != nullptr) {
                                 if (!isAuto()) {
                                     newentity.setName(name);
-                                    newentity.groupElement1D.insert(g1d->getId());
+                                    newentity.get_groupElement1D().push_back(g1d->getId());
                                 }
                                 else {
                                     newentity.setName(g1d->getName());
-                                    newentity.groupElement1D.insert(g1d->getId());
+                                    newentity.get_groupElement1D().push_back(g1d->getId());
                                 }
                             }
                             else if (g2d != nullptr) {
                                 if (!isAuto()) {
                                     newentity.setName(name);
-                                    newentity.groupElement2D.insert(g2d->getId());
+                                    newentity.get_groupElement2D().push_back(g2d->getId());
                                 }
                                 else {
                                     newentity.setName(g2d->getName());
-                                    newentity.groupElement2D.insert(g2d->getId());
+                                    newentity.get_groupElement2D().push_back(g2d->getId());
                                 }
                             }
                             else if (g3d != nullptr) {
                                 if (!isAuto()) {
                                     newentity.setName(name);
-                                    newentity.groupElement3D.insert(g3d->getId());
+                                    newentity.get_groupElement3D().push_back(g3d->getId());
                                 }
                                 else {
                                     newentity.setName(g3d->getName());
-                                    newentity.groupElement3D.insert(g3d->getId());
+                                    newentity.get_groupElement3D().push_back(g3d->getId());
                                 }
                             }
                             else if (gg != nullptr) {
@@ -93,14 +93,14 @@ namespace piper {
                                     newentity.setName(name);
                                     VId& vgid = gg->get();
                                     for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
-                                        if (femodel->get<GroupNode>(*itg) != nullptr)
+                                        /*if (femodel->get<GroupNode>(*itg) != nullptr)
                                             newentity.groupNode.insert(*itg);
-                                        else if (femodel->get<GroupElements1D>(*itg) != nullptr)
-                                            newentity.groupElement1D.insert(*itg);
+                                        else */if (femodel->get<GroupElements1D>(*itg) != nullptr)
+                                            newentity.get_groupElement1D().push_back(*itg);
                                         else if (femodel->get<GroupElements2D>(*itg) != nullptr)
-                                            newentity.groupElement2D.insert(*itg);
+                                            newentity.get_groupElement2D().push_back(*itg);
                                         else if (femodel->get<GroupElements3D>(*itg) != nullptr)
-                                            newentity.groupElement3D.insert(*itg);
+                                            newentity.get_groupElement3D().push_back(*itg);
                                     }
                                 }
                                 else {
@@ -108,23 +108,23 @@ namespace piper {
                                     newentity.setName(gg->getName());
                                     VId& vgid = gg->get();
                                     for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
-                                        if (femodel->get<GroupNode>(*itg) != nullptr)
+                                        /*if (femodel->get<GroupNode>(*itg) != nullptr)
                                             newentity.groupNode.insert(*itg);
-                                        else if (femodel->get<GroupElements1D>(*itg) != nullptr)
-                                            newentity.groupElement1D.insert(*itg);
+                                        else */if (femodel->get<GroupElements1D>(*itg) != nullptr)
+                                            newentity.get_groupElement1D().push_back(*itg);
                                         else if (femodel->get<GroupElements2D>(*itg) != nullptr)
-                                            newentity.groupElement2D.insert(*itg);
+                                            newentity.get_groupElement2D().push_back(*itg);
                                         else if (femodel->get<GroupElements3D>(*itg) != nullptr)
-                                            newentity.groupElement3D.insert(*itg);
+                                            newentity.get_groupElement3D().push_back(*itg);
                                     }
                                 }
                             }
                             if (isAuto()) {
                                 metadata.addEntity(newentity);
-                                newentity.groupNode.clear();
-                                newentity.groupElement1D.clear();
-                                newentity.groupElement2D.clear();
-                                newentity.groupElement3D.clear();
+                                //newentity.groupNode.clear();
+                                newentity.get_groupElement1D().clear();
+                                newentity.get_groupElement2D().clear();
+                                newentity.get_groupElement3D().clear();
                             }
                         }
                         itt++;
