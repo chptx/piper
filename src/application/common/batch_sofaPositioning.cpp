@@ -66,7 +66,7 @@ void physPosiDeform(Project & project, hbm::TargetList const& target)
 
     std::cerr << "Deformation..." << std::endl;
     std::size_t nb=0;
-    sofa::helper::PythonScriptController_call(nullptr, "displayInteractor", "setShowAllNodes", false);
+    sofa::helper::PythonScriptController_call(nullptr, "simulationControlInteractor", "setAllNodesActivated", false);
     while (nb < 50) { // TODO better stop criteria
         sofa::simulation::getSimulation()->animate(sofa::simulation::getSimulation()->GetRoot().get());
         ++nb;
@@ -75,7 +75,7 @@ void physPosiDeform(Project & project, hbm::TargetList const& target)
 
     std::cerr << "Update model..." << std::endl;
     // update model
-    sofa::helper::PythonScriptController_call(nullptr, "displayInteractor", "setShowAllNodes", true);
+    sofa::helper::PythonScriptController_call(nullptr, "simulationControlInteractor", "setAllNodesActivated", true);
     sofa::simulation::getSimulation()->animate(sofa::simulation::getSimulation()->GetRoot().get());
     sofa::core::objectmodel::GUIEvent exportFullModel("","exportFullModel","");
     sofa::simulation::getSimulation()->GetRoot()->propagateEvent(sofa::core::ExecParams::defaultInstance(), &exportFullModel);

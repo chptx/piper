@@ -173,9 +173,6 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
         for slidingContact in sceneCommon.scene.slidingContacts.values():
             slidingContact.node.getObject("visualStyle").displayFlags="showMapping" if show else "hideMapping"
 
-    def setShowAllNodes(self,show): # not really 100% display...
-        sceneCommon.allNodes.activated = show
-
 class TargetQmlInteractor(Sofa.PythonScriptController) :
     def save(self, targetJointsAll=False, targetUserDefined=False):
         piper.sofa.project().target().clear()

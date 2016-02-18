@@ -45,7 +45,7 @@ Item {
                 else {
                     // back to the default value
                     root.scenePreparation = true;
-                    sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowAllNodes", false)
+                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false)
                     updateModelButton.enabled = false;
                     if (physPosiDeformAutoLoadTarget) {
                         targetLoader.process("Default")
@@ -92,7 +92,7 @@ Item {
                                 text: "Compute all nodes"
                                 checked: false
                                 onClicked: {
-                                    sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowAllNodes", checked)
+                                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", checked)
                                     if (!sofaScene.playing)
                                         sofaScene.step(); // needed to update nodes positions
                                     updateModelButton.enabled = checked;

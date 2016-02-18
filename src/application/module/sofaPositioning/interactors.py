@@ -11,6 +11,9 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
         for contact in sceneCommon.scene.collisionContacts.values():
             contact.node.activated = activated
 
+    def setAllNodesActivated(self,activated):
+        sceneCommon.allNodes.activated = activated
+
 class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
 
     def getBoneIds(self):
