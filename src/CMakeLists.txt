@@ -32,7 +32,7 @@ if(WIN32)
 	message(STATUS "Using pre-compiled libraries from ${PIPER_PACKAGE_DIR}")
 	set(BOOST_ROOT "${PIPER_PACKAGE_DIR}/boost")
 	set(BOOST_LIBRARYDIR "${PIPER_PACKAGE_DIR}/boost/vc12_64/lib")
-        set(PYTHON_EXECUTABLE "${PIPER_PACKAGE_DIR}/Python27/python.exe")
+    set(PYTHON_EXECUTABLE "${PIPER_PACKAGE_DIR}/Python27/python.exe")
 	set(PYTHON_LIBRARY "${PIPER_PACKAGE_DIR}/Python27/libs/python27.lib")
 	set(PYTHON_INCLUDE_DIR "${PIPER_PACKAGE_DIR}/Python27/include")
 	set(Qt5_DIR "${PIPER_PACKAGE_DIR}/Qt/5.5/msvc2013_64/lib/cmake/Qt5")
@@ -68,7 +68,7 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
 # C++11 for unix
 if(NOT MSVC)
-    add_definitions(-std=gnu++11)
+    add_definitions(-std=c++11)
 endif()
 
 find_package(OpenMP)
