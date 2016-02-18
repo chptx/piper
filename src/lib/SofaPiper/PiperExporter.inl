@@ -70,12 +70,17 @@ void PiperExporter<DataTypes>::updatePiperModel()
         serr << "Size of positions and positionsId does not match" << sendl;
     auto itP=positions.begin();
     auto itPId=positionsId.begin();
+    unsigned int nb = 0;
     while (itP != positions.end() && itPId != positionsId.end()) {
         piper::hbm::Node& node = fem.getNode(*itPId);
+//        if (this->name.getValue().compare("exporter_Left_femur") == 0 && nb < 10)
+//            std::cerr << node.getCoordX() << " " << node.getCoordX() << " " << node.getCoordZ() << " -> ";
         node.getCoordX() = (*itP)[0];
         node.getCoordY() = (*itP)[1];
         node.getCoordZ() = (*itP)[2];
-        ++itP; ++itPId;
+//        if (this->name.getValue().compare("exporter_Left_femur") == 0 && nb < 10)
+//            std::cerr << node.getCoordX() << " " << node.getCoordX() << " " << node.getCoordZ() << std::endl;
+        ++itP; ++itPId;++nb;
     }
     sout << "(" << this->name.getValue() << ") Piper model updated" << sendl;
 }
