@@ -39,6 +39,9 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
         if jointName in sceneCommon.jointControllers:
             print "Joint {0} already controlled".format(jointName)
             return False
+        if not jointName in sceneCommon.scene.joints:
+            print "Joint {0} does not exist".format(jointName)
+            return False
         sceneCommon.jointControllers[jointName]=sceneCommon.scene.joints[jointName].addGenericPositionController(compliance=1e-10, isCompliance=True)
         sceneCommon.jointControllers[jointName].progressiveTarget.step = math.radians(1) # TODO these are value for controlled angles
         sceneCommon.jointControllers[jointName].progressiveTarget.tolerance = math.radians(5)
