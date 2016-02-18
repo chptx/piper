@@ -77,7 +77,6 @@ void PiperExporter<DataTypes>::updatePiperModel()
         node.getCoordZ() = (*itP)[2];
         ++itP; ++itPId;
     }
-    fem.nodesModified();
     sout << "(" << this->name.getValue() << ") Piper model updated" << sendl;
 }
 
