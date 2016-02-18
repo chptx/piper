@@ -55,12 +55,15 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
         del sceneCommon.jointControllers[jointName]
 
     def setTarget(self, jointName, dofIndex, value):
+        if not jointName in sceneCommon.jointControllers:
+            return False
         targetOrig=sceneCommon.jointControllers[jointName].progressiveTarget.target
         target=list()
         for t in targetOrig:
             target+=t
         target[sceneCommon.dofToTargetIndex(int(dofIndex), self.getMask(jointName))]=value # int(dofIndex) workaround for dofIndex beeing a float
         sceneCommon.jointControllers[jointName].setTarget(target)
+        return True
 
 class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
 
