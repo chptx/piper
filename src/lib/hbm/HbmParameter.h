@@ -11,10 +11,7 @@
 #	define HBM_EXPORT
 #endif
 
-#include <string>
-
-#include "tinyxml/tinyxml2.h"
-
+#include "BaseMetadata.h"
 #include "types.h"
 
 namespace piper {
@@ -25,7 +22,7 @@ namespace piper {
 		*
 		* @author Erwan Jolivet @date 2015
 		*/
-		class HBM_EXPORT HbmParameter {
+        class HBM_EXPORT HbmParameter : public BaseMetadata {
 		public:
 
 			HbmParameter();

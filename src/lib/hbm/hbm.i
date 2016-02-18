@@ -194,7 +194,6 @@ public:
 class Landmark {
 public: 
 
- std::string name();
  piper::hbm::Coord position(FEModel const& fem) const;
 
 };

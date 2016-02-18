@@ -69,7 +69,7 @@ TEST(HumanBodyModel_test, new_model_parse) {
 	EXPECT_TRUE( hbm.metadata().landmark("Landmark_2").type()==Landmark::Type::SPHERE);
     EXPECT_TRUE(hbm.metadata().hasLandmark("Landmark_3"));
     EXPECT_TRUE(hbm.metadata().landmark("Landmark_3").type() == Landmark::Type::IITD_WORKAROUND_GOUPNODE);
-    EXPECT_TRUE(hbm.metadata().landmark("Landmark_3").groupNode.size() == 1);
+    EXPECT_TRUE(hbm.metadata().landmark("Landmark_3").get_groupNode().size() == 1);
     Coord coord = hbm.metadata().landmark("Landmark_3").position(hbm.fem());
     EXPECT_NEAR(coord[0] , 410.141, 1e-3);
     EXPECT_NEAR(coord[1], -155.623, 1e-3);

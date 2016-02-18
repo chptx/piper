@@ -53,7 +53,8 @@ protected:
 		EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_1"));
         EXPECT_EQ(metadata.landmark("Landmark_1").type(),Landmark::Type::POINT);
         EXPECT_EQ(1,metadata.landmark("Landmark_1").node.size());
-        EXPECT_TRUE(metadata.landmark("Landmark_1").node.count(10));
+        auto p = std::find(metadata.landmark("Landmark_1").node.begin(), metadata.landmark("Landmark_1").node.end(), 10);
+        EXPECT_NE(metadata.landmark("Landmark_1").node.end(), p);
 		EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_2"));
         EXPECT_EQ(metadata.landmark("Landmark_2").type(),Landmark::Type::SPHERE);
         EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_3"));
@@ -171,7 +172,7 @@ TEST_F(Metadata_test, entity) {
 TEST_F(Metadata_test, landmarks) {
     checkLandmark();
     Landmark newLandmark("added_landmark",Landmark::Type::POINT);
-    newLandmark.groupNode.insert( 10);
+    newLandmark.get_groupNode().push_back( 10);
 	EXPECT_TRUE(metadata.addLandmark(newLandmark));
     Metadata::LandmarkCont::const_iterator it = metadata.landmarks().find("added_landmark");
     ASSERT_TRUE(it!=metadata.landmarks().end());

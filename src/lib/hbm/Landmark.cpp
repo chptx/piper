@@ -18,14 +18,15 @@ Landmark::Landmark(std::string const& name, Type type)
 {}
 
 Landmark::Landmark(tinyxml2::XMLElement* element)
-    : BaseMetadataGroup(element)
 {
     parseXml(element);
 }
 
 void Landmark::parseXml(tinyxml2::XMLElement* element)
 {
-    if(element && element->Attribute("type")){
+    BaseMetadataGroup::parseXml(element);
+
+    if (element && element->Attribute("type")){
         setLandmarkType(element->Attribute("type"));
     }
     parseIds(this->node, element->FirstChildElement("node"));
@@ -122,9 +123,9 @@ void Landmark::setLandmarkType(const char* type){
 
 void Landmark::gatherNodesCoord(FEModel const& fem, VCoord& coords) const
 {
-    for (SId::const_iterator it=node.begin(); it!=node.end(); ++it)
+    for (auto it=node.begin(); it!=node.end(); ++it)
         coords.push_back(fem.getNode(*it).get());
-    for (SId::const_iterator it1=groupNode.begin(); it1!=groupNode.end(); ++it1) {
+    for (auto it1 = groupNode.begin(); it1 != groupNode.end(); ++it1) {
         const VId& currentGroupNode = fem.getGroupNode(*it1).get();
         for (VId::const_iterator it2=currentGroupNode.begin(); it2!=currentGroupNode.end(); ++it2)
             coords.push_back(fem.getNode(*it2).get());

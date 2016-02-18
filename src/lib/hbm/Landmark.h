@@ -51,16 +51,22 @@ public :
 
     VId node;      ///< ids of the nodes
 
+
+    const VId& get_groupNode() const { return groupNode; }
+    VId& get_groupNode() { return groupNode; }
+
 private :
     void parseXml(tinyxml2::XMLElement* element);
     void setLandmarkType(const char* type);
     bool getLandmarkTypeString(std::string& iLandmarkType) const;
     void gatherNodesCoord(const FEModel &fem, VCoord& coords) const;
 
-public : 
-    
-private :
-    std::string m_name;
+    virtual bool has_groupNode() const { return true; }
+    virtual bool has_groupElement1D() const { return false; }
+    virtual bool has_groupElement2D() const { return false; }
+    virtual bool has_groupElement3D() const { return false; }
+    virtual bool has_groupGroup() const { return false; }
+
     Type m_type;
 
 };

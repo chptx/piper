@@ -173,7 +173,7 @@ namespace piper {
 							throw std::runtime_error(str.str().c_str());
 						}
 						Landmark newlandmark(name, m_typelandmark);
-                        newlandmark.groupNode.insert(femodel->get<GroupNode>(*key.begin(), *vidkey.begin()->begin())->getId());
+                        newlandmark.get_groupNode().push_back(femodel->get<GroupNode>(*key.begin(), *vidkey.begin()->begin())->getId());
 						metadata.addLandmark(newlandmark);
 					}
 					else {
@@ -189,7 +189,7 @@ namespace piper {
                                 }
                                 std::string _name = cur->getName();
                                 Landmark newlandmark(_name, m_typelandmark);
-                                newlandmark.groupNode.insert(cur->getId());
+                                newlandmark.get_groupNode().push_back(cur->getId());
                                 metadata.addLandmark(newlandmark);
                             }
                             itt++;
