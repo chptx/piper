@@ -292,9 +292,9 @@ void PiperMeshLoader::loadLandmark(std::string const& landMarkName){
     FEModel const& fem = sofaPiper::project().model().fem();
     if(sofaPiper::project().model().metadata().hasLandmark(landMarkName)) {
         Landmark const& landmark = sofaPiper::project().model().metadata().landmark(landMarkName);
-        for (SId::const_iterator it=landmark.node.begin(); it!=landmark.node.end(); ++it)
+        for (auto it=landmark.node.begin(); it!=landmark.node.end(); ++it)
             addNode(fem.getNode(*it));
-        for (SId::const_iterator it1=landmark.groupNode.begin(); it1!=landmark.groupNode.end(); ++it1) {
+        for (auto it1 = landmark.get_groupNode().begin(); it1 != landmark.get_groupNode().end(); ++it1) {
             VId currentGroupNode = fem.getGroupNode(*it1).get();
             for (VId::const_iterator it2=currentGroupNode.begin(); it2!=currentGroupNode.end(); ++it2)
                 addNode(fem.getNode(*it2));

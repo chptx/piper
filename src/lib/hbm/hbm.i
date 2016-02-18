@@ -196,6 +196,8 @@ public:
 
  piper::hbm::Coord position(FEModel const& fem) const;
 
+piper::hbm::VId get_groupNode();
+
 };
 
 %nodefaultctor Metadata;
