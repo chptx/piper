@@ -99,6 +99,10 @@ public:
 	/// </summary>
 	void Start();
 
+	/// <summary>
+	/// Forces the display to render its content.
+	/// </summary>
+	void Refresh();
 
 protected:
 
