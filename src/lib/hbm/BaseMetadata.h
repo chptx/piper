@@ -28,7 +28,7 @@ class FEModel;
  *
  * @author Erwan JOLIVET @date 2016
  */
-class BaseMetadata {
+class HBM_EXPORT BaseMetadata {
 public:
     BaseMetadata();
     BaseMetadata(std::string const& name);
@@ -37,9 +37,10 @@ public:
     void setName(const std::string& name);
     std::string const& name() const;
 
+    virtual void serializeXml(tinyxml2::XMLElement* element)const = 0;
+
 protected:
 	virtual void parseXml(tinyxml2::XMLElement* element)=0;
-	virtual void serializeXml(tinyxml2::XMLElement* element)const=0;
 
     std::string m_name;
 };
@@ -56,6 +57,8 @@ protected:
     BaseMetadataGroup(std::string const& name);
     BaseMetadataGroup(tinyxml2::XMLElement* element);
 
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
+
  protected:
      VId groupNode;
      VId groupElement1D;
@@ -70,7 +73,6 @@ protected:
      virtual bool has_groupGroup() const=0;
 
      virtual void parseXml(tinyxml2::XMLElement* element);
-     virtual void serializeXml(tinyxml2::XMLElement* element) const;
  };
  
 

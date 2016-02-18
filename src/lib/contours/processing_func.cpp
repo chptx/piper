@@ -111,7 +111,7 @@ namespace piper {
 
 		set<Id> ProcessingFunc::getnodesbypart(const Entity& entity, set<Id> sidnodes, FEModel const& fem) {
 
-			for (auto it = entity.groupElement2D.begin(); it != entity.groupElement2D.end(); ++it) {
+			for (auto it = entity.get_groupElement2D().begin(); it != entity.get_groupElement2D().end(); ++it) {
 				VId sid = fem.getGroupElements2D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element2D const& elem = fem.getElement2D(*it);
@@ -125,7 +125,7 @@ namespace piper {
 
 
 
-			for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
+			for (auto it = entity.get_groupElement3D().begin(); it != entity.get_groupElement3D().end(); ++it) {
 				VId sid = fem.getGroupElements3D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element3D const& elem = fem.getElement3D(*it);
@@ -141,7 +141,7 @@ namespace piper {
 
 		set<Id> ProcessingFunc::getnodesfromentity(const Entity& entity, set<Id> sidnodes, FEModel& fem) {
 
-			for (auto it = entity.groupElement2D.begin(); it != entity.groupElement2D.end(); ++it) {
+			for (auto it = entity.get_groupElement2D().begin(); it != entity.get_groupElement2D().end(); ++it) {
 				VId sid = fem.getGroupElements2D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element2D const& elem = fem.getElement2D(*it);
@@ -155,7 +155,7 @@ namespace piper {
 
 
 
-			for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
+			for (auto it = entity.get_groupElement3D().begin(); it != entity.get_groupElement3D().end(); ++it) {
 				VId sid = fem.getGroupElements3D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element3D const& elem = fem.getElement3D(*it);

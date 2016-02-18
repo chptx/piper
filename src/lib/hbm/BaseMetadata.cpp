@@ -92,8 +92,10 @@ BaseMetadataGroup::BaseMetadataGroup() : BaseMetadata()
 BaseMetadataGroup::BaseMetadataGroup(std::string const& name): BaseMetadata(name)
 {}
 
-BaseMetadataGroup::BaseMetadataGroup(tinyxml2::XMLElement* element): BaseMetadataGroup( element)
-{}
+BaseMetadataGroup::BaseMetadataGroup(tinyxml2::XMLElement* element)
+{
+    parseXml(element);
+}
 
 }
 }

@@ -33,7 +33,6 @@ public:
     Entity(std::string const& name);
     Entity(tinyxml2::XMLElement* element);
 
-    //void serializeXml(tinyxml2::XMLElement* element) const;
 
 
 
@@ -51,11 +50,6 @@ public:
     // get nodes ids that composed the entity
     VId getEntityNodesIds(const FEModel& femodel) const;
 
-    //SId groupElement1D;
-    //SId groupElement2D;
-    //SId groupElement3D;
-    //SId groupGroup;
-
     const VId& get_groupElement1D() const { return groupElement1D; }
     const VId& get_groupElement2D() const { return groupElement2D; }
     const VId& get_groupElement3D() const { return groupElement3D; }
@@ -68,12 +62,10 @@ public:
 
 private:
 
-    //void parseXml(tinyxml2::XMLElement* element);
 
     /// fill a vector of element definition with 2D elements that constitute the envelopp of the entity
     void computeEntityEnvelop(const FEModel& femodel) const;
 
-    //std::string m_name;
 
     mutable bool m_isEnvelopComputed;
     mutable VId m_envelopNodes;

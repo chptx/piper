@@ -36,13 +36,15 @@ protected:
         EXPECT_EQ(metadata.entities().end(), metadata.entities().find("Test_entity_does_not_exist"));
         EXPECT_NE(metadata.entities().end(), metadata.entities().find("Entity_4_Auto"));
         Entity const& Entity_4_Auto = metadata.entities().find("Entity_4_Auto")->second;
-		//EXPECT_TRUE(Entity_4_Auto.groupNode.empty());
         EXPECT_EQ(1, Entity_4_Auto.get_groupElement1D().size());
-        //EXPECT_NE(Entity_4_Auto.get_groupElement1D().end(), Entity_4_Auto.get_groupElement1D().find(3));
+        auto p = std::find(Entity_4_Auto.get_groupElement1D().begin(), Entity_4_Auto.get_groupElement1D().end(), 3);
+        EXPECT_NE(Entity_4_Auto.get_groupElement1D().end(), p);
         EXPECT_EQ(1, Entity_4_Auto.get_groupElement2D().size());
-        //EXPECT_NE(Entity_4_Auto.get_groupElement2D().end(), Entity_4_Auto.get_groupElement2D().find(2));
+        p = std::find(Entity_4_Auto.get_groupElement2D().begin(), Entity_4_Auto.get_groupElement2D().end(), 2);
+        EXPECT_NE(Entity_4_Auto.get_groupElement2D().end(), p);
         EXPECT_EQ(1, Entity_4_Auto.get_groupElement3D().size());
-        //EXPECT_NE(Entity_4_Auto.get_groupElement3D().end(), Entity_4_Auto.get_groupElement3D().find(1));
+        p = std::find(Entity_4_Auto.get_groupElement3D().begin(), Entity_4_Auto.get_groupElement3D().end(), 1);
+        EXPECT_NE(Entity_4_Auto.get_groupElement3D().end(), p);
         EXPECT_TRUE(Entity_4_Auto.get_groupGroup().empty());
 	}
 
@@ -57,7 +59,6 @@ protected:
         EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_3"));
         EXPECT_EQ(metadata.landmark("Landmark_3").type(), Landmark::Type::IITD_WORKAROUND_GOUPNODE);
         EXPECT_TRUE(metadata.landmark("Landmark_3").node.size()==3);
-        //		EXPECT_EQ(11,*metadata.landmark("Landmark_2").getGroupNodeId().begin());
 	}
 
 	void checkJoint() {
@@ -163,7 +164,8 @@ TEST_F(Metadata_test, entity) {
     EXPECT_TRUE(metadata.addEntity(newEntity));
     Metadata::EntityCont::const_iterator it = metadata.entities().find("Test_entity_123");
     ASSERT_TRUE(it!=metadata.entities().end());
-    //EXPECT_EQ(1, it->second.get_groupElement1D().count(123));
+    auto p = std::find(it->second.get_groupElement1D().begin(), it->second.get_groupElement1D().end(), 123);
+    EXPECT_NE(it->second.get_groupElement1D().end(), p);
 }
 
 TEST_F(Metadata_test, landmarks) {

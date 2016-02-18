@@ -56,11 +56,9 @@ TEST(HumanBodyModel_test, new_model_parse) {
 	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").get_groupElement1D().size());
     EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").get_groupElement2D().size());
     EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").get_groupElement3D().size());
-	//EXPECT_EQ(0, hbm.metadata().entity("Entity_4_Auto").groupNode.size());
     EXPECT_EQ(0, hbm.metadata().entity("Entity_2").get_groupElement1D().size());
     EXPECT_EQ(2, hbm.metadata().entity("Entity_2").get_groupElement2D().size());
     EXPECT_EQ(0, hbm.metadata().entity("Entity_2").get_groupElement3D().size());
-	//EXPECT_EQ(0, hbm.metadata().entity("Entity_2").groupNode.size());
 	//landmarks
 	EXPECT_EQ(4, hbm.metadata().landmarks().size());
 	EXPECT_TRUE( hbm.metadata().hasLandmark("LandMark_1_point"));

@@ -637,9 +637,9 @@ void ModelDisplayGLWidget::update_entity_buffers()
 		if (State_it->second == true)
 			continue;
 		PickingIDCont.insert(pair<int, int>(j, i-1));
-		SId const& groupElement1D = it->second.groupElement1D;
-		SId const& groupElement2D = it->second.groupElement2D;
-		SId const& groupElement3D = it->second.groupElement3D;
+		VId const& groupElement1D = it->second.get_groupElement1D();
+        VId const& groupElement2D = it->second.get_groupElement2D();
+        VId const& groupElement3D = it->second.get_groupElement3D();
 
 
 		glm::vec3 colorID = getColorID(j);
@@ -707,9 +707,9 @@ void ModelDisplayGLWidget::prepare_entity_buffers()
 		 ++i; 
 		 j = i*( 0x00FFFFFF/entity_count );
 		 PickingIDCont.insert(pair<int, int>(j,i-1));
-		 SId const& groupElement1D =  it->second.groupElement1D;
-		 SId const& groupElement2D =  it->second.groupElement2D;
-		 SId const& groupElement3D =  it->second.groupElement3D;
+		 VId const& groupElement1D =  it->second.get_groupElement1D();
+         VId const& groupElement2D = it->second.get_groupElement2D();
+         VId const& groupElement3D = it->second.get_groupElement3D();
 
 
 		 glm::vec3 colorID = getColorID(j); 
