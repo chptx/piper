@@ -35,10 +35,21 @@ void BaseMetadata::setName( const std::string& name) {
     m_name = name;
 }
 
+void BaseMetadata::parseXml(tinyxml2::XMLElement* element)
+{
+    m_name = element->FirstChildElement("name")->GetText();
+}
+
+void BaseMetadata::serializeXml(tinyxml2::XMLElement* element) const
+{
+    tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
+    xmlName->SetText(name().c_str());
+    element->InsertEndChild(xmlName);
+}
+
 
 void BaseMetadataGroup::parseXml(tinyxml2::XMLElement* element)
 {
-    m_name = element->FirstChildElement("name")->GetText();
 
 	if (has_groupNode())
 		parseIds(this->groupNode, element->FirstChildElement("groupNode"));
@@ -55,9 +66,8 @@ void BaseMetadataGroup::parseXml(tinyxml2::XMLElement* element)
 
 void BaseMetadataGroup::serializeXml(tinyxml2::XMLElement* element) const
 {
-    tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
-    xmlName->SetText(name().c_str());
-    element->InsertEndChild(xmlName);
+    BaseMetadata::serializeXml(element);
+
     tinyxml2::XMLElement* xmlIds;
     if (has_groupNode() && !this->groupNode.empty()) {
         xmlIds = element->GetDocument()->NewElement("groupNode");
@@ -92,7 +102,7 @@ BaseMetadataGroup::BaseMetadataGroup() : BaseMetadata()
 BaseMetadataGroup::BaseMetadataGroup(std::string const& name): BaseMetadata(name)
 {}
 
-BaseMetadataGroup::BaseMetadataGroup(tinyxml2::XMLElement* element)
+BaseMetadataGroup::BaseMetadataGroup(tinyxml2::XMLElement* element) : BaseMetadata(element)
 {
     parseXml(element);
 }

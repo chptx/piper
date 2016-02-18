@@ -37,10 +37,10 @@ public:
     void setName(const std::string& name);
     std::string const& name() const;
 
-    virtual void serializeXml(tinyxml2::XMLElement* element)const = 0;
+    virtual void serializeXml(tinyxml2::XMLElement* element) const;
 
 protected:
-	virtual void parseXml(tinyxml2::XMLElement* element)=0;
+	virtual void parseXml(tinyxml2::XMLElement* element);
 
     std::string m_name;
 };
