@@ -19,6 +19,9 @@
 #include <algorithm>
 #include <set>
 
+using namespace piper::hbm;
+using namespace boost::container;
+
 namespace piper {
     namespace meshoptimizer {
         meshOptimizerInterface::meshOptimizerInterface() :
@@ -81,13 +84,13 @@ namespace piper {
         }
 
 
-        void meshOptimizerInterface::initialize(piper::hbm::FEModel& fem) {
+        void meshOptimizerInterface::initialize(FEModel& fem) {
             reset();
             m_fem = &fem;
             m_quality->setMesh(*m_fem);
         }
 
-		void meshOptimizerInterface::setModelBeforeDeformation(piper::hbm::FEModel& fem)
+		void meshOptimizerInterface::setModelBeforeDeformation(FEModel& fem)
 		{
 			m_quality->setOriginalMesh(fem);
 		}
@@ -97,18 +100,19 @@ namespace piper {
             m_isQualityComputed = true;
         }
 
-		std::map<hbm::Id, std::map<meshoptimizer::QualityMetrics, hbm::VId>> *meshOptimizerInterface::getLowQualityElements() {
+		std::map<Id, std::map<meshoptimizer::QualityMetrics, VId>> *meshOptimizerInterface::getLowQualityElements() {
 			return &m_lowQualityElements; 
 		}
 
-        void meshOptimizerInterface::identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem, hbm::VId & vid_ignore) {
+        void meshOptimizerInterface::identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold,
+			std::vector<Id>& Vid, std::vector<std::vector<int>>& numbelem, VId & vid_ignore) {
             // 
             std::sort(vid_ignore.begin(), vid_ignore.end());
             //list of for part of 3D elements
-            std::list<hbm::Id> vid3D;
-            std::list<hbm::VId*> groupcontent;
-            hbm::ContGroupElements3D const& g3d = m_fem->getGroupElements3D();
-            for (hbm::ContGroupElements3D::const_iterator itg = g3d.begin(); itg != g3d.end(); ++itg){
+            std::list<Id> vid3D;
+            std::list<VId*> groupcontent;
+            ContGroupElements3D const& g3d = m_fem->getGroupElements3D();
+            for (ContGroupElements3D::const_iterator itg = g3d.begin(); itg != g3d.end(); ++itg){
                 if (g3d.curDef(itg)->isPart()) {
                     // check if this group has to be ignore
                     vid3D.push_back(g3d.curId(itg));
@@ -117,13 +121,13 @@ namespace piper {
             }
             //
             // identified id of elements with quality does not respect threshold for each quality metrics
-            hbm::VId vididentified;
-            std::map<hbm::Id,std::vector<int>> vgroupeId;
+            VId vididentified;
+            std::map<Id,std::vector<int>> vgroupeId;
             std::map<meshoptimizer::QualityMetrics, double>::const_iterator it;
             int count = 0;
             for (it = threshold.begin(); it != threshold.end(); ++it) {
                 //identify element with poor quality
-                hbm::VId vididentified;
+                VId vididentified;
                 if (it->first == QualityMetrics::MESQUITE_Inverted)
                     m_quality->findmetricsequal_3D(it->first, it->second, vididentified);
                 else
@@ -132,7 +136,7 @@ namespace piper {
                 std::sort(vididentified.begin(), vididentified.end());
                 // remove elements from bones etities (vid_ignore)
                 if (vid_ignore.size() > 0) {
-                    hbm::VId::iterator it_diff;
+                    VId::iterator it_diff;
                     it_diff = std::set_difference(vididentified.begin(), vididentified.end(),
                         vid_ignore.begin(), vid_ignore.end(), vididentified.begin());
                     vididentified.resize(it_diff - vididentified.begin());
@@ -140,10 +144,10 @@ namespace piper {
 
 
                 //get group
-				std::list<hbm::VId*>::iterator itc = groupcontent.begin();
-                hbm::SId intersect;
+				std::list<VId*>::iterator itc = groupcontent.begin();
+                SId intersect;
                 
-                for (std::list<hbm::Id>::iterator itg = vid3D.begin(); itg != vid3D.end(); ++itg){
+                for (std::list<Id>::iterator itg = vid3D.begin(); itg != vid3D.end(); ++itg){
                     std::set_intersection((*itc)->begin(), (*itc)->end(), vididentified.begin(), vididentified.end(), std::inserter(intersect, intersect.begin()));
                     //
                     if (intersect.size() > 0) {
@@ -153,7 +157,7 @@ namespace piper {
                             vgroupeId[*itg] = newv;
                         }
                         vgroupeId[*itg][count] = intersect.size();
-                        hbm::VId vintersect(intersect.begin(), intersect.end());
+                        VId vintersect(intersect.begin(), intersect.end());
                         m_lowQualityElements[*itg][it->first] = vintersect;
                         intersect.clear();
                     }
@@ -161,7 +165,7 @@ namespace piper {
                 }
                 count++;
             }
-            for (std::map<hbm::Id, std::vector<int>>::const_iterator it = vgroupeId.begin(); it != vgroupeId.end(); ++it) {
+            for (std::map<Id, std::vector<int>>::const_iterator it = vgroupeId.begin(); it != vgroupeId.end(); ++it) {
                 Vid.push_back(it->first);
                 numbelem.push_back(it->second);
             }
@@ -169,7 +173,7 @@ namespace piper {
 
         }
 
-        //void meshOptimizerInterface::optimizeMeshQuality(std::vector<hbm::ElemDef>& elemdef, hbm::Nodes& nd) {
+        //void meshOptimizerInterface::optimizeMeshQuality(std::vector<ElemDef>& elemdef, Nodes& nd) {
         //    meshOptimizer myoptimizer;
         //    //myoptimizer.setMesh(elemdef, nd);
         //    Mesquite2::MsqError err;
@@ -184,7 +188,7 @@ namespace piper {
 		/// </summary>
 		/// <param name="alg">The algorithm to use for the smoothing.</param>
 		/// <param name="hbm">The HBM that is being smoothed.</param>
-		void meshOptimizerInterface::smoothMeshSurface(SURFSMOOTH_ALG alg, hbm::HumanBodyModel *hbm) {
+		void meshOptimizerInterface::smoothMeshSurface(SURFSMOOTH_ALG alg, HumanBodyModel *hbm) {
 			meshOptimizer myoptimizer;
 			meshDamageDetector *mdd = ((meshDamageDetector*)m_quality);
 			
@@ -202,31 +206,31 @@ namespace piper {
 					break;
 				case SURFSMOOTH_ALG::KRIG_BOX:
 					// for each damaged cluster, compute its bounding box
-					boost::container::vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = mdd->CreateDamagedClustersAsUnstrGrids();
+					vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = mdd->CreateDamagedClustersAsUnstrGrids();
 					std::cout << "number of damaged clusters: " << damagedClusterMeshes.size() << std::endl;
 					if (damagedClusterMeshes.empty()) return;
-					boost::container::vector<vtkOBBNode *> OBBNodes = hbm::vtkSelectionTools::GenerateOBBs(damagedClusterMeshes, true);
+					vector<vtkOBBNode *> OBBNodes = vtkSelectionTools::GenerateOBBs(damagedClusterMeshes, true);
 					std::cout << "number of damaged clusters: " << damagedClusterMeshes.size() 
 						<< ", number of non-overlapping BBoxes:" << OBBNodes.size() << std::endl;
 					// selected points will be kriged - obtain the sel_prim array
-					vtkSmartPointer<vtkSignedCharArray> sel_nodes = hbm::vtkSelectionTools::ObtainSelectionArrayPoints(wholeMesh, false);
+					vtkSmartPointer<vtkSignedCharArray> sel_nodes = vtkSelectionTools::ObtainSelectionArrayPoints(wholeMesh, false);
 
 					// make a backup of the selection and revert to the previously selected nodes after the kriging
 					vtkSmartPointer<vtkSignedCharArray> sel_nodesBackup = vtkSmartPointer<vtkSignedCharArray>::New();
 					sel_nodesBackup->DeepCopy(sel_nodes); // copies coordinates, name, everything
 
 					// we want to fix all nodes that are on the bones - remove them from the selection -> obtain IDs of nodes on bones
-					hbm::VId vid_ignore = hbm->findBoneNodes();
+					VId vid_ignore = hbm->findBoneNodes();
 					// get nodes on skin - use only those as control points
-					hbm::VId skinNodes = hbm->metadata().entity("Skin").getEntityNodesIds(*m_fem);
+					VId skinNodes = hbm->metadata().entity("Skin").getEntityNodesIds(*m_fem);
 					std::cout << "number of skin nodes: " << skinNodes.size() << std::endl;
 
 					vtkSmartPointer<vtkSignedCharArray> control_nodes = vtkSmartPointer<vtkSignedCharArray>::New();
 					control_nodes->SetNumberOfValues(sel_nodesBackup->GetNumberOfTuples());
 
-					vtkSmartPointer<hbm::vtkSelectionTools> st = vtkSmartPointer<hbm::vtkSelectionTools>::New();
+					vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
 					st->AddInputData(wholeMesh); // set the data on which to perform the selection
-					st->SetSelectionTargetType(hbm::SELECTION_TARGET::NODES);
+					st->SetSelectionTargetType(SELECTION_TARGET::NODES);
 					for (auto it = OBBNodes.begin(); it != OBBNodes.end(); it++) // for each OBB, do separate kriging
 					{
 						// reset selection
@@ -264,22 +268,22 @@ namespace piper {
 			mdd->GetDeformedModel()->updateFEmodelNodes(m_fem);
 		}
 
-        void meshOptimizerInterface::optimizeMeshQuality(hbm::Id const id) {
+        void meshOptimizerInterface::optimizeMeshQuality(Id const id) {
             meshOptimizer myoptimizer;
-            hbm::FEModel femoptim;
-            const hbm::VId cur = m_fem->get<hbm::GroupElements3D>(id)->get();
-            hbm::VId nid;
-			for (hbm::VId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
-                hbm::ElemDef& elem = m_fem->get<hbm::Element3D>(*ite)->get();
+            FEModel femoptim;
+            const VId cur = m_fem->get<GroupElements3D>(id)->get();
+            VId nid;
+			for (VId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
+                ElemDef& elem = m_fem->get<Element3D>(*ite)->get();
                 nid.insert(nid.end(), elem.begin(), elem.end());
-                femoptim.set<hbm::Element3D>(m_fem->get<hbm::Element3D>(*ite));
+                femoptim.set<Element3D>(m_fem->get<Element3D>(*ite));
             }
             std::sort(nid.begin(), nid.end());
-            hbm::VId::iterator it;
+            VId::iterator it;
             it = std::unique(nid.begin(), nid.end());
             nid.resize(std::distance(nid.begin(), it));
-            for (hbm::VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
-                femoptim.set<hbm::Node>(m_fem->get<hbm::Node>(*itn));
+            for (VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
+                femoptim.set<Node>(m_fem->get<Node>(*itn));
             }
             myoptimizer.setMesh(femoptim);
             Mesquite2::MsqError err;
@@ -288,38 +292,38 @@ namespace piper {
             myoptimizer.optimizeMesh_ShapeSizeImprover();
         }
 
-        void meshOptimizerInterface::optimizeMeshQuality(hbm::Id const id, hbm::VId const& vidSkin, std::vector<meshoptimizer::QualityMetrics> const& metrics) {
+        void meshOptimizerInterface::optimizeMeshQuality(Id const id, VId const& vidSkin, std::vector<meshoptimizer::QualityMetrics> const& metrics) {
             //get nodes of elemets with poor quality
-            hbm::VId vidn;
+            VId vidn;
             for (auto it = metrics.begin(); it != metrics.end(); ++it) {
                 vidn.clear();
-                hbm::VId videlemets = m_lowQualityElements[id][*it];
+                VId videlemets = m_lowQualityElements[id][*it];
                 for (auto itt = videlemets.begin(); itt != videlemets.end(); ++itt) {
-                    vidn.insert(vidn.end(), m_fem->get<hbm::Element3D>(*itt)->get().begin(), m_fem->get<hbm::Element3D>(*itt)->get().end());
+                    vidn.insert(vidn.end(), m_fem->get<Element3D>(*itt)->get().begin(), m_fem->get<Element3D>(*itt)->get().end());
                 }
 
                 //std::cout << "vidn size : " << vidn.size() <<std::endl;
                 std::sort(vidn.begin(), vidn.end());
-                hbm::VId::iterator itt;
+                VId::iterator itt;
                 itt = std::unique(vidn.begin(), vidn.end());
                 vidn.resize(std::distance(vidn.begin(), itt));
                 // 
                 //
                 meshOptimizer myoptimizer;
-                hbm::FEModel femoptim;
-				hbm::VId cur = m_fem->get<hbm::GroupElements3D>(id)->get();
-                hbm::VId nid;
-                for (hbm::VId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
-                    hbm::ElemDef& elem = m_fem->get<hbm::Element3D>(*ite)->get();
+                FEModel femoptim;
+				VId cur = m_fem->get<GroupElements3D>(id)->get();
+                VId nid;
+                for (VId::const_iterator ite = cur.begin(); ite != cur.end(); ++ite) {
+                    ElemDef& elem = m_fem->get<Element3D>(*ite)->get();
                     nid.insert(nid.end(), elem.begin(), elem.end());
-                    femoptim.set<hbm::Element3D>(m_fem->get<hbm::Element3D>(*ite));
+                    femoptim.set<Element3D>(m_fem->get<Element3D>(*ite));
                 }
                 std::sort(nid.begin(), nid.end());
-                hbm::VId::iterator itn;
+                VId::iterator itn;
                 itn = std::unique(nid.begin(), nid.end());
                 nid.resize(std::distance(nid.begin(), itn));
-                for (hbm::VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
-                    femoptim.set<hbm::Node>(m_fem->get<hbm::Node>(*itn));
+                for (VId::const_iterator itn = nid.begin(); itn != nid.end(); ++itn){
+                    femoptim.set<Node>(m_fem->get<Node>(*itn));
                 }
                 myoptimizer.setMesh(femoptim);
                 //
@@ -329,11 +333,11 @@ namespace piper {
                 if (*it == meshoptimizer::QualityMetrics::MESQUITE_Inverted) {
                     //std::cout << "apply untangler" << std::endl;
                     myoptimizer.mark_skin_fixed(err);
-                    hbm::SId intersect;
+                    SId intersect;
                     std::set_intersection(vidSkin.begin(), vidSkin.end(), vidn.begin(), vidn.end(), std::inserter(intersect, intersect.begin()));
                     // add ddl for nodes on skin for inverted elements
                     if (intersect.size() > 0) {
-                        hbm::VId vintersect(intersect.begin(), intersect.end());
+                        VId vintersect(intersect.begin(), intersect.end());
                         myoptimizer.release_skin_fixed(vintersect);
                     }
                     nbinverted = myoptimizer.optimizeMesh_Untangle();
@@ -353,7 +357,7 @@ namespace piper {
         void meshOptimizerInterface::optimizeMeshQuality() {
             if (!isOptimized() && m_metricType == METRIC_TYPE::MESQUITE) {
                 //for each of these group, launch optim
-                for (hbm::VId::const_iterator it = m_groupToOptimize.begin(); it != m_groupToOptimize.end(); ++it){
+                for (VId::const_iterator it = m_groupToOptimize.begin(); it != m_groupToOptimize.end(); ++it){
                     optimizeMeshQuality(*it);
                 }
                 m_isOptimized = true;
