@@ -688,7 +688,7 @@ namespace piper {
             return (m_nodes.getEntity(id) != NULL);
         }
 
-		void FEModel::nodesModified()
+		void FEModel::updateVTKRepresentation()
 		{
 			vtk_representation.setPoints(*this); // propagate the changes to the vtk_rep
 		}
@@ -841,8 +841,8 @@ namespace piper {
 
 			// update the vtk representation before using it to save the model. this is not ideal, as in many cases it will be redundant (when vtk rep is up to date)
 			// also theoretically the vtk rep might be ahead causing this to discard changes (but in that case updateFEModel should be called)
-			// it would be better if the modules that do some changes to nodes explicitly called nodesModified from their own code
-			nodesModified();
+			// it would be better if the modules that do some changes to nodes explicitly called updateVTKRepresentation from their own code
+			updateVTKRepresentation();
             vtk_representation.write(filemesh);
 
 		}
