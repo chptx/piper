@@ -209,21 +209,11 @@ namespace piper {
 					std::cout << "number of damaged clusters: " << damagedClusterMeshes.size() 
 						<< ", number of non-overlapping BBoxes:" << OBBNodes.size() << std::endl;
 					// selected points will be kriged - obtain the sel_prim array
-					vtkSmartPointer<vtkSignedCharArray> sel_nodes = vtkSignedCharArray::SafeDownCast(wholeMesh->GetPointData()->GetArray(SELECTED_PRIMITIVES));
-					if (!sel_nodes) // if it does not have anything selected, initialize the selection array
-					{
-						sel_nodes = vtkSmartPointer<vtkSignedCharArray>::New();
-						sel_nodes->SetNumberOfValues(wholeMesh->GetNumberOfPoints());
-						sel_nodes->SetName(SELECTED_PRIMITIVES);
-						for (int i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
-							sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
-						wholeMesh->GetPointData()->AddArray(sel_nodes);
-					}
+					vtkSmartPointer<vtkSignedCharArray> sel_nodes = hbm::vtkSelectionTools::ObtainSelectionArrayPoints(wholeMesh, false);
+
 					// make a backup of the selection and revert to the previously selected nodes after the kriging
 					vtkSmartPointer<vtkSignedCharArray> sel_nodesBackup = vtkSmartPointer<vtkSignedCharArray>::New();
-					sel_nodesBackup->SetNumberOfValues(sel_nodes->GetNumberOfTuples());
-					sel_nodesBackup->DeepCopy(sel_nodes);
-					sel_nodesBackup->SetName(SELECTED_PRIMITIVES);
+					sel_nodesBackup->DeepCopy(sel_nodes); // copies coordinates, name, everything
 
 					// we want to fix all nodes that are on the bones - remove them from the selection -> obtain IDs of nodes on bones
 					hbm::VId vid_ignore = hbm->findBoneNodes();

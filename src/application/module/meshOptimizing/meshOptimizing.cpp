@@ -488,6 +488,7 @@ namespace piper {
 				myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm);
 			}
 			myoptimizer->computeMeshQuality(); // recompute quality for the smoothed surface
+			display.Refresh();
 		}
 
 		void MeshOptimizing::setupVisualization(hbm::HumanBodyModel* hbm)
@@ -594,17 +595,7 @@ namespace piper {
 					// color each element that is below the threshold with one color, rest with other - low quality
 					// TODO - non-binary coloring
 					vtkUnstructuredGrid *contextModel = hbm->fem().getFEModelVTK()->getVTKMesh();
-					vtkSmartPointer<vtkSignedCharArray> sel_prim = vtkSignedCharArray::SafeDownCast(contextModel->GetCellData()->GetArray(SELECTED_PRIMITIVES));
-					if (sel_prim == NULL) // selected primitives array was not created yet, create it and initialize
-					{
-						sel_prim = vtkSmartPointer<vtkSignedCharArray>::New();
-						sel_prim->SetNumberOfValues(contextModel->GetNumberOfCells());
-						sel_prim->SetName(SELECTED_PRIMITIVES);
-						contextModel->GetCellData()->AddArray(sel_prim);
-					}
-					// reset selection
-					for (int i = 0; i < contextModel->GetNumberOfCells(); i++)
-						sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+					vtkSmartPointer<vtkSignedCharArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayCells(contextModel, true);
 
 					// Create a lookup table to map cell data to colors
 					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();

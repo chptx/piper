@@ -328,11 +328,8 @@ namespace piper {
 			damagedClusters.clear();
 
 			// initialize array for marking damaged vertices and cells
-			vtkSmartPointer<vtkSignedCharArray> selectedPoints = vtkSmartPointer<vtkSignedCharArray>::New();
-			selectedPoints->SetNumberOfValues(deformed->GetNumberOfPoints());
-			selectedPoints->SetName(SELECTED_PRIMITIVES);
-			for (int i = 0; i < deformed->GetNumberOfPoints(); i++)
-				selectedPoints->SetValue(i, IS_NOT_PRIMITIVE_SELECTED); // in the beggining, mark all vertices as not selected
+			vtkSmartPointer<vtkSignedCharArray> selectedPoints = piper::hbm::vtkSelectionTools::ObtainSelectionArrayPoints(deformed, true);
+
 			vtkSmartPointer<vtkIntArray> cellClusterAssociation = vtkSmartPointer<vtkIntArray>::New();
 			cellClusterAssociation->SetNumberOfValues(deformed->GetNumberOfCells());
 			for (int i = 0; i < deformed->GetNumberOfCells(); i++)
@@ -417,9 +414,7 @@ namespace piper {
 				}
 			}
 
-			vtkSmartPointer<vtkSignedCharArray> selectedCells = vtkSmartPointer<vtkSignedCharArray>::New();
-			selectedCells->SetNumberOfValues(deformed->GetNumberOfCells());
-			selectedCells->SetName(SELECTED_PRIMITIVES);
+			vtkSmartPointer<vtkSignedCharArray> selectedCells = piper::hbm::vtkSelectionTools::ObtainSelectionArrayCells(deformed, false);
 
 			std::cout << "no Of clusters: " << clusters.size() << ", damaged clusters: "
 				<< damagedClusters.size() << ", noOfCells: " << deformed->GetNumberOfCells() << std::endl;
@@ -446,9 +441,6 @@ namespace piper {
 			}
 
 			std::cout << "no Of damaged clusters after merge: " << damagedClusters.size() << std::endl;
-
-			deformed->GetPointData()->AddArray(selectedPoints);
-			deformed->GetCellData()->AddArray(selectedCells);
 		}
 
 #pragma region vtkWindowedSincPolyDataFilterSelective

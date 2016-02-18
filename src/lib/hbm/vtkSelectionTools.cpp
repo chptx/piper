@@ -48,12 +48,18 @@ namespace piper {
 						vtkPointSet *data = vtkPointSet::SafeDownCast(input);
 						if (data)
 						{
-							vtkSignedCharArray *scalarArray = vtkSignedCharArray::SafeDownCast(data->GetPointData()->GetArray(SELECTED_PRIMITIVES));
-							for (int i = 0; i < scalarArray->GetNumberOfTuples(); i++)
-								scalarArray->SetValue(i, -1);
+							vtkSmartPointer<vtkSignedCharArray> scalarArray = vtkSignedCharArray::SafeDownCast(data->GetPointData()->GetArray(SELECTED_PRIMITIVES));
+							if (scalarArray)
+							{
+								for (int i = 0; i < scalarArray->GetNumberOfTuples(); i++)
+									scalarArray->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+							}
 							scalarArray = vtkSignedCharArray::SafeDownCast(data->GetCellData()->GetArray(SELECTED_PRIMITIVES));
-							for (int i = 0; i < scalarArray->GetNumberOfTuples(); i++)
-								scalarArray->SetValue(i, -1);
+							if (scalarArray)
+							{
+								for (int i = 0; i < scalarArray->GetNumberOfTuples(); i++)
+									scalarArray->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+							}
 						}
 					}
 				}
@@ -364,6 +370,58 @@ namespace piper {
 			return lut;
 		}
 
+		vtkSmartPointer<vtkSignedCharArray> vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet *data, bool reset)
+		{
+			if (!data) return NULL;
+			vtkSmartPointer<vtkSignedCharArray> sel_prim = vtkSignedCharArray::SafeDownCast(data->GetCellData()->GetArray(SELECTED_PRIMITIVES));
+			if (!sel_prim || sel_prim->GetNumberOfTuples() != data->GetNumberOfCells()) // if it does not have anything selected, initialize the selection array
+			{
+				sel_prim = vtkSmartPointer<vtkSignedCharArray>::New();
+				sel_prim->SetNumberOfValues(data->GetNumberOfCells());
+				sel_prim->SetName(SELECTED_PRIMITIVES);
+				for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+					sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+				data->GetCellData()->AddArray(sel_prim);
+			}
+			else if (reset)
+			{
+				for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+					sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+			}
+			return sel_prim;
+		}
+
+		/// <summary>
+		/// For a specified dataset, obtains the selection array (SELECTED_PRIMITIVES) of points.
+		/// If the dataset does not have such array, it will be created, initialized (all points not selected),
+		/// assigned to the data set and the pointer will be returned.
+		/// </summary>
+		/// <param name="data">The dataset for which to get the array.</param>
+		/// <param name="reset">If true, the array will be reset for all primitives to be not selected. 
+		/// Note that if the array does not exist, it will always be reset on initialization to not-selected for all primitives.</param>
+		/// <returns>A pointer to the array. Unless the data is NULL, this array will always be
+		/// initialized and have the proper size and name and will be linked to the dataset.</returns>
+		vtkSmartPointer<vtkSignedCharArray> vtkSelectionTools::ObtainSelectionArrayPoints(vtkPointSet *data, bool reset)
+		{
+			if (!data) return NULL;
+			vtkSmartPointer<vtkSignedCharArray> sel_prim = vtkSignedCharArray::SafeDownCast(data->GetPointData()->GetArray(SELECTED_PRIMITIVES));
+			if (!sel_prim || sel_prim->GetNumberOfTuples() != data->GetNumberOfPoints()) // if it does not have anything selected, or is wrong size initialize the selection array
+			{
+				sel_prim = vtkSmartPointer<vtkSignedCharArray>::New();
+				sel_prim->SetNumberOfValues(data->GetNumberOfPoints());
+				sel_prim->SetName(SELECTED_PRIMITIVES);
+				for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+					sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+				data->GetPointData()->AddArray(sel_prim);
+			}
+			else if (reset)
+			{
+				for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+					sel_prim->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+			}
+			return sel_prim;
+		}
+
 		/// <summary>
 		/// Fills the SELECTED_PRIMITIVES point data array according to the indices array.
 		/// All points with IDs listed in the indices array will be marked as selected.
@@ -373,16 +431,7 @@ namespace piper {
 		/// <param name="indices">The indices of the selected points that should be marked.</param>
 		void vtkSelectionTools::markPointsAsSelected(vtkPointSet *data, vtkIntArray *indices)
 		{
-			vtkSmartPointer<vtkSignedCharArray> selected_primitives = vtkSignedCharArray::SafeDownCast(data->GetPointData()->GetArray(SELECTED_PRIMITIVES));
-			if (selected_primitives == NULL || selected_primitives->GetNumberOfTuples() != data->GetNumberOfPoints()) // if it does not exist or is not correctly sized
-			{
-				selected_primitives = vtkSmartPointer<vtkSignedCharArray>::New(); // create it
-				selected_primitives->SetNumberOfValues(data->GetNumberOfPoints()); // initialize it as nothing selected
-				for (int i = 0; i < data->GetNumberOfPoints(); i++)
-					selected_primitives->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
-				selected_primitives->SetName(SELECTED_PRIMITIVES); // name it
-				data->GetPointData()->AddArray(selected_primitives); // add it to the data
-			}
+			vtkSmartPointer<vtkSignedCharArray> selected_primitives = ObtainSelectionArrayPoints(data, false);
 			for (int i = 0; i < indices->GetNumberOfTuples(); i++)
 			{
 				int index = indices->GetValue(i);
@@ -400,16 +449,7 @@ namespace piper {
 		/// <param name="indices">The indices of the selected cells that should be marked.</param>
 		void vtkSelectionTools::markCellsAsSelected(vtkPointSet *data, vtkIntArray *indices)
 		{
-			vtkSmartPointer<vtkSignedCharArray> selected_primitives = vtkSignedCharArray::SafeDownCast(data->GetCellData()->GetArray(SELECTED_PRIMITIVES));
-			if (selected_primitives == NULL || selected_primitives->GetNumberOfTuples() != data->GetNumberOfCells()) // if it does not exist or is not correctly sized
-			{
-				selected_primitives = vtkSmartPointer<vtkSignedCharArray>::New(); // create it
-				selected_primitives->SetNumberOfValues(data->GetNumberOfCells()); // initialize it as nothing selected
-				for (int i = 0; i < data->GetNumberOfCells(); i++)
-					selected_primitives->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
-				selected_primitives->SetName(SELECTED_PRIMITIVES); // name it
-				data->GetCellData()->AddArray(selected_primitives); // add it to the data
-			}
+			vtkSmartPointer<vtkSignedCharArray> selected_primitives = ObtainSelectionArrayCells(data, false);
 			for (int i = 0; i < indices->GetNumberOfTuples(); i++)
 			{
 				int index = indices->GetValue(i);

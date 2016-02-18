@@ -19,6 +19,7 @@
 #include "vtkRenderer.h"
 #include <vtkLookupTable.h>
 #include <vtkIntArray.h>
+#include <vtkSignedCharArray.h>
 #include <vtkFloatArray.h>
 
 // macro for naming the scalar array (vtkSignedCharArray) with boolean flags denoting which nodes/elements are selected (1)
@@ -202,6 +203,30 @@ namespace piper {
 			/// <param name="values">The "key" values to map the colors.</param>
 			/// <returns>The created look-up table.</returns>
 			vtkSmartPointer<vtkLookupTable> CreateColorLUT(vtkFloatArray *colors, vtkIntArray *values);
+			
+			/// <summary>
+			/// For a specified dataset, obtains the selection array (SELECTED_PRIMITIVES) of cells.
+			/// If the dataset does not have such array, it will be created, initialized (all cells not selected),
+			/// assigned to the data set and the pointer will be returned.
+			/// </summary>
+			/// <param name="data">The dataset for which to get the array.</param>
+			/// <param name="reset">If true, the array will be reset for all primitives to be not selected.</param>
+			/// Note that if the array does not exist, it will always be reset on initialization to not-selected for all primitives.</param>
+			/// <returns>A pointer to the array. Unless the data is NULL, this array will always be
+			/// initialized and have the proper size and name and will be linked to the dataset.</returns>
+			static vtkSmartPointer<vtkSignedCharArray> ObtainSelectionArrayCells(vtkPointSet *data, bool reset);
+
+			/// <summary>
+			/// For a specified dataset, obtains the selection array (SELECTED_PRIMITIVES) of points.
+			/// If the dataset does not have such array, it will be created, initialized (all points not selected),
+			/// assigned to the data set and the pointer will be returned.
+			/// </summary>
+			/// <param name="data">The dataset for which to get the array.</param>
+			/// <param name="reset">If true, the array will be reset for all primitives to be not selected.</param>
+			/// Note that if the array does not exist, it will always be reset on initialization to not-selected for all primitives.</param>
+			/// <returns>A pointer to the array. Unless the data is NULL, this array will always be
+			/// initialized and have the proper size and name and will be linked to the dataset.</returns>
+			static vtkSmartPointer<vtkSignedCharArray> ObtainSelectionArrayPoints(vtkPointSet *data, bool reset);
 
 
 
