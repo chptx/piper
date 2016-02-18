@@ -45,12 +45,12 @@ void physPosiDeform(Project & project, hbm::TargetList const& target)
     bool success;
     // TODO if target cannot be added, ignore it and print a warning instead of a FATAL error
     for (hbm::FixedBoneTarget const& fixedBone : target.fixedBone) {
-        std::cerr << fixedBone.name() << std::endl;
+        std::cerr << "FixedBone: " << fixedBone.name() << std::endl;
         sofa::helper::PythonScriptController_call(nullptr, "fixedBonesInteractor", "setBoneFixed", fixedBone.bone, true);
     }
 
     for (hbm::JointTarget const& joint : target.joint) {
-        std::cerr << joint.name() << std::endl;
+        std::cerr << "Joint: "<< joint.name() << std::endl;
         sofa::helper::PythonScriptController_call(&success, "jointControllerInteractor", "addJointController", joint.joint);
         if (!success) {
             std::cerr << "ignored " << joint.joint << std::endl;
@@ -67,22 +67,16 @@ void physPosiDeform(Project & project, hbm::TargetList const& target)
     std::cerr << "Deformation..." << std::endl;
     std::size_t nb=0;
     sofa::helper::PythonScriptController_call(nullptr, "displayInteractor", "setShowAllNodes", false);
-    sofa::helper::PythonScriptController_call(nullptr, "displayInteractor", "debug2");
-    while (nb < 10) { // TODO better stop criteria
-        qDebug() << nb;
+    while (nb < 50) { // TODO better stop criteria
         sofa::simulation::getSimulation()->animate(sofa::simulation::getSimulation()->GetRoot().get());
-        sofa::helper::PythonScriptController_call(nullptr, "displayInteractor", "debug");
         ++nb;
     }
     std::cerr << "DONE" << std::endl;
-    sofa::helper::PythonScriptController_call(nullptr, "displayInteractor", "debug2");
 
     std::cerr << "Update model..." << std::endl;
     // update model
     sofa::helper::PythonScriptController_call(nullptr, "displayInteractor", "setShowAllNodes", true);
-    sofa::helper::PythonScriptController_call(nullptr, "displayInteractor", "debug2");
     sofa::simulation::getSimulation()->animate(sofa::simulation::getSimulation()->GetRoot().get());
-    sofa::helper::PythonScriptController_call(nullptr, "displayInteractor", "debug2");
     sofa::core::objectmodel::GUIEvent exportFullModel("","exportFullModel","");
     sofa::simulation::getSimulation()->GetRoot()->propagateEvent(sofa::core::ExecParams::defaultInstance(), &exportFullModel);
     sofa::core::objectmodel::GUIEvent exportEntities("","exportEntities","");

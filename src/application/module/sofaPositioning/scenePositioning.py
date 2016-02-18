@@ -100,10 +100,6 @@ def createSceneAndController(rootNode):
             boneNode = sceneCommon.allNodes.createChild(solid.id+"_allNodes")
             SofaPiper.tools.meshLoader(boneNode, filename=solid.id, name="loader")
             allNodesMO = boneNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
-            if solid.id == "Left_femur":
-                print "DEBUG", solid.id
-                global femurAllNodesMO
-                femurAllNodesMO = allNodesMO
             boneNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position",
                 src="@"+SofaPython.Tools.getObjectPath(sceneCommon.scene.labelImage.branchingImage),
                 labels=SofaPython.Tools.listToStr(sceneCommon.scene.entitiesProp.entities[solid.id].allLabels()) )
@@ -134,12 +130,6 @@ def bwdInitGraph(node):
 
 
 class DisplayQmlInteractor(Sofa.PythonScriptController) :
-
-    def debug(self):
-        print "Left_femur", sceneCommon.scene.rigids["Left_femur"].dofs.position
-    def debug2(self):
-        global femurAllNodesMO
-        print "Left_femur_allNodes", femurAllNodesMO.position[0]
 
     def setShowBonesRigids(self, show):
         for bone in sceneCommon.scene.rigids.values():
@@ -185,7 +175,6 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
 
     def setShowAllNodes(self,show): # not really 100% display...
         sceneCommon.allNodes.activated = show
-        print "setShowAllNodes", sceneCommon.allNodes.activated
 
 class TargetQmlInteractor(Sofa.PythonScriptController) :
     def save(self, targetJointsAll=False, targetUserDefined=False):
