@@ -82,6 +82,7 @@ void PiperExporter<DataTypes>::updatePiperModel()
 //            std::cerr << node.getCoordX() << " " << node.getCoordX() << " " << node.getCoordZ() << std::endl;
         ++itP; ++itPId;++nb;
     }
+    fem.nodesModified();
     sout << "(" << this->name.getValue() << ") Piper model updated" << sendl;
 }
 
