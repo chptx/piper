@@ -38,6 +38,7 @@ namespace std {
 %template(JointCont)  std::map<std::string, piper::hbm::EntityJoint>;
 %template(ContactCont) std::map<std::string, piper::hbm::EntityContact>;
 %template(SId) std::set<unsigned int>;
+%template(VId) std::vector<unsigned int>;
 %template(Vecd) std::vector<double>;
 %template(Vecb) std::vector<bool>;
 %template(Vecstr) std::vector<std::string>;
@@ -58,6 +59,7 @@ namespace hbm {
 
 typedef unsigned int Id;
 typedef std::set<Id> SId;
+typedef std::vector<Id> VId;
 typedef Eigen::Vector3d Coord;
 %eigen_typemaps(piper::hbm::Coord)
 
@@ -190,7 +192,7 @@ public:
  int getControlPointRole();
 };
 
-class Landmark {
+class Landmark : public BaseMetadataGroup {
 public: 
 
  piper::hbm::Coord position(FEModel const& fem) const;
