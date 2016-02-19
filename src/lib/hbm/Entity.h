@@ -58,8 +58,11 @@ public:
 	/// Get nodes ids that composed the entity
 	/// </summary>
 	/// <param name="femodel">The femodel.</param>
+	/// <param name="skip1D">If true, nodes belonging to 1D elements will not be added to the output list.</param>
+	/// <param name="skip2D">If true, nodes belonging to 2D elements will not be added to the output list.</param>
+	/// <param name="skip3D">If true, nodes belonging to 3D elements will not be added to the output list.</param>
 	/// <returns>Sorted listed of entity IDs</returns>
-	VId getEntityNodesIds(const FEModel& femodel) const;
+	VId getEntityNodesIds(const FEModel& femodel, bool skip1D = false, bool skip2D = false, bool skip3D = false) const;
 
     SId groupNode;
     SId groupElement1D;

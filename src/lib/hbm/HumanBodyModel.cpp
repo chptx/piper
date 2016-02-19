@@ -84,7 +84,7 @@ VId HumanBodyModel::findBoneElements()
 	return ret;
 }
 
-VId HumanBodyModel::findBoneNodes()
+VId HumanBodyModel::findBoneNodes(bool skip1D, bool skip2D, bool skip3D)
 {
 	hbm::VId ret;
 	Metadata::EntityCont entities = this->metadata().entities();
@@ -92,7 +92,7 @@ VId HumanBodyModel::findBoneNodes()
 	//	std::cout << it->first << "isBones : " << anatomydb::isBone(it->first)  << std::endl;
 		if (anatomydb::isBone(it->first))
 		{
-			const hbm::VId& vidcur = it->second.getEntityNodesIds(m_fem);
+			const hbm::VId& vidcur = it->second.getEntityNodesIds(m_fem, skip1D, skip2D, skip3D);
 			ret.insert(ret.end(), vidcur.begin(), vidcur.end());
 		}
 	}

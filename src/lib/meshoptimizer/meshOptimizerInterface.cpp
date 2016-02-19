@@ -219,14 +219,22 @@ namespace piper {
 					vtkSmartPointer<vtkSignedCharArray> sel_nodesBackup = vtkSmartPointer<vtkSignedCharArray>::New();
 					sel_nodesBackup->DeepCopy(sel_nodes); // copies coordinates, name, everything
 
-					// we want to fix all nodes that are on the bones - remove them from the selection -> obtain IDs of nodes on bones
-					VId vid_ignore = hbm->findBoneNodes();
-					// get nodes on skin - use only those as control points
-					VId skinNodes = hbm->metadata().entity("Skin").getEntityNodesIds(*m_fem);
-					std::cout << "number of skin nodes: " << skinNodes.size() << std::endl;
+					// get nodes on skin and bone surface - use only those as control points
+					VId surfaceBoneNodes = hbm->findBoneNodes(true, false, true);
+					VId controlNodesCandidates = hbm->metadata().entity("Skin").getEntityNodesIds(*m_fem);
+					std::cout << "number of skin nodes: " << controlNodesCandidates.size() << ", number of surface bone nodes: " << surfaceBoneNodes.size();
+					// combine both list to make a list of control points candidates
+					controlNodesCandidates.insert(controlNodesCandidates.end(), surfaceBoneNodes.begin(), surfaceBoneNodes.end());
+					std::sort(controlNodesCandidates.begin(), controlNodesCandidates.end());
+					auto it = std::unique(controlNodesCandidates.begin(), controlNodesCandidates.end());
+					controlNodesCandidates.resize(std::distance(controlNodesCandidates.begin(), it));
+					std::cout << ", combined: " << controlNodesCandidates.size() << std::endl;
 
 					vtkSmartPointer<vtkSignedCharArray> control_nodes = vtkSmartPointer<vtkSignedCharArray>::New();
 					control_nodes->SetNumberOfValues(sel_nodesBackup->GetNumberOfTuples());
+
+					// get all nodes on the bones - do not want to apply kriging to those
+					VId boneNodes = hbm->findBoneNodes();
 
 					vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
 					st->AddInputData(wholeMesh); // set the data on which to perform the selection
@@ -239,20 +247,22 @@ namespace piper {
 
 						st->SelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
 
-						for (auto it = vid_ignore.begin(); it != vid_ignore.end(); it++)
-							sel_nodes->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // fix bones by removing them from selection
-
 						// copy the selection to control nodes, then remove all non-skin nodes from it
 						control_nodes->DeepCopy(sel_nodes);
-						// the skinNodes list is sorted, use that to combine the two arrays
+
+						for (auto it = boneNodes.begin(); it != boneNodes.end(); it++)
+							sel_nodes->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // remove bones from the selection
+
+
+						// the controlNodesCandidates list is sorted, use that to combine the two arrays
 						int i = 0;
-						for (auto it = skinNodes.begin(); it != skinNodes.end(); it++, i++)
+						for (auto it = controlNodesCandidates.begin(); it != controlNodesCandidates.end(); it++, i++)
 						{
 							for (; i < *it; i++)
 								control_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED); // deselect all nodes until the next skin node
-							// now i == *it, the index of the skin node - leave it unchanged - if it is selected, keep it selected, if it is not, keep it that way
+							// now i == *it, the index of the candidate node - leave it unchanged - if it is selected, keep it selected, if it is not, keep it that way
 						}
-						// deselect the remaining nodes after the last skin node
+						// deselect the remaining nodes after the last candidate node
 						for (; i < control_nodes->GetNumberOfTuples(); i++)
 							control_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 
