@@ -21,6 +21,7 @@ protected:  // either public or protected cannot be private
 	}
 	MainRepositioning repo;
 };
+
 TEST(repositioning_test, basic_test){
 	
 	MainRepositioning repo;
