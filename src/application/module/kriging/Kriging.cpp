@@ -135,7 +135,6 @@ void Kriging::doKriging(){
     emit infoChanged();
     kriging.clearSystemMatrix();
     kriging.applyDeformation(hbmref.fem().getNodes(),&hbmref.fem().getNodes());
-	hbmref.fem().updateVTKRepresentation();
     out << SUCCESS << "Applied deformation to "<<hbmref.fem().getNodes().size()<<" nodes."<<endl;
     emit infoChanged();
     Context::log() << DONE << QStringLiteral("Applied Kriging deformation to the model.") << lendl;
