@@ -15,9 +15,9 @@ std::unique_ptr<HumanBodyModel> hbm_ptr;
 class ContoursTest : public::testing::Test{
 
 protected:  // either public or protected cannot be private
-
+	HBM_contours m_hbm;
 	virtual void SetUp() {
-		HBM_contours m_hbm = repo.readContour("data/contours.txt");
+		m_hbm = repo.readContour("data/contours.txt");
 	}
 
 	virtual void TearDown(){
@@ -26,8 +26,14 @@ protected:  // either public or protected cannot be private
 	MainRepositioning repo;
 };
 
-TEST(repositioning_test, basic_test){
+
+// Test with Test Fixture
+
+TEST_F(ContoursTest, testm_hbm_contours){
+	// ContoursTest : test case name (test fixture class name)
+	// test_m_hbm_contours : test name
+	int size_RightFoot = m_hbm.Right_Foot.size();
+	EXPECT_EQ(15, size_RightFoot);
 	
-	MainRepositioning repo;
 
 }
