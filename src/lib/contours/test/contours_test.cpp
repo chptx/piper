@@ -19,6 +19,10 @@ protected:  // either public or protected cannot be private
 	virtual void SetUp() {
 		HBM_contours m_hbm = repo.readContour("data/contours.txt");
 	}
+
+	virtual void TearDown(){
+
+	}
 	MainRepositioning repo;
 };
 
