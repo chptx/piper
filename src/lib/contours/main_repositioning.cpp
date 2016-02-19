@@ -6604,7 +6604,7 @@ namespace piper {
 		HBM_contours MainRepositioning::readContour(std::string filename)
 		{
 
-
+			std::cout << "size" << sizeof(double) << "float"  << sizeof(float)  << "long double" << sizeof(long double) << endl;
 			const int MAXLEN = 512;
 			char line[MAXLEN];
 			std::ifstream k_file(filename);
