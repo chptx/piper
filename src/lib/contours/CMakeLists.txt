@@ -56,4 +56,4 @@ else(NOT MSVC)
     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -msse2")
 ENDIF(MSVC)
 
-add_subdirectory(test)
+#add_subdirectory(test)
