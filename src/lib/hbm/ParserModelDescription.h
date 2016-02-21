@@ -34,7 +34,22 @@ namespace piper {
 			};
 
 
-			class AssociationEntity: public TermDescription {
+            class AssociationGenericMetadata : public TermDescription {
+            public:
+                AssociationGenericMetadata() : m_auto(false) {}
+                bool parseXml(tinyxml2::XMLElement* element);
+                void fillmetadata(FEModel* femodel, Metadata& metadata);
+                TermDescription* Clone() const { return new AssociationGenericMetadata(*this); }
+                void setAuto() { m_auto = true; }
+                bool isAuto() { return m_auto; }
+            protected:
+                bool m_auto; //for auto association with a dictionnaire
+                std::vector<std::string> key;
+                std::vector<std::vector<IdKey>> vidkey;
+            };
+
+            
+            class AssociationEntity : public TermDescription {
 			public:
 				AssociationEntity(): m_auto(false) {}
 				bool parseXml( tinyxml2::XMLElement* element);
@@ -44,8 +59,9 @@ namespace piper {
 				bool isAuto() {return m_auto;}
 			protected:
 				bool m_auto; //for auto association with a dictionnaire
-				std::vector<detail::IdFormat> entity_idf;
-			};
+                std::vector<std::string> key;
+                std::vector<std::vector<IdKey>> vidkey;
+            };
 
 
 			class AssociationLandmarks: public TermDescription {
@@ -59,8 +75,9 @@ namespace piper {
 			protected:
 				bool m_auto; //for auto association with a dictionnaire
 				Landmark::Type m_typelandmark;
-				std::vector<detail::IdFormat> entity_idf;
-			};
+                std::vector<std::string> key;
+                std::vector<std::vector<IdKey>> vidkey;
+            };
 
 			class AssociationControlPoint: public TermDescription {
 			public:
@@ -71,8 +88,9 @@ namespace piper {
 			protected:
 				std::string _ctrlPtRole;
 				hbm::Id _id;
-				std::vector<detail::IdFormat> entity_idf;
-				//nugget ? TODO
+                std::vector<std::string> key;
+                std::vector<std::vector<IdKey>> vidkey;
+                //nugget ? TODO
 
 			};
 
@@ -85,8 +103,8 @@ namespace piper {
 			protected:
 				std::string entityA;
 				std::string entityB;
-				detail::IdFormat idFrameA;
-				detail::IdFormat idFrameB;
+                std::string keyFrameA, keyFrameB;
+                IdKey idFrameA, idFrameB;
 				std::string typeFrameA;
 				std::string typeFrameB;
 				std::vector<bool> dof;
@@ -99,8 +117,9 @@ namespace piper {
 				void fillmetadata( FEModel* femodel, Metadata& metadata);
 			protected:
 				std::string source;
-				std::vector<detail::IdFormat> parameterdescr; 
-			};
+                std::vector<std::string> key;
+                std::vector<std::vector<IdKey>> vidkey;
+            };
 
 			class AssociationContact: public TermDescription {	
 			public:
@@ -113,8 +132,9 @@ namespace piper {
 				double thickness;
 				std::string entity1, entity2;
 				std::string type;
-				detail::IdFormat group1, group2;
-			};
+                std::string key1, key2;
+                IdKey id1, id2;
+            };
 		}
 	}
 }

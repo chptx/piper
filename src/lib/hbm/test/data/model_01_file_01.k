@@ -269,4 +269,10 @@ $#     sid    solver
          1MECH
 $#      k1        k2        k3        k4        k5        k6        k7        k8
    7020253         0         0         0         0         0         0         0
+*SECTION_SHELL_TITLE
+SectShll_7000002
+$#   secid    elform      shrf       nip     propt   qr/irid     icomp     setyp
+   7000022        16 1.0000000         2 1.0000000         0         0         1
+$#      t1        t2        t3        t4      nloc     marea      idof    edgset
+       0.0       0.0       0.0     1.200-1.0000000     0.000     0.000         0
 *END

@@ -111,8 +111,8 @@ namespace piper {
 
 		set<Id> ProcessingFunc::getnodesbypart(const Entity& entity, set<Id> sidnodes, FEModel const& fem) {
 
-			for (auto it = entity.groupElement2D.begin(); it != entity.groupElement2D.end(); ++it) {
-				SId sid = fem.getGroupElements2D(*it).get();
+			for (auto it = entity.get_groupElement2D().begin(); it != entity.get_groupElement2D().end(); ++it) {
+				VId sid = fem.getGroupElements2D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element2D const& elem = fem.getElement2D(*it);
 					vector<Id>node_elem = fem.getElement2D(*it).get();
@@ -125,8 +125,8 @@ namespace piper {
 
 
 
-			for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
-				SId sid = fem.getGroupElements3D(*it).get();
+			for (auto it = entity.get_groupElement3D().begin(); it != entity.get_groupElement3D().end(); ++it) {
+				VId sid = fem.getGroupElements3D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element3D const& elem = fem.getElement3D(*it);
 					vector<Id>node_elem = fem.getElement3D(*it).get();
@@ -141,8 +141,8 @@ namespace piper {
 
 		set<Id> ProcessingFunc::getnodesfromentity(const Entity& entity, set<Id> sidnodes, FEModel& fem) {
 
-			for (auto it = entity.groupElement2D.begin(); it != entity.groupElement2D.end(); ++it) {
-				SId sid = fem.getGroupElements2D(*it).get();
+			for (auto it = entity.get_groupElement2D().begin(); it != entity.get_groupElement2D().end(); ++it) {
+				VId sid = fem.getGroupElements2D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element2D const& elem = fem.getElement2D(*it);
 					vector<Id>node_elem = fem.getElement2D(*it).get();
@@ -155,8 +155,8 @@ namespace piper {
 
 
 
-			for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
-				SId sid = fem.getGroupElements3D(*it).get();
+			for (auto it = entity.get_groupElement3D().begin(); it != entity.get_groupElement3D().end(); ++it) {
+				VId sid = fem.getGroupElements3D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
 					Element3D const& elem = fem.getElement3D(*it);
 					vector<Id>node_elem = fem.getElement3D(*it).get();
@@ -904,10 +904,10 @@ namespace piper {
 			SId nid_content;
 			if (m_meta.hasLandmark(lname))
 			{
-				SId idgroupe = m_meta.landmark(lname).groupNode;
+				VId idgroupe = m_meta.landmark(lname).get_groupNode();
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content = fem.get<GroupNode>(*it)->get();
+                    nid_content.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 			}
 			return nid_content;
 		}

@@ -9,7 +9,8 @@ if(MSVC)
     endif()
 endif()
 
-
+find_package(VTK REQUIRED)
+include(${VTK_USE_FILE})
 
 set(HEADER_FILES
 

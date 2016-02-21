@@ -14,6 +14,7 @@
 #include <string>
 #include <map>
 
+#include "GenericMetadata.h"
 #include "Landmark.h"
 #include "ControlPoint.h"
 #include "Entity.h"
@@ -42,7 +43,8 @@ namespace hbm {
 class HBM_EXPORT Metadata {
 public:
 
-    typedef std::map<std::string, Landmark> LandmarkCont; ///< Container type for landmarks
+    typedef std::map<std::string, GenericMetadata> GenericMetadataCont; ///< Container type for genericmetadata
+    typedef std::map<std::string, Landmark    > LandmarkCont; ///< Container type for landmarks
     typedef std::map<Id, InteractionControlPoint> InteractionControlPointCont; ///< Container type for control points
     typedef std::map<std::string, Entity> EntityCont; ///< Container type for entities
     typedef std::map<std::string, EntityJoint> JointCont; ///< Container type for joints
@@ -94,6 +96,12 @@ public:
     void setLengthUnit(std::string const& unit);
     std::string const& lengthUnit() const {return m_lengthUnit;}
 
+    GenericMetadataCont const& genericmetadatas() const;
+    GenericMetadata& genericmetadata(std::string const& name);
+    bool hasGenericmetadata(const std::string& name) const;
+    bool addGenericmetadata(GenericMetadata const& genmetadata);
+    
+    
     LandmarkCont const& landmarks() const;
     Landmark& landmark(std::string const& name);
 	bool hasLandmark( const std::string& landmarkname) const;
@@ -161,6 +169,7 @@ private:
 	JointCont m_joints;
 	ContactCont m_contacts;
 	HbmParameterCont m_hbmparameters;
+    GenericMetadataCont m_genmetadatas;
 };
 
 }

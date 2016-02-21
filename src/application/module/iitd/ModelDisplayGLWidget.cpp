@@ -16,6 +16,10 @@ using namespace	piper::hbm;
 using namespace Eigen;
 using namespace std;
 
+using namespace Eigen;
+using namespace std;
+using namespace piper::hbm;
+
 namespace piper {
 namespace iit {
 
@@ -633,9 +637,9 @@ void ModelDisplayGLWidget::update_entity_buffers()
 		if (State_it->second == true)
 			continue;
 		PickingIDCont.insert(pair<int, int>(j, i-1));
-		SId const& groupElement1D = it->second.groupElement1D;
-		SId const& groupElement2D = it->second.groupElement2D;
-		SId const& groupElement3D = it->second.groupElement3D;
+		VId const& groupElement1D = it->second.get_groupElement1D();
+        VId const& groupElement2D = it->second.get_groupElement2D();
+        VId const& groupElement3D = it->second.get_groupElement3D();
 
 
 		glm::vec3 colorID = getColorID(j);
@@ -647,7 +651,7 @@ void ModelDisplayGLWidget::update_entity_buffers()
 
 		//Push 2D elements for a particular entity
 		for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
-			SId sid = m_fem->getGroupElements2D().getEntity(*it)->get();
+			VId sid = m_fem->getGroupElements2D().getEntity(*it)->get();
 			for (auto it = sid.begin(); it != sid.end(); ++it) {
 				Element2D const& elem = m_fem->getElement2D(*it);
 				element2dcount++;
@@ -657,7 +661,7 @@ void ModelDisplayGLWidget::update_entity_buffers()
 
 		//Push 3D elements for a particular entity
 		for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
-			SId sid = m_fem->getGroupElements3D().getEntity(*it)->get();
+			VId sid = m_fem->getGroupElements3D().getEntity(*it)->get();
 			for (auto it = sid.begin(); it != sid.end(); ++it) {
 				Element3D const& elem = *(m_fem->get<Element3D>(*it));
 				element3dcount++;
@@ -667,7 +671,7 @@ void ModelDisplayGLWidget::update_entity_buffers()
 
 		//Push 1D elements for a particular entity
 		for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
-			SId sid = m_fem->getGroupElements1D().getEntity(*it)->get();
+			VId sid = m_fem->getGroupElements1D().getEntity(*it)->get();
 			for (auto it = sid.begin(); it != sid.end(); ++it) {
 				Element1D const& elem = *(m_fem->get<Element1D>(*it));
 				element1dcount++;
@@ -703,9 +707,9 @@ void ModelDisplayGLWidget::prepare_entity_buffers()
 		 ++i; 
 		 j = i*( 0x00FFFFFF/entity_count );
 		 PickingIDCont.insert(pair<int, int>(j,i-1));
-		 SId const& groupElement1D =  it->second.groupElement1D;
-		 SId const& groupElement2D =  it->second.groupElement2D;
-		 SId const& groupElement3D =  it->second.groupElement3D;
+		 VId const& groupElement1D =  it->second.get_groupElement1D();
+         VId const& groupElement2D = it->second.get_groupElement2D();
+         VId const& groupElement3D = it->second.get_groupElement3D();
 
 
 		 glm::vec3 colorID = getColorID(j); 
@@ -717,7 +721,7 @@ void ModelDisplayGLWidget::prepare_entity_buffers()
 
 		 //Push 2D elements for a particular entity
 		 for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
-			SId sid = m_fem->getGroupElements2D().getEntity(*it)->get();
+			VId sid = m_fem->getGroupElements2D().getEntity(*it)->get();
 			for(auto it=sid.begin(); it!=sid.end(); ++it) {
 				Element2D const& elem = m_fem->getElement2D(*it);
 				element2dcount++;
@@ -727,7 +731,7 @@ void ModelDisplayGLWidget::prepare_entity_buffers()
 
 		//Push 3D elements for a particular entity
 		 for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
-			 SId sid = m_fem->getGroupElements3D().getEntity(*it)->get();
+			 VId sid = m_fem->getGroupElements3D().getEntity(*it)->get();
 			 for(auto it=sid.begin(); it!=sid.end(); ++it) {
 				 Element3D const& elem = *(m_fem->get<Element3D>(*it));
 				 element3dcount++;
@@ -737,7 +741,7 @@ void ModelDisplayGLWidget::prepare_entity_buffers()
 		 
 		 //Push 1D elements for a particular entity
 		 for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
-			 SId sid = m_fem->getGroupElements1D().getEntity(*it)->get();
+			 VId sid = m_fem->getGroupElements1D().getEntity(*it)->get();
 			 for(auto it=sid.begin(); it!=sid.end(); ++it) {
 				 Element1D const& elem = *(m_fem->get<Element1D>(*it));
 				 element1dcount++;
@@ -1300,11 +1304,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D()
 				{
 					const Id& id = *it;
 
-					auto iter = nodes.getContainer().find(id);
+					auto iter = nodes.getEntity(id);
 				
-					if (iter != nodes.getContainer().end())
+					if (iter != nullptr)
 					{
-						Node* pNode = iter->second;
+						const Node* pNode = iter;
 
 						pushElement(pNode->getId(),ElementType::ELT_BAR, pNode->getCoordX(), pNode->getCoordY(), pNode->getCoordZ());
 
@@ -1349,11 +1353,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D()
 			{
 				const Id& id = *it;
 
-				auto iter = nodes.getContainer().find(id);
+				auto iter = nodes.getEntity(id);
 				
-				if (iter != nodes.getContainer().end())
+				if (iter != nullptr)
 				{
-					Node* pNode = iter->second;
+					const Node* pNode = iter;
 					vecid = pNode->getId();
 					vbElem[3*i + 0] = pNode->getCoordX();
 					vbElem[3*i + 1] = pNode->getCoordY();
@@ -1421,11 +1425,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 			{
 				const Id& id = *it;
 
-				auto iter = nodes.getContainer().find(id);
+				auto iter = nodes.getEntity(id);
 				
-				if (iter != nodes.getContainer().end())
+				if (iter != nullptr)
 				{
-					Node* pNode = iter->second;
+					const Node* pNode;
 
 					vecid = pNode->getId();
 
@@ -1571,11 +1575,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D(const QString& elemType, c
 					{
 						const Id& id = *it;
 
-						auto iter = nodes.getContainer().find(id);
+						auto iter = nodes.getEntity(id);
 
-						if (iter != nodes.getContainer().end())
+						if (iter != nullptr)
 						{
-							Node* pNode = iter->second;
+							const Node* pNode = iter;
 							pushElement(pNode->getId(), ElementType::ELT_BAR, pNode->getCoordX(), pNode->getCoordY(), pNode->getCoordZ());
 						}
 						++i;
@@ -1617,11 +1621,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(const QString& elemType, c
 				{
 					const Id& id = *it;
 
-					auto iter = nodes.getContainer().find(id);
+					auto iter = nodes.getEntity(id);
 				
-					if (iter != nodes.getContainer().end())
+					if (iter != nullptr)
 					{
-						Node* pNode = iter->second;
+						const Node* pNode = iter;
 						vecid = pNode->getId();
 						vbElem[3*i + 0] = pNode->getCoordX();
 						vbElem[3*i + 1] = pNode->getCoordY();
@@ -1707,11 +1711,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(const QString& elemType, c
 				{
 					const Id& id = *it;
 
-					auto iter = nodes.getContainer().find(id);
+					auto iter = nodes.getEntity(id);
 				
-					if (iter != nodes.getContainer().end())
+					if (iter != nullptr)
 					{
-						Node* pNode = iter->second;
+						const Node* pNode = iter;
 						vecid = pNode->getId();
 						vertices[3*i + 0] = pNode->getCoordX();
 						vertices[3*i + 1] = pNode->getCoordY();
@@ -1857,11 +1861,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D(Vector3d normal , double o
 			{
 				const Id& id = *it;
 
-				auto iter = nodes.getContainer().find(id);
+				auto iter = nodes.getEntity(id);
 				
-				if (iter != nodes.getContainer().end())
+				if (iter != nullptr)
 				{
-					Node* pNode = iter->second;
+					const Node* pNode = iter;
 					double p[] = { pNode->getCoordX(), pNode->getCoordY(), pNode->getCoordZ() };
 					double d = plane_equation(normal, origin, p);
 					if (clipSide == 1){
@@ -1905,11 +1909,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal , double o
 		{
 			const Id& id = *it;
 
-			auto iter = nodes.getContainer().find(id);
+			auto iter = nodes.getEntity(id);
 				
-			if (iter != nodes.getContainer().end())
+			if (iter != nullptr)
 			{
-				Node* pNode = iter->second;
+				const Node* pNode = iter;
 				vecid = pNode->getId();
 				vbElem[3*i + 0] = pNode->getCoordX();
 				vbElem[3*i + 1] = pNode->getCoordY();
@@ -2002,11 +2006,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal , double o
 			{
 				const Id& id = *it;
 
-				auto iter = nodes.getContainer().find(id);
+				auto iter = nodes.getEntity(id);
 				
-				if (iter != nodes.getContainer().end())
+				if (iter != nullptr)
 				{
-					Node* pNode = iter->second;
+					const Node* pNode = iter;
 					vecid = pNode->getId();
 					vertices[3*i + 0] = pNode->getCoordX();
 					vertices[3*i + 1] = pNode->getCoordY();
@@ -2220,11 +2224,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements1D(Vector3d normal, double di
 			{
 				const Id& id = *it;
 
-				auto iter = nodes.getContainer().find(id);
+				auto iter = nodes.getEntity(id);
 
-				if (iter != nodes.getContainer().end())
+				if (iter != nullptr)
 				{
-					Node* pNode = iter->second;
+					const Node* pNode = iter;
 					double p[] = { pNode->getCoordX(), pNode->getCoordY(), pNode->getCoordZ() };
 					double d = plane_parallel(normal, distance, origin, p, 1);
 					double d2 = plane_parallel(normal, distance, origin, p, 0);
@@ -2270,11 +2274,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements2D(Vector3d normal, double di
 		{
 			const Id& id = *it;
 
-			auto iter = nodes.getContainer().find(id);
+			auto iter = nodes.getEntity(id);
 
-			if (iter != nodes.getContainer().end())
+			if (iter != nullptr)
 			{
-				Node* pNode = iter->second;
+				const Node* pNode = iter;
 				vecid = pNode->getId();
 				vbElem[3 * i + 0] = pNode->getCoordX();
 				vbElem[3 * i + 1] = pNode->getCoordY();
@@ -2379,11 +2383,11 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D(Vector3d normal, double di
 		{
 			const Id& id = *it;
 
-			auto iter = nodes.getContainer().find(id);
+			auto iter = nodes.getEntity(id);
 
-			if (iter != nodes.getContainer().end())
+			if (iter != nullptr)
 			{
-				Node* pNode = iter->second;
+				const Node* pNode = iter;
 				vecid = pNode->getId();
 				vertices[3 * i + 0] = pNode->getCoordX();
 				vertices[3 * i + 1] = pNode->getCoordY();
@@ -3115,10 +3119,10 @@ void ModelDisplayGLWidget::repositioning(){
 						SId nid_content_right_leg;
 						if (m_meta.hasLandmark("three_yo_knee"))
 						{
-							SId idgroupe = m_meta.landmark("three_yo_knee").groupNode;
+							VId idgroupe = m_meta.landmark("three_yo_knee").get_groupNode();
 							//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 							for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-								nid_content_right_leg = fem.get<GroupNode>(*it)->get();
+								nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
 						}
 
 
@@ -3150,10 +3154,10 @@ void ModelDisplayGLWidget::repositioning(){
 						SId nid_content_right_leg;
 						if (m_meta.hasLandmark("right_flesh_leg"))
 						{
-							SId idgroupe = m_meta.landmark("right_flesh_leg").groupNode;
+                            VId idgroupe = m_meta.landmark("right_flesh_leg").get_groupNode();
 							//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 							for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-								nid_content_right_leg = fem.get<GroupNode>(*it)->get();
+								nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
 						}
 
 						main_repo.Right_Leg_Repositioning(flexion_angle, fem,  m_meta, &m_meta.m_hbm_contours);
@@ -3473,10 +3477,16 @@ void ModelDisplayGLWidget::repositioning(){
 			SId nid_content_right_foot;
 			if (m_meta.hasLandmark("Right_Foot"))
 			{
-				SId idgroupe = m_meta.landmark("Right_Foot").groupNode;
+
+
+
+
+
+
+				VId idgroupe = m_meta.landmark("Right_Foot").get_groupNode();
 				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content_right_foot = fem.get<GroupNode>(*it)->get();
+					nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 			}
 
 
@@ -5202,8 +5212,8 @@ void ModelDisplayGLWidget::addLandmark(const QString& m_name){
 		string val;
 		type = it->second.type();
 		VCoord allCoord;
-		SId IDs = it->second.node;
-		SId groupNode = it->second.groupNode;
+		VId IDs = it->second.node;
+		VId groupNode = it->second.get_groupNode();
 		switch (type)
 		{
 		case Landmark::Type::POINT:

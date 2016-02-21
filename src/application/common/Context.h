@@ -67,7 +67,7 @@ public:
      * \sa Context::operationWatcher
      */
     void setOperationSignals(bool model, bool target, bool environment);
-
+	
     /** The Context operationWatcher can be used in other modules to start lengthy operations.
      * \code{.cpp}
      * Context::instance().setOperationSignals(false, false, false);

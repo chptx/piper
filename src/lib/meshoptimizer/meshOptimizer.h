@@ -3,6 +3,7 @@
 
 #include "hbm/FEModel.h"
 #include "MeshMesquiteTag.h"
+#include "vtkPolyData.h"
 
 #ifdef WIN32
 #	ifdef meshoptimizer_EXPORTS
@@ -24,8 +25,24 @@ namespace piper {
         };
         class MESHOPTIMIZER_EXPORT meshOptimizer : public Mesquite2::Mesh{
         public:
-            int optmizeMesh_Untangle();
-            void optmizeMesh_ShapeSizeImprover();
+			// 3D smoothing
+            int optimizeMesh_Untangle();
+            void optimizeMesh_ShapeSizeImprover();
+
+			// 2D smoothing
+			/// <summary>
+			/// Smoothes the mesh surface using Laplace smoothing (see http://www.vtk.org/doc/nightly/html/classvtkSmoothPolyDataFilter.html).
+			/// </summary>
+			/// <param name="mesh">The mesh to smooth.</param>
+			void optimizeMesh_SurfaceLaplaceSmooth(vtkPolyData *mesh);
+
+			/// <summary>
+			/// Smoothes the mesh surface using vtkWindowedSincPolyDataFilter (see http://www.vtk.org/doc/nightly/html/classvtkWindowedSincPolyDataFilter.html).
+			/// </summary>
+			/// <param name="mesh">The mesh to smooth.</param>
+			/// <param name="useSelectiveSmoothing">If set to <c>true</c>, only vertices marked by 1 in the point data scalar array 
+			/// SELECTED_PRIMITIVES (macro defined in hbm/vtkSelectionTools.h) will be smoothed.</param>
+			void optimizeMesh_SurfaceTaubinSmooth(vtkPolyData *mesh, bool useSelectiveSmoothing);
 
         public:
             meshOptimizer() : myTags(new MeshMesquiteTag){};

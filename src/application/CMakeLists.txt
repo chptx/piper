@@ -10,6 +10,9 @@ link_directories(${Boost_LIBRARY_DIRS}) # should not be required ${Boost_LIBRARY
 find_package(PythonLibs REQUIRED)
 include_directories(${PYTHON_INCLUDE_PATH})
 
+find_package(VTK REQUIRED)
+include(${VTK_USE_FILE})
+
 include_directories(.)
 
 add_subdirectory(common)
@@ -17,6 +20,8 @@ add_subdirectory(common)
 set(HEADER_FILES
     module/check/Check.h
     module/sofaDisplay/SofaDisplay.h
+    module/vtkDisplay/QVTKFramebufferObjectItem.h
+    module/vtkDisplay/VtkDisplay.h
     module/kriging/Kriging.h
     module/scalingParameter/ScalingParameter.h
     module/meshOptimizing/meshOptimizing.h
@@ -36,6 +41,8 @@ set(SOURCE_FILES
     module/check/Check.cpp
     module/sofaDisplay/SofaDisplay.cpp
     module/kriging/Kriging.cpp
+    module/vtkDisplay/QVTKFramebufferObjectItem.cpp
+    module/vtkDisplay/VtkDisplay.cpp
     module/scalingParameter/ScalingParameter.cpp
     module/meshOptimizing/meshOptimizing.cpp
 	module/iitd/iitd.cpp
@@ -60,6 +67,7 @@ set(QML_FILES
     module/sofaDisplay/DisplayOptionsTab.qml
     module/sofaDisplay/DisplayToolsTab.qml
     module/sofaDisplay/QualityOptionsTab.qml
+    module/vtkDisplay/vtkDisplay.qml
     module/sofaPositioning/sofaPositioning.qml
     module/sofaPositioning/sofaDeforming.qml
 #    module/sofaPositioning/sofaPositioningFEM.qml
@@ -215,9 +223,9 @@ if(WIN32)
         QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms 
         QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
         SOFA_ROOT=${SOFA_ROOT}
-        PYTHONPATH=${PYTHON_DIR}/
-        PYTHONHOME=${PYTHON_DIR}/
-        PYTHONUSERBASE=${PYTHON_DIR}/")
+        PYTHONPATH=${PYTHON_DIR}
+        PYTHONHOME=${PYTHON_DIR}
+        PYTHONUSERBASE=${PYTHON_DIR}")
         # Configure the template file
         SET(USER_FILE piper.vcxproj.user)
         SET(OUTPUT_PATH ${CMAKE_CURRENT_BINARY_DIR}/${USER_FILE})
@@ -272,7 +280,7 @@ IF(WIN32 AND PIPER_BUNDLEINSTALL)
 	ENDIF()
 	
     # directories to look for dependencies
-   SET(DIRS  ${PYTHON_DIR} ${PYTHON_DIR}/DLLs ${SOFA_ROOT}/bin ${tinyxml2_BINARY_DIR}/\${BUILD_TYPE} ${hbm_BINARY_DIR}/\${BUILD_TYPE} ${piper-common_BINARY_DIR}/\${BUILD_TYPE} ${QT_LIBRARY_DIRS}  ${QT_BINARY_DIR} ${_qt5Core_install_prefix}/bin ${Boost_LIBRARY_DIRS} ${VTK_INSTALL_PREFIX}/bin ${Mesquite_BINARY_DIR} ${meshoptimizer_BINARY_DIR})
+   SET(DIRS  ${PYTHON_DIR} ${PYTHON_DIR}/DLLs ${SOFA_ROOT}/bin ${Piper_BINARY_DIR}/bin/\${BUILD_TYPE} ${QT_LIBRARY_DIRS}  ${QT_BINARY_DIR} ${_qt5Core_install_prefix}/bin ${Boost_LIBRARY_DIRS} ${VTK_INSTALL_PREFIX}/bin ${Mesquite_BINARY_DIR})
 
     # looking for dependencies and installing files
     INSTALL(CODE "

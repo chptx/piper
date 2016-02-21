@@ -11,12 +11,9 @@
 #	define HBM_EXPORT
 #endif
 
-#include "types.h"
-
-#include <string>
 #include <array>
 
-#include <tinyxml/tinyxml2.h>
+#include "BaseMetadata.h"
 
 namespace piper {
 namespace hbm {
@@ -29,7 +26,7 @@ static const std::array<std::string, 3> EntityContactType_str={{"NOTYPE","ATTACH
 *
 * @author Thomas Lemaire @date 2015
 */
-class HBM_EXPORT EntityContact {
+class HBM_EXPORT EntityContact: public BaseMetadata {
 public:
 
     /// Type of the contact
@@ -39,13 +36,12 @@ public:
                      SIZE }; // SIZE must be the last element
 
     EntityContact();
+    EntityContact(std::string const& name);
     EntityContact(tinyxml2::XMLElement* element);
 
     /// @todo
     void serializeXml(tinyxml2::XMLElement* element) const;
 
-    std::string const& name() const {return m_name;}
-    void setName(std::string const& name) {m_name = name;}
 
     Type type() const {return m_type;}
     void setType(Type type) {m_type = type;}
@@ -72,7 +68,6 @@ public:
 
 private:
 
-    std::string m_name;
     Type m_type;
     double m_thickness;
 	std::string m_entity1, m_entity2;

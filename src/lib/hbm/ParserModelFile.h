@@ -82,11 +82,8 @@ namespace piper {
 				ParserModelDescription m_modeldescription;
 				ParserContext m_context;
 
-				std::vector<std::string> parsefile(  FEModel* femodel, const std::string filename);
-				std::vector<std::string> updatefile( FEModel* femodel, const std::string& source, const std::string& target, std::vector<std::string> const& msg);
-
-				//void cleanParameter(  FEModel* femodel);
-
+				void parsefile(  FEModel* femodel, const std::string filename);
+				void updatefile( FEModel* femodel, const std::string& source, const std::string& target, std::vector<std::string> const& msg);
 
 			};
 

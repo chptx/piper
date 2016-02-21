@@ -16,6 +16,8 @@
 #define PI 3.1415926535897932384626433832795
 #include "Helper.h"
 
+using namespace std;
+
 namespace piper {
 namespace hbm {
 
@@ -125,6 +127,17 @@ bool Metadata::addJoint(EntityJoint const& joint) {
 	return ret.second;
 }
 
+Metadata::GenericMetadataCont const& Metadata::genericmetadatas() const
+{
+    return m_genmetadatas;
+}
+
+GenericMetadata& Metadata::genericmetadata(std::string const& name)
+{
+    // TODO check existence
+    return m_genmetadatas.at(name);
+}
+
 
 Metadata::LandmarkCont const& Metadata::landmarks() const
 {
@@ -166,6 +179,16 @@ bool Metadata::addInteractionControlPoint(InteractionControlPoint& ctrlPt){
             }
             return true;
         }
+}
+
+bool Metadata::hasGenericmetadata(const std::string& name) const {
+    return (m_genmetadatas.find(name) != m_genmetadatas.end());
+}
+
+bool Metadata::addGenericmetadata(GenericMetadata const& genmetadata)
+{
+    std::pair<GenericMetadataCont::iterator, bool> ret = m_genmetadatas.insert(std::make_pair(genmetadata.name(), genmetadata));
+    return ret.second;
 }
 
 bool Metadata::hasLandmark( const std::string& landmarkname) const {
@@ -263,6 +286,17 @@ void Metadata::read(std::string file)
     element = model.FirstChildElement("piper")->FirstChildElement("units");
     setLengthUnit(element->Attribute("length"));
 
+    // GenericMetadata
+    m_genmetadatas.clear();
+    element = model.FirstChildElement("piper")->FirstChildElement("genericmetadata");
+    while (element != nullptr) {
+        GenericMetadata g(element);
+        std::pair<GenericMetadataCont::iterator, bool> ret = m_genmetadatas.insert(std::make_pair(g.name(), g));
+        if (!ret.second)
+            std::cerr << "[WARNING] Duplicated genericmetadata ignored: " << g.name() << std::endl;
+        element = element->NextSiblingElement("genericmetadata");
+    }
+    
     // Landmarks
     m_landmarks.clear();
     element = model.FirstChildElement("piper")->FirstChildElement("landmark");
@@ -431,7 +465,13 @@ void Metadata::write(const std::string &file)
 		xmlPiper->InsertEndChild(element);
 	}
 	
-	
+    // generic metadata
+    for (GenericMetadataCont::const_iterator it = m_genmetadatas.begin(); it != m_genmetadatas.end(); ++it) {
+        element = model.NewElement("genericmetadata");
+        it->second.serializeXml(element);
+        xmlPiper->InsertEndChild(element);
+    }
+
 	// write tinyxml document
     model.SaveFile(file.c_str());
     if (model.Error()) {

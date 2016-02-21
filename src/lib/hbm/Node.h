@@ -30,7 +30,7 @@ namespace piper {
 		//class ModelReader;
 		class Node : public MeshComponent< Coord, Node> {
 			//friend class ModelReader;
-            friend class vtkUnstructuredGridPIPER;
+            friend class FEModelVTK;
 		public:
 			HBM_EXPORT Node();
 			HBM_EXPORT ~Node(){};
@@ -45,7 +45,9 @@ namespace piper {
 			HBM_EXPORT const double& getCoordX() const;
 			HBM_EXPORT const double& getCoordY() const;
 			HBM_EXPORT const double& getCoordZ() const;
-			HBM_EXPORT void setCoord(double& x, double& y, double& z);
+            HBM_EXPORT void setCoord(double& x, double& y, double& z) {
+                m_def << x , y , z;
+            }
 			void setCoord( const Coord& def);
 
 		protected:

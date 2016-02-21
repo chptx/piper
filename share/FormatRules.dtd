@@ -131,6 +131,7 @@
 		  repeat		CDATA						"1"
 		  separator		CDATA						"none"
 		  offsetrepeat  CDATA						#IMPLIED
+		  default		CDATA						#IMPLIED
 >
 
 <!-- parseAction -->

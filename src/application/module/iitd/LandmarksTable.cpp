@@ -2,7 +2,8 @@
 #include "common/message.h"
 using namespace piper::hbm;
 
-
+using namespace std;
+using namespace piper::hbm;
 
 namespace piper {
 	namespace iit {
@@ -117,8 +118,8 @@ namespace piper {
 					std::string val;
 					type = it->second.type();
 					VCoord allCoord;
-					SId IDs = it->second.node;
-					SId groupNode = it->second.groupNode;
+					VId IDs = it->second.node;
+					VId groupNode = it->second.get_groupNode();
 					switch (type)
 					{
 						case Landmark::Type::POINT:
@@ -145,8 +146,8 @@ namespace piper {
 					}
 					Node node;
 					for (auto it1 = groupNode.begin(); it1 != groupNode.end(); ++it1) {
-						SId currentGroupNode = m_fem.getGroupNode(*it1).get();
-						for (SId::const_iterator it2 = currentGroupNode.begin(); it2 != currentGroupNode.end(); ++it2){
+						VId currentGroupNode = m_fem.getGroupNode(*it1).get();
+						for (VId::const_iterator it2 = currentGroupNode.begin(); it2 != currentGroupNode.end(); ++it2){
 							node = m_fem.getNode(*it2);
 							std::cout << node.getId() << " :: " << node.getCoordX() << " :: " << node.getCoordY() << " :: " << node.getCoordZ() << "\n";
 						}

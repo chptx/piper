@@ -1,0 +1,161 @@
+#ifndef PIPER_HBM_VTKFEMODEL_H
+#define PIPER_HBM_VTKFEMODEL_H
+
+#ifdef WIN32
+#	ifdef hbm_EXPORTS
+#		define HBM_EXPORT __declspec( dllexport )
+#	else
+#		define HBM_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define HBM_EXPORT
+#endif
+
+
+#include <boost/container/map.hpp>
+#include "Metadata.h"
+#include "vtkUnstructuredGrid.h"
+#include "vtkSmartPointer.h"
+#include "vtkPolyData.h"
+#include "vtkPoints.h"
+
+namespace piper {
+    namespace hbm {
+
+		class HBM_EXPORT FEModel;
+
+		/**
+		* @brief A class to store a vtk representation of the Finite Element Model's geometry.
+		* It is intended for fast processing of purely geometrical querries on the model,
+		* it mimics (only) the necessarry functionality of hbm::FEModel class for such querries.
+		* 
+		*
+		* @author Erwan Jolivet, Tomas Janak @date 2015 (EJ), 2016 (TJ)
+		* \ingroup libhbm
+		* \ref piper::hbm::FEModel
+		*/
+		class HBM_EXPORT FEModelVTK   {
+			
+        public:	
+            FEModelVTK();
+			FEModelVTK(FEModel& femodel);
+			~FEModelVTK();
+
+            vtkUnstructuredGrid* getVTKMesh() {
+                return m_mesh;
+            };
+			
+			/// <summary>
+			/// Gets the list of entity meshes. Each entity is denoted by its name.
+			/// </summary>
+			/// <returns>List of entity meshes. Each entity is denoted by its name.</returns>
+			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> getVTKEntityMesh() {
+				return m_entitymesh;
+			};
+			
+			/// <summary>
+			/// Converts the FEModel into a vtk representation.
+			/// </summary>
+			/// <param name="femodel">The femodel to convert.</param>
+			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
+			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
+			/// If set to true, nodes will be extracted.</param>
+			void setMesh(FEModel& femodel, bool resetNodes);
+
+			/// <summary>
+			/// Converts each entity of the HumanBodyModel into a vtk representation and stores it. Unlike setMesh,
+			/// this does not create the return value for getVTKMesh, only for the getVTKEntityMesh!
+			/// </summary>
+			/// <param name="entities">List of entities of the FE model.</param>
+			/// <param name="fem">The femodel to convert.</param>
+			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
+			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
+			/// If set to true, nodes will be extracted.</param>
+			void setMeshAsEntities(Metadata::EntityCont const& entities, FEModel& fem, bool resetNodes);
+
+			/// <summary>
+			/// Converts a single selected entity of one FEModel to a vtk representation.
+			/// </summary>
+			/// <param name="entity">The entity to be convert.</param>
+			/// <param name="m_fem">The model that has all the entities.</param>
+			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
+			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
+			/// If set to true, nodes will be extracted.</param>
+			void addEntityMesh(Entity entity, FEModel& m_fem, bool resetNodes);
+			
+			/// <summary>
+			/// Creates a vtk representation of all the nodes of the selected FE model and stores them in the m_points variable.
+			/// </summary>
+			/// <param name="femodel">The FE model from which to extract the nodes.</param>
+			void setPoints(FEModel& femodel);
+
+            void read(std::string const& filename);
+            void write(std::string const& filename) const;
+			
+			/// <summary>
+			/// Extracts 2D elements (triangles and quads) from this instance of the grid and stores
+			/// them as a vtkPolyData, including connectivity and scalar attributes.
+			/// This in essence converts this FEModelVTK to vtkPolyData, assuming there are some 2D elements in the grid.
+			/// This does NOT create any new data and does NOT extract surface from 3D element-based model. Use extractSurface for that.
+			/// </summary>
+			/// <seealso cref="extractSurface" />
+			/// <returns>
+			/// vtkPolyData representation of the surface of this FEModelVTK -
+			/// vertex position data is shared between the returned object and this FEModelVTK,
+			/// so altering the returned object will alter this one as well. Do not dispose of the returned object, it will be disposed
+			/// together with this FEModelVTK (make your own copy of the polydata if you want to dispose of the un.grid but keep the polydata).
+			/// </returns>
+			vtkPolyData *get2DElements();
+			
+			/// <summary>
+			/// Uses vtkDataSetSurfaceFilter to extract the surface "shell" of the given unstructured grid.
+			/// NOT IMPLEMENTED YET
+			/// </summary>
+			/// <seealso cref="get2DElements" />
+			/// <returns>A newly created triangular mesh.</returns>
+			vtkPolyData *extractSurface();
+
+			
+			/// <summary>
+			/// Copies node positions from this FEModelVTK to the specified FEModel.
+			/// </summary>
+			/// <param name="femodel">The model that you want to update with new coordinates.</param>
+			void updateFEmodelNodes(FEModel* femodel);
+
+			
+			/// <summary>
+			/// Creates nodes as piper::hbm::Node instances based on the vertices of this FEModelVTK
+			/// and sets them to the specified model.
+			/// </summary>
+			/// <param name="femodel">The FE model to which the nodes will be assigned.</param>
+			void generateFEmodelElements(FEModel& femodel);
+
+
+			/// <summary>
+			/// Creates elements as piper::hbm::Element instances based on the cells of this FEModelVTK
+			/// and sets them to the specified model.
+			/// </summary>
+			/// <param name="femodel">The FE model to which the elements will be assigned.</param>
+			void generateFEmodelNodes(FEModel& femodel);
+
+        protected:
+            vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
+			boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_entitymesh;
+			vtkSmartPointer<vtkPolyData> m_2DElementMesh;
+
+			/// <summary>
+			/// Converts a single selected entity of one FEModel to a vtk representation. 
+			/// The only difference between this and addEnitityMesh is that it already assumes that m_fem->setMeshDef_INDEX() has already been called.
+			/// </summary>
+			/// <param name="entity">The entity to be convert.</param>
+			/// <param name="m_fem">The model that has all the entities.</param>
+			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
+			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
+			/// If set to true, nodes will be extracted.</param>
+			void addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes);
+        };
+
+    }
+}
+
+#endif // PIPER_HBM_VTKFEMODEL_H

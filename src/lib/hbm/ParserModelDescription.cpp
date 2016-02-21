@@ -22,141 +22,229 @@ namespace piper {
 				//
 				element = model.FirstChildElement("model_description");
 				TermDescription::parseXml( element);
-				//element = element->FirstChildElement();
-				//while (element!=nullptr) {// asso for piper entity
-				//	string cur=element->Value();
-				//	if (cur == "entity") {// asso for piper entity
-				//		AssociationEntity* newass=new AssociationEntity();
-				//		newass->parseXml( element);
-				//		context.association.push_back( newass);
-				//	}
-				//	if (cur == "landmarks" ){ //asso for landmark entity
-				//		AssociationLandmarks* newass=new AssociationLandmarks();
-				//		newass->parseXml( element);
-				//		context.association.push_back( newass);
-				//	}
-				//	if (cur == "controlPoint" ){ //asso for controlpoint entity
-				//		AssociationLandmarks* newass=new AssociationLandmarks();
-				//		newass->parseXml( element);
-				//		context.association.push_back( newass);
-				//	}
-				//	if (cur == "joint" ){ //asso for landmark entity
-				//		AssociationJoint* newass=new AssociationJoint();
-				//		newass->parseXml( element);
-				//		context.association.push_back( newass);
-				//	}
-				//	if (cur == "parameter" ){ //asso for modelparameter
-				//		Term* newterm = context.facTerm.Create( cur);
-				//		newterm->parseXml( element, &context);
-				//	}
-				//	element = element->NextSiblingElement();
-				//}
-				//
 			}
 
 
-			bool AssociationEntity::parseXml( tinyxml2::XMLElement* element) {
+            bool AssociationGenericMetadata::parseXml(tinyxml2::XMLElement* element) {
+                //type = TYPE::ENTITY;
+                name = element->Attribute("name");
+                std::string testname(name);
+                std::transform(name.begin(), name.end(), testname.begin(), ::tolower);
+                element = element->FirstChildElement("keyword");
+                keywordParseXml(element, key, vidkey);
+                if (testname == "auto")
+                    setAuto();
+                return true;
+            }
+            
+            void AssociationGenericMetadata::fillmetadata(FEModel* femodel, Metadata& metadata) {
+                if (key.size()>0) {
+                    GenericMetadata newgen;
+                    auto itt = vidkey.begin();
+                    // based on keyword, get type of mesh component
+                    for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
+                        for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
+                            GroupNode* gn = femodel->get<GroupNode>(*it, *itid);
+                            GroupGroups* gg = femodel->get<GroupGroups>(*it, *itid);
+                            GroupElements1D* g1d = femodel->get<GroupElements1D>(*it, *itid);
+                            GroupElements2D* g2d = femodel->get<GroupElements2D>(*it, *itid);
+                            GroupElements3D* g3d = femodel->get<GroupElements3D>(*it, *itid);
+                            if (gn == nullptr &&
+                                gg == nullptr &&
+                                g1d == nullptr &&
+                                g2d == nullptr &&
+                                g3d == nullptr) {
+                                stringstream str;
+                                str << "For entity: " << name << endl;
+                                str << " Group (" << itid->infoId() << ") is not defined in model" << endl;
+                                throw std::runtime_error(str.str().c_str());
+                            }
+                            if (g1d != nullptr) {
+                                if (!isAuto()) {
+                                    newgen.setName(name);
+                                    newgen.get_groupElement1D().push_back(g1d->getId());
+                                }
+                                else {
+                                    newgen.setName(g1d->getName());
+                                    newgen.get_groupElement1D().push_back(g1d->getId());
+                                }
+                            }
+                            else if (g2d != nullptr) {
+                                if (!isAuto()) {
+                                    newgen.setName(name);
+                                    newgen.get_groupElement2D().push_back(g2d->getId());
+                                }
+                                else {
+                                    newgen.setName(g2d->getName());
+                                    newgen.get_groupElement2D().push_back(g2d->getId());
+                                }
+                            }
+                            else if (g3d != nullptr) {
+                                if (!isAuto()) {
+                                    newgen.setName(name);
+                                    newgen.get_groupElement3D().push_back(g3d->getId());
+                                }
+                                else {
+                                    newgen.setName(g3d->getName());
+                                    newgen.get_groupElement3D().push_back(g3d->getId());
+                                }
+                            }
+                            else if (gn != nullptr) {
+                                if (!isAuto()) {
+                                    newgen.setName(name);
+                                    newgen.get_groupNode().push_back(gn->getId());
+                                }
+                                else {
+                                    newgen.setName(gn->getName());
+                                    newgen.get_groupElement3D().push_back(gn->getId());
+                                }
+                            }
+                            else if (gg != nullptr) {
+                                if (!isAuto()) {
+                                    newgen.setName(name);
+                                    VId& vgid = gg->get();
+                                    for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
+                                        if (femodel->get<GroupNode>(*itg) != nullptr)
+                                            newgen.get_groupNode().push_back(*itg);
+                                        else if (femodel->get<GroupElements1D>(*itg) != nullptr)
+                                            newgen.get_groupElement1D().push_back(*itg);
+                                        else if (femodel->get<GroupElements2D>(*itg) != nullptr)
+                                            newgen.get_groupElement2D().push_back(*itg);
+                                        else if (femodel->get<GroupElements3D>(*itg) != nullptr)
+                                            newgen.get_groupElement3D().push_back(*itg);
+                                    }
+                                }
+                                else {
+
+                                    newgen.setName(gg->getName());
+                                    VId& vgid = gg->get();
+                                    for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
+                                        if (femodel->get<GroupNode>(*itg) != nullptr)
+                                            newgen.get_groupNode().push_back(*itg);
+                                        else if (femodel->get<GroupElements1D>(*itg) != nullptr)
+                                            newgen.get_groupElement1D().push_back(*itg);
+                                        else if (femodel->get<GroupElements2D>(*itg) != nullptr)
+                                            newgen.get_groupElement2D().push_back(*itg);
+                                        else if (femodel->get<GroupElements3D>(*itg) != nullptr)
+                                            newgen.get_groupElement3D().push_back(*itg);
+                                    }
+                                }
+                            }
+                            if (isAuto()) {
+                                metadata.addGenericmetadata(newgen);
+                                newgen.get_groupNode().clear();
+                                newgen.get_groupElement1D().clear();
+                                newgen.get_groupElement2D().clear();
+                                newgen.get_groupElement3D().clear();
+                            }
+                        }
+                        itt++;
+                    }
+                    if (!isAuto())
+                        metadata.addGenericmetadata(newgen);
+                }
+            }
+
+
+
+            bool AssociationEntity::parseXml(tinyxml2::XMLElement* element) {
 				//type = TYPE::ENTITY;
 				name = element->Attribute("name");
                 std::string testname(name);
                 std::transform(name.begin(), name.end(), testname.begin(), ::tolower);
 				element = element->FirstChildElement("keyword");
-				entity_idf = keywordParseXml( element);
+				keywordParseXml( element, key, vidkey);
                 if (testname == "auto")
 					setAuto();
 				return true;
 			}
 
 			void AssociationEntity::fillmetadata( FEModel* femodel, Metadata& metadata) {
-				if (entity_idf.size()>0) {
+                if (key.size()>0) {
 					Entity newentity;
+                    auto itt = vidkey.begin();
 					// based on keyword, get type of mesh component
-					for (vector<detail::IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
-						if (!femodel->idExist<GroupGroups>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr()) &&
-							!femodel->idExist<GroupElements1D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr()) &&
-							!femodel->idExist<GroupElements2D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr()) && 
-							!femodel->idExist<GroupElements3D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
-							stringstream str;
-                            str << "For entity: " << name << endl;
-							str << " Group (" << it->infoId() <<") is not defined in model"<<endl;
-							throw std::runtime_error(str.str().c_str());
-						}
-						if (femodel->idExist<GroupElements1D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
-                            if (!isAuto()) {
-								newentity.setName( name);
-								newentity.groupElement1D.insert( femodel->get<GroupElements1D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
-								//metadata.addEntity( newentity);
-							}
-							else {
-								newentity.setName( femodel->get<GroupElements1D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getName());
-								newentity.groupElement1D.insert( femodel->get<GroupElements1D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
-								//metadata.addEntity( newentity);
-							}
-						}
-						else if (femodel->idExist<GroupElements2D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
-                            if (!isAuto()) {
-								newentity.setName( name);
-								newentity.groupElement2D.insert(femodel->get<GroupElements2D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
-								//metadata.addEntity( newentity);
-							}
-							else {
-								newentity.setName( femodel->get<GroupElements2D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getName());
-								newentity.groupElement2D.insert( femodel->get<GroupElements2D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
-								//metadata.addEntity( newentity);
-							}
-						}
-						else if (femodel->idExist<GroupElements3D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
-                            if (!isAuto()) {
-								newentity.setName( name);
-								newentity.groupElement3D.insert(femodel->get<GroupElements3D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
-								//metadata.addEntity( newentity);
-							}
-							else {
-								newentity.setName( femodel->get<GroupElements3D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getName());
-								newentity.groupElement3D.insert( femodel->get<GroupElements3D>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
-								//metadata.addEntity( newentity);
-							}
-						}
-						else if (femodel->idExist<GroupGroups>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
-                            if (!isAuto()) {
-								newentity.setName( name);
-								set<Id> vgid=femodel->get<GroupGroups>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->get();
-								for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
-									if (femodel->idExist<GroupNode>( *itg))
-										newentity.groupNode.insert( *itg);
-									else if (femodel->idExist<GroupElements1D>(*itg))
-										newentity.groupElement1D.insert( *itg);
-									else if (femodel->idExist<GroupElements2D>( *itg))
-										newentity.groupElement2D.insert( *itg);
-									else if (femodel->idExist<GroupElements3D>( *itg))
-										newentity.groupElement3D.insert( *itg);
-								}
-								//metadata.addEntity( newentity);
-							}
-							else {
+                    for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
+                        for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
 
-								newentity.setName( femodel->get<GroupGroups>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getName());
-								set<Id> vgid=femodel->get<GroupGroups>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->get();
-								for(set<Id>::const_iterator itg=vgid.begin(); itg!=vgid.end(); ++itg) {
-									if (femodel->idExist<GroupNode>( *itg))
-										newentity.groupNode.insert( *itg);
-									else if (femodel->idExist<GroupElements1D>(*itg))
-										newentity.groupElement1D.insert( *itg);
-									else if (femodel->idExist<GroupElements2D>( *itg))
-										newentity.groupElement2D.insert( *itg);
-									else if (femodel->idExist<GroupElements3D>( *itg))
-										newentity.groupElement3D.insert( *itg);
-								}
-								//metadata.addEntity( newentity);
-							}
-						}
-                        if (isAuto()) {
-							metadata.addEntity( newentity);
-							newentity.groupNode.clear();
-							newentity.groupElement1D.clear();
-							newentity.groupElement2D.clear();
-							newentity.groupElement3D.clear();
-						}
+                            GroupGroups* gg = femodel->get<GroupGroups>(*it, *itid);
+                            GroupElements1D* g1d = femodel->get<GroupElements1D>(*it, *itid);
+                            GroupElements2D* g2d = femodel->get<GroupElements2D>(*it, *itid);
+                            GroupElements3D* g3d = femodel->get<GroupElements3D>(*it, *itid);
+                            if (gg == nullptr &&
+                                g1d == nullptr &&
+                                g2d == nullptr &&
+                                g3d == nullptr) {
+                                stringstream str;
+                                str << "For entity: " << name << endl;
+                                str << " Group (" << itid->infoId() << ") is not defined in model" << endl;
+                                throw std::runtime_error(str.str().c_str());
+                            }
+                            if (g1d != nullptr) {
+                                if (!isAuto()) {
+                                    newentity.setName(name);
+                                    newentity.get_groupElement1D().push_back(g1d->getId());
+                                }
+                                else {
+                                    newentity.setName(g1d->getName());
+                                    newentity.get_groupElement1D().push_back(g1d->getId());
+                                }
+                            }
+                            else if (g2d != nullptr) {
+                                if (!isAuto()) {
+                                    newentity.setName(name);
+                                    newentity.get_groupElement2D().push_back(g2d->getId());
+                                }
+                                else {
+                                    newentity.setName(g2d->getName());
+                                    newentity.get_groupElement2D().push_back(g2d->getId());
+                                }
+                            }
+                            else if (g3d != nullptr) {
+                                if (!isAuto()) {
+                                    newentity.setName(name);
+                                    newentity.get_groupElement3D().push_back(g3d->getId());
+                                }
+                                else {
+                                    newentity.setName(g3d->getName());
+                                    newentity.get_groupElement3D().push_back(g3d->getId());
+                                }
+                            }
+                            else if (gg != nullptr) {
+                                if (!isAuto()) {
+                                    newentity.setName(name);
+                                    VId& vgid = gg->get();
+                                    for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
+                                        if (femodel->get<GroupElements1D>(*itg) != nullptr)
+                                            newentity.get_groupElement1D().push_back(*itg);
+                                        else if (femodel->get<GroupElements2D>(*itg) != nullptr)
+                                            newentity.get_groupElement2D().push_back(*itg);
+                                        else if (femodel->get<GroupElements3D>(*itg) != nullptr)
+                                            newentity.get_groupElement3D().push_back(*itg);
+                                    }
+                                }
+                                else {
+
+                                    newentity.setName(gg->getName());
+                                    VId& vgid = gg->get();
+                                    for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
+                                        if (femodel->get<GroupElements1D>(*itg) != nullptr)
+                                            newentity.get_groupElement1D().push_back(*itg);
+                                        else if (femodel->get<GroupElements2D>(*itg) != nullptr)
+                                            newentity.get_groupElement2D().push_back(*itg);
+                                        else if (femodel->get<GroupElements3D>(*itg) != nullptr)
+                                            newentity.get_groupElement3D().push_back(*itg);
+                                    }
+                                }
+                            }
+                            if (isAuto()) {
+                                metadata.addEntity(newentity);
+                                newentity.get_groupElement1D().clear();
+                                newentity.get_groupElement2D().clear();
+                                newentity.get_groupElement3D().clear();
+                            }
+                        }
+                        itt++;
 					}
                     if (!isAuto())
 						metadata.addEntity( newentity);
@@ -186,38 +274,43 @@ namespace piper {
 					return true;
 				}
 				element = element->FirstChildElement("keyword");
-				entity_idf = keywordParseXml( element);
+                keywordParseXml(element, key, vidkey);
                 if (testname == "auto")
 					setAuto();
 				return true;
 			}
 
 			void AssociationLandmarks::fillmetadata( FEModel* femodel, Metadata& metadata) {
-				if (entity_idf.size()>0) {
-                    if ((!isAuto()) && (entity_idf.size() == 1)) {
-						if (!femodel->idExist<GroupNode>( entity_idf.begin()->m_k(), entity_idf.begin()->m_id().m_id(), entity_idf.begin()->m_id().m_idstr())) {
+                if (key.size()>0) {
+                    if ((!isAuto()) && (key.size() == 1)) {
+                        if (femodel->get<GroupNode>(*key.begin(), *vidkey.begin()->begin()) == nullptr) {
 							stringstream str;
                             str << "For landmarks: " << name << endl;
-							str << " Group (" << entity_idf.begin()->infoId() <<") is not defined in model"<<endl;
+                            str << " Group (" << *key.begin() << " - " << vidkey.begin()->begin()->infoId() << ") is not defined in model" << endl;
 							throw std::runtime_error(str.str().c_str());
 						}
 						Landmark newlandmark(name, m_typelandmark);
-						newlandmark.groupNode.insert(femodel->get<GroupNode>( entity_idf.begin()->m_k(), entity_idf.begin()->m_id().m_id(), entity_idf.begin()->m_id().m_idstr())->getId());
+                        newlandmark.get_groupNode().push_back(femodel->get<GroupNode>(*key.begin(), *vidkey.begin()->begin())->getId());
 						metadata.addLandmark(newlandmark);
 					}
 					else {
-						for (vector<detail::IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
-							if (!femodel->idExist<GroupNode>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
-								stringstream str;
-                                str << "For landmarks: " << name << endl;
-								str << " Group (" << it->infoId() <<") is not defined in model"<<endl;
-								throw std::runtime_error(str.str().c_str());
-							}
-                            std::string _name = femodel->get<GroupNode>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getName();
-							Landmark newlandmark(_name, m_typelandmark);
-							newlandmark.groupNode.insert( femodel->get<GroupNode>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
-							metadata.addLandmark(newlandmark);
-						}
+                        auto itt = vidkey.begin();
+                        for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
+                            for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
+                                GroupNode* cur = femodel->get<GroupNode>(*it, *itid);
+                                if (cur == nullptr) {
+                                    stringstream str;
+                                    str << "For landmarks: " << name << endl;
+                                    str << " Group (" << *it << " - " << itid->infoId() << ") is not defined in model" << endl;
+                                    throw std::runtime_error(str.str().c_str());
+                                }
+                                std::string _name = cur->getName();
+                                Landmark newlandmark(_name, m_typelandmark);
+                                newlandmark.get_groupNode().push_back(cur->getId());
+                                metadata.addLandmark(newlandmark);
+                            }
+                            itt++;
+                        }
                     }
 				}
 			}
@@ -228,34 +321,33 @@ namespace piper {
 				_ctrlPtRole = std::string(element->Attribute("role"));
 
 				element = element->FirstChildElement("keyword");
-				entity_idf = keywordParseXml( element);
+                keywordParseXml(element, key, vidkey);
 
 				return true;
 			}
 
 			void AssociationControlPoint::fillmetadata( FEModel* femodel, Metadata& metadata) {
-				if (entity_idf.size()>0) {         
+                if (key.size()>0) {
 					SId idgn;
-					for (vector<detail::IdFormat>::const_iterator it=entity_idf.begin(); it!=entity_idf.end(); ++it) {
-						if (!femodel->idExist<GroupNode>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())) {
-							stringstream str;
-                            str << "For controlpoint: " << _id << endl;
-							str << " Group (" << it->infoId() <<") is not defined in model"<<endl;
-							throw std::runtime_error(str.str().c_str());
-						}
-						idgn.insert( femodel->get<GroupNode>( it->m_k(), it->m_id().m_id(), it->m_id().m_idstr())->getId());
+                    auto itt = vidkey.begin();
+                    for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
+                        for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
+                            GroupNode* cur = femodel->get<GroupNode>(*it, *itid);
+                            if (cur == nullptr) {
+                                stringstream str;
+                                str << "For controlpoint: " << _id << endl;
+                                str << " Group (" << *it << " - " << itid->infoId() << ") is not defined in model" << endl;
+                                throw std::runtime_error(str.str().c_str());
+                            }
+                            idgn.insert(cur->getId());
+                        }
+                        itt++;
 					}
-
-					//	SId idgn;
-					//	for (set<Id>::const_iterator it=entity_id.begin(); it!=entity_id.end(); ++it)
-					//		idgn.insert( *it);
-
 					InteractionControlPoint ctrlPt(idgn);
 					ctrlPt.reSetControlPtId(_id);
-					ctrlPt.setControlPointRole(_ctrlPtRole.c_str());// name, m_typelandmark, idgn);
+					ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
 					ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
 					metadata.addInteractionControlPoint( ctrlPt);
-
 				}
 			}
 
@@ -264,31 +356,29 @@ namespace piper {
 				name = element->Attribute("name");
 				entityA = element->FirstChildElement("entity_master")->Attribute("name");
 				entityB = element->FirstChildElement("entity_slave")->Attribute("name");
-				vector<detail::IdFormat> tmpidf;
+				vector<vector<IdKey>> tmpidkey;
+                vector<string> tmpkey;
 				if (element->FirstChildElement("entity_master")->FirstChildElement("setFrame")->Attribute("type","global")) {
 					typeFrameA = "global";
-					tmpidf = keywordParseXml( element->FirstChildElement("entity_master")->FirstChildElement("setFrame")->FirstChildElement("keyword"));
-					idFrameA = tmpidf[0];
-					tmpidf.clear();
 				}
 				else
 				{
 					typeFrameA = "local";
-					tmpidf = keywordParseXml( element->FirstChildElement("entity_master")->FirstChildElement("setFrame")->FirstChildElement("keyword"));
-					idFrameA = tmpidf[0];
-					tmpidf.clear();
 				}
+                keywordParseXml(element->FirstChildElement("entity_master")->FirstChildElement("setFrame")->FirstChildElement("keyword"), tmpkey, tmpidkey);
+                keyFrameA = tmpkey[0];
+                idFrameA = tmpidkey[0][0];
+
 				if (element->FirstChildElement("entity_slave")->FirstChildElement("setFrame")->Attribute("type","global")) {
 					typeFrameB = "global";
-					tmpidf = keywordParseXml( element->FirstChildElement("entity_slave")->FirstChildElement("setFrame")->FirstChildElement("keyword"));
-					idFrameB = tmpidf[0];
 				}
 				else
 				{
 					typeFrameB = "local";
-					tmpidf = keywordParseXml( element->FirstChildElement("entity_slave")->FirstChildElement("setFrame")->FirstChildElement("keyword"));
-					idFrameB = tmpidf[0];
 				}
+                keywordParseXml(element->FirstChildElement("entity_slave")->FirstChildElement("setFrame")->FirstChildElement("keyword"), tmpkey, tmpidkey);
+                keyFrameB = tmpkey[0];
+                idFrameB = tmpidkey[0][0];
 
 				parseValue(dof, element->FirstChildElement("setDof"));
 				if (dof.size()!=6) {
@@ -317,55 +407,59 @@ namespace piper {
 				newJoint.setEntity1( entityA);
 				newJoint.setEntity2( entityB);
 				if (typeFrameA=="local") {
-					if (!femodel->idExist<Frame>( idFrameA.m_k(), idFrameA.m_id().m_id(), idFrameA.m_id().m_idstr())) {
+                    Frame* cur = femodel->get<Frame>(keyFrameA, idFrameA);
+                    if (cur == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
-						str << " Frame (" << idFrameA.infoId() <<") is not defined in model"<<endl;
+                        str << " Frame (" << keyFrameA << " - " << idFrameA.infoId() << ") is not defined in model" << endl;
 						throw std::runtime_error(str.str().c_str());
 					}
-					newJoint.setEntity1FrameId( femodel->get<Frame>( idFrameA.m_k(), idFrameA.m_id().m_id(), idFrameA.m_id().m_idstr())->getId());
+                    newJoint.setEntity1FrameId(cur->getId());
 				}
 				else {
-					if (!femodel->idExist<Node>( idFrameA.m_k(), idFrameA.m_id().m_id(), idFrameA.m_id().m_idstr())) {
+                    Node* cur = femodel->get<Node>(keyFrameA, idFrameA);
+                    if (cur  == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
-						str << " Node (" << idFrameA.infoId() <<") is not defined in model"<<endl;
+                        str << " Node (" << keyFrameA << " - " << idFrameA.infoId() << ") is not defined in model" << endl;
 						throw std::runtime_error(str.str().c_str());
 					}
 					// add global frame in the femodel
 					Frame* frglobal = new Frame();
 					//Frame* frglobal = new Frame( "CreatedFrame", name);
-					frglobal->setOrigin( femodel->get<Node>( idFrameA.m_k(), idFrameA.m_id().m_id(), idFrameA.m_id().m_idstr())->getId());
-					femodel->registerComponent(frglobal, "CreatedFrame", name);
+                    frglobal->setOrigin(cur->getId());
+					femodel->set(frglobal, "CreatedFrame", IdKey(name));
 					newJoint.setEntity1FrameId( frglobal->getId());
 				}
 				//
 				if (typeFrameB=="local") {
-					if (!femodel->idExist<Frame>( idFrameB.m_k(), idFrameB.m_id().m_id(), idFrameB.m_id().m_idstr())) {
+                    Frame* cur = femodel->get<Frame>(keyFrameB, IdKey(idFrameB));
+                    if (cur == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
-						str << " Frame (" << idFrameB.infoId() <<") is not defined in model"<<endl;
+                        str << " Frame (" << keyFrameB << " - " << idFrameB.infoId() << ") is not defined in model" << endl;
 						throw std::runtime_error(str.str().c_str());
 					}
-					newJoint.setEntity2FrameId( femodel->get<Frame>( idFrameB.m_k(), idFrameB.m_id().m_id(), idFrameB.m_id().m_idstr())->getId());
+                    newJoint.setEntity2FrameId(cur->getId());
 				}
 				else {
-					if (!femodel->idExist<Node>( idFrameB.m_k(), idFrameB.m_id().m_id(), idFrameB.m_id().m_idstr())) {
+                    Node* cur = femodel->get<Node>(keyFrameB, idFrameB);
+                    if (cur == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
-						str << " Node (" << idFrameB.infoId() <<") is not defined in model"<<endl;
+                        str << " Node (" << keyFrameB << " - " << idFrameB.infoId() << ") is not defined in model" << endl;
 						throw std::runtime_error(str.str().c_str());
 					}
 					if (idFrameB!=idFrameA) {
 						// add global frame in the femodel
 						Frame* frglobal = new Frame();
 						//Frame* frglobal = new Frame( "CreatedFrame", name+"_slave");
-						frglobal->setOrigin( femodel->get<Node>( idFrameB.m_k(), idFrameB.m_id().m_id(), idFrameB.m_id().m_idstr())->getId());
-						femodel->registerComponent(frglobal, "CreatedFrame", name + "_slave");
+                        frglobal->setOrigin(cur->getId());
+						femodel->set(frglobal, "CreatedFrame", IdKey(name + "_slave"));
 						newJoint.setEntity2FrameId( frglobal->getId());
 					}
 					else {
-						newJoint.setEntity2FrameId(  femodel->get<Frame>( "CreatedFrame",name)->getId());
+						newJoint.setEntity2FrameId(  femodel->get<Frame>( "CreatedFrame",IdKey(name))->getId());
 					}
 				}
 
@@ -388,7 +482,7 @@ namespace piper {
 				std::transform(source.begin(), source.end(), source.begin(), ::tolower);
 				if (element->FirstChildElement("keyword")) {
 					element = element->FirstChildElement("keyword");
-					parameterdescr = keywordParseXml( element);
+                    keywordParseXml(element, key, vidkey);
 				}
 				//else { //an empty element mean we keep all occurence for this parameter
 				//	vector<IdFormat> vidf;
@@ -400,54 +494,35 @@ namespace piper {
 			void Associationparameter::fillmetadata( FEModel* femodel, Metadata& metadata) {
 				std::map<std::string, SId> parameterRequired;
 				SId sid;
-				if (!parameterdescr.empty()) {
-					for (vector<detail::IdFormat>::const_iterator itt = parameterdescr.begin(); itt != parameterdescr.end(); ++itt) {
-						if (femodel->idExist<FEModelParameter>(itt->m_k(), itt->m_id().m_id(), itt->m_id().m_idstr()))
-							sid.insert(femodel->get<FEModelParameter>(itt->m_k(), itt->m_id().m_id(), itt->m_id().m_idstr())->getId());
-						else if (itt->m_id().m_id()==-1 && itt->m_id().m_idstr() =="none") {
-							VId vtmp = femodel->m_registorModelparameter.getIdfromIdFormat(itt->m_k());
-							sid.insert(vtmp.begin(), vtmp.end());
-						}
-						else {
-							stringstream str;
-                            str << "For parameter: " << name << endl;
-							str << " Parameter " << source << " is not defined in keyword " << itt->infoId() << endl;
-							throw std::runtime_error(str.str().c_str());
-						}
-					}
-				}
-				HbmParameter newParam(name);
-				newParam.setSource(source);
-				std::copy(sid.begin(), sid.end(), std::back_inserter(newParam.FEparameters));
-				metadata.addHbmparameter(newParam);
-
-
-				//parameterRequired[name] = sid;
-				////
-				//VId paramid=femodel->getParameters().listId();
-				//VId idtodelete;
-				//for (VId::const_iterator it=paramid.begin(); it!=paramid.end(); ++it) {
-				//	FEModelParameter* paramcur= femodel->get<FEModelParameter>( *it);
-				//	Id curid=*it;
-				//	set<string> names = paramcur->getListParameterNames();
-				//	for (set<string>::const_iterator itt=names.begin(); itt!=names.end(); ++itt) {
-				//		string curname=*itt;
-				//		// check if this param is required for this id
-				//		if (parameterRequired.find( curname) != parameterRequired.end())
-				//			if ((parameterRequired[curname].size() != 0) && 
-				//				( std::find(parameterRequired[curname].begin(), parameterRequired[curname].end(), curid) ==  parameterRequired[curname].end())) {
-				//					paramcur->deleteParam( curname);
-				//			}
-				//	}
-				//	if (paramcur->size() == 0)
-				//		idtodelete.push_back( curid);
-				//}
-				//if (idtodelete.size() > 0) {
-				//	for (VId::const_iterator it = idtodelete.begin(); it!=idtodelete.end(); ++it) {
-				//		femodel->deleteComponent<FEModelParameter>(*it);
-				//	}
-				//}
-			}
+                if (!key.empty()) {
+                    // based on keyword, get type of mesh component
+                    auto itt = vidkey.begin();
+                    for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
+                        if (itt->size() > 0) {
+                            for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
+                                FEModelParameter* cur = femodel->get<FEModelParameter>(*it, *itid);
+                                if (cur != nullptr)
+                                    sid.insert(cur->getId());
+                                else {
+                                    stringstream str;
+                                    str << "For parameter: " << name << endl;
+                                    str << " Parameter " << source << " is not defined in keyword " << *it << " - " << itid->infoId() << endl;
+                                    throw std::runtime_error(str.str().c_str());
+                                }
+                            }
+                        }
+                        else {
+                            VId vtmp = femodel->m_registorModelparameter.getIdfromIdFormat(*it);
+                            sid.insert(vtmp.begin(), vtmp.end());
+                        }
+                        itt++;
+                    }
+                }
+                HbmParameter newParam(name);
+                newParam.setSource(source);
+                std::copy(sid.begin(), sid.end(), std::back_inserter(newParam.FEparameters));
+                metadata.addHbmparameter(newParam);
+            }
 
 			AssociationContact::AssociationContact(): keepthickness(false), thickness(0.0) {}
 
@@ -462,14 +537,20 @@ namespace piper {
 					}
 				}
 				entity1 = element->FirstChildElement("entity_contact_1")->Attribute("name");
-				std::vector< detail::IdFormat> vidf = keywordParseXml( element->FirstChildElement("entity_contact_1")->FirstChildElement("setGroup")->FirstChildElement("keyword"));
-				group1 = vidf[0];
-				vidf.clear();
+                vector<vector<IdKey>> tmpidkey;
+                vector<string> tmpkey;
+                keywordParseXml(element->FirstChildElement("entity_contact_1")->FirstChildElement("setGroup")->FirstChildElement("keyword"), tmpkey, tmpidkey);
+                key1 = tmpkey[0];
+                id1 = tmpidkey[0][0];
+                tmpidkey.clear();
+                tmpkey.clear();
 				entity2 = element->FirstChildElement("entity_contact_2")->Attribute("name");
-				vidf = keywordParseXml( element->FirstChildElement("entity_contact_2")->FirstChildElement("setGroup")->FirstChildElement("keyword"));
-				group2 = vidf[0];
-				vidf.clear();	
-				return true;
+                keywordParseXml(element->FirstChildElement("entity_contact_2")->FirstChildElement("setGroup")->FirstChildElement("keyword"), tmpkey, tmpidkey);
+                key2 = tmpkey[0];
+                id2 = tmpidkey[0][0];
+                tmpidkey.clear();
+                tmpkey.clear();
+                return true;
 			}
 
 			void AssociationContact::fillmetadata( FEModel* femodel, Metadata& metadata) {
@@ -480,10 +561,12 @@ namespace piper {
 					newContact.setkeepThickness();
 				if (!keepthickness)
 					newContact.setThickness( thickness);
-				if ( femodel->idExist<GroupNode>( group1.m_k(), group1.m_id().m_id(), group1.m_id().m_idstr()))
-					newContact.setEntity1( entity1, femodel->get<GroupNode>( group1.m_k(), group1.m_id().m_id(), group1.m_id().m_idstr())->getId() );
-				if ( femodel->idExist<GroupNode>( group2.m_k(), group2.m_id().m_id(), group2.m_id().m_idstr()))
-					newContact.setEntity2( entity2, femodel->get<GroupNode>( group2.m_k(), group2.m_id().m_id(), group2.m_id().m_idstr())->getId() );
+                GroupNode* cur = femodel->get<GroupNode>(key1, id1);
+                if (cur != nullptr)
+                    newContact.setEntity1(entity1, cur->getId());
+                cur = femodel->get<GroupNode>(key2, id2);
+                if (cur != nullptr)
+                    newContact.setEntity2(entity2, cur->getId());
 				metadata.addContact(newContact);
 			}
 

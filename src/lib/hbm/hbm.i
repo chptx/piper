@@ -22,6 +22,7 @@
 #include "HumanBodyModel.h"
 #include "Metadata.h"
 #include "FEModel.h"
+#include "BaseMetadata.h"
 #include "Entity.h"
 #include "EntityJoint.h"
 #include "EntityContact.h"
@@ -37,6 +38,7 @@ namespace std {
 %template(JointCont)  std::map<std::string, piper::hbm::EntityJoint>;
 %template(ContactCont) std::map<std::string, piper::hbm::EntityContact>;
 %template(SId) std::set<unsigned int>;
+%template(VId) std::vector<unsigned int>;
 %template(Vecd) std::vector<double>;
 %template(Vecb) std::vector<bool>;
 %template(Vecstr) std::vector<std::string>;
@@ -57,6 +59,7 @@ namespace hbm {
 
 typedef unsigned int Id;
 typedef std::set<Id> SId;
+typedef std::vector<Id> VId;
 typedef Eigen::Vector3d Coord;
 %eigen_typemaps(piper::hbm::Coord)
 
@@ -72,24 +75,35 @@ public:
 
 };
 
-class Entity {
-public:
+%nodefaultctor BaseMetadata;
+%nodefaultdtor BaseMetadata;
 
-    std::string const& name() const;
+class BaseMetadata {
+public:
+    std::string const& name() const;    
+};
+  
+%nodefaultctor BaseMetadataGroup;
+%nodefaultdtor BaseMetadataGroup;
+
+class BaseMetadataGroup : public BaseMetadata {
+  
+};
+  
+class Entity : public BaseMetadataGroup {
+public:
 
     std::vector<double> getOneVertex(piper::hbm::FEModel const* fem) const;
-
-    piper::hbm::SId groupNode;
-    piper::hbm::SId groupElement1D;
-    piper::hbm::SId groupElement2D;
-    piper::hbm::SId groupElement3D;
-    piper::hbm::SId groupGroup;
+    
+    piper::hbm::VId get_groupElement1D();
+    piper::hbm::VId get_groupElement2D();
+    piper::hbm::VId get_groupElement3D();
+    piper::hbm::VId get_groupGroup();
 };
 
-class EntityJoint {
+class EntityJoint : public BaseMetadata {
 public:
 
-    std::string const& name() const;
     std::string const& getEntity1() const;
     std::string const& getEntity2() const;
     piper::hbm::Id const& getEntity1FrameId() const;
@@ -178,11 +192,12 @@ public:
  int getControlPointRole();
 };
 
-class Landmark {
+class Landmark : public BaseMetadataGroup {
 public: 
 
- std::string name();
  piper::hbm::Coord position(FEModel const& fem) const;
+
+piper::hbm::VId get_groupNode();
 
 };
 

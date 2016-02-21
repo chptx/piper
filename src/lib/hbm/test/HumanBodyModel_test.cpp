@@ -41,7 +41,9 @@ TEST(HumanBodyModel_test, setSource) {
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 	EXPECT_EQ(4, hbm.metadata().landmarks().size());
-	EXPECT_EQ(3, hbm.metadata().joints().size());
+    EXPECT_EQ(3, hbm.metadata().joints().size());
+    EXPECT_EQ(4, hbm.metadata().hbmParameters().size());
+    EXPECT_EQ(3, hbm.metadata().genericmetadatas().size());
 }
 
 TEST(HumanBodyModel_test, new_model_parse) {
@@ -53,14 +55,12 @@ TEST(HumanBodyModel_test, new_model_parse) {
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	// entities
 	EXPECT_EQ(4, hbm.metadata().entities().size());
-	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").groupElement1D.size());
-	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").groupElement2D.size());
-	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").groupElement3D.size());
-	EXPECT_EQ(0, hbm.metadata().entity("Entity_4_Auto").groupNode.size());
-	EXPECT_EQ(0, hbm.metadata().entity("Entity_2").groupElement1D.size());
-	EXPECT_EQ(2, hbm.metadata().entity("Entity_2").groupElement2D.size());
-	EXPECT_EQ(0, hbm.metadata().entity("Entity_2").groupElement3D.size());
-	EXPECT_EQ(0, hbm.metadata().entity("Entity_2").groupNode.size());
+	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").get_groupElement1D().size());
+    EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").get_groupElement2D().size());
+    EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").get_groupElement3D().size());
+    EXPECT_EQ(0, hbm.metadata().entity("Entity_2").get_groupElement1D().size());
+    EXPECT_EQ(2, hbm.metadata().entity("Entity_2").get_groupElement2D().size());
+    EXPECT_EQ(0, hbm.metadata().entity("Entity_2").get_groupElement3D().size());
 	//landmarks
 	EXPECT_EQ(4, hbm.metadata().landmarks().size());
 	EXPECT_TRUE( hbm.metadata().hasLandmark("LandMark_1_point"));
@@ -71,7 +71,7 @@ TEST(HumanBodyModel_test, new_model_parse) {
 	EXPECT_TRUE( hbm.metadata().landmark("Landmark_2").type()==Landmark::Type::SPHERE);
     EXPECT_TRUE(hbm.metadata().hasLandmark("Landmark_3"));
     EXPECT_TRUE(hbm.metadata().landmark("Landmark_3").type() == Landmark::Type::IITD_WORKAROUND_GOUPNODE);
-    EXPECT_TRUE(hbm.metadata().landmark("Landmark_3").groupNode.size() == 1);
+    EXPECT_TRUE(hbm.metadata().landmark("Landmark_3").get_groupNode().size() == 1);
     Coord coord = hbm.metadata().landmark("Landmark_3").position(hbm.fem());
     EXPECT_NEAR(coord[0] , 410.141, 1e-3);
     EXPECT_NEAR(coord[1], -155.623, 1e-3);
@@ -108,6 +108,17 @@ TEST(HumanBodyModel_test, new_model_parse) {
     EXPECT_EQ(7, hbm.metadata().contact("contact_2").group2());
 	EXPECT_FALSE( hbm.metadata().contact("contact_2").keepThickness());
     EXPECT_DOUBLE_EQ(0.5, hbm.metadata().contact("contact_2").thickness());
+    // generic metadata
+    EXPECT_EQ(3, hbm.metadata().genericmetadatas().size());
+    EXPECT_EQ(1, hbm.metadata().genericmetadata("Gen_1").get_groupNode().size());
+    EXPECT_EQ(1, hbm.metadata().genericmetadata("Gen_1").get_groupElement1D().size());
+    EXPECT_EQ(1, hbm.metadata().genericmetadata("Gen_1").get_groupElement2D().size());
+    EXPECT_EQ(1, hbm.metadata().genericmetadata("Gen_1").get_groupElement3D().size());
+    EXPECT_EQ(0, hbm.metadata().genericmetadata("group1D").get_groupNode().size());
+    EXPECT_EQ(1, hbm.metadata().genericmetadata("group1D").get_groupElement1D().size());
+    EXPECT_EQ(0, hbm.metadata().genericmetadata("group1D").get_groupElement2D().size());
+    EXPECT_EQ(0, hbm.metadata().genericmetadata("group1D").get_groupElement3D().size());
+
 
 }
 
@@ -164,12 +175,12 @@ TEST(HumanBodyModel_test, new_write_read)
 
 
 	EXPECT_EQ(nbNode, hbm2.fem().getNbNode());
-	Id id;
-	EXPECT_TRUE(hbm2.fem().getCorrespondingId<Node>(id, "*NODE", 7020563, "none"));
+    Node* nd = hbm2.fem().get<Node>("*NODE", IdKey(7020563));
+    EXPECT_TRUE(nd!=nullptr);
 	//EXPECT_TRUE(Node::searchId(id, "*NODE", 7020563));
-	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( "*NODE",7020563)->getCoordX() - coordX));
-	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( "*NODE",7020563)->getCoordY() - coordY));
-	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( "*NODE",7020563)->getCoordZ() - coordZ));
+    EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020563))->getCoordX() - coordX));
+    EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020563))->getCoordY() - coordY));
+    EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020563))->getCoordZ() - coordZ));
 	EXPECT_EQ(nbElement1D, hbm2.fem().getNbElement1D());
 	EXPECT_EQ(nbElement2D, hbm2.fem().getNbElement2D());
 	EXPECT_EQ(nbElement3D, hbm2.fem().getNbElement3D());
@@ -196,8 +207,8 @@ TEST(getEntityEnvelop, HumanBodyModel_test) {
 	Entity const& entity = hbm.metadata().entity("Entity_4_Auto");
 
 	std::vector<ElemDef> v3d, v2d;
-	for (auto it = entity.groupElement3D.begin(); it != entity.groupElement3D.end(); ++it) {
-		SId sid = hbm.fem().getGroupElements3D(*it).get();
+    for (auto it = entity.get_groupElement3D().begin(); it != entity.get_groupElement3D().end(); ++it) {
+		VId sid = hbm.fem().getGroupElements3D(*it).get();
 		for(auto it=sid.begin(); it!=sid.end(); ++it) {
 			v3d.push_back( hbm.fem().getElement3D(*it).get());	
 		}
@@ -267,12 +278,12 @@ TEST(HumanBodyModel_test, updated_model)
 
 
 	EXPECT_EQ(nbNode, hbm2.fem().getNbNode());
-	Id id;
-	EXPECT_TRUE(hbm2.fem().getCorrespondingId<Node>(id, "*NODE", 7020563, "none"));
-	//EXPECT_TRUE(Node::searchId(id, "*NODE", 7020563));
-	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( "*NODE",7020563)->getCoordX() - coordX));
-	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( "*NODE",7020563)->getCoordY() - coordY));
-	EXPECT_GE(1e-5,std::abs(hbm2.fem().get<Node>( "*NODE",7020563)->getCoordZ() - coordZ));
+    Node* nd = hbm2.fem().get<Node>("*NODE", IdKey(7020563));
+    EXPECT_TRUE(nd != nullptr);
+    //EXPECT_TRUE(Node::searchId(id, "*NODE", 7020563));
+    EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020563))->getCoordX() - coordX));
+    EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020563))->getCoordY() - coordY));
+    EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020563))->getCoordZ() - coordZ));
 	EXPECT_EQ(nbElement1D, hbm2.fem().getNbElement1D());
 	EXPECT_EQ(nbElement2D, hbm2.fem().getNbElement2D());
 	EXPECT_EQ(nbElement3D, hbm2.fem().getNbElement3D());

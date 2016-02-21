@@ -12,7 +12,7 @@ std::vector<unsigned int> getEntityNodesIndex(std::string const& entityName, pip
     piper::hbm::HumanBodyModel const& model = project().model();
     piper::hbm::Entity const& entity = model.metadata().entity(entityName);
 
-    piper::hbm::SId const& nodesId = model.fem().getGroupNode(groupId).get();
+    piper::hbm::VId const& nodesId = model.fem().getGroupNode(groupId).get();
     std::map<piper::hbm::Id, unsigned int> const& nodesIdToIndex = entity.getEnvelopNodesToIndexMap(model.fem());
 
     // fill the index vector
