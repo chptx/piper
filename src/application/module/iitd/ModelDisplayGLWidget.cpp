@@ -3283,10 +3283,29 @@ void ModelDisplayGLWidget::repositioning(){
 
 //@		main_repo.CubicBezier(fem1,m_meta);
 
-		main_repo.Left_Foot_Repos(flexion_angle, fem1, m_meta);
+
+		SId nid_content_right_leg;
+		if (m_meta.hasGenericmetadata("right_flesh_leg"))
+		{
+			std::cout << "yes";
+			
+			VId idgroupe = m_meta.genericmetadata("right_flesh_leg").get_groupNode();
+			std::cout << idgroupe.size() << std::endl;
+			idgroupe = m_meta.genericmetadata("right_flesh_leg").get_groupGroup();
+			std::cout << idgroupe.size() << std::endl;
 
 
-		main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
+			std::cout << idgroupe.size() << std::endl;
+			//meta_ent.landmark("femur_flexion_axis_a").groupNode;
+			for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+				nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
+		}
+
+		std::cout << nid_content_right_leg.size();
+//@@@		main_repo.Left_Foot_Repos(flexion_angle, fem1, m_meta);
+
+
+//@@@		main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
 		/*
 		
 		cout << "Starting Left Knee Repositioning\n";
