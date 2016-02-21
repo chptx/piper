@@ -11,36 +11,34 @@ using namespace piper::contours;
 
 std::unique_ptr<HumanBodyModel> hbm_ptr;
 
-MainRepositioning repo;
 
 
 
 class ContoursTest : public::testing::Test{
-
-
-protected:  // either public or protected cannot be private
+	protected:  // either public or protected cannot be private
+		MainRepositioning repo;
 		int size_RightFoot;
+		int size_LeftFoot;
 		virtual void SetUp() {
 			m_hbm = repo.readContour("data/contours.txt");
 			size_RightFoot = m_hbm.Right_Foot.size();
-//			size_RightFoot = 5;
+			size_LeftFoot = m_hbm.Left_Foot.size();
+			//			size_RightFoot = 5;
+			}
+		virtual void TearDown(){
 
-	}
-
-	virtual void TearDown(){
-
-	}
-	HBM_contours m_hbm;
-
-
+		}
+		HBM_contours m_hbm;
 };
 
 // Test with Test Fixture
 
-TEST_F(ContoursTest, testm_hbm_contours){
+TEST_F(ContoursTest, m_hbm_contourssize){
 	// ContoursTest : test case name (test fixture class name)
 	// test_m_hbm_contours : test name
-	EXPECT_EQ(18, size_RightFoot);
-
+	EXPECT_EQ(15, size_RightFoot);
+	EXPECT_EQ(15, size_LeftFoot);
 
 }
+
+
