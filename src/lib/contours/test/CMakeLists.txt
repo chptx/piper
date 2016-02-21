@@ -9,10 +9,10 @@ target_link_libraries(${PROJECT_NAME} contours gtest_main)
 
 if(MSVC_IDE)
     foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
-        add_test(NAME test_contours_${CONFIGURATION} WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CONFIGURATION} COMMAND test_contours --gtest_output=${GTEST_OUTPUT} CONFIGURATIONS ${CONFIGURATION})
+        add_test(NAME test_contours_${CONFIGURATION} WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_contours CONFIGURATIONS ${CONFIGURATION})
     endforeach()
 else()
-    add_test(NAME test_contours WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY} COMMAND test_contours --gtest_output=${GTEST_OUTPUT})
+    add_test(NAME test_contours WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} COMMAND test_contours --gtest_output=${GTEST_OUTPUT})
 endif()
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)

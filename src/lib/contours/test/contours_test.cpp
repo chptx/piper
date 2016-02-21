@@ -21,8 +21,9 @@ class ContoursTest : public::testing::Test{
 protected:  // either public or protected cannot be private
 		int size_RightFoot;
 		virtual void SetUp() {
-//		m_hbm = repo.readContour("data/3yo.txt");
-			size_RightFoot = 5;
+			m_hbm = repo.readContour("data/contours.txt");
+			size_RightFoot = m_hbm.Right_Foot.size();
+//			size_RightFoot = 5;
 
 	}
 
@@ -39,7 +40,7 @@ protected:  // either public or protected cannot be private
 TEST_F(ContoursTest, testm_hbm_contours){
 	// ContoursTest : test case name (test fixture class name)
 	// test_m_hbm_contours : test name
-	EXPECT_EQ(15, size_RightFoot);
+	EXPECT_EQ(18, size_RightFoot);
 
 
 }
