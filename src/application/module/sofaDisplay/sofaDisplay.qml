@@ -106,7 +106,6 @@ Item {
         selectExisting: true
 		selectFolder: true
         onAccepted: {
-            busyIndicator:true
             mySofaDisplay.setSaveQualityPath(sofaScene,saveQualityDialog.fileUrl)
             mySofaDisplay.setWriteToFileActivated(sofaScene,true)
             sofaScene.reset() //reset de t=0 ; writestate enregistre sinon a chaque iteration ; ici on set volontairement des valeurs de time et period permetant de n'enregistrer que a la premiere iteration
@@ -114,7 +113,6 @@ Item {
             mySofaDisplay.setWriteToFileActivated(sofaScene,false)
             mySofaDisplay.setSaveQualityPath(sofaScene,"") //hack : will call reinitcomponent on writestate that will close the fileHandle 
             context.logDone("Saved quality metric values to "+saveQualityDialog.fileUrl);
-            busyIndicator:false
         }
     }
 
