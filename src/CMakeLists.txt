@@ -50,7 +50,7 @@ else()
     set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
     # update sofa package on jenkins linux compilation slave
     add_custom_target(sofa-upload-ci
-        COMMAND rsync -ravz --progress ${SOFA_ROOT} root@piper-linux64.ci:/local/usr/.
+        COMMAND rsync -ravz --delete --progress "${SOFA_ROOT}/." ci@piper-linux64.ci:/local/usr/.
         COMMENT "copy sofa binary package to jenkins linux slave"
     )
 endif()
