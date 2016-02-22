@@ -31,7 +31,7 @@ Item {
         context.modelChanged.connect(resetSofa)
 	}
     Component.onDestruction: {
-        sofaScene.source = "";
+        sofaScene.source = "file:empty.scn";
     }
 
 	SplitView {
