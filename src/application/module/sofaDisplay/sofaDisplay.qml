@@ -117,7 +117,7 @@ Item {
     }
 
      function resetScene(){
-         if(sofaScene && sofaScene.status === 1){
+         if(sofaScene && sofaScene.ready) {
             mySofaDisplay.setWriteToFileActivated(sofaScene,false)
             mySofaDisplay.setEntitiesActivated(sofaScene,false)
             mySofaDisplay.setFullModelActivated(sofaScene,true)
@@ -128,7 +128,6 @@ Item {
             //TODO sofaViewer.culling=false
             //  mySofaDisplay.setModelAndEntityItemProperty(sofaScene,"displayElement/visual","cullFace",0)
             //   sofaScene.reset();
-            busyIndicator=false
         }
 
      }
