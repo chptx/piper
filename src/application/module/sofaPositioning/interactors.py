@@ -4,6 +4,9 @@ import Sofa
 import SofaPython.units
 import Anatomy.Constraint
 
+import piper.common
+import piper.sofa
+
 import sceneCommon
 
 class SimulationControlInteractor(Sofa.PythonScriptController) :
@@ -36,7 +39,7 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
         self.rootNode = node
         self.autoStop = False
         self.autoStopNbIteration = 0
-        self.autoStopNbIterationMax = 10
+        self.autoStopNbIterationMax = piper.sofa.project().moduleParameter().getUInt("PhysPosi","autoStopNbIterationMax")
         self.autoStopMaxCartesianVelocity2 = math.pow(SofaPython.units.velocity_from_SI(1e-3), 2) # 1mm/s
 
     def onEndAnimationStep(self,dt):

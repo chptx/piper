@@ -8,6 +8,7 @@ ModuleParameter::ModuleParameter()
 {
     // Physics Positioning common parameter
     init("PhysPosi","boneCollision", true);
+    init("PhysPosi","autoStopNbIterationMax", 50);
 
     // Physics based interactive positioning module
     init("PhysPosiInter","affineDensity", 0);

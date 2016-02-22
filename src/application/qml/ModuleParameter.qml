@@ -11,6 +11,7 @@ Dialog {
     width: 400
 
     function initParameterValue() {
+        param_PhysPosiInter_autoStopNbIterationMax.value = moduleParameter.PhysPosi_autoStopNbIterationMax;
         param_PhysPosi_boneCollision.checked = moduleParameter.PhysPosi_boneCollision;
         param_PhysPosiInter_voxelSize.value = moduleParameter.PhysPosiInter_voxelSize;
         param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
@@ -32,6 +33,17 @@ Dialog {
             title: "Physics based Positioning - Common"
             GridLayout {
                 columns: 2
+                Label {
+                    text: "maximum number of iterations: "
+                }
+                SpinBox {
+                    id: param_PhysPosiInter_autoStopNbIterationMax
+                    minimumValue: 0
+                    maximumValue: 10000
+                    decimals: 0
+                    stepSize: 10
+                    onValueChanged: { moduleParameter.PhysPosi_autoStopNbIterationMax=value; }
+                }
                 Label {
                     text: "bone collision: "
                 }
