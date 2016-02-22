@@ -112,7 +112,7 @@ Item {
             sofaScene.step()
             mySofaDisplay.setWriteToFileActivated(sofaScene,false)
             mySofaDisplay.setSaveQualityPath(sofaScene,"") //hack : will call reinitcomponent on writestate that will close the fileHandle 
-            context.logDone("Saved quality metric values to "+saveQualityDialog.fileUrl);
+            context.logInfo("Saved quality metric values to "+saveQualityDialog.fileUrl);
         }
     }
 
