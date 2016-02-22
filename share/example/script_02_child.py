@@ -20,6 +20,7 @@ print "Opening model..."
 project.read("/local/piper/model/test/child/child_04_small.ppj")
 print "DONE"
 
+project.moduleParameter().setInt("PhysPosi","autoStopNbIterationMax", 100)
 project.moduleParameter().setFloat("PhysPosiDefo","voxelSize", 0.01)
 
 target = piper.hbm.TargetList()

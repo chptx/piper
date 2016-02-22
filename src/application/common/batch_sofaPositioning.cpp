@@ -65,13 +65,15 @@ void physPosiDeform(Project & project, hbm::TargetList const& target)
     std::cerr << "DONE" << std::endl;
 
     std::cerr << "Deformation..." << std::endl;
-    std::size_t nb=0;
     sofa::helper::PythonScriptController_call(nullptr, "simulationControlInteractor", "setAllNodesActivated", false);
-    while (nb < 50) { // TODO better stop criteria
+sofa::helper::PythonScriptController_call(nullptr, "simulationControlInteractor", "setAutoStop", true);
+    sofa::simulation::getSimulation()->GetRoot().get()->animate_.setValue(true);
+    while (sofa::simulation::getSimulation()->GetRoot().get()->animate_.getValue()) {
         sofa::simulation::getSimulation()->animate(sofa::simulation::getSimulation()->GetRoot().get());
-        ++nb;
     }
-    std::cerr << "DONE" << std::endl;
+    unsigned int nbIteration;
+    sofa::helper::PythonScriptController_call(&nbIteration, "simulationControlInteractor", "getNbIteration");
+    std::cerr << "DONE iterations: " << nbIteration << std::endl;
 
     std::cerr << "Update model..." << std::endl;
     // update model
