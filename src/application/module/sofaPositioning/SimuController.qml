@@ -32,6 +32,9 @@ ColumnLayout {
             id: positioningAutoStop
             checked: false
             text: "auto stop"
+            onCheckedChanged: {
+                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAutoStop", checked);
+            }
         }
         Connections {
             target: sofaScene
@@ -41,10 +44,10 @@ ColumnLayout {
                 if (positioningAutoStop.checked && !sofaScene.play)
                     context.logDone();
             }
-            onStepEnd: {
-                if (positioningAutoStop.checked && sofaScene.dataValue("@/odesolver.lastVelocity") < 1e-6) // TODO: threshold as a user parameter ?
-                    sofaScene.play = false;
-            }
+//            onStepEnd: {
+//                if (positioningAutoStop.checked && sofaScene.dataValue("@/odesolver.lastVelocity") < 1e-6) // TODO: threshold as a user parameter ?
+//                    sofaScene.play = false;
+//            }
         }
 
         FPSItem {
