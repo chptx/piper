@@ -42,7 +42,7 @@ ColumnLayout {
                 if (positioningAutoStop.checked && sofaScene.play)
                     context.logStart("Positioning");
                 if (positioningAutoStop.checked && !sofaScene.play)
-                    context.logDone();
+                    context.logDone("iterations: "+sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "getNbIteration"));
             }
 //            onStepEnd: {
 //                if (positioningAutoStop.checked && sofaScene.dataValue("@/odesolver.lastVelocity") < 1e-6) // TODO: threshold as a user parameter ?

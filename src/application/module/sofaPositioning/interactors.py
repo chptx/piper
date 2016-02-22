@@ -21,10 +21,14 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
     def setAutoStop(self, autoStop):
         self.autoStop = autoStop
 
+    def getNbIteration(self):
+        return self.autoStopLastNbIteration
+
     def setAutoStopMaxCartesianVelocity(self, velocity):
         self.autoStopMaxCartesianVelocity2 = math.pow(SofaPython.units.velocity_from_SI(velocity), 2)
 
     def _stopSimulation(self):
+        self.autoStopLastNbIteration = self.autoStopNbIteration
         self.autoStopNbIteration = 0
         self.rootNode.animate = False
 
@@ -39,6 +43,7 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
         self.rootNode = node
         self.autoStop = False
         self.autoStopNbIteration = 0
+        self.autoStopLastNbIteration = 0
         self.autoStopNbIterationMax = piper.sofa.project().moduleParameter().getUInt("PhysPosi","autoStopNbIterationMax")
         self.autoStopMaxCartesianVelocity2 = math.pow(SofaPython.units.velocity_from_SI(1e-3), 2) # 1mm/s
 
