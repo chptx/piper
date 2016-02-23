@@ -22,7 +22,7 @@ Compliant.StructuralAPI.geometric_stiffness = 2
 
 def createSceneAndController(rootNode):
 
-    tmpDir = piper.app.tempDirectoryPath()
+    tmpDir = piper.app.tempDirectoryPath(sceneCommon.currentModule)
     if not os.path.exists(tmpDir):
         print "[sofaPositionning] ERROR: run prepare first"
         return
