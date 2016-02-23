@@ -34,7 +34,10 @@ def createSceneAndController(rootNode):
 
     sceneCommon.scene.param.contactCompliance = 1e-3
 
-    sceneCommon.scene.param.loadShapeFunction=True
+    if (sceneCommon.currentModule == "physPosiDeform"):
+        sceneCommon.scene.param.loadShapeFunction = True
+    else:
+        sceneCommon.scene.param.loadShapeFunction = False
     sceneCommon.scene.param.showRigid=False
     sceneCommon.scene.param.showRigidScale=0.05
     sceneCommon.scene.param.showOffset=False
@@ -79,13 +82,14 @@ def createSceneAndController(rootNode):
 #        sceneCommon.scene.nodes["dofAffine"].createObject('UniformVelocityDampingForceField', template="Affine", name="damping", dampingCoefficient=SofaPython.units.damping_from_SI(1))
 
     if sceneCommon.currentModule == "physPosiDeform":
+        skinLabels = sceneCommon.scene.entitiesProp.getSolidLabelsByTag(sceneCommon.model, "skin")
         # all model nodes, to be exported
         sceneCommon.allNodes = sceneCommon.scene.nodes["dof"].createChild("allNodes")
         # export all nodes mapped on flesh
         modelNode = sceneCommon.allNodes.createChild("model_allNodes")
         modelNode.createObject("PiperMeshLoader", name="loader", loadAllNodes=True)
         allNodesMO = modelNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
-        modelNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position", src="@"+SofaPython.Tools.getObjectPath(sceneCommon.scene.labelImage.branchingImage), labels=SofaPython.Tools.listToStr(sceneCommon.scene.skinLabels))
+        modelNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position", src="@"+SofaPython.Tools.getObjectPath(sceneCommon.scene.labelImage.branchingImage), labels=SofaPython.Tools.listToStr(skinLabels))
         Flexible.API.insertLinearMapping(modelNode,
             dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell" ) # position=allNodesMO,
         modelNode.createObject("PiperExporter", template="Vec3", name="exporter_model", guiEventName="exportFullModel", positions="@allNodes.position", positionsId="@loader.positionId")

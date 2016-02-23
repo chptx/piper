@@ -38,6 +38,8 @@ def createSceneAndController(rootNode):
 
     sceneCommon.scene.param.samplingMethod='local'
 
+    sceneCommon.scene.param.exportShapeFunction = True
+
     sceneCommon.scene.param.showRigid=True
     sceneCommon.scene.param.showRigidScale=0.05
 
