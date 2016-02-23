@@ -73,7 +73,9 @@ sofa::helper::PythonScriptController_call(nullptr, "simulationControlInteractor"
     }
     unsigned int nbIteration;
     sofa::helper::PythonScriptController_call(&nbIteration, "simulationControlInteractor", "getNbIteration");
-    std::cerr << "DONE iterations: " << nbIteration << std::endl;
+    double velocity;
+    sofa::helper::PythonScriptController_call(&velocity, "simulationControlInteractor", "getMaxCartesianVelocity");
+    std::cerr << "DONE - iterations: " << nbIteration << " - max dof velocity: " << velocity << std::endl;
 
     std::cerr << "Update model..." << std::endl;
     // update model
