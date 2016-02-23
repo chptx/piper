@@ -407,7 +407,7 @@ namespace piper {
 		void MeshOptimizing::doComputeQuality(hbm::HumanBodyModel* hbm) {
             Context::log() << START << "Compute quality..." << lendl;
 			// make sure vtk rep is up to date - it would be better if this did not have to be called here, but instead right after whatever deformation modified the nodes
-			hbm->fem().nodesModified();
+			hbm->fem().updateVTKRepresentation();
             if (hbm->fem().getNbElement3D()>0) {
                 if (!myoptimizer->isQualityComputed()) {	
                     myoptimizer->initialize(hbm->fem());
@@ -427,7 +427,7 @@ namespace piper {
                     for (auto it = entities.begin(); it != entities.end(); ++it) {
                         //std::cout << it->first << "isBones : " << anatomydb::isBone(it->first)  << std::endl;
                         if (anatomydb::isBone(it->first)) {
-                            for (auto itt = it->second.groupElement3D.begin(); itt != it->second.groupElement3D.end(); ++itt) {
+                            for (auto itt = it->second.get_groupElement3D().begin(); itt != it->second.get_groupElement3D().end(); ++itt) {
                                 const hbm::VId& vidcur = fem.get<hbm::GroupElements3D>(*itt)->get();
                                 vid_ignore.insert(vid_ignore.end(), vidcur.begin(), vidcur.end());
                             }

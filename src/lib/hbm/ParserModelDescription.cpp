@@ -25,7 +25,129 @@ namespace piper {
 			}
 
 
-			bool AssociationEntity::parseXml( tinyxml2::XMLElement* element) {
+            bool AssociationGenericMetadata::parseXml(tinyxml2::XMLElement* element) {
+                //type = TYPE::ENTITY;
+                name = element->Attribute("name");
+                std::string testname(name);
+                std::transform(name.begin(), name.end(), testname.begin(), ::tolower);
+                element = element->FirstChildElement("keyword");
+                keywordParseXml(element, key, vidkey);
+                if (testname == "auto")
+                    setAuto();
+                return true;
+            }
+            
+            void AssociationGenericMetadata::fillmetadata(FEModel* femodel, Metadata& metadata) {
+                if (key.size()>0) {
+                    GenericMetadata newgen;
+                    auto itt = vidkey.begin();
+                    // based on keyword, get type of mesh component
+                    for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
+                        for (auto itid = itt->begin(); itid != itt->end(); ++itid) {
+                            GroupNode* gn = femodel->get<GroupNode>(*it, *itid);
+                            GroupGroups* gg = femodel->get<GroupGroups>(*it, *itid);
+                            GroupElements1D* g1d = femodel->get<GroupElements1D>(*it, *itid);
+                            GroupElements2D* g2d = femodel->get<GroupElements2D>(*it, *itid);
+                            GroupElements3D* g3d = femodel->get<GroupElements3D>(*it, *itid);
+                            if (gn == nullptr &&
+                                gg == nullptr &&
+                                g1d == nullptr &&
+                                g2d == nullptr &&
+                                g3d == nullptr) {
+                                stringstream str;
+                                str << "For entity: " << name << endl;
+                                str << " Group (" << itid->infoId() << ") is not defined in model" << endl;
+                                throw std::runtime_error(str.str().c_str());
+                            }
+                            if (g1d != nullptr) {
+                                if (!isAuto()) {
+                                    newgen.setName(name);
+                                    newgen.get_groupElement1D().push_back(g1d->getId());
+                                }
+                                else {
+                                    newgen.setName(g1d->getName());
+                                    newgen.get_groupElement1D().push_back(g1d->getId());
+                                }
+                            }
+                            else if (g2d != nullptr) {
+                                if (!isAuto()) {
+                                    newgen.setName(name);
+                                    newgen.get_groupElement2D().push_back(g2d->getId());
+                                }
+                                else {
+                                    newgen.setName(g2d->getName());
+                                    newgen.get_groupElement2D().push_back(g2d->getId());
+                                }
+                            }
+                            else if (g3d != nullptr) {
+                                if (!isAuto()) {
+                                    newgen.setName(name);
+                                    newgen.get_groupElement3D().push_back(g3d->getId());
+                                }
+                                else {
+                                    newgen.setName(g3d->getName());
+                                    newgen.get_groupElement3D().push_back(g3d->getId());
+                                }
+                            }
+                            else if (gn != nullptr) {
+                                if (!isAuto()) {
+                                    newgen.setName(name);
+                                    newgen.get_groupNode().push_back(gn->getId());
+                                }
+                                else {
+                                    newgen.setName(gn->getName());
+                                    newgen.get_groupElement3D().push_back(gn->getId());
+                                }
+                            }
+                            else if (gg != nullptr) {
+                                if (!isAuto()) {
+                                    newgen.setName(name);
+                                    VId& vgid = gg->get();
+                                    for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
+                                        if (femodel->get<GroupNode>(*itg) != nullptr)
+                                            newgen.get_groupNode().push_back(*itg);
+                                        else if (femodel->get<GroupElements1D>(*itg) != nullptr)
+                                            newgen.get_groupElement1D().push_back(*itg);
+                                        else if (femodel->get<GroupElements2D>(*itg) != nullptr)
+                                            newgen.get_groupElement2D().push_back(*itg);
+                                        else if (femodel->get<GroupElements3D>(*itg) != nullptr)
+                                            newgen.get_groupElement3D().push_back(*itg);
+                                    }
+                                }
+                                else {
+
+                                    newgen.setName(gg->getName());
+                                    VId& vgid = gg->get();
+                                    for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
+                                        if (femodel->get<GroupNode>(*itg) != nullptr)
+                                            newgen.get_groupNode().push_back(*itg);
+                                        else if (femodel->get<GroupElements1D>(*itg) != nullptr)
+                                            newgen.get_groupElement1D().push_back(*itg);
+                                        else if (femodel->get<GroupElements2D>(*itg) != nullptr)
+                                            newgen.get_groupElement2D().push_back(*itg);
+                                        else if (femodel->get<GroupElements3D>(*itg) != nullptr)
+                                            newgen.get_groupElement3D().push_back(*itg);
+                                    }
+                                }
+                            }
+                            if (isAuto()) {
+                                metadata.addGenericmetadata(newgen);
+                                newgen.get_groupNode().clear();
+                                newgen.get_groupElement1D().clear();
+                                newgen.get_groupElement2D().clear();
+                                newgen.get_groupElement3D().clear();
+                            }
+                        }
+                        itt++;
+                    }
+                    if (!isAuto())
+                        metadata.addGenericmetadata(newgen);
+                }
+            }
+
+
+
+            bool AssociationEntity::parseXml(tinyxml2::XMLElement* element) {
 				//type = TYPE::ENTITY;
 				name = element->Attribute("name");
                 std::string testname(name);
@@ -61,31 +183,31 @@ namespace piper {
                             if (g1d != nullptr) {
                                 if (!isAuto()) {
                                     newentity.setName(name);
-                                    newentity.groupElement1D.insert(g1d->getId());
+                                    newentity.get_groupElement1D().push_back(g1d->getId());
                                 }
                                 else {
                                     newentity.setName(g1d->getName());
-                                    newentity.groupElement1D.insert(g1d->getId());
+                                    newentity.get_groupElement1D().push_back(g1d->getId());
                                 }
                             }
                             else if (g2d != nullptr) {
                                 if (!isAuto()) {
                                     newentity.setName(name);
-                                    newentity.groupElement2D.insert(g2d->getId());
+                                    newentity.get_groupElement2D().push_back(g2d->getId());
                                 }
                                 else {
                                     newentity.setName(g2d->getName());
-                                    newentity.groupElement2D.insert(g2d->getId());
+                                    newentity.get_groupElement2D().push_back(g2d->getId());
                                 }
                             }
                             else if (g3d != nullptr) {
                                 if (!isAuto()) {
                                     newentity.setName(name);
-                                    newentity.groupElement3D.insert(g3d->getId());
+                                    newentity.get_groupElement3D().push_back(g3d->getId());
                                 }
                                 else {
                                     newentity.setName(g3d->getName());
-                                    newentity.groupElement3D.insert(g3d->getId());
+                                    newentity.get_groupElement3D().push_back(g3d->getId());
                                 }
                             }
                             else if (gg != nullptr) {
@@ -93,14 +215,12 @@ namespace piper {
                                     newentity.setName(name);
                                     VId& vgid = gg->get();
                                     for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
-                                        if (femodel->get<GroupNode>(*itg) != nullptr)
-                                            newentity.groupNode.insert(*itg);
-                                        else if (femodel->get<GroupElements1D>(*itg) != nullptr)
-                                            newentity.groupElement1D.insert(*itg);
+                                        if (femodel->get<GroupElements1D>(*itg) != nullptr)
+                                            newentity.get_groupElement1D().push_back(*itg);
                                         else if (femodel->get<GroupElements2D>(*itg) != nullptr)
-                                            newentity.groupElement2D.insert(*itg);
+                                            newentity.get_groupElement2D().push_back(*itg);
                                         else if (femodel->get<GroupElements3D>(*itg) != nullptr)
-                                            newentity.groupElement3D.insert(*itg);
+                                            newentity.get_groupElement3D().push_back(*itg);
                                     }
                                 }
                                 else {
@@ -108,23 +228,20 @@ namespace piper {
                                     newentity.setName(gg->getName());
                                     VId& vgid = gg->get();
                                     for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
-                                        if (femodel->get<GroupNode>(*itg) != nullptr)
-                                            newentity.groupNode.insert(*itg);
-                                        else if (femodel->get<GroupElements1D>(*itg) != nullptr)
-                                            newentity.groupElement1D.insert(*itg);
+                                        if (femodel->get<GroupElements1D>(*itg) != nullptr)
+                                            newentity.get_groupElement1D().push_back(*itg);
                                         else if (femodel->get<GroupElements2D>(*itg) != nullptr)
-                                            newentity.groupElement2D.insert(*itg);
+                                            newentity.get_groupElement2D().push_back(*itg);
                                         else if (femodel->get<GroupElements3D>(*itg) != nullptr)
-                                            newentity.groupElement3D.insert(*itg);
+                                            newentity.get_groupElement3D().push_back(*itg);
                                     }
                                 }
                             }
                             if (isAuto()) {
                                 metadata.addEntity(newentity);
-                                newentity.groupNode.clear();
-                                newentity.groupElement1D.clear();
-                                newentity.groupElement2D.clear();
-                                newentity.groupElement3D.clear();
+                                newentity.get_groupElement1D().clear();
+                                newentity.get_groupElement2D().clear();
+                                newentity.get_groupElement3D().clear();
                             }
                         }
                         itt++;
@@ -173,7 +290,7 @@ namespace piper {
 							throw std::runtime_error(str.str().c_str());
 						}
 						Landmark newlandmark(name, m_typelandmark);
-                        newlandmark.groupNode.insert(femodel->get<GroupNode>(*key.begin(), *vidkey.begin()->begin())->getId());
+                        newlandmark.get_groupNode().push_back(femodel->get<GroupNode>(*key.begin(), *vidkey.begin()->begin())->getId());
 						metadata.addLandmark(newlandmark);
 					}
 					else {
@@ -189,7 +306,7 @@ namespace piper {
                                 }
                                 std::string _name = cur->getName();
                                 Landmark newlandmark(_name, m_typelandmark);
-                                newlandmark.groupNode.insert(cur->getId());
+                                newlandmark.get_groupNode().push_back(cur->getId());
                                 metadata.addLandmark(newlandmark);
                             }
                             itt++;

@@ -11,13 +11,10 @@
 #	define HBM_EXPORT
 #endif
 
-#include <string>
-#include <vector>
+#include "BaseMetadata.h"
 
-#include <tinyxml/tinyxml2.h>
 
-#include "types.h"
-#include "Element.h"
+#include <map>
 
 namespace piper {
 namespace hbm {
@@ -29,18 +26,15 @@ class FEModel;
  *
  * @author Thomas Lemaire @date 2015
  */
-class HBM_EXPORT Entity {
+class HBM_EXPORT Entity: public BaseMetadataGroup {
 public:
 
     Entity();
     Entity(std::string const& name);
     Entity(tinyxml2::XMLElement* element);
 
-    void serializeXml(tinyxml2::XMLElement* element) const;
 
-	void setName( const std::string& name);
 
-    std::string const& name() const;
 
     /// Returns any vertex which belongs to that entity
     std::vector<double> getOneVertex(FEModel const* fem) const;
@@ -56,25 +50,33 @@ public:
     // get nodes ids that composed the entity
     VId getEntityNodesIds(const FEModel& femodel) const;
 
-    SId groupNode;
-    SId groupElement1D;
-    SId groupElement2D;
-    SId groupElement3D;
-    SId groupGroup;
+    const VId& get_groupElement1D() const { return groupElement1D; }
+    const VId& get_groupElement2D() const { return groupElement2D; }
+    const VId& get_groupElement3D() const { return groupElement3D; }
+    const VId& get_groupGroup() const { return groupGroup; }
+
+    VId& get_groupElement1D() { return groupElement1D; }
+    VId& get_groupElement2D() { return groupElement2D; }
+    VId& get_groupElement3D() { return groupElement3D; }
+    VId& get_groupGroup() { return groupGroup; }
 
 private:
 
-    void parseXml(tinyxml2::XMLElement* element);
 
     /// fill a vector of element definition with 2D elements that constitute the envelopp of the entity
     void computeEntityEnvelop(const FEModel& femodel) const;
 
-    std::string m_name;
 
     mutable bool m_isEnvelopComputed;
     mutable VId m_envelopNodes;
     mutable std::map<Id, unsigned int> m_envelopNodesToIndex;
     mutable std::vector<ElemDef> m_envelopElements;
+
+    virtual bool has_groupNode() const { return false; }
+    virtual bool has_groupElement1D() const { return true; }
+    virtual bool has_groupElement2D() const { return true; }
+    virtual bool has_groupElement3D() const { return true; }
+    virtual bool has_groupGroup() const { return true; }
 
 };
 

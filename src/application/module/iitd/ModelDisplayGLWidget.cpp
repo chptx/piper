@@ -637,9 +637,9 @@ void ModelDisplayGLWidget::update_entity_buffers()
 		if (State_it->second == true)
 			continue;
 		PickingIDCont.insert(pair<int, int>(j, i-1));
-		SId const& groupElement1D = it->second.groupElement1D;
-		SId const& groupElement2D = it->second.groupElement2D;
-		SId const& groupElement3D = it->second.groupElement3D;
+		VId const& groupElement1D = it->second.get_groupElement1D();
+        VId const& groupElement2D = it->second.get_groupElement2D();
+        VId const& groupElement3D = it->second.get_groupElement3D();
 
 
 		glm::vec3 colorID = getColorID(j);
@@ -707,9 +707,9 @@ void ModelDisplayGLWidget::prepare_entity_buffers()
 		 ++i; 
 		 j = i*( 0x00FFFFFF/entity_count );
 		 PickingIDCont.insert(pair<int, int>(j,i-1));
-		 SId const& groupElement1D =  it->second.groupElement1D;
-		 SId const& groupElement2D =  it->second.groupElement2D;
-		 SId const& groupElement3D =  it->second.groupElement3D;
+		 VId const& groupElement1D =  it->second.get_groupElement1D();
+         VId const& groupElement2D = it->second.get_groupElement2D();
+         VId const& groupElement3D = it->second.get_groupElement3D();
 
 
 		 glm::vec3 colorID = getColorID(j); 
@@ -3119,7 +3119,7 @@ void ModelDisplayGLWidget::repositioning(){
 						SId nid_content_right_leg;
 						if (m_meta.hasLandmark("three_yo_knee"))
 						{
-							SId idgroupe = m_meta.landmark("three_yo_knee").groupNode;
+							VId idgroupe = m_meta.landmark("three_yo_knee").get_groupNode();
 							//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 							for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
 								nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
@@ -3154,7 +3154,7 @@ void ModelDisplayGLWidget::repositioning(){
 						SId nid_content_right_leg;
 						if (m_meta.hasLandmark("right_flesh_leg"))
 						{
-							SId idgroupe = m_meta.landmark("right_flesh_leg").groupNode;
+                            VId idgroupe = m_meta.landmark("right_flesh_leg").get_groupNode();
 							//meta_ent.landmark("femur_flexion_axis_a").groupNode;
 							for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
 								nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
@@ -5042,8 +5042,8 @@ void ModelDisplayGLWidget::addLandmark(const QString& m_name){
 		string val;
 		type = it->second.type();
 		VCoord allCoord;
-		SId IDs = it->second.node;
-		SId groupNode = it->second.groupNode;
+		VId IDs = it->second.node;
+		VId groupNode = it->second.get_groupNode();
 		switch (type)
 		{
 		case Landmark::Type::POINT:

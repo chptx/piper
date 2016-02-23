@@ -714,8 +714,9 @@ namespace piper {
 		// Get the fem model and intilize the VTK Unstructured grid
 		HumanBodyModel* m_hbm = &Context::instance().project().model();
 
-		FEModelVTK* vtkUnstructuredEntityMesh = new FEModelVTK();
 		FEModel& fem = m_hbm->fem();
+		fem.updateVTKRepresentation();
+		FEModelVTK* vtkUnstructuredEntityMesh = fem.getFEModelVTK();
 		vtkUnstructuredEntityMesh->setMeshAsEntities(m_hbm->metadata().entities(), fem, true);
 		auto map = vtkUnstructuredEntityMesh->getVTKEntityMesh();
 		// for each entity, create its actor
@@ -749,7 +750,6 @@ namespace piper {
 #if !(renderByQt)
 		StartNoQT();
 #endif
-		delete vtkUnstructuredEntityMesh;
 	}
 #pragma endregion
 
