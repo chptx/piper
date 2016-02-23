@@ -10,14 +10,14 @@ import SofaPiper.tools
 import Compliant.sml
 import Anatomy.sml.rigidAffine
 
-import piper.common
+import piper.app
 import piper.hbm
 import piper.sofa
 
 import sceneCommon
 
 def createSceneAndController(rootNode):
-    piper.common.logStart("Loading physics based positioning...")
+    piper.app.logStart("Loading physics based positioning...")
     
     # hbmModel = piper.sofa.project().model()
     # print "entities:", hbmModel.metadata().entities().keys()
@@ -34,7 +34,7 @@ def createSceneAndController(rootNode):
     
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
 
-    tmpDir = piper.common.Context.tempDirectoryPath()
+    tmpDir = piper.app.Context.tempDirectoryPath()
     shutil.rmtree(tmpDir, ignore_errors=True)
     
     sceneCommon.scene = Anatomy.sml.rigidAffine.ScenePrepare(rootNode, sceneCommon.model, tmpDir) # the prepare scene is just a local variable

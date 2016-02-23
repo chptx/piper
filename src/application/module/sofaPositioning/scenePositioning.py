@@ -10,7 +10,7 @@ import Anatomy.Constraint
 import Flexible.API
 import Compliant.StructuralAPI
 
-import piper.common
+import piper.app
 import piper.hbm
 import piper.anatomyDB
 import piper.sofa
@@ -22,7 +22,7 @@ Compliant.StructuralAPI.geometric_stiffness = 2
 
 def createSceneAndController(rootNode):
 
-    tmpDir = piper.common.Context.tempDirectoryPath()
+    tmpDir = piper.app.Context.tempDirectoryPath()
     if not os.path.exists(tmpDir):
         print "[sofaPositionning] ERROR: run prepare first"
         return
@@ -121,11 +121,11 @@ def createSceneAndController(rootNode):
     return rootNode
 
 def bwdInitGraph(node):
-    piper.common.logInfo("Size of the system - rigids: {0} | affines: {1}".format(
+    piper.app.logInfo("Size of the system - rigids: {0} | affines: {1}".format(
         0 if sceneCommon.scene.nodes["dofRigid"] is None else len(sceneCommon.scene.nodes["dofRigid"].getObject("dofs").position),
         0 if sceneCommon.scene.nodes["dofAffine"] is None else len(sceneCommon.scene.nodes["dofAffine"].getObject("dofs").position),
     ))
-    piper.common.logDone("")
+    piper.app.logDone("")
     return node
 
 
@@ -237,6 +237,6 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
                 target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
                 piper.sofa.project().target().joint.append(target)
                 nbSavedTargets += 1
-        piper.common.logInfo("Saved {0} targets".format(nbSavedTargets))
+        piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
 
 

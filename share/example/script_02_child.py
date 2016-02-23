@@ -4,10 +4,10 @@
 import os.path
 import math
 
-import piper.common
+import piper.app
 import piper.hbm
 
-project = piper.common.Project()
+project = piper.app.Project()
 
 # your path to the child model
 childModelPath = "/local/piper/model/LBMC_6YO_Ref_Model_v1.1"
@@ -30,7 +30,7 @@ target.joint.push_back(piper.hbm.JointTarget("Left_hip_joint",{4:math.radians(45
 print "nb targets:", target.size()
 
 print "Deforming..."
-piper.common.physPosiDeform(project, target)
+piper.app.physPosiDeform(project, target)
 print "DONE"
 
 print "Saving..."

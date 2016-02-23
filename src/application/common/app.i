@@ -1,4 +1,4 @@
-%module common
+%module app
 
 //%begin %{
 //#ifdef _MSC_VER

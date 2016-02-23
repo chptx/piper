@@ -1,4 +1,4 @@
-import piper.common
+import piper.app
 import piper.hbm
 import piper.sofa
 

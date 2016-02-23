@@ -4,7 +4,7 @@ import Sofa
 import SofaPython.units
 import Anatomy.Constraint
 
-import piper.common
+import piper.app
 import piper.sofa
 
 import sceneCommon

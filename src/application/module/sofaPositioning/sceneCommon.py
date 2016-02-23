@@ -10,7 +10,7 @@ import Anatomy.boneFrameISB
 import SofaPiper.sml
 import SofaPiper.tools
 
-import piper.common
+import piper.app
 import piper.sofa
 
 SofaPython.Tools.meshLoader = SofaPiper.tools.meshLoader
@@ -79,7 +79,7 @@ def addAnatomicalFrames():
         missingLandmarks=list()
         framePosition = Anatomy.boneFrameISB.compute(frame, landmarks, missingLandmarks)
 #        if framePosition is None:
-#            piper.common.logWarning("Missing landmarks {0} - Anatomical frame ignored: {1}".format(str(missingLandmarks),frame))
+#            piper.app.logWarning("Missing landmarks {0} - Anatomical frame ignored: {1}".format(str(missingLandmarks),frame))
         if not framePosition is None:
             # to which bone belongs this landmark ?
             if not piper.anatomyDB.exists(Anatomy.boneFrameISB.frameLandmarks(frame)[0]) or not piper.anatomyDB.isLandmark(Anatomy.boneFrameISB.frameLandmarks(frame)[0]):
@@ -98,4 +98,4 @@ def addAnatomicalFrames():
             frameUIName = "A_"+frame
             controllableFrames[frameUIName] = rigid.addAbsoluteOffset(frame, framePosition)
             controllableFrames[frameUIName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
-            piper.common.logInfo("Anatomical frame added: {0}".format(frame))
+            piper.app.logInfo("Anatomical frame added: {0}".format(frame))

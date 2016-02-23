@@ -1,10 +1,10 @@
 # to run the script
 # piper --batch script_01.py
 
-import piper.common
+import piper.app
 import piper.hbm
 
-project = piper.common.Project("data/project_01.ppj")
+project = piper.app.Project("data/project_01.ppj")
 
 print "** Entities:"
 for entity in project.model().metadata().entities().values():

@@ -24,9 +24,7 @@ set(SOURCE_FILES
     batch_sofaPositioning.cpp
 )
 
-set(SWIG_FILES
-    common.i
-)
+set(SWIG_FILES app.i)
 
 find_package(SofaSimulation REQUIRED)
 find_package(SofaPython REQUIRED)
@@ -45,19 +43,19 @@ install(FILES ${HEADER_FILES} DESTINATION include/piper/common)
 
 find_package(SWIG)
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
-    message(STATUS "Add piper.common python package generation using SWIG")
+    message(STATUS "Add piper.app python package generation using SWIG")
     include_directories(${PYTHON_INCLUDE_PATH})
     include(${SWIG_USE_FILE})
-    set_source_files_properties(common.i PROPERTIES CPLUSPLUS ON)
-    set_source_files_properties(common.i PROPERTIES SWIG_FLAGS "-includeall")
-    swig_add_module(common python common.i)
-    swig_link_libraries(common ${PYTHON_LIBRARIES} pipercommon)
-    set_target_properties(${SWIG_MODULE_common_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
-    install(TARGETS ${SWIG_MODULE_common_REAL_NAME} DESTINATION lib/python2.7/site-packages/piper)
-    install(FILES ${CMAKE_SWIG_OUTDIR}/common.py DESTINATION lib/python2.7/site-packages/piper)
+    set_source_files_properties(${SWIG_FILES} PROPERTIES CPLUSPLUS ON)
+    set_source_files_properties(${SWIG_FILES} PROPERTIES SWIG_FLAGS "-includeall")
+    swig_add_module(app python ${SWIG_FILES})
+    swig_link_libraries(app ${PYTHON_LIBRARIES} pipercommon)
+    set_target_properties(${SWIG_MODULE_app_REAL_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SWIG_OUTDIR})
+    install(TARGETS ${SWIG_MODULE_app_REAL_NAME} DESTINATION lib/python2.7/site-packages/piper)
+    install(FILES ${CMAKE_SWIG_OUTDIR}/app.py DESTINATION lib/python2.7/site-packages/piper)
     if(UNIX)
-        set_target_properties(${SWIG_MODULE_common_REAL_NAME} PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")
-        set_target_properties(${SWIG_MODULE_common_REAL_NAME} PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
+        set_target_properties(${SWIG_MODULE_app_REAL_NAME} PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_RPATH}:\$ORIGIN/../../..")
+        set_target_properties(${SWIG_MODULE_app_REAL_NAME} PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
     endif()
 endif()
 
