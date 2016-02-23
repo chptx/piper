@@ -1,4 +1,5 @@
 import math
+import sys
 
 import Sofa
 import SofaPython.units
@@ -24,20 +25,23 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
     def getNbIteration(self):
         return self.autoStopLastNbIteration
 
+    def getMaxCartesianVelocity(self):
+        return SofaPython.units.velocity_to_SI(math.sqrt(self._getMaxCartesianVelocity()))
+
+    def _getMaxCartesianVelocity(self):
+        getMaxCartesianVelocity2Args=dict()
+        if "dofRigid" in sceneCommon.scene.nodes and not sceneCommon.scene.nodes["dofRigid"] is None:
+            getMaxCartesianVelocity2Args["rigidDof"] = sceneCommon.scene.nodes["dofRigid"].getObject("dofs")
+        if "dofAffine" in sceneCommon.scene.nodes and not sceneCommon.scene.nodes["dofAffine"] is None:
+            getMaxCartesianVelocity2Args["affineDof"] = sceneCommon.scene.nodes["dofAffine"].getObject("dofs")
+        return Anatomy.Tools.getMaxCartesianVelocity2(**getMaxCartesianVelocity2Args)
+
     def setAutoStopMaxCartesianVelocity(self, velocity):
         self.autoStopMaxCartesianVelocity2 = math.pow(SofaPython.units.velocity_from_SI(velocity), 2)
 
     def _stopSimulation(self):
-        self.autoStopLastNbIteration = self.autoStopNbIteration
         self.autoStopNbIteration = 0
         self.rootNode.animate = False
-
-#    def _computeCartesianVelocity2Max(self):
-#        velocity2 = 0.0
-#        nbDof = 0
-#        if (not sceneCommon.scene.nodes["dofRigid"] is None):
-#            for (v in sceneCommon.scene.nodes["dofRigid"].velocity) :
-#                velocity2
 
     def onLoaded(self,node):
         self.rootNode = node
@@ -45,13 +49,19 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
         self.autoStopNbIteration = 0
         self.autoStopLastNbIteration = 0
         self.autoStopNbIterationMax = piper.sofa.project().moduleParameter().getUInt("PhysPosi","autoStopNbIterationMax")
-        self.autoStopMaxCartesianVelocity2 = math.pow(SofaPython.units.velocity_from_SI(1e-3), 2) # 1mm/s
+        self.setAutoStopMaxCartesianVelocity(piper.sofa.project().moduleParameter().getFloat("PhysPosi","autoStopVelocity"))
 
     def onEndAnimationStep(self,dt):
         if not self.autoStop:
             return
         self.autoStopNbIteration += 1
+        self.autoStopLastNbIteration = self.autoStopNbIteration
+        if not self.autoStopNbIteration > 1: # at least one iteration
+            return
         if self.autoStopNbIteration >= self.autoStopNbIterationMax:
+            self._stopSimulation()
+            return
+        if  self._getMaxCartesianVelocity() < self.autoStopMaxCartesianVelocity2:
             self._stopSimulation()
             return
 
