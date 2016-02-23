@@ -29,6 +29,7 @@ namespace piper {
 
 /** Context of the application. It makes the glue between the GUI and the application core.
  *
+ * \todo move the Context class away from the pipercommon lib when the logging system will not depend on it anymore
  * @author Thomas Lemaire @date 2014
  */
 class PIPERCOMMON_EXPORT Context : public QObject
@@ -75,6 +76,7 @@ public:
 
     QString const& logMessage() const {return m_logMessage;}
 
+    /// @todo remove this when it is avaible in a standard qml module
     QString applicationDirPath() const {return QCoreApplication::applicationDirPath();}
 
 //    QString bodyDimDBFileName();
