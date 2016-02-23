@@ -31,6 +31,7 @@ ColumnLayout {
         CheckBox {
             id: positioningAutoStop
             checked: false
+            enabled: !sofaScene.play
             text: "auto stop"
             onCheckedChanged: {
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAutoStop", checked);
