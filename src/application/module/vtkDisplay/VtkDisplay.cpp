@@ -93,18 +93,18 @@ namespace piper {
 			switch(targetType)
 			{
 			case SELECTION_TARGET::NODES:
-				PickPointWC();
+		//		PickPointWC();
 				break;
 
 			case SELECTION_TARGET::FACES:
 				break;
 
 			case SELECTION_TARGET::ELEMENTS:
-				PickElement();
+		//		PickElement();
 				break;
 
 			case SELECTION_TARGET::ENTITIES:
-				PickEntity();
+			//	PickEntity();
 				break;
 
 			default:

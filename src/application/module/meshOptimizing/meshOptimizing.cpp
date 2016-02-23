@@ -585,7 +585,9 @@ namespace piper {
 					display.HighlightSelectedPoints(VIS_MESH_NAME, 0.5);
 #endif
 
-					display.AddVtkPointSet(polyModel, lut, VIS_MESH_NAME);
+					display.AddVtkPointSet(contextModel, lut, VIS_MESH_NAME);
+					display.AddVtkPointSet(polyModel, lut, "poly");
+					display.ColorElementsBySelection("poly");
 					display.ColorElementsBySelection(VIS_MESH_NAME);
 				}
 					break;

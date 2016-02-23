@@ -71,14 +71,14 @@ namespace piper {
 			/// Gets the original model polygons.
 			/// </summary>
 			/// <returns>2D elements of the original model</returns>
-			vtkPolyData *GetOriginalModelPolys();			
+			vtkSmartPointer<vtkPolyData> GetOriginalModelPolys();
 			/// <summary>
 			/// Gets the deformed model polygons. After the detection, this (and only this) mesh will contain
 			/// the scalar arrays SELECTED_PRIMITIVES (macro defined in hbm/vtkSelectionTool.h) for both cells and points
 			/// marking the primitives that are part of damaged clusters.
 			/// </summary>
 			/// <returns>2D elements of the deformed model</returns>
-			vtkPolyData *GetDeformedModelPolys();
+			vtkSmartPointer<vtkPolyData> GetDeformedModelPolys();
 
 			piper::hbm::FEModelVTK *GetOriginalModel();
 			piper::hbm::FEModelVTK *GetDeformedModel();
@@ -146,8 +146,8 @@ namespace piper {
 				std::function<bool(double, double)> compareOperation) const { return false;	};
 
 		protected:
-			vtkPolyData *original; // the model before deformation
-			vtkPolyData *deformed; // the model after deformation
+			vtkSmartPointer<vtkPolyData> original; // the model before deformation
+			vtkSmartPointer<vtkPolyData> deformed; // the model after deformation
 			piper::hbm::FEModelVTK *m_modelOrig; // FEModelVTK representation of the original model
 			piper::hbm::FEModelVTK *m_model; // FEModelVTK representation of the deformed model			
 			double dihedralAngleDifThreshold; // The maximal allowed dihedral angle difference after deformation

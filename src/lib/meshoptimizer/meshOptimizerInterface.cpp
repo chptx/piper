@@ -253,8 +253,7 @@ namespace piper {
 						for (auto it = boneNodes.begin(); it != boneNodes.end(); it++)
 							sel_nodes->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // remove bones from the selection
 
-
-						// the controlNodesCandidates list is sorted, use that to combine the two arrays
+						// the controlNodesCandidates list is sorted, use that to combine it with the selection array
 						int i = 0;
 						for (auto it = controlNodesCandidates.begin(); it != controlNodesCandidates.end(); it++, i++)
 						{
@@ -266,7 +265,7 @@ namespace piper {
 						for (; i < control_nodes->GetNumberOfTuples(); i++)
 							control_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 
-						myoptimizer.optimizeMesh_KrigingSelectedOnly(originalWholeMesh, wholeMesh, sel_nodes, control_nodes);
+						myoptimizer.optimizeMesh_KrigingSelectedOnly(originalWholeMesh->GetPoints(), wholeMesh->GetPoints(), sel_nodes, control_nodes);
 
 						delete (*it); // we dont need the OBB anymore, so dont forget to delete it
 					}

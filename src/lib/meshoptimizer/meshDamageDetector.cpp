@@ -47,10 +47,13 @@ inline double dotProduct(double v1[3], double v2[3])
 /// If anybody feels like you can use it and want to move this function to some more easily accesible location, feel free to do so.
 /// </summary>
 /// <param name="mesh">The mesh for which to compute normals without altering anything about it (except for adding the normals ;))</param>
-void computeNormalizedNormalsInPlace(vtkPolyData *mesh)
+void computeNormalizedNormalsInPlace(vtkSmartPointer<vtkPolyData> mesh)
 {
 	vtkSmartPointer<vtkDoubleArray> normals = vtkSmartPointer<vtkDoubleArray>::New();
 	normals->SetNumberOfComponents(3); // x,y,z for each normal
+	if (mesh == NULL)
+		std::cout << "null" << std::endl;
+	else std::cout << mesh->GetNumberOfPolys() << std::endl;
 	normals->SetNumberOfTuples(mesh->GetNumberOfPolys()); // normal for each element
 	vtkIdType *pts;
 	double normal[3];
@@ -101,8 +104,8 @@ namespace piper {
 
 		void meshDamageDetector::SetOriginalModel(vtkPolyData *original) { this->original = original; }
 		void meshDamageDetector::SetDeformedModel(vtkPolyData *deformed) { this->deformed = deformed; }
-		vtkPolyData *meshDamageDetector::GetOriginalModelPolys() { return this->original; }
-		vtkPolyData *meshDamageDetector::GetDeformedModelPolys() { return this->deformed; }
+		vtkSmartPointer<vtkPolyData> meshDamageDetector::GetOriginalModelPolys() { return this->original; }
+		vtkSmartPointer<vtkPolyData> meshDamageDetector::GetDeformedModelPolys() { return this->deformed; }
 		piper::hbm::FEModelVTK *meshDamageDetector::GetOriginalModel() { return this->m_modelOrig; }
 		piper::hbm::FEModelVTK *meshDamageDetector::GetDeformedModel() { return this->m_model; }
 
@@ -162,8 +165,11 @@ namespace piper {
 			{
 				m_modelOrig = m_fem_Orig->getFEModelVTK();
 				m_model = m_fem->getFEModelVTK();
-				original = m_modelOrig->get2DElements(false);
-				deformed = m_model->get2DElements(false);
+				//original = m_modelOrig->get2DElements(false);
+				//deformed = m_model->get2DElements(false);
+
+				original = m_modelOrig->getSkin2DElements();
+				deformed = m_model->getSkin2DElements();
 			}
 			generateClusters();
 			identifyDamagedClusters();

@@ -108,7 +108,14 @@ namespace piper {
 			/// The return object is stored inside FEModelVTK and created only if it does not exist, so do not be afraid to call this method multiple times,
 			/// the builiding process will happen only once (unless you specify rebuild = true).
 			/// </returns>
-			vtkPolyData *get2DElements(bool rebuild);
+			vtkSmartPointer<vtkPolyData> get2DElements(bool rebuild);
+			
+			/// <summary>
+			/// Returns a new instance of vtkPolydata containing only 2D elements beloging to the sking of the specified fem model.
+			/// setMeshAsEntities must be called before this!
+			/// </summary>
+			/// <returns>A new polydata. Its points array is shared with this FEModelVTK!</returns>
+			vtkSmartPointer<vtkPolyData> FEModelVTK::getSkin2DElements();
 			
 			/// <summary>
 			/// Converts ALL elements of this model into 2D cells (triangles and quads).

@@ -71,17 +71,17 @@ namespace piper {
             writer->Write();
         }
 
-		vtkPolyData *FEModelVTK::get2DElements(bool rebuild) {
+		vtkSmartPointer<vtkPolyData> FEModelVTK::get2DElements(bool rebuild) {
 			if (m_2DElementMesh == nullptr || rebuild) { // if it wasnt created yet, create it
 				m_2DElementMesh = vtkSmartPointer<vtkPolyData>::New();
 				m_2DElementMesh->Allocate();
 				// copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
 				m_2DElementMesh->SetPoints(m_mesh->GetPoints());
 				m_2DElementMesh->GetPointData()->SetScalars(m_mesh->GetPointData()->GetScalars("nid"));
-				m_2DElementMesh->GetCellData()->SetScalars(m_mesh->GetCellData()->GetScalars("eid"));
 
 				// copy connectivity - extract only 2D elements from the cell data
-				for (int i = 0; i < m_mesh->GetNumberOfCells(); i++) {
+				for (int i = 0; i < m_mesh->GetNumberOfCells(); i++) 
+				{
 					vtkCell *curCell = m_mesh->GetCell(i);
 					if (curCell->GetCellType() == VTK_TRIANGLE || curCell->GetCellType() == VTK_QUAD)
 						m_2DElementMesh->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
@@ -89,6 +89,29 @@ namespace piper {
 			}
 			
 			return m_2DElementMesh;
+		}
+
+		vtkSmartPointer<vtkPolyData> FEModelVTK::getSkin2DElements() {
+			vtkSmartPointer<vtkPolyData> ret = vtkSmartPointer<vtkPolyData>::New();
+			ret->Allocate();
+			// copy pointers to vertex data (the arrays are shared for both polydata and unstrgrid, not copied)
+			ret->SetPoints(m_mesh->GetPoints());
+			ret->GetPointData()->SetScalars(m_mesh->GetPointData()->GetScalars("nid"));
+
+			std::cout << m_entitymesh["Skin"]->GetNumberOfCells() << std::endl;
+
+			// copy connectivity - extract only 2D elements from the cell data
+			for (int i = 0; i < m_entitymesh["Skin"]->GetNumberOfCells(); i++)
+			{
+				vtkCell *curCell = m_entitymesh["Skin"]->GetCell(i);
+				if (curCell->GetCellType() == VTK_TRIANGLE || curCell->GetCellType() == VTK_QUAD)
+					ret->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
+			}
+
+
+			std::cout << ret->GetNumberOfPolys() << std::endl;
+
+			return ret;
 		}
 
 		vtkPolyData *FEModelVTK::getPolyDataRep(bool rebuild) {
@@ -339,11 +362,6 @@ namespace piper {
 
 				std::cout << "Entity: " << it->first << std::endl;
 
-				if (it->first == "Skin")
-				{
-					std::cout << "Skipping skin (to see inside)" << std::endl;
-					continue; // skip skin so we can see inside
-				}
 
 				addEntityMeshInternal(it->second, fem, false); // false because we need to extract the nodes only once and it will be done on the first rune because m_points will be null
 

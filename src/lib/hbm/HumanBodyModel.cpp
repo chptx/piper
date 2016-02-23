@@ -39,6 +39,8 @@ void HumanBodyModel::read(std::string const& file)
     m_metadata.read(file);
     m_fem.readModel(m_metadata.meshPath());
     m_fem.readModelMetadata( file);
+
+	m_fem.getFEModelVTK()->setMeshAsEntities(this->m_metadata.entities(), m_fem, true);
 }
 
 

@@ -449,14 +449,14 @@ namespace piper {
 		/// Performs kriging on selected vertices of the targetMesh based on selected primitives.
 		/// The vertices of the targetMesh will be modified based on the kriging.
 		/// </summary>
-		/// <param name="originalMesh">The original mesh - before deformation.</param>
-		/// <param name="targetMesh">The target mesh.</param>
+		/// <param name="originalMesh">The points of the original mesh - before deformation.</param>
+		/// <param name="targetMesh">The points of target mesh - after smoothing.</param>
 		/// <param name="selectedIDs">An array with value for each node of the model 
 		/// denoting to which points kriging should be applied: 1 for those, -1 for those that should be left alone.</param>
 		/// <param name="controlIDs">An array with value for each node of the model 
 		/// denoting which points to use as control points: 1 for those, -1 for all else.</param>
-		void meshOptimizer::optimizeMesh_KrigingSelectedOnly(vtkUnstructuredGrid *originalMesh,
-			vtkUnstructuredGrid *targetMesh, vtkSmartPointer<vtkSignedCharArray> selectedIDs, vtkSmartPointer<vtkSignedCharArray> controlIDs)
+		void meshOptimizer::optimizeMesh_KrigingSelectedOnly(vtkSmartPointer<vtkPoints> originalMeshPoints,
+			vtkSmartPointer<vtkPoints> targetMeshPoints, vtkSmartPointer<vtkSignedCharArray> selectedIDs, vtkSmartPointer<vtkSignedCharArray> controlIDs)
 		{
 			std::vector<Coord> srcControlPoints;
 			std::vector<Coord> targetControlPoints;
@@ -473,19 +473,19 @@ namespace piper {
 				{
 					Node *node = new Node();
 					node->setId(i);
-					double *point = originalMesh->GetPoint(i);
+					double *point = originalMeshPoints->GetPoint(i);
 					node->setCoord(point[0], point[1], point[2]);
 					nodes.setEntity(node);
 				}
 				if (controlIDs->GetValue(i) == 1) // if it is a control point, create coordinates for target and source
 				{
 					n.setId(i);
-					double *point = originalMesh->GetPoint(i);
+					double *point = originalMeshPoints->GetPoint(i);
 					n.setCoord(point[0], point[1], point[2]);
 					c = n.get();
 					srcControlPoints.push_back(c);
 
-					point = targetMesh->GetPoint(i);
+					point = targetMeshPoints->GetPoint(i);
 					n.setCoord(point[0], point[1], point[2]);
 					c = n.get();
 					targetControlPoints.push_back(c);
@@ -494,6 +494,13 @@ namespace piper {
 
 			std::cout << "number of control nodes src-target: " << srcControlPoints.size() << "-" << targetControlPoints.size()
 				<< "number of nodes" << nodes.size() << std::endl;
+
+			if (srcControlPoints.size() < 5 || nodes.size() < 60)
+			{
+				for (auto it = nodes.begin(); it != nodes.end(); it++)
+					delete *it; //clean up allocated memory
+				return; // no point in processing if there is no usable data
+			}
 
 			// run kriging
 			KrigingPiperInterface k;
@@ -505,7 +512,8 @@ namespace piper {
 			// write output nodes
 			for (auto it = nodes.begin(); it != nodes.end(); it++)
 			{
-				targetMesh->GetPoints()->SetPoint((*it)->getId(), (*it)->getCoordX(), (*it)->getCoordY(), (*it)->getCoordZ());
+				if (controlIDs->GetValue((*it)->getId()) != 1) // if it is not a control point, update its coordinates
+					targetMeshPoints->SetPoint((*it)->getId(), (*it)->getCoordX(), (*it)->getCoordY(), (*it)->getCoordZ());
 				delete *it; //clean up allocated memory
 			}
 		}

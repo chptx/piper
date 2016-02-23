@@ -49,14 +49,14 @@ namespace piper {
 			/// Performs kriging on selected vertices of the targetMesh based on selected primitives.
 			/// The vertices of the targetMesh will be modified based on the kriging.
 			/// </summary>
-			/// <param name="originalMesh">The original mesh - before deformation.</param>
-			/// <param name="targetMesh">The target mesh.</param>
+			/// <param name="originalMesh">The points of the original mesh - before deformation.</param>
+			/// <param name="targetMesh">The points of target mesh - after smoothing.</param>
 			/// <param name="selectedIDs">An array with value for each node of the model 
 			/// denoting to which points kriging should be applied: 1 for those, -1 for those that should be left alone.</param>
 			/// <param name="controlIDs">An array with value for each node of the model 
 			/// denoting which points to use as control points: 1 for those, -1 for all else.</param>
-			void optimizeMesh_KrigingSelectedOnly(vtkUnstructuredGrid *originalMesh,
-				vtkUnstructuredGrid *targetMesh, vtkSmartPointer<vtkSignedCharArray> selectedIDs, vtkSmartPointer<vtkSignedCharArray> controlIDs);
+			void meshOptimizer::optimizeMesh_KrigingSelectedOnly(vtkSmartPointer<vtkPoints> originalMeshPoints,
+				vtkSmartPointer<vtkPoints> targetMeshPoints, vtkSmartPointer<vtkSignedCharArray> selectedIDs, vtkSmartPointer<vtkSignedCharArray> controlIDs);
 
             meshOptimizer() : myTags(new MeshMesquiteTag){};
             //meshOptimizer(hbm::FEModel& femodel, hbm::VId eidordering);
