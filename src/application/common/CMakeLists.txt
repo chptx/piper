@@ -8,6 +8,7 @@ include_directories(${SOFA_INCLUDE_DIRS})
 
 set(HEADER_FILES
     message.h
+    helper.h
     Context.h
     Project.h
     XMLValidationProcess.h
@@ -17,6 +18,7 @@ set(HEADER_FILES
 
 set(SOURCE_FILES
     message.cpp
+    helper.cpp
     Context.cpp
     Project.cpp
     XMLValidationProcess.cpp

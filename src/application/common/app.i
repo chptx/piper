@@ -16,10 +16,12 @@
 #include <hbm/EnvironmentModels.h>
 #include <hbm/target.h>
 
+#include "message.h"
+#include "helper.h"
 #include "ModuleParameter.h"
 #include "Project.h"
 #include "Context.h"
-#include "message.h"
+
 
 #include "batch_sofaPositioning.h"
 %}
@@ -46,14 +48,6 @@ public:
 
 };
 
-%nodefaultctor Context;
-%nodefaultdtor Context;
-class Context // TODO: context should not be wrapped
-{
-public:
-    static std::string tempDirectoryPath() const;
-};
-
 class Project {
 public:
 
@@ -71,6 +65,8 @@ public:
     piper::hbm::TargetList& target();
     piper::ModuleParameter& moduleParameter();
 };
+
+std::string tempDirectoryPath();
 
 void physPosiDeform(piper::Project & model, piper::hbm::TargetList const& target);
 

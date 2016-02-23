@@ -1,0 +1,22 @@
+#ifndef PIPER_HELPER_H
+#define PIPER_HELPER_H
+
+#ifdef WIN32
+#	ifdef pipercommon_EXPORTS
+#		define PIPERCOMMON_EXPORT __declspec( dllexport )
+#	else
+#		define PIPERCOMMON_EXPORT __declspec( dllimport )
+#	endif
+#else
+#	define PIPERCOMMON_EXPORT
+#endif
+
+#include <string>
+
+namespace piper {
+
+std::string tempDirectoryPath();
+
+}
+
+#endif // PIPER_HELPER_H
