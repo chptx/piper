@@ -7,10 +7,13 @@
 
 namespace piper {
 
-std::string tempDirectoryPath()
+std::string tempDirectoryPath(std::string const& module)
 {
-    return (boost::filesystem::temp_directory_path() /
-            ("piper-"+QString::number(QCoreApplication::applicationPid()).toStdString())).string();
+    boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
+    tmp /= "piper-"+QString::number(QCoreApplication::applicationPid()).toStdString();
+    if (!module.empty())
+        tmp /= module;
+    return tmp.string();
 }
 
 }

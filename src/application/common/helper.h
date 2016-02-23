@@ -15,7 +15,8 @@
 
 namespace piper {
 
-std::string tempDirectoryPath();
+/// @return a safe temporary dir to be used in the piper application, append \a module as the last directory
+std::string tempDirectoryPath(std::string const& module="");
 
 }
 

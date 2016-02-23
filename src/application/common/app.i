@@ -66,7 +66,7 @@ public:
     piper::ModuleParameter& moduleParameter();
 };
 
-std::string tempDirectoryPath();
+std::string tempDirectoryPath(std::string const& module="");
 
 void physPosiDeform(piper::Project & model, piper::hbm::TargetList const& target);
 
