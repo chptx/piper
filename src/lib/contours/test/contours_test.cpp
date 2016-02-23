@@ -33,12 +33,15 @@ class ContoursTest : public::testing::Test{
 
 // Test with Test Fixture
 
-TEST_F(ContoursTest, m_hbm_contourssize){
-	// ContoursTest : test case name (test fixture class name)
-	// test_m_hbm_contours : test name
+TEST_F(ContoursTest, test_m_hbm_contours_size){
+	/// ContoursTest : test case name (test fixture class name)
+	/// test_m_hbm_contours_size : test name
 	EXPECT_EQ(15, size_RightFoot);
 	EXPECT_EQ(15, size_LeftFoot);
-
 }
 
+TEST_F(ContoursTest, test_m_hbm_contours_empty){
+	EXPECT_TRUE(m_hbm.Left_Ankle_to_Calf.size() != 0);
+	EXPECT_TRUE(m_hbm.Right_Ankle_to_Calf.size() != 0);
 
+}
