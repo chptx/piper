@@ -12,6 +12,7 @@ Dialog {
 
     function initParameterValue() {
         param_PhysPosiInter_autoStopNbIterationMax.value = moduleParameter.PhysPosi_autoStopNbIterationMax;
+        param_PhysPosiInter_autoStopVelocity.value = moduleParameter.PhysPosi_autoStopVelocity;
         param_PhysPosi_boneCollision.checked = moduleParameter.PhysPosi_boneCollision;
         param_PhysPosiInter_voxelSize.value = moduleParameter.PhysPosiInter_voxelSize;
         param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
@@ -43,6 +44,18 @@ Dialog {
                     decimals: 0
                     stepSize: 10
                     onValueChanged: { moduleParameter.PhysPosi_autoStopNbIterationMax=value; }
+                }
+                Label {
+                    text: "velocity: "
+                }
+                SpinBox {
+                    id: param_PhysPosiInter_autoStopVelocity
+                    minimumValue: 0
+                    maximumValue: 1
+                    decimals: 14
+                    stepSize: 1e-14
+                    suffix: "m/s"
+                    onValueChanged: { moduleParameter.PhysPosi_autoStopVelocity=value; }
                 }
                 Label {
                     text: "bone collision: "

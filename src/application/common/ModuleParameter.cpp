@@ -9,6 +9,7 @@ ModuleParameter::ModuleParameter()
     // Physics Positioning common parameter
     init("PhysPosi","boneCollision", true);
     init("PhysPosi","autoStopNbIterationMax", 50);
+    init("PhysPosi","autoStopVelocity", 1e-6);
 
     // Physics based interactive positioning module
     init("PhysPosiInter","affineDensity", 0);
@@ -36,7 +37,7 @@ unsigned int ModuleParameter::getUInt(std::string const& moduleName, std::string
     return value.toUInt();
 }
 
-float ModuleParameter::getFloat(std::string const& moduleName, std::string const& parameterName)
+double ModuleParameter::getFloat(std::string const& moduleName, std::string const& parameterName)
 {
     QVariant value = m_parameter.value(checkKey(moduleName, parameterName));
     if (!value.canConvert(QMetaType::Float))
