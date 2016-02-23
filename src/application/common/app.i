@@ -37,7 +37,7 @@ public:
 
     bool getBool(std::string const& moduleName, std::string const& parameterName);
     unsigned int getUInt(std::string const& moduleName, std::string const& settingName);
-    float getFloat(std::string const& moduleName, std::string const& settingName);
+    double getFloat(std::string const& moduleName, std::string const& settingName);
 
     template<typename T>
     void set(std::string const& moduleName, std::string const& parameterName, T value);
