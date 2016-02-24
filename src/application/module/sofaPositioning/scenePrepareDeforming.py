@@ -55,6 +55,7 @@ def createSceneAndController(rootNode):
 
     sceneCommon.scene.param.showRigidVertex = True
     sceneCommon.scene.param.showHexa=True
+    sceneCommon.scene.param.showGPScale=0
 
     sceneCommon.scene.createScene()
 
