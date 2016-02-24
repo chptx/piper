@@ -97,6 +97,7 @@ set(SOFA_SCENES
     module/sofaPositioning/scenePreparePositioning.py
     module/sofaPositioning/scenePositioning.py
     module/sofaPositioning/scenePrepareDeforming.py
+    module/sofaPositioning/sceneDeforming.py
 #    module/sofaPositioning/scenePositioningFEM.py
     module/sofaPositioning/interactors.py
     module/sofaPositioning/sceneCommon.py

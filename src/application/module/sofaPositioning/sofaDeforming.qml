@@ -35,11 +35,10 @@ Item {
         onStatusChanged: {
             if (!context.hasModel)
                 return;
-//            return;
             if (sofaScene.ready) {
                 if (root.scenePreparation) {
                     root.scenePreparation = false;
-                    sofaScene.source = "file:scenePositioning.py";
+                    sofaScene.source = "file:sceneDeforming.py";
                 }
                 else {
                     // back to the default value
