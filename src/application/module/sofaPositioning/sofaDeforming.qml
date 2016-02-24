@@ -43,7 +43,9 @@ Item {
                 else {
                     // back to the default value
                     root.scenePreparation = true;
+                    // sofa simulation gui related initialisation
                     sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false)
+                    sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowEmbeddingHexa", false)
                     updateModelButton.enabled = false;
                     if (physPosiDeformAutoLoadTarget) {
                         targetLoader.process("Default")
