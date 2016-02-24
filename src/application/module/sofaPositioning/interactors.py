@@ -202,3 +202,71 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
     def setShowSlidingContact(self, show):
         for slidingContact in sceneCommon.scene.slidingContacts.values():
             slidingContact.node.getObject("visualStyle").displayFlags="showMapping" if show else "hideMapping"
+
+class TargetQmlInteractor(Sofa.PythonScriptController) :
+    def save(self, targetJointsAll=False, targetUserDefined=False):
+        piper.sofa.project().target().clear()
+        nbSavedTargets = 0
+
+        if targetUserDefined:
+            # fixed bones
+            piper.sofa.project().target().clear()
+            for boneName, bone in sceneCommon.scene.rigids.iteritems():
+                if not bone.fixedConstraint is None:
+                    print "fixed bone",boneName
+                    target = piper.hbm.FixedBoneTarget()
+                    target.setName("fixed_"+boneName)
+                    target.bone = boneName
+                    piper.sofa.project().target().fixedBone.append(target)
+                    nbSavedTargets += 1
+            # joints
+            piper.sofa.project().target().joint.clear()
+            for jointName,controller in sceneCommon.jointControllers.iteritems():
+                print "joint",jointName
+                target = piper.hbm.JointTarget()
+                target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
+                target.setName(jointName)
+                target.joint=jointName
+                dofValue = dict()
+                targetIndex=0
+                for dofIndex,dof in enumerate(sceneCommon.scene.joints[jointName].mask):
+                    if not dof:
+                        dofValue[dofIndex]=controller.progressiveTarget.target[targetIndex][0]
+                        targetIndex+=1
+                target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
+                piper.sofa.project().target().joint.append(target)
+                nbSavedTargets += 1
+            # frames
+            piper.sofa.project().target().frameToFrame.clear()
+            for frameToFrameName,controller in sceneCommon.frameControllers.iteritems():
+                print "frameToFrame", frameToFrameName
+                target = piper.hbm.FrameToFrameTarget()
+                target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
+                target.setName(frameToFrameName)
+                target.frameSource = controller.frame1Name
+                target.frameTarget = controller.frame2Name
+                dofValue = dict()
+                targetIndex=0
+                for dofIndex,dof in enumerate(controller.mask):
+                    if dof:
+                        dofValue[dofIndex]=controller.progressiveTarget.target[targetIndex][0]
+                        targetIndex+=1
+                target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
+                piper.sofa.project().target().frameToFrame.append(target)
+                nbSavedTargets += 1
+        if targetJointsAll:
+            for name, joint in sceneCommon.scene.joints.iteritems():
+                target = piper.hbm.JointTarget()
+                target.lengthUnit = piper.sofa.project().model().metadata().lengthUnit()
+                target.setName(name)
+                target.joint=name
+                dofValue = dict()
+                for index,dof in enumerate(joint.mask):
+                    if not dof:
+                        dofValue[index]=joint.dofs.position[0][index]
+                target.setValue(piper.hbm.RigidTransformationTargetValueCont(dofValue))
+                piper.sofa.project().target().joint.append(target)
+                nbSavedTargets += 1
+        piper.app.logInfo("Saved {0} targets".format(nbSavedTargets))
+
+
