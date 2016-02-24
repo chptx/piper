@@ -169,6 +169,10 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
         if "dofAffine" in sceneCommon.scene.nodes and not sceneCommon.scene.nodes["dofAffine"] is None:
             sceneCommon.scene.nodes["dofAffine"].getObject("dofs").showObject = show
 
+    def setShowEmbeddingHexa(self, show):
+        if "VisuHexa" in sceneCommon.scene.nodes:
+            sceneCommon.scene.nodes["VisuHexa"].activated = show
+
     def setShowAnatomicalFrames(self, show):
         for name,frame in sceneCommon.controllableFrames.items():
             if "A_" in name:

@@ -80,6 +80,15 @@ CollapsibleGroupBox {
                     onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSofTissueAffines", checked)
                 }
                 CheckBox {
+                    text: "Embedding hexaedron"
+                    checked: false
+                    onClicked: {
+                        sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowEmbeddingHexa", checked)
+                        if (!sofaScene.playing)
+                            sofaScene.step(); // needed to update hexa positions
+                    }
+                }
+                CheckBox {
                     text: "Sliding contacts"
                     checked: false
                     onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
