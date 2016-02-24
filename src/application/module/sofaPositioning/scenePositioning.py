@@ -59,8 +59,8 @@ def createSceneAndController(rootNode):
     rootNode.createObject('PythonScriptController', name="fixedBonesInteractor", filename="interactors.py", classname="FixedBonesQmlInteractor")
     rootNode.createObject('PythonScriptController', name="jointControllerInteractor", filename="interactors.py", classname="JointControllersQmlInteractor")
     rootNode.createObject('PythonScriptController', name="frameControllerInteractor", filename="interactors.py", classname="FrameControllersQmlInteractor")
+    rootNode.createObject('PythonScriptController', name="displayInteractor", filename="interactors.py", classname="DisplayQmlInteractor")
 
-    rootNode.createObject('PythonScriptController', name="displayInteractor", filename=__file__, classname="DisplayQmlInteractor")
     rootNode.createObject('PythonScriptController', name="targetInteractor", filename=__file__, classname="TargetQmlInteractor")
     rootNode.createObject('RequiredPlugin', name='Anatomy')
 
@@ -131,51 +131,6 @@ def bwdInitGraph(node):
     ))
     piper.app.logDone("")
     return node
-
-
-class DisplayQmlInteractor(Sofa.PythonScriptController) :
-
-    def setShowBonesRigids(self, show):
-        for bone in sceneCommon.scene.rigids.values():
-            bone.dofs.showObject = show
-
-    def setShowSofTissueAffines(self, show):
-        if "dofAffine" in sceneCommon.scene.nodes and not sceneCommon.scene.nodes["dofAffine"] is None:
-            sceneCommon.scene.nodes["dofAffine"].getObject("dofs").showObject = show
-
-    def setShowAnatomicalFrames(self, show):
-        for name,frame in sceneCommon.controllableFrames.items():
-            if "A_" in name:
-                frame.dofs.showObject = show
-
-    def setShowWorldFrames(self, show):
-        for name,frame in sceneCommon.controllableFrames.items():
-            if "W_" in name:
-                frame.dofs.showObject = show
-
-    def setShowJointsOffset(self, show):
-        for joint in sceneCommon.scene.joints.values():
-            joint.node.getParents()[0].getObject("dofs").showObject = show
-            joint.node.getParents()[1].getObject("dofs").showObject = show
-
-
-    def setShowGaussPoint(self, show):
-        for behavior in sceneCommon.scene.behaviors.values():
-            behavior.sampler.showSamples = show
-
-    def setShowBones(self, show):
-        for bone in sceneCommon.scene.rigids.values():
-            for visual in bone.visuals.values():
-                visual.node.activated = show
-
-    def setShowSkin(self, show):
-        for solid in sceneCommon.model.solidsByTag["skin"]:
-            for visual in sceneCommon.scene.visuals[solid.id].values():
-                visual.node.activated = show
-
-    def setShowSlidingContact(self, show):
-        for slidingContact in sceneCommon.scene.slidingContacts.values():
-            slidingContact.node.getObject("visualStyle").displayFlags="showMapping" if show else "hideMapping"
 
 class TargetQmlInteractor(Sofa.PythonScriptController) :
     def save(self, targetJointsAll=False, targetUserDefined=False):
