@@ -86,6 +86,12 @@ def createSceneAndController(rootNode):
     Flexible.API.insertLinearMapping(modelNode, dofAffineNode=sceneCommon.scene.nodes["all_FEM"])
     # TODO map nodes under bones (and simulated soft entities)
 
+    sceneCommon.addAnatomicalFrames()
+    sceneCommon.addControllableFrameBones()
+    sceneCommon.addControllableFrameWorld()
+
+    # TODO environment
+
 
     return rootNode
 
