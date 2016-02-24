@@ -73,8 +73,6 @@ def createSceneAndController(rootNode):
     else:
         rootNode.createObject('CompliantImplicitSolver', name='odesolver',stabilization=1)
         rootNode.createObject('SequentialSolver', name="numsolver", iterations =25, precision=1e-14)
-        #rootNode.createObject('MinresSolver', name='numsolver', iterations='250', precision='1e-14')
-
 
     # map model nodes
     # all nodes
