@@ -34,8 +34,8 @@ def createSceneAndController(rootNode):
 
     # material
     sceneCommon.scene.param.GPType = "332"
-    self.param.behaviorLaw = 'hooke' # 'projective'
-    self.param.strainMeasure="Corotational" # 'Green'
+    sceneCommon.scene.param.behaviorLaw = 'hooke' # 'projective'
+    sceneCommon.scene.param.strainMeasure="Corotational" # 'Green'
 
 
     # collision
