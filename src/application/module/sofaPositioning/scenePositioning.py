@@ -27,17 +27,29 @@ def createSceneAndController(rootNode):
         print "[sofaPositionning] ERROR: run prepare first"
         return
 
+    rootNode.createObject('RequiredPlugin', name='Anatomy')
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
-    rootNode.createObject("VisualStyle", displayFlags="showVisualModels hideCollisionModels showBehaviorModels")
 
     sceneCommon.scene = Anatomy.sml.rigidAffine.SceneSimu(rootNode, sceneCommon.model, tmpDir)
 
+    # material
+    sceneCommon.scene.param.GPType = "332"
+    self.param.behaviorLaw = 'hooke' # 'projective'
+    self.param.strainMeasure="Corotational" # 'Green'
+
+
+    # collision
     sceneCommon.scene.param.contactCompliance = 1e-3
+    sceneCommon.scene.param.collisionOffset = 0 # m
+    sceneCommon.scene.param.collisionNbClosestVertex = 5
 
     if (sceneCommon.currentModule == "physPosiDeform"):
         sceneCommon.scene.param.loadShapeFunction = True
     else:
         sceneCommon.scene.param.loadShapeFunction = False
+
+    # display
+    rootNode.createObject("VisualStyle", displayFlags="showVisualModels hideCollisionModels showBehaviorModels")
     sceneCommon.scene.param.showRigid=False
     sceneCommon.scene.param.showRigidScale=0.05
     sceneCommon.scene.param.showOffset=False
@@ -47,11 +59,6 @@ def createSceneAndController(rootNode):
     sceneCommon.scene.param.showGP=False
     sceneCommon.scene.param.showGPScale=0.005
     sceneCommon.scene.param.color["skin"]=[1.,0.75,0.75,0.7]
-
-    sceneCommon.scene.param.GPType = "332"
-
-    sceneCommon.scene.param.collisionOffset = 0 # m
-    sceneCommon.scene.param.collisionNbClosestVertex = 5
 
     sceneCommon.scene.createScene()
 
