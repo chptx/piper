@@ -2470,7 +2470,7 @@ namespace piper {
 		}
 
 
-		void MainRepositioning::generic_repos_hinge_joint(double flexion_angle, FEModel& fem, Metadata& meta_ent){
+		void MainRepositioning::generic_repos_hinge_joint(double flexion_angle, FEModel& fem, Metadata& meta_ent, std::vector<hbm::Node*> input_spline_points){
 
 			/**
 			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.

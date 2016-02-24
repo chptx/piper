@@ -3284,7 +3284,26 @@ void ModelDisplayGLWidget::repositioning(){
 //@		main_repo.CubicBezier(fem1,m_meta);
 
 
-		SId nid_content_right_leg;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		/***** testing for generic metadata **********************************/
+/*		SId nid_content_right_leg;
 		if (m_meta.hasGenericmetadata("right_flesh_leg"))
 		{
 			std::cout << "yes";
@@ -3301,8 +3320,12 @@ void ModelDisplayGLWidget::repositioning(){
 				nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
 		}
 
-		std::cout << nid_content_right_leg.size();
-//@@@		main_repo.Left_Foot_Repos(flexion_angle, fem1, m_meta);
+		std::cout << nid_content_right_leg.size(); */
+		/***** testing for generic metadata **********************************/
+
+		
+		
+		//@@@		main_repo.Left_Foot_Repos(flexion_angle, fem1, m_meta);
 
 
 //@@@		main_repo.rightFootRepos(flexion_angle, fem1, m_meta);
