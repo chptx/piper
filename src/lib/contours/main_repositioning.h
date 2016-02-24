@@ -93,6 +93,7 @@ namespace piper {
 		
 			void rightFootRepos(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
+			void generic_repos_hinge_joint(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent);
 
 		};
 

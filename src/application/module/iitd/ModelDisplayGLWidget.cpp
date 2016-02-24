@@ -3291,7 +3291,7 @@ void ModelDisplayGLWidget::repositioning(){
 			
 			VId idgroupe = m_meta.genericmetadata("right_flesh_leg").get_groupNode();
 			std::cout << idgroupe.size() << std::endl;
-			idgroupe = m_meta.genericmetadata("right_flesh_leg").get_groupGroup();
+			idgroupe = m_meta.genericmetadata("right_flesh_leg").get_groupNode();
 			std::cout << idgroupe.size() << std::endl;
 
 
