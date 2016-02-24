@@ -52,11 +52,22 @@
 #include <module/iitd/LandmarksTable.h>
 #include <module/bodyDimTargetGen/BodyDimTargetGen.h>
 #include <module/iitd/ContourDisplay.h>
+#include "common/helper.h"
 #include "EnvManager.h"
 #include "QTargetLoader.h"
 #include "pathHelper.h"
 
 using namespace piper;
+
+void applicationCleanUp()
+{
+    // Sofa cleanup
+    sofa::simulation::setSimulation(nullptr);
+    sofa::simulation::graph::cleanup();
+
+    // remove tmp directory
+    QDir(QString::fromStdString(piper::tempDirectoryPath())).removeRecursively();
+}
 
 int main(int argc, char *argv[])
 {
@@ -75,6 +86,8 @@ int main(int argc, char *argv[])
 #else
     app.addLibraryPath(QString::fromStdString(sofa::helper::Utils::getSofaPathPrefix()+"/lib"));
 #endif
+
+    QObject::connect(&app, &QCoreApplication::aboutToQuit, applicationCleanUp);
 
     // anatomyDB initialization
     anatomydb::init();
