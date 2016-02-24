@@ -90,9 +90,9 @@ def createSceneAndController(rootNode):
     return rootNode
 
 def bwdInitGraph(node):
-#    piper.app.logInfo("Size of the system - rigids: {0} | affines: {1}".format(
-#        0 if sceneCommon.scene.nodes["dofRigid"] is None else len(sceneCommon.scene.nodes["dofRigid"].getObject("dofs").position),
-#        0 if sceneCommon.scene.nodes["dofAffine"] is None else len(sceneCommon.scene.nodes["dofAffine"].getObject("dofs").position),
-#    ))
+    piper.app.logInfo("Size of the system - rigids: {0} | affines: {1}".format(
+        0 if sceneCommon.scene.nodes["dofRigid"] is None else len(sceneCommon.scene.nodes["dofRigid"].getObject("dofs").position),
+        0 if sceneCommon.scene.nodes["dofAffine"] is None else len(sceneCommon.scene.nodes["dofAffine"].getObject("dofs").position),
+    ))
     piper.app.logDone("")
     return node
