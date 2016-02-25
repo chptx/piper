@@ -96,7 +96,7 @@ namespace piper {
                                 }
                                 else {
                                     newgen.setName(gn->getName());
-                                    newgen.get_groupElement3D().push_back(gn->getId());
+                                    newgen.get_groupNode().push_back(gn->getId());
                                 }
                             }
                             else if (gg != nullptr) {

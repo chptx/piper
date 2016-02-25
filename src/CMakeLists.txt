@@ -50,9 +50,13 @@ else()
     set(SOFA_ROOT "" CACHE PATH "Directory containing a Sofa install")
     # update sofa package on jenkins linux compilation slave
     add_custom_target(sofa-upload-ci
-        COMMAND rsync -ravz --progress ${SOFA_ROOT} root@piper-linux64.ci:/local/usr/.
+        COMMAND rsync -ravz --delete --progress "${SOFA_ROOT}/." ci@piper-linux64.ci:/local/usr/.
         COMMENT "copy sofa binary package to jenkins linux slave"
     )
+    add_custom_target(sofa-make-binary-package
+        COMMAND tar --transform "s/local2\\/build\\/sofa-piper-release\\/install/sofa/" --show-transformed-names -cvzf sofa.tar.gz ${SOFA_ROOT}
+        COMMENT "make sofa binary package archive"
+    ) # TODO transform ${SOFA_ROOT} to have the correct transform sed expression...
 endif()
 
 # Sofa cmake
