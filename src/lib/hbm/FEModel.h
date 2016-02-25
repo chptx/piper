@@ -329,6 +329,10 @@ namespace piper {
 			/// <returns>The vtk representation</returns>
 			FEModelVTK *getFEModelVTK() { return &vtk_representation; }
         
+            /// <summary>
+            /// Returns vector of node id that are not used in element definition
+            /// </summary>
+            /// <returns>vector of node id</returns>
             VId freenodes() const;
 
         private:
