@@ -669,7 +669,7 @@ Item {
 				}
 				Connections{
 					target: myMeshoptimizing
-					onMetricChanged : {
+					onOptionTaubinFIRChanged : {
 						if (myMeshoptimizing.optionTaubinFIR === true)
 							smoothAlg.currentIndex = 0
 						else if (myMeshoptimizing.optionKrigBox === true)
@@ -687,7 +687,7 @@ Item {
 				onCurrentIndexChanged: {
 					if (currentIndex === 1) {
 						myMeshoptimizing.optionTaubinFIR = true
-							myMeshoptimizing.optionKrigBox = false
+						myMeshoptimizing.optionKrigBox = false
 					}
 					else if (currentIndex === 2) {
 						myMeshoptimizing.optionTaubinFIR = false

@@ -504,7 +504,7 @@ namespace piper {
 					vector<int> damagedIDs = mdd->GetDamagedClustersIDs();
 					vector<vector<int>> clusters = mdd->GetClusters();
 					vtkUnstructuredGrid *contextModel = mdd->GetDeformedModel()->getVTKMesh();
-					vtkPolyData *polyModel = mdd->GetDeformedModelPolys();
+					vtkSmartPointer<vtkPolyData> polyModel = mdd->GetDeformedModelPolys();
 
 					// Create a lookup table to map cell data to colors
 					vtkSmartPointer<piper::hbm::vtkSelectionTools> st = vtkSmartPointer<piper::hbm::vtkSelectionTools>::New();

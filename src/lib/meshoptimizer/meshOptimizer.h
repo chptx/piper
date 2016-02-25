@@ -49,14 +49,17 @@ namespace piper {
 			/// Performs kriging on selected vertices of the targetMesh based on selected primitives.
 			/// The vertices of the targetMesh will be modified based on the kriging.
 			/// </summary>
-			/// <param name="originalMesh">The points of the original mesh - before deformation.</param>
-			/// <param name="targetMesh">The points of target mesh - after smoothing.</param>
-			/// <param name="selectedIDs">An array with value for each node of the model 
+			/// <param name="originalMeshPoints">The points of the original mesh - before deformation.</param>
+			/// <param name="targetMeshPoints">The points of target mesh - after smoothing.</param>
+			/// <param name="selectedIDs">An array with value for each node of the model
 			/// denoting to which points kriging should be applied: 1 for those, -1 for those that should be left alone.</param>
-			/// <param name="controlIDs">An array with value for each node of the model 
+			/// <param name="controlIDs">An array with value for each node of the model
 			/// denoting which points to use as control points: 1 for those, -1 for all else.</param>
-			void meshOptimizer::optimizeMesh_KrigingSelectedOnly(vtkSmartPointer<vtkPoints> originalMeshPoints,
-				vtkSmartPointer<vtkPoints> targetMeshPoints, vtkSmartPointer<vtkSignedCharArray> selectedIDs, vtkSmartPointer<vtkSignedCharArray> controlIDs);
+			/// <param name="ctrlPtWeight">The weights for all points in the mesh. 
+			/// Weights relevant only for the subset that is selected will be extracted inside this method, so provide the full weight array.</param>
+			void optimizeMesh_KrigingSelectedOnly(vtkSmartPointer<vtkPoints> originalMeshPoints,
+				vtkSmartPointer<vtkPoints> targetMeshPoints, vtkSmartPointer<vtkSignedCharArray> selectedIDs, 
+				vtkSmartPointer<vtkSignedCharArray> controlIDs, std::vector<double> ctrlPtWeight);
 
             meshOptimizer() : myTags(new MeshMesquiteTag){};
             //meshOptimizer(hbm::FEModel& femodel, hbm::VId eidordering);

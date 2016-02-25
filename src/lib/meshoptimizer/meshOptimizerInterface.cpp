@@ -10,6 +10,8 @@
 #include "vtkCharArray.h"
 #include "vtkOBBTree.h"
 #include "vtkPointData.h"
+#include "vtkIdList.h"
+#include "vtkCell.h"
 
 #include "meshOptimizer.h"
 
@@ -209,7 +211,7 @@ namespace piper {
 					vector<vtkSmartPointer<vtkUnstructuredGrid>> damagedClusterMeshes = mdd->CreateDamagedClustersAsUnstrGrids();
 					std::cout << "number of damaged clusters: " << damagedClusterMeshes.size() << std::endl;
 					if (damagedClusterMeshes.empty()) return;
-					vector<vtkOBBNode *> OBBNodes = vtkSelectionTools::GenerateOBBs(damagedClusterMeshes, true);
+					vector<vtkOBBNode *> OBBNodes = vtkSelectionTools::GenerateOBBs(damagedClusterMeshes, false);
 					std::cout << "number of damaged clusters: " << damagedClusterMeshes.size() 
 						<< ", number of non-overlapping BBoxes:" << OBBNodes.size() << std::endl;
 					// selected points will be kriged - obtain the sel_prim array
@@ -219,19 +221,32 @@ namespace piper {
 					vtkSmartPointer<vtkSignedCharArray> sel_nodesBackup = vtkSmartPointer<vtkSignedCharArray>::New();
 					sel_nodesBackup->DeepCopy(sel_nodes); // copies coordinates, name, everything
 
+					vtkSmartPointer<vtkSignedCharArray> control_nodes = vtkSmartPointer<vtkSignedCharArray>::New();
+					control_nodes->SetNumberOfValues(sel_nodesBackup->GetNumberOfTuples());
+
 					// get nodes on skin and bone surface - use only those as control points
 					VId surfaceBoneNodes = hbm->findBoneNodes(true, false, true);
 					VId controlNodesCandidates = hbm->metadata().entity("Skin").getEntityNodesIds(*m_fem);
 					std::cout << "number of skin nodes: " << controlNodesCandidates.size() << ", number of surface bone nodes: " << surfaceBoneNodes.size();
-					// combine both list to make a list of control points candidates
+					// nuggets
+					std::vector<double> ctrlPtWeight;
+					ctrlPtWeight.resize(control_nodes->GetNumberOfTuples());
+					// set the nuggets for all points as if they were internal flesh
+					for (int i = 0; i < control_nodes->GetNumberOfTuples(); i++)
+						ctrlPtWeight[i] = 2;
+					// now rewrite nugget values for nodes that belong to bones to 0 and skin nodes the right skin value
+					for (auto it = surfaceBoneNodes.begin(); it != surfaceBoneNodes.end(); it++)
+						ctrlPtWeight[*it] = 0;
+					for (auto it = controlNodesCandidates.begin(); it != controlNodesCandidates.end(); it++) // controlNodesCandidates right now has only skin nodes
+						ctrlPtWeight[*it] = 1; // 2 is too much
+
+					// combine both skin and bones list to make a list of control points candidates
 					controlNodesCandidates.insert(controlNodesCandidates.end(), surfaceBoneNodes.begin(), surfaceBoneNodes.end());
 					std::sort(controlNodesCandidates.begin(), controlNodesCandidates.end());
 					auto it = std::unique(controlNodesCandidates.begin(), controlNodesCandidates.end());
 					controlNodesCandidates.resize(std::distance(controlNodesCandidates.begin(), it));
 					std::cout << ", combined: " << controlNodesCandidates.size() << std::endl;
 
-					vtkSmartPointer<vtkSignedCharArray> control_nodes = vtkSmartPointer<vtkSignedCharArray>::New();
-					control_nodes->SetNumberOfValues(sel_nodesBackup->GetNumberOfTuples());
 
 					// get all nodes on the bones - do not want to apply kriging to those
 					VId boneNodes = hbm->findBoneNodes();
@@ -239,6 +254,7 @@ namespace piper {
 					vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
 					st->AddInputData(wholeMesh); // set the data on which to perform the selection
 					st->SetSelectionTargetType(SELECTION_TARGET::NODES);
+					
 					for (auto it = OBBNodes.begin(); it != OBBNodes.end(); it++) // for each OBB, do separate kriging
 					{
 						// reset selection
@@ -246,13 +262,13 @@ namespace piper {
 							sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 
 						st->SelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
-
+						
 						// copy the selection to control nodes, then remove all non-skin nodes from it
 						control_nodes->DeepCopy(sel_nodes);
 
 						for (auto it = boneNodes.begin(); it != boneNodes.end(); it++)
 							sel_nodes->SetValue(*it, IS_NOT_PRIMITIVE_SELECTED); // remove bones from the selection
-
+						
 						// the controlNodesCandidates list is sorted, use that to combine it with the selection array
 						int i = 0;
 						for (auto it = controlNodesCandidates.begin(); it != controlNodesCandidates.end(); it++, i++)
@@ -265,7 +281,41 @@ namespace piper {
 						for (; i < control_nodes->GetNumberOfTuples(); i++)
 							control_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 
-						myoptimizer.optimizeMesh_KrigingSelectedOnly(originalWholeMesh->GetPoints(), wholeMesh->GetPoints(), sel_nodes, control_nodes);
+						int addedControlNodes = 0;
+						// select nodes on the boundary of the box as control points even if they are neither skin nor bones
+						// do it by checking if they have a neighbour outside the box
+						vtkSmartPointer<vtkIdList> cellIds = vtkSmartPointer<vtkIdList>::New();
+						for (i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
+						{
+							if (sel_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED // if it is selected...
+								&& control_nodes->GetValue(i) == IS_NOT_PRIMITIVE_SELECTED)// ...and is not a control node already, it is a candidate to be a control node
+							{
+								wholeMesh->GetPointCells(i, cellIds);
+								for (int j = 0; j < cellIds->GetNumberOfIds(); j++) // for each cell connected to the candidate node
+								{
+									vtkCell *cell = wholeMesh->GetCell(cellIds->GetId(j));
+									for (int k = 0; k < cell->GetNumberOfPoints(); k++)
+									{
+										// if one of the points connected to node "i" is not a bone and is not part of the selection,
+										// it is outside the box -> "i" is on the boundary, use it as a control point
+										// all bones have been removed from the selection -> there should be no bony neighbour unless a node
+										// of a soft tissue shares a node with a bone - should not be happening...and if it is, it is probably not a big deal
+										// that we will get one few more control points
+										if (cell->GetPointId(k) != i &&
+											sel_nodes->GetValue(cell->GetPointId(k)) == IS_NOT_PRIMITIVE_SELECTED)
+										{
+											control_nodes->SetValue(i, IS_PRIMITIVE_SELECTED);
+											j = cellIds->GetNumberOfIds(); // break the outer loop
+											addedControlNodes++;
+											break; // break this loop
+										}
+									}
+								}
+							}
+						}
+						std::cout << "number of flesh nodes added on the boundary of box: " << addedControlNodes << std::endl;
+
+						myoptimizer.optimizeMesh_KrigingSelectedOnly(originalWholeMesh->GetPoints(), wholeMesh->GetPoints(), sel_nodes, control_nodes, ctrlPtWeight);
 
 						delete (*it); // we dont need the OBB anymore, so dont forget to delete it
 					}

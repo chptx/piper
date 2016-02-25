@@ -98,8 +98,6 @@ namespace piper {
 			ret->SetPoints(m_mesh->GetPoints());
 			ret->GetPointData()->SetScalars(m_mesh->GetPointData()->GetScalars("nid"));
 
-			std::cout << m_entitymesh["Skin"]->GetNumberOfCells() << std::endl;
-
 			// copy connectivity - extract only 2D elements from the cell data
 			for (int i = 0; i < m_entitymesh["Skin"]->GetNumberOfCells(); i++)
 			{
@@ -107,10 +105,6 @@ namespace piper {
 				if (curCell->GetCellType() == VTK_TRIANGLE || curCell->GetCellType() == VTK_QUAD)
 					ret->InsertNextCell(curCell->GetCellType(), curCell->GetPointIds());
 			}
-
-
-			std::cout << ret->GetNumberOfPolys() << std::endl;
-
 			return ret;
 		}
 

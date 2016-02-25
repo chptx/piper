@@ -51,9 +51,6 @@ void computeNormalizedNormalsInPlace(vtkSmartPointer<vtkPolyData> mesh)
 {
 	vtkSmartPointer<vtkDoubleArray> normals = vtkSmartPointer<vtkDoubleArray>::New();
 	normals->SetNumberOfComponents(3); // x,y,z for each normal
-	if (mesh == NULL)
-		std::cout << "null" << std::endl;
-	else std::cout << mesh->GetNumberOfPolys() << std::endl;
 	normals->SetNumberOfTuples(mesh->GetNumberOfPolys()); // normal for each element
 	vtkIdType *pts;
 	double normal[3];
