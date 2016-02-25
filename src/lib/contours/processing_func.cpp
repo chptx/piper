@@ -1045,19 +1045,19 @@ namespace piper {
 			
 			
 
-			ip_pts << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
+/*			ip_pts << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
 				, 451.62830 + 206.63 /6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
 				, 457.04715/1.5, -30.77372/1.5, -56.682649/1.5
 				, +206.63 /1.2, +15.3426 /1.2, 235.45 /1.2;
-
+	*/		
 			///
 			/// Cubic tangent input Points
 			///
-/*			ip_pts << bezier_vector_pts.at(0)->getCoordX(), bezier_vector_pts.at(0)->getCoordY(), bezier_vector_pts.at(0)->getCoordZ()  // p0  Femur(knee) 1st control
-				, bezier_vector_pts.at(1)->getCoordX(), bezier_vector_pts.at(1)->getCoordY(), bezier_vector_pts.at(1)->getCoordZ()  // p0 Tibia(Knee) Last Control
-				, bezier_vector_pts.at(2)->getCoordX(), bezier_vector_pts.at(2)->getCoordY(), bezier_vector_pts.at(2)->getCoordZ()  // p0 tangent at first
-				, bezier_vector_pts.at(3)->getCoordX(), bezier_vector_pts.at(3)->getCoordY(), bezier_vector_pts.at(3)->getCoordZ();  // p0 tangent at last
-				*/
+			ip_pts << bezier_vector_pts.at(0)->getCoordX(), bezier_vector_pts.at(0)->getCoordY(), bezier_vector_pts.at(0)->getCoordZ()  // p0   1st control
+				, bezier_vector_pts.at(1)->getCoordX(), bezier_vector_pts.at(1)->getCoordY(), bezier_vector_pts.at(1)->getCoordZ()  // p1  Last Control
+				, bezier_vector_pts.at(2)->getCoordX(), bezier_vector_pts.at(2)->getCoordY(), bezier_vector_pts.at(2)->getCoordZ()  // p0u tangent at first
+				, bezier_vector_pts.at(3)->getCoordX(), bezier_vector_pts.at(3)->getCoordY(), bezier_vector_pts.at(3)->getCoordZ();  // p1u tangent at last
+				
 //			A = cubic_tangent_mat*bezier_mat;   //For coefficients of the cubic equation
 
 			///
@@ -1181,7 +1181,7 @@ namespace piper {
 
 			result = SolveP3(q, x11, x22, x33);
 			std::cout << "q0" << q[0] << "   q1" << q[1] << "   q2"  << q[2] << endl;
-			if (result == 1 && q[0] <= 1 && q[0] >= 0){
+/*			if (result == 1 && q[0] <= 1 && q[0] >= 0){
 				std::cout << q[0] << "q0 " << std::endl;
 				return q[0];
 			}
@@ -1196,22 +1196,68 @@ namespace piper {
 					return q[2];
 				}
 				else{
-					return 50;
+					return q[0];
 				}
 			}
 			else{
 				return 50;
 			}
-/*			std::cout << q[0] << endl;
+			std::cout << q[0] << endl;
 			if (result == 1){
 				if (q[0] <= 1 && q[0] >= 0){
 					return q[0];
 				}
 			}
-			*/
+			
+
+		}
+		*/
+
+			if (result == 1){
+					std::cout << q[0] << "q0 " << std::endl;
+			}
+			else if (result == 3){
+				if (q[0] <= 1 && q[0] >= 0){
+					return q[0];
+				}
+				else if (q[1] <= 1 && q[1] >= 0){
+					return q[1];
+				}
+				else if (q[2] <= 1 && q[2] >= 0){
+					return q[2];
+				}
+				else{
+					return q[0];
+				}
+			}
+			else{
+				if (q[0] <= 1 && q[0] >= 0){
+					return q[0];
+				}
+				else if (q[1] <= 1 && q[1] >= 0){
+					return q[1];
+				}
+				else{
+					return q[0];
+				}
+			}
+			std::cout << q[0] << endl;
+			if (result == 1){
+				if (q[0] <= 1 && q[0] >= 0){
+					return q[0];
+				}
+			}
+
 
 		}
 
+
+		double tvalforflexaxis(hbm::Metadata& meta){
+			int size_jointcont = meta.m_hbm_contours.joint_contours.size();
+			for (int j = 0; j < size_jointcont; j++){
+
+			}
+		}
 	
 	}
 }

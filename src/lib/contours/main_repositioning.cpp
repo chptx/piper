@@ -2480,349 +2480,84 @@ namespace piper {
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
 			Id id;
-			std::vector<Node> flexion_lknee_nodes;
-			std::vector<Node> flexion_lknee_nodes_final;
+			std::vector<Node> flexion_nodes;
+			std::vector<Node> flexion_nodes_final;
 			std::vector<Node> all_bones_initial;
 			std::vector<Node> all_bones_final;
-			int size_t;
-			int pid;
 
 			/**
 			* Get the flexion and twist axis corresponding to a landmark.
 			*/
-			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_a");
+			nid_content = repo.getLandmarks(fem, meta_ent, "flexion_axis_a_");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_a(coord[0], coord[1], coord[2]);
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_b");
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_b_f");
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_flexion_axis_b(coord[0], coord[1], coord[2]);
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "femur_twist_axis_a");
-			coord = fem.get<Node>(*nid_content.begin())->get();
-			vectors femur_twist_axis_a(coord[0], coord[1], coord[2]);
-
-			nid_content = repo.getLandmarks(fem, meta_ent, "femur_twist_axis_b");
-			coord = fem.get<Node>(*nid_content.begin())->get();
-			vectors femur_twist_axis_b(coord[0], coord[1], coord[2]);
-
-			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_a");
-			coord = fem.get<Node>(*nid_content.begin())->get();
-			vectors calf_contours_twist_axis_a(coord[0], coord[1], coord[2]);
-
-			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_b");
-			coord = fem.get<Node>(*nid_content.begin())->get();
-			vectors calf_contours_twist_axis_b(coord[0], coord[1], coord[2]);
-
-
-			double diffx, diffy, diffz;
-
-
-			///
-			/// femur_anatomical_axis : b-knee , a-hip
-			///
-
-
-			nid_content = repo.getLandmarks(fem, meta_ent, "femur_anatomical_axis_b_left");
-			coord = fem.get<Node>(*nid_content.begin())->get();
-			vectors femur_anatomical_axis_b(coord[0], coord[1], coord[2]);
-
-			Node* femur_anatomical_axis_b_left = new Node();
-			id = femur_anatomical_axis_b_left->getId(); //piper id attributed to the new node
-			femur_anatomical_axis_b_left->setCoord(femur_anatomical_axis_b.a[0], femur_anatomical_axis_b.a[1], femur_anatomical_axis_b.a[2]);
-
-
-			nid_content = repo.getLandmarks(fem, meta_ent, "femur_anatomical_axis_a_left");
-			coord = fem.get<Node>(*nid_content.begin())->get();
-			vectors femur_anatomical_axis_a(coord[0], coord[1], coord[2]);
-
-
-			diffx = femur_anatomical_axis_b.a[0] - femur_anatomical_axis_a.a[0];
-			diffx = femur_anatomical_axis_b.a[1] - femur_anatomical_axis_a.a[1];
-			diffx = femur_anatomical_axis_b.a[2] - femur_anatomical_axis_a.a[2];
-
-
-			Node* femur_anatomical_axis_a_left = new Node();
-			id = femur_anatomical_axis_a_left->getId(); //piper id attributed to the new node
-			femur_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
-			std::cout << "femur_anatom" << femur_anatomical_axis_a_left->getCoordX() << std::endl;
-
-
-
-			///
-			/// tibia_anatomical_axis : b-knee , a-foot
-			///
-
-			nid_content = repo.getLandmarks(fem, meta_ent, "tibia_anatomical_axis_a_left");
-			coord = fem.get<Node>(*nid_content.begin())->get();
-			vectors tibia_anatomical_axis_a(coord[0], coord[1], coord[2]);
-
-			nid_content = repo.getLandmarks(fem, meta_ent, "tibia_anatomical_axis_b_left");
-			coord = fem.get<Node>(*nid_content.begin())->get();
-			vectors tibia_anatomical_axis_b(coord[0], coord[1], coord[2]);
-
-
-			diffx = tibia_anatomical_axis_a.a[0] - tibia_anatomical_axis_b.a[0];
-			diffx = tibia_anatomical_axis_a.a[1] - tibia_anatomical_axis_b.a[1];
-			diffx = tibia_anatomical_axis_a.a[2] - tibia_anatomical_axis_b.a[2];
-
-			tibia_anatomical_axis_b.a[0] = tibia_anatomical_axis_b.a[0] + diffx / 4;
-			tibia_anatomical_axis_b.a[1] = tibia_anatomical_axis_b.a[1] + diffy / 4;
-			tibia_anatomical_axis_b.a[2] = tibia_anatomical_axis_b.a[2] + diffz / 4;
-
-			Node* tibia_anatomical_axis_b_left = new Node();
-			id = tibia_anatomical_axis_b_left->getId(); //piper id attributed to the new node
-			tibia_anatomical_axis_b_left->setCoord(tibia_anatomical_axis_b.a[0], tibia_anatomical_axis_b.a[1], tibia_anatomical_axis_b.a[2]);
-
-			Node* tibia_anatomical_axis_a_left = new Node();
-			id = tibia_anatomical_axis_a_left->getId(); //piper id attributed to the new node
-			tibia_anatomical_axis_a_left->setCoord(diffx, diffy, diffz);
-
-			static vectors patella_flexion_axis_a = femur_flexion_axis_a;
-			static vectors patella_flexion_axis_b = femur_flexion_axis_b;
-
-
-
-			std::vector<Node*> bezier_vector_pts;
-			bezier_vector_pts.push_back(femur_anatomical_axis_b_left);
-			bezier_vector_pts.push_back(tibia_anatomical_axis_b_left);
-			bezier_vector_pts.push_back(femur_anatomical_axis_a_left);
-			bezier_vector_pts.push_back(tibia_anatomical_axis_a_left);
-
-			std::ofstream Node_info("Node_info.txt");
-			Node_info << femur_anatomical_axis_b_left->getCoordX() << "  " << femur_anatomical_axis_b_left->getCoordY() << "  " << femur_anatomical_axis_b_left->getCoordZ() << endl;
-			Node_info << tibia_anatomical_axis_b_left->getCoordX() << "  " << tibia_anatomical_axis_b_left->getCoordY() << "  " << tibia_anatomical_axis_b_left->getCoordZ() << endl;
-			Node_info << femur_anatomical_axis_a_left->getCoordX() << "  " << femur_anatomical_axis_a_left->getCoordY() << "  " << femur_anatomical_axis_a_left->getCoordZ() << endl;
-			Node_info << tibia_anatomical_axis_a_left->getCoordX() << "  " << tibia_anatomical_axis_a_left->getCoordY() << "  " << tibia_anatomical_axis_a_left->getCoordZ() << endl;
 
 			Eigen::MatrixXd Bezier_pts_mat(4, 3);
-			Eigen::MatrixXd pointx(3, 1);
-			Eigen::MatrixXd pointy(3, 1);
-			Eigen::MatrixXd pointz(3, 1);
-			Bezier_pts_mat = repo.Control_pts_bezier(bezier_vector_pts);
+			Bezier_pts_mat = repo.Control_pts_bezier(input_spline_points);
 
-
-
-
-			Node_info << endl << "bezier pts" << Bezier_pts_mat << endl;
-
-
-			/**
-			* Step 1 :
-			* adityachhabra
-			*/
-
-
-			std::ofstream uparam("tvalue.txt");
-
-
-
-
-			/**
-			* Step 5
-			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Foot Contours  )
-			* Transform (rotate) Foot region contour by Flexion angle
-			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Foot Contours  )
-			*/
-			size_t = meta_ent.m_hbm_contours.Left_Foot.size();		/*!< Size of Left Foot Contours */
-			for (int j = 0; j<size_t; j++){
-				vector<Node*> cur_contour, rotated_contour;
-				cur_contour = meta_ent.m_hbm_contours.Left_Foot.at(j)->contour_points;
-				meta_ent.m_hbm_contours.Left_Foot.at(j)->modified_contour_points = rotated_contour;
-				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-					flexion_lknee_nodes.push_back(**it);
-					meta_ent.m_hbm_contours.Left_Foot.at(j)->initial_contour_points.push_back(**it);
-				}
-				rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
-				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-					flexion_lknee_nodes_final.push_back(**it);
-					meta_ent.m_hbm_contours.Left_Foot.at(j)->final_contour_points.push_back(**it);
-				}
-				meta_ent.m_hbm_contours.Left_Foot.at(j)->modified_contour_points = rotated_contour;
-			}
-
+			int size_jcont;
+			size_jcont = meta_ent.m_hbm_contours.joint_contours.size();
 			std::vector<double> abcd_contplane;
-			double tvalue;
-			std::ofstream angles_knee("angles_knee.txt");
-			/**
-			* Step 6
-			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Thigh Contours  )
-			* Transform (rotate) Thigh region contour by Flexion angle
-			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Thigh Contours  )
-			*/
-			size_t = meta_ent.m_hbm_contours.Left_Thigh.size();		/*!< Size of Left Foot Contours */
-			for (int j = 0; j<size_t; j++){
+			double tvalue, flex_axist;
+
+			for (int j = 0; j < size_jcont; j++){
 				vector<Node*> cur_contour, rotated_contour;
-				cur_contour = meta_ent.m_hbm_contours.Left_Thigh.at(j)->contour_points;
-				meta_ent.m_hbm_contours.Left_Thigh.at(j)->modified_contour_points = rotated_contour;
+				cur_contour = meta_ent.m_hbm_contours.joint_contours.at(j)->contour_points;
+				meta_ent.m_hbm_contours.joint_contours.at(j)->modified_contour_points = rotated_contour;
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-					flexion_lknee_nodes.push_back(**it);
-					meta_ent.m_hbm_contours.Left_Thigh.at(j)->initial_contour_points.push_back(**it);
+					flexion_nodes.push_back(**it);
+					meta_ent.m_hbm_contours.joint_contours.at(j)->initial_contour_points.push_back(**it);
 				}
-				abcd_contplane = repo.getAbcdOfContourPlane(*meta_ent.m_hbm_contours.Left_Thigh.at(j));
+
+				double centx = meta_ent.m_hbm_contours.joint_contours.at(j)->centroid.getCoordX();
+				double centy = meta_ent.m_hbm_contours.joint_contours.at(j)->centroid.getCoordY();
+				double centz = meta_ent.m_hbm_contours.joint_contours.at(j)->centroid.getCoordZ();
+				vectors contours_parallel_axis_a1(centx, centy, centz);
+				vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
+
+				abcd_contplane = repo.getAbcdOfContourPlane(*meta_ent.m_hbm_contours.joint_contours.at(j));
 
 				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
-				uparam << "femur : " << endl;
-				uparam << j << "  " << tvalue << endl;
-
-
-
-				/*			vector<Node*> plane_temp;
-				meta_ent.m_hbm_contours.Left_Thigh.at(j)->get_points_for_plane();
-				plane_temp = meta_ent.m_hbm_contours.Left_Thigh.at(j)->plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
-				//	vectors CC = repo.line_plane_intersect(plane_temp, femur_anatomical_axis_a, femur_anatomical_axis_b);
-				//	contours_parallel_axis_a = CC;
-				//	contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
-				//	vector<Node*> cur_contour, rotated_contour;
-				//	cur_contour = meta_ent.m_hbm_contours.Left_Thigh.at(j)->contour_points;  //  "current: " << cur_contour.at(1)->getCoordX() : -315.171
-				//	rotated_contour = repo.rotate_this_contour(&cur_contour, -angle, contours_parallel_axis_a, contours_parallel_axis_b);
-
-
-
+				flex_axist = repo.tvalforflexaxis(meta_ent);
 				if (tvalue >= 0 && tvalue < 1){
-					vector<Node*> plane_temp;
-					meta_ent.m_hbm_contours.Left_Thigh.at(j)->get_points_for_plane();
-					plane_temp = meta_ent.m_hbm_contours.Left_Thigh.at(j)->plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
-					vectors CC = repo.line_plane_intersect(plane_temp, femur_anatomical_axis_a, femur_anatomical_axis_b);
-					contours_parallel_axis_a = CC;
-					contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
-					cur_contour = meta_ent.m_hbm_contours.Left_Thigh.at(j)->contour_points;
-					double centx = meta_ent.m_hbm_contours.Left_Thigh.at(j)->centroid.getCoordX();
-					double centy = meta_ent.m_hbm_contours.Left_Thigh.at(j)->centroid.getCoordY();
-					double centz = meta_ent.m_hbm_contours.Left_Thigh.at(j)->centroid.getCoordZ();
-					vectors contours_parallel_axis_a1(centx, centy, centz);
-					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
-					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
-					//					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
-					angles_knee << "femur:" << j << "   " << tvalue*flexion_angle << endl;
-				}
-
-				/*				if (tvalue >= 0 && tvalue < 1){
-				rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
-				}
-				*/
-				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-					flexion_lknee_nodes_final.push_back(**it);
-					meta_ent.m_hbm_contours.Left_Thigh.at(j)->final_contour_points.push_back(**it);
-				}
-				meta_ent.m_hbm_contours.Left_Thigh.at(j)->modified_contour_points = rotated_contour;
-			}
-
-			std::ofstream test_abcd("abcd.txt");
-			Eigen::Matrix4d bezier_mat;  // N
-			bezier_mat << -1, 3, -3, 1
-				, 3, -6, 3, 0
-				, -3, 3, 0, 0
-				, 1, 0, 0, 0;
-
-			/**
-			* Step 7
-			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Knee Lower Contours  )
-			* Transform (rotate) Knee Lower region contour by Flexion angle
-			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Knee Lower Contours  )
-			*/
-			size_t = meta_ent.m_hbm_contours.Left_Knee_lower.size();		/*!< Size of Left Foot Contours */
-			for (int j = 0; j<size_t; j++){
-				vector<Node*> cur_contour, rotated_contour;
-				cur_contour = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->contour_points;
-				meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->modified_contour_points = rotated_contour;
-				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-					flexion_lknee_nodes.push_back(**it);
-					meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->initial_contour_points.push_back(**it);
-				}
-				abcd_contplane = repo.getAbcdOfContourPlane(*meta_ent.m_hbm_contours.Left_Knee_lower.at(j));
-				test_abcd << "abcd_contplane0" << abcd_contplane.at(0) << "    1:" << abcd_contplane.at(1) << "    2:" << abcd_contplane.at(2) << "      3:" << abcd_contplane.at(3) << endl;
-				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
-				uparam << "Knee : " << endl;
-				uparam << j << "  " << tvalue << endl;
-				if (tvalue >= 0 && tvalue < 1){
-					double centx = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->centroid.getCoordX();
-					double centy = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->centroid.getCoordY();
-					double centz = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->centroid.getCoordZ();
-					vectors contours_parallel_axis_a1(centx, centy, centz);
-					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
-
-					if (j < 2){
-						Eigen::MatrixXd tvaluemat(1, 4);
-						tvaluemat << tvalue*tvalue*tvalue, tvalue*tvalue, tvalue, 1;
-						pointx = tvaluemat*bezier_mat*Bezier_pts_mat;
-						double ax = pointx(0, 0);
-						double ay = pointx(0, 1);
-						double az = pointx(0, 2);
-						vectors CC(ax, ay, az);
-						contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
-						cur_contour = meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->contour_points;
-						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
-						//						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
-						angles_knee << "knee_upper:" << j << "   " << tvalue*flexion_angle << endl;
-
-					}
-					else{
-
+					if (tvalue > flex_axist){
 						rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
 						double angle_corr = flexion_angle - tvalue*flexion_angle;
 						rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a1, contours_parallel_axis_b1);
-						angles_knee << "knee_lower:" << j << "   " << tvalue*flexion_angle << endl;
-
+						for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+							flexion_nodes_final.push_back(**it);
+							meta_ent.m_hbm_contours.joint_contours.at(j)->final_contour_points.push_back(**it);
+						}
+					}
+					else{
+						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
+						for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+							flexion_nodes_final.push_back(**it);
+							meta_ent.m_hbm_contours.joint_contours.at(j)->final_contour_points.push_back(**it);
+						}
+					}
+				}else if(tvalue >= 1){
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+						flexion_nodes_final.push_back(**it);
+						meta_ent.m_hbm_contours.joint_contours.at(j)->final_contour_points.push_back(**it);
 					}
 				}
 				else{
-					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
-					angles_knee << "knee_lower:" << j << "   " << flexion_angle << endl;
+					for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+						flexion_nodes_final.push_back(**it);
+						meta_ent.m_hbm_contours.joint_contours.at(j)->final_contour_points.push_back(**it);
+					}
 
 				}
-				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-					flexion_lknee_nodes_final.push_back(**it);
-					meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->final_contour_points.push_back(**it);
-				}
-				meta_ent.m_hbm_contours.Left_Knee_lower.at(j)->modified_contour_points = rotated_contour;
+
+				
 			}
-
-
-			/**
-			* Step 7
-			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Ankle To Calf Contours  )
-			* Transform (rotate) Ankle To Calf region contour by Flexion angle
-			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Ankle To Calf Contours  )
-			*/
-			size_t = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.size();		/*!< Size of Left Foot Contours */
-			for (int j = 0; j<size_t; j++){
-				vector<Node*> cur_contour, rotated_contour;
-				cur_contour = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->contour_points;
-				meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->modified_contour_points = rotated_contour;
-				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-					flexion_lknee_nodes.push_back(**it);
-					meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->initial_contour_points.push_back(**it);
-				}
-				abcd_contplane = repo.getAbcdOfContourPlane(*meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j));
-				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
-				uparam << "aNKLE_TO_CALF : " << endl;
-				uparam << j << "  " << tvalue << endl;
-				if (tvalue > 0 && tvalue < 1){
-					double centx = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->centroid.getCoordX();
-					double centy = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->centroid.getCoordY();
-					double centz = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->centroid.getCoordZ();
-					vectors contours_parallel_axis_a1(centx, centy, centz);
-					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
-
-					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
-					double angle_corr = flexion_angle - tvalue*flexion_angle;
-					rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a1, contours_parallel_axis_b1);
-					//					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
-					angles_knee << "tibia:" << j << "   " << tvalue*flexion_angle << endl;
-
-				}
-				else{
-					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
-				}
-				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-					flexion_lknee_nodes_final.push_back(**it);
-					meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->final_contour_points.push_back(**it);
-				}
-				meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->modified_contour_points = rotated_contour;
-			}
-
-
 
 			/**
 			* Step 9
@@ -2832,8 +2567,8 @@ namespace piper {
 			repo.write_delaunay_input_file_2("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
 			repo.write_delaunay_input_file_2("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
 			/// clearing of all vectors
-			flexion_lknee_nodes.clear();
-			flexion_lknee_nodes_final.clear();
+			flexion_nodes.clear();
+			flexion_nodes_final.clear();
 			all_bones_initial.clear();
 			all_bones_final.clear();
 		}
@@ -7632,484 +7367,6 @@ namespace piper {
 
 		}
 
-		void MainRepositioning::CubicBezier(FEModel& fem, Metadata& meta_ent){
-
-			double rx0, rx1, rx2, rx3 , rm1 , rm2;
-			rx0 = 289.937;
-			rx3 = 423.08;
-			rm1 = 289.937 - 128.488;
-			rm2 = 692.669 - 423.08;
-			rx1 = (3 * rx0 + rm1) / 3;
-			rx2 = (3 * rx3 - rm2) / 3;
-			cout << "rx0:" << rx0 << endl;
-			cout << "rx1:" << rx1 << endl;
-			cout << "rx2:" << rx2 << endl;
-			cout << "rx3:" << rx3 << endl;
-			Eigen::Matrix4d M;
-			Eigen::Matrix4d N;
-			Eigen::MatrixXd P(4,3);
-			Eigen::MatrixXd B(4,3);
-			Eigen::MatrixXd A(4,3);
-			N << -1, 3, -3, 1
-				, 3, -6, 3, 0 
-				, -3 ,3 ,0 ,0
-				, 1, 0, 0, 0;
-			M << 2, -2, 1, 1
-				, -3, 3, -2, -1
-				, 0, 0, 1, 0
-				, 1, 0, 0, 0;
-
-			double aglx, agly, aglz;
-			aglx = (269.589*269.589) + (27.377*27.377) + (280.284*280.284);
-			aglx = sqrt(aglx);
-
-/*			P << 289.937 - 161.449 / 3, -128.271 + 0.357 / 3, -68.875 + 34.948 / 3   // p0
-				, 423.08 + 269.589 / 3, -138.72 + 27.377 / 3, -51.689 + 280.284 / 3   //p1
-				, 161.449 * 4.8, -0.357 * 4.8, -34.948 * 4.8    //p'0
-				, 269.589 , 27.377   , 280.284   ;   //p'1
-				*/
-
-
-			P << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
-				, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
-				, 457.04715/1.5, -30.77372/1.5, -56.682649/1.5
-				, +206.63/1.2, +15.3426/1.2, 235.45/1.2;
-
-			A = M*P;
-			std::cout << "matrix a " << A << endl << endl;
-			std::cout << "matrix m " << M << endl << endl;
-			std::cout << "matrix n " << N << endl << endl;
-			std::cout << "matrix p " << P << endl << endl;
-
-			std::cout << endl << endl;
-
-			B = N.inverse()*M*P;
-			
-			std::cout << "bezier points" << B;
-
-			std::cout << endl;
-			
-			vector<Node*> plane_temp;
-			meta_ent.m_hbm_contours.Left_Knee_lower.at(0)->get_points_for_plane();
-			plane_temp = meta_ent.m_hbm_contours.Left_Knee_lower.at(0)->plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
-			std::vector<double> abcd;
-			abcd = repo.generate_abcd(plane_temp.at(0), plane_temp.at(1), plane_temp.at(2));
-			std::cout << "a:" << abcd.at(0) << "    ";
-			std::cout << "b:" << abcd.at(1) << "    ";
-			std::cout << "c:" << abcd.at(2) << "    ";
-			std::cout << "d:" << abcd.at(3) << "    ";
-			double aod, bod, cod;
-			aod = abcd.at(0) / abcd.at(3);
-			bod = abcd.at(1) / abcd.at(3);
-			cod = abcd.at(2) / abcd.at(3);
-
-			Eigen::MatrixXd U(4,1);
-
-
-			Eigen::MatrixXd Bx(4, 1);
-			Eigen::MatrixXd By(4, 1);
-			Eigen::MatrixXd Bz(4, 1);
-
-			Bx << B(0, 0)
-				, B(1, 0)
-				, B(2, 0)
-				, B(3, 0);
-		
-			By << B(0, 1)
-				, B(1, 1)
-				, B(2, 1)
-				, B(3, 1);
-
-			Bz << B(0, 2)
-			, B(1, 2)
-			, B(2, 2)
-			, B(3, 2);
-
-			Eigen::MatrixXd Ax, Ay, Az;
-
-			Ax = abcd.at(0)*N*Bx;
-			Ay = abcd.at(1)*N*By;
-			Az = abcd.at(2)*N*Bz;
-
-			double u3,u2,u1,u0;
-
-			u3 = Ax(0, 0) + Ay(0, 0) + Az(0, 0);
-			u2 = Ax(1, 0) + Ay(1, 0) + Az(1, 0);
-			u1 = Ax(2, 0) + Ay(2, 0) + Az(2, 0);
-			u0 = Ax(3, 0) + Ay(3, 0) + Az(3, 0);
-
-			u0 = u0 + abcd.at(3);
-
-			std::cout << endl;
-			
-			/**********************Cubic Equation**************/
-
-			std::vector<Node*> knee_spline;
-
-			std::cout << u3 << "u^3+" << u2 << "u^2+" << u1 << "u+" << u0 << endl;
-			double t = 0;
-			while (t <= 1){
-				Node* n1 = new Node;
-
-				Eigen::MatrixXd xt(1, 1) , yt(1,1), zt(1,1);
-				Eigen::MatrixXd Ut(1,4);
-				Ut << t*t*t, t*t , t , 1;
-				xt = Ut*N*Bx;
-				yt = Ut*N*By;
-				zt = Ut*N*Bz;
-				n1->setCoord(xt(0, 0), yt(0, 0), zt(0, 0));
-				knee_spline.push_back(n1);
-				t = t + .0625;
-
-
-			}
-
-			/* solve cubic equation */
-			double x11 = u2 / u3;
-			double x22 = u1 / u3;
-			double x33 = u0 / u3;
-			double q[3];
-			int result;
-			std::cout << "original coeff" << u3 << "  " << u2 << "  " << u1 << "  " << u0 << endl;
-			std::cout << "coefficients " << "u3/u0:" <<  x11 << ", u2/u0: " << x22 << ", u1/u0  " << x33;
-			result = SolveP3(q, x11,  x22, x33);
-			std::cout << "result  " << result << endl;
-			std::cout << "x values   " << q[0] << "  " << q[1] << "   " << q[2] << endl;
-
-			/* solve cubic equation */
-
-
-//			meta_ent.m_hbm_contours.Left_Knee_lower.push_back(knee_spline);
-
-/*			double xuderv , yuderv , zuderv;
-			double p0, p1, p2, p3,tvl;
-			xuderv = (-3 * (1 - tvl)* (1 - tvl)*p0) + (3 * (1 - tvl)* (1 - tvl)*p1) - (6 * tvl* (1 - tvl)*p1) - (3 * tvl*tvl*p2) + (6 * tvl* (1 - tvl)*p2) + (3 * tvl*tvl*p3);
-			*/
-			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
-			Coord coord;	/*!< To store the coordinates of a Node */
-			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_a");
-			coord = fem.get<Node>(*nid_content.begin())->get();
-			vectors femur_flexion_axis_a(coord[0], coord[1], coord[2]);
-
-			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_b");
-			coord = fem.get<Node>(*nid_content.begin())->get();
-			vectors femur_flexion_axis_b(coord[0], coord[1], coord[2]);
-
-			std::ofstream cubic_tester("cubic_tester.k");
-			vector<Node*> rotated_contour,cur_contour;
-			cubic_tester << "*NODE";
-			int knum = 0;
-
-			double xuderv, yuderv, zuderv, duderv;
-			double flexion_angle = 28.8;
-			double ut = 0;
-
-			// landmark of leg skin
-			SId nid_content_leg_skin;
-			if (meta_ent.hasLandmark("lower_leg_skin_left_half"))
-			{
-
-
-				
-
-				VId idgroupe = meta_ent.landmark("lower_leg_skin_left_half").get_groupNode();
-				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
-				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-					nid_content_leg_skin.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
-			}
-
-			std::ofstream dist_op("distance.txt");
-			vector<Node*> leg_skin_nodes;
-			leg_skin_nodes.clear();
-			// landmark of leg skin
-			
-			// vector of leg skin
-			for (auto it = nid_content_leg_skin.begin(); it != nid_content_leg_skin.end(); it++)
-			{
-				leg_skin_nodes.push_back(fem.get<Node>(*it));
-
-			}
-			// vector of leg skin
-			std::vector<Node*> projected_nodes;
-
-			for (int j = 0; j<knee_spline.size(); j++)
-			{
-				// Rotation of the curve about flexion axis
-				cur_contour = knee_spline;
-				cubic_tester << endl << setw(8) << knum++ << setw(16) << knee_spline.at(j)->getCoordX() << setw(16) << knee_spline.at(j)->getCoordY() << setw(16) << knee_spline.at(j)->getCoordZ();
-//				knee_spline.at(j) = repo.perform_rotation(knee_spline.at(j), ut*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
-//				cubic_tester << endl << setw(8) << knum++ << setw(16) << knee_spline.at(j)->getCoordX() << setw(16) << knee_spline.at(j)->getCoordY() << setw(16) << knee_spline.at(j)->getCoordZ();
-				// Rotation of the curve about flexion axis
-
-				// Plane coefficients a,b,c,d
-				xuderv = (-3 * (1 - ut)* (1 - ut)*Bx(0, 0)) + (3 * (1 - ut)* (1 - ut)*Bx(1, 0)) - (6 * ut* (1 - ut)*Bx(1, 0)) - (3 * ut*ut*Bx(2, 0)) + (6 * ut* (1 - ut)*Bx(2, 0)) + (3 * ut*ut*Bx(3, 0));
-				yuderv = (-3 * (1 - ut)* (1 - ut)*By(0, 0)) + (3 * (1 - ut)* (1 - ut)*By(1, 0)) - (6 * ut* (1 - ut)*By(1, 0)) - (3 * ut*ut*By(2, 0)) + (6 * ut* (1 - ut)*By(2, 0)) + (3 * ut*ut*By(3, 0));
-				zuderv = (-3 * (1 - ut)* (1 - ut)*Bz(0, 0)) + (3 * (1 - ut)* (1 - ut)*Bz(1, 0)) - (6 * ut* (1 - ut)*Bz(1, 0)) - (3 * ut*ut*Bz(2, 0)) + (6 * ut* (1 - ut)*Bz(2, 0)) + (3 * ut*ut*Bz(3, 0));
-				duderv = xuderv*knee_spline.at(j)->getCoordX() + yuderv*knee_spline.at(j)->getCoordY() + zuderv*knee_spline.at(j)->getCoordZ();
-				// Plane coefficients a,b,c,d
-
-				for (int i = 0; i < leg_skin_nodes.size(); i++){
-					
-					double pax, pay, paz;
-					double modn;
-					pax = leg_skin_nodes.at(i)->getCoordX() - knee_spline.at(j)->getCoordX();
-					pay = leg_skin_nodes.at(i)->getCoordY() - knee_spline.at(j)->getCoordY();
-					paz = leg_skin_nodes.at(i)->getCoordZ() - knee_spline.at(j)->getCoordZ();
-					Eigen::Vector3d v(pax,pay,paz);
-					Eigen::Vector3d w(xuderv,yuderv ,zuderv);
-					modn = xuderv*xuderv + yuderv*yuderv + zuderv*zuderv;
-					modn = sqrt(modn);
-					double distance;
-					distance = v.dot(w);
-					Eigen::Vector3d wunit(xuderv/modn, yuderv/modn, zuderv/modn);
-					distance = distance / modn;
-//					distance = abs(distance);
-					dist_op << j << "   " << i << "   " << distance << endl;
-					if (abs(distance) > -10 && distance <= 0){
-						dist_op << "selected   :" << distance << endl;
-						Node* newnode = new Node();
-						double projx, projy, projz;
-						projx = leg_skin_nodes.at(i)->getCoordX() - distance*abs(wunit(0,0));
-						projy = leg_skin_nodes.at(i)->getCoordY() - distance*abs(wunit(1,0));
-						projz = leg_skin_nodes.at(i)->getCoordZ() - distance*abs(wunit(2,0));
-						newnode->setCoord(projx, projy, projz);
-						projected_nodes.push_back(newnode); 
-					}
-
-				}
-
-
-
-
-
-
-
-				ut = ut + 0.0625;
-
-
-
-			}
-
-
-
-/*			for (int j = 0; j<knee_spline.size(); j++)
-			{
-				cubic_tester << endl << setw(8) << knum++ << setw(16) << knee_spline.at(j)->getCoordX() << setw(16) << knee_spline.at(j)->getCoordY() << setw(16) << knee_spline.at(j)->getCoordZ();
-
-			}
-*/			cubic_tester << endl << "*END";
-
-			std::ofstream proj_nodes("proj_nodes.k");
-			proj_nodes << "*NODE";
-
-			int pnum = 0;
-			for (int p = 0; p < projected_nodes.size(); p++){
-				proj_nodes << endl << setw(8) << pnum++ << setw(16) << projected_nodes.at(p)->getCoordX() << setw(16) << projected_nodes.at(p)->getCoordY() << setw(16) << projected_nodes.at(p)->getCoordZ();
-
-			}
-			
-			proj_nodes << endl << "*END";
-
-			std::ofstream rotated_spline("rotated_spline.txt");
-			rotated_spline << "*NODE";
-			ut = 0;
-			for (int j = 0; j < knee_spline.size(); j++)
-			{
-				knee_spline.at(j) = repo.perform_rotation(knee_spline.at(j), ut*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
-				cubic_tester << endl << setw(8) << knum++ << setw(16) << knee_spline.at(j)->getCoordX() << setw(16) << knee_spline.at(j)->getCoordY() << setw(16) << knee_spline.at(j)->getCoordZ();
-				ut = ut + .0625;
-			}
-			rotated_spline << endl << "*END";
-/*			double xau, yau, zau;
-
-
-
-			for (int j = 0; j<knee_spline.size(); j++)
-			{
-				
-				xuderv = (-3 * (1 - tvl)* (1 - tvl)*Bx(0, 0)) + (3 * (1 - tvl)* (1 - tvl)*Bx(1, 0)) - (6 * tvl* (1 - tvl)*Bx(1, 0)) - (3 * tvl*tvl*Bx(2, 0)) + (6 * tvl* (1 - tvl)*Bx(2, 0)) + (3 * tvl*tvl*Bx(3, 0));
-				yuderv = (-3 * (1 - tvl)* (1 - tvl)*By(0, 0)) + (3 * (1 - tvl)* (1 - tvl)*By(1, 0)) - (6 * tvl* (1 - tvl)*By(1, 0)) - (3 * tvl*tvl*By(2, 0)) + (6 * tvl* (1 - tvl)*By(2, 0)) + (3 * tvl*tvl*By(3, 0));
-				zuderv = (-3 * (1 - tvl)* (1 - tvl)*Bz(0, 0)) + (3 * (1 - tvl)* (1 - tvl)*Bz(1, 0)) - (6 * tvl* (1 - tvl)*Bz(1, 0)) - (3 * tvl*tvl*Bz(2, 0)) + (6 * tvl* (1 - tvl)*Bz(2, 0)) + (3 * tvl*tvl*Bz(3, 0));
-
-
-
-
-				double  A1, B1, C1, x1, y1, z1, magN, magU;
-				Node* centroid;
-				Node*  n1;
-				Node*  n2;
-				Node*  n3;
-
-				A1 = xuderv;
-				B1 = yuderv;
-				C1 = zuderv;
-
-				x1 = (n1->getCoordX() + n2->getCoordX()) / 2;
-				y1 = (n1->getCoordY() + n2->getCoordY()) / 2;
-				z1 = (n1->getCoordZ() + n2->getCoordZ()) / 2;
-
-				x1 = x1 - centroid->getCoordX();
-				y1 = y1 - centroid->getCoordY();
-				z1 = z1 - centroid->getCoordZ();
-
-				magN = sqrt(A1*A1 + B1*B1 + C1*C1);
-				A1 = A1 / magN;
-				B1 = B1 / magN;
-				C1 = C1 / magN;
-				magU = sqrt(x1*x1 + y1*y1 + z1*z1);
-				x1 = x1 / magU;
-				y1 = y1 / magU;
-				z1 = z1 / magU;
-
-				cubic_tester << endl << setw(8) << knum++ << setw(16) << knee_spline.at(j)->getCoordX() << setw(16) << knee_spline.at(j)->getCoordY() << setw(16) << knee_spline.at(j)->getCoordZ();
-			}
-			cubic_tester << endl << "*END";
-
-*/
-/*			double a, b, c, d, value;
-			double f, g, h;
-			double i, j, k, l, m, n, p, po;
-			double r, s, t, u;
-			double x1, x2, x2re, x2im, x3re, x3im, x3;
-
-			a = u3;
-			b = u2;
-			c = u1;
-			d = u0;
-				cout << "CUBIC EQUATION : " << a << " x^3 + " << b << " x^2 + " << c << " x + " << d << " = 0" << endl;
-
-				f = ((3 * c / a) - ((b*b) / (a*a))) / 3;
-				g = ((2 * (b*b*b) / (a*a*a)) - (9 * b*c / (a*a)) + (27 * d / a)) / 27;
-				h = ((g*g) / 4) + ((f*f*f) / 27);
-
-				if (f == 0 && g == 0 && h == 0){     // all roots are real and equal
-					x1 = pow((d / a), 0.33333333333333333333333333333333);
-					x2 = pow((d / a), 0.33333333333333333333333333333333);
-					x3 = pow((d / a), 0.33333333333333333333333333333333);
-					cout << "x = " << x1 << endl;
-					cout << "x = " << x2 << endl;
-					cout << "x = " << x3 << endl;
-				}
-				else if (h <= 0){         // all 3 roots are real
-					i = pow((((g*g) / 4) - h), 0.5);
-					j = pow(i, 0.33333333333333333333333333333333);
-					k = acos((g / (2 * i))*-1);
-					l = j * -1;
-					m = cos(k / 3);
-					n = sqrt(3) * sin(k / 3);
-					p = (b / (3 * a))*-1;
-					x1 = (2 * j)*m - (b / (3 * a));
-					cout << "x = " << x1 << endl;
-					x2 = l * (m + n) + p;
-					cout << "x = " << x2 << endl;
-					x3 = l * (m - n) + p;
-					cout << "x = " << x3 << endl;
-				}
-				else if (h>0){        // only 1 root is real
-					r = ((g / 2)*-1) + pow(h, 0.5);
-					s = pow(r, 0.33333333333333333333333333333333);
-					t = ((g / 2)*-1) - pow(h, 0.5);
-					u = pow((t), 0.33333333333333333333333333333333);
-					x1 = (s + u) - (b / (3 * a));
-					cout << "x = " << x1 << endl;
-					x2re = (((s + u)*-1) / 2) - (b / (3 * a));
-					x2im = -(s - u)*pow(3, 0.5) / 2;
-					cout << "x = (" << x2re << "," << x2im << ")" << endl;
-					x3re = (((s + u)*-1) / 2) - (b / (3 * a));
-					x3im = (s - u)*pow(3, 0.5) / 2;
-					cout << "x = (" << x3re << "," << x3im << ")" << endl;
-				}
-			*/
-
-			/**********************Cubic Equation**********************************/
-
-
-			
-			
-			
-			
-			double y0, y1, y2, y3;
-			y0 = -68.875;
-			y3 = -51.689;
-			rm1 = -68.875 + 33.927;
-			rm2 = 228.595 + 51.689;
-			y1 = (3 * y0 + rm1) / 3;
-			y2 = (3 * y3 - rm2) / 3;
-			cout << "y0:" << y0 << endl;
-			cout << "y1:" << y1 << endl;
-			cout << "y2:" << y2 << endl;
-			cout << "y3:" << y3 << endl;
-
-
-		/*	for (int l = 0; l < circle_contour.size(); l++){
-
-				double  A1, B1, C1, x1, y1, z1, magN, magU;
-				Node* centroid;
-				Node*  n1;
-				Node*  n2;
-				Node*  n3;
-				centroid = circle_contour.at(l)->centre;
-
-				int pid = circle_contour.at(l)->planeid;
-				Plane* plane_t = contour_plane[pid];
-				std::vector<Node*> plane_temp;
-				plane_temp = plane_t->get_3points();
-
-				n1 = plane_temp.at(0);
-				n2 = plane_temp.at(1);
-				n3 = plane_temp.at(2);
-
-				std::vector<double> plane_coeff;
-				plane_coeff = plane_t->generate_abcd(n1, n2, n3);
-				A1 = plane_coeff.at(0);
-				B1 = plane_coeff.at(1);
-				C1 = plane_coeff.at(2);
-
-				x1 = (n1->getCoordX() + n2->getCoordX()) / 2;
-				y1 = (n1->getCoordY() + n2->getCoordY()) / 2;
-				z1 = (n1->getCoordZ() + n2->getCoordZ()) / 2;
-
-				x1 = x1 - centroid->getCoordX();
-				y1 = y1 - centroid->getCoordY();
-				z1 = z1 - centroid->getCoordZ();
-
-				magN = sqrt(A1*A1 + B1*B1 + C1*C1);
-				A1 = A1 / magN;
-				B1 = B1 / magN;
-				C1 = C1 / magN;
-				magU = sqrt(x1*x1 + y1*y1 + z1*z1);
-				x1 = x1 / magU;
-				y1 = y1 / magU;
-				z1 = z1 / magU;
-
-				double R1 = circle_contour.at(l)->radius1, R2 = circle_contour.at(l)->radius2, x, y, z;
-
-				for (int i = 0; i < 360;)
-				{
-					x = B1*z1 - C1*y1;
-					y = C1*x1 - A1*z1;
-					z = A1*y1 - B1*x1;
-					Node* n = new Node();
-					double nx, ny, nz;
-
-					nx = (R1*cos(i*PI / 180)*x1) + (R2*sin(i*PI / 180)*x) + centroid->getCoordX();
-					ny = (R1*cos(i*PI / 180)*y1) + (R2*sin(i*PI / 180)*y) + centroid->getCoordY();
-					nz = (R1*cos(i*PI / 180)*z1) + (R2*sin(i*PI / 180)*z) + centroid->getCoordZ();
-
-					n->setCoord(nx, ny, nz);
-					circle_contour.at(l)->contour_points.push_back(n);
-
-					i = i + 3;
-				}
-
-
-			}
-			int	m = 0;
-			*/
-
-
-
-		}
 
 		void MainRepositioning::Left_Foot_Repos(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent){
 
@@ -8424,6 +7681,7 @@ namespace piper {
 
 			std::cout << "hey5" << endl;
 
+			
 
 			/**
 			* Step 7
@@ -8509,6 +7767,673 @@ namespace piper {
 			flexion_lknee_nodes_final.clear();
 			all_bones_initial.clear();
 			all_bones_final.clear();
+
+		}
+
+
+
+		void MainRepositioning::CubicBezier(FEModel& fem, Metadata& meta_ent){
+
+			double rx0, rx1, rx2, rx3, rm1, rm2;
+			rx0 = 289.937;
+			rx3 = 423.08;
+			rm1 = 289.937 - 128.488;
+			rm2 = 692.669 - 423.08;
+			rx1 = (3 * rx0 + rm1) / 3;
+			rx2 = (3 * rx3 - rm2) / 3;
+			cout << "rx0:" << rx0 << endl;
+			cout << "rx1:" << rx1 << endl;
+			cout << "rx2:" << rx2 << endl;
+			cout << "rx3:" << rx3 << endl;
+			Eigen::Matrix4d M;
+			Eigen::Matrix4d N;
+			Eigen::MatrixXd P(4, 3);
+			Eigen::MatrixXd B(4, 3);
+			Eigen::MatrixXd A(4, 3);
+			N << -1, 3, -3, 1
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+			M << 2, -2, 1, 1
+				, -3, 3, -2, -1
+				, 0, 0, 1, 0
+				, 1, 0, 0, 0;
+
+			double aglx, agly, aglz;
+			aglx = (269.589*269.589) + (27.377*27.377) + (280.284*280.284);
+			aglx = sqrt(aglx);
+
+			/*			P << 289.937 - 161.449 / 3, -128.271 + 0.357 / 3, -68.875 + 34.948 / 3   // p0
+			, 423.08 + 269.589 / 3, -138.72 + 27.377 / 3, -51.689 + 280.284 / 3   //p1
+			, 161.449 * 4.8, -0.357 * 4.8, -34.948 * 4.8    //p'0
+			, 269.589 , 27.377   , 280.284   ;   //p'1
+			*/
+
+
+			P << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
+				, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
+				, 457.04715 / 1.5, -30.77372 / 1.5, -56.682649 / 1.5
+				, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
+
+			A = M*P;
+			std::cout << "matrix a " << A << endl << endl;
+			std::cout << "matrix m " << M << endl << endl;
+			std::cout << "matrix n " << N << endl << endl;
+			std::cout << "matrix p " << P << endl << endl;
+
+			std::cout << endl << endl;
+
+			B = N.inverse()*M*P;
+
+			std::cout << "bezier points" << B;
+
+			std::cout << endl;
+
+			vector<Node*> plane_temp;
+			meta_ent.m_hbm_contours.Left_Knee_lower.at(0)->get_points_for_plane();
+			plane_temp = meta_ent.m_hbm_contours.Left_Knee_lower.at(0)->plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
+			std::vector<double> abcd;
+			abcd = repo.generate_abcd(plane_temp.at(0), plane_temp.at(1), plane_temp.at(2));
+			std::cout << "a:" << abcd.at(0) << "    ";
+			std::cout << "b:" << abcd.at(1) << "    ";
+			std::cout << "c:" << abcd.at(2) << "    ";
+			std::cout << "d:" << abcd.at(3) << "    ";
+			double aod, bod, cod;
+			aod = abcd.at(0) / abcd.at(3);
+			bod = abcd.at(1) / abcd.at(3);
+			cod = abcd.at(2) / abcd.at(3);
+
+			Eigen::MatrixXd U(4, 1);
+
+
+			Eigen::MatrixXd Bx(4, 1);
+			Eigen::MatrixXd By(4, 1);
+			Eigen::MatrixXd Bz(4, 1);
+
+			Bx << B(0, 0)
+				, B(1, 0)
+				, B(2, 0)
+				, B(3, 0);
+
+			By << B(0, 1)
+				, B(1, 1)
+				, B(2, 1)
+				, B(3, 1);
+
+			Bz << B(0, 2)
+				, B(1, 2)
+				, B(2, 2)
+				, B(3, 2);
+
+			Eigen::MatrixXd Ax, Ay, Az;
+
+			Ax = abcd.at(0)*N*Bx;
+			Ay = abcd.at(1)*N*By;
+			Az = abcd.at(2)*N*Bz;
+
+			double u3, u2, u1, u0;
+
+			u3 = Ax(0, 0) + Ay(0, 0) + Az(0, 0);
+			u2 = Ax(1, 0) + Ay(1, 0) + Az(1, 0);
+			u1 = Ax(2, 0) + Ay(2, 0) + Az(2, 0);
+			u0 = Ax(3, 0) + Ay(3, 0) + Az(3, 0);
+
+			u0 = u0 + abcd.at(3);
+
+			std::cout << endl;
+
+			/**********************Cubic Equation**************/
+
+			std::vector<Node*> knee_spline;
+
+			std::cout << u3 << "u^3+" << u2 << "u^2+" << u1 << "u+" << u0 << endl;
+			double t = 0;
+			while (t <= 1){
+				Node* n1 = new Node;
+
+				Eigen::MatrixXd xt(1, 1), yt(1, 1), zt(1, 1);
+				Eigen::MatrixXd Ut(1, 4);
+				Ut << t*t*t, t*t, t, 1;
+				xt = Ut*N*Bx;
+				yt = Ut*N*By;
+				zt = Ut*N*Bz;
+				n1->setCoord(xt(0, 0), yt(0, 0), zt(0, 0));
+				knee_spline.push_back(n1);
+				t = t + .0625;
+
+
+			}
+
+			/* solve cubic equation */
+			double x11 = u2 / u3;
+			double x22 = u1 / u3;
+			double x33 = u0 / u3;
+			double q[3];
+			int result;
+			std::cout << "original coeff" << u3 << "  " << u2 << "  " << u1 << "  " << u0 << endl;
+			std::cout << "coefficients " << "u3/u0:" << x11 << ", u2/u0: " << x22 << ", u1/u0  " << x33;
+			result = SolveP3(q, x11, x22, x33);
+			std::cout << "result  " << result << endl;
+			std::cout << "x values   " << q[0] << "  " << q[1] << "   " << q[2] << endl;
+
+			/* solve cubic equation */
+
+
+			//			meta_ent.m_hbm_contours.Left_Knee_lower.push_back(knee_spline);
+
+			/*			double xuderv , yuderv , zuderv;
+			double p0, p1, p2, p3,tvl;
+			xuderv = (-3 * (1 - tvl)* (1 - tvl)*p0) + (3 * (1 - tvl)* (1 - tvl)*p1) - (6 * tvl* (1 - tvl)*p1) - (3 * tvl*tvl*p2) + (6 * tvl* (1 - tvl)*p2) + (3 * tvl*tvl*p3);
+			*/
+			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
+			Coord coord;	/*!< To store the coordinates of a Node */
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_a");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_flexion_axis_a(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, "femur_flexion_axis_b");
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors femur_flexion_axis_b(coord[0], coord[1], coord[2]);
+
+			std::ofstream cubic_tester("cubic_tester.k");
+			vector<Node*> rotated_contour, cur_contour;
+			cubic_tester << "*NODE";
+			int knum = 0;
+
+			double xuderv, yuderv, zuderv, duderv;
+			double flexion_angle = 28.8;
+			double ut = 0;
+
+			// landmark of leg skin
+			SId nid_content_leg_skin;
+			if (meta_ent.hasLandmark("lower_leg_skin_left_half"))
+			{
+
+
+
+
+				VId idgroupe = meta_ent.landmark("lower_leg_skin_left_half").get_groupNode();
+				//meta_ent.landmark("femur_flexion_axis_a").groupNode;
+				for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+					nid_content_leg_skin.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+			}
+
+			std::ofstream dist_op("distance.txt");
+			vector<Node*> leg_skin_nodes;
+			leg_skin_nodes.clear();
+			// landmark of leg skin
+
+			// vector of leg skin
+			for (auto it = nid_content_leg_skin.begin(); it != nid_content_leg_skin.end(); it++)
+			{
+				leg_skin_nodes.push_back(fem.get<Node>(*it));
+
+			}
+			// vector of leg skin
+			std::vector<Node*> projected_nodes;
+
+			for (int j = 0; j<knee_spline.size(); j++)
+			{
+				// Rotation of the curve about flexion axis
+				cur_contour = knee_spline;
+				cubic_tester << endl << setw(8) << knum++ << setw(16) << knee_spline.at(j)->getCoordX() << setw(16) << knee_spline.at(j)->getCoordY() << setw(16) << knee_spline.at(j)->getCoordZ();
+				//				knee_spline.at(j) = repo.perform_rotation(knee_spline.at(j), ut*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+				//				cubic_tester << endl << setw(8) << knum++ << setw(16) << knee_spline.at(j)->getCoordX() << setw(16) << knee_spline.at(j)->getCoordY() << setw(16) << knee_spline.at(j)->getCoordZ();
+				// Rotation of the curve about flexion axis
+
+				// Plane coefficients a,b,c,d
+				xuderv = (-3 * (1 - ut)* (1 - ut)*Bx(0, 0)) + (3 * (1 - ut)* (1 - ut)*Bx(1, 0)) - (6 * ut* (1 - ut)*Bx(1, 0)) - (3 * ut*ut*Bx(2, 0)) + (6 * ut* (1 - ut)*Bx(2, 0)) + (3 * ut*ut*Bx(3, 0));
+				yuderv = (-3 * (1 - ut)* (1 - ut)*By(0, 0)) + (3 * (1 - ut)* (1 - ut)*By(1, 0)) - (6 * ut* (1 - ut)*By(1, 0)) - (3 * ut*ut*By(2, 0)) + (6 * ut* (1 - ut)*By(2, 0)) + (3 * ut*ut*By(3, 0));
+				zuderv = (-3 * (1 - ut)* (1 - ut)*Bz(0, 0)) + (3 * (1 - ut)* (1 - ut)*Bz(1, 0)) - (6 * ut* (1 - ut)*Bz(1, 0)) - (3 * ut*ut*Bz(2, 0)) + (6 * ut* (1 - ut)*Bz(2, 0)) + (3 * ut*ut*Bz(3, 0));
+				duderv = xuderv*knee_spline.at(j)->getCoordX() + yuderv*knee_spline.at(j)->getCoordY() + zuderv*knee_spline.at(j)->getCoordZ();
+				// Plane coefficients a,b,c,d
+
+				for (int i = 0; i < leg_skin_nodes.size(); i++){
+
+					double pax, pay, paz;
+					double modn;
+					pax = leg_skin_nodes.at(i)->getCoordX() - knee_spline.at(j)->getCoordX();
+					pay = leg_skin_nodes.at(i)->getCoordY() - knee_spline.at(j)->getCoordY();
+					paz = leg_skin_nodes.at(i)->getCoordZ() - knee_spline.at(j)->getCoordZ();
+					Eigen::Vector3d v(pax, pay, paz);
+					Eigen::Vector3d w(xuderv, yuderv, zuderv);
+					modn = xuderv*xuderv + yuderv*yuderv + zuderv*zuderv;
+					modn = sqrt(modn);
+					double distance;
+					distance = v.dot(w);
+					Eigen::Vector3d wunit(xuderv / modn, yuderv / modn, zuderv / modn);
+					distance = distance / modn;
+					//					distance = abs(distance);
+					dist_op << j << "   " << i << "   " << distance << endl;
+					if (abs(distance) > -10 && distance <= 0){
+						dist_op << "selected   :" << distance << endl;
+						Node* newnode = new Node();
+						double projx, projy, projz;
+						projx = leg_skin_nodes.at(i)->getCoordX() - distance*abs(wunit(0, 0));
+						projy = leg_skin_nodes.at(i)->getCoordY() - distance*abs(wunit(1, 0));
+						projz = leg_skin_nodes.at(i)->getCoordZ() - distance*abs(wunit(2, 0));
+						newnode->setCoord(projx, projy, projz);
+						projected_nodes.push_back(newnode);
+					}
+
+				}
+
+
+
+
+
+
+
+				ut = ut + 0.0625;
+
+
+
+			}
+
+
+
+			/*			for (int j = 0; j<knee_spline.size(); j++)
+			{
+			cubic_tester << endl << setw(8) << knum++ << setw(16) << knee_spline.at(j)->getCoordX() << setw(16) << knee_spline.at(j)->getCoordY() << setw(16) << knee_spline.at(j)->getCoordZ();
+
+			}
+			*/			cubic_tester << endl << "*END";
+
+			std::ofstream proj_nodes("proj_nodes.k");
+			proj_nodes << "*NODE";
+
+			int pnum = 0;
+			for (int p = 0; p < projected_nodes.size(); p++){
+				proj_nodes << endl << setw(8) << pnum++ << setw(16) << projected_nodes.at(p)->getCoordX() << setw(16) << projected_nodes.at(p)->getCoordY() << setw(16) << projected_nodes.at(p)->getCoordZ();
+
+			}
+
+			proj_nodes << endl << "*END";
+
+			std::ofstream rotated_spline("rotated_spline.txt");
+			rotated_spline << "*NODE";
+			ut = 0;
+			for (int j = 0; j < knee_spline.size(); j++)
+			{
+				knee_spline.at(j) = repo.perform_rotation(knee_spline.at(j), ut*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+				cubic_tester << endl << setw(8) << knum++ << setw(16) << knee_spline.at(j)->getCoordX() << setw(16) << knee_spline.at(j)->getCoordY() << setw(16) << knee_spline.at(j)->getCoordZ();
+				ut = ut + .0625;
+			}
+			rotated_spline << endl << "*END";
+			/*			double xau, yau, zau;
+
+
+
+			for (int j = 0; j<knee_spline.size(); j++)
+			{
+
+			xuderv = (-3 * (1 - tvl)* (1 - tvl)*Bx(0, 0)) + (3 * (1 - tvl)* (1 - tvl)*Bx(1, 0)) - (6 * tvl* (1 - tvl)*Bx(1, 0)) - (3 * tvl*tvl*Bx(2, 0)) + (6 * tvl* (1 - tvl)*Bx(2, 0)) + (3 * tvl*tvl*Bx(3, 0));
+			yuderv = (-3 * (1 - tvl)* (1 - tvl)*By(0, 0)) + (3 * (1 - tvl)* (1 - tvl)*By(1, 0)) - (6 * tvl* (1 - tvl)*By(1, 0)) - (3 * tvl*tvl*By(2, 0)) + (6 * tvl* (1 - tvl)*By(2, 0)) + (3 * tvl*tvl*By(3, 0));
+			zuderv = (-3 * (1 - tvl)* (1 - tvl)*Bz(0, 0)) + (3 * (1 - tvl)* (1 - tvl)*Bz(1, 0)) - (6 * tvl* (1 - tvl)*Bz(1, 0)) - (3 * tvl*tvl*Bz(2, 0)) + (6 * tvl* (1 - tvl)*Bz(2, 0)) + (3 * tvl*tvl*Bz(3, 0));
+
+
+
+
+			double  A1, B1, C1, x1, y1, z1, magN, magU;
+			Node* centroid;
+			Node*  n1;
+			Node*  n2;
+			Node*  n3;
+
+			A1 = xuderv;
+			B1 = yuderv;
+			C1 = zuderv;
+
+			x1 = (n1->getCoordX() + n2->getCoordX()) / 2;
+			y1 = (n1->getCoordY() + n2->getCoordY()) / 2;
+			z1 = (n1->getCoordZ() + n2->getCoordZ()) / 2;
+
+			x1 = x1 - centroid->getCoordX();
+			y1 = y1 - centroid->getCoordY();
+			z1 = z1 - centroid->getCoordZ();
+
+			magN = sqrt(A1*A1 + B1*B1 + C1*C1);
+			A1 = A1 / magN;
+			B1 = B1 / magN;
+			C1 = C1 / magN;
+			magU = sqrt(x1*x1 + y1*y1 + z1*z1);
+			x1 = x1 / magU;
+			y1 = y1 / magU;
+			z1 = z1 / magU;
+
+			cubic_tester << endl << setw(8) << knum++ << setw(16) << knee_spline.at(j)->getCoordX() << setw(16) << knee_spline.at(j)->getCoordY() << setw(16) << knee_spline.at(j)->getCoordZ();
+			}
+			cubic_tester << endl << "*END";
+
+			*/
+			/*			double a, b, c, d, value;
+			double f, g, h;
+			double i, j, k, l, m, n, p, po;
+			double r, s, t, u;
+			double x1, x2, x2re, x2im, x3re, x3im, x3;
+
+			a = u3;
+			b = u2;
+			c = u1;
+			d = u0;
+			cout << "CUBIC EQUATION : " << a << " x^3 + " << b << " x^2 + " << c << " x + " << d << " = 0" << endl;
+
+			f = ((3 * c / a) - ((b*b) / (a*a))) / 3;
+			g = ((2 * (b*b*b) / (a*a*a)) - (9 * b*c / (a*a)) + (27 * d / a)) / 27;
+			h = ((g*g) / 4) + ((f*f*f) / 27);
+
+			if (f == 0 && g == 0 && h == 0){     // all roots are real and equal
+			x1 = pow((d / a), 0.33333333333333333333333333333333);
+			x2 = pow((d / a), 0.33333333333333333333333333333333);
+			x3 = pow((d / a), 0.33333333333333333333333333333333);
+			cout << "x = " << x1 << endl;
+			cout << "x = " << x2 << endl;
+			cout << "x = " << x3 << endl;
+			}
+			else if (h <= 0){         // all 3 roots are real
+			i = pow((((g*g) / 4) - h), 0.5);
+			j = pow(i, 0.33333333333333333333333333333333);
+			k = acos((g / (2 * i))*-1);
+			l = j * -1;
+			m = cos(k / 3);
+			n = sqrt(3) * sin(k / 3);
+			p = (b / (3 * a))*-1;
+			x1 = (2 * j)*m - (b / (3 * a));
+			cout << "x = " << x1 << endl;
+			x2 = l * (m + n) + p;
+			cout << "x = " << x2 << endl;
+			x3 = l * (m - n) + p;
+			cout << "x = " << x3 << endl;
+			}
+			else if (h>0){        // only 1 root is real
+			r = ((g / 2)*-1) + pow(h, 0.5);
+			s = pow(r, 0.33333333333333333333333333333333);
+			t = ((g / 2)*-1) - pow(h, 0.5);
+			u = pow((t), 0.33333333333333333333333333333333);
+			x1 = (s + u) - (b / (3 * a));
+			cout << "x = " << x1 << endl;
+			x2re = (((s + u)*-1) / 2) - (b / (3 * a));
+			x2im = -(s - u)*pow(3, 0.5) / 2;
+			cout << "x = (" << x2re << "," << x2im << ")" << endl;
+			x3re = (((s + u)*-1) / 2) - (b / (3 * a));
+			x3im = (s - u)*pow(3, 0.5) / 2;
+			cout << "x = (" << x3re << "," << x3im << ")" << endl;
+			}
+			*/
+
+			/**********************Cubic Equation**********************************/
+
+
+
+
+
+
+			double y0, y1, y2, y3;
+			y0 = -68.875;
+			y3 = -51.689;
+			rm1 = -68.875 + 33.927;
+			rm2 = 228.595 + 51.689;
+			y1 = (3 * y0 + rm1) / 3;
+			y2 = (3 * y3 - rm2) / 3;
+			cout << "y0:" << y0 << endl;
+			cout << "y1:" << y1 << endl;
+			cout << "y2:" << y2 << endl;
+			cout << "y3:" << y3 << endl;
+
+
+			/*	for (int l = 0; l < circle_contour.size(); l++){
+
+			double  A1, B1, C1, x1, y1, z1, magN, magU;
+			Node* centroid;
+			Node*  n1;
+			Node*  n2;
+			Node*  n3;
+			centroid = circle_contour.at(l)->centre;
+
+			int pid = circle_contour.at(l)->planeid;
+			Plane* plane_t = contour_plane[pid];
+			std::vector<Node*> plane_temp;
+			plane_temp = plane_t->get_3points();
+
+			n1 = plane_temp.at(0);
+			n2 = plane_temp.at(1);
+			n3 = plane_temp.at(2);
+
+			std::vector<double> plane_coeff;
+			plane_coeff = plane_t->generate_abcd(n1, n2, n3);
+			A1 = plane_coeff.at(0);
+			B1 = plane_coeff.at(1);
+			C1 = plane_coeff.at(2);
+
+			x1 = (n1->getCoordX() + n2->getCoordX()) / 2;
+			y1 = (n1->getCoordY() + n2->getCoordY()) / 2;
+			z1 = (n1->getCoordZ() + n2->getCoordZ()) / 2;
+
+			x1 = x1 - centroid->getCoordX();
+			y1 = y1 - centroid->getCoordY();
+			z1 = z1 - centroid->getCoordZ();
+
+			magN = sqrt(A1*A1 + B1*B1 + C1*C1);
+			A1 = A1 / magN;
+			B1 = B1 / magN;
+			C1 = C1 / magN;
+			magU = sqrt(x1*x1 + y1*y1 + z1*z1);
+			x1 = x1 / magU;
+			y1 = y1 / magU;
+			z1 = z1 / magU;
+
+			double R1 = circle_contour.at(l)->radius1, R2 = circle_contour.at(l)->radius2, x, y, z;
+
+			for (int i = 0; i < 360;)
+			{
+			x = B1*z1 - C1*y1;
+			y = C1*x1 - A1*z1;
+			z = A1*y1 - B1*x1;
+			Node* n = new Node();
+			double nx, ny, nz;
+
+			nx = (R1*cos(i*PI / 180)*x1) + (R2*sin(i*PI / 180)*x) + centroid->getCoordX();
+			ny = (R1*cos(i*PI / 180)*y1) + (R2*sin(i*PI / 180)*y) + centroid->getCoordY();
+			nz = (R1*cos(i*PI / 180)*z1) + (R2*sin(i*PI / 180)*z) + centroid->getCoordZ();
+
+			n->setCoord(nx, ny, nz);
+			circle_contour.at(l)->contour_points.push_back(n);
+
+			i = i + 3;
+			}
+
+
+			}
+			int	m = 0;
+			*/
+
+
+
+		}
+
+
+		void MainRepositioning::shortest_distance_of_point_from_spline(hbm::Metadata& meta_ent){
+
+			double u, v;
+			Eigen::MatrixXd U(4, 1);
+			Eigen::Matrix4d M;
+			Eigen::Matrix4d N;
+			Eigen::MatrixXd P(4, 3);
+			Eigen::MatrixXd A(4, 3);  //coefficients of spline equation
+			Eigen::MatrixXd B(4, 3);  // cubic bezier matrix points
+			Eigen::MatrixXd Bx(4, 1);  // bezier x
+			Eigen::MatrixXd By(4, 1);  // bezier y
+			Eigen::MatrixXd Bz(4, 1);  // bezier z
+			Eigen::VectorXd fx1(1);
+			Eigen::VectorXd fy1(1);
+			Eigen::VectorXd fz1(1);
+
+			N << -1, 3, -3, 1
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+			M << 2, -2, 1, 1
+				, -3, 3, -2, -1
+				, 0, 0, 1, 0
+				, 1, 0, 0, 0;
+
+			U << u*u*u, u*u, u, 1;
+
+			P << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
+				, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
+				, 457.04715 / 1.5, -30.77372 / 1.5, -56.682649 / 1.5
+				, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
+
+			A = M*P;
+
+			B = N.inverse()*M*P;
+
+			Bx << B(0, 0)
+				, B(1, 0)
+				, B(2, 0)
+				, B(3, 0);
+
+			By << B(0, 1)
+				, B(1, 1)
+				, B(2, 1)
+				, B(3, 1);
+
+			Bz << B(0, 2)
+				, B(1, 2)
+				, B(2, 2)
+				, B(3, 2);
+
+			fx1 = U*N*Bx;
+			fy1 = U*N*By;
+			fz1 = U*N*Bz;
+			double fx, fy, fz;
+			fx = fx1.sum();
+			fy = fy1.sum();
+			fz = fz1.sum();
+
+			double p0x, p0y, p0z , dist;
+
+			dist = (p0x - fx)*(p0x - fx) + (p0y - fy)*(p0y - fy) + (p0z - fz)*(p0z - fz);
+			dist = sqrt(dist);
+
+			double ax, ay, az, bx, by, bz;
+			ax = 409.63199;
+			ay = -166.80400;
+			az = -58.527199;
+
+			bx = 420.93900;
+			by = -86.770103;
+			bz = -67.374702;
+
+
+
+			double rx0, rx1, rx2, rx3, rm1, rm2;
+			rx0 = 289.937;
+			rx3 = 423.08;
+			rm1 = 289.937 - 128.488;
+			rm2 = 692.669 - 423.08;
+			rx1 = (3 * rx0 + rm1) / 3;
+			rx2 = (3 * rx3 - rm2) / 3;
+			cout << "rx0:" << rx0 << endl;
+			cout << "rx1:" << rx1 << endl;
+			cout << "rx2:" << rx2 << endl;
+			cout << "rx3:" << rx3 << endl;
+
+			
+			double aglx, agly, aglz;
+			aglx = (269.589*269.589) + (27.377*27.377) + (280.284*280.284);
+			aglx = sqrt(aglx);
+
+			/*			P << 289.937 - 161.449 / 3, -128.271 + 0.357 / 3, -68.875 + 34.948 / 3   // p0
+			, 423.08 + 269.589 / 3, -138.72 + 27.377 / 3, -51.689 + 280.284 / 3   //p1
+			, 161.449 * 4.8, -0.357 * 4.8, -34.948 * 4.8    //p'0
+			, 269.589 , 27.377   , 280.284   ;   //p'1
+			*/
+
+
+
+
+			std::cout << "matrix a " << A << endl << endl;
+			std::cout << "matrix m " << M << endl << endl;
+			std::cout << "matrix n " << N << endl << endl;
+			std::cout << "matrix p " << P << endl << endl;
+
+			std::cout << endl << endl;
+
+
+			std::cout << "bezier points" << B;
+
+			std::cout << endl;
+
+			vector<Node*> plane_temp;
+			meta_ent.m_hbm_contours.Left_Knee_lower.at(0)->get_points_for_plane();
+			plane_temp = meta_ent.m_hbm_contours.Left_Knee_lower.at(0)->plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
+			std::vector<double> abcd;
+			abcd = repo.generate_abcd(plane_temp.at(0), plane_temp.at(1), plane_temp.at(2));
+			std::cout << "a:" << abcd.at(0) << "    ";
+			std::cout << "b:" << abcd.at(1) << "    ";
+			std::cout << "c:" << abcd.at(2) << "    ";
+			std::cout << "d:" << abcd.at(3) << "    ";
+			double aod, bod, cod;
+			aod = abcd.at(0) / abcd.at(3);
+			bod = abcd.at(1) / abcd.at(3);
+			cod = abcd.at(2) / abcd.at(3);
+
+
+
+
+
+			Eigen::MatrixXd Ax, Ay, Az;
+
+			Ax = abcd.at(0)*N*Bx;
+			Ay = abcd.at(1)*N*By;
+			Az = abcd.at(2)*N*Bz;
+
+			double u3, u2, u1, u0;
+
+			u3 = Ax(0, 0) + Ay(0, 0) + Az(0, 0);
+			u2 = Ax(1, 0) + Ay(1, 0) + Az(1, 0);
+			u1 = Ax(2, 0) + Ay(2, 0) + Az(2, 0);
+			u0 = Ax(3, 0) + Ay(3, 0) + Az(3, 0);
+
+			u0 = u0 + abcd.at(3);
+
+			std::cout << endl;
+
+			/**********************Cubic Equation**************/
+
+			std::vector<Node*> knee_spline;
+
+			std::cout << u3 << "u^3+" << u2 << "u^2+" << u1 << "u+" << u0 << endl;
+			double t = 0;
+			while (t <= 1){
+				Node* n1 = new Node;
+
+				Eigen::MatrixXd xt(1, 1), yt(1, 1), zt(1, 1);
+				Eigen::MatrixXd Ut(1, 4);
+				Ut << t*t*t, t*t, t, 1;
+				xt = Ut*N*Bx;
+				yt = Ut*N*By;
+				zt = Ut*N*Bz;
+				n1->setCoord(xt(0, 0), yt(0, 0), zt(0, 0));
+				knee_spline.push_back(n1);
+				t = t + .0625;
+
+
+			}
+
+			/* solve cubic equation */
+			double x11 = u2 / u3;
+			double x22 = u1 / u3;
+			double x33 = u0 / u3;
+			double q[3];
+			int result;
+			std::cout << "original coeff" << u3 << "  " << u2 << "  " << u1 << "  " << u0 << endl;
+			std::cout << "coefficients " << "u3/u0:" << x11 << ", u2/u0: " << x22 << ", u1/u0  " << x33;
+			result = SolveP3(q, x11, x22, x33);
+			std::cout << "result  " << result << endl;
+			std::cout << "x values   " << q[0] << "  " << q[1] << "   " << q[2] << endl;
 
 		}
 

@@ -118,6 +118,8 @@ namespace piper {
 
 			double tparam_forrepos(Eigen::MatrixXd bezier_points, std::vector<double> abcd);
 
+			double tvalforflexaxis(hbm::Metadata& mmeta);
+
 		};
 	}
 }

@@ -3281,17 +3281,19 @@ void ModelDisplayGLWidget::repositioning(){
 
 		Metadata& m_meta = Context::instance().project().model().metadata(); //shortcut
 
-//@		main_repo.CubicBezier(fem1,m_meta);
+		main_repo.CubicBezier(fem1,m_meta);
 
 
 
 
+		
 
 
+		Context::log() << "Left Knee Repositioning starts for angle " << flexion_angle << lendl;
+		std::vector<hbm::Node*> input_spline_points;
+		main_repo.generic_repos_hinge_joint(flexion_angle, fem1, m_meta, input_spline_points);
 
-
-
-
+		
 
 
 
@@ -3325,7 +3327,7 @@ void ModelDisplayGLWidget::repositioning(){
 
 		
 		
-		//@@@		main_repo.Left_Foot_Repos(flexion_angle, fem1, m_meta);
+				main_repo.Left_Foot_Repos(flexion_angle, fem1, m_meta);
 
 
 //@@@		main_repo.rightFootRepos(flexion_angle, fem1, m_meta);

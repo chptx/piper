@@ -95,6 +95,8 @@ namespace piper {
 
 			void generic_repos_hinge_joint(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::vector<hbm::Node*> input_spline_points);
 
+			void shortest_distance_of_point_from_spline(hbm::Metadata& meta_ent);
+
 		};
 
 
