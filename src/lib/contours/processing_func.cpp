@@ -1045,19 +1045,19 @@ namespace piper {
 			
 			
 
-/*			ip_pts << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
+			ip_pts << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
 				, 451.62830 + 206.63 /6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
 				, 457.04715/1.5, -30.77372/1.5, -56.682649/1.5
 				, +206.63 /1.2, +15.3426 /1.2, 235.45 /1.2;
-	*/		
+			
 			///
 			/// Cubic tangent input Points
 			///
-			ip_pts << bezier_vector_pts.at(0)->getCoordX(), bezier_vector_pts.at(0)->getCoordY(), bezier_vector_pts.at(0)->getCoordZ()  // p0   1st control
+/*			ip_pts << bezier_vector_pts.at(0)->getCoordX(), bezier_vector_pts.at(0)->getCoordY(), bezier_vector_pts.at(0)->getCoordZ()  // p0   1st control
 				, bezier_vector_pts.at(1)->getCoordX(), bezier_vector_pts.at(1)->getCoordY(), bezier_vector_pts.at(1)->getCoordZ()  // p1  Last Control
 				, bezier_vector_pts.at(2)->getCoordX(), bezier_vector_pts.at(2)->getCoordY(), bezier_vector_pts.at(2)->getCoordZ()  // p0u tangent at first
 				, bezier_vector_pts.at(3)->getCoordX(), bezier_vector_pts.at(3)->getCoordY(), bezier_vector_pts.at(3)->getCoordZ();  // p1u tangent at last
-				
+	*/			
 //			A = cubic_tangent_mat*bezier_mat;   //For coefficients of the cubic equation
 
 			///
@@ -1252,12 +1252,87 @@ namespace piper {
 		}
 
 
-		double tvalforflexaxis(hbm::Metadata& meta){
+		double ProcessingFunc::tvalforflexaxis(hbm::Metadata& meta){
 			int size_jointcont = meta.m_hbm_contours.joint_contours.size();
 			for (int j = 0; j < size_jointcont; j++){
 
 			}
+			double x;
+			return x;
 		}
+
+		double ProcessingFunc::shortest_distance(double u, Eigen::MatrixXd P, std::vector<double> p0){
+
+
+			Eigen::MatrixXd U(4, 1);
+			Eigen::Matrix4d M;
+			Eigen::Matrix4d N;
+			Eigen::MatrixXd A(4, 3);  //coefficients of spline equation
+			Eigen::MatrixXd B(4, 3);  // cubic bezier matrix points
+			Eigen::MatrixXd Bx(4, 1);  // bezier x
+			Eigen::MatrixXd By(4, 1);  // bezier y
+			Eigen::MatrixXd Bz(4, 1);  // bezier z
+			Eigen::VectorXd fx1(1);
+			Eigen::VectorXd fy1(1);
+			Eigen::VectorXd fz1(1);
+
+			N << -1, 3, -3, 1
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+			M << 2, -2, 1, 1
+				, -3, 3, -2, -1
+				, 0, 0, 1, 0
+				, 1, 0, 0, 0;
+
+			U << u*u*u, u*u, u, 1;
+
+/*			P << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
+				, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
+				, 457.04715 / 1.5, -30.77372 / 1.5, -56.682649 / 1.5
+				, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
+				*/
+
+			A = M*P;
+
+			B = N.inverse()*M*P;
+
+			Bx << B(0, 0)
+				, B(1, 0)
+				, B(2, 0)
+				, B(3, 0);
+
+			By << B(0, 1)
+				, B(1, 1)
+				, B(2, 1)
+				, B(3, 1);
+
+			Bz << B(0, 2)
+				, B(1, 2)
+				, B(2, 2)
+				, B(3, 2);
+
+			fx1 = U*N*Bx;
+			fy1 = U*N*By;
+			fz1 = U*N*Bz;
+			double fx, fy, fz;
+			fx = fx1.sum();
+			fy = fy1.sum();
+			fz = fz1.sum();
+
+			double p0x, p0y, p0z, dist;
+
+			
+			p0x = p0.at(0);
+			p0y = p0.at(1);
+			p0z = p0.at(2);
+
+			dist = (p0x - fx)*(p0x - fx) + (p0y - fy)*(p0y - fy) + (p0z - fz)*(p0z - fz);
+			dist = sqrt(dist);
+
+		}
+
 	
 	}
 }

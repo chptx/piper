@@ -120,6 +120,8 @@ namespace piper {
 
 			double tvalforflexaxis(hbm::Metadata& mmeta);
 
+			double shortest_distance(double u, Eigen::MatrixXd P , std::vector<double> p0);
+
 		};
 	}
 }

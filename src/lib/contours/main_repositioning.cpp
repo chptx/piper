@@ -8254,186 +8254,36 @@ namespace piper {
 
 		void MainRepositioning::shortest_distance_of_point_from_spline(hbm::Metadata& meta_ent){
 
-			double u, v;
-			Eigen::MatrixXd U(4, 1);
-			Eigen::Matrix4d M;
-			Eigen::Matrix4d N;
+
+			
+			double dist1, dist2, dist3, au0 , u1, u2 , um , bu1;
+			au0 = 0;
+			u1 = 1 / 3;
+			u2 = 2 / 3;
+			um = 0.5;
+
 			Eigen::MatrixXd P(4, 3);
-			Eigen::MatrixXd A(4, 3);  //coefficients of spline equation
-			Eigen::MatrixXd B(4, 3);  // cubic bezier matrix points
-			Eigen::MatrixXd Bx(4, 1);  // bezier x
-			Eigen::MatrixXd By(4, 1);  // bezier y
-			Eigen::MatrixXd Bz(4, 1);  // bezier z
-			Eigen::VectorXd fx1(1);
-			Eigen::VectorXd fy1(1);
-			Eigen::VectorXd fz1(1);
-
-			N << -1, 3, -3, 1
-				, 3, -6, 3, 0
-				, -3, 3, 0, 0
-				, 1, 0, 0, 0;
-
-			M << 2, -2, 1, 1
-				, -3, 3, -2, -1
-				, 0, 0, 1, 0
-				, 1, 0, 0, 0;
-
-			U << u*u*u, u*u, u, 1;
 
 			P << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
 				, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
 				, 457.04715 / 1.5, -30.77372 / 1.5, -56.682649 / 1.5
 				, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
+			std::vector<double> pointext;
+			double px0, py0, pz0;
+			px0 = 409.63199;
+			py0 = -166.80400;
+			pz0 = -58.527199;
+			pointext.push_back(px0);
+			pointext.push_back(py0);
+			pointext.push_back(pz0);
 
-			A = M*P;
-
-			B = N.inverse()*M*P;
-
-			Bx << B(0, 0)
-				, B(1, 0)
-				, B(2, 0)
-				, B(3, 0);
-
-			By << B(0, 1)
-				, B(1, 1)
-				, B(2, 1)
-				, B(3, 1);
-
-			Bz << B(0, 2)
-				, B(1, 2)
-				, B(2, 2)
-				, B(3, 2);
-
-			fx1 = U*N*Bx;
-			fy1 = U*N*By;
-			fz1 = U*N*Bz;
-			double fx, fy, fz;
-			fx = fx1.sum();
-			fy = fy1.sum();
-			fz = fz1.sum();
-
-			double p0x, p0y, p0z , dist;
-
-			dist = (p0x - fx)*(p0x - fx) + (p0y - fy)*(p0y - fy) + (p0z - fz)*(p0z - fz);
-			dist = sqrt(dist);
-
-			double ax, ay, az, bx, by, bz;
-			ax = 409.63199;
-			ay = -166.80400;
-			az = -58.527199;
-
-			bx = 420.93900;
-			by = -86.770103;
-			bz = -67.374702;
-
-
-
-			double rx0, rx1, rx2, rx3, rm1, rm2;
-			rx0 = 289.937;
-			rx3 = 423.08;
-			rm1 = 289.937 - 128.488;
-			rm2 = 692.669 - 423.08;
-			rx1 = (3 * rx0 + rm1) / 3;
-			rx2 = (3 * rx3 - rm2) / 3;
-			cout << "rx0:" << rx0 << endl;
-			cout << "rx1:" << rx1 << endl;
-			cout << "rx2:" << rx2 << endl;
-			cout << "rx3:" << rx3 << endl;
-
+			dist1 = repo.shortest_distance(u1, P, pointext);
+			dist2 = repo.shortest_distance(u2, P, pointext);
 			
-			double aglx, agly, aglz;
-			aglx = (269.589*269.589) + (27.377*27.377) + (280.284*280.284);
-			aglx = sqrt(aglx);
-
-			/*			P << 289.937 - 161.449 / 3, -128.271 + 0.357 / 3, -68.875 + 34.948 / 3   // p0
-			, 423.08 + 269.589 / 3, -138.72 + 27.377 / 3, -51.689 + 280.284 / 3   //p1
-			, 161.449 * 4.8, -0.357 * 4.8, -34.948 * 4.8    //p'0
-			, 269.589 , 27.377   , 280.284   ;   //p'1
-			*/
-
-
-
-
-			std::cout << "matrix a " << A << endl << endl;
-			std::cout << "matrix m " << M << endl << endl;
-			std::cout << "matrix n " << N << endl << endl;
-			std::cout << "matrix p " << P << endl << endl;
-
-			std::cout << endl << endl;
-
-
-			std::cout << "bezier points" << B;
-
-			std::cout << endl;
-
-			vector<Node*> plane_temp;
-			meta_ent.m_hbm_contours.Left_Knee_lower.at(0)->get_points_for_plane();
-			plane_temp = meta_ent.m_hbm_contours.Left_Knee_lower.at(0)->plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
-			std::vector<double> abcd;
-			abcd = repo.generate_abcd(plane_temp.at(0), plane_temp.at(1), plane_temp.at(2));
-			std::cout << "a:" << abcd.at(0) << "    ";
-			std::cout << "b:" << abcd.at(1) << "    ";
-			std::cout << "c:" << abcd.at(2) << "    ";
-			std::cout << "d:" << abcd.at(3) << "    ";
-			double aod, bod, cod;
-			aod = abcd.at(0) / abcd.at(3);
-			bod = abcd.at(1) / abcd.at(3);
-			cod = abcd.at(2) / abcd.at(3);
-
-
-
-
-
-			Eigen::MatrixXd Ax, Ay, Az;
-
-			Ax = abcd.at(0)*N*Bx;
-			Ay = abcd.at(1)*N*By;
-			Az = abcd.at(2)*N*Bz;
-
-			double u3, u2, u1, u0;
-
-			u3 = Ax(0, 0) + Ay(0, 0) + Az(0, 0);
-			u2 = Ax(1, 0) + Ay(1, 0) + Az(1, 0);
-			u1 = Ax(2, 0) + Ay(2, 0) + Az(2, 0);
-			u0 = Ax(3, 0) + Ay(3, 0) + Az(3, 0);
-
-			u0 = u0 + abcd.at(3);
-
-			std::cout << endl;
-
-			/**********************Cubic Equation**************/
-
-			std::vector<Node*> knee_spline;
-
-			std::cout << u3 << "u^3+" << u2 << "u^2+" << u1 << "u+" << u0 << endl;
-			double t = 0;
-			while (t <= 1){
-				Node* n1 = new Node;
-
-				Eigen::MatrixXd xt(1, 1), yt(1, 1), zt(1, 1);
-				Eigen::MatrixXd Ut(1, 4);
-				Ut << t*t*t, t*t, t, 1;
-				xt = Ut*N*Bx;
-				yt = Ut*N*By;
-				zt = Ut*N*Bz;
-				n1->setCoord(xt(0, 0), yt(0, 0), zt(0, 0));
-				knee_spline.push_back(n1);
-				t = t + .0625;
-
-
-			}
-
-			/* solve cubic equation */
-			double x11 = u2 / u3;
-			double x22 = u1 / u3;
-			double x33 = u0 / u3;
-			double q[3];
-			int result;
-			std::cout << "original coeff" << u3 << "  " << u2 << "  " << u1 << "  " << u0 << endl;
-			std::cout << "coefficients " << "u3/u0:" << x11 << ", u2/u0: " << x22 << ", u1/u0  " << x33;
-			result = SolveP3(q, x11, x22, x33);
-			std::cout << "result  " << result << endl;
-			std::cout << "x values   " << q[0] << "  " << q[1] << "   " << q[2] << endl;
+			std::cout << dist1 << std::endl;
+			std::cout << dist2 << std::endl;
+			
+			
 
 		}
 
