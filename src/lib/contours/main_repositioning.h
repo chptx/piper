@@ -99,6 +99,8 @@ namespace piper {
 
 			void shortest_distance_of_line_from_spline(hbm::Metadata& meta_ent);
 
+			void shortest_distance_of_point_from_spline_independent(hbm::Metadata& meta_ent);
+
 		};
 
 
