@@ -2373,7 +2373,7 @@ namespace piper {
 					vectors contours_parallel_axis_a1(centx, centy, centz);
 					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
 
-					if (j < 2){
+					if (j < 3){
 						Eigen::MatrixXd tvaluemat(1, 4);
 						tvaluemat << tvalue*tvalue*tvalue, tvalue*tvalue, tvalue, 1;
 						pointx = tvaluemat*bezier_mat*Bezier_pts_mat;
@@ -8252,10 +8252,18 @@ namespace piper {
 		}
 
 
-		double MainRepositioning::shortest_distance_of_point_from_spline(hbm::Metadata& meta_ent, std::vector<double> pointext){
+		double MainRepositioning::shortest_distance_of_point_from_spline(hbm::Metadata& meta_ent, std::vector<double> pointy, double tparam){
 
 
-			
+			double pxt, pyt, pzt;
+			pxt = pointy.at(0) + tparam*(pointy.at(3) - pointy.at(0));
+			pyt = pointy.at(1) + tparam*(pointy.at(4) - pointy.at(1));
+			pzt = pointy.at(2) + tparam*(pointy.at(5) - pointy.at(2));
+			std::vector<double> pointext;
+			pointext.push_back(pxt);
+			pointext.push_back(pyt);
+			pointext.push_back(pzt);
+
 			double dist1, dist2, dist3, au0, bu0, u1, u2, um, l0x, l0y, l0z, distm, lx, ly, lz, l;
 			au0 = 0;
 			um = 0.5;
@@ -8266,7 +8274,7 @@ namespace piper {
 				, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
 				, 457.04715 / 1.5, -30.77372 / 1.5, -56.682649 / 1.5
 				, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
-			std::vector<double> pointext;
+//			std::vector<double> pointext;
 			double px0, py0, pz0;
 			std::ofstream shakku("shakku.txt");
 			
@@ -8332,6 +8340,91 @@ namespace piper {
 			std::cout << dist_final <<std::endl;
 
 			return dist_final;
+		}
+
+
+		void MainRepositioning::shortest_distance_of_line_from_spline(hbm::Metadata& meta_ent){
+
+			double px0, py0, pz0, pxt, pyt, pzt, t, lx, ly, lz, px1, py1, pz1;
+			px0 = 409.63199;
+			py0 = -166.80400;
+			pz0 = -58.527199;
+			px1 = 420.93900;
+			py1 = -86.770103;
+			pz1 = -67.374702;
+/*			lx = px1 - px0;
+			ly = py1 - py0;
+			lz = pz1 - pz0;
+			pxt = px0 + t*lx;
+			pyt = py0 + t*ly;
+			pzt = py0 + t*lz;
+*/
+			std::vector<double> pointext;
+			pointext.push_back(px0);
+			pointext.push_back(py0);
+			pointext.push_back(pz0);
+			pointext.push_back(px1);
+			pointext.push_back(py1);
+			pointext.push_back(pz1);
+
+			double dist1, dist2, distm, au0, bu0, e, tm, l0, t1, t2;
+			e = .000625;
+			//Step 1
+			au0 = 0;
+			bu0 = 1;
+			tm = (au0 + bu0) / 2;
+			l0 = bu0 - au0;
+			distm = shortest_distance_of_point_from_spline(meta_ent, pointext , tm);
+
+
+			//STEP 2
+		STEP2:
+			t1 = au0 + l0 / 4;
+			dist1 = shortest_distance_of_point_from_spline(meta_ent, pointext, t1);
+			t2 = bu0 - l0 / 4;
+			dist2 = shortest_distance_of_point_from_spline(meta_ent, pointext, t2);
+
+			//Step 3
+		STEP3:
+			if (dist1 < distm){
+				bu0 = tm;
+				tm = t1;
+				distm = shortest_distance_of_point_from_spline(meta_ent, pointext, tm);
+				goto STEP5;
+			}
+			else{
+				goto STEP4;
+			}
+
+			//Step4
+		STEP4:
+			if (dist2 < distm){
+				au0 = tm;
+				tm = t2;
+				distm = shortest_distance_of_point_from_spline(meta_ent, pointext, tm);
+				goto STEP5;
+			}
+			else{
+				au0 = t1;
+				bu0 = t2;
+			}
+
+			//Step5
+		STEP5:
+			l0 = bu0 - au0;
+			if (abs(l0) < e){
+				goto OUT;
+			}
+			else{
+				goto STEP2;
+			}
+
+		OUT:
+			double dist_final;
+			t = au0;
+			dist_final = shortest_distance_of_point_from_spline(meta_ent, pointext, t);
+			std::cout << dist_final <<endl;
+			std::cout << t;
 		}
 
 
