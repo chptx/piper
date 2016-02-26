@@ -35,6 +35,7 @@ Item {
         onStatusChanged: {
             if (!context.hasModel)
                 return;
+            return;
             if (sofaScene.ready) {
                 if (root.scenePreparation) {
                     root.scenePreparation = false;
