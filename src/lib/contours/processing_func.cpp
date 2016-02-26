@@ -1331,6 +1331,8 @@ namespace piper {
 			dist = (p0x - fx)*(p0x - fx) + (p0y - fy)*(p0y - fy) + (p0z - fz)*(p0z - fz);
 			dist = sqrt(dist);
 
+			return dist;
+
 		}
 
 	

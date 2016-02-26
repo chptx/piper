@@ -3322,8 +3322,8 @@ void ModelDisplayGLWidget::repositioning(){
 				nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
 		}
 
-		std::cout << nid_content_right_leg.size(); */
-		/***** testing for generic metadata **********************************/
+		std::cout << nid_content_right_leg.size(); 
+*/		/***** testing for generic metadata **********************************/
 
 		
 		

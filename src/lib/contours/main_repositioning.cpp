@@ -8252,14 +8252,12 @@ namespace piper {
 		}
 
 
-		void MainRepositioning::shortest_distance_of_point_from_spline(hbm::Metadata& meta_ent){
+		double MainRepositioning::shortest_distance_of_point_from_spline(hbm::Metadata& meta_ent, std::vector<double> pointext){
 
 
 			
-			double dist1, dist2, dist3, au0 , u1, u2 , um , bu1;
+			double dist1, dist2, dist3, au0, bu0, u1, u2, um, l0x, l0y, l0z, distm, lx, ly, lz, l;
 			au0 = 0;
-			u1 = 1 / 3;
-			u2 = 2 / 3;
 			um = 0.5;
 
 			Eigen::MatrixXd P(4, 3);
@@ -8270,21 +8268,70 @@ namespace piper {
 				, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
 			std::vector<double> pointext;
 			double px0, py0, pz0;
-			px0 = 409.63199;
-			py0 = -166.80400;
-			pz0 = -58.527199;
-			pointext.push_back(px0);
-			pointext.push_back(py0);
-			pointext.push_back(pz0);
+			std::ofstream shakku("shakku.txt");
+			
+			//Step1 um=0.5
+		STEP1:
 
+			au0 = 0;
+			bu0 = 1;
+			um = 0.5;
+			l0x = (451.62830 + 206.63 / 6) - (434.65955 - 457.04715 / 4);
+			l0y = (-136.33018 + 15.3426 / 6) - (-109.00997 + 30.77372 / 4);
+			l0z = (-22.662910 + 235.45 / 6) - (-57.960609 + 56.682649 / 4);
+			distm = repo.shortest_distance(um, P, pointext);
+
+
+			// Step2 compute dist1 and dist2
+		STEP2:
+
+			u1 = au0 + 0.33*(bu0-au0);
+			u2 = au0 + .67*(bu0-au0);
 			dist1 = repo.shortest_distance(u1, P, pointext);
 			dist2 = repo.shortest_distance(u2, P, pointext);
 			
-			std::cout << dist1 << std::endl;
-			std::cout << dist2 << std::endl;
-			
-			
+			shakku << "step2: " << "au0: " << au0 << ": bu0: " << bu0 << ": u1: " << u1 << ": u2 : " << u2 << " : um :" << um  << ": dist1: " << dist1 << ": dist2 :" << dist2 << ": distm : " << distm << std::endl;
 
+			//Step3
+		STEP3:
+
+			if (dist1 < distm){
+				bu0 = um;
+				um = u1;
+				distm = repo.shortest_distance(um, P, pointext);
+				shakku << "step3: " << "au0: " << au0 << ": bu0: " << bu0 << ": u1: " << u1 << ": u2 : " << u2 << " : um :" << um << ": dist1: " << dist1 << ": dist2 :" << dist2 << ": distm : " << distm << std::endl;
+				goto STEP5;
+			}
+
+			// Step3
+		STEP4:
+			if (dist2 < distm){
+				au0 = um;
+				um = u2;
+				distm = repo.shortest_distance(um, P, pointext);
+				shakku << "step4: " << "au0: " << au0 << ": bu0: " << bu0 << ": u1: " << u1 << ": u2 : " << u2 << " : um :" << um << ": dist1: " << dist1 << ": dist2 :" << dist2 << ": distm : " << distm << std::endl;
+				goto STEP5;
+			}else{
+				au0 = u1;
+				bu0 = u2;
+				shakku << "step4: " << "au0: " << au0 << ": bu0: " << bu0 << ": u1: " << u1 << ": u2 : " << u2 << " : um :" << um << ": dist1: " << dist1 << ": dist2 :" << dist2 << ": distm : " << distm << std::endl;
+			}
+
+		STEP5:
+			l = bu0 - au0;
+			if (abs(l) < .000625){
+				shakku << "step5: " << "au0: " << au0 << ": bu0: " << bu0 << ": u1: " << u1 << ": u2 : " << u2 << " : um :" << um << ": dist1: " << dist1 << ": dist2 :" << dist2 << ": distm : " << distm << std::endl;
+				goto OUT;
+			}else{
+				shakku << "step5: " << "au0: " << au0 << ": bu0: " << bu0 << ": u1: " << u1 << ": u2 : " << u2 << " : um :" << um << ": dist1: " << dist1 << ": dist2 :" << dist2 << ": distm : " << distm << std::endl;
+				goto STEP2;
+			}
+		OUT:
+			double dist_final;
+			dist_final = repo.shortest_distance(au0, P, pointext);
+			std::cout << dist_final <<std::endl;
+
+			return dist_final;
 		}
 
 
