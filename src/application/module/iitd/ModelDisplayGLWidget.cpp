@@ -1429,7 +1429,7 @@ void ModelDisplayGLWidget::prepare_buffers_elements3D()
 				
 				if (iter != nullptr)
 				{
-					const Node* pNode;
+					const Node* pNode = iter;
 
 					vecid = pNode->getId();
 
