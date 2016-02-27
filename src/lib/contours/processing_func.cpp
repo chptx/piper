@@ -1362,6 +1362,132 @@ namespace piper {
 
 		}
 
+		double ProcessingFunc::uOfContour(Eigen::MatrixXd bezier_points, std::vector<double> abcd) {
+
+			double aod, bod, cod;
+			aod = abcd.at(0) / abcd.at(3);
+			bod = abcd.at(1) / abcd.at(3);
+			cod = abcd.at(2) / abcd.at(3);
+
+			Eigen::Matrix4d N; // Bezier Matrix
+			N << -1, 3, -3, 1  //N
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+			Eigen::MatrixXd Bx(4, 1);
+			Eigen::MatrixXd By(4, 1);
+			Eigen::MatrixXd Bz(4, 1);
+
+			Bx << bezier_points(0, 0)
+				, bezier_points(1, 0)
+				, bezier_points(2, 0)
+				, bezier_points(3, 0);
+
+			By << bezier_points(0, 1)
+				, bezier_points(1, 1)
+				, bezier_points(2, 1)
+				, bezier_points(3, 1);
+
+			Bz << bezier_points(0, 2)
+				, bezier_points(1, 2)
+				, bezier_points(2, 2)
+				, bezier_points(3, 2);
+
+			Eigen::MatrixXd Ax, Ay, Az;
+
+			Ax = abcd.at(0)*N*Bx;
+			Ay = abcd.at(1)*N*By;
+			Az = abcd.at(2)*N*Bz;
+
+			double u3, u2, u1, u0;
+
+			u3 = Ax(0, 0) + Ay(0, 0) + Az(0, 0);
+			u2 = Ax(1, 0) + Ay(1, 0) + Az(1, 0);
+			u1 = Ax(2, 0) + Ay(2, 0) + Az(2, 0);
+			u0 = Ax(3, 0) + Ay(3, 0) + Az(3, 0);
+
+			u0 = u0 + abcd.at(3);
+
+			int result;
+			double x11 = u2 / u3;
+			double x22 = u1 / u3;
+			double x33 = u0 / u3;
+			double q[3];
+
+			result = SolveP3(q, x11, x22, x33);
+			std::cout << "q0" << q[0] << "   q1" << q[1] << "   q2" << q[2] << endl;
+			/*			if (result == 1 && q[0] <= 1 && q[0] >= 0){
+			std::cout << q[0] << "q0 " << std::endl;
+			return q[0];
+			}
+			else if(result == 3){
+			if (q[0] <= 1 && q[0] >= 0){
+			return q[0];
+			}
+			else if (q[1] <= 1 && q[1] >= 0){
+			return q[1];
+			}
+			else if (q[2] <= 1 && q[2] >= 0){
+			return q[2];
+			}
+			else{
+			return q[0];
+			}
+			}
+			else{
+			return 50;
+			}
+			std::cout << q[0] << endl;
+			if (result == 1){
+			if (q[0] <= 1 && q[0] >= 0){
+			return q[0];
+			}
+			}
+
+
+			}
+			*/
+
+			if (result == 1){
+				return q[0];
+				std::cout << q[0] << "q0 " << std::endl;
+			}
+			else if (result == 3){
+				if (q[0] <= 1 && q[0] >= 0){
+					std::cout << q[0] << "q0 " << std::endl;
+					return q[0];
+				}
+				else if (q[1] <= 1 && q[1] >= 0){
+					std::cout << q[1] << "q1 " << std::endl;
+					return q[1];
+				}
+				else if (q[2] <= 1 && q[2] >= 0){
+					std::cout << q[2] << "q2 " << std::endl;
+					return q[2];
+				}
+				else{
+					std::cout << q[0] << "q0 " << std::endl;
+					return q[0];
+				}
+			}
+			else{
+				if (q[0] <= 1 && q[0] >= 0){
+					std::cout << q[0] << "q0 " << std::endl;
+					return q[0];
+				}
+				else if (q[1] <= 1 && q[1] >= 0){
+					std::cout << q[1] << "q1 " << std::endl;
+					return q[1];
+				}
+				else{
+					return q[0];
+				}
+			}
+
+
+		}
+
 	
 	}
 }
