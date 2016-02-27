@@ -3299,7 +3299,47 @@ void ModelDisplayGLWidget::repositioning(){
 
 //@		main_repo.shortest_distance_of_point_from_spline(m_meta);
 //@@@		main_repo.shortest_distance_of_line_from_spline(m_meta);
-		main_repo.shortest_distance_of_point_from_spline_independent(m_meta);
+//@@@		main_repo.shortest_distance_of_point_from_spline_independent(m_meta);
+
+
+
+
+
+
+
+		/***************HingJointContourPreprocessing***************/
+
+		std::vector<hbm::Contour*> A;
+		std::vector<hbm::Contour*> B;
+		std::vector<hbm::Contour*> J1;
+		std::vector<hbm::Contour*> J2;
+
+		A = m_meta.m_hbm_contours.Left_Thigh;
+		B = m_meta.m_hbm_contours.Right_Ankle_to_Calf;
+		for (int i = 0; i < m_hbm_contours.Left_Foot.size(); i++){
+			B.push_back(m_hbm_contours.Left_Foot.at(i));
+		}
+		for (int i = 0; i < 2; i++){
+			J1.push_back(m_hbm_contours.Left_Knee_lower.at(i));
+		}
+		for (int i = 2; i < 5; i++){
+			J2.push_back(m_hbm_contours.Left_Knee_lower.at(i));
+		}
+
+		main_repo.preProcessHingJointContours(A, B, J1, J2, m_meta);
+
+
+
+
+		/***************HingJointContourPreprocessing***************/
+
+
+
+
+
+
+
+
 
 
 

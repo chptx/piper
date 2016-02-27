@@ -8588,26 +8588,25 @@ namespace piper {
 			*/
 			size = meta_ent.m_hbm_contours.joint_contours_a.size();		/*!< Size of "A" side Contours */
 			for (int j = 0; j<size; j++){
-				vector<Node*> cur_contour;
+				vector<Node*> cur_contour, rotated_contour;
 				cur_contour = meta_ent.m_hbm_contours.joint_contours_a.at(j)->contour_points;
 				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					contour_initial_nodes.push_back(**it);
 					meta_ent.m_hbm_contours.joint_contours_a.at(j)->initial_contour_points.push_back(**it);
 				}
 
-				abcd_contplane = repo.getAbcdOfContourPlane(*meta_ent.m_hbm_contours.Left_Thigh.at(j));
+				abcd_contplane = repo.getAbcdOfContourPlane(*meta_ent.m_hbm_contours.joint_contours_a.at(j));
 
 				tvalue = repo.uOfContour(Bezier_pts_mat, abcd_contplane);
-				vector<Node*> rotated_contour;
 
 				if (tvalue >= 0 && tvalue < 1){
 					vector<Node*> plane_temp;
-					meta_ent.m_hbm_contours.Left_Thigh.at(j)->get_points_for_plane();
-					plane_temp = meta_ent.m_hbm_contours.Left_Thigh.at(j)->plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
-					cur_contour = meta_ent.m_hbm_contours.Left_Thigh.at(j)->contour_points;
-					double centx = meta_ent.m_hbm_contours.Left_Thigh.at(j)->centroid.getCoordX();
-					double centy = meta_ent.m_hbm_contours.Left_Thigh.at(j)->centroid.getCoordY();
-					double centz = meta_ent.m_hbm_contours.Left_Thigh.at(j)->centroid.getCoordZ();
+					meta_ent.m_hbm_contours.joint_contours_a.at(j)->get_points_for_plane();
+					plane_temp = meta_ent.m_hbm_contours.joint_contours_a.at(j)->plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
+					cur_contour = meta_ent.m_hbm_contours.joint_contours_a.at(j)->contour_points;
+					double centx = meta_ent.m_hbm_contours.joint_contours_a.at(j)->centroid.getCoordX();
+					double centy = meta_ent.m_hbm_contours.joint_contours_a.at(j)->centroid.getCoordY();
+					double centz = meta_ent.m_hbm_contours.joint_contours_a.at(j)->centroid.getCoordZ();
 					vectors contours_parallel_axis_a1(centx, centy, centz);
 					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + flexion_axis_b - flexion_axis_a;
 					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
@@ -8618,6 +8617,130 @@ namespace piper {
 					meta_ent.m_hbm_contours.joint_contours_a.at(j)->final_contour_points.push_back(**it);
 				}
 			}
+
+
+			/**
+			* Step 2
+			* Rotation of Contours near fixed side "J1"
+			* All contours in initial state are saved in initial_contour_points member variable of contour class 
+			* Transform (rotate) J1 region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class 
+			*/
+			size = meta_ent.m_hbm_contours.joint_contours_j1.size();		/*!< Size of Left Foot Contours */
+			for (int j = 0; j<size; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = meta_ent.m_hbm_contours.joint_contours_j1.at(j)->contour_points;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					contour_initial_nodes.push_back(**it);
+					meta_ent.m_hbm_contours.joint_contours_j1.at(j)->initial_contour_points.push_back(**it);
+				}
+				abcd_contplane = repo.getAbcdOfContourPlane(*meta_ent.m_hbm_contours.joint_contours_j1.at(j));
+				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
+
+				if (tvalue >= 0 && tvalue < 1){
+					double centx = meta_ent.m_hbm_contours.joint_contours_j1.at(j)->centroid.getCoordX();
+					double centy = meta_ent.m_hbm_contours.joint_contours_j1.at(j)->centroid.getCoordY();
+					double centz = meta_ent.m_hbm_contours.joint_contours_j1.at(j)->centroid.getCoordZ();
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + flexion_axis_b - flexion_axis_a;
+
+					cur_contour = meta_ent.m_hbm_contours.joint_contours_j1.at(j)->contour_points;
+					rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
+
+				} 
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					contour_final_nodes.push_back(**it);
+					meta_ent.m_hbm_contours.joint_contours_j1.at(j)->final_contour_points.push_back(**it);
+				}
+			}
+
+
+			/**
+			* Step 3
+			* Rotation of Contours near moving side "J2"
+			* All contours in initial state are saved in initial_contour_points member variable of contour class
+			* Transform (rotate) J2 region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class
+			*/
+			size = meta_ent.m_hbm_contours.joint_contours_j2.size();		/*!< Size of Left Foot Contours */
+			for (int j = 0; j<size; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = meta_ent.m_hbm_contours.joint_contours_j2.at(j)->contour_points;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					contour_initial_nodes.push_back(**it);
+					meta_ent.m_hbm_contours.joint_contours_j2.at(j)->initial_contour_points.push_back(**it);
+				}
+				abcd_contplane = repo.getAbcdOfContourPlane(*meta_ent.m_hbm_contours.joint_contours_j2.at(j));
+				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
+				if (tvalue >= 0 && tvalue < 1){
+					double centx = meta_ent.m_hbm_contours.joint_contours_j2.at(j)->centroid.getCoordX();
+					double centy = meta_ent.m_hbm_contours.joint_contours_j2.at(j)->centroid.getCoordY();
+					double centz = meta_ent.m_hbm_contours.joint_contours_j2.at(j)->centroid.getCoordZ();
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + flexion_axis_b - flexion_axis_a;
+
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, flexion_axis_a, flexion_axis_b);
+					double angle_corr = flexion_angle - tvalue*flexion_angle;
+					rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a1, contours_parallel_axis_b1);
+				}
+				else {
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, flexion_axis_a, flexion_axis_b);
+				}
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					contour_final_nodes.push_back(**it);
+					meta_ent.m_hbm_contours.joint_contours_j2.at(j)->final_contour_points.push_back(**it);
+				}
+				meta_ent.m_hbm_contours.joint_contours_j2.at(j)->modified_contour_points = rotated_contour;
+			}
+
+
+			/**
+			* Step 4
+			* Rotation of Contours at moving side "B"
+			* All contours in initial state are saved in initial_contour_points member variable of contour class 
+			* Transform (rotate) "B" region contour by Flexion angle
+			* All contours in final state are saved in final_contour_points member variable of contour class 
+			*/
+			size = meta_ent.m_hbm_contours.joint_contours_b.size();		/*!< Size of Joint Contours at moving region "B" */
+			for (int j = 0; j<size; j++){
+				vector<Node*> cur_contour, rotated_contour;
+				cur_contour = meta_ent.m_hbm_contours.joint_contours_b.at(j)->contour_points;
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					contour_initial_nodes.push_back(**it);
+					meta_ent.m_hbm_contours.joint_contours_b.at(j)->initial_contour_points.push_back(**it);
+				}
+				abcd_contplane = repo.getAbcdOfContourPlane(*meta_ent.m_hbm_contours.joint_contours_b.at(j));
+				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
+				if (tvalue > 0 && tvalue < 1){
+					double centx = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->centroid.getCoordX();
+					double centy = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->centroid.getCoordY();
+					double centz = meta_ent.m_hbm_contours.Left_Ankle_to_Calf.at(j)->centroid.getCoordZ();
+					vectors contours_parallel_axis_a1(centx, centy, centz);
+					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + flexion_axis_b - flexion_axis_a;
+
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, flexion_axis_a, flexion_axis_b);
+					double angle_corr = flexion_angle - tvalue*flexion_angle;
+					rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a1, contours_parallel_axis_b1);
+				}
+				else{
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, flexion_axis_a, flexion_axis_b);
+				}
+				for (std::vector<Node*>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					contour_final_nodes.push_back(**it);
+					meta_ent.m_hbm_contours.joint_contours_b.at(j)->final_contour_points.push_back(**it);
+				}
+				meta_ent.m_hbm_contours.joint_contours_b.at(j)->modified_contour_points = rotated_contour;
+			}
+
+
+			/**
+			* Step 5
+			* Write Delaunnay Input File in .node format for initial and final contour points
+			* all_bones_initial and all_bones_final contains nodes of bone if present
+			*/
+			repo.write_delaunay_input_file_2("Left_knee_contour.k", true, false, &meta_ent.m_hbm_contours, all_bones_initial);
+			repo.write_delaunay_input_file_2("Left_knee_contour_final_run.k", true, true, &meta_ent.m_hbm_contours, all_bones_final);
+			/// clearing of all vectors
 
 		}
 

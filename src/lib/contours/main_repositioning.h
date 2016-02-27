@@ -101,7 +101,7 @@ namespace piper {
 
 			void shortest_distance_of_point_from_spline_independent(hbm::Metadata& meta_ent);
 
-			void preProcessHingJointContours(std::vector<Contour*> A, std::vector<Contour*> B, std::vector<Contour*> J1, std::vector<Contour*> J2, hbm::Metadata& meta_ent);
+			void preProcessHingJointContours(std::vector<hbm::Contour*> A, std::vector<hbm::Contour*> B, std::vector<hbm::Contour*> J1, std::vector<hbm::Contour*> J2, hbm::Metadata& meta_ent);
 
 			double HingJointAnglePreprocessing(double flexion_angle, double initial_angle);
 
