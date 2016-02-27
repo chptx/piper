@@ -3332,6 +3332,23 @@ void ModelDisplayGLWidget::repositioning(){
 		for (int i = 2; i < 5; i++){
 			J2.push_back(m_meta.m_hbm_contours.Left_Knee_lower.at(i));
 		}
+
+		/* for foot */
+		int size_right_ankle = m_meta.m_hbm_contours.Right_Ankle_to_Calf.size();		/*!< Size of Left Foot Contours */
+		for (int j = size_right_ankle - 4; j < size_right_ankle; j++){
+			A.push_back(m_meta.m_hbm_contours.Right_Ankle_to_Calf.at(j));
+		}
+		A.push_back(m_meta.m_hbm_contours.Right_Foot.at(14));
+		for (int j = 0; j < 8; j++){
+			B.push_back(m_meta.m_hbm_contours.Right_Foot.at(j));
+		}
+		for (int j = 12; j < 14; j++){
+			J1.push_back(m_meta.m_hbm_contours.Right_Foot.at(j));
+		}
+		for (int j = 8; j < 12; j++){
+			J2.push_back(m_meta.m_hbm_contours.Right_Foot.at(j));
+		}
+
 		modelWidget << "A size" << A.size() << std::endl;
 		modelWidget << "B size" << B.size() << std::endl;
 		modelWidget << "J1 size" << J1.size() << std::endl;
