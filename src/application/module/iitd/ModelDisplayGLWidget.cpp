@@ -3352,6 +3352,11 @@ void ModelDisplayGLWidget::repositioning(){
 		
 		std::string axis_name_a = "femur_flexion_axis_a";
 		std::string axis_name_b = "femur_flexion_axis_b";
+		/* for foot*/
+		/*
+		std::string axis_name_a = "foot_flexion_axis_a_right"
+		std::string axis_name_b = "foot_flexion_axis_b_right"
+		*/
 
 		std::cout << axis_name_a << "   " << axis_name_b << std::endl;
 		//double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::string axis_name_a, std::string axis_name_b, Eigen::MatrixXd splineMat
