@@ -122,6 +122,14 @@ namespace piper {
 
 			double shortest_distance(double u, Eigen::MatrixXd P , std::vector<double> p0);
 
+
+			/**
+			* Convert Spline Matrix to Bezier Matrix
+			* @param splineMat a spline matrix with 2 points and two corresponding tangents
+			* @return bezierMat bezier matrix with four control points
+			*/
+			Eigen::MatrixXd bezierMat(Eigen::MatrixXd splineMat);
+
 		};
 	}
 }

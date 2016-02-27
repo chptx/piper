@@ -1336,6 +1336,32 @@ namespace piper {
 
 		}
 
+		Eigen::MatrixXd ProcessingFunc::bezierMat(Eigen::MatrixXd splineMat){
+
+			Eigen::Matrix4d M; /// Cubic Tangent Matrix
+			Eigen::Matrix4d N;  /// Bezier Matrix 
+			Eigen::MatrixXd ip_pts(4, 3);
+			ip_pts = splineMat;  // P
+			Eigen::MatrixXd B(4, 3);
+			Eigen::MatrixXd A(4, 3);
+
+			N << -1, 3, -3, 1
+				, 3, -6, 3, 0
+				, -3, 3, 0, 0
+				, 1, 0, 0, 0;
+
+			N << 2, -2, 1, 1
+				, -3, 3, -2, -1
+				, 0, 0, 1, 0
+				, 1, 0, 0, 0;
+
+			Eigen::MatrixXd Bezier_points;
+			Bezier_points = N.inverse()*M*ip_pts;
+
+			return Bezier_points;
+
+		}
+
 	
 	}
 }

@@ -103,7 +103,9 @@ namespace piper {
 
 			void preProcessHingJointContours(std::vector<Contour*> A, std::vector<Contour*> B, std::vector<Contour*> J1, std::vector<Contour*> J2, hbm::Metadata& meta_ent);
 
-			void HingJointAnglePreprocessing(double flexion_angle, double initial_angle);
+			double HingJointAnglePreprocessing(double flexion_angle, double initial_angle);
+
+
 
 		};
 
