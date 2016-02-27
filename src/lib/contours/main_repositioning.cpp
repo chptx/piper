@@ -2373,7 +2373,7 @@ namespace piper {
 					vectors contours_parallel_axis_a1(centx, centy, centz);
 					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
 
-					if (j < 3){
+					if (j < 2){
 						Eigen::MatrixXd tvaluemat(1, 4);
 						tvaluemat << tvalue*tvalue*tvalue, tvalue*tvalue, tvalue, 1;
 						pointx = tvaluemat*bezier_mat*Bezier_pts_mat;
@@ -8056,7 +8056,7 @@ namespace piper {
 			for (int j = 0; j < knee_spline.size(); j++)
 			{
 				knee_spline.at(j) = repo.perform_rotation(knee_spline.at(j), ut*flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
-				cubic_tester << endl << setw(8) << knum++ << setw(16) << knee_spline.at(j)->getCoordX() << setw(16) << knee_spline.at(j)->getCoordY() << setw(16) << knee_spline.at(j)->getCoordZ();
+				rotated_spline << endl << setw(8) << knum++ << setw(16) << knee_spline.at(j)->getCoordX() << setw(16) << knee_spline.at(j)->getCoordY() << setw(16) << knee_spline.at(j)->getCoordZ();
 				ut = ut + .0625;
 			}
 			rotated_spline << endl << "*END";
@@ -8433,7 +8433,7 @@ namespace piper {
 
 
 
-			double dist1, dist2, dist3, au0, bu0, u1, u2, um, l0x, l0y, l0z, distm, lx, ly, lz, l;
+			double dist1, dist2, dist3, au0, bu0, u1, u2, um, l0, distm, lx, ly, lz, l;
 			au0 = 0;
 			um = 0.5;
 
@@ -8445,10 +8445,10 @@ namespace piper {
 				, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
 	*/
 
-			P << 434.65955 - 457.04715 / 4, 0, -57.960609 + 56.682649 / 4
-				, 451.62830 + 206.63 / 6, 0, -22.662910 + 235.45 / 6
-				, 457.04715 / 1.5, 0, -56.682649 / 1.5
-				, +206.63 / 1.2, 0, 235.45 / 1.2;
+			P << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
+				, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
+				, 457.04715 / 1.5, -30.77372 / 1.5, -56.682649 / 1.5
+				, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
 
 
 			std::vector<double> pointext;
@@ -8456,7 +8456,7 @@ namespace piper {
 			// 420.93900, -86.770103, -67.374702
 			// 409.63199, -166.80400, -58.527199
 			px0 = 409.63199;
-			py0 = 0;
+			py0 = -166.80400;
 			pz0 = -58.527199;
 			pointext.push_back(px0);
 			pointext.push_back(py0);
@@ -8470,17 +8470,15 @@ namespace piper {
 			au0 = 0;
 			bu0 = 1;
 			um = 0.5;
-			l0x = (451.62830 + 206.63 / 6) - (434.65955 - 457.04715 / 4);
-			l0y = (-136.33018 + 15.3426 / 6) - (-109.00997 + 30.77372 / 4);
-			l0z = (-22.662910 + 235.45 / 6) - (-57.960609 + 56.682649 / 4);
+			l0 = bu0 - au0;
 			distm = repo.shortest_distance(um, P, pointext);
 
 
 			// Step2 compute dist1 and dist2
 		STEP2:
 
-			u1 = au0 + 0.33*(bu0 - au0);
-			u2 = au0 + .67*(bu0 - au0);
+			u1 = au0 + (bu0 - au0)/4;
+			u2 = bu0 - (bu0 - au0)/4;
 			dist1 = repo.shortest_distance(u1, P, pointext);
 			dist2 = repo.shortest_distance(u2, P, pointext);
 
@@ -8524,10 +8522,12 @@ namespace piper {
 			}
 		OUT:
 			double dist_final;
-			dist_final = repo.shortest_distance(au0, P, pointext);
+			dist_final = repo.shortest_distance(um, P, pointext);
 			std::cout << dist_final << std::endl;
 
 		}
+
+
 
 
 
