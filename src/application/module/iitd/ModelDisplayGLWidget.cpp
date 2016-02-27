@@ -3309,24 +3309,53 @@ void ModelDisplayGLWidget::repositioning(){
 
 		/***************HingJointContourPreprocessing***************/
 
+		std::ofstream modelWidget("Model_widget.txt");
 		std::vector<hbm::Contour*> A;
 		std::vector<hbm::Contour*> B;
 		std::vector<hbm::Contour*> J1;
 		std::vector<hbm::Contour*> J2;
 
-		A = m_meta.m_hbm_contours.Left_Thigh;
-		B = m_meta.m_hbm_contours.Right_Ankle_to_Calf;
-		for (int i = 0; i < m_hbm_contours.Left_Foot.size(); i++){
-			B.push_back(m_hbm_contours.Left_Foot.at(i));
+		for (int i = 0; i < m_meta.m_hbm_contours.Left_Thigh.size(); i++){
+			A.push_back(m_meta.m_hbm_contours.Left_Thigh.at(i));
 		}
-		for (int i = 0; i < 2; i++){
-			J1.push_back(m_hbm_contours.Left_Knee_lower.at(i));
-		}
-		for (int i = 2; i < 5; i++){
-			J2.push_back(m_hbm_contours.Left_Knee_lower.at(i));
+		
+		for (int i = 0; i < m_meta.m_hbm_contours.Left_Ankle_to_Calf.size(); i++){
+			B.push_back(m_meta.m_hbm_contours.Left_Ankle_to_Calf.at(i));
 		}
 
+		for (int i = 0; i < m_meta.m_hbm_contours.Left_Foot.size(); i++){
+			B.push_back(m_meta.m_hbm_contours.Left_Foot.at(i));
+		}
+		for (int i = 0; i < 2; i++){
+			J1.push_back(m_meta.m_hbm_contours.Left_Knee_lower.at(i));
+		}
+		for (int i = 2; i < 5; i++){
+			J2.push_back(m_meta.m_hbm_contours.Left_Knee_lower.at(i));
+		}
+		modelWidget << "A size" << A.size() << std::endl;
+		modelWidget << "B size" << B.size() << std::endl;
+		modelWidget << "J1 size" << J1.size() << std::endl;
+		modelWidget << "J2 size" << J2.size() << std::endl;
+
 		main_repo.preProcessHingJointContours(A, B, J1, J2, m_meta);
+
+		double initial_angle = 58.68;
+		flexion_angle = main_repo.HingJointAnglePreprocessing(flexion_angle, initial_angle);
+		modelWidget << "flexion angle" << flexion_angle << std::endl;
+
+		Eigen::MatrixXd splineMat(4,3);
+
+		splineMat << 434.65955 - 457.04715 / 4, -109.00997 + 30.77372 / 4, -57.960609 + 56.682649 / 4
+			, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
+			, 457.04715 / 1.5, -30.77372 / 1.5, -56.682649 / 1.5
+			, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
+		
+		std::string axis_name_a = "femur_flexion_axis_a";
+		std::string axis_name_b = "femur_flexion_axis_b";
+
+		std::cout << axis_name_a << "   " << axis_name_b << std::endl;
+		//double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::string axis_name_a, std::string axis_name_b, Eigen::MatrixXd splineMat
+		main_repo.HingJointContourRepos(flexion_angle, fem1, m_meta, axis_name_a, axis_name_b, splineMat);
 
 
 
