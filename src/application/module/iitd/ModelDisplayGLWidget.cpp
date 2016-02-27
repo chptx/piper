@@ -3340,6 +3340,10 @@ void ModelDisplayGLWidget::repositioning(){
 		main_repo.preProcessHingJointContours(A, B, J1, J2, m_meta);
 
 		double initial_angle = 58.68;
+		/* for foot */
+		/*
+		initial_angle = 0;
+		*/
 		flexion_angle = main_repo.HingJointAnglePreprocessing(flexion_angle, initial_angle);
 		modelWidget << "flexion angle" << flexion_angle << std::endl;
 
@@ -3349,7 +3353,14 @@ void ModelDisplayGLWidget::repositioning(){
 			, 451.62830 + 206.63 / 6, -136.33018 + 15.3426 / 6, -22.662910 + 235.45 / 6
 			, 457.04715 / 1.5, -30.77372 / 1.5, -56.682649 / 1.5
 			, +206.63 / 1.2, +15.3426 / 1.2, 235.45 / 1.2;
-		
+		/* for foot */
+		/*
+		splineMat << 662.826, 114.76, 206.35
+			, 793.4, 130.5, 211.5
+			, 69.152, 7.022, 71.89
+			, 102.89, 35.8967, -87.8919;
+		*/
+
 		std::string axis_name_a = "femur_flexion_axis_a";
 		std::string axis_name_b = "femur_flexion_axis_b";
 		/* for foot*/

@@ -7611,6 +7611,11 @@ namespace piper {
 
 
 			std::ofstream Node_info("Node_info_for_foot.txt");
+			Node_info << bezier_vector_pts.at(0)->getCoordX() << "   " << bezier_vector_pts.at(0)->getCoordY() << "   " << bezier_vector_pts.at(0)->getCoordZ() << std::endl;
+			Node_info << bezier_vector_pts.at(1)->getCoordX() << "   " << bezier_vector_pts.at(1)->getCoordY() << "   " << bezier_vector_pts.at(1)->getCoordZ() << std::endl;
+			Node_info << bezier_vector_pts.at(2)->getCoordX() << "   " << bezier_vector_pts.at(2)->getCoordY() << "   " << bezier_vector_pts.at(2)->getCoordZ() << std::endl;
+			Node_info << bezier_vector_pts.at(3)->getCoordX() << "   " << bezier_vector_pts.at(3)->getCoordY() << "   " << bezier_vector_pts.at(3)->getCoordZ() << std::endl;
+
 			Node_info << endl << "bezier pts" << Bezier_pts_mat << endl;
 
 
