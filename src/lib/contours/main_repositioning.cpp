@@ -8538,6 +8538,10 @@ namespace piper {
 		}
 
 
+		double MainRepositioning::HingJointAnglePreprocessing(double flexion_angle, double initial_angle){
+			flexion_angle = flexion_angle - initial_angle;
+			return flexion_angle;
+		}
 
 
 
