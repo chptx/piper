@@ -3298,7 +3298,8 @@ void ModelDisplayGLWidget::repositioning(){
 
 
 //@		main_repo.shortest_distance_of_point_from_spline(m_meta);
-		main_repo.shortest_distance_of_line_from_spline(m_meta);
+//@@@		main_repo.shortest_distance_of_line_from_spline(m_meta);
+		main_repo.shortest_distance_of_point_from_spline_independent(m_meta);
 
 
 
