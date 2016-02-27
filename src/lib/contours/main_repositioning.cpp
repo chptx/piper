@@ -8543,6 +8543,40 @@ namespace piper {
 			return flexion_angle;
 		}
 
+		void MainRepositioning::HingJointContourRepos(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::string axis_name_a, std::string axis_name_b, Eigen::MatrixXd splineMat){
+			
+			int size; // size of the corresponding vector of Contour*
+
+			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
+
+			Coord coord;	/*!< To store the coordinates of a Node */
+
+			std::vector<Node> flexion_lknee_nodes;
+			std::vector<Node> flexion_lknee_nodes_final;
+			std::vector<Node> all_bones_initial;
+			std::vector<Node> all_bones_final;
+
+			/**
+			* Get the flexion and twist axis corresponding to a landmark.
+			*/
+			nid_content = repo.getLandmarks(fem, meta_ent, axis_name_a);
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors flexion_axis_a(coord[0], coord[1], coord[2]);
+
+			nid_content = repo.getLandmarks(fem, meta_ent, axis_name_b);
+			coord = fem.get<Node>(*nid_content.begin())->get();
+			vectors flexion_axis_b(coord[0], coord[1], coord[2]);
+
+			/**
+			* Get the bezier matrix of control points from tangent cubic spline
+			*/
+			Eigen::MatrixXd Bezier_pts_mat(4, 3);
+			Eigen::MatrixXd pointx(3, 1);
+			Eigen::MatrixXd pointy(3, 1);
+			Eigen::MatrixXd pointz(3, 1);
+			Bezier_pts_mat = repo.Control_pts_bezier(bezier_vector_pts);
+
+		}
 
 
 

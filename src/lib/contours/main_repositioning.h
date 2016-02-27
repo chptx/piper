@@ -105,6 +105,7 @@ namespace piper {
 
 			double HingJointAnglePreprocessing(double flexion_angle, double initial_angle);
 
+			void HingJointContourRepos(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::string axis_name_a, std::string axis_name_b, Eigen::MatrixXd splineMat);
 
 
 		};

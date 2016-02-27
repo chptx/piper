@@ -130,6 +130,14 @@ namespace piper {
 			*/
 			Eigen::MatrixXd bezierMat(Eigen::MatrixXd splineMat);
 
+			/**
+			* determine the u value of a plane if it lies between the first and last control points of bezier curve
+			* @param abcd is a vector of double containing the A,B,C and D of plane
+			* @param bezier_points a matrix of bezier control points
+			* @return u value of the plane having A,B,C,D as given in the parameter 
+			*/
+			double uOfContour(Eigen::MatrixXd bezier_points, std::vector<double> abcd);
+
 		};
 	}
 }
