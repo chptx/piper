@@ -362,7 +362,7 @@ namespace piper {
             /// </summary>
             /// <param name="stringID">The string that identifies the node history to set active</param>
             /// <returns>returns true if the resquested history is set active<returns>
-            bool resetActiveTo(std::string const& stringID);
+            bool resetHistoryTo(std::string const& stringID);
 
             /// <summary>
             /// set active the node history identified by a string identifier. it delete all history after this one
@@ -376,6 +376,13 @@ namespace piper {
             /// </summary>
             /// <param name="stringID">new string to identify active history</param>
             void renameActiveHistory(std::string const& stringID);
+
+            /// <summary>
+            /// move actual top history to history identified by stringID and delete all histoties between both.
+            /// </summary>
+            /// <param name="stringID">The string that identifies the target history</param>
+            /// <returns>returns true if the resquested history is set active<returns>
+            bool moveTopHistoryTo(std::string const& stringID);
 
             /// <summary>
             /// Returns vector of node id that are not used in element definition

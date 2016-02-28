@@ -4,9 +4,7 @@ namespace piper {
 
         template<class T>
         History<T>::History() {
-            std::pair<std::string, Nodes*> newhistory("init", new Nodes());
-            m_history.push_back(newhistory);
-            setActive("init");
+            init();
         }
 
         template<class T>
@@ -15,84 +13,108 @@ namespace piper {
         }
 
         template<class T>
-        void History<T>::clear() {
-            for (auto it = m_history.begin(); it != m_history.end(); it++)
-                it->second->clear();
-            m_history.clear();
-            std::pair<std::string, Nodes*> newhistory("init", new Nodes());
-            m_history.push_back(newhistory);
+        void History<T>::init() {
+            m_maphistory["init"] = new Nodes();
+            m_orderhistory.push_back("init");
             setActive("init");
+        }
+        
+        template<class T>
+        void History<T>::clear() {
+            for (auto it = m_orderhistory.begin(); it != m_orderhistory.end(); it++) {
+                m_maphistory[*it]->clear();
+            }
+            m_orderhistory.clear();
+            m_maphistory.clear();
+            init();
         }
 
         template<class T>
         bool History<T>::addNewHistory(std::string const& stringID) {
             if (!isHistoryId(stringID)) {
-                if (m_history.size() > 0) {
-                    std::pair<std::string, Nodes*> newhistory(stringID, new Nodes(*m_history.back().second));
-                    m_history.push_back(newhistory);
+                if (m_orderhistory.size() > 0) {
+                    m_maphistory[stringID] = new Nodes(*m_maphistory[m_orderhistory.back()]);
+                    m_orderhistory.push_back(stringID);
                 }
                 else {
-                    std::pair<std::string, Nodes*> newhistory(stringID, new Nodes());
-                    m_history.push_back(newhistory);
+                    m_maphistory[stringID] = new Nodes();
+                    m_orderhistory.push_back(stringID);
                 }
-                return setActive(m_history.back().first);
+                return setActive(stringID);
             }
             else return false;
         }
 
         template<class T>
         bool History<T>::isHistoryId(std::string const& stringID) const {
-            for (auto it = m_history.begin(); it != m_history.end(); it++) {
-                if (it->first == stringID)
-                    return true;
-            }
-            return false;
+            return (std::find(m_orderhistory.begin(), m_orderhistory.end(), stringID) != m_orderhistory.end());
         }
 
         template<class T>
-        bool History<T>::resetActiveTo(std::string const& stringID) {
+        bool History<T>::resetHistoryTo(std::string const& stringID) {
             if (isHistoryId(stringID)) {
-                std::vector<std::pair<std::string, Nodes*>>::reverse_iterator it = m_history.rbegin();
-                while (it->first != stringID) {
-                    it->second->clear();
-                    m_history.pop_back();
-                    it = m_history.rbegin();
+                std::vector<std::string>::reverse_iterator it = m_orderhistory.rbegin();
+                while (*it != stringID) {
+                    m_maphistory[*it]->clear();
+                    m_maphistory.erase(*it);
+                    m_orderhistory.pop_back();
+                    it = m_orderhistory.rbegin();
                 }
-                setActive(it->first);
+                setActive(*it);
                 return true;
             }
             else return false;
         }
 
         template<class T>
-        void History<T>::renameActiveHistory(std::string const& stringID) {
-            for (auto it = m_history.begin(); it != m_history.end(); it++) {
-                if (it->first == m_id) {
-                    it->first = stringID;
-                    m_id = stringID;
-                    break;
+        bool History<T>::moveTopHistoryTo(std::string const& stringID) {
+            if (isHistoryId(stringID)) {
+                Nodes* nd = m_maphistory[m_orderhistory.back()];
+                m_maphistory.erase(m_maphistory.find(m_orderhistory.back()));
+                m_orderhistory.pop_back();
+                std::vector<std::string>::reverse_iterator it = m_orderhistory.rbegin();
+                while (*it != stringID) {
+                    m_maphistory[*it]->clear();
+                    m_maphistory.erase(*it);
+                    m_orderhistory.pop_back();
+                    it = m_orderhistory.rbegin();
                 }
+                m_maphistory[*it]->clear();
+                m_maphistory.erase(*it);
+                m_maphistory[*it] = nd;
+                setActive(*it);
+                return true;
+            }
+            else return false;
+
+
+        }
+
+        template<class T>
+        void History<T>::renameActiveHistory(std::string const& stringID) {
+            if (!isHistoryId(stringID)) {
+                std::vector<std::string>::iterator it = std::find(m_orderhistory.begin(), m_orderhistory.end(), m_id);
+                Nodes* nd = m_maphistory[*it];
+                m_maphistory.erase(*it);
+                m_maphistory[stringID] = nd;
+
+                *it = stringID;
             }
         }
 
         template<class T>
         std::vector<std::string> const History<T>::getHistoryList() const {
-            std::vector<std::string> historylist;
-            for (auto it = m_history.begin(); it != m_history.end(); it++)
-                historylist.push_back(it->first);
-            return historylist;
+            return m_orderhistory;
         }
 
         template<class T>
         bool History<T>::setActive(std::string const& stringID) {
-            for (auto it = m_history.begin(); it != m_history.end(); it++) {
-                if (it->first == stringID) {
-                    m_active = it->second;
-                    m_id = it->first;
-                    return true;
-                }
+            if (isHistoryId(stringID)) {
+                m_id = stringID;
+                m_active = m_maphistory[stringID];
+                return true;
             }
-            return false;
+            else return false;
         }
 
     }

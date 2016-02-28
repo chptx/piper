@@ -46,7 +46,7 @@ namespace piper {
 		}
 
         bool MeshDefNID::resetActiveTo(FEModel* mesh, std::string const& stringID) {
-            return mesh->m_nodes.resetActiveTo(stringID);
+            return mesh->m_nodes.resetHistoryTo(stringID);
         }
 
         bool MeshDefNID::setActive(FEModel* mesh, std::string const& stringID) {
@@ -104,7 +104,7 @@ namespace piper {
 		}
 
         bool MeshDefINDEX::resetActiveTo(FEModel* mesh, std::string const& stringID) {
-            if (mesh->m_nodes.resetActiveTo(stringID)) {
+            if (mesh->m_nodes.resetHistoryTo(stringID)) {
                 for (auto it = mesh->m_map_restorenid.begin(); it != mesh->m_map_restorenid.end(); it++) {
                     mesh->m_nodes.getActive()->getEntity(it->second)->setId(it->first);
                 }

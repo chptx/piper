@@ -1402,7 +1402,7 @@ namespace piper {
             else return false;
         }
 
-        bool FEModel::resetActiveTo(std::string const& stringID) {
+        bool FEModel::resetHistoryTo(std::string const& stringID) {
             if (m_meshdefstate->resetActiveTo(this, stringID)){
                 updateVTKRepresentation();
                 return true;
@@ -1414,6 +1414,9 @@ namespace piper {
             m_nodes.renameActiveHistory(stringID);
         }
 
+        bool FEModel::moveTopHistoryTo(std::string const& stringID) {
+            return m_nodes.moveTopHistoryTo(stringID);
+        }
 
 	}
 }

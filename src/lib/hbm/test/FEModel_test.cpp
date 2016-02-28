@@ -392,9 +392,20 @@ TEST(FEModel_test, modelHistory) {
     model.getNode(nidlist[0]).get()[2] += 10.0;
     EXPECT_TRUE(model.getNode(nidlist[0]).getCoordZ() == (firstnodes.getEntity(nidlist[0])->getCoordZ() + 10.0));
     EXPECT_TRUE(model.isHistoryId("test_1"));
-    EXPECT_TRUE(model.resetActiveTo("test_1"));
+    EXPECT_TRUE(model.resetHistoryTo("test_1"));
     EXPECT_TRUE(!model.isHistoryId("test_2"));
     EXPECT_TRUE(model.getNode(nidlist[0]).getCoordZ() == firstnodes.getEntity(nidlist[0])->getCoordZ());
+    model.renameActiveHistory("target");
+    EXPECT_TRUE(model.isHistoryId("target"));
+    EXPECT_TRUE(!model.isHistoryId("test_1"));
+    EXPECT_TRUE(model.addNewHistory("test_2"));
+    EXPECT_TRUE(model.addNewHistory("test_3"));
+    model.getNode(nidlist[0]).get()[2] += 10.0;
+    EXPECT_TRUE(model.moveTopHistoryTo("target"));
+    EXPECT_TRUE(model.isHistoryId("target"));
+    EXPECT_TRUE(!model.isHistoryId("test_2"));
+    EXPECT_TRUE(!model.isHistoryId("test_3"));
+    EXPECT_TRUE(model.getNode(nidlist[0]).getCoordZ() == (firstnodes.getEntity(nidlist[0])->getCoordZ() + 10.0));
     model.clear();
 }
 
