@@ -1235,152 +1235,218 @@ namespace piper {
 
 		template<>
 		Node* FEModel::get<Node>(const std::string& key, const IdKey& id) {
-			return m_registorNode.get(key, id);
-		};
+            Id idpiper;
+            if (m_registorNode.getIdfromIdFormat(idpiper, key, id))
+                return get<Node>(idpiper);
+            else return nullptr;
+        }
 
 		template<>
 		const Node* FEModel::get<Node>(const std::string& key, const IdKey& id) const{
-			return m_registorNode.get(key, id);
+            Id idpiper;
+            if (m_registorNode.getIdfromIdFormat(idpiper, key, id))
+                return get<Node>(idpiper);
+            else return nullptr;
 		}
 
 		template< >
 		Element1D* FEModel::get<Element1D>(const std::string& key, const IdKey& id) {
-			return m_registorElement1D.get(key, id);
-		}
+            Id idpiper;
+            if (m_registorElement1D.getIdfromIdFormat(idpiper, key, id))
+                return get<Element1D>(idpiper);
+            else return nullptr;
+        }
 
 		template< >
 		const Element1D* FEModel::get<Element1D>(const std::string& key, const IdKey& id) const {
-			return m_registorElement1D.get(key, id);
-		}
+            Id idpiper;
+            if (m_registorElement1D.getIdfromIdFormat(idpiper, key, id))
+                return get<Element1D>(idpiper);
+            else return nullptr;
+        }
 
 		template< >
 		Element2D* FEModel::get<Element2D>(const std::string& key, const IdKey& id) {
-			return m_registorElement2D.get(key, id);
-		}
+            Id idpiper;
+            if (m_registorElement2D.getIdfromIdFormat(idpiper, key, id))
+                return get<Element2D>(idpiper);
+            else return nullptr;
+        }
 
 
 		template< >
 		const Element2D* FEModel::get<Element2D>(const std::string& key, const IdKey& id) const {
-			return m_registorElement2D.get(key, id);
-		}
+            Id idpiper;
+            if (m_registorElement2D.getIdfromIdFormat(idpiper, key, id))
+                return get<Element2D>(idpiper);
+            else return nullptr;
+        }
 
 		template< >
 		Element3D* FEModel::get<Element3D>(const std::string& key, const IdKey& id) {
-			return m_registorElement3D.get(key, id);
+            Id idpiper;
+            if (m_registorElement3D.getIdfromIdFormat(idpiper, key, id))
+                return get<Element3D>(idpiper);
+            else return nullptr;
 		}
 
 		template< >
 		const Element3D* FEModel::get<Element3D>(const std::string& key, const IdKey& id) const {
-			return m_registorElement3D.get(key, id);
-		}
+            Id idpiper;
+            if (m_registorElement3D.getIdfromIdFormat(idpiper, key, id))
+                return get<Element3D>(idpiper);
+            else return nullptr;
+        }
 
 
 
 		template< >
 		Frame* FEModel::get<Frame>(const std::string& key, const IdKey& id) {
-			return m_registorFrame.get(key, id);
-		}
+            Id idpiper;
+            if (m_registorFrame.getIdfromIdFormat(idpiper, key, id))
+                return get<Frame>(idpiper);
+            else return nullptr;
+        }
 
 
 		template< >
 		const Frame* FEModel::get<Frame>(const std::string& key, const IdKey& id) const {
-			return m_registorFrame.get(key, id);
-		}
+            Id idpiper;
+            if (m_registorFrame.getIdfromIdFormat(idpiper, key, id))
+                return get<Frame>(idpiper);
+            else return nullptr;
+        }
 
 
         template< >
         Group* FEModel::get<Group>(const std::string& key, const IdKey& id) {
-            Group* cur=m_registorGroupNode.get(key, id); 
-            if (cur == nullptr)
-                cur = m_registorGroupE1D.get(key, id);
-            if (cur == nullptr)
-                cur = m_registorGroupE2D.get(key, id);
-            if (cur == nullptr)
-                cur = m_registorGroupE3D.get(key, id);
-            if (cur == nullptr)
-                cur = m_registorGroupGroup.get(key, id);
-            return cur;
+            Id idpiper;
+            if (m_registorGroupNode.getIdfromIdFormat(idpiper, key, id))
+                return get<GroupNode>(idpiper);
+            else if (m_registorGroupE1D.getIdfromIdFormat(idpiper, key, id))
+                return get<GroupElements1D>(idpiper);
+            else if (m_registorGroupE2D.getIdfromIdFormat(idpiper, key, id))
+                return get<GroupElements2D>(idpiper);
+            else if (m_registorGroupE3D.getIdfromIdFormat(idpiper, key, id))
+                return get<GroupElements3D>(idpiper);
+            else return nullptr;
         }
         
 
         template< >
         const Group* FEModel::get<Group>(const std::string& key, const IdKey& id) const {
-            const Group* cur = m_registorGroupNode.get(key, id);
-            if (cur == nullptr)
-                cur = m_registorGroupE1D.get(key, id);
-            if (cur == nullptr)
-                cur = m_registorGroupE2D.get(key, id);
-            if (cur == nullptr)
-                cur = m_registorGroupE3D.get(key, id);
-            if (cur == nullptr)
-                cur = m_registorGroupGroup.get(key, id);
-            return cur;
+            Id idpiper;
+            if (m_registorGroupNode.getIdfromIdFormat(idpiper, key, id))
+                return get<GroupNode>(idpiper);
+            else if (m_registorGroupE1D.getIdfromIdFormat(idpiper, key, id))
+                return get<GroupElements1D>(idpiper);
+            else if (m_registorGroupE2D.getIdfromIdFormat(idpiper, key, id))
+                return get<GroupElements2D>(idpiper);
+            else if (m_registorGroupE3D.getIdfromIdFormat(idpiper, key, id))
+                return get<GroupElements3D>(idpiper);
+            else return nullptr;
         }
 
 
         template< >
 		GroupNode* FEModel::get<GroupNode>(const std::string& key, const IdKey& id) {
-			return m_registorGroupNode.get(key, id);
-		}
+            Id idpiper;
+            if (m_registorGroupNode.getIdfromIdFormat(idpiper, key, id))
+                return get<GroupNode>(idpiper);
+            else return nullptr;
+        }
 
         
         template< >
 		const GroupNode* FEModel::get<GroupNode>(const std::string& key, const IdKey& id) const {
-			return m_registorGroupNode.get(key, id);
-		}
+            Id idpiper;
+            if (m_registorGroupNode.getIdfromIdFormat(idpiper, key, id))
+                return get<GroupNode>(idpiper);
+            else return nullptr;
+        }
 
 
 		template< >
 		GroupElements1D* FEModel::get<GroupElements1D>(const std::string& key, const IdKey& id) {
-			return m_registorGroupE1D.get(key, id);
-		}
+            Id idpiper;
+            if (m_registorGroupE1D.getIdfromIdFormat(idpiper, key, id))
+                return get<GroupElements1D>(idpiper);
+            else return nullptr;
+        }
 
 		template< >
 		const GroupElements1D* FEModel::get<GroupElements1D>(const std::string& key, const IdKey& id) const {
-			return m_registorGroupE1D.get(key, id);
-		}
+            Id idpiper;
+            if (m_registorGroupE1D.getIdfromIdFormat(idpiper, key, id))
+                return get<GroupElements1D>(idpiper);
+            else return nullptr;
+        }
 
 		template< >
 		GroupElements2D* FEModel::get<GroupElements2D>(const std::string& key, const IdKey& id) {
-			return m_registorGroupE2D.get(key, id);
-		}
+            Id idpiper;
+            if (m_registorGroupE2D.getIdfromIdFormat(idpiper, key, id))
+                return get<GroupElements2D>(idpiper);
+            else return nullptr;
+        }
 
 		template< >
 		const GroupElements2D* FEModel::get<GroupElements2D>(const std::string& key, const IdKey& id) const {
-			return m_registorGroupE2D.get(key, id);
-		}
+            Id idpiper;
+            if (m_registorGroupE2D.getIdfromIdFormat(idpiper, key, id))
+                return get<GroupElements2D>(idpiper);
+            else return nullptr;
+        }
 
 
 		template< >
 		GroupElements3D* FEModel::get<GroupElements3D>(const std::string& key, const IdKey& id) {
-			return m_registorGroupE3D.get(key, id);
-		}
+            Id idpiper;
+            if (m_registorGroupE3D.getIdfromIdFormat(idpiper, key, id))
+                return get<GroupElements3D>(idpiper);
+            else return nullptr;
+        }
 
 		template< >
 		const GroupElements3D* FEModel::get<GroupElements3D>(const std::string& key, const IdKey& id) const {
-			return m_registorGroupE3D.get(key, id);
-		}
+            Id idpiper;
+            if (m_registorGroupE3D.getIdfromIdFormat(idpiper, key, id))
+                return get<GroupElements3D>(idpiper);
+            else return nullptr;
+        }
 
 		template< >
 		GroupGroups* FEModel::get<GroupGroups>(const std::string& key, const IdKey& id) {
-			return m_registorGroupGroup.get(key, id);
-		}
+            Id idpiper;
+            if (m_registorGroupGroup.getIdfromIdFormat(idpiper, key, id))
+                return get<GroupGroups>(idpiper);
+            else return nullptr;
+        }
 
 
 		template< >
 		const GroupGroups* FEModel::get<GroupGroups>(const std::string& key, const IdKey& id) const {
-			return m_registorGroupGroup.get(key, id);
-		}
+            Id idpiper;
+            if (m_registorGroupGroup.getIdfromIdFormat(idpiper, key, id))
+                return get<GroupGroups>(idpiper);
+            else return nullptr;
+        }
 
 		template< >
 		FEModelParameter* FEModel::get<FEModelParameter>(const std::string& key, const IdKey& id) {
-			return m_registorModelparameter.get(key, id);
-		}
+            Id idpiper;
+            if (m_registorModelparameter.getIdfromIdFormat(idpiper, key, id))
+                return get<FEModelParameter>(idpiper);
+            else return nullptr;
+        }
 
 		template< >
 		const FEModelParameter* FEModel::get<FEModelParameter>(const std::string& key, const IdKey& id) const {
-			return m_registorModelparameter.get(key, id);
-		}
+            Id idpiper;
+            if (m_registorModelparameter.getIdfromIdFormat(idpiper, key, id))
+                return get<FEModelParameter>(idpiper);
+            else return nullptr;
+        }
 
         std::vector<std::string> const FEModel::getHistoryList() const {
             return m_nodes.getHistoryList();
