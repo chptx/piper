@@ -28,6 +28,7 @@
 #include "types.h"
 #include "target.h"
 #include <lib/hbm/FEModelVTK.h>
+#include "History.h"
 
 namespace piper {
     namespace hbm {
@@ -58,7 +59,7 @@ namespace piper {
         public:
             // ------------- Constructor --------------
             FEModel() : m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid),
-				m_isFEmodel(false), vtk_representation() {}
+                m_isFEmodel(false), vtk_representation() {}
             // ------------- Copy-constructor --------------
 
             // ------------- Assignment operator --------------
@@ -133,9 +134,9 @@ namespace piper {
             void delNode(const std::vector<Id>& vnid);
             void delNode(const Id nid);
             // ------------- Utilities: Node -------------
-            std::size_t getNbNode() const { return m_nodes.size(); }
-            const Nodes& getNodes() const { return m_nodes; }
-            Nodes& getNodes() { return m_nodes; }
+            std::size_t getNbNode() const { return m_nodes.getActive()->size(); }
+            const Nodes& getNodes() const { return *m_nodes.getActive(); }
+            Nodes& getNodes() { return *m_nodes.getActive(); }
             bool hasNode(const Id& id) const;
             Node const& getNode(const Id& id) const;
             Node& getNode(const Id& id);			
@@ -320,15 +321,62 @@ namespace piper {
             void updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
             void restoreFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
 
-            void setMeshDef_NID();
-            void setMeshDef_INDEX();
+            bool setMeshDef_NID();
+            bool setMeshDef_INDEX();
 
 			/// <summary>
 			/// Returns the vtk representation of the geometry of this FEModel
 			/// </summary>
 			/// <returns>The vtk representation</returns>
 			FEModelVTK *getFEModelVTK() { return &vtk_representation; }
-        
+
+
+            /// <summary>
+            /// Returns the all history string identifiers
+            /// </summary>
+            /// <returns>vector string identifier</returns>
+            std::vector<std::string> const getHistoryList() const;
+
+            /// <summary>
+            /// Returns the string identifier to the current active history
+            /// </summary>
+            /// <returns>The string identifier</returns>
+            std::string const& getActiveStringId() const { return m_nodes.getActiveStringId(); }
+
+            /// <summary>
+            /// Returns the string identifier to the current active history
+            /// </summary>
+            /// <param name="stringID">The string that identifies the node history</param>
+            /// <returns>returns true if history identified by stringID exists<returns>
+            bool isHistoryId(std::string const& stringID) const;
+
+            /// <summary>
+            /// set active a new node history with string identifier. It copies the top node history in the new one.
+            /// </summary>
+            /// <param name="stringID">The string that identifies the new node history</param>
+            /// <returns>returns true if the new history is set active<returns>
+            bool addNewHistory(std::string const& stringID);
+
+            /// <summary>
+            /// set active the node history identified by a string identifier.
+            /// </summary>
+            /// <param name="stringID">The string that identifies the node history to set active</param>
+            /// <returns>returns true if the resquested history is set active<returns>
+            bool resetActiveTo(std::string const& stringID);
+
+            /// <summary>
+            /// set active the node history identified by a string identifier. it delete all history after this one
+            /// </summary>
+            /// <param name="stringID">The string that identifies the node history to set active</param>
+            /// <returns>returns true if the resquested history is set active<returns>
+            bool setActive(std::string const& stringID);
+
+            /// <summary>
+            /// rename activr history
+            /// </summary>
+            /// <param name="stringID">new string to identify active history</param>
+            void renameActiveHistory(std::string const& stringID);
+
             /// <summary>
             /// Returns vector of node id that are not used in element definition
             /// </summary>
@@ -362,8 +410,8 @@ namespace piper {
             /// container for group of group components
             ContGroupGroups		m_ggroup;
 
-            /// container for node components
-            Nodes m_nodes;
+            /// container for node components in a vector for node hitory
+            History<Nodes> m_nodes;
             /// container for 3D element components
             Elements3D m_elem3D;
             /// container for 2D element components

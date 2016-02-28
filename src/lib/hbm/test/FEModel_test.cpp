@@ -381,6 +381,23 @@ INSTANTIATE_TEST_CASE_P(InstantiationName,
 						::testing::Values("LSDyna_fixed", "LSDyna_separator","Pamcrash"));
 
 
+TEST(FEModel_test, modelHistory) {
+    FEModel model;
+    model.readModel("data/model_01.vtu");
+    Nodes const& firstnodes = model.getNodes();
+    EXPECT_TRUE(model.addNewHistory("test_1"));
+    EXPECT_NE(&model.getNodes(), &firstnodes);
+    EXPECT_TRUE(model.addNewHistory("test_2"));
+    VId nidlist = model.getNodes().listId();
+    model.getNode(nidlist[0]).get()[2] += 10.0;
+    EXPECT_TRUE(model.getNode(nidlist[0]).getCoordZ() == (firstnodes.getEntity(nidlist[0])->getCoordZ() + 10.0));
+    EXPECT_TRUE(model.isHistoryId("test_1"));
+    EXPECT_TRUE(model.resetActiveTo("test_1"));
+    EXPECT_TRUE(!model.isHistoryId("test_2"));
+    EXPECT_TRUE(model.getNode(nidlist[0]).getCoordZ() == firstnodes.getEntity(nidlist[0])->getCoordZ());
+    model.clear();
+}
+
 TEST(FEModel_test, doubleRead)
 {
 	FEModel model;

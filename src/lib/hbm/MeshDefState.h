@@ -38,7 +38,8 @@ namespace piper {
 		virtual void setNode(FEModel* mesh, std::vector<Node*>& vnode)=0;
 		virtual void delNode(FEModel* mesh, const std::vector<Id>& vnid)=0;
 		virtual void updateMeshDef(FEModel* mesh)=0;
-
+        virtual bool resetActiveTo(FEModel* mesh, std::string const& stringID) = 0;
+        virtual bool setActive(FEModel* mesh, std::string const& stringID) = 0;
 
 
 	protected:
@@ -56,6 +57,9 @@ namespace piper {
 		void setNode(FEModel* mesh, std::vector<Node*>& vnode);
 		void delNode(FEModel* mesh, const std::vector<Id>& vnid);
 		void updateMeshDef(FEModel* mesh);
+        bool resetActiveTo(FEModel* mesh, std::string const& stringID);
+        bool setActive(FEModel* mesh, std::string const& stringID);
+
 	};
 
     /** Identification of nodes by index (used to save in VTK format)
@@ -69,7 +73,8 @@ namespace piper {
 		void setNode(FEModel* mesh, std::vector<Node*>& vnode);
 		void delNode(FEModel* mesh, const std::vector<Id>& vnid);
 		void updateMeshDef(FEModel* mesh);
-
+        bool resetActiveTo(FEModel* mesh, std::string const& stringID);
+        bool setActive(FEModel* mesh, std::string const& stringID);
 	};
 
 	}
